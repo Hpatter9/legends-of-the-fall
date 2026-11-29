@@ -85,7 +85,7 @@ test('a draw does not restyle or redraw the whole page: the rules that made it d
   assert.match(gacha, /revealAllTimes\(down\.length\)\.forEach\(/);
   // (a card's flourish takes a kept canvas, waits its turn, and its small glow has no blur of its own)
   const fx = readFileSync('src/summonFx.ts', 'utf8');
-  assert.match(fx, /const wait = flourishWait\(ends, now, flourishCap\(!!settings\(\)\.saver\)\);/);
+  assert.match(fx, /const wait = flourishWait\(ends, now, flourishCap\(!!saverOn\(\)\)\);/); // (COOL-RUN: the player's saver or the automatic one)
   assert.match(fx, /const pair = spare\.pop\(\) \?\? new Pair\(p\.fw, p\.fh\);/);
   assert.match(fx, /\.sfxCard \.sfxGlow \{ filter: none; \}/);
 });

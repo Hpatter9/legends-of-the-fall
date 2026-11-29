@@ -22,6 +22,8 @@ const servers = Object.values(builds).map(([root, port]) => serve(root, port));
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const PARTY = ['knight', 'paladin', 'archer', 'wizard', 'cleric'];
 const xp = Math.round(30 * 39 * 40 * 4);
+/** The first-time cards ("Got it", "Got it · next") cleared, so the picture is the screen itself. */
+const clear = async (page) => { for (let i = 0; i < 12; i++) { const had = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Got it/.test(x.textContent?.trim() ?? '') && x.offsetParent); b?.click(); return !!b; }); if (!had) break; await page.waitForTimeout(450); } };
 
 for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   for (const [name, [, port]] of Object.entries(builds)) {
@@ -41,7 +43,9 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
     await page.evaluate(() => document.getElementById('tipSkip')?.click());
     // (the menu: the War Room, a standard ornate menu over the camp)
     await page.evaluate(() => { window.__game.home.show('battle'); window.__game.home.openArmies(); });
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(1500);
+    await clear(page);
+    await page.waitForTimeout(1000);
     await page.screenshot({ path: `${OUT}/menu-${w}-${name}.png` });
     // (the fight: the Orc Warband's fifteenth wave, a few seconds in, the battle's clock then held so both builds show the same moment)
     await page.mouse.click(w / 2, 300);
@@ -53,9 +57,14 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
       g.startRun(r);
       g.autoArrange(true);
     }, [PARTY]);
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(1500);
+    await clear(page);
+    await page.waitForTimeout(1500);
     await page.evaluate(() => document.getElementById('fight').click());
-    await page.waitForTimeout(4500);
+    await page.waitForTimeout(800);
+    await clear(page);
+    await page.waitForTimeout(3700);
+    await clear(page);
     await page.screenshot({ path: `${OUT}/fight-${w}-${name}.png` });
     await ctx.close();
     console.log(`${w}x${h} ${name}`);

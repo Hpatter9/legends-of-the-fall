@@ -30,5 +30,6 @@ for before in sorted(src.glob('*-before.png')):
         z = zoom(im)
         sheet.paste(z, (x + (w - z.width) // 2, label + h + GAP))
         d.rectangle((x + box[0], label + box[1], x + box[2], label + box[3]), outline=(240, 200, 90), width=3)
-    sheet.save(out / before.name.replace('-before', ''), optimize=True)
-    print(out / before.name.replace('-before', ''))
+    name = out / before.name.replace('-before', '')
+    sheet.save(name, optimize=True)
+    print(name)
