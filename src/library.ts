@@ -1,6 +1,6 @@
 // The painted arcane study behind the Spells tab. The spellbook owns the controls;
 // this view owns only the room, the Chapel gate and visible-page ambient motion.
-import { onSettings, settings } from './settings';
+import { onSettings, settings, saverOn } from './settings';
 import { spellbookView } from './spellbook';
 import { menuWell } from './ornateMenu';
 import type { Meta } from './sim/meta';
@@ -73,6 +73,6 @@ export class Library {
   /** The image paints before the tab opens; there is no canvas loop to warm up. */
   paintOnce(): void { this.motion(); }
   private motion(): void {
-    this.root.classList.toggle('lbAlive', this.running && !document.hidden && !settings().saver);
+    this.root.classList.toggle('lbAlive', this.running && !document.hidden && !saverOn());
   }
 }

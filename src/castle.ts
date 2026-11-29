@@ -37,7 +37,7 @@ import {
 import { TrophyWallModal } from './trophyWall';
 
 // Bespoke Castle Throne Room background and Seated King sprite sheets
-import { settings, setSetting, onSettings } from './settings';
+import { settings, setSetting, onSettings, saverOn } from './settings';
 import { PAID_RULERS, RULERS, rulerOf, rulerOwned, rulerWords } from './rulerRules';
 import { shopOn } from './iapView';
 import { PRODUCTS } from './iapRules';
@@ -75,6 +75,7 @@ import chaliceUrl from './art/items/holy_chalice.png';
 import { medal, plateButton, setBadge, type PbIcon } from './paintedButton';
 import { castleArtUrl, isPainted, buildingArt } from './castleArt';
 import { CASTLE_SITES, sitePresentation, constructionProgress } from './castleTab';
+import { FrameGate, loopFps } from './coolRules';
 
 export interface ChamberDef {
   id: SiteId;
@@ -283,6 +284,7 @@ export class CastleScene {
   private powerBanner = el('div', 'crBoons');
 
   private raf = 0;
+  private gate = new FrameGate();
   private running = false;
   private now = 0;
   private last = 0;
@@ -684,11 +686,12 @@ export class CastleScene {
     const dt = Math.max(0, Math.min(100, t - this.last));
     this.last = t;
     this.now += dt;
-    if (settings().saver && t - this.lastPaint < 1000 / 30) return;
+    // (COOL-RUN: 60 frames a second at the most, never the screen's 120; 30 on the battery saver: `coolRules.ts`)
+    if (!this.gate.pass(t, loopFps(saverOn()))) return;
     const frameDt = Math.max(0,Math.min(100,t-this.lastPaint));
     this.lastPaint = t;
     if (this.view !== 'hall' || this.courtMenu || document.hidden) return;
-    if (!this.reduced && !settings().saver && this.now >= this.nextIdleSalute) {
+    if (!this.reduced && !saverOn() && this.now >= this.nextIdleSalute) {
       const guard = Math.floor(this.now / 6500) % 4;
       this.heroFlourishUntil[guard] = this.now + 850;
       this.nextIdleSalute = this.now + 6500;
@@ -855,7 +858,7 @@ export class CastleScene {
     }
     const g = this.ctx;
     g.clearRect(0,0,TERRACE_WIDTH,TERRACE_HEIGHT);
-    this.terrace.background(g,ruler,this.meta,this.now,this.reduced,settings().saver);
+    this.terrace.background(g,ruler,this.meta,this.now,this.reduced,saverOn());
     const shadow = (x: number,y: number,w: number) => {
       g.fillStyle = 'rgba(15,12,20,.35)'; g.beginPath(); g.ellipse(x,y,w,w*.18,0,0,Math.PI*2); g.fill();
     };
@@ -898,7 +901,7 @@ export class CastleScene {
       drawDuchessCosmetic(g,settings().duchessHat,-44,-88,1.8);
       g.restore();
     }
-    this.terrace.atmosphere(g,ruler,this.now,this.reduced,settings().saver);
+    this.terrace.atmosphere(g,ruler,this.now,this.reduced,saverOn());
     if (!this.reduced) {
       for (const b of this.bursts) {
         const p = (this.now-b.t0)/b.dur;

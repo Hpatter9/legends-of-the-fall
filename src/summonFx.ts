@@ -7,8 +7,9 @@
 import { starfallBurst, starfallWorn } from './starfall';
 import { SUMMON_FX, type SummonPiece, type SummonPieceId } from './render/summonFxData';
 import { decodedBytes, flourishAt, flourishCap, flourishWait, heroShowAt, skipShowTo, type ShowFrame } from './render/summonRules';
-import { settings } from './settings';
+import { saverOn } from './settings';
 import { toolHook } from './toolHooks';
+import { FrameGate, loopFps } from './coolRules';
 
 type Pic = ImageBitmap | HTMLImageElement;
 const pics = new Map<string, Pic>();
@@ -128,8 +129,10 @@ class Pair {
 // (every show on the page is drawn from one loop, which stops when none is playing)
 const playing = new Set<{ tick(now: number): boolean }>();
 let raf = 0;
+const gate = new FrameGate();
 function loop(now: number): void {
-  for (const s of [...playing]) if (!s.tick(now)) playing.delete(s);
+  // (COOL-RUN: the shows are drawn at 60 frames a second at the most, never the screen's 120; 30 on the battery saver: `coolRules.ts`)
+  if (gate.pass(now, loopFps(saverOn()))) for (const s of [...playing]) if (!s.tick(now)) playing.delete(s);
   raf = playing.size ? requestAnimationFrame(loop) : 0;
 }
 function run(s: { tick(now: number): boolean }): void {
@@ -191,7 +194,7 @@ const spare: Pair[] = [];
 function place(len: number): number {
   const now = performance.now();
   for (let i = ends.length - 1; i >= 0; i--) if (ends[i] <= now) ends.splice(i, 1);
-  const wait = flourishWait(ends, now, flourishCap(!!settings().saver));
+  const wait = flourishWait(ends, now, flourishCap(!!saverOn()));
   ends.push(now + wait + len);
   return wait;
 }

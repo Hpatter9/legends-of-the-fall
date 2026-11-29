@@ -13,7 +13,7 @@ import { menuAuraStep, heroRig } from './render/awakenRig';
 import { drawAura, drawAuraGlow } from './render/auraCanvas';
 import { auraParts, type AuraPart } from './render/auraStyles';
 import { loadImage } from './render/loadImage';
-import { onSettings, settings } from './settings';
+import { onSettings, settings, saverOn } from './settings';
 import { beamKind, fanSpots, hallLayout, MIN_H, ROOM_W, type BeamKind, type HallLayout, type Timeline } from './render/hallSpots';
 import { cardAt, dimAt, shakeAt, showcaseAt, skipAction, summonPlan, type ShowPlan } from './render/summonRules';
 import { duck, hushSummon, play as playSfx } from './render/sound';
@@ -26,6 +26,7 @@ import { loadSummonFx } from './summonFx';
 import { chainsShown, hallPlaque } from './sim/eidolonChains';
 import lightPillarUrl from './art/hall/fx_light-pillar.png';
 import { toolHook } from './toolHooks';
+import { FrameGate, loopFps } from './coolRules';
 
 const ART: Record<string, string> = { sanctum: sanctumUrl, lightPillar: lightPillarUrl };
 let art: Record<string, HTMLImageElement> | null = null;
@@ -331,7 +332,8 @@ export class SummoningHall {
   private now = 0;
   private running = false;
   private reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private saver = settings().saver;
+  private saver = saverOn();
+  private gate = new FrameGate();
   private watch: ResizeObserver;
   /** SANCTUM-TIDY: whether the shards' scroll is opened past its one row (kept in the browser, folded at first). */
   private open = (() => {
@@ -394,7 +396,7 @@ export class SummoningHall {
     this.pull10.addEventListener('click', () => this.hooks.onSummon(10));
     this.ctx.imageSmoothingEnabled = false;
     onSettings((s) => {
-      this.saver = s.saver;
+      this.saver = saverOn();
       this.shakeOn = s.shake;
     });
     window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', (e) => (this.reduced = e.matches));
@@ -624,8 +626,8 @@ export class SummoningHall {
 
   private frame(t: number): void {
     this.raf = requestAnimationFrame((n) => this.frame(n));
-    const gap = this.saver ? 33 : 0;
-    if (t - this.last < gap) return;
+    // (COOL-RUN: 60 frames a second at the most, never the screen's 120; 30 on the battery saver: `coolRules.ts`)
+    if (!this.gate.pass(t, loopFps(this.saver))) return;
     const dt = Math.min(100, t - this.last);
     this.last = t;
     this.now += dt;
