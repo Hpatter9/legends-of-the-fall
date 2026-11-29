@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.636.0',
+    date: '2026-11-28',
+    title: 'A cooler, lighter game',
+    notes: ['The game draws at most 60 frames a second and rests on still screens and in the background, so phones stay cooler and batteries last longer.', 'If a phone starts to slow or its battery runs low, the battery saver\'s settings come on by themselves.'],
+  },
+  {
     version: '0.635.0',
     date: '2026-11-26',
     title: 'A new game icon',

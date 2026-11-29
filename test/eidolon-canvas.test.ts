@@ -215,7 +215,7 @@ test('no strip of the call is a page element stepped by the stylesheet, but a ru
   assert.equal(call.match(/el\('i', 'ecSp /g)?.length, 1, "only a run's head is an element strip");
   for (const cls of ['ecChip', 'ecDrift', 'ecLinger', 'ecBoulder', 'ecEmber', 'ecFrostHold', 'ecWake', 'ecFlare', 'ecMark', 'ecPillar']) assert.doesNotMatch(call, new RegExp(`el\\('i', [\`']${cls}`), `${cls} is a piece`);
   assert.match(call, /this\.cc\.draw\(this\.pieceClock\)/);
-  assert.match(call, /this\.cc\.begin\(settings\(\)\.saver\)/);
+  assert.match(call, /this\.cc\.begin\(saverOn\(\)\)/);
   // (the fight's speed is never written from here: ULT-EPIC)
   assert.doesNotMatch(readFileSync('src/callCanvas.ts', 'utf8') + readFileSync('src/callPieces.ts', 'utf8'), /speed/);
 });

@@ -14,7 +14,7 @@ import type { Army } from './sim/armies';
 import { sheetInfo } from './render/sheets';
 import { canvasOf, ROWS, shrinkRig, type Small } from './render/smallRig';
 import { loadImage } from './render/loadImage';
-import { onSettings, settings } from './settings';
+import { onSettings, settings, saverOn } from './settings';
 import { EMOTE_NAMES, EMOTES } from './tavern';
 import { goatSheet } from './duchess';
 import { goatSays } from './quips';
@@ -47,6 +47,7 @@ import bannerUrl from './art/castle/banner.png';
 import { flameRise, flicker, hotSpots, motionPlan, type MotionPlan } from './render/ambient';
 import { LifePainter } from './render/ambientPaint';
 import { SCENE_LIFE } from './render/ambientScenes';
+import { FrameGate, loopFps } from './coolRules';
 
 const ART: Record<string, string> = { overlook: overlookUrl, campfire: campfireUrl, war: warCampUrl, wild: wildCampUrl, arcane: arcaneCampUrl, banner: bannerUrl };
 type Art = Record<string, HTMLImageElement>;
@@ -168,7 +169,8 @@ export class CampScene {
   private now = 0;
   private running = false;
   private reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private saver = settings().saver;
+  private saver = saverOn();
+  private gate = new FrameGate();
   private down: { x: number; y: number; t: number } | null = null;
   private watch: ResizeObserver;
   private bubbles = new Map<string, HTMLCanvasElement>();
@@ -189,7 +191,7 @@ export class CampScene {
     // (CLIFF-ROAM: Hester's Stall, and the front ground drawn over it, left the ledge for the tavern; one canvas holds the whole scene again)
     this.root.append(this.canvas, this.stashMount, this.dailySlot, this.trialSlot, this.councilSlot, this.towerSlot, this.calamitySlot, this.plate, this.heading);
     this.ctx.imageSmoothingEnabled = false;
-    onSettings((s) => (this.saver = s.saver));
+    onSettings(() => (this.saver = saverOn()));
     window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', (e) => (this.reduced = e.matches));
     this.canvas.addEventListener('pointerdown', (e) => (this.down = { x: e.clientX, y: e.clientY, t: performance.now() }));
     this.canvas.addEventListener('pointercancel', () => (this.down = null));
@@ -640,8 +642,8 @@ export class CampScene {
 
   private frame(t: number): void {
     this.raf = requestAnimationFrame((n) => this.frame(n));
-    const gap = this.saver ? 33 : 0;
-    if (t - this.last < gap) return;
+    // (COOL-RUN: 60 frames a second at the most, never the screen's 120; 30 on the battery saver: `coolRules.ts`)
+    if (!this.gate.pass(t, loopFps(this.saver))) return;
     const dt = Math.min(100, t - this.last);
     this.last = t;
     this.now += dt;

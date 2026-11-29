@@ -35,6 +35,7 @@ import goatUrl from './art/duchess/goat.png';
 import goatHalfUrl from './art/duchess/goat-half.png';
 // (ROUND4-WIRE: the painted Wizard Hat and Archery Quiver register their drawer with `drawDuchessCosmetic`)
 import './duchessHats';
+import { FPS, FrameGate } from './coolRules';
 
 const CSS = `
 .duchess { position: fixed; z-index: 3; width: 48px; height: 48px; touch-action: manipulation; image-rendering: pixelated; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -67,6 +68,7 @@ export class PageGoat {
   private canvas = document.createElement('canvas');
   private g: Goat;
   private raf = 0;
+  private gate = new FrameGate();
   private t0 = performance.now();
   private reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private rand = () => Math.random();
@@ -191,6 +193,9 @@ export class PageGoat {
 
   private frame(t: number): void {
     this.raf = requestAnimationFrame((n) => this.frame(n));
+    // (COOL-RUN: 60 frames a second at the most, never the screen's 120: `coolRules.ts`. Her steps are counted a frame at a time, so
+    // she keeps her pace only at 60, and the battery saver does not halve her)
+    if (!this.gate.pass(t, FPS.full)) return;
     // (RELEASE-FIXES-2: away, she draws nothing: her loop sleeps until she wanders in, or stops for the fight if she is not coming; it ran
     // every frame of the three fights in four she does not visit)
     if (this.planned) {

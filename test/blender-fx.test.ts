@@ -214,7 +214,7 @@ test('the renderer plays the sheets through the effects\' own paths, and never t
   assert.match(fx, /c\.layer === 'ground' && o\.lie \? this\.groundPaint\(/);
   // (reduced motion and the battery saver reach every helper)
   assert.ok((fx.match(/bfxFrame\(c, t.*this\.reduced/g) ?? []).length >= 3);
-  assert.match(fx, /bfxBudget\(settings\(\)\.saver\)/);
+  assert.match(fx, /bfxBudget\(saverOn\(\)\)/);
   for (const f of ['src/render/blenderFxRules.ts', 'src/render/blenderFxData.ts']) {
     const src = readFileSync(f, 'utf8');
     assert.doesNotMatch(src, /from 'pixi\.js'|document\.|window\./, `${f} is pure`);

@@ -28,7 +28,8 @@ import { goatSheet } from '../duchess';
 import { costumeNow, dressWalk } from '../duchessDress';
 import { AwakenAura } from './awakenAura';
 import { FRAME as GOAT_FRAME } from './duchessRules';
-import { settings } from '../settings';
+import { settings, saverOn } from '../settings';
+import { FrameGate, loopFps, stageRes } from '../coolRules';
 import { loadRulers, rulerPortraitTexture, rulerTextures } from './rulerArt';
 import { rulerFrame, rulerOf, rulerWords, type RulerAction } from '../rulerRules';
 import type { Area } from '../sim/board';
@@ -369,7 +370,7 @@ class Run {
   private ducked = false;
   private tight = 0;
   private pressAt = -1;
-  private readonly saver = settings().saver;
+  private readonly saver = saverOn();
   private readonly keys = (e: KeyboardEvent): void => {
     if (e.key === 'Escape') this.finish('skipped');
     else if (e.key === 'Enter' || e.key === ' ') {
@@ -424,7 +425,7 @@ class Run {
     let result: Ending = 'skipped';
     let scored = false;
     try {
-      await this.app.init({ resizeTo: hud.host, backgroundColor: 0x000000, antialias: false, roundPixels: true, autoDensity: true, resolution: Math.min(this.saver ? 2 : 3, devicePixelRatio || 1) });
+      await this.app.init({ resizeTo: hud.host, backgroundColor: 0x000000, antialias: false, roundPixels: true, autoDensity: true, resolution: stageRes(devicePixelRatio, this.saver) });
       hud.host.append(this.app.canvas);
       this.back.addChild(this.sky);
       this.world.addChild(this.back, this.actors, this.fore);
@@ -455,6 +456,12 @@ class Run {
       for (const [id, c] of Object.entries(this.cast)) if (c.kind && ALL_HEROES.includes(c.kind)) void portraitOf(c.kind, this.scene.cast[id].look ?? 0);
       await this.loadGivers();
       const ending = new Promise<Ending>((ok) => (this.ended = ok));
+      // (COOL-RUN: a scene is drawn at 60 frames a second at the most (30 on the battery saver), never the screen's 120: `coolRules.ts`)
+      const gate = new FrameGate();
+      const tick = this.app.ticker.update.bind(this.app.ticker);
+      this.app.ticker.update = (now = performance.now()) => {
+        if (gate.pass(now, loopFps(this.saver))) tick(now);
+      };
       this.app.ticker.add((tk) => this.frame(tk.deltaMS / 1000, tk.lastTime));
       result = await ending;
     } catch {
@@ -982,7 +989,7 @@ class Run {
           f.aura = undefined;
         }
         if (a.look && !hero) {
-          f.aura = new AwakenAura(kind, a.look, settings().saver);
+          f.aura = new AwakenAura(kind, a.look, saverOn());
           f.box.addChildAt(f.aura.back, 1);
           f.box.addChild(f.aura.front);
         }

@@ -35,6 +35,23 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
+    // COOL-RUN (docs/notes/cool-run.md): the app out of sight (the home button, another app, the phone locked) runs nothing. The page
+    // is told it is hidden and stops its loops and its sound itself; its timers are stopped here too, every one, until the app is
+    // seen again. On stop, not pause: a purchase's sheet over the game pauses it without hiding it, and the game waits for its answer.
+    @Override
+    public void onStop() {
+        super.onStop();
+        WebView web = getBridge() != null ? getBridge().getWebView() : null;
+        if (web != null) web.pauseTimers();
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        WebView web = getBridge() != null ? getBridge().getWebView() : null;
+        if (web != null) web.resumeTimers();
+    }
+
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);

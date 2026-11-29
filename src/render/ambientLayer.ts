@@ -12,7 +12,8 @@ import { motionPlan, placeIn, type Fit, type MotionPlan } from './ambient';
 import { LifePainter, type Place } from './ambientPaint';
 import type { SceneLife } from './ambientScenes';
 import { loadImage } from './loadImage';
-import { onSettings, settings } from '../settings';
+import { onSettings, saverOn } from '../settings';
+import { FrameGate } from '../coolRules';
 
 export type { Fit };
 
@@ -21,7 +22,7 @@ const layers = new Set<AmbientLayer>();
 let raf = 0;
 /** While every layer on the screen is on a hidden page, the loop only looks again a few times a second. */
 let idle = 0;
-let last = 0;
+const gate = new FrameGate();
 let saver = false;
 let hooked = false;
 /** Listen to the settings, the device and the page (once, when the first layer is made: the settings module may still be loading
@@ -29,9 +30,9 @@ let hooked = false;
 function hook(): void {
   if (hooked) return;
   hooked = true;
-  saver = settings().saver;
-  onSettings((s) => {
-    saver = s.saver;
+  saver = saverOn();
+  onSettings(() => {
+    saver = saverOn();
     wake();
   });
   reducedQuery?.addEventListener?.('change', () => {
@@ -46,7 +47,7 @@ const plan = (): MotionPlan => motionPlan({ reduced: !!reducedQuery?.matches, sa
 /** Start the shared loop if a layer is showing and things may move; it stops itself when none is. */
 function wake(): void {
   if (raf || idle || !plan().run || ![...layers].some((l) => l.showing)) return;
-  last = 0;
+  gate.reset();
   raf = requestAnimationFrame(tick);
 }
 function tick(now: number): void {
@@ -63,8 +64,7 @@ function tick(now: number): void {
     return;
   }
   raf = requestAnimationFrame(tick);
-  if (last && now - last < p.gap) return;
-  last = now;
+  if (!gate.pass(now, p.fps)) return;
   for (const l of live) l.paint(now / 1000, p);
 }
 

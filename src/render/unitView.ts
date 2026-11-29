@@ -36,7 +36,7 @@ import { paintSprite } from './cinematicArt';
 import { deathKind, maxStatuses, statusesOf } from './fxRules';
 import { ROUND, STATUS_ROUND, wispAt, wispsOf } from './onFighterRules';
 import { bfxFrames } from './blenderFxArt';
-import { settings } from '../settings';
+import { saverOn } from '../settings';
 import { badgeOf } from '../sim/levels';
 import { AURA_COLOURS, auraHalo, auraRings } from './levelLook';
 import { attackMotion } from './motionRules';
@@ -225,7 +225,7 @@ export class UnitSprite {
     this.solid = summon?.alpha ?? 1;
     // (a summon wears no class aura: its caller's ring under it says whose it is)
     const auraStep = unit.side === 'hero' && !summon ? combatAuraStep(this.grade) : 0;
-    this.awakenAura = auraStep ? new AwakenAura(unit.def, auraStep, settings().saver) : null;
+    this.awakenAura = auraStep ? new AwakenAura(unit.def, auraStep, saverOn()) : null;
     const size = (unit.size ?? 1) * (this.grade > 3 ? GRADE4_SIZE : this.grade > 2 ? GRADE3_SIZE : 1);
     this.tall = figureOf(this.sheet) * this.ownScale * size;
     this.ownSheet = this.sheet;
@@ -256,7 +256,7 @@ export class UnitSprite {
     const plainParts = [
       ...(markColour !== undefined ? markParts(markColour) : []),
       ...levelParts(auraRings(tier), auraHalo(tier), AURA_COLOURS[tier] ?? 0),
-      ...(this.awakenAura ? [] : gradeParts(this.grade, this.grade > 3 ? GRADE4_HALO : auraOf(unit.def).colour, settings().saver)),
+      ...(this.awakenAura ? [] : gradeParts(this.grade, this.grade > 3 ? GRADE4_HALO : auraOf(unit.def).colour, saverOn())),
     ];
     this.plainAura = plainParts.length ? new AwakenAura(plainParts) : null;
     this.body.anchor.set(0.5, 1);
@@ -530,7 +530,7 @@ export class UnitSprite {
     // a blink of white when struck
     if (u.hurtAt !== undefined && t - u.hurtAt < 90 && u.alive) this.flash = 1;
     // (its ailments: their parts and chips, and the tint of the latest that has one (burning orange, frozen ice blue...); a flash wins over it)
-    this.ail.update(u, this.tall, t, this.reduced?.matches ?? false, settings().saver);
+    this.ail.update(u, this.tall, t, this.reduced?.matches ?? false, saverOn());
     this.body.tint = this.flash > 0 ? 0xffb0b0 : ailmentTint(this.ail.shown) ?? 0xffffff;
     // (a foe turned to stone is grey)
     if (u.alive && u.kx?.stone !== undefined && t < u.kx.stone) this.body.tint = 0x9a9a92;
@@ -736,7 +736,7 @@ export class UnitSprite {
    *  fighter is seen through all of it. (It was one loop as tall as the fighter drawn over its body, and hid it.) Until the wisps' art
    *  has loaded the status shows nothing here. Its ailments are `ailmentLayer.ts`'s. */
   private drawStatuses(u: Unit, t: number): void {
-    const saver = settings().saver;
+    const saver = saverOn();
     const loops = statusesOf(u, t).slice(0, maxStatuses(saver));
     const still = this.reduced?.matches ?? false;
     const n = saver ? ROUND.SAVER : ROUND.N;
