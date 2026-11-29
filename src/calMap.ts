@@ -9,7 +9,7 @@ import { awakenedOf } from './sim/awaken';
 import { battleSheet } from './render/awakenLook';
 import { sheetInfo } from './render/sheets';
 import { shrinkRig, type Small } from './render/smallRig';
-import { settings } from './settings';
+import { saverOn } from './settings';
 import encounterUrl from './art/calmap-dungeon/encounters.webp';
 import portalUrl from './art/calmap-dungeon/arrival-portal.webp';
 import frames from './art/calmap-dungeon/manifest.json';
@@ -318,7 +318,7 @@ export class CalMap {
     }
     if (!this.active) return;
     if (!document.hidden) this.drawHero(now);
-    this.timer = window.setTimeout(() => { this.raf = requestAnimationFrame(this.loop); }, reduced() || document.hidden ? 250 : settings().saver ? 80 : 40);
+    this.timer = window.setTimeout(() => { this.raf = requestAnimationFrame(this.loop); }, reduced() || document.hidden ? 250 : saverOn() ? 80 : 40);
   };
   release(): void {
     this.active = false;

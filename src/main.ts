@@ -8,7 +8,7 @@ import { heraldPortrait } from './heraldArt';
 
 import { socketStrip } from './runeTray';
 import { checkAppUpdate, inApp } from './appUpdate';
-import { Application, Container, Sprite, TextureSource, UPDATE_PRIORITY } from 'pixi.js';
+import { Application, Container, Sprite, TextureSource, Ticker, UPDATE_PRIORITY } from 'pixi.js';
 import { standable, tileAt, type Area } from './sim/board';
 import { PHASE2 } from './sim/bossPhases';
 import * as toolkit from './sim/toolkit';
@@ -238,7 +238,9 @@ import { installTapGuard } from './tapGuard';
 import { guardRuns, installPopupGuard } from './popupGuard';
 import { CHAINS } from './sim/eidolonChainData';
 import { readMs } from './popupGuardRules';
-import { onSettings, openSettings, refreshUpdatesDot, setSetting, settings } from './settings';
+import { onSettings, openSettings, refreshUpdatesDot, setSetting, settings, saverOn } from './settings';
+import { FPS, FrameGate, stageFps, stageRes } from './coolRules';
+import { coolFrames, watchBattery } from './cool';
 import { PageGoat } from './duchess';
 import { duchessFightSays, hideDuchessCard, showDuchessCard } from './duchessFightView';
 import type { DuchessWish } from './sim/duchessFight';
@@ -301,8 +303,6 @@ const FOLLOW_IN = 1.7;
 const INTRO_ZOOM = 0.25;
 /** How long the board stays on show after the last kill before the wave recap comes up (ms). */
 const END_WAIT_MS = 2000;
-/** PAUSE-TIPS: the picture's frames a second while the fight is paused: it stands still, so a few are plenty. */
-const PAUSED_FPS = 12;
 /** FREEZE-FIX: what a page loaded again after a lost graphics context finds in the session: where the player was, and when it was. */
 const CTX_RESUME = 'legends.ctxResume';
 const CTX_RELOADED = 'legends.ctxReloaded';
@@ -470,8 +470,17 @@ class Game {
   private autoNext: 'wave' | 'run' | 'end' | null = null;
 
   async start(): Promise<void> {
-    await this.app.init({ resizeTo: $('stage'), backgroundAlpha: 0, antialias: false, roundPixels: true, autoDensity: true, resolution: Math.min(3, devicePixelRatio || 1) });
+    // (COOL-RUN: two device pixels to a CSS pixel at the most, one and a half on the battery saver: past that the pixel art gains nothing)
+    await this.app.init({ resizeTo: $('stage'), backgroundAlpha: 0, antialias: false, roundPixels: true, autoDensity: true, resolution: stageRes(devicePixelRatio, saverOn()) });
     $('stage').appendChild(this.app.canvas);
+    // (COOL-RUN: Pixi's own system ticker, its renderers' housekeeping (the texture collector) and its hover test for a mouse, ran on
+    // every frame of the screen, 120 a second on every screen of the game, the camp and the menus too, keeping the page from ever
+    // resting. Neither needs it: it is turned ten times a second instead, and not at all while the page is hidden)
+    Ticker.system.autoStart = false;
+    Ticker.system.stop();
+    setInterval(() => {
+      if (!document.hidden) Ticker.system.update();
+    }, 100);
     // (the fonts first, so the first damage number is not drawn in a fallback face; a slow load gives up after a moment)
     const fonts = Promise.all(['900 16px "Cinzel Decorative"', '700 16px "Alegreya Sans"', '16px "Press Start 2P"'].map((f) => document.fonts.load(f))).catch(() => {});
     await Promise.all([loadSheets(), loadBoardArt(), loadFx(), Promise.race([fonts, new Promise((ok) => setTimeout(ok, 2500))])]);
@@ -835,12 +844,28 @@ class Game {
       sessionStorage.setItem(CTX_RESUME, this.standOn ? 'stand' : this.homeUp ? 'home' : 'run');
       location.reload();
     }, 1000);
-    // (battery saver caps the frame rate at 30)
-    onSettings((s) => (this.app.ticker.maxFPS = s.saver ? 30 : 0));
+    // (COOL-RUN: the board is drawn at 60 frames a second at the most, never the screen's 120; 30 on the battery saver, 12 paused or
+    // covered by a screen of its own outside a fight, none while the page is hidden. Pixi's own cap is not used: it counts whole
+    // milliseconds and so drops every other frame of a 60 Hz screen held to 60. The gate is `coolRules.ts`; the battle's clock is
+    // the frames' real time, so a fight plays out the same at any rate)
+    this.app.ticker.maxFPS = 0;
+    const tick = this.app.ticker.update.bind(this.app.ticker);
+    this.app.ticker.update = (now = performance.now()) => {
+      const fps = this.stageRate();
+      if (!this.gate.pass(now, fps)) return;
+      this.coolCount(now, fps);
+      tick(now);
+    };
+    // (and the resolution follows the battery saver, the player's or the automatic one)
+    onSettings(() => {
+      const res = stageRes(devicePixelRatio, saverOn());
+      if (this.app.renderer.resolution !== res) this.app.renderer.resize(this.app.screen.width, this.app.screen.height, res);
+    });
+    watchBattery();
     // (ALIVE: the page's own CSS life, the menus' sheen and glints, rests on a battery saver too)
     const lowPower = (on: boolean) => document.documentElement.classList.toggle('lowPower', on);
-    lowPower(settings().saver);
-    onSettings((s) => lowPower(s.saver));
+    lowPower(saverOn());
+    onSettings(() => lowPower(saverOn()));
     // (COSMETICS: Duchess's battle sheet is dressed again when her costume changes)
     let costume = settings().duchessHat;
     onSettings((s) => {
@@ -878,7 +903,7 @@ class Game {
     }));
     // (the tips on the home screen are still looked after, a few times a second; and the new version's card, when one is waiting)
     setInterval(() => {
-      if (!this.homeUp) return;
+      if (!this.homeUp || document.hidden) return;
       tips.update();
       offerUpdate();
     }, 250);
@@ -1728,6 +1753,32 @@ class Game {
 
   /** The home screen is up over the board (nothing of the board is seen, so a board not in a fight is left alone). */
   private homeUp = false;
+  /** COOL-RUN: the gate that holds the board's loop to its rate (`stageRate`), and the second of frames being counted for the cool watch. */
+  private gate = new FrameGate();
+  private coolSec = { from: 0, frames: 0, worst: 0, last: 0 };
+
+  /** The frames a second the board is drawn at now (`coolRules.ts`). */
+  private stageRate(): number {
+    const still = this.b.phase !== 'fight' && !this.standOn && openScreens().length > 0 && !document.body.hasAttribute('data-move');
+    return stageFps({ hidden: document.hidden, paused: !!this.paused, still, saver: saverOn() });
+  }
+
+  /** Each second of frames drawn at the full rate goes to the cool watch (`cool.ts`): a phone held long under it runs cooler. */
+  private coolCount(now: number, fps: number): void {
+    const c = this.coolSec;
+    const gap = c.last ? now - c.last : 0;
+    c.last = now;
+    if (fps !== FPS.full || this.homeUp) {
+      c.from = 0;
+      return;
+    }
+    if (!c.from) Object.assign(c, { from: now, frames: 0, worst: 0 });
+    c.frames++;
+    c.worst = Math.max(c.worst, gap);
+    if (now - c.from < 1000) return;
+    coolFrames(c.frames, c.worst);
+    c.from = 0;
+  }
 
   /** The Last Stand takes the canvas (the board of the ordinary fights is hidden and not drawn) or gives it back. */
   private hideBoard(hidden: boolean): void {
@@ -3168,7 +3219,6 @@ class Game {
     holdSound(true);
     document.body.classList.add('gamePaused');
     $('pause').dataset.on = '';
-    this.app.ticker.maxFPS = PAUSED_FPS;
     diagMark(why === 'tips' ? 'the fight held for its tutorials' : 'the fight paused');
     if (why === 'player') this.showPauseCard(asked);
   }
@@ -3180,7 +3230,6 @@ class Game {
     holdSound(false);
     document.body.classList.remove('gamePaused');
     delete $('pause').dataset.on;
-    this.app.ticker.maxFPS = settings().saver ? 30 : 0;
     // (the watch counts from here: a pause is not a stopped loop)
     this.loop.frameAt = performance.now();
     const card = this.pauseCard;

@@ -45,7 +45,7 @@ export interface Settings {
   shake: boolean;
   /** Whether damage numbers pop up. */
   numbers: boolean;
-  /** Battery saver: the frame rate is capped at 30. */
+  /** Battery saver: 30 frames a second (60 without it), the canvases at 1.5 device pixels to a CSS pixel, fewer effects (COOL-RUN). The player's own choice: `saverOn()` adds the automatic cool mode. */
   saver: boolean;
   /** Keep the screen on during a fight. */
   awake: boolean;
@@ -138,6 +138,17 @@ const listeners = new Set<(s: Settings) => void>();
 
 /** The settings as they are now. */
 export const settings = (): Settings => current;
+
+/** COOL-RUN: the battery saver's numbers are on: the player's own choice, or the automatic cool mode (a phone running hot or a low
+ *  battery, `cool.ts`). Every loop and budget asks this, not `settings().saver`, which is only the player's choice. */
+let autoCool = false;
+export const saverOn = (): boolean => current.saver || autoCool;
+/** The automatic cool mode on or off (`cool.ts`): the listeners are told, as for a setting. */
+export function setAutoCool(on: boolean): void {
+  if (on === autoCool) return;
+  autoCool = on;
+  for (const fn of listeners) fn(current);
+}
 
 /** Calls `fn` with the settings each time one changes (and once now, so it starts right). */
 export function onSettings(fn: (s: Settings) => void): void {
@@ -246,7 +257,7 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
       return [
         toggleRow('Screen shake', 'Shakes, and flashes white on a crit or a big kill', 'shake', s.shake),
         toggleRow('Damage numbers', 'The numbers that pop up when a fighter is hit', 'numbers', s.numbers),
-        toggleRow('Battery saver', 'Caps the frame rate at 30', 'saver', s.saver),
+        toggleRow('Battery saver', '30 frames a second and a lighter picture. Comes on by itself on a hot phone or a low battery', 'saver', s.saver),
         toggleRow('Keep screen awake', 'The screen stays on while the game is open', 'awake', s.awake),
       ];
     case 'gameplay':

@@ -67,7 +67,7 @@ import { tileAt } from './sim/board';
 import { GroundSheet, groundDecal, groundFrames, loadGroundSheet, type GroundTile } from './render/groundSheet';
 import { BLOW, BLOW_FEEL, cracksFrame, DETONATIONS, SMOKE_SPOTS, pillarAt, pillarMs, riseIn, risePass, scorchFrame, sigilEnd, sigilFrame, sigilSpot, stageBudget, STAGED, wavePlan, WAVE_MS, type StagedLook, type StageTile, type WaveTile } from './eidolonStage';
 import { play, duck } from './render/sound';
-import { settings } from './settings';
+import { settings, saverOn } from './settings';
 
 export interface EidolonCallOpts {
   meta: () => Meta;
@@ -182,7 +182,7 @@ export class HornView {
   /** Motes of light stream in and swell where they land (a boss wave's gain is a rush, a foe's a single mote). */
   gain(amount: number): void {
     if (amount <= 0 || reducedNow()) return;
-    const n = motesFor(amount, settings().saver);
+    const n = motesFor(amount, saverOn());
     for (let i = 0; i < n; i++) {
       const m = el('i');
       const a = (i / n) * Math.PI * 2 + i * 0.7;
@@ -543,7 +543,7 @@ export class EidolonCall {
     const look = LOOKS[e.element];
     const L = this.layer;
     L.replaceChildren();
-    L.className = `ecLayer el-${e.element}${m.BARS ? ' full' : ' short'}${this.reduced ? ' still' : ''}${settings().saver ? ' saver' : ''}`;
+    L.className = `ecLayer el-${e.element}${m.BARS ? ' full' : ' short'}${this.reduced ? ' still' : ''}${saverOn() ? ' saver' : ''}`;
     L.style.setProperty('--glow', look.glow);
     L.style.setProperty('--deep', look.deep);
     L.style.setProperty('--wash', look.wash);
@@ -554,7 +554,7 @@ export class EidolonCall {
     // (the ground line it runs along: the foes' rows on the board, so its prints fall among them)
     const ground = this.foeGround();
     this.board = el('div', 'ecBoard');
-    this.cc.begin(settings().saver);
+    this.cc.begin(saverOn());
     this.pieceClock = 0;
     this.outAt = null;
     this.env.reduced = this.reduced;
@@ -795,7 +795,7 @@ export class EidolonCall {
       p.shadow.style.transform = `translate(${Math.round(pose.x * W)}px, ${Math.round(gy)}px) scale(${(1 - lift * 0.5).toFixed(2)})`;
       p.shadow.style.opacity = String(1 - lift * 0.6);
       // (the wake: a mote of its element every so often, falling behind its feet)
-      p.wakeOwed += (wakeRate(settings().saver, this.reduced) * step) / 1000;
+      p.wakeOwed += (wakeRate(saverOn(), this.reduced) * step) / 1000;
       const dir = spec.path[spec.path.length - 1][0] >= spec.path[0][0] ? 1 : -1;
       while (p.wakeOwed >= 1) {
         p.wakeOwed -= 1;
@@ -950,7 +950,7 @@ export class EidolonCall {
       at = p.t + left * 0.4;
       ms = left * 0.6;
     }
-    const foes = b.units.filter((u) => u.side === 'foe' && u.alive).slice(0, maxRuns(settings().saver));
+    const foes = b.units.filter((u) => u.side === 'foe' && u.alive).slice(0, maxRuns(saverOn()));
     if (p.mon && !p.monStand) this.placeMon(p, p.mon);
     const mouth = p.mon?.fromSprite ? this.monMouth(p) : null;
     if (p.stage) this.stagedLead(p, p.stage, mouth, left);
@@ -998,7 +998,7 @@ export class EidolonCall {
     const b = this.b;
     const fx = this.opts.fx;
     const look = LOOKS[p.e.element];
-    const saver = settings().saver;
+    const saver = saverOn();
     const plan = CHOREO[p.e.id]?.[i] ?? 'foes';
     if (b && fx) {
       let spots: ({ unit: number } | { u: number; v: number })[] =
@@ -1055,7 +1055,7 @@ export class EidolonCall {
       k.sp.set(false, false, this.pieceClock);
     }
     if (!b) return;
-    const saver = settings().saver;
+    const saver = saverOn();
     const ids = p.struck.length ? p.struck : b.units.filter((u) => u.side === 'foe').map((u) => u.id);
     const spots = ids.map((id) => b.units.find((u) => u.id === id)).flatMap((u) => (u ? [this.opts.tile(u.u, u.v)] : [])).filter((x): x is { x: number; y: number } => !!x).slice(0, maxRuns(saver));
     this.strikeFx(p, spots);
@@ -1078,7 +1078,7 @@ export class EidolonCall {
   private strikeFx(p: Playing, spots: readonly { x: number; y: number }[]): void {
     const look: StrikeLook = STRIKE_FX[p.e.id] ?? STRIKE_FX.askel;
     const sig = look.sig;
-    const saver = settings().saver;
+    const saver = saverOn();
     const budget = fxBudget(saver, this.reduced);
     const W = innerWidth;
     const H = innerHeight;
@@ -1277,7 +1277,7 @@ export class EidolonCall {
     if (!run.embers && run.blowAt !== null && run.mid && p && p.stage === run && t >= run.blowAt + 420 && !this.reduced) {
       run.embers = true;
       const sc = stageScale(run.k);
-      const n = settings().saver ? 1 : 3;
+      const n = saverOn() ? 1 : 3;
       for (let i = 0; i < n; i++) {
         const dx = n === 1 ? 0 : (i - 1) * 0.34;
         this.cc.add(this.board, ...stagePieces(look.embers, run.mid.x + dx * innerWidth, run.mid.y + 30, sc, { loop: true, delay: i * 130, ms: look.embers.ms + i * 170, mul: 1.15, flip: i === 1, kind: 'embers' }, this.glowHex, this.pieceClock, this.env));
@@ -1333,7 +1333,7 @@ export class EidolonCall {
     const { look } = run;
     const sc = stageScale(run.k);
     const foes = b.units.filter((u) => u.side === 'foe' && u.alive).map((u) => ({ u: u.u, v: u.v }));
-    run.plan = wavePlan(foes, (u, v) => this.opts.tile(u, v), mouth, stageBudget(settings().saver, !p.m.BARS));
+    run.plan = wavePlan(foes, (u, v) => this.opts.tile(u, v), mouth, stageBudget(saverOn(), !p.m.BARS));
     const span = Math.max(0, left - 170);
     // (the farther tiles first, so a nearer tile's fire stands in front of a farther one's)
     // (a longer call: the ground under the foes breaks once already, ahead of the blow)
@@ -1399,7 +1399,7 @@ export class EidolonCall {
     }
     if (near) this.layCracks(run, near.u, near.v);
     if (this.reduced) return;
-    const smokes = stageBudget(settings().saver, !run.m.BARS).smokes;
+    const smokes = stageBudget(saverOn(), !run.m.BARS).smokes;
     SMOKE_SPOTS.slice(0, smokes).forEach((dx, i) => {
       this.cc.add(this.board, ...stagePieces(look.smoke, mid.x + dx * innerWidth, mid.y + 6 + (i % 2) * 8, sc, { delay: (STRIKE_FX_SPAN * 0.75 + i * 150) * k, mul: 1.35 - (i % 3) * 0.12, flip: i % 2 === 1, kind: 'smoke' }, this.glowHex, this.pieceClock, this.env));
     });

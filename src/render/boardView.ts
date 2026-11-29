@@ -19,7 +19,7 @@ import { birdOf, fallFrames, FALL_FRAMES, flairOf, flowFrames, FLOW_FRAMES, glow
 import { loadLifeArt } from './boardLife';
 import { darkTint, dressingOf, rimOf, torchLight, wallStuds, WALL_STUDS, puddleOn, RIMS, wallTorches, type RimPiece } from './landRimRules';
 import { holdPiece, holdSpritesReady, loadHoldSprites } from './holdSprites';
-import { settings } from '../settings';
+import { saverOn } from '../settings';
 import { sceneDepth } from '../sim/armyRoad';
 import { mixSeed } from '../sim/rng';
 import { fadeTall, loadZoneArt, noMotion, runeFrames, totemFrames, ZoneAir, zoneProps, type ZoneMotion } from './zoneLife';
@@ -340,7 +340,7 @@ export class BoardView {
     // (a Calamity zone: its air over and under the field, `zoneLife.ts`; it goes with the board's other children on the next build)
     this.air = null;
     if (b.props?.length || b.tiles.some((t) => t.chasm)) {
-      this.air = new ZoneAir(b, { rot, ou: 0, ov: 0, w: b.w, d: b.d }, this.built.zone, settings().saver);
+      this.air = new ZoneAir(b, { rot, ou: 0, ov: 0, w: b.w, d: b.d }, this.built.zone, saverOn());
       this.root.addChild(this.air.over, this.air.under);
     }
   }
@@ -429,8 +429,8 @@ export class BoardView {
    *  for reduced motion; on a battery saver every other frame. Nothing is made here: the sprites are moved, re-tinted or re-framed. */
   step(dt: number): void {
     if (this.calm) return;
-    if (settings().saver && (this.liveSkip = !this.liveSkip)) return;
-    this.liveT += settings().saver ? dt * 2 : dt;
+    if (saverOn() && (this.liveSkip = !this.liveSkip)) return;
+    this.liveT += saverOn() ? dt * 2 : dt;
     const t = this.liveT / 1000;
     for (const live of [this.built?.live, this.old?.live]) {
       if (!live) continue;
@@ -463,7 +463,7 @@ export class BoardView {
       for (const q of zone.pulses) q.sp.alpha = q.base + Math.sin(t * q.rate + q.ph) * q.amp;
       for (const q of zone.swings) q.sp.rotation = Math.sin(t * 1.1 + q.ph) * q.amp + Math.sin(t * 2.7 + q.ph) * q.amp * 0.3;
     }
-    this.air?.step(settings().saver ? dt * 2 : dt);
+    this.air?.step(saverOn() ? dt * 2 : dt);
   }
 
   /** A tile of the host falls: `dy` px above where it lies (up is negative), `alpha` how much of it shows. */

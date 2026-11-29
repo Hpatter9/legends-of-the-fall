@@ -16,7 +16,7 @@ import { menuAuraStep, heroRig } from './render/awakenRig';
 import { drawAura, drawAuraGlow } from './render/auraCanvas';
 import { auraParts, type AuraPart } from './render/auraStyles';
 import { loadImage } from './render/loadImage';
-import { onSettings, setSetting, settings } from './settings';
+import { onSettings, setSetting, settings, saverOn } from './settings';
 import { goatHalfSheet } from './duchess';
 import { goatSays } from './quips';
 import { showQuip } from './quipView';
@@ -53,6 +53,7 @@ import { upMark } from './rankUpList';
 // (TAVERN LIFE: what each hero does at their spot, `render/tavernLife.ts`, drawn by `tavernLifeDraw.ts`)
 import { LIFE } from './render/tavernLife';
 import { drawGwenPainted, drawGwenWipe, drawLifeFront, drawPainted, hasPainted, hipsAt, HIP, lifePose, loadLife, seatInFront, sitDrop, sits, type Body, type LifeCtx } from './tavernLifeDraw';
+import { FrameGate, loopFps } from './coolRules';
 
 const ART: Record<string, string> = {
   wall: wallUrl,
@@ -210,7 +211,8 @@ export class Tavern {
   private now = 0;
   private running = false;
   private reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private saver = settings().saver;
+  private saver = saverOn();
+  private gate = new FrameGate();
   private down: { x: number; y: number; t: number } | null = null;
   private drag = false;
   private grip: { x: number; t: number }[] = [];
@@ -265,7 +267,7 @@ export class Tavern {
     if (!this.quests) this.questBtn.hidden = true;
     this.root.append(this.canvas, this.count, btns, this.edgeL, this.edgeR, this.nav, this.trophyModal.root);
     this.ctx.imageSmoothingEnabled = false;
-    onSettings((s) => (this.saver = s.saver));
+    onSettings(() => (this.saver = saverOn()));
     window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', (e) => (this.reduced = e.matches));
     // (a drag pans the view sideways with a finger or the mouse, and lets go with a little momentum; a short still press is a tap,
     // so a pan never picks a hero)
@@ -638,8 +640,8 @@ export class Tavern {
 
   private frame(t: number): void {
     this.raf = requestAnimationFrame((n) => this.frame(n));
-    const gap = this.saver ? 33 : 0;
-    if (t - this.last < gap) return;
+    // (COOL-RUN: 60 frames a second at the most, never the screen's 120; 30 on the battery saver: `coolRules.ts`)
+    if (!this.gate.pass(t, loopFps(this.saver))) return;
     const dt = Math.min(100, t - this.last);
     this.last = t;
     this.now += dt;

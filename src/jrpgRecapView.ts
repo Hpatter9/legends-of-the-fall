@@ -14,6 +14,7 @@ import { heroName } from './sim/heroNames';
 import { play } from './render/sound';
 import { reducedMotion } from './reviveView';
 import { signed } from './sim/statLines';
+import { FPS, FrameGate } from './coolRules';
 
 /** One hero's row. */
 export interface JrHero {
@@ -422,9 +423,11 @@ export function playResults(parts: { head: HTMLElement; body: HTMLElement }, d: 
     }
   };
 
-  const frame = (): void => {
+  // (COOL-RUN: 60 frames a second at the most, never the screen's 120: `coolRules.ts`)
+  const gate = new FrameGate();
+  const frame = (now: number): void => {
     raf = 0;
-    render(performance.now() - t0);
+    if (gate.pass(now, FPS.full)) render(performance.now() - t0);
     if (!over) raf = requestAnimationFrame(frame);
   };
   const finish = (): boolean => {

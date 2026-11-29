@@ -9,7 +9,7 @@ import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
 import type { Battle, BattleEvent } from '../sim/battle';
 import { LAVA_LANDS, tileAt, type Board } from '../sim/board';
 import type { Weather } from '../sim/weather';
-import { settings } from '../settings';
+import { saverOn } from '../settings';
 import { at, TH, TW } from './iso';
 import { flicker } from './ambient';
 import type { BoardView } from './boardView';
@@ -211,7 +211,7 @@ export class BoardLife {
     this.fought = false;
     this.board = b;
     if (!this.on || b.w * b.d > 400) return;
-    const saver = !!settings().saver;
+    const saver = !!saverOn();
     // the creatures
     for (const spot of critterSpots(b, weather, saver)) {
       const u = spot.i % b.w;
@@ -601,7 +601,7 @@ export class BoardLife {
     this.markRoots(b, where);
     this.stepBats(dt, b);
     this.stepSky(dt);
-    const saver = !!settings().saver;
+    const saver = !!saverOn();
     const calm = this.calm;
     this.clock += dt;
     const sec = this.clock / 1000;
