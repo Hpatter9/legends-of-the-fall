@@ -1,0 +1,142 @@
+[
+  {
+    "title": "Hire a hero",
+    "line": "Gold hires heroes from the band you chose. Tap Hire.",
+    "file": "01-hire-a-hero-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "Set them on the field",
+    "line": "Drag your hero up onto a lit blue tile: those are your side of the field.",
+    "file": "02-set-them-on-the-field-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "One more",
+    "line": "There is gold for a second hero. Tap Hire again.",
+    "file": "03-one-more-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "Front and back",
+    "line": "Drag this one onto a tile too. Fighters stand nearest the foe; shooters do best behind them.",
+    "file": "04-front-and-back-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "To battle",
+    "line": "Press Fight! when you are ready: from here your heroes fight on their own.",
+    "file": "05-to-battle-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "Your king's magic",
+    "line": "The fight waits for you. Drag Heal onto your heroes, or tap it and then a tile.",
+    "file": "06-your-king-s-magic-393.jpg",
+    "paused": true,
+    "from": "another walk"
+  },
+  {
+    "title": "Spells on Auto",
+    "line": "While SPELL is lit, your spells cast themselves. Leave it on, or cast by hand.",
+    "file": "07-spells-on-auto-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "Your heroes' skills",
+    "line": "Each hero casts its skills on its own, paid from the bar under its face. Tap a skill to read it.",
+    "file": "08-your-heroes-skills-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "Ten lives",
+    "line": "The run has ten lives. A fallen hero rises after five seconds for one; with none left, the fallen stay down.",
+    "file": "09-ten-lives-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "Spend the spoils",
+    "line": "Each win pays gold, and the gold carries over. Hire again.",
+    "file": "10-spend-the-spoils-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "Merge a pair",
+    "line": "Two of the same hero make one stronger. Drag one onto its twin.",
+    "file": "11-merge-a-pair-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "Into line",
+    "line": "Drag the new hero onto a tile. Up to five can stand on the field.",
+    "file": "12-into-line-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "Traits",
+    "line": "Heroes who share a trait fight better together; these chips show which are working. The first marks with \u25b2 a hero this army is weak to.",
+    "file": "13-traits-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "Again",
+    "line": "Press Fight! for the next wave.",
+    "file": "14-again-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "The road ahead",
+    "line": "Win every wave to beat the army; its warlord comes last. Between waves, hire, merge and move your heroes; Home keeps the run for later.",
+    "file": "15-the-road-ahead-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "Achievements",
+    "line": "Deeds done pay crowns and summoning stones. Tap to claim them.",
+    "file": "16-achievements-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "Your heroes",
+    "line": "Heroes keep their levels after a run. Their gear, skills and rank are in the Heroes tab.",
+    "file": "17-your-heroes-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "Summoning",
+    "line": "You hold summoning stones. Spend them in Recruit for new heroes.",
+    "file": "18-summoning-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "The War Room",
+    "line": "Choose your battle: every army, its tiers and what it is weak to. Win stars to open more.",
+    "file": "19-the-war-room-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  },
+  {
+    "title": "The Daily",
+    "line": "A new battle every day, the same for every player. Try it whenever you like.",
+    "file": "20-the-daily-393.jpg",
+    "paused": false,
+    "from": "another walk"
+  }
+]

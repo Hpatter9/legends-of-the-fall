@@ -10,11 +10,12 @@ out = sys.argv[1]
 steps = json.load(open(os.path.join(out, 'steps.json')))
 thumbs = []
 for s in steps:
-    png = os.path.join(out, s['file'])
-    jpg = png[:-4] + '.jpg'
-    if os.path.exists(png):
-        Image.open(png).convert('RGB').save(jpg, quality=82)
-        os.remove(png)
+    shot = os.path.join(out, s['file'])
+    jpg = shot[:-4] + '.jpg'
+    # (a walk's PNG kept as JPEG; a shot already a JPEG is left as it is)
+    if shot.endswith('.png') and os.path.exists(shot):
+        Image.open(shot).convert('RGB').save(jpg, quality=82)
+        os.remove(shot)
     s['file'] = os.path.basename(jpg)
     thumbs.append((s, Image.open(jpg)))
 json.dump(steps, open(os.path.join(out, 'steps.json'), 'w'), indent=2)

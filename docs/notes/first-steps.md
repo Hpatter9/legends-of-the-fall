@@ -39,16 +39,16 @@ thing to do (and, for a drag or an aim, the field), a brass ring on it, a pointi
 | # | Step | Lights | The line | Done by |
 |---|---|---|---|---|
 | 1 | Hire a hero | Hire | Gold hires heroes from the band you chose. Tap Hire. | a hire |
-| 2 | Set them on the field | the bench card (the hand drags to the tiles) | Drag your hero up onto a lit blue tile: those are your side of the field. | a hero on a tile |
+| 2 | Set them on the field | the bench card (the hand drags it to a free tile) | Drag your hero up onto a lit blue tile: those are your side of the field. | a hero on a tile |
 | 3 | One more | Hire | There is gold for a second hero. Tap Hire again. | a hire (passed over with no gold) |
 | 4 | Front and back | the bench card | Drag this one onto a tile too. Fighters stand nearest the foe; shooters do best behind them. | the bench empty |
 | 5 | To battle | Fight! | Press Fight! when you are ready: from here your heroes fight on their own. | Fight! |
-| 6 | Your king's magic | the Heal orb, the fight **held** | The fight waits for you. Drag Heal onto your heroes, or tap it and then a tile. | a spell cast |
+| 6 | Your king's magic | the Heal orb (the hand drags it onto the heroes), the fight **held** | The fight waits for you. Drag Heal onto your heroes, or tap it and then a tile. | a spell cast |
 | 7 | Spells on Auto | the SPELL switch | While SPELL is lit, your spells cast themselves. Leave it on, or cast by hand. | Next, or the switch |
 | 8 | Your heroes' skills | a skill chip | Each hero casts its skills on its own, paid from the bar under its face. Tap a skill to read it. | Next, or the skill's sheet |
 | 9 | Ten lives | the hearts | The run has ten lives. A fallen hero rises after five seconds for one; with none left, the fallen stay down. | Next |
 | 10 | Spend the spoils | Hire | Each win pays gold, and the gold carries over. Hire again. | a hire |
-| 11 | Into line | the bench card | Drag the new hero onto a tile. Up to five can stand on the field. | the bench empty |
+| 11 | Into line | the bench card | Drag the new hero onto a tile. Up to five can stand on the field. | the bench empty (passed over when no tile takes it) |
 | 12 | Traits | the trait chips | Heroes who share a trait fight better together; these chips show which are working. The first marks with ▲ a hero this army is weak to. | Next |
 | 13 | Again | Fight! | Press Fight! for the next wave. | Fight! |
 | 14 | The road ahead | Home | Win every wave to beat the army; its warlord comes last. Between waves, hire, merge and move your heroes; Home keeps the run for later. | Next |
@@ -105,4 +105,27 @@ Then the camp, once the first run has ended, each the first time it matters, one
 
 ## Checks
 
-See the end of this note (filled in from the run).
+- `npm run typecheck` passes; `npm run web` builds.
+- Tests: `npm test -- first-steps ui-standard tips pause-tips quips settings popup-guard phone-back meta starter first-hour` (124 pass,
+  among them the 23 of `test/first-steps.test.ts`).
+- **The walk-through** (`node tools/first-steps/walk.mjs`): a fresh save played by touch through the whole guided run and the camp's tour,
+  at 393x852, 360x780 and 412x915; every check passed at all three (each card off its lit thing and on the screen, a tap off the mark
+  swallowed). A run shows only the steps its game calls for (no gold for a third hire, no pair: those are passed over), so the 393 shots
+  are from two walks put together (`combine.py`): [docs/samples/first-steps/](../samples/first-steps/), one a step (`01-...` to
+  `20-...-393.jpg`), `steps.json` and the contact sheet [contact-393.jpg](../samples/first-steps/contact-393.jpg). The 360 and 412 shots
+  were looked at and not kept.
+- Not photographed: "Your run waits" (the camp mid-run: seen by hand on the way, and tested) and "The Castle" (it needs the Castle's stars;
+  tested).
+
+What the walks found, and was fixed on the way: the hand at first pointed to the middle of the tiles, which the first hero already held (it
+now shows a free tile, never one behind a standing hero); a third hire that was a lower-grade copy of a hero already on the field could be
+neither placed (one of each) nor merged, and "Into line" waited for it (a drag step is now passed over when no tile takes the hero); a
+hero's quip started just before a mark lay over its card; the Spell switch was not where the coach looked.
+
+## Still open (for the director)
+
+- **A copy at a lower grade.** Hiring a copy of a hero who stands on the field at a higher grade leaves a hero that cannot be placed (one of
+  each) nor merged until another copy comes. The guide now passes over it; a new player still meets the wall with no word. A line on the
+  card ("merge it with another of the same grade") or a change to the hire pool is a design call.
+- **Art.** The pointing hand is a CSS stand-in until FS1 lands ([first-steps-art-prompts.md](first-steps-art-prompts.md)).
+- The road's events, the run's recap and the result card are not coached: each reads well on its own.

@@ -16,7 +16,7 @@ const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright'
 const PORT = Number(process.env.PORT ?? 9061);
 const root = process.env.ROOT ?? 'out/web';
 const SIZES = (process.env.SIZES ?? '393,360,412').split(',').map((w) => ({ 393: [393, 852], 360: [360, 780], 412: [412, 915] })[w]);
-const OUT = 'docs/samples/first-steps';
+const OUT = process.env.OUT ?? 'docs/samples/first-steps';
 const SCRATCH = process.env.SCRATCH ?? '/tmp/first-steps';
 const LIMIT_MS = Number(process.env.LIMIT_MS ?? 30 * 60 * 1000);
 const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/json', ogg: 'audio/ogg', opus: 'audio/ogg', css: 'text/css', svg: 'image/svg+xml', jpg: 'image/jpeg' };
