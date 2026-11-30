@@ -165,8 +165,28 @@ class Tips {
     }
   }
 
+  /** FIRST-STEPS: while a coach mark of the guided run is up, no bubble shows (`firstSteps.ts`): never two at once. */
+  quiet: () => boolean = () => false;
+
+  /** FIRST-STEPS: the tips the guided run says better are counted seen (`COVERED_TIPS`), so they never show beside it. */
+  cover(ids: readonly string[]): void {
+    let changed = false;
+    for (const id of ids as TipId[]) {
+      if (!IDS.includes(id) || this.known().has(id)) continue;
+      this.known().add(id);
+      changed = true;
+    }
+    if (changed) saveSeen(this.known(), localStorage);
+    this.queue = this.queue.filter((q) => !this.known().has(q.id));
+    if (this.shown && this.known().has(this.shown.id)) this.dismiss(false);
+  }
+
   /** Each frame: keep the bubble by its anchor, and show the next waiting tip whose page is up. */
   update(): void {
+    if (this.quiet()) {
+      if (this.shown) this.dismiss(false);
+      return;
+    }
     // The run map and its altar cards cover the deploy screen and its tutorial anchors.
     if (document.body.classList.contains('towerUp')) {
       if (this.shown) this.dismiss(false);
@@ -247,6 +267,11 @@ class Tips {
     return this.card;
   }
 
+  /** "Skip tutorial" from the guided run: every tip counted seen, as the bubble's own Skip does. */
+  skipAll(): void {
+    this.cover(IDS);
+  }
+
   /** Start the tutorial again: every tip is unseen, and the next time its moment comes it shows. */
   reset(): void {
     this.seen = new Set();
@@ -257,7 +282,12 @@ class Tips {
     }
     this.queue = [];
     this.dismiss(false);
+    // (FIRST-STEPS: the tips the guided run says stay quiet while it is on)
+    this.cover(this.covered());
   }
+
+  /** FIRST-STEPS: the tips the guided run covers while it is on (none once it is skipped or never was). */
+  covered: () => readonly string[] = () => [];
 }
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;

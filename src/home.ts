@@ -480,6 +480,20 @@ export class Home {
     this.go(this.hooks.onCalamity);
   }
 
+  /** FIRST-STEPS: what the coach marks need of the home screen (`firstSteps.ts`): the tab, a run waiting, achievements to claim, stones
+   *  held, the Castle open; and whether a sub-page or sheet is over it. */
+  coachInfo(): { tab: string; runOn: boolean; claimable: number; stones: number; castleOpen: boolean; covered: boolean } {
+    const m = this.meta;
+    return {
+      tab: this.tab,
+      runOn: this.hooks.hasRun(),
+      claimable: unclaimed(m).length,
+      stones: stonesOf(m),
+      castleOpen: modeOpen(m, 'castle'),
+      covered: !$('hmSub').hidden || !$('hmSheet').hidden || !!this.castleMenu || !!this.logMenu,
+    };
+  }
+
   show(tab: Tab): void {
     if (!$('hmSheet').hidden || this.castleMenu || this.logMenu) this.closeSheet();
     this.tab = tab;

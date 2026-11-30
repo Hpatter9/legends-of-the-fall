@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.637.0',
+    date: '2026-11-30',
+    title: 'A guided first run',
+    notes: ['New players are walked through their first battle step by step: hiring, placing heroes, merging, spells, skills and lives.', 'A short tour of the camp follows. Skip it any time, or replay it from Settings.'],
+  },
+  {
     version: '0.636.0',
     date: '2026-11-28',
     title: 'A cooler, lighter game',
