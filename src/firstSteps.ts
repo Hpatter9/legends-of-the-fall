@@ -20,6 +20,8 @@ export interface CoachHooks {
   tiles: () => CoachBox | null;
   /** A free tile the first hero on the bench could be dropped on (where the hand shows the drag going). */
   spot: () => CoachBox | null;
+  /** FIRST-STEPS 2: the bench card of a hero that can be neither placed nor merged. */
+  lone: () => HTMLElement | null;
   /** The bench card of a pair ready to merge, and where its twin stands. */
   pair: () => { from: HTMLElement | null; to: CoachBox | null };
   /** The board's open part (between the top bar and the panel). */
@@ -55,6 +57,7 @@ function find(t: CoachTarget, hooks: CoachHooks): HTMLElement | null {
       case 'battle': return q('#hmBattle');
       case 'daily': return q('#hmDaily');
       case 'continue': return q('#home .hmCont');
+      case 'lone': return hooks.lone();
     }
   })();
   if (!e || e.closest('[hidden]')) return null;
@@ -139,7 +142,7 @@ class Coach {
     this.step = step;
     const menu = ornateMenu({
       id: 'coachCard',
-      eyebrow: step.part === 'run' ? 'First steps' : 'Around the keep',
+      eyebrow: step.part === 'run' ? 'First steps' : step.part === 'camp' ? 'Around the keep' : 'A word of advice',
       title: step.title,
       asked: true,
       label: `${step.title}: ${step.line}`,

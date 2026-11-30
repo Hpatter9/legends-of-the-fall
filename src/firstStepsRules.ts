@@ -42,6 +42,9 @@ export interface CoachScreen {
   /** The first hero on the bench has a tile that will take it (false: one of its kind already stands, at another grade, or no tile is
    *  free: no drag can place it). */
   fits?: boolean;
+  /** FIRST-STEPS 2: a hero on the bench that can neither be placed (one of its kind stands on the field at another grade) nor merged (no
+   *  other of its kind and grade in the run). */
+  lone?: boolean;
   /** The fight: how long it has run (ms), and whether a spell can be cast now (a spell aimed at a tile, affordable). */
   fightMs?: number;
   spellReady?: boolean;
@@ -74,11 +77,13 @@ export type CoachTarget =
   | 'tabCastle'
   | 'battle'
   | 'daily'
-  | 'continue';
+  | 'continue'
+  | 'lone';
 
 export interface CoachStep {
   id: string;
-  part: 'run' | 'camp';
+  /** 'run': the guided run; 'camp': the camp's tour after it; 'any': whenever its moment first comes, in the guided run or long after. */
+  part: 'run' | 'camp' | 'any';
   /** The mark's heading (a few words) and its line: one or two short sentences, in the game's voice. */
   title: string;
   line: string;
@@ -268,6 +273,20 @@ export const STEPS: readonly CoachStep[] = [
     due: (s) => deploy(s) && !!s.pair,
     doneOn: ['merge'],
   },
+  // (FIRST-STEPS 2, the owner's call: the first time a hero on the bench can be neither placed nor merged, in any run, once a save)
+  {
+    id: 'lone',
+    part: 'any',
+    title: 'A lone copy',
+    line: 'A copy merges only with another of the same grade. Hire one more like it to merge them, or drag it to Recycle for gold.',
+    target: 'lone',
+    next: true,
+    loose: true,
+    due: (s) => deploy(s) && !!s.lone,
+    // (done by its Next, or by the copy put right: merged, recycled or placed)
+    doneOn: ['merge'],
+    doneWhen: (s) => deploy(s) && !s.lone,
+  },
   // (the camp, after the first run: each the first time it matters, one at a time)
   {
     id: 'campContinue',
@@ -359,6 +378,8 @@ export const runPartOn = (fs: FirstSteps | undefined): boolean => coachOn(fs) &&
 /** Whether a step is open to the save's tutorial now: its part's time has come and it is not done. */
 function open(fs: FirstSteps, st: CoachStep, s: CoachScreen): boolean {
   if (fs.done.includes(st.id)) return false;
+  // (whenever it first comes: the guided run, or any run after it)
+  if (st.part === 'any') return true;
   if (st.part === 'run') {
     if (fs.ran) return false;
     // (the run's steps are for an army run on show; the home's "Continue" only while that run waits)

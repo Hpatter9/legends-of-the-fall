@@ -122,10 +122,20 @@ now shows a free tile, never one behind a standing hero); a third hire that was 
 neither placed (one of each) nor merged, and "Into line" waited for it (a drag step is now passed over when no tile takes the hero); a
 hero's quip started just before a mark lay over its card; the Spell switch was not where the coach looked.
 
+## FIRST-STEPS 2: a lone copy
+
+The owner's call on the open point: hiring a copy of a hero who stands on the field at another grade leaves a hero that can be neither
+placed (one of each) nor merged until another of its grade comes. The first time a save's bench holds one, in any run (the guided run or
+long after it, as most players meet it), one mark lights that bench card (the game already badges it "On field"): **A lone copy**, "A copy
+merges only with another of the same grade. Hire one more like it to merge them, or drag it to Recycle for gold." Next, a merge, or the copy
+put right (merged, recycled or placed) finishes it; it is told once a save. It is a step like the others (`lone`, part `any`, in
+`firstStepsRules.ts`; the card found by `Game.coachLone`): a skipped tutorial and an old save never show it, Replay shows it again. In the
+guided run, "Into line" is passed over for it. No mark stops an auto-replay. Tested in `test/first-steps.test.ts`; photographed in place by
+`node tools/first-steps/lone.mjs` at 393x852, 360x780 and 412x915 (`docs/samples/first-steps/lone-<w>.jpg`; the ring on the card, the card
+clear of it and on the screen: all passed).
+
 ## Still open (for the director)
 
-- **A copy at a lower grade.** Hiring a copy of a hero who stands on the field at a higher grade leaves a hero that cannot be placed (one of
-  each) nor merged until another copy comes. The guide now passes over it; a new player still meets the wall with no word. A line on the
-  card ("merge it with another of the same grade") or a change to the hire pool is a design call.
+- (A copy at a lower grade: answered by the owner, FIRST-STEPS 2 below.)
 - **Art.** The pointing hand is a CSS stand-in until FS1 lands ([first-steps-art-prompts.md](first-steps-art-prompts.md)).
 - The road's events, the run's recap and the result card are not coached: each reads well on its own.
