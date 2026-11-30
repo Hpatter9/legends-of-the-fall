@@ -11,7 +11,7 @@ const STARFALL = 'starfall_summons';
 import { diagClear, diagCopy, diagShown } from './diag';
 import { glyphWord } from './paintedButton';
 import { tips } from './tips';
-import { onShowTipsAgain, openTutorialsPage } from './tutorialView';
+import { onReplayTutorial, onShowTipsAgain, openTutorialsPage } from './tutorialView';
 import { DEFAULT_RULER, PAID_RULERS, RULERS, rulerOf, rulerOwned, type RulerId } from './rulerRules';
 import { RULER_URLS } from './rulerUrls';
 import { DUCHESS_COSMETICS, wornCostume, type DuchessCosmeticId } from './render/duchessRules';
@@ -182,7 +182,7 @@ const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'display', title: 'Display and motion', hint: 'Screen shake, damage numbers, battery saver, keep awake' },
   { id: 'gameplay', title: 'Gameplay', hint: 'Fight speed, hero quips, cinematics, ultimate scenes, tips' },
   // (PAUSE-TIPS: its own page, the standard ornate menu, `tutorialView.ts`: every explanation to read again, and Show tips again)
-  { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; show tips again' },
+  { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; replay the tutorial' },
   { id: 'ruler', title: 'Ruler and Duchess', hint: 'Who rules your keep, and Duchess’s costume' },
   { id: 'data', title: 'Save and data', hint: 'Start over' },
   { id: 'diag', title: 'Diagnostics', hint: 'The stops of half a second or more the game has seen on this device' },
@@ -334,6 +334,7 @@ function showCredits(from: HTMLElement): void {
 function showTutorials(from: HTMLElement): void {
   closePicker();
   onShowTipsAgain(() => tips.reset());
+  onReplayTutorial(() => tips.cover(tips.covered()));
   const close = $('settingsClose');
   const wasHidden = close.hidden;
   close.hidden = true;

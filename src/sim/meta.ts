@@ -237,6 +237,9 @@ export interface Meta {
   /** PAUSE-TIPS: the unlock tutorials already seen (`tutorialRules.ts`), once a save. A save from before has none: its first load marks
    *  what it already has open as seen (`settleTutorials`), but for the few newer than their unlock. */
   tutorials?: string[];
+  /** FIRST-STEPS: the guided first run and the camp's tour (`firstStepsRules.ts`): the steps done, the first run ended (`ran`), and
+   *  `off` once skipped (or on a save from before that had played past its first run, `settleFirstSteps`). Optional: no version bump. */
+  firstSteps?: { done: string[]; ran?: boolean; off?: boolean };
   /** SPELL-SLOTS: how many spell slots' opening has been told (`spellSlots.ts`): one on a new save (the slot it starts with). A save
    *  from before the slots has no such key, and is told none of the slots it already holds. */
   slotsTold?: number;
@@ -685,6 +688,10 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       // (PAUSE-TIPS: saves from before the tutorials have seen none, and are settled on their first load: `settleTutorials`)
       if (Array.isArray(m.tutorials)) m.tutorials = m.tutorials.filter((x) => typeof x === 'string');
       else delete m.tutorials;
+      // (FIRST-STEPS: a stored record that is not one is dropped, and settled afresh on load: `settleFirstSteps`)
+      const fs = m.firstSteps as unknown;
+      if (fs && typeof fs === 'object' && Array.isArray((fs as { done?: unknown }).done)) m.firstSteps = { ...(fs as NonNullable<Meta['firstSteps']>), done: (fs as { done: unknown[] }).done.filter((x): x is string => typeof x === 'string') };
+      else delete m.firstSteps;
       // (SPELL-SLOTS: a save from before the slots is not told of the slots it already holds; a new save's first is never told)
       m.slotsTold = Math.max(1, Math.min(4, typeof m.slotsTold === 'number' ? Math.floor(m.slotsTold) : spellSlots(m)));
       // (saves from before the quests have none: nothing begun, and the day's offers are drawn when the page next looks)
