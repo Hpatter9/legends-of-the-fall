@@ -7,6 +7,7 @@
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { coachOn, currentStep, finishStep, placeCoach, settleScreen, skipFirstSteps, type CoachBox, type CoachEvent, type CoachScreen, type CoachStep, type CoachTarget } from './firstStepsRules';
 import type { Meta } from './sim/meta';
+import { hideQuip } from './quipView';
 
 export interface CoachHooks {
   meta: () => Meta;
@@ -151,6 +152,8 @@ class Coach {
       },
     });
     menu.root.classList.add('coVeil');
+    // (a hero's line already up goes: the mark's is the one to read)
+    hideQuip();
     menu.card.classList.add('coCard');
     menuNote(menu.body, step.line).classList.add('coLine');
     menuFoot(menu, {

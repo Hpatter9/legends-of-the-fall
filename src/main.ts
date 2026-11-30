@@ -3328,6 +3328,9 @@ class Game {
     const mx = area.x + area.w / 2;
     const my = area.y + area.h / 2;
     const k = this.world.scale.x;
+    // (not a tile behind a hero standing: a finger let go over a hero's body is a drop on that hero)
+    const bodies = b.units.filter((u) => u.side === 'hero' && u.alive).map((u) => this.spriteBox(u.id)).filter((x): x is Box => !!x);
+    const hidden = (x: number, y: number) => bodies.some((r) => x > r.x - 14 && x < r.x + r.w + 14 && y > r.y - 14 && y < r.y + r.h + 30);
     let best: { x: number; y: number; d: number } | null = null;
     for (let v = 0; v < b.board.d; v++)
       for (let u = 0; u < b.board.w; u++) {
@@ -3336,7 +3339,7 @@ class Game {
         const [x, y] = at(u, v, t.h);
         const sx = this.world.x + x * k;
         const sy = this.world.y + y * k;
-        const d = Math.hypot(sx - mx, sy - my);
+        const d = Math.hypot(sx - mx, sy - my) + (hidden(sx, sy) ? 1e6 : 0);
         if (!best || d < best.d) best = { x: sx, y: sy, d };
       }
     const spot = best && this.coachBox({ x: best.x, y: best.y, w: 0, h: 0 });
