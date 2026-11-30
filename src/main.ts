@@ -3385,6 +3385,7 @@ class Game {
       placed,
       canHire: hireBlock(run) === null,
       pair: mergeReady(run).length > 0,
+      fits: b.phase === 'deploy' ? this.coachSpot() !== null : undefined,
       fightMs: b.t,
       spellReady: b.phase === 'fight' && castList(this.meta.spellbook).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
     };

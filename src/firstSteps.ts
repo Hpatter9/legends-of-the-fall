@@ -185,12 +185,11 @@ class Coach {
     if (step.alsoBoard) {
       const board = h.board();
       if (board) holes.push(board);
-      to = step.target === 'pair' ? h.pair().to : step.target === 'spell' ? null : h.spot();
+      // (a hero to a free tile, a pair to its twin, a spell onto the heroes)
+      to = step.target === 'pair' ? h.pair().to : step.target === 'spell' ? h.heroes() : h.spot();
       // (the card keeps clear of the whole of the heroes' rows, not just the tile shown)
       const tiles = step.target === 'bench' ? h.tiles() : to;
       if (tiles) keep.push(tiles);
-      const heroes = step.target === 'spell' ? h.heroes() : null;
-      if (heroes) keep.push(heroes);
     }
     this.holes = holes;
     const W = innerWidth;

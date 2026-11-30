@@ -136,6 +136,15 @@ describe('FIRST-STEPS: the guided first run', () => {
     assert.deepEqual(fs.done.filter((id) => RUN_ORDER.includes(id)), [...RUN_ORDER]);
   });
 
+  it('a hero no tile will take (one of its kind stands at another grade) is passed over, not waited for', () => {
+    const fs: FirstSteps = { done: ['hire', 'place', 'hire2', 'place2', 'fight', 'spell', 'spellAuto', 'skills', 'lives', 'hire3'] };
+    assert.equal(at(fs, deploy({ placed: 1, bench: 1, fits: false })), 'traits');
+    assert.ok(fs.done.includes('place3'));
+    // (the first drag too: it waits rather than asking for what cannot be done)
+    const first: FirstSteps = { done: ['hire'] };
+    assert.equal(at(first, deploy({ bench: 1, fits: false })), null);
+  });
+
   it('a pair ready to merge is shown before the next step in order, whenever it first comes in the run, once', () => {
     const fs: FirstSteps = { done: ['hire', 'place', 'hire2'] };
     const s = deploy({ placed: 1, bench: 1, pair: true });

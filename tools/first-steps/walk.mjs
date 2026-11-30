@@ -148,11 +148,9 @@ for (const [w, h] of SIZES) {
         break;
       }
       if (s.next) await tap(...s.next);
+      // (a drag along the hand's path: a hero to a tile, a pair to its twin, a spell onto the heroes)
       else if (s.to) await drag(s.from[0], s.from[1], s.to[0], s.to[1]);
-      else if (s.title === 'Your king\'s magic') {
-        const board = await page.evaluate(() => { const r = document.getElementById('panel').getBoundingClientRect(); return [innerWidth * 0.3, r.top * 0.62]; });
-        await drag(s.from[0], s.from[1], board[0], board[1]);
-      } else await tap(...s.from);
+      else await tap(...s.from);
       await wait(page, 900);
       continue;
     }

@@ -39,6 +39,9 @@ export interface CoachScreen {
   canHire?: boolean;
   /** Two heroes of a kind and grade stand ready to merge. */
   pair?: boolean;
+  /** The first hero on the bench has a tile that will take it (false: one of its kind already stands, at another grade, or no tile is
+   *  free: no drag can place it). */
+  fits?: boolean;
   /** The fight: how long it has run (ms), and whether a spell can be cast now (a spell aimed at a tile, affordable). */
   fightMs?: number;
   spellReady?: boolean;
@@ -121,7 +124,7 @@ export const STEPS: readonly CoachStep[] = [
     line: 'Drag your hero up onto a lit blue tile: those are your side of the field.',
     target: 'bench',
     alsoBoard: true,
-    due: (s) => deploy(s) && (s.bench ?? 0) > 0,
+    due: (s) => deploy(s) && (s.bench ?? 0) > 0 && s.fits !== false,
     doneWhen: (s) => deploy(s) && (s.placed ?? 0) > 0,
     // (a run already under way, on a replay: heroes stand and none waits)
     passIf: (s) => deploy(s) && (s.bench ?? 0) === 0 && (s.placed ?? 0) > 0,
@@ -143,9 +146,9 @@ export const STEPS: readonly CoachStep[] = [
     line: 'Drag this one onto a tile too. Fighters stand nearest the foe; shooters do best behind them.',
     target: 'bench',
     alsoBoard: true,
-    due: (s) => deploy(s) && (s.bench ?? 0) > 0,
+    due: (s) => deploy(s) && (s.bench ?? 0) > 0 && s.fits !== false,
     doneWhen: (s) => deploy(s) && (s.bench ?? 0) === 0,
-    passIf: (s) => deploy(s) && (s.bench ?? 0) === 0,
+    passIf: (s) => deploy(s) && ((s.bench ?? 0) === 0 || (s.fits === false && !s.pair)),
   },
   {
     id: 'fight',
@@ -220,9 +223,10 @@ export const STEPS: readonly CoachStep[] = [
     line: 'Drag the new hero onto a tile. Up to five can stand on the field.',
     target: 'bench',
     alsoBoard: true,
-    due: (s) => deploy(s) && (s.bench ?? 0) > 0 && !s.pair,
+    due: (s) => deploy(s) && (s.bench ?? 0) > 0 && !s.pair && s.fits !== false,
     doneWhen: (s) => deploy(s) && (s.bench ?? 0) === 0,
-    passIf: (s) => deploy(s) && ((s.bench ?? 0) === 0 || (s.placed ?? 0) >= 5),
+    // (nothing to drag, the field full, or a hero no tile will take: one of its kind stands already, at another grade)
+    passIf: (s) => deploy(s) && ((s.bench ?? 0) === 0 || (s.placed ?? 0) >= 5 || (s.fits === false && !s.pair)),
   },
   {
     id: 'traits',
