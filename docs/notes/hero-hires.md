@@ -22,10 +22,10 @@ What this means:
 
 - **The board's sprites are not too small for the screen. They are shrunk, then stretched.** Each sheet pixel gets 0.82 of a canvas
   pixel, so nearest sampling drops about one row and column in five. The browser then stretches the canvas 1.5x, nearest again, so every
-  other pixel comes out doubled. Both steps make uneven, noisy pixels (`before-zoom-board-deploy.png`). A sheet painted at twice the
+  other pixel comes out doubled. Both steps make uneven, noisy pixels (`before-zoom-board-deploy.webp`). A sheet painted at twice the
   resolution would make this worse at stage resolution 2: it would land at 0.41 canvas px per pixel and lose more than half its pixels.
 - **The cheap fix is the stage's resolution.** Drawn at the device's own ratio (3), each sheet pixel gets 1.24 device pixels and nothing is
-  dropped. The browser no longer stretches the canvas. See `board-cheap-fixes.png`: before, `res3`, `linear` and `res3linear`. At `res3`
+  dropped. The browser no longer stretches the canvas. See `board-cheap-fixes.webp`: before, `res3`, `linear` and `res3linear`. At `res3`
   the face, the shield's cross and the armour plates read clearly. Linear sampling at resolution 2 bleeds the neighbouring frames into the
   sprite (a stray line beside the Knight) and blurs. At `res3linear` the sprites are smooth but softer. COOL-RUN capped the stage at 2
   (`RES.full` in `src/coolRules.ts`) for heat and battery: 3 is 2.25x the pixels a frame. This is the owner's or the director's trade, so it
@@ -44,5 +44,5 @@ that levels its own heroes, the awakening its unit on the board has). The pixel 
 a hero without a painting. `.card canvas.heroFace` drops the pixelated rendering (`src/index.html`). The grade still shows as the stars and
 the frame, though the sprite portrait's grade tint no longer applies, as in the HUD's rows.
 
-Pictures: `before-bench-<w>.png` / `after-bench-<w>.png` at the three sizes, `bench-before-after.png` (a 3x close-up). The awakened Cleric's
+Pictures: `before-bench-<w>.webp` / `after-bench-<w>.webp` at the three sizes, `bench-before-after.webp` (a 3x close-up). The awakened Cleric's
 face is soft for the reason above: its awakened art has only about 149 real pixels across.
