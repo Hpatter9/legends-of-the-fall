@@ -314,3 +314,56 @@ describe('FIRST-STEPS: where the card goes', () => {
     assert.ok(!overlaps({ x: p.x, y: p.y, ...size }, { x: 0, y: 300, w: 393, h: 252 }));
   });
 });
+
+describe('FIRST-STEPS 2: a lone copy (neither placed nor merged)', () => {
+  const lone = (o: Partial<CoachScreen> = {}): CoachScreen => deploy({ placed: 2, bench: 1, fits: false, lone: true, ...o });
+
+  it('is told the first time it happens in the guided run, before the next step in order', () => {
+    const fs: FirstSteps = { done: ['hire', 'place', 'hire2', 'place2', 'fight', 'spell', 'spellAuto', 'skills', 'lives', 'hire3'] };
+    assert.equal(at(fs, lone()), 'lone');
+    // (the drag it cannot do is passed over, not waited for)
+    assert.ok(fs.done.includes('place3'));
+    doIt(fs, lone(), 'next');
+    assert.equal(at(fs, lone()), 'traits');
+  });
+
+  it('is told after the guided run too, in any run (most players meet it then), and only once a save', () => {
+    const fs: FirstSteps = { done: [...RUN_ORDER, 'campTrophy'], ran: true };
+    assert.equal(at(fs, lone({ armyRun: false })), 'lone');
+    doIt(fs, lone({ armyRun: false }), 'next');
+    assert.equal(at(fs, lone()), null);
+    assert.equal(at(fs, lone({ armyRun: false })), null);
+  });
+
+  it('goes by itself once the copy is put right (merged, recycled or placed), and counts as told', () => {
+    const fs: FirstSteps = { done: [...RUN_ORDER], ran: true };
+    const st = currentStep(fs, lone())!;
+    assert.equal(st.id, 'lone');
+    assert.equal(finishStep(fs, st, null, lone()), false);
+    assert.equal(finishStep(fs, st, null, deploy({ placed: 2 })), true);
+    assert.equal(at(fs, lone()), null);
+    // (a merge done while it is up finishes it too)
+    const fs2: FirstSteps = { done: [...RUN_ORDER], ran: true };
+    doIt(fs2, lone(), 'merge');
+  });
+
+  it('nothing on a hero that can be placed or merged, nor off the deploy, nor while something else is up', () => {
+    const fs: FirstSteps = { done: [...RUN_ORDER], ran: true };
+    assert.equal(at(fs, deploy({ placed: 2, bench: 1 })), null);
+    assert.equal(at(fs, fight({ lone: true })), null);
+    assert.equal(at(fs, lone({ clear: false })), null);
+  });
+
+  it('a skipped tutorial and an old save never show it; Replay shows it again', () => {
+    const m = fresh();
+    skipFirstSteps(m);
+    assert.equal(at(m.firstSteps, lone()), null);
+    const old = startedMeta(11);
+    old.armies[ARMIES[0].id] = { best: 15, won: 15, clears: 1, stars: {} };
+    settleFirstSteps(old);
+    assert.equal(at(old.firstSteps, lone()), null);
+    replayFirstSteps(old);
+    old.firstSteps!.done.push(...RUN_ORDER);
+    assert.equal(at(old.firstSteps, lone()), 'lone');
+  });
+});

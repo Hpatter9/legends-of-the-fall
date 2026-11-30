@@ -3292,6 +3292,7 @@ class Game {
       tiles: () => this.coachBox(this.b.phase === 'deploy' ? this.deployBox() : null),
       spot: () => this.coachSpot(),
       pair: () => this.coachPair(),
+      lone: () => this.coachLone(),
       board: () => {
         const top = $('top').getBoundingClientRect().bottom;
         const foot = $('panel').getBoundingClientRect().top;
@@ -3346,6 +3347,20 @@ class Game {
     return spot && { x: spot.x - 1, y: spot.y + 24 - 1, w: 2, h: 2 };
   }
 
+  /** FIRST-STEPS 2: the bench card of a hero that can be neither placed nor merged: one of its kind stands on the field (at another grade:
+   *  one of each), and no other of its kind and grade is in the run to merge it with. */
+  private coachLone(): HTMLElement | null {
+    const b = this.b;
+    if (b.phase !== 'deploy') return null;
+    const paired = new Set(mergeReady(this.run).flat());
+    for (const card of $('bench').querySelectorAll<HTMLElement>('.card:not(.placed)')) {
+      const h = heroOf(this.run, Number(card.dataset.id));
+      if (!h || paired.has(h.id)) continue;
+      if (b.units.some((u) => u.side === 'hero' && u.alive && u.def === h.kind && u.tag !== undefined && u.tag !== h.id && u.owner === undefined)) return card;
+    }
+    return null;
+  }
+
   /** The first pair ready to merge: a bench card of it, and where its twin stands (on the board, or its own card). */
   private coachPair(): { from: HTMLElement | null; to: CoachBox | null } {
     if (this.b.phase !== 'deploy') return { from: null, to: null };
@@ -3381,7 +3396,8 @@ class Game {
     const placed = b.units.filter((u) => u.side === 'hero' && u.alive && u.tag !== undefined).length;
     return {
       where,
-      clear: !over && !busy && !(where === 'fight' && held),
+      // (an auto-replay is never stopped for a mark)
+      clear: !over && !busy && !this.auto && !(where === 'fight' && held),
       armyRun,
       runOver: !!run.over,
       bench: $('bench').querySelectorAll('.card:not(.placed)').length,
@@ -3389,6 +3405,7 @@ class Game {
       canHire: hireBlock(run) === null,
       pair: mergeReady(run).length > 0,
       fits: b.phase === 'deploy' ? this.coachSpot() !== null : undefined,
+      lone: b.phase === 'deploy' && this.coachLone() !== null,
       fightMs: b.t,
       spellReady: b.phase === 'fight' && castList(this.meta.spellbook).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
     };
