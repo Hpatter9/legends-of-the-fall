@@ -275,6 +275,8 @@ import { pickedFormation, pickedTactic, pickFormation, pickTactic } from './sim/
 import { RuneBench } from './runeBench';
 import { BenchSlide } from './benchSlide';
 import { gripShown, shownSide } from './benchSideRules';
+import { coach, COACH_IDS } from './firstSteps';
+import { coachOn, COVERED_TIPS, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
 
 /** A toast for each quest a fight has just completed: back to the tavern to hand it in (QUESTS). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
@@ -512,6 +514,12 @@ class Game {
     // (PAUSE-TIPS: a save's first load with the tutorials marks what it already has open as seen, so a veteran is not flooded)
     settleTutorials(this.meta);
     bindTutorials(() => this.meta, () => saveMeta(this.meta));
+    // (FIRST-STEPS: a new save is guided through its first run and the camp; a save from before that has played past its first run is not.
+    // The old bubbles it says better stay quiet while it is on, the rest wait until its run's steps are over, and none shows beside a mark)
+    settleFirstSteps(this.meta);
+    tips.covered = () => (coachOn(this.meta.firstSteps) ? COVERED_TIPS : []);
+    tips.cover(tips.covered());
+    tips.quiet = () => coach.showing || runPartOn(this.meta.firstSteps);
     saveMeta(this.meta);
     initQuips(this.meta.seed);
     // (a new save, or one after Start over, picks its first three heroes before anything else; an address with a seed is a test page and takes the first pack)
@@ -706,6 +714,7 @@ class Game {
         showBuilt(site, siteLevel(this.meta.castle, site, site === 'chapel'));
       },
     });
+    this.bindCoach();
     this.towerView = new TowerView({
       meta: () => this.meta,
       events: this.events,
@@ -1663,6 +1672,7 @@ class Game {
     // (FORMATIONS-FIT: the shape picked is read first, so heroes set out in it stand in it)
     setFormations(this.b, autoPlaceOpen(this.meta), pickedFormation(this.meta.formations, this.run.mode));
     if (!fight(this.b)) return;
+    coach.event('fight');
     // (EIDOLONS: the fight may call the chosen Eidolon when the War Horn is full; a mid-boss wave's boss counts as an elite, and an Eidolon
     // in its own trial as a great being, EIDOLON-TRIAL)
     const qbNow = questBattleOfRun(this.run);
@@ -3137,6 +3147,7 @@ class Game {
       const got = summon(this.run);
       if (got) {
         saveRun(this.run);
+        coach.event('hire');
         play(got.grade > 1 ? 'merge' : 'summon');
         // (a lucky hire, already a higher star: a sparkle over the merge's chime)
         if (got.grade > 1) play('sparkle');
@@ -3267,6 +3278,88 @@ class Game {
       },
     });
     menuFoot(menu, { primary: { label: 'Resume', onClick: () => menu.close() } });
+  }
+
+  /* -------------------------------------------------------------- FIRST-STEPS: the guided first run's coach marks */
+
+  /** The coach (`firstSteps.ts`) reads the screen from here a few times a second; it holds the fight with the tutorials' own pause. */
+  private bindCoach(): void {
+    coach.bind({
+      meta: () => this.meta,
+      save: () => saveMeta(this.meta),
+      screen: () => this.coachScreen(),
+      hold: (on) => (on ? this.pauseFight('tips', false) : this.paused === 'tips' && !this.waveTips.length && !document.getElementById('tutorialCard') && this.resumeFight()),
+      tiles: () => this.coachBox(this.b.phase === 'deploy' ? this.deployBox() : null),
+      pair: () => this.coachPair(),
+      board: () => {
+        const top = $('top').getBoundingClientRect().bottom;
+        const foot = $('panel').getBoundingClientRect().top;
+        return foot > top ? { x: 0, y: top, w: innerWidth, h: foot - top } : null;
+      },
+      heroes: () => {
+        const boxes = this.b.units.filter((u) => u.side === 'hero' && u.alive).map((u) => this.coachBox(this.spriteBox(u.id))).filter((x): x is CoachBox => !!x);
+        if (!boxes.length) return null;
+        const x = Math.min(...boxes.map((b) => b.x));
+        const y = Math.min(...boxes.map((b) => b.y));
+        return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
+      },
+      skipped: () => tips.skipAll(),
+    });
+  }
+
+  /** A box of the board's own (the canvas's pixels) on the page. */
+  private coachBox(b: Box | null): CoachBox | null {
+    if (!b) return null;
+    const r = this.app.canvas.getBoundingClientRect();
+    const k = r.width / this.app.screen.width;
+    return { x: r.left + b.x * k, y: r.top + b.y * k, w: b.w * k, h: b.h * k };
+  }
+
+  /** The first pair ready to merge: a bench card of it, and where its twin stands (on the board, or its own card). */
+  private coachPair(): { from: HTMLElement | null; to: CoachBox | null } {
+    if (this.b.phase !== 'deploy') return { from: null, to: null };
+    for (const [a, c] of mergeReady(this.run)) {
+      for (const [x, y] of [[a, c], [c, a]]) {
+        const card = $('bench').querySelector<HTMLElement>(`.card[data-id="${x}"]:not(.placed)`);
+        if (!card) continue;
+        const twin = this.b.units.find((u) => u.side === 'hero' && u.tag === y);
+        const twinCard = $('bench').querySelector<HTMLElement>(`.card[data-id="${y}"]:not(.placed)`);
+        const r = twinCard?.getBoundingClientRect();
+        return { from: card, to: twin ? this.coachBox(this.spriteBox(twin.id)) : r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null };
+      }
+    }
+    return { from: null, to: null };
+  }
+
+  /** The screen as the coach needs it (`CoachScreen`): where the player is, and whether anything else is over it. */
+  private coachScreen(): CoachScreen {
+    const b = this.b;
+    // (anything else up: a card or sheet (not the coach's own), an event, a film, a reveal, a chest, the party picker, Settings)
+    const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
+    const over = !!document.querySelector(`.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, .rtCardWrap, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #recap:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty)`);
+    if (this.homeUp) {
+      const h = this.home.coachInfo();
+      const gacha = !$('gacha').hidden;
+      return { where: 'home', clear: !over && !h.covered && !gacha, tab: h.tab, runOn: h.runOn, claimable: h.claimable, stones: h.stones, castleOpen: h.castleOpen };
+    }
+    const run = this.run;
+    const armyRun = run.mode?.kind === 'army' && !this.auto && !this.standOn && !document.body.classList.contains('towerUp');
+    const held = this.sceneHold > 0 || this.hud.holding || this.eid.sheetOpen || this.duelShow.holding || !!this.ultm.queue.current || this.eid.long;
+    const busy = !$('result').hidden || !$('bossCard').hidden || this.taunts.busy || !!this.duelWait || !!this.duelCard || this.chain.active || !!this.intro || this.paused === 'player' || this.waveTips.length > 0;
+    const where = b.phase === 'deploy' ? 'deploy' : b.phase === 'fight' ? 'fight' : 'other';
+    const placed = b.units.filter((u) => u.side === 'hero' && u.alive && u.tag !== undefined).length;
+    return {
+      where,
+      clear: !over && !busy && !(where === 'fight' && held),
+      armyRun,
+      runOver: !!run.over,
+      bench: $('bench').querySelectorAll('.card:not(.placed)').length,
+      placed,
+      canHire: hireBlock(run) === null,
+      pair: mergeReady(run).length > 0,
+      fightMs: b.t,
+      spellReady: b.phase === 'fight' && castList(this.meta.spellbook).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
+    };
   }
 
   /** The board whose deploy screen has had its tutorials (or had none due). */
@@ -4176,6 +4269,7 @@ class Game {
       const tile = this.tileAtScreen(e.clientX, e.clientY);
       const to = tile && snapSpell(this.b, this.spell, ...tile);
       if (to && castSpell(this.b, this.spell, ...to)) {
+        coach.event('spell');
         this.glanceAt(this.spell, ...to);
         this.spell = null;
       }
@@ -4310,6 +4404,7 @@ class Game {
     const before = this.rosterShots();
     const m = merge(this.run, aId, bId);
     if (m) {
+      coach.event('merge');
       this.showMerges([m]);
       this.showRisen([m.id], before);
     }
@@ -4757,7 +4852,7 @@ class Game {
         if (this.spellDragged) return void (this.spellDragged = false);
         if (this.b.phase !== 'fight') return;
         // (a spell that goes everywhere needs no tile: it is cast at once)
-        if (sp.target === 'all') castSpell(this.b, id, 0, 0);
+        if (sp.target === 'all' && castSpell(this.b, id, 0, 0)) coach.event('spell');
         else this.spell = this.spell === id ? null : canAfford(this.b, id) ? id : this.spell;
         this.hover = null;
         this.refreshSpells();
@@ -4803,7 +4898,10 @@ class Game {
     if (d.moved) {
       const tile = ok ? this.spellTile(e.clientX, e.clientY) : null;
       const to = tile && this.b.phase === 'fight' ? snapSpell(this.b, d.id, ...tile) : null;
-      if (to && castSpell(this.b, d.id, ...to)) this.glanceAt(d.id, ...to);
+      if (to && castSpell(this.b, d.id, ...to)) {
+        coach.event('spell');
+        this.glanceAt(d.id, ...to);
+      }
       this.spell = null;
       this.hover = null;
       this.spellDragged = true;

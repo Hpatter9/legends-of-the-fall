@@ -6,6 +6,7 @@ import { shopOn } from './iapView';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { dueOnPage, resetTutorials, tutorialOf, tutorialSeen, TUTORIALS, markTutorialSeen, type Tutorial, type TutorialId, type TutorialPage } from './tutorialRules';
 import type { Meta } from './sim/meta';
+import { replayFirstSteps } from './firstStepsRules';
 
 let metaOf: (() => Meta) | null = null;
 let saveIt: () => void = () => undefined;
@@ -129,6 +130,20 @@ export function openTutorialsPage(onClose?: () => void): void {
     }
   }
   const again = menuSection(menu.body, 'Start again', 'every tip and explanation shows once more, as its moment comes', 2);
+  // (FIRST-STEPS: the guided run again, from the next army run's first deploy, then the camp's tour)
+  const replay = menuChoice(again, {
+    title: 'Replay the tutorial',
+    lines: ['The guided first steps, from your next army run'],
+    onPick: () => {
+      if (m) {
+        replayFirstSteps(m);
+        saveIt();
+      }
+      replayHook();
+      replay.querySelector('b')!.textContent = 'The tutorial will replay';
+    },
+  });
+  replay.classList.add('fsReplay');
   const reset = menuChoice(again, {
     title: 'Show tips again',
     onPick: () => {
@@ -142,6 +157,12 @@ export function openTutorialsPage(onClose?: () => void): void {
     },
   });
   menuFoot(menu, { back: { word: 'back' } });
+}
+
+/** FIRST-STEPS: what "Replay the tutorial" does beside the save (the old tips it covers kept quiet: `tips.ts`). */
+let replayHook: () => void = () => undefined;
+export function onReplayTutorial(fn: () => void): void {
+  replayHook = fn;
 }
 
 /** The first-run tips' own reset, which "Show tips again" also does (`tips.ts`; kept apart so this file needs no tips). */
