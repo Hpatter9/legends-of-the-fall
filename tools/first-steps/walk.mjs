@@ -93,7 +93,9 @@ for (const [w, h] of SIZES) {
       const home = !document.getElementById('home').hidden;
       if (home) {
         const cont = document.querySelector('#home .hmCont');
-        return { kind: 'home', done: fs.done ?? [], ran: !!fs.ran, cont: cont && vis(cont) ? mid(cont) : null, veil: [...document.querySelectorAll('.omVeil')].map((e) => e.id), sub: !document.getElementById('hmSub').hidden };
+        const tabs = [...document.querySelectorAll('#hmTabs .hmTab')];
+        const battle = tabs.find((b) => b.textContent.trim().startsWith('Battle'));
+        return { kind: 'home', done: fs.done ?? [], ran: !!fs.ran, cont: cont && vis(cont) ? mid(cont) : null, veil: [...document.querySelectorAll('.omVeil')].map((e) => e.id), sub: !document.getElementById('hmSub').hidden || !document.getElementById('hmSheet').hidden, onBattle: !!battle?.classList.contains('on'), battle: battle ? mid(battle) : null };
       }
       const om = [...document.querySelectorAll('.omVeil .omPrimary, .omVeil .omBack')].filter(vis);
       if (om.length) return { kind: 'tap', at: mid(om[0]), what: 'card' };
@@ -139,7 +141,12 @@ for (const [w, h] of SIZES) {
         }
         console.log(`${w} ${n} ${s.title}: ${s.line}${s.paused ? ' (the fight held)' : ''}`);
       }
-      // (do what it asks)
+      // (do what it asks; a mark that will not go after a few tries is a failure)
+      const tries = (seen.at(-1).tries = (seen.at(-1).tries ?? 0) + 1);
+      if (tries > 6) {
+        fails.push(`${w}: "${s.title}" did not finish after six tries`);
+        break;
+      }
       if (s.next) await tap(...s.next);
       else if (s.to) await drag(s.from[0], s.from[1], s.to[0], s.to[1]);
       else if (s.title === 'Your king\'s magic') {
@@ -152,15 +159,27 @@ for (const [w, h] of SIZES) {
     if (s.kind === 'home') {
       // (the camp's tour over: every mark it had to show has shown)
       if (s.ran && !s.veil.length && !s.sub) {
+        // (back to the Battle tab, where the camp's marks begin)
+        if (!s.onBattle && s.battle) {
+          await tap(...s.battle);
+          await wait(page, 1500);
+          continue;
+        }
         await wait(page, 1500);
         const still = await page.evaluate(() => !!document.querySelector('#coachCard'));
         if (!still) break;
         continue;
       }
-      // (a page or card a mark opened: back out of it)
+      // (a page or card a mark opened: take what it offers to claim, then back out of it)
       const out = await page.evaluate(() => {
         const vis = (e) => e && e.offsetParent !== null && e.getBoundingClientRect().width > 0;
-        const b = [...document.querySelectorAll('.omVeil .omPrimary, .omVeil .omBack, #hmSubBack, .asBack, #hmSheet button')].find(vis);
+        const claim = [...document.querySelectorAll('button')].find((b) => vis(b) && !b.disabled && /^Claim/.test(b.textContent.trim()) && !b.closest('#coachCard'));
+        if (claim) {
+          const r = claim.getBoundingClientRect();
+          if (r.top > 0 && r.bottom < innerHeight) return [r.left + r.width / 2, r.top + r.height / 2];
+        }
+        // (a card over the page first, then the page's own way back)
+        const b = ['.omVeil .omPrimary', '.omVeil .omBack', '#hmSubBack', '.asBack', '#hmSheet button'].map((q) => [...document.querySelectorAll(q)].find(vis)).find(Boolean);
         if (!b) return null;
         const r = b.getBoundingClientRect();
         return [r.left + r.width / 2, r.top + r.height / 2];

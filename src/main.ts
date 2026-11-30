@@ -3290,6 +3290,7 @@ class Game {
       screen: () => this.coachScreen(),
       hold: (on) => (on ? this.pauseFight('tips', false) : this.paused === 'tips' && !this.waveTips.length && !document.getElementById('tutorialCard') && this.resumeFight()),
       tiles: () => this.coachBox(this.b.phase === 'deploy' ? this.deployBox() : null),
+      spot: () => this.coachSpot(),
       pair: () => this.coachPair(),
       board: () => {
         const top = $('top').getBoundingClientRect().bottom;
@@ -3313,6 +3314,33 @@ class Game {
     const r = this.app.canvas.getBoundingClientRect();
     const k = r.width / this.app.screen.width;
     return { x: r.left + b.x * k, y: r.top + b.y * k, w: b.w * k, h: b.h * k };
+  }
+
+  /** Where the first hero waiting on the bench could be dropped: the free tile of the heroes' rows nearest their middle that will take it,
+   *  as a point on the page where a finger lets go (a drop lands on the tile a little above the finger: `tileAtScreen(x, y - 24)`). */
+  private coachSpot(): CoachBox | null {
+    const b = this.b;
+    if (b.phase !== 'deploy') return null;
+    const card = $('bench').querySelector<HTMLElement>('.card:not(.placed)');
+    const h = card ? heroOf(this.run, Number(card.dataset.id)) : undefined;
+    const area = this.deployBox();
+    if (!h || !area) return null;
+    const mx = area.x + area.w / 2;
+    const my = area.y + area.h / 2;
+    const k = this.world.scale.x;
+    let best: { x: number; y: number; d: number } | null = null;
+    for (let v = 0; v < b.board.d; v++)
+      for (let u = 0; u < b.board.w; u++) {
+        const t = tileAt(b.board, u, v);
+        if (!t || !canPlace(b, h.kind, u, v, h.id)) continue;
+        const [x, y] = at(u, v, t.h);
+        const sx = this.world.x + x * k;
+        const sy = this.world.y + y * k;
+        const d = Math.hypot(sx - mx, sy - my);
+        if (!best || d < best.d) best = { x: sx, y: sy, d };
+      }
+    const spot = best && this.coachBox({ x: best.x, y: best.y, w: 0, h: 0 });
+    return spot && { x: spot.x - 1, y: spot.y + 24 - 1, w: 2, h: 2 };
   }
 
   /** The first pair ready to merge: a bench card of it, and where its twin stands (on the board, or its own card). */

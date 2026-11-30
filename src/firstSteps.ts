@@ -17,6 +17,8 @@ export interface CoachHooks {
   hold: (on: boolean) => void;
   /** The box of the deploy's blue tiles, where a hero is dragged to (null off the deploy). */
   tiles: () => CoachBox | null;
+  /** A free tile the first hero on the bench could be dropped on (where the hand shows the drag going). */
+  spot: () => CoachBox | null;
   /** The bench card of a pair ready to merge, and where its twin stands. */
   pair: () => { from: HTMLElement | null; to: CoachBox | null };
   /** The board's open part (between the top bar and the panel). */
@@ -183,8 +185,10 @@ class Coach {
     if (step.alsoBoard) {
       const board = h.board();
       if (board) holes.push(board);
-      to = step.target === 'pair' ? h.pair().to : step.target === 'spell' ? null : h.tiles();
-      if (to) keep.push(to);
+      to = step.target === 'pair' ? h.pair().to : step.target === 'spell' ? null : h.spot();
+      // (the card keeps clear of the whole of the heroes' rows, not just the tile shown)
+      const tiles = step.target === 'bench' ? h.tiles() : to;
+      if (tiles) keep.push(tiles);
       const heroes = step.target === 'spell' ? h.heroes() : null;
       if (heroes) keep.push(heroes);
     }
