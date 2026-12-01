@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COOL, coolBattery, coolNote, coolOn, coolSecond, coolStart, FPS, FrameGate, gateStep, loopFps, stageFps, stageRes, type CoolState } from '../src/coolRules';
+import { COOL, coolBattery, coolNote, coolOn, coolSecond, coolStart, FPS, FrameGate, gateStep, loopFps, stageFps, stageRendering, stageRes, type CoolState } from '../src/coolRules';
 
 // COOL-RUN (docs/notes/cool-run.md): the frame caps, the resolution, the gate that holds a loop to its rate on any screen, and the
 // automatic cool mode.
@@ -62,8 +62,10 @@ test('the board never runs at the screen rate; paused, still and hidden draw lit
 });
 
 test('the canvases are drawn at two device pixels to a CSS pixel at most, one and a half on the saver, never under one', () => {
-  assert.equal(stageRes(3, false), 2);
-  assert.equal(stageRes(2.625, false), 2);
+  // (HERO-HIRES: the full setting draws at the device's own ratio up to 3; the saver keeps 1.5)
+  assert.equal(stageRes(3, false), 3);
+  assert.equal(stageRes(3.5, false), 3);
+  assert.equal(stageRes(2.625, false), 2.625);
   assert.equal(stageRes(3, true), 1.5);
   assert.equal(stageRes(1.75, false), 1.75);
   assert.equal(stageRes(1, false), 1);
@@ -134,4 +136,13 @@ test("every loop asks the player's saver or the automatic one, never the setting
   }
   // (and no Pixi app is drawn at three device pixels to a CSS pixel any more)
   for (const f of ['src/main.ts', 'src/render/sceneView.ts']) assert.ok(/resolution: stageRes\(/.test(readFileSync(f, 'utf8')), f);
+});
+
+test('HERO-HIRES: a canvas stretched to the screen by whole pixels stays pixelated, by a part of one it is smoothed', () => {
+  assert.equal(stageRendering(3, 3), 'pixelated');
+  assert.equal(stageRendering(3, 1.5), 'pixelated');
+  assert.equal(stageRendering(2.625, 2.625), 'pixelated');
+  assert.equal(stageRendering(3.5, 3), 'auto');
+  assert.equal(stageRendering(3, 2), 'auto');
+  assert.equal(stageRendering(2.625, 1.5), 'auto');
 });

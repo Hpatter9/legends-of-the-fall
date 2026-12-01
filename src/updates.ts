@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.639.0',
+    date: '2026-11-30',
+    title: 'Sharper heroes',
+    notes: ['The battlefield is drawn at your phone\'s full sharpness again, so heroes\' faces and armour show every pixel; the battery saver and cool mode still draw lighter.', 'Bench cards now show each hero\'s painted face.'],
+  },
+  {
     version: '0.638.0',
     date: '2026-11-30',
     title: 'A word on lone copies',

@@ -8,8 +8,18 @@
 /** The frames a second a loop draws: the full rate (never the screen's 120), the battery saver's, a paused fight's, a still screen's. */
 export const FPS = { full: 60, saver: 30, paused: 12, still: 12 } as const;
 
-/** The most device pixels to a CSS pixel the canvases are drawn at: past 2 a pixel-art picture gains nothing the eye can see. */
-export const RES = { full: 2, saver: 1.5 } as const;
+/** The most device pixels to a CSS pixel the canvases are drawn at. HERO-HIRES (docs/notes/hero-hires.md): 3 on the full setting, the
+ *  device's own ratio on most phones, so a hero's sheet pixel is never dropped (at 2 a sheet pixel got 0.82 of a canvas pixel, and the
+ *  canvas was stretched 1.5x to the screen); the battery saver, and the automatic cool mode with it, keep 1.5. */
+export const RES = { full: 3, saver: 1.5 } as const;
+
+/** HERO-HIRES: how the browser stretches a canvas drawn at `res` to a screen of `dpr` device pixels a CSS pixel: by whole pixels
+ *  (none, or the saver's 2x on a ratio-3 phone) it stays pixelated and crisp; by a part of one it is smoothed, as uneven nearest pixels
+ *  look worse than a slight softness. */
+export const stageRendering = (dpr: number, res: number): 'pixelated' | 'auto' => {
+  const k = (Number.isFinite(dpr) && dpr > 0 ? dpr : 1) / res;
+  return Math.abs(k - Math.round(k)) < 0.01 ? 'pixelated' : 'auto';
+};
 
 /** The resolution a canvas is drawn at, from the device's pixel ratio and the battery saver (never under 1, never over the device's). */
 export const stageRes = (dpr: number, saver: boolean): number => {
