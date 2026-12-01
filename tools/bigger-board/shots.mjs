@@ -1,7 +1,7 @@
 // BIGGER-BOARD (docs/notes/bigger-board.md): the fight's framing before and after, in the moments the owner looks at. After `npm run web`
 // (and a copy of the build before the change in out/web-before):
 //   node tools/bigger-board/shots.mjs [scene ...]
-// Scenes: deploy (an army wave's deploy, the camera settled on the placement rows), fight (mid-fight, the follow camera's own framing), ult
+// Scenes (the first three by default): deploy (an army wave's deploy, the camera settled on the placement rows), fight (mid-fight, the follow camera's own framing), ult
 // (the Knight's ultimate, 700 ms into its strike stage), calamity (the Calamity's 10 x 13 board, deploy and mid-fight), duel (the duel ring,
 // three seconds into the duel). At 393x852, 360x780 and 412x915 (`SIZES=`), device pixel ratio 3, each from both builds (`ROOTS=`).
 // For each it prints and checks:
@@ -20,7 +20,9 @@ const DPR = 3;
 const OUT = 'docs/samples/bigger-board';
 const TMP = 'out/bb-shots';
 const args = process.argv.slice(2);
-const SCENES = args.length ? args : ['deploy', 'fight', 'ult', 'calamity', 'duel'];
+// (calamity and duel are asked for by name: the Calamity is hidden from players for now (`modesHidden`, so `openMode` refuses it), and
+//  the duel's challenge is not reached from its save on this build (tools/duel-show/shots.mjs waits for it in vain too))
+const SCENES = args.length ? args : ['deploy', 'fight', 'ult'];
 const ALL = { 393: [393, 852], 360: [360, 780], 412: [412, 915] };
 const SIZES = (process.env.SIZES ?? '393,360,412').split(',').map((w) => ALL[w]);
 const ROOTS = (process.env.ROOTS ?? 'before:out/web-before,after:out/web').split(',').map((s) => s.split(':'));
@@ -65,7 +67,8 @@ async function open(port, w, h, scene) {
     if (saves.calamity) localStorage.setItem('legends.calamity', JSON.stringify(saves.calamity));
     localStorage.setItem('legends.tips', JSON.stringify(tips));
     localStorage.setItem('lotf-tips-off', '1');
-    localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false }));
+    // (the duel's challenge comes after the nemesis's taunts, which the quips setting would keep quiet)
+    localStorage.setItem('legends.settings', JSON.stringify(saves.run ? { cinematics: false, speed: 1 } : { cinematics: false, speed: 1, quips: false }));
   }, [PARTY, xpAt(32), saves, TIPS]);
   await page.goto(`http://localhost:${port}/?nocool`);
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
@@ -132,7 +135,8 @@ async function ult(page) {
 }
 
 async function calamity(page, fight) {
-  await page.evaluate(() => document.getElementById('hmCalamity').click());
+  // (the Calamity is hidden from players for now (`modesHidden`): the tool opens it as the camp's place would)
+  await page.evaluate(() => window.__game.openMode('calamity'));
   await page.waitForTimeout(1500);
   for (let i = 0; i < 3; i++) {
     await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Skip' && b.offsetParent)?.click());
@@ -143,6 +147,7 @@ async function calamity(page, fight) {
   await clear(page);
   await page.evaluate(() => document.getElementById('auto').click());
   await page.waitForTimeout(2500);
+  await page.screenshot({ path: `${TMP}/calamity-deploy.png` });
   if (fight) await closeIn(page);
 }
 
@@ -150,12 +155,16 @@ async function duel(page) {
   await page.click('.hmCont');
   await page.waitForFunction(() => document.querySelector('.tcLayer:not([hidden]) .tcCut'), null, { timeout: 15000 });
   await page.evaluate(() => window.__game.autoArrange(true));
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 8; i++) {
+    await clear(page);
     await page.evaluate(() => window.__game.taunts.end());
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(300);
     if (await page.$('#duelCard')) break;
   }
-  await page.waitForSelector('#duelCard', { timeout: 8000 });
+  await page.waitForSelector('#duelCard', { timeout: 8000 }).catch(async (e) => {
+    await page.screenshot({ path: `${TMP}/duel-fail.png` });
+    throw e;
+  });
   await page.evaluate(() => document.querySelector('#duelCard .omPrimary').click());
   await page.waitForTimeout(3000);
 }
