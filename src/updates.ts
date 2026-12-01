@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.640.0',
+    date: '2026-11-30',
+    title: 'A closer view of the fight',
+    notes: ['The camera frames fights closer and lets the battlefield fill the room above it, so heroes and foes stand larger and sharper. Pinch and drag work as before.'],
+  },
+  {
     version: '0.639.0',
     date: '2026-11-30',
     title: 'Sharper heroes',
