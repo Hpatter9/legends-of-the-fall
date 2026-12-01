@@ -4,7 +4,8 @@
 import { dressBattle } from '../duchessDress';
 import { SOFT } from './softCanvas';
 import { idleBoxOf } from './idleBoxRules';
-import { Rectangle, Texture } from 'pixi.js';
+import { ImageSource, Rectangle, Texture } from 'pixi.js';
+import { toolsOn } from '../toolHooks';
 import { loadRulers } from './rulerArt';
 import { loadImage } from './loadImage';
 import layout from '../art/units/sheets.json';
@@ -430,6 +431,24 @@ const frames = new Map<string, Texture[]>();
 const images = new Map<string, HTMLImageElement>();
 const loading = new Map<string, Promise<void>>();
 
+/** HERO-HIRES-2 (docs/notes/hero-hires-2.md): the sheets a 2x trial exists for. Under automation only (`toolsOn`), `?hires=<name>` draws
+ *  such a sheet from `trial/<id>-<name>.png` (twice the pixels, served by the trial's tools, never built or cached for a player) at a
+ *  texture resolution of 2, so its frames, its scale and every rule that reads the sheet stay as they are. Shrunk on the screen it is
+ *  sampled through mipmaps, enlarged it keeps its pixels square. */
+const TRIAL_HIRES: ReadonlySet<string> = new Set(['hero_soldier', 'hero_soldier_back']);
+function trialUrl(id: string): string | undefined {
+  if (!TRIAL_HIRES.has(id) || !toolsOn() || typeof location === 'undefined') return undefined;
+  const name = new URLSearchParams(location.search).get('hires');
+  return name && /^[a-z0-9]+$/.test(name) ? `trial/${id}-${name}.png` : undefined;
+}
+async function trialTexture(url: string): Promise<Texture> {
+  const source = new ImageSource({ resource: await loadImage(url), resolution: 2, autoGenerateMipmaps: true });
+  source.style.minFilter = 'linear';
+  source.style.mipmapFilter = 'linear';
+  source.style.magFilter = 'nearest';
+  return new Texture({ source });
+}
+
 /** Decode a sheet only when needed; repeated requests share one load. */
 function loadSheet(id: string): Promise<void> {
   if (images.has(id)) return Promise.resolve();
@@ -438,7 +457,8 @@ function loadSheet(id: string): Promise<void> {
   const task = (async () => {
     const img = await loadImage(URLS[id]);
     // (COSMETICS: Duchess's battle sheet in the costume she wears, `redressDuchess` when it changes)
-    const base = Texture.from(id === DUCHESS_SHEET ? await dressBattle(img) : img);
+    const trial = trialUrl(id);
+    const base = trial ? await trialTexture(trial) : Texture.from(id === DUCHESS_SHEET ? await dressBattle(img) : img);
     const l = LAYOUT[id];
     l.rows.forEach((row, r) => {
       const list: Texture[] = [];
