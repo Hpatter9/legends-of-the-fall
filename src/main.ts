@@ -239,7 +239,7 @@ import { guardRuns, installPopupGuard } from './popupGuard';
 import { CHAINS } from './sim/eidolonChainData';
 import { readMs } from './popupGuardRules';
 import { onSettings, openSettings, refreshUpdatesDot, setSetting, settings, saverOn } from './settings';
-import { FPS, FrameGate, stageFps, stageRes } from './coolRules';
+import { FPS, FrameGate, stageFps, stageRendering, stageRes } from './coolRules';
 import { coolFrames, watchBattery } from './cool';
 import { PageGoat } from './duchess';
 import { duchessFightSays, hideDuchessCard, showDuchessCard } from './duchessFightView';
@@ -869,7 +869,9 @@ class Game {
     onSettings(() => {
       const res = stageRes(devicePixelRatio, saverOn());
       if (this.app.renderer.resolution !== res) this.app.renderer.resize(this.app.screen.width, this.app.screen.height, res);
+      this.app.canvas.style.imageRendering = stageRendering(devicePixelRatio, res);
     });
+    this.app.canvas.style.imageRendering = stageRendering(devicePixelRatio, this.app.renderer.resolution);
     watchBattery();
     // (ALIVE: the page's own CSS life, the menus' sheen and glints, rests on a battery saver too)
     const lowPower = (on: boolean) => document.documentElement.classList.toggle('lowPower', on);

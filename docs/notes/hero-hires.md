@@ -1,8 +1,9 @@
 # HERO-HIRES: more pixels in the hero art
 
 The owner's ask: "Can we increase the pixels in the hero art?", meaning the battle sprites, the portraits in the fight (the HUD's hero
-rows and the bench cards) and the awakened art. This note is step 1 (the measures) and step 2 (the bench cards). Steps 3 (the awakened
-art) and 4 (the battle sprites) wait on the director, because the measures change what they should be.
+rows and the bench cards) and the awakened art. Step 1 measured them, step 2 gave the bench cards the painted faces, the director then chose
+the stage's resolution (below: 3 on the full setting), step 3 tried an upscale of the awakened art and wrote prompts for a repaint instead,
+and step 4 (new battle sheets) is skipped.
 
 Tools: `node tools/hero-hires/shots.mjs [prefix] [scene ...]` (after `npm run web`) takes each scene at 393x852, 360x780 and 412x915 at a
 device pixel ratio of 3, prints the measures and writes the pictures and 3x close-ups to `docs/samples/hero-hires/`. `TRY=res3`, `linear`
@@ -28,9 +29,7 @@ What this means:
   dropped. The browser no longer stretches the canvas. See `board-cheap-fixes.webp`: before, `res3`, `linear` and `res3linear`. At `res3`
   the face, the shield's cross and the armour plates read clearly. Linear sampling at resolution 2 bleeds the neighbouring frames into the
   sprite (a stray line beside the Knight) and blurs. At `res3linear` the sprites are smooth but softer. COOL-RUN capped the stage at 2
-  (`RES.full` in `src/coolRules.ts`) for heat and battery: 3 is 2.25x the pixels a frame. This is the owner's or the director's trade, so it
-  is **not changed here**. One middle way: 3 on the full setting, 2 (or 1.5) on the saver and in the automatic cool mode, measured with
-  `tools/cool-run/measure.mjs`.
+  (`RES.full` in `src/coolRules.ts`) for heat and battery: 3 is 2.25x the pixels a frame. The director chose the middle way: see "The stage's resolution" below.
 - **The 45 blocky awakened pictures' real resolution is their pixel figure,** about 149x140 for the Knight, a sharper drawing of the same design as the battle sheet's
   idle frame (about 101x95 in `awakened_knight.png`). "More pixels" there means repainting or upscaling the figure, not re-exporting it.
   An upscale would have to start from the 149x140 figure: Real-ESRGAN on the 4x blocks would only smooth the blocks. The twenty newer heroes' 596x560 pictures already have the detail the
