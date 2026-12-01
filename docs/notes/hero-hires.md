@@ -45,3 +45,51 @@ the frame, though the sprite portrait's grade tint no longer applies, as in the 
 
 Pictures: `before-bench-<w>.webp` / `after-bench-<w>.webp` at the three sizes, `bench-before-after.webp` (a 3x close-up). The awakened Cleric's
 face is soft for the reason above: its awakened art has only about 149 real pixels across.
+
+## The stage's resolution (the director's call)
+
+The full setting now draws the board, and every canvas that asks `stageRes`, at the device's own ratio up to 3 (`RES.full` 3 in
+`src/coolRules.ts`). The battery saver, and the automatic cool mode with it, keep 1.5. The 60 frames a second cap and the rest of
+COOL-RUN are unchanged. At 3 a hero's sheet pixel gets 1.24 device pixels and none is dropped (`after-zoom-board-*`, `res3-*`).
+
+The canvas's `image-rendering` now follows its stretch to the screen (`stageRendering`): it stays pixelated when the stretch is by whole
+pixels (none at 3 on a ratio-3 phone; 2x for the saver's 1.5) and is smoothed when it is by a part of one (a ratio-3.5 phone at 3, or a
+ratio-3 phone at 2), where nearest pixels come out uneven. Before, the canvas inherited `pixelated` from `body` at every ratio.
+
+`node tools/hero-hires/coolstep.mjs`: a fight at 412x915 at a ratio of 3 with the CPU throttled six times starts at resolution 3
+(pixelated). The automatic cool mode comes on and steps it down to 1.5 (still pixelated, a whole 2x stretch). Passed.
+
+What it costs, `node tools/cool-run/measure.mjs --only camp,fight,paused --nodraw --cpu 1 --runs 3` (412x915 at 3, 120 Hz, WebGL draws
+skipped, the median of three runs; `ROOT=out/web-before` for the build before):
+
+| Screen | frames/s | busy ms/s (script, style+layout) | canvas Mpx/s | stage res |
+| --- | --- | --- | --- | --- |
+| Camp, idle | 59.9 → 59.9 | 109 (53, 6) → 108 (53, 6) | 16.8 → 16.8 | 2 → 3 |
+| Fight wave | 56.7 → **34.3** | 810 (226, 88) → **980** (166, 73) | 85.6 → 116.5 | 2 → 3 |
+| Paused fight | 12 → 12 | 149 (14, 2) → **267** (13, 2) | 18.1 → 40.7 | 2 → 3 |
+| Saver (and cool mode), after | 30 / 29.9 / 12 | 84 / 467 / 79 | 8.4 / 25.4 / 10.2 | 1.5 |
+
+How to read it: the game's own work did not grow (the script and style times are the same or lower). The extra busy time in the fight
+and the paused fight is painting and compositing a canvas of 2.25 times the pixels (3.4 Mpx a frame against 1.5), which this machine
+does in software, on the same thread the tool counts. A phone's graphics card does that work, so the fight's drop to 34 frames here is
+the worst case, not a phone's number. It is still the open risk: **the S21 the owner plays on should be checked in a long fight** (warmth
+and frame rate). If it runs hot, the automatic cool mode takes it back to 1.5 after twelve slow seconds, as the check above shows, or
+`RES.full` can go back to 2 in one line.
+
+## Step 3: the awakened art: the upscale tried, prompts written
+
+`python3 tools/hero-hires/upscale.py <models> <out> [kind ...]` takes a blocky picture back to its real pixel figure and upscales it 4x
+with Real-ESRGAN (ncnn on the CPU; the models from the `realesrgan-ncnn-py` wheel on PyPI, run by the `ncnn` package, since Hugging Face's
+downloads are closed to this machine), the alpha upscaled the same way, then written at the old size. Tried on the Knight, the Cleric and
+the Samurai with the anime x4plus model and the animevideo v3 model: `awakened-upscale-trial.webp` (each row: now, x4plus, v3, a 1.5x
+close-up of the face). The armour and the gold come out clean, but **the faces are redrawn**: the Knight's eyes change shape and lose
+his look, the Samurai's nose and mouth turn into a new face, and the Cleric's hair smears. Faces of about 30 real pixels do not hold
+enough to upscale. So nothing is wired. Instead, [hero-hires-art-prompts.md](hero-hires-art-prompts.md) holds one ChatGPT prompt for each
+of the 45 (written by `tools/hero-hires/prompts.py`): repaint at twice the game's size, the same canvas and framing (so the face boxes
+hold), the hero's face from its plain painted portrait, the look of the twenty newer awakened pictures.
+
+## Step 4: the battle sprites: skipped
+
+At resolution 3 a sheet pixel gets about 1.24 device pixels (1.13 at 360 wide, 1.31 at 412). A sheet with twice the pixels would land at
+about 0.62 device pixels each and be shrunk away, so new sheets (PixelLab or otherwise) would cost a great deal for nothing the eye can
+see. The director's call: skipped.
