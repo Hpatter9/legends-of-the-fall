@@ -122,6 +122,16 @@ for (const [w, h] of SIZES) {
       }, process.env.TRY);
       await page.waitForTimeout(1200);
       if (process.env.TRY) await page.evaluate(() => { window.__game.sceneHold = 1; });
+      // (a card a new moment tells (a tutorial, an unlock) sent away, so none stands over the picture)
+      for (let i = 0; i < 6; i++) {
+        const had = await page.evaluate(() => {
+          const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^(Got it|Skip|Close)/.test(x.textContent.trim()) && x.closest('.ornateMenu, #tutorialCard, dialog, [class*=om]'));
+          b?.click();
+          return !!b;
+        });
+        if (!had) break;
+        await page.waitForTimeout(400);
+      }
       const m = await measure(page);
       console.log(scene, `${w}x${h}`, JSON.stringify(m));
       const path = `${OUT}/${prefix}-${scene}-${w}.png`;
