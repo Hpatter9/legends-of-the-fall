@@ -116,6 +116,21 @@ How to read the fights:
 - The paused fight: the board was already held to 12, but an aura's canvas went on at the screen's rate (159.6 at x1). Now
   everything holds.
 
+## HERO-HIRES: the full setting at 3 (docs/notes/hero-hires.md)
+
+`RES.full` went from 2 to 3 so a hero's sheet pixels are no longer dropped on a ratio-3 phone; the saver and the automatic cool mode keep
+1.5. Measured with `--only camp,fight,paused --nodraw --cpu 1 --runs 3`, before → after:
+
+| Screen | frames/s | busy ms/s | canvas Mpx/s |
+| --- | --- | --- | --- |
+| Camp, idle | 59.9 → 59.9 | 109 → 108 | 16.8 → 16.8 |
+| Fight wave | 56.7 → **34.3** | 810 → **980** | 85.6 → 116.5 |
+| Paused fight | 12 → 12 | 149 → **267** | 18.1 → 40.7 |
+
+The script and style times did not grow; the rest is this machine painting a canvas of 2.25 times the pixels in software. A phone's
+graphics card does that work, but a long fight on the owner's S21 is the check still owed. `tools/hero-hires/coolstep.mjs` checks the
+automatic cool mode still steps the stage down (3 to 1.5).
+
 ## Seen
 
 `docs/samples/cool-run/{fight,menu}-{393,360,412}.png`: before (left: canvas at 3x, uncapped) and after (right: canvas at 2x,

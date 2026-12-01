@@ -239,7 +239,7 @@ import { guardRuns, installPopupGuard } from './popupGuard';
 import { CHAINS } from './sim/eidolonChainData';
 import { readMs } from './popupGuardRules';
 import { onSettings, openSettings, refreshUpdatesDot, setSetting, settings, saverOn } from './settings';
-import { FPS, FrameGate, stageFps, stageRes } from './coolRules';
+import { FPS, FrameGate, stageFps, stageRendering, stageRes } from './coolRules';
 import { coolFrames, watchBattery } from './cool';
 import { PageGoat } from './duchess';
 import { duchessFightSays, hideDuchessCard, showDuchessCard } from './duchessFightView';
@@ -869,7 +869,9 @@ class Game {
     onSettings(() => {
       const res = stageRes(devicePixelRatio, saverOn());
       if (this.app.renderer.resolution !== res) this.app.renderer.resize(this.app.screen.width, this.app.screen.height, res);
+      this.app.canvas.style.imageRendering = stageRendering(devicePixelRatio, res);
     });
+    this.app.canvas.style.imageRendering = stageRendering(devicePixelRatio, this.app.renderer.resolution);
     watchBattery();
     // (ALIVE: the page's own CSS life, the menus' sheen and glints, rests on a battery saver too)
     const lowPower = (on: boolean) => document.documentElement.classList.toggle('lowPower', on);
@@ -4754,7 +4756,10 @@ class Game {
       const pw = document.createElement('span');
       pw.className = 'pw';
       pw.textContent = `Power ${powerText(powerOf(h.kind, this.boostFor(h)))}`;
-      card.append(portrait(lookSheet(h.kind, heroRank(this.meta, h.kind), h.grade), 96, h.grade), stars, name, lv, pw, marks, bar);
+      // (HERO-HIRES: the hero's painted face, cut to its face box as the fight's rows show it, its awakened form's once awakened; the pixel
+      //  portrait until the painting loads, and for a hero without one)
+      const sprite = portrait(lookSheet(h.kind, heroRank(this.meta, h.kind), h.grade), 96, h.grade);
+      card.append(heroFace(h.kind, this.run.local ? (this.b.units.find((u) => u.side === 'hero' && u.tag === h.id)?.awaken ?? 0) : awakenedOf(this.meta, h.kind), 144, sprite), stars, name, lv, pw, marks, bar);
       // (SEVEN-SLOT GEAR batch 5: a rune run shows each hero's three sockets over its card, twins rimmed, on the deploy screen)
       if (this.run.runes && !h.guest && this.b.phase === 'deploy') card.append(socketStrip(this.run.runes, h.kind));
       // (ONE-OF-EACH: a copy of a kind already on the field is dimmed and marked, unless it can merge with it: `refreshBench`)
