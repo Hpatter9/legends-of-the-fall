@@ -17,11 +17,11 @@ import { readFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const DPR = 3;
-const OUT = 'docs/samples/bigger-board';
+const OUT = process.env.OUT ?? 'docs/samples/bigger-board';
 const TMP = 'out/bb-shots';
 const args = process.argv.slice(2);
-// (calamity and duel are asked for by name: the Calamity is hidden from players for now (`modesHidden`, so `openMode` refuses it), and
-//  the duel's challenge is not reached from its save on this build (tools/duel-show/shots.mjs waits for it in vain too))
+// (calamity and duel are asked for by name: the Calamity is hidden from players for now (`modesHidden`, so `openMode` refuses it); the
+//  duel's challenge comes from tools/nemesis/saves4.ts's run, its challenger an old foe since DUEL-SHOTS-FIX)
 const SCENES = args.length ? args : ['deploy', 'fight', 'ult'];
 const ALL = { 393: [393, 852], 360: [360, 780], 412: [412, 915] };
 const SIZES = (process.env.SIZES ?? '393,360,412').split(',').map((w) => ALL[w]);
@@ -55,7 +55,7 @@ async function open(port, w, h, scene) {
   const page = await ctx.newPage();
   page.setDefaultTimeout(180000);
   page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
-  const saves = scene === 'duel' ? { meta: NEM.meta(), run: NEM.run(5) } : scene === 'calamity' ? { meta: null, calamity: BU.big(11) } : { meta: null };
+  const saves = scene === 'duel' ? { meta: { ...NEM.meta(), tutorials: NEM.seenTutorials() }, run: NEM.run(5) } : scene === 'calamity' ? { meta: null, calamity: BU.big(11) } : { meta: null };
   await page.addInitScript(([party, xp, saves, tips]) => {
     let z = 0x2545f491;
     Math.random = () => ((z = (Math.imul(z ^ (z >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
@@ -166,7 +166,8 @@ async function duel(page) {
     throw e;
   });
   await page.evaluate(() => document.querySelector('#duelCard .omPrimary').click());
-  await page.waitForTimeout(3000);
+  // (past the walk-in, the two at it in the ring)
+  await page.waitForFunction(() => { const g = window.__game; return !g.duelShow.holding && g.b.t > 2000; }, null, { timeout: 60000, polling: 200 });
 }
 
 /** The measures, as the page stands now. */
@@ -185,7 +186,16 @@ const measure = (page) => page.evaluate(() => {
   const boardBottom = Math.round(toScreen(0, g.bbox.y1).y);
   // (the bodies of the living fighters on the screen)
   const bodies = b.units.filter((u) => u.alive).map((u) => g.sprites.get(u.id)?.body.getBounds()).filter(Boolean).map((r) => ({ x0: c.left + r.x, y0: c.top + r.y, x1: c.left + r.x + r.width, y1: c.top + r.y + r.height }));
+  // (each fighter whole: its root holds the body, its bars and its name plate)
+  const wholes = b.units.filter((u) => u.alive).map((u) => g.sprites.get(u.id)?.root?.getBounds()).filter(Boolean).map((r) => ({ x0: c.left + r.x, y0: c.top + r.y, x1: c.left + r.x + r.width, y1: c.top + r.y + r.height }));
   const spells = document.getElementById('hudSpells').getBoundingClientRect();
+  const panel = document.getElementById('panel').getBoundingClientRect();
+  const wholeTop = wholes.length ? Math.round(Math.min(...wholes.map((r) => r.y0))) : null;
+  // (the parts over the board's top: the spell row's medallions, and a duel's bar or a boss's under them)
+  const bar = document.getElementById('bossBar');
+  const barBox = bar && !bar.hidden ? bar.getBoundingClientRect() : null;
+  const roof = Math.max(spells.height > 0 ? spells.bottom : 0, barBox && barBox.height > 0 ? barBox.bottom : 0);
+  const wholeOut = wholes.filter((r) => r.x0 < c.left || r.x1 > c.right || r.y1 > panel.top || r.y0 < roof).length;
   const highest = bodies.length ? Math.min(...bodies.map((r) => r.y0)) : null;
   const offSide = bodies.filter((r) => r.x1 < c.left + 4 || r.x0 > c.right - 4).length;
   const cutSide = bodies.filter((r) => (r.x0 < c.left || r.x1 > c.right) && !(r.x1 < c.left + 4 || r.x0 > c.right - 4)).length;
@@ -199,11 +209,13 @@ const measure = (page) => page.evaluate(() => {
       if (p0.x < c.left + g.safe.x - 1 || p1.x > c.left + g.safe.x + g.safe.w + 1 || p0.y < c.top + g.safe.y - 1 || p1.y > c.top + g.safe.y + g.safe.h + 1) tilesOut++;
     }
   }
-  return { k: +k.toFixed(3), zoom: +g.zoom.toFixed(3), scale: +g.scale.toFixed(3), device, safe, boardTop, boardBottom, spellsBottom: Math.round(spells.bottom), highestBody: highest === null ? null : Math.round(highest), clearOfSpells: highest === null || spells.height === 0 ? null : Math.round(highest - spells.bottom), offSide, cutSide, tilesOut, phase: b.phase, w: b.board.w, d: b.board.d };
+  return { k: +k.toFixed(3), zoom: +g.zoom.toFixed(3), scale: +g.scale.toFixed(3), device, safe, boardTop, boardBottom, spellsBottom: Math.round(spells.bottom), highestBody: highest === null ? null : Math.round(highest), clearOfSpells: highest === null || spells.height === 0 ? null : Math.round(highest - spells.bottom), offSide, cutSide, tilesOut, wholes: wholes.length, wholeTop, wholeClear: wholeTop === null || roof === 0 ? null : wholeTop - Math.round(roof), roof: Math.round(roof), wholeOut, duel: !!b.duel, phase: b.phase, w: b.board.w, d: b.board.d };
 });
 
 const freeze = (page) => page.evaluate(() => {
   window.__game.app.ticker.stop();
+  // (the loop watcher (WAVE-DELAY) would start the stopped ticker again during the slow screenshot)
+  window.__game.watchLoop = () => {};
   for (const a of document.getAnimations()) a.pause();
 });
 
@@ -228,6 +240,8 @@ for (const [w, h] of SIZES) {
         const m = await measure(page);
         all[`${scene}-${w}-${name}`] = m;
         console.log(scene, `${w}x${h}`, name, JSON.stringify(m));
+        // (DUEL-SHOTS-FIX: in the ring, every fighter whole (body, bars, name) on the screen, under the medallions and over the rows)
+        if (scene === 'duel') check(m.duel && m.wholeOut === 0, `${scene} ${w} ${name}: the duel is on and every fighter is whole on the screen (${m.wholeOut} out)`);
         const shot = `${TMP}/${scene}-${w}-${name}.png`;
         await page.screenshot({ path: shot });
         shots.push([name, shot]);
