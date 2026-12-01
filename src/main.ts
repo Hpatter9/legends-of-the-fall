@@ -300,8 +300,9 @@ const ZOOM = 1.6;
 const INTRO_MS = 2400;
 /** When the ribbon slams down inside the intro (ms): the rumble and the boom. */
 const SLAM_MS = 850;
-/** How far the follow camera may zoom in, in multiples of the layout's scale (out is to the whole board's width). */
-const FOLLOW_IN = 1.7;
+/** How far the follow camera may zoom in, in multiples of the layout's scale (out is to the whole board's width). BIGGER-BOARD
+ *  (docs/notes/bigger-board.md): 2.1, a quarter closer than the 1.7 it was, so the fighters are drawn a quarter bigger mid-fight. */
+const FOLLOW_IN = 2.1;
 const INTRO_ZOOM = 0.25;
 /** How long the board stays on show after the last kill before the wave recap comes up (ms). */
 const END_WAIT_MS = 2000;
@@ -2398,6 +2399,8 @@ class Game {
   private touches = new Map<number, { x: number; y: number }>();
   private pinch: { d0: number; z0: number; mx: number; my: number } | null = null;
   private bbox = { x0: 0, x1: 0, y0: 0, y1: 0 };
+  /** BIGGER-BOARD: the board's tiles alone (`layout`). */
+  private tileBox = { x0: 0, x1: 0, y0: 0, y1: 0 };
 
   /** ULT-CAMERA: a show's frame (or a spell's glance) had the camera last frame, so its end is seen and the follow glides back; and the
    *  glance of a king's spell cast by hand (its view and the ms it has left). */
@@ -2451,7 +2454,8 @@ class Game {
     if (b.duel) for (const c of this.duelShow.spots()) spots.push({ ...c, engaged: true, heat: 0.01 });
     // (never wider than the board's own width, never closer than a little over the layout's scale, so pixels stay a sensible size)
     const lo = this.minZoom();
-    const want = followView(spots, this.safe.w, this.safe.h, this.scale, lo, Math.max(lo, Math.min(FOLLOW_IN, 3 / this.scale)));
+    // (BIGGER-BOARD: closer across, and set down on the board so the room shows board rather than sky; `followCamRules.ts`)
+    const want = followView(spots, this.safe.w, this.safe.h, this.scale, lo, Math.max(lo, Math.min(FOLLOW_IN, 3 / this.scale)), this.tileBox);
     if (!want) return;
     this.held = this.held ? settle(this.held, want) : want;
     this.tx = this.held.cx;
@@ -2605,6 +2609,9 @@ class Game {
     this.measureSafeRect(true);
     const scenic = landmarkBounds(b, { rot: chainOf(this.run)?.[this.run.stage - 1]?.rot ?? 0, ou: 0, ov: 0, w: b.w, d: b.d });
     this.bbox = scenic ? { x0: Math.min(x0, scenic.x0), x1: Math.max(x1, scenic.x1), y0: Math.min(y0, scenic.y0), y1: Math.max(y1, scenic.y1) } : { x0, x1, y0, y1 };
+    // (BIGGER-BOARD: the tiles alone, their far tops at y0, for the follow to set its view down on: not the scenery round them, nor the
+    // room over the far tiles for the fighters' heads, which the fighters' own box keeps)
+    this.tileBox = { x0, x1, y0: y0 + 52, y1 };
     // (a camera the player has moved stays put through a resize, kept over the board)
     if (this.manualCam) {
       this.clampCam();
@@ -2687,8 +2694,9 @@ class Game {
     this.place();
   }
 
-  /** The deploy camera's view (DEPLOY-ZOOM, `deployCam.ts`): the tiles a hero may be placed on, framed as close as fits; null for none. */
-  private deployFrame(): View | null {
+  /** The tops of the tiles a hero may be placed on, in world px (the deploy camera frames them; BIGGER-BOARD's tool checks they are all
+   *  on the screen). */
+  private placementTops(): Top[] {
     const b = this.b.board;
     const tops: Top[] = [];
     for (let v = 0; v < b.d; v++)
@@ -2699,7 +2707,12 @@ class Game {
           const [x, y] = at(u, v, t.h);
           tops.push({ x, y });
         }
-    const box = deployBox(tops);
+    return tops;
+  }
+
+  /** The deploy camera's view (DEPLOY-ZOOM, `deployCam.ts`): the tiles a hero may be placed on, framed as close as fits; null for none. */
+  private deployFrame(): View | null {
+    const box = deployBox(this.placementTops());
     if (!box) return null;
     const { lo, hi } = this.camLimits();
     // (FIRST-FIVE: set down on the board, the rows comfortably inside, rather than centred on them with the void beyond the near edge)
