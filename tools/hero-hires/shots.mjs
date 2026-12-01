@@ -55,6 +55,19 @@ async function open(w, h, extra = {}) {
   return { ctx, page };
 }
 
+/** Every card a new moment tells (a tutorial, an unlock) sent away, so none holds the fight or stands over the picture. */
+async function clear(page) {
+  for (let i = 0; i < 6; i++) {
+    const had = await page.evaluate(() => {
+      const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^(Got it|Skip)/.test(x.textContent.trim()));
+      b?.click();
+      return !!b;
+    });
+    if (!had) break;
+    await page.waitForTimeout(400);
+  }
+}
+
 /** Into an army run's wave 3 with `party` (deployed by Auto); `go` starts the fight and waits until the two sides meet. */
 async function army(page, party, go = true) {
   await page.evaluate(([party, go]) => {
@@ -66,6 +79,7 @@ async function army(page, party, go = true) {
     if (go !== 'bench') g.autoArrange(true);
   }, [party, go]);
   await page.waitForTimeout(1500);
+  await clear(page);
   if (go !== true) return;
   await page.evaluate(() => document.getElementById('fight').click());
   await page.waitForFunction(() => {
@@ -73,6 +87,7 @@ async function army(page, party, go = true) {
     return u.some((h) => h.side === 'hero' && u.some((f) => f.side === 'foe' && Math.max(Math.abs(f.u - h.u), Math.abs(f.v - h.v)) <= 2));
   }, null, { timeout: 25000, polling: 200 }).catch(() => {});
   await page.waitForTimeout(1500);
+  await clear(page);
   await page.evaluate(() => { window.__game.sceneHold = 1; });
   await page.waitForTimeout(400);
 }
@@ -122,16 +137,6 @@ for (const [w, h] of SIZES) {
       }, process.env.TRY);
       await page.waitForTimeout(1200);
       if (process.env.TRY) await page.evaluate(() => { window.__game.sceneHold = 1; });
-      // (a card a new moment tells (a tutorial, an unlock) sent away, so none stands over the picture)
-      for (let i = 0; i < 6; i++) {
-        const had = await page.evaluate(() => {
-          const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^(Got it|Skip|Close)/.test(x.textContent.trim()) && x.closest('.ornateMenu, #tutorialCard, dialog, [class*=om]'));
-          b?.click();
-          return !!b;
-        });
-        if (!had) break;
-        await page.waitForTimeout(400);
-      }
       const m = await measure(page);
       console.log(scene, `${w}x${h}`, JSON.stringify(m));
       const path = `${OUT}/${prefix}-${scene}-${w}.png`;
