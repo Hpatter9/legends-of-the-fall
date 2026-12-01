@@ -43,8 +43,10 @@ export function deployView(box: Box, w: number, h: number, base: number, lo: num
   return viewFor(box, w, h, base, lo, Math.max(lo, 1, Math.min(hi, DEPLOY_MAX_K / base)));
 }
 
-/** FIRST-FIVE: how much room the placement rows keep inside the frame: the deploy view stands this much further back than an exact fit. */
-export const DEPLOY_COMFORT = 0.92;
+/** FIRST-FIVE: how much room the placement rows keep inside the frame: the deploy view stands this much further back than an exact fit.
+ *  BIGGER-BOARD: 1 (it was 0.92), so the rows fill the room across and the heroes are drawn bigger; the room's own margin and the box's
+ *  padding (`DEPLOY_PAD`) still keep every placement tile clear of the screen's edges. */
+export const DEPLOY_COMFORT = 1;
 
 /**
  * FIRST-FIVE (the release audit's first deploy): the deploy view set down on the board. The placement rows of an upright board run along
