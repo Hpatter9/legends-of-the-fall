@@ -34,6 +34,8 @@ import { loadRulers, rulerPortraitTexture, rulerTextures } from './rulerArt';
 import { rulerFrame, rulerOf, rulerWords, type RulerAction } from '../rulerRules';
 import type { Area } from '../sim/board';
 import { FACES, GWEN } from '../questArt';
+import { PaintedRun } from './paintedView';
+import { PAINTED_SCENES } from './paintedRules';
 import type { GiverId } from '../sim/questData';
 
 /** The bars of a film, as shares of the screen's height: thin at the top, deeper at the foot for the subtitles. */
@@ -285,7 +287,10 @@ interface Figure {
 }
 
 export class ScenePlayer {
-  private run: Run | null = null;
+  private run: Run | PaintedRun | null = null;
+  /** CINE-PAINTED: how the films are shown: as painted panels (`paintedView.ts`), or on the old pixel stage (kept to compare:
+   *  `__game.scenes.style = 'pixel'`). */
+  style: 'painted' | 'pixel' = PAINTED_SCENES ? 'painted' : 'pixel';
 
   /** Whether a scene is playing now. */
   get playing(): boolean {
@@ -297,10 +302,20 @@ export class ScenePlayer {
     const written = typeof id === 'string' ? SCENES[id] : id;
     if (!written || anyBusy) return 'skipped';
     anyBusy = true;
+    const hud = (sharedHud ??= new Hud());
+    const painted = this.style === 'painted';
     try {
-      this.run = new Run(direct(written, { calm: reduced() }), players, (sharedHud ??= new Hud()), quick);
-      return await this.run.go();
+      if (painted) {
+        hud.show(true);
+        const run = new PaintedRun(direct(written, { calm: reduced() }), players, hud, quick);
+        this.run = run;
+        return await run.go();
+      }
+      const run = new Run(direct(written, { calm: reduced() }), players, hud, quick);
+      this.run = run;
+      return await run.go();
     } finally {
+      if (painted) hud.show(false);
       anyBusy = false;
       this.run = null;
     }
