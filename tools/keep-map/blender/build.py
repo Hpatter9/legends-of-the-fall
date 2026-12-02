@@ -1181,32 +1181,39 @@ def g_library(L, top=5):
         dome(0, 1.8, h + 1.4, 2.6, M['copper'])
         spire(0, 1.8, h + 4.0, 0.4, 1.8, M['gold'], n=6, crockets=False)
 
-def g_mage(L, top=4):
+def g_mage(L, top=7):
     p = tier_of(L, top)
-    h = 9 + 3.2 * (L - 1)
-    r = 1.8 + 0.25 * L
+    h = 9 + 1.9 * (L - 1)
+    r = 1.8 + 0.2 * L
     cyl(0, 1.2, 0, r + 0.7, 1.2, M['stone'])
     cyl(0, 1.2, 0, r, h, M['stone2'] if L > 1 else M['stone'])
-    for k in range(1, L + 1):
-        z = h * k / (L + 1)
+    for k in range(1, min(L, 5) + 1):
+        z = h * k / (min(L, 5) + 1)
         cyl(0, 1.2, z, r + 0.15, 0.3, M['stone'], n=20)
         tracery(0, 1.2 - r, z + 0.5, 0.55, 1.2, glass=M['glow'])
     crenels(0, 1.2, h, r * 1.8, r * 1.8, M['stone2'], step=0.8)
-    spire(0, 1.2, h, r + 0.4, 5 + 1.5 * L, M['blue'], n=12, gilt=L == top)
+    spire(0, 1.2, h, r + 0.4, 5 + 0.8 * L, M['blue'], n=12, gilt=L == top)
     carved_door(0, 1.2 - r, 1.2, 2.2)
     if L >= 2:
         for i in range(12):
             a = i * 0.55
             box(math.cos(a) * (r + 0.5), 1.2 + math.sin(a) * (r + 0.5), i * h / 14, 1.0, 0.6, 0.2, M['stone'], rot=a, bevel=0)
     if L >= 3:
-        for sx in (-1, 1):
+        for sx in ((-1, 1) if L >= 5 else (-1,)):
             cyl(sx * (r + 2.2), 0.6, 0, 0.9, h * 0.45, M['stone2'])
-            spire(sx * (r + 2.2), 0.6, h * 0.45, 1.1, 3.0, M['blue'], n=8)
+            spire(sx * (r + 2.2), 0.6, h * 0.45, 1.1, 3.0, M['blue'], n=8, gilt=L >= 6)
+    if L >= 4:
+        cyl(0, 1.2, h * 0.62, r + 0.9, 0.3, M['stone'])
+        for k in range(8):
+            a = k * math.pi / 4
+            box(math.cos(a) * (r + 0.85), 1.2 + math.sin(a) * (r + 0.85), h * 0.62 + 0.3, 0.15, 0.15, 0.8, M['iron'], bevel=0)
+    if L >= 6:
+        flying(0, 1.2 + r, 0, 2.2, h * 0.5, face=1)
     if L == top:
-        c = box(0, 1.2, h + 9 + 1.5 * L, 1.0, 1.0, 1.8, M['glow'], bevel=0)
+        c = box(0, 1.2, h + 7 + 0.8 * L, 1.0, 1.0, 1.8, M['glow'], bevel=0)
         c.rotation_euler = (0.6, 0.6, 0.7)
         if DUSK:
-            light(0, 1.2, h + 10 + 1.5 * L, 200)
+            light(0, 1.2, h + 8 + 0.8 * L, 200)
 
 def g_chapel(L, top=3):
     p = tier_of(L, top)
@@ -1305,7 +1312,7 @@ def g_hall(L, top=4):
         ball(0, 1.6, 2.6 + h + 0.3 * L, 0.4, M['gold'], sub=1)
 
 GOTHIC = {'treasury': (g_treasury, 5), 'barracks': (g_barracks, 7), 'armoury': (g_armoury, 7), 'stable': (g_stable, 5),
-          'library': (g_library, 5), 'mageTower': (g_mage, 4), 'chapel': (g_chapel, 3), 'smithy': (g_smithy, 3),
+          'library': (g_library, 5), 'mageTower': (g_mage, 7), 'chapel': (g_chapel, 3), 'smithy': (g_smithy, 3),
           'watchtower': (g_watchtower, 3), 'hall': (g_hall, 4)}
 
 def keep_stage(s):

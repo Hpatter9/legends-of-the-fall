@@ -39,8 +39,18 @@ Phases 1 and 2: `keep-map-1.md`, `keep-map-2.md`; the design: `docs/design/keep-
 
 ## The cost
 
-COST
+- Rendering here (Cycles on this container's four CPU cores, 48 samples): about 18 minutes for the day set and 18 for the dusk set.
+- Download: 206 pictures (138 before), 3.4 MB in all (2.6 MB before), WebP, every one listed for offline play. The new pictures are
+  the extra looks (49 buildings' looks and six keeps, from 30 and three) and the twelve outskirts, by day and at dusk.
+- On the phone: nothing new is held beyond the pictures drawn (one look a building, the keep's stage, the outskirts in view), and the
+  ground is still one canvas of 1536 x 2304. Measured by `node tools/keep-map/check.mjs` (`docs/samples/keep-map-3/results.json`):
+  30 frames a second at rest, a frame drawn in 0.2 to 0.5 ms (median; 1 ms at most at the 90th percentile), the longest gap between
+  two frames 19 to 37 ms, the canvas at two device pixels a CSS pixel at most.
 
 ## Checks
 
-CHECKS
+- `npm run typecheck`, `npm run web`, the full `npm test` (0 failures).
+- `node tools/keep-map/check.mjs` at 393x852, 360x780 and 412x915 (reduced motion), a fresh save and an old one, with a dusk
+  screenshot of each. It now pins the map's hours to day before it checks (it failed when run after 18:00 by the machine's clock).
+- Before and after at 393x852 (`node tools/keep-map/shots.mjs`), a new castle, a mid one and a fully built one, by day and at dusk:
+  `docs/samples/keep-map-3/before-*.jpg` (main at 0.661.0) and `after-*.jpg`. The look round: `look-*.jpg`.
