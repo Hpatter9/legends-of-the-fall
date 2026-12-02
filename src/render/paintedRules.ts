@@ -10,7 +10,8 @@ import type { Angle, CastMember, Cut, Move, Scene, Shot } from '../sim/sceneKit'
 import type { Cast } from '../sim/sceneRules';
 import { ALL_HEROES } from '../sim/units';
 
-/** The switch: the painted player plays the story films; off, the old pixel player does (kept to compare, `__game.scenes.style`). */
+/** The switch: the painted player may play the story films (each film only once all its figures are painted: `playsPainted`); off,
+ *  the old pixel player plays them all. `__game.scenes.style` overrides it for tools. */
 export const PAINTED_SCENES = true;
 
 /** Who a painting is of: `hero:<kind>` (its portrait), `awake:<kind>` (its awakened picture), `herald:<calBossN>`, `foe:<unit>`,
@@ -134,6 +135,26 @@ export function speakerKey(scene: Scene, who: string, shot: number, cast: Readon
   const m = scene.cast[who];
   if (!m || who === 'narrator') return null;
   return figKeyOf(m, cast[who], lookOf(scene, who, shot));
+}
+
+/** Every figure painting a directed film shows: each panel's figures and each speaker's face, once each, in order of first showing. */
+export function figuresOf(scene: Scene, cast: Readonly<Record<string, Cast>>): FigKey[] {
+  const out = new Set<FigKey>();
+  scene.shots.forEach((s, i) => {
+    for (let b = 0; b <= (s.lines?.length ?? 0); b++) for (const f of panelOf(scene, i, b, cast).figs) out.add(f.key);
+    for (const l of s.lines ?? []) {
+      const k = speakerKey(scene, l.who, i, cast);
+      if (k) out.add(k);
+    }
+  });
+  return [...out];
+}
+
+/** Which player a film plays in (the director: a stand-in foe reads worse than the pixel orcs): the painted one only when every
+ *  figure in it has its painting (`has`: `paintedArt.ts` `hasPainting`); a land may still be its blurred stand-in. A film short of any
+ *  figure plays in the pixel player, and switches by itself once the paintings are named in `paintedArt.ts`. */
+export function playsPainted(scene: Scene, cast: Readonly<Record<string, Cast>>, has: (key: FigKey) => boolean): boolean {
+  return figuresOf(scene, cast).every(has);
 }
 
 /* ------------------------------------------------------------ the camera across a panel */

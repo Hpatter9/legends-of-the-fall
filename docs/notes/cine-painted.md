@@ -28,8 +28,16 @@ scenes (the binding in the Summoning Sanctum, `docs/samples/eidolon-chain1-bind-
   parallax layers laid over the upright panel, blurred and dimmed (its colours, never its pixels); a foe is a dark horned shape against
   the light with burning eyes; the ruler the same shape with a crown and no eyes; the dialogue box shows a brass medallion with the
   speaker's initial. When a painting arrives it goes in `src/art/cine/` and is named in `paintedArt.ts`; nothing else changes.
-- **The switch.** `PAINTED_SCENES` (`paintedRules.ts`) is on: every film the page plays through `ScenePlayer` (the Scenes list, the
-  army films, quest battles' and Eidolon chains' stories) is painted. The old player stays to compare: `__game.scenes.style = 'pixel'`.
+- **Which player a film plays in** (the director, after the pilot: the stand-in foe read worse than the pixel orcs). Each film
+  chooses for itself as it starts (`playsPainted` in `paintedRules.ts`, asked by `ScenePlayer.painted`): it plays painted only when
+  every figure it shows (each panel's figures and each speaker's face, `figuresOf`) has its painting (`hasPainting` in `paintedArt.ts`).
+  A land may still be its blurred stand-in. A film short of any figure plays in the old pixel player, and it switches by itself once
+  its paintings are named in `paintedArt.ts`. **Today 296 of the 340 films a player can meet play painted** (`test/cine-painted.test.ts`
+  holds the count): every kindred-pair tale, awakening, hero earned in play, oath, castle build and the forms of painted bosses. The 44
+  that wait are the nine armies' marches, first bosses and first clears (27), the opening and the first loss (the ruler and the Orc
+  Warlord), Gorrak, the Daily's Boar King, Mythic, Duchess's first fight, the War's end and ten bosses' second forms. Quest battles'
+  and Eidolon chains' stories choose the same way (Askel's prologue, the Summoner and two heroes, plays painted). `PAINTED_SCENES` turns
+  the painted player off for every film; `__game.scenes.style = 'painted'` or `'pixel'` forces one for tools (`'auto'` is the default).
 - **Reduced motion**: the camera holds still, nothing tilts, every cut is a cross-fade, the words come whole, the air is still. A
   battery saver: fewer specks, the land dimmed instead of blurred, 30 frames a second (`FrameGate`).
 
@@ -41,7 +49,11 @@ and new (painted): `docs/samples/cine-painted/<film>-<pixel|painted>-<n>-<width>
 reduced motion are `<film>-painted-calm-<n>-393.png`. `node tools/cine-painted/shots.mjs` takes them (and fails on a page error,
 a page wider than the screen, a pixel canvas on a painted film, or a held finger that does not skip); `python3 tools/cine-painted/sheet.py`
 lays out the sheet. The pilot uses the knight's portrait (painted) and stand-ins for the warcamp, the Orc Warlord, the Orc Grunt and the
-Orc Chieftain: those four paintings are the first prompts.
+Orc Chieftain: those four paintings are the first prompts. Under the per-film choice the pilot now **plays in the pixel player** until
+its three foes are painted (the warcamp may stay a stand-in); its painted shots above show what it becomes.
+
+As the game chooses (`--styles=auto`), `docs/samples/cine-painted/auto-393.png` (and `-360`, `-412`) has four films: Askel's chain
+prologue (`chain_askel`, painted) and a kindred pair's tale (`bond_knight_peasant_1`, painted), then the pilot's two (pixel, for now).
 
 ## The audit
 

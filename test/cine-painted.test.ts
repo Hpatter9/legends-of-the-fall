@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { SCENES, SCENE_ORDER } from '../src/sim/sceneScripts';
 import { direct } from '../src/sim/cineDirector';
 import { castOf } from '../src/sim/sceneRules';
-import { figKeyOf, kenAt, kenOf, panelKey, panelOf, PAINTED_SCENES, speakerKey } from '../src/render/paintedRules';
+import { figKeyOf, figuresOf, kenAt, kenOf, panelKey, panelOf, PAINTED_SCENES, playsPainted, speakerKey } from '../src/render/paintedRules';
 
 const players = { party: ['knight', 'archer', 'cleric'], lead: 'knight' };
 
@@ -86,4 +86,35 @@ test('the camera glides gently over a panel, and holds still with reduced motion
   assert.ok(Math.abs(kenAt(push, 'pushIn', 4, 4).s - push.to.s) < 1e-9);
   const snap = kenOf('snapZoom', 'solo', false);
   assert.ok(Math.abs(kenAt(snap, 'snapZoom', 0.5, 4).s - snap.to.s) < 1e-9);
+});
+
+/** The paintings as they stand: every hero, herald, giver, Eidolon and Duchess painted; no foe and no ruler yet. */
+const today = (k: string): boolean => !k.startsWith('foe:') && k !== 'king';
+
+test('a film plays painted only when every figure in it has its painting; the pilot waits for its four', () => {
+  const pilot = ['intro:orcs', 'boss:orcs'].map((id) => direct(SCENES[id]));
+  for (const s of pilot) {
+    const cast = castOf(s, players);
+    assert.equal(playsPainted(s, cast, today), false, `${s.id} plays pixel until its foes are painted`);
+    assert.equal(playsPainted(s, cast, () => true), true, `${s.id} switches by itself once they are`);
+  }
+  assert.deepEqual(figuresOf(pilot[0], castOf(pilot[0], players)).filter((k) => !today(k)).sort(), ['foe:orcGrunt', 'foe:orcWarlord']);
+  // (a kindred pair's tale: two heroes, so painted today; the opening waits for the ruler and the warlord)
+  const bond = direct(SCENES['bond:knight|peasant:1']);
+  assert.equal(playsPainted(bond, castOf(bond, players), today), true);
+  const opening = direct(SCENES.opening);
+  assert.equal(playsPainted(opening, castOf(opening, players), today), false);
+  // (a land without a painting does not hold a film back: only figures count)
+  assert.ok(figuresOf(bond, castOf(bond, players)).every((k) => /^(hero|awake|herald|giver|eidolon):|^duchess$/.test(k)));
+});
+
+test('today 296 of the 340 films a player can meet play painted', () => {
+  const hidden = new Set(['calOpen', 'calBoss', 'calVictory', 'calAct', 'spire']);
+  const met = SCENE_ORDER.map((id) => SCENES[id]).filter((s) => !s.calamity && !hidden.has(s.moment.kind));
+  const painted = met.filter((s) => {
+    const d = direct(s);
+    return playsPainted(d, castOf(d, players), today);
+  });
+  assert.equal(met.length, 340);
+  assert.equal(painted.length, 296);
 });

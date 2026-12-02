@@ -68,3 +68,6 @@ export function figArt(key: FigKey): { url: string; fit: FigFit } | null {
       return null;
   }
 }
+
+/** Whether a figure has its painting (no stand-in): what decides whether a film plays painted (`paintedRules.ts` `playsPainted`). */
+export const hasPainting = (key: FigKey): boolean => figArt(key) !== null;

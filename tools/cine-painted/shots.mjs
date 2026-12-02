@@ -1,6 +1,7 @@
 // CINE-PAINTED: every beat of the pilot films, the old pixel player against the new painted one, upright at three phone sizes:
 //   node tools/cine-painted/shots.mjs [web dir] [out dir] [--only=intro:orcs,boss:orcs] [--sizes=393,360,412] [--calm]
-// Writes <out>/<id>-<pixel|painted>-<n>-<w>.png (seeking the player to each line once typed, as tools/cinematics/cine-strips.mjs does);
+// `--styles=auto` lets each film choose its player (painted only when every figure in it is painted), as the game does.
+// Writes <out>/<id>-<pixel|painted>-<n>-<w>.png (named by the player that played it) (seeking the player to each line once typed, as tools/cinematics/cine-strips.mjs does);
 // tools/cine-painted/sheet.py lays them out as a contact sheet. Checks as it goes: no page errors, nothing wider than the page, no
 // pixel canvas on a painted film, a held finger skips it.
 import { createRequire } from 'node:module';
@@ -46,14 +47,16 @@ for (const w of sizes) {
       if (!frames.length) { console.log(w, id, 'NO FRAMES'); problems++; continue; }
       await page.evaluate((id) => void window.__game.playScene(id), id);
       await page.waitForTimeout(1800);
+      const played = (await page.evaluate(() => document.getElementById('cutscene')?.classList.contains('painted'))) ? 'painted' : 'pixel';
+      if (style !== 'auto' && played !== style) (problems++, console.log(w, id, `asked ${style}, played ${played}`));
       let n = 0;
       for (const [s, b, t] of frames) {
         await page.evaluate(([s, b, t]) => window.__game.scenes.seek(s, b, t), [s, b, t]);
-        await page.waitForTimeout(style === 'painted' ? 700 : 450);
+        await page.waitForTimeout(played === 'painted' ? 700 : 450);
         if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) (problems++, console.log(w, id, style, 'WIDER THAN THE PAGE'));
-        if (style === 'painted' && (await page.evaluate(() => !!document.querySelector('#cutscene canvas:not(.pcAir):not(.ambBase):not(.ambLight)'))))
+        if (played === 'painted' && (await page.evaluate(() => !!document.querySelector('#cutscene canvas:not(.pcAir):not(.ambBase):not(.ambLight)'))))
           (problems++, console.log(w, id, 'A PIXEL CANVAS ON A PAINTED FILM'));
-        await page.screenshot({ path: `${out}/${safe(id)}-${style}${calm ? '-calm' : ''}-${++n}-${w}.png` });
+        await page.screenshot({ path: `${out}/${safe(id)}-${played}${calm ? '-calm' : ''}-${++n}-${w}.png` });
       }
       const box = await page.locator('#cutscene').boundingBox();
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3);
@@ -67,7 +70,7 @@ for (const w of sizes) {
         await page.evaluate(() => document.querySelector('.csSkip')?.click());
         await page.waitForTimeout(300);
       }
-      console.log(w, id, style, n, 'frames');
+      console.log(w, id, style, '->', played, n, 'frames');
     }
   }
   await ctx.close();
