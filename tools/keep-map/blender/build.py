@@ -80,19 +80,19 @@ cam.location = (tx, ty - D * math.cos(PITCH), D * math.sin(PITCH))
 cam.rotation_euler = (math.pi / 2 - PITCH, 0, 0)
 
 sun_d = bpy.data.lights.new('sun', 'SUN')
-sun_d.energy = 0.45 if DUSK else 3.0
+sun_d.energy = 0.6 if DUSK else 3.0
 sun_d.color = (1.0, 0.52, 0.30) if DUSK else (1.0, 0.84, 0.62)
 sun_d.angle = math.radians(5)
 sun = bpy.data.objects.new('sun', sun_d)
 sc.collection.objects.link(sun)
-LIGHT = Vector((0.5, -0.5, -0.82)).normalized()        # from the north-west, about 49 degrees up
+LIGHT = Vector((0.29, -0.29, -0.91)).normalized()      # from the north-west, about 66 degrees up (shadows half as long as at 49)
 sun.rotation_euler = LIGHT.to_track_quat('-Z', 'Y').to_euler()
 
 wo = bpy.data.worlds.new('w')
 sc.world = wo
 wo.use_nodes = True
 wo.node_tree.nodes['Background'].inputs[0].default_value = (0.10, 0.13, 0.28, 1) if DUSK else (0.50, 0.58, 0.72, 1)
-wo.node_tree.nodes['Background'].inputs[1].default_value = 0.4 if DUSK else 0.8
+wo.node_tree.nodes['Background'].inputs[1].default_value = 0.6 if DUSK else 0.8
 
 # ---------------------------------------------------------------- materials (procedural)
 MATS = {}
@@ -305,6 +305,57 @@ def street(name):
         bump(nt, bsdf, vo.outputs['Distance'], 0.35)
     return node_mat(name, b)
 
+def stained(name):
+    """Stained glass: cells of red, blue, gold and green in dark leading, glowing faintly by day and brightly at dusk."""
+    def b(nt, bsdf):
+        vo = nt.nodes.new('ShaderNodeTexVoronoi')
+        vo.inputs['Scale'].default_value = 6.0
+        nt.links.new(coords(nt, 1.0), vo.inputs['Vector'])
+        hue = nt.nodes.new('ShaderNodeValToRGB')
+        cr = hue.color_ramp
+        cr.interpolation = 'CONSTANT'
+        cr.elements[0].color = (0.55, 0.05, 0.06, 1)
+        cr.elements[1].position = 0.3
+        cr.elements[1].color = (0.08, 0.16, 0.55, 1)
+        for pos, col in [(0.55, (0.75, 0.55, 0.08, 1)), (0.8, (0.12, 0.40, 0.14, 1))]:
+            e = cr.elements.new(pos)
+            e.color = col
+        bw = nt.nodes.new('ShaderNodeRGBToBW')
+        nt.links.new(vo.outputs['Color'], bw.inputs['Color'])
+        nt.links.new(bw.outputs['Val'], hue.inputs['Fac'])
+        nt.links.new(hue.outputs['Color'], bsdf.inputs['Base Color'])
+        nt.links.new(hue.outputs['Color'], bsdf.inputs['Emission Color'])
+        bsdf.inputs['Emission Strength'].default_value = 7.0 if DUSK else 0.7
+        bsdf.inputs['Roughness'].default_value = 0.2
+    return node_mat(name, b)
+
+def cracked(name):
+    """Old render on a timber-framed storey: limewash with damp patches and fine cracks."""
+    def b(nt, bsdf):
+        no = nt.nodes.new('ShaderNodeTexNoise')
+        no.inputs['Scale'].default_value = 1.2
+        no.inputs['Detail'].default_value = 8
+        v = coords(nt, 1.0)
+        nt.links.new(v, no.inputs['Vector'])
+        base = ramp(nt, no.outputs['Fac'], (0.72, 0.66, 0.52), (0.56, 0.50, 0.38))
+        vo = nt.nodes.new('ShaderNodeTexVoronoi')
+        vo.feature = 'DISTANCE_TO_EDGE'
+        vo.inputs['Scale'].default_value = 2.5
+        nt.links.new(v, vo.inputs['Vector'])
+        crack = nt.nodes.new('ShaderNodeMath')
+        crack.operation = 'LESS_THAN'
+        crack.inputs[1].default_value = 0.025
+        nt.links.new(vo.outputs['Distance'], crack.inputs[0])
+        mx = nt.nodes.new('ShaderNodeMix')
+        mx.data_type = 'RGBA'
+        nt.links.new(crack.outputs[0], mx.inputs['Factor'])
+        nt.links.new(base, mx.inputs['A'])
+        mx.inputs['B'].default_value = (0.25, 0.21, 0.16, 1)
+        nt.links.new(shade(nt, mx.outputs['Result'], 0.6), bsdf.inputs['Base Color'])
+        bsdf.inputs['Roughness'].default_value = 0.95
+        bump(nt, bsdf, no.outputs['Fac'], 0.1)
+    return node_mat(name, b)
+
 M = {
     'stone': masonry('stone', (0.36, 0.33, 0.29), (0.29, 0.27, 0.24), mortar=(0.14, 0.13, 0.12), scale=1.1),
     'stone2': masonry('stone2', (0.48, 0.44, 0.38), (0.40, 0.37, 0.32), mortar=(0.17, 0.16, 0.14), scale=1.2),
@@ -313,8 +364,8 @@ M = {
     'timber': noisy('timber', (0.22, 0.13, 0.07), (0.14, 0.08, 0.04), scale=1.5, bumpy=0.15),
     'slate': tiles('slate', (0.13, 0.15, 0.20), (0.10, 0.11, 0.15)),
     'tile': tiles('tile', (0.42, 0.14, 0.08), (0.33, 0.10, 0.06)),
-    'thatch': noisy('thatch', (0.62, 0.50, 0.28), (0.48, 0.37, 0.18), scale=3.0, bumpy=0.4),
-    'copper': noisy('copper', (0.32, 0.58, 0.48), (0.24, 0.46, 0.38), scale=1.5, rough=0.45),
+    'thatch': noisy('thatch', (0.44, 0.35, 0.20), (0.28, 0.22, 0.12), scale=2.2, detail=10, bumpy=0.55),
+    'copper': noisy('copper', (0.20, 0.36, 0.30), (0.15, 0.28, 0.23), scale=1.5, rough=0.45),
     'gold': flat('gold', (0.85, 0.62, 0.22), rough=0.3, metal=1.0),
     'iron': flat('iron', (0.18, 0.18, 0.2), rough=0.45, metal=0.8),
     'banner': flat('banner', (0.50, 0.03, 0.05), rough=0.6),
@@ -345,6 +396,9 @@ M = {
     'canvas': noisy('canvas', (0.74, 0.66, 0.50), (0.62, 0.55, 0.40), scale=1.0, bumpy=0.1),
     'puddle': flat('puddle', (0.16, 0.20, 0.26), rough=0.04),
     'grave': masonry('grave', (0.40, 0.39, 0.37), (0.34, 0.33, 0.31), scale=2.0, moss=True),
+    'glass': stained('glass'),
+    'oak': noisy('oak', (0.20, 0.11, 0.05), (0.13, 0.07, 0.03), scale=2.5, bumpy=0.25),
+    'render': cracked('render'),
     'stripe': masonry('stripe', (0.70, 0.12, 0.10), (0.86, 0.80, 0.66), mortar=(0.7, 0.12, 0.1), scale=1.0, brick=(0.5, 5.0)),
 }
 
@@ -909,6 +963,442 @@ def keep_look(l):
             cone(0, 1.5, h + 7.6, 0.25, 1.4, M['gold'], n=8)
             box(7.0, -1.0, 0, 3.4, 3, 2.6, M['stone'])
 
+# ---------------------------------------------------------------- KEEP-MAP 3: the gothic kit
+# (pointed windows with tracery, rose windows, spires with crockets, flying buttresses, carved doors with iron, heraldry, jettied
+#  timber; then every building in one look a level, each grander than the last, and the keep in six stages with the town)
+
+def tracery(x, y, z, w, h, face=-1, glass=None):
+    """A pointed window on a south (face -1) wall at y: a stone frame, a mullion, a pointed head and a small round light above."""
+    g = glass or M['glass']
+    f = y + face * 0.08
+    box(x, f, z, w, 0.14, h, g, bevel=0)
+    pyramid(x, f - 0.01 * face, z + h, w, 0.14, w * 0.85, g)
+    for sx in (-1, 1):
+        box(x + sx * (w / 2 + 0.07), f + face * 0.06, z - 0.05, 0.16, 0.2, h + w * 0.6, M['stone2'], bevel=0)
+    box(x, f + face * 0.07, z, 0.08, 0.1, h + w * 0.3, M['stone2'], bevel=0)
+    box(x, f + face * 0.06, z - 0.15, w + 0.4, 0.22, 0.16, M['stone2'], bevel=0)
+
+def rose(x, y, z, r, face=-1):
+    """A rose window: a wheel of stained glass in a stone ring, with its spokes."""
+    o = cyl(x, y + face * 0.08, z, r, 0.16, M['glass'], n=24)
+    o.rotation_euler = (math.pi / 2, 0, 0)
+    ring = cyl(x, y + face * 0.12, z, r + 0.18, 0.08, M['stone2'], n=24)
+    ring.rotation_euler = (math.pi / 2, 0, 0)
+    for k in range(8):
+        a = k * math.pi / 8
+        b = box(x, y + face * 0.18, z - r, 0.08, 0.08, r * 2, M['stone2'], bevel=0)
+        b.location = (x, y + face * 0.18, z)
+        b.rotation_euler = (0, a, 0)
+
+def spire(x, y, z, r, h, m=None, n=8, crockets=True, gilt=False):
+    """A spire: a tall cone with crockets climbing its edges and a finial (gilt at the grandest)."""
+    m = m or M['slate']
+    cone(x, y, z, r, h, m, n=n)
+    if crockets:
+        for k in range(1, 6):
+            t = k / 6.5
+            rr = r * (1 - t) + 0.05
+            for a in range(4):
+                ang = a * math.pi / 2 + math.pi / 4
+                box(x + math.cos(ang) * rr, y + math.sin(ang) * rr, z + h * t, 0.22, 0.22, 0.3, M['stone2'], bevel=0)
+    if gilt:
+        ball(x, y, z + h + 0.3, 0.25, M['gold'], sub=1)
+
+def pinnacle(x, y, z, h=2.0):
+    box(x, y, z, 0.5, 0.5, h * 0.55, M['stone2'], bevel=0.03)
+    spire(x, y, z + h * 0.55, 0.32, h * 0.6, M['stone2'], n=4, crockets=False)
+
+def flying(x, y, z, reach, h, face=-1):
+    """A flying buttress: a pier out from the wall, an arm leaning back to the wall's top, a pinnacle on the pier."""
+    px, py = x, y + face * reach
+    box(px, py, 0, 0.8, 0.8, h * 0.75, M['stone'], bevel=0.04)
+    arm = box(x, y + face * reach / 2, h * 0.6, 0.35, reach * 1.15, 0.35, M['stone'], bevel=0)
+    arm.rotation_euler = (math.atan2(h * 0.35, reach) * (1 if face < 0 else -1), 0, 0)
+    pinnacle(px, py, h * 0.75, 1.8)
+
+def carved_door(x, y, w=1.6, h=2.6, gilt=False):
+    """A door in a pointed stone arch, its leaves banded and studded with iron."""
+    box(x, y - 0.06, 0, w, 0.14, h, M['oak'], bevel=0)
+    pyramid(x, y - 0.07, h, w, 0.14, w * 0.6, M['oak'])
+    for k in range(3):
+        box(x, y - 0.15, 0.4 + k * h * 0.32, w, 0.04, 0.09, M['gold'] if gilt else M['iron'], bevel=0)
+    for sx in (-1, 1):
+        box(x + sx * (w / 2 + 0.18), y - 0.18, 0, 0.36, 0.3, h + 0.4, M['stone2'], bevel=0.03)
+    pyramid(x, y - 0.2, h + 0.4, w + 0.7, 0.3, w * 0.75, M['stone2'])
+
+def heraldry(x, y, z, h=3.0, w=1.3, field=None, charge=None):
+    """A heraldic banner hung from a gilt rod: its field, a stripe and a charge (a lozenge)."""
+    box(x, y - 0.1, z - h, w, 0.06, h, field or M['banner'], bevel=0)
+    box(x, y - 0.14, z - h * 0.45, w, 0.04, 0.22, charge or M['gold'], bevel=0)
+    d = box(x, y - 0.15, z - h * 0.72, 0.5, 0.04, 0.5, charge or M['gold'], bevel=0)
+    d.rotation_euler = (0, math.pi / 4, 0)
+    box(x, y - 0.13, z - 0.1, w + 0.3, 0.1, 0.12, M['gold'], bevel=0)
+
+def jettied(x, y, w, d, h1, h2, roof, rh, wall=None):
+    """A timber-framed upper storey jutting over a stone or plaster ground floor: posts, rails, braces and a deep roof."""
+    box(x, y, 0, w, d, h1, wall or M['stone'])
+    box(x, y - 0.35, h1, w + 0.6, d + 0.7, h2, M['render'])
+    f = y - (d + 0.7) / 2 - 0.36
+    n = max(3, int(w / 1.2))
+    for i in range(n + 1):
+        box(x - (w + 0.6) / 2 + i * (w + 0.6) / n, f, h1, 0.2, 0.1, h2, M['timber'], bevel=0)
+    for z in (h1 + 0.05, h1 + h2 - 0.2):
+        box(x, f, z, w + 0.6, 0.1, 0.2, M['timber'], bevel=0)
+    for i in range(n):
+        if i % 2 == 0:
+            b = box(x - (w + 0.6) / 2 + (i + 0.5) * (w + 0.6) / n, f - 0.02, h1 + 0.2, 0.14, 0.08, h2 * 1.05, M['timber'], bevel=0)
+            b.rotation_euler = (0, 0.55 if i % 4 == 0 else -0.55, 0)
+    prism(x, y - 0.35, h1 + h2, w + 0.6, d + 0.7, rh, roof, over=0.45)
+
+def tier_of(L, top):
+    """Where a level stands between a building's first look and its grandest: 0.0 to 1.0."""
+    return 0.0 if top <= 1 else (L - 1) / (top - 1)
+
+def civic(L, top, wide=9.0, deep=6.0, base=3.6, roofs=('thatch', 'tile', 'slate', 'slate', 'slate2')):
+    """The body every building grows through: a timber and plaster hall; then stone below and a jettied timber storey; then a stone hall
+    with tracery and dormers; then dressed stone with buttresses and a corner tower; then the grandest, with a wing, flying buttresses,
+    pinnacles, gilt and heraldry. Each level is its own step (a little taller, wider, a window and a banner more), so every upgrade shows.
+    Returns the hall's (width, depth, wall height, front y) for the building's own pieces."""
+    p = tier_of(L, top)
+    stage = min(4, int(p * 4 + 0.001))
+    w = wide * (0.78 + 0.22 * p)
+    d = deep * (0.8 + 0.2 * p)
+    h = base * (1 + 0.55 * p)
+    y0 = 1.6
+    fy = y0 - d / 2
+    roof = M[roofs[stage]]
+    rh = 2.2 + 1.4 * p
+    if stage == 0:
+        house(0, y0, w, d, h, M['plaster'], roof, rh=rh, n_win=2 + (L % 2))
+        door(0, fy, 1.3, 2.1)
+    elif stage == 1:
+        jettied(0, y0, w, d, h * 0.5, h * 0.55, roof, rh)
+        carved_door(0, fy - 0.02, 1.4, 2.2)
+        chimney(w * 0.3, y0 + d * 0.2, h + rh * 0.3, rh)
+    else:
+        mat = M['stone'] if stage == 2 else M['stone2']
+        box(0, y0, 0, w, d, h, mat)
+        box(0, y0, 0, w + 0.3, d + 0.3, 0.6, M['stone'], bevel=0.04)
+        prism(0, y0, h, w, d, rh, roof, over=0.35)
+        n = 3 + int(p * 3)
+        for i in range(n):
+            px = -w / 2 + (i + 0.5) * w / n
+            if abs(px) > 1.2:
+                tracery(px, fy, h * 0.3, 0.75, h * 0.38)
+        carved_door(0, fy, 1.6, 2.6, gilt=stage == 4)
+        for dx in ([-w / 4, w / 4] if w > 7 else [0]):
+            dormer(dx, y0 - d / 4, h + rh * 0.25, roof)
+        chimney(w * 0.32, y0 + d * 0.25, h + rh * 0.35, rh * 0.9)
+        if stage >= 3:
+            buttresses(0, fy, w, h, max(3, int(w / 2.4)))
+            # (a corner tower with its spire)
+            cyl(w / 2 + 0.4, fy + 0.6, 0, 1.4, h + 3.0 + 2 * p, M['stone2'])
+            crenels(w / 2 + 0.4, fy + 0.6, h + 3.0 + 2 * p, 2.6, 2.6, M['stone2'], step=0.9)
+            spire(w / 2 + 0.4, fy + 0.6, h + 3.0 + 2 * p, 1.6, 4.0 + 2 * p, gilt=stage == 4)
+        if stage == 4:
+            # (a wing, flying buttresses on the far side, pinnacles along the ridge, gilt)
+            box(-w / 2 - 1.6, y0 + 0.6, 0, 3.2, d * 0.8, h * 0.8, M['stone2'])
+            prism(-w / 2 - 1.6, y0 + 0.6, h * 0.8, 3.2, d * 0.8, rh * 0.8, roof, rot=math.pi / 2, over=0.3)
+            tracery(-w / 2 - 1.6, y0 + 0.6 - d * 0.4, h * 0.25, 0.7, h * 0.35)
+            for k in range(3):
+                flying(-w / 4 + k * w / 4, y0 + d / 2, 0, 1.6, h, face=1)
+            for k in range(4):
+                pinnacle(-w / 2 + 0.4 + k * (w - 0.8) / 3, fy + 0.3, h, 1.6)
+    # (a banner for each level past the first, then more light: the grander, the more of both)
+    for k in range(min(4, L - 1)):
+        heraldry(-w / 2 + 0.9 + k * 1.5, fy - 0.12, h - 0.2, h=min(2.8, h * 0.55), w=0.9,
+                 field=M['banner'] if k % 2 == 0 else M['blue'])
+    if L >= 2:
+        box(-1.3, fy - 0.3, 2.2, 0.3, 0.3, 0.4, M['fire'])
+    if L >= 4:
+        box(1.3, fy - 0.3, 2.2, 0.3, 0.3, 0.4, M['fire'])
+    return w, d, h, fy
+
+def g_treasury(L, top=5):
+    w, d, h, fy = civic(L, top, wide=8.5, deep=6.0, base=3.4)
+    p = tier_of(L, top)
+    for k in range(1 + L):
+        x = -w / 2 + 0.6 + k * 1.1
+        box(x, fy - 1.2, 0, 0.9, 0.6, 0.6, M['oak'])
+        box(x, fy - 1.2, 0.6, 0.9, 0.6, 0.1, M['gold'])
+    if L == top:
+        cyl(0, 1.6, h, 2.4, 1.0, M['stone2'])
+        dome(0, 1.6, h + 1.0, 2.4, M['gold'])
+        ball(0, 1.6, h + 3.6, 0.35, M['gold'], sub=1)
+    if p >= 0.5:
+        for sx in (-1, 1):
+            box(sx * 1.6, fy - 1.0, 0, 0.5, 0.5, 1.2, M['stone2'])
+            ball(sx * 1.6, fy - 1.0, 1.4, 0.3, M['gold'], sub=1)
+
+def g_barracks(L, top=7):
+    w, d, h, fy = civic(L, top, wide=10.5, deep=5.6, base=3.4)
+    n = 1 + L // 2
+    fence([(-w / 2, fy - 0.8), (-w / 2, fy - 3.8), (w / 2, fy - 3.8), (w / 2, fy - 0.8)])
+    for k in range(n):
+        dummy(-w / 2 + 1.4 + k * (w - 2.8) / max(1, n - 1), fy - 2.4)
+    if L >= 4:
+        box(w / 2 - 1.2, fy - 1.6, 0, 1.8, 0.3, 1.6, M['timber'])
+        for k in range(4):
+            cyl(w / 2 - 1.9 + k * 0.45, fy - 1.8, 0, 0.05, 2.0, M['iron'], n=6)
+
+def g_armoury(L, top=7):
+    w, d, h, fy = civic(L, top, wide=9.0, deep=6.2, base=3.6, roofs=('thatch', 'tile', 'slate', 'slate2', 'slate2'))
+    for k in range(1 + L // 2):
+        x = -w / 2 + 1.0 + k * 1.3
+        cyl(x, fy - 1.2, 0, 0.32, 1.5, M['iron'], n=10)
+        ball(x, fy - 1.2, 1.75, 0.28, M['iron'], sub=1)
+    if L >= 3:
+        box(w / 2 - 1.4, fy - 1.3, 0, 1.8, 0.4, 1.8, M['timber'])
+        for k in range(3):
+            cyl(w / 2 - 2.0 + k * 0.6, fy - 1.5, 0, 0.05, 2.4, M['iron'], n=6)
+    if L >= 6:
+        cyl(-w / 2 - 0.6, 3.0, 0, 1.8, h + 5.0, M['stone2'])
+        crenels(-w / 2 - 0.6, 3.0, h + 5.0, 3.2, 3.2, M['stone2'], step=0.9)
+        spire(-w / 2 - 0.6, 3.0, h + 5.0, 2.0, 4.0 + (L - 6) * 2, gilt=L == top)
+
+def g_stable(L, top=5):
+    w, d, h, fy = civic(L, top, wide=11.0, deep=5.4, base=3.0)
+    fence([(-5.6, fy - 0.6), (-5.6, fy - 4.4), (5.6, fy - 4.4), (5.6, fy - 0.6)])
+    for k in range(L):
+        hay(-4.6 + k * 1.5, fy - 3.4)
+    if L >= 3:
+        box(2.6, fy - 2.4, 0, 2.6, 0.8, 0.6, M['stone'])
+        box(2.6, fy - 2.4, 0.5, 2.4, 0.6, 0.06, M['water'])
+    if L >= 4:
+        box(0, 1.6, h + 2.6, 1.6, 1.6, 1.6, M['timber'])
+        pyramid(0, 1.6, h + 4.2, 2.2, 2.2, 1.8, M['copper'])
+
+def g_library(L, top=5):
+    w, d, h, fy = civic(L, top, wide=9.0, deep=6.6, base=4.2)
+    if L >= 2:
+        fence([(-w / 2, fy - 0.8), (-w / 2, fy - 3.4), (w / 2, fy - 3.4), (w / 2, fy - 0.8)])
+        flowers(-w / 4, fy - 2.2, w / 2 - 1.0, 1.6)
+        flowers(w / 4, fy - 2.2, w / 2 - 1.0, 1.6)
+    if L >= 3:
+        rose(0, fy, h * 0.78, 0.9)
+    if L == top:
+        cyl(0, 1.8, h, 2.6, 1.4, M['stone2'])
+        dome(0, 1.8, h + 1.4, 2.6, M['copper'])
+        spire(0, 1.8, h + 4.0, 0.4, 1.8, M['gold'], n=6, crockets=False)
+
+def g_mage(L, top=7):
+    p = tier_of(L, top)
+    h = 9 + 1.9 * (L - 1)
+    r = 1.8 + 0.2 * L
+    cyl(0, 1.2, 0, r + 0.7, 1.2, M['stone'])
+    cyl(0, 1.2, 0, r, h, M['stone2'] if L > 1 else M['stone'])
+    for k in range(1, min(L, 5) + 1):
+        z = h * k / (min(L, 5) + 1)
+        cyl(0, 1.2, z, r + 0.15, 0.3, M['stone'], n=20)
+        tracery(0, 1.2 - r, z + 0.5, 0.55, 1.2, glass=M['glow'])
+    crenels(0, 1.2, h, r * 1.8, r * 1.8, M['stone2'], step=0.8)
+    spire(0, 1.2, h, r + 0.4, 5 + 0.8 * L, M['blue'], n=12, gilt=L == top)
+    carved_door(0, 1.2 - r, 1.2, 2.2)
+    if L >= 2:
+        for i in range(12):
+            a = i * 0.55
+            box(math.cos(a) * (r + 0.5), 1.2 + math.sin(a) * (r + 0.5), i * h / 14, 1.0, 0.6, 0.2, M['stone'], rot=a, bevel=0)
+    if L >= 3:
+        for sx in ((-1, 1) if L >= 5 else (-1,)):
+            cyl(sx * (r + 2.2), 0.6, 0, 0.9, h * 0.45, M['stone2'])
+            spire(sx * (r + 2.2), 0.6, h * 0.45, 1.1, 3.0, M['blue'], n=8, gilt=L >= 6)
+    if L >= 4:
+        cyl(0, 1.2, h * 0.62, r + 0.9, 0.3, M['stone'])
+        for k in range(8):
+            a = k * math.pi / 4
+            box(math.cos(a) * (r + 0.85), 1.2 + math.sin(a) * (r + 0.85), h * 0.62 + 0.3, 0.15, 0.15, 0.8, M['iron'], bevel=0)
+    if L >= 6:
+        flying(0, 1.2 + r, 0, 2.2, h * 0.5, face=1)
+    if L == top:
+        c = box(0, 1.2, h + 7 + 0.8 * L, 1.0, 1.0, 1.8, M['glow'], bevel=0)
+        c.rotation_euler = (0.6, 0.6, 0.7)
+        if DUSK:
+            light(0, 1.2, h + 8 + 0.8 * L, 200)
+
+def g_chapel(L, top=3):
+    p = tier_of(L, top)
+    w, d = 5.2 + 0.8 * L, 8.0 + 0.6 * L
+    h = 4.2 + 1.0 * L
+    y0 = 2.2
+    fy = y0 - d / 2
+    mat = M['stone'] if L == 1 else M['stone2']
+    box(0, y0, 0, w, d, h, mat)
+    prism(0, y0, h, w, d, 3.0 + 0.6 * L, M['slate'], rot=math.pi / 2)
+    for k in range(3):
+        tracery(-w / 2 - 0.05, fy + 1.6 + k * 2.2, h * 0.3, 0.7, h * 0.4, face=-1)
+    carved_door(0, fy, 1.6, 2.6 + 0.2 * L, gilt=L == top)
+    if L == 1:
+        box(0, fy + 0.2, h, 1.2, 0.8, 2.6, mat)
+        prism(0, fy + 0.2, h + 2.6, 1.2, 0.8, 1.0, M['slate'], rot=math.pi / 2, over=0.1)
+        tracery(0, fy, h * 0.5, 0.8, 1.4)
+    if L >= 2:
+        rose(0, fy, h * 0.68, 0.7 + 0.3 * L)
+        for k in range(4):
+            box(w / 2 + 0.5, fy + 1.4 + k * 2.0, 0, 0.8, 0.9, h * 0.8, M['stone'], bevel=0.04)
+            pinnacle(w / 2 + 0.5, fy + 1.4 + k * 2.0, h * 0.8, 1.6)
+    if L == 2:
+        box(w / 2 + 1.6, fy + 0.4, 0, 2.6, 2.6, h + 5.5, mat)
+        spire(w / 2 + 1.6, fy + 0.4, h + 5.5, 1.8, 5.0)
+        for x, y in [(-w / 2 - 1.8, fy - 0.6), (-w / 2 - 2.8, fy - 1.8)]:
+            box(x, y, 0, 0.6, 0.25, 0.9, M['grave'])
+    if L == top:
+        for sx in (-1, 1):
+            box(sx * (w / 2 - 0.6), fy - 0.6, 0, 2.4, 2.4, h + 7.0, M['stone2'])
+            for k in range(3):
+                tracery(sx * (w / 2 - 0.6), fy - 1.82, h * 0.4 + k * 2.4, 0.5, 1.4)
+            spire(sx * (w / 2 - 0.6), fy - 0.6, h + 7.0, 1.7, 7.5, gilt=True)
+            pinnacle(sx * (w / 2 - 0.6) - 1.1, fy - 1.7, h + 7.0, 1.4)
+        heraldry(0, fy - 0.15, h - 0.3, h=2.2, w=1.0, field=M['blue'])
+
+def g_smithy(L, top=3):
+    w, d, h, fy = civic(L, top, wide=8.0, deep=5.6, base=3.2, roofs=('thatch', 'tile2', 'slate2', 'slate2', 'slate2'))
+    for k in range(L):
+        x = -w / 3 + k * w / 3
+        box(x, fy - 1.4, 0, 2.0, 1.4, 1.2, M['stone'])
+        box(x, fy - 1.4, 1.2, 1.4, 1.0, 0.35, M['fire'])
+        chimney(x, 1.6 + 1.2, h + 0.5, 3.0 + L)
+    box(w / 2 - 0.8, fy - 1.4, 0, 0.8, 0.5, 0.8, M['iron'])
+
+def g_watchtower(L, top=3):
+    h = 8 + 4 * L
+    s = 3.4 + 0.5 * L
+    mat = M['timber'] if L == 1 else M['stone'] if L == 2 else M['stone2']
+    if L == 1:
+        for x in (-1.6, 1.6):
+            for y in (-0.6, 2.6):
+                box(x, y, 0, 0.35, 0.35, h, M['timber'])
+        box(0, 1.0, h, 4.2, 4.2, 1.2, M['timber'])
+        prism(0, 1.0, h + 1.2, 4.2, 4.2, 1.8, M['thatch'])
+        box(0, 1.0, h + 1.4, 0.9, 0.9, 0.5, M['fire'])
+        return
+    box(0, 1.0, 0, s, s, h, mat)
+    for k in range(1, int(h / 3.5)):
+        tracery(0, 1.0 - s / 2, k * 3.5 - 1.0, 0.45, 1.2)
+    carved_door(0, 1.0 - s / 2, 1.3, 2.3)
+    crenels(0, 1.0, h, s + 0.6, s + 0.6, M['stone2'], step=0.9)
+    box(0, 1.0, h, s + 0.6, s + 0.6, 0.3, M['stone'])
+    cyl(0, 1.0, h + 0.3, 0.8, 0.8, M['iron'], n=10)
+    box(0, 1.0, h + 1.1, 1.0, 1.0, 0.7, M['fire'])
+    if L == top:
+        for x in (-s / 2, s / 2):
+            for y in (1.0 - s / 2, 1.0 + s / 2):
+                box(x, y, h, 0.3, 0.3, 3.0, M['timber'])
+        spire(0, 1.0, h + 3.0, s * 0.75, 4.5, gilt=True)
+        heraldry(-0.9, 1.0 - s / 2, h - 0.6, h=3.0, w=1.0)
+        heraldry(0.9, 1.0 - s / 2, h - 0.6, h=3.0, w=1.0, field=M['blue'])
+
+def g_hall(L, top=4):
+    p = tier_of(L, top)
+    w, d = 6 + 1.6 * L, 5 + 0.8 * L
+    h = 3.4 + 0.6 * L
+    cols = 3 + L
+    marble = M['marble']
+    box(0, 1.6, 0, w + 1, d + 1, 0.6, marble)
+    for k in range(3):
+        box(0, 1.6 - d / 2 - 0.4 - k * 0.35, 0, w * 0.5, 0.35, 0.45 - k * 0.15, marble, bevel=0)
+    box(0, 1.6 + d * 0.15, 0.6, w - 1.0, d * 0.6, h, marble)
+    for i in range(cols):
+        x = -w / 2 + 0.6 + i * (w - 1.2) / (cols - 1)
+        cyl(x, 1.6 - d / 2 + 0.5, 0.6, 0.32, h, marble, n=14)
+        box(x, 1.6 - d / 2 + 0.5, 0.6 + h - 0.2, 0.8, 0.8, 0.25, marble, bevel=0)
+    box(0, 1.6, 0.6 + h, w + 0.4, d + 0.4, 0.6, marble)
+    prism(0, 1.6, 1.2 + h, w + 0.4, d + 0.4, 1.4 + 0.3 * L, M['tile'] if L >= 3 else marble, over=0.1)
+    carved_door(0, 1.6 - d * 0.15, 2.0, 3.0, gilt=L >= 3)
+    for i in range(L):
+        statue(-w / 2 + 1.0 + i * (w - 2.0) / max(1, L - 1), 1.6 - d / 2 - 1.8)
+    if L == top:
+        for sx in (-1, 1):
+            pinnacle(sx * (w / 2 + 0.2), 1.6 - d / 2, 1.2 + h, 2.4)
+        ball(0, 1.6, 2.6 + h + 0.3 * L, 0.4, M['gold'], sub=1)
+
+GOTHIC = {'treasury': (g_treasury, 5), 'barracks': (g_barracks, 7), 'armoury': (g_armoury, 7), 'stable': (g_stable, 5),
+          'library': (g_library, 5), 'mageTower': (g_mage, 7), 'chapel': (g_chapel, 3), 'smithy': (g_smithy, 3),
+          'watchtower': (g_watchtower, 3), 'hall': (g_hall, 4)}
+
+def keep_stage(s):
+    """The keep in six stages, by the castle's rank: a tower-house; a tower with turrets and a hall; a donjon with four towers; with a
+    gothic chapel wing and buttresses; with spires and heraldry; and the great citadel, its central spire crocketed and gilt."""
+    w = [7.0, 8.0, 8.5, 9.0, 9.5, 10.0][s]
+    h = [9.0, 11.0, 13.0, 14.5, 16.0, 18.0][s]
+    y0 = 1.5
+    fy = y0 - w / 2
+    mat = M['stone'] if s < 2 else M['stone2']
+    box(0, y0, 0, w, w, h, mat)
+    box(0, y0, 0, w + 0.4, w + 0.4, 0.8, M['stone'], bevel=0.04)
+    crenels(0, y0, h, w + 0.4, w + 0.4, mat, step=1.0)
+    box(0, y0, h, w + 0.4, w + 0.4, 0.3, M['stone'])
+    carved_door(0, fy, 2.0, 3.0, gilt=s >= 4)
+    rows = 2 + s // 2
+    for r in range(rows):
+        for k in (-1, 0, 1):
+            tracery(k * w * 0.28, fy, 3.8 + r * (h - 5) / rows, 0.6, 1.3)
+    heraldry(0, fy - 0.1, h - 0.8, h=3.4 + 0.3 * s, w=1.8)
+    if s == 0:
+        jettied(-6.0, -0.6, 4.4, 3.6, 2.4, 2.0, M['thatch'], 1.8)
+        box(0, y0, h + 0.3, 3.0, 3.0, 1.0, M['timber'])
+        prism(0, y0, h + 1.3, 3.0, 3.0, 1.4, M['thatch'])
+        return
+    # (the great hall beside it)
+    hall_w = 5.0 + 0.4 * s
+    box(-w / 2 - hall_w / 2, y0 - 1.0, 0, hall_w, 5.0, 4.4 + 0.3 * s, M['stone2'] if s >= 2 else M['stone'])
+    prism(-w / 2 - hall_w / 2, y0 - 1.0, 4.4 + 0.3 * s, hall_w, 5.0, 2.6, M['tile'] if s < 3 else M['slate'], over=0.35)
+    for k in range(2):
+        tracery(-w / 2 - hall_w / 2 - 1.0 + k * 2.0, y0 - 3.5, 1.4, 0.6, 1.8)
+    chimney(-w / 2 - hall_w * 0.8, y0, 4.4 + 0.3 * s + 1.0, 3.0)
+    corners = [(-w / 2, fy), (w / 2, fy)] + ([(-w / 2, y0 + w / 2), (w / 2, y0 + w / 2)] if s >= 2 else [])
+    for x, y in corners:
+        th = h + 2.0 + 0.6 * s
+        cyl(x, y, 0, 1.6 + 0.1 * s, th, mat)
+        crenels(x, y, th, 3.2 + 0.2 * s, 3.2 + 0.2 * s, mat, step=0.8)
+        if s >= 4:
+            spire(x, y, th, 1.9 + 0.1 * s, 4.5 + s, gilt=s == 5)
+        else:
+            cone(x, y, th, 1.9 + 0.1 * s, 3.4 + 0.5 * s, M['slate'])
+        pennant(x, y, th + (4.5 + s if s >= 4 else 3.4 + 0.5 * s))
+    if s >= 3:
+        # (a gothic chapel wing with flying buttresses on the east)
+        box(w / 2 + 3.0, y0 + 0.4, 0, 4.0, 6.0, 6.0, M['stone2'])
+        prism(w / 2 + 3.0, y0 + 0.4, 6.0, 4.0, 6.0, 3.0, M['slate'], rot=math.pi / 2)
+        rose(w / 2 + 3.0, y0 - 2.6, 4.2, 1.0)
+        for k in range(3):
+            box(w / 2 + 5.4, y0 - 1.6 + k * 2.0, 0, 0.8, 0.8, 4.6, M['stone'], bevel=0.04)
+            pinnacle(w / 2 + 5.4, y0 - 1.6 + k * 2.0, 4.6, 1.6)
+        buttresses(0, fy, w, h * 0.55, 3)
+    if s >= 4:
+        for k in range(4):
+            pinnacle(-w / 2 + 0.6 + k * (w - 1.2) / 3, fy + 0.3, h, 1.8)
+    if s == 5:
+        # (the great central spire, crocketed, gilt at its point)
+        box(0, y0, h + 0.3, w * 0.5, w * 0.5, 3.0, M['stone2'])
+        for k in (-1, 1):
+            tracery(k * w * 0.12, y0 - w * 0.25, h + 0.6, 0.5, 1.6)
+        spire(0, y0, h + 3.3, w * 0.36, 11.0, gilt=True)
+        heraldry(-w * 0.32, fy - 0.12, h - 0.8, h=3.0, w=1.2, field=M['blue'])
+        heraldry(w * 0.32, fy - 0.12, h - 0.8, h=3.0, w=1.2, field=M['blue'])
+
+KEEP_STAGES = 6
+
+def outskirt(k):
+    """A cottage of the outskirts, one of twelve: the town spilling past its wall."""
+    r = random.Random(100 + k)
+    if k % 4 == 3:
+        # (a croft: a little field in strips with a shed)
+        box(0, 0, 0, 7, 4.6, 0.12, M['crop'] if k % 8 == 3 else M['grass2'], bevel=0)
+        for i in range(5):
+            box(0, -2.0 + i * 0.9, 0.12, 7, 0.16, 0.1, M['dirt'], bevel=0)
+        box(4.4, 1.2, 0, 2.2, 2.0, 2.0, M['timber'])
+        prism(4.4, 1.2, 2.0, 2.2, 2.0, 1.2, M['thatch'], over=0.2)
+        return
+    cottage(0, 0, r.uniform(-0.25, 0.25), r)
+    if r.random() < 0.6:
+        fence([(-3.2, -2.6), (-3.2, -4.2), (3.2, -4.2), (3.2, -2.6)])
+    if r.random() < 0.5:
+        hay(3.6, 0.8)
+    if r.random() < 0.5:
+        tree(-3.8, 1.4, r.choice(['oak', 'birch']), 0.6)
+
+OUTSKIRT_KINDS = 12
+
 BUILDINGS = {'treasury': treasury, 'barracks': barracks, 'armoury': armoury, 'stable': stable, 'library': library, 'mageTower': mage_tower,
              'chapel': chapel, 'smithy': smithy, 'watchtower': watchtower, 'hall': hall}
 
@@ -1249,7 +1739,7 @@ def countryside(frame=None, ring=2):
     # (fields in strips with hedgerows, an orchard, tents)
     for _ in range(60):
         u, v = r.uniform(30, WW - 30), r.uniform(330, WH - 30)
-        if not ok(u, v, 80):
+        if not ok(u, v, 120):
             continue
         x, y = ground(u, v)
         w, d = r.uniform(7, 11), r.uniform(5, 8)
@@ -1285,7 +1775,7 @@ def countryside(frame=None, ring=2):
         if len(trees) >= 190:
             break
         u, v = r.uniform(10, WW - 10), r.uniform(20, WH)
-        if abs(v - river_v(u)) < 46 or (abs(u - gate[0]) < 50 and v > gate[1]) or not ok(u, v, 46):
+        if abs(v - river_v(u)) < 46 or (abs(u - gate[0]) < 50 and v > gate[1]) or not ok(u, v, 110):
             continue
         if any(math.hypot(u - a, v - b) < 22 for a, b in trees):
             continue
@@ -1355,11 +1845,84 @@ def render(name, full=False, opaque=False, pad=6):
     print(f'{name}: {box_px[2] - box_px[0]}x{box_px[3] - box_px[1]} in {time.time() - t:.1f}s', flush=True)
 
 def wanted(name):
-    if name == 'look' and 'look' not in ONLY:
+    if name.startswith('look') and name not in ONLY:
         return False
     if ONLY and not any(name == o or (o.endswith('-') and name.startswith(o)) for o in ONLY):
         return False
     return FORCE or not os.path.exists(os.path.join(OUT, f'{name}{SUFFIX}.png'))
+
+def outskirt_spots():
+    """Where the outskirts may stand (world px), each with its kind: anywhere outside the keep's courtyard and off the plots, the
+    walls' lines, the road and the river, out to a little past the largest wall. The game shows those in a belt just outside the
+    wall as it stands, so the town spills past its wall wherever it has grown."""
+    r = random.Random(23)
+    rings = [GEO['ringCorners'][k] for k in range(3)]
+    lines = [(c[i], c[i - 1]) for c in rings for i in range(6)]
+    river_v = lambda u: 150 + 34 * math.sin(u / 150) + 10 * math.sin(u / 47)
+    gate0 = GEO['gates'][0]
+    out = []
+    v = 300.0
+    while v < WH - 30:
+        u = 30.0
+        while u < WW - 30:
+            x, y = u + r.uniform(-9, 9), v + r.uniform(-7, 7)
+            ok = not inside((x, y), rings[0])
+            ok = ok and not any(b['x'] - 22 < x < b['x'] + b['w'] + 22 and b['y'] - 30 < y < b['y'] + b['h'] + 18 for b in GEO['plots'].values())
+            ok = ok and all(seg_dist((x, y), a, b) > 28 for a, b in lines)
+            ok = ok and not (abs(x - gate0[0]) < 40 and y > gate0[1] - 10)
+            ok = ok and abs(y - river_v(x)) > 60
+            ok = ok and (inside((x, y), rings[2]) or edge_dist((x, y), rings[2]) < 105)
+            if ok:
+                out.append([round(x, 1), round(y, 1), r.randrange(OUTSKIRT_KINDS)])
+            u += 46
+        v += 38
+    return out
+
+os.makedirs(os.path.join(ROOT, 'out', 'keep-map'), exist_ok=True)
+json.dump(outskirt_spots(), open(os.path.join(ROOT, 'out', 'keep-map', 'outskirts.json'), 'w'))
+
+def look3():
+    """The look round for KEEP-MAP 3: the town grown to the first ring with its outskirts spilling past the wall, the keep at its
+    grandest, and buildings round it at their middle levels."""
+    countryside(frame=(150, 400, 874, 1200), ring=2)
+    town(ring=1)
+    keep_stage(5)
+    for plot, bid, L in [('N1', 'chapel', 3), ('NW1', 'library', 3), ('NE1', 'treasury', 5), ('SE1', 'barracks', 4), ('SW1', 'smithy', 2)]:
+        b = GEO['plots'][plot]
+        cx, cy = ground(b['x'] + b['w'] / 2, b['y'] + b['h'] / 2)
+        fn, top = GOTHIC[bid]
+        before = len(OBJS)
+        fn(L, top)
+        for o in OBJS[before:]:
+            o.location.x += cx
+            o.location.y += cy
+    ring1 = GEO['ringCorners'][1]
+    for i in range(6):
+        wall_run(ground(*ring1[i]), ground(*ring1[(i + 1) % 6]), inner=(0.0, 0.0))
+        x, y = ground(*ring1[i])
+        before = len(OBJS)
+        tower()
+        for o in OBJS[before:]:
+            o.location.x += x
+            o.location.y += y
+    gx, gy = ground(*GEO['gates'][1])
+    before = len(OBJS)
+    gatehouse()
+    for o in OBJS[before:]:
+        o.location.x += gx
+        o.location.y += gy
+    # (the outskirts in the belt just outside the first ring's wall)
+    for u, v, k in outskirt_spots():
+        if inside((u, v), ring1) or edge_dist((u, v), ring1) > 95 or edge_dist((u, v), ring1) < 22:
+            continue
+        if not (150 < u < 874 and 400 < v < 1200):
+            continue
+        x, y = ground(u, v)
+        before = len(OBJS)
+        outskirt(k)
+        for o in OBJS[before:]:
+            o.location.x += x
+            o.location.y += y
 
 JOBS = []
 def job(name, make, **kw):
@@ -1369,11 +1932,13 @@ job('ground', countryside, full=True, opaque=True)
 job('town', town, full=True)
 job('tower', lambda: (catcher(), tower()))
 job('gate', lambda: (catcher(), gatehouse()))
-for k in range(3):
-    job(f'keep-{k}', lambda k=k: (catcher(), keep_look(k)))
-for bid, fn in BUILDINGS.items():
-    for k in range(3):
-        job(f'b-{bid}-{k}', lambda fn=fn, k=k: (catcher(), fn(k)))
+for k in range(KEEP_STAGES):
+    job(f'keep-{k}', lambda k=k: (catcher(), keep_stage(k)))
+for bid, (fn, top) in GOTHIC.items():
+    for L in range(1, top + 1):
+        job(f'b-{bid}-{L - 1}', lambda fn=fn, L=L, top=top: (catcher(), fn(L, top)))
+for k in range(OUTSKIRT_KINDS):
+    job(f'out-{k}', lambda k=k: (catcher(), outskirt(k)))
 centre = (0.0, 0.0)
 for i, side in enumerate(GEO['walk']):
     for ring in range(3):
@@ -1417,6 +1982,7 @@ def lookdev():
         o.location.x += gx
         o.location.y += gy
 job('look', lookdev, opaque=True)
+job('look3', look3, opaque=True)
 job('plot-empty', lambda: (catcher(), [box(x, y, 0, 0.18, 0.18, 1.2, M['timber']) for x in (-6, 6) for y in (-5, 5)],
                           box(3.5, 2.5, 0, 2.2, 1.6, 0.9, M['stone']), box(-3.6, 2.8, 0, 2.4, 0.9, 0.3, M['timber'])))
 def works():
