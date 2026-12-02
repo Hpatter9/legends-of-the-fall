@@ -225,7 +225,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
           if (!learn(host.meta(), s.id, id)) return false;
           // (KING-FIRST 8: the first time a spell is learnt, the king's moment: the ruler and the spell's emblem)
           const k = host.meta().king;
-          if (k) showKingMoment(learnMoment(k, id, sp.name), host.ruler() as RulerId);
+          if (k) showKingMoment(learnMoment(k, id, sp.name, treeOf(host.meta(), s.id).slots.includes(id)), host.ruler() as RulerId);
           return true;
         }, true));
         if (why) acts.append(el('span', 'kgWhy', why));

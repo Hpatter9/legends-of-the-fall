@@ -64,7 +64,7 @@ test('a spell learnt has its moment the first time only, kept on the king\'s rec
   const m = learnMoment(k, 'rally', 'Rally');
   assert.deepEqual(m, { kind: 'learn', title: 'Rally learnt', line: 'Put it in a battle slot to cast it in the fight', spell: 'rally' });
   assert.equal(learnMoment(k, 'rally', 'Rally'), null, 'learnt again after a respec: quiet');
-  assert.ok(learnMoment(k, 'shield', 'Shield'));
+  assert.equal(learnMoment(k, 'shield', 'Shield', true)!.line, 'In a battle slot: cast it in your next fight', 'learnt straight into an empty slot');
   const back = readKing(JSON.parse(JSON.stringify({ xp: 10, shown: k.shown })));
   assert.deepEqual(back!.shown, ['rally', 'shield']);
   assert.equal(readKing({ xp: 10, shown: 'rally' })!.shown, undefined, 'a broken record is dropped');
