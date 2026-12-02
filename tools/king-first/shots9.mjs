@@ -61,6 +61,8 @@ for (const [w, h] of SIZES) {
   // (the ▲ is drawn as the painted chevron, ART-SWEEP: a picture, not a letter)
   const ups = await s.page.evaluate(() => document.querySelectorAll('#kgNodeCard .kgStatNext img').length);
   check(ups === 2, `node-${w}: the numbers that change marked with their chevrons (${ups})`);
+  const better = await s.page.evaluate(() => [...document.querySelectorAll('#kgNodeCard .kgStatNext img')].every((i) => /up/.test(i.getAttribute('src') ?? '')));
+  check(better, `node-${w}: both marked better (the blow up, the cooldown shorter): the green chevron`);
   check(stats.includes('Blow 62 → 68') && stats.includes('Stun 0.5s') && stats.some((t) => t.startsWith('Cooldown 4.4s → 4.1s')) && head === 'Rank up · rank 3 → 4', `node-${w}: its numbers, current → next: ${stats.join(' · ')} (${head})`);
   const fit = await s.page.evaluate(() => {
     const card = document.querySelector('#kgNodeCard .om');
