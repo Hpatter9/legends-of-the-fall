@@ -40,7 +40,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   ],
   warcry: [
     ['Focused Cry', 'Only the hero nearest the tapped tile, but its meter is filled'],
-    ['Fearsome Cry', 'No meter; every foe beside a hero falls back a tile and strikes 35% weaker for 5s'],
+    ['Fearsome Cry', 'Half the meter; every foe beside a hero falls back a tile and strikes 35% weaker for 5s'],
     ['Echoing Cry', '15 now and 15 again every 2s, four times in all'],
   ],
   pikeWall: [

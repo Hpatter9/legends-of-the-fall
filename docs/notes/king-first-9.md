@@ -63,7 +63,18 @@ turn, the good player (1.5 s, four casts a wave) and the casual one (4 s, two), 
 Undead Legion at level 18, where a run with no spell clears 3% and with Shield about half): mean waves won and runs cleared, a passive more
 than a try ahead of a sibling flagged.
 
-BALANCE_TABLE
+As first measured (20 seeds; good / casual), each cell mean waves won and runs cleared, of the spells the bot casts (the chooser casts
+Earthquake, Flame Leap and Unbroken too seldom in these runs to move a result, and Cleanse only under the good player: their passives are held
+by the arena tests alone, `test/king-first-9.test.ts`). Four were more than a try behind a sibling and were raised (40 seeds after):
+
+| Spell | Before | Changed | After (good / casual, cleared) |
+| --- | --- | --- | --- |
+| Shield Bash | Bash and Hold 30% against Shield Charge and Ricochet 45% (good) | a blow half as heavy again with the taunt | Charge 40 / 50%, Hold 33 / 35%, Ricochet 33 / 43% |
+| Battle Cry | Fearsome Cry 35% against Focused 60% (good) | half the meter kept, the foes 35% weaker for 5 s (was 20% for 4 s, no meter) | Focused 45 / 45%, Fearsome 55 / 43%, Echoing 63 / 63% |
+| Pike Wall | Advancing Pikes 30% against Pike Ring 60% (casual) | each step strikes 1.6 times as hard | Advancing 40 / 33%, Ring 38 / 45%, Hedge 33 / 35% |
+| Sunbeam | Long Noon 30% against Sweeping Sun 65% (good) | 30 a second, not 15 | Sweeping 43 / 28%, Shelter 33 / 35%, Long Noon 40 / 28% |
+
+The rest were within a try of their siblings at the first measure (the full logs: Steel, Fire and Sun, 20 seeds, both players).
 
 ## Checks
 
