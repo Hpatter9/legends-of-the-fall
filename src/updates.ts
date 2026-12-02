@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.661.0',
+    date: '2026-12-02',
+    title: 'Smoother hero attacks',
+    notes: ['Every hero\'s attack now has drawn in-between poses, for all 70 heroes and their awakened and transformed forms, so swings, shots and casts flow.'],
+  },
+  {
     version: '0.660.0',
     date: '2026-12-02',
     title: 'Your king, present',
