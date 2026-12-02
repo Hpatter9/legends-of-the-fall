@@ -1,6 +1,7 @@
 // The fighters drawn: an animated sprite from the unit's sheet, mirrored to face the way it's going, a shadow under it
 // and a health bar over its head. A step is drawn as a glide between the two tiles with a hop (higher for a climb).
 
+import { flairFrame, type FlairPose } from '../mergeFlairRules';
 import { markFrame, perkMark, perkTint, type PerkMark } from './perkLookRules';
 import { ColorMatrixFilter, Container, Graphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
 import crownMarkUrl from '../art/fx/marks/crown.png';
@@ -205,6 +206,8 @@ export class UnitSprite {
   /** ULT-SHOW (`ultShow.ts`): a pose the page stages over what the sim says while an ultimate's showcase plays (world px, its depth, how
    *  solid, a row and how far through it, the way it faces on the screen); null: drawn as the sim says. */
   stage: { x: number; y: number; z: number; alpha: number; row: Row; p: number; face: 1 | -1; art?: Texture } | null = null;
+  /** MERGE-FLAIR: the reaction a merge plays on this hero now (its pose, when it began by `Date.now()`, how long), or none. */
+  flair: { pose: FlairPose; at: number; ms: number } | null = null;
   /** TEN-LIVES (`sim/lives.ts`): how long until a life raises this fallen hero, in ms of the fight's time (null: none will); the page
    *  sets it each frame, and a countdown is drawn over where it lies. */
   reviveIn: number | null = null;
@@ -467,6 +470,30 @@ export class UnitSprite {
       frame = Math.floor((t - (u.diedAt ?? 0)) / 120);
     }
     // (raised by a life: it gets up off the ground where it lay, its dead row backwards, then stands; at once with reduced motion)
+    // (MERGE-FLAIR: a merge's reaction, about a second of the hero's own rows and a move of its body: `mergeFlairRules.ts`)
+    let flairDx = 0;
+    let flairScale = 1;
+    let flairAlpha = 1;
+    const fl = this.flair;
+    if (fl && u.alive) {
+      const el = Date.now() - fl.at;
+      if (el >= fl.ms) this.flair = null;
+      else if (el >= 0) {
+        const fr = flairFrame(fl.pose, el / fl.ms, Math.floor(el / 45));
+        if (fr.row) {
+          // (a sheet with no guard row salutes with its weapon raised: the attack row's second frame)
+          const r: Row = fr.row === 'defend' && !hasRow(this.sheet, 'defend') ? 'attack' : fr.row;
+          const n = rowFrames(this.sheet, r).length;
+          row = r;
+          frame = r !== fr.row ? Math.min(1, n - 1) : Math.min(n - 1, Math.floor(fr.at * n));
+        }
+        lift += fr.lift;
+        rot += fr.tilt * (facesRight(u.facing) ? 1 : -1);
+        flairDx = fr.dx;
+        flairScale = fr.scale;
+        flairAlpha = fr.alpha;
+      }
+    }
     const rising = this.rising();
     if (u.alive && rising < 1) {
       anim = 'dead';
@@ -496,6 +523,11 @@ export class UnitSprite {
     this.body.x = (facesRight(u.facing) ? 1 : -1) * motion.offset;
     this.body.scale.x *= 1 + motion.stretch;
     this.body.scale.y *= 1 - motion.stretch * 0.5;
+    if (flairDx || flairScale !== 1) {
+      this.body.x += flairDx;
+      this.body.scale.x *= flairScale;
+      this.body.scale.y *= flairScale;
+    }
     if (this.plainAura) {
       this.plainAura.back.visible = u.alive;
       if (u.alive) this.plainAura.update(t, this.tall / this.sizeNow, dx, !!this.reduced?.matches);
@@ -563,6 +595,8 @@ export class UnitSprite {
     this.root.alpha = (dead > FADE_FROM ? Math.max(0, 1 - (dead - FADE_FROM) / FADE_MS) : this.solid) * (u.pk?.raised === 'image' || u.pk?.raised === 'twin' ? 0.7 : 1);
     // (a burrower underground is not seen: the page draws its mound instead, RPG-SPELLS)
     if (u.under) this.root.alpha = 0;
+    // (MERGE-FLAIR: a ninja gone in its smoke for a moment)
+    if (flairAlpha < 1) this.root.alpha *= flairAlpha;
     this.root.visible = this.root.alpha > 0;
     if (this.stage) this.drawStaged(this.stage);
     this.drawBar(u.alive, t);
