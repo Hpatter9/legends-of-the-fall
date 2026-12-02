@@ -250,6 +250,7 @@ import { LOADING_TIPS, RECAP_LOSS, RECAP_WIN, RESULT_LOSS, RESULT_WIN } from './
 import { hideQuip, reclearQuip, showQuip, type Anchor } from './quipView';
 import { fightToastTop, HORN_CORNER } from './hudClear';
 import { laySpellRow, spellRowPieces, watchSpellRow } from './spellRow';
+import { flairDelay, mergeFlairOf } from './mergeFlairRules';
 import { SpellFan } from './spellFan';
 import { aimRate } from './spellFanRules';
 import type { LuckyBleatEffect } from './render/duchessRules';
@@ -2106,6 +2107,8 @@ class Game {
       }
     }
     if (this.intro) this.stepIntro(dt);
+    // (MERGE-FLAIR: a merge's reaction plays between waves, when the effects' own clock is still)
+    this.fx.stepFlairs(Math.min(dt, 250));
     this.stepPassing(dt);
     this.refreshBossBar();
     const isWon = b.phase === 'won' || (b.phase !== 'fight' && b.phase !== 'deploy' && !b.units.some((u) => u.side === 'foe' && u.alive));
@@ -4654,6 +4657,16 @@ class Game {
     this.syncSprites();
     this.refresh();
     this.markTiles();
+    // (MERGE-FLAIR: each merged hero standing on the board reacts by its kind (a robot sparks and jolts, a warrior salutes, a brawler
+    // flexes...), after the grade-up burst; Auto merge's several play one after another, and a hero merged twice in a row reacts once)
+    const heroes = [...new Set(done.map((m) => m.id))].flatMap((id) => {
+      const u = this.b.units.find((x) => x.side === 'hero' && x.tag === id && x.alive);
+      return u ? [u] : [];
+    });
+    heroes.forEach((u, i) => {
+      const flair = mergeFlairOf(u.def);
+      this.fx.mergeFlair(u.id, flair, flairDelay(i), () => play(flair.cue));
+    });
     for (const id of this.evolved) {
       const card = $('bench').querySelector<HTMLElement>(`[data-id="${id}"]`);
       if (card && !card.classList.contains('placed')) summonBurst(card);
