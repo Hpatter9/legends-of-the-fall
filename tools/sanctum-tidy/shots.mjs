@@ -79,11 +79,11 @@ try {
       await page.screenshot({ path: `docs/samples/sanctum-${tag}-${state}${W(w)}.png` });
       if (state === 'going' && tag !== 'before') {
         // (the shards' scroll opened by its row, and folded again)
-        await page.evaluate(() => document.querySelector('.hlFold').click());
+        await page.evaluate(() => document.querySelector('.hlFold')?.click());
         await page.waitForTimeout(300);
         check((await vis(page, '.hlMore')).length === 1, `${w}: the shards' scroll opens`);
         await page.screenshot({ path: `docs/samples/sanctum-${tag}-open${W(w)}.png` });
-        await page.evaluate(() => document.querySelector('.hlFold').click());
+        await page.evaluate(() => document.querySelector('.hlFold')?.click());
       }
       await ctx.close();
     }

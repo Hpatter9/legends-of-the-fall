@@ -116,9 +116,9 @@ for (const [w, h] of SIZES) {
       const btn = await page.locator('#spellBtn').boundingBox();
       const panel = await page.evaluate(() => document.getElementById('panel').getBoundingClientRect().top);
       const horn = await page.evaluate(() => { const e = document.querySelector('#panel > .ehFight'); const r = e?.getBoundingClientRect(); return r && r.width ? { x: r.left, y: r.top, right: r.right } : null; });
-      check(!!btn && btn.x <= 10 && btn.y + btn.height <= panel && panel - (btn.y + btn.height) <= 14, `spells-${w}: the button sits low on the left, on the hero rows' edge (${btn && Math.round(btn.x)}, ${btn && Math.round(btn.y)}, panel ${Math.round(panel)})`);
+      check(!!btn && w - (btn.x + btn.width) <= 10 && btn.y + btn.height <= panel && panel - (btn.y + btn.height) <= 14, `spells-${w}: the button sits low on the right (COMBAT-KING), on the hero rows' edge (${btn && Math.round(btn.x)}, ${btn && Math.round(btn.y)}, panel ${Math.round(panel)})`);
       check(btn && btn.y > h * 0.55, `spells-${w}: in the lower part of the screen, a thumb's reach (${btn && Math.round(btn.y)} of ${h})`);
-      check(!horn || horn.x > btn.x + btn.width + 40, `spells-${w}: clear of the War Horn`);
+      check(!horn || horn.right + 40 < btn.x, `spells-${w}: clear of the War Horn`);
       const top = await page.evaluate(() => document.querySelectorAll('#hudSpells .spell, #spellCards').length);
       check(top === 0, `spells-${w}: no spell orbs left in the top row`);
       const ready = await page.evaluate(() => document.getElementById('spellBtn').classList.contains('ready'));
@@ -254,7 +254,7 @@ for (const [w, h] of SIZES) {
     }, { k });
     for (let i = 1; i <= 8; i++) await page.mouse.move(away.x + ((off.x - away.x) * i) / 8, away.y + ((off.y - away.y) * i) / 8);
     await wait(page, 250);
-    const tag = await page.evaluate(() => { const t = document.getElementById('mergeTag'); return t.hidden ? null : t.textContent; });
+    const tag = await page.evaluate(() => { const t = document.getElementById('mergeTag'); return t.hidden ? null : (t.dataset.words ?? t.textContent); });
     await shot(page, 'merge-snap', w);
     await page.mouse.up();
     await wait(page, 900);

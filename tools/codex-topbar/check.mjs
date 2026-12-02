@@ -185,7 +185,7 @@ for (const [w, h] of SIZES) {
     ['castle', '.crWorks', 'the builders card'], ['castle', '.crBuilding', 'a building card'],
     ['heroes', '.ptHeroPick', 'the hero sheet'], ['heroes', '.ptRoster', 'All heroes'], ['heroes', '.ptRise', 'Upgrade'], ['heroes', '#ptTab1', 'Tavern services'],
     ['battle', '#hmBattle', 'the armies page'], ['battle', '#hmCouncil', 'the Council board'], ['battle', '#hmDaily', 'the Daily'], ['battle', '.cpPlate', 'the enemy plate'], ...TABS.map((t) => [t, 'js:window.__game.home.openQuests()', 'the quest log']),
-    ['recruit', '.hlOdds', 'View heroes'], ['recruit', '.hlShop', 'the stall'], ['recruit', '.hlGallery', 'Pacts'], ['recruit', '.hlFold', 'Hero shards'], ['recruit', '.hlChain', 'the Summoner'],
+    ['recruit', '.hlOdds', 'View heroes'], ['recruit', '.hlShop', 'the stall'], ['recruit', '.hlGallery', 'Pacts'], ['recruit', '.hlChain', 'the Summoner'],
     ['spells', '.rankUp', 'a spell rank up'],
   ];
   for (const [tab, sel, name] of doors) {

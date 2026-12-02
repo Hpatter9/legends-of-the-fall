@@ -33,6 +33,11 @@ export interface SpellFanHost {
   castAt(id: SpellId, x: number, y: number): boolean;
   /** Whether a finger at (x, y) is over the board (not the panel, nor the fan). */
   overBoard(x: number, y: number): boolean;
+  /** COMBAT-KING: the ruler's Decree this fight (it took the mana box's place at the top): its name, how full its meter is (0 to 1),
+   *  whether it can be cast now, and whether it has been; null when the fight has none. */
+  decree(): { name: string; fill: number; ready: boolean; used: boolean } | null;
+  /** Cast the Decree: whether it went off. */
+  castDecree(): boolean;
   /** Whether motion is reduced (no burst: the nodes simply appear). */
   reduced(): boolean;
   /** The fan opened or closed, or a spell was picked or put back: the page refreshes its hint and its marks. */
@@ -63,6 +68,8 @@ export class SpellFan {
   private nodesEl = document.createElement('div');
   private ghost = document.createElement('div');
   private nodes: HTMLButtonElement[] = [];
+  /** COMBAT-KING: the Decree's node, the fan's last, while the fight has a Decree. */
+  private decreeNode: HTMLButtonElement | null = null;
   private places: FanNode[] = [];
   private ids: SpellId[] = [];
   private press: Press | null = null;
@@ -118,18 +125,39 @@ export class SpellFan {
       this.nodesEl.append(n);
       return n;
     });
-    this.root.hidden = ids.length === 0;
-    document.body.classList.toggle('spellFanOn', ids.length > 0);
+    // (COMBAT-KING: the Decree, cast from the mana box at the top until the owner had the mana bar taken away, is the fan's last node: a
+    // crown that fills as its meter does and casts on a tap once full)
+    this.decreeNode?.remove();
+    const dec = this.host.decree();
+    this.decreeNode = null;
+    if (dec) {
+      const n = document.createElement('button');
+      n.type = 'button';
+      n.className = 'sfNode sfDecree';
+      n.title = `${dec.name}: your Decree, cast once a fight when its crown is full`;
+      n.setAttribute('aria-label', `Decree: ${dec.name}`);
+      n.innerHTML = `<i class="sfCool" aria-hidden="true"></i><i class="sfCrown" aria-hidden="true"></i><em class="sfCost">Decree</em><b class="sfName">${dec.name}</b>`;
+      n.addEventListener('pointerdown', (e) => e.stopPropagation());
+      n.addEventListener('click', () => {
+        if (this.host.castDecree()) this.close();
+      });
+      this.nodesEl.append(n);
+      this.decreeNode = n;
+    }
+    const any = ids.length > 0 || !!dec;
+    this.root.hidden = !any;
+    document.body.classList.toggle('spellFanOn', any);
   }
 
   /** Open the fan: the nodes burst out of the button along their arc. */
   show(): void {
-    if (this.open || !this.ids.length) return;
+    if (this.open || (!this.ids.length && !this.decreeNode)) return;
     this.open = true;
     this.lay();
     const reduced = this.host.reduced();
     this.nodesEl.classList.toggle('still', reduced);
     this.nodes.forEach((n, i) => n.style.setProperty('--delay', `${burstDelay(i, reduced)}ms`));
+    this.decreeNode?.style.setProperty('--delay', `${burstDelay(this.nodes.length, reduced)}ms`);
     document.body.classList.add('spellFanOpen');
     this.button.setAttribute('aria-expanded', 'true');
     // (the nodes start at the button and fly out: set where they start, then let them go a frame later)
@@ -194,12 +222,13 @@ export class SpellFan {
     const b = this.host.battle();
     const armed = this.host.armed();
     const mana = Math.floor(b.spells.mana);
-    const ready = b.phase === 'fight' && this.ids.some((id) => canAfford(b, id));
+    const dec = this.host.decree();
+    const ready = b.phase === 'fight' && (this.ids.some((id) => canAfford(b, id)) || !!dec?.ready);
     const cools = this.ids.map((id) => Math.round((cooldownLeft(b, id) / SPELLS[id].cooldownMs) * 50) / 50);
     const pays = this.ids.map((id) => canAfford(b, id));
     const costs = this.ids.map((id) => costOf(b, id));
     const stepped = this.stepped;
-    const key = `${mana}|${ready}|${armed}|${stepped}|${!!this.press?.out}|${this.open}|${cools.join()}|${pays.join()}|${costs.join()}|${Math.round((b.spells.mana / MANA_MAX) * 40)}`;
+    const key = `${dec ? `${Math.round(dec.fill * 40)}${dec.ready}${dec.used}` : ''}|${mana}|${ready}|${armed}|${stepped}|${!!this.press?.out}|${this.open}|${cools.join()}|${pays.join()}|${costs.join()}|${Math.round((b.spells.mana / MANA_MAX) * 40)}`;
     if (key === this.key) return;
     this.key = key;
     this.button.style.setProperty('--mana', String(Math.min(1, b.spells.mana / MANA_MAX)));
@@ -210,6 +239,14 @@ export class SpellFan {
     this.button.classList.toggle('aiming', !!armed);
     this.button.classList.toggle('opened', this.open);
     this.button.title = armed ? `${SPELLS[armed].name}: tap here to put it back` : `King's spells · ${mana}/${MANA_MAX} mana${ready ? ' · a spell is ready' : ''}`;
+    if (this.decreeNode && dec) {
+      // (the crown fills as the meter does; spent, it is gone for the fight)
+      this.decreeNode.hidden = dec.used;
+      this.decreeNode.classList.toggle('dim', !dec.ready);
+      this.decreeNode.classList.toggle('full', dec.ready);
+      this.decreeNode.style.setProperty('--cd', String(Math.round((1 - dec.fill) * 50) / 50));
+    }
+    this.button.classList.toggle('decree', !!dec?.ready);
     this.nodesEl.classList.toggle('aiming', stepped);
     this.nodesEl.classList.toggle('carried', !!this.press?.out);
     this.nodes.forEach((n, i) => {
@@ -345,8 +382,7 @@ export class SpellFan {
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
     const side = cx > innerWidth / 2 ? 'right' : 'left';
-    const { nodes } = fanLayout(this.ids.length, cx, cy, innerWidth, innerHeight, side);
-    this.places = nodes;
+    const { nodes } = fanLayout(this.ids.length + (this.decreeNode ? 1 : 0), cx, cy, innerWidth, innerHeight, side);
     this.nodes.forEach((n, i) => {
       const p = nodes[i];
       n.style.left = `${p.x}px`;
@@ -355,6 +391,15 @@ export class SpellFan {
       n.style.setProperty('--fx', `${cx - p.x}px`);
       n.style.setProperty('--fy', `${cy - p.y}px`);
     });
+    const last = this.decreeNode && nodes[this.ids.length];
+    if (this.decreeNode && last) {
+      this.decreeNode.style.left = `${last.x}px`;
+      this.decreeNode.style.top = `${last.y}px`;
+      this.decreeNode.style.setProperty('--fx', `${cx - last.x}px`);
+      this.decreeNode.style.setProperty('--fy', `${cy - last.y}px`);
+    }
+    // (the spells' places only: the Decree's node is tapped, never dragged through)
+    this.places = nodes.slice(0, this.ids.length);
     this.nodesEl.style.setProperty('--bx', `${cx}px`);
     this.nodesEl.style.setProperty('--by', `${cy}px`);
     this.nodesEl.style.setProperty('--bs', `${BUTTON}px`);
