@@ -94,11 +94,13 @@ test("a plot's card offers every building not yet raised, the Chapel first", () 
   assert.equal(offer.length, 9);
 });
 
-test('a building shows three looks by its level, the keep three by the castle rank', () => {
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map((l) => lookOf(l, 7)), [0, 0, 1, 1, 1, 2, 2]);
-  assert.deepEqual([1, 2, 3].map((l) => lookOf(l, 3)), [0, 1, 2]);
-  for (const id of MAP_SITES) assert.equal(lookOf(siteTop(id), siteTop(id)), 2);
-  assert.deepEqual([0, 15, 16, 31, 32, 46].map(keepLookOf), [0, 0, 1, 1, 2, 2]);
+test('KEEP-MAP 3: a building shows one look a level, and the keep six stages by the castle rank', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map((l) => lookOf(l, 7)), [0, 1, 2, 3, 4, 5, 6]);
+  assert.deepEqual([0, 1, 2, 3, 9].map((l) => lookOf(l, 3)), [0, 0, 1, 2, 2]);
+  for (const id of MAP_SITES) assert.equal(lookOf(siteTop(id), siteTop(id)), siteTop(id) - 1);
+  const most = MAP_SITES.reduce((n, id) => n + siteTop(id), 0);
+  assert.equal(most, 49, 'forty-nine looks in all, one a level');
+  assert.deepEqual([0, 8, 9, 16, 17, 24, 25, 32, 33, 40, 41, 48, 49].map((r) => keepLookOf(r, most)), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5]);
 });
 
 /** Every map a player can make: each side empty, its near plot built, or both. */
@@ -196,13 +198,14 @@ test('the camera keeps the world in view and its zoom within limits; the map run
 
 // (KEEP-MAP 2: the rendered castle)
 import { existsSync } from 'node:fs';
-import { KEEP_ART, KEEP_FX } from '../src/keepMapArtData';
-import { CORNERS, WALK } from '../src/keepMapRules';
+import { KEEP_ART, KEEP_FX, KEEP_OUTSKIRTS } from '../src/keepMapArtData';
+import { CORNERS, WALK, OUTSKIRT_BELT, edgeDist, outskirtsShown } from '../src/keepMapRules';
 
 test('the rendered castle has every piece the map can show, by day and by night, and every file is there', () => {
   const sets = Object.keys(KEEP_ART).some((k) => k.endsWith('-dusk')) ? ['', '-dusk'] : [''];
-  const need = ['ground', 'town', 'tower', 'gate', 'plot-empty', 'plot-works', ...[0, 1, 2].map((k) => `keep-${k}`)];
-  for (const id of MAP_SITES) for (const k of [0, 1, 2]) need.push(`b-${id}-${k}`);
+  const need = ['ground', 'town', 'tower', 'gate', 'plot-empty', 'plot-works', ...[0, 1, 2, 3, 4, 5].map((k) => `keep-${k}`)];
+  for (const id of MAP_SITES) for (let k = 0; k < siteTop(id); k++) need.push(`b-${id}-${k}`);
+  for (let k = 0; k < 12; k++) need.push(`out-${k}`);
   for (const side of WALK) for (const r of [0, 1, 2]) need.push(`run-${side}-${r}`);
   for (const a of CORNERS) for (const r of [0, 1]) need.push(`spur-${a}-${r}${r + 1}`);
   for (const sfx of sets)
@@ -225,4 +228,21 @@ test('the rendered castle has every piece the map can show, by day and by night,
     }
   for (const list of Object.values(KEEP_FX))
     for (const [kind, u, v] of list) assert.ok(['flag', 'smoke', 'fire', 'wheel'].includes(kind) && u > -50 && u < 1100 && v > -50 && v < 1600);
+});
+
+test('KEEP-MAP 3: the outskirts show in a belt just outside the wall, and give way as the wall takes them in', () => {
+  const spots = KEEP_OUTSKIRTS;
+  assert.ok(spots.length > 100, 'a good many places for the outskirts');
+  const small = wallPolygon(wallRings({ plots: {} }));
+  const big = wallPolygon(wallRings({ plots: Object.fromEntries(PLOT_IDS.map((p, i) => [p, MAP_SITES[i]])) as KeepMap['plots'] }));
+  const a = outskirtsShown(spots, small);
+  const b = outskirtsShown(spots, big);
+  assert.ok(a.length > 10 && b.length > 10, 'some at every size');
+  for (const s of [...a, ...b]) assert.ok(s[2] >= 0 && s[2] < 12);
+  for (const s of a) assert.ok(!inPoly([s[0], s[1]], small) && edgeDist([s[0], s[1]], small) >= OUTSKIRT_BELT.near);
+  // (the castle grown: the cottages that stood outside the old wall are inside the new one, and others stand outside it)
+  assert.ok(a.filter((s) => inPoly([s[0], s[1]], big)).length > a.length / 2);
+  assert.ok(b.every((s) => !a.includes(s)));
+  // (none stands on a plot)
+  for (const s of [...a, ...b]) for (const p of PLOT_IDS) assert.ok(!inBox([s[0], s[1]], plotBox(p)), `outskirt on ${p}`);
 });

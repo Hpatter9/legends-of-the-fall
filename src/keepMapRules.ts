@@ -97,6 +97,32 @@ export function inPoly(p: Pt, poly: readonly Pt[]): boolean {
   }
   return inside;
 }
+/** How far a point is from a polygon's edge. */
+export function edgeDist(p: Pt, poly: readonly Pt[]): number {
+  let best = Infinity;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [ax, ay] = poly[j];
+    const [bx, by] = poly[i];
+    const dx = bx - ax;
+    const dy = by - ay;
+    const l = dx * dx + dy * dy;
+    const t = l ? Math.max(0, Math.min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / l)) : 0;
+    best = Math.min(best, Math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy));
+  }
+  return best;
+}
+
+/** KEEP-MAP 3: the outskirts on show for a wall: the cottages and crofts in a belt just outside it (OUTSKIRT_BELT), so the town spills
+ *  past its wall wherever it has grown, and those the wall has since taken in give way to the town inside. */
+export const OUTSKIRT_BELT = { near: 22, far: 95 } as const;
+export function outskirtsShown<T extends readonly [number, number, number]>(spots: readonly T[], poly: readonly Pt[]): T[] {
+  return spots.filter((s) => {
+    if (inPoly([s[0], s[1]], poly)) return false;
+    const d = edgeDist([s[0], s[1]], poly);
+    return d >= OUTSKIRT_BELT.near && d <= OUTSKIRT_BELT.far;
+  });
+}
+
 export const inBox = (p: Pt, b: Box, pad = 0): boolean => p[0] >= b.x - pad && p[0] <= b.x + b.w + pad && p[1] >= b.y - pad && p[1] <= b.y + b.h + pad;
 
 /* -------------------------------------------------------------- the streets */
