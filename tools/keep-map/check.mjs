@@ -52,7 +52,9 @@ try {
       await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); window.__game.home.show('castle'); });
       await page.waitForFunction(() => { const m = window.__game.home.castle.map; return m.frames > 2 && m.walkers.length > 0 && m.walkers.every((w) => w.small); }, null, { timeout: 60000 });
       // (KEEP-MAP 2: the rendered castle in place of the stand-ins, once its pictures have loaded)
-      if (process.env.RENDERED !== '0') await page.waitForFunction(() => { const m = window.__game.home.castle.map; return m.rendered && [...m.pics.values()].every(Boolean); }, null, { timeout: 60000 });
+      // (the hours are pinned to day, whatever this machine's clock says; dusk is asked for below)
+      await page.evaluate(() => { window.__game.home.castle.map.nightNow = () => false; });
+      if (process.env.RENDERED !== '0') await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return !m.night && m.rendered && [...m.pics.values()].every(Boolean); }, null, { timeout: 60000 });
       await page.waitForTimeout(1500);
       const r = { width, save: name };
       // (the old castle carried over: every building that stands has a plot, the near ring first)
@@ -102,7 +104,7 @@ try {
         await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return m.night && m.rendered && [...m.pics.values()].every(Boolean); }, null, { timeout: 60000 });
         await page.waitForTimeout(400);
         await page.screenshot({ path: `${out}/${name}-night-${width}.jpg`, type: 'jpeg', quality: 80 });
-        await page.evaluate(() => { const m = window.__game.home.castle.map; delete m.nightNow; m.draw(); });
+        await page.evaluate(() => { const m = window.__game.home.castle.map; m.nightNow = () => false; m.draw(); });
         await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return !m.night && m.rendered && m.baseKey.endsWith('|d') && [...m.pics.values()].every(Boolean); }, null, { timeout: 60000 });
       }
       if (!reduced) {

@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.665.0',
+    date: '2026-12-02',
+    title: 'A gothic castle that grows',
+    notes: ['Every building has its own look at each level, climbing from timber and thatch to spires, flying buttresses, gilt and heraldry.', 'The keep in the middle grows through six stages as your buildings level up.', 'Cottages and crofts spill out past the wall; as it pushes out, they are taken inside and new ones spring up beyond.', 'A brand-new castle now draws its wall and streets.'],
+  },
+  {
     version: '0.664.0',
     date: '2026-12-02',
     title: 'A War Council that fills the screen',

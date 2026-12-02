@@ -64,5 +64,11 @@ lines.append('export const KEEP_FX: Readonly<Record<string, readonly KeepFx[]>> 
 for k, v in fx.items():
     lines.append(f"  '{k}': [{', '.join(f'[{chr(39)}{a}{chr(39)}, {b}, {c}]' for a, b, c in v)}],")
 lines.append('};')
+spots = json.load(open(os.path.join(ROOT, 'out', 'keep-map', 'outskirts.json')))
+lines.append('/** KEEP-MAP 3: where the outskirts may stand (world px) and which of the twelve (`out-<k>`): the game shows those just outside the wall. */')
+lines.append('export const KEEP_OUTSKIRTS: readonly (readonly [number, number, number])[] = [')
+for i in range(0, len(spots), 8):
+    lines.append('  ' + ' '.join(f'[{u}, {v}, {k}],' for u, v, k in spots[i:i + 8]))
+lines.append('];')
 open(os.path.join(ROOT, 'src', 'keepMapArtData.ts'), 'w').write('\n'.join(lines) + '\n')
 print(f'{len(entries)} pictures, {total / 1e6:.2f} MB')
