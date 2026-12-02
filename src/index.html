@@ -365,10 +365,10 @@
   .chip img { width: 22px; height: 22px; }
   .round { position: relative; width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border-radius: 50%; font-size: 20px; background: var(--s7); border: 2px solid var(--gold); }
   /* KING-FIRST 8: the king's badge (the ruler's head, the level's pip at its foot, a glowing pip of points to spend at its shoulder) */
-  #hmKing { overflow: visible; background: radial-gradient(#3a2b14, #120d07); }
-  #hmKing .kbFace { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; image-rendering: pixelated; pointer-events: none; }
+  #hmKing { width: 42px; height: 42px; overflow: visible; background: radial-gradient(#3a2b14, #120d07); }
+  #hmKing img.kbFace { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: auto; box-sizing: border-box; border: 2px solid #120d07; border-radius: 50%; object-fit: cover; background: #120d07; pointer-events: none; }
   #hmKing .kbLevel { position: absolute; left: -5px; bottom: -5px; min-width: 17px; height: 16px; padding: 0 3px; border: 1px solid var(--gold); border-radius: 8px; background: #1b140b; color: #ffd98a; font: 700 10px/14px var(--body); text-align: center; }
-  #hmKing .kbPoints { position: absolute; right: -8px; top: -6px; padding: 0 4px; border-radius: 8px; background: #ffd98a; color: #2a1a05; font: 700 10px/15px var(--body); font-style: normal; box-shadow: 0 0 8px #ffd98acc; }
+  #hmKing .kbPoints { position: absolute; right: -16px; top: -9px; padding: 0 4px; border-radius: 8px; background: #ffd98a; color: #2a1a05; font: 700 10px/15px var(--body); font-style: normal; box-shadow: 0 0 8px #ffd98acc; }
   /* (the glow pulses by its opacity alone, so the compositor does it and the camp is not painted again each frame: COOL-RUN) */
   #hmKing.kbHas::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 14px #ffd98a; opacity: 0.45; pointer-events: none; animation: kbGlow 2.4s ease-in-out infinite; }
   @keyframes kbGlow { 50% { opacity: 1; } }

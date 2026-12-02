@@ -25,9 +25,16 @@ to spend on a gold pip at its shoulder, and a soft glow while there are any (the
 opens the King page. It is written only where it changed, and kept in step as points are spent on the King page (`library.ts`'s save). The
 King page's plate shows the same head in its arched window (it showed a crown glyph).
 
-**The heads** are cut from each ruler's pixel sheet (`tools/king-first/ruler_heads.py` writes `src/art/rulers/<id>-head.png`, 128 pixels, a
-palette of 256 colours: about 5 KB each in game.js; `src/rulerHeads.ts`). The head is found from the sheet's own pixels: the widest run of
-the figure across its shoulders, so a staff or a fan held high does not pull it aside.
+**The faces** (the owner's fix: "The king face doesn't show up well in either place on the menu. It's too far to the side and
+semi-unreadable"): each ruler's face cut from their painting (`src/art/cine/ruler-<id>.webp`, the painted motion comics' full figure), a
+square centred on the face itself (each found by eye, `FACES` in `tools/king-first/ruler_heads.py`), the face filling most of it with the
+crown's top, at 160 pixels on a dark backdrop (`src/art/rulers/<id>-head.webp`, 6 to 10 KB each in game.js; `src/rulerHeads.ts`). On the
+badge the face fills the whole round button (42 pixels; it was drawn at 22 by the camp's rule for a button's icon) inside a dark rim, and on
+the plate it fills the arched window. `node tools/king-first/faces.mjs` shoots both for all ten rulers at 393 x 852 (the two sold in the
+Shop as if bought) and checks the face fills the badge; the sheet is `docs/samples/king-first-8/faces-393.webp`. (The first cut, from the
+pixel sheets, was too small and off to the side.) The plate's title sits inside its blue panel (it sat on the top border), sized to the
+screen so the longest, "Gilded Necromancer · School of Death", fits its one line (a short phone's narrower plate drops "School of"),
+and the level's line is written on the XP trough; the badge's points chip sits out on the rim, clear of the face.
 
 ## The king's moments (`src/kingMomentRules.ts`, `src/kingMoment.ts`)
 
@@ -43,8 +50,8 @@ a tap clears it; several wait their turn. With reduced motion it only fades.
 
 ## Art
 
-Stand-ins until the art lands: the dais in flat colours, and the heads cut from the pixel sheets. The prompts are in
-`docs/notes/king-first-8-art-prompts.md` (the dais; a painted head per ruler) and the row in `docs/art-needed.md`. The attack cutscene of
+A stand-in until the art lands: the dais in flat colours. Its prompt is in `docs/notes/king-first-8-art-prompts.md` and its row in
+`docs/art-needed.md`; the faces come from the rulers' paintings, so no new portraits are asked for. The attack cutscene of
 the opening stays a placeholder, as agreed.
 
 ## Checks

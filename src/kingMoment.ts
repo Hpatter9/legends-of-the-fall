@@ -21,7 +21,7 @@ const CSS = `
 #kingMoment .kmPlate { position: absolute; inset: 0; background: var(--kg-plate) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 14px #000c); }
 #kingMoment .kmHead { position: absolute; left: 6%; top: 18%; width: 16%; height: 62%; border-radius: 40% 40% 8% 8%; overflow: hidden;
   background: radial-gradient(#3a2b14, #120d07); }
-#kingMoment .kmHead img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; image-rendering: pixelated; }
+#kingMoment .kmHead img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
 #kingMoment .kmBadge { position: absolute; left: 30.4%; top: 40%; width: 10.6%; height: 28%; display: grid; place-items: center;
   color: #ffe7b0; font: 900 clamp(14px, 4.6vw, 19px)/1 var(--title, serif); text-shadow: 0 0 8px #ffd98a; }
 #kingMoment .kmBadge .spIcon { transform: scale(0.55); margin: -14px; }

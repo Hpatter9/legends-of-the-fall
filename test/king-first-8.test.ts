@@ -50,7 +50,7 @@ test('the camp\'s badge: the level, the points to spend and its spoken words', (
   assert.deepEqual(kingBadge('Ash Empress', 5, 0), { level: 5, points: 0, label: 'Ash Empress, king level 5. Open the King page' });
   // (every ruler has a head for it)
   for (const r of RULERS) assert.ok(RULER_HEADS[r.id], r.id);
-  for (const r of RULERS) assert.ok(existsSync(`src/art/rulers/${r.id}-head.png`), r.id);
+  for (const r of RULERS) assert.ok(existsSync(`src/art/rulers/${r.id}-head.webp`), r.id);
 });
 
 test('a level risen is a moment; one or more at once', () => {
