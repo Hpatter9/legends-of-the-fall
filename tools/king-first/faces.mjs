@@ -50,7 +50,7 @@ for (const id of RULERS) {
   await s.page.waitForTimeout(600);
   const b = await s.page.evaluate(() => { const r = document.getElementById('hmKing').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, src: document.querySelector('#hmKing img').getAttribute('src')?.slice(0, 30), ok: document.querySelector('#hmKing img').naturalWidth > 0, face: document.querySelector('#hmKing img').getBoundingClientRect().width }; });
   check(b.ok && b.face >= b.w * 0.9, `badge-${id}: the face is drawn, filling the badge (${Math.round(b.face)} of ${Math.round(b.w)} px)`);
-  await s.page.screenshot({ path: `${OUT}/badge-${id}.png`, clip: { x: Math.max(0, b.x - 14), y: Math.max(0, b.y - 10), width: b.w + 28, height: b.h + 20 } });
+  await s.page.screenshot({ path: `${OUT}/badge-${id}.png`, clip: { x: Math.max(0, b.x - 14), y: Math.max(0, b.y - 14), width: b.w + 40, height: b.h + 26 } });
   await s.page.evaluate(() => window.__game.home.show('spells'));
   await s.page.waitForTimeout(700);
   const p = await s.page.evaluate(() => { const r = document.querySelector('.kgPlate').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, ok: document.querySelector('.kgPlate img.kgHead').naturalWidth > 0 }; });

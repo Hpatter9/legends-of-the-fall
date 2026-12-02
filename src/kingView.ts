@@ -84,7 +84,11 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     head.src = RULER_HEADS[host.ruler() as RulerId] ?? RULER_HEADS.iron_stag;
     crest.append(head);
     const words = el('div', 'kgWords');
-    words.append(el('b', 'kgName', `${rulerOf(host.ruler()).name} · School of ${s.name}`));
+    // (a short phone's narrower plate drops "School of", so the longest title still fits its line: `kingPage.css`)
+    const title = el('b', 'kgName', `${rulerOf(host.ruler()).name} · `);
+    title.append(el('span', 'kgSchoolOf', 'School of '), s.name);
+    title.title = `${rulerOf(host.ruler()).name} · School of ${s.name}`;
+    words.append(title);
     const bar = el('div', 'kgBar');
     const fill = el('i');
     fill.style.width = `${p.need ? Math.round((100 * p.into) / p.need) : 100}%`;
