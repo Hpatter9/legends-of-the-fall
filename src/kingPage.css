@@ -102,3 +102,24 @@
 .kgPass.kgPassShut .kgPassState { color: #c9a77a; }
 .kgPass:disabled { cursor: default; }
 
+
+/* KING-FIRST 10 (the owner's rule: no scrolling): a spell's node as a card over the tree (the standard ornate card, `drawNode`), laid tight
+   enough to stand whole on the smallest phone: the emblem beside its words, the buttons in one or two rows, the three passives side by side */
+.kgNodeCard .omBody { gap: 8px; }
+.kgNodeTop { display: flex; align-items: flex-start; gap: 8px; }
+.kgNodeIcon { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; }
+.kgNodeIcon .spIcon { transform: scale(0.68); margin: -10px; }
+.kgNodeWords { min-width: 0; }
+.kgNodeWords .kgWellText { margin: 0; font-size: 12.5px; line-height: 1.3; }
+.kgNodeWords .kgWellRider { margin: 3px 0 0; font-size: 11.5px; line-height: 1.25; }
+.kgNodeCard .kgActs { margin-top: 0; }
+.kgNodeCard .kgAct { min-height: 32px; padding: 3px 9px; font-size: 12px; }
+.kgNodeCard .kgPassBox { margin-top: 0; }
+.kgNodeCard .kgPassText { font-size: 10.5px; }
+/* KING-FIRST 10: the spell's numbers and what a Rank up makes of them, chips that wrap */
+.kgStats { display: flex; flex-wrap: wrap; gap: 3px 6px; font-size: 11.5px; line-height: 1.3; }
+.kgStat { padding: 1px 6px; border-radius: 6px; background: rgba(20, 12, 6, 0.45); color: #ead9b8; white-space: nowrap; }
+.kgStat b { font-weight: 600; color: #c9b083; }
+.kgStatNext { color: #9fe08a; }
+.kgStatNext img { width: 10px; height: 10px; vertical-align: -1px; }
+.kgStatHead { flex-basis: 100%; font-size: 11px; color: #c9b083; font-style: italic; }
