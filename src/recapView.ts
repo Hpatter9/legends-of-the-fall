@@ -14,6 +14,7 @@ import { heroFace } from './heroFace';
 import type { ComebackGo, ComebackTip } from './sim/comeback';
 import { playResults, type JrData } from './jrpgRecapView';
 import { openScreen } from './screens';
+import { iconEl, moneyText } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -163,7 +164,7 @@ export function recapDetail(recap: RunRecap, opts: DetailOpts): HTMLElement[] {
     const strip = el('div', 'rcWaves');
     for (const w of waves) {
       const chip = el('div', `rcWave${w.won ? '' : ' lost'}`);
-      chip.append(el('b', '', `${opts.prefix}${w.wave}`), el('span', 'rcWaveStars', w.won ? '★'.repeat(w.stars) + '☆'.repeat(Math.max(0, MAX_STARS - w.stars)) : 'Lost'), el('small', '', clock(w.ms)));
+      chip.append(el('b', '', `${opts.prefix}${w.wave}`), iconEl('span', 'rcWaveStars', w.won ? '★'.repeat(w.stars) + '☆'.repeat(Math.max(0, MAX_STARS - w.stars)) : 'Lost'), el('small', '', clock(w.ms)));
       const mvpDef = w.mvp ? UNITS[w.mvp] : undefined;
       if (mvpDef) {
         const face = el('i', 'rcWaveMvp');
@@ -194,7 +195,7 @@ export function recapDetail(recap: RunRecap, opts: DetailOpts): HTMLElement[] {
       // (RECAP-SPOILS: the hero's painted face, the sprite until it loads)
       const step = opts.equipmentStep?.(k) ?? 0;
       face.append(heroFace(k, step, 96, portrait(battleSheet(k, step, t.grade), 64, t.grade)));
-      if (k === mvp) face.append(el('em', 'rcCrown', '♛'));
+      if (k === mvp) face.append(iconEl('em', 'rcCrown', '♛'));
       // (the MVP is named with its title, BENCH-TITLES; the rest keep the short name)
       const name = k === mvp ? titleLine(k, 'b', 'rcMvpName', true) : el('b', '', heroName(k));
       if (k === mvp) name.append(el('small', '', 'MVP'));
@@ -222,7 +223,7 @@ export function recapDetail(recap: RunRecap, opts: DetailOpts): HTMLElement[] {
     for (const k of xpKinds) {
       const row = el('div', 'rcXpRow');
       const lv = recap.levels[k];
-      row.append(el('b', '', heroName(k)), el('em', '', `+${num(recap.xp[k])} XP`), el('span', lv ? 'up' : '', lv ? `Lv ${lv[0]} → ${lv[1]}` : ''));
+      row.append(el('b', '', heroName(k)), moneyText(el('em', ''), `+${num(recap.xp[k])} XP`), el('span', lv ? 'up' : '', lv ? `Lv ${lv[0]} → ${lv[1]}` : ''));
       list.append(row);
     }
     out.push(list);

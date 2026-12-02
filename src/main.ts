@@ -281,6 +281,7 @@ import { RuneBench } from './runeBench';
 import { BenchSlide } from './benchSlide';
 import { gripShown, shownSide } from './benchSideRules';
 import { coach, COACH_IDS } from './firstSteps';
+import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
 import { coachOn, COVERED_TIPS, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
 
 /** A toast for each quest a fight has just completed: back to the tavern to hand it in (QUESTS). */
@@ -3318,7 +3319,7 @@ class Game {
     const grid = menuSection(menu.body, undefined, undefined, 2);
     menuChoice(grid, {
       title: 'Settings',
-      icon: '⚙',
+      icon: 'ui/buttons/settings.webp',
       lines: ['Sound, display and gameplay'],
       onPick: () => {
         toSettings = true;
@@ -3959,18 +3960,18 @@ class Game {
       row.className = rule.earned ? 'star on' : 'star';
       row.style.animationDelay = `${i * 0.45}s`;
       const gem = document.createElement('span');
-      gem.textContent = rule.earned ? '★' : '☆';
+      iconText(gem, rule.earned ? '★' : '☆');
       const text = document.createElement('b');
       text.textContent = rule.text;
       row.append(gem, text);
       if (rule.earned) {
         const pay = document.createElement('em');
-        pay.textContent = `+${STAR_CROWNS} crowns · +${STAR_GOLD} gold`;
+        moneyText(pay, `+${STAR_CROWNS} crowns · +${STAR_GOLD} gold`);
         row.append(pay);
         setTimeout(() => {
           play('star');
-          flyUp(`+${STAR_GOLD} gold`, pay, $('gold'));
-          flyUp(`+${STAR_CROWNS} crowns`, pay);
+          flyUp(`+${STAR_GOLD}`, pay, $('gold'), 'coin');
+          flyUp(`+${STAR_CROWNS}`, pay, undefined, 'crown');
         }, 600 + i * 450);
       }
       list.append(row);
@@ -4110,7 +4111,7 @@ class Game {
     play('sparkle');
     if (gold) {
       play('coinRecycle');
-      flyUp(`+${gold} gold`, $('gold'));
+      flyUp(`+${gold}`, $('gold'), undefined, 'coin');
     }
     const lifeWords = (n: number) => `${n} ${n === 1 ? 'life' : 'lives'}`;
     for (const e of lives) {
@@ -4207,7 +4208,7 @@ class Game {
     if (box.hidden) return;
     const stars = dailyBonus(run);
     const note = document.createElement('span');
-    note.textContent = !pay?.counted ? 'Practice: no chest this time' : `Daily chest in your stash · ${stars.map((r) => `${r.earned ? '★' : '☆'} ${r.text}`).join(' · ')}`;
+    iconText(note, !pay?.counted ? 'Practice: no chest this time' : `Daily chest in your stash · ${stars.map((r) => `${r.earned ? '★' : '☆'} ${r.text}`).join(' · ')}`);
     if (pay?.counted) box.append(chestPicture('daily', 2).root);
     box.append(note);
   }
@@ -4493,7 +4494,7 @@ class Game {
   }
 
   /** EASY-MERGE: while hero `id` is held, every match on the board wears a gold outline, the one a drop would merge into (`onto`) the
-   *  brightest, and "Merge ⇧" shows over the held hero while letting go would merge. `id` null puts it all out. Looks only. */
+   *  brightest, and "Merge → ★★" shows over the held hero while letting go would merge. `id` null puts it all out. Looks only. */
   private litMerges(id: string | null, onto: number | null, x: number, y: number): void {
     for (const u of this.b.units) {
       const s = this.sprites.get(u.id);
@@ -4508,7 +4509,11 @@ class Game {
     // (THUMB-HUD: what the two make, the grade the match rises to; over the held hero, which is drawn over the match it is snapped to, or
     // over the finger; kept on the screen)
     const words = mergePreview(heroOf(this.run, onto)?.grade ?? 1);
-    if (tag.textContent !== words) tag.textContent = words;
+    // (ART-SWEEP: its stars drawn as the painted rank stars)
+    if (tag.dataset.words !== words) {
+      tag.dataset.words = words;
+      iconText(tag, words);
+    }
     const unit = this.b.units.find((u) => u.side === 'hero' && u.tag === onto && u.alive);
     const sp = unit && this.sprites.get(unit.id);
     const k = this.world.scale.x;
@@ -4765,7 +4770,8 @@ class Game {
     if (!h || !card || this.run.roster.length <= 1 || this.run.rift?.starter === h.id) return;
     if (h.grade < 2) return this.recycleHero(h.id, card);
     const value = recycleValue(this.run);
-    $('askText').textContent = `Recycle the ${'★'.repeat(h.grade)} ${UNITS[h.kind].name} for ${value} gold?`;
+    // (ART-SWEEP: the rank's stars and the price drawn as their pictures)
+    $('askText').replaceChildren(document.createTextNode('Recycle the '), ...iconNodes('★'.repeat(h.grade)), ` ${UNITS[h.kind].name} for `, coinText(value), '?');
     $('ask').hidden = false;
     const close = () => {
       $('ask').hidden = true;
@@ -4790,7 +4796,7 @@ class Game {
     this.placed.delete(String(heroId));
     this.chosen = null;
     recyclePuff(card);
-    flyUp(`+${gold} gold`, card, $('gold'));
+    flyUp(`+${gold}`, card, $('gold'), 'coin');
     play('coinRecycle');
     saveRun(this.run);
     this.syncSprites();
@@ -5364,13 +5370,16 @@ class Game {
     const deployCombo = combo ? ` · ${COMBO_NAME}: ${combo.name}` : '';
     $('status').textContent =
       b.phase === 'deploy' ? (this.chosen ? `Place the ${this.defOf(this.chosen).name}` : this.questBlock() ? `${stage} · ${this.questBlock()}` : benchFull(run) ? `${stage} · bench full: merge or recycle a hero to hire` : n ? `${stage} · ${this.placedWords(n)}${deployCombo}` : run.roster.length ? `${stage} · drag heroes onto the blue tiles` : `${stage} · no heroes yet: hire two`) : b.phase === 'fight' ? (b.tactic && b.tactic.metAt === undefined ? `${stage} · ${b.tactic.kind === 'hold' ? 'Holding the line' : 'The line advances'}` : `${stage} · Fight!`) : b.phase === 'won' ? 'Victory' : 'Defeat';
-    $('gold').textContent = `${run.gold} gold`;
+    // (ART-SWEEP: the run's gold with the painted coin before it)
+    setSum($('gold'), 'coin', run.gold, 'gold');
     this.drawLives(run);
     const buy = $('summon') as HTMLButtonElement;
     // (a calamity hires the heroes it meets, at the recruit camps and shops: no random summons)
     buy.hidden = run.mode?.kind === 'calamity';
     const block = hireBlock(run);
-    buy.textContent = block === 'bench' ? 'Bench full' : `Hire · ${summonCost(run)}`;
+    // (ART-SWEEP: the hire's price in coin)
+    if (block === 'bench') clearSum(buy, 'Bench full');
+    else setSum(buy, 'coin', summonCost(run), 'gold', 'Hire · ');
     buy.disabled = block !== null;
     // (UX-FIXES: an empty deploy board says what to do: hire. Hire is the lit button until a hero is on the bench, then Fight! takes over)
     const needHire = b.phase === 'deploy' && !run.roster.length && block === null && run.mode?.kind !== 'calamity';
@@ -5414,7 +5423,8 @@ class Game {
       } else if (daily && run.over && !run.cleared) $('banner').append(Object.assign(document.createElement('small'), { textContent: `wave ${run.best}/${DAILY_WAVES}` }));
       const share = this.pay?.replay ? ' (a replay pays a share)' : practice ? ' (practice)' : '';
       const clear = this.pay?.firstClear ? ' · first clear!' : '';
-      $('summary').textContent =
+      // (ART-SWEEP: the sums in the line drawn with their currencies' pictures)
+      moneyText($('summary'),
         b.phase === 'won'
           ? `${run.tower && !cal ? `Floor ${run.stage - 1} done · ` : ''}${left} of ${heroesPlaced(b)} heroes standing · +${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}${run.found?.length ? ` · found: ${run.found.join(', ')}` : ''}`
           : run.mode?.kind === 'trial'
@@ -5425,9 +5435,9 @@ class Game {
             ? `The ${cal ? 'calamity' : 'climb'} ends ${cal ? '' : `on floor ${run.stage}, `}${cal ? 'map' : 'act'} ${run.tower.act} · ${cal ? `${run.tower.spots ?? 0} spots cleared` : `${run.stage - 1} floors cleared`} · +${this.crownGain} crowns`
             : army
             ? `The ${army.name} holds at wave ${run.best} of ${army.waves.length}. It starts again from wave 1; your heroes keep their levels.`
-            : `The run ends at stage ${run.best} · ${run.roster.length} heroes owned · ${run.summons} summons · +${this.crownGain} crowns${modeNote(run)}`;
+            : `The run ends at stage ${run.best} · ${run.roster.length} heroes owned · ${run.summons} summons · +${this.crownGain} crowns${modeNote(run)}`);
       // (a short card's pay line drops the finds, which have lines of their own, and the dry aside)
-      if (card && b.phase === 'won') $('summary').textContent = qrun ? `+${this.gain} gold · ${clock(b.t)}` : `+${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}`;
+      if (card && b.phase === 'won') moneyText($('summary'), qrun ? `+${this.gain} gold · ${clock(b.t)}` : `+${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}`);
       result.classList.toggle('short', !!card);
       // (JRPG-RECAP: the results screen, started the first time the card shows; it keeps the card's heading as its line)
       if (this.jrData && !this.jr) this.jr = playResults({ head: $('jrHead'), body: $('jrBody') }, this.jrData);
@@ -5500,9 +5510,10 @@ class Game {
       const head = document.createElement('span');
       head.className = 'thead';
       for (const c of ARMY_MATCH[facing].weak) head.append(classSigil(c, 16));
-      head.append(document.createTextNode(chip.head));
+      // (ART-SWEEP: the ▲ and ▼ drawn as the painted arrows)
+      head.append(...iconNodes(chip.head));
       const fx = document.createElement('small');
-      fx.textContent = chip.line;
+      iconText(fx, chip.line);
       pill.append(head, fx);
       pill.addEventListener('click', () => openArmyMatchCard(facing, kindsOf(this.b.units), heroName, armyById(facing)?.name ?? facing));
       strip.append(pill);
@@ -5521,7 +5532,7 @@ class Game {
       // (TRAIT-PERKS: a pip for each of the three tiers, lit when reached)
       const pips = document.createElement('i');
       pips.className = 'tpips';
-      pips.textContent = tierPips(c.trait.id, kindsOf(this.b.units), lead);
+      iconText(pips, tierPips(c.trait.id, kindsOf(this.b.units), lead));
       head.append(pips);
       pill.append(head);
       // (the perk awake, by name, and what the next tier gives)

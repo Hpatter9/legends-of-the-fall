@@ -6,6 +6,7 @@ import { menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu 
 import type { Meta } from './sim/meta';
 import { toCollect } from './sim/unlock';
 import { chestOdds, heroRows, luckyWords, ODDS_LEAD, pct, shardWords, stoneOdds } from './summonOdds';
+import { iconEl, iconText } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -32,7 +33,7 @@ function table(parent: HTMLElement, head: string[], rows: string[][], cls = ''):
   const body = el('tbody');
   for (const r of rows) {
     const tr = el('tr');
-    r.forEach((c, i) => tr.append(el(i === 0 ? 'th' : 'td', '', c)));
+    r.forEach((c, i) => tr.append(iconEl(i === 0 ? 'th' : 'td', '', c)));
     body.append(tr);
   }
   t.append(body);
@@ -67,7 +68,7 @@ export function openOdds(m: Meta, onClose?: () => void): OrnateMenu {
     rows.map((r) => [`${r.name}${r.owned ? ' ✓' : ''}`, r.shard ? pct(r.shard) : '—', r.lucky ? pct(r.lucky) : '—']),
     'oddsHeroes',
   );
-  menuNote(heroes, '✓ a hero you have: its shards count towards its rank. Heroes earned in play are never summoned until you have them.');
+  iconText(menuNote(heroes), '✓ a hero you have: its shards count towards its rank. Heroes earned in play are never summoned until you have them.');
 
   const chests = section(menu, 'Chest shop chests', 'bought with crowns');
   for (const c of chestOdds()) {

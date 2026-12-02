@@ -18,6 +18,7 @@ import { cardTimes, drawOrder, HERO_ONWARD_MS, revealAllTimes, shardTotals } fro
 import { cardFlourish, loadSummonFx } from './summonFx';
 import { modesHidden } from './sim/hiddenModes';
 import { toolsOn } from './toolHooks';
+import { sweepImg } from './sweepIcons';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -92,7 +93,8 @@ export class Gacha {
     for (const [id, n] of [['pull1', 1], ['pull10', 10]] as const) {
       const b = $(id) as HTMLButtonElement;
       const price = document.createElement('small');
-      price.textContent = `${stonesOf(m)} held`;
+      // (ART-SWEEP: the stones held with the painted summoning stone)
+      price.replaceChildren(sweepImg('stone'), ` ${stonesOf(m)} held`);
       b.replaceChildren(`Use ${stoneCost(n)} stone${n === 1 ? '' : 's'}`, price);
       b.disabled = this.busy || stonesOf(m) < stoneCost(n);
     }

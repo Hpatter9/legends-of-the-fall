@@ -14,6 +14,7 @@ import { AREA_NAMES } from './menuArt';
 import dailyChestUrl from './art/release/daily-chest.webp';
 import { dailyTheme } from './sim/dailyThemes';
 import { themeBlock } from './themeView';
+import { iconEl } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -60,7 +61,7 @@ export function showDailyStart(m: Meta, date: number, go: (auto?: number) => voi
   chest.src = dailyChestUrl;
   chest.alt = '';
   prize.append(chest, el('span', '', played ? 'Practice: no reward this time' : theme ? 'Clear it for a daily chest. The party never all down at once, a quick win, and the goal each add a bonus star.' : 'Clear it for a daily chest: crowns, summoning stones, maybe gear. A win with the party never all down at once, or a quick one, adds a bonus star to it.'));
-  const status = el('div', 'dayStatus', `Today: ${dailyStatus(m, date)}`);
+  const status = iconEl('div', 'dayStatus', `Today: ${dailyStatus(m, date)}`);
   const row = el('div', 'dayBtns');
   const fight = el('button', 'primary', played ? 'Practice' : 'Fight!');
   const leave = el('button', '', '‹ Back');

@@ -5,6 +5,7 @@
 
 import { drawCardScores } from './statsPanel';
 import { HOLD_MS, RING_DELAY_MS, holdBroken, type MoveInfo, type UnitInfo } from './unitInfoRules';
+import { iconEl } from './sweepIcons';
 
 const reduced = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -123,7 +124,7 @@ export class UnitInfoCard {
     // (GUEST-HERO: the cart's guest, a sixth hero for this run only)
     if (guest) tags.append(el('span', 'guestTag', 'Guest · this run only'));
     if (v.level !== undefined) tags.append(el('span', '', `Lv ${v.level}`));
-    if (v.grade !== undefined) tags.append(el('span', 'star', '★'.repeat(v.grade)));
+    if (v.grade !== undefined) tags.append(iconEl('span', 'star', '★'.repeat(v.grade)));
     if (v.awaken) tags.append(el('span', 'awake', `Awakened ${v.awaken}`));
     if (tags.childElementCount) card.append(tags);
     const hp = el('div', 'uiHp');
@@ -189,7 +190,7 @@ function moveBox(m: MoveInfo): HTMLElement {
   const box = el('div', `uiMove${m.locked ? ' locked' : ''}`);
   const top = el('div', 'uiMoveTop');
   top.append(el('span', 'uiLabel', m.label), el('b', '', m.name));
-  if (m.locked) top.append(el('span', 'uiLock', '🔒 Locked'));
+  if (m.locked) top.append(iconEl('span', 'uiLock', '🔒 Locked'));
   box.append(top, el('p', '', m.text));
   const rows = m.rows.filter(([k]) => k !== 'Locked');
   const lock = m.rows.find(([k]) => k === 'Locked');

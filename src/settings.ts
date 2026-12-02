@@ -23,6 +23,7 @@ import { EARLIER, UPDATES, releaseOf, updatesUnseen } from './updates';
 import { CUT_MODES, type CutMode } from './tauntCutRules';
 import { SLIDER_STEP, curvedVolume } from './render/audioRules';
 import { cleanView, viewActive, type RosterView } from './heroFilterRules';
+import { iconText } from './sweepIcons';
 
 const KEY = 'legends.settings';
 
@@ -709,7 +710,7 @@ function duchessHatRow(value: DuchessCosmeticId): HTMLElement {
             className: 'costumeChoice',
             fill: (o: HTMLButtonElement) => {
               const name = document.createElement('b');
-              name.textContent = unlocked ? c.name : `${c.name} 🔒`;
+              iconText(name, unlocked ? c.name : `${c.name} 🔒`);
               const desc = document.createElement('small');
               desc.textContent = unlocked ? c.desc : c.entitlement ? 'In the Shop' : `To unlock: ${c.hint}`;
               o.append(name, desc);

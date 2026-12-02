@@ -20,6 +20,7 @@ import { nodeOf } from './sim/talents';
 import { startBattle } from './sim/battle';
 import { riseOf, shotOfHero, type RiseShot } from './riseRules';
 import { showRises } from './risePlates';
+import { iconText } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -30,17 +31,11 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 
 const stars = (n: number): string => '★'.repeat(n) + '☆'.repeat(MAX_RANK - n);
 
-const SVG = 'http://www.w3.org/2000/svg';
-/** The gold up-chevron of a hero with an upgrade ready: it bobs gently (still when motion is reduced), never blinks. */
+/** The gold up-chevron of a hero with an upgrade ready (ART-SWEEP: the owner's painted badge, drawn by `rankUps.css`): it bobs gently
+ *  (still when motion is reduced), never blinks. */
 export function upMark(cls = ''): HTMLElement {
   const i = el('i', `upMark${cls ? ` ${cls}` : ''}`);
   i.setAttribute('aria-hidden', 'true');
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', '0 0 10 10');
-  const path = document.createElementNS(SVG, 'path');
-  path.setAttribute('d', 'M2 6.6 L5 3.6 L8 6.6');
-  svg.append(path);
-  i.append(svg);
   return i;
 }
 
@@ -238,14 +233,14 @@ export function openUpgrades(meta: Meta, kinds: readonly string[], changed: () =
     let ready = 0;
     for (const r of made) {
       const w = stepWords(meta, r.kind);
-      r.ranks.textContent = `${stars(takenRank(meta, r.kind))} ${gems(awakenedOf(meta, r.kind))}`;
+      iconText(r.ranks, `${stars(takenRank(meta, r.kind))} ${gems(awakenedOf(meta, r.kind))}`, 'awaken');
       r.box.classList.toggle('done', !w);
       r.box.classList.toggle('short', !!w && !w.can);
       r.go.disabled = !w?.can;
       if (!w) {
         r.what.textContent = `${UNITS[r.kind].name} · all taken`;
         r.cost.replaceChildren();
-        r.go.textContent = '✓ Done';
+        iconText(r.go, '✓ Done');
         r.go.classList.remove('primary');
         continue;
       }

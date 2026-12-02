@@ -130,7 +130,7 @@ body.towerUp #version { z-index: 7; }
 .rtItem b, .rtChoice b { font-size: 14px; color: var(--gold-hi); }
 .rtItem small, .rtChoice small { font-size: 11px; color: var(--dim); }
 .rtItem em { font-style: normal; font-weight: 700; font-size: 15px; color: var(--gold-hi); padding-right: 4px; flex: none; }
-.rtItem em::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; background: url(ui/ic-gold.png) center / 14px 14px no-repeat; image-rendering: pixelated; }
+.rtItem em::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; background: url(ui/sweep/coin.webp) center / 14px 14px no-repeat; }
 .rtItem.sold { opacity: 0.5; }
 .rtItem:disabled:not(.sold) em { color: var(--r6); }
 .rtShopPic, .rtShopIco { width: 40px; height: 40px; flex: none; image-rendering: pixelated; object-fit: contain; }

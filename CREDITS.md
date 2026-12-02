@@ -1,5 +1,11 @@
 # Credits
 
+- **The small icons** (ART-SWEEP, `src/art/ui/sweep/`: the gold coin, its stack, pile, purse and spin; the army-weakness and resistance badges,
+  the upgrade chevron, the high-ground arrow, the stat arrows, the picked hero's chevron and the merge badge; the crown, summoning stone,
+  hero shard, XP book, army star, trophy, gem and key; the rank stars, awakening gems, pips, school mark and MVP crown; the lock, tick,
+  dread skull, nemesis scars, crossed swords, campfire, cross and open lock; the four chests shut and open; the three XP tomes): original
+  art made for this game from the owner's prompts in `docs/notes/art-sweep-art-prompts.md` (PR #724, `art/art-sweep`, sources in
+  `art-source/art-sweep/`). Cut, trimmed and shrunk by `tools/art-sweep/cut.py`, never repainted. See `docs/notes/art-sweep.md`.
 - **The release's art** (RELEASE-ART, from the 13 PNGs in `art-source/release/`, the owner's PR #658, made from the prompts in `docs/notes/release-audit-art-prompts.md`): original art made for this game with AI image generation. The starter pick's gatehouse (`src/art/release/starter-backdrop.webp`), the 13 class sigils of the summon cards (`src/art/release/class-sigils.webp`) and the daily chest (`src/art/release/daily-chest.webp`) are bundled into game.js; the speech bubble, the fight HUD's hero row, the codex's unmet tile, the achievement medal and the 12 menu icons (`src/art/ui/release/*.webp`) are loaded by URL and cached for offline play (`build.mjs`). The Orc Chieftain's, Bone Captain's, Minotaur Champion's and Gorgon Queen's sheets (`src/art/units/{orc_chieftain,bone_captain,minotaur_champion,gorgon_queen}.png`) were painted on their soldiers' grids and reduced to 256 colours with their alpha kept. Each was resized and converted only, never repainted. See `docs/notes/release-art-wire.md`.
 - **Active ceremonial summoner** (`src/art/hall/summoner-active.png`) and character-free sanctum background (`src/art/hall/sanctum.png`): original generated artwork based on the existing approved chamber. Separate idle, casting and eye-shield poses; no third-party character art. Both images are bundled into game.js for offline use.
 

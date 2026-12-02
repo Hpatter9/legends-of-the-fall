@@ -17,6 +17,7 @@ import {
 import { schoolOf } from './sim/schools';
 import { TOWER_ROW } from './sim/spellSources';
 import { RIDERS, SPELLS, TREE_RANK_MAX, type SpellId } from './sim/spells';
+import { iconEl } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -71,7 +72,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     const p = kingProgress(m);
     const free = pointsFree(m, s.id);
     plate.replaceChildren();
-    const crest = el('div', 'kgCrest', '♛');
+    const crest = iconEl('div', 'kgCrest', '♛');
     const words = el('div', 'kgWords');
     words.append(el('b', 'kgName', `${rulerOf(host.ruler()).name} · School of ${s.name}`));
     const bar = el('div', 'kgBar');
