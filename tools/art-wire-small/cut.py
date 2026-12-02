@@ -171,8 +171,7 @@ def tempers():
 
 def buttons():
     """HEROES-FILTER: the Sort and Filter medallions, cut as tools/painted-buttons/cut.py cuts its singles (squared about the paint,
-    96 x 96, src/art/ui/buttons/<name>.webp); and the War Council's pull tab, plain and lit, trimmed to its paint (the two share one box)
-    and kept at twice the 28 x 112 it is shown at: ui/buttons/pack-tab.webp, pack-tab-ready.webp."""
+    96 x 96, src/art/ui/buttons/<name>.webp). (The War Council's pull tab it also cut, pack-tab.webp, went with the pack: PARTY-LINE 2.)"""
     for name in ('sort', 'filter'):
         im = rgba(SRC('ui', 'buttons', name + '.png'))
         px = im.load()
@@ -185,11 +184,6 @@ def buttons():
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         box = (round(cx - side / 2), round(cy - side / 2), round(cx - side / 2) + side, round(cy - side / 2) + side)
         im.crop(box).resize((96, 96), Image.LANCZOS).save(OUT('ui', 'buttons', name + '.webp'), 'WEBP', quality=86, method=6)
-    tabs = {n: rgba(SRC('ui', 'buttons', n + '.png')) for n in ('pack-tab', 'pack-tab-ready')}
-    boxes = [t.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox() for t in tabs.values()]
-    box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
-    for n, t in tabs.items():
-        save_webp(t.crop(box).resize((56, 224), Image.LANCZOS), OUT('ui', 'buttons', n + '.webp'), quality=90)
 
 
 # LAND-IDENTITY sheet 3 (art-source/land-identity/lands.png): 12 x 8 cells of 128 x 128, each piece standing on its cell's bottom edge.

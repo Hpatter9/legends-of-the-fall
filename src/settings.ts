@@ -80,8 +80,6 @@ export interface Settings {
   nemesisCut: CutMode;
   /** HEROES-FILTER: the roster's sort and filters (`heroFilterRules.ts`); missing is the list as it always was. */
   roster?: RosterView;
-  /** HEROES-FILTER: set once the March orders are first changed from the plain default: the War Council's Plan no longer wears its mark. */
-  planChosen?: boolean;
   /** CINE-OFF (the owner, 2026-11-12: "Turn off the cinematics"): set once a save's settings have had the Cinematics switch turned off this
    *  one time; after it the switch is the player's own again (turned back on, it stays on). */
   cineOff?: boolean;
@@ -136,7 +134,6 @@ export function parseSettings(raw: string | null): Settings {
     ...(saved.starfall === true ? { starfall: true } : {}),
     nemesisCut: CUT_MODES.includes(saved.nemesisCut as CutMode) ? (saved.nemesisCut as CutMode) : DEFAULTS.nemesisCut,
     ...(viewActive(cleanView(saved.roster)) ? { roster: cleanView(saved.roster) } : {}),
-    ...(saved.planChosen === true ? { planChosen: true } : {}),
   };
 }
 

@@ -14,13 +14,19 @@ import { play } from './render/sound';
 import { armyById, bossOf } from './sim/armies';
 import { FOES } from './sim/foes';
 import { TRAIT_COLOURS } from './traitColours';
-import { BANNER, bannerFrame, cellOf, settled, facesRight, frameOf, LINE, markOf, moving, raiseAll, readyBeat, stepActor, syncLine, traitLinks, type Actor } from './partyLineRules';
+import { BANNER, bannerFrame, cellOf, settled, facesRight, frameOf, glowSpot, layPlates, LINE, linkLabels, markOf, moving, poseBob, poseGlow, poseOf, raiseAll, readyBeat, stepActor, syncLine, traitLinks, type Actor, type Pose } from './partyLineRules';
 
 /** The stage's height (CSS px) and a hero's figure on it. */
-const STAGE_H = 92;
-const FIGURE = 46;
+const STAGE_H = 128;
+/** (PARTY-LINE 2: half as tall again as at first, so the ready poses read) */
+const FIGURE = 70;
 /** The host's figures, far off (the front rank and the back). */
-const HOST_FIG = [24, 18] as const;
+const HOST_FIG = [34, 26] as const;
+/** The banner drawn half as big again as its art (three device pixels to an art pixel on most phones). */
+const BANNER_SCALE = 1.5;
+
+/** A colour `#rrggbb` with an alpha, for a gradient's stops. */
+const hexA = (hex: string, a: number): string => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${Math.max(0, Math.min(1, a)).toFixed(3)})`;
 
 const reduced = (): boolean => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
@@ -221,6 +227,70 @@ export class PartyLine {
     return c;
   }
 
+  /** A ready pose's light, by its class: a spell gathering at the hands, holy light over the head, a gleam at an arrow's head, a glint on a
+   *  weapon's edge. Drawn by code, a soft gradient and a few strokes; `level` is 0 to 1. */
+  private drawPose(p: Pose, a: Actor, level: number): void {
+    if (level <= 0.01) return;
+    const g = this.g;
+    const feet = STAGE_H - 3;
+    const spot = glowSpot(p);
+    const dir = facesRight(a) ? 1 : -1;
+    const x = a.x + dir * spot.x * FIGURE;
+    const y = feet - spot.y * FIGURE;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    const halo = (r: number, alpha: number) => {
+      const grad = g.createRadialGradient(x, y, 0, x, y, r);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+      grad.addColorStop(0.35, hexA(p.colour, alpha * 0.85));
+      grad.addColorStop(1, hexA(p.colour, 0));
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    };
+    if (p.glow === 'charge') {
+      halo(7 + 4 * level, 0.9 * level);
+      // (motes drawn in towards the hands)
+      for (let i = 0; i < 3; i++) {
+        const ang = a.t / 400 + (i * Math.PI * 2) / 3;
+        const r = 9 - ((a.t / 90 + i * 3) % 7);
+        g.fillStyle = hexA(p.colour, 0.9 * level);
+        g.fillRect(x + Math.cos(ang) * r - 0.75, y + Math.sin(ang) * r - 0.75, 1.5, 1.5);
+      }
+    } else if (p.glow === 'holy') {
+      // (a shaft of light down on the hero, and a crown of light over the head)
+      // (an upright ellipse of light, soft at every edge)
+      g.save();
+      g.translate(x, (y + feet) / 2);
+      g.scale(0.3, 1);
+      const r = (feet - y) / 2 + 8;
+      const shaft = g.createRadialGradient(0, 0, 0, 0, 0, r);
+      shaft.addColorStop(0, hexA(p.colour, 0.32 * level));
+      shaft.addColorStop(1, hexA(p.colour, 0));
+      g.fillStyle = shaft;
+      g.beginPath();
+      g.arc(0, 0, r, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+      halo(6 + 3 * level, 0.8 * level);
+    } else if (p.glow === 'nock') halo(4 + 2 * level, 0.85 * level);
+    else {
+      // (a four-pointed glint on the blade)
+      g.strokeStyle = hexA(p.colour, level);
+      g.lineWidth = 1;
+      const r = 3 + 4 * level;
+      g.beginPath();
+      g.moveTo(x - r, y);
+      g.lineTo(x + r, y);
+      g.moveTo(x, y - r);
+      g.lineTo(x, y + r);
+      g.stroke();
+      halo(3 + 2 * level, 0.7 * level);
+    }
+    g.restore();
+  }
+
   private draw(now: number): void {
     const g = this.g;
     const r = this.res;
@@ -235,7 +305,9 @@ export class PartyLine {
     if (this.banner.complete && this.banner.naturalWidth) {
       // (PL1: a strip of frames, one art pixel to a CSS pixel; its foot on the bar, its cloth stirring, still with reduced motion)
       const f = bannerFrame(now, reduced());
-      g.drawImage(this.banner, f * BANNER.W, 0, BANNER.W, BANNER.H, LINE.BANNER_X - BANNER.W / 2, feet + 1 - BANNER.H, BANNER.W, BANNER.H);
+      const bw = BANNER.W * BANNER_SCALE;
+      const bh = BANNER.H * BANNER_SCALE;
+      g.drawImage(this.banner, f * BANNER.W, 0, BANNER.W, BANNER.H, LINE.BANNER_X - bw / 2, feet + 1 - bh, bw, bh);
     }
     const at = new Map(this.actors.map((a) => [a.kind, a]));
     // the links between heroes who share a trait, behind the line (a soft glow that breathes)
@@ -273,7 +345,9 @@ export class PartyLine {
       if (!s) continue;
       const mark = markOf(this.army, a.kind);
       const k = FIGURE / s.figure;
-      const { row, frame } = frameOf(a, s.counts, now);
+      const pose = poseOf(a.kind);
+      const { row, frame } = frameOf(a, s.counts, now, pose.hold);
+      const bob = a.phase === 'poised' ? poseBob(a.t, reduced()) : 0;
       const cell = cellOf(s.rows, row, frame, s.perRow);
       const fade = a.phase === 'leave' ? Math.max(0, Math.min(1, (this.width * 0.98 - a.x) / (this.width * 0.25))) : 1;
       g.save();
@@ -289,8 +363,33 @@ export class PartyLine {
         g.shadowColor = 'rgba(150, 255, 120, 0.95)';
         g.shadowBlur = (7 + 3 * Math.sin(now / 300)) * r;
       } else if (mark === 'resist') g.globalAlpha = fade * 0.62;
-      g.drawImage(s.img, cell.col * s.w, cell.line * s.h, s.w, s.h, (-s.w * k) / 2, -s.h * k, s.w * k, s.h * k);
+      g.drawImage(s.img, cell.col * s.w, cell.line * s.h, s.w, s.h, (-s.w * k) / 2, -s.h * k + bob, s.w * k, s.h * k);
       g.restore();
+      if (a.phase === 'poised') this.drawPose(pose, a, poseGlow(pose, a.t, reduced()));
+    }
+    // each link's words, once a trait (PARTY-LINE 2): "Holy ×3" in a dark plate rimmed in the trait's colour, laid low between the two
+    // heroes it joins, at their feet, so the faces and "Ready!" stay clear (`layPlates`: two rows at most, the rest counted "+1")
+    g.font = '600 9px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const labels = linkLabels(this.picked.filter((k) => standing.includes(k)))
+      .map((lab) => ({ lab, a: at.get(lab.a), b: at.get(lab.b) }))
+      .filter((l) => l.a && l.b)
+      .map((l) => ({ trait: l.lab.trait, text: l.lab.text, x: (l.a!.x + l.b!.x) / 2 }));
+    for (const p of layPlates(labels, (t) => g.measureText(t).width + 8)) {
+      const trait = labels.find((l) => p.text.startsWith(l.text))!.trait;
+      const w = g.measureText(p.text).width + 8;
+      const x = Math.min(this.width - w / 2 - 2, Math.max(w / 2 + 2, p.x));
+      const y = feet - 7 - p.row * 14;
+      g.fillStyle = 'rgba(10, 9, 8, 0.86)';
+      g.strokeStyle = this.colour(trait);
+      g.lineWidth = 1;
+      g.beginPath();
+      g.roundRect(x - w / 2, y - 6, w, 12, 4);
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#f6ecd0';
+      g.fillText(p.text, x, y + 0.5);
     }
     // the ready beat's flash, from the line's middle
     if (this.flash > 0) {

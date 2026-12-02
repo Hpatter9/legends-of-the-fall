@@ -246,28 +246,7 @@ const SCENES = {
     await snap(page, 'roster', w, b && clip(b, 26, w, h));
     await ctx.close();
   },
-  // the War Council (an army's party page) and its pull tab on the right edge
-  async party(w, h) {
-    const { ctx, page } = await open(w, h, fullSave());
-    await page.evaluate(() => window.__game.home.hooks.onArmy('orcs', 0));
-    // (the page slides in: it is waited for)
-    await page.waitForTimeout(3500);
-    await clear(page);
-    await page.waitForTimeout(400);
-    // (PARTY-LINE's rule that stands the page's pieces in its flow (`#party.pl > :not(...)`, partyLine.css) takes the tab with them, so
-    // it lies below the page's foot, not on its right edge: it is scrolled to, and photographed where it is)
-    await page.evaluate(() => document.getElementById('ptPackTab')?.scrollIntoView({ block: 'center' }));
-    await page.waitForTimeout(400);
-    const t = await page.evaluate(() => {
-      const e = document.getElementById('ptPackTab');
-      if (!e || e.hidden) return { why: 'no tab' };
-      const r = e.getBoundingClientRect();
-      return { pos: getComputedStyle(e).position, x0: r.left, x1: r.right, y0: r.top, y1: r.bottom };
-    });
-    console.log(`${label} party ${w}:`, JSON.stringify(t));
-    await snap(page, 'party', w, t.x1 ? clip({ x0: t.x0, x1: t.x1 + 120, y0: t.y0, y1: t.y1 }, 16, w, h) : null);
-    await ctx.close();
-  },
+  // (the War Council's pull tab scene went with the pack: PARTY-LINE 2)
   // the Golem Forge's first wave: the stone golems
   async golem(w, h) {
     const { ctx, page } = await open(w, h, fullSave());

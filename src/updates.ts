@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.664.0',
+    date: '2026-12-02',
+    title: 'A War Council that fills the screen',
+    notes: ['Heroes are picked from a grid of tiles that slides a page at a time with a drag; tap to add or remove, hold for the full card.', 'The party on the bar is bigger, and once all five are set each holds a ready pose: blades glint, mages charge, healers raise their light.', 'Each line joining the party is labelled with the trait it stands for.', 'The Satchel and the Plan are gone: runs carry your best remedies on their own, and marches take the standard orders.'],
+  },
+  {
     version: '0.663.0',
     date: '2026-12-02',
     title: 'The king\'s face, front and centre',
