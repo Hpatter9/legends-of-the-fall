@@ -85,3 +85,20 @@
   .kgPlate .kgSchoolOf { display: none; }
   .kgWell.omWell { min-height: 116px; }
 }
+
+/* KING-FIRST 9: a spell's three passives, side by side in its well: one chosen (gold), the open ones to choose, the shut ones with what they
+   still ask (the king's level and the spell's casts) */
+.kgPassBox { margin-top: 8px; }
+.kgPassHead { margin: 0 0 4px; font: 600 12px/1.2 var(--title, serif); color: #ffe7b0; }
+.kgPassRow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.kgPass { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 6px 5px; border: 1px solid #6a5634; border-radius: 8px; background: #132219;
+  color: #f1e2be; text-align: left; }
+.kgPassName { font: 700 11px/1.15 var(--body); color: #ffe7b0; }
+.kgPassText { font: 10px/1.25 var(--body); color: #e0d2b0; }
+.kgPassState { margin-top: auto; font: 600 9.5px/1.2 var(--body); color: #9fc4a6; }
+.kgPass.kgPassOn { border-color: #ffd98a; background: linear-gradient(#3a2e12, #1d2a1c); box-shadow: 0 0 10px #ffd98a55; }
+.kgPass.kgPassOn .kgPassState { color: #ffd98a; }
+.kgPass.kgPassShut { opacity: 0.7; }
+.kgPass.kgPassShut .kgPassState { color: #c9a77a; }
+.kgPass:disabled { cursor: default; }
+
