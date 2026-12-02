@@ -74,8 +74,10 @@ test('the early armies keep their levels and curves, at the strength SPELLS-RETU
   // (KING-FIRST 6, the director's call: the Orc Warband's start 0.62 to 0.47, so a casual hand-casting player clears it in 2 to 3 tries from a
   // new save, and the Undead Legion's 2.19 to 1.95, so a level-22 party clears it as often as before; their `xpStart` kept, so a run pays what
   // it did, docs/notes/king-first-6.md)
+  // (KING-FIRST 7, the director's call: the Orc Warband's start 0.47 to 0.44 for the new starting groups (Holy, Frontier, Knightly), the same
+  // 2 to 3 tries with each starting king, the Warlord still a wall at level 1, docs/notes/king-first-7.md)
   assert.deepEqual(ARMIES.slice(0, 4).map((a) => [a.id, a.level, a.start, a.growth, a.xpStart]), [
-    ['orcs', 1, 0.47, 0.176, 0.39],
+    ['orcs', 1, 0.44, 0.176, 0.39],
     ['undead', 8, 1.95, 0.05, 1.48],
     ['beasts', 15, 2.36, 0.05, 1.66],
     ['wildwood', 22, 3.17, 0.05, 2.01],
