@@ -5,7 +5,21 @@
 
 import { meta as base, run as baseRun } from './saves3';
 import { decorate } from '../../src/sim/revenge';
-import { snapOf, type NewsKind } from '../../src/sim/nemesis';
+import { FATE_MEETINGS, snapOf, type NewsKind } from '../../src/sim/nemesis';
+import type { Run } from '../../src/sim/run';
+import { TUTORIALS } from '../../src/tutorialRules';
+
+/** NEMESIS-DEPTH: a nemesis met fewer than `FATE_MEETINGS` times never challenges (fate spares it), and phase 3's Hask had been met once,
+ *  so these saves opened no duel after that rule came (DUEL-SHOTS-FIX, docs/notes/duel-shots-fix.md): the challenger has met the squad
+ *  that many times here, as a player's nemesis has by the time it calls a champion out. */
+function oldFoe(r: Run): Run {
+  for (const s of r.nemesis?.members ?? []) s.met = Math.max(s.met ?? 0, FATE_MEETINGS);
+  return r;
+}
+
+/** DUEL-SHOTS-FIX: every unlock tutorial seen (`Meta.tutorials`), as by a player this far into the War, so no tutorial's card holds the
+ *  wave (the trait perks' card on the deploy screen held the duel's challenge back). */
+export const seenTutorials = (): string[] => TUTORIALS.map((t) => t.id);
 
 export function meta() {
   const m = base();
@@ -21,7 +35,7 @@ export function meta() {
 }
 
 /** Hask's wave, as phase 3's: he is Vengeful against Natsu (the Archer), so he challenges Natsu by name. */
-export const run = (stage = 5) => baseRun(stage);
+export const run = (stage = 5) => oldFoe(baseRun(stage));
 
 /** Hask's wave with Hask Vain, Vengeful against nobody and dreading a hero not in the squad: an open challenge. */
 export function openRun(stage = 5) {
@@ -32,5 +46,5 @@ export function openRun(stage = 5) {
   delete m.grudges;
   const r = baseRun(stage);
   r.nemesis = { members: [decorate(m, snapOf(hask), hask)], waves: { [String(stage)]: [6] } };
-  return r;
+  return oldFoe(r);
 }
