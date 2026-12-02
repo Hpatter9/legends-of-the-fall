@@ -70,22 +70,25 @@ export function areaSkill(tickCast: string | undefined, lastCast: string | undef
 export function spellTiles(board: Board, id: SpellId, u: number, v: number, rank = 1): At[] {
   const top = rank >= 3;
   if (SPELLS[id]?.target === 'all') return [];
-  if (id === 'lance') {
+  // (KING-FIRST: the spells along a column or a row, and the walls, as Light Lance, Sunbeam and the old walls are drawn)
+  if (id === 'lance' || id === 'spearThrow' || id === 'ballLightning' || id === 'boneSpear') {
     const out: At[] = [];
     for (let r = 0; r < board.d; r++) if (tileAt(board, u, r)) out.push({ u, v: r });
     return out;
   }
-  if (id === 'sunbeam') {
+  if (id === 'sunbeam' || id === 'briarLash' || id === 'comet' || id === 'glacier') {
     const out: At[] = [];
-    for (let r = v - (top ? 1 : 0); r <= v + (top ? 1 : 0); r++) for (let c = 0; c < board.w; c++) if (tileAt(board, c, r)) out.push({ u: c, v: r });
+    const wide = top && id === 'sunbeam';
+    for (let r = v - (wide ? 1 : 0); r <= v + (wide ? 1 : 0); r++) for (let c = 0; c < board.w; c++) if (tileAt(board, c, r)) out.push({ u: c, v: r });
     return out;
   }
-  if (id === 'firewall' || id === 'icewall' || id === 'bonewall') {
+  if (id === 'firewall' || id === 'icewall' || id === 'bonewall' || id === 'pikeWall') {
     const out: At[] = [];
     const half = top ? 2 : 1;
     for (let du = -half; du <= half; du++) if (tileAt(board, u + du, v)) out.push({ u: u + du, v });
     return out;
   }
+  if (id === 'gravityWell') return tilesWithin(board, u, v, 2, 'square');
   return tilesWithin(board, u, v, 1, 'square');
 }
 

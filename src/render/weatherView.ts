@@ -6,7 +6,7 @@
 import { Container, Sprite, Texture } from 'pixi.js';
 import type { Area } from '../sim/board';
 import type { Weather } from '../sim/weather';
-import { settings } from '../settings';
+import { saverOn } from '../settings';
 import { flicker } from './ambient';
 import { ambientOf, countFor, fogFor, lookOf, tintAt, vignetteAt, type WeatherLook } from './weatherRules';
 
@@ -132,7 +132,7 @@ export class WeatherView {
       this.edges.tint = look.tint;
       this.edges.alpha = 0;
     }
-    const saver = settings().saver;
+    const saver = saverOn();
     // (the particles: plain rectangles of one white texture)
     const n = countFor(look, saver, this.calm);
     for (let i = 0; i < n; i++) {

@@ -81,7 +81,7 @@ test('the painted ground sheets are gone: nothing of them is left in the game, a
   assert.ok(!existsSync('src/render/aliveArt.ts'));
   const fx = readFileSync('src/render/fx.ts', 'utf8');
   assert.doesNotMatch(fx, /aliveFill|aliveQuarters|ALIVE_CELL|edgeQuarter/);
-  assert.match(fx, /const key = el && !settings\(\)\.saver \? groundBfx\(el\) : undefined;/, 'the battery saver leaves the loops out');
+  assert.match(fx, /const key = el && !saverOn\(\) \? groundBfx\(el\) : undefined;/, 'the battery saver leaves the loops out');
   // (no two elements' loops are the same thing in another colour: each has its own things standing in it)
   const recipe = readFileSync('tools/blender-fx/effects.py', 'utf8');
   const things = [...recipe.matchAll(/(\w+)=\('\w+', '(\w+)'\)/g)].map((m) => m[2]);

@@ -68,7 +68,7 @@ export const CHAIN_BATTLES: readonly QuestBattle[] = [
     like: { army: 'orcs', wave: 11 },
     ease: 1.6,
     // (Ravi or Natsu, one from each starter pack; if neither is owned, any starter hero takes the part)
-    cast: [{ heroes: ['wizard', 'archer'], standIns: ['knight', 'peasant', 'samurai', 'kunoichi'] }],
+    cast: [{ heroes: ['wizard', 'archer'], standIns: ['knight', 'peasant', 'samurai', 'kunoichi', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer', 'paladin', 'inquisitor', 'cleric', 'beastmaster', 'mercenary', 'ranger', 'minotaur', 'banneret'] }],
     waves: [
       { foes: ['packRed', 'packBlack', 'packRed'] },
       { foes: ['packRed', 'packBlack', 'packRed', 'packBlack'] },
@@ -96,7 +96,7 @@ export const CHAIN_BATTLES: readonly QuestBattle[] = [
     like: { army: 'beasts', wave: 11 },
     ease: 1.15,
     // (Ayame or Kenji, one from each starter pack; if neither is owned, any starter hero takes the part)
-    cast: [{ heroes: ['kunoichi', 'samurai'], standIns: ['knight', 'peasant', 'archer', 'wizard'] }],
+    cast: [{ heroes: ['kunoichi', 'samurai'], standIns: ['knight', 'peasant', 'archer', 'wizard', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer', 'paladin', 'inquisitor', 'cleric', 'beastmaster', 'mercenary', 'ranger', 'minotaur', 'banneret'] }],
     waves: [
       { foes: ['packWhite', 'crystalGolem', 'packWhite'] },
       { foes: ['packWhite', 'crystalGolem', 'packWhite', 'crystalGolem'] },
@@ -124,7 +124,7 @@ export const CHAIN_BATTLES: readonly QuestBattle[] = [
     like: { army: 'wildwood', wave: 11 },
     ease: 0.82, // (Q9: 0.78; about 35% for the probe party, docs/notes/eidolon-chains-hard.md)
     // (Kwame or Minh, one from each starter pack; if neither is owned, any starter hero takes the part)
-    cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard'] }],
+    cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer', 'paladin', 'inquisitor', 'cleric', 'beastmaster', 'mercenary', 'ranger', 'minotaur', 'banneret'] }],
     waves: [
       { foes: ['mazeGorgon1', 'stoneGolem', 'mazeGorgon2'] },
       { foes: ['mazeGorgon1', 'stoneGolem', 'mazeGorgon2', 'stoneGolem'] },
@@ -152,7 +152,7 @@ export const CHAIN_BATTLES: readonly QuestBattle[] = [
     like: { army: 'labyrinth', wave: 11 },
     ease: 0.97, // (Q9: 0.76 won two in three; about 30% now)
     // (Kwame or Minh, one from each starter pack; if neither is owned, any starter hero takes the part)
-    cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard'] }],
+    cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer', 'paladin', 'inquisitor', 'cleric', 'beastmaster', 'mercenary', 'ranger', 'minotaur', 'banneret'] }],
     waves: [
       { foes: ['ironGolem', 'stoneGolem', 'crystalGolem'] },
       { foes: ['ironGolem', 'crystalGolem', 'stoneGolem', 'ironGolem'] },
@@ -180,7 +180,7 @@ export const CHAIN_BATTLES: readonly QuestBattle[] = [
     like: { army: 'infernal', wave: 11 },
     ease: 0.28, // (Q9: 0.24 won over half; about 35% now)
     // (Kwame or Minh, one from each starter pack; if neither is owned, any starter hero takes the part)
-    cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard'] }],
+    cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer', 'paladin', 'inquisitor', 'cleric', 'beastmaster', 'mercenary', 'ranger', 'minotaur', 'banneret'] }],
     waves: [
       { foes: ['stoneGolem', 'ironGolem', 'stoneGolem'] },
       { foes: ['ironGolem', 'magmaGolem', 'stoneGolem', 'ironGolem'] },
@@ -208,7 +208,7 @@ export const CHAIN_BATTLES: readonly QuestBattle[] = [
     like: { army: 'golems', wave: 11 },
     ease: 0.22, // (Q9: 0.21; about a third)
     // (Kwame or Minh, one from each starter pack; if neither is owned, any starter hero takes the part)
-    cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard'] }],
+    cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer', 'paladin', 'inquisitor', 'cleric', 'beastmaster', 'mercenary', 'ranger', 'minotaur', 'banneret'] }],
     waves: [
       { foes: ['skeleton', 'spearman', 'boneVolley', 'skeleton'] },
       { foes: ['spearman', 'boneVolley', 'skeleton', 'spearman', 'boneVolley'] },

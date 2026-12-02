@@ -1,3 +1,5 @@
+import { settleLecternGone } from './lectern';
+import { grantOldKing, readKing, type KingRecord } from './king';
 import { oneMythic, validMythicSquad } from './mythicRules';
 // Lasting progress across runs, and the recruiting draw (the usual gacha). Crowns are earned for each stage won and at
 // a run's end; they buy chests (`chestShop.ts`), and chests hold summoning stones. Using a stone is the pull: one shard
@@ -8,6 +10,7 @@ import { oneMythic, validMythicSquad } from './mythicRules';
 import { guardedSave } from './saveGuard';
 import { settleAssaultGone, type AssaultGone } from './assaultGone';
 import { newCastle, readCastle, readChapel, readWorks, type Castle, type Works } from './castle';
+import { readKeep, settleKeep, type KeepMap } from './keepMap';
 import { newLoadout, readLoadout, STARTER_SPELLS, type Loadout } from './spells';
 import { spellSlots } from './spellSlots';
 import { DAILY_WAVES } from './daily';
@@ -98,6 +101,8 @@ export interface Meta {
   chapel?: boolean;
   /** The builders' works: a castle level or the Chapel going up, and when it stands (`castle.ts`); none when they are idle. */
   works?: Works;
+  /** KEEP-MAP: which plot of the Castle tab's map each building stands on (`keepMap.ts`); an old save's is laid out on load. */
+  keep?: KeepMap;
   /** Shards per hero kind (missing is none). */
   shards: Record<string, number>;
   /** The king's spells owned and equipped (see `spells.ts`; saves from before have the starting three). */
@@ -218,8 +223,8 @@ export interface Meta {
   duchessTreat?: number;
   /** Whether the heroes' ultimates fire on their own in a fight (the hero bar's Auto switch, COMBAT-002); off (the player taps) when unset. Auto-replay always fires them. */
   ultAuto?: boolean;
-  /** BATTLE-POLISH: whether the ruler's equipped spells are cast on their own (the fight's Auto spells button). Unset: as `ultAuto`, the one
-   *  switch that covered both before Auto was split (`spellAutoSaved`). */
+  /** BATTLE-POLISH: whether the ruler's equipped spells were cast on their own (the fight's Auto spells button). KING-FIRST 6: no longer
+   *  read: the king's spells are cast by hand alone; an old save keeps the key, a new one has none. */
   spellAuto?: boolean;
   /** ULT-SHOW: how many full moments of each hero kind's ultimate the player has seen (only heroes with a showcase are counted).
    *  It once chose which uses played the long showcase (the first and every Nth); every use fired by hand plays it now (ULT-EPIC 3). */
@@ -237,9 +242,18 @@ export interface Meta {
   /** PAUSE-TIPS: the unlock tutorials already seen (`tutorialRules.ts`), once a save. A save from before has none: its first load marks
    *  what it already has open as seen (`settleTutorials`), but for the few newer than their unlock. */
   tutorials?: string[];
+  /** FIRST-STEPS: the guided first run and the camp's tour (`firstStepsRules.ts`): the steps done, the first run ended (`ran`), and
+   *  `off` once skipped (or on a save from before that had played past its first run, `settleFirstSteps`). Optional: no version bump. */
+  firstSteps?: { done: string[]; ran?: boolean; off?: boolean };
   /** SPELL-SLOTS: how many spell slots' opening has been told (`spellSlots.ts`): one on a new save (the slot it starts with). A save
    *  from before the slots has no such key, and is told none of the slots it already holds. */
   slotsTold?: number;
+  /** KING-FIRST: the Spell Lectern's retirement settled (`lectern.ts`); a new save is born settled. */
+  lecternGone?: boolean;
+  /** The crowns the Lectern's retirement paid on this load, to be told once by the page (then dropped). */
+  lecternPaid?: number;
+  /** KING-FIRST 2: the king's level, the crown's XP (`king.ts`). A save from before has none: it is granted its due from its progress once, on load. */
+  king?: KingRecord;
   /** The quests: the offers on the board, the ones taken and their counts, the ones handed in (`quests.ts`). Saves from before have none: nothing begun. */
   quests?: QuestState;
   /** EIDOLONS: the War Horn's fill, the Eidolons bound and the one chosen to answer it (`warHorn.ts`). Saves from before have none: an empty horn. */
@@ -323,9 +337,9 @@ export interface Pull {
 }
 
 /** A brand-new save: no hero yet, only the two starter packs to pick from (`pickStarter`). */
-// (FIRST-HOUR 2: a new save starts with Auto spells on, the director's call: the king's spells decide the first army, and a new player
-// who never casts one meets a wall. A save made before has no `spellAuto` key and keeps what it had, `spellAutoSaved`.)
-export const newMeta = (seed: number): Meta => ({ spellAuto: true, slotsTold: 1, seed, crowns: 0, stones: 0, unlocked: [], party: [], starter: { packs: starterPacks(), pick: null }, pulls: 0, sinceNew: 0, shards: {}, stars: {}, xp: {}, castle: newCastle(), chapel: false, spellbook: newLoadout(), bestStage: 1, tower: 0, daily: {}, bosses: [], armies: {}, armySeen: [], heroesSeen: [], opened: [], achievements: [], claimed: [], stash: [], ranked: {}, gearV: GEAR_V });
+// (KING-FIRST 6: no Auto spells: FIRST-HOUR 2's "a new save starts with Auto spells on" went with hand casting; the free Basics and four
+// mana at the start give a new player something to cast at once, and the first steps teach it)
+export const newMeta = (seed: number): Meta => ({ slotsTold: 1, king: { xp: 0, told: 1, owned: [], quests: true }, lecternGone: true, seed, crowns: 0, stones: 0, unlocked: [], party: [], starter: { packs: starterPacks(), pick: null }, pulls: 0, sinceNew: 0, shards: {}, stars: {}, xp: {}, castle: newCastle(), chapel: false, spellbook: newLoadout(), bestStage: 1, tower: 0, daily: {}, bosses: [], armies: {}, armySeen: [], heroesSeen: [], opened: [], achievements: [], claimed: [], stash: [], ranked: {}, gearV: GEAR_V });
 
 /** A save past the pick with the old starting five unlocked and in the party: what the saves from before the pick have, and what the tests and tools play with. */
 export function startedMeta(seed: number): Meta {
@@ -552,6 +566,9 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       if (m.chapel) m.castle.chapel = Math.max(1, m.castle.chapel ?? 0);
       else if ((m.castle.chapel ?? 0) > 0) m.chapel = true;
       m.works = readWorks(m.works);
+      // (KEEP-MAP: the map read, and every building that stands given a plot: an old castle is laid out once, `settleKeep`)
+      m.keep = readKeep(m.keep);
+      settleKeep(m);
       // (saves from before shards have none)
       const shards: Record<string, number> = {};
       if (m.shards && typeof m.shards === 'object') for (const [k, n] of Object.entries(m.shards)) if (ALL_HEROES.includes(k) && typeof n === 'number') shards[k] = n | 0;
@@ -685,8 +702,18 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       // (PAUSE-TIPS: saves from before the tutorials have seen none, and are settled on their first load: `settleTutorials`)
       if (Array.isArray(m.tutorials)) m.tutorials = m.tutorials.filter((x) => typeof x === 'string');
       else delete m.tutorials;
+      // (FIRST-STEPS: a stored record that is not one is dropped, and settled afresh on load: `settleFirstSteps`)
+      const fs = m.firstSteps as unknown;
+      if (fs && typeof fs === 'object' && Array.isArray((fs as { done?: unknown }).done)) m.firstSteps = { ...(fs as NonNullable<Meta['firstSteps']>), done: (fs as { done: unknown[] }).done.filter((x): x is string => typeof x === 'string') };
+      else delete m.firstSteps;
       // (SPELL-SLOTS: a save from before the slots is not told of the slots it already holds; a new save's first is never told)
       m.slotsTold = Math.max(1, Math.min(4, typeof m.slotsTold === 'number' ? Math.floor(m.slotsTold) : spellSlots(m)));
+      // (KING-FIRST: the Spell Lectern retired; a save whose Mage Tower had opened it is paid back once, `lectern.ts`; told by the page)
+      const lectern = settleLecternGone(m as Meta);
+      if (lectern) m.lecternPaid = lectern;
+      // (KING-FIRST 2: the king's level; a save from before it is granted its due from its progress, up to level 20, once and told at once)
+      m.king = readKing(m.king);
+      if (!m.king) grantOldKing(m);
       // (saves from before the quests have none: nothing begun, and the day's offers are drawn when the page next looks)
       m.quests = readQuests(m.quests);
       if (!m.quests) delete m.quests;

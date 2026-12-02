@@ -20,7 +20,7 @@ import { hpShare } from './sim/health';
 import { sheetInfo } from './render/sheets';
 import { shrinkRig, type Small } from './render/smallRig';
 import { play } from './render/sound';
-import { settings } from './settings';
+import { saverOn } from './settings';
 import { sanctuary, worldPicture } from './sanctuaryArt';
 import { dungeonIcon } from './calMap';
 import portalUrl from './art/calmap-dungeon/arrival-portal.webp';
@@ -28,6 +28,7 @@ import swirlUrl from './art/calmap/portal.png';
 import mistUrl from './art/calmap/nebula_2.png';
 import sparkUrl from './art/fx/vfx/sparkle_white.png';
 import goldUrl from './art/fx/vfx/sparkle_light.png';
+import { loopFps } from './coolRules';
 import {
   cardRise, coverPoint, easeInOut, exitIndex, fadeAt, homeIndex, isReturn, nearestTurn, PARALLAX, riftSpot, roomPan, SPOTS,
   walkInFrame, walkInPlan, walkOutFrame, walkOutTotal, WALK_IN, type Entered, type WalkInPlan,
@@ -227,9 +228,10 @@ export class SanctuaryView {
     const now = clock();
     this.frame = requestAnimationFrame(this.tick);
     if (document.hidden) return;
-    const calm = reduced(), saver = settings().saver;
+    const calm = reduced(), saver = saverOn();
     // (between the moves the room runs slower: 30 frames a second, 20 on battery saver, 10 with reduced motion)
-    const gap = this.cine || this.turnMs ? 0 : calm ? 95 : saver ? 48 : 31;
+    // (COOL-RUN: its moves at 60 a second at the most, never the screen's 120; 30 on the battery saver)
+    const gap = this.cine || this.turnMs ? 1000 / loopFps(saver) - 1.5 : calm ? 95 : saver ? 48 : 31;
     if (now - this.drawn < gap) return;
     const dt = Math.max(0, Math.min(100, this.last ? now - this.last : 16));this.last = now;this.drawn = now;
     this.measure();

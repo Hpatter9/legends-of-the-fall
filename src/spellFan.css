@@ -1,0 +1,94 @@
+/* THUMB-HUD (docs/notes/thumb-hud.md): the king's spell button low in the fight's bottom-left corner (the War Horn's mirror, on the
+   panel's top edge), its mana ring and number, its glow when a spell is ready; the fan of spell nodes that bursts out of it, each with its
+   icon, its cost and its cooldown, greyed when it cannot be paid (KING-FIRST 6: no Auto spells switch; the spells are cast by hand). The
+   painted pieces are the game's own: the spellbook tab's medallion, the gold, lit and bronze orbs, the cross. */
+
+#spellFan { position: absolute; z-index: 3; left: 8px; bottom: calc(100% + 10px); width: 60px; height: 60px; display: none; }
+body[data-phase='fight'] #spellFan:not([hidden]) { display: block; }
+body.inDuel #spellFan, body.inDuel .sfNodes { visibility: hidden; }
+
+#spellBtn { position: relative; width: 60px; height: 60px; min-width: 0; min-height: 0; padding: 0; border: 0; border-image: none; border-radius: 50%;
+  background: none; box-shadow: none; touch-action: none; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 2px 4px #000c); }
+#spellBtn .sfArt { position: absolute; inset: 5px; border-radius: 50%; background: url(ui/buttons/tab-spells.webp) center / contain no-repeat; }
+#spellBtn.ready .sfArt, #spellBtn.opened .sfArt { background-image: url(ui/buttons/tab-spells-lit.webp); }
+/* (the mana as a ring round the medallion, filling clockwise from the top) */
+#spellBtn .sfRing { position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(#6fd2ff calc(var(--mana, 0) * 360deg), rgb(12 18 30 / 0.85) 0);
+  -webkit-mask: radial-gradient(circle, transparent 25px, #000 25.5px, #000 29.5px, transparent 30px);
+  mask: radial-gradient(circle, transparent 25px, #000 25.5px, #000 29.5px, transparent 30px); }
+#spellBtn .sfMana { position: absolute; right: -4px; bottom: -3px; min-width: 18px; padding: 0 3px; box-sizing: border-box; border-radius: 9px;
+  font: 400 12px/16px 'Pixelify Sans', var(--body); color: #fff; text-align: center; background: linear-gradient(#4a8fe0, #23539c); border: 1px solid #0b1424; }
+/* (a spell is ready: the medallion lit and a gold ring breathing round it) */
+#spellBtn.ready::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; background: url(ui/buttons/ready-ring.webp) center / contain no-repeat;
+  filter: drop-shadow(0 0 6px #ffd56b); animation: sfReady 1.3s ease-in-out infinite; pointer-events: none; }
+@keyframes sfReady { 50% { opacity: 0.45; transform: scale(1.06); } }
+/* (a spell waits for its tile: the cross over the medallion says a tap here puts it back) */
+#spellBtn .sfX { position: absolute; inset: 14px; display: none; background: url(ui/buttons/g-cross.webp) center / contain no-repeat; filter: drop-shadow(0 0 4px #000); }
+#spellBtn.aiming .sfX { display: block; }
+#spellBtn.aiming .sfArt { filter: brightness(0.55) saturate(0.6); }
+#spellBtn:active { transform: scale(0.94); }
+#spellBtn:focus-visible { outline: 2px solid #f4deb0; outline-offset: 3px; }
+
+/* (the line beside the button while a spell is chosen: what to do, and how to put it back) */
+#spellFan #spellHint { position: absolute; left: calc(100% + 8px); bottom: 0; max-width: calc(100vw - 160px); padding: 2px 6px; box-sizing: border-box;
+  font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f1e6c8;
+  background: rgb(var(--black-rgb, 0 0 0) / 0.85); border: 1px solid #a28a58; border-radius: 3px; pointer-events: none; }
+#spellFan #spellHint:empty { display: none; }
+
+/* ---- the fan ---- */
+.sfNodes { position: fixed; inset: 0; z-index: 15; pointer-events: none; }
+.sfNodes[hidden] { display: none; }
+.sfNode { position: fixed; width: 50px; height: 50px; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-image: none; border-radius: 50%;
+  display: grid; place-items: center; pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent;
+  background: url(ui/buttons/orb-gold.webp) center / 100% 100% no-repeat, url(ui/combat-orb.png) center / 84% 84% no-repeat;
+  box-shadow: none; filter: drop-shadow(0 3px 4px #000c);
+  transform: translate(calc(-50% + var(--fx, 0px)), calc(-50% + var(--fy, 0px))) scale(0.3); opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.2, 1.5, 0.4, 1) var(--delay, 0ms), opacity 0.16s ease-out var(--delay, 0ms); }
+.sfNodes.out .sfNode { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+.sfNode .spIcon { zoom: 0.6; margin: 0; filter: drop-shadow(0 0 5px var(--spell-light, #ffe2a0)); position: relative; }
+.sfNode[data-id='meteor'], .sfNode[data-id='starfall'] { --spell-light: #ff934d; }
+.sfNode[data-id='heal'], .sfNode[data-id='rally'] { --spell-light: #86e8a0; }
+.sfNode[data-id='frost'], .sfNode[data-id='deepfreeze'], .sfNode[data-id='haste'] { --spell-light: #88dbff; }
+/* (the cooldown: a dark wedge over the orb that shrinks as it comes back) */
+.sfNode .sfCool { position: absolute; inset: 4px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(rgb(6 8 14 / 0.72) calc(var(--cd, 0) * 360deg), transparent 0); }
+.sfNode .sfCost { position: absolute; right: -3px; bottom: -3px; min-width: 15px; padding: 0 2px; font: 400 12px/14px 'Pixelify Sans', var(--body); font-style: normal;
+  color: #fff; text-align: center; background: linear-gradient(#4a8fe0, #23539c); border: 1px solid #0b1424; border-radius: 3px; }
+.sfNode .sfName { position: absolute; left: 50%; bottom: calc(100% + 3px); translate: -50% 0; display: none; padding: 1px 5px; border-radius: 3px; white-space: nowrap;
+  font: 400 12px/14px var(--body); color: #fff1c8; background: rgb(12 9 5 / 0.9); border: 1px solid #a28a58; }
+.sfNode.hot .sfName, .sfNode.armed .sfName { display: block; }
+.sfNode.dim { background: url(ui/buttons/orb-bronze.webp) center / 100% 100% no-repeat, url(ui/combat-orb.png) center / 84% 84% no-repeat; }
+.sfNode.dim .spIcon { filter: grayscale(0.85) brightness(0.65); }
+.sfNode.dim .sfCost { background: #4a4a50; color: #c8c8c8; }
+.sfNode.armed, .sfNode.hot { background: url(ui/buttons/orb-lit.webp) center / 100% 100% no-repeat, url(ui/combat-orb.png) center / 84% 84% no-repeat;
+  filter: drop-shadow(0 0 8px #f5cf6a); }
+.sfNodes.out .sfNode.hot { transform: translate(-50%, -50%) scale(1.14); }
+.sfNode:focus-visible { outline: 2px solid #f4deb0; outline-offset: 2px; }
+/* (a spell chosen: every node steps back, so the whole board is clear to tap; the button's cross and the line beside it
+   name the spell and put it back) */
+.sfNodes.aiming .sfNode { opacity: 0 !important; pointer-events: none; }
+
+/* (the flourish: a ring of gold light thrown off the button as the fan bursts) */
+.sfNodes::before { content: ''; position: fixed; left: var(--bx, -99px); top: var(--by, -99px); width: var(--bs, 60px); height: var(--bs, 60px); border-radius: 50%;
+  translate: -50% -50%; border: 3px solid #ffe08a; box-shadow: 0 0 14px #ffcf5a, inset 0 0 10px #ffcf5a; opacity: 0; pointer-events: none; }
+.sfNodes.out::before { animation: sfBurst 0.42s ease-out 1; }
+@keyframes sfBurst { 0% { opacity: 0.95; scale: 0.8; } 100% { opacity: 0; scale: 3.4; } }
+
+/* (the spell dragged out over the board rides over the finger) */
+.sfGhost { position: fixed; z-index: 20; pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 0 8px #ffd56b); }
+.sfGhost[hidden] { display: none; }
+.sfGhost .spIcon { zoom: 0.6; }
+
+/* (the skill banners stack at the left edge above the hero rows: beside the button while it shows, not under it) */
+body.spellFanOn[data-phase='fight']:not(.inDuel) .fhCutStack { left: 76px; }
+
+/* (reduced motion: no burst and no flourish; the nodes simply appear, and the ready ring stays still) */
+.sfNodes.still .sfNode { transition: none; }
+.sfNodes.still::before { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sfNode { transition: none; }
+  .sfNodes::before { display: none; }
+  #spellBtn.ready::after { animation: none; }
+}
+/* (a spell carried out onto the board by a drag: every node steps back, the spell rides over the finger, and only the button is a way back) */
+.sfNodes.carried .sfNode { opacity: 0 !important; pointer-events: none; }

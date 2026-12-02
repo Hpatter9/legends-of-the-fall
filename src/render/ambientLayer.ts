@@ -5,13 +5,15 @@
 //
 // Every layer shares one loop, which runs only while a layer is on the screen and the page is in sight: a layer scrolled away,
 // on a page that is shut, or in a hidden tab costs nothing. With reduced motion asked for, a layer is drawn once, its lights lit at
-// rest, and nothing moves; on a battery saver it draws at most thirty frames a second, with half the particles.
+// rest, and nothing moves; on a battery saver it draws at most thirty frames a second, with half the particles. A layer made `still`
+// (HEROES-STILL) is always drawn as with reduced motion: once, at rest.
 
 import { motionPlan, placeIn, type Fit, type MotionPlan } from './ambient';
 import { LifePainter, type Place } from './ambientPaint';
 import type { SceneLife } from './ambientScenes';
 import { loadImage } from './loadImage';
-import { onSettings, settings } from '../settings';
+import { onSettings, saverOn } from '../settings';
+import { FrameGate } from '../coolRules';
 
 export type { Fit };
 
@@ -20,7 +22,7 @@ const layers = new Set<AmbientLayer>();
 let raf = 0;
 /** While every layer on the screen is on a hidden page, the loop only looks again a few times a second. */
 let idle = 0;
-let last = 0;
+const gate = new FrameGate();
 let saver = false;
 let hooked = false;
 /** Listen to the settings, the device and the page (once, when the first layer is made: the settings module may still be loading
@@ -28,9 +30,9 @@ let hooked = false;
 function hook(): void {
   if (hooked) return;
   hooked = true;
-  saver = settings().saver;
-  onSettings((s) => {
-    saver = s.saver;
+  saver = saverOn();
+  onSettings(() => {
+    saver = saverOn();
     wake();
   });
   reducedQuery?.addEventListener?.('change', () => {
@@ -45,7 +47,7 @@ const plan = (): MotionPlan => motionPlan({ reduced: !!reducedQuery?.matches, sa
 /** Start the shared loop if a layer is showing and things may move; it stops itself when none is. */
 function wake(): void {
   if (raf || idle || !plan().run || ![...layers].some((l) => l.showing)) return;
-  last = 0;
+  gate.reset();
   raf = requestAnimationFrame(tick);
 }
 function tick(now: number): void {
@@ -62,8 +64,7 @@ function tick(now: number): void {
     return;
   }
   raf = requestAnimationFrame(tick);
-  if (last && now - last < p.gap) return;
-  last = now;
+  if (!gate.pass(now, p.fps)) return;
   for (const l of live) l.paint(now / 1000, p);
 }
 
@@ -90,7 +91,7 @@ export class AmbientLayer {
     this.inView = e.some((x) => x.isIntersecting);
     this.placed ||= this.root.isConnected;
     if (this.placed && !this.root.isConnected) return this.dispose();
-    this.showing = this.inView && !!this.place;
+    this.showing = !this.still && this.inView && !!this.place;
     if (this.inView) this.paintStill();
     wake();
   });
@@ -101,6 +102,9 @@ export class AmbientLayer {
     url: string,
     private fit: Fit = { fit: 'fill' },
     cls = '',
+    /** HEROES-STILL: a layer that never moves: its light is painted at rest, as with reduced motion, and it never joins the loop (the
+     *  Heroes tab's tavern: the owner, "the heroes overview screens don't need a moving animation behind the art"). */
+    private readonly still = false,
   ) {
     hook();
     // (layers whose cards have been thrown away go now)
@@ -161,7 +165,7 @@ export class AmbientLayer {
     this.place = placeIn(this.base.width, this.base.height, im.naturalWidth, im.naturalHeight, this.fit);
     this.painter.layout(im, im.naturalWidth, im.naturalHeight, this.place);
     this.lit.layout(im, im.naturalWidth, im.naturalHeight, placeIn(w, h, im.naturalWidth, im.naturalHeight, this.fit));
-    this.showing = this.inView;
+    this.showing = !this.still && this.inView;
     this.paintStill();
     wake();
   }
@@ -187,6 +191,6 @@ export class AmbientLayer {
    *  reduced motion. */
   paintStill(): void {
     const p = plan();
-    this.paint(performance.now() / 1000, p.run ? p : { ...p, run: false });
+    this.paint(performance.now() / 1000, p.run && !this.still ? p : { ...p, run: false });
   }
 }

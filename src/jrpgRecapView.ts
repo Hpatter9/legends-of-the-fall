@@ -14,6 +14,8 @@ import { heroName } from './sim/heroNames';
 import { play } from './render/sound';
 import { reducedMotion } from './reviveView';
 import { signed } from './sim/statLines';
+import { FPS, FrameGate } from './coolRules';
+import { iconEl } from './sweepIcons';
 
 /** One hero's row. */
 export interface JrHero {
@@ -223,7 +225,7 @@ export function playResults(parts: { head: HTMLElement; body: HTMLElement }, d: 
   if (d.mvp) {
     const box = el('div', 'jrMvp jrIn');
     const face = el('div', 'jrMvpFace');
-    face.append(d.mvp.face, el('em', 'jrCrown', '♛'));
+    face.append(d.mvp.face, iconEl('em', 'jrCrown', '♛'));
     const words = el('div');
     words.append(el('small', '', 'MVP of the fight'), el('b', '', d.mvp.name), el('p', '', d.mvp.line));
     box.append(face, words);
@@ -422,9 +424,11 @@ export function playResults(parts: { head: HTMLElement; body: HTMLElement }, d: 
     }
   };
 
-  const frame = (): void => {
+  // (COOL-RUN: 60 frames a second at the most, never the screen's 120: `coolRules.ts`)
+  const gate = new FrameGate();
+  const frame = (now: number): void => {
     raf = 0;
-    render(performance.now() - t0);
+    if (gate.pass(now, FPS.full)) render(performance.now() - t0);
     if (!over) raf = requestAnimationFrame(frame);
   };
   const finish = (): boolean => {

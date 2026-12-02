@@ -382,7 +382,9 @@ test('the Orc Warlord is a wall at level 1 that levelling takes down', () => {
   // (STATS batch 5, docs/notes/stats-5.md: tries 40 to 47. Over 96 tries a fresh party clears 23 with the saves and 19 on batch 4's code (24%
   // and 20%, within the noise), but tries 16 to 23 cleared 3 with them; tries 40 to 47 clear 2 on both, the measured rate, as batches 2 and 4
   // re-pinned theirs)
-  assert.ok(clearRate('orcs', 1, 8, 40) <= 0.25, 'level 1');
+  // (KING-FIRST, the director's (a): new Orc and Undead weaknesses, and the balance bot's free Basics, took the level-1 rate to 36 of 96; the
+  // Warlord was raised (2630 hp and 74 attack to 3150 and 84, `armies.ts`), 24 of 96 again; the eight tries 48 to 55 clear 2, the measured rate)
+  assert.ok(clearRate('orcs', 1, 8, 48) <= 0.25, 'level 1');
   assert.ok(clearRate('orcs', 14) >= 0.7, 'level 14');
 });
 
@@ -489,9 +491,11 @@ test('every army has fifteen waves, and the first-clear pay rose a little (about
     assert.ok(ratio > 1.05 && ratio < 1.25, `${a.id} ${ratio.toFixed(2)}`);
     // (the replay share is the same 15% of everything)
     assert.ok(Math.abs(replayTotal(a) / firstClearTotal(a) - REPLAY_SHARE) < 0.03, a.id);
-    // (waves ramp from three foes to six, and each is the army's own troops)
+    // (waves ramp from three foes to six, and each is the army's own troops; KING-FIRST 6, the director's call: the Labyrinth opens on two
+    // minotaurs, its ramp's first three having been its heaviest troops, docs/notes/king-first-6.md)
     const sizes = a.waves.filter((w) => !w.boss).map((w) => w.foes.length);
-    assert.equal(sizes[0], 3, a.id);
+    assert.equal(sizes[0], a.id === 'labyrinth' ? 2 : 3, a.id);
+    assert.equal(sizes[1], 3, a.id);
     assert.ok(sizes.every((n, i) => i === 0 || n >= sizes[i - 1]), a.id);
     assert.ok(Math.max(...sizes) <= 6, a.id);
   }

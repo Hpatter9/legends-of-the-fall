@@ -53,7 +53,8 @@ test('the quests: unique ids, each with a giver, words, a goal of at least one a
     assert.ok(q.title && q.text && q.offer.length && q.done.length && q.going, q.id);
     assert.ok(q.goal.n >= 1, q.id);
     // (SECRET-HEROES: a hero quest's last part pays a hero)
-    assert.ok(q.reward.crowns || q.reward.stones || q.reward.chest || q.reward.ores || q.reward.hero, q.id);
+    // (KING-FIRST 7: a king's quest's last part pays its king)
+    assert.ok(q.reward.crowns || q.reward.stones || q.reward.chest || q.reward.ores || q.reward.hero || q.reward.king, q.id);
   }
 });
 

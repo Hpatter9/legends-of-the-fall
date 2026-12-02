@@ -61,7 +61,8 @@ describe('the deploy camera set down on the board (FIRST-FIVE)', () => {
   const board = deployBox(all(14, 18))!;
   const v = deployView(near, 377, 442, 0.58, 0.47, 6.8);
   const f = deployFit(v, near, board, 377, 442, 0.58, 0.47);
-  it('stands a little further back than an exact fit, never out of the close view', () => {
+  // (BIGGER-BOARD: the comfort is 1 now, so the view is the exact fit; it is never closer than that, nor out of the close view)
+  it('stands no closer than an exact fit, never out of the close view', () => {
     assert.ok(f.zoom <= v.zoom && f.zoom >= Math.min(1, v.zoom), `${f.zoom} from ${v.zoom}`);
     assert.ok(f.zoom >= v.zoom * DEPLOY_COMFORT - 1e-9);
   });

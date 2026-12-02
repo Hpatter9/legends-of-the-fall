@@ -20,37 +20,36 @@ test('every hero is in exactly one class, and each class has heroes to offer', (
   for (const c of Object.keys(CLASS_NAMES)) assert.ok(ALL_HEROES.some((k) => CLASS_OF[k] === c), c);
 });
 
-test('every new save is offered the same two fixed packs', () => {
-  assert.equal(STARTER_PACKS, 2);
+// (KING-FIRST 4, the owner's new requirement, docs/notes/king-first-4.md: three groups of set heroes, each three of one family, in place of the
+// two fixed packs of simple heroes; these tests were changed to match. test/king-first-4.test.ts checks each group's family.)
+test('every new save is offered the same three fixed groups', () => {
+  assert.equal(STARTER_PACKS, 3);
   for (const seed of [1, 7, 4242, 99999]) assert.deepEqual(newMeta(seed).starter, { packs: starterPacks(), pick: null });
   assert.deepEqual(starterPacks(), FIXED_PACKS.map((p) => [...p.heroes]));
   // (a fresh copy each time: a save's packs are its own)
   assert.notEqual(starterPacks()[0], starterPacks()[0]);
 });
 
-test('two packs of three simple heroes, all different: a front-liner, a striker and a back-liner each, with a name and a line', () => {
+test('three groups of three different heroes, none in two groups, each with a name, a line and a back-liner of its own class', () => {
   assert.equal(new Set(FIXED_PACKS.map((p) => p.id)).size, STARTER_PACKS);
   const all = FIXED_PACKS.flatMap((p) => p.heroes);
-  assert.equal(new Set(all).size, STARTER_PACKS * PACK_SIZE, 'no hero is in two packs');
+  assert.equal(new Set(all).size, STARTER_PACKS * PACK_SIZE, 'no hero is in two groups');
   for (const pack of FIXED_PACKS) {
     assert.equal(pack.heroes.length, PACK_SIZE);
     assert.ok(pack.name && pack.line, pack.id);
-    const [front, striker, back] = pack.heroes.map((k) => CLASS_OF[k]);
-    assert.equal(front, 'front');
-    assert.equal(striker, 'striker');
-    assert.ok(['shooter', 'caster', 'support'].includes(back), `${pack.id}: ${back}`);
+    // (the one at the front stands at the front; the last stands behind: a shooter, a caster or a support)
+    assert.equal(CLASS_OF[pack.heroes[0]] === 'front' || CLASS_OF[pack.heroes[0]] === 'striker', true, pack.id);
+    // (KING-FIRST 7, the owner's families: the Knightly have no one who fights from the back, so their last is the banner they rally to)
+    if (pack.id === 'knightly') assert.equal(pack.heroes[2], 'banneret');
+    else assert.ok(['shooter', 'caster', 'support'].includes(CLASS_OF[pack.heroes[2]]), `${pack.id}: ${CLASS_OF[pack.heroes[2]]}`);
     assert.equal(packNamed([...pack.heroes].reverse()), pack);
   }
-  // (the packs fight differently: their back-liners are of different classes)
-  assert.notEqual(CLASS_OF[FIXED_PACKS[0].heroes[2]], CLASS_OF[FIXED_PACKS[1].heroes[2]]);
+  // (the groups fight differently: their back-liners are of different classes)
+  assert.equal(new Set(FIXED_PACKS.map((p) => CLASS_OF[p.heroes[2]])).size, 3);
 });
 
-test('the packs offer only plain classic heroes that can be pulled, none earned by content', () => {
-  const simple = ['knight', 'peasant', 'paladin', 'samurai', 'kunoichi', 'mercenary', 'barbarian', 'archer', 'ranger', 'wizard', 'cleric'];
-  for (const k of FIXED_PACKS.flatMap((p) => p.heroes)) {
-    assert.ok(PULL_HEROES.includes(k), k);
-    assert.ok(simple.includes(k), `${k} is a plain classic hero`);
-  }
+test('the groups offer only heroes that can be pulled, none earned by content', () => {
+  for (const k of FIXED_PACKS.flatMap((p) => p.heroes)) assert.ok(PULL_HEROES.includes(k), k);
 });
 
 test('a brand-new save waits for the pick, with no hero and no party', () => {
@@ -59,7 +58,7 @@ test('a brand-new save waits for the pick, with no hero and no party', () => {
   assert.deepEqual(m.unlocked, []);
   assert.deepEqual(m.party, []);
   assert.equal(partySlots(m), 0);
-  assert.equal(m.starter!.packs.length, 2);
+  assert.equal(m.starter!.packs.length, 3);
 });
 
 test('the pick unlocks exactly the three heroes of the pack and makes them the party', () => {
@@ -78,7 +77,7 @@ test('the pick unlocks exactly the three heroes of the pack and makes them the p
 
 test('the pick is made once; a bad pack changes nothing', () => {
   const m = newMeta(8);
-  assert.equal(pickStarter(m, 2), false);
+  assert.equal(pickStarter(m, 3), false);
   assert.equal(pickStarter(m, -1), false);
   assert.ok(needsStarter(m));
   assert.ok(pickStarter(m, 1));
@@ -138,9 +137,9 @@ test('a damaged starter record is mended: one still waiting gets the fixed packs
   assert.equal(picked.pick, STARTER_PACKS - 1);
 });
 
-test('old saves from the three seeded packs: one mid-pick moves to the two fixed packs, one that picked keeps its pack and heroes', () => {
+test('old saves from the three seeded packs: one mid-pick moves to the three fixed groups, one that picked keeps its pack and heroes', () => {
   const old = [['paladin', 'barbarian', 'ranger'], ['knight', 'ninjaMonk', 'warlock'], ['mummy', 'lancer', 'priestess']];
-  // (mid-pick: the old three packs are dropped for the fixed two, and the pick works)
+  // (mid-pick: the old three packs are dropped for the fixed three, and the pick works)
   const s1 = store();
   const mid = newMeta(4);
   mid.starter = { packs: old.map((p) => [...p]), pick: null };

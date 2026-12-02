@@ -9,7 +9,7 @@ import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
 import type { Battle, BattleEvent } from '../sim/battle';
 import { LAVA_LANDS, tileAt, type Board } from '../sim/board';
 import type { Weather } from '../sim/weather';
-import { settings } from '../settings';
+import { saverOn } from '../settings';
 import { at, TH, TW } from './iso';
 import { flicker } from './ambient';
 import type { BoardView } from './boardView';
@@ -28,7 +28,7 @@ import LIFE from '../art/living-fields/life.json';
 /** The painted creatures (`art-source/land-identity/life.png`, cut by `tools/living-fields/import-art.py life`): each kind's eight frames,
  *  four at rest and four fleeing. Empty until the sheet is painted: birds are the road's own pecking birds, a butterfly, a firefly and a
  *  fish are drawn here, and a rabbit or a frog is not shown at all. */
-const cells = LIFE as Record<string, [number, number, number, number, number, number]>;
+const cells = LIFE as unknown as Record<string, [number, number, number, number, number, number]>;
 let lifeSheet: Texture | null = null;
 export async function loadLifeArt(): Promise<void> {
   if (!Object.keys(cells).length || lifeSheet) return;
@@ -211,7 +211,7 @@ export class BoardLife {
     this.fought = false;
     this.board = b;
     if (!this.on || b.w * b.d > 400) return;
-    const saver = !!settings().saver;
+    const saver = !!saverOn();
     // the creatures
     for (const spot of critterSpots(b, weather, saver)) {
       const u = spot.i % b.w;
@@ -601,7 +601,7 @@ export class BoardLife {
     this.markRoots(b, where);
     this.stepBats(dt, b);
     this.stepSky(dt);
-    const saver = !!settings().saver;
+    const saver = !!saverOn();
     const calm = this.calm;
     this.clock += dt;
     const sec = this.clock / 1000;

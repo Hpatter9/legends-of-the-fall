@@ -28,7 +28,7 @@ import { questArmy, questBattleById } from './questBattles';
 import { musterArmy } from './muster';
 import { SWARM_HP, themeById, themeFx, themeGoalMet, type DailyTheme } from './dailyThemes';
 import { kindsOf } from './traits';
-import { bonusGold, foeAnswer, heroBoost, manaRate, moveRate, newCastle, type Castle } from './castle';
+import { bonusGold, foeAnswer, heroBoost, manaRate, moveRate, newCastle, towerMana, type Castle } from './castle';
 import { rankMult } from './meta';
 import { lastingBoost } from './levels';
 import { starGold } from './stars';
@@ -615,6 +615,8 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
     foes: { hp: base.foes!.hp! * foes * (ans?.hp ?? 1) * thin * march.foeHp, atk: base.foes!.atk! * foes * (ans?.atk ?? 1), speed: base.foes!.speed, prof: foeProfOf(run) },
     heroes: { hp: castle.hp! * (hp ?? 1) * (run.buff?.hp ?? 1), atk: castle.atk! * (atk ?? 1) * (run.buff?.atk ?? 1) },
     mana: manaRate(run.castle) * (mana ?? 1),
+    // (KING-FIRST 1: the Mage Tower's top levels start the fight with more mana; unset below level 5, so those fights play as before)
+    ...(towerMana(run.castle) ? { manaStart: towerMana(run.castle) } : {}),
     move: moveRate(run.castle) * (run.buff?.speed ?? 1),
     relics,
     ...(theme ? { twist: themeFx(theme), featured: theme.trait } : {}),

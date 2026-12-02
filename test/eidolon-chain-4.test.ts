@@ -8,7 +8,9 @@ import { recordOf } from '../src/sim/armies';
 import { loadMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { settleRun } from '../src/sim/modes';
 import { finish, startStage } from '../src/sim/run';
-import { FIXED_PACKS } from '../src/sim/starter';
+import { FIXED_PACKS, FORMER_PACKS, STARTER_HEROES } from '../src/sim/starter';
+// (KING-FIRST 4: the saves these name took one of the two former packs, still held by old saves (`FORMER_PACKS`); a chain's battle casts from
+// them and from the three groups now offered (`FIXED_PACKS`): docs/notes/king-first-art.md)
 import { bindEidolon, boundOf, chosenOf } from '../src/sim/warHorn';
 import { castOf, CHAIN_BATTLES, QUEST_BATTLES, questBattleById } from '../src/sim/questBattles';
 import { canFightBattle, startQuestBattle } from '../src/sim/questRun';
@@ -32,11 +34,11 @@ import { summon } from '../src/sim/run';
 const clear = (m: Meta, ...ids: string[]) => ids.forEach((id) => (m.armies[id] = { ...recordOf(m, id), clears: 1 }));
 const packSave = (seed: number, pack: 0 | 1): Meta => {
   const m = startedMeta(seed);
-  m.unlocked = [...FIXED_PACKS[pack].heroes];
+  m.unlocked = [...FORMER_PACKS[pack].heroes];
   m.party = [...m.unlocked];
   return m;
 };
-const STARTERS = FIXED_PACKS.flatMap((p) => p.heroes);
+const STARTERS = STARTER_HEROES;
 const voltara = chainById('voltara')!;
 const win = (army: string, more: Partial<QuestFight> = {}): QuestFight => ({ won: true, waves: 1, boss: false, heroes: ['knight'], flawless: true, kills: [], dailyCleared: false, mode: 'army', army, spells: [], ...more });
 const bossWin = (army: string, boss: string, more: Partial<QuestFight> = {}): QuestFight => win(army, { boss: true, kills: [boss], bosses: [boss], ...more });
@@ -102,6 +104,8 @@ test('the battle: The Copper Works is its own chain battle, cast from either sta
   assert.ok(CHAIN_BATTLES.includes(qb) && !QUEST_BATTLES.includes(qb));
   assert.equal(qb.boss?.name, 'The Mint-Warden');
   for (const slot of qb.cast) for (const k of [...slot.heroes, ...(slot.standIns ?? [])]) assert.ok(STARTERS.includes(k), k);
+  // (and every group offered now can fill each slot)
+  for (const slot of qb.cast) for (const p of FIXED_PACKS) assert.ok(p.heroes.some((k) => [...slot.heroes, ...(slot.standIns ?? [])].includes(k)), p.id);
   for (const pack of [0, 1] as const) assert.ok(castOf(packSave(1, pack), qb), `pack ${pack}`);
   assert.ok(qb.before(['knight']).shots.length >= 3 && qb.after(['knight']).shots.length >= 1);
 });

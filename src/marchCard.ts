@@ -13,25 +13,21 @@ import { SIGNATURES } from './sim/bossAttacks';
 import { bossName, cluesOf, WEAKNESS } from './sim/weakness';
 import type { Meta } from './sim/meta';
 import { roomOpen } from './sim/rooms';
-import { spareChoices } from './sim/lectern';
-import { castList } from './sim/schools';
 import { SPELLS, type SpellId } from './sim/spells';
 import { UNITS } from './sim/units';
-import { menuFoot, menuNote, menuPick, menuSection, menuChoice, menuWell, ornateMenu } from './ornateMenu';
+import { menuFoot, menuNote, menuPick, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { VIGILS, VIGIL_IDS, type VigilId } from './sim/chapelRooms';
 
 
 /** Whether the card has anything to choose: some modifier other than the plain march is open. */
 export function marchChoice(meta: Meta, army: string, tier: number): boolean {
-  return vigilOpen(meta) || spares(meta).length > 0 || roomOpen(meta.castle, 'mastersMark') || roadsOf(meta, army).length > 0 || MARCHES.some((d) => d.id !== 'plain' && marchOpen(meta, army, tier, d.id).open);
+  return vigilOpen(meta) || roomOpen(meta.castle, 'mastersMark') || roadsOf(meta, army).length > 0 || MARCHES.some((d) => d.id !== 'plain' && marchOpen(meta, army, tier, d.id).open);
 }
 /** The Watchtower's Far Sight: the army's roads, one a land. */
 const roadsOf = (meta: Meta, army: string): Area[] => {
   const a = armyById(army);
   return a ? routesOf(landsOf(a), meta.castle) : [];
 };
-/** The Mage Tower's Spell Lectern: the spells the run could carry spare. */
-const spares = (meta: Meta): SpellId[] => (roomOpen(meta.castle, 'spellLectern') ? spareChoices(meta.spellbook) : []);
 /** The Chapel's Vigil is chosen on the card too, once its room stands. */
 const vigilOpen = (meta: Meta): boolean => roomOpen(meta.castle, 'vigil', meta.chapel);
 
@@ -50,7 +46,6 @@ export function defaultPicks(meta: Meta, army: string, party: readonly string[])
     chosen: 'plain',
     vigil: vigilOpen(meta) ? 'shielded' : undefined,
     road: roadsOf(meta, army)[0],
-    spare: spares(meta)[0],
     marked: roomOpen(meta.castle, 'mastersMark') ? party[0] : undefined,
   };
 }
@@ -114,9 +109,7 @@ export function openMarchOrders(meta: Meta, army: string, tier: number, seed: nu
   // (the Watchtower's Far Sight: the road the army is met on, one a land)
   const roads = roadsOf(meta, army);
   if (roads.length) menuPick(menuSection(body, 'The road', 'Far Sight', 2), roads, p.road, (land) => ({ title: `By the ${AREA_NAMES[land]}`, lines: ['Every wave is fought on this land.'] }), (land) => (p.road = land));
-  // (the Mage Tower's Spell Lectern: a spare spell to swap in at the camp after the mid-boss)
-  const spareList = spares(meta).slice(0, 6);
-  if (spareList.length) menuPick(menuSection(body, 'The Spell Lectern', 'a spare spell for the camp after the mid-boss'), spareList, p.spare, (id) => ({ title: SPELLS[id].name }), (id) => (p.spare = id));
+  // (KING-FIRST: the Mage Tower's Spell Lectern was retired, its room refunded once: `lectern.ts`; spells are swapped freely out of a fight)
   // (the Smithy's Master's Mark: one hero whose gear does not wear this run, from the party being picked)
   if (roomOpen(meta.castle, 'mastersMark') && party.length) {
     if (!p.marked || !party.includes(p.marked)) p.marked = party[0];
@@ -132,24 +125,6 @@ export function openMarchOrders(meta: Meta, army: string, tier: number, seed: nu
       },
     },
   });
-}
-
-/** The Spell Lectern at the camp after the mid-boss: swap the spare in for one equipped spell, or keep the loadout. */
-export function showLectern(meta: Meta, spare: SpellId, done: (out: SpellId | null) => void): void {
-  let picked = false;
-  const menu = ornateMenu({ id: 'marchOrders', eyebrow: 'The Mage Tower', title: 'The Spell Lectern', sub: `Swap ${SPELLS[spare].name} in for one of your spells, for the rest of the run and after.`, onClose: () => !picked && done(null) });
-  const grid = menuSection(menu.body, 'Out goes', 'tap the spell to give up', 2);
-  for (const id of castList(meta.spellbook))
-    menuChoice(grid, {
-      title: SPELLS[id].name,
-      lines: [`In: ${SPELLS[spare].name}`],
-      onPick: () => {
-        picked = true;
-        menu.close();
-        done(id);
-      },
-    });
-  menuFoot(menu, { back: { word: 'Keep the loadout' } });
 }
 
 /** The Smithy's Field Anvil at the camp after the mid-boss: mend the party's worn gear now, at the stall's price. */

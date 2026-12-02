@@ -60,7 +60,7 @@ const KEEP_CLEAR = [
   '#starter .omHead',
   '#starter .stPack',
   // (and, the director's rule, a hero's row or card on any list: the War Council's company and pool, the hero list, the codex)
-  '.ptSlot',
+  '#plStage',
   '.ptHeroPick',
   '#ptGrid > *',
   '.hsLine',
@@ -116,6 +116,8 @@ function keepClear(left: number, top: number, w: number, h: number): { left: num
 export function showQuip(at: Anchor, text: string, opts: { who?: string; goat?: boolean; hold?: number } = {}): void {
   const el = ensure();
   if (covered(at)) return;
+  // (FIRST-STEPS: a coach mark of the guided run is up: its line is the one to read, so a hero's line is let go)
+  if (document.getElementById('coachCard')) return;
   window.clearTimeout(hideTimer);
   window.clearTimeout(offTimer);
   el.replaceChildren();

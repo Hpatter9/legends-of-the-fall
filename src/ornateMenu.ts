@@ -6,6 +6,7 @@
 // here (`OM_CLASSES`; test/ui-standard.test.ts checks it, and that new dialogs are built with this).
 
 import { glyphWord } from './paintedButton';
+import { iconEl, iconText } from './sweepIcons';
 
 /** Every class this module puts on the page: each is styled in `ornateMenus.css` (section 24). */
 export const OM_CLASSES = ['omVeil', 'omSheet', 'omDrawer', 'omSide', 'om', 'omHead', 'omCrest', 'omEyebrow', 'omTitle', 'omSub', 'omRule', 'omBody', 'omSection', 'omSectionHead', 'omGrid', 'omChoice', 'omIco', 'omLine', 'omPay', 'omLock', 'omWell', 'omNote', 'omFoot', 'omBack', 'omPrimary'] as const;
@@ -67,7 +68,8 @@ export function ornateMenu(o: MenuOptions): OrnateMenu {
   head.append(el('span', 'omCrest'));
   if (o.eyebrow) head.append(el('small', 'omEyebrow', o.eyebrow));
   head.append(el('h2', 'omTitle', o.title));
-  if (o.sub) head.append(el('p', 'omSub', o.sub));
+  // (ART-SWEEP: a glyph in the line under the title, a quest's ★★☆, drawn as its painted picture)
+  if (o.sub) head.append(iconEl('p', 'omSub', o.sub));
   head.append(el('i', 'omRule'));
   const body = el('div', 'omBody');
   const foot = el('footer', 'omFoot');
@@ -94,7 +96,7 @@ export function ornateMenu(o: MenuOptions): OrnateMenu {
 export function menuTitle(menu: OrnateMenu, title: string, sub?: string): void {
   menu.card.querySelector('.omTitle')!.textContent = title;
   const s = menu.card.querySelector('.omSub');
-  if (s) s.textContent = sub ?? '';
+  if (s) iconText(s as HTMLElement, sub ?? '');
 }
 
 /** A section of the body: a brass heading with its line, then a grid for the section's choices (`cols` across: 4 is for short rows, as
@@ -143,7 +145,11 @@ export function menuChoice(parent: HTMLElement, c: ChoiceOptions): HTMLButtonEle
   b.type = 'button';
   b.disabled = !!c.disabled;
   if (c.art !== undefined) b.append(releaseIcon(c.art, 'omIco'));
-  else if (c.icon) b.append(el('span', 'omIco', c.icon));
+  // (ART-SWEEP: an icon may be a painted picture's address, or a glyph drawn as its painted picture)
+  else if (c.icon && /\.(webp|png)$/.test(c.icon)) {
+    const im = Object.assign(document.createElement('img'), { src: c.icon, alt: '', className: 'omIco omIcoPic' });
+    b.append(im);
+  } else if (c.icon) b.append(iconEl('span', 'omIco', c.icon));
   b.append(el('b', '', c.title));
   for (const l of c.lines ?? []) {
     const [text, kind] = typeof l === 'string' ? [l, ''] : l;

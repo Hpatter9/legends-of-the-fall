@@ -1,0 +1,228 @@
+// KEEP-MAP: the Castle tab's map in the real game, at the three upright phones (393x852, 360x780, 412x915 with motion reduced).
+// Loads an old save (a castle with no map), checks it is laid onto the map, takes the screenshots, taps an open plot and raises a building
+// there (the wall moves out), opens the keep's card, taps a hero, pans and pinches, and measures the map's cost (frames a second, the time
+// a frame takes to draw, the canvas and the ground's size). Run after `npm run web`:  node tools/keep-map/check.mjs [--out dir]
+import { createServer } from 'node:http';
+import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const out = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : 'docs/samples/keep-map-2';
+mkdirSync(out, { recursive: true });
+const port = Number(process.env.PORT || 8761);
+const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', opus: 'audio/ogg', json: 'application/json', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
+const server = createServer((q, r) => {
+  const file = `out/web/${decodeURIComponent(q.url.split('?')[0].slice(1)) || 'index.html'}`;
+  if (!existsSync(file)) { r.writeHead(404); r.end(); return; }
+  r.writeHead(200, { 'content-type': types[file.split('.').pop()] || 'application/octet-stream' });
+  r.end(readFileSync(file));
+}).listen(port);
+
+const party = ['knight', 'cleric', 'wizard', 'archer', 'samurai'];
+const heroes = [...party, 'paladin', 'druid', 'barbarian', 'ranger', 'warlock', 'illusionist', 'gunslinger', 'mercenary', 'buccaneer', 'lancer', 'reaper', 'sage', 'priestess', 'dragoon', 'peasant'];
+/** An old save: a built castle, the builders at work, and no map at all (as every save from before KEEP-MAP). */
+const oldSave = {
+  seed: 7, crowns: 6000, stones: 25, unlocked: heroes, party, starter: { packs: [], pick: 0 },
+  castle: { treasury: 3, barracks: 4, armoury: 2, mageTower: 1, stable: 0, library: 2, chapel: 2 }, chapel: true,
+  works: { id: 'stable', level: 1, doneAt: Date.now() + 4 * 60_000 },
+  shards: {}, stars: {}, xp: Object.fromEntries(party.map((k) => [k, 29760])), bestStage: 14, daily: {}, bosses: [], armies: {}, armySeen: [], achievements: [], stash: [], opened: ['castle', 'tower', 'calamity'],
+};
+const freshSave = { ...oldSave, castle: { treasury: 0, barracks: 0, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: false, works: undefined, unlocked: party };
+
+const browser = await chromium.launch({ args: ['--no-sandbox'] });
+const results = [];
+try {
+  for (const [width, height] of [[393, 852], [360, 780], [412, 915]]) {
+    const reduced = width === 412;
+    for (const [name, save] of [['fresh', freshSave], ['old', oldSave]]) {
+      const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => { errors.push(e.message); if (process.env.DEBUG) console.log('pageerror', e.message, e.stack); });
+      await page.addInitScript((s) => {
+        if (sessionStorage.getItem('km-fixture')) return;
+        sessionStorage.setItem('km-fixture', '1');
+        localStorage.setItem('legends.meta', JSON.stringify(s));
+        localStorage.setItem('lotf-tips-off', '1');
+        localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, ruler: 'iron_stag' }));
+      }, save);
+      await page.goto(`http://localhost:${port}/`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+      await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
+      await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); window.__game.home.show('castle'); });
+      await page.waitForFunction(() => { const m = window.__game.home.castle.map; return m.frames > 2 && m.walkers.length > 0 && m.walkers.every((w) => w.small); }, null, { timeout: 60000 });
+      // (KEEP-MAP 2: the rendered castle in place of the stand-ins, once its pictures have loaded)
+      if (process.env.RENDERED !== '0') await page.waitForFunction(() => { const m = window.__game.home.castle.map; return m.rendered && [...m.pics.values()].every(Boolean); }, null, { timeout: 60000 });
+      await page.waitForTimeout(1500);
+      const r = { width, save: name };
+      // (the old castle carried over: every building that stands has a plot, the near ring first)
+      const plots = await page.evaluate(() => window.__game.home.meta.keep.plots);
+      if (name === 'old') {
+        assert.deepEqual(Object.values(plots).sort(), ['armoury', 'barracks', 'chapel', 'library', 'mageTower', 'stable', 'treasury'], 'every standing building placed');
+        assert.equal(plots.N2, 'mageTower');
+        const castle = await page.evaluate(() => window.__game.home.meta.castle);
+        assert.equal(castle.treasury, 3); assert.equal(castle.barracks, 4); assert.equal(castle.chapel, 2);
+      } else assert.deepEqual(plots, {});
+      r.plots = plots;
+      // (the page does not scroll under the map; the map fills it to the tab bar)
+      const box = await page.evaluate(() => {
+        const wrap = document.querySelector('.kmWrap').getBoundingClientRect();
+        const tabs = document.getElementById('hmTabs').getBoundingClientRect();
+        const sc = document.querySelector('.crScroll');
+        return { top: wrap.top, bottom: wrap.bottom, tabsTop: tabs.top, scrolls: sc.scrollHeight > sc.clientHeight + 1, pageW: document.documentElement.scrollWidth };
+      });
+      assert.ok(!box.scrolls, 'the page does not scroll in the map view');
+      assert.ok(Math.abs(box.bottom - box.tabsTop) <= 2, `the map reaches the tab bar (${box.bottom} vs ${box.tabsTop})`);
+      assert.ok(box.pageW <= width, 'no sideways scroll');
+      r.mapBox = box;
+      await page.screenshot({ path: `${out}/${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
+      // (the cost: frames a second at rest, a frame's drawing time, the canvas and the ground)
+      const cost = await page.evaluate(async () => {
+        const m = window.__game.home.castle.map;
+        const f0 = m.frames;
+        const t0 = performance.now();
+        await new Promise((res) => setTimeout(res, 3000));
+        const fps = ((m.frames - f0) * 1000) / (performance.now() - t0);
+        // (the longest gap between two of the page's frames over two seconds of the map running: a stall would show here)
+        let last = performance.now();
+        let gap = 0;
+        await new Promise((res) => { const until = last + 2000; const step = () => { const n = performance.now(); gap = Math.max(gap, n - last); last = n; if (n < until) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); });
+        const times = [];
+        for (let i = 0; i < 40; i++) { const a = performance.now(); m.draw(); times.push(performance.now() - a); }
+        times.sort((a, b) => a - b);
+        const c = document.querySelector('.kmCanvas');
+        return { fps: Math.round(fps * 10) / 10, drawMsMedian: Math.round(times[20] * 100) / 100, drawMsP90: Math.round(times[36] * 100) / 100, longestFrameGapMs: Math.round(gap), canvas: [c.width, c.height], res: m.res, groundBytes: m.textureBytes, walkers: m.walkers.length };
+      });
+      assert.ok(cost.fps <= 31.5, `at rest the map draws 30 a second at most (${cost.fps})`);
+      assert.ok(cost.res <= 2, 'two device pixels at most');
+      r.cost = cost;
+      // (dusk and night: the dusk renders, lit windows and firelight; the Keep card's Daylight keeps it day)
+      if (process.env.RENDERED !== '0') {
+        await page.evaluate(() => { const m = window.__game.home.castle.map; m.nightNow = () => true; });
+        await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return m.night && m.rendered && [...m.pics.values()].every(Boolean); }, null, { timeout: 60000 });
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${out}/${name}-night-${width}.jpg`, type: 'jpeg', quality: 80 });
+        await page.evaluate(() => { const m = window.__game.home.castle.map; delete m.nightNow; m.draw(); });
+        await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return !m.night && m.rendered && m.baseKey.endsWith('|d') && [...m.pics.values()].every(Boolean); }, null, { timeout: 60000 });
+      }
+      if (!reduced) {
+        // (the heroes walk: two frames apart, the picture differs)
+        const a = await page.locator('.kmCanvas').evaluate((c) => c.toDataURL());
+        await page.waitForTimeout(600);
+        const b = await page.locator('.kmCanvas').evaluate((c) => c.toDataURL());
+        assert.ok(a !== b, 'the map moves');
+      } else {
+        await page.evaluate(() => window.__game.home.castle.map.draw());
+        const a = await page.locator('.kmCanvas').evaluate((c) => c.toDataURL());
+        await page.waitForTimeout(900);
+        await page.evaluate(() => window.__game.home.castle.map.draw());
+        const b = await page.locator('.kmCanvas').evaluate((c) => c.toDataURL());
+        // (the builders' clock ticks on even with motion reduced, so stillness is checked on a castle with no works)
+        if (name === 'fresh') assert.ok(a === b, 'reduced motion: the map stands still');
+      }
+      const canvas = await page.locator('.kmCanvas').boundingBox();
+      const toScreen = (wx, wy) => page.evaluate(([x, y]) => { const m = window.__game.home.castle.map; const c = m.cam; return [(x - c.x) * c.s + m.vw / 2, (y - c.y) * c.s + m.vh / 2]; }, [wx, wy]);
+      // (tap the keep: its card)
+      const [kx, ky] = await toScreen(512, 772);
+      // (Duchess and the heroes step aside a moment, so the taps below land on the keep and the plot, not on someone in front of them)
+      const aside = () => page.evaluate(() => { const m = window.__game.home.castle.map; if (m.goat) { m.goat.px = 40; m.goat.py = 1500; m.goat.mode = 'graze'; m.goat.at = 1e12; } for (const w of m.walkers) w.alpha = 0; });
+      await aside();
+      if (process.env.DEBUG) {
+        page.on('console', (m) => console.log('page:', m.text()));
+        await page.evaluate(() => { const m = window.__game.home.castle.map; const o = m.hooks; m.hooks = { ...o, keep: () => { console.log('KEEP'); o.keep(); }, hero: (k) => { console.log('HERO ' + k); o.hero(k); }, duchess: (...a) => { console.log('GOAT'); o.duchess(...a); }, site: (i) => { console.log('SITE ' + i); o.site(i); }, plot: (p) => { console.log('PLOT ' + p); o.plot(p); } }; });
+        console.log('tap', kx, ky, canvas);
+      }
+      await page.mouse.click(canvas.x + kx, canvas.y + ky);
+      await page.waitForSelector('#castleCourt', { timeout: 5000 });
+      await page.screenshot({ path: `${out}/keep-card-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
+      if (await page.locator('#castleCourt').count()) await page.locator('#castleCourt .omBack').click();
+      await page.waitForSelector('#castleCourt', { state: 'detached', timeout: 5000 });
+      await page.waitForTimeout(300);
+      // (tap an open plot: its card, then raise a building there and see the wall move out)
+      const free = await page.evaluate(() => {
+        const meta = window.__game.home.meta;
+        const order = ['SE1', 'N1', 'NE1', 'SW1', 'NW1', 'N2', 'NE2', 'SW2', 'NW2', 'SE2'];
+        const p = order.find((x) => !meta.keep.plots[x] && (x.endsWith('1') || meta.keep.plots[x.slice(0, -1) + '1']));
+        return p;
+      });
+      const centre = await page.evaluate((p) => {
+        const side = p.slice(0, -1);
+        const A = { NE: 30, N: 90, NW: 150, SW: 210, SE: 330 }[side] * Math.PI / 180;
+        const R = [[150, 165], [320, 345], [485, 570]];
+        const [lo, hi] = p.endsWith('1') ? [R[0], R[1]] : [R[1], R[2]];
+        const k = Math.cos(Math.PI / 6) / 2;
+        return [512 + (lo[0] + hi[0]) * k * Math.cos(A), 800 - (lo[1] + hi[1]) * k * Math.sin(A)];
+      }, free);
+      // (works in progress elsewhere: let them stand first so the builders are free)
+      const hadWorks = await page.evaluate(() => { const m = window.__game.home.meta; if (m.works) m.works.doneAt = Date.now() - 1; return !!m.works; });
+      if (hadWorks) {
+        // (the builders finish: the "Built" card comes up, and is closed)
+        await page.waitForSelector('#builtPop', { timeout: 5000 });
+        await page.screenshot({ path: `${out}/finished-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
+        await page.locator('#builtPop .omBack').click();
+        await page.waitForSelector('#builtPop', { state: 'detached', timeout: 5000 });
+      }
+      await page.waitForTimeout(300);
+      await aside();
+      const [px, py] = await toScreen(centre[0], centre[1]);
+      if (process.env.DEBUG) await page.evaluate(() => { const rm = Element.prototype.remove; Element.prototype.remove = function () { if (this.id === 'castlePlot') console.log('REMOVED ' + new Error().stack); return rm.call(this); }; });
+      if (process.env.DEBUG) console.log('plot', free, centre, px, py, await page.evaluate(() => [...document.querySelectorAll('.omRoot, [id^=castle]')].map((e) => e.id + ':' + (e.offsetParent !== null))));
+      if (process.env.DEBUG) console.log('pre', await page.evaluate(([x, y]) => { const m = window.__game.home.castle.map; return { w: m.toWorld(x, y), cam: m.cam, plots: m.plots.plots, gest: m.gesture, ptrs: m.pointers.size, meta: window.__game.home.meta.keep.plots, works: window.__game.home.meta.works }; }, [px, py]));
+      await page.mouse.click(canvas.x + px, canvas.y + py);
+      if (process.env.DEBUG) { await page.waitForTimeout(500); console.log('after', await page.evaluate(() => [...document.querySelectorAll('[id^=castle]')].map((e) => e.id + ':' + (e.offsetParent !== null) + ':' + getComputedStyle(e).display))); }
+      await page.waitForSelector('#castlePlot', { timeout: 5000 });
+      await page.screenshot({ path: `${out}/plot-card-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
+      const pick = await page.locator('#castlePlot [data-site]').first().getAttribute('data-site');
+      await page.locator(`#castlePlot [data-site="${pick}"]`).click();
+      await page.waitForSelector('#castleCard', { timeout: 5000 });
+      const ringsBefore = await page.evaluate(() => ({ ...window.__game.home.castle.map.rings }));
+      await page.locator('#castleCard .omPrimary').click();
+      await page.waitForTimeout(400);
+      const placed = await page.evaluate((p) => window.__game.home.meta.keep.plots[p], free);
+      assert.equal(placed, pick, `${pick} raised on ${free}`);
+      if (await page.locator('#castleCard').count()) await page.locator('#castleCard .omBack').click();
+      await page.waitForTimeout(500);
+      const ringsAfter = await page.evaluate(() => ({ ...window.__game.home.castle.map.rings }));
+      const side = free.slice(0, -1);
+      assert.equal(ringsAfter[side], Number(free.slice(-1)), 'the wall moved out on that side');
+      assert.ok(ringsAfter[side] > ringsBefore[side]);
+      await page.screenshot({ path: `${out}/built-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
+      r.raised = { plot: free, site: pick, before: ringsBefore[side], after: ringsAfter[side] };
+      // (pinch in on the keep with two fingers is hard to script: zoom in with the wheel, pan with a drag, then back with the button)
+      await page.mouse.move(canvas.x + kx, canvas.y + ky);
+      for (let i = 0; i < 6; i++) await page.mouse.wheel(0, -120);
+      await page.mouse.move(canvas.x + 200, canvas.y + 300);
+      await page.mouse.down();
+      await page.mouse.move(canvas.x + 150, canvas.y + 360, { steps: 6 });
+      await page.mouse.up();
+      await page.waitForTimeout(400);
+      const cam = await page.evaluate(() => ({ ...window.__game.home.castle.map.cam }));
+      assert.ok(cam.s > 0.7, 'zoomed in');
+      await page.screenshot({ path: `${out}/zoomed-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
+      // (a hero tapped opens its sheet)
+      // (the heroes stepped aside for the taps above come back first)
+      await page.evaluate(() => { for (const w of window.__game.home.castle.map.walkers) w.alpha = 1; });
+      const hero = await page.evaluate(() => {
+        const m = window.__game.home.castle.map;
+        const c = m.cam;
+        const w = m.walkers.find((x) => { if (x.alpha < 1) return false; const sx = (x.x - c.x) * c.s + m.vw / 2; const sy = (x.y - c.y) * c.s + m.vh / 2; return sx > 30 && sx < m.vw - 60 && sy > 60 && sy < m.vh - 70; });
+        return w ? { kind: w.kind, x: (w.x - c.x) * c.s + m.vw / 2, y: (w.y - 18 - c.y) * c.s + m.vh / 2 } : null;
+      });
+      if (hero) {
+        await page.evaluate(() => window.__game.home.castle.map.stop());
+        await page.mouse.click(canvas.x + hero.x, canvas.y + hero.y);
+        await page.waitForTimeout(700);
+        r.heroTap = await page.evaluate(() => !document.getElementById('hmSheet').hidden);
+        assert.ok(r.heroTap, `tapping ${hero.kind} opens its sheet`);
+      }
+      assert.deepEqual(errors, [], 'no page errors');
+      results.push(r);
+      console.log(JSON.stringify(r));
+      await context.close();
+    }
+  }
+} finally {
+  await browser.close();
+  server.close();
+  writeFileSync(`${out}/results.json`, JSON.stringify(results, null, 1));
+}

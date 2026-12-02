@@ -1,3 +1,4 @@
+import { kingCastList, kingFxOf } from './sim/kingTree';
 import { mythicFits, MYTHIC_LIMIT_WORDS } from './sim/mythicRules';
 // The Last Stand's page (`docs/notes/last-stand.md`): the big field drawn as one baked picture with the fighters on it, the camera
 // (the player's own: it starts on the king, a finger pans it and two pinch it, in whole-number steps of pixels, and it goes back
@@ -9,13 +10,11 @@ import { Container, Graphics, Sprite, type Application } from 'pixi.js';
 import { tileAt } from './sim/board';
 import { momentSpeed, noteSeen, seenOf } from './ultShowRules';
 import { TICK_MS, type Battle, type BattleEvent, type Unit } from './sim/battle';
-import { autoSpellsFor, spellAutoSaved } from './sim/autoCast';
 import { ARMIES, armyUnlocked } from './sim/armies';
 import { castSpell, canAfford, cooldownLeft, MANA_MAX, manaText, SPELLS, type SpellId } from './sim/spells';
 import { snapSpell } from './sim/spellAim';
-import { castList, schoolOf } from './sim/schools';
+import { schoolOf } from './sim/schools';
 import { armDecree } from './sim/decrees';
-import { fightRanks } from './sim/spellRanks';
 import { bindDecree, refreshDecree } from './decreeHud';
 import {
   autoPlace, swapPosts, standing, buyLevel, buyRelic, dropStand, foesAlive, goNow, healCost, healKing, levelBlock, levelCost, loadStand, newStandRun, offerCost, pickEight, postHero, relicLine, holdPurse, purseLine,
@@ -76,6 +75,7 @@ import { noteChains } from './sim/eidolonChains';
 import { EidolonCall } from './eidolonCall';
 import { addHorn, standHornGain } from './sim/warHorn';
 import { BOSS_EVERY } from './sim/stand';
+import { iconEl } from './sweepIcons';
 
 /** What the page lends the Last Stand: the canvas, the save, the way home. */
 export interface StandHost {
@@ -282,15 +282,7 @@ export class StandView {
     this.hud = new FightHud(heroes, {
       onAuto: (on) => {
         const m = this.host.meta();
-        // (BATTLE-POLISH: the spells' setting is its own from now on: an unset one keeps what it read before, the old one switch)
-        m.spellAuto = spellAutoSaved(m);
         m.ultAuto = on;
-        saveMeta(m);
-        if (this.s) this.setAutoOn(this.s.b);
-      },
-      onSpellAuto: (on) => {
-        const m = this.host.meta();
-        m.spellAuto = on;
         saveMeta(m);
         if (this.s) this.setAutoOn(this.s.b);
       },
@@ -452,7 +444,9 @@ export class StandView {
     this.eid.arm(s.b);
     // (KING-SPELLS batch 2: the ruler's Decree, once a run: the Last Stand is one long fight)
     armDecree(s.b, schoolOf(settings().ruler).decree);
-    s.b.spells.ranks = fightRanks(this.host.meta().spellbook);
+    // (KING-FIRST 3b: the king's tree)
+    s.b.spells.kingFx = kingFxOf(this.host.meta(), settings().ruler);
+    s.b.spells.mana += s.b.spells.kingFx.mods.start;
     this.music(s.run.seed);
     this.picked = null;
     this.drawMarks();
@@ -504,7 +498,7 @@ export class StandView {
       for (const kind of [...m.unlocked].sort((x, y) => levelOfKind(m, y) - levelOfKind(m, x))) {
         if (UNITS[kind]?.summon) continue;
         const b = el('button', chosen.includes(kind) ? 'on' : '');
-        b.append(portrait(lookSheet(kind, heroRank(m, kind), 1), 40, 1), el('span', '', `${chosen.includes(kind) ? '✓ ' : ''}${UNITS[kind].name}`), el('em', '', `Lv ${levelOfKind(m, kind)}`));
+        b.append(portrait(lookSheet(kind, heroRank(m, kind), 1), 40, 1), iconEl('span', '', `${chosen.includes(kind) ? '✓ ' : ''}${UNITS[kind].name}`), el('em', '', `Lv ${levelOfKind(m, kind)}`));
         b.title = !chosen.includes(kind) && !mythicFits(chosen, kind) ? MYTHIC_LIMIT_WORDS : '';
         (b as HTMLButtonElement).disabled = !chosen.includes(kind) && !mythicFits(chosen, kind);
         b.addEventListener('click', () => {
@@ -1639,7 +1633,7 @@ export class StandView {
     card.append(el('small', '', `Act ${ACT_NUMERALS[act]}`), el('b', '', ROOM_NAMES[hall].title));
     if (words.line) card.append(el('p', 'stTitleLine', `“${words.line}”`), el('em', '', `— ${rulerOf(settings().ruler).name}`));
     if (words.duchess) card.append(el('p', 'stTitleGoat', `Duchess: ${words.duchess}`));
-    if (act === 3) card.append(el('p', 'stThrone', '♛ The last room'));
+    if (act === 3) card.append(iconEl('p', 'stThrone', '♛ The last room'));
     card.append(el('small', 'stTitleTap', 'Tap to go on'));
     t.replaceChildren(card);
     t.hidden = false;
@@ -1682,12 +1676,12 @@ export class StandView {
   private buildSpells(): void {
     const cards = this.parts.cards;
     cards.replaceChildren();
-    for (const id of castList(this.host.meta().spellbook)) {
+    for (const id of kingCastList(this.host.meta(), settings().ruler)) {
       const sp = SPELLS[id];
       const card = el('button', 'stSpell');
       card.dataset.id = id;
       card.title = sp.text;
-      card.innerHTML = `${spellIconHtml(id)}<span>${sp.name}</span><em>${sp.cost}</em><i class="cool"></i>`;
+      card.innerHTML = `${spellIconHtml(id)}<span>${sp.name}</span><em>${sp.basic ? 'Free' : sp.cost}</em><i class="cool"></i>`;
       card.addEventListener('click', () => {
         const s = this.s;
         if (!s || (s.phase !== 'wave' && s.phase !== 'break')) return;
@@ -1700,13 +1694,10 @@ export class StandView {
     }
   }
 
-  /** Tell the battle what the two Auto buttons cover (AUTO-CAST, split by BATTLE-POLISH): the heroes' ultimates, and the king's equipped
-   *  spells, each on its own while its button is on. */
+  /** Tell the battle what Auto covers (AUTO-CAST): the heroes' ultimates only. KING-FIRST 6: the king's spells and the Decree are cast by hand. */
   private setAutoOn(b: Battle): void {
-    const m = this.host.meta();
-    b.autoUlt = !!m.ultAuto;
-    const spells = spellAutoSaved(m);
-    if (spells !== !!b.autoSpells) b.autoSpells = autoSpellsFor(spells, castList(m.spellbook));
+    b.autoUlt = !!this.host.meta().ultAuto;
+    b.autoSpells = undefined;
   }
 
   private refreshSpells(): void {
@@ -1766,13 +1757,12 @@ export class StandView {
     p.bar.hidden = s.phase === 'deploy';
     if (s.phase === 'deploy') this.drawTray();
     p.pause.hidden = s.phase !== 'wave' && s.phase !== 'break';
-    p.spells.hidden = !castList(this.host.meta().spellbook).length || s.phase === 'deploy' || s.phase === 'over' || s.phase === 'choice' || s.phase === 'retreat';
+    p.spells.hidden = !kingCastList(this.host.meta(), settings().ruler).length || s.phase === 'deploy' || s.phase === 'over' || s.phase === 'choice' || s.phase === 'retreat';
     // (the orbs' row also holds the Auto buttons: they show while the hero rows do)
     p.orbs.hidden = s.phase === 'deploy' || s.phase === 'over' || s.phase === 'choice' || s.phase === 'retreat';
     p.heroes.hidden = s.phase === 'deploy' || s.phase === 'over';
     if (!p.heroes.hidden) {
       this.hud.setAuto(!!this.host.meta().ultAuto);
-      this.hud.setSpellAuto(spellAutoSaved(this.host.meta()), castList(this.host.meta().spellbook).length > 0);
       const rebuilt = this.hud.build(s.b);
       // (each row's rim in its hero's colour, as its ring on the field)
       const hk = `${s.run.seed}:${p.heroes.children.length}`;
@@ -1905,7 +1895,7 @@ export class StandView {
       // (an ultimate shows only once it has unlocked: no "Lv 30" line before, HEROBAR-LOCK)
       if (h.ult?.open) {
         const line = el('div', `stSheetSkill ult${h.ult.ready ? ' full' : ''}`);
-        line.append(el('span', '', `★ ${h.ult.name}`), el('em', '', h.ult.ready ? 'Ready' : `${Math.round(h.ult.meter * 100)}%`));
+        line.append(iconEl('span', '', `★ ${h.ult.name}`), el('em', '', h.ult.ready ? 'Ready' : `${Math.round(h.ult.meter * 100)}%`));
         row.append(line);
       }
       list.append(row);
@@ -1961,7 +1951,7 @@ export class StandView {
     card.append(jrHead);
     // (where it ended, in the retreat's rooms: STAND-RETREAT)
     if (sum.room) card.append(el('p', 'stFell', `Fell in ${ROOM_NAMES[sum.room].the}, wave ${sum.best}${sum.held ? ', holding the line' : ''}`));
-    if (sum.act === 3) card.append(el('p', 'stThrone', '♛ Reached the throne room'));
+    if (sum.act === 3) card.append(iconEl('p', 'stThrone', '♛ Reached the throne room'));
     card.append(el('p', 'stDim', sum.newBest ? 'A new best wave!' : `Best wave: ${m.stand ?? sum.best}`));
     const rows = el('div', 'stFacts');
     const row = (a: string, b: string) => rows.append(Object.assign(el('div'), { innerHTML: `<span>${a}</span><b>${b}</b>` }));

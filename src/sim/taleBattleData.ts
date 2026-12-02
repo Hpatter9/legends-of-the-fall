@@ -229,18 +229,18 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
     ],
     boss: { name: 'Gorm the Appellant', title: 'Who Will Not Be Sentenced' },
     before: (c) =>
-      story('theAppeal', 'The Appeal', 'dungeon', { fenwick: giver('herald', 'Master Fenwick'), a: hero(c[0] ?? 'knight', 220), who: stranger('tyrant', 340), gorm: foe('orcWarlord', 460, 1.2, { name: 'Gorm the Appellant', hidden: true }) }, [
+      ({ ...story('theAppeal', 'The Appeal', 'dungeon', { fenwick: giver('herald', 'Master Fenwick'), a: hero(c[0] ?? 'knight', 220), who: stranger('tyrant', 340), gorm: foe('orcWarlord', 460, 1.2, { name: 'Gorm the Appellant', hidden: true }) }, [
         { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'dust', caption: 'The throne room, the court in session', lines: [say('fenwick', 'All rise. Or, in the case of the appellants, all come through the breach, I suppose.')] },
         { cam: wide(340, 205), ...shoot('medium', 'who', 'pushIn'), lines: [tell('On the second throne a figure sits in a heavy crown, quite still, chin on one fist, as if the whole keep were a matter to be decided.')] },
         { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'Are you going to fight, or just sit there?'), say('who', 'I am going to sit here. That is how a court is held. You are the evidence.')] },
         { cam: wide(460, 205), ...shoot('low', 'gorm', 'pushIn', 'smash'), acts: [{ who: 'gorm', enter: 460, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('Gorm the Appellant', 'Who Will Not Be Sentenced'), lines: [say('gorm', 'We appeal! All of us! Mostly with clubs!', 'shout')] },
         { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'Objection noted.')] },
-      ]),
+      ]), place: 'throneHall' }),
     after: (c) =>
-      story('theAppealAfter', 'The Appeal', 'dungeon', { a: hero(c[0] ?? 'knight', 240), who: stranger('tyrant', 340) }, [
+      ({ ...story('theAppealAfter', 'The Appeal', 'dungeon', { a: hero(c[0] ?? 'knight', 240), who: stranger('tyrant', 340) }, [
         { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('The appellants lie where they fell. On the second throne, at long last, the figure in the crown stands up.')] },
         { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'Appeal dismissed. The keep has given its evidence well. Tell the herald he may announce me.')] },
-      ]),
+      ]), place: 'throneHall' }),
   },
 
   {

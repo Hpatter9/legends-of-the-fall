@@ -98,7 +98,8 @@ test('how a scene plays: nothing while hidden, held still for reduced motion, ha
   const saver = motionPlan({ reduced: false, saver: true, hidden: false });
   assert.ok(saver.run && saver.gap >= 33 && saver.particles === 0.5);
   const full = motionPlan({ reduced: false, saver: false, hidden: false });
-  assert.ok(full.run && full.gap === 0 && full.particles === 1 && full.warp);
+  // (COOL-RUN: 60 frames a second at the most, never the screen's own rate)
+  assert.ok(full.run && full.fps === 60 && full.gap > 16 && full.particles === 1 && full.warp);
 });
 
 test('polygons: inside, the box round them, their area', () => {

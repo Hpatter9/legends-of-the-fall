@@ -127,6 +127,9 @@ export interface Shot {
   title?: { over: string; name: string };
   /** The backdrop: an area's painted layers; kept from the shot before if left out. */
   look?: Area;
+  /** CINE-WIRE: a painted place for this shot alone (`render/paintedRules.ts` `PAINTED_PLACES`; the opening's title over the Last Keep).
+   *  The painted player shows it; the pixel player keeps the land. */
+  place?: string;
   cam: Cam;
   /** Where the camera drifts to over the shot (a pan, a push in, a pull out). */
   to?: Cam;
@@ -225,6 +228,9 @@ export interface Scene {
   calamity?: boolean;
   /** How the scene goes out at its end (CINE-001): `smash` (a hard cut to black with a hit: into the fight), `fade` (to black), else it just ends. */
   out?: 'smash' | 'fade';
+  /** CINE-BACKDROPS: a painted place the whole film is set in (`render/paintedRules.ts` `PAINTED_PLACES`: the Summoning Sanctum, the
+   *  throne hall): the painted player shows its painting behind every panel in place of the land's. The pixel player keeps the land. */
+  place?: string;
   /** What the film reveals (REVEAL, docs/notes/cinematic-reveal-vault.md): an end card after its last shot, "Unlocked: <thing>", even when
    *  it is skipped. Whether the card shows, and what it says, is read from the save by `sceneReveal.ts` `revealOf`. Left out, the film
    *  ends as before. */
