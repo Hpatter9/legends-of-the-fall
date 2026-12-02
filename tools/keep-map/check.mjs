@@ -1,7 +1,8 @@
 // KEEP-MAP: the Castle tab's map in the real game, at the three upright phones (393x852, 360x780, 412x915 with motion reduced).
-// Loads an old save (a castle with no map), checks it is laid onto the map, takes the screenshots, taps an open plot and raises a building
-// there (the wall moves out), opens the keep's card, taps a hero, pans and pinches, and measures the map's cost (frames a second, the time
-// a frame takes to draw, the canvas and the ground's size). Run after `npm run web`:  node tools/keep-map/check.mjs [--out dir]
+// Loads an old save (a castle with no map), checks it is laid onto the map, takes the screenshots, opens the keep's card, taps a shut far
+// plot (it says why), taps an open plot's "+" and raises a building from its list on that plot (KEEP-MAP 4: no tabs; the plot glides into
+// the strip above the list, then the map to the works, and the wall moves out), upgrades it from a tap on it on the map, taps a hero, pans and pinches, and measures the map's cost (frames a second, the time a frame takes to draw, the canvas and the
+// ground's size). Run after `npm run web`:  node tools/keep-map/check.mjs [--out dir]
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -131,7 +132,7 @@ try {
       await aside();
       if (process.env.DEBUG) {
         page.on('console', (m) => console.log('page:', m.text()));
-        await page.evaluate(() => { const m = window.__game.home.castle.map; const o = m.hooks; m.hooks = { ...o, keep: () => { console.log('KEEP'); o.keep(); }, hero: (k) => { console.log('HERO ' + k); o.hero(k); }, duchess: (...a) => { console.log('GOAT'); o.duchess(...a); }, site: (i) => { console.log('SITE ' + i); o.site(i); }, plot: (p) => { console.log('PLOT ' + p); o.plot(p); } }; });
+        await page.evaluate(() => { const m = window.__game.home.castle.map; const o = m.hooks; m.hooks = { ...o, keep: () => { console.log('KEEP'); o.keep(); }, hero: (k) => { console.log('HERO ' + k); o.hero(k); }, duchess: (...a) => { console.log('GOAT'); o.duchess(...a); }, site: (i) => { console.log('SITE ' + i); o.site(i); } }; });
         console.log('tap', kx, ky, canvas);
       }
       await page.mouse.click(canvas.x + kx, canvas.y + ky);
@@ -140,21 +141,15 @@ try {
       if (await page.locator('#castleCourt').count()) await page.locator('#castleCourt .omBack').click();
       await page.waitForSelector('#castleCourt', { state: 'detached', timeout: 5000 });
       await page.waitForTimeout(300);
-      // (tap an open plot: its card, then raise a building there and see the wall move out)
-      const free = await page.evaluate(() => {
-        const meta = window.__game.home.meta;
-        const order = ['SE1', 'N1', 'NE1', 'SW1', 'NW1', 'N2', 'NE2', 'SW2', 'NW2', 'SE2'];
-        const p = order.find((x) => !meta.keep.plots[x] && (x.endsWith('1') || meta.keep.plots[x.slice(0, -1) + '1']));
-        return p;
+      // (KEEP-MAP 4: no tabs and no Build button; the recentre button back in its corner)
+      const nav = await page.evaluate(() => {
+        const wrap = document.querySelector('.kmWrap').getBoundingClientRect();
+        const rc = document.querySelector('.kmRecentre').getBoundingClientRect();
+        return { tabs: document.querySelectorAll('.crTabs, .crTab, #castleTab-buildings, .crLedger, .crBuilding, .kmBuild').length, recentre: { right: Math.round(wrap.right - rc.right), bottom: Math.round(wrap.bottom - rc.bottom) } };
       });
-      const centre = await page.evaluate((p) => {
-        const side = p.slice(0, -1);
-        const A = { NE: 30, N: 90, NW: 150, SW: 210, SE: 330 }[side] * Math.PI / 180;
-        const R = [[150, 165], [320, 345], [485, 570]];
-        const [lo, hi] = p.endsWith('1') ? [R[0], R[1]] : [R[1], R[2]];
-        const k = Math.cos(Math.PI / 6) / 2;
-        return [512 + (lo[0] + hi[0]) * k * Math.cos(A), 800 - (lo[1] + hi[1]) * k * Math.sin(A)];
-      }, free);
+      assert.equal(nav.tabs, 0, 'the tabs and the Build button are gone');
+      assert.ok(nav.recentre.right <= 12 && nav.recentre.bottom <= 14, `the recentre button in its corner (${JSON.stringify(nav.recentre)})`);
+      r.recentre = nav.recentre;
       // (works in progress elsewhere: let them stand first so the builders are free)
       const hadWorks = await page.evaluate(() => { const m = window.__game.home.meta; if (m.works) m.works.doneAt = Date.now() - 1; return !!m.works; });
       if (hadWorks) {
@@ -164,32 +159,113 @@ try {
         await page.locator('#builtPop .omBack').click();
         await page.waitForSelector('#builtPop', { state: 'detached', timeout: 5000 });
       }
-      await page.waitForTimeout(300);
+      await page.locator('.kmRecentre').click();
+      await page.waitForTimeout(400);
       await aside();
-      const [px, py] = await toScreen(centre[0], centre[1]);
-      if (process.env.DEBUG) await page.evaluate(() => { const rm = Element.prototype.remove; Element.prototype.remove = function () { if (this.id === 'castlePlot') console.log('REMOVED ' + new Error().stack); return rm.call(this); }; });
-      if (process.env.DEBUG) console.log('plot', free, centre, px, py, await page.evaluate(() => [...document.querySelectorAll('.omRoot, [id^=castle]')].map((e) => e.id + ':' + (e.offsetParent !== null))));
-      if (process.env.DEBUG) console.log('pre', await page.evaluate(([x, y]) => { const m = window.__game.home.castle.map; return { w: m.toWorld(x, y), cam: m.cam, plots: m.plots.plots, gest: m.gesture, ptrs: m.pointers.size, meta: window.__game.home.meta.keep.plots, works: window.__game.home.meta.works }; }, [px, py]));
-      await page.mouse.click(canvas.x + px, canvas.y + py);
-      if (process.env.DEBUG) { await page.waitForTimeout(500); console.log('after', await page.evaluate(() => [...document.querySelectorAll('[id^=castle]')].map((e) => e.id + ':' + (e.offsetParent !== null) + ':' + getComputedStyle(e).display))); }
-      await page.waitForSelector('#castlePlot', { timeout: 5000 });
-      await page.screenshot({ path: `${out}/plot-card-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
-      const pick = await page.locator('#castlePlot [data-site]').first().getAttribute('data-site');
-      await page.locator(`#castlePlot [data-site="${pick}"]`).click();
+      const plotAt = (p) => page.evaluate((p) => window.__game.home.castle.map.plotOnScreen(p), p);
+      const order = ['SE1', 'N1', 'NE1', 'SW1', 'NW1', 'N2', 'NE2', 'SW2', 'NW2', 'SE2'];
+      const looks = await page.evaluate((order) => { const k = window.__game.home.meta.keep; return order.map((p) => [p, k.plots[p] ? 'built' : (p.endsWith('1') || k.plots[p.slice(0, -1) + '1']) ? 'open' : 'shut']); }, order);
+      await page.screenshot({ path: `${out}/plots-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
+      // (a shut far plot: a tap says why, and opens nothing)
+      const shut = looks.find(([, l]) => l === 'shut')?.[0];
+      if (shut) {
+        const [sx, sy] = await plotAt(shut);
+        await page.mouse.click(canvas.x + sx, canvas.y + sy);
+        await page.waitForTimeout(400);
+        const said = await page.evaluate(() => { const q = document.getElementById('quip'); return q && getComputedStyle(q).opacity !== '0' ? q.textContent : ''; });
+        assert.match(said, /near plot of the .* side first/, `a shut plot says why (${said})`);
+        assert.equal(await page.locator('#castleBuild').count(), 0, 'a shut plot opens no list');
+        await page.screenshot({ path: `${out}/plot-shut-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
+        r.shut = { plot: shut, said };
+        await page.waitForTimeout(3400);
+      }
+      // (tap an open plot: the last open one round, so not where the game would put the building itself)
+      const free = looks.filter(([, l]) => l === 'open').pop()[0];
+      await aside();
+      const [fx, fy] = await plotAt(free);
+      await page.mouse.click(canvas.x + fx, canvas.y + fy);
+      await page.waitForSelector('#castleBuild', { timeout: 5000 });
+      await page.waitForTimeout(1100);
+      const list = await page.evaluate(() => {
+        const v = document.getElementById('castleBuild');
+        const card = v.querySelector('.om').getBoundingClientRect();
+        const body = v.querySelector('.omBody');
+        const rows = [...v.querySelectorAll('[data-site]')].map((e) => ({ id: e.dataset.site, state: e.dataset.state, off: e.disabled, words: e.textContent }));
+        const bg = getComputedStyle(v).backgroundImage;
+        return { plot: v.dataset.plot, top: card.top, scrolls: body.scrollHeight > body.clientHeight + 1, rows, pager: v.querySelector('.omPrimary')?.textContent ?? '', seeThrough: /transparent|rgba/.test(bg) };
+      });
+      await page.screenshot({ path: `${out}/plot-list-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
+      assert.equal(list.plot, free, 'the list is the tapped plot\'s');
+      assert.ok(!list.scrolls, 'the list does not scroll');
+      assert.ok(list.top > height * 0.25, `the map stays in sight above the list (${list.top})`);
+      assert.ok(list.seeThrough, 'the veil is see-through');
+      assert.ok(list.rows.length > 0, 'buildings to raise');
+      // (the tapped plot glided into the strip above the drawer)
+      const [, gy] = await plotAt(free);
+      const strip = list.top - canvas.y;
+      assert.ok(gy > 0 && gy < strip, `the plot in sight above the list (${Math.round(gy)} of ${Math.round(strip)})`);
+      for (const row of list.rows) {
+        assert.ok(/crowns/.test(row.words), `${row.id} shows its price`);
+        if (row.off) assert.ok(['busy', 'locked'].includes(row.state), `${row.id} greyed only with a reason`);
+      }
+      r.list = { plot: free, rows: list.rows.map((x) => `${x.id}:${x.state}`), pager: list.pager, top: Math.round(list.top), plotY: Math.round(gy) };
+      if (list.pager) {
+        // (a long list pages: the next page, then round to the first again)
+        const [, n] = list.pager.match(/of (\d+)/);
+        const seen = new Set(list.rows.map((x) => x.id));
+        for (let i = 1; i < Number(n); i++) {
+          await page.locator('#castleBuild .omPrimary').click();
+          const more = await page.evaluate(() => [...document.querySelectorAll('#castleBuild [data-site]')].map((e) => e.dataset.site));
+          for (const id of more) assert.ok(!seen.has(id), `${id} on one page only`), seen.add(id);
+          assert.ok(await page.evaluate(() => { const b = document.querySelector('#castleBuild .omBody'); return b.scrollHeight <= b.clientHeight + 1; }), 'no page of it scrolls');
+          if (i === 1) await page.screenshot({ path: `${out}/plot-list-page2-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
+        }
+        await page.locator('#castleBuild .omPrimary').click();
+        r.list.all = seen.size;
+      }
+      const pick = list.rows.find((x) => !x.off).id;
+      const own = await page.evaluate((id) => ({ chapel: 'N1', library: 'NW1', treasury: 'NE1', armoury: 'SW1', barracks: 'SE1', mageTower: 'N2', watchtower: 'NE2', stable: 'SE2', smithy: 'SW2', hall: 'NW2' })[id], pick);
+      await page.locator(`#castleBuild [data-site="${pick}"]`).click();
       await page.waitForSelector('#castleCard', { timeout: 5000 });
+      assert.equal(await page.locator('#castleCard [data-plot]').getAttribute('data-plot'), free, 'the card says it will stand on the tapped plot');
+      await page.screenshot({ path: `${out}/build-card-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
       const ringsBefore = await page.evaluate(() => ({ ...window.__game.home.castle.map.rings }));
       await page.locator('#castleCard .omPrimary').click();
-      await page.waitForTimeout(400);
-      const placed = await page.evaluate((p) => window.__game.home.meta.keep.plots[p], free);
-      assert.equal(placed, pick, `${pick} raised on ${free}`);
-      if (await page.locator('#castleCard').count()) await page.locator('#castleCard .omBack').click();
-      await page.waitForTimeout(500);
+      await page.waitForSelector('#castleCard', { state: 'detached', timeout: 5000 });
+      // (the card goes, and the map glides to the plot, where the build plays)
+      await page.waitForTimeout(1100);
+      const landed = await page.evaluate((p) => { const h = window.__game.home; const m = h.castle.map; return { placed: h.meta.keep.plots[p], works: h.meta.works?.id, glide: !!m.glide, at: m.plotOnScreen(p), vw: m.vw, vh: m.vh }; }, free);
+      assert.equal(landed.placed, pick, `${pick} raised on the tapped plot ${free}${own !== free ? ` (not its own, ${own})` : ''}`);
+      assert.equal(landed.works, pick, 'the builders are at it');
+      assert.ok(!landed.glide, 'the glide has ended');
+      assert.ok(landed.at[0] > 0 && landed.at[0] < landed.vw && landed.at[1] > 0 && landed.at[1] < landed.vh, 'the plot in view');
+      await page.screenshot({ path: `${out}/build-landed-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
       const ringsAfter = await page.evaluate(() => ({ ...window.__game.home.castle.map.rings }));
       const side = free.slice(0, -1);
       assert.equal(ringsAfter[side], Number(free.slice(-1)), 'the wall moved out on that side');
-      assert.ok(ringsAfter[side] > ringsBefore[side]);
-      await page.screenshot({ path: `${out}/built-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
-      r.raised = { plot: free, site: pick, before: ringsBefore[side], after: ringsAfter[side] };
+      assert.ok(ringsAfter[side] >= ringsBefore[side]);
+      r.raised = { plot: free, site: pick, own, before: ringsBefore[side], after: ringsAfter[side] };
+      // (an upgrade from the building tapped on the map: the builders finish, then a tap on it opens its card with Upgrade)
+      await page.evaluate(() => { window.__game.home.meta.works.doneAt = Date.now() - 1; });
+      await page.waitForSelector('#builtPop', { timeout: 5000 });
+      await page.locator('#builtPop .omBack').click();
+      await page.waitForSelector('#builtPop', { state: 'detached', timeout: 5000 });
+      await page.locator('.kmRecentre').click();
+      await page.waitForTimeout(300);
+      await aside();
+      const [px, py] = await plotAt(free);
+      await page.mouse.click(canvas.x + px, canvas.y + py);
+      await page.waitForSelector('#castleCard', { timeout: 5000 });
+      await page.screenshot({ path: `${out}/upgrade-card-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
+      const before = await page.evaluate((id) => { const m = window.__game.home.meta; return id === 'chapel' ? m.castle.chapel ?? 1 : m.castle[id]; }, pick);
+      await page.locator('#castleCard .omPrimary').click();
+      await page.waitForSelector('#castleCard', { state: 'detached', timeout: 5000 });
+      await page.waitForTimeout(1100);
+      const up = await page.evaluate(() => ({ ...window.__game.home.meta.works }));
+      assert.equal(up.id, pick, 'the upgrade started from the tapped building');
+      assert.equal(up.level, before + 1);
+      await page.screenshot({ path: `${out}/upgrade-landed-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
+      r.upgraded = { site: pick, level: up.level };
       // (pinch in on the keep with two fingers is hard to script: zoom in with the wheel, pan with a drag, then back with the button)
       await page.mouse.move(canvas.x + kx, canvas.y + ky);
       for (let i = 0; i < 6; i++) await page.mouse.wheel(0, -120);

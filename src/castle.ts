@@ -1,5 +1,5 @@
-// The Keep: the castle seen from above (KEEP-MAP, `keepMapView.ts`) and the building ledger. Presentation only; upgrades use the castle
-// simulation.
+// The Keep: the castle seen from above (KEEP-MAP, `keepMapView.ts`), the whole page since KEEP-MAP 4: a tap on an open plot's "+" lists
+// the buildings that can go on it. Presentation only; upgrades use the castle simulation.
 
 import { countDuchessTap, treatFoundToday } from './sim/duchessTaps';
 import { saveMeta } from './sim/meta';
@@ -9,20 +9,18 @@ import {
   BUILDING_IDS,
   ROOM_BUILDING_IDS,
   chapelLevel,
-  clockText,
   maxLevel,
   siteLevel,
-  siteName,
   siteTop,
-  worksLeft,
   type SiteId,
 } from './sim/castle';
 import { roomsOf } from './sim/rooms';
 import type { Meta } from './sim/meta';
 import { play } from './render/sound';
 import type { PlotId } from './render/castleSpots';
-import type { PlotId as MapPlot } from './sim/keepMap';
 import { KeepMapView } from './keepMapView';
+import { shutWords } from './keepBuildRules';
+import type { PlotId as MapPlot } from './sim/keepMap';
 import { goatSays } from './quips';
 import { showQuip, hideQuip } from './quipView';
 import { rollDailyTreat } from './render/duchessRules';
@@ -67,8 +65,7 @@ import bootsUrl from './art/items/cloud_treads.png';
 import tomeUrl from './art/items/hourglass.png';
 import chaliceUrl from './art/items/holy_chalice.png';
 import { medal, plateButton, setBadge, type PbIcon } from './paintedButton';
-import { castleArtUrl, isPainted, buildingArt } from './castleArt';
-import { CASTLE_SITES, sitePresentation, constructionProgress } from './castleTab';
+import { isPainted, buildingArt } from './castleArt';
 
 export interface ChamberDef {
   id: SiteId;
@@ -231,13 +228,8 @@ export class CastleScene {
   private scroll = el('div', 'ctScroll crScroll');
   private stage = el('div', 'crStage');
 
-  private view: 'map' | 'buildings' = 'map';
   private mapPanel = el('section', 'crMapPanel');
-  private buildingsPanel = el('section', 'crBuildingsPanel');
   private nav = el('div', 'crNavigation');
-  private tabButtons: HTMLButtonElement[] = [];
-  private spotEls = new Map<SiteId, { btn: HTMLButtonElement; pic: HTMLImageElement; title: HTMLElement; level: HTMLElement; benefit: HTMLElement; action: HTMLElement; detail: HTMLElement; key: string }>();
-  private worksCards: { btn: HTMLButtonElement; pic: HTMLImageElement; title: HTMLElement; line: HTMLElement; time: HTMLElement; progress: HTMLProgressElement }[] = [];
   private yardSub = el('p', 'crSub');
   private rank = el('progress', 'crRank');
   private codexButton: HTMLButtonElement | null = null;
@@ -247,7 +239,6 @@ export class CastleScene {
   // What the castle gives, on painted chips (shown on the Keep's card)
   private powerBanner = el('div', 'crBoons');
 
-  private running = false;
   private meta: Meta | null = null;
   /** The court: the heroes always out on the map. */
   private heroKinds: string[] = [];
@@ -263,12 +254,13 @@ export class CastleScene {
     _onDirectUpgrade?: (id: SiteId) => boolean,
     private onCodex?: () => void,
     private onReward?: () => void,
-    /** KEEP-MAP: an open plot was tapped (offer the buildings for it), and a hero strolling the map was tapped. */
+    /** KEEP-MAP 4: an open plot's "+" was tapped (the list of buildings for it); KEEP-MAP: a hero strolling the map was tapped. */
     private onPlot?: (plot: MapPlot) => void,
     private onHero?: (kind: string) => void,
   ) {
     this.map = new KeepMapView({
-      plot: (p) => this.onPlot?.(p),
+      plot: (p) => { hideQuip(); this.onPlot?.(p); },
+      shut: (p, x, y) => { play('ledger'); showQuip({ x, y }, shutWords(p), { hold: 3200 }); },
       site: (id) => this.onPick(id),
       keep: () => this.openKeepCard(),
       hero: (kind) => this.onHero?.(kind),
@@ -290,107 +282,28 @@ export class CastleScene {
     const trophies = plateButton({ label: 'Trophies', icon: 'tav-trophies', cls: 'crTrophies', onClick: () => this.meta && this.trophyModal.open(this.meta) });
     utilities.append(codex, trophies);
     head.append(medal('tab-castle', 'crCrest'), words, utilities);
-    const tabs = el('div', 'crTabs');
-    tabs.setAttribute('role', 'tablist');
-    tabs.setAttribute('aria-label', 'Castle views');
-    for (const [view, label] of [['map', 'Castle'], ['buildings', 'Buildings']] as const) {
-      const tab = el('button', 'crTab', label);
-      tab.id = `castleTab-${view}`;
-      tab.type = 'button';
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-controls', `castlePanel-${view}`);
-      tab.addEventListener('click', () => this.setView(view));
-      tab.addEventListener('keydown', (e) => {
-        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
-        e.preventDefault();
-        const next = e.key === 'Home' ? 'map' : e.key === 'End' ? 'buildings' : this.view === 'map' ? 'buildings' : 'map';
-        this.setView(next);
-        this.tabButtons[next === 'map' ? 0 : 1].focus();
-      });
-      tabs.append(tab);
-      this.tabButtons.push(tab);
-    }
-    this.nav.append(head, tabs);
-    for (const [view, panel] of [['map', this.mapPanel], ['buildings', this.buildingsPanel]] as const) {
-      panel.id = `castlePanel-${view}`;
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-labelledby', `castleTab-${view}`);
-    }
+    this.nav.append(head);
     this.mapPanel.append(this.map.root);
+    // (KEEP-MAP 4: the Castle and Buildings tabs are gone, the owner's call: the map is the whole page; its open plots' "+" build)
     this.powerBanner.setAttribute('aria-label', 'Castle bonuses, every run');
-    this.buildingsPanel.append(this.makeWorksCard());
-    const ledger = el('div', 'crLedger');
-    for (const id of CASTLE_SITES) {
-      const btn = el('button', 'crBuilding');
-      btn.type = 'button';
-      btn.dataset.site = id;
-      const pic = el('img', 'crBuildingPic');
-      pic.alt = ''; pic.draggable = false; pic.decoding = 'async';
-      const words = el('span', 'crBuildingWords');
-      const nameLine = el('span', 'crBuildingName');
-      const title = el('b');
-      const level = el('small', 'crBuildingLevel');
-      nameLine.append(title, level);
-      const benefit = el('span', 'crBuildingBenefit');
-      words.append(nameLine, benefit);
-      const status = el('span', 'crBuildingStatus');
-      const action = el('b');
-      const detail = el('small');
-      status.append(action, detail);
-      btn.append(pic, words, status, medal('g-right', 'crChevron'));
-      btn.addEventListener('click', () => this.onPick(id));
-      ledger.append(btn);
-      this.spotEls.set(id, {btn, pic, title, level, benefit, action, detail, key:''});
-    }
-    this.buildingsPanel.append(ledger);
-    this.stage.append(this.nav, this.mapPanel, this.buildingsPanel);
+    this.stage.append(this.nav, this.mapPanel);
     this.scroll.append(this.stage);
     this.root.append(this.scroll, this.trophyModal.root);
-    this.setView('map');
+    // (the map fills the page and pans itself: the page never scrolls under it)
+    this.root.classList.add('kmOn');
   }
 
-  private makeWorksCard(): HTMLButtonElement {
-    const btn = el('button', 'crWorks'); btn.type = 'button';
-    const pic = el('img'); pic.alt = ''; pic.decoding = 'async';
-    const words = el('span', 'crWorksWords');
-    const title = el('b'); const line = el('small'); const time = el('span', 'crWorksTime');
-    const progress = el('progress'); progress.max = 1; progress.setAttribute('aria-label', 'Construction progress');
-    words.append(title, line, progress); btn.append(pic, words, time);
-    btn.addEventListener('click', () => this.meta?.works ? this.onPick(this.meta.works.id) : this.setView('map'));
-    this.worksCards.push({btn, pic, title, line, time, progress});
-    return btn;
+  /** A building, as a tap on it on the map would open it (the tools' way in). */
+  pick(id: SiteId): void {
+    this.onPick(id);
   }
 
   setCodexWaiting(waiting: boolean): void {
     if (this.codexButton) setBadge(this.codexButton, waiting ? {kind:'new'} : null);
   }
 
-  private setView(view: 'map' | 'buildings'): void {
-    if (view !== this.view) {
-      hideQuip();
-      // (the ledger's page turned, or turned back to the map)
-      play('ledger');
-    }
-    this.view = view;
-    this.mapPanel.hidden = view !== 'map';
-    this.buildingsPanel.hidden = view !== 'buildings';
-    // (the map fills the page and pans itself: the page never scrolls under it)
-    this.root.classList.toggle('kmOn', view === 'map');
-    this.tabButtons.forEach((tab, i) => {
-      const selected = (i === 0) === (view === 'map');
-      tab.setAttribute('aria-selected', String(selected));
-      tab.tabIndex = selected ? 0 : -1;
-    });
-    this.scroll.scrollTop = 0;
-    if (view === 'map' && this.running) {
-      this.sizeMap();
-      this.map.start();
-    } else this.map.stop();
-  }
-
-  /** The map's box: the page's height under the header and the view tabs (the bottom tab bar is outside the page). */
+  /** The map's box: the page's height under the header (the bottom tab bar is outside the page). */
   private sizeMap(): void {
-    if (this.view !== 'map') return;
     const h = this.scroll.clientHeight - this.nav.offsetHeight;
     if (h > 0) this.map.root.style.height = `${h}px`;
     this.map.fit();
@@ -413,39 +326,6 @@ export class CastleScene {
     this.rank.value = totalLevels;
     this.renderPowerBanner(meta);
 
-    const now = Date.now();
-    for (const id of CASTLE_SITES) {
-      const row = this.spotEls.get(id)!;
-      const state = sitePresentation(meta, id, now);
-      const name = siteName(id);
-      const key = JSON.stringify({...state, detail: state.working ? '' : state.detail});
-      if (row.key !== key) {
-        row.key = key;
-        row.btn.className = `crBuilding${state.ready ? ' ready' : ''}${state.working ? ' working' : ''}${state.full ? ' full' : ''}${!state.level ? ' unbuilt' : ''}`;
-        row.btn.setAttribute('aria-label', `${name}, ${state.levelText}, ${state.benefit}. ${state.action}, ${state.detail}. View details`);
-        const url = lookPicture(id, Math.max(1, state.level));
-        if (row.pic.getAttribute('src') !== url) row.pic.src = url;
-        row.title.textContent = name;
-        row.level.textContent = state.levelText;
-        row.benefit.textContent = state.benefit;
-        row.action.textContent = state.action;
-        row.detail.className = state.working ? 'worksLeft' : '';
-      }
-      row.detail.textContent = state.detail;
-    }
-    for (const card of this.worksCards) {
-      const work = meta.works;
-      const url = work ? lookPicture(work.id, work.level) : castleArtUrl('site');
-      if (card.pic.getAttribute('src') !== url) card.pic.src = url;
-      card.btn.classList.toggle('working', !!work);
-      card.title.textContent = work ? siteName(work.id) : 'Builders ready';
-      card.line.textContent = work ? `Upgrading · level ${work.level - 1} → ${work.level}` : 'Tap an open plot on the map, or a building, to build';
-      card.time.className = `crWorksTime${work ? ' worksLeft' : ''}`;
-      card.time.textContent = work ? clockText(worksLeft(meta, now)) : 'View the castle ›';
-      card.progress.hidden = !work;
-      card.progress.value = constructionProgress(meta, now);
-    }
-
     // Cheer a newly started build once, without rebuilding the ledger on each countdown tick.
     const works = meta.works ? `${meta.works.id}:${meta.works.level}` : '';
     if (this.worksSeenInit && works && works !== this.worksSeen) this.cheer(meta.works!.id);
@@ -455,16 +335,10 @@ export class CastleScene {
     this.map.update(meta);
   }
 
-  /** A build has started: its row is lit, a fanfare plays, and the map shows where it rises. */
+  /** A build has started: a fanfare plays, and the map glides to where it rises (KEEP-MAP 4). */
   private cheer(id: SiteId): void {
-    const s = this.spotEls.get(id);
-    if (s && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      s.btn.classList.remove('raise');
-      void s.btn.offsetWidth;
-      s.btn.classList.add('raise');
-    }
     play('levelUp');
-    if (this.view === 'map') this.map.focusSite(id);
+    this.map.glideTo(id);
   }
 
   private renderPowerBanner(meta: Meta): void {
@@ -493,15 +367,11 @@ export class CastleScene {
   }
 
   start(): void {
-    this.running = true;
-    if (this.view === 'map') {
-      this.sizeMap();
-      this.map.start();
-    }
+    this.sizeMap();
+    this.map.start();
   }
 
   stop(): void {
-    this.running = false;
     this.map.stop();
   }
 
@@ -524,7 +394,6 @@ export class CastleScene {
     menuChoice(doors, { title: 'Your court', lines: [this.heroKinds.map((k) => UNITS[k]?.name ?? k).join(', ') || 'No heroes yet'], onPick: () => this.openCourtPicker() });
     menuChoice(doors, { title: 'Trophies', lines: ['The bosses you have beaten'], onPick: () => { menu.close(); this.trophyModal.open(meta); } });
     menuChoice(doors, { title: 'Codex', lines: ['Foes and heroes met'], onPick: () => { menu.close(); this.onCodex?.(); } });
-    menuChoice(doors, { title: 'Buildings', lines: ['Every building, its level and its next step'], onPick: () => { menu.close(); this.setView('buildings'); } });
     // (KEEP-MAP: the map follows the device's clock, dusk and night from 18:00 to 06:00, unless kept in daylight)
     const day = !!settings().keepDay;
     const light = menuChoice(doors, { title: 'Daylight', on: day, lines: [day ? 'Always day' : 'Follows the clock: dusk from 18:00'], onPick: () => { setSetting('keepDay', day ? undefined : true); this.openKeepCard(); } });
