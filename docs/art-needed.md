@@ -32,7 +32,6 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 3 | **Ilyra's guardian** | 1 | [ilyra](notes/ilyra-art-prompts.md) | `art/ilyra` | Ilyra's summoned guardian |
 | 3 | **Stone golem** | 1 | [licence-replace](notes/licence-replace-art-prompts.md) | `art/licence-replace` | A foe sprite whose pack licence is unconfirmed |
 | 3 | **Sort and filter buttons** | 4 | [heroes-filter](notes/heroes-filter-art-prompts.md) | `art/heroes-filter` | The painted Sort, Filter and pack-tab buttons |
-| 3 | **Merge flair: fire and dark flame** (MERGE-FLAIR) | 2 strips | [merge flair, below](#merge-flair-fire-and-dark-flame-merge-flair) | `art/merge-flair` | The ring of fire a dragon's merge throws up and the dark flame round a dark hero's (Blender's spiky cones stand in) |
 
 ### Coming (being written tonight; their prompts land on `main` with their builds)
 
@@ -40,12 +39,19 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | --- | --- | --- |
 | Keep map fallback | `notes/keep-map-art-prompts.md` | Only if the Blender-rendered castle does not work out |
 
-## Merge flair: fire and dark flame (MERGE-FLAIR)
+## Done (kept for reference, nothing to paint)
+
+Earlier prompt files whose art has all landed: army war room, the assault holds, battle polish, the Bloodtusk structures, the castle tab,
+the royal hall, cosmetics, crown terraces, expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release
+audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's king's banner (PL1, PR #734). The castle remake and
+the Bloodtusk weathering prompts are retired (the castle tab becomes the Keep map; the Assault was withdrawn). The merge flair's fire and dark flame have landed too (below).
+
+### Merge flair: fire and dark flame (MERGE-FLAIR): landed and wired in
 
 Every merge plays a short reaction by the hero's kind (`src/mergeFlairRules.ts`, `docs/notes/thumb-hud.md`); its effect strips are
 rendered in Blender (`tools/blender-fx/merge/merge.py`, packed into `src/art/fx/merge/atlas.png`). Seventeen of the nineteen read well;
-two do not: the dragons' ring of fire and the dark heroes' flame are hard cones in Blender. Paint these two; a builder swaps them into
-the atlas. References: `src/art/fx/merge/atlas.png` (the strips as they are: one row each, `flame` is row 17, `shadow` row 19, 96 px
+two do not: the dragons' ring of fire and the dark heroes' flame are hard cones in Blender. They were painted (`art-source/merge-flair/`, PR #731) and
+are packed into the atlas in place of the renders (`PAINTED` in `tools/blender-fx/merge/pack.py`); the prompts are kept for reference. References: `src/art/fx/merge/atlas.png` (the strips as they are: one row each, `flame` is row 17, `shadow` row 19, 96 px
 cells; see `atlas.json`), `docs/samples/thumb-hud/flair-dragon.png` and `flair-dark.png` (how they play on the board), and the aura
 atlas `src/art/fx/aura/atlas.png` for the soft, glowing finish the effects share.
 
@@ -78,11 +84,9 @@ audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekl
 king's banner (PL1, PR #734), and the 45 awakened heroes repainted at twice the size (HERO-HIRES, wired as HERO-HIRES-WIRE:
 `docs/notes/hero-hires.md`). The castle remake and
 the Bloodtusk weathering prompts are retired (the castle tab becomes the Keep map; the Assault was withdrawn).
-
 - **Cutscene paintings** (CINE-PAINTED 1 to 55, [cine-painted](notes/cine-painted-art-prompts.md), the owner's PR #725): the 16 lands,
   the 28 foes, the 10 rulers and the Last Keep's title panel, wired by CINE-WIRE (`src/art/cine/`, `src/render/paintedArt.ts`); every
   story film now plays painted.
-
 ## Adding a request (for builders)
 
 When a change needs art that the packs and `src/art/` don't have:

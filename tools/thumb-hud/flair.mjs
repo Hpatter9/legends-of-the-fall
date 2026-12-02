@@ -26,10 +26,11 @@ const browser = await launch();
 let bad = 0;
 let errors = 0;
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) bad++; };
-const TIMES = [120, 330, 540, 760, 980];
+const TIMES = [40, 220, 400, 600, 820];
 
 const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, hasTouch: true });
 const page = await ctx.newPage();
+if (process.env.DEBUG) { page.on('console', (m) => { if (!/GL Driver/.test(m.text())) console.log('LOG', m.text()); }); await page.addInitScript(() => { globalThis.DEBUG_FLAIR = true; }); }
 page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
 await page.goto(`http://localhost:${PORT}/?x=1`);
 await page.evaluate(([heroes, tutorials]) => {
@@ -69,25 +70,43 @@ for (const family of ONLY) {
     return { x: c.left + p.x, y: c.top + p.y };
   });
   const clip = { x: Math.max(0, box.x - 90), y: Math.max(0, box.y - 150), width: 180, height: 190 };
-  await page.evaluate(() => window.__game.mergeHeroes(101, 100));
-  const t0 = Date.now();
-  const seen = { pose: false, strip: false };
-  for (const [i, ms] of TIMES.entries()) {
-    const wait = ms + 180 - (Date.now() - t0);
-    if (wait > 0) await page.waitForTimeout(wait);
-    const s = await page.evaluate(() => {
-      const g = window.__game;
-      const u = g.b.units.find((x) => x.tag === 100);
+  // (the page's clock is stopped at the merge and stepped by hand, 20 ms a frame, so each photograph is the moment it names: a phone
+  // runs the reaction in real time, but this browser draws slowly and a photograph stalls it, so real time would run on past the frames)
+  await page.evaluate(() => { const g = window.__game; g.app.ticker.stop(); g.mergeHeroes(101, 100); });
+  // (the pictures the merge asks for load meanwhile)
+  await page.waitForTimeout(700);
+  const STEP = 20;
+  const step = (n) => page.evaluate(([n, dt]) => {
+    const g = window.__game;
+    const u = g.b.units.find((x) => x.tag === 100);
+    for (let i = 0; i < n; i++) {
+      // (the pose runs by the wall clock: kept in step with the frames stepped)
       const sp = g.sprites.get(u.id);
-      const strip = g.fx.root.children.some((c) => c.constructor?.name !== 'Container' && c.visible && c.texture?.frame?.width === 96);
-      return { pose: !!sp.flair, strip };
-    });
+      if (sp?.flair) sp.flair.at -= dt;
+      g.frame(dt, dt);
+    }
+    g.app.render();
+    const sp = g.sprites.get(u.id);
+    const views = g.fx.root.children.filter((c) => c.visible && c.texture?.frame?.width === 96);
+    if (globalThis.DEBUG_FLAIR) console.log(views.map((c) => `${c.texture.frame.x / 96},${c.texture.frame.y / 96} a${c.worldAlpha} s${c.scale.x.toFixed(2)} @${Math.round(c.x)},${Math.round(c.y)} sp${Math.round(sp.x)},${Math.round(sp.y)}`).join(' | '));
+    return { pose: !!sp.flair, strip: views.length > 0 };
+  }, [n, STEP]);
+  // (on to the reaction's start, which follows the grade-up burst)
+  let began = false;
+  for (let k = 0; k < 60 && !began; k++) began = (await step(1)).pose;
+  let at = 0;
+  const seen = { pose: began, strip: false };
+  for (const [i, ms] of TIMES.entries()) {
+    const s = await step(Math.max(0, Math.round((ms - at) / STEP)));
+    at = ms;
     seen.pose ||= s.pose;
     seen.strip ||= s.strip;
     const f = `out/shots/flair/${family}-${i}.png`;
     await page.screenshot({ path: f, clip });
     files.push(f);
   }
+  await step(Math.round(600 / STEP));
+  await page.evaluate(() => window.__game.app.ticker.start());
   await page.waitForTimeout(900);
   const over = await page.evaluate(() => { const g = window.__game; const u = g.b.units.find((x) => x.tag === 100); return !g.sprites.get(u.id).flair && u.grade === 2; });
   check(seen.pose && seen.strip && over, `${family} (${kind}): merged to grade 2, its reaction played (pose ${seen.pose}, strip ${seen.strip}) and is over`);

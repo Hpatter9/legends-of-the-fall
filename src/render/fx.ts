@@ -2097,8 +2097,10 @@ export class Fx {
 
   /** MERGE-FLAIR: a merged hero's reaction (`mergeFlairRules.ts`), `delay` ms on (Auto merge spaces several out): its pose on the hero's own
    *  sheet for `FLAIR_MS`, its Blender strip played at its feet (`mergeFlairArt.ts`), and `start` told as it begins (the page plays its
-   *  sound). Nothing waits on it. Reduced motion has neither the pose nor the strip: the grade-up burst alone (`promote`). */
-  mergeFlair(unitId: number, flair: MergeFlair, delay: number, start: () => void): void {
+   *  sound). Nothing waits on it. Reduced motion has neither the pose nor the strip: the grade-up burst alone (`promote`). The hero is
+   *  followed by its roster id (`tag`): a merged hero is set down afresh after a merge, a new fighter on the same tile, and the reaction
+   *  carries on with it. */
+  mergeFlair(tag: number, flair: MergeFlair, delay: number, start: () => void): void {
     if (this.reduced) return void setTimeout(start, delay);
     void loadMergeFlairArt();
     const view = new Sprite();
@@ -2111,14 +2113,16 @@ export class Fx {
       view,
       step: (dt) => {
         t += dt;
-        const sp = this.sprites.get(unitId);
-        if (!sp || sp.root.destroyed) return false;
+        let sp: UnitSprite | undefined;
+        for (const s of this.sprites.values()) if (s.unit.side === 'hero' && s.unit.tag === tag && s.unit.alive && !s.root.destroyed) sp = s;
+        if (!sp) return t < FLAIR_MS;
         if (t < 0) return true;
         if (!begun) {
           begun = true;
-          sp.flair = { pose: flair.pose, at: Date.now(), ms: FLAIR_MS };
           start();
         }
+        // (the pose, on whichever fighter stands for the hero now, timed from the reaction's start)
+        if (t < FLAIR_MS && sp.flair?.pose !== flair.pose) sp.flair = { pose: flair.pose, at: Date.now() - t, ms: FLAIR_MS };
         const frames = mergeFlairStrip(flair.fx);
         const i = Math.floor(t / MERGE_FX.ms);
         if (!frames.length) return t < FLAIR_MS;
