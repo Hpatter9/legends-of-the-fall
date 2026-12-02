@@ -33,6 +33,7 @@ import { NEWS_ICON, TROPHY_ICON, SMOOTH_COUNCIL_ART } from './councilArt';
 import { endLine, holdName } from './sim/warEndLines';
 import { WAR_END_SCENE } from './sim/warEndScene';
 import { endScene, playScene } from './render/sound';
+import { iconEl, iconText } from './sweepIcons';
 export { NEWS_ICON, TROPHY_ICON } from './councilArt';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -284,7 +285,7 @@ function drawCouncil(m: Meta, pane: HTMLElement, menu: OrnateMenu, hooks: BoardH
   top.classList.add('nmChief');
   const c = seat(top, war, chief, m, hooks, menu, 72, 'nmBig');
   if (chief) {
-    c.querySelector('small')!.textContent = mightPips(chief.might);
+    iconText(c.querySelector<HTMLElement>('small')!, mightPips(chief.might));
     c.querySelector('b')!.textContent = fullName(chief);
   }
   // (the captains in a row; each lieutenant in its sworn captain's column, so the brass line runs straight up to him)
@@ -470,7 +471,7 @@ export function openNemesisCard(m: Meta, n: Nemesis, hunt?: () => void, save?: (
   top.classList.add('nmTop');
   top.append(face(n, 72));
   const facts = el('div', 'nmFacts');
-  facts.append(el('b', 'nmPips', mightPips(n.might)), el('small', '', metLine(n.met)), el('small', 'omPay', `Slay: ${payOf(n) * (n.trophies?.length ? 2 : 1)} crowns${n.trophies?.length ? ', doubled for the trophy' : ''}`));
+  facts.append(iconEl('b', 'nmPips', mightPips(n.might)), el('small', '', metLine(n.met)), el('small', 'omPay', `Slay: ${payOf(n) * (n.trophies?.length ? 2 : 1)} crowns${n.trophies?.length ? ', doubled for the trophy' : ''}`));
   top.append(facts);
   // (NEMESIS-DEPTH: its temperament, felt in the fight, on the Council and in its voice)
   if (n.temper) {

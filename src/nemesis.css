@@ -38,7 +38,7 @@
 .hm-battle .cpSlot.cpCouncilSlot .cpTag b { display: block; font: 700 12px/1.1 var(--display); letter-spacing: 0.06em; color: #e6c9f2; text-shadow: 0 1px 2px #000; }
 .hm-battle .cpCouncilSlot .cpPlace i.cpCount { position: absolute; top: -6px; right: -6px; z-index: 2; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; font: 700 11px/18px var(--body, sans-serif); font-style: normal; text-align: center; color: #fbeaff; background: #6b3a80; border: 1px solid #d6b3e6; }
 /* The deploy bench: a skull on the card of a hero a nemesis in this wave dreads (main.ts). Steady, no bob. */
-.card .dreadMark { position: absolute; left: 3px; top: 3px; z-index: 1; width: 18px; height: 18px; font: 700 12px/18px var(--body, sans-serif); text-align: center; color: #f6e8ff; background: #6b3a80; border: 1px solid #d6b3e6; border-radius: 50%; box-shadow: 0 1px 3px #000a; }
+.card .dreadMark { position: absolute; left: 2px; top: 2px; z-index: 1; width: 20px; height: 20px; font-size: 0; color: transparent; background: url(ui/sweep/skull.webp) center / contain no-repeat; filter: drop-shadow(0 1px 2px #000c); }
 /* The board's rows stand one to a line: a name, its Might and army, and its pay read whole at 360 px. */
 .nmBoard .omGrid { grid-template-columns: minmax(0, 1fr); }
 /* Phase 2 (docs/notes/nemesis-2.md): the board's tabs, the pyramid and its seats, the News, the Fallen and the Spoils. The seats are the

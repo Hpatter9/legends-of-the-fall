@@ -9,6 +9,7 @@ import { riftGuardian } from './sim/riftBattle';
 import { COMMAND_MULT, CORRUPT, PULSE } from './sim/altarRules';
 import { commandmentLine, patronLine, pct, pulseAmount, untilPulse } from './sim/altarWords';
 import { altarPicture } from './altarArt';
+import { iconText } from './sweepIcons';
 
 let root: HTMLElement | null = null;
 let shown = '';
@@ -58,7 +59,7 @@ export function updateAltarHud(b: Battle | undefined): void {
   const name = r.patron === 'ember' ? 'Ember' : r.patron === 'bastion' ? 'Bastion' : 'Echo';
   const fighting = b.phase === 'fight';
   const left = untilPulse(b.t);
-  root.querySelector('.ahWords b')!.textContent = `${name} altar · ${size}${holds ? ' ✓' : ''}`;
+  iconText(root.querySelector<HTMLElement>('.ahWords b')!, `${name} altar · ${size}${holds ? ' ✓' : ''}`);
   root.querySelector('.ahWords small')!.textContent = !starter && fighting ? 'Starter down: no pulse' : fighting ? `next pulse in ${Math.ceil(left / 1000)} s` : `pulses every ${PULSE.everyMs / 1000} s once the fight starts`;
   root.querySelector<HTMLElement>('.ahPatron .ahBar span')!.style.width = `${fighting ? 100 * (1 - left / PULSE.everyMs) : 0}%`;
   root.classList.toggle('holds', holds);

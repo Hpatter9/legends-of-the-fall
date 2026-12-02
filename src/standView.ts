@@ -75,6 +75,7 @@ import { noteChains } from './sim/eidolonChains';
 import { EidolonCall } from './eidolonCall';
 import { addHorn, standHornGain } from './sim/warHorn';
 import { BOSS_EVERY } from './sim/stand';
+import { iconEl } from './sweepIcons';
 
 /** What the page lends the Last Stand: the canvas, the save, the way home. */
 export interface StandHost {
@@ -497,7 +498,7 @@ export class StandView {
       for (const kind of [...m.unlocked].sort((x, y) => levelOfKind(m, y) - levelOfKind(m, x))) {
         if (UNITS[kind]?.summon) continue;
         const b = el('button', chosen.includes(kind) ? 'on' : '');
-        b.append(portrait(lookSheet(kind, heroRank(m, kind), 1), 40, 1), el('span', '', `${chosen.includes(kind) ? '✓ ' : ''}${UNITS[kind].name}`), el('em', '', `Lv ${levelOfKind(m, kind)}`));
+        b.append(portrait(lookSheet(kind, heroRank(m, kind), 1), 40, 1), iconEl('span', '', `${chosen.includes(kind) ? '✓ ' : ''}${UNITS[kind].name}`), el('em', '', `Lv ${levelOfKind(m, kind)}`));
         b.title = !chosen.includes(kind) && !mythicFits(chosen, kind) ? MYTHIC_LIMIT_WORDS : '';
         (b as HTMLButtonElement).disabled = !chosen.includes(kind) && !mythicFits(chosen, kind);
         b.addEventListener('click', () => {
@@ -1632,7 +1633,7 @@ export class StandView {
     card.append(el('small', '', `Act ${ACT_NUMERALS[act]}`), el('b', '', ROOM_NAMES[hall].title));
     if (words.line) card.append(el('p', 'stTitleLine', `“${words.line}”`), el('em', '', `— ${rulerOf(settings().ruler).name}`));
     if (words.duchess) card.append(el('p', 'stTitleGoat', `Duchess: ${words.duchess}`));
-    if (act === 3) card.append(el('p', 'stThrone', '♛ The last room'));
+    if (act === 3) card.append(iconEl('p', 'stThrone', '♛ The last room'));
     card.append(el('small', 'stTitleTap', 'Tap to go on'));
     t.replaceChildren(card);
     t.hidden = false;
@@ -1894,7 +1895,7 @@ export class StandView {
       // (an ultimate shows only once it has unlocked: no "Lv 30" line before, HEROBAR-LOCK)
       if (h.ult?.open) {
         const line = el('div', `stSheetSkill ult${h.ult.ready ? ' full' : ''}`);
-        line.append(el('span', '', `★ ${h.ult.name}`), el('em', '', h.ult.ready ? 'Ready' : `${Math.round(h.ult.meter * 100)}%`));
+        line.append(iconEl('span', '', `★ ${h.ult.name}`), el('em', '', h.ult.ready ? 'Ready' : `${Math.round(h.ult.meter * 100)}%`));
         row.append(line);
       }
       list.append(row);
@@ -1950,7 +1951,7 @@ export class StandView {
     card.append(jrHead);
     // (where it ended, in the retreat's rooms: STAND-RETREAT)
     if (sum.room) card.append(el('p', 'stFell', `Fell in ${ROOM_NAMES[sum.room].the}, wave ${sum.best}${sum.held ? ', holding the line' : ''}`));
-    if (sum.act === 3) card.append(el('p', 'stThrone', '♛ Reached the throne room'));
+    if (sum.act === 3) card.append(iconEl('p', 'stThrone', '♛ Reached the throne room'));
     card.append(el('p', 'stDim', sum.newBest ? 'A new best wave!' : `Best wave: ${m.stand ?? sum.best}`));
     const rows = el('div', 'stFacts');
     const row = (a: string, b: string) => rows.append(Object.assign(el('div'), { innerHTML: `<span>${a}</span><b>${b}</b>` }));

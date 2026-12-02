@@ -66,8 +66,8 @@
 .asMatchRow.weak .asMatchLabel { color: #9be38a; }
 .asMatchRow.resist .asMatchLabel { color: #e0a090; }
 .asMatchClass { display: inline-flex; align-items: center; gap: 4px; font: 600 12px/1.2 var(--body); color: #f1e4c8; white-space: nowrap; }
-.asMatchRow.weak .asMatchClass::after { content: '▲'; font-size: 9px; color: #9be38a; }
-.asMatchRow.resist .asMatchClass::after { content: '▼'; font-size: 9px; color: #e0a090; }
+.asMatchRow.weak .asMatchClass::after, .asMatchRow.resist .asMatchClass::after { content: ''; width: 11px; height: 11px; background: url(ui/sweep/up.webp) center / contain no-repeat; }
+.asMatchRow.resist .asMatchClass::after { background-image: url(ui/sweep/down.webp); }
 .classSigil { display: inline-block; flex: 0 0 auto; background-repeat: no-repeat; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8)); }
 .asMatchWhy { margin: 0; font: italic 11px/1.3 var(--body); color: #c1baa5; }
 /* ARMY-WEAKNESS: the deploy strip's chip for the army faced, and the bench's arrows */
@@ -75,14 +75,17 @@
 #traits .trait.armyMatch .thead { display: inline-flex; align-items: center; gap: 3px; }
 #traits .trait.armyMatch.up small { color: #9be38a; }
 #traits .trait.armyMatch.down small { color: #e0a090; }
-.card .matchMark { position: absolute; right: 3px; top: 3px; z-index: 1; width: 18px; height: 18px; font: 700 11px/18px var(--body, sans-serif); text-align: center; border-radius: 50%; box-shadow: 0 1px 3px #000a; }
-.card .matchMark.up { color: #0e2a0a; background: #8fe07a; border: 1px solid #d8ffcc; }
-.card .matchMark.down { color: #2a0e0a; background: #d99484; border: 1px solid #ffd8cc; }
+/* (ART-SWEEP: the owner's painted badges, the green one with a gold spear point, the crimson one with a cracked steel point; the glyph
+   stays in the element for a screen reader but is not drawn) */
+.card .matchMark { position: absolute; right: 2px; top: 2px; z-index: 1; width: 20px; height: 20px; font-size: 0; color: transparent; background: url(ui/sweep/weak.webp) center / contain no-repeat; filter: drop-shadow(0 1px 2px #000c); }
+.card .matchMark.down { background-image: url(ui/sweep/resist.webp); }
 /* ARMY-WEAKNESS: a hero list's flag over a hero strong against the army faced */
 .strongTag { display: block; margin-top: 2px; font: 700 9px/1.2 var(--body, sans-serif); color: #9be38a; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hcard .strongTag { position: absolute; left: 4px; right: 4px; bottom: 2px; z-index: 2; text-align: center; background: rgba(10, 30, 8, 0.7); border-radius: 3px; }
 /* HALL-OF-HEROES: the bench's "Rested" mark on a hero who sat out the last army runs */
-.card .restMark { position: absolute; left: 3px; bottom: 30px; z-index: 1; padding: 1px 5px; font: 700 9px/14px var(--body, sans-serif); letter-spacing: 0.03em; color: #0e1f2a; background: #9fd4f0; border: 1px solid #e2f4ff; border-radius: 7px; box-shadow: 0 1px 3px #000a; }
+.card .restMark { position: absolute; left: 3px; bottom: 30px; z-index: 1; padding: 1px 5px 1px 3px; font: 700 9px/14px var(--body, sans-serif); letter-spacing: 0.03em; color: #0e1f2a; background: #9fd4f0; border: 1px solid #e2f4ff; border-radius: 7px; box-shadow: 0 1px 3px #000a; }
+/* (ART-SWEEP: the owner's painted campfire before the word) */
+.card .restMark::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 2px; vertical-align: -3px; background: url(ui/sweep/rested.webp) center / contain no-repeat; }
 
 /* HALL-OF-HEROES: the Hall's door on the roster, and its page (`hallView.ts`) */
 .hallDoor { display: grid; gap: 1px; width: 100%; margin: 8px 0 2px; padding: 8px 12px; text-align: left; color: #f1e4c8; background: linear-gradient(180deg, rgba(70, 48, 20, 0.9), rgba(38, 26, 12, 0.95)); border: 1px solid #c9a45e; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4); }
