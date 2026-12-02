@@ -91,7 +91,7 @@ sun.rotation_euler = LIGHT.to_track_quat('-Z', 'Y').to_euler()
 wo = bpy.data.worlds.new('w')
 sc.world = wo
 wo.use_nodes = True
-wo.node_tree.nodes['Background'].inputs[0].default_value = (0.06, 0.08, 0.17, 1) if DUSK else (0.50, 0.58, 0.72, 1)
+wo.node_tree.nodes['Background'].inputs[0].default_value = (0.10, 0.13, 0.28, 1) if DUSK else (0.50, 0.58, 0.72, 1)
 wo.node_tree.nodes['Background'].inputs[1].default_value = 0.4 if DUSK else 0.8
 
 # ---------------------------------------------------------------- materials (procedural)
@@ -257,11 +257,11 @@ M = {
     'window': flat('window', (0.05, 0.04, 0.035), rough=0.3, emit=(1.0, 0.60, 0.26), power=9.0 if DUSK else 0.6),
     'glow': flat('glow', (0.2, 0.4, 0.9), rough=0.3, emit=(0.35, 0.6, 1.0), power=6.0),
     'fire': flat('fire', (0.4, 0.15, 0.0), rough=1.0, emit=(1.0, 0.5, 0.12), power=30.0 if DUSK else 12.0),
-    'grass': noisy('grass', (0.20, 0.33, 0.11), (0.30, 0.42, 0.15), scale=0.05, detail=8, bumpy=0.2),
-    'grass2': noisy('grass2', (0.24, 0.38, 0.13), (0.34, 0.46, 0.18), scale=0.5, detail=8, bumpy=0.3),
-    'dirt': noisy('dirt', (0.42, 0.33, 0.22), (0.34, 0.26, 0.17), scale=0.6, bumpy=0.2),
-    'cobble': cobbles('cobble', (0.50, 0.46, 0.40), (0.40, 0.37, 0.32), scale=1.4),
-    'flag': cobbles('flag', (0.66, 0.60, 0.50), (0.58, 0.52, 0.43), scale=0.9),
+    'grass': noisy('grass', (0.055, 0.10, 0.03), (0.10, 0.15, 0.05), scale=0.08, detail=8, bumpy=0.2),
+    'grass2': noisy('grass2', (0.07, 0.13, 0.04), (0.12, 0.18, 0.06), scale=0.5, detail=8, bumpy=0.3),
+    'dirt': noisy('dirt', (0.30, 0.23, 0.15), (0.23, 0.17, 0.11), scale=0.6, bumpy=0.2),
+    'cobble': cobbles('cobble', (0.30, 0.28, 0.25), (0.24, 0.22, 0.20), scale=2.6),
+    'flag': cobbles('flag', (0.44, 0.40, 0.34), (0.37, 0.34, 0.29), scale=1.3),
     'water': flat('water', (0.06, 0.20, 0.30), rough=0.08),
     'leaf': noisy('leaf', (0.10, 0.24, 0.07), (0.18, 0.34, 0.10), scale=1.2, bumpy=0.6),
     'leaf2': noisy('leaf2', (0.14, 0.28, 0.12), (0.22, 0.38, 0.14), scale=1.2, bumpy=0.6),
@@ -386,12 +386,22 @@ def plane(points, z, m):
     sc.collection.objects.link(o)
     return keep(o, m)
 
+STRIPS = 0
 def strip(a, b, width, z, m):
+    """A flat band (a street, the river) from a to b, a little past each end so bands join."""
     (x1, y1), (x2, y2) = a, b
     L = math.hypot(x2 - x1, y2 - y1)
     if L < 0.01:
         return None
-    return box((x1 + x2) / 2, (y1 + y2) / 2, z, L + width * 0.6, width, 0.04, m, rot=math.atan2(y2 - y1, x2 - x1))
+    ux, uy = (x2 - x1) / L, (y2 - y1) / L
+    nx, ny = -uy * width / 2, ux * width / 2
+    e = width * 0.3
+    sx, sy, ex, ey = x1 - ux * e, y1 - uy * e, x2 + ux * e, y2 + uy * e
+    # (each band a hair above the last, so where two cross they never share a plane)
+    global STRIPS
+    STRIPS += 1
+    z += (STRIPS % 50) * 0.003
+    return plane([(sx + nx, sy + ny), (ex + nx, ey + ny), (ex - nx, ey - ny), (sx - nx, sy - ny)], z, m)
 
 def windows(x, y, z, w, n, h=1.3, ww=0.7, rows=1, gap=1.8, face=-1):
     """A row of windows on a south (face -1) wall at y."""
@@ -1015,11 +1025,7 @@ for i, ang in enumerate(GEO['corners']):
 def lookdev():
     """The look round: the keep at its grandest inside the first ring, the Chapel and the Library beside it, the north runs of the wall
     with their towers, on the town's cobbles and the meadow."""
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0))
-    g = bpy.context.object
-    g.scale = (300, 300, 1)
-    apply(g)
-    keep(g, M['grass'])
+    plane([(-52, -40), (52, -40), (52, 52), (-52, 52)], 0.0, M['grass'])
     plane([ground(*p) for p in GEO['ringCorners'][1]], 0.03, M['cobble'])
     pts = [ground(*p) for p in GEO['paths']['pts']]
     for a, b in GEO['paths']['edges']:
