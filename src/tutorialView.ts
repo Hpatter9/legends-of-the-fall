@@ -44,7 +44,8 @@ export function showTutorial(id: TutorialId, at: { index: number; count: number 
   if (!t) return done();
   // (a deploy screen's tutorial lights what it talks about, while that is on show: the tips' own glow)
   const lit = t.point && !asked ? document.querySelector<HTMLElement>(t.point) : null;
-  const lights = !!lit && lit.getClientRects().length > 0 && !lit.closest('[hidden]');
+  // (TAVERN-FIT: the tavern's tab out of sight is kept in its cell but hidden from view, so a thing on it is not lit either)
+  const lights = !!lit && lit.getClientRects().length > 0 && !lit.closest('[hidden]') && getComputedStyle(lit).visibility !== 'hidden';
   if (lights) lit!.classList.add('tipLit');
   const menu = ornateMenu({
     id: 'tutorialCard',
