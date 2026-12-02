@@ -127,7 +127,7 @@ import { chestPicture } from './chestStash';
 import { clearNotices, noteNotice, toastAchievements, toastLines, toastSpells, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
 import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand } from './sim/march';
-import { defaultPicks, marchChoice, marchLine, openMarchOrders, ordersOf, showAnvil } from './marchCard';
+import { defaultPicks, marchChoice, ordersOf, showAnvil } from './marchCard';
 import { markedHero } from './sim/march';
 import { repairAll, repairAllCost } from './sim/wear';
 import { journeyBoost, landAt } from './sim/calJourney';
@@ -638,13 +638,13 @@ class Game {
       onContinue: () => this.resume(),
       // (an army starts from wave 1 once its party is picked)
       onArmy: (id, tier, auto) => {
-        // (the run's seed is fixed as the War Council opens, so the March orders it shows (a Cursed march's curse) are the run's own)
         const runSeed = seed && isScenario(scenario) ? seed : clockSeed();
-        // (UI-STANDARD: the March orders are a button on the War Council, once any order is open; March starts with them as set.
-        //  An auto replay marches plain)
+        // (PARTY-LINE 2: the March orders are no longer chosen (the War Council's Plan is gone); a march once any order is open takes the
+        //  default orders, `defaultPicks`, for the party marching: the Chapel's Vigil, Far Sight's first road, the Master's Mark on the first
+        //  hero. An auto replay marches plain)
         const marching = !auto && marchChoice(this.meta, id, tier);
-        let picks = defaultPicks(this.meta, id, this.meta.party);
         this.party.open('start', () => {
+          const picks = defaultPicks(this.meta, id, this.meta.party);
           const next = armyRun(runSeed, id, this.meta.party, this.meta.castle, tier);
           if (seed && isScenario(scenario) && next.mode?.kind === 'army') next.mode.scenario = scenario;
           if (marching) {
@@ -658,14 +658,6 @@ class Game {
           this.startRun(next);
           if (auto) this.beginAuto({ army: id, tier }, auto);
         }, { army: id, tier });
-        if (marching)
-          this.party.setOrders({
-            line: () => marchLine(picks),
-            open: (party, redraw) => openMarchOrders(this.meta, id, tier, runSeed, party, picks, (p) => {
-              picks = p;
-              redraw();
-            }),
-          });
       },
       onParty: () =>
         this.party.open('edit', () => {

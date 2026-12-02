@@ -1,0 +1,61 @@
+// KEEP-MAP 3: the Castle tab at 393x852 for a new castle, a mid one and a fully built one, by day and at dusk, for before and after
+// pictures. Serves a built game (ROOT, default out/web) and writes <out>/<prefix>-<castle>-<day|dusk>.jpg.
+//   node tools/keep-map/shots.mjs --out docs/samples/keep-map-3 --prefix after [--root out/web]
+import { createServer } from 'node:http';
+import { existsSync, readFileSync, mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const arg = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d);
+const out = arg('--out', 'docs/samples/keep-map-3');
+const prefix = arg('--prefix', 'after');
+const root = arg('--root', 'out/web');
+mkdirSync(out, { recursive: true });
+const port = Number(process.env.PORT || 8771);
+const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', json: 'application/json', woff2: 'font/woff2', opus: 'audio/ogg' };
+const server = createServer((q, r) => {
+  const file = `${root}/${decodeURIComponent(q.url.split('?')[0].slice(1)) || 'index.html'}`;
+  if (!existsSync(file)) { r.writeHead(404); r.end(); return; }
+  r.writeHead(200, { 'content-type': types[file.split('.').pop()] || 'application/octet-stream' });
+  r.end(readFileSync(file));
+}).listen(port);
+
+const party = ['knight', 'cleric', 'wizard', 'archer', 'samurai'];
+const heroes = [...party, 'paladin', 'druid', 'barbarian', 'ranger', 'warlock', 'illusionist', 'gunslinger', 'mercenary', 'buccaneer', 'lancer', 'reaper'];
+const base = { seed: 7, crowns: 9000, stones: 25, unlocked: heroes, party, starter: { packs: [], pick: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(party.map((k) => [k, 29760])), bestStage: 14, daily: {}, bosses: [], armies: {}, armySeen: [], achievements: [], stash: [], opened: ['castle', 'tower', 'calamity'] };
+const castles = {
+  fresh: { castle: { treasury: 0, barracks: 0, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: false },
+  mid: { castle: { treasury: 3, barracks: 4, armoury: 3, mageTower: 2, stable: 2, library: 3, chapel: 2, smithy: 1 }, chapel: true },
+  max: { castle: { treasury: 5, barracks: 7, armoury: 7, mageTower: 7, stable: 5, library: 5, chapel: 3, smithy: 3, watchtower: 3, hall: 4 }, chapel: true },
+};
+
+const browser = await chromium.launch({ args: ['--no-sandbox'] });
+try {
+  for (const [name, c] of Object.entries(castles)) {
+    const context = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    await page.addInitScript((s) => {
+      if (sessionStorage.getItem('km-shot')) return;
+      sessionStorage.setItem('km-shot', '1');
+      localStorage.setItem('legends.meta', JSON.stringify(s));
+      localStorage.setItem('lotf-tips-off', '1');
+      localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, ruler: 'iron_stag' }));
+    }, { ...base, ...c });
+    await page.goto(`http://localhost:${port}/`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+    await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
+    await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); window.__game.home.show('castle'); });
+    await page.waitForFunction(() => { const m = window.__game.home.castle.map; return m.frames > 2 && (!('rendered' in m) || (m.rendered && [...m.pics.values()].every(Boolean))); }, null, { timeout: 90000 });
+    await page.waitForTimeout(2500);
+    for (const time of ['day', 'dusk']) {
+      await page.evaluate((night) => { const m = window.__game.home.castle.map; m.nightNow = () => night; m.draw(); }, time === 'dusk');
+      await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return !('rendered' in m) || (m.rendered && [...m.pics.values()].every(Boolean)); }, null, { timeout: 90000 });
+      await page.waitForTimeout(1200);
+      await page.screenshot({ path: `${out}/${prefix}-${name}-${time}.jpg`, type: 'jpeg', quality: 82 });
+      console.log(`${prefix}-${name}-${time}`);
+    }
+    await context.close();
+  }
+} finally {
+  await browser.close();
+  server.close();
+}
