@@ -27,7 +27,8 @@ A preview for the owner: not merged until seen. Pictures: `docs/samples/party-li
 - **March to battle** stays at the foot; the party stands on its bar.
 - The page's ground is the army ahead's land: its painting where `paintedArt.ts`'s `LANDS` has one (`landArt`), else its own pixel
   layers blurred and darkened. When the land paintings of `cine-painted-art-prompts.md` land, the page takes them with nothing else
-  changed. No new art was needed (the banner is the castle's, `src/art/castle/banner.png`, already credited).
+  changed. The banner is a stand-in: the castle's still one (`src/art/castle/banner.png`, already credited); a moving king's banner
+  is asked for in `party-line-art-prompts.md` (PL1) and listed in `docs/art-needed.md`.
 
 ## The line on the bar (`src/partyLine.ts`, rules `src/partyLineRules.ts`)
 
