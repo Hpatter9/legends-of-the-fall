@@ -33,7 +33,7 @@ export const HUD_FACES: Readonly<Record<string, { art: FaceBox; awakened: FaceBo
   satyr: { art: [0.6, 0.18, 0.42], awakened: [0.52, 0.272, 0.544] },
   gorgon: { art: [0.43, 0.17, 0.26], awakened: [0.471, 0.219, 0.396] },
   samuraiCommander: { art: [0.5, 0.23, 0.45], awakened: [0.52, 0.367, 0.323] },
-  paladin: { art: [0.49, 0.1, 0.25], awakened: [0.626, 0.29, 0.517] },
+  paladin: { art: [0.49, 0.1, 0.25], awakened: [0.626, 0.296, 0.517] },
   cleric: { art: [0.48, 0.135, 0.25], awakened: [0.527, 0.323, 0.576] },
   druid: { art: [0.56, 0.25, 0.42], awakened: [0.526, 0.347, 0.441] },
   barbarian: { art: [0.56, 0.17, 0.42], awakened: [0.499, 0.302, 0.347] },

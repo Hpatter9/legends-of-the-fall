@@ -6,6 +6,7 @@
 #   python3 tools/hero-hires/faces.py <ref> [sheet.webp]        (ref: the commit before the wiring, e.g. origin/main)
 import io
 import json
+import math
 import os
 import re
 import subprocess
@@ -46,6 +47,11 @@ for f in sorted(os.listdir('art-source/hero-hires/awakened')):
     # (the face's place inside the old figure, carried to the new figure; its side scaled with the figure's width)
     fx, fy = (b[0] - o[0]) / (o[2] - o[0]), (b[1] - o[1]) / (o[3] - o[1])
     m = [round(n[0] + fx * (n[2] - n[0]), 3), round(n[1] + fy * (n[3] - n[1]), 3), round(b[2] * (n[2] - n[0]) / (o[2] - o[0]), 3)]
+    # (kept wholly inside the picture, as test/hud-faces.test.ts asks: a box past an edge is slid back in by the least step)
+    half = m[2] * new.width / 2
+    for i, size in ((0, new.width), (1, new.height)):
+        lo, hi = math.ceil((half + 0.5) / size * 1000) / 1000, math.floor((size - half - 0.5) / size * 1000) / 1000
+        m[i] = min(max(m[i], lo), hi)
     moved[kind] = m
     tiles.append((kind, crop(old, b), crop(new, m)))
 print(json.dumps(moved))
