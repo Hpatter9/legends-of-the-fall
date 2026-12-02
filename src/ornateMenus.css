@@ -2190,6 +2190,12 @@ body #spellbook h2 {
 .ptPackTab[hidden] { display: none; }
 .ptPackTab.out { visibility: hidden; }
 .ptPackTab:has(.pbBadge), .omSide.pulling .ptPackGrip { border-image: url(ui/buttons/plaque-ready.webp) var(--plaque-slice) / var(--pbw) / 0 stretch; }
+/* (ART-WIRE-SMALL: the tab on the page's edge wears its own painting, a chevron over a satchel, lit when something is new; its word
+   is kept for the screen reader. Its twin on the drawer's edge keeps the plaque, its chevron pointing back) */
+.ptPackTab:not(.ptPackGrip), .ptPackTab:not(.ptPackGrip):active:not(:disabled) { width: 28px; height: 112px; border-image: none; background: url(ui/buttons/pack-tab.webp) center / 100% 100% no-repeat; }
+.ptPackTab:not(.ptPackGrip):has(.pbBadge), .ptPackTab:not(.ptPackGrip):active:not(:disabled):has(.pbBadge) { border-image: none; background-image: url(ui/buttons/pack-tab-ready.webp); }
+.ptPackTab:not(.ptPackGrip) .gripArrow { display: none; }
+.ptPackTab:not(.ptPackGrip) .gripWord { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ptPackTab .gripArrow { width: 20px; height: 20px; flex: none; background: url(ui/buttons/g-back.webp) center / contain no-repeat; filter: drop-shadow(0 1px 1px #000a); }
 .ptPackTab .gripWord { writing-mode: vertical-rl; transform: rotate(180deg); text-transform: uppercase; font: 700 10px/1 var(--body); letter-spacing: 0.08em; color: #f5e4ba; }
 .ptPackTab .pbBadge { position: absolute; top: -7px; left: -7px; right: auto; }
