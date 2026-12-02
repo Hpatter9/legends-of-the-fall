@@ -1,0 +1,48 @@
+# KING-FIRST 10: the spell passives, phase 2 (Ice, Storm, Thorns), and the node as a card
+
+The second of three phases of the spell passives (`docs/design/spell-passives.md`; the rules and the first phase, `docs/notes/king-first-9.md`):
+the 90 passives of the Frost Witch's Ice, the Storm Corsair's Storm and the Rose Duchess's Thorns, with the same unlocks (the king's level
+and the spell's casts), the same choice and the same machinery. Stars and Death are the last phase.
+
+## In the fight (`src/sim/spellPassiveFx.ts`)
+
+Each school's ten in `passiveCast`, their work to come in `tickPassives`, and what they leave on a fighter (`Unit.pv`) read by the blow's
+hooks as before. New to this phase:
+
+- **Marks on a foe:** Cold Snap (its next blow never lands), Brittle (the next blow it takes lands three times as heavy), Folly (every third
+  blow of a hexed foe strikes its nearest fellow), Lingering Hex (its hex passes on when it falls), Drench (shocked in the rain, it is stunned
+  a moment each second).
+- **Marks on a hero:** its blows chill (Cold Comfort), shock (Static Charge, three blows), poison (Thorned Rose) or throw a tile back (Wind
+  at Their Backs); the foes that strike it are chilled (Biting Frost), shocked (Static Ward) or poisoned (Venom Mantle); Rime Burst's shield
+  freezes the foes beside it as it breaks.
+- **Zones:** frozen ground (a foe stepping in is frozen), a static field (shocked), a hidden snare (springs once), an icy row or melted wall
+  (slowed each second), each with its look pulsed while it lasts (ice, light).
+- **Speed:** Overdrive's haste is twice as fast (`speedOf`), Quick March's quicker feet are movement only (the move's sum in `battle.ts`);
+  both read only `Unit.pv`, so nothing else moves differently.
+- **Mirror Ice** stands as a wall of wind (the walls' own rule: a shot that strikes it turns back, `shotWall`), its look the wind wall's.
+- A foe's save holds against a pull as against any (Thorn Pull's drag can be saved: the toolkit's rule).
+
+Wording settled while building (the design doc follows): Frost Pulse is three freezes over 4 s; Sliding Wall rises two rows nearer the
+foes; Mirror Ice is "a wall of mirrored air"; Drench stuns a shocked foe in it for a moment each second; Bouncing Ball rebounds up the busier
+column beside it; Silencing Dart silences (foes have no skill meter to drain); Lingering Hex passes to the foe nearest the fallen one;
+Rooted Mantle's heroes can take no ailment (a push or pull has no ward to read); Reckoning strikes once for each poisoned or hexed foe.
+
+## The node as a card (the owner's rule: no scrolling)
+
+Tapping a spell no longer grows the page's well (which scrolled the Spells page past the tree): its node opens as the standard ornate card
+over the tree (`drawNode` in `src/kingView.ts`, `#kgNodeCard`): the school over its name and rank, its cost and cooldown, its emblem beside
+its words and Enhancement, its buttons, and its three passives side by side; "Close" or a tap outside it closes it and sets the pick aside.
+It is filled afresh after each change while open. The well keeps the school passives and Key Passives. At 393 x 852, 360 x 780 and
+412 x 915 the card stands whole with nothing scrolling and the page under it unmoved (`tools/king-first/shots9.mjs` checks it). Pictures in
+`docs/samples/king-first-10/`.
+
+## The balance check
+
+BALANCE_TABLE
+
+## Checks
+
+- `test/king-first-10.test.ts`: the 90 named once in the game, one line each; each cast in an arena (a chilled and frozen foe, a shocked and
+  shielded one, a living one poisoned, a burning hero), played out without fault, the same every time, unlike the spell without it and
+  unlike its siblings (the state just after the cast and after the play-out, the cast's own events too); Cold Snap, Brittle, Static Charge,
+  Folly, Hidden Trap and Overdrive by hand. `test/king-first-9.test.ts` keeps the rules and the first phase.
