@@ -58,14 +58,18 @@ if (typeof process === 'undefined' || process.env?.LIVES !== '1') LIVES_RULE.on 
 
 // (KING-FIRST 6, hand casting: the player casts every spell by hand, so the bot stands in for a player. `BOT_REACT=ms`: it casts a spell only
 // once it has wanted it this long (a human's delay); `BOT_CASTS=n`: at most n casts a wave. "A good player" is 1500 and 4, "a casual
-// player" 4000 and 2 (the design, section 12). Unset, it casts as the chooser does, at once and without a cap, as every pinned figure was
-// measured. `BOT_KING=<school>`: it casts that king's slots as a new save has them (the king's own two spells) and arms its Decree.)
+// player" 4000 and 2 (the design, section 12). The director's call: the good player is the tools' default player, so unset is 1500 and 4,
+// and every pinned window is measured with it; `BOT_REACT=0` with `BOT_CASTS=0` casts as the chooser did before, at once and without a cap
+// ("instant"). `BOT_KING=<school>`: it casts that king's slots as a new save has them (the king's own two spells) and arms its Decree.)
+/** The good hand-casting player (the design, section 12): a 1.5 s reaction and at most four casts a wave. */
+export const GOOD_REACT = 1500;
+export const GOOD_CASTS = 4;
 const env = (k: string): string | undefined => (typeof process === 'undefined' ? undefined : process.env?.[k]);
 export const botSpells: { on: boolean; loadout?: SpellId[]; react?: number; casts?: number; king?: string } = {
   on: env('BOT_SPELLS') !== '0',
   loadout: env('BOT_LOADOUT') ? (env('BOT_LOADOUT')!.split(',') as SpellId[]) : undefined,
-  react: env('BOT_REACT') ? Number(env('BOT_REACT')) : undefined,
-  casts: env('BOT_CASTS') ? Number(env('BOT_CASTS')) : undefined,
+  react: env('BOT_REACT') !== undefined ? Number(env('BOT_REACT')) : GOOD_REACT,
+  casts: env('BOT_CASTS') !== undefined ? Number(env('BOT_CASTS')) : GOOD_CASTS,
   king: env('BOT_KING') || undefined,
 };
 /**
@@ -96,8 +100,9 @@ export function botRanks(ids: readonly SpellId[], castle: Castle, meta?: Meta): 
 export function maybeSpells(b: Battle, meta: Meta | undefined, castle: Castle = newCastle()): void {
   if (!botSpells.on) return;
   b.autoSpells = botLoadout(castle, meta);
-  if (botSpells.react !== undefined) b.autoReact = botSpells.react;
-  if (botSpells.casts !== undefined) b.autoCasts = botSpells.casts;
+  // (0 is none: the instant bot)
+  if (botSpells.react) b.autoReact = botSpells.react;
+  if (botSpells.casts) b.autoCasts = botSpells.casts;
   if (botSpells.loadout) return;
   if (botSpells.king) return armDecree(b, schoolOf(botSpells.king).decree);
   // (BOT_DECREE=0: no Decree, to measure what it is worth)
