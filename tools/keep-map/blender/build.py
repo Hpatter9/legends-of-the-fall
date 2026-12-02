@@ -1313,6 +1313,8 @@ def clear():
 
 def bounds(objs):
     """The pieces' box on the world frame (world px), their shadows included."""
+    # (an object's world matrix is only worked out when the scene is updated: without this every part sits at the origin)
+    bpy.context.view_layer.update()
     us, vs = [], []
     for o in objs:
         if o.type != 'MESH' or o.is_shadow_catcher:

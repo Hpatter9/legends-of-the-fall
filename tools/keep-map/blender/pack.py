@@ -33,7 +33,7 @@ for path in sorted(glob.glob(os.path.join(RAW, '*.png'))):
             continue
         im = im.crop(box)
         x0, y0 = x0 + box[0], y0 + box[1]
-    if name.startswith('look'):
+    if name.startswith('look') or ('--day' in sys.argv and name.endswith('-dusk')):
         continue
     # (the painterly finish: a warm grade, merged strokes, and a dark rim on a cut-out piece)
     im = finish(im, edge=not full)
