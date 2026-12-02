@@ -1,0 +1,99 @@
+/* PARTY-LINE (docs/notes/party-line.md, `party.ts`, `partyLine.ts`): the War Council as a plain menu over the army ahead's land, its list
+   turning in pages (nothing on it scrolls), and the party standing on the bar over March to battle. Scoped to `#party.pl`, so it wins over
+   the older party rules (keepKingdom.css, ornateMenus.css, pixel.css) without touching them. */
+
+#party.pl { gap: 6px; padding: calc(env(safe-area-inset-top) + 6px) 10px calc(env(safe-area-inset-bottom) + 8px); overflow: hidden; background: #0a0d0b; }
+#party.pl > :not(#plGround):not(#ptSheet) { position: relative; z-index: 1; }
+
+/* the ground: the army ahead's land (its painting, else its own layers out of focus), darkened so the menu reads over it */
+#plGround { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+#plGround .plPainting { position: absolute; inset: 0; background-size: cover; background-position: center 30%; filter: brightness(0.6) saturate(0.95); }
+#plGround .plLayers { position: absolute; inset: -6%; background-size: auto 100%; background-position: center bottom; background-repeat: repeat-x; filter: blur(5px) brightness(0.55) saturate(1.1); }
+#plGround .plVeil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 10, 9, 0.82) 0%, rgba(8, 10, 9, 0.66) 34%, rgba(8, 10, 9, 0.5) 72%, rgba(8, 10, 9, 0.12) 86%, rgba(8, 10, 9, 0.7) 100%); }
+
+#party.pl > header { padding: 0 0 6px; background: transparent; box-shadow: none; }
+#party.pl #ptBody { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 0; overflow: hidden; touch-action: manipulation; }
+#party.pl #ptBody > * { flex: none; }
+
+/* the head: the party's power, the army ahead, its weaknesses and resistances */
+#plHead.omWell { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 12px; padding: 6px 10px; }
+#plHead small { display: block; font: 400 10px/1.3 var(--body); letter-spacing: 0.14em; text-transform: uppercase; color: #b9a774; }
+#plHead .plPower b { display: block; font: 700 21px/1.1 var(--display); color: #ffe4a0; text-shadow: 0 1px 3px #000; }
+#plHead .plFoe { min-width: 0; text-align: right; }
+#plHead .plFoe small { letter-spacing: 0.06em; text-transform: none; font-size: 12px; color: #e8dcc0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#plHead .plFoe b { display: block; padding: 0; background: none; border: 0; font: 400 12px/1.3 var(--body); color: #c9bf9f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#plMatch { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 12px; }
+#plMatch:empty { display: none; }
+.plMatchPart { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+#plHead .plMatchPart small { font-size: 10px; letter-spacing: 0.08em; }
+.plMatchPart.weak small { color: #9be37f; }
+.plMatchPart.resist small { color: #a9a3b8; }
+.plMatchClass { display: inline-flex; align-items: center; gap: 3px; font: 400 12px/1.2 var(--body); color: #efe6cf; white-space: nowrap; }
+
+/* the tools: the role chips and the search, one row */
+#party.pl .plTools { display: flex; gap: 6px; align-items: stretch; height: 34px; }
+#plRoles { flex: 1; min-width: 0; display: flex; gap: 3px; }
+#party.pl .plRole { flex: 1 1 0; min-width: 0; min-height: 34px; padding: 0 2px; border: 1px solid #6d5d3e; border-radius: 3px; background: linear-gradient(#232a20, #141912); color: #cfc5a8; font: 400 12px/1 var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; }
+#party.pl .plRole.on { border-color: #e0c27a; background: linear-gradient(#5a6a3c, #2a3a22); color: #fff0c2; box-shadow: inset 0 0 8px #e8d27a44; }
+#party.pl .ptSearch { flex: none; width: 88px; display: block; margin: 0; }
+#party.pl .ptSearch input { width: 100%; height: 34px; box-sizing: border-box; padding: 0 8px; font-size: 13px; }
+
+/* the list: one page of rows, never a scroll (the page size is the room it has, `perPage`) */
+#party.pl #ptGrid.omWell { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 4px; padding: 4px; grid-template-columns: none; touch-action: pan-x pinch-zoom; }
+#party.pl #ptGrid[hidden] { display: none; }
+#party.pl .plRow { position: relative; flex: none; display: flex; align-items: center; gap: 8px; height: 42px; min-height: 0; padding: 0 8px 0 4px; border: 1px solid #4d4230; border-radius: 3px; background: linear-gradient(90deg, #1b2119ee, #12160fdd); color: #e9e0c8; text-align: left; font: 400 13px/1.2 var(--body); box-shadow: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#party.pl .plRow.on { border-color: #d8b968; background: linear-gradient(90deg, #3e4a2bee, #1f2a1aee); box-shadow: inset 0 0 12px #e6cd7a33; }
+#party.pl .plRow.quest { border-color: #f0cf72; }
+#party.pl .plRow.resting { opacity: 0.6; }
+#party.pl .plFace { flex: none; width: 34px; height: 34px; border-radius: 2px; background: radial-gradient(ellipse at 50% 70%, #677c4555, transparent 70%); }
+#party.pl .plFace canvas { display: block; width: 34px; height: 34px; image-rendering: pixelated; }
+#party.pl .plWho { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#party.pl .plWho b { font: 700 13px/1.2 var(--body); color: #f4e7c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#party.pl .plWho small { font: 400 11px/1.25 var(--body); color: #a8a08a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#party.pl .plRow .lvb { flex: none; margin: 0; padding: 0 4px; font-size: 11px; line-height: 16px; border-width: 1px; }
+#party.pl .plPow { flex: none; width: 46px; text-align: right; font: 400 12px/1 var(--body); color: #d9c98f; }
+#party.pl .plMark { flex: none; width: 12px; text-align: center; font-size: 11px; }
+#party.pl .plMark.weak { color: #8ef06e; text-shadow: 0 0 6px #6cff5a88; }
+#party.pl .plMark.resist { color: #9a93ad; }
+#party.pl .plTick { flex: none; width: 14px; text-align: center; color: #ffdf8a; font-size: 12px; }
+
+/* the pager: arrows either side of a dot a page */
+#plPager { display: flex; align-items: center; justify-content: center; gap: 10px; height: 26px; }
+#plPager.one { visibility: hidden; }
+#party.pl #plPager > button { width: 44px; min-height: 26px; height: 26px; padding: 0; border: 1px solid #6d5d3e; border-radius: 3px; background: linear-gradient(#232a20, #141912); color: #ead9a4; font: 700 16px/1 var(--display); box-shadow: none; }
+#party.pl #plPager > button:disabled { opacity: 0.35; }
+#plDots { display: flex; gap: 2px; }
+#party.pl .plDot { width: 18px; min-height: 26px; height: 26px; padding: 0; border: 0; background: none; box-shadow: none; }
+#party.pl .plDot::before { content: ''; display: block; width: 7px; height: 7px; margin: auto; border-radius: 50%; background: #5d543e; }
+#party.pl .plDot.on::before { background: #f0d48a; box-shadow: 0 0 6px #f0d48a; }
+
+/* the Bonds of battle in one line (it opens their card) */
+#party.pl #ptBonds { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border: 1px solid #75664a; border-radius: 3px; background: linear-gradient(#232a20ee, #151a12ee); color: #e8dcc0; font: 400 13px/1 var(--body); text-align: left; box-shadow: none; overflow: hidden; }
+#party.pl #ptBonds span { flex: none; font: 400 13px/1 var(--display); color: var(--ornate-brass, #dbc18b); }
+#party.pl #ptBonds b { flex: 1; min-width: 0; font: 400 12px/1.2 var(--body); color: #d6cdb3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#party.pl #ptBonds i { flex: none; font-style: normal; color: #e0c27a; }
+#party.pl #ptHint { min-height: 15px; margin: 0; font-size: 11px; line-height: 15px; color: #c3b994; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px #000; }
+#party.pl #ptHint.full { color: #ffd98a; }
+#party.pl #ptNoResults { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin: 0; text-align: center; font-size: 13px; color: #c9bf9f; }
+#party.pl #ptNoResults[hidden] { display: none; }
+
+/* the pack's line and the wear strip share one row */
+#plExtras { display: flex; gap: 6px; }
+#plExtras[hidden] { display: none; }
+#party.pl #plExtras > * { flex: 1 1 0; min-width: 0; min-height: 34px; height: 34px; margin: 0; padding: 0 10px; font-size: 12px; }
+#party.pl #plExtras > [hidden] { display: none; }
+#party.pl #plExtras .ptPackLine .pbIco { width: 20px; height: 20px; }
+
+/* the line on the bar: the stage stands on the footer's top edge */
+#plStage { flex: none; height: 92px; margin: 0 -10px -6px; pointer-events: none; }
+#plLine { display: block; width: 100%; height: 92px; image-rendering: pixelated; }
+.plReady { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); font: 700 20px/1 var(--display); letter-spacing: 0.08em; color: #ffe9a8; text-shadow: 0 0 10px #ffcf5a, 0 2px 3px #000; opacity: 0; pointer-events: none; }
+.plReady.on { animation: plReady 1.4s ease-out forwards; }
+@keyframes plReady { 0% { opacity: 0; transform: translateX(-50%) scale(0.6); } 18% { opacity: 1; transform: translateX(-50%) scale(1.12); } 30% { transform: translateX(-50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .plReady.on { animation: plReadyCalm 1.6s step-end forwards; }
+  @keyframes plReadyCalm { 0% { opacity: 1; } 100% { opacity: 0; } }
+}
+#party.pl > footer { margin: 0 -10px; padding: 6px 10px 0; border-top: 2px solid #c2a15d; background: linear-gradient(#1d2a1fee, #0d1410); box-shadow: 0 -1px 0 #3c3220, inset 0 1px 0 #f3d99a55; }
+#party.pl > footer small { display: block; min-height: 14px; font-size: 11px; line-height: 14px; color: #b8ad8e; }
+#party.pl #ptGo { min-height: 46px; }
