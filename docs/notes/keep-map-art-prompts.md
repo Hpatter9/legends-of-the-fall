@@ -1,6 +1,9 @@
-# KEEP-MAP: art prompts
+# KEEP-MAP: art prompts (the fallback)
 
-The art for the Castle tab's map (`docs/design/keep-map.md`, section 4). Twenty-one ChatGPT images, one fenced prompt each. Every
+**The fallback.** Since the owner asked for a Blender-rendered living castle, the main art is rendered in Blender
+(`docs/design/keep-map.md`, section 4). These prompts are kept for the case where that look is not approved.
+
+The art for the Castle tab's map (`docs/design/keep-map.md`, section 4b). Twenty-one ChatGPT images, one fenced prompt each. Every
 prompt names the branch `art/keep-map`, the file under `art-source/keep-map/`, its canvas and its background, and every prompt
 carries the same camera, scale, light and style block, so the pieces fit together. Every prompt also points at
 `docs/samples/keep-map/guide.png` (the 1024x1536 world frame, drawn by `python3 tools/keep-map/mockup.py`): attach it as the

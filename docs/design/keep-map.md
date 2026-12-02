@@ -15,7 +15,9 @@ where a building stands is new, and that is one small field in the save.
 
 The mock-up: `docs/samples/keep-map/mockup.png` (an upright phone at 393x852, drawn at 2x, with numbered notes). The plan guide
 every painting is fitted to: `docs/samples/keep-map/guide.png` (the 1024x1536 world frame). Both are drawn by
-`python3 tools/keep-map/mockup.py`. The art prompts are in `docs/notes/keep-map-art-prompts.md`.
+`python3 tools/keep-map/mockup.py`. The art is a detailed living castle rendered in Blender (section 4; a first test render is
+`docs/samples/keep-map/test-keep-day.png` and `test-keep-dusk.png`). The fallback, ChatGPT paintings, has its prompts in
+`docs/notes/keep-map-art-prompts.md`.
 
 ---
 
@@ -111,7 +113,187 @@ the inner band and the outer band). The page clips each layer to the wall's curr
 side's streets appear exactly when its wall moves out. The plot footprints are painted as bare yards in those layers, so a
 building or an empty plot sits cleanly on them.
 
-## 4. The art approach
+## 4. The art approach: a living castle rendered in Blender (recommended)
+
+The owner, after the first draft: "Can we do a Blender-created detailed render with a living castle? Add a ton of detail and
+effects and animate it." **This is now the main approach.** The ChatGPT paintings are the fallback (section 4b).
+
+The repository already renders art in Blender from scripts: the battle effects, the Eidolons, the auras and the summoning show
+(`tools/blender-fx/`). The castle is built the same way. A script builds the whole town in Blender (`tools/keep-map/blender/`). It
+renders the town from the map's one fixed camera as still layers, separate pieces and short looping strips. The page lays them
+together and walks the heroes over them.
+
+### Why Blender suits this map
+
+- **Exact fit for free.** Every piece is rendered from the same orthographic camera and the same sun, so the pieces line up
+  to the pixel. There is no fitting tool and no hoping ChatGPT holds a frame.
+- **Any building on any plot.** An orthographic camera with a directional sun looks the same anywhere on the ground. A building
+  rendered once at the origin can be laid on any of the ten plots, shadow included. Only the wall runs, which differ by side
+  and ring, are rendered in place.
+- **Growth is just more renders.** A building's three looks, the keep's three, the wall's 18 runs and 12 spurs and the three
+  town-ground bands all come from one scene description. A change of stone colour is one edit and one re-render, not 21 new
+  prompts.
+- **Day, dusk and night come cheaply.** The same scene renders an emission pass (windows, torches, braziers, lanterns) as a
+  separate layer.
+
+### The camera and the plan
+
+- An orthographic camera looks north and down at 55 degrees. The sun is a warm sun from the north-west and the sky is a soft
+  blue.
+- The guide's world frame (1024x1536) is now *rendered* from the camera rather than drawn: `guide.png` is replaced by a guide
+  pass of the scene.
+- At 55 degrees the ground's depth is drawn at 0.82 of its length. So the town's plan is a hexagon drawn longer north to south
+  (about 1.35 times its width), which comes out the tall shape an upright phone wants. The test render below uses a regular
+  hexagon, so it reads wider than the final will.
+- One Blender metre is 8 world px. A plot is 14 m across. A hero (40 world px) stands for a 5 m figure: the heroes are drawn
+  about twice life size against the buildings, as builder maps usually are, so they read on a phone.
+
+### What is built (the detail)
+
+The scene is made of a kit of parts, each a Python function, as `tools/blender-fx/scenes.py` is: modelled in code, with
+procedural materials (stone and brick from Voronoi and noise, roof tiles and slates from brick textures, timber grain, moss in
+the crevices, wear on the edges by bevel and ambient occlusion). Scattered props use a fixed seed, so a re-render is the same.
+The parts:
+
+- **Walls:** runs with crenellations, arrow slits, a wall-walk with stairs up from the streets, buttresses, moss along the foot
+  and ivy patches.
+- **Towers and gatehouses:** round towers with conical slate roofs and pennants, and a gatehouse with a portcullis, a
+  drawbridge over a ditch, torches either side and guard braziers.
+- **The keep (three looks):** a donjon with turrets, a great hall, banners, a bell, a rooftop garden in the last look.
+- **The ten buildings (three looks each):** as listed for the prompts in section 4b, modelled.
+- **The town ground:** cobbled and flagged streets with gutters, alleys, kitchen gardens in rows, flower beds, hedges, a
+  fountain, wells, a market square with striped stalls, barrels, crates, carts, a tiltyard, an orchard, a pond, benches,
+  lanterns on posts, washing lines.
+- **The countryside:** fields in strips, a windmill, the river with a stone bridge and a mill race, woods, rocks, a road with
+  wheel ruts.
+
+### What moves (the life)
+
+Every moving thing is rendered as a short loop at the same camera, cropped tight, and packed into one atlas:
+
+| Loop | Frames | Cell (px) | Used |
+|---|---|---|---|
+| Pennant on a tower (wind) | 12 | 24x24 | on every tower (up to 19) |
+| Keep's great banner | 12 | 32x48 | keep |
+| Chimney smoke | 16 | 32x64 | each chimney the scene lists (about 20) |
+| Torch or brazier fire | 8 | 16x24 | gate, walls, keep door |
+| Fountain spray | 8 | 32x32 | the square |
+| Windmill sails | 16 | 64x64 | countryside |
+| Water wheel | 12 | 48x48 | mill race |
+| Guard walking a wall-walk (four views) | 8 x 4 | 16x24 | 4 to 6 guards on paths along the walls |
+| Cart and horse (four views) | 8 x 4 | 40x32 | one cart on the road and the ring roads |
+| Banners on the market stalls | 8 | 24x24 | market |
+
+The atlas is about 1024x1024: 4 MB decoded, about 300 KB as lossless WebP.
+
+Not rendered as loops, because the game already does them cheaply:
+
+- the river's and the pond's ripple (ALIVE's masks: `docs/notes/alive.md`, `src/render/ambient.ts`);
+- the birds (ALIVE);
+- dust and motes;
+- the lights' flicker at dusk (a brightness wobble on the lights layer).
+
+### Day, dusk and night (cheap: yes)
+
+Each static piece is rendered twice from the same scene: its colour (day) and its lights pass (emission only: windows,
+lanterns, torches, the Mage Tower's glow). The lights pass is mostly black, so it is cropped to its lit spots and costs little.
+
+On the phone:
+- **Day** is the colour layer.
+- **Dusk and night** are the colour layer with a blue multiply over it (one `fillRect` with `globalCompositeOperation:
+  'multiply'`), then the lights drawn on top with `'lighter'`.
+
+The hour follows the device's clock: dusk 18:00-21:00, night 21:00-06:00. That is two more draws a frame and no second set of
+renders. A full night render, with lit lights casting their light on the streets, is a possible later polish: one more
+render of the static layers.
+
+### The pieces, the pictures and the cost on a phone
+
+Static pictures, rendered at 1.5 px a world px (so they stay sharp at the map's top zoom on a two-pixel screen):
+
+| Layer | Pictures | Size each |
+|---|---|---|
+| Countryside | 1 | 1536x2304 |
+| Town ground bands (courtyard, inner, outer) | 3 | 1536x2304 (mostly transparent) |
+| Wall runs (6 sides x 3 rings) | 18 | cropped, about 400x200 |
+| Wall spurs | 12 | cropped |
+| Towers at each corner spot | 18 | cropped |
+| Gatehouse, one at each ring | 3 | cropped |
+| Keep, three looks | 3 | about 360x420 |
+| Buildings, 10 x 3 looks | 30 | about 260x300 |
+| Plot, works, scaffold | 3 | cropped |
+| Lights passes for all of the above | about 80 | small crops |
+| Loops atlas | 1 | 1024x1024 |
+
+Each of the static pieces with a shadow is rendered over a shadow catcher, so it carries its own shadow onto whatever
+ground is under it.
+
+**How the page draws it (inside COOL-RUN):**
+- *Once per wall change:* the countryside and the town bands are clipped to the wall's polygon and put together into one
+  **base canvas** (1536x2304, about 14 MB). The four source pictures are then released. The base is rebuilt only when a side's
+  wall moves.
+- *Each frame:*
+  - the base (one draw);
+  - the visible wall pieces, buildings, plots, walkers, guards and the cart, sorted by their foot (about 60 to 90 draws, culled
+    to the view);
+  - the loops' current frames (about 40 small draws);
+  - at dusk, the tint and the lights (a few more).
+
+  That is under 150 draws of decoded pictures, from Canvas 2D, at **30 frames a second** (60 only while a finger pans or
+  pinches; 30 on the saver, `saverOn()`). Nothing is drawn while the tab or the page is hidden. The canvas is at `stageRes`:
+  at most two device pixels, 1.5 on the saver.
+- **Memory:** the base 14 MB, the buildings and wall pieces about 10 MB, the loops atlas 4 MB and the heroes' frames about
+  2 MB. That is roughly 30 MB while the tab is open, all released when it closes.
+- **Reduced motion:** the loops hold on their first frame, the heroes stand, and the wall change is a crossfade.
+- **The battery saver:** the loops step at 15 a second (every other frame), there are 8 walkers, and the guards and cart stay
+  home.
+- **Download:** the stills as lossy WebP at quality 85 (renders compress well) and the loops lossless. That is about 4 to
+  6 MB in all, cached for offline play through `build.mjs`'s `FILES`. The store build's size budget
+  (`docs/notes/store-readiness.md`) should be checked when it lands.
+
+### What can be done in this cloud container (measured)
+
+- **Blender runs here.** `pip install bpy` installs Blender 5.3 as a Python module in about 12 seconds, as the effects pipeline
+  already does (`tools/blender-fx/README.md`). The container has 4 CPU cores, 15 GB of memory and no graphics card, so it
+  renders with **Cycles on the CPU** (EEVEE needs a graphics card).
+- **The test render.** `python3 tools/keep-map/blender/test_keep.py` builds a simple keep inside ring 0: towers, crenellated
+  runs, the gatehouse with torches, houses with lit windows, smoke, trees, a road. This is a blockout of plain shapes, with no
+  textures or modelled detail yet. It renders two stills at the map's camera: `docs/samples/keep-map/test-keep-day.png` and
+  `test-keep-dusk.png`.
+  - At **512x768 with 48 samples and the denoiser: about 12 to 13 seconds each.**
+  - At **1024x1536 (the world frame at 1x) with 128 samples: about 91 to 93 seconds each** (12 minutes of CPU over the 4 cores). A detailed scene will be slower, perhaps two to three times.
+- **The whole set** is about 90 static renders, mostly cropped to their box with a border render, plus about 15 loops of 8
+  to 16 small frames. Estimated at **1.5 to 3 hours of rendering here**, depending on detail and samples. A render is cached
+  by its recipe, as `tools/blender-fx/build.py` does, so a change re-renders only what it touched. Background runs here are
+  limited to 2 hours each, so the build renders in batches (`--only walls`, `--only buildings`, ...).
+- **What the owner would need:** nothing to install and no credentials; it all runs here. The owner's part is taste:
+  1. a look-development round to approve (the keep, one ring of wall, two buildings and the ground at full detail, day and
+     dusk) before the full set is rendered;
+  2. an answer to whether free CC0 3D kits may be used. Optional: kits such as Kenney's or Quaternius's medieval sets would
+     add detail quickly, but fetching them depends on the environment's network allowing their hosts, and each needs a
+     CREDITS entry. Without them, every part is modelled in code, which is slower to make but fully ours.
+  
+  Hand-modelling in Blender's own window would need the owner's (or an artist's) machine. It is not needed.
+
+### Images and counts (Blender)
+
+The art comes from scripts, not prompts:
+- the scene's kit;
+- 1 countryside, 3 town bands;
+- 18 wall runs, 12 spurs, 18 towers, 3 gatehouses;
+- 3 keep looks, 30 building looks, 3 plot pieces;
+- about 80 lights crops;
+- one loops atlas holding about 12 loops (about 150 frames).
+
+That is about 90 colour pictures, about 80 lights crops and 1 atlas, all made by `tools/keep-map/blender/build.py` (to be
+written in phase 2) into `src/art/keep-map/` with a manifest (`src/render/keepMapData.ts`: each piece's picture, box and anchor
+in world px).
+
+## 4b. The fallback: ChatGPT paintings
+
+If the Blender look is not approved, or rendering in detail proves too slow, the map can be painted instead. The options
+below were the first draft's art approach. Option (c) is the fallback, and its prompts stay in
+`docs/notes/keep-map-art-prompts.md`.
 
 Three ways were considered.
 
@@ -134,7 +316,7 @@ Chronos's isometric kits (the Knights, Dwarves and other pieces already in `src/
 2:1 isometric, which does not tile on a hexagon seen from above. *Cost: low. Quality: mixed styles, no proper walls, and
 nothing like the painted look the rest of the game now has.*
 
-**(c) Hybrid: painted layers and painted pieces, put together by the code. Recommended.**
+**(c) Hybrid: painted layers and painted pieces, put together by the code. The fallback (it was the first draft's recommendation).**
 - One painted **countryside** under everything (opaque).
 - Three painted **town-ground layers** (transparent outside their ring band), clipped to the wall polygon at run time.
 - Three painted **wall rings** with no towers, all on the same frame. A build tool cuts them into the six sides' runs.
@@ -157,7 +339,7 @@ painted menus. Risk: ChatGPT holding the same frame across separate images. The 
 answer. If the rings still will not line up, the fallback is to paint each side's run as its own image along a guide line
 (18 small images).*
 
-### Every image needed (with counts)
+### Every image needed for the fallback (with counts)
 
 | # | Image | Canvas | Background | Pieces after cutting | Phase |
 |---|---|---|---|---|---|
@@ -267,14 +449,19 @@ walk a path graph made from the built plots, drawn from small frames cut once fr
    and keep, code-drawn walls, towers and streets, and a ground colour. It has pan, pinch and taps, the build card on plots,
    the existing building cards, the Keep card, the builders chip and the Buildings ledger. Up to 16 roaming heroes and
    Duchess on the path graph. Save migration. Checked at 393x852, 360x780 and 412x915, with reduced motion and offline.
-2. **The paintings, first set.** The countryside, the courtyard and inner town grounds, the three wall rings, the spokes,
-   the wall kit, the keep's sheet, the ten building sheets and the plot kit (20 images). Only look 1 of the keep and of each
-   building is shown at first. Also `tools/keep-map/fit.py` (fit to
-   the guide, cut and pack) and the `FILES` entries. The wall-raising animation.
-3. **Growth.** The outer town ground (the last image), and looks 2 and 3 of the keep and the buildings, which come from the
-   sheets made in phase 2. The level banners.
-4. **Life (optional).** ALIVE masks for the painted layers: the river's ripple, chimney smoke, the fountain, flags on the
-   towers, birds. There are night and day looks only if the owner wants them.
+2. **The look, approved.** The Blender kit and a look-development render: the keep, ring 0 and ring 1 on one side, two
+   buildings and the ground, at full detail, day and dusk. Shown to the owner before the full set is rendered.
+3. **The rendered castle.** `tools/keep-map/blender/build.py`: every static piece (the countryside, the three town bands, the
+   wall runs, spurs, towers and gatehouses, the keep's and the buildings' first looks, the plot pieces) and their lights
+   passes. Also the manifest, the base canvas built on each wall change, the `FILES` entries, the wall-raising animation, and
+   day, dusk and night by the device clock.
+4. **The living castle.** The loops atlas (flags, smoke, fires, fountain, windmill, water wheel, guards on the walls, the cart,
+   stall banners), ALIVE's ripple and birds over the rendered water and sky, and the guards' and the cart's paths. Then
+   `tools/cool-run/measure.mjs` on the Castle tab.
+5. **Growth.** Looks 2 and 3 of the keep and the buildings (the same kit with more parts), and the level banners.
+
+If the Blender look is not approved at step 2, steps 3 to 5 use the ChatGPT fallback instead (section 4b): its first set of
+20 images, then the outer town ground, with ALIVE masks for the life.
 
 Retired with phase 1: the Throne Hall view's scene (`throne-hall.webp` and the terrace drawing in `castle.ts`). The Last Stand's
 throne room art is separate and stays. The ruler moves to the Keep card and to a figure standing at the keep's door on the
@@ -296,5 +483,11 @@ map.
    when zoomed in.*
 7. **Is there room to grow beyond ten?** *Recommended: leave a fourth ring out for now.* The frame has room for one more
    ring later, if new buildings come with an expansion.
-8. **Painted (option c) or pixel kit (b)?** *Recommended: painted, so it matches the menus. Ship phase 1 on stand-ins while
-   the 21 images are made.*
+8. **Blender render, or ChatGPT paintings?** *Recommended: the Blender living castle (the owner's latest ask).* Approve a
+   look-development render first; the paintings stay as the fallback.
+9. **May free CC0 3D kits (such as Kenney's or Quaternius's medieval sets) be used for detail?** *Recommended: yes, if their
+   hosts can be reached from here; each credited.* Without them, every part is modelled in code: slower, and all our own.
+10. **Should day and night follow the device's clock?** *Recommended: yes, with dusk 18:00-21:00 and night 21:00-06:00.* There
+    should also be a setting to keep it day, for players who find the night map too dark.
+11. **Is about 4 to 6 MB more download acceptable for the map's art?** *Recommended: yes.* It is cached once for offline play;
+    check it against the store's size budget when it lands.
