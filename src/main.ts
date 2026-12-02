@@ -178,13 +178,12 @@ import { momentSpeed, noteSeen, seenOf } from './ultShowRules';
 import { anyUltimate, ultFull } from './sim/heroKits';
 import { armiesFocusAfterClear } from './screenRules';
 import { startAwake } from './render/awake';
-import { canAfford, castSpell, MANA_MAX, manaText, SPELLS, type SpellId } from './sim/spells';
+import { canAfford, castSpell, SPELLS, type SpellId } from './sim/spells';
 import { autoHolds, holdLines, type AutoHold } from './sim/autoHold';
 import { bindSpellbook } from './spellbook';
 import { snapSpell } from './sim/spellAim';
 import { fitSchool, schoolOf } from './sim/schools';
-import { armDecree } from './sim/decrees';
-import { bindDecree, refreshDecree } from './decreeHud';
+import { armDecree, castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId } from './sim/decrees';
 import { setBackdrop, panBackdrop } from './render/backdrop';
 import { BoardView, loadBoardArt } from './render/boardView';
 import { keepGroup, readyStep } from './render/texReady';
@@ -255,7 +254,7 @@ import { closeCalls, ultimatesCast } from './render/quipRules';
 import { LOADING_TIPS, RECAP_LOSS, RECAP_WIN, RESULT_LOSS, RESULT_WIN } from './quipData';
 import { hideQuip, reclearQuip, showQuip, type Anchor } from './quipView';
 import { fightToastTop, HORN_CORNER } from './hudClear';
-import { laySpellRow, spellRowPieces, watchSpellRow } from './spellRow';
+import { laySpellRow, watchSpellRow } from './spellRow';
 import { flairDelay, mergeFlairOf } from './mergeFlairRules';
 import { SpellFan } from './spellFan';
 import { aimRate } from './spellFanRules';
@@ -329,6 +328,9 @@ const CARD_READ_MAX_MS = 5000;
 
 /** The spells that hurt foes (their 3x3 shows red). */
 const HURTING = new Set<SpellId>(['meteor', 'smite', 'chain', 'poison', 'frost']);
+/** COMBAT-KING: the War Horn's size in a fight and the tactic button's (eidolons.css, paintedButtons.css), to stand Advance over the horn. */
+const HORN_PX = 56;
+const TACTIC_PX = 48;
 /** THUMB-HUD: a held hero is drawn this much larger than it stands, as if lifted. */
 const HELD_SCALE = 1.1;
 /** A spell dragged onto the board aims at the tile this far over the finger, so the finger does not hide it. */
@@ -2554,15 +2556,16 @@ class Game {
     // (HUD-EVEN: the row's pieces evenly spaced across the screen; and the tactic button's plaque hangs at the right just under the row,
     // in the Formation button's corner. The boss's bar, under the row too, stops short of the plaque, so it stays put when a boss comes)
     laySpellRow(row);
+    // (COMBAT-KING: Advance stands on the left right above the War Horn (the panel's top edge, 10 px up; the horn 56 px tall; 8 px between),
+    // or in the horn's own place on the panel's edge when no Eidolon is bound and the horn does not show; centred over the horn)
     const dock = this.tactics.dock;
-    dock.style.setProperty('--dock-top', `${Math.round(rowBottom + 4)}px`);
-    // (TACTIC-ORB: the tactic's orb hangs under the row's last piece when the row runs edge to edge (its right edge on that piece's), so
-    // it reads as one of the Auto buttons' column; with a short, centred row it keeps the corner's own margin)
-    const last = row.dataset.spread === 'span' ? spellRowPieces(row).at(-1) : undefined;
-    if (last) dock.style.setProperty('--dock-right', `${Math.max(8, Math.round(innerWidth - last.getBoundingClientRect().right))}px`);
-    else dock.style.removeProperty('--dock-right');
-    const plaque = dock.getBoundingClientRect();
-    bar.style.right = plaque.width > 0 ? `${Math.round(innerWidth - plaque.left + 6)}px` : '12px';
+    const panelTop = $('panel').getBoundingClientRect().top;
+    const horn = this.eid.horn.root;
+    const hornUp = !horn.hidden && horn.getBoundingClientRect().height > 0;
+    dock.style.setProperty('--dock-bottom', `${Math.round(innerHeight - panelTop + 10 + (hornUp ? HORN_PX + 8 : 0))}px`);
+    dock.style.setProperty('--dock-left', `${8 + (HORN_PX - TACTIC_PX) / 2}px`);
+    // (the boss's bar has the top's width again: nothing hangs in its right corner now)
+    bar.style.right = '12px';
     bar.style.top = `${rowBottom + 4}px`;
     const barBottom = bar.hidden ? below : bar.getBoundingClientRect().bottom + 4;
     // (the row of active synergies and the combo bar sit under the bars during a fight)
@@ -3008,8 +3011,6 @@ class Game {
   }
 
   private wire(): void {
-    // (KING-SPELLS batch 2: the mana box casts the ruler's Decree once its meter is full)
-    bindDecree($('mana'), () => this.b, () => this.refreshSpells());
     // (UNIT-INFO: the hold's ring and the info card, which covers the bottom panel: the deploy's bench and buttons wait under it)
     this.hold = new HoldPress();
     this.setUpRuneBench();
@@ -5027,6 +5028,21 @@ class Game {
         this.spell = id;
         this.hover = null;
       },
+      // (COMBAT-KING: the ruler's Decree, the fan's last node; none in a duel. Its name is the ruler's school's before the fight arms it)
+      decree: () => {
+        const b = this.b;
+        if (b.duel) return null;
+        const d = b.spells.decree;
+        const id = (d?.id ?? schoolOf(settings().ruler).decree) as DecreeId;
+        const def = DECREES[id];
+        if (!def) return null;
+        return { name: def.name, fill: d ? Math.min(1, d.fill / DECREE_FULL) : 0, ready: decreeReady(b), used: !!d?.used };
+      },
+      castDecree: () => {
+        const done = castDecree(this.b);
+        if (done) this.refreshSpells();
+        return done;
+      },
       castAll: (id) => {
         const done = castSpell(this.b, id, 0, 0);
         if (done) coach.event('spell');
@@ -5081,12 +5097,8 @@ class Game {
     // (a chosen spell that has become unaffordable, or a fight that has ended, is dropped)
     const dropped = this.spell && !canAfford(b, this.spell);
     if (dropped) this.spell = null;
-    ($('mana').querySelector('i span') as HTMLElement).style.width = `${(b.spells.mana / MANA_MAX) * 100}%`;
-    // (RELEASE-AUDIT: the words and the hint written only when they change; written the same each frame, the browser lays the page out again)
-    const manaB = $('mana').querySelector('b')!;
-    const mana = manaText(b.spells);
-    if (manaB.textContent !== mana) manaB.textContent = mana;
-    refreshDecree($('mana'), b);
+    // (COMBAT-KING: the mana box at the top is gone, the owner's ask: the mana shows on the spell button's ring and number, and on each
+    // node's cost and greying; the Decree it cast is the fan's last node)
     // (THUMB-HUD: the fan shuts when the fight ends)
     if (b.phase !== 'fight' && (this.fan.open || this.fan.pressing)) this.fan.close();
     this.fan.refresh();
