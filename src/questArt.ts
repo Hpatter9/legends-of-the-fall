@@ -3,7 +3,13 @@
 // are retained in art-source/. Images are bundled as data URLs for offline play; world sprites stay unchanged.
 
 import type { GiverId } from './sim/questData';
-import { RULER_URLS } from './rulerUrls';
+// (KING-FIRST 7: the five kings who tell their own quests, stand-in faces cut from their sheets, `tools/king-first/ruler_faces.py`, until
+// the painted portraits land: docs/notes/king-first-art-prompts.md)
+import necroFace from './art/rulers/gilded_necromancer-face.png';
+import witchFace from './art/rulers/frost_witch-face.png';
+import roseFace from './art/rulers/rose_duchess-face.png';
+import corsairFace from './art/rulers/storm_corsair-face.png';
+import oracleFace from './art/rulers/moon_oracle-face.png';
 import gwenFace from './art/quests/gwen-face.png';
 import pedlarFace from './art/quests/pedlar-face.png';
 import pilgrimFace from './art/quests/pilgrim-face.png';
@@ -36,6 +42,9 @@ import noticeFace from './art/quests/notice-face.png';
 /** A giver's portrait for their card and the log's rows (square; drawn at 64 px or less). A patron's is the hero's own and the ruler's
  *  the chosen ruler's (put in by `questCard.ts`); theirs here are fallbacks. Spoils and the rift show a thing, not a face: a found map
  *  and a rift shard, painted (PIXELLAB-ART). */
+/** KING-FIRST 7: each quested king's face, by the king's id (a Quest complete card's row). */
+export const KING_FACE: Readonly<Record<string, string>> = { gilded_necromancer: necroFace, frost_witch: witchFace, rose_duchess: roseFace, storm_corsair: corsairFace, moon_oracle: oracleFace };
+
 export const FACES: Record<GiverId, string> = {
   gwen: gwenFace,
   notice: noticeFace,
@@ -62,12 +71,12 @@ export const FACES: Record<GiverId, string> = {
   archivist: archivistFace,
   // Lost Techniques without a speaking hero use the approved painted manuscript.
   lost: lostFace,
-  // (KING-FIRST 7: a king's quest is told in the king's own painting)
-  kNecro: RULER_URLS.gilded_necromancer,
-  kWitch: RULER_URLS.frost_witch,
-  kRose: RULER_URLS.rose_duchess,
-  kCorsair: RULER_URLS.storm_corsair,
-  kOracle: RULER_URLS.moon_oracle,
+  // (KING-FIRST 7: a king's quest is told in the king's own face)
+  kNecro: necroFace,
+  kWitch: witchFace,
+  kRose: roseFace,
+  kCorsair: corsairFace,
+  kOracle: oracleFace,
   // Campaign and proving-ground givers each have their own painted face.
   oswy: oswyFace,
   teal: tealFace,

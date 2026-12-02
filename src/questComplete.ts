@@ -16,7 +16,7 @@ import type { ChestKind } from './sim/armyStars';
 import type { QuestDef } from './sim/questData';
 import type { TomeSize } from './sim/tomes';
 import { TOME_ICON } from './tomeArt';
-import { RULER_URLS } from './rulerUrls';
+import { KING_FACE } from './questArt';
 // (UI-ART-WIRE: the card's own paintings, art/quest-complete, cut by tools/quest-complete/import-art.py; bundled, so they play offline)
 import sealUrl from './art/ui/quest-complete/seal.webp';
 import keepsakeUrl from './art/ui/quest-complete/keepsake.webp';
@@ -53,8 +53,8 @@ function rewardPicture(r: RewardRow): HTMLElement {
   else if (r.kind === 'book' && r.ref && bookById(r.ref)) box.append(img(bookCoverUrl(bookById(r.ref)!)));
   // (a hero who joins: the stranger in the doorway, hooded and unnamed, so the join reveal after the card is still a reveal)
   else if (r.kind === 'hero') box.append(img(heroJoinsUrl));
-  // (KING-FIRST 7: a king who joins, in the king's own painting)
-  else if (r.kind === 'king' && r.ref && (RULER_URLS as Record<string, string>)[r.ref]) box.append(img((RULER_URLS as Record<string, string>)[r.ref]));
+  // (KING-FIRST 7: a king who joins, in the king's own face)
+  else if (r.kind === 'king' && r.ref && KING_FACE[r.ref]) box.append(img(KING_FACE[r.ref]));
   else if (r.kind === 'keepsake') box.append(img(keepsakeUrl));
   else box.append(img(ICONS.trophy));
   return box;

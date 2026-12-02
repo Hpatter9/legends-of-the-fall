@@ -98,3 +98,50 @@ pixels. Left to right: the Samurai (a red lacquered shield with a crossed katana
 bone-white shield with a skull wrapped in burial bandages and a plague doctor's beak mask behind it, a sickly green glow), the Beasts (a
 rough brown hide shield with a bull's horns, a coiled serpent and a goat's horns, claw marks across it). Gold rims on all three.
 ```
+
+## The five quest kings' faces (KING-FIRST 7)
+
+Each king won by a quest tells it in their own face: on the quest card at the tavern, in the dialogue box of its stories, and on the Quest
+complete card. They are cut from the rulers' pixel sheets for now (`src/art/rulers/<id>-face.png`, `tools/king-first/ruler_faces.py`). One
+painted head-and-shoulders portrait each, as the tavern's other tellers have (look at `src/art/quests/sexton-face.png` and
+`src/art/quests/pawnbroker-face.png` for the style and framing, and at the ruler's sheet `src/art/rulers/<id>.png` for who they are).
+
+```text
+Painted portrait for Legends of the Last Keep (repo hpatter9/legends-of-the-fall, branch art/king-first), a dark gothic fantasy auto-battler.
+Output art-source/king-first/faces/gilded_necromancer-face.png, 512 × 512, transparent background, no text. Head and shoulders of the Gilded
+Necromancer, a tall pale sorcerer-king with long pale hair under a thin gold crown, in black and purple robes heavy with gold embroidery and
+small gilded skulls, holding up a lantern of green ghost-fire; amused, patient, a creditor who expects to be paid. Hand-painted, rich colour,
+gilded trim, a clean silhouette, lit from the lantern. Match the reference faces (sexton-face.png, pawnbroker-face.png) in framing and finish.
+```
+
+```text
+Painted portrait for Legends of the Last Keep (repo hpatter9/legends-of-the-fall, branch art/king-first), a dark gothic fantasy auto-battler.
+Output art-source/king-first/faces/frost_witch-face.png, 512 × 512, transparent background, no text. Head and shoulders of the Frost Witch, a
+scholar queen in pale blue and silver, silver script embroidered on her collar, small reading glasses, an annotated spellbook held to her chest,
+frost on her shoulders and in her hair; dry, clever, a little impatient. Hand-painted, rich colour, cold light, a clean silhouette. Match the
+reference faces (sexton-face.png, pawnbroker-face.png) in framing and finish.
+```
+
+```text
+Painted portrait for Legends of the Last Keep (repo hpatter9/legends-of-the-fall, branch art/king-first), a dark gothic fantasy auto-battler.
+Output art-source/king-first/faces/rose_duchess-face.png, 512 × 512, transparent background, no text. Head and shoulders of the Rose Duchess,
+an elegant noblewoman in deep crimson and black, roses woven into her dark hair, a high lace collar, a teacup in one gloved hand; charming,
+amused, a guest of uncertain intent. Hand-painted, rich colour, gilded trim, a clean silhouette, warm candlelight. Match the reference faces
+(sexton-face.png, pawnbroker-face.png) in framing and finish.
+```
+
+```text
+Painted portrait for Legends of the Last Keep (repo hpatter9/legends-of-the-fall, branch art/king-first), a dark gothic fantasy auto-battler.
+Output art-source/king-first/faces/storm_corsair-face.png, 512 × 512, transparent background, no text. Head and shoulders of the Storm
+Corsair, a weathered sea captain-king in a navy greatcoat with gold buttons and a storm-grey tricorn, a gold coin held up between two fingers,
+lightning in the sky behind him caught in his eyes; a grin, a gambler's confidence. Hand-painted, rich colour, a clean silhouette, storm light.
+Match the reference faces (sexton-face.png, pawnbroker-face.png) in framing and finish.
+```
+
+```text
+Painted portrait for Legends of the Last Keep (repo hpatter9/legends-of-the-fall, branch art/king-first), a dark gothic fantasy auto-battler.
+Output art-source/king-first/faces/moon_oracle-face.png, 512 × 512, transparent background, no text. Head and shoulders of the Moon Oracle, a
+serene seer-queen in white and silver robes sewn with tiny stars, a crescent moon circlet, pale eyes that seem to look past the viewer, a faint
+halo of moonlight; calm, knowing, quietly amused. Hand-painted, rich colour, cool silver light, a clean silhouette. Match the reference faces
+(sexton-face.png, pawnbroker-face.png) in framing and finish.
+```
