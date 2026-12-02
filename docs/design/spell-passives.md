@@ -74,7 +74,7 @@ This is the full table for review before anything is built: the rules, then the 
 | Spell | I | II | III |
 | --- | --- | --- | --- |
 | Sunspark | **Prism**: splits to three foes in the 3x3, each healing a different hero | **Kindled Spark**: no heal; the blow is twice as heavy | **Spark of Life**: heals the hero nearest the tile instead, and adds 15 to its meter |
-| Heal | **Overflow**: healing past full becomes a shield, up to 30% | **Slow Mend**: 60% over 6 s instead of 40% at once | **Lifeline**: links the 3x3's heroes for 5 s: the harm any of them takes is shared by all |
+| Heal | **Overflow**: healing past full becomes a shield, up to 30% | **Slow Mend**: 60% over 6 s instead of 40% at once | **Lifeline**: 20%, and the 3x3's heroes are linked for 5 s: the harm any of them takes is shared by all |
 | Venom Fang | **Spreading Venom**: when the foe falls, its poison leaps to the two nearest foes | **Paralytic**: poisoned once, and it moves and strikes at half speed for 5 s | **Venom Burst**: all its poison at once, as one heavy blow |
 | Viper Strike | **Viper Chain**: bites, then two more foes nearby, poisoning each once | **Open Wound**: no poison; the foe takes 25% more from your heroes for 4 s | **Shed Skin**: bites the weakest foe in the 3x3; if it falls, two mana back instead of one |
 | Light Lance | **Bending Lance**: turns at the first foe and runs along its row too | **Focused Lance**: only the first foe in the column, three times as heavy | **Reflected Lance**: rebounds from the board's far edge and runs back down the next column |
@@ -82,7 +82,7 @@ This is the full table for review before anything is built: the rules, then the 
 | Radiance | **Radiant Nova**: the light gathers, then bursts at its end: each hero heals 30% at once and the foes beside it take a blow | **Sun Aura**: on the hero nearest the tile, going with it: heroes within two tiles regain 10% a second for 6 s | **Blinding Radiance**: half the healing, and every foe is dazzled: its blows miss a third of the time for 6 s |
 | Smite | **Judgement**: heavier the more health the foe has lost | **Smite the Many**: every foe in the 3x3, a third as heavy | **Martyr's Light**: the foe is marked; when it falls, every hero heals 15% |
 | Sunbeam | **Sweeping Sun**: sweeps from the tapped row back towards the foes, a row a second for 3 s | **Shelter**: foes in the row take half, and heroes in it regain 20% | **Long Noon**: the row stays lit for 5 s, burning foes in it each second |
-| Dawn | **First Light**: only the fallen rise, with 60% | **Morning Star**: no one rises; every hero heals 40% and cannot be stunned or held for 6 s | **Slow Dawn**: over 10 s a fallen hero rises every 2 s, with 40% |
+| Dawn | **First Light**: only the fallen rise, with 60% | **Morning Star**: no one rises; every hero heals 40% and can take no ailment for 6 s | **Slow Dawn**: over 10 s a fallen hero rises every 2 s, with 40% |
 
 ## Ice (the Frost Witch)
 

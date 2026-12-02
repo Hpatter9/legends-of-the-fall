@@ -290,6 +290,8 @@ export interface KingFx {
   /** The spells whose Enhancement is taken (their rider). */
   enh: Partial<Record<SpellId, true>>;
   mods: KingMods;
+  /** KING-FIRST 9: each spell's chosen passive (1 to 3), the open ones only (`spellPassives.ts`; what each does, `spellPassiveFx.ts`). */
+  pass?: Partial<Record<SpellId, 1 | 2 | 3>>;
 }
 /** KING-FIRST 3: the tree's ranks: +12% strength and 6% off the cooldown a rank above the first, to rank 5. */
 export const TREE_RANK_MAX = 5;
