@@ -259,7 +259,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
     }
     case 'pikeWall:3': {
       const tiles = rowAt(b, u, v, top ? 2 : 1).map((t) => idx(b, t));
-      pv.zones.push({ kind: 'hedge', tiles, until: b.t + 6000, pow: PV.hedgePow * pot, on: {} });
+      pv.zones.push({ kind: 'hedge', tiles, until: b.t + 6000, pow: PV.hedgePow * pot, on: {}, next: b.t + 1000 });
       for (const t of rowAt(b, u, v, top ? 2 : 1)) ev.push({ kind: 'terrain', u: t.u, v: t.v, what: 'thorns', ms: 6000 });
       return true;
     }
@@ -365,8 +365,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       return true;
     }
     case 'hearthfire:1':
-      for (let i = 1; i <= 5; i++) later(b, { at: b.t + i * 1000, what: 'hearth', u, v, pow: PV.ringHeal * pot });
-      for (let dv = -2; dv <= 2; dv++) for (let du = -2; du <= 2; du++) if (Math.max(Math.abs(du), Math.abs(dv)) === 2 && tileAt(b.board, u + du, v + dv)) ev.push({ kind: 'terrain', u: u + du, v: v + dv, what: 'fire', ms: 5000 });
+      for (let i = 0; i < 5; i++) later(b, { at: b.t + i * 1000 + 1, what: 'hearth', u, v, pow: PV.ringHeal * pot });
       return true;
     case 'hearthfire:2':
       for (const x of allHeroes(b).filter((y) => inArea(y, u, v))) {
@@ -847,6 +846,7 @@ function doLater(b: Battle, l: Later, out: BattleEvent[]): void {
       break;
     }
     case 'hearth':
+      for (let dv = -2; dv <= 2; dv++) for (let du = -2; du <= 2; du++) if (Math.max(Math.abs(du), Math.abs(dv)) === 2 && tileAt(b.board, l.u! + du, l.v! + dv)) out.push({ kind: 'terrain', u: l.u! + du, v: l.v! + dv, what: 'fire', ms: 1000 });
       for (const x of allHeroes(b).filter((y) => inArea(y, l.u!, l.v!))) heal(x, l.pow!, out);
       for (const x of foes(b).filter((y) => ring(y, { u: l.u!, v: l.v! }) === 2)) {
         look(out, 'hearthfire', x);
@@ -906,12 +906,14 @@ function doLater(b: Battle, l: Later, out: BattleEvent[]): void {
       break;
     }
     case 'beam':
+      for (const t of rowAt(b, Math.floor(b.board.w / 2), l.v!, Math.ceil(b.board.w / 2))) out.push({ kind: 'terrain', u: t.u, v: t.v, what: 'light', ms: 700 });
       for (const x of foes(b).filter((y) => y.v === l.v)) {
         strike(x, l.pow!, false, 'sunbeam');
         if (x.alive) burnFor(b, KING, x);
       }
       break;
     case 'noon':
+      for (const t of rowAt(b, Math.floor(b.board.w / 2), l.v!, Math.ceil(b.board.w / 2))) out.push({ kind: 'terrain', u: t.u, v: t.v, what: 'light', ms: 1000 });
       for (const x of foes(b).filter((y) => Math.abs(y.v - l.v!) <= (l.n ?? 0))) {
         strike(x, l.pow!, false, 'sunbeam');
         if (x.alive) burnFor(b, KING, x);
@@ -937,7 +939,18 @@ function emberLeap(b: Battle, from: Unit, out: BattleEvent[]): void {
   burnFor(b, KING, y);
 }
 
+/** A zone's look, renewed each second while it lasts (a look with no wall under it fades in a moment): thorns, fire or cracked ground. */
+function zoneLook(b: Battle, z: Zone, out: BattleEvent[]): void {
+  const what = z.kind === 'hedge' ? 'thorns' : z.kind === 'burn' ? 'fire' : z.kind === 'crack' ? 'stone' : null;
+  if (!what) return;
+  for (const i of z.tiles.slice(0, 12)) out.push({ kind: 'terrain', u: i % b.board.w, v: Math.floor(i / b.board.w), what, ms: 1000 });
+}
+
 function tickZone(b: Battle, z: Zone, out: BattleEvent[]): void {
+  if (z.kind === 'hedge' && z.next !== undefined && z.next <= b.t) {
+    z.next += 1000;
+    zoneLook(b, z, out);
+  }
   if (z.kind === 'hedge' || z.kind === 'backdraft') {
     for (const x of foes(b)) {
       const here = idx(b, x);
@@ -965,6 +978,7 @@ function tickZone(b: Battle, z: Zone, out: BattleEvent[]): void {
   }
   if (z.next === undefined || z.next > b.t) return;
   z.next += 1000;
+  zoneLook(b, z, out);
   for (const x of onTiles(b, z.tiles)) {
     if (z.kind === 'crack') chillFor(b, x, 1200, true, false);
     else {
