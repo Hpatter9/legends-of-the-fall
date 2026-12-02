@@ -81,11 +81,11 @@ cam.rotation_euler = (math.pi / 2 - PITCH, 0, 0)
 
 sun_d = bpy.data.lights.new('sun', 'SUN')
 sun_d.energy = 0.45 if DUSK else 3.0
-sun_d.color = (1.0, 0.52, 0.30) if DUSK else (1.0, 0.90, 0.74)
-sun_d.angle = math.radians(2.5)
+sun_d.color = (1.0, 0.52, 0.30) if DUSK else (1.0, 0.84, 0.62)
+sun_d.angle = math.radians(5)
 sun = bpy.data.objects.new('sun', sun_d)
 sc.collection.objects.link(sun)
-LIGHT = Vector((0.42, -0.42, -0.95)).normalized()      # from the north-west, about 58 degrees up
+LIGHT = Vector((0.5, -0.5, -0.82)).normalized()        # from the north-west, about 49 degrees up
 sun.rotation_euler = LIGHT.to_track_quat('-Z', 'Y').to_euler()
 
 wo = bpy.data.worlds.new('w')
@@ -122,6 +122,19 @@ def ramp(nt, fac, a, b, lo=0.3, hi=0.7):
     r.color_ramp.elements[1].color = (*b, 1)
     nt.links.new(fac, r.inputs['Fac'])
     return r.outputs['Color']
+
+def shade(nt, col, ao=0.7):
+    """Ambient occlusion darkening the crevices and corners (the grime a painter puts in the joins)."""
+    a = nt.nodes.new('ShaderNodeAmbientOcclusion')
+    a.inputs['Distance'].default_value = 0.6
+    nt.links.new(col, a.inputs['Color'])
+    m = nt.nodes.new('ShaderNodeMix')
+    m.data_type = 'RGBA'
+    m.blend_type = 'MULTIPLY'
+    m.inputs['Factor'].default_value = ao
+    nt.links.new(col, m.inputs['A'])
+    nt.links.new(a.outputs['AO'], m.inputs['B'])
+    return m.outputs['Result']
 
 def bump(nt, bsdf, h, strength=0.4):
     b = nt.nodes.new('ShaderNodeBump')
@@ -171,6 +184,33 @@ def masonry(name, a, b2, mortar=(0.22, 0.2, 0.18), scale=1.0, brick=(0.9, 0.45),
         nt.links.new(br.outputs['Color'], mix.inputs['A'])
         nt.links.new(no.outputs['Color'], mix.inputs['B'])
         col = mix.outputs['Result']
+        # (every stone its own shade: cells about a stone's size, lighter and darker)
+        vc = nt.nodes.new('ShaderNodeTexVoronoi')
+        vc.inputs['Scale'].default_value = 2.4
+        nt.links.new(comb.outputs['Vector'], vc.inputs['Vector'])
+        vm = nt.nodes.new('ShaderNodeMix')
+        vm.data_type = 'RGBA'
+        vm.blend_type = 'OVERLAY'
+        vm.inputs['Factor'].default_value = 0.55
+        nt.links.new(col, vm.inputs['A'])
+        bw = nt.nodes.new('ShaderNodeRGBToBW')
+        nt.links.new(vc.outputs['Color'], bw.inputs['Color'])
+        nt.links.new(ramp(nt, bw.outputs['Val'], (0.35, 0.35, 0.35), (0.65, 0.65, 0.65), 0.0, 1.0), vm.inputs['B'])
+        col = vm.outputs['Result']
+        # (grime streaks running down from the top: noise stretched up the wall)
+        gm = nt.nodes.new('ShaderNodeMapping')
+        gm.inputs['Scale'].default_value = (2.5, 2.5, 0.25)
+        nt.links.new(v, gm.inputs['Vector'])
+        gn = nt.nodes.new('ShaderNodeTexNoise')
+        gn.inputs['Scale'].default_value = 1.5
+        nt.links.new(gm.outputs['Vector'], gn.inputs['Vector'])
+        gr = nt.nodes.new('ShaderNodeMix')
+        gr.data_type = 'RGBA'
+        gr.blend_type = 'MULTIPLY'
+        nt.links.new(ramp(nt, gn.outputs['Fac'], (1, 1, 1), (0.55, 0.5, 0.45), 0.45, 0.8), gr.inputs['B'])
+        gr.inputs['Factor'].default_value = 0.8
+        nt.links.new(col, gr.inputs['A'])
+        col = gr.outputs['Result']
         if moss:
             # (moss and damp creep up the foot of the walls, in patches)
             geo = nt.nodes.new('ShaderNodeNewGeometry')
@@ -196,7 +236,7 @@ def masonry(name, a, b2, mortar=(0.22, 0.2, 0.18), scale=1.0, brick=(0.9, 0.45),
             nt.links.new(col, mm.inputs['A'])
             mm.inputs['B'].default_value = (0.13, 0.19, 0.07, 1)
             col = mm.outputs['Result']
-        nt.links.new(col, bsdf.inputs['Base Color'])
+        nt.links.new(shade(nt, col), bsdf.inputs['Base Color'])
         bsdf.inputs['Roughness'].default_value = 0.9
         bump(nt, bsdf, br.outputs['Fac'], relief)
     return node_mat(name, b)
@@ -210,7 +250,7 @@ def noisy(name, a, b2, scale=0.6, rough=0.95, detail=6.0, bumpy=0.15):
         no.inputs['Scale'].default_value = 1.0
         no.inputs['Detail'].default_value = detail
         nt.links.new(coords(nt, scale), no.inputs['Vector'])
-        nt.links.new(ramp(nt, no.outputs['Fac'], a, b2), bsdf.inputs['Base Color'])
+        nt.links.new(shade(nt, ramp(nt, no.outputs['Fac'], a, b2), 0.6), bsdf.inputs['Base Color'])
         bsdf.inputs['Roughness'].default_value = rough
         bump(nt, bsdf, no.outputs['Fac'], bumpy)
     return node_mat(name, b)
@@ -240,6 +280,31 @@ def cobbles(name, a, b2, scale=1.6):
         bump(nt, bsdf, vo.outputs['Distance'], 0.3)
     return node_mat(name, b)
 
+def street(name):
+    def b(nt, bsdf):
+        vo = nt.nodes.new('ShaderNodeTexVoronoi')
+        vo.feature = 'DISTANCE_TO_EDGE'
+        v = coords(nt, 2.2)
+        nt.links.new(v, vo.inputs['Vector'])
+        stones = ramp(nt, vo.outputs['Distance'], (0.12, 0.10, 0.08), (0.42, 0.38, 0.32), 0.02, 0.12)
+        no = nt.nodes.new('ShaderNodeTexNoise')
+        no.inputs['Scale'].default_value = 1.2
+        no.inputs['Detail'].default_value = 10
+        nt.links.new(coords(nt, 1.0), no.inputs['Vector'])
+        wear = nt.nodes.new('ShaderNodeMath')
+        wear.operation = 'GREATER_THAN'
+        wear.inputs[1].default_value = 0.58
+        nt.links.new(no.outputs['Fac'], wear.inputs[0])
+        mx = nt.nodes.new('ShaderNodeMix')
+        mx.data_type = 'RGBA'
+        nt.links.new(wear.outputs[0], mx.inputs['Factor'])
+        nt.links.new(stones, mx.inputs['A'])
+        nt.links.new(ramp(nt, no.outputs['Fac'], (0.30, 0.22, 0.14), (0.22, 0.16, 0.10)), mx.inputs['B'])
+        nt.links.new(shade(nt, mx.outputs['Result']), bsdf.inputs['Base Color'])
+        bsdf.inputs['Roughness'].default_value = 0.85
+        bump(nt, bsdf, vo.outputs['Distance'], 0.35)
+    return node_mat(name, b)
+
 M = {
     'stone': masonry('stone', (0.36, 0.33, 0.29), (0.29, 0.27, 0.24), mortar=(0.14, 0.13, 0.12), scale=1.1),
     'stone2': masonry('stone2', (0.48, 0.44, 0.38), (0.40, 0.37, 0.32), mortar=(0.17, 0.16, 0.14), scale=1.2),
@@ -263,6 +328,7 @@ M = {
     'cobble': cobbles('cobble', (0.30, 0.28, 0.25), (0.24, 0.22, 0.20), scale=2.6),
     'flag': cobbles('flag', (0.44, 0.40, 0.34), (0.37, 0.34, 0.29), scale=1.3),
     'water': flat('water', (0.06, 0.20, 0.30), rough=0.08),
+    'street': street('street'),
     'leaf': noisy('leaf', (0.10, 0.24, 0.07), (0.18, 0.34, 0.10), scale=1.2, bumpy=0.6),
     'leaf2': noisy('leaf2', (0.14, 0.28, 0.12), (0.22, 0.38, 0.14), scale=1.2, bumpy=0.6),
     'pine': noisy('pine', (0.06, 0.17, 0.09), (0.10, 0.23, 0.12), scale=1.5, bumpy=0.6),
@@ -272,6 +338,13 @@ M = {
     'flower': flat('flower', (0.75, 0.15, 0.22)),
     'flower2': flat('flower2', (0.92, 0.80, 0.25)),
     'cloth': flat('cloth', (0.86, 0.78, 0.58)),
+    'tile2': tiles('tile2', (0.36, 0.20, 0.12), (0.28, 0.15, 0.09)),
+    'slate2': tiles('slate2', (0.17, 0.19, 0.18), (0.13, 0.15, 0.14)),
+    'leaf3': noisy('leaf3', (0.16, 0.22, 0.06), (0.26, 0.30, 0.09), scale=1.2, bumpy=0.6),
+    'hedge': noisy('hedge', (0.06, 0.13, 0.05), (0.10, 0.18, 0.07), scale=3.0, bumpy=0.7),
+    'canvas': noisy('canvas', (0.74, 0.66, 0.50), (0.62, 0.55, 0.40), scale=1.0, bumpy=0.1),
+    'puddle': flat('puddle', (0.16, 0.20, 0.26), rough=0.04),
+    'grave': masonry('grave', (0.40, 0.39, 0.37), (0.34, 0.33, 0.31), scale=2.0, moss=True),
     'stripe': masonry('stripe', (0.70, 0.12, 0.10), (0.86, 0.80, 0.66), mortar=(0.7, 0.12, 0.1), scale=1.0, brick=(0.5, 5.0)),
 }
 
@@ -289,11 +362,25 @@ def apply(o):
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     o.select_set(False)
 
+def obj(bm, loc, rot=(0.0, 0.0, 0.0), smooth=False):
+    """A mesh object from a bmesh, linked straight in (no operators: they slow down as the scene fills)."""
+    me = bpy.data.meshes.new('m')
+    bm.to_mesh(me)
+    bm.free()
+    if smooth:
+        for f in me.polygons:
+            f.use_smooth = True
+    o = bpy.data.objects.new('o', me)
+    sc.collection.objects.link(o)
+    o.location = loc
+    o.rotation_euler = rot
+    return o
+
 def box(x, y, z, w, d, h, m, rot=0.0, bevel=None):
-    bpy.ops.mesh.primitive_cube_add(location=(x, y, z + h / 2), rotation=(0, 0, rot))
-    o = bpy.context.object
-    o.scale = (w / 2, d / 2, h / 2)
-    apply(o)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(w, d, h), verts=bm.verts)
+    o = obj(bm, (x, y, z + h / 2), (0, 0, rot))
     if bevel is None:
         bevel = 0.07 if min(w, d, h) > 0.8 else 0.0
     if DUSK and m is M['fire']:
@@ -315,31 +402,31 @@ def light(x, y, z, watts):
     OBJS.append(o)
 
 def cyl(x, y, z, r, h, m, n=20):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=n, radius=r, depth=h, location=(x, y, z + h / 2))
-    return keep(bpy.context.object, m)
+    return cone(x, y, z, r, h, m, n=n, r2=r)
 
 def cone(x, y, z, r, h, m, n=20, r2=0.0):
-    bpy.ops.mesh.primitive_cone_add(vertices=n, radius1=r, radius2=r2, depth=h, location=(x, y, z + h / 2))
-    return keep(bpy.context.object, m)
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=n, radius1=r, radius2=r2, depth=h)
+    o = keep(obj(bm, (x, y, z + h / 2)), m)
+    # (a roof's cone ends in an iron finial with a ball)
+    if r2 == 0 and h > 1.8 and m in (M['slate'], M['slate2'], M['blue'], M['tile'], M['tile2'], M['copper']):
+        bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.06, radius2=0.06, depth=1.0)
+        keep(obj(bm, (x, y, z + h + 0.45)), M['iron'])
+        ball(x, y, z + h + 0.95, 0.14, M['gold'], sub=1)
+    return o
 
 def ball(x, y, z, r, m, sub=2, sz=1.0):
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub, radius=r, location=(x, y, z))
-    o = bpy.context.object
-    o.scale = (1, 1, sz)
-    apply(o)
-    bpy.ops.object.shade_smooth()
-    return keep(o, m)
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r)
+    bmesh.ops.scale(bm, vec=(1, 1, sz), verts=bm.verts)
+    return keep(obj(bm, (x, y, z), smooth=True), m)
 
 def dome(x, y, z, r, m):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=r, location=(x, y, z))
-    o = bpy.context.object
     bm = bmesh.new()
-    bm.from_mesh(o.data)
+    bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=r)
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.01], context='VERTS')
-    bm.to_mesh(o.data)
-    bm.free()
-    bpy.ops.object.shade_smooth()
-    return keep(o, m)
+    return keep(obj(bm, (x, y, z), smooth=True), m)
 
 def prism(x, y, z, w, d, h, m, rot=0.0, over=0.4):
     """A gabled roof: ridge along local x."""
@@ -416,6 +503,28 @@ def door(x, y, w=1.4, h=2.3, m=None):
 
 def chimney(x, y, z, h=2.0):
     box(x, y, z, 0.8, 0.8, h, M['stone'])
+    box(x, y, z + h, 1.0, 1.0, 0.25, M['stone2'], bevel=0)
+
+def dormer(x, y, z, roof):
+    """A dormer on a front roof slope: a little gabled window."""
+    box(x, y, z, 1.3, 1.2, 1.2, M['plaster'], bevel=0)
+    box(x, y - 0.62, z + 0.25, 0.6, 0.08, 0.7, M['window'], bevel=0)
+    prism(x, y, z + 1.2, 1.2, 1.3, 0.8, roof, rot=math.pi / 2, over=0.15)
+
+def buttresses(x, y, w, h, n=None):
+    """Stepped buttresses along a south wall at y."""
+    n = n or max(2, int(w / 3))
+    for i in range(n + 1):
+        px = x - w / 2 + i * w / n
+        box(px, y - 0.45, 0, 0.7, 0.9, h * 0.7, M['stone'], bevel=0.03)
+        box(px, y - 0.25, h * 0.7, 0.6, 0.5, h * 0.25, M['stone'], bevel=0.03)
+
+def arches(x, y, z, w, n, h=2.2, ww=0.8):
+    """Pointed (gothic) windows along a south wall at y: a tall light with a pointed head."""
+    for i in range(n):
+        px = x - w / 2 + (i + 0.5) * w / n
+        box(px, y - 0.06, z, ww, 0.14, h, M['window'], bevel=0)
+        pyramid(px, y - 0.13, z + h, ww, 0.01, ww * 0.9, M['window'])
 
 def crenels(x, y, z, w, d, m, step=1.2):
     n = max(2, int(w / step))
@@ -474,7 +583,7 @@ def tree(x, y, kind, s=1.0):
             cone(x, y, (1.0 + i * 1.5) * s, r * s, h * s, M['pine'], n=9)
     else:
         cyl(x, y, 0, 0.25 * s, 2.0 * s, M['bark'], n=6)
-        m = M['leaf'] if kind == 'oak' else M['leaf2']
+        m = M['leaf'] if kind == 'oak' else M['leaf2'] if kind == 'birch' else M['leaf3']
         ball(x, y, 3.0 * s, 1.9 * s, m, sub=2, sz=0.85)
         ball(x + 0.8 * s, y - 0.4 * s, 2.6 * s, 1.3 * s, m, sub=1)
         ball(x - 0.8 * s, y + 0.3 * s, 2.8 * s, 1.3 * s, m, sub=1)
@@ -500,8 +609,16 @@ def house(x, y, w, d, h, wall, roof, rh=2.4, rot_roof=0.0, n_win=2, door_x=None)
         box(x, f, h * 0.5, w, 0.12, 0.2, M['timber'], bevel=0)
         box(x, f, h - 0.2, w, 0.12, 0.2, M['timber'], bevel=0)
     else:
-        # (a stone house: quoins at its corners and a plinth)
+        # (a stone house: a plinth, and buttresses along its long sides)
         box(x, y, 0, w + 0.2, d + 0.2, 0.5, M['stone'], bevel=0.04)
+        if w > 7:
+            buttresses(x, y - d / 2, w, h * 0.8)
+    rr = random.Random(int(x * 31 + y * 17 + w * 7))
+    if rot_roof == 0:
+        chimney(x + w * rr.uniform(-0.3, 0.3), y + d * 0.15, h + rh * 0.3, rh * 0.9)
+        if w > 5.5:
+            for dx in ([-w / 4, w / 4] if w > 8 else [0]):
+                dormer(x + dx, y - d / 4, h + rh * 0.25, roof)
     prism(x, y, h, w, d, rh, roof, rot=rot_roof)
     windows(x, y - d / 2, h * 0.45, w * 0.8, n_win)
     if door_x is not None:
@@ -616,7 +733,8 @@ def library(l):
     elif l == 1:
         box(0, 2.0, 0, 9.5, 7, 6.0, M['stone2'])
         prism(0, 2.0, 6.0, 9.5, 7, 3.0, M['slate'])
-        windows(0, -1.5, 1.6, 8, 4, h=3.0, ww=0.9)
+        arches(0, -1.5, 1.4, 8, 4, h=2.6, ww=0.9)
+        buttresses(0, -1.5, 9.5, 6.0, 4)
         door(0, -1.5, 1.8, 2.8)
         fence([(-5.0, -1.8), (-5.0, -5.0), (5.0, -5.0), (5.0, -1.8)])
         flowers(-2.8, -3.4, 3, 2)
@@ -626,7 +744,8 @@ def library(l):
         crenels(0, 2.0, 6.5, 10, 7.5, M['stone2'])
         cyl(0, 2.0, 6.5, 3.0, 1.2, M['stone2'])
         dome(0, 2.0, 7.7, 3.0, M['copper'])
-        windows(0, -1.75, 1.6, 8.6, 4, h=3.2, ww=0.9)
+        arches(0, -1.75, 1.4, 8.6, 4, h=2.8, ww=0.9)
+        buttresses(0, -1.75, 10, 6.5, 4)
         door(0, -1.75, 2.0, 3.0)
         box(-5.6, 0.0, 0, 2.6, 5, 4.0, M['stone'])
         prism(-5.6, 0.0, 4.0, 2.6, 5, 1.6, M['slate'], rot=math.pi / 2)
@@ -670,6 +789,10 @@ def chapel(l):
     else:
         box(0, 2.4, 0, 6, 9, 5.6, M['stone2'])
         prism(0, 2.4, 5.6, 6, 9, 3.6, M['slate'], rot=math.pi / 2)
+        for side in (-1, 1):
+            for k in range(4):
+                box(side * 3.4, 0.0 + k * 2.2, 0, 0.8, 0.7, 4.6, M['stone'])
+                cone(side * 3.4, 0.0 + k * 2.2, 4.6, 0.35, 1.4, M['slate'], n=6)
         for x in [-2.4, 2.4]:
             box(x, -2.4, 0, 2.2, 2.2, 10.0, M['stone2'])
             pyramid(x, -2.4, 10.0, 2.4, 2.4, 6.0, M['slate'])
@@ -755,10 +878,12 @@ def hall(l):
 def keep_look(l):
     s = [0.9, 1.0, 1.05][l]
     w = [8, 8.5, 9][l]
-    h = [9, 11.5, 14][l]
+    h = [10, 13.5, 17][l]
     box(0, 1.5, 0, w, w, h, M['stone2'])
     crenels(0, 1.5, h, w, w, M['stone2'])
-    windows(0, 1.5 - w / 2, h * 0.35, w * 0.7, 3, h=1.6, rows=3 if l else 2, gap=h * 0.22)
+    buttresses(0, 1.5 - w / 2, w, h * 0.5, 3)
+    for r in range(3 if l else 2):
+        arches(0, 1.5 - w / 2, h * 0.32 + r * h * 0.22, w * 0.6, 3, h=1.5, ww=0.6)
     door(0, 1.5 - w / 2, 2.4, 3.4)
     banner(0, 1.5 - w / 2, h - 1.0, h=4.5, w=2.0)
     if l == 0:
@@ -835,109 +960,304 @@ def gatehouse():
     banner(0, -2.35, 6.8, h=1.6, w=2.4)
 
 # ---------------------------------------------------------------- the ground
-def countryside():
+def seg_dist(p, a, b):
+    (px, py), (ax, ay), (bx, by) = p, a, b
+    dx, dy = bx - ax, by - ay
+    L = dx * dx + dy * dy
+    t = 0 if L == 0 else max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / L))
+    return math.hypot(px - ax - t * dx, py - ay - t * dy)
+
+def inside(p, poly):
+    x, y = p
+    c = False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i], poly[i - 1]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+def edge_dist(p, poly):
+    return min(seg_dist(p, poly[i], poly[i - 1]) for i in range(len(poly)))
+
+def at(x, y, rot, lx, ly):
+    c, s_ = math.cos(rot), math.sin(rot)
+    return x + c * lx - s_ * ly, y + s_ * lx + c * ly
+
+def cottage(x, y, rot, r):
+    """A small house of the town: walls and roof of its own, a door, a window or two, a chimney, sometimes a second storey."""
+    w, d = r.uniform(3.4, 5.8), r.uniform(3.0, 4.4)
+    h = r.choice([2.8, 3.2, 3.6, 4.4, 5.2])
+    wall = r.choice([M['plaster'], M['plaster'], M['plaster'], M['stone'], M['stone2'], M['timber']])
+    roof = r.choice([M['tile'], M['tile'], M['tile2'], M['slate'], M['slate2'], M['thatch']])
+    box(x, y, 0, w, d, h, wall, rot=rot)
+    if h > 4 and r.random() < 0.6:
+        # (a jettied upper floor)
+        box(x, y, h * 0.55, w + 0.5, d + 0.5, h * 0.45, M['plaster'], rot=rot)
+    prism(x, y, h, w, d, r.uniform(1.6, 3.0), roof, rot=rot, over=0.35)
+    fx, fy = at(x, y, rot, r.uniform(-w / 4, w / 4), -d / 2 - 0.05)
+    box(fx, fy, 0, 0.9, 0.12, 1.9, M['timber'], rot=rot, bevel=0)
+    for lx in ([-w / 3, w / 3] if w > 4.2 else [w / 4]):
+        wx, wy = at(x, y, rot, lx, -d / 2 - 0.06)
+        box(wx, wy, h * 0.45, 0.6, 0.12, 0.8, M['window'], rot=rot, bevel=0)
+    if wall is M['plaster']:
+        for lx in (-w / 2, 0, w / 2):
+            px, py = at(x, y, rot, lx, -d / 2 - 0.07)
+            box(px, py, 0, 0.18, 0.1, h, M['timber'], rot=rot, bevel=0)
+    if r.random() < 0.8:
+        cx, cy = at(x, y, rot, w * r.uniform(-0.35, 0.35), d * 0.2)
+        box(cx, cy, h + 0.4, 0.7, 0.7, 2.2, M['stone'], rot=rot)
+
+def clutter(x, y, r):
+    """A corner of the town's life: barrels, crates, hay, a wood pile, a cart, a little tree."""
+    k = r.random()
+    if k < 0.3:
+        for i in range(r.randint(2, 4)):
+            barrel(x + r.uniform(-1.2, 1.2), y + r.uniform(-1.0, 1.0))
+        crate(x + 1.4, y - 0.6, 0.8)
+    elif k < 0.5:
+        hay(x, y)
+        hay(x + 1.3, y + 0.4)
+    elif k < 0.7:
+        for i in range(4):
+            box(x, y + i * 0.01, i * 0.35, 2.4, 0.9 - i * 0.1, 0.35, M['timber'], bevel=0)
+    elif k < 0.85:
+        rot = r.uniform(0, 3.1)
+        box(x, y, 0.6, 2.4, 1.3, 0.5, M['timber'], rot=rot)
+        for lx in (-0.8, 0.8):
+            for ly in (-0.75, 0.75):
+                wx, wy = at(x, y, rot, lx, ly)
+                cyl(wx, wy, 0.0, 0.45, 0.12, M['timber'], n=10).rotation_euler = (math.pi / 2, 0, rot)
+    else:
+        tree(x, y, r.choice(['oak', 'birch']), r.uniform(0.5, 0.75))
+
+def garden(x, y, kind, r):
+    if kind == 'cemetery':
+        box(x, y - 0.5, 0.03, 7.0, 4.4, 0.1, M['grass2'], bevel=0)
+        for i in range(10):
+            gx, gy = x - 2.8 + (i % 5) * 1.4, y - 1.6 + (i // 5) * 1.8
+            box(gx, gy, 0, 0.7, 0.22, r.uniform(0.7, 1.1), M['grave'], bevel=0.04)
+        tree(x + 3.0, y + 1.2, 'pine', 0.6)
+        fence([(x - 3.6, y - 2.8), (x + 3.6, y - 2.8)])
+    elif kind == 'yard':
+        box(x, y - 0.5, 0.03, 7.0, 4.4, 0.08, M['dirt'], bevel=0)
+        fence([(x - 3.5, y + 1.6), (x - 3.5, y - 2.6), (x + 3.5, y - 2.6), (x + 3.5, y + 1.6)])
+        for dx in (-2, 0, 2):
+            dummy(x + dx, y - 0.6)
+    elif kind == 'orchard':
+        box(x, y - 0.5, 0.03, 7.0, 4.4, 0.1, M['grass2'], bevel=0)
+        for i in range(6):
+            tree(x - 2.4 + (i % 3) * 2.4, y - 1.6 + (i // 3) * 2.2, 'oak', 0.5)
+    else:
+        box(x, y - 0.5, 0.03, 7.0, 4.4, 0.12, M['grass2'], bevel=0)
+        for k in range(8):
+            t = k / 8
+            box(x - 3.5 + 7 * t + 0.45, y - 2.7, 0, 0.9, 0.6, 0.8, M['hedge'], bevel=0.1)
+        tree(x - 1.8, y + 0.4, 'oak', 0.7)
+        bush(x + 1.8, y + 0.2, 0.8, M['leaf3'])
+        flowers(x + 0.6, y - 1.8, 3.4, 0.9)
+        box(x + 2.2, y - 1.0, 0, 1.6, 0.5, 0.45, M['timber'])
+
+def town(ring=2):
+    """The town inside ring `ring`: cobbles under all, the streets of the full castle as worn dirt and stones with puddles, yards under the
+    plots, gardens of four kinds, the market, the well, and the town itself packed between: small houses of every height and colour, and
+    the clutter of the streets. Nothing is put where a lower ring's wall would stand, so the town reads whole at every ring."""
+    r = random.Random(5 + ring)
+    hexa = [ground(*p) for p in GEO['ringCorners'][ring]]
+    plane(hexa, 0.02, M['cobble'])
+    pts = [ground(*p) for p in GEO['paths']['pts']]
+    names = GEO['paths']['names']
+    segs = [(pts[a], pts[b]) for a, b in GEO['paths']['edges'] if inside(pts[a], hexa) and inside(pts[b], hexa)]
+    for a, b in segs:
+        strip(a, b, 3.4, 0.05, M['street'])
+        for _ in range(int(math.hypot(b[0] - a[0], b[1] - a[1]) / 22)):
+            t = r.random()
+            px, py = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+            o = cyl(px + r.uniform(-0.8, 0.8), py + r.uniform(-0.6, 0.6), 0.2, 1.0, 0.02, M['puddle'], n=14)
+            o.scale = (r.uniform(0.35, 0.7), r.uniform(0.25, 0.45), 1)
+    boxes = []
+    for name, b in GEO['plots'].items():
+        cx, cy = ground(b['x'] + b['w'] / 2, b['y'] + b['h'] / 2)
+        w, d = b['w'] / PX_M, b['h'] / (PX_M * S55)
+        boxes.append((cx, cy, w / 2 + 1.6, d / 2 + 1.6))
+        if inside((cx, cy), hexa):
+            box(cx, cy, 0.03, w + 0.4, d + 0.4, 0.05, M['dirt'], bevel=0)
+    kb = GEO['keep']
+    kx, ky = ground(kb['x'] + kb['w'] / 2, kb['y'] + kb['h'] / 2)
+    boxes.append((kx, ky, kb['w'] / PX_M / 2 + 3, kb['h'] / (PX_M * S55) / 2 + 3))
+    spots = []
+    kinds = ['cemetery', 'garden', 'yard', 'orchard', 'garden']
+    for i, n in enumerate(names):
+        x, y = pts[i]
+        if not inside((x, y), hexa):
+            continue
+        if n.startswith('garden'):
+            garden(x, y, kinds[len([s_ for s_ in spots if s_[2] == 'garden']) % len(kinds)], r)
+            spots.append((x, y, 'garden'))
+        elif n == 'well':
+            cyl(x + 2.2, y + 0.6, 0, 0.9, 1.0, M['stone'])
+            cyl(x + 2.2, y + 0.6, 0.9, 0.7, 0.12, M['water'])
+            for dx in (-0.7, 0.7):
+                box(x + 2.2 + dx, y + 0.6, 1.0, 0.15, 0.15, 1.4, M['timber'], bevel=0)
+            prism(x + 2.2, y + 0.6, 2.4, 1.8, 1.4, 0.7, M['tile'], over=0.1)
+            spots.append((x, y, 'well'))
+        elif n == 'bench':
+            box(x - 2.0, y + 0.8, 0, 2.0, 0.6, 0.5, M['timber'])
+            spots.append((x, y, 'bench'))
+        elif n == 'market':
+            for k, (dx, dy) in enumerate([(-6.5, 0), (6.5, 0), (-6.5, -4.5), (6.5, -4.5)]):
+                for q in [-0.7, 0.7]:
+                    box(x + dx + q * 1.6, y + dy, 0, 0.15, 0.15, 2.2, M['timber'], bevel=0)
+                box(x + dx, y + dy, 2.2, 3.8, 2.6, 0.12, M['stripe'] if k % 2 == 0 else M['canvas'], bevel=0)
+                box(x + dx, y + dy - 0.9, 0, 3.0, 0.8, 0.9, M['timber'])
+                crate(x + dx - 1.2, y + dy - 1.8, 0.6)
+                barrel(x + dx + 1.4, y + dy - 1.8)
+            spots.append((x, y, 'market'))
+    lines = []
+    for lo in range(ring):
+        cs = [ground(*p) for p in GEO['ringCorners'][lo]]
+        lines += [(cs[i], cs[i - 1]) for i in range(6)]
+    def free(x, y, rad):
+        if not inside((x, y), hexa) or edge_dist((x, y), hexa) < 1.6 + rad:
+            return False
+        if any(seg_dist((x, y), a, b) < 1.8 + rad for a, b in segs):
+            return False
+        if any(seg_dist((x, y), a, b) < 0.6 + rad for a, b in lines):
+            return False
+        if any(abs(x - bx) < bw + rad and abs(y - by) < bd + rad for bx, by, bw, bd in boxes):
+            return False
+        return not any(math.hypot(x - sx, y - sy) < (4.3 if k in ('garden', 'market') else 2.6) + rad for sx, sy, k in spots)
+    placed = []
+    xs = [p[0] for p in hexa]
+    ys = [p[1] for p in hexa]
+    gy = min(ys)
+    while gy < max(ys):
+        gx = min(xs)
+        while gx < max(xs):
+            x, y = gx + r.uniform(-1.2, 1.2), gy + r.uniform(-1.0, 1.0)
+            house = r.random() < 0.72
+            rad = 2.2 if house else 1.3
+            if free(x, y, rad) and all(math.hypot(x - px, y - py) > pr + rad + 0.6 for px, py, pr in placed):
+                near = min(segs, key=lambda s_: seg_dist((x, y), *s_)) if segs else None
+                rot = math.atan2(near[1][1] - near[0][1], near[1][0] - near[0][0]) if near else 0.0
+                if house:
+                    cottage(x, y, rot + r.choice([0, math.pi / 2]) * (r.random() < 0.2), r)
+                else:
+                    clutter(x, y, r)
+                placed.append((x, y, rad))
+            gx += 3.6
+        gy += 3.4
+    # (a second, finer pass: lean-tos, sheds and the clutter of the streets in what is left)
+    gy = min(ys)
+    while gy < max(ys):
+        gx = min(xs) + 1.3
+        while gx < max(xs):
+            x, y = gx + r.uniform(-0.8, 0.8), gy + r.uniform(-0.7, 0.7)
+            rad = 1.25
+            if free(x, y, rad) and all(math.hypot(x - px, y - py) > pr + rad + 0.3 for px, py, pr in placed):
+                if r.random() < 0.55:
+                    near = min(segs, key=lambda s_: seg_dist((x, y), *s_)) if segs else None
+                    rot = math.atan2(near[1][1] - near[0][1], near[1][0] - near[0][0]) if near else 0.0
+                    w, d, h = r.uniform(2.2, 3.0), r.uniform(2.0, 2.6), r.uniform(2.0, 2.8)
+                    box(x, y, 0, w, d, h, r.choice([M['plaster'], M['timber'], M['stone']]), rot=rot)
+                    prism(x, y, h, w, d, r.uniform(1.0, 1.6), r.choice([M['tile'], M['tile2'], M['thatch'], M['slate2']]), rot=rot, over=0.25)
+                    fx, fy = at(x, y, rot, 0, -d / 2 - 0.05)
+                    box(fx, fy, 0, 0.7, 0.1, 1.6, M['timber'], rot=rot, bevel=0)
+                else:
+                    clutter(x, y, r)
+                placed.append((x, y, rad))
+            gx += 2.8
+        gy += 2.6
+    print(f'town ring {ring}: {len(placed)} houses and corners', flush=True)
+
+def countryside(frame=None, ring=2):
+    """The land round the castle: the meadow; the river across the north with a stone bridge and a mill; the road to the gate; fields in
+    strips with hedgerows; an orchard; a camp of tents by the road; a windmill and a farm; woods and lone trees of every size; rocks. The
+    land inside ring `ring` is left open for the town. `frame` (world px: u0, v0, u1, v1) limits it, for the look rounds."""
     r = random.Random(11)
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0))
-    g = bpy.context.object
-    g.scale = (220, 320, 1)
-    apply(g)
-    keep(g, M['grass'])
-    # (the river across the north, as the game's stand-in had it)
-    pts = []
-    for u in range(-40, WW + 41, 16):
-        v = 150 + 34 * math.sin(u / 150) + 10 * math.sin(u / 47)
-        pts.append(ground(u, v))
-    for a, b in zip(pts, pts[1:]):
-        strip(a, b, 6.4, 0.0, M['dirt'])
-        strip(a, b, 5.2, 0.02, M['water'])
-    # (the road up from the south to the first gate)
+    u0, v0, u1, v1 = frame or (0, 0, WW, WH)
+    a0, b0 = ground(u0 - 40, v1 + 60)
+    a1, b1 = ground(u1 + 40, v0 - 60)
+    plane([(a0, b0), (a1, b0), (a1, b1), (a0, b1)], 0.0, M['grass'])
+    outer = [ground(*p) for p in GEO['ringCorners'][ring]]
+    def ok(u, v, m):
+        if not (u0 <= u <= u1 and v0 <= v <= v1):
+            return False
+        return not any(inside(ground(u + du, v + dv), outer) for du, dv in [(0, 0), (m, 0), (-m, 0), (0, -m), (0, m * 1.6)])
+    river_v = lambda u: 150 + 34 * math.sin(u / 150) + 10 * math.sin(u / 47)
+    rp = [ground(u, river_v(u)) for u in range(int(u0) - 40, int(u1) + 41, 16)]
+    for a, b in zip(rp, rp[1:]):
+        strip(a, b, 7.0, 0.0, M['dirt'])
+        strip(a, b, 5.6, 0.02, M['water'])
+    # (a stone bridge and a track over it, a mill with its wheel on the bank)
+    bu = 690
+    bx, by = ground(bu, river_v(bu))
+    box(bx, by, 0.3, 3.4, 9.0, 0.5, M['stone2'])
+    for sx in (-1.6, 1.6):
+        box(bx + sx, by, 0.8, 0.3, 9.0, 0.6, M['stone'], bevel=0)
+    strip(ground(bu, river_v(bu) + 26), ground(bu - 30, 330), 2.6, 0.01, M['dirt'])
+    strip(ground(bu, river_v(bu) - 26), ground(bu + 20, -20), 2.6, 0.01, M['dirt'])
+    mu = 330
+    mx, my = ground(mu, river_v(mu) + 34)
+    house(mx, my, 6, 5, 4.0, M['stone'], M['tile2'], rh=2.6, n_win=2, door_x=1.4)
+    wheel = cyl(mx - 3.3, my + 3.2, 1.6, 2.0, 0.6, M['timber'], n=16)
+    wheel.rotation_euler = (0, math.pi / 2, 0)
     gate = GEO['gates'][0]
     road = [ground(gate[0], gate[1])]
     for k in range(1, 13):
         t = k / 12
         road.append(ground(gate[0] - 20 * math.sin(t * 3), gate[1] + (WH + 40 - gate[1]) * t))
     for a, b in zip(road, road[1:]):
-        strip(a, b, 4.6, 0.01, M['dirt'])
-    outer = [ground(*p) for p in GEO['ringCorners'][2]]
-    def inside(p, poly):
-        x, y = p
-        c = False
-        for i in range(len(poly)):
-            (x1, y1), (x2, y2) = poly[i], poly[i - 1]
-            if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
-                c = not c
-        return c
-    def near_out(u, v, m):
-        return any(inside(ground(u + du, v + dv), outer) for du, dv in [(0, 0), (m, 0), (-m, 0), (0, -m), (0, m * 1.6)])
-    # (fields in strips, in the corners)
-    for _ in range(40):
+        if world((a[0], a[1], 0))[1] <= v1 + 40:
+            strip(a, b, 4.6, 0.01, M['street'])
+    # (fields in strips with hedgerows, an orchard, tents)
+    for _ in range(60):
         u, v = r.uniform(30, WW - 30), r.uniform(330, WH - 30)
-        if near_out(u, v, 70):
+        if not ok(u, v, 80):
             continue
         x, y = ground(u, v)
-        w, d = r.uniform(6, 10), r.uniform(4, 7)
-        box(x, y, 0, w, d, 0.15, M['crop'] if r.random() < 0.6 else M['grass2'])
+        w, d = r.uniform(7, 11), r.uniform(5, 8)
+        box(x, y, 0, w, d, 0.12, r.choice([M['crop'], M['crop'], M['grass2'], M['dirt']]), bevel=0)
         for i in range(int(d / 0.8)):
-            box(x, y - d / 2 + 0.4 + i * 0.8, 0.15, w, 0.18, 0.12, M['dirt'])
-    # (a windmill and a farm in the south-west)
+            box(x, y - d / 2 + 0.4 + i * 0.8, 0.12, w, 0.16, 0.1, M['dirt'], bevel=0)
+        for k in range(int(w / 1.1)):
+            box(x - w / 2 + 0.55 + k * 1.1, y - d / 2 - 0.5, 0, 1.0, 0.7, 0.9, M['hedge'], bevel=0.1)
+    for i in range(16):
+        u, v = 860 + (i % 4) * 30, 1380 + (i // 4) * 30
+        if ok(u, v, 20):
+            tree(*ground(u, v), 'oak', 0.55)
+    for i in range(5):
+        u, v = 330 + i * 26, 1420 + (i % 2) * 24
+        if ok(u, v, 20):
+            x, y = ground(u, v)
+            cone(x, y, 0, 1.8, 2.6, M['canvas'], n=8)
+            pennant(x, y, 2.6)
+    if ok(400, 1460, 10):
+        x, y = ground(400, 1460)
+        box(x, y, 0, 0.8, 0.8, 0.3, M['fire'])
     wx, wy = ground(120, 1420)
-    cyl(wx, wy, 0, 2.0, 7.0, M['plaster'])
-    cone(wx, wy, 7.0, 2.3, 2.6, M['thatch'])
-    for i in range(4):
-        a = i * math.pi / 2 + 0.3
-        b = box(wx, wy - 2.2, 7.0, 0.4, 0.1, 7.0, M['timber'])
-        b.rotation_euler = (0, a, 0)
-    house(*ground(220, 1470), 6, 4, 3.0, M['plaster'], M['thatch'], rh=2.0, n_win=2)
-    # (the woods: trees outside the largest wall, off the river and the road)
+    if ok(120, 1420, 10):
+        cyl(wx, wy, 0, 2.0, 7.0, M['plaster'])
+        cone(wx, wy, 7.0, 2.3, 2.6, M['thatch'])
+        for i in range(4):
+            b = box(wx, wy - 2.2, 7.0, 0.4, 0.1, 7.0, M['timber'], bevel=0)
+            b.rotation_euler = (0, i * math.pi / 2 + 0.3, 0)
+    if ok(220, 1470, 10):
+        house(*ground(220, 1470), 6, 4, 3.0, M['plaster'], M['thatch'], rh=2.0, n_win=2)
     trees = []
-    for _ in range(900):
-        if len(trees) >= 150:
+    for _ in range(1600):
+        if len(trees) >= 190:
             break
         u, v = r.uniform(10, WW - 10), r.uniform(20, WH)
-        rv = 150 + 34 * math.sin(u / 150) + 10 * math.sin(u / 47)
-        if abs(v - rv) < 44 or (abs(u - gate[0]) < 50 and v > gate[1]) or near_out(u, v, 46):
+        if abs(v - river_v(u)) < 46 or (abs(u - gate[0]) < 50 and v > gate[1]) or not ok(u, v, 46):
             continue
-        if any(math.hypot(u - a, v - b) < 26 for a, b in trees):
+        if any(math.hypot(u - a, v - b) < 22 for a, b in trees):
             continue
         trees.append((u, v))
-        tree(*ground(u, v), r.choice(['oak', 'pine', 'pine', 'birch']), r.uniform(0.85, 1.25))
-    for _ in range(40):
+        tree(*ground(u, v), r.choice(['oak', 'pine', 'pine', 'birch', 'oak']), r.uniform(0.6, 1.6))
+    for _ in range(60):
         u, v = r.uniform(10, WW - 10), r.uniform(330, WH)
-        if not near_out(u, v, 30):
-            box(*ground(u, v), 0, r.uniform(0.6, 1.4), r.uniform(0.5, 1.0), r.uniform(0.3, 0.7), M['stone'], rot=r.uniform(0, 3), bevel=0.1)
-
-def town():
-    """The town's ground inside the largest wall: cobbles, the streets of the full castle, yards, gardens, the market, the well."""
-    outer = [ground(*p) for p in GEO['ringCorners'][2]]
-    plane(outer, 0.03, M['cobble'])
-    pts = [ground(*p) for p in GEO['paths']['pts']]
-    names = GEO['paths']['names']
-    for a, b in GEO['paths']['edges']:
-        strip(pts[a], pts[b], 2.8, 0.06, M['flag'])
-    for name, b in GEO['plots'].items():
-        cx, cy = ground(b['x'] + b['w'] / 2, b['y'] + b['h'] / 2)
-        w, d = b['w'] / PX_M, b['h'] / (PX_M * S55)
-        box(cx, cy, 0.03, w + 0.4, d + 0.4, 0.05, M['dirt'])
-    r = random.Random(5)
-    for i, n in enumerate(names):
-        x, y = pts[i]
-        if n.startswith('garden'):
-            box(x, y - 0.6, 0.03, 6.0, 3.6, 0.12, M['grass2'])
-            for _ in range(5):
-                bush(x + r.uniform(-2.4, 2.4), y - 0.6 + r.uniform(-1.3, 1.3), r.uniform(0.6, 0.9))
-            flowers(x, y - 2.0, 3.0, 1.0)
-        elif n == 'well':
-            cyl(x + 2.2, y + 0.6, 0, 0.9, 1.0, M['stone'])
-            cyl(x + 2.2, y + 0.6, 0.9, 0.7, 0.12, M['water'])
-        elif n == 'bench':
-            box(x - 2.0, y + 0.8, 0, 2.0, 0.6, 0.5, M['timber'])
-        elif n == 'market':
-            for k, dx in enumerate([-6.5, 6.5]):
-                for q in [-0.6, 0.6]:
-                    box(x + dx + q * 1.6, y, 0, 0.15, 0.15, 2.2, M['timber'])
-                box(x + dx, y, 2.2, 3.6, 2.4, 0.12, M['stripe'])
-                crate(x + dx - 1.0, y - 1.6, 0.7)
-                barrel(x + dx + 1.0, y - 1.6)
+        if ok(u, v, 30):
+            box(*ground(u, v), 0, r.uniform(0.6, 1.8), r.uniform(0.5, 1.2), r.uniform(0.3, 0.9), M['stone'], rot=r.uniform(0, 3), bevel=0.15)
 
 # ---------------------------------------------------------------- the rendering
 def catcher():
@@ -1023,16 +1343,12 @@ for i, ang in enumerate(GEO['corners']):
         b = ground(*GEO['ringCorners'][ring + 1][i])
         job(f'spur-{ang}-{ring}{ring + 1}', lambda a=a, b=b: (catcher(), wall_run(a, b)))
 def lookdev():
-    """The look round: the keep at its grandest inside the first ring, the Chapel and the Library beside it, the north runs of the wall
-    with their towers, on the town's cobbles and the meadow."""
-    plane([(-52, -40), (52, -40), (52, 52), (-52, 52)], 0.0, M['grass'])
-    plane([ground(*p) for p in GEO['ringCorners'][1]], 0.03, M['cobble'])
-    pts = [ground(*p) for p in GEO['paths']['pts']]
-    for a, b in GEO['paths']['edges']:
-        if all(abs(pts[i][1]) < 30 and abs(pts[i][0]) < 40 for i in (a, b)):
-            strip(pts[a], pts[b], 2.8, 0.06, M['flag'])
+    """The look round: the keep at its grandest inside the first ring, the Chapel, the Library and the Treasury beside it, the town packed
+    round them, the north runs of the wall with their towers, and the land outside."""
+    countryside(frame=(150, 420, 874, 1180), ring=1)
+    town(ring=1)
     keep_look(2)
-    for plot, fn, k in [('N1', chapel, 2), ('NW1', library, 1), ('NE1', treasury, 2)]:
+    for plot, fn, k in [('N1', chapel, 2), ('NW1', library, 1), ('NE1', treasury, 2), ('SE1', barracks, 1), ('SW1', smithy, 2)]:
         b = GEO['plots'][plot]
         cx, cy = ground(b['x'] + b['w'] / 2, b['y'] + b['h'] / 2)
         before = len(OBJS)
@@ -1040,17 +1356,23 @@ def lookdev():
         for o in OBJS[before:]:
             o.location.x += cx
             o.location.y += cy
-    for i in (0, 1, 2):
+    for i in range(6):
         a = ground(*GEO['ringCorners'][1][i])
         b = ground(*GEO['ringCorners'][1][(i + 1) % 6])
         wall_run(a, b, inner=(0.0, 0.0))
-    for i in (0, 1, 2, 3):
+    for i in range(6):
         x, y = ground(*GEO['ringCorners'][1][i])
         before = len(OBJS)
         tower()
         for o in OBJS[before:]:
             o.location.x += x
             o.location.y += y
+    gx, gy = ground(*GEO['gates'][1])
+    before = len(OBJS)
+    gatehouse()
+    for o in OBJS[before:]:
+        o.location.x += gx
+        o.location.y += gy
 job('look', lookdev, opaque=True)
 job('plot-empty', lambda: (catcher(), [box(x, y, 0, 0.18, 0.18, 1.2, M['timber']) for x in (-6, 6) for y in (-5, 5)],
                           box(3.5, 2.5, 0, 2.2, 1.6, 0.9, M['stone']), box(-3.6, 2.8, 0, 2.4, 0.9, 0.3, M['timber'])))
