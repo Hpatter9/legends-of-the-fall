@@ -151,12 +151,13 @@ export function sitesToPlace(m: KeepMeta): SiteId[] {
   return free.sort((a, b) => (a === 'chapel' ? -1 : b === 'chapel' ? 1 : 0));
 }
 
-/** Which of a building's three looks it shows at a level: the first third of its levels, the middle, the top (at least the top level). */
-export function lookOf(level: number, top: number): 0 | 1 | 2 {
-  if (level >= top) return 2;
-  const third = top / 3;
-  return level <= Math.max(1, Math.round(third)) ? 0 : level <= Math.round(third * 2) ? 1 : 2;
-}
+/** KEEP-MAP 3: the keep's stage (0 to 5) by the castle's rank (every site's level added) as a share of the most it can be: a tower-house;
+ *  a tower with turrets and a hall; a donjon of four towers; a gothic chapel wing; spires and heraldry; the great citadel at the top. */
+export const KEEP_STAGES = 6;
+export const keepLookOf = (rank: number, maxRank: number): number =>
+  Math.max(0, Math.min(KEEP_STAGES - 1, Math.floor((KEEP_STAGES * rank) / Math.max(1, maxRank) + 1e-9)));
 
-/** The keep's look by the castle's rank (every site's level added): 0-15, 16-31, 32 and over. */
-export const keepLookOf = (rank: number): 0 | 1 | 2 => (rank >= 32 ? 2 : rank >= 16 ? 1 : 0);
+/** KEEP-MAP 3: a building's look at a level: one look a level (the owner's ask: every upgrade shows on the map), 0 for its first. */
+export function lookOf(level: number, top: number): number {
+  return Math.max(0, Math.min(top, Math.max(1, level)) - 1);
+}

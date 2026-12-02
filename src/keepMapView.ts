@@ -10,7 +10,7 @@ import type { Meta } from './sim/meta';
 import { siteLevel, siteName, siteTop, worksLeft, clockText, chapelLevel, BUILDING_IDS, ROOM_BUILDING_IDS, type SiteId } from './sim/castle';
 import { PLOT_IDS, keepLookOf, lookOf, plotOpen, sitesToPlace, wallRings, type KeepMap, type PlotId, type WallRings } from './sim/keepMap';
 import {
-  C, KEEP_BOX, WORLD, clampCam, gateOf, hitAt, homeCam, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
+  C, KEEP_BOX, WORLD, outskirtsShown, clampCam, gateOf, hitAt, homeCam, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
   zoomLimits, type Cam, type Paths, type Pt, type WallPiece,
 } from './keepMapRules';
 import { FrameGate } from './coolRules';
@@ -23,7 +23,7 @@ import { goatSheet } from './duchess';
 import { walkArt } from './duchessDress';
 import { FRAME, drawHaystack, goatFrame, hopLift, tapNudgeGoat, type Goat } from './render/duchessRules';
 import { terraceArtUrl } from './crownTerrace';
-import { KEEP_ART, KEEP_ART_RES, KEEP_FX, type KeepFx } from './keepMapArtData';
+import { KEEP_ART, KEEP_ART_RES, KEEP_FX, KEEP_OUTSKIRTS, type KeepFx } from './keepMapArtData';
 import { sheetInfo } from './render/sheets';
 
 import treasuryUrl from './art/castle/great_hall.png';
@@ -127,6 +127,8 @@ export class KeepMapView {
   private poly: Pt[] = [];
   private pieces: WallPiece[] = [];
   private paths: Paths = { pts: [], edges: [], spots: [], names: [] };
+  /** KEEP-MAP 3: the outskirts on show, just outside the wall as it stands. */
+  private outskirts: (readonly [number, number, number])[] = [];
   private base: HTMLCanvasElement | null = null;
   private baseKey = '';
   private trees: { k: ArtKey; x: number; y: number; s: number }[] = [];
@@ -221,12 +223,14 @@ export class KeepMapView {
     this.meta = meta;
     const k = meta.keep ?? { plots: {} };
     const key = JSON.stringify(k.plots);
-    if (key !== JSON.stringify(this.plots.plots)) {
+    // (a castle with nothing built yet has its wall and streets too: the first reading always lays them)
+    if (key !== JSON.stringify(this.plots.plots) || !this.poly.length) {
       this.plots = { plots: { ...k.plots } };
       this.rings = wallRings(this.plots);
       this.poly = wallPolygon(this.rings);
       this.pieces = wallPieces(this.rings);
       this.paths = keepPaths(this.plots);
+      this.outskirts = outskirtsShown(KEEP_OUTSKIRTS, this.poly);
       // (the walkers step onto the new streets from where they stand)
       for (const w of this.walkers) this.settle(w);
       if (this.goat) this.goatSettle();
@@ -902,6 +906,7 @@ export class KeepMapView {
       else items.push({ y: b.y + b.h - 40, d: () => this.emptyPlot(p) });
     }
     this.courtyardProps(items, seen);
+    if (this.rendered) for (const [u, v, k] of this.outskirts) if (seen(u, v)) items.push({ y: v, d: () => this.piece(`out-${k}`, u, v) });
     for (const w of this.walkers) if (w.small && seen(w.x, w.y)) items.push({ y: w.y, d: () => this.hero(w) });
     if (this.goat && this.goatArt) items.push({ y: this.goat.py, d: () => this.duchess() });
     this.guardItems(items, seen);
@@ -1239,7 +1244,7 @@ export class KeepMapView {
   private keep(): void {
     const m = this.meta!;
     const rank = [...BUILDING_IDS, ...ROOM_BUILDING_IDS].reduce((s, id) => s + siteLevel(m.castle, id), 0) + chapelLevel(m);
-    const look = keepLookOf(rank);
+    const look = keepLookOf(rank, [...BUILDING_IDS, ...ROOM_BUILDING_IDS, 'chapel' as const].reduce((n, id) => n + siteTop(id), 0));
     const g = this.g;
     const x = C[0];
     const foot = KEEP_BOX.y + KEEP_BOX.h - 8;
@@ -1325,7 +1330,7 @@ export class KeepMapView {
     const level = id === 'chapel' ? chapelLevel(m) : siteLevel(m.castle, id);
     const top = siteTop(id);
     const look = lookOf(Math.max(1, level), top);
-    const key: ArtKey = id === 'watchtower' && look === 2 ? 'watchtowerGrand' : (id as ArtKey);
+    const key: ArtKey = id === 'watchtower' && look >= top - 1 ? 'watchtowerGrand' : (id as ArtKey);
     const im = art?.[key];
     const b = plotBox(p);
     const cx = b.x + b.w / 2;
@@ -1339,7 +1344,7 @@ export class KeepMapView {
     }
     if (im) {
       const fit = Math.min(b.w / im.width, (b.h * 1.9) / im.height);
-      const s = fit * [0.86, 1, 1.12][look];
+      const s = fit * [0.86, 1, 1.12][Math.min(2, Math.round((look / Math.max(1, top - 1)) * 2))];
       const [w, h] = [im.width * s, im.height * s];
       const g = this.g;
       // (a building still going up for its first level is a shell behind scaffolding)
