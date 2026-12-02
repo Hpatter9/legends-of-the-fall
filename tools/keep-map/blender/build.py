@@ -350,6 +350,8 @@ M = {
 
 # ---------------------------------------------------------------- the kit
 OBJS = []
+# (where the game animates the life of a piece: flags in the wind, chimney smoke, fires, the mill's wheel; metres, recorded as built)
+FX = []
 def keep(o, m):
     if m is not None:
         o.data.materials.append(m)
@@ -385,6 +387,8 @@ def box(x, y, z, w, d, h, m, rot=0.0, bevel=None):
         bevel = 0.07 if min(w, d, h) > 0.8 else 0.0
     if DUSK and m is M['fire']:
         light(x, y, z + h + 0.4, 70)
+    if m is M['fire']:
+        FX.append(('fire', x, y, z + h))
     if bevel:
         mod = o.modifiers.new('b', 'BEVEL')
         mod.width = bevel
@@ -502,6 +506,7 @@ def door(x, y, w=1.4, h=2.3, m=None):
     box(x, y - 0.12, h - 0.1, w + 0.4, 0.2, 0.25, M['stone2'])
 
 def chimney(x, y, z, h=2.0):
+    FX.append(('smoke', x, y, z + h + 0.3))
     box(x, y, z, 0.8, 0.8, h, M['stone'])
     box(x, y, z + h, 1.0, 1.0, 0.25, M['stone2'], bevel=0)
 
@@ -545,8 +550,9 @@ def banner(x, y, z, h=3.0, w=1.2, m=None):
     box(x, y - 0.12, z - 0.15, w + 0.3, 0.12, 0.15, M['gold'])
 
 def pennant(x, y, z):
+    """A flagpole; its pennant is drawn by the game, flying in the wind."""
     cyl(x, y, z, 0.06, 2.2, M['timber'], n=6)
-    box(x + 0.7, y, z + 1.5, 1.4, 0.05, 0.6, M['banner'])
+    FX.append(('flag', x, y, z + 2.2))
 
 def barrel(x, y):
     cyl(x, y, 0, 0.45, 1.0, M['timber'], n=12)
@@ -993,7 +999,10 @@ def cottage(x, y, rot, r):
     if h > 4 and r.random() < 0.6:
         # (a jettied upper floor)
         box(x, y, h * 0.55, w + 0.5, d + 0.5, h * 0.45, M['plaster'], rot=rot)
-    prism(x, y, h, w, d, r.uniform(1.6, 3.0), roof, rot=rot, over=0.35)
+    if r.random() < 0.22:
+        hip(x, y, h, w, d, r.uniform(1.4, 2.6), roof, over=0.3)
+    else:
+        prism(x, y, h, w, d, r.uniform(1.0, 3.8), roof, rot=rot, over=0.35)
     fx, fy = at(x, y, rot, r.uniform(-w / 4, w / 4), -d / 2 - 0.05)
     box(fx, fy, 0, 0.9, 0.12, 1.9, M['timber'], rot=rot, bevel=0)
     for lx in ([-w / 3, w / 3] if w > 4.2 else [w / 4]):
@@ -1083,7 +1092,7 @@ def town(ring=2):
             box(cx, cy, 0.03, w + 0.4, d + 0.4, 0.05, M['dirt'], bevel=0)
     kb = GEO['keep']
     kx, ky = ground(kb['x'] + kb['w'] / 2, kb['y'] + kb['h'] / 2)
-    boxes.append((kx, ky, kb['w'] / PX_M / 2 + 3, kb['h'] / (PX_M * S55) / 2 + 3))
+    boxes.append((kx, ky, kb['w'] / PX_M / 2 + 1.0, kb['h'] / (PX_M * S55) / 2 + 1.0))
     spots = []
     kinds = ['cemetery', 'garden', 'yard', 'orchard', 'garden']
     for i, n in enumerate(names):
@@ -1126,6 +1135,33 @@ def town(ring=2):
         if any(abs(x - bx) < bw + rad and abs(y - by) < bd + rad for bx, by, bw, bd in boxes):
             return False
         return not any(math.hypot(x - sx, y - sy) < (4.3 if k in ('garden', 'market') else 2.6) + rad for sx, sy, k in spots)
+    # (round the keep: a courtyard garden, stalls, a training corner and the clutter of a busy yard, where the streets leave room)
+    feats = 0
+    for k in range(24):
+        if feats >= 6:
+            break
+        ang = k * math.pi / 12 + 0.13
+        x, y = kx + math.cos(ang) * 15.5, ky + math.sin(ang) * 14.5
+        if not free(x, y, 2.0):
+            continue
+        kind = feats % 4
+        if kind == 0:
+            garden(x, y + 0.6, 'garden', r)
+        elif kind == 1:
+            for dx in (-1.6, 1.6):
+                for q in (-0.7, 0.7):
+                    box(x + dx + q * 1.1, y, 0, 0.14, 0.14, 2.0, M['timber'], bevel=0)
+                box(x + dx, y, 2.0, 2.6, 2.0, 0.1, M['stripe'], bevel=0)
+                crate(x + dx, y - 1.3, 0.6)
+        elif kind == 2:
+            dummy(x - 1.2, y)
+            dummy(x + 1.2, y + 0.3)
+            box(x, y + 1.6, 0, 2.0, 0.3, 1.4, M['timber'])
+        else:
+            clutter(x, y, r)
+            clutter(x + 2.0, y + 0.8, r)
+        spots.append((x, y, 'court'))
+        feats += 1
     placed = []
     xs = [p[0] for p in hexa]
     ys = [p[1] for p in hexa]
@@ -1200,6 +1236,7 @@ def countryside(frame=None, ring=2):
     mx, my = ground(mu, river_v(mu) + 34)
     house(mx, my, 6, 5, 4.0, M['stone'], M['tile2'], rh=2.6, n_win=2, door_x=1.4)
     wheel = cyl(mx - 3.3, my + 3.2, 1.6, 2.0, 0.6, M['timber'], n=16)
+    FX.append(('wheel', mx - 3.3, my + 3.2, 1.9))
     wheel.rotation_euler = (0, math.pi / 2, 0)
     gate = GEO['gates'][0]
     road = [ground(gate[0], gate[1])]
@@ -1272,6 +1309,7 @@ def clear():
     for o in OBJS:
         bpy.data.objects.remove(o, do_unlink=True)
     OBJS.clear()
+    FX.clear()
 
 def bounds(objs):
     """The pieces' box on the world frame (world px), their shadows included."""
@@ -1310,10 +1348,13 @@ def render(name, full=False, opaque=False, pad=6):
     sc.render.filepath = path
     t = time.time()
     bpy.ops.render.render(write_still=True)
-    json.dump({'px': box_px, 'res': RES}, open(meta, 'w'))
+    fx = [[k, round(world((x, y, z))[0], 1), round(world((x, y, z))[1], 1)] for k, x, y, z in FX]
+    json.dump({'px': box_px, 'res': RES, 'fx': fx}, open(meta, 'w'))
     print(f'{name}: {box_px[2] - box_px[0]}x{box_px[3] - box_px[1]} in {time.time() - t:.1f}s', flush=True)
 
 def wanted(name):
+    if name == 'look' and 'look' not in ONLY:
+        return False
     if ONLY and not any(name == o or (o.endswith('-') and name.startswith(o)) for o in ONLY):
         return False
     return FORCE or not os.path.exists(os.path.join(OUT, f'{name}{SUFFIX}.png'))

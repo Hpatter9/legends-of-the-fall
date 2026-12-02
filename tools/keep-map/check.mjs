@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const out = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : 'docs/samples/keep-map-1';
+const out = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : 'docs/samples/keep-map-2';
 mkdirSync(out, { recursive: true });
 const port = Number(process.env.PORT || 8761);
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', opus: 'audio/ogg', json: 'application/json', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
@@ -51,6 +51,8 @@ try {
       await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
       await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); window.__game.home.show('castle'); });
       await page.waitForFunction(() => { const m = window.__game.home.castle.map; return m.frames > 2 && m.walkers.length > 0 && m.walkers.every((w) => w.small); }, null, { timeout: 60000 });
+      // (KEEP-MAP 2: the rendered castle in place of the stand-ins, once its pictures have loaded)
+      if (process.env.RENDERED !== '0') await page.waitForFunction(() => { const m = window.__game.home.castle.map; return m.rendered && [...m.pics.values()].every(Boolean); }, null, { timeout: 60000 });
       await page.waitForTimeout(1500);
       const r = { width, save: name };
       // (the old castle carried over: every building that stands has a plot, the near ring first)
@@ -74,6 +76,14 @@ try {
       assert.ok(box.pageW <= width, 'no sideways scroll');
       r.mapBox = box;
       await page.screenshot({ path: `${out}/${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
+      // (dusk and night: the dusk renders, lit windows and firelight; the Keep card's Daylight keeps it day)
+      if (process.env.RENDERED !== '0') {
+        await page.evaluate(() => { const m = window.__game.home.castle.map; m.nightNow = () => true; });
+        await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return m.night && m.rendered && [...m.pics.values()].every(Boolean); }, null, { timeout: 60000 });
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${out}/${name}-night-${width}.jpg`, type: 'jpeg', quality: 80 });
+        await page.evaluate(() => { const m = window.__game.home.castle.map; delete m.nightNow; m.draw(); });
+      }
       // (the cost: frames a second at rest, a frame's drawing time, the canvas and the ground)
       const cost = await page.evaluate(async () => {
         const m = window.__game.home.castle.map;

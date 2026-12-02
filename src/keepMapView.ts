@@ -23,7 +23,8 @@ import { goatSheet } from './duchess';
 import { walkArt } from './duchessDress';
 import { FRAME, drawHaystack, goatFrame, hopLift, tapNudgeGoat, type Goat } from './render/duchessRules';
 import { terraceArtUrl } from './crownTerrace';
-import { KEEP_ART, KEEP_ART_RES } from './keepMapArtData';
+import { KEEP_ART, KEEP_ART_RES, KEEP_FX, type KeepFx } from './keepMapArtData';
+import { sheetInfo } from './render/sheets';
 
 import treasuryUrl from './art/castle/great_hall.png';
 import armouryUrl from './art/castle/forge.png';
@@ -153,6 +154,16 @@ export class KeepMapView {
   private resizeObs: ResizeObserver | null = null;
   /** KEEP-MAP 2: the rendered castle's pictures, loaded as they are first drawn (null while loading). */
   private pics = new Map<string, HTMLImageElement | null>();
+  /** Dusk and night (the device's clock, unless the player keeps the map in daylight): the dusk renders and lit windows. */
+  private night = false;
+  /** The life on the pictures drawn this frame (flags, smoke, fires, the wheel), and on the ground for this wall. */
+  private fxNow: KeepFx[] = [];
+  private baseFx: KeepFx[] = [];
+  private glowArt: HTMLCanvasElement | null = null;
+  private darkRigs = new WeakMap<Small, Small>();
+  /** The guards walking the wall-walks. */
+  private guards: { run: number; t: number; dir: 1 | -1; phase: number }[] = [];
+  private guardRig: Small | null = null;
   /** The ground is the rendered one (the countryside and the town, clipped to the wall), not the stand-in. */
   private rendered = false;
   /** The court: heroes always out on the streets (never sent indoors), first out on a visit. */
@@ -768,6 +779,18 @@ export class KeepMapView {
     }
   }
 
+  /** A picture's name for the hour: its dusk render at dusk and night, when there is one. */
+  private v(name: string): string {
+    return this.night && KEEP_ART[`${name}-dusk`] ? `${name}-dusk` : name;
+  }
+
+  /** Dusk from 18:00 to 06:00 by the device's clock, unless the player keeps the map in daylight. */
+  private nightNow(): boolean {
+    if (settings().keepDay) return false;
+    const h = new Date().getHours();
+    return h >= 18 || h < 6;
+  }
+
   /** A rendered picture by name: loaded on first asking, null until it is. */
   private pic(name: string): HTMLImageElement | null {
     if (!KEEP_ART[name]) return null;
@@ -778,7 +801,7 @@ export class KeepMapView {
       void loadImage(`ui/keep-map/${name}.webp`)
         .then((im) => {
           this.pics.set(name, im);
-          if (name === 'ground' || name === 'town') this.baseKey = '';
+          if (name.startsWith('ground') || name.startsWith('town')) this.baseKey = '';
           this.draw();
         })
         .catch(() => undefined);
@@ -788,10 +811,13 @@ export class KeepMapView {
 
   /** Draw a rendered piece: one rendered at the keep's centre moved to the anchor (ax, ay); a placed one (no anchor) where it stands. */
   private piece(name: string, ax = C[0], ay = C[1]): boolean {
-    const im = this.pic(name);
-    const b = KEEP_ART[name];
+    const n = this.v(name);
+    const im = this.pic(n);
+    const b = KEEP_ART[n];
     if (!im || !b) return false;
     this.g.drawImage(im, b[0] - C[0] + ax, b[1] - C[1] + ay, b[2], b[3]);
+    // (its life, moved with it)
+    for (const f of KEEP_FX[name] ?? []) this.fxNow.push([f[0], f[1] - C[0] + ax, f[2] - C[1] + ay]);
     return true;
   }
 
@@ -799,8 +825,9 @@ export class KeepMapView {
    *  and the two pictures let go; the stand-in until they have loaded. */
   private groundFor(key: string): void {
     if (KEEP_ART.ground && KEEP_ART.town) {
-      const gr = this.pic('ground');
-      const tw = this.pic('town');
+      const [gn, tn] = [this.v('ground'), this.v('town')];
+      const gr = this.pic(gn);
+      const tw = this.pic(tn);
       if (gr && tw) {
         const k = KEEP_ART_RES;
         const c = (this.base = this.base && this.rendered ? this.base : canvasOf(WORLD.w * k, WORLD.h * k));
@@ -819,8 +846,10 @@ export class KeepMapView {
         this.baseKey = key;
         this.textureBytes = c.width * c.height * 4;
         // (the two big pictures are let go: they are fetched again from the cache when the wall next moves)
-        this.pics.delete('ground');
-        this.pics.delete('town');
+        this.pics.delete(gn);
+        this.pics.delete(tn);
+        // (the ground's life, and the town's inside the wall)
+        this.baseFx = [...(KEEP_FX.ground ?? []), ...(KEEP_FX.town ?? []).filter((f) => inPoly([f[1], f[2]], this.poly))];
         return;
       }
       if (this.base) return;
@@ -835,8 +864,14 @@ export class KeepMapView {
     const cam = this.cam;
     if (!cam || !this.vw || !this.meta) return;
     if (!this.trees.length && art) this.plantTrees();
-    const key = `${JSON.stringify(this.plots.plots)}|${art ? 1 : 0}`;
+    const night = this.nightNow();
+    if (night !== this.night) {
+      this.night = night;
+      this.baseKey = '';
+    }
+    const key = `${JSON.stringify(this.plots.plots)}|${art ? 1 : 0}|${night ? 'n' : 'd'}`;
     if (key !== this.baseKey) this.groundFor(key);
+    this.fxNow = [];
     this.frames++;
     const g = this.g;
     const k = this.res * cam.s;
@@ -868,11 +903,134 @@ export class KeepMapView {
     this.courtyardProps(items, seen);
     for (const w of this.walkers) if (w.small && seen(w.x, w.y)) items.push({ y: w.y, d: () => this.hero(w) });
     if (this.goat && this.goatArt) items.push({ y: this.goat.py, d: () => this.duchess() });
+    this.guardItems(items, seen);
     items.sort((a, b) => a.y - b.y);
     for (const it of items) it.d();
+    this.life(seen);
     // (the words and marks, drawn at the screen's own size so they stay crisp)
     g.setTransform(this.res, 0, 0, this.res, 0, 0);
     this.marks();
+  }
+
+  /** The guards walking the wall-walks: a few, each up and down its own run, drawn with the wall. */
+  private guardItems(items: { y: number; d: () => void }[], seen: (x: number, y: number) => boolean): void {
+    if (!this.rendered) return;
+    if (!this.guardRig) {
+      const rig = sheetInfo(UNITS.knight?.sheet ?? '');
+      if (rig) this.guardRig = shrinkRig(rig, 22);
+      if (!this.guardRig) return;
+    }
+    const runs = this.pieces.filter((p) => p.kind === 'run');
+    const want = Math.min(runs.length, saverOn() ? 3 : 5);
+    while (this.guards.length < want) this.guards.push({ run: (this.guards.length * 2 + 1) % runs.length, t: 0.2 + Math.random() * 0.6, dir: Math.random() < 0.5 ? 1 : -1, phase: Math.random() * 6 });
+    this.guards.length = want;
+    for (const gd of this.guards) {
+      const p = runs[gd.run % runs.length];
+      const [x, y] = [p.a[0] + (p.b[0] - p.a[0]) * gd.t, p.a[1] + (p.b[1] - p.a[1]) * gd.t];
+      if (!seen(x, y)) continue;
+      const foot = Math.max(p.a[1], p.b[1]) - Math.abs(p.a[1] - p.b[1]) / 2;
+      items.push({ y: foot + 0.5, d: () => this.guard(gd, x, y - 25, p) });
+    }
+  }
+
+  private guard(gd: { run: number; t: number; dir: 1 | -1; phase: number }, x: number, y: number, p: WallPiece): void {
+    const rig = this.night ? this.dark(this.guardRig!) : this.guardRig!;
+    const len = Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]);
+    if (!this.reduced) {
+      // (a slow patrol, turning at the towers)
+      gd.t += (gd.dir * 6) / 30 / len;
+      if (gd.t > 0.88 || gd.t < 0.12) gd.dir = gd.dir === 1 ? -1 : 1;
+    }
+    const face = (p.b[0] - p.a[0]) * gd.dir >= 0 ? 1 : -1;
+    const n = rig.counts.walk ?? 1;
+    const i = this.reduced ? 0 : Math.floor(this.now / 140 + gd.phase) % n;
+    const g = this.g;
+    g.imageSmoothingEnabled = false;
+    if ((face === 1) !== rig.facesRight) {
+      g.save();
+      g.translate(Math.round(x), 0);
+      g.scale(-1, 1);
+      g.drawImage(rig.c, i * rig.fw, rig.fh, rig.fw, rig.fh, -Math.round(rig.fw / 2), Math.round(y - rig.fh), rig.fw, rig.fh);
+      g.restore();
+    } else g.drawImage(rig.c, i * rig.fw, rig.fh, rig.fw, rig.fh, Math.round(x - rig.fw / 2), Math.round(y - rig.fh), rig.fw, rig.fh);
+    g.imageSmoothingEnabled = true;
+  }
+
+  /** The castle's life over the pictures: pennants in the wind, chimney smoke, firelight (stronger at night), the mill's wheel, and the
+   *  river glinting. Still under reduced motion; fewer plumes on the battery saver. */
+  private life(seen: (x: number, y: number) => boolean): void {
+    if (!this.rendered) return;
+    const g = this.g;
+    const t = this.reduced ? 0 : this.now;
+    const fx = [...this.baseFx, ...this.fxNow].filter((f) => seen(f[1], f[2]));
+    // (the river: small glints drifting downstream)
+    g.strokeStyle = this.night ? 'rgba(180,200,255,.18)' : 'rgba(230,245,255,.35)';
+    g.lineWidth = 1.2;
+    for (let i = 0; i < 46; i++) {
+      const u = ((i * 61 + t * 0.012) % (WORLD.w + 40)) - 20;
+      const v = 150 + 34 * Math.sin(u / 150) + 10 * Math.sin(u / 47) + (((i * 37) % 28) - 14) * 0.5;
+      if (!seen(u, v)) continue;
+      g.beginPath();
+      g.moveTo(u, v);
+      g.lineTo(u + 5, v + 0.4);
+      g.stroke();
+    }
+    let smoke = saverOn() ? 12 : 30;
+    for (const [kind, u, v] of fx) {
+      const seed = (u * 13 + v * 7) % 10;
+      if (kind === 'flag') {
+        const w = Math.sin(t / 240 + seed) * 2;
+        g.fillStyle = '#8e1a1d';
+        g.beginPath();
+        g.moveTo(u, v);
+        g.quadraticCurveTo(u + 6, v + 1 + w, u + 12, v + 2 + w * 1.4);
+        g.lineTo(u, v + 6);
+        g.closePath();
+        g.fill();
+      } else if (kind === 'smoke' && smoke-- > 0) {
+        for (let k = 0; k < 4; k++) {
+          const p = this.reduced ? 0.3 : ((t / 3400 + k / 4 + seed / 10) % 1);
+          g.fillStyle = this.night ? `rgba(70,74,90,${(1 - p) * 0.3})` : `rgba(205,200,190,${(1 - p) * 0.32})`;
+          g.beginPath();
+          g.arc(u + p * 10 + Math.sin(p * 6 + seed) * 1.5, v - p * 32, 1.8 + p * 5, 0, Math.PI * 2);
+          g.fill();
+          if (this.reduced) break;
+        }
+      } else if (kind === 'fire') {
+        const f = this.reduced ? 1 : 0.8 + 0.2 * Math.sin(t / 70 + seed) * Math.sin(t / 43 + seed * 2);
+        const r = (this.night ? 18 : 7) * f;
+        g.globalCompositeOperation = 'lighter';
+        g.globalAlpha = this.night ? 0.8 : 0.5;
+        g.drawImage(this.glow(), u - r, v - r * 0.8, r * 2, r * 1.6);
+        g.globalAlpha = 1;
+        g.globalCompositeOperation = 'source-over';
+      } else if (kind === 'wheel') {
+        const a = t / 900;
+        g.strokeStyle = 'rgba(40,26,14,.8)';
+        g.lineWidth = 1;
+        for (let k = 0; k < 6; k++) {
+          const s = Math.sin(a + (k * Math.PI) / 3);
+          g.beginPath();
+          g.moveTo(u, v);
+          g.lineTo(u + s * 1.5, v - Math.cos(a + (k * Math.PI) / 3) * 9);
+          g.stroke();
+        }
+      }
+    }
+  }
+
+  /** A soft warm glow, made once. */
+  private glow(): HTMLCanvasElement {
+    if (this.glowArt) return this.glowArt;
+    const c = canvasOf(64, 64);
+    const g = c.getContext('2d')!;
+    const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(255,200,110,1)');
+    r.addColorStop(0.35, 'rgba(255,140,50,.55)');
+    r.addColorStop(1, 'rgba(255,110,30,0)');
+    g.fillStyle = r;
+    g.fillRect(0, 0, 64, 64);
+    return (this.glowArt = c);
   }
 
   private sprite(k: ArtKey, x: number, y: number, s = 1): void {
@@ -1232,8 +1390,22 @@ export class KeepMapView {
     }
   }
 
+  /** A hero's frames darkened and cooled for the night (made once a hero). */
+  private dark(small: Small): Small {
+    let d = this.darkRigs.get(small);
+    if (!d) {
+      const c = canvasOf(small.c.width, small.c.height);
+      const g = c.getContext('2d')!;
+      g.filter = 'brightness(0.62) saturate(0.8)';
+      g.drawImage(small.c, 0, 0);
+      d = { ...small, c };
+      this.darkRigs.set(small, d);
+    }
+    return d;
+  }
+
   private hero(w: Walker): void {
-    const small = w.small!;
+    const small = this.night ? this.dark(w.small!) : w.small!;
     const g = this.g;
     const walking = w.mood === 'walk' && !this.reduced;
     const name = walking ? 'walk' : 'idle';

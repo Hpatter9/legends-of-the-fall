@@ -522,6 +522,10 @@ export class CastleScene {
     menuChoice(doors, { title: 'Trophies', lines: ['The bosses you have beaten'], onPick: () => { menu.close(); this.trophyModal.open(meta); } });
     menuChoice(doors, { title: 'Codex', lines: ['Foes and heroes met'], onPick: () => { menu.close(); this.onCodex?.(); } });
     menuChoice(doors, { title: 'Buildings', lines: ['Every building, its level and its next step'], onPick: () => { menu.close(); this.setView('buildings'); } });
+    // (KEEP-MAP: the map follows the device's clock, dusk and night from 18:00 to 06:00, unless kept in daylight)
+    const day = !!settings().keepDay;
+    const light = menuChoice(doors, { title: 'Daylight', on: day, lines: [day ? 'Always day' : 'Follows the clock: dusk from 18:00'], onPick: () => { setSetting('keepDay', day ? undefined : true); this.openKeepCard(); } });
+    light.dataset.keepDay = day ? 'on' : 'off';
   }
 
   private makeCourtMenu(title: string, sub: string): OrnateMenu {
