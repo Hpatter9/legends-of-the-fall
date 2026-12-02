@@ -92,6 +92,9 @@ def main():
     print(f'{len(items)} effects into {len(tpx)} pixel atlases and {len(tsoft)} glow atlases ({total} bytes)')
     for k in warn:
         print('  warning:', k, 'touches its canvas edge')
+    # (ON-FIGHTER: every clip that plays on a fighter is measured for how much of its body it covers, as the main build does after packing)
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(ROOT, 'tools/blender-fx/body_cover.py'), '0'], check=True, stdout=subprocess.DEVNULL)
 
 
 if __name__ == '__main__':

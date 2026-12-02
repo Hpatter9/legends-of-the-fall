@@ -9,7 +9,8 @@ which the art tests forbid; the Spell Lectern was to be retired with a refund; a
   its own (where a scene repeats, it is in another element with other options). Rendered by `tools/king-first/bfx_render.py` (only these,
   about 4 minutes on four cores; the existing effects are not rendered again) and packed by `tools/king-first/bfx_pack.py` into atlases of
   their own appended after the existing ones (`px-91`, `px-92`, `soft-1`), every existing atlas and clip kept byte for byte; the manifest
-  (`blenderFxData.ts`) gains their clips. The fight plays a spell's own clip (`spellBfx`); the borrowed look stays only as the fallback of a spell
+  (`blenderFxData.ts`) gains their clips, and each clip's cover of the fighter's body is measured into `render/bodyCover.ts` (ON-FIGHTER's
+  `body_cover.py`, run by the packer as by the main build). The fight plays a spell's own clip (`spellBfx`); the borrowed look stays only as the fallback of a spell
   that has none.
 - **A painted ability cell** each (`src/art/fx/abilities/atlas-14` to `16`, 192 px cells; `catalogue.json` rows with a motif in words), made
   from its own renders by `tools/king-first/ability_art.py` (the cast's fullest frame, the hit's laid over its corner).

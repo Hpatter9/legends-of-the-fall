@@ -7,9 +7,49 @@
 0.849,
 0.524
 ],
+"spell-absoluteZero-cast": [
+0.995,
+0.88
+],
+"spell-absoluteZero-hit": [
+0.088,
+0.057
+],
+"spell-armyOfDead-cast": [
+0.182,
+0.101
+],
+"spell-armyOfDead-hit": [
+0.61,
+0.429
+],
+"spell-ballLightning-cast": [
+0.037,
+0.031
+],
+"spell-ballLightning-hit": [
+0.883,
+0.602
+],
 "spell-blink-cast": [
 0.545,
 0.334
+],
+"spell-boneSpear-cast": [
+0.354,
+0.261
+],
+"spell-boneSpear-hit": [
+0.386,
+0.299
+],
+"spell-briarLash-cast": [
+0.0,
+0.0
+],
+"spell-briarLash-hit": [
+0.204,
+0.111
 ],
 "spell-bulwark-hit": [
 0.324,
@@ -31,6 +71,14 @@
 0.229,
 0.107
 ],
+"spell-cinders-cast": [
+0.213,
+0.087
+],
+"spell-cinders-hit": [
+0.182,
+0.055
+],
 "spell-cleanse-cast": [
 0.096,
 0.05
@@ -38,6 +86,38 @@
 "spell-cleanse-hit": [
 0.639,
 0.418
+],
+"spell-comet-cast": [
+0.209,
+0.207
+],
+"spell-comet-hit": [
+0.914,
+0.63
+],
+"spell-corpseBurst-cast": [
+1.0,
+0.743
+],
+"spell-corpseBurst-hit": [
+0.557,
+0.267
+],
+"spell-dawn-cast": [
+1.0,
+0.835
+],
+"spell-dawn-hit": [
+0.309,
+0.149
+],
+"spell-deathMark-cast": [
+0.16,
+0.126
+],
+"spell-deathMark-hit": [
+0.579,
+0.44
 ],
 "spell-deepfreeze-cast": [
 0.362,
@@ -51,6 +131,42 @@
 0.197,
 0.105
 ],
+"spell-eclipse-cast": [
+0.29,
+0.203
+],
+"spell-eclipse-hit": [
+0.854,
+0.625
+],
+"spell-ember-cast": [
+0.0,
+0.0
+],
+"spell-ember-hit": [
+0.31,
+0.246
+],
+"spell-eyeOfStorm-cast": [
+0.291,
+0.204
+],
+"spell-eyeOfStorm-hit": [
+0.571,
+0.341
+],
+"spell-fallingStar-cast": [
+0.317,
+0.143
+],
+"spell-flameLeap-cast": [
+0.559,
+0.341
+],
+"spell-flameLeap-hit": [
+0.117,
+0.074
+],
 "spell-foresight-cast": [
 0.291,
 0.204
@@ -63,9 +179,57 @@
 0.217,
 0.151
 ],
+"spell-frostArmour-cast": [
+0.89,
+0.648
+],
+"spell-frostArmour-hit": [
+0.454,
+0.359
+],
 "spell-gale-cast": [
 0.169,
 0.064
+],
+"spell-gardensDue-cast": [
+0.242,
+0.186
+],
+"spell-gardensDue-hit": [
+1.0,
+0.766
+],
+"spell-glacier-cast": [
+0.3,
+0.216
+],
+"spell-glacier-hit": [
+0.401,
+0.16
+],
+"spell-graveBolt-cast": [
+0.0,
+0.0
+],
+"spell-graveBolt-hit": [
+0.199,
+0.101
+],
+"spell-gravityWell-cast": [
+0.996,
+0.891
+],
+"spell-gravityWell-hit": [
+0.603,
+0.383
+],
+"spell-hail-cast": [
+0.243,
+0.098
+],
+"spell-hail-hit": [
+0.171,
+0.047
 ],
 "spell-haste-cast": [
 0.431,
@@ -83,6 +247,22 @@
 0.562,
 0.396
 ],
+"spell-hearthfire-cast": [
+0.226,
+0.149
+],
+"spell-hearthfire-hit": [
+0.727,
+0.537
+],
+"spell-heatHaze-cast": [
+0.627,
+0.41
+],
+"spell-heatHaze-hit": [
+0.444,
+0.152
+],
 "spell-hex-cast": [
 0.602,
 0.364
@@ -90,6 +270,30 @@
 "spell-hex-hit": [
 0.552,
 0.409
+],
+"spell-iceShard-cast": [
+0.0,
+0.0
+],
+"spell-iceShard-hit": [
+0.594,
+0.253
+],
+"spell-inferno-cast": [
+0.09,
+0.044
+],
+"spell-inferno-hit": [
+1.0,
+0.766
+],
+"spell-ironSkin-cast": [
+0.739,
+0.563
+],
+"spell-ironSkin-hit": [
+0.251,
+0.214
 ],
 "spell-lance-cast": [
 0.379,
@@ -99,9 +303,41 @@
 0.212,
 0.063
 ],
+"spell-mendingFrost-cast": [
+0.234,
+0.15
+],
+"spell-mendingFrost-hit": [
+0.723,
+0.538
+],
 "spell-mirage-hit": [
 0.775,
 0.572
+],
+"spell-moonbeam-cast": [
+0.469,
+0.36
+],
+"spell-moonbeam-hit": [
+0.456,
+0.178
+],
+"spell-phoenix-cast": [
+0.51,
+0.227
+],
+"spell-phoenix-hit": [
+0.703,
+0.498
+],
+"spell-pikeWall-cast": [
+0.407,
+0.375
+],
+"spell-pikeWall-hit": [
+0.205,
+0.109
 ],
 "spell-poison-cast": [
 0.916,
@@ -114,6 +350,14 @@
 "spell-quake-hit": [
 0.158,
 0.116
+],
+"spell-radiance-cast": [
+0.479,
+0.358
+],
+"spell-radiance-hit": [
+0.649,
+0.432
 ],
 "spell-raisedead-cast": [
 0.464,
@@ -147,6 +391,22 @@
 0.746,
 0.538
 ],
+"spell-rosewater-cast": [
+1.0,
+0.853
+],
+"spell-rosewater-hit": [
+0.315,
+0.168
+],
+"spell-seaSpray-cast": [
+1.0,
+0.857
+],
+"spell-seaSpray-hit": [
+0.26,
+0.215
+],
 "spell-shatter-cast": [
 0.493,
 0.142
@@ -162,6 +422,14 @@
 "spell-shield-hit": [
 0.254,
 0.208
+],
+"spell-shieldBash-cast": [
+0.124,
+0.075
+],
+"spell-shieldBash-hit": [
+0.279,
+0.203
 ],
 "spell-smite-cast": [
 0.233,
@@ -179,6 +447,38 @@
 0.164,
 0.118
 ],
+"spell-spark-cast": [
+0.088,
+0.036
+],
+"spell-spark-hit": [
+0.215,
+0.11
+],
+"spell-spearThrow-cast": [
+0.0,
+0.0
+],
+"spell-spearThrow-hit": [
+0.156,
+0.111
+],
+"spell-squall-cast": [
+0.316,
+0.147
+],
+"spell-squall-hit": [
+0.454,
+0.154
+],
+"spell-staticShock-cast": [
+0.419,
+0.295
+],
+"spell-staticShock-hit": [
+0.345,
+0.282
+],
 "spell-sunbeam-cast": [
 0.288,
 0.215
@@ -187,13 +487,61 @@
 0.226,
 0.067
 ],
+"spell-sunspark-cast": [
+0.254,
+0.072
+],
+"spell-sunspark-hit": [
+0.032,
+0.015
+],
+"spell-thornDart-cast": [
+0.0,
+0.0
+],
+"spell-thornDart-hit": [
+0.197,
+0.136
+],
+"spell-thornMantle-cast": [
+0.331,
+0.238
+],
+"spell-thornMantle-hit": [
+0.233,
+0.193
+],
 "spell-thunderclap-hit": [
 0.128,
 0.077
 ],
+"spell-timeSlip-cast": [
+0.468,
+0.3
+],
+"spell-timeSlip-hit": [
+0.45,
+0.152
+],
+"spell-unbroken-cast": [
+0.247,
+0.188
+],
+"spell-unbroken-hit": [
+0.236,
+0.118
+],
 "spell-venom-hit": [
 0.515,
 0.261
+],
+"spell-viperStrike-cast": [
+0.0,
+0.0
+],
+"spell-viperStrike-hit": [
+0.505,
+0.267
 ],
 "spell-warcry-cast": [
 0.681,
@@ -202,6 +550,14 @@
 "spell-warcry-hit": [
 0.658,
 0.302
+],
+"spell-wilt-cast": [
+0.612,
+0.382
+],
+"spell-wilt-hit": [
+0.32,
+0.148
 ],
 "spell-wolves-cast": [
 0.283,
