@@ -1,3 +1,4 @@
+import { DAILY_XP, gainKingXp, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
 import { modeShown, namesHiddenMode } from './sim/hiddenModes';
 import { rulerOf } from './rulerRules';
 import { OWNED_CHANGED } from './iapView';
@@ -5116,6 +5117,11 @@ class Game {
       this.dailyPay = daily ? settleDaily(this.meta, run, { won, stage }) : null;
       // (WEEKLY-TRIAL: the week's reward tiers this wave reached for the first time; its card comes at the run's end)
       const trialPay = run.mode?.kind === 'trial' ? settleTrial(this.meta, run) : null;
+      // (KING-FIRST 2: the king's XP: the wave, the king's casts in it, a first clear, the Daily's and the Trial's lumps; a rise is told)
+      const kingXp = waveXp({ won, tier: army ? tierOfRun(run) : 0, boss: isBossRun(run), auto: !!this.auto, casts: (b.log ?? []).filter((x) => x.kind === 'spell').length, firstClear: !!this.pay?.firstClear })
+        + (this.dailyPay?.chest ? DAILY_XP : 0) + (trialPay ? trialPay.tiers.length * TRIAL_TIER_XP : 0);
+      gainKingXp(this.meta, kingXp);
+      toastLines(tellKing(this.meta));
       // (a quest battle pays no crowns by the wave: its quest pays, QUEST-BATTLES)
       const quest = run.mode?.kind === 'quest';
       this.crownGain = this.pay ? this.pay.crowns : this.dailyPay ? this.dailyPay.crowns : trialPay ? trialPay.crowns : quest ? 0 : earn(this.meta, stage, won, rating.stars);

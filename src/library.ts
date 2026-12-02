@@ -1,5 +1,6 @@
 // The painted arcane study behind the Spells tab. The spellbook owns the controls;
 // this view owns only the room, the Chapel gate and visible-page ambient motion.
+import { kingProgress } from './sim/king';
 import { onSettings, settings, saverOn } from './settings';
 import { spellbookView } from './spellbook';
 import { menuWell } from './ornateMenu';
@@ -17,6 +18,12 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
+/** KING-FIRST 2: "King level 4 · 120 / 241 XP" (at the cap, just the level). */
+export const kingLine = (meta: Meta): string => {
+  const p = kingProgress(meta);
+  return p.need ? `King level ${p.level} · ${p.into} / ${p.need} XP` : `King level ${p.level} · the crown's height`;
+};
+
 export class Library {
   readonly root = el('div', 'lbWrap');
   private scene = el('div', 'lbScene');
@@ -25,6 +32,8 @@ export class Library {
   private readonly lockWhy = el('p');
   private page = el('div', 'lbPage');
   private known = el('span', 'lbKnown');
+  /** KING-FIRST 2: the king's level and XP, in the ledger's place of the old motto. */
+  private kingLine = el('span', 'lbKing', 'Study. Prepare. Command.');
   private school = el('p', 'lbSchool');
   private book = spellbookView(() => (this.known.textContent = this.book?.known() ?? ''));
   private running = false;
@@ -49,7 +58,7 @@ export class Library {
     this.page.append(this.book.root);
     this.panel.append(this.page);
     const ledger = el('div', 'lbLedger');
-    ledger.append(el('span', '', 'Study. Prepare. Command.'), this.known);
+    ledger.append(this.kingLine, this.known);
     this.root.append(this.scene, ledger, this.panel);
     this.known.textContent = this.book.known();
     onSettings(() => this.motion());
@@ -57,6 +66,7 @@ export class Library {
   }
 
   update(meta: Meta): void {
+    this.kingLine.textContent = kingLine(meta);
     const open = spellsOpen(meta);
     this.lock.hidden = open;
     // (FIRST-HOUR: while the Chapel cannot be raised the reason says so, with the stars still to win, not only "build the Chapel";
