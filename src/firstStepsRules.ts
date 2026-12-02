@@ -171,7 +171,7 @@ export const STEPS: readonly CoachStep[] = [
     part: 'run',
     title: 'Your king\'s magic',
     // (KING-FIRST 4: the king chosen may carry no Heal: the line names no spell; a Basic is free, so one is always ready)
-    line: 'The fight waits for you. Drag your king\'s spell onto the field, or tap it and then a tile.',
+    line: 'The fight waits for you. Tap the spell button low on the left, then a spell, then a tile (or drag out from it).',
     target: 'spell',
     alsoBoard: true,
     pause: true,
@@ -184,7 +184,7 @@ export const STEPS: readonly CoachStep[] = [
     id: 'spellAuto',
     part: 'run',
     title: 'Spells on Auto',
-    line: 'While SPELL is lit, your spells cast themselves. Leave it on, or cast by hand.',
+    line: 'Open the spell button: while SPELL beside it is lit, your spells cast themselves. Leave it on, or cast by hand.',
     target: 'spellAuto',
     next: true,
     due: (s) => fight(s),

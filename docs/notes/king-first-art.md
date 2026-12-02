@@ -45,6 +45,14 @@ battles cast only starter heroes, from every group) met the new groups:
 - **The chains' battles** take the new groups' heroes as stand-ins; the two former packs (`FORMER_PACKS`, still held by old saves) are kept,
   and the chain tests check both.
 
+## With the thumb HUD (main 0.648.0)
+
+Main's spell button and fan (THUMB-HUD) were merged in: the fan's nodes are the king's three slots (`kingCastList`, in place of the old
+spellbook's list), a Basic's badge reads "Free" (`costWord` in `spellFan.ts`), and the Auto spells switch stays until the hand-cast phase.
+`tools/thumb-hud/shots.mjs` gives its save the Steel king's slots (Shield Bash, Pike Wall, Shield) and casts Shield, a paid spell on a
+tile, since its checks read the mana falling; all its checks pass at 393 x 852, 360 x 780 and 412 x 915. Seen on the way: a drag out of
+the button that passes over a node for a spell over the whole field (Rally) casts it, which the hand-cast phase looks at.
+
 ## Checks
 
 - Changed to the new content: `individual-ability-fx` (248 painted abilities, the 45 added), `lectern` (the retirement and the refund in place of

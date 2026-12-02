@@ -45,8 +45,9 @@ function find(t: CoachTarget, hooks: CoachHooks): HTMLElement | null {
       case 'pair': return hooks.pair().from;
       case 'fight': return q('#fight');
       case 'skill': return q('#fightHud .fhRow .fhChip');
-      case 'spell': return q('#spellCards .spell:not(.dim)');
-      case 'spellAuto': return q('.fhAutos .fhAutoSpell');
+      // (THUMB-HUD: the spell button low on the left; once its fan is open, the first spell it can pay for, and the Auto switch beside it)
+      case 'spell': return (document.body.classList.contains('spellFanOpen') ? q('.sfNodes .sfNode:not(.dim)') : null) ?? q('#spellBtn');
+      case 'spellAuto': return (document.body.classList.contains('spellFanOpen') ? q('.sfAuto .fhAutoSpell') : null) ?? q('#spellBtn');
       case 'lives': return q('#lives');
       case 'traits': return q('#traits');
       case 'homeBtn': return q('#homeBtn');
