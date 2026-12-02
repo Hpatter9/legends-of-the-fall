@@ -36,6 +36,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 3 | **Stone golem** | 1 | [licence-replace](notes/licence-replace-art-prompts.md) | `art/licence-replace` | A foe sprite whose pack licence is unconfirmed |
 | 3 | **Sort and filter buttons** | 4 | [heroes-filter](notes/heroes-filter-art-prompts.md) | `art/heroes-filter` | The painted Sort, Filter and pack-tab buttons |
 | 3 | **The king's banner on the bar** (PL1) | 1 strip | [party-line](notes/party-line-art-prompts.md) | `art/party-line` | The banner the party lines up behind on the War Council (the castle's still banner stands in) |
+| 3 | **Merge flair: fire and dark flame** (MERGE-FLAIR) | 2 strips | [merge flair, below](#merge-flair-fire-and-dark-flame-merge-flair) | `art/merge-flair` | The ring of fire a dragon's merge throws up and the dark flame round a dark hero's (Blender's spiky cones stand in) |
 
 ### Coming (being written tonight; their prompts land on `main` with their builds)
 
@@ -43,7 +44,36 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | --- | --- | --- |
 | King-first art | `notes/king-first-art-prompts.md` | The king's skill tree, its spells' icons for the new spells, the king pick |
 | Keep map fallback | `notes/keep-map-art-prompts.md` | Only if the Blender-rendered castle does not work out |
-| Merge flair fallback | this file | Only for merge effects the Blender render does not get right |
+
+## Merge flair: fire and dark flame (MERGE-FLAIR)
+
+Every merge plays a short reaction by the hero's kind (`src/mergeFlairRules.ts`, `docs/notes/thumb-hud.md`); its effect strips are
+rendered in Blender (`tools/blender-fx/merge/merge.py`, packed into `src/art/fx/merge/atlas.png`). Seventeen of the nineteen read well;
+two do not: the dragons' ring of fire and the dark heroes' flame are hard cones in Blender. Paint these two; a builder swaps them into
+the atlas. References: `src/art/fx/merge/atlas.png` (the strips as they are: one row each, `flame` is row 17, `shadow` row 19, 96 px
+cells; see `atlas.json`), `docs/samples/thumb-hud/flair-dragon.png` and `flair-dark.png` (how they play on the board), and the aura
+atlas `src/art/fx/aura/atlas.png` for the soft, glowing finish the effects share.
+
+```
+Repository hpatter9/legends-of-the-fall, branch art/merge-flair. Save as art-source/merge-flair/flame.png.
+A horizontal strip of 10 animation frames, each 192 x 192 px (the whole image 1920 x 192), on a fully transparent background.
+A ring of fire bursting up round a small hero's feet (the hero is not drawn): seen a little from above, the ring lies flat as an ellipse
+about 110 px wide at the bottom of each frame (its centre 154 px down), tongues of flame licking up from it, orange-gold at the roots
+and white-yellow at the tips, rising to about 90 px high by frame 4 and falling back, thin embers drifting up; frame 1 a small flicker,
+frame 10 a faint glowing ring. Soft-edged glowing flame (not cones, not cartoon spikes), as a painted fire effect in a dark gothic
+fantasy game: rich colour, clean silhouette, no text, no logo, no watermark, original work. Match the soft glow of the effects in
+src/art/fx/aura/atlas.png.
+```
+
+```
+Repository hpatter9/legends-of-the-fall, branch art/merge-flair. Save as art-source/merge-flair/shadow.png.
+A horizontal strip of 10 animation frames, each 192 x 192 px (the whole image 1920 x 192), on a fully transparent background.
+Dark flame rising round a small hero standing at the middle (the hero is not drawn; leave a clear upright gap about 50 px wide and
+100 px tall above the point 154 px down): wisps of deep violet and black fire curling up on both sides and behind, edged with a thin
+magenta-violet glow, from a dark pool of light on the ground; rising to about 120 px by frame 5, thinning to drifting smoke by frame 10.
+Soft-edged, smoky and alive (not cones or spikes), as a painted effect in a dark gothic fantasy game: rich colour, clean silhouette,
+no text, no logo, no watermark, original work. Match the soft glow of the effects in src/art/fx/aura/atlas.png.
+```
 
 ## Done (kept for reference, nothing to paint)
 

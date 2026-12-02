@@ -65,3 +65,30 @@ export function bodyBox(footX: number, footY: number, tall: number, wide: number
   const w = wide * scale;
   return { x: footX - w / 2, y: footY - tall * scale, w, h: (tall + 6) * scale };
 }
+
+/** THUMB-HUD (docs/notes/thumb-hud.md): how far over the finger a held hero's feet are drawn (screen px), so neither the finger nor the
+ *  hand hides it; its drop tile is the one under its feet. (EASY-MERGE drew it 24 px over: the feet were still under the fingertip.) */
+export const HOLD_LIFT = 44;
+/** THUMB-HUD: how far past a match's drawn body a held hero snaps to it (screen px): a generous reach, wider than EASY-MERGE's pad. */
+export const SNAP_PAD = 40;
+/** THUMB-HUD: once snapped, how much further the finger may wander before the hero comes off the match again (so it does not flicker on
+ *  the edge). */
+export const SNAP_STICK = 22;
+
+/** THUMB-HUD: the match a held hero is snapped to with the finger at `points` (the finger, and the held hero's feet over it), given the
+ *  one it was snapped to a move ago (`prev`). The match `mergeDropTarget` finds with the generous `SNAP_PAD` wins; failing that, the one
+ *  held a move ago stays while a point is still within its pad and `SNAP_STICK` (and not squarely on another body). Null when none. */
+export function snapTarget(bodies: readonly DropBody[], points: readonly { x: number; y: number }[], prev: number | null, pad = SNAP_PAD, stick = SNAP_STICK): number | null {
+  const now = mergeDropTarget(bodies, points, pad);
+  if (now !== null || prev === null) return now;
+  const was = bodies.find((m) => m.id === prev && m.match);
+  if (!was) return null;
+  const keep = points.some((p) => inBox(was.box, p.x, p.y, pad + stick) && !bodies.some((o) => o.id !== was.id && inBox(o.box, p.x, p.y)));
+  return keep ? prev : null;
+}
+
+/** THUMB-HUD: the words of the snap's preview: what the two make (the grade the target rises to, as stars). */
+export function mergePreview(grade: number): string {
+  const to = Math.min(4, grade + 1);
+  return `Merge → ${'★'.repeat(to)}`;
+}

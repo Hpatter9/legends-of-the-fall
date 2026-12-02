@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.648.0',
+    date: '2026-12-02',
+    title: 'Spells at your thumb, easier merging',
+    notes: ['The king\'s spells now sit behind one button low on the screen: tap it and they fan out; tap a spell then a tile, or drag straight out.', 'Merging is easier: the hero you hold floats above your finger and snaps onto its twin, or tap one then its twin. Every merge plays a flourish of its own.'],
+  },
+  {
     version: '0.647.0',
     date: '2026-12-02',
     title: 'The Keep as a map',
