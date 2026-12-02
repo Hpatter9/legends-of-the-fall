@@ -39,6 +39,7 @@ import { armEidolon } from '../src/sim/eidolons';
 import { orderEidolon } from '../src/sim/orders';
 import { RANK_MAX, STARTER_SPELLS, type SpellId } from '../src/sim/spells';
 import { castList, DEFAULT_SCHOOL, fitSchool, LOADOUT_SLOTS, schoolOf } from '../src/sim/schools';
+import { kingCastList } from '../src/sim/kingTree';
 import { spellSlots } from '../src/sim/spellSlots';
 import { armDecree } from '../src/sim/decrees';
 import { TOWER_SPELLS } from '../src/sim/spellSources';
@@ -55,9 +56,21 @@ export { strengthOf };
 // every band a test holds, is "a lost wave ends the try". `tools/ten-lives/measure.ts` plays both ways.)
 if (typeof process === 'undefined' || process.env?.LIVES !== '1') LIVES_RULE.on = false;
 
-export const botSpells: { on: boolean; loadout?: SpellId[] } = {
-  on: typeof process === 'undefined' || process.env?.BOT_SPELLS !== '0',
-  loadout: typeof process !== 'undefined' && process.env?.BOT_LOADOUT ? (process.env.BOT_LOADOUT.split(',') as SpellId[]) : undefined,
+// (KING-FIRST 6, hand casting: the player casts every spell by hand, so the bot stands in for a player. `BOT_REACT=ms`: it casts a spell only
+// once it has wanted it this long (a human's delay); `BOT_CASTS=n`: at most n casts a wave. "A good player" is 1500 and 4, "a casual
+// player" 4000 and 2 (the design, section 12). The director's call: the good player is the tools' default player, so unset is 1500 and 4,
+// and every pinned window is measured with it; `BOT_REACT=0` with `BOT_CASTS=0` casts as the chooser did before, at once and without a cap
+// ("instant"). `BOT_KING=<school>`: it casts that king's slots as a new save has them (the king's own two spells) and arms its Decree.)
+/** The good hand-casting player (the design, section 12): a 1.5 s reaction and at most four casts a wave. */
+export const GOOD_REACT = 1500;
+export const GOOD_CASTS = 4;
+const env = (k: string): string | undefined => (typeof process === 'undefined' ? undefined : process.env?.[k]);
+export const botSpells: { on: boolean; loadout?: SpellId[]; react?: number; casts?: number; king?: string } = {
+  on: env('BOT_SPELLS') !== '0',
+  loadout: env('BOT_LOADOUT') ? (env('BOT_LOADOUT')!.split(',') as SpellId[]) : undefined,
+  react: env('BOT_REACT') !== undefined ? Number(env('BOT_REACT')) : GOOD_REACT,
+  casts: env('BOT_CASTS') !== undefined ? Number(env('BOT_CASTS')) : GOOD_CASTS,
+  king: env('BOT_KING') || undefined,
 };
 /**
  * The spells the balance tools cast at a stage of the game (KING-SPELLS batch 6, `docs/notes/king-spells-b6.md`): what a player of the
@@ -67,6 +80,7 @@ export const botSpells: { on: boolean; loadout?: SpellId[] } = {
  */
 export function botLoadout(castle: Castle = newCastle(), meta?: Meta): SpellId[] {
   if (botSpells.loadout) return [...botSpells.loadout];
+  if (botSpells.king) return kingCastList({ king: { xp: 0 } }, botSpells.king);
   const owned = new Set<SpellId>([...STARTER_SPELLS, ...(meta?.spellbook.owned ?? [])]);
   for (const [id, lvl] of Object.entries(TOWER_SPELLS)) if ((lvl ?? 9) <= castle.mageTower) owned.add(id as SpellId);
   // (SPELL-SLOTS: no more spells than the save has slots open; a tool with no save, or `startedMeta`'s old save, has all four)
@@ -86,7 +100,11 @@ export function botRanks(ids: readonly SpellId[], castle: Castle, meta?: Meta): 
 export function maybeSpells(b: Battle, meta: Meta | undefined, castle: Castle = newCastle()): void {
   if (!botSpells.on) return;
   b.autoSpells = botLoadout(castle, meta);
+  // (0 is none: the instant bot)
+  if (botSpells.react) b.autoReact = botSpells.react;
+  if (botSpells.casts) b.autoCasts = botSpells.casts;
   if (botSpells.loadout) return;
+  if (botSpells.king) return armDecree(b, schoolOf(botSpells.king).decree);
   // (BOT_DECREE=0: no Decree, to measure what it is worth)
   if (typeof process === 'undefined' || process.env?.BOT_DECREE !== '0') armDecree(b, schoolOf(DEFAULT_SCHOOL).decree);
   b.spells.ranks = botRanks(b.autoSpells, castle, meta);
