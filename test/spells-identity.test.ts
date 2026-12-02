@@ -93,6 +93,8 @@
 // (BATTLE-FEEL, docs/notes/battle-feel.md, re-recorded every scenario but tower, stand and calamity from the test's own output: a melee hero now walks
 // for the foe it can strike soonest (`FAR_WALK`) and changes places with a still shooter of its own in a gap (`unjam`), and a skill's blow
 // lands at least a third of its power through armour (`SKILL_FLOOR`). Tower, stand and calamity kept their hashes.)
+// (KING-FIRST 6, hand casting, docs/notes/king-first-6.md, re-recorded `stand` alone: `HALL_EASE` 1.3 to 0.95, a constant, retuned for the good
+// hand-casting player, as KING-SPELLS batch 6 did. No other scenario moved.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { identityHashes } from '../tools/spells/identity';
