@@ -133,6 +133,31 @@ rule's pull there (the Yokai's matched team 3.9 → 5.6 waves on Normal).
 - **Every text reads the figures from the constants** (`WEAK_MULT`, `RESIST_MULT`): the card, the rows' titles and the tutorial, held by a
   test, so they cannot drift.
 
+### KING-FIRST: the new lists
+
+The starting groups changed (`docs/notes/king-first-art.md`), and with them five armies' lists, so that every group covers the first two
+armies' weaknesses and every class stays some army's weakness (the director's option (a)). Measured the same way, the five armies whose
+lists changed, the auto team only (`npm run balance -- --no-tables --weakness --only orcs,undead,beasts,ogres,infernal --weak-parties auto`,
+32 saves a cell), with the rule on. **Before** is the old lists and the old Warlord, **after** the new lists and the tuned Warlord, on the
+same tree otherwise (the king's spells, the bot's free Basics):
+
+| Army | Old lists → new lists | Normal | Hard | Elite | Legendary | Mythic |
+|---|---|---|---|---|---|---|
+| Orc Warband | Trickster, Marksman → Trickster, Arcanist | 100 → 100% | 100 → 100% | 100 → 100% | 100% (0.9★) → 100% (0.8★) | 97% (0.9★) → 94% (0.5★) |
+| Undead Legion | Support, Guardian → Trickster, Warden | 100 → 100% | 100 → 100% | 100 → 100% | 97 → 94% | 91 → 88% |
+| Beast Packs | Warden, Caster → Support, Caster | 100 → 100% | 100 → 100% | 100 → 100% | 100% (0.7★) → 100% (0.5★) | 94 → 94% |
+| Ogre Clans | Arcanist, Vanguard → Marksman, Vanguard | 100 → 100% | 100 → 100% | 81 → 88% | 78 → 81% | 59 → 53% |
+| Infernal Host | Arcanist, Warden → Arcanist, Guardian | 41 → 47% | 38 → 34% | 25 → 25% | 41 → 38% | 9 → 13% |
+
+The auto team (Knight, Paladin, Archer, Warlock, Cleric) clears as it did, within a cell's noise (one save in 32 is 3%): it lost the
+Archer on the Orcs and the Knight and Paladin on the Undead, and gained the Cleric there, the Archer on the Ogres and the Knight and Paladin
+on the Host. The Orcs' Legendary and Mythic stars fall a little with the rule off too: that is the Warlord's tuning, not the lists.
+
+**The Orc Warlord stays a wall at level 1** (`test/armies.test.ts`, the bound kept at a quarter of the tries): the bot's free Shield Bash
+had already eased him (36 of 96 level-1 tries of the bot's heroes cleared with the old lists, 34 with the new), so the director's call was
+to tune the Warlord, not the bound. The Orc army's last boss is 3150 HP and 84 attack (from 2630 and 74): 24 of 96 clear, level 14 still
+clears 96 of 96, and the test pins a new eight-run window drawn the same way.
+
 ## What it changes
 
 - **The auto team clears as it did.** Where it moves, its own heroes are on a weakness or a resistance (the Golem Forge, weak to its
