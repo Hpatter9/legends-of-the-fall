@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.646.0',
+    date: '2026-12-02',
+    title: 'A cleaner war council',
+    notes: ['Choosing a party is a simple list now: power and the army\'s weakness at the top, a paged list of heroes, nothing to scroll.', 'The heroes you pick march in along the bottom, shared traits link them, and all five cheer when the party is ready.'],
+  },
+  {
     version: '0.644.0',
     date: '2026-12-01',
     title: 'A tavern that fits the screen',

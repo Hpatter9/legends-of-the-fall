@@ -35,6 +35,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 3 | **Ilyra's guardian** | 1 | [ilyra](notes/ilyra-art-prompts.md) | `art/ilyra` | Ilyra's summoned guardian |
 | 3 | **Stone golem** | 1 | [licence-replace](notes/licence-replace-art-prompts.md) | `art/licence-replace` | A foe sprite whose pack licence is unconfirmed |
 | 3 | **Sort and filter buttons** | 4 | [heroes-filter](notes/heroes-filter-art-prompts.md) | `art/heroes-filter` | The painted Sort, Filter and pack-tab buttons |
+| 3 | **The king's banner on the bar** (PL1) | 1 strip | [party-line](notes/party-line-art-prompts.md) | `art/party-line` | The banner the party lines up behind on the War Council (the castle's still banner stands in) |
 
 ### Coming (being written tonight; their prompts land on `main` with their builds)
 
