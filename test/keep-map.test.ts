@@ -85,7 +85,7 @@ test('a far plot opens once its near plot has a building; a plot takes one build
   assert.ok(placeSite(k, 'N2', 'chapel'));
 });
 
-test("a plot's card offers every building not yet raised, the Chapel first", () => {
+test("the build list (once a plot's card) offers every building not yet raised, the Chapel first", () => {
   const m = castleWith(['treasury']);
   settleKeep(m);
   const offer = sitesToPlace(m);
@@ -245,4 +245,113 @@ test('KEEP-MAP 3: the outskirts show in a belt just outside the wall, and give w
   assert.ok(b.every((s) => !a.includes(s)));
   // (none stands on a plot)
   for (const s of [...a, ...b]) for (const p of PLOT_IDS) assert.ok(!inBox([s[0], s[1]], plotBox(p)), `outskirt on ${p}`);
+});
+
+test("KEEP-MAP 4: a plot's list offers every building not yet raised, the tappable first, the rest greyed with their reason", async () => {
+  const { buildRows, greyed } = await import('../src/keepBuildRules');
+  const open = { open: true, waits: '' };
+  const m = castleWith(['treasury', 'barracks']);
+  settleKeep(m);
+  m.crowns = 10_000;
+  const rows = buildRows(m, open);
+  assert.deepEqual(rows.map((r) => r.id).sort(), sitesToPlace(m).sort(), 'the buildings not yet raised, and only those');
+  assert.ok(!rows.some((r) => r.id === 'treasury' || r.id === 'barracks'));
+  assert.equal(rows[0].id, 'chapel', 'the Chapel first while it is unbuilt');
+  assert.ok(rows.every((r) => r.state === 'ready' && r.reason === '' && r.cost > 0 && r.ms > 0));
+  // (short of crowns: still tappable, to read its card, with what it lacks)
+  m.crowns = 0;
+  for (const r of buildRows(m, open)) assert.ok(r.state === 'poor' && !greyed(r.state) && /crowns short/.test(r.reason));
+  // (the Chapel waiting for its stars: greyed, with the gate's words, and after the tappable rows)
+  m.crowns = 10_000;
+  const shut = buildRows(m, { open: false, waits: 'The Chapel can be raised at 10 stars' });
+  const chapel = shut.find((r) => r.id === 'chapel')!;
+  assert.equal(chapel.state, 'locked');
+  assert.equal(chapel.reason, 'The Chapel can be raised at 10 stars');
+  assert.equal(shut[shut.length - 1].id, 'chapel');
+  // (the builders busy elsewhere: every row greyed, saying where they are)
+  m.works = { id: 'treasury', level: 2, doneAt: 1 };
+  for (const r of buildRows(m, open)) assert.ok(r.state === 'busy' && greyed(r.state) && /Treasury/.test(r.reason), r.id);
+  // (every building raised: nothing to list)
+  const full = castleWith(MAP_SITES);
+  settleKeep(full);
+  assert.deepEqual(buildRows({ ...full, crowns: 0 }, open), []);
+});
+
+test('KEEP-MAP 4: each open plot shows its "+", a far plot stays shut until its near one is built, and says why', async () => {
+  const { PLOT_MARK_R, markPulse, plotLook, shutWords } = await import('../src/keepBuildRules');
+  const m = castleWith(['library']);
+  settleKeep(m);
+  const k = m.keep!;
+  const toRaise = sitesToPlace(m).length;
+  for (const p of PLOT_IDS) {
+    const look = plotLook(k, p, toRaise);
+    if (k.plots[p]) assert.equal(look, 'built', p);
+    else if (p.endsWith('1')) assert.equal(look, 'open', `${p}: a near plot is always open`);
+    else assert.equal(look, p === 'NW2' ? 'open' : 'shut', `${p}: a far plot opens once its near one is built`);
+    assert.equal(look === 'open' || look === 'built', plotOpen(k, p), p);
+  }
+  // (a shut plot names the near plot to build on first)
+  assert.match(shutWords('SE2'), /near plot of the south-east side first \(SE1\)/);
+  // (nothing left to raise: no "+" anywhere)
+  for (const p of PLOT_IDS) assert.notEqual(plotLook(k, p, 0), 'open');
+  // (the "+" is a finger's size at every zoom, 44 px across at least even at the low of its pulse; still with motion reduced)
+  for (let t = 0; t < 5000; t += 37) assert.ok(2 * PLOT_MARK_R * markPulse(t, false) >= 44);
+  assert.equal(markPulse(1234, true), 1);
+  assert.ok(new Set([0, 300, 600, 900].map((t) => markPulse(t, false).toFixed(3))).size > 1, 'it pulses');
+});
+
+test('KEEP-MAP 4: a building goes on the plot tapped for it, near or far, and the wall moves out to take it in', () => {
+  const m = castleWith(['library']);
+  settleKeep(m);
+  const k = m.keep!;
+  // (the Treasury's own plot is NE1, but the player tapped SE1: it stands there)
+  assert.ok(placeSite(k, 'SE1', 'treasury'));
+  assert.equal(plotOf(k, 'treasury'), 'SE1');
+  // (a far plot once its near one stands: the Barracks out by the wall on the north-west)
+  assert.ok(placeSite(k, 'NW2', 'barracks'));
+  assert.equal(wallRings(k).NW, 2);
+  // (a far plot still shut takes nothing)
+  assert.ok(!placeSite(k, 'N2', 'armoury'));
+  // (settling the castle keeps each where it was put)
+  m.castle.treasury = 1;
+  m.castle.barracks = 1;
+  settleKeep(m);
+  assert.equal(k.plots.SE1, 'treasury');
+  assert.equal(k.plots.NW2, 'barracks');
+});
+
+test('KEEP-MAP 4: the tapped plot glides into the strip above the list', async () => {
+  const { camFor } = await import('../src/keepBuildRules');
+  // (a point of the world sits at screen height sy once the camera stands where camFor puts it)
+  for (const [s, sy, vh] of [[0.8, 120, 640], [1, 200, 700], [0.5, 90, 560]]) {
+    const c = camFor(300, 500, s, sy, vh);
+    assert.ok(Math.abs((500 - c.y) * s + vh / 2 - sy) < 1e-9);
+    assert.equal(c.x, 300);
+    assert.equal(c.s, s);
+  }
+});
+
+test('KEEP-MAP 4: the list pages and never scrolls; the glide eases from where the map was to the plot', async () => {
+  const { GLIDE_MS, glideAt, listPerPage, pageRows, pagesOf } = await import('../src/keepBuildRules');
+  for (const h of [780, 852, 915]) assert.ok(listPerPage(h) >= 4 && listPerPage(h) % 2 === 0, `${h}: two across`);
+  const ten = [...Array(10).keys()];
+  const per = listPerPage(780);
+  const pages = pagesOf(ten.length, per);
+  assert.deepEqual([...Array(pages).keys()].flatMap((p) => pageRows(ten, per, p)), ten, 'every row on one page, once');
+  assert.ok([...Array(pages).keys()].every((p) => pageRows(ten, per, p).length <= per));
+  assert.equal(pagesOf(0, per), 1);
+  assert.deepEqual(pageRows(ten, per, 99), pageRows(ten, per, pages - 1), 'a page past the end is the last');
+  const from = { x: 0, y: 0, s: 0.5 };
+  const to = { x: 100, y: -40, s: 0.8 };
+  assert.deepEqual(glideAt(from, to, 0), from);
+  assert.deepEqual(glideAt(from, to, GLIDE_MS), to);
+  assert.deepEqual(glideAt(from, to, GLIDE_MS * 3), to);
+  const half = glideAt(from, to, GLIDE_MS / 2);
+  assert.ok(Math.abs(half.x - 50) < 1e-9 && Math.abs(half.s - 0.65) < 1e-9, 'half way at half time');
+  let last = -1;
+  for (let t = 0; t <= GLIDE_MS; t += 25) {
+    const x = glideAt(from, to, t).x;
+    assert.ok(x >= last, 'never turns back');
+    last = x;
+  }
 });

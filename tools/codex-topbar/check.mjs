@@ -23,11 +23,10 @@ const goTab = async (page, tab) => {
   await page.evaluate((i) => document.querySelectorAll('.hmTab')[i].click(), TABS.indexOf(tab));
   await wait(page, 900);
 };
-/** The Castle as the player may have left it: at its top, scrolled part-way, or on its Buildings view (scrolled too). */
+/** The Castle as the player may have left it: at its top, or scrolled part-way (KEEP-MAP 4: it is the map alone, with no Buildings view). */
 const castleAt = async (page, how) => {
   await goTab(page, 'castle');
   await page.evaluate((how) => {
-    if (how === 'buildings') document.getElementById('castleTab-buildings')?.click();
     const sc = document.querySelector('.crScroll');
     if (sc && how !== 'top') sc.scrollTop = 300;
   }, how);
@@ -182,7 +181,7 @@ for (const [w, h] of SIZES) {
   // ---- every other full page and card over a tab: Settings from each tab, and each tab's own doors
   const doors = [
     ...TABS.map((t) => [t, '#hmGear', 'Settings']),
-    ['castle', '.crWorks', 'the builders card'], ['castle', '.crBuilding', 'a building card'],
+    ['castle', '.kmBuild', 'the build list'], ['castle', 'js:window.__game.home.castle.pick("treasury")', 'a building card'],
     ['heroes', '.ptHeroPick', 'the hero sheet'], ['heroes', '.ptRoster', 'All heroes'], ['heroes', '.ptRise', 'Upgrade'], ['heroes', '#ptTab1', 'Tavern services'],
     ['battle', '#hmBattle', 'the armies page'], ['battle', '#hmCouncil', 'the Council board'], ['battle', '#hmDaily', 'the Daily'], ['battle', '.cpPlate', 'the enemy plate'], ...TABS.map((t) => [t, 'js:window.__game.home.openQuests()', 'the quest log']),
     ['recruit', '.hlOdds', 'View heroes'], ['recruit', '.hlShop', 'the stall'], ['recruit', '.hlGallery', 'Pacts'], ['recruit', '.hlChain', 'the Summoner'],
@@ -196,7 +195,7 @@ for (const [w, h] of SIZES) {
       await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 60000 });
       await wait(page, 1200);
     }
-    if (tab === 'castle') await castleAt(page, sel === '.crBuilding' ? 'buildings' : 'scrolled');
+    if (tab === 'castle') await castleAt(page, 'scrolled');
     else await goTab(page, tab);
     if (!(await click(page, sel))) { console.log(`skip ${name} from ${tab}: no ${sel} on this save`); continue; }
     await wait(page, 900);
