@@ -220,8 +220,8 @@ test('the pack is a standard ornate menu from the right edge, off the party page
   const party = readFileSync('src/party.ts', 'utf8');
   assert.doesNotMatch(party, /ptRemedy|pickSatchel|el\('button', 'ptOrders'\)/);
   assert.match(party, /this\.pack\.setPlan\(/);
-  // (round 2: the Reinforcements grid is drawn from the roster's rules and shares its buttons and saved choice; the tab says Supplies)
-  assert.match(party, /rosterTools\(/);
+  // (round 2: the list is drawn from the roster's rules; the tab says Supplies. PARTY-LINE, the owner's simpler War Council: role chips and a
+  // search in place of the roster's Sort and Filter, docs/notes/party-line.md)
   assert.match(party, /viewRows\(this\.rows\(\), v, this\.search\)/);
   assert.doesNotMatch(party, /ptFilters/);
   assert.match(readFileSync('src/menuHeroes.ts', 'utf8'), /rosterTools\(/);
