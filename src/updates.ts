@@ -27,6 +27,18 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.652.0',
+    date: '2026-12-02',
+    title: 'Spells by hand, and the kings\' quests',
+    notes: ['The king\'s spells are cast by your hand alone: aiming slows the fight, fights start with 4 mana, and the armies are rebalanced for it.', 'Each king you win now comes through a quest of three battles, offered at the tavern when you first beat their army.'],
+  },
+  {
+    version: '0.651.0',
+    date: '2026-12-02',
+    title: 'The king\'s banner',
+    notes: ['Your heroes now line up behind the king\'s own painted banner on the war council screen, its cloth stirring in the wind.'],
+  },
+  {
     version: '0.650.0',
     date: '2026-12-02',
     title: 'A living castle',

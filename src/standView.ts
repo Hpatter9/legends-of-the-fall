@@ -10,7 +10,6 @@ import { Container, Graphics, Sprite, type Application } from 'pixi.js';
 import { tileAt } from './sim/board';
 import { momentSpeed, noteSeen, seenOf } from './ultShowRules';
 import { TICK_MS, type Battle, type BattleEvent, type Unit } from './sim/battle';
-import { autoSpellsFor, spellAutoSaved } from './sim/autoCast';
 import { ARMIES, armyUnlocked } from './sim/armies';
 import { castSpell, canAfford, cooldownLeft, MANA_MAX, manaText, SPELLS, type SpellId } from './sim/spells';
 import { snapSpell } from './sim/spellAim';
@@ -283,15 +282,7 @@ export class StandView {
     this.hud = new FightHud(heroes, {
       onAuto: (on) => {
         const m = this.host.meta();
-        // (BATTLE-POLISH: the spells' setting is its own from now on: an unset one keeps what it read before, the old one switch)
-        m.spellAuto = spellAutoSaved(m);
         m.ultAuto = on;
-        saveMeta(m);
-        if (this.s) this.setAutoOn(this.s.b);
-      },
-      onSpellAuto: (on) => {
-        const m = this.host.meta();
-        m.spellAuto = on;
         saveMeta(m);
         if (this.s) this.setAutoOn(this.s.b);
       },
@@ -1703,13 +1694,10 @@ export class StandView {
     }
   }
 
-  /** Tell the battle what the two Auto buttons cover (AUTO-CAST, split by BATTLE-POLISH): the heroes' ultimates, and the king's equipped
-   *  spells, each on its own while its button is on. */
+  /** Tell the battle what Auto covers (AUTO-CAST): the heroes' ultimates only. KING-FIRST 6: the king's spells and the Decree are cast by hand. */
   private setAutoOn(b: Battle): void {
-    const m = this.host.meta();
-    b.autoUlt = !!m.ultAuto;
-    const spells = spellAutoSaved(m);
-    if (spells !== !!b.autoSpells) b.autoSpells = autoSpellsFor(spells, kingCastList(m, settings().ruler));
+    b.autoUlt = !!this.host.meta().ultAuto;
+    b.autoSpells = undefined;
   }
 
   private refreshSpells(): void {
@@ -1775,7 +1763,6 @@ export class StandView {
     p.heroes.hidden = s.phase === 'deploy' || s.phase === 'over';
     if (!p.heroes.hidden) {
       this.hud.setAuto(!!this.host.meta().ultAuto);
-      this.hud.setSpellAuto(spellAutoSaved(this.host.meta()), kingCastList(this.host.meta(), settings().ruler).length > 0);
       const rebuilt = this.hud.build(s.b);
       // (each row's rim in its hero's colour, as its ring on the field)
       const hk = `${s.run.seed}:${p.heroes.children.length}`;
