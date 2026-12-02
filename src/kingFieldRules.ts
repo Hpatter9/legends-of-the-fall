@@ -6,11 +6,11 @@
 import { rulerFrame, type RulerAction } from './rulerRules';
 
 /** How far behind the last of the heroes' rows the dais stands, in tiles (off the board's near edge, so it covers no tile). */
-export const KING_BACK = 1.2;
+export const KING_BACK = 0.95;
 /** How long a cast or a command is played before the king stands at ease again (four frames of the ruler's sheet, and a beat). */
 export const POSE_MS = 900;
 /** The king's height on the field, in world pixels (a little taller than a hero, so the eye finds the king). */
-export const KING_FIELD_H = 100;
+export const KING_FIELD_H = 92;
 
 /** Where the dais stands: the middle of the near edge, `KING_BACK` tiles behind the last row (board tiles, through the board's own frame). */
 export function kingSpot(w: number, d: number): { u: number; v: number } {

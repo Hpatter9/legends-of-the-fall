@@ -2,7 +2,7 @@ import { lecternLine } from './sim/lectern';
 import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
 import { pickKing } from './kingPick';
 import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
-import { DAILY_XP, gainKingXp, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
+import { DAILY_XP, gainKingXp, kingLevel, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
 import { modeShown, namesHiddenMode } from './sim/hiddenModes';
 import { rulerOf, setKingsHere } from './rulerRules';
 import { OWNED_CHANGED } from './iapView';
@@ -213,6 +213,8 @@ import { UnitSprite } from './render/unitView';
 import { flyUp, recyclePuff, summonBurst } from './render/uiFx';
 import { reducedMotion, reviveLine } from './reviveView';
 import { KingField } from './render/kingField';
+import { showKingMoment } from './kingMoment';
+import { levelMoment } from './kingMomentRules';
 import { kingShown } from './kingFieldRules';
 import { heartFades, heartFull, heartRows, heartsLabel, HEART_FADE_MS } from './heartRowsRules';
 import { reviveIn, REVIVE_MS } from './sim/lives';
@@ -999,6 +1001,8 @@ class Game {
     toolHook('__toolkit', toolkit);
     // (BLENDER-FX: the king's spells' own cast, for `tools/blender-fx/shots.mjs` to stage each spell in a real fight; the game never calls it from here)
     toolHook('__castSpell', castSpell);
+    // (KING-FIRST 8: a level-up moment on demand, for `tools/king-first/shots8.mjs`; the game shows it only after a wave)
+    toolHook('__kingMoment', (from: number, to: number) => showKingMoment(levelMoment(from, to), settings().ruler));
     // (BLENDER-FX: what the effect atlases hold now, for the memory measure: `tools/blender-fx/memory.mjs`)
     toolHook('__bfxMem', bfxMem);
     // (RUN-GEAR: bringing a run's finds home, for `tools/run-gear/shots.mjs` to stage a result card's Found row)
@@ -5185,8 +5189,10 @@ class Game {
       // (KING-FIRST 2: the king's XP: the wave, the king's casts in it, a first clear, the Daily's and the Trial's lumps; a rise is told)
       const kingXp = waveXp({ won, tier: army ? tierOfRun(run) : 0, boss: isBossRun(run), auto: !!this.auto, casts: (b.log ?? []).filter((x) => x.kind === 'spell').length, firstClear: !!this.pay?.firstClear })
         + (this.dailyPay?.chest ? DAILY_XP : 0) + (trialPay ? trialPay.tiers.length * TRIAL_TIER_XP : 0);
+      // (KING-FIRST 8: a rise is the king's moment, a plate in the ruler's face over the result, in place of a line)
+      const toldBefore = Math.max(1, this.meta.king?.told ?? 1);
       gainKingXp(this.meta, kingXp);
-      toastLines(tellKing(this.meta));
+      if (tellKing(this.meta).length) showKingMoment(levelMoment(toldBefore, kingLevel(this.meta)), settings().ruler);
       // (KING-FIRST 4: a king won by this clear is told)
       toastLines(settleKings(this.meta, settings().ruler).map((id) => {
         const r = rulerOf(id);

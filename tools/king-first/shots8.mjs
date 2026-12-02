@@ -1,6 +1,9 @@
 // KING-FIRST 8 shots and checks (docs/notes/king-first-8.md), the king's presence. For each upright size:
 //   field-<w>    the deploy: the king on the dais behind the heroes' rows,
-//   cast-<w>     the fight, a spell cast: the king plays the ruler's cast frames.
+//   cast-<w>     the fight, a spell cast: the king plays the ruler's cast frames,
+//   camp-<w>     the camp: the king's badge (the ruler's head, the level, the points to spend), a tap opening the King page,
+//   learn-<w>    the King page: a spell learnt for the first time, its moment (the ruler and the spell's emblem); learnt again, none,
+//   rise-<w>     a level-up's moment over the camp.
 //   node tools/king-first/shots8.mjs   (ROOT=out/web, OUT=docs/samples/king-first-8)
 import { mkdirSync } from 'node:fs';
 import { serve, launch } from '../calmap/lib.mjs';
@@ -78,6 +81,41 @@ for (const [w, h] of SIZES) {
   });
   check(cast.ok && /^cast:/.test(cast.shown), `cast-${w}: a spell cast, the king casts (${cast.ok}, ${cast.shown})`);
   await s.page.screenshot({ path: `${OUT}/cast-${w}.png` });
+  await s.ctx.close();
+}
+
+for (const [w, h] of SIZES) {
+  const s = await open(w, h, META());
+  await s.page.evaluate(() => window.__game.home.show('battle'));
+  await s.page.waitForTimeout(700);
+  const badge = await s.page.evaluate(() => {
+    const b = document.getElementById('hmKing');
+    const r = b.getBoundingClientRect();
+    const top = document.getElementById('hmTop');
+    return { face: !!b.querySelector('img.kbFace')?.complete, level: b.querySelector('.kbLevel')?.textContent, pts: b.querySelector('.kbPoints')?.textContent, has: b.classList.contains('kbHas'), label: b.getAttribute('aria-label'), inRow: r.top < 60 && r.bottom > 0, wide: top.scrollWidth > top.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth };
+  });
+  check(badge.face && badge.level === '11' && /^◆\d+$/.test(badge.pts) && badge.has, `camp-${w}: the badge, the ruler's head, level ${badge.level}, points ${badge.pts}`);
+  check(badge.inRow && !badge.wide, `camp-${w}: in the top row, nothing pushed off it`);
+  await s.page.screenshot({ path: `${OUT}/camp-${w}.png` });
+  await s.page.evaluate(() => document.getElementById('hmKing').click());
+  await s.page.waitForTimeout(700);
+  const page = await s.page.evaluate(() => ({ plate: !!document.querySelector('.kgPlate'), head: !!document.querySelector('.kgPlate img.kgHead') }));
+  check(page.plate && page.head, `camp-${w}: a tap opens the King page, the ruler's head on its plate`);
+  // (learn Rally: the moment; respec and learn it again: none)
+  await s.page.evaluate(() => document.querySelector('.kgNode[data-spell="rally"]').click());
+  await s.page.waitForTimeout(200);
+  await s.page.evaluate(() => [...document.querySelectorAll('.kgAct')].find((b) => b.textContent.startsWith('Learn')).click());
+  await s.page.waitForTimeout(650);
+  const learnt = await s.page.evaluate(() => ({ up: document.getElementById('kingMoment')?.getAttribute('aria-label'), emblem: !!document.querySelector('#kingMoment .kmBadge .spIcon'), shown: window.__game.meta.king.shown }));
+  check(/^Rally learnt/.test(learnt.up ?? '') && learnt.emblem && learnt.shown?.includes('rally'), `learn-${w}: the moment (${learnt.up})`);
+  await s.page.screenshot({ path: `${OUT}/learn-${w}.png` });
+  await s.page.evaluate(() => document.getElementById('kingMoment')?.click());
+  await s.page.waitForTimeout(600);
+  await s.page.evaluate(() => window.__kingMoment(10, 11));
+  await s.page.waitForTimeout(650);
+  const rise = await s.page.evaluate(() => ({ up: document.getElementById('kingMoment')?.getAttribute('aria-label'), badge: document.querySelector('#kingMoment .kmBadge')?.textContent }));
+  check(/^King level 11/.test(rise.up ?? '') && rise.badge === '11', `rise-${w}: the level-up's moment (${rise.up})`);
+  await s.page.screenshot({ path: `${OUT}/rise-${w}.png` });
   await s.ctx.close();
 }
 

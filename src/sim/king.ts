@@ -51,6 +51,8 @@ export interface KingRecord {
   /** KING-FIRST 7: the save is settled under the king quests (`kingsOwned.ts`): an army cleared from now on opens its king's quest, which wins
    *  the king; a save from before owns every king whose army it had cleared already. */
   quests?: true;
+  /** KING-FIRST 8: the spells whose learning has had its moment (the first time each is learnt; a respec and a learning again is quiet). */
+  shown?: string[];
 }
 
 export const kingOf = (m: Pick<Meta, 'king'>): KingRecord => m.king ?? { xp: 0 };
@@ -141,7 +143,7 @@ export function readKing(raw: unknown): KingRecord | undefined {
   const told = typeof r.told === 'number' && Number.isFinite(r.told) ? Math.max(1, Math.min(KING_CAP, Math.floor(r.told))) : undefined;
   const trees = readTrees(r.trees);
   const bonus = typeof r.bonus === 'number' && r.bonus > 0 ? Math.min(99, Math.floor(r.bonus)) : 0;
-  return { xp, ...(told ? { told } : {}), ...(trees ? { trees } : {}), ...(bonus ? { bonus } : {}), ...(typeof r.freeWeek === 'string' ? { freeWeek: r.freeWeek } : {}), ...(r.converted ? { converted: true as const } : {}), ...(Array.isArray(r.owned) ? { owned: [...new Set(r.owned.filter((x): x is string => typeof x === 'string' && x in SCHOOLS))] } : {}), ...(r.quests ? { quests: true as const } : {}) };
+  return { xp, ...(told ? { told } : {}), ...(trees ? { trees } : {}), ...(bonus ? { bonus } : {}), ...(typeof r.freeWeek === 'string' ? { freeWeek: r.freeWeek } : {}), ...(r.converted ? { converted: true as const } : {}), ...(Array.isArray(r.owned) ? { owned: [...new Set(r.owned.filter((x): x is string => typeof x === 'string' && x in SCHOOLS))] } : {}), ...(r.quests ? { quests: true as const } : {}), ...(Array.isArray(r.shown) ? { shown: [...new Set(r.shown.filter((x): x is string => typeof x === 'string'))].slice(0, 200) } : {}) };
 }
 
 /* -------------------------------------------------------------- an old save's due */

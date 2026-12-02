@@ -8,7 +8,10 @@
 import { nodeFrame, useKingFrames } from './kingFrames';
 import { menuNote, menuSection, menuWell } from './ornateMenu';
 import { spellIconHtml } from './spellIcons';
-import { rulerOf } from './rulerRules';
+import { rulerOf, type RulerId } from './rulerRules';
+import { RULER_HEADS } from './rulerHeads';
+import { showKingMoment } from './kingMoment';
+import { learnMoment } from './kingMomentRules';
 import type { Meta } from './sim/meta';
 import { kingProgress } from './sim/king';
 import {
@@ -18,7 +21,6 @@ import {
 import { schoolOf } from './sim/schools';
 import { TOWER_ROW } from './sim/spellSources';
 import { RIDERS, SPELLS, TREE_RANK_MAX, type SpellId } from './sim/spells';
-import { iconEl } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -74,7 +76,13 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     const p = kingProgress(m);
     const free = pointsFree(m, s.id);
     plate.replaceChildren();
-    const crest = iconEl('div', 'kgCrest', '♛');
+    // (KING-FIRST 8: the ruler's own head in the plate's arched window)
+    const crest = el('div', 'kgCrest');
+    const head = document.createElement('img');
+    head.className = 'kgHead';
+    head.alt = '';
+    head.src = RULER_HEADS[host.ruler() as RulerId] ?? RULER_HEADS.iron_stag;
+    crest.append(head);
     const words = el('div', 'kgWords');
     words.append(el('b', 'kgName', `${rulerOf(host.ruler()).name} · School of ${s.name}`));
     const bar = el('div', 'kgBar');
@@ -213,7 +221,13 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
       well.append(el('p', 'kgWellRider', `Enhancement: ${RIDERS[id]}${node?.e ? ' (taken)' : ''}`));
       if (!node) {
         const why = learnBlock(m, s.id, id);
-        acts.append(button('Learn · 1 point', why, () => learn(host.meta(), s.id, id), true));
+        acts.append(button('Learn · 1 point', why, () => {
+          if (!learn(host.meta(), s.id, id)) return false;
+          // (KING-FIRST 8: the first time a spell is learnt, the king's moment: the ruler and the spell's emblem)
+          const k = host.meta().king;
+          if (k) showKingMoment(learnMoment(k, id, sp.name), host.ruler() as RulerId);
+          return true;
+        }, true));
         if (why) acts.append(el('span', 'kgWhy', why));
       } else {
         acts.append(button('Rank up · 1', rankBlock(m, s.id, id), () => rankUp(host.meta(), s.id, id), true));
