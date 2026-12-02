@@ -13,7 +13,7 @@ import { serve, launch } from '../calmap/lib.mjs';
 const OUT = process.argv[2] ?? 'docs/samples/duel-show';
 mkdirSync(OUT, { recursive: true });
 mkdirSync('out/shots', { recursive: true });
-await esbuild.build({ entryPoints: ['tools/nemesis/saves4.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/nemsaves4.mjs', logLevel: 'error', loader: { '.png': 'empty' } });
+await esbuild.build({ entryPoints: ['tools/nemesis/saves4.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/nemsaves4.mjs', logLevel: 'error', loader: { '.png': 'empty', '.webp': 'empty' } });
 const S = await import('../../out/shots/nemsaves4.mjs');
 const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay'];
 const ALL = [[393, 852], [360, 780], [412, 915]];
@@ -40,7 +40,7 @@ async function open(w, h, motion = 'no-preference') {
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1 }));
     localStorage.setItem('legends.run', JSON.stringify(r));
-  }, [S.meta(), S.run(5), TIPS]);
+  }, [{ ...S.meta(), tutorials: S.seenTutorials() }, S.run(5), TIPS]);
   await page.goto('http://localhost:8139/');
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 60000 });
   await page.waitForTimeout(2000);
@@ -63,6 +63,9 @@ async function accept(page) {
   await page.evaluate(() => {
     const g = window.__game;
     g.app.ticker.stop();
+    // (DUEL-SHOTS-FIX: WAVE-DELAY's loop watcher would take the stopped ticker for a stalled loop and start it again, so the page's own
+    //  frames ran beside ours, the end's show among them, while the slow screenshots were taken: the clock is ours alone)
+    g.watchLoop = () => {};
     const seen = new Map();
     window.__step = (ms) => {
       for (let t = 0; t < ms; t += 16) {
