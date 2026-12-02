@@ -1,0 +1,363 @@
+// THUMB-HUD (docs/notes/thumb-hud.md): the king's spell button low in the fight's corner, in easy reach of a thumb, and the fan of spell
+// nodes that bursts out of it. The owner: "Reaching up across the screen to cast isn't a good method. Maybe it'll be a button to open
+// spells, with the spells shooting off of it into their own spell nodes that you click on to cast from there, or tap and drag out."
+//
+// Two ways to cast: tap the button, tap a node (a spell over the whole field casts at once; one that wants a tile waits for a tap on the
+// board); or press on the button and drag out over a node and on to the target in one motion, letting go there. The page does the casting
+// through the sim's own `castSpell`, as it always did; this file only draws the button and the nodes and reads the finger. The layout and
+// the gesture's rules are pure, in `spellFanRules.ts`.
+
+import { canAfford, cooldownLeft, costOf, MANA_MAX, SPELLS, type SpellId } from './sim/spells';
+import type { Battle } from './sim/battle';
+import { spellIconHtml } from './spellIcons';
+import { BUTTON, burstDelay, fanLayout, fanRelease, nodeUnder, type FanNode } from './spellFanRules';
+
+/** What the fan asks of the page. */
+export interface SpellFanHost {
+  /** The fight now. */
+  battle(): Battle;
+  /** The spells equipped, in their slots' order. */
+  spells(): readonly SpellId[];
+  /** The spell waiting for its tile now, if any. */
+  armed(): SpellId | null;
+  /** Choose a spell to wait for its tile, or none. */
+  arm(id: SpellId | null): void;
+  /** Cast a spell over the whole field (no tile): whether it went off. */
+  castAll(id: SpellId): boolean;
+  /** While a spell is dragged over the board: show the tiles it would hit with the finger at (x, y) (none when off the board). */
+  aim(id: SpellId, x: number, y: number): void;
+  /** Cast a spell on the tile under the finger at (x, y): whether it went off. */
+  castAt(id: SpellId, x: number, y: number): boolean;
+  /** Whether a finger at (x, y) is over the board (not the panel, nor the fan). */
+  overBoard(x: number, y: number): boolean;
+  /** Whether motion is reduced (no burst: the nodes simply appear). */
+  reduced(): boolean;
+  /** The fan opened or closed, or a spell was picked or put back: the page refreshes its hint and its marks. */
+  changed(): void;
+}
+
+/** A press that began on the button or on a node. */
+interface Press {
+  id: number;
+  x: number;
+  y: number;
+  moved: boolean;
+  /** Where it began: the button (`-1`) or a node's index. */
+  from: number;
+  /** The fan was open as the press began (a tap on the button then shuts it). */
+  wasOpen: boolean;
+  /** The spell picked on the way (passed over a node), dragged on toward the board. */
+  picked: SpellId | null;
+  /** The finger has carried the picked spell out onto the board: from then on the other nodes step back and no longer count. */
+  out: boolean;
+}
+
+export class SpellFan {
+  readonly root = document.createElement('div');
+  readonly button = document.createElement('button');
+  /** Where the Auto spells switch is shown while the fan is open. */
+  readonly autoHost = document.createElement('div');
+  /** One short line while a spell is picked: what to do next, and how to put it back. */
+  readonly hint = document.createElement('div');
+  private nodesEl = document.createElement('div');
+  private ghost = document.createElement('div');
+  private nodes: HTMLButtonElement[] = [];
+  private places: FanNode[] = [];
+  private ids: SpellId[] = [];
+  private press: Press | null = null;
+  private key = '';
+  /** Whether the fan is open now. */
+  open = false;
+
+  constructor(private host: SpellFanHost) {
+    this.root.id = 'spellFan';
+    this.button.id = 'spellBtn';
+    this.button.type = 'button';
+    this.button.setAttribute('aria-label', "King's spells");
+    this.button.setAttribute('aria-expanded', 'false');
+    this.button.innerHTML = '<i class="sfRing" aria-hidden="true"></i><i class="sfArt" aria-hidden="true"></i><b class="sfMana"></b><i class="sfX" aria-hidden="true"></i>';
+    this.nodesEl.className = 'sfNodes';
+    this.autoHost.className = 'sfAuto';
+    this.hint.id = 'spellHint';
+    this.ghost.className = 'sfGhost';
+    this.ghost.hidden = true;
+    this.root.append(this.button);
+    document.body.append(this.nodesEl, this.ghost);
+    this.nodesEl.append(this.autoHost);
+    this.button.addEventListener('pointerdown', (e) => this.down(e, -1));
+    // (a keyboard or a screen reader presses it as a click, with no pointer: open or shut)
+    this.button.addEventListener('click', (e) => {
+      if (e.detail === 0) this.toggle();
+    });
+    window.addEventListener('pointermove', (e) => this.move(e));
+    window.addEventListener('pointerup', (e) => this.up(e, true));
+    window.addEventListener('pointercancel', (e) => this.up(e, false));
+  }
+
+  /** Build the nodes for the spells equipped now (a new fight, or the spellbook changed); the fan shuts. */
+  build(): void {
+    const ids = [...this.host.spells()];
+    this.close();
+    this.ids = ids;
+    this.key = '';
+    for (const n of this.nodes) n.remove();
+    this.nodes = ids.map((id, i) => {
+      const sp = SPELLS[id];
+      const n = document.createElement('button');
+      n.type = 'button';
+      n.className = 'sfNode';
+      n.dataset.id = id;
+      n.title = `${sp.name} (${sp.cost} mana): ${sp.text}`;
+      n.setAttribute('aria-label', `${sp.name}, ${sp.cost} mana`);
+      n.innerHTML = `<i class="sfCool" aria-hidden="true"></i>${spellIconHtml(id)}<em class="sfCost">${sp.cost}</em><b class="sfName">${sp.name}</b>`;
+      n.addEventListener('pointerdown', (e) => this.down(e, i));
+      n.addEventListener('click', (e) => {
+        if (e.detail === 0) this.pickNode(i);
+      });
+      this.nodesEl.append(n);
+      return n;
+    });
+    this.root.hidden = ids.length === 0;
+    document.body.classList.toggle('spellFanOn', ids.length > 0);
+  }
+
+  /** Open the fan: the nodes burst out of the button along their arc. */
+  show(): void {
+    if (this.open || !this.ids.length) return;
+    this.open = true;
+    this.lay();
+    const reduced = this.host.reduced();
+    this.nodesEl.classList.toggle('still', reduced);
+    this.nodes.forEach((n, i) => n.style.setProperty('--delay', `${burstDelay(i, reduced)}ms`));
+    document.body.classList.add('spellFanOpen');
+    this.button.setAttribute('aria-expanded', 'true');
+    // (the nodes start at the button and fly out: set where they start, then let them go a frame later)
+    this.nodesEl.classList.remove('out');
+    this.nodesEl.hidden = false;
+    void this.nodesEl.offsetWidth;
+    this.nodesEl.classList.add('out');
+    this.host.changed();
+  }
+
+  /** Shut the fan (and put back any spell waiting for its tile). */
+  close(): void {
+    if (!this.open && !this.press) return;
+    this.open = false;
+    this.press = null;
+    this.ghost.hidden = true;
+    this.nodesEl.classList.remove('out');
+    this.nodesEl.hidden = true;
+    document.body.classList.remove('spellFanOpen');
+    this.button.setAttribute('aria-expanded', 'false');
+    if (this.host.armed()) this.host.arm(null);
+    this.host.changed();
+  }
+
+  toggle(): void {
+    if (this.open) this.close();
+    else this.show();
+  }
+
+  /** Whether the fight should be paced for aiming: the fan open, or a spell being dragged. */
+  get aiming(): boolean {
+    return this.open || !!this.press?.picked;
+  }
+
+  /** Whether a press on the fan is under way (the page leaves the board's own drag alone). */
+  get pressing(): boolean {
+    return !!this.press;
+  }
+
+  /** Whether the point (x, y) is on the button or a node that counts now (a cancel, not the board). */
+  over(x: number, y: number): boolean {
+    const r = this.button.getBoundingClientRect();
+    if (x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6) return true;
+    return this.open && this.nodeAt(x, y) >= 0;
+  }
+
+  /** Whether the other nodes have stepped back: a spell waits for its tile (chosen by a tap, or carried out onto the board by a drag). While
+   *  a drag is still among the nodes, every node counts, so the finger can slide from one to another. */
+  private get stepped(): boolean {
+    return !!this.host.armed() && (!this.press || this.press.out);
+  }
+
+  /** The node under (x, y) that counts now (only the chosen one once the others have stepped back; none once a drag has carried its
+   *  spell out onto the board: the node rides with the finger, and the board under the fan can be aimed at), or -1. */
+  private nodeAt(x: number, y: number): number {
+    if (this.press?.out) return -1;
+    const at = nodeUnder(this.places, x, y);
+    if (at < 0 || !this.stepped) return at;
+    return this.ids[at] === this.host.armed() ? at : -1;
+  }
+
+  /** Each frame of a fight: the button's mana ring and number, its ready glow, and each node's cost, cooldown and whether it can be paid.
+   *  Written only when something changed. */
+  refresh(): void {
+    const b = this.host.battle();
+    const armed = this.host.armed();
+    const mana = Math.floor(b.spells.mana);
+    const ready = b.phase === 'fight' && this.ids.some((id) => canAfford(b, id));
+    const cools = this.ids.map((id) => Math.round((cooldownLeft(b, id) / SPELLS[id].cooldownMs) * 50) / 50);
+    const pays = this.ids.map((id) => canAfford(b, id));
+    const costs = this.ids.map((id) => costOf(b, id));
+    const stepped = this.stepped;
+    const key = `${mana}|${ready}|${armed}|${stepped}|${!!this.press?.out}|${this.open}|${cools.join()}|${pays.join()}|${costs.join()}|${Math.round((b.spells.mana / MANA_MAX) * 40)}`;
+    if (key === this.key) return;
+    this.key = key;
+    this.button.style.setProperty('--mana', String(Math.min(1, b.spells.mana / MANA_MAX)));
+    const word = String(mana);
+    const m = this.button.querySelector('.sfMana')!;
+    if (m.textContent !== word) m.textContent = word;
+    this.button.classList.toggle('ready', ready && !this.open);
+    this.button.classList.toggle('aiming', !!armed);
+    this.button.classList.toggle('opened', this.open);
+    this.button.title = armed ? `${SPELLS[armed].name}: tap here to put it back` : `King's spells · ${mana}/${MANA_MAX} mana${ready ? ' · a spell is ready' : ''}`;
+    this.nodesEl.classList.toggle('aiming', stepped);
+    this.nodesEl.classList.toggle('carried', !!this.press?.out);
+    this.nodes.forEach((n, i) => {
+      n.classList.toggle('dim', !pays[i] && armed !== this.ids[i]);
+      n.classList.toggle('armed', armed === this.ids[i]);
+      n.style.setProperty('--cd', String(cools[i]));
+      const c = n.querySelector('.sfCost')!;
+      if (c.textContent !== String(costs[i])) c.textContent = String(costs[i]);
+    });
+  }
+
+  /* ---------------------------------------------------------- the finger */
+
+  private down(e: PointerEvent, from: number): void {
+    const b = this.host.battle();
+    if (b.phase !== 'fight' || this.press) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const wasOpen = this.open;
+    // (a press on the button opens the fan at once, so the finger can carry straight on to a node)
+    if (from < 0) this.show();
+    this.press = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, from, wasOpen, picked: null, out: false };
+  }
+
+  private move(e: PointerEvent): void {
+    const p = this.press;
+    if (!p || e.pointerId !== p.id) return;
+    if (!p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 8) return;
+    p.moved = true;
+    const b = this.host.battle();
+    if (b.phase !== 'fight') return this.close();
+    // (over a node it can pay for, that spell is picked; it stays picked as the finger carries on to the board)
+    const at = this.nodeAt(e.clientX, e.clientY);
+    const id = at >= 0 ? this.ids[at] : p.from >= 0 && !p.picked ? this.ids[p.from] : null;
+    if (id && id !== p.picked && canAfford(b, id)) {
+      p.picked = id;
+      this.host.arm(SPELLS[id].target === 'all' ? null : id);
+      this.nodes.forEach((n, i) => n.classList.toggle('hot', this.ids[i] === id));
+      this.ghost.innerHTML = spellIconHtml(id);
+    }
+    if (!p.picked) return;
+    // (on the board the spell's icon rides over the finger and the tiles it would hit show; over the fan it waits)
+    const board = SPELLS[p.picked].target !== 'all' && at < 0 && !this.over(e.clientX, e.clientY) && this.host.overBoard(e.clientX, e.clientY);
+    // (out on the board, clear of every node: the others step back, and the board under them can be aimed at)
+    if (board && !p.out && nodeUnder(this.places, e.clientX, e.clientY) < 0) {
+      p.out = true;
+      this.key = '';
+      this.refresh();
+    }
+    this.ghost.hidden = !board;
+    if (board) {
+      this.ghost.style.left = `${e.clientX}px`;
+      this.ghost.style.top = `${e.clientY - 40}px`;
+    }
+    this.host.aim(p.picked, board ? e.clientX : -1, board ? e.clientY : -1);
+  }
+
+  private up(e: PointerEvent, ok: boolean): void {
+    const p = this.press;
+    if (!p || e.pointerId !== p.id) return;
+    this.ghost.hidden = true;
+    for (const n of this.nodes) n.classList.remove('hot');
+    // (the press is read as it stood (a spell carried out onto the board counts no node under the finger) until what to do is settled)
+    const over = (): void => {
+      this.press = null;
+      this.nodesEl.classList.remove('carried');
+    };
+    if (!ok) {
+      over();
+      if (p.picked) this.host.arm(null);
+      return this.host.changed();
+    }
+    // (a tap on a node: the same as letting go on it)
+    if (!p.moved && p.from >= 0) {
+      over();
+      return this.pickNode(p.from);
+    }
+    const at = this.nodeAt(e.clientX, e.clientY);
+    const id = at >= 0 ? this.ids[at] : p.picked;
+    const what = fanRelease({
+      moved: p.moved,
+      overNode: at >= 0,
+      nodeNeedsTarget: at >= 0 && SPELLS[this.ids[at]].target !== 'all',
+      picked: !!p.picked,
+      overBoard: !this.over(e.clientX, e.clientY) && this.host.overBoard(e.clientX, e.clientY),
+    });
+    if (what === 'cast' && id) {
+      const done = SPELLS[id].target === 'all' ? this.host.castAll(id) : this.host.castAt(id, e.clientX, e.clientY);
+      over();
+      if (done) return this.close();
+      this.host.arm(null);
+      return this.host.changed();
+    }
+    over();
+    if (what === 'toggle') {
+      // (the press opened a shut fan: it stays open; a tap on an open one shuts it, putting back a spell waiting for its tile)
+      if (p.wasOpen) this.close();
+      return;
+    }
+    if (what === 'arm' && at >= 0) return this.pickNode(at, true);
+    if (what === 'cancel') this.host.arm(null);
+    this.host.changed();
+  }
+
+  /** A node tapped (or let go on): a spell over the whole field casts at once; one that wants a tile waits for a tap on the board (the same
+   *  node again puts it back). One that cannot be paid for does nothing. `fresh`: picked by a drag, so never put back. */
+  private pickNode(i: number, fresh = false): void {
+    const id = this.ids[i];
+    const b = this.host.battle();
+    if (!id || b.phase !== 'fight') return;
+    if (this.host.armed() === id && !fresh) {
+      this.host.arm(null);
+      return this.host.changed();
+    }
+    if (!canAfford(b, id)) return;
+    if (SPELLS[id].target === 'all') {
+      if (this.host.castAll(id)) this.close();
+      return;
+    }
+    this.host.arm(id);
+    this.host.changed();
+  }
+
+  /** Place the nodes and the Auto switch round the button as it stands now. */
+  private lay(): void {
+    const r = this.button.getBoundingClientRect();
+    if (!r.width) return;
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const side = cx > innerWidth / 2 ? 'right' : 'left';
+    const { nodes, auto } = fanLayout(this.ids.length, cx, cy, innerWidth, innerHeight, side);
+    this.places = nodes;
+    this.nodes.forEach((n, i) => {
+      const p = nodes[i];
+      n.style.left = `${p.x}px`;
+      n.style.top = `${p.y}px`;
+      // (where it flies from: the button's middle)
+      n.style.setProperty('--fx', `${cx - p.x}px`);
+      n.style.setProperty('--fy', `${cy - p.y}px`);
+    });
+    this.autoHost.style.left = `${auto.x}px`;
+    this.autoHost.style.top = `${auto.y}px`;
+    this.autoHost.style.setProperty('--fx', `${cx - auto.x - auto.w / 2}px`);
+    this.autoHost.style.setProperty('--fy', `${cy - auto.y - auto.h / 2}px`);
+    this.nodesEl.style.setProperty('--bx', `${cx}px`);
+    this.nodesEl.style.setProperty('--by', `${cy}px`);
+    this.nodesEl.style.setProperty('--bs', `${BUTTON}px`);
+  }
+}

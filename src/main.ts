@@ -36,7 +36,6 @@ import { comebackTips, type ComebackGo } from './sim/comeback';
 import { ARMIES, armyById, armyIndex, armyXpShare, bossOf, armyUnlocked, landsOf, settleWave, waveFoes, type ArmyPay } from './sim/armies';
 import { drawRunStars } from './armiesView';
 import { modeOpen } from './sim/modeUnlock';
-import { spellIconHtml } from './spellIcons';
 import { settleArmyRun, type StarResult } from './sim/armyStars';
 import { settleArmyOres, type ArmyOres } from './sim/awakenMats';
 import { settleArmyDrop, type DropPaid } from './sim/armyDrops';
@@ -90,7 +89,7 @@ import { autoDeploy, autoRound, gearCount, pickSquad } from './sim/autoplay';
 import { autoMergeOpen, autoPlaceOpen, FEATURES, featuresToTell, markTold } from './sim/featureUnlocks';
 import { spellSlots, tellSlots } from './sim/spellSlots';
 import { autoMerge, canMerge, merge, mergeMatches, mergeReady, type Merged } from './sim/merge';
-import { bodyBox, CARD_PAD, mergeDropTarget, type DropBody } from './mergeDropRules';
+import { bodyBox, CARD_PAD, HOLD_LIFT, mergeDropTarget, mergePreview, snapTarget, type DropBody } from './mergeDropRules';
 import { flickToBench, inReturnZone, pushTrail, type DragPoint } from './benchDrop';
 import { canSwapTwin, fieldTwin, swapTwin } from './sim/oneEach';
 import { farewellOf, guestBoost, guestLevel, guestOf, guestOwned, splitGuestXp } from './sim/guest';
@@ -175,7 +174,7 @@ import { momentSpeed, noteSeen, seenOf } from './ultShowRules';
 import { anyUltimate, ultFull } from './sim/heroKits';
 import { armiesFocusAfterClear } from './screenRules';
 import { startAwake } from './render/awake';
-import { canAfford, castSpell, cooldownLeft, MANA_MAX, manaText, SPELLS, type SpellId } from './sim/spells';
+import { canAfford, castSpell, MANA_MAX, manaText, SPELLS, type SpellId } from './sim/spells';
 import { autoSpellsFor, spellAutoSaved } from './sim/autoCast';
 import { autoHolds, holdLines, type AutoHold } from './sim/autoHold';
 import { bindSpellbook } from './spellbook';
@@ -251,6 +250,8 @@ import { LOADING_TIPS, RECAP_LOSS, RECAP_WIN, RESULT_LOSS, RESULT_WIN } from './
 import { hideQuip, reclearQuip, showQuip, type Anchor } from './quipView';
 import { fightToastTop, HORN_CORNER } from './hudClear';
 import { laySpellRow, spellRowPieces, watchSpellRow } from './spellRow';
+import { SpellFan } from './spellFan';
+import { aimRate } from './spellFanRules';
 import type { LuckyBleatEffect } from './render/duchessRules';
 import { bleatCabbage, bleatStartle } from './sim/duchessBleat';
 import heartUrl from './art/ui/combat-heart.png';
@@ -320,6 +321,10 @@ const CARD_READ_MAX_MS = 5000;
 
 /** The spells that hurt foes (their 3x3 shows red). */
 const HURTING = new Set<SpellId>(['meteor', 'smite', 'chain', 'poison', 'frost']);
+/** THUMB-HUD: a held hero is drawn this much larger than it stands, as if lifted. */
+const HELD_SCALE = 1.1;
+/** A spell dragged onto the board aims at the tile this far over the finger, so the finger does not hide it. */
+const SPELL_LIFT = 24;
 
 // (the loading screen's tip: one of the jokes, while the page gets ready)
 const loadTip = document.querySelector('.ldTip');
@@ -351,6 +356,8 @@ interface Drag {
   pan?: { cx: number; cy: number };
   /** The finger's last moments, for the flick back to the bench (BENCH-TITLES). */
   trail?: DragPoint[];
+  /** THUMB-HUD: the match the held hero is snapped to now (a roster id), kept from move to move so it does not flicker on the edge. */
+  snap?: number | null;
 }
 
 class Game {
@@ -447,11 +454,13 @@ class Game {
   private scale = 1;
   /** The spell card chosen, waiting for a tile (armed by a tap, or held in a drag). */
   private spell: SpellId | null = null;
-  /** A spell card pressed and maybe being dragged onto the grid: let go over the grid to cast, over the panel to cancel. */
-  private spellDrag: { id: SpellId; x: number; y: number; moved: boolean } | null = null;
+  /** THUMB-HUD: the king's spell button low in the corner and its fan of nodes (it took the place of the orbs under the top bar). */
+  private fan!: SpellFan;
+  /** THUMB-HUD: the fight's pace while the fan is open or a spell is aimed (1 otherwise): the renderer's clock only. */
+  private aimPace = 1;
+  /** THUMB-HUD: when the last drag that moved was let go (a card's Merge button ignores the click that ends one). */
+  private draggedAt = 0;
   /** A drag just ended on the card it began on: the click that follows is not a tap. */
-  private spellDragged = false;
-  private spellGhost = document.createElement('div');
   /** The fight's numbers for each hero, tallied as the ticks come in. */
   private stats: FightStats = [];
   /** The Nemesis War's tally of the fight going (`nemesisLog.ts`), and what the last settled fight meant for the War. */
@@ -2013,7 +2022,9 @@ class Game {
     } else if (b.phase === 'fight') {
       // (a boss's fall slows the fight for a beat: `timeScale`)
       // (ULT-SHOW: an ultimate's full moment and an Eidolon's full call run at x1 whatever the speed; the short versions keep it)
-      this.acc += Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current || this.eid.long) * this.ultm.queue.rate * this.fx.timeScale();
+      // (THUMB-HUD: a little slower while the spell fan is open or a spell is aimed, eased in and out; the renderer's clock only)
+      this.aimPace = aimRate(this.aimPace, this.fan.aiming || !!this.spell, Math.min(dt, 250));
+      this.acc += Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current || this.eid.long) * this.ultm.queue.rate * this.fx.timeScale() * this.aimPace;
       // (EIDOLONS: the strike's one tick, let through on the cinematic's first blow)
       if (this.eid.wantsTick) this.acc = Math.max(this.acc, TICK_MS);
       this.setAutoOn(b);
@@ -2078,7 +2089,7 @@ class Game {
       if (b.units.length !== this.sprites.size) this.hud.build(b);
       this.hud.refresh(b);
       // (BATTLE-POLISH: at x1 while an ultimate's full moment plays, and slowed through its slow beat)
-      this.fx.step(Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current) * this.ultm.queue.rate);
+      this.fx.step(Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current) * this.ultm.queue.rate * this.aimPace);
       // (written when it changes: once a second, not once a frame)
       const clockNow = clock(b.t);
       if (clockNow !== this.clockShown) $('clock').textContent = this.clockShown = clockNow;
@@ -3046,8 +3057,9 @@ class Game {
       },
       awaken: (kind) => awakenedOf(this.meta, kind),
     });
-    // (the Auto switch stands at the right end of the spell orbs' row)
+    // (the Auto switch stands at the right end of the spell row; THUMB-HUD: Auto spells has moved beside the spell button, shown with its fan)
     $('hudSpells').append(this.hud.autosEl);
+    this.setUpFan();
     // (the party's tactic: the button under Auto in the fight, which cycles the tactic mid-fight, and the prep screen's Formation button;
     // docs/notes/tactics.md, docs/notes/tactics-overview.md)
     this.tactics = new TacticsView({
@@ -3131,12 +3143,6 @@ class Game {
       },
       { passive: false },
     );
-    this.spellGhost.id = 'spellGhost';
-    this.spellGhost.hidden = true;
-    document.body.append(this.spellGhost);
-    window.addEventListener('pointermove', (e) => this.spellMove(e));
-    window.addEventListener('pointerup', (e) => this.spellRelease(e, true));
-    window.addEventListener('pointercancel', (e) => this.spellRelease(e, false));
     setup();
     startAwake();
     bindMute($('mute'));
@@ -3333,7 +3339,7 @@ class Game {
   }
 
   /** Where the first hero waiting on the bench could be dropped: the free tile of the heroes' rows nearest their middle that will take it,
-   *  as a point on the page where a finger lets go (a drop lands on the tile a little above the finger: `tileAtScreen(x, y - 24)`). */
+   *  as a point on the page where a finger lets go (a drop lands on the tile under the held hero's feet, over the finger: `tileAtScreen(x, y - HOLD_LIFT)`). */
   private coachSpot(): CoachBox | null {
     const b = this.b;
     if (b.phase !== 'deploy') return null;
@@ -4302,14 +4308,17 @@ class Game {
       $('recycleZone').hidden = false;
       $('bench').querySelector(`[data-id="${d.id}"]`)?.classList.add('dragging');
     }
-    // (the hero is held a little over the finger, so it can be seen)
+    // (THUMB-HUD: the hero is held lifted over the finger, a little larger, so neither the finger nor the hand hides it)
     const held = heroOf(this.run, Number(d.id))!;
     this.ghost.texture = framesOf(lookSheet(held.kind, heroRank(this.meta, held.kind), held.grade), 'idle')[0];
-    this.ghost.scale.set(this.scale * this.defOf(d.id).scale);
-    this.ghost.position.set(e.clientX - colLeft(), e.clientY - 24);
+    this.ghost.scale.set(this.scale * this.defOf(d.id).scale * HELD_SCALE);
+    this.ghost.position.set(e.clientX - colLeft(), e.clientY - HOLD_LIFT);
     this.ghost.visible = true;
-    // (the cards it can merge with glow, the one under the finger the brightest)
-    const onto = this.mergeTargetAt(d.id, e.clientX, e.clientY);
+    // (the cards it can merge with glow, the one under the finger the brightest; on the board the held hero snaps to a match within a
+    // generous reach, and stays on it a little past that)
+    const onto = this.mergeTargetAt(d.id, e.clientX, e.clientY, d.snap ?? null);
+    d.snap = onto;
+    this.snapGhost(onto);
     for (const c of $('bench').children as HTMLCollectionOf<HTMLElement>) {
       c.classList.toggle('mergeCan', canMerge(this.run, Number(d.id), Number(c.dataset.id)));
       c.classList.toggle('mergeHot', onto !== null && c.dataset.id === String(onto));
@@ -4320,7 +4329,7 @@ class Game {
     this.markReturn(d.id, onto === null && !sell && overReturn(e.clientX, e.clientY));
     // (EASY-MERGE: over a match's body the lit tile is the match's own, not the one under the finger, so the board shows the drop merges)
     const ontoUnit = onto !== null ? this.b.units.find((u) => u.side === 'hero' && u.tag === onto) : undefined;
-    this.hover = sell ? null : ontoUnit ? [ontoUnit.u, ontoUnit.v] : this.tileAtScreen(e.clientX, e.clientY - 24);
+    this.hover = sell ? null : ontoUnit ? [ontoUnit.u, ontoUnit.v] : this.tileAtScreen(e.clientX, e.clientY - HOLD_LIFT);
     this.litMerges(d.id, onto, e.clientX, e.clientY);
     this.markTiles();
   }
@@ -4336,7 +4345,14 @@ class Game {
         coach.event('spell');
         this.glanceAt(this.spell, ...to);
         this.spell = null;
+        // (THUMB-HUD: cast, the fan shuts)
+        this.fan.close();
       }
+      return this.endDrag();
+    }
+    // (THUMB-HUD: a tap on the board with the fan open and no spell chosen shuts it)
+    if (this.b.phase === 'fight' && this.fan.open && !d.moved && (e.target as HTMLElement) === this.app.canvas) {
+      this.fan.close();
       return this.endDrag();
     }
     // (HERO-LIVE-STATS: a tap on the board mid-fight picks the hero under it for the stats panel; the same hero again, or anywhere else,
@@ -4348,8 +4364,8 @@ class Game {
     if (this.b.phase !== 'deploy' || (d.pan && d.moved)) return this.endDrag();
     if (d.moved && d.id) {
       // dropped: on a tile of the heroes' rows, or back on the bench
-      const tile = this.tileAtScreen(e.clientX, e.clientY - 24);
-      const onto = this.mergeTargetAt(d.id, e.clientX, e.clientY);
+      const tile = this.tileAtScreen(e.clientX, e.clientY - HOLD_LIFT);
+      const onto = this.mergeTargetAt(d.id, e.clientX, e.clientY, d.snap ?? null);
       if (onto !== null) this.mergeHeroes(Number(d.id), onto);
       else if (!d.fromBoard && overRecycle(e.clientX, e.clientY)) this.recycleDropped(d.id);
       // (BENCH-TITLES: a hero on the board let go anywhere over the bench's wide area, or flicked down toward it, goes back)
@@ -4371,6 +4387,10 @@ class Game {
       if (d.id && d.id === this.chosen) {
         this.takeBack(d.id);
         this.chosen = null;
+      } else if (this.chosen && this.mergeTargetAt(this.chosen, e.clientX, e.clientY, null, true) !== null) {
+        // (THUMB-HUD: a chosen hero, then a tap on or near its lit match's body (not only its tile), merges them)
+        this.mergeHeroes(Number(this.chosen), this.mergeTargetAt(this.chosen, e.clientX, e.clientY, null, true)!);
+        this.chosen = null;
       } else if (this.chosen && there?.tag !== undefined && canMerge(this.run, Number(this.chosen), there.tag)) {
         // (a chosen hero tapped onto its match on the board merges into it)
         this.mergeHeroes(Number(this.chosen), there.tag);
@@ -4386,6 +4406,7 @@ class Game {
   }
 
   private endDrag(): void {
+    if (this.drag?.moved) this.draggedAt = performance.now();
     this.drag = null;
     $('recycleZone').hidden = true;
     $('recycleZone').classList.remove('hot');
@@ -4396,6 +4417,50 @@ class Game {
     this.ghost.visible = false;
     this.refresh();
     this.markTiles();
+  }
+
+  /** THUMB-HUD: the Merge button on a bench card whose hero has a match ready (it took the place of the ⇧ badge): a tap merges the pair as
+   *  Auto merge would (the fielded one, or the older, is the one that stays), no drag needed. */
+  private mergeButton(id: number): HTMLElement {
+    const btn = document.createElement('button');
+    btn.className = 'mergeMark mergeBtn';
+    btn.type = 'button';
+    btn.innerHTML = '<i aria-hidden="true"></i><span>Merge</span>';
+    btn.title = 'A match is ready: tap to merge the two (or drag one onto the other)';
+    btn.setAttribute('aria-label', 'Merge with its match');
+    // (a press on it still picks the card up, so a drag from the card's middle works as ever; only a tap that did not move merges)
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.b.phase !== 'deploy' || this.auto || performance.now() - this.draggedAt < 400) return;
+      const pair = mergeReady(this.run).find((p) => p.includes(id));
+      if (!pair) return;
+      this.chosen = null;
+      this.mergeHeroes(pair[0], pair[1]);
+      this.lightChosen();
+    });
+    return btn;
+  }
+
+  /** THUMB-HUD: tap to merge. While a hero is chosen between waves (a tap on its card or on it on the board), its matches light as they
+   *  do while it is held (the board's pulse, the cards' gold), so a tap on one merges them; with none chosen they go out. */
+  private lightChosen(): void {
+    // (a hero held lights its own matches: `litMerges` from the drag)
+    if (this.drag) return;
+    const id = this.b.phase === 'deploy' ? this.chosen : null;
+    this.litMerges(id, null, 0, 0);
+    for (const c of $('bench').children as HTMLCollectionOf<HTMLElement>) c.classList.toggle('mergeCan', id !== null && canMerge(this.run, Number(id), Number(c.dataset.id)));
+  }
+
+  /** THUMB-HUD: the held hero snapped to its match `onto` on the board is drawn standing over it, as the two will merge; else it is held
+   *  over the finger. */
+  private snapGhost(onto: number | null): void {
+    const u = onto !== null ? this.b.units.find((x) => x.side === 'hero' && x.tag === onto && x.alive) : undefined;
+    const s = u && this.sprites.get(u.id);
+    if (!s) return void (this.ghost.alpha = 0.85);
+    const k = this.world.scale.x;
+    // (a little up and to the side of the match's feet, so both are seen; the canvas's own px)
+    this.ghost.position.set(this.world.x + s.x * k + 10 * k, this.world.y + s.y * k - 8 * k);
+    this.ghost.alpha = 0.95;
   }
 
   /** EASY-MERGE: while hero `id` is held, every match on the board wears a gold outline, the one a drop would merge into (`onto`) the
@@ -4411,9 +4476,16 @@ class Game {
     if (!tag) return;
     tag.hidden = onto === null;
     if (onto === null) return;
-    // (over the held hero, which is drawn above the finger, so neither the finger nor the hero hides it; kept on the screen)
-    const top = y - 24 - Math.max(30, this.ghost.height) - 8;
-    tag.style.left = `${Math.max(48, Math.min(innerWidth - 48, x))}px`;
+    // (THUMB-HUD: what the two make, the grade the match rises to; over the held hero, which is drawn over the match it is snapped to, or
+    // over the finger; kept on the screen)
+    const words = mergePreview(heroOf(this.run, onto)?.grade ?? 1);
+    if (tag.textContent !== words) tag.textContent = words;
+    const unit = this.b.units.find((u) => u.side === 'hero' && u.tag === onto && u.alive);
+    const sp = unit && this.sprites.get(unit.id);
+    const k = this.world.scale.x;
+    const at = sp ? { x: colLeft() + this.world.x + sp.x * k, y: this.world.y + sp.y * k - 8 * k } : { x, y: y - HOLD_LIFT };
+    const top = at.y - Math.max(30, this.ghost.height) - 8;
+    tag.style.left = `${Math.max(56, Math.min(innerWidth - 56, at.x))}px`;
     tag.style.top = `${Math.max(4, top)}px`;
   }
 
@@ -4437,7 +4509,7 @@ class Game {
   /** The hero a dragged hero `id` would merge into if let go at (x, y): a matching card on the bench under the finger or a few px from it,
    *  or a matching hero on the board whose drawn body the finger (or the held hero's feet over it) is over, padded so a drop a little off
    *  still merges (MERGE-TWO, EASY-MERGE: `mergeDropRules.ts`). The nearest match wins. Null when there is none. */
-  private mergeTargetAt(id: string, x: number, y: number): number | null {
+  private mergeTargetAt(id: string, x: number, y: number, prev: number | null = null, tap = false): number | null {
     const want = Number(id);
     const cards: DropBody[] = [];
     for (const c of $('bench').querySelectorAll<HTMLElement>('.card')) {
@@ -4459,7 +4531,9 @@ class Game {
       const box = bodyBox(colLeft() + this.world.x + s.x * k, this.world.y + s.y * k, s.tall, 32 * Math.max(1, u.size ?? 1), k);
       bodies.push({ id: u.tag, box, match: canMerge(this.run, want, u.tag) });
     }
-    return mergeDropTarget(bodies, [{ x, y }, { x, y: y - 24 }]);
+    // (THUMB-HUD: the finger and the lifted hero's feet; a generous reach, and the match held a move ago kept a little past it)
+    // (a tap has no hero held over the finger: the finger alone)
+    return snapTarget(bodies, tap ? [{ x, y }] : [{ x, y }, { x, y: y - HOLD_LIFT }], prev);
   }
 
   /** Merge hero `aId` into hero `bId` by hand (dragged or tapped onto it, between waves only). */
@@ -4785,7 +4859,7 @@ class Game {
       // (ARMY-WEAKNESS: an arrow on the hero that hits the army's weakness (up) or its resistance (down))
       const arrow = arrowOf(this.run.mode?.kind === 'army' ? this.run.mode.army : undefined, h.kind);
       if (arrow) card.append(Object.assign(document.createElement('span'), { className: `matchMark ${arrow === '▲' ? 'up' : 'down'}`, textContent: arrow, title: arrow === '▲' ? `${heroName(h.kind)} hits this army's weakness` : `This army resists ${heroName(h.kind)}` }));
-      if (ready.has(h.id)) card.append(Object.assign(document.createElement('span'), { className: 'mergeMark', textContent: '⇧', title: 'A match is ready: drag one onto the other to merge' }));
+      if (ready.has(h.id)) card.append(this.mergeButton(h.id));
       // (the last hero cannot be recycled)
       if (castHero) card.append(Object.assign(document.createElement('span'), { className: 'questLock', title: `${heroName(h.kind)} must fight in this quest`, innerHTML: QUEST_LOCK }));
       // (GUEST-HERO: a guest wears a GUEST badge, and is not the party's to recycle)
@@ -4896,92 +4970,62 @@ class Game {
 
   /* -------------------------------------------------------------- the king's spells */
 
-  /** The spell bar: a card for each spell equipped in the spellbook. */
+  /** THUMB-HUD: the spell button's nodes, one for each spell equipped in the spellbook (the fan shuts). */
   private buildSpells(): void {
-    const cards = $('spellCards');
-    cards.replaceChildren();
-    for (const id of castList(this.meta.spellbook)) {
-      const sp = SPELLS[id];
-      const card = document.createElement('button');
-      card.className = 'spell';
-      card.dataset.id = id;
-      // (the orb shows its cost in a badge: BATTLE-HUD)
-      card.dataset.cost = String(sp.cost);
-      card.title = `${sp.name} (${sp.cost} mana): ${sp.text}`;
-      card.setAttribute('aria-label', `${sp.name}, ${sp.cost} mana`);
-      card.innerHTML = `${spellIconHtml(id)}<b>${sp.name}</b><em>${sp.cost} mana</em><span class="cool"></span>`;
-      // (press and drag onto the grid to cast: the tiles it would hit show as the finger moves; a tap arms it as before)
-      card.addEventListener('pointerdown', (e) => {
-        if (this.b.phase !== 'fight' || sp.target === 'all' || !canAfford(this.b, id)) return;
-        this.spellDrag = { id, x: e.clientX, y: e.clientY, moved: false };
-      });
-      card.addEventListener('click', () => {
-        if (this.spellDragged) return void (this.spellDragged = false);
-        if (this.b.phase !== 'fight') return;
-        // (a spell that goes everywhere needs no tile: it is cast at once)
-        if (sp.target === 'all' && castSpell(this.b, id, 0, 0)) coach.event('spell');
-        else this.spell = this.spell === id ? null : canAfford(this.b, id) ? id : this.spell;
+    this.fan.build();
+  }
+
+  /** THUMB-HUD: the king's spell button on the panel's top edge at the left (the board's bottom-left corner, the War Horn's mirror), its
+   *  fan, and the Auto spells switch beside it while the fan is open. The casting is the sim's own, as before. */
+  private setUpFan(): void {
+    this.fan = new SpellFan({
+      battle: () => this.b,
+      spells: () => castList(this.meta.spellbook),
+      armed: () => this.spell,
+      arm: (id) => {
+        this.spell = id;
         this.hover = null;
+      },
+      castAll: (id) => {
+        const done = castSpell(this.b, id, 0, 0);
+        if (done) coach.event('spell');
+        return done;
+      },
+      aim: (id, x, y) => {
+        const at = x < 0 ? null : this.spellTile(x, y);
+        // (the 3x3 shown is where the soft snap will put it: KING-SPELLS batch 1)
+        this.hover = at && snapSpell(this.b, id, ...at);
+        this.markTiles();
+        this.refreshSpells();
+      },
+      castAt: (id, x, y) => {
+        const tile = this.spellTile(x, y);
+        const to = tile && this.b.phase === 'fight' ? snapSpell(this.b, id, ...tile) : null;
+        if (!to || !castSpell(this.b, id, ...to)) return false;
+        coach.event('spell');
+        this.glanceAt(id, ...to);
+        this.spell = null;
+        this.hover = null;
+        return true;
+      },
+      overBoard: (x, y) => !!this.spellTile(x, y),
+      reduced: () => reducedMotion(),
+      changed: () => {
         this.refreshSpells();
         this.markTiles();
-      });
-      cards.append(card);
-    }
+      },
+    });
+    $('panel').append(this.fan.root);
+    this.fan.root.append(this.fan.hint);
+    this.fan.autoHost.append(this.hud.spellAutoEl);
+    registerCamCover('#spellFan');
   }
 
-  /** The tile a spell dragged to (x, y) would land on: the finger is over the grid (not the panel, nor back on the orbs' row: a cancel), the tile
-   *  a little above it so it can be seen. */
+  /** The tile a spell dragged to (x, y) would land on: the finger is over the grid (not the panel, nor on the spell button or its nodes: a
+   *  cancel), the tile a little above it so it can be seen. */
   private spellTile(x: number, y: number): [number, number] | null {
-    if (y >= $('panel').getBoundingClientRect().top) return null;
-    const orbs = $('spells').getBoundingClientRect();
-    if (x >= orbs.left - 6 && x <= orbs.right + 6 && y >= orbs.top - 6 && y <= orbs.bottom + 6) return null;
-    return this.tileAtScreen(x, y - 24);
-  }
-
-  private spellMove(e: PointerEvent): void {
-    const d = this.spellDrag;
-    if (!d) return;
-    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
-    if (this.b.phase !== 'fight' || !canAfford(this.b, d.id)) return this.endSpellDrag();
-    if (!d.moved) {
-      d.moved = true;
-      this.spell = d.id;
-      this.spellGhost.innerHTML = spellIconHtml(d.id);
-    }
-    this.spellGhost.hidden = false;
-    this.spellGhost.style.left = `${e.clientX}px`;
-    this.spellGhost.style.top = `${e.clientY - 40}px`;
-    const at = this.spellTile(e.clientX, e.clientY);
-    // (the 3x3 shown is where the soft snap will put it: KING-SPELLS batch 1)
-    this.hover = at && snapSpell(this.b, d.id, ...at);
-    this.markTiles();
-    this.refreshSpells();
-  }
-
-  /** The finger lifts: over the grid the spell is cast on the tiles shown; anywhere else (back on the panel) it is cancelled. */
-  private spellRelease(e: PointerEvent, ok: boolean): void {
-    const d = this.spellDrag;
-    if (!d) return;
-    if (d.moved) {
-      const tile = ok ? this.spellTile(e.clientX, e.clientY) : null;
-      const to = tile && this.b.phase === 'fight' ? snapSpell(this.b, d.id, ...tile) : null;
-      if (to && castSpell(this.b, d.id, ...to)) {
-        coach.event('spell');
-        this.glanceAt(d.id, ...to);
-      }
-      this.spell = null;
-      this.hover = null;
-      this.spellDragged = true;
-      setTimeout(() => (this.spellDragged = false), 0);
-      this.markTiles();
-      this.refreshSpells();
-    }
-    this.endSpellDrag();
-  }
-
-  private endSpellDrag(): void {
-    this.spellDrag = null;
-    this.spellGhost.hidden = true;
+    if (y >= $('panel').getBoundingClientRect().top || this.fan.over(x, y)) return null;
+    return this.tileAtScreen(x, y - SPELL_LIFT);
   }
 
   /** While a spell is chosen, the finger or pointer shows the 3x3 it would hit. */
@@ -5003,19 +5047,16 @@ class Game {
     const mana = manaText(b.spells);
     if (manaB.textContent !== mana) manaB.textContent = mana;
     refreshDecree($('mana'), b);
-    for (const card of $('spellCards').children as HTMLCollectionOf<HTMLElement>) {
-      const id = card.dataset.id as SpellId;
-      card.classList.toggle('dim', !canAfford(b, id));
-      card.classList.toggle('armed', this.spell === id);
-      (card.querySelector('.cool') as HTMLElement).style.height = `${(cooldownLeft(b, id) / SPELLS[id].cooldownMs) * 100}%`;
-    }
-    if (b.spells.mana >= 3) tips.offer('mana', $('spells'));
+    // (THUMB-HUD: the fan shuts when the fight ends)
+    if (b.phase !== 'fight' && (this.fan.open || this.fan.pressing)) this.fan.close();
+    this.fan.refresh();
+    if (b.spells.mana >= 3) tips.offer('mana', this.fan.button);
     const caster = b.phase === 'fight' ? b.units.find((u) => u.side === 'hero' && u.alive && u.ks?.at1 !== undefined) : undefined;
     if (caster) tips.offer('skill', () => this.spriteBox(caster.id));
     if (b.phase === 'fight' && !b.autoUlt && b.units.some((u) => u.alive && ultFull(u))) tips.offer('ult', $('fightHud'));
-    // (one short line above the orbs, off the board; the spell's full words are on its orb's title and in the spellbook)
-    const hint = this.spell ? (this.spellDrag?.moved ? `${SPELLS[this.spell].name}: let go on the grid · back here to cancel` : `${SPELLS[this.spell].name}: tap a tile · tap the orb to cancel`) : '';
-    if ($('spellHint').textContent !== hint) $('spellHint').textContent = hint;
+    // (one short line beside the spell button, off the board; the spell's full words are on its node's title and in the spellbook)
+    const hint = this.spell ? (this.fan.pressing ? `${SPELLS[this.spell].name}: let go on the board · back here to cancel` : `${SPELLS[this.spell].name}: tap a tile · ✕ to cancel`) : '';
+    if (this.fan.hint.textContent !== hint) this.fan.hint.textContent = hint;
     if (dropped) this.markTiles();
   }
 
@@ -5369,6 +5410,8 @@ class Game {
     this.refreshBench();
     this.refreshTraits();
     this.events.drawStrip(run);
+    // (THUMB-HUD: a chosen hero's matches lit, on the board and the bench as it now stands; none once the fight is on)
+    this.lightChosen();
   }
 
   /** The name of a daily run's boss of the day (its own host: a run begun before the themes keeps the old one). */

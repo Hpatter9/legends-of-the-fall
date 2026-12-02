@@ -20,8 +20,5 @@ body[data-phase='fight'] #bench .card.g4 { box-shadow: none; border-color: var(-
 
 /* A spell card is dragged onto the grid to cast it: the card takes the touch whole, and its icon follows the finger. */
 .spell { touch-action: none; }
-#spellGhost { position: fixed; z-index: 20; pointer-events: none; transform: translate(-50%, -50%); }
-#spellGhost[hidden] { display: none; }
-#spellGhost .spIcon { zoom: 0.5; }
 
 /* (the hero bar that stood here gave way to the fight HUD's hero rows and spell orbs: fightHud.css, BATTLE-HUD) */
