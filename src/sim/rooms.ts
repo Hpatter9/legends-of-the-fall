@@ -20,8 +20,7 @@ export type RoomId =
   | 'mentorSeat1'
   | 'mentorSeat2'
   | 'mentorSeat3'
-  | 'mentorSeat4'
-  | 'spellLectern';
+  | 'mentorSeat4';
 
 export interface Room {
   id: RoomId;
@@ -55,7 +54,7 @@ export const ROOMS: readonly Room[] = [
   R('mentorSeat2', 'hall', 2, 'Second Seat', 'A second mentor, of another calling.', 'plinth'),
   R('mentorSeat3', 'hall', 3, 'Third Seat', 'A third mentor, of another calling.', 'plinth'),
   R('mentorSeat4', 'hall', 4, 'Fourth Seat', 'All four callings can have a mentor.', 'plinth'),
-  R('spellLectern', 'mageTower', 3, 'Spell Lectern', 'Carry a spare spell into an army run and swap it in at the mid-boss camp.', 'lectern'),
+  // (KING-FIRST: the Mage Tower's Spell Lectern was retired, its room refunded once: `lectern.ts`)
 ];
 
 export const roomById = (id: RoomId): Room => ROOMS.find((r) => r.id === id)!;

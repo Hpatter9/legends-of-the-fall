@@ -5,6 +5,7 @@
 
 import type { Unit } from '../sim/battle';
 import type { SpellId } from '../sim/spells';
+import { withLooks } from '../sim/spellSounds';
 import type { Shot } from '../sim/units';
 import { kitElement } from './kitLooks';
 
@@ -242,7 +243,9 @@ export const SKILL_ELEMENT: Record<string, Element> = {
 export const skillElement = (name: string): Element => SKILL_ELEMENT[name] ?? kitElement(name) ?? 'light';
 
 /** The element of each king's spell. */
-export const SPELL_ELEMENT: Record<SpellId, Element> = {
+export const SPELL_ELEMENT: Record<SpellId, Element> = withLooks({
+  // (KING-FIRST 1: the Fire school's new spells are fire, whatever look they borrow)
+  ember: 'fire', cinders: 'fire', inferno: 'fire', flameLeap: 'fire', phoenix: 'fire', hearthfire: 'fire', heatHaze: 'fire',
   heal: 'light',
   meteor: 'fire',
   haste: 'wind',
@@ -279,7 +282,7 @@ export const SPELL_ELEMENT: Record<SpellId, Element> = {
   drain: 'blood',
   bonewall: 'dark',
   raisedead: 'dark',
-};
+});
 
 /* ------------------------------------------------------------------ deaths */
 
@@ -435,7 +438,7 @@ export const arcStyle = (fromDef: string): ArcStyle => (fromDef === 'kitsune' ? 
 /* ------------------------------------------------------------------ the king's spells */
 
 /** What a spell throws where it lands (on the tapped tile's centre): strips and their size (1 = 32px). */
-export const SPELL_CAST: Record<Exclude<SpellId, 'meteor'>, { key: PackKey; scale: number }[]> = {
+export const SPELL_CAST: Record<Exclude<SpellId, 'meteor'>, { key: PackKey; scale: number }[]> = withLooks({
   heal: [{ key: 'light-circle', scale: 2.8 }, { key: 'forest-aura', scale: 3 }],
   haste: [{ key: 'wind-circle', scale: 2.8 }, { key: 'wind-vortex', scale: 3 }],
   shield: [{ key: 'light-circle', scale: 2.8 }, { key: 'light-nova', scale: 3 }],
@@ -471,10 +474,10 @@ export const SPELL_CAST: Record<Exclude<SpellId, 'meteor'>, { key: PackKey; scal
   drain: [{ key: 'blood-circle', scale: 2.8 }, { key: 'blood-gather', scale: 2.6 }],
   bonewall: [{ key: 'dark-circle', scale: 2.8 }, { key: 'dark-spikes', scale: 3 }],
   raisedead: [{ key: 'dark-circle', scale: 3 }, { key: 'dark-rune', scale: 2.8 }],
-};
+});
 
 /** What a spell plays on each fighter it touches: a strip, its size as a share of the fighter's height, and where up the body. */
-export const SPELL_TOUCH: Record<Exclude<SpellId, 'meteor'>, { key: PackKey; size: number; at: number } | undefined> = {
+export const SPELL_TOUCH: Record<Exclude<SpellId, 'meteor'>, { key: PackKey; size: number; at: number } | undefined> = withLooks({
   heal: { key: 'forest-sparkle', size: 1.3, at: 0.5 },
   haste: { key: 'wind-nova', size: 1.2, at: 0.5 },
   shield: { key: 'light-shield', size: 1.2, at: 0.5 },
@@ -510,7 +513,7 @@ export const SPELL_TOUCH: Record<Exclude<SpellId, 'meteor'>, { key: PackKey; siz
   drain: { key: 'blood-hit', size: 1.2, at: 0.5 },
   bonewall: { key: 'dark-hit', size: 1.2, at: 0.5 },
   raisedead: { key: 'dark-gather', size: 1.3, at: 0.6 },
-};
+});
 
 /* ------------------------------------------------------------------ keeping big effects readable */
 

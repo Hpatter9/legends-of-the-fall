@@ -1,3 +1,4 @@
+import { kingCastList, kingFxOf } from './sim/kingTree';
 import { mythicFits, MYTHIC_LIMIT_WORDS } from './sim/mythicRules';
 // The Last Stand's page (`docs/notes/last-stand.md`): the big field drawn as one baked picture with the fighters on it, the camera
 // (the player's own: it starts on the king, a finger pans it and two pinch it, in whole-number steps of pixels, and it goes back
@@ -13,9 +14,8 @@ import { autoSpellsFor, spellAutoSaved } from './sim/autoCast';
 import { ARMIES, armyUnlocked } from './sim/armies';
 import { castSpell, canAfford, cooldownLeft, MANA_MAX, manaText, SPELLS, type SpellId } from './sim/spells';
 import { snapSpell } from './sim/spellAim';
-import { castList, schoolOf } from './sim/schools';
+import { schoolOf } from './sim/schools';
 import { armDecree } from './sim/decrees';
-import { fightRanks } from './sim/spellRanks';
 import { bindDecree, refreshDecree } from './decreeHud';
 import {
   autoPlace, swapPosts, standing, buyLevel, buyRelic, dropStand, foesAlive, goNow, healCost, healKing, levelBlock, levelCost, loadStand, newStandRun, offerCost, pickEight, postHero, relicLine, holdPurse, purseLine,
@@ -452,7 +452,9 @@ export class StandView {
     this.eid.arm(s.b);
     // (KING-SPELLS batch 2: the ruler's Decree, once a run: the Last Stand is one long fight)
     armDecree(s.b, schoolOf(settings().ruler).decree);
-    s.b.spells.ranks = fightRanks(this.host.meta().spellbook);
+    // (KING-FIRST 3b: the king's tree)
+    s.b.spells.kingFx = kingFxOf(this.host.meta(), settings().ruler);
+    s.b.spells.mana += s.b.spells.kingFx.mods.start;
     this.music(s.run.seed);
     this.picked = null;
     this.drawMarks();
@@ -1682,12 +1684,12 @@ export class StandView {
   private buildSpells(): void {
     const cards = this.parts.cards;
     cards.replaceChildren();
-    for (const id of castList(this.host.meta().spellbook)) {
+    for (const id of kingCastList(this.host.meta(), settings().ruler)) {
       const sp = SPELLS[id];
       const card = el('button', 'stSpell');
       card.dataset.id = id;
       card.title = sp.text;
-      card.innerHTML = `${spellIconHtml(id)}<span>${sp.name}</span><em>${sp.cost}</em><i class="cool"></i>`;
+      card.innerHTML = `${spellIconHtml(id)}<span>${sp.name}</span><em>${sp.basic ? 'Free' : sp.cost}</em><i class="cool"></i>`;
       card.addEventListener('click', () => {
         const s = this.s;
         if (!s || (s.phase !== 'wave' && s.phase !== 'break')) return;
@@ -1706,7 +1708,7 @@ export class StandView {
     const m = this.host.meta();
     b.autoUlt = !!m.ultAuto;
     const spells = spellAutoSaved(m);
-    if (spells !== !!b.autoSpells) b.autoSpells = autoSpellsFor(spells, castList(m.spellbook));
+    if (spells !== !!b.autoSpells) b.autoSpells = autoSpellsFor(spells, kingCastList(m, settings().ruler));
   }
 
   private refreshSpells(): void {
@@ -1766,13 +1768,13 @@ export class StandView {
     p.bar.hidden = s.phase === 'deploy';
     if (s.phase === 'deploy') this.drawTray();
     p.pause.hidden = s.phase !== 'wave' && s.phase !== 'break';
-    p.spells.hidden = !castList(this.host.meta().spellbook).length || s.phase === 'deploy' || s.phase === 'over' || s.phase === 'choice' || s.phase === 'retreat';
+    p.spells.hidden = !kingCastList(this.host.meta(), settings().ruler).length || s.phase === 'deploy' || s.phase === 'over' || s.phase === 'choice' || s.phase === 'retreat';
     // (the orbs' row also holds the Auto buttons: they show while the hero rows do)
     p.orbs.hidden = s.phase === 'deploy' || s.phase === 'over' || s.phase === 'choice' || s.phase === 'retreat';
     p.heroes.hidden = s.phase === 'deploy' || s.phase === 'over';
     if (!p.heroes.hidden) {
       this.hud.setAuto(!!this.host.meta().ultAuto);
-      this.hud.setSpellAuto(spellAutoSaved(this.host.meta()), castList(this.host.meta().spellbook).length > 0);
+      this.hud.setSpellAuto(spellAutoSaved(this.host.meta()), kingCastList(this.host.meta(), settings().ruler).length > 0);
       const rebuilt = this.hud.build(s.b);
       // (each row's rim in its hero's colour, as its ring on the field)
       const hk = `${s.run.seed}:${p.heroes.children.length}`;

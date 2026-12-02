@@ -13,6 +13,7 @@ import {
   type BfxClip, type SpellPartName,
 } from '../src/render/blenderFxRules';
 import { SPELL_IDS, SPELLS, WALLS } from '../src/sim/spells';
+import { SPELL_LOOK } from '../src/sim/spellSounds';
 import { spellTiles } from '../src/render/fxPlace';
 import { TW } from '../src/render/iso';
 import { makeBoard } from '../src/sim/board';
@@ -156,9 +157,12 @@ const LEAD: Record<string, string> = {
 
 test('every king\'s spell has its own rendered sheets, and each leads with a scene no other spell leads with', () => {
   const recipe = readFileSync('tools/blender-fx/effects.py', 'utf8').split('\n');
-  assert.deepEqual(Object.keys(LEAD).sort(), [...SPELL_IDS].sort());
-  assert.equal(new Set(Object.values(LEAD)).size, SPELL_IDS.length, '35 spells, 35 scenes');
-  for (const id of SPELL_IDS) {
+  // (KING-FIRST 1's sixteen borrow a first spell's sheets until their own are rendered, `SPELL_LOOK`)
+  const looked = SPELL_IDS.filter((id) => !(id in SPELL_LOOK));
+  assert.deepEqual(Object.keys(LEAD).sort(), [...looked].sort());
+  assert.equal(new Set(Object.values(LEAD)).size, looked.length, '35 spells, 35 scenes');
+  for (const id of SPELL_IDS.filter((x) => x in SPELL_LOOK)) assert.ok(PARTS.some((p) => spellBfx(id, p)), `${id} wears its borrowed look`);
+  for (const id of looked) {
     const parts = PARTS.filter((p) => spellBfx(id, p));
     assert.ok(parts.length >= 1, `${id} has no rendered part`);
     // (a spell that goes everywhere touches each fighter, or is cast at their middle)

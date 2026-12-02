@@ -101,7 +101,7 @@ const NIVRA_TRIAL: TrialDef = {
   ease: 0.97,
   lift: { hp: 1, atk: 1 },
   // (Ayame or Kenji, as at the Glass Mere; any starter hero stands in)
-  cast: [{ heroes: ['kunoichi', 'samurai'], standIns: ['knight', 'peasant', 'archer', 'wizard'] }],
+  cast: [{ heroes: ['kunoichi', 'samurai'], standIns: ['knight', 'peasant', 'archer', 'wizard', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer'] }],
   blurb: 'Nivra has woken. Before she answers the horn, she wants to see what blows it.',
   part: {
     title: 'The Trial',
@@ -165,7 +165,7 @@ const AURELAN_TRIAL: TrialDef = {
   ease: 0.68,
   lift: { hp: 1, atk: 1 },
   // (Kwame or Minh, one from each starter pack; any starter hero stands in)
-  cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard'] }],
+  cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer'] }],
   blurb: 'Aurelan stands on the hill at the edge of dawn. Before he answers the horn, he wants to see what blows it.',
   part: {
     title: 'The Trial',
@@ -231,7 +231,7 @@ const VOLTARA_TRIAL: TrialDef = {
   // scores; 2 in 10 after them, docs/notes/stats-2.md and docs/notes/joint-rebalance.md)
   lift: { hp: 0.88, atk: 0.88 },
   // (Kwame or Minh, one from each starter pack; any starter hero stands in)
-  cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard'] }],
+  cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer'] }],
   blurb: 'Voltara hangs over the Lightning Heights with the storm held in her hands. Before she takes a roof, she wants to see who built it.',
   part: {
     title: 'The Trial',
@@ -293,7 +293,7 @@ const GORM_TRIAL: TrialDef = {
   ease: 0.285, // (Q9: 0.27; about a quarter)
   lift: { hp: 1, atk: 1 },
   // (Kwame or Minh, one from each starter pack; any starter hero stands in)
-  cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard'] }],
+  cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer'] }],
   blurb: 'Gorm lies in the Old Quarry, half hill and half titan. Before he gets up, he wants to see whether the keep he built is still standing.',
   part: {
     title: 'The Trial',
@@ -357,7 +357,7 @@ const VAELKHAR_TRIAL: TrialDef = {
   ease: 0.22, // (Q9: 0.215; the probe party is at the top of the range)
   lift: { hp: 1, atk: 1 },
   // (Kwame or Minh, one from each starter pack; any starter hero stands in)
-  cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard'] }],
+  cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer'] }],
   blurb: 'Vaelkhar hangs above the Black Summit with the sun put out behind him. Before he takes his seat, he wants to see who keeps the door.',
   part: {
     title: 'The Trial',

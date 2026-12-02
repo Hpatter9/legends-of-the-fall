@@ -1,5 +1,10 @@
+import { lecternLine } from './sim/lectern';
+import { chooseKing, kingsOwned, needsKing, settleKings } from './sim/kingsOwned';
+import { pickKing } from './kingPick';
+import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
+import { DAILY_XP, gainKingXp, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
 import { modeShown, namesHiddenMode } from './sim/hiddenModes';
-import { rulerOf } from './rulerRules';
+import { rulerOf, setKingsHere } from './rulerRules';
 import { OWNED_CHANGED } from './iapView';
 import { heraldPortrait } from './heraldArt';
 // Legends of the Last Keep: the phone page. The board is drawn with Pixi; the bench, the buttons and the banners are plain
@@ -87,7 +92,7 @@ import { levelBadge } from './levelBadge';
 import { ratingOf, STAR_CROWNS, STAR_GOLD, type Rating } from './sim/stars';
 import { autoDeploy, autoRound, gearCount, pickSquad } from './sim/autoplay';
 import { autoMergeOpen, autoPlaceOpen, FEATURES, featuresToTell, markTold } from './sim/featureUnlocks';
-import { spellSlots, tellSlots } from './sim/spellSlots';
+import { spellSlots } from './sim/spellSlots';
 import { autoMerge, canMerge, merge, mergeMatches, mergeReady, type Merged } from './sim/merge';
 import { bodyBox, CARD_PAD, HOLD_LIFT, mergeDropTarget, mergePreview, snapTarget, type DropBody } from './mergeDropRules';
 import { flickToBench, inReturnZone, pushTrail, type DragPoint } from './benchDrop';
@@ -121,10 +126,9 @@ import { chestPicture } from './chestStash';
 import { clearNotices, noteNotice, toastAchievements, toastLines, toastSpells, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
 import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand } from './sim/march';
-import { defaultPicks, marchChoice, marchLine, openMarchOrders, ordersOf, showAnvil, showLectern } from './marchCard';
+import { defaultPicks, marchChoice, marchLine, openMarchOrders, ordersOf, showAnvil } from './marchCard';
 import { markedHero } from './sim/march';
 import { repairAll, repairAllCost } from './sim/wear';
-import { lecternDue, lecternSwap } from './sim/lectern';
 import { journeyBoost, landAt } from './sim/calJourney';
 import { bondLines, bondSnapshot, pairWords, placedPairs } from './sim/bonds';
 import { nemesisLines, type NemNote } from './sim/nemesis';
@@ -179,9 +183,8 @@ import { autoSpellsFor, spellAutoSaved } from './sim/autoCast';
 import { autoHolds, holdLines, type AutoHold } from './sim/autoHold';
 import { bindSpellbook } from './spellbook';
 import { snapSpell } from './sim/spellAim';
-import { castList, fitSchool, schoolOf } from './sim/schools';
+import { fitSchool, schoolOf } from './sim/schools';
 import { armDecree } from './sim/decrees';
-import { fightRanks } from './sim/spellRanks';
 import { bindDecree, refreshDecree } from './decreeHud';
 import { setBackdrop, panBackdrop } from './render/backdrop';
 import { BoardView, loadBoardArt } from './render/boardView';
@@ -518,6 +521,11 @@ class Game {
     watchSaves();
     let unreadable: string | null = null;
     this.meta = loadMeta((Date.now() % 100000) + 1, localStorage, (raw) => (unreadable = raw));
+    // (KING-FIRST 4: the kings owned: an old save owns the three, its own and those it has won; the page's pickers read them)
+    settleKings(this.meta, settings().ruler);
+    setKingsHere(() => kingsOwned(this.meta));
+    // (KING-FIRST 3b: a save from before the tree has its spellbook turned into its king's tree, once)
+    convertOld(this.meta, settings().ruler);
     if (unreadable !== null) await tellUnreadable(keepUnreadable(unreadable));
     // (DUCHESS-TAPS: a tap on her by the panel counts on this meta)
     this.goat.metaOf = () => this.meta;
@@ -535,15 +543,31 @@ class Game {
     initQuips(this.meta.seed);
     // (a new save, or one after Start over, picks its first three heroes before anything else; an address with a seed is a test page and takes the first pack)
     let firstSession = false;
+    // (KING-FIRST 4: a new save chooses its king first of all; a test page with a seed takes the Iron Stag)
+    if (needsKing(this.meta)) {
+      if (seed) {
+        chooseKing(this.meta, 'iron_stag');
+        setSetting('ruler', 'iron_stag');
+      } else await pickKing(this.meta);
+      saveMeta(this.meta);
+    }
     if (needsStarter(this.meta)) {
       // (UX-FIXES: a new save goes from the pick straight to wave 1's deploy: the opening is the one title sequence, so the Orc Warband's
       // own intro film is marked seen and not played again behind it; the Scenes list still has it)
       firstSession = !seed;
-      // (the opening cinematic comes first, before the pick: the player has no heroes yet, so a fixed trio plays it; a test page with a seed has none)
+      // (the opening cinematic comes next, before the heroes' pick: the player has no heroes yet, so a fixed trio plays it; a test page with a
+      // seed has none. KING-FIRST 4: it plays after the king is chosen, with that king: the stand-in for the keep's attack, which the owner
+      // will make later)
       if (!seed) await this.playDue({ kind: 'starter' }, { party: [...(SCENES.opening.trio ?? [])] });
       if (seed) pickStarter(this.meta, 0);
       else await chooseStarter(this.meta);
       if (firstSession) markSeen(this.meta, `intro:${ARMIES[0].id}`);
+      saveMeta(this.meta);
+    }
+    // (KING-FIRST: the Spell Lectern's refund, told once)
+    if (this.meta.lecternPaid) {
+      toastLines([lecternLine(this.meta.lecternPaid)]);
+      delete this.meta.lecternPaid;
       saveMeta(this.meta);
     }
     // (a save from before the summoning stones was given a few, once: it says so)
@@ -1693,8 +1717,9 @@ class Game {
     if (!this.b.duel) this.eid.arm(this.b, midBossWave(this.run, this.run.stage), !!qbNow && !!trialOfBattle(qbNow.id));
     // (KING-SPELLS batch 2: the ruler's Decree, once a fight)
     if (!this.b.duel) armDecree(this.b, schoolOf(settings().ruler).decree);
-    // (KING-SPELLS batch 3: the save's spell ranks)
-    this.b.spells.ranks = fightRanks(this.meta.spellbook);
+    // (KING-FIRST 3b: the king's tree: its ranks, Enhancements and passives, and the passives' starting mana)
+    this.b.spells.kingFx = kingFxOf(this.meta, settings().ruler);
+    this.b.spells.mana += this.b.spells.kingFx.mods.start;
     // (the ultimates: tapped by the player, or on their own with Auto on, or under auto-replay)
     this.setAutoOn(this.b);
     this.showAuto();
@@ -2969,12 +2994,12 @@ class Game {
   private setAutoOn(b: Battle): void {
     b.autoUlt = this.ultAutoOn();
     const spells = this.spellAutoOn();
-    if (spells !== !!b.autoSpells) b.autoSpells = autoSpellsFor(spells, castList(this.meta.spellbook));
+    if (spells !== !!b.autoSpells) b.autoSpells = autoSpellsFor(spells, kingCastList(this.meta, settings().ruler));
   }
   /** Both Auto buttons as the save and the replay have them; the spells' shows only while spells are equipped. */
   private showAuto(): void {
     this.hud.setAuto(this.ultAutoOn(), anyUltimate(this.b));
-    this.hud.setSpellAuto(this.spellAutoOn(), castList(this.meta.spellbook).length > 0);
+    this.hud.setSpellAuto(this.spellAutoOn(), kingCastList(this.meta, settings().ruler).length > 0);
   }
 
   private wire(): void {
@@ -3431,7 +3456,7 @@ class Game {
       fits: b.phase === 'deploy' ? this.coachSpot() !== null : undefined,
       lone: b.phase === 'deploy' && this.coachLone() !== null,
       fightMs: b.t,
-      spellReady: b.phase === 'fight' && castList(this.meta.spellbook).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
+      spellReady: b.phase === 'fight' && kingCastList(this.meta, settings().ruler).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
     };
   }
 
@@ -3538,7 +3563,8 @@ class Game {
   /** SPELL-SLOTS: a spell slot the stars have just opened is told once, by the standard notice (a toast, which the run's recap lists in
    *  its news). While the spellbook is shut the slot takes its default spell (`tellSlots`), so the orbs are drawn again. */
   private tellSpellSlots(): void {
-    const lines = tellSlots(this.meta, settings().ruler);
+    // (KING-FIRST 3b: the three slots are open from the start: no slot is told any more; the king's level-ups are, `tellKing`)
+    const lines: string[] = [];
     if (!lines.length) return;
     saveMeta(this.meta);
     this.buildSpells();
@@ -4993,7 +5019,7 @@ class Game {
   private setUpFan(): void {
     this.fan = new SpellFan({
       battle: () => this.b,
-      spells: () => castList(this.meta.spellbook),
+      spells: () => kingCastList(this.meta, settings().ruler),
       armed: () => this.spell,
       arm: (id) => {
         this.spell = id;
@@ -5142,8 +5168,6 @@ class Game {
       this.pay = army ? settleWave(this.meta, army.id, stage, won, rating.stars, tierOfRun(run)) : null;
       // (DEPTH-BUILD: the march orders' crowns, applied once to what the wave paid)
       if (this.pay) marchCrowns(this.meta, this.pay, run.orders);
-      // (DEPTH-BUILD: the Mage Tower's Spell Lectern, at the camp after the mid-boss: swap the run's spare spell in, once)
-      const spare = run.orders?.spare as SpellId | undefined;
       const midWon = won && !!army && army.waves[stage - 1]?.boss === 'mid' && !this.auto;
       // (and the Smithy's Field Anvil there: mend the party's worn gear at the stall's price)
       const anvil = () => {
@@ -5155,19 +5179,22 @@ class Game {
           saveMeta(this.meta);
         });
       };
-      if (midWon && lecternDue(spare, run.orders?.spareUsed, true) && roomOpen(run.castle, 'spellLectern'))
-        showLectern(this.meta, spare!, (out) => {
-          run.orders!.spareUsed = true;
-          if (out) lecternSwap(this.meta.spellbook, spare!, out, this.meta.spellbook.school);
-          saveMeta(this.meta);
-          saveRun(run);
-          anvil();
-        });
-      else anvil();
+      // (KING-FIRST: the Spell Lectern was retired: `lectern.ts`)
+      anvil();
       // (a daily pays by wave and its boss a chest; a practice run pays nothing)
       this.dailyPay = daily ? settleDaily(this.meta, run, { won, stage }) : null;
       // (WEEKLY-TRIAL: the week's reward tiers this wave reached for the first time; its card comes at the run's end)
       const trialPay = run.mode?.kind === 'trial' ? settleTrial(this.meta, run) : null;
+      // (KING-FIRST 2: the king's XP: the wave, the king's casts in it, a first clear, the Daily's and the Trial's lumps; a rise is told)
+      const kingXp = waveXp({ won, tier: army ? tierOfRun(run) : 0, boss: isBossRun(run), auto: !!this.auto, casts: (b.log ?? []).filter((x) => x.kind === 'spell').length, firstClear: !!this.pay?.firstClear })
+        + (this.dailyPay?.chest ? DAILY_XP : 0) + (trialPay ? trialPay.tiers.length * TRIAL_TIER_XP : 0);
+      gainKingXp(this.meta, kingXp);
+      toastLines(tellKing(this.meta));
+      // (KING-FIRST 4: a king won by this clear is told)
+      toastLines(settleKings(this.meta, settings().ruler).map((id) => {
+        const r = rulerOf(id);
+        return `The ${r.name} answers your call · rule as ${r.female ? 'her' : 'him'} from Settings, Ruler`;
+      }));
       // (a quest battle pays no crowns by the wave: its quest pays, QUEST-BATTLES)
       const quest = run.mode?.kind === 'quest';
       this.crownGain = this.pay ? this.pay.crowns : this.dailyPay ? this.dailyPay.crowns : trialPay ? trialPay.crowns : quest ? 0 : earn(this.meta, stage, won, rating.stars);

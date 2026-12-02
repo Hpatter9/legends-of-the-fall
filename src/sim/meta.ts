@@ -1,3 +1,5 @@
+import { settleLecternGone } from './lectern';
+import { grantOldKing, readKing, type KingRecord } from './king';
 import { oneMythic, validMythicSquad } from './mythicRules';
 // Lasting progress across runs, and the recruiting draw (the usual gacha). Crowns are earned for each stage won and at
 // a run's end; they buy chests (`chestShop.ts`), and chests hold summoning stones. Using a stone is the pull: one shard
@@ -246,6 +248,12 @@ export interface Meta {
   /** SPELL-SLOTS: how many spell slots' opening has been told (`spellSlots.ts`): one on a new save (the slot it starts with). A save
    *  from before the slots has no such key, and is told none of the slots it already holds. */
   slotsTold?: number;
+  /** KING-FIRST: the Spell Lectern's retirement settled (`lectern.ts`); a new save is born settled. */
+  lecternGone?: boolean;
+  /** The crowns the Lectern's retirement paid on this load, to be told once by the page (then dropped). */
+  lecternPaid?: number;
+  /** KING-FIRST 2: the king's level, the crown's XP (`king.ts`). A save from before has none: it is granted its due from its progress once, on load. */
+  king?: KingRecord;
   /** The quests: the offers on the board, the ones taken and their counts, the ones handed in (`quests.ts`). Saves from before have none: nothing begun. */
   quests?: QuestState;
   /** EIDOLONS: the War Horn's fill, the Eidolons bound and the one chosen to answer it (`warHorn.ts`). Saves from before have none: an empty horn. */
@@ -331,7 +339,7 @@ export interface Pull {
 /** A brand-new save: no hero yet, only the two starter packs to pick from (`pickStarter`). */
 // (FIRST-HOUR 2: a new save starts with Auto spells on, the director's call: the king's spells decide the first army, and a new player
 // who never casts one meets a wall. A save made before has no `spellAuto` key and keeps what it had, `spellAutoSaved`.)
-export const newMeta = (seed: number): Meta => ({ spellAuto: true, slotsTold: 1, seed, crowns: 0, stones: 0, unlocked: [], party: [], starter: { packs: starterPacks(), pick: null }, pulls: 0, sinceNew: 0, shards: {}, stars: {}, xp: {}, castle: newCastle(), chapel: false, spellbook: newLoadout(), bestStage: 1, tower: 0, daily: {}, bosses: [], armies: {}, armySeen: [], heroesSeen: [], opened: [], achievements: [], claimed: [], stash: [], ranked: {}, gearV: GEAR_V });
+export const newMeta = (seed: number): Meta => ({ spellAuto: true, slotsTold: 1, king: { xp: 0, told: 1, owned: [] }, lecternGone: true, seed, crowns: 0, stones: 0, unlocked: [], party: [], starter: { packs: starterPacks(), pick: null }, pulls: 0, sinceNew: 0, shards: {}, stars: {}, xp: {}, castle: newCastle(), chapel: false, spellbook: newLoadout(), bestStage: 1, tower: 0, daily: {}, bosses: [], armies: {}, armySeen: [], heroesSeen: [], opened: [], achievements: [], claimed: [], stash: [], ranked: {}, gearV: GEAR_V });
 
 /** A save past the pick with the old starting five unlocked and in the party: what the saves from before the pick have, and what the tests and tools play with. */
 export function startedMeta(seed: number): Meta {
@@ -700,6 +708,12 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       else delete m.firstSteps;
       // (SPELL-SLOTS: a save from before the slots is not told of the slots it already holds; a new save's first is never told)
       m.slotsTold = Math.max(1, Math.min(4, typeof m.slotsTold === 'number' ? Math.floor(m.slotsTold) : spellSlots(m)));
+      // (KING-FIRST: the Spell Lectern retired; a save whose Mage Tower had opened it is paid back once, `lectern.ts`; told by the page)
+      const lectern = settleLecternGone(m as Meta);
+      if (lectern) m.lecternPaid = lectern;
+      // (KING-FIRST 2: the king's level; a save from before it is granted its due from its progress, up to level 20, once and told at once)
+      m.king = readKing(m.king);
+      if (!m.king) grantOldKing(m);
       // (saves from before the quests have none: nothing begun, and the day's offers are drawn when the page next looks)
       m.quests = readQuests(m.quests);
       if (!m.quests) delete m.quests;

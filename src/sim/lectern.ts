@@ -1,28 +1,21 @@
-// The Mage Tower's Spell Lectern (DEPTH-BUILD, docs/notes/depth-design.md section 3): an army run carries one spare spell, chosen on the march
-// card, and at the camp after the mid-boss it may be swapped into the loadout for one equipped. The loadout's own rules hold (a school's
-// spell in a school slot or the open slot, any other in the open slot: `schools.ts`); the old power budget went with the schools. Once a
-// run. Pure rules: no Pixi, no DOM.
+// The Mage Tower's Spell Lectern (DEPTH-BUILD) is retired (KING-FIRST, the director's call: the king's three slots are swapped freely out of a
+// fight, so a spare spell carried for the mid-boss camp has no use). A save whose Mage Tower had opened the room (level 3 or more) is paid
+// `LECTERN_REFUND` crowns once, as it loads, and told so; a save from after it is not. Pure rules: no Pixi, no DOM.
 
-import { castList, equipBlock, equipSpell, unequipSpell } from './schools';
-import type { Loadout } from './spells';
-import type { SpellId } from './spells';
+import type { Meta } from './meta';
 
-/** The spells a run could carry as its spare: known and not in the loadout. */
-export const spareChoices = (l: Loadout): SpellId[] => l.owned.filter((id) => !castList(l).includes(id));
+/** The Mage Tower's level that opened the Lectern, and the crowns a save that had it is paid back. */
+export const LECTERN_LEVEL = 3;
+export const LECTERN_REFUND = 300;
 
-/** Whether the camp after the mid-boss offers the swap now: a spare carried, not yet used, and the wave just won was the mid-boss's. */
-export const lecternDue = (spare: SpellId | undefined, used: boolean | undefined, midJustWon: boolean): boolean => !!spare && !used && midJustWon;
-
-/** Swap the spare in for an equipped spell. False (and nothing changed) when it does not fit the loadout's rules. */
-export function lecternSwap(l: Loadout, spare: SpellId, out: SpellId, school: string | undefined): boolean {
-  if (!castList(l).includes(out) || castList(l).includes(spare)) return false;
-  const before = { equipped: [...l.equipped], open: l.open };
-  unequipSpell(l, out);
-  if (equipBlock(l, spare, school) || !equipSpell(l, spare, school)) {
-    l.equipped = before.equipped;
-    if (before.open) l.open = before.open;
-    else delete l.open;
-    return false;
-  }
-  return true;
+/** Settle the Lectern's retirement once a save: the crowns paid (0 when the room had not opened, or it was settled before). Changes `m`. */
+export function settleLecternGone(m: Pick<Meta, 'crowns' | 'castle' | 'lecternGone'>): number {
+  if (m.lecternGone) return 0;
+  m.lecternGone = true;
+  if ((m.castle?.mageTower ?? 0) < LECTERN_LEVEL) return 0;
+  m.crowns += LECTERN_REFUND;
+  return LECTERN_REFUND;
 }
+
+/** The line that tells it. */
+export const lecternLine = (crowns: number): string => `The Spell Lectern is retired: your king swaps spells freely now · ${crowns} crowns returned`;

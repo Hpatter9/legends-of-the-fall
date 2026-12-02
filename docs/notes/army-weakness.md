@@ -18,20 +18,24 @@ owner picked the fix: army strengths and weaknesses. Every army of the War Room 
 
 | Army | Weak to | Resists | Why |
 |---|---|---|---|
-| Orc Warband | Trickster, Marksman | Beast | Brutes who charge in a mob: tricked and shot down before they close, a match for any beast in a brawl |
-| Undead Legion | Support, Guardian | Assassin, Marksman | Holy light and a shield to the bones; arrows rattle through ribs, poison finds no blood |
-| Beast Packs | Warden, Caster | Trickster | They fear the wardens' wards and fire; their noses find every trick |
+| Orc Warband | Trickster, Arcanist | Beast | Brutes who charge in a mob: tricked before they close and baffled by a spell, a match for any beast in a brawl |
+| Undead Legion | Trickster, Warden | Assassin, Marksman | A trick turns the slow dead on each other and a warden's wards break their bones; arrows rattle through ribs, poison finds no blood |
+| Beast Packs | Support, Caster | Trickster | A drum or a song turns the pack and fire scatters it; their noses find every trick |
 | The Wildwood | Blade, Gunner | Warden | Steel fells the grove and powder frightens it; the wild's own wardens will not harm it |
 | The Labyrinth | Bulwark, Assassin | Vanguard | A shield turns the gorgon's gaze, a knife waits at every corner; a charge meets a minotaur's horns |
-| Ogre Clans | Arcanist, Vanguard | Blade | Dim wits fall to spells, a lance brings a giant down; blades bite shallow in their hides |
-| Infernal Host | Arcanist, Warden | Caster | Banishing runes and holy wards drive the demons back; the pit's fire is their own |
+| Ogre Clans | Marksman, Vanguard | Blade | Arrows from afar wear the slow giants down, a lance brings one down; blades bite shallow in their hides |
+| Infernal Host | Arcanist, Guardian | Caster | Banishing runes and a holy shield drive the demons back; the pit's fire is their own |
 | Yokai Night Parade | Bulwark, Beast | Trickster, Assassin | Temple bells and the hounds' noses find the spirits; no trick or knife in the dark fools them |
 | Golem Forge | Caster, Gunner | Blade, Marksman | Fire and blasting powder crack the stone; blades and arrows glance off |
 
-Every one of the thirteen classes is some army's weakness (Warden, Caster, Gunner, Bulwark and Arcanist twice), so every hero is wanted
-somewhere. **Early rosters:** both starter packs cover the first two armies' weaknesses (Sword and Shield: the Archer for the Orcs, the Knight
-for the Undead; Blade and Spell: the Kunoichi for the Orcs, the Peasant for the Undead); the Beast Packs (level 15) want a Caster (the
-second pack's Wizard) or a Warden (the Cleric, the Druid...), which the first summons bring. A player without them fights as before.
+Every one of the thirteen classes is some army's weakness (Trickster, Arcanist, Marksman, Bulwark, Caster and Gunner twice), so every hero is
+wanted somewhere. **Early rosters** (KING-FIRST, `docs/notes/king-first-art.md`): every starter group covers the first two armies' weaknesses
+(the Samurai's Kunoichi and the Yokai's Kitsune are Tricksters, a match for both; the Restless Dead's Plague Doctor is an Arcanist for the
+Orcs, its Shambler and Mummy Wardens for the Undead); the Beast Packs (level 15) want a Support (the Samurai's War Drummer) or a Caster,
+which the first summons bring. A player without them fights as
+before. The lists changed with KING-FIRST (until then the Orcs were weak to Trickster and Marksman, the Undead to Support and Guardian, the
+Beasts to Warden and Caster, the Ogres to Arcanist and Vanguard, the Infernal Host to Arcanist and Warden), and the Orc Warlord was tuned to
+stay a wall at level 1 (see Measured).
 
 ## On the page
 
@@ -128,6 +132,31 @@ rule's pull there (the Yokai's matched team 3.9 → 5.6 waves on Normal).
   deliberately mismatched team still loses ground on a knife-edge cell (the Wildwood's Legendary, three Wardens: 78 → 44%).
 - **Every text reads the figures from the constants** (`WEAK_MULT`, `RESIST_MULT`): the card, the rows' titles and the tutorial, held by a
   test, so they cannot drift.
+
+### KING-FIRST: the new lists
+
+The starting groups changed (`docs/notes/king-first-art.md`), and with them five armies' lists, so that every group covers the first two
+armies' weaknesses and every class stays some army's weakness (the director's option (a)). Measured the same way, the five armies whose
+lists changed, the auto team only (`npm run balance -- --no-tables --weakness --only orcs,undead,beasts,ogres,infernal --weak-parties auto`,
+32 saves a cell), with the rule on. **Before** is the old lists and the old Warlord, **after** the new lists and the tuned Warlord, on the
+same tree otherwise (the king's spells, the bot's free Basics):
+
+| Army | Old lists → new lists | Normal | Hard | Elite | Legendary | Mythic |
+|---|---|---|---|---|---|---|
+| Orc Warband | Trickster, Marksman → Trickster, Arcanist | 100 → 100% | 100 → 100% | 100 → 100% | 100% (0.9★) → 100% (0.8★) | 97% (0.9★) → 94% (0.5★) |
+| Undead Legion | Support, Guardian → Trickster, Warden | 100 → 100% | 100 → 100% | 100 → 100% | 97 → 94% | 91 → 88% |
+| Beast Packs | Warden, Caster → Support, Caster | 100 → 100% | 100 → 100% | 100 → 100% | 100% (0.7★) → 100% (0.5★) | 94 → 94% |
+| Ogre Clans | Arcanist, Vanguard → Marksman, Vanguard | 100 → 100% | 100 → 100% | 81 → 88% | 78 → 81% | 59 → 53% |
+| Infernal Host | Arcanist, Warden → Arcanist, Guardian | 41 → 47% | 38 → 34% | 25 → 25% | 41 → 38% | 9 → 13% |
+
+The auto team (Knight, Paladin, Archer, Warlock, Cleric) clears as it did, within a cell's noise (one save in 32 is 3%): it lost the
+Archer on the Orcs and the Knight and Paladin on the Undead, and gained the Cleric there, the Archer on the Ogres and the Knight and Paladin
+on the Host. The Orcs' Legendary and Mythic stars fall a little with the rule off too: that is the Warlord's tuning, not the lists.
+
+**The Orc Warlord stays a wall at level 1** (`test/armies.test.ts`, the bound kept at a quarter of the tries): the bot's free Shield Bash
+had already eased him (36 of 96 level-1 tries of the bot's heroes cleared with the old lists, 34 with the new), so the director's call was
+to tune the Warlord, not the bound. The Orc army's last boss is 3150 HP and 84 attack (from 2630 and 74): 24 of 96 clear, level 14 still
+clears 96 of 96, and the test pins a new eight-run window drawn the same way.
 
 ## What it changes
 

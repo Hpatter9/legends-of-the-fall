@@ -12,7 +12,8 @@ import { diagClear, diagCopy, diagShown } from './diag';
 import { glyphWord } from './paintedButton';
 import { tips } from './tips';
 import { onReplayTutorial, onShowTipsAgain, openTutorialsPage } from './tutorialView';
-import { DEFAULT_RULER, PAID_RULERS, RULERS, rulerOf, rulerOwned, type RulerId } from './rulerRules';
+import { DEFAULT_RULER, PAID_RULERS, RULERS, rulerHeld, rulerOf, rulerOwned, type RulerId } from './rulerRules';
+import { kingWay } from './sim/kingsOwned';
 import { RULER_URLS } from './rulerUrls';
 import { DUCHESS_COSMETICS, wornCostume, type DuchessCosmeticId } from './render/duchessRules';
 import { closePicker, openPicker } from './settingsPicker';
@@ -531,16 +532,18 @@ function rulerRow(value: RulerId): HTMLElement {
         options: RULERS.filter((x) => !PAID_RULERS[x.id] || rulerOwned(x.id) || (shopOn() && PRODUCTS.some((p) => p.entitlements?.includes(PAID_RULERS[x.id]!) && p.ready))).map((x) => ({
           id: x.id,
           on: x.id === value,
-          locked: !rulerOwned(x.id),
+          // (KING-FIRST 4: a free king not yet won is shown locked, with how it is won)
+          locked: !rulerHeld(x.id),
           className: 'rulerChoice',
           fill: (c) => {
             c.style.setProperty('--ruler-colour', x.colour);
-            c.setAttribute('aria-label', `${x.name}, ${x.role}${rulerOwned(x.id) ? '' : ', in the Shop'}`);
+            const way = PAID_RULERS[x.id] ? 'In the Shop' : (kingWay(x.id, x.female) ?? 'Not yet won');
+            c.setAttribute('aria-label', `${x.name}, ${x.role}${rulerHeld(x.id) ? '' : `, ${way}`}`);
             c.title = x.detail;
             const name = document.createElement('b');
             name.textContent = x.name;
             const role = document.createElement('small');
-            role.textContent = rulerOwned(x.id) ? x.role : 'In the Shop';
+            role.textContent = rulerHeld(x.id) ? x.role : way;
             c.append(rulerPortrait(x.id), name, role);
           },
         })),

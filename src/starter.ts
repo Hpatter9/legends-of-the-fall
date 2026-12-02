@@ -33,6 +33,21 @@ const CSS = `
 #starter .stHero span { font: 400 12px/1.3 var(--body); color: #c4ba9f; overflow-wrap: anywhere; }
 #starter .omFoot .stGo { flex: 1; }
 @media (max-height: 800px) { #starter .stPack { padding: 7px 9px 8px; gap: 4px; } #starter .stHero canvas { width: 40px; height: 40px; } }
+/* (KING-FIRST 4: three groups fit the sheet with no scroll: each group's three stand side by side, portrait over name) */
+#starter .stTrio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+#starter .stTrio .stHero { flex-direction: column; gap: 3px; }
+#starter .stTrio .stHero canvas { width: 44px; height: 44px; }
+#starter .stTrio .stHero div { align-items: center; text-align: center; }
+#starter .stTrio .stHero b { font-size: 12px; }
+#starter .stTrio .stHero b em { display: block; margin: 1px 0 0; font-size: 9px; }
+#starter .stTrio .stHero span { display: none; }
+#starter .stPacks.stThree .stPack { padding: 7px 9px 8px; gap: 4px; }
+#starter .stPacks.stThree .stPack > span { display: none; }
+#starter .stPacks.stThree .stTrio .stHero canvas { width: 36px; height: 36px; }
+#starter.stThreeSheet .om { max-height: 94%; }
+#starter.stThreeSheet .omSub, #starter.stThreeSheet .omNote, #starter.stThreeSheet .omCrest { display: none; }
+#starter.stThreeSheet .stPack > b { font-size: 16px; }
+@media (max-height: 800px) { #starter.stThreeSheet .stChips span { font-size: 9px; padding: 0 5px; } #starter .stPacks.stThree .stTrio .stHero canvas { width: 30px; height: 30px; } #starter.stThreeSheet .omRule { display: none; } }
 `;
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -57,8 +72,8 @@ export function chooseStarter(meta: Meta): Promise<void> {
     id: 'starter',
     kind: 'sheet',
     eyebrow: 'The Last Keep',
-    title: 'Choose your first heroes',
-    sub: 'Three heroes join you now. Pick the band you like the look of: more heroes come from the summoning hall.',
+    title: 'Who answers your call?',
+    sub: 'Three heroes of one family ride to the keep. Pick the band you like the look of: more heroes come from the summoning hall.',
     label: 'Choose your first heroes',
   });
   // (the gatehouse looks out through its arch at the top; its quiet middle and floor lie under the sheet)
@@ -69,8 +84,14 @@ export function chooseStarter(meta: Meta): Promise<void> {
   };
   window.addEventListener('keydown', holdEscape, true);
   let chosen = -1;
-  const list = menuSection(menu.body, 'Two bands', 'tap one to choose it', 2);
+  const list = menuSection(menu.body, `${packs.length === 3 ? 'Three' : packs.length === 2 ? 'Two' : String(packs.length)} bands`, 'tap one to choose it', 2);
   list.classList.add('stPacks');
+  // (KING-FIRST 4: three groups: each one's heroes side by side, so the sheet fits with no scroll)
+  const trio = packs.length >= 3;
+  if (trio) {
+    list.classList.add('stThree');
+    menu.root.classList.add('stThreeSheet');
+  }
   const { primary: go } = menuFoot(menu, { primary: { label: 'Choose a pack', disabled: true, onClick: () => undefined } });
   go!.classList.add('stGo');
   const cards = packs.map((pack, i) => {
@@ -78,6 +99,8 @@ export function chooseStarter(meta: Meta): Promise<void> {
     const named = packNamed(pack);
     const card = menuChoice(list, { title: named?.name ?? `Pack ${i + 1}`, lines: named ? [named.line] : [] });
     card.classList.add('stPack');
+    // (KING-FIRST 4: with three, the line is the card's tooltip: the names, chips and heroes fit the sheet)
+    if (trio && named) card.title = named.line;
     card.setAttribute('aria-pressed', 'false');
     const state = el('i', '', 'tap to pick');
     card.querySelector('b')!.append(state);
@@ -90,6 +113,8 @@ export function chooseStarter(meta: Meta): Promise<void> {
       chips.append(chip);
     }
     if (chips.childElementCount) card.append(chips);
+    const heroes = trio ? el('div', 'stTrio') : card;
+    if (trio) card.append(heroes);
     for (const kind of pack) {
       const def = UNITS[kind];
       const row = el('div', 'stHero');
@@ -98,7 +123,8 @@ export function chooseStarter(meta: Meta): Promise<void> {
       name.append(el('em', '', CLASS_NAMES[CLASS_OF[kind]]));
       text.append(name, el('span', '', def.role));
       row.append(portrait(def.sheet, 52), text);
-      card.append(row);
+      row.title = `${heroClassLabel(kind)}: ${def.role}`;
+      heroes.append(row);
     }
     card.addEventListener('click', () => {
       chosen = i;

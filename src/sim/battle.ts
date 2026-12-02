@@ -220,6 +220,8 @@ export interface Unit {
   fx?: Record<string, number>;
   /** Cannot be targeted until then (a Shadowcloak). */
   hideUntil?: number;
+  /** KING-FIRST: Unbroken: no blow takes this hero below 1 health until then. */
+  undyingUntil?: number;
   /** TEN-LIVES: a hero a life has just raised takes no hurt until this time (`lives.ts`). */
   safeUntil?: number;
   /** TEN-LIVES: how many times a life has raised this hero in this fight (it fell each time, for the tallies and a flawless wave). */
@@ -642,6 +644,8 @@ export interface Stage {
   /** Every hero's boost (the castle's), multiplied into the hero's own; and how fast the king's mana fills. */
   heroes?: Boost;
   mana?: number;
+  /** KING-FIRST 1: mana the king starts the fight with over `MANA_START` (the Mage Tower's top levels, `towerMana`); unset is none. */
+  manaStart?: number;
   /** How much faster every hero walks (the castle's Stable); steps only, not swings. */
   move?: number;
   /** The relics' hooks (`relics.ts`), read when the fight starts. */
@@ -733,7 +737,7 @@ export function startBattle(seed: number, band: string | readonly string[] = 'sk
   if (LAND_TERRAIN.on && !stage.board) layLandTerrain(board, seed);
   // (LIVING-FIELDS: the land's traps and hazards, by their own side stream of the seed: nothing else of the fight moves with them)
   if (stage.hazards) layFieldHazards(board, seed, stage.hazards);
-  const b: Battle = { seed, board, units: [], phase: 'deploy', t: 0, rng: mixSeed(seed, 0xf167), pending: [], skillRng: mixSeed(seed, 0x5c111), zones: [], nextId: 1, spells: freshSpells(tw?.mana ? (stage.mana ?? 1) * tw.mana : stage.mana) };
+  const b: Battle = { seed, board, units: [], phase: 'deploy', t: 0, rng: mixSeed(seed, 0xf167), pending: [], skillRng: mixSeed(seed, 0x5c111), zones: [], nextId: 1, spells: freshSpells(tw?.mana ? (stage.mana ?? 1) * tw.mana : stage.mana, stage.manaStart) };
   if (tw) b.twist = tw;
   noteTerrain(b);
   if (!stage.size) b.walk = USUAL_WALK;
@@ -1290,6 +1294,8 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   // (DEPTH-BUILD: a sworn partner's guard takes a share of a blow that would fell it, once a wave)
   if (b.bonds && to.side === 'hero' && to.bondGuard !== undefined && to.bondGuard < 1 && by !== to) dmg = Math.max(1, Math.round(dmg * to.bondGuard));
   if (b.bonds && to.side === 'hero' && dmg >= to.hp) dmg = bondCover(b, to, dmg);
+  // (KING-FIRST: Unbroken holds a hero at 1 health)
+  if (to.undyingUntil !== undefined && to.undyingUntil > b.t && dmg >= to.hp) dmg = Math.max(0, to.hp - 1);
   mythicWound(to, Math.min(to.hp, dmg));
   to.hp = Math.max(0, to.hp - dmg);
   to.hurtAt = b.t;

@@ -144,7 +144,9 @@ test('mana comes back at half the old pace, and a full bar buys only a few casts
   assert.ok(MANA_START >= 2 && MANA_START < MANA_MAX);
   // a 40s fight gives the mana for 2 to 5 casts of the usual spells
   const gained = MANA_START + 40 * MANA_PER_SEC;
-  const typical = SPELL_IDS.reduce((n, id) => n + SPELLS[id].cost, 0) / SPELL_IDS.length;
+  // (KING-FIRST: the free Basics are left out; they give mana back rather than spend it)
+  const paid = SPELL_IDS.filter((id) => !SPELLS[id].basic);
+  const typical = paid.reduce((n, id) => n + SPELLS[id].cost, 0) / paid.length;
   assert.ok(gained / typical >= 2 && gained / typical <= 6);
 });
 
@@ -156,7 +158,8 @@ const still = (b: Battle) => {
 test('every spell has a cost, a cooldown and a power', () => {
   for (const id of SPELL_IDS) {
     const sp = SPELLS[id];
-    assert.ok(sp.cost >= 1 && sp.cost <= MANA_MAX && sp.cooldownMs > 0 && sp.power >= 1 && sp.power <= 5, id);
+    // (KING-FIRST: a Basic is free, on a short cooldown)
+    assert.ok((sp.basic ? sp.cost === 0 && sp.cooldownMs <= 6000 : sp.cost >= 1 && sp.cost <= MANA_MAX) && sp.cooldownMs > 0 && sp.power >= 1 && sp.power <= 5, id);
   }
   assert.ok(SPELL_IDS.length >= 10);
 });

@@ -104,7 +104,7 @@ export const ARMIES: readonly Army[] = [
     tierStart: 0.59, // (the joint rebalance: 0.5 to 0.59, x1.18, so the Legendary Orcs at level 55 clear about 86% of single tries again (94% at 0.5; 91% at x1.1 and 80% at x1.2), once the foes fought at the tier's +5 and the Warlord with his block, docs/notes/joint-rebalance.md)
     growth: 0.176,
     mid: { hp: 1500, atk: 50 },
-    last: { hp: 2630, atk: 74 },
+    last: { hp: 3150, atk: 84 }, // (KING-FIRST: 2630 and 74 until the new Orc weaknesses and the bot's free Basics; 24 of 96 level-1 tries clear again, docs/notes/army-weakness.md)
     pay: 0.52,
     clear: 120,
   },

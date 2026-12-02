@@ -28,6 +28,9 @@ const SPELLS = ['heal', 'meteor', 'haste', 'shield', 'chain', 'frost', 'rally', 
 const ARMIES_WON = Object.fromEntries(['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'].map((id) => [id, { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 255, 1: 255, 2: 255, 3: 255, 4: 255 }, hard: { 1: { won: 15, clears: 1 }, 2: { won: 15, clears: 1 } } }]));
 const TUTORIALS = ['pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'ultimates', 'autoPlace', 'tavern', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'weeklyTrial', 'shop'];
 const META = { seed: 7, crowns: 0, unlocked: PARTY, party: PARTY, chapel: true, xp: Object.fromEntries(PARTY.map((k) => [k, 99999])), spellbook: { owned: SPELLS }, spellAuto: false,
+  // (KING-FIRST: the fight's spells are the king's slots: the Steel king's free Shield Bash, Pike Wall and Shield, paid and cast on a tile; none
+  // casts over the whole field, which a drag out to Shield would set off on its way)
+  king: { xp: 0, told: 1, converted: true, owned: ['iron_stag', 'ash_empress', 'sun_viper'], trees: { iron_stag: { nodes: { shieldBash: { r: 1 }, pikeWall: { r: 1 }, shield: { r: 1 } }, passives: {}, slots: ['shieldBash', 'pikeWall', 'shield'] } } },
   eidolons: { horn: 1000, bound: ['gorm'], chosen: 'gorm', confirmed: true }, armies: ARMIES_WON, featuresTold: ['autoMerge', 'autoRunes', 'autoPlace'], bestStage: 14, opened: ['undead', 'beasts', 'castle'], tutorials: TUTORIALS };
 const QUIET = '#tip, .tip, #tipBox, .duchess, .say, [class*=bubble], [class*=Bubble], #quip, .toast, .coach, #coach { display: none !important; }';
 
@@ -125,7 +128,7 @@ for (const [w, h] of SIZES) {
       await wait(page, 600);
       await fill();
       await shot(page, 'fight-open', w);
-      const nodes = await page.evaluate(() => [...document.querySelectorAll('.sfNodes .sfNode')].map((n) => { const r = n.getBoundingClientRect(); return { id: n.dataset.id, x: r.left + r.width / 2, y: r.top + r.height / 2, l: r.left, r: r.right, t: r.top, b: r.bottom, o: getComputedStyle(n).opacity }; }));
+      const nodes = await page.evaluate(() => [...document.querySelectorAll('.sfNodes .sfNode')].map((n) => { const r = n.getBoundingClientRect(); return { id: n.dataset.id, free: n.querySelector('.sfCost')?.textContent === 'Free', x: r.left + r.width / 2, y: r.top + r.height / 2, l: r.left, r: r.right, t: r.top, b: r.bottom, o: getComputedStyle(n).opacity }; }));
       check(nodes.length >= 3 && nodes.every((n) => n.o === '1' && n.l >= 0 && n.r <= w && n.t >= 0 && n.b <= panel), `spells-${w}: ${nodes.length} nodes out, on the screen, over the board (${nodes.map((n) => `${n.id}@${Math.round(n.x)},${Math.round(n.y)}`).join(' ')})`);
       const auto = await page.locator('.sfAuto .fhAutoSpell').boundingBox();
       check(!!auto && auto.width >= 36, `spells-${w}: the Auto spells switch shows beside the button`);
@@ -137,7 +140,9 @@ for (const [w, h] of SIZES) {
       await page.locator('#spellBtn').click();
       await wait(page, 450);
       await fill();
-      const meteor = nodes.find((n) => n.id === 'lance') ?? nodes.find((n) => n.id === 'meteor') ?? nodes[0];
+      // (KING-FIRST: the king's slots lead with a free Basic, which costs no mana: the checks read the mana falling, so a paid spell cast on a
+      // tile is taken)
+      const meteor = nodes.find((n) => n.id === 'lance') ?? nodes.find((n) => n.id === 'meteor') ?? nodes.find((n) => n.id === 'shield') ?? nodes.find((n) => !n.free) ?? nodes[0];
       await page.mouse.click(meteor.x, meteor.y);
       await wait(page, 250);
       const target = await page.evaluate(() => {

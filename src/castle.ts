@@ -4,6 +4,8 @@
 import { countDuchessTap, treatFoundToday } from './sim/duchessTaps';
 import { saveMeta } from './sim/meta';
 import {
+  MANA_LEVELS,
+  towerMana,
   BUILDING_IDS,
   ROOM_BUILDING_IDS,
   chapelLevel,
@@ -28,7 +30,8 @@ import { TrophyWallModal } from './trophyWall';
 
 // Bespoke Castle Throne Room background and Seated King sprite sheets
 import { settings, setSetting, onSettings } from './settings';
-import { PAID_RULERS, RULERS, rulerOf, rulerOwned, rulerWords } from './rulerRules';
+import { PAID_RULERS, RULERS, rulerHeld, rulerOf, rulerOwned, rulerWords } from './rulerRules';
+import { kingWay } from './sim/kingsOwned';
 import { shopOn } from './iapView';
 import { PRODUCTS } from './iapRules';
 import { RULER_COURTS, changeCourtGuard, courtGuardKinds, terraceArtUrl } from './crownTerrace';
@@ -470,7 +473,7 @@ export class CastleScene {
       { icon: 'gold', label: 'Gold', val: `+${c.treasury * 10}`, active: c.treasury > 0 },
       { icon: 'sword', label: 'Attack', val: `+${c.armoury * 5}%`, active: c.armoury > 0 },
       { icon: 'heart', label: 'Health', val: `+${c.barracks * 6}%`, active: c.barracks > 0 },
-      { icon: 'mana', label: 'Mana', val: `+${c.mageTower * 12}%`, active: c.mageTower > 0 },
+      { icon: 'mana', label: 'Mana', val: `+${Math.min(MANA_LEVELS, c.mageTower) * 12}%${towerMana(c) ? ` · +${towerMana(c)}` : ''}`, active: c.mageTower > 0 },
       { icon: 'speed-2', label: 'Speed', val: `+${c.stable * 4}%`, active: c.stable > 0 },
       { icon: 'g-star', label: 'XP', val: `+${c.library * 6}%`, active: c.library > 0 },
     ];
@@ -553,8 +556,10 @@ export class CastleScene {
     const grid = menuSection(menu.body,'Royal domains',`${shown.length} kingdoms`,2);
     for (const ruler of shown) {
       const theme = RULER_COURTS[ruler.id];
-      const owned = rulerOwned(ruler.id);
-      const button = menuChoice(grid,{title:ruler.name,lines:owned ? [theme.name] : [theme.name, ['In the Shop','lock']],on:settings().ruler===ruler.id,disabled:!owned,onPick:() => {
+      // (KING-FIRST 4: a free king not yet won is locked too, with how it is won)
+      const owned = rulerHeld(ruler.id);
+      const way = PAID_RULERS[ruler.id] ? 'In the Shop' : (kingWay(ruler.id, ruler.female) ?? 'Not yet won');
+      const button = menuChoice(grid,{title:ruler.name,lines:owned ? [theme.name] : [theme.name, [way,'lock']],on:settings().ruler===ruler.id,disabled:!owned,onPick:() => {
         setSetting('ruler',ruler.id); setSetting('rulerPicked',true); menu.close();
       }});
       const image = el('img','crCourtPreview'); image.src = terraceArtUrl(ruler.id); image.alt = ''; image.loading = 'lazy';
