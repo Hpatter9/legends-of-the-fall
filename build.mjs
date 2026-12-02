@@ -36,6 +36,13 @@ mkdirSync(out, { recursive: true });
 const TACTIC_IDS = ['advance', 'hold', 'charge'];
 const tacticArt = (id) => [`src/art/ui/tactics/${id}.png`, `art-source/ui/tactics/${id}.png`].find((p) => existsSync(p));
 const TACTIC_ART = TACTIC_IDS.filter((id) => tacticArt(id));
+// (COMBAT-KING: a king's painted sheets on the field, once drawn (docs/notes/combat-king-art-prompts.md): src/art/king-field/<ruler>-<sheet>.webp
+//  or .png, or the art branch's art-source/king-field/ until they are copied in. Each found is served as ui/king-field/<file> and cached; the
+//  field's king plays it in place of its stand-in (`render/kingField.ts`). None found: the stand-ins, as now)
+const kingArtDirs = ['src/art/king-field', 'art-source/king-field'].filter((d) => existsSync(d));
+const KING_ART = {};
+for (const d of kingArtDirs)
+  for (const f of readdirSync(d).filter((f) => /\.(webp|png)$/.test(f))) KING_ART[f.replace(/\.(webp|png)$/, '')] ??= `${d}/${f}`;
 const options = {
   entryPoints: ['src/main.ts'],
   outfile: `${out}/game.js`,
@@ -53,7 +60,7 @@ const options = {
   loader: { '.png': 'dataurl', '.webp': 'dataurl' },
   assetNames: '[dir]/[name]-[hash]',
   metafile: true,
-  define: { __GAME_VERSION__: JSON.stringify(version), __TACTIC_ART__: JSON.stringify(TACTIC_ART), __STORE__: JSON.stringify(storeArg), __RC_KEY__: JSON.stringify(storeArg === 'play' ? process.env.REVENUECAT_ANDROID_KEY ?? '' : ''), ...(boardArg ? { __BOARD__: JSON.stringify(boardArg) } : {}) },
+  define: { __GAME_VERSION__: JSON.stringify(version), __TACTIC_ART__: JSON.stringify(TACTIC_ART), __KING_ART__: JSON.stringify(Object.fromEntries(Object.entries(KING_ART).map(([k, p]) => [k, `ui/king-field/${p.split('/').pop()}`]))), __STORE__: JSON.stringify(storeArg), __RC_KEY__: JSON.stringify(storeArg === 'play' ? process.env.REVENUECAT_ANDROID_KEY ?? '' : ''), ...(boardArg ? { __BOARD__: JSON.stringify(boardArg) } : {}) },
 };
 
 // (PLAY-SIZE, docs/notes/play-size.md: game.js held every picture the code imports as base64, 208 MB of script that the page, and the
@@ -189,6 +196,12 @@ mkdirSync(`${out}/ui/tavern`, { recursive: true });
 for (const f of readdirSync('src/art/tavern/guests').filter((f) => f.endsWith('.webp'))) {
   copyFileSync(`src/art/tavern/guests/${f}`, `${out}/ui/tavern/${f}`);
   UI_FILES.push(`ui/tavern/${f}`);
+}
+if (Object.keys(KING_ART).length) mkdirSync(`${out}/ui/king-field`, { recursive: true });
+for (const p of Object.values(KING_ART)) {
+  const f = p.split('/').pop();
+  copyFileSync(p, `${out}/ui/king-field/${f}`);
+  UI_FILES.push(`ui/king-field/${f}`);
 }
 for (const id of TACTIC_ART) {
   copyFileSync(tacticArt(id), `${out}/ui/tactics/${id}.png`);

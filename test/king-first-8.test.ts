@@ -25,7 +25,8 @@ test('the king is shown through the deploy and the fight of an ordinary battle; 
   assert.equal(kingShown(base), true);
   assert.equal(kingShown({ ...base, phase: 'fight' }), true);
   assert.equal(kingShown({ ...base, phase: 'won' }), true);
-  assert.equal(kingShown({ ...base, phase: 'lost' }), false);
+  // (COMBAT-KING, the owner's ask: a lost wave keeps the king on the field, on its knees under the loss card)
+  assert.equal(kingShown({ ...base, phase: 'lost' }), true);
   for (const k of ['duel', 'stand', 'home', 'marching'] as const) assert.equal(kingShown({ ...base, [k]: true }), false, k);
   assert.equal(kingShown({ ...base, on: false }), false, 'Settings\' switch');
 });

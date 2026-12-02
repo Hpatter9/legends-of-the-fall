@@ -66,7 +66,7 @@ for (const [w, h] of SIZES) {
   await s.page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^Got it$/.test(b.textContent.trim()) && b.offsetParent)?.click());
   await s.page.waitForTimeout(500);
   const dep = await kingOn(s.page);
-  check(dep.on && /^idle:/.test(dep.shown), `field-${w}: the king stands behind the rows at the deploy (${dep.shown})`);
+  check(dep.on && /idle:/.test(dep.shown), `field-${w}: the king stands behind the rows at the deploy (${dep.shown})`);
   await s.page.screenshot({ path: `${OUT}/field-${w}.png` });
   await s.page.evaluate(() => document.getElementById('fight').click());
   await s.page.waitForTimeout(1200);
@@ -79,7 +79,7 @@ for (const [w, h] of SIZES) {
     await new Promise((res) => setTimeout(res, 420));
     return { ok, shown: g.kingField.shown };
   });
-  check(cast.ok && /^cast:/.test(cast.shown), `cast-${w}: a spell cast, the king casts (${cast.ok}, ${cast.shown})`);
+  check(cast.ok && /cast:/.test(cast.shown), `cast-${w}: a spell cast, the king casts (${cast.ok}, ${cast.shown})`);
   await s.page.screenshot({ path: `${OUT}/cast-${w}.png` });
   await s.ctx.close();
 }

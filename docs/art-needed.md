@@ -22,7 +22,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | --- | --- | --- | --- | --- | --- |
 | 2 | **King First: the five quest kings' faces** (KING-FIRST 7) | 5 | [king-first](notes/king-first-art-prompts.md#the-five-quest-kings-faces-king-first-7) | `art/king-first` | Each king won by a quest tells it in their own face (the tavern's card, the stories' dialogue box, the Quest complete card); cut from the pixel sheets for now |
 | 2 | **King First: the three starting groups' crests** (KING-FIRST 7) | 1 sheet | [king-first](notes/king-first-art-prompts.md#the-three-group-crests-the-hero-pick) | `art/king-first` | The new save's group pick: the Holy, the Frontier and the Knightly (the owner's new groups; the sheet from PR #732 shows the old Samurai, Dead and Beasts groups, so it is not used) |
-| 2 | **King First: the king's dais** (KING-FIRST 8) | 1 | [king-first-8](notes/king-first-8-art-prompts.md) | `art/king-first` | The dais the king stands on behind the heroes' rows (a flat-colour stand-in now) |
+| 1 | **The king on the field** (COMBAT-KING) | 80 sheets (8 per ruler) | [combat-king](notes/combat-king-art-prompts.md) | `art/combat-king` | Each ruler facing the foes in four directions with a breathing idle, casting, kneeling in defeat, raising a fallen hero and the whole party; the ruler's one-way sheet stands in |
 
 ### Coming (being written tonight; their prompts land on `main` with their builds)
 
@@ -35,7 +35,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 Earlier prompt files whose art has all landed: army war room, the assault holds, battle polish, the Bloodtusk structures, the castle tab,
 the royal hall, cosmetics, crown terraces, expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release
 audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's king's banner (PL1, PR #734). The castle remake and
-the Bloodtusk weathering prompts are retired (the castle tab becomes the Keep map; the Assault was withdrawn). The merge flair's fire and dark flame have landed too (below).
+the Bloodtusk weathering prompts are retired (the castle tab becomes the Keep map; the Assault was withdrawn). The merge flair's fire and dark flame have landed too (below). KING-FIRST 8's painted dais is retired too: since COMBAT-KING the king stands on the land's own ground.
 
 ### Merge flair: fire and dark flame (MERGE-FLAIR): landed and wired in
 

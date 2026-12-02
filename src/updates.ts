@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.666.0',
+    date: '2026-12-02',
+    title: 'The king leads from the field',
+    notes: ['The king\'s stand is now the ground of the land you fight on, and they turn to face the foe.', 'Cast a spell and the king raises a hand and sends it out; when a hero rises on a life, a thread of the king\'s light carries them back up.', 'When the party is lost, the king falls to their knees. New paintings of each ruler\'s poses are on the way.'],
+  },
+  {
     version: '0.665.0',
     date: '2026-12-02',
     title: 'A gothic castle that grows',
