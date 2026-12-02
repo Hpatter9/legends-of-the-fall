@@ -32,9 +32,10 @@ export interface FieldState {
   on: boolean;
 }
 
-/** Whether the king stands behind the rows: through the deploy and the fight of an ordinary battle, not in a duel, the Last Stand or the march. */
+/** Whether the king stands behind the rows: through the deploy and the fight of an ordinary battle (and its end: a win, or a loss, where
+ *  the king kneels under the card, COMBAT-KING), not in a duel, the Last Stand or the march. */
 export function kingShown(s: FieldState): boolean {
-  return s.on && !s.duel && !s.stand && !s.home && !s.marching && (s.phase === 'deploy' || s.phase === 'fight' || s.phase === 'won');
+  return s.on && !s.duel && !s.stand && !s.home && !s.marching && (s.phase === 'deploy' || s.phase === 'fight' || s.phase === 'won' || s.phase === 'lost');
 }
 
 /** The pose a tick's events ask for: the Decree's command, else a spell's cast, else none. */
