@@ -14,7 +14,7 @@ import { AwakenAura } from './awakenAura';
 import { auraOf, gradeParts, guardParts, levelParts, markParts } from './auraStyles';
 import { awakenedSheet, battleSheet, combatAuraStep } from './awakenLook';
 import { summonLook, summonMark, summonSheet } from './summonArt';
-import { facesRightOf, framesOf, figureOf, hasSheet, type Anim } from './sheets';
+import { attackTexture, facesRightOf, framesOf, figureOf, hasSheet, type Anim } from './sheets';
 
 /** The scale a borrowed sheet is drawn at: that of a kind whose own sheet (or form) it is, else the fighter's own. */
 const lookScales = new Map<string, number>();
@@ -370,6 +370,7 @@ export class UnitSprite {
     let z = depth(u.u, u.v) + 5;
     let anim: Anim = 'idle';
     let row: Row | undefined;
+    let attackProgress: number | undefined;
     let frame = idleFrame(this.sheet, t, u.id, !!this.reduced?.matches);
     const step = u.step;
     let arcLift = 0;
@@ -392,8 +393,8 @@ export class UnitSprite {
     const swing = u.swing;
     if (fighting && u.alive && swing && t >= swing.at && t < swing.at + swing.ms) {
       anim = 'attack';
-      const n = framesOf(this.sheet, 'attack').length;
-      frame = Math.min(n - 1, Math.floor(((t - swing.at) / swing.ms) * n));
+      attackProgress = (t - swing.at) / swing.ms;
+      frame = Math.floor(attackProgress * framesOf(this.sheet, 'attack').length);
     }
     const cast = u.cast;
     let lift = 0;
@@ -401,10 +402,11 @@ export class UnitSprite {
     if (fighting && u.alive && cast && t >= cast.at && t < cast.at + cast.ms) {
       const own = hasRow(this.sheet, cast.anim);
       row = own ? cast.anim : 'attack';
-      const n = rowFrames(this.sheet, row).length;
       const p = Math.min(1, (t - cast.at) / cast.ms);
       // (a sheet with no cast row of its own gathers itself on the first frames, rising a little, and strikes the rest as the skill goes off)
-      frame = Math.min(n - 1, Math.floor((own ? p : p < 0.7 ? (p / 0.7) * 0.35 : 0.35 + ((p - 0.7) / 0.3) * 0.65) * n));
+      const pose = own ? p : p < 0.7 ? (p / 0.7) * 0.35 : 0.35 + ((p - 0.7) / 0.3) * 0.65;
+      attackProgress = row === 'defend' ? undefined : pose;
+      frame = Math.floor(pose * rowFrames(this.sheet, row).length);
       lift = own ? 0 : Math.sin(Math.PI * Math.min(1, p / 0.8)) * 3;
     } else if (guarded && anim === 'idle' && hasRow(this.sheet, 'defend')) {
       // (a raised guard holds the last frame of the defend row)
@@ -442,6 +444,7 @@ export class UnitSprite {
         // Archer raises weapon high in triumph
         if (hasRow(this.sheet, 'attack')) {
           row = 'attack';
+          attackProgress = undefined;
           frame = 1;
         }
         lift = this.reduced?.matches ? 2 : Math.sin(victoryMs / 200) * 3;
@@ -466,13 +469,20 @@ export class UnitSprite {
     if (u.alive && rising < 1) {
       anim = 'dead';
       row = undefined;
+      attackProgress = undefined;
       lift = 0;
       rot = 0;
       const n = framesOf(this.sheet, 'dead').length;
       frame = n - 1 - Math.floor(rising * n);
     }
     const list = rowFrames(this.sheet, row ?? anim);
-    this.body.texture = row || anim === 'dead' || anim === 'attack' || anim === 'hurt' ? list[Math.min(list.length - 1, Math.max(0, frame))] : list[frame % list.length];
+    const action = row ?? anim;
+    if (attackProgress !== undefined && (action === 'attack' || action === 'attack2') && hasRow(this.sheet, action)) {
+      this.body.texture = attackTexture(list, attackProgress, !!this.reduced?.matches);
+    } else {
+      this.body.texture = row || anim === 'dead' || anim === 'attack' || anim === 'hurt'
+        ? list[Math.min(list.length - 1, Math.max(0, frame))] : list[frame % list.length];
+    }
     // a raised guard stands in hoops of pale gold with a shell of that light behind it (rendered: `guardParts`), held still for
     // reduced motion; a status shows as a small icon over the left shoulder
     this.guardAura.back.visible = guarded;
@@ -617,7 +627,9 @@ export class UnitSprite {
       this.body.scale.set(k * st.face, k);
     } else {
       const list = rowFrames(this.sheet, row);
-      this.body.texture = list[Math.min(list.length - 1, Math.max(0, Math.floor(st.p * list.length)))];
+      this.body.texture = (row === 'attack' || row === 'attack2') && hasRow(this.sheet, row)
+        ? attackTexture(list, st.p, !!this.reduced?.matches)
+        : list[Math.min(list.length - 1, Math.max(0, Math.floor(st.p * list.length)))];
       const dx = st.face * (facesRightOf(this.sheet) ? 1 : -1);
       this.body.scale.set(this.scaleNow * dx, this.scaleNow);
     }
