@@ -10,7 +10,7 @@
 import { canAfford, cooldownLeft, costOf, MANA_MAX, SPELLS, type SpellId } from './sim/spells';
 import type { Battle } from './sim/battle';
 import { spellIconHtml } from './spellIcons';
-import { BUTTON, burstDelay, fanLayout, fanRelease, nodeUnder, type FanNode } from './spellFanRules';
+import { BUTTON, burstDelay, dragPick, fanLayout, fanRelease, nodeUnder, type FanNode } from './spellFanRules';
 
 /** A node's cost badge: "Free" for a Basic (KING-FIRST 1), else the mana it costs now. */
 const costWord = (id: SpellId, cost: number): string => (SPELLS[id].basic ? 'Free' : String(cost));
@@ -58,8 +58,6 @@ interface Press {
 export class SpellFan {
   readonly root = document.createElement('div');
   readonly button = document.createElement('button');
-  /** Where the Auto spells switch is shown while the fan is open. */
-  readonly autoHost = document.createElement('div');
   /** One short line while a spell is picked: what to do next, and how to put it back. */
   readonly hint = document.createElement('div');
   private nodesEl = document.createElement('div');
@@ -80,13 +78,11 @@ export class SpellFan {
     this.button.setAttribute('aria-expanded', 'false');
     this.button.innerHTML = '<i class="sfRing" aria-hidden="true"></i><i class="sfArt" aria-hidden="true"></i><b class="sfMana"></b><i class="sfX" aria-hidden="true"></i>';
     this.nodesEl.className = 'sfNodes';
-    this.autoHost.className = 'sfAuto';
     this.hint.id = 'spellHint';
     this.ghost.className = 'sfGhost';
     this.ghost.hidden = true;
     this.root.append(this.button);
     document.body.append(this.nodesEl, this.ghost);
-    this.nodesEl.append(this.autoHost);
     this.button.addEventListener('pointerdown', (e) => this.down(e, -1));
     // (a keyboard or a screen reader presses it as a click, with no pointer: open or shut)
     this.button.addEventListener('click', (e) => {
@@ -246,14 +242,18 @@ export class SpellFan {
     p.moved = true;
     const b = this.host.battle();
     if (b.phase !== 'fight') return this.close();
-    // (over a node it can pay for, that spell is picked; it stays picked as the finger carries on to the board)
+    // (over a node it can pay for, that node lights; one that wants a tile is picked and stays picked as the finger carries on to the
+    // board. KING-FIRST 6, the director's call: passing over a spell over the whole field only lights it: it casts only when let go on its
+    // node, `dragPick`)
     const at = this.nodeAt(e.clientX, e.clientY);
     const id = at >= 0 ? this.ids[at] : p.from >= 0 && !p.picked ? this.ids[p.from] : null;
-    if (id && id !== p.picked && canAfford(b, id)) {
-      p.picked = id;
-      this.host.arm(SPELLS[id].target === 'all' ? null : id);
-      this.nodes.forEach((n, i) => n.classList.toggle('hot', this.ids[i] === id));
-      this.ghost.innerHTML = spellIconHtml(id);
+    const payable = id && canAfford(b, id) ? id : null;
+    this.nodes.forEach((n, i) => n.classList.toggle('hot', this.ids[i] === (payable ?? p.picked)));
+    const next = dragPick(p.picked, payable, !!payable && SPELLS[payable].target === 'all') as SpellId | null;
+    if (next && next !== p.picked) {
+      p.picked = next;
+      this.host.arm(next);
+      this.ghost.innerHTML = spellIconHtml(next);
     }
     if (!p.picked) return;
     // (on the board the spell's icon rides over the finger and the tiles it would hit show; over the fan it waits)
@@ -338,14 +338,14 @@ export class SpellFan {
     this.host.changed();
   }
 
-  /** Place the nodes and the Auto switch round the button as it stands now. */
+  /** Place the nodes round the button as it stands now (KING-FIRST 6: no Auto spells switch beside them; the spells are cast by hand). */
   private lay(): void {
     const r = this.button.getBoundingClientRect();
     if (!r.width) return;
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
     const side = cx > innerWidth / 2 ? 'right' : 'left';
-    const { nodes, auto } = fanLayout(this.ids.length, cx, cy, innerWidth, innerHeight, side);
+    const { nodes } = fanLayout(this.ids.length, cx, cy, innerWidth, innerHeight, side);
     this.places = nodes;
     this.nodes.forEach((n, i) => {
       const p = nodes[i];
@@ -355,10 +355,6 @@ export class SpellFan {
       n.style.setProperty('--fx', `${cx - p.x}px`);
       n.style.setProperty('--fy', `${cy - p.y}px`);
     });
-    this.autoHost.style.left = `${auto.x}px`;
-    this.autoHost.style.top = `${auto.y}px`;
-    this.autoHost.style.setProperty('--fx', `${cx - auto.x - auto.w / 2}px`);
-    this.autoHost.style.setProperty('--fy', `${cy - auto.y - auto.h / 2}px`);
     this.nodesEl.style.setProperty('--bx', `${cx}px`);
     this.nodesEl.style.setProperty('--by', `${cy}px`);
     this.nodesEl.style.setProperty('--bs', `${BUTTON}px`);

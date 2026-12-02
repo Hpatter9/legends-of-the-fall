@@ -1,5 +1,5 @@
 import { lecternLine } from './sim/lectern';
-import { chooseKing, kingsOwned, needsKing, settleKings } from './sim/kingsOwned';
+import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
 import { pickKing } from './kingPick';
 import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { DAILY_XP, gainKingXp, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
@@ -179,7 +179,6 @@ import { anyUltimate, ultFull } from './sim/heroKits';
 import { armiesFocusAfterClear } from './screenRules';
 import { startAwake } from './render/awake';
 import { canAfford, castSpell, MANA_MAX, manaText, SPELLS, type SpellId } from './sim/spells';
-import { autoSpellsFor, spellAutoSaved } from './sim/autoCast';
 import { autoHolds, holdLines, type AutoHold } from './sim/autoHold';
 import { bindSpellbook } from './spellbook';
 import { snapSpell } from './sim/spellAim';
@@ -2049,7 +2048,7 @@ class Game {
       // (a boss's fall slows the fight for a beat: `timeScale`)
       // (ULT-SHOW: an ultimate's full moment and an Eidolon's full call run at x1 whatever the speed; the short versions keep it)
       // (THUMB-HUD: a little slower while the spell fan is open or a spell is aimed, eased in and out; the renderer's clock only)
-      this.aimPace = aimRate(this.aimPace, this.fan.aiming || !!this.spell, Math.min(dt, 250));
+      this.aimPace = aimRate(this.aimPace, this.fan.aiming || !!this.spell, Math.min(dt, 250), settings().aimPause === true);
       this.acc += Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current || this.eid.long) * this.ultm.queue.rate * this.fx.timeScale() * this.aimPace;
       // (EIDOLONS: the strike's one tick, let through on the cinematic's first blow)
       if (this.eid.wantsTick) this.acc = Math.max(this.acc, TICK_MS);
@@ -2985,21 +2984,15 @@ class Game {
   }
   /** QUEST-POSSIBLE: the Auto switches a taken quest holds off for this fight (the player's own setting is left as it is). */
   private autoHeld: AutoHold = {};
-  /** BATTLE-POLISH: whether the ruler's equipped spells are cast on their own: the player's Auto spells button, and always under auto-replay. */
-  private spellAutoOn(): boolean {
-    return !!this.auto || (spellAutoSaved(this.meta) && !this.autoHeld.spells);
-  }
-  /** Tell the battle what the two Auto buttons cover (AUTO-CAST, split by BATTLE-POLISH): the heroes' ultimates, and the king's equipped
-   *  spells, each on its own while its button is on. */
+  /** Tell the battle what Auto covers (AUTO-CAST): the heroes' ultimates only. KING-FIRST 6 (hand casting, the owner's rule "no auto cast"):
+   *  the king's spells and the Decree are cast by the player's hand alone, in every fight and under auto-replay, which casts none. */
   private setAutoOn(b: Battle): void {
     b.autoUlt = this.ultAutoOn();
-    const spells = this.spellAutoOn();
-    if (spells !== !!b.autoSpells) b.autoSpells = autoSpellsFor(spells, kingCastList(this.meta, settings().ruler));
+    b.autoSpells = undefined;
   }
-  /** Both Auto buttons as the save and the replay have them; the spells' shows only while spells are equipped. */
+  /** The Auto button as the save and the replay have it. */
   private showAuto(): void {
     this.hud.setAuto(this.ultAutoOn(), anyUltimate(this.b));
-    this.hud.setSpellAuto(this.spellAutoOn(), kingCastList(this.meta, settings().ruler).length > 0);
   }
 
   private wire(): void {
@@ -3012,18 +3005,10 @@ class Game {
     this.hud = new FightHud($('fightHud'), {
       equipmentStep: (kind) => awakenedOf(this.meta, kind),
       onAuto: (on) => {
-        // (BATTLE-POLISH: the spells' setting is its own from now on: an unset one keeps what it read before, the old one switch)
-        this.meta.spellAuto = spellAutoSaved(this.meta);
         this.meta.ultAuto = on;
         saveMeta(this.meta);
         this.setAutoOn(this.b);
-        // (HOLD-SOUND: each of the two Auto buttons says which way it was flipped)
-        play(on ? 'autoStart' : 'autoStop');
-      },
-      onSpellAuto: (on) => {
-        this.meta.spellAuto = on;
-        saveMeta(this.meta);
-        this.setAutoOn(this.b);
+        // (HOLD-SOUND: the Auto button says which way it was flipped)
         play(on ? 'autoStart' : 'autoStop');
       },
       autoOn: () => this.ultAutoOn(),
@@ -3085,7 +3070,7 @@ class Game {
       },
       awaken: (kind) => awakenedOf(this.meta, kind),
     });
-    // (the Auto switch stands at the right end of the spell row; THUMB-HUD: Auto spells has moved beside the spell button, shown with its fan)
+    // (the Auto switch stands at the right end of the spell row: the heroes' ultimates only, since KING-FIRST 6's hand casting)
     $('hudSpells').append(this.hud.autosEl);
     this.setUpFan();
     // (the party's tactic: the button under Auto in the fight, which cycles the tactic mid-fight, and the prep screen's Formation button;
@@ -5015,7 +5000,7 @@ class Game {
   }
 
   /** THUMB-HUD: the king's spell button on the panel's top edge at the left (the board's bottom-left corner, the War Horn's mirror), its
-   *  fan, and the Auto spells switch beside it while the fan is open. The casting is the sim's own, as before. */
+   *  fan (KING-FIRST 6: no Auto spells switch beside it; the spells are cast by hand). The casting is the sim's own, as before. */
   private setUpFan(): void {
     this.fan = new SpellFan({
       battle: () => this.b,
@@ -5056,7 +5041,6 @@ class Game {
     });
     $('panel').append(this.fan.root);
     this.fan.root.append(this.fan.hint);
-    this.fan.autoHost.append(this.hud.spellAutoEl);
     registerCamCover('#spellFan');
   }
 
@@ -5195,6 +5179,9 @@ class Game {
         const r = rulerOf(id);
         return `The ${r.name} answers your call · rule as ${r.female ? 'her' : 'him'} from Settings, Ruler`;
       }));
+      // (KING-FIRST 7: an army's first clear sends its king's summons: the quest is on the board at the tavern)
+      const summons = this.pay?.firstClear && run.mode?.kind === 'army' ? kingSummons(this.meta, run.mode.army) : null;
+      if (summons) toastLines([`The ${rulerOf(summons).name} sends a summons · answer it at the tavern`]);
       // (a quest battle pays no crowns by the wave: its quest pays, QUEST-BATTLES)
       const quest = run.mode?.kind === 'quest';
       this.crownGain = this.pay ? this.pay.crowns : this.dailyPay ? this.dailyPay.crowns : trialPay ? trialPay.crowns : quest ? 0 : earn(this.meta, stage, won, rating.stars);

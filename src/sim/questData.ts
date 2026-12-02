@@ -18,13 +18,14 @@ import { DUCHESS_QUESTS } from './questData/duchess';
 import { REPEAT_QUESTS } from './questData/repeat';
 import { BATTLE_QUESTS } from './questData/battles';
 import { TALE_QUESTS } from './questData/tales';
+import { KING_QUEST_DEFS } from './questData/kings';
 import { MYTHIC_QUESTS } from './mythicQuests';
 import { LOST_QUESTS } from './questData/lost';
 import { RETUNE } from './questRetune';
 import { NEW_QUESTS } from './questData/newQuests';
 
 /** Who offers a quest and takes it back. A patron is one of the player's own heroes (the quest's `hero`). */
-export type GiverId = 'gwen' | 'notice' | 'pedlar' | 'pilgrim' | 'messenger' | 'hunter' | 'patron' | 'ruler' | 'spoils' | 'rift' | 'duchess' | 'shepherd' | 'gaoler' | 'smith' | 'sexton' | 'pawnbroker' | 'lantern' | 'herald' | 'clock' | 'falconer' | 'archivist' | 'lost' | 'oswy' | 'teal' | 'pim' | 'widow' | 'sorrel';
+export type GiverId = 'gwen' | 'notice' | 'pedlar' | 'pilgrim' | 'messenger' | 'hunter' | 'patron' | 'ruler' | 'spoils' | 'rift' | 'duchess' | 'shepherd' | 'gaoler' | 'smith' | 'sexton' | 'pawnbroker' | 'lantern' | 'herald' | 'clock' | 'falconer' | 'archivist' | 'lost' | 'oswy' | 'teal' | 'pim' | 'widow' | 'sorrel' | 'kNecro' | 'kWitch' | 'kRose' | 'kCorsair' | 'kOracle';
 
 /**
  * Where a giver's offers come from. Gwen's own; the notices pinned to the board by strangers; the passersby (one a day, whoever
@@ -76,6 +77,12 @@ export const GIVERS: Record<GiverId, Giver> = {
   widow: { id: 'widow', name: 'Maren Fold', title: 'A farmer\'s widow from the high pastures', slot: 'campaign' },
   sorrel: { id: 'sorrel', name: 'Sorrel Vane', title: 'An alchemist of battlefield fruit', slot: 'campaign' },
   lost: { id: 'lost', name: 'A lost page', title: 'A technique nobody wrote down', slot: 'tale' },
+  // (KING-FIRST 7: the five kings won by a quest, each telling their own, in their own painted face; on the board as soon as their army falls)
+  kNecro: { id: 'kNecro', name: 'The Gilded Necromancer', title: 'Owed, and come to collect', slot: 'tale' },
+  kWitch: { id: 'kWitch', name: 'The Frost Witch', title: 'A scholar of the long winter', slot: 'tale' },
+  kRose: { id: 'kRose', name: 'The Rose Duchess', title: 'A guest of uncertain intent', slot: 'tale' },
+  kCorsair: { id: 'kCorsair', name: 'The Storm Corsair', title: 'Captain of a ship nobody saw arrive', slot: 'tale' },
+  kOracle: { id: 'kOracle', name: 'The Moon Oracle', title: 'Who has already read this', slot: 'tale' },
 };
 
 /** The draws, in order: each slot is drawn from its own side stream (its index here is its salt), so a slot added at the end leaves the others' draws as they were. */
@@ -255,6 +262,8 @@ export interface Reward {
   /** SECRET-HEROES: a hero who joins (a hero quest's last part), told as `tease` until it has ("the stranger joins your company"); a save
    *  that already has the hero is paid `instead`. */
   hero?: { kind: string; tease: string; instead: Reward };
+  /** KING-FIRST 7: a king's quest's end: that king joins the save (`winKing`); a save that has the king already is paid `instead`. */
+  king?: { id: string; instead: Reward };
   /** LOST-TECHNIQUES: a Legendary book (by id, `bookData.ts`) added to the bag at the hand-in. */
   book?: string;
 }
@@ -358,6 +367,8 @@ const BASE_QUESTS: readonly QuestDef[] = [
   ...LOST_QUESTS,
   // (QUESTS-3: the new quests, Q6 to Q8)
   ...NEW_QUESTS,
+  // (KING-FIRST 7: the five kings' quests, each opened by its army's first clear, the last part winning the king)
+  ...KING_QUEST_DEFS,
 ];
 
 /** A quest as the page sees it: retuned, and, while the Last Stand and the Calamity are hidden, a hero chain that ran through them is pointed at army runs and the dailies (`questRetune/hiddenModes.ts`). */

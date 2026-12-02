@@ -26,10 +26,10 @@ import { ratingOf } from '../../src/sim/stars';
 import { GREAT_RELIC_IDS, RELIC_IDS, RELICS, type RelicMarks } from '../../src/sim/relics';
 import { HEROES } from '../../src/sim/units';
 import { STARTER_SPELLS } from '../../src/sim/spells';
-import { autoSpellsFor } from '../../src/sim/autoCast';
 
-/** The king's spells cast by Auto (AUTO-CAST), as the page's Auto does: the equipped ones, or the starter's (so the mana relics count). */
-const castFor = (meta: Meta) => autoSpellsFor(true, meta.spellbook.equipped.length ? meta.spellbook.equipped : STARTER_SPELLS);
+/** The king's spells the bot casts (AUTO-CAST's chooser, a hand-casting player's stand-in since KING-FIRST 6): the equipped ones, or the
+ *  starter's (so the mana relics count). */
+const castFor = (meta: Meta) => [...(meta.spellbook.equipped.length ? meta.spellbook.equipped : STARTER_SPELLS)];
 
 const ONLY = process.env.ONLY?.split(',');
 const RUNS = process.argv.includes('--runs');

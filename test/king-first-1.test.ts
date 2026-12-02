@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bareBoard } from './bare';
 import { addUnit, hurt, startBattle, stepBattle, type Battle, type Unit } from '../src/sim/battle';
-import { BASIC_MANA, castSpell, MANA_MAX, RIDERS, soundOf, SPELL_IDS, SPELLS, type SpellId } from '../src/sim/spells';
+import { BASIC_MANA, castSpell, MANA_MAX, MANA_START, RIDERS, soundOf, SPELL_IDS, SPELLS, type SpellId } from '../src/sim/spells';
 import { SCHOOL_IDS, SCHOOLS, STARTING_SCHOOLS, schoolsOfSpell } from '../src/sim/schools';
 import { lookOf, SPELL_LOOK } from '../src/sim/spellSounds';
 import { BUILDINGS, buildMs, BUILD_MS, manaRate, newCastle, towerMana } from '../src/sim/castle';
@@ -241,7 +241,8 @@ test('the Mage Tower has seven levels: 1 to 4 speed the mana, 5 to 7 start each 
   assert.equal(manaRate(c), four, 'no faster past four');
   assert.equal(towerMana(c), 3);
   const run = armyRun(1, 'orcs', ['knight'], c, 0);
-  assert.equal(startStage(run).spells.mana, 2 + 3);
+  // (KING-FIRST 6: the start is MANA_START, four since hand casting)
+  assert.equal(startStage(run).spells.mana, MANA_START + 3);
   c.mageTower = 4;
-  assert.equal(startStage(armyRun(1, 'orcs', ['knight'], c, 0)).spells.mana, 2, 'as before below five');
+  assert.equal(startStage(armyRun(1, 'orcs', ['knight'], c, 0)).spells.mana, MANA_START, 'as before below five');
 });
