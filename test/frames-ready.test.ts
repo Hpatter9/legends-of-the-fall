@@ -20,11 +20,12 @@ test('a list of frames that load out of order is whole only when every place is 
   assert.equal(frameAt(frames, 99), undefined);
 });
 
-test('the castle paints its goat by that rule, never by the list\'s length, and never draws a frame it does not have', () => {
+test('the castle paints its goat only once her pictures are in, never by a list\'s length', () => {
+  // (KEEP-MAP: the throne hall and its eight-picture goat went with the owner's map, 2026-12-02; on the map Duchess is drawn from her one
+  // walking sheet, and only once it has loaded)
   const castle = readFileSync('src/castle.ts', 'utf8');
-  assert.ok(!/duchess\.length/.test(castle), 'the length is not asked');
-  assert.match(castle, /if \(this\.goat && framesReady\(this\.terrace\.duchess, DUCHESS_FRAMES\)\) \{/);
-  assert.match(castle, /const pose = frameAt\(this\.terrace\.duchess, frame\);\n\s+if \(pose\) g\.drawImage\(pose,/);
-  // (and the painter calls back when its loading is done, which paints the hall again with her in it)
-  assert.match(castle, /new CrownTerracePainter\(\(\) => \{ if \(this\.meta\) this\.paintGreatHall\(\); \}\)/);
+  const map = readFileSync('src/keepMapView.ts', 'utf8');
+  for (const src of [castle, map]) assert.ok(!/duchess\.length/.test(src), 'the length is not asked');
+  assert.match(map, /if \(this\.goat && this\.goatArt\) items\.push/);
+  assert.match(map, /void goatSheet\(\)\.then\(\(im\) => \{\n\s+this\.goatArt = im;/);
 });
