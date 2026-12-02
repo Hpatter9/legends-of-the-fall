@@ -3,6 +3,7 @@
 // are retained in art-source/. Images are bundled as data URLs for offline play; world sprites stay unchanged.
 
 import type { GiverId } from './sim/questData';
+import { RULER_URLS } from './rulerUrls';
 import gwenFace from './art/quests/gwen-face.png';
 import pedlarFace from './art/quests/pedlar-face.png';
 import pilgrimFace from './art/quests/pilgrim-face.png';
@@ -61,6 +62,12 @@ export const FACES: Record<GiverId, string> = {
   archivist: archivistFace,
   // Lost Techniques without a speaking hero use the approved painted manuscript.
   lost: lostFace,
+  // (KING-FIRST 7: a king's quest is told in the king's own painting)
+  kNecro: RULER_URLS.gilded_necromancer,
+  kWitch: RULER_URLS.frost_witch,
+  kRose: RULER_URLS.rose_duchess,
+  kCorsair: RULER_URLS.storm_corsair,
+  kOracle: RULER_URLS.moon_oracle,
   // Campaign and proving-ground givers each have their own painted face.
   oswy: oswyFace,
   teal: tealFace,

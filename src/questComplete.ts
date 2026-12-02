@@ -16,6 +16,7 @@ import type { ChestKind } from './sim/armyStars';
 import type { QuestDef } from './sim/questData';
 import type { TomeSize } from './sim/tomes';
 import { TOME_ICON } from './tomeArt';
+import { RULER_URLS } from './rulerUrls';
 // (UI-ART-WIRE: the card's own paintings, art/quest-complete, cut by tools/quest-complete/import-art.py; bundled, so they play offline)
 import sealUrl from './art/ui/quest-complete/seal.webp';
 import keepsakeUrl from './art/ui/quest-complete/keepsake.webp';
@@ -52,13 +53,15 @@ function rewardPicture(r: RewardRow): HTMLElement {
   else if (r.kind === 'book' && r.ref && bookById(r.ref)) box.append(img(bookCoverUrl(bookById(r.ref)!)));
   // (a hero who joins: the stranger in the doorway, hooded and unnamed, so the join reveal after the card is still a reveal)
   else if (r.kind === 'hero') box.append(img(heroJoinsUrl));
+  // (KING-FIRST 7: a king who joins, in the king's own painting)
+  else if (r.kind === 'king' && r.ref && (RULER_URLS as Record<string, string>)[r.ref]) box.append(img((RULER_URLS as Record<string, string>)[r.ref]));
   else if (r.kind === 'keepsake') box.append(img(keepsakeUrl));
   else box.append(img(ICONS.trophy));
   return box;
 }
 
 /** The cue a reward arrives with (the page's own reward cues: a claim's coins, a sparkle, a star). */
-const cueOf = (r: RewardRow): 'coinClaim' | 'sparkle' | 'star' => (r.kind === 'crowns' ? 'coinClaim' : r.kind === 'chest' || r.kind === 'hero' || r.kind === 'book' ? 'star' : 'sparkle');
+const cueOf = (r: RewardRow): 'coinClaim' | 'sparkle' | 'star' => (r.kind === 'crowns' ? 'coinClaim' : r.kind === 'chest' || r.kind === 'hero' || r.kind === 'king' || r.kind === 'book' ? 'star' : 'sparkle');
 
 /** The gap between two rewards arriving, and how long an amount counts up (ms). */
 const ARRIVE_MS = 380;
