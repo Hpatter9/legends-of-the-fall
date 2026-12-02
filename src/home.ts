@@ -6,6 +6,7 @@
 
 import { sweepUrl } from './sweepIconRules';
 import { pointsFree } from './sim/kingTree';
+import { drawKingBadge } from './kingBadge';
 import { offerPageTutorials } from './tutorialView';
 import { heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
@@ -295,6 +296,8 @@ export class Home {
     this.pages.get('battle')!.append(this.camp.root);
     $('hmTrophy').addEventListener('click', () => this.openAchievements());
     $('hmGear').addEventListener('click', () => openSettings());
+    // (KING-FIRST 8: the king's badge opens the King page)
+    $('hmKing').addEventListener('click', () => this.show('spells'));
     // (IAP: the Shop's coin medallion, only in a build that sells (the Play app, or the web build with ?shop=fake under the tools' automation); the store's record is read
     //  once at start, so a purchase the app closed before granting arrives)
     if (shopOn()) {
@@ -727,6 +730,8 @@ export class Home {
       $('hmShop').classList.toggle('new', starterOnOffer(m));
     }
     this.hooks.onTopBar?.();
+    // (KING-FIRST 8: the king's badge: the ruler's face, the king's level, a glowing pip while a skill point waits; a tap opens the King page)
+    drawKingBadge($('hmKing'), m, settings().ruler);
     const stars = ARMIES.reduce((n, a) => n + armyStars(m, a).got, 0);
     const best = $('hmBest');
     const bestText = best.querySelector<HTMLElement>('.hbText') ?? best.appendChild(el('span', 'hbText'));

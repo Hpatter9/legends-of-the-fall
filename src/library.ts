@@ -1,5 +1,6 @@
 // The painted arcane study behind the Spells tab. The spellbook owns the controls;
 // this view owns only the room, the Chapel gate and visible-page ambient motion.
+import { drawKingBadge } from './kingBadge';
 import { kingProgress } from './sim/king';
 import { kingView } from './kingView';
 import { saveMeta } from './sim/meta';
@@ -43,7 +44,12 @@ export class Library {
   private meta: Meta | null = null;
   private king = kingView({
     meta: () => this.meta!,
-    save: () => saveMeta(this.meta!),
+    save: () => {
+      saveMeta(this.meta!);
+      // (KING-FIRST 8: the camp's king badge keeps the points to spend in step)
+      const badge = document.getElementById('hmKing');
+      if (badge) drawKingBadge(badge, this.meta!, settings().ruler);
+    },
     ruler: () => settings().ruler,
     week: () => String(trialWeekOf(trialDayKey())),
   });

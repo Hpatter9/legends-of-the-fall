@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.660.0',
+    date: '2026-12-02',
+    title: 'Your king, present',
+    notes: ['Your king now stands on a dais behind your heroes in battle and raises a hand as each spell goes off (Settings can hide them).', 'A king badge on the camp shows their level and points to spend, and a plate marks each level-up and each new spell learnt.'],
+  },
+  {
     version: '0.659.0',
     date: '2026-12-02',
     title: 'More painted art',

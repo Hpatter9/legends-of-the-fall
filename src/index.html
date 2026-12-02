@@ -364,6 +364,15 @@
   .chip[hidden] { display: none; }
   .chip img { width: 22px; height: 22px; }
   .round { position: relative; width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border-radius: 50%; font-size: 20px; background: var(--s7); border: 2px solid var(--gold); }
+  /* KING-FIRST 8: the king's badge (the ruler's head, the level's pip at its foot, a glowing pip of points to spend at its shoulder) */
+  #hmKing { overflow: visible; background: radial-gradient(#3a2b14, #120d07); }
+  #hmKing .kbFace { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; image-rendering: pixelated; pointer-events: none; }
+  #hmKing .kbLevel { position: absolute; left: -5px; bottom: -5px; min-width: 17px; height: 16px; padding: 0 3px; border: 1px solid var(--gold); border-radius: 8px; background: #1b140b; color: #ffd98a; font: 700 10px/14px var(--body); text-align: center; }
+  #hmKing .kbPoints { position: absolute; right: -8px; top: -6px; padding: 0 4px; border-radius: 8px; background: #ffd98a; color: #2a1a05; font: 700 10px/15px var(--body); font-style: normal; box-shadow: 0 0 8px #ffd98acc; }
+  /* (the glow pulses by its opacity alone, so the compositor does it and the camp is not painted again each frame: COOL-RUN) */
+  #hmKing.kbHas::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 14px #ffd98a; opacity: 0.45; pointer-events: none; animation: kbGlow 2.4s ease-in-out infinite; }
+  @keyframes kbGlow { 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { #hmKing.kbHas::after { animation: none; opacity: 0.8; } }
   .round img { width: 22px; height: 22px; }
   .round.new::after, i.badge { content: ''; position: absolute; top: -3px; right: -3px; width: 13px; height: 13px; background: var(--red); border: 2px solid var(--white); border-radius: 50%; }
   i.badge { display: block; }
@@ -901,6 +910,7 @@
   <div id="hmTop">
     <div class="chip" id="hmCrowns"></div>
     <div class="chip" id="hmStones" aria-label="Summoning stones"></div>
+    <button id="hmKing" class="round" aria-label="King"></button>
     <span class="grow"></span>
     <button id="hmShop" class="round" aria-label="Shop" hidden></button>
     <button id="hmTrophy" class="round" aria-label="Achievements"></button>

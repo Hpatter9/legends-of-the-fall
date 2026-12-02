@@ -21,6 +21,8 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
 | 2 | **King First: the five quest kings' faces** (KING-FIRST 7) | 5 | [king-first](notes/king-first-art-prompts.md#the-five-quest-kings-faces-king-first-7) | `art/king-first` | Each king won by a quest tells it in their own face (the tavern's card, the stories' dialogue box, the Quest complete card); cut from the pixel sheets for now |
+| 2 | **King First: the three starting groups' crests** (KING-FIRST 7) | 1 sheet | [king-first](notes/king-first-art-prompts.md#the-three-group-crests-the-hero-pick) | `art/king-first` | The new save's group pick: the Holy, the Frontier and the Knightly (the owner's new groups; the sheet from PR #732 shows the old Samurai, Dead and Beasts groups, so it is not used) |
+| 2 | **King First: the king's dais and the rulers' heads** (KING-FIRST 8) | 11 | [king-first-8](notes/king-first-8-art-prompts.md) | `art/king-first` | The dais the king stands on behind the heroes' rows (a flat-colour stand-in now), and a painted head per ruler for the camp's king badge, the King page's plate and the king's moments (crops of the pixel sheets now) |
 
 ### Coming (being written tonight; their prompts land on `main` with their builds)
 
