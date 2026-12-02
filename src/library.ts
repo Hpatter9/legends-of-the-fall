@@ -1,12 +1,11 @@
 // The painted arcane study behind the Spells tab. The spellbook owns the controls;
 // this view owns only the room, the Chapel gate and visible-page ambient motion.
-import { onSettings, settings, saverOn } from './settings';
+import { onSettings, saverOn } from './settings';
 import { spellbookView } from './spellbook';
 import { menuWell } from './ornateMenu';
 import type { Meta } from './sim/meta';
 import { spellsOpen } from './sim/castle';
 import { chapelOpen, chapelWaits, modeOpen } from './sim/modeUnlock';
-import { schoolOf } from './sim/schools';
 import { AmbientLayer } from './render/ambientLayer';
 import { SCENE_LIFE } from './render/ambientScenes';
 
@@ -25,7 +24,6 @@ export class Library {
   private readonly lockWhy = el('p');
   private page = el('div', 'lbPage');
   private known = el('span', 'lbKnown');
-  private school = el('p', 'lbSchool');
   private book = spellbookView(() => (this.known.textContent = this.book?.known() ?? ''));
   private running = false;
 
@@ -35,7 +33,10 @@ export class Library {
     painting.alt = 'A glowing spellbook in a candlelit study, beneath a moonlit stained-glass window';
     painting.decoding = 'async';
     const title = el('header', 'lbTitle');
-    title.append(el('small', '', 'The royal library'), el('h2', '', 'Spellbook'), this.school);
+    // (NO-SCROLL: the banner is a short strip, the painting behind the title and the count; the school has its own line in the book)
+    const words = el('div', 'lbWords');
+    words.append(el('small', '', 'The royal library'), el('h2', '', 'Spellbook'));
+    title.append(words, this.known);
     const magic = el('div', 'lbMagic');
     magic.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < 5; i++) magic.append(el('i'));
@@ -48,9 +49,7 @@ export class Library {
     this.lock.append(el('h2', '', 'A little magic awaits'), this.lockWhy, go);
     this.page.append(this.book.root);
     this.panel.append(this.page);
-    const ledger = el('div', 'lbLedger');
-    ledger.append(el('span', '', 'Study. Prepare. Command.'), this.known);
-    this.root.append(this.scene, ledger, this.panel);
+    this.root.append(this.scene, this.panel);
     this.known.textContent = this.book.known();
     onSettings(() => this.motion());
     document.addEventListener('visibilitychange', () => this.motion());
@@ -64,7 +63,6 @@ export class Library {
     this.lockWhy.textContent = chapelOpen(meta) && modeOpen(meta, 'castle') ? 'Build the Chapel in the Castle to open your spellbook.' : `Your spellbook opens with the Chapel, a building of the Castle. ${chapelWaits(meta)}.`;
     this.page.hidden = !open;
     this.root.classList.toggle('lbSealed', !open);
-    this.school.textContent = `School of ${schoolOf(settings().ruler).name}`;
     this.book.redraw();
   }
 

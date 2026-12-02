@@ -2382,3 +2382,16 @@ dialog.heroArtViewer { border: var(--ornate-border-double); box-shadow: var(--or
 .tpHead small { margin-left: auto; font-size: var(--om-small); color: #b8af9a; white-space: nowrap; }
 .tpRoman { display: inline-block; min-width: 26px; padding: 0 4px; border: 1px solid #6b5c40; border-radius: 3px; text-align: center; font: 400 var(--om-small)/1.4 var(--body); color: #f2dc9f; background: #1a1d15; }
 .tpRule { margin: 6px 0 0 !important; }
+
+/* ============================================================================================================================================
+   27. NO-SCROLL (docs/notes/no-scroll.md): the page turner under a paged list (`src/pager.ts`): an arrow each side and a dot a page, a
+       swipe across the list turning it too. Hidden while there is only one page. Arrows and dots are 44 px to the finger.
+   ============================================================================================================================================ */
+.pgBar { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; }
+.pgBar[hidden] { display: none !important; }
+.pgBar .pgPrev, .pgBar .pgNext { display: grid; place-items: center; flex: none; width: 52px; min-height: 44px; padding: 0 0 3px; color: #f2dc9f; background: linear-gradient(#444c38, #293021); border: 1px solid #a4874f; border-radius: 6px; box-shadow: inset 0 1px #f2dc9f44, 0 2px 4px #0008; font: 700 26px/1 var(--display); }
+.pgBar .pgPrev:disabled, .pgBar .pgNext:disabled { opacity: .35; filter: saturate(.4); }
+.pgDots { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; max-width: 60%; }
+.pgBar .pgDot { position: relative; width: 22px; min-width: 0; height: 44px; padding: 0; background: none; border: 0; box-shadow: none; }
+.pgDot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -5px 0 0 -5px; border: 1px solid #a4874f; border-radius: 50%; background: #1c2118; transform: rotate(45deg); border-radius: 1px; }
+.pgDot.on::after { background: #f2dc9f; box-shadow: 0 0 6px #f2dc9f99; }

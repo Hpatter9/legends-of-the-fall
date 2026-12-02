@@ -5,7 +5,9 @@ import { facedNow, strongTag } from './armyMatchView';
 import { openHall } from './hallView';
 import { hallBonus, hallLine } from './sim/hall';
 import { glyphWord } from './paintedButton';
-import { releaseIcon, RELEASE_ICON } from './ornateMenu';
+import { menuFoot, menuNote, ornateMenu, releaseIcon, RELEASE_ICON } from './ornateMenu';
+import { makePager } from './pager';
+import { gridFit, pageItems, pageOf, rowsFit } from './pagerRules';
 import { filterCount, rosterRows, viewActive, viewRows, type RosterRow, type RosterView } from './heroFilterRules';
 import { rosterTools } from './heroFilterView';
 import { ALL_HEROES, UNITS } from './sim/units';
@@ -516,8 +518,16 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
 }
 
 /** The roster page of the Heroes tab: the heroes owned in a grid, then the secret heroes (SECRET-HEROES: earned in play, each a dark figure, "???" and a vague hint), then the ones being collected by shards with their bars. A tap on a hero opens its sheet. */
+/** NO-SCROLL (docs/notes/no-scroll.md): a company card's size in the paged grid (px; four across at most; `foot` the room under the
+ *  last row for its level ribbons) and a row's in the sheet of heroes still to find. */
+export const ROSTER_CARD = { w: 74, h: 150, gap: 6, rowGap: 18, cols: 4, foot: 18 } as const;
+export const ROSTER_ROW = { h: 62, gap: 6 } as const;
+
 export function drawRoster(box: HTMLElement, meta: Meta, pick: (kind: string) => void, close: () => void, lastViewed?: string): void {
-  box.className = 'hsheet heroRoster';
+  // NO-SCROLL: the roster never scrolls. A compact head (the title and the count, the Hall as one line, the search with Sort and Filter
+  // beside it), the heroes owned four across a page at a time (arrows, dots, a swipe), and the heroes still to find as one line that
+  // opens their own paged sheet. A search or a filter reads across every page and starts again at the first.
+  box.className = 'hsheet heroRoster rosPaged';
   box.replaceChildren();
   const have = ALL_HEROES.filter((k) => meta.unlocked.includes(k));
   const faced = facedNow(meta);
@@ -525,7 +535,8 @@ export function drawRoster(box: HTMLElement, meta: Meta, pick: (kind: string) =>
   // (SECRET-HEROES: the heroes earned in play are secrets until they join, counted but not named)
   const head = el('div');
   head.className = 'rosterHeading';
-  head.append(el('small', 'rosterEyebrow', 'THE LAST KEEP'), el('h3', '', 'Your company'), el('em', '', `${have.length} of ${ALL_HEROES.length} heroes · ${earned} of ${CONTENT_HEROES.length} earned in play`));
+  head.append(el('h3', '', 'Your company'), el('em', '', `${have.length} of ${ALL_HEROES.length} heroes`));
+  box.append(head);
   // (the XP tomes held, the nearest thing the game has to a bag: they are read to a hero from its page)
   if (tomeTotal(meta) > 0) {
     const bag = el('p', 'rosterTomes');
@@ -541,28 +552,28 @@ export function drawRoster(box: HTMLElement, meta: Meta, pick: (kind: string) =>
       bag.append(chip);
     }
     bag.append(el('small', '', 'Open a hero to use one.'));
-    head.append(bag);
+    box.append(bag);
   }
-  // (HALL-OF-HEROES: the Hall's door, with what it lends now)
+  // (HALL-OF-HEROES: the Hall's door, with what it lends now, as one line)
   const hall = el('button', 'hallDoor');
   hall.type = 'button';
-  hall.append(el('b', '', 'Hall of Heroes'), el('small', '', hallLine(hallBonus(meta))));
+  hall.append(el('b', '', 'Hall of Heroes'), el('small', '', hallLine(hallBonus(meta))), el('i', '', '›'));
   hall.addEventListener('click', () => openHall(meta, () => saveMeta(meta), () => drawRoster(box, meta, pick, close, lastViewed)));
-  head.append(hall);
-  box.append(head);
+  box.append(hall);
   const label = el('label', 'rosterSearch');
-  label.append(el('span', '', 'Find a hero'));
+  label.append(el('span', 'srOnly', 'Find a hero'));
   const search = el('input');
   search.type = 'search';
   search.placeholder = 'Name or class…';
   search.autocomplete = 'off';
   label.append(search);
-  box.append(label);
   // (HEROES-FILTER: the painted Sort and Filter buttons, each opening its sheet; what is chosen is kept with the settings, and the
   // rules are in heroFilterRules.ts)
   const rows = rosterRows(meta, (kind) => CLASS_NAMES[CLASS_OF[kind]]);
-  const bar = rosterTools({ rows: () => rows, count: (v) => shownOf(v).length, changed: () => render(), clearSearch: () => (search.value = '') });
-  box.append(bar.tools, bar.active);
+  const bar = rosterTools({ rows: () => rows, count: (v) => shownOf(v).length, changed: () => { pager.go(0); render(); }, clearSearch: () => (search.value = '') });
+  const toolRow = el('div', 'rosToolRow');
+  toolRow.append(label, bar.tools);
+  box.append(toolRow, bar.active);
   // (the count is in the head's line; this says it to a reader as it changes)
   const result = el('p', 'rosterResult srOnly');
   result.setAttribute('role', 'status');
@@ -612,12 +623,93 @@ export function drawRoster(box: HTMLElement, meta: Meta, pick: (kind: string) =>
     if (readyToRise(meta, kind)) card.append(el('small', 'rankTag', 'Rank up'), upMark('upCorner'));
     // (TALENT-ARROWS: talent points to spend wear the chevron too)
     else if (talentPointsReady(meta, kind)) card.append(el('small', 'rankTag', 'Talents'), upMark('upCorner'));
+    // (NO-SCROLL: a card with a tag over its picture sets the army's flag above it)
+    card.classList.toggle('tagged', !!card.querySelector('.rankTag'));
     card.addEventListener('click', () => pick(kind));
     return card;
   };
+  // (each hero's card is built once and kept: a new sort, filter or page only puts them back in their new order)
+  const built = new Map<string, HTMLElement>();
+  const piece = (kind: string): HTMLElement => {
+    let e = built.get(kind);
+    if (!e) built.set(kind, (e = card(kind)));
+    return e;
+  };
+  const grid = el('div', 'rosGrid');
+  let owned: string[] = [];
+  let per = ROSTER_CARD.cols * 2;
+  const pager = makePager(grid, 'Your company', (page) => grid.replaceChildren(...pageItems(owned, page, per).map(piece)));
+  // (nothing left: a friendly line and the way back)
+  const empty = el('div', 'rosEmpty');
+  empty.append(el('p', '', 'No hero answers that call. Loosen the search or the filters, or clear them.'), bar.clearButton());
+  // (SECRET-HEROES: the heroes still to find, one line; their sheet is paged as the grid is)
+  const foot = el('div', 'rosFoot');
+  const still = el('button', 'rosSecretsLine');
+  still.type = 'button';
+  const done = el('button', 'primary', 'Visit tavern');
+  done.addEventListener('click', close);
+  foot.append(still, done);
+  box.append(grid, empty, pager.bar, foot);
+  const toFind = ALL_HEROES.length - have.length;
+  const rest = toCollect(meta).length - begun.length;
+  let findable: string[] = [];
+  let gathering: string[] = [];
+  still.addEventListener('click', () => openStillToFind(meta, { secrets: findable.filter((k) => !gathering.includes(k)), gathering, rest: viewActive(bar.view(), search.value) ? 0 : rest, toFind, earned, pick }));
+  const fit = (): void => {
+    const w = grid.clientWidth;
+    // (the room under the last row holds its level ribbon)
+    const h = grid.clientHeight - ROSTER_CARD.foot;
+    if (!w || h <= 0) return;
+    const f = gridFit(w, h, ROSTER_CARD.w, ROSTER_CARD.h, ROSTER_CARD.gap);
+    const cols = Math.min(ROSTER_CARD.cols, f.cols);
+    const rowsDown = gridFit(w, h, 1, ROSTER_CARD.h, ROSTER_CARD.rowGap).rows;
+    grid.style.setProperty('--cols', String(cols));
+    grid.style.setProperty('--rows', String(rowsDown));
+    if (cols * rowsDown !== per) {
+      per = cols * rowsDown;
+      pager.sized(owned.length, per);
+    }
+    // (once the room is known: the page that holds the hero last viewed, or the first)
+    if (first) { first = false; pager.go(pageOf(owned.indexOf(lastViewed ?? ''), per)); }
+  };
+  let first = true;
+  const render = (): void => {
+    const view = bar.view();
+    const shown = shownOf(view);
+    const kinds = shown.map((r) => r.kind);
+    owned = kinds.filter((k) => meta.unlocked.includes(k));
+    grid.hidden = !owned.length;
+    empty.hidden = !!shown.length || !!owned.length;
+    // (SECRET-HEROES: the secret heroes keep their own order whatever the sort; the shard gatherers keep theirs, most shards first, until a
+    // sort is chosen)
+    const plain = !filterCount(view) && !search.value.trim();
+    const sorted = view.sort ? kinds : begun;
+    gathering = sorted.filter((k) => begun.includes(k) && kinds.includes(k));
+    findable = [...secrets.filter((k) => kinds.includes(k)), ...gathering];
+    still.replaceChildren(el('span', '', plain ? `${toFind} ${toFind === 1 ? 'hero' : 'heroes'} still to find` : `${findable.length} still to find ${findable.length === 1 ? 'matches' : 'match'}`), el('i', '', '›'));
+    still.disabled = !plain && !findable.length;
+    pager.sized(owned.length, per);
+    bar.update(shown.length, search.value);
+    result.textContent = viewActive(view, search.value) ? `${shown.length} ${shown.length === 1 ? 'hero' : 'heroes'} found` : '';
+  };
+  search.addEventListener('input', () => { pager.go(0); render(); });
+  render();
+  new ResizeObserver(fit).observe(grid);
+}
+
+/** NO-SCROLL: the heroes still to find, a sheet of rows a page at a time: the secret heroes ("???", their hint), then those gathering
+ *  shards (their bar), with a line for those not begun. A row opens the hero's page as before. */
+function openStillToFind(meta: Meta, o: { secrets: string[]; gathering: string[]; rest: number; toFind: number; earned: number; pick: (kind: string) => void }): void {
+  const menu = ornateMenu({ id: 'rosterSecrets', kind: 'sheet', eyebrow: 'Your company', title: 'Still to find', sub: `${o.toFind} ${o.toFind === 1 ? 'hero' : 'heroes'} · ${o.earned} of ${CONTENT_HEROES.length} earned in play`, asked: true });
+  menu.root.classList.add('rosSecretsMenu');
+  const all = [...o.secrets, ...o.gathering];
+  const list = el('div', 'rosSecretList');
+  list.setAttribute('aria-label', 'Heroes still to find');
   const row = (kind: string): HTMLElement => {
     const lock = lockInfo(meta, kind)!;
     const r = el('button', 'rosRow');
+    r.type = 'button';
+    r.dataset.kind = kind;
     const text = el('span', 'rosText');
     text.append(el('b', '', lock.named ? heroClassLabel(kind) : '???'), el('span', 'lv', lock.line));
     if (lock.need) {
@@ -637,48 +729,27 @@ export function drawRoster(box: HTMLElement, meta: Meta, pick: (kind: string) =>
       pic.classList.add('dim');
     }
     r.append(pic, text);
-    r.addEventListener('click', () => pick(kind));
+    r.addEventListener('click', () => { menu.close(); o.pick(kind); });
     return r;
   };
-  // (each hero's card or row is built once and kept: a new sort or filter only puts them back in their new order)
-  const built = new Map<string, HTMLElement>();
-  const piece = (kind: string): HTMLElement => {
-    let e = built.get(kind);
-    if (!e) built.set(kind, (e = meta.unlocked.includes(kind) ? card(kind) : row(kind)));
-    return e;
+  let per = 6;
+  const pager = makePager(list, 'Still to find', (page) => list.replaceChildren(...pageItems(all, page, per).map(row)));
+  // ("Gathering shards" is a line of the sheet: how many have begun, and how many are not begun yet)
+  const gather = menuNote(menu.body);
+  gather.classList.add('rosGather');
+  gather.append(el('b', '', 'Gathering shards: '), `${o.gathering.length} begun${o.rest ? ` · ${o.rest} more to find: summoning stones give their shards.` : '.'}`);
+  if (!all.length) list.append(el('p', 'hint', 'None of the heroes still to find answers that call.'));
+  menu.body.append(list, pager.bar);
+  menuFoot(menu, { back: { word: 'close' } });
+  const fit = (): void => {
+    const h = list.clientHeight;
+    if (!h) return;
+    const n = rowsFit(h, ROSTER_ROW.h, ROSTER_ROW.gap);
+    list.style.setProperty('--rows', String(n));
+    if (n === per) return;
+    per = n;
+    pager.sized(all.length, per);
   };
-  const grid = el('div', 'rosGrid');
-  // (nothing left: a friendly line and the way back)
-  const empty = el('div', 'rosEmpty');
-  empty.append(el('p', '', 'No hero answers that call. Loosen the search or the filters, or clear them.'), bar.clearButton());
-  const locked = el('div', 'rosLocked');
-  box.append(grid, empty, locked);
-  const rest = toCollect(meta).length - begun.length;
-  const render = (): void => {
-    const view = bar.view();
-    const shown = shownOf(view);
-    const kinds = shown.map((r) => r.kind);
-    grid.replaceChildren(...kinds.filter((k) => meta.unlocked.includes(k)).map(piece));
-    grid.hidden = !grid.childElementCount;
-    locked.replaceChildren();
-    const section = (title: string, list: string[], note = ''): void => {
-      if (!list.length && !note) return;
-      locked.append(el('h3', 'rosHead', title), ...list.map(piece));
-      if (note) locked.append(el('p', 'hint', note));
-    };
-    // (SECRET-HEROES: the secret heroes keep their own order whatever the sort; the shard gatherers keep theirs, most shards first, until a
-    // sort is chosen)
-    section('Secret heroes', secrets.filter((k) => kinds.includes(k)));
-    const plain = !filterCount(view) && !search.value.trim();
-    const sorted = view.sort ? kinds : begun;
-    section('Gathering shards', sorted.filter((k) => begun.includes(k) && kinds.includes(k)), plain && rest ? `${rest} more to find: summoning stones give their shards.` : '');
-    empty.hidden = !!shown.length;
-    bar.update(shown.length, search.value);
-    result.textContent = viewActive(view, search.value) ? `${shown.length} ${shown.length === 1 ? 'hero' : 'heroes'} found` : '';
-  };
-  search.addEventListener('input', render);
-  render();
-  const done = el('button', 'primary', 'Visit tavern');
-  done.addEventListener('click', close);
-  box.append(done);
+  pager.sized(all.length, per);
+  new ResizeObserver(fit).observe(list);
 }

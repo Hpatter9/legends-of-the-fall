@@ -1280,3 +1280,64 @@ button:focus-visible, input:focus-visible { outline: 2px solid #efd39a; outline-
 .hallPlinth { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.28); box-shadow: inset 0 0 0 1px rgba(233, 213, 255, 0.18); }
 .hallPlinth div { display: flex; flex-direction: column; min-width: 0; }
 .hallPlinth small { color: #c9bf9e; overflow-wrap: anywhere; }
+
+/* NO-SCROLL (docs/notes/no-scroll.md): Your company never scrolls. A compact head, the search with Sort and Filter on one row, the cards
+   four across a page at a time (`menuHeroes.ts` fits whole rows into the room left, `ROSTER_CARD`), the page turner, and a foot with the
+   heroes still to find and the way back to the tavern. The cards are the company cards made smaller, every mark kept. */
+.heroRoster.rosPaged { height: 100%; display: flex; flex-direction: column; overflow: hidden; gap: 6px; padding: 10px 10px 8px; touch-action: manipulation; }
+.rosPaged .rosterHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.rosPaged .rosterHeading h3 { margin: 0; font-size: 24px; line-height: 1.15; }
+.rosPaged .rosterHeading em { font-size: 13px; white-space: nowrap; }
+.rosPaged .rosterTomes { margin: 0; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+.rosPaged .rosterTomes small { display: none; }
+.rosPaged .rosterTomes .tomeChip img { width: 18px; height: 18px; }
+.rosPaged .hallDoor { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 4px 10px; }
+.rosPaged .hallDoor b { flex: none; font-size: 13px; }
+.rosPaged .hallDoor small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; }
+.rosPaged .hallDoor i { flex: none; font-style: normal; color: #e6c983; font-size: 18px; }
+.rosToolRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.rosPaged .rosterSearch { gap: 0; }
+.rosPaged .rosterSearch input { min-height: 44px; padding: 8px 10px; }
+.rosToolRow .rosTools { grid-template-columns: auto auto; gap: 4px; }
+.rosToolRow .rosTools .pbPlate { min-height: 44px; padding-inline: 8px; }
+.rosPaged .rosActive { font-size: 13px; }
+.rosPaged > .rosGrid { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 2), minmax(150px, 1fr)); column-gap: 6px; row-gap: 18px; align-content: start; padding: 2px 0 16px; overflow: hidden; touch-action: pan-y; }
+.rosPaged > .rosEmpty { flex: 1 1 0; min-height: 0; justify-content: center; }
+.rosPaged .hcard, .rosPaged .hcard:active:not(:disabled) { display: flex; flex-direction: column; align-items: center; min-height: 0; height: 100%; max-height: 250px; padding: 5px 4px 18px; border-radius: 8px; }
+.rosPaged .heroClassBanner { min-height: 18px; padding: 2px 0 5px; gap: 2px; font-size: 7.5px; letter-spacing: 0; }
+.rosPaged .heroClassBanner img { width: 10px; height: 10px; }
+.rosPaged .heroCardScene { flex: 1 1 58px; height: auto; min-height: 58px; margin-top: -3px; }
+.rosPaged .heroCardHalo { width: 46px; height: 46px; top: 5px; }
+.heroRoster.rosPaged .rosGrid .hcard .heroCardScene .heroAnimeArt { height: 190px; }
+.heroRoster.rosPaged .rosGrid .hcard .heroCardScene canvas { width: 60px; height: 60px; }
+.rosPaged .hcard .heroCardName, .rosPaged .hcard .heroCardName { min-height: 24px; font-size: 11px; line-height: 1; }
+.rosPaged .hcard .heroCardName small.heroCardKind { font-size: 8.5px; }
+.heroRoster.rosPaged .hcard .stars { margin: 1px -4px 0; font-size: 8px; line-height: 10px; letter-spacing: -.5px; }
+.rosPaged .hcard .heroCardPower { margin-top: 0; line-height: 12px; gap: 2px; }
+.rosPaged .hcard .heroCardPower small { font-size: 8px; }
+.rosPaged .hcard .heroCardPower b { font-size: 10px; }
+.rosPaged .heroLevelRibbon { min-width: 38px; bottom: -15px; padding: 2px 3px 7px; }
+.heroRoster.rosPaged .heroLevelRibbon .lvb { font-size: 10px; line-height: 14px; }
+.rosPaged .hcard .rankTag { top: auto; bottom: 66px; left: 3px; right: 3px; padding: 1px 0; font-size: 8.5px; }
+.rosPaged .hcard .upCorner { top: 20px; left: 4px; transform: scale(.8); transform-origin: 0 0; }
+.rosPaged .heroCardSeal { top: 20px; right: 4px; width: 16px; height: 16px; font-size: 11px; line-height: 13px; border-width: 1px; }
+.rosPaged .hcard .strongTag { bottom: 82px; font-size: 7.5px; left: 3px; right: 3px; }
+.rosPaged .hcard:not(.tagged) .strongTag { bottom: 66px; }
+.rosPaged .pgBar { flex: none; }
+.rosFoot { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.rosFoot > button { min-height: 44px; margin: 0; }
+.rosSecretsLine { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 10px; text-align: left; color: #f1e4c8; background: #24291e; border: 1px solid #5e5d43; border-radius: 4px; font: 600 13px/1.25 var(--body); }
+.rosSecretsLine i { font-style: normal; color: #e6c983; font-size: 18px; }
+.rosSecretsLine:disabled { opacity: .55; }
+/* the sheet of heroes still to find: rows a page at a time (`ROSTER_ROW`) */
+.rosSecretsMenu .omBody { display: flex; flex-direction: column; overflow: hidden; min-height: 0; flex: 1; }
+.rosSecretsMenu .om { height: 92%; }
+.rosSecretList { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: repeat(var(--rows, 6), 62px); gap: 6px; align-content: start; overflow: hidden; touch-action: pan-y; }
+.rosSecretList .rosRow { height: 62px; padding: 5px 8px; gap: 10px; background: #24291e; border: 1px solid #5e5d43; border-radius: 4px; color: #f1e4c8; }
+.rosSecretList .rosRow > .heroAnimeArt { flex: none; width: 48px; height: 48px; object-fit: cover; object-position: center 10%; }
+.rosSecretList .rosRow > .heroAnimeArt.dim { filter: brightness(.35) grayscale(1); }
+.rosSecretList .rosRow .secretFigure { width: 48px; height: 48px; }
+.rosSecretList .rosText { display: flex; flex-direction: column; min-width: 0; font-size: 14px; }
+.rosSecretList .rosText .lv { font-size: 12px; color: #c9bc9b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rosSecretList .xpbar { height: 5px; margin: 2px 0; }
+.rosGather { margin: 0 0 6px; }
