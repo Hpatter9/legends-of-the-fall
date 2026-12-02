@@ -22,7 +22,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | --- | --- | --- | --- | --- | --- |
 | 2 | **The tutorial's pointing hand** (FS1) | 1 | [first-steps](notes/first-steps-art-prompts.md) | `art/first-steps` | The hand that points in the guided first run (a brass arrow stands in) |
 | 2 | **King First: the five quest kings' faces** (KING-FIRST 7) | 5 | [king-first](notes/king-first-art-prompts.md#the-five-quest-kings-faces-king-first-7) | `art/king-first` | Each king won by a quest tells it in their own face (the tavern's card, the stories' dialogue box, the Quest complete card); cut from the pixel sheets for now |
-| 3 | **King First: painted emblems and the King page's frames** (KING-FIRST) | 8 emblem sheets, 5 UI pieces | [king-first](notes/king-first-art-prompts.md) | `art/king-first` | The 45 new king's spells have Blender-rendered casts, hits, cells and icons now; a hand-painted emblem would replace each icon. The King page's tree band, node frames, king's plate, king card and group crests (plain stand-ins now) |
+| 2 | **King First: the three starting groups' crests** (KING-FIRST 7) | 1 sheet | [king-first](notes/king-first-art-prompts.md#the-three-group-crests-the-hero-pick) | `art/king-first` | The new save's group pick: the Holy, the Frontier and the Knightly (the owner's new groups; the sheet from PR #732 shows the old Samurai, Dead and Beasts groups, so it is not used) |
 | 3 | **Trait perks' summons** | 3 sheets | [trait-perks](notes/trait-perks-art-prompts.md) | `art/trait-perks` | The sentry turret, the ghost ship and the crown mark the trait perks raise (stand-ins today) |
 | 3 | **Battlefield traps and life** (LAND-IDENTITY) | 3 sheets | [land-identity](notes/land-identity-art-prompts.md) | `art/land-identity` | Traps and hazards, the field's creatures, the lands' set pieces (stand-ins today) |
 | 3 | **Nemesis temperaments** | 1 sheet | [nemesis-depth](notes/nemesis-depth-art-prompts.md) | `art/nemesis-depth` | The eight temperaments' icons |
@@ -79,7 +79,8 @@ no text, no logo, no watermark, original work. Match the soft glow of the effect
 Earlier prompt files whose art has all landed: army war room, the assault holds, battle polish, the Bloodtusk structures, the castle tab,
 the royal hall, cosmetics, crown terraces, expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release
 audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's
-king's banner (PL1, PR #734), and the 45 awakened heroes repainted at twice the size (HERO-HIRES, wired as HERO-HIRES-WIRE:
+king's banner (PL1, PR #734), King First's eight emblem sheets, tree band, node frames, king's plate and king card (PR #732; wired in
+KING-FIRST 7), and the 45 awakened heroes repainted at twice the size (HERO-HIRES, wired as HERO-HIRES-WIRE:
 `docs/notes/hero-hires.md`). The castle remake and
 the royal hall, cosmetics, crown terraces, the art sweep's coin, arrows, small icons, chests and tomes (ART-SWEEP A to G, wired in:
 `notes/art-sweep.md`), expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release

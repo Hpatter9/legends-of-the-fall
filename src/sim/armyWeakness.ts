@@ -27,13 +27,16 @@ export interface ArmyMatch {
 
 /** Every army's weaknesses and resistances, by hero class (the class trait, `HERO_TRAITS`' second). */
 export const ARMY_MATCH: Readonly<Record<string, ArmyMatch>> = {
-  // (KING-FIRST 4: the first two armies are weak to a class in every starting group, the Samurai, the Restless Dead and the Yokai)
-  orcs: { weak: ['trickster', 'arcanist'], resist: ['beast'], why: 'Brutes who charge in a mob: tricked before they close and baffled by a spell, and a match for any beast in a brawl.' },
-  undead: { weak: ['trickster', 'warden'], resist: ['assassin', 'marksman'], why: 'A trick turns the slow dead on each other and a warden\'s wards break their bones; arrows rattle through their ribs, and poison finds no blood.' },
+  // (KING-FIRST 7: the first two armies are weak to a class in every starting group, the Holy, the Frontier and the Knightly: the Paladin, the
+  // Ranger and the Knight for the Orcs, the Cleric, the Beastmaster and the Banneret for the Undead; KING-FIRST 4 had Trickster and Arcanist,
+  // Trickster and Warden, for the groups before)
+  orcs: { weak: ['guardian', 'marksman'], resist: ['beast'], why: 'Brutes who charge in a mob: they break on a held shield and fall to arrows before they close; a match for any beast in a brawl.' },
+  undead: { weak: ['warden', 'support'], resist: ['assassin', 'marksman'], why: 'Holy wards and a rallying song undo what binds the dead; arrows rattle through their ribs, and poison finds no blood.' },
   beasts: { weak: ['support', 'caster'], resist: ['trickster'], why: 'A drum or a song turns the pack and fire scatters it; their noses find every trick.' },
   wildwood: { weak: ['blade', 'gunner'], resist: ['warden'], why: 'Steel fells the grove and powder frightens it; the wild’s own wardens will not harm it.' },
   labyrinth: { weak: ['bulwark', 'assassin'], resist: ['vanguard'], why: 'A shield turns the gorgon’s gaze and a knife waits at every corner; a charge meets a minotaur’s horns.' },
-  ogres: { weak: ['marksman', 'vanguard'], resist: ['blade'], why: 'Arrows from afar wear the slow giants down and a lance brings one down; blades bite shallow in their hides.' },
+  // (KING-FIRST 7: Trickster for Marksman, now the Orcs', so every class is still some army's weakness)
+  ogres: { weak: ['trickster', 'vanguard'], resist: ['blade'], why: 'Dim giants chase a feint until they fall over it, and a lance brings one down; blades bite shallow in their hides.' },
   infernal: { weak: ['arcanist', 'guardian'], resist: ['caster'], why: 'Banishing runes and a holy shield drive the demons back; the pit’s fire is their own.' },
   yokai: { weak: ['bulwark', 'beast'], resist: ['trickster', 'assassin'], why: 'Temple bells and the hounds’ noses find the spirits; no trick or knife in the dark fools them.' },
   golems: { weak: ['caster', 'gunner'], resist: ['blade', 'marksman'], why: 'Fire and blasting powder crack the stone; blades and arrows glance off.' },

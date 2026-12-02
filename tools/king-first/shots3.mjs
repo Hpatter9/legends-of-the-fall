@@ -2,7 +2,7 @@
 //   king-<w>     the King page of an Iron Stag save at king level 12, Mage Tower 5: fits with no scroll up and down; the tree slides sideways,
 //   learn-<w>    Rally picked and learnt with a point (the well tells it, its node turns learnt),
 //   grand-<w>    the tree slid to its end (the Grand spell and the Key Passives),
-//   fight-<w>    a fight whose orbs are the king's three slots,
+//   fight-<w>    a fight whose spell nodes (THUMB-HUD's fan) are the king's three slots,
 //   old-<w>      a save from before the tree: its Steel spells learnt, its ranks' marks back as points, its equipped spells slotted.
 // Exits 1 on a failed check.
 //
@@ -92,7 +92,7 @@ for (const [w, h] of SIZES) {
   await s.page.waitForTimeout(1200);
   await s.page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^Got it$/.test(b.textContent.trim()) && b.offsetParent)?.click());
   await s.page.waitForTimeout(1500);
-  const orbs = await s.page.evaluate(() => ({ ids: [...document.querySelectorAll('#spellCards > .spell')].map((e) => e.dataset.id), fx: window.__game.b.spells.kingFx }));
+  const orbs = await s.page.evaluate(() => ({ ids: [...document.querySelectorAll('.sfNodes .sfNode, #spellCards > .spell')].map((e) => e.dataset.id), fx: window.__game.b.spells.kingFx }));
   check(orbs.ids.join() === 'rally,shield,shieldBash', `fight-${w}: the orbs are the king's slots (${orbs.ids.join(', ')})`);
   check(orbs.fx?.ranks?.shieldBash === 3 && orbs.fx?.enh?.shield === true, `fight-${w}: the fight carries the tree`);
   await s.page.screenshot({ path: `${OUT}/fight-${w}.png` });

@@ -18,24 +18,25 @@ owner picked the fix: army strengths and weaknesses. Every army of the War Room 
 
 | Army | Weak to | Resists | Why |
 |---|---|---|---|
-| Orc Warband | Trickster, Arcanist | Beast | Brutes who charge in a mob: tricked before they close and baffled by a spell, a match for any beast in a brawl |
-| Undead Legion | Trickster, Warden | Assassin, Marksman | A trick turns the slow dead on each other and a warden's wards break their bones; arrows rattle through ribs, poison finds no blood |
+| Orc Warband | Guardian, Marksman | Beast | Brutes who charge in a mob: they break on a held shield and fall to arrows before they close; a match for any beast in a brawl |
+| Undead Legion | Warden, Support | Assassin, Marksman | Holy wards and a rallying song undo what binds the dead; arrows rattle through ribs, poison finds no blood |
 | Beast Packs | Support, Caster | Trickster | A drum or a song turns the pack and fire scatters it; their noses find every trick |
 | The Wildwood | Blade, Gunner | Warden | Steel fells the grove and powder frightens it; the wild's own wardens will not harm it |
 | The Labyrinth | Bulwark, Assassin | Vanguard | A shield turns the gorgon's gaze, a knife waits at every corner; a charge meets a minotaur's horns |
-| Ogre Clans | Marksman, Vanguard | Blade | Arrows from afar wear the slow giants down, a lance brings one down; blades bite shallow in their hides |
+| Ogre Clans | Trickster, Vanguard | Blade | Dim giants chase a feint until they fall over it, a lance brings one down; blades bite shallow in their hides |
 | Infernal Host | Arcanist, Guardian | Caster | Banishing runes and a holy shield drive the demons back; the pit's fire is their own |
 | Yokai Night Parade | Bulwark, Beast | Trickster, Assassin | Temple bells and the hounds' noses find the spirits; no trick or knife in the dark fools them |
 | Golem Forge | Caster, Gunner | Blade, Marksman | Fire and blasting powder crack the stone; blades and arrows glance off |
 
-Every one of the thirteen classes is some army's weakness (Trickster, Arcanist, Marksman, Bulwark, Caster and Gunner twice), so every hero is
-wanted somewhere. **Early rosters** (KING-FIRST, `docs/notes/king-first-art.md`): every starter group covers the first two armies' weaknesses
-(the Samurai's Kunoichi and the Yokai's Kitsune are Tricksters, a match for both; the Restless Dead's Plague Doctor is an Arcanist for the
-Orcs, its Shambler and Mummy Wardens for the Undead); the Beast Packs (level 15) want a Support (the Samurai's War Drummer) or a Caster,
-which the first summons bring. A player without them fights as
-before. The lists changed with KING-FIRST (until then the Orcs were weak to Trickster and Marksman, the Undead to Support and Guardian, the
-Beasts to Warden and Caster, the Ogres to Arcanist and Vanguard, the Infernal Host to Arcanist and Warden), and the Orc Warlord was tuned to
-stay a wall at level 1 (see Measured).
+Every one of the thirteen classes is some army's weakness (Guardian, Support, Caster, Gunner and Bulwark twice), so every hero is wanted
+somewhere. **Early rosters** (KING-FIRST 7, `docs/notes/king-first-7.md`): every starter group covers the first two armies' weaknesses: the
+Holy's Paladin (Guardian) for the Orcs and its Cleric (Support) for the Undead; the Frontier's Ranger (Marksman) and Beastmaster (Warden); the
+Knightly's Knight (Guardian) and Banneret (Support). The Beast Packs (level 15) want a Support (the Cleric, the Banneret) or a Caster, which
+the first summons bring. A player without them fights as before. The lists changed with KING-FIRST 7, for the new groups (until then the Orcs
+were weak to Trickster and Arcanist, the Undead to Trickster and Warden, the Ogres to Marksman and Vanguard, for the Samurai, the Restless Dead
+and the Yokai), and before that with KING-FIRST (the Orcs Trickster and Marksman, the Undead Support and Guardian, the Beasts Warden and
+Caster, the Ogres Arcanist and Vanguard, the Infernal Host Arcanist and Warden); the Orc Warlord stays a wall at level 1 (see Measured, and
+`king-first-7.md` for the measure with the new groups).
 
 ## On the page
 

@@ -65,10 +65,11 @@ test('an old save owns the three, the king it rules as and every king it has alr
   assert.deepEqual(readKing({ xp: 0, owned: ['iron_stag', 'iron_stag', 'nobody', 7] })!.owned, ['iron_stag']);
 });
 
+// (KING-FIRST 7, the owner's call: the groups are the Holy, the Frontier and the Knightly; the Samurai, the Restless Dead and the Yokai before)
 test('the three groups: three plain, pullable heroes of one family each, a front, a fighter and a back-liner', () => {
-  assert.deepEqual(FIXED_PACKS.map((p) => p.id), ['samurai', 'restlessDead', 'yokai']);
-  assert.deepEqual(FIXED_PACKS.map((p) => p.heroes.join()), ['samurai,kunoichi,warDrummer', 'shambler,mummy,plagueDoctor', 'yamabushi,kitsune,gorgon']);
-  const family = { samurai: 'samurai', restlessDead: 'undead', yokai: 'yokai' } as Record<string, string>;
+  assert.deepEqual(FIXED_PACKS.map((p) => p.id), ['holy', 'frontier', 'knightly']);
+  assert.deepEqual(FIXED_PACKS.map((p) => p.heroes.join()), ['paladin,inquisitor,cleric', 'beastmaster,mercenary,ranger', 'knight,minotaur,banneret']);
+  const family = { holy: 'holy', frontier: 'frontier', knightly: 'knightly' } as Record<string, string>;
   const all = new Set<string>();
   for (const p of FIXED_PACKS) {
     assert.equal(new Set(p.heroes).size, 3, p.id);
@@ -78,8 +79,8 @@ test('the three groups: three plain, pullable heroes of one family each, a front
       assert.ok(!all.has(k), `${k} in one group only`);
       all.add(k);
     }
-    // (something at the back: a shooter, a caster or a support)
-    assert.ok(p.heroes.some((k) => ['shooter', 'caster', 'support'].includes(CLASS_OF[k])), `${p.id} has a back-liner`);
+    // (something at the back: a shooter, a caster or a support; the Knightly have none in their family, and fight from the front)
+    if (p.id !== 'knightly') assert.ok(p.heroes.some((k) => ['shooter', 'caster', 'support'].includes(CLASS_OF[k])), `${p.id} has a back-liner`);
     assert.ok(p.line.length > 20 && p.chips.length === 3, p.id);
   }
 });
