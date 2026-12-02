@@ -53,7 +53,7 @@ for (const [w, h] of SIZES) {
   await page.waitForSelector('#starter .stPack', { timeout: 60000 });
   await page.waitForTimeout(800);
   const packs = await page.evaluate(() => [...document.querySelectorAll('#starter .stPack > b')].map((b) => b.firstChild.textContent.trim()));
-  check(packs.join('|') === 'The Samurai|The Restless Dead|The Beasts', `group-${w}: the three groups (${packs.join(', ')})`);
+  check(packs.join('|') === 'The Samurai|The Restless Dead|The Yokai', `group-${w}: the three groups (${packs.join(', ')})`);
   const gf = await fits(page, '#starter');
   check(gf.shown && gf.inside, `group-${w}: the sheet is on the screen (inner scroll ${gf.scroll}px)`);
   await page.evaluate(() => document.querySelectorAll('#starter .stPack')[1].click());

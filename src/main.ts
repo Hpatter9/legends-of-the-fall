@@ -1,3 +1,4 @@
+import { lecternLine } from './sim/lectern';
 import { chooseKing, kingsOwned, needsKing, settleKings } from './sim/kingsOwned';
 import { pickKing } from './kingPick';
 import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
@@ -126,10 +127,9 @@ import { chestPicture } from './chestStash';
 import { clearNotices, noteNotice, toastAchievements, toastLines, toastSpells, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
 import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand } from './sim/march';
-import { defaultPicks, marchChoice, marchLine, openMarchOrders, ordersOf, showAnvil, showLectern } from './marchCard';
+import { defaultPicks, marchChoice, marchLine, openMarchOrders, ordersOf, showAnvil } from './marchCard';
 import { markedHero } from './sim/march';
 import { repairAll, repairAllCost } from './sim/wear';
-import { lecternDue, lecternSwap } from './sim/lectern';
 import { journeyBoost, landAt } from './sim/calJourney';
 import { bondLines, bondSnapshot, pairWords, placedPairs } from './sim/bonds';
 import { nemesisLines, type NemNote } from './sim/nemesis';
@@ -552,6 +552,12 @@ class Game {
       if (seed) pickStarter(this.meta, 0);
       else await chooseStarter(this.meta);
       if (firstSession) markSeen(this.meta, `intro:${ARMIES[0].id}`);
+      saveMeta(this.meta);
+    }
+    // (KING-FIRST: the Spell Lectern's refund, told once)
+    if (this.meta.lecternPaid) {
+      toastLines([lecternLine(this.meta.lecternPaid)]);
+      delete this.meta.lecternPaid;
       saveMeta(this.meta);
     }
     // (a save from before the summoning stones was given a few, once: it says so)
@@ -5110,8 +5116,6 @@ class Game {
       this.pay = army ? settleWave(this.meta, army.id, stage, won, rating.stars, tierOfRun(run)) : null;
       // (DEPTH-BUILD: the march orders' crowns, applied once to what the wave paid)
       if (this.pay) marchCrowns(this.meta, this.pay, run.orders);
-      // (DEPTH-BUILD: the Mage Tower's Spell Lectern, at the camp after the mid-boss: swap the run's spare spell in, once)
-      const spare = run.orders?.spare as SpellId | undefined;
       const midWon = won && !!army && army.waves[stage - 1]?.boss === 'mid' && !this.auto;
       // (and the Smithy's Field Anvil there: mend the party's worn gear at the stall's price)
       const anvil = () => {
@@ -5123,15 +5127,8 @@ class Game {
           saveMeta(this.meta);
         });
       };
-      if (midWon && lecternDue(spare, run.orders?.spareUsed, true) && roomOpen(run.castle, 'spellLectern'))
-        showLectern(this.meta, spare!, (out) => {
-          run.orders!.spareUsed = true;
-          if (out) lecternSwap(this.meta.spellbook, spare!, out, this.meta.spellbook.school);
-          saveMeta(this.meta);
-          saveRun(run);
-          anvil();
-        });
-      else anvil();
+      // (KING-FIRST: the Spell Lectern was retired: `lectern.ts`)
+      anvil();
       // (a daily pays by wave and its boss a chest; a practice run pays nothing)
       this.dailyPay = daily ? settleDaily(this.meta, run, { won, stage }) : null;
       // (WEEKLY-TRIAL: the week's reward tiers this wave reached for the first time; its card comes at the run's end)

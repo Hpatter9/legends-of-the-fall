@@ -121,9 +121,11 @@ export type SpellPartName = 'cast' | 'hit' | 'fly' | 'land' | 'stand';
 
 /** A spell's part's clip key (`spell-<id>-<part>`), when the pipeline has made it. */
 export const spellBfx = (id: SpellId, part: SpellPartName): string | undefined => {
-  // (KING-FIRST 1: a spell still waiting for its art wears the look it borrows)
+  // (KING-FIRST: a spell's own rendered clip; only a spell without one wears the look it borrows)
+  const own = `spell-${id}-${part}`;
+  if (BFX_CLIPS[own]) return own;
   const key = `spell-${lookOf(id)}-${part}`;
-  return BFX_CLIPS[key] ? key : undefined;
+  return BFX_CLIPS[key] && lookOf(id) !== id && !Object.keys(BFX_CLIPS).some((k) => k.startsWith(`spell-${id}-`)) ? key : undefined;
 };
 
 /** How a spell's cast is laid, where it is not simply played once on the spell's own tile:

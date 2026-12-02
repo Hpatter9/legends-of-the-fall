@@ -18,20 +18,24 @@ owner picked the fix: army strengths and weaknesses. Every army of the War Room 
 
 | Army | Weak to | Resists | Why |
 |---|---|---|---|
-| Orc Warband | Trickster, Marksman | Beast | Brutes who charge in a mob: tricked and shot down before they close, a match for any beast in a brawl |
-| Undead Legion | Support, Guardian | Assassin, Marksman | Holy light and a shield to the bones; arrows rattle through ribs, poison finds no blood |
-| Beast Packs | Warden, Caster | Trickster | They fear the wardens' wards and fire; their noses find every trick |
+| Orc Warband | Trickster, Arcanist | Beast | Brutes who charge in a mob: tricked before they close and baffled by a spell, a match for any beast in a brawl |
+| Undead Legion | Trickster, Warden | Assassin, Marksman | A trick turns the slow dead on each other and a warden's wards break their bones; arrows rattle through ribs, poison finds no blood |
+| Beast Packs | Support, Caster | Trickster | A drum or a song turns the pack and fire scatters it; their noses find every trick |
 | The Wildwood | Blade, Gunner | Warden | Steel fells the grove and powder frightens it; the wild's own wardens will not harm it |
 | The Labyrinth | Bulwark, Assassin | Vanguard | A shield turns the gorgon's gaze, a knife waits at every corner; a charge meets a minotaur's horns |
-| Ogre Clans | Arcanist, Vanguard | Blade | Dim wits fall to spells, a lance brings a giant down; blades bite shallow in their hides |
-| Infernal Host | Arcanist, Warden | Caster | Banishing runes and holy wards drive the demons back; the pit's fire is their own |
+| Ogre Clans | Marksman, Vanguard | Blade | Arrows from afar wear the slow giants down, a lance brings one down; blades bite shallow in their hides |
+| Infernal Host | Arcanist, Guardian | Caster | Banishing runes and a holy shield drive the demons back; the pit's fire is their own |
 | Yokai Night Parade | Bulwark, Beast | Trickster, Assassin | Temple bells and the hounds' noses find the spirits; no trick or knife in the dark fools them |
 | Golem Forge | Caster, Gunner | Blade, Marksman | Fire and blasting powder crack the stone; blades and arrows glance off |
 
-Every one of the thirteen classes is some army's weakness (Warden, Caster, Gunner, Bulwark and Arcanist twice), so every hero is wanted
-somewhere. **Early rosters:** both starter packs cover the first two armies' weaknesses (Sword and Shield: the Archer for the Orcs, the Knight
-for the Undead; Blade and Spell: the Kunoichi for the Orcs, the Peasant for the Undead); the Beast Packs (level 15) want a Caster (the
-second pack's Wizard) or a Warden (the Cleric, the Druid...), which the first summons bring. A player without them fights as before.
+Every one of the thirteen classes is some army's weakness (Trickster, Arcanist, Marksman, Bulwark, Caster and Gunner twice), so every hero is
+wanted somewhere. **Early rosters** (KING-FIRST, `docs/notes/king-first-art.md`): every starter group covers the first two armies' weaknesses
+(the Samurai's Kunoichi and the Yokai's Kitsune are Tricksters, a match for both; the Restless Dead's Plague Doctor is an Arcanist for the
+Orcs, its Shambler and Mummy Wardens for the Undead); the Beast Packs (level 15) want a Support (the Samurai's War Drummer) or a Caster,
+which the first summons bring. A player without them fights as
+before. The lists changed with KING-FIRST (until then the Orcs were weak to Trickster and Marksman, the Undead to Support and Guardian, the
+Beasts to Warden and Caster, the Ogres to Arcanist and Vanguard, the Infernal Host to Arcanist and Warden), and the Orc Warlord was tuned to
+stay a wall at level 1 (see Measured).
 
 ## On the page
 

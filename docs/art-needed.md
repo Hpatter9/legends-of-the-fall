@@ -27,6 +27,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 2 | **Cutscene paintings, most seen** (CINE-PAINTED 5 to 46) | 42 | [cine-painted, Priority 2](notes/cine-painted-art-prompts.md) | `art/cine-painted` | The rulers, the Last Keep title panel, and each army's land, warlord, first boss and escort |
 | 2 | **Awakened heroes, the other 42** (HERO-HIRES) | 42 | [hero-hires, the rest](notes/hero-hires-art-prompts.md) | `art/hero-hires` | As above, every other blocky awakened picture |
 | 2 | **The tutorial's pointing hand** (FS1) | 1 | [first-steps](notes/first-steps-art-prompts.md) | `art/first-steps` | The hand that points in the guided first run (a brass arrow stands in) |
+| 3 | **King First: painted emblems and the King page's frames** (KING-FIRST) | 8 emblem sheets, 5 UI pieces | [king-first](notes/king-first-art-prompts.md) | `art/king-first` | The 45 new king's spells have Blender-rendered casts, hits, cells and icons now; a hand-painted emblem would replace each icon. The King page's tree band, node frames, king's plate, king card and group crests (plain stand-ins now) |
 | 3 | **Cutscene paintings, the rest** (CINE-PAINTED 47 to 55) | 9 | [cine-painted, Priority 3](notes/cine-painted-art-prompts.md) | `art/cine-painted` | The remaining lands and the elite Gorrak |
 | 3 | **Trait perks' summons** | 3 sheets | [trait-perks](notes/trait-perks-art-prompts.md) | `art/trait-perks` | The sentry turret, the ghost ship and the crown mark the trait perks raise (stand-ins today) |
 | 3 | **Battlefield traps and life** (LAND-IDENTITY) | 3 sheets | [land-identity](notes/land-identity-art-prompts.md) | `art/land-identity` | Traps and hazards, the field's creatures, the lands' set pieces (stand-ins today) |
@@ -41,7 +42,6 @@ read it top to bottom, open each request's prompt and its references, paint, and
 
 | Request | Where its prompts will be | What it is for |
 | --- | --- | --- |
-| King-first art | `notes/king-first-art-prompts.md` | The king's skill tree, its spells' icons for the new spells, the king pick |
 | Keep map fallback | `notes/keep-map-art-prompts.md` | Only if the Blender-rendered castle does not work out |
 | Merge flair fallback | this file | Only for merge effects the Blender render does not get right |
 

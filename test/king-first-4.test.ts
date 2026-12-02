@@ -64,9 +64,9 @@ test('an old save owns the three, the king it rules as and every king it has alr
 });
 
 test('the three groups: three plain, pullable heroes of one family each, a front, a fighter and a back-liner', () => {
-  assert.deepEqual(FIXED_PACKS.map((p) => p.id), ['samurai', 'restlessDead', 'beasts']);
-  assert.deepEqual(FIXED_PACKS.map((p) => p.heroes.join()), ['samurai,kunoichi,archer', 'shambler,mummy,plagueDoctor', 'minotaur,gorgon,satyr']);
-  const family = { samurai: 'samurai', restlessDead: 'undead', beasts: 'beast' } as Record<string, string>;
+  assert.deepEqual(FIXED_PACKS.map((p) => p.id), ['samurai', 'restlessDead', 'yokai']);
+  assert.deepEqual(FIXED_PACKS.map((p) => p.heroes.join()), ['samurai,kunoichi,warDrummer', 'shambler,mummy,plagueDoctor', 'yamabushi,kitsune,gorgon']);
+  const family = { samurai: 'samurai', restlessDead: 'undead', yokai: 'yokai' } as Record<string, string>;
   const all = new Set<string>();
   for (const p of FIXED_PACKS) {
     assert.equal(new Set(p.heroes).size, 3, p.id);

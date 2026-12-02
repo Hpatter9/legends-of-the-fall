@@ -24,8 +24,9 @@ test('every actual hero, ultimate, enemy skill and king spell has individual aut
   const expected = [...names, ...mythicMoves].map(n => `skill:${n}`).concat(SPELL_IDS.map(id => `spell:${id}`));
   // (136 skills and ultimates and the king's 35 spells: KING-SPELLS batch 5 painted the schools' fourteen, docs/notes/king-spells-b5.md;
   // the five Mythics' skill 1 and ultimate took ten more, atlas-11, docs/notes/fix-main-mythics.md; the other eleven of the twenty took twenty-two, atlas-11 and atlas-12, docs/notes/heroes-join-2.md;
-  // the Mythics' skills 2 and 3 ten more, atlas-13, docs/notes/mythics-finish.md)
-  assert.equal(expected.length, 203);
+  // the Mythics' skills 2 and 3 ten more, atlas-13, docs/notes/mythics-finish.md; KING-FIRST's 45 new king's spells 45 more, atlas-14 to 16,
+  // each from its own Blender renders, docs/notes/king-first-art.md)
+  assert.equal(expected.length, 248);
   assert.deepEqual(Object.keys(ABILITY_LOOKS).sort(), expected.sort());
   assert.equal(new Set(ABILITY_ART.map(row => row.id)).size, expected.length);
   assert.equal(new Set(ABILITY_ART.map(row => abilitySource(row.id))).size, expected.length, 'different names must resolve to different source cells');
