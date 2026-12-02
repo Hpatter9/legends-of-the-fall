@@ -108,9 +108,9 @@ Blender, and if that doesn't look right, ChatGPT will be needed."
 | bard | Satyr, Wolf Bard, War Drummer, Bell Warden, Mirage Dancer | hop: two bounces to the beat | rings of sound | drumHit |
 | sea | Kraken Mate, Corsair Surgeon, Harpooner, Sea Reaver | cast | a wave bursting up, droplets | windGust |
 | star | Time Witch, Great Sage, Astral Sphinx, Astrologer, Nyxara | float: lifted and set down | stars wheeling round it | sparkle |
-| dragon | Queen Dragoon, Astrax | howl | a ring of fire (stand-in, see below) | fireWhoosh |
+| dragon | Queen Dragoon, Astrax | howl | a ring of fire (painted) | fireWhoosh |
 | stone | Gorgon, Juggernaut, Geomancer | stomp: a hop and a hard, shaking landing | dust and chips of stone thrown up | earthRumble |
-| dark | Warlock, Demon Swordsman, Tyrant, Vael | cast | dark flame rising (stand-in, see below) | shadowHum |
+| dark | Warlock, Demon Swordsman, Tyrant, Vael | cast | dark flame rising (painted) | shadowHum |
 
 - **Auto merge** plays every merged hero's reaction one after another, 380 ms apart (`flairDelay`), and a hero merged twice in a row
   (1+1 then 2+2) reacts once.
@@ -120,15 +120,21 @@ Blender, and if that doesn't look right, ChatGPT will be needed."
   `src/art/fx/merge/atlas.png` (96 px cells, ten frames a strip, 90 ms a frame, soft edges, 522 KB) and `atlas.json`. The atlas is
   fetched behind the game (`loadMergeFlairArt`) and cached for offline play by the build's art list. The strips are drawn over the board
   (painted, not added as light, so they read on a pale snowfield as on a cave floor), 1.35 times the hero's height (`FLAIR_SCALE`).
-  Seventeen read well; the dragons' fire and the dark heroes' flame are hard cones in Blender, so they stand in and their ChatGPT
-  prompts are in `docs/art-needed.md` (Merge flair: fire and dark flame).
+  Seventeen read well; the dragons' fire and the dark heroes' flame were hard cones in Blender, so they stood in until their paintings
+  landed (`art-source/merge-flair/flame.png` and `shadow.png`, asked for in `docs/art-needed.md`): `pack.py` now packs those two
+  strips in place of the renders (`PAINTED`), cut into their ten 192 px frames and shrunk as a render is (MERGE-FLAIR-ART; the other
+  seventeen rows come out pixel for pixel the same).
+- **Following the hero (MERGE-FLAIR-ART's fix).** A merged hero is set down afresh just after a merge (a new fighter on the same tile),
+  so a reaction tied to the fighter's id lost its strip after two frames; it follows the hero by its roster id now (`Fx.mergeFlair`
+  takes the tag), keeping its pose on whichever fighter stands for it, timed from the reaction's start.
 - **Between waves.** The effects' own clock stands still outside a fight, so the reactions step on their own (`Fx.stepFlairs`, every
   frame), and `Fx.clear` drops them with a new board.
 
 Checked: `npm test -- merge-flair` (every hero kind has a family; every family's strip is in the atlas, its cue is a real cue, it fits in
 the reaction; Auto merge's spacing; every pose starts and ends as the hero stands and stays within a few px; the owner's examples), and
 `node tools/thumb-hud/flair.mjs`: a real merge on the board for one hero of each family, filmed in five frames through its reaction,
-each checked to play its pose and strip and be over; `docs/samples/thumb-hud/flair-<family>.png` and `flair-all.png`.
+each checked to play its pose and strip and be over (the page's clock stopped at the merge and stepped by hand, 20 ms a frame, so each
+frame is the moment it names: this browser draws slowly and a photograph stalls it); `docs/samples/thumb-hud/flair-<family>.png` and `flair-all.png`.
 
 ## Checked
 
