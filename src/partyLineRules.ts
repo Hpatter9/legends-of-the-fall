@@ -52,6 +52,13 @@ export const LINE = {
   LINE_SHARE: 0.72,
 } as const;
 
+/** The king's banner (PL1, `src/art/party/kings-banner.png`): a strip of frames side by side, each a cell with the pole's foot at the bottom
+ *  centre; the cloth stirs in a loop while the pole stands still. */
+export const BANNER = { FRAMES: 6, W: 32, H: 96, FPS: 7 } as const;
+
+/** The banner's frame at `now` ms: its loop at its own rate, the first frame held with reduced motion. */
+export const bannerFrame = (now: number, reduced = false): number => (reduced ? 0 : Math.floor((Math.max(0, now) / 1000) * BANNER.FPS) % BANNER.FRAMES);
+
 /** Where each of `slots` places stands on a stage `width` wide (the first just past the banner, the last short of the host). */
 export function slotsX(slots: number, width: number): number[] {
   const last = Math.max(LINE.FIRST_X, width * LINE.LINE_SHARE);
