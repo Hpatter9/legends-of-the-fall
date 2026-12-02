@@ -27,6 +27,24 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.648.0',
+    date: '2026-12-02',
+    title: 'Spells at your thumb, easier merging',
+    notes: ['The king\'s spells now sit behind one button low on the screen: tap it and they fan out; tap a spell then a tile, or drag straight out.', 'Merging is easier: the hero you hold floats above your finger and snaps onto its twin, or tap one then its twin. Every merge plays a flourish of its own.'],
+  },
+  {
+    version: '0.647.0',
+    date: '2026-12-02',
+    title: 'The Keep as a map',
+    notes: ['The Castle tab opens on a map of your keep from above: tap an open plot to raise a building there, and the wall moves out to take it in.', 'Your heroes walk its streets; tap one for their sheet. The map\'s art is a first version; a richer castle is on its way.'],
+  },
+  {
+    version: '0.646.0',
+    date: '2026-12-02',
+    title: 'A cleaner war council',
+    notes: ['Choosing a party is a simple list now: power and the army\'s weakness at the top, a paged list of heroes, nothing to scroll.', 'The heroes you pick march in along the bottom, shared traits link them, and all five cheer when the party is ready.'],
+  },
+  {
     version: '0.644.0',
     date: '2026-12-01',
     title: 'A tavern that fits the screen',

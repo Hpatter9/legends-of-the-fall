@@ -853,7 +853,7 @@
 <div id="stage"></div>
 <div id="top"><h1>Legends of the Last Keep</h1><span id="status"></span><span id="lives" hidden></span><span id="gold"></span><span id="clock"></span><button id="mute"></button><button id="gear" title="Settings" aria-label="Settings">⚙</button><button id="pause" class="pbMedal" aria-label="Pause the fight">II</button><button id="speed" data-speed="1" aria-label="Fight speed ×1">×1</button></div>
 <div id="twistBanner" hidden></div>
-<div id="hudSpells"><div id="spells"><div id="mana"><i><span></span></i><b></b></div><div id="spellCards"></div><div id="spellHint"></div></div></div>
+<div id="hudSpells"><div id="spells"><div id="mana"><i><span></span></i><b></b></div></div></div>
 <div id="autoBar" hidden><b></b><span></span><button id="autoStop">Stop</button></div>
 <div id="bossBar" hidden><b></b><i><span></span></i></div>
 <div id="phaseBanner" hidden><small>PHASE 2</small><b></b><span></span></div>
@@ -915,19 +915,17 @@
   </div>
   <div id="hmSheet" hidden><div id="hmSheetBox"></div></div>
 </div>
-<div id="party" hidden>
+<div id="party" class="pl" hidden>
+  <div id="plGround" aria-hidden="true"></div>
   <header><button id="ptBack" aria-label="Back without saving">‹ Back</button><div><small>THE LAST KEEP</small><h2>War Council</h2></div><button id="ptSuggest" title="Draft a party with complementary roles and synergies">Auto-pick</button></header>
   <div id="ptBody">
-    <figure id="ptScene"><div class="ptBattlefield"><div class="ptRays"></div><div id="ptTableau"></div><div class="ptEmbers"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><span class="ptPennant left" aria-hidden="true">⚔</span><span class="ptPennant right" aria-hidden="true">⚔</span><figcaption><span>YOUR COMPANY</span><b id="ptSceneTitle">Five heroes. One last stand.</b></figcaption></figure>
-    <div class="ptSection" id="ptCompanyHeading"><h3>Company roll</h3><span id="ptCount"></span></div>
-    <div id="ptSlots"></div>
+    <div id="plHead" class="omWell"><div class="plPower"><small>Party Power</small><b id="ptCount"></b></div><div class="plFoe"><small id="plFoeName"></small><b id="ptChallenge"></b></div><div id="plMatch"></div></div>
+    <div class="plTools"><div id="plRoles" role="group" aria-label="Show heroes by role"></div><label class="ptSearch"><span class="srOnly">Search heroes</span><input id="ptSearch" type="search" placeholder="Find…" autocomplete="off"></label></div>
+    <div id="ptGrid" class="omWell" role="list" aria-label="Heroes: tap to add or remove, hold for the hero's card"></div><p id="ptNoResults" hidden><span>No hero answers that call.</span></p>
+    <div id="plPager"><button id="plPrev" type="button" aria-label="Previous page">‹</button><span id="plDots"></span><button id="plNext" type="button" aria-label="Next page">›</button></div>
+    <button id="ptBonds" type="button"><span>✦ Bonds</span><b id="ptBondCount"></b><i aria-hidden="true">›</i></button>
     <p id="ptHint" aria-live="polite"></p>
-    <div id="ptRoles" aria-label="Party role coverage"></div>
-    <details id="ptBonds"><summary><span>✦ Bonds of battle</span><b id="ptBondCount"></b></summary><div id="ptTraits"></div></details>
-    <div class="ptSection"><h3>Reinforcements</h3><span id="ptAvailable"></span></div>
-    <label class="ptSearch"><span class="srOnly">Search heroes</span><input id="ptSearch" type="search" placeholder="Find a hero…" autocomplete="off"></label>
-    <div id="ptTools"></div>
-    <div id="ptGrid"></div><p id="ptNoResults" hidden><span>No hero answers that call. Loosen the search or the filters, or clear them.</span></p>
+    <div id="plExtras"></div>
   </div>
   <footer><small id="ptStatus"></small><button id="ptGo" class="primary">March to battle</button></footer>
   <div id="ptSheet" hidden><div id="ptSheetBox"></div></div>

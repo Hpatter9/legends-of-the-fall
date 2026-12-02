@@ -2,6 +2,8 @@
 // screen's shake (the rules for these are Chronos's battle/juiceRules.ts). Everything runs on the fight's own clock,
 // so a faster fight is faster here too.
 
+import { FLAIR_MS, FLAIR_SCALE, type MergeFlair } from '../mergeFlairRules';
+import { loadMergeFlairArt, MERGE_FX, mergeFlairStrip } from './mergeFlairArt';
 import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { GroundPaint, GroundSet, patchRims, patchTile, reachOfWidth } from './groundMarks';
 import { AREA_REACH, areaSkill, areaTiles, auraTiles, spellTiles, tilesWithin } from './fxPlace';
@@ -129,6 +131,8 @@ export async function loadFx(): Promise<void> {
   await loadPackArt();
   magic.pinkHeart = { frames: VFX.pinkHeart };
   await Promise.all([loadProps(), loadAbilityArt(), loadAuraArt(), loadStatusArt()]);
+  // (MERGE-FLAIR: the merge reactions' strips, behind the game: they are wanted only when a merge first happens)
+  void loadMergeFlairArt();
   // (RPG-SPELLS: the painted spell effects load by URL behind the game; until they have, the placeholders show)
   void loadSpellArt();
   // (BLENDER-FX: the Blender-rendered effect sheets, behind the game too; until they have loaded the older looks play)
@@ -187,6 +191,8 @@ export class Fx {
   /** The marks' layer where there are no tile layers: the page that owns this Fx puts it under its fighters (the Last Stand does). */
   readonly ground = new Container();
   private items: Item[] = [];
+  /** MERGE-FLAIR: the merge reactions playing, stepped on their own (`stepFlairs`): a merge is between waves, when the rest is still. */
+  private flairs: Item[] = [];
   /** The auras drawn now (by caster and name), so a refreshed aura is not drawn twice (RPG-SPELLS). */
   private auraShown = new Set<string>();
   private trauma = 0;
@@ -312,8 +318,9 @@ export class Fx {
   }
 
   clear(): void {
-    for (const it of this.items) it.view.destroy({ children: true });
+    for (const it of [...this.items, ...this.flairs]) it.view.destroy({ children: true });
     this.items = [];
+    this.flairs = [];
     this.shownLabels = [];
     this.skillStack = [];
     this.trauma = 0;
@@ -1754,6 +1761,17 @@ export class Fx {
   }
 
   /** Advance the effects by `dt` ms of the fight. */
+  /** MERGE-FLAIR: advance the merge reactions by `dt` ms (every frame, whatever the phase: the page calls it). */
+  stepFlairs(dt: number): void {
+    if (!this.flairs.length) return;
+    this.flairs = this.flairs.filter((it) => {
+      if (it.view.destroyed) return false;
+      if (it.step(dt)) return true;
+      it.view.destroy({ children: true });
+      return false;
+    });
+  }
+
   step(dt: number): void {
     // (an item may add more while it steps, so they go to a fresh list)
     const was = this.items;
@@ -2074,6 +2092,45 @@ export class Fx {
     if (quiet) return;
     this.slowMo(500);
     this.push(sp.x, sp.y - sp.tall * 0.5, 1.3, 1100);
+  }
+
+  /** MERGE-FLAIR: a merged hero's reaction (`mergeFlairRules.ts`), `delay` ms on (Auto merge spaces several out): its pose on the hero's own
+   *  sheet for `FLAIR_MS`, its Blender strip played at its feet (`mergeFlairArt.ts`), and `start` told as it begins (the page plays its
+   *  sound). Nothing waits on it. Reduced motion has neither the pose nor the strip: the grade-up burst alone (`promote`). */
+  mergeFlair(unitId: number, flair: MergeFlair, delay: number, start: () => void): void {
+    if (this.reduced) return void setTimeout(start, delay);
+    void loadMergeFlairArt();
+    const view = new Sprite();
+    view.anchor.set(0.5, MERGE_FX.feet);
+    view.visible = false;
+    this.root.addChild(view);
+    let t = -delay;
+    let begun = false;
+    this.flairs.push({
+      view,
+      step: (dt) => {
+        t += dt;
+        const sp = this.sprites.get(unitId);
+        if (!sp || sp.root.destroyed) return false;
+        if (t < 0) return true;
+        if (!begun) {
+          begun = true;
+          sp.flair = { pose: flair.pose, at: Date.now(), ms: FLAIR_MS };
+          start();
+        }
+        const frames = mergeFlairStrip(flair.fx);
+        const i = Math.floor(t / MERGE_FX.ms);
+        if (!frames.length) return t < FLAIR_MS;
+        if (i >= frames.length) return false;
+        view.texture = frames[i];
+        view.visible = true;
+        // (the strip was drawn round a standard hero: scaled to this one's height (and a little larger), at its feet; painted over the
+        // board, not added as light, so it reads on a pale snowfield as on a dark cave)
+        view.scale.set((sp.tall * FLAIR_SCALE) / (MERGE_FX.hero * MERGE_FX.cell));
+        view.position.set(sp.x, sp.y);
+        return true;
+      },
+    });
   }
 
   /** A relic's rule has fired on a hero (RELICS-2: the Phoenix's rise, the Warden's Medal, the Harness): its icon rises over the hero for a
