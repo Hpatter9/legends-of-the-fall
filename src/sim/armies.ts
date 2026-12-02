@@ -90,6 +90,10 @@ function ramp(pattern: readonly string[], count: number): Wave[] {
   });
 }
 
+/** An army's first wave in place of the ramp's (`ramp`): KING-FIRST 6 gave the Labyrinth a lighter one, its pattern's first three being its
+ *  heaviest troops. */
+const opening = (field: Wave[], foes: string[]): Wave[] => [wave(...foes), ...field.slice(1)];
+
 export const ARMIES: readonly Army[] = [
   {
     id: 'orcs',
@@ -101,7 +105,7 @@ export const ARMIES: readonly Army[] = [
     waves: waves(ramp(['orcGrunt', 'orcGrunt', 'orcArcher', 'orcBrute', 'orcGrunt', 'orcArcher', 'orcBrute', 'orcGrunt'], 13), { 8: ['orcChieftain', 'orcGrunt', 'orcGrunt', 'orcArcher'], 15: ['orcWarlord', 'orcGrunt', 'orcArcher', 'orcGrunt', 'orcBrute', 'orcBrute'] }),
     start: 0.47, // (KING-FIRST 6, hand casting: 0.62 to 0.47, the director's call: a casual hand-casting player (4 s, two casts a wave) clears it on Normal from a new save in 2.1 to 2.6 tries with each starting king and group (4.5 to 5.0 at 0.62; 2.6 to 3.1 at 0.5), docs/notes/king-first-6.md) (the joint rebalance: 0.58 to 0.62, the realistic climb's 2.0 tries again, docs/notes/joint-rebalance.md) (SPELLS-RETUNE: 0.39 measured by a bot that never cast the king's spells, raised so a player whose Auto casts them takes as many tries, `docs/notes/spells-retune.md`; was 0.5 until WORLD-ROAD retuned it on the army road)
     xpStart: 0.39,
-    tierStart: 0.59, // (the joint rebalance: 0.5 to 0.59, x1.18, so the Legendary Orcs at level 55 clear about 86% of single tries again (94% at 0.5; 91% at x1.1 and 80% at x1.2), once the foes fought at the tier's +5 and the Warlord with his block, docs/notes/joint-rebalance.md)
+    tierStart: 0.5, // (KING-FIRST 6, hand casting: 0.59 to 0.5, the director's call: the good hand-casting player (1.5 s, four casts a wave) within a try of the old instant-casting bot on every tier (Legendary 100%, Mythic 88% against 94%), docs/notes/king-first-6.md) (the joint rebalance: 0.5 to 0.59, x1.18, so the Legendary Orcs at level 55 clear about 86% of single tries again (94% at 0.5; 91% at x1.1 and 80% at x1.2), once the foes fought at the tier's +5 and the Warlord with his block, docs/notes/joint-rebalance.md)
     growth: 0.176,
     mid: { hp: 1500, atk: 50 },
     last: { hp: 3150, atk: 84 }, // (KING-FIRST: 2630 and 74 until the new Orc weaknesses and the bot's free Basics; 24 of 96 level-1 tries clear again, docs/notes/army-weakness.md)
@@ -118,7 +122,7 @@ export const ARMIES: readonly Army[] = [
     waves: waves(ramp(['skeleton', 'skeleton', 'boneVolley', 'spearman', 'skeleton', 'spearman', 'boneVolley', 'spearman'], 13), { 8: ['boneCaptain', 'skeleton', 'spearman', 'boneVolley'], 15: ['lichKing', 'skeleton', 'spearman', 'spearman', 'boneVolley', 'boneVolley'] }),
     start: 1.95, // (KING-FIRST 6, hand casting: 2.19 to 1.95, the director's call (the early armies eased for the good hand-casting player): a level-22 party of the recruits clears 42% of 96 tries again (35 to 39% for the bot that cast at once; 21% at 2.19, 31% at 2.0, 53% at 1.9), docs/notes/king-first-6.md) (KING-SPELLS batch 6: 2.02 to 2.19, the default ruler's player (his school, Decree and ranks) back to the tries the Heal, Meteor and Haste bot took, docs/notes/king-spells-b6.md) (the joint rebalance: 1.74 to 2.02, the realistic climb's 2.9 tries again (1.8 at 1.74), docs/notes/joint-rebalance.md) (RUN-GEAR: 1.7 before; raised so the realistic climb, whose saves now keep and wear what their runs find, takes main's tries again, `docs/notes/run-gear.md`) (SPELLS-RETUNE: 1.48 measured by a bot that never cast the king's spells; raised so a level-1 party whose Auto casts them still cannot grind through it, `docs/notes/spells-retune.md`; was 1.52 until WORLD-ROAD retuned it on the army road)
     xpStart: 1.48,
-    tierStart: 0.7,
+    tierStart: 0.6, // (KING-FIRST 6, hand casting: 0.7 to 0.6, the director's call: the good hand-casting player (1.5 s, four casts a wave) within a try of the old instant-casting bot on every tier (Legendary 97% against 94%, Mythic 75% against 84%), docs/notes/king-first-6.md)
     growth: 0.05,
     tierGrowth: 0.17,
     mid: { hp: 1800, atk: 56 },
@@ -136,7 +140,7 @@ export const ARMIES: readonly Army[] = [
     waves: waves(ramp(['packBlack', 'packRed', 'packWhite', 'packBlack', 'packRed', 'packWhite', 'packBlack'], 13), { 8: ['alphaWolf', 'packBlack', 'packRed', 'packWhite'], 15: ['boarKing', 'packBlack', 'packRed', 'packWhite', 'packBlack', 'packWhite'] }),
     start: 2.36, // (gear 2.3 composed with KING-SPELLS batch 6's x1.025 on the default ruler: 2.36) (SEVEN-SLOT GEAR's balance, docs/notes/gear-build.md: 2.39 to 2.3, the realistic climb's 4.3 tries again once runs bring home only a boss's trophy (5.6 at 2.39, 2.7 at 2.2)) (the joint rebalance: 2.27 to 2.39, the realistic climb's 4.3 tries again, docs/notes/joint-rebalance.md) (RUN-GEAR: 2.17 before; raised so the realistic climb, whose saves now keep and wear what their runs find, takes main's tries again, `docs/notes/run-gear.md`) (SPELLS-RETUNE: 1.66 measured by a bot that never cast the king's spells, `docs/notes/spells-retune.md`)
     xpStart: 1.66,
-    tierStart: 0.85,
+    tierStart: 0.72, // (KING-FIRST 6, hand casting: 0.85 to 0.72, the director's call: the good hand-casting player (1.5 s, four casts a wave) within a try of the old instant-casting bot on every tier (Legendary 94% against 100%, Mythic 81% against 94%), docs/notes/king-first-6.md)
     growth: 0.05,
     tierGrowth: 0.15,
     mid: { hp: 2000, atk: 60 },
@@ -158,7 +162,7 @@ export const ARMIES: readonly Army[] = [
       }),
     start: 3.17, // (KING-SPELLS batch 6, on main 0.347.0: 2.8 to 3.17, the default ruler's player (his school, Decree and ranks) back to the tries the Heal, Meteor and Haste bot took, 2.1 at level 22, docs/notes/king-spells-b6.md) (the joint rebalance: 2.7 to 2.8, the realistic climb's 2.0 tries again, docs/notes/joint-rebalance.md) (RUN-GEAR: 2.52 before; raised so the realistic climb, whose saves now keep and wear what their runs find, takes main's tries again, `docs/notes/run-gear.md`) (SPELLS-RETUNE: 2.01 measured by a bot that never cast the king's spells, `docs/notes/spells-retune.md`; was 1.86 until WORLD-ROAD retuned it on the army road)
     xpStart: 2.01,
-    tierStart: 1.15,
+    tierStart: 0.98, // (KING-FIRST 6, hand casting: 1.15 to 0.98, the director's call: the good hand-casting player (1.5 s, four casts a wave) within a try of the old instant-casting bot on every tier (Legendary 97% against 97%, Mythic 56% against 63%), docs/notes/king-first-6.md)
     growth: 0.05,
     tierGrowth: 0.136,
     mid: { hp: 2400, atk: 60 },
@@ -173,8 +177,11 @@ export const ARMIES: readonly Army[] = [
     blurb: 'Minotaurs charge and gorgons turn heroes to stone.',
     area: 'temple',
     lands: ['temple', 'ruins'],
-    waves: waves(ramp(['mazeMino1', 'mazeMino2', 'mazeGorgon1', 'mazeMino3', 'mazeGorgon2', 'mazeMino1', 'mazeGorgon3', 'mazeMino2'], 13), { 8: ['gorgonQueen', 'mazeMino1', 'mazeMino2', 'mazeGorgon3'], 15: ['minotaurChampion', 'mazeMino1', 'mazeGorgon1', 'mazeMino2', 'mazeGorgon2', 'mazeMino3'] }),
-    start: 7.89, // (FOE-STYLES composed on 8.15: labyrinth 7.9 to 7.65, x0.968, docs/notes/foe-styles.md) (KING-SPELLS batch 6, on main 0.347.0: 7.9 to 8.15, the default ruler's player back to the Heal, Meteor and Haste bot's 3.3 tries at level 35, docs/notes/king-spells-b6.md) (the joint rebalance: 7 to 7.9, `labyrinth:0:30` back to main 0.321's 28% of single tries (26% at 8, 51% at 7), docs/notes/joint-rebalance.md) (SPELLS-RETUNE: 4.85 measured by a bot that never cast the king's spells, `docs/notes/spells-retune.md`, its `xpStart` 2.25 raised with it so a run pays what it did; was 2.25: ARMY-PACE, the late armies steeper, `docs/notes/army-pace.md`; 3.05 until ULT-CHARGE answered the ultimates' full strength, `docs/notes/ult-charge.md`)
+    // (KING-FIRST 6, the director's call, docs/notes/king-first-6.md: the ramp opened on two minotaurs and a gorgon, about 8,400 health against
+    // the two heroes a run starts with, where every other army opens on its lighter troops; a bare party at any level lost it unless a spell
+    // landed at once. It opens on the two minotaurs now, and the gorgons come from wave 2)
+    waves: waves(opening(ramp(['mazeMino1', 'mazeMino2', 'mazeGorgon1', 'mazeMino3', 'mazeGorgon2', 'mazeMino1', 'mazeGorgon3', 'mazeMino2'], 13), ['mazeMino1', 'mazeMino2']), { 8: ['gorgonQueen', 'mazeMino1', 'mazeMino2', 'mazeGorgon3'], 15: ['minotaurChampion', 'mazeMino1', 'mazeGorgon1', 'mazeMino2', 'mazeGorgon2', 'mazeMino3'] }),
+    start: 7.0, // (KING-FIRST 6, hand casting: 7.89 to 7.0, with its lighter opening (above), the director's call: the good hand-casting player (1.5 s, four casts a wave) clears Normal and Hard 97% of tries at level 35 (100% for the old instant-casting bot), and a bare level-45 party plays the nemesis regression's whole run again, docs/notes/king-first-6.md) (FOE-STYLES composed on 8.15: labyrinth 7.9 to 7.65, x0.968, docs/notes/foe-styles.md) (KING-SPELLS batch 6, on main 0.347.0: 7.9 to 8.15, the default ruler's player back to the Heal, Meteor and Haste bot's 3.3 tries at level 35, docs/notes/king-spells-b6.md) (the joint rebalance: 7 to 7.9, `labyrinth:0:30` back to main 0.321's 28% of single tries (26% at 8, 51% at 7), docs/notes/joint-rebalance.md) (SPELLS-RETUNE: 4.85 measured by a bot that never cast the king's spells, `docs/notes/spells-retune.md`, its `xpStart` 2.25 raised with it so a run pays what it did; was 2.25: ARMY-PACE, the late armies steeper, `docs/notes/army-pace.md`; 3.05 until ULT-CHARGE answered the ultimates' full strength, `docs/notes/ult-charge.md`)
     xpStart: 3.25,
     tierStart: 1.38,
     growth: 0.05,
@@ -195,9 +202,9 @@ export const ARMIES: readonly Army[] = [
     waves: waves(ramp(['clanOgre', 'clanBrute', 'clanBrute', 'clanOgre', 'clanOgre', 'clanBrute', 'clanOgre'], 13), { 8: ['shamanKing', 'clanBrute', 'clanOgre', 'clanBrute'], 15: ['hornedOgre', 'clanOgre', 'clanBrute', 'clanOgre', 'clanBrute', 'clanOgre'] }),
     // (11.4 since the skills overhaul's batch 3, docs/notes/skills-1.md: with the tier skills gone a merged party took 4.5 tries at SPELLS-RETUNE's
     // 12.2 (`node tools/spells-retune/run.mjs cell ogres:45:0:tp`); 2.3 at 11.4, SPELLS-RETUNE's figure)
-    start: 11.55, // (FOE-STYLES: 12.5 to 11.55, `ogres:0:38` back to main 0.345's 13% of single tries (10% at 11.7, 18% at 11.4 once the clan's ogres swept and its brutes charged), docs/notes/foe-styles.md) (the joint rebalance: 11.4 to 12.5, `ogres:0:38` back to about main 0.321's 8% of single tries (19% at 11.4, 15% at 12.2, 13% at 12.4, 6% at 12.5 and 13.5), docs/notes/joint-rebalance.md) (SPELLS-RETUNE: 12.2; 9.3 measured by a bot that never cast the king's spells, `docs/notes/spells-retune.md`, its `xpStart` 2.8 raised with it so a run pays what it did; was 2.8: ARMY-PACE, the late armies steeper, `docs/notes/army-pace.md`; 4.1 until ULT-CHARGE answered the ultimates' full strength, `docs/notes/ult-charge.md`)
+    start: 10.4, // (KING-FIRST 6, hand casting: 11.55 to 10.4, the director's call: the good hand-casting player (1.5 s, four casts a wave) within a try of the old instant-casting bot on every tier (Normal 91%, Hard 97% against 100%), docs/notes/king-first-6.md) (FOE-STYLES: 12.5 to 11.55, `ogres:0:38` back to main 0.345's 13% of single tries (10% at 11.7, 18% at 11.4 once the clan's ogres swept and its brutes charged), docs/notes/foe-styles.md) (the joint rebalance: 11.4 to 12.5, `ogres:0:38` back to about main 0.321's 8% of single tries (19% at 11.4, 15% at 12.2, 13% at 12.4, 6% at 12.5 and 13.5), docs/notes/joint-rebalance.md) (SPELLS-RETUNE: 12.2; 9.3 measured by a bot that never cast the king's spells, `docs/notes/spells-retune.md`, its `xpStart` 2.8 raised with it so a run pays what it did; was 2.8: ARMY-PACE, the late armies steeper, `docs/notes/army-pace.md`; 4.1 until ULT-CHARGE answered the ultimates' full strength, `docs/notes/ult-charge.md`)
     xpStart: 3.67,
-    tierStart: 1.55,
+    tierStart: 1.4, // (KING-FIRST 6, hand casting: 1.55 to 1.4, the director's call: the good hand-casting player (1.5 s, four casts a wave) within a try of the old instant-casting bot on every tier (Elite 78% against 88%, Legendary 63% against 81%, Mythic 50% against 56%), docs/notes/king-first-6.md)
     growth: 0.05,
     tierGrowth: 0.124,
     tierLift: [1, 3.18, 2.57, 0.83, 0.92], // (ULT-CHARGE: Hard and Elite lifted, Legendary and Mythic eased under the tiers' own rise, for the full-strength ultimates; `docs/notes/ult-charge.md`)
