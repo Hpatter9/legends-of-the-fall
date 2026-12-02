@@ -48,7 +48,25 @@ test casts each spell at ranks 1, 3 and 5 with the passives' shares and holds it
 
 ## The balance check
 
-BALANCE_TABLE
+`node tools/king-first/passive-rate.mjs undead 21 20 <spells>`: each spell's three against the spell without one and against each other,
+the good bot (casting as it can) and the casual one (slower, fewer casts), the share of 20 runs cleared at level 21 on the Undead. A passive
+more than a try ahead of a sibling (tries = runs / clears) is flagged. The first measure flagged six for the good bot and one for the
+casual (Deep Freeze), each a weak passive behind its siblings; they were raised (and Deep Chill, ahead of the rest, eased):
+
+| Spell | Passive | Before | After |
+| --- | --- | --- | --- |
+| Ice Shard | Splinter: a light blow (20) on every foe in the 3x3, and its chill | a nick on one, 25% | 33% (Cold Snap 43%) |
+| Frost Nova | Long Cold: the slow 10 s, and 20% more harm taken | 8 s slow, 35% | 53% (Frost Pulse 40%) |
+| Deep Freeze | Ice Tomb: 4 s, then the ice cracks (a heavy 240, half on the foes beside it) | 6 s, 20% | 33% (casual 43%) |
+| Deep Freeze | Deep Chill: 8 s | 10 s, 60% | 48% (casual 40%) |
+| Gale | Breaker: strikes each foe (40), the slam's stun 2 s | 30% | 30% (Tailwind 43%: one try) |
+| Haste | Overdrive: 4 s, slowed 1.5 s after | 40% | 43% |
+| Haste | Quick March: the haste as ever, and the quicker feet | 30% | 55% (Wind 50%) |
+| Thorn Snare | Hidden Trap: springing, it holds every foe on it | 35% | 35% (Constrict 48%) |
+
+The "after" column is 40 seeds (the good bot unless said), the flagged spells only; none is now more than a try behind a sibling for either bot. The other 24 spells of the three schools stood within a try of their
+siblings at the first measure, both bots. Caveat: a 40-seed measure is still a coarse sieve (one run is 2.5%); a passive's worth also lies
+in how it plays, which no bot can weigh.
 
 ## Checks
 

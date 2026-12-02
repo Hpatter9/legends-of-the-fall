@@ -207,9 +207,9 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Ice Bloom', 'Waits under the 3x3 for 8s and heals the first hero there to drop below half'],
   ],
   deepfreeze: [
-    ['Ice Tomb', 'Frozen 5s and cannot be hurt, then the ice cracks on it for a heavy blow'],
+    ['Ice Tomb', 'Frozen 4s and cannot be hurt, then the ice cracks: a heavy blow, half on the foes beside it'],
     ['Cold Core', 'Frozen 2s; when it thaws it bursts, striking and chilling the foes round it'],
-    ['Deep Chill', 'No freeze; half speed for 10s and 15% more harm taken'],
+    ['Deep Chill', 'No freeze; half speed for 8s and 15% more harm taken'],
   ],
   glacier: [
     ['Ice Slide', 'Foes on the row slide two tiles back towards their side'],

@@ -42,7 +42,7 @@ export const PV = {
   shelter: 0.2, noonMs: 5000, noonPow: 30, firstLight: 0.6, morning: 0.4, slowDawn: 0.4,
   // (KING-FIRST 10: Ice, Storm, Thorns)
   shell: 0.6, frozenMs: 6000, hailstone: 4, hailShield: 0.1, meltMs: 3000, waterMs: 6000, cryo: 0.6, cryoMs: 2000, comfort: 0.15,
-  handMs: 6000, tombMs: 5000, tombPow: 120, splinter: 20, coldMs: 10000, cold: 1.2, breaker: 40, breakerMs: 2000, overMs: 4000, tireMs: 1500, coreMs: 2000, corePow: 50, deepMs: 10000, riverMs: 8000, zeroMs: 6000, downpour: 0.25, grounded: 2.5, discharge: 35,
+  handMs: 6000, tombMs: 4000, tombPow: 240, splinter: 20, coldMs: 10000, cold: 1.2, breaker: 40, breakerMs: 2000, overMs: 4000, tireMs: 1500, coreMs: 2000, corePow: 50, deepMs: 8000, riverMs: 8000, zeroMs: 6000, downpour: 0.25, grounded: 2.5, discharge: 35,
   bounce: 1, slowBall: 0.6, marchMs: 6000, eye: 0.8, choke: 0.6, squeeze: 25, reckoning: 60,
 } as const;
 
@@ -1532,7 +1532,9 @@ function doLater(b: Battle, l: Later, out: BattleEvent[]): void {
     case 'crack': {
       // (Ice Tomb's end: the ice cracks on the foe it held)
       const f = b.units.find((y) => y.id === l.to && y.alive);
-      if (f) strike(f, l.pow!, true, 'deepfreeze');
+      if (!f) break;
+      for (const x of foes(b).filter((y) => y !== f && apart(y, f) <= 1)) strike(x, l.pow! / 2, false, 'deepfreeze');
+      strike(f, l.pow!, true, 'deepfreeze');
       break;
     }
     case 'core': {
