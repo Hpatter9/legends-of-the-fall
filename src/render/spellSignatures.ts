@@ -1,5 +1,9 @@
 // The king's spells have their own artwork and release geometry, separate from identically named hero magic.
+import { KING_SHAPES, type KingShape } from './kingShapes';
+import { WARD_SPELLS } from '../sim/spells';
+import { SPELL_LOOK, type LentSpellId } from '../sim/spellSounds';
 import type { SpellId } from '../sim/spells';
+import { withLooks } from '../sim/spellSounds';
 import type { Signature, Step } from './signatures';
 
 const step = (id: SpellId, s: Step['s'], o: Partial<Step> = {}): Step => ({ s, k: 'light-hit', art: `spell:${id}`, z: 2.2, a: 0.9, ...o });
@@ -7,7 +11,16 @@ const spell = (id: SpellId, shape: Step['s'], options: Partial<Step> = {}): Sign
   wind: [], cast: [step(id, shape, options)], hit: [step(id, 'pop', { z: 1.5, f: 85 })],
 });
 
-export const SPELL_SIGNATURES: Record<SpellId, Signature> = {
+/** KING-FIRST: the 45 new spells, each its own painting (`spell:<id>`) released in a shape of its own (`kingShapes.ts`), on the foes it harms
+ *  or the allies it helps. */
+const KF_SHAPE: Readonly<Record<string, KingShape>> = Object.fromEntries(
+  (Object.keys(SPELL_LOOK) as SpellId[]).map((id, i) => [id, KING_SHAPES[i]]),
+);
+const kingFirst = (): Partial<Record<SpellId, Signature>> =>
+  Object.fromEntries((Object.keys(KF_SHAPE) as SpellId[]).map((id) => [id, spell(id, KF_SHAPE[id], { z: 1.6, on: WARD_SPELLS.has(id) ? 'allies' : 'foes' })]));
+
+export const SPELL_SIGNATURES: Record<SpellId, Signature> = withLooks({
+  ...(kingFirst() as Record<LentSpellId, Signature>),
   heal: spell('heal', 'spiral', { n: 4, r: 14, z: 1.4, on: 'allies' }),
   meteor: spell('meteor', 'meteor', { z: 3, l: 'fire-explosion' }),
   haste: spell('haste', 'orbit', { n: 3, r: 22, z: 1.4 }),
@@ -44,4 +57,4 @@ export const SPELL_SIGNATURES: Record<SpellId, Signature> = {
   drain: spell('drain', 'draw', { n: 5, z: 1 }),
   bonewall: spell('bonewall', 'rise', { n: 5, z: 1.5 }),
   raisedead: spell('raisedead', 'sigil', { z: 2.2, on: 'foes' }),
-};
+});

@@ -19,7 +19,7 @@
 
 import { standable, tileAt } from './board';
 import { apart, defOf, unitAt, type Battle, type Unit } from './battle';
-import { canAfford, castSpell, cooldownLeft, fallenFoesIn, fallenIn, HEAL_SHARE, kingMight, MANA_MAX, RENEWAL_MS, RENEWAL_SHARE, SHOWER_SPOTS, SMITE_POWER, SPELLS, type SpellId } from './spells';
+import { canAfford, castSpell, cooldownLeft, fallenFoesIn, fallenIn, HEAL_SHARE, HEARTH_SHARE, kingMight, MANA_MAX, RENEWAL_MS, RENEWAL_SHARE, SHOWER_SPOTS, SMITE_POWER, SPELLS, type SpellId } from './spells';
 import { CHARGE_MAX } from './abilities';
 import { hasAil, isFrozen } from './ailments';
 import { ELITE_FOES } from './eliteFoes';
@@ -49,7 +49,8 @@ export const BUFF_HEROES = 3;
 export const CRY_BELOW = 0.5;
 
 /** The spells that save a hero; the others hurt the foes or raise the heroes. */
-const HELP: ReadonlySet<SpellId> = new Set(['heal', 'renewal', 'shield', 'bulwark', 'cleanse', 'resurrect', 'blink', 'foresight', 'drain']);
+const HELP: ReadonlySet<SpellId> = new Set(['heal', 'renewal', 'shield', 'bulwark', 'cleanse', 'resurrect', 'blink', 'foresight', 'drain', 'hearthfire', 'ironSkin', 'unbroken', 'phoenix', 'radiance', 'dawn', 'heatHaze',
+  'frostArmour', 'mendingFrost', 'squall', 'seaSpray', 'rosewater', 'thornMantle']);
 
 /** A spell to cast, and where. */
 export interface AutoPick {
@@ -115,16 +116,21 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
     });
   const inFight = heroes.filter((h) => engaged(h, foes));
   switch (id) {
-    case 'resurrect': {
+    case 'resurrect':
+    case 'phoenix': {
       if (!worthy.length) return;
       const fallen = b.units.filter((x) => !x.alive && x.side === 'hero' && !defOf(x).summon && x.owner === undefined);
       for (const x of fallen) if (fallenIn(b, x.u, x.v)) return { id, u: x.u, v: x.v };
       return;
     }
     case 'heal':
+    case 'mendingFrost':
+    case 'rosewater':
+    case 'squall':
+    case 'hearthfire':
     case 'renewal': {
       if (!worthy.length) return;
-      const per = (x: Unit) => Math.min(x.maxHp - x.hp, x.maxHp * (id === 'heal' ? HEAL_SHARE : RENEWAL_SHARE * (RENEWAL_MS / 1000))) / x.maxHp;
+      const per = (x: Unit) => Math.min(x.maxHp - x.hp, x.maxHp * (id === 'heal' ? HEAL_SHARE : id === 'hearthfire' ? HEARTH_SHARE : RENEWAL_SHARE * (RENEWAL_MS / 1000))) / x.maxHp;
       const top = best(centres(b, heroes.filter((x) => share(x) < 1)), (p) => {
         const near = heroes.filter((x) => at3(x, p.u, p.v));
         const gain = near.reduce((n, x) => n + per(x), 0);
@@ -133,7 +139,10 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       });
       return top && { id, u: top.u, v: top.v };
     }
-    case 'shield': {
+    case 'shield':
+    case 'frostArmour':
+    case 'thornMantle':
+    case 'heatHaze': {
       const m = marked(b);
       const top = best(centres(b, heroes), (p) => {
         const near = heroes.filter((x) => at3(x, p.u, p.v) && !x.shield);
@@ -143,6 +152,24 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       });
       return top && { id, u: top.u, v: top.v };
     }
+    // (KING-FIRST 1: the starting schools' new spells, for the balance tools' player until the spells are cast by hand alone)
+    case 'ironSkin': {
+      const x = heroes.filter((y) => !defOf(y).summon).sort((y, z) => share(y) - share(z) || y.id - z.id)[0];
+      return x && share(x) < HURT && engaged(x, foes) && !(x.guardUntil !== undefined && x.guardUntil > b.t) ? { id, u: 0, v: 0 } : undefined;
+    }
+    case 'radiance': {
+      if (!worthy.length) return;
+      return heroes.filter((x) => share(x) < 0.75).length >= 3 ? { id, u: 0, v: 0 } : undefined;
+    }
+    case 'dawn': {
+      if (!worthy.length) return;
+      const down = b.stand ? 0 : b.units.filter((x) => !x.alive && x.side === 'hero' && !defOf(x).summon && x.owner === undefined).length;
+      return down >= 2 || (down >= 1 && heroes.filter((x) => share(x) < HURT).length >= 2) ? { id, u: 0, v: 0 } : undefined;
+    }
+    case 'flameLeap':
+      return;
+    case 'unbroken':
+    case 'seaSpray':
     case 'bulwark': {
       const m = marked(b);
       const threat = heroes.filter((x) => inMarked(b, x, m)).length;
@@ -172,6 +199,13 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       return to && to.s >= 3 ? { id, u: to.u, v: to.v } : undefined;
     }
     case 'meteor':
+    case 'cinders':
+    case 'hail':
+    case 'staticShock':
+    case 'wilt':
+    case 'fallingStar':
+    case 'gravityWell':
+    case 'inferno':
     case 'poison':
     case 'frost':
     case 'hex': {
@@ -195,7 +229,10 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       });
       return top && { id, u: top.u, v: top.v };
     }
-    case 'lance': {
+    case 'lance':
+    case 'ballLightning':
+    case 'boneSpear':
+    case 'spearThrow': {
       let col: { u: number; v: number; s: number } | undefined;
       for (let u = 0; u < b.board.w; u++) {
         const hit = worthy.filter((f) => f.u === u);
@@ -245,6 +282,7 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       return top && { id, u: top.u, v: top.v };
     }
     case 'icewall':
+    case 'pikeWall':
     case 'bonewall': {
       // (a wall across the way of two foes or more still on their way: halfway between them and the nearest hero)
       const coming = worthy.filter((f) => !engaged(f, heroes) && heroes.some((h) => apart(f, h) <= 5));
@@ -255,11 +293,33 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       const at = { u: Math.round((fu + h.u) / 2), v: Math.round((fv + h.v) / 2) };
       return tileAt(b.board, at.u, at.v) ? { id, u: at.u, v: at.v } : undefined;
     }
+    case 'absoluteZero':
+    case 'eyeOfStorm':
+    case 'eclipse':
+    case 'gardensDue': {
+      // (KING-FIRST 5: the grand spells over the whole field: on a crowd of foes worth them, or the boss)
+      return worthy.length >= CROWD + 1 || (boss && worthy.length >= 2) ? { id, u: 0, v: 0 } : undefined;
+    }
+    case 'timeSlip':
+      return inFight.length >= BUFF_HEROES ? { id, u: 0, v: 0 } : undefined;
+    case 'corpseBurst': {
+      const dead = b.units.filter((x) => !x.alive && x.side === 'foe');
+      const top = best(centres(b, dead), (p) => dead.filter((d) => at3(d, p.u, p.v)).reduce((n, d) => n + worthy.filter((f) => apart(f, d) <= 1).length, 0));
+      return top && top.s >= AREA_CROWD ? { id, u: top.u, v: top.v } : undefined;
+    }
+    case 'armyOfDead': {
+      if (worthy.length < CROWD && !boss) return;
+      const top = best(centres(b, inFight), (p) => worthy.filter((f) => apart(f, p) <= 2).length);
+      return top && { id, u: top.u, v: top.v };
+    }
     case 'thunderclap': {
       const beside = worthy.filter((f) => heroes.some((h) => apart(h, f) <= 1));
       return crowd(beside.length, beside.some(isBig), beside.some(isElite)) ? { id, u: 0, v: 0 } : undefined;
     }
-    case 'sunbeam': {
+    case 'sunbeam':
+    case 'briarLash':
+    case 'comet':
+    case 'glacier': {
       let row: { u: number; v: number; s: number } | undefined;
       for (let v = 0; v < b.board.d; v++) {
         const hit = worthy.filter((f) => f.v === v);
@@ -269,6 +329,16 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       return row && { id, u: row.u, v: row.v };
     }
     case 'charm':
+    case 'iceShard':
+    case 'spark':
+    case 'thornDart':
+    case 'moonbeam':
+    case 'graveBolt':
+    case 'deathMark':
+    case 'shieldBash':
+    case 'ember':
+    case 'sunspark':
+    case 'viperStrike':
     case 'venom': {
       const pool = worthy.filter((f) => engaged(f, heroes) && (id !== 'charm' || (!isBig(f) && share(f) > 0.5)));
       const x = pool.sort((f, g) => Number(isBig(g)) - Number(isBig(f)) || g.hp - f.hp || f.id - g.id)[0];

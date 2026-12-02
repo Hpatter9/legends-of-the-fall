@@ -12,23 +12,27 @@ import { defOf, type Battle, type Unit } from './battle';
 import { fallenFoesIn, fallenIn, SPELLS, type SpellId } from './spells';
 
 /** The spells whose 3x3 is on foes. */
-const HARM: ReadonlySet<SpellId> = new Set(['meteor', 'smite', 'chain', 'poison', 'frost', 'hex', 'deepfreeze', 'starfall', 'firewall', 'shatter', 'gale', 'snare', 'charm', 'venom', 'drain']);
+const HARM: ReadonlySet<SpellId> = new Set(['meteor', 'smite', 'chain', 'poison', 'frost', 'hex', 'deepfreeze', 'starfall', 'firewall', 'shatter', 'gale', 'snare', 'charm', 'venom', 'drain',
+  // (KING-FIRST 1)
+  'shieldBash', 'ember', 'cinders', 'inferno', 'sunspark', 'viperStrike',
+  // (KING-FIRST 5)
+  'iceShard', 'hail', 'spark', 'staticShock', 'thornDart', 'wilt', 'moonbeam', 'fallingStar', 'graveBolt', 'deathMark', 'gravityWell']);
 /** The spells that land exactly where they are put. */
-const EXACT: ReadonlySet<SpellId> = new Set(['blink', 'wolves', 'mirage', 'icewall', 'bonewall']);
+const EXACT: ReadonlySet<SpellId> = new Set(['blink', 'wolves', 'mirage', 'icewall', 'bonewall', 'pikeWall', 'flameLeap', 'armyOfDead', 'corpseBurst']);
 
 const at3 = (x: { u: number; v: number }, u: number, v: number) => Math.abs(x.u - u) <= 1 && Math.abs(x.v - v) <= 1;
 
 /** What a spell centred on (u, v) would catch, as a score (0 for nothing). */
 export function aimScore(b: Battle, id: SpellId, u: number, v: number): number {
   const alive = (side: Unit['side']) => b.units.filter((x) => x.alive && x.side === side && !x.under);
-  if (id === 'lance') return alive('foe').filter((x) => x.u === u).length;
-  if (id === 'sunbeam') return alive('foe').filter((x) => x.v === v).length;
+  if (id === 'lance' || id === 'spearThrow' || id === 'ballLightning' || id === 'boneSpear') return alive('foe').filter((x) => x.u === u).length;
+  if (id === 'sunbeam' || id === 'briarLash' || id === 'comet' || id === 'glacier') return alive('foe').filter((x) => x.v === v).length;
   if (id === 'raisedead') return fallenFoesIn(b, u, v).length;
   if (HARM.has(id)) return alive('foe').filter((x) => at3(x, u, v)).length;
-  if (id === 'resurrect') return fallenIn(b, u, v) ? 1 : 0;
+  if (id === 'resurrect' || id === 'phoenix') return fallenIn(b, u, v) ? 1 : 0;
   const heroes = alive('hero').filter((x) => at3(x, u, v) && !defOf(x).summon);
   // (a heal is worth what it gives back: the health missing, in shares of each hero; a buff or a shield counts the heroes)
-  if (id === 'heal' || id === 'renewal') return heroes.reduce((n, x) => n + (1 - x.hp / x.maxHp), 0);
+  if (id === 'heal' || id === 'renewal' || id === 'hearthfire' || id === 'mendingFrost' || id === 'rosewater' || id === 'squall') return heroes.reduce((n, x) => n + (1 - x.hp / x.maxHp), 0);
   return heroes.length;
 }
 
@@ -41,7 +45,7 @@ export function snapSpell(b: Battle, id: SpellId, u: number, v: number): [number
   for (let dv = -1; dv <= 1; dv++)
     for (let du = -1; du <= 1; du++) {
       // (Light Lance's line is a column: only sideways steps change what it hits)
-      if ((du === 0 && dv === 0) || (id === 'lance' && dv !== 0) || (id === 'sunbeam' && du !== 0) || !tileAt(b.board, u + du, v + dv)) continue;
+      if ((du === 0 && dv === 0) || (['lance', 'spearThrow', 'ballLightning', 'boneSpear'].includes(id) && dv !== 0) || (['sunbeam', 'briarLash', 'comet', 'glacier'].includes(id) && du !== 0) || !tileAt(b.board, u + du, v + dv)) continue;
       const s = aimScore(b, id, u + du, v + dv);
       // (among equals a straight step beats a diagonal one)
       const d = Math.abs(du) + Math.abs(dv);

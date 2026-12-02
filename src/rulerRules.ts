@@ -20,6 +20,12 @@ export const RULERS = [
 export const PAID_RULERS: Readonly<Partial<Record<string, string>>> = { ember_sovereign: 'ruler_ember', starlit_empress: 'ruler_starlit' };
 /** Whether a ruler can be chosen: a free one always; a bought one while its entitlement is held. */
 export const rulerOwned = (id: string): boolean => !PAID_RULERS[id] || entitledHere(PAID_RULERS[id]!);
+/** KING-FIRST 4: the free kings the save owns (the page sets it once the save is read; `kingsOwned.ts`). Unset, every free king. */
+let kingsHere: () => readonly string[] | null = () => null;
+export const setKingsHere = (fn: () => readonly string[] | null): void => void (kingsHere = fn);
+/** Whether a ruler can be chosen now: a bought one while its entitlement is held; a free one once the save owns that king (KING-FIRST 4: no
+ *  menu gives a king that is not won). */
+export const rulerHeld = (id: string): boolean => (PAID_RULERS[id] ? rulerOwned(id) : (kingsHere()?.includes(id) ?? true));
 export type RulerId = typeof RULERS[number]['id'];
 export const DEFAULT_RULER: RulerId = 'iron_stag';
 /** The ninth ruler, The King, was retired from the picker (DEFAULT-RULER): saves that chose him read as the Iron Stag. The old id is still read. */

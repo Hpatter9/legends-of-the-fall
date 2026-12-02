@@ -4,13 +4,15 @@ import assert from 'node:assert/strict';
 import { bareBoard } from './bare';
 import { addUnit, startBattle, type Battle, type Unit } from '../src/sim/battle';
 import { castSpell, soundOf, MANA_MAX, RIDERS, SPELL_SOUND, SPELLS, type SpellId } from '../src/sim/spells';
-import { SCHOOLS, SCHOOL_IDS } from '../src/sim/schools';
-import { TOWER_SPELLS } from '../src/sim/spellSources';
+import { SCHOOLS, SCHOOL_IDS, STARTING_SCHOOLS } from '../src/sim/schools';
+import { SPELL_LOOK } from '../src/sim/spellSounds';
+import { KINGS_OWN, TOWER_SPELLS } from '../src/sim/spellSources';
 import { chooseSpell } from '../src/sim/autoCast';
 import { snapSpell } from '../src/sim/spellAim';
 import { wallAt } from '../src/sim/toolkit/walls';
 
-const NEW = Object.keys(SPELL_SOUND) as SpellId[];
+// (the batch's fourteen: KING-FIRST 1's spells borrow sounds too, and are tested in test/king-first-1.test.ts)
+const NEW = (Object.keys(SPELL_SOUND) as SpellId[]).filter((id) => !(id in SPELL_LOOK));
 
 function arena(): Battle {
   const b = startBattle(3);
@@ -32,11 +34,14 @@ const foe = (b: Battle, u: number, v: number, hp = 5000): Unit => {
 
 test('fourteen new spells, every school has five or six, each new one is taught by the Mage Tower and has a sound and a rider', () => {
   assert.equal(NEW.length, 14);
-  for (const id of SCHOOL_IDS) assert.ok(SCHOOLS[id].spells.length >= 5 && SCHOOLS[id].spells.length <= 6, id);
+  // (KING-FIRST 1: the three starting schools hold ten; the other five keep four or five, each spell in one school, until their kings come)
+  // (KING-FIRST 5: every school holds ten)
+  for (const id of SCHOOL_IDS) assert.ok(SCHOOLS[id].spells.length === 10 || !STARTING_SCHOOLS.length, id);
   for (const id of NEW) {
     const sp = SPELLS[id];
     assert.ok(sp.cost >= 3 && sp.cost <= 5 && sp.cooldownMs >= 8000 && sp.text.length > 20, id);
-    assert.ok((TOWER_SPELLS[id] ?? 0) >= 1, `${id} is taught`);
+    // (KING-FIRST 5: Drain Life is the Death king's own second spell; the rest are taught by the tower)
+    assert.ok((TOWER_SPELLS[id] ?? 0) >= 1 || KINGS_OWN.has(id), `${id} is taught`);
     assert.ok(soundOf(id) !== id && soundOf(soundOf(id)) === soundOf(id), `${id} borrows a first spell's sound (its art is its own since batch 5)`);
     assert.ok(RIDERS[id].length > 8, id);
     assert.ok(SCHOOL_IDS.some((s) => SCHOOLS[s].spells.includes(id)), `${id} has a school`);

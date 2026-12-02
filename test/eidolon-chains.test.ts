@@ -7,7 +7,9 @@ import { recordOf } from '../src/sim/armies';
 import { loadMeta, newMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { settleRun } from '../src/sim/modes';
 import { finish, startStage } from '../src/sim/run';
-import { FIXED_PACKS } from '../src/sim/starter';
+import { FIXED_PACKS, FORMER_PACKS, STARTER_HEROES } from '../src/sim/starter';
+// (KING-FIRST 4: the saves these name took one of the two former packs, still held by old saves (`FORMER_PACKS`); a chain's battle casts from
+// them and from the three groups now offered (`FIXED_PACKS`): docs/notes/king-first-art.md)
 import { EIDOLON_IDS } from '../src/sim/eidolons';
 import { boundOf, chosenOf, bindEidolon } from '../src/sim/warHorn';
 import { castOf, CHAIN_BATTLES, QUEST_BATTLES, questBattleById } from '../src/sim/questBattles';
@@ -36,7 +38,7 @@ const clear = (m: Meta, ...ids: string[]) => ids.forEach((id) => (m.armies[id] =
 /** A save that picked a starter pack (its three heroes only). */
 const packSave = (seed: number, pack: 0 | 1): Meta => {
   const m = startedMeta(seed);
-  m.unlocked = [...FIXED_PACKS[pack].heroes];
+  m.unlocked = [...FORMER_PACKS[pack].heroes];
   m.party = [...m.unlocked];
   return m;
 };
@@ -44,7 +46,7 @@ const packSave = (seed: number, pack: 0 | 1): Meta => {
 const bossWin = (army: string, boss: string, more: Partial<QuestFight> = {}): QuestFight => ({ won: true, waves: 1, boss: true, heroes: ['knight'], flawless: true, kills: [boss], dailyCleared: false, mode: 'army', army, bosses: [boss], ...more });
 /** Q9: the chains' parts ask for Hard (tier 1). */
 const HARD = { tier: 1 } as const;
-const STARTERS = FIXED_PACKS.flatMap((p) => p.heroes);
+const STARTERS = STARTER_HEROES;
 const askel = chainById('askel')!;
 
 /** Play the chain's quest battle through to a win (its three waves), settled as the page settles them. */
@@ -101,7 +103,7 @@ test('the chain\'s battle is its own (not one of the ordinary eleven), and asks 
   for (const slot of qb.cast) {
     const all = [...slot.heroes, ...(slot.standIns ?? [])];
     assert.ok(all.every((k) => STARTERS.includes(k)), 'starter heroes only');
-    for (const p of FIXED_PACKS) assert.ok(p.heroes.some((k) => all.includes(k)), `${p.id} can fill it`);
+    for (const p of [...FORMER_PACKS, ...FIXED_PACKS]) assert.ok(p.heroes.some((k) => all.includes(k)), `${p.id} can fill it`);
   }
   // (and no part's goal names a hero beyond the starters)
   for (const p of askel.parts) {

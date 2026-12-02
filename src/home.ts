@@ -4,6 +4,7 @@
 // older screens (gacha, modes, achievements, settings, castle upgrades); it only reads and changes the Meta through the
 // sim's own functions.
 
+import { pointsFree } from './sim/kingTree';
 import { offerPageTutorials } from './tutorialView';
 import { heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
@@ -44,7 +45,6 @@ import { trialDayKey } from './trialClock';
 import { trialIsNew, trialRecord, trialStatus, trialWeekOf } from './sim/trial';
 import { mergedRule, TRIAL_WAVES } from './sim/trialRules';
 import { openSettings, settings } from './settings';
-import { slotWaiting } from './sim/spellSlots';
 import { modeShown } from './sim/hiddenModes';
 import { homeMotion, type Motion } from './homeMotionRules';
 import { chapelOpen, chapelWaits, modeOpen, MODE_NEED, opensAt, progressLine } from './sim/modeUnlock';
@@ -762,12 +762,13 @@ export class Home {
     this.tabBtns.get('battle')!.classList.remove('new');
     // (UX-FIXES: the Spells tab is dimmed with a lock until the Chapel is built; a tap says why on its page)
     const spellsTab = this.tabBtns.get('spells')!;
-    const shut = !chapelBuilt(m);
+    // (KING-FIRST 4: the King page is open from the start; the Chapel keeps its rooms)
+    const shut = false;
     spellsTab.classList.toggle('locked', shut);
-    // (SPELL-SLOTS: the tab wears its mark while an open slot stands empty and a spell known could fill it)
-    const slotFree = slotWaiting(m, settings().ruler);
+    // (KING-FIRST 3b: the tab wears its mark while the king has a skill point to spend)
+    const slotFree = !shut && pointsFree(m, settings().ruler) > 0;
     spellsTab.classList.toggle('new', slotFree);
-    spellsTab.setAttribute('aria-label', shut ? 'Spells (locked: build the Chapel in the Castle)' : slotFree ? 'Spells, a spell slot is empty' : 'Spells');
+    spellsTab.setAttribute('aria-label', shut ? 'Spells (locked: build the Chapel in the Castle)' : slotFree ? 'Spells, a skill point to spend' : 'Spells');
     this.drawBattle();
     this.tavern.update(m);
     this.drawCastle();

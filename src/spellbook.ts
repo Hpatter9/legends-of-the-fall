@@ -72,7 +72,7 @@ export function spellbookView(onDraw: () => void = () => {}): { root: HTMLElemen
       b.classList.add('sbSlot');
       b.classList.toggle('open', open);
       b.dataset.sbFocus = `slot-${index}`;
-      b.innerHTML = `<small>${label}</small>${id ? spellIconHtml(id) : '<span class="sbEmpty" aria-hidden="true">+</span>'}<b>${id ? SPELLS[id].name : 'Empty slot'}</b><em>${id ? `${SPELLS[id].cost} mana` : open ? 'Any school' : sc.name}</em>`;
+      b.innerHTML = `<small>${label}</small>${id ? spellIconHtml(id) : '<span class="sbEmpty" aria-hidden="true">+</span>'}<b>${id ? SPELLS[id].name : 'Empty slot'}</b><em>${id ? (SPELLS[id].basic ? 'Free' : `${SPELLS[id].cost} mana`) : open ? 'Any school' : sc.name}</em>`;
       b.setAttribute('aria-label', id ? `${label}: ${SPELLS[id].name}. Tap to unequip` : `${label}: empty. Choose a spell below`);
       b.addEventListener('click', () => {
         if (id) act(() => unequipSpell(l, id), '', `${SPELLS[id].name} unequipped.`);
@@ -167,7 +167,7 @@ export function spellbookView(onDraw: () => void = () => {}): { root: HTMLElemen
       top.append(el('h3', '', sp.name));
       if (isOn) top.append(el('span', 'sbEquipped', 'Equipped'));
       else if (!owned) top.append(el('span', 'sbLocked', 'Locked'));
-      content.append(top, el('div', 'stats', `${sp.cost} mana · ${sp.cooldownMs / 1000}s cooldown`), el('p', 'text', sp.text));
+      content.append(top, el('div', 'stats', `${sp.basic ? 'Free, gives 1 mana back' : `${sp.cost} mana`} · ${sp.cooldownMs / 1000}s cooldown`), el('p', 'text', sp.text));
       const rank = el('div', 'rank');
       rank.append(el('span', '', `Rank ${rk} / ${RANK_MAX}`));
       const pips = el('i', '', `${'◆'.repeat(rk)}${'◇'.repeat(RANK_MAX - rk)}`);

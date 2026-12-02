@@ -12,6 +12,9 @@ import type { Battle } from './sim/battle';
 import { spellIconHtml } from './spellIcons';
 import { BUTTON, burstDelay, fanLayout, fanRelease, nodeUnder, type FanNode } from './spellFanRules';
 
+/** A node's cost badge: "Free" for a Basic (KING-FIRST 1), else the mana it costs now. */
+const costWord = (id: SpellId, cost: number): string => (SPELLS[id].basic ? 'Free' : String(cost));
+
 /** What the fan asks of the page. */
 export interface SpellFanHost {
   /** The fight now. */
@@ -107,9 +110,11 @@ export class SpellFan {
       n.type = 'button';
       n.className = 'sfNode';
       n.dataset.id = id;
-      n.title = `${sp.name} (${sp.cost} mana): ${sp.text}`;
-      n.setAttribute('aria-label', `${sp.name}, ${sp.cost} mana`);
-      n.innerHTML = `<i class="sfCool" aria-hidden="true"></i>${spellIconHtml(id)}<em class="sfCost">${sp.cost}</em><b class="sfName">${sp.name}</b>`;
+      // (KING-FIRST 1: a Basic is free and gives a mana back)
+      const price = sp.basic ? 'Free' : `${sp.cost} mana`;
+      n.title = `${sp.name} (${price}): ${sp.text}`;
+      n.setAttribute('aria-label', `${sp.name}, ${price}`);
+      n.innerHTML = `<i class="sfCool" aria-hidden="true"></i>${spellIconHtml(id)}<em class="sfCost">${costWord(id, sp.cost)}</em><b class="sfName">${sp.name}</b>`;
       n.addEventListener('pointerdown', (e) => this.down(e, i));
       n.addEventListener('click', (e) => {
         if (e.detail === 0) this.pickNode(i);
@@ -216,7 +221,8 @@ export class SpellFan {
       n.classList.toggle('armed', armed === this.ids[i]);
       n.style.setProperty('--cd', String(cools[i]));
       const c = n.querySelector('.sfCost')!;
-      if (c.textContent !== String(costs[i])) c.textContent = String(costs[i]);
+      const word = costWord(this.ids[i], costs[i]);
+      if (c.textContent !== word) c.textContent = word;
     });
   }
 
