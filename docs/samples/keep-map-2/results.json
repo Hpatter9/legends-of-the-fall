@@ -12,9 +12,9 @@
   },
   "cost": {
    "fps": 30,
-   "drawMsMedian": 0.1,
+   "drawMsMedian": 0.2,
    "drawMsP90": 0.3,
-   "longestFrameGapMs": 18,
+   "longestFrameGapMs": 19,
    "canvas": [
     786,
     1176
@@ -54,7 +54,7 @@
    "fps": 31,
    "drawMsMedian": 0.4,
    "drawMsP90": 0.6,
-   "longestFrameGapMs": 67,
+   "longestFrameGapMs": 46,
    "canvas": [
     786,
     1176
@@ -83,10 +83,10 @@
    "pageW": 360
   },
   "cost": {
-   "fps": 30.3,
-   "drawMsMedian": 0.1,
-   "drawMsP90": 0.2,
-   "longestFrameGapMs": 18,
+   "fps": 30,
+   "drawMsMedian": 0.2,
+   "drawMsP90": 0.3,
+   "longestFrameGapMs": 31,
    "canvas": [
     720,
     1044
@@ -124,9 +124,9 @@
   },
   "cost": {
    "fps": 31,
-   "drawMsMedian": 0.6,
+   "drawMsMedian": 0.5,
    "drawMsP90": 0.8,
-   "longestFrameGapMs": 40,
+   "longestFrameGapMs": 54,
    "canvas": [
     720,
     1044
@@ -156,8 +156,8 @@
   },
   "cost": {
    "fps": 30,
-   "drawMsMedian": 0.1,
-   "drawMsP90": 0.2,
+   "drawMsMedian": 0.2,
+   "drawMsP90": 0.5,
    "longestFrameGapMs": 18,
    "canvas": [
     824,
@@ -196,9 +196,9 @@
   },
   "cost": {
    "fps": 31,
-   "drawMsMedian": 0.6,
-   "drawMsP90": 0.8,
-   "longestFrameGapMs": 51,
+   "drawMsMedian": 0.3,
+   "drawMsP90": 0.4,
+   "longestFrameGapMs": 65,
    "canvas": [
     824,
     1302

@@ -59,7 +59,7 @@ lower sun; and a painterly finish on every picture (`post.py`: a warm grade, mer
 - On the phone: the ground is one canvas of 1536 x 2304 (14 MB), put together once per wall shape and time of day; the rendered
   pieces are loaded as first drawn (about 6 MB decoded by day). Measured by `node tools/keep-map/check.mjs`
   (`docs/samples/keep-map-2/results.json`): 30 frames a second at rest, a frame drawn in 0.1 to 0.6 ms (median; 1.1 ms at the 90th
-  percentile), the longest gap between two frames 18 to 67 ms, the canvas at two device pixels a CSS pixel at most.
+  percentile), the longest gap between two frames 18 to 65 ms, the canvas at two device pixels a CSS pixel at most.
 - A fault found and fixed on the way: Blender works out an object's place only when the scene updates, so the first full set was cut
   to boxes taken with every part at the origin (the wall's runs came out as empty strips). `bounds` now updates the scene first, and
   `test/keep-map.test.ts` checks that every piece is there by day and by night, is a real picture, and that each run reaches its corners.

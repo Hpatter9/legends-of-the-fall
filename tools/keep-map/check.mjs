@@ -200,10 +200,12 @@ try {
       assert.ok(cam.s > 0.7, 'zoomed in');
       await page.screenshot({ path: `${out}/zoomed-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
       // (a hero tapped opens its sheet)
+      // (the heroes stepped aside for the taps above come back first)
+      await page.evaluate(() => { for (const w of window.__game.home.castle.map.walkers) w.alpha = 1; });
       const hero = await page.evaluate(() => {
         const m = window.__game.home.castle.map;
         const c = m.cam;
-        const w = m.walkers.find((x) => { const sx = (x.x - c.x) * c.s + m.vw / 2; const sy = (x.y - c.y) * c.s + m.vh / 2; return sx > 30 && sx < m.vw - 60 && sy > 60 && sy < m.vh - 70; });
+        const w = m.walkers.find((x) => { if (x.alpha < 1) return false; const sx = (x.x - c.x) * c.s + m.vw / 2; const sy = (x.y - c.y) * c.s + m.vh / 2; return sx > 30 && sx < m.vw - 60 && sy > 60 && sy < m.vh - 70; });
         return w ? { kind: w.kind, x: (w.x - c.x) * c.s + m.vw / 2, y: (w.y - 18 - c.y) * c.s + m.vh / 2 } : null;
       });
       if (hero) {
