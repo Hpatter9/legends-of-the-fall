@@ -23,6 +23,7 @@ import { goatSheet } from './duchess';
 import { walkArt } from './duchessDress';
 import { FRAME, drawHaystack, goatFrame, hopLift, tapNudgeGoat, type Goat } from './render/duchessRules';
 import { terraceArtUrl } from './crownTerrace';
+import { KEEP_ART, KEEP_ART_RES } from './keepMapArtData';
 
 import treasuryUrl from './art/castle/great_hall.png';
 import armouryUrl from './art/castle/forge.png';
@@ -150,6 +151,10 @@ export class KeepMapView {
   private gesture: { x: number; y: number; t: number; moved: number; d0: number; s0: number; mid: Pt } | null = null;
   private lastTap = { t: 0, x: 0, y: 0 };
   private resizeObs: ResizeObserver | null = null;
+  /** KEEP-MAP 2: the rendered castle's pictures, loaded as they are first drawn (null while loading). */
+  private pics = new Map<string, HTMLImageElement | null>();
+  /** The ground is the rendered one (the countryside and the town, clipped to the wall), not the stand-in. */
+  private rendered = false;
   /** The court: heroes always out on the streets (never sent indoors), first out on a visit. */
   court: readonly string[] = [];
   /** The world's picture size cost (bytes) for the diagnostics and COOL-RUN's check. */
@@ -763,16 +768,75 @@ export class KeepMapView {
     }
   }
 
+  /** A rendered picture by name: loaded on first asking, null until it is. */
+  private pic(name: string): HTMLImageElement | null {
+    if (!KEEP_ART[name]) return null;
+    const have = this.pics.get(name);
+    if (have) return have;
+    if (have === undefined) {
+      this.pics.set(name, null);
+      void loadImage(`ui/keep-map/${name}.webp`)
+        .then((im) => {
+          this.pics.set(name, im);
+          if (name === 'ground' || name === 'town') this.baseKey = '';
+          this.draw();
+        })
+        .catch(() => undefined);
+    }
+    return null;
+  }
+
+  /** Draw a rendered piece: one rendered at the keep's centre moved to the anchor (ax, ay); a placed one (no anchor) where it stands. */
+  private piece(name: string, ax = C[0], ay = C[1]): boolean {
+    const im = this.pic(name);
+    const b = KEEP_ART[name];
+    if (!im || !b) return false;
+    this.g.drawImage(im, b[0] - C[0] + ax, b[1] - C[1] + ay, b[2], b[3]);
+    return true;
+  }
+
+  /** The ground for this wall: the rendered countryside with the rendered town clipped to the wall, put together once (1.5x the world)
+   *  and the two pictures let go; the stand-in until they have loaded. */
+  private groundFor(key: string): void {
+    if (KEEP_ART.ground && KEEP_ART.town) {
+      const gr = this.pic('ground');
+      const tw = this.pic('town');
+      if (gr && tw) {
+        const k = KEEP_ART_RES;
+        const c = (this.base = this.base && this.rendered ? this.base : canvasOf(WORLD.w * k, WORLD.h * k));
+        const g = c.getContext('2d')!;
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.drawImage(gr, 0, 0, c.width, c.height);
+        g.save();
+        g.scale(k, k);
+        g.beginPath();
+        this.poly.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        g.closePath();
+        g.clip();
+        g.drawImage(tw, 0, 0, WORLD.w, WORLD.h);
+        g.restore();
+        this.rendered = true;
+        this.baseKey = key;
+        this.textureBytes = c.width * c.height * 4;
+        // (the two big pictures are let go: they are fetched again from the cache when the wall next moves)
+        this.pics.delete('ground');
+        this.pics.delete('town');
+        return;
+      }
+      if (this.base) return;
+    }
+    this.rendered = false;
+    this.paintBase();
+    this.baseKey = KEEP_ART.ground ? '' : key;
+    this.textureBytes = WORLD.w * WORLD.h * 4;
+  }
+
   draw(): void {
     const cam = this.cam;
     if (!cam || !this.vw || !this.meta) return;
     if (!this.trees.length && art) this.plantTrees();
     const key = `${JSON.stringify(this.plots.plots)}|${art ? 1 : 0}`;
-    if (key !== this.baseKey) {
-      this.paintBase();
-      this.baseKey = key;
-      this.textureBytes = WORLD.w * WORLD.h * 4;
-    }
+    if (key !== this.baseKey) this.groundFor(key);
     this.frames++;
     const g = this.g;
     const k = this.res * cam.s;
@@ -781,14 +845,14 @@ export class KeepMapView {
     g.fillRect(0, 0, this.canvas.width, this.canvas.height);
     g.setTransform(k, 0, 0, k, this.res * (this.vw / 2 - cam.x * cam.s), this.res * (this.vh / 2 - cam.y * cam.s));
     g.imageSmoothingEnabled = true;
-    if (this.base) g.drawImage(this.base, 0, 0);
+    if (this.base) g.drawImage(this.base, 0, 0, WORLD.w, WORLD.h);
     // (what is on the screen, in world px, with a margin for tall things)
     const [x0, y0] = this.toWorld(-40, -40);
     const [x1, y1] = this.toWorld(this.vw + 40, this.vh + 140);
     const seen = (x: number, y: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
     // (everything that stands up is drawn back to front by where its foot is)
     const items: { y: number; d: () => void }[] = [];
-    for (const t of this.trees) if (seen(t.x, t.y)) items.push({ y: t.y, d: () => this.sprite(t.k, t.x, t.y, t.s) });
+    if (!this.rendered) for (const t of this.trees) if (seen(t.x, t.y)) items.push({ y: t.y, d: () => this.sprite(t.k, t.x, t.y, t.s) });
     for (const p of this.pieces) items.push({ y: Math.max(p.a[1], p.b[1]) - (p.kind === 'run' ? Math.abs(p.a[1] - p.b[1]) / 2 : 0), d: () => this.wallRun(p) });
     for (const t of towersOf(this.rings)) if (seen(t[0], t[1])) items.push({ y: t[1] + 1, d: () => this.tower(t[0], t[1]) });
     const gt = gateOf(this.rings);
@@ -824,11 +888,14 @@ export class KeepMapView {
     names.forEach((n, i) => {
       const [x, y] = this.paths.pts[i];
       if (!seen(x, y)) return;
+      if (n === 'bench') {
+        const [hx, hy] = this.hay();
+        items.push({ y: hy, d: () => drawHaystack(this.g, hx, hy, 0.8) });
+      }
+      if (this.rendered) return;
       if (n === 'well') items.push({ y: y - 6, d: () => this.sprite('well', x + 18, y - 6, 0.6) });
       if (n === 'bench') {
         items.push({ y: y - 8, d: () => this.sprite('bench', x - 2, y - 8, 0.6) });
-        const [hx, hy] = this.hay();
-        items.push({ y: hy, d: () => drawHaystack(this.g, hx, hy, 0.8) });
       }
       if (n === 'market') {
         items.push({ y: y - 10, d: () => this.sprite('stall', x - 46, y - 10, 0.5) });
@@ -844,6 +911,16 @@ export class KeepMapView {
   /** A run of wall (or a spur), drawn as a stone curtain: its face, its wall-walk and the crenels along it. */
   private wallRun(p: WallPiece): void {
     const g = this.g;
+    const names = p.kind === 'run' ? [`run-${p.side}-${p.ring}`] : Array.from({ length: (p.hi ?? 0) - (p.lo ?? 0) }, (_, i) => `spur-${p.at}-${(p.lo ?? 0) + i}${(p.lo ?? 0) + i + 1}`);
+    if (names.every((n) => this.pic(n))) {
+      // (a run raised for works in progress is timber until its building stands: the stone, warmed and darkened, with scaffolding)
+      const timber = this.timberSide(p);
+      if (timber) g.filter = 'sepia(1) saturate(1.5) brightness(0.72)';
+      for (const n of names) this.piece(n, C[0], C[1]);
+      g.filter = 'none';
+      if (timber && !this.reduced) this.scaffoldRun(p);
+      return;
+    }
     const H = 26;
     const [a, b] = [p.a, p.b];
     // (a run raised for works in progress is timber until the building stands)
@@ -893,6 +970,22 @@ export class KeepMapView {
     }
   }
 
+  private scaffoldRun(p: WallPiece): void {
+    const g = this.g;
+    const [a, b] = [p.a, p.b];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    g.strokeStyle = '#c9a36b';
+    g.lineWidth = 1.5;
+    for (let t = 10; t < len; t += 18) {
+      const x = a[0] + ((b[0] - a[0]) * t) / len;
+      const y = a[1] + ((b[1] - a[1]) * t) / len;
+      g.beginPath();
+      g.moveTo(x - 5, y + 2);
+      g.lineTo(x + 5, y - 34);
+      g.stroke();
+    }
+  }
+
   /** A side whose wall went out for a building still going up (its first level). */
   private timberSide(p: WallPiece): boolean {
     const m = this.meta;
@@ -903,6 +996,7 @@ export class KeepMapView {
   }
 
   private tower(x: number, y: number, k = 1): void {
+    if (k === 1 && this.piece('tower', x, y)) return;
     const g = this.g;
     const r = 17 * Math.min(1.2, k);
     const H = 42 * k;
@@ -949,6 +1043,7 @@ export class KeepMapView {
   }
 
   private gatehouse(x: number, y: number): void {
+    if (this.piece('gate', x, y)) return;
     const g = this.g;
     g.fillStyle = '#6d665b';
     g.fillRect(x - 26, y - 40, 52, 40);
@@ -989,6 +1084,10 @@ export class KeepMapView {
     const g = this.g;
     const x = C[0];
     const foot = KEEP_BOX.y + KEEP_BOX.h - 8;
+    if (this.piece(`keep-${look}`)) {
+      this.rulerAt(x + 22, foot + 14);
+      return;
+    }
     const back = KEEP_BOX.y + 34;
     // (the towers behind, then the donjon, then the towers in front)
     if (look >= 1) for (const sx of [-62, 62]) this.tower(x + sx, back, 1 + look * 0.12);
@@ -1045,17 +1144,21 @@ export class KeepMapView {
       g.fill();
     }
     for (const sx of [-58, 58]) this.tower(x + sx, foot + 4, 1 + look * 0.12);
-    // (the ruler at the keep's door)
+    this.rulerAt(x + 26, foot + 16);
+  }
+
+  /** The ruler, standing at the keep's door. */
+  private rulerAt(x: number, y: number): void {
     const ru = this.ruler;
-    if (ru) {
-      const h = 44;
-      const rw = (h * ru.naturalWidth) / ru.naturalHeight;
-      g.fillStyle = 'rgba(0,0,0,.3)';
-      g.beginPath();
-      g.ellipse(x + 26, foot + 16, 12, 4, 0, 0, Math.PI * 2);
-      g.fill();
-      g.drawImage(ru, x + 26 - rw / 2, foot + 16 - h, rw, h);
-    }
+    if (!ru) return;
+    const g = this.g;
+    const h = 44;
+    const rw = (h * ru.naturalWidth) / ru.naturalHeight;
+    g.fillStyle = 'rgba(0,0,0,.3)';
+    g.beginPath();
+    g.ellipse(x, y, 12, 4, 0, 0, Math.PI * 2);
+    g.fill();
+    g.drawImage(ru, x - rw / 2, y - h, rw, h);
   }
 
   private building(p: PlotId, id: SiteId): void {
@@ -1069,6 +1172,12 @@ export class KeepMapView {
     const cx = b.x + b.w / 2;
     const foot = b.y + b.h - 4;
     const works = m.works?.id === id;
+    const [px, py] = [b.x + b.w / 2, b.y + b.h / 2];
+    if (works && level === 0 && this.piece('plot-works', px, py)) return;
+    if (this.piece(`b-${id}-${look}`, px, py)) {
+      if (works) this.scaffold(cx, foot, b.w * 0.8, b.h * 1.1);
+      return;
+    }
     if (im) {
       const fit = Math.min(b.w / im.width, (b.h * 1.9) / im.height);
       const s = fit * [0.86, 1, 1.12][look];
@@ -1110,13 +1219,14 @@ export class KeepMapView {
     const open = plotOpen(this.plots, p);
     const b = plotBox(p);
     const g = this.g;
+    const drew = open && this.piece('plot-empty', b.x + b.w / 2, b.y + b.h / 2);
     g.save();
     g.setLineDash(open ? [8, 6] : [4, 6]);
     g.strokeStyle = open ? 'rgba(255,226,150,.85)' : 'rgba(235,235,225,.3)';
     g.lineWidth = open ? 3 : 2;
     g.strokeRect(b.x, b.y, b.w, b.h);
     g.restore();
-    if (open) {
+    if (open && !drew) {
       g.fillStyle = '#6b4a2c';
       for (const [x, y] of [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]]) g.fillRect(x - 2, y - 10, 4, 10);
     }
