@@ -21,9 +21,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Coin and unit arrows** (ART-SWEEP A and B) | 2 sheets | [art-sweep A, B](notes/art-sweep-art-prompts.md) | `art/art-sweep` | The gold coin everywhere gold is shown; the army-weakness arrow on heroes, the high-ground arrow, the upgrade chevron |
-| 1 | **Awakened heroes, first three** (HERO-HIRES 6, 17, 33) | 3 | [hero-hires: Cleric, Knight, Samurai](notes/hero-hires-art-prompts.md) | `art/hero-hires` | The blocky awakened pictures repainted at twice the size; these three show the look before the rest |
 | 2 | **Small icons** (ART-SWEEP C to G) | 5 sheets | [art-sweep C, D, E, F, G](notes/art-sweep-art-prompts.md) | `art/art-sweep` | Crowns, stones, shards and XP inline; rank stars and gems; locks, ticks, skulls, MVP crown; chests; XP tomes |
-| 2 | **Awakened heroes, the other 42** (HERO-HIRES) | 42 | [hero-hires, the rest](notes/hero-hires-art-prompts.md) | `art/hero-hires` | As above, every other blocky awakened picture |
 | 2 | **The tutorial's pointing hand** (FS1) | 1 | [first-steps](notes/first-steps-art-prompts.md) | `art/first-steps` | The hand that points in the guided first run (a brass arrow stands in) |
 | 2 | **King First: the five quest kings' faces** (KING-FIRST 7) | 5 | [king-first](notes/king-first-art-prompts.md#the-five-quest-kings-faces-king-first-7) | `art/king-first` | Each king won by a quest tells it in their own face (the tavern's card, the stories' dialogue box, the Quest complete card); cut from the pixel sheets for now |
 | 3 | **King First: painted emblems and the King page's frames** (KING-FIRST) | 8 emblem sheets, 5 UI pieces | [king-first](notes/king-first-art-prompts.md) | `art/king-first` | The 45 new king's spells have Blender-rendered casts, hits, cells and icons now; a hand-painted emblem would replace each icon. The King page's tree band, node frames, king's plate, king card and group crests (plain stand-ins now) |
@@ -76,7 +74,9 @@ no text, no logo, no watermark, original work. Match the soft glow of the effect
 
 Earlier prompt files whose art has all landed: army war room, the assault holds, battle polish, the Bloodtusk structures, the castle tab,
 the royal hall, cosmetics, crown terraces, expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release
-audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's king's banner (PL1, PR #734). The castle remake and
+audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's
+king's banner (PL1, PR #734), and the 45 awakened heroes repainted at twice the size (HERO-HIRES, wired as HERO-HIRES-WIRE:
+`docs/notes/hero-hires.md`). The castle remake and
 the Bloodtusk weathering prompts are retired (the castle tab becomes the Keep map; the Assault was withdrawn).
 
 - **Cutscene paintings** (CINE-PAINTED 1 to 55, [cine-painted](notes/cine-painted-art-prompts.md), the owner's PR #725): the 16 lands,
