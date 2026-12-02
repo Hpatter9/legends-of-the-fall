@@ -29,8 +29,9 @@
 // (TRAIT-PERKS, docs/notes/trait-perks.md, re-recorded field1, field30, bosses, armyFoes and spells: the Mummy's base health went from 299 to
 // 315, the director's retune to keep it within the hero table's band once the traits' old flat bonuses were gone. These are the scenarios
 // with the Mummy in them; the traits themselves play here with their switch off, as before, and every other scenario keeps its hash.)
-// (KING-FIRST 6, hand casting, docs/notes/king-first-6.md, re-recorded `stand` alone: `HALL_EASE` 1.3 to 0.95, a constant, retuned for the good
-// hand-casting player, as KING-SPELLS batch 6 did. No other scenario moved.)
+// (KING-FIRST 6, hand casting, docs/notes/king-first-6.md, re-recorded `stand` and `daily` alone: `HALL_EASE` 1.3 to 0.95 and the armies'
+// strengths (the daily fights an army's foes at its strength), constants retuned for the good hand-casting player, as KING-SPELLS batch 6 did.
+// No other scenario moved.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { scenarioHashes } from '../tools/status-fx/logs';
