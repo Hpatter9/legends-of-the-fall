@@ -1,6 +1,7 @@
 // KING-FIRST 9 shots and checks (docs/notes/king-first-9.md), the spell passives. For each upright size:
-//   node-<w>     the King page, Shield Bash picked: its three passives side by side, two open, the third with what it still asks,
-//   chosen-<w>   the second chosen (saved), the page still no wider than the phone,
+//   node-<w>     the King page, Shield Bash tapped: its node a card over the tree (KING-FIRST 10, the owner's rule: no scrolling),
+//                its three passives side by side, two open, the third with what it still asks; nothing scrolls, the card stands whole;
+//   chosen-<w>   the second chosen (saved), the page still no wider than the phone; the card closed by a tap outside it and by Close,
 //   fight-<w>    a fight carrying the chosen passive.
 //   node tools/king-first/shots9.mjs   (ROOT=out/web, OUT=docs/samples/king-first-9)
 import { mkdirSync } from 'node:fs';
@@ -53,13 +54,20 @@ for (const [w, h] of SIZES) {
   const node = await s.page.evaluate(() => [...document.querySelectorAll('.kgPass')].map((b) => ({ name: b.querySelector('.kgPassName')?.textContent, state: b.querySelector('.kgPassState')?.textContent, shut: b.disabled, on: b.classList.contains('kgPassOn') })));
   check(node.length === 3 && node[0].name === 'Shield Charge' && node[2].name === 'Ricochet Shield', `node-${w}: the three passives (${node.map((n) => n.name).join(', ')})`);
   check(!node[0].shut && !node[1].shut && node[2].shut && node[2].state === 'King level 11 · 130/240 casts', `node-${w}: two open, the third shut: ${node[2].state}`);
-  await s.page.evaluate(() => document.querySelector('.kgPass')?.scrollIntoView({ block: 'center' }));
+  const fit = await s.page.evaluate(() => {
+    const card = document.querySelector('#kgNodeCard .om');
+    const body = document.querySelector('#kgNodeCard .omBody');
+    const wrap = document.querySelector('.lbWrap');
+    const r = card?.getBoundingClientRect();
+    return { open: !!card, body: body ? body.scrollHeight - body.clientHeight : -1, top: r?.top ?? -1, bottom: r ? innerHeight - r.bottom : -1, page: wrap ? wrap.scrollTop : 0, up: wrap ? wrap.scrollHeight - wrap.clientHeight : 0 };
+  });
+  check(fit.open && fit.body <= 1 && fit.top >= 0 && fit.bottom >= 0, `node-${w}: the node a card over the tree, standing whole with nothing scrolling (body ${fit.body}px over, ${Math.round(fit.top)}px / ${Math.round(fit.bottom)}px clear)`);
+  check(fit.page === 0 && fit.up <= 1, `node-${w}: the page under it unscrolled and still fitting (${fit.up}px over)`);
   await s.page.screenshot({ path: `${OUT}/node-${w}.png` });
   await s.page.evaluate(() => document.querySelector('.kgPass[data-n="2"]').click());
   await s.page.waitForTimeout(300);
   const chosen = await s.page.evaluate(() => ({ on: document.querySelector('.kgPass.kgPassOn')?.dataset.n, saved: JSON.parse(localStorage.getItem('legends.meta')).king.trees.iron_stag.nodes.shieldBash.p, wide: document.documentElement.scrollWidth > innerWidth }));
   check(chosen.on === '2' && chosen.saved === 2 && !chosen.wide, `chosen-${w}: Bash and Hold chosen and saved (${chosen.saved}), nothing wider than the phone`);
-  await s.page.evaluate(() => document.querySelector('.kgPass.kgPassOn')?.scrollIntoView({ block: 'center' }));
   await s.page.screenshot({ path: `${OUT}/chosen-${w}.png` });
   // (a tap on the chosen one sets it aside; choose it again for the fight)
   await s.page.evaluate(() => document.querySelector('.kgPass[data-n="2"]').click());
@@ -68,6 +76,17 @@ for (const [w, h] of SIZES) {
   check(none === undefined, `chosen-${w}: a tap on the chosen one sets it aside`);
   await s.page.evaluate(() => document.querySelector('.kgPass[data-n="2"]').click());
   await s.page.waitForTimeout(200);
+  // (closed by a tap outside it, then opened again and closed by its Close)
+  await s.page.mouse.click(6, Math.round(h * 0.5));
+  await s.page.waitForTimeout(300);
+  const outside = await s.page.evaluate(() => !document.getElementById('kgNodeCard'));
+  await s.page.evaluate(() => document.querySelector('.kgNode[data-spell="shieldBash"]').click());
+  await s.page.waitForTimeout(300);
+  const again = await s.page.evaluate(() => !!document.getElementById('kgNodeCard'));
+  await s.page.evaluate(() => document.querySelector('#kgNodeCard .omBack')?.click());
+  await s.page.waitForTimeout(300);
+  const closed = await s.page.evaluate(() => !document.getElementById('kgNodeCard'));
+  check(outside && again && closed, `chosen-${w}: closed by a tap outside (${outside}) and by Close (${closed})`);
   await s.ctx.close();
 
   s = await open(w, h, META({ king: { xp: 5200, told: 12, converted: true, pcasts: true, casts: { shieldBash: 130, shield: 30 }, trees: { iron_stag: { nodes: { shieldBash: { r: 3, p: 2 }, shield: { r: 2, e: true, p: 1 }, rally: { r: 1 } }, passives: {}, slots: ['shieldBash', 'shield', 'rally'] } } } }));
