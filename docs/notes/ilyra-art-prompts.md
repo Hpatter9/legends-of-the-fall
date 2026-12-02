@@ -23,3 +23,17 @@ Frames: 1 a point of light high up; 2 the figure descending, wings folded; 3 win
 Palette: warm white, pale gold, a little amber in the shadows; no other colours. Hard pixel edges, no blur, no background, no
 ground shadow, no text.
 ```
+
+## Redo: frames 3 and 4 (ART-WIRE-SMALL)
+
+The sheet is wired (`src/art/fx/ilyra-guardian.webp`), but its frames 3 and 4 (wings half open, wings fully spread) sit off their cells'
+middles and the cells' edges cut their left wings, so they are left out and the guardian goes from folded wings straight to frame 5.
+Repaint those two as a sheet of their own. Reference: `art-source/fx/ilyra-guardian.png` (frames 2 and 5 are the look and the size).
+
+```
+Repo hpatter9/legends-of-the-fall, branch art/ilyra-guardian, file art-source/fx/ilyra-guardian-34.png. Canvas 512 x 384 px, transparent
+background, 2 frames in one row, each frame 256 x 384 px, the figure centred in its frame (the halo over x = 128) with its feet line at
+y = 330 and both wings wholly inside the frame with 12 px clear at each side. The same guardian of golden-white light as
+art-source/fx/ilyra-guardian.png, the same size and style: frame 1 its wings half open, frame 2 its wings fully spread and its arms out
+(the pose of that sheet's frame 5, a little less bright). Hard pixel edges, no blur, no ground shadow, no text.
+```

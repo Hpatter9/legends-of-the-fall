@@ -26,16 +26,10 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 2 | **Small icons** (ART-SWEEP C to G) | 5 sheets | [art-sweep C, D, E, F, G](notes/art-sweep-art-prompts.md) | `art/art-sweep` | Crowns, stones, shards and XP inline; rank stars and gems; locks, ticks, skulls, MVP crown; chests; XP tomes |
 | 2 | **Cutscene paintings, most seen** (CINE-PAINTED 5 to 46) | 42 | [cine-painted, Priority 2](notes/cine-painted-art-prompts.md) | `art/cine-painted` | The rulers, the Last Keep title panel, and each army's land, warlord, first boss and escort |
 | 2 | **Awakened heroes, the other 42** (HERO-HIRES) | 42 | [hero-hires, the rest](notes/hero-hires-art-prompts.md) | `art/hero-hires` | As above, every other blocky awakened picture |
-| 2 | **The tutorial's pointing hand** (FS1) | 1 | [first-steps](notes/first-steps-art-prompts.md) | `art/first-steps` | The hand that points in the guided first run (a brass arrow stands in) |
 | 3 | **King First: painted emblems and the King page's frames** (KING-FIRST) | 8 emblem sheets, 5 UI pieces | [king-first](notes/king-first-art-prompts.md) | `art/king-first` | The 45 new king's spells have Blender-rendered casts, hits, cells and icons now; a hand-painted emblem would replace each icon. The King page's tree band, node frames, king's plate, king card and group crests (plain stand-ins now) |
 | 3 | **Cutscene paintings, the rest** (CINE-PAINTED 47 to 55) | 9 | [cine-painted, Priority 3](notes/cine-painted-art-prompts.md) | `art/cine-painted` | The remaining lands and the elite Gorrak |
-| 3 | **Trait perks' summons** | 3 sheets | [trait-perks](notes/trait-perks-art-prompts.md) | `art/trait-perks` | The sentry turret, the ghost ship and the crown mark the trait perks raise (stand-ins today) |
-| 3 | **Battlefield traps and life** (LAND-IDENTITY) | 3 sheets | [land-identity](notes/land-identity-art-prompts.md) | `art/land-identity` | Traps and hazards, the field's creatures, the lands' set pieces (stand-ins today) |
-| 3 | **Nemesis temperaments** | 1 sheet | [nemesis-depth](notes/nemesis-depth-art-prompts.md) | `art/nemesis-depth` | The eight temperaments' icons |
-| 3 | **Ground fire loop** | 1 | [battle-feel](notes/battle-feel-art-prompts.md) | `art/battle-feel` | Burning ground in fights |
-| 3 | **Ilyra's guardian** | 1 | [ilyra](notes/ilyra-art-prompts.md) | `art/ilyra` | Ilyra's summoned guardian |
-| 3 | **Stone golem** | 1 | [licence-replace](notes/licence-replace-art-prompts.md) | `art/licence-replace` | A foe sprite whose pack licence is unconfirmed |
-| 3 | **Sort and filter buttons** | 4 | [heroes-filter](notes/heroes-filter-art-prompts.md) | `art/heroes-filter` | The painted Sort, Filter and pack-tab buttons |
+| 3 | **Small creatures and drifting things** (LAND-IDENTITY, redo of sheet 3's row 8) | 1 sheet | [land-identity, 4](notes/land-identity-art-prompts.md#4-redo-the-small-creatures-and-drifting-things-sheet-3s-row-8) | `art/land-identity` | Rats, birds overhead, bats, a walking deer, falling leaves and petals, embers, snowflakes (code-drawn stand-ins today) |
+| 3 | **Ilyra's guardian, frames 3 and 4** (redo) | 1 | [ilyra, Redo](notes/ilyra-art-prompts.md#redo-frames-3-and-4-art-wire-small) | `art/ilyra-guardian` | The two wing-spreading frames the first sheet cut off |
 | 3 | **The king's banner on the bar** (PL1) | 1 strip | [party-line](notes/party-line-art-prompts.md) | `art/party-line` | The banner the party lines up behind on the War Council (the castle's still banner stands in) |
 | 3 | **Merge flair: fire and dark flame** (MERGE-FLAIR) | 2 strips | [merge flair, below](#merge-flair-fire-and-dark-flame-merge-flair) | `art/merge-flair` | The ring of fire a dragon's merge throws up and the dark flame round a dark hero's (Blender's spiky cones stand in) |
 
@@ -81,6 +75,11 @@ Earlier prompt files whose art has all landed: army war room, the assault holds,
 the royal hall, cosmetics, crown terraces, expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release
 audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon. The castle remake and
 the Bloodtusk weathering prompts are retired (the castle tab becomes the Keep map; the Assault was withdrawn).
+
+Wired by ART-WIRE-SMALL (`notes/art-wire-small.md`): the tutorial's pointing hand (FS1), the trait perks' summons, the battlefield
+traps, life and set pieces (LAND-IDENTITY; its sheet 3's last row, the small creatures' frames, came back as specks and is not used),
+the nemesis temperaments, the ground fire loop, Ilyra's guardian (frames 3 and 4 are cut by their cell's edge and are left out), the
+stone golem and the Sort, Filter and pack-tab buttons.
 
 ## Adding a request (for builders)
 

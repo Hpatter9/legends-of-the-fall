@@ -1,0 +1,110 @@
+"""ART-WIRE-SMALL (docs/notes/art-wire-small.md): the before and after contact sheet, from the shots in docs/samples/art-wire-small/raw/.
+
+    python3 -I tools/art-wire-small/sheet.py
+
+Each row is one piece: its name, then the crop before (main) and after (this branch) at 393 x 852, side by side, with small 360 and 412
+crops of the after beside them where the shot was taken at those sizes. A crop is the shot's own `-crop.png` where the shots tool cut
+one, else the box given here (in the screen's points; the shots are at two device pixels). Writes the pairs as JPEGs and contact.jpg.
+"""
+import os
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+RAW = os.path.join(ROOT, 'docs', 'samples', 'art-wire-small', 'raw')
+OUT = os.path.join(ROOT, 'docs', 'samples', 'art-wire-small')
+
+# (title, before file, after file, crop box in points or None for the file as it is, scale of the shot, the after at 360 and 412)
+ROWS = [
+    ('1. The tutorial\'s pointing hand', 'before-hand-393-crop.png', 'after-hand-393-crop.png', None, ['after-hand-360-crop.png', 'after-hand-412-crop.png']),
+    ('2a. The sentry turret (Machine)', 'before-sentry-393-crop.png', 'after-sentry-393-crop.png', None, ['after-sentry-360-crop.png', 'after-sentry-412-crop.png']),
+    ('2b. The ghost ship (Broadside)', 'before-ship-393-crop.png', 'after-ship-393-crop.png', None, ['after-ship-360-crop.png', 'after-ship-412-crop.png']),
+    ('2c. The Royal crown mark', 'before-crown-393-crop.png', 'after-crown-393-crop.png', None, ['after-crown-360-crop.png', 'after-crown-412-crop.png']),
+    ('3. Burning ground (a fire wall)', 'before-fire-393-crop.png', 'after-fire-393-crop.png', None, ['after-fire-360-crop.png', 'after-fire-412-crop.png']),
+    ('4. Ilyra\'s guardian (Death Denied)', 'ilyBefore/ilyra-393-3-strike.png', 'ilyAfter/ilyra-393-3-strike.png', None, []),
+    ('5. The nemesis temperaments', 'nemBefore/council-393.png', 'nemAfter/council-393.png', None, ['nemAfter/council-360.png', 'nemAfter/council-412.png']),
+    ('6a. Sort and Filter', 'awsBefore-roster-393.png', 'awsAfter-roster-393.png', None, ['awsAfter-roster-360.png', 'awsAfter-roster-412.png']),
+    ('6b. The War Council\'s pull tab', 'awsBefore-party-393.png', 'awsAfter-party-393.png', None, ['awsAfter-party-360.png', 'awsAfter-party-412.png']),
+    ('7a. The dunes', 'lfBefore-desert', 'lfAfter-desert', None, []),
+    ('7b. The meadows', 'lfBefore-plains', 'lfAfter-plains', None, []),
+    ('7c. The shrine', 'lfBefore-shrine', 'lfAfter-shrine', None, []),
+    ('7d. The oasis', 'lfBefore-oasis', 'lfAfter-oasis', None, []),
+    ('7e. The autumn wood', 'lfBefore-autumn', 'lfAfter-autumn', None, []),
+    ('7f. The graveyard', 'lfBefore-graveyard', 'lfAfter-graveyard', None, []),
+    ('7g. The war camp', 'lfBefore-warcamp', 'lfAfter-warcamp', None, []),
+    ('7h. The mire', 'lfBefore-swamp', 'lfAfter-swamp', None, []),
+    ('8. The stone golem', 'before-golem-393-crop.png', 'after-golem-393-crop.png', None, ['after-golem-360-crop.png', 'after-golem-412-crop.png']),
+]
+# (crops for whole-screen shots, in points: set by looking at the shots)
+CROPS = {}
+H = 360  # each picture's height on the sheet
+
+
+def find(name):
+    """A file under raw/, or the first `<name>-...png` there (the living-fields tool names its shots by layout)."""
+    p = os.path.join(RAW, name)
+    if os.path.isfile(p):
+        return p
+    d, base = os.path.split(p)
+    if not os.path.isdir(d):
+        return None
+    hits = sorted(f for f in os.listdir(d) if f.startswith(base + '-') and f.endswith('.png') and 'x' not in f.split('-')[-1])
+    hits = [f for f in hits if not any(s in f for s in ('-360', '-412'))] or hits
+    return os.path.join(d, hits[0]) if hits else None
+
+
+def load(name, title):
+    p = find(name)
+    if not p:
+        return None
+    im = Image.open(p).convert('RGB')
+    box = CROPS.get((title, 'all'))
+    if box:
+        k = im.width / 393 if im.width > 500 else 1
+        im = im.crop(tuple(round(v * k) for v in box))
+    return im
+
+
+def fit(im, h):
+    return im.resize((max(1, round(im.width * h / im.height)), h), Image.LANCZOS)
+
+
+def main():
+    font = ImageFont.load_default()
+    rows = []
+    for title, b, a, _, extra in ROWS:
+        before, after = load(b, title), load(a, title)
+        if not before or not after:
+            print('missing', title, b if not before else a)
+            continue
+        pics = [('before (main)', fit(before, H)), ('after', fit(after, H))]
+        for e in extra:
+            im = load(e, title)
+            if im:
+                pics.append(('after ' + ('360' if '360' in e else '412'), fit(im, H * 2 // 3)))
+        w = sum(p.width for _, p in pics) + 16 * (len(pics) + 1)
+        row = Image.new('RGB', (max(w, 600), H + 44), (24, 26, 24))
+        d = ImageDraw.Draw(row)
+        d.text((16, 6), title, fill=(242, 220, 159), font=font)
+        x = 16
+        for name, p in pics:
+            row.paste(p, (x, 30))
+            d.text((x, 30 + p.height + 1), name, fill=(200, 200, 190), font=font)
+            x += p.width + 16
+        stem = title.split('.')[0].strip().replace(' ', '')
+        row.save(os.path.join(OUT, f'pair-{stem}.jpg'), quality=86)
+        rows.append(row)
+    width = max(r.width for r in rows)
+    sheet = Image.new('RGB', (width, sum(r.height for r in rows)), (24, 26, 24))
+    y = 0
+    for r in rows:
+        sheet.paste(r, (0, y))
+        y += r.height
+    # (kept under a few MB: the sheet is for looking over)
+    if sheet.width > 2400:
+        sheet = sheet.resize((2400, round(sheet.height * 2400 / sheet.width)), Image.LANCZOS)
+    sheet.save(os.path.join(OUT, 'contact.jpg'), quality=82)
+    print('contact.jpg', sheet.size, len(rows), 'rows')
+
+
+if __name__ == '__main__':
+    main()

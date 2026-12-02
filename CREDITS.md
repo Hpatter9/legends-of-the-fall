@@ -131,7 +131,7 @@ All Craftpix, copied one sprite or layer at a time; no PixelLab. Ground tops and
 - The Paladin, Cleric, Druid, Barbarian, Ranger, Warlock, Illusionist and Gunslinger (three looks each, one per grade) are
   **generated with PixelLab** (see below). The Himeko Sutori layered sheets they replace are gone, so
   `tools/compose-class-heroes.cjs` no longer makes the `cls_*` hero sheets (it now makes only the Last Stand's king).
-- The **Golem Forge** army's golems (`golem_stone/iron/crystal/magma/sapphire/forge.png`): original art made for this game (ROUND2-WIRE, from `art-source/round2/`, the owner's PR #666), laid into the old sheets' grids by `tools/round2-wire/wire.py`. (They replace batareya's golem figures, which are gone.) The **Yokai Night Parade** troops and the Nine-Tailed Fox use the Kitsune, Karasu Tengu and Yamabushi Tengu sheets (Free Yokai Character Sprites, Craftpix) listed above.
+- The **Golem Forge** army's golems (`golem_iron/crystal/magma/sapphire/forge.png`; the stone golem is LICENCE-REPLACE's, under ART-WIRE-SMALL below): original art made for this game (ROUND2-WIRE, from `art-source/round2/`, the owner's PR #666), laid into the old sheets' grids by `tools/round2-wire/wire.py`. (They replace batareya's golem figures, which are gone.) The **Yokai Night Parade** troops and the Nine-Tailed Fox use the Kitsune, Karasu Tengu and Yamabushi Tengu sheets (Free Yokai Character Sprites, Craftpix) listed above.
 - The **foes remade for the art cleanup** (`forest_boss_1-3`, `boar_king`, `devil_leader`, `shaman_king`, `golem_*`, `satyr_1-3`) and the new **walk and hurt rows of the 16 remade heroes** are generated the same way (PixelLab: bases from Craftpix style references, `/animate-with-text-v3` clips, native pixels, hard alpha, lying last death frame by `lie.py`). Tools: `tools/pixellab/foes/` and `tools/pixellab/heroes/polish.py`; see `docs/notes/art-cleanup.md`.
 - The Druid's treant (`cls_treant.png`): original art made for this game (ROUND2-WIRE, from `art-source/round2/`, the owner's PR #666), laid into the old sheets' grids by `tools/round2-wire/wire.py`. (It replaces batareya's treant figure, which is gone.)
 
@@ -275,13 +275,12 @@ These owner-approved ascension effects are reused for combat tier-ups by ART-ASC
   (`tools/pixellab/trophies.py`); the pause medallion is `speed-1.webp` edited (`pause.py`). The battle sheets `alpha_werewolf`,
   `nine_tails`, `summon_grave_*`, `elite_*` and `yokai_witch`/`yokai_seer` are their soldiers' sheets reskinned frame by frame
   (`reskin.py`: a key frame by `/edit-images-v2`, every frame by `/transfer-outfit-v2` with it as the reference, slips mended by
-  `/edit-animation-v2`; a few fade-out frames are the source's own wisps, recoloured). The Wanted and crown marks, the Cursed icon,
-  the Council's hunt, plot and spared, the eight temperaments, the nine weaknesses, the hunted badge and three quest faces are `/generate-image-v2` with the game's icons as the style image (`icons.py`, picks in `place.py`).
+  `/edit-animation-v2`; a few fade-out frames are the source's own wisps, recoloured). The Wanted mark, the Cursed icon,
+  the Council's hunt, plot and spared, the nine weaknesses, the hunted badge and three quest faces are `/generate-image-v2` with the game's icons as the style image (`icons.py`, picks in `place.py`).
   PixelLab's terms leave the output's ownership with us.
 
 - **ROUND4-WIRE** (`docs/notes/round4-wire.md`): original art made for this game from the round-4 prompt (`art-source/round4/`,
-  PR #686). It covers the five quest guests' front and back sheets (`src/art/units/guest_*`), the Machine's sentry turret
-  (`summon_sentry.png`), the Pirate's ghost ship (`src/art/ult-show/pirate-ghost-ship*.webp`), Voltara's aftermath
+  PR #686). It covers the five quest guests' front and back sheets (`src/art/units/guest_*`), Voltara's aftermath
   (`src/art/eidolons/fx/voltara-after.webp`), and Duchess's Wizard Hat (`src/art/duchess/hat-wizard.png`).
 
 - **ART-FINAL** (`docs/notes/art-final.md`): original art made for this game (PR #704). It covers:
@@ -845,10 +844,9 @@ OpenAI image generation: natural tavern room, Gwen Tallow, rustic games/supper t
   from the packs for it.
 - The battlefield's life (LIVING-FIELDS step 4, `src/render/boardLife.ts`) uses art already credited above: the road's pecking birds,
   growth and fall strips (`src/art/road/`), the hold sheets' decals (`src/art/assault/<hold>/decals.webp`) and the Pixel Effects
-  pack's puffs and smoke. The butterfly and the fish are plain stand-ins drawn in code until `art-source/land-identity/life.png` is painted.
-- The traps' stand-ins (LIVING-FIELDS step 3) use the graveyard's thorns (`src/art/areas/graveyard/tall*.png`), the Calamity's skull
-  totem and runes (`src/art/calzones/`) and the road's brazier; the rest are marks drawn in code until
-  `art-source/land-identity/traps.png` is painted.
+  pack's puffs and smoke. Its rabbits, crows, songbirds, frogs, fish and butterflies are the owner's painted sheet (ART-WIRE-SMALL, below).
+- The traps, hazards and props (LIVING-FIELDS step 3) are the owner's painted sheet (ART-WIRE-SMALL, below); the stand-ins (the
+  graveyard's thorns, the Calamity's skull totem and runes, the road's brazier, marks drawn in code) stay only as the fallback.
 ## Army War Room
 `src/art/ui/war-room.png`: original candlelit campaign room generated with OpenAI image generation for this game, following the owner-approved War Room concept. Source: `art-source/army-war-room/room-source.png`; prompt: `docs/notes/army-war-room-art-prompts.md`. Army banners reuse the credited painted boss trophies.
 ## Crown Terrace court artwork
@@ -874,3 +872,23 @@ Her walking strip and battle sheet redrawn whole in each costume: original art m
 generated with **PixelLab** from her own round-2 sheets (DUCHESS-COSTUMES, `docs/notes/duchess-costumes-prompt.md`,
 `tools/pixellab/duchess_strip.py`); the Regalia (the crown and the ermine-trimmed cape) and the Lantern are the owner's (PR #683,
 `art-source/duchess-costumes/`).
+
+## ART-WIRE-SMALL: the owner's art for eight requests (`docs/notes/art-wire-small.md`)
+
+Original art made for this game with ChatGPT image generation (the owner's pull requests #727 to #737), from the prompts named; the
+sources are under `art-source/`, cut by `tools/art-wire-small/cut.py` (the traps and the field's creatures by
+`tools/living-fields/import-art.py`):
+
+- the tutorial's pointing hand (`src/art/ui/coach-hand.webp`; `first-steps-art-prompts.md`);
+- the trait perks' summons: the Machine's sentry turret (`src/art/units/summon_sentry.png`), the Pirate's ghost ship
+  (`src/art/ult-show/pirate-ghost-ship*.webp`) and the Royal crown mark (`src/art/fx/marks/crown.png`) (`trait-perks-art-prompts.md`);
+  they replace ROUND4-WIRE's turret and ship and the PixelLab crown;
+- the burning ground (`src/art/fx/ground-fire.webp`; `battle-feel-art-prompts.md`) and Ilyra's guardian
+  (`src/art/fx/ilyra-guardian.webp`; `ilyra-art-prompts.md`);
+- the eight temperaments (`src/art/nemesis-temper/`; `nemesis-depth-art-prompts.md`), in place of the PixelLab eight;
+- the roster's Sort and Filter medallions and the War Council's pull tab (`src/art/ui/buttons/sort.webp`, `filter.webp`,
+  `pack-tab.webp`, `pack-tab-ready.webp`; `heroes-filter-art-prompts.md`);
+- the battlefields' traps, hazards and props and the field's creatures (`src/art/living-fields/traps.png`, `life.png`) and the lands'
+  set pieces (`src/art/land-identity/lands.webp`) (`land-identity-art-prompts.md`);
+- the stone golem (`src/art/units/golem_stone.png`; `licence-replace-art-prompts.md`), repainted whole on the same grid: the sheet it
+  replaces kept batareya's poses, whose licence was never confirmed, and is gone.

@@ -34,7 +34,7 @@ export const PLAYER_CREDITS: Readonly<Record<CreditGroup, readonly PlayerCredit[
     {
       work: 'Original art made for Legends of the Last Keep.',
       // (RELEASE-ART: the release's pieces, named for players)
-      includes: ['The gatehouse and the loading poster', 'The speech bubble, the battle panel, the class sigils and the menu icons', 'The daily chest, the achievement medal and the codex', 'The Orc Chieftain, the Bone Captain, the Minotaur Champion and the Gorgon Queen', 'The Golem Forge, the treant, the wraith, the decoy, the wolves and Duchess the goat'],
+      includes: ['The gatehouse and the loading poster', 'The speech bubble, the battle panel, the class sigils and the menu icons', 'The daily chest, the achievement medal and the codex', 'The Orc Chieftain, the Bone Captain, the Minotaur Champion and the Gorgon Queen', 'The Golem Forge, the treant, the wraith, the decoy, the wolves and Duchess the goat', 'The battlefields’ traps, creatures and set pieces, the trait perks’ summons, Ilyra’s guardian and the nemesis temperaments'],
     },
     {
       work: 'Free pixel-art packs: backgrounds, tilesets, props and icons',
@@ -91,7 +91,7 @@ export const PLAYER_CREDITS: Readonly<Record<CreditGroup, readonly PlayerCredit[
       author: 'PixelLab (pixellab.ai)',
       licence: 'PixelLab terms: the output is ours to use',
       link: 'https://www.pixellab.ai',
-      includes: ['The class heroes, the remade heroes and many foes and bosses', 'The Alpha Werewolf, the Nine-Tailed Fox and the risen skeletons', 'The Boar King’s, the Grove Spearlord’s and five more trophies', 'The Wanted and crown marks, the curse icon and the pause button'],
+      includes: ['The class heroes, the remade heroes and many foes and bosses', 'The Alpha Werewolf, the Nine-Tailed Fox and the risen skeletons', 'The Boar King’s, the Grove Spearlord’s and five more trophies', 'The Wanted mark, the curse icon and the pause button'],
     },
   ],
   'Characters and monsters': [
