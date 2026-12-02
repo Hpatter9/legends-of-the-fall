@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.641.0',
+    date: '2026-12-01',
+    title: 'Painted cutscenes',
+    notes: ['Story scenes now play as painted, full-screen scenes made for an upright phone: painted heroes, slow camera moves, larger words beside the speaker\'s face.', 'Scenes whose foes are not yet painted keep their old look for now, and turn painted as their paintings arrive.'],
+  },
+  {
     version: '0.640.0',
     date: '2026-11-30',
     title: 'A closer view of the fight',
