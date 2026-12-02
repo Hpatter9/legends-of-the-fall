@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.663.0',
+    date: '2026-12-02',
+    title: 'The king\'s face, front and centre',
+    notes: ['Each ruler\'s face is now cut from their painted portrait, centred and larger, on the camp badge and the King page.', 'The King plate\'s title sits clear of the frame, and long names fit.'],
+  },
+  {
     version: '0.662.0',
     date: '2026-12-02',
     title: 'Fight controls for the right hand',
