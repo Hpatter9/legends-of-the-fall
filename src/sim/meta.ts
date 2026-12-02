@@ -8,6 +8,7 @@ import { oneMythic, validMythicSquad } from './mythicRules';
 import { guardedSave } from './saveGuard';
 import { settleAssaultGone, type AssaultGone } from './assaultGone';
 import { newCastle, readCastle, readChapel, readWorks, type Castle, type Works } from './castle';
+import { readKeep, settleKeep, type KeepMap } from './keepMap';
 import { newLoadout, readLoadout, STARTER_SPELLS, type Loadout } from './spells';
 import { spellSlots } from './spellSlots';
 import { DAILY_WAVES } from './daily';
@@ -98,6 +99,8 @@ export interface Meta {
   chapel?: boolean;
   /** The builders' works: a castle level or the Chapel going up, and when it stands (`castle.ts`); none when they are idle. */
   works?: Works;
+  /** KEEP-MAP: which plot of the Castle tab's map each building stands on (`keepMap.ts`); an old save's is laid out on load. */
+  keep?: KeepMap;
   /** Shards per hero kind (missing is none). */
   shards: Record<string, number>;
   /** The king's spells owned and equipped (see `spells.ts`; saves from before have the starting three). */
@@ -555,6 +558,9 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       if (m.chapel) m.castle.chapel = Math.max(1, m.castle.chapel ?? 0);
       else if ((m.castle.chapel ?? 0) > 0) m.chapel = true;
       m.works = readWorks(m.works);
+      // (KEEP-MAP: the map read, and every building that stands given a plot: an old castle is laid out once, `settleKeep`)
+      m.keep = readKeep(m.keep);
+      settleKeep(m);
       // (saves from before shards have none)
       const shards: Record<string, number> = {};
       if (m.shards && typeof m.shards === 'object') for (const [k, n] of Object.entries(m.shards)) if (ALL_HEROES.includes(k) && typeof n === 'number') shards[k] = n | 0;
