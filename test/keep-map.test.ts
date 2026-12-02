@@ -247,7 +247,7 @@ test('KEEP-MAP 3: the outskirts show in a belt just outside the wall, and give w
   for (const s of [...a, ...b]) for (const p of PLOT_IDS) assert.ok(!inBox([s[0], s[1]], plotBox(p)), `outskirt on ${p}`);
 });
 
-test('KEEP-MAP 4: the "+" lists every building not yet raised, the tappable first, the rest greyed with their reason', async () => {
+test("KEEP-MAP 4: a plot's list offers every building not yet raised, the tappable first, the rest greyed with their reason", async () => {
   const { buildRows, greyed } = await import('../src/keepBuildRules');
   const open = { open: true, waits: '' };
   const m = castleWith(['treasury', 'barracks']);
@@ -277,25 +277,58 @@ test('KEEP-MAP 4: the "+" lists every building not yet raised, the tappable firs
   assert.deepEqual(buildRows({ ...full, crowns: 0 }, open), []);
 });
 
-test('KEEP-MAP 4: a building raised from the "+" takes the nearest open plot, the near ring before the far', async () => {
-  const { buildPlot } = await import('../src/keepBuildRules');
-  // (an empty castle: every building lands round the keep; once the near ring is full, the far one)
-  for (let n = 0; n < MAP_SITES.length; n++) {
-    const sites = MAP_SITES.slice(0, n);
-    const m = castleWith(sites);
-    settleKeep(m);
-    for (const id of MAP_SITES.slice(n)) {
-      const p = buildPlot(m, id);
-      assert.ok(p, `${id} has a plot with ${n} built`);
-      assert.ok(plotOpen(m.keep!, p!) && !m.keep!.plots[p!], 'an open, free plot');
-      const nearFree = PLOT_IDS.some((q) => q.endsWith('1') && !m.keep!.plots[q]);
-      if (nearFree) assert.ok(p!.endsWith('1'), `${id} goes near the keep while a near plot is free (${p})`);
-    }
-  }
-  // (its own plot when that is free: the Library on the north-west)
-  const m = castleWith([]);
+test('KEEP-MAP 4: each open plot shows its "+", a far plot stays shut until its near one is built, and says why', async () => {
+  const { PLOT_MARK_R, markPulse, plotLook, shutWords } = await import('../src/keepBuildRules');
+  const m = castleWith(['library']);
   settleKeep(m);
-  assert.equal(buildPlot(m, 'library'), 'NW1');
+  const k = m.keep!;
+  const toRaise = sitesToPlace(m).length;
+  for (const p of PLOT_IDS) {
+    const look = plotLook(k, p, toRaise);
+    if (k.plots[p]) assert.equal(look, 'built', p);
+    else if (p.endsWith('1')) assert.equal(look, 'open', `${p}: a near plot is always open`);
+    else assert.equal(look, p === 'NW2' ? 'open' : 'shut', `${p}: a far plot opens once its near one is built`);
+    assert.equal(look === 'open' || look === 'built', plotOpen(k, p), p);
+  }
+  // (a shut plot names the near plot to build on first)
+  assert.match(shutWords('SE2'), /near plot of the south-east side first \(SE1\)/);
+  // (nothing left to raise: no "+" anywhere)
+  for (const p of PLOT_IDS) assert.notEqual(plotLook(k, p, 0), 'open');
+  // (the "+" is a finger's size at every zoom, 44 px across at least even at the low of its pulse; still with motion reduced)
+  for (let t = 0; t < 5000; t += 37) assert.ok(2 * PLOT_MARK_R * markPulse(t, false) >= 44);
+  assert.equal(markPulse(1234, true), 1);
+  assert.ok(new Set([0, 300, 600, 900].map((t) => markPulse(t, false).toFixed(3))).size > 1, 'it pulses');
+});
+
+test('KEEP-MAP 4: a building goes on the plot tapped for it, near or far, and the wall moves out to take it in', () => {
+  const m = castleWith(['library']);
+  settleKeep(m);
+  const k = m.keep!;
+  // (the Treasury's own plot is NE1, but the player tapped SE1: it stands there)
+  assert.ok(placeSite(k, 'SE1', 'treasury'));
+  assert.equal(plotOf(k, 'treasury'), 'SE1');
+  // (a far plot once its near one stands: the Barracks out by the wall on the north-west)
+  assert.ok(placeSite(k, 'NW2', 'barracks'));
+  assert.equal(wallRings(k).NW, 2);
+  // (a far plot still shut takes nothing)
+  assert.ok(!placeSite(k, 'N2', 'armoury'));
+  // (settling the castle keeps each where it was put)
+  m.castle.treasury = 1;
+  m.castle.barracks = 1;
+  settleKeep(m);
+  assert.equal(k.plots.SE1, 'treasury');
+  assert.equal(k.plots.NW2, 'barracks');
+});
+
+test('KEEP-MAP 4: the tapped plot glides into the strip above the list', async () => {
+  const { camFor } = await import('../src/keepBuildRules');
+  // (a point of the world sits at screen height sy once the camera stands where camFor puts it)
+  for (const [s, sy, vh] of [[0.8, 120, 640], [1, 200, 700], [0.5, 90, 560]]) {
+    const c = camFor(300, 500, s, sy, vh);
+    assert.ok(Math.abs((500 - c.y) * s + vh / 2 - sy) < 1e-9);
+    assert.equal(c.x, 300);
+    assert.equal(c.s, s);
+  }
 });
 
 test('KEEP-MAP 4: the list pages and never scrolls; the glide eases from where the map was to the plot', async () => {

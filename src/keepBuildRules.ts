@@ -1,12 +1,12 @@
-// KEEP-MAP 4: the Castle page is the map alone; a "+" low on the map opens the list of the buildings that can be built. These are its
-// rules (pure, for the tests): which buildings the list offers and in what state, the plot a new building is given, how the list pages
-// (it never scrolls), and the map's glide to the new building's plot.
+// KEEP-MAP 4: the Castle page is the map alone; each open plot stands out with a "+", and a tap on one opens the list of the buildings
+// that can go on it. These are its rules (pure, for the tests): what a plot shows (open, built, or shut with its reason), which buildings
+// the list offers and in what state, how the list pages (it never scrolls), and the map's glides.
 
 import { buildMs, siteCosts, siteName, type SiteId } from './sim/castle';
-import { homeFor, ringOf, sideOf, sitesToPlace, type KeepMeta, type PlotId } from './sim/keepMap';
+import { innerOf, plotOpen, ringOf, sideOf, sitesToPlace, type KeepMap, type KeepMeta, type PlotId } from './sim/keepMap';
 
 /** A row of the list: ready to build, short of crowns (it opens all the same, to show its card), or greyed with its reason. */
-export type BuildState = 'ready' | 'poor' | 'busy' | 'locked' | 'noPlot';
+export type BuildState = 'ready' | 'poor' | 'busy' | 'locked';
 
 export interface BuildRow {
   id: SiteId;
@@ -29,14 +29,30 @@ export interface ChapelGate {
   waits: string;
 }
 
-/** A row the player cannot tap: the builders elsewhere, the Chapel waiting for its stars, or no plot open. */
-export const greyed = (s: BuildState): boolean => s === 'busy' || s === 'locked' || s === 'noPlot';
+/** A row the player cannot tap: the builders elsewhere, or the Chapel waiting for its stars. */
+export const greyed = (s: BuildState): boolean => s === 'busy' || s === 'locked';
 
-/** The plot a building raised from the list takes: its own plot when that is open and free, else the first open plot, the near ring
- *  (round the keep) before the far one. The same place the game gives any building it places itself (`homeFor`). */
-export const buildPlot = (m: KeepMeta, id: SiteId): PlotId | null => homeFor(m.keep ?? { plots: {} }, id);
+/** What a plot shows on the map: a building, an open plot with its "+" (a tap lists what can go on it), or a far plot still shut (shown
+ *  dimmer; a tap says why). An open plot with nothing left to raise shows no "+". */
+export type PlotLook = 'built' | 'open' | 'shut' | 'idle';
+export function plotLook(k: KeepMap, p: PlotId, toRaise: number): PlotLook {
+  if (k.plots[p]) return 'built';
+  if (!toRaise) return 'idle';
+  return plotOpen(k, p) ? 'open' : 'shut';
+}
 
-/** Every building not yet raised (the Chapel first while it is unbuilt), the ones that can be tapped before the greyed ones. */
+const SIDE_WORDS: Record<string, string> = { N: 'north', NE: 'north-east', SE: 'south-east', SW: 'south-west', NW: 'north-west' };
+
+/** Why a shut plot is shut (a far plot opens once the near plot of its side has a building). */
+export const shutWords = (p: PlotId): string => `Raise a building on the near plot of the ${SIDE_WORDS[sideOf(p)]} side first (${innerOf(sideOf(p))}), and this one opens.`;
+
+/** The "+" on an open plot: its radius in screen pixels, the same at every zoom so it is always a finger's size (44 px across at least). */
+export const PLOT_MARK_R = 24;
+/** Its gentle pulse (a scale about 1), still with motion reduced. */
+export const markPulse = (ms: number, reduced: boolean, phase = 0): number => (reduced ? 1 : 1 + 0.08 * Math.sin(ms / 420 + phase));
+
+/** Every building not yet raised (the Chapel first while it is unbuilt), the ones that can be tapped before the greyed ones. Each can go
+ *  on any open plot: the list is the tapped plot's. */
 export function buildRows(m: BuildMeta, chapel: ChapelGate): BuildRow[] {
   const rows = sitesToPlace(m).map((id): BuildRow => {
     const cost = siteCosts(id)[0];
@@ -44,14 +60,11 @@ export function buildRows(m: BuildMeta, chapel: ChapelGate): BuildRow[] {
     const at = (state: BuildState, reason = ''): BuildRow => ({ id, cost, ms, state, reason });
     if (id === 'chapel' && !chapel.open) return at('locked', chapel.waits);
     if (m.works) return at('busy', `The builders are at the ${siteName(m.works.id)}`);
-    if (!buildPlot(m, id)) return at('noPlot', 'No plot is open inside the wall');
     return at(m.crowns >= cost ? 'ready' : 'poor', m.crowns >= cost ? '' : `${cost - m.crowns} crowns short`);
   });
   // (a stable sort: the tappable rows first, each part in the list's own order)
   return rows.map((r, i) => [r, i] as const).sort((a, b) => Number(greyed(a[0].state)) - Number(greyed(b[0].state)) || a[1] - b[1]).map(([r]) => r);
 }
-
-const SIDE_WORDS: Record<string, string> = { N: 'north', NE: 'north-east', SE: 'south-east', SW: 'south-west', NW: 'north-west' };
 
 /** Where a new building will stand, in words for its card ("on the north-east side, near the keep"). */
 export const plotWords = (p: PlotId): string => `on the ${SIDE_WORDS[sideOf(p)]} side, ${ringOf(p) === 1 ? 'near the keep' : 'out by the wall'}`;
@@ -71,7 +84,14 @@ export function pageRows<T>(rows: readonly T[], per: number, page: number): T[] 
   return rows.slice(p * per, p * per + per);
 }
 
-/** The map's glide to a new building's plot: how long it takes, and the camera on the way (eased in and out). */
+/** Where the camera stands for a point of the world to sit at a screen height `sy` (the strip above the list's drawer): its centre moved
+ *  up or down by the difference, at the zoom it has. */
+export function camFor(wx: number, wy: number, s: number, sy: number, vh: number): GlideCam {
+  return { x: wx, y: wy - (sy - vh / 2) / s, s };
+}
+
+/** The map's glides (the tapped plot into the strip above the list; a new building's plot once Build is pressed): how long they take,
+ *  and the camera on the way (eased in and out). */
 export const GLIDE_MS = 750;
 export interface GlideCam {
   x: number;

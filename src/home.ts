@@ -12,7 +12,7 @@ import { heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { placeSite, plotOf, settleKeep, siteStands, type PlotId as MapPlot } from './sim/keepMap';
-import { buildPlot, buildRows, greyed, listPerPage, pageRows, pagesOf, plotWords } from './keepBuildRules';
+import { buildRows, greyed, listPerPage, pageRows, pagesOf, plotWords } from './keepBuildRules';
 import { siteBenefit } from './castleTab';
 import { ACT_HALLS, ROOM_NAMES } from './sim/standActs';
 import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
@@ -264,8 +264,8 @@ export class Home {
       },
       () => this.openCodex(),
       () => this.refresh(),
-      // (KEEP-MAP 4: the map's "+", the buildings that can be built; KEEP-MAP: a hero strolling the map)
-      () => this.openBuildList(),
+      // (KEEP-MAP 4: an open plot's "+", the buildings that can go on it; KEEP-MAP: a hero strolling the map)
+      (plot) => this.openBuildList(plot),
       (kind) => this.openSheet(kind),
     );
     const pages = $('hmPages');
@@ -1149,12 +1149,13 @@ export class Home {
   /** KEEP-MAP: the building chosen on a plot's card, put on that plot when its first level is paid for. */
   private placing: { plot: MapPlot; site: SiteId } | null = null;
 
-  /** KEEP-MAP 4: the map's "+": a drawer over the map (the castle in sight above it) listing every building not yet raised, its picture,
-   *  name, price and time, greyed with the reason when it cannot be built now. A tap opens its card; building it there gives it the
-   *  nearest open plot (`buildPlot`). It pages and never scrolls. */
-  private openBuildList(): void {
+  /** KEEP-MAP 4: an open plot's "+": a drawer over the map listing every building not yet raised, its picture, name, price and time,
+   *  greyed with the reason when it cannot be built now; the map glides the plot into the strip above it. A tap opens the building's card;
+   *  Build there raises it on this plot. It pages and never scrolls. */
+  private openBuildList(plot: MapPlot): void {
     const m = this.meta;
     this.closeSheet();
+    this.placing = null;
     const rows = buildRows(m, { open: chapelOpen(m), waits: chapelWaits(m) });
     // (as many rows a page as the screen holds; `draw` takes two off while a page would scroll, so none ever does)
     let per = listPerPage(window.innerHeight);
@@ -1163,8 +1164,8 @@ export class Home {
       kind: 'drawer',
       asked: true,
       eyebrow: 'The Keep',
-      title: 'Build',
-      sub: rows.length ? `${rows.length} building${rows.length === 1 ? '' : 's'} yet to raise` : 'Every building stands',
+      title: 'An open plot',
+      sub: `Build ${plotWords(plot)}`,
       onClose: () => {
         if (this.castleMenu !== menu) return;
         this.castleMenu = null;
@@ -1173,6 +1174,7 @@ export class Home {
       },
     });
     menu.root.classList.add('kmBuildVeil');
+    menu.root.dataset.plot = plot;
     this.castleMenu = menu;
     this.cardOpen = true;
     // (the map stays in sight and alive behind the drawer)
@@ -1189,7 +1191,7 @@ export class Home {
           title: siteName(r.id),
           lines: greyed(r.state) ? [price, [r.reason, 'lock']] : [r.state === 'poor' ? [price, 'lock'] : price, siteBenefit(r.id, 1)],
           disabled: greyed(r.state),
-          onPick: () => this.openBuildCard(r.id),
+          onPick: () => this.openBuildCard(r.id, plot),
         });
         pick.dataset.site = r.id;
         pick.dataset.state = r.state;
@@ -1212,13 +1214,20 @@ export class Home {
       }
     };
     draw(0);
+    // (the tapped plot glides into the strip left above the drawer, so the player sees where the building will stand)
+    requestAnimationFrame(() => {
+      if (!menu.root.isConnected) return;
+      const mapBox = this.castle.map.root.getBoundingClientRect();
+      // (where the drawer comes to rest, flush with the screen's foot: it is still sliding up now)
+      const top = window.innerHeight - menu.card.offsetHeight;
+      this.castle.map.glidePlotTo(plot, Math.max(40, (Math.min(top, mapBox.bottom) - mapBox.top) / 2));
+    });
   }
 
-  /** A building from the "+" list: its card, with where it will stand; Build there raises it on that plot. */
-  private openBuildCard(id: SiteId): void {
+  /** A building from a plot's list: its card, with where it will stand; Build there raises it on that plot. */
+  private openBuildCard(id: SiteId, plot: MapPlot): void {
     const m = this.meta;
-    const plot = buildPlot(m, id);
-    this.placing = plot ? { plot, site: id } : null;
+    this.placing = { plot, site: id };
     if (id === 'chapel' && !chapelBuilt(m)) this.openChapel();
     else this.openBuilding(id);
   }
@@ -1363,15 +1372,11 @@ export class Home {
     const on = this.worksOn(site);
     const words = el('span', 'crPrimaryWords');
     let disabled = false;
-    // (KEEP-MAP 4: a building not yet raised is given the nearest open plot; with none open it cannot be raised)
+    // (KEEP-MAP 4: a building not yet raised goes on the plot tapped for it)
     const keep = (this.meta.keep ??= { plots: {} });
     const unplaced = !siteStands(this.meta, site) && !plotOf(keep, site);
-    const plot = unplaced ? (this.placing?.site === site ? this.placing.plot : buildPlot(this.meta, site)) : null;
-    if (unplaced && plot) menuNote(menu.body, `It will stand ${plotWords(plot)}.`).dataset.plot = plot;
-    if (unplaced && !plot) {
-      menuNote(menu.body, 'No plot is open inside the wall to raise it on.');
-      disabled = true;
-    }
+    const plot = unplaced && this.placing?.site === site ? this.placing.plot : null;
+    if (plot) menuNote(menu.body, `It will stand ${plotWords(plot)}.`).dataset.plot = plot;
     if (on === 'here') {
       words.append('Building · ', el('span', 'worksLeft', clockText(worksLeft(this.meta, Date.now()))));
       disabled = true;
@@ -1391,7 +1396,7 @@ export class Home {
         disabled,
         onClick: () => {
           if (!start()) return;
-          // (KEEP-MAP 4: a new building stands on the plot its card named, the nearest open one; settleKeep places any other)
+          // (KEEP-MAP 4: a new building stands on the plot tapped for it; settleKeep places any other)
           this.placing = null;
           if (plot) placeSite((this.meta.keep ??= { plots: {} }), plot, site);
           settleKeep(this.meta);

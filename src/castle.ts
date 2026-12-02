@@ -1,5 +1,5 @@
-// The Keep: the castle seen from above (KEEP-MAP, `keepMapView.ts`), the whole page since KEEP-MAP 4, with its "+" for the buildings
-// that can be built. Presentation only; upgrades use the castle simulation.
+// The Keep: the castle seen from above (KEEP-MAP, `keepMapView.ts`), the whole page since KEEP-MAP 4: a tap on an open plot's "+" lists
+// the buildings that can go on it. Presentation only; upgrades use the castle simulation.
 
 import { countDuchessTap, treatFoundToday } from './sim/duchessTaps';
 import { saveMeta } from './sim/meta';
@@ -19,6 +19,8 @@ import type { Meta } from './sim/meta';
 import { play } from './render/sound';
 import type { PlotId } from './render/castleSpots';
 import { KeepMapView } from './keepMapView';
+import { shutWords } from './keepBuildRules';
+import type { PlotId as MapPlot } from './sim/keepMap';
 import { goatSays } from './quips';
 import { showQuip, hideQuip } from './quipView';
 import { rollDailyTreat } from './render/duchessRules';
@@ -228,8 +230,6 @@ export class CastleScene {
 
   private mapPanel = el('section', 'crMapPanel');
   private nav = el('div', 'crNavigation');
-  /** KEEP-MAP 4: the "+" low on the map: the buildings that can be built. */
-  readonly buildButton = el('button', 'kmBuild');
   private yardSub = el('p', 'crSub');
   private rank = el('progress', 'crRank');
   private codexButton: HTMLButtonElement | null = null;
@@ -254,11 +254,13 @@ export class CastleScene {
     _onDirectUpgrade?: (id: SiteId) => boolean,
     private onCodex?: () => void,
     private onReward?: () => void,
-    /** KEEP-MAP 4: the "+" was tapped (the list of buildings to build); KEEP-MAP: a hero strolling the map was tapped. */
-    private onBuildList?: () => void,
+    /** KEEP-MAP 4: an open plot's "+" was tapped (the list of buildings for it); KEEP-MAP: a hero strolling the map was tapped. */
+    private onPlot?: (plot: MapPlot) => void,
     private onHero?: (kind: string) => void,
   ) {
     this.map = new KeepMapView({
+      plot: (p) => { hideQuip(); this.onPlot?.(p); },
+      shut: (p, x, y) => { play('ledger'); showQuip({ x, y }, shutWords(p), { hold: 3200 }); },
       site: (id) => this.onPick(id),
       keep: () => this.openKeepCard(),
       hero: (kind) => this.onHero?.(kind),
@@ -282,12 +284,7 @@ export class CastleScene {
     head.append(medal('tab-castle', 'crCrest'), words, utilities);
     this.nav.append(head);
     this.mapPanel.append(this.map.root);
-    // (KEEP-MAP 4: the Castle and Buildings tabs are gone, the owner's call: the map is the whole page, and its "+" lists the buildings)
-    this.buildButton.type = 'button';
-    this.buildButton.setAttribute('aria-label', 'Build: the buildings that can be built');
-    this.buildButton.append(el('span', 'kmBuildPlus', '+'), el('small', '', 'Build'));
-    this.buildButton.addEventListener('click', () => { hideQuip(); this.onBuildList?.(); });
-    this.map.root.append(this.buildButton);
+    // (KEEP-MAP 4: the Castle and Buildings tabs are gone, the owner's call: the map is the whole page; its open plots' "+" build)
     this.powerBanner.setAttribute('aria-label', 'Castle bonuses, every run');
     this.stage.append(this.nav, this.mapPanel);
     this.scroll.append(this.stage);
@@ -296,7 +293,7 @@ export class CastleScene {
     this.root.classList.add('kmOn');
   }
 
-  /** A building, as a tap on it on the map would open it (the tools' way in, and the build list's). */
+  /** A building, as a tap on it on the map would open it (the tools' way in). */
   pick(id: SiteId): void {
     this.onPick(id);
   }
@@ -397,7 +394,6 @@ export class CastleScene {
     menuChoice(doors, { title: 'Your court', lines: [this.heroKinds.map((k) => UNITS[k]?.name ?? k).join(', ') || 'No heroes yet'], onPick: () => this.openCourtPicker() });
     menuChoice(doors, { title: 'Trophies', lines: ['The bosses you have beaten'], onPick: () => { menu.close(); this.trophyModal.open(meta); } });
     menuChoice(doors, { title: 'Codex', lines: ['Foes and heroes met'], onPick: () => { menu.close(); this.onCodex?.(); } });
-    menuChoice(doors, { title: 'Build', lines: ['The buildings that can be built'], onPick: () => { menu.close(); this.onBuildList?.(); } });
     // (KEEP-MAP: the map follows the device's clock, dusk and night from 18:00 to 06:00, unless kept in daylight)
     const day = !!settings().keepDay;
     const light = menuChoice(doors, { title: 'Daylight', on: day, lines: [day ? 'Always day' : 'Follows the clock: dusk from 18:00'], onPick: () => { setSetting('keepDay', day ? undefined : true); this.openKeepCard(); } });

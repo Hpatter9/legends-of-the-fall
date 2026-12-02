@@ -13,7 +13,7 @@
   "cost": {
    "fps": 30,
    "drawMsMedian": 0.2,
-   "drawMsP90": 0.5,
+   "drawMsP90": 0.4,
    "longestFrameGapMs": 18,
    "canvas": [
     786,
@@ -23,13 +23,16 @@
    "groundBytes": 14155776,
    "walkers": 5
   },
-  "plus": {
-   "right": 12,
-   "bottom": 14,
-   "w": 62,
-   "h": 62
+  "recentre": {
+   "right": 10,
+   "bottom": 12
+  },
+  "shut": {
+   "plot": "N2",
+   "said": "Raise a building on the near plot of the north side first (N1), and this one opens."
   },
   "list": {
+   "plot": "NW1",
    "rows": [
     "chapel:ready",
     "treasury:ready",
@@ -40,11 +43,13 @@
    ],
    "pager": "Page 1 of 2 ›",
    "top": 420,
+   "plotY": 133,
    "all": 10
   },
   "raised": {
-   "plot": "N1",
+   "plot": "NW1",
    "site": "chapel",
+   "own": "N1",
    "before": 0,
    "after": 1
   },
@@ -74,9 +79,9 @@
   },
   "cost": {
    "fps": 31,
-   "drawMsMedian": 0.3,
-   "drawMsP90": 0.4,
-   "longestFrameGapMs": 30,
+   "drawMsMedian": 0.4,
+   "drawMsP90": 0.5,
+   "longestFrameGapMs": 34,
    "canvas": [
     786,
     1260
@@ -85,24 +90,25 @@
    "groundBytes": 14155776,
    "walkers": 16
   },
-  "plus": {
-   "right": 12,
-   "bottom": 14,
-   "w": 62,
-   "h": 62
+  "recentre": {
+   "right": 10,
+   "bottom": 12
   },
   "list": {
+   "plot": "NW2",
    "rows": [
     "smithy:ready",
     "watchtower:ready",
     "hall:ready"
    ],
    "pager": "",
-   "top": 488
+   "top": 488,
+   "plotY": 167
   },
   "raised": {
-   "plot": "SW2",
+   "plot": "NW2",
    "site": "smithy",
+   "own": "SW2",
    "before": 1,
    "after": 2
   },
@@ -125,8 +131,8 @@
   },
   "cost": {
    "fps": 30,
-   "drawMsMedian": 0.3,
-   "drawMsP90": 0.5,
+   "drawMsMedian": 0.4,
+   "drawMsP90": 0.7,
    "longestFrameGapMs": 18,
    "canvas": [
     720,
@@ -136,13 +142,16 @@
    "groundBytes": 14155776,
    "walkers": 5
   },
-  "plus": {
-   "right": 12,
-   "bottom": 14,
-   "w": 62,
-   "h": 62
+  "recentre": {
+   "right": 10,
+   "bottom": 12
+  },
+  "shut": {
+   "plot": "N2",
+   "said": "Raise a building on the near plot of the north side first (N1), and this one opens."
   },
   "list": {
+   "plot": "NW1",
    "rows": [
     "chapel:ready",
     "treasury:ready",
@@ -151,11 +160,13 @@
    ],
    "pager": "Page 1 of 3 ›",
    "top": 389,
+   "plotY": 120,
    "all": 10
   },
   "raised": {
-   "plot": "N1",
+   "plot": "NW1",
    "site": "chapel",
+   "own": "N1",
    "before": 0,
    "after": 1
   },
@@ -185,9 +196,9 @@
   },
   "cost": {
    "fps": 31,
-   "drawMsMedian": 0.5,
-   "drawMsP90": 0.7,
-   "longestFrameGapMs": 38,
+   "drawMsMedian": 0.4,
+   "drawMsP90": 0.5,
+   "longestFrameGapMs": 35,
    "canvas": [
     720,
     1128
@@ -196,24 +207,25 @@
    "groundBytes": 14155776,
    "walkers": 16
   },
-  "plus": {
-   "right": 12,
-   "bottom": 14,
-   "w": 62,
-   "h": 62
+  "recentre": {
+   "right": 10,
+   "bottom": 12
   },
   "list": {
+   "plot": "NW2",
    "rows": [
     "smithy:ready",
     "watchtower:ready",
     "hall:ready"
    ],
    "pager": "",
-   "top": 387
+   "top": 387,
+   "plotY": 119
   },
   "raised": {
-   "plot": "SW2",
+   "plot": "NW2",
    "site": "smithy",
+   "own": "SW2",
    "before": 1,
    "after": 2
   },
@@ -236,7 +248,7 @@
   "cost": {
    "fps": 30,
    "drawMsMedian": 0.2,
-   "drawMsP90": 0.4,
+   "drawMsP90": 0.3,
    "longestFrameGapMs": 18,
    "canvas": [
     824,
@@ -246,13 +258,16 @@
    "groundBytes": 14155776,
    "walkers": 5
   },
-  "plus": {
-   "right": 12,
-   "bottom": 14,
-   "w": 62,
-   "h": 62
+  "recentre": {
+   "right": 10,
+   "bottom": 12
+  },
+  "shut": {
+   "plot": "N2",
+   "said": "Raise a building on the near plot of the north side first (N1), and this one opens."
   },
   "list": {
+   "plot": "NW1",
    "rows": [
     "chapel:ready",
     "treasury:ready",
@@ -263,18 +278,21 @@
    ],
    "pager": "Page 1 of 2 ›",
    "top": 483,
+   "plotY": 164,
    "all": 10
   },
   "raised": {
-   "plot": "N1",
+   "plot": "NW1",
    "site": "chapel",
+   "own": "N1",
    "before": 0,
    "after": 1
   },
   "upgraded": {
    "site": "chapel",
    "level": 2
-  }
+  },
+  "heroTap": true
  },
  {
   "width": 412,
@@ -297,9 +315,9 @@
   },
   "cost": {
    "fps": 31,
-   "drawMsMedian": 0.3,
+   "drawMsMedian": 0.4,
    "drawMsP90": 0.7,
-   "longestFrameGapMs": 55,
+   "longestFrameGapMs": 37,
    "canvas": [
     824,
     1386
@@ -308,24 +326,25 @@
    "groundBytes": 14155776,
    "walkers": 16
   },
-  "plus": {
-   "right": 12,
-   "bottom": 14,
-   "w": 62,
-   "h": 62
+  "recentre": {
+   "right": 10,
+   "bottom": 12
   },
   "list": {
+   "plot": "NW2",
    "rows": [
     "smithy:ready",
     "watchtower:ready",
     "hall:ready"
    ],
    "pager": "",
-   "top": 565
+   "top": 565,
+   "plotY": 205
   },
   "raised": {
-   "plot": "SW2",
+   "plot": "NW2",
    "site": "smithy",
+   "own": "SW2",
    "before": 1,
    "after": 2
   },
