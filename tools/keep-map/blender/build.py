@@ -365,7 +365,7 @@ M = {
     'slate': tiles('slate', (0.13, 0.15, 0.20), (0.10, 0.11, 0.15)),
     'tile': tiles('tile', (0.42, 0.14, 0.08), (0.33, 0.10, 0.06)),
     'thatch': noisy('thatch', (0.62, 0.50, 0.28), (0.48, 0.37, 0.18), scale=3.0, bumpy=0.4),
-    'copper': noisy('copper', (0.32, 0.58, 0.48), (0.24, 0.46, 0.38), scale=1.5, rough=0.45),
+    'copper': noisy('copper', (0.20, 0.36, 0.30), (0.15, 0.28, 0.23), scale=1.5, rough=0.45),
     'gold': flat('gold', (0.85, 0.62, 0.22), rough=0.3, metal=1.0),
     'iron': flat('iron', (0.18, 0.18, 0.2), rough=0.45, metal=0.8),
     'banner': flat('banner', (0.50, 0.03, 0.05), rough=0.6),
