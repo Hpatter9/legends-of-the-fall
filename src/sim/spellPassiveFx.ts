@@ -7,7 +7,7 @@
 import { standable, tileAt } from './board';
 import { CHARGE_MAX, mendUnit } from './abilities';
 import { apart, defOf, hurt, unitAt, wayTo, type Battle, type BattleEvent, type Unit } from './battle';
-import { AIL, bleedFor, burnFor, chillFor, cleanse, curseFor, hasAil, poisonFor, stunFor, ward, weakFor } from './ailments';
+import { AIL, bleedFor, burnFor, charmFor, chillFor, cleanse, curseFor, freezeFor, hasAil, isFrozen, poisonFor, putOut, shockFor, silenceFor, stunFor, tagged, ward, weakFor } from './ailments';
 import { raiseWall, wallAt } from './toolkit/walls';
 import { displace, moveMany } from './toolkit/move';
 import { passiveHooks, type Later, type PassiveState, type Zone } from './passiveHooks';
@@ -15,6 +15,8 @@ import {
   BASH_POWER, BULWARK_MS, EMBER_POWER, HEAL_SHARE, INFERNO_MS, INFERNO_POWER, KING, kingStrike, LANCE_POWER, LEAP_POWER,
   METEOR_MS, METEOR_POWER, PIKE_POWER, QUAKE_LOW, QUAKE_POWER, RADIANCE_MS, RADIANCE_SHARE, RALLY_MS, RALLY_MULT, SHIELD_MS, SHIELD_SHARE,
   SHOWER_GAP, SHOWER_POWER, SMITE_POWER, SPARK_POWER, SPEAR_POWER, SUNBEAM_POWER, VENOM_POWER, VIPER_POWER, type SpellId,
+  CHAIN_FALLOFF, CHAIN_POWER, CHAIN_REACH, HASTE_MS, HEX_MS, HEX_MULT, kingMight, POISON_DMG, SHATTER_POWER, SLOW_MS, SQUALL_SHARE, STORM_POWER, STRIKES,
+  THUNDER_POWER, WALLS,
 } from './spells';
 
 type At = { u: number; v: number };
@@ -38,6 +40,10 @@ export const PV = {
   rainPow: 0.5, prism: 0.6, kindledSpark: 2, overflowCap: 0.3, slowMend: 0.1, linkMs: 5000, lifeline: 0.2, venomBurst: 3, openWound: 1.25,
   woundMs: 4000, focusedLance: 3, wardMs: 6000, nova: 0.3, novaPow: 30, aura: 0.1, auraMs: 6000, blindMs: 6000, many: 1 / 3, martyr: 0.15,
   shelter: 0.2, noonMs: 5000, noonPow: 30, firstLight: 0.6, morning: 0.4, slowDawn: 0.4,
+  // (KING-FIRST 10: Ice, Storm, Thorns)
+  shell: 0.6, longCold: 8000, frozenMs: 6000, hailstone: 4, hailShield: 0.1, meltMs: 3000, waterMs: 6000, cryo: 0.6, cryoMs: 2000, comfort: 0.15,
+  handMs: 6000, tombMs: 6000, coreMs: 2000, corePow: 50, deepMs: 10000, riverMs: 8000, zeroMs: 6000, downpour: 0.25, grounded: 2.5, discharge: 35,
+  bounce: 1, slowBall: 0.6, marchMs: 6000, eye: 0.8, choke: 0.6, squeeze: 25, reckoning: 60,
 } as const;
 
 /* -------------------------------------------------------------- the helpers */
@@ -102,6 +108,8 @@ const fall = (b: Battle, at: At, ms: number, power: number, mult: number, ev: Ba
 const onTiles = (b: Battle, tiles: readonly number[]) => foes(b).filter((x) => tiles.includes(idx(b, x)));
 /** A line of tiles on the board through (u, v): its row, `half` either side, or its column. */
 const rowAt = (b: Battle, u: number, v: number, half: number): At[] => Array.from({ length: half * 2 + 1 }, (_, i) => ({ u: u - half + i, v })).filter((at) => tileAt(b.board, at.u, at.v));
+/** The 3x3 round a tile, on the board. */
+const area = (b: Battle, at: At): At[] => [-1, 0, 1].flatMap((dv) => [-1, 0, 1].map((du) => ({ u: at.u + du, v: at.v + dv }))).filter((t) => tileAt(b.board, t.u, t.v));
 const colAt = (b: Battle, u: number, v: number, half: number): At[] => Array.from({ length: half * 2 + 1 }, (_, i) => ({ u, v: v - half + i })).filter((at) => tileAt(b.board, at.u, at.v));
 
 /* -------------------------------------------------------------- may it be cast */
@@ -112,6 +120,7 @@ export function passiveCan(b: Battle, id: SpellId, n: number, u: number, v: numb
     case 'pikeWall:1': case 'pikeWall:3': return !!tileAt(b.board, u, v);
     case 'pikeWall:2': return [-1, 0, 1].some((dv) => [-1, 0, 1].some((du) => (du || dv) && free(b, { u: u + du, v: v + dv })));
     case 'firewall:1': return heroes(b).length > 0;
+    case 'icewall:1': return rowAt(b, u, v + FORWARD * 2, 1).some((t) => free(b, t) && !wallAt(b, t.u, t.v));
     case 'firewall:2': return colAt(b, u, v, 2).some((at) => standable(tileAt(b.board, at.u, at.v)) && !wallAt(b, at.u, at.v));
     case 'flameLeap:1': return heroes(b).length > 0 && foes(b).length > 0;
     case 'flameLeap:3': return heroes(b).length > 0;
@@ -770,6 +779,574 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
     case 'dawn:3':
       for (let i = 0; i < 5; i++) later(b, { at: b.t + i * 2000, what: 'dawn', pow: PV.slowDawn });
       return true;
+
+    /* ---------------------------------------------- Ice (KING-FIRST 10) */
+    case 'iceShard:1': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (x) strike(x, 10);
+      for (const y of foesIn(b, u, v)) if (y.alive) chillFor(b, y, SLOW_MS, true, true);
+      return true;
+    }
+    case 'iceShard:2': case 'iceShard:3': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (!x) return true;
+      const cold = hasAil(x, 'chill', b.t) || (x.slowUntil !== undefined && x.slowUntil > b.t);
+      strike(x, STRIKES.iceShard!.power);
+      if (!x.alive) return true;
+      if (n === 2 && cold && freezeFor(b, x, 1000, true)) x.step = undefined;
+      if (n === 3) (x.pv ??= {}).snap = true;
+      return true;
+    }
+    case 'frostArmour:1': case 'frostArmour:3':
+      for (const x of allHeroes(b).filter((y) => inArea(y, u, v))) {
+        const until = b.t + SHIELD_MS * (top ? 1.5 : 1);
+        const hp = Math.round(x.maxHp * (n === 1 ? 0.2 : 0.35) * pot);
+        x.shield = { hp, until, ...(n === 3 ? { burst: hp } : {}) };
+        if (n === 1) (x.pv ??= {}).bite = until;
+        else (x.pv ??= {}).rime = true;
+        look(ev, id, x);
+      }
+      return true;
+    case 'frostArmour:2': {
+      const x = allHeroes(b).filter((y) => inArea(y, u, v)).sort((y, z) => y.hp / y.maxHp - z.hp / z.maxHp || y.id - z.id)[0];
+      if (!x) return true;
+      const until = b.t + SHIELD_MS * (top ? 1.5 : 1);
+      x.shield = { hp: Math.round(x.maxHp * PV.shell * pot), until };
+      x.rootUntil = Math.max(x.rootUntil ?? 0, until);
+      x.step = undefined;
+      look(ev, id, x);
+      return true;
+    }
+    case 'frost:1':
+      for (const x of foesIn(b, u, v)) {
+        chillFor(b, x, PV.longCold, true, true);
+        look(ev, id, x);
+      }
+      return true;
+    case 'frost:2':
+      for (let i = 0; i < 3; i++) later(b, { at: b.t + i * 1500, what: 'pulse', u, v });
+      return true;
+    case 'frost:3':
+      pv.zones.push({ kind: 'frost', tiles: area(b, at).map((t) => idx(b, t)), until: b.t + PV.frozenMs, pow: 0, on: {}, next: b.t });
+      for (const x of foesIn(b, u, v)) if (freezeFor(b, x, 1000, true)) x.step = undefined;
+      return true;
+    case 'hail:1': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (x) for (let i = 0; i < 3; i++) later(b, { at: b.t + i * 1000, what: 'hail', to: x.id, pow: STRIKES.hail!.power * pot });
+      return true;
+    }
+    case 'hail:2': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (!x) return true;
+      strike(x, STRIKES.hail!.power * PV.hailstone, true);
+      const h = heroes(b).sort(near(x))[0];
+      if (x.alive && h) moveMany(b, h, [x], 1, 'shove', ev);
+      return true;
+    }
+    case 'hail:3':
+      for (const x of allHeroes(b).filter((y) => inArea(y, u, v))) {
+        x.shield = { hp: Math.max(x.shield?.hp ?? 0, Math.round(x.maxHp * PV.hailShield * pot)), until: b.t + SHIELD_MS };
+        look(ev, id, x);
+      }
+      return true;
+    case 'shatter:1':
+      for (const x of foesIn(b, u, v)) {
+        const frozen = isFrozen(b, x);
+        const brittle = frozen || (x.slowUntil !== undefined && x.slowUntil > b.t) || hasAil(x, 'chill', b.t);
+        strike(x, SHATTER_POWER * (brittle ? 2 : 1), true);
+        if (frozen) for (const y of foes(b).filter((z) => z !== x && apart(z, x) === 1)) strike(y, SHATTER_POWER / 2);
+      }
+      return true;
+    case 'shatter:2':
+      for (const x of foesIn(b, u, v)) {
+        (x.pv ??= {}).brittle = true;
+        look(ev, id, x);
+      }
+      return true;
+    case 'shatter:3':
+      for (const x of foes(b).filter((y) => isFrozen(b, y) || (y.slowUntil !== undefined && y.slowUntil > b.t) || hasAil(y, 'chill', b.t))) strike(x, SHATTER_POWER, true);
+      return true;
+    case 'icewall:1': {
+      const tiles = rowAt(b, u, v + FORWARD * 2, top ? 2 : 1).filter((t) => !wallAt(b, t.u, t.v));
+      const h = heroes(b)[0];
+      const fs = foes(b).filter((x) => tiles.some((t) => t.u === x.u && Math.abs(t.v - x.v) <= 1));
+      if (h && fs.length) moveMany(b, h, fs, 2, 'shove', ev);
+      for (const x of fs) look(ev, id, x);
+      raiseWall(b, KING, tiles.filter((t) => free(b, t)), 'ice', WALLS.icewall.ms, ev, {});
+      return true;
+    }
+    case 'icewall:2':
+      raiseWall(b, KING, c.wallTiles, 'wind', WALLS.icewall.ms, ev, {});
+      return true;
+    case 'icewall:3':
+      raiseWall(b, KING, c.wallTiles, 'ice', PV.meltMs, ev, {});
+      pv.zones.push({ kind: 'ice', tiles: c.wallTiles.map((t) => idx(b, t)), until: b.t + PV.meltMs + PV.waterMs, pow: 0, next: b.t + PV.meltMs });
+      return true;
+    case 'mendingFrost:1':
+      for (const x of allHeroes(b).filter((y) => inArea(y, u, v))) {
+        heal(x, PV.cryo * pot, ev);
+        stunFor(b, x, PV.cryoMs, true, 'freeze');
+        (x.pv ??= {}).statue = b.t + PV.cryoMs;
+        look(ev, id, x);
+      }
+      return true;
+    case 'mendingFrost:2':
+      for (const x of allHeroes(b).filter((y) => inArea(y, u, v))) {
+        heal(x, PV.comfort * pot, ev);
+        (x.pv ??= {}).chillHand = b.t + PV.handMs;
+        look(ev, id, x);
+      }
+      return true;
+    case 'mendingFrost:3':
+      for (let i = 1; i <= 16; i++) later(b, { at: b.t + i * 500, what: 'bloom', u, v, pow: 0.3 * pot, n: i === 16 ? 1 : 0 });
+      pv.nextId++;
+      return true;
+    case 'deepfreeze:1': case 'deepfreeze:2': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (!x) return true;
+      const ms = n === 1 ? PV.tombMs : PV.coreMs;
+      if (freezeFor(b, x, ms, true)) x.step = undefined;
+      if (n === 1) (x.pv ??= {}).statue = b.t + ms;
+      else later(b, { at: b.t + ms, what: 'core', to: x.id, pow: PV.corePow * pot });
+      look(ev, id, x);
+      return true;
+    }
+    case 'deepfreeze:3': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (!x) return true;
+      chillFor(b, x, PV.deepMs, true, false);
+      (x.pv ??= {}).frail = { until: b.t + PV.deepMs, mult: 1.15 };
+      look(ev, id, x);
+      return true;
+    }
+    case 'glacier:1': {
+      const fs = foes(b).filter((y) => y.v === v);
+      const h = heroes(b)[0];
+      for (const x of fs) {
+        chillFor(b, x, SLOW_MS, true, true);
+        look(ev, id, x);
+      }
+      if (h && fs.length) moveMany(b, h, fs, 2, 'shove', ev);
+      return true;
+    }
+    case 'glacier:2':
+      for (const x of foes(b).filter((y) => y.v === v && Math.abs(y.u - u) <= 1)) {
+        if (stunFor(b, x, 2000, true)) x.step = undefined;
+        look(ev, id, x);
+      }
+      return true;
+    case 'glacier:3': {
+      const tiles = rowAt(b, u, v, b.board.w).map((t) => idx(b, t));
+      pv.zones.push({ kind: 'ice', tiles: [...new Set(tiles)], until: b.t + PV.riverMs, pow: 0, next: b.t });
+      return true;
+    }
+    case 'absoluteZero:1':
+      for (const x of foes(b).filter((y) => apart(y, at) <= 2)) {
+        if (freezeFor(b, x, PV.zeroMs, true)) x.step = undefined;
+        look(ev, id, x);
+      }
+      return true;
+    case 'absoluteZero:2': case 'absoluteZero:3':
+      for (const x of foes(b)) {
+        if (freezeFor(b, x, n === 2 ? 1500 : 2000, true)) x.step = undefined;
+        if (n === 2) (x.pv ??= {}).frail = { until: b.t + 6000, mult: 1.5 };
+        look(ev, id, x);
+      }
+      if (n === 3) later(b, { at: b.t + 2000, what: 'toll', pow: 0.1 });
+      return true;
+    /* ---------------------------------------------- Storm (KING-FIRST 10) */
+    case 'spark:1': {
+      const x = foesIn(b, u, v).sort(near(at))[0];
+      if (!x) return true;
+      const more = foes(b).filter((y) => y !== x && apart(y, x) <= 3).sort(near(x)).slice(0, top ? 2 : 1);
+      for (const y of [x, ...more]) {
+        strike(y, STRIKES.spark!.power);
+        if (y.alive) shockFor(b, KING, y);
+      }
+      return true;
+    }
+    case 'spark:2': {
+      const x = foesIn(b, u, v).sort(near(at))[0];
+      if (!x) return true;
+      const shocked = hasAil(x, 'shock', b.t);
+      strike(x, STRIKES.spark!.power);
+      if (x.alive && shocked && stunFor(b, x, 1000, true)) x.step = undefined;
+      return true;
+    }
+    case 'spark:3': {
+      const h = heroes(b).sort(near(at))[0];
+      if (h) {
+        (h.pv ??= {}).charged = top ? 5 : 3;
+        look(ev, id, h);
+      }
+      return true;
+    }
+    case 'squall:1': {
+      const h = heroes(b).sort(near(at))[0];
+      if (h) for (let i = 1; i <= 5; i++) later(b, { at: b.t + i * 1000, what: 'squall', to: h.id, pow: SQUALL_SHARE * pot });
+      return true;
+    }
+    case 'squall:2':
+      for (const x of foesIn(b, u, v)) {
+        (x.pv ??= {}).drench = b.t + 5000;
+        look(ev, id, x);
+      }
+      for (let i = 1; i <= 5; i++) later(b, { at: b.t + i * 1000, what: 'drench' });
+      return true;
+    case 'squall:3':
+      for (const x of allHeroes(b).filter((y) => inArea(y, u, v))) {
+        heal(x, PV.downpour * pot, ev);
+        putOut(x);
+        look(ev, id, x);
+      }
+      return true;
+    case 'chain:1': case 'chain:2': case 'chain:3': {
+      const first = foesIn(b, u, v).sort(near(at));
+      if (!first.length) return true;
+      if (n === 3) {
+        const x = first[0];
+        strike(x, CHAIN_POWER * PV.grounded, true);
+        if (x.alive) {
+          shockFor(b, KING, x);
+          if (stunFor(b, x, 1000, true)) x.step = undefined;
+        }
+        return true;
+      }
+      const hit = new Set<number>();
+      const run = (start: Unit, jumps: number, power: number, fall: number) => {
+        let atU: Unit | undefined = start;
+        for (let k = 0; atU && k <= jumps; k++) {
+          hit.add(atU.id);
+          strike(atU, power);
+          if (atU.alive) shockFor(b, KING, atU);
+          power *= fall;
+          const from: Unit = atU;
+          if (k === jumps) break;
+          atU = foes(b).filter((y) => !hit.has(y.id) && apart(y, from) <= CHAIN_REACH).sort(near(from))[0];
+          if (atU) ev.push({ kind: 'arc', from: from.id, to: atU.id });
+        }
+      };
+      if (n === 1) run(first[0], 6 + (top ? 1 : 0), CHAIN_POWER * 0.75, 0.9);
+      else for (const x of first.slice(0, 2)) run(x, 1 + (top ? 1 : 0), CHAIN_POWER, CHAIN_FALLOFF);
+      return true;
+    }
+    case 'staticShock:1':
+      pv.zones.push({ kind: 'static', tiles: area(b, at).map((t) => idx(b, t)), until: b.t + 4000, pow: 0, on: {}, next: b.t });
+      for (const x of foesIn(b, u, v)) shockFor(b, KING, x);
+      return true;
+    case 'staticShock:2':
+      for (const x of foesIn(b, u, v).filter((y) => hasAil(y, 'shock', b.t))) strike(x, PV.discharge);
+      return true;
+    case 'staticShock:3':
+      for (const x of allHeroes(b).filter((y) => inArea(y, u, v))) {
+        (x.pv ??= {}).zap = b.t + 6000;
+        look(ev, id, x);
+      }
+      return true;
+    case 'thunderclap:1': {
+      const h = heroes(b).sort(near(at))[0];
+      if (!h) return true;
+      for (const x of foes(b).filter((y) => apart(y, h) <= 1)) {
+        strike(x, THUNDER_POWER);
+        if (x.alive && stunFor(b, x, 2500, true)) x.step = undefined;
+      }
+      return true;
+    }
+    case 'thunderclap:2': {
+      const fs = foes(b).filter((y) => heroes(b).some((h) => apart(h, y) <= 1));
+      for (const x of fs) strike(x, THUNDER_POWER * (0.6 + 0.2 * fs.length));
+      return true;
+    }
+    case 'thunderclap:3':
+      later(b, { at: b.t + 3000, what: 'thunder', pow: THUNDER_POWER * pot });
+      return true;
+    case 'gale:1':
+      for (const h of heroes(b).filter((y) => inArea(y, u, v))) {
+        const ahead = [2, 1].map((k) => ({ u: h.u, v: h.v + FORWARD * k })).find((t) => free(b, t));
+        if (ahead) leap(b, h, ahead, ev, id);
+        h.hasteUntil = b.t + 3000;
+        ev.push({ kind: 'haste', to: h.id, ms: 3000 });
+      }
+      return true;
+    case 'gale:2':
+      for (const x of foesIn(b, u, v)) {
+        if (stunFor(b, x, 1500, true)) x.step = undefined;
+        look(ev, id, x);
+      }
+      return true;
+    case 'gale:3': {
+      const h = heroes(b).sort(near(at))[0];
+      const fs = foesIn(b, u, v);
+      if (!h || !fs.length) return true;
+      const plans = moveMany(b, h, fs, 3, 'shove', ev);
+      for (const x of fs) look(ev, id, x);
+      plans.forEach((p, i) => {
+        const x = fs[i];
+        if (p?.slam && x?.alive && stunFor(b, x, 1500, true)) x.step = undefined;
+      });
+      return true;
+    }
+    case 'seaSpray:1': case 'seaSpray:2': case 'seaSpray:3': {
+      const hs = n === 3 ? allHeroes(b).filter((y) => y.v === v) : allHeroes(b);
+      for (const x of hs) {
+        if (n !== 1) x.shield = { hp: Math.round(x.maxHp * (n === 2 ? 0.3 : 0.4) * pot), until: b.t + SHIELD_MS };
+        if (n !== 2) {
+          const ms = n === 1 ? 6000 : 5000;
+          x.hasteUntil = b.t + ms;
+          ev.push({ kind: 'haste', to: x.id, ms });
+        }
+        look(ev, id, x);
+      }
+      if (n === 2) for (const f of foes(b).filter((y) => heroes(b).some((h) => apart(h, y) <= 1))) chillFor(b, f, 3000, true, false);
+      return true;
+    }
+    case 'ballLightning:1': {
+      const count = (col: number) => (tileAt(b.board, col, 0) ? foes(b).filter((y) => y.u === col).length : -1);
+      const next = count(u + 1) > count(u - 1) ? u + 1 : u - 1;
+      for (const x of foes(b).filter((y) => y.u === u || y.u === next).sort((y, z) => y.u - z.u || y.v - z.v || y.id - z.id)) {
+        strike(x, STRIKES.ballLightning!.power * PV.bounce);
+        if (x.alive) shockFor(b, KING, x);
+      }
+      return true;
+    }
+    case 'ballLightning:2':
+      for (let i = 0; i < 5; i++) later(b, { at: b.t + i * 1000, what: 'ball', u, v: v + FORWARD * i, pow: STRIKES.ballLightning!.power * PV.slowBall * pot });
+      return true;
+    case 'ballLightning:3': {
+      const near0 = lineOf(b);
+      const x = foes(b).filter((y) => y.u === u).sort((y, z) => near0(y) - near0(z) || y.id - z.id)[0];
+      if (!x) return true;
+      for (const y of foesIn(b, x.u, x.v)) {
+        strike(y, STRIKES.ballLightning!.power);
+        if (y.alive) shockFor(b, KING, y);
+      }
+      mark(ev, { u: x.u, v: x.v }, 300);
+      return true;
+    }
+    case 'haste:1': case 'haste:2': case 'haste:3':
+      for (const x of allHeroes(b).filter((y) => inArea(y, u, v))) {
+        if (n === 3) (x.pv ??= {}).march = b.t + PV.marchMs;
+        else {
+          const ms = n === 1 ? 3000 : HASTE_MS;
+          x.hasteUntil = b.t + ms;
+          ev.push({ kind: 'haste', to: x.id, ms });
+          if (n === 1) {
+            (x.pv ??= {}).over = b.t + ms;
+            later(b, { at: b.t + ms, what: 'tire', to: x.id });
+          } else (x.pv ??= {}).gust = b.t + ms;
+        }
+        if (top) x.charge = Math.min(CHARGE_MAX, x.charge + 20);
+        look(ev, id, x);
+      }
+      return true;
+    case 'eyeOfStorm:1':
+      for (const x of foes(b).filter((y) => apart(y, at) <= 2)) {
+        for (let i = 0; i < 2 && x.alive; i++) strike(x, STORM_POWER);
+        if (x.alive) shockFor(b, KING, x);
+      }
+      return true;
+    case 'eyeOfStorm:2':
+      for (const x of foes(b).sort(byHp).slice(0, top ? 10 : 6)) {
+        shockFor(b, KING, x);
+        if (stunFor(b, x, 2000, true)) x.step = undefined;
+        look(ev, id, x);
+      }
+      return true;
+    case 'eyeOfStorm:3': {
+      const x = foes(b).sort(byHp)[0];
+      if (x) for (let i = 0; i < 6; i++) later(b, { at: b.t + i * 1000, what: 'eye', to: x.id, pow: STORM_POWER * PV.eye * pot });
+      return true;
+    }
+    /* ---------------------------------------------- Thorns (KING-FIRST 10) */
+    case 'thornDart:1': case 'thornDart:3': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (!x) return true;
+      strike(x, STRIKES.thornDart!.power);
+      if (!x.alive) return true;
+      if (n === 1) {
+        bleedFor(b, KING, x, 0.04, 3000);
+        chillFor(b, x, 3000, true, false);
+      } else silenceFor(b, x, 4000);
+      return true;
+    }
+    case 'thornDart:2':
+      for (const x of foesIn(b, u, v).sort(near(at)).slice(0, 3)) {
+        strike(x, STRIKES.thornDart!.power / 3);
+        if (x.alive) poisonFor(b, KING, x);
+      }
+      return true;
+    case 'rosewater:1':
+      for (const x of allHeroes(b).filter((y) => inArea(y, u, v))) {
+        heal(x, 0.2 * pot, ev);
+        (x.pv ??= {}).venomHand = b.t + 6000;
+        look(ev, id, x);
+      }
+      return true;
+    case 'rosewater:2':
+      for (let i = 1; i <= 8; i++) later(b, { at: b.t + i * 1000, what: 'rose', u, v, pow: 0.05 * pot });
+      ev.push({ kind: 'terrain', u, v, what: 'thorns', ms: 1000 });
+      return true;
+    case 'rosewater:3':
+      for (const x of heroes(b).sort((y, z) => y.hp / y.maxHp - z.hp / z.maxHp || y.id - z.id).slice(0, 3)) {
+        heal(x, 0.25 * pot, ev);
+        if (top) cleanse(b, x);
+        look(ev, id, x);
+      }
+      return true;
+    case 'hex:1': case 'hex:2': case 'hex:3':
+      for (const x of foesIn(b, u, v)) {
+        if (n === 3) (x.pv ??= {}).frail = { until: b.t + HEX_MS, mult: 1.3 };
+        else {
+          if (x.weakUntil === undefined) x.power = (x.power ?? 1) * HEX_MULT;
+          x.weakUntil = b.t + HEX_MS;
+          if (n === 1) (x.pv ??= {}).folly = { until: b.t + HEX_MS, n: 0 };
+          else (x.pv ??= {}).linger = true;
+        }
+        curseFor(b, KING, x, HEX_MS);
+        if (top) chillFor(b, x, SLOW_MS, true, true);
+        look(ev, id, x);
+      }
+      return true;
+    case 'briarLash:1': {
+      const x = foes(b).filter((y) => y.v === v).sort((y, z) => Math.abs(y.u - u) - Math.abs(z.u - u) || y.id - z.id)[0];
+      if (x) {
+        strike(x, STRIKES.briarLash!.power);
+        if (x.alive && stunFor(b, x, 1500, true)) x.step = undefined;
+      }
+      return true;
+    }
+    case 'briarLash:2': case 'briarLash:3': {
+      const fs = foes(b).filter((y) => y.v === v).sort((y, z) => y.u - z.u || y.id - z.id);
+      for (const x of fs) {
+        strike(x, STRIKES.briarLash!.power * (top ? 2 : 1));
+        if (!x.alive) continue;
+        if (n === 3) bleedFor(b, KING, x, 0.04, 4000);
+        else chillFor(b, x, SLOW_MS, true, true);
+      }
+      // (Thorn Pull: each dragged a tile towards the hero nearest it)
+      if (n === 2) for (const x of fs.filter((y) => y.alive)) {
+        const h = heroes(b).sort(near(x))[0];
+        if (h) moveMany(b, h, [x], 1, 'drag', ev);
+      }
+      return true;
+    }
+    case 'poison:1':
+      for (let i = 0; i < 6; i++) b.spells.clouds.push({ u, v: v + FORWARD * i, until: b.t + (i + 1) * 1000, next: b.t + i * 1000 + 1000, ...(pot !== 1 ? { mult: pot } : {}) });
+      return true;
+    case 'poison:2':
+      b.spells.clouds.push({ u, v, until: b.t + 6000 + (top ? 3000 : 0), next: b.t + 1000, mult: pot * PV.choke });
+      for (let i = 0; i < 6; i++) later(b, { at: b.t + i * 1000, what: 'choke', u, v });
+      return true;
+    case 'poison:3':
+      for (let i = 1; i <= 6; i++) later(b, { at: b.t + i * 1000, what: 'drop', u, v, pow: pot });
+      ev.push({ kind: 'terrain', u, v, what: 'thorns', ms: 1000 });
+      return true;
+    case 'snare:1': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (x) {
+        if (stunFor(b, x, 5000, true)) x.step = undefined;
+        look(ev, id, x);
+      }
+      return true;
+    }
+    case 'snare:2':
+      pv.zones.push({ kind: 'trap', tiles: area(b, at).map((t) => idx(b, t)), until: b.t + 15000, pow: 0, on: Object.fromEntries(foesIn(b, u, v).map((x) => [x.id, idx(b, x)])) });
+      return true;
+    case 'snare:3':
+      for (const x of foesIn(b, u, v)) {
+        if (stunFor(b, x, 3000, true)) x.step = undefined;
+        look(ev, id, x);
+      }
+      for (let i = 1; i <= 3; i++) later(b, { at: b.t + i * 1000, what: 'squeeze', u, v, pow: PV.squeeze * pot });
+      return true;
+    case 'thornMantle:1':
+      for (const x of allHeroes(b).filter((y) => inArea(y, u, v))) {
+        (x.pv ??= {}).thorn = b.t + 6000;
+        look(ev, id, x);
+      }
+      return true;
+    case 'thornMantle:2': case 'thornMantle:3':
+      for (const x of allHeroes(b).filter((y) => inArea(y, u, v))) {
+        const until = b.t + SHIELD_MS * (top ? 1.5 : 1);
+        x.shield = { hp: Math.round(x.maxHp * (n === 2 ? 0.3 : 0.15) * pot), until };
+        if (n === 2) later(b, { at: until - 100, what: 'roseEnd', to: x.id });
+        else ward(b, x, until - b.t);
+        look(ev, id, x);
+      }
+      return true;
+    case 'wilt:1': case 'wilt:2': {
+      let stripped = 0;
+      for (const x of foesIn(b, u, v)) {
+        stripped += x.shield && x.shield.until > b.t ? x.shield.hp : 0;
+        x.shield = undefined;
+        strike(x, STRIKES.wilt!.power * (top ? 2 : 1));
+        if (n === 1 && x.alive) {
+          x.healMult = 0.5;
+          later(b, { at: b.t + 8000, what: 'unwither', to: x.id });
+        }
+      }
+      if (n === 2 && stripped > 0) {
+        const hs = heroes(b).sort(near(at)).slice(0, 2);
+        for (const h of hs) {
+          h.shield = { hp: Math.max(h.shield?.hp ?? 0, Math.round(stripped / hs.length)), until: b.t + SHIELD_MS };
+          look(ev, id, h);
+        }
+      }
+      return true;
+    }
+    case 'wilt:3': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (!x) return true;
+      const held = x.shield && x.shield.until > b.t ? x.shield.hp : 0;
+      x.shield = undefined;
+      strike(x, Math.max(STRIKES.wilt!.power * (top ? 2 : 1), held), true);
+      return true;
+    }
+    case 'charm:1': case 'charm:3': {
+      const x = foesIn(b, u, v).filter((y) => (y.size ?? 1) <= 1).sort(byHp)[0];
+      if (!x) return true;
+      const ms = n === 1 ? 10000 : top ? 6000 : 4000;
+      charmFor(b, x, ms);
+      look(ev, id, x);
+      if (n === 1) for (let i = 1; i <= 10; i++) later(b, { at: b.t + i * 1000, what: 'wilt', to: x.id, pow: 0.03 });
+      else later(b, { at: b.t + ms, what: 'heartbreak', to: x.id, pow: 0.25 });
+      return true;
+    }
+    case 'charm:2':
+      for (const x of foesIn(b, u, v).filter((y) => (y.size ?? 1) <= 1)) {
+        charmFor(b, x, 1500);
+        look(ev, id, x);
+      }
+      return true;
+    case 'gardensDue:1': {
+      let stacks = 0;
+      for (const x of foes(b)) {
+        const before = (x.ail ?? []).length;
+        x.ail = (x.ail ?? []).filter((a) => a.kind !== 'poison' && a.kind !== 'curse');
+        stacks += before - x.ail.length;
+        if (x.weakUntil !== undefined && x.weakUntil > b.t) {
+          stacks++;
+          x.weakUntil = b.t;
+        }
+        if (before !== x.ail.length) look(ev, id, x);
+      }
+      for (const h of allHeroes(b)) heal(h, Math.min(0.4, 0.04 * stacks) * pot, ev);
+      return true;
+    }
+    case 'gardensDue:2':
+      for (const x of foes(b).filter((y) => hasAil(y, 'poison', b.t)))
+        for (const y of foes(b).filter((z) => z !== x && apart(z, x) === 1)) {
+          look(ev, id, y);
+          poisonFor(b, KING, y);
+          poisonFor(b, KING, y);
+        }
+      return true;
+    case 'gardensDue:3': {
+      const sick = foes(b).filter((y) => hasAil(y, 'poison', b.t) || hasAil(y, 'curse', b.t) || (y.weakUntil !== undefined && y.weakUntil > b.t));
+      const x = foes(b).filter((y) => hasAil(y, 'poison', b.t)).sort(byHp)[0];
+      if (x) for (let i = 0; i < sick.length && x.alive; i++) strike(x, PV.reckoning * (top ? 1.5 : 1), true);
+      return true;
+    }
     default:
       return false;
   }
@@ -920,6 +1497,129 @@ function doLater(b: Battle, l: Later, out: BattleEvent[]): void {
         if (x.alive) burnFor(b, KING, x);
       }
       break;
+    case 'pulse':
+      for (const x of foesIn(b, l.u!, l.v!)) {
+        look(out, 'frost', x);
+        if (freezeFor(b, x, 1000, true)) x.step = undefined;
+        chillFor(b, x, SLOW_MS, true, true);
+      }
+      break;
+    case 'hail': {
+      const f = b.units.find((y) => y.id === l.to && y.alive);
+      if (!f) break;
+      for (const x of foesIn(b, f.u, f.v)) {
+        strike(x, l.pow!, false, 'hail');
+        if (x.alive) chillFor(b, x, SLOW_MS, true, true);
+      }
+      break;
+    }
+    case 'bloom': {
+      const h = allHeroes(b).filter((y) => inArea(y, l.u!, l.v!) && y.hp < y.maxHp / 2).sort((p, q) => p.hp / p.maxHp - q.hp / q.maxHp || p.id - q.id)[0];
+      if (h) {
+        heal(h, l.pow!, out);
+        look(out, 'mendingFrost', h);
+        // (it blooms once: the rest of its waits are dropped)
+        if (b.spells.pv) b.spells.pv.later = b.spells.pv.later.filter((x) => !(x.what === 'bloom' && x.u === l.u && x.v === l.v));
+      }
+      break;
+    }
+    case 'core': {
+      const f = b.units.find((y) => y.id === l.to);
+      if (!f) break;
+      for (const x of foes(b).filter((y) => y !== f && apart(y, f) <= 1)) {
+        strike(x, l.pow!, false, 'deepfreeze');
+        if (x.alive) chillFor(b, x, SLOW_MS, true, true);
+      }
+      break;
+    }
+    case 'toll':
+      for (const x of foes(b)) {
+        look(out, 'absoluteZero', x);
+        hurt(b, KING, x, Math.max(1, Math.round(x.maxHp * l.pow!)), true, false, out, 'skill');
+      }
+      break;
+    case 'squall': {
+      const h = b.units.find((y) => y.id === l.to && y.alive);
+      if (!h) break;
+      for (const x of allHeroes(b).filter((y) => apart(y, h) <= 1)) {
+        heal(x, l.pow!, out);
+        look(out, 'squall', x);
+      }
+      break;
+    }
+    case 'drench':
+      for (const x of foes(b).filter((y) => y.pv?.drench !== undefined && y.pv.drench > b.t && hasAil(y, 'shock', b.t))) if (stunFor(b, x, 500, true)) x.step = undefined;
+      break;
+    case 'thunder':
+      for (const x of foes(b).filter((y) => heroes(b).some((h) => apart(h, y) <= 1))) {
+        strike(x, l.pow!, false, 'thunderclap');
+        if (x.alive && stunFor(b, x, 1500, true)) x.step = undefined;
+      }
+      break;
+    case 'ball':
+      if (!tileAt(b.board, l.u!, l.v!)) break;
+      mark(out, { u: l.u!, v: l.v! }, 300);
+      for (const x of foes(b).filter((y) => ring(y, { u: l.u!, v: l.v! }) <= 1)) {
+        strike(x, l.pow!, false, 'ballLightning');
+        if (x.alive) shockFor(b, KING, x);
+      }
+      break;
+    case 'tire': {
+      const h = b.units.find((y) => y.id === l.to && y.alive);
+      if (h) h.slowUntil = Math.max(h.slowUntil ?? 0, b.t + 2000);
+      break;
+    }
+    case 'eye': {
+      const f = b.units.find((y) => y.id === l.to && y.alive);
+      if (f) {
+        strike(f, l.pow!, false, 'eyeOfStorm');
+        if (f.alive) shockFor(b, KING, f);
+      }
+      break;
+    }
+    case 'rose':
+      out.push({ kind: 'terrain', u: l.u!, v: l.v!, what: 'thorns', ms: 1000 });
+      for (const x of allHeroes(b).filter((y) => ring(y, { u: l.u!, v: l.v! }) <= 1)) heal(x, l.pow!, out);
+      break;
+    case 'choke':
+      for (const x of foesIn(b, l.u!, l.v!)) silenceFor(b, x, 1100);
+      break;
+    case 'drop':
+      out.push({ kind: 'terrain', u: l.u!, v: l.v!, what: 'thorns', ms: 1000 });
+      for (const x of foes(b).filter((y) => y.u === l.u && y.v === l.v)) {
+        tagged(out, 'poison', () => hurt(b, KING, x, Math.round(POISON_DMG * 5 * kingMight(b) * (l.pow ?? 1)), false, false, out, 'dot'));
+        poisonFor(b, KING, x);
+      }
+      break;
+    case 'squeeze':
+      for (const x of foesIn(b, l.u!, l.v!).filter((y) => y.stunUntil !== undefined && y.stunUntil > b.t)) strike(x, l.pow!, false, 'snare');
+      break;
+    case 'roseEnd': {
+      const h = b.units.find((y) => y.id === l.to && y.alive);
+      if (h?.shield && h.shield.hp > 0) {
+        mendUnit(h, h.shield.hp, out);
+        look(out, 'thornMantle', h);
+      }
+      break;
+    }
+    case 'unwither': {
+      const f = b.units.find((y) => y.id === l.to);
+      if (f) f.healMult = undefined;
+      break;
+    }
+    case 'wilt': {
+      const f = b.units.find((y) => y.id === l.to && y.alive);
+      if (f) hurt(b, KING, f, Math.max(1, Math.round(f.maxHp * l.pow!)), false, false, out, 'dot');
+      break;
+    }
+    case 'heartbreak': {
+      const f = b.units.find((y) => y.id === l.to && y.alive);
+      if (f) {
+        look(out, 'charm', f);
+        hurt(b, KING, f, Math.max(1, Math.round(f.maxHp * l.pow!)), true, false, out, 'skill');
+      }
+      break;
+    }
     case 'dawn': {
       const x = fallenHeroes(b).sort((p, q) => p.id - q.id)[0];
       if (x) {
@@ -942,17 +1642,18 @@ function emberLeap(b: Battle, from: Unit, out: BattleEvent[]): void {
 
 /** A zone's look, renewed each second while it lasts (a look with no wall under it fades in a moment): thorns, fire or cracked ground. */
 function zoneLook(b: Battle, z: Zone, out: BattleEvent[]): void {
-  const what = z.kind === 'hedge' ? 'thorns' : z.kind === 'burn' ? 'fire' : z.kind === 'crack' ? 'stone' : null;
+  const what = z.kind === 'hedge' ? 'thorns' : z.kind === 'burn' ? 'fire' : z.kind === 'crack' ? 'stone' : z.kind === 'ice' || z.kind === 'frost' ? 'ice' : z.kind === 'static' ? 'light' : null;
   if (!what) return;
   for (const i of z.tiles.slice(0, 12)) out.push({ kind: 'terrain', u: i % b.board.w, v: Math.floor(i / b.board.w), what, ms: 1000 });
 }
 
 function tickZone(b: Battle, z: Zone, out: BattleEvent[]): void {
-  if (z.kind === 'hedge' && z.next !== undefined && z.next <= b.t) {
+  const crossing = z.kind === 'hedge' || z.kind === 'backdraft' || z.kind === 'frost' || z.kind === 'static' || z.kind === 'trap';
+  if (crossing && z.kind !== 'backdraft' && z.kind !== 'trap' && z.next !== undefined && z.next <= b.t) {
     z.next += 1000;
     zoneLook(b, z, out);
   }
-  if (z.kind === 'hedge' || z.kind === 'backdraft') {
+  if (crossing) {
     for (const x of foes(b)) {
       const here = idx(b, x);
       const was = z.on![x.id];
@@ -962,6 +1663,18 @@ function tickZone(b: Battle, z: Zone, out: BattleEvent[]): void {
         look(out, 'pikeWall', x);
         kingStrike(b, x, z.pow, false, out);
         if (x.alive) bleedFor(b, KING, x, 0.04);
+      } else if (z.kind === 'frost') {
+        look(out, 'frost', x);
+        if (freezeFor(b, x, 1000, true)) x.step = undefined;
+      } else if (z.kind === 'static') {
+        look(out, 'staticShock', x);
+        shockFor(b, KING, x);
+      } else if (z.kind === 'trap') {
+        // (the hidden snare springs on the first foe to step in, and is spent)
+        look(out, 'snare', x);
+        if (stunFor(b, x, 3000, true)) x.step = undefined;
+        z.until = b.t;
+        return;
       } else z.count![x.id] = (z.count![x.id] ?? 0) + 1;
     }
     // (Backdraft: as the wall dies, each foe that crossed it is struck once for each crossing)
@@ -981,7 +1694,7 @@ function tickZone(b: Battle, z: Zone, out: BattleEvent[]): void {
   z.next += 1000;
   zoneLook(b, z, out);
   for (const x of onTiles(b, z.tiles)) {
-    if (z.kind === 'crack') chillFor(b, x, 1200, true, false);
+    if (z.kind === 'crack' || z.kind === 'ice') chillFor(b, x, 1200, true, false);
     else {
       look(out, 'meteor', x);
       burnFor(b, KING, x);
@@ -997,6 +1710,27 @@ passiveHooks.taken = (b, by, to, dmg, src, _splash, out) => {
   const bp = by.pv;
   // (Iron Statue: nothing reaches it)
   if (tp?.statue !== undefined && tp.statue > t) return 0;
+  // (Brittle: the next blow it takes lands three times as heavy)
+  if (tp?.brittle && src !== 'dot') {
+    tp.brittle = undefined;
+    dmg *= 3;
+  }
+  if (src === 'blow' && by.side === 'foe' && by.alive) {
+    // (Cold Snap: its next blow never lands)
+    if (bp?.snap) {
+      bp.snap = undefined;
+      out.push({ kind: 'dodge', to: to.id });
+      return 0;
+    }
+    // (Folly: every third blow of a hexed foe strikes its nearest fellow instead)
+    if (bp?.folly && bp.folly.until > t && to.side === 'hero' && ++bp.folly.n % 3 === 0) {
+      const fellow = foes(b).filter((x) => x !== by).sort(near(by))[0];
+      if (fellow) {
+        hurt(b, by, fellow, dmg, false, true, out, 'skill');
+        return 0;
+      }
+    }
+  }
   // (a foe's blow missing: Smoke and Blinding Radiance on the striker, Mirage Haze on the struck)
   if (src === 'blow' && by.side === 'foe' && to.side === 'hero') {
     if (bp?.daze && bp.daze.until > t && ++bp.daze.n % bp.daze.every === 0) {
@@ -1019,6 +1753,15 @@ passiveHooks.taken = (b, by, to, dmg, src, _splash, out) => {
   if (by.side === 'hero' && to.side === 'foe') {
     if (bp?.defy !== undefined && bp.defy > t && by.hp <= 1) dmg *= 2;
     if (src === 'blow' && bp?.cauter !== undefined && bp.cauter > t) burnFor(b, by, to);
+    if (src === 'blow' && bp) {
+      if (bp.chillHand !== undefined && bp.chillHand > t) chillFor(b, to, 2000, true, false, by);
+      if (bp.venomHand !== undefined && bp.venomHand > t) poisonFor(b, by, to);
+      if (bp.charged) {
+        bp.charged--;
+        shockFor(b, by, to);
+      }
+      if (bp.gust !== undefined && bp.gust > t && to.alive) moveMany(b, by, [to], 1, 'shove', out);
+    }
     const f = tp?.frail;
     if (f && f.until > t && (!f.burning || hasAil(to, 'burn', t))) dmg *= f.mult;
   }
@@ -1026,6 +1769,12 @@ passiveHooks.taken = (b, by, to, dmg, src, _splash, out) => {
     if (tp?.trail !== undefined && tp.trail > t) dmg *= PV.trailCut;
     // (Scorching Haze: the striker burns)
     if (src === 'blow' && tp?.scorch !== undefined && tp.scorch > t && by.side === 'foe' && by.alive) burnFor(b, KING, by);
+    // (Biting Frost, Static Ward, Venom Mantle: the striker chilled, shocked or poisoned)
+    if (src === 'blow' && tp && by.side === 'foe' && by.alive) {
+      if (tp.bite !== undefined && tp.bite > t) chillFor(b, by, 2000, true, false);
+      if (tp.zap !== undefined && tp.zap > t) shockFor(b, to, by);
+      if (tp.thorn !== undefined && tp.thorn > t) poisonFor(b, to, by);
+    }
     // (Shared Burden and Lifeline: the blow spread over every hero, or over the linked ones)
     const linked = tp?.burden !== undefined && tp.burden > t ? allHeroes(b) : tp?.link && tp.link.until > t ? allHeroes(b).filter((x) => x.pv?.link?.id === tp.link!.id && x.pv.link.until > t) : null;
     if (linked && linked.length > 1) {
@@ -1057,6 +1806,15 @@ passiveHooks.pool = (b, to, dmg) => {
 };
 
 passiveHooks.broke = (b, to, held, out) => {
+  // (Rime Burst: the foes beside it freeze)
+  if (to.pv?.rime) {
+    to.pv.rime = undefined;
+    for (const x of foes(b).filter((y) => apart(y, to) === 1)) {
+      look(out, 'frostArmour', x);
+      if (freezeFor(b, x, 1500, true)) x.step = undefined;
+    }
+    return;
+  }
   for (const x of foes(b).filter((y) => apart(y, to) === 1)) {
     look(out, 'shield', x);
     hurt(b, KING, x, Math.max(1, Math.round(held * 0.6)), false, true, out, 'skill');
@@ -1093,6 +1851,17 @@ passiveHooks.fell = (b, by, to, out) => {
       }
     }
     if (p?.martyr) for (const h of allHeroes(b)) heal(h, PV.martyr, out);
+    // (Lingering Hex: the hex passes to the foe nearest it)
+    if (p?.linger) {
+      const y = foes(b).filter((x) => x !== to).sort(near(to))[0];
+      if (y) {
+        if (y.weakUntil === undefined) y.power = (y.power ?? 1) * HEX_MULT;
+        y.weakUntil = b.t + HEX_MS;
+        (y.pv ??= {}).linger = true;
+        curseFor(b, KING, y, HEX_MS);
+        look(out, 'hex', y);
+      }
+    }
     if (p?.shed !== undefined && p.shed >= b.t) b.spells.mana = Math.min(10, b.spells.mana + PV.chargeBack - 1);
     // (Rolling Rally: a hero's killing blow takes the rally on)
     if (pv?.rolling && pv.rolling.until > b.t && by.side === 'hero' && by.id !== 0 && by.alive && by.id !== pv.rolling.to) {

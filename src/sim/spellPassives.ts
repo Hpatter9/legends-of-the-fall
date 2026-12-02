@@ -170,8 +170,160 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Morning Star', 'No one rises; every hero heals 40% and can take no ailment for 6s'],
     ['Slow Dawn', 'Over 10s a fallen hero rises every 2s, with 40%'],
   ],
+  // (KING-FIRST 10: Ice, the Frost Witch)
+  iceShard: [
+    ['Splinter', 'Shatters on its foe, chilling every foe in the 3x3, its own blow a nick'],
+    ['Frostbite', 'No chill; a foe already chilled is frozen for 1s'],
+    ['Cold Snap', "No chill; the foe's next blow is frozen mid-swing and never lands"],
+  ],
+  frostArmour: [
+    ['Biting Frost', '20%, and the foes that strike it are chilled'],
+    ['Ice Shell', 'One hero, 60%, and it cannot move while the shell holds'],
+    ['Rime Burst', 'When it breaks, the foes beside the hero freeze for 1.5s'],
+  ],
+  frost: [
+    ['Long Cold', 'No freeze; the slow lasts 8s'],
+    ['Frost Pulse', 'Frozen 1s, three times over 4s'],
+    ['Frozen Ground', 'The 3x3 stays frozen for 6s: a foe stepping in is frozen for 1s'],
+  ],
+  hail: [
+    ['Drifting Hail', 'The hail follows the sturdiest foe in the 3x3 for 3s'],
+    ['Hailstone', 'One stone on the sturdiest foe, heavy, knocking it a tile back'],
+    ['Hail Shield', 'Falls on your heroes instead: no harm, a shield of ice worth 10% each'],
+  ],
+  shatter: [
+    ['Splinters', 'On a frozen foe it bursts, striking the foes round it too'],
+    ['Brittle', "No blow; each foe's next blow taken is three times as heavy"],
+    ['Shatter Field', 'Every chilled or frozen foe on the field, wherever it stands, at half'],
+  ],
+  icewall: [
+    ['Sliding Wall', 'Rises two rows nearer the foes, pushing them back'],
+    ['Mirror Ice', 'A wall of mirrored air: shots that hit it fly back at their shooter'],
+    ['Melt', 'Lasts 3s, then melts to icy water that slows foes on it for 6s'],
+  ],
+  mendingFrost: [
+    ['Cryo Sleep', "60%, but the heroes are frozen for 2s (and can't be hurt)"],
+    ['Cold Comfort', "15%, and the heroes' blows chill for 6s"],
+    ['Ice Bloom', 'Waits under the 3x3 for 8s and heals the first hero there to drop below half'],
+  ],
+  deepfreeze: [
+    ['Ice Tomb', 'Frozen 6s and cannot be hurt: taken out of the fight'],
+    ['Cold Core', 'Frozen 2s; when it thaws it bursts, striking and chilling the foes round it'],
+    ['Deep Chill', 'No freeze; half speed for 10s and 15% more harm taken'],
+  ],
+  glacier: [
+    ['Ice Slide', 'Foes on the row slide two tiles back towards their side'],
+    ['Crevasse', "The row's middle three tiles crack: foes on them are held 2s"],
+    ['Frozen River', 'The row stays icy for 8s, chilling whatever steps on it'],
+  ],
+  absoluteZero: [
+    ['Zero Point', 'Only foes within two tiles of the tile, frozen 6s'],
+    ['Hard Freeze', 'Frozen 1.5s, and the frozen take 50% more for 6s'],
+    ["Winter's Toll", 'Frozen 2s; each foe as it thaws takes a blow worth a tenth of its health'],
+  ],
+  // (KING-FIRST 10: Storm, the Storm Corsair)
+  spark: [
+    ['Arc', 'Leaps to a second foe'],
+    ['Overcharge', 'No shock; a foe already shocked is stunned 1s'],
+    ['Static Charge', 'Shocks your hero nearest the tile: its next three blows shock what they strike'],
+  ],
+  squall: [
+    ['Moving Squall', 'The rain goes with the hero nearest the tile'],
+    ['Drench', 'Falls on foes: a shocked foe in it is stunned for a moment each second'],
+    ['Downpour', '25% at once, putting out burns'],
+  ],
+  chain: [
+    ['Long Chain', 'Leaps to six more, fading more gently, its first strike lighter'],
+    ['Forked', 'Strikes two foes at once, each leaping to one more'],
+    ['Grounded', 'No leap; the first foe takes it all and is stunned 1s'],
+  ],
+  staticShock: [
+    ['Static Field', 'The 3x3 stays charged for 4s, shocking foes that enter'],
+    ['Discharge', 'No shock; foes in the 3x3 already shocked take a blow each'],
+    ['Static Ward', 'Charges your heroes in the 3x3: foes that strike them are shocked'],
+  ],
+  thunderclap: [
+    ['Thunder Step', 'Only the foes beside the hero nearest the tile, stunned 2.5s'],
+    ['Rolling Thunder', 'No stun; a blow that grows with every foe beside your heroes'],
+    ['Delayed Thunder', '3s later, stunning 1.5s whatever stands beside a hero then'],
+  ],
+  gale: [
+    ['Tailwind', 'Carries your heroes in the 3x3 two tiles towards the foes, hasted'],
+    ['Whirlwind', 'The foes in the 3x3 spin in place, unable to act for 1.5s'],
+    ['Breaker', 'Throws three tiles; a foe thrown into a wall, an edge or another is stunned 1.5s'],
+  ],
+  seaSpray: [
+    ['Riptide', 'No shield; hasted 6s'],
+    ['Salt Spray', '30%, no haste, and foes beside the heroes are slowed'],
+    ['Spray Line', 'Only heroes on the tapped row, but 40% and hasted 5s'],
+  ],
+  ballLightning: [
+    ['Bouncing Ball', 'Rebounds from the far edge up the busier column beside it'],
+    ['Slow Ball', 'Rolls a tile a second towards the foes, striking everything beside it each second'],
+    ['Ball Burst', 'Stops at the first foe and bursts, shocking the 3x3'],
+  ],
+  haste: [
+    ['Overdrive', 'Twice as fast for 3s, then slowed 2s'],
+    ['Wind at Their Backs', "Hasted heroes' blows throw their foes a tile back"],
+    ['Quick March', 'Movement only, two and a half times as fast, for 6s'],
+  ],
+  eyeOfStorm: [
+    ['Eye Centred', 'Only the foes within two tiles of the tile, each struck twice'],
+    ['Storm Cage', 'No harm; the six are shocked and held in place 2s'],
+    ['The Eye Follows', 'A storm cloud follows the sturdiest foe for 6s, striking it each second'],
+  ],
+  // (KING-FIRST 10: Thorns, the Rose Duchess)
+  thornDart: [
+    ['Barbed Dart', 'No poison; the foe bleeds and is slowed 3s'],
+    ['Scatter Darts', 'Three darts at the three nearest foes in the 3x3, each a light poison'],
+    ['Silencing Dart', 'No poison; the foe cannot use its skills for 4s'],
+  ],
+  rosewater: [
+    ['Thorned Rose', "20%, and the healed heroes' blows poison for 6s"],
+    ['Rose Bloom', 'A rose grows on the tile for 8s: heroes beside it regain 5% a second'],
+    ['Petal Drift', 'The three most wounded heroes on the field, wherever they stand, 25%'],
+  ],
+  hex: [
+    ['Folly', "A hexed foe's blow strikes its nearest fellow a third of the time"],
+    ['Lingering Hex', 'When a hexed foe falls, the hex passes to the foe nearest it'],
+    ['Frailty', 'Foes take 30% more instead of striking weaker'],
+  ],
+  briarLash: [
+    ['Binding Lash', 'Holds the first foe in the row 1.5s instead'],
+    ['Thorn Pull', 'Pulls the foes in the row a tile towards your heroes'],
+    ['Bleeding Lash', 'No chill; the foes struck bleed 4s'],
+  ],
+  poison: [
+    ['Drifting Cloud', "Drifts a tile towards the foes' side each second"],
+    ['Choking Cloud', 'A lighter poison, and foes in it cannot use their skills'],
+    ['Concentrate', 'One tile, five times the poison'],
+  ],
+  snare: [
+    ['Root', 'Only the sturdiest foe, held 5s'],
+    ['Hidden Trap', 'Lies hidden on the 3x3 for 15s and springs on the first foe to step in, holding it 3s'],
+    ['Constrict', 'Held 3s and squeezed: a blow each second'],
+  ],
+  thornMantle: [
+    ['Venom Mantle', 'No shield; foes that strike these heroes are poisoned'],
+    ['Rose Mantle', 'Whatever is left of the shield when it ends heals the hero'],
+    ['Rooted Mantle', '15%, and the heroes can take no ailment while it lasts'],
+  ],
+  wilt: [
+    ['Withering', "Also halves the foes' healing for 8s"],
+    ['Stolen Bloom', 'The shields stripped go to your nearest heroes'],
+    ['Wilt the Proud', 'Only the sturdiest foe, the blow as heavy as its shield was (at least the usual)'],
+  ],
+  charm: [
+    ['Lasting Charm', '10s, but the charmed foe wilts a little each second'],
+    ['Charm the Crowd', 'Every foe in the 3x3, charmed 1.5s'],
+    ['Heartbreak', 'When the charm ends, the foe takes a blow worth a quarter of its health'],
+  ],
+  gardensDue: [
+    ['Harvest', 'Every poison and hex ends, healing your heroes by what they would have done'],
+    ['Seeded Due', 'No blow; every poisoned foe spreads its poison to the foes beside it'],
+    ['Reckoning', 'Only the sturdiest poisoned foe, struck once for each poisoned or hexed foe on the field'],
+  ],
 };
-
 /** The schools whose passives are built (a school at a time). */
 export const PASSIVE_SCHOOLS: readonly SchoolId[] = SCHOOL_IDS.filter((id) => SCHOOLS[id].spells.every((s) => SPELL_PASSIVES[s]));
 

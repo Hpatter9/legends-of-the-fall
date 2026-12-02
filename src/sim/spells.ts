@@ -329,7 +329,7 @@ export const isHasted = (b: Battle, x: Unit) => x.hasteUntil !== undefined && x.
 /** Whether a fighter is slowed (Frost Nova) now. */
 export const isSlowed = (b: Battle, x: Unit) => x.slowUntil !== undefined && x.slowUntil > b.t;
 /** How much faster a fighter acts now (1 when neither hasted nor slowed): it moves and swings at this speed. */
-export const speedOf = (b: Battle, x: Unit) => (isHasted(b, x) ? HASTE_MULT : 1) * (isSlowed(b, x) ? SLOW_MULT : 1) * (x.side === 'hero' ? (b.traits?.speed ?? 1) * relicSpeed(b, x) : (b.foeSpeed ?? 1) * relicFoeSlow(b, x)) * (b.twist?.pace ?? 1) * (b.perk ? perkSpeed(b, x) : 1);
+export const speedOf = (b: Battle, x: Unit) => (isHasted(b, x) ? (x.pv?.over !== undefined && x.pv.over > b.t ? 2 : HASTE_MULT) : 1) * (isSlowed(b, x) ? SLOW_MULT : 1) * (x.side === 'hero' ? (b.traits?.speed ?? 1) * relicSpeed(b, x) : (b.foeSpeed ?? 1) * relicFoeSlow(b, x)) * (b.twist?.pace ?? 1) * (b.perk ? perkSpeed(b, x) : 1);
 
 /** Mana that comes in over the top of the bar is kept, up to this much more (KING-SPELLS batch 1): it waits behind the bar and pours back in as
  *  soon as a cast makes room, so a king who waits for the right moment loses nothing. */
