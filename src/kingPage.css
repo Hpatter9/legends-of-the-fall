@@ -62,8 +62,11 @@
 .kgPlate .kgPoints { position: absolute; left: 30.4%; top: 40%; width: 10.6%; height: 28%; min-width: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; font-size: clamp(11px, 3.4vw, 14px); }
 .kgPlate .kgPoints.kgHas { box-shadow: 0 0 12px #ffd98a88; }
 .kgPlate .kgWords { position: absolute; left: 43%; right: 6.5%; top: 17%; bottom: 20%; gap: 0; }
-.kgPlate .kgName { font-size: clamp(11px, 3.3vw, 14px); }
-.kgPlate .kgLevel { font-size: clamp(10px, 2.9vw, 12px); }
+.kgPlate .kgName { position: absolute; left: 0; right: 0; top: 23%; font-size: clamp(10px, 2.85vw, 12px); line-height: 1.1; }
+/* (the owner's fix: the title sat on the plate's top border; it sits inside the blue panel now, sized to the screen so the longest
+   ("Gilded Necromancer · School of Death") fits on its one line, and the level's line is written on the XP trough itself to make the room) */
+.kgPlate .kgLevel { position: absolute; left: 4%; right: 4%; top: 58%; height: 16%; z-index: 1; display: flex; align-items: center; justify-content: center;
+  font-size: clamp(9px, 2.6vw, 11px); color: #fff3d6; text-shadow: 0 1px 2px #000, 0 0 3px #000; white-space: nowrap; }
 .kgPlate .kgBar { position: absolute; left: 0.6%; right: 0.6%; top: 58%; height: 16%; border: 0; border-radius: 8px; background: transparent; }
 .kgTreeWrap { background: linear-gradient(#0b0f0cd0, #0b0f0cd8), var(--kg-band) left top / auto 100% repeat-x, #0f140f; }
 .kgFrame { position: absolute; z-index: 1; pointer-events: none; background: var(--kg-frames) no-repeat; background-size: 400% 500%; }
@@ -79,5 +82,6 @@
 /* (a short phone: the plate a little narrower and the well a little shorter, so the page still fits without scrolling up and down) */
 @media (max-height: 800px) {
   .kgPlate { width: 86%; margin: 0 auto; }
+  .kgPlate .kgSchoolOf { display: none; }
   .kgWell.omWell { min-height: 116px; }
 }

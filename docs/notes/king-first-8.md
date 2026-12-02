@@ -32,7 +32,9 @@ crown's top, at 160 pixels on a dark backdrop (`src/art/rulers/<id>-head.webp`, 
 badge the face fills the whole round button (42 pixels; it was drawn at 22 by the camp's rule for a button's icon) inside a dark rim, and on
 the plate it fills the arched window. `node tools/king-first/faces.mjs` shoots both for all ten rulers at 393 x 852 (the two sold in the
 Shop as if bought) and checks the face fills the badge; the sheet is `docs/samples/king-first-8/faces-393.webp`. (The first cut, from the
-pixel sheets, was too small and off to the side.)
+pixel sheets, was too small and off to the side.) The plate's title sits inside its blue panel (it sat on the top border), sized to the
+screen so the longest, "Gilded Necromancer · School of Death", fits its one line (a short phone's narrower plate drops "School of"),
+and the level's line is written on the XP trough; the badge's points chip sits out on the rim, clear of the face.
 
 ## The king's moments (`src/kingMomentRules.ts`, `src/kingMoment.ts`)
 
