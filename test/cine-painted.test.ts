@@ -3,6 +3,7 @@
 // its first boss) and to every film a player can meet.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readdirSync } from 'node:fs';
 import { SCENES, SCENE_ORDER, type Scene } from '../src/sim/sceneScripts';
 import { CHAINS } from '../src/sim/eidolonChainData';
 import { questBattleById } from '../src/sim/questBattles';
@@ -90,35 +91,51 @@ test('the camera glides gently over a panel, and holds still with reduced motion
   assert.ok(Math.abs(kenAt(snap, 'snapZoom', 0.5, 4).s - snap.to.s) < 1e-9);
 });
 
-/** The paintings as they stand: every hero, herald, giver, Eidolon and Duchess painted; no foe and no ruler yet. */
-const today = (k: string): boolean => !k.startsWith('foe:') && k !== 'king';
+/** The paintings before the foes' and rulers' landed (0.641): every hero, herald, giver, Eidolon and Duchess painted, no foe, no ruler. */
+const withoutFoes = (k: string): boolean => !k.startsWith('foe:') && k !== 'king';
+/** The paintings as they stand, read from the files `paintedArt.ts` imports (CINE-WIRE: every foe in `src/art/cine/`, the ten rulers). */
+const onDisk = (k: string): boolean => {
+  const [kind, id] = k.split(':');
+  if (kind === 'foe') return existsSync(`src/art/cine/foe-${id}.webp`);
+  if (kind === 'king') return readdirSync('src/art/cine').filter((f) => f.startsWith('ruler-')).length >= 10;
+  if (kind === 'hero') return existsSync(`src/art/heroes/${id}-portrait.webp`);
+  if (kind === 'awake') return existsSync(`src/art/heroes/awakened-${id}.webp`);
+  return true;
+};
 
-test('a film plays painted only when every figure in it has its painting; the pilot waits for its four', () => {
+test('a film plays painted only when every figure in it has its painting (the pilot waited for its foes until they were painted)', () => {
   const pilot = ['intro:orcs', 'boss:orcs'].map((id) => direct(SCENES[id]));
   for (const s of pilot) {
     const cast = castOf(s, players);
-    assert.equal(playsPainted(s, cast, today), false, `${s.id} plays pixel until its foes are painted`);
+    assert.equal(playsPainted(s, cast, withoutFoes), false, `${s.id} plays pixel without its foes' paintings`);
     assert.equal(playsPainted(s, cast, () => true), true, `${s.id} switches by itself once they are`);
   }
-  assert.deepEqual(figuresOf(pilot[0], castOf(pilot[0], players)).filter((k) => !today(k)).sort(), ['foe:orcGrunt', 'foe:orcWarlord']);
-  // (a kindred pair's tale: two heroes, so painted today; the opening waits for the ruler and the warlord)
+  assert.deepEqual(figuresOf(pilot[0], castOf(pilot[0], players)).filter((k) => !withoutFoes(k)).sort(), ['foe:orcGrunt', 'foe:orcWarlord']);
+  // (a kindred pair's tale: two heroes, painted even then; the opening needed the ruler and the warlord)
   const bond = direct(SCENES['bond:knight|peasant:1']);
-  assert.equal(playsPainted(bond, castOf(bond, players), today), true);
+  assert.equal(playsPainted(bond, castOf(bond, players), withoutFoes), true);
   const opening = direct(SCENES.opening);
-  assert.equal(playsPainted(opening, castOf(opening, players), today), false);
+  assert.equal(playsPainted(opening, castOf(opening, players), withoutFoes), false);
+  // (CINE-WIRE: with the paintings as they stand, the pilot and the opening play painted)
+  for (const s of [...pilot, opening]) assert.equal(playsPainted(s, castOf(s, players), onDisk), true, `${s.id} plays painted now`);
   // (a land without a painting does not hold a film back: only figures count)
   assert.ok(figuresOf(bond, castOf(bond, players)).every((k) => /^(hero|awake|herald|giver|eidolon):|^duchess$/.test(k)));
 });
 
-test('today 296 of the 340 films a player can meet play painted', () => {
+test('every one of the 340 films a player can meet plays painted (296 did before the foes and rulers were painted)', () => {
   const hidden = new Set(['calOpen', 'calBoss', 'calVictory', 'calAct', 'spire']);
   const met = SCENE_ORDER.map((id) => SCENES[id]).filter((s) => !s.calamity && !hidden.has(s.moment.kind));
   const painted = met.filter((s) => {
     const d = direct(s);
-    return playsPainted(d, castOf(d, players), today);
+    return playsPainted(d, castOf(d, players), onDisk);
+  });
+  const before = met.filter((s) => {
+    const d = direct(s);
+    return playsPainted(d, castOf(d, players), withoutFoes);
   });
   assert.equal(met.length, 340);
-  assert.equal(painted.length, 296);
+  assert.equal(before.length, 296);
+  assert.equal(painted.length, 340);
 });
 
 /* ------------------------------------------------------------ CINE-BACKDROPS: a film set in a painted place */
@@ -143,14 +160,23 @@ test('a film set in a painted place shows that painting behind every panel; the 
   }
   assert.deepEqual([...new Set(placed.slice(0, 6).map((s) => s.place))], ['sanctum']);
   assert.deepEqual([...new Set(placed.slice(6).map((s) => s.place))], ['throneHall']);
-  // (today: the six prologues and the two films after a court fight play painted, so show their place; the two before wait for their foes)
+  // (all ten play painted with the foes painted; before them the two court films before a fight waited for their foes)
   const showing = placed.filter((s) => {
     const d = direct(s);
-    return playsPainted(d, castOf(d, players), today);
+    return playsPainted(d, castOf(d, players), onDisk);
   });
-  assert.equal(showing.length, 8);
+  assert.equal(showing.length, 10);
+  assert.equal(placed.filter((s) => playsPainted(direct(s), castOf(direct(s), players), withoutFoes)).length, 8);
   // (a film with no place, or one not painted, is on its land)
   const bond = direct(SCENES['bond:knight|peasant:1']);
   assert.equal(panelOf(bond, 0, 0, castOf(bond, players)).land, 'plains');
   assert.equal(panelOf({ ...bond, place: 'nowhere' }, 0, 0, castOf(bond, players)).land, 'plains');
+});
+
+test('the opening opens on the Last Keep’s title panel, then its land', () => {
+  const s = direct(SCENES.opening);
+  const cast = castOf(s, players);
+  assert.equal(panelOf(s, 0, 0, cast).land, 'place:lastKeep');
+  assert.equal(panelOf(s, 1, 0, cast).land, 'highlands');
+  assert.ok(PAINTED_PLACES.includes('lastKeep'));
 });
