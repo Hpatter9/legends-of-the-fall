@@ -1,4 +1,5 @@
 import { kingCastList, kingFxOf } from './sim/kingTree';
+import { passivesOf } from './sim/spellPassives';
 import { mythicFits, MYTHIC_LIMIT_WORDS } from './sim/mythicRules';
 // The Last Stand's page (`docs/notes/last-stand.md`): the big field drawn as one baked picture with the fighters on it, the camera
 // (the player's own: it starts on the king, a finger pans it and two pinch it, in whole-number steps of pixels, and it goes back
@@ -445,7 +446,7 @@ export class StandView {
     // (KING-SPELLS batch 2: the ruler's Decree, once a run: the Last Stand is one long fight)
     armDecree(s.b, schoolOf(settings().ruler).decree);
     // (KING-FIRST 3b: the king's tree)
-    s.b.spells.kingFx = kingFxOf(this.host.meta(), settings().ruler);
+    s.b.spells.kingFx = { ...kingFxOf(this.host.meta(), settings().ruler), pass: passivesOf(this.host.meta(), settings().ruler) };
     s.b.spells.mana += s.b.spells.kingFx.mods.start;
     this.music(s.run.seed);
     this.picked = null;

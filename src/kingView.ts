@@ -5,6 +5,7 @@
 //
 // The rules are `src/sim/kingTree.ts`; this file only draws them and calls them.
 
+import { chosenPassive, choosePassive, passiveBlock as spellPassiveBlock, SPELL_PASSIVES, type PassiveN } from './sim/spellPassives';
 import { nodeFrame, useKingFrames } from './kingFrames';
 import { menuNote, menuSection, menuWell } from './ornateMenu';
 import { spellIconHtml } from './spellIcons';
@@ -207,6 +208,29 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     return b;
   }
 
+  /** KING-FIRST 9: a spell's three passives: each its name and line, and chosen, open to choose, or what it still asks. A tap chooses one;
+   *  a tap on the chosen one sets the spell back to none. Free, at any time out of a fight. */
+  function passiveRow(m: Meta, school: string, id: SpellId, learnt: boolean): HTMLElement {
+    const box = el('div', 'kgPassBox');
+    const chosen = chosenPassive(m, school, id);
+    box.append(el('p', 'kgPassHead', learnt ? (chosen ? 'Passive · tap the chosen one to set it aside' : 'Passive · choose one') : 'Passives · learn the spell first'));
+    const row = el('div', 'kgPassRow');
+    SPELL_PASSIVES[id]!.forEach(([name, text], i) => {
+      const n = (i + 1) as PassiveN;
+      const why = spellPassiveBlock(m, id, n);
+      const on = chosen === n;
+      const b = el('button', `kgPass${on ? ' kgPassOn' : why ? ' kgPassShut' : ''}`);
+      b.dataset.n = String(n);
+      b.append(el('b', 'kgPassName', name), el('span', 'kgPassText', text), el('small', 'kgPassState', on ? 'Chosen' : why ?? (learnt ? 'Tap to choose' : 'Open')));
+      b.disabled = !learnt || (!!why && !on);
+      b.setAttribute('aria-label', `${name}: ${text}. ${on ? 'Chosen' : why ?? 'Open'}`);
+      b.addEventListener('click', () => act(() => choosePassive(host.meta(), school, id, on ? 0 : n)));
+      row.append(b);
+    });
+    box.append(row);
+    return box;
+  }
+
   function drawWell(m: Meta): void {
     const s = school();
     well.replaceChildren();
@@ -215,6 +239,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
       return;
     }
     const acts = el('div', 'kgActs');
+    let extra: HTMLElement | null = null;
     if ('spell' in picked) {
       const id = picked.spell;
       const sp = SPELLS[id];
@@ -242,6 +267,8 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
         const cost = refundCost(m);
         acts.append(button(cost ? `Point back · ${cost} crowns` : 'Point back', m.crowns < cost ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { spell: id })));
       }
+      // (KING-FIRST 9: the spell's three passives side by side, one chosen; each opened by the king's level and the spell's casts)
+      if (SPELL_PASSIVES[id]) extra = passiveRow(m, s.id, id, !!node);
     } else if ('passive' in picked) {
       const pid = picked.passive;
       const p = PASSIVES[s.id]!.find((x) => x.id === pid)!;
@@ -260,6 +287,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
       else acts.append(button('Take · 1 point', keyBlock(m, s.id, kid), () => takeKey(host.meta(), s.id, kid), true));
     }
     well.append(acts);
+    if (extra) well.append(extra);
   }
 
   function drawFoot(m: Meta): void {

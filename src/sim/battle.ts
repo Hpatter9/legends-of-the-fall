@@ -1,4 +1,5 @@
 import { LAND_TERRAIN, layLandTerrain } from './landTerrain';
+import { passiveHooks, type UnitPv } from './passiveHooks';
 import { isMythic } from './mythicRules';
 import { mythicBlow, mythicDamage, mythicSpare, mythicWound, tickMythics, type MythicState } from './mythicCombat';
 // One fight, King God Castle style: the heroes are placed on the near rows while the foes wait on the far ones, then
@@ -153,7 +154,7 @@ export interface Unit {
   bondGuard?: number;
   bondFury?: number;
   /** Soaks this much damage until then (the king's Shield). */
-  shield?: { hp: number; until: number };
+  shield?: { hp: number; until: number; burst?: number };
   /** Stunned, held or frozen until then (only the look reads it; `busyUntil` is what holds the fighter). */
   stunUntil?: number;
   /** LIVING-FIELDS (`fieldTraps.ts`): a snare holds its feet until then (it takes no step; it still strikes what is in reach). */
@@ -222,6 +223,10 @@ export interface Unit {
   hideUntil?: number;
   /** KING-FIRST: Unbroken: no blow takes this hero below 1 health until then. */
   undyingUntil?: number;
+  /** KING-FIRST 9: what a spell passive left on it (`passiveHooks.ts`). */
+  pv?: UnitPv;
+  /** KING-FIRST 9: a rally's own multiplier, when a passive's is not the usual (`RALLY_MULT`). */
+  rallyMult?: number;
   /** TEN-LIVES: a hero a life has just raised takes no hurt until this time (`lives.ts`). */
   safeUntil?: number;
   /** TEN-LIVES: how many times a life has raised this hero in this fight (it fell each time, for the tallies and a flawless wave). */
@@ -1267,6 +1272,11 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   if (b.duel?.soften && by !== to) dmg = Math.max(1, Math.round(dmg / b.duel.soften));
   // (TRAIT-PERKS: what the perks of the striker's side and the struck's side make of it)
   if (b.perk) dmg = perkDamage(b, by, to, dmg, src, splash);
+  // (KING-FIRST 9: a spell passive on the striker or the struck: a miss, a block, a statue, harm shared or spread, a blow made harder)
+  if (b.spells.pv && passiveHooks.taken && by !== to) {
+    dmg = passiveHooks.taken(b, by, to, dmg, src, splash, out);
+    if (dmg <= 0) return false;
+  }
   // (an aura's guard takes its share off, RPG-SPELLS)
   if (to.auraGuard && to.auraGuard.until > b.t) dmg = Math.max(1, Math.round(dmg * (1 - to.auraGuard.share)));
   // (a formation takes splash differently, a skirmisher less, a square packed together more, and a skirmisher the foes' skills less, `formations.ts`)
@@ -1277,12 +1287,22 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   if (to.shield) {
     if (to.shield.until <= b.t) to.shield = undefined;
     else {
-      const soaked = Math.min(dmg, to.shield.hp);
-      to.shield.hp -= soaked;
+      const sh = to.shield;
+      const soaked = Math.min(dmg, sh.hp);
+      sh.hp -= soaked;
       dmg -= soaked;
-      if (to.shield.hp <= 0) to.shield = undefined;
+      if (sh.hp <= 0) {
+        to.shield = undefined;
+        // (KING-FIRST 9: Shatter Guard: a shield that breaks bursts)
+        if (sh.burst && passiveHooks.broke) passiveHooks.broke(b, to, sh.burst, out);
+      }
       if (dmg <= 0) return false;
     }
+  }
+  // (KING-FIRST 9: Shared Shield: a pool the 3x3's heroes draw on)
+  if (to.pv?.pool !== undefined && passiveHooks.pool) {
+    dmg = passiveHooks.pool(b, to, dmg);
+    if (dmg <= 0) return false;
   }
   // Terrain uses the victim as its source; it earns no combat contribution (SIM-001).
   const credit = by !== to;
@@ -1304,6 +1324,7 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   mythicWound(to, Math.min(to.hp, dmg));
   to.hp = Math.max(0, to.hp - dmg);
   to.hurtAt = b.t;
+  if (b.spells.pv && passiveHooks.landed && by !== to) passiveHooks.landed(b, by, to, dmg, out);
   if (back > 0 && by.alive && by.side !== to.side) hurt(b, to, by, back, false, true, out, 'skill');
   let killed = to.hp <= 0;
   // (RELICS-3: the Mane-Gold Thread rescues the first hero to fall low)
@@ -1385,6 +1406,8 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
     }
   }
   // (a kit holds it up: Blood Fury, a guardian angel)
+  // (KING-FIRST 9: Phoenix Bond holds a hero up)
+  if (killed && b.spells.pv && passiveHooks.spare?.(b, to, out)) killed = false;
   if (killed && mythicSpare(b, to)) killed = false;
   if (killed && to.kx && kitSpare(b, to, out)) killed = false;
   // (a phoenix feather: the first hero to fall rises at a third of its health, RELICS-2)
@@ -1410,6 +1433,7 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
     // (DEPTH-BUILD: the Chapel's Last Rites marks the first hero to fall in the wave to rise)
     if (b.rites && to.side === 'hero') ritesFall(b, to);
     if (b.bonds && to.side === 'hero') bondFall(b, to);
+    if (b.spells.pv && passiveHooks.fell) passiveHooks.fell(b, by, to, out);
     if (credit) {
       by.kills = (by.kills ?? 0) + 1;
       by.slain = (by.slain ?? 0) + killXp(to);

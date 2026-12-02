@@ -53,6 +53,10 @@ export interface KingRecord {
   quests?: true;
   /** KING-FIRST 8: the spells whose learning has had its moment (the first time each is learnt; a respec and a learning again is quiet). */
   shown?: string[];
+  /** KING-FIRST 9: each spell's casts by hand, counted as each wave settles (`spellPassives.ts`: they open its passives). */
+  casts?: Partial<Record<string, number>>;
+  /** KING-FIRST 9: the save has been settled for the passives (an old save credited the first passive's casts once). */
+  pcasts?: true;
 }
 
 export const kingOf = (m: Pick<Meta, 'king'>): KingRecord => m.king ?? { xp: 0 };
@@ -143,7 +147,7 @@ export function readKing(raw: unknown): KingRecord | undefined {
   const told = typeof r.told === 'number' && Number.isFinite(r.told) ? Math.max(1, Math.min(KING_CAP, Math.floor(r.told))) : undefined;
   const trees = readTrees(r.trees);
   const bonus = typeof r.bonus === 'number' && r.bonus > 0 ? Math.min(99, Math.floor(r.bonus)) : 0;
-  return { xp, ...(told ? { told } : {}), ...(trees ? { trees } : {}), ...(bonus ? { bonus } : {}), ...(typeof r.freeWeek === 'string' ? { freeWeek: r.freeWeek } : {}), ...(r.converted ? { converted: true as const } : {}), ...(Array.isArray(r.owned) ? { owned: [...new Set(r.owned.filter((x): x is string => typeof x === 'string' && x in SCHOOLS))] } : {}), ...(r.quests ? { quests: true as const } : {}), ...(Array.isArray(r.shown) ? { shown: [...new Set(r.shown.filter((x): x is string => typeof x === 'string'))].slice(0, 200) } : {}) };
+  return { xp, ...(told ? { told } : {}), ...(trees ? { trees } : {}), ...(bonus ? { bonus } : {}), ...(typeof r.freeWeek === 'string' ? { freeWeek: r.freeWeek } : {}), ...(r.converted ? { converted: true as const } : {}), ...(Array.isArray(r.owned) ? { owned: [...new Set(r.owned.filter((x): x is string => typeof x === 'string' && x in SCHOOLS))] } : {}), ...(r.quests ? { quests: true as const } : {}), ...(Array.isArray(r.shown) ? { shown: [...new Set(r.shown.filter((x): x is string => typeof x === 'string'))].slice(0, 200) } : {}), ...readCasts(r.casts), ...(r.pcasts ? { pcasts: true as const } : {}) };
 }
 
 /* -------------------------------------------------------------- an old save's due */
@@ -176,6 +180,14 @@ export function grantOldKing(m: Pick<Meta, 'king' | 'armies'>): void {
 }
 
 /** Saved trees made sane: a school's own spells only, ranks 1 to 5, the slots learnt and three at most. */
+/** KING-FIRST 9: the casts by spell, whole numbers on real spells. */
+function readCasts(raw: unknown): { casts?: Partial<Record<string, number>> } {
+  if (!raw || typeof raw !== 'object') return {};
+  const casts: Partial<Record<string, number>> = {};
+  for (const [id, n] of Object.entries(raw as Record<string, unknown>)) if (id in SPELLS && typeof n === 'number' && n > 0 && Number.isFinite(n)) casts[id] = Math.min(99999, Math.floor(n));
+  return Object.keys(casts).length ? { casts } : {};
+}
+
 function readTrees(raw: unknown): Partial<Record<string, KingTree>> | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
   const out: Partial<Record<string, KingTree>> = {};
@@ -187,7 +199,7 @@ function readTrees(raw: unknown): Partial<Record<string, KingTree>> | undefined 
     for (const [id, n] of Object.entries(t.nodes ?? {})) {
       if (!own.includes(id as SpellId) || !SPELLS[id as SpellId] || !n || typeof n !== 'object') continue;
       const r = Math.max(1, Math.min(TREE_RANK_MAX, Math.floor(Number((n as { r?: unknown }).r) || 1)));
-      nodes[id as SpellId] = { r, ...((n as { e?: unknown }).e ? { e: true as const } : {}), ...((n as { s?: unknown }).s === 'a' || (n as { s?: unknown }).s === 'b' ? { s: (n as { s: 'a' | 'b' }).s } : {}) };
+      nodes[id as SpellId] = { r, ...((n as { e?: unknown }).e ? { e: true as const } : {}), ...((n as { s?: unknown }).s === 'a' || (n as { s?: unknown }).s === 'b' ? { s: (n as { s: 'a' | 'b' }).s } : {}), ...([1, 2, 3].includes((n as { p?: unknown }).p as number) ? { p: (n as { p: 1 | 2 | 3 }).p } : {}) };
     }
     const passives: Record<string, number> = {};
     for (const [id, r] of Object.entries(t.passives ?? {})) if (typeof r === 'number' && r > 0) passives[id] = Math.min(3, Math.floor(r));

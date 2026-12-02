@@ -1,0 +1,262 @@
+// KING-FIRST 9, the spell passives (docs/design/spell-passives.md; docs/notes/king-first-9.md): every king's spell has three passives of its
+// own, each a different way to play it. One (or none) is chosen per spell on its node, free and changed at will out of a fight. They cost no
+// points: each opens by the king's level and by casting that spell (`passiveNeed`): the casts are counted as each wave settles
+// (`countCasts`), and a save from before is credited the first passive's casts for every spell it already knew (`settleCasts`).
+// Built a school at a time: the three starting schools first (Steel, Fire, Sun). What each does in a fight is `spellPassiveFx.ts`.
+//
+// Pure rules: no Pixi, no DOM, no randomness.
+
+import type { Meta } from './meta';
+import { KING_CAP, kingLevel } from './king';
+import { KING_ROW, treeOf } from './kingTree';
+import { SCHOOLS, SCHOOL_IDS, type SchoolId } from './schools';
+import { SPELLS, type SpellId } from './spells';
+
+/** A spell's three passives, in order (I, II, III): each its name and one line. */
+export type PassiveLine = readonly [name: string, text: string];
+export type PassiveN = 1 | 2 | 3;
+
+export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveLine, PassiveLine, PassiveLine]>>> = {
+  // (Steel, the Iron Stag)
+  shieldBash: [
+    ['Shield Charge', 'No stun; the foe is knocked two tiles back, and any foe it hits is stunned'],
+    ['Bash and Hold', 'No stun; a heavier blow, and the foe is taunted to your nearest hero for 3s'],
+    ['Ricochet Shield', 'The shield bounces to two more foes nearby, each blow half as heavy, no stun'],
+  ],
+  shield: [
+    ['Shatter Guard', 'When a shield breaks it bursts, striking the foes beside the hero for what it held'],
+    ['Shared Shield', "One pool of shield for the 3x3's heroes, worth 40% of each; any of them draws on it"],
+    ['Standing Guard', 'The shields are worth 20% but last until broken'],
+  ],
+  rally: [
+    ['Rally to Me', 'Only heroes within two tiles of the tapped tile, but 60% harder'],
+    ['Last Stand Rally', '10% harder, and 20% more for every hero who has fallen this wave'],
+    ['Rolling Rally', '4s on the hero nearest the tile, passing to whoever lands a killing blow and renewing each time'],
+  ],
+  spearThrow: [
+    ['Piercing Spear', 'Passes through every foe in the column, half as heavy on each'],
+    ['Pinning Spear', 'The foe struck is pinned to its tile for 2s (it may still strike)'],
+    ['Spear Volley', 'Three spears, down the tapped column and the two beside it, each a third as heavy'],
+  ],
+  warcry: [
+    ['Focused Cry', 'Only the hero nearest the tapped tile, but its meter is filled'],
+    ['Fearsome Cry', 'Half the meter; every foe beside a hero falls back a tile and strikes 35% weaker for 5s'],
+    ['Echoing Cry', '15 now and 15 again every 2s, four times in all'],
+  ],
+  pikeWall: [
+    ['Advancing Pikes', 'The wall marches a tile towards the foes each second, striking whatever it reaches'],
+    ['Pike Ring', "The pikes ring the tapped tile (its eight neighbours) for 4s"],
+    ['Spiked Hedge', 'The wall bars no one; each foe that crosses it is struck and bleeds'],
+  ],
+  bulwark: [
+    ['Iron Formation', "Each hero's shield is 10% of its health for each hero beside it (up to 50%)"],
+    ['Bulwark Reflex', 'No shield; for 6s each hero blocks the first blow it takes outright and strikes back'],
+    ['Rearguard', 'Only your two most wounded heroes, at 75% of their health'],
+  ],
+  quake: [
+    ['Fissure', 'Only the tapped column, heavier, and the ground stays cracked: foes crossing it are slowed for 6s'],
+    ['Aftershocks', 'A weaker quake now and twice more, 2s apart'],
+    ['Upheaval', 'Strikes the foes on high ground instead, throwing each down to the lowest tile beside it, stunned 1s'],
+  ],
+  ironSkin: [
+    ['Iron Statue', 'The hero takes no harm for 3s but cannot move or act, and the foes that strike it are drawn to it'],
+    ['Thorned Iron', 'Half harm, and half of what it takes is dealt back to the striker'],
+    ['Flowing Iron', 'Half harm for 6s on whichever hero is most wounded, moving to another each second'],
+  ],
+  unbroken: [
+    ['Shared Burden', 'For 4s every blow on a hero is spread evenly over every hero standing'],
+    ['Second Wind', 'For 3s no hero can fall; then each heals by half the harm it took in that time'],
+    ['Defiance', 'For 4s no hero can fall, and a hero held at 1 strikes twice as hard until it ends'],
+  ],
+  // (Fire, the Ash Empress)
+  ember: [
+    ['Spreading Ember', 'The burn leaps to the nearest other foe after 3s or when its foe falls'],
+    ['Searing Ember', 'No burn; a heavier blow, twice as heavy on a foe already burning'],
+    ['Kindled Weakness', 'A weaker burn, but the burning foe takes 30% more from your heroes while it burns'],
+  ],
+  hearthfire: [
+    ['Hearth Ring', 'No heal at once; a ring of fire round the 3x3 for 5s burns foes crossing it, heroes inside regain 5% a second'],
+    ['Cauterise', "20%, and the healed heroes' blows set their foes burning for 6s"],
+    ['Fire Gift', 'Only the most wounded hero in the 3x3, for 70%'],
+  ],
+  meteor: [
+    ['Split Meteor', 'Three smaller meteors on tiles within two of the tapped one, each blasting a 3x3 at 45%'],
+    ['Molten Crater', 'A lighter blast, and the 3x3 burns for 6s'],
+    ['Boulder', "The meteor stays where it fell, a boulder barring the 3x3's middle tile for 8s"],
+  ],
+  cinders: [
+    ['Drifting Cinders', 'The sparks drift a tile towards the foes each second for 3s, setting alight what they touch'],
+    ['Smoke', 'No burn; foes in the 3x3 are choked by smoke: their blows miss half the time for 3s'],
+    ['Scattered Seeds', 'A spark on each of three foes anywhere on the field'],
+  ],
+  firewall: [
+    ['Following Flame', 'The fire rings your hero nearest the tile and goes with it for 6s'],
+    ['Firebreak', 'The wall runs down the tapped column, five tiles long'],
+    ['Backdraft', 'When the wall dies it bursts, striking each foe once more for every time it crossed'],
+  ],
+  flameLeap: [
+    ['Comet Leap', 'The hero leaps beside the sturdiest foe on the field and strikes it twice'],
+    ['Burning Trail', 'Every tile between where the hero was and where it lands burns for 5s'],
+    ['Leap Away', 'The hero leaps two tiles back from the tapped tile; the foes it left burn and are slowed'],
+  ],
+  phoenix: [
+    ['Phoenix Bond', 'Cast on a living hero: if it falls within 10s, it rises at once with half its health'],
+    ['Phoenix Burst', 'Rises with 20%, bursting in flame that strikes and burns the foes round it'],
+    ['Ash Cloud', 'Every fallen hero on the field rises with 15%'],
+  ],
+  inferno: [
+    ['Pillar of Fire', 'At once, on the sturdiest foe in the 3x3 alone, five times as heavy'],
+    ['Spreading Inferno', 'The tile, then its eight neighbours, then the ring beyond, a moment apart, lighter each time'],
+    ['Fuel', 'Strikes nothing itself; every burning foe on the field erupts'],
+  ],
+  heatHaze: [
+    ['Mirage Haze', "No less harm; for 5s the foes' blows on these heroes miss half the time"],
+    ['Haze Trail', 'The haze goes with the hero nearest the tile for 6s, at a quarter less harm'],
+    ['Scorching Haze', 'No less harm; for 5s each foe that strikes these heroes burns'],
+  ],
+  starfall: [
+    ['Focused Fall', 'All five land on the tapped 3x3, one after another'],
+    ['Wandering Stars', 'The five fall on the five sturdiest foes, wherever they stand'],
+    ['Long Rain', 'Ten meteors, each half as heavy, round the tapped tile over 6s'],
+  ],
+  // (Sun, the Sun Viper)
+  sunspark: [
+    ['Prism', 'Splits to three foes in the 3x3, each healing a different hero'],
+    ['Kindled Spark', 'No heal; the blow is twice as heavy'],
+    ['Spark of Life', 'Heals the hero nearest the tile instead, and adds 15 to its meter'],
+  ],
+  heal: [
+    ['Overflow', 'Healing past full becomes a shield, up to 30%'],
+    ['Slow Mend', '60% over 6s instead of 40% at once'],
+    ['Lifeline', "20%, and the 3x3's heroes are linked for 5s: the harm any of them takes is shared by all"],
+  ],
+  venom: [
+    ['Spreading Venom', 'When the foe falls, its poison leaps to the two nearest foes'],
+    ['Paralytic', 'Poisoned once, and it moves and strikes at half speed for 5s'],
+    ['Venom Burst', 'All its poison at once, as one heavy blow'],
+  ],
+  viperStrike: [
+    ['Viper Chain', 'Bites, then two more foes nearby, poisoning each once'],
+    ['Open Wound', 'No poison; the foe takes 25% more from your heroes for 4s'],
+    ['Shed Skin', 'Bites the weakest foe in the 3x3; if it falls, two mana back instead of one'],
+  ],
+  lance: [
+    ['Bending Lance', 'Turns at the first foe and runs along its row too'],
+    ['Focused Lance', 'Only the first foe in the column, three times as heavy'],
+    ['Reflected Lance', "Rebounds from the board's far edge and runs back down the next column"],
+  ],
+  cleanse: [
+    ['Purge', 'The ailments taken from your heroes are thrown on the nearest foe'],
+    ['Pure Ward', "No heal; the 3x3's heroes can take no ailment for 6s"],
+    ['Sweeping Cleanse', 'Every hero on the field, but no heal'],
+  ],
+  radiance: [
+    ['Radiant Nova', 'The light gathers, then bursts at its end: each hero heals 30% at once and the foes beside it take a blow'],
+    ['Sun Aura', 'On the hero nearest the tile, going with it: heroes within two tiles regain 10% a second for 6s'],
+    ['Blinding Radiance', 'Half the healing, and every foe is dazzled: its blows miss a third of the time for 6s'],
+  ],
+  smite: [
+    ['Judgement', 'Heavier the more health the foe has lost'],
+    ['Smite the Many', 'Every foe in the 3x3, a third as heavy'],
+    ["Martyr's Light", 'The foe is marked; when it falls, every hero heals 15%'],
+  ],
+  sunbeam: [
+    ['Sweeping Sun', 'Sweeps from the tapped row back towards the foes, a row a second for 3s'],
+    ['Shelter', 'Foes in the row take half, and heroes in it regain 20%'],
+    ['Long Noon', 'The row stays lit for 5s, burning foes in it each second'],
+  ],
+  dawn: [
+    ['First Light', 'Only the fallen rise, with 60%'],
+    ['Morning Star', 'No one rises; every hero heals 40% and can take no ailment for 6s'],
+    ['Slow Dawn', 'Over 10s a fallen hero rises every 2s, with 40%'],
+  ],
+};
+
+/** The schools whose passives are built (a school at a time). */
+export const PASSIVE_SCHOOLS: readonly SchoolId[] = SCHOOL_IDS.filter((id) => SCHOOLS[id].spells.every((s) => SPELL_PASSIVES[s]));
+
+/** Where a spell stands in its school's ten (its row), or -1. */
+export function placeOfSpell(spell: SpellId): number {
+  for (const id of SCHOOL_IDS) {
+    const i = SCHOOLS[id].spells.indexOf(spell);
+    if (i >= 0) return i;
+  }
+  return -1;
+}
+
+/** The king levels over the spell's learn level each passive asks for. */
+export const PASSIVE_LEVEL_STEP: readonly number[] = [3, 6, 10];
+/** The casts of the spell each passive asks for: a basic (free, five seconds), a core spell, the school's tenth (its grand spell). */
+export const PASSIVE_CASTS = { basic: [40, 120, 240], core: [25, 75, 150], grand: [8, 24, 48] } as const;
+
+/** What a spell's passive asks for: the king's level and the casts of that spell. */
+export function passiveNeed(spell: SpellId, n: PassiveN): { level: number; casts: number } {
+  const place = Math.max(0, placeOfSpell(spell));
+  const kind = SPELLS[spell].basic ? 'basic' : place === 9 ? 'grand' : 'core';
+  return { level: Math.min(KING_CAP, KING_ROW[place] + PASSIVE_LEVEL_STEP[n - 1]), casts: PASSIVE_CASTS[kind][n - 1] };
+}
+
+/** The casts of a spell this save has made (counted as waves settle). */
+export const castsOf = (m: Pick<Meta, 'king'>, spell: SpellId): number => m.king?.casts?.[spell] ?? 0;
+
+/** Whether a passive is open to this save, and if not why ("King level 14 · 38/75 casts"). */
+export function passiveBlock(m: Pick<Meta, 'king'>, spell: SpellId, n: PassiveN): string | null {
+  if (!SPELL_PASSIVES[spell]) return 'Not yet written';
+  const need = passiveNeed(spell, n);
+  const lv = kingLevel(m);
+  const c = castsOf(m, spell);
+  if (lv >= need.level && c >= need.casts) return null;
+  return `King level ${need.level} · ${Math.min(c, need.casts)}/${need.casts} casts`;
+}
+
+/** The passive chosen for a spell in a school's tree (0 for none). */
+export const chosenPassive = (m: Pick<Meta, 'king'>, school: string, spell: SpellId): 0 | PassiveN => treeOf(m, school).nodes[spell]?.p ?? 0;
+
+/** Choose a spell's passive (or none, `n` 0): the spell must be learnt and the passive open. False and nothing changed otherwise. Free. */
+export function choosePassive(m: Pick<Meta, 'king'>, school: string, spell: SpellId, n: 0 | PassiveN): boolean {
+  const node = treeOf(m, school).nodes[spell];
+  if (!node) return false;
+  if (n === 0) {
+    delete node.p;
+    return true;
+  }
+  if (passiveBlock(m, spell, n)) return false;
+  node.p = n;
+  return true;
+}
+
+/** A wave's casts, counted for the passives: each spell cast by hand in the fight's log (an echo or a Decree is not a cast). Changes `m`. */
+export function countCasts(m: Pick<Meta, 'king'>, log: readonly { kind: string; id?: string }[] | undefined): void {
+  if (!log?.length) return;
+  const k = (m.king ??= { xp: 0 });
+  for (const e of log) {
+    if (e.kind !== 'spell' || !e.id || !(e.id in SPELLS)) continue;
+    const c = (k.casts ??= {});
+    c[e.id as SpellId] = Math.min(99999, (c[e.id as SpellId] ?? 0) + 1);
+  }
+}
+
+/** Once a save: a save that had played before the passives (its king has XP) is credited the first passive's casts for every spell it knows
+ *  in any king's tree; a new save starts from none. Marked `KingRecord.pcasts`. Changes `m`. */
+export function settleCasts(m: Pick<Meta, 'king'>): void {
+  const k = (m.king ??= { xp: 0 });
+  if (k.pcasts) return;
+  k.pcasts = true;
+  if (!(k.xp > 0)) return;
+  for (const t of Object.values(k.trees ?? {})) {
+    for (const id of Object.keys(t?.nodes ?? {}) as SpellId[]) {
+      const need = passiveNeed(id, 1).casts;
+      const c = (k.casts ??= {});
+      c[id] = Math.max(c[id] ?? 0, need);
+    }
+  }
+}
+
+/** The passives a fight carries: each learnt spell's chosen one (a passive no longer open is not carried). */
+export function passivesOf(m: Pick<Meta, 'king'>, school: string): Partial<Record<SpellId, PassiveN>> {
+  const out: Partial<Record<SpellId, PassiveN>> = {};
+  for (const [id, node] of Object.entries(treeOf(m, school).nodes) as [SpellId, { p?: PassiveN }][]) {
+    if (node?.p && !passiveBlock(m, id, node.p)) out[id] = node.p;
+  }
+  return out;
+}
