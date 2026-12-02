@@ -6,6 +6,7 @@
 // A purchase is granted here, in the page: `grantPurchase` adds to the meta (once per transaction) and the guarded save keeps it at once.
 // Nothing here touches a fight.
 
+import { sweepUrl } from './sweepIconRules';
 import { setSetting } from './settings';
 import stones1 from './art/treasury/shop_stones_1.webp';
 import stones2 from './art/treasury/shop_stones_2.webp';
@@ -147,7 +148,7 @@ function pictureOf(p: Product): HTMLElement {
     im.alt = '';
     im.draggable = false;
     box.append(im);
-  } else box.append(icon(p.kind === 'crowns' ? ICONS.crowns : p.kind === 'stones' ? ICONS.stones : ICONS.gold, 'iapIco'));
+  } else box.append(icon(p.kind === 'crowns' ? ICONS.crowns : p.kind === 'stones' ? ICONS.stones : sweepUrl('coin-pile'), 'iapIco'));
   return box;
 }
 

@@ -27,6 +27,7 @@ import { chainsShown, hallPlaque } from './sim/eidolonChains';
 import lightPillarUrl from './art/hall/fx_light-pillar.png';
 import { toolHook } from './toolHooks';
 import { FrameGate, loopFps } from './coolRules';
+import { sweepImg } from './sweepIcons';
 
 const ART: Record<string, string> = { sanctum: sanctumUrl, lightPillar: lightPillarUrl };
 let art: Record<string, HTMLImageElement> | null = null;
@@ -415,7 +416,10 @@ export class SummoningHall {
     const busy = !!this.show;
     this.shop.disabled = this.oddsBtn.disabled = busy;
     for (const [b, n] of [[this.pull1, 1], [this.pull10, 10]] as const) {
-      b.replaceChildren(`Use ${stoneCost(n)} stone${n === 1 ? '' : 's'}`, el('small', '', `◆ ${stonesOf(meta)} held`));
+      // (ART-SWEEP: the stones held with the painted summoning stone)
+      const held = el('small', '');
+      held.append(sweepImg('stone'), ` ${stonesOf(meta)} held`);
+      b.replaceChildren(`Use ${stoneCost(n)} stone${n === 1 ? '' : 's'}`, held);
       b.disabled = busy || stonesOf(meta) < stoneCost(n);
     }
     // (SANCTUM-TIDY: the shards' scroll folds to its one row and bar; a tap on the row opens the rest, and the choice is kept)

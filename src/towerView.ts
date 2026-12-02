@@ -54,7 +54,7 @@ import question from './art/rogue/question.png';
 import heart from './art/rogue/heart.png';
 import potion from './art/rogue/potion.png';
 import elixir from './art/rogue/elixir.png';
-import chestIcon from './art/ui/chest-bronze.png';
+import { sweepUrl } from './sweepIconRules';
 import crown from './art/ui/ic-crown.png';
 import recruitIcon from './art/rogue/recruit.png';
 import type { Events } from './events';
@@ -65,6 +65,7 @@ import { playTwist, twistBadge, twistLine } from './twistView';
 import { openScreen } from './screens';
 import { AmbientLayer } from './render/ambientLayer';
 import { SCENE_LIFE } from './render/ambientScenes';
+import { iconEl } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -93,7 +94,7 @@ export const NODE_INFO: Record<NodeKind, { icon: string; text: string }> = {
   elite: { icon: skull, text: 'A named mini-boss with an escort. Pays a choice of three relics.' },
   campfire: { icon: fire, text: 'Rest to heal the party, or train a hero for XP.' },
   shop: { icon: coin, text: 'Spend gold on relics, gear, healing, or a new hero.' },
-  treasure: { icon: chestIcon, text: 'A chest: gold, and a relic or gear.' },
+  treasure: { icon: sweepUrl('chest-bronze'), text: 'A chest: gold, and a relic or gear.' },
   mystery: { icon: question, text: 'Something strange. A choice, with a price or a prize.' },
   boss: { icon: crown, text: 'The act boss. A wall; drops gear and a relic and heals half.' },
   recruit: { icon: recruitIcon, text: 'Heroes for hire. Pay gold, and one joins the party.' },
@@ -922,7 +923,7 @@ export class TowerView {
     card.append(altarHelpButton(() => card));
     const steps = el('div', 'altarSteps');
     for (const id of STEPS) {
-      const step = el('span', id === slot && !reforge ? 'active' : r[id] ? 'complete' : '', `${r[id] ? '◆' : '◇'} ${STEP_INFO[id].n} ${STEP_INFO[id].name}`);
+      const step = iconEl('span', id === slot && !reforge ? 'active' : r[id] ? 'complete' : '', `${r[id] ? '●' : '○'} ${STEP_INFO[id].n} ${STEP_INFO[id].name}`);
       steps.append(step);
     }
     const scene = el('div', 'altarScene');

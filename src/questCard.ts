@@ -24,6 +24,7 @@ import { RULER_URLS } from './rulerUrls';
 import { battleOfQuest, canFightBattle } from './sim/questRun';
 import { openQuestComplete } from './questComplete';
 import { questCompleteView, snapOf } from './questCompleteRules';
+import { iconEl } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -199,7 +200,7 @@ export function openGiverCard(m: Meta, key: string, hooks: CardHooks): void {
     });
     btn('Not now', '', closeGiverCard);
   } else if (t.kind === 'offer') {
-    lines.append(el('h4', '', t.q.title), el('p', 'qcStars', starLine(t.q)), ...t.q.offer.map((l) => say(t.q, l)), el('p', 'qcGoal', t.q.text), el('p', 'qcPay', rewardText(rewardOf(t.q), m)));
+    lines.append(el('h4', '', t.q.title), iconEl('p', 'qcStars', starLine(t.q)), ...t.q.offer.map((l) => say(t.q, l)), el('p', 'qcGoal', t.q.text), el('p', 'qcPay', rewardText(rewardOf(t.q), m)));
     const why = cannotTake(m, t.q.id);
     const take = btn('Take it on', 'primary', () => {
       if (!takeQuest(m, t.q.id, todayKey())) return;
@@ -215,7 +216,7 @@ export function openGiverCard(m: Meta, key: string, hooks: CardHooks): void {
   } else {
     const a = m.quests!.active.find((x) => x.id === t.q.id)!;
     const p = progressOf(a);
-    lines.append(el('h4', '', t.q.title), el('p', 'qcStars', starLine(t.q)), say(t.q, t.q.going), el('p', 'qcGoal', `${activeDef(a)?.text ?? t.q.text} · ${p.now}/${p.need}`));
+    lines.append(el('h4', '', t.q.title), iconEl('p', 'qcStars', starLine(t.q)), say(t.q, t.q.going), el('p', 'qcGoal', `${activeDef(a)?.text ?? t.q.text} · ${p.now}/${p.need}`));
     btn('Quest log', '', () => {
       closeGiverCard();
       hooks.openLog();

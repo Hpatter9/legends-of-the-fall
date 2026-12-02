@@ -7,6 +7,7 @@ import { TRAITS, traitsOf } from './sim/traits';
 import { UNITS } from './sim/units';
 import { portrait } from './render/sheets';
 import { traitBadge } from './traitBadge';
+import { iconEl } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -25,7 +26,7 @@ export function themeBlock(t: DailyTheme): HTMLElement {
   head.append(traitBadge(t.trait, { lit: true }), el('b', '', t.name), el('small', '', boostText(t)));
   const idea = el('p', 'dtIdea', t.idea);
   const goal = el('p', 'dtGoal');
-  goal.append(el('span', 'dtStar', '★'), document.createTextNode(`${themeGoalText(t)} for a bonus star`));
+  goal.append(iconEl('span', 'dtStar', '★'), document.createTextNode(`${themeGoalText(t)} for a bonus star`));
   const heroes = el('div', 'dtHeroes');
   const face = (kind: string, more: boolean) => {
     const f = el('span', `dtHero${traitsOf(kind).includes(t.trait) ? ' feat' : ''}${more ? ' more' : ''}`);

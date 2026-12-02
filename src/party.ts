@@ -40,6 +40,7 @@ import { partyWear, repairAllCost } from './sim/wear';
 import { stallRepairAll } from './sim/stall';
 import { play } from './render/sound';
 import { todayKey } from './modes';
+import { iconEl, iconText } from './sweepIcons';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -146,7 +147,7 @@ export class Party {
     this.role = 'all';
     this.page = 0;
     $<HTMLInputElement>('ptSearch').value = '';
-    $('ptGo').textContent = mode === 'start' ? '⚔  March to battle' : 'Save company';
+    iconText($('ptGo'), mode === 'start' ? '⚔ March to battle' : 'Save company');
     $('party').hidden = false;
     this.draw(true);
   }
@@ -159,7 +160,7 @@ export class Party {
     this.campaign = null;
     $('party').classList.add('questParty');
     this.picked = [...cast, ...this.meta.party.filter((k) => !cast.includes(k) && fits(k))].slice(0, this.slots);
-    $('ptGo').textContent = '⚔  To the quest';
+    iconText($('ptGo'), '⚔ To the quest');
     this.draw(true);
   }
 
@@ -365,7 +366,7 @@ export class Party {
         const line = el('div', `ptTrait${c.active ? ' on' : ''}`);
         // (an active trait says what it gives now; one still asleep says what it would give)
         const text = c.active ? c.trait.tiers[c.tier].text : next.text;
-        line.append(traitBadge(c.trait.id, { small: true }), el('b', '', c.trait.name), el('span', 'pips', pipsOf(c.count, c.goal)), el('span', 'fx', text));
+        line.append(traitBadge(c.trait.id, { small: true }), el('b', '', c.trait.name), iconEl('span', 'pips', pipsOf(c.count, c.goal)), el('span', 'fx', text));
         well.append(line);
       }
     }

@@ -53,6 +53,7 @@ import { BOND_NAMES, SETTLE_WINS, partnersOf } from './sim/bonds';
 import { LEGACY, PERKS, apprenticeCount, apprenticeXp, callingOf, perkFor, perkLine, retire, retired, whyNotRetire } from './sim/legacy';
 import { saveMeta } from './sim/meta';
 import { slotBrief } from './fightHudRules';
+import { iconEl, sweepImg } from './sweepIcons';
 
 const DETAIL_TABS = ['overview', 'progression', 'equipment', 'skills'];
 
@@ -132,7 +133,7 @@ export const starsOf = (meta: Meta, kind: string): string => `${stars(takenRank(
 /** The level line of the sheet: the badge, then the XP to the next level. */
 function levelLine(level: number, text: string): HTMLElement {
   const line = el('span', 'lv');
-  line.append(levelBadge(level), text);
+  line.append(levelBadge(level), ...(text.endsWith('XP') ? [sweepImg('xp')] : []), text);
   return line;
 }
 
@@ -305,7 +306,10 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
     const plan = awakenPlan(meta, kind);
     const waiting = rankOf(meta, kind) > rank;
     const next = waiting ? `${shards} shards: rank ${rank + 1} is earned` : rank < MAX_RANK ? `${shards} / ${RANK_SHARDS[rank]} shards to rank ${rank + 1}` : plan.step ? (plan.can ? 'ready to awaken' : `${shards} / ${AWAKEN_SHARDS[plan.step - 1]} shards to awaken`) : 'fully awakened';
-    title.append(el('span', 'stars', starsOf(meta, kind)), levelLine(x.level, x.text), x.bar, el('span', 'lv', next));
+    // (ART-SWEEP: the rank stars and awakening gems, the XP and the shards drawn with their painted pictures)
+    const nextLine = el('span', 'lv');
+    nextLine.append(...(next.includes('shards') ? [sweepImg('shard')] : []), next);
+    title.append(iconEl('span', 'stars', starsOf(meta, kind), 'awaken'), levelLine(x.level, x.text), x.bar, nextLine);
     // (the XP tomes held, and "Use tome" to read one to this hero: CHEST-001)
     const tomes = tomeControl(meta, kind, () => redraw());
     if (tomes) title.append(tomes);
@@ -438,7 +442,7 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
         list.replaceChildren();
         for (const p of all ? partners : partners.slice(0, 3)) {
           const row = el('div', `bondRow${p.rival ? ' rival' : ''}`);
-          row.append(el('b', '', `${p.rival ? '⚔ ' : p.kindred ? '❦ ' : ''}${UNITS[p.kind]?.name ?? p.kind}`), el('small', '', p.rival ? `Rivals · ${p.points}/${SETTLE_WINS} wins together to settle it` : `${BOND_NAMES[p.lv] || 'Strangers'} · ${p.points}${p.next ? `/${p.next}` : ''} points${p.kindred ? '' : ' · comrades at most'}`));
+          row.append(iconEl('b', '', `${p.rival ? '⚔ ' : p.kindred ? '❦ ' : ''}${UNITS[p.kind]?.name ?? p.kind}`), el('small', '', p.rival ? `Rivals · ${p.points}/${SETTLE_WINS} wins together to settle it` : `${BOND_NAMES[p.lv] || 'Strangers'} · ${p.points}${p.next ? `/${p.next}` : ''} points${p.kindred ? '' : ' · comrades at most'}`));
           list.append(row);
         }
       };
@@ -461,7 +465,7 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
     path.setAttribute('aria-label', 'Hero rank progression');
     for (let n = 1; n <= MAX_RANK; n++) {
       const milestone = el('li', n <= rank ? 'reached' : '');
-      milestone.append(el('b', '', n <= rank ? '★' : '☆'), el('small', '', `Rank ${n}`));
+      milestone.append(iconEl('b', '', n <= rank ? '★' : '☆'), el('small', '', `Rank ${n}`));
       if (n === rank) milestone.setAttribute('aria-current', 'step');
       path.append(milestone);
     }
@@ -598,10 +602,10 @@ export function drawRoster(box: HTMLElement, meta: Meta, pick: (kind: string) =>
     // (its hero power, the dossier's one number, so heroes can be set side by side without opening each)
     const power = el('span', 'heroCardPower');
     power.append(el('small', '', 'Power'), el('b', '', powerText(kindPower(meta, kind))));
-    card.append(banner, scene, name, el('span', 'stars', starsOf(meta, kind)), power, ribbon);
+    card.append(banner, scene, name, iconEl('span', 'stars', starsOf(meta, kind), 'awaken'), power, ribbon);
     if (kind === lastViewed) {
       card.classList.add('lastViewed');
-      const seal = el('span', 'heroCardSeal', '✓');
+      const seal = iconEl('span', 'heroCardSeal', '✓');
       seal.setAttribute('aria-hidden', 'true');
       card.append(seal);
       card.setAttribute('aria-description', 'Last viewed hero');

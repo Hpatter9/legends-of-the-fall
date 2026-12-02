@@ -1,5 +1,48 @@
 # ART-SWEEP: the code-drawn and stand-in icons, ranked
 
+## Wired in (the art landed in PR #724)
+
+The seven sheets in `art-source/art-sweep/` are cut by `python3 tools/art-sweep/cut.py` into 51 small WebP files in `src/art/ui/sweep/`
+(64 px for the icons and badges, 96 px for the coin's pile and purse and the tomes, 128 px for the chests: about three times the size each
+is drawn, for a phone's pixels; 208 KB in all). `build.mjs` serves them as `ui/sweep/<name>.webp` and lists them in the service worker.
+
+- **The names and the glyphs** are `src/sweepIconRules.ts` (pure, tested in `test/art-sweep.test.ts`): `SWEEP_ICONS`, `sweepUrl`, and
+  `iconRuns`, which cuts a line of words into its words and the pictures its glyphs stand for (★☆◇●○▲▼✓🔒♛⚔☠✦; `◆` only where the
+  caller says what it means, as the stylesheets use it as an ornament) and, asked to, its sums ("+53 gold" is the coin and "+53"). So the
+  rules that write "Inti ▲", "★★☆" or "✓ Done" are unchanged; only where they are shown changed.
+- **On the page**, `src/sweepIcons.ts`: `sweepImg`, `iconText` / `iconEl` / `iconNodes` (a line drawn with its pictures), `moneyText` (its
+  sums too), `setSum` (a sum with its currency before it, kept when nothing changed: the fight's top bar), `iconHtml` (for the views that
+  write their markup whole). `src/sweepIcons.css` draws them smooth (they are paintings, not pixel art) and an em high in a line.
+- **On the board**, `src/render/sweepTextures.ts`: the high-ground arrow beside a number (`fx.ts`), the picked hero's chevron, a nemesis's
+  dread skull and scars (`unitView.ts`). Until a picture has loaded the old drawn shape stands in, so nothing waits on a file.
+
+Where each went:
+
+| What | Now |
+| --- | --- |
+| The coin | the fight's top bar (`setSum`), Hire's price, the wave's summary and star pay, "+N" flying to the top bar, the recycle question, the Calamity's prices, a gold item in the shop; the Shop medallion wears the purse, a gold IAP the pile |
+| Army weakness / resistance | the bench card's badge (`warRoom.css`), the War Room's rows, the deploy chip, the field card's note and the lists' "Strong vs" flags |
+| Upgrade chevron | `.upMark` (`rankUps.css`) on every hero card, the Upgrades list and button, the hero page |
+| High-ground arrow, picked chevron | the board (`sweepTextures.ts`) |
+| Stat arrows | the equip view's changes, the gear plates, the live stats panel |
+| Merge badge | the bench card's merge mark in every phase (it took the place of `combat-icon-merge.png` at deploy, for one look); the held hero's "Merge → ★★" tag |
+| Crowns, stones, shards, XP, trophy | `ICONS` in `menuArt.ts` (every price, reward, chest and quest line that used the pack icons), the Sanctum's and the old summoning's "stones held", the hero page's XP and shards, the recap's XP, the Last Stand's crown |
+| Rank stars, gems, pips | every hero card, the hero page, Rank up and its list, the recap and the JRPG recap, quest lines and the quest-complete card, the Armies page's stars, rules and chests, the camp's lines, the trait chips and pips, the Hall's and the spellbook's rank pips, the Nemesis board's might, the trial and the Calamity's steps |
+| Lock, tick, skull, scars, MVP crown, swords, campfire | the locked tab, the codex, the settings' locked choices, the unit card; every "✓"; the bench's dread mark and a nemesis's plate; the recaps' MVP, the Last Stand's throne room and the King's crest; the field banner and "March to battle"; the bench's "Rested" |
+| Chests, tomes | `chestPicture` (the stash, the Armies page, rewards, wave cards, the shop), the Rift Cache, the Calamity's treasure node; `TOME_ICON` |
+
+Left as they are, on purpose: `◆` as a heading ornament and `✦` as a title flourish in the stylesheets; `✕` on a close button and in the
+spell hint that names it; `⚒` on the Keep map's works (drawn on its canvas, and no sheet has a hammer); `♥` on the recap's lives; `◇` for an
+unseen room on the Calamity's dungeon map; the boss crown on the Calamity's map legend (a map marker, pixel art like the map); the trophy
+wall's `badgeIcon` emoji and the old canvas tavern's emotes, neither of which is drawn. The old pack files (`ic-*.png`, `chest-*.png`,
+`tome-*.png`) stay in `src/art/ui/` for the map legend and the tools that read them.
+
+What ran: `npm run typecheck`; `npm test` (full); `npm run web`; `node tools/art-sweep/wire-shots.mjs` on this build and on main's at
+393x852, 360x780 and 412x915 (each place cropped to its element; it fails on a missing place or a painted icon that did not load). The
+before and after crops are `docs/samples/art-sweep/before/` and `after/`, side by side in `docs/samples/art-sweep/compare-<width>.png`.
+
+## The audit (before the art)
+
 The owner's ask (2026-11-30): "The green arrow on a unit looks pretty tacky. Let's have ChatGPT fix that with some drawn art. Same with
 coin, there needs to be an art for that. Review anything else, icons, materials, etc. that needs new art."
 

@@ -44,6 +44,7 @@ import { attackMotion } from './motionRules';
 import { idleFrame } from './enemyMotion';
 import { AilmentFx, ailmentTint } from './ailmentLayer';
 import { gearTexture } from './gearTex';
+import { sweepSprite, sweepTexture } from './sweepTextures';
 
 /** The sheet rows beyond `Anim`: the skills' casts (a sheet without one plays its plain attack). */
 type Row = Anim | 'attack2' | 'defend';
@@ -155,7 +156,7 @@ export class UnitSprite {
   private stars = new Graphics();
   /** The Nemesis War: a nemesis's name plate over its health bar (its rank's colour, its name, its scars, a skull while its Dread hero is on the field). */
   private plate: Container | null = null;
-  private plateSkull: Text | null = null;
+  private plateSkull: Sprite | null = null;
   /** Its ailments' look: body parts behind and in front of it, and the chips over its head (STATUS-FX). */
   private ail = new AilmentFx();
   /** A knock from a blow, in px (it eases back to nothing). */
@@ -174,7 +175,10 @@ export class UnitSprite {
   picked = false;
   private pickRing = new Graphics();
   /** HERO-LIVE-STATS: a gold chevron over the picked hero's bar: the ring under its feet is hidden when foes stand in front of it. */
-  private pickMark = new Graphics();
+  private pickMark = new Container();
+  /** (ART-SWEEP: the old gold chevron, drawn until the owner's painted one has loaded) */
+  private pickShape = new Graphics();
+  private pickPainted = false;
   /** PIXELLAB-ART: the crown or bounty mark over the head (`perkMark`). */
   private perkMark = new Sprite();
   /** An awakened hero's class aura (null for the rest). */
@@ -294,16 +298,26 @@ export class UnitSprite {
     this.rim.filters = [flatFilter(col)];
     this.body.filters = [...(this.body.filters ?? []), nemFilter()];
     const plate = new Container();
-    const words = new Text({ text: `${name}${scars > 0 ? ` ${'✕'.repeat(Math.min(3, scars))}` : ''}`, style: { fontFamily: "'Alegreya Sans', 'Trebuchet MS', sans-serif", fontWeight: 'bold', fontSize: 8, fill: 0xfbe9d0, stroke: { color: 0x1a1008, width: 2 } }, resolution: 3 });
+    const words = new Text({ text: name, style: { fontFamily: "'Alegreya Sans', 'Trebuchet MS', sans-serif", fontWeight: 'bold', fontSize: 8, fill: 0xfbe9d0, stroke: { color: 0x1a1008, width: 2 } }, resolution: 3 });
     words.anchor.set(0.5, 1);
-    const skull = new Text({ text: '☠', style: { fontFamily: "'Alegreya Sans', 'Trebuchet MS', sans-serif", fontSize: 8, fill: 0xf2e2b0, stroke: { color: 0x1a1008, width: 2 } }, resolution: 3 });
+    // (ART-SWEEP: its scars are the owner's painted claw slashes after its name, up to three, and the Dread skull the painted skull)
+    const scarN = Math.min(3, Math.max(0, scars));
+    const scarW = scarN ? scarN * 7 + 2 : 0;
+    const skull = sweepSprite('skull', 10);
     skull.anchor.set(0, 1);
     skull.visible = false;
-    const w = words.width + 8;
+    const w = words.width + 8 + scarW;
+    words.x = -scarW / 2;
     const back = new Graphics();
     back.roundRect(-w / 2, -words.height - 1, w, words.height + 2, 2).fill({ color: 0x1a1008, alpha: 0.78 }).stroke({ color: col, width: 1, alpha: 0.95 });
-    skull.position.set(w / 2 + 1, 0);
+    skull.position.set(w / 2 + 1, 1);
     plate.addChild(back, words, skull);
+    for (let i = 0; i < scarN; i++) {
+      const sc = sweepSprite('scar', 8);
+      sc.anchor.set(0, 1);
+      sc.position.set(words.x + words.width / 2 + 1 + i * 7, 0);
+      plate.addChild(sc);
+    }
     // (the rank's commissioned badge above the plate, once its picture has loaded)
     const badgeUrl = RANK_BADGE[rank];
     if (badgeUrl) {
@@ -547,6 +561,19 @@ export class UnitSprite {
     this.pickMark.visible = this.picked && u.alive;
     if (this.picked) {
       this.pickMark.alpha = 1;
+      // (ART-SWEEP: the painted gold chevron takes the drawn one's place once it has loaded)
+      if (!this.pickPainted) {
+        const tex = sweepTexture('pick');
+        if (tex) {
+          const sp = new Sprite(tex);
+          sp.anchor.set(0.5, 0.75);
+          sp.width = sp.height = 22;
+          this.pickMark.removeChildren();
+          this.pickShape.destroy();
+          this.pickMark.addChild(sp);
+          this.pickPainted = true;
+        }
+      }
       this.pickMark.y = -this.tall - 16 + bob - lift + (this.reduced?.matches ? 0 : Math.sin(Date.now() / 260) * 1.5);
       // (a slow breath of the ring's light, and a turn of its marks; still for reduced motion)
       const still = !!this.reduced?.matches;
@@ -619,10 +646,11 @@ export class UnitSprite {
     for (const [x, y] of [[0, -6.6], [17, 0], [0, 6.6], [-17, 0]] as const) g.circle(x, y, 1.8).fill({ color: 0xfff1c0 }).stroke({ color: 0x5a3a10, width: 0.8 });
     g.visible = false;
     // (the chevron: pointing down at the head, a dark edge so it reads on a pale sky)
-    const m = this.pickMark;
+    const m = this.pickShape;
+    this.pickMark.addChild(m);
     m.poly([-9, -8, 9, -8, 0, 4]).fill({ color: 0xffd36a }).stroke({ color: 0x2a1a06, width: 1.8, alpha: 0.95 });
     m.poly([-4.5, -6.5, 4.5, -6.5, 0, -1]).fill({ color: 0xfff1c0, alpha: 0.85 });
-    m.visible = false;
+    this.pickMark.visible = false;
   }
 
   /** EASY-MERGE: the gold outline of the body while it is a merge target: a slow pulse round every match, steady and bright round the one

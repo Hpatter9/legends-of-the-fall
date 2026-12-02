@@ -8,6 +8,7 @@ import { combatSkillSource } from './combatSkillArt';
 import { COMBAT_ART } from './combatArtAssets';
 import { heroName } from './sim/heroNames';
 import { layPlates, plateLines, type RiseLine } from './riseRules';
+import { iconHtml } from './sweepIcons';
 
 /** One hero's rise: its lines, its kind (for its name), and where it stands on the screen now (its centre across, and the top the plate sits
  *  above), or null when it is not on show. */
@@ -51,9 +52,9 @@ export function showRises(items: readonly RiseShow[]): void {
     const el = document.createElement('div');
     el.className = 'rsPlate';
     el.innerHTML =
-      `<b class="rsName">${esc(heroName(it.kind))}${p.head.length ? ` <em>${esc(p.head.join(' · '))}</em>` : ''}</b>` +
+      `<b class="rsName">${esc(heroName(it.kind))}${p.head.length ? ` <em>${iconHtml(p.head.join(' · '))}</em>` : ''}</b>` +
       (p.stats ? `<span class="rsStats">${esc(p.stats)}</span>` : '') +
-      p.earned.map((l) => `<span class="rsEarned ${l.kind}">${iconOf(l)}${esc(l.text)}</span>`).join('');
+      p.earned.map((l) => `<span class="rsEarned ${l.kind}">${iconOf(l)}${iconHtml(l.text)}</span>`).join('');
     el.style.visibility = 'hidden';
     layer.append(el);
     plates.push({ el, at });

@@ -4,6 +4,7 @@
 // older screens (gacha, modes, achievements, settings, castle upgrades); it only reads and changes the Meta through the
 // sim's own functions.
 
+import { sweepUrl } from './sweepIconRules';
 import { pointsFree } from './sim/kingTree';
 import { offerPageTutorials } from './tutorialView';
 import { heroesTabMark } from './heroesTabMark';
@@ -87,6 +88,7 @@ import { councilLine, councilPlate, openKneelCard, openNemesisBoard, openPlotCar
 import { freshPlot } from './sim/politics';
 import { councilTurn } from './sim/council';
 import { musterOpen, warchiefOf } from './sim/muster';
+import { iconEl, iconText } from './sweepIcons';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -298,7 +300,7 @@ export class Home {
     if (shopOn()) {
       const shop = $('hmShop');
       shop.hidden = false;
-      shop.replaceChildren(icon(ICONS.gold, 'hmShopIco'));
+      shop.replaceChildren(icon(sweepUrl('coin-purse'), 'hmShopIco'));
       shop.addEventListener('click', () => openTreasury(this.meta, () => this.refresh()));
       void startPurchases(this.meta, () => this.refresh());
     }
@@ -727,8 +729,8 @@ export class Home {
     this.hooks.onTopBar?.();
     const stars = ARMIES.reduce((n, a) => n + armyStars(m, a).got, 0);
     const best = $('hmBest');
-    const bestText = best.querySelector('.hbText') ?? best.appendChild(el('span', 'hbText'));
-    bestText.textContent = `Armies ${clearedCount(m)}/${ARMIES.length} · ★ ${stars}`;
+    const bestText = best.querySelector<HTMLElement>('.hbText') ?? best.appendChild(el('span', 'hbText'));
+    iconText(bestText, `Armies ${clearedCount(m)}/${ARMIES.length} · ★ ${stars}`);
     const fresh = m.achievements.length > seenCount() || unclaimed(m).length > 0;
     $('hmTrophy').classList.toggle('new', fresh);
     // tabs
@@ -886,7 +888,7 @@ export class Home {
     // Keep the new-army announcement quiet on later launches; Continue still shows the wave.
     const progress = armyStars(m, next);
     // (the owner's call: with a run going there is no wave line over the bar: Continue already says the wave; only a new army is named)
-    if (!info && announceArmy(next.id, storage())) fr.append(el('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
+    if (!info && announceArmy(next.id, storage())) fr.append(iconEl('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
     const go = el('div', 'hmGo');
     const has = this.hooks.hasRun();
     const battle = el('button', 'hmBattle');
@@ -916,7 +918,7 @@ export class Home {
       const p = progressOf(tracked);
       const chip = el('button', `hmQuest${isDone(tracked) ? ' done' : ''}`);
       chip.id = 'hmQuest';
-      chip.append(el('b', '', tq.title), el('span', 'hmQStars', `★${starsOf(tq)}`), el('span', '', isDone(tracked) ? 'Done: hand it in' : `${p.now}/${p.need}`));
+      chip.append(el('b', '', tq.title), iconEl('span', 'hmQStars', `★${starsOf(tq)}`), el('span', '', isDone(tracked) ? 'Done: hand it in' : `${p.now}/${p.need}`));
       chip.setAttribute('aria-label', `Quest: ${tq.title}, ${isDone(tracked) ? 'done, hand it in at the tavern' : `${p.now} of ${p.need}`}. Open the quest log`);
       chip.addEventListener('click', () => this.openQuests('active'));
       fr.classList.add('withQuest');
@@ -928,7 +930,7 @@ export class Home {
       const b = el('button', `cpPlace ${cls}`.trim());
       if (id) b.id = id;
       const tag = el('span', 'cpTag');
-      tag.append(el('b', '', title), el('small', '', line));
+      tag.append(el('b', '', title), iconEl('small', '', line));
       b.append(tag);
       b.setAttribute('aria-label', label);
       b.addEventListener('click', onTap);

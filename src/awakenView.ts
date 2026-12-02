@@ -13,6 +13,7 @@ import { AWAKEN_ORES, CACHE_ORES, ORES, cachesOf, openCache } from './sim/awaken
 import { cacheIcon, oreHex, oreIcon, orePouch } from './oreView';
 import { tellsByCard } from './sim/unlockTell';
 import { modesHidden } from './sim/hiddenModes';
+import { iconEl } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -57,7 +58,7 @@ export function drawAwaken(meta: Meta, kind: string, changed: (taken: Taken) => 
   const done = awakenedOf(meta, kind);
   const plan = awakenPlan(meta, kind);
   const passive = PASSIVES[kind];
-  panel.append(el('h4', '', `Awakening  ${gems(done)}`));
+  panel.append(iconEl('h4', '', `Awakening  ${gems(done)}`, 'awaken'));
   // (the class's rift ore: held against the next step's need, its line, and a Rift Cache to open here when one waits)
   const ore = ORES[plan.ore];
   if (ore) {
@@ -92,7 +93,7 @@ export function drawAwaken(meta: Meta, kind: string, changed: (taken: Taken) => 
       c.append('+', oreIcon(ore.trait), `${AWAKEN_ORES[step - 1]} ${ore.name}`);
       cost.append(c);
     }
-    head.append(el('b', '', `${step <= done ? '◆' : '◇'} Awakening ${ROMAN[step]}`), cost);
+    head.append(iconEl('b', '', `${step <= done ? '◆' : '◇'} Awakening ${ROMAN[step]}`, 'awaken'), cost);
     row.append(head);
     const lines = [`+${Math.round((AWAKEN_MULT - 1) * 100)}% hp and attack`, step === 1 ? 'A new form with legendary gear' : 'Your awakened form grows stronger'];
     row.append(el('small', 'awGives', lines.join(' · ')));

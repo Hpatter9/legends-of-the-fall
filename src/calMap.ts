@@ -16,6 +16,7 @@ import frames from './art/calmap-dungeon/manifest.json';
 import floorUrl from './art/stand/floor1.png';
 import wallUrl from './art/stand/walltop.png';
 import torchUrl from './art/tower/torch.png';
+import { iconEl } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -186,7 +187,7 @@ export class CalMap {
       b.append(seen ? dungeonIcon(room.kind) : el('span', 'dmUnknown', '◇'));
       const label = room.kind === 'start' ? 'Arrival portal' : !seen ? 'Unexplored' : room.side ? `Detour · ${LABELS[room.kind]}` : LABELS[room.kind];
       b.append(el('span', 'dmRoomLabel', label));
-      if (done.has(room.id) && room.id !== START_ID) b.append(el('span', 'dmClear', '✓'));
+      if (done.has(room.id) && room.id !== START_ID) b.append(iconEl('span', 'dmClear', '✓'));
       if (this.stand === room.id && room.kind !== 'start') b.append(el('span', 'dmHere', 'You are here'));
       b.addEventListener('click', () => { if (this.walk) this.skip(); else this.hooks.onSpot(room.id); });
       this.marks.append(b);

@@ -1,0 +1,11 @@
+/* ART-SWEEP (docs/notes/art-sweep.md): the owner's painted small icons (ui/sweep/<name>.webp). They are paintings shrunk, so they are
+   drawn smooth wherever they sit, even inside a box that asks its pictures to be pixelated. */
+img[src^='ui/sweep/'] { image-rendering: auto !important; }
+/* (an icon inline in a line of words: the height of a capital, sat on the line) */
+.swIco { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; object-fit: contain; }
+.swSum { display: inline-flex; align-items: center; gap: 0.2em; white-space: nowrap; }
+.swSum .swIco { vertical-align: 0; }
+.omChoice .omIcoPic { width: 28px; height: 28px; object-fit: contain; }
+/* (the War Room's star row: the next star to earn is warmed, as its glyph was coloured) */
+.asStarCol.pick .asStar:not(.on) .swIco { filter: sepia(1) saturate(3) brightness(1.15) drop-shadow(0 0 4px rgb(var(--e7-rgb) / 0.7)); }
+.asStar.on .swIco { filter: drop-shadow(0 0 5px rgb(var(--e7-rgb) / 0.7)); }

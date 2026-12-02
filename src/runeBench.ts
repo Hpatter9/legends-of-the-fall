@@ -17,6 +17,7 @@ import { twinNote } from './oneEachNote';
 import { play } from './render/sound';
 import { medal } from './paintedButton';
 import type { Meta } from './sim/meta';
+import { iconNodes } from './sweepIcons';
 
 export interface RuneBenchHooks {
   /** The run's runes (undefined in a run without them). */
@@ -128,7 +129,7 @@ export class RuneBench {
     auto.dataset.feature = 'autoRunes';
     // (locked: the painted lock medallion takes the place of Auto's own)
     if (!open) auto.append(medal('lock', 'rbLock'));
-    auto.append(document.createTextNode(runeAutoLabel(open, featureStarsToGo(this.hooks.meta(), 'autoRunes'))));
+    auto.append(...iconNodes(runeAutoLabel(open, featureStarsToGo(this.hooks.meta(), 'autoRunes'))));
     auto.title = open ? 'Set the runes in the bag on the heroes on the field, the best for each' : `Opens at ${AUTO_RUNES_STARS} stars won across the armies`;
     auto.disabled = open && (!edit || !this.hooks.kinds().length);
     auto.addEventListener('click', (e) => {

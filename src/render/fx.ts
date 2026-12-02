@@ -10,6 +10,7 @@ import { AREA_REACH, areaSkill, areaTiles, auraTiles, spellTiles, tilesWithin } 
 import { ALIVE, stripFrame, tileLook, tilePhase } from './fxAlive';
 import { TERRAIN_URLS } from './terrainArt';
 import { loadImage } from './loadImage';
+import { sweepTexture, warmSweep } from './sweepTextures';
 import { tileAt, type Board } from '../sim/board';
 import { defOf, wayTo, type Battle, type BattleEvent, type Unit } from '../sim/battle';
 import { isBoss } from '../sim/foes';
@@ -284,6 +285,8 @@ export class Fx {
   private bossFx: BossFx;
 
   constructor(private sprites: Map<number, UnitSprite>) {
+    // (ART-SWEEP: the board's painted marks asked for as the effects are made, so the first blow from the heights has its arrow)
+    warmSweep('high-ground', 'pick', 'skull', 'scar');
     this.bossFx = new BossFx({
       root: this.root,
       groundOf: (u, v) => this.groundOf(u, v),
@@ -4135,13 +4138,23 @@ export class Fx {
     //  with a child is deprecated in Pixi 8 and warned of in the console. The same place, scale and fade)
     const num = new Container();
     num.addChild(txt);
-    // (a blow from higher ground carries a small green arrow up beside its number)
+    // (a blow from higher ground carries a small arrow up beside its number: ART-SWEEP's painted gold arrow with its green glow, or the
+    //  old green triangle for the moment before the picture has loaded)
     if (high) {
       const sz = heavy ? 5 : 4;
-      const arrow = new Graphics();
-      arrow.poly([0, -sz * 2, sz, 0, -sz, 0]).fill(0x9be37a).stroke({ color: 0x1a1008, width: 1 });
-      arrow.position.set(txt.width / 2 + sz + 2, -txt.height / 2 + sz);
-      num.addChild(arrow);
+      const tex = sweepTexture('high-ground');
+      if (tex) {
+        const arrow = new Sprite(tex);
+        arrow.anchor.set(0.5, 1);
+        arrow.height = arrow.width = sz * 3.2;
+        arrow.position.set(txt.width / 2 + sz + 2, -txt.height * 0.08);
+        num.addChild(arrow);
+      } else {
+        const arrow = new Graphics();
+        arrow.poly([0, -sz * 2, sz, 0, -sz, 0]).fill(0x9be37a).stroke({ color: 0x1a1008, width: 1 });
+        arrow.position.set(txt.width / 2 + sz + 2, -txt.height / 2 + sz);
+        num.addChild(arrow);
+      }
     }
     num.position.set(Math.round(x + (k % 2 ? 9 : -9) * Math.sign(k)), Math.round(y - k * 13));
     this.root.addChild(num);

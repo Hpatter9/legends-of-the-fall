@@ -21,12 +21,10 @@ import { portrait } from './render/sheets';
 import { gearIcon } from './render/items';
 import { play } from './render/sound';
 import { ICONS, icon } from './menuArt';
-import chestBronze from './art/ui/chest-bronze.png';
-import chestSilver from './art/ui/chest-silver.png';
-import chestGold from './art/ui/chest-gold.png';
-import chestDaily from './art/ui/chest-daily.png';
+import { sweepUrl, type SweepIcon } from './sweepIconRules';
 
 import { openScreen } from './screens';
+import { iconEl } from './sweepIcons';
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -49,7 +47,7 @@ export function drawChestStash(host: HTMLElement, m: Meta, onChange: () => void)
   const kind: ChestKind = c.daily !== undefined ? 'daily' : chestKind(c.at);
   const b = el('button', `csChest ${kind}`);
   b.setAttribute('aria-label', `${CHEST_NAME[kind]}${c.daily !== undefined ? '' : ` from the ${army?.name ?? 'army'}`}${c.first ? ` (first ${tierOf(c.tier).name} clear)` : ''}${m.stash.length > 1 ? `, ${m.stash.length} chests waiting` : ''}: tap to open`);
-  b.append(chestPicture(kind, 1).root, el('small', '', c.daily !== undefined ? 'Daily' : c.first ? `${tierOf(c.tier).name}` : `${c.at}★`));
+  b.append(chestPicture(kind, 1).root, iconEl('small', '', c.daily !== undefined ? 'Daily' : c.first ? `${tierOf(c.tier).name}` : `${c.at}★`));
   b.addEventListener('click', () => {
     const loot = openChest(m, i);
     if (!loot) return;
@@ -76,17 +74,18 @@ export function drawChestStash(host: HTMLElement, m: Meta, onChange: () => void)
 /** The chest sprite (Craftpix platformer tileset, tinted bronze, silver and gold; the daily chest's wood is tinted violet): two frames side by side, closed then open with its treasure showing. */
 const CHEST_W = 42;
 const CHEST_H = 39;
-const CHESTS: Record<ChestKind, string> = { bronze: chestBronze, silver: chestSilver, gold: chestGold, mythic: chestGold, daily: chestDaily };
+/** (ART-SWEEP: the owner's painted chests, shut and open; the mythic chest wears the gold one) */
+const CHESTS: Record<ChestKind, SweepIcon> = { bronze: 'chest-bronze', silver: 'chest-silver', gold: 'chest-gold', mythic: 'chest-gold', daily: 'chest-daily' };
 export const CHEST_NAME: Record<ChestKind, string> = { bronze: 'Bronze chest', silver: 'Silver chest', gold: 'Gold chest', mythic: 'Mythic chest', daily: 'Daily chest' };
 
-/** A chest picture at a whole-number scale: the closed frame, and the open frame (shown when the root has the class `burst`). */
+/** A chest picture at a whole-number scale: the shut chest, and the open one (shown when the root has the class `burst`). */
 export function chestPicture(kind: ChestKind, scale: number): { root: HTMLElement } {
   const root = el('div', 'chestPic');
   root.style.width = `${CHEST_W * scale}px`;
   root.style.height = `${CHEST_H * scale}px`;
-  for (const [cls, frame] of [['chestShut', 0], ['chestOpen', 1]] as const) {
+  for (const [cls, name] of [['chestShut', CHESTS[kind]], ['chestOpen', `${CHESTS[kind]}-open` as SweepIcon]] as const) {
     const f = el('div', cls);
-    f.style.cssText = `position:absolute;inset:0;background:url(${CHESTS[kind]}) ${-frame * CHEST_W * scale}px 0 / ${CHEST_W * 2 * scale}px ${CHEST_H * scale}px no-repeat;image-rendering:pixelated`;
+    f.style.cssText = `position:absolute;inset:0;background:url(${sweepUrl(name)}) center / contain no-repeat`;
     root.append(f);
   }
   return { root };

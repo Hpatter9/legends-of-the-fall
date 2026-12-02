@@ -112,7 +112,8 @@
   .card.g4 em { color: var(--p4); text-shadow: 0 0 4px rgb(var(--p4-rgb) / 0.9), 0 1px 0 var(--black); letter-spacing: -1px; }
   /* (a hero with a match ready to merge: a gold ring and a bobbing merge arrow; while one is dragged, its matches light up) */
   .card.ready { outline: 2px solid var(--e7); outline-offset: 1px; box-shadow: 0 0 9px rgb(var(--e7-rgb) / 0.8); }
-  .card .mergeMark { position: absolute; right: 3px; bottom: 16px; z-index: 1; width: 14px; height: 14px; font: 700 11px/14px var(--body, sans-serif); color: var(--s1); background: var(--e7); border-radius: 50%; box-shadow: 0 0 6px rgb(var(--e7-rgb) / 0.9); }
+  /* (ART-SWEEP: the owner's painted merge badge; the glyph stays in the element for a screen reader but is not drawn) */
+  .card .mergeMark { position: absolute; right: 2px; bottom: 15px; z-index: 1; width: 18px; height: 18px; font-size: 0; color: transparent; background: url(ui/sweep/merge.webp) center / contain no-repeat; filter: drop-shadow(0 0 4px rgb(var(--e7-rgb) / 0.9)); }
   .card.mergeCan { outline: 2px dashed var(--e8); outline-offset: 1px; }
   .card.mergeHot { outline: 3px solid var(--e8); outline-offset: 1px; transform: scale(1.06); box-shadow: 0 0 14px rgb(var(--e8-rgb) / 0.95); }
   .card .mergeMark { animation: mergeBob 1.2s ease-in-out infinite; }
@@ -134,11 +135,11 @@
   }
   @keyframes evolve { 0% { transform: scale(0.8); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
   @keyframes evolveFlash { 0% { opacity: 1; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.7); } }
-  /* (a hero on the field flies a crimson war banner with gold crossed blades from its corner, waving) */
+  /* (a hero on the field flies a crimson war banner with gold crossed blades from its corner, waving; ART-SWEEP: the blades are the
+     owner's painted crossed swords) */
   .card.placed::after {
-    content: '⚔'; position: absolute; top: 0; right: 4px; width: 15px; height: 21px; padding-top: 1px; box-sizing: border-box;
-    font-size: 9px; line-height: 1; color: var(--e7); text-shadow: 0 0 3px rgb(var(--e7-rgb) / 0.9), 0 1px 0 var(--black);
-    background: linear-gradient(90deg, var(--r1), var(--r3) 45%, var(--r2)); border-top: 2px solid var(--e6);
+    content: ''; position: absolute; top: 0; right: 4px; width: 15px; height: 21px; padding-top: 1px; box-sizing: border-box;
+    background: url(ui/sweep/swords.webp) center 2px / 11px 11px no-repeat, linear-gradient(90deg, var(--r1), var(--r3) 45%, var(--r2)); border-top: 2px solid var(--e6);
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); filter: drop-shadow(0 1px 1px rgb(var(--black-rgb) / 0.6));
     transform-origin: top center; animation: banner 2.4s ease-in-out infinite;
   }
@@ -851,7 +852,7 @@
 <body data-phase="deploy">
 <div id="sky"></div>
 <div id="stage"></div>
-<div id="top"><h1>Legends of the Last Keep</h1><span id="status"></span><span id="lives" hidden></span><span id="gold"></span><span id="clock"></span><button id="mute"></button><button id="gear" title="Settings" aria-label="Settings">⚙</button><button id="pause" class="pbMedal" aria-label="Pause the fight">II</button><button id="speed" data-speed="1" aria-label="Fight speed ×1">×1</button></div>
+<div id="top"><h1>Legends of the Last Keep</h1><span id="status"></span><span id="lives" hidden></span><span id="gold"></span><span id="clock"></span><button id="mute"></button><button id="gear" title="Settings" aria-label="Settings"></button><button id="pause" class="pbMedal" aria-label="Pause the fight">II</button><button id="speed" data-speed="1" aria-label="Fight speed ×1">×1</button></div>
 <div id="twistBanner" hidden></div>
 <div id="hudSpells"><div id="spells"><div id="mana"><i><span></span></i><b></b></div></div></div>
 <div id="autoBar" hidden><b></b><span></span><button id="autoStop">Stop</button></div>
@@ -902,8 +903,8 @@
     <div class="chip" id="hmStones" aria-label="Summoning stones"></div>
     <span class="grow"></span>
     <button id="hmShop" class="round" aria-label="Shop" hidden></button>
-    <button id="hmTrophy" class="round" aria-label="Achievements">🏆</button>
-    <button id="hmGear" class="round" aria-label="Settings">⚙</button>
+    <button id="hmTrophy" class="round" aria-label="Achievements"></button>
+    <button id="hmGear" class="round" aria-label="Settings"></button>
     <div id="hmBest"></div>
   </div>
   <div id="hmPages"></div>
@@ -941,7 +942,7 @@
   <h1 class="ldTitle">Legends<small>of the Last Keep</small></h1>
   <div class="ldFooter"><p class="ldLine">Preparing the keep&hellip;</p><div class="ldBar" aria-hidden="true"><i></i></div><p class="ldTip">Your heroes are gathering. The keep awaits.</p></div>
 </div>
-<div id="mergeTag" hidden aria-hidden="true">Merge ⇧</div>
+<div id="mergeTag" hidden aria-hidden="true">Merge</div>
 <div id="turnUp"><div class="turnUpMedallion" aria-hidden="true"><div class="turnUpIcon"></div></div><b>Stand Upright</b><span>Legends of the Last Keep demands portrait orientation.</span></div>
 <div id="version">Version __VERSION__</div>
 <script src="game.js"></script>
