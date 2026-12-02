@@ -20,16 +20,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
-| 2 | **The tutorial's pointing hand** (FS1) | 1 | [first-steps](notes/first-steps-art-prompts.md) | `art/first-steps` | The hand that points in the guided first run (a brass arrow stands in) |
 | 2 | **King First: the five quest kings' faces** (KING-FIRST 7) | 5 | [king-first](notes/king-first-art-prompts.md#the-five-quest-kings-faces-king-first-7) | `art/king-first` | Each king won by a quest tells it in their own face (the tavern's card, the stories' dialogue box, the Quest complete card); cut from the pixel sheets for now |
-| 2 | **King First: the three starting groups' crests** (KING-FIRST 7) | 1 sheet | [king-first](notes/king-first-art-prompts.md#the-three-group-crests-the-hero-pick) | `art/king-first` | The new save's group pick: the Holy, the Frontier and the Knightly (the owner's new groups; the sheet from PR #732 shows the old Samurai, Dead and Beasts groups, so it is not used) |
-| 3 | **Trait perks' summons** | 3 sheets | [trait-perks](notes/trait-perks-art-prompts.md) | `art/trait-perks` | The sentry turret, the ghost ship and the crown mark the trait perks raise (stand-ins today) |
-| 3 | **Battlefield traps and life** (LAND-IDENTITY) | 3 sheets | [land-identity](notes/land-identity-art-prompts.md) | `art/land-identity` | Traps and hazards, the field's creatures, the lands' set pieces (stand-ins today) |
-| 3 | **Nemesis temperaments** | 1 sheet | [nemesis-depth](notes/nemesis-depth-art-prompts.md) | `art/nemesis-depth` | The eight temperaments' icons |
-| 3 | **Ground fire loop** | 1 | [battle-feel](notes/battle-feel-art-prompts.md) | `art/battle-feel` | Burning ground in fights |
-| 3 | **Ilyra's guardian** | 1 | [ilyra](notes/ilyra-art-prompts.md) | `art/ilyra` | Ilyra's summoned guardian |
-| 3 | **Stone golem** | 1 | [licence-replace](notes/licence-replace-art-prompts.md) | `art/licence-replace` | A foe sprite whose pack licence is unconfirmed |
-| 3 | **Sort and filter buttons** | 4 | [heroes-filter](notes/heroes-filter-art-prompts.md) | `art/heroes-filter` | The painted Sort, Filter and pack-tab buttons |
 
 ### Coming (being written tonight; their prompts land on `main` with their builds)
 
@@ -89,6 +80,11 @@ the Bloodtusk weathering prompts are retired (the castle tab becomes the Keep ma
 - **Cutscene paintings** (CINE-PAINTED 1 to 55, [cine-painted](notes/cine-painted-art-prompts.md), the owner's PR #725): the 16 lands,
   the 28 foes, the 10 rulers and the Last Keep's title panel, wired by CINE-WIRE (`src/art/cine/`, `src/render/paintedArt.ts`); every
   story film now plays painted.
+
+Wired by ART-WIRE-SMALL (`notes/art-wire-small.md`): the tutorial's pointing hand (FS1), the trait perks' summons, the battlefield
+traps, life and set pieces (LAND-IDENTITY; its sheet 3's last row, the small creatures' frames, came back as specks and is not used),
+the nemesis temperaments, the ground fire loop, Ilyra's guardian (frames 3 and 4 are cut by their cell's edge and are left out), the
+stone golem and the Sort, Filter and pack-tab buttons.
 ## Adding a request (for builders)
 
 When a change needs art that the packs and `src/art/` don't have:

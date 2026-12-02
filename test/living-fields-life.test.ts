@@ -150,5 +150,8 @@ test('every land has two or three kinds of creature at most, and the painted she
   for (const area of AREAS) assert.ok(Object.keys(LAND_LIFE[area]).length <= 4, area);
   const py = readFileSync('tools/living-fields/import-art.py', 'utf8');
   for (const row of ['rabbit', 'crow', 'songbird', 'frog', 'fish', 'butterfly']) assert.ok(py.includes(`'${row}'`), row);
-  assert.deepEqual(JSON.parse(readFileSync('src/art/living-fields/life.json', 'utf8')), {});
+  // (ART-WIRE-SMALL: the sheet is painted and cut: each creature's eight frames, each standing on its feet's point)
+  const atlas = JSON.parse(readFileSync('src/art/living-fields/life.json', 'utf8')) as Record<string, number[]>;
+  for (const row of ['rabbit', 'crow', 'songbird', 'frog', 'fish', 'butterfly']) for (let k = 0; k < 8; k++) assert.ok(`${row}${k}` in atlas, `${row}${k}`);
+  for (const [n, [, , w, h, fx, fy]] of Object.entries(atlas)) assert.ok(fx >= -8 && fx <= w + 8 && fy >= 0 && fy <= h + 8, n);
 });

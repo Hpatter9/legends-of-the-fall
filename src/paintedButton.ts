@@ -19,8 +19,11 @@ export const PB_ICONS = {
   actions: ['hire', 'satchel', 'auto-place', 'fight', 'auto-merge', 'auto-pick', 'march-battle', 'next-stage', 'leave', 'reveal-all', 'return', 'retain', 'recycle', 'pull-1', 'pull-10', 'skip'],
   tavern: ['all-heroes', 'gwen', 'upgrades', 'quests', 'hester', 'elders', 'quest-board', 'tav-trophies', 'stall-books', 'stall-gear', 'stall-tomes', 'stall-chests', 'stall-sell', 'stall-repair', 'stall-enchant', 'stall-caravan'],
   // (single medallions painted later, one file each: the fight's Auto ultimates button off and lit, UI-ART-WIRE; PAUSE-TIPS's pause, a
-  // stand-in made from the speed medallion until its painting lands: docs/notes/pause-tips-art-prompts.md)
-  singles: ['auto-ult', 'auto-ult-lit', 'badge-count-red', 'pause'],
+  // stand-in made from the speed medallion until its painting lands: docs/notes/pause-tips-art-prompts.md; the roster's Sort and
+  // Filter, ART-WIRE-SMALL)
+  singles: ['auto-ult', 'auto-ult-lit', 'badge-count-red', 'pause', 'sort', 'filter'],
+  // (ART-WIRE-SMALL: the War Council's pull tab, its own painting, plain and lit (HEROES-FILTER: docs/notes/heroes-filter-art-prompts.md))
+  packTab: ['pack-tab', 'pack-tab-ready'],
   // (ART-FINAL: the Weekly Trial's own medallion, in place of the trophies' it borrowed: docs/notes/weekly-trial-art-prompts.md)
   trialMedal: ['trial'],
   glyphs: ['g-back', 'g-close', 'g-right', 'g-plus', 'g-minus', 'g-lock', 'g-star', 'g-star-empty', 'g-tick', 'g-cross', 'g-info', 'g-search', 'g-up', 'g-down', 'g-alert', 'g-help'],
