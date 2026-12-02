@@ -63,7 +63,7 @@ body[data-phase='deploy'] #bench .card.chosen {
 }
 body[data-phase='deploy'] #bench .card .mergeMark {
   font-size: 0; width: 18px; height: 18px;
-  background: url(ui/combat-icon-merge.png) center / contain no-repeat;
+  background: url(ui/sweep/merge.webp) center / contain no-repeat;
 }
 body[data-phase='deploy'] #bench .card.placed::after {
   content: ''; background: url(ui/combat-icon-banner.png) center / contain no-repeat;

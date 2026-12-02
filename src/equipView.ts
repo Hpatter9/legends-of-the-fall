@@ -34,6 +34,7 @@ import { heroGearShot, touched } from './gearRules';
 import { wearerOf } from './sim/equipment';
 import { watchGear, type GearAnchor } from './gearPlates';
 import { reclaimed } from './sim/revenge';
+import { iconEl } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -125,7 +126,7 @@ function compareRows(next: EquipStats, cur: EquipStats | undefined): HTMLElement
       if (d !== 0) {
         const unit = key === 'def' || key === 'range' ? '' : '%';
         const v = key === 'def' ? Math.round(d * 10) / 10 : key === 'range' ? d : Math.round(d * 100);
-        row.append(el('em', d > 0 ? 'up' : 'down', `${d > 0 ? '▲' : '▼'}${Math.abs(v)}${unit}`));
+        row.append(iconEl('em', d > 0 ? 'up' : 'down', `${d > 0 ? '▲' : '▼'}${Math.abs(v)}${unit}`));
       }
     }
     rows.push(row);

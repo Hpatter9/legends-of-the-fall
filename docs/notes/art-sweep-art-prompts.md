@@ -1,5 +1,7 @@
 # Art prompts: ART-SWEEP (the green arrows, the coin, and the small icons)
 
+**All seven sheets landed (PR #724) and are wired in: `docs/notes/art-sweep.md`.** Kept for reference.
+
 What each picture replaces, and why, is in `docs/notes/art-sweep.md`. Seven sheets, in the order of that list: the coin first, then the
 arrows and badges (the owner's green arrow), then the inline currencies, the rank marks, the small marks, the chests and the tomes.
 

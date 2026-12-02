@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.656.0',
+    date: '2026-12-02',
+    title: 'Painted coins, arrows and icons',
+    notes: ['Gold, crowns, stones, stars, chests, tomes, the weakness arrows, the upgrade chevron and the small marks are all painted icons now, with no emoji standing in.'],
+  },
+  {
     version: '0.655.0',
     date: '2026-12-02',
     title: 'Merge flourishes, fixed and painted',

@@ -9,6 +9,7 @@ import { claimSet, hallBonus, hallLine, HALL_RANK_MAX } from './sim/hall';
 import { heroName } from './sim/heroNames';
 import type { Meta } from './sim/meta';
 import { UNITS } from './sim/units';
+import { iconEl } from './sweepIcons';
 
 /** HALL-LIGHT (docs/notes/hall-light.md): each hero's portrait as a picture made once from its sheet's canvas and kept, by sheet: a cell
  *  shows an <img> of it, never a canvas of its own (seventy canvases, each its own layer, made the Hall the heaviest screen to scroll). */
@@ -89,7 +90,7 @@ export function openHall(m: Meta, save: () => void, onClose?: () => void): void 
         img.alt = '';
         pic.append(img);
       }
-      const pips = el('i', 'hallPips', r.owned ? '◆'.repeat(Math.min(HALL_RANK_MAX, r.rank)) + '◇'.repeat(Math.max(0, HALL_RANK_MAX - r.rank)) : '');
+      const pips = iconEl('i', 'hallPips', r.owned ? '●'.repeat(Math.min(HALL_RANK_MAX, r.rank)) + '○'.repeat(Math.max(0, HALL_RANK_MAX - r.rank)) : '');
       cell.append(pic, el('b', '', r.name), el('small', '', `${r.cls}${r.owned ? ` · rank ${r.rank}` : ''}`), pips, el('em', '', r.lends));
       grid.append(cell);
     }
