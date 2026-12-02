@@ -36,8 +36,21 @@ were held empty until painted; now every cell the board asks for is in them), `e
 
 ## Samples
 
-`docs/samples/art-wire-small/`: before (0.66x main) and after, at 393 x 852, with 360 x 780 and 412 x 915 checked; `contact.jpg` is the
-contact sheet. Made with `tools/art-wire-small/shots.mjs` (the hand, the sentry, the crown, the ghost ship, the ground fire, the golem)
-and the pieces' own tools (`tools/heroes-filter/shots.mjs`, `tools/nemesis/shotsDepth.mjs`, `tools/living-fields/shots.mjs`,
-`tools/blender-fx/ult-shots.mjs --picks ilyra`), each run on a build of `main` and on this branch; `tools/art-wire-small/sheet.py` makes
-the contact sheet.
+`docs/samples/art-wire-small/`: `contact.jpg` (every piece before, on `main` at 0.650.0, and after, at 393 x 852, with the after at
+360 x 780 and 412 x 915 beside it) and one `pair-<n>.jpg` a piece. Made with `tools/art-wire-small/shots.mjs` (the hand, the sentry,
+the crown, the ghost ship, the ground fire, Ilyra, the roster, the War Council, the golem), `tools/nemesis/shotsDepth.mjs` (the
+Council) and `tools/living-fields/shots.mjs` (the lands), each run on a build of `main` (`ROOT=`) and on this branch;
+`python3 -I tools/art-wire-small/sheet.py` joins them. The raw shots are not kept (about 136 MB).
+
+What the shots showed, and what was done about it:
+
+- **Ilyra's guardian** was drawn at first at 0.42, so small that it stood wholly behind the friend it held. It is now 1.4: the figure
+  stands about a hero and a half tall, its wings out past the friend. In the real cast it comes as Death Denied's strike is at its
+  brightest, so at the strike's peak it is faint under that light (row 4); drawn on its own mid-fight (the last picture in the row) it
+  reads clearly. If it should stand out more, it could come in a little later, as the strike's light fades: the owner's call.
+- **The War Council's pull tab is not on the page's edge on `main` either.** PARTY-LINE's rule that stands the page's pieces in its
+  flow (`#party.pl > :not(#plGround):not(#ptSheet) { position: relative; }`, `partyLine.css`) takes the tab with it, so it lies below
+  the page's foot. The painting is wired and draws (row 6b is the tab scrolled to); putting it back on the edge is PARTY-LINE's layout,
+  not this change, and is left for the director.
+- Fixed in the tools on the way: `tools/nemesis/shotsDepth.mjs` clicked a `#hmCouncil` the camp no longer has, did not wait for the
+  game to load, and its save had no king (KING-FIRST stops at the king's choice); all three are mended.
