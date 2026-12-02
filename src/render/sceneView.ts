@@ -36,7 +36,7 @@ import type { Area } from '../sim/board';
 import { FACES, GWEN } from '../questArt';
 import { PaintedRun } from './paintedView';
 import { PAINTED_SCENES, playsPainted } from './paintedRules';
-import { hasPainting } from './paintedArt';
+import { hasPainting, showLandStandIns } from './paintedArt';
 import type { GiverId } from '../sim/questData';
 
 /** The bars of a film, as shares of the screen's height: thin at the top, deeper at the foot for the subtitles. */
@@ -292,6 +292,11 @@ export class ScenePlayer {
   /** CINE-PAINTED: how the films are shown. `auto` (the default): each film painted (`paintedView.ts`) when every figure in it has its
    *  painting, else on the old pixel stage (`playsPainted`); `painted` or `pixel` forces one, for tools (`__game.scenes.style`). */
   style: 'auto' | 'painted' | 'pixel' = 'auto';
+
+  /** For tools: every land in the painted player shown as its stand-in (the fallback for a land without a painting). */
+  set standIns(on: boolean) {
+    showLandStandIns(on);
+  }
 
   /** Whether this film plays painted, by the style and its figures' paintings. */
   painted(scene: Scene, players: Players): boolean {

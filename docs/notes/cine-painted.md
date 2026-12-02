@@ -482,3 +482,14 @@ the build bundles each as a file and lists it in the service worker (all 55 are 
 - Contact sheet at 393 x 852, every beat, as the game chooses: `docs/samples/cine-painted/wired-393.png` (the pilot's two films, the
   opening, the first loss and the Orc Warband's first clear; all painted). The "phone working hard" notice in a few frames is the
   cool-mode toast fired by the headless browser's software drawing, not part of the films.
+
+### The band at the top (the king builder's report)
+
+KING-FIRST 7's shots (`docs/samples/king-first-7/story-*.webp` on its branch) showed a blank block over the top of a story film's picture
+on the lands without a painted panel. Those frames are the old pixel player's (the films fell back to it then, their rulers and foes
+not yet painted); with the paintings wired they play painted. It could not be made to happen again on this branch in either player.
+`node tools/cine-painted/bands.mjs` now checks it: one film on each of the seventeen lands, every beat, in the painted player with the
+lands' paintings and again with every land forced to its stand-in (`__game.scenes.standIns = true`, tools only: the fallback for a land
+without a painting), at 393 x 852, 360 x 780 and 412 x 915, failing on a flat white row across the top third of the picture. **588
+frames, no band.** (A flat black row is only noted: the shrine's night sky, blurred in its stand-in, is that dark and even; six frames.)
+The stand-ins' first wides: `docs/samples/cine-painted/standins-393.png`.

@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.658.0',
+    date: '2026-12-02',
+    title: 'The band check for story scenes',
+    notes: ['Behind the scenes: a new check plays a story scene on every land at three phone sizes and fails on any blank band at the top.'],
+  },
+  {
     version: '0.657.0',
     date: '2026-12-02',
     title: 'Holy, Frontier and Knightly starts',
