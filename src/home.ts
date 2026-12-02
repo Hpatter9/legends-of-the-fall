@@ -11,10 +11,11 @@ import { offerPageTutorials } from './tutorialView';
 import { heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
-import { placeSite, settleKeep, sitesToPlace, sideOf, ringOf, type PlotId as MapPlot } from './sim/keepMap';
+import { placeSite, plotOf, settleKeep, siteStands, type PlotId as MapPlot } from './sim/keepMap';
+import { buildPlot, buildRows, greyed, listPerPage, pageRows, pagesOf, plotWords } from './keepBuildRules';
 import { siteBenefit } from './castleTab';
 import { ACT_HALLS, ROOM_NAMES } from './sim/standActs';
-import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, siteCosts, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
+import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
 import { roomOpen, roomsOf } from './sim/rooms';
 import { chipNumber } from './topbarRules';
 import { SPAR, settleSparring, startSparring } from './sim/bonds';
@@ -263,8 +264,8 @@ export class Home {
       },
       () => this.openCodex(),
       () => this.refresh(),
-      // (KEEP-MAP: an open plot on the map, and a hero strolling it)
-      (plot) => this.openPlotCard(plot),
+      // (KEEP-MAP 4: the map's "+", the buildings that can be built; KEEP-MAP: a hero strolling the map)
+      () => this.openBuildList(),
       (kind) => this.openSheet(kind),
     );
     const pages = $('hmPages');
@@ -1073,7 +1074,7 @@ export class Home {
     // (UX-FIXES: Achievements is the trophy in the top bar and Reset tips is in Settings: one door each)
     void ach;
     row.append(cdx);
-    bar.append(row, el('div', 'ctHelp', 'drag to look round · tap an open plot to build · tap a building to upgrade it'));
+    bar.append(row, el('div', 'ctHelp', 'drag to look round · tap + to build · tap a building to upgrade it'));
     // (the buildings open at `MODE_NEED.castle` army stars: until then the courtyard is a locked gate, with the stars still to win)
     this.castle.root.hidden = !up;
     this.castleShut.hidden = up;
@@ -1105,7 +1106,7 @@ export class Home {
         this.castleMenu = null;
         this.cardOpen = false;
         this.cardFor = null;
-        // (KEEP-MAP: a building looked at from a plot's card and not built leaves the plot open)
+        // (KEEP-MAP: a building looked at and not built leaves its plot open)
         this.placing = null;
         if (this.isOpen && this.tab === 'castle') this.castle.start();
       },
@@ -1148,17 +1149,22 @@ export class Home {
   /** KEEP-MAP: the building chosen on a plot's card, put on that plot when its first level is paid for. */
   private placing: { plot: MapPlot; site: SiteId } | null = null;
 
-  /** KEEP-MAP: an open plot's card: every building not yet raised, with what its first level gives, its price and its time. A pick opens
-   *  that building's own card; building it there raises it on this plot and pushes the wall out to take it in. */
-  private openPlotCard(plot: MapPlot): void {
+  /** KEEP-MAP 4: the map's "+": a drawer over the map (the castle in sight above it) listing every building not yet raised, its picture,
+   *  name, price and time, greyed with the reason when it cannot be built now. A tap opens its card; building it there gives it the
+   *  nearest open plot (`buildPlot`). It pages and never scrolls. */
+  private openBuildList(): void {
     const m = this.meta;
     this.closeSheet();
-    const SIDE_WORDS: Record<string, string> = { N: 'north', NE: 'north-east', SE: 'south-east', SW: 'south-west', NW: 'north-west' };
+    const rows = buildRows(m, { open: chapelOpen(m), waits: chapelWaits(m) });
+    // (as many rows a page as the screen holds; `draw` takes two off while a page would scroll, so none ever does)
+    let per = listPerPage(window.innerHeight);
     const menu: OrnateMenu = ornateMenu({
-      id: 'castlePlot',
+      id: 'castleBuild',
+      kind: 'drawer',
+      asked: true,
       eyebrow: 'The Keep',
-      title: 'An open plot',
-      sub: `The ${SIDE_WORDS[sideOf(plot)]} side, ${ringOf(plot) === 1 ? 'near the keep' : 'out by the wall'}`,
+      title: 'Build',
+      sub: rows.length ? `${rows.length} building${rows.length === 1 ? '' : 's'} yet to raise` : 'Every building stands',
       onClose: () => {
         if (this.castleMenu !== menu) return;
         this.castleMenu = null;
@@ -1166,33 +1172,55 @@ export class Home {
         if (this.isOpen && this.tab === 'castle') this.castle.start();
       },
     });
+    menu.root.classList.add('kmBuildVeil');
     this.castleMenu = menu;
     this.cardOpen = true;
-    this.castle.stop();
-    menuNote(menu.body, 'Choose a building to raise here. The wall moves out to take it in.');
-    const grid = menuSection(menu.body, 'Buildings', `${sitesToPlace(m).length} to raise`, 2);
-    for (const id of sitesToPlace(m)) {
-      const cost = siteCosts(id)[0];
-      const pick = menuChoice(grid, {
-        title: siteName(id),
-        lines: [siteBenefit(id, 1), m.crowns >= cost ? `${cost} crowns · ${clockText(buildMs(id, 1))}` : [`${cost} crowns · ${clockText(buildMs(id, 1))}`, 'lock']],
-        onPick: () => {
-          this.placing = { plot, site: id };
-          if (id === 'chapel' && !chapelBuilt(m)) this.openChapel();
-          else this.openBuilding(id);
-        },
+    // (the map stays in sight and alive behind the drawer)
+    const draw = (page: number): void => {
+      const pages = pagesOf(rows.length, per);
+      page = Math.min(page, pages - 1);
+      menu.body.replaceChildren();
+      menu.root.dataset.page = String(page);
+      if (!rows.length) menuNote(menu.body, 'Every building stands. Tap one on the map for its card and its next level.');
+      const grid = menuSection(menu.body, undefined, undefined, 2);
+      for (const r of pageRows(rows, per, page)) {
+        const price = `${r.cost} crowns · ${clockText(r.ms)}`;
+        const pick = menuChoice(grid, {
+          title: siteName(r.id),
+          lines: greyed(r.state) ? [price, [r.reason, 'lock']] : [r.state === 'poor' ? [price, 'lock'] : price, siteBenefit(r.id, 1)],
+          disabled: greyed(r.state),
+          onPick: () => this.openBuildCard(r.id),
+        });
+        pick.dataset.site = r.id;
+        pick.dataset.state = r.state;
+        const pic = el('img', 'crPlotPic');
+        pic.src = lookPicture(r.id, 1);
+        pic.alt = '';
+        pick.prepend(pic);
+      }
+      if (m.works) {
+        const hint = menuNote(menu.body, `The builders are at the ${siteName(m.works.id)}: `);
+        hint.append(el('span', 'worksLeft', clockText(worksLeft(m, Date.now()))), ' left.');
+      }
+      menuFoot(menu, {
+        back: { word: 'close' },
+        primary: pages > 1 ? { label: `Page ${page + 1} of ${pages} ›`, onClick: () => { play('ledger'); draw((page + 1) % pages); } } : undefined,
       });
-      pick.dataset.site = id;
-      const pic = el('img', 'crPlotPic');
-      pic.src = lookPicture(id, 1);
-      pic.alt = '';
-      pick.prepend(pic);
-    }
-    if (m.works) {
-      const hint = menuNote(menu.body, `The builders are at the ${siteName(m.works.id)}: `);
-      hint.append(el('span', 'worksLeft', clockText(worksLeft(m, Date.now()))), ' left.');
-    }
-    menuFoot(menu, { back: { word: 'close' } });
+      if (per > 2 && menu.body.scrollHeight > menu.body.clientHeight + 1) {
+        per -= 2;
+        draw(Math.floor((page * (per + 2)) / per));
+      }
+    };
+    draw(0);
+  }
+
+  /** A building from the "+" list: its card, with where it will stand; Build there raises it on that plot. */
+  private openBuildCard(id: SiteId): void {
+    const m = this.meta;
+    const plot = buildPlot(m, id);
+    this.placing = plot ? { plot, site: id } : null;
+    if (id === 'chapel' && !chapelBuilt(m)) this.openChapel();
+    else this.openBuilding(id);
   }
 
   /** A building's upgrade card (over the courtyard): what it gives now and next, its cost, and the Build button. */
@@ -1335,6 +1363,15 @@ export class Home {
     const on = this.worksOn(site);
     const words = el('span', 'crPrimaryWords');
     let disabled = false;
+    // (KEEP-MAP 4: a building not yet raised is given the nearest open plot; with none open it cannot be raised)
+    const keep = (this.meta.keep ??= { plots: {} });
+    const unplaced = !siteStands(this.meta, site) && !plotOf(keep, site);
+    const plot = unplaced ? (this.placing?.site === site ? this.placing.plot : buildPlot(this.meta, site)) : null;
+    if (unplaced && plot) menuNote(menu.body, `It will stand ${plotWords(plot)}.`).dataset.plot = plot;
+    if (unplaced && !plot) {
+      menuNote(menu.body, 'No plot is open inside the wall to raise it on.');
+      disabled = true;
+    }
     if (on === 'here') {
       words.append('Building · ', el('span', 'worksLeft', clockText(worksLeft(this.meta, Date.now()))));
       disabled = true;
@@ -1345,7 +1382,7 @@ export class Home {
       const time = el('span', 'crTime');
       time.append(medal('clock'), clockText(ms));
       words.append('Build · ', medal('crowns'), String(cost), time);
-      disabled = on === 'elsewhere' || !affordable;
+      disabled ||= on === 'elsewhere' || !affordable;
     }
     const { primary } = menuFoot(menu, {
       back: { word: 'close' },
@@ -1354,14 +1391,14 @@ export class Home {
         disabled,
         onClick: () => {
           if (!start()) return;
-          // (KEEP-MAP: a building raised from a plot's card stands on that plot; any other new one is given its home on the map)
-          const placing = this.placing;
+          // (KEEP-MAP 4: a new building stands on the plot its card named, the nearest open one; settleKeep places any other)
           this.placing = null;
-          if (placing?.site === site) placeSite((this.meta.keep ??= { plots: {} }), placing.plot, site);
+          if (plot) placeSite((this.meta.keep ??= { plots: {} }), plot, site);
           settleKeep(this.meta);
           saveMeta(this.meta);
+          // (the card goes and the map glides to the plot, where the build plays: `CastleScene.cheer`)
+          menu.close();
           this.refresh();
-          site === 'chapel' && !chapelBuilt(this.meta) ? this.openChapel() : this.openBuilding(site);
         },
       },
     });

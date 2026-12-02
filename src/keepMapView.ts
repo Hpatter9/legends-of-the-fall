@@ -1,14 +1,15 @@
 // KEEP-MAP: the Castle tab's map (docs/design/keep-map.md, docs/notes/keep-map-1.md). A walled town seen from above, drawn on one
-// canvas: the keep in the middle, the wall standing at each side's ring, the buildings on their plots, the empty plots with a "+", and the
-// unlocked heroes (and Duchess) strolling its streets. It pans with a finger and pinches to zoom; a tap on a building, a plot, the keep or
-// a hero calls the page's hooks. Presentation only: it reads the castle and the map from the meta and changes nothing.
+// canvas: the keep in the middle, the wall standing at each side's ring, the buildings on their plots, and the unlocked
+// heroes (and Duchess) strolling its streets. It pans with a finger and pinches to zoom; a tap on a building, the keep or a hero calls the
+// page's hooks (since KEEP-MAP 4 new buildings come from the page's "+", not from an empty plot). Presentation only: it reads the castle and the map from the meta and changes nothing.
 //
 // Phase 1 is drawn with stand-ins (the courtyard kit's pieces for the buildings and the trees, the wall and the towers drawn here); the
 // Blender-rendered castle replaces them piece by piece (`keepMapArt` in later phases).
 
 import type { Meta } from './sim/meta';
 import { siteLevel, siteName, siteTop, worksLeft, clockText, chapelLevel, BUILDING_IDS, ROOM_BUILDING_IDS, type SiteId } from './sim/castle';
-import { PLOT_IDS, keepLookOf, lookOf, plotOpen, sitesToPlace, wallRings, type KeepMap, type PlotId, type WallRings } from './sim/keepMap';
+import { PLOT_IDS, keepLookOf, lookOf, plotOpen, wallRings, type KeepMap, type PlotId, type WallRings } from './sim/keepMap';
+import { GLIDE_MS, glideAt } from './keepBuildRules';
 import {
   C, KEEP_BOX, WORLD, outskirtsShown, clampCam, gateOf, hitAt, homeCam, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
   zoomLimits, type Cam, type Paths, type Pt, type WallPiece,
@@ -71,8 +72,6 @@ export function keepMapArt(): Promise<void> {
 }
 
 export interface MapHooks {
-  /** An open plot was tapped: offer the buildings for it. */
-  plot(p: PlotId): void;
   /** A building (or the works on it) was tapped. */
   site(id: SiteId): void;
   /** The keep was tapped. */
@@ -133,6 +132,8 @@ export class KeepMapView {
   private baseKey = '';
   private trees: { k: ArtKey; x: number; y: number; s: number }[] = [];
   private cam: Cam | null = null;
+  /** KEEP-MAP 4: the camera gliding to a new building's plot (its plot found once the map has it), from where it was. */
+  private glide: { from: Cam; id: SiteId; t0: number } | null = null;
   private vw = 0;
   private vh = 0;
   private res = 1;
@@ -255,7 +256,7 @@ export class KeepMapView {
     if (!m) return;
     const built = PLOT_IDS.flatMap((p) => (this.plots.plots[p] ? [siteName(this.plots.plots[p]!)] : []));
     const open = PLOT_IDS.filter((p) => !this.plots.plots[p] && plotOpen(this.plots, p)).length;
-    this.canvas.setAttribute('aria-label', `The castle from above. ${built.length ? `Standing: ${built.join(', ')}.` : 'Only the keep stands.'} ${open} open plot${open === 1 ? '' : 's'}. The Buildings tab lists every building.`);
+    this.canvas.setAttribute('aria-label', `The castle from above. ${built.length ? `Standing: ${built.join(', ')}.` : 'Only the keep stands.'} ${open} open plot${open === 1 ? '' : 's'}. The Build button lists the buildings that can be built; tap a building for its card.`);
   }
 
   private chipText(): void {
@@ -276,6 +277,31 @@ export class KeepMapView {
       this.draw();
     }
     if (open) this.hooks.site(id);
+  }
+
+  /** KEEP-MAP 4: glide to a building's plot (a building just started from the "+"), so its build is seen where it rises; at once with
+   *  motion reduced. A finger on the map stops it. */
+  glideTo(id: SiteId): void {
+    if (!this.cam) return;
+    this.glide = { from: { ...this.cam }, id, t0: performance.now() };
+    this.draw();
+  }
+
+  /** The glide's camera this frame (and the glide ended once there, or given up if the building never finds its plot). */
+  private stepGlide(): void {
+    const gl = this.glide;
+    if (!gl || !this.cam) return;
+    const t = performance.now() - gl.t0;
+    const p = PLOT_IDS.find((x) => this.plots.plots[x] === gl.id);
+    if (!p) {
+      if (t > 2000) this.glide = null;
+      return;
+    }
+    const b = plotBox(p);
+    const to = clampCam({ x: b.x + b.w / 2, y: b.y + b.h / 2, s: Math.max(gl.from.s, 0.8) }, this.vw, this.vh);
+    const at = this.reduced ? GLIDE_MS : t;
+    this.cam = clampCam(glideAt(gl.from, to, at), this.vw, this.vh);
+    if (at >= GLIDE_MS) this.glide = null;
   }
 
   /* ------------------------------------------------------------ the loop */
@@ -300,7 +326,7 @@ export class KeepMapView {
     if (!this.running || document.hidden) return;
     this.raf = requestAnimationFrame((n) => this.loop(n));
     // (COOL-RUN: 30 frames a second while the heroes stroll, 60 only while a finger moves the map; the saver 30 throughout)
-    if (!this.gate.pass(t, mapFps(this.pointers.size > 0, saverOn()))) return;
+    if (!this.gate.pass(t, mapFps(this.pointers.size > 0 || !!this.glide, saverOn()))) return;
     const dt = Math.max(0, Math.min(100, t - this.last));
     this.last = t;
     this.now += dt;
@@ -563,6 +589,7 @@ export class KeepMapView {
 
   private down(e: PointerEvent): void {
     if (!this.cam) return;
+    this.glide = null;
     this.canvas.setPointerCapture?.(e.pointerId);
     const [x, y] = this.local(e);
     this.pointers.set(e.pointerId, { x, y });
@@ -661,8 +688,8 @@ export class KeepMapView {
     if (!hit) return;
     if (hit.kind === 'keep') return this.hooks.keep();
     const id = this.plots.plots[hit.plot];
+    // (KEEP-MAP 4: an empty plot is only ground: new buildings come from the "+", which gives them their plot)
     if (id) return this.hooks.site(id);
-    if (plotOpen(this.plots, hit.plot) && this.meta && sitesToPlace(this.meta).length) this.hooks.plot(hit.plot);
   }
 
   /* ------------------------------------------------------------ drawing */
@@ -866,6 +893,7 @@ export class KeepMapView {
   }
 
   draw(): void {
+    this.stepGlide();
     const cam = this.cam;
     if (!cam || !this.vw || !this.meta) return;
     if (!this.trees.length && art) this.plantTrees();
@@ -1458,13 +1486,13 @@ export class KeepMapView {
     g.imageSmoothingEnabled = true;
   }
 
-  /** The marks over the map: a level plate on each building, its name when zoomed in, the clock on the works, a "+" on each open plot. */
+  /** The marks over the map: a level plate on each building, its name when zoomed in, the clock on the works (KEEP-MAP 4: the open plots'
+   *  "+" gave way to the one "+" low on the map). */
   private marks(): void {
     const m = this.meta!;
     const cam = this.cam!;
     const g = this.g;
     const toScreen = (x: number, y: number): Pt => [(x - cam.x) * cam.s + this.vw / 2, (y - cam.y) * cam.s + this.vh / 2];
-    const offer = sitesToPlace(m).length > 0;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     for (const p of PLOT_IDS) {
@@ -1472,22 +1500,7 @@ export class KeepMapView {
       const id = this.plots.plots[p];
       const [sx, sy] = toScreen(b.x + b.w / 2, b.y + b.h / 2);
       if (sx < -40 || sx > this.vw + 40 || sy < -40 || sy > this.vh + 40) continue;
-      if (!id) {
-        if (!plotOpen(this.plots, p) || !offer) continue;
-        const pulse = this.reduced ? 1 : 1 + 0.06 * Math.sin(this.now / 380 + b.x);
-        const r = 13 * pulse;
-        g.fillStyle = 'rgba(40,80,50,.92)';
-        g.strokeStyle = '#ffe296';
-        g.lineWidth = 2;
-        g.beginPath();
-        g.arc(sx, sy, r, 0, Math.PI * 2);
-        g.fill();
-        g.stroke();
-        g.fillStyle = '#fff6dc';
-        g.font = 'bold 18px Georgia, serif';
-        g.fillText('+', sx, sy + 1);
-        continue;
-      }
+      if (!id) continue;
       const level = id === 'chapel' ? chapelLevel(m) : siteLevel(m.castle, id);
       const works = m.works?.id === id;
       const [px, py] = toScreen(b.x + b.w / 2, b.y + b.h + 2);
