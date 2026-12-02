@@ -35,10 +35,13 @@ export interface StarterPack {
   heroes: readonly [string, string, string];
 }
 
-/** The two packs every new save is offered, in the order the pick screen shows them. */
+/** The three groups every new save is offered, in the order the pick screen shows them. KING-FIRST 4 (the owner: "3 groups of set heroes ...
+ *  the three in each group to come from one family like 3 undead, 3 samurai, 3 monsters"; docs/design/king-first.md section 9): each is three
+ *  plain, pullable heroes of one family, none earned by content. */
 export const FIXED_PACKS: readonly StarterPack[] = [
-  { id: 'swordShield', name: 'Sword and Shield', line: 'Steel up front, a bow behind: hold the line and shoot past it.', chips: ['Shield', 'Sword', 'Bow'], heroes: ['knight', 'samurai', 'archer'] },
-  { id: 'bladeSpell', name: 'Blade and Spell', line: 'Pikes to hold them, a quick blade to cut them, fire to finish them.', chips: ['Pike', 'Blade', 'Spell'], heroes: ['peasant', 'kunoichi', 'wizard'] },
+  { id: 'samurai', name: 'The Samurai', line: 'Steel and discipline: a sword at the front, a shadow at the flank, a bow behind.', chips: ['Katana', 'Kunai', 'Yumi'], heroes: ['samurai', 'kunoichi', 'archer'] },
+  { id: 'restlessDead', name: 'The Restless Dead', line: 'They do not stay down: two walls that cheat death, and a plague that spreads.', chips: ['Claws', 'Wraps', 'Plague'], heroes: ['shambler', 'mummy', 'plagueDoctor'] },
+  { id: 'beasts', name: 'The Beasts', line: 'Horn, fang and hoof: brawlers who hit harder together and scatter the first rush.', chips: ['Horns', 'Gaze', 'Pipes'], heroes: ['minotaur', 'gorgon', 'satyr'] },
 ];
 
 export const STARTER_PACKS = FIXED_PACKS.length;

@@ -170,7 +170,8 @@ export const STEPS: readonly CoachStep[] = [
     id: 'spell',
     part: 'run',
     title: 'Your king\'s magic',
-    line: 'The fight waits for you. Drag Heal onto your heroes, or tap it and then a tile.',
+    // (KING-FIRST 4: the king chosen may carry no Heal: the line names no spell; a Basic is free, so one is always ready)
+    line: 'The fight waits for you. Drag your king\'s spell onto the field, or tap it and then a tile.',
     target: 'spell',
     alsoBoard: true,
     pause: true,

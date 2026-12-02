@@ -46,6 +46,8 @@ export interface KingRecord {
   freeWeek?: string;
   /** KING-FIRST 3: an old save's spellbook has been turned into its king's tree (`convertOld`). */
   converted?: true;
+  /** KING-FIRST 4: the kings this save may rule as (`kingsOwned.ts`); empty while a new save has yet to choose its first. */
+  owned?: string[];
 }
 
 export const kingOf = (m: Pick<Meta, 'king'>): KingRecord => m.king ?? { xp: 0 };
@@ -136,7 +138,7 @@ export function readKing(raw: unknown): KingRecord | undefined {
   const told = typeof r.told === 'number' && Number.isFinite(r.told) ? Math.max(1, Math.min(KING_CAP, Math.floor(r.told))) : undefined;
   const trees = readTrees(r.trees);
   const bonus = typeof r.bonus === 'number' && r.bonus > 0 ? Math.min(99, Math.floor(r.bonus)) : 0;
-  return { xp, ...(told ? { told } : {}), ...(trees ? { trees } : {}), ...(bonus ? { bonus } : {}), ...(typeof r.freeWeek === 'string' ? { freeWeek: r.freeWeek } : {}), ...(r.converted ? { converted: true as const } : {}) };
+  return { xp, ...(told ? { told } : {}), ...(trees ? { trees } : {}), ...(bonus ? { bonus } : {}), ...(typeof r.freeWeek === 'string' ? { freeWeek: r.freeWeek } : {}), ...(r.converted ? { converted: true as const } : {}), ...(Array.isArray(r.owned) ? { owned: [...new Set(r.owned.filter((x): x is string => typeof x === 'string' && x in SCHOOLS))] } : {}) };
 }
 
 /* -------------------------------------------------------------- an old save's due */

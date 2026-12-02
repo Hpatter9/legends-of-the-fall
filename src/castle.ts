@@ -40,7 +40,8 @@ import { TrophyWallModal } from './trophyWall';
 
 // Bespoke Castle Throne Room background and Seated King sprite sheets
 import { settings, setSetting, onSettings, saverOn } from './settings';
-import { PAID_RULERS, RULERS, rulerOf, rulerOwned, rulerWords } from './rulerRules';
+import { PAID_RULERS, RULERS, rulerHeld, rulerOf, rulerOwned, rulerWords } from './rulerRules';
+import { kingWay } from './sim/kingsOwned';
 import { shopOn } from './iapView';
 import { PRODUCTS } from './iapRules';
 import { CrownTerracePainter, DUCHESS_FRAMES } from './render/crownTerracePaint';
@@ -949,8 +950,10 @@ export class CastleScene {
     const grid = menuSection(menu.body,'Royal domains',`${shown.length} kingdoms`,2);
     for (const ruler of shown) {
       const theme = RULER_COURTS[ruler.id];
-      const owned = rulerOwned(ruler.id);
-      const button = menuChoice(grid,{title:ruler.name,lines:owned ? [theme.name] : [theme.name, ['In the Shop','lock']],on:settings().ruler===ruler.id,disabled:!owned,onPick:() => {
+      // (KING-FIRST 4: a free king not yet won is locked too, with how it is won)
+      const owned = rulerHeld(ruler.id);
+      const way = PAID_RULERS[ruler.id] ? 'In the Shop' : (kingWay(ruler.id, ruler.female) ?? 'Not yet won');
+      const button = menuChoice(grid,{title:ruler.name,lines:owned ? [theme.name] : [theme.name, [way,'lock']],on:settings().ruler===ruler.id,disabled:!owned,onPick:() => {
         setSetting('ruler',ruler.id); setSetting('rulerPicked',true); menu.close();
       }});
       const image = el('img','crCourtPreview'); image.src = terraceArtUrl(ruler.id); image.alt = ''; image.loading = 'lazy';

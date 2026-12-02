@@ -757,7 +757,8 @@ export class Home {
     this.tabBtns.get('battle')!.classList.remove('new');
     // (UX-FIXES: the Spells tab is dimmed with a lock until the Chapel is built; a tap says why on its page)
     const spellsTab = this.tabBtns.get('spells')!;
-    const shut = !chapelBuilt(m);
+    // (KING-FIRST 4: the King page is open from the start; the Chapel keeps its rooms)
+    const shut = false;
     spellsTab.classList.toggle('locked', shut);
     // (KING-FIRST 3b: the tab wears its mark while the king has a skill point to spend)
     const slotFree = !shut && pointsFree(m, settings().ruler) > 0;

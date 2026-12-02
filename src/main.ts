@@ -1,7 +1,9 @@
+import { chooseKing, kingsOwned, needsKing, settleKings } from './sim/kingsOwned';
+import { pickKing } from './kingPick';
 import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { DAILY_XP, gainKingXp, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
 import { modeShown, namesHiddenMode } from './sim/hiddenModes';
-import { rulerOf } from './rulerRules';
+import { rulerOf, setKingsHere } from './rulerRules';
 import { OWNED_CHANGED } from './iapView';
 import { heraldPortrait } from './heraldArt';
 // Legends of the Last Keep: the phone page. The board is drawn with Pixi; the bench, the buttons and the banners are plain
@@ -509,6 +511,9 @@ class Game {
     watchSaves();
     let unreadable: string | null = null;
     this.meta = loadMeta((Date.now() % 100000) + 1, localStorage, (raw) => (unreadable = raw));
+    // (KING-FIRST 4: the kings owned: an old save owns the three, its own and those it has won; the page's pickers read them)
+    settleKings(this.meta, settings().ruler);
+    setKingsHere(() => kingsOwned(this.meta));
     // (KING-FIRST 3b: a save from before the tree has its spellbook turned into its king's tree, once)
     convertOld(this.meta, settings().ruler);
     if (unreadable !== null) await tellUnreadable(keepUnreadable(unreadable));
@@ -528,11 +533,21 @@ class Game {
     initQuips(this.meta.seed);
     // (a new save, or one after Start over, picks its first three heroes before anything else; an address with a seed is a test page and takes the first pack)
     let firstSession = false;
+    // (KING-FIRST 4: a new save chooses its king first of all; a test page with a seed takes the Iron Stag)
+    if (needsKing(this.meta)) {
+      if (seed) {
+        chooseKing(this.meta, 'iron_stag');
+        setSetting('ruler', 'iron_stag');
+      } else await pickKing(this.meta);
+      saveMeta(this.meta);
+    }
     if (needsStarter(this.meta)) {
       // (UX-FIXES: a new save goes from the pick straight to wave 1's deploy: the opening is the one title sequence, so the Orc Warband's
       // own intro film is marked seen and not played again behind it; the Scenes list still has it)
       firstSession = !seed;
-      // (the opening cinematic comes first, before the pick: the player has no heroes yet, so a fixed trio plays it; a test page with a seed has none)
+      // (the opening cinematic comes next, before the heroes' pick: the player has no heroes yet, so a fixed trio plays it; a test page with a
+      // seed has none. KING-FIRST 4: it plays after the king is chosen, with that king: the stand-in for the keep's attack, which the owner
+      // will make later)
       if (!seed) await this.playDue({ kind: 'starter' }, { party: [...(SCENES.opening.trio ?? [])] });
       if (seed) pickStarter(this.meta, 0);
       else await chooseStarter(this.meta);
@@ -5126,6 +5141,11 @@ class Game {
         + (this.dailyPay?.chest ? DAILY_XP : 0) + (trialPay ? trialPay.tiers.length * TRIAL_TIER_XP : 0);
       gainKingXp(this.meta, kingXp);
       toastLines(tellKing(this.meta));
+      // (KING-FIRST 4: a king won by this clear is told)
+      toastLines(settleKings(this.meta, settings().ruler).map((id) => {
+        const r = rulerOf(id);
+        return `The ${r.name} answers your call · rule as ${r.female ? 'her' : 'him'} from Settings, Ruler`;
+      }));
       // (a quest battle pays no crowns by the wave: its quest pays, QUEST-BATTLES)
       const quest = run.mode?.kind === 'quest';
       this.crownGain = this.pay ? this.pay.crowns : this.dailyPay ? this.dailyPay.crowns : trialPay ? trialPay.crowns : quest ? 0 : earn(this.meta, stage, won, rating.stars);

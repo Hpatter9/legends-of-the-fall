@@ -9,7 +9,6 @@ import { onSettings, settings, saverOn } from './settings';
 import { spellbookView } from './spellbook';
 import { menuWell } from './ornateMenu';
 import type { Meta } from './sim/meta';
-import { spellsOpen } from './sim/castle';
 import { chapelOpen, chapelWaits, modeOpen } from './sim/modeUnlock';
 import { schoolOf } from './sim/schools';
 import { AmbientLayer } from './render/ambientLayer';
@@ -84,7 +83,8 @@ export class Library {
   update(meta: Meta): void {
     this.meta = meta;
     this.kingLine.textContent = kingLine(meta);
-    const open = spellsOpen(meta);
+    // (KING-FIRST 4: the King page is open from the start: the king is the first thing a save has)
+    const open = true;
     this.lock.hidden = open;
     // (FIRST-HOUR: while the Chapel cannot be raised the reason says so, with the stars still to win, not only "build the Chapel";
     // FIRST-HOUR 3: the Castle opens at 6 stars and the Chapel still at 10, so the line counts the Chapel's stars)
