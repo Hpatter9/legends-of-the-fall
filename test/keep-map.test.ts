@@ -1,0 +1,195 @@
+// KEEP-MAP: the Castle tab's map (docs/design/keep-map.md): plots, the wall, the streets, the camera, and old castles laid onto the map.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadMeta, newMeta } from '../src/sim/meta';
+import { siteTop, type SiteId } from '../src/sim/castle';
+import {
+  MAP_SITES, PLOT_IDS, SIDES, innerOf, lookOf, keepLookOf, outerOf, placeSite, plotOf, plotOpen, readKeep, settleKeep, sitesToPlace, siteStands,
+  wallRings, type KeepMap, type PlotId,
+} from '../src/sim/keepMap';
+import {
+  KEEP_BOX, WORLD, clampCam, homeCam, hitAt, inBox, inPoly, keepPaths, mapFps, mapRes, plotBox, route, wallPieces, wallPolygon, walkersFor, zoomLimits,
+  type Pt,
+} from '../src/keepMapRules';
+
+/** A castle with these sites built (level 1), as a save would hold it. */
+function castleWith(sites: readonly SiteId[]) {
+  const m = newMeta(1);
+  for (const id of sites) {
+    if (id === 'chapel') {
+      m.chapel = true;
+      m.castle.chapel = 1;
+    } else m.castle[id] = 1;
+  }
+  return m;
+}
+
+test('an old castle is laid onto the map: every standing building once, the near ring first, nothing else changed', () => {
+  for (let mask = 0; mask < 1 << MAP_SITES.length; mask++) {
+    const sites = MAP_SITES.filter((_, i) => mask & (1 << i));
+    const m = castleWith(sites);
+    const before = JSON.stringify({ castle: m.castle, crowns: m.crowns, chapel: m.chapel, works: m.works });
+    settleKeep(m);
+    const k = m.keep!;
+    for (const id of MAP_SITES) assert.equal(!!plotOf(k, id), sites.includes(id), `${id} placed iff it stands (mask ${mask})`);
+    assert.equal(Object.keys(k.plots).length, sites.length);
+    for (const p of PLOT_IDS) if (p.endsWith('2') && k.plots[p]) assert.ok(k.plots[innerOf(p.slice(0, -1) as never)], `${p} only after its inner plot`);
+    // (five or fewer buildings fill the near ring only)
+    if (sites.length <= 5) assert.ok(Object.keys(k.plots).every((p) => p.endsWith('1')), `mask ${mask} stays in the near ring`);
+    assert.equal(JSON.stringify({ castle: m.castle, crowns: m.crowns, chapel: m.chapel, works: m.works }), before, 'the castle reads the same');
+    assert.equal(settleKeep(m), false, 'settling again changes nothing');
+  }
+});
+
+test('a building going up has a plot; the builders at an unbuilt site place it', () => {
+  const m = newMeta(1);
+  m.works = { id: 'stable', level: 1, doneAt: 99 };
+  settleKeep(m);
+  assert.equal(plotOf(m.keep!, 'stable'), 'N1', 'the Stable goes to the first free near plot (its own far plot is locked)');
+  assert.ok(siteStands(m, 'stable'));
+});
+
+test('a save from before the map carries its castle over on load, and the map survives a save and load', () => {
+  const old = castleWith(['treasury', 'barracks', 'chapel', 'mageTower', 'library', 'armoury', 'stable']) as unknown as Record<string, unknown>;
+  delete old.keep;
+  const back = loadMeta(1, { getItem: () => JSON.stringify(old) });
+  assert.equal(back.castle.treasury, 1);
+  assert.equal(back.castle.mageTower, 1);
+  const placed = Object.values(back.keep!.plots).sort();
+  assert.deepEqual(placed, ['armoury', 'barracks', 'chapel', 'library', 'mageTower', 'stable', 'treasury']);
+  assert.equal(back.keep!.plots.N1, 'chapel');
+  assert.equal(back.keep!.plots.N2, 'mageTower', 'the Mage Tower behind the Chapel, its own plot');
+  // (a player's own choice is kept as it was)
+  back.keep!.plots = { SW1: 'treasury', SW2: 'mageTower', N1: 'chapel', NE1: 'barracks', NW1: 'library', SE1: 'armoury', SE2: 'stable' };
+  const again = loadMeta(1, { getItem: () => JSON.stringify(back) });
+  assert.deepEqual(again.keep!.plots, back.keep!.plots);
+});
+
+test('a damaged map is read safely: unknown plots and sites dropped, a site named twice kept once, a stranded far plot dropped', () => {
+  const k = readKeep({ plots: { N1: 'chapel', N2: 'chapel', NE1: 'castleOfGlass', Q9: 'library', SW2: 'smithy', SE1: 'treasury' } });
+  assert.deepEqual(k.plots, { N1: 'chapel', SE1: 'treasury' });
+  assert.deepEqual(readKeep(null).plots, {});
+  assert.deepEqual(readKeep({ plots: 'x' }).plots, {});
+});
+
+test('a far plot opens once its near plot has a building; a plot takes one building, a building one plot', () => {
+  const k: KeepMap = { plots: {} };
+  for (const s of SIDES) {
+    assert.ok(plotOpen(k, innerOf(s)));
+    assert.ok(!plotOpen(k, outerOf(s)));
+  }
+  assert.ok(!placeSite(k, 'N2', 'library'), 'locked');
+  assert.ok(placeSite(k, 'N1', 'library'));
+  assert.ok(!placeSite(k, 'N1', 'chapel'), 'taken');
+  assert.ok(!placeSite(k, 'NE1', 'library'), 'the Library stands already');
+  assert.ok(placeSite(k, 'N2', 'chapel'));
+});
+
+test("a plot's card offers every building not yet raised, the Chapel first", () => {
+  const m = castleWith(['treasury']);
+  settleKeep(m);
+  const offer = sitesToPlace(m);
+  assert.equal(offer[0], 'chapel');
+  assert.ok(!offer.includes('treasury'));
+  assert.equal(offer.length, 9);
+});
+
+test('a building shows three looks by its level, the keep three by the castle rank', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map((l) => lookOf(l, 7)), [0, 0, 1, 1, 1, 2, 2]);
+  assert.deepEqual([1, 2, 3].map((l) => lookOf(l, 3)), [0, 1, 2]);
+  for (const id of MAP_SITES) assert.equal(lookOf(siteTop(id), siteTop(id)), 2);
+  assert.deepEqual([0, 15, 16, 31, 32, 46].map(keepLookOf), [0, 0, 1, 1, 2, 2]);
+});
+
+/** Every map a player can make: each side empty, its near plot built, or both. */
+function everyMap(): KeepMap[] {
+  const out: KeepMap[] = [];
+  for (let n = 0; n < 3 ** SIDES.length; n++) {
+    const k: KeepMap = { plots: {} };
+    let x = n;
+    let i = 0;
+    for (const s of SIDES) {
+      const r = x % 3;
+      x = Math.floor(x / 3);
+      if (r >= 1) k.plots[innerOf(s)] = MAP_SITES[i++];
+      if (r === 2) k.plots[outerOf(s)] = MAP_SITES[i++];
+    }
+    out.push(k);
+  }
+  return out;
+}
+
+test('the wall moves out side by side, and holds the keep and every building', () => {
+  const maps = everyMap();
+  assert.equal(maps.length, 243);
+  for (const k of maps) {
+    const r = wallRings(k);
+    for (const s of SIDES) assert.equal(r[s], k.plots[outerOf(s)] ? 2 : k.plots[innerOf(s)] ? 1 : 0);
+    assert.equal(r.S, Math.min(r.SE, r.SW));
+    const poly = wallPolygon(r);
+    for (const p of PLOT_IDS) {
+      if (!k.plots[p]) continue;
+      const b = plotBox(p);
+      for (const c of [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]] as Pt[]) assert.ok(inPoly(c, poly), `${p} inside the wall`);
+    }
+    for (const c of [[KEEP_BOX.x, KEEP_BOX.y], [KEEP_BOX.x + KEEP_BOX.w, KEEP_BOX.y + KEEP_BOX.h]] as Pt[]) assert.ok(inPoly(c, poly));
+    // (an open plot that is still empty lies outside: building on it is what pushes the wall out)
+    for (const p of PLOT_IDS) if (!k.plots[p] && plotOpen(k, p)) {
+      const b = plotBox(p);
+      assert.ok(!inPoly([b.x + b.w / 2, b.y + b.h / 2], poly), `${p} empty and outside`);
+    }
+    // (the runs and the spurs join up into the outline)
+    const pieces = wallPieces(r);
+    assert.equal(pieces.filter((x) => x.kind === 'run').length, 6);
+    assert.ok(poly.every((p) => pieces.some((x) => Math.hypot(x.a[0] - p[0], x.a[1] - p[1]) < 1 || Math.hypot(x.b[0] - p[0], x.b[1] - p[1]) < 1)));
+  }
+});
+
+test('every street stays inside the wall and off the buildings, and every spot can be walked to from the keep', () => {
+  for (const k of everyMap()) {
+    const poly = wallPolygon(wallRings(k));
+    const g = keepPaths(k);
+    for (const [a, b] of g.edges) {
+      const [p, q] = [g.pts[a], g.pts[b]];
+      for (let t = 0; t <= 1; t += 0.05) {
+        const x: Pt = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+        assert.ok(inPoly(x, poly), `${g.names[a]}-${g.names[b]} inside the wall (${JSON.stringify(k.plots)})`);
+        assert.ok(!inBox(x, KEEP_BOX, -2), `${g.names[a]}-${g.names[b]} off the keep`);
+        for (const pl of PLOT_IDS) if (k.plots[pl]) assert.ok(!inBox(x, plotBox(pl), -4), `${g.names[a]}-${g.names[b]} off ${pl} (${JSON.stringify(k.plots)})`);
+      }
+    }
+    const door = g.names.indexOf('door');
+    for (const s of g.spots) assert.ok(route(g, door, s).length > 0, `${g.names[s]} reachable`);
+    // (every building has a door on the streets)
+    for (const pl of PLOT_IDS) if (k.plots[pl]) assert.ok(g.names.includes(`d-${pl}`), `${pl}'s door`);
+  }
+});
+
+test('a tap finds the keep, or the plot under the finger', () => {
+  assert.deepEqual(hitAt([KEEP_BOX.x + 80, KEEP_BOX.y + 60]), { kind: 'keep' });
+  for (const p of PLOT_IDS) {
+    const b = plotBox(p);
+    assert.deepEqual(hitAt([b.x + b.w / 2, b.y + b.h / 2]), { kind: 'plot', plot: p as PlotId });
+  }
+  assert.equal(hitAt([10, 10]), null);
+});
+
+test('the camera keeps the world in view and its zoom within limits; the map runs within COOL-RUN', () => {
+  for (const [vw, vh] of [[393, 640], [360, 560], [412, 700]]) {
+    const { min, max } = zoomLimits(vw, vh);
+    assert.ok(min * WORLD.w >= vw - 0.01 && min * WORLD.h >= vh - 0.01, 'zoomed out, the world still fills the view');
+    const home = homeCam(vw, vh);
+    assert.equal(home.s, min);
+    const far = clampCam({ x: -500, y: 9000, s: 99 }, vw, vh);
+    assert.equal(far.s, max);
+    assert.ok(far.x - vw / 2 / far.s >= 0 && far.y + vh / 2 / far.s <= WORLD.h + 0.01);
+  }
+  assert.equal(mapFps(true, false), 60);
+  assert.equal(mapFps(false, false), 30);
+  assert.equal(mapFps(true, true), 30);
+  assert.equal(mapRes(3, false), 2);
+  assert.equal(mapRes(3, true), 1.5);
+  assert.equal(mapRes(1, false), 1);
+  assert.equal(walkersFor(false), 16);
+  assert.equal(walkersFor(true), 8);
+});
