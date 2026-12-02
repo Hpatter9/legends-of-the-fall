@@ -22,11 +22,11 @@ ROWS = [
     ('3. Burning ground (a fire wall)', 'before-fire-393-crop.png', 'after-fire-393-crop.png', None, ['after-fire-360-crop.png', 'after-fire-412-crop.png']),
     ('4. Ilyra\'s guardian (Death Denied)', 'before-ilyra-393-crop.png', 'after-ilyra-393-crop.png', None, ['after-ilyra-360-crop.png', 'after-ilyra-412-crop.png']),
     ('5. The nemesis temperaments', 'nemBefore/council-393.png', 'nemAfter/council-393.png', None, ['nemAfter/council-360.png', 'nemAfter/council-412.png']),
-    ('6a. Sort and Filter', 'awsBefore-roster-393.png', 'awsAfter-roster-393.png', None, ['awsAfter-roster-360.png', 'awsAfter-roster-412.png']),
-    ('6b. The War Council\'s pull tab', 'awsBefore-party-393.png', 'awsAfter-party-393.png', None, ['awsAfter-party-360.png', 'awsAfter-party-412.png']),
-    ('7a. The dunes', 'lfBefore-desert', 'lfAfter-desert', None, []),
-    ('7b. The meadows', 'lfBefore-plains', 'lfAfter-plains', None, []),
-    ('7c. The shrine', 'lfBefore-shrine', 'lfAfter-shrine', None, []),
+    ('6a. Sort and Filter', 'before-roster-393-crop.png', 'after-roster-393-crop.png', None, ['after-roster-360-crop.png', 'after-roster-412-crop.png']),
+    ('6b. The War Council\'s pull tab (below the page\'s foot: see the note)', 'before-party-393-crop.png', 'after-party-393-crop.png', None, ['after-party-360-crop.png', 'after-party-412-crop.png']),
+    ('7a. The dunes', 'lfBefore-desert', 'lfAfter-desert', None, ['lfAfter-desert-classic-360.png', 'lfAfter-desert-classic-412.png']),
+    ('7b. The meadows', 'lfBefore-plains', 'lfAfter-plains', None, ['lfAfter-plains-classic-360.png', 'lfAfter-plains-classic-412.png']),
+    ('7c. The shrine', 'lfBefore-shrine', 'lfAfter-shrine', None, ['lfAfter-shrine-classic-360.png', 'lfAfter-shrine-classic-412.png']),
     ('7d. The oasis', 'lfBefore-oasis', 'lfAfter-oasis', None, []),
     ('7e. The autumn wood', 'lfBefore-autumn', 'lfAfter-autumn', None, []),
     ('7f. The graveyard', 'lfBefore-graveyard', 'lfAfter-graveyard', None, []),
@@ -35,7 +35,8 @@ ROWS = [
     ('8. The stone golem', 'before-golem-393-crop.png', 'after-golem-393-crop.png', None, ['after-golem-360-crop.png', 'after-golem-412-crop.png']),
 ]
 # (crops for whole-screen shots, in points: set by looking at the shots)
-CROPS = {}
+LAND = (0, 70, 393, 270)
+CROPS = {('5. The nemesis temperaments', 'all'): (25, 435, 370, 745), **{(t, 'all'): LAND for t in ('7a. The dunes', '7b. The meadows', '7c. The shrine', '7d. The oasis', '7e. The autumn wood', '7f. The graveyard', '7g. The war camp', '7h. The mire')}}
 H = 360  # each picture's height on the sheet
 
 
@@ -59,8 +60,10 @@ def load(name, title):
     im = Image.open(p).convert('RGB')
     box = CROPS.get((title, 'all'))
     if box:
-        k = im.width / 393 if im.width > 500 else 1
-        im = im.crop(tuple(round(v * k) for v in box))
+        # (a shot is at one or two device pixels; its width in points is 393, 360 or 412, and the box's x is scaled to it)
+        dsf = 2 if im.width in (786, 720, 824) else 1
+        sx = im.width / dsf / 393
+        im = im.crop((round(box[0] * sx * dsf), round(box[1] * dsf), round(box[2] * sx * dsf), round(box[3] * dsf)))
     return im
 
 

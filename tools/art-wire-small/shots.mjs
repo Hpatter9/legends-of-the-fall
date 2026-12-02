@@ -46,7 +46,7 @@ async function open(w, h, save) {
   return { ctx, page };
 }
 const fullSave = () => ({
-  'legends.meta': JSON.stringify({ seed: 7, crowns: 4000, stones: 0, unlocked: HEROES, party: HEROES.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 5, barracks: 5, armoury: 5, mageTower: 4, stable: 5, library: 5 }, shards: {}, stars: {}, xp: Object.fromEntries(HEROES.map((k) => [k, 200000])), bestStage: 30, tower: 0, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], tutorials: TUTORIALS, scenes: ['opening'], duchessTaps: 5, duchessLucky: true, duchessHay: true, firstSteps: { done: [], ran: true, skipped: true } }),
+  'legends.meta': JSON.stringify({ seed: 7, crowns: 4000, stones: 0, unlocked: HEROES, party: HEROES.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 5, barracks: 5, armoury: 5, mageTower: 4, stable: 5, library: 5 }, shards: {}, stars: {}, xp: Object.fromEntries(HEROES.map((k) => [k, 200000])), bestStage: 30, tower: 0, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], tutorials: TUTORIALS, scenes: ['opening'], satchel: { bandage: 4, draught: 2, stew: 1 }, satchelPick: { bandage: 2 }, duchessTaps: 5, duchessLucky: true, duchessHay: true, firstSteps: { done: [], ran: true, skipped: true } }),
   'lotf-tips-off': '1',
   'legends.settings': JSON.stringify({ cinematics: false, quips: false, music: 0, effects: 0 }),
 });
@@ -169,7 +169,7 @@ const SCENES = {
     await deploy(page, ['knight', 'samurai', 'archer', 'wizard', 'cleric']);
     // (mid-fight, as a wall is only ever raised: the effects step only while the fight runs)
     await go(page);
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(250);
     await page.evaluate(() => {
       const g = window.__game;
       const b = g.b;
@@ -187,7 +187,14 @@ const SCENES = {
       g.fx.show(b, evs);
     });
     await page.waitForTimeout(1500);
-    await snap(page, 'fire', w, await around(page, "u.side === 'hero' && window.__game.b.walls.some((x) => x.by === u.id)", 50, w, h));
+    // (round the burning tiles, wherever the fighters have gone)
+    const tiles = await page.evaluate(() => {
+      const g = window.__game;
+      const c = document.querySelector('canvas').getBoundingClientRect();
+      const pts = (g.b.walls ?? []).map((x) => g.fx.root.toGlobal({ x: g.fx.tilePos(g.b, x.i % g.b.board.w, Math.floor(x.i / g.b.board.w))[0], y: g.fx.tilePos(g.b, x.i % g.b.board.w, Math.floor(x.i / g.b.board.w))[1] }));
+      return pts.length ? { x0: Math.min(...pts.map((p) => p.x)) + c.left, x1: Math.max(...pts.map((p) => p.x)) + c.left, y0: Math.min(...pts.map((p) => p.y)) + c.top, y1: Math.max(...pts.map((p) => p.y)) + c.top } : null;
+    });
+    await snap(page, 'fire', w, tiles && clip(tiles, 50, w, h));
     await ctx.close();
   },
   // Ilyra's Death Denied, fired by hand (her ultimate's charge filled, as tools/blender-fx/ult-shots.mjs does): the strike on her friends
@@ -225,12 +232,50 @@ const SCENES = {
     console.log(`${label} ${w}: guardians ${await page.evaluate(() => window.__guards ?? 'n/a')}`);
     await ctx.close();
   },
+  // the roster: its Sort and Filter, the advice cleared
+  async roster(w, h) {
+    const { ctx, page } = await open(w, h, fullSave());
+    await page.evaluate(() => window.__game.home.openRoster());
+    await page.waitForTimeout(1200);
+    await clear(page);
+    await page.waitForTimeout(400);
+    const b = await page.evaluate(() => {
+      const rs = [...document.querySelectorAll('.rosSortBtn, .rosFilterBtn')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+      return rs.length ? { x0: Math.min(...rs.map((r) => r.left)), x1: Math.max(...rs.map((r) => r.right)), y0: Math.min(...rs.map((r) => r.top)), y1: Math.max(...rs.map((r) => r.bottom)) } : null;
+    });
+    await snap(page, 'roster', w, b && clip(b, 26, w, h));
+    await ctx.close();
+  },
+  // the War Council (an army's party page) and its pull tab on the right edge
+  async party(w, h) {
+    const { ctx, page } = await open(w, h, fullSave());
+    await page.evaluate(() => window.__game.home.hooks.onArmy('orcs', 0));
+    // (the page slides in: it is waited for)
+    await page.waitForTimeout(3500);
+    await clear(page);
+    await page.waitForTimeout(400);
+    // (PARTY-LINE's rule that stands the page's pieces in its flow (`#party.pl > :not(...)`, partyLine.css) takes the tab with them, so
+    // it lies below the page's foot, not on its right edge: it is scrolled to, and photographed where it is)
+    await page.evaluate(() => document.getElementById('ptPackTab')?.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(400);
+    const t = await page.evaluate(() => {
+      const e = document.getElementById('ptPackTab');
+      if (!e || e.hidden) return { why: 'no tab' };
+      const r = e.getBoundingClientRect();
+      return { pos: getComputedStyle(e).position, x0: r.left, x1: r.right, y0: r.top, y1: r.bottom };
+    });
+    console.log(`${label} party ${w}:`, JSON.stringify(t));
+    await snap(page, 'party', w, t.x1 ? clip({ x0: t.x0, x1: t.x1 + 120, y0: t.y0, y1: t.y1 }, 16, w, h) : null);
+    await ctx.close();
+  },
   // the Golem Forge's first wave: the stone golems
   async golem(w, h) {
     const { ctx, page } = await open(w, h, fullSave());
     await deploy(page, ['knight', 'samurai', 'archer', 'wizard', 'cleric'], 'golems', 1);
+    // (the wave's foes come on as the fight starts)
+    await go(page);
     await page.waitForFunction(() => window.__game.b.units.some((u) => u.def === 'stoneGolem' && window.__game.sprites.get(u.id)), null, { timeout: 20000 }).catch(() => {});
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(400);
     await snap(page, 'golem', w, await around(page, "u.side === 'foe' && u.def === 'stoneGolem'", 46, w, h));
     await ctx.close();
   },
