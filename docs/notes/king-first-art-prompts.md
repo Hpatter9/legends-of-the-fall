@@ -91,12 +91,17 @@ its gem and rim with each ruler's colour.
 
 ## The three group crests (the hero pick)
 
+The groups changed (the owner's call, KING-FIRST 7): a new save picks the Holy, the Frontier or the Knightly. The first sheet (the Samurai, the
+Restless Dead and the Beasts, PR #732) is not used; this one replaces it.
+
 ```text
-Painted heraldic crests for Legends of the Last Keep, a dark-fantasy auto-battler. Output art-source/king-first/group-crests.png, 768 × 256,
-transparent background, no text. Three shield-shaped crests side by side, 256 × 256 each, in the game's painterly style, readable at 64
-pixels. Left to right: the Samurai (a red lacquered shield with a crossed katana and bow under a rising sun), the Restless Dead (a cracked
-bone-white shield with a skull wrapped in burial bandages and a plague doctor's beak mask behind it, a sickly green glow), the Beasts (a
-rough brown hide shield with a bull's horns, a coiled serpent and a goat's horns, claw marks across it). Gold rims on all three.
+Painted heraldic crests for Legends of the Last Keep (repo hpatter9/legends-of-the-fall, branch art/king-first), a dark-fantasy auto-battler
+played on an upright phone. Output art-source/king-first/group-crests-2.png, 768 x 256, transparent background, no text. Three shield-shaped
+crests side by side, 256 x 256 each, in the game's painterly style, readable at 64 pixels, gold rims on all three. Left to right: the Holy (a
+white and gold shield with a radiant sun-cross, a burning censer's flame and a mace crossed behind it, soft holy light), the Frontier (a rough
+green and leather shield with a wolf's head, a longbow and a notched sellsword's blade crossed behind it, a few arrows stuck in its rim), the
+Knightly (a deep blue shield with a silver lance and a war banner crossed behind it and a bull's horns at its top, polished steel and
+heraldic red). Even light from the top left.
 ```
 
 ## The five quest kings' faces (KING-FIRST 7)

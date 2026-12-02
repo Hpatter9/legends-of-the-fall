@@ -5,6 +5,7 @@
 //
 // The rules are `src/sim/kingTree.ts`; this file only draws them and calls them.
 
+import { nodeFrame, useKingFrames } from './kingFrames';
 import { menuNote, menuSection, menuWell } from './ornateMenu';
 import { spellIconHtml } from './spellIcons';
 import { rulerOf } from './rulerRules';
@@ -44,6 +45,7 @@ export const BANDS: readonly { name: string; places: readonly number[]; passives
 type Pick = { spell: SpellId } | { passive: string } | { key: string } | null;
 
 export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } {
+  useKingFrames();
   const root = el('div', 'kgPage');
   const plate = el('div', 'kgPlate');
   const slotsGrid = menuSection(root, 'Battle slots', 'tap a slot, then a learnt spell');
@@ -113,7 +115,8 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     b.innerHTML = `${spellIconHtml(id)}`;
     const label = el('small', 'kgNodeName', SPELLS[id].name);
     const pips = el('span', 'kgPips', node ? `${node.r}/${TREE_RANK_MAX}${node.e ? ' ◆' : ''}` : place < 2 ? '' : `Lv ${KING_ROW[place]} · ⌂${TOWER_ROW[place]}`);
-    b.append(pips, label);
+    // (KING-FIRST art: the painted ring round the spell, by its state)
+    b.append(nodeFrame('spell', node ? (node.r >= TREE_RANK_MAX ? 'maxed' : 'learnt') : can ? 'open' : 'locked'), pips, label);
     b.setAttribute('aria-label', `${SPELLS[id].name}${node ? `, rank ${node.r}${node.e ? ', enhanced' : ''}` : ', not learnt'}`);
     b.addEventListener('click', () => {
       if (slotAim !== null && node) return act(() => {
@@ -132,7 +135,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     const r = treeOf(m, school().id).passives[pid] ?? 0;
     const shut = !!passiveBlock(m, school().id, pid) && r === 0 && pointsSpent(treeOf(m, school().id), school().id) < p.need;
     const b = el('button', `kgPassive${r ? ' kgLearnt' : shut ? ' kgShut' : ''}${picked && 'passive' in picked && picked.passive === pid ? ' kgPicked' : ''}`, `${r}/${PASSIVE_RANKS}`);
-    b.append(el('small', 'kgNodeName', p.name));
+    b.append(nodeFrame('passive', r >= PASSIVE_RANKS ? 'maxed' : r ? 'learnt' : shut ? 'locked' : 'open'), el('small', 'kgNodeName', p.name));
     b.setAttribute('aria-label', `${p.name}, rank ${r} of ${PASSIVE_RANKS}`);
     b.addEventListener('click', () => {
       picked = { passive: pid };
@@ -145,7 +148,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     const k = KEYS[school().id]!.find((x) => x.id === kid)!;
     const taken = treeOf(m, school().id).key === kid;
     const b = el('button', `kgKey${taken ? ' kgLearnt' : ''}${picked && 'key' in picked && picked.key === kid ? ' kgPicked' : ''}`, '✶');
-    b.append(el('small', 'kgNodeName', k.name));
+    b.append(nodeFrame('key', taken ? 'maxed' : 'open'), el('small', 'kgNodeName', k.name));
     b.setAttribute('aria-label', `Key Passive: ${k.name}${taken ? ', taken' : ''}`);
     b.addEventListener('click', () => {
       picked = { key: kid };
