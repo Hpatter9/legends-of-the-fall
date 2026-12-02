@@ -31,6 +31,8 @@ async function open(w, h, run, settings = { cinematics: false }, motion = 'no-pr
     if (r) localStorage.setItem('legends.run', JSON.stringify(r));
   }, [S.meta(), run ?? null, TIPS, settings]);
   await page.goto('http://localhost:8139/');
+  // (a slow first load can take longer than the wait: the game is waited for)
+  await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 180000 });
   await page.waitForTimeout(2500);
   return { ctx, page };
 }

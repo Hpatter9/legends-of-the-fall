@@ -25,7 +25,7 @@ const srv = createServer((q, r) => {
 const base = `http://localhost:${srv.address().port}/`;
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errors = [];
-const HEROES = ['knight', 'samurai', 'kunoichi', 'archer', 'wizard', 'rifleBot', 'arcBlade', 'siegeBot', 'juggernaut', 'buccaneer', 'kraken', 'corsairSurgeon', 'harpooner', 'lancer', 'dragoon', 'demonSwordsman', 'tyrant', 'cleric'];
+const HEROES = ['ilyra', 'knight', 'samurai', 'kunoichi', 'archer', 'wizard', 'rifleBot', 'arcBlade', 'siegeBot', 'juggernaut', 'buccaneer', 'kraken', 'corsairSurgeon', 'harpooner', 'lancer', 'dragoon', 'demonSwordsman', 'tyrant', 'cleric'];
 const TUTORIALS = ['shop', 'recruit', 'pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'ultimates', 'autoPlace', 'tavern', 'summoning', 'council', 'hunts', 'spare', 'tiers'];
 
 async function open(w, h, save) {
@@ -46,7 +46,7 @@ async function open(w, h, save) {
   return { ctx, page };
 }
 const fullSave = () => ({
-  'legends.meta': JSON.stringify({ seed: 7, crowns: 4000, stones: 0, unlocked: HEROES, party: HEROES.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 5, barracks: 5, armoury: 5, mageTower: 4, stable: 5, library: 5 }, shards: {}, stars: {}, xp: Object.fromEntries(HEROES.map((k) => [k, 60000])), bestStage: 30, tower: 0, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], tutorials: TUTORIALS, scenes: ['opening'], duchessTaps: 5, duchessLucky: true, duchessHay: true, firstSteps: { done: [], ran: true, skipped: true } }),
+  'legends.meta': JSON.stringify({ seed: 7, crowns: 4000, stones: 0, unlocked: HEROES, party: HEROES.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 5, barracks: 5, armoury: 5, mageTower: 4, stable: 5, library: 5 }, shards: {}, stars: {}, xp: Object.fromEntries(HEROES.map((k) => [k, 200000])), bestStage: 30, tower: 0, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], tutorials: TUTORIALS, scenes: ['opening'], duchessTaps: 5, duchessLucky: true, duchessHay: true, firstSteps: { done: [], ran: true, skipped: true } }),
   'lotf-tips-off': '1',
   'legends.settings': JSON.stringify({ cinematics: false, quips: false, music: 0, effects: 0 }),
 });
@@ -167,6 +167,9 @@ const SCENES = {
   async fire(w, h) {
     const { ctx, page } = await open(w, h, fullSave());
     await deploy(page, ['knight', 'samurai', 'archer', 'wizard', 'cleric']);
+    // (mid-fight, as a wall is only ever raised: the effects step only while the fight runs)
+    await go(page);
+    await page.waitForTimeout(600);
     await page.evaluate(() => {
       const g = window.__game;
       const b = g.b;
@@ -187,11 +190,47 @@ const SCENES = {
     await snap(page, 'fire', w, await around(page, "u.side === 'hero' && window.__game.b.walls.some((x) => x.by === u.id)", 50, w, h));
     await ctx.close();
   },
+  // Ilyra's Death Denied, fired by hand (her ultimate's charge filled, as tools/blender-fx/ult-shots.mjs does): the strike on her friends
+  async ilyra(w, h) {
+    const { ctx, page } = await open(w, h, fullSave());
+    await deploy(page, ['ilyra', 'knight', 'samurai', 'archer', 'cleric']);
+    await page.evaluate(() => { const fx = window.__game.fx; const f = fx.ultImpact.bind(fx); window.__hit = 0; fx.ultImpact = (...a) => { if (a[4] === 'ilyra') window.__hit ||= performance.now(); return f(...a); }; if (fx.guardianOver) { const g = fx.guardianOver.bind(fx); window.__guards = 0; fx.guardianOver = (...a) => { window.__guards++; return g(...a); }; } });
+    await go(page);
+    await page.waitForTimeout(1500);
+    // (Death Denied answers a hurt ally, so two friends are put at half health; then her row is tapped, as a player fires it)
+    await page.evaluate(() => {
+      const hs = window.__game.b.units.filter((x) => x.side === 'hero' && x.owner === undefined);
+      for (const f of hs.filter((x) => x.def !== 'ilyra').slice(0, 2)) f.hp = Math.round(f.maxHp * 0.5);
+      const u = hs.find((x) => x.def === 'ilyra');
+      if (!u) return;
+      u.charge2 = 100;
+      document.querySelector(`.fhRow[data-unit="${u.id}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    const hit = await page.waitForFunction(() => window.__hit > 0, null, { timeout: 30000 }).then(() => true, () => false);
+    if (!hit) errors.push(`${label} ${w}: Death Denied never struck`);
+    // (the guardian holds its catching pose from about 0.3 to 0.9 s after its light arrives)
+    for (const ms of (process.env.ILYRA_MS ?? '1100').split(',').map(Number)) {
+      await page.waitForFunction((ms) => performance.now() - window.__hit > ms, ms, { timeout: 8000 }).catch(() => {});
+      // (the guardians on show: a 120 x 192 frame of the strip, and where they stand on the screen)
+      const g = await page.evaluate(() => {
+        const items = window.__game.fx.items.filter((i) => i.view?.texture?.frame?.width === 120 && i.view?.texture?.frame?.height === 192 && !i.view.destroyed);
+        const c = document.querySelector('canvas').getBoundingClientRect();
+        const pts = items.map((i) => i.view.getBounds()).map((r) => ({ x0: r.x + c.left, y0: r.y + c.top, x1: r.x + r.width + c.left, y1: r.y + r.height + c.top }));
+        return { n: items.length, alpha: items.map((i) => +(i.view.groupAlpha ?? i.view.alpha).toFixed(2)), box: pts.length ? { x0: Math.min(...pts.map((p) => p.x0)), y0: Math.min(...pts.map((p) => p.y0)), x1: Math.max(...pts.map((p) => p.x1)), y1: Math.max(...pts.map((p) => p.y1)) } : null };
+      });
+      console.log(`${label} ${w} +${ms} ms: ${g.n} guardians on show, alpha ${g.alpha.join(' ')}`);
+      const crop = g.box ? clip(g.box, 30, w, h) : await around(page, "u.side === 'hero' && u.def !== 'ilyra'", 50, w, h);
+      await snap(page, `ilyra${process.env.ILYRA_MS ? '-' + ms : ''}`, w, crop);
+    }
+    console.log(`${label} ${w}: guardians ${await page.evaluate(() => window.__guards ?? 'n/a')}`);
+    await ctx.close();
+  },
   // the Golem Forge's first wave: the stone golems
   async golem(w, h) {
     const { ctx, page } = await open(w, h, fullSave());
     await deploy(page, ['knight', 'samurai', 'archer', 'wizard', 'cleric'], 'golems', 1);
-    await page.waitForTimeout(800);
+    await page.waitForFunction(() => window.__game.b.units.some((u) => u.def === 'stoneGolem' && window.__game.sprites.get(u.id)), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1500);
     await snap(page, 'golem', w, await around(page, "u.side === 'foe' && u.def === 'stoneGolem'", 46, w, h));
     await ctx.close();
   },

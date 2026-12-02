@@ -20,7 +20,7 @@ ROWS = [
     ('2b. The ghost ship (Broadside)', 'before-ship-393-crop.png', 'after-ship-393-crop.png', None, ['after-ship-360-crop.png', 'after-ship-412-crop.png']),
     ('2c. The Royal crown mark', 'before-crown-393-crop.png', 'after-crown-393-crop.png', None, ['after-crown-360-crop.png', 'after-crown-412-crop.png']),
     ('3. Burning ground (a fire wall)', 'before-fire-393-crop.png', 'after-fire-393-crop.png', None, ['after-fire-360-crop.png', 'after-fire-412-crop.png']),
-    ('4. Ilyra\'s guardian (Death Denied)', 'ilyBefore/ilyra-393-3-strike.png', 'ilyAfter/ilyra-393-3-strike.png', None, []),
+    ('4. Ilyra\'s guardian (Death Denied)', 'before-ilyra-393-crop.png', 'after-ilyra-393-crop.png', None, ['after-ilyra-360-crop.png', 'after-ilyra-412-crop.png']),
     ('5. The nemesis temperaments', 'nemBefore/council-393.png', 'nemAfter/council-393.png', None, ['nemAfter/council-360.png', 'nemAfter/council-412.png']),
     ('6a. Sort and Filter', 'awsBefore-roster-393.png', 'awsAfter-roster-393.png', None, ['awsAfter-roster-360.png', 'awsAfter-roster-412.png']),
     ('6b. The War Council\'s pull tab', 'awsBefore-party-393.png', 'awsAfter-party-393.png', None, ['awsAfter-party-360.png', 'awsAfter-party-412.png']),

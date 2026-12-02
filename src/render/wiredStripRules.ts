@@ -7,8 +7,9 @@ export const GROUND_FIRE = { w: 128, h: 96, n: 8, frameMs: 100, scale: 0.5, anch
 
 /** Ilyra's guardian (`art-source/fx/ilyra-guardian.png`, cut by `tools/art-wire-small/cut.py`): six 120 x 192 frames (a point of light,
  *  folded wings, spread and bright, feathers falling, fading, motes), the feet line at y 165. Each frame's time, in ms: it holds the
- *  catching pose while Death Denied holds its allies up. */
-export const GUARDIAN = { w: 120, h: 192, n: 6, anchorY: 165 / 192, scale: 0.42, alpha: 0.9, frameMs: [120, 180, 560, 420, 280, 200] } as const;
+ *  catching pose while Death Denied holds its allies up. At `scale` the figure (about 103 px of its frame) stands about one and a half
+ *  times a hero's height over the friend, its wings out past the body. */
+export const GUARDIAN = { w: 120, h: 192, n: 6, anchorY: 165 / 192, scale: 1.4, alpha: 0.9, frameMs: [120, 180, 560, 420, 280, 200] } as const;
 
 /** The whole of the guardian's show, in ms. */
 export const guardianMs = (): number => GUARDIAN.frameMs.reduce((a, b) => a + b, 0);
