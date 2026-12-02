@@ -1,8 +1,28 @@
 # King First: the king's spells, levels and the new start (design)
 
-> **Status: design only.** No game code has changed. This answers the owner's ask (quoted in full at the end) and is written against
-> main 0.642.0. Every section gives a recommendation and its reasons; section 14 lists the open questions, each with a recommended answer,
-> so the owner can reply "go with the recommendations" or change a few.
+> **Status: approved, being built.** The director passed on the owner's answer (2026-12-02): **go with the recommendations on every open
+> question.** The owner will review the choices below; each can still be changed. Built in phases on `claude/king-first-1`, `-2`, ... (section
+> 13), each with its note in `docs/notes/king-first-N.md`. Written against main 0.642.0.
+
+## Decisions made (the owner to review)
+
+1. **Three kings to choose from at the start**: the Iron Stag (Steel), the Ash Empress (Fire) and the Sun Viper (Sun); the other five are earned.
+2. **The Decree stays** the king's Ultimate: outside the ten spells and the three slots, filled by spilt mana.
+3. **Two free Basic spells per school** that give 1 mana back.
+4. **One king level for the save**, shared by every king; each king has its own tree.
+5. **Auto-replay casts no spells** and no Decree; if replays then lose too often, the replayed tier is made easier rather than casting for the player.
+6. **Aiming slows the fight to a quarter**; Settings has "Pause while aiming" instead.
+7. **King level cap 30** at launch, 40 when the splits come.
+8. **Respec**: free below king level 10, then crowns by level, and one free full reset a week.
+9. **The three hero groups**: the Samurai (Samurai, Kunoichi, Archer), the Restless Dead (Shambler, Mummy, Plague Doctor), the Beasts
+   (Minotaur, Gorgon, Satyr); the Dead and the Beasts start at hero level 2 if the king's spells do not close their gap.
+10. **Other kings are earned** by a short quest each, opened by an army clear; the paid two stay in the Shop.
+11. **The three starting schools are built to ten first** (16 new spells), the other five with their kings (29).
+12. **Slotted spells can be swapped** any time out of a fight, between waves too.
+13. **Old saves' king level** is granted from their progress, up to level 20.
+14. (The director) **The fight's spell control sits on the thumb-reach spell button** being built on `claude/thumb-hud` (one button low on the
+   screen that fans the spells out; tap or drag to cast): section 4's king's bar keeps the king's face, the Decree ring and the mana, and the
+   three spells are that button's nodes. **The opening's attack cutscene stays a placeholder.**
 
 ## The short version
 
