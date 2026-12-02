@@ -1,0 +1,65 @@
+# KING-FIRST 7: the king quests
+
+The owner-approved design (`docs/design/king-first.md` section 8): each of the five kings won by play is earned through a short quest, opened
+by an army's first clear, rather than handed over at the clear (KING-FIRST 4). The two sold in the Shop stay owned by their entitlement.
+
+## The rules (`src/sim/kingsOwned.ts`, `quests.ts`)
+
+- **An army's first clear opens its king's quest.** The Undead Legion the Gilded Necromancer's, the Wildwood the Frost Witch's, the Labyrinth
+  the Rose Duchess's, the Ogre Clans the Storm Corsair's, the Yokai Night Parade the Moon Oracle's (`KING_MILESTONES`, `KING_QUESTS`). The
+  quest goes up on the tavern's board at once and stays there, as a hero tale does (`slot` 'tale', `offerTales`), and the clear's result says
+  so: "The Frost Witch sends a summons · answer it at the tavern" (`kingSummons`).
+- **Three parts, one after another**, each a quest battle (`goal` `battle`); the last part pays the king (`Reward.king`, `winKing`). The
+  quest card, its words (`rewardWords`) and the Quest complete card (`rewardRows`, a `king` row in the king's face) say "The Gilded
+  Necromancer joins your banner".
+- **The two starting kings not chosen** still join at the Beast Packs' clear, as KING-FIRST 4 had it: they have no quest.
+- **A save from before this phase** (no `KingRecord.quests`) is settled once: it owns every king whose army it had cleared, quietly, as it did
+  (`settleKings`); after that a quested king is won by its quest alone. Its quests stay to be played as story: the last part then pays its
+  other reward (`king.instead`: crowns and a gold chest), as a hero tale's end does for a hero already had.
+- **A save still choosing its first king** is never paid one (`winKing`).
+- The ruler pickers (Settings and the castle) say how a king is won: "Clear the Wildwood, then answer her summons at the tavern" (`kingWay`).
+
+## The quests (`src/sim/questData/kings.ts`, `questBattleData/kings.ts`)
+
+Each told by the king in their own face (five new givers, `kNecro`, `kWitch`, `kRose`, `kCorsair`, `kOracle`), three battles of that army's
+own troops on its own lands, a little stronger each time (`like`: the army's Normal at waves 6, 10 and 14), no required cast (the party is the
+player's own; its first hero answers the king, `party:0`), a boss with a title of its own in the second and third. The last battle's beat after
+the win is the king's arrival ("The Gilded Necromancer joins your banner").
+
+| King | Quest | The battles |
+| --- | --- | --- |
+| Gilded Necromancer (Undead) | The Gilded Debt | The Debt Collectors · The Audit Below (the Auditor) · Paid in Full (the Lich of Arrears) |
+| Frost Witch (Wildwood) | The Annotated Winter | Notes in the Margin · The Footnote · The Annotated Winter (the Last Reader) |
+| Rose Duchess (Labyrinth) | A Rose by Any Other Name | An Invitation · The Thorned Hall (the Gardener) · A Rose by Any Other Name (the Host) |
+| Storm Corsair (Ogres) | The Lucky Coin | Heads, You Fight · Double or Nothing (the Bookmaker) · The Lucky Coin (the High Roller) |
+| Moon Oracle (Yokai) | Written in the Stars | Foretold · The Nine Tails (the Other Reader) · Written in the Stars (the Unwritten) |
+
+**Their strength** (`ease`), `npm run quest-rate -- 20 0 --search --prefix=kb` (the tool's new `--prefix`): the largest a party at the army's
+level, with no castle, gear or spells, wins half the time or more; the Moon Oracle's three at fifteen levels over the Yokai's own (`-- 20 15`),
+since the Yokai are a wall at their level and the quest opens only once they have fallen. As set, 20 tries each:
+
+| Battle | Won | | Battle | Won | | Battle | Won |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Debt Collectors | 60% | | Notes in the Margin | 70% | | An Invitation | 55% |
+| The Audit Below | 70% | | The Footnote | 65% | | The Thorned Hall | 55% |
+| Paid in Full | 80% | | The Annotated Winter | 70% | | A Rose by Any Other Name | 60% |
+| Heads, You Fight | 50% | | Foretold | 50% | | | |
+| Double or Nothing | 60% | | The Nine Tails | 75% | | | |
+| The Lucky Coin | 75% | | Written in the Stars | 70% | | | |
+
+## Art
+
+The kings' faces are stand-ins cut from their pixel sheets (`tools/king-first/ruler_faces.py`, `src/art/rulers/<id>-face.png`); the painted
+portraits are asked for in `docs/notes/king-first-art-prompts.md` ("The five quest kings' faces") and `docs/art-needed.md` (priority 2). The
+attack cutscene of the opening stays a placeholder, as agreed.
+
+## Checks
+
+- `test/king-first-7.test.ts`: the five quests (three parts each, its army's troops and lands, the last paying the king); a new save's clear
+  putting the quest on the board and its end winning the king; an old save keeping its kings and playing the quest for its other reward; no
+  king for a save still choosing, nor twice; the summons.
+- Changed to the new rule: `king-first-4` (a clear wins no quested king; the way words), `quests` and `quests-content` (a king is pay).
+- `tools/king-first/shots7.mjs` at 393 x 852, 360 x 780 and 412 x 915: the Necromancer's card on the board, the story before, the fight, the
+  arrival after, the Quest complete card with his row; no page errors. Pictures in `docs/samples/king-first-7/`.
+- Seen on the way, not this phase's: a painted story's wide shot on a land with no painted panel (every land but the Highlands, which fall
+  back to the battle's backdrop layers) shows a white band at the top of the picture.

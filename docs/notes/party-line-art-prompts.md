@@ -6,6 +6,8 @@ stand-in. One prompt replaces it with a banner that moves with the line. Repo `h
 
 ## PL1: the king's banner on the bar
 
+Landed (PR #734) and wired in: `src/art/party/kings-banner.png`, drawn by `partyLine.ts` (`docs/notes/party-line.md`).
+
 ```text
 Draw the king's battle standard for Legends of the Last Keep, a dark gothic fantasy phone game whose fighters are pixel-art sprites.
 Repo hpatter9/legends-of-the-fall, branch art/party-line. Output art-source/party-line/kings-banner.png, a strip of 6 frames side by side,

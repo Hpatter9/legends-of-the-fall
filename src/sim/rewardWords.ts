@@ -10,14 +10,24 @@ import type { Meta } from './meta';
 import type { Reward } from './questData';
 import { isSecret } from './secretHeroes';
 import { tomeWords, type TomeSize } from './tomes';
+import { QUEST_KING_NAMES } from './kingsOwned';
 
-export function rewardWords(r: Reward, m?: Pick<Meta, 'unlocked'>): string {
+/** A king's name for a reward's words ("the Frost Witch"). */
+const rulerName = (id: string): string => QUEST_KING_NAMES[id] ?? 'a new ruler';
+
+export function rewardWords(r: Reward, m?: Pick<Meta, 'unlocked'> & Partial<Pick<Meta, 'king'>>): string {
   // (a hero quest's end, for a save that has its hero already: what it pays instead)
   if (r.hero && m?.unlocked.includes(r.hero.kind)) {
     const { hero: _, ...rest } = r;
     return [rewardWords(rest, m), rewardWords(r.hero.instead, m)].filter(Boolean).join(' · ');
   }
+  // (KING-FIRST 7: a king's quest's end, for a save that has the king already: what it pays instead)
+  if (r.king && m?.king?.owned?.includes(r.king.id)) {
+    const { king: _, ...rest } = r;
+    return [rewardWords(rest, m), rewardWords(r.king.instead, m)].filter(Boolean).join(' · ');
+  }
   const parts: string[] = [];
+  if (r.king) parts.push(`${rulerName(r.king.id).replace(/^the /, 'The ')} joins your banner`);
   if (r.hero) parts.push(r.hero.tease);
   if (r.crowns) parts.push(`${r.crowns} crowns`);
   // (a secret hero's shards are paid as stones until it joins)
