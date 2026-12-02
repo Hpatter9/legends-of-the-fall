@@ -80,19 +80,19 @@ cam.location = (tx, ty - D * math.cos(PITCH), D * math.sin(PITCH))
 cam.rotation_euler = (math.pi / 2 - PITCH, 0, 0)
 
 sun_d = bpy.data.lights.new('sun', 'SUN')
-sun_d.energy = 0.45 if DUSK else 3.0
+sun_d.energy = 0.6 if DUSK else 3.0
 sun_d.color = (1.0, 0.52, 0.30) if DUSK else (1.0, 0.84, 0.62)
 sun_d.angle = math.radians(5)
 sun = bpy.data.objects.new('sun', sun_d)
 sc.collection.objects.link(sun)
-LIGHT = Vector((0.5, -0.5, -0.82)).normalized()        # from the north-west, about 49 degrees up
+LIGHT = Vector((0.29, -0.29, -0.91)).normalized()      # from the north-west, about 66 degrees up (shadows half as long as at 49)
 sun.rotation_euler = LIGHT.to_track_quat('-Z', 'Y').to_euler()
 
 wo = bpy.data.worlds.new('w')
 sc.world = wo
 wo.use_nodes = True
 wo.node_tree.nodes['Background'].inputs[0].default_value = (0.10, 0.13, 0.28, 1) if DUSK else (0.50, 0.58, 0.72, 1)
-wo.node_tree.nodes['Background'].inputs[1].default_value = 0.4 if DUSK else 0.8
+wo.node_tree.nodes['Background'].inputs[1].default_value = 0.6 if DUSK else 0.8
 
 # ---------------------------------------------------------------- materials (procedural)
 MATS = {}
@@ -364,7 +364,7 @@ M = {
     'timber': noisy('timber', (0.22, 0.13, 0.07), (0.14, 0.08, 0.04), scale=1.5, bumpy=0.15),
     'slate': tiles('slate', (0.13, 0.15, 0.20), (0.10, 0.11, 0.15)),
     'tile': tiles('tile', (0.42, 0.14, 0.08), (0.33, 0.10, 0.06)),
-    'thatch': noisy('thatch', (0.62, 0.50, 0.28), (0.48, 0.37, 0.18), scale=3.0, bumpy=0.4),
+    'thatch': noisy('thatch', (0.44, 0.35, 0.20), (0.28, 0.22, 0.12), scale=2.2, detail=10, bumpy=0.55),
     'copper': noisy('copper', (0.20, 0.36, 0.30), (0.15, 0.28, 0.23), scale=1.5, rough=0.45),
     'gold': flat('gold', (0.85, 0.62, 0.22), rough=0.3, metal=1.0),
     'iron': flat('iron', (0.18, 0.18, 0.2), rough=0.45, metal=0.8),
