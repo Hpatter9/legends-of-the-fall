@@ -7,7 +7,7 @@ import { armyRun, recruit, type Run } from '../src/sim/run';
 import { startedMeta, loadMeta, saveMeta } from '../src/sim/meta';
 import { equipItem, grantEquipment } from '../src/sim/equipment';
 import { hpShare, setShare } from '../src/sim/health';
-import { ELIXIR_MAX, REMEDIES, SATCHEL_MAX, autoRemedy, grantRemedy, packSatchel, pickSatchel, remedyBonus, satchelFor, sellRemedy, unpackSatchel, useRemedy } from '../src/sim/remedies';
+import { ELIXIR_MAX, REMEDIES, SATCHEL_MAX, autoRemedy, grantRemedy, packSatchel, remedyBonus, satchelFor, sellRemedy, unpackSatchel, useRemedy } from '../src/sim/remedies';
 import { buyWare, stockOf } from '../src/sim/stall';
 import { settleFinds } from '../src/sim/runGear';
 
@@ -19,18 +19,24 @@ function run3(): Run {
   return run;
 }
 
-test('the satchel: five at most, one Elixir, the last choice remembered, as far as the remedies owned go', () => {
+test('the satchel: filled for the player with the best remedies owned, five at most, one Elixir; an old remembered pick is not used', () => {
   const m = startedMeta(1);
+  assert.deepEqual(satchelFor(m), {}, 'nothing owned, nothing carried');
   grantRemedy(m, 'bandage', 4);
   grantRemedy(m, 'elixir', 3);
   grantRemedy(m, 'draught', 2);
-  const got = pickSatchel(m, { bandage: 9, elixir: 3, draught: 2 });
+  const got = satchelFor(m);
   assert.equal(got.elixir, ELIXIR_MAX);
   assert.deepEqual(got, { elixir: 1, draught: 2, bandage: 2 }, 'the strongest first when the room runs out');
   assert.equal(Object.values(got).reduce((n, x) => n + x!, 0), SATCHEL_MAX);
+  // (PARTY-LINE 2: a pick an older save remembers is read back but not used)
+  m.satchelPick = { bandage: 1 };
+  assert.deepEqual(satchelFor(m), got);
   const s = { box: {} as Record<string, string> };
   saveMeta(m, { setItem: (k, v) => void (s.box[k] = v) });
-  assert.deepEqual(satchelFor(loadMeta(1, { getItem: (k) => s.box[k] ?? null })), got, 'remembered');
+  const back = loadMeta(1, { getItem: (k) => s.box[k] ?? null });
+  assert.deepEqual(back.satchelPick, { bandage: 1 }, 'the old field still loads');
+  assert.deepEqual(satchelFor(back), got);
   // (packed into a run once; the unused come home at its end)
   const run = run3();
   packSatchel(m, run);

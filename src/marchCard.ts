@@ -66,7 +66,9 @@ export function marchLine(picks: MarchPicks): string {
   return parts.join(' · ');
 }
 
-/** Open the March orders over the War Council. Choices are made in the menu; "Set orders" keeps them (`set`), Close leaves them as they were. */
+/** Open the March orders over the War Council. Choices are made in the menu; "Set orders" keeps them (`set`), Close leaves them as they were.
+ *  (PARTY-LINE 2: nothing in the game opens it now, the War Council's Plan gone at the owner's word; it and the orders' rules are kept for a
+ *  later home. Marches take `defaultPicks`.) */
 export function openMarchOrders(meta: Meta, army: string, tier: number, seed: number, party: readonly string[], now: MarchPicks, set: (picks: MarchPicks) => void): void {
   const a = armyById(army);
   const tierName = ['Normal', 'Hard', 'Elite', 'Legendary', 'Mythic'][tier] ?? 'Normal';
