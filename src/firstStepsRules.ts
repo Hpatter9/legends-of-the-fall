@@ -165,7 +165,7 @@ export const STEPS: readonly CoachStep[] = [
     doneOn: ['fight'],
     passIf: fight,
   },
-  // (the first fight: the king's spell, held for; its Auto switch; the heroes' skills)
+  // (the first fight: the king's spell, held for; that the spells are cast by hand; the heroes' skills)
   {
     id: 'spell',
     part: 'run',
@@ -177,14 +177,16 @@ export const STEPS: readonly CoachStep[] = [
     pause: true,
     due: (s) => fight(s) && !!s.spellReady && (s.fightMs ?? 0) >= 1500,
     doneOn: ['spell'],
-    // (a fight over before the mana came: the Auto switch has cast for the player, and the next steps go on)
+    // (a fight over before a spell was cast: the next steps go on)
     passIf: deploy,
   },
   {
+    // (KING-FIRST 6: the step that showed the Auto spells switch now says the spells are the player's own: there is no switch; the id is
+    // kept, as saves record it)
     id: 'spellAuto',
     part: 'run',
-    title: 'Spells on Auto',
-    line: 'Open the spell button: while SPELL beside it is lit, your spells cast themselves. Leave it on, or cast by hand.',
+    title: 'Spells by your hand',
+    line: 'Your king\'s spells are yours to cast: Auto fires the heroes\' ultimates, never a spell. A Free spell comes back every few seconds.',
     target: 'spellAuto',
     next: true,
     due: (s) => fight(s),

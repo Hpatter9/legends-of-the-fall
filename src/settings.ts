@@ -63,6 +63,9 @@ export interface Settings {
   /** Whether an Eidolon's call plays its full cinematic (EIDOLONS, `eidolonCall.ts`): the horn, the circle, the sky torn open, the figure, the
    *  name and the attack in beats. Off, the short one (about two seconds). An Eidolon's first call always plays in full. */
   eidolonFull: boolean;
+  /** KING-FIRST 6: the fight stops entirely while a spell is being aimed (the fan open or a spell waiting for its tile), instead of running
+   *  at a quarter pace (`AIM_RATE`). Off by default; on by default for a player who asks the phone for reduced motion. */
+  aimPause?: boolean;
   /** Duchess's equipped unlockable cosmetic accessory. */
   duchessHat: DuchessCosmeticId;
   /** COSMETICS: the summoning in Starfall's look (its card back and burst), when it is owned; missing or off is the classic look. */
@@ -78,6 +81,9 @@ export interface Settings {
    *  one time; after it the switch is the player's own again (turned back on, it stays on). */
   cineOff?: boolean;
 }
+
+/** Whether the phone asks for reduced motion ("Pause while aiming" is on by default for it). */
+const calmByDefault = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export const DEFAULTS: Settings = { ruler: DEFAULT_RULER, music: 100, effects: 100, volCurve: true, speed: 1, shake: true, numbers: true, saver: false, awake: true, quips: true, cinematics: false, cineOff: true, ultFull: true, ultShort: false, eidolonFull: true, duchessHat: 'none', nemesisCut: 'full' };
 
@@ -118,6 +124,7 @@ export function parseSettings(raw: string | null): Settings {
     ultFull: flag(saved.ultFull, DEFAULTS.ultFull),
     ultShort: flag(saved.ultShort, DEFAULTS.ultShort),
     eidolonFull: flag(saved.eidolonFull, DEFAULTS.eidolonFull),
+    aimPause: flag(saved.aimPause, calmByDefault()),
     duchessHat: validHat(saved.duchessHat),
     ...(saved.starfall === true ? { starfall: true } : {}),
     nemesisCut: CUT_MODES.includes(saved.nemesisCut as CutMode) ? (saved.nemesisCut as CutMode) : DEFAULTS.nemesisCut,
@@ -269,6 +276,7 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
         toggleRow('Full ultimate scenes', 'On, the fight pauses as an ultimate fires: the hero slashes across the screen, its name shows and the board dims round the caster. Off, a quick banner while the fight runs on. With Auto on, always the quick banner', 'ultFull', s.ultFull),
         toggleRow('Shorter ultimates', 'On, a hero\'s ultimate never plays its long showcase (the hero seen doing what the ultimate says, about six seconds at x1). Off, every ultimate fired by hand plays its showcase', 'ultShort', s.ultShort),
         cutRow(s.nemesisCut),
+        toggleRow('Pause while aiming', 'On, the fight stops while you aim a spell. Off, it runs at a quarter of its pace until the spell lands or is put back', 'aimPause', s.aimPause === true),
         toggleRow('Full Eidolon calls', 'On, an Eidolon called by the War Horn plays its whole scene: the horn, the summoning circle, the sky torn open and its attack in beats. Off, a short version of about two seconds. The first call of each Eidolon always plays in full', 'eidolonFull', s.eidolonFull),
         resetTipsRow(),
       ];
@@ -629,7 +637,7 @@ function cutRow(value: CutMode): HTMLElement {
   return r;
 }
 
-function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull', value: boolean): HTMLElement {
+function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull' | 'aimPause', value: boolean): HTMLElement {
   const [r] = row(title, hint);
   const b = document.createElement('button');
   b.className = value ? 'toggle on' : 'toggle';

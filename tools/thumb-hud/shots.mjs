@@ -194,14 +194,14 @@ for (const [w, h] of SIZES) {
       await wait(page, 300);
       const m3 = await page.evaluate(() => window.__game.b.spells.mana);
       check(mid2.ghost && m3 < m2 - 0.5, `spells-${w}: drag-cast in one motion: the icon rides over the finger ("${mid2.hint}"), and letting go casts (mana ${m2.toFixed(1)} → ${m3.toFixed(1)})`);
-      // (the fight runs at half pace while the fan is open)
+      // (the fight runs at a quarter pace while the fan is open: KING-FIRST 6, the design's figure; THUMB-HUD had a half)
       await page.locator('#spellBtn').click();
       await wait(page, 1200);
       const pace = await page.evaluate(() => window.__game.aimPace);
       await page.locator('#spellBtn').click();
       await wait(page, 1200);
       const pace2 = await page.evaluate(() => window.__game.aimPace);
-      check(pace === 0.5 && pace2 === 1, `spells-${w}: the fight eases to half pace while the fan is open, and back (${pace}, ${pace2})`);
+      check(pace === 0.25 && pace2 === 1, `spells-${w}: the fight eases to a quarter pace while the fan is open, and back (${pace}, ${pace2})`);
     } else {
       // (before: the orbs under the top bar; one tapped, aiming)
       const orb = await page.locator('#spellCards .spell').nth(1).boundingBox();
