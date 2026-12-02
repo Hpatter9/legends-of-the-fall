@@ -89,10 +89,15 @@ The armies and the Last Stand were tuned for the instant bot, a better caster th
    had been tuned for the instant caster too, so its `start` 7.89 to 7.0 and `tierStart` 1.38 to 1.1; the nemesis regression's Labyrinth
    case plays its whole run again.
 4. **The later armies and every army's Legendary and Mythic, to the good player within a try of the instant bot** (each army's `start`,
-   `tierStart` and, for the last two, a tier's lift): Orcs `tierStart` 0.59 to 0.5, Undead 0.7 to 0.6, Beasts 0.85 to 0.72, Wildwood 1.15 to
-   0.98; the Ogre Clans `start` 11.55 to 10.4, `tierStart` 1.55 to 1.4; the Infernal Host 24.0 to 19.0, 1.59 to 1.25; the Yokai 26.9 to 22.0,
-   1.55 to 1.1, its lifts [5.663, 4.233, 1.189, 0.944] to [6.1, 4.08, 1.106, 0.944]; the Golem Forge 33.5 to 28.0, 1.7 to 1.4, its Mythic lift
-   1.088 to 0.95.
+   `tierStart` and, for the later five, a tier's lift): Orcs `tierStart` 0.59 to 0.5, Undead 0.7 to 0.6, Beasts 0.85 to 0.72, Wildwood 1.15 to
+   1.0; the Ogre Clans `start` 11.55 to 10.4, `tierStart` 1.55 to 1.4; the Infernal Host 24.0 to 19.0, 1.59 to 1.25; the Yokai 26.9 to 22.0,
+   1.55 to 1.1; the Golem Forge 33.5 to 28.0, 1.7 to 1.4.
+5. **Each tier's last wave stronger than the one below's** (`test/armyStars.test.ts`, a bound kept): lowering a whole army's upper tiers
+   left a Hard under its Normal, and the Yokai's and the Golems' trial lifts left tiers under the one below. The least lift that puts each
+   tier 1% over the one below (computed, then measured): the Labyrinth's [2.048, 2.34, 0.83, 0.98] to [2.077, 2.34, 0.83, 0.98], the Infernal
+   Host's [4.851, 3.626, 1.018, 1.05] to [4.91, 3.688, 1.041, 1.05], the Yokai's [5.663, 4.233, 1.189, 0.944] to [6.558, 4.926, 1.39, 1.11],
+   the Golems' [6.529, 4.88, 1.37, 1.088] to [6.659, 5.002, 1.412, 1.127]; the Wildwood by its `tierStart` (0.98 measured, 1.0 kept),
+   since the first four armies have no lift (`test/army-pace.test.ts`).
 
 ### Before and after
 
@@ -100,18 +105,40 @@ The armies and the Last Stand were tuned for the instant bot, a better caster th
 level, a maxed castle, gear, talents and mastered skills, the weakness rule on, one try a cell over 32 fresh saves. **Before**: the instant
 bot on the armies as they were. **Middle**: the good player before the late retune. **After**: the good player on the retuned armies.
 
-__TABLE__
+Each cell: before / middle / **after** clear %, the tier's level in brackets.
 
-"Within a try" is the expected tries (one over the clear rate) within one of the instant bot's. At 32 saves one save is 3%, so a wall's
-cells (the Yokai, the Golems' Mythic) are as near as the measure resolves.
+| Army | Normal (Lv) | Hard (Lv) | Elite (Lv) | Legendary (Lv) | Mythic (Lv) |
+| --- | --- | --- | --- | --- | --- |
+| Orc Warband | 100 / 97 / **97** (1) | 100 / 100 / **100** (25) | 100 / 100 / **100** (45) | 100 / 94 / **100** (65) | 94 / 72 / **88** (85) |
+| Undead Legion | 100 / 94 / **94** (8) | 100 / 100 / **100** (25) | 100 / 100 / **100** (45) | 94 / 94 / **97** (65) | 84 / 53 / **75** (85) |
+| Beast Packs | 100 / 97 / **97** (15) | 100 / 100 / **100** (25) | 100 / 100 / **100** (45) | 100 / 88 / **94** (65) | 94 / 56 / **81** (85) |
+| The Wildwood | 100 / 100 / **100** (22) | 100 / 100 / **100** (25) | 100 / 100 / **100** (45) | 97 / 78 / **91** (65) | 63 / 44 / **56** (85) |
+| The Labyrinth | 100 / 91 / **97** (35) | 100 / 97 / **97** (35) | 63 / 16 / **69** (45) | 75 / 13 / **50** (65) | 3 / 0 / **3** (85) |
+| Ogre Clans | 100 / 84 / **91** (45) | 100 / 88 / **97** (45) | 88 / 63 / **78** (45) | 81 / 59 / **63** (65) | 56 / 38 / **50** (85) |
+| Infernal Host | 44 / 6 / **44** (58) | 34 / 6 / **38** (58) | 28 / 3 / **41** (58) | 41 / 6 / **50** (65) | 6 / 0 / **9** (85) |
+| Yokai Night Parade | 3 / 0 / **6** (65) | 13 / 0 / **6** (65) | 6 / 0 / **0** (65) | 3 / 0 / **0** (65) | 3 / 0 / **0** (85) |
+| Golem Forge | 28 / 9 / **34** (74) | 22 / 3 / **31** (74) | 19 / 6 / **13** (74) | 0 / 0 / **3** (74) | 13 / 0 / **0** (85) |
+
+"Within a try" is the expected tries (one over the clear rate) within one of the instant bot's: every cell is, but for the walls. **Where
+it is not, and why**: the Yokai's Hard 6% (13%), Elite, Legendary and Mythic 0% (6, 3, 3%), and the Golems' Mythic 0% (13%). The Yokai's
+Normal and Hard are fought at the same level, 65, and Hard must be the stronger (the bound above), so its Hard cannot clear more than its
+Normal (6%; 3% before); the instant bot cleared the Golems' Mythic more often than their Legendary only because Mythic is fought eleven
+levels higher, which the hand-casting player cannot turn into as much. Matching either would mean easing a lower tier past its old figure,
+or the Yokai's Normal past its own. At 32 saves a cell one save is 3%: these cells are one or two saves either way, walls by design
+(`docs/notes/difficulty.md`), and left as they are for the director to judge.
 
 ## Checks
 
 - `test/king-first-6.test.ts`: four mana and the tower's; the quarter pace and the pause; the page never handing the spells to Auto (no
-  SPELL switch, none by the fan, the ULT tooltip); the bot's reaction and cap; the drag through the fan.
+  SPELL switch, none by the fan, the ULT tooltip); the bot's reaction and cap; the drag through the fan; the Labyrinth's opening.
 - Changed to the new rule: `auto-cast` (a fight with nothing handed to Auto casts no spell and no Decree, in place of the saved setting's
   test), `first-hour` (no Auto spells setting on a new save; an old one's is kept and never read), `quest-auto-hold` (nothing held for a quest
   with no spells), `king-first-1` (the tower's start counted from `MANA_START`), `settings` (`aimPause` in the defaults).
+- Redrawn with the good player, every bound kept (the retune, above): `army-pace` (the first four armies' strengths), `armies` (the
+  Labyrinth's two-foe opening; every other army opens on three, and every second wave has three), `stand-retreat` (seed 1),
+  `nemesis-regression` (every case, the Undead's at level 20, the Labyrinth's whole run again), `spells-identity` and `ailments-identical`
+  (the `stand` and `daily` hashes).
+- The full `npm test`: 3552 tests, 3552 pass.
 - `tools/thumb-hud/shots.mjs` at 393 x 852, 360 x 780 and 412 x 915: no Auto spells switch anywhere, the quarter pace, the tap and drag
   casts (its save holds the Steel king's slots, Shield Bash, Pike Wall and Shield, since its checks read the mana falling), no page errors.
   `tools/king-first/shots6.mjs`: the Settings row at the three phones, no sideways scroll, no page errors. Pictures in
