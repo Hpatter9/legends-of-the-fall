@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  bondsLine, cellOf, clampPage, facesRight, flourishMs, frameOf, LINE, markOf, pageCount, pageOf, pageWith, perPage, raiseAll, readyBeat,
+  BANNER, bannerFrame, bondsLine, cellOf, clampPage, facesRight, flourishMs, frameOf, LINE, markOf, pageCount, pageOf, pageWith, perPage, raiseAll, readyBeat,
   settled, slotsX, stepActor, swipeTo, syncLine, traitLinks, type Actor,
 } from '../src/partyLineRules';
 import { ARMY_MATCH, ARMY_WEAKNESS, matchOf } from '../src/sim/armyWeakness';
@@ -100,6 +100,20 @@ test('a frame of a row longer than the sheet is wide carries on along the next l
   assert.deepEqual(cellOf(rows, 'walk', 6, 4), { col: 2, line: 2 });
   assert.deepEqual(cellOf(rows, 'attack', 3, 4), { col: 3, line: 3 });
   assert.deepEqual(cellOf(['walk', 'attack', 'idle'], 'idle', 3, 8), { col: 3, line: 2 });
+});
+
+test("the king's banner stirs in a loop at its own rate, and holds still with reduced motion", () => {
+  assert.equal(bannerFrame(0), 0);
+  assert.equal(bannerFrame(1000 / BANNER.FPS + 1), 1);
+  const seen = new Set(Array.from({ length: 60 }, (_, i) => bannerFrame(i * 50)));
+  assert.equal(seen.size, BANNER.FRAMES, 'every frame of the strip is shown');
+  assert.ok([...seen].every((f) => f >= 0 && f < BANNER.FRAMES));
+  assert.equal(bannerFrame(12345, true), 0);
+  // (the strip as painted: six cells of 32 x 96, bundled from src/art/party)
+  const png = readFileSync('src/art/party/kings-banner.png');
+  assert.equal(png.readUInt32BE(16), BANNER.W * BANNER.FRAMES);
+  assert.equal(png.readUInt32BE(20), BANNER.H);
+  assert.match(readFileSync('src/partyLine.ts', 'utf8'), /from '\.\/art\/party\/kings-banner\.png'/);
 });
 
 test('heroes who share a trait are linked neighbour to neighbour, the most shared first, at most three', () => {
