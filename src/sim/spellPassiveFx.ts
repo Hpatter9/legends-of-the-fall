@@ -6,7 +6,8 @@
 
 import { standable, tileAt } from './board';
 import { CHARGE_MAX, mendUnit } from './abilities';
-import { apart, defOf, hurt, unitAt, wayTo, type Battle, type BattleEvent, type Unit } from './battle';
+import { addUnit, apart, defOf, hurt, unitAt, wayTo, type Battle, type BattleEvent, type Unit } from './battle';
+import { UNITS } from './units';
 import { AIL, bleedFor, burnFor, charmFor, chillFor, cleanse, curseFor, freezeFor, hasAil, isFrozen, poisonFor, putOut, shockFor, silenceFor, stunFor, tagged, ward, weakFor } from './ailments';
 import { raiseWall, wallAt } from './toolkit/walls';
 import { displace, moveMany } from './toolkit/move';
@@ -17,6 +18,8 @@ import {
   SHOWER_GAP, SHOWER_POWER, SMITE_POWER, SPARK_POWER, SPEAR_POWER, SUNBEAM_POWER, VENOM_POWER, VIPER_POWER, type SpellId,
   CHAIN_FALLOFF, CHAIN_POWER, CHAIN_REACH, HASTE_MS, HEX_MS, HEX_MULT, kingMight, POISON_DMG, SHATTER_POWER, SLOW_MS, SQUALL_SHARE, STORM_POWER, STRIKES,
   THUNDER_POWER, WALLS,
+  ARMY_WRAITHS, BURST_POWER, DECOYS, DRAIN_POWER, ECLIPSE_MS, MANA_MAX, RAISE_COUNT, RENEWAL_MS, RENEWAL_SHARE, RISEN_BOOST, SLIP_COOL_MS, SPELLS, STAR_POWER,
+  WALL_HALF, WELL_REACH, WOLF_BOOST, WOLVES, feedDecree, SPILL_MAX,
 } from './spells';
 
 type At = { u: number; v: number };
@@ -44,6 +47,14 @@ export const PV = {
   shell: 0.6, frozenMs: 6000, hailstone: 4, hailShield: 0.1, meltMs: 3000, waterMs: 6000, cryo: 0.6, cryoMs: 2000, comfort: 0.15,
   handMs: 6000, tombMs: 4000, tombPow: 240, splinter: 20, coldMs: 10000, cold: 1.2, breaker: 40, breakerMs: 2000, overMs: 4000, tireMs: 1500, coreMs: 2000, corePow: 50, deepMs: 8000, riverMs: 8000, zeroMs: 6000, downpour: 0.25, grounded: 2.5, discharge: 35,
   bounce: 1, slowBall: 0.6, marchMs: 6000, eye: 0.8, choke: 0.6, squeeze: 25, reckoning: 60,
+  // (KING-FIRST 11: Stars, Death)
+  crescent: 2 / 3, paleMs: 2000, phase1: 0.05, phase2: 0.15, phase3: 0.3, wide: 0.03, wideMs: 10000, mirrorAtk: 0.25, mirrorHp: 0.5, mirrorMs: 8000,
+  misdirectMs: 3000, homing: 2, stardust: 15, horizon: 25, collapse: 20, collapseEach: 10, blinkStrike: 2, fadeMs: 4000, premonitionMs: 8000, keenMs: 3000,
+  sharedMs: 800, twin: 0.6, tailMs: 6000, rewindMs: 3000, borrowed: 60, darkMs: 6000, leech: 0.1, shadowMs: 10000, shadow: 0.5, echoMs: 3000,
+  echoLife: 4000, rattleMs: 1000, siphon: 30, leechMs: 5000, leechShare: 1 / 3, bloodPrice: 0.15, cageMs: 4000, ossuaryMs: 6000,
+  bones: { hp: 2, atk: 1.5 }, graspMs: 1000, spearBack: 0.6, marrow: 0.2, alpha: 2, packMs: 10000, ghostWolf: 35, markMs: 4000, marked: 2, doomMs: 6000,
+  doom: 3, undying: 0.25, undyingMs: 3000, ritesMs: 8000, feast: 0.1, championMs: 8000, hauntMs: 4000, pillarMs: 8000, legion: 6,
+  legionBoost: { hp: 0.65, atk: 0.55 }, legionMs: 5000, knight: { hp: 6, atk: 4 }, knightMs: 12000, popMs: 1000,
 } as const;
 
 /* -------------------------------------------------------------- the helpers */
@@ -110,6 +121,25 @@ const onTiles = (b: Battle, tiles: readonly number[]) => foes(b).filter((x) => t
 const rowAt = (b: Battle, u: number, v: number, half: number): At[] => Array.from({ length: half * 2 + 1 }, (_, i) => ({ u: u - half + i, v })).filter((at) => tileAt(b.board, at.u, at.v));
 /** The 3x3 round a tile, on the board. */
 const area = (b: Battle, at: At): At[] => [-1, 0, 1].flatMap((dv) => [-1, 0, 1].map((du) => ({ u: at.u + du, v: at.v + dv }))).filter((t) => tileAt(b.board, t.u, t.v));
+/** Mana for the king, what will not fit spilt as a Basic's is (or fed to an armed Decree). */
+function giveMana(b: Battle, n: number): void {
+  const s = b.spells;
+  s.mana += n;
+  if (s.mana <= MANA_MAX) return;
+  const over = s.mana - MANA_MAX;
+  s.mana = MANA_MAX;
+  if (s.decree && !s.decree.used) feedDecree(b, over);
+  else s.spill = Math.min(SPILL_MAX, (s.spill ?? 0) + over);
+}
+/** The free tiles within `r` of a tile (itself first), nearest first. */
+const freeNear = (b: Battle, at: At, r: number): At[] => {
+  const out: At[] = [];
+  for (let dv = -r; dv <= r; dv++) for (let du = -r; du <= r; du++) if (free(b, { u: at.u + du, v: at.v + dv })) out.push({ u: at.u + du, v: at.v + dv });
+  return out.sort((x, y) => apart(x, at) - apart(y, at) || x.v - y.v || x.u - y.u);
+};
+/** The free tiles on the foes' far edge (row 0) round a column, nearest it first (March of the Dead). */
+const farEdge = (b: Battle, u: number): At[] =>
+  Array.from({ length: b.board.w }, (_, i) => ({ u: i, v: 0 })).filter((t) => free(b, t)).sort((x, y) => Math.abs(x.u - u) - Math.abs(y.u - u) || x.u - y.u);
 const colAt = (b: Battle, u: number, v: number, half: number): At[] => Array.from({ length: half * 2 + 1 }, (_, i) => ({ u, v: v - half + i })).filter((at) => tileAt(b.board, at.u, at.v));
 
 /* -------------------------------------------------------------- may it be cast */
@@ -127,6 +157,16 @@ export function passiveCan(b: Battle, id: SpellId, n: number, u: number, v: numb
     case 'phoenix:1': return heroes(b).some((x) => inArea(x, u, v));
     case 'phoenix:3': return fallenHeroes(b).length > 0;
     case 'dawn:1': case 'dawn:3': return fallenHeroes(b).length > 0;
+    // (KING-FIRST 11)
+    case 'blink:1': return heroes(b).length > 1;
+    case 'blink:2': return heroes(b).length > 0 && foesIn(b, u, v).some((x) => freeNear(b, x, 1).length > 0);
+    case 'blink:3': return heroes(b).length > 0;
+    case 'mirage:3': { const h = mostWounded(b); return !!h && freeNear(b, h, 1).length > 0; }
+    case 'wolves:3': return !!tileAt(b.board, u, v);
+    case 'armyOfDead:3': return farEdge(b, u).length > 0;
+    case 'bonewall:1': return foesIn(b, u, v).some((x) => area(b, x).some((t) => (t.u !== x.u || t.v !== x.v) && free(b, t) && !wallAt(b, t.u, t.v)));
+    case 'bonewall:3': return !!tileAt(b.board, u, v);
+    case 'resurrect:3': return heroes(b).some((x) => inArea(x, u, v) && x.hp > 1);
     default: return undefined;
   }
 }
@@ -1353,6 +1393,396 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       if (x) for (let i = 0; i < sick.length && x.alive; i++) strike(x, PV.reckoning * (top ? 1.5 : 1), true);
       return true;
     }
+    /* ---------------------------------------------- Stars (KING-FIRST 11) */
+    case 'moonbeam:1':
+      for (const x of foesIn(b, u, v).sort(byHp).slice(0, 2)) strike(x, STRIKES.moonbeam!.power * PV.crescent);
+      return true;
+    case 'moonbeam:2': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (!x) return true;
+      (x.pv ??= {}).daze = { until: b.t + PV.paleMs, every: 1, n: 0 };
+      look(ev, id, x);
+      return true;
+    }
+    case 'moonbeam:3': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (!x) return true;
+      strike(x, STRIKES.moonbeam!.power);
+      const h = heroes(b).sort(near(x))[0];
+      if (x.alive && h && apart(x, at) > 0) displace(b, h, x, wayTo(x, at), 1, 'shove', ev);
+      return true;
+    }
+    case 'renewal:1':
+      [PV.phase1, PV.phase2, PV.phase3].forEach((sh, i) => later(b, { at: b.t + i * 2000, what: 'phase', u, v, pow: sh * pot }));
+      return true;
+    case 'renewal:2': case 'renewal:3': {
+      const hs = n === 2 ? allHeroes(b) : allHeroes(b).filter((y) => inArea(y, u, v));
+      const ms = n === 2 ? PV.wideMs : RENEWAL_MS;
+      for (const x of hs) {
+        x.hot = { amount: x.maxHp * (n === 2 ? PV.wide : RENEWAL_SHARE / 2) * pot, every: 1000, next: b.t + 1000, until: b.t + ms + 1, by: x.id };
+        look(ev, id, x);
+      }
+      if (n === 3) for (let i = 1; i <= RENEWAL_MS / 2000; i++) later(b, { at: b.t + i * 2000, what: 'tithe' });
+      return true;
+    }
+    case 'mirage:1': {
+      const h = heroes(b).sort(near(at))[0];
+      const spot = freeNear(b, at, 1)[0];
+      if (!h || !spot) return true;
+      const atk = defOf(h).atk * (h.power ?? 1) * PV.mirrorAtk;
+      const m = addUnit(b, 'mirror', spot.u, spot.v, { hp: (h.maxHp * PV.mirrorHp) / UNITS.mirror.hp, atk: atk / UNITS.mirror.atk });
+      m.expires = b.t + PV.mirrorMs;
+      m.life = PV.mirrorMs;
+      look(ev, id, m);
+      return true;
+    }
+    case 'mirage:2': case 'mirage:3': {
+      const h = n === 3 ? mostWounded(b) : undefined;
+      const spots = n === 3 && h ? freeNear(b, h, 1) : freeNear(b, at, 1);
+      const made = spots.slice(0, top ? 3 : DECOYS).map((t) => addUnit(b, 'decoy', t.u, t.v));
+      for (const d of made) {
+        if (n === 2) (d.pv ??= {}).pop = true;
+        look(ev, id, d);
+      }
+      if (n === 3 && h && made.length) foes(b).filter((y) => apart(y, h) <= 1).forEach((y, i) => (y.taunt = { to: made[i % made.length].id, until: b.t + PV.misdirectMs }));
+      return true;
+    }
+    case 'fallingStar:1':
+      for (let i = 0; i < 3; i++) fall(b, { u, v: v + FORWARD * 2 * i }, METEOR_MS + i * 300, STAR_POWER * (top ? 1.5 : 1), pot, ev);
+      return true;
+    case 'fallingStar:2': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (!x) return true;
+      later(b, { at: b.t + METEOR_MS, what: 'homing', to: x.id, pow: STAR_POWER * PV.homing * (top ? 1.5 : 1) * pot });
+      mark(ev, x, METEOR_MS);
+      return true;
+    }
+    case 'fallingStar:3':
+      for (const x of allHeroes(b).filter((y) => inArea(y, u, v))) {
+        x.charge = Math.min(CHARGE_MAX, x.charge + PV.stardust);
+        look(ev, id, x);
+      }
+      return true;
+    case 'gravityWell:1': {
+      const by = heroes(b).sort(near(at))[0];
+      for (const x of foes(b).filter((y) => apart(y, at) <= WELL_REACH && apart(y, at) > 0).sort((y, z) => apart(y, at) - apart(z, at) || y.id - z.id)) {
+        look(ev, id, x);
+        if (by && x.alive) displace(b, by, x, wayTo(at, x), top ? 3 : WELL_REACH, 'shove', ev);
+      }
+      return true;
+    }
+    case 'gravityWell:2':
+      for (let i = 0; i < 4; i++) later(b, { at: b.t + i * 1000, what: 'horizon', u, v, pow: PV.horizon * pot });
+      return true;
+    case 'gravityWell:3': {
+      const by = heroes(b).sort(near(at))[0];
+      const fs = foes(b).filter((y) => apart(y, at) <= WELL_REACH);
+      for (const x of fs.filter((y) => apart(y, at) > 0).sort((y, z) => apart(y, at) - apart(z, at) || y.id - z.id)) if (by && x.alive) displace(b, by, x, wayTo(x, at), Math.min(top ? 3 : WELL_REACH, apart(x, at)), 'shove', ev);
+      for (const x of fs) if (x.alive) strike(x, PV.collapse + PV.collapseEach * fs.length);
+      return true;
+    }
+    case 'blink:1': {
+      const a = mostWounded(b);
+      const c2 = heroes(b).filter((y) => y !== a).sort(near(at))[0];
+      if (!a || !c2) return true;
+      const from = { u: a.u, v: a.v };
+      leap(b, a, { u: c2.u, v: c2.v }, ev, id);
+      leap(b, c2, from, ev, id);
+      return true;
+    }
+    case 'blink:2': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      const h = heroes(b).sort(near(at))[0];
+      const spot = x && freeNear(b, x, 1)[0];
+      if (!x || !h || !spot) return true;
+      leap(b, h, spot, ev, id);
+      hurt(b, h, x, Math.max(1, Math.round(defOf(h).atk * (h.power ?? 1) * PV.blinkStrike) - defOf(x).def), true, false, ev, 'skill');
+      return true;
+    }
+    case 'blink:3': {
+      const x = mostWounded(b);
+      if (!x) return true;
+      x.hideUntil = Math.max(x.hideUntil ?? 0, b.t + PV.fadeMs);
+      x.busyUntil = Math.max(x.busyUntil, b.t + PV.fadeMs);
+      x.step = undefined;
+      x.swing = undefined;
+      look(ev, id, x);
+      return true;
+    }
+    case 'foresight:1': case 'foresight:2':
+      for (const x of allHeroes(b).filter((y) => inArea(y, u, v))) {
+        if (n === 1) (x.pv ??= {}).dodge = b.t + PV.premonitionMs;
+        else (x.pv ??= {}).keen = b.t + PV.keenMs;
+        look(ev, id, x);
+      }
+      return true;
+    case 'foresight:3':
+      for (const x of allHeroes(b)) {
+        x.hideUntil = Math.max(x.hideUntil ?? 0, b.t + PV.sharedMs);
+        look(ev, id, x);
+      }
+      return true;
+    case 'comet:1': case 'comet:2': {
+      const rows = n === 2 ? [v, v + FORWARD] : [v];
+      for (const r of rows)
+        for (const x of foes(b).filter((y) => y.v === r).sort((y, z) => y.u - z.u || y.id - z.id)) {
+          strike(x, STRIKES.comet!.power * (n === 2 ? PV.twin : 1), true);
+          if (top && x.alive) burnFor(b, KING, x);
+        }
+      if (n === 1) pv.zones.push({ kind: 'ice', tiles: rowAt(b, u, v, b.board.w).map((t) => idx(b, t)), until: b.t + PV.tailMs, pow: 0, next: b.t });
+      return true;
+    }
+    case 'comet:3': {
+      const by = heroes(b).sort(near(at))[0];
+      for (const x of foes(b).filter((y) => y.u === u).sort((y, z) => y.v - z.v || y.id - z.id)) {
+        strike(x, STRIKES.comet!.power, true);
+        if (top && x.alive) burnFor(b, KING, x);
+        if (by && x.alive) moveMany(b, by, [x], 1, 'shove', ev);
+      }
+      return true;
+    }
+    case 'timeSlip:1':
+      for (const x of allHeroes(b)) {
+        later(b, { at: b.t + PV.rewindMs, what: 'rewind', to: x.id, pow: x.hp });
+        look(ev, id, x);
+      }
+      return true;
+    case 'timeSlip:2':
+      for (const k of Object.keys(b.spells.ready) as SpellId[]) if (k !== id) b.spells.ready[k] = Math.min(b.spells.ready[k], b.t);
+      for (const x of allHeroes(b)) look(ev, id, x);
+      return true;
+    case 'timeSlip:3':
+      for (const x of allHeroes(b)) {
+        x.charge = Math.min(CHARGE_MAX, x.charge + PV.borrowed);
+        look(ev, id, x);
+      }
+      for (const k of Object.keys(b.spells.ready) as SpellId[]) if (k !== id) b.spells.ready[k] = Math.max(b.spells.ready[k], b.t) + SLIP_COOL_MS;
+      return true;
+    case 'eclipse:1': {
+      const x = foes(b).sort(byHp)[0];
+      if (!x) return true;
+      pv.zones.push({ kind: 'dark', tiles: area(b, x).map((t) => idx(b, t)), until: b.t + PV.darkMs, pow: 0, next: b.t });
+      look(ev, id, x);
+      return true;
+    }
+    case 'eclipse:2':
+      for (const x of foes(b)) {
+        if (x.weakUntil === undefined) x.power = (x.power ?? 1) * HEX_MULT;
+        x.weakUntil = Math.max(x.weakUntil ?? 0, b.t + (top ? 7000 : ECLIPSE_MS));
+        look(ev, id, x);
+      }
+      for (const x of allHeroes(b)) (x.pv ??= {}).leech = b.t + (top ? 7000 : ECLIPSE_MS);
+      return true;
+    case 'eclipse:3': {
+      const x = foes(b).sort(byHp)[0];
+      if (!x) return true;
+      (x.pv ??= {}).shadow = b.t + PV.shadowMs;
+      chillFor(b, x, PV.shadowMs, true, true);
+      look(ev, id, x);
+      return true;
+    }
+
+    /* ---------------------------------------------- Death (KING-FIRST 11) */
+    case 'graveBolt:1': case 'graveBolt:2': case 'graveBolt:3': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (x) strike(x, STRIKES.graveBolt!.power);
+      if (n === 1 && x?.alive) (x.pv ??= {}).echo = b.t + PV.echoMs;
+      if (n === 2 && x) for (const y of foes(b).filter((y) => apart(y, x) <= 1)) curseFor(b, KING, y, top ? HEX_MS * 2 : HEX_MS);
+      if (n === 3)
+        for (const y of foesIn(b, u, v)) {
+          y.rootUntil = Math.max(y.rootUntil ?? 0, b.t + PV.rattleMs);
+          y.step = undefined;
+          look(ev, id, y);
+        }
+      return true;
+    }
+    case 'drain:1': {
+      let dealt = 0;
+      for (const x of foesIn(b, u, v)) {
+        const before = x.hp;
+        strike(x, PV.siphon, false);
+        dealt += Math.max(0, before - Math.max(0, x.hp));
+      }
+      const hs = heroes(b);
+      for (const h of hs) if (dealt) mendUnit(h, dealt / hs.length, ev);
+      return true;
+    }
+    case 'drain:2': case 'drain:3': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (!x) return true;
+      const low = mostWounded(b);
+      if (n === 3) {
+        // (the blood price: the king's mana back, the sturdiest hero's health in its place)
+        const big = heroes(b).sort((p, q) => q.hp - p.hp || p.id - q.id)[0];
+        giveMana(b, SPELLS.drain.cost);
+        if (big) {
+          const cost = Math.min(big.hp - 1, Math.round(big.maxHp * PV.bloodPrice));
+          big.hp -= cost;
+          ev.push({ kind: 'hit', by: 0, to: big.id, dmg: cost, heavy: false, splash: true, killed: false, src: 'skill' });
+        }
+      }
+      const before = x.hp;
+      strike(x, DRAIN_POWER * (n === 3 ? 2 : 1), true);
+      const dealt = Math.max(0, before - Math.max(0, x.hp));
+      if (n === 3 && low && dealt) mendUnit(low, dealt, ev);
+      if (n === 2 && low && x.alive) (x.pv ??= {}).leechTo = { to: low.id, until: b.t + PV.leechMs };
+      return true;
+    }
+    case 'bonewall:1': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (!x) return true;
+      raiseWall(b, KING, area(b, x).filter((t) => (t.u !== x.u || t.v !== x.v) && free(b, t) && !wallAt(b, t.u, t.v)), 'stone', PV.cageMs, ev, {});
+      look(ev, id, x);
+      return true;
+    }
+    case 'bonewall:2': {
+      const laid = raiseWall(b, KING, c.wallTiles, 'stone', WALLS.bonewall.ms, ev, {});
+      later(b, { at: b.t + WALLS.bonewall.ms + 100, what: 'ossuary', u, v });
+      if (!laid.length) return true;
+      return true;
+    }
+    case 'bonewall:3':
+      pv.zones.push({ kind: 'grasp', tiles: rowAt(b, u, v, top ? 2 : WALL_HALF).map((t) => idx(b, t)), until: b.t + WALLS.bonewall.ms, pow: 0, on: Object.fromEntries(foes(b).map((x) => [x.id, idx(b, x)])) });
+      return true;
+    case 'boneSpear:1': {
+      const x = foes(b).filter((y) => y.u === u).sort((y, z) => z.v - y.v || y.id - z.id)[0];
+      if (!x) return true;
+      for (const y of foes(b).filter((y) => apart(y, x) <= 1 && Math.abs(y.u - x.u) <= 1 && Math.abs(y.v - x.v) <= 1)) strike(y, STRIKES.boneSpear!.power * (top ? 1.5 : 1));
+      return true;
+    }
+    case 'boneSpear:2': case 'boneSpear:3': {
+      const line = foes(b).filter((y) => y.u === u).sort((y, z) => y.v - z.v || y.id - z.id);
+      const pow = STRIKES.boneSpear!.power * (top ? 1.5 : 1) * (n === 3 ? PV.spearBack : 1);
+      for (const x of line) strike(x, pow);
+      if (n === 2) giveMana(b, PV.marrow * line.length);
+      if (n === 3) later(b, { at: b.t + 400, what: 'spearBack', u, pow: pow * pot });
+      return true;
+    }
+    case 'wolves:1': {
+      const spot = freeNear(b, at, 1)[0];
+      if (!spot) return true;
+      look(ev, id, addUnit(b, 'direWolf', spot.u, spot.v, { hp: WOLF_BOOST.hp * PV.alpha, atk: WOLF_BOOST.atk * PV.alpha }));
+      return true;
+    }
+    case 'wolves:2':
+      for (const t of freeNear(b, at, 1).slice(0, WOLVES + (top ? 1 : 0))) {
+        const w = addUnit(b, 'wolf', t.u, t.v, WOLF_BOOST);
+        w.expires = b.t + PV.packMs;
+        w.life = PV.packMs;
+        (w.pv ??= {}).hunt = true;
+        look(ev, id, w);
+      }
+      later(b, { at: b.t, what: 'hunt' });
+      return true;
+    case 'wolves:3':
+      for (const col of [u - 1, u, u + 1, u + 2])
+        for (const x of foes(b).filter((y) => y.u === col).sort((y, z) => z.v - y.v || y.id - z.id)) strike(x, PV.ghostWolf);
+      return true;
+    case 'deathMark:1': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (!x) return true;
+      (x.pv ??= {}).frail = { until: b.t + PV.markMs, mult: PV.marked };
+      curseFor(b, KING, x, HEX_MS);
+      look(ev, id, x);
+      return true;
+    }
+    case 'deathMark:2': case 'deathMark:3': {
+      const x = foesIn(b, u, v).sort(byHp)[0];
+      if (!x) return true;
+      const pow = STRIKES.deathMark!.power * (top ? 1.5 : 1);
+      if (n === 2) {
+        strike(x, pow, true);
+        if (x.alive) (x.pv ??= {}).passMark = true;
+      } else later(b, { at: b.t + PV.doomMs, what: 'doom', to: x.id, pow: pow * PV.doom * pot });
+      curseFor(b, KING, x, HEX_MS);
+      look(ev, id, x);
+      return true;
+    }
+    case 'resurrect:1': case 'resurrect:2': case 'resurrect:3': {
+      const x = fallenHeroes(b).filter((y) => inArea(y, u, v)).sort(near(at))[0];
+      if (!x) return true;
+      if (n === 3) {
+        const giver = heroes(b).filter((y) => inArea(y, u, v)).sort((p, q) => q.hp - p.hp || p.id - q.id)[0];
+        const gift = giver ? Math.floor(giver.hp / 2) : 0;
+        if (!giver || gift < 1) return true;
+        giver.hp -= gift;
+        raiseHero(b, x, gift / x.maxHp, ev);
+        look(ev, id, giver);
+      } else raiseHero(b, x, n === 1 ? PV.undying : 1, ev);
+      if (n === 1) x.undyingUntil = b.t + PV.undyingMs;
+      if (n === 2) later(b, { at: b.t + PV.ritesMs, what: 'rites', to: x.id });
+      look(ev, id, x);
+      return true;
+    }
+    case 'corpseBurst:1': case 'corpseBurst:2': {
+      const reach = n === 2 ? 2 : 1;
+      const dead = (y: Unit) => !y.alive && y.side === 'foe';
+      const went = new Set<number>();
+      const queue = b.units.filter((y) => dead(y) && inArea(y, u, v));
+      while (queue.length) {
+        const d = queue.shift()!;
+        if (went.has(d.id)) continue;
+        went.add(d.id);
+        for (const x of foes(b).filter((y) => apart(y, d) <= reach)) {
+          strike(x, BURST_POWER);
+          if (x.alive && n === 2) bleedFor(b, KING, x, 0.05);
+          if (x.alive && top) poisonFor(b, KING, x);
+        }
+        if (n === 1) queue.push(...b.units.filter((y) => dead(y) && !went.has(y.id) && apart(y, d) <= 2).sort(near(d)).slice(0, 1));
+      }
+      return true;
+    }
+    case 'corpseBurst:3': {
+      const k = b.units.filter((y) => !y.alive && y.side === 'foe' && inArea(y, u, v)).length;
+      for (const x of allHeroes(b).filter((y) => inArea(y, u, v))) {
+        if (k) heal(x, PV.feast * k * pot, ev);
+        look(ev, id, x);
+      }
+      return true;
+    }
+    case 'raisedead:1': {
+      const x = b.units.filter((y) => !y.alive && y.side === 'foe' && (y.size ?? 1) <= 1 && !defOf(y).summon && !b.spells.risen?.includes(y.id) && !unitAt(b, y.u, y.v)).sort((p, q) => q.maxHp - p.maxHp || p.id - q.id)[0];
+      if (!x) return true;
+      (b.spells.risen ??= []).push(x.id);
+      x.alive = true;
+      x.hp = x.maxHp;
+      x.diedAt = undefined;
+      x.busyUntil = b.t + 500;
+      x.ail = undefined;
+      if (!charmFor(b, x, PV.championMs)) x.charmUntil = b.t + PV.championMs;
+      later(b, { at: b.t + PV.championMs, what: 'unrise', to: x.id });
+      look(ev, id, x);
+      return true;
+    }
+    case 'raisedead:2': case 'raisedead:3': {
+      const corpses = b.units.filter((y) => !y.alive && y.side === 'foe' && (y.size ?? 1) <= 1 && !defOf(y).summon && inArea(y, u, v) && !b.spells.risen?.includes(y.id) && !unitAt(b, y.u, y.v)).sort(near(at)).slice(0, top ? 3 : RAISE_COUNT);
+      for (const x of corpses) (b.spells.risen ??= []).push(x.id);
+      if (n === 3) {
+        raiseWall(b, KING, corpses.map((x) => ({ u: x.u, v: x.v })), 'stone', PV.pillarMs, ev, {});
+        return true;
+      }
+      for (const x of corpses) {
+        const w = addUnit(b, 'wraith', x.u, x.v, RISEN_BOOST);
+        w.expires = b.t + PV.hauntMs;
+        w.life = PV.hauntMs;
+        (w.pv ??= {}).haunt = true;
+        look(ev, id, w);
+      }
+      return true;
+    }
+    case 'armyOfDead:1': case 'armyOfDead:2': case 'armyOfDead:3': {
+      const spots = n === 3 ? farEdge(b, u) : freeNear(b, at, 1);
+      const count = n === 1 ? PV.legion : n === 2 ? 1 : top ? 5 : ARMY_WRAITHS;
+      for (const t of spots.slice(0, count)) {
+        const w = n === 2 ? addUnit(b, 'graveWarrior', t.u, t.v, PV.knight) : addUnit(b, 'wraith', t.u, t.v, n === 1 ? PV.legionBoost : RISEN_BOOST);
+        if (n !== 3) {
+          w.expires = b.t + (n === 1 ? PV.legionMs : PV.knightMs);
+          w.life = n === 1 ? PV.legionMs : PV.knightMs;
+        }
+        look(ev, id, w);
+      }
+      return true;
+    }
     default:
       return false;
   }
@@ -1642,6 +2072,80 @@ function doLater(b: Battle, l: Later, out: BattleEvent[]): void {
       }
       break;
     }
+    /* ---------------------------------------------- KING-FIRST 11 */
+    case 'phase':
+      for (const x of allHeroes(b).filter((y) => inArea(y, l.u!, l.v!))) {
+        heal(x, l.pow!, out);
+        look(out, 'renewal', x);
+      }
+      break;
+    case 'tithe':
+      giveMana(b, 1);
+      break;
+    case 'homing': {
+      const x = b.units.find((y) => y.id === l.to && y.alive);
+      if (x) strike(x, l.pow!, true, 'fallingStar');
+      break;
+    }
+    case 'horizon': {
+      const at = { u: l.u!, v: l.v! };
+      const by = heroes(b).sort(near(at))[0];
+      for (const x of foes(b).filter((y) => apart(y, at) <= WELL_REACH + 1 && apart(y, at) > 1).sort((y, z) => apart(y, at) - apart(z, at) || y.id - z.id)) if (by) displace(b, by, x, wayTo(x, at), 1, 'drag', out);
+      for (const x of foes(b).filter((y) => apart(y, at) <= 1)) strike(x, l.pow!, false, 'gravityWell');
+      break;
+    }
+    case 'rewind': {
+      const x = b.units.find((y) => y.id === l.to && y.alive);
+      if (x && x.hp < l.pow!) mendUnit(x, l.pow! - x.hp, out);
+      break;
+    }
+    case 'ossuary':
+      for (const t of freeNear(b, { u: l.u!, v: l.v! }, 1).slice(0, 2)) {
+        const s = addUnit(b, 'graveWarrior', t.u, t.v, PV.bones);
+        s.expires = b.t + PV.ossuaryMs;
+        s.life = PV.ossuaryMs;
+        look(out, 'bonewall', s);
+      }
+      break;
+    case 'spearBack':
+      for (const x of foes(b).filter((y) => y.u === l.u).sort((y, z) => z.v - y.v || y.id - z.id)) strike(x, l.pow!, false, 'boneSpear');
+      break;
+    case 'hunt': {
+      const pack = b.units.filter((y) => y.alive && y.pv?.hunt);
+      const prey = foes(b).sort((p, q) => p.hp - q.hp || p.id - q.id)[0];
+      for (const w of pack) if (prey) w.taunt = { to: prey.id, until: b.t + 1100 };
+      if (pack.length) later(b, { at: b.t + 1000, what: 'hunt' });
+      break;
+    }
+    case 'doom': {
+      const x = b.units.find((y) => y.id === l.to && y.alive);
+      if (x) strike(x, l.pow!, true, 'deathMark');
+      break;
+    }
+    case 'rites': {
+      // (Last Rites: the spirit's time is up and it falls again)
+      const x = b.units.find((y) => y.id === l.to && y.alive);
+      if (x) {
+        // (whatever would soften it, its time is up: the blow is only the fall)
+        x.undyingUntil = undefined;
+        x.shield = undefined;
+        x.guardUntil = undefined;
+        x.hp = 1;
+        hurt(b, KING, x, 999, false, true, out, 'skill');
+      }
+      break;
+    }
+    case 'unrise': {
+      const x = b.units.find((y) => y.id === l.to && y.alive);
+      if (x) {
+        x.charmUntil = undefined;
+        x.shield = undefined;
+        x.guardUntil = undefined;
+        x.hp = 1;
+        hurt(b, KING, x, 999, false, true, out, 'skill');
+      }
+      break;
+    }
   }
 }
 
@@ -1656,13 +2160,21 @@ function emberLeap(b: Battle, from: Unit, out: BattleEvent[]): void {
 
 /** A zone's look, renewed each second while it lasts (a look with no wall under it fades in a moment): thorns, fire or cracked ground. */
 function zoneLook(b: Battle, z: Zone, out: BattleEvent[]): void {
-  const what = z.kind === 'hedge' ? 'thorns' : z.kind === 'burn' ? 'fire' : z.kind === 'crack' ? 'stone' : z.kind === 'ice' || z.kind === 'frost' ? 'ice' : z.kind === 'static' ? 'light' : null;
+  const what = z.kind === 'hedge' ? 'thorns' : z.kind === 'burn' ? 'fire' : z.kind === 'crack' ? 'stone' : z.kind === 'ice' || z.kind === 'frost' ? 'ice' : z.kind === 'static' || z.kind === 'dark' ? 'light' : z.kind === 'grasp' ? 'stone' : null;
   if (!what) return;
   for (const i of z.tiles.slice(0, 12)) out.push({ kind: 'terrain', u: i % b.board.w, v: Math.floor(i / b.board.w), what, ms: 1000 });
 }
 
 function tickZone(b: Battle, z: Zone, out: BattleEvent[]): void {
-  const crossing = z.kind === 'hedge' || z.kind === 'backdraft' || z.kind === 'frost' || z.kind === 'static' || z.kind === 'trap';
+  const crossing = z.kind === 'hedge' || z.kind === 'backdraft' || z.kind === 'frost' || z.kind === 'static' || z.kind === 'trap' || z.kind === 'grasp';
+  // (Total Eclipse's darkness only shows: the blow's hook reads it)
+  if (z.kind === 'dark') {
+    if (z.next !== undefined && z.next <= b.t) {
+      z.next += 1000;
+      zoneLook(b, z, out);
+    }
+    return;
+  }
   if (crossing && z.kind !== 'backdraft' && z.kind !== 'trap' && z.next !== undefined && z.next <= b.t) {
     z.next += 1000;
     zoneLook(b, z, out);
@@ -1683,6 +2195,10 @@ function tickZone(b: Battle, z: Zone, out: BattleEvent[]): void {
       } else if (z.kind === 'static') {
         look(out, 'staticShock', x);
         shockFor(b, KING, x);
+      } else if (z.kind === 'grasp') {
+        // (Grasping Bones: each crossing is held a moment)
+        look(out, 'bonewall', x);
+        if (stunFor(b, x, PV.graspMs, true)) x.step = undefined;
       } else if (z.kind === 'trap') {
         // (the hidden snare springs on the first foe to step in, and is spent)
         for (const y of onTiles(b, z.tiles)) {
@@ -1749,6 +2265,18 @@ passiveHooks.taken = (b, by, to, dmg, src, _splash, out) => {
   }
   // (a foe's blow missing: Smoke and Blinding Radiance on the striker, Mirage Haze on the struck)
   if (src === 'blow' && by.side === 'foe' && to.side === 'hero') {
+    // (Premonition: the next blow on it misses; Total Eclipse: no foe in the dark strikes from range)
+    if (tp?.dodge !== undefined && tp.dodge > t) {
+      tp.dodge = undefined;
+      out.push({ kind: 'dodge', to: to.id });
+      return 0;
+    }
+    if (apart(by, to) > 1 && b.spells.pv?.zones.some((z) => z.kind === 'dark' && z.until > t && z.tiles.includes(idx(b, by)))) {
+      out.push({ kind: 'dodge', to: to.id });
+      return 0;
+    }
+    // (Shadow: it strikes 50% weaker)
+    if (bp?.shadow !== undefined && bp.shadow > t) dmg *= PV.shadow;
     if (bp?.daze && bp.daze.until > t && ++bp.daze.n % bp.daze.every === 0) {
       out.push({ kind: 'dodge', to: to.id });
       return 0;
@@ -1839,6 +2367,13 @@ passiveHooks.broke = (b, to, held, out) => {
 
 passiveHooks.landed = (b, by, to, dmg, out) => {
   const tp = to.pv;
+  // (Blood Moon: a hero heals a tenth of what it deals; Leech Link: a third of what the linked foe takes heals its hero)
+  if (by.side === 'hero' && to.side === 'foe' && dmg > 0) {
+    if (by.pv?.leech !== undefined && by.pv.leech > b.t && by.alive) mendUnit(by, dmg * PV.leech, out);
+    const l = tp?.leechTo;
+    const h = l && l.until > b.t ? b.units.find((y) => y.id === l.to && y.alive) : undefined;
+    if (h) mendUnit(h, dmg * PV.leechShare, out);
+  }
   if (!tp || to.side !== 'hero') return;
   // (Thorned Iron: half of what it took is dealt back)
   if (tp.reflect !== undefined && tp.reflect > b.t && by.side === 'foe' && by.alive && dmg > 0) hurt(b, to, by, Math.max(1, Math.round(dmg / 2)), false, true, out, 'skill');
@@ -1858,7 +2393,32 @@ passiveHooks.spare = (b, to, out) => {
 passiveHooks.fell = (b, by, to, out) => {
   const pv = b.spells.pv;
   const p = to.pv;
+  // (a decoy that bursts, a haunting wraith)
+  if (to.side === 'hero' && p) {
+    if (p.pop)
+      for (const x of foes(b).filter((y) => apart(y, to) <= 1)) {
+        look(out, 'mirage', x);
+        if (stunFor(b, x, PV.popMs, true)) x.step = undefined;
+      }
+    if (p.haunt) for (const x of foes(b).filter((y) => apart(y, to) <= 1)) curseFor(b, KING, x, HEX_MS);
+  }
   if (to.side === 'foe') {
+    // (Grave Echo: it rises as the king's wraith a while)
+    if (p?.echo !== undefined && p.echo >= b.t && !unitAt(b, to.u, to.v)) {
+      const w = addUnit(b, 'wraith', to.u, to.v, RISEN_BOOST);
+      w.expires = b.t + PV.echoLife;
+      w.life = PV.echoLife;
+      look(out, 'graveBolt', w);
+    }
+    // (Passing Mark: the mark goes on to the next sturdiest)
+    if (p?.passMark) {
+      const y = foes(b).filter((x) => x !== to).sort(byHp)[0];
+      if (y) {
+        (y.pv ??= {}).passMark = true;
+        curseFor(b, KING, y, HEX_MS);
+        look(out, 'deathMark', y);
+      }
+    }
     if (p?.ember !== undefined) emberLeap(b, to, out);
     if (p?.venom) {
       for (const y of foes(b).filter((x) => x !== to).sort(near(to)).slice(0, 2)) {
