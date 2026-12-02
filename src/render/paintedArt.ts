@@ -148,14 +148,21 @@ const PLACES: Readonly<Record<string, { url: string; life?: SceneName }>> = {
   lastKeep: { url: lastKeepUrl },
 };
 
+/** For tools only (`__game.scenes.standIns = true`): every land shown as its stand-in, so the fallback can be seen and checked now that
+ *  every land is painted. */
+let landStandIns = false;
+export const showLandStandIns = (on: boolean): void => {
+  landStandIns = on;
+};
+
 /** A panel's ground: its painting (and the painting's life, where it has one), or a land's stand-in layers (back to front). */
 export function landArt(land: string): { url: string; life?: SceneName } | { layers: string[] } {
   if (land.startsWith('place:')) {
     const p = PLACES[land.slice(6)];
     if (p) return p;
   }
-  if (land === 'highlands') return { url: overlookUrl, life: 'overlook' };
-  const url = LANDS[land as Area];
+  if (land === 'highlands' && !landStandIns) return { url: overlookUrl, life: 'overlook' };
+  const url = landStandIns ? undefined : LANDS[land as Area];
   if (url) return { url };
   try {
     return { layers: backdropFiles(land as Area) };
