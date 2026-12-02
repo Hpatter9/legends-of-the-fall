@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const out = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : 'docs/samples/keep-map-1';
+const out = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : 'docs/samples/keep-map-2';
 mkdirSync(out, { recursive: true });
 const port = Number(process.env.PORT || 8761);
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', opus: 'audio/ogg', json: 'application/json', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
@@ -51,6 +51,8 @@ try {
       await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
       await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); window.__game.home.show('castle'); });
       await page.waitForFunction(() => { const m = window.__game.home.castle.map; return m.frames > 2 && m.walkers.length > 0 && m.walkers.every((w) => w.small); }, null, { timeout: 60000 });
+      // (KEEP-MAP 2: the rendered castle in place of the stand-ins, once its pictures have loaded)
+      if (process.env.RENDERED !== '0') await page.waitForFunction(() => { const m = window.__game.home.castle.map; return m.rendered && [...m.pics.values()].every(Boolean); }, null, { timeout: 60000 });
       await page.waitForTimeout(1500);
       const r = { width, save: name };
       // (the old castle carried over: every building that stands has a plot, the near ring first)
@@ -81,19 +83,28 @@ try {
         const t0 = performance.now();
         await new Promise((res) => setTimeout(res, 3000));
         const fps = ((m.frames - f0) * 1000) / (performance.now() - t0);
-        const times = [];
-        for (let i = 0; i < 40; i++) { const a = performance.now(); m.draw(); times.push(performance.now() - a); }
-        times.sort((a, b) => a - b);
         // (the longest gap between two of the page's frames over two seconds of the map running: a stall would show here)
         let last = performance.now();
         let gap = 0;
         await new Promise((res) => { const until = last + 2000; const step = () => { const n = performance.now(); gap = Math.max(gap, n - last); last = n; if (n < until) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); });
+        const times = [];
+        for (let i = 0; i < 40; i++) { const a = performance.now(); m.draw(); times.push(performance.now() - a); }
+        times.sort((a, b) => a - b);
         const c = document.querySelector('.kmCanvas');
         return { fps: Math.round(fps * 10) / 10, drawMsMedian: Math.round(times[20] * 100) / 100, drawMsP90: Math.round(times[36] * 100) / 100, longestFrameGapMs: Math.round(gap), canvas: [c.width, c.height], res: m.res, groundBytes: m.textureBytes, walkers: m.walkers.length };
       });
       assert.ok(cost.fps <= 31.5, `at rest the map draws 30 a second at most (${cost.fps})`);
       assert.ok(cost.res <= 2, 'two device pixels at most');
       r.cost = cost;
+      // (dusk and night: the dusk renders, lit windows and firelight; the Keep card's Daylight keeps it day)
+      if (process.env.RENDERED !== '0') {
+        await page.evaluate(() => { const m = window.__game.home.castle.map; m.nightNow = () => true; });
+        await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return m.night && m.rendered && [...m.pics.values()].every(Boolean); }, null, { timeout: 60000 });
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${out}/${name}-night-${width}.jpg`, type: 'jpeg', quality: 80 });
+        await page.evaluate(() => { const m = window.__game.home.castle.map; delete m.nightNow; m.draw(); });
+        await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return !m.night && m.rendered && m.baseKey.endsWith('|d') && [...m.pics.values()].every(Boolean); }, null, { timeout: 60000 });
+      }
       if (!reduced) {
         // (the heroes walk: two frames apart, the picture differs)
         const a = await page.locator('.kmCanvas').evaluate((c) => c.toDataURL());
@@ -189,10 +200,12 @@ try {
       assert.ok(cam.s > 0.7, 'zoomed in');
       await page.screenshot({ path: `${out}/zoomed-${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
       // (a hero tapped opens its sheet)
+      // (the heroes stepped aside for the taps above come back first)
+      await page.evaluate(() => { for (const w of window.__game.home.castle.map.walkers) w.alpha = 1; });
       const hero = await page.evaluate(() => {
         const m = window.__game.home.castle.map;
         const c = m.cam;
-        const w = m.walkers.find((x) => { const sx = (x.x - c.x) * c.s + m.vw / 2; const sy = (x.y - c.y) * c.s + m.vh / 2; return sx > 30 && sx < m.vw - 60 && sy > 60 && sy < m.vh - 70; });
+        const w = m.walkers.find((x) => { if (x.alpha < 1) return false; const sx = (x.x - c.x) * c.s + m.vw / 2; const sy = (x.y - c.y) * c.s + m.vh / 2; return sx > 30 && sx < m.vw - 60 && sy > 60 && sy < m.vh - 70; });
         return w ? { kind: w.kind, x: (w.x - c.x) * c.s + m.vw / 2, y: (w.y - 18 - c.y) * c.s + m.vh / 2 } : null;
       });
       if (hero) {

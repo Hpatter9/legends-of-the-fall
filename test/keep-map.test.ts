@@ -193,3 +193,36 @@ test('the camera keeps the world in view and its zoom within limits; the map run
   assert.equal(walkersFor(false), 16);
   assert.equal(walkersFor(true), 8);
 });
+
+// (KEEP-MAP 2: the rendered castle)
+import { existsSync } from 'node:fs';
+import { KEEP_ART, KEEP_FX } from '../src/keepMapArtData';
+import { CORNERS, WALK } from '../src/keepMapRules';
+
+test('the rendered castle has every piece the map can show, by day and by night, and every file is there', () => {
+  const sets = Object.keys(KEEP_ART).some((k) => k.endsWith('-dusk')) ? ['', '-dusk'] : [''];
+  const need = ['ground', 'town', 'tower', 'gate', 'plot-empty', 'plot-works', ...[0, 1, 2].map((k) => `keep-${k}`)];
+  for (const id of MAP_SITES) for (const k of [0, 1, 2]) need.push(`b-${id}-${k}`);
+  for (const side of WALK) for (const r of [0, 1, 2]) need.push(`run-${side}-${r}`);
+  for (const a of CORNERS) for (const r of [0, 1]) need.push(`spur-${a}-${r}${r + 1}`);
+  for (const sfx of sets)
+    for (const n of need) {
+      const box = KEEP_ART[n + sfx];
+      assert.ok(box, `${n + sfx} rendered`);
+      assert.ok(box[2] > 2 && box[3] > 2, `${n + sfx} has a picture, not an empty strip`);
+      assert.ok(existsSync(`src/art/keep-map/${n + sfx}.webp`), `${n + sfx}.webp is there`);
+    }
+  // (the wall's runs stand where the game's wall is: each run's box holds its two corners)
+  for (const [i, side] of WALK.entries())
+    for (const r of [0, 1, 2]) {
+      const [x, y, w, h] = KEEP_ART[`run-${side}-${r}`];
+      const R = [[150, 165], [320, 345], [485, 570]][r];
+      for (const a of [CORNERS[i], CORNERS[i] + 60]) {
+        const cx = 512 + R[0] * Math.cos((a * Math.PI) / 180);
+        const cy = 800 - R[1] * Math.sin((a * Math.PI) / 180);
+        assert.ok(cx >= x - 4 && cx <= x + w + 4 && cy >= y - 40 && cy <= y + h + 4, `run-${side}-${r} reaches its corner ${a}`);
+      }
+    }
+  for (const list of Object.values(KEEP_FX))
+    for (const [kind, u, v] of list) assert.ok(['flag', 'smoke', 'fire', 'wheel'].includes(kind) && u > -50 && u < 1100 && v > -50 && v < 1600);
+});

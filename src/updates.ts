@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.650.0',
+    date: '2026-12-02',
+    title: 'A living castle',
+    notes: ['Your keep is now a detailed living town: smoke from the chimneys, pennants in the wind, a turning mill and guards on the walls.', 'At dusk the windows and fires light up, by your phone\'s clock; the Keep card has a Daylight switch to keep it day.'],
+  },
+  {
     version: '0.649.0',
     date: '2026-12-02',
     title: 'Your king, your school',

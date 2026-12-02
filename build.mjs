@@ -167,6 +167,14 @@ for (const f of readdirSync('src/art/castle-remake').filter((f) => f.endsWith('.
   copyFileSync(`src/art/castle-remake/${f}`, `${out}/ui/castle/${f}`);
   UI_FILES.push(`ui/castle/${f}`);
 }
+// (KEEP-MAP 2: the castle rendered in Blender, packed by tools/keep-map/blender/pack.py: ui/keep-map/<name>.webp, cached for offline;
+//  src/keepMapArtData.ts places them)
+mkdirSync(`${out}/ui/keep-map`, { recursive: true });
+if (existsSync('src/art/keep-map'))
+  for (const f of readdirSync('src/art/keep-map').filter((f) => f.endsWith('.webp'))) {
+    copyFileSync(`src/art/keep-map/${f}`, `${out}/ui/keep-map/${f}`);
+    UI_FILES.push(`ui/keep-map/${f}`);
+  }
 if (TACTIC_ART.length) mkdirSync(`${out}/ui/tactics`, { recursive: true });
 // Tavern activity paintings are separate from battle/roster illustrations.
 mkdirSync(`${out}/ui/tavern`, { recursive: true });

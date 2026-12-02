@@ -70,13 +70,13 @@ export function wallPolygon(r: WallRings): Pt[] {
   return pts;
 }
 /** A stretch of wall for drawing: a side's run, or a spur between two rings. */
-export interface WallPiece { kind: 'run' | 'spur'; side: Side | 'S'; a: Pt; b: Pt; ring: number }
+export interface WallPiece { kind: 'run' | 'spur'; side: Side | 'S'; a: Pt; b: Pt; ring: number; /** A spur's corner angle, and the rings it joins. */ at?: number; lo?: number; hi?: number }
 export function wallPieces(r: WallRings): WallPiece[] {
   const out: WallPiece[] = [];
   WALK.forEach((s, i) => {
     out.push({ kind: 'run', side: s, a: corner(CORNERS[i], r[s]), b: corner(CORNERS[i] + 60, r[s]), ring: r[s] });
     const next = WALK[(i + 1) % WALK.length];
-    if (r[next] !== r[s]) out.push({ kind: 'spur', side: s, a: corner(CORNERS[i] + 60, r[s]), b: corner(CORNERS[i] + 60, r[next]), ring: Math.max(r[s], r[next]) });
+    if (r[next] !== r[s]) out.push({ kind: 'spur', side: s, a: corner(CORNERS[i] + 60, r[s]), b: corner(CORNERS[i] + 60, r[next]), ring: Math.max(r[s], r[next]), at: (CORNERS[i] + 60) % 360, lo: Math.min(r[s], r[next]), hi: Math.max(r[s], r[next]) });
   });
   return out;
 }
