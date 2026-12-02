@@ -161,6 +161,7 @@ export class KeepMapView {
   private baseFx: KeepFx[] = [];
   private glowArt: HTMLCanvasElement | null = null;
   private darkRigs = new WeakMap<Small, Small>();
+  private darkMade = -1;
   /** The guards walking the wall-walks. */
   private guards: { run: number; t: number; dir: 1 | -1; phase: number }[] = [];
   private guardRig: Small | null = null;
@@ -1394,6 +1395,9 @@ export class KeepMapView {
   private dark(small: Small): Small {
     let d = this.darkRigs.get(small);
     if (!d) {
+      // (one copy a frame at most, so night falling never stalls a frame; until then a hero keeps its day colours)
+      if (this.darkMade === this.frames) return small;
+      this.darkMade = this.frames;
       const c = canvasOf(small.c.width, small.c.height);
       const g = c.getContext('2d')!;
       g.filter = 'brightness(0.62) saturate(0.8)';

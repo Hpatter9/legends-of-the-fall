@@ -76,14 +76,6 @@ try {
       assert.ok(box.pageW <= width, 'no sideways scroll');
       r.mapBox = box;
       await page.screenshot({ path: `${out}/${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
-      // (dusk and night: the dusk renders, lit windows and firelight; the Keep card's Daylight keeps it day)
-      if (process.env.RENDERED !== '0') {
-        await page.evaluate(() => { const m = window.__game.home.castle.map; m.nightNow = () => true; });
-        await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return m.night && m.rendered && [...m.pics.values()].every(Boolean); }, null, { timeout: 60000 });
-        await page.waitForTimeout(400);
-        await page.screenshot({ path: `${out}/${name}-night-${width}.jpg`, type: 'jpeg', quality: 80 });
-        await page.evaluate(() => { const m = window.__game.home.castle.map; delete m.nightNow; m.draw(); });
-      }
       // (the cost: frames a second at rest, a frame's drawing time, the canvas and the ground)
       const cost = await page.evaluate(async () => {
         const m = window.__game.home.castle.map;
@@ -91,19 +83,28 @@ try {
         const t0 = performance.now();
         await new Promise((res) => setTimeout(res, 3000));
         const fps = ((m.frames - f0) * 1000) / (performance.now() - t0);
-        const times = [];
-        for (let i = 0; i < 40; i++) { const a = performance.now(); m.draw(); times.push(performance.now() - a); }
-        times.sort((a, b) => a - b);
         // (the longest gap between two of the page's frames over two seconds of the map running: a stall would show here)
         let last = performance.now();
         let gap = 0;
         await new Promise((res) => { const until = last + 2000; const step = () => { const n = performance.now(); gap = Math.max(gap, n - last); last = n; if (n < until) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); });
+        const times = [];
+        for (let i = 0; i < 40; i++) { const a = performance.now(); m.draw(); times.push(performance.now() - a); }
+        times.sort((a, b) => a - b);
         const c = document.querySelector('.kmCanvas');
         return { fps: Math.round(fps * 10) / 10, drawMsMedian: Math.round(times[20] * 100) / 100, drawMsP90: Math.round(times[36] * 100) / 100, longestFrameGapMs: Math.round(gap), canvas: [c.width, c.height], res: m.res, groundBytes: m.textureBytes, walkers: m.walkers.length };
       });
       assert.ok(cost.fps <= 31.5, `at rest the map draws 30 a second at most (${cost.fps})`);
       assert.ok(cost.res <= 2, 'two device pixels at most');
       r.cost = cost;
+      // (dusk and night: the dusk renders, lit windows and firelight; the Keep card's Daylight keeps it day)
+      if (process.env.RENDERED !== '0') {
+        await page.evaluate(() => { const m = window.__game.home.castle.map; m.nightNow = () => true; });
+        await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return m.night && m.rendered && [...m.pics.values()].every(Boolean); }, null, { timeout: 60000 });
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${out}/${name}-night-${width}.jpg`, type: 'jpeg', quality: 80 });
+        await page.evaluate(() => { const m = window.__game.home.castle.map; delete m.nightNow; m.draw(); });
+        await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return !m.night && m.rendered && m.baseKey.endsWith('|d') && [...m.pics.values()].every(Boolean); }, null, { timeout: 60000 });
+      }
       if (!reduced) {
         // (the heroes walk: two frames apart, the picture differs)
         const a = await page.locator('.kmCanvas').evaluate((c) => c.toDataURL());
