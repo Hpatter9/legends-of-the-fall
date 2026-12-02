@@ -1,7 +1,8 @@
 // QUEST-POSSIBLE (docs/notes/quest-possible.md; the director's call): a taken quest (or the Eidolon chain's part going) that bars the
-// king's spells or the ultimates would be broken by the Auto switches by themselves, and a new save starts with SPELL Auto on. So while a
-// fight that would count for one is on, that Auto switch is held off for the fight, and a line says why; the player's own setting is not
-// touched, and comes back with the next fight that counts for none. Pure: read from the save and the fight's place, no Pixi, no DOM.
+// ultimates would be broken by the Auto switch by itself. So while a fight that would count for one is on, ULT Auto is held off for the
+// fight, and a line says why; the player's own setting is not touched, and comes back with the next fight that counts for none. (KING-FIRST
+// 6: the king's spells are cast by hand alone, so a quest that bars them has no switch to hold: SPELL Auto is gone.) Pure: read from the
+// save and the fight's place, no Pixi, no DOM.
 
 import type { Cond, Goal, QuestDef } from './questData';
 import type { Meta } from './meta';
@@ -18,7 +19,6 @@ export interface FightPlace {
 
 /** What is held off this fight, and by which quest (its title, for the line). */
 export interface AutoHold {
-  spells?: string;
   ults?: string;
 }
 
@@ -44,19 +44,15 @@ function goalsHere(m: Meta, p: FightPlace): { title: string; goal: Goal }[] {
   return out.filter((x) => placeFits(x.goal as Cond, p));
 }
 
-/** What a fight here holds off: SPELL Auto for a goal with no king's spells, ULT Auto for one with no ultimates. */
+/** What a fight here holds off: ULT Auto for a goal with no ultimates. */
 export function autoHolds(m: Meta, p: FightPlace): AutoHold {
   const out: AutoHold = {};
   for (const { title, goal } of goalsHere(m, p)) {
     const c = goal as Cond;
-    if (c.noSpells && !out.spells) out.spells = title;
     if (c.noUlts && !out.ults) out.ults = title;
   }
   return out;
 }
 
-/** The line that says why: one a switch held, or one for both when one quest holds both (the page's toasts show one at a time). */
-export const holdLines = (h: AutoHold): string[] => h.spells && h.spells === h.ults ? [`SPELL and ULT Auto are held off this fight: “${h.spells}” asks for no king's spells and no ultimates`] : [
-  ...(h.spells ? [`SPELL Auto is held off this fight: “${h.spells}” asks for no king's spells`] : []),
-  ...(h.ults ? [`ULT Auto is held off this fight: “${h.ults}” asks for no ultimates`] : []),
-];
+/** The line that says why the switch is held. */
+export const holdLines = (h: AutoHold): string[] => (h.ults ? [`ULT Auto is held off this fight: “${h.ults}” asks for no ultimates`] : []);

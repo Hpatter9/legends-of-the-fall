@@ -71,9 +71,12 @@ test('a tier lift multiplies that tier’s foes, hp and attack, and never Normal
 // ruler's school, Decree and ranks, so the Undead's, Beasts' and Wildwood's Normal strength rose (2.02, 2.39, 2.8 to 2.19, 2.45, 3.17), with the same `xpStart`)
 test('the early armies keep their levels and curves, at the strength SPELLS-RETUNE measured for a player who casts', () => {
   // (SEVEN-SLOT GEAR's balance, batch 8, moved the Beast Packs' start 2.39 to 2.3 for the seven-slot kit and the runes, docs/notes/gear-build.md)
+  // (KING-FIRST 6, the director's call: the Orc Warband's start 0.62 to 0.47, so a casual hand-casting player clears it in 2 to 3 tries from a
+  // new save, and the Undead Legion's 2.19 to 1.95, so a level-22 party clears it as often as before; their `xpStart` kept, so a run pays what
+  // it did, docs/notes/king-first-6.md)
   assert.deepEqual(ARMIES.slice(0, 4).map((a) => [a.id, a.level, a.start, a.growth, a.xpStart]), [
-    ['orcs', 1, 0.62, 0.176, 0.39],
-    ['undead', 8, 2.19, 0.05, 1.48],
+    ['orcs', 1, 0.47, 0.176, 0.39],
+    ['undead', 8, 1.95, 0.05, 1.48],
     ['beasts', 15, 2.36, 0.05, 1.66],
     ['wildwood', 22, 3.17, 0.05, 2.01],
   ]);

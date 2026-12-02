@@ -130,8 +130,9 @@ for (const [w, h] of SIZES) {
       await shot(page, 'fight-open', w);
       const nodes = await page.evaluate(() => [...document.querySelectorAll('.sfNodes .sfNode')].map((n) => { const r = n.getBoundingClientRect(); return { id: n.dataset.id, free: n.querySelector('.sfCost')?.textContent === 'Free', x: r.left + r.width / 2, y: r.top + r.height / 2, l: r.left, r: r.right, t: r.top, b: r.bottom, o: getComputedStyle(n).opacity }; }));
       check(nodes.length >= 3 && nodes.every((n) => n.o === '1' && n.l >= 0 && n.r <= w && n.t >= 0 && n.b <= panel), `spells-${w}: ${nodes.length} nodes out, on the screen, over the board (${nodes.map((n) => `${n.id}@${Math.round(n.x)},${Math.round(n.y)}`).join(' ')})`);
-      const auto = await page.locator('.sfAuto .fhAutoSpell').boundingBox();
-      check(!!auto && auto.width >= 36, `spells-${w}: the Auto spells switch shows beside the button`);
+      // (KING-FIRST 6, hand casting: no Auto spells switch anywhere: the spells are cast by hand)
+      const spellAuto = await page.evaluate(() => document.querySelectorAll('.sfAuto, .fhAutoSpell').length);
+      check(spellAuto === 0, `spells-${w}: no Auto spells switch, beside the button or in the HUD (${spellAuto})`);
       // (tap the button again: it shuts)
       await page.locator('#spellBtn').click();
       await wait(page, 300);
@@ -194,14 +195,14 @@ for (const [w, h] of SIZES) {
       await wait(page, 300);
       const m3 = await page.evaluate(() => window.__game.b.spells.mana);
       check(mid2.ghost && m3 < m2 - 0.5, `spells-${w}: drag-cast in one motion: the icon rides over the finger ("${mid2.hint}"), and letting go casts (mana ${m2.toFixed(1)} → ${m3.toFixed(1)})`);
-      // (the fight runs at half pace while the fan is open)
+      // (the fight runs at a quarter pace while the fan is open: KING-FIRST 6, the design's figure; THUMB-HUD had a half)
       await page.locator('#spellBtn').click();
       await wait(page, 1200);
       const pace = await page.evaluate(() => window.__game.aimPace);
       await page.locator('#spellBtn').click();
       await wait(page, 1200);
       const pace2 = await page.evaluate(() => window.__game.aimPace);
-      check(pace === 0.5 && pace2 === 1, `spells-${w}: the fight eases to half pace while the fan is open, and back (${pace}, ${pace2})`);
+      check(pace === 0.25 && pace2 === 1, `spells-${w}: the fight eases to a quarter pace while the fan is open, and back (${pace}, ${pace2})`);
     } else {
       // (before: the orbs under the top bar; one tapped, aiming)
       const orb = await page.locator('#spellCards .spell').nth(1).boundingBox();

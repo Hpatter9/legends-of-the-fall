@@ -29,11 +29,9 @@ import { barNumbers, chipLine, chipOf, hudLayout, sheetOf, ultOf, whichCast, typ
 export interface FightHudOpts {
   /** Permanent equipment can stay awakened in modes with local combat stats. */
   equipmentStep?: (kind: string) => number;
-  /** The Auto ultimates button was flipped: the page keeps it (`Meta.ultAuto`) and tells the battle. BATTLE-POLISH: the spells have their own
-   *  button now (`onSpellAuto`). */
+  /** The Auto ultimates button was flipped: the page keeps it (`Meta.ultAuto`) and tells the battle. (KING-FIRST 6: the Auto spells button
+   *  went with hand casting; Auto never casts a spell.) */
   onAuto: (on: boolean) => void;
-  /** BATTLE-POLISH: the Auto spells button was flipped: the page keeps it (`Meta.spellAuto`) and tells the battle. */
-  onSpellAuto?: (on: boolean) => void;
   /** Whether the ultimates fire on their own now (the ultimate's sheet says so). */
   autoOn?: () => boolean;
   /** A hero kind's use points with a skill (by key), for its sheet's level line (`skillLevels.ts`). */
@@ -112,9 +110,7 @@ export class FightHud {
   private b: Battle | null = null;
   /** The Auto ultimates button: the page puts it beside the king's spells. */
   readonly autoEl: HTMLButtonElement;
-  /** BATTLE-POLISH: the Auto spells button, beside it (shown while the ruler has spells equipped). */
-  readonly spellAutoEl: HTMLButtonElement;
-  /** The two of them together (spells, then ultimates), as the page places them: they wrap onto a line of their own when the row is full. */
+  /** The Auto button's holder, as the page places it: it wraps onto a line of its own when the row is full. */
   readonly autosEl: HTMLElement;
   private sheet: HTMLElement;
   private fxLayer: HTMLElement;
@@ -136,19 +132,15 @@ export class FightHud {
     private opts: FightHudOpts,
   ) {
     root.classList.add('fightHud');
-    // (BATTLE-POLISH: two buttons, the owner's ask: Auto ultimates (the heroes' ultimates fire when ready) and Auto spells (the ruler's
-    // equipped spells are cast where they are worth it), each its own painted button and saved setting; before, one switch did both)
-    this.autoEl = autoButton('fhAuto fhAutoUlt', 'ULT', 'Auto ultimates: every ultimate fires on its own when it is ready', 'Auto ultimates', (on) => {
+    // (Auto ultimates: the heroes' ultimates fire when ready. KING-FIRST 6, the owner's rule "no auto cast": the Auto spells button that
+    // stood beside it (BATTLE-POLISH) is gone, and this one says it never casts a spell)
+    this.autoEl = autoButton('fhAuto fhAutoUlt', 'ULT', 'Auto ultimates: every ultimate fires on its own when it is ready. It never casts your king\'s spells', 'Auto ultimates', (on) => {
       this.setAuto(on);
       this.opts.onAuto(on);
     });
-    this.spellAutoEl = autoButton('fhAuto fhAutoSpell', 'SPELL', 'Auto spells: your equipped spells are cast on their own, where they are worth it', 'Auto spells', (on) => {
-      this.setSpellAuto(on);
-      this.opts.onSpellAuto?.(on);
-    });
     this.autosEl = document.createElement('div');
     this.autosEl.className = 'fhAutos';
-    this.autosEl.append(this.spellAutoEl, this.autoEl);
+    this.autosEl.append(this.autoEl);
     this.sheet = document.createElement('div');
     this.sheet.className = 'fhSheet';
     this.sheet.hidden = true;
@@ -190,13 +182,6 @@ export class FightHud {
     this.autoEl.setAttribute('aria-pressed', String(on));
     // (FIRST-HOUR 2: the button shows only once a hero on the field has an ultimate to fire: a new save's heroes learn theirs at level 30)
     this.autoEl.hidden = !shown;
-  }
-
-  /** Show the Auto spells button as on or off, and whether it shows at all (only with spells equipped). */
-  setSpellAuto(on: boolean, shown = true): void {
-    this.spellAutoEl.classList.toggle('on', on);
-    this.spellAutoEl.setAttribute('aria-pressed', String(on));
-    this.spellAutoEl.hidden = !shown;
   }
 
   /** The heroes the rows show: the placed heroes with a kit, in the order they were placed (the party's order). */

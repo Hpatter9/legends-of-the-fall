@@ -29,7 +29,7 @@ export const TIPS: Readonly<Record<TipId, TipDef>> = {
   // (FIRST-HOUR: the king's spells decide the early fights (`tools/first-hour/pace.mjs`: about 2 tries to clear the first army with them, 6 without), so the tip says so and names the Auto switch)
   mana: { text: 'Your king\'s magic wins fights. You begin with Heal, and more spell slots open as you win stars. The SPELL switch casts for you; or tap a spell, then a tile.', page: 'game', during: 'fight' },
   skill: { text: 'Heroes cast their skills on their own, paid from the blue mana or gold stamina bar under each portrait.', page: 'game', during: 'fight' },
-  ult: { text: 'A glowing portrait means its ultimate is ready: tap it to fire. The Auto ultimates button fires them for you; Auto spells casts your spells.', page: 'game', during: 'fight' },
+  ult: { text: 'A glowing portrait means its ultimate is ready: tap it to fire. The Auto ultimates button fires them for you; your king\'s spells are cast by your hand alone.', page: 'game', during: 'fight' },
   summon: { text: 'Spend gold to Hire a hero. Drag a hero onto another of the same kind and grade to merge them into a stronger one (up to grade four), or tap one then the other. Beating the second army unlocks Auto merge.', page: 'game', during: 'deploy' },
   crowns: { text: 'Crowns buy chests in the Recruit tab, and chests hold summoning stones. Each stone gives a hero shard. Army stars open the Castle.', page: 'home' },
   calamity: { text: 'Calamity: start with one hero, recruit a team and evolve your altar across three regions. Your starter grows stronger.', page: 'home' },

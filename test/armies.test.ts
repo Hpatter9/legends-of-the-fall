@@ -491,9 +491,11 @@ test('every army has fifteen waves, and the first-clear pay rose a little (about
     assert.ok(ratio > 1.05 && ratio < 1.25, `${a.id} ${ratio.toFixed(2)}`);
     // (the replay share is the same 15% of everything)
     assert.ok(Math.abs(replayTotal(a) / firstClearTotal(a) - REPLAY_SHARE) < 0.03, a.id);
-    // (waves ramp from three foes to six, and each is the army's own troops)
+    // (waves ramp from three foes to six, and each is the army's own troops; KING-FIRST 6, the director's call: the Labyrinth opens on two
+    // minotaurs, its ramp's first three having been its heaviest troops, docs/notes/king-first-6.md)
     const sizes = a.waves.filter((w) => !w.boss).map((w) => w.foes.length);
-    assert.equal(sizes[0], 3, a.id);
+    assert.equal(sizes[0], a.id === 'labyrinth' ? 2 : 3, a.id);
+    assert.equal(sizes[1], 3, a.id);
     assert.ok(sizes.every((n, i) => i === 0 || n >= sizes[i - 1]), a.id);
     assert.ok(Math.max(...sizes) <= 6, a.id);
   }

@@ -29,24 +29,26 @@ test('a new save chooses its king first: one of the three starting kings, and on
   assert.deepEqual([...STARTING_SCHOOLS], ['iron_stag', 'ash_empress', 'sun_viper']);
 });
 
-test('a save still choosing wins no king; once chosen, each army\'s first clear wins its king, told once', () => {
+// (KING-FIRST 7, the owner-approved design's section 8: a quested king is won by its quest, not by the clear; the clear opens the quest, held by
+// `king-first-7.test.ts`. The two starting kings not chosen still come with the third army)
+test('a save still choosing wins no king; once chosen, an army\'s clear wins no quested king, and the third army brings the two starting kings', () => {
   const m = newMeta(2);
   clear(m, 'undead');
   assert.deepEqual(settleKings(m), []);
   assert.deepEqual(kingsOwned(m), []);
   chooseKing(m, 'iron_stag');
-  assert.deepEqual(settleKings(m), ['gilded_necromancer']);
-  assert.deepEqual(settleKings(m), [], 'once');
+  assert.deepEqual(settleKings(m), [], 'the Necromancer is won by his quest');
   clear(m, 'wildwood');
   clear(m, 'yokai');
-  assert.deepEqual(settleKings(m).sort(), ['frost_witch', 'moon_oracle']);
+  assert.deepEqual(settleKings(m), []);
   assert.deepEqual(Object.keys(KING_MILESTONES).sort(), ['ash_empress', 'frost_witch', 'gilded_necromancer', 'iron_stag', 'moon_oracle', 'rose_duchess', 'storm_corsair', 'sun_viper']);
-  // (the two starting kings not chosen come with the third army)
+  // (the two starting kings not chosen come with the third army, told once)
   clear(m, 'beasts');
   assert.deepEqual(settleKings(m).sort(), ['ash_empress', 'sun_viper']);
+  assert.deepEqual(settleKings(m), [], 'once');
   assert.equal(kingWay('sun_viper', true), 'Clear the Beast Packs to win her service');
-  assert.equal(kingWay('rose_duchess', true), 'Clear the Labyrinth to win her service');
-  assert.equal(kingWay('storm_corsair', false), 'Clear the Ogre Clans to win his service');
+  assert.equal(kingWay('rose_duchess', true), 'Clear the Labyrinth, then answer her summons at the tavern');
+  assert.equal(kingWay('storm_corsair', false), 'Clear the Ogre Clans, then answer his summons at the tavern');
   assert.equal(kingWay('ember_sovereign', false), null, 'a bought one is not won by play');
 });
 

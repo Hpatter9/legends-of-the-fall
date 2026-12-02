@@ -533,9 +533,14 @@ export interface Battle {
   fog?: number;
   /** Whether the heroes' ultimates fire on their own (`heroKits.ts`): unset means yes, so every headless fight (tests, the balance tools, the bots) fires them; the page sets it from the player's Auto switch (and on for auto-replay). */
   autoUlt?: boolean;
-  /** AUTO-CAST (`autoCast.ts`): the king's spells to cast on their own, the player's equipped ones, set by the page while the fight's Auto
-   *  switch is on (and under auto-replay). Unset (every headless fight, Auto off) casts nothing. */
+  /** AUTO-CAST (`autoCast.ts`): the king's spells to cast on their own. KING-FIRST 6: set only by the tools' bots, a hand-casting player's
+   *  stand-in (the page never sets it: the spells are cast by hand). Unset casts nothing. */
   autoSpells?: SpellId[];
+  /** KING-FIRST 6, the hand-casting bot (`tools/autoplay.ts`, `BOT_REACT`): a spell is cast only once the chooser has wanted it this long (ms),
+   *  a human's delay. Unset: at once, as before. */
+  autoReact?: number;
+  /** KING-FIRST 6, the hand-casting bot (`BOT_CASTS`): at most this many of the king's spells cast a fight (a wave). Unset: no cap. */
+  autoCasts?: number;
   /** The player's orders waiting for the next tick (`orders.ts`), and every order applied so far, with the king's spells: with the seed and the placing, a fight replays from it. */
   orders?: Order[];
   log?: LogEntry[];

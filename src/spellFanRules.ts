@@ -17,7 +17,8 @@ export const ARC_FROM = 92;
 export const ARC_TO = 22;
 /** How near a node's centre a finger counts as on it while dragging out (more than half a node: a finger, not a mouse). */
 export const NODE_HIT = 34;
-/** The Auto spells switch: a small medallion beside the button on the panel's edge, under the arc (its place while the fan is open). */
+/** The box beside the button on the panel's edge, under the arc, where THUMB-HUD's Auto spells switch stood (KING-FIRST 6: the switch went
+ *  with hand casting; `fanLayout` still keeps the nodes clear of it). */
 export const AUTO_W = 40;
 export const AUTO_H = 40;
 /** How far from the screen's edges a node keeps. */
@@ -81,6 +82,13 @@ export function burstDelay(i: number, reduced: boolean): number {
  *  back), or `keep` (moved, but nothing picked: the fan stays as it is). */
 export type FanRelease = 'toggle' | 'arm' | 'cast' | 'cancel' | 'keep';
 
+/** KING-FIRST 6 (the director's call): what a drag from the button picks as the finger passes over a node. Passing over a node only
+ *  lights it; a spell over the whole field is never carried (it casts only when let go on its own node), so the spell carried to the board
+ *  is the last node passed that wants a tile, or the one before. `node`: the spell under the finger (null: none, or one it cannot pay for). */
+export function dragPick(picked: string | null, node: string | null, fieldWide: boolean): string | null {
+  return node && !fieldWide ? node : picked;
+}
+
 export function fanRelease(o: { moved: boolean; overNode: boolean; nodeNeedsTarget: boolean; picked: boolean; overBoard: boolean }): FanRelease {
   if (!o.moved) return 'toggle';
   if (o.overNode) return o.nodeNeedsTarget ? 'arm' : 'cast';
@@ -88,15 +96,17 @@ export function fanRelease(o: { moved: boolean; overNode: boolean; nodeNeedsTarg
   return o.overBoard ? 'cast' : 'cancel';
 }
 
-/** THUMB-HUD: the fight's pace while the fan is open or a spell waits for its tile: a little slower, so a spell can be aimed without the
- *  fight running off (the renderer's own clock only: the sim's rules and its ticks are untouched). */
-export const AIM_RATE = 0.5;
+/** THUMB-HUD: the fight's pace while the fan is open or a spell waits for its tile: slower, so a spell can be aimed without the fight
+ *  running off (the renderer's own clock only: the sim's rules and its ticks are untouched). KING-FIRST 6: a quarter, the owner-approved
+ *  design's figure (THUMB-HUD had a half), now that every spell is cast by hand; Settings' "Pause while aiming" stops it instead. */
+export const AIM_RATE = 0.25;
 /** How long the pace takes to ease to its new rate (ms). */
 export const AIM_EASE_MS = 220;
 
-/** The pace a frame of `dt` ms later, easing from `now` toward the rate the fan asks for (`aiming`: open or a spell chosen). */
-export function aimRate(now: number, aiming: boolean, dt: number): number {
-  const want = aiming ? AIM_RATE : 1;
+/** The pace a frame of `dt` ms later, easing from `now` toward the rate the fan asks for (`aiming`: open or a spell chosen; `pause`: the
+ *  player's "Pause while aiming", the fight held still while aiming). */
+export function aimRate(now: number, aiming: boolean, dt: number, pause = false): number {
+  const want = aiming ? (pause ? 0 : AIM_RATE) : 1;
   const k = Math.min(1, Math.max(0, dt) / AIM_EASE_MS);
   const next = now + (want - now) * k;
   return Math.abs(next - want) < 0.01 ? want : next;

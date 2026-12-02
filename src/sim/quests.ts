@@ -1,4 +1,5 @@
 import { spellsOpen } from './castle';
+import { winKing } from './kingsOwned';
 import { questShown } from './hiddenModes';
 import { welcomeMythic } from './mythicProgression';
 // Quests (batch 1 of the quests and Eidolons design, `docs/notes/quests-summons-design.md`, and batch 1b: repeats, drops, the hundred
@@ -456,6 +457,8 @@ export function payReward(m: Meta, r: Reward, id: string, times = 0, stones = tr
   }
   // (LOST-TECHNIQUES: a lost technique's book, into the bag)
   if (r.book) grantBook(m, r.book);
+  // (KING-FIRST 7: a king's quest's end: the king joins, once; a save that has the king already is paid the other reward)
+  if (r.king && !winKing(m, r.king.id)) payReward(m, r.king.instead, `${id}:instead`, times, stones);
   // (SECRET-HEROES: a hero quest's end: its hero joins, at rank 0, once; a save that has it already is paid the other reward)
   if (r.hero) {
     if (m.unlocked.includes(r.hero.kind)) payReward(m, r.hero.instead, `${id}:instead`, times, stones);

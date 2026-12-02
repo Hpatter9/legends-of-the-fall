@@ -1,6 +1,7 @@
 // FIRST-HOUR (docs/notes/first-hour.md): the rules fixed after playing a new save's first hour.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { roman } from '../src/sim/roman';
 import { modesHidden, namesHiddenMode, setModesHidden } from '../src/sim/hiddenModes';
 import { LOADING_TIPS } from '../src/quipData';
@@ -65,19 +66,14 @@ test('the hire hint counts the party picked, and the first-run tips name what is
 
 // ---- FIRST-HOUR 2: the director's calls after the first pass ----
 
-test('a new save starts with Auto spells on; a save from before keeps what it had', async () => {
-  const { spellAutoSaved } = await import('../src/sim/autoCast');
+// (KING-FIRST 6, hand casting, the owner's rule "no auto cast": FIRST-HOUR 2's Auto spells on for a new save went with the switch)
+test('a new save has no Auto spells setting, and an old save\'s is kept but never read', async () => {
   const { loadMeta, startedMeta } = await import('../src/sim/meta');
-  assert.equal(spellAutoSaved(newMeta(1)), true);
+  assert.equal(newMeta(1).spellAuto, undefined);
   assert.equal(newMeta(1).ultAuto, undefined, 'the ultimates\' switch is left alone');
-  // (an old save has no `spellAuto` key: it reads as its one old switch did, off unless that was on)
-  const old = { ...startedMeta(3) } as Record<string, unknown>;
-  delete old.spellAuto;
-  const back = loadMeta(1, { getItem: () => JSON.stringify(old) });
-  assert.equal(back.spellAuto, undefined);
-  assert.equal(spellAutoSaved(back), false);
-  const was = loadMeta(1, { getItem: () => JSON.stringify({ ...old, spellAuto: false }) });
-  assert.equal(spellAutoSaved(was), false, 'one that chose off stays off');
+  const old = { ...startedMeta(3), spellAuto: true } as Record<string, unknown>;
+  assert.equal(loadMeta(1, { getItem: () => JSON.stringify(old) }).spellAuto, true, 'kept as it was');
+  for (const f of ['src/main.ts', 'src/standView.ts']) assert.doesNotMatch(readFileSync(f, 'utf8'), /\.spellAuto\b/, `${f} reads it`);
 });
 
 test('the Auto ultimates button waits for a hero with an ultimate', async () => {

@@ -75,7 +75,8 @@ test('a hundred unique quests and thirty repeatable ones, each with its own id, 
     assert.ok(q.offer.length <= 3 && q.offer.every((l) => l.length <= 320), `${q.id}: a card's lines stay short`);
     assert.ok(q.goal.n >= 1, q.id);
     const r = q.reward;
-    assert.ok(r.crowns || r.stones || r.chest || r.ores || r.tomes || r.shards || r.hero, q.id);
+    // (KING-FIRST 7: a king's quest's last part pays its king)
+    assert.ok(r.crowns || r.stones || r.chest || r.ores || r.tomes || r.shards || r.hero || r.king, q.id);
     assert.ok(GIVERS[q.giver], q.id);
     if (q.repeat) assert.ok(q.repeat >= 1 && q.repeat <= 7 && !q.after, `${q.id}: a repeatable has a cooldown and no story before it`);
   }

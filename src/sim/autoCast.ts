@@ -1,5 +1,6 @@
-// The king's spells cast on their own (AUTO-CAST): the owner's "For Auto in battle, it should do auto spells and ultimates". With the
-// fight's Auto switch on, the page sets `Battle.autoSpells` to the spells the player has equipped, and after every tick `stepBattle` asks
+// The king's spells cast on their own (AUTO-CAST). KING-FIRST 6 (hand casting, the owner's rule "no auto cast"): the page never sets
+// `Battle.autoSpells` any more, in a fight or an auto-replay; only the tools' bots do (`tools/autoplay.ts`, a hand-casting player's stand-in,
+// with its reaction and casts a wave). With `Battle.autoSpells` set, after every tick `stepBattle` asks
 // `autoCast` whether one is worth casting now. The cast goes through `castSpell`, the same function a tap calls, at the same point a tap
 // would land (between two ticks), so its effects are the same, and it is kept in the fight's log like a tap (`orders.ts`).
 //
@@ -429,15 +430,20 @@ export function autoCast(b: Battle): SpellId | undefined {
     b.spells.autoAt = b.t;
     return;
   }
+  // (KING-FIRST 6, the hand-casting bot: no more than its casts a wave)
+  if (b.autoCasts !== undefined && (b.spells.autoN ?? 0) >= b.autoCasts) return;
   const pick = chooseSpell(b, ids);
-  if (!pick || !castSpell(b, pick.id, pick.u, pick.v)) return;
+  if (!pick) return void (b.spells.autoWant = undefined);
+  // (and only once it has wanted the same spell for its reaction time: a human's delay)
+  if (b.autoReact) {
+    const w = b.spells.autoWant;
+    if (!w || w.id !== pick.id) b.spells.autoWant = { id: pick.id, since: b.t };
+    if (b.t - b.spells.autoWant!.since < b.autoReact) return;
+  }
+  if (!castSpell(b, pick.id, pick.u, pick.v)) return;
   b.spells.autoAt = b.t;
+  b.spells.autoWant = undefined;
+  b.spells.autoN = (b.spells.autoN ?? 0) + 1;
   return pick.id;
 }
 
-/** BATTLE-POLISH: whether the saved Auto spells setting is on. It has its own key (`Meta.spellAuto`) since Auto split into two buttons; a
- *  save from before, which has only the one switch (`ultAuto`, that covered both), starts with it as that switch was. */
-export const spellAutoSaved = (m: { ultAuto?: boolean; spellAuto?: boolean }): boolean => m.spellAuto ?? !!m.ultAuto;
-
-/** What the page sets `Battle.autoSpells` to: the equipped spells while the Auto switch is on (or an auto-replay plays), else none. */
-export const autoSpellsFor = (on: boolean, equipped: readonly SpellId[]): SpellId[] | undefined => (on && equipped.length ? [...equipped] : undefined);

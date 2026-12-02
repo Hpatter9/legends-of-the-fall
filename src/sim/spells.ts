@@ -30,8 +30,9 @@ export type SpellId =
 export const MANA_MAX = 10;
 /** (half of what it was: a spell is a choice, not a habit). */
 export const MANA_PER_SEC = 0.5;
-/** The mana a fight starts with. */
-export const MANA_START = 2;
+/** The mana a fight starts with. KING-FIRST 6 (hand casting, the owner-approved design): 4, so the first Core spell is in hand as the foes
+ *  close (2 before; the Mage Tower's top levels add more, `towerMana`). */
+export const MANA_START = 4;
 
 /** A hasted hero attacks and walks this much faster, for `HASTE_MS`. */
 export const HASTE_MULT = 1.5;
@@ -255,6 +256,10 @@ export interface SpellState {
   ranks?: Partial<Record<SpellId, number>>;
   /** When a spell was last cast on its own (AUTO-CAST, `autoCast.ts`); unset until one is. */
   autoAt?: number;
+  /** KING-FIRST 6, the hand-casting bot: the spell the chooser wants and since when (`Battle.autoReact`), and how many it has cast
+   *  (`Battle.autoCasts`). */
+  autoWant?: { id: SpellId; since: number };
+  autoN?: number;
   /** KING-FIRST 3: the king's tree on this fight (the page copies it from the save, `kingTree.ts`): ranks to 5, the Enhancements and the
    *  passives. Unset (every tool's fight, and the old ranks) plays by `ranks` as before. */
   kingFx?: KingFx;
