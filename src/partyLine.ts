@@ -6,7 +6,7 @@
 // (1.5 on the saver), the full rate only while something moves and twelve frames a second while the line only breathes, nothing drawn
 // while the page is hidden, the banner and the host drawn once. With reduced motion nobody walks: each hero is in its place, still.
 
-import bannerUrl from './art/castle/banner.png';
+import bannerUrl from './art/party/kings-banner.png';
 import { FPS, FrameGate, loopFps, stageRes } from './coolRules';
 import { saverOn } from './settings';
 import { sheetInfo, loadAwakenedSheets, loadSomeSheets } from './render/sheets';
@@ -14,7 +14,7 @@ import { play } from './render/sound';
 import { armyById, bossOf } from './sim/armies';
 import { FOES } from './sim/foes';
 import { TRAIT_COLOURS } from './traitColours';
-import { cellOf, settled, facesRight, frameOf, LINE, markOf, moving, raiseAll, readyBeat, stepActor, syncLine, traitLinks, type Actor } from './partyLineRules';
+import { BANNER, bannerFrame, cellOf, settled, facesRight, frameOf, LINE, markOf, moving, raiseAll, readyBeat, stepActor, syncLine, traitLinks, type Actor } from './partyLineRules';
 
 /** The stage's height (CSS px) and a hero's figure on it. */
 const STAGE_H = 92;
@@ -233,9 +233,9 @@ export class PartyLine {
     g.setTransform(r, 0, 0, r, 0, 0);
     // the king's banner, the line's back
     if (this.banner.complete && this.banner.naturalWidth) {
-      const bh = 70;
-      const bw = (this.banner.naturalWidth / this.banner.naturalHeight) * bh;
-      g.drawImage(this.banner, LINE.BANNER_X - bw / 2, feet - bh + 2, bw, bh);
+      // (PL1: a strip of frames, one art pixel to a CSS pixel; its foot on the bar, its cloth stirring, still with reduced motion)
+      const f = bannerFrame(now, reduced());
+      g.drawImage(this.banner, f * BANNER.W, 0, BANNER.W, BANNER.H, LINE.BANNER_X - BANNER.W / 2, feet + 1 - BANNER.H, BANNER.W, BANNER.H);
     }
     const at = new Map(this.actors.map((a) => [a.kind, a]));
     // the links between heroes who share a trait, behind the line (a soft glow that breathes)

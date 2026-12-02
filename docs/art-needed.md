@@ -36,7 +36,6 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 3 | **Ilyra's guardian** | 1 | [ilyra](notes/ilyra-art-prompts.md) | `art/ilyra` | Ilyra's summoned guardian |
 | 3 | **Stone golem** | 1 | [licence-replace](notes/licence-replace-art-prompts.md) | `art/licence-replace` | A foe sprite whose pack licence is unconfirmed |
 | 3 | **Sort and filter buttons** | 4 | [heroes-filter](notes/heroes-filter-art-prompts.md) | `art/heroes-filter` | The painted Sort, Filter and pack-tab buttons |
-| 3 | **The king's banner on the bar** (PL1) | 1 strip | [party-line](notes/party-line-art-prompts.md) | `art/party-line` | The banner the party lines up behind on the War Council (the castle's still banner stands in) |
 | 3 | **Merge flair: fire and dark flame** (MERGE-FLAIR) | 2 strips | [merge flair, below](#merge-flair-fire-and-dark-flame-merge-flair) | `art/merge-flair` | The ring of fire a dragon's merge throws up and the dark flame round a dark hero's (Blender's spiky cones stand in) |
 
 ### Coming (being written tonight; their prompts land on `main` with their builds)
@@ -79,7 +78,7 @@ no text, no logo, no watermark, original work. Match the soft glow of the effect
 
 Earlier prompt files whose art has all landed: army war room, the assault holds, battle polish, the Bloodtusk structures, the castle tab,
 the royal hall, cosmetics, crown terraces, expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release
-audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon. The castle remake and
+audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's king's banner (PL1, PR #734). The castle remake and
 the Bloodtusk weathering prompts are retired (the castle tab becomes the Keep map; the Assault was withdrawn).
 
 ## Adding a request (for builders)
