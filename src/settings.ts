@@ -3,6 +3,7 @@
 // and the gear in the top bar. The choices are kept in localStorage (legends.settings, the same keys as before the
 // submenus); `settings()` is what the rest of the page reads, and `onSettings` tells a module when one changes (the sound's volumes, the frame cap). Nothing here touches the battle.
 
+import { PRIVACY_URL } from './storeLinks';
 import { shopOn } from './iapView';
 import { entitledHere, productById, PRODUCTS } from './iapRules';
 /** COSMETICS: Starfall summons' entitlement. */
@@ -10,8 +11,9 @@ const STARFALL = 'starfall_summons';
 import { diagClear, diagCopy, diagShown } from './diag';
 import { glyphWord } from './paintedButton';
 import { tips } from './tips';
-import { onShowTipsAgain, openTutorialsPage } from './tutorialView';
-import { DEFAULT_RULER, PAID_RULERS, RULERS, rulerOf, rulerOwned, type RulerId } from './rulerRules';
+import { onReplayTutorial, onShowTipsAgain, openTutorialsPage } from './tutorialView';
+import { DEFAULT_RULER, PAID_RULERS, RULERS, rulerHeld, rulerOf, rulerOwned, type RulerId } from './rulerRules';
+import { kingWay } from './sim/kingsOwned';
 import { RULER_URLS } from './rulerUrls';
 import { DUCHESS_COSMETICS, wornCostume, type DuchessCosmeticId } from './render/duchessRules';
 import { closePicker, openPicker } from './settingsPicker';
@@ -21,6 +23,7 @@ import { EARLIER, UPDATES, releaseOf, updatesUnseen } from './updates';
 import { CUT_MODES, type CutMode } from './tauntCutRules';
 import { SLIDER_STEP, curvedVolume } from './render/audioRules';
 import { cleanView, viewActive, type RosterView } from './heroFilterRules';
+import { iconText } from './sweepIcons';
 
 const KEY = 'legends.settings';
 
@@ -31,6 +34,8 @@ export interface Settings {
   rulerPicked?: boolean;
   /** Cosmetic court companions, independent of the battle party. Missing means use the strongest owned heroes. */
   courtHeroes?: string[];
+  /** KEEP-MAP: the castle's map stays in daylight (else it follows the device's clock: dusk from 18:00, night until 06:00). */
+  keepDay?: boolean;
   /** Music volume, 0 to 100, heard on the perceptual curve (`sliderGain` in `render/audioRules.ts`). */
   music: number;
   /** Effects volume, 0 to 100, on the same curve. */
@@ -44,7 +49,7 @@ export interface Settings {
   shake: boolean;
   /** Whether damage numbers pop up. */
   numbers: boolean;
-  /** Battery saver: the frame rate is capped at 30. */
+  /** Battery saver: 30 frames a second (60 without it), the canvases at 1.5 device pixels to a CSS pixel, fewer effects (COOL-RUN). The player's own choice: `saverOn()` adds the automatic cool mode. */
   saver: boolean;
   /** Keep the screen on during a fight. */
   awake: boolean;
@@ -61,6 +66,11 @@ export interface Settings {
   /** Whether an Eidolon's call plays its full cinematic (EIDOLONS, `eidolonCall.ts`): the horn, the circle, the sky torn open, the figure, the
    *  name and the attack in beats. Off, the short one (about two seconds). An Eidolon's first call always plays in full. */
   eidolonFull: boolean;
+  /** KING-FIRST 6: the fight stops entirely while a spell is being aimed (the fan open or a spell waiting for its tile), instead of running
+   *  at a quarter pace (`AIM_RATE`). Off by default; on by default for a player who asks the phone for reduced motion. */
+  aimPause?: boolean;
+  /** KING-FIRST 8: the king stands on a dais behind the heroes' rows (looks only). On unless turned off. */
+  kingField?: boolean;
   /** Duchess's equipped unlockable cosmetic accessory. */
   duchessHat: DuchessCosmeticId;
   /** COSMETICS: the summoning in Starfall's look (its card back and burst), when it is owned; missing or off is the classic look. */
@@ -77,7 +87,10 @@ export interface Settings {
   cineOff?: boolean;
 }
 
-export const DEFAULTS: Settings = { ruler: DEFAULT_RULER, music: 100, effects: 100, volCurve: true, speed: 1, shake: true, numbers: true, saver: false, awake: true, quips: true, cinematics: false, cineOff: true, ultFull: true, ultShort: false, eidolonFull: true, duchessHat: 'none', nemesisCut: 'full' };
+/** Whether the phone asks for reduced motion ("Pause while aiming" is on by default for it). */
+const calmByDefault = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export const DEFAULTS: Settings = { ruler: DEFAULT_RULER, music: 100, effects: 100, volCurve: true, speed: 1, shake: true, numbers: true, saver: false, awake: true, quips: true, cinematics: false, cineOff: true, ultFull: true, ultShort: false, eidolonFull: true, aimPause: calmByDefault(), kingField: true, duchessHat: 'none', nemesisCut: 'full' };
 
 /** The settings from what was saved (`raw`, the stored text or null): anything missing or wrong falls back to the default. */
 export function parseSettings(raw: string | null): Settings {
@@ -100,6 +113,7 @@ export function parseSettings(raw: string | null): Settings {
     // (a saved `the_king` loads as the default, the Iron Stag, quietly: every other setting is kept)
     ruler: rulerOf(saved.ruler).id,
     ...(saved.rulerPicked === true ? { rulerPicked: true } : {}),
+    ...(saved.keepDay === true ? { keepDay: true } : {}),
     ...(Array.isArray(saved.courtHeroes) ? { courtHeroes: [...new Set(saved.courtHeroes.filter((k): k is string => typeof k === 'string' && k.length > 0))].slice(0,4) } : {}),
     music: volume(saved.music, DEFAULTS.music),
     effects: volume(saved.effects, DEFAULTS.effects),
@@ -116,6 +130,8 @@ export function parseSettings(raw: string | null): Settings {
     ultFull: flag(saved.ultFull, DEFAULTS.ultFull),
     ultShort: flag(saved.ultShort, DEFAULTS.ultShort),
     eidolonFull: flag(saved.eidolonFull, DEFAULTS.eidolonFull),
+    aimPause: flag(saved.aimPause, DEFAULTS.aimPause === true),
+    kingField: flag(saved.kingField, true),
     duchessHat: validHat(saved.duchessHat),
     ...(saved.starfall === true ? { starfall: true } : {}),
     nemesisCut: CUT_MODES.includes(saved.nemesisCut as CutMode) ? (saved.nemesisCut as CutMode) : DEFAULTS.nemesisCut,
@@ -137,6 +153,17 @@ const listeners = new Set<(s: Settings) => void>();
 
 /** The settings as they are now. */
 export const settings = (): Settings => current;
+
+/** COOL-RUN: the battery saver's numbers are on: the player's own choice, or the automatic cool mode (a phone running hot or a low
+ *  battery, `cool.ts`). Every loop and budget asks this, not `settings().saver`, which is only the player's choice. */
+let autoCool = false;
+export const saverOn = (): boolean => current.saver || autoCool;
+/** The automatic cool mode on or off (`cool.ts`): the listeners are told, as for a setting. */
+export function setAutoCool(on: boolean): void {
+  if (on === autoCool) return;
+  autoCool = on;
+  for (const fn of listeners) fn(current);
+}
 
 /** Calls `fn` with the settings each time one changes (and once now, so it starts right). */
 export function onSettings(fn: (s: Settings) => void): void {
@@ -170,7 +197,7 @@ const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'display', title: 'Display and motion', hint: 'Screen shake, damage numbers, battery saver, keep awake' },
   { id: 'gameplay', title: 'Gameplay', hint: 'Fight speed, hero quips, cinematics, ultimate scenes, tips' },
   // (PAUSE-TIPS: its own page, the standard ornate menu, `tutorialView.ts`: every explanation to read again, and Show tips again)
-  { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; show tips again' },
+  { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; replay the tutorial' },
   { id: 'ruler', title: 'Ruler and Duchess', hint: 'Who rules your keep, and Duchess’s costume' },
   { id: 'data', title: 'Save and data', hint: 'Start over' },
   { id: 'diag', title: 'Diagnostics', hint: 'The stops of half a second or more the game has seen on this device' },
@@ -245,7 +272,7 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
       return [
         toggleRow('Screen shake', 'Shakes, and flashes white on a crit or a big kill', 'shake', s.shake),
         toggleRow('Damage numbers', 'The numbers that pop up when a fighter is hit', 'numbers', s.numbers),
-        toggleRow('Battery saver', 'Caps the frame rate at 30', 'saver', s.saver),
+        toggleRow('Battery saver', '30 frames a second and a lighter picture. Comes on by itself on a hot phone or a low battery', 'saver', s.saver),
         toggleRow('Keep screen awake', 'The screen stays on while the game is open', 'awake', s.awake),
       ];
     case 'gameplay':
@@ -256,6 +283,8 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
         toggleRow('Full ultimate scenes', 'On, the fight pauses as an ultimate fires: the hero slashes across the screen, its name shows and the board dims round the caster. Off, a quick banner while the fight runs on. With Auto on, always the quick banner', 'ultFull', s.ultFull),
         toggleRow('Shorter ultimates', 'On, a hero\'s ultimate never plays its long showcase (the hero seen doing what the ultimate says, about six seconds at x1). Off, every ultimate fired by hand plays its showcase', 'ultShort', s.ultShort),
         cutRow(s.nemesisCut),
+        toggleRow('Pause while aiming', 'On, the fight stops while you aim a spell. Off, it runs at a quarter of its pace until the spell lands or is put back', 'aimPause', s.aimPause === true),
+        toggleRow('King on the field', 'On, your king stands on a dais behind your heroes and casts as each spell goes off. Off, the field is the heroes\' alone', 'kingField', s.kingField !== false),
         toggleRow('Full Eidolon calls', 'On, an Eidolon called by the War Horn plays its whole scene: the horn, the summoning circle, the sky torn open and its attack in beats. Off, a short version of about two seconds. The first call of each Eidolon always plays in full', 'eidolonFull', s.eidolonFull),
         resetTipsRow(),
       ];
@@ -322,6 +351,7 @@ function showCredits(from: HTMLElement): void {
 function showTutorials(from: HTMLElement): void {
   closePicker();
   onShowTipsAgain(() => tips.reset());
+  onReplayTutorial(() => tips.cover(tips.covered()));
   const close = $('settingsClose');
   const wasHidden = close.hidden;
   close.hidden = true;
@@ -433,7 +463,15 @@ function aboutRows(): HTMLElement[] {
   open.textContent = 'Credits';
   open.addEventListener('click', () => showCredits(open));
   credits.append(open);
-  const rows = [name, credits];
+  // (STORE-KIT: the privacy policy, the page the store listing points to; it opens in the phone's browser)
+  const [privacy, privacyText] = row('Privacy policy', 'No accounts, no ads, no analytics: your progress stays on this phone. The Play version\u2019s Shop uses Google Play and RevenueCat for purchases. ');
+  const pa = document.createElement('a');
+  pa.href = PRIVACY_URL;
+  pa.target = '_blank';
+  pa.rel = 'noopener';
+  pa.textContent = 'Read the privacy policy';
+  privacyText.lastElementChild?.append(pa);
+  const rows = [name, credits, privacy];
   const up = appUpdate(); // (the app only: a newer release was found at start)
   if (up) {
     const [r, text] = row('Update available', `Version ${up.version} is out. `);
@@ -510,16 +548,18 @@ function rulerRow(value: RulerId): HTMLElement {
         options: RULERS.filter((x) => !PAID_RULERS[x.id] || rulerOwned(x.id) || (shopOn() && PRODUCTS.some((p) => p.entitlements?.includes(PAID_RULERS[x.id]!) && p.ready))).map((x) => ({
           id: x.id,
           on: x.id === value,
-          locked: !rulerOwned(x.id),
+          // (KING-FIRST 4: a free king not yet won is shown locked, with how it is won)
+          locked: !rulerHeld(x.id),
           className: 'rulerChoice',
           fill: (c) => {
             c.style.setProperty('--ruler-colour', x.colour);
-            c.setAttribute('aria-label', `${x.name}, ${x.role}${rulerOwned(x.id) ? '' : ', in the Shop'}`);
+            const way = PAID_RULERS[x.id] ? 'In the Shop' : (kingWay(x.id, x.female) ?? 'Not yet won');
+            c.setAttribute('aria-label', `${x.name}, ${x.role}${rulerHeld(x.id) ? '' : `, ${way}`}`);
             c.title = x.detail;
             const name = document.createElement('b');
             name.textContent = x.name;
             const role = document.createElement('small');
-            role.textContent = rulerOwned(x.id) ? x.role : 'In the Shop';
+            role.textContent = rulerHeld(x.id) ? x.role : way;
             c.append(rulerPortrait(x.id), name, role);
           },
         })),
@@ -605,7 +645,7 @@ function cutRow(value: CutMode): HTMLElement {
   return r;
 }
 
-function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull', value: boolean): HTMLElement {
+function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull' | 'aimPause' | 'kingField', value: boolean): HTMLElement {
   const [r] = row(title, hint);
   const b = document.createElement('button');
   b.className = value ? 'toggle on' : 'toggle';
@@ -682,7 +722,7 @@ function duchessHatRow(value: DuchessCosmeticId): HTMLElement {
             className: 'costumeChoice',
             fill: (o: HTMLButtonElement) => {
               const name = document.createElement('b');
-              name.textContent = unlocked ? c.name : `${c.name} 🔒`;
+              iconText(name, unlocked ? c.name : `${c.name} 🔒`);
               const desc = document.createElement('small');
               desc.textContent = unlocked ? c.desc : c.entitlement ? 'In the Shop' : `To unlock: ${c.hint}`;
               o.append(name, desc);

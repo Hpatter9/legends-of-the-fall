@@ -9,6 +9,7 @@
 //   hit   what plays on each foe the skill strikes (an ally, for a heal).
 // A tier skill's ring is the lead of its hero's skill at a smaller size (`tierRing`), so it keeps the family look.
 
+import type { KingShape } from './kingShapes';
 import { INDIVIDUAL_RELEASES } from './individualReleases';
 
 /** The shapes a step can be played in (`signatureFx.ts` draws each). */
@@ -48,7 +49,9 @@ export type Shape =
   | 'hearts' // `n` strips float up from each foe, wobbling
   | 'eye' // one big strip opens above the allies and slowly swells
   | 'haze' // `n` strips shimmer in and drift beside each ally
-  | 'sigil'; // one strip spreads flat on the ground, then a second rises out of it
+  | 'sigil' // one strip spreads flat on the ground, then a second rises out of it
+  // (KING-FIRST: the 45 new king's spells' releases, each its own layout: `kingShapes.ts`)
+  | KingShape;
 
 /** Whom a step is drawn on: the caster (default), every foe, or every ally. */
 export type On = 'self' | 'foes' | 'allies' | 'target';

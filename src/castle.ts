@@ -1,9 +1,11 @@
-// The Keep: an animated royal terrace and a separate building ledger. Presentation only; upgrades use the castle simulation.
+// The Keep: the castle seen from above (KEEP-MAP, `keepMapView.ts`) and the building ledger. Presentation only; upgrades use the castle
+// simulation.
 
-import { frameAt, framesReady } from './render/framesReadyRules';
 import { countDuchessTap, treatFoundToday } from './sim/duchessTaps';
 import { saveMeta } from './sim/meta';
 import {
+  MANA_LEVELS,
+  towerMana,
   BUILDING_IDS,
   ROOM_BUILDING_IDS,
   chapelLevel,
@@ -17,32 +19,24 @@ import {
 } from './sim/castle';
 import { roomsOf } from './sim/rooms';
 import type { Meta } from './sim/meta';
-import { strongest } from './menuHeroes';
-import { drawCourtFigure } from './render/courtFigure';
-import { VFX, type VfxKey } from './render/vfxArt';
-import { UNITS } from './sim/units';
 import { play } from './render/sound';
 import type { PlotId } from './render/castleSpots';
-import { goatSheet } from './duchess';
+import type { PlotId as MapPlot } from './sim/keepMap';
+import { KeepMapView } from './keepMapView';
 import { goatSays } from './quips';
 import { showQuip, hideQuip } from './quipView';
-import {
-  chewBob,
-  drawDuchessCosmetic,
-  hopLift,
-  rollDailyTreat,
-  tapNudgeGoat,
-  type Goat,
-} from './render/duchessRules';
+import { rollDailyTreat } from './render/duchessRules';
 import { TrophyWallModal } from './trophyWall';
 
 // Bespoke Castle Throne Room background and Seated King sprite sheets
 import { settings, setSetting, onSettings } from './settings';
-import { PAID_RULERS, RULERS, rulerOf, rulerOwned, rulerWords } from './rulerRules';
+import { PAID_RULERS, RULERS, rulerHeld, rulerOf, rulerOwned, rulerWords } from './rulerRules';
+import { kingWay } from './sim/kingsOwned';
 import { shopOn } from './iapView';
 import { PRODUCTS } from './iapRules';
-import { CrownTerracePainter, DUCHESS_FRAMES } from './render/crownTerracePaint';
-import { RULER_COURTS, TERRACE_WIDTH, TERRACE_HEIGHT, TERRACE_KING as KING_SPOT, TERRACE_GUARDS as GUARD_SPOTS, TERRACE_GOAT, TERRACE_LANDMARKS, courtGuardKinds, changeCourtGuard, landmarkState, terraceArtUrl, terraceCharacterAt } from './crownTerrace';
+import { RULER_COURTS, changeCourtGuard, courtGuardKinds, terraceArtUrl } from './crownTerrace';
+import { strongest } from './menuHeroes';
+import { UNITS } from './sim/units';
 import { ornateMenu, menuSection, menuChoice, menuNote, menuFoot, type OrnateMenu } from './ornateMenu';
 
 // High-res chamber & architectural sprites (bundled as data URLs by esbuild)
@@ -232,82 +226,36 @@ export function lookPicture(id: PlotId | SiteId, level: number): string {
   return match ? buildingArt(match.id, match.edificeUrl) : crownUrl;
 }
 
-interface HallParticle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  size: number;
-  color: string;
-  alpha: number;
-  life: number;
-  maxLife: number;
-  kind: 'mote' | 'spark' | 'coin';
-}
-
-interface BurstEffect {
-  x: number;
-  y: number;
-  t0: number;
-  dur: number;
-  color: string;
-  label?: string;
-}
-
 export class CastleScene {
   readonly root = el('div', 'ctWrap crPage');
   private scroll = el('div', 'ctScroll crScroll');
   private stage = el('div', 'crStage');
 
-  private view: 'hall' | 'buildings' = 'hall';
-  private hallPanel = el('section', 'crHallPanel');
+  private view: 'map' | 'buildings' = 'map';
+  private mapPanel = el('section', 'crMapPanel');
   private buildingsPanel = el('section', 'crBuildingsPanel');
+  private nav = el('div', 'crNavigation');
   private tabButtons: HTMLButtonElement[] = [];
   private spotEls = new Map<SiteId, { btn: HTMLButtonElement; pic: HTMLImageElement; title: HTMLElement; level: HTMLElement; benefit: HTMLElement; action: HTMLElement; detail: HTMLElement; key: string }>();
   private worksCards: { btn: HTMLButtonElement; pic: HTMLImageElement; title: HTMLElement; line: HTMLElement; time: HTMLElement; progress: HTMLProgressElement }[] = [];
   private yardSub = el('p', 'crSub');
   private rank = el('progress', 'crRank');
-  private nextIdleSalute = 6500;
   private codexButton: HTMLButtonElement | null = null;
+  /** KEEP-MAP: the castle from above, in place of the old throne hall (the owner's call, 2026-12-02). */
+  readonly map: KeepMapView;
 
-  // The throne hall (the old scene: the ruler, the guards, Duchess, the trophy rack), in the ornate frame
-  private scenicFrame = el('figure', 'ctScenicFrame crHall');
-  private scenicViewport = el('div', 'ctThroneScenic');
-  private canvas = el('canvas', 'ctHonorCanvas');
-  private ctx = this.canvas.getContext('2d')!;
-  private guardPlaque = el('figcaption', 'ctGuardPlaque');
-  private guardTitle = el('span', '', 'HIGH THRONE OF THE KING');
-  private guardNames = el('b', '', 'Royal Honor Guard & Duchess');
-
-  // What the castle gives, on painted chips
+  // What the castle gives, on painted chips (shown on the Keep's card)
   private powerBanner = el('div', 'crBoons');
 
-  private raf = 0;
   private running = false;
-  private now = 0;
-  private last = 0;
-  private lastPaint = 0;
   private meta: Meta | null = null;
+  /** The court: the heroes always out on the map. */
   private heroKinds: string[] = [];
-  private particles: HallParticle[] = [];
-  private bursts: BurstEffect[] = [];
-  private heroFlourishUntil = [0, 0, 0, 0];
-  private kingDecreeUntil = 0;
-  private reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private terrace = new CrownTerracePainter(() => { if (this.meta) this.paintGreatHall(); });
   private courtMenu: OrnateMenu | null = null;
-  private courtControls = el('div', 'crCourtControls');
-  private rulerButton: HTMLButtonElement | null = null;
-  private courtButton: HTMLButtonElement | null = null;
   private trophyModal = new TrophyWallModal();
-  /** A newly started build triggers the hall celebration once. */
+  /** A newly started build is cheered once. */
   private worksSeen = '';
   private worksSeenInit = false;
-
-  // Duchess the goat wandering the Throne Room floor
-  private goat: Goat | null = null;
-  private goatArt: HTMLImageElement | null = null;
-  private goatWas = '';
 
   constructor(
     private onPick: (id: PlotId | SiteId) => void,
@@ -315,28 +263,20 @@ export class CastleScene {
     _onDirectUpgrade?: (id: SiteId) => boolean,
     private onCodex?: () => void,
     private onReward?: () => void,
+    /** KEEP-MAP: an open plot was tapped (offer the buildings for it), and a hero strolling the map was tapped. */
+    private onPlot?: (plot: MapPlot) => void,
+    private onHero?: (kind: string) => void,
   ) {
+    this.map = new KeepMapView({
+      plot: (p) => this.onPlot?.(p),
+      site: (id) => this.onPick(id),
+      keep: () => this.openKeepCard(),
+      hero: (kind) => this.onHero?.(kind),
+      duchess: (nest, x, y) => this.duchessTapped(nest, x, y),
+    });
     this.buildLayout();
-    this.canvas.width = TERRACE_WIDTH;
-    this.canvas.height = TERRACE_HEIGHT;
-    this.ctx.imageSmoothingEnabled = false;
-
-    // Load Duchess once, independently of animation frames (also ready when the hall is paused).
-    void goatSheet().then((im) => {
-      this.goatArt = im;
-      this.stepGoat(0);
-      if (this.meta) this.paintGreatHall();
-    });
-
-    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', (e) => {
-      this.reduced = e.matches;
-      this.paintGreatHall();
-    });
     onSettings(() => { if (this.meta) this.update(this.meta); });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { cancelAnimationFrame(this.raf); this.raf = 0; }
-      else if (this.running) this.start();
-    });
+    window.addEventListener('resize', () => this.sizeMap());
   }
 
   private buildLayout(): void {
@@ -353,7 +293,7 @@ export class CastleScene {
     const tabs = el('div', 'crTabs');
     tabs.setAttribute('role', 'tablist');
     tabs.setAttribute('aria-label', 'Castle views');
-    for (const [view, label] of [['hall', 'Throne Hall'], ['buildings', 'Buildings']] as const) {
+    for (const [view, label] of [['map', 'Castle'], ['buildings', 'Buildings']] as const) {
       const tab = el('button', 'crTab', label);
       tab.id = `castleTab-${view}`;
       tab.type = 'button';
@@ -363,34 +303,21 @@ export class CastleScene {
       tab.addEventListener('keydown', (e) => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
         e.preventDefault();
-        const next = e.key === 'Home' ? 'hall' : e.key === 'End' ? 'buildings' : this.view === 'hall' ? 'buildings' : 'hall';
+        const next = e.key === 'Home' ? 'map' : e.key === 'End' ? 'buildings' : this.view === 'map' ? 'buildings' : 'map';
         this.setView(next);
-        this.tabButtons[next === 'hall' ? 0 : 1].focus();
+        this.tabButtons[next === 'map' ? 0 : 1].focus();
       });
       tabs.append(tab);
       this.tabButtons.push(tab);
     }
-    const nav = el('div', 'crNavigation');
-    nav.append(head, tabs);
-    for (const [view, panel] of [['hall', this.hallPanel], ['buildings', this.buildingsPanel]] as const) {
+    this.nav.append(head, tabs);
+    for (const [view, panel] of [['map', this.mapPanel], ['buildings', this.buildingsPanel]] as const) {
       panel.id = `castlePanel-${view}`;
       panel.setAttribute('role', 'tabpanel');
       panel.setAttribute('aria-labelledby', `castleTab-${view}`);
     }
-    this.canvas.setAttribute('role', 'img');
-    this.canvas.setAttribute('aria-label', 'The Crown Terrace. Live ruler, court companions, Duchess and the kingdom you are building.');
-    this.scenicViewport.append(this.canvas);
-    this.guardPlaque.append(this.guardTitle, this.guardNames);
-    this.rulerButton = plateButton({label:'Ruler', icon:'tab-castle', cls:'crChangeRuler', onClick:() => this.openRulerPicker()});
-    this.courtButton = plateButton({label:'Heroes', icon:'tab-heroes', cls:'crChooseCourt', onClick:() => this.openCourtPicker()});
-    this.courtControls.append(this.rulerButton, this.courtButton);
-    this.scenicFrame.append(this.scenicViewport, this.guardPlaque, this.courtControls);
-    this.scenicViewport.addEventListener('pointerdown', (e) => this.handleSceneTap(e));
-    const hint = el('p', 'crHallHint', 'Your kingdom grows with every completed building' );
-    const bonusHead = el('div', 'crSectionHead');
-    bonusHead.append(el('h3', '', 'Castle bonuses'), el('small', '', 'every run'));
+    this.mapPanel.append(this.map.root);
     this.powerBanner.setAttribute('aria-label', 'Castle bonuses, every run');
-    this.hallPanel.append(this.scenicFrame, hint, this.makeWorksCard(), this.powerBanner);
     this.buildingsPanel.append(this.makeWorksCard());
     const ledger = el('div', 'crLedger');
     for (const id of CASTLE_SITES) {
@@ -416,10 +343,10 @@ export class CastleScene {
       this.spotEls.set(id, {btn, pic, title, level, benefit, action, detail, key:''});
     }
     this.buildingsPanel.append(ledger);
-    this.stage.append(nav, this.hallPanel, this.buildingsPanel);
+    this.stage.append(this.nav, this.mapPanel, this.buildingsPanel);
     this.scroll.append(this.stage);
     this.root.append(this.scroll, this.trophyModal.root);
-    this.setView('hall');
+    this.setView('map');
   }
 
   private makeWorksCard(): HTMLButtonElement {
@@ -429,7 +356,7 @@ export class CastleScene {
     const title = el('b'); const line = el('small'); const time = el('span', 'crWorksTime');
     const progress = el('progress'); progress.max = 1; progress.setAttribute('aria-label', 'Construction progress');
     words.append(title, line, progress); btn.append(pic, words, time);
-    btn.addEventListener('click', () => this.meta?.works ? this.onPick(this.meta.works.id) : this.setView('buildings'));
+    btn.addEventListener('click', () => this.meta?.works ? this.onPick(this.meta.works.id) : this.setView('map'));
     this.worksCards.push({btn, pic, title, line, time, progress});
     return btn;
   }
@@ -438,141 +365,45 @@ export class CastleScene {
     if (this.codexButton) setBadge(this.codexButton, waiting ? {kind:'new'} : null);
   }
 
-  private setView(view: 'hall' | 'buildings'): void {
+  private setView(view: 'map' | 'buildings'): void {
     if (view !== this.view) {
       hideQuip();
-      // (the ledger's page turned, or turned back to the hall)
+      // (the ledger's page turned, or turned back to the map)
       play('ledger');
     }
     this.view = view;
-    this.hallPanel.hidden = view !== 'hall';
+    this.mapPanel.hidden = view !== 'map';
     this.buildingsPanel.hidden = view !== 'buildings';
+    // (the map fills the page and pans itself: the page never scrolls under it)
+    this.root.classList.toggle('kmOn', view === 'map');
     this.tabButtons.forEach((tab, i) => {
-      const selected = (i === 0) === (view === 'hall');
+      const selected = (i === 0) === (view === 'map');
       tab.setAttribute('aria-selected', String(selected));
       tab.tabIndex = selected ? 0 : -1;
     });
     this.scroll.scrollTop = 0;
-    if (view === 'hall' && this.running) this.paintGreatHall();
+    if (view === 'map' && this.running) {
+      this.sizeMap();
+      this.map.start();
+    } else this.map.stop();
   }
 
-  /** Interactive tap on the Throne Room scene: tap King for royal decree, Duchess to bleat & hop, or guards to salute! */
-  private handleSceneTap(e: PointerEvent): void {
-    const rect = this.canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const cx = ((e.clientX - rect.left) / rect.width) * this.canvas.width;
-    const cy = ((e.clientY - rect.top) / rect.height) * this.canvas.height;
-
-    // 1. Check if Duchess is tapped
-    if (this.goat) {
-      const gx = this.goat.x;
-      const gy = TERRACE_GOAT.y;
-      if (Math.hypot(cx - gx, cy - (gy - 28)) < 44) {
-        const nudge = tapNudgeGoat(this.goat, this.now);
-        if (nudge.hopped) {
-          play('sparkle');
-          // (DUCHESS-TAPS: counted on the game's own meta and saved, not on a copy read from storage behind it: `sim/duchessTaps.ts`)
-          const tapped = this.meta;
-          if (tapped) {
-            countDuchessTap(tapped);
-            saveMeta(tapped);
-          }
-          const clientX = rect.left + (gx / this.canvas.width) * rect.width;
-          const clientY = rect.top + ((gy - 38) / this.canvas.height) * rect.height;
-          if (nudge.nudgedFromNest) {
-            this.claimHaystackTreat(clientX, clientY, gx, gy);
-          } else {
-            goatSays('tap', { x: clientX, y: clientY });
-            this.triggerHallBurst(gx, gy - 20, '#ffffff', 'Duchess hops!');
-          }
-          return;
-        }
-      }
-    }
-
-    // Distant landmarks open the same standard building card as the ledger.
-    const plot = TERRACE_LANDMARKS.find(p => {
-      const state = this.meta && landmarkState(this.meta,p.id);
-      return state && (state.level > 0 || state.working) && Math.abs(cx-p.x)<p.w*.45 && cy<=p.y+8 && cy>=p.y-p.w;
-    });
-    if (plot) { this.onPick(plot.id); return; }
-
-    // 2. Check if King on the High Throne is tapped
-    const royalArt = this.terrace.rulers.get(settings().ruler);
-    const actor = terraceCharacterAt(cx,cy,GUARD_SPOTS.map((spot,i) => {
-      const image = this.terrace.heroes.get(this.heroKinds[i]);
-      return image ? spot.height*image.naturalWidth/image.naturalHeight : 0;
-    }),royalArt ? KING_SPOT.h*royalArt.naturalWidth/royalArt.naturalHeight : 0);
-    if (actor === 'ruler') {
-      play('levelUp');
-      this.kingDecreeUntil = this.now + 1600;
-      for (let i = 0; i < 4; i++) this.heroFlourishUntil[i] = this.now + 1200 + i * 110;
-      this.triggerHallBurst(KING_SPOT.x, KING_SPOT.y - 70, '#ffd700', `The ${rulerOf(settings().ruler).female ? 'Queen' : 'King'} Decrees!`);
-      return;
-    }
-
-    // 3. Check Trophy Rack mounted on the wall
-    if (cx >= 735 && cy >= 360 && cy <= 470) {
-      if (this.meta) {
-        this.triggerHallBurst(655, 240, '#f59e0b', 'Boss Trophies!');
-        this.trophyModal.open(this.meta);
-        return;
-      }
-    }
-
-    // 4. Check nearest Royal Guard
-    const nearestIdx = typeof actor === 'number' ? actor : -1;
-
-    play('sparkle');
-    if (nearestIdx >= 0) {
-      this.heroFlourishUntil[nearestIdx] = this.now + 950;
-      const spot = GUARD_SPOTS[nearestIdx];
-      const kind = this.heroKinds[nearestIdx];
-      const unitName = UNITS[kind]?.name ?? 'Royal Guard';
-      this.triggerHallBurst(spot.x, spot.y - 30, '#ffd700', `${unitName} Salutes!`);
-    } else {
-      // Tap on throne room hall / carpet: King & all guards salute
-      this.kingDecreeUntil = this.now + 1400;
-      for (let i = 0; i < 4; i++) this.heroFlourishUntil[i] = this.now + 900 + i * 120;
-      this.triggerHallBurst(400, 225, '#ffe066', `For the ${rulerOf(settings().ruler).female ? 'Queen' : 'King'}!`);
-    }
+  /** The map's box: the page's height under the header and the view tabs (the bottom tab bar is outside the page). */
+  private sizeMap(): void {
+    if (this.view !== 'map') return;
+    const h = this.scroll.clientHeight - this.nav.offsetHeight;
+    if (h > 0) this.map.root.style.height = `${h}px`;
+    this.map.fit();
   }
 
-  /** Trigger a celebratory golden burst in the Great Hall canvas (used on tap and when upgrading a chamber). */
-  public triggerHallBurst(x: number, y: number, color = '#ffd700', label?: string): void {
-    this.bursts.push({ x, y, t0: this.now, dur: 1100, color, label });
-    if (this.reduced) return;
-    for (let i = 0; i < 36; i++) {
-      const ang = -Math.PI * 0.95 + Math.random() * Math.PI * 0.9;
-      const spd = 45 + Math.random() * 140;
-      this.particles.push({
-        x: x + (Math.random() - 0.5) * 24,
-        y: y + (Math.random() - 0.5) * 16,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 20,
-        size: Math.random() < 0.4 ? 4 : 3,
-        color: Math.random() < 0.5 ? color : '#fff8d6',
-        alpha: 1,
-        life: 0,
-        maxLife: 650 + Math.random() * 650,
-        kind: i % 3 === 0 ? 'coin' : 'spark',
-      });
-    }
-  }
-
-  /** Update the courtyard with the current meta (levels, crowns, works, unlocked heroes). */
+  /** Update the castle with the current meta (levels, crowns, works, unlocked heroes). */
   update(meta: Meta): void {
     this.meta = meta;
-
-    this.heroKinds = courtGuardKinds(meta.unlocked, settings().courtHeroes, strongest(meta, 4));
-    void this.terrace.characters(this.heroKinds,settings().ruler).catch(() => undefined);
-    const names = this.heroKinds.map(k => UNITS[k]?.name ?? k).join(' · ');
-    this.guardNames.textContent = names ? `${names} · Duchess` : 'Duchess is keeping watch';
-    if (this.courtButton) this.courtButton.setAttribute('aria-label', `Choose court heroes. ${names || 'No heroes recruited yet'}`);
     this.root.dataset.ruler = settings().ruler;
-    this.canvas.setAttribute('aria-label', `${RULER_COURTS[settings().ruler].name}. ${rulerOf(settings().ruler).name}, ${names || 'no companions'} and Duchess. Buildings reflect completed castle levels.`);
+    this.heroKinds = courtGuardKinds(meta.unlocked, settings().courtHeroes, strongest(meta, 4));
+    this.map.court = this.heroKinds;
 
-    // 2. The castle's rank, under the page's title
+    // The castle's rank, under the page's title
     const totalLevels = [...BUILDING_IDS, ...ROOM_BUILDING_IDS].reduce((sum, id) => sum + siteLevel(meta.castle, id), 0) + chapelLevel(meta);
     const maxTotalLevels = [...BUILDING_IDS, ...ROOM_BUILDING_IDS, 'chapel' as const].reduce((sum, id) => sum + maxLevel(id), 0);
     const sub = `Castle rank ${totalLevels} of ${maxTotalLevels}`;
@@ -608,35 +439,32 @@ export class CastleScene {
       if (card.pic.getAttribute('src') !== url) card.pic.src = url;
       card.btn.classList.toggle('working', !!work);
       card.title.textContent = work ? siteName(work.id) : 'Builders ready';
-      card.line.textContent = work ? `Upgrading · level ${work.level - 1} → ${work.level}` : 'Choose your next castle improvement';
+      card.line.textContent = work ? `Upgrading · level ${work.level - 1} → ${work.level}` : 'Tap an open plot on the map, or a building, to build';
       card.time.className = `crWorksTime${work ? ' worksLeft' : ''}`;
-      card.time.textContent = work ? clockText(worksLeft(meta, now)) : 'View buildings ›';
+      card.time.textContent = work ? clockText(worksLeft(meta, now)) : 'View the castle ›';
       card.progress.hidden = !work;
       card.progress.value = constructionProgress(meta, now);
     }
 
-    // Celebrate a newly started build once, without rebuilding the ledger on each countdown tick.
+    // Cheer a newly started build once, without rebuilding the ledger on each countdown tick.
     const works = meta.works ? `${meta.works.id}:${meta.works.level}` : '';
     if (this.worksSeenInit && works && works !== this.worksSeen) this.cheer(meta.works!.id);
     this.worksSeen = works;
     this.worksSeenInit = true;
 
-    this.paintGreatHall();
+    this.map.update(meta);
   }
 
-  /** A build has started: highlight its row and let the throne hall's guards salute. */
+  /** A build has started: its row is lit, a fanfare plays, and the map shows where it rises. */
   private cheer(id: SiteId): void {
     const s = this.spotEls.get(id);
-    if (s && !this.reduced) {
+    if (s && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       s.btn.classList.remove('raise');
       void s.btn.offsetWidth;
       s.btn.classList.add('raise');
     }
-    const c = CHAMBERS.find((x) => x.id === id);
     play('levelUp');
-    this.triggerHallBurst(400, 230, c?.glow ?? '#ffd700', `${c?.name ?? 'The castle'} rising!`);
-    this.kingDecreeUntil = this.now + 1500;
-    for (let i = 0; i < 4; i++) this.heroFlourishUntil[i] = this.now + 850;
+    if (this.view === 'map') this.map.focusSite(id);
   }
 
   private renderPowerBanner(meta: Meta): void {
@@ -645,7 +473,7 @@ export class CastleScene {
       { icon: 'gold', label: 'Gold', val: `+${c.treasury * 10}`, active: c.treasury > 0 },
       { icon: 'sword', label: 'Attack', val: `+${c.armoury * 5}%`, active: c.armoury > 0 },
       { icon: 'heart', label: 'Health', val: `+${c.barracks * 6}%`, active: c.barracks > 0 },
-      { icon: 'mana', label: 'Mana', val: `+${c.mageTower * 12}%`, active: c.mageTower > 0 },
+      { icon: 'mana', label: 'Mana', val: `+${Math.min(MANA_LEVELS, c.mageTower) * 12}%${towerMana(c) ? ` · +${towerMana(c)}` : ''}`, active: c.mageTower > 0 },
       { icon: 'speed-2', label: 'Speed', val: `+${c.stable * 4}%`, active: c.stable > 0 },
       { icon: 'g-star', label: 'XP', val: `+${c.library * 6}%`, active: c.library > 0 },
     ];
@@ -666,261 +494,49 @@ export class CastleScene {
 
   start(): void {
     this.running = true;
-    if (this.raf || document.hidden) return;
-    this.last = performance.now();
-    this.raf = requestAnimationFrame((t) => this.loop(t));
+    if (this.view === 'map') {
+      this.sizeMap();
+      this.map.start();
+    }
   }
 
   stop(): void {
     this.running = false;
-    cancelAnimationFrame(this.raf);
-    this.raf = 0;
+    this.map.stop();
   }
 
-  private loop(t: number): void {
-    if (!this.running) return;
-    this.raf = requestAnimationFrame((n) => this.loop(n));
-    // A resumed callback may carry a timestamp just before start() read performance.now().
-    const dt = Math.max(0, Math.min(100, t - this.last));
-    this.last = t;
-    this.now += dt;
-    if (settings().saver && t - this.lastPaint < 1000 / 30) return;
-    const frameDt = Math.max(0,Math.min(100,t-this.lastPaint));
-    this.lastPaint = t;
-    if (this.view !== 'hall' || this.courtMenu || document.hidden) return;
-    if (!this.reduced && !settings().saver && this.now >= this.nextIdleSalute) {
-      const guard = Math.floor(this.now / 6500) % 4;
-      this.heroFlourishUntil[guard] = this.now + 850;
-      this.nextIdleSalute = this.now + 6500;
-    }
-    this.stepParticles(frameDt);
-    this.stepGoat(this.reduced ? 0 : frameDt);
-    this.paintGreatHall();
-  }
-
-  private stepGoat(dt: number): void {
-    if (!this.goatArt) return;
-    // Duchess actively walks and explores the throne room floor (x = 180..620, y = 370)
-    if (!this.goat) {
-      this.goat = {
-        x: 280,
-        face: 1,
-        mode: 'walk',
-        at: this.now + 2000,
-        to: 450,
-        then: 'graze',
-        steps: 0,
-      };
-    }
-
-    const g = this.goat;
-    if (this.reduced && g.mode !== 'hop') return;
-    const groundMin = TERRACE_GOAT.minX;
-    const groundMax = TERRACE_GOAT.maxX;
-    const friends = GUARD_SPOTS.map((s) => s.x);
-
-    // Duchess occasionally nests on the throne room haystack
-    if (g.mode !== 'nest' && g.mode !== 'hop' && Math.random() < 0.003) {
-      g.mode = 'nest';
-      g.x = TERRACE_GOAT.nestX;
-      g.at = this.now + 12000;
-    }
-
-    // If hopping, let hop finish
-    if (g.mode === 'hop') {
-      if (this.now - g.at >= 450) {
-        g.mode = 'walk';
-        g.to = g.face === 1 ? groundMax - 40 : groundMin + 40;
-        g.then = 'graze';
-      }
-      return;
-    }
-
-    if (g.mode === 'walk') {
-      // Lively walking speed across the wide 800px hall (38 px/sec)
-      const move = 38 * (dt / 1000);
-      const dx = g.to - g.x;
-      g.steps += move * 0.8;
-      if (Math.abs(dx) <= move) {
-        g.x = g.to;
-        g.mode = g.then;
-        g.at = this.now + (g.then === 'nibble' ? 1800 : 1200 + Math.random() * 2000);
-      } else {
-        g.x += Math.sign(dx) * move;
-      }
-    } else if (this.now >= g.at) {
-      // Grazing / nibble finished: pick a new destination and start walking!
-      const roll = Math.random();
-      if (roll < 0.35 && friends.length) {
-        // Walk over to inspect/nibble near a guard's boots
-        const targetHero = friends[Math.floor(Math.random() * friends.length)];
-        const side = g.x < targetHero ? -1 : 1;
-        g.to = Math.max(groundMin, Math.min(groundMax, targetHero + side * 22));
-        g.then = 'nibble';
-        g.mode = 'walk';
-        g.face = g.to > g.x ? 1 : -1;
-      } else {
-        // Walk across to another spot on the floor
-        const targetX = groundMin + Math.random() * (groundMax - groundMin);
-        g.to = targetX;
-        g.then = 'graze';
-        g.mode = 'walk';
-        g.face = g.to > g.x ? 1 : -1;
-      }
-    }
-
-    if (g.mode === 'nibble' && this.goatWas !== 'nibble') {
-      const rect = this.canvas.getBoundingClientRect();
-      const clientX = rect.left + (g.x / this.canvas.width) * rect.width;
-      const clientY = rect.top + ((TERRACE_GOAT.y - 38) / this.canvas.height) * rect.height;
-      goatSays('nibble', { x: clientX, y: clientY });
-    }
-    this.goatWas = g.mode;
-  }
-
-  private stepParticles(dt: number): void {
-    if (!this.reduced) {
-      // A few warm embers rise from the painted braziers.
-      if (this.particles.length < 18 && Math.random() < dt / 140) {
-        const bx = 740;
-        const x = bx + (Math.random() - 0.5) * 18;
-        const y = 662 + (Math.random() - 0.5) * 10;
-        this.particles.push({
-          x,
-          y,
-          vx: (Math.random() - 0.5) * 14,
-          vy: -(16 + Math.random() * 28),
-          size: 3,
-          color: Math.random() < 0.5 ? '#ffae42' : '#fff099',
-          alpha: 0.9,
-          life: 0,
-          maxLife: 1200 + Math.random() * 1400,
-          kind: 'mote',
-        });
-      }
-    }
-
-    const k = dt / 1000;
-    for (const p of this.particles) {
-      p.life += dt;
-      p.x += p.vx * k;
-      p.y += p.vy * k;
-      if (p.kind !== 'mote') {
-        p.vy += 180 * k; // gravity on celebration sparks/coins
-      }
-    }
-    this.particles = this.particles.filter((p) => p.life < p.maxLife);
-    this.bursts = this.bursts.filter((b) => this.now - b.t0 < b.dur);
-  }
-
-  /** Draw a Pixel Effects strip frame (from `VFX`) onto the 2D canvas. */
-  private drawVfx(key: VfxKey, x: number, y: number, size: number, frameOffset = 0, angle = 0, alpha = 0.9): void {
-    const frames = VFX[key];
-    if (!frames?.length) return;
-    // (kept in range when the hall's clock is still below zero on its first frames: a negative index once threw every frame, FIGHT-FIXES)
-    const frameTime = this.reduced ? 0 : this.now;
-    const idx = ((Math.floor(frameTime / 110 + frameOffset) % frames.length) + frames.length) % frames.length;
-    const tex = frames[idx];
-    if (!tex) return;
-    const r = tex.frame;
-    const g = this.ctx;
-    g.save();
-    g.translate(x, y);
-    if (angle) g.rotate(angle);
-    g.globalAlpha = alpha;
-    g.globalCompositeOperation = 'screen';
-    g.drawImage(
-      tex.source.resource as CanvasImageSource,
-      r.x,
-      r.y,
-      r.width,
-      r.height,
-      -size / 2,
-      -size / 2,
-      size,
-      size,
-    );
-    g.restore();
-  }
-
-  /** The approved terrace: separate architecture, kingdom, ruler, animated companions and Duchess. */
-  private paintGreatHall(): void {
-    if (!this.meta || this.view !== 'hall') return;
+  /** KEEP-MAP: the keep's card: the ruler, the castle's rank and what it gives every run, the Trophies and the Codex. */
+  openKeepCard(): void {
+    const meta = this.meta;
+    if (!meta) return;
+    play('ledger');
     const ruler = settings().ruler;
-    const title = RULER_COURTS[ruler].name;
-    if (this.guardTitle.textContent !== title) this.guardTitle.textContent = title;
-    if (this.rulerButton) {
-      this.rulerButton.title = `Change ruler · ${rulerOf(ruler).name}`;
-      this.rulerButton.setAttribute('aria-label',`Change ruler. Currently ${rulerOf(ruler).name}`);
-    }
-    const g = this.ctx;
-    g.clearRect(0,0,TERRACE_WIDTH,TERRACE_HEIGHT);
-    this.terrace.background(g,ruler,this.meta,this.now,this.reduced,settings().saver);
-    const shadow = (x: number,y: number,w: number) => {
-      g.fillStyle = 'rgba(15,12,20,.35)'; g.beginPath(); g.ellipse(x,y,w,w*.18,0,0,Math.PI*2); g.fill();
-    };
-    shadow(KING_SPOT.x,KING_SPOT.y,80);
-    const decree = this.now < this.kingDecreeUntil;
-    const royalArt = this.terrace.rulers.get(ruler);
-    if (royalArt) {
-      const w = KING_SPOT.h*royalArt.naturalWidth/royalArt.naturalHeight;
-      g.save(); g.translate(KING_SPOT.x,KING_SPOT.y); g.scale(-1,1);
-      g.drawImage(royalArt,-w/2,-KING_SPOT.h,w,KING_SPOT.h);
-      g.restore();
-      if (decree && !this.reduced) this.drawVfx('starGold',KING_SPOT.x,KING_SPOT.y-KING_SPOT.h+20,35,0,0,.65);
-    }
-    GUARD_SPOTS.forEach((spot,i) => {
-      const unit = UNITS[this.heroKinds[i]];
-      if (!unit) return;
-      const image = this.terrace.heroes.get(this.heroKinds[i]);
-      if (!image) return;
-      const salute = this.now < this.heroFlourishUntil[i];
-      shadow(spot.x,spot.y,spot.height*.2);
-      drawCourtFigure(g,image,spot.x,spot.y,spot.height,spot.faceRight,this.now+i*1730,this.reduced,salute?1-(this.heroFlourishUntil[i]-this.now)/950:0);
-      if (salute && !this.reduced) this.drawVfx('sparkleLight',spot.x,spot.y-spot.height*.6,60,i,0,.5);
-    });
-    const hay = this.terrace.buildings.get('nest');
-    if (hay) g.drawImage(hay,TERRACE_GOAT.nestX-38,TERRACE_GOAT.y-35,76,44);
-    // (the goat's eight pictures arrive each in its own time: the list is eight long as soon as its last one is in, with earlier
-    // ones still missing, and drawing a missing one threw. She is painted once all eight are in: `framesReady`; the painter
-    // paints the hall again when its loading is done)
-    if (this.goat && framesReady(this.terrace.duchess, DUCHESS_FRAMES)) {
-      const goat = this.goat, x = Math.round(goat.x), y = TERRACE_GOAT.y;
-      const size = 128;
-      const lift = this.reduced ? 0 : hopLift(goat,this.now)*1.8;
-      const bob = chewBob(goat,this.now,this.reduced);
-      shadow(x,y,25);
-      g.save(); g.translate(x,y-lift+bob);
-      if (goat.face === -1) g.scale(-1,1);
-      const frame = goat.mode === 'nest' ? 7 : this.reduced ? 4 : goat.mode === 'hop' ? 6 : goat.mode === 'walk' ? Math.floor(goat.steps/8)%4 : goat.mode === 'graze' || goat.mode === 'nibble' ? 5 : 4;
-      const pose = frameAt(this.terrace.duchess, frame);
-      if (pose) g.drawImage(pose,-size*.375,-size*.79,size*.75,size);
-      drawDuchessCosmetic(g,settings().duchessHat,-44,-88,1.8);
-      g.restore();
-    }
-    this.terrace.atmosphere(g,ruler,this.now,this.reduced,settings().saver);
-    if (!this.reduced) {
-      for (const b of this.bursts) {
-        const p = (this.now-b.t0)/b.dur;
-        g.save(); g.globalAlpha = 1-p; g.font = 'bold 23px Cinzel Decorative, Georgia, serif';
-        g.textAlign = 'center'; g.fillStyle = '#ffe4a2'; g.shadowColor = '#000'; g.shadowBlur = 5;
-        if (b.label) g.fillText(b.label,Math.max(180,Math.min(620,b.x)),b.y-70-p*35,600);
-        g.restore();
-      }
-      for (const p of this.particles) {
-        g.save(); g.globalAlpha = Math.max(0,1-p.life/p.maxLife)*p.alpha;
-        g.fillStyle = p.color; g.fillRect(p.x,p.y,p.size,p.size); g.restore();
-      }
-    }
+    const menu = this.makeCourtMenu('The Keep', `${rulerOf(ruler).name} · ${this.yardSub.textContent ?? ''}`);
+    const head = menuSection(menu.body, RULER_COURTS[ruler].name);
+    const portrait = el('img', 'crKeepRuler');
+    portrait.src = terraceArtUrl(`ruler-${ruler}`);
+    portrait.alt = rulerOf(ruler).name;
+    head.append(portrait);
+    const gives = menuSection(menu.body, 'Castle bonuses', 'every run');
+    gives.append(this.powerBanner);
+    const doors = menuSection(menu.body, 'The keep', undefined, 2);
+    menuChoice(doors, { title: 'Change ruler', lines: [rulerOf(ruler).name], onPick: () => this.openRulerPicker() });
+    menuChoice(doors, { title: 'Your court', lines: [this.heroKinds.map((k) => UNITS[k]?.name ?? k).join(', ') || 'No heroes yet'], onPick: () => this.openCourtPicker() });
+    menuChoice(doors, { title: 'Trophies', lines: ['The bosses you have beaten'], onPick: () => { menu.close(); this.trophyModal.open(meta); } });
+    menuChoice(doors, { title: 'Codex', lines: ['Foes and heroes met'], onPick: () => { menu.close(); this.onCodex?.(); } });
+    menuChoice(doors, { title: 'Buildings', lines: ['Every building, its level and its next step'], onPick: () => { menu.close(); this.setView('buildings'); } });
+    // (KEEP-MAP: the map follows the device's clock, dusk and night from 18:00 to 06:00, unless kept in daylight)
+    const day = !!settings().keepDay;
+    const light = menuChoice(doors, { title: 'Daylight', on: day, lines: [day ? 'Always day' : 'Follows the clock: dusk from 18:00'], onPick: () => { setSetting('keepDay', day ? undefined : true); this.openKeepCard(); } });
+    light.dataset.keepDay = day ? 'on' : 'off';
   }
 
   private makeCourtMenu(title: string, sub: string): OrnateMenu {
     this.courtMenu?.close();
     const trigger = document.activeElement as HTMLElement | null;
-    const menu = ornateMenu({id:'castleCourt',title,eyebrow:'The Crown Terrace',sub,kind:'sheet',onClose:() => {
+    const menu = ornateMenu({id:'castleCourt',title,eyebrow:'The Keep',sub,kind:'sheet',onClose:() => {
       this.courtMenu = null;
       if (trigger?.isConnected) trigger.focus({preventScroll:true});
-      this.paintGreatHall();
     }});
     this.courtMenu = menu;
     menuFoot(menu,{back:{word:'close'}});
@@ -944,8 +560,10 @@ export class CastleScene {
     const grid = menuSection(menu.body,'Royal domains',`${shown.length} kingdoms`,2);
     for (const ruler of shown) {
       const theme = RULER_COURTS[ruler.id];
-      const owned = rulerOwned(ruler.id);
-      const button = menuChoice(grid,{title:ruler.name,lines:owned ? [theme.name] : [theme.name, ['In the Shop','lock']],on:settings().ruler===ruler.id,disabled:!owned,onPick:() => {
+      // (KING-FIRST 4: a free king not yet won is locked too, with how it is won)
+      const owned = rulerHeld(ruler.id);
+      const way = PAID_RULERS[ruler.id] ? 'In the Shop' : (kingWay(ruler.id, ruler.female) ?? 'Not yet won');
+      const button = menuChoice(grid,{title:ruler.name,lines:owned ? [theme.name] : [theme.name, [way,'lock']],on:settings().ruler===ruler.id,disabled:!owned,onPick:() => {
         setSetting('ruler',ruler.id); setSetting('rulerPicked',true); menu.close();
       }});
       const image = el('img','crCourtPreview'); image.src = terraceArtUrl(ruler.id); image.alt = ''; image.loading = 'lazy';
@@ -953,9 +571,10 @@ export class CastleScene {
     }
   }
 
+  /** The court: four heroes (the strongest, unless chosen) who are always out on the map's streets. */
   private openCourtPicker(slot?: number): void {
     if (!this.meta) return;
-    const menu = this.makeCourtMenu(slot === undefined?'Choose your court':`Choose companion ${slot+1}`,'Court companions are cosmetic. Your battle party stays as you set it.');
+    const menu = this.makeCourtMenu(slot === undefined?'Choose your court':`Choose companion ${slot+1}`,'Your court walks the castle\'s streets every visit. Your battle party stays as you set it.');
     if (slot === undefined) {
       const grid = menuSection(menu.body,'Your companions',undefined,2);
       for (let i=0;i<4;i++) {
@@ -965,7 +584,7 @@ export class CastleScene {
         if (kind) { const image = el('img','crCourtPortrait'); image.src = `heroes/${kind}-portrait.webp`; image.alt = ''; button.prepend(image); }
       }
       menuChoice(menu.body,{title:'Use strongest heroes automatically',on:!settings().courtHeroes,onPick:() => {setSetting('courtHeroes',undefined);menu.close();}});
-      menuNote(menu.body,'Tap a companion in the scene for a salute. Recruit heroes to fill empty places.');
+      menuNote(menu.body,'The rest of your heroes take turns on the streets. Recruit heroes to fill empty places.');
     } else {
       const grid = menuSection(menu.body,'Recruited heroes',undefined,2);
       for (const kind of this.meta.unlocked.filter(k => !!UNITS[k])) {
@@ -979,7 +598,20 @@ export class CastleScene {
     }
   }
 
-  private claimHaystackTreat(clientX: number, clientY: number, gx: number, gy: number): void {
+  /** Duchess was tapped on the map: she hops and bleats; off her hay, she may have found the day's treat. */
+  private duchessTapped(nest: boolean, clientX: number, clientY: number): void {
+    play('sparkle');
+    // (DUCHESS-TAPS: counted on the game's own meta and saved, not on a copy read from storage behind it: `sim/duchessTaps.ts`)
+    const tapped = this.meta;
+    if (tapped) {
+      countDuchessTap(tapped);
+      saveMeta(tapped);
+    }
+    if (nest) this.claimHaystackTreat(clientX, clientY);
+    else goatSays('tap', { x: clientX, y: clientY });
+  }
+
+  private claimHaystackTreat(clientX: number, clientY: number): void {
     const today = new Date().getFullYear() * 10000 + (new Date().getMonth() + 1) * 100 + new Date().getDate();
     // (DUCHESS-TAPS: today's treat by the game's own meta, the one it is paid into and saved)
     const meta = this.meta;
@@ -987,7 +619,6 @@ export class CastleScene {
 
     if (claimed) {
       showQuip({ x: clientX, y: clientY }, 'Duchess hops off her hay! (Already found today’s treat)', { who: 'Duchess', goat: true, hold: 2200 });
-      this.triggerHallBurst(gx, gy - 20, '#ffffff', 'Duchess hops!');
       return;
     }
 
@@ -1003,7 +634,6 @@ export class CastleScene {
       saveMeta(meta);
     }
     this.onReward?.();
-    this.triggerHallBurst(gx, gy - 20, '#ffd13b', treat.kind === 'stones' ? '+Stones!' : treat.kind === 'crowns' ? '+Gold!' : 'Duchess Lore!');
     showQuip({ x: clientX, y: clientY }, treat.message, { who: 'Duchess', goat: true, hold: 3200 });
   }
 }

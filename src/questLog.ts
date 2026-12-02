@@ -27,6 +27,7 @@ import { questPlace, ruleLines, type Destination } from './sim/questGoto';
 import { takeMeThere } from './questGo';
 import { openQuestComplete } from './questComplete';
 import { questCompleteView, snapOf } from './questCompleteRules';
+import { iconEl } from './sweepIcons';
 
 export type LogTab = 'active' | 'board' | 'eidolons' | 'done';
 
@@ -147,7 +148,7 @@ function drawActive(list: HTMLElement, m: Meta, redraw: () => void, hooks: LogHo
     const fill = el('span');
     fill.style.width = `${Math.round((p.now / p.need) * 100)}%`;
     bar.append(fill);
-    body.append(el('b', '', q.title), el('small', 'qlStars', starLine(q)), el('small', '', q.text));
+    body.append(el('b', '', q.title), iconEl('small', 'qlStars', starLine(q)), el('small', '', q.text));
     // (QUESTS-3: a checklist for several objectives, the rules asked, and the days left on a quest with a limit)
     const objs = objectivesOf(q);
     if (objs.length > 1) {
@@ -155,7 +156,7 @@ function drawActive(list: HTMLElement, m: Meta, redraw: () => void, hooks: LogHo
       objs.forEach((_, i) => {
         const now = Math.min(needOf(q, i), countOf(a, i));
         const ok = now >= needOf(q, i);
-        lines.append(el('li', ok ? 'ok' : '', `${ok ? '✓' : '○'} ${q.steps?.[i] ?? `Objective ${i + 1}`} · ${now}/${needOf(q, i)}`));
+        lines.append(iconEl('li', ok ? 'ok' : '', `${ok ? '✓' : '○'} ${q.steps?.[i] ?? `Objective ${i + 1}`} · ${now}/${needOf(q, i)}`));
       });
       body.append(lines);
     } else body.append(bar);
@@ -242,7 +243,7 @@ function drawBoard(list: HTMLElement, m: Meta, redraw: () => void, hooks: LogHoo
   // (QUESTS-3: sort by stars, and filter by length)
   const bar = el('div', 'qlFilter');
   const chip = (label: string, on: boolean, go: () => void, aria: string) => {
-    const b = el('button', `qlChip${on ? ' on' : ''}`, label);
+    const b = iconEl('button', `qlChip${on ? ' on' : ''}`, label);
     b.setAttribute('aria-pressed', String(on));
     b.setAttribute('aria-label', aria);
     b.addEventListener('click', () => {
@@ -264,7 +265,7 @@ function drawBoard(list: HTMLElement, m: Meta, redraw: () => void, hooks: LogHoo
     const row = el('div', `qlRow${q.repeat ? ' rep' : ''}`);
     const body = el('div', 'qlBody');
     const n = timesDone(m, q.id);
-    body.append(el('b', '', q.title), el('small', 'qlStars', starLine(q)), el('small', 'qlGiver', offerFrom(q) + (q.repeat ? ` · repeatable${n ? `, done ${n}×` : ''}` : '')), el('small', '', q.text), el('small', 'qlCount', rewardText(rewardOf(q), m)));
+    body.append(el('b', '', q.title), iconEl('small', 'qlStars', starLine(q)), el('small', 'qlGiver', offerFrom(q) + (q.repeat ? ` · repeatable${n ? `, done ${n}×` : ''}` : '')), el('small', '', q.text), el('small', 'qlCount', rewardText(rewardOf(q), m)));
     const side = el('div', 'qlSide');
     const take = el('button', 'primary', 'Take');
     const why = cannotTake(m, q.id);
@@ -306,7 +307,7 @@ function drawDone(list: HTMLElement, m: Meta, hooks: LogHooks): void {
     const n = timesDone(m, id);
     // (a repeatable's count: "×3")
     if (q.repeat) title.append(el('i', 'qlTimes', `×${n}`));
-    body.append(title, el('small', 'qlStars', starLine(q)), el('small', 'qlGiver', giverName(giverKeyOf(q)).name), el('small', 'qlWord', `“${giverWords(q, q.done[0])}”`));
+    body.append(title, iconEl('small', 'qlStars', starLine(q)), el('small', 'qlGiver', giverName(giverKeyOf(q)).name), el('small', 'qlWord', `“${giverWords(q, q.done[0])}”`));
     if (q.reward.keepsake) body.append(el('small', 'qlKeep', `Keepsake: ${q.reward.keepsake}`));
     row.append(questFace(q), body);
     // (batch 2: a quest battle won can be fought again for practice; it pays nothing)

@@ -76,6 +76,9 @@ import keg from './art/ui/combat-icon-keg.png';
 import star from './art/ui/combat-icon-star.png';
 import blood from './art/ui/combat-icon-blood.png';
 
+import { KING_FIRST_ART } from './kingFirstIcons';
+
 export const COMBAT_ART: Readonly<Record<string, string>> = {
+  ...KING_FIRST_ART,
   shield, rush, slash, parry, volley, aim, fireball, firewall, bolt, prayer, arcane, heal, spear, fist, dagger, shuriken, staff, axe, fangs, claw, horns, banner, pistol, trap, cannon, chain, wings, drum, lightning, ice, poison, vial, skull, roots, wind, wave, book, clock, moon, mirror, meteor, phoenix, tentacle, chalice, helmet, bag, merge, formation, recycle, gate, swords, bell, fox, treant, paw, dragon, golem, bat, hook, dice, serpent, pipes, scythe, ship, hood, feather, rapier, stake, smoke, thorns, portal, angel, drone, keg, star, blood
 };

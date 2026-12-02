@@ -28,11 +28,15 @@ import { goatSheet } from '../duchess';
 import { costumeNow, dressWalk } from '../duchessDress';
 import { AwakenAura } from './awakenAura';
 import { FRAME as GOAT_FRAME } from './duchessRules';
-import { settings } from '../settings';
+import { settings, saverOn } from '../settings';
+import { FrameGate, loopFps, stageRes } from '../coolRules';
 import { loadRulers, rulerPortraitTexture, rulerTextures } from './rulerArt';
 import { rulerFrame, rulerOf, rulerWords, type RulerAction } from '../rulerRules';
 import type { Area } from '../sim/board';
 import { FACES, GWEN } from '../questArt';
+import { PaintedRun } from './paintedView';
+import { PAINTED_SCENES, playsPainted } from './paintedRules';
+import { hasPainting, showLandStandIns } from './paintedArt';
 import type { GiverId } from '../sim/questData';
 
 /** The bars of a film, as shares of the screen's height: thin at the top, deeper at the foot for the subtitles. */
@@ -284,7 +288,21 @@ interface Figure {
 }
 
 export class ScenePlayer {
-  private run: Run | null = null;
+  private run: Run | PaintedRun | null = null;
+  /** CINE-PAINTED: how the films are shown. `auto` (the default): each film painted (`paintedView.ts`) when every figure in it has its
+   *  painting, else on the old pixel stage (`playsPainted`); `painted` or `pixel` forces one, for tools (`__game.scenes.style`). */
+  style: 'auto' | 'painted' | 'pixel' = 'auto';
+
+  /** For tools: every land in the painted player shown as its stand-in (the fallback for a land without a painting). */
+  set standIns(on: boolean) {
+    showLandStandIns(on);
+  }
+
+  /** Whether this film plays painted, by the style and its figures' paintings. */
+  painted(scene: Scene, players: Players): boolean {
+    if (this.style !== 'auto') return this.style === 'painted';
+    return PAINTED_SCENES && playsPainted(scene, castOf(scene, players), hasPainting);
+  }
 
   /** Whether a scene is playing now. */
   get playing(): boolean {
@@ -296,10 +314,21 @@ export class ScenePlayer {
     const written = typeof id === 'string' ? SCENES[id] : id;
     if (!written || anyBusy) return 'skipped';
     anyBusy = true;
+    const hud = (sharedHud ??= new Hud());
+    const directed = direct(written, { calm: reduced() });
+    const painted = this.painted(directed, players);
     try {
-      this.run = new Run(direct(written, { calm: reduced() }), players, (sharedHud ??= new Hud()), quick);
-      return await this.run.go();
+      if (painted) {
+        hud.show(true);
+        const run = new PaintedRun(directed, players, hud, quick);
+        this.run = run;
+        return await run.go();
+      }
+      const run = new Run(directed, players, hud, quick);
+      this.run = run;
+      return await run.go();
     } finally {
+      if (painted) hud.show(false);
       anyBusy = false;
       this.run = null;
     }
@@ -369,7 +398,7 @@ class Run {
   private ducked = false;
   private tight = 0;
   private pressAt = -1;
-  private readonly saver = settings().saver;
+  private readonly saver = saverOn();
   private readonly keys = (e: KeyboardEvent): void => {
     if (e.key === 'Escape') this.finish('skipped');
     else if (e.key === 'Enter' || e.key === ' ') {
@@ -424,7 +453,7 @@ class Run {
     let result: Ending = 'skipped';
     let scored = false;
     try {
-      await this.app.init({ resizeTo: hud.host, backgroundColor: 0x000000, antialias: false, roundPixels: true, autoDensity: true, resolution: Math.min(this.saver ? 2 : 3, devicePixelRatio || 1) });
+      await this.app.init({ resizeTo: hud.host, backgroundColor: 0x000000, antialias: false, roundPixels: true, autoDensity: true, resolution: stageRes(devicePixelRatio, this.saver) });
       hud.host.append(this.app.canvas);
       this.back.addChild(this.sky);
       this.world.addChild(this.back, this.actors, this.fore);
@@ -455,6 +484,12 @@ class Run {
       for (const [id, c] of Object.entries(this.cast)) if (c.kind && ALL_HEROES.includes(c.kind)) void portraitOf(c.kind, this.scene.cast[id].look ?? 0);
       await this.loadGivers();
       const ending = new Promise<Ending>((ok) => (this.ended = ok));
+      // (COOL-RUN: a scene is drawn at 60 frames a second at the most (30 on the battery saver), never the screen's 120: `coolRules.ts`)
+      const gate = new FrameGate();
+      const tick = this.app.ticker.update.bind(this.app.ticker);
+      this.app.ticker.update = (now = performance.now()) => {
+        if (gate.pass(now, loopFps(this.saver))) tick(now);
+      };
       this.app.ticker.add((tk) => this.frame(tk.deltaMS / 1000, tk.lastTime));
       result = await ending;
     } catch {
@@ -982,7 +1017,7 @@ class Run {
           f.aura = undefined;
         }
         if (a.look && !hero) {
-          f.aura = new AwakenAura(kind, a.look, settings().saver);
+          f.aura = new AwakenAura(kind, a.look, saverOn());
           f.box.addChildAt(f.aura.back, 1);
           f.box.addChild(f.aura.front);
         }

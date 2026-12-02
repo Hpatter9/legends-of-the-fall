@@ -18,6 +18,7 @@ import { CHAINS, type ChainDef } from './sim/eidolonChainData';
 import { stepsOf, trialOf } from './sim/eidolonChains';
 import { eidolonById } from './sim/eidolons';
 import { heroName } from './sim/heroNames';
+import { QUEST_KING_NAMES } from './sim/kingsOwned';
 import type { Meta } from './sim/meta';
 import { isMythicQuest } from './sim/mythicQuests';
 import { GIVERS, QUESTS, type QuestDef, type Reward } from './sim/questData';
@@ -50,6 +51,8 @@ export interface CompleteSnap {
    *  stones because the hero is still a secret. */
   owned: string[];
   secret: string[];
+  /** KING-FIRST 7: a king's quest's end: whether the king joins (not owned yet, and the save has chosen its first), else its other reward. */
+  kingJoins?: boolean;
   /** A quest battle's cast as this save fills it, how it was won where the save knows, and the tries begun. */
   cast?: string[];
   how?: BattleHow;
@@ -79,6 +82,7 @@ function snapFrom(m: Meta, a: QuestActive, def: QuestDef, today?: number): Compl
     times: timesDone(m, def.id),
     owned: [...m.unlocked],
     secret: shardKinds.filter((k) => isSecret(m, k)),
+    ...(reward.king ? { kingJoins: !!m.king?.owned?.length && !m.king.owned.includes(reward.king.id) } : {}),
     ...(qb ? { cast: castOf(m, qb) ?? qb.cast.map((c) => c.heroes[0]), tries: m.quests?.tries?.[qb.id] ?? 0 } : {}),
     ...(qb && m.quests?.how?.[qb.id] ? { how: m.quests.how[qb.id] } : {}),
   };
@@ -86,7 +90,7 @@ function snapFrom(m: Meta, a: QuestActive, def: QuestDef, today?: number): Compl
 
 /* ------------------------------------------------------------------ the rewards */
 
-export type RewardKind = 'hero' | 'crowns' | 'stones' | 'chest' | 'ore' | 'tome' | 'shards' | 'book' | 'keepsake';
+export type RewardKind = 'hero' | 'king' | 'crowns' | 'stones' | 'chest' | 'ore' | 'tome' | 'shards' | 'book' | 'keepsake';
 
 /** One row of the rewards: what it is, how many, what its picture is drawn from, and its words. */
 export interface RewardRow {
@@ -105,12 +109,18 @@ export interface RewardRow {
  * first row, told as its tease ("the stranger joins your company"); a save that already has the hero is paid the other reward instead.
  * A secret hero's shards are paid as stones, and read as stones.
  */
-export function rewardRows(r: Reward, owned: readonly string[], secret: readonly string[] = []): RewardRow[] {
+export function rewardRows(r: Reward, owned: readonly string[], secret: readonly string[] = [], kingJoins = true): RewardRow[] {
   if (r.hero && owned.includes(r.hero.kind)) {
     const { hero, ...rest } = r;
-    return mergeRows([...rewardRows(rest, owned, secret), ...rewardRows(hero.instead, owned, secret)]);
+    return mergeRows([...rewardRows(rest, owned, secret, kingJoins), ...rewardRows(hero.instead, owned, secret, kingJoins)]);
+  }
+  // (KING-FIRST 7: a king's quest's end, for a save that has the king already: its other reward)
+  if (r.king && !kingJoins) {
+    const { king, ...rest } = r;
+    return mergeRows([...rewardRows(rest, owned, secret, kingJoins), ...rewardRows(king.instead, owned, secret, kingJoins)]);
   }
   const rows: RewardRow[] = [];
+  if (r.king) rows.push({ kind: 'king', ref: r.king.id, text: `${(QUEST_KING_NAMES[r.king.id] ?? 'A new ruler').replace(/^the /, 'The ')} joins your banner` });
   if (r.hero) rows.push({ kind: 'hero', text: r.hero.tease.charAt(0).toUpperCase() + r.hero.tease.slice(1) });
   if (r.crowns) rows.push({ kind: 'crowns', n: r.crowns, text: 'crowns' });
   const asStones = r.shards && secret.includes(r.shards.kind) ? r.shards.n : 0;
@@ -333,7 +343,7 @@ export function questCompleteView(s: CompleteSnap): CompleteView {
     ...(story ? { story } : {}),
     ...(thanks ? { thanks } : {}),
     recap: recapOf(s),
-    rewards: rewardRows(rewardOf(q), s.owned, s.secret),
+    rewards: rewardRows(rewardOf(q), s.owned, s.secret, s.kingJoins ?? true),
     // (a story's next part is offered on the board; with none, the board is still where the next quest is)
     next: { to: 'board', label: next ? 'The next part' : 'Quest board' },
   };

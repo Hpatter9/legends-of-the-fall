@@ -12,7 +12,6 @@ import moonUrl from './art/rooms/moon.webp';
 import compassUrl from './art/rooms/compass.webp';
 import crossedSwordsUrl from './art/rooms/crossed-swords.webp';
 import plinthUrl from './art/rooms/plinth.webp';
-import lecternUrl from './art/rooms/lectern.webp';
 
 const ICONS: Record<string, string> = {
   'anvil': anvilUrl,
@@ -28,7 +27,6 @@ const ICONS: Record<string, string> = {
   'compass': compassUrl,
   'crossed-swords': crossedSwordsUrl,
   'plinth': plinthUrl,
-  'lectern': lecternUrl,
 };
 
 /** The picture of a room's icon, for a card's Rooms strip (greyed by CSS until the room is open). */

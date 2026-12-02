@@ -13,7 +13,7 @@ import { GroundSet, patchRims, patchTile } from './groundMarks';
 import { bits, packKey, type Element } from './fxRules';
 import { play } from './combatFx';
 import type { Particles } from './particles';
-import { settings } from '../settings';
+import { saverOn } from '../settings';
 import { BOSS_BIG_LOOK, burstTiles, markLook } from '../bossBigRules';
 
 type Sig = Extract<BattleEvent, { kind: 'bossSig' }>;
@@ -125,7 +125,7 @@ export class BossFx {
       play(p, packKey(el, 'wave'), x, y, { scale: 1.8, frameMs: 70, add: false, alpha: 0.75 });
       if (bits(1, p.density)) play(p, packKey(el, 'hit'), x, y - 10, { scale: 1.4, frameMs: 60 });
     }
-    this.host.impact(b, el, burstTiles(e.tiles, w, settings().saver));
+    this.host.impact(b, el, burstTiles(e.tiles, w, saverOn()));
     if (!this.host.calm()) this.host.stop(BOSS_BIG_LOOK.HIT_STOP_MS);
     this.host.shake(BOSS_BIG_LOOK.SHAKE);
   }

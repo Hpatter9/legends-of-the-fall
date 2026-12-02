@@ -31,6 +31,7 @@ import { portrait, sprite, figureOf } from './render/sheets';
 import { COMBOS, COMBO_NAME } from './sim/combos';
 import { slotBrief } from './fightHudRules';
 import { legendShown } from './sim/hiddenModes';
+import { iconEl } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -135,7 +136,7 @@ function weakBlock(box: HTMLElement, m: Meta, id: string | undefined): void {
   const marks = el('div', 'cxMarks');
   ['Normal', 'Hard', 'Elite', 'Legendary', 'Mythic'].forEach((t, i) => {
     const got = !!rec?.marks.includes(i);
-    const badge = el('span', `cxMark${got ? ' got' : ''}`, got ? '✦' : '◇');
+    const badge = iconEl('span', `cxMark${got ? ' got' : ''}`, got ? '✦' : '◇');
     badge.title = `Hunter's mark · ${t}${got ? '' : ': win with its weakness used'}`;
     marks.append(badge);
   });
@@ -188,7 +189,7 @@ function openHero(root: HTMLElement, m: Meta, kind: string): void {
     const title = el('div');
     title.append(el('h3', '', SECRET_NAME), el('em', '', 'a secret, for now'));
     head.append(pic, title);
-    box.append(head, el('p', 'cxLore locked', `🔒 ${lockInfo(m, kind)!.line}.`), closeButton(close));
+    box.append(head, iconEl('p', 'cxLore locked', `🔒 ${lockInfo(m, kind)!.line}.`), closeButton(close));
     return;
   }
   const def = UNITS[kind];
@@ -204,7 +205,7 @@ function openHero(root: HTMLElement, m: Meta, kind: string): void {
   head.append(pic, title);
   box.append(head);
   if (!known) {
-    box.append(el('p', 'cxLore locked', `🔒 Their story is locked. ${lockInfo(m, kind)!.line}.`));
+    box.append(iconEl('p', 'cxLore locked', `🔒 Their story is locked. ${lockInfo(m, kind)!.line}.`));
   } else {
     box.append(el('p', 'cxLore', HERO_STORY[kind]));
     stat(box, [['HP', String(def.hp)], ['Attack', String(def.atk)], ['Defence', String(def.def)], ['Range', String(def.range)], ['Walk', paceOf(def.moveMs)], ['Jump', def.flies ? 'Flies' : String(def.jump)], ['Blows', paceOf(def.atkMs * 0.8)]]);
@@ -274,7 +275,7 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
         const go = el('button', 'primary', 'Claim');
         go.addEventListener('click', () => claim(ms.id));
         row.append(go);
-      } else row.append(el('span', 'cxState', done ? 'Claimed ✓' : `${ms.need - got} to go`));
+      } else row.append(iconEl('span', 'cxState', done ? 'Claimed ✓' : `${ms.need - got} to go`));
       list.append(row);
     }
     block.append(list);

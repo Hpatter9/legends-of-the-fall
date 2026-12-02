@@ -43,10 +43,11 @@ test('a dialog is built with the standard ornate menu (the menus from before it 
     assert.ok(dialogs.some((p) => p.split(/[\\/]/).pop() === name), `${name} no longer builds its own dialog: take it off the list`);
 });
 
-test('the March orders, the Spell Lectern and the Field Anvil are standard menus', () => {
+// (KING-FIRST: the Spell Lectern was retired, test/lectern.test.ts; the other two stay standard menus)
+test('the March orders and the Field Anvil are standard menus', () => {
   const src = readFileSync('src/marchCard.ts', 'utf8');
   assert.match(src, /from '\.\/ornateMenu'/);
-  for (const fn of ['openMarchOrders', 'showLectern', 'showAnvil']) {
+  for (const fn of ['openMarchOrders', 'showAnvil']) {
     const body = src.slice(src.indexOf(`export function ${fn}`));
     assert.match(body.slice(0, body.indexOf('\n}\n')), /ornateMenu\(/, `${fn} builds its card with ornateMenu`);
   }

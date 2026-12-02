@@ -48,6 +48,8 @@ export class PartyPack {
   constructor(private meta: Meta) {
     this.tab.id = 'ptPackTab';
     this.tab.type = 'button';
+    // (ART-WIRE-SMALL: the tab is its own painting, a chevron and a satchel; its word is for the screen reader)
+    this.tab.setAttribute('aria-label', 'Supplies');
     this.tab.append(el('i', 'gripArrow'), el('span', 'gripWord', 'Supplies'));
     this.line.id = 'ptPackLine';
     this.line.type = 'button';

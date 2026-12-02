@@ -26,6 +26,7 @@ import { startBattle } from './sim/battle';
 import { riseOf, shotOfHero } from './riseRules';
 import { showRises } from './risePlates';
 import swordsUrl from './art/ui/combat-icon-swords.png';
+import { iconEl } from './sweepIcons';
 
 export interface Taken {
   /** `rank`: a shard rank taken (`n` is the new rank); `awaken`: an awakened step (`n` is the step, 1 or 2); `cache`: a Rift Cache opened on the awakening panel (`n` ores; no show). */
@@ -106,7 +107,8 @@ function openReadyRankUp(meta: Meta, kind: string, done: (t: Taken) => void): vo
   // the rank, old to new: its stars, and the awakening's gems beside them
   const ranks = el('div', 'ruRanks');
   ranks.setAttribute('aria-label', rp ? `Rank ${taken} to ${rp.to}` : `Awakening ${steps} to ${steps + 1}`);
-  ranks.append(el('span', 'ruRankOld', marks(taken, steps)), el('span', 'ruArrow', '→'), el('span', 'ruRankNew', rp ? marks(rp.to, steps) : marks(taken, steps + 1)));
+  // (ART-SWEEP: the stars and gems drawn as the painted rank marks)
+  ranks.append(iconEl('span', 'ruRankOld', marks(taken, steps), 'awaken'), el('span', 'ruArrow', '→'), iconEl('span', 'ruRankNew', rp ? marks(rp.to, steps) : marks(taken, steps + 1), 'awaken'));
   menu.body.append(looks, ranks);
   // what the step gives, and what earned it
   const plan = stepPlan(kind, level, now, next, heroStats(meta, kind)?.scores);

@@ -23,7 +23,7 @@ const srv = createServer((q, r) => {
   r.end(readFileSync(p));
 }).listen(PORT);
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const DIALOGS = ['orders', 'lectern', 'chest', 'settings'];
+const DIALOGS = ['orders', 'chest', 'settings']; // (KING-FIRST: the Spell Lectern was retired)
 const SIZES = [[393, 852], [360, 780], [412, 915]];
 const HEROES = ['knight', 'cleric', 'wizard', 'archer', 'samurai', 'paladin', 'ranger'];
 for (const [w, h] of SIZES) {

@@ -13,6 +13,7 @@ import { mergedRule, trialHost, trialRulesOf, TRIAL_MID, TRIAL_WAVES } from './s
 import { TRAITS } from './sim/traits';
 import { UNITS } from './sim/units';
 import { timeLeftWords, trialMsLeft } from './trialClock';
+import { iconEl } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -105,7 +106,7 @@ export function openTrialCard(m: Meta, day: number, hooks: TrialHooks): void {
   for (const t of TRIAL_TIERS) {
     const got = rec.paid.includes(t.waves);
     const p = el('p', `trTier${got ? ' got' : ''}`);
-    p.append(el('b', '', `${got ? '✓ ' : ''}${t.waves === TRIAL_WAVES ? `All ${t.waves} waves` : `${t.waves} waves`}`), el('span', '', tierWords(t)));
+    p.append(iconEl('b', '', `${got ? '✓ ' : ''}${t.waves === TRIAL_WAVES ? `All ${t.waves} waves` : `${t.waves} waves`}`), el('span', '', tierWords(t)));
     pw.append(p);
   }
   const laurels = m.trial?.laurels ?? 0;
@@ -134,7 +135,7 @@ export function showTrialRewards(m: Meta, tiers: readonly TrialTier[], cleared: 
     const w = menuWell(sec);
     for (const t of tiers) {
       const p = el('p', 'trTier got');
-      p.append(el('b', '', `✓ ${t.waves === TRIAL_WAVES ? `All ${t.waves} waves` : `${t.waves} waves`}`), el('span', '', tierWords(t)));
+      p.append(iconEl('b', '', `✓ ${t.waves === TRIAL_WAVES ? `All ${t.waves} waves` : `${t.waves} waves`}`), el('span', '', tierWords(t)));
       w.append(p);
     }
     if (tiers.some((t) => t.laurel)) {
@@ -171,7 +172,7 @@ export function showTrialBanner(week: number): void {
   const words = el('span');
   words.append(el('b', '', `Weekly Trial · ${rule.name}`), el('small', '', rule.text));
   const ico = el('img', 'twIco');
-  ico.src = 'ui/buttons/trophies.webp';
+  ico.src = 'ui/buttons/trial.webp';
   ico.alt = '';
   box.append(ico, words);
 }

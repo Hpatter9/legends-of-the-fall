@@ -10,6 +10,7 @@
 import { heroName } from './sim/heroNames';
 import { layPlates } from './riseRules';
 import { gearDiff, type GearShot } from './gearRules';
+import { iconHtml } from './sweepIcons';
 
 /** Where a plate goes: the anchor's centre across, the top it sits above, where it may hang under instead, and the band it keeps to. */
 export type GearAnchor = { x: number; y: number; under?: number; lo?: number; hi?: number } | null;
@@ -77,9 +78,9 @@ function showGear(items: { kind: string; was: GearShot; now: GearShot }[], at: (
     const el = document.createElement('div');
     el.className = `rsPlate gpPlate${compact ? ' compact' : ''}`;
     const full = (l: { label: string; from: string; to: string; delta: string; up: boolean }, cls = '') =>
-      `<span class="gpLine ${cls}${l.up ? 'up' : 'down'}">${esc(l.label)} ${esc(l.from)} → <em>${esc(l.to)}</em> <i>${esc(l.delta)}</i></span>`;
+      `<span class="gpLine ${cls}${l.up ? 'up' : 'down'}">${esc(l.label)} ${esc(l.from)} → <em>${esc(l.to)}</em> <i>${iconHtml(l.delta)}</i></span>`;
     const short = diff.stats.length
-      ? `<span class="gpLine gpShort">${diff.stats.map((l) => `<span class="${l.up ? 'up' : 'down'}">${esc(l.label)} ${esc(l.delta)}</span>`).join(', ')}</span>`
+      ? `<span class="gpLine gpShort">${diff.stats.map((l) => `<span class="${l.up ? 'up' : 'down'}">${esc(l.label)} ${iconHtml(l.delta)}</span>`).join(', ')}</span>`
       : '';
     el.innerHTML = `<b class="rsName">${esc(heroName(it.kind))}</b>` + (compact ? short : diff.stats.map((l) => full(l)).join('')) + (diff.power ? full(diff.power, 'gpPower ') : '');
     el.style.visibility = 'hidden';

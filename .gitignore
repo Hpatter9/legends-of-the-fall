@@ -16,3 +16,6 @@ art-source/heritage-heroes/
 # Painted aura generation intermediates.
 tools/awaken/painted/
 .claude/worktrees/
+
+# ART-SWEEP: the full screens tools/art-sweep/shots.mjs writes; the crops beside them are kept
+docs/samples/art-sweep/raw/

@@ -42,7 +42,8 @@ function touched(out: BattleEvent[]): Set<number> {
 
 // (spells whose reach is not a patch of the board: the chain jumps on from its first foe, Blink moves a hero to the tile, the conjured wolves and
 // decoys stand where there is room, the meteor and the starfall are drawn by their own `area` events)
-const ROAMING: SpellId[] = ['chain', 'blink', 'wolves', 'mirage', 'raisedead', 'resurrect', 'meteor', 'starfall'];
+// (KING-FIRST: and the new ones that reach past their drawn area: Spark's leap, a burst round each corpse, Flame Leap's landing, the risen)
+const ROAMING: SpellId[] = ['chain', 'blink', 'wolves', 'mirage', 'raisedead', 'resurrect', 'meteor', 'starfall', 'spark', 'corpseBurst', 'flameLeap', 'armyOfDead', 'phoenix', 'pikeWall', 'fallingStar', 'inferno'];
 // (the spells that act on every foe on their tiles, not one picked among them)
 const ALL_IN: SpellId[] = ['frost', 'lance', 'sunbeam', 'shatter', 'snare', 'hex', 'gale'];
 

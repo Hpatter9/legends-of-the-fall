@@ -29,6 +29,9 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 
 export class PaintedTavern {
   readonly root = el('div', 'ptTavern');
+  // (TAVERN-FIT, docs/notes/tavern-fit.md: the painting is a band, cropped to the company at their tables and sized from what the
+  //  title, the tabs and the taller tab's content leave of the screen; `ptPanels` holds both tabs in one cell, so the band never jumps)
+  private band = el('div', 'ptBand');
   private scene = el('div', 'ptScene');
   private guests = el('div', 'ptGuests');
   private list = el('div', 'ptCompany');
@@ -90,10 +93,11 @@ export class PaintedTavern {
     barFront.src = backdrop.src;
     barFront.alt = '';
     barFront.draggable = false;
-    // (ALIVE: the room's own life over its painting: the hearth licks and breathes, the candles and lanterns gutter, the herbs, ivy
-    //  and banner stir, embers and dust drift; `render/ambientLayer.ts`)
-    const life = new AmbientLayer(SCENE_LIFE.tavern, backdrop.src, { fit: 'fill' }, 'ptLife');
-    this.scene.append(backdrop, life.root, warmth, gwenArt, barFront, this.guests, rearTable, frontTable, dice, steam, caption);
+    // (ALIVE: the room's light over its painting, its candles, lanterns and hearth lit; HEROES-STILL: drawn once, at rest, and never moving:
+    //  the owner, "the heroes overview screens don't need a moving animation behind the art. It slows the game down when scrolling there")
+    const life = new AmbientLayer(SCENE_LIFE.tavern, backdrop.src, { fit: 'fill' }, 'ptLife', true);
+    this.scene.append(backdrop, life.root, warmth, gwenArt, barFront, this.guests, rearTable, frontTable, dice, steam);
+    this.band.append(this.scene, caption);
     document.addEventListener('visibilitychange', () => this.syncMotion());
     onSettings(({ saver }) => this.root.classList.toggle('ptSaver', saver));
     this.syncMotion();
@@ -105,7 +109,8 @@ export class PaintedTavern {
     this.hallDoor.type = 'button';
     this.hallDoor.append(el('b', '', 'Hall of Heroes'), el('small', '', ''));
     this.hallDoor.addEventListener('click', () => { if (this.meta) openHall(this.meta, () => saveMeta(this.meta!), () => this.meta && this.update(this.meta)); });
-    company.append(heading, this.hallDoor, el('p', 'ptHint', 'Ranked by Power · select a hero to manage them'), this.list);
+    // (TAVERN-FIT: the old hint line, "Ranked by Power · select a hero to manage them", is said by the count's line and the rows' own labels)
+    company.append(heading, this.hallDoor, this.list);
     const actions = el('nav', 'ptActions');
     actions.setAttribute('aria-label', 'Tavern services');
     this.upgradeBtn = this.button('Upgrades', 'upgrades', () => this.upgrades?.onUpgrades());
@@ -130,11 +135,8 @@ export class PaintedTavern {
       panels[index].id = `ptPanel${index}`;
       panels[index].setAttribute('role', 'tabpanel');
       panels[index].setAttribute('aria-labelledby', tab.id);
-      // (FIRST-HOUR: the panels sit under the painting, mostly below the fold at phone height: a tapped tab brings its panel into view)
-      tab.addEventListener('click', () => {
-        select(index);
-        requestAnimationFrame(() => panels[index].scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
-      });
+      // (FIRST-HOUR's scroll to the panel is gone with TAVERN-FIT: the whole page fits the screen)
+      tab.addEventListener('click', () => select(index));
       tab.addEventListener('keydown', (event) => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
         event.preventDefault();
@@ -149,11 +151,16 @@ export class PaintedTavern {
       tabs.forEach((tab, at) => {
         tab.setAttribute('aria-selected', String(at === index));
         tab.tabIndex = at === index ? 0 : -1;
-        panels[at].hidden = at !== index;
+        // (both stay in their shared cell, the other one out of sight, out of reach and out of the reader's way)
+        panels[at].classList.toggle('ptPanelOff', at !== index);
+        panels[at].inert = at !== index;
+        panels[at].setAttribute('aria-hidden', String(at !== index));
       });
     };
     select(0);
-    this.root.append(head, this.scene, sections, company, actions, this.trophy.root);
+    const both = el('div', 'ptPanels');
+    both.append(company, actions);
+    this.root.append(head, this.band, sections, both, this.trophy.root);
   }
 
   /** A service's button: its painted medallion (PAINTED-BUTTONS, the tavern sheet) and its word, on a painted plate. */
@@ -170,8 +177,8 @@ export class PaintedTavern {
     this.hallDoor.querySelector('small')!.textContent = hallLine(hallBonus(meta));
     const company = tavernCompany(meta);
     const owned = ALL_HEROES.filter((kind) => meta.unlocked.includes(kind));
-    this.count.textContent = `${owned.length} recruited`;
-    this.scene.querySelector('.ptCaption')!.textContent = `${company.length === 5 ? 'Your strongest five' : 'Your strongest heroes'} · tap a hero`;
+    this.count.textContent = `${owned.length} recruited · by Power`;
+    this.band.querySelector('.ptCaption')!.textContent = `${company.length === 5 ? 'Your strongest five' : 'Your strongest heroes'} · tap a hero`;
     const ready = owned.filter((kind) => markReady(meta, kind)).length;
     this.upgradeBtn.hidden = !this.upgrades || !ready;
     this.upgradeBtn.querySelector('span')!.textContent = `Upgrades · ${ready}`;

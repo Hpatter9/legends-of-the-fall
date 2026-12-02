@@ -115,8 +115,8 @@ export function rosterTools(o: {
   const clearButton = (): HTMLButtonElement => plateButton({ label: 'Clear', icon: 'g-cross', cls: 'rosClear', onClick: clear });
   const tools = document.createElement('div');
   tools.className = 'rosTools';
-  const sortBtn = plateButton({ label: 'Sort', icon: 'g-down', cls: 'rosSortBtn', onClick: () => openRosterSort(view(), keep) });
-  const filterBtn = plateButton({ label: 'Filter', icon: 'auto-pick', cls: 'rosFilterBtn', onClick: () => openRosterFilter(o.rows(), view(), keep, o.count) });
+  const sortBtn = plateButton({ label: 'Sort', icon: 'sort', cls: 'rosSortBtn', onClick: () => openRosterSort(view(), keep) });
+  const filterBtn = plateButton({ label: 'Filter', icon: 'filter', cls: 'rosFilterBtn', onClick: () => openRosterFilter(o.rows(), view(), keep, o.count) });
   tools.append(sortBtn, filterBtn);
   const active = document.createElement('div');
   active.className = 'rosActive';

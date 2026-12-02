@@ -8,7 +8,9 @@ import { recordOf } from '../src/sim/armies';
 import { loadMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { settleRun } from '../src/sim/modes';
 import { finish, startStage } from '../src/sim/run';
-import { FIXED_PACKS } from '../src/sim/starter';
+import { FIXED_PACKS, FORMER_PACKS, STARTER_HEROES } from '../src/sim/starter';
+// (KING-FIRST 4: the saves these name took one of the two former packs, still held by old saves (`FORMER_PACKS`); a chain's battle casts from
+// them and from the three groups now offered (`FIXED_PACKS`): docs/notes/king-first-art.md)
 import { bindEidolon, boundOf, chosenOf, hornHeld } from '../src/sim/warHorn';
 import { castOf, CHAIN_BATTLES, QUEST_BATTLES, questBattleById } from '../src/sim/questBattles';
 import { canFightBattle, startQuestBattle } from '../src/sim/questRun';
@@ -21,11 +23,11 @@ import { revealCard } from '../src/sim/sceneReveal';
 const clear = (m: Meta, ...ids: string[]) => ids.forEach((id) => (m.armies[id] = { ...recordOf(m, id), clears: 1 }));
 const packSave = (seed: number, pack: 0 | 1): Meta => {
   const m = startedMeta(seed);
-  m.unlocked = [...FIXED_PACKS[pack].heroes];
+  m.unlocked = [...FORMER_PACKS[pack].heroes];
   m.party = [...m.unlocked];
   return m;
 };
-const STARTERS = FIXED_PACKS.flatMap((p) => p.heroes);
+const STARTERS = STARTER_HEROES;
 const nivra = chainById('nivra')!;
 const askel = chainById('askel')!;
 
@@ -95,7 +97,7 @@ test('The Glass Mere is the chain\'s own battle (not one of the ordinary eleven)
   for (const slot of qb.cast) {
     const all = [...slot.heroes, ...(slot.standIns ?? [])];
     assert.ok(all.every((k) => STARTERS.includes(k)), 'starter heroes only');
-    for (const p of FIXED_PACKS) assert.ok(p.heroes.some((k) => all.includes(k)), `${p.id} can fill it`);
+    for (const p of [...FORMER_PACKS, ...FIXED_PACKS]) assert.ok(p.heroes.some((k) => all.includes(k)), `${p.id} can fill it`);
   }
   assert.deepEqual(castOf(packSave(1, 0), qb), ['samurai'], 'Sword and Shield: Kenji');
   assert.deepEqual(castOf(packSave(1, 1), qb), ['kunoichi'], 'Blade and Spell: Ayame');

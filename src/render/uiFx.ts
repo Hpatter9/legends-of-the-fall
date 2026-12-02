@@ -2,6 +2,8 @@
 // pays out rising off the result screen. Plain DOM and the Web Animations API, so they cost nothing while idle.
 
 import { colLeft } from '../viewport';
+import { sweepImg } from '../sweepIcons';
+import type { SweepIcon } from '../sweepIconRules';
 
 /** A card just summoned: it springs in, and a ring of light opens under it. */
 export function summonBurst(card: HTMLElement): void {
@@ -55,11 +57,13 @@ export function recyclePuff(card: Element): void {
   }
 }
 
-/** A label that rises off `from` and fades; with `to`, it flies on to that element (the gold, to the top bar). */
-export function flyUp(text: string, from: Element, to?: Element): void {
+/** A label that rises off `from` and fades; with `to`, it flies on to that element (the gold, to the top bar). With `icon` (ART-SWEEP),
+ *  the currency's painted picture rides before the words ("<coin> +12"). */
+export function flyUp(text: string, from: Element, to?: Element, icon?: SweepIcon): void {
   const r = from.getBoundingClientRect();
   const el = document.createElement('div');
-  el.textContent = text;
+  if (icon) el.append(sweepImg(icon), text);
+  else el.textContent = text;
   Object.assign(el.style, {
     position: 'fixed',
     left: `${r.left - colLeft() + r.width / 2}px`,

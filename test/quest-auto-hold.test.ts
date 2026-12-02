@@ -19,18 +19,15 @@ const take = (m: Meta, ...qs: QuestDef[]) => {
 };
 const ARMY = { mode: 'army', army: 'undead', tier: 1, stage: 8 };
 
-test('a taken quest with no spells holds SPELL Auto off in a fight it would count for, and says why', () => {
+// (KING-FIRST 6, hand casting: there is no SPELL Auto to hold; a quest with no spells is kept by the player's own hand, and nothing is held)
+test('a taken quest with no spells holds nothing: the king\'s spells are cast by hand alone', () => {
   const q = quest('quietKing', { kind: 'wavesWon', n: 5, army: 'undead', noSpells: true });
   withQuests([q], () => {
     const m = startedMeta(3);
     assert.deepEqual(autoHolds(m, ARMY), {}, 'nothing taken: nothing held');
     take(m, q);
-    assert.deepEqual(autoHolds(m, ARMY), { spells: 'quietKing' });
-    assert.deepEqual(autoHolds(m, { ...ARMY, army: 'orcs' }), {}, 'another army: its fights do not count, the player’s Auto stands');
-    assert.deepEqual(autoHolds(m, { mode: 'daily', tier: 0, stage: 3 }), {});
-    assert.match(holdLines(autoHolds(m, ARMY))[0], /SPELL Auto is held off this fight: “quietKing”/);
-    // (the player's own setting is not touched)
-    assert.equal(m.spellAuto, true);
+    assert.deepEqual(autoHolds(m, ARMY), {}, 'no switch to hold');
+    assert.deepEqual(holdLines(autoHolds(m, ARMY)), []);
   });
 });
 
@@ -43,9 +40,9 @@ test('no ultimates holds ULT Auto off; a quest done, or a rider the place does n
     assert.deepEqual(autoHolds(m, ARMY), {}, 'Hard is below the Elite it asks');
     assert.deepEqual(autoHolds(m, { ...ARMY, tier: 2 }), { ults: 'bareHands' });
     take(m, both);
-    assert.deepEqual(autoHolds(m, ARMY), { spells: 'both', ults: 'both' });
-    assert.deepEqual(holdLines(autoHolds(m, ARMY)), ["SPELL and ULT Auto are held off this fight: “both” asks for no king's spells and no ultimates"], 'one quest holding both: one line');
-    assert.equal(holdLines({ spells: 'a', ults: 'b' }).length, 2, 'two quests: a line each');
+    // (KING-FIRST 6: a quest with no spells and no ultimates holds ULT Auto only)
+    assert.deepEqual(autoHolds(m, ARMY), { ults: 'both' });
+    assert.deepEqual(holdLines(autoHolds(m, ARMY)), ['ULT Auto is held off this fight: “both” asks for no ultimates'], 'one line');
     m.quests!.active[0].progress = 1;
     assert.deepEqual(autoHolds(m, ARMY), {}, 'done: the switches come back');
   });

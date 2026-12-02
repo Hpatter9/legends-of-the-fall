@@ -16,6 +16,7 @@ import atlasUrl from './art/fx/status/atlas.png';
 import atlas from './art/fx/status/atlas.json';
 import { leftWords, liveOf, shortNum, type LiveEffect, type LiveOpts, type LiveView, type StatNumbers } from './heroLiveRules';
 import type { HeroStat } from './sim/fightStats';
+import { iconHtml, iconText } from './sweepIcons';
 
 /** How often the panel is written (ms of the page's clock): five times a second reads as live, and costs next to nothing. */
 export const LIVE_EVERY_MS = 200;
@@ -148,7 +149,7 @@ export class HeroLivePanel {
     if (this.parts.who !== who) {
       this.parts.who = who;
       this.el.querySelector('.fhlWho b')!.textContent = v.name;
-      this.el.querySelector('.fhlWho small')!.textContent = `Lv ${v.level}${v.rank ? ` · Rank ${v.rank}` : ''}${stars ? ` · ${stars}` : ''}${v.awaken ? ` · Awakened ${v.awaken}` : ''}`;
+      iconText(this.el.querySelector<HTMLElement>('.fhlWho small')!, `Lv ${v.level}${v.rank ? ` · Rank ${v.rank}` : ''}${stars ? ` · ${stars}` : ''}${v.awaken ? ` · Awakened ${v.awaken}` : ''}`);
     }
     const ult = this.el.querySelector<HTMLElement>('.fhlUlt')!;
     const uk = `${v.ult.text}|${Math.round(v.ult.meter * 100)}`;
@@ -173,7 +174,7 @@ export class HeroLivePanel {
     const fight = cell('Dealt', f.dealt) + cell('Taken', f.taken) + cell('Healed', f.healed) + cell('Kills', f.kills) + cell('Casts', f.casts);
     this.put('.fhlFight', fight, fight);
     const stats = v.stats
-      .map((s) => `<dt>${s.label}</dt><dd class="${s.trend}"${s.was ? ` title="${esc(`${s.label} was ${s.was} as the fight began`)}"` : ''}>${esc(s.value)}${s.trend === 'up' ? '<em>▲</em>' : s.trend === 'down' ? '<em>▼</em>' : ''}</dd>`)
+      .map((s) => `<dt>${s.label}</dt><dd class="${s.trend}"${s.was ? ` title="${esc(`${s.label} was ${s.was} as the fight began`)}"` : ''}>${esc(s.value)}${s.trend === 'up' ? `<em>${iconHtml('▲')}</em>` : s.trend === 'down' ? `<em>${iconHtml('▼')}</em>` : ''}</dd>`)
       .join('');
     this.put('.fhlStats', stats, stats);
     // (the effects: their seconds tick, so the key holds them to a tenth; none says so)

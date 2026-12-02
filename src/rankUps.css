@@ -1,9 +1,7 @@
 /* TAVERN-RANKUP: the gold chevron on a hero with an upgrade ready, the tavern's Upgrades button, the quick Upgrades list
    (`rankUpList.ts`) and the hero sheet's "Next upgrade" hop. The chevron bobs gently and never blinks; reduced motion holds it still. */
 
-.upMark { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 18px; height: 18px; box-sizing: border-box; background: linear-gradient(#f6d167 0 48%, #c08a10 52%); border: 2px solid #2a1806; border-radius: 6px; box-shadow: 0 0 6px rgb(246 209 103 / 0.55); animation: upBob 1.8s ease-in-out infinite; }
-.upMark svg { width: 12px; height: 12px; overflow: visible; }
-.upMark path { fill: none; stroke: #2a1806; stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; }
+.upMark { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 18px; height: 18px; box-sizing: border-box; background: url(ui/sweep/upgrade.webp) center / contain no-repeat; filter: drop-shadow(0 0 3px rgb(246 209 103 / 0.55)); animation: upBob 1.8s ease-in-out infinite; }
 @keyframes upBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 .upCorner { position: absolute; z-index: 4; top: 4px; left: 4px; pointer-events: none; }
 .upInline { margin-right: 6px; vertical-align: middle; }

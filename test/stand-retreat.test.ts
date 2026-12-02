@@ -19,6 +19,7 @@ import { ARMIES } from '../src/sim/armies';
 import { newMeta } from '../src/sim/meta';
 import { TICK_MS } from '../src/sim/battle';
 import { STARTER_SPELLS } from '../src/sim/spells';
+import { GOOD_CASTS, GOOD_REACT } from '../tools/autoplay';
 import { ALL_RELIC_IDS, RELICS } from '../src/sim/relics';
 
 const setupAt = (level: number): StandSetup => ({ boost: () => gradeBoost(1, 0, level), castle: newCastle() });
@@ -65,7 +66,10 @@ test('a strong party falls back room by room, in order, and each new room is lai
   // falls a little sooner: 7 of seeds 1 to 14 now reach the fourth room, seed 1 among them)
   // (HEROES-JOIN 2, docs/notes/heroes-join-2.md: eleven more move them again, and seed 1 now falls before the fourth room: re-staged from seed 1 to seed 3, which does reach it)
   // (TRAIT-PERKS, docs/notes/trait-perks.md: re-staged from seed 3 to seed 2: with the perks 9 of seeds 1 to 14 reach the fourth room, seed 3 not among them)
-  const s = startStand(newStandRun(2, EIGHT, armies), setupAt(100));
+  // (KING-FIRST 6, hand casting, docs/notes/king-first-6.md: the party casts as the good hand-casting player (1.5 s, four a wave), the balance
+  // tools' player since the page's Auto spells went, and the Stand eased for it (`HALL_EASE`): re-staged from seed 2 to seed 1; 11 of seeds 1
+  // to 14 reach the fourth room, seed 2 not among them, `node tools/king-first/stand-seeds.mjs`)
+  const s = startStand(newStandRun(1, EIGHT, armies), setupAt(100));
   startFirstWave(s);
   const rooms: { hall: HallKind; wave: number }[] = [];
   const notes: StandNote[] = [];
@@ -74,9 +78,13 @@ test('a strong party falls back room by room, in order, and each new room is lai
       assert.ok(retreatAfter(s.run.wave - 1, s.run.hall!), 'the choice comes at an act\'s end');
       assert.ok(fallBack(s));
     }
-    // (SPELLS-RETUNE, docs/notes/spells-retune.md: the waves are tuned for a stand whose Auto casts the king's spells, so this strong party
-    // casts the starting three on its own, as the page's Auto does; without them it no longer reaches the fourth room)
-    if (!s.b.autoSpells) s.b.autoSpells = [...STARTER_SPELLS];
+    // (SPELLS-RETUNE, docs/notes/spells-retune.md: the waves are tuned for a stand whose king's spells are cast, so this strong party casts the
+    // starting three, as the good hand-casting player would (KING-FIRST 6); without them it no longer reaches the fourth room)
+    if (!s.b.autoSpells) {
+      s.b.autoSpells = [...STARTER_SPELLS];
+      s.b.autoReact = GOOD_REACT;
+      s.b.autoCasts = GOOD_CASTS;
+    }
     stepStand(s);
     for (const n of s.notes.splice(0)) {
       notes.push(n);

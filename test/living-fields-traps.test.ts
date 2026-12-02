@@ -454,6 +454,8 @@ test('every painted cell the board asks for is a cell of the sheet the importer 
   }
   for (const n of asked) assert.ok(names.has(n), `${n} is not a cell of the sheet`);
   assert.ok(asked.size >= 28, `${asked.size} cells are used`);
-  // (the atlas is empty until the sheet is painted: the board keeps its stand-ins)
-  assert.deepEqual(JSON.parse(readFileSync('src/art/living-fields/traps.json', 'utf8')), {});
+  // (ART-WIRE-SMALL: the sheet is painted and cut: every cell the board asks for is in the atlas, so no stand-in is drawn)
+  const atlas = JSON.parse(readFileSync('src/art/living-fields/traps.json', 'utf8'));
+  assert.equal(Object.keys(atlas).length, 40);
+  for (const n of asked) assert.ok(n in atlas, `${n} is painted`);
 });

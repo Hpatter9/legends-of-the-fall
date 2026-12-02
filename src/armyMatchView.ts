@@ -8,6 +8,7 @@ import { loadRun } from './sim/run';
 import { menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { matchOf } from './sim/armyWeakness';
 import { classSigil } from './classSigil';
+import { iconText } from './sweepIcons';
 
 /** The block for an army, or undefined while the rule is off. `why`: the army's line under the rows. */
 export function matchBlock(army: string, why = true): HTMLElement | undefined {
@@ -57,7 +58,7 @@ export function openArmyMatchCard(army: string, placed: readonly string[], name:
   const g2 = menuSection(menu.body, 'Your heroes on the field', undefined, 2);
   const sec2 = g2.parentElement!;
   g2.remove();
-  menuNote(sec2, up.length || down.length ? [...up.map((k) => `▲ ${name(k)} hits a weakness`), ...down.map((k) => `▼ ${name(k)} is resisted`)].join(' · ') : 'None of the heroes placed hits a weakness or a resistance.');
+  iconText(menuNote(sec2), up.length || down.length ? [...up.map((k) => `▲ ${name(k)} hits a weakness`), ...down.map((k) => `▼ ${name(k)} is resisted`)].join(' · ') : 'None of the heroes placed hits a weakness or a resistance.');
   menuFoot(menu, { back: { word: 'close' } });
 }
 
@@ -79,6 +80,6 @@ export function strongTag(army: string | undefined, kind: string): HTMLElement |
   if (!text) return undefined;
   const t = document.createElement('small');
   t.className = 'strongTag';
-  t.textContent = `▲ ${text}`;
+  iconText(t, `▲ ${text}`);
   return t;
 }

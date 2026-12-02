@@ -6,6 +6,7 @@
 // entries could play. It was removed with the branches that read it: docs/notes/hit-sparks.md.)
 
 import type { SpellId } from '../sim/spells';
+import { withLooks } from '../sim/spellSounds';
 
 /** The named skill cues resolved by `fx.ts`. */
 export type MagicKey =
@@ -43,7 +44,7 @@ export interface Effect {
 }
 
 /** The king's spells: a sheet on each fighter the spell touches (the meteor's is its landing). */
-export const SPELL_FX: Record<Exclude<SpellId, 'meteor'>, Effect> = {
+export const SPELL_FX: Record<Exclude<SpellId, 'meteor'>, Effect> = withLooks({
   heal: { sheet: 'lightGather', scale: 1.6 },
   haste: { sheet: 'windVortex', scale: 1.5, tint: 0xffe27a },
   shield: { sheet: 'earthShield', scale: 1.5 },
@@ -79,13 +80,13 @@ export const SPELL_FX: Record<Exclude<SpellId, 'meteor'>, Effect> = {
   drain: { sheet: 'bloodExplosion', scale: 1.3 },
   bonewall: { sheet: 'earthWave', scale: 1.5, tint: 0xe8dcc0 },
   raisedead: { sheet: 'darkCircle', scale: 1.6 },
-};
+});
 
 /** The word that floats up from each fighter a spell touches (Haste, Rally and Shield say theirs in `fx.ts`). */
 export const SPELL_WORD: Partial<Record<SpellId, string>> = { cleanse: 'Cleansed', hex: 'Hexed', renewal: 'Renewal', deepfreeze: 'Frozen', warcry: 'Battle Cry', bulwark: 'Bulwark', wolves: 'Wolf', blink: 'Blink' };
 
 /** The tint of the tiles a spell lights, and how long (ms) they glow. */
-export const SPELL_GLOW: Record<Exclude<SpellId, 'meteor'>, { color: number; ms: number }> = {
+export const SPELL_GLOW: Record<Exclude<SpellId, 'meteor'>, { color: number; ms: number }> = withLooks({
   heal: { color: 0x7dff8a, ms: 600 },
   haste: { color: 0xffe27a, ms: 600 },
   shield: { color: 0x9ad0ff, ms: 600 },
@@ -121,7 +122,7 @@ export const SPELL_GLOW: Record<Exclude<SpellId, 'meteor'>, { color: number; ms:
   drain: { color: 0xff5a6a, ms: 600 },
   bonewall: { color: 0xe8dcc0, ms: 600 },
   raisedead: { color: 0xb08af0, ms: 700 },
-};
+});
 
 /** A foe this big (its full health) that dies is a big kill: a burst, a white flash, a hard shake. */
 export const BIG_FOE_HP = 400;

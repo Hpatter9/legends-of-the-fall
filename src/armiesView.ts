@@ -19,6 +19,7 @@ import { AREA_NAMES, ICONS, icon } from './menuArt';
 import { CHEST_NAME, chestPicture } from './chestStash';
 import { clearHeroWaits } from './sim/clearHero';
 import { heroName } from './sim/heroNames';
+import { iconEl, iconNodes } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -62,7 +63,7 @@ function buildCard(a: Army, m: Meta): HTMLElement {
   root.dataset.army = a.id;
   const banner = el('div', 'wrBanner selected');
   banner.append(trophyPicture(bossOf(a), open), el('b', '', open ? a.name : 'Sealed army'));
-  if (open) banner.append(el('small', 'wrBannerStars', `★ ${armyStars(m, a).got}/${ARMY_STARS}`));
+  if (open) banner.append(iconEl('small', 'wrBannerStars', `★ ${armyStars(m, a).got}/${ARMY_STARS}`));
   else banner.append(el('small', 'wrBannerLock', unlockLine(a, m)), el('small', 'wrBannerNeed', progressLine(m, armyNeed(a.id))));
   root.append(banner);
   return root;
@@ -266,7 +267,7 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
       b.setAttribute('aria-pressed', String(ti === tier));
       b.setAttribute('aria-disabled', String(!tiers[ti].open));
       b.title = tiers[ti].open ? `${t.name}: ${armyChallenge(m, a, ti).label}` : `Requires ${t.need} stars`;
-      b.append(el('b', '', t.name), el('small', '', tiers[ti].open ? `${tiers[ti].got}/${t.stars} ★` : `needs ${t.need} ★`));
+      b.append(el('b', '', t.name), iconEl('small', '', tiers[ti].open ? `${tiers[ti].got}/${t.stars} ★` : `needs ${t.need} ★`));
       b.addEventListener('click', () => {
         if (!tiers[ti].open) return;
         picked[a.id] = tier = ti;
@@ -288,13 +289,13 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
       const ti = TIERS.findIndex((_, k) => s >= tierRange(k)[0] && s <= tierRange(k)[1]);
       const lit = s - tierRange(ti)[0] < tiers[ti].got;
       const col = el('div', `asStarCol${ti === tier ? ' pick' : ''}${s === tierRange(ti)[0] && ti > 0 ? ' gap' : ''}`);
-      col.append(el('span', `asStar${lit ? ' on' : ''}`, lit ? '★' : '☆'));
+      col.append(iconEl('span', `asStar${lit ? ' on' : ''}`, lit ? '★' : '☆'));
       const ch = chests.find((c) => c.at === s);
       if (ch) {
         // (earned chests wait in the stash on the Battle tab: the card only marks the milestone as earned)
         const pic = el('div', `asChest ${ch.kind} ${ch.state}${s === MILESTONES[MILESTONES.length - 1] ? ' end' : ''}`);
         pic.setAttribute('aria-label', `${CHEST_NAME[ch.kind]}, ${ch.state === 'earned' ? (ch.waiting ? 'earned, in your stash' : 'earned') : `at ${ch.at} stars`}`);
-        pic.append(chestPicture(ch.kind, 1).root, el('small', '', ch.state === 'earned' ? '✓' : `${ch.at}★`));
+        pic.append(chestPicture(ch.kind, 1).root, iconEl('small', '', ch.state === 'earned' ? '✓' : `${ch.at}★`));
         col.append(pic);
       }
       track.append(col);
@@ -305,7 +306,7 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const earned = rec.met?.[String(tier)] ?? 0;
     armyRules(a, tier).forEach((r, k) => {
       const got = !!(earned & (1 << k));
-      rules.append(el('span', `asRule${got ? ' on' : ''}`, `${got ? '★' : '☆'} ${r.text}`));
+      rules.append(iconEl('span', `asRule${got ? ' on' : ''}`, `${got ? '★' : '☆'} ${r.text}`));
     });
     info.append(rules);
     // the rewards of the picked tier
@@ -315,7 +316,7 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     // (FIRST-HOUR 3: the first two armies' first clear gives a new save a whole hero, `clearHero.ts`: said on the first clear's own line,
     // since a row of its own pushed the card's last line under the tab bar at 360 wide)
     const hero = open && !tierDone && clearHeroWaits(m, a);
-    pay.append(tierDone ? 'Cleared ✓ · ' : 'First clear ', tierDone ? '' : crowns(firstClearTotal(a, tier)), ...(hero ? [' · ', el('b', 'asHero', 'a new hero joins')] : []), tierDone ? 'Replay ' : ' · Replay ', crowns(replayTotal(a, tier)));
+    pay.append(...iconNodes(tierDone ? 'Cleared ✓ · ' : 'First clear '), tierDone ? '' : crowns(firstClearTotal(a, tier)), ...(hero ? [' · ', el('b', 'asHero', 'a new hero joins')] : []), tierDone ? 'Replay ' : ' · Replay ', crowns(replayTotal(a, tier)));
     info.append(pay);
     // (the rift ores it drops, so a player knows where to look for a class's: `awakenMats.ts`)
     const ores = open ? armyOreRow(a.id) : null;
@@ -343,7 +344,7 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     else if (hooks.running) twoTap(go, `Leave ${hooks.running.label}?`, () => hooks.onFight(a.id, tier, runs));
     else go.addEventListener('click', () => hooks.onFight(a.id, tier, runs));
     if (farm) {
-      const toggle = el('button', `asAuto${auto ? ' on' : ''}`, auto ? 'Auto ✓' : 'Auto');
+      const toggle = iconEl('button', `asAuto${auto ? ' on' : ''}`, auto ? 'Auto ✓' : 'Auto');
       toggle.title = 'Repeat this army on its own';
       toggle.setAttribute('aria-pressed', String(auto));
       toggle.addEventListener('click', () => {
@@ -408,7 +409,7 @@ export function drawRunStars(root: HTMLElement, res: StarResult | null, tierName
   res.rules.forEach((r, i) => {
     const fresh = res.fresh.includes(i);
     const row = el('div', `armyStarRow${r.earned ? ' on' : ''}${fresh ? ' fresh' : ''}`);
-    row.append(el('span', '', r.earned ? '★' : '☆'), el('b', '', r.text), ...(fresh ? [el('em', '', 'NEW')] : []));
+    row.append(iconEl('span', '', r.earned ? '★' : '☆'), el('b', '', r.text), ...(fresh ? [el('em', '', 'NEW')] : []));
     root.append(row);
   });
   if (res.hero) root.append(el('div', 'armyChestNote armyHeroNote', `A new hero joins: ${heroName(res.hero)}!`));

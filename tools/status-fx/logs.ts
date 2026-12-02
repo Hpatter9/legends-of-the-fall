@@ -80,7 +80,8 @@ export const SCENARIOS: Record<string, () => void> = {
   },
   bosses: () => BOSS_BANDS.forEach((band, i) => custom(200 + i, band, 15, 30)),
   armyFoes: () => Object.values(ARMY_BANDS).forEach((band, i) => [1, 30].forEach((level) => custom(300 + i, band, level === 1 ? 4 : 40, level))),
-  spells: () => SPELL_IDS.forEach((id, i) => custom(400 + i, FIELD_BANDS[i % FIELD_BANDS.length], 20, 30, id)),
+  // (KING-FIRST 1: the 35 spells the fixture was recorded with; the starting schools' new spells have their own tests, test/king-first-1.test.ts)
+  spells: () => SPELL_IDS.slice(0, 35).forEach((id, i) => custom(400 + i, FIELD_BANDS[i % FIELD_BANDS.length], 20, 30, id)),
   lands: () => (['volcano', 'swamp', 'snow', 'forge', 'oasis'] as Area[]).forEach((area, i) => custom(500 + i, FIELD_BANDS[i], 10, 10, undefined, area)),
   army: () => {
     playArmy(savedAt(30, ['knight', 'paladin', 'archer', 'warlock', 'cleric'], 1), 'undead', 11, ['knight', 'paladin', 'archer', 'warlock', 'cleric']);

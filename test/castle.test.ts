@@ -12,11 +12,12 @@ const store = () => {
   return { getItem: (k: string) => d.get(k) ?? null, setItem: (k: string, v: string) => void d.set(k, v) };
 };
 
-test('every building has 3 to 7 levels with rising costs (only the Barracks and Armoury go past 5)', () => {
+test('every building has 3 to 7 levels with rising costs (only the Barracks, Armoury and Mage Tower go past 5)', () => {
+  // (KING-FIRST 1: the Mage Tower has seven, one for each row of the king's school past the first, docs/notes/king-first-1.md)
   for (const id of BUILDING_IDS) {
     const c = BUILDINGS[id].costs;
     assert.ok(c.length >= 3 && c.length <= 7, id);
-    assert.ok(c.length <= 5 || id === 'barracks' || id === 'armoury', id);
+    assert.ok(c.length <= 5 || id === 'barracks' || id === 'armoury' || id === 'mageTower', id);
     for (let i = 1; i < c.length; i++) assert.ok(c[i] > c[i - 1], id);
   }
 });

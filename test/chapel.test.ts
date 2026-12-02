@@ -65,7 +65,8 @@ test('learning a spell once the Chapel is built still works as before', () => {
   m.crowns = 1000;
   buildChapel(m);
   m.castle.mageTower = 1;
-  assert.ok(grantSpells(m).includes('shield'));
+  // (KING-FIRST 1: the tower's first level teaches Rally now; Shield is the Steel king's own)
+  assert.ok(grantSpells(m).includes('rally'));
 });
 
 test('the unbuilt Chapel is a site made of kit pieces, not the church', () => {

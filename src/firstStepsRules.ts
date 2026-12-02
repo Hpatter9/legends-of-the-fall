@@ -1,0 +1,494 @@
+// FIRST-STEPS (docs/notes/first-steps.md): the guided first run and the camp's short tour. The owner: "We need a tutorial for the game.
+// There isn't anything for a new player to know what to do." The unlock tutorials (`tutorialRules.ts`) explain a feature as it opens; these
+// teach a new player how to play, one coach mark at a time: a spotlight on the one thing to do, a pointer, a line or two, and the step
+// waits until the player has done it (hired, dragged a hero to a tile, merged, pressed Fight, cast a spell), then the next.
+//
+// - The run's steps, in order, from the first deploy through the second wave's fight, for the first army run a save makes; `merge` waits
+//   apart and comes whenever two of a kind first stand ready in that run.
+// - The camp's steps, after the first run has ended, each the first time it matters (stones to spend, achievements to claim, the Castle
+//   open), one at a time; the tabs' own explanations (the tavern, the Recruit tab, the War Room) follow the tap, so nothing is said twice.
+// - Skip (with a confirm) ends it; Settings › Replay the tutorial starts it again; a save from before that has played past its first run
+//   never sees it (`settleFirstSteps`).
+// Pure: no Pixi, no DOM. The page reads the screen into a `CoachScreen` a few times a second and tells the events (`CoachEvent`); the coach
+// marks are `firstSteps.ts`.
+
+import { ARMIES, armyCleared, totalStars } from './sim/armies';
+import type { Meta } from './sim/meta';
+
+/** What the save keeps (`Meta.firstSteps`): the steps done, whether the first run has ended, and whether the tutorial is over (skipped,
+ *  or a save from before that never needed it). */
+/** (`ran`: the guided run's run has ended, won, lost or left: its steps are over, and the camp's begin. `off`: skipped, or an old save:
+ *  no step shows.) */
+export type FirstSteps = NonNullable<Meta['firstSteps']>;
+
+/** Where the player is. */
+export type CoachWhere = 'deploy' | 'fight' | 'home' | 'other';
+
+/** The screen as the coach needs it, read by the page. */
+export interface CoachScreen {
+  where: CoachWhere;
+  /** Nothing else is over the screen: no card, sheet, event, result, film or pause of the player's. A step shows only then. */
+  clear: boolean;
+  /** An army run is on (the guided run is the save's first army run). */
+  armyRun?: boolean;
+  /** The run on show is over (its last wave lost, or the army beaten). */
+  runOver?: boolean;
+  /** The deploy: heroes on the bench not yet placed, heroes placed, and whether Hire can be pressed (gold, room). */
+  bench?: number;
+  placed?: number;
+  canHire?: boolean;
+  /** Two heroes of a kind and grade stand ready to merge. */
+  pair?: boolean;
+  /** The first hero on the bench has a tile that will take it (false: one of its kind already stands, at another grade, or no tile is
+   *  free: no drag can place it). */
+  fits?: boolean;
+  /** FIRST-STEPS 2: a hero on the bench that can neither be placed (one of its kind stands on the field at another grade) nor merged (no
+   *  other of its kind and grade in the run). */
+  lone?: boolean;
+  /** The fight: how long it has run (ms), and whether a spell can be cast now (a spell aimed at a tile, affordable). */
+  fightMs?: number;
+  spellReady?: boolean;
+  /** The home screen: which tab, whether a run waits to be continued, achievements to claim, stones held, the Castle open. */
+  tab?: string;
+  runOn?: boolean;
+  claimable?: number;
+  stones?: number;
+  castleOpen?: boolean;
+}
+
+/** What the page tells the coach. `tap` is a tap on the step's own lit thing. */
+export type CoachEvent = 'hire' | 'merge' | 'fight' | 'spell' | 'skillInfo' | 'tap' | 'next';
+
+/** What a step lights (the view finds it on the page). */
+export type CoachTarget =
+  | 'hire'
+  | 'bench'
+  | 'pair'
+  | 'fight'
+  | 'skill'
+  | 'spell'
+  | 'spellAuto'
+  | 'lives'
+  | 'traits'
+  | 'homeBtn'
+  | 'trophy'
+  | 'tabHeroes'
+  | 'tabRecruit'
+  | 'tabCastle'
+  | 'battle'
+  | 'daily'
+  | 'continue'
+  | 'lone';
+
+export interface CoachStep {
+  id: string;
+  /** 'run': the guided run; 'camp': the camp's tour after it; 'any': whenever its moment first comes, in the guided run or long after. */
+  part: 'run' | 'camp' | 'any';
+  /** The mark's heading (a few words) and its line: one or two short sentences, in the game's voice. */
+  title: string;
+  line: string;
+  target: CoachTarget;
+  /** Where else a tap goes through: the board (to drop a hero, or aim a spell). */
+  alsoBoard?: boolean;
+  /** Due now, on this screen (beside its part and order). */
+  due: (s: CoachScreen) => boolean;
+  /** What does it: these events, or this state reached. A step with `next` has a Next button too. */
+  doneOn?: readonly CoachEvent[];
+  doneWhen?: (s: CoachScreen) => boolean;
+  next?: boolean;
+  /** Passed over without showing (nothing to do here: no gold for a second hire, no hero left on the bench). */
+  passIf?: (s: CoachScreen) => boolean;
+  /** Waits apart from the order: shown whenever due, before the next in order. */
+  loose?: boolean;
+  /** Holds the fight while it is up (the first spell alone). */
+  pause?: boolean;
+}
+
+const deploy = (s: CoachScreen) => s.where === 'deploy';
+const fight = (s: CoachScreen) => s.where === 'fight';
+const home = (s: CoachScreen) => s.where === 'home';
+const onBattleTab = (s: CoachScreen) => home(s) && (s.tab ?? 'battle') === 'battle';
+
+/** Every step, in order. The run's come first; the camp's are each loose (the first time each matters). */
+export const STEPS: readonly CoachStep[] = [
+  // (the first deploy: hire, place, hire again, place again, Fight!)
+  {
+    id: 'hire',
+    part: 'run',
+    title: 'Hire a hero',
+    line: 'Gold hires heroes from the band you chose. Tap Hire.',
+    target: 'hire',
+    due: (s) => deploy(s) && !!s.canHire,
+    doneOn: ['hire'],
+    passIf: (s) => deploy(s) && ((s.bench ?? 0) + (s.placed ?? 0) > 0 || !s.canHire),
+  },
+  {
+    id: 'place',
+    part: 'run',
+    title: 'Set them on the field',
+    line: 'Drag your hero up onto a lit blue tile: those are your side of the field.',
+    target: 'bench',
+    alsoBoard: true,
+    due: (s) => deploy(s) && (s.bench ?? 0) > 0 && s.fits !== false,
+    doneWhen: (s) => deploy(s) && (s.placed ?? 0) > 0,
+    // (a run already under way, on a replay: heroes stand and none waits)
+    passIf: (s) => deploy(s) && (s.bench ?? 0) === 0 && (s.placed ?? 0) > 0,
+  },
+  {
+    id: 'hire2',
+    part: 'run',
+    title: 'One more',
+    line: 'There is gold for a second hero. Tap Hire again.',
+    target: 'hire',
+    due: (s) => deploy(s) && !!s.canHire,
+    doneOn: ['hire'],
+    passIf: (s) => deploy(s) && !s.canHire,
+  },
+  {
+    id: 'place2',
+    part: 'run',
+    title: 'Front and back',
+    line: 'Drag this one onto a tile too. Fighters stand nearest the foe; shooters do best behind them.',
+    target: 'bench',
+    alsoBoard: true,
+    due: (s) => deploy(s) && (s.bench ?? 0) > 0 && s.fits !== false,
+    doneWhen: (s) => deploy(s) && (s.bench ?? 0) === 0,
+    passIf: (s) => deploy(s) && ((s.bench ?? 0) === 0 || (s.fits === false && !s.pair)),
+  },
+  {
+    id: 'fight',
+    part: 'run',
+    title: 'To battle',
+    line: 'Press Fight! when you are ready: from here your heroes fight on their own.',
+    target: 'fight',
+    due: (s) => deploy(s) && (s.placed ?? 0) > 0,
+    doneOn: ['fight'],
+    passIf: fight,
+  },
+  // (the first fight: the king's spell, held for; that the spells are cast by hand; the heroes' skills)
+  {
+    id: 'spell',
+    part: 'run',
+    title: 'Your king\'s magic',
+    // (KING-FIRST 4: the king chosen may carry no Heal: the line names no spell; a Basic is free, so one is always ready)
+    line: 'The fight waits for you. Tap the spell button low on the left, then a spell, then a tile (or drag out from it).',
+    target: 'spell',
+    alsoBoard: true,
+    pause: true,
+    due: (s) => fight(s) && !!s.spellReady && (s.fightMs ?? 0) >= 1500,
+    doneOn: ['spell'],
+    // (a fight over before a spell was cast: the next steps go on)
+    passIf: deploy,
+  },
+  {
+    // (KING-FIRST 6: the step that showed the Auto spells switch now says the spells are the player's own: there is no switch; the id is
+    // kept, as saves record it)
+    id: 'spellAuto',
+    part: 'run',
+    title: 'Spells by your hand',
+    line: 'Your king\'s spells are yours to cast: Auto fires the heroes\' ultimates, never a spell. A Free spell comes back every few seconds.',
+    target: 'spellAuto',
+    next: true,
+    due: (s) => fight(s),
+    doneOn: ['tap'],
+    passIf: deploy,
+  },
+  {
+    id: 'skills',
+    part: 'run',
+    title: 'Your heroes\' skills',
+    line: 'Each hero casts its skills on its own, paid from the bar under its face. Tap a skill to read it.',
+    target: 'skill',
+    next: true,
+    due: (s) => fight(s),
+    doneOn: ['skillInfo', 'tap'],
+    passIf: (s) => deploy(s),
+  },
+  // (between the waves: the lives, a hire with the winnings, the traits, Fight! again)
+  {
+    id: 'lives',
+    part: 'run',
+    title: 'Ten lives',
+    line: 'The run has ten lives. A fallen hero rises after five seconds for one; with none left, the fallen stay down.',
+    target: 'lives',
+    next: true,
+    due: deploy,
+  },
+  {
+    id: 'hire3',
+    part: 'run',
+    title: 'Spend the spoils',
+    line: 'Each win pays gold, and the gold carries over. Hire again.',
+    target: 'hire',
+    due: (s) => deploy(s) && !!s.canHire,
+    doneOn: ['hire'],
+    passIf: (s) => deploy(s) && !s.canHire,
+  },
+  {
+    id: 'place3',
+    part: 'run',
+    title: 'Into line',
+    line: 'Drag the new hero onto a tile. Up to five can stand on the field.',
+    target: 'bench',
+    alsoBoard: true,
+    due: (s) => deploy(s) && (s.bench ?? 0) > 0 && !s.pair && s.fits !== false,
+    doneWhen: (s) => deploy(s) && (s.bench ?? 0) === 0,
+    // (nothing to drag, the field full, or a hero no tile will take: one of its kind stands already, at another grade)
+    passIf: (s) => deploy(s) && ((s.bench ?? 0) === 0 || (s.placed ?? 0) >= 5 || (s.fits === false && !s.pair)),
+  },
+  {
+    id: 'traits',
+    part: 'run',
+    title: 'Traits',
+    line: 'Heroes who share a trait fight better together; these chips show which are working. The first marks with ▲ a hero this army is weak to.',
+    target: 'traits',
+    next: true,
+    due: deploy,
+  },
+  {
+    id: 'fight2',
+    part: 'run',
+    title: 'Again',
+    line: 'Press Fight! for the next wave.',
+    target: 'fight',
+    due: (s) => deploy(s) && (s.placed ?? 0) > 0,
+    doneOn: ['fight'],
+    passIf: fight,
+  },
+  {
+    id: 'onward',
+    part: 'run',
+    title: 'The road ahead',
+    line: 'Win every wave to beat the army; its warlord comes last. Between waves, hire, merge and move your heroes; Home keeps the run for later.',
+    target: 'homeBtn',
+    next: true,
+    due: deploy,
+  },
+  // (apart from the order: the first pair ready in the run)
+  {
+    id: 'merge',
+    part: 'run',
+    title: 'Merge a pair',
+    line: 'Two of the same hero make one stronger. Drag one onto its twin.',
+    target: 'pair',
+    alsoBoard: true,
+    loose: true,
+    due: (s) => deploy(s) && !!s.pair,
+    doneOn: ['merge'],
+  },
+  // (FIRST-STEPS 2, the owner's call: the first time a hero on the bench can be neither placed nor merged, in any run, once a save)
+  {
+    id: 'lone',
+    part: 'any',
+    title: 'A lone copy',
+    line: 'A copy merges only with another of the same grade. Hire one more like it to merge them, or drag it to Recycle for gold.',
+    target: 'lone',
+    next: true,
+    loose: true,
+    due: (s) => deploy(s) && !!s.lone,
+    // (done by its Next, or by the copy put right: merged, recycled or placed)
+    doneOn: ['merge'],
+    doneWhen: (s) => deploy(s) && !s.lone,
+  },
+  // (the camp, after the first run: each the first time it matters, one at a time)
+  {
+    id: 'campContinue',
+    part: 'run',
+    title: 'Your run waits',
+    line: 'The run is kept where you left it. Tap Continue to march on.',
+    target: 'continue',
+    loose: true,
+    due: (s) => onBattleTab(s) && !!s.runOn,
+    doneOn: ['tap'],
+  },
+  {
+    id: 'campTrophy',
+    part: 'camp',
+    title: 'Achievements',
+    line: 'Deeds done pay crowns and summoning stones. Tap to claim them.',
+    target: 'trophy',
+    loose: true,
+    due: (s) => home(s) && (s.claimable ?? 0) > 0,
+    doneOn: ['tap'],
+  },
+  {
+    id: 'campHeroes',
+    part: 'camp',
+    title: 'Your heroes',
+    line: 'Heroes keep their levels after a run. Their gear, skills and rank are in the Heroes tab.',
+    target: 'tabHeroes',
+    loose: true,
+    due: home,
+    doneOn: ['tap'],
+  },
+  {
+    id: 'campRecruit',
+    part: 'camp',
+    title: 'Summoning',
+    line: 'You hold summoning stones. Spend them in Recruit for new heroes.',
+    target: 'tabRecruit',
+    loose: true,
+    due: (s) => home(s) && (s.stones ?? 0) > 0,
+    doneOn: ['tap'],
+  },
+  {
+    id: 'campBattle',
+    part: 'camp',
+    title: 'The War Room',
+    line: 'Choose your battle: every army, its tiers and what it is weak to. Win stars to open more.',
+    target: 'battle',
+    loose: true,
+    due: onBattleTab,
+    doneOn: ['tap'],
+  },
+  {
+    id: 'campDaily',
+    part: 'camp',
+    title: 'The Daily',
+    line: 'A new battle every day, the same for every player. Try it whenever you like.',
+    target: 'daily',
+    next: true,
+    loose: true,
+    due: onBattleTab,
+    doneOn: ['tap'],
+  },
+  {
+    id: 'campCastle',
+    part: 'camp',
+    title: 'The Castle',
+    line: 'The Castle is open. Tap it to raise your first building.',
+    target: 'tabCastle',
+    loose: true,
+    due: (s) => home(s) && !!s.castleOpen,
+    doneOn: ['tap'],
+  },
+];
+
+/** The run's steps that must be done in order (the guided run is over when all are done, or the run ends). */
+export const RUN_ORDER: readonly string[] = STEPS.filter((s) => s.part === 'run' && !s.loose).map((s) => s.id);
+
+export const stepOf = (id: string): CoachStep | undefined => STEPS.find((s) => s.id === id);
+
+/** The old speech-bubble tips the guided run says better; they are kept quiet once it starts (`tips.ts`). */
+export const COVERED_TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'summon', 'retry', 'crowns'] as const;
+
+/** Whether the coach is on for this save (not skipped, not an old save). */
+export const coachOn = (fs: FirstSteps | undefined): fs is FirstSteps => !!fs && !fs.off;
+
+/** Whether the guided run's steps are still to come (not every one done, and its run not ended). */
+export const runPartOn = (fs: FirstSteps | undefined): boolean => coachOn(fs) && !fs.ran && RUN_ORDER.some((id) => !fs.done.includes(id));
+
+/** Whether a step is open to the save's tutorial now: its part's time has come and it is not done. */
+function open(fs: FirstSteps, st: CoachStep, s: CoachScreen): boolean {
+  if (fs.done.includes(st.id)) return false;
+  // (whenever it first comes: the guided run, or any run after it)
+  if (st.part === 'any') return true;
+  if (st.part === 'run') {
+    if (fs.ran) return false;
+    // (the run's steps are for an army run on show; the home's "Continue" only while that run waits)
+    return st.id === 'campContinue' ? home(s) && fs.done.length > 0 : !!s.armyRun && !s.runOver;
+  }
+  // (the camp's begin once the first run has ended, on the home screen with no run waiting)
+  return !!fs.ran && home(s) && !s.runOn;
+}
+
+/** Bring the save's tutorial up to the screen: the first run's end noted, and the steps with nothing to do here passed over. Returns
+ *  whether anything changed (to save). */
+export function settleScreen(fs: FirstSteps | undefined, s: CoachScreen): boolean {
+  if (!coachOn(fs)) return false;
+  let changed = false;
+  // (the guided run's run ended: its steps are over, the camp's begin)
+  if (!fs.ran && fs.done.includes('fight') && (s.runOver || (home(s) && !s.runOn))) {
+    fs.ran = true;
+    changed = true;
+  }
+  if (fs.ran) return changed;
+  if (!s.armyRun || s.runOver) return changed;
+  for (const id of RUN_ORDER) {
+    if (fs.done.includes(id)) continue;
+    const st = stepOf(id)!;
+    // (passed over: then the next in order is asked the same)
+    if (st.passIf?.(s)) {
+      fs.done.push(id);
+      changed = true;
+      continue;
+    }
+    break;
+  }
+  return changed;
+}
+
+/** The step to show now on this screen, or null: a loose one due first, else the next in order if it is due. Nothing while the screen
+ *  is not clear. */
+export function currentStep(fs: FirstSteps | undefined, s: CoachScreen): CoachStep | null {
+  if (!coachOn(fs) || !s.clear) return null;
+  for (const st of STEPS) if (st.loose && open(fs, st, s) && st.due(s)) return st;
+  if (fs.ran || !s.armyRun || s.runOver) return null;
+  const id = RUN_ORDER.find((x) => !fs.done.includes(x));
+  const st = id ? stepOf(id)! : null;
+  return st && open(fs, st, s) && st.due(s) ? st : null;
+}
+
+/** An event, or the screen, finishes the step on show. Returns whether it did (to save, and move on). */
+export function finishStep(fs: FirstSteps | undefined, step: CoachStep, ev: CoachEvent | null, s?: CoachScreen): boolean {
+  if (!coachOn(fs) || fs.done.includes(step.id)) return false;
+  const by = (ev !== null && (step.doneOn?.includes(ev) || (ev === 'next' && step.next))) || (!!s && !!step.doneWhen?.(s));
+  if (by) fs.done.push(step.id);
+  return by;
+}
+
+/** "Skip tutorial", confirmed: no step shows again (until it is replayed). */
+export function skipFirstSteps(m: Meta): void {
+  m.firstSteps = { ...(m.firstSteps ?? { done: [] }), off: true };
+}
+
+/** Settings › Replay the tutorial: every step afresh, the next army run guided, then the camp. */
+export function replayFirstSteps(m: Meta): void {
+  m.firstSteps = { done: [] };
+}
+
+/** A save's first load with the guided run (no `Meta.firstSteps`): a new save (still at its starter pick, or with nothing done yet: no
+ *  star, no army beaten, no stone pulled, no hero with XP) is guided; any other has played past its first run and never sees it. Returns
+ *  whether anything changed (to save). */
+export function settleFirstSteps(m: Meta): boolean {
+  if (m.firstSteps) return false;
+  const atPick = !!m.starter && m.starter.pick == null;
+  const fresh = atPick || (totalStars(m) === 0 && !(m.pulls > 0) && !ARMIES.some((a) => armyCleared(m, a.id)) && !Object.values(m.xp ?? {}).some((x) => x > 0));
+  m.firstSteps = fresh ? { done: [] } : { done: [], off: true };
+  return true;
+}
+
+/** A box on the screen, in CSS pixels. */
+export interface CoachBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const meets = (a: CoachBox, b: CoachBox): number => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+
+/** Where the coach's card goes: beside the lit thing (above it, else below), else at the top or the foot of the screen, the first place
+ *  that covers neither the lit thing nor any box to keep clear (the tiles a hero is dragged to); failing all, the place that covers least
+ *  of them, never the lit thing if any place avoids it. The card is kept inside the screen. */
+export function placeCoach(anchor: CoachBox, keep: readonly CoachBox[], size: { w: number; h: number }, view: { w: number; h: number }, gap = 14, margin = 8, top = 0): { x: number; y: number; side: 'above' | 'below' } {
+  const x = Math.min(view.w - margin - size.w, Math.max(margin, anchor.x + anchor.w / 2 - size.w / 2));
+  const lowest = view.h - margin - size.h;
+  const highest = margin + top;
+  const cands: { x: number; y: number; side: 'above' | 'below' }[] = [
+    { x, y: anchor.y - gap - size.h, side: 'above' },
+    { x, y: anchor.y + anchor.h + gap, side: 'below' },
+    { x, y: highest, side: anchor.y > highest + size.h ? 'above' : 'below' },
+    { x, y: lowest, side: anchor.y > lowest ? 'above' : 'below' },
+  ];
+  const inView = (c: { y: number }) => c.y >= highest && c.y <= lowest;
+  const cost = (c: { x: number; y: number }) => {
+    const box = { x: c.x, y: c.y, w: size.w, h: size.h };
+    return meets(box, anchor) * 1000 + keep.reduce((n, k) => n + meets(box, k), 0);
+  };
+  const fit = cands.filter(inView);
+  const clean = fit.find((c) => cost(c) === 0);
+  if (clean) return clean;
+  const pool = fit.length ? fit : cands.map((c) => ({ ...c, y: Math.min(lowest, Math.max(highest, c.y)) }));
+  return pool.reduce((a, b) => (cost(b) < cost(a) ? b : a));
+}

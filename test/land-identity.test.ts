@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AREAS, makeBoard } from '../src/sim/board';
+import { LAND_PIECES } from '../src/render/landPiecesData';
 import { DARK_MARGIN, darkTint, PUDDLE_SHARE, TORCH_UPS, WALL_STUDS, puddleOn, wallStuds, CLOUDS, CLOUD_DARK, LAND_LIGHT, LAND_WASH, MAX_DARK, RIMS, RIM_LIGHTS_MAX, RIM_PIECES_MAX, WASH_MAX, cloudsFor, dressingOf, lightsOf, rimNames, rimOf, wallTorches, washFor, wetLow } from '../src/render/landRimRules';
 import { FLOORS, ROLES, floorRoles } from '../src/render/floorRules';
 import { BATS, LAND_AIR, SOARERS, batsFor, edgeFalls, lifeFor, soarersFor } from '../src/render/boardLifeRules';
@@ -63,7 +64,7 @@ test('a wall stands on the far edges only and over the board; nothing stands in 
   }
 });
 
-test('every set piece is a piece of the land\'s own hold sheet', () => {
+test('every set piece is a piece of the land\'s own hold sheet or the lands\' own sheet', () => {
   for (const area of AREAS) {
     const atlas = atlasOf(FLOORS[area].hold);
     const names = new Set<string>();
@@ -74,7 +75,11 @@ test('every set piece is a piece of the land\'s own hold sheet', () => {
     }
     if (RIMS[area]?.rise) names.add('wallLight');
     for (const n of rimNames(area)) names.add(n);
-    for (const n of names) assert.ok(new RegExp(`\\n  ${n}: \\{ r: \\[`).test(atlas), `${area}: ${n} is not in the ${FLOORS[area].hold} sheet`);
+    // (ART-WIRE-SMALL: or one of the lands' own pieces, `land:<name>`, in LAND-IDENTITY's sheet 3)
+    for (const n of names) {
+      if (n.startsWith('land:')) assert.ok(n.slice(5) in LAND_PIECES, `${area}: ${n} is not in the lands' sheet`);
+      else assert.ok(new RegExp(`\\n  ${n}: \\{ r: \\[`).test(atlas), `${area}: ${n} is not in the ${FLOORS[area].hold} sheet`);
+    }
     if (RIMS[area]) assert.ok(names.size >= 3, `${area}: only ${[...names].join(', ')}`);
   }
 });

@@ -42,6 +42,8 @@ const PILOTS: Record<string, Scene> = {
     shots: [
       {
         look: 'highlands',
+        // (CINE-WIRE: the painted player opens on the Last Keep's title panel)
+        place: 'lastKeep',
         cam: wide(300, 195),
         to: wide(300, 220),
         fx: ['fadeIn', 'darken', 'rumble'],
