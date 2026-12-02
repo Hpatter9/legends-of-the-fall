@@ -14,7 +14,8 @@ import { chooseSpell } from '../src/sim/autoCast';
 import { wallAt } from '../src/sim/toolkit/walls';
 import { armyRun, startStage } from '../src/sim/run';
 
-const NEW = Object.keys(SPELL_LOOK) as SpellId[];
+// (the sixteen of this phase: the starting schools' new spells; KING-FIRST 5's are tested in test/king-first-5.test.ts)
+const NEW = (Object.keys(SPELL_LOOK) as SpellId[]).filter((id) => STARTING_SCHOOLS.some((k) => SCHOOLS[k].spells.includes(id)));
 
 function arena(): Battle {
   const b = startBattle(3);
@@ -39,15 +40,12 @@ const hero = (b: Battle, u: number, v: number, share = 1): Unit => {
   return h;
 };
 
-test('every spell is in one school; the starting three hold ten each, the others keep their old spells', () => {
+test('every spell is in one school; every school holds ten (the starting three since phase 1, the others since phase 5)', () => {
   for (const id of SPELL_IDS) assert.equal(schoolsOfSpell(id).length, 1, id);
   assert.deepEqual([...STARTING_SCHOOLS], ['iron_stag', 'ash_empress', 'sun_viper']);
+  for (const k of SCHOOL_IDS) assert.equal(SCHOOLS[k].spells.length, 10, k);
+  // (each school: a free Basic first, a Ward second, a second Basic fourth, the Grand spell last and dearest)
   for (const k of SCHOOL_IDS) {
-    const n = SCHOOLS[k].spells.length;
-    assert.ok(STARTING_SCHOOLS.includes(k) ? n === 10 : n >= 4 && n <= 5, `${k}: ${n}`);
-  }
-  // (each starting school: a free Basic first, a Ward second, a second Basic fourth, the Grand spell last and dearest)
-  for (const k of STARTING_SCHOOLS) {
     const s = SCHOOLS[k].spells;
     assert.ok(SPELLS[s[0]].basic && SPELLS[s[3]].basic, k);
     assert.equal(s.filter((id) => SPELLS[id].basic).length, 2, k);

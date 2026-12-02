@@ -67,8 +67,8 @@ test('changing ruler re-fits the loadout to the new school; an already fitted lo
 test('an old save keeps every spell it owns; its slots move to the school, and a spell that no longer fits takes the open slot', () => {
   const l = readLoadout({ owned: ['heal', 'meteor', 'haste', 'chain', 'smite'], equipped: ['chain', 'meteor', 'haste'] });
   fitSchool(l, 'storm_corsair');
-  // (KING-FIRST 1: Thunderclap is Storm's second now, so it is known and fills the third school slot)
-  assert.deepEqual(l.equipped, ['chain', 'haste', 'thunderclap']);
+  // (KING-FIRST 5: Storm's first two are Spark and Squall now, known and filling the school slots after the save's own)
+  assert.deepEqual(l.equipped, ['chain', 'haste', 'spark']);
   assert.equal(l.open, 'meteor');
   for (const id of ['heal', 'meteor', 'haste', 'chain', 'smite'] as const) assert.ok(l.owned.includes(id), id);
 });

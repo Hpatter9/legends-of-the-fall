@@ -7,10 +7,10 @@
 
 import { standable, tileAt } from './board';
 import { CHARGE_MAX, mendUnit } from './abilities';
-import { addUnit, apart, defOf, hurt, TICK_MS, unitAt, type Battle, type BattleEvent, type Unit } from './battle';
+import { addUnit, apart, defOf, hurt, TICK_MS, unitAt, wayTo, type Battle, type BattleEvent, type Unit } from './battle';
 import { AILMENT_SWITCH, burnFor, charmFor, chillFor, cleanse, curseFor, freezeFor, hasAil, isFrozen, poisonFor, shockFor, stunFor, tagged, unfear, ward } from './ailments';
 import { raiseWall, wallAt } from './toolkit/walls';
-import { moveMany } from './toolkit/move';
+import { displace, moveMany } from './toolkit/move';
 import { relicFoeSlow, relicMana, relicSpeed } from './relicFight';
 import { perkSpeed, perkSpell, spellCost, spellHook, spellPower } from './traitPerks';
 
@@ -22,7 +22,9 @@ export type SpellId =
   // (KING-FIRST 1: the three starting schools' new spells, docs/design/king-first.md section 3)
   | 'shieldBash' | 'spearThrow' | 'pikeWall' | 'ironSkin' | 'unbroken'
   | 'ember' | 'hearthfire' | 'cinders' | 'flameLeap' | 'phoenix' | 'inferno' | 'heatHaze'
-  | 'sunspark' | 'viperStrike' | 'radiance' | 'dawn';
+  | 'sunspark' | 'viperStrike' | 'radiance' | 'dawn'
+  // (KING-FIRST 5: the other five schools' new spells)
+  | 'iceShard' | 'frostArmour' | 'hail' | 'mendingFrost' | 'glacier' | 'absoluteZero' | 'spark' | 'squall' | 'staticShock' | 'seaSpray' | 'ballLightning' | 'eyeOfStorm' | 'thornDart' | 'rosewater' | 'briarLash' | 'thornMantle' | 'wilt' | 'gardensDue' | 'moonbeam' | 'fallingStar' | 'gravityWell' | 'comet' | 'timeSlip' | 'eclipse' | 'graveBolt' | 'boneSpear' | 'deathMark' | 'corpseBurst' | 'armyOfDead';
 
 /** The mana bar's top, and what it gains each second. */
 export const MANA_MAX = 10;
@@ -168,10 +170,41 @@ export const SPELLS: Record<SpellId, Spell> = {
   viperStrike: basic('viperStrike', 'Viper Strike', 'A fang of light bites the sturdiest foe in a 3x3 and poisons it twice. Free, and gives 1 mana back'),
   radiance: sp('radiance', 'Radiance', 'Every hero regains 6% of its health every second for 6s', 5, 18000, 4, 'all'),
   dawn: sp('dawn', 'Dawn', 'Every fallen hero rises with 30% of its health, and every hero regains 30%', 8, 40000, 5, 'all'),
+  // (KING-FIRST 5: the other five schools' new spells, docs/notes/king-first-5.md)
+  iceShard: basic('iceShard', 'Ice Shard', 'A shard strikes the sturdiest foe in a 3x3 and chills it. Free, and gives 1 mana back'),
+  frostArmour: sp('frostArmour', 'Frost Armour', 'Heroes in a 3x3 gain a shield worth 35% of their health for 6s', 3, 8000, 2),
+  hail: basic('hail', 'Hail', 'Hail strikes every foe in a 3x3 lightly and chills it. Free, and gives 1 mana back'),
+  mendingFrost: sp('mendingFrost', 'Mending Frost', 'Heroes in a 3x3 regain 30% of their health', 4, 10000, 3),
+  glacier: sp('glacier', 'Glacier', 'The tapped row turns to ice: every foe on it is chilled and slowed', 4, 14000, 3),
+  absoluteZero: sp('absoluteZero', 'Absolute Zero', 'Every foe is frozen for 3s', 8, 30000, 5, 'all'),
+  spark: basic('spark', 'Spark', 'A spark strikes the foe nearest the tapped tile and shocks it. Free, and gives 1 mana back'),
+  squall: sp('squall', 'Squall', 'Rain on a 3x3: heroes in it regain 8% of their health every second for 5s', 3, 10000, 2),
+  staticShock: basic('staticShock', 'Static', 'Every foe in a 3x3 is shocked. Free, and gives 1 mana back'),
+  seaSpray: sp('seaSpray', 'Sea Spray', 'Every hero gains a shield worth 20% of its health and is hasted for 3s', 4, 14000, 3, 'all'),
+  ballLightning: sp('ballLightning', 'Ball Lightning', 'A ball of lightning rolls down the tapped column, striking and shocking each foe it passes', 5, 12000, 4),
+  eyeOfStorm: sp('eyeOfStorm', 'Eye of the Storm', 'Lightning strikes the six sturdiest foes and shocks them', 8, 30000, 5, 'all'),
+  thornDart: basic('thornDart', 'Thorn Dart', 'A dart strikes the sturdiest foe in a 3x3 and poisons it. Free, and gives 1 mana back'),
+  rosewater: sp('rosewater', 'Rosewater', 'Heroes in a 3x3 regain 35% of their health', 3, 8000, 2),
+  briarLash: basic('briarLash', 'Briar Lash', 'A lash along the tapped row strikes every foe in it lightly and chills it. Free, and gives 1 mana back'),
+  thornMantle: sp('thornMantle', 'Thorn Mantle', 'Heroes in a 3x3 gain a shield worth 30% of their health for 6s', 4, 12000, 3),
+  wilt: sp('wilt', 'Wilt', 'Foes in a 3x3 lose their shields and take a blow', 4, 12000, 3),
+  gardensDue: sp('gardensDue', 'The Garden\'s Due', 'Every poisoned or hexed foe takes a heavy blow', 7, 24000, 5, 'all'),
+  moonbeam: basic('moonbeam', 'Moonbeam', 'A beam strikes the sturdiest foe in a 3x3. Free, and gives 1 mana back'),
+  fallingStar: basic('fallingStar', 'Falling Star', 'A small star lands on a 3x3 a moment later. Free, and gives 1 mana back'),
+  gravityWell: sp('gravityWell', 'Gravity Well', 'Foes within two tiles of the tapped tile are pulled towards it', 4, 12000, 3),
+  comet: sp('comet', 'Comet', 'A comet crosses the tapped row and strikes every foe in it', 5, 12000, 4),
+  timeSlip: sp('timeSlip', 'Time Slip', 'Every hero\'s skill meter jumps by 30, and the king\'s other spells cool 3s sooner', 5, 20000, 4, 'all'),
+  eclipse: sp('eclipse', 'Eclipse', 'Every foe strikes 30% weaker and moves at half speed for 5s', 7, 26000, 5, 'all'),
+  graveBolt: basic('graveBolt', 'Grave Bolt', 'A bolt strikes the sturdiest foe in a 3x3 and curses it. Free, and gives 1 mana back'),
+  boneSpear: basic('boneSpear', 'Bone Spear', 'A spear of bone runs down the tapped column through every foe in it. Free, and gives 1 mana back'),
+  deathMark: sp('deathMark', 'Death Mark', 'The sturdiest foe in a 3x3 takes a heavy blow and is cursed', 3, 12000, 3),
+  corpseBurst: sp('corpseBurst', 'Corpse Burst', 'Every fallen foe in a 3x3 bursts, striking the foes round it', 4, 10000, 3),
+  armyOfDead: sp('armyOfDead', 'Army of the Dead', 'Up to three wraiths rise on free tiles in a 3x3 and fight for you', 8, 30000, 5),
 };
 export const SPELL_IDS: SpellId[] = ['heal', 'meteor', 'haste', 'shield', 'smite', 'chain', 'poison', 'frost', 'rally', 'quake', 'resurrect', 'cleanse', 'blink', 'hex', 'lance', 'renewal', 'deepfreeze', 'warcry', 'bulwark', 'wolves', 'starfall',
   'firewall', 'icewall', 'shatter', 'gale', 'thunderclap', 'snare', 'charm', 'foresight', 'sunbeam', 'venom', 'mirage', 'drain', 'bonewall', 'raisedead',
-  'shieldBash', 'spearThrow', 'pikeWall', 'ironSkin', 'unbroken', 'ember', 'hearthfire', 'cinders', 'flameLeap', 'phoenix', 'inferno', 'heatHaze', 'sunspark', 'viperStrike', 'radiance', 'dawn'];
+  'shieldBash', 'spearThrow', 'pikeWall', 'ironSkin', 'unbroken', 'ember', 'hearthfire', 'cinders', 'flameLeap', 'phoenix', 'inferno', 'heatHaze', 'sunspark', 'viperStrike', 'radiance', 'dawn',
+  'iceShard', 'frostArmour', 'hail', 'mendingFrost', 'glacier', 'absoluteZero', 'spark', 'squall', 'staticShock', 'seaSpray', 'ballLightning', 'eyeOfStorm', 'thornDart', 'rosewater', 'briarLash', 'thornMantle', 'wilt', 'gardensDue', 'moonbeam', 'fallingStar', 'gravityWell', 'comet', 'timeSlip', 'eclipse', 'graveBolt', 'boneSpear', 'deathMark', 'corpseBurst', 'armyOfDead'];
 /** The three every save starts with (and has equipped). */
 export const STARTER_SPELLS: readonly SpellId[] = ['heal', 'meteor', 'haste'];
 /** How many spells a run takes. */
@@ -259,7 +292,8 @@ export const TREE_POWER = [1, 1, 1.12, 1.24, 1.36, 1.48] as const;
 export const TREE_COOL = [1, 1, 0.94, 0.88, 0.82, 0.76] as const;
 /** The spells that help the heroes (the passives' "ward" share); the rest harm the foes. */
 export const WARD_SPELLS: ReadonlySet<SpellId> = new Set<SpellId>(['heal', 'renewal', 'shield', 'bulwark', 'cleanse', 'resurrect', 'blink', 'foresight', 'haste', 'rally', 'warcry',
-  'hearthfire', 'ironSkin', 'unbroken', 'phoenix', 'radiance', 'dawn', 'heatHaze', 'mirage']);
+  'hearthfire', 'ironSkin', 'unbroken', 'phoenix', 'radiance', 'dawn', 'heatHaze', 'mirage',
+  'frostArmour', 'mendingFrost', 'squall', 'seaSpray', 'rosewater', 'thornMantle', 'timeSlip', 'armyOfDead']);
 /** A spell's strength, cooldown and whether its rider is on, on this fight: by the king's tree when the fight has one, else by the old ranks. */
 export function spellGrade(b: Battle, id: SpellId): { power: number; cool: number; top: boolean } {
   const k = b.spells.kingFx;
@@ -395,6 +429,14 @@ export const RIDERS: Record<SpellId, string> = {
   viperStrike: 'it poisons four times over',
   radiance: 'also lifts every ailment at once',
   dawn: 'the fallen rise with half their health',
+  iceShard: 'the shard freezes it for 1s', frostArmour: 'the shields last 9s', hail: 'the hail strikes twice as hard', mendingFrost: 'also lifts every ailment',
+  glacier: 'the ice also holds them 1s', absoluteZero: 'the freeze lasts 4s', spark: 'the spark leaps to a second foe', squall: 'the rain lasts 8s',
+  staticShock: 'it also strikes each foe', seaSpray: 'the haste lasts 5s', ballLightning: 'it strikes half again as hard', eyeOfStorm: 'ten foes are struck',
+  thornDart: 'it poisons twice', rosewater: 'also lifts every ailment', briarLash: 'the lash strikes twice as hard', thornMantle: 'the shields last 9s',
+  wilt: 'the blow is twice as heavy', gardensDue: 'the blow is half again as heavy', moonbeam: 'a little stronger for each spell cast this fight',
+  fallingStar: 'it lands half again as hard', gravityWell: 'they are dragged a tile further', comet: 'it also sets them burning', timeSlip: 'the meters jump by 50',
+  eclipse: 'it lasts 7s', graveBolt: 'the curse lasts twice as long', boneSpear: 'it strikes half again as hard', deathMark: 'the blow is half again as heavy',
+  corpseBurst: 'each burst also poisons', armyOfDead: 'five wraiths rise',
 };
 // (the sound table, `SPELL_SOUND`, `soundOf` and `withSounds`, lives in `spellSounds.ts`: the sound reads it without loading the fight's modules)
 export { soundOf, SPELL_SOUND, withSounds, type BaseSpellId } from './spellSounds';
@@ -493,6 +535,35 @@ const raise = (b: Battle, x: Unit, sh: number, ev: BattleEvent[]) => {
   ev.push({ kind: 'heal', to: x.id, amount: x.hp });
 };
 
+/** KING-FIRST 5: the other schools' new spells' numbers: the simple strikes as data (where, how hard, the ailment), the rest by hand. */
+type Shape = 'sturdy' | 'near' | 'area' | 'row' | 'col';
+type Ail = 'chill' | 'shock' | 'poison' | 'curse' | 'burn' | 'none';
+export const STRIKES: Readonly<Partial<Record<SpellId, { shape: Shape; power: number; ail: Ail; heavy?: true }>>> = {
+  iceShard: { shape: 'sturdy', power: 40, ail: 'chill' },
+  hail: { shape: 'area', power: 15, ail: 'chill' },
+  spark: { shape: 'near', power: 35, ail: 'shock' },
+  staticShock: { shape: 'area', power: 0, ail: 'shock' },
+  ballLightning: { shape: 'col', power: 60, ail: 'shock' },
+  thornDart: { shape: 'sturdy', power: 35, ail: 'poison' },
+  briarLash: { shape: 'row', power: 15, ail: 'chill' },
+  wilt: { shape: 'area', power: 40, ail: 'none' },
+  moonbeam: { shape: 'sturdy', power: 40, ail: 'none' },
+  comet: { shape: 'row', power: 70, ail: 'none', heavy: true },
+  graveBolt: { shape: 'sturdy', power: 45, ail: 'curse' },
+  boneSpear: { shape: 'col', power: 40, ail: 'none' },
+  deathMark: { shape: 'sturdy', power: 90, ail: 'curse', heavy: true },
+};
+/** What each of those does at its top rank: a share more strength (the rest of the riders are by hand). */
+const STRIKE_TOP: Readonly<Partial<Record<SpellId, number>>> = { hail: 2, ballLightning: 1.5, briarLash: 2, wilt: 2, boneSpear: 1.5, deathMark: 1.5, staticShock: 1 };
+export const ZERO_MS = 3000;
+export const SQUALL_SHARE = 0.08;
+export const SPRAY_SHARE = 0.2;
+export const GARDEN_POWER = 120;
+export const STAR_POWER = 45;
+export const BURST_POWER = 50;
+export const STORM_POWER = 60;
+export const ECLIPSE_MS = 5000;
+
 /** A raw blow from the king, grown by the might: the foe's defence comes off. */
 export const kingStrike = (b: Battle, x: Unit, power: number, heavy: boolean, out: BattleEvent[], might = kingMight(b)) => hurt(b, KING, x, Math.max(1, Math.round(power * might) - defOf(x).def), heavy, false, out, 'skill');
 
@@ -522,6 +593,9 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   if (id === 'phoenix' && !ashen) return false;
   const jumper = id === 'flameLeap' ? leaperTo(b, u, v) : undefined;
   if (id === 'flameLeap' && (!jumper || !standable(tileAt(b.board, u, v)) || unitAt(b, u, v))) return false;
+  // (KING-FIRST 5: the Army of the Dead needs room to rise)
+  const graves = id === 'armyOfDead' ? freeIn(b, u, v) : [];
+  if (id === 'armyOfDead' && !graves.length) return false;
   const s = b.spells;
   let cost = costOf(b, id);
   // (KING-FIRST 3: a Key Passive frees every third paid spell)
@@ -808,6 +882,139 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
         if (top) cleanse(b, x);
         fx(x);
       }
+      break;
+    // (KING-FIRST 5: the other schools' new spells)
+    case 'iceShard': case 'hail': case 'spark': case 'staticShock': case 'ballLightning': case 'thornDart': case 'briarLash': case 'wilt':
+    case 'moonbeam': case 'comet': case 'graveBolt': case 'boneSpear': case 'deathMark': {
+      const k = STRIKES[id]!;
+      const all = b.units.filter((y) => y.alive && y.side === 'foe');
+      const hit = k.shape === 'area' ? foesIn(b, u, v)
+        : k.shape === 'row' ? all.filter((y) => y.v === v).sort((y, z) => y.u - z.u || y.id - z.id)
+        : k.shape === 'col' ? all.filter((y) => y.u === u).sort((y, z) => y.v - z.v || y.id - z.id)
+        : k.shape === 'near' ? [nearestFoeIn(b, u, v)].filter((y): y is Unit => !!y).concat(top && id === 'spark' ? all.filter((y) => y !== nearestFoeIn(b, u, v) && apart(y, { u, v }) <= 3).sort((y, z) => apart(y, { u, v }) - apart(z, { u, v }) || y.id - z.id).slice(0, 1) : [])
+        : foesIn(b, u, v).sort((y, z) => z.hp - y.hp || y.id - z.id).slice(0, 1);
+      // (Moonbeam grows a little with each spell cast this fight: its rider)
+      const casts = top && id === 'moonbeam' ? (b.log ?? []).filter((e) => e.kind === 'spell').length : 0;
+      const power = k.power * (top ? (STRIKE_TOP[id] ?? 1) : 1) * (1 + 0.1 * Math.min(10, casts));
+      for (const x of hit) {
+        fx(x);
+        if (id === 'wilt') x.shield = undefined;
+        if (power > 0) kingStrike(b, x, power * pot, !!k.heavy, ev);
+        else if (top && id === 'staticShock') kingStrike(b, x, 20 * pot, false, ev);
+        if (!x.alive) continue;
+        if (k.ail === 'chill') chillFor(b, x, SLOW_MS, true, true);
+        else if (k.ail === 'shock') shockFor(b, KING, x);
+        else if (k.ail === 'poison') for (let i = 0; i < (top && id === 'thornDart' ? 2 : 1); i++) poisonFor(b, KING, x);
+        else if (k.ail === 'curse') curseFor(b, KING, x, top && id === 'graveBolt' ? HEX_MS * 2 : HEX_MS);
+        if (top && id === 'iceShard' && freezeFor(b, x, 1000, true)) x.step = undefined;
+        if (top && id === 'comet') burnFor(b, KING, x);
+      }
+      break;
+    }
+    case 'frostArmour':
+    case 'thornMantle':
+      for (const x of b.units) {
+        if (!x.alive || x.side !== 'hero' || !inArea(x, u, v)) continue;
+        x.shield = { hp: Math.round(x.maxHp * (id === 'frostArmour' ? 0.35 : 0.3) * pot), until: b.t + SHIELD_MS * (top ? 1.5 : 1) };
+        fx(x);
+      }
+      break;
+    case 'mendingFrost':
+    case 'rosewater':
+      for (const x of b.units) {
+        if (!x.alive || x.side !== 'hero' || !inArea(x, u, v)) continue;
+        const amount = Math.min(x.maxHp - x.hp, Math.round(x.maxHp * (id === 'rosewater' ? 0.35 : 0.3) * pot * (x.healMult ?? 1)));
+        x.hp += amount;
+        ev.push({ kind: 'heal', to: x.id, amount });
+        if (top) cleanse(b, x);
+        fx(x);
+      }
+      break;
+    case 'glacier':
+      for (const x of b.units.filter((y) => y.alive && y.side === 'foe' && y.v === v).sort((y, z) => y.u - z.u || y.id - z.id)) {
+        chillFor(b, x, SLOW_MS, true, true);
+        if (top && stunFor(b, x, 1000, true)) x.step = undefined;
+        fx(x);
+      }
+      break;
+    case 'absoluteZero':
+      for (const x of b.units.filter((y) => y.alive && y.side === 'foe')) {
+        if (freezeFor(b, x, top ? 4000 : ZERO_MS, true)) x.step = undefined;
+        fx(x);
+      }
+      break;
+    case 'squall':
+      for (const x of b.units) {
+        if (!x.alive || x.side !== 'hero' || !inArea(x, u, v)) continue;
+        x.hot = { amount: x.maxHp * SQUALL_SHARE * pot, every: 1000, next: b.t + 1000, until: b.t + (top ? 8000 : 5000) + 1, by: x.id };
+        fx(x);
+      }
+      break;
+    case 'seaSpray':
+      for (const x of b.units) {
+        if (!x.alive || x.side !== 'hero') continue;
+        x.shield = { hp: Math.round(x.maxHp * SPRAY_SHARE * pot), until: b.t + SHIELD_MS };
+        x.hasteUntil = b.t + (top ? 5000 : 3000);
+        ev.push({ kind: 'haste', to: x.id, ms: top ? 5000 : 3000 });
+        fx(x);
+      }
+      break;
+    case 'eyeOfStorm':
+      for (const x of b.units.filter((y) => y.alive && y.side === 'foe').sort((y, z) => z.hp - y.hp || y.id - z.id).slice(0, top ? 10 : 6)) {
+        fx(x);
+        kingStrike(b, x, STORM_POWER * pot, false, ev);
+        if (x.alive) shockFor(b, KING, x);
+      }
+      break;
+    case 'gardensDue':
+      for (const x of b.units.filter((y) => y.alive && y.side === 'foe' && (hasAil(y, 'poison', b.t) || hasAil(y, 'curse', b.t) || (y.weakUntil !== undefined && y.weakUntil > b.t)))) {
+        fx(x);
+        kingStrike(b, x, GARDEN_POWER * pot * (top ? 1.5 : 1), true, ev);
+      }
+      break;
+    case 'fallingStar':
+      s.falls.push({ at: b.t + METEOR_MS, u, v, power: STAR_POWER * (top ? 1.5 : 1), ...(pot !== 1 ? { mult: pot } : {}) });
+      ev.push({ kind: 'area', by: 0, id: 'meteor', u, v, ms: METEOR_MS });
+      break;
+    case 'gravityWell': {
+      const by = realHeroes(b).sort((x, y) => apart(x, { u, v }) - apart(y, { u, v }) || x.id - y.id)[0];
+      const fs = b.units.filter((y) => y.alive && y.side === 'foe' && apart(y, { u, v }) <= 2 && apart(y, { u, v }) > 0);
+      // (each is thrown towards the well's middle, the nearest first, a shove aimed in (a drag would aim at the hero); the hero nearest lends it
+      // its strength against their saves)
+      for (const x of fs.sort((y, z) => apart(y, { u, v }) - apart(z, { u, v }) || y.id - z.id)) {
+        fx(x);
+        if (by && x.alive) displace(b, by, x, wayTo(x, { u, v }), Math.min(top ? 3 : 2, apart(x, { u, v })), 'shove', ev);
+      }
+      break;
+    }
+    case 'timeSlip':
+      for (const x of b.units) {
+        if (!x.alive || x.side !== 'hero') continue;
+        x.charge = Math.min(CHARGE_MAX, x.charge + (top ? 50 : 30));
+        fx(x);
+      }
+      for (const k of Object.keys(s.ready) as SpellId[]) if (k !== id) s.ready[k] = Math.max(b.t, s.ready[k] - 3000);
+      break;
+    case 'eclipse':
+      for (const x of b.units.filter((y) => y.alive && y.side === 'foe')) {
+        if (x.weakUntil === undefined) x.power = (x.power ?? 1) * HEX_MULT;
+        x.weakUntil = Math.max(x.weakUntil ?? 0, b.t + (top ? 7000 : ECLIPSE_MS));
+        chillFor(b, x, top ? 7000 : ECLIPSE_MS, true, true);
+        fx(x);
+      }
+      break;
+    case 'corpseBurst': {
+      const dead = b.units.filter((x) => !x.alive && x.side === 'foe' && inArea(x, u, v));
+      for (const d of dead)
+        for (const x of b.units.filter((y) => y.alive && y.side === 'foe' && apart(y, d) <= 1)) {
+          fx(x);
+          kingStrike(b, x, BURST_POWER * pot, false, ev);
+          if (top && x.alive) poisonFor(b, KING, x);
+        }
+      break;
+    }
+    case 'armyOfDead':
+      for (const at of graves.slice(0, top ? 5 : 3)) fx(addUnit(b, 'wraith', at.u, at.v, RISEN_BOOST));
       break;
     case 'dawn':
       for (const x of fallenAll(b)) {

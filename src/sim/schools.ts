@@ -32,11 +32,12 @@ export const SCHOOLS: Record<SchoolId, School> = {
   iron_stag: school('iron_stag', 'Steel', ['shieldBash', 'shield', 'rally', 'spearThrow', 'warcry', 'pikeWall', 'bulwark', 'quake', 'ironSkin', 'unbroken'], 'standFast'),
   ash_empress: school('ash_empress', 'Fire', ['ember', 'hearthfire', 'meteor', 'cinders', 'firewall', 'flameLeap', 'phoenix', 'inferno', 'heatHaze', 'starfall'], 'redSky'),
   sun_viper: school('sun_viper', 'Sun', ['sunspark', 'heal', 'venom', 'viperStrike', 'lance', 'cleanse', 'radiance', 'smite', 'sunbeam', 'dawn'], 'highNoon'),
-  frost_witch: school('frost_witch', 'Ice', ['frost', 'shatter', 'icewall', 'deepfreeze'], 'longWinter'),
-  storm_corsair: school('storm_corsair', 'Storm', ['chain', 'thunderclap', 'gale', 'haste'], 'tempest'),
-  rose_duchess: school('rose_duchess', 'Thorns', ['hex', 'poison', 'snare', 'charm'], 'rosePrice'),
-  moon_oracle: school('moon_oracle', 'Stars', ['renewal', 'mirage', 'blink', 'foresight'], 'stopClock'),
-  gilded_necromancer: school('gilded_necromancer', 'Death', ['drain', 'bonewall', 'wolves', 'resurrect', 'raisedead'], 'gildedToll'),
+  // (KING-FIRST 5: the other five schools' ten)
+  frost_witch: school('frost_witch', 'Ice', ['iceShard', 'frostArmour', 'frost', 'hail', 'shatter', 'icewall', 'mendingFrost', 'deepfreeze', 'glacier', 'absoluteZero'], 'longWinter'),
+  storm_corsair: school('storm_corsair', 'Storm', ['spark', 'squall', 'chain', 'staticShock', 'thunderclap', 'gale', 'seaSpray', 'ballLightning', 'haste', 'eyeOfStorm'], 'tempest'),
+  rose_duchess: school('rose_duchess', 'Thorns', ['thornDart', 'rosewater', 'hex', 'briarLash', 'poison', 'snare', 'thornMantle', 'wilt', 'charm', 'gardensDue'], 'rosePrice'),
+  moon_oracle: school('moon_oracle', 'Stars', ['moonbeam', 'renewal', 'mirage', 'fallingStar', 'gravityWell', 'blink', 'foresight', 'comet', 'timeSlip', 'eclipse'], 'stopClock'),
+  gilded_necromancer: school('gilded_necromancer', 'Death', ['graveBolt', 'drain', 'bonewall', 'boneSpear', 'wolves', 'deathMark', 'resurrect', 'corpseBurst', 'raisedead', 'armyOfDead'], 'gildedToll'),
 };
 /** KING-FIRST: the schools a new save may choose at the start (their kings). */
 export const STARTING_SCHOOLS: readonly SchoolId[] = ['iron_stag', 'ash_empress', 'sun_viper'];

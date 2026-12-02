@@ -49,7 +49,8 @@ export const BUFF_HEROES = 3;
 export const CRY_BELOW = 0.5;
 
 /** The spells that save a hero; the others hurt the foes or raise the heroes. */
-const HELP: ReadonlySet<SpellId> = new Set(['heal', 'renewal', 'shield', 'bulwark', 'cleanse', 'resurrect', 'blink', 'foresight', 'drain', 'hearthfire', 'ironSkin', 'unbroken', 'phoenix', 'radiance', 'dawn', 'heatHaze']);
+const HELP: ReadonlySet<SpellId> = new Set(['heal', 'renewal', 'shield', 'bulwark', 'cleanse', 'resurrect', 'blink', 'foresight', 'drain', 'hearthfire', 'ironSkin', 'unbroken', 'phoenix', 'radiance', 'dawn', 'heatHaze',
+  'frostArmour', 'mendingFrost', 'squall', 'seaSpray', 'rosewater', 'thornMantle']);
 
 /** A spell to cast, and where. */
 export interface AutoPick {
@@ -123,6 +124,9 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       return;
     }
     case 'heal':
+    case 'mendingFrost':
+    case 'rosewater':
+    case 'squall':
     case 'hearthfire':
     case 'renewal': {
       if (!worthy.length) return;
@@ -136,6 +140,8 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       return top && { id, u: top.u, v: top.v };
     }
     case 'shield':
+    case 'frostArmour':
+    case 'thornMantle':
     case 'heatHaze': {
       const m = marked(b);
       const top = best(centres(b, heroes), (p) => {
@@ -163,6 +169,7 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
     case 'flameLeap':
       return;
     case 'unbroken':
+    case 'seaSpray':
     case 'bulwark': {
       const m = marked(b);
       const threat = heroes.filter((x) => inMarked(b, x, m)).length;
@@ -193,6 +200,11 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
     }
     case 'meteor':
     case 'cinders':
+    case 'hail':
+    case 'staticShock':
+    case 'wilt':
+    case 'fallingStar':
+    case 'gravityWell':
     case 'inferno':
     case 'poison':
     case 'frost':
@@ -218,6 +230,8 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       return top && { id, u: top.u, v: top.v };
     }
     case 'lance':
+    case 'ballLightning':
+    case 'boneSpear':
     case 'spearThrow': {
       let col: { u: number; v: number; s: number } | undefined;
       for (let u = 0; u < b.board.w; u++) {
@@ -279,11 +293,33 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       const at = { u: Math.round((fu + h.u) / 2), v: Math.round((fv + h.v) / 2) };
       return tileAt(b.board, at.u, at.v) ? { id, u: at.u, v: at.v } : undefined;
     }
+    case 'absoluteZero':
+    case 'eyeOfStorm':
+    case 'eclipse':
+    case 'gardensDue': {
+      // (KING-FIRST 5: the grand spells over the whole field: on a crowd of foes worth them, or the boss)
+      return worthy.length >= CROWD + 1 || (boss && worthy.length >= 2) ? { id, u: 0, v: 0 } : undefined;
+    }
+    case 'timeSlip':
+      return inFight.length >= BUFF_HEROES ? { id, u: 0, v: 0 } : undefined;
+    case 'corpseBurst': {
+      const dead = b.units.filter((x) => !x.alive && x.side === 'foe');
+      const top = best(centres(b, dead), (p) => dead.filter((d) => at3(d, p.u, p.v)).reduce((n, d) => n + worthy.filter((f) => apart(f, d) <= 1).length, 0));
+      return top && top.s >= AREA_CROWD ? { id, u: top.u, v: top.v } : undefined;
+    }
+    case 'armyOfDead': {
+      if (worthy.length < CROWD && !boss) return;
+      const top = best(centres(b, inFight), (p) => worthy.filter((f) => apart(f, p) <= 2).length);
+      return top && { id, u: top.u, v: top.v };
+    }
     case 'thunderclap': {
       const beside = worthy.filter((f) => heroes.some((h) => apart(h, f) <= 1));
       return crowd(beside.length, beside.some(isBig), beside.some(isElite)) ? { id, u: 0, v: 0 } : undefined;
     }
-    case 'sunbeam': {
+    case 'sunbeam':
+    case 'briarLash':
+    case 'comet':
+    case 'glacier': {
       let row: { u: number; v: number; s: number } | undefined;
       for (let v = 0; v < b.board.d; v++) {
         const hit = worthy.filter((f) => f.v === v);
@@ -293,6 +329,12 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       return row && { id, u: row.u, v: row.v };
     }
     case 'charm':
+    case 'iceShard':
+    case 'spark':
+    case 'thornDart':
+    case 'moonbeam':
+    case 'graveBolt':
+    case 'deathMark':
     case 'shieldBash':
     case 'ember':
     case 'sunspark':

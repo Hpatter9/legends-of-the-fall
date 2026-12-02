@@ -38,7 +38,7 @@ const still = (b: Battle) => {
 
 test('ten new spells: costs, cooldowns and power fit the rules, and the starters are unchanged', () => {
   // (KING-SPELLS batch 4 added the schools' fourteen spells: test/king-spells-b4.test.ts; KING-FIRST 1 sixteen more: test/king-first-1.test.ts)
-  assert.equal(SPELL_IDS.length, 11 + NEW.length + 14 + 16);
+  assert.equal(SPELL_IDS.length, 11 + NEW.length + 14 + 16 + 29);
   assert.deepEqual([...STARTER_SPELLS], ['heal', 'meteor', 'haste']);
   for (const id of NEW) {
     const sp = SPELLS[id];

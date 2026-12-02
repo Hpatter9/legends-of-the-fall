@@ -4,28 +4,21 @@
 // `grantSpells` is called when a save loads, after a fight settles and when a build stands, and teaches every spell whose
 // source is met (a save that already owns one keeps it). Pure rules: no Pixi, no DOM.
 
-import { armyCleared } from './armies';
 import type { Meta } from './meta';
 import { mixSeed, Rng } from './rng';
-import { SCHOOLS, schoolsOfSpell, STARTING_SCHOOLS } from './schools';
+import { SCHOOL_IDS, SCHOOLS, schoolsOfSpell } from './schools';
 import { SPELL_IDS, SPELLS, STARTER_SPELLS, type SpellId } from './spells';
 
 /** KING-FIRST 1: the Mage Tower level each place in a starting school's ten needs (the first two, 0, are its king's own: `KINGS_OWN`; the
  *  tower's seven levels open the rest, a row at a time: docs/design/king-first.md section 3). The king's level joins the gate in phase 3. */
 export const TOWER_ROW: readonly number[] = [0, 0, 1, 1, 2, 3, 4, 5, 6, 7];
-/** The other five schools' spells keep the levels they had until their kings are earned (phase 5). */
-const OLD_TOWER: Readonly<Partial<Record<SpellId, number>>> = {
-  hex: 2, chain: 2, blink: 2, poison: 3, frost: 3, renewal: 4,
-  icewall: 1, gale: 1, snare: 1, shatter: 2, foresight: 2, bonewall: 2, thunderclap: 3, mirage: 3, drain: 3, charm: 4, raisedead: 4,
-};
-/** The Mage Tower level that teaches each spell. */
-export const TOWER_SPELLS: Readonly<Partial<Record<SpellId, number>>> = {
-  ...OLD_TOWER,
-  ...Object.fromEntries(STARTING_SCHOOLS.flatMap((k) => SCHOOLS[k].spells.map((id, i) => [id, TOWER_ROW[i]] as const).filter(([id, lvl]) => lvl > 0 && !STARTER_SPELLS.includes(id)))),
-};
-/** KING-FIRST 1: a starting school's first two (its Basic and its Ward): its king knows them from the start (`fitSchool`), and no tower or
+/** The Mage Tower level that teaches each spell: every school's places 3 to 10 by `TOWER_ROW` (KING-FIRST 5: all eight schools hold ten). */
+export const TOWER_SPELLS: Readonly<Partial<Record<SpellId, number>>> = Object.fromEntries(
+  SCHOOL_IDS.flatMap((k) => SCHOOLS[k].spells.map((id, i) => [id, TOWER_ROW[i]] as const).filter(([id, lvl]) => lvl > 0 && !STARTER_SPELLS.includes(id))),
+);
+/** KING-FIRST 1: a school's first two (its Basic and its Ward; KING-FIRST 5: every school's): its king knows them from the start (`fitSchool`), and no tower or
  *  milestone teaches them to anyone else. */
-export const KINGS_OWN: ReadonlySet<SpellId> = new Set(STARTING_SCHOOLS.flatMap((k) => SCHOOLS[k].spells.slice(0, 2)).filter((id) => !STARTER_SPELLS.includes(id)));
+export const KINGS_OWN: ReadonlySet<SpellId> = new Set(SCHOOL_IDS.flatMap((k) => SCHOOLS[k].spells.slice(0, 2)).filter((id) => !STARTER_SPELLS.includes(id)));
 
 export interface SpellMilestone {
   /** The end of the line "Earned when you …". */
@@ -35,15 +28,10 @@ export interface SpellMilestone {
   meter?(m: Meta): { now: number; need: number };
 }
 
-// (the names are written out: this module is read while `meta.ts` loads, before the armies are)
-const clearOf = (army: string, name: string): SpellMilestone => ({ line: `clear the ${name}`, met: (m) => armyCleared(m, army) });
 /** The grand spells, each earned by the thing it suits. */
-export const MILESTONE_SPELLS: Readonly<Partial<Record<SpellId, SpellMilestone>>> = {
-  resurrect: clearOf('undead', 'Undead Legion'),
-  wolves: clearOf('beasts', 'Beast Packs'),
-  deepfreeze: clearOf('ogres', 'Ogre Clans'),
-  // (KING-FIRST 1: Meteor Shower, Earthquake and Bulwark are taught by the tower now, in their schools' rows)
-};
+// (KING-FIRST 5: the grand spells are each school's tenth now, taught by the tower's top level with the king's own level; no spell waits for a
+// milestone any more. The record stays, empty, for the spellbook's words.)
+export const MILESTONE_SPELLS: Readonly<Partial<Record<SpellId, SpellMilestone>>> = {};
 
 /** The chance a chest holds a spell scroll (one spell not yet known, picked from its own side stream); other chests hold none. */
 export const SCROLL_CHANCE: Readonly<Record<string, number>> = { gold: 0.3, mythic: 0.6 };

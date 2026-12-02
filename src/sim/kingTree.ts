@@ -64,6 +64,12 @@ export const PASSIVES: Readonly<Partial<Record<SchoolId, Passive[]>>> = {
   iron_stag: passives('iron_stag', [['Drillmaster', 'basicCool'], ['Quartermaster', 'basicMana'], ['Oathbound', 'cool'], ['Iron Will', 'ward'], ['Steel Edge', 'harm'], ['Muster', 'start']]),
   ash_empress: passives('ash_empress', [['Kindling', 'basicCool'], ['Bellows', 'basicMana'], ['Wildfire', 'harm'], ['Quick Flame', 'cool'], ['Warm Hearth', 'ward'], ['Banked Coals', 'start']]),
   sun_viper: passives('sun_viper', [['Glint', 'basicCool'], ['Shed Skin', 'basicMana'], ['Noon Light', 'ward'], ['Sidewinder', 'cool'], ['Twin Fangs', 'harm'], ['Dawn Chorus', 'start']]),
+  // (KING-FIRST 5: the other five)
+  frost_witch: passives('frost_witch', [['Sharp Frost', 'basicCool'], ['Meltwater', 'basicMana'], ['Hoarfrost', 'harm'], ['Long Night', 'cool'], ['Winter Coat', 'ward'], ['Cold Hearth', 'start']]),
+  storm_corsair: passives('storm_corsair', [['Quick Fuse', 'basicCool'], ['Trade Wind', 'basicMana'], ['High Voltage', 'harm'], ['Fair Winds', 'cool'], ['Calm Waters', 'ward'], ['Charged Air', 'start']]),
+  rose_duchess: passives('rose_duchess', [['Sharp Thorns', 'basicCool'], ['Nectar', 'basicMana'], ['Bitter Root', 'harm'], ['Quick Bloom', 'cool'], ['Rose Garden', 'ward'], ['Perfume', 'start']]),
+  moon_oracle: passives('moon_oracle', [['Twinkle', 'basicCool'], ['Moonwell', 'basicMana'], ['Starfire', 'harm'], ['Waning Moon', 'cool'], ['Moonlight', 'ward'], ['Night Sky', 'start']]),
+  gilded_necromancer: passives('gilded_necromancer', [['Rattle', 'basicCool'], ['Soul Tithe', 'basicMana'], ['Grave Chill', 'harm'], ['Restless', 'cool'], ['Gilded Bones', 'ward'], ['Old Debts', 'start']]),
 };
 /** Each school's two Key Passives (one of them may be taken). */
 export const KEYS: Readonly<Partial<Record<SchoolId, KeyPassive[]>>> = {
@@ -78,6 +84,26 @@ export const KEYS: Readonly<Partial<Record<SchoolId, KeyPassive[]>>> = {
   sun_viper: [
     { id: 'sun_viper:zenith', name: 'Zenith', text: 'Every third spell you pay for costs no mana', mods: { thirdFree: true } },
     { id: 'sun_viper:serpentSun', name: 'The Serpent Sun', text: 'Your heals and wards are 20% stronger', mods: { ward: 0.2 } },
+  ],
+  frost_witch: [
+    { id: 'frost_witch:footnotes', name: 'Annotated Footnotes', text: 'Every third spell you pay for costs no mana', mods: { thirdFree: true } },
+    { id: 'frost_witch:deepWinter', name: 'Deep Winter', text: 'Your frost strikes 20% harder', mods: { harm: 0.2 } },
+  ],
+  storm_corsair: [
+    { id: 'storm_corsair:luckyCoin', name: 'Lucky Coin', text: 'Every third spell you pay for costs no mana', mods: { thirdFree: true } },
+    { id: 'storm_corsair:maelstrom', name: 'Maelstrom', text: 'Your lightning strikes 20% harder', mods: { harm: 0.2 } },
+  ],
+  rose_duchess: [
+    { id: 'rose_duchess:scheme', name: 'The Long Scheme', text: 'Every third spell you pay for costs no mana', mods: { thirdFree: true } },
+    { id: 'rose_duchess:thornCrown', name: 'Crown of Thorns', text: 'Your thorns and poisons strike 20% harder', mods: { harm: 0.2 } },
+  ],
+  moon_oracle: [
+    { id: 'moon_oracle:dreams', name: 'Written in Dreams', text: 'Every third spell you pay for costs no mana', mods: { thirdFree: true } },
+    { id: 'moon_oracle:fullMoon', name: 'Full Moon', text: 'Your heals and wards are 20% stronger', mods: { ward: 0.2 } },
+  ],
+  gilded_necromancer: [
+    { id: 'gilded_necromancer:toll', name: 'The Toll Collected', text: 'Every third spell you pay for costs no mana', mods: { thirdFree: true } },
+    { id: 'gilded_necromancer:legion', name: 'Gilded Legion', text: 'Your dark magic strikes 20% harder', mods: { harm: 0.2 } },
   ],
 };
 /** What a passive's next rank does, in words. */
