@@ -7,9 +7,11 @@ import { readFileSync } from 'node:fs';
 import {
   BANNER, bannerFrame, bondsLine, cellOf, clampPage, facesRight, flourishMs, frameOf, LINE, markOf, pageCount, pageOf, pageWith, perPage, raiseAll, readyBeat,
   settled, slotsX, stepActor, swipeTo, syncLine, traitLinks, type Actor,
+  dragOffset, dragSettle, moving, glowSpot, gridShape, linkLabels, LINK_KEY, poseBob, poseGlow, poseOf, POSES,
 } from '../src/partyLineRules';
 import { ARMY_MATCH, ARMY_WEAKNESS, matchOf } from '../src/sim/armyWeakness';
 import { ALL_HEROES } from '../src/sim/units';
+import { traitsOf } from '../src/sim/traits';
 
 const run = (a: Actor, ms: number, width = 393, attack = 5): Actor | null => {
   let x: Actor | null = a;
@@ -90,7 +92,8 @@ test('the ready beat: the last place filled, once the line has settled; every we
   const f = frameOf(late, { attack: 10, idle: 4 }, 0);
   assert.equal(f.row, 'attack');
   assert.equal(f.frame, Math.floor(10 * 0.45));
-  assert.equal(run(up[0], LINE.READY_MS + 60)!.phase, 'idle');
+  // (PARTY-LINE 2, the owner's ask: the beat given, the hero holds its class's ready pose rather than going back to its idle)
+  assert.equal(run(up[0], LINE.READY_MS + 60)!.phase, 'poised');
 });
 
 test('a frame of a row longer than the sheet is wide carries on along the next line', () => {
@@ -178,4 +181,78 @@ test('the page: no painted banner, a list that pages, the line on the bar, the s
   assert.match(line, /FrameGate/);
   assert.match(line, /Math\.min\(2, stageRes\(/);
   assert.match(line, /prefers-reduced-motion/);
+});
+
+// --- PARTY-LINE 2 ---
+
+test('each link says why: its trait and how many share it, once a trait, on the middle link of its chain', () => {
+  const labels = linkLabels(['knight', 'paladin', 'cleric']);
+  const holy = labels.find((l) => l.trait === 'holy')!;
+  assert.match(holy.text, /^Holy ×2$/);
+  assert.deepEqual([holy.a, holy.b], ['paladin', 'cleric']);
+  const guardian = labels.find((l) => l.trait === 'guardian')!;
+  assert.equal(guardian.text.endsWith('×2'), true);
+  assert.equal(new Set(labels.map((l) => l.trait)).size, labels.length, 'one label a trait');
+  // (three heroes of a trait: two links, the label on the first of them and the count three)
+  const guards = ALL_HEROES.filter((k) => traitsOf(k).includes('guardian')).slice(0, 3);
+  const three = linkLabels(guards).find((l) => l.trait === 'guardian' && l.text.endsWith('×3'));
+  assert.ok(three);
+  assert.ok(LINK_KEY.length <= 40, 'the key is short enough for 360 wide');
+});
+
+test('the ready beat given, each hero holds its class pose; a hero out breaks the pose', () => {
+  const full = ['knight', 'samurai', 'archer', 'wizard', 'cleric'];
+  const line = syncLine([], full, 5, 393, true);
+  assert.ok(line.every((a) => a.phase === 'poised'), 'a set party opened on stands in its ready poses');
+  assert.equal(moving(line), false, 'poised is a slow loop, not a full-rate one');
+  const up = raiseAll(syncLine([], full.slice(0, 4), 5, 393, true).concat(syncLine([], ['cleric'], 5, 393, true)));
+  const after = run(up[0], LINE.READY_MS + 60)!;
+  assert.equal(after.phase, 'poised');
+  const broken = syncLine(line, full.slice(0, 4), 5, 393, false);
+  assert.ok(broken.filter((a) => a.kind !== 'cleric').every((a) => a.phase === 'idle' || a.phase === 'shift'));
+  // (the pose's frame: the attack row's wind-up, held)
+  const counts = { attack: 10, idle: 4 };
+  const f = frameOf(line[3], counts, 5000, poseOf('wizard').hold);
+  assert.deepEqual(f, { row: 'attack', frame: Math.floor(10 * POSES.caster.hold) });
+  assert.deepEqual(frameOf(line[3], counts, 9000, poseOf('wizard').hold), f, 'held, whatever the time');
+});
+
+test('the poses by class: a mage charges, a healer raises light, an archer nocks, the rest ready their weapons', () => {
+  assert.equal(poseOf('wizard').glow, 'charge');
+  assert.equal(poseOf('cleric').glow, 'holy');
+  assert.equal(poseOf('archer').glow, 'nock');
+  assert.equal(poseOf('knight').glow, 'glint');
+  assert.equal(poseOf('samurai').glow, 'glint');
+  assert.equal(poseOf('no-such-hero').glow, 'glint');
+  for (const p of Object.values(POSES)) {
+    assert.ok(p.hold > 0 && p.hold < 1);
+    const s = glowSpot(p);
+    assert.ok(s.y > 0 && s.y < 1.3);
+  }
+  assert.ok(glowSpot(POSES.support).y > 1, 'holy light over the head');
+  // (a loop: the breath and the light move; with reduced motion both stand still)
+  assert.ok(new Set(Array.from({ length: 40 }, (_, i) => poseBob(i * 150))).size > 1);
+  assert.equal(poseBob(1234, true), 0);
+  const glows = Array.from({ length: 40 }, (_, i) => poseGlow(POSES.caster, i * 90));
+  assert.ok(Math.max(...glows) - Math.min(...glows) > 0.3 && glows.every((g) => g >= 0 && g <= 1));
+  assert.equal(poseGlow(POSES.caster, 1, true), poseGlow(POSES.caster, 999, true));
+  assert.equal(poseGlow(POSES.front, 500, true), 0, 'no glint flashes with reduced motion');
+});
+
+test('the grid: three or four across, as many rows as fit; the strip follows a finger and settles on a page', () => {
+  assert.deepEqual(gridShape(363, 330), { cols: 4, rows: 3 });
+  assert.deepEqual(gridShape(330, 200), { cols: 4, rows: 2 });
+  assert.equal(gridShape(240, 100).cols, 3, 'never fewer than three across');
+  assert.equal(gridShape(800, 100).cols, 4, 'never more than four');
+  assert.equal(gridShape(300, 40).rows, 1);
+  // (following the finger, with a give past the ends)
+  assert.equal(dragOffset(1, -50, 3, 360), -410);
+  assert.equal(dragOffset(0, 50, 3, 360), 15);
+  assert.equal(dragOffset(2, -50, 3, 360), -720 - 15);
+  // (letting go: past a fifth, or a flick, turns the page; less springs back)
+  assert.equal(dragSettle(0, -100, 400, 3, 360), 1);
+  assert.equal(dragSettle(1, 100, 400, 3, 360), 0);
+  assert.equal(dragSettle(1, -40, 600, 3, 360), 1, 'too short and slow: springs back');
+  assert.equal(dragSettle(1, -40, 50, 3, 360), 2, 'a flick turns it');
+  assert.equal(dragSettle(2, -200, 300, 3, 360), 2, 'no page past the last');
 });

@@ -5,14 +5,13 @@
 // or takes it out; a hold opens the hero's card. The page's ground is the army ahead's land (its painting once painted, else its own
 // layers, blurred and darkened). A draft is kept until Start or Done, which saves it through `setParty`; Back throws it away. The rules of
 // a party are in `src/sim/meta.ts`; the line's and the list's in `partyLineRules.ts`.
-// (HEROES-FILTER: the Satchel and the Plan, the March orders, are off this page: they are in the pack, a drawer pulled out from the right
-// edge, `partyPack.ts`; the page keeps one line of what is packed.)
+// (PARTY-LINE 2, docs/notes/party-line-2.md: the Satchel and the Plan, the pack's drawer, are gone from this page and from the game: a run
+// carries the best remedies owned, `satchelFor`, and marches on the default orders, `defaultPicks`.)
 
 import { facedNow } from './armyMatchView';
 import { armyTags, pickedFor, RESIST_WORDS, WEAK_WORDS } from './armyWeaknessRules';
 import { mythicFits, MYTHIC_LIMIT_WORDS } from './sim/mythicRules';
 import { glyphWord, plateButton } from './paintedButton';
-import { PartyPack } from './partyPack';
 import { rosterRows, viewRows, CARD_CLASS_NAMES, type RosterView } from './heroFilterRules';
 import { retired } from './sim/legacy';
 import { heroRank, partySlots, saveMeta, setParty, type Meta } from './sim/meta';
@@ -34,7 +33,10 @@ import { classSigil } from './classSigil';
 import { landArt } from './render/paintedArt';
 import { menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { PartyLine } from './partyLine';
-import { bondsLine, clampPage, markOf, pageCount, pageOf, pageWith, perPage, swipeTo } from './partyLineRules';
+import { bondsLine, clampPage, dragOffset, dragSettle, gridShape, LINK_KEY, markOf, pageCount, pageOf, pageWith, traitLinks } from './partyLineRules';
+import { classOf } from './sim/armyWeakness';
+import { stars } from './menuHeroes';
+import { takenRank } from './sim/meta';
 
 import { partyWear, repairAllCost } from './sim/wear';
 import { stallRepairAll } from './sim/stall';
@@ -52,8 +54,9 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 
 /** How long a press holds before it opens the hero's details instead of toggling it. */
 const LONG_PRESS_MS = 450;
-/** A row of the list, with the gap under it (CSS px: `.plRow` in partyLine.css). */
-const ROW_H = 46;
+/** A tile of the grid at its least (CSS px, with its gap: `.plTile` in partyLine.css); the tiles stretch to fill the room. */
+const TILE_W = 78;
+const TILE_H = 88;
 
 /** The role filter's chips: every hero, or one job in a party (short words, so the five fit at 360 wide). */
 const ROLE_CHIPS: readonly { id: PartyRole | 'all'; word: string }[] = [
@@ -76,7 +79,9 @@ export class Party {
   private search = '';
   private role: PartyRole | 'all' = 'all';
   private page = 0;
-  private per = 6;
+  private per = 8;
+  /** PARTY-LINE 2: the hero last tapped, whose detail the hint line gives. */
+  private detail: string | null = null;
   private held = false;
   /** A swipe turned the page: the click that ends it does nothing. */
   private swiped = false;
@@ -85,10 +90,6 @@ export class Party {
   /** A quest battle's party (batch 2 of the quests): its required cast, locked in, its title and rule, and where the picks go (they are
    *  the battle's own: the saved party is not changed). Null for the ordinary party screen. */
   private quest: { cast: readonly string[]; title: string; rule: string; fits: (kind: string) => boolean; then: (picked: string[]) => void } | null = null;
-  /** UI-STANDARD: the March orders (an army's start, once any order is open): their line, and what opens them with the picks so far. */
-  private orders: { line: () => string; open: (party: readonly string[], redraw: () => void) => void } | null = null;
-  /** HEROES-FILTER: the pack, the drawer that holds the Satchel and the Plan. */
-  private pack: PartyPack;
   /** PARTY-LINE: the party standing on the bar. */
   private line = new PartyLine();
   private ground = '';
@@ -97,9 +98,6 @@ export class Party {
     private meta: Meta,
     private onBack: () => void,
   ) {
-    this.pack = new PartyPack(meta);
-    $('party').append(this.pack.tab);
-    $('plExtras').append(this.pack.line);
     $('party').insertBefore(this.line.root, $('party').querySelector(':scope > footer'));
     $('ptNoResults').append(plateButton({ label: 'Clear', icon: 'g-cross', cls: 'rosClear', onClick: () => this.clearFilters() }));
     $('ptBack').addEventListener('click', () => this.close(this.onBack));
@@ -113,8 +111,8 @@ export class Party {
     });
     $('ptSheet').addEventListener('click', (e) => e.target === $('ptSheet') && this.closeSheet());
     $('ptBonds').addEventListener('click', () => this.openBonds());
-    $('plPrev').addEventListener('click', () => this.turn(this.page - 1));
-    $('plNext').addEventListener('click', () => this.turn(this.page + 1));
+    $('plPrev').addEventListener('click', () => this.turn(this.page - 1, true));
+    $('plNext').addEventListener('click', () => this.turn(this.page + 1, true));
     for (const c of ROLE_CHIPS) {
       const b = el('button', 'plRole', c.word);
       b.type = 'button';
@@ -127,7 +125,7 @@ export class Party {
       });
       $('plRoles').append(b);
     }
-    this.swipe($('ptGrid'));
+    this.drag($('ptGrid'));
     // (the list's page size follows the room it has)
     window.addEventListener('resize', () => !$('party').hidden && this.draw());
   }
@@ -140,9 +138,8 @@ export class Party {
     document.getElementById('party')?.classList.remove('questParty');
     this.picked = [...this.meta.party];
     this.note = '';
+    this.detail = null;
     this.onDone = then;
-    this.orders = null;
-    this.pack.reset();
     this.search = '';
     this.role = 'all';
     this.page = 0;
@@ -162,19 +159,6 @@ export class Party {
     this.picked = [...cast, ...this.meta.party.filter((k) => !cast.includes(k) && fits(k))].slice(0, this.slots);
     iconText($('ptGo'), '⚔ To the quest');
     this.draw(true);
-  }
-
-  /** UI-STANDARD: give the March orders for this start (`null` takes them away). Set after `open`, which clears them. They are the pack's
-   *  Plan (HEROES-FILTER): its tab names them and opens them in the standard menu. */
-  setOrders(o: { line: () => string; open: (party: readonly string[], redraw: () => void) => void } | null): void {
-    this.orders = o;
-    this.drawOrders();
-  }
-
-  /** The Plan of the pack: the orders set, unless this is a quest battle (which has none). */
-  private drawOrders(): void {
-    const o = this.orders;
-    this.pack.setPlan(o && !this.quest ? { line: o.line, open: (redraw) => o.open([...this.picked], redraw) } : null);
   }
 
   /** The army ahead: the army marched on; else, on the company's own page, the army the lists look to (`facedNow`). A quest or the
@@ -219,7 +203,6 @@ export class Party {
   private close(then?: () => void): void {
     this.closeSheet();
     document.getElementById('ptBondsCard')?.dispatchEvent(new Event('omclose'));
-    this.pack.close(true);
     this.line.stop();
     $('party').hidden = true;
     then?.();
@@ -239,6 +222,7 @@ export class Party {
     const q = this.quest;
     // (ARMY-WEAKNESS: the army ahead is preferred, `ARMY_SCORE`; the hint names the heroes picked for it)
     const faced = q ? undefined : this.army ?? facedNow(this.meta);
+    this.detail = null;
     this.picked = q
       ? [...q.cast, ...suggestParty(this.meta.unlocked.filter((k) => !q.cast.includes(k) && q.fits(k)), this.slots - q.cast.length, (k) => kindPower(this.meta, k))]
       : suggestParty(this.meta.unlocked.filter((k) => !retired(this.meta, k)), this.slots, (k) => kindPower(this.meta, k), faced);
@@ -298,41 +282,85 @@ export class Party {
     card.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
-  /** The list turns a page at a pull left or right (`swipeTo`). */
-  private swipe(box: HTMLElement): void {
+  /** PARTY-LINE 2: the grid's strip of pages follows a finger sideways and settles on a page (`dragOffset`, `dragSettle`); the arrows and
+   *  the dots turn it too. Nothing scrolls up or down. */
+  private drag(box: HTMLElement): void {
     let x = 0;
     let y = 0;
+    let at = 0;
     let down = false;
+    let sideways = false;
+    const track = () => box.querySelector<HTMLElement>('.plTrack');
+    const end = (e: PointerEvent) => {
+      if (!down) return;
+      down = false;
+      if (!sideways) return;
+      const dx = e.clientX - x;
+      const n = pageCount(this.shown().length, this.per);
+      this.swiped = true;
+      this.turn(dragSettle(this.page, dx, performance.now() - at, n, track()?.clientWidth ?? box.clientWidth), true);
+    };
     box.addEventListener('pointerdown', (e) => {
       down = true;
+      sideways = false;
       this.swiped = false;
       x = e.clientX;
       y = e.clientY;
+      at = performance.now();
     });
-    box.addEventListener('pointerup', (e) => {
+    box.addEventListener('pointermove', (e) => {
       if (!down) return;
-      down = false;
-      const n = pageCount(this.shown().length, this.per);
-      const to = swipeTo(e.clientX - x, e.clientY - y, this.page, n);
-      if (to !== this.page) {
-        this.swiped = true;
-        this.turn(to);
-      }
+      const dx = e.clientX - x;
+      if (!sideways && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - y)) sideways = true;
+      if (!sideways) return;
+      const t = track();
+      if (!t) return;
+      t.style.transition = 'none';
+      t.style.transform = `translateX(${dragOffset(this.page, dx, pageCount(this.shown().length, this.per), t.clientWidth)}px)`;
     });
-    box.addEventListener('pointercancel', () => (down = false));
+    box.addEventListener('pointerup', end);
+    box.addEventListener('pointerleave', end);
+    box.addEventListener('pointercancel', end);
   }
 
-  private turn(page: number): void {
+  /** Turn to a page: the strip slides there (at once with reduced motion), and the dots and arrows follow. */
+  private turn(page: number, slide = false): void {
     const to = clampPage(page, this.shown().length, this.per);
-    if (to === this.page) return;
     this.page = to;
-    this.draw();
+    this.placeTrack(slide);
+    this.drawPager();
   }
 
-  /** A row's tap: the hero in or out (not after a hold, which opened its card, nor after a swipe, which turned the page). */
+  private placeTrack(slide: boolean): void {
+    const t = $('ptGrid').querySelector<HTMLElement>('.plTrack');
+    if (!t) return;
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    t.style.transition = slide && !calm ? 'transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none';
+    t.style.transform = `translateX(${-this.page * t.clientWidth}px)`;
+  }
+
+  private drawPager(): void {
+    const pages = pageCount(this.shown().length, this.per);
+    const dots = $('plDots');
+    dots.replaceChildren();
+    for (let i = 0; i < pages; i++) {
+      const d = el('button', `plDot${i === this.page ? ' on' : ''}`);
+      d.type = 'button';
+      d.setAttribute('aria-label', `Page ${i + 1} of ${pages}`);
+      d.addEventListener('click', () => this.turn(i, true));
+      dots.append(d);
+    }
+    $<HTMLButtonElement>('plPrev').disabled = this.page <= 0;
+    $<HTMLButtonElement>('plNext').disabled = this.page >= pages - 1;
+    $('plPager').classList.toggle('one', pages < 2);
+  }
+
+  /** A tile's tap: the hero in or out, and its detail in the hint line (not after a hold, which opened its card, nor after a drag, which
+   *  turned the page). */
   private tapped(kind: string): void {
     if (this.held) return void (this.held = false);
     if (this.swiped) return void (this.swiped = false);
+    this.detail = kind;
     this.toggle(kind);
   }
 
@@ -448,27 +476,31 @@ export class Party {
     match.append(part('Weak to', 'weak', t.weak, WEAK_WORDS), part('Resists', 'resist', t.resist, RESIST_WORDS));
   }
 
-  /** One hero's row: face, name, class, level, power, its mark against the army ahead, and whether it is in. */
-  private row(kind: string): HTMLButtonElement {
+  /** One hero's tile (PARTY-LINE 2: compact): its face, rank stars, level and class sigil, its mark against the army ahead, and whether it
+   *  is in. Its name, class and power are the hint line's when it is tapped (`detailLine`); a hold opens its card. */
+  private tile(kind: string): HTMLButtonElement {
     const m = this.meta;
     const on = this.picked.includes(kind);
     const locked = !!this.quest?.cast.includes(kind);
     const mark = markOf(this.army, kind);
-    const r = el('button', `plRow${on ? ' on' : ''}${locked ? ' quest' : ''}${retired(m, kind) ? ' resting' : ''}`);
+    const r = el('button', `plTile${on ? ' on' : ''}${locked ? ' quest' : ''}${retired(m, kind) ? ' resting' : ''}${this.detail === kind ? ' seen' : ''}`);
     r.type = 'button';
     r.dataset.kind = kind;
     r.setAttribute('role', 'listitem');
     r.setAttribute('aria-pressed', String(on));
     r.setAttribute('aria-label', `${heroName(kind)}${on ? ', in the party' : ''}: tap to ${on ? 'take out' : 'add'}, hold for the hero's card`);
     const face = el('span', 'plFace');
-    face.append(portrait(lookSheet(kind, heroRank(m, kind), 1), 34));
-    const words = el('span', 'plWho');
-    const cls = CLASS_OF[kind];
-    words.append(el('b', '', heroName(kind)), el('small', '', retired(m, kind) ? 'In the Hall of Legends' : cls ? CARD_CLASS_NAMES[cls] : ROLE_NAMES[roleOf(kind)]));
-    r.append(face, words, levelBadge(progressOf(xpOf(m, kind)).level), el('span', 'plPow', powerText(kindPower(m, kind))));
-    const arrow = el('span', `plMark${mark ? ` ${mark}` : ''}`, mark === 'weak' ? '▲' : mark === 'resist' ? '▼' : '');
-    if (mark) arrow.title = mark === 'weak' ? 'The army ahead is weak to this hero' : 'The army ahead resists this hero';
-    r.append(arrow);
+    face.append(portrait(lookSheet(kind, heroRank(m, kind), 1), 44));
+    const foot = el('span', 'plTileFoot');
+    const c = classOf(kind);
+    if (c) foot.append(classSigil(c, 14));
+    foot.append(levelBadge(progressOf(xpOf(m, kind)).level));
+    r.append(face, iconEl('span', 'plStars', stars(takenRank(m, kind))), foot);
+    if (mark) {
+      const arrow = el('span', `plMark ${mark}`, mark === 'weak' ? '▲' : '▼');
+      arrow.title = mark === 'weak' ? 'The army ahead is weak to this hero' : 'The army ahead resists this hero';
+      r.append(arrow);
+    }
     const tick = el('span', 'plTick');
     if (locked) tick.innerHTML = PADLOCK;
     else tick.textContent = on ? '◆' : '';
@@ -478,6 +510,15 @@ export class Party {
     return r;
   }
 
+  /** The tapped hero's detail for the hint line: "Vuk · Fighter · Power 3,383 · ▲ the army is weak to them". */
+  private detailLine(kind: string): string {
+    const cls = CLASS_OF[kind];
+    const mark = markOf(this.army, kind);
+    const parts = [heroName(kind), retired(this.meta, kind) ? 'In the Hall of Legends' : cls ? CARD_CLASS_NAMES[cls] : ROLE_NAMES[roleOf(kind)], `Power ${powerText(kindPower(this.meta, kind))}`];
+    if (mark) parts.push(mark === 'weak' ? '▲ the army is weak to them' : '▼ the army resists them');
+    return parts.join(' · ');
+  }
+
   private draw(fresh = false): void {
     const slots = this.slots;
     const full = this.picked.length === slots;
@@ -485,39 +526,39 @@ export class Party {
     this.drawHead();
     for (const b of $('plRoles').children) (b as HTMLElement).classList.toggle('on', (b as HTMLElement).dataset.role === this.role);
 
-    // the list: the page that fits, never a scroll
+    // the grid: three or four across, as many rows as fit, a page at a time on a strip that slides sideways; never a scroll
     const grid = $('ptGrid');
     const kinds = this.shown();
-    this.per = perPage(grid.clientHeight - 8, ROW_H);
-    // (opening on a saved party, the list opens where its first hero is, so a full five is seen chosen)
+    const shape = gridShape(grid.clientWidth - 8, grid.clientHeight - 8, TILE_W, TILE_H);
+    this.per = shape.cols * shape.rows;
+    // (opening on a saved party, the grid opens where its first hero is, so a full five is seen chosen)
     if (fresh && this.picked.length) this.page = pageWith(kinds, this.picked[0], this.per);
     this.page = clampPage(this.page, kinds.length, this.per);
-    grid.replaceChildren(...pageOf(kinds, this.page, this.per).map((k) => this.row(k)));
+    const track = el('div', 'plTrack');
+    const pages = pageCount(kinds.length, this.per);
+    for (let i = 0; i < pages; i++) {
+      const page = el('div', 'plPage');
+      page.style.gridTemplateColumns = `repeat(${shape.cols}, minmax(0, 1fr))`;
+      page.style.gridTemplateRows = `repeat(${shape.rows}, minmax(0, 1fr))`;
+      page.append(...pageOf(kinds, i, this.per).map((k) => this.tile(k)));
+      track.append(page);
+    }
+    grid.replaceChildren(track);
+    this.placeTrack(false);
     $('ptNoResults').hidden = !!kinds.length;
     grid.hidden = !kinds.length;
-    const pages = pageCount(kinds.length, this.per);
-    const dots = $('plDots');
-    dots.replaceChildren();
-    for (let i = 0; i < pages; i++) {
-      const d = el('button', `plDot${i === this.page ? ' on' : ''}`);
-      d.type = 'button';
-      d.setAttribute('aria-label', `Page ${i + 1} of ${pages}`);
-      d.addEventListener('click', () => this.turn(i));
-      dots.append(d);
-    }
-    $<HTMLButtonElement>('plPrev').disabled = this.page <= 0;
-    $<HTMLButtonElement>('plNext').disabled = this.page >= pages - 1;
-    $('plPager').classList.toggle('one', pages < 2);
+    this.drawPager();
 
     // the bonds in one line, the hint, the foot
     const counts = countTraits(this.picked);
     $('ptBondCount').textContent = bondsLine(counts);
     const hint = $('ptHint');
-    hint.textContent = this.note || (this.quest ? `${this.quest.title} · ${this.quest.rule}` : full ? 'Tap a hero to take them out · hold for their card' : 'Tap a hero to add them · hold for their card');
+    hint.textContent = this.note || (this.detail ? this.detailLine(this.detail) : this.quest ? `${this.quest.title} · ${this.quest.rule}` : full ? 'Tap a hero to take them out · hold for their card' : 'Tap a hero to add them · hold for their card');
     hint.classList.toggle('full', !!this.note);
-    $('ptStatus').textContent = full ? `${slots} of ${slots} ready` : `${slots - this.picked.length} more ${slots - this.picked.length === 1 ? 'hero' : 'heroes'} needed`;
+    // (the key to the line's links, once any is drawn: PARTY-LINE 2)
+    const key = traitLinks(this.picked).length ? ` · ${LINK_KEY}` : '';
+    $('ptStatus').textContent = (full ? `${slots} of ${slots} ready` : `${slots - this.picked.length} more ${slots - this.picked.length === 1 ? 'hero' : 'heroes'} needed`) + key;
     this.drawWear();
-    this.drawOrders();
     $('plExtras').hidden = [...$('plExtras').children].every((c) => (c as HTMLElement).hidden);
     $<HTMLButtonElement>('ptGo').disabled = !full;
 
