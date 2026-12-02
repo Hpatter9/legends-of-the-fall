@@ -2,7 +2,7 @@ import { lecternLine } from './sim/lectern';
 import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
 import { pickKing } from './kingPick';
 import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
-import { DAILY_XP, gainKingXp, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
+import { DAILY_XP, gainKingXp, kingLevel, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
 import { modeShown, namesHiddenMode } from './sim/hiddenModes';
 import { rulerOf, setKingsHere } from './rulerRules';
 import { OWNED_CHANGED } from './iapView';
@@ -212,6 +212,10 @@ import { COMBO_NAME, comboById, comboOf, noteCombos } from './sim/combos';
 import { UnitSprite } from './render/unitView';
 import { flyUp, recyclePuff, summonBurst } from './render/uiFx';
 import { reducedMotion, reviveLine } from './reviveView';
+import { KingField } from './render/kingField';
+import { showKingMoment } from './kingMoment';
+import { levelMoment } from './kingMomentRules';
+import { kingShown } from './kingFieldRules';
 import { heartFades, heartFull, heartRows, heartsLabel, HEART_FADE_MS } from './heartRowsRules';
 import { reviveIn, REVIVE_MS } from './sim/lives';
 import { Fx, loadFx } from './render/fx';
@@ -385,6 +389,8 @@ class Game {
   });
   private goatAt = { t: -1e9, top: 0 };
   private fx = new Fx(this.sprites);
+  // (KING-FIRST 8: the king on a dais behind the heroes' rows, looks only: `render/kingField.ts`)
+  private kingField = new KingField();
   /** LIVING-FIELDS: the life of the battlefield (creatures, decals, falls, light, smoke and dust: `render/boardLife.ts`; looks only). */
   private life = new BoardLife(this.boardView, this.fx);
   private ghost = new Sprite();
@@ -501,7 +507,7 @@ class Game {
     const fonts = Promise.all(['900 16px "Cinzel Decorative"', '700 16px "Alegreya Sans"', '16px "Press Start 2P"'].map((f) => document.fonts.load(f))).catch(() => {});
     await Promise.all([loadSheets(), loadBoardArt(), loadFx(), Promise.race([fonts, new Promise((ok) => setTimeout(ok, 2500))])]);
     this.world.sortableChildren = true;
-    this.boardView.keep.push(this.fx.dimLayer, this.fx.root, this.weather.lights);
+    this.boardView.keep.push(this.fx.dimLayer, this.fx.root, this.weather.lights, this.kingField.root);
     // (FIXES-4: the effects lay their tile marks on the tiles' own ground, under the fighters)
     this.fx.groundAt = (u, v) => this.boardView.groundAt(u, v);
     this.fx.groundRow = (d) => this.boardView.groundRow(d);
@@ -995,6 +1001,8 @@ class Game {
     toolHook('__toolkit', toolkit);
     // (BLENDER-FX: the king's spells' own cast, for `tools/blender-fx/shots.mjs` to stage each spell in a real fight; the game never calls it from here)
     toolHook('__castSpell', castSpell);
+    // (KING-FIRST 8: a level-up moment on demand, for `tools/king-first/shots8.mjs`; the game shows it only after a wave)
+    toolHook('__kingMoment', (from: number, to: number) => showKingMoment(levelMoment(from, to), settings().ruler));
     // (BLENDER-FX: what the effect atlases hold now, for the memory measure: `tools/blender-fx/memory.mjs`)
     toolHook('__bfxMem', bfxMem);
     // (RUN-GEAR: bringing a run's finds home, for `tools/run-gear/shots.mjs` to stage a result card's Found row)
@@ -1974,6 +1982,8 @@ class Game {
     }
     // (WAVE-DELAY: a gap of half a second or more since the last frame is kept for the Diagnostics page: `diag.ts`)
     diagFrame(b.phase);
+    // (KING-FIRST 8: the king behind the rows, through the deploy and the fight; not in a duel or on the march)
+    this.guard('the king on the field', () => this.kingField.frame(dt, b, settings().ruler, kingShown({ phase: b.phase, duel: !!b.duel, stand: this.standOn, home: this.homeUp, marching: this.chain.active, on: settings().kingField !== false }), reducedMotion()));
     // (PAUSE-TIPS: paused, nothing of the fight moves: no tick, no effect, no show, no camera; the picture is only drawn again. A fight
     // that is somehow over under the card lets the pause go)
     if (this.paused) {
@@ -2071,6 +2081,7 @@ class Game {
         tallyNemesis(this.nemTally, events, b.units, b.t);
         this.ultsFired.push(...ultsIn(events, b.units));
         this.guard('the effects', () => this.fx.show(b, events));
+        this.kingField.events(events);
         this.noteHeat(b, events);
         for (const e of events) if (e.kind === 'boom') this.boardView.removeBarrel(e.u, e.v);
         // (LIVING-FIELDS: a trap sprung or changed: its tile is painted again, and what stood on it goes if it is spent)
@@ -5178,8 +5189,10 @@ class Game {
       // (KING-FIRST 2: the king's XP: the wave, the king's casts in it, a first clear, the Daily's and the Trial's lumps; a rise is told)
       const kingXp = waveXp({ won, tier: army ? tierOfRun(run) : 0, boss: isBossRun(run), auto: !!this.auto, casts: (b.log ?? []).filter((x) => x.kind === 'spell').length, firstClear: !!this.pay?.firstClear })
         + (this.dailyPay?.chest ? DAILY_XP : 0) + (trialPay ? trialPay.tiers.length * TRIAL_TIER_XP : 0);
+      // (KING-FIRST 8: a rise is the king's moment, a plate in the ruler's face over the result, in place of a line)
+      const toldBefore = Math.max(1, this.meta.king?.told ?? 1);
       gainKingXp(this.meta, kingXp);
-      toastLines(tellKing(this.meta));
+      if (tellKing(this.meta).length) showKingMoment(levelMoment(toldBefore, kingLevel(this.meta)), settings().ruler);
       // (KING-FIRST 4: a king won by this clear is told)
       toastLines(settleKings(this.meta, settings().ruler).map((id) => {
         const r = rulerOf(id);
