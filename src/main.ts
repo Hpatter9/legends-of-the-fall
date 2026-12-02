@@ -4676,7 +4676,7 @@ class Game {
     });
     heroes.forEach((u, i) => {
       const flair = mergeFlairOf(u.def);
-      this.fx.mergeFlair(u.id, flair, flairDelay(i), () => play(flair.cue));
+      this.fx.mergeFlair(u.tag!, flair, flairDelay(i), () => play(flair.cue));
     });
     for (const id of this.evolved) {
       const card = $('bench').querySelector<HTMLElement>(`[data-id="${id}"]`);
