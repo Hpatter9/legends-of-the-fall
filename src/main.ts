@@ -2078,7 +2078,7 @@ class Game {
         tallyNemesis(this.nemTally, events, b.units, b.t);
         this.ultsFired.push(...ultsIn(events, b.units));
         this.guard('the effects', () => this.fx.show(b, events));
-        this.kingField.events(events);
+        this.kingField.events(events, b);
         this.noteHeat(b, events);
         for (const e of events) if (e.kind === 'boom') this.boardView.removeBarrel(e.u, e.v);
         // (LIVING-FIELDS: a trap sprung or changed: its tile is painted again, and what stood on it goes if it is spent)
@@ -2189,6 +2189,8 @@ class Game {
       this.camFreedAt = performance.now();
     }
     if (b.phase === 'fight' && !this.intro && !this.destinationReveal) this.phaseBoss ? this.pushOnPhase() : (this.follow(), this.leanIn(dt));
+    // (COMBAT-KING: a lost wave: the camera comes down to the king on its knees, framed in the room the loss card leaves above the bench)
+    if (b.phase === 'lost' && this.kingField.root.visible) this.kneelShot();
     // (ULT-EPIC: the camera leans in on the hero through an ultimate's opening, and the follow takes it back to the view it held as it fires;
     // a camera the player has moved is left alone)
     const uf = b.phase === 'fight' && !this.manualCam ? this.ultm.focus : null;
@@ -2508,6 +2510,19 @@ class Game {
     this.tx = this.held.cx;
     this.ty = this.held.cy;
     this.tzoom = this.held.zoom;
+  }
+
+  /** COMBAT-KING: the camera's aim for a lost wave: the king's feet just above the bench (the loss card holds the screen's middle), the king
+   *  across the middle, at the zoom the fight ended on. Looks only. */
+  private kneelShot(): void {
+    const top = this.app.canvas.getBoundingClientRect().top;
+    const target = $('panel').getBoundingClientRect().top - top - 16;
+    const k = this.scale * this.zoom;
+    const feet = this.kingField.feet();
+    this.held = null;
+    this.tx = feet.x;
+    // (place() sets the screen's room middle on (cx, cy): the feet at `target` on the screen)
+    this.ty = feet.y + (this.safe.y + this.safe.h / 2 - target) / k;
   }
 
   /** BATTLE-POLISH: a tick's blows and ultimates warm the fighters in them, for the follow. */
