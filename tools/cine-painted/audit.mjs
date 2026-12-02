@@ -2,7 +2,7 @@
 // paintings each of its panels and speakers needs, painted or missing. Prints the tables of docs/notes/cine-painted.md:
 //   node tools/cine-painted/audit.mjs [--json]
 import * as esbuild from 'esbuild';
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync } from 'node:fs';
 const out = 'out/cine-audit.cjs';
 await esbuild.build({ entryPoints: ['tools/cine-painted/audit-entry.ts'], outfile: out, bundle: true, platform: 'node', format: 'cjs', logLevel: 'warning', loader: { '.png': 'empty', '.webp': 'empty' } });
 const { rows, names } = await import(`../../${out}`).then((m) => m.default ?? m);
@@ -19,7 +19,8 @@ const painted = (key) => {
   if (k === 'duchess') return true;
   if (k === 'eidolon') return true;
   if (k === 'foe') return existsSync(`src/art/cine/foe-${id}.webp`);
-  return false; // the king (`src/art/cine/ruler-<id>.webp`, one for each of the ten rulers)
+  // (the king: whichever ruler the player has, so all ten must be painted, `src/art/cine/ruler-<id>.webp`)
+  return readdirSync('src/art/cine').filter((f) => f.startsWith('ruler-')).length >= 10;
 };
 const seen = rows.filter((r) => !r.calamity && !HIDDEN.has(r.moment));
 if (process.argv.includes('--json')) {

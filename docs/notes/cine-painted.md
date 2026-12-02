@@ -464,3 +464,21 @@ Looked at and left: the camp's overlook already backs every highlands film (the 
 castle courtyard (`castle-remake/courtyard.webp`) is a layout, not a painting; the tavern, the Spell study, the Dark Council, the
 altar's and the rift's sanctuaries and the crown terraces have no film set in them (the Unwritten Library is a crystal hall of
 endless shelves, not the study; the vengeance and War's end films are at the war camp, not the Council's table).
+
+## CINE-WIRE: the paintings are in
+
+The 55 paintings of `cine-painted-art-prompts.md` landed (the owner's PR #725, `art-source/cine/`) and are wired: each converted to WebP
+at quality 85 at its own 1024 x 1536 (`src/art/cine/`, 24 MB in all; the lands and the Last Keep's panel full paintings, the foes and
+rulers cutouts with their alpha kept), imported in `render/paintedArt.ts` (`LANDS`, `FOES`, `RULERS`, and the Last Keep in `PLACES`), so
+the build bundles each as a file and lists it in the service worker (all 55 are in `sw.js`), and credited in CREDITS.md. Their rows in
+`docs/art-needed.md` moved to Done.
+
+- **Every one of the 340 films a player can meet now plays painted** (`node tools/cine-painted/audit.mjs`: no land, foe or ruler
+  without a painting; `test/cine-painted.test.ts` reads the files and holds it at 340, and keeps the old 296 as the rule's check). No
+  film waits. The stand-ins stay only for a figure added later without its painting, which would play pixel until it has one.
+- **The opening opens on the Last Keep's title panel**: a shot can now name a painted place for itself alone (`Shot.place`; `landAt`
+  asks the shot's own place first), and the opening's first shot is set at `lastKeep`; the rest of the opening is on the highlands.
+- **The ruler** is the player's own (`RULERS[settings().ruler]`), so the opening and the first loss show whichever of the ten is chosen.
+- Contact sheet at 393 x 852, every beat, as the game chooses: `docs/samples/cine-painted/wired-393.png` (the pilot's two films, the
+  opening, the first loss and the Orc Warband's first clear; all painted). The "phone working hard" notice in a few frames is the
+  cool-mode toast fired by the headless browser's software drawing, not part of the films.

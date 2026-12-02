@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.653.0',
+    date: '2026-12-02',
+    title: 'Every story scene painted',
+    notes: ['All 340 story scenes now play fully painted: every land, every army\'s warlords and bosses, every ruler, and the Last Keep itself.'],
+  },
+  {
     version: '0.652.0',
     date: '2026-12-02',
     title: 'Spells by hand, and the kings\' quests',
