@@ -1,39 +1,28 @@
-"""KING-FIRST 8: every ruler's head, for the camp's king badge and the King page's plate: the head and crown of each ruler's first idle frame,
-found from the frame's own pixels (the figure's top, and the middle of what is opaque in the first fifth of it), a square a little under a
-third of the figure's height, scaled up pixel for pixel to 128 and kept to a palette of 256 colours (alpha kept), so the ten are small in
-game.js. A plain stand-in until each ruler's painted face lands (docs/notes/king-first-art-prompts.md).
+"""KING-FIRST 8 (the owner's fix: "The king face doesn't show up well in either place on the menu. It's too far to the side and
+semi-unreadable"): every ruler's face for the camp's king badge and the King page's plate, cut from the ruler's painting
+(`src/art/cine/ruler-<id>.webp`, the painted motion comics' full figure): a square centred on the face (each found by eye, `FACES`), the face
+filling most of it with the crown's top, scaled down to 160 pixels and kept as a small webp (a few KB each in game.js).
 
-    python3 tools/king-first/ruler_heads.py     writes src/art/rulers/<id>-head.png
+    python3 tools/king-first/ruler_heads.py     writes src/art/rulers/<id>-head.webp
 """
 import os
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-RULERS = ['iron_stag', 'ash_empress', 'sun_viper', 'frost_witch', 'rose_duchess', 'storm_corsair', 'gilded_necromancer', 'moon_oracle',
-          'ember_sovereign', 'starlit_empress']
-for rid in RULERS:
-    img = Image.open(os.path.join(ROOT, 'src/art/rulers', f'{rid}.png')).convert('RGBA')
-    w, h = img.width // 4, img.height // 8
-    cell = img.crop((0, 0, w, h))
-    a = cell.getchannel('A').point(lambda x: 255 if x > 20 else 0)
-    x0, top, x1, bottom = a.getbbox()
-    tall = bottom - top
-    side = round(tall * 0.3)
-    # (the head's middle: the widest run of opaque columns across the figure's shoulders, a fifth to a third of the way down, where a staff
-    # or a fan held high is only a thin shaft beside the body; then the head's top, the first row opaque in that run's middle third)
-    band = a.crop((0, top + tall // 5, w, top + tall // 3))
-    filled = [any(band.getpixel((x, y)) for y in range(band.height)) for x in range(w)]
-    runs, s0 = [], None
-    for x, f in enumerate(filled + [False]):
-        if f and s0 is None: s0 = x
-        if not f and s0 is not None: runs.append((s0, x)); s0 = None
-    r0, r1 = max(runs, key=lambda r: r[1] - r[0])
-    cx = (r0 + r1) // 2
-    mid = a.crop((cx - (r1 - r0) // 6, 0, cx + (r1 - r0) // 6 + 1, h))
-    head_top = mid.getbbox()[1]
-    left = max(0, min(w - side, cx - side // 2))
-    up = max(0, head_top - round(side * 0.06))
-    head = cell.crop((left, up, left + side, up + side)).resize((128, 128), Image.NEAREST)
-    head = head.quantize(256, method=Image.Quantize.FASTOCTREE)
-    head.save(os.path.join(ROOT, 'src/art/rulers', f'{rid}-head.png'), optimize=True)
-    print(rid, side, os.path.getsize(os.path.join(ROOT, 'src/art/rulers', f'{rid}-head.png')))
+# (each face's middle in its 1024 x 1536 painting, and the square's side round it)
+SIDE = 190
+FACES = {
+    'iron_stag': (537, 160), 'ash_empress': (542, 187), 'sun_viper': (537, 200), 'frost_witch': (567, 159), 'rose_duchess': (511, 168),
+    'storm_corsair': (560, 172), 'gilded_necromancer': (554, 146), 'moon_oracle': (576, 219), 'ember_sovereign': (548, 179),
+    'starlit_empress': (612, 212),
+}
+for rid, (x, y) in FACES.items():
+    img = Image.open(os.path.join(ROOT, 'src/art/cine', f'ruler-{rid}.webp')).convert('RGBA')
+    half = SIDE // 2
+    face = img.crop((x - half, y - half, x + half, y + half)).resize((160, 160), Image.LANCZOS)
+    # (the painting's own dark ground behind the figure: a plain dark backdrop where it is clear, so nothing of the frame shows through)
+    back = Image.new('RGBA', face.size, (18, 13, 8, 255))
+    back.alpha_composite(face)
+    out = os.path.join(ROOT, 'src/art/rulers', f'{rid}-head.webp')
+    back.convert('RGB').save(out, 'WEBP', quality=86, method=6)
+    print(rid, os.path.getsize(out))
