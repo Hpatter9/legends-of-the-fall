@@ -21,8 +21,8 @@ points (and the three slots and the old marks' refund) is phase 3; until then th
   | The Daily's first clear of a date | 50 |
   | Each Weekly Trial reward tier reached | 40 |
 
-  A lost wave pays nothing. The Last Stand and the Calamity pay by their waves through the same settle where they use it; neither has a lump of
-  its own yet.
+  A lost wave pays nothing. Quest battles and the Calamity's maps settle through the same code, so their waves pay too; the Last Stand has
+  its own settle and pays nothing yet (left for the tree's phase).
 - **Skill points** (`kingPoints`): level - 1, plus one for each army cleared on Normal (the design's Renown): 38 at most today.
 - **Told once** (`tellKing`): "King level 5 · a skill point earned", as the standard toast (so in the run's recap's news too). "Earned", not
   "to spend": the tree comes in phase 3.
