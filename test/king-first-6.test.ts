@@ -17,8 +17,9 @@ function arena(): Battle {
   b.units = [];
   addUnit(b, 'knight', 3, 9);
   addUnit(b, 'cleric', 4, 9);
-  for (const u of [1, 3, 5]) {
-    const f = addUnit(b, 'skeleton', u, 3);
+  // (three foes in the heroes' faces: engaged, so a Meteor is worth casting on them)
+  for (const u of [2, 3, 4]) {
+    const f = addUnit(b, 'skeleton', u, 8);
     f.side = 'foe';
     f.hp = f.maxHp = 1e6;
   }
