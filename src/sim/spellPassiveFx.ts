@@ -30,7 +30,7 @@ export interface CastCtx {
 
 /** Each passive's numbers, by its key (`spell:n`). */
 export const PV = {
-  chargeBack: 2, holdBash: 1.5, fearMs: 5000, fear: 0.65, rallyToMe: 1.6, lastStand: 1.1, lastStandEach: 0.2, rolling: 1.4, rollingMs: 4000, ringMs: 4000, hedgePow: 40, formationEach: 0.1,
+  chargeBack: 2, holdBash: 1.5, march: 1.6, fearMs: 5000, fear: 0.65, rallyToMe: 1.6, lastStand: 1.1, lastStandEach: 0.2, rolling: 1.4, rollingMs: 4000, ringMs: 4000, hedgePow: 40, formationEach: 0.1,
   formationMax: 0.5, reflexMs: 6000, rearguard: 0.75, fissure: 1.6, crackMs: 6000, aftershock: 0.5, upheaval: 1, statueMs: 3000, flowMs: 6000,
   burdenMs: 4000, windMs: 3000, defyMs: 4000, emberLeapMs: 3000, searing: 1.5, kindled: 1.3, ringHeal: 0.05, cauterise: 0.2, cauterMs: 6000,
   gift: 0.7, split: 0.45, molten: 0.6, crater: 6000, boulder: 0.7, boulderMs: 8000, driftMs: 3000, smokeMs: 3000, followMs: 6000, followPow: 20,
@@ -248,7 +248,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       for (let i = 0; i < 4; i++) later(b, { at: b.t + i * 2000, what: 'cry', pow: 15 });
       return true;
     case 'pikeWall:1':
-      for (let i = 0; i < 4; i++) later(b, { at: b.t + i * 1000, what: 'pikes', u, v: v + FORWARD * i, pow: PIKE_POWER * pot });
+      for (let i = 0; i < 4; i++) later(b, { at: b.t + i * 1000, what: 'pikes', u, v: v + FORWARD * i, pow: PIKE_POWER * PV.march * pot });
       return true;
     case 'pikeWall:2': {
       const tiles: At[] = [];
