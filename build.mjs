@@ -135,7 +135,8 @@ for (const f of readdirSync('src/art/crown-terrace').filter((f) => f.endsWith('.
   UI_FILES.push(`ui/crown-terrace/${f}`);
 }
 mkdirSync(`${out}/ui`, { recursive: true });
-for (const f of readdirSync('src/art/ui').filter((f) => f.endsWith('.png') && !f.startsWith('tab-'))) {
+// (ART-WIRE-SMALL: and the few painted pieces kept as .webp there, the tutorial's pointing hand: ui/coach-hand.webp)
+for (const f of readdirSync('src/art/ui').filter((f) => /\.(png|webp)$/.test(f) && !f.startsWith('tab-'))) {
   copyFileSync(`src/art/ui/${f}`, `${out}/ui/${f}`);
   UI_FILES.push(`ui/${f}`);
 }

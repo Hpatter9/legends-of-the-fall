@@ -82,6 +82,8 @@ import { lookOf } from '../sim/spellSounds';
 import { AREA_PAINT, SNARE, type AreaPaint, AURA_ALPHA, AURA_ALPHA_OF, AURA_MOTES, DIRGE_TINT, HANG_MULT, MOVE_PAINT, RIPOSTE, SONG_REACH, SONG_SHEET, SPIKES_SHEET, TRAVEL_MS, type StandState } from './movePaints';
 import { SLASH_HOP_MS, type WallKind } from '../sim/toolkit';
 import { loadSpellArt, spellFrames } from './spellArt';
+import { loadWiredStrips, wiredFrames } from './wiredStrips';
+import { GROUND_FIRE, GUARDIAN, groundFireFrame, guardianFrame } from './wiredStripRules';
 import { bfxFrames, bfxGlows, loadBlenderFx, warmBfx } from './blenderFxArt';
 import { hitSpark, mouthRun, MOUTH_RUN, streamSpot, lineLight, ULT_LINE, tailShare, blinkCut, swingClip, deathClip, GUN, shotClip, SHOT_ORB_SIZE, ARC_STRAND, strandLay, type HitKind, BFX_FADE_MS, BFX_FLY_FROM, BFX_FLY_MS, BFX_GLOW_ALPHA, BFX_LINE_GLOW, BFX_GLOW_SCALE, BFX_SCALE, BFX_WALL_SPELL, SPELL_LAY, SPELL_STANDS, ULT_BFX, ZONE_BFX, bfxAlpha, bfxCentre, BEAT_OWN, ultPlace, ultSpots, ultLinked, ultLinkClip, ULT_LASTS, lineRun, ULT_EXTRA, ULT_EXTRA_AT, touchDelay, ULT_LINK_MS, beatBfx, beatLine, BEAT_LINE, type BeatClip, ultBfx, type UltStageName, bfxBox, bfxBudget, bfxClip, bfxFrame, bfxLife, groundBfx, spellBfx, standPhase, type SpellPartName } from './blenderFxRules';
 import { boostedScale, burstPart, epicEvent, KIT, ultScale, ULT_EPIC } from '../ultEpicRules';
@@ -141,6 +143,8 @@ export async function loadFx(): Promise<void> {
   void loadBlenderFx();
   // (ULT-SHOW: the showcases' painted poses and props, behind the game too)
   void loadShowArt();
+  // (ART-WIRE-SMALL: the owner's ground fire and Ilyra's guardian, behind the game too)
+  void loadWiredStrips();
   // (the hero kits' terrain: a rampart's ruined walls, a statue's stone, a keg's barrel; the pack's own props, as the board draws them)
   const tex = async (url: string) => Texture.from(await loadImage(url));
   kitArt = { walls: await Promise.all(TERRAIN_URLS.walls.map(tex)), barrel: await tex(TERRAIN_URLS.barrel) };
@@ -1047,6 +1051,10 @@ export class Fx {
           // its shot's or cast's (a healer's hand or staff, the Gunslinger's muzzle); from its feet where it has neither, as before)
           if (far) beatLine(...this.ultFrom(caster), x, y).forEach(([px, py], i) => this.bfxBeat(ultLinkClip(kind), el, px, py, { delay: i * BEAT_LINE.LAG }));
           this.bfxUlt(kind, 'strike', x, y, undefined, size >= 1 ? 1 : 0.7, far ? ULT_LINK_MS : 0, tileOf.get(`${x},${y}`));
+          // (ART-WIRE-SMALL: Death Denied's guardian of light catches each friend it holds, as its light arrives)
+          const friend = kind === 'ilyra' && size >= 1 ? tileOf.get(`${x},${y}`) : undefined;
+          const held = friend && this.sprites.get(friend.id);
+          if (held) this.guardianOver(held, far ? ULT_LINK_MS : 0);
         }
       } else if (at.length && size >= 1) {
         // (the blow itself is one great strike, four tiles and more across, at the middle of what it struck: it covers them all, where a
@@ -2634,6 +2642,62 @@ export class Fx {
     return true;
   }
 
+  /** ART-WIRE-SMALL: the painted low fire (`GROUND_FIRE`) burning on the tile (u, v) whose middle is (x, y), on that tile's ground (so
+   *  it sorts with the fighters by depth, under one standing in it), in over 150 ms and out over 300 ms. False before the strip has loaded. */
+  private groundFire(u: number, v: number, x: number, y: number, live: () => boolean): boolean {
+    const frames = wiredFrames('groundFire');
+    if (!frames.length) return false;
+    const sp = new Sprite(frames[0]);
+    sp.anchor.set(0.5, GROUND_FIRE.anchorY);
+    sp.scale.set(GROUND_FIRE.scale);
+    sp.position.set(x, y);
+    sp.alpha = 0;
+    this.groundOf(u, v).addChild(sp);
+    let t = 0;
+    let gone = false;
+    this.items.push({
+      view: sp,
+      step: (dt) => {
+        t += dt;
+        sp.texture = frames[groundFireFrame(t, this.reduced)];
+        if (!gone && t > 200 && !live()) gone = true;
+        if (gone) {
+          sp.alpha = Math.max(0, sp.alpha - dt / 300);
+          return sp.alpha > 0;
+        }
+        sp.alpha = towards(sp.alpha, 1, dt);
+        return true;
+      },
+    });
+    return true;
+  }
+
+  /** ART-WIRE-SMALL: Ilyra's guardian of light (`GUARDIAN`) over a friend Death Denied holds: it comes down behind them, spreads its wings
+   *  to catch them and fades, drawn in the fighter's own layer under the body, so the friend is seen in front of it. */
+  private guardianOver(sp: UnitSprite, delay = 0): void {
+    const frames = wiredFrames('guardian');
+    if (!frames.length) return;
+    const g = new Sprite(frames[0]);
+    const k = sp.root.scale.x || 1;
+    g.anchor.set(0.5, GUARDIAN.anchorY);
+    g.scale.set(GUARDIAN.scale / k);
+    g.alpha = 0;
+    sp.underLayer().addChild(g);
+    let t = -delay;
+    this.items.push({
+      view: g,
+      step: (dt) => {
+        t += dt;
+        if (t < 0) return true;
+        const f = guardianFrame(t, this.reduced);
+        if (f < 0) return false;
+        g.texture = frames[f];
+        g.alpha = GUARDIAN.alpha;
+        return true;
+      },
+    });
+  }
+
   /** A painted wall tile at its foot (x, y): it rises, stands (a gentle loop) while `live` holds, then breaks down to nothing, all in
    *  the one sprite, so nothing blinks between the parts. A wall with no rise (the wind) comes in over 200 ms, and with no break
    *  fades out. */
@@ -2822,6 +2886,8 @@ export class Fx {
     const stand = king ? spellBfx(BFX_WALL_SPELL[kind] ?? 'firewall', 'stand') : undefined;
     if (stand && BFX_WALL_SPELL[kind] && this.bfxStand(stand, this.groundOf(u, v), x, y, live, { phase: standPhase(u, v, bfxClip(stand)?.n ?? 1), dim, rise: true })) return;
     if (king && this.paintWall(king, x, y + 2, live, dim)) return;
+    // (ART-WIRE-SMALL: a fire wall burns low on its tile's ground, the owner's painted loop, so a fighter standing in it is seen)
+    if (kind === 'fire' && this.groundFire(u, v, x, y, live)) return;
     if (look.paint && this.paintWall(look.paint, x, y + 2, live, dim)) return;
     this.lookOnce(look, x, y - 8, 1.6);
     if (look.prop && kitArt) {

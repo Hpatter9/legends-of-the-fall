@@ -28,7 +28,7 @@ import LIFE from '../art/living-fields/life.json';
 /** The painted creatures (`art-source/land-identity/life.png`, cut by `tools/living-fields/import-art.py life`): each kind's eight frames,
  *  four at rest and four fleeing. Empty until the sheet is painted: birds are the road's own pecking birds, a butterfly, a firefly and a
  *  fish are drawn here, and a rabbit or a frog is not shown at all. */
-const cells = LIFE as Record<string, [number, number, number, number, number, number]>;
+const cells = LIFE as unknown as Record<string, [number, number, number, number, number, number]>;
 let lifeSheet: Texture | null = null;
 export async function loadLifeArt(): Promise<void> {
   if (!Object.keys(cells).length || lifeSheet) return;

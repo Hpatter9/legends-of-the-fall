@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.659.0',
+    date: '2026-12-02',
+    title: 'More painted art',
+    notes: ['Newly painted: the tutorial\'s hand, the trait summons, burning ground, Ilyra\'s guardian and the Nemesis icons.', 'Also painted: Sort and Filter, the stone golem, and the battlefields\' traps, creatures and set pieces.'],
+  },
+  {
     version: '0.658.0',
     date: '2026-12-02',
     title: 'The band check for story scenes',

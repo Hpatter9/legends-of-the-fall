@@ -1,5 +1,5 @@
 /* FIRST-STEPS (docs/notes/first-steps.md): the guided first run's coach marks. The page dimmed but for the holes (`#coach svg`), a brass ring
-   on the one thing to do, the pointing hand (a stand-in: prompt FS1 in docs/notes/first-steps-art-prompts.md), and the small standard card
+   on the one thing to do, the pointing hand (the owner's painted gauntlet, prompt FS1: src/art/ui/coach-hand.webp), and the small standard card
    laid beside it (`firstSteps.ts` places it). The coach's own veil is see-through and lets taps through: `firstSteps.ts` decides which
    taps reach the page. */
 
@@ -13,19 +13,16 @@
 }
 @keyframes coRing { 50% { box-shadow: 0 0 0 2px #2a2112, 0 0 26px 8px rgba(242, 220, 159, 0.95), inset 0 0 16px rgba(242, 220, 159, 0.5); } }
 
-/* (the hand, a stand-in: a brass pointer drawn in CSS until the painted one lands. It points down at the lit thing, its tip on the spot) */
+/* (the hand: the painted gauntlet, pointing down at the lit thing, its fingertip (the picture's bottom centre) on the spot) */
 #coach .coHand {
-  position: absolute; width: 34px; height: 46px; margin: -46px 0 0 -17px;
-  background:
-    radial-gradient(circle at 50% 28%, #fff6d8 0 5px, transparent 6px),
-    linear-gradient(#f6e3a6, #b88a3a);
-  clip-path: polygon(50% 100%, 0 52%, 28% 52%, 28% 0, 72% 0, 72% 52%, 100% 52%);
+  position: absolute; width: 46px; height: 46px; margin: -46px 0 0 -23px;
+  background: url(ui/coach-hand.webp) center bottom / contain no-repeat;
   filter: drop-shadow(0 0 2px #1d160b) drop-shadow(0 3px 4px #000c);
   animation: coBob 1s ease-in-out infinite;
 }
 @keyframes coBob { 50% { transform: translateY(-8px); } }
 /* (a drag: the hand goes from the lit thing to where it is to be dropped, and again) */
-#coach .coHand.drag { margin: -8px 0 0 -17px; transform: rotate(180deg); animation: coDrag 1.8s ease-in-out infinite; }
+#coach .coHand.drag { margin: -8px 0 0 -23px; transform: rotate(180deg); animation: coDrag 1.8s ease-in-out infinite; }
 @keyframes coDrag {
   0%, 12% { transform: translate(0, 0) rotate(180deg); opacity: 0; }
   20% { opacity: 1; }
@@ -33,7 +30,7 @@
   100% { transform: translate(var(--dx, 0), var(--dy, 0)) rotate(180deg); opacity: 0; }
 }
 /* (a thing at the very top of the screen: the hand under it, pointing up) */
-#coach .coHand.up { margin: 0 0 0 -17px; transform: rotate(180deg); animation: coBobUp 1s ease-in-out infinite; }
+#coach .coHand.up { margin: 0 0 0 -23px; transform: rotate(180deg); animation: coBobUp 1s ease-in-out infinite; }
 @keyframes coBobUp { 50% { transform: rotate(180deg) translateY(-8px); } }
 #coach.still .coRing, #coach.still .coHand { animation: none; }
 #coach.still .coHand.up { transform: rotate(180deg); }

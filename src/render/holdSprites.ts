@@ -15,6 +15,8 @@ import * as OGRES from './assaultOgresAtlas';
 import * as INFERNAL from './assaultInfernalAtlas';
 import * as YOKAI from './assaultYokaiAtlas';
 import * as GOLEMS from './assaultGolemsAtlas';
+import landsUrl from '../art/land-identity/lands.webp';
+import { LAND_PIECES } from './landPiecesData';
 
 type Cell = { r: [number, number, number, number]; foot: [number, number]; fp: [number, number] };
 const ATLAS: Record<Hold, Record<string, Cell>> = { orc: ORC.SPRITES, undead: UNDEAD.SPRITES, beasts: BEASTS.SPRITES, wildwood: WILDWOOD.SPRITES, labyrinth: LABYRINTH.SPRITES, ogres: OGRES.SPRITES, infernal: INFERNAL.SPRITES, yokai: YOKAI.SPRITES, golems: GOLEMS.SPRITES };
@@ -26,13 +28,23 @@ const made = new Map<string, Texture>();
 /** Whether a hold's pieces are loaded. */
 export const holdSpritesReady = (hold: Hold): boolean => sheets.has(hold);
 
-/** Load a hold's pieces (once). False if the file cannot be had: the land goes without its set pieces. */
+/** ART-WIRE-SMALL: the lands' own set pieces (LAND-IDENTITY sheet 3: cacti and palms, hedgerows, haystacks, torii, columns...), one
+ *  atlas for every land, named on a rim as `land:<name>` (`LAND_PIECES`); bundled, so it plays offline. */
+export const LAND_PREFIX = 'land:';
+let lands: Texture | null = null;
+let landsLoading: Promise<void> | null = null;
+const loadLands = (): Promise<void> =>
+  (landsLoading ??= loadImage(landsUrl)
+    .then((img) => void (lands = Texture.from(img)))
+    .catch(() => undefined));
+
+/** Load a hold's pieces (once), and the lands' own. False if the hold's file cannot be had: the land goes without its set pieces. */
 export function loadHoldSprites(hold: Hold): Promise<boolean> {
-  if (sheets.has(hold)) return Promise.resolve(true);
+  if (sheets.has(hold) && lands) return Promise.resolve(true);
   let p = loading.get(hold);
   if (!p) {
-    p = loadImage(`assault/${hold}/sprites.webp`)
-      .then((img) => {
+    p = Promise.all([loadImage(`assault/${hold}/sprites.webp`), loadLands()])
+      .then(([img]) => {
         sheets.set(hold, Texture.from(img));
         return true;
       })
@@ -44,6 +56,13 @@ export function loadHoldSprites(hold: Hold): Promise<boolean> {
 
 /** A piece's texture and where its foot lies on it (as an anchor), or null if the hold has no such piece or is not loaded. */
 export function holdPiece(hold: Hold, name: string): { tex: Texture; ax: number; ay: number } | null {
+  if (name.startsWith(LAND_PREFIX)) {
+    const piece = LAND_PIECES[name.slice(LAND_PREFIX.length)];
+    if (!lands || !piece) return null;
+    let tex = made.get(name);
+    if (!tex) made.set(name, (tex = new Texture({ source: lands.source, frame: new Rectangle(...piece.r) })));
+    return { tex, ax: piece.foot[0] / piece.r[2], ay: piece.foot[1] / piece.r[3] };
+  }
   const sheet = sheets.get(hold);
   const cell = ATLAS[hold][name];
   if (!sheet || !cell) return null;
