@@ -34,7 +34,7 @@ export interface PanelFig {
 }
 
 export interface Panel {
-  /** The land the panel is painted in (an `Area`). */
+  /** The ground the panel is painted on: a land (an `Area`), or `place:<id>`, a painted place the film is set in (`PAINTED_PLACES`). */
   land: string;
   layout: Layout;
   figs: PanelFig[];
@@ -60,8 +60,13 @@ export function figKeyOf(m: CastMember, c: Cast | undefined, look: number = m.lo
   return `foe:${kind}`;
 }
 
-/** The land at a shot: its own, else the last one set before it (as the old player's `lookAt`). */
+/** CINE-BACKDROPS: the painted places a film can be set in (`Scene.place`), each a painting the game already has (`paintedArt.ts`): the
+ *  Summoning Sanctum (the Eidolon chains' prologues) and the throne hall (the court's films). */
+export const PAINTED_PLACES: readonly string[] = ['sanctum', 'throneHall'];
+
+/** The ground at a shot: the film's painted place, else the shot's land, else the last one set before it (as the old player's `lookAt`). */
 export function landAt(scene: Scene, shot: number): string {
+  if (scene.place && PAINTED_PLACES.includes(scene.place)) return `place:${scene.place}`;
   for (let i = shot; i >= 0; i--) if (scene.shots[i]?.look) return scene.shots[i].look!;
   return 'highlands';
 }

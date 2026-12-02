@@ -141,15 +141,15 @@ export const ROYALNEW_BATTLES: readonly QuestBattle[] = [
     rules: { race: 110 },
     waves: [{ foes: ['demonLord', 'hellDemon', 'hellImp', 'hellImp', 'hellDemon'], boss: 'final' }],
     before: () =>
-      story('usurperHall', 'The Usurper at the Door', 'ruins', { crown: CROWN(), kenji: hero('samurai', 236), usurper: foe('demonLord', 420, 1.4, { name: 'The Usurper', hidden: true }) }, [
+      ({ ...story('usurperHall', 'The Usurper at the Door', 'ruins', { crown: CROWN(), kenji: hero('samurai', 236), usurper: foe('demonLord', 420, 1.4, { name: 'The Usurper', hidden: true }) }, [
         { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), fx: ['darken'], caption: 'The great hall, before the doors are barred', lines: [say('crown', 'He is wearing my second crown. It does not fit. He has wedged it on with a candlestick.')] },
         { cam: close('kenji'), ...shoot('close', 'kenji', 'pushIn'), lines: [say('kenji', 'The doors close at the hour. I do not intend to be on the wrong side of them.')] },
         { cam: wide(420, 205), ...shoot('low', 'usurper', 'pushIn', 'smash'), acts: [{ who: 'usurper', enter: 420, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Usurper', 'Who Wore the Crown for an Afternoon'), lines: [say('usurper', 'Kneel to the *crown*. It is very heavy. I have decided it is mine.', 'shout')] },
-      ]),
+      ]), place: 'throneHall' }),
     after: () =>
-      story('usurperHallAfter', 'The Usurper at the Door', 'ruins', { kenji: hero('samurai', 260) }, [
+      ({ ...story('usurperHallAfter', 'The Usurper at the Door', 'ruins', { kenji: hero('samurai', 260) }, [
         { cam: close('kenji'), ...shoot('close', 'kenji', 'pushIn'), lines: [say('kenji', 'The crown rolled under the table. I have returned it with the candlestick still attached.')] },
         { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), rays: true, hold: 1.4, lines: [tell('The doors swing wide. The court comes in. Somebody has remembered the music.')] },
-      ]),
+      ]), place: 'throneHall' }),
   },
 ];

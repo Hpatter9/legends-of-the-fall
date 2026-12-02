@@ -3,10 +3,12 @@
 // its first boss) and to every film a player can meet.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SCENES, SCENE_ORDER } from '../src/sim/sceneScripts';
+import { SCENES, SCENE_ORDER, type Scene } from '../src/sim/sceneScripts';
+import { CHAINS } from '../src/sim/eidolonChainData';
+import { questBattleById } from '../src/sim/questBattles';
 import { direct } from '../src/sim/cineDirector';
 import { castOf } from '../src/sim/sceneRules';
-import { figKeyOf, figuresOf, kenAt, kenOf, panelKey, panelOf, PAINTED_SCENES, playsPainted, speakerKey } from '../src/render/paintedRules';
+import { figKeyOf, figuresOf, kenAt, kenOf, panelKey, panelOf, PAINTED_PLACES, PAINTED_SCENES, playsPainted, speakerKey } from '../src/render/paintedRules';
 
 const players = { party: ['knight', 'archer', 'cleric'], lead: 'knight' };
 
@@ -117,4 +119,38 @@ test('today 296 of the 340 films a player can meet play painted', () => {
   });
   assert.equal(met.length, 340);
   assert.equal(painted.length, 296);
+});
+
+/* ------------------------------------------------------------ CINE-BACKDROPS: a film set in a painted place */
+
+test('a film set in a painted place shows that painting behind every panel; the pixel player keeps the land', () => {
+  const placed: Scene[] = [];
+  for (const c of CHAINS) if (c.prologue) placed.push(c.prologue);
+  for (const id of ['theAppeal', 'usurperHall']) {
+    const qb = questBattleById(id)!;
+    placed.push(qb.before!(['knight']), qb.after!(['knight']));
+  }
+  assert.equal(placed.length, 10);
+  for (const s of placed) {
+    assert.ok(s.place && PAINTED_PLACES.includes(s.place), `${s.id} names a painted place`);
+    const d = direct(s);
+    const cast = castOf(d, players);
+    d.shots.forEach((sh, i) => {
+      for (let b = 0; b <= (sh.lines?.length ?? 0); b++) assert.equal(panelOf(d, i, b, cast).land, `place:${s.place}`, `${s.id} shot ${i}`);
+    });
+    // (the land under it stays for the pixel player)
+    assert.ok(s.shots[0].look, `${s.id} keeps its land`);
+  }
+  assert.deepEqual([...new Set(placed.slice(0, 6).map((s) => s.place))], ['sanctum']);
+  assert.deepEqual([...new Set(placed.slice(6).map((s) => s.place))], ['throneHall']);
+  // (today: the six prologues and the two films after a court fight play painted, so show their place; the two before wait for their foes)
+  const showing = placed.filter((s) => {
+    const d = direct(s);
+    return playsPainted(d, castOf(d, players), today);
+  });
+  assert.equal(showing.length, 8);
+  // (a film with no place, or one not painted, is on its land)
+  const bond = direct(SCENES['bond:knight|peasant:1']);
+  assert.equal(panelOf(bond, 0, 0, castOf(bond, players)).land, 'plains');
+  assert.equal(panelOf({ ...bond, place: 'nowhere' }, 0, 0, castOf(bond, players)).land, 'plains');
 });

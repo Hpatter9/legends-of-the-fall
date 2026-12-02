@@ -113,6 +113,7 @@ const HEARTH_BELOW: Scene = {
   title: 'The Hearth Below',
   blurb: "The Summoner tells of the first kings' hound.",
   moment: { kind: 'eidolon', chain: 'askel' },
+  place: 'sanctum',
   music: 'solemn',
   cast: hearers(),
   shots: [
@@ -180,6 +181,7 @@ const UNDER_THE_MERE: Scene = {
   title: 'Under the Mere',
   blurb: 'A frost-bitten hunter tells why the pack ran south.',
   moment: { kind: 'eidolon', chain: 'nivra' },
+  place: 'sanctum',
   music: 'solemn',
   cast: { hunter: HUNTER, ...hearers() },
   shots: [
@@ -239,6 +241,7 @@ const THE_LATE_DAWN: Scene = {
   title: 'The Late Dawn',
   blurb: 'Gwen Tallow brings word that the dawn is coming late.',
   moment: { kind: 'eidolon', chain: 'aurelan' },
+  place: 'sanctum',
   music: 'solemn',
   cast: { gwen: GWEN, ...hearers() },
   shots: [
@@ -296,6 +299,7 @@ const THE_DRY_STORM: Scene = {
   title: 'The Dry Storm',
   blurb: 'A royal courier brings word that the storm will not break.',
   moment: { kind: 'eidolon', chain: 'voltara' },
+  place: 'sanctum',
   music: 'solemn',
   cast: { crown: CROWN, ...hearers() },
   shots: [
@@ -349,6 +353,7 @@ const A_GOAT_OF_CONSEQUENCE: Scene = {
   title: 'A Goat of Consequence',
   blurb: 'Duchess shows the keep a stone that knocks back.',
   moment: { kind: 'eidolon', chain: 'gorm' },
+  place: 'sanctum',
   music: 'solemn',
   cast: { duchess: { role: 'duchess', x: 190, facing: 'left', hidden: true, name: 'Duchess' }, ...hearers() },
   shots: [
@@ -404,6 +409,7 @@ const THE_GUESTS_THINGS: Scene = {
   title: "The Guest's Things",
   blurb: 'A voice in the rift carries a message from a very large guest.',
   moment: { kind: 'eidolon', chain: 'vaelkhar' },
+  place: 'sanctum',
   music: 'solemn',
   cast: { voice: RIFT_VOICE, ...hearers() },
   shots: [
