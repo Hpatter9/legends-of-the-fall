@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadMeta, saveMeta, startedMeta } from '../src/sim/meta';
 import { openChest, peekChest, sumLoot } from '../src/sim/armyStars';
-import { grantSpells, MILESTONE_SPELLS, rollScroll, sourceMet, spellLock, TOWER_SPELLS } from '../src/sim/spellSources';
+import { grantSpells, KINGS_OWN, MILESTONE_SPELLS, rollScroll, sourceMet, spellLock, TOWER_ROW, TOWER_SPELLS } from '../src/sim/spellSources';
+import { SCHOOLS, STARTING_SCHOOLS } from '../src/sim/schools';
 import { SPELL_IDS, STARTER_SPELLS, type SpellId } from '../src/sim/spells';
 
 const store = () => {
@@ -11,42 +12,46 @@ const store = () => {
 };
 const clear = (m: ReturnType<typeof startedMeta>, army: string) => (m.armies[army] = { best: 1, won: 1, clears: 1, stars: {} });
 
-test('every spell past the starting three comes from the Mage Tower or a milestone, never both', () => {
+// (KING-FIRST 1, docs/notes/king-first-1.md: the owner-approved King First design. The three starting schools' ten each unlock a row at a time
+// with the Mage Tower's seven levels; their first two are their king's own; the other schools' spells keep their old levels; Meteor Shower,
+// Earthquake and Bulwark left the milestones for their schools' rows. These tests were changed to match.)
+test('every spell past the starting three comes from the Mage Tower, a milestone or its king, and from one only', () => {
   for (const id of SPELL_IDS) {
     if (STARTER_SPELLS.includes(id)) continue;
-    const tower = TOWER_SPELLS[id] !== undefined;
-    const milestone = MILESTONE_SPELLS[id] !== undefined;
-    assert.ok(tower !== milestone, id);
+    const sources = [TOWER_SPELLS[id] !== undefined, MILESTONE_SPELLS[id] !== undefined, KINGS_OWN.has(id)].filter(Boolean).length;
+    assert.equal(sources, 1, id);
   }
-  // (the tower teaches three of the first spells a level, over its four levels, and since KING-SPELLS batch 4 the schools' fourteen new
-  // spells too: four, four, four and two more)
-  for (const [lvl, n] of [[1, 7], [2, 7], [3, 7], [4, 5]] as const) assert.equal(Object.values(TOWER_SPELLS).filter((x) => x === lvl).length, n, `level ${lvl}`);
+  // (a starting school's row by place: none for the first two, then the tower's levels 1, 1, 2, 3, 4, 5, 6 and 7)
+  for (const k of STARTING_SCHOOLS)
+    SCHOOLS[k].spells.forEach((id, i) => {
+      // (the starting three are still known to every save until the King page, phase 3: Heal is Sun's Ward, Meteor Fire's third)
+      if (!STARTER_SPELLS.includes(id)) assert.equal(KINGS_OWN.has(id) ? 0 : TOWER_SPELLS[id], TOWER_ROW[i], `${k} ${id}`);
+    });
+  assert.deepEqual([...TOWER_ROW], [0, 0, 1, 1, 2, 3, 4, 5, 6, 7]);
+  for (const [lvl, n] of [[1, 8], [2, 9], [3, 8], [4, 6], [5, 3], [6, 3], [7, 3]] as const) assert.equal(Object.values(TOWER_SPELLS).filter((x) => x === lvl).length, n, `level ${lvl}`);
 });
 
-test('the Mage Tower teaches its spells as it rises, and only once', () => {
+test('the Mage Tower teaches its spells as it rises, and only once; a king\'s own first two are never taught by it', () => {
   const m = startedMeta(1);
   assert.deepEqual(grantSpells(m), []);
   m.castle.mageTower = 1;
-  assert.deepEqual(grantSpells(m).sort(), ['cleanse', 'gale', 'icewall', 'shield', 'smite', 'snare', 'venom']);
+  assert.deepEqual(grantSpells(m).sort(), ['cinders', 'gale', 'icewall', 'rally', 'snare', 'spearThrow', 'venom', 'viperStrike']);
   assert.deepEqual(grantSpells(m), [], 'once');
-  m.castle.mageTower = 3;
-  assert.deepEqual(grantSpells(m).sort(), ['blink', 'bonewall', 'chain', 'drain', 'firewall', 'foresight', 'frost', 'hex', 'lance', 'mirage', 'poison', 'shatter', 'sunbeam', 'thunderclap']);
-  assert.equal(sourceMet(m, 'rally'), false);
+  m.castle.mageTower = 7;
+  const all = grantSpells(m);
+  for (const id of ['dawn', 'unbroken', 'starfall', 'quake', 'bulwark'] as SpellId[]) assert.ok(all.includes(id), id);
+  for (const id of KINGS_OWN) assert.equal(m.spellbook.owned.includes(id), false, id);
+  assert.equal(sourceMet(m, 'shieldBash'), false);
 });
 
-test('the grand spells are earned by their milestones', () => {
+test('the grand spells left of the milestones are earned by them', () => {
   const m = startedMeta(2);
   clear(m, 'undead');
   assert.deepEqual(grantSpells(m), ['resurrect']);
   clear(m, 'golems');
   clear(m, 'beasts');
-  assert.deepEqual(grantSpells(m).sort(), ['quake', 'wolves']);
-  m.stand = 14;
-  assert.deepEqual(grantSpells(m), []);
-  assert.deepEqual(spellLock(m, 'bulwark')?.now, 14);
-  m.stand = 15;
-  assert.deepEqual(grantSpells(m), ['bulwark']);
-  assert.equal(spellLock(m, 'bulwark'), null);
+  assert.deepEqual(grantSpells(m).sort(), ['wolves']);
+  assert.deepEqual(Object.keys(MILESTONE_SPELLS).sort(), ['deepfreeze', 'resurrect', 'wolves']);
 });
 
 test('a save loads with the spells it bought before, and learns what it has already earned', () => {
@@ -56,16 +61,17 @@ test('a save loads with the spells it bought before, and learns what it has alre
   m.castle.mageTower = 2;
   saveMeta(m, s);
   const back = loadMeta(1, s);
-  for (const id of ['starfall', 'shield', 'hex'] as SpellId[]) assert.ok(back.spellbook.owned.includes(id), id);
-  assert.equal(back.spellbook.owned.includes('rally'), false);
+  for (const id of ['starfall', 'rally', 'hex', 'warcry'] as SpellId[]) assert.ok(back.spellbook.owned.includes(id), id);
+  assert.equal(back.spellbook.owned.includes('pikeWall'), false);
 });
 
 test('the spellbook says where an unknown spell comes from', () => {
   const m = startedMeta(4);
-  assert.match(spellLock(m, 'rally')!.line, /Mage Tower at level 4/);
+  assert.match(spellLock(m, 'unbroken')!.line, /Mage Tower at level 7/);
   assert.match(spellLock(m, 'resurrect')!.line, /clear the Undead Legion/);
+  assert.match(spellLock(m, 'ember')!.line, /Known from the start to the Fire king/);
   assert.equal(spellLock(m, 'heal'), null);
-  assert.ok(spellLock(m, 'shield')!.rank < spellLock(m, 'resurrect')!.rank, 'the tower first');
+  assert.ok(spellLock(m, 'rally')!.rank < spellLock(m, 'resurrect')!.rank, 'the tower first');
 });
 
 test('a gold chest may hold a scroll of a spell not known; it is the same each time and teaches the spell when opened', () => {

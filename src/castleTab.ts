@@ -1,5 +1,5 @@
 // Presentation shared by the Castle tab's hall and building ledger. Castle rules remain in sim/castle.
-import { BUILDING_IDS, ROOM_BUILDING_IDS, buildMs, chapelBuilt, clockText, siteLevel, siteNextCost, siteTop, worksLeft, type SiteId } from './sim/castle';
+import { BUILDING_IDS, MANA_LEVELS, ROOM_BUILDING_IDS, buildMs, chapelBuilt, clockText, siteLevel, siteNextCost, siteTop, worksLeft, type SiteId } from './sim/castle';
 import type { Meta } from './sim/meta';
 export const CASTLE_SITES: readonly SiteId[] = [...BUILDING_IDS, 'chapel', ...ROOM_BUILDING_IDS];
 export const HALL_WIDTH = 800;
@@ -10,7 +10,8 @@ export function siteBenefit(id: SiteId, level: number): string {
     case 'treasury': return `+${level * 10} starting gold`;
     case 'barracks': return `+${level * 6}% hero health`;
     case 'armoury': return `+${level * 5}% hero attack`;
-    case 'mageTower': return `+${level * 12}% mana recovery`;
+    // (KING-FIRST 1: levels 1 to 4 speed the mana, 5 to 7 start each fight with one more)
+    case 'mageTower': return `+${Math.min(MANA_LEVELS, level) * 12}% mana recovery${level > MANA_LEVELS ? `, +${level - MANA_LEVELS} starting mana` : ''}`;
     case 'stable': return `+${level * 4}% movement speed`;
     case 'library': return `+${level * 6}% battle XP`;
     case 'chapel': return level ? 'Spellcraft & sacred rites' : 'Unlock spellcraft';

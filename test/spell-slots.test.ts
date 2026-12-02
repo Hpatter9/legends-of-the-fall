@@ -88,15 +88,16 @@ test('an old save keeps the slots it had filled, and is not told of them', () =>
   assert.equal(spellSlots(m), 4);
 });
 
+// (KING-FIRST 1: Steel's first two are Shield Bash and Shield now, docs/notes/king-first-1.md; these tests name them in place of Rally)
 test('equipping is refused on a locked slot', () => {
   const m = newMeta(4);
   const l = fitSchool(m.spellbook, 'iron_stag', spellSlots(m));
-  assert.equal(equipBlock(l, 'rally', 'iron_stag', spellSlots(m)), 'Your one open slot is full: unequip a spell first, or win army stars to open another');
-  assert.equal(equipSpell(l, 'rally', 'iron_stag', spellSlots(m)), false);
+  assert.equal(equipBlock(l, 'shieldBash', 'iron_stag', spellSlots(m)), 'Your one open slot is full: unequip a spell first, or win army stars to open another');
+  assert.equal(equipSpell(l, 'shieldBash', 'iron_stag', spellSlots(m)), false);
   assert.deepEqual(castList(l), ['heal']);
-  // (the one slot takes any spell known: Heal out, Rally in)
+  // (the one slot takes any spell known: Heal out, Shield Bash in)
   assert.ok(unequipSpell(l, 'heal'));
-  assert.ok(equipSpell(l, 'rally', 'iron_stag', spellSlots(m)));
+  assert.ok(equipSpell(l, 'shieldBash', 'iron_stag', spellSlots(m)));
   assert.equal(equipSpell(l, 'heal', 'iron_stag', spellSlots(m)), false);
   // (two slots at three stars)
   withStars(m, 3);
@@ -113,8 +114,8 @@ test('a slot that opens while the spellbook is shut takes its default spell; onc
   fitSchool(m.spellbook, 'iron_stag', spellSlots(m));
   assert.deepEqual(tellSlots(m, 'iron_stag'), [], 'the first slot is never told');
   withStars(m, 3);
-  assert.deepEqual(tellSlots(m, 'iron_stag'), ['Second spell slot unlocked · Rally joins your spells']);
-  assert.deepEqual(castList(m.spellbook), ['rally', 'heal']);
+  assert.deepEqual(tellSlots(m, 'iron_stag'), ['Second spell slot unlocked · Shield Bash joins your spells']);
+  assert.deepEqual(castList(m.spellbook), ['shieldBash', 'heal']);
   assert.deepEqual(tellSlots(m, 'iron_stag'), [], 'told once');
   assert.equal(slotWaiting(m, 'iron_stag'), false);
   // (the Chapel stands: the third slot is the player's to fill)
@@ -136,21 +137,21 @@ test('a slot that opens while the spellbook is shut takes its default spell; onc
   const j = withStars(newMeta(6), 10);
   fitSchool(j.spellbook, 'iron_stag', 1);
   assert.equal(tellSlots(j, 'iron_stag').length, 2);
-  assert.deepEqual(castList(j.spellbook), ['rally', 'shield', 'heal']);
+  assert.deepEqual(castList(j.spellbook), ['shieldBash', 'shield', 'heal']);
 });
 
 test('fillSlots puts Heal in first, then the school in its order, and never passes the open slots', () => {
-  const l = { owned: ['heal', 'meteor', 'haste', 'rally', 'shield'] as never[], equipped: [] as never[] };
+  const l = { owned: ['heal', 'meteor', 'haste', 'shieldBash', 'shield'] as never[], equipped: [] as never[] };
   assert.deepEqual(fillSlots(l, 'iron_stag', 1), ['heal']);
-  assert.deepEqual(fillSlots(l, 'iron_stag', 3), ['rally', 'shield']);
+  assert.deepEqual(fillSlots(l, 'iron_stag', 3), ['shieldBash', 'shield']);
   assert.deepEqual(fillSlots(l, 'iron_stag', 4), [], 'no third Steel spell known');
 });
 
 test('the balance tools\' player casts only the open slots\' spells; the old save of the tables keeps all four', () => {
   assert.deepEqual(botLoadout(undefined, newMeta(7)), ['heal']);
-  assert.deepEqual(botLoadout(undefined, withStars(newMeta(7), 3)), ['rally', 'heal']);
-  assert.deepEqual(botLoadout(undefined, withStars(newMeta(7), 10)), ['rally', 'shield', 'heal']);
-  assert.deepEqual(botLoadout(undefined, startedMeta(7)), ['rally', 'shield', 'heal']);
+  assert.deepEqual(botLoadout(undefined, withStars(newMeta(7), 3)), ['shieldBash', 'heal']);
+  assert.deepEqual(botLoadout(undefined, withStars(newMeta(7), 10)), ['shieldBash', 'shield', 'heal']);
+  assert.deepEqual(botLoadout(undefined, startedMeta(7)), ['shieldBash', 'shield', 'heal']);
   assert.equal(spellSlots(startedMeta(7)), 4);
 });
 

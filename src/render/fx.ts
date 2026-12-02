@@ -75,6 +75,7 @@ import type { PackKey } from './fxRules';
 import { loadShowArt, showArt, type ShowArt } from './showArt';
 import { MOVE_LOOKS, PAINT, WALL_LOOKS, auraLook, type Look } from './toolkitLooks';
 import { KING_SHEET, KING_WALL } from './kingArt';
+import { lookOf } from '../sim/spellSounds';
 import { AREA_PAINT, SNARE, type AreaPaint, AURA_ALPHA, AURA_ALPHA_OF, AURA_MOTES, DIRGE_TINT, HANG_MULT, MOVE_PAINT, RIPOSTE, SONG_REACH, SONG_SHEET, SPIKES_SHEET, TRAVEL_MS, type StandState } from './movePaints';
 import { SLASH_HOP_MS, type WallKind } from '../sim/toolkit';
 import { loadSpellArt, spellFrames } from './spellArt';
@@ -3629,7 +3630,7 @@ export class Fx {
     if (!rendered) {
       playSteps(SPELL_SIGNATURES[e.id].cast, { p: this.particles, self: { ...centre, tall: 40 }, foes, allies, dir: { x: svx / slen, y: svy / slen }, ms: 700, size: 1 });
       // (KING-SPELLS batch 5: the schools' fourteen spells' painted cast, where the spell lands)
-      const sheet = KING_SHEET[e.id];
+      const sheet = KING_SHEET[lookOf(e.id)];
       if (sheet) this.paintOnce(`${sheet}.cast`, centre.x, centre.y);
     }
     if (e.id === 'quake') this.trauma = Math.max(this.trauma, 0.7);
@@ -3695,7 +3696,7 @@ export class Fx {
     } else {
       playSteps(SPELL_SIGNATURES[e.id].hit, { p: this.particles, self: spot, foes: [spot], allies: [spot], dir: { x: 0, y: -1 }, ms: 500, size: 1 });
       // (KING-SPELLS batch 5: the painted impact on each fighter the spell touches)
-      const sheet = KING_SHEET[e.id];
+      const sheet = KING_SHEET[lookOf(e.id)];
       if (sheet) this.paintOnce(`${sheet}.impact`, s.x, s.y - s.tall * 0.4);
     }
     if (e.id === 'haste') this.label('Haste', s.x, s.y - s.tall - 20, SPELL_GLOW.haste.color, 12, 900);

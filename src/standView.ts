@@ -1687,7 +1687,7 @@ export class StandView {
       const card = el('button', 'stSpell');
       card.dataset.id = id;
       card.title = sp.text;
-      card.innerHTML = `${spellIconHtml(id)}<span>${sp.name}</span><em>${sp.cost}</em><i class="cool"></i>`;
+      card.innerHTML = `${spellIconHtml(id)}<span>${sp.name}</span><em>${sp.basic ? 'Free' : sp.cost}</em><i class="cool"></i>`;
       card.addEventListener('click', () => {
         const s = this.s;
         if (!s || (s.phase !== 'wave' && s.phase !== 'break')) return;

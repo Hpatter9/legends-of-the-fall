@@ -25,16 +25,21 @@ export interface School {
 
 const school = (id: SchoolId, name: string, spells: SpellId[], decree: DecreeId): School => ({ id, name, spells, decree });
 
+// KING-FIRST 1 (docs/design/king-first.md section 3): every spell belongs to one school only. The three starting schools (Steel, Fire, Sun) have
+// their ten, in the order they unlock (a Basic and a Ward first, the Grand spell last); the other five keep their old spells, each in one school,
+// until their kings are earned (phase 5).
 export const SCHOOLS: Record<SchoolId, School> = {
-  iron_stag: school('iron_stag', 'Steel', ['rally', 'shield', 'bulwark', 'lance', 'smite', 'quake'], 'standFast'),
-  ash_empress: school('ash_empress', 'Fire', ['meteor', 'warcry', 'starfall', 'smite', 'firewall'], 'redSky'),
-  frost_witch: school('frost_witch', 'Ice', ['frost', 'shield', 'deepfreeze', 'icewall', 'shatter'], 'longWinter'),
-  storm_corsair: school('storm_corsair', 'Storm', ['chain', 'haste', 'blink', 'gale', 'thunderclap'], 'tempest'),
-  rose_duchess: school('rose_duchess', 'Thorns', ['hex', 'poison', 'cleanse', 'snare', 'charm'], 'rosePrice'),
-  moon_oracle: school('moon_oracle', 'Stars', ['haste', 'renewal', 'blink', 'starfall', 'foresight'], 'stopClock'),
-  sun_viper: school('sun_viper', 'Sun', ['heal', 'lance', 'cleanse', 'sunbeam', 'venom', 'mirage'], 'highNoon'),
-  gilded_necromancer: school('gilded_necromancer', 'Death', ['hex', 'wolves', 'resurrect', 'drain', 'bonewall', 'raisedead'], 'gildedToll'),
+  iron_stag: school('iron_stag', 'Steel', ['shieldBash', 'shield', 'rally', 'spearThrow', 'warcry', 'pikeWall', 'bulwark', 'quake', 'ironSkin', 'unbroken'], 'standFast'),
+  ash_empress: school('ash_empress', 'Fire', ['ember', 'hearthfire', 'meteor', 'cinders', 'firewall', 'flameLeap', 'phoenix', 'inferno', 'heatHaze', 'starfall'], 'redSky'),
+  sun_viper: school('sun_viper', 'Sun', ['sunspark', 'heal', 'venom', 'viperStrike', 'lance', 'cleanse', 'radiance', 'smite', 'sunbeam', 'dawn'], 'highNoon'),
+  frost_witch: school('frost_witch', 'Ice', ['frost', 'shatter', 'icewall', 'deepfreeze'], 'longWinter'),
+  storm_corsair: school('storm_corsair', 'Storm', ['chain', 'thunderclap', 'gale', 'haste'], 'tempest'),
+  rose_duchess: school('rose_duchess', 'Thorns', ['hex', 'poison', 'snare', 'charm'], 'rosePrice'),
+  moon_oracle: school('moon_oracle', 'Stars', ['renewal', 'mirage', 'blink', 'foresight'], 'stopClock'),
+  gilded_necromancer: school('gilded_necromancer', 'Death', ['drain', 'bonewall', 'wolves', 'resurrect', 'raisedead'], 'gildedToll'),
 };
+/** KING-FIRST: the schools a new save may choose at the start (their kings). */
+export const STARTING_SCHOOLS: readonly SchoolId[] = ['iron_stag', 'ash_empress', 'sun_viper'];
 export const SCHOOL_IDS = Object.keys(SCHOOLS) as SchoolId[];
 /** The default ruler's school, and where an unknown id falls back. */
 export const DEFAULT_SCHOOL: SchoolId = 'iron_stag';

@@ -3,6 +3,7 @@
 // (heals, holy, lightning) keep a soft glow under their pixels. A clip is a run of frames in an atlas (`blenderFxData.ts`, written by the
 // pipeline): this says which frame shows when, how big it is drawn, where it stands, and which clips each king's spell plays.
 
+import { lookOf } from '../sim/spellSounds';
 import type { SpellId } from '../sim/spells';
 import { TW } from './iso';
 import { BFX_CLIPS, BFX_DENSITY, BFX_GLOW_SHRINK } from './blenderFxData';
@@ -119,7 +120,11 @@ export function bfxBudget(saver: boolean): { glow: boolean; hits: number } {
 export type SpellPartName = 'cast' | 'hit' | 'fly' | 'land' | 'stand';
 
 /** A spell's part's clip key (`spell-<id>-<part>`), when the pipeline has made it. */
-export const spellBfx = (id: SpellId, part: SpellPartName): string | undefined => (BFX_CLIPS[`spell-${id}-${part}`] ? `spell-${id}-${part}` : undefined);
+export const spellBfx = (id: SpellId, part: SpellPartName): string | undefined => {
+  // (KING-FIRST 1: a spell still waiting for its art wears the look it borrows)
+  const key = `spell-${lookOf(id)}-${part}`;
+  return BFX_CLIPS[key] ? key : undefined;
+};
 
 /** How a spell's cast is laid, where it is not simply played once on the spell's own tile:
  *  - `tiles`: played on every tile the spell touches (`spellTiles`), each `step` ms after the one before, so a beam runs down its line;

@@ -4,6 +4,8 @@ import { frameAt, framesReady } from './render/framesReadyRules';
 import { countDuchessTap, treatFoundToday } from './sim/duchessTaps';
 import { saveMeta } from './sim/meta';
 import {
+  MANA_LEVELS,
+  towerMana,
   BUILDING_IDS,
   ROOM_BUILDING_IDS,
   chapelLevel,
@@ -647,7 +649,7 @@ export class CastleScene {
       { icon: 'gold', label: 'Gold', val: `+${c.treasury * 10}`, active: c.treasury > 0 },
       { icon: 'sword', label: 'Attack', val: `+${c.armoury * 5}%`, active: c.armoury > 0 },
       { icon: 'heart', label: 'Health', val: `+${c.barracks * 6}%`, active: c.barracks > 0 },
-      { icon: 'mana', label: 'Mana', val: `+${c.mageTower * 12}%`, active: c.mageTower > 0 },
+      { icon: 'mana', label: 'Mana', val: `+${Math.min(MANA_LEVELS, c.mageTower) * 12}%${towerMana(c) ? ` · +${towerMana(c)}` : ''}`, active: c.mageTower > 0 },
       { icon: 'speed-2', label: 'Speed', val: `+${c.stable * 4}%`, active: c.stable > 0 },
       { icon: 'g-star', label: 'XP', val: `+${c.library * 6}%`, active: c.library > 0 },
     ];

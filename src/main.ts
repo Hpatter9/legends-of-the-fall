@@ -4906,10 +4906,12 @@ class Game {
       card.className = 'spell';
       card.dataset.id = id;
       // (the orb shows its cost in a badge: BATTLE-HUD)
-      card.dataset.cost = String(sp.cost);
-      card.title = `${sp.name} (${sp.cost} mana): ${sp.text}`;
-      card.setAttribute('aria-label', `${sp.name}, ${sp.cost} mana`);
-      card.innerHTML = `${spellIconHtml(id)}<b>${sp.name}</b><em>${sp.cost} mana</em><span class="cool"></span>`;
+      card.dataset.cost = sp.basic ? 'Free' : String(sp.cost);
+      // (KING-FIRST 1: a Basic is free and gives a mana back)
+      const price = sp.basic ? 'Free' : `${sp.cost} mana`;
+      card.title = `${sp.name} (${price}): ${sp.text}`;
+      card.setAttribute('aria-label', `${sp.name}, ${price}`);
+      card.innerHTML = `${spellIconHtml(id)}<b>${sp.name}</b><em>${price}</em><span class="cool"></span>`;
       // (press and drag onto the grid to cast: the tiles it would hit show as the finger moves; a tap arms it as before)
       card.addEventListener('pointerdown', (e) => {
         if (this.b.phase !== 'fight' || sp.target === 'all' || !canAfford(this.b, id)) return;

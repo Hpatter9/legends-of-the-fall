@@ -16,9 +16,10 @@ test('a new game knows the starting three, and fitted to the default ruler holds
   const m = startedMeta(1);
   assert.deepEqual(m.spellbook.owned, [...STARTER_SPELLS]);
   fitSchool(m.spellbook, 'iron_stag');
-  assert.deepEqual(m.spellbook.equipped, ['rally', 'shield']);
+  // (KING-FIRST 1: Steel's first two are Shield Bash and Shield)
+  assert.deepEqual(m.spellbook.equipped, ['shieldBash', 'shield']);
   assert.equal(m.spellbook.open, 'heal');
-  assert.deepEqual(castList(m.spellbook), ['rally', 'shield', 'heal']);
+  assert.deepEqual(castList(m.spellbook), ['shieldBash', 'shield', 'heal']);
   for (const id of STARTER_SPELLS) assert.ok(m.spellbook.owned.includes(id), id);
 });
 
@@ -27,8 +28,8 @@ test('a full school refuses another school spell until one is unequipped; an unk
   const l = m.spellbook;
   l.owned = [...SPELL_IDS];
   fitSchool(l, 'iron_stag');
-  assert.deepEqual(l.equipped, ['rally', 'shield', 'bulwark']);
-  assert.equal(equipBlock(l, 'lance', 'iron_stag'), 'The school slots and the open slot are full: unequip one first');
+  assert.deepEqual(l.equipped, ['shieldBash', 'shield', 'rally']);
+  assert.equal(equipBlock(l, 'spearThrow', 'iron_stag'), 'The school slots and the open slot are full: unequip one first');
   assert.equal(equipBlock(l, 'meteor', 'iron_stag'), 'The open slot holds Heal: unequip it first');
   assert.equal(equipBlock(l, 'rally', 'iron_stag'), 'Already equipped');
   assert.ok(unequipSpell(l, 'heal'));
@@ -37,8 +38,8 @@ test('a full school refuses another school spell until one is unequipped; an unk
   assert.ok(equipSpell(l, 'meteor', 'iron_stag'));
   assert.equal(l.open, 'meteor');
   assert.ok(unequipSpell(l, 'meteor'));
-  assert.ok(equipSpell(l, 'lance', 'iron_stag'));
-  assert.equal(l.open, 'lance');
+  assert.ok(equipSpell(l, 'spearThrow', 'iron_stag'));
+  assert.equal(l.open, 'spearThrow');
   const n = startedMeta(2);
   assert.equal(equipBlock(n.spellbook, 'quake', 'iron_stag'), 'Not learnt yet');
   assert.ok(LOADOUT_SIZE === 3);
@@ -50,13 +51,14 @@ test('changing ruler re-fits the loadout to the new school; an already fitted lo
   fitSchool(l, 'iron_stag');
   unequipSpell(l, 'shield');
   fitSchool(l, 'iron_stag');
-  assert.deepEqual(l.equipped, ['rally'], 'an emptied slot stays empty');
+  assert.deepEqual(l.equipped, ['shieldBash'], 'an emptied slot stays empty');
   fitSchool(l, 'ash_empress');
   assert.equal(l.school, 'ash_empress');
-  assert.deepEqual(l.equipped, ['meteor', 'warcry']);
+  // (Fire's first two, and Meteor, a starting spell, is its third)
+  assert.deepEqual(l.equipped, ['ember', 'hearthfire', 'meteor']);
   assert.equal(l.open, 'heal');
   // (every school's first two become known)
-  for (const id of ['rally', 'shield', 'meteor', 'warcry'] as const) assert.ok(l.owned.includes(id), id);
+  for (const id of ['shieldBash', 'shield', 'ember', 'hearthfire'] as const) assert.ok(l.owned.includes(id), id);
   // (an unknown ruler falls back to the default's school)
   fitSchool(l, 'nobody');
   assert.equal(l.school, 'iron_stag');
@@ -65,7 +67,8 @@ test('changing ruler re-fits the loadout to the new school; an already fitted lo
 test('an old save keeps every spell it owns; its slots move to the school, and a spell that no longer fits takes the open slot', () => {
   const l = readLoadout({ owned: ['heal', 'meteor', 'haste', 'chain', 'smite'], equipped: ['chain', 'meteor', 'haste'] });
   fitSchool(l, 'storm_corsair');
-  assert.deepEqual(l.equipped, ['chain', 'haste']);
+  // (KING-FIRST 1: Thunderclap is Storm's second now, so it is known and fills the third school slot)
+  assert.deepEqual(l.equipped, ['chain', 'haste', 'thunderclap']);
   assert.equal(l.open, 'meteor');
   for (const id of ['heal', 'meteor', 'haste', 'chain', 'smite'] as const) assert.ok(l.owned.includes(id), id);
 });
@@ -84,7 +87,7 @@ test('the spellbook is saved and loaded, open slot and school too', () => {
   saveMeta(m, s);
   const back = loadMeta(1, s);
   assert.deepEqual(back.spellbook, m.spellbook);
-  assert.deepEqual(castList(back.spellbook), ['rally', 'shield', 'bulwark', 'heal']);
+  assert.deepEqual(castList(back.spellbook), ['shieldBash', 'shield', 'bulwark', 'heal']);
 });
 
 test('old saves without a spellbook get the starting three', () => {

@@ -21,7 +21,8 @@ export const BUILDINGS: Record<BuildingId, Building> = {
   armoury: { id: 'armoury', name: 'Armoury', perLevel: '+5% attack for every hero; repairs 4% cheaper', costs: [60, 120, 200, 320, 520, 850, 1400] },
   stable: { id: 'stable', name: 'Stable', perLevel: '+4% move speed for every hero', costs: [60, 120, 200, 320, 520] },
   library: { id: 'library', name: 'Library', perLevel: '+6% XP from every fight; study goes faster, and more heroes can study at once', costs: [60, 120, 200, 320, 520] },
-  mageTower: { id: 'mageTower', name: 'Mage Tower', perLevel: 'the king\'s mana fills 12% faster and three new spells are taught', costs: [80, 160, 280, 450] },
+  // (KING-FIRST 1: seven levels; each opens a row of the king's school, levels 1 to 4 also speed the mana, 5 to 7 add to the mana a fight starts with)
+  mageTower: { id: 'mageTower', name: 'Mage Tower', perLevel: 'opens more of your king\'s spells; levels 1 to 4 fill the mana 12% faster, levels 5 to 7 start each fight with 1 more mana', costs: [80, 160, 280, 450, 1000, 2500, 6000] },
 };
 export const BUILDING_IDS: BuildingId[] = ['treasury', 'barracks', 'armoury', 'mageTower', 'stable', 'library'];
 
@@ -207,7 +208,11 @@ export function foeAnswer(c: Castle = newCastle()): Boost {
   return { hp: h.hp! ** CASTLE_ANSWER.share, atk: h.atk! ** CASTLE_ANSWER.share };
 }
 /** How much faster than usual the king's mana fills. */
-export const manaRate = (c: Castle = newCastle()) => 1 + MANA_PER_LEVEL * c.mageTower;
+export const manaRate = (c: Castle = newCastle()) => 1 + MANA_PER_LEVEL * Math.min(MANA_LEVELS, c.mageTower);
+/** KING-FIRST 1: the Mage Tower's levels that speed the mana; the levels above add starting mana instead (`towerMana`). */
+export const MANA_LEVELS = 4;
+/** The extra mana a fight starts with from the Mage Tower's top levels. */
+export const towerMana = (c: Castle = newCastle()) => Math.max(0, (c.mageTower ?? 0) - MANA_LEVELS);
 
 /** How much faster than usual every hero walks (the Stable): its steps take this much less time; it does not speed up swings or skills. */
 export const moveRate = (c: Castle = newCastle()) => 1 + MOVE_PER_LEVEL * c.stable;
