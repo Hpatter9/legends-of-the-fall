@@ -74,15 +74,16 @@ test('army waves with no nemesis play out as they did before the Nemesis War', (
 // now Shield Bash, Shield, Rally... and which the Mage Tower teaches by its new rows. No nemesis rule moved: the same waves are won.)
 // (KING-FIRST 6, docs/notes/king-first-6.md, re-pinned every case: the balance tools' player is the good hand-casting player (1.5 s, four casts
 // a wave) and a fight starts with four mana; the Orc Warband and the Undead Legion eased. No nemesis rule moved. The Undead case is redrawn
-// at level 20 (above); the Labyrinth's case now falls in its first wave, as the Ogres' already did: a bare level-45 party there needs a
-// spell cast at once, docs/notes/king-first-6.md.)
+// at level 20 (above). The Labyrinth's case plays its whole run again once its first wave lost its gorgon and the army was retuned for the
+// good hand-casting player (between, a bare party at any level lost that wave); the Ogres' case falls in its first wave, as it already did.
+// docs/notes/king-first-6.md.)
 const PINNED: string[] = [
   '1:won 17400 2/0 2694421952 | 2:won 11100 2/0 3689246739 | 3:won 23300 3/0 1738812575 | 4:won 11000 4/0 815459603 | 5:won 16800 4/0 611727190 | 6:won 23500 4/0 457926732 | 7:won 25300 4/0 2844425836 | 8:won 32800 2/0 2502661017 | 9:won 31000 4/0 1590726678',
   '1:won 18200 2/0 779030198 | 2:won 7600 2/0 3313914536 | 3:won 13800 3/0 186424687 | 4:won 10700 3/0 507271068 | 5:won 13900 4/0 697381940 | 6:won 23200 4/0 2586229668 | 7:won 22400 4/0 3824313829 | 8:won 20300 4/0 2591214820 | 9:won 16000 4/0 2567627299',
   '1:won 56900 1/0 1793503792 | 2:won 38400 1/0 3544137995 | 3:won 22000 2/0 4270365292 | 4:won 27000 3/0 1867263680 | 5:won 19300 4/0 4116957624 | 6:won 32400 4/0 4238996665 | 7:won 22200 4/0 2016251834 | 8:won 68000 3/0 3132173145 | 9:won 22800 4/0 1291959575',
-  '1:won 17800 2/0 1229364258 | 2:won 10600 2/0 3705349462 | 3:won 16200 2/0 3045806980 | 4:won 14800 2/0 3557677139 | 5:won 12500 2/0 2855541775 | 6:won 21600 3/0 602507252 | 7:won 19400 4/0 3850791794 | 8:won 23900 5/0 2095295927 | 9:won 16500 5/0 3651850312',
+  '1:won 18300 2/0 597528588 | 2:won 9900 2/0 3705349462 | 3:won 13600 2/0 646346694 | 4:won 16300 2/0 1726111326 | 5:won 14000 2/0 1591870435 | 6:won 19000 3/0 1866178592 | 7:won 21800 4/0 755554641 | 8:won 19200 5/0 2159237124 | 9:won 16500 5/0 1188448829',
   '1:won 16100 2/0 4162856438 | 2:won 13300 2/0 2290501861 | 3:won 24100 3/0 329879116 | 4:won 11600 3/0 1114694090 | 5:won 14600 3/0 1022458327 | 6:won 20000 4/0 2250107366 | 7:won 17600 5/0 1833347179 | 8:won 34500 3/0 2848241291 | 9:won 19100 5/0 2507694404',
   '1:won 16400 2/0 3510234472 | 2:won 16800 2/0 1509873831 | 3:won 19100 2/0 3324311191 | 4:won 19500 2/0 2915988923 | 5:won 39000 3/0 1735325115 | 6:won 16500 4/0 363484684',
-  '1:lost 18800 0/2 3016945453',
-  '1:lost 37100 0/3 1369753005',
+  '1:won 29300 2/0 1625391719 | 2:won 38100 2/0 2670998727 | 3:won 34100 2/0 1721702100 | 4:won 22600 4/0 3934412844 | 5:won 30700 5/0 988496584 | 6:won 17700 5/0 3781168195 | 7:won 23700 5/0 18113315 | 8:won 46000 3/0 2222879963 | 9:won 27700 5/0 3643090551',
+  '1:lost 120000 2/1 4194072770',
 ];

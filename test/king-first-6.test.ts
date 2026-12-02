@@ -10,6 +10,7 @@ import { autoCast } from '../src/sim/autoCast';
 import { freshSpells, MANA_MAX, MANA_START } from '../src/sim/spells';
 import { newCastle, towerMana } from '../src/sim/castle';
 import { AIM_RATE, aimRate, dragPick, fanRelease } from '../src/spellFanRules';
+import { armyById } from '../src/sim/armies';
 
 function arena(): Battle {
   const b = startBattle(11);
@@ -104,4 +105,13 @@ test('a drag through the fan: passing over a node only lights it; a spell over t
   assert.equal(fanRelease({ moved: true, overNode: false, nodeNeedsTarget: false, picked: true, overBoard: false }), 'cancel');
   // (a node it cannot pay for counts as none)
   assert.equal(dragPick('shield', null, false), 'shield');
+});
+
+test('the Labyrinth opens on two minotaurs, its gorgons from wave 2; every other army opens on its ramp\'s three', () => {
+  const lab = armyById('labyrinth')!;
+  assert.deepEqual(lab.waves[0].foes, ['mazeMino1', 'mazeMino2']);
+  assert.ok(lab.waves[1].foes.some((f) => f.startsWith('mazeGorgon')), 'the gorgons come in wave 2');
+  assert.equal(lab.waves.length, 15);
+  // (no other army's opening moved: three foes, from the ramp)
+  for (const id of ['orcs', 'undead', 'beasts', 'wildwood', 'ogres', 'infernal', 'yokai', 'golems']) assert.equal(armyById(id)!.waves[0].foes.length, 3, id);
 });
