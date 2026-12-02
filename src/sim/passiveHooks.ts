@@ -46,6 +46,31 @@ export interface UnitPv {
   venom?: true;
   /** On a foe: Shed Skin: the king has a mana back if it falls by this time. */
   shed?: number;
+  /** KING-FIRST 10. On a foe: Cold Snap: its next blow never lands. */
+  snap?: true;
+  /** On a foe: Brittle: the next blow it takes is three times as heavy. */
+  brittle?: true;
+  /** On a foe: Folly (until then): every third blow it swings strikes its nearest fellow. */
+  folly?: { until: number; n: number };
+  /** On a foe: Lingering Hex: when it falls its hex passes on. */
+  linger?: true;
+  /** On a foe: Drench: shocked, it is stunned for a moment each second. */
+  drench?: number;
+  /** On a hero (until then): its blows chill (Cold Comfort), shock (Static Charge, the blows left), poison (Thorned Rose), throw a tile
+   *  back (Wind at Their Backs). */
+  chillHand?: number;
+  charged?: number;
+  venomHand?: number;
+  gust?: number;
+  /** On a hero (until then): the foes that strike it are chilled (Biting Frost), shocked (Static Ward), poisoned (Venom Mantle). */
+  bite?: number;
+  zap?: number;
+  thorn?: number;
+  /** On a hero: Rime Burst: the shield's breaking freezes the foes beside it. */
+  rime?: true;
+  /** On a hero (until then): Overdrive's double haste, Quick March's quicker feet. */
+  over?: number;
+  march?: number;
 }
 
 /** A passive's work to come: what, when, where, how strong (read by `tickPassives`). */
@@ -63,7 +88,7 @@ export interface Later {
 }
 /** Tiles a passive watches: a hedge, a wall to burst, cracked or burning ground (tiles as `v * w + u`). */
 export interface Zone {
-  kind: 'hedge' | 'backdraft' | 'crack' | 'burn';
+  kind: 'hedge' | 'backdraft' | 'crack' | 'burn' | 'frost' | 'static' | 'trap' | 'ice';
   tiles: number[];
   until: number;
   pow: number;

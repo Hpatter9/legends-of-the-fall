@@ -21,7 +21,8 @@ const STARTING = STARTING_SCHOOLS.flatMap((k) => SCHOOLS[k].spells);
 /* -------------------------------------------------------------- the rules */
 
 test('every spell of the three starting schools has three passives, each named once in the game and told in one line', () => {
-  assert.deepEqual([...PASSIVE_SCHOOLS], ['iron_stag', 'ash_empress', 'sun_viper']);
+  // (the starting three first; KING-FIRST 10 added Ice, Storm and Thorns: test/king-first-10.test.ts)
+  for (const k of STARTING_SCHOOLS) assert.ok(PASSIVE_SCHOOLS.includes(k), k);
   const names = new Set<string>();
   for (const id of STARTING) {
     const p = SPELL_PASSIVES[id];

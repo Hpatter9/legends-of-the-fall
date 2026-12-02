@@ -7,7 +7,7 @@
 
 import { chosenPassive, choosePassive, passiveBlock as spellPassiveBlock, SPELL_PASSIVES, type PassiveN } from './sim/spellPassives';
 import { nodeFrame, useKingFrames } from './kingFrames';
-import { menuNote, menuSection, menuWell } from './ornateMenu';
+import { menuFoot, menuNote, menuSection, menuTitle, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { spellIconHtml } from './spellIcons';
 import { rulerOf, type RulerId } from './rulerRules';
 import { RULER_HEADS } from './rulerHeads';
@@ -17,11 +17,13 @@ import type { Meta } from './sim/meta';
 import { kingProgress } from './sim/king';
 import {
   enhance, enhanceBlock, KEYS, keyBlock, KING_ROW, KING_SLOTS, learn, learnBlock, passiveBlock, PASSIVE_RANKS, passiveUp, passiveWords, PASSIVES, pointsFree, pointsSpent, rankBlock,
-  rankUp, refund, refundCost, respec, respecCost, slotSpell, takeKey, treeOf, unslot,
+  kingFxOf, rankUp, refund, refundCost, respec, respecCost, slotSpell, takeKey, treeOf, unslot,
 } from './sim/kingTree';
 import { schoolOf } from './sim/schools';
 import { TOWER_ROW } from './sim/spellSources';
 import { RIDERS, SPELLS, TREE_RANK_MAX, type SpellId } from './sim/spells';
+import { spellCard } from './sim/spellStats';
+import { iconEl } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -239,36 +241,10 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
       return;
     }
     const acts = el('div', 'kgActs');
-    let extra: HTMLElement | null = null;
     if ('spell' in picked) {
-      const id = picked.spell;
-      const sp = SPELLS[id];
-      const node = treeOf(m, s.id).nodes[id];
-      well.append(el('h3', 'kgWellTitle', `${sp.name}${node ? ` · rank ${node.r}` : ''}`));
-      well.append(el('p', 'kgWellStats', `${sp.basic ? 'Free, 1 mana back' : `${sp.cost} mana`} · ${sp.cooldownMs / 1000}s cooldown`));
-      well.append(el('p', 'kgWellText', sp.text));
-      well.append(el('p', 'kgWellRider', `Enhancement: ${RIDERS[id]}${node?.e ? ' (taken)' : ''}`));
-      if (!node) {
-        const why = learnBlock(m, s.id, id);
-        acts.append(button('Learn · 1 point', why, () => {
-          if (!learn(host.meta(), s.id, id)) return false;
-          // (KING-FIRST 8: the first time a spell is learnt, the king's moment: the ruler and the spell's emblem)
-          const k = host.meta().king;
-          if (k) showKingMoment(learnMoment(k, id, sp.name, treeOf(host.meta(), s.id).slots.includes(id)), host.ruler() as RulerId);
-          return true;
-        }, true));
-        if (why) acts.append(el('span', 'kgWhy', why));
-      } else {
-        acts.append(button('Rank up · 1', rankBlock(m, s.id, id), () => rankUp(host.meta(), s.id, id), true));
-        if (!node.e) acts.append(button('Enhance · 1', enhanceBlock(m, s.id, id), () => enhance(host.meta(), s.id, id)));
-        const t = treeOf(m, s.id);
-        if (t.slots.includes(id)) acts.append(button('Take out', null, () => unslot(host.meta(), s.id, id)));
-        else acts.append(button('Put in a slot', t.slots.length >= KING_SLOTS ? 'Tap a slot above to swap it' : null, () => slotSpell(host.meta(), s.id, id, t.slots.length)));
-        const cost = refundCost(m);
-        acts.append(button(cost ? `Point back · ${cost} crowns` : 'Point back', m.crowns < cost ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { spell: id })));
-      }
-      // (KING-FIRST 9: the spell's three passives side by side, one chosen; each opened by the king's level and the spell's casts)
-      if (SPELL_PASSIVES[id]) extra = passiveRow(m, s.id, id, !!node);
+      // (KING-FIRST 10, the owner's rule: no scrolling: a spell's node opens as a card over the tree, `drawNode`)
+      menuNote(well, `Tap a spell or a passive in the tree. ${pointsFree(m, s.id) ? 'Your points are waiting.' : 'Each king level brings a point.'}`);
+      return;
     } else if ('passive' in picked) {
       const pid = picked.passive;
       const p = PASSIVES[s.id]!.find((x) => x.id === pid)!;
@@ -287,7 +263,91 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
       else acts.append(button('Take · 1 point', keyBlock(m, s.id, kid), () => takeKey(host.meta(), s.id, kid), true));
     }
     well.append(acts);
-    if (extra) well.append(extra);
+  }
+
+  /** KING-FIRST 10, the owner's rule (no scrolling): a picked spell's node, a card over the tree: its rank, cost and words, its
+   *  Enhancement, its buttons (learn, rank up, enhance, the slot, a point back) and its three passives; closed by "Close" or a tap
+   *  outside it, which sets the pick aside. Filled afresh after each change while it is open. */
+  let node: OrnateMenu | null = null;
+  function drawNode(m: Meta): void {
+    if (!picked || !('spell' in picked)) {
+      if (node) {
+        const n = node;
+        node = null;
+        n.close();
+      }
+      return;
+    }
+    const s = school();
+    const id = picked.spell;
+    const sp = SPELLS[id];
+    const nd = treeOf(m, s.id).nodes[id];
+    const sub = nd ? (nd.r >= TREE_RANK_MAX ? 'Max rank' : `Rank ${nd.r} of ${TREE_RANK_MAX}`) : 'Not learnt';
+    if (!node) {
+      node = ornateMenu({ id: 'kgNodeCard', title: sp.name, eyebrow: `School of ${s.name}`, asked: true, onClose: () => {
+        node = null;
+        if (picked && 'spell' in picked) {
+          picked = null;
+          redraw();
+        }
+      } });
+      node.card.classList.add('kgNodeCard');
+      menuFoot(node, { back: { word: 'close' } });
+      // (a tap outside the card, on its veil, closes it too)
+      const veil = node.root;
+      const close = node.close;
+      veil.addEventListener('click', (e) => {
+        if (e.target === veil) close();
+      });
+    }
+    menuTitle(node, sp.name, sub);
+    const body = node.body;
+    body.replaceChildren();
+    const top = el('div', 'kgNodeTop');
+    const ic = el('span', 'kgNodeIcon');
+    ic.innerHTML = spellIconHtml(id);
+    const words = el('div', 'kgNodeWords');
+    words.append(el('p', 'kgWellText', sp.text), el('p', 'kgWellRider', `Enhancement: ${RIDERS[id]}${nd?.e ? ' (taken)' : ''}`));
+    top.append(ic, words);
+    body.append(top, statBlock(m, s.id, id, !!nd));
+    const acts = el('div', 'kgActs');
+    if (!nd) {
+      const why = learnBlock(m, s.id, id);
+      acts.append(button('Learn · 1 point', why, () => {
+        if (!learn(host.meta(), s.id, id)) return false;
+        // (KING-FIRST 8: the first time a spell is learnt, the king's moment: the ruler and the spell's emblem)
+        const k = host.meta().king;
+        if (k) showKingMoment(learnMoment(k, id, sp.name, treeOf(host.meta(), s.id).slots.includes(id)), host.ruler() as RulerId);
+        return true;
+      }, true));
+      if (why) acts.append(el('span', 'kgWhy', why));
+    } else {
+      acts.append(button('Rank up · 1', rankBlock(m, s.id, id), () => rankUp(host.meta(), s.id, id), true));
+      if (!nd.e) acts.append(button('Enhance · 1', enhanceBlock(m, s.id, id), () => enhance(host.meta(), s.id, id)));
+      const t = treeOf(m, s.id);
+      if (t.slots.includes(id)) acts.append(button('Take out', null, () => unslot(host.meta(), s.id, id)));
+      else acts.append(button('Put in a slot', t.slots.length >= KING_SLOTS ? 'Tap a slot above to swap it' : null, () => slotSpell(host.meta(), s.id, id, t.slots.length)));
+      const cost = refundCost(m);
+      acts.append(button(cost ? `Point back · ${cost} crowns` : 'Point back', m.crowns < cost ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { spell: id })));
+    }
+    body.append(acts);
+    // (KING-FIRST 9: the spell's three passives side by side, one chosen; each opened by the king's level and the spell's casts)
+    if (SPELL_PASSIVES[id]) body.append(passiveRow(m, s.id, id, !!nd));
+  }
+
+  /** KING-FIRST 10: the spell's numbers as the fight reads them, and what a Rank up makes of them ("Blow 50 → 56 ▲"), or "Max rank";
+   *  read from the sim's own tables (`spellStats.ts`), never typed here. A spell not yet learnt shows its first rank's. */
+  function statBlock(m: Meta, sid: string, id: SpellId, known: boolean): HTMLElement {
+    const card = spellCard(kingFxOf(m, sid), id);
+    const box = el('div', 'kgStats');
+    for (const l of card.lines) {
+      const row = el('span', `kgStat${l.next && known ? ' kgStatUp' : ''}`);
+      row.append(el('b', '', l.label), document.createTextNode(` ${l.now}`));
+      if (l.next && known) row.append(iconEl('span', 'kgStatNext', ` → ${l.next} ${l.mark}`));
+      box.append(row);
+    }
+    if (known) box.append(el('span', 'kgStatHead', card.max ? 'Max rank' : `Rank up · rank ${card.rank} → ${card.rank + 1}`));
+    return box;
   }
 
   function drawFoot(m: Meta): void {
@@ -308,6 +368,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     drawTree(m);
     drawWell(m);
     drawFoot(m);
+    drawNode(m);
   }
 
   return { root, redraw };
