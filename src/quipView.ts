@@ -60,7 +60,7 @@ const KEEP_CLEAR = [
   '#starter .omHead',
   '#starter .stPack',
   // (and, the director's rule, a hero's row or card on any list: the War Council's company and pool, the hero list, the codex)
-  '.ptSlot',
+  '#plStage',
   '.ptHeroPick',
   '#ptGrid > *',
   '.hsLine',

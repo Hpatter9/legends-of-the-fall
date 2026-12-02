@@ -8,9 +8,11 @@ import { pointsFree } from './sim/kingTree';
 import { offerPageTutorials } from './tutorialView';
 import { heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
-import { menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
+import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
+import { placeSite, settleKeep, sitesToPlace, sideOf, ringOf, type PlotId as MapPlot } from './sim/keepMap';
+import { siteBenefit } from './castleTab';
 import { ACT_HALLS, ROOM_NAMES } from './sim/standActs';
-import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
+import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, siteCosts, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
 import { roomOpen, roomsOf } from './sim/rooms';
 import { chipNumber } from './topbarRules';
 import { SPAR, settleSparring, startSparring } from './sim/bonds';
@@ -258,6 +260,9 @@ export class Home {
       },
       () => this.openCodex(),
       () => this.refresh(),
+      // (KEEP-MAP: an open plot on the map, and a hero strolling it)
+      (plot) => this.openPlotCard(plot),
+      (kind) => this.openSheet(kind),
     );
     const pages = $('hmPages');
     const bar = $('hmTabs');
@@ -1061,7 +1066,7 @@ export class Home {
     // (UX-FIXES: Achievements is the trophy in the top bar and Reset tips is in Settings: one door each)
     void ach;
     row.append(cdx);
-    bar.append(row, el('div', 'ctHelp', 'tap a building to build or upgrade it · tap the guards to salute'));
+    bar.append(row, el('div', 'ctHelp', 'drag to look round · tap an open plot to build · tap a building to upgrade it'));
     // (the buildings open at `MODE_NEED.castle` army stars: until then the courtyard is a locked gate, with the stars still to win)
     this.castle.root.hidden = !up;
     this.castleShut.hidden = up;
@@ -1093,6 +1098,8 @@ export class Home {
         this.castleMenu = null;
         this.cardOpen = false;
         this.cardFor = null;
+        // (KEEP-MAP: a building looked at from a plot's card and not built leaves the plot open)
+        this.placing = null;
         if (this.isOpen && this.tab === 'castle') this.castle.start();
       },
     });
@@ -1129,6 +1136,56 @@ export class Home {
   private cardSection(body: HTMLElement, title: string, content: HTMLElement, line?: string): void {
     const grid = menuSection(body, title, line);
     grid.replaceWith(content);
+  }
+
+  /** KEEP-MAP: the building chosen on a plot's card, put on that plot when its first level is paid for. */
+  private placing: { plot: MapPlot; site: SiteId } | null = null;
+
+  /** KEEP-MAP: an open plot's card: every building not yet raised, with what its first level gives, its price and its time. A pick opens
+   *  that building's own card; building it there raises it on this plot and pushes the wall out to take it in. */
+  private openPlotCard(plot: MapPlot): void {
+    const m = this.meta;
+    this.closeSheet();
+    const SIDE_WORDS: Record<string, string> = { N: 'north', NE: 'north-east', SE: 'south-east', SW: 'south-west', NW: 'north-west' };
+    const menu: OrnateMenu = ornateMenu({
+      id: 'castlePlot',
+      eyebrow: 'The Keep',
+      title: 'An open plot',
+      sub: `The ${SIDE_WORDS[sideOf(plot)]} side, ${ringOf(plot) === 1 ? 'near the keep' : 'out by the wall'}`,
+      onClose: () => {
+        if (this.castleMenu !== menu) return;
+        this.castleMenu = null;
+        this.cardOpen = false;
+        if (this.isOpen && this.tab === 'castle') this.castle.start();
+      },
+    });
+    this.castleMenu = menu;
+    this.cardOpen = true;
+    this.castle.stop();
+    menuNote(menu.body, 'Choose a building to raise here. The wall moves out to take it in.');
+    const grid = menuSection(menu.body, 'Buildings', `${sitesToPlace(m).length} to raise`, 2);
+    for (const id of sitesToPlace(m)) {
+      const cost = siteCosts(id)[0];
+      const pick = menuChoice(grid, {
+        title: siteName(id),
+        lines: [siteBenefit(id, 1), m.crowns >= cost ? `${cost} crowns · ${clockText(buildMs(id, 1))}` : [`${cost} crowns · ${clockText(buildMs(id, 1))}`, 'lock']],
+        onPick: () => {
+          this.placing = { plot, site: id };
+          if (id === 'chapel' && !chapelBuilt(m)) this.openChapel();
+          else this.openBuilding(id);
+        },
+      });
+      pick.dataset.site = id;
+      const pic = el('img', 'crPlotPic');
+      pic.src = lookPicture(id, 1);
+      pic.alt = '';
+      pick.prepend(pic);
+    }
+    if (m.works) {
+      const hint = menuNote(menu.body, `The builders are at the ${siteName(m.works.id)}: `);
+      hint.append(el('span', 'worksLeft', clockText(worksLeft(m, Date.now()))), ' left.');
+    }
+    menuFoot(menu, { back: { word: 'close' } });
   }
 
   /** A building's upgrade card (over the courtyard): what it gives now and next, its cost, and the Build button. */
@@ -1290,6 +1347,11 @@ export class Home {
         disabled,
         onClick: () => {
           if (!start()) return;
+          // (KEEP-MAP: a building raised from a plot's card stands on that plot; any other new one is given its home on the map)
+          const placing = this.placing;
+          this.placing = null;
+          if (placing?.site === site) placeSite((this.meta.keep ??= { plots: {} }), placing.plot, site);
+          settleKeep(this.meta);
           saveMeta(this.meta);
           this.refresh();
           site === 'chapel' && !chapelBuilt(this.meta) ? this.openChapel() : this.openBuilding(site);

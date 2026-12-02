@@ -27,6 +27,30 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.647.0',
+    date: '2026-12-02',
+    title: 'The Keep as a map',
+    notes: ['The Castle tab opens on a map of your keep from above: tap an open plot to raise a building there, and the wall moves out to take it in.', 'Your heroes walk its streets; tap one for their sheet. The map\'s art is a first version; a richer castle is on its way.'],
+  },
+  {
+    version: '0.646.0',
+    date: '2026-12-02',
+    title: 'A cleaner war council',
+    notes: ['Choosing a party is a simple list now: power and the army\'s weakness at the top, a paged list of heroes, nothing to scroll.', 'The heroes you pick march in along the bottom, shared traits link them, and all five cheer when the party is ready.'],
+  },
+  {
+    version: '0.644.0',
+    date: '2026-12-01',
+    title: 'A tavern that fits the screen',
+    notes: ['The tavern\'s painting is now a band across the top, so your strongest heroes and the tavern\'s services fit below it with no scrolling.'],
+  },
+  {
+    version: '0.643.0',
+    date: '2026-12-01',
+    title: 'One list of the art still to come',
+    notes: ['Behind the scenes: every picture the game is still waiting for is now on one list, in order, ready for the artist.'],
+  },
+  {
     version: '0.642.0',
     date: '2026-12-01',
     title: 'Painted places in the story',
