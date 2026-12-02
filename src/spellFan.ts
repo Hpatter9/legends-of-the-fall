@@ -10,7 +10,7 @@
 import { canAfford, cooldownLeft, costOf, MANA_MAX, SPELLS, type SpellId } from './sim/spells';
 import type { Battle } from './sim/battle';
 import { spellIconHtml } from './spellIcons';
-import { BUTTON, burstDelay, fanLayout, fanRelease, nodeUnder, type FanNode } from './spellFanRules';
+import { BUTTON, burstDelay, dragPick, fanLayout, fanRelease, nodeUnder, type FanNode } from './spellFanRules';
 
 /** A node's cost badge: "Free" for a Basic (KING-FIRST 1), else the mana it costs now. */
 const costWord = (id: SpellId, cost: number): string => (SPELLS[id].basic ? 'Free' : String(cost));
@@ -242,14 +242,18 @@ export class SpellFan {
     p.moved = true;
     const b = this.host.battle();
     if (b.phase !== 'fight') return this.close();
-    // (over a node it can pay for, that spell is picked; it stays picked as the finger carries on to the board)
+    // (over a node it can pay for, that node lights; one that wants a tile is picked and stays picked as the finger carries on to the
+    // board. KING-FIRST 6, the director's call: passing over a spell over the whole field only lights it: it casts only when let go on its
+    // node, `dragPick`)
     const at = this.nodeAt(e.clientX, e.clientY);
     const id = at >= 0 ? this.ids[at] : p.from >= 0 && !p.picked ? this.ids[p.from] : null;
-    if (id && id !== p.picked && canAfford(b, id)) {
-      p.picked = id;
-      this.host.arm(SPELLS[id].target === 'all' ? null : id);
-      this.nodes.forEach((n, i) => n.classList.toggle('hot', this.ids[i] === id));
-      this.ghost.innerHTML = spellIconHtml(id);
+    const payable = id && canAfford(b, id) ? id : null;
+    this.nodes.forEach((n, i) => n.classList.toggle('hot', this.ids[i] === (payable ?? p.picked)));
+    const next = dragPick(p.picked, payable, !!payable && SPELLS[payable].target === 'all') as SpellId | null;
+    if (next && next !== p.picked) {
+      p.picked = next;
+      this.host.arm(next);
+      this.ghost.innerHTML = spellIconHtml(next);
     }
     if (!p.picked) return;
     // (on the board the spell's icon rides over the finger and the tiles it would hit show; over the fan it waits)

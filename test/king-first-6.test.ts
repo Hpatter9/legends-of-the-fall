@@ -9,7 +9,7 @@ import { addUnit, startBattle, stepBattle, type Battle } from '../src/sim/battle
 import { autoCast } from '../src/sim/autoCast';
 import { freshSpells, MANA_MAX, MANA_START } from '../src/sim/spells';
 import { newCastle, towerMana } from '../src/sim/castle';
-import { AIM_RATE, aimRate } from '../src/spellFanRules';
+import { AIM_RATE, aimRate, dragPick, fanRelease } from '../src/spellFanRules';
 
 function arena(): Battle {
   const b = startBattle(11);
@@ -87,4 +87,20 @@ test('the hand-casting bot: it waits its reaction time on the spell it wants, an
     for (const k of Object.keys(c.spells.ready) as (keyof typeof c.spells.ready)[]) c.spells.ready[k] = 0;
   }
   assert.equal(casts(c), 2);
+});
+
+test('a drag through the fan: passing over a node only lights it; a spell over the whole field casts only when let go on its own node', () => {
+  // (from the button over Rally (the whole field) and on to the board: nothing is carried, so letting go there casts nothing)
+  let picked = dragPick(null, 'rally', true);
+  assert.equal(picked, null);
+  assert.equal(fanRelease({ moved: true, overNode: false, nodeNeedsTarget: false, picked: !!picked, overBoard: true }), 'keep');
+  // (over Shield (a tile), then over Rally on the way out: Shield is still the one carried, and it casts where the finger lets go)
+  picked = dragPick(dragPick(null, 'shield', false), 'rally', true);
+  assert.equal(picked, 'shield');
+  assert.equal(fanRelease({ moved: true, overNode: false, nodeNeedsTarget: false, picked: true, overBoard: true }), 'cast');
+  // (let go on Rally's own node: it casts; back on the button: put back)
+  assert.equal(fanRelease({ moved: true, overNode: true, nodeNeedsTarget: false, picked: true, overBoard: false }), 'cast');
+  assert.equal(fanRelease({ moved: true, overNode: false, nodeNeedsTarget: false, picked: true, overBoard: false }), 'cancel');
+  // (a node it cannot pay for counts as none)
+  assert.equal(dragPick('shield', null, false), 'shield');
 });

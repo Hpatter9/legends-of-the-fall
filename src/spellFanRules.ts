@@ -82,6 +82,13 @@ export function burstDelay(i: number, reduced: boolean): number {
  *  back), or `keep` (moved, but nothing picked: the fan stays as it is). */
 export type FanRelease = 'toggle' | 'arm' | 'cast' | 'cancel' | 'keep';
 
+/** KING-FIRST 6 (the director's call): what a drag from the button picks as the finger passes over a node. Passing over a node only
+ *  lights it; a spell over the whole field is never carried (it casts only when let go on its own node), so the spell carried to the board
+ *  is the last node passed that wants a tile, or the one before. `node`: the spell under the finger (null: none, or one it cannot pay for). */
+export function dragPick(picked: string | null, node: string | null, fieldWide: boolean): string | null {
+  return node && !fieldWide ? node : picked;
+}
+
 export function fanRelease(o: { moved: boolean; overNode: boolean; nodeNeedsTarget: boolean; picked: boolean; overBoard: boolean }): FanRelease {
   if (!o.moved) return 'toggle';
   if (o.overNode) return o.nodeNeedsTarget ? 'arm' : 'cast';
