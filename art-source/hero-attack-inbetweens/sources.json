@@ -1,0 +1,735 @@
+{
+  "archer-plain": [
+    "hero_samurai_archer",
+    "hero_samurai_archer_back"
+  ],
+  "archer-awakened": [
+    "awakened_archer",
+    "awakened_archer_back"
+  ],
+  "wizard-plain": [
+    "hero_res_wizard",
+    "hero_res_wizard_back"
+  ],
+  "wizard-awakened": [
+    "awakened_wizard",
+    "awakened_wizard_back"
+  ],
+  "samurai-plain": [
+    "hero_res_samurai",
+    "hero_res_samurai_back"
+  ],
+  "samurai-awakened": [
+    "awakened_samurai",
+    "awakened_samurai_back"
+  ],
+  "kunoichi-plain": [
+    "hero_res_kunoichi",
+    "hero_res_kunoichi_back"
+  ],
+  "kunoichi-awakened": [
+    "awakened_kunoichi",
+    "awakened_kunoichi_back"
+  ],
+  "paladin-plain": [
+    "hero_res_paladin",
+    "hero_res_paladin_back"
+  ],
+  "paladin-awakened": [
+    "awakened_paladin",
+    "awakened_paladin_back"
+  ],
+  "buccaneer-plain": [
+    "hero_res_buccaneer",
+    "hero_res_buccaneer_back"
+  ],
+  "buccaneer-awakened": [
+    "awakened_buccaneer",
+    "awakened_buccaneer_back"
+  ],
+  "peasant": [
+    "hero_res_peasant",
+    "hero_res_peasant_back",
+    "awakened_peasant",
+    "awakened_peasant_back"
+  ],
+  "ninja-monk": [
+    "hero_res_ninja_monk",
+    "hero_res_ninja_monk_back",
+    "awakened_ninjaMonk",
+    "awakened_ninjaMonk_back"
+  ],
+  "wanderer": [
+    "hero_res_wanderer",
+    "hero_res_wanderer_back",
+    "awakened_wanderer",
+    "awakened_wanderer_back"
+  ],
+  "lightning-mage": [
+    "hero_res_lightning_mage",
+    "hero_res_lightning_mage_back",
+    "awakened_lightningMage",
+    "awakened_lightningMage_back"
+  ],
+  "kitsune": [
+    "hero_res_kitsune",
+    "hero_res_kitsune_back",
+    "awakened_kitsune",
+    "awakened_kitsune_back"
+  ],
+  "karasu": [
+    "hero_res_karasu",
+    "hero_res_karasu_back",
+    "awakened_karasu",
+    "awakened_karasu_back"
+  ],
+  "yamabushi": [
+    "hero_res_yamabushi",
+    "hero_res_yamabushi_back",
+    "awakened_yamabushi",
+    "awakened_yamabushi_back"
+  ],
+  "werewolf": [
+    "hero_res_werewolf",
+    "hero_res_werewolf_back",
+    "awakened_werewolf",
+    "awakened_werewolf_back"
+  ],
+  "minotaur": [
+    "hero_res_minotaur",
+    "hero_res_minotaur_back",
+    "awakened_minotaur",
+    "awakened_minotaur_back"
+  ],
+  "satyr": [
+    "hero_res_satyr",
+    "hero_res_satyr_back",
+    "awakened_satyr",
+    "awakened_satyr_back"
+  ],
+  "gorgon": [
+    "hero_res_gorgon",
+    "hero_res_gorgon_back",
+    "awakened_gorgon",
+    "awakened_gorgon_back"
+  ],
+  "cleric": [
+    "hero_res_cleric",
+    "hero_res_cleric_back",
+    "awakened_cleric",
+    "awakened_cleric_back"
+  ],
+  "archer-alternate": [
+    "hero_samurai_archer",
+    "hero_samurai_archer_back",
+    "awakened_archer",
+    "awakened_archer_back"
+  ],
+  "samurai-alternate": [
+    "hero_res_samurai",
+    "hero_res_samurai_back",
+    "awakened_samurai",
+    "awakened_samurai_back"
+  ],
+  "kunoichi-alternate": [
+    "hero_res_kunoichi",
+    "hero_res_kunoichi_back",
+    "awakened_kunoichi",
+    "awakened_kunoichi_back"
+  ],
+  "wizard-alternate": [
+    "hero_res_wizard",
+    "hero_res_wizard_back",
+    "awakened_wizard",
+    "awakened_wizard_back"
+  ],
+  "buccaneer-alternate": [
+    "hero_res_buccaneer",
+    "hero_res_buccaneer_back",
+    "awakened_buccaneer",
+    "awakened_buccaneer_back"
+  ],
+  "warlock": [
+    "hero_res_warlock",
+    "hero_res_warlock_back",
+    "awakened_warlock",
+    "awakened_warlock_back"
+  ],
+  "riflebot": [
+    "hero_res_rifle_bot",
+    "hero_res_rifle_bot_back",
+    "awakened_rifleBot",
+    "awakened_rifleBot_back"
+  ],
+  "wolfbard": [
+    "hero_res_wolf_bard",
+    "hero_res_wolf_bard_back",
+    "awakened_wolfBard",
+    "awakened_wolfBard_back"
+  ],
+  "paladin-alternate": [
+    "hero_res_paladin",
+    "hero_res_paladin_back",
+    "awakened_paladin",
+    "awakened_paladin_back"
+  ],
+  "druid": [
+    "hero_res_druid",
+    "hero_res_druid_back",
+    "awakened_druid",
+    "awakened_druid_back"
+  ],
+  "barbarian": [
+    "hero_res_barbarian",
+    "hero_res_barbarian_back",
+    "awakened_barbarian",
+    "awakened_barbarian_back"
+  ],
+  "illusionist": [
+    "hero_res_illusionist",
+    "hero_res_illusionist_back",
+    "awakened_illusionist",
+    "awakened_illusionist_back"
+  ],
+  "beastmaster": [
+    "hero_res_beastmaster",
+    "hero_res_beastmaster_back",
+    "awakened_beastmaster",
+    "awakened_beastmaster_back"
+  ],
+  "kraken": [
+    "hero_res_kraken",
+    "hero_res_kraken_back",
+    "awakened_kraken",
+    "awakened_kraken_back"
+  ],
+  "lancer": [
+    "hero_res_lancer",
+    "hero_res_lancer_back",
+    "awakened_lancer",
+    "awakened_lancer_back"
+  ],
+  "reaper": [
+    "hero_res_reaper",
+    "hero_res_reaper_back",
+    "awakened_reaper",
+    "awakened_reaper_back"
+  ],
+  "timewitch": [
+    "hero_res_time_witch",
+    "hero_res_time_witch_back",
+    "awakened_timeWitch",
+    "awakened_timeWitch_back"
+  ],
+  "ranger": [
+    "hero_res_ranger",
+    "hero_res_ranger_back",
+    "awakened_ranger",
+    "awakened_ranger_back"
+  ],
+  "gunslinger": [
+    "hero_res_gunslinger",
+    "hero_res_gunslinger_back",
+    "awakened_gunslinger",
+    "awakened_gunslinger_back"
+  ],
+  "siegebot": [
+    "hero_res_siege_bot",
+    "hero_res_siege_bot_back",
+    "awakened_siegeBot",
+    "awakened_siegeBot_back"
+  ],
+  "dragoon": [
+    "hero_res_dragoon",
+    "hero_res_dragoon_back",
+    "awakened_dragoon",
+    "awakened_dragoon_back"
+  ],
+  "samuraicommander": [
+    "hero_res_samurai_commander",
+    "hero_res_samurai_commander_back",
+    "awakened_samuraiCommander",
+    "awakened_samuraiCommander_back"
+  ],
+  "mercenary": [
+    "hero_res_mercenary",
+    "hero_res_mercenary_back",
+    "awakened_mercenary",
+    "awakened_mercenary_back"
+  ],
+  "dreadpirate": [
+    "hero_res_dread_pirate",
+    "hero_res_dread_pirate_back",
+    "awakened_dreadPirate",
+    "awakened_dreadPirate_back"
+  ],
+  "juggernaut": [
+    "hero_res_juggernaut",
+    "hero_res_juggernaut_back",
+    "awakened_juggernaut",
+    "awakened_juggernaut_back"
+  ],
+  "sage": [
+    "hero_res_sage",
+    "hero_res_sage_back",
+    "awakened_sage",
+    "awakened_sage_back"
+  ],
+  "tyrant": [
+    "hero_res_tyrant",
+    "hero_res_tyrant_back",
+    "awakened_tyrant",
+    "awakened_tyrant_back"
+  ],
+  "vampirelord": [
+    "hero_res_vampire_lord",
+    "hero_res_vampire_lord_back"
+  ],
+  "hemomancer": [
+    "hero_res_hemomancer",
+    "hero_res_hemomancer_back"
+  ],
+  "nightstalker": [
+    "hero_res_nightstalker",
+    "hero_res_nightstalker_back"
+  ],
+  "bloodgargoyle": [
+    "hero_res_blood_gargoyle",
+    "hero_res_blood_gargoyle_back"
+  ],
+  "dhampir": [
+    "hero_res_dhampir",
+    "hero_res_dhampir_back"
+  ],
+  "geomancer": [
+    "hero_res_geomancer",
+    "hero_res_geomancer_back"
+  ],
+  "bellwarden": [
+    "hero_res_bell_warden",
+    "hero_res_bell_warden_back"
+  ],
+  "peasant-alternate": [
+    "hero_res_peasant",
+    "hero_res_peasant_back",
+    "awakened_peasant",
+    "awakened_peasant_back"
+  ],
+  "karasu-alternate": [
+    "hero_res_karasu",
+    "awakened_karasu",
+    "awakened_karasu_back"
+  ],
+  "werewolf2": [
+    "hero_res_werewolf_brute",
+    "hero_res_werewolf_brute_back",
+    "awakened_werewolfBrute",
+    "awakened_werewolfBrute_back"
+  ],
+  "shambler": [
+    "hero_res_shambler",
+    "hero_res_shambler_back",
+    "awakened_shambler",
+    "awakened_shambler_back"
+  ],
+  "mummy": [
+    "hero_res_mummy",
+    "hero_res_mummy_back",
+    "awakened_mummy",
+    "awakened_mummy_back"
+  ],
+  "wardrummer": [
+    "hero_res_war_drummer",
+    "hero_res_war_drummer_back"
+  ],
+  "falconer": [
+    "hero_res_falconer",
+    "hero_res_falconer_back"
+  ],
+  "banneret": [
+    "hero_res_banneret",
+    "hero_res_banneret_back"
+  ],
+  "astralsphinx": [
+    "hero_res_astral_sphinx",
+    "hero_res_astral_sphinx_back"
+  ],
+  "plaguedoctor": [
+    "hero_res_plague_doctor",
+    "hero_res_plague_doctor_back"
+  ],
+  "bombardier": [
+    "hero_res_bombardier",
+    "hero_res_bombardier_back"
+  ],
+  "knight-alternate": [
+    "hero_soldier_back",
+    "awakened_knight",
+    "awakened_knight_back"
+  ],
+  "ninjamonk-alternate": [
+    "hero_res_ninja_monk",
+    "awakened_ninjaMonk",
+    "awakened_ninjaMonk_back"
+  ],
+  "wanderer-alternate": [
+    "hero_res_wanderer",
+    "awakened_wanderer",
+    "awakened_wanderer_back"
+  ],
+  "kitsune-alternate": [
+    "hero_res_kitsune",
+    "hero_res_kitsune_back",
+    "awakened_kitsune",
+    "awakened_kitsune_back"
+  ],
+  "werewolf-alternate": [
+    "hero_res_werewolf",
+    "awakened_werewolf",
+    "awakened_werewolf_back"
+  ],
+  "werewolf2-alternate": [
+    "hero_res_werewolf_brute",
+    "hero_res_werewolf_brute_back",
+    "awakened_werewolfBrute",
+    "awakened_werewolfBrute_back"
+  ],
+  "arcblade": [
+    "hero_res_arc_blade",
+    "hero_res_arc_blade_back",
+    "awakened_arcBlade",
+    "awakened_arcBlade_back"
+  ],
+  "demonswordsman": [
+    "hero_res_demon_swordsman",
+    "hero_res_demon_swordsman_back",
+    "awakened_demonSwordsman",
+    "awakened_demonSwordsman_back"
+  ],
+  "miragedancer": [
+    "hero_res_mirage_dancer",
+    "hero_res_mirage_dancer_back"
+  ],
+  "corsairsurgeon": [
+    "hero_res_corsair_surgeon",
+    "hero_res_corsair_surgeon_back"
+  ],
+  "harpooner": [
+    "hero_res_harpooner",
+    "hero_res_harpooner_back"
+  ],
+  "nyxara": [
+    "mythic_nyxara",
+    "mythic_nyxara_back"
+  ],
+  "yamabushi-alternate": [
+    "hero_res_yamabushi",
+    "awakened_yamabushi",
+    "awakened_yamabushi_back"
+  ],
+  "minotaur-alternate": [
+    "hero_res_minotaur",
+    "awakened_minotaur",
+    "awakened_minotaur_back"
+  ],
+  "satyr-alternate": [
+    "hero_res_satyr",
+    "awakened_satyr",
+    "awakened_satyr_back"
+  ],
+  "cleric-alternate": [
+    "awakened_cleric",
+    "awakened_cleric_back"
+  ],
+  "druid-alternate": [
+    "hero_res_druid",
+    "awakened_druid",
+    "awakened_druid_back"
+  ],
+  "priestess": [
+    "hero_res_priestess",
+    "hero_res_priestess_back",
+    "awakened_priestess",
+    "awakened_priestess_back"
+  ],
+  "astrologer": [
+    "hero_res_astrologer",
+    "hero_res_astrologer_back"
+  ],
+  "seraph": [
+    "hero_res_seraph",
+    "hero_res_seraph_back"
+  ],
+  "seareaver": [
+    "hero_res_sea_reaver",
+    "hero_res_sea_reaver_back"
+  ],
+  "vael": [
+    "mythic_vael",
+    "mythic_vael_back"
+  ],
+  "gorgon-alternate": [
+    "hero_res_gorgon",
+    "hero_res_gorgon_back",
+    "awakened_gorgon",
+    "awakened_gorgon_back"
+  ],
+  "samuraicommander-alternate": [
+    "hero_res_samurai_commander",
+    "awakened_samuraiCommander",
+    "awakened_samuraiCommander_back"
+  ],
+  "barbarian-alternate": [
+    "hero_res_barbarian",
+    "awakened_barbarian",
+    "awakened_barbarian_back"
+  ],
+  "ranger-alternate": [
+    "hero_res_ranger",
+    "hero_res_ranger_back",
+    "awakened_ranger",
+    "awakened_ranger_back"
+  ],
+  "warlock-alternate": [
+    "hero_res_warlock",
+    "hero_res_warlock_back",
+    "awakened_warlock",
+    "awakened_warlock_back"
+  ],
+  "gunslinger-alternate": [
+    "hero_res_gunslinger",
+    "awakened_gunslinger",
+    "awakened_gunslinger_back"
+  ],
+  "shambler-alternate": [
+    "hero_res_shambler",
+    "hero_res_shambler_back",
+    "awakened_shambler",
+    "awakened_shambler_back"
+  ],
+  "riflebot-alternate": [
+    "hero_res_rifle_bot",
+    "hero_res_rifle_bot_back",
+    "awakened_rifleBot",
+    "awakened_rifleBot_back"
+  ],
+  "inquisitor": [
+    "hero_res_inquisitor",
+    "hero_res_inquisitor_back"
+  ],
+  "astrax": [
+    "mythic_astrax",
+    "mythic_astrax_back"
+  ],
+  "ilyra": [
+    "mythic_ilyra",
+    "mythic_ilyra_back"
+  ],
+  "orrun": [
+    "mythic_orrun",
+    "mythic_orrun_back"
+  ],
+  "lightningmage-alternate": [
+    "awakened_lightningMage",
+    "awakened_lightningMage_back"
+  ],
+  "mercenary-alternate": [
+    "hero_res_mercenary",
+    "hero_res_mercenary_back",
+    "awakened_mercenary",
+    "awakened_mercenary_back"
+  ],
+  "mummy-alternate": [
+    "hero_res_mummy",
+    "hero_res_mummy_back",
+    "awakened_mummy",
+    "awakened_mummy_back"
+  ],
+  "wolfbard-alternate": [
+    "hero_res_wolf_bard",
+    "hero_res_wolf_bard_back",
+    "awakened_wolfBard",
+    "awakened_wolfBard_back"
+  ],
+  "beastmaster-alternate": [
+    "hero_res_beastmaster",
+    "hero_res_beastmaster_back",
+    "awakened_beastmaster",
+    "awakened_beastmaster_back"
+  ],
+  "kraken-alternate": [
+    "hero_res_kraken",
+    "hero_res_kraken_back",
+    "awakened_kraken",
+    "awakened_kraken_back"
+  ],
+  "lancer-alternate": [
+    "hero_res_lancer",
+    "hero_res_lancer_back",
+    "awakened_lancer",
+    "awakened_lancer_back"
+  ],
+  "reaper-alternate": [
+    "hero_res_reaper",
+    "hero_res_reaper_back",
+    "awakened_reaper",
+    "awakened_reaper_back"
+  ],
+  "timewitch-alternate": [
+    "awakened_timeWitch",
+    "awakened_timeWitch_back"
+  ],
+  "arcblade-alternate": [
+    "hero_res_arc_blade",
+    "hero_res_arc_blade_back",
+    "awakened_arcBlade",
+    "awakened_arcBlade_back"
+  ],
+  "dreadpirate-alternate": [
+    "hero_res_dread_pirate",
+    "hero_res_dread_pirate_back",
+    "awakened_dreadPirate",
+    "awakened_dreadPirate_back"
+  ],
+  "siegebot-alternate": [
+    "hero_res_siege_bot",
+    "hero_res_siege_bot_back",
+    "awakened_siegeBot",
+    "awakened_siegeBot_back"
+  ],
+  "illusionist-alternate": [
+    "hero_res_illusionist",
+    "hero_res_illusionist_back",
+    "awakened_illusionist",
+    "awakened_illusionist_back"
+  ],
+  "priestess-alternate": [
+    "hero_res_priestess",
+    "hero_res_priestess_back",
+    "awakened_priestess",
+    "awakened_priestess_back"
+  ],
+  "dragoon-alternate": [
+    "hero_res_dragoon",
+    "hero_res_dragoon_back",
+    "awakened_dragoon",
+    "awakened_dragoon_back"
+  ],
+  "juggernaut-alternate": [
+    "hero_res_juggernaut",
+    "hero_res_juggernaut_back",
+    "awakened_juggernaut",
+    "awakened_juggernaut_back"
+  ],
+  "sage-alternate": [
+    "awakened_sage",
+    "awakened_sage_back"
+  ],
+  "demonswordsman-alternate": [
+    "hero_res_demon_swordsman",
+    "hero_res_demon_swordsman_back",
+    "awakened_demonSwordsman",
+    "awakened_demonSwordsman_back"
+  ],
+  "tyrant-alternate": [
+    "hero_res_tyrant_back",
+    "awakened_tyrant",
+    "awakened_tyrant_back"
+  ],
+  "vampirelord-alternate": [
+    "hero_res_vampire_lord",
+    "hero_res_vampire_lord_back"
+  ],
+  "bloodgargoyle-alternate": [
+    "hero_res_blood_gargoyle",
+    "hero_res_blood_gargoyle_back"
+  ],
+  "geomancer-alternate": [
+    "hero_res_geomancer",
+    "hero_res_geomancer_back"
+  ],
+  "treant": [
+    "hero_res_treant",
+    "hero_res_treant_back",
+    "awakened_treant",
+    "awakened_treant_back"
+  ],
+  "treant-alternate": [
+    "hero_res_treant",
+    "hero_res_treant_back",
+    "awakened_treant",
+    "awakened_treant_back"
+  ],
+  "werewolf_awakened-alternate": [
+    "hero_res_werewolf_awakened",
+    "hero_res_werewolf_awakened_back"
+  ],
+  "hemomancer-alternate": [
+    "hero_res_hemomancer",
+    "hero_res_hemomancer_back"
+  ],
+  "nightstalker-alternate": [
+    "hero_res_nightstalker",
+    "hero_res_nightstalker_back"
+  ],
+  "dhampir-alternate": [
+    "hero_res_dhampir",
+    "hero_res_dhampir_back"
+  ],
+  "wardrummer-alternate": [
+    "hero_res_war_drummer",
+    "hero_res_war_drummer_back"
+  ],
+  "bellwarden-alternate": [
+    "hero_res_bell_warden",
+    "hero_res_bell_warden_back"
+  ],
+  "falconer-alternate": [
+    "hero_res_falconer",
+    "hero_res_falconer_back"
+  ],
+  "banneret-alternate": [
+    "hero_res_banneret",
+    "hero_res_banneret_back"
+  ],
+  "astralsphinx-alternate": [
+    "hero_res_astral_sphinx",
+    "hero_res_astral_sphinx_back"
+  ],
+  "miragedancer-alternate": [
+    "hero_res_mirage_dancer",
+    "hero_res_mirage_dancer_back"
+  ],
+  "bombardier-alternate": [
+    "hero_res_bombardier",
+    "hero_res_bombardier_back"
+  ],
+  "treant2": [
+    "hero_res_treant2",
+    "hero_res_treant2_back",
+    "awakened_treant2",
+    "awakened_treant2_back"
+  ],
+  "treant3": [
+    "hero_res_treant3",
+    "hero_res_treant3_back",
+    "awakened_treant3",
+    "awakened_treant3_back"
+  ],
+  "werewolf_awakened": [
+    "hero_res_werewolf_awakened",
+    "hero_res_werewolf_awakened_back"
+  ],
+  "treant3-alternate": [
+    "hero_res_treant3",
+    "hero_res_treant3_back",
+    "awakened_treant3",
+    "awakened_treant3_back"
+  ],
+  "treant2-alternate": [
+    "hero_res_treant2",
+    "hero_res_treant2_back",
+    "awakened_treant2",
+    "awakened_treant2_back"
+  ]
+}

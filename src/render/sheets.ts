@@ -6,6 +6,8 @@ import { SOFT } from './softCanvas';
 import { Rectangle, Texture } from 'pixi.js';
 import { loadRulers } from './rulerArt';
 import { loadImage } from './loadImage';
+import { attackTween } from './motionRules';
+import { attackInbetweenUrls } from './attackInbetweenArt';
 import layout from '../art/units/sheets.json';
 import { MYTHIC_URLS } from './mythicArt';
 import { RESONANCE_URLS } from './resonanceArt';
@@ -427,6 +429,7 @@ const URLS: Record<string, string> = {
 const LAYOUT: Record<string, Layout> = { ...layout, ...awakened.layouts };
 const frames = new Map<string, Texture[]>();
 const images = new Map<string, HTMLImageElement>();
+const attackTweens = new WeakMap<Texture, Texture>();
 const loading = new Map<string, Promise<void>>();
 
 /** Decode a sheet only when needed; repeated requests share one load. */
@@ -435,7 +438,11 @@ function loadSheet(id: string): Promise<void> {
   const pending = loading.get(id);
   if (pending) return pending;
   const task = (async () => {
-    const img = await loadImage(URLS[id]);
+    const transitionUrls = attackInbetweenUrls[id];
+    const primary = transitionUrls?.attack ? loadImage(transitionUrls.attack) : undefined;
+    const alternate = transitionUrls?.attack2 === transitionUrls?.attack ? primary
+      : transitionUrls?.attack2 ? loadImage(transitionUrls.attack2) : undefined;
+    const [img, basicDrawing, alternateDrawing] = await Promise.all([loadImage(URLS[id]), primary, alternate]);
     // (COSMETICS: Duchess's battle sheet in the costume she wears, `redressDuchess` when it changes)
     const base = Texture.from(id === DUCHESS_SHEET ? await dressBattle(img) : img);
     const l = LAYOUT[id];
@@ -446,6 +453,17 @@ function loadSheet(id: string): Promise<void> {
       frames.set(`${id}:${row}`, list);
     });
     for (const [alias, row] of Object.entries(l.aliases ?? {})) frames.set(`${id}:${alias}`, frames.get(`${id}:${row}`)!);
+    for (const [row, drawing] of [['attack', basicDrawing], ['attack2', alternateDrawing]] as const) {
+      if (!drawing) continue;
+      const keys = frames.get(`${id}:${row}`)!;
+      const source = Texture.from(drawing).source;
+      source.scaleMode = base.source.scaleMode;
+      // The strip holds the wind-up and follow-through transitions, in playback order.
+      for (const [cell, frame] of [0, keys.length - 2].entries()) {
+        const texture = new Texture({ source, frame: new Rectangle(cell * l.w, 0, l.w, l.h) });
+        attackTweens.set(keys[frame], texture);
+      }
+    }
     images.set(id, img);
   })();
   loading.set(id, task);
@@ -495,6 +513,60 @@ export async function loadSomeSheets(ids: readonly string[]): Promise<void> {
 
 /** An animation's frames (idle when the sheet has no such row). */
 export const framesOf = (sheet: string, anim: Anim): Texture[] => frames.get(`${sheet}:${anim}`) ?? frames.get(`${sheet}:idle`)!;
+/** Estimate the upper figure's horizontal centre without the outer weapon tips. */
+function attackCentre(g: CanvasRenderingContext2D, width: number, height: number): number {
+  const margin = Math.floor(width / 8);
+  const top = Math.floor(height / 5);
+  const columns = width - 2 * margin;
+  const pixels = g.getImageData(margin, top, columns, Math.max(1, Math.floor(height * 0.55))).data;
+  let total = 0;
+  let weighted = 0;
+  for (let i = 3; i < pixels.length; i += 4) {
+    const alpha = pixels[i];
+    total += alpha;
+    weighted += ((i - 3) / 4 % columns + margin) * alpha;
+  }
+  return total ? weighted / total : width / 2;
+}
+
+/** Prefer drawn in-betweens. Other sheets ease the outgoing silhouette toward
+ * the next pose with the feet held at the bottom. */
+export function attackTexture(row: Texture[], progress: number, reduced: boolean): Texture {
+  const frame = Math.max(0, Math.min(row.length - 1, Math.floor(progress * row.length)));
+  const pose = row[frame];
+  if (reduced || attackTween(progress, row.length) < 0) return pose;
+  const cached = attackTweens.get(pose);
+  if (cached) return cached;
+
+  const { width, height } = pose.frame;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const g = canvas.getContext('2d', SOFT);
+  if (!g) return pose;
+  const draw = (texture: Texture) => {
+    const { x, y } = texture.frame;
+    g.drawImage(texture.source.resource, x, y, width, height, 0, 0, width, height);
+  };
+  draw(pose);
+  const from = attackCentre(g, width, height);
+  g.clearRect(0, 0, width, height);
+  draw(row[frame + 1]);
+  const to = attackCentre(g, width, height);
+  g.clearRect(0, 0, width, height);
+
+  // A slight shear closes part of the gap to the next pose. Drawing only the
+  // outgoing cel keeps narrow weapons and limbs from appearing twice.
+  const lean = Math.max(-0.06, Math.min(0.06, (to - from) / height));
+  g.imageSmoothingEnabled = false;
+  g.setTransform(1, 0, -lean, 1, lean * height, 0);
+  draw(pose);
+  const tween = Texture.from(canvas, true);
+  tween.source.scaleMode = pose.source.scaleMode;
+  attackTweens.set(pose, tween);
+  return tween;
+}
+
 /** Whether a sheet's figures face right as drawn (so a mirror is needed to face left). */
 export const facesRightOf = (sheet: string) => LAYOUT[sheet].facesRight !== false;
 /** How tall the figure stands in the frame, in the sheet's pixels. */
