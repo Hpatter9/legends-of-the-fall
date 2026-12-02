@@ -61,11 +61,14 @@ export function figKeyOf(m: CastMember, c: Cast | undefined, look: number = m.lo
 }
 
 /** CINE-BACKDROPS: the painted places a film can be set in (`Scene.place`), each a painting the game already has (`paintedArt.ts`): the
- *  Summoning Sanctum (the Eidolon chains' prologues) and the throne hall (the court's films). */
-export const PAINTED_PLACES: readonly string[] = ['sanctum', 'throneHall'];
+ *  Summoning Sanctum (the Eidolon chains' prologues), the throne hall (the court's films) and the Last Keep's title panel (the opening's
+ *  first shot). */
+export const PAINTED_PLACES: readonly string[] = ['sanctum', 'throneHall', 'lastKeep'];
 
-/** The ground at a shot: the film's painted place, else the shot's land, else the last one set before it (as the old player's `lookAt`). */
+/** The ground at a shot: the shot's own painted place (that shot only: the opening's title panel), the film's painted place, else the shot's land, else the last one set before it (as the old player's `lookAt`). */
 export function landAt(scene: Scene, shot: number): string {
+  const own = scene.shots[shot]?.place;
+  if (own && PAINTED_PLACES.includes(own)) return `place:${own}`;
   if (scene.place && PAINTED_PLACES.includes(scene.place)) return `place:${scene.place}`;
   for (let i = shot; i >= 0; i--) if (scene.shots[i]?.look) return scene.shots[i].look!;
   return 'highlands';

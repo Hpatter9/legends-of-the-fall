@@ -21,15 +21,10 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Coin and unit arrows** (ART-SWEEP A and B) | 2 sheets | [art-sweep A, B](notes/art-sweep-art-prompts.md) | `art/art-sweep` | The gold coin everywhere gold is shown; the army-weakness arrow on heroes, the high-ground arrow, the upgrade chevron |
-| 1 | **Cutscene paintings, pilot** (CINE-PAINTED 1 to 4) | 4 | [cine-painted, Priority 1](notes/cine-painted-art-prompts.md) | `art/cine-painted` | The Orc Warband's land, Warlord, Grunt and Chieftain: the first story scenes to turn painted |
-| 1 | **Awakened heroes, first three** (HERO-HIRES 6, 17, 33) | 3 | [hero-hires: Cleric, Knight, Samurai](notes/hero-hires-art-prompts.md) | `art/hero-hires` | The blocky awakened pictures repainted at twice the size; these three show the look before the rest |
 | 2 | **Small icons** (ART-SWEEP C to G) | 5 sheets | [art-sweep C, D, E, F, G](notes/art-sweep-art-prompts.md) | `art/art-sweep` | Crowns, stones, shards and XP inline; rank stars and gems; locks, ticks, skulls, MVP crown; chests; XP tomes |
-| 2 | **Cutscene paintings, most seen** (CINE-PAINTED 5 to 46) | 42 | [cine-painted, Priority 2](notes/cine-painted-art-prompts.md) | `art/cine-painted` | The rulers, the Last Keep title panel, and each army's land, warlord, first boss and escort |
-| 2 | **Awakened heroes, the other 42** (HERO-HIRES) | 42 | [hero-hires, the rest](notes/hero-hires-art-prompts.md) | `art/hero-hires` | As above, every other blocky awakened picture |
 | 2 | **The tutorial's pointing hand** (FS1) | 1 | [first-steps](notes/first-steps-art-prompts.md) | `art/first-steps` | The hand that points in the guided first run (a brass arrow stands in) |
 | 2 | **King First: the five quest kings' faces** (KING-FIRST 7) | 5 | [king-first](notes/king-first-art-prompts.md#the-five-quest-kings-faces-king-first-7) | `art/king-first` | Each king won by a quest tells it in their own face (the tavern's card, the stories' dialogue box, the Quest complete card); cut from the pixel sheets for now |
 | 2 | **King First: the three starting groups' crests** (KING-FIRST 7) | 1 sheet | [king-first](notes/king-first-art-prompts.md#the-three-group-crests-the-hero-pick) | `art/king-first` | The new save's group pick: the Holy, the Frontier and the Knightly (the owner's new groups; the sheet from PR #732 shows the old Samurai, Dead and Beasts groups, so it is not used) |
-| 3 | **Cutscene paintings, the rest** (CINE-PAINTED 47 to 55) | 9 | [cine-painted, Priority 3](notes/cine-painted-art-prompts.md) | `art/cine-painted` | The remaining lands and the elite Gorrak |
 | 3 | **Trait perks' summons** | 3 sheets | [trait-perks](notes/trait-perks-art-prompts.md) | `art/trait-perks` | The sentry turret, the ghost ship and the crown mark the trait perks raise (stand-ins today) |
 | 3 | **Battlefield traps and life** (LAND-IDENTITY) | 3 sheets | [land-identity](notes/land-identity-art-prompts.md) | `art/land-identity` | Traps and hazards, the field's creatures, the lands' set pieces (stand-ins today) |
 | 3 | **Nemesis temperaments** | 1 sheet | [nemesis-depth](notes/nemesis-depth-art-prompts.md) | `art/nemesis-depth` | The eight temperaments' icons |
@@ -79,8 +74,15 @@ no text, no logo, no watermark, original work. Match the soft glow of the effect
 
 Earlier prompt files whose art has all landed: army war room, the assault holds, battle polish, the Bloodtusk structures, the castle tab,
 the royal hall, cosmetics, crown terraces, expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release
-audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's king's banner (PL1, PR #734), King First's eight emblem sheets, tree band, node frames, king's plate and king card (PR #732; wired in KING-FIRST 7). The castle remake and
+audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's
+king's banner (PL1, PR #734), King First's eight emblem sheets, tree band, node frames, king's plate and king card (PR #732; wired in
+KING-FIRST 7), and the 45 awakened heroes repainted at twice the size (HERO-HIRES, wired as HERO-HIRES-WIRE:
+`docs/notes/hero-hires.md`). The castle remake and
 the Bloodtusk weathering prompts are retired (the castle tab becomes the Keep map; the Assault was withdrawn).
+
+- **Cutscene paintings** (CINE-PAINTED 1 to 55, [cine-painted](notes/cine-painted-art-prompts.md), the owner's PR #725): the 16 lands,
+  the 28 foes, the 10 rulers and the Last Keep's title panel, wired by CINE-WIRE (`src/art/cine/`, `src/render/paintedArt.ts`); every
+  story film now plays painted.
 
 ## Adding a request (for builders)
 
