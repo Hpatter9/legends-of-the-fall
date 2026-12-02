@@ -30,14 +30,14 @@ export interface CastCtx {
 
 /** Each passive's numbers, by its key (`spell:n`). */
 export const PV = {
-  chargeBack: 2, rallyToMe: 1.6, lastStand: 1.1, lastStandEach: 0.2, rolling: 1.4, rollingMs: 4000, ringMs: 4000, hedgePow: 40, formationEach: 0.1,
+  chargeBack: 2, holdBash: 1.5, fearMs: 5000, fear: 0.65, rallyToMe: 1.6, lastStand: 1.1, lastStandEach: 0.2, rolling: 1.4, rollingMs: 4000, ringMs: 4000, hedgePow: 40, formationEach: 0.1,
   formationMax: 0.5, reflexMs: 6000, rearguard: 0.75, fissure: 1.6, crackMs: 6000, aftershock: 0.5, upheaval: 1, statueMs: 3000, flowMs: 6000,
   burdenMs: 4000, windMs: 3000, defyMs: 4000, emberLeapMs: 3000, searing: 1.5, kindled: 1.3, ringHeal: 0.05, cauterise: 0.2, cauterMs: 6000,
   gift: 0.7, split: 0.45, molten: 0.6, crater: 6000, boulder: 0.7, boulderMs: 8000, driftMs: 3000, smokeMs: 3000, followMs: 6000, followPow: 20,
   trailMs: 5000, backdraftPow: 30, phoenixBondMs: 10000, phoenixBurst: 0.2, ash: 0.15, pillar: 5, fuelPow: 60, hazeMs: 5000, trailCut: 0.75,
   rainPow: 0.5, prism: 0.6, kindledSpark: 2, overflowCap: 0.3, slowMend: 0.1, linkMs: 5000, lifeline: 0.2, venomBurst: 3, openWound: 1.25,
   woundMs: 4000, focusedLance: 3, wardMs: 6000, nova: 0.3, novaPow: 30, aura: 0.1, auraMs: 6000, blindMs: 6000, many: 1 / 3, martyr: 0.15,
-  shelter: 0.2, noonMs: 5000, noonPow: 15, firstLight: 0.6, morning: 0.4, slowDawn: 0.4,
+  shelter: 0.2, noonMs: 5000, noonPow: 30, firstLight: 0.6, morning: 0.4, slowDawn: 0.4,
 } as const;
 
 /* -------------------------------------------------------------- the helpers */
@@ -147,7 +147,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
     case 'shieldBash:2': {
       const x = foesIn(b, u, v).sort(near(at))[0];
       if (!x) return true;
-      strike(x, BASH_POWER, true);
+      strike(x, BASH_POWER * PV.holdBash, true);
       const h = heroes(b).sort(near(x))[0];
       if (x.alive && h) x.taunt = { to: h.id, until: b.t + 3000 };
       return true;
@@ -239,7 +239,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
         const fs = foes(b).filter((x) => apart(x, h) === 1);
         if (fs.length) moveMany(b, h, fs, 1, 'shove', ev);
         for (const x of fs) {
-          weakFor(b, x, 4000, KING, 0.8);
+          weakFor(b, x, PV.fearMs, KING, PV.fear);
           look(ev, id, x);
         }
       }

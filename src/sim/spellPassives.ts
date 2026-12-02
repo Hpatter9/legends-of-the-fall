@@ -20,7 +20,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   // (Steel, the Iron Stag)
   shieldBash: [
     ['Shield Charge', 'No stun; the foe is knocked two tiles back, and any foe it hits is stunned'],
-    ['Bash and Hold', 'No stun; the foe is taunted to your nearest hero for 3s'],
+    ['Bash and Hold', 'No stun; a heavier blow, and the foe is taunted to your nearest hero for 3s'],
     ['Ricochet Shield', 'The shield bounces to two more foes nearby, each blow half as heavy, no stun'],
   ],
   shield: [
@@ -40,7 +40,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   ],
   warcry: [
     ['Focused Cry', 'Only the hero nearest the tapped tile, but its meter is filled'],
-    ['Fearsome Cry', 'No meter; every foe beside a hero falls back a tile and strikes 20% weaker for 4s'],
+    ['Fearsome Cry', 'No meter; every foe beside a hero falls back a tile and strikes 35% weaker for 5s'],
     ['Echoing Cry', '15 now and 15 again every 2s, four times in all'],
   ],
   pikeWall: [
