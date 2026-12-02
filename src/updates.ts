@@ -27,6 +27,24 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.651.0',
+    date: '2026-12-02',
+    title: 'The king\'s banner',
+    notes: ['Your heroes now line up behind the king\'s own painted banner on the war council screen, its cloth stirring in the wind.'],
+  },
+  {
+    version: '0.650.0',
+    date: '2026-12-02',
+    title: 'A living castle',
+    notes: ['Your keep is now a detailed living town: smoke from the chimneys, pennants in the wind, a turning mill and guards on the walls.', 'At dusk the windows and fires light up, by your phone\'s clock; the Keep card has a Daylight switch to keep it day.'],
+  },
+  {
+    version: '0.649.0',
+    date: '2026-12-02',
+    title: 'Your king, your school',
+    notes: ['Choose your king first: their school is yours, ten spells each, learnt by king level and the Mage Tower on a tree of ranks, upgrades and passives.', 'The Spells tab is now your King page. Other kings are won by beating armies. New players start with the Samurai, the Restless Dead or the Yokai.'],
+  },
+  {
     version: '0.648.0',
     date: '2026-12-02',
     title: 'Spells at your thumb, easier merging',
