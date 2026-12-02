@@ -1,3 +1,4 @@
+import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { DAILY_XP, gainKingXp, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
 import { modeShown, namesHiddenMode } from './sim/hiddenModes';
 import { rulerOf } from './rulerRules';
@@ -89,7 +90,7 @@ import { levelBadge } from './levelBadge';
 import { ratingOf, STAR_CROWNS, STAR_GOLD, type Rating } from './sim/stars';
 import { autoDeploy, autoRound, gearCount, pickSquad } from './sim/autoplay';
 import { autoMergeOpen, autoPlaceOpen, FEATURES, featuresToTell, markTold } from './sim/featureUnlocks';
-import { spellSlots, tellSlots } from './sim/spellSlots';
+import { spellSlots } from './sim/spellSlots';
 import { autoMerge, canMerge, merge, mergeMatches, mergeReady, type Merged } from './sim/merge';
 import { bodyBox, CARD_PAD, mergeDropTarget, type DropBody } from './mergeDropRules';
 import { flickToBench, inReturnZone, pushTrail, type DragPoint } from './benchDrop';
@@ -181,9 +182,8 @@ import { autoSpellsFor, spellAutoSaved } from './sim/autoCast';
 import { autoHolds, holdLines, type AutoHold } from './sim/autoHold';
 import { bindSpellbook } from './spellbook';
 import { snapSpell } from './sim/spellAim';
-import { castList, fitSchool, schoolOf } from './sim/schools';
+import { fitSchool, schoolOf } from './sim/schools';
 import { armDecree } from './sim/decrees';
-import { fightRanks } from './sim/spellRanks';
 import { bindDecree, refreshDecree } from './decreeHud';
 import { setBackdrop, panBackdrop } from './render/backdrop';
 import { BoardView, loadBoardArt } from './render/boardView';
@@ -509,6 +509,8 @@ class Game {
     watchSaves();
     let unreadable: string | null = null;
     this.meta = loadMeta((Date.now() % 100000) + 1, localStorage, (raw) => (unreadable = raw));
+    // (KING-FIRST 3b: a save from before the tree has its spellbook turned into its king's tree, once)
+    convertOld(this.meta, settings().ruler);
     if (unreadable !== null) await tellUnreadable(keepUnreadable(unreadable));
     // (DUCHESS-TAPS: a tap on her by the panel counts on this meta)
     this.goat.metaOf = () => this.meta;
@@ -1684,8 +1686,9 @@ class Game {
     if (!this.b.duel) this.eid.arm(this.b, midBossWave(this.run, this.run.stage), !!qbNow && !!trialOfBattle(qbNow.id));
     // (KING-SPELLS batch 2: the ruler's Decree, once a fight)
     if (!this.b.duel) armDecree(this.b, schoolOf(settings().ruler).decree);
-    // (KING-SPELLS batch 3: the save's spell ranks)
-    this.b.spells.ranks = fightRanks(this.meta.spellbook);
+    // (KING-FIRST 3b: the king's tree: its ranks, Enhancements and passives, and the passives' starting mana)
+    this.b.spells.kingFx = kingFxOf(this.meta, settings().ruler);
+    this.b.spells.mana += this.b.spells.kingFx.mods.start;
     // (the ultimates: tapped by the player, or on their own with Auto on, or under auto-replay)
     this.setAutoOn(this.b);
     this.showAuto();
@@ -2956,12 +2959,12 @@ class Game {
   private setAutoOn(b: Battle): void {
     b.autoUlt = this.ultAutoOn();
     const spells = this.spellAutoOn();
-    if (spells !== !!b.autoSpells) b.autoSpells = autoSpellsFor(spells, castList(this.meta.spellbook));
+    if (spells !== !!b.autoSpells) b.autoSpells = autoSpellsFor(spells, kingCastList(this.meta, settings().ruler));
   }
   /** Both Auto buttons as the save and the replay have them; the spells' shows only while spells are equipped. */
   private showAuto(): void {
     this.hud.setAuto(this.ultAutoOn(), anyUltimate(this.b));
-    this.hud.setSpellAuto(this.spellAutoOn(), castList(this.meta.spellbook).length > 0);
+    this.hud.setSpellAuto(this.spellAutoOn(), kingCastList(this.meta, settings().ruler).length > 0);
   }
 
   private wire(): void {
@@ -3423,7 +3426,7 @@ class Game {
       fits: b.phase === 'deploy' ? this.coachSpot() !== null : undefined,
       lone: b.phase === 'deploy' && this.coachLone() !== null,
       fightMs: b.t,
-      spellReady: b.phase === 'fight' && castList(this.meta.spellbook).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
+      spellReady: b.phase === 'fight' && kingCastList(this.meta, settings().ruler).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
     };
   }
 
@@ -3530,7 +3533,8 @@ class Game {
   /** SPELL-SLOTS: a spell slot the stars have just opened is told once, by the standard notice (a toast, which the run's recap lists in
    *  its news). While the spellbook is shut the slot takes its default spell (`tellSlots`), so the orbs are drawn again. */
   private tellSpellSlots(): void {
-    const lines = tellSlots(this.meta, settings().ruler);
+    // (KING-FIRST 3b: the three slots are open from the start: no slot is told any more; the king's level-ups are, `tellKing`)
+    const lines: string[] = [];
     if (!lines.length) return;
     saveMeta(this.meta);
     this.buildSpells();
@@ -4901,7 +4905,7 @@ class Game {
   private buildSpells(): void {
     const cards = $('spellCards');
     cards.replaceChildren();
-    for (const id of castList(this.meta.spellbook)) {
+    for (const id of kingCastList(this.meta, settings().ruler)) {
       const sp = SPELLS[id];
       const card = document.createElement('button');
       card.className = 'spell';

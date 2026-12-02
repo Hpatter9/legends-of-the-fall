@@ -1,4 +1,4 @@
-# King First, phase 3a: the king's skill tree, its rules (KING-FIRST)
+# King First, phase 3: the king's skill tree and the King page (KING-FIRST)
 
 The third build phase of the owner-approved King First design ([../design/king-first.md](../design/king-first.md), section 5), first half:
 the tree's rules, its hooks in the fight and an old save's conversion, with their tests. **It ships dark**: no page reads it yet, so nothing
@@ -41,3 +41,35 @@ slots learnt, three at most).
   respec and refunds; a fight with and without the tree; the third-free Key; an old save's conversion; saving and a damaged tree).
 - Ran: `npm run typecheck`; `npm test -- spells-identity ailments-identical nemesis-regression spell king-spells king-first meta save
   release-trim` (all pass). No page changed, so no build or screens for this half.
+
+## Phase 3b: the King page and the fight (`src/kingView.ts`, `src/kingPage.css`)
+
+- **The Spells tab is the King page** (`library.ts` mounts it in the spellbook's place; the painting and the ledger stand aside so it fits):
+  the king's plate (ruler, school, king level and XP bar, the points to spend), the **three battle slots**, the **tree** in four bands
+  (Basic; Core; Tactic and Ward; Grand with the two Key Passives), each spell a node with its rank (n/5), a diamond for its Enhancement and,
+  while locked, its king level and Mage Tower chips; the passives as round stones under their band; the **well** for the node picked
+  (words, numbers, the Enhancement's rider, and Learn, Rank up, Enhance, Put in a slot or Take out, Point back), and the **foot** (points spent,
+  Respec with its cost). Only the tree's band scrolls, sideways, snapping band by band; nothing scrolls up and down at 393x852, 360x780 or
+  412x915. Built from the ornate menu's section and well; no dialog of its own.
+- **The slots**: tap a slot then a learnt spell (or a spell then a slot) to put it there; a spell already slotted swaps.
+- **The fight carries the tree**: the orbs are the king's slots (`kingCastList`), and the fight gets `kingFxOf` (ranks to 5, Enhancements,
+  passives) and the passives' starting mana: on army runs, the Daily, the Trial and the Last Stand (`main.ts`, `standView.ts`). The
+  ruler's Decree is as before.
+- **An old save is converted on load** (`convertOld` with the page's ruler), once.
+- **The tab's mark** shows while the king has a skill point to spend (it showed an empty slot before). The slot-opening notices are no
+  longer told (all three slots are open; the king's level-ups are).
+- **Still as before (for later phases)**: the Spells tab stays shut until the Chapel (phase 4 opens it from the start with the new
+  onboarding); the SPELL auto-cast switch still casts the slotted spells (the hand-cast phase removes it, on the thumb button); changing
+  ruler is still in Settings (phase 4 moves it to the King page among the kings owned); **the Mage Tower's Spell Lectern still swaps the old
+  spellbook's loadout, which the fight no longer reads, so its swap has no effect until it is reworked or retired** (open for the director).
+  The balance tools' bot plays the old loadout and ranks, unchanged.
+
+## Checks (3b)
+
+- Ran: `npm run typecheck`; `npm test -- ui-standard first-steps spell king-first fight-hud library rulers settings tips camp stand chapel
+  store` (301 pass, 0 fail); `npm run web`; `node tools/king-first/shots3.mjs` at 393x852, 360x780 and 412x915: the page fits with no scroll up
+  and down and the tree slides sideways; Rally learnt with a point and saved, into the empty slot; the tree's end (Grand, the Key Passives);
+  a fight whose orbs are the king's slots and which carries the tree; an old save converted (its marks back as points, rank 3 enhanced, its
+  loadout slotted). All ok; shots in `docs/samples/king-first-3/`.
+- Art: the page uses the spell emblems and plain stand-ins for the frames; the tree's band, node frames and the king's plate are prompted in
+  [king-first-art-prompts.md](king-first-art-prompts.md).

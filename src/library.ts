@@ -1,6 +1,10 @@
 // The painted arcane study behind the Spells tab. The spellbook owns the controls;
 // this view owns only the room, the Chapel gate and visible-page ambient motion.
 import { kingProgress } from './sim/king';
+import { kingView } from './kingView';
+import { saveMeta } from './sim/meta';
+import { trialDayKey } from './trialClock';
+import { trialWeekOf } from './sim/trial';
 import { onSettings, settings, saverOn } from './settings';
 import { spellbookView } from './spellbook';
 import { menuWell } from './ornateMenu';
@@ -36,6 +40,14 @@ export class Library {
   private kingLine = el('span', 'lbKing', 'Study. Prepare. Command.');
   private school = el('p', 'lbSchool');
   private book = spellbookView(() => (this.known.textContent = this.book?.known() ?? ''));
+  /** KING-FIRST 3b: the King page in the spellbook's place (`kingView.ts`). */
+  private meta: Meta | null = null;
+  private king = kingView({
+    meta: () => this.meta!,
+    save: () => saveMeta(this.meta!),
+    ruler: () => settings().ruler,
+    week: () => String(trialWeekOf(trialDayKey())),
+  });
   private running = false;
 
   constructor(onCastle: () => void = () => {}) {
@@ -55,10 +67,14 @@ export class Library {
     const go = el('button', 'omPrimary lbGo', 'To the Castle');
     go.addEventListener('click', onCastle);
     this.lock.append(el('h2', '', 'A little magic awaits'), this.lockWhy, go);
-    this.page.append(this.book.root);
+    // (KING-FIRST 3b: the King page takes the tab whole, the painting and the ledger stood aside, so it fits with no scroll up and down)
+    this.page.append(this.king.root);
+    this.scene.hidden = true;
+    this.root.classList.add('lbKingPage');
     this.panel.append(this.page);
     const ledger = el('div', 'lbLedger');
     ledger.append(this.kingLine, this.known);
+    ledger.hidden = true;
     this.root.append(this.scene, ledger, this.panel);
     this.known.textContent = this.book.known();
     onSettings(() => this.motion());
@@ -66,6 +82,7 @@ export class Library {
   }
 
   update(meta: Meta): void {
+    this.meta = meta;
     this.kingLine.textContent = kingLine(meta);
     const open = spellsOpen(meta);
     this.lock.hidden = open;
@@ -75,7 +92,7 @@ export class Library {
     this.page.hidden = !open;
     this.root.classList.toggle('lbSealed', !open);
     this.school.textContent = `School of ${schoolOf(settings().ruler).name}`;
-    this.book.redraw();
+    if (open) this.king.redraw();
   }
 
   start(): void { this.running = true; this.motion(); }
