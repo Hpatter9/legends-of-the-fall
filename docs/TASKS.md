@@ -1,3 +1,17 @@
+### ATTACK-ANIMATION-REVIEW — Review battle sprites and diagnose Kwame's rear swing
+
+- **Owner / branch / worktree:** Codex; `fix/attack-animation-review`; `/workspace/legends-of-the-fall`.
+- **Scope / completion:** review regular and alternate battle attack rows, compare front and rear poses, and integrate owner-approved redraws for confirmed rear-facing defects.
+- **Status:** redrew all four rear attack poses for Kwame and the recovery pose for Paladin and awakened Buccaneer. Plain and awakened variants use the same corrected poses where applicable. Typecheck, web build, six focused test files and three portrait sizes through the unit renderer passed. [Handoff](notes/attack-animation-review.md).
+
+- **Smoothing follow-up:** added one or two foot-anchored transition frames to the shared battle renderer, keeping the existing pose starts and reduced-motion playback.
+
+- **Drawn poses follow-up:** integrated generated wind-up and follow-through cels for Kwame's basic attack in both views and gear sets.
+
+- **Roster rollout:** first batch integrated. The Archer, Fire Wizard, Samurai, Kunoichi, Paladin and Buccaneer have drawn basic-attack in-betweens in both views and gear states. Coverage with Kwame is 28 of 234 basic attack sheets. Remaining heroes and alternate attack rows are pending.
+
+- **Full-roster rollout:** drawn cels cover all 248 basic attack rows and 223 of 247 alternate rows, including the Druid and Werewolf transformations. Image generation hit its usage limit with 24 alternate rows pending. The requested Strigoi and Blood Gargoyle rear-wing redraws are scoped and awaiting art generation. [Rear-wing briefs](notes/vampire-rear-wings-art-prompts.md).
+
 ### ARMY-WAR-ROOM — Painted campaign room and party strength
 
 - **Owner / branch / worktree:** Codex; `feature/army-war-room`; `/workspace/legends-of-the-fall`.

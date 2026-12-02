@@ -18,6 +18,9 @@ OUT = os.path.join(ROOT, 'src', 'render', 'idleBoxData.ts')
 layout = json.load(open(os.path.join(ROOT, 'src', 'art', 'units', 'sheets.json')))
 found = {}
 for path in sorted(glob.glob(os.path.join(ROOT, 'src', 'art', '**', '*.png'), recursive=True)):
+    # (the attack in-betweens share their sheets' names but are strips of their own, not sheets)
+    if os.sep + 'attack-inbetweens' + os.sep in path:
+        continue
     found.setdefault(os.path.splitext(os.path.basename(path))[0], []).append(path)
 
 rows = {}
