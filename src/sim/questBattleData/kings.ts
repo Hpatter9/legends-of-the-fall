@@ -2,7 +2,10 @@
 // each, opened by the parts of their quests in `../questData/kings.ts`. A king's quest opens when its army falls for the first time, and its
 // battles are that army's own troops on its own lands, a little stronger each time (`like`: the army's Normal at waves 6, 10 and 14); the
 // last ends on the king's arrival. No required cast: the party is the player's own, and its first hero answers (`party:0`). The king speaks in
-// their own painting (`face:<giver>`). Pure data (`../questBattles.ts` has the shape).
+// their own painting (`face:<giver>`). Each battle's `ease` is `npm run quest-rate -- 20 0 --search --prefix=kb`'s: the largest a party at the
+// army's level (no castle, no gear, no spells) wins half the time or more; the Moon Oracle's three at fifteen levels over the Yokai's own
+// (`-- 20 15`), since the Yokai are a wall at their level and the quest opens only once they have fallen. Pure data (`../questBattles.ts`
+// has the shape).
 
 import { close, say, shoot, tell, wide } from '../sceneKit';
 import type { QuestBattle } from '../questBattles';
@@ -25,6 +28,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     blurb: 'The dead have come to collect on a debt the keep never knew it owed.',
     land: 'graveyard',
     like: { army: 'undead', wave: 6 },
+    ease: 0.9,
     cast: [],
     waves: [{ foes: ['skeleton', 'skeleton', 'boneVolley', 'spearman'] }, { foes: ['skeleton', 'spearman', 'boneVolley', 'spearman', 'skeleton'] }],
     before: () =>
@@ -46,6 +50,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     land: 'dungeon',
     like: { army: 'undead', wave: 10 },
     boss: { name: 'The Auditor', title: 'Who Counts the Bones' },
+    ease: 0.72,
     cast: [],
     waves: [
       { foes: ['skeleton', 'spearman', 'boneVolley', 'skeleton', 'spearman'] },
@@ -69,6 +74,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     land: 'graveyard',
     like: { army: 'undead', wave: 14 },
     boss: { name: 'The Lich of Arrears', title: 'Holder of the Last Note' },
+    ease: 0.46,
     cast: [],
     waves: [
       { foes: ['skeleton', 'spearman', 'boneVolley', 'spearman', 'skeleton', 'boneVolley'] },
@@ -94,6 +100,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     blurb: 'The Frost Witch has annotated the Wildwood, and the wood has taken offence.',
     land: 'forest',
     like: { army: 'wildwood', wave: 6 },
+    ease: 0.9,
     cast: [],
     waves: [{ foes: ['groveSatyr1', 'groveSatyr2', 'groveSatyr1', 'groveSatyr3'] }, { foes: ['groveSatyr2', 'groveSatyr3', 'groveSatyr1', 'groveSatyr2', 'groveSatyr3'] }],
     before: () =>
@@ -115,6 +122,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     land: 'swamp',
     like: { army: 'wildwood', wave: 10 },
     boss: { name: 'The Footnote', title: 'Cited Without Permission' },
+    ease: 0.65,
     cast: [],
     waves: [
       { foes: ['groveSatyr1', 'groveSatyr2', 'groveSatyr3', 'groveSatyr1', 'groveSatyr2'] },
@@ -138,6 +146,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     land: 'forest',
     like: { army: 'wildwood', wave: 14 },
     boss: { name: 'The Last Reader', title: 'Who Closes Every Book' },
+    ease: 0.58,
     cast: [],
     waves: [
       { foes: ['groveSatyr1', 'groveSatyr2', 'groveSatyr3', 'groveSatyr1', 'groveSatyr2', 'groveSatyr3'] },
@@ -163,6 +172,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     blurb: 'The Rose Duchess asks to be fetched from the Labyrinth. The Labyrinth would rather she stayed.',
     land: 'temple',
     like: { army: 'labyrinth', wave: 6 },
+    ease: 1.3,
     cast: [],
     waves: [{ foes: ['mazeMino1', 'mazeMino2'] }, { foes: ['mazeMino1', 'mazeGorgon1', 'mazeMino2'] }],
     before: () =>
@@ -184,6 +194,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     land: 'ruins',
     like: { army: 'labyrinth', wave: 10 },
     boss: { name: 'The Gardener', title: 'Of the Stone Roses' },
+    ease: 0.8,
     cast: [],
     waves: [
       { foes: ['mazeMino1', 'mazeGorgon1', 'mazeMino3'] },
@@ -207,6 +218,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     land: 'temple',
     like: { army: 'labyrinth', wave: 14 },
     boss: { name: 'The Host', title: 'Who Never Lets a Guest Leave' },
+    ease: 0.8,
     cast: [],
     waves: [
       { foes: ['mazeMino1', 'mazeGorgon1', 'mazeMino2', 'mazeGorgon2'] },
@@ -232,6 +244,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     blurb: 'The Storm Corsair has wagered a coin with the ogre clans, and lost the toss on purpose.',
     land: 'highlands',
     like: { army: 'ogres', wave: 6 },
+    ease: 0.72,
     cast: [],
     waves: [{ foes: ['clanOgre', 'clanBrute', 'clanOgre'] }, { foes: ['clanBrute', 'clanOgre', 'clanBrute', 'clanOgre'] }],
     before: () =>
@@ -253,6 +266,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     land: 'snow',
     like: { army: 'ogres', wave: 10 },
     boss: { name: 'The Bookmaker', title: 'Who Always Takes His Cut' },
+    ease: 0.46,
     cast: [],
     waves: [
       { foes: ['clanOgre', 'clanBrute', 'clanOgre', 'clanBrute'] },
@@ -276,6 +290,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     land: 'highlands',
     like: { army: 'ogres', wave: 14 },
     boss: { name: 'The High Roller', title: 'Who Bets the Whole Clan' },
+    ease: 0.46,
     cast: [],
     waves: [
       { foes: ['clanOgre', 'clanBrute', 'clanOgre', 'clanBrute', 'clanOgre'] },
@@ -301,6 +316,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     blurb: 'The Moon Oracle has foreseen a fight at the shrine. She has also foreseen who wins.',
     land: 'shrine',
     like: { army: 'yokai', wave: 6 },
+    ease: 0.65,
     cast: [],
     waves: [{ foes: ['yokaiFox', 'yokaiCrow', 'yokaiMonk'] }, { foes: ['yokaiWitch', 'yokaiSeer', 'yokaiFox', 'yokaiCrow'] }],
     before: () =>
@@ -322,6 +338,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     land: 'forest',
     like: { army: 'yokai', wave: 10 },
     boss: { name: 'The Other Reader', title: 'Who Saw It Otherwise' },
+    ease: 0.3,
     cast: [],
     waves: [
       { foes: ['yokaiFox', 'yokaiMonk', 'yokaiWitch', 'yokaiCrow'] },
@@ -345,6 +362,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     land: 'shrine',
     like: { army: 'yokai', wave: 14 },
     boss: { name: 'The Unwritten', title: 'Who Was Never Foretold' },
+    ease: 0.2,
     cast: [],
     waves: [
       { foes: ['yokaiFox', 'yokaiCrow', 'yokaiMonk', 'yokaiWitch', 'yokaiSeer'] },

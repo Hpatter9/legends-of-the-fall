@@ -88,6 +88,13 @@ export function settleKings(m: Pick<Meta, 'king' | 'armies'>, current?: string):
   return won;
 }
 
+/** KING-FIRST 7: the king whose summons an army's first clear sends (its quest now on the board at the tavern), for a save that has yet to
+ *  win that king: none for an army with no quested king, or a king already had. */
+export function kingSummons(m: Pick<Meta, 'king'>, army: string): string | null {
+  const id = Object.keys(KING_QUESTS).find((k) => KING_MILESTONES[k].army === army);
+  return id && m.king?.owned?.length && !m.king.owned.includes(id) ? id : null;
+}
+
 /** KING-FIRST 7: a quest's end wins its king: owned now (a save still choosing its first is never paid one). False when it was owned already. */
 export function winKing(m: Pick<Meta, 'king'>, id: string): boolean {
   const k = (m.king ??= { xp: 0 });

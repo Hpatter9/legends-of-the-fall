@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { armyById, landsOf } from '../src/sim/armies';
-import { chooseKing, KING_MILESTONES, KING_QUESTS, kingsOwned, QUEST_KING_NAMES, settleKings, winKing } from '../src/sim/kingsOwned';
+import { chooseKing, KING_MILESTONES, KING_QUESTS, kingsOwned, kingSummons, QUEST_KING_NAMES, settleKings, winKing } from '../src/sim/kingsOwned';
 import { handIn, refreshOffers, takeQuest } from '../src/sim/quests';
 import { questById } from '../src/sim/questData';
 import { questBattleById } from '../src/sim/questBattles';
@@ -103,4 +103,15 @@ test('a king is never paid to a save still choosing its first, nor twice', () =>
   assert.equal(winKing(m, 'frost_witch'), true);
   assert.equal(winKing(m, 'frost_witch'), false);
   assert.deepEqual(kingsOwned(m), ['iron_stag', 'frost_witch']);
+});
+
+test('an army\'s first clear sends its king\'s summons, told once the save has chosen, and never for a king had or an army with none', () => {
+  const m = newMeta(8);
+  assert.equal(kingSummons(m, 'wildwood'), null, 'still choosing');
+  chooseKing(m, 'ash_empress');
+  assert.equal(kingSummons(m, 'wildwood'), 'frost_witch');
+  assert.equal(kingSummons(m, 'orcs'), null);
+  assert.equal(kingSummons(m, 'beasts'), null, 'the starting kings join, no summons');
+  winKing(m, 'frost_witch');
+  assert.equal(kingSummons(m, 'wildwood'), null);
 });

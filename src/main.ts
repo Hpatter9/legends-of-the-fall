@@ -1,5 +1,5 @@
 import { lecternLine } from './sim/lectern';
-import { chooseKing, kingsOwned, needsKing, settleKings } from './sim/kingsOwned';
+import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
 import { pickKing } from './kingPick';
 import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { DAILY_XP, gainKingXp, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
@@ -5179,6 +5179,9 @@ class Game {
         const r = rulerOf(id);
         return `The ${r.name} answers your call · rule as ${r.female ? 'her' : 'him'} from Settings, Ruler`;
       }));
+      // (KING-FIRST 7: an army's first clear sends its king's summons: the quest is on the board at the tavern)
+      const summons = this.pay?.firstClear && run.mode?.kind === 'army' ? kingSummons(this.meta, run.mode.army) : null;
+      if (summons) toastLines([`The ${rulerOf(summons).name} sends a summons · answer it at the tavern`]);
       // (a quest battle pays no crowns by the wave: its quest pays, QUEST-BATTLES)
       const quest = run.mode?.kind === 'quest';
       this.crownGain = this.pay ? this.pay.crowns : this.dailyPay ? this.dailyPay.crowns : trialPay ? trialPay.crowns : quest ? 0 : earn(this.meta, stage, won, rating.stars);
