@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.657.0',
+    date: '2026-12-02',
+    title: 'Holy, Frontier and Knightly starts',
+    notes: ['New players start with the Holy (Paladin, Inquisitor, Cleric), the Frontier (Beastmaster, Mercenary, Ranger) or the Knightly (Knight, Minotaur, Banneret).', 'The King page and the king pick wear their painted art: spell emblems, the tree band, node frames and the king\'s plate.'],
+  },
+  {
     version: '0.656.0',
     date: '2026-12-02',
     title: 'Painted coins, arrows and icons',

@@ -1,7 +1,7 @@
 // KING-FIRST 4 shots and checks (docs/notes/king-first-4.md). For each upright size, a brand-new save (the opening's film off, as the test
 // pages have it):
 //   king-<w>     the first screen: "Choose your king", the three starting kings; the Ash Empress chosen,
-//   group-<w>    then "Who answers your call?": the three groups of one family; the Restless Dead chosen,
+//   group-<w>    then "Who answers your call?": the three groups of one family (KING-FIRST 7: the Holy, the Frontier, the Knightly); the Frontier chosen,
 //   deploy-<w>   the first wave's deploy with the group's three, the ruler set to the king chosen,
 //   rulers-<w>   Settings, Ruler: only the king owned can be taken; the others locked with how each is won.
 // Exits 1 on a failed check.
@@ -53,7 +53,7 @@ for (const [w, h] of SIZES) {
   await page.waitForSelector('#starter .stPack', { timeout: 60000 });
   await page.waitForTimeout(800);
   const packs = await page.evaluate(() => [...document.querySelectorAll('#starter .stPack > b')].map((b) => b.firstChild.textContent.trim()));
-  check(packs.join('|') === 'The Samurai|The Restless Dead|The Yokai', `group-${w}: the three groups (${packs.join(', ')})`);
+  check(packs.join('|') === 'The Holy|The Frontier|The Knightly', `group-${w}: the three groups (${packs.join(', ')})`);
   const gf = await fits(page, '#starter');
   check(gf.shown && gf.inside, `group-${w}: the sheet is on the screen (inner scroll ${gf.scroll}px)`);
   await page.evaluate(() => document.querySelectorAll('#starter .stPack')[1].click());
@@ -63,7 +63,7 @@ for (const [w, h] of SIZES) {
   await page.waitForFunction(() => !!window.__game?.meta?.party?.length, null, { timeout: 60000 });
   await page.waitForTimeout(2500);
   const after = await page.evaluate(() => ({ party: window.__game.meta.party, owned: window.__game.meta.king.owned, ruler: JSON.parse(localStorage.getItem('legends.settings')).ruler }));
-  check(after.party.join() === 'shambler,mummy,plagueDoctor', `deploy-${w}: the Restless Dead join (${after.party.join(', ')})`);
+  check(after.party.join() === 'beastmaster,mercenary,ranger', `deploy-${w}: the Frontier join (${after.party.join(', ')})`);
   check(after.owned.join() === 'ash_empress' && after.ruler === 'ash_empress', `deploy-${w}: the Ash Empress owned and ruling`);
   await page.screenshot({ path: `${OUT}/deploy-${w}.png` });
   // the ruler picker (Settings, Ruler and Duchess, Change)
@@ -77,7 +77,7 @@ for (const [w, h] of SIZES) {
   const picker = await page.evaluate(() => [...document.querySelectorAll('.rulerChoice')].map((c) => ({ label: c.getAttribute('aria-label'), locked: c.classList.contains('locked') || c.getAttribute('aria-disabled') === 'true' })));
   const witch = picker.find((p) => /^Frost Witch/.test(p.label ?? ''));
   check(picker.length >= 8, `rulers-${w}: the picker lists the rulers (${picker.length})`);
-  check(!!witch && witch.locked && /Clear the Wildwood to win her service/.test(witch.label), `rulers-${w}: the Frost Witch locked, with how she is won (${witch?.label})`);
+  check(!!witch && witch.locked && /Clear the Wildwood, then answer her summons at the tavern/.test(witch.label), `rulers-${w}: the Frost Witch locked, with how she is won (${witch?.label})`);
   check(picker.filter((p) => !p.locked).length === 1, `rulers-${w}: only the king owned can be taken (${picker.filter((p) => !p.locked).map((p) => p.label).join('; ')})`);
   await page.screenshot({ path: `${OUT}/rulers-${w}.png` });
   await ctx.close();

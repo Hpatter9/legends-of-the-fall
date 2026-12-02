@@ -39,7 +39,9 @@ test('three groups of three different heroes, none in two groups, each with a na
     assert.ok(pack.name && pack.line, pack.id);
     // (the one at the front stands at the front; the last stands behind: a shooter, a caster or a support)
     assert.equal(CLASS_OF[pack.heroes[0]] === 'front' || CLASS_OF[pack.heroes[0]] === 'striker', true, pack.id);
-    assert.ok(['shooter', 'caster', 'support'].includes(CLASS_OF[pack.heroes[2]]), `${pack.id}: ${CLASS_OF[pack.heroes[2]]}`);
+    // (KING-FIRST 7, the owner's families: the Knightly have no one who fights from the back, so their last is the banner they rally to)
+    if (pack.id === 'knightly') assert.equal(pack.heroes[2], 'banneret');
+    else assert.ok(['shooter', 'caster', 'support'].includes(CLASS_OF[pack.heroes[2]]), `${pack.id}: ${CLASS_OF[pack.heroes[2]]}`);
     assert.equal(packNamed([...pack.heroes].reverse()), pack);
   }
   // (the groups fight differently: their back-liners are of different classes)

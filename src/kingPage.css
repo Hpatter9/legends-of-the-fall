@@ -51,3 +51,31 @@
 .kgFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .kgSpent { font-size: 12px; color: #9d8e6c; }
 @media (prefers-reduced-motion: reduce) { .kgTree { scroll-behavior: auto; } }
+
+/* KING-FIRST art (PR #732, `kingFrames.ts`): the painted plate, band and node frames. The plate's own windows hold the parts: the crest in its
+   arched frame, the points in its round badge, the name and level over its trough, the XP bar in the trough. */
+.kgPlate { position: relative; display: block; aspect-ratio: 768 / 224; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+  background: var(--kg-plate) center / 100% 100% no-repeat; }
+.kgPlate .kgCrest { position: absolute; left: 6%; top: 18%; width: 16%; height: 62%; border: 0; border-radius: 40% 40% 8% 8%; background: radial-gradient(#3a2b14, #120d07); font-size: clamp(22px, 8vw, 36px); }
+.kgPlate .kgPoints { position: absolute; left: 30.4%; top: 40%; width: 10.6%; height: 28%; min-width: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; font-size: clamp(11px, 3.4vw, 14px); }
+.kgPlate .kgPoints.kgHas { box-shadow: 0 0 12px #ffd98a88; }
+.kgPlate .kgWords { position: absolute; left: 43%; right: 6.5%; top: 17%; bottom: 20%; gap: 0; }
+.kgPlate .kgName { font-size: clamp(11px, 3.3vw, 14px); }
+.kgPlate .kgLevel { font-size: clamp(10px, 2.9vw, 12px); }
+.kgPlate .kgBar { position: absolute; left: 0.6%; right: 0.6%; top: 58%; height: 16%; border: 0; border-radius: 8px; background: transparent; }
+.kgTreeWrap { background: linear-gradient(#0b0f0cd0, #0b0f0cd8), var(--kg-band) left top / auto 100% repeat-x, #0f140f; }
+.kgFrame { position: absolute; z-index: 1; pointer-events: none; background: var(--kg-frames) no-repeat; background-size: 400% 500%; }
+/* (the ring sits round the emblem, its rim over the emblem's own: centred on the icon, which is 40px from the node's top 3px) */
+.kgNode .kgFrame { left: 50%; top: -3px; width: 52px; height: 52px; transform: translateX(-50%); }
+.kgPassive .kgFrame { inset: -6px; }
+.kgKey .kgFrame { left: 50%; top: 50%; width: 66px; height: 66px; transform: translate(-50%, -50%); }
+/* (the frames tell the state, so the boxes lose their own rims; the words and pips sit on a dark pill over the frame's foot) */
+.kgNode, .kgNode.kgOpen, .kgNode.kgLearnt, .kgPassive, .kgPassive.kgLearnt, .kgKey, .kgKey.kgLearnt { border-color: transparent; box-shadow: none; background: #10201a99; }
+.kgNodeName { position: relative; z-index: 2; }
+.kgPips { z-index: 2; padding: 0 3px; border-radius: 5px; background: #0b0f0cc0; }
+.kgNode .kgNodeName, .kgPassive .kgNodeName, .kgKey .kgNodeName { padding: 0 4px; border-radius: 6px; background: #0b0f0cd0; }
+/* (a short phone: the plate a little narrower and the well a little shorter, so the page still fits without scrolling up and down) */
+@media (max-height: 800px) {
+  .kgPlate { width: 86%; margin: 0 auto; }
+  .kgWell.omWell { min-height: 116px; }
+}

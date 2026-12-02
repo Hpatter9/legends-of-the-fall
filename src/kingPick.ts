@@ -2,6 +2,7 @@
 // sheet of the standard ornate menu: the three starting kings, each a gilded choice with their court's painting, their school, a line on how
 // their magic plays and their first two spells. The king chosen becomes the save's one king and the page's ruler; the rest are won by play.
 
+import { useKingFrames } from './kingFrames';
 import { menuChoice, menuFoot, menuNote, menuSection, ornateMenu } from './ornateMenu';
 import { RULERS, type RulerId } from './rulerRules';
 import { setSetting } from './settings';
@@ -25,14 +26,16 @@ const CSS = `
 #kingPick .om { max-height: 88%; }
 #kingPick .kpKings { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 #kingPick .kpKing { display: grid; grid-template-columns: 76px minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 3px; align-items: center; padding: 8px 10px; text-align: left; cursor: pointer; }
-#kingPick .kpKing > img { grid-row: 1 / 4; width: 76px; height: 76px; object-fit: cover; border: 1px solid #6b5c40; border-radius: 6px; }
+#kingPick .kpKing > .kpFrame { grid-row: 1 / 4; position: relative; width: 76px; aspect-ratio: 320 / 345; }
+#kingPick .kpFrame > img { position: absolute; left: 11%; top: 20%; width: 78%; height: 77%; object-fit: cover; border-radius: 50% 50% 0 0 / 34% 34% 0 0; }
+#kingPick .kpFrame::after { content: ''; position: absolute; inset: 0; background: var(--kg-arch) center / 100% 100% no-repeat; pointer-events: none; }
 #kingPick .kpKing > b { font-size: 17px; }
 #kingPick .kpKing > span { font: 400 12px/1.3 var(--body); color: #c4ba9f; }
 #kingPick .kpSpells { display: flex; gap: 6px; align-items: center; font: 400 11px var(--body); color: #d8c08a; }
 #kingPick .kpSpells .spIcon { transform: scale(0.42); margin: -18px; }
 #kingPick .kpKing.on { box-shadow: 0 0 0 2px #ffd98a; }
 #kingPick .omFoot .kpGo { flex: 1; }
-@media (max-height: 800px) { #kingPick .kpKing { grid-template-columns: 60px minmax(0, 1fr); } #kingPick .kpKing > img { width: 60px; height: 60px; } }
+@media (max-height: 800px) { #kingPick .kpKing { grid-template-columns: 60px minmax(0, 1fr); } #kingPick .kpKing > .kpFrame { width: 60px; } }
 `;
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -44,6 +47,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 
 /** Show the pick and wait for it: resolves once a king is chosen (the meta changed and saved, the ruler set). */
 export function pickKing(meta: Meta): Promise<string> {
+  useKingFrames();
   if (!document.getElementById('kingPickStyle')) {
     const st = el('style');
     st.id = 'kingPickStyle';
@@ -79,7 +83,10 @@ export function pickKing(meta: Meta): Promise<string> {
     img.src = terraceArtUrl(id);
     img.alt = '';
     img.decoding = 'async';
-    card.prepend(img);
+    // (KING-FIRST art: the king card's arched window and crown round the picture)
+    const frame = el('span', 'kpFrame');
+    frame.append(img);
+    card.prepend(frame);
     const spells = el('div', 'kpSpells');
     for (const sp of s.spells.slice(0, 2)) {
       const i = el('span');

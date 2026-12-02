@@ -53,6 +53,62 @@ The kings' faces are stand-ins cut from their pixel sheets (`tools/king-first/ru
 portraits are asked for in `docs/notes/king-first-art-prompts.md` ("The five quest kings' faces") and `docs/art-needed.md` (priority 2). The
 attack cutscene of the opening stays a placeholder, as agreed.
 
+## The starting groups: the Holy, the Frontier and the Knightly
+
+The owner's call ("Let's do Holy, Frontier and Knightly. This will give a nice variety for starting options."): a new save picks one of three
+groups, each one family of simple heroes, its family's perk working from the start (three of a family is its first tier), in place of the
+Samurai, the Restless Dead and the Yokai (`FIXED_PACKS` in `src/sim/starter.ts`).
+
+| Group | Heroes | Family | Its chips |
+| --- | --- | --- | --- |
+| The Holy | Paladin (front), Inquisitor (caster), Cleric (support) | Holy | Shield · Fire · Prayer |
+| The Frontier | Beastmaster, Mercenary (strikers), Ranger (shooter) | Frontier | Beast · Blade · Bow |
+| The Knightly | Knight, Minotaur, Banneret (all front-liners) | Knightly | Sword · Horns · Banner |
+
+- **Who could be picked.** The Holy from the Cleric, High Priestess, Paladin and Inquisitor (not the Seraph or Ilyra, as asked); the Frontier
+  from the Ranger, Gunslinger, Mercenary, Beastmaster and Mirage Dancer; the Knightly from the Knight, Peasant, Minotaur, Samurai Commander
+  and Banneret. The simplest three of each, a front-liner and a back-liner where the family has them. The Samurai Commander is a content
+  hero (won by its own tale), so it cannot be a starter. **Two caveats:** the Knightly family has no back-liner (the Banneret, its most
+  supporting hero, stands at the back of it), and the Frontier's Beastmaster and Mercenary are strikers rather than front-liners proper; both
+  groups still clear as the Holy does (the tries below).
+- **Old saves keep their heroes.** The three groups before are kept in `FORMER_PACKS` (the Sword and Shield and Blade and Spell first, as
+  before, then the Samurai, the Restless Dead and the Yokai), so a save that started with one has it still.
+- **The weaknesses re-laid** (`ARMY_MATCH`, `docs/notes/army-weakness.md`), so every group covers the first two armies: the **Orc Warband**
+  weak to Guardian and Marksman (the Paladin, the Ranger, the Knight), resisting Beast; the **Undead Legion** weak to Warden and Support
+  (the Beastmaster, the Cleric, the Banneret), resisting Assassin and Marksman; the **Ogre Clans** weak to Trickster and Vanguard (Trickster
+  in place of Marksman, now the Orcs'), so all thirteen classes are still some army's weakness.
+- **The Orc Warband's start 0.47 to 0.44** (`armies.ts`; `army-pace` records it), so each group clears it on Normal in 2 to 3 tries with each
+  starting king.
+
+**The tries** (`BOT_KING=<king> BOT_REACT=4000 BOT_CASTS=2 node tools/first-hour/pace.mjs --saves 20`: the casual hand-casting player, 4 s to
+react and two casts a wave; 20 new saves each, every one cleared within 12 tries), mean tries to clear the Orc Warband on Normal:
+
+| King | The Holy | The Frontier | The Knightly |
+| --- | --- | --- | --- |
+| Iron Stag (Steel) | 2.9 | 2.4 | 3.0 |
+| Ash Empress (Fire) | 2.9 | 2.6 | 3.0 |
+| Sun Viper (Sun) | 2.5 | 2.4 | 2.6 |
+
+(At 0.47 they were 2.7 to 3.5.) **The Warlord is still a wall at level 1:** a level-1 party clears the Orcs 19 times in 96 (20%; the bound,
+25% or less, kept as it was). **The tiers** with the new lists (`npm run balance -- --no-tables
+--weakness --weak-parties auto --only orcs,undead,ogres`, the auto team, rule off -> on): the Orcs 97% -> 97% on Normal and full through
+Elite; the Undead's Normal 88% -> 94% (the Cleric now a match); the Ogres unchanged by the rule (91%, 97%, 63% on Normal, Hard and Elite:
+the auto team has no Trickster or Vanguard, where its Archer was a match before).
+
+## The King First art (PR #732)
+
+Wired in this phase: the 45 painted emblems (eight sheets, cut to 64-pixel cells by `tools/king-first/emblems.py` into
+`src/art/fx/kings/emblems-kf.webp`, used first by `spellIcons.ts`), and the King page's tree band, node frames and king's plate and the king
+card's arched window round each king in the first pick (`tools/king-first/ui_art.py` into `src/art/king/`; `src/kingFrames.ts` hands them to
+the stylesheets). The node frames' sheet did not sit on its grid (the Key Passive's star reached into the passives' row), so the tool finds
+each frame by its solid pixels and lays it in a clean cell. The frames tell a node's state (locked, open, learnt, maxed), so the nodes lost
+their own rims; a short phone (800 pixels tall or less) has the plate a little narrower and the detail well a little shorter, so the page
+still fits without scrolling. The group crests are **not** used: they show the old groups; new ones for the Holy, the Frontier and the
+Knightly are asked for (`king-first-art-prompts.md`, `docs/art-needed.md`).
+
+Checked with `tools/king-first/shots3.mjs` (the King page; its fight check now reads THUMB-HUD's spell fan) and `shots4.mjs` (the king and
+group picks) at 393 x 852, 360 x 780 and 412 x 915, every check passing.
+
 ## Checks
 
 - `test/king-first-7.test.ts`: the five quests (three parts each, its army's troops and lands, the last paying the king); a new save's clear
