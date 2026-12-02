@@ -37,8 +37,9 @@ async function open(port) {
     if (sessionStorage.getItem('hhw-set')) return;
     sessionStorage.setItem('hhw-set', '1');
     localStorage.clear();
-    // (every one of the 45 owned and awakened, so its page shows the awakened picture)
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: kinds, party: kinds.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: {}, awakened: Object.fromEntries(kinds.map((k) => [k, 1])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts'] }));
+    // (every one of the 45 owned and awakened, with the shards an awakening needs (`readAwakened` keeps no step a hero has not the
+    //  shards for), so its page shows the awakened picture)
+    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: kinds, party: kinds.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: Object.fromEntries(kinds.map((k) => [k, 9999])), stars: {}, xp: {}, awakened: Object.fromEntries(kinds.map((k) => [k, 1])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts'] }));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1 }));
   }, KINDS);
@@ -50,9 +51,24 @@ async function open(port) {
   return { ctx, page };
 }
 
+/** Every card a new moment tells (a tutorial: the tavern's) sent away. */
+async function clear(page) {
+  for (let i = 0; i < 6; i++) {
+    const had = await page.evaluate(() => {
+      const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^(Got it|Skip)/.test(x.textContent.trim()));
+      b?.click();
+      return !!b;
+    });
+    if (!had) break;
+    await page.waitForTimeout(400);
+  }
+}
+
 /** The portrait on a hero's page: opened, its picture loaded, shot to a file; returns the file. */
 async function portrait(page, kind, name) {
+  await clear(page);
   await page.evaluate((k) => window.__game.home.openSheet(k), kind);
+  await clear(page);
   const ok = await page.waitForFunction(() => { const i = document.querySelector('.heroDetail .hpic img.heroAwakenedArt'); return i?.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).then(() => true, () => false);
   if (!ok) { bad++; console.log('FAIL', kind, name, ': the awakened picture did not load'); }
   await page.waitForTimeout(250);
