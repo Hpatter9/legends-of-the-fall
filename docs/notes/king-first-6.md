@@ -35,8 +35,9 @@ button and fan (THUMB-HUD, `docs/notes/thumb-hud.md`). The owner's rule: no auto
 - `BOT_CASTS=n`: at most n of the king's spells a wave (`Battle.autoCasts`, `SpellState.autoN`).
 - `BOT_KING=<school>`: the king's slots as a new save has them (its own two spells), and its Decree.
 
-"A good player" is 1500 ms and 4 casts, "a casual player" 4000 ms and 2. Unset, the bot casts as it always did (at once, no cap), so every
-pinned figure is the same bot as before; only the four mana move them (below).
+"A good player" is 1500 ms and 4 casts, "a casual player" 4000 ms and 2. **The good player is the balance tools' default player** (the
+director's call, `GOOD_REACT`, `GOOD_CASTS`): every pinned window is measured with it. `BOT_REACT=0 BOT_CASTS=0` is the old bot, which cast
+at once without a cap ("instant").
 
 ## Measured: the first army
 
@@ -58,12 +59,51 @@ tries to the first clear (every save cleared within twelve), for each starting g
 | | casual | 3.8 | 3.4 | 3.5 |
 | | no spells | 6.0 | 5.3 | 6.5 |
 
-The design's target is about two to three tries for the casual bot; it takes 3.4 to 5.0. Spells are worth a lot (no spells: 5.3 to 6.5),
-and a hand matters (instant against casual: about 1.5 to 2 tries). **Open with the director**: the balance tests are pinned to the instant
-bot, which with four mana gets easier (six pins fail: the Orc Warlord's level-1 wall, the steeper curve's grind, the nemesis regression's
-waves 1 and 8, the Last Stand's retreat, the greedy climb), while the casual player the design targets gets harder. The recommendation sent
-is the design's own: make the good bot the tools' default player, re-measure every pinned window with it (bounds kept), then ease the early
-armies until the casual bot clears the first in about two to three tries.
+Those were with the Orc Warband as it stood (`start` 0.62). The design's target is about two to three tries for the casual bot; it took
+3.4 to 5.0. Spells are worth a lot (no spells: 5.3 to 6.5), and a hand matters (instant against casual: about 1.5 to 2 tries).
+
+## The retune (the director's calls)
+
+The armies and the Last Stand were tuned for the instant bot, a better caster than any hand, and the good player met every wall harder. So:
+
+1. **The first army for the casual player.** The Orc Warband's `start` 0.62 to 0.47 (0.55: 3.0 to 3.7 tries with Steel; 0.5: 2.6 to 3.1).
+   The casual bot from a new save, mean tries to the first clear, 20 saves a group:
+
+   | King | The Samurai | The Restless Dead | The Yokai |
+   | --- | --- | --- | --- |
+   | Iron Stag | 2.6 | 2.5 | 2.6 |
+   | Ash Empress | 2.4 | 2.3 | 2.5 |
+   | Sun Viper | 2.3 | 2.1 | 2.4 |
+
+2. **The pinned windows, redrawn with the good player, every bound kept.** The Undead Legion's `start` 2.19 to 1.95, so the second army
+   falls to a level-22 party as it did (42% of 96 tries; 35 to 39% for the instant bot; 21% for the good one at 2.19); the Last Stand's
+   `HALL_EASE` 1.3 to 0.95 (medians 3, 9, 15 at levels 1, 10, 30 over 15 runs, the instant bot's at 1.3; the good one's 3, 7, 12 there),
+   its retreat test re-staged from seed 2 to seed 1 (11 of seeds 1 to 14 reach the fourth room, 9 before) and its two identity hashes
+   re-recorded; the nemesis regression re-pinned, its Undead case at level 20 (it fell in the first wave from 16 to 19).
+   `node tools/king-first/rates.mjs`, `stand-seeds.mjs` and `nem-levels.mjs` redraw them.
+3. **The Labyrinth's first wave, at its cause.** Every army's ramp opens on three foes against the two heroes a run starts with, and the
+   others open on their lighter troops; the Labyrinth's pattern began with its two great minotaurs and a gorgon, about 8,400 health. A bare
+   party (no castle, no gear) barely grows with its level there (the Paladin 1,370 health at level 30, 1,685 at 65), so it lost that wave at
+   every level from 45 to 65 unless a spell landed at once: the instant bot cast nine, four of them heals. It opens on the two minotaurs now
+   (`opening` in `armies.ts`), the gorgons from wave 2: the bare level-45 party won wave 1 on 3 of 4 seeds where it had won 0 or 1. The army
+   had been tuned for the instant caster too, so its `start` 7.89 to 7.0 and `tierStart` 1.38 to 1.1; the nemesis regression's Labyrinth
+   case plays its whole run again.
+4. **The later armies and every army's Legendary and Mythic, to the good player within a try of the instant bot** (each army's `start`,
+   `tierStart` and, for the last two, a tier's lift): Orcs `tierStart` 0.59 to 0.5, Undead 0.7 to 0.6, Beasts 0.85 to 0.72, Wildwood 1.15 to
+   0.98; the Ogre Clans `start` 11.55 to 10.4, `tierStart` 1.55 to 1.4; the Infernal Host 24.0 to 19.0, 1.59 to 1.25; the Yokai 26.9 to 22.0,
+   1.55 to 1.1, its lifts [5.663, 4.233, 1.189, 0.944] to [6.1, 4.08, 1.106, 0.944]; the Golem Forge 33.5 to 28.0, 1.7 to 1.4, its Mythic lift
+   1.088 to 0.95.
+
+### Before and after
+
+`npm run balance -- --no-tables --weakness --weak-parties auto`: the auto team (Knight, Paladin, Archer, Warlock, Cleric) at each tier's
+level, a maxed castle, gear, talents and mastered skills, the weakness rule on, one try a cell over 32 fresh saves. **Before**: the instant
+bot on the armies as they were. **Middle**: the good player before the late retune. **After**: the good player on the retuned armies.
+
+__TABLE__
+
+"Within a try" is the expected tries (one over the clear rate) within one of the instant bot's. At 32 saves one save is 3%, so a wall's
+cells (the Yokai, the Golems' Mythic) are as near as the measure resolves.
 
 ## Checks
 
