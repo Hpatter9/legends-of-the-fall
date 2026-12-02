@@ -22,7 +22,7 @@ import { countTraits } from './sim/traits';
 import { traitBadge } from './traitBadge';
 import { pipsOf } from './traitHelp';
 import { lookSheet } from './render/awakenLook';
-import { portrait } from './render/sheets';
+import { portrait, wholeFigure } from './render/sheets';
 import { drawHeroSheet } from './menuHeroes';
 import { armyChallenge } from './sim/armyChallenge';
 import { armyById, landsOf } from './sim/armies';
@@ -33,6 +33,7 @@ import { classSigil } from './classSigil';
 import { landArt } from './render/paintedArt';
 import { menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { PartyLine } from './partyLine';
+import { wholeScale } from './partyLineRules';
 import { bondsLine, clampPage, dragOffset, dragSettle, gridShape, LINK_KEY, markOf, pageCount, pageOf, pageWith, traitLinks } from './partyLineRules';
 import { classOf } from './sim/armyWeakness';
 import { stars } from './menuHeroes';
@@ -56,7 +57,9 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 const LONG_PRESS_MS = 450;
 /** A tile of the grid at its least (CSS px, with its gap: `.plTile` in partyLine.css); the tiles stretch to fill the room. */
 const TILE_W = 78;
-const TILE_H = 88;
+const TILE_H = 72;
+/** A tile's height less its figure's room: its padding, the stars' row and the level's row with their gaps (`.plTile` in partyLine.css). */
+const TILE_CHROME = 31;
 
 /** The role filter's chips: every hero, or one job in a party (short words, so the five fit at 360 wide). */
 const ROLE_CHIPS: readonly { id: PartyRole | 'all'; word: string }[] = [
@@ -80,6 +83,9 @@ export class Party {
   private role: PartyRole | 'all' = 'all';
   private page = 0;
   private per = 8;
+  /** The grid's tile now (CSS px), for its figure's size. */
+  private tileW = 80;
+  private tileH = 100;
   /** PARTY-LINE 2: the hero last tapped, whose detail the hint line gives. */
   private detail: string | null = null;
   private held = false;
@@ -468,7 +474,7 @@ export class Party {
       p.append(el('small', '', label));
       for (const c of tags) {
         const chip = el('span', 'plMatchClass');
-        chip.append(classSigil(c.id, 15), document.createTextNode(c.name));
+        chip.append(classSigil(c.id, 13), document.createTextNode(c.name));
         p.append(chip);
       }
       return p;
@@ -490,7 +496,7 @@ export class Party {
     r.setAttribute('aria-pressed', String(on));
     r.setAttribute('aria-label', `${heroName(kind)}${on ? ', in the party' : ''}: tap to ${on ? 'take out' : 'add'}, hold for the hero's card`);
     const face = el('span', 'plFace');
-    face.append(portrait(lookSheet(kind, heroRank(m, kind), 1), 44));
+    face.append(this.figureOf(lookSheet(kind, heroRank(m, kind), 1)));
     const foot = el('span', 'plTileFoot');
     const c = classOf(kind);
     if (c) foot.append(classSigil(c, 14));
@@ -508,6 +514,18 @@ export class Party {
     r.addEventListener('click', () => this.tapped(kind));
     this.holdTo(r, kind);
     return r;
+  }
+
+  /** PARTY-LINE 2: a tile's figure, the whole of it, at a whole number of device pixels to an art pixel, filling about 70% of the tile's
+   *  height (`wholeScale`). */
+  private figureOf(sheet: string): HTMLCanvasElement {
+    const c = wholeFigure(sheet, 9999, 9999);
+    if (!c.width) return portrait(sheet, Math.round(this.tileH * 0.6));
+    // (the room the stars and the level leave it: `.plTile`'s padding and rows in partyLine.css, TILE_CHROME)
+    const s = wholeScale(c.width, c.height, this.tileH * 0.7, this.tileW - 6, this.tileH - TILE_CHROME, Math.min(3, window.devicePixelRatio || 1));
+    c.style.width = `${s.w}px`;
+    c.style.height = `${s.h}px`;
+    return c;
   }
 
   /** The tapped hero's detail for the hint line: "Vuk · Fighter · Power 3,383 · ▲ the army is weak to them". */
@@ -531,6 +549,8 @@ export class Party {
     const kinds = this.shown();
     const shape = gridShape(grid.clientWidth - 8, grid.clientHeight - 8, TILE_W, TILE_H);
     this.per = shape.cols * shape.rows;
+    this.tileW = (grid.clientWidth - 8 - 4 * (shape.cols - 1)) / shape.cols;
+    this.tileH = (grid.clientHeight - 8 - 4 * (shape.rows - 1)) / shape.rows;
     // (opening on a saved party, the grid opens where its first hero is, so a full five is seen chosen)
     if (fresh && this.picked.length) this.page = pageWith(kinds, this.picked[0], this.per);
     this.page = clampPage(this.page, kinds.length, this.per);

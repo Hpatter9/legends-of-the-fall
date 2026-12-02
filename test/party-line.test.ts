@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import {
   BANNER, bannerFrame, bondsLine, cellOf, clampPage, facesRight, flourishMs, frameOf, LINE, markOf, pageCount, pageOf, pageWith, perPage, raiseAll, readyBeat,
   settled, slotsX, stepActor, swipeTo, syncLine, traitLinks, type Actor,
-  dragOffset, dragSettle, moving, glowSpot, gridShape, linkLabels, LINK_KEY, poseBob, poseGlow, poseOf, POSES,
+  dragOffset, dragSettle, moving, layPlates, wholeScale, glowSpot, gridShape, linkLabels, LINK_KEY, poseBob, poseGlow, poseOf, POSES,
 } from '../src/partyLineRules';
 import { ARMY_MATCH, ARMY_WEAKNESS, matchOf } from '../src/sim/armyWeakness';
 import { ALL_HEROES } from '../src/sim/units';
@@ -240,8 +240,10 @@ test('the poses by class: a mage charges, a healer raises light, an archer nocks
 });
 
 test('the grid: three or four across, as many rows as fit; the strip follows a finger and settles on a page', () => {
-  assert.deepEqual(gridShape(363, 330), { cols: 4, rows: 3 });
-  assert.deepEqual(gridShape(330, 200), { cols: 4, rows: 2 });
+  assert.deepEqual(gridShape(363, 314), { cols: 4, rows: 3 }, '393 x 852');
+  assert.deepEqual(gridShape(330, 225), { cols: 4, rows: 3 }, '360 x 780: three rows');
+  assert.deepEqual(gridShape(382, 377), { cols: 4, rows: 3 }, '412 x 915: three at most');
+  assert.deepEqual(gridShape(330, 140), { cols: 4, rows: 1 });
   assert.equal(gridShape(240, 100).cols, 3, 'never fewer than three across');
   assert.equal(gridShape(800, 100).cols, 4, 'never more than four');
   assert.equal(gridShape(300, 40).rows, 1);
@@ -255,4 +257,36 @@ test('the grid: three or four across, as many rows as fit; the strip follows a f
   assert.equal(dragSettle(1, -40, 600, 3, 360), 1, 'too short and slow: springs back');
   assert.equal(dragSettle(1, -40, 50, 3, 360), 2, 'a flick turns it');
   assert.equal(dragSettle(2, -200, 300, 3, 360), 2, 'no page past the last');
+});
+
+test('the plates lie low, one row each where they would meet, the strongest first; what will not fit is counted', () => {
+  const w = (t: string) => t.length * 6;
+  // (apart: both on the foot row)
+  assert.deepEqual(layPlates([{ text: 'Holy ×3', x: 80 }, { text: 'Beast ×2', x: 220 }], w).map((p) => p.row), [0, 0]);
+  // (where they would meet, the second steps up a row)
+  const two = layPlates([{ text: 'Holy ×3', x: 100 }, { text: 'Beast ×2', x: 120 }], w);
+  assert.deepEqual(two.map((p) => p.row), [0, 1]);
+  // (a third with no room on either row is left out, and the last plate drawn counts it)
+  const three = layPlates([{ text: 'Holy ×3', x: 100 }, { text: 'Beast ×2', x: 110 }, { text: 'Arcane ×2', x: 105 }], w);
+  assert.equal(three.length, 2);
+  assert.deepEqual(three.map((p) => p.text), ['Holy ×3', 'Beast ×2 +1']);
+  assert.ok(three.every((p) => p.row < 2));
+  assert.deepEqual(layPlates([], w), []);
+});
+
+test('a tile’s figure is crisp: a whole number of device pixels to an art pixel, near the size asked, never past the tile', () => {
+  // (a 60-pixel figure asked for 84 CSS px on a 2x screen: three device pixels to one, 90 CSS px... too tall for a 86 box: two, 60)
+  assert.deepEqual(wholeScale(40, 60, 84, 80, 86, 2), { k: 2, w: 40, h: 60 });
+  assert.deepEqual(wholeScale(40, 60, 84, 80, 100, 2), { k: 3, w: 60, h: 90 });
+  assert.equal(wholeScale(40, 60, 84, 80, 100, 1).k, 1, 'one CSS pixel a device pixel: once');
+  // (too big even once: shrunk to fit, never cut)
+  const big = wholeScale(80, 100, 50, 80, 47, 1);
+  assert.ok(big.k < 1 && big.h <= 47 + 1e-9);
+  const wide = wholeScale(200, 60, 84, 80, 100, 2);
+  assert.ok(wide.w <= 80 + 1e-9, 'a wide figure keeps inside the tile');
+  for (const dpr of [1, 1.5, 2]) {
+    const s = wholeScale(52, 70, 70, 80, 90, dpr);
+    assert.equal(Number.isInteger(s.k), true);
+    assert.ok(s.h <= 90 || s.k === 1);
+  }
 });

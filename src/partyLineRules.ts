@@ -48,10 +48,10 @@ export const LINE = {
   WALK_FPS: 11,
   IDLE_FPS: 7,
   /** The banner's place, and the first hero's. */
-  BANNER_X: 20,
-  FIRST_X: 56,
+  BANNER_X: 24,
+  FIRST_X: 66,
   /** The share of the stage's width the line may take; the host stands in the far distance past it. */
-  LINE_SHARE: 0.72,
+  LINE_SHARE: 0.76,
 } as const;
 
 /** The king's banner (PL1, `src/art/party/kings-banner.png`): a strip of frames side by side, each a cell with the pole's foot at the bottom
@@ -64,7 +64,7 @@ export const bannerFrame = (now: number, reduced = false): number => (reduced ? 
 /** Where each of `slots` places stands on a stage `width` wide (the first just past the banner, the last short of the host). */
 export function slotsX(slots: number, width: number): number[] {
   const last = Math.max(LINE.FIRST_X, width * LINE.LINE_SHARE);
-  const gap = slots > 1 ? Math.min(64, (last - LINE.FIRST_X) / (slots - 1)) : 0;
+  const gap = slots > 1 ? Math.min(80, (last - LINE.FIRST_X) / (slots - 1)) : 0;
   return Array.from({ length: slots }, (_, i) => Math.floor(LINE.FIRST_X + i * gap));
 }
 
@@ -275,9 +275,10 @@ export function poseGlow(p: Pose, t: number, reduced = false): number {
 export const glowSpot = (p: Pose): { x: number; y: number } =>
   p.glow === 'holy' ? { x: 0, y: 1.08 } : p.glow === 'charge' ? { x: 0.3, y: 0.55 } : p.glow === 'nock' ? { x: 0.45, y: 0.62 } : { x: 0.36, y: 0.78 };
 
-/** The grid's shape in a box `w` x `h`: three or four tiles across, as many rows as fit (at least one). */
-export function gridShape(w: number, h: number, tileW = 78, tileH = 92): { cols: number; rows: number } {
-  return { cols: Math.max(3, Math.min(4, Math.floor(w / tileW))), rows: Math.max(1, Math.floor(h / tileH)) };
+/** The grid's shape in a box `w` x `h`: three or four tiles across, as many rows as fit but three at most (so a tile stays tall enough
+ *  for a big figure, and every phone pages the same twelve), one at the least. */
+export function gridShape(w: number, h: number, tileW = 78, tileH = 72, most = 3): { cols: number; rows: number } {
+  return { cols: Math.max(3, Math.min(4, Math.floor(w / tileW))), rows: Math.max(1, Math.min(most, Math.floor(h / tileH))) };
 }
 
 /** The strip's offset while a finger drags it (px): it follows the finger, with a give past the first and last page. */
@@ -292,4 +293,34 @@ export function dragSettle(page: number, dx: number, ms: number, pages: number, 
   const flick = Math.abs(dx) > 24 && Math.abs(dx) / Math.max(1, ms) > 0.5;
   const turn = Math.abs(dx) > width * 0.2 || flick;
   return turn ? Math.max(0, Math.min(pages - 1, page + (dx < 0 ? 1 : -1))) : page;
+}
+
+/** PARTY-LINE 2: the links' plates laid low, at the line's feet: each between the two heroes it joins, on one of `rows` rows (the
+ *  first at foot level, the next just over it), so the faces and "Ready!" stay clear. The labels come strongest first; a plate that
+ *  finds no room on any row is not drawn, and the last plate drawn says how many are left out ("Beast ×2 +1"). `width` measures a text. */
+export function layPlates(labels: readonly { text: string; x: number }[], width: (text: string) => number, rows = 2, gap = 4): { text: string; x: number; row: number }[] {
+  const out: { text: string; x: number; row: number; w: number }[] = [];
+  let left = 0;
+  for (const l of labels) {
+    const w = width(l.text);
+    const row = Array.from({ length: rows }, (_, r) => r).find((r) => out.every((p) => p.row !== r || Math.abs(p.x - l.x) >= (p.w + w) / 2 + gap));
+    if (row === undefined) left++;
+    else out.push({ text: l.text, x: l.x, row, w });
+  }
+  if (left && out.length) out[out.length - 1].text += ` +${left}`;
+  return out.map(({ text, x, row }) => ({ text, x, row }));
+}
+
+/** PARTY-LINE 2: a tile's figure, crisp: the whole number of device pixels to an art pixel that brings a figure `boxH` art pixels tall
+ *  nearest `target` CSS px, but never past `maxW` x `maxH`. Where even one device pixel to an art pixel is too big (a big sheet on a
+ *  screen of one or two device pixels to the CSS pixel), the figure is shrunk to fit instead: it is never cut. Returns the scale and the
+ *  CSS size it makes. */
+export function wholeScale(boxW: number, boxH: number, target: number, maxW: number, maxH: number, dpr: number): { k: number; w: number; h: number } {
+  const d = Math.max(1, dpr);
+  const bw = Math.max(1, boxW);
+  const bh = Math.max(1, boxH);
+  let k = Math.max(1, Math.round((target * d) / bh));
+  while (k > 1 && ((bh * k) / d > maxH || (bw * k) / d > maxW)) k--;
+  if ((bh * k) / d > maxH || (bw * k) / d > maxW) k = Math.min((maxH * d) / bh, (maxW * d) / bw);
+  return { k, w: (bw * k) / d, h: (bh * k) / d };
 }

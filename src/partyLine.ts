@@ -14,13 +14,16 @@ import { play } from './render/sound';
 import { armyById, bossOf } from './sim/armies';
 import { FOES } from './sim/foes';
 import { TRAIT_COLOURS } from './traitColours';
-import { BANNER, bannerFrame, cellOf, settled, facesRight, frameOf, glowSpot, LINE, linkLabels, markOf, moving, poseBob, poseGlow, poseOf, raiseAll, readyBeat, stepActor, syncLine, traitLinks, type Actor, type Pose } from './partyLineRules';
+import { BANNER, bannerFrame, cellOf, settled, facesRight, frameOf, glowSpot, layPlates, LINE, linkLabels, markOf, moving, poseBob, poseGlow, poseOf, raiseAll, readyBeat, stepActor, syncLine, traitLinks, type Actor, type Pose } from './partyLineRules';
 
 /** The stage's height (CSS px) and a hero's figure on it. */
-const STAGE_H = 92;
-const FIGURE = 46;
+const STAGE_H = 128;
+/** (PARTY-LINE 2: half as tall again as at first, so the ready poses read) */
+const FIGURE = 70;
 /** The host's figures, far off (the front rank and the back). */
-const HOST_FIG = [24, 18] as const;
+const HOST_FIG = [34, 26] as const;
+/** The banner drawn half as big again as its art (three device pixels to an art pixel on most phones). */
+const BANNER_SCALE = 1.5;
 
 /** A colour `#rrggbb` with an alpha, for a gradient's stops. */
 const hexA = (hex: string, a: number): string => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${Math.max(0, Math.min(1, a)).toFixed(3)})`;
@@ -302,14 +305,15 @@ export class PartyLine {
     if (this.banner.complete && this.banner.naturalWidth) {
       // (PL1: a strip of frames, one art pixel to a CSS pixel; its foot on the bar, its cloth stirring, still with reduced motion)
       const f = bannerFrame(now, reduced());
-      g.drawImage(this.banner, f * BANNER.W, 0, BANNER.W, BANNER.H, LINE.BANNER_X - BANNER.W / 2, feet + 1 - BANNER.H, BANNER.W, BANNER.H);
+      const bw = BANNER.W * BANNER_SCALE;
+      const bh = BANNER.H * BANNER_SCALE;
+      g.drawImage(this.banner, f * BANNER.W, 0, BANNER.W, BANNER.H, LINE.BANNER_X - bw / 2, feet + 1 - bh, bw, bh);
     }
     const at = new Map(this.actors.map((a) => [a.kind, a]));
     // the links between heroes who share a trait, behind the line (a soft glow that breathes)
     const standing = this.actors.filter((a) => a.phase !== 'salute' && a.phase !== 'leave' && a.phase !== 'enter').map((a) => a.kind);
     const links = traitLinks(this.picked.filter((k) => standing.includes(k)));
     const traits = [...new Set(links.map((l) => l.trait))];
-    const apex = new Map<string, { x: number; y: number }>();
     for (const l of links) {
       const a = at.get(l.a)!;
       const b = at.get(l.b)!;
@@ -328,7 +332,6 @@ export class PartyLine {
       g.moveTo(a.x, y);
       g.quadraticCurveTo((a.x + b.x) / 2, y - lift, b.x, y);
       g.stroke();
-      apex.set(`${l.trait}|${l.a}|${l.b}`, { x: (a.x + b.x) / 2, y: y - lift / 2 });
       // (a pale core, so a dark trait's colour still shows against a dark land)
       g.shadowBlur = 0;
       g.strokeStyle = 'rgba(255, 238, 190, 0.7)';
@@ -364,30 +367,29 @@ export class PartyLine {
       g.restore();
       if (a.phase === 'poised') this.drawPose(pose, a, poseGlow(pose, a.t, reduced()));
     }
-    // each link's words, once a trait, over the line: "Holy ×3" in a dark plate rimmed in the trait's colour
+    // each link's words, once a trait (PARTY-LINE 2): "Holy ×3" in a dark plate rimmed in the trait's colour, laid low between the two
+    // heroes it joins, at their feet, so the faces and "Ready!" stay clear (`layPlates`: two rows at most, the rest counted "+1")
     g.font = '600 9px system-ui, sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    const placed: { x0: number; x1: number; y: number }[] = [];
-    for (const lab of linkLabels(this.picked.filter((k) => standing.includes(k)))) {
-      const p = apex.get(`${lab.trait}|${lab.a}|${lab.b}`);
-      if (!p) continue;
-      const w = g.measureText(lab.text).width + 8;
-      let y = Math.max(7, p.y - 30);
-      // (labels that would overlap step up a line)
-      while (placed.some((q) => Math.abs(q.y - y) < 12 && q.x0 < p.x + w / 2 && p.x - w / 2 < q.x1)) y -= 12;
-      y = Math.max(7, y);
-      placed.push({ x0: p.x - w / 2, x1: p.x + w / 2, y });
+    const labels = linkLabels(this.picked.filter((k) => standing.includes(k)))
+      .map((lab) => ({ lab, a: at.get(lab.a), b: at.get(lab.b) }))
+      .filter((l) => l.a && l.b)
+      .map((l) => ({ trait: l.lab.trait, text: l.lab.text, x: (l.a!.x + l.b!.x) / 2 }));
+    for (const p of layPlates(labels, (t) => g.measureText(t).width + 8)) {
+      const trait = labels.find((l) => p.text.startsWith(l.text))!.trait;
+      const w = g.measureText(p.text).width + 8;
       const x = Math.min(this.width - w / 2 - 2, Math.max(w / 2 + 2, p.x));
-      g.fillStyle = 'rgba(10, 9, 8, 0.82)';
-      g.strokeStyle = this.colour(lab.trait);
+      const y = feet - 7 - p.row * 14;
+      g.fillStyle = 'rgba(10, 9, 8, 0.86)';
+      g.strokeStyle = this.colour(trait);
       g.lineWidth = 1;
       g.beginPath();
-      g.roundRect(x - w / 2, y - 6.5, w, 13, 4);
+      g.roundRect(x - w / 2, y - 6, w, 12, 4);
       g.fill();
       g.stroke();
       g.fillStyle = '#f6ecd0';
-      g.fillText(lab.text, x, y + 0.5);
+      g.fillText(p.text, x, y + 0.5);
     }
     // the ready beat's flash, from the line's middle
     if (this.flash > 0) {

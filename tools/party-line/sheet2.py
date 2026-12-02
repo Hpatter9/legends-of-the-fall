@@ -5,14 +5,17 @@ import sys
 from PIL import Image, ImageDraw
 d = sys.argv[1] if len(sys.argv) > 1 else 'docs/samples/party-line-2'
 gold = (255, 226, 150)
+def css(im, w):
+    # (the pictures are taken at the phone's own density, 2x to 3x: shown here at the screen's CSS width)
+    return im if im.width == w else im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
 def label(im, text):
     out = Image.new('RGB', (im.width, im.height + 22), (16, 16, 16))
     out.paste(im.convert('RGB'), (0, 22))
     ImageDraw.Draw(out).text((6, 5), text, fill=gold)
     return out
-shots = [label(Image.open(f'{d}/{t}-full-{w}.png'), f'{t} · {w}') for w in (393, 360, 412) for t in ('before', 'after')]
-shots += [label(Image.open(f'{d}/{f}.png'), n) for f, n in (('after-empty-393', 'after · empty · 393'), ('drag-mid', 'a finger dragging the grid'), ('drag-settled', 'settled on the next page'))]
-double = lambda im: im.resize((im.width * 2, im.height * 2), Image.NEAREST)
+shots = [label(css(Image.open(f'{d}/{t}-full-{w}.png'), w), f'{t} · {w}') for w in (393, 360, 412) for t in ('before', 'after')]
+shots += [label(css(Image.open(f'{d}/{f}.png'), 393), n) for f, n in (('after-empty-393', 'after · empty · 393'), ('drag-mid', 'a finger dragging the grid'), ('drag-settled', 'settled on the next page'))]
+double = lambda im: im if im.width >= 700 else im.resize((im.width * 2, im.height * 2), Image.NEAREST)
 poses = [label(double(Image.open(f'{d}/poses-{i}.png')), f'ready poses {i}: knight (glint), samurai (glint), archer (nock), wizard (charge), cleric (holy light)') for i in (1, 3, 5)]
 cols = 2
 cw = max(i.width for i in shots) + 8

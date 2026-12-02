@@ -63,6 +63,23 @@ The grid takes whatever height is left between the tools and the pager, and its 
 393x852, 360x780 and 412x915 with no dead band and nothing that scrolls (`tools/party-line/shots.mjs` checks for a scroll and a page
 wider than the screen at each size).
 
+## The director's three tweaks
+
+1. **Bigger figures in the tiles.** A tile shows the hero's whole idle figure (`wholeFigure`) at a whole number of device pixels to an
+   art pixel, the one nearest 70% of the tile's height that still fits the room the stars and level leave (`wholeScale`, `TILE_CHROME`).
+   On a 3x phone (393x852, 360x780) that is about 70% and crisp. On a 2x screen the big sheets only have one step that fits, about half
+   the tile; where even one step would not fit (a 1x screen), the figure is shrunk to fit rather than cut. The shots are taken at each
+   phone's own density (`--dpr`: 3 for 393 and 360, 2.625 for 412).
+2. **A taller bar, bigger heroes.** The stage is 128px (from 92), the heroes 70px tall (from 46, half as big again), the banner and the
+   far host scaled with them, and the line spread a little wider (`LINE`). The room came from the grid: every phone now shows three rows
+   of four (`gridShape`, three rows at most; 360x780 had two), and the Weak to / Resists line was tightened so it fits one line at 360.
+3. **The plates lie low.** Each trait's plate lies between the two heroes it joins, at their feet, on one of two rows (the second just
+   above the first, only where two would meet); the strongest come first, and one that finds no room is counted on the last plate drawn
+   ("Arcane ×2 +1") (`layPlates`). The faces and "Ready!" stay clear.
+
+The poses were filmed at 2x: at 3x the container's software renderer loses its graphics context mid-film (the game then reloads, by
+design). That is the test machine, not the page.
+
 ## Checks
 
 - `npm run typecheck`; `npm test -- party-line heroes-filter art-wire-small remedies ui-standard painted-buttons hero-sheet-glitch
