@@ -10,6 +10,8 @@ import { CHARGE_MAX, mendUnit } from './abilities';
 import { addUnit, apart, defOf, hurt, TICK_MS, unitAt, wayTo, type Battle, type BattleEvent, type Unit } from './battle';
 import { AILMENT_SWITCH, burnFor, charmFor, chillFor, cleanse, curseFor, freezeFor, hasAil, isFrozen, poisonFor, shockFor, stunFor, tagged, unfear, ward } from './ailments';
 import { raiseWall, wallAt } from './toolkit/walls';
+import type { PassiveState } from './passiveHooks';
+import { passiveCan, passiveCast, tickPassives } from './spellPassiveFx';
 import { displace, moveMany } from './toolkit/move';
 import { relicFoeSlow, relicMana, relicSpeed } from './relicFight';
 import { perkSpeed, perkSpell, spellCost, spellHook, spellPower } from './traitPerks';
@@ -265,6 +267,8 @@ export interface SpellState {
   kingFx?: KingFx;
   /** KING-FIRST 3: the paid casts so far (a Key Passive frees every third). */
   paid?: number;
+  /** KING-FIRST 9: what the spell passives keep through the fight, made by the first cast with one (`spellPassiveFx.ts`). */
+  pv?: PassiveState;
 }
 
 /** KING-FIRST 3: what the king's passives add on a fight. */
@@ -581,6 +585,10 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   if (b.duel) return false;
   // (TRAIT-PERKS: an echo or Conflux's second cast is free, has no cooldown and is not logged: the cast it follows brings it back on a replay)
   if (!spell || (spell.target === 'tile' && !tileAt(b.board, u, v)) || (echo === undefined ? !canAfford(b, id) : b.phase !== 'fight')) return false;
+  // (KING-FIRST 9: the spell's chosen passive, which may ask other than the spell does to be cast: `spellPassiveFx.ts`)
+  const pass = b.spells.kingFx?.pass?.[id] ?? 0;
+  const own = pass ? passiveCan(b, id, pass, u, v) : undefined;
+  if (own === false) return false;
   const fallen = id === 'resurrect' ? fallenIn(b, u, v) : undefined;
   if (id === 'resurrect' && !fallen) return false;
   // (Blink needs a free tile to land on and a hero to move; the wolves need room to come up)
@@ -592,14 +600,14 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   const grade = spellGrade(b, id);
   const wall = WALLS[id as keyof typeof WALLS];
   const wallTiles = wall ? rowTiles(b, u, v, grade.top ? 2 : 1).filter((at) => wallFree(b, at, wall.kind === 'fire')) : [];
-  if (wall && !wallTiles.length) return false;
+  if (wall && !wallTiles.length && own === undefined) return false;
   const corpses = id === 'raisedead' ? fallenFoesIn(b, u, v) : [];
   if (id === 'raisedead' && !corpses.length) return false;
   // (KING-FIRST 1: Phoenix Ash needs a fallen hero; Flame Leap a free tile and a hero to leap)
   const ashen = id === 'phoenix' ? fallenIn(b, u, v) : undefined;
-  if (id === 'phoenix' && !ashen) return false;
+  if (id === 'phoenix' && !ashen && own === undefined) return false;
   const jumper = id === 'flameLeap' ? leaperTo(b, u, v) : undefined;
-  if (id === 'flameLeap' && (!jumper || !standable(tileAt(b.board, u, v)) || unitAt(b, u, v))) return false;
+  if (id === 'flameLeap' && own === undefined && (!jumper || !standable(tileAt(b.board, u, v)) || unitAt(b, u, v))) return false;
   // (KING-FIRST 5: the Army of the Dead needs room to rise)
   const graves = id === 'armyOfDead' ? freeIn(b, u, v) : [];
   if (id === 'armyOfDead' && !graves.length) return false;
@@ -625,6 +633,8 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   if (echo === undefined) (b.log ??= []).push({ t: b.t, kind: 'spell', id, u, v });
   const ev = s.events;
   const fx = (to: Unit) => ev.push({ kind: 'spellfx', id, to: to.id });
+  // (KING-FIRST 9: a passive plays the spell its own way; the rest (the mana back, the perks' echo) follows as ever)
+  if (!(pass && passiveCast(b, id, pass, u, v, { ev, pot, top, wallTiles })))
   switch (id) {
     case 'meteor':
       s.falls.push({ at: b.t + METEOR_MS, u, v, ...(pot !== 1 ? { mult: pot } : {}) });
@@ -1199,6 +1209,8 @@ spellHook.cast = (b, id, u, v, share) => void castSpell(b, id as SpellId, u, v, 
 /** Every tick: meteors that have fallen strike the foes in their 3x3, poison clouds bite, and rallies wear off. */
 export function settleFalls(b: Battle, out: BattleEvent[]): void {
   const s = b.spells;
+  // (KING-FIRST 9: the spell passives' work to come, only once one has been cast)
+  if (s.pv) tickPassives(b, out);
   s.falls.sort((x, y) => x.at - y.at);
   while (s.falls.length && s.falls[0].at <= b.t) {
     const f = s.falls.shift()!;
@@ -1225,8 +1237,9 @@ export function settleFalls(b: Battle, out: BattleEvent[]): void {
   s.clouds = s.clouds.filter((c) => c.until > b.t);
   for (const x of b.units) {
     if (x.rallyUntil !== undefined && x.rallyUntil <= b.t) {
-      x.power = (x.power ?? 1) / RALLY_MULT;
+      x.power = (x.power ?? 1) / (x.rallyMult ?? RALLY_MULT);
       x.rallyUntil = undefined;
+      x.rallyMult = undefined;
     }
     if (x.weakUntil !== undefined && x.weakUntil <= b.t) {
       x.power = (x.power ?? 1) / HEX_MULT;

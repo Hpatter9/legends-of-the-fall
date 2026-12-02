@@ -2,6 +2,7 @@ import { lecternLine } from './sim/lectern';
 import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
 import { pickKing } from './kingPick';
 import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
+import { countCasts, passivesOf, settleCasts } from './sim/spellPassives';
 import { DAILY_XP, gainKingXp, kingLevel, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
 import { modeShown, namesHiddenMode } from './sim/hiddenModes';
 import { rulerOf, setKingsHere } from './rulerRules';
@@ -534,6 +535,8 @@ class Game {
     setKingsHere(() => kingsOwned(this.meta));
     // (KING-FIRST 3b: a save from before the tree has its spellbook turned into its king's tree, once)
     convertOld(this.meta, settings().ruler);
+    // (KING-FIRST 9: an old save is credited its known spells' first passives' casts, once)
+    settleCasts(this.meta);
     if (unreadable !== null) await tellUnreadable(keepUnreadable(unreadable));
     // (DUCHESS-TAPS: a tap on her by the panel counts on this meta)
     this.goat.metaOf = () => this.meta;
@@ -1728,7 +1731,7 @@ class Game {
     // (KING-SPELLS batch 2: the ruler's Decree, once a fight)
     if (!this.b.duel) armDecree(this.b, schoolOf(settings().ruler).decree);
     // (KING-FIRST 3b: the king's tree: its ranks, Enhancements and passives, and the passives' starting mana)
-    this.b.spells.kingFx = kingFxOf(this.meta, settings().ruler);
+    this.b.spells.kingFx = { ...kingFxOf(this.meta, settings().ruler), pass: passivesOf(this.meta, settings().ruler) };
     this.b.spells.mana += this.b.spells.kingFx.mods.start;
     // (the ultimates: tapped by the player, or on their own with Auto on, or under auto-replay)
     this.setAutoOn(this.b);
@@ -5204,6 +5207,8 @@ class Game {
       // (KING-FIRST 8: a rise is the king's moment, a plate in the ruler's face over the result, in place of a line)
       const toldBefore = Math.max(1, this.meta.king?.told ?? 1);
       gainKingXp(this.meta, kingXp);
+      // (KING-FIRST 9: the wave's casts by hand, for each spell's passives)
+      countCasts(this.meta, b.log);
       if (tellKing(this.meta).length) showKingMoment(levelMoment(toldBefore, kingLevel(this.meta)), settings().ruler);
       // (KING-FIRST 4: a king won by this clear is told)
       toastLines(settleKings(this.meta, settings().ruler).map((id) => {
