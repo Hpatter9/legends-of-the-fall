@@ -9,10 +9,11 @@ const SIZES = [[360, 780], [393, 852], [412, 915]] as const;
 /** The button's centre as the page sets it: 8 px from the left, its foot 10 px over the hero rows' panel (about 250 px tall). */
 const centre = (h: number) => ({ cx: 8 + BUTTON / 2, cy: h - 250 - 10 - BUTTON / 2 });
 
-test('every count of spells (one to four) fans on the screen, clear of the button, the Auto switch and each other', () => {
+// (COMBAT-KING: the Decree is the fan's last node, so a fight with four spells has five)
+test('every count of nodes (one to five: up to four spells and the Decree) fans on the screen, clear of the button, the Auto switch and each other', () => {
   for (const [w, h] of SIZES)
     for (const side of ['left', 'right'] as const)
-      for (let n = 1; n <= 4; n++) {
+      for (let n = 1; n <= 5; n++) {
         const { cx: lx, cy } = centre(h);
         const cx = side === 'left' ? lx : w - lx;
         const { nodes, auto } = fanLayout(n, cx, cy, w, h, side);
@@ -103,4 +104,19 @@ test('the snap holds a little past its reach, then lets go; never onto another b
 test('the preview names the grade the two make', () => {
   assert.equal(mergePreview(1), 'Merge → ★★');
   assert.equal(mergePreview(3), 'Merge → ★★★★');
+});
+
+test('COMBAT-KING: the button at the bottom right fans up and to the left, every node clear of the screen\'s left half corner', () => {
+  for (const [w, h] of SIZES)
+    for (let n = 1; n <= 5; n++) {
+      const cx = w - 8 - BUTTON / 2;
+      const { cy } = centre(h);
+      const { nodes } = fanLayout(n, cx, cy, w, h, 'right');
+      for (const p of nodes) {
+        assert.ok(p.x <= cx + BUTTON / 2, `up and to the left ${w} ${n}`);
+        assert.ok(p.y < cy, `above the button's middle ${w} ${n}`);
+        // (clear of the War Horn and Advance at the bottom left: 8 to 64 px across)
+        assert.ok(p.x - NODE / 2 > 64 + 4, `clear of the horn's column ${w} ${n}`);
+      }
+    }
 });

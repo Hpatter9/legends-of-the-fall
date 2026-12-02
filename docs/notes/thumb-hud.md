@@ -1,5 +1,8 @@
 # THUMB-HUD: the king's spells under the thumb, and easier merging
 
+(Since COMBAT-KING the button stands at the bottom right and fans up and to the left, the horn and Advance at the bottom left, and the
+Decree is the fan's last node: `docs/notes/combat-king.md`.)
+
 Branch `claude/thumb-hud`, from main 0.642.0, rebased on 0.647.0. Built ready to ship (the owner approved it for tonight; the director
 releases it). The version and `src/updates.ts` are unchanged.
 

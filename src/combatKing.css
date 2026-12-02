@@ -1,0 +1,34 @@
+/* COMBAT-KING (docs/notes/combat-king.md): the fight's corners as the owner asked for them. The spell button, used most and by right-handed
+   players most, at the bottom right (its fan bursts up and to the left); the War Horn at the bottom left with Advance (the tactic button)
+   directly above it; the Auto ultimates switch at the top left; no mana bar at the top (the mana shows on the spell button and its nodes). */
+
+/* (the spell button: the panel's top edge at the right; its line while a spell is chosen opens to its left) */
+#spellFan { left: auto; right: 8px; }
+#spellFan #spellHint { left: auto; right: calc(100% + 8px); }
+/* (the War Horn: the panel's top edge at the left) */
+body #panel > .ehFight { left: 8px; right: auto; }
+/* (the skill banners stack at the left edge above the hero rows: beside the horn, not under it, while it shows) */
+body.spellFanOn[data-phase='fight']:not(.inDuel) .fhCutStack, body[data-phase='fight']:not(.inDuel) .fhCutStack { left: 70px; }
+/* (Advance: on the left, right above the horn; the page sets how high (`--dock-bottom`), over the horn when it shows, on the panel's edge
+   when it does not) */
+body[data-phase='fight']:not([data-stand]) #tacticDock { right: auto; left: var(--dock-left, 12px); top: auto; bottom: var(--dock-bottom, 140px); }
+/* (its word after a tap opens to its right, clear of the horn under it) */
+body #tacticDock .fhTacticWord { right: auto; left: calc(100% + 8px); top: 50%; translate: 0 -50%; }
+/* (the top row: the Auto ultimates switch alone, at the left) */
+body #hudSpells { justify-content: flex-start; }
+body #hudSpells .fhAuto { margin-left: 0; }
+
+/* ---- the Decree: the fan's last node, a crown that fills as its meter does and casts on a tap once full ---- */
+.sfNode.sfDecree .sfCrown { position: relative; width: 28px; height: 28px; background: url(ui/ic-crown.png) center / contain no-repeat;
+  filter: drop-shadow(0 0 5px #ffd56b); image-rendering: auto; }
+.sfNode.sfDecree.dim .sfCrown { filter: grayscale(0.7) brightness(0.7); }
+.sfNode.sfDecree .sfCost { right: 50%; translate: 50% 0; bottom: -7px; min-width: 0; padding: 0 3px; font-size: 10px; line-height: 12px;
+  background: linear-gradient(#e8c060, #9a6c1c); color: #2a1a06; border-color: #4a3008; }
+.sfNode.sfDecree.full { filter: drop-shadow(0 0 10px #ffd56b); }
+.sfNode.sfDecree.full .sfCrown { animation: sfDecree 1.2s ease-in-out infinite; }
+@keyframes sfDecree { 50% { transform: scale(1.12); } }
+.sfNode.sfDecree[hidden] { display: none; }
+/* (the button wears a small crown while the Decree is ready to cast) */
+#spellBtn.decree::before { content: ''; position: absolute; z-index: 2; left: -4px; top: -4px; width: 22px; height: 22px;
+  background: url(ui/ic-crown.png) center / contain no-repeat; filter: drop-shadow(0 0 4px #ffd56b) drop-shadow(0 1px 1px #000); }
+@media (prefers-reduced-motion: reduce) { .sfNode.sfDecree.full .sfCrown { animation: none; } }

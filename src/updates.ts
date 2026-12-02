@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.662.0',
+    date: '2026-12-02',
+    title: 'Fight controls for the right hand',
+    notes: ['The spell button is now bottom right, its spells fanning up and to the left; the War Horn is bottom left with Advance just above it.', 'The mana bar is gone: mana shows on the spell button and each spell\'s cost. The Decree is now the last node of the spell fan.', 'Auto for ultimates sits alone in the top left.', 'The Hero shards row on the summoning page is gone.'],
+  },
+  {
     version: '0.661.0',
     date: '2026-12-02',
     title: 'Smoother hero attacks',

@@ -3,11 +3,8 @@
 
 import { openOdds } from './oddsView';
 import { ALL_HEROES, UNITS } from './sim/units';
-import { heroClassLabel } from './sim/heroNames';
 import { titleLine } from './heroTitleView';
 import { stoneCost, stonesOf, type Meta, type Pull } from './sim/meta';
-import { luckyLine, pityLine } from './gacha';
-import { closest, haveOf, needOf } from './sim/unlock';
 import { ICONS, icon } from './menuArt';
 import { menuAuraStep, heroRig } from './render/awakenRig';
 import { drawAura, drawAuraGlow } from './render/auraCanvas';
@@ -38,8 +35,6 @@ async function loadArt(): Promise<Record<string, HTMLImageElement>> {
   return (art = got);
 }
 
-/** SANCTUM-TIDY: where the browser keeps whether the shards' scroll is opened. */
-const FOLD_KEY = 'lotf-hall-open';
 
 const CSS = `
 .hm-recruit, .hm-spells { padding: 0; overflow: hidden; }
@@ -55,19 +50,6 @@ const CSS = `
 .hlOdds { min-height: 44px; padding: 4px 6px; font: 700 12px var(--body); color: #e8e1cc; background: transparent; border: 0; box-shadow: none; }
 .hlLow { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 0 14px 12px; background: linear-gradient(transparent, #080e10cc 40%); pointer-events: none; }
 .hlLow > * { pointer-events: auto; }
-.hlScroll { position: relative; width: 100%; max-width: 390px; padding: 10px 12px; text-align: center; color: #ece6d4; background: linear-gradient(110deg, #0c171c, #15292b, #0b161b); border: 2px solid #b28a45; box-shadow: inset 0 0 0 2px #3d3323, 0 0 0 2px #16150f, 0 4px 8px #0009; }
-.hlScroll::before { content: '◆'; position: absolute; top: -12px; left: calc(50% - 9px); color: #92edbd; text-shadow: -2px 0 #b28a45, 2px 0 #b28a45, 0 -2px #b28a45, 0 2px #b28a45; }
-.hlScroll { padding: 2px 10px 2px; }
-.hlFold { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 2px; font: 700 12px var(--body); color: #ece6d4; text-align: left; background: none; border: 0; box-shadow: none; }
-.hlFold b { flex: none; font: 900 15px var(--display); letter-spacing: 1px; color: #f4d993; }
-.hlFold .hlNear { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #ccd6cf; }
-.hlFold .hlHave { flex: none; }
-.hlFold .hlChev { flex: none; font-style: normal; color: #b1efc6; }
-.hlMore[hidden] { display: none; }
-.hlScroll .hlHint { display: block; margin: 4px 0 3px; font: 12px var(--body); color: #ccd6cf; }
-.hlProgress { height: 7px; margin: 5px 0; padding: 1px; background: #060e13; border: 1px solid #756a46; }
-.hlProgress i { display: block; height: 100%; background: linear-gradient(#c1f3b4, #409b6c); box-shadow: 0 0 6px #77c99566; }
-.hlScroll .odds { display: block; font: 10px/1.3 var(--body); color: #bfc9be; }
 /* SANCTUM-TIDY: the corner's small buttons (the chest shop, and the Pact Gallery in eidolonChains.css), and nothing hidden left showing */
 .hlWrap [hidden] { display: none !important; }
 .hlCorner { display: flex; gap: 8px; margin: 8px 16px 0; pointer-events: none; }
@@ -77,7 +59,6 @@ const CSS = `
 .hlOddsBtn { background: linear-gradient(#3b3550e6, #1d1a2bf2); }
 .hlOddsBtn i { font: 900 19px/24px var(--display); font-style: normal; color: #f2dc9f; }
 .hlShopIco { width: 24px; height: 24px; image-rendering: pixelated; }
-.hlScroll .odds.lucky { margin-top: 2px; font-size: 12px; color: #ffe3a2; }
 .hlBar { display: flex; gap: 10px; width: 100%; max-width: 390px; }
 .hlBar button { flex: 1; min-height: 59px; padding: 7px 3px; font: 900 17px var(--display); color: #ffe3a2; border: 2px solid #d0a452; border-radius: 3px; background: linear-gradient(135deg, #684b2b, #382a1d); box-shadow: inset 0 0 0 2px #846638, inset 0 0 0 4px #2e251c, 0 3px 0 #080e10; }
 .hlBar button.primary { background: linear-gradient(135deg, #286846, #103e30); box-shadow: inset 0 0 0 2px #a38b43, inset 0 0 0 4px #173c2b, 0 3px 0 #080e10; }
@@ -86,7 +67,7 @@ const CSS = `
 .hlBar button small { display: block; margin-top: 3px; font: 700 12px var(--body); }
 .hlWrap button:focus-visible { outline: 3px solid #c2ffe0; outline-offset: 3px; }
 .hlWrap.isCasting .hlHead, .hlWrap.isCasting .hlLow { visibility: hidden; }
-@media (max-height: 800px) { .hlHead { top: 7px; } .hlTitle { padding: 6px 2px; } .hlLedger { margin-top: 5px; } .hlScroll { padding: 1px 10px 5px; } .hlLow { gap: 7px; padding-bottom: 8px; } .hlBar button { min-height: 54px; font-size: 15px; } }
+@media (max-height: 800px) { .hlHead { top: 7px; } .hlTitle { padding: 6px 2px; } .hlLedger { margin-top: 5px; } .hlLow { gap: 7px; padding-bottom: 8px; } .hlBar button { min-height: 54px; font-size: 15px; } }
 .hlSkip { position: absolute; inset: 0; z-index: 6; display: none; touch-action: manipulation; }
 .hlSkip.on { display: block; }
 .hlOver { position: absolute; left: 14px; right: 14px; top: 26px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; text-align: center; }
@@ -304,7 +285,6 @@ export class SummoningHall {
   private actor = summoner();
   private ctx = this.canvas.getContext('2d')!;
   private count = el('div', 'hlCount');
-  private scroll = el('div', 'hlScroll');
   private shop = el('button', 'hlShop');
   /** EIDOLON-CHAINS: the Summoner's plaque over the shards' scroll, and the Pact Gallery beside the chest shop. */
   private chain = el('button', 'hlChain');
@@ -336,14 +316,6 @@ export class SummoningHall {
   private saver = saverOn();
   private gate = new FrameGate();
   private watch: ResizeObserver;
-  /** SANCTUM-TIDY: whether the shards' scroll is opened past its one row (kept in the browser, folded at first). */
-  private open = (() => {
-    try {
-      return localStorage.getItem(FOLD_KEY) === '1';
-    } catch {
-      return false;
-    }
-  })();
 
   constructor(private hooks: HallHooks) {
     if (!document.getElementById('hallStyle')) {
@@ -376,7 +348,7 @@ export class SummoningHall {
     this.gallery.title = this.gallery.ariaLabel = 'Pact Gallery: the Eidolons bound';
     this.shop.replaceChildren(icon(ICONS.stones, 'hlShopIco'), el('span', '', 'Shop'));
     this.gallery.replaceChildren(el('i'), el('span', '', 'Pacts'));
-    low.append(this.chain, this.scroll, bar);
+    low.append(this.chain, bar);
     this.root.append(this.canvas, this.actor, head, low, this.over, this.skipPad);
     // (a tap anywhere skips the show: a new hero's show jumps to the moment it stands revealed, and only a tap after that goes on to the
     //  result; taps in the first moments, a double tap on the summon button, are let go. SUMMON-TAROT: a double tap used to skip a join's whole show)
@@ -422,41 +394,7 @@ export class SummoningHall {
       b.replaceChildren(`Use ${stoneCost(n)} stone${n === 1 ? '' : 's'}`, held);
       b.disabled = busy || stonesOf(meta) < stoneCost(n);
     }
-    // (SANCTUM-TIDY: the shards' scroll folds to its one row and bar; a tap on the row opens the rest, and the choice is kept)
-    const fold = el('button', 'hlFold');
-    fold.type = 'button';
-    fold.ariaExpanded = String(this.open);
-    fold.addEventListener('click', () => {
-      this.open = !this.open;
-      // (the nearest hero's row unrolled or rolled up: a page turned)
-      playSfx('ledger');
-      try {
-        localStorage.setItem(FOLD_KEY, this.open ? '1' : '0');
-      } catch {
-        /* (private windows: the fold just isn't kept) */
-      }
-      if (this.meta) this.update(this.meta);
-    });
-    const hint = el('span', 'hlHint', 'Each stone brings a hero closer');
-    const near = closest(meta);
-    const progress = el('div', 'hlProgress');
-    const fill = el('i');
-    const haveShards = near ? haveOf(meta, near) : 0;
-    const need = needOf(meta);
-    fill.style.width = `${near ? Math.min(100, haveShards / need * 100) : 100}%`;
-    progress.append(fill);
-    fold.append(el('b', '', 'Hero shards'), el('span', 'hlNear', near ? heroClassLabel(near) : 'All recruited'), el('span', 'hlHave', near ? `${haveShards} / ${need}` : 'Complete'), el('i', 'hlChev', this.open ? '▴' : '▾'));
-    progress.setAttribute('role', 'progressbar');
-    progress.setAttribute('aria-label', near ? `${heroClassLabel(near)} recruitment` : 'Recruitment complete');
-    progress.setAttribute('aria-valuemin', '0');
-    progress.setAttribute('aria-valuemax', `${near ? need : 1}`);
-    progress.setAttribute('aria-valuenow', `${near ? haveShards : 1}`);
-    const more = el('div', 'hlMore');
-    more.hidden = !this.open;
-    // (FIXES-4: the bar is in the opened part only: folded, the row's count says the same, and the bar's empty box is gone, the owner's
-    // "remove the text box that's now empty on the summoning tab")
-    more.append(progress, hint, el('span', 'odds', pityLine(meta)), el('span', 'odds lucky', luckyLine()));
-    this.scroll.replaceChildren(fold, more);
+    // (the shards' scroll, the hero nearest to joining, is gone: the owner's "unnecessary")
     // (EIDOLON-CHAINS: the Summoner's plaque while a chain is to be heard, going or ready to bind; the gallery once the chains have begun)
     const plaque = hallPlaque(meta);
     this.chain.hidden = !plaque;
