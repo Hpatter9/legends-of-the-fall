@@ -212,6 +212,8 @@ import { COMBO_NAME, comboById, comboOf, noteCombos } from './sim/combos';
 import { UnitSprite } from './render/unitView';
 import { flyUp, recyclePuff, summonBurst } from './render/uiFx';
 import { reducedMotion, reviveLine } from './reviveView';
+import { KingField } from './render/kingField';
+import { kingShown } from './kingFieldRules';
 import { heartFades, heartFull, heartRows, heartsLabel, HEART_FADE_MS } from './heartRowsRules';
 import { reviveIn, REVIVE_MS } from './sim/lives';
 import { Fx, loadFx } from './render/fx';
@@ -385,6 +387,8 @@ class Game {
   });
   private goatAt = { t: -1e9, top: 0 };
   private fx = new Fx(this.sprites);
+  // (KING-FIRST 8: the king on a dais behind the heroes' rows, looks only: `render/kingField.ts`)
+  private kingField = new KingField();
   /** LIVING-FIELDS: the life of the battlefield (creatures, decals, falls, light, smoke and dust: `render/boardLife.ts`; looks only). */
   private life = new BoardLife(this.boardView, this.fx);
   private ghost = new Sprite();
@@ -501,7 +505,7 @@ class Game {
     const fonts = Promise.all(['900 16px "Cinzel Decorative"', '700 16px "Alegreya Sans"', '16px "Press Start 2P"'].map((f) => document.fonts.load(f))).catch(() => {});
     await Promise.all([loadSheets(), loadBoardArt(), loadFx(), Promise.race([fonts, new Promise((ok) => setTimeout(ok, 2500))])]);
     this.world.sortableChildren = true;
-    this.boardView.keep.push(this.fx.dimLayer, this.fx.root, this.weather.lights);
+    this.boardView.keep.push(this.fx.dimLayer, this.fx.root, this.weather.lights, this.kingField.root);
     // (FIXES-4: the effects lay their tile marks on the tiles' own ground, under the fighters)
     this.fx.groundAt = (u, v) => this.boardView.groundAt(u, v);
     this.fx.groundRow = (d) => this.boardView.groundRow(d);
@@ -1974,6 +1978,8 @@ class Game {
     }
     // (WAVE-DELAY: a gap of half a second or more since the last frame is kept for the Diagnostics page: `diag.ts`)
     diagFrame(b.phase);
+    // (KING-FIRST 8: the king behind the rows, through the deploy and the fight; not in a duel or on the march)
+    this.guard('the king on the field', () => this.kingField.frame(dt, b, settings().ruler, kingShown({ phase: b.phase, duel: !!b.duel, stand: this.standOn, home: this.homeUp, marching: this.chain.active, on: settings().kingField !== false }), reducedMotion()));
     // (PAUSE-TIPS: paused, nothing of the fight moves: no tick, no effect, no show, no camera; the picture is only drawn again. A fight
     // that is somehow over under the card lets the pause go)
     if (this.paused) {
@@ -2071,6 +2077,7 @@ class Game {
         tallyNemesis(this.nemTally, events, b.units, b.t);
         this.ultsFired.push(...ultsIn(events, b.units));
         this.guard('the effects', () => this.fx.show(b, events));
+        this.kingField.events(events);
         this.noteHeat(b, events);
         for (const e of events) if (e.kind === 'boom') this.boardView.removeBarrel(e.u, e.v);
         // (LIVING-FIELDS: a trap sprung or changed: its tile is painted again, and what stood on it goes if it is spent)
