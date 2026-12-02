@@ -93,3 +93,21 @@ hold), the hero's face from its plain painted portrait, the look of the twenty n
 At resolution 3 a sheet pixel gets about 1.24 device pixels (1.13 at 360 wide, 1.31 at 412). A sheet with twice the pixels would land at
 about 0.62 device pixels each and be shrunk away, so new sheets (PixelLab or otherwise) would cost a great deal for nothing the eye can
 see. The director's call: skipped.
+
+## HERO-HIRES-WIRE: the 45 repaints wired
+
+The 45 repaints landed as `art-source/hero-hires/awakened/<id>.png` (PR #726), each exactly twice the size of the picture it replaces.
+
+- `python3 tools/hero-hires/wire.py` halves each (Lanczos) to that picture's size and writes it over `src/art/heroes/awakened-<id>.webp`
+  (webp at quality 90, the alpha kept whole). The service worker already lists every file under `heroes/` (`build.mjs`), so nothing
+  else changes. The 45 now weigh 8.0 MB against 4.2 MB before (the twenty newer pictures, painted the same way, are about 80 KB each).
+- **The face boxes moved.** The old pictures were cropped tight to the figure. The repaints leave a margin round it, as the twenty newer
+  ones do (about 8% a side; up to 12% for the Lightning Mage). So each awakened face box in `src/heroFaceRules.ts` was moved with the
+  figure: the same place in the figure, scaled with it. `python3 tools/hero-hires/faces.py origin/main <sheet>` does it from the commit
+  before the wiring and writes `docs/samples/hero-hires-wire/faces.webp`: each face as it was cut (left) and as it is cut now (right).
+  All 45 land on the face; none needed a hand fix.
+- `node tools/hero-hires/page-shots.mjs` shoots the hero page at 393x852 (device pixel ratio 3). The before is a copy of the build with
+  main's old pictures put back.
+  - `page-knight.webp`, `page-cleric.webp`, `page-samurai.webp`: before and after.
+  - `page-contact.webp`: all 45 as they are now.
+- `docs/art-needed.md`: the two HERO-HIRES rows moved to Done.

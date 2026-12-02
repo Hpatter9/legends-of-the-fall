@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.654.0',
+    date: '2026-12-02',
+    title: 'Awakened heroes repainted',
+    notes: ['Forty-five awakened heroes are repainted in full detail, no longer blocky blow-ups of their pixel figures.'],
+  },
+  {
     version: '0.653.0',
     date: '2026-12-02',
     title: 'Every story scene painted',
