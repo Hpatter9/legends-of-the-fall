@@ -181,13 +181,10 @@ export class SpellFan {
     return !!this.host.armed() && (!this.press || this.press.out);
   }
 
-  /** The node under (x, y) that counts now (only the chosen one once the others have stepped back; none once a drag has carried its
-   *  spell out onto the board: the node rides with the finger, and the board under the fan can be aimed at), or -1. */
+  /** The node under (x, y) that counts now, or -1: none once the nodes have stepped back (a spell waiting for its tile, or carried out
+   *  onto the board by a drag), so the board under the fan can be aimed at. */
   private nodeAt(x: number, y: number): number {
-    if (this.press?.out) return -1;
-    const at = nodeUnder(this.places, x, y);
-    if (at < 0 || !this.stepped) return at;
-    return this.ids[at] === this.host.armed() ? at : -1;
+    return this.stepped ? -1 : nodeUnder(this.places, x, y);
   }
 
   /** Each frame of a fight: the button's mana ring and number, its ready glow, and each node's cost, cooldown and whether it can be paid.
@@ -316,8 +313,8 @@ export class SpellFan {
     this.host.changed();
   }
 
-  /** A node tapped (or let go on): a spell over the whole field casts at once; one that wants a tile waits for a tap on the board (the same
-   *  node again puts it back). One that cannot be paid for does nothing. `fresh`: picked by a drag, so never put back. */
+  /** A node tapped (or let go on): a spell over the whole field casts at once; one that wants a tile waits for a tap on the board (the
+   *  button's cross puts it back). One that cannot be paid for does nothing. `fresh`: picked by a drag, so never put back. */
   private pickNode(i: number, fresh = false): void {
     const id = this.ids[i];
     const b = this.host.battle();

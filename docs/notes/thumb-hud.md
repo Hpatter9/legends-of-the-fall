@@ -1,7 +1,7 @@
 # THUMB-HUD: the king's spells under the thumb, and easier merging
 
-Branch `claude/thumb-hud`, from main 0.642.0. A preview for the owner: not to be merged until the owner has seen it. The version and
-`src/updates.ts` are unchanged.
+Branch `claude/thumb-hud`, from main 0.642.0, rebased on 0.647.0. Built ready to ship (the owner approved it for tonight; the director
+releases it). The version and `src/updates.ts` are unchanged.
 
 The owner's asks:
 
@@ -30,13 +30,13 @@ Nothing in the sim changed. The page casts through the sim's own `castSpell` (an
   light is thrown off the button as they burst, and each node flies out a beat after the one before (`burstDelay`, 40 ms). Tap the button
   again, or the board, to shut it.
 - **Cast by taps.** Tap a node: a spell over the whole field casts at once and the fan shuts; one that wants a tile is chosen (its node
-  lit, its name over it), the other nodes and the switch step back so the board is clear, the button shows a cross, and a line beside the
+  lit), every node and the switch step back so the whole board is clear to tap, the button shows a cross, and a line beside the
   button says "Light Lance: tap a tile · ✕ to cancel". A finger or pointer over the board shows the tiles it would hit (as before), a tap
-  on the board casts it there and the fan shuts. The cross, or the same node again, puts it back.
+  on the board casts it there and the fan shuts. The cross puts it back.
 - **Cast in one motion.** Press on the button (the fan opens at once), drag out over a node (it lights: that spell is picked; slide on to
   another to change your mind) and on to the board: the spell's icon rides over the finger and the tiles it would hit show. Let go on the
-  board to cast; let go back on the button to put it back. Once the spell has been carried out onto the board the other nodes step back
-  and no longer count, so a foe standing under where a node was can still be aimed at (`stepped`, `nodeAt`). Letting go on a node chooses
+  board to cast; let go back on the button to put it back. Once the spell has been carried out onto the board the nodes step back and no
+  longer count, so a foe standing under where a node was can still be aimed at (`stepped`, `nodeAt`). Letting go on a node chooses
   it as a tap would. (`fanRelease` holds the rule.)
 - **Auto spells** moved from the top row to the button: while the fan is open its switch (the same `fhAutoSpell` medallion, 40 px) sits
   beside the button on the panel's edge, under the arc. The ULT switch stays in the top row.
@@ -77,6 +77,58 @@ but nothing lit to show the matches until a drag began, and the tap had to land 
 - **The Merge button.** A hero with a match ready wears a small gold "Merge" pill on its card (it took the place of the ⇧ badge): a tap
   merges the pair as Auto merge would pair them (the fielded one, or the older, is the one that stays).
 - Auto merge is as it was.
+
+## 3. Merge flair: every merge reacts by the hero's kind (`src/mergeFlairRules.ts`, `src/render/mergeFlairArt.ts`)
+
+The owner: "The merge of heroes should have some extra effects added to it to show it happens. Depending on the type: robots might spark
+and look electrocuted for a second, a warrior might salute, one can flex, things like this." And: "The art for the merge can be done in
+Blender, and if that doesn't look right, ChatGPT will be needed."
+
+- **What plays.** The old grade-up burst (`fx.promote`: the hero rises in light, the rank's banner, the chime), and 180 ms into it the
+  merged hero's reaction for one second (`FLAIR_MS`): a pose on its own battle sheet's rows, an effect strip rendered in Blender at its
+  feet, and a sound from the game's own cues. Nothing waits on it: the bench and the board can be used at once. A hero merged on the
+  bench (not on the board) keeps the card's burst as before.
+- **The table** (`mergeFlairOf(kind)`; every one of the 70 hero kinds has a family, checked by `test/merge-flair.test.ts`):
+
+| Family | Heroes | Pose (its own sheet) | Effect (Blender) | Sound |
+| --- | --- | --- | --- | --- |
+| robot | Rifle Bot, Siege Bot | jolt: the hurt row flickering, shaken side to side | blue lightning crackling over the body, sparks spat off | crackle |
+| warrior | Knight, Samurai, Peasant, Samurai Commander, Mercenary, Lancer, Banneret | salute: guard raised and held, standing tall | a four-pointed glint of steel at the blade, a gold ring | block |
+| brawler | Barbarian, Minotaur, Ninja Monk | flex: the wind-up held, swelling a size | power lines bursting off, a ring of force | hitFist |
+| mage | Fire Wizard, Wanderer, Illusionist | cast: the attack row played slowly, rising | rune glyphs wheeling up round it, a violet ring | spell |
+| archer | Archer, Ranger, Dhampir | shoot: the attack row, tilted back at the sky | a streak shot up, bursting in a star of sparks | bow |
+| gunner | Gunslinger, Buccaneer, Dread Pirate, Bombardier | shoot | a muzzle flash, the shot skyward, smoke hanging | gun |
+| undead | Shambler, Mummy, Reaper, Plague Doctor | rattle: the hurt row, jittering | green soul-wisps curling up | boneClatter |
+| beast | Werewolf, Beastmaster, Falconer | howl: head thrown back | rings of the roar thrown out | wolfHowl |
+| holy | Paladin, Cleric, High Priestess, Inquisitor, Seraph, Ilyra | pray: bowed, then lifted | a column of light from above, motes rising | holyChime |
+| ninja | Kunoichi, Kitsune, Karasu | vanish: gone in the smoke a moment, and back | a puff of smoke | blink |
+| nature | Druid, Orrun | cast | leaves swirling up | rustle |
+| blood | Vampire Lord, Hemomancer, Strigoi, Blood Gargoyle | cast | crimson mist drawn in, spiralling | shadowHum |
+| storm | Lightning Mage, Yamabushi, Arc Blade | jolt | a bolt from the sky, sparks at the feet | thunder |
+| bard | Satyr, Wolf Bard, War Drummer, Bell Warden, Mirage Dancer | hop: two bounces to the beat | rings of sound | drumHit |
+| sea | Kraken Mate, Corsair Surgeon, Harpooner, Sea Reaver | cast | a wave bursting up, droplets | windGust |
+| star | Time Witch, Great Sage, Astral Sphinx, Astrologer, Nyxara | float: lifted and set down | stars wheeling round it | sparkle |
+| dragon | Queen Dragoon, Astrax | howl | a ring of fire (stand-in, see below) | fireWhoosh |
+| stone | Gorgon, Juggernaut, Geomancer | stomp: a hop and a hard, shaking landing | dust and chips of stone thrown up | earthRumble |
+| dark | Warlock, Demon Swordsman, Tyrant, Vael | cast | dark flame rising (stand-in, see below) | shadowHum |
+
+- **Auto merge** plays every merged hero's reaction one after another, 380 ms apart (`flairDelay`), and a hero merged twice in a row
+  (1+1 then 2+2) reacts once.
+- **Reduced motion**: the burst alone (the sound still plays); no pose and no strip.
+- **The art.** `tools/blender-fx/merge/merge.py` renders the nineteen strips (CPU Cycles, about a minute for all; light, rings, sparks,
+  streaks, puffs, leaves and glyphs only, seen as the fight sees a hero, its feet at the frame's foot point), `pack.py` packs them into
+  `src/art/fx/merge/atlas.png` (96 px cells, ten frames a strip, 90 ms a frame, soft edges, 522 KB) and `atlas.json`. The atlas is
+  fetched behind the game (`loadMergeFlairArt`) and cached for offline play by the build's art list. The strips are drawn over the board
+  (painted, not added as light, so they read on a pale snowfield as on a cave floor), 1.35 times the hero's height (`FLAIR_SCALE`).
+  Seventeen read well; the dragons' fire and the dark heroes' flame are hard cones in Blender, so they stand in and their ChatGPT
+  prompts are in `docs/art-needed.md` (Merge flair: fire and dark flame).
+- **Between waves.** The effects' own clock stands still outside a fight, so the reactions step on their own (`Fx.stepFlairs`, every
+  frame), and `Fx.clear` drops them with a new board.
+
+Checked: `npm test -- merge-flair` (every hero kind has a family; every family's strip is in the atlas, its cue is a real cue, it fits in
+the reaction; Auto merge's spacing; every pose starts and ends as the hero stands and stays within a few px; the owner's examples), and
+`node tools/thumb-hud/flair.mjs`: a real merge on the board for one hero of each family, filmed in five frames through its reaction,
+each checked to play its pose and strip and be over; `docs/samples/thumb-hud/flair-<family>.png` and `flair-all.png`.
 
 ## Checked
 
