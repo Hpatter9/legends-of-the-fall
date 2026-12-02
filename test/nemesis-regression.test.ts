@@ -55,7 +55,9 @@ function signature(army: string, level: number, seed: number, tier: number, wave
 const CASES: [string, number, number, number, number][] = [
   ['orcs', 4, 1, 0, 9],
   ['orcs', 14, 2, 0, 9],
-  ['undead', 16, 3, 0, 9],
+  // (KING-FIRST 6: 16 to 20, the lowest level at which the good hand-casting player, the balance tools' player since hand casting, plays all nine
+  // waves; at 16 to 19 it falls in the first, `node tools/king-first/nem-levels.mjs undead 16 3 0 9`)
+  ['undead', 20, 3, 0, 9],
   ['undead', 30, 4, 1, 9],
   ['beasts', 24, 5, 0, 9],
   ['wildwood', 32, 6, 0, 6],
@@ -70,13 +72,17 @@ test('army waves with no nemesis play out as they did before the Nemesis War', (
 
 // (KING-FIRST 1, docs/notes/king-first-1.md, re-pinned every case: the balance tools' player casts the Iron Stag's school, whose spells are
 // now Shield Bash, Shield, Rally... and which the Mage Tower teaches by its new rows. No nemesis rule moved: the same waves are won.)
+// (KING-FIRST 6, docs/notes/king-first-6.md, re-pinned every case: the balance tools' player is the good hand-casting player (1.5 s, four casts
+// a wave) and a fight starts with four mana; the Orc Warband and the Undead Legion eased. No nemesis rule moved. The Undead case is redrawn
+// at level 20 (above); the Labyrinth's case now falls in its first wave, as the Ogres' already did: a bare level-45 party there needs a
+// spell cast at once, docs/notes/king-first-6.md.)
 const PINNED: string[] = [
-  '1:won 18200 2/0 1430750612 | 2:won 12200 2/0 594009586 | 3:won 23000 3/0 1738812575 | 4:won 12300 4/0 1383354076 | 5:won 24700 4/0 292021205 | 6:won 26300 3/0 1657656875 | 7:won 27500 4/0 2148648969 | 8:won 32500 4/0 671095204 | 9:won 28000 4/0 390996535',
-  '1:won 16900 2/0 2042701538 | 2:won 8600 2/0 2682078866 | 3:won 13800 3/0 186424687 | 4:won 12000 3/0 2906731354 | 5:won 16300 4/0 633440743 | 6:won 26000 4/0 58886988 | 7:won 22500 4/0 33299809 | 8:won 21500 4/0 63872140 | 9:won 19200 4/0 608179092',
-  '1:won 60900 1/0 4129022881 | 2:won 42800 1/0 1584689788 | 3:won 23500 2/0 4270365292 | 4:won 26300 3/0 1867263680 | 5:won 19700 4/0 2221450614 | 6:won 34300 4/0 4111114271 | 7:won 25600 4/0 688639297 | 8:won 52600 4/0 3323996736 | 9:won 27200 4/0 3691419861',
-  '1:won 17800 2/0 1229364258 | 2:won 10600 2/0 3705349462 | 3:won 16200 2/0 3045806980 | 4:won 16100 2/0 1094275656 | 5:won 12500 2/0 2855541775 | 6:won 19600 3/0 34612779 | 7:won 23700 4/0 691613444 | 8:won 19400 5/0 1527401454 | 9:won 16500 5/0 3651850312',
-  '1:won 15300 2/0 2331290625 | 2:won 16800 2/0 962889324 | 3:won 22100 3/0 3425116269 | 4:won 14600 3/0 3450213179 | 5:won 14000 3/0 1654293997 | 6:won 20200 4/0 3513778706 | 7:won 17900 5/0 3033077322 | 8:won 35700 4/0 2152464424 | 9:won 19900 5/0 3075588877',
-  '1:won 16300 2/0 2942339999 | 2:won 16800 2/0 1509873831 | 3:won 16000 2/0 356956432 | 4:won 21400 2/0 3483883396 | 5:won 29100 3/0 1295313036 | 6:won 14400 4/0 2890827364',
-  '1:won 36200 2/0 3960910808 | 2:won 42300 2/0 3806787673 | 3:won 36300 3/0 2793549849 | 4:won 30500 4/0 79457627 | 5:won 33900 5/0 2756121200 | 6:won 17900 5/0 1317766712 | 7:won 25900 5/0 1785737931 | 8:won 47700 4/0 1527103096 | 9:won 28800 5/0 1747583541',
-  '1:lost 17200 0/3 1121564517',
+  '1:won 17400 2/0 2694421952 | 2:won 11100 2/0 3689246739 | 3:won 23300 3/0 1738812575 | 4:won 11000 4/0 815459603 | 5:won 16800 4/0 611727190 | 6:won 23500 4/0 457926732 | 7:won 25300 4/0 2844425836 | 8:won 32800 2/0 2502661017 | 9:won 31000 4/0 1590726678',
+  '1:won 18200 2/0 779030198 | 2:won 7600 2/0 3313914536 | 3:won 13800 3/0 186424687 | 4:won 10700 3/0 507271068 | 5:won 13900 4/0 697381940 | 6:won 23200 4/0 2586229668 | 7:won 22400 4/0 3824313829 | 8:won 20300 4/0 2591214820 | 9:won 16000 4/0 2567627299',
+  '1:won 56900 1/0 1793503792 | 2:won 38400 1/0 3544137995 | 3:won 22000 2/0 4270365292 | 4:won 27000 3/0 1867263680 | 5:won 19300 4/0 4116957624 | 6:won 32400 4/0 4238996665 | 7:won 22200 4/0 2016251834 | 8:won 68000 3/0 3132173145 | 9:won 22800 4/0 1291959575',
+  '1:won 17800 2/0 1229364258 | 2:won 10600 2/0 3705349462 | 3:won 16200 2/0 3045806980 | 4:won 14800 2/0 3557677139 | 5:won 12500 2/0 2855541775 | 6:won 21600 3/0 602507252 | 7:won 19400 4/0 3850791794 | 8:won 23900 5/0 2095295927 | 9:won 16500 5/0 3651850312',
+  '1:won 16100 2/0 4162856438 | 2:won 13300 2/0 2290501861 | 3:won 24100 3/0 329879116 | 4:won 11600 3/0 1114694090 | 5:won 14600 3/0 1022458327 | 6:won 20000 4/0 2250107366 | 7:won 17600 5/0 1833347179 | 8:won 34500 3/0 2848241291 | 9:won 19100 5/0 2507694404',
+  '1:won 16400 2/0 3510234472 | 2:won 16800 2/0 1509873831 | 3:won 19100 2/0 3324311191 | 4:won 19500 2/0 2915988923 | 5:won 39000 3/0 1735325115 | 6:won 16500 4/0 363484684',
+  '1:lost 18800 0/2 3016945453',
+  '1:lost 37100 0/3 1369753005',
 ];
