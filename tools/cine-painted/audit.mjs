@@ -9,7 +9,7 @@ const { rows, names } = await import(`../../${out}`).then((m) => m.default ?? m)
 rmSync(out);
 const HIDDEN = new Set(['calOpen', 'calBoss', 'calVictory', 'calAct', 'spire']);
 // (the highlands are the Battle Overlook's painting; every other land is painted once `src/art/cine/land-<area>.webp` is in)
-const landPainted = (l) => l === 'highlands' || existsSync(`src/art/cine/land-${l}.webp`);
+const landPainted = (l) => l === 'highlands' || l.startsWith('place:') || existsSync(`src/art/cine/land-${l}.webp`);
 const painted = (key) => {
   const [k, id] = key.split(':');
   if (k === 'hero') return existsSync(`src/art/heroes/${id}-portrait.webp`);

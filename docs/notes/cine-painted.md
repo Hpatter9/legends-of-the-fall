@@ -442,3 +442,25 @@ The full table, a row a film (lands in bold are painted; "figures painted" count
 | `vengeance:rifleBot>juggernaut` Vengeance: Quiet Now | bond | 2 | 4 | warcamp | 2 | - |
 | `warEnd` The War’s End | warEnd | 7 | 9 | warcamp | 4 | Orc Warlord |
 
+
+## CINE-BACKDROPS: a film set in a painted place
+
+A film can name the painted place it is set in (`Scene.place`); the painted player then shows that painting behind every panel,
+with its own ALIVE life on the wide views, in place of the land's (`landAt` gives `place:<id>`; `paintedArt.ts` `PLACES`). The pixel
+player keeps the land, so a film playing pixel looks as before. The places are the paintings the game already has that a film is
+actually set in (`PAINTED_PLACES`):
+
+- **The Summoning Sanctum** (`src/art/hall/sanctum.png`): the six Eidolon chains' prologues (Askel, Nivra, Aurelan, Voltara, Gorm,
+  Vaelkhar), told by the Summoner in the Sanctum (they were on the temple's blurred layers).
+- **The throne hall** (`src/art/castle-remake/throne-hall.webp`): "The Appeal" (the Tyrant's tale, "the throne room, the court in
+  session") and "The Usurper at the Door" (the royal quest, "the great hall"), before and after each fight.
+
+**Ten films gained a painted place; eight show it today.** The six prologues and the two films after a court fight play painted.
+The two before them (Gorm the Appellant and the Usurper are foes not painted yet) play pixel until their foes are, and then show
+the hall by themselves. `test/cine-painted.test.ts` holds both counts. The contact sheet of the eight, every beat at 393 x 852:
+`docs/samples/cine-painted/places-393.png`.
+
+Looked at and left: the camp's overlook already backs every highlands film (the opening, the first loss, the castle builds); the
+castle courtyard (`castle-remake/courtyard.webp`) is a layout, not a painting; the tavern, the Spell study, the Dark Council, the
+altar's and the rift's sanctuaries and the crown terraces have no film set in them (the Unwritten Library is a crystal hall of
+endless shelves, not the study; the vengeance and War's end films are at the war camp, not the Council's table).

@@ -20,7 +20,6 @@ import { FrameGate, loopFps } from '../coolRules';
 import { rulerOf, rulerWords } from '../rulerRules';
 import { AmbientLayer } from './ambientLayer';
 import { SCENE_LIFE } from './ambientScenes';
-import overlookUrl from '../art/camp/overlook.png';
 
 /** What a scene's end was: played to the end, or skipped. */
 export type Ending = 'done' | 'skipped';
@@ -175,13 +174,13 @@ class PanelView {
       img.src = art.url;
       back.append(img);
       // (ALIVE: the painting's own life, where it has one: the overlook's clouds, falls, pines and fires)
-      if (art.url === overlookUrl && !panel.soft) {
-        this.life = new AmbientLayer(SCENE_LIFE.overlook, art.url, { fit: 'cover' }, 'pcLife', still);
+      if (art.life && !panel.soft) {
+        this.life = new AmbientLayer(SCENE_LIFE[art.life], art.url, { fit: 'cover' }, 'pcLife', still);
         back.append(this.life.root);
       }
     } else {
       // (a stand-in until the land is painted: its own layers, thrown out of focus and dimmed, so the land's colours hold the panel)
-      back.classList.add('stand', `land-${panel.land}`);
+      back.classList.add('stand', `land-${panel.land.replace(':', '-')}`);
       const stack = el('div', 'pcLayers');
       stack.style.backgroundImage = art.layers.slice().reverse().map((u) => `url("${u}")`).join(', ');
       back.append(stack);
