@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.668.0',
+    date: '2026-12-02',
+    title: 'The Android build, unstuck',
+    notes: ['The Android app\'s build has more room to sign the larger bundle; nothing in the game changes.'],
+  },
+  {
     version: '0.667.0',
     date: '2026-12-02',
     title: 'Spell passives: Steel, Fire and Sun',
