@@ -7,6 +7,9 @@
 // imported and named in `LANDS`, `FOES` or `RULERS` below; nothing else changes.
 
 import overlookUrl from '../art/camp/overlook.png';
+import sanctumUrl from '../art/hall/sanctum.png';
+import throneHallUrl from '../art/castle-remake/throne-hall.webp';
+import type { SceneName } from './ambientScenes';
 import { HERALD_ART } from '../heraldArt';
 import { FACES } from '../questArt';
 import { figureUrl } from '../eidolonCall';
@@ -27,8 +30,19 @@ const FOES: Readonly<Record<string, string>> = {};
 /** The rulers' painted figures (an upright cutout on a clear ground, 1024 x 1536), by ruler id. None yet. */
 const RULERS: Readonly<Record<string, string>> = {};
 
-/** A land's panel: its painting, or the stand-in's layers (back to front). */
-export function landArt(land: string): { url: string } | { layers: string[] } {
+/** CINE-BACKDROPS: the painted places a film can be set in (`paintedRules.ts` `PAINTED_PLACES`), each with its own life (ALIVE). */
+const PLACES: Readonly<Record<string, { url: string; life: SceneName }>> = {
+  sanctum: { url: sanctumUrl, life: 'sanctum' },
+  throneHall: { url: throneHallUrl, life: 'throneHall' },
+};
+
+/** A panel's ground: its painting (and the painting's life, where it has one), or a land's stand-in layers (back to front). */
+export function landArt(land: string): { url: string; life?: SceneName } | { layers: string[] } {
+  if (land.startsWith('place:')) {
+    const p = PLACES[land.slice(6)];
+    if (p) return p;
+  }
+  if (land === 'highlands') return { url: overlookUrl, life: 'overlook' };
   const url = LANDS[land as Area];
   if (url) return { url };
   try {
