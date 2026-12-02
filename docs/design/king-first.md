@@ -559,7 +559,7 @@ the Beasts are a little weaker** (about two runs to a first clear rather than on
 always). The Astral Sphinx in place of the Satyr helps the Beasts a little on the first run but not to a clear, and is a less plain hero, so
 the Satyr stays. These runs cast no spells; the king's Ward spell in hand (section 3) narrows every group's gap, so the measure is repeated in
 build phase 4 with the starting kings. **If the gap remains, the fix is the groups' own, not the Samurai's**: the Dead and the Beasts start at
-hero level 2 (or the Restless Dead takes the Plague Doctor's stronger twin), retuned until each is within 0.3 runs of the others (open question 9).
+hero level 2, retuned until each is within 0.3 runs of the others (open question 9).
 
 **Against the starter's rules today** (`docs/notes/starter-king.md`): each group has a front-liner, a striker or second front, and a back-liner;
 all are plain, pullable heroes; the back-liners are of different classes (marksman, arcanist, support). One rule changes: the groups are of one
