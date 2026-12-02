@@ -25,6 +25,8 @@ export interface SpellNode {
   r: number;
   e?: true;
   s?: 'a' | 'b';
+  /** KING-FIRST 9: the passive chosen for it (1 to 3), if any (`spellPassives.ts`). */
+  p?: 1 | 2 | 3;
 }
 /** One king's tree. */
 export interface KingTree {

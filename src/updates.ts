@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.667.0',
+    date: '2026-12-02',
+    title: 'Spell passives: Steel, Fire and Sun',
+    notes: ['Each Steel, Fire and Sun spell now has three passives that change how it plays. Tap a spell on the King page to choose one, or none.', 'A passive unlocks with both king levels and casts of that spell. Saves that already know a spell have its first passive\'s casts counted.', 'The other schools\' passives are on the way.'],
+  },
+  {
     version: '0.666.0',
     date: '2026-12-02',
     title: 'The king leads from the field',
