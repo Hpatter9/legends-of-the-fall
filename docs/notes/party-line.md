@@ -31,6 +31,9 @@ A preview for the owner: not merged until seen. Pictures: `docs/samples/party-li
 - The king's banner is its own art (PL1, `party-line-art-prompts.md`, PR #734): `src/art/party/kings-banner.png`, six frames of
   32 x 96 drawn one art pixel to a CSS pixel, its foot on the bar, the cloth stirring at seven frames a second (`BANNER`,
   `bannerFrame`); held on its first frame with reduced motion. It took the place of the castle's still banner, the stand-in.
+- The land paintings (`art-source/cine/land-*.png`) are not wired into `paintedArt.ts`'s `LANDS` yet (the cine builder's job). A local
+  build with the forge's painting put in `LANDS` showed the page takes it as its ground with nothing else changed
+  (`docs/samples/party-line/land-painting-check-393.png`; that build was not committed).
 
 ## The line on the bar (`src/partyLine.ts`, rules `src/partyLineRules.ts`)
 
