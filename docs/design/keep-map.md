@@ -1,6 +1,20 @@
 # KEEP-MAP: the Castle tab as a walled town seen from above (design)
 
-Status: design and art plan only. No game code changes with this document.
+Status: design approved (2026-12-02); being built in phases on `claude/keep-map-1`, `-2`, ... (notes `docs/notes/keep-map-N.md`).
+
+## Decisions made (the owner approved every recommendation, 2026-12-02)
+
+1. The Throne Hall view goes. The map replaces it; the ruler, court and Trophies move to the Keep card, and the ruler stands at the keep's door.
+2. Any building goes on any open plot.
+3. A placed building is not moved (a free "Move" may come later).
+4. The wall moves out when a building is started (timber and scaffolding), and turns to stone when it stands.
+5. Up to 16 heroes walk at once, turning over every 20 to 40 s (8 on the battery saver).
+6. A building grows with its level in three looks, with a small level banner when zoomed in.
+7. No fourth ring for now.
+8. The art is the Blender living castle (section 4), after a look-development render; the ChatGPT paintings (4b) are the fallback.
+9. Free CC0 3D kits may be used for detail if their hosts can be reached from here, each credited.
+10. Day and night follow the device's clock (dusk 18:00-21:00, night 21:00-06:00), with a setting to keep it day.
+11. About 4 to 6 MB more download for the map's art is accepted (checked against the store's budget when it lands).
 
 The owner: "Keep - the art for here isn't needed, it's too similar to the tavern. Maybe we change that to a castle layout from
 above and you click on a location to expand the keep with one of the buildings. Expanding will push the wall out and add a new
