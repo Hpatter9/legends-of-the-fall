@@ -162,8 +162,7 @@ export const ARMIES: readonly Army[] = [
       }),
     start: 3.17, // (KING-SPELLS batch 6, on main 0.347.0: 2.8 to 3.17, the default ruler's player (his school, Decree and ranks) back to the tries the Heal, Meteor and Haste bot took, 2.1 at level 22, docs/notes/king-spells-b6.md) (the joint rebalance: 2.7 to 2.8, the realistic climb's 2.0 tries again, docs/notes/joint-rebalance.md) (RUN-GEAR: 2.52 before; raised so the realistic climb, whose saves now keep and wear what their runs find, takes main's tries again, `docs/notes/run-gear.md`) (SPELLS-RETUNE: 2.01 measured by a bot that never cast the king's spells, `docs/notes/spells-retune.md`; was 1.86 until WORLD-ROAD retuned it on the army road)
     xpStart: 2.01,
-    tierStart: 0.98, // (KING-FIRST 6, hand casting: 1.15 to 0.98, the director's call: the good hand-casting player (1.5 s, four casts a wave) within a try of the old instant-casting bot on every tier (Legendary 97% against 97%, Mythic 56% against 63%), docs/notes/king-first-6.md)
-    tierLift: [1, 1.015, 1, 1, 1], // (KING-FIRST 6: each tier's last wave kept stronger than the one below's (by 1%, the least lift that does), after the hand-casting retune, docs/notes/king-first-6.md)
+    tierStart: 1.0, // (KING-FIRST 6, hand casting: 1.15 to 1.0 (0.98 measured; 1.0 so Hard's last wave stays over Normal's, the first four armies having no tier lift), the director's call: the good hand-casting player (1.5 s, four casts a wave) within a try of the old instant-casting bot on every tier (Legendary 97% against 97%, Mythic 56% against 63%), docs/notes/king-first-6.md)
     growth: 0.05,
     tierGrowth: 0.136,
     mid: { hp: 2400, atk: 60 },
