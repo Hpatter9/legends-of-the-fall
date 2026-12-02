@@ -34,6 +34,9 @@ import { loadRulers, rulerPortraitTexture, rulerTextures } from './rulerArt';
 import { rulerFrame, rulerOf, rulerWords, type RulerAction } from '../rulerRules';
 import type { Area } from '../sim/board';
 import { FACES, GWEN } from '../questArt';
+import { PaintedRun } from './paintedView';
+import { PAINTED_SCENES, playsPainted } from './paintedRules';
+import { hasPainting } from './paintedArt';
 import type { GiverId } from '../sim/questData';
 
 /** The bars of a film, as shares of the screen's height: thin at the top, deeper at the foot for the subtitles. */
@@ -285,7 +288,16 @@ interface Figure {
 }
 
 export class ScenePlayer {
-  private run: Run | null = null;
+  private run: Run | PaintedRun | null = null;
+  /** CINE-PAINTED: how the films are shown. `auto` (the default): each film painted (`paintedView.ts`) when every figure in it has its
+   *  painting, else on the old pixel stage (`playsPainted`); `painted` or `pixel` forces one, for tools (`__game.scenes.style`). */
+  style: 'auto' | 'painted' | 'pixel' = 'auto';
+
+  /** Whether this film plays painted, by the style and its figures' paintings. */
+  painted(scene: Scene, players: Players): boolean {
+    if (this.style !== 'auto') return this.style === 'painted';
+    return PAINTED_SCENES && playsPainted(scene, castOf(scene, players), hasPainting);
+  }
 
   /** Whether a scene is playing now. */
   get playing(): boolean {
@@ -297,10 +309,21 @@ export class ScenePlayer {
     const written = typeof id === 'string' ? SCENES[id] : id;
     if (!written || anyBusy) return 'skipped';
     anyBusy = true;
+    const hud = (sharedHud ??= new Hud());
+    const directed = direct(written, { calm: reduced() });
+    const painted = this.painted(directed, players);
     try {
-      this.run = new Run(direct(written, { calm: reduced() }), players, (sharedHud ??= new Hud()), quick);
-      return await this.run.go();
+      if (painted) {
+        hud.show(true);
+        const run = new PaintedRun(directed, players, hud, quick);
+        this.run = run;
+        return await run.go();
+      }
+      const run = new Run(directed, players, hud, quick);
+      this.run = run;
+      return await run.go();
     } finally {
+      if (painted) hud.show(false);
       anyBusy = false;
       this.run = null;
     }
