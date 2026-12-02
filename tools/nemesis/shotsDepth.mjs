@@ -60,7 +60,8 @@ const release = (page) => page.evaluate(() => {
 for (const [w, h] of sizes) {
   if (want('council') || want('card') || want('hunt')) {
     const { ctx, page } = await open(w, h);
-    await page.click('#hmCouncil');
+    // (the camp's Council place is no longer a button of its own id: the home opens the board)
+    await page.evaluate(() => window.__game.home.openCouncil());
     await page.waitForTimeout(700);
     if (want('council')) {
       await shoot(page, `${OUT}/council-${w}.png`);
