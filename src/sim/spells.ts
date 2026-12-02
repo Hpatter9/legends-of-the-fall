@@ -312,7 +312,12 @@ export function spellGrade(b: Battle, id: SpellId): { power: number; cool: numbe
     const rk = rankOf(b, id);
     return { power: RANK_POWER[rk], cool: RANK_COOL[rk], top: rk >= RANK_MAX };
   }
-  const rk = Math.max(1, Math.min(TREE_RANK_MAX, Math.floor(k.ranks[id] ?? 1)));
+  return treeGrade(k, id);
+}
+/** KING-FIRST 10: a spell's strength, cooldown and rider by the king's tree (its rank, or the rank given, and the passives' shares): the
+ *  fight's own sum, and the spell card's (`spellStats.ts`). */
+export function treeGrade(k: Pick<KingFx, 'ranks' | 'enh' | 'mods'>, id: SpellId, rank?: number): { power: number; cool: number; top: boolean } {
+  const rk = Math.max(1, Math.min(TREE_RANK_MAX, Math.floor(rank ?? k.ranks[id] ?? 1)));
   const side = WARD_SPELLS.has(id) ? k.mods.ward : k.mods.harm;
   return { power: TREE_POWER[rk] * (1 + side), cool: TREE_COOL[rk] * Math.max(0.5, 1 - k.mods.cool), top: !!k.enh[id] };
 }
@@ -574,6 +579,30 @@ export const STAR_POWER = 45;
 export const BURST_POWER = 50;
 export const STORM_POWER = 60;
 export const ECLIPSE_MS = 5000;
+/** KING-FIRST 10: the numbers the spells' own code used as they stood, named so the spell card reads them (`spellStats.ts`). */
+export const FROST_ARMOUR_SHARE = 0.35;
+export const MANTLE_SHARE = 0.3;
+export const MEND_SHARE = 0.3;
+export const ROSE_SHARE = 0.35;
+export const SQUALL_MS = 5000;
+export const SPRAY_HASTE_MS = 3000;
+export const EYE_COUNT = 6;
+export const THUNDER_STUN_MS = 1000;
+export const SNARE_MS = 2000;
+export const CHARM_MS = 4000;
+export const FORESIGHT_MS = 2000;
+export const SLIP_CHARGE = 30;
+export const SLIP_COOL_MS = 3000;
+export const GALE_TILES = 2;
+export const ARMY_WRAITHS = 3;
+export const RAISE_COUNT = 2;
+export const DECOYS = 2;
+export const WELL_REACH = 2;
+export const VENOM_STACKS = 3;
+export const VIPER_STACKS = 2;
+/** Shatter's blow on a frozen or chilled foe (three times at its top), and how far a wall reaches either side of the tapped tile. */
+export const SHATTER_BRITTLE = 2;
+export const WALL_HALF = 1;
 
 /** A raw blow from the king, grown by the might: the foe's defence comes off. */
 export const kingStrike = (b: Battle, x: Unit, power: number, heavy: boolean, out: BattleEvent[], might = kingMight(b)) => hurt(b, KING, x, Math.max(1, Math.round(power * might) - defOf(x).def), heavy, false, out, 'skill');
@@ -599,7 +628,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   // (KING-SPELLS batch 4: a wall needs a tile to stand on; Raise Dead a foe fallen in the area to lift)
   const grade = spellGrade(b, id);
   const wall = WALLS[id as keyof typeof WALLS];
-  const wallTiles = wall ? rowTiles(b, u, v, grade.top ? 2 : 1).filter((at) => wallFree(b, at, wall.kind === 'fire')) : [];
+  const wallTiles = wall ? rowTiles(b, u, v, grade.top ? 2 : WALL_HALF).filter((at) => wallFree(b, at, wall.kind === 'fire')) : [];
   if (wall && !wallTiles.length && own === undefined) return false;
   const corpses = id === 'raisedead' ? fallenFoesIn(b, u, v) : [];
   if (id === 'raisedead' && !corpses.length) return false;
@@ -888,7 +917,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       if (x) {
         fx(x);
         kingStrike(b, x, VIPER_POWER * pot, false, ev);
-        if (x.alive) for (let i = 0; i < (top ? 4 : 2); i++) poisonFor(b, KING, x);
+        if (x.alive) for (let i = 0; i < (top ? 4 : VIPER_STACKS); i++) poisonFor(b, KING, x);
       }
       break;
     }
@@ -932,7 +961,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     case 'thornMantle':
       for (const x of b.units) {
         if (!x.alive || x.side !== 'hero' || !inArea(x, u, v)) continue;
-        x.shield = { hp: Math.round(x.maxHp * (id === 'frostArmour' ? 0.35 : 0.3) * pot), until: b.t + SHIELD_MS * (top ? 1.5 : 1) };
+        x.shield = { hp: Math.round(x.maxHp * (id === 'frostArmour' ? FROST_ARMOUR_SHARE : MANTLE_SHARE) * pot), until: b.t + SHIELD_MS * (top ? 1.5 : 1) };
         fx(x);
       }
       break;
@@ -940,7 +969,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     case 'rosewater':
       for (const x of b.units) {
         if (!x.alive || x.side !== 'hero' || !inArea(x, u, v)) continue;
-        const amount = Math.min(x.maxHp - x.hp, Math.round(x.maxHp * (id === 'rosewater' ? 0.35 : 0.3) * pot * (x.healMult ?? 1)));
+        const amount = Math.min(x.maxHp - x.hp, Math.round(x.maxHp * (id === 'rosewater' ? ROSE_SHARE : MEND_SHARE) * pot * (x.healMult ?? 1)));
         x.hp += amount;
         ev.push({ kind: 'heal', to: x.id, amount });
         if (top) cleanse(b, x);
@@ -963,7 +992,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     case 'squall':
       for (const x of b.units) {
         if (!x.alive || x.side !== 'hero' || !inArea(x, u, v)) continue;
-        x.hot = { amount: x.maxHp * SQUALL_SHARE * pot, every: 1000, next: b.t + 1000, until: b.t + (top ? 8000 : 5000) + 1, by: x.id };
+        x.hot = { amount: x.maxHp * SQUALL_SHARE * pot, every: 1000, next: b.t + 1000, until: b.t + (top ? 8000 : SQUALL_MS) + 1, by: x.id };
         fx(x);
       }
       break;
@@ -971,13 +1000,13 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       for (const x of b.units) {
         if (!x.alive || x.side !== 'hero') continue;
         x.shield = { hp: Math.round(x.maxHp * SPRAY_SHARE * pot), until: b.t + SHIELD_MS };
-        x.hasteUntil = b.t + (top ? 5000 : 3000);
-        ev.push({ kind: 'haste', to: x.id, ms: top ? 5000 : 3000 });
+        x.hasteUntil = b.t + (top ? 5000 : SPRAY_HASTE_MS);
+        ev.push({ kind: 'haste', to: x.id, ms: top ? 5000 : SPRAY_HASTE_MS });
         fx(x);
       }
       break;
     case 'eyeOfStorm':
-      for (const x of b.units.filter((y) => y.alive && y.side === 'foe').sort((y, z) => z.hp - y.hp || y.id - z.id).slice(0, top ? 10 : 6)) {
+      for (const x of b.units.filter((y) => y.alive && y.side === 'foe').sort((y, z) => z.hp - y.hp || y.id - z.id).slice(0, top ? 10 : EYE_COUNT)) {
         fx(x);
         kingStrike(b, x, STORM_POWER * pot, false, ev);
         if (x.alive) shockFor(b, KING, x);
@@ -1000,17 +1029,17 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       // its strength against their saves)
       for (const x of fs.sort((y, z) => apart(y, { u, v }) - apart(z, { u, v }) || y.id - z.id)) {
         fx(x);
-        if (by && x.alive) displace(b, by, x, wayTo(x, { u, v }), Math.min(top ? 3 : 2, apart(x, { u, v })), 'shove', ev);
+        if (by && x.alive) displace(b, by, x, wayTo(x, { u, v }), Math.min(top ? 3 : WELL_REACH, apart(x, { u, v })), 'shove', ev);
       }
       break;
     }
     case 'timeSlip':
       for (const x of b.units) {
         if (!x.alive || x.side !== 'hero') continue;
-        x.charge = Math.min(CHARGE_MAX, x.charge + (top ? 50 : 30));
+        x.charge = Math.min(CHARGE_MAX, x.charge + (top ? 50 : SLIP_CHARGE));
         fx(x);
       }
-      for (const k of Object.keys(s.ready) as SpellId[]) if (k !== id) s.ready[k] = Math.max(b.t, s.ready[k] - 3000);
+      for (const k of Object.keys(s.ready) as SpellId[]) if (k !== id) s.ready[k] = Math.max(b.t, s.ready[k] - SLIP_COOL_MS);
       break;
     case 'eclipse':
       for (const x of b.units.filter((y) => y.alive && y.side === 'foe')) {
@@ -1031,7 +1060,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       break;
     }
     case 'armyOfDead':
-      for (const at of graves.slice(0, top ? 5 : 3)) fx(addUnit(b, 'wraith', at.u, at.v, RISEN_BOOST));
+      for (const at of graves.slice(0, top ? 5 : ARMY_WRAITHS)) fx(addUnit(b, 'wraith', at.u, at.v, RISEN_BOOST));
       break;
     case 'dawn':
       for (const x of fallenAll(b)) {
@@ -1048,7 +1077,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       for (const x of foesIn(b, u, v)) {
         const brittle = isFrozen(b, x) || isSlowed(b, x) || hasAil(x, 'chill', b.t);
         fx(x);
-        kingStrike(b, x, SHATTER_POWER * pot * (brittle ? (top ? 3 : 2) : 1), true, ev);
+        kingStrike(b, x, SHATTER_POWER * pot * (brittle ? (top ? 3 : SHATTER_BRITTLE) : 1), true, ev);
       }
       break;
     case 'gale': {
@@ -1056,26 +1085,26 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       const by = b.units.filter((x) => x.alive && x.side === 'hero' && x.id !== 0).sort((x, y) => apart(x, { u, v }) - apart(y, { u, v }) || x.id - y.id)[0];
       const fs = foesIn(b, u, v);
       for (const x of fs) fx(x);
-      if (by) moveMany(b, by, fs, top ? 3 : 2, 'shove', ev);
+      if (by) moveMany(b, by, fs, top ? 3 : GALE_TILES, 'shove', ev);
       break;
     }
     case 'thunderclap':
       for (const x of b.units.filter((y) => y.alive && y.side === 'foe' && b.units.some((h) => h.alive && h.side === 'hero' && h.id !== 0 && apart(h, y) <= 1))) {
         fx(x);
         kingStrike(b, x, THUNDER_POWER * pot, false, ev);
-        if (x.alive && stunFor(b, x, top ? 2000 : 1000, true)) x.step = undefined;
+        if (x.alive && stunFor(b, x, top ? 2000 : THUNDER_STUN_MS, true)) x.step = undefined;
       }
       break;
     case 'snare':
       for (const x of foesIn(b, u, v)) {
-        if (stunFor(b, x, top ? 3000 : 2000, true)) x.step = undefined;
+        if (stunFor(b, x, top ? 3000 : SNARE_MS, true)) x.step = undefined;
         fx(x);
       }
       break;
     case 'charm': {
       const x = foesIn(b, u, v).filter((y) => (y.size ?? 1) <= 1).sort((y, z) => z.hp - y.hp || y.id - z.id)[0];
       if (x) {
-        charmFor(b, x, top ? 6000 : 4000);
+        charmFor(b, x, top ? 6000 : CHARM_MS);
         fx(x);
       }
       break;
@@ -1083,7 +1112,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     case 'foresight':
       for (const x of b.units) {
         if (!x.alive || x.side !== 'hero' || !inArea(x, u, v)) continue;
-        x.hideUntil = Math.max(x.hideUntil ?? 0, b.t + (top ? 3000 : 2000));
+        x.hideUntil = Math.max(x.hideUntil ?? 0, b.t + (top ? 3000 : FORESIGHT_MS));
         fx(x);
       }
       break;
@@ -1099,12 +1128,12 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       if (x) {
         fx(x);
         kingStrike(b, x, VENOM_POWER * pot, false, ev);
-        if (x.alive) for (let i = 0; i < (top ? 5 : 3); i++) poisonFor(b, KING, x);
+        if (x.alive) for (let i = 0; i < (top ? 5 : VENOM_STACKS); i++) poisonFor(b, KING, x);
       }
       break;
     }
     case 'mirage':
-      for (const at of room.slice(0, top ? 3 : 2)) fx(addUnit(b, 'decoy', at.u, at.v));
+      for (const at of room.slice(0, top ? 3 : DECOYS)) fx(addUnit(b, 'decoy', at.u, at.v));
       break;
     case 'drain': {
       const x = foesIn(b, u, v).sort((y, z) => z.hp - y.hp || y.id - z.id)[0];
@@ -1120,7 +1149,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       break;
     }
     case 'raisedead':
-      for (const x of corpses.slice(0, top ? 3 : 2)) {
+      for (const x of corpses.slice(0, top ? 3 : RAISE_COUNT)) {
         (s.risen ??= []).push(x.id);
         fx(addUnit(b, 'wraith', x.u, x.v, RISEN_BOOST));
       }

@@ -116,3 +116,10 @@
 .kgNodeCard .kgAct { min-height: 32px; padding: 3px 9px; font-size: 12px; }
 .kgNodeCard .kgPassBox { margin-top: 0; }
 .kgNodeCard .kgPassText { font-size: 10.5px; }
+/* KING-FIRST 10: the spell's numbers and what a Rank up makes of them, chips that wrap */
+.kgStats { display: flex; flex-wrap: wrap; gap: 3px 6px; font-size: 11.5px; line-height: 1.3; }
+.kgStat { padding: 1px 6px; border-radius: 6px; background: rgba(20, 12, 6, 0.45); color: #ead9b8; white-space: nowrap; }
+.kgStat b { font-weight: 600; color: #c9b083; }
+.kgStatNext { color: #9fe08a; }
+.kgStatNext img { width: 10px; height: 10px; vertical-align: -1px; }
+.kgStatHead { flex-basis: 100%; font-size: 11px; color: #c9b083; font-style: italic; }

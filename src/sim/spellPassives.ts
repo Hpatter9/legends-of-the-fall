@@ -172,7 +172,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   ],
   // (KING-FIRST 10: Ice, the Frost Witch)
   iceShard: [
-    ['Splinter', 'Shatters on its foe, chilling every foe in the 3x3, its own blow a nick'],
+    ['Splinter', 'Shatters over the 3x3: every foe in it takes a light blow and is chilled'],
     ['Frostbite', 'No chill; a foe already chilled is frozen for 1s'],
     ['Cold Snap', "No chill; the foe's next blow is frozen mid-swing and never lands"],
   ],
@@ -182,7 +182,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Rime Burst', 'When it breaks, the foes beside the hero freeze for 1.5s'],
   ],
   frost: [
-    ['Long Cold', 'No freeze; the slow lasts 8s'],
+    ['Long Cold', 'No freeze; the slow lasts 10s, and the foes take 20% more meanwhile'],
     ['Frost Pulse', 'Frozen 1s, three times over 4s'],
     ['Frozen Ground', 'The 3x3 stays frozen for 6s: a foe stepping in is frozen for 1s'],
   ],
@@ -207,7 +207,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Ice Bloom', 'Waits under the 3x3 for 8s and heals the first hero there to drop below half'],
   ],
   deepfreeze: [
-    ['Ice Tomb', 'Frozen 6s and cannot be hurt: taken out of the fight'],
+    ['Ice Tomb', 'Frozen 5s and cannot be hurt, then the ice cracks on it for a heavy blow'],
     ['Cold Core', 'Frozen 2s; when it thaws it bursts, striking and chilling the foes round it'],
     ['Deep Chill', 'No freeze; half speed for 10s and 15% more harm taken'],
   ],
@@ -250,7 +250,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   gale: [
     ['Tailwind', 'Carries your heroes in the 3x3 two tiles towards the foes, hasted'],
     ['Whirlwind', 'The foes in the 3x3 spin in place, unable to act for 1.5s'],
-    ['Breaker', 'Throws three tiles; a foe thrown into a wall, an edge or another is stunned 1.5s'],
+    ['Breaker', 'Strikes each foe and throws it three tiles; one thrown into a wall, an edge or another is stunned 2s'],
   ],
   seaSpray: [
     ['Riptide', 'No shield; hasted 6s'],
@@ -263,9 +263,9 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Ball Burst', 'Stops at the first foe and bursts, shocking the 3x3'],
   ],
   haste: [
-    ['Overdrive', 'Twice as fast for 3s, then slowed 2s'],
+    ['Overdrive', 'Twice as fast for 4s, then slowed 1.5s'],
     ['Wind at Their Backs', "Hasted heroes' blows throw their foes a tile back"],
-    ['Quick March', 'Movement only, two and a half times as fast, for 6s'],
+    ['Quick March', 'Hasted as ever, and their feet two and a half times as fast for 6s'],
   ],
   eyeOfStorm: [
     ['Eye Centred', 'Only the foes within two tiles of the tile, each struck twice'],
@@ -300,7 +300,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   ],
   snare: [
     ['Root', 'Only the sturdiest foe, held 5s'],
-    ['Hidden Trap', 'Lies hidden on the 3x3 for 15s and springs on the first foe to step in, holding it 3s'],
+    ['Hidden Trap', 'Lies hidden on the 3x3 for 15s; the first foe to step in springs it, holding every foe on it 3s'],
     ['Constrict', 'Held 3s and squeezed: a blow each second'],
   ],
   thornMantle: [

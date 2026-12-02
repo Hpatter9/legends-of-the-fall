@@ -41,8 +41,8 @@ export const PV = {
   woundMs: 4000, focusedLance: 3, wardMs: 6000, nova: 0.3, novaPow: 30, aura: 0.1, auraMs: 6000, blindMs: 6000, many: 1 / 3, martyr: 0.15,
   shelter: 0.2, noonMs: 5000, noonPow: 30, firstLight: 0.6, morning: 0.4, slowDawn: 0.4,
   // (KING-FIRST 10: Ice, Storm, Thorns)
-  shell: 0.6, longCold: 8000, frozenMs: 6000, hailstone: 4, hailShield: 0.1, meltMs: 3000, waterMs: 6000, cryo: 0.6, cryoMs: 2000, comfort: 0.15,
-  handMs: 6000, tombMs: 6000, coreMs: 2000, corePow: 50, deepMs: 10000, riverMs: 8000, zeroMs: 6000, downpour: 0.25, grounded: 2.5, discharge: 35,
+  shell: 0.6, frozenMs: 6000, hailstone: 4, hailShield: 0.1, meltMs: 3000, waterMs: 6000, cryo: 0.6, cryoMs: 2000, comfort: 0.15,
+  handMs: 6000, tombMs: 5000, tombPow: 120, splinter: 20, coldMs: 10000, cold: 1.2, breaker: 40, breakerMs: 2000, overMs: 4000, tireMs: 1500, coreMs: 2000, corePow: 50, deepMs: 10000, riverMs: 8000, zeroMs: 6000, downpour: 0.25, grounded: 2.5, discharge: 35,
   bounce: 1, slowBall: 0.6, marchMs: 6000, eye: 0.8, choke: 0.6, squeeze: 25, reckoning: 60,
 } as const;
 
@@ -782,9 +782,10 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
 
     /* ---------------------------------------------- Ice (KING-FIRST 10) */
     case 'iceShard:1': {
-      const x = foesIn(b, u, v).sort(byHp)[0];
-      if (x) strike(x, 10);
-      for (const y of foesIn(b, u, v)) if (y.alive) chillFor(b, y, SLOW_MS, true, true);
+      for (const y of foesIn(b, u, v)) {
+        strike(y, PV.splinter);
+        if (y.alive) chillFor(b, y, SLOW_MS, true, true);
+      }
       return true;
     }
     case 'iceShard:2': case 'iceShard:3': {
@@ -819,7 +820,8 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
     }
     case 'frost:1':
       for (const x of foesIn(b, u, v)) {
-        chillFor(b, x, PV.longCold, true, true);
+        chillFor(b, x, PV.coldMs, true, true);
+        (x.pv ??= {}).frail = { until: b.t + PV.coldMs, mult: PV.cold };
         look(ev, id, x);
       }
       return true;
@@ -906,8 +908,11 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       if (!x) return true;
       const ms = n === 1 ? PV.tombMs : PV.coreMs;
       if (freezeFor(b, x, ms, true)) x.step = undefined;
-      if (n === 1) (x.pv ??= {}).statue = b.t + ms;
-      else later(b, { at: b.t + ms, what: 'core', to: x.id, pow: PV.corePow * pot });
+      // (Ice Tomb: out of the fight while it holds, then the ice cracks on it a moment after)
+      if (n === 1) {
+        (x.pv ??= {}).statue = b.t + ms;
+        later(b, { at: b.t + ms + 100, what: 'crack', to: x.id, pow: PV.tombPow * pot });
+      } else later(b, { at: b.t + ms, what: 'core', to: x.id, pow: PV.corePow * pot });
       look(ev, id, x);
       return true;
     }
@@ -1078,11 +1083,12 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       const h = heroes(b).sort(near(at))[0];
       const fs = foesIn(b, u, v);
       if (!h || !fs.length) return true;
-      const plans = moveMany(b, h, fs, 3, 'shove', ev);
-      for (const x of fs) look(ev, id, x);
+      for (const x of fs) strike(x, PV.breaker);
+      const left = fs.filter((x) => x.alive);
+      const plans = moveMany(b, h, left, 3, 'shove', ev);
       plans.forEach((p, i) => {
-        const x = fs[i];
-        if (p?.slam && x?.alive && stunFor(b, x, 1500, true)) x.step = undefined;
+        const x = left[i];
+        if (p?.slam && x?.alive && stunFor(b, x, PV.breakerMs, true)) x.step = undefined;
       });
       return true;
     }
@@ -1126,14 +1132,14 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
     case 'haste:1': case 'haste:2': case 'haste:3':
       for (const x of allHeroes(b).filter((y) => inArea(y, u, v))) {
         if (n === 3) (x.pv ??= {}).march = b.t + PV.marchMs;
-        else {
-          const ms = n === 1 ? 3000 : HASTE_MS;
+        {
+          const ms = n === 1 ? PV.overMs : HASTE_MS;
           x.hasteUntil = b.t + ms;
           ev.push({ kind: 'haste', to: x.id, ms });
           if (n === 1) {
             (x.pv ??= {}).over = b.t + ms;
             later(b, { at: b.t + ms, what: 'tire', to: x.id });
-          } else (x.pv ??= {}).gust = b.t + ms;
+          } else if (n === 2) (x.pv ??= {}).gust = b.t + ms;
         }
         if (top) x.charge = Math.min(CHARGE_MAX, x.charge + 20);
         look(ev, id, x);
@@ -1523,6 +1529,12 @@ function doLater(b: Battle, l: Later, out: BattleEvent[]): void {
       }
       break;
     }
+    case 'crack': {
+      // (Ice Tomb's end: the ice cracks on the foe it held)
+      const f = b.units.find((y) => y.id === l.to && y.alive);
+      if (f) strike(f, l.pow!, true, 'deepfreeze');
+      break;
+    }
     case 'core': {
       const f = b.units.find((y) => y.id === l.to);
       if (!f) break;
@@ -1566,7 +1578,7 @@ function doLater(b: Battle, l: Later, out: BattleEvent[]): void {
       break;
     case 'tire': {
       const h = b.units.find((y) => y.id === l.to && y.alive);
-      if (h) h.slowUntil = Math.max(h.slowUntil ?? 0, b.t + 2000);
+      if (h) h.slowUntil = Math.max(h.slowUntil ?? 0, b.t + PV.tireMs);
       break;
     }
     case 'eye': {
@@ -1671,8 +1683,10 @@ function tickZone(b: Battle, z: Zone, out: BattleEvent[]): void {
         shockFor(b, KING, x);
       } else if (z.kind === 'trap') {
         // (the hidden snare springs on the first foe to step in, and is spent)
-        look(out, 'snare', x);
-        if (stunFor(b, x, 3000, true)) x.step = undefined;
+        for (const y of onTiles(b, z.tiles)) {
+          look(out, 'snare', y);
+          if (stunFor(b, y, 3000, true)) y.step = undefined;
+        }
         z.until = b.t;
         return;
       } else z.count![x.id] = (z.count![x.id] ?? 0) + 1;

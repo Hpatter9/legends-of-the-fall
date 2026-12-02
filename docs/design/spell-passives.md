@@ -88,14 +88,14 @@ This is the full table for review before anything is built: the rules, then the 
 
 | Spell | I | II | III |
 | --- | --- | --- | --- |
-| Ice Shard | **Splinter**: shatters on its foe, chilling every foe in the 3x3, its own blow a nick | **Frostbite**: no chill; a foe already chilled is frozen for 1 s | **Cold Snap**: no chill; the foe's next blow is frozen mid-swing and never lands |
+| Ice Shard | **Splinter**: shatters over the 3x3: every foe in it takes a light blow and is chilled | **Frostbite**: no chill; a foe already chilled is frozen for 1 s | **Cold Snap**: no chill; the foe's next blow is frozen mid-swing and never lands |
 | Frost Armour | **Biting Frost**: 20%, and the foes that strike it are chilled | **Ice Shell**: one hero, 60%, and it cannot move while the shell holds | **Rime Burst**: when it breaks, the foes beside the hero freeze for 1.5 s |
-| Frost Nova | **Long Cold**: no freeze; the slow lasts 8 s | **Frost Pulse**: frozen 1 s, three times over 4 s | **Frozen Ground**: the 3x3 stays frozen for 6 s: a foe stepping in is frozen for 1 s |
+| Frost Nova | **Long Cold**: no freeze; the slow lasts 10 s, and the foes take 20% more meanwhile | **Frost Pulse**: frozen 1 s, three times over 4 s | **Frozen Ground**: the 3x3 stays frozen for 6 s: a foe stepping in is frozen for 1 s |
 | Hail | **Drifting Hail**: the hail follows the sturdiest foe in the 3x3 for 3 s | **Hailstone**: one stone on the sturdiest foe, heavy, knocking it a tile back | **Hail Shield**: falls on your heroes instead: no harm, a shield of ice worth 10% each |
 | Shatter | **Splinters**: on a frozen foe it bursts, striking the foes round it too | **Brittle**: no blow; each foe's next blow taken is three times as heavy | **Shatter Field**: every chilled or frozen foe on the field, wherever it stands, at half |
 | Ice Wall | **Sliding Wall**: rises two rows nearer the foes, pushing them back | **Mirror Ice**: a wall of mirrored air: shots that hit it fly back at their shooter | **Melt**: lasts 3 s, then melts to icy water that slows foes on it for 6 s |
 | Mending Frost | **Cryo Sleep**: 60%, but the heroes are frozen for 2 s (and can't be hurt) | **Cold Comfort**: 15%, and the heroes' blows chill for 6 s | **Ice Bloom**: waits under the 3x3 for 8 s and heals the first hero there to drop below half |
-| Deep Freeze | **Ice Tomb**: frozen 6 s and cannot be hurt: taken out of the fight | **Cold Core**: frozen 2 s; when it thaws it bursts, striking and chilling the foes round it | **Deep Chill**: no freeze; half speed for 10 s and 15% more harm taken |
+| Deep Freeze | **Ice Tomb**: frozen 5 s and cannot be hurt, then the ice cracks on it for a heavy blow | **Cold Core**: frozen 2 s; when it thaws it bursts, striking and chilling the foes round it | **Deep Chill**: no freeze; half speed for 10 s and 15% more harm taken |
 | Glacier | **Ice Slide**: foes on the row slide two tiles back towards their side | **Crevasse**: the row's middle three tiles crack: foes on them are held 2 s | **Frozen River**: the row stays icy for 8 s, chilling whatever steps on it |
 | Absolute Zero | **Zero Point**: only foes within two tiles of the tile, frozen 6 s | **Hard Freeze**: frozen 1.5 s, and the frozen take 50% more for 6 s | **Winter's Toll**: frozen 2 s; each foe as it thaws takes a blow worth a tenth of its health |
 
@@ -108,10 +108,10 @@ This is the full table for review before anything is built: the rules, then the 
 | Chain Lightning | **Long Chain**: leaps to six more, fading more gently, its first strike lighter | **Forked**: strikes two foes at once, each leaping to one more | **Grounded**: no leap; the first foe takes it all and is stunned 1 s |
 | Static | **Static Field**: the 3x3 stays charged for 4 s, shocking foes that enter | **Discharge**: no shock; foes in the 3x3 already shocked take a blow each | **Static Ward**: charges your heroes in the 3x3: foes that strike them are shocked |
 | Thunderclap | **Thunder Step**: only the foes beside the hero nearest the tile, stunned 2.5 s | **Rolling Thunder**: no stun; a blow that grows with every foe beside your heroes | **Delayed Thunder**: 3 s later, stunning 1.5 s whatever stands beside a hero then |
-| Gale | **Tailwind**: carries your heroes in the 3x3 two tiles towards the foes, hasted | **Whirlwind**: the foes in the 3x3 spin in place, unable to act for 1.5 s | **Breaker**: throws three tiles; a foe thrown into a wall, an edge or another is stunned 1.5 s |
+| Gale | **Tailwind**: carries your heroes in the 3x3 two tiles towards the foes, hasted | **Whirlwind**: the foes in the 3x3 spin in place, unable to act for 1.5 s | **Breaker**: strikes each foe and throws it three tiles; one thrown into a wall, an edge or another is stunned 2 s |
 | Sea Spray | **Riptide**: no shield; hasted 6 s | **Salt Spray**: 30%, no haste, and foes beside the heroes are slowed | **Spray Line**: only heroes on the tapped row, but 40% and hasted 5 s |
 | Ball Lightning | **Bouncing Ball**: rebounds from the far edge up the busier column beside it | **Slow Ball**: rolls a tile a second towards the foes, striking everything beside it each second | **Ball Burst**: stops at the first foe and bursts, shocking the 3x3 |
-| Haste | **Overdrive**: twice as fast for 3 s, then slowed 2 s | **Wind at Their Backs**: hasted heroes' blows throw their foes a tile back | **Quick March**: movement only, two and a half times as fast, for 6 s |
+| Haste | **Overdrive**: twice as fast for 4 s, then slowed 1.5 s | **Wind at Their Backs**: hasted heroes' blows throw their foes a tile back | **Quick March**: hasted as ever, and their feet two and a half times as fast for 6 s |
 | Eye of the Storm | **Eye Centred**: only the foes within two tiles of the tile, each struck twice | **Storm Cage**: no harm; the six are shocked and held in place 2 s | **The Eye Follows**: a storm cloud follows the sturdiest foe for 6 s, striking it each second |
 
 ## Thorns (the Rose Duchess)
@@ -123,7 +123,7 @@ This is the full table for review before anything is built: the rules, then the 
 | Hex | **Folly**: a hexed foe's blow strikes its nearest fellow a third of the time | **Lingering Hex**: when a hexed foe falls, the hex passes to the foe nearest it | **Frailty**: foes take 30% more instead of striking weaker |
 | Briar Lash | **Binding Lash**: holds the first foe in the row 1.5 s instead | **Thorn Pull**: pulls the foes in the row a tile towards your heroes | **Bleeding Lash**: no chill; the foes struck bleed 4 s |
 | Poison Cloud | **Drifting Cloud**: drifts a tile towards the foes' side each second | **Choking Cloud**: a lighter poison, and foes in it cannot use their skills | **Concentrate**: one tile, five times the poison |
-| Thorn Snare | **Root**: only the sturdiest foe, held 5 s | **Hidden Trap**: lies hidden on the 3x3 for 15 s and springs on the first foe to step in, holding it 3 s | **Constrict**: held 3 s and squeezed: a blow each second |
+| Thorn Snare | **Root**: only the sturdiest foe, held 5 s | **Hidden Trap**: lies hidden on the 3x3 for 15 s; the first foe to step in springs it, holding every foe on it 3 s | **Constrict**: held 3 s and squeezed: a blow each second |
 | Thorn Mantle | **Venom Mantle**: no shield; foes that strike these heroes are poisoned | **Rose Mantle**: whatever is left of the shield when it ends heals the hero | **Rooted Mantle**: 15%, and the heroes can take no ailment while it lasts |
 | Wilt | **Withering**: also halves the foes' healing for 8 s | **Stolen Bloom**: the shields stripped go to your nearest heroes | **Wilt the Proud**: only the sturdiest foe, the blow as heavy as its shield was (at least the usual) |
 | Charm | **Lasting Charm**: 10 s, but the charmed foe wilts a little each second | **Charm the Crowd**: every foe in the 3x3, charmed 1.5 s | **Heartbreak**: when the charm ends, the foe takes a blow worth a quarter of its health |

@@ -32,7 +32,17 @@ Rooted Mantle's heroes can take no ailment (a push or pull has no ward to read);
 Tapping a spell no longer grows the page's well (which scrolled the Spells page past the tree): its node opens as the standard ornate card
 over the tree (`drawNode` in `src/kingView.ts`, `#kgNodeCard`): the school over its name and rank, its cost and cooldown, its emblem beside
 its words and Enhancement, its buttons, and its three passives side by side; "Close" or a tap outside it closes it and sets the pick aside.
-It is filled afresh after each change while open. The well keeps the school passives and Key Passives. At 393 x 852, 360 x 780 and
+It is filled afresh after each change while open.
+
+**Its numbers (the owner's ask).** Under its words the card shows the spell's stats as numbers, each what applies to it: the blow (raw,
+before the foe's armour and the king's might), the heal or shield as a share of health (a share a second for a heal over time), how long it
+lasts, its stun, hold, freeze or slow, how many it strikes or raises, its mana and its cooldown; and what a Rank up makes of them, "Blow 62 →
+68 ▲ · Cooldown 4.4s → 4.1s ▼", the numbers that change marked (a rank grows the strength and cools the spell sooner; times and counts stay,
+the Enhancement's rider is its own line). At rank 5 it says "Max rank" and shows no next; a spell not yet learnt shows its first rank's
+numbers. Every number is read from the sim: `src/sim/spellStats.ts` (`spellCard`, `statDefs`, `coolAt`) takes the spells' own constants
+(the literals the spells' code used, Frost Armour's 35%, the Squall's 5 s, Thunderclap's stun and the like, were named in `spells.ts` for it,
+the fight unchanged) and grows them by `treeGrade`, the very sum the fight's `spellGrade` uses (the rank and the passives' shares). The
+test casts each spell at ranks 1, 3 and 5 with the passives' shares and holds its blow, heal, shield, times and cooldown to the card's. The well keeps the school passives and Key Passives. At 393 x 852, 360 x 780 and
 412 x 915 the card stands whole with nothing scrolling and the page under it unmoved (`tools/king-first/shots9.mjs` checks it). Pictures in
 `docs/samples/king-first-10/`.
 
@@ -45,4 +55,9 @@ BALANCE_TABLE
 - `test/king-first-10.test.ts`: the 90 named once in the game, one line each; each cast in an arena (a chilled and frozen foe, a shocked and
   shielded one, a living one poisoned, a burning hero), played out without fault, the same every time, unlike the spell without it and
   unlike its siblings (the state just after the cast and after the play-out, the cast's own events too); Cold Snap, Brittle, Static Charge,
-  Folly, Hidden Trap and Overdrive by hand. `test/king-first-9.test.ts` keeps the rules and the first phase.
+  Folly, Hidden Trap (every foe on it held) and Overdrive by hand. The card: every spell has its numbers, a cost and a cooldown, each
+  number a Rank up changes marked, "Max rank" and nothing next at rank 5; and its blow (25 spells), heal, shield, how long they last, its
+  stun, hold or freeze and its cooldown, cast at a rank with the passives' shares, are the card's. `test/king-first-9.test.ts` keeps the
+  rules and the first phase.
+- `tools/king-first/shots9.mjs` (`OUT=docs/samples/king-first-10`): at the three sizes the card's numbers ("Blow 62 → 68", its chevrons,
+  "Rank up · rank 3 → 4"), Rally at rank 5 with "Max rank", and nothing scrolling.
