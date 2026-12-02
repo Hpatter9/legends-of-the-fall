@@ -222,6 +222,54 @@ export interface SpellState {
   ranks?: Partial<Record<SpellId, number>>;
   /** When a spell was last cast on its own (AUTO-CAST, `autoCast.ts`); unset until one is. */
   autoAt?: number;
+  /** KING-FIRST 3: the king's tree on this fight (the page copies it from the save, `kingTree.ts`): ranks to 5, the Enhancements and the
+   *  passives. Unset (every tool's fight, and the old ranks) plays by `ranks` as before. */
+  kingFx?: KingFx;
+  /** KING-FIRST 3: the paid casts so far (a Key Passive frees every third). */
+  paid?: number;
+}
+
+/** KING-FIRST 3: what the king's passives add on a fight. */
+export interface KingMods {
+  /** Shares added to the strength of the king's harm spells and of the spells that help the heroes. */
+  harm: number;
+  ward: number;
+  /** A share off every cooldown. */
+  cool: number;
+  /** Seconds off a Basic's cooldown, and mana more it gives back. */
+  basicCool: number;
+  basicMana: number;
+  /** Mana more at the fight's start (the page adds it). */
+  start: number;
+  /** Every third paid spell is free. */
+  thirdFree?: boolean;
+}
+export const noMods = (): KingMods => ({ harm: 0, ward: 0, cool: 0, basicCool: 0, basicMana: 0, start: 0 });
+/** KING-FIRST 3: the king's tree as a fight reads it. */
+export interface KingFx {
+  /** Each spell's rank, 1 to 5 (`TREE_RANK_MAX`). */
+  ranks: Partial<Record<SpellId, number>>;
+  /** The spells whose Enhancement is taken (their rider). */
+  enh: Partial<Record<SpellId, true>>;
+  mods: KingMods;
+}
+/** KING-FIRST 3: the tree's ranks: +12% strength and 6% off the cooldown a rank above the first, to rank 5. */
+export const TREE_RANK_MAX = 5;
+export const TREE_POWER = [1, 1, 1.12, 1.24, 1.36, 1.48] as const;
+export const TREE_COOL = [1, 1, 0.94, 0.88, 0.82, 0.76] as const;
+/** The spells that help the heroes (the passives' "ward" share); the rest harm the foes. */
+export const WARD_SPELLS: ReadonlySet<SpellId> = new Set<SpellId>(['heal', 'renewal', 'shield', 'bulwark', 'cleanse', 'resurrect', 'blink', 'foresight', 'haste', 'rally', 'warcry',
+  'hearthfire', 'ironSkin', 'unbroken', 'phoenix', 'radiance', 'dawn', 'heatHaze', 'mirage']);
+/** A spell's strength, cooldown and whether its rider is on, on this fight: by the king's tree when the fight has one, else by the old ranks. */
+export function spellGrade(b: Battle, id: SpellId): { power: number; cool: number; top: boolean } {
+  const k = b.spells.kingFx;
+  if (!k) {
+    const rk = rankOf(b, id);
+    return { power: RANK_POWER[rk], cool: RANK_COOL[rk], top: rk >= RANK_MAX };
+  }
+  const rk = Math.max(1, Math.min(TREE_RANK_MAX, Math.floor(k.ranks[id] ?? 1)));
+  const side = WARD_SPELLS.has(id) ? k.mods.ward : k.mods.harm;
+  return { power: TREE_POWER[rk] * (1 + side), cool: TREE_COOL[rk] * Math.max(0.5, 1 - k.mods.cool), top: !!k.enh[id] };
 }
 
 export const freshSpells = (rate = 1, extra = 0): SpellState => ({ mana: MANA_START + extra, ready: Object.fromEntries(SPELL_IDS.map((id) => [id, 0])) as Record<SpellId, number>, falls: [], clouds: [], rate, events: [] });
@@ -463,9 +511,9 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   const room = id === 'wolves' || id === 'mirage' ? freeIn(b, u, v) : [];
   if ((id === 'wolves' || id === 'mirage') && !room.length) return false;
   // (KING-SPELLS batch 4: a wall needs a tile to stand on; Raise Dead a foe fallen in the area to lift)
-  const rk0 = rankOf(b, id);
+  const grade = spellGrade(b, id);
   const wall = WALLS[id as keyof typeof WALLS];
-  const wallTiles = wall ? rowTiles(b, u, v, rk0 >= RANK_MAX ? 2 : 1).filter((at) => wallFree(b, at, wall.kind === 'fire')) : [];
+  const wallTiles = wall ? rowTiles(b, u, v, grade.top ? 2 : 1).filter((at) => wallFree(b, at, wall.kind === 'fire')) : [];
   if (wall && !wallTiles.length) return false;
   const corpses = id === 'raisedead' ? fallenFoesIn(b, u, v) : [];
   if (id === 'raisedead' && !corpses.length) return false;
@@ -475,16 +523,22 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   const jumper = id === 'flameLeap' ? leaperTo(b, u, v) : undefined;
   if (id === 'flameLeap' && (!jumper || !standable(tileAt(b.board, u, v)) || unitAt(b, u, v))) return false;
   const s = b.spells;
-  const cost = costOf(b, id);
+  let cost = costOf(b, id);
+  // (KING-FIRST 3: a Key Passive frees every third paid spell)
+  if (echo === undefined && s.kingFx?.mods.thirdFree && !spell.basic) {
+    s.paid = (s.paid ?? 0) + 1;
+    if (s.paid % 3 === 0) cost = 0;
+  }
   if (echo === undefined) {
     s.mana -= cost;
     feedDecree(b, cost * DECREE_PER_SPENT);
   }
   // (the rank: its strength, its cooldown, and at the top its rider; TRAIT-PERKS: Arcanist I's Runic Study, an echo's share)
-  const rk = rankOf(b, id);
-  const pot = RANK_POWER[rk] * spellPower(b) * (echo ?? 1);
-  const top = rk >= RANK_MAX;
-  if (echo === undefined) s.ready[id] = b.t + Math.round(spell.cooldownMs * RANK_COOL[rk]);
+  // (KING-FIRST 3: by the king's tree when the fight carries one: ranks to 5, the Enhancement for the rider, the passives' shares)
+  const pot = grade.power * spellPower(b) * (echo ?? 1);
+  const top = grade.top;
+  const basicCut = spell.basic && s.kingFx ? s.kingFx.mods.basicCool * 1000 : 0;
+  if (echo === undefined) s.ready[id] = b.t + Math.max(1000, Math.round(spell.cooldownMs * grade.cool - basicCut));
   s.events.push({ kind: 'spell', id, u, v });
   // (kept in the fight's log with the heroes' ultimates, so a recorded fight replays whole: `orders.ts`)
   if (echo === undefined) (b.log ??= []).push({ t: b.t, kind: 'spell', id, u, v });
@@ -914,7 +968,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   if (echo === undefined && b.perk) s.mana += perkSpell(b, id, u, v, cost, ev);
   // (KING-FIRST: a Basic gives mana back; what will not fit is spilt, as the bar's own fill is)
   if (echo === undefined && spell.basic) {
-    s.mana += BASIC_MANA;
+    s.mana += BASIC_MANA + (s.kingFx?.mods.basicMana ?? 0);
     if (s.mana > MANA_MAX) {
       const over = s.mana - MANA_MAX;
       s.mana = MANA_MAX;

@@ -7,6 +7,9 @@
 
 import { ARMIES, armyCleared } from './armies';
 import type { Meta } from './meta';
+import type { KingTree } from './kingTree';
+import { SCHOOLS } from './schools';
+import { SPELLS, TREE_RANK_MAX, type SpellId } from './spells';
 
 /** The king's top level (the design: 30 at launch, 40 when the spells' splits come). */
 export const KING_CAP = 30;
@@ -35,6 +38,14 @@ export interface KingRecord {
   xp: number;
   /** The highest level whose rise has been told (the level-up's toast). */
   told?: number;
+  /** KING-FIRST 3: each king's tree, by school (`kingTree.ts`). */
+  trees?: Partial<Record<string, KingTree>>;
+  /** KING-FIRST 3: points over the crown's own: an old save's spell marks, refunded. */
+  bonus?: number;
+  /** KING-FIRST 3: the week whose free full respec has been used. */
+  freeWeek?: string;
+  /** KING-FIRST 3: an old save's spellbook has been turned into its king's tree (`convertOld`). */
+  converted?: true;
 }
 
 export const kingOf = (m: Pick<Meta, 'king'>): KingRecord => m.king ?? { xp: 0 };
@@ -123,7 +134,9 @@ export function readKing(raw: unknown): KingRecord | undefined {
   const r = raw as Partial<KingRecord>;
   const xp = typeof r.xp === 'number' && Number.isFinite(r.xp) ? Math.max(0, Math.min(KING_AT[KING_CAP], Math.round(r.xp))) : 0;
   const told = typeof r.told === 'number' && Number.isFinite(r.told) ? Math.max(1, Math.min(KING_CAP, Math.floor(r.told))) : undefined;
-  return { xp, ...(told ? { told } : {}) };
+  const trees = readTrees(r.trees);
+  const bonus = typeof r.bonus === 'number' && r.bonus > 0 ? Math.min(99, Math.floor(r.bonus)) : 0;
+  return { xp, ...(told ? { told } : {}), ...(trees ? { trees } : {}), ...(bonus ? { bonus } : {}), ...(typeof r.freeWeek === 'string' ? { freeWeek: r.freeWeek } : {}), ...(r.converted ? { converted: true as const } : {}) };
 }
 
 /* -------------------------------------------------------------- an old save's due */
@@ -153,4 +166,26 @@ export function grantOldKing(m: Pick<Meta, 'king' | 'armies'>): void {
   if (m.king) return;
   const xp = oldKingXp(m);
   m.king = { xp, told: levelOfXp(xp) };
+}
+
+/** Saved trees made sane: a school's own spells only, ranks 1 to 5, the slots learnt and three at most. */
+function readTrees(raw: unknown): Partial<Record<string, KingTree>> | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const out: Partial<Record<string, KingTree>> = {};
+  for (const [school, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!(school in SCHOOLS) || !v || typeof v !== 'object') continue;
+    const t = v as Partial<KingTree>;
+    const own = SCHOOLS[school as keyof typeof SCHOOLS].spells;
+    const nodes: KingTree['nodes'] = {};
+    for (const [id, n] of Object.entries(t.nodes ?? {})) {
+      if (!own.includes(id as SpellId) || !SPELLS[id as SpellId] || !n || typeof n !== 'object') continue;
+      const r = Math.max(1, Math.min(TREE_RANK_MAX, Math.floor(Number((n as { r?: unknown }).r) || 1)));
+      nodes[id as SpellId] = { r, ...((n as { e?: unknown }).e ? { e: true as const } : {}), ...((n as { s?: unknown }).s === 'a' || (n as { s?: unknown }).s === 'b' ? { s: (n as { s: 'a' | 'b' }).s } : {}) };
+    }
+    const passives: Record<string, number> = {};
+    for (const [id, r] of Object.entries(t.passives ?? {})) if (typeof r === 'number' && r > 0) passives[id] = Math.min(3, Math.floor(r));
+    const slots = [...new Set((Array.isArray(t.slots) ? t.slots : []).filter((id): id is SpellId => typeof id === 'string' && !!nodes[id as SpellId]))].slice(0, 3);
+    out[school] = { nodes, passives, slots, ...(typeof t.key === 'string' ? { key: t.key } : {}) };
+  }
+  return Object.keys(out).length ? out : undefined;
 }
