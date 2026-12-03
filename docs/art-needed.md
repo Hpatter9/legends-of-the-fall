@@ -20,10 +20,9 @@ read it top to bottom, open each request's prompt and its references, paint, and
 
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **The last 24 alternate attack in-betweens** (ATTACK-INBETWEENS) | 12 sheets (front and rear rows each) | [hero-attack-inbetweens, "Pending alternate attacks"](notes/hero-attack-inbetweens-art-prompts.md#pending-alternate-attacks) | `art/hero-attack-inbetweens` | Drawn wind-up and follow-through poses for the alternate attacks of Plague Doctor, Astrologer, Inquisitor, Seraph, Corsair Surgeon, Harpooner, Sea Reaver, Vael, Astrax, Ilyra, Orrun and Nyxara: every other hero's are drawn (the image service ran out before these); until then these play the shared lean between poses |
-| 2 | **The Strigoi's and the Blood Gargoyle's rear wings** | 2 sets of cels | [vampire-rear-wings](notes/vampire-rear-wings-art-prompts.md) | `art/vampire-rear-wings` | Their wings seen from behind (idle, walk, attack) redrawn so they have one build; today the rear views' wings do not match from cel to cel |
+| | Nothing is waiting on a painting | | | | |
 
-Nothing else is waiting on a painting. The kings' floating discs are made in Blender (the owner's call), not painted.
+The kings' floating discs are made in Blender (the owner's call), not painted.
 
 ## Done (kept for reference, nothing to paint)
 
@@ -31,6 +30,8 @@ Nothing else is waiting on a painting. The kings' floating discs are made in Ble
 and the three groups' crests (PR #767, wired: the faces on the quest cards, the stories and the Quest complete card, the crests on the group pick;
 `tools/king-first/faces_crests.py`), and the king on the field's 80 sheets for ten rulers (PR #768, COMBAT-KING). The keep map
 needs no fallback painting: its Blender castle stands.
+
+**Landed and wired in (ART-WIRE-FINAL):** the last 24 alternate attack in-betweens (PR #770, ATTACK-INBETWEENS: 23 strips packed; Orrun's rear alternate left out, as its first cel turns the stag's head side-on, so that row keeps the shared lean) and the Strigoi's and the Blood Gargoyle's rear wings (PR #771: the Gargoyle's every cel; the Strigoi's walk 4 to 8 and attacks, his idle and walk 1 to 3 kept, as they face the viewer). See `docs/notes/attack-animation-review.md`, "Final alternates and rear wings".
 
 ### Merge flair: fire and dark flame (MERGE-FLAIR): landed and wired in
 
