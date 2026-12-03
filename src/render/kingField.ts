@@ -114,6 +114,9 @@ export class KingField {
     this.disc.anchor.set(0.5, DISC.discY);
     this.disc.scale.set(DISC_W / (2 * DISC.unitPx));
     this.aura.blendMode = 'add';
+    // (the shadow and the aura are drawn once, round their own middles, and only moved, sized and faded each frame: COOL-RUN)
+    this.shadow.ellipse(0, 0, DISC_W * 0.4, DISC_W * 0.15).fill({ color: 0x000000, alpha: 1 });
+    this.aura.ellipse(0, 0, DISC_W * 0.66, DISC_W * 0.28).fill({ color: 0x3f9eff, alpha: 0.16 }).ellipse(0, -1, DISC_W * 0.54, DISC_W * 0.21).fill({ color: 0x6cc0ff, alpha: 0.22 });
     this.trail.blendMode = 'add';
     this.root.addChild(this.shadow, this.trail, this.aura, this.disc, this.glow, this.king, this.threads);
     this.root.visible = false;
@@ -297,12 +300,12 @@ export class KingField {
     this.disc.position.set(this.px, this.discTop);
     // (its shadow on the ground under it, smaller and fainter as it bobs up)
     const lift = this.py - this.discTop;
-    this.shadow.clear().ellipse(this.px, this.py + 2, DISC_W * 0.4 - lift * 0.3, DISC_W * 0.15 - lift * 0.1).fill({ color: 0x000000, alpha: 0.3 - lift * 0.004 });
+    this.shadow.position.set(this.px, this.py + 2);
+    this.shadow.scale.set(1 - lift * 0.006);
+    this.shadow.alpha = 0.3 - lift * 0.004;
     // (the aura: a breathing pool of blue light round the disc, brighter as the king casts or raises the fallen)
-    const a = auraAt(this.t, pose, still);
-    this.aura.clear()
-      .ellipse(this.px, this.discTop + 3, DISC_W * 0.66, DISC_W * 0.28).fill({ color: 0x3f9eff, alpha: 0.16 * a })
-      .ellipse(this.px, this.discTop + 2, DISC_W * 0.54, DISC_W * 0.21).fill({ color: 0x6cc0ff, alpha: 0.22 * a });
+    this.aura.position.set(this.px, this.discTop + 3);
+    this.aura.alpha = auraAt(this.t, pose, still);
     // (the trail: a speck shed now and then while it moves, each playing its life and gone)
     const tf = trailFrames(ruler);
     if (tf && sheds(g.speed, this.t - this.lastShed, this.specks.length, still)) {

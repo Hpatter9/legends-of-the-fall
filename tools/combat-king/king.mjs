@@ -1,6 +1,7 @@
-// COMBAT-KING's photographs and checks of the king on the field (docs/notes/combat-king.md), with the stand-ins until the painted sheets
-// land. For each upright size, the camera brought to the king behind the rows:
-//   ground     the deploy: the dais laid in the land's own ground (two lands)
+// COMBAT-KING's photographs and checks of the king on the field (docs/notes/combat-king.md; since COMBAT-KING-ART the owner's painted
+// sheets on each ruler's magic disc, docs/notes/combat-king-art.md). For each upright size and each ruler named (RULERS=iron_stag,frost_witch),
+// the camera brought to the king behind the rows:
+//   ground     the deploy: the king on its disc (two lands)
 //   face-ne, face-nw   the fight with the foes to the right, then to the left: the king faces them
 //   cast       a spell cast on a foe: the king raises and releases, its light streaking to the target in the king's colour
 //   revive     a hero fallen with lives left, a beat before it rises: the king's hand raised, a thread of light running out to it
@@ -11,7 +12,8 @@ import { mkdirSync } from 'node:fs';
 import { serve, launch } from '../calmap/lib.mjs';
 
 const ROOT = process.env.ROOT ?? 'out/web';
-const OUT = process.env.OUT ?? 'docs/samples/combat-king';
+const OUT = process.env.OUT ?? 'docs/samples/combat-king-art';
+const RULERS = (process.env.RULERS ?? 'iron_stag,frost_witch').split(',');
 const PORT = Number(process.env.PORT ?? 8153);
 const ALL = [[393, 852], [360, 780], [412, 915]];
 const SIZES = process.env.SIZES ? ALL.filter(([w]) => process.env.SIZES.split(',').includes(String(w))) : ALL;
@@ -21,7 +23,7 @@ const PARTY = ['knight', 'cleric', 'archer', 'wizard', 'samurai'];
 const ARMIES_WON = Object.fromEntries(['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'].map((id) => [id, { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 255, 1: 255, 2: 255, 3: 255, 4: 255 }, hard: { 1: { won: 15, clears: 1 }, 2: { won: 15, clears: 1 } } }]));
 const TUTORIALS = ['pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'ultimates', 'autoPlace', 'tavern', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'weeklyTrial', 'shop'];
 const META = { seed: 7, crowns: 0, unlocked: PARTY, party: PARTY, chapel: true, xp: Object.fromEntries(PARTY.map((k) => [k, 99999])), spellAuto: false,
-  king: { xp: 0, told: 1, converted: true, owned: ['iron_stag', 'ash_empress', 'sun_viper'], trees: { iron_stag: { nodes: { shieldBash: { r: 1 }, pikeWall: { r: 1 }, shield: { r: 1 } }, passives: {}, slots: ['shieldBash', 'pikeWall', 'shield'] } } },
+  king: { xp: 0, told: 1, converted: true, owned: ['iron_stag', 'sun_viper', 'frost_witch', 'ash_empress', 'rose_duchess', 'moon_oracle', 'storm_corsair', 'gilded_necromancer', 'ember_sovereign', 'starlit_empress'], trees: { iron_stag: { nodes: { shieldBash: { r: 1 }, pikeWall: { r: 1 }, shield: { r: 1 } }, passives: {}, slots: ['shieldBash', 'pikeWall', 'shield'] } } },
   eidolons: { horn: 1000, bound: ['gorm'], chosen: 'gorm', confirmed: true }, armies: ARMIES_WON, featuresTold: ['autoMerge', 'autoRunes', 'autoPlace'], bestStage: 14, opened: ['undead', 'beasts', 'castle'], tutorials: TUTORIALS };
 const QUIET = '#tip, .tip, #tipBox, .duchess, .say, [class*=bubble], [class*=Bubble], #quip, .toast { display: none !important; }';
 
@@ -32,17 +34,17 @@ let errors = 0;
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) bad++; };
 const wait = (page, ms) => page.waitForTimeout(ms);
 
-async function open(w, h) {
+async function open(w, h, ruler) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
   await page.goto(`http://localhost:${PORT}/?x=1`);
-  await page.evaluate((meta) => {
+  await page.evaluate(([meta, ruler]) => {
     localStorage.clear();
     localStorage.setItem('lotf-tips-off', '1');
-    localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, ruler: 'iron_stag' }));
+    localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, ruler }));
     localStorage.setItem('legends.meta', JSON.stringify(meta));
-  }, META);
+  }, [META, ruler]);
   await page.goto(`http://localhost:${PORT}/`);
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 60000 });
   await wait(page, 1200);
@@ -81,12 +83,14 @@ const clip = async (page) => {
   const p = await page.evaluate(() => { const g = window.__game; const k = g.kingField; const q = k.king.getGlobalPosition(); const c = g.app.canvas.getBoundingClientRect(); return { x: c.left + q.x, y: c.top + q.y }; });
   return { x: 0, y: Math.max(0, p.y - 330), width: await page.evaluate(() => innerWidth), height: Math.min(380, 0 + 380) };
 };
-const shot = async (page, name, w) => page.screenshot({ path: `${OUT}/king-${name}-${w}.png`, clip: await clip(page) });
+let RULER = '';
+const shot = async (page, name, w) => page.screenshot({ path: `${OUT}/king-${RULER}-${name}-${w}.png`, clip: await clip(page) });
 /** Foes kept alive and the fight held still, while the stage is set. */
 const sturdy = (page) => page.evaluate(() => { for (const u of window.__game.b.units) if (u.side === 'foe' && u.alive) { u.maxHp = 1e7; u.hp = 1e7; } });
 
-for (const [w, h] of SIZES) {
-  const { ctx, page } = await open(w, h);
+for (const [w, h] of SIZES) for (const ruler of RULERS) {
+  RULER = ruler;
+  const { ctx, page } = await open(w, h, ruler);
   // (two lands: the ground under the king is each land's own)
   const grounds = [];
   for (const army of ['undead', 'beasts']) {
@@ -95,11 +99,11 @@ for (const [w, h] of SIZES) {
     await camOnKing(page);
     await wait(page, 400);
     const k = await king(page);
-    grounds.push(await page.evaluate(() => { const g = window.__game; return { area: g.b.board.area, grounded: g.kingField.grounded }; }));
+    grounds.push(await page.evaluate(() => { const g = window.__game; return { area: g.b.board.area, disc: g.kingField.disc.visible, painted: /^p:/.test(g.kingField.shown) }; }));
     await shot(page, `ground-${army}`, w);
     check(k.on, `${w}: the king stands behind the rows at the deploy (${army})`);
   }
-  check(grounds[0].area !== grounds[1].area && grounds.every((g) => g.grounded), `${w}: the dais is laid in the land's own ground (${grounds.map((g) => g.area).join(', ')})`);
+  check(grounds.every((g) => g.disc && g.painted), `${w} ${ruler}: the king's painted sheet on its disc, on both lands (${grounds.map((g) => g.area).join(', ')})`);
   // (the fight, the foes moved to the right of the board, then to the left)
   await page.evaluate(() => document.getElementById('fight').click());
   await wait(page, 900);
@@ -164,7 +168,7 @@ for (const [w, h] of SIZES) {
   await camOnKing(page);
   const kr = await king(page);
   await shot(page, 'revive', w);
-  check(kr.thread > 20 && /cast/.test(kr.shown), `${w}: a fallen hero being raised: the king's hand up, a thread of light running out (${kr.shown}, ${Math.round(kr.thread)} px)`);
+  check(kr.thread > 20 && /revive/.test(kr.shown), `${w}: a fallen hero being raised: the king's hand up, a thread of light running out (${kr.shown}, ${Math.round(kr.thread)} px)`);
   await wait(page, 1500);
   const up = await page.evaluate((id) => !!window.__game.b.units.find((x) => x.id === id)?.alive, downId);
   check(up, `${w}: and it rose (the sim's own revive)`);
@@ -180,7 +184,7 @@ for (const [w, h] of SIZES) {
   await camOnKing(page);
   const ka = await king(page);
   await shot(page, 'rise', w);
-  check(ka.thread > 20 && !!(await page.evaluate(() => window.__game.kingField.rise)), `${w}: the whole party rises: both arms, a thread to each (${Math.round(ka.thread)} px)`);
+  check(ka.thread > 20 && /rise/.test(ka.shown) && !!(await page.evaluate(() => window.__game.kingField.rise)), `${w}: the whole party rises: both arms, a thread to each (${Math.round(ka.thread)} px)`);
   // (the party lost, no life left: on its knees under the card)
   await wait(page, 1500);
   await page.evaluate(() => {
@@ -192,7 +196,7 @@ for (const [w, h] of SIZES) {
   await page.waitForFunction(() => window.__game.b.phase === 'lost', null, { timeout: 8000, polling: 50 }).catch(() => {});
   await wait(page, 2600);
   const kk = await king(page);
-  await page.screenshot({ path: `${OUT}/king-kneel-${w}.png` });
+  await page.screenshot({ path: `${OUT}/king-${ruler}-kneel-${w}.png` });
   check(kk.on && /hurt|kneel/.test(kk.shown), `${w}: the party lost: the king on its knees under the loss card (${kk.shown})`);
   await ctx.close();
 }

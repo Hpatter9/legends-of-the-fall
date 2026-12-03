@@ -7,7 +7,8 @@ Each sheet is a strip of 224 px square frames. The paintings stand their rulers 
 (one ruler's idle 147 px tall, another's 200; a cast's feet 37 px left of the middle), so each sheet is lined up with the rest, never
 repainted: scaled (LANCZOS) so its standing height comes to `TARGET` (an idle's by its median frame, a moment's by its first frame, which
 is the ruler still standing before the pose; within `CLAMP`), and moved so its feet stand at the middle of the frame's foot, `FEET_Y` down,
-one offset for the whole sheet so it does not jitter. Written as WebP (alpha kept) at `--quality`; prints the bytes it wrote.
+one offset for the whole sheet so it does not jitter. A sheet scaled up can carry its glow past the frame's edge, which would cut it off in a
+hard square, so every frame's alpha fades out over its last `EDGE` px. Written as WebP (alpha kept) at `--quality`; prints the bytes it wrote.
 """
 import argparse, glob, os
 import numpy as np
@@ -24,6 +25,7 @@ CELL = 224          # the paintings' frames
 FEET_Y = 212        # where their feet stand (px down a frame), as painted
 TARGET = 196        # a standing ruler's height (px), as most are painted
 CLAMP = (0.9, 1.36)
+EDGE = 14           # px (at the out cell) over which a frame's alpha fades to nothing at its edges
 os.makedirs(args.out, exist_ok=True)
 
 
@@ -60,6 +62,13 @@ for path in sorted(glob.glob(f'{args.src}/*.png')):
         dy = round(FEET_Y * out_cell / CELL - FEET_Y * s)
         cell = Image.new('RGBA', (out_cell, out_cell), (0, 0, 0, 0))
         cell.alpha_composite(big, (max(0, dx), max(0, dy)), (max(0, -dx), max(0, -dy)))
+        # (the edges faded: a glow carried past the frame ends softly, never in a hard square; the feet, `FEET_Y` down, are clear of it)
+        a = np.asarray(cell, dtype=np.float32).copy()
+        ramp = np.clip(np.minimum(np.arange(out_cell), np.arange(out_cell)[::-1]) / EDGE, 0, 1)
+        ramp_y = ramp.copy()
+        ramp_y[out_cell // 2:] = 1.0
+        a[..., 3] *= ramp[None, :] * ramp_y[:, None]
+        cell = Image.fromarray(a.astype(np.uint8), 'RGBA')
         strip.paste(cell, (i * out_cell, 0))
     dst = f'{args.out}/{name}.webp'
     strip.save(dst, 'WEBP', quality=args.quality, method=6, exact=False)
