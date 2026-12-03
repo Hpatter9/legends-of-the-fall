@@ -71,6 +71,22 @@ export interface UnitPv {
   /** On a hero (until then): Overdrive's double haste, Quick March's quicker feet. */
   over?: number;
   march?: number;
+  /** KING-FIRST 11. On a hero (until then): Premonition (the next blow misses), Clear Sight (every blow a critical one), Blood Moon (heals a
+   *  tenth of what it deals). */
+  dodge?: number;
+  keen?: number;
+  leech?: number;
+  /** On a foe: Shadow (until then, it strikes half as hard), Leech Link (a share of its harm heals the hero), Grave Echo (falling by then it
+   *  rises as the king's wraith), Passing Mark (falling, the mark passes on). */
+  shadow?: number;
+  leechTo?: { to: number; until: number };
+  echo?: number;
+  passMark?: true;
+  /** On a summon: Bursting Decoys (falling, it holds the foes beside it), Haunting (falling, it curses them), Pack Hunt (it goes for the
+   *  weakest foe). */
+  pop?: true;
+  haunt?: true;
+  hunt?: true;
 }
 
 /** A passive's work to come: what, when, where, how strong (read by `tickPassives`). */
@@ -88,7 +104,7 @@ export interface Later {
 }
 /** Tiles a passive watches: a hedge, a wall to burst, cracked or burning ground (tiles as `v * w + u`). */
 export interface Zone {
-  kind: 'hedge' | 'backdraft' | 'crack' | 'burn' | 'frost' | 'static' | 'trap' | 'ice';
+  kind: 'hedge' | 'backdraft' | 'crack' | 'burn' | 'frost' | 'static' | 'trap' | 'ice' | 'dark' | 'grasp';
   tiles: number[];
   until: number;
   pow: number;
