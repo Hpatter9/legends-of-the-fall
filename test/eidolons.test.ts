@@ -214,6 +214,8 @@ test('the riders: fire burns and warms, ice freezes, light raises and heals, lig
   const v = spawn(b, 'orcWarlord', 4, 1, { hp: 30 });
   v.shield = { hp: 500, until: 999999 };
   call(b, 'vaelkhar');
+  // (EIDOLON-EPIC 3: his strike is two hits, the drag and then the spit on the tick after; the rider comes after the last)
+  stepBattle(b);
   assert.equal(v.shield, undefined);
   h.hp = 10;
   h.dealt = (h.dealt ?? 0) + 400;

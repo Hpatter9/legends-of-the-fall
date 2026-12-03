@@ -27,6 +27,18 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.685.0',
+    date: '2026-12-03',
+    title: 'The Eidolons made epic',
+    notes: ['Every Eidolon\'s call runs about twice as long with no painted intro: Askel breathes fire from his jaws, then howls.', 'Nivra\'s ice is glassy and freezes the ground; Voltara\'s pylons crash down in a crackling cage; Gorm gathers himself from bursting stones.', 'Vaelkhar\'s Shadow Hunt: the world goes black, hooked chains drag foes into starlit tears, and survivors are spat back out.', 'Pop-up notices no longer cover the War Room\'s title.'],
+  },
+  {
+    version: '0.684.0',
+    date: '2026-12-03',
+    title: 'Ranked pieces on the war table',
+    notes: ['Each army\'s piece on the war table now shows your progress: a copper, silver or gold base by the stars you\'ve won.', 'On the final stretch the piece burns with a ghostly flame. Win every star and it lies broken, still there to replay for materials.', 'Rank-ups play once: the new metal washes over the base, the flame ignites, or the beaten piece cracks and falls.'],
+  },
+  {
     version: '0.683.0',
     date: '2026-12-03',
     title: 'Vaelkhar\'s black fire',
