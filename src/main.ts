@@ -1724,7 +1724,7 @@ class Game {
     // in its own trial as a great being, EIDOLON-TRIAL)
     const qbNow = questBattleOfRun(this.run);
     // (phase 4: a duel has no War Horn and no Decree: the king stays out of it)
-    if (!this.b.duel) this.eid.arm(this.b, midBossWave(this.run, this.run.stage), !!qbNow && !!trialOfBattle(qbNow.id));
+    if (!this.b.duel) this.eid.arm(this.b, midBossWave(this.run, this.run.stage), (qbNow && trialOfBattle(qbNow.id)?.chain) || false);
     // (KING-SPELLS batch 2: the ruler's Decree, once a fight)
     if (!this.b.duel) armDecree(this.b, schoolOf(settings().ruler).decree);
     // (KING-FIRST 3b: the king's tree: its ranks, Enhancements and passives, and the passives' starting mana)

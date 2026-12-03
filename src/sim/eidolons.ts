@@ -168,8 +168,10 @@ export const SHARE: Record<Struck, number> = { field: STRIKE.FIELD, elite: STRIK
 
 /** What a fight carries for the Eidolons: the one that may answer, what its boss is (the page knows the wave), and the call once made. */
 export interface EidolonFight {
-  /** The Eidolon chosen to answer (one, the player's choice at the camp). */
+  /** The Eidolon that answers: the one chosen at the camp until the call, then the one the horn's fan picked (EIDOLON-HORN). */
   id: string;
+  /** EIDOLON-HORN: the other bound Eidolons the horn may call instead (the fan's nodes); the order names the one picked. */
+  may?: string[];
   /** The wave's boss is a mid-boss (65%) rather than a last boss (45%); unset is a last boss. */
   mid?: boolean;
   /** A trial against a great being: its bosses take only 25%. */
@@ -197,10 +199,16 @@ const EIDOLON_BY = 0;
 
 /** Put the Eidolon chosen on a fight (the page does, when the horn is full and one is bound), before or during it. False when there is no
  *  such Eidolon or the fight has already had one. `mid` and `trial` say how its boss is counted. */
-export function armEidolon(b: Battle, id: string, opts: { mid?: boolean; trial?: boolean; drainBonus?: number } = {}): boolean {
+export function armEidolon(b: Battle, id: string, opts: { mid?: boolean; trial?: boolean; drainBonus?: number; may?: readonly string[] } = {}): boolean {
   if (!eidolonById(id) || b.eidolon?.called !== undefined) return false;
-  b.eidolon = { id, ...(opts.mid ? { mid: true } : {}), ...(opts.trial ? { trial: true } : {}), ...(opts.drainBonus ? { drainBonus: opts.drainBonus } : {}) };
+  const may = [...new Set((opts.may ?? []).filter((x) => x !== id && eidolonById(x)))];
+  b.eidolon = { id, ...(may.length ? { may } : {}), ...(opts.mid ? { mid: true } : {}), ...(opts.trial ? { trial: true } : {}), ...(opts.drainBonus ? { drainBonus: opts.drainBonus } : {}) };
   return true;
+}
+
+/** EIDOLON-HORN: whether the armed fight's horn may call `id`: the one chosen, or another bound Eidolon it was armed with. */
+export function mayAnswer(b: Battle, id: string): boolean {
+  return !!b.eidolon && (b.eidolon.id === id || !!b.eidolon.may?.includes(id));
 }
 
 /** Whether the Eidolon could be called now: the fight is on, one is armed, none has been called this fight and none is waiting. */
@@ -220,7 +228,12 @@ export function struckAs(b: Battle, u: Unit): Struck {
 
 /** Resolve the call (from `applyOrders`, at the start of a tick): the strike, then the rider. Returns false (nothing changes) when it
  *  cannot be called. */
-export function strikeEidolon(b: Battle, out: BattleEvent[], aim?: EidolonAim): boolean {
+export function strikeEidolon(b: Battle, out: BattleEvent[], aim?: EidolonAim, id?: string): boolean {
+  // (EIDOLON-HORN: the order names the Eidolon the fan picked; from here it is the one that answers)
+  if (id && b.eidolon && b.eidolon.called === undefined && b.eidolon.id !== id && mayAnswer(b, id)) {
+    b.eidolon.id = id;
+    b.eidolon.may = undefined;
+  }
   const e = b.eidolon && eidolonById(b.eidolon.id);
   if (!e || b.phase !== 'fight' || b.eidolon!.called !== undefined) return false;
   b.eidolon!.called = b.t;
