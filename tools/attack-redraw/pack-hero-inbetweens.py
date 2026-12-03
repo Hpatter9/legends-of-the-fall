@@ -64,7 +64,8 @@ def seams(coverage, slots):
 
 def pack(name, views):
     raw = Image.open(SOURCE / f'{name}.png').convert('RGBA')
-    threshold = {'buccaneer-awakened': 190, 'astrologer': 220, 'seraph': 220, 'illusionist-alternate': 220}.get(name, 128)
+    threshold = {'buccaneer-awakened': 190, 'astrologer': 220, 'seraph': 220, 'illusionist-alternate': 220,
+                 'plaguedoctor-alternate': 220, 'seraph-alternate': 220}.get(name, 128)
     raw.putalpha(raw.getchannel('A').point(lambda alpha: 255 if alpha >= threshold else 0))
     if name == 'buccaneer-awakened':
         # The source's figures are off-centre, with detached marks under the boots.

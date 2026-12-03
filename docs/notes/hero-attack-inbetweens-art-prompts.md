@@ -941,3 +941,11 @@ Repo Hpatter9/legends-of-the-fall, branch art/hero-attack-inbetweens. Save to ar
 ```text
 Repo Hpatter9/legends-of-the-fall, branch art/hero-attack-inbetweens. Save to art-source/hero-attack-inbetweens/nyxara-alternate.png, 1536 × 1024 transparent RGBA. Draw four full-body alternate attack in-betweens, strict 2×2 grid with wide clear gutters. Upper row matches mythic_nyxara from the front and lower row matches mythic_nyxara_back from behind. In each row the left cel bridges attack2 keys 1–2, the right bridges keys 3–4. Match the production pixel art, gear, body scale, silhouette, ground anchor and prop hand. One opaque pose with clean transparent padding per cell. No lettering or effects.
 ```
+
+## Orrun's rear alternate, drawn again
+
+Orrun's front alternate from #770 is wired; the rear row's first cel turns the stag's head side-on and sits off its keys' framing, so `mythic_orrun_back`'s alternate keeps the shared lean until this strip lands. References: `src/art/units/mythic_orrun_back.png` (the attack2 row, keys 1 to 4: the facing and framing to keep) and the lower row of `art-source/hero-attack-inbetweens/orrun-alternate.png` (the cels to replace). Once it is in, add `"orrun-rear-alternate": ["mythic_orrun_back"]` to `sources.json` and run the packer and the registry.
+
+```text
+Repo Hpatter9/legends-of-the-fall, branch art/hero-attack-inbetweens-2. Save to art-source/hero-attack-inbetweens/orrun-rear-alternate.png, 1536 × 512 transparent RGBA: one row of two full-body alternate attack in-betweens for Orrun, the Worldroot stag, seen from BEHIND exactly as in the mythic_orrun_back attack2 keys, with wide clear gutters between the two cells. The left cel bridges attack2 keys 1–2, the right bridges keys 3–4. The stag's head and antlers face AWAY from the viewer, the same way as in every key, never turned side-on. Keep the keys' framing: the same body scale, the same place in the cell, the same ground anchor under the hooves, the same bark, moss and gold armour. Painted pixel art matching the production sprites, crisp edges, one opaque pose with clean transparent padding per cell. No lettering, guides, shadows or effects. Original work.
+```

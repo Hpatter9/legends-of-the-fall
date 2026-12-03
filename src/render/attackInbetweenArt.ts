@@ -203,7 +203,9 @@ import hero_res_astral_sphinx_attack2 from '../art/attack-inbetweens/hero_res_as
 import hero_res_astral_sphinx_back from '../art/attack-inbetweens/hero_res_astral_sphinx_back.png';
 import hero_res_astral_sphinx_back_attack2 from '../art/attack-inbetweens/hero_res_astral_sphinx_back_attack2.png';
 import hero_res_astrologer from '../art/attack-inbetweens/hero_res_astrologer.png';
+import hero_res_astrologer_attack2 from '../art/attack-inbetweens/hero_res_astrologer_attack2.png';
 import hero_res_astrologer_back from '../art/attack-inbetweens/hero_res_astrologer_back.png';
+import hero_res_astrologer_back_attack2 from '../art/attack-inbetweens/hero_res_astrologer_back_attack2.png';
 import hero_res_banneret from '../art/attack-inbetweens/hero_res_banneret.png';
 import hero_res_banneret_attack2 from '../art/attack-inbetweens/hero_res_banneret_attack2.png';
 import hero_res_banneret_back from '../art/attack-inbetweens/hero_res_banneret_back.png';
@@ -234,7 +236,9 @@ import hero_res_buccaneer_back_attack2 from '../art/attack-inbetweens/hero_res_b
 import hero_res_cleric from '../art/attack-inbetweens/hero_res_cleric.png';
 import hero_res_cleric_back from '../art/attack-inbetweens/hero_res_cleric_back.png';
 import hero_res_corsair_surgeon from '../art/attack-inbetweens/hero_res_corsair_surgeon.png';
+import hero_res_corsair_surgeon_attack2 from '../art/attack-inbetweens/hero_res_corsair_surgeon_attack2.png';
 import hero_res_corsair_surgeon_back from '../art/attack-inbetweens/hero_res_corsair_surgeon_back.png';
+import hero_res_corsair_surgeon_back_attack2 from '../art/attack-inbetweens/hero_res_corsair_surgeon_back_attack2.png';
 import hero_res_demon_swordsman from '../art/attack-inbetweens/hero_res_demon_swordsman.png';
 import hero_res_demon_swordsman_attack2 from '../art/attack-inbetweens/hero_res_demon_swordsman_attack2.png';
 import hero_res_demon_swordsman_back from '../art/attack-inbetweens/hero_res_demon_swordsman_back.png';
@@ -270,7 +274,9 @@ import hero_res_gunslinger from '../art/attack-inbetweens/hero_res_gunslinger.pn
 import hero_res_gunslinger_attack2 from '../art/attack-inbetweens/hero_res_gunslinger_attack2.png';
 import hero_res_gunslinger_back from '../art/attack-inbetweens/hero_res_gunslinger_back.png';
 import hero_res_harpooner from '../art/attack-inbetweens/hero_res_harpooner.png';
+import hero_res_harpooner_attack2 from '../art/attack-inbetweens/hero_res_harpooner_attack2.png';
 import hero_res_harpooner_back from '../art/attack-inbetweens/hero_res_harpooner_back.png';
+import hero_res_harpooner_back_attack2 from '../art/attack-inbetweens/hero_res_harpooner_back_attack2.png';
 import hero_res_hemomancer from '../art/attack-inbetweens/hero_res_hemomancer.png';
 import hero_res_hemomancer_attack2 from '../art/attack-inbetweens/hero_res_hemomancer_attack2.png';
 import hero_res_hemomancer_back from '../art/attack-inbetweens/hero_res_hemomancer_back.png';
@@ -280,7 +286,9 @@ import hero_res_illusionist_attack2 from '../art/attack-inbetweens/hero_res_illu
 import hero_res_illusionist_back from '../art/attack-inbetweens/hero_res_illusionist_back.png';
 import hero_res_illusionist_back_attack2 from '../art/attack-inbetweens/hero_res_illusionist_back_attack2.png';
 import hero_res_inquisitor from '../art/attack-inbetweens/hero_res_inquisitor.png';
+import hero_res_inquisitor_attack2 from '../art/attack-inbetweens/hero_res_inquisitor_attack2.png';
 import hero_res_inquisitor_back from '../art/attack-inbetweens/hero_res_inquisitor_back.png';
+import hero_res_inquisitor_back_attack2 from '../art/attack-inbetweens/hero_res_inquisitor_back_attack2.png';
 import hero_res_juggernaut from '../art/attack-inbetweens/hero_res_juggernaut.png';
 import hero_res_juggernaut_attack2 from '../art/attack-inbetweens/hero_res_juggernaut_attack2.png';
 import hero_res_juggernaut_back from '../art/attack-inbetweens/hero_res_juggernaut_back.png';
@@ -337,7 +345,9 @@ import hero_res_peasant_attack2 from '../art/attack-inbetweens/hero_res_peasant_
 import hero_res_peasant_back from '../art/attack-inbetweens/hero_res_peasant_back.png';
 import hero_res_peasant_back_attack2 from '../art/attack-inbetweens/hero_res_peasant_back_attack2.png';
 import hero_res_plague_doctor from '../art/attack-inbetweens/hero_res_plague_doctor.png';
+import hero_res_plague_doctor_attack2 from '../art/attack-inbetweens/hero_res_plague_doctor_attack2.png';
 import hero_res_plague_doctor_back from '../art/attack-inbetweens/hero_res_plague_doctor_back.png';
+import hero_res_plague_doctor_back_attack2 from '../art/attack-inbetweens/hero_res_plague_doctor_back_attack2.png';
 import hero_res_priestess from '../art/attack-inbetweens/hero_res_priestess.png';
 import hero_res_priestess_attack2 from '../art/attack-inbetweens/hero_res_priestess_attack2.png';
 import hero_res_priestess_back from '../art/attack-inbetweens/hero_res_priestess_back.png';
@@ -367,9 +377,13 @@ import hero_res_satyr from '../art/attack-inbetweens/hero_res_satyr.png';
 import hero_res_satyr_attack2 from '../art/attack-inbetweens/hero_res_satyr_attack2.png';
 import hero_res_satyr_back from '../art/attack-inbetweens/hero_res_satyr_back.png';
 import hero_res_sea_reaver from '../art/attack-inbetweens/hero_res_sea_reaver.png';
+import hero_res_sea_reaver_attack2 from '../art/attack-inbetweens/hero_res_sea_reaver_attack2.png';
 import hero_res_sea_reaver_back from '../art/attack-inbetweens/hero_res_sea_reaver_back.png';
+import hero_res_sea_reaver_back_attack2 from '../art/attack-inbetweens/hero_res_sea_reaver_back_attack2.png';
 import hero_res_seraph from '../art/attack-inbetweens/hero_res_seraph.png';
+import hero_res_seraph_attack2 from '../art/attack-inbetweens/hero_res_seraph_attack2.png';
 import hero_res_seraph_back from '../art/attack-inbetweens/hero_res_seraph_back.png';
+import hero_res_seraph_back_attack2 from '../art/attack-inbetweens/hero_res_seraph_back_attack2.png';
 import hero_res_shambler from '../art/attack-inbetweens/hero_res_shambler.png';
 import hero_res_shambler_attack2 from '../art/attack-inbetweens/hero_res_shambler_attack2.png';
 import hero_res_shambler_back from '../art/attack-inbetweens/hero_res_shambler_back.png';
@@ -440,15 +454,24 @@ import hero_soldier from '../art/attack-inbetweens/hero_soldier.png';
 import hero_soldier_back from '../art/attack-inbetweens/hero_soldier_back.png';
 import hero_soldier_back_attack2 from '../art/attack-inbetweens/hero_soldier_back_attack2.png';
 import mythic_astrax from '../art/attack-inbetweens/mythic_astrax.png';
+import mythic_astrax_attack2 from '../art/attack-inbetweens/mythic_astrax_attack2.png';
 import mythic_astrax_back from '../art/attack-inbetweens/mythic_astrax_back.png';
+import mythic_astrax_back_attack2 from '../art/attack-inbetweens/mythic_astrax_back_attack2.png';
 import mythic_ilyra from '../art/attack-inbetweens/mythic_ilyra.png';
+import mythic_ilyra_attack2 from '../art/attack-inbetweens/mythic_ilyra_attack2.png';
 import mythic_ilyra_back from '../art/attack-inbetweens/mythic_ilyra_back.png';
+import mythic_ilyra_back_attack2 from '../art/attack-inbetweens/mythic_ilyra_back_attack2.png';
 import mythic_nyxara from '../art/attack-inbetweens/mythic_nyxara.png';
+import mythic_nyxara_attack2 from '../art/attack-inbetweens/mythic_nyxara_attack2.png';
 import mythic_nyxara_back from '../art/attack-inbetweens/mythic_nyxara_back.png';
+import mythic_nyxara_back_attack2 from '../art/attack-inbetweens/mythic_nyxara_back_attack2.png';
 import mythic_orrun from '../art/attack-inbetweens/mythic_orrun.png';
+import mythic_orrun_attack2 from '../art/attack-inbetweens/mythic_orrun_attack2.png';
 import mythic_orrun_back from '../art/attack-inbetweens/mythic_orrun_back.png';
 import mythic_vael from '../art/attack-inbetweens/mythic_vael.png';
+import mythic_vael_attack2 from '../art/attack-inbetweens/mythic_vael_attack2.png';
 import mythic_vael_back from '../art/attack-inbetweens/mythic_vael_back.png';
+import mythic_vael_back_attack2 from '../art/attack-inbetweens/mythic_vael_back_attack2.png';
 
 type Rows = Partial<Record<'attack' | 'attack2', string>>;
 
@@ -556,8 +579,8 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   hero_res_arc_blade_back: { attack: hero_res_arc_blade_back, attack2: hero_res_arc_blade_back_attack2 },
   hero_res_astral_sphinx: { attack: hero_res_astral_sphinx, attack2: hero_res_astral_sphinx_attack2 },
   hero_res_astral_sphinx_back: { attack: hero_res_astral_sphinx_back, attack2: hero_res_astral_sphinx_back_attack2 },
-  hero_res_astrologer: { attack: hero_res_astrologer },
-  hero_res_astrologer_back: { attack: hero_res_astrologer_back },
+  hero_res_astrologer: { attack: hero_res_astrologer, attack2: hero_res_astrologer_attack2 },
+  hero_res_astrologer_back: { attack: hero_res_astrologer_back, attack2: hero_res_astrologer_back_attack2 },
   hero_res_banneret: { attack: hero_res_banneret, attack2: hero_res_banneret_attack2 },
   hero_res_banneret_back: { attack: hero_res_banneret_back, attack2: hero_res_banneret_back_attack2 },
   hero_res_barbarian: { attack: hero_res_barbarian, attack2: hero_res_barbarian_attack2 },
@@ -574,8 +597,8 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   hero_res_buccaneer_back: { attack: hero_res_buccaneer_back, attack2: hero_res_buccaneer_back_attack2 },
   hero_res_cleric: { attack: hero_res_cleric, attack2: hero_res_cleric },
   hero_res_cleric_back: { attack: hero_res_cleric_back, attack2: hero_res_cleric_back },
-  hero_res_corsair_surgeon: { attack: hero_res_corsair_surgeon },
-  hero_res_corsair_surgeon_back: { attack: hero_res_corsair_surgeon_back },
+  hero_res_corsair_surgeon: { attack: hero_res_corsair_surgeon, attack2: hero_res_corsair_surgeon_attack2 },
+  hero_res_corsair_surgeon_back: { attack: hero_res_corsair_surgeon_back, attack2: hero_res_corsair_surgeon_back_attack2 },
   hero_res_demon_swordsman: { attack: hero_res_demon_swordsman, attack2: hero_res_demon_swordsman_attack2 },
   hero_res_demon_swordsman_back: { attack: hero_res_demon_swordsman_back, attack2: hero_res_demon_swordsman_back_attack2 },
   hero_res_dhampir: { attack: hero_res_dhampir, attack2: hero_res_dhampir_attack2 },
@@ -594,14 +617,14 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   hero_res_gorgon_back: { attack: hero_res_gorgon_back, attack2: hero_res_gorgon_back_attack2 },
   hero_res_gunslinger: { attack: hero_res_gunslinger, attack2: hero_res_gunslinger_attack2 },
   hero_res_gunslinger_back: { attack: hero_res_gunslinger_back, attack2: hero_res_gunslinger_back },
-  hero_res_harpooner: { attack: hero_res_harpooner },
-  hero_res_harpooner_back: { attack: hero_res_harpooner_back },
+  hero_res_harpooner: { attack: hero_res_harpooner, attack2: hero_res_harpooner_attack2 },
+  hero_res_harpooner_back: { attack: hero_res_harpooner_back, attack2: hero_res_harpooner_back_attack2 },
   hero_res_hemomancer: { attack: hero_res_hemomancer, attack2: hero_res_hemomancer_attack2 },
   hero_res_hemomancer_back: { attack: hero_res_hemomancer_back, attack2: hero_res_hemomancer_back_attack2 },
   hero_res_illusionist: { attack: hero_res_illusionist, attack2: hero_res_illusionist_attack2 },
   hero_res_illusionist_back: { attack: hero_res_illusionist_back, attack2: hero_res_illusionist_back_attack2 },
-  hero_res_inquisitor: { attack: hero_res_inquisitor },
-  hero_res_inquisitor_back: { attack: hero_res_inquisitor_back },
+  hero_res_inquisitor: { attack: hero_res_inquisitor, attack2: hero_res_inquisitor_attack2 },
+  hero_res_inquisitor_back: { attack: hero_res_inquisitor_back, attack2: hero_res_inquisitor_back_attack2 },
   hero_res_juggernaut: { attack: hero_res_juggernaut, attack2: hero_res_juggernaut_attack2 },
   hero_res_juggernaut_back: { attack: hero_res_juggernaut_back, attack2: hero_res_juggernaut_back_attack2 },
   hero_res_karasu: { attack: hero_res_karasu, attack2: hero_res_karasu_attack2 },
@@ -632,8 +655,8 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   hero_res_paladin_back: { attack: hero_res_paladin_back, attack2: hero_res_paladin_back_attack2 },
   hero_res_peasant: { attack: hero_res_peasant, attack2: hero_res_peasant_attack2 },
   hero_res_peasant_back: { attack: hero_res_peasant_back, attack2: hero_res_peasant_back_attack2 },
-  hero_res_plague_doctor: { attack: hero_res_plague_doctor },
-  hero_res_plague_doctor_back: { attack: hero_res_plague_doctor_back },
+  hero_res_plague_doctor: { attack: hero_res_plague_doctor, attack2: hero_res_plague_doctor_attack2 },
+  hero_res_plague_doctor_back: { attack: hero_res_plague_doctor_back, attack2: hero_res_plague_doctor_back_attack2 },
   hero_res_priestess: { attack: hero_res_priestess, attack2: hero_res_priestess_attack2 },
   hero_res_priestess_back: { attack: hero_res_priestess_back, attack2: hero_res_priestess_back_attack2 },
   hero_res_ranger: { attack: hero_res_ranger, attack2: hero_res_ranger_attack2 },
@@ -650,10 +673,10 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   hero_res_samurai_commander_back: { attack: hero_res_samurai_commander_back, attack2: hero_res_samurai_commander_back },
   hero_res_satyr: { attack: hero_res_satyr, attack2: hero_res_satyr_attack2 },
   hero_res_satyr_back: { attack: hero_res_satyr_back, attack2: hero_res_satyr_back },
-  hero_res_sea_reaver: { attack: hero_res_sea_reaver },
-  hero_res_sea_reaver_back: { attack: hero_res_sea_reaver_back },
-  hero_res_seraph: { attack: hero_res_seraph },
-  hero_res_seraph_back: { attack: hero_res_seraph_back },
+  hero_res_sea_reaver: { attack: hero_res_sea_reaver, attack2: hero_res_sea_reaver_attack2 },
+  hero_res_sea_reaver_back: { attack: hero_res_sea_reaver_back, attack2: hero_res_sea_reaver_back_attack2 },
+  hero_res_seraph: { attack: hero_res_seraph, attack2: hero_res_seraph_attack2 },
+  hero_res_seraph_back: { attack: hero_res_seraph_back, attack2: hero_res_seraph_back_attack2 },
   hero_res_shambler: { attack: hero_res_shambler, attack2: hero_res_shambler_attack2 },
   hero_res_shambler_back: { attack: hero_res_shambler_back, attack2: hero_res_shambler_back_attack2 },
   hero_res_siege_bot: { attack: hero_res_siege_bot, attack2: hero_res_siege_bot_attack2 },
@@ -692,14 +715,14 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   hero_samurai_archer_back: { attack: hero_samurai_archer_back, attack2: hero_samurai_archer_back_attack2 },
   hero_soldier: { attack: hero_soldier },
   hero_soldier_back: { attack: hero_soldier_back, attack2: hero_soldier_back_attack2 },
-  mythic_astrax: { attack: mythic_astrax },
-  mythic_astrax_back: { attack: mythic_astrax_back },
-  mythic_ilyra: { attack: mythic_ilyra },
-  mythic_ilyra_back: { attack: mythic_ilyra_back },
-  mythic_nyxara: { attack: mythic_nyxara },
-  mythic_nyxara_back: { attack: mythic_nyxara_back },
-  mythic_orrun: { attack: mythic_orrun },
+  mythic_astrax: { attack: mythic_astrax, attack2: mythic_astrax_attack2 },
+  mythic_astrax_back: { attack: mythic_astrax_back, attack2: mythic_astrax_back_attack2 },
+  mythic_ilyra: { attack: mythic_ilyra, attack2: mythic_ilyra_attack2 },
+  mythic_ilyra_back: { attack: mythic_ilyra_back, attack2: mythic_ilyra_back_attack2 },
+  mythic_nyxara: { attack: mythic_nyxara, attack2: mythic_nyxara_attack2 },
+  mythic_nyxara_back: { attack: mythic_nyxara_back, attack2: mythic_nyxara_back_attack2 },
+  mythic_orrun: { attack: mythic_orrun, attack2: mythic_orrun_attack2 },
   mythic_orrun_back: { attack: mythic_orrun_back },
-  mythic_vael: { attack: mythic_vael },
-  mythic_vael_back: { attack: mythic_vael_back },
+  mythic_vael: { attack: mythic_vael, attack2: mythic_vael_attack2 },
+  mythic_vael_back: { attack: mythic_vael_back, attack2: mythic_vael_back_attack2 },
 };

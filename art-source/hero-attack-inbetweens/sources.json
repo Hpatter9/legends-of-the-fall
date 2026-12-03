@@ -731,5 +731,53 @@
     "hero_res_treant2_back",
     "awakened_treant2",
     "awakened_treant2_back"
+  ],
+  "plaguedoctor-alternate": [
+    "hero_res_plague_doctor",
+    "hero_res_plague_doctor_back"
+  ],
+  "astrologer-alternate": [
+    "hero_res_astrologer",
+    "hero_res_astrologer_back"
+  ],
+  "inquisitor-alternate": [
+    "hero_res_inquisitor",
+    "hero_res_inquisitor_back"
+  ],
+  "seraph-alternate": [
+    "hero_res_seraph",
+    "hero_res_seraph_back"
+  ],
+  "corsairsurgeon-alternate": [
+    "hero_res_corsair_surgeon",
+    "hero_res_corsair_surgeon_back"
+  ],
+  "harpooner-alternate": [
+    "hero_res_harpooner",
+    "hero_res_harpooner_back"
+  ],
+  "seareaver-alternate": [
+    "hero_res_sea_reaver",
+    "hero_res_sea_reaver_back"
+  ],
+  "vael-alternate": [
+    "mythic_vael",
+    "mythic_vael_back"
+  ],
+  "astrax-alternate": [
+    "mythic_astrax",
+    "mythic_astrax_back"
+  ],
+  "ilyra-alternate": [
+    "mythic_ilyra",
+    "mythic_ilyra_back"
+  ],
+  "orrun-alternate": [
+    "mythic_orrun",
+    null
+  ],
+  "nyxara-alternate": [
+    "mythic_nyxara",
+    "mythic_nyxara_back"
   ]
 }
