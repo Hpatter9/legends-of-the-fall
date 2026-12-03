@@ -114,3 +114,11 @@ the layer) the first build cost about ten (16.5 at rest).
 motion reduced; that a moment plays once): shots in `docs/samples/war-table-ranks/`. `node tools/war-table/perf.mjs --ranks` (the CPU
 throttled four times) against main's build. `node tools/war-table/ranks.mjs --clip <file>` films the moments for the owner (on
 `claude/war-table-ranks-clips` only).
+
+## ART-WIRE-5: the owner's toppled pieces
+
+The nine paintings landed (PR #787) and are packed by `tools/war-table/pack.py` as `fallen-<army>.webp` (36 to 45 KB each), each sized and
+stood by its own plinth like the upright pieces. A defeated army's piece is now the painting, with the dagger planted by it; the greyed
+stand-in only plays inside the topple: the flame gutters out, the piece goes ashen and cracks and falls into its lean, and as the dust rises
+it crossfades into the painting (at once with motion reduced). `node tools/war-table/ranks.mjs --fallen` shows all nine at the three phones
+(`docs/samples/art-wire-5/fallen-*.jpg`); the moment's frames are `docs/samples/art-wire-5/ranks/rankup-fallen-*`.

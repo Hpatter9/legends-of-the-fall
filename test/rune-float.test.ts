@@ -10,7 +10,7 @@ import {
   orbitStones, runeMergePreview, socketBlock, socketKinds, spinFrame, SPIN_FRAMES, popAt, popLength, droppedRunes, HANG_MS, POP_MS, RISE_PX,
 } from '../src/runeFloatRules';
 import { gearLines } from '../src/unitInfoRules';
-import { dropHangAt, evenSlots, glideSlots } from '../src/runeFloatRules';
+import { dropHangAt, evenSlots, glideSlots, flareOf, FLARE_MS, FLARE_PEAK_MS } from '../src/runeFloatRules';
 import { BOB_PX, bobOf, DRIP_FALL, DRIP_MAX, DRIP_MS, dripsOf, flameFrame, flickerOf, FLAME_FRAMES, HOVER_SPIN_FRAMES, HOVER_SPIN_MS } from '../src/runeFloatRules';
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -174,12 +174,14 @@ describe('RUNE-FLOAT: on a hero', () => {
 
 describe('RUNE-FLOAT: the drops', () => {
   const kinds = ['knight', 'archer'];
-  it('a rune dropped on another of its level merges (any two kinds, as the bench\'s drag did); onto another level it is refused', () => {
-    const s = runes([['ember', 1], ['hawk', 1], ['gale', 2]]);
+  it('a rune dropped on another of its colour and level merges; onto another colour or level it is refused (RUNE-SAME-KIND)', () => {
+    const s = runes([['ember', 1], ['ember', 1], ['hawk', 1], ['gale', 2]]);
     assert.deepEqual(dropOf(s, 1, { rune: 2 }, kinds), { do: 'merge', onto: 2 });
-    const r = dropOf(s, 1, { rune: 3 }, kinds);
-    assert.equal(r.do, 'refuse');
-    assert.match((r as { why: string }).why, /do not merge/);
+    for (const other of [3, 4]) {
+      const r = dropOf(s, 1, { rune: other }, kinds);
+      assert.equal(r.do, 'refuse');
+      assert.match((r as { why: string }).why, /do not merge: only two runes of one colour and level do/);
+    }
   });
   it('the preview names what the two make: the next level of the kind it lands on', () => {
     assert.equal(runeMergePreview({ kind: 'hawk', lv: 1 }), 'Merge → Hawk II');
@@ -349,5 +351,32 @@ describe('RUNE-FLOAT 2: worn runes spaced evenly, a dropped rune held where it f
     assert.ok(band > html.indexOf('id="runeHover"') && band < html.indexOf('id="traits"'), 'in the row over the board');
     const bench = html.slice(html.indexOf('id="benchWrap"'), html.indexOf('id="buttons"'));
     assert.ok(!bench.includes('runeBand'), 'not in the bench');
+  });
+});
+
+describe('RUNE-MERGE-FLARE: a merged rune flares, then settles', () => {
+  it('a bright burst, bigger and brighter for about 0.4 s, a ring rolling out and a few sparks, then eased back over about 0.6 s', () => {
+    const peak = flareOf(200, 2, false)!;
+    assert.ok(peak.scale > 1.25 && peak.glow > 1.8, `bigger and brighter at its peak (${peak.scale}, ${peak.glow})`);
+    assert.ok(peak.ring && peak.ring.r > 14 && peak.ring.a > 0, 'a ring rolling outward');
+    assert.ok(peak.sparks.length > 0 && peak.sparks.length <= 6, 'a few sparks');
+    const early = flareOf(60, 2, false)!;
+    assert.ok(early.ring!.r < peak.ring!.r, 'the ring grows');
+    assert.ok(early.sparks.every((s, i) => Math.hypot(s.x, s.y) < Math.hypot(peak.sparks[i].x, peak.sparks[i].y)), 'the sparks fly out');
+    assert.ok(flareOf(FLARE_PEAK_MS - 10, 2, false)!.scale > 1.25, 'held through the burst');
+    const late = flareOf(FLARE_MS - 20, 2, false)!;
+    assert.ok(late.scale < 1.01 && late.glow < 1.03 && !late.ring && !late.sparks.length, 'nearly settled');
+    assert.equal(flareOf(FLARE_MS, 2, false), null, 'settled: its usual float, turn and flicker');
+    assert.ok(FLARE_MS - FLARE_PEAK_MS >= 500 && FLARE_MS - FLARE_PEAK_MS <= 700, 'eased back over about 0.6 s');
+  });
+  it('a higher level flares a touch bigger', () => {
+    assert.ok(flareOf(200, 5, false)!.scale > flareOf(200, 2, false)!.scale);
+    assert.ok(flareOf(200, 5, false)!.scale - flareOf(200, 2, false)!.scale < 0.2, 'a touch');
+  });
+  it('reduced motion: one brief brighten, no growth, no ring, no sparks', () => {
+    const f = flareOf(100, 3, true)!;
+    assert.deepEqual([f.scale, f.ring, f.sparks.length], [1, null, 0]);
+    assert.ok(f.glow > 1);
+    assert.equal(flareOf(400, 3, true), null);
   });
 });
