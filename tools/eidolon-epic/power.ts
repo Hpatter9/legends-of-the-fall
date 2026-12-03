@@ -68,6 +68,25 @@ function pageAim(b: Battle): EidolonAim | undefined {
 }
 const AIMED = process.argv.includes('--aimed');
 
+/** Aurelan's column and Nivra's slap as the page aims them: on the foe nearest the middle of the screen. A board seen from its corner
+ *  (not turned) puts a tile at the screen's middle where u - v is the board's own middle, and up the screen as u + v falls. */
+function centreAim(b: Battle): EidolonAim | undefined {
+  const foes = b.units.filter((u) => u.side === 'foe' && u.alive).sort((x, y) => x.id - y.id);
+  if (!foes.length) return undefined;
+  const cx = (b.board.w - 1) / 2 - (b.board.d - 1) / 2;
+  const cy = (b.board.w + b.board.d) * 0.35;
+  let best = foes[0];
+  let bd = Infinity;
+  for (const f of foes) {
+    const d = Math.hypot(f.u - f.v - cx, (f.u + f.v - cy) * 0.6);
+    if (d < bd - 1e-9) {
+      bd = d;
+      best = f;
+    }
+  }
+  return keptAim({ u: best.u, v: best.v, dir: 0 });
+}
+
 /** Askel's burn: what the rider's burning ground deals in the fight after the call (each burn's tick, on each foe standing in it). */
 function burn(armyIdx: number, wave: number, seed: number, lead: number, shapes: boolean): number | null {
   EIDOLON_SHAPES.on = shapes;
@@ -98,7 +117,7 @@ function measure(id: string, armyIdx: number, wave: number, seed: number, lead: 
   const foes = b.units.filter((u) => u.side === 'foe' && u.alive);
   const hpBefore = new Map(foes.map((f) => [f.id, f.hp]));
   const pool = foes.reduce((a, f) => a + f.hp, 0);
-  if (!orderEidolon(b, id, shapes && AIMED && id === 'askel' ? pageAim(b) : undefined)) return;
+  if (!orderEidolon(b, id, shapes && AIMED ? (id === 'askel' ? pageAim(b) : id === 'aurelan' || id === 'nivra' ? centreAim(b) : undefined) : undefined)) return;
   // (the strike and any later hit: a few ticks)
   const evs: BattleEvent[] = [];
   for (let i = 0; i < 3 && b.phase === 'fight'; i++) evs.push(...stepBattle(b));

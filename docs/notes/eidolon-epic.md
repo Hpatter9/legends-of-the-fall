@@ -317,3 +317,92 @@ were under today's on every count.
   missing files, no sideways overflow.
 - `node tools/eidolon-epic/power.mjs --seeds 6 --aimed --burn` (the table above), and `tools/eidolon-smooth/measure.mjs` before and
   after for each.
+
+## The finish, part 2: the painted strips and the director's last fixes
+
+These came in while batch 4 was being finished (main 0.681.0 merged in).
+
+### The owner's painted motion strips
+
+The 30 strips (PR #775, `art-source/eidolon-epic/`, 35 MB of PNG) are packed by `tools/eidolon-epic/pack_strips.py` to
+`src/art/eidolons/fx/motion-<id>-<beat>.webp`: each frame at three quarters of its size (192 px; Vaelkhar's 288; Nivra's tall leap and
+dive 192 × 384), lossy WebP with alpha, **6,241,392 bytes** (6.2 MB). They are in the service worker's `FILES`, and they are warmed and
+primed with their Eidolon.
+
+- **`MOTIONS`** (`eidolonEpicRules.ts`) plays them beat by beat on each show's own clock, with each strip's key frames on the show's
+  moments:
+  - Askel's blast;
+  - Aurelan's and Nivra's slams on frame 14;
+  - Voltara's bolt on frames 11 to 16 and her drive on frame 20;
+  - Gorm's steps on frames 9 and 21, and his hammer on frame 16.
+- **`motionAt`** gives the strip and frame for a time. A segment is played once over its stretch or looped, then held on its last frame
+  until the next. The Dragon King's breath holds its last nine frames, looping.
+- **Mirroring:**
+  - a side view (`travel`) is mirrored when the creature goes left;
+  - a pose turned to the foes (`foes`, painted facing up and to the left) is mirrored when they stand to its right.
+  - Nivra and Voltara now come in from the side nearer the foes' middle and pass it, so their painted turns face back to the foes.
+- **Code movement:** the code poses still move the creature across the field (its x, y and the leaps' arcs), but no longer lean or
+  squash it. A strip that rises or sinks in its own frame drops the pose's lift (`ground`). Nivra's tall leap and dive are drawn still,
+  where she stands as each begins or ends (`anchor`).
+- **Vaelkhar's head** is his strips, 1.05 times the head's width, behind and above the foes. Its last, dark frames fade with the night,
+  so nothing is left over the day. The rendered eyes in the dark give way to the painted eyes strip.
+- **The stand-in:** until a strip is decoded the creature's painting stands in for it, as before.
+
+**Frames that read ghosted or smeared in the game**, for a redraw if wanted:
+
+| Strip | Frames | What |
+| --- | --- | --- |
+| `aurelan-leap` | 21 to 24 | the landing frames carry a faint ghost of the body behind |
+| `nivra-leap-up` | 13 to 18 | a doubled, see-through body as she leaves the top |
+| `aurelan-slam` | 7 to 11 | the rearing frames are smeared, with a soft second outline |
+| `askel-run-off` | about 13 | a faint ghost of the turned pose under the first gallop |
+
+### The director's fixes
+
+- **Nothing covers a call.** A boss's change of form (its "PHASE 2" card, its line, the camera's push in on it) and its signature
+  attack's cut-in ("Skullsplitter") are held while a call plays and shown once it is over. A fight that ends meanwhile drops them
+  (`main.ts` `afterCall`).
+- **The king on his disc** (main 0.681.0) fades out as a call begins and comes back once it is over (`kingField.root.alpha`), so he
+  never stands in a strike.
+- **Aurelan's column, whole on the screen.** The camera can't bring a column at the screen's edge to the middle without pulling the
+  board's edge into view. So, as Askel's cone is, Aurelan's column and Nivra's slap are now aimed by the page: on the foe nearest the
+  middle of the screen (`aimFor`), the aim riding in the order and the log. The strike's frame is centred on that point
+  (`epicFrame`). The column is drawn at 0.85 of its old width and its wave at 0.72.
+- **The column's numbers.** Aimed at the screen's middle, the column's centre is no longer always the foes' own middle. Its heart is
+  widened to two tiles (`COLUMN_HEART` 2) at ×1.1 (`COLUMN_CORE`), so it fells about as many as before.
+
+### Power, final (`node tools/eidolon-epic/power.mjs --seeds 6 --aimed --burn`; the aims as the page makes them)
+
+| Eidolon | took old → new | ratio | felled | boss | won | hero hp | fight s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Askel | 82.3 → 80.6% | 0.98 | 86.6 → 83.8% | 53.4 → 51.3% | 53.0 → 51.8% | 48.0 → 46.8% | 11.6 → 12.0 |
+| Nivra | 82.3 → 82.4% | 1.00 | 86.6 → 83.9% | 53.4 → 56.1% | 51.8 → 53.0% | 47.4 → 48.3% | 12.0 → 12.1 |
+| Aurelan | 82.3 → 83.3% | 1.01 | 86.6 → 73.1% | 53.4 → 58.0% | 51.5 → 52.1% | 47.3 → 46.9% | 12.2 → 12.0 |
+| Voltara | 82.3 → 80.9% | 0.98 | 86.6 → 84.5% | 53.4 → 51.7% | 52.4 → 51.5% | 48.4 → 47.8% | 11.7 → 12.2 |
+| Gorm | 82.3 → 82.7% | 1.00 | 86.6 → 79.7% | 53.4 → 57.2% | 54.5 → 54.2% | 49.7 → 49.1% | 13.2 → 13.9 |
+| Vaelkhar | 82.3 → 82.3% | 1.00 | 86.6 → 86.6% | 53.4 → 53.4% | 51.8 → 52.1% | 47.4 → 47.8% | 12.2 → 11.8 |
+
+Askel's burn: 66 against 69 (0.96).
+
+### Performance, final (with the painted strips; `measure.mjs`, 4 times throttled, 393 × 852)
+
+| Eidolon | today: worst (runs) | new: worst (runs) | new mean / 95th | pieces at most |
+| --- | --- | --- | --- | --- |
+| Askel | 450, 467, 467, 533 | 450 | 104 / 167 | 28 |
+| Aurelan | 450, 567, 550 | 417 | 109 / 200 | 30 |
+| Nivra | 500, 450, 533 | 567, 417, 450 | 101–109 / 167–183 | 30 |
+| Voltara | 583 | 500 | 98 / 167 | 29 |
+| Gorm | 483 | 433 | 91 / 167 | 29 |
+| Vaelkhar | 533 | 400 | 92 / 167 | 30 |
+
+Nivra's first run had one heavier frame (567, early in the call, in the painting's pass). Her other two runs were 417 and 450, and
+today's ran 450 to 533, so she is level with today's. The rest are at or under today's.
+
+### Checked
+
+- `npm run typecheck`.
+- The full `npm test`: **3662 pass, 0 fail**.
+- `npm run web`.
+- `tools/eidolon-epic/shots.mjs`: all six at 393 × 852, 360 × 780 and 412 × 915, and their short and reduced-motion calls, with no page
+  errors, no missing files and no sideways overflow.
+- Samples: `docs/samples/eidolon-epic/<id>-<393|360|412|short|reduced>-strip.webp`.

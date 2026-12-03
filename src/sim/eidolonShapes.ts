@@ -32,8 +32,8 @@ export const SHAPE = {
   CONE_HALF: 35,
   CONE_OUT: 0.6,
   /** Aurelan: the column's heart (tiles) and what it strikes there, how fast it falls off a tile further out, never below `COLUMN_MIN`. */
-  COLUMN_HEART: 1,
-  COLUMN_CORE: 1.15,
+  COLUMN_HEART: 2,
+  COLUMN_CORE: 1.1,
   COLUMN_FALL: 0.08,
   COLUMN_MIN: 0.7,
   /** Nivra: the ring's reach (tiles out in each direction), the wave's share inside and outside it, the shatter's inside. */
@@ -55,7 +55,7 @@ export const SHAPE = {
 };
 
 /** Where the page aims a shaped strike from (EIDOLON-EPIC): Askel's cone's apex (board tiles, kept to two places) and its direction
- *  (radians in the board's u, v). The page works it out from the side of the screen he stands on, which the sim cannot know (a board
+ *  (radians in the board's u, v); Aurelan's column and Nivra's slap: the tile they fall on (`dir` 0). The page works it out from the side of the screen he stands on, which the sim cannot know (a board
  *  may be turned and is seen from a corner); it rides in the order and the log, so a fight replays it. Without one, `askelApex`. */
 export interface EidolonAim {
   u: number;
@@ -235,14 +235,15 @@ export function strikeShape(b: Battle, id: string, aim?: EidolonAim): StrikeShap
       };
     }
     case 'aurelan': {
-      const centre = nearestTo(foes, mid);
+      // (EIDOLON-EPIC: the page aims the column at the foe nearest the middle of the screen, so it is seen whole; else the foes' middle)
+      const centre = aim ? { u: aim.u, v: aim.v } : nearestTo(foes, mid);
       return {
         id, mid, centre, holds: [], order: byDist(centre),
         hits: [all((f) => columnMult(dist(f, centre)))],
       };
     }
     case 'nivra': {
-      const centre = nearestTo(foes, mid);
+      const centre = aim ? { u: aim.u, v: aim.v } : nearestTo(foes, mid);
       const inside = (f: Pt) => Math.max(Math.abs(f.u - centre.u), Math.abs(f.v - centre.v)) <= SHAPE.RING;
       return {
         id, mid, centre, ring: SHAPE.RING, holds: [], order: byDist(centre),

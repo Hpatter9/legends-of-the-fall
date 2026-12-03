@@ -361,7 +361,7 @@ export class EidolonCall {
       const prime = document.createElement('canvas');
       prime.width = prime.height = 2;
       const pg = prime.getContext('2d');
-      for (const u of pageSheets(id).filter((x) => x.includes('/epic-'))) {
+      for (const u of pageSheets(id).filter((x) => x.includes('/epic-') || x.includes('/motion-'))) {
         const im = holdImage(u);
         if (typeof im.decode === 'function') im.decode().then(() => pg?.drawImage(im, 0, 0, 2, 2), () => undefined);
       }
@@ -1659,9 +1659,26 @@ export class EidolonCall {
    *  ground there laid along the board's two axes), so the sim's cone is the one the player sees. None for the others. */
   private aimFor(e: Eidolon): EidolonAim | undefined {
     const b = this.b;
-    if (e.id !== 'askel' || !b) return undefined;
+    if (!b) return undefined;
     const foes = b.units.filter((u) => u.side === 'foe' && u.alive);
     if (!foes.length) return undefined;
+    // (Aurelan's column and Nivra's slap fall on the foe nearest the middle of the screen, so the camera can hold them whole)
+    if (e.id === 'aurelan' || e.id === 'nivra') {
+      const mid = { x: innerWidth / 2, y: innerHeight * 0.4 };
+      let best: (typeof foes)[number] | null = null;
+      let bd = Infinity;
+      for (const f of [...foes].sort((x, y) => x.id - y.id)) {
+        const p = this.pageOf(f.u, f.v);
+        if (!p) continue;
+        const d = Math.hypot(p.x - mid.x, (p.y - mid.y) * 0.6);
+        if (d < bd - 1e-6) {
+          bd = d;
+          best = f;
+        }
+      }
+      return best ? keptAim({ u: best.u, v: best.v, dir: 0 }) : undefined;
+    }
+    if (e.id !== 'askel') return undefined;
     const mid = foeMiddle(foes, b);
     const M = this.pageOf(mid.u, mid.v);
     const U = this.pageOf(mid.u + 1, mid.v);
@@ -1810,7 +1827,8 @@ export class EidolonCall {
     if (!pts.length) return this.strikeFrame(true);
     const xs = pts.map((q) => q.x);
     const ys = pts.map((q) => q.y);
-    const mid = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+    // (a strike with a centre (Aurelan's column, Nivra's slap) is framed on it; the rest on the middle of all they cover)
+    const mid = at && (p.e.id === 'aurelan' || p.e.id === 'nivra') ? { x: at.x, y: (Math.min(...ys) + Math.max(...ys)) / 2 } : { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
     const box = { w: Math.max(innerWidth * 0.95, Math.max(...xs) - Math.min(...xs) + innerWidth * 0.3), h: Math.max(...ys) - Math.min(...ys) + innerHeight * 0.22 };
     const safe = this.opts.safe?.() ?? { x0: 0, y0: innerHeight * 0.14, x1: innerWidth, y1: innerHeight * 0.66 };
     return pictureFrame({ x: mid.x, y: mid.y - innerHeight * 0.04 }, box, safe, innerWidth, innerHeight);

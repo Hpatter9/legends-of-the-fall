@@ -14,7 +14,7 @@ import { tileAt } from './sim/board';
 import { holdImage, type CallCanvas, type Look } from './callCanvas';
 import { stagePieces, stageScale, type CallEnv } from './callPieces';
 import { scorchFrame, STAGED, type StagedLook } from './eidolonStage';
-import { ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, browOf, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
+import { MOTIONS, motionAt, motionUrl, type MotionStrip, ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, browOf, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
 import { groundDecal, groundFrames } from './render/groundSheet';
 import { at as tileTop } from './render/iso';
 import type { Fx } from './render/fx';
@@ -129,6 +129,15 @@ function headFigure(src: string, w: number): string {
   } catch {
     return src;
   }
+}
+
+/** How a painted strip's frame is drawn for a creature drawn `size` tall: the painted creature fills about two thirds of its frame, and
+ *  its feet stand on the line the prompts set (56 px up a 256 px frame; Voltara's 32, Gorm's 20; Nivra's tall leap and dive from their
+ *  bottoms). */
+function stripBox(id: string, s: MotionStrip, size: number): { w: number; h: number; ox: number; oy: number } {
+  const k = (size * 1.55) / s.fw;
+  const oy = s.fh > s.fw ? 0.94 : id === 'voltara' ? 0.875 : id === 'gorm' ? 0.92 : 0.78;
+  return { w: Math.round(s.fw * k), h: Math.round(s.fh * k), ox: 0.5, oy };
 }
 
 /** Bring a creature's painting down to the size the show will draw it at on this screen, ahead (as the Eidolon is warmed). */
@@ -372,8 +381,14 @@ export class EpicRun {
   }
 
   /** A creature (its painting, brought down to size) and its shadow, posed by `poseOf`; its painting faces right unless `facesLeft`. */
-  private creature(size: number, poseOf: (t: number) => CreaturePose | null, facesLeft: boolean, shadowed = true, from = 0): void {
+  private creature(size: number, poseOf: (t: number) => CreaturePose | null, facesLeft: boolean, shadowed = true, from = 0, foesRight?: boolean): void {
     const e = this.e;
+    // (the owner's painted motion strips, once decoded: the creature performs from them, its painting standing in until then)
+    const strips = MOTIONS[this.id];
+    const painted = (s: MotionStrip) => {
+      const im = holdImage(motionUrl(s));
+      return im.complete && im.naturalWidth > 0;
+    };
     const poseAt = (n: number) => poseOf(this.t(n));
     // (before it first shows it waits, unseen: a piece that answered null would be taken away for good)
     const waiting = (n: number) => this.t(n) < from;
@@ -386,15 +401,37 @@ export class EpicRun {
           return { x: p.x, y: p.y + 2, alpha: p.alpha * Math.max(0, 1 - p.lift / (size * 0.9)), col: 0, sx: p.squash };
         },
       });
+    const stripNow = (n: number) => (strips ? motionAt(this.id, this.t(n), e.pace) : null);
     e.cc.add(e.host, {
       look: { src: scaledFigure(e.figure, size), cols: 1, w: size, h: size, ox: 0.5, oy: 0.95 },
       pose: (n) => {
         const p = poseAt(n);
         if (!p) return waiting(n) ? { x: 0, y: 0, alpha: 0, col: 0 } : null;
+        const m = stripNow(n);
+        if (m && painted(m.seg.strip)) return { x: p.x, y: p.y, alpha: 0, col: 0 };
         const flip = facesLeft ? p.face === 1 : p.face === -1;
         return { x: p.x + p.shake, y: p.y - p.lift, alpha: p.alpha, col: 0, flip, rot: (p.face * p.rot * Math.PI) / 180, sx: p.squash };
       },
     });
+    // (one piece for each strip, drawn while its segment plays: the strip's frame, mirrored by where the creature goes or the foes stand)
+    for (const s of new Map((strips ?? []).map((g) => [g.strip.name, g.strip])).values()) {
+      const { w, h, ox, oy } = stripBox(this.id, s, size);
+      e.cc.add(e.host, {
+        look: { src: motionUrl(s), cols: s.n, w, h, ox, oy },
+        pose: (n) => {
+          const p = poseAt(n);
+          if (!p) return waiting(n) ? { x: 0, y: 0, alpha: 0, col: 0 } : null;
+          const m = stripNow(n);
+          if (!m || m.seg.strip !== s || !painted(s)) return { x: p.x, y: p.y, alpha: 0, col: 0 };
+          const right = foesRight ?? p.face === 1;
+          const flip = m.seg.face === 'travel' ? p.face === -1 : m.seg.face === 'foes' ? right : false;
+          // (a strip that travels in its own frame is drawn still, where the pose stands as it begins or ends)
+          const at = m.seg.anchor ? poseOf((m.seg.anchor === 'start' ? m.seg.from : m.seg.to - 1) * e.pace) ?? p : p;
+          const alpha = m.seg.anchor ? Math.min(1, p.alpha + (m.seg.anchor === 'start' ? 1 : 0)) : p.alpha;
+          return { x: at.x + p.shake, y: at.y - (m.seg.ground ? 0 : p.lift), alpha, col: e.reduced && m.seg.mode === 'loop' ? 0 : m.frame, flip };
+        },
+      });
+    }
   }
 
   /** Lay the ground's own decal (scorch, holy burn, ice) on these tiles, each from its time (already paced), a few a frame. */
@@ -505,9 +542,35 @@ export class EpicRun {
         if (t > (V.SINK + 1000) * k) return null;
         const o = headOut(t, k);
         const jolt = t > V.ROAR * k && t < (V.ROAR + 250) * k && !e.reduced ? 3 * Math.sin(t * 0.4) : 0;
+        if (paintedNow(n)) return { x: hg.at.x, y: hg.at.y, alpha: 0, col: 0 };
         return { x: hg.at.x + jolt, y: hg.at.y - (1 - o) * hg.w * 0.08, alpha: o, col: 0, scale: e.reduced ? 1 : 0.86 + 0.14 * o };
       },
     });
+    // (his painted strips, once decoded: the eyes in the dark, the head coming out, the roar, the breath, the sinking back; the posed
+    // painting and the rendered eyes stand in until then)
+    const strips = MOTIONS.vaelkhar;
+    const paintedNow = (n: number) => {
+      const m = motionAt('vaelkhar', this.t(n), k);
+      if (!m) return null;
+      const im = holdImage(motionUrl(m.seg.strip));
+      return im.complete && im.naturalWidth > 0 ? m : null;
+    };
+    for (const sp of new Map(strips.map((g) => [g.strip.name, g.strip])).values()) {
+      const w = Math.round(hg.w * 1.05);
+      e.cc.add(e.host, {
+        look: { src: motionUrl(sp), cols: sp.n, w, h: w, ox: 0.5, oy: 0.5 },
+        pose: (n) => {
+          const t = this.t(n);
+          if (t > (V.SINK + 1400) * k) return null;
+          const m = paintedNow(n);
+          if (!m || m.seg.strip !== sp) return { x: hg.at.x, y: hg.at.y, alpha: 0, col: 0 };
+          const jolt = t > V.ROAR * k && t < (V.ROAR + 250) * k && !e.reduced ? 3 * Math.sin(t * 0.4) : 0;
+          // (the last of his sinking fades with the night, so no dark shape is left over the day)
+          const fade = 1 - Math.max(0, Math.min(1, (t - (V.SINK + 900) * k) / (400 * k)));
+          return { x: hg.at.x + jolt, y: hg.at.y - hg.w * 0.06, alpha: fade, col: m.frame };
+        },
+      });
+    }
     const ey = EPIC_SHEETS.eyes;
     const eyesAt = { x: hg.at.x, y: hg.at.y - hh * 0.1 };
     const eyePose = (n: number) => {
@@ -516,7 +579,7 @@ export class EpicRun {
       if (t > (V.CLOSE + 600) * k) return null;
       const o = eyesOpen(t, k);
       // (in the dark before his head shows, and as it sinks away: while his head is out, his own painted eyes are seen)
-      const lit = Math.min(1, o * 1.6) * (1 - headOut(t, k));
+      const lit = paintedNow(n) ? 0 : Math.min(1, o * 1.6) * (1 - headOut(t, k));
       return { x: eyesAt.x, y: eyesAt.y, alpha: lit, col: Math.min(ey.n - 1, Math.round(o * 8)) + (o > 0.99 && !e.reduced ? Math.floor(t / 120) % 3 : 0) };
     };
     e.cc.add(e.host, { look: look(ey, hg.w * 0.34, true), pose: eyePose }, { look: look(ey, hg.w * 0.34), pose: eyePose });
@@ -573,7 +636,7 @@ export class EpicRun {
       if (p && e.reduced) return { ...p, x: g.stand.x, y: g.stand.y, lift: 0, rot: 0, squash: 1, shake: 0, alpha: Math.max(0, Math.min(1, t / 300, (V.GONE * k - t) / 300)) };
       return p;
     };
-    this.creature(g.size, poseOf, false);
+    this.creature(g.size, poseOf, false, true, 0, centre.x >= g.stand.x);
     if (!e.reduced) this.sheetAt(EPIC_SHEETS.dust, g.stand.x + (centre.x > g.stand.x ? 1 : -1) * g.size * 0.2, g.stand.y, EPIC_SHEETS.dust.fw * sc * 0.6, V.PLANTED * k);
     // (the four pylons, one at each corner of the cage, hammered in one after another, nearest her first; then humming)
     const corners = [e.page(cage.u0, cage.v0), e.page(cage.u1, cage.v0), e.page(cage.u1, cage.v1), e.page(cage.u0, cage.v1)].filter((p): p is P => !!p);
@@ -660,7 +723,7 @@ export class EpicRun {
       if (p && e.reduced) return { ...p, x: g.stand.x, y: g.stand.y, lift: 0, rot: 0, squash: 1, shake: 0, alpha: Math.max(0, Math.min(1, (t - G.RISE * k) / 300, ((G.CRUMBLE + 700) * k - t) / 300)) };
       return p;
     };
-    this.creature(g.size, poseOf, false, true, (G.RISE + 20) * k);
+    this.creature(g.size, poseOf, false, true, (G.RISE + 20) * k, face === 1);
     if (!e.reduced) {
       this.sheetAt(EPIC_SHEETS.dust, g.mound.x, g.mound.y, EPIC_SHEETS.dust.fw * sc * 1.2, (G.RISE + 300) * k);
       this.sheetAt(EPIC_SHEETS.dust, g.step1.x, g.step1.y, EPIC_SHEETS.dust.fw * sc, G.STEP1 * k);
@@ -726,7 +789,7 @@ export class EpicRun {
       if (p && e.reduced) return { ...p, x: g.land.x, y: g.land.y, lift: 0, rot: 0, squash: 1, shake: 0, alpha: Math.max(0, Math.min(1, t / 300, (A.FULL * k - t) / 300)) };
       return p;
     };
-    this.creature(g.size, poseOf, false);
+    this.creature(g.size, poseOf, false, true, 0, centre.x >= g.land.x);
     void now;
     // (dust as he lands, and as his forefeet strike)
     if (!e.reduced) {
@@ -750,10 +813,10 @@ export class EpicRun {
     e.cc.add(e.host, { look: look(em, em.fw * sc * 0.9, true), pose: browPose }, { look: look(em, em.fw * sc * 0.9), pose: browPose });
     // (the column: a thread of light falls on the foes' middle, swells, and burns on into the white-out)
     const col = EPIC_SHEETS.column;
-    this.sheetAt(col, centre.x, centre.y + 4, col.fw * sc * 1.15, A.COLUMN * k, { loopFrom: 8, until: A.BACK * k, hold: 10 });
+    this.sheetAt(col, centre.x, centre.y + 4, col.fw * sc * 0.85, A.COLUMN * k, { loopFrom: 8, until: A.BACK * k, hold: 10 });
     // (its wave racing out over the ground: the foes it reaches take the hit, the nearer the harder)
     const wv = EPIC_SHEETS.lightwave;
-    this.sheetAt(wv, centre.x, centre.y, wv.fw * sc, A.WAVE * k, { hold: 6 });
+    this.sheetAt(wv, centre.x, centre.y, wv.fw * sc * 0.72, A.WAVE * k, { hold: 6 });
     // (the ground round the column's foot left smouldering: the holy burn on the tiles within two of it, and smoke curling off a few)
     const tiles: { u: number; v: number; at: number }[] = [];
     for (let dv = -2; dv <= 2; dv++)
@@ -795,7 +858,7 @@ export class EpicRun {
       }
       return p;
     };
-    this.creature(g.size, poseOf, false);
+    this.creature(g.size, poseOf, false, true, 0, centre.x >= g.stand.x);
     // (the slap: a splash of dust and frost where the tail strikes; the ice wave racing out to the ring)
     const wv = EPIC_SHEETS.icewave;
     if (!e.reduced) this.sheetAt(EPIC_SHEETS.dust, centre.x, centre.y, EPIC_SHEETS.dust.fw * sc, N.SLAP * k);
@@ -870,31 +933,14 @@ export class EpicRun {
         e.cc.add(e.host, ...stagePieces(fire, p.x, p.y + 4, sc, { delay: p.at, ms: 1500 * k, mul: 0.42 + (i % 3) * 0.05, flip: i % 2 === 0 }, e.glow, born, e.env));
       });
     }
-    // (his shadow, then him)
-    const shadow: Look = { src: shadowUrl(), cols: 1, w: Math.round(g.size * 0.9), h: Math.round(g.size * 0.28), ox: 0.5, oy: 0.5 };
-    const fig: Look = { src: scaledFigure(e.figure, g.size), cols: 1, w: g.size, h: g.size, ox: 0.5, oy: 0.95 };
-    const poseAt = (n: number) => {
-      const t = this.t(n);
+    // (his shadow, then him: his painted strips, or his painting posed by code until they are decoded; his painting faces left)
+    const poseAt = (t: number) => {
       const p = askelPose(g, t, k);
       if (!p) return null;
       if (e.reduced) return { ...p, x: g.stand.x, squash: 1, rot: 0, lift: 0, shake: 0, alpha: Math.max(0, Math.min(1, t / 300, (ASKEL.GONE * k - t) / 300)) };
       return p;
     };
-    e.cc.add(e.host, {
-      look: shadow,
-      pose: (n) => {
-        const p = poseAt(n);
-        return p && { x: p.x, y: p.y + 2, alpha: p.alpha * (1 - Math.min(0.6, p.lift / (g.size * 0.3))), col: 0, sx: p.squash };
-      },
-    });
-    e.cc.add(e.host, {
-      look: fig,
-      pose: (n) => {
-        const p = poseAt(n);
-        if (!p) return null;
-        return { x: p.x + p.shake, y: p.y - p.lift, alpha: p.alpha, col: 0, flip: p.face === 1, rot: (p.face * p.rot * Math.PI) / 180, sx: p.squash };
-      },
-    });
+    this.creature(g.size, poseAt, true, true, 0, aim.x >= g.stand.x);
     // (where the torrent leaves him: his jaws, in front of his chest as he drops to his forepaws)
     const face = aim.x >= g.stand.x ? 1 : -1;
     const mouth = { x: g.stand.x + face * g.size * 0.3, y: g.stand.y - g.size * 0.42 };

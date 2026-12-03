@@ -523,9 +523,10 @@ export interface NivraGeo {
 
 export function nivraGeo(centre: P, W: number, H: number): NivraGeo {
   const size = figureSize(W, H);
-  const fromLeft = centre.x >= W / 2;
+  // (she comes in from the side nearer the foes' middle and passes it, so her turn faces her back on them: the painted turn's way)
+  const fromLeft = centre.x < W / 2;
   const y = clamp(centre.y + H * 0.07, H * 0.25, H * 0.7);
-  const sx = clamp(centre.x + (fromLeft ? -1 : 1) * W * 0.3, size * 0.7, W - size * 0.7);
+  const sx = clamp(centre.x + (fromLeft ? 1 : -1) * W * 0.3, size * 0.7, W - size * 0.7);
   return { from: { x: fromLeft ? -size : W + size, y }, stand: { x: sx, y }, centre, size };
 }
 
@@ -719,4 +720,116 @@ export function eyesOpen(t0: number, k = 1): number {
   const t = t0 / k;
   const V = VAELKHAR;
   return easeOut(seg(t, V.EYES, V.EYES + 500)) * (1 - seg(t, V.CLOSE, V.CLOSE + 500));
+}
+
+/* ------------------------------------------------------------------ the painted motion strips */
+
+/** A painted strip of a creature's motion (the owner's, `art-source/eidolon-epic/`, packed by `tools/eidolon-epic/pack_strips.py` to
+ *  `src/art/eidolons/fx/motion-<id>-<beat>.webp`): its frame size (px) and count. */
+export interface MotionStrip {
+  name: string;
+  fw: number;
+  fh: number;
+  n: number;
+}
+const strip = (id: string, beat: string, n: number, fw = 192, fh = fw): MotionStrip => ({ name: `motion-${id}-${beat}`, fw, fh, n });
+export const motionUrl = (s: MotionStrip): string => `eidolons/fx/${s.name}.webp`;
+
+/** How a strip is played over a stretch of the show (ms after the painting has gone): `once` from its first frame to its last over the
+ *  stretch (then held), or `loop` at `fps`. `face` says how it is mirrored: `travel` (a side view, painted facing right: mirrored when the
+ *  creature goes left), `foes` (painted turned to the foes up the screen on its left: mirrored when they stand to its right), `none`.
+ *  `still` holds the creature where its code pose puts it, without the pose's leaps and leans (the strip carries them). */
+export interface Segment {
+  from: number;
+  to: number;
+  strip: MotionStrip;
+  mode: 'once' | 'loop';
+  fps?: number;
+  face: 'travel' | 'foes' | 'none';
+  /** The pose's own lift is left off (a strip that rises or sinks in its own frame). */
+  ground?: boolean;
+  /** Drawn where the pose stands at the segment's start or end, still (a strip that travels in its own tall frame: Nivra's leap, dive). */
+  anchor?: 'start' | 'end';
+}
+
+const A_ = { sprint: strip('askel', 'sprint', 24), turn: strip('askel', 'turn', 18), rear: strip('askel', 'rear', 24), blast: strip('askel', 'blast', 24), off: strip('askel', 'run-off', 18) };
+const L_ = { walk: strip('aurelan', 'walk', 24), leap: strip('aurelan', 'leap', 24), land: strip('aurelan', 'land', 18), turn: strip('aurelan', 'turn', 18), emblem: strip('aurelan', 'emblem', 18), slam: strip('aurelan', 'slam', 24) };
+const N_ = { slither: strip('nivra', 'slither', 24), turn: strip('nivra', 'turn', 18), slap: strip('nivra', 'tail-slap', 24), up: strip('nivra', 'leap-up', 18, 192, 384), dive: strip('nivra', 'dive', 18, 192, 384) };
+const V_ = { stride: strip('voltara', 'stride', 24), plant: strip('voltara', 'plant', 18), lift: strip('voltara', 'lift', 24), key: strip('voltara', 'key-wind', 18), off: strip('voltara', 'walk-off', 18) };
+const G_ = { build: strip('gorm', 'build', 24), step: strip('gorm', 'step', 24), slam: strip('gorm', 'slam', 24), crumble: strip('gorm', 'crumble', 24) };
+const K_ = { eyes: strip('vaelkhar', 'eyes', 12, 288), emerge: strip('vaelkhar', 'emerge', 18, 288), roar: strip('vaelkhar', 'roar', 18, 288), breath: strip('vaelkhar', 'breath', 24, 288), sink: strip('vaelkhar', 'sink', 18, 288) };
+
+/** Each creature's motions, beat by beat, timed to its show (the strips' key frames on the show's own moments: Askel's blast, Aurelan's
+ *  slam on frame 14, Nivra's slap on frame 14, Voltara's bolt on frames 11 to 16 and her drive on 20, Gorm's steps on frames 9 and 21
+ *  and his hammer on 16). */
+export const MOTIONS: Readonly<Record<string, readonly Segment[]>> = {
+  askel: [
+    { from: ASKEL.SPRINT, to: ASKEL.SKID, strip: A_.sprint, mode: 'loop', fps: 40, face: 'travel' },
+    { from: ASKEL.SKID, to: ASKEL.REAR, strip: A_.turn, mode: 'once', face: 'foes' },
+    { from: ASKEL.REAR, to: ASKEL.BLAST, strip: A_.rear, mode: 'once', face: 'foes', ground: true },
+    { from: ASKEL.BLAST, to: ASKEL.AWAY, strip: A_.blast, mode: 'loop', fps: 24, face: 'foes' },
+    { from: ASKEL.AWAY, to: ASKEL.AWAY + 450, strip: A_.off, mode: 'once', face: 'foes' },
+    { from: ASKEL.AWAY + 450, to: ASKEL.GONE, strip: A_.sprint, mode: 'loop', fps: 40, face: 'travel' },
+  ],
+  aurelan: [
+    { from: AURELAN.WALK, to: AURELAN.LEAP, strip: L_.walk, mode: 'loop', fps: 22, face: 'travel' },
+    { from: AURELAN.LEAP, to: AURELAN.LAND, strip: L_.leap, mode: 'once', face: 'travel' },
+    { from: AURELAN.LAND, to: AURELAN.LAND + 250, strip: L_.land, mode: 'once', face: 'travel', ground: true },
+    { from: AURELAN.LAND + 250, to: AURELAN.EMBLEM, strip: L_.turn, mode: 'once', face: 'foes', ground: true },
+    { from: AURELAN.EMBLEM, to: AURELAN.REAR, strip: L_.emblem, mode: 'once', face: 'foes', ground: true },
+    { from: AURELAN.REAR, to: AURELAN.REAR + 600, strip: L_.slam, mode: 'once', face: 'foes', ground: true },
+  ],
+  nivra: [
+    { from: NIVRA.SLITHER, to: NIVRA.TURN, strip: N_.slither, mode: 'loop', fps: 24, face: 'travel' },
+    { from: NIVRA.TURN, to: NIVRA.COIL, strip: N_.turn, mode: 'once', face: 'foes', ground: true },
+    { from: NIVRA.COIL, to: NIVRA.COIL + 900, strip: N_.slap, mode: 'once', face: 'foes', ground: true },
+    { from: NIVRA.LEAP, to: NIVRA.GONE, strip: N_.up, mode: 'once', face: 'foes', ground: true, anchor: 'start' },
+    { from: NIVRA.DIVE, to: NIVRA.HIT2 + 60, strip: N_.dive, mode: 'once', face: 'foes', ground: true, anchor: 'end' },
+  ],
+  voltara: [
+    { from: VOLTARA.STRIDE, to: VOLTARA.PLANT, strip: V_.stride, mode: 'loop', fps: 24, face: 'travel' },
+    { from: VOLTARA.PLANT, to: VOLTARA.PLANT + 450, strip: V_.plant, mode: 'once', face: 'foes', ground: true },
+    { from: VOLTARA.LIFT, to: VOLTARA.LIFT + 750, strip: V_.lift, mode: 'once', face: 'foes', ground: true },
+    { from: VOLTARA.KEY, to: VOLTARA.WALK, strip: V_.key, mode: 'once', face: 'foes', ground: true },
+    { from: VOLTARA.WALK, to: VOLTARA.WALK + 450, strip: V_.off, mode: 'once', face: 'foes', ground: true },
+    { from: VOLTARA.WALK + 450, to: VOLTARA.GONE, strip: V_.stride, mode: 'loop', fps: 24, face: 'travel' },
+  ],
+  gorm: [
+    { from: GORM.RISE, to: 1375, strip: G_.build, mode: 'once', face: 'foes', ground: true },
+    { from: 1375, to: 2375, strip: G_.step, mode: 'once', face: 'foes', ground: true },
+    { from: 2467, to: 3267, strip: G_.slam, mode: 'once', face: 'foes', ground: true },
+    { from: GORM.CRUMBLE, to: GORM.CRUMBLE + 700, strip: G_.crumble, mode: 'once', face: 'foes', ground: true },
+  ],
+  vaelkhar: [
+    { from: VAELKHAR.EYES, to: VAELKHAR.EYES + 400, strip: K_.eyes, mode: 'once', face: 'none' },
+    { from: VAELKHAR.HEAD, to: VAELKHAR.ROAR, strip: K_.emerge, mode: 'once', face: 'none' },
+    { from: VAELKHAR.ROAR, to: VAELKHAR.BREATH, strip: K_.roar, mode: 'once', face: 'none' },
+    { from: VAELKHAR.BREATH, to: VAELKHAR.TORRENT + 100, strip: K_.breath, mode: 'once', face: 'none' },
+    { from: VAELKHAR.SINK, to: VAELKHAR.SINK + 1200, strip: K_.sink, mode: 'once', face: 'none' },
+  ],
+};
+
+/** Every strip a creature's show draws (warmed with it). */
+export const motionStrips = (id: string): MotionStrip[] => [...new Map((MOTIONS[id] ?? []).map((s) => [s.strip.name, s.strip])).values()];
+
+/** The strip and frame a creature shows at `t` ms into its show (`k`: the short call's pace), and its segment: the segment playing, or
+ *  the last one's last frame held until the next begins (Vaelkhar's breath holds its last frames looping). Null before the first. */
+export function motionAt(id: string, t0: number, k = 1): { seg: Segment; frame: number } | null {
+  const segs = MOTIONS[id];
+  if (!segs) return null;
+  const t = t0 / k;
+  let last: Segment | null = null;
+  for (const seg of segs) {
+    if (t < seg.from) break;
+    last = seg;
+    if (t < seg.to) {
+      const n = seg.strip.n;
+      const frame = seg.mode === 'loop' ? Math.floor(((t - seg.from) * (seg.fps ?? 24)) / 1000) % n : Math.min(n - 1, Math.floor(((t - seg.from) / (seg.to - seg.from)) * n));
+      return { seg, frame };
+    }
+  }
+  if (!last) return null;
+  // (held on its last frame; the Dragon King's breath holds its last nine looping, the head trembling with the force)
+  if (last.strip === K_.breath) return { seg: last, frame: 15 + (Math.floor((t - last.to) / 60) % 9) };
+  return { seg: last, frame: last.mode === 'loop' ? Math.floor(((t - last.from) * (last.fps ?? 24)) / 1000) % last.strip.n : last.strip.n - 1 };
 }

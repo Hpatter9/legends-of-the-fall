@@ -2015,6 +2015,14 @@ class Game {
     // (KING-FIRST 8: the king behind the rows, through the deploy and the fight; not in a duel or on the march)
     // (KING-DISC: through the march too, its disc gliding after the marching party)
     this.guard('the king on the field', () => this.kingField.frame(dt, b, settings().ruler, kingShown({ phase: b.phase, duel: !!b.duel, stand: this.standOn, home: this.homeUp, marching: this.chain.active, on: settings().kingField !== false }), reducedMotion(), this.chain.partyFeet()));
+    // (EIDOLON-EPIC: the king on his disc steps out of an Eidolon's call: he fades as it begins and comes back once it is over, so nothing
+    // of his stands in a strike's frame)
+    {
+      const want = this.eid.playing ? 0 : 1;
+      const r = this.kingField.root;
+      r.alpha = reducedMotion() ? want : r.alpha + (want - r.alpha) * Math.min(1, Math.min(dt, 250) / 220);
+      if (Math.abs(r.alpha - want) < 0.01) r.alpha = want;
+    }
     // (RUNE-FLOAT: the runes a hero wears circle it, through the deploy and the fight)
     this.guard('the runes\' orbits', () => this.orbitRunes());
     // (PAUSE-TIPS: paused, nothing of the fight moves: no tick, no effect, no show, no camera; the picture is only drawn again. A fight
@@ -2075,6 +2083,16 @@ class Game {
     // (BOSS-BIG: a boss's signature cut-in, the fight held for it alone in full)
     if (b.phase === 'fight') this.bossm.frame(dt, !!held);
     else this.bossm.clear();
+    // (EIDOLON-EPIC: what a boss did while an Eidolon's call played is shown once the call is over; a fight that has ended drops it)
+    if (b.phase !== 'fight') this.afterCall = [];
+    else if (this.afterCall.length && !this.eid.playing) {
+      const due = this.afterCall;
+      this.afterCall = [];
+      for (const e of due) {
+        if (e.kind === 'phase' && b.units.some((u) => u.id === e.by && u.alive)) this.startPhase(e);
+        else if (e.kind === 'bossSig') this.bossm.note(b, [e]);
+      }
+    }
     // (the Nemesis War: a taunt cut-in plays over the deploy, after the boss's card or a scene has had the screen)
     if (b.phase === 'deploy') this.taunts.frame(dt, !!held || !!this.intro);
     else if (this.taunts.busy) this.taunts.clear();
@@ -2110,7 +2128,9 @@ class Game {
         // (a hero's ultimate fired: its moment begins, and the fight is held from the next tick (the full setting))
         if (fullScene(settings().ultFull, this.ultAutoOn()) && this.ultm.note(b, events, b.units.slice(born), before)) this.acc = 0;
         if (b.duel) this.duelShow.note(b, events);
-        this.bossm.note(b, events);
+        // (EIDOLON-EPIC: nothing covers an Eidolon's call: a boss's signature cut-in and its change of form wait for the call to end)
+        if (this.eid.playing) this.afterCall.push(...events.filter((e) => (e.kind === 'bossSig' && e.phase === 'warn') || e.kind === 'phase'));
+        else this.bossm.note(b, events);
         if (this.eid.noteEvents(b, events)) this.acc = 0;
         for (const e of events) if (e.kind === 'ultLapse') this.hud.lapse(e.by);
         this.hud.onEvents(b, events);
@@ -2139,7 +2159,9 @@ class Game {
         if (events.some((e) => e.kind === 'duchess')) void this.queueScene({ kind: 'duchessJoins' }).then(() => showDuchessCard(() => $('panel').getBoundingClientRect().top));
         if (this.b.duchess) duchessFightSays(b, events, () => this.anchorOfKind('duchess'));
         for (const e of events) {
-          if (e.kind === 'phase') this.startPhase(e);
+          if (e.kind === 'phase') {
+            if (!this.eid.playing) this.startPhase(e);
+          }
           // (a promotion the sim made: a hero's tier by level; the page's own merge calls `promoteHero` too)
           else if (e.kind === 'promote') this.promoteHero(e.to, e.grade);
         }
@@ -3026,6 +3048,8 @@ class Game {
   private duelShow!: DuelShow;
   /** A boss's signature attack's cut-in (`bossMoment.ts`, BOSS-BIG). */
   private bossm = new BossMoments();
+  /** EIDOLON-EPIC: a boss's cut-ins (its signature's warning, its change of form) held back while an Eidolon's call plays. */
+  private afterCall: BattleEvent[] = [];
   /** The Nemesis War, phase 3: the taunt cut-ins before a nemesis's first wave of a run (`tauntCut.ts`), and the nemeses each run (by its
    *  seed) has already been shown. */
   private taunts = new TauntCuts();
