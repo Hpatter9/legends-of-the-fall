@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.683.0',
+    date: '2026-12-03',
+    title: 'Vaelkhar\'s black fire',
+    notes: ['Vaelkhar\'s shadow fire now burns truly black, with violet only at its edges and core, and his torrent is thicker.', 'The foes he burns burst into black flame to match.'],
+  },
+  {
     version: '0.682.0',
     date: '2026-12-03',
     title: 'The six Eidolons reborn',

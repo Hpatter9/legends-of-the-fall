@@ -2,6 +2,9 @@
 // frame in a real fight on a clock of our own, every STEP ms (150) to END (9000), at a phone's size; `strip.py` beside it joins them.
 //
 //   npm run web && PORT=9071 OUT=<dir> node tools/eidolon-epic/shots.mjs --picks askel [--size 360x780] [--short] [--reduced] [--saver]
+//
+// `--clip` films a clip instead (the owner's videos): at two device pixels, a frame every 32 ms (31.25 a second) from half a second before
+// the horn to a second after the call ends; `clip.sh` beside it makes the MP4.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -20,6 +23,7 @@ const STAGE = Number(opt('--stage', '15'));
 const SHORT = args.includes('--short');
 const REDUCED = args.includes('--reduced');
 const HORN = args.includes('--horn');
+const CLIP = args.includes('--clip');
 const TAG = `${SIZE === '393x852' ? '' : `-${W}`}${SHORT ? '-short' : ''}${REDUCED ? '-reduced' : ''}${SAVER ? '-saver' : ''}`;
 mkdirSync(OUT, { recursive: true });
 
@@ -38,7 +42,7 @@ let errors = 0;
 let missing = 0;
 
 async function open(eidolons, confirmed) {
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, reducedMotion: REDUCED ? 'reduce' : 'no-preference' });
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: CLIP ? 2 : 1, hasTouch: true, reducedMotion: REDUCED ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
   page.on('response', (r) => { if (r.status() === 404) { missing++; console.log('404', r.url()); } });
@@ -124,6 +128,24 @@ for (const pick of PICKS) {
       await page.evaluate(() => window.__step(64));
       await page.waitForTimeout(250);
       await gotIt(page);
+    }
+    if (CLIP) {
+      // (the clip: half a second of the fight, the horn, the whole call and a second after it, a frame every 32 ms)
+      let n = 0;
+      const frame = async () => { await page.waitForTimeout(40); await page.screenshot({ path: `${OUT}/${pick}-clip-${String(n++).padStart(4, '0')}.png`, timeout: 180000 }); };
+      await page.evaluate(() => window.__step(3900 - 512));
+      for (let i = 0; i < 16; i++) { await page.evaluate(() => window.__step(32)); await frame(); }
+      await page.evaluate(() => document.querySelector('.ehFight').click());
+      let after = -1;
+      for (let t = 0; t < 16000 && after < 1000; t += 32) {
+        await page.evaluate(() => window.__step(32));
+        await frame();
+        const playing = await page.evaluate(() => !!window.__game.eid.playing);
+        if (after >= 0 || (!playing && t > 500)) after += 32;
+      }
+      console.log('clip', pick, n, 'frames');
+      await ctx.close();
+      continue;
     }
     await page.evaluate(() => window.__step(3900));
     // (the plate: the fight as it stands when the horn is blown, and where its tiles and fighters are on the screen)

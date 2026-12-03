@@ -599,3 +599,96 @@ frame 18 all black but two faint violet slits.
 The game's painted style, matching the reference painting: dark gothic fantasy, hand-painted, rich colour, a clean silhouette with a dark
 outline, lit from the top left. No ground, no cast shadow, no text, no logo, no watermark; original work.
 ```
+
+## Redraws (the four ghosted strips)
+Four of the landed strips have frames drawn as ghosts or smears (found frame by frame while wiring them in, `docs/notes/eidolon-epic.md`).
+Each is redrawn whole, the same size, frame count, timing and poses, with clean in-betweens. These go on the branch `art/eidolon-epic-2`,
+replacing the file of the same name under `art-source/eidolon-epic/`; the game picks them up when a builder packs them again
+(`tools/eidolon-epic/pack_strips.py`). Until then the game plays the strips as they are.
+
+### aurelan-leap (frames 21 to 22)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/eidolon-epic-2. Save as art-source/eidolon-epic/aurelan-leap.png (replacing it).
+A horizontal strip of 24 animation frames, each 256 x 256 px (the whole image 6144 x 256), on a fully transparent background.
+Aurelan, the Lion of Dawn: a great golden lion with a blazing rose-gold sunburst mane, light streaming off him, a small sun emblem on his
+brow (dark until it lights), exactly as painted in src/art/eidolons/aurelan-figure.webp (open it first: the same build, colours, markings
+and finish).
+Seen in side view, facing right unless the motion turns it; about 160 px long and 130 px tall at the mane, its feet on a line 56 px above
+the bottom of each frame (where nothing else says), centred left to right on its body, the same size in every frame.
+A great leap over the field: frames 1 to 6 a crouch and gather, frames 7 to 10 the launch, the body stretching out, frames 11 to 20 flying
+in a long arc, forelegs reaching forward, mane and tail streaming, frames 21 to 24 forelegs coming down to land. Drawn in place: the whole
+lion rises about 60 px in the frame at the top of the arc (frames 14 to 16) and comes back down (the game moves him across).
+REDRAW: this replaces art-source/eidolon-epic/aurelan-leap.png (open it first: keep its timing, poses, size and baseline exactly). Its frames 21 to 22
+show a motion-blur ghost of the lion trailing behind him. Redraw the whole strip so that every frame shows the creature once, as one solid, opaque body: no ghosting, no doubled or
+see-through limbs or bodies, no motion blur, no smear frames, no onion-skin trails. The in-betweens are clean drawn poses, each a small
+even step between its neighbours.
+24 frames, each a small even step from the last (no frame repeated).
+The game's painted style, matching the reference painting: dark gothic fantasy, hand-painted, rich colour, a clean silhouette with a dark
+outline, lit from the top left. No ground, no cast shadow, no text, no logo, no watermark; original work.
+```
+
+### aurelan-slam (frames 8 to 11)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/eidolon-epic-2. Save as art-source/eidolon-epic/aurelan-slam.png (replacing it).
+A horizontal strip of 24 animation frames, each 256 x 256 px (the whole image 6144 x 256), on a fully transparent background.
+Aurelan, the Lion of Dawn: a great golden lion with a blazing rose-gold sunburst mane, light streaming off him, a small sun emblem on his
+brow (dark until it lights), exactly as painted in src/art/eidolons/aurelan-figure.webp (open it first: the same build, colours, markings
+and finish).
+Seen in side view, facing right unless the motion turns it; about 160 px long and 130 px tall at the mane, its feet on a line 56 px above
+the bottom of each frame (where nothing else says), centred left to right on its body, the same size in every frame.
+Rearing and slamming his two front feet into the ground: from the emblem's end pose, rising onto his hind legs (frames 1 to 10), forelegs
+raised high, the emblem blazing, mane flared like a sunburst, then driving both forepaws straight down to the ground (frames 11 to 14, the
+strike on frame 14), the body jolting with the impact, holding the slammed pose, the head roaring up to the sky (frames 15 to 24). No ground
+cracks or light column (the game adds them).
+REDRAW: this replaces art-source/eidolon-epic/aurelan-slam.png (open it first: keep its timing, poses, size and baseline exactly). Its frames 8 to 11
+show a smeared body with the forelegs doubled. Redraw the whole strip so that every frame shows the creature once, as one solid, opaque body: no ghosting, no doubled or
+see-through limbs or bodies, no motion blur, no smear frames, no onion-skin trails. The in-betweens are clean drawn poses, each a small
+even step between its neighbours.
+24 frames, each a small even step from the last (no frame repeated).
+The game's painted style, matching the reference painting: dark gothic fantasy, hand-painted, rich colour, a clean silhouette with a dark
+outline, lit from the top left. No ground, no cast shadow, no text, no logo, no watermark; original work.
+```
+
+### nivra-leap-up (frames 9 to 13 and 16)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/eidolon-epic-2. Save as art-source/eidolon-epic/nivra-leap-up.png (replacing it).
+A horizontal strip of 18 animation frames, each 256 x 512 px (the whole image 4608 x 512), on a fully transparent background.
+Nivra, the Rime Wyrm: a long serpentine dragon of translucent pale-blue and white ice scales, crystal spines down her back, frost-white
+eyes, no legs, exactly as painted in src/art/eidolons/nivra-figure.webp (open it first: the same build, colours, markings and finish).
+Seen in side view, her body upright in the frame (a tall frame: 256 wide, 512 high), the same size as in her other strips (her head and neck
+about 90 px tall), centred left to right on her body.
+Leaping up into the air and off the top of the screen: coiling down tight (frames 1 to 5), then springing straight up, body uncoiling and
+stretching out vertically head first (frames 6 to 18). Drawn so that by frame 18 only her tail is in the frame, the rest gone out of the
+top. The cell may be taller than wide: see the canvas.
+REDRAW: this replaces art-source/eidolon-epic/nivra-leap-up.png (open it first: keep its timing, poses, size and baseline exactly). Its frames 9 to 13 and 16
+show a doubled, see-through body. Redraw the whole strip so that every frame shows the creature once, as one solid, opaque body: no ghosting, no doubled or
+see-through limbs or bodies, no motion blur, no smear frames, no onion-skin trails. The in-betweens are clean drawn poses, each a small
+even step between its neighbours.
+18 frames, each a small even step from the last (no frame repeated).
+The game's painted style, matching the reference painting: dark gothic fantasy, hand-painted, rich colour, a clean silhouette with a dark
+outline, lit from the top left. No ground, no cast shadow, no text, no logo, no watermark; original work.
+```
+
+### askel-run-off (frames 6 to 7)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/eidolon-epic-2. Save as art-source/eidolon-epic/askel-run-off.png (replacing it).
+A horizontal strip of 18 animation frames, each 256 x 256 px (the whole image 4608 x 256), on a fully transparent background.
+Askel, the Cinderhound: a huge hound of cracked black cinder-stone with glowing orange-red lava running in the cracks, burning eyes, flames
+streaming off its back, mane and tail, exactly as painted in src/art/eidolons/askel-figure.webp (open it first: the same build, colours,
+markings and finish).
+Seen in side view, facing right unless the motion turns it; about 150 px long nose to rump and 120 px tall at the shoulder, its feet on a
+line 56 px above the bottom of each frame (where nothing else says), centred left to right on its body, the same size in every frame.
+Turning away and bolting: from the blast pose (facing up-left), shaking the head, wheeling round to face right, and launching into the first
+long gallop stride by frame 18 (side view facing right, matching frame 1 of the sprint strip).
+REDRAW: this replaces art-source/eidolon-epic/askel-run-off.png (open it first: keep its timing, poses, size and baseline exactly). Its frames 6 to 7
+show the turned pose ghosted over the old one. Redraw the whole strip so that every frame shows the creature once, as one solid, opaque body: no ghosting, no doubled or
+see-through limbs or bodies, no motion blur, no smear frames, no onion-skin trails. The in-betweens are clean drawn poses, each a small
+even step between its neighbours.
+18 frames, each a small even step from the last (no frame repeated).
+The game's painted style, matching the reference painting: dark gothic fantasy, hand-painted, rich colour, a clean silhouette with a dark
+outline, lit from the top left. No ground, no cast shadow, no text, no logo, no watermark; original work.
+```

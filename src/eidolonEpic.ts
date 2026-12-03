@@ -147,6 +147,9 @@ export function warmFigure(src: string): string {
   return scaledFigure(src, figureSize(innerWidth, innerHeight));
 }
 
+/** EIDOLON-EPIC 2: his torrent drawn this much thicker than its sheet (its length kept): black fire reads as a stick at the sheet's own
+ *  girth, where the violet did not. */
+const TORRENT_GIRTH = 1.9;
 const look = (s: EpicSheet, w: number, glow = false): Look => ({ src: glow ? epicGlowUrl(s) : epicUrl(s), cols: s.n, w: Math.round(w), h: Math.round((w * s.fh) / s.fw), ox: s.ox, oy: s.oy, ...(glow ? { bright: true } : { crisp: true }) });
 const frameOf = (s: EpicSheet, ms: number): number => (s.loop ? Math.floor((((ms % s.ms) + s.ms) % s.ms) / (s.ms / s.n)) : Math.min(s.n - 1, Math.max(0, Math.floor(ms / (s.ms / s.n)))));
 
@@ -601,7 +604,7 @@ export class EpicRun {
         if (t > (V.LETGO + 200) * k) return null;
         const r = e.reduced ? 1 : Math.min(1, (t - V.TORRENT * k) / (160 * k));
         const a = 1 - Math.max(0, (t - (V.LETGO - 200) * k) / (400 * k));
-        return { x: mouth.x, y: mouth.y, alpha: a, col: e.reduced ? 4 : Math.floor(t / ((bf.ms * k) / bf.n)) % bf.n, rot: left ? ang - Math.PI : ang, flip: left, sx: Math.max(0.04, r) };
+        return { x: mouth.x, y: mouth.y, alpha: a, col: e.reduced ? 4 : Math.floor(t / ((bf.ms * k) / bf.n)) % bf.n, rot: left ? ang - Math.PI : ang, flip: left, scale: TORRENT_GIRTH, sx: Math.max(0.04, r) / TORRENT_GIRTH };
       },
     });
     // (each foe bursts in black flame where it stands, nearest him first, so the blow is seen travelling out; a black ring burnt under
