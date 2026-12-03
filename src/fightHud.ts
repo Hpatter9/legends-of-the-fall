@@ -15,6 +15,7 @@ import { heroClassLabel, heroName } from './sim/heroNames';
 import { keyOf, type Skill } from './sim/abilities';
 import { heroKitOf } from './sim/heroKits';
 import { canOrderUltimate, orderUltimate } from './sim/orders';
+import { ULT_NEAR } from './ultBarRules';
 import { portrait } from './render/sheets';
 import { heroFace } from './heroFace';
 import { paintedSkillIcon } from './combatSkillArt';
@@ -225,7 +226,8 @@ export class FightHud {
       `<span class="fhChip" data-skill="${n}" role="button" tabindex="0" style="--el:${hex(GLOW[elOf(s)])}">${this.compact ? '' : skillIcon(s, 14, heals)}<span class="fhSk"><b></b><em></em></span><i class="fhCd"></i><i class="fhPay"></i></span>`;
     el.innerHTML =
       '<i class="fhPearl"></i><i class="fhSheen"></i>' +
-      '<span class="fhPic"><span class="fhPlate" hidden>TAP</span></span>' +
+      '<span class="fhPic"><i class="fhRing"></i><span class="fhPlate" hidden>TAP</span></span>' +
+      '<span class="fhGauge"><i></i></span>' +
       '<span class="fhName"></span>' +
       `<span class="fhBar hp"><i></i><b></b></span><span class="fhBar res ${hk.pool}"><i></i><b></b></span>` +
       `<span class="fhChips">${chip(1, hk.s1.skill, hk.s1.heals)}${chip(2, hk.s2.skill, hk.s2.heals)}${hk.s3 ? chip(3, hk.s3.skill, hk.s3.heals) : ''}</span>` +
@@ -317,6 +319,8 @@ export class FightHud {
       r.last = state;
       const el = r.el;
       el.style.setProperty('--ult', ult.meter.toFixed(3));
+      // (ULT-BAR: the glow builds as the meter nears full)
+      el.classList.toggle('near', !ult.locked && !ult.ready && ult.meter >= ULT_NEAR);
       el.classList.toggle('ready', ult.ready && !ult.queued);
       el.classList.toggle('queued', ult.queued);
       el.classList.toggle('locked', ult.locked);
@@ -327,7 +331,8 @@ export class FightHud {
       // (WAVE-DELAY: each part is written only when its own words or width have changed. Writing the same words again still makes the
       // browser lay the page out afresh, and a row changes most frames (its meters move): that was the fight's largest single cost)
       const plate = el.querySelector('.fhPlate') as HTMLElement;
-      setText(plate, ult.queued ? '…' : 'TAP');
+      // (ULT-BAR: a full meter says so over the portrait; the row's title and the auto switch say how it fires)
+      setText(plate, ult.queued ? '…' : 'ULT');
       if (plate.hidden !== !(ult.ready || ult.queued)) plate.hidden = !(ult.ready || ult.queued);
       const [hp, pool] = el.querySelectorAll<HTMLElement>('.fhBar');
       setWidth(hp.firstElementChild as HTMLElement, `${(bars.hpShare * 100).toFixed(1)}%`);
