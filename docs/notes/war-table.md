@@ -63,9 +63,18 @@ army's page is a standard ornate page laid over the whole document, not the home
 home screen for the War Council the page stayed on top of it. Now every way out of the page that leaves for another screen closes it
 first (`openArmyPage` hands `infoOf` hooks that close the page, then go on: Prepare Battle, Continue, Auto-fight, Restart from wave 1),
 and the war table rests while the home screen is hidden under another screen (its loop draws nothing until it shows again). Back from the
-War Council goes home on the Battle tab, as it did before WAR-TABLE; the page's own Back and the phone's Back close the page onto the table.
+War Council went home on the Battle tab, as it did before WAR-TABLE (until WAR-TABLE-BACK, below); the page's own Back and the phone's Back close the page onto the table.
 
 `node tools/war-table/flow.mjs` checks each way out at 393x852, 360x780 and 412x915 (Prepare Battle on each open tier, the War Council's
 Back, a locked tier, the phone's Back, Continue with a run going, Restart, Auto-fight), by the hit-test at the screen's middle and by
 whether an army page is left anywhere; run against the build before the fix it fails on the first step, as the owner saw it (the army
 page on top, the War Council behind). Shots `docs/samples/war-table/flow-*`.
+
+## WAR-TABLE-BACK: the War Council's Back returns to the war table
+
+The owner: Back from the War Council should reopen the war table, centred where it was, not go to the home screen's Battle tab. The War
+Council takes a Back of its own for one visit (`Party.open`'s `back`); the army's start (`onArmy` in `main.ts`) gives it one that opens
+the home screen and the war table on the camp just looked at (`openArmies(undefined, { centre: id })`: the table's camera opens on that
+camp, `TableHooks.centre`, and its page is not opened). The phone's Back on the War Council taps its Back (`backRules.ts`), so it goes the
+same way. A War Council reached any other way (the camp's own, to change the party; the Muster; a quest) has no Back of its own and keeps
+the screen's: home. `node tools/war-table/flow.mjs` checks both at the three phones (shots `flow-back-table-*`, `flow-phone-back-table-*`).

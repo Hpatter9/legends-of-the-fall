@@ -26,6 +26,8 @@ import {
 } from './warTableRules';
 
 export interface TableHooks {
+  /** An army whose camp the camera opens on, in place of the next army's (WAR-TABLE-BACK: back from its War Council). */
+  centre?: string;
   /** A camp was tapped: the army's page (by the army's id). */
   camp(id: string): void;
   /** The keep was tapped: the Castle. */
@@ -107,8 +109,10 @@ export class WarTableView {
     this.draw();
   }
 
-  /** The army whose camp the camera opens on: the one to fight next. */
+  /** The army whose camp the camera opens on: the one asked for, else the one to fight next. */
   private focus(): [number, number] | null {
+    const asked = ARMIES.findIndex((a) => a.id === this.hooks.centre);
+    if (asked >= 0) return this.camps[asked];
     const i = this.states.indexOf('next');
     return i >= 0 ? this.camps[i] : null;
   }

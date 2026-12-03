@@ -1491,7 +1491,7 @@ export class Home {
   }
 
   /** The Armies screen, over the home screen (the Battle button, and the unlock moment's way on). */
-  openArmies(focus?: string): void {
+  openArmies(focus?: string, opts: { centre?: string } = {}): void {
     $('home').hidden = false;
     this.openSub(
       'Armies',
@@ -1501,6 +1501,7 @@ export class Home {
           onContinue: () => this.go(this.hooks.onContinue),
           onFight: (id, tier, auto) => this.go(() => this.hooks.onArmy(id, tier, auto)),
           focus,
+          centre: opts.centre,
           onBack: () => this.closeSub(),
           // (WAR-TABLE: the keep at the map's heart opens the Castle)
           onCastle: () => {

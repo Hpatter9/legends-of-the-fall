@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.677.0',
+    date: '2026-12-02',
+    title: 'Back to the war table',
+    notes: ['Back from the War Council now returns you to the war table, centred on the army you were looking at.'],
+  },
+  {
     version: '0.676.0',
     date: '2026-12-02',
     title: 'War table fix',

@@ -106,7 +106,7 @@ export class Party {
   ) {
     $('party').insertBefore(this.line.root, $('party').querySelector(':scope > footer'));
     $('ptNoResults').append(plateButton({ label: 'Clear', icon: 'g-cross', cls: 'rosClear', onClick: () => this.clearFilters() }));
-    $('ptBack').addEventListener('click', () => this.close(this.onBack));
+    $('ptBack').addEventListener('click', () => this.close(this.backTo ?? this.onBack));
     glyphWord($('ptBack'));
     $('ptGo').addEventListener('click', () => this.confirm());
     $('ptSuggest').addEventListener('click', () => this.suggest());
@@ -137,8 +137,13 @@ export class Party {
   }
 
   /** Open the screen on the saved party. `then` runs once the party is saved: a new run starts, or the hub returns. */
-  open(mode: 'start' | 'edit', then: () => void, campaign?: { army: string; tier: number }): void {
+  /** This visit's own Back, if it has one (`open`'s `back`), else the screen's. */
+  private backTo: (() => void) | null = null;
+
+  open(mode: 'start' | 'edit', then: () => void, campaign?: { army: string; tier: number }, back?: () => void): void {
     this.mode = mode;
+    // (WAR-TABLE-BACK: a War Council opened from an army's page goes back to the war table; any other keeps the screen's own Back)
+    this.backTo = back ?? null;
     this.campaign = campaign ?? null;
     this.quest = null;
     document.getElementById('party')?.classList.remove('questParty');
