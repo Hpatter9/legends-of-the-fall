@@ -97,7 +97,7 @@ s = await stays('the Armies page');
 check(!s.sub && s.last?.action === 'close', '  ... the Armies page closed', JSON.stringify(s.last));
 await page.evaluate(() => window.__game.home.show('castle'));
 await wait(page, 800);
-await page.evaluate(() => { document.getElementById('castleTab-buildings')?.click(); document.querySelector('.crBuilding[data-site="treasury"]')?.click(); });
+await page.evaluate(() => window.__game.home.castle.pick('treasury'));
 await wait(page, 700);
 s = await state();
 const card = s.menus.length > 0 || s.sheet;

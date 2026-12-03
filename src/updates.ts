@@ -27,6 +27,18 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.670.0',
+    date: '2026-12-02',
+    title: 'Build on the plot you choose',
+    notes: ['The Castle page is now the map alone: the Castle and Buildings tabs are gone.', 'Open plots glow with a +: tap one to choose what to build there. A locked plot says what opens it.', 'Tap a building on the map for its card and Upgrade.'],
+  },
+  {
+    version: '0.669.0',
+    date: '2026-12-02',
+    title: 'Spell passives: Ice, Storm and Thorns',
+    notes: ['Ice, Storm and Thorns spells now have their three passives each.', 'Tapping a spell opens its card over the tree, with no scrolling.', 'The card shows the spell\'s numbers, and what Rank up changes as current → next.'],
+  },
+  {
     version: '0.668.0',
     date: '2026-12-02',
     title: 'The Android build, unstuck',

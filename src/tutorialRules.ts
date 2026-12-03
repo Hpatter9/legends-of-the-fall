@@ -115,7 +115,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'castle',
     title: 'The Castle opens',
-    lines: ['The Castle tab is open: raise buildings that strengthen every run.', 'A build takes real time and goes on while the game is closed; the builders do one at a time.'],
+    lines: ['The Castle tab is open: tap + on the map to raise buildings that strengthen every run, and tap a building to upgrade it.', 'A build takes real time and goes on while the game is closed; the builders do one at a time.'],
     art: 'ui/buttons/tab-castle.webp',
     at: 'fight',
     open: (m) => modeOpen(m, 'castle'),

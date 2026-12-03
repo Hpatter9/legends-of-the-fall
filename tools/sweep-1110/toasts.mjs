@@ -15,9 +15,10 @@ for (const [w, h] of SIZES) {
   await page.waitForFunction(() => !document.querySelector('.toast'), null, { timeout: 30000, polling: 250 }).catch(() => {});
   const ok = await page.evaluate(() => typeof window.__toastLines === 'function');
   if (!ok) { console.log('no __toastLines hook'); process.exit(1); }
-  await page.evaluate(() => { window.__game.home.show('castle'); document.getElementById('castleTab-buildings').click(); });
+  // (KEEP-MAP 4: a building's card, as a tap on it on the map opens it)
+  await page.evaluate(() => { window.__game.home.show('castle'); });
   await wait(page, 600);
-  await page.evaluate(() => document.querySelector('.crBuilding[data-site="drillYard"]').click());
+  await page.evaluate(() => window.__game.home.castle.pick('hall'));
   await wait(page, 600);
   await raise(page, ['Auto place unlocked · set your heroes out with one tap', 'Rune Auto unlocked · socket your runes with one tap']);
   let seen = false;
@@ -30,7 +31,7 @@ for (const [w, h] of SIZES) {
   await page.screenshot({ path: `${dir}/card-closed-${w}.png` });
   check(after, `${w}: the toast shows once the card closes`);
   // (a card opened over a toast showing: it steps aside at once)
-  await page.evaluate(() => document.querySelector('.crBuilding[data-site="hall"]').click());
+  await page.evaluate(() => window.__game.home.castle.pick('hall'));
   await wait(page, 400);
   const gone = !(await toastUp(page)) && !(await page.evaluate(() => document.querySelector('.toast')));
   await page.screenshot({ path: `${dir}/card-over-toast-${w}.png` });
