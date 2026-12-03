@@ -14,7 +14,7 @@ import {
 } from './runeFloatRules';
 import { HOLD_LIFT, SNAP_PAD, snapTarget, type DropBody } from './mergeDropRules';
 import { RUNE_ATLAS, RUNE_COLS, RUNE_ROWS, runeRow } from './render/runeArt';
-import { bobOf, dripsOf, flameFrame, flickerOf, FLAME_FRAMES, HOVER_SPIN_FRAMES, HOVER_SPIN_MS, DRIP_FALL } from './runeFloatRules';
+import { flareOf, bobOf, dripsOf, flameFrame, flickerOf, FLAME_FRAMES, HOVER_SPIN_FRAMES, HOVER_SPIN_MS, DRIP_FALL } from './runeFloatRules';
 import stonesUrl from './art/fx/rune/stones.webp';
 import flamesUrl from './art/fx/rune/flames.webp';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
@@ -52,6 +52,15 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 const HOLD_MS = 450;
 /** A dropped rune never hangs longer than this (ms) waiting to be called up: a belt for a run that ends under it. */
 const DROP_WAIT_MS = 120000;
+/** RUNE-MERGE-FLARE: the canvas over the row reaches this far over it (px), for a flare's ring. */
+const FX_PAD = 44;
+/** A flaring rune, for the canvas: its middle in the band (px), its colour and the flare's moment (`flareOf`). */
+interface Flare {
+  x: number;
+  y: number;
+  colour: string;
+  fx: NonNullable<ReturnType<typeof flareOf>>;
+}
 /** The band's stones are drawn at most this often (ms): a turn of the clusters, the spin's next frame, the float and the flames' flicker
  *  (RUNE-FLOAT 2: 20 a second, the row's motion being slow and calm). */
 const DRAW_MS = 50;
@@ -72,6 +81,8 @@ interface Cluster {
   /** Its middle in the band (px), as it was laid: the drips fall from there (kept, so a frame reads nothing back from the page). */
   cx: number;
   cy: number;
+  /** RUNE-MERGE-FLARE: when it was made by a merge (the page's clock): it flares, then settles. */
+  flare?: number;
   /** An arrival in flight: from where (client px) and when it set off. */
   arrive?: { x: number; y: number; at: number };
 }
@@ -262,7 +273,8 @@ export class RuneFloat {
       c.el.style.top = `${y[i] - size / 2}px`;
       c.cx = x[i];
       c.cy = y[i];
-      c.el.classList.toggle('evolve', this.fresh.has(r.id));
+      // (RUNE-MERGE-FLARE: a rune a merge made flares up, then settles back: `draw`)
+      if (this.fresh.has(r.id)) c.flare = performance.now();
     });
     this.fresh.clear();
     if (from && come.size) play('runeSet');
@@ -305,19 +317,25 @@ export class RuneFloat {
     this.lastDraw = t;
     const still = reduced();
     const drips: { x: number; y: number; len: number; a: number; colour: string }[] = [];
+    const flares: Flare[] = [];
     for (const c of this.clusters.values()) {
       // (RUNE-FLOAT 2: each rune floats at its own pace, its stones turning slowly, its flames flickering round it, drops of flame falling)
       const dy = bobOf(t, c.id, still);
-      drawStones(c.stones, c.kind, c.lv, c.size, t, still, c.id, HOVER_SHEET, dy);
+      // (RUNE-MERGE-FLARE: just merged, bigger and brighter for a moment, a ring and sparks round it, then eased back)
+      const fx = c.flare !== undefined ? flareOf(t - c.flare, c.lv, still) : null;
+      if (!fx) c.flare = undefined;
+      else flares.push({ x: c.cx, y: c.cy + dy, colour: RUNE_FLAME[c.kind], fx });
+      const grow = fx?.scale ?? 1;
+      drawStones(c.stones, c.kind, c.lv, c.size * grow, t, still, c.id, HOVER_SHEET, dy);
       const fl = flickerOf(t, c.id, still);
-      const fpx = c.size * 1.15;
+      const fpx = c.size * 1.15 * grow;
       const f = flameFrame(t, c.id, still);
       put(c.flame, 'width', `${fpx.toFixed(1)}px`);
       put(c.flame, 'height', `${fpx.toFixed(1)}px`);
       put(c.flame, 'background-size', `${(fpx * FLAME_FRAMES).toFixed(1)}px ${(fpx * RUNE_ROWS).toFixed(1)}px`);
       put(c.flame, 'background-position', `${(-f * fpx).toFixed(1)}px ${(-runeRow(c.kind) * fpx).toFixed(1)}px`);
       put(c.flame, 'transform', `translate(${(-fpx / 2).toFixed(1)}px, ${(-fpx * 0.62 + dy).toFixed(1)}px) scale(${fl.scale.toFixed(2)})`);
-      put(c.flame, 'opacity', fl.alpha.toFixed(2));
+      put(c.flame, 'opacity', Math.min(1, fl.alpha * (fx?.glow ?? 1)).toFixed(2));
       if (!c.arrive) for (const d of dripsOf(t, c.id, still)) drips.push({ x: c.cx + d.x, y: c.cy + dy + d.y, len: d.len, a: d.a, colour: RUNE_FLAME[c.kind] });
       if (c.arrive) {
         const p = (t - c.arrive.at) / (still ? 1 : ARRIVE_MS);
@@ -344,7 +362,7 @@ export class RuneFloat {
         }
       }
     }
-    this.drawDrips(drips);
+    this.drawDrips(drips, flares);
     const g = this.ghost;
     if (g) drawStones(g.stones, g.rune.kind, g.rune.lv, 46, t, still, g.rune.id);
     if (once) return;
@@ -356,27 +374,29 @@ export class RuneFloat {
   /** The band's size as it was laid (a frame reads nothing back from the page). */
   private bandBox = { w: 200, h: BAND_H };
   private dripShown = false;
-  private drawDrips(list: readonly { x: number; y: number; len: number; a: number; colour: string }[]): void {
-    if (!list.length && !this.dripShown) return;
+  private drawDrips(list: readonly { x: number; y: number; len: number; a: number; colour: string }[], flares: readonly Flare[] = []): void {
+    if (!list.length && !flares.length && !this.dripShown) return;
     let cv = this.dripCanvas;
     if (!cv) {
       cv = this.dripCanvas = el('canvas', 'rfDrips');
       this.band.append(cv);
     }
     const w = this.bandBox.w;
-    const h = this.bandBox.h + DRIP_FALL + 20;
+    // (raised `FX_PAD` over the row, so a flare's ring is not cut at the row's top)
+    const h = this.bandBox.h + DRIP_FALL + 20 + FX_PAD;
     const k = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) {
       cv.width = Math.round(w * k);
       cv.height = Math.round(h * k);
       cv.style.width = `${w}px`;
       cv.style.height = `${h}px`;
+      cv.style.top = `${-FX_PAD}px`;
     }
     const g = cv.getContext('2d');
     if (!g) return;
-    g.setTransform(k, 0, 0, k, 0, 0);
-    g.clearRect(0, 0, w, h);
-    this.dripShown = list.length > 0;
+    g.setTransform(k, 0, 0, k, 0, FX_PAD * k);
+    g.clearRect(0, -FX_PAD, w, h);
+    this.dripShown = list.length > 0 || flares.length > 0;
     g.globalCompositeOperation = 'lighter';
     for (const d of list) {
       const grad = g.createLinearGradient(d.x, d.y - d.len, d.x, d.y + 2);
@@ -388,6 +408,45 @@ export class RuneFloat {
       g.beginPath();
       g.ellipse(d.x, d.y - d.len / 2, 1.6, d.len / 2 + 1, 0, 0, Math.PI * 2);
       g.fill();
+    }
+    // (RUNE-MERGE-FLARE: a burst of the rune's own colour round it, a ring of light rolling outward, and a few sparks thrown out)
+    for (const f of flares) {
+      const glow = Math.max(0, f.fx.glow - 1);
+      if (glow > 0) {
+        const r = 30 * f.fx.scale;
+        const grad = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+        grad.addColorStop(0, '#fff');
+        grad.addColorStop(0.35, f.colour);
+        grad.addColorStop(1, 'transparent');
+        g.globalAlpha = Math.min(1, glow * 0.55);
+        g.fillStyle = grad;
+        g.beginPath();
+        g.arc(f.x, f.y, r, 0, Math.PI * 2);
+        g.fill();
+      }
+      if (f.fx.ring) {
+        g.globalAlpha = f.fx.ring.a;
+        g.strokeStyle = f.colour;
+        g.lineWidth = 3;
+        g.beginPath();
+        g.ellipse(f.x, f.y, f.fx.ring.r, f.fx.ring.r * 0.62, 0, 0, Math.PI * 2);
+        g.stroke();
+        g.strokeStyle = '#fff';
+        g.lineWidth = 1.2;
+        g.stroke();
+      }
+      for (const sp of f.fx.sparks) {
+        g.globalAlpha = sp.a;
+        g.fillStyle = '#fff';
+        g.beginPath();
+        g.arc(f.x + sp.x, f.y + sp.y, 1.6, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = f.colour;
+        g.beginPath();
+        g.arc(f.x + sp.x, f.y + sp.y, 3.2, 0, Math.PI * 2);
+        g.globalAlpha = sp.a * 0.5;
+        g.fill();
+      }
     }
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
@@ -474,6 +533,8 @@ export class RuneFloat {
     if (done === 'merged') {
       if (d.do === 'merge') this.fresh.add(d.onto);
       play('runeMerge');
+      // (RUNE-MERGE-FLARE: a short chime as the new rune flares)
+      setTimeout(() => play('sparkle'), 110);
     } else if (done === 'set') play('runeSet');
     else if (done === 'off') play('tap');
     this.after(before);

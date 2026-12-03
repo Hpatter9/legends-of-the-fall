@@ -4,7 +4,7 @@
 //      deploy it rises from there to the row
 //   2. the runes floating in their row over the board (RUNE-FLOAT 2): each bobbing at its own pace, its stones turning slowly, its flames
 //      flickering, drops of flame falling
-//   3. one dragged onto a match: the snap and its preview, and the merge
+//   3. one dragged onto a match: the snap and its preview, and the merge: the new rune flares up, then settles (RUNE-MERGE-FLARE)
 //   4. one dragged onto a hero: it wears it, its runes spaced evenly round it (RUNE-FLOAT 2), its feet lit
 //   5. a worn rune dragged off a hero, back to the bar: the rest glide apart to their new spacing
 // The bar is the page's own elements, its animations the stylesheet's and its timers the page's, so the film runs the page on a clock of
@@ -220,7 +220,7 @@ beat('They float, turn, flicker and drip');
 await hold(3.6);
 
 // ---- 3. a merge ----
-beat('Drag onto a match: snap, preview, merge');
+beat('Onto a match: snap, preview, then it flares');
 const ember = await box('.rfRune[data-kind="ember"]');
 const hawk = await box('.rfRune[data-kind="hawk"]');
 if (ember && hawk) await drag(ember, { x: hawk.x, y: hawk.y + 30 }, 1.1, 0.9);
