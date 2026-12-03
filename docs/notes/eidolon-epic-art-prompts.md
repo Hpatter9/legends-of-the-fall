@@ -692,3 +692,34 @@ even step between its neighbours.
 The game's painted style, matching the reference painting: dark gothic fantasy, hand-painted, rich colour, a clean silhouette with a dark
 outline, lit from the top left. No ground, no cast shadow, no text, no logo, no watermark; original work.
 ```
+
+## New strips (EIDOLON-EPIC 3)
+
+The owner's notes on the clips added beats that no strip shows yet. These go on the same branch as the redraws, `art/eidolon-epic-2`,
+under `art-source/eidolon-epic/`. Until each lands, the game stands in for it as its section says.
+
+### askel-howl
+
+After his flamethrower, Askel throws his head back and howls for about two seconds, embers rising from his throat. Until this strip lands,
+the game holds the last frame of his rear strip, tipped back about his feet, with a Blender plume of embers at his jaws
+(`src/eidolonEpicRules.ts` `MOTIONS`, `HOWL_TIP`). The game adds the rising embers itself, so draw none.
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/eidolon-epic-2. Save as art-source/eidolon-epic/askel-howl.png.
+A horizontal strip of 24 animation frames, each 256 x 256 px (the whole image 6144 x 256), on a fully transparent background.
+Askel, the Cinderhound: a huge hound of cracked black cinder-stone with glowing orange-red lava running in the cracks, burning eyes, flames
+streaming off its back, mane and tail, exactly as painted in src/art/eidolons/askel-figure.webp (open it first: the same build, colours,
+markings and finish).
+Seen three-quarters towards the viewer, facing up-left (turned towards the foes, as in the last frame of askel-blast.png: open it); about
+150 px long nose to rump and 120 px tall at the shoulder, its feet on a line 56 px above the bottom of each frame, centred left to right on
+its body, the same size in every frame.
+A long victory howl after his fire: from the blast's end pose (frames 1 to 4, the jaws closing a little, the chest heaving), planting the
+forepaws and throwing the head back until the muzzle points up at the sky (frames 5 to 10), holding the howl with the jaws wide open, the
+throat glowing orange from inside, the flames of the mane and tail flaring up and streaming higher, the lava cracks pulsing brighter
+(frames 11 to 20, a slight tremble in the body), then lowering the head back to the blast's end pose (frames 21 to 24). The feet stay
+planted on the line throughout. Draw no flame jet and no loose embers: the game adds them.
+24 frames, each a small even step from the last (no frame repeated). No ghosting, no doubled or see-through limbs, no motion blur, no smear
+frames: every frame is one solid, opaque creature.
+The game's painted style, matching the reference painting: dark gothic fantasy, hand-painted, rich colour, a clean silhouette with a dark
+outline, lit from the top left. No ground, no cast shadow, no text, no logo, no watermark; original work.
+```
