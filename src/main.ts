@@ -13,7 +13,7 @@ import { heraldPortrait } from './heraldArt';
 // the blue tiles; then the fight plays itself, a fixed tick at a time.
 
 import { checkAppUpdate, inApp } from './appUpdate';
-import { Application, Container, Sprite, TextureSource, Ticker, UPDATE_PRIORITY } from 'pixi.js';
+import { Application, Container, Graphics, Sprite, TextureSource, Ticker, UPDATE_PRIORITY } from 'pixi.js';
 import { standable, tileAt, type Area } from './sim/board';
 import { PHASE2 } from './sim/bossPhases';
 import * as toolkit from './sim/toolkit';
@@ -167,7 +167,7 @@ import { FightHud } from './fightHud';
 import { HoldPress, UnitInfoCard } from './unitInfo';
 import { heroFace } from './heroFace';
 import { infoOf, previewUnit } from './unitInfoRules';
-import { nearestMark, pickOnTap, pickable } from './heroLiveRules';
+import { inspectPaused, nearestMark, PAUSE_SHADE, pickAfterCast, pickOnTap, pickable } from './heroLiveRules';
 import { riseOf, shotOfHero, shotOfUnit, type RiseShot } from './riseRules';
 import { clearRises, showRises } from './risePlates';
 import { heroArtUrl, UltMoments } from './ultMoment';
@@ -258,6 +258,7 @@ import { laySpellRow, watchSpellRow } from './spellRow';
 import { flairDelay, mergeFlairOf } from './mergeFlairRules';
 import { SpellFan } from './spellFan';
 import { aimRate } from './spellFanRules';
+import { ULT_FLARE_CUE } from './ultBarRules';
 import type { LuckyBleatEffect } from './render/duchessRules';
 import { bleatCabbage, bleatStartle } from './sim/duchessBleat';
 import heartUrl from './art/ui/combat-heart.png';
@@ -1952,6 +1953,34 @@ class Game {
   private warmedAs = '';
   private clockShown = '';
   private overFor = 0;
+  /** The board dimmed and "Paused" over it while a hero's stats hold the fight. */
+  private inspectShown = false;
+  private showInspectPause(on: boolean): void {
+    if (on === this.inspectShown) return;
+    this.inspectShown = on;
+    document.body.classList.toggle('inspectPaused', on);
+  }
+
+  /** The paused board's shade: a dark layer over the board and every fighter, the picked hero lifted over it (lit, its ring and chevron
+   *  bright). Looks only; laid each frame while paused, after the fighters have taken their depths. */
+  private pauseShade = new Graphics().rect(-6000, -6000, 12000, 12000).fill({ color: 0x05070a, alpha: PAUSE_SHADE });
+  private shadePause(): void {
+    const sh = this.pauseShade;
+    if (!this.inspectShown) {
+      if (sh.parent) sh.parent.removeChild(sh);
+      return;
+    }
+    if (sh.parent !== this.boardView.root) this.boardView.root.addChild(sh);
+    sh.zIndex = 1e7;
+    const s = this.hud.picked !== null ? this.sprites.get(this.hud.picked) : undefined;
+    if (s) s.root.zIndex = 1e7 + 1;
+  }
+
+  /** A king's spell was cast: the stats panel closes and the fight goes on. */
+  private afterCast(): void {
+    if (this.hud.picked !== null) this.hud.pick(pickAfterCast(this.hud.picked));
+  }
+
   private waveEndBelt(dt: number, over: boolean): void {
     if (!over) return void (this.overFor = 0);
     this.overFor += Math.min(dt, 250);
@@ -2046,6 +2075,7 @@ class Game {
     else if (this.taunts.busy) this.taunts.clear();
     // (phase 4: the challenge's card, once its cut-in and anything else has had the screen)
     if (this.duelWait && b.phase === 'deploy' && !this.taunts.busy && !held && !this.intro && !this.duelCard) this.openDuel();
+    if (b.phase !== 'fight') this.showInspectPause(false);
     if (b.phase === 'fight' && held) {
       // (a cinematic is up, or a skill's sheet is open (BATTLE-HUD): the fight is held where it is)
     } else if (b.phase === 'fight' && (this.ultm.queue.holdsBattle || this.eid.holds)) {
@@ -2059,7 +2089,10 @@ class Game {
       // (ULT-SHOW: an ultimate's full moment and an Eidolon's full call run at x1 whatever the speed; the short versions keep it)
       // (THUMB-HUD: a little slower while the spell fan is open or a spell is aimed, eased in and out; the renderer's clock only)
       this.aimPace = aimRate(this.aimPace, this.fan.aiming || !!this.spell, Math.min(dt, 250), settings().aimPause === true);
-      this.acc += Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current || this.eid.long) * this.ultm.queue.rate * this.fx.timeScale() * this.aimPace;
+      // (ULT-BAR's companion: a hero's stats open, the fight waits for the player; the page's clock only, as the aim's pause)
+      const inspecting = inspectPaused(b.phase, this.hud.picked, this.fan.aiming || !!this.spell);
+      this.showInspectPause(inspecting);
+      this.acc += inspecting ? 0 : Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current || this.eid.long) * this.ultm.queue.rate * this.fx.timeScale() * this.aimPace;
       // (EIDOLONS: the strike's one tick, let through on the cinematic's first blow)
       if (this.eid.wantsTick) this.acc = Math.max(this.acc, TICK_MS);
       this.setAutoOn(b);
@@ -2161,9 +2194,12 @@ class Game {
         s.reviveIn = b.lives && b.phase === 'fight' ? reviveIn(b, s.unit) : null;
         // (HERO-LIVE-STATS: the hero the stats panel shows wears its ring)
         s.picked = b.phase === 'fight' && this.hud.picked === id;
+        // (ULT-BAR: a full ultimate glows at the hero's feet, as its row is lit)
+        s.ultFull = b.phase === 'fight' && s.unit.side === 'hero' && s.unit.alive && ultFull(s.unit);
         s.update(b.board, t, b.phase !== 'deploy', isWon, this.endWait);
       }
     }
+    this.shadePause();
     // (MARCH-STAYS: stepped whether or not a march is on: once it is over the party stands, idling, where it arrived)
     this.chain.step(dt);
     if (this.chain.active) {
@@ -3030,6 +3066,8 @@ class Game {
     this.setUpRunes();
     this.info = new UnitInfoCard();
     this.hud = new FightHud($('fightHud'), {
+      // (ULT-BAR: an ultimate full, or fired by Auto before it showed full: a bright chime with the row's flare)
+      onUltFlare: () => { if (!document.body.classList.contains('inspectPaused')) play(ULT_FLARE_CUE); },
       equipmentStep: (kind) => awakenedOf(this.meta, kind),
       onAuto: (on) => {
         this.meta.ultAuto = on;
@@ -4395,6 +4433,7 @@ class Game {
       const to = tile && snapSpell(this.b, this.spell, ...tile);
       if (to && castSpell(this.b, this.spell, ...to)) {
         coach.event('spell');
+        this.afterCast();
         this.glanceAt(this.spell, ...to);
         this.spell = null;
         // (THUMB-HUD: cast, the fan shuts)
@@ -5112,6 +5151,7 @@ class Game {
       castAll: (id) => {
         const done = castSpell(this.b, id, 0, 0);
         if (done) coach.event('spell');
+        if (done) this.afterCast();
         return done;
       },
       aim: (id, x, y) => {
@@ -5126,6 +5166,7 @@ class Game {
         const to = tile && this.b.phase === 'fight' ? snapSpell(this.b, id, ...tile) : null;
         if (!to || !castSpell(this.b, id, ...to)) return false;
         coach.event('spell');
+        this.afterCast();
         this.glanceAt(id, ...to);
         this.spell = null;
         this.hover = null;

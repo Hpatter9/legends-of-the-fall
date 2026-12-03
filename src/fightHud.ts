@@ -15,6 +15,7 @@ import { heroClassLabel, heroName } from './sim/heroNames';
 import { keyOf, type Skill } from './sim/abilities';
 import { heroKitOf } from './sim/heroKits';
 import { canOrderUltimate, orderUltimate } from './sim/orders';
+import { FLARE_MS, flareNow, meterLook } from './ultBarRules';
 import { portrait } from './render/sheets';
 import { heroFace } from './heroFace';
 import { paintedSkillIcon } from './combatSkillArt';
@@ -49,6 +50,8 @@ export interface FightHudOpts {
   /** HERO-LIVE-STATS: the hero's row of the fight's tally, and its XP into its level, for the stats panel. */
   statOf?: (id: number) => HeroStat | undefined;
   xpOf?: (u: Unit) => { into: number; need: number } | undefined;
+  /** ULT-BAR: a hero's ultimate has just filled, or Auto has fired it before it showed full (the page plays its cue). */
+  onUltFlare?: (u: Unit) => void;
   /** HERO-LIVE-STATS: the hero picked for the stats panel changed (the page rings it on the board). */
   onPick?: (id: number | null) => void;
 }
@@ -57,6 +60,10 @@ interface Row {
   id: number;
   el: HTMLElement;
   last: string;
+  /** ULT-BAR: whether the row showed its ultimate full, when it last flared (battle time), and the flare's timer. */
+  ready: boolean;
+  flareAt?: number;
+  flareT?: number;
 }
 
 /** HERO-LIVE-STATS: the stats panel is never shorter than this, even for a party of one or two (its head, bars, numbers and effects). */
@@ -225,7 +232,7 @@ export class FightHud {
       `<span class="fhChip" data-skill="${n}" role="button" tabindex="0" style="--el:${hex(GLOW[elOf(s)])}">${this.compact ? '' : skillIcon(s, 14, heals)}<span class="fhSk"><b></b><em></em></span><i class="fhCd"></i><i class="fhPay"></i></span>`;
     el.innerHTML =
       '<i class="fhPearl"></i><i class="fhSheen"></i>' +
-      '<span class="fhPic"><span class="fhPlate" hidden>TAP</span></span>' +
+      '<span class="fhPic"><i class="fhRing"></i><span class="fhPlate" hidden>ULT</span></span>' +
       '<span class="fhName"></span>' +
       `<span class="fhBar hp"><i></i><b></b></span><span class="fhBar res ${hk.pool}"><i></i><b></b></span>` +
       `<span class="fhChips">${chip(1, hk.s1.skill, hk.s1.heals)}${chip(2, hk.s2.skill, hk.s2.heals)}${hk.s3 ? chip(3, hk.s3.skill, hk.s3.heals) : ''}</span>` +
@@ -259,7 +266,7 @@ export class FightHud {
       if (this.press?.fired) return void (this.press = null);
       this.tapUlt(u.id);
     });
-    this.rows.push({ id: u.id, el, last: '' });
+    this.rows.push({ id: u.id, el, last: '', ready: false });
     return el;
   }
 
@@ -281,6 +288,15 @@ export class FightHud {
       this.opts.onRefused?.(u);
       this.lapse(id);
     }
+  }
+
+  /** ULT-BAR: a row's ultimate has just filled (or Auto has fired it): a burst of gold over the row, once, and the page's cue. */
+  private flare(r: { el: HTMLElement; flareAt?: number; flareT?: number }, u: Unit, t: number): void {
+    r.flareAt = t;
+    again(r.el, 'flare');
+    window.clearTimeout(r.flareT);
+    r.flareT = window.setTimeout(() => r.el.classList.remove('flare'), FLARE_MS);
+    this.opts.onUltFlare?.(u);
   }
 
   /** An order lapsed (or a tap was refused): the row shakes once. */
@@ -312,11 +328,16 @@ export class FightHud {
       // (TEN-LIVES: the seconds until a life raises it, if one will)
       const back = reviveIn(b, u);
       const secs = back === null ? '' : String(Math.max(1, Math.ceil(back / 1000)));
+      const ready = ult.ready && !ult.queued;
+      if (flareNow(r.ready, ready, false, b.t, r.flareAt)) this.flare(r, u, b.t);
+      r.ready = ready;
       const state = `${secs}|${Math.round(ult.meter * 60)}|${bars.hp}|${bars.pool}|${lines.join(',')}|${chips.map((c) => `${c.chip}${+c.short}${Math.round(c.cd * 24)}${Math.round(c.pay * 24)}`).join()}|${+ult.ready}${+ult.queued}${+ult.locked}${+u.alive}`;
       if (state === r.last) continue;
       r.last = state;
       const el = r.el;
       el.style.setProperty('--ult', ult.meter.toFixed(3));
+      // (ULT-BAR: the glow builds as the meter nears full; full, the row flares once, then pulses)
+      el.classList.toggle('near', meterLook(ult.meter, ult.ready, ult.locked) === 'near');
       el.classList.toggle('ready', ult.ready && !ult.queued);
       el.classList.toggle('queued', ult.queued);
       el.classList.toggle('locked', ult.locked);
@@ -327,7 +348,8 @@ export class FightHud {
       // (WAVE-DELAY: each part is written only when its own words or width have changed. Writing the same words again still makes the
       // browser lay the page out afresh, and a row changes most frames (its meters move): that was the fight's largest single cost)
       const plate = el.querySelector('.fhPlate') as HTMLElement;
-      setText(plate, ult.queued ? '…' : 'TAP');
+      // (ULT-BAR: a full meter says so over the portrait; the row's title and the auto switch say how it fires)
+      setText(plate, ult.queued ? '…' : 'ULT');
       if (plate.hidden !== !(ult.ready || ult.queued)) plate.hidden = !(ult.ready || ult.queued);
       const [hp, pool] = el.querySelectorAll<HTMLElement>('.fhBar');
       setWidth(hp.firstElementChild as HTMLElement, `${(bars.hpShare * 100).toFixed(1)}%`);
@@ -430,6 +452,9 @@ export class FightHud {
       const u = b.units.find((x) => x.id === e.by);
       if (!u || !heroKitOf(u)) continue;
       const which = whichCast(u, e.name);
+      // (ULT-BAR: an ultimate Auto fired before its row could show it full flares as it goes)
+      const r = which === 'ult' ? this.rows.find((x) => x.id === u.id) : undefined;
+      if (r && flareNow(r.ready, r.ready, true, b.t, r.flareAt)) this.flare(r, u, b.t);
       if (which) this.cast(u, which, e.name);
     }
   }
