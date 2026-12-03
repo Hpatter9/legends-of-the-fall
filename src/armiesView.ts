@@ -41,6 +41,8 @@ export interface ArmiesHooks {
   onCastle?(): void;
   /** An army to open on (the one just cleared, with a chest waiting); the furthest unlocked when unset. */
   focus?: string;
+  /** WAR-TABLE-BACK: an army whose camp the table opens on, its page not opened (Back from the War Council). */
+  centre?: string;
   /** The run saved and not over, if any: the army it fights (none for a daily, tower or older run), and the stage it is on. */
   running: { army?: string; stage: number; label: string } | null;
 }
@@ -71,6 +73,7 @@ export function drawArmies(body: HTMLElement, m: Meta, hooks: ArmiesHooks): void
   const root = el('div', 'wtRoot');
   body.append(root);
   const table = new WarTableView({
+    centre: hooks.centre,
     camp: (id) => openArmyPage(id, m, hooks),
     keep: () => {
       table.stop();

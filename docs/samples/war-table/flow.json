@@ -10,12 +10,17 @@
     "table": true
    },
    "back-0": {
-    "top": "hmPages",
+    "top": "table",
     "armyPage": false,
     "party": false,
     "home": true,
-    "table": false,
-    "tab": "battle"
+    "table": true,
+    "camp": {
+     "x": 34,
+     "y": -73,
+     "vw": 393,
+     "vh": 700
+    }
    },
    "fight-1": {
     "top": "party",
@@ -25,12 +30,31 @@
     "table": true
    },
    "back-1": {
+    "top": "table",
+    "armyPage": false,
+    "party": false,
+    "home": true,
+    "table": true,
+    "camp": {
+     "x": 34,
+     "y": -73,
+     "vw": 393,
+     "vh": 700
+    }
+   },
+   "otherCouncil": {
+    "top": "party",
+    "armyPage": false,
+    "party": true,
+    "home": false,
+    "table": false
+   },
+   "otherBack": {
     "top": "hmPages",
     "armyPage": false,
     "party": false,
     "home": true,
-    "table": false,
-    "tab": "battle"
+    "table": false
    },
    "locked": {
     "top": "armyPage",
@@ -101,12 +125,17 @@
     "table": true
    },
    "back-0": {
-    "top": "hmPages",
+    "top": "table",
     "armyPage": false,
     "party": false,
     "home": true,
-    "table": false,
-    "tab": "battle"
+    "table": true,
+    "camp": {
+     "x": 31,
+     "y": -67,
+     "vw": 360,
+     "vh": 628
+    }
    },
    "fight-1": {
     "top": "party",
@@ -116,12 +145,31 @@
     "table": true
    },
    "back-1": {
+    "top": "table",
+    "armyPage": false,
+    "party": false,
+    "home": true,
+    "table": true,
+    "camp": {
+     "x": 31,
+     "y": -67,
+     "vw": 360,
+     "vh": 628
+    }
+   },
+   "otherCouncil": {
+    "top": "party",
+    "armyPage": false,
+    "party": true,
+    "home": false,
+    "table": false
+   },
+   "otherBack": {
     "top": "hmPages",
     "armyPage": false,
     "party": false,
     "home": true,
-    "table": false,
-    "tab": "battle"
+    "table": false
    },
    "locked": {
     "top": "armyPage",
@@ -192,12 +240,17 @@
     "table": true
    },
    "back-0": {
-    "top": "hmPages",
+    "top": "table",
     "armyPage": false,
     "party": false,
     "home": true,
-    "table": false,
-    "tab": "battle"
+    "table": true,
+    "camp": {
+     "x": 36,
+     "y": -77,
+     "vw": 412,
+     "vh": 763
+    }
    },
    "fight-1": {
     "top": "party",
@@ -207,12 +260,31 @@
     "table": true
    },
    "back-1": {
+    "top": "table",
+    "armyPage": false,
+    "party": false,
+    "home": true,
+    "table": true,
+    "camp": {
+     "x": 36,
+     "y": -77,
+     "vw": 412,
+     "vh": 763
+    }
+   },
+   "otherCouncil": {
+    "top": "party",
+    "armyPage": false,
+    "party": true,
+    "home": false,
+    "table": false
+   },
+   "otherBack": {
     "top": "hmPages",
     "armyPage": false,
     "party": false,
     "home": true,
-    "table": false,
-    "tab": "battle"
+    "table": false
    },
    "locked": {
     "top": "armyPage",
