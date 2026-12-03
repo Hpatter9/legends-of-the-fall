@@ -555,6 +555,7 @@ export class Fx {
         }
       } else if (e.kind === 'zone') {
         if (e.what === 'spikes') this.spikes(b, e.u, e.v, e.ms);
+        else if (e.what === 'smoulder') this.smoulder(b, e.u, e.v, e.ms);
         else this.zone(b, e.u, e.v, e.ms);
       }
       else if (e.kind === 'trap') this.trap(b, e.u, e.v, e.ms);
@@ -3837,6 +3838,17 @@ export class Fx {
   }
 
   /** Burning ground: flames over a 3x3 of tiles for `ms`. */
+  /** EIDOLON-EPIC: Askel's burn on the ground his torrent scorched (the call lays the scorch itself): low flames licking at the patch's
+   *  middle, not a field of tall fire. */
+  private smoulder(b: Battle, u: number, v: number, ms: number): void {
+    if (!bfxFrames('ground-fire').length || !tileAt(b.board, u, v)) return;
+    const until = b.t + ms;
+    const n = bfxClip('ground-fire')?.n ?? 1;
+    const [x, y] = this.tilePos(b, u, v);
+    const dim = () => (b.units.some((f) => f.alive && f.u === u && f.v === v) ? ALIVE.OCCUPIED + 0.1 : 0.9);
+    this.bfxStand('ground-fire', this.groundOf(u, v), x, y, () => b.t < until, { phase: standPhase(u, v, n), dim, rise: true });
+  }
+
   private zone(b: Battle, u: number, v: number, ms: number): void {
     // (BLENDER-FX: the rendered tile of tall flames on each tile's own ground, each a few frames from its neighbours, lower under a fighter so
     // the one standing in the fire still shows; it carries its own sparks)

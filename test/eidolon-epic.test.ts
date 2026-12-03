@@ -133,13 +133,13 @@ test('the shape is fixed by the board, and with the switch off the strike is the
 
 /* ------------------------------------------------------------------ the page's rules (`src/eidolonEpicRules.ts`) */
 
-import { ASKEL, askelGeo, askelJet, askelPose, askelTrail, EPIC_SHEETS, EPIC_SHORT, epicHits, epicMoment, epicTimes, isEpic } from '../src/eidolonEpicRules';
+import { ASKEL, askelGeo, askelJet, askelPose, askelTrail, AURELAN, aurelanGeo, aurelanPose, EPIC_SHEETS, EPIC_SHORT, EPIC_USES, epicHits, epicMoment, epicTimes, isEpic, NIVRA, nivraGeo, nivraPose, whiteOut } from '../src/eidolonEpicRules';
 import { callMs } from '../src/eidolonRules';
 import { existsSync, readFileSync } from 'node:fs';
 import { pageSheets } from '../src/eidolonWarmRules';
 
 test('a new call\'s moment: the painting first, the strike on the show\'s hit, 4 to 10 s in full, quicker when short', () => {
-  for (const id of ['askel']) {
+  for (const id of ['askel', 'aurelan', 'nivra']) {
     assert.ok(isEpic(id));
     const full = epicMoment(id, false)!;
     const short = epicMoment(id, true)!;
@@ -200,9 +200,9 @@ test('the effect sheets are in the game with the frames they say, warmed with th
     assert.deepEqual(webpSize(f), [s.fw * s.n, s.fh], f);
     bytes += readFileSync(f).length;
     if ('lit' in s && s.lit) assert.ok(existsSync(`src/art/eidolons/fx/${s.sheet}-glow.webp`));
-    assert.ok(pageSheets('askel').includes(`eidolons/fx/${s.sheet}.webp`));
   }
-  assert.ok(bytes < 400_000, `${bytes} bytes`);
+  for (const [id, uses] of Object.entries(EPIC_USES)) for (const n of uses) assert.ok(pageSheets(id).includes(`eidolons/fx/${EPIC_SHEETS[n].sheet}.webp`), `${id} ${n}`);
+  assert.ok(bytes < 1_600_000, `${bytes} bytes`);
 });
 
 test('an aimed call (Askel\'s cone from the side of the screen) rides in the order and the log, and replays the same', () => {
@@ -230,4 +230,53 @@ test('an aimed call (Askel\'s cone from the side of the screen) rides in the ord
   assert.ok(orderEidolon(o, 'askel', keptAim({ u: -1.5, v: 1, dir: 0 })));
   stepBattle(o);
   assert.notDeepEqual(o.units.map((u) => u.hp), a.units.map((u) => u.hp));
+});
+
+test('Aurelan: walks in, leaps the field to land on its far side, faces the foes, slams; the column\'s white-out comes and goes', () => {
+  for (const [W, H] of [[393, 852], [360, 780], [412, 915]]) {
+    for (const cx of [W * 0.35, W * 0.65]) {
+      const g = aurelanGeo({ x: cx, y: 320 }, W, H);
+      assert.ok(g.from.x < 0 || g.from.x > W, 'walks in from off the screen');
+      assert.ok(Math.sign(g.take.x - W / 2) === -Math.sign(g.land.x - W / 2), 'leaps across the field');
+      const air = aurelanPose(g, (AURELAN.LIFT + AURELAN.LAND) / 2)!;
+      assert.ok(air.lift > g.size * 0.5, 'high in his leap');
+      const slam = aurelanPose(g, AURELAN.SLAM + 100)!;
+      assert.equal(slam.face, cx >= g.land.x ? 1 : -1, 'faces the foes');
+      assert.equal(aurelanPose(g, AURELAN.FULL + 200), null, 'gone in the white');
+    }
+  }
+  assert.equal(whiteOut(AURELAN.WHITE - 10), 0);
+  assert.ok(whiteOut(AURELAN.FULL + 50) > 0.9);
+  assert.ok(whiteOut(AURELAN.FULL + 50, 1, true) <= 0.5, 'reduced motion: a soft fade');
+  assert.equal(whiteOut(AURELAN.CLEAR + 1), 0);
+  assert.ok(AURELAN.HIT > AURELAN.COLUMN && AURELAN.HIT < AURELAN.WHITE, 'the hit lands as the wave runs, before the white');
+});
+
+test('Nivra: slithers in, slaps, leaps off the top and dives onto the ring\'s middle; two hits, the slap and the shatter', () => {
+  for (const [W, H] of [[393, 852], [360, 780], [412, 915]]) {
+    const centre = { x: W * 0.55, y: 330 };
+    const g = nivraGeo(centre, W, H);
+    assert.ok(g.stand.x > 0 && g.stand.x < W);
+    const gone = nivraPose(g, (NIVRA.GONE + NIVRA.DIVE) / 2)!;
+    assert.equal(gone.alpha, 0, 'off the screen between the leap and the dive');
+    const leapt = nivraPose(g, NIVRA.GONE - 10)!;
+    assert.ok(leapt.y - leapt.lift < 0, 'leapt off the top');
+    const dive = nivraPose(g, NIVRA.HIT2 - 60)!;
+    assert.ok(Math.abs(dive.x - centre.x) < 1 && Math.abs(Math.abs(dive.rot) - 90) < 1, 'head down onto the middle');
+  }
+  assert.deepEqual(epicTimes('nivra')!.hits, [NIVRA.HIT1, NIVRA.HIT2]);
+  const m = epicMoment('nivra', false)!;
+  assert.deepEqual(epicHits('nivra', m, false), [m.EXIT + NIVRA.HIT1, m.EXIT + NIVRA.HIT2]);
+});
+
+test('Askel\'s burn lies on the ground his torrent scorched, in patches that never overlap, drawn low', () => {
+  const b = arena();
+  spawn(b, 'knight', 3, 9);
+  for (const [u, v] of [[1, 1], [2, 2], [3, 1], [4, 2], [5, 1]]) spawn(b, 'eliteGorrak', u, v, { hp: 10 });
+  const ev = call(b, 'askel');
+  const zones = b.zones.filter((z) => z.eid);
+  assert.ok(zones.length >= 1);
+  for (const a of zones) for (const c of zones) if (a !== c) assert.ok(Math.abs(a.u - c.u) > 2 || Math.abs(a.v - c.v) > 2, 'no overlap');
+  assert.ok(ev.filter((e) => e.kind === 'zone').every((e) => (e as { what?: string }).what === 'smoulder'));
+  assert.ok(zones.every((z) => z.v <= 4), 'on the foes\' ground, not the heroes\'');
 });

@@ -9,7 +9,7 @@
 import { ARMIES } from '../../src/sim/armies';
 import { fight, playOut, stepBattle, type Battle, type BattleEvent } from '../../src/sim/battle';
 import { armEidolon, EIDOLON_IDS } from '../../src/sim/eidolons';
-import { EIDOLON_SHAPES, SHAPE } from '../../src/sim/eidolonShapes';
+import { EIDOLON_SHAPES, foeMiddle, keptAim, SHAPE, type EidolonAim } from '../../src/sim/eidolonShapes';
 import { orderEidolon } from '../../src/sim/orders';
 import { armyRun, startStage } from '../../src/sim/run';
 import { autoDeploy, autoRound } from '../../src/sim/autoplay';
@@ -54,6 +54,41 @@ function setUp(armyIdx: number, wave: number, seed: number): { b: Battle; mid: b
   return { b, mid: army.waves[wave - 1]?.boss === 'mid' };
 }
 
+/** Askel's aim as the page makes it (`EidolonCall.aimFor`): he stands on the screen's side with more room beside the foes' middle, on
+ *  their row. On a board seen from its corner (not turned) a step across the screen is a step along u and back along v; three such
+ *  steps put him about a third of a phone's width from their middle. */
+function pageAim(b: Battle): EidolonAim | undefined {
+  const foes = b.units.filter((u) => u.side === 'foe' && u.alive);
+  if (!foes.length) return undefined;
+  const mid = foeMiddle(foes, b);
+  const right = mid.u - mid.v > (b.board.w - 1) / 2 - (b.board.d - 1) / 2;
+  const s = right ? -1 : 1;
+  const apex = { u: mid.u + 3 * s, v: mid.v - 3 * s };
+  return keptAim({ ...apex, dir: Math.atan2(mid.v - apex.v, mid.u - apex.u) });
+}
+const AIMED = process.argv.includes('--aimed');
+
+/** Askel's burn: what the rider's burning ground deals in the fight after the call (each burn's tick, on each foe standing in it). */
+function burn(armyIdx: number, wave: number, seed: number, lead: number, shapes: boolean): number | null {
+  EIDOLON_SHAPES.on = shapes;
+  const { b, mid } = setUp(armyIdx, wave, seed);
+  for (let i = 0; i < lead && b.phase === 'fight'; i++) stepBattle(b);
+  if (b.phase !== 'fight') return null;
+  armEidolon(b, 'askel', { mid });
+  if (!orderEidolon(b, 'askel', shapes && AIMED ? pageAim(b) : undefined)) return null;
+  stepBattle(b);
+  let dealt = 0;
+  for (let i = 0; i < 80 && b.phase === 'fight'; i++) {
+    // (a burn's tick due in this step strikes every foe on its 3x3)
+    for (const z of b.zones) {
+      if (!z.eid || z.next > b.t + 100 || z.next > z.until) continue;
+      dealt += z.dmg * b.units.filter((f) => f.alive && f.side === 'foe' && Math.abs(f.u - z.u) <= 1 && Math.abs(f.v - z.v) <= 1).length;
+    }
+    stepBattle(b);
+  }
+  return dealt;
+}
+
 function measure(id: string, armyIdx: number, wave: number, seed: number, lead: number, shapes: boolean, t: Tally): void {
   EIDOLON_SHAPES.on = shapes;
   const { b, mid } = setUp(armyIdx, wave, seed);
@@ -63,7 +98,7 @@ function measure(id: string, armyIdx: number, wave: number, seed: number, lead: 
   const foes = b.units.filter((u) => u.side === 'foe' && u.alive);
   const hpBefore = new Map(foes.map((f) => [f.id, f.hp]));
   const pool = foes.reduce((a, f) => a + f.hp, 0);
-  if (!orderEidolon(b, id)) return;
+  if (!orderEidolon(b, id, shapes && AIMED && id === 'askel' ? pageAim(b) : undefined)) return;
   // (the strike and any later hit: a few ticks)
   const evs: BattleEvent[] = [];
   for (let i = 0; i < 3 && b.phase === 'fight'; i++) evs.push(...stepBattle(b));
@@ -113,5 +148,23 @@ for (const id of IDS) {
     pct(m(old, 'won')), pct(m(now, 'won')), pct(m(old, 'heroHp')).padStart(11), pct(m(now, 'heroHp')),
     (m(old, 'ms') / 1000).toFixed(1).padStart(11), (m(now, 'ms') / 1000).toFixed(1).padStart(5),
   ].join(' '));
+}
+// (`--burn`: Askel's rider, the old foes' half against the new scorched cone)
+if (process.argv.includes('--burn')) {
+  let old = 0, now = 0, n = 0;
+  ARMIES.forEach((army, ai) => {
+    const waves = [3, Math.ceil(army.waves.length / 2), army.waves.length];
+    for (const w of waves)
+      for (let s = 1; s <= SEEDS; s++)
+        for (const lead of [0, 40]) {
+          const a = burn(ai, w, s, lead, false);
+          const c = burn(ai, w, s, lead, true);
+          if (a === null || c === null) continue;
+          old += a;
+          now += c;
+          n++;
+        }
+  });
+  console.log(`\nAskel's burn (the rider's 6 s of burning ground), foes' health it took a fight, mean of ${n}: old ${(old / n).toFixed(0)} -> new ${(now / n).toFixed(0)} (ratio ${(now / Math.max(1, old)).toFixed(2)})${AIMED ? ', page-like aims' : ''}`);
 }
 EIDOLON_SHAPES.on = true;

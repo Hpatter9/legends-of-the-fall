@@ -1,10 +1,17 @@
-# EIDOLON-EPIC: the six Eidolons' calls, redone (in progress)
+# EIDOLON-EPIC: the six Eidolons' calls, redone (in progress: Askel, Aurelan and Nivra done)
 
 The owner: each Eidolon's call more interesting and varied, its impacts powerful and epic, but clean: no pile of overlapping effects.
 Each effect should fit the move (smoke where the ground smoulders, cold steam off ice, heat shimmer over flames, dust where a blow or a
 creature lands). The painted art that shows first stays. After it the animated Eidolon comes on screen and performs its attack. The
 creatures' motions are painted strips (ChatGPT, from `docs/notes/eidolon-epic-art-prompts.md`); the attack's effects are rendered in
-Blender. Branch `claude/eidolon-epic`. Batch 1 is Askel and the shared machinery.
+Blender. Branch `claude/eidolon-epic`. Batch 1 is Askel and the shared machinery; batch 2 is Aurelan and Nivra.
+
+**The director's calls after batch 1:**
+- Both sim changes are approved: the next-tick hits, and Askel's aim in the order and the log.
+- Askel's burn lies on his scorched cone, drawn low.
+- A new call drops the old staged show (sigil, pillar, cracks).
+- The worst frame is to be at or under today's by the end.
+- Vaelkhar's painting pass is to be shortened so his call fits 10 s.
 
 ## The strike's shapes (the sim: `src/sim/eidolonShapes.ts`)
 
@@ -14,7 +21,7 @@ from. Behind `EIDOLON_SHAPES` (on); off, the strike is the old one.
 
 | Eidolon | Shape | Numbers (`SHAPE`) |
 | --- | --- | --- |
-| Askel | a cone from where he stands: in it ×1, outside ×0.5 | half-angle 30° |
+| Askel | a cone from where he stands: in it ×1, outside ×0.6 | half-angle 35° |
 | Aurelan | a column on the foe nearest their middle, strongest at its heart | ×1.15 within a tile, then 0.08 less a tile, never under ×0.7 |
 | Nivra | two hits: the wave (×0.45 inside the ring, ×0.3 outside), then on the next tick the shatter (×0.6 inside only); the freeze after the last | ring 5 tiles out each way |
 | Voltara | a cage (a box round the foes' middle, at most 6 tiles a side): inside ×1, outside ×0.55 | |
@@ -31,6 +38,17 @@ from. Behind `EIDOLON_SHAPES` (on); off, the strike is the old one.
 - Tests: `test/eidolon-epic.test.ts` (each shape, the two hits, the holds, the aim's replay, the switch).
   `test/eidolons.test.ts` reads the base shares with the switch off; its Nivra rider check steps one tick more for the shatter.
 
+### Askel's burn on the scorched cone (batch 2)
+
+His rider's burning ground used to cover "the foes' half": the rows nearest the foes' edge, laid edge to edge. Once the foes have marched
+forward, those rows are where the heroes stand. Now it lies on the ground his torrent scorched: the board's tiles in his cone within two
+tiles of a foe (`coneGround`, shared with the page's scorch). Its 3x3 patches never overlap (`burnCentres`).
+
+Laid where the foes stand, it is under them far more often, so each tick burns `RIDER.CONE_BURN` (0.47) of the old. The fight draws
+each patch as one low flame at its middle (`Fx.smoulder`, the `ground-fire` sheet); the call's scorch and smoke carry the rest.
+`--burn --aimed` measures it: the burn takes 66 of the foes' health a fight against 69 before (0.96). The heroes' +15% attack is
+unchanged.
+
 ### Power: before and after (`node tools/eidolon-epic/power.mjs`)
 
 Each fight is set up twice from one seed: the nine armies, four waves each (wave 3, the middle, the mid-boss and the last), six seeds,
@@ -41,15 +59,15 @@ elite lost. "Won" is the fight played out.
 
 | Eidolon | took old → new | ratio | felled | boss | won | hero hp left | fight s |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Askel | 82.3% → 82.2% | 1.00 | 86.6 → 86.6% | 53.4 → 53.1% | 53.0 → 52.7% | 48.0 → 48.0% | 11.6 → 11.6 |
+| Askel (page-like aims, `--aimed`) | 82.3% → 80.6% | 0.98 | 86.6 → 83.8% | 53.4 → 51.3% | 53.0 → 51.8% | 48.0 → 46.8% | 11.6 → 12.0 |
 | Nivra | 82.3 → 82.9 | 1.01 | 86.6 → 86.3 | 53.4 → 55.6 | 51.8 → 53.0 | 47.4 → 48.2 | 12.0 → 12.3 |
 | Aurelan | 82.3 → 83.9 | 1.02 | 86.6 → 79.0 | 53.4 → 58.6 | 51.5 → 52.7 | 47.3 → 47.4 | 12.2 → 11.6 |
 | Voltara | 82.3 → 80.9 | 0.98 | 86.6 → 84.5 | 53.4 → 51.7 | 52.4 → 51.5 | 48.4 → 47.8 | 11.7 → 12.2 |
 | Gorm | 82.3 → 82.7 | 1.00 | 86.6 → 79.7 | 53.4 → 57.2 | 54.5 → 54.2 | 49.7 → 49.1 | 13.2 → 13.9 |
 | Vaelkhar | 82.3 → 82.3 | 1.00 | 86.6 → 86.6 | 53.4 → 53.4 | 51.8 → 52.1 | 47.4 → 47.8 | 12.2 → 11.8 |
 
-The power tool calls without an aim, so Askel's cone is the board-side one. Most foes stand in it, so his numbers barely move. With
-the page's aim the cone is narrower in practice, and his number will be measured again with aims like the page's in batch 2.
+With `--aimed`, Askel is aimed as the page aims him: from the screen's side with more room, three tiles across. That is narrower than
+the board-side cone, so his cone was widened to 35° and the outside share raised to 0.6, which brings him back to 0.98.
 Aurelan and Gorm fell fewer ordinary foes (the edges and the quake leave them low) and hit bosses harder; the health taken and the
 fights won stay level.
 
@@ -113,3 +131,64 @@ within the run-to-run spread seen (450 to 583). A heavier spike, first seen befo
 `npm run typecheck`; `npm test -- eidolon freeze-fix relics-3 vaelkhar-heart horn` (144 pass); `npm run web`;
 `tools/eidolon-epic/shots.mjs` and `strip.py`. Askel's call at 393 × 852 is in `docs/samples/eidolon-epic/askel-393-strip.webp`: no
 page errors, no missing files, no sideways overflow.
+
+## Batch 2: Aurelan and Nivra
+
+**Aurelan, 7.5 s in full** (ms after the painting goes):
+
+| ms | beat |
+| --- | --- |
+| 0 to 900 | walks in calmly from the side of the screen over the foes |
+| 900 to 1750 | crouches and leaps over the field in a long arc; lands on the far side (dust) |
+| 1750 to 2050 | turns to face the foes |
+| 2050 to 2700 | the sun on his brow kindles and blazes |
+| 2700 to 3050 | rears and slams his forefeet down (dust) |
+| 3000 to 3400 | a thread of light falls on the foes' middle and swells into the column; its wave races out over the ground; **the hit** at 3400 (a 120 ms freeze, a shake) |
+| 3800 to 5300 | the screen goes to blinding white (with reduced motion, a soft fade to at most half) and comes back; the lion is gone, and the ground round the column's foot smoulders |
+
+**Nivra, 7.1 s in full:**
+
+| ms | beat |
+| --- | --- |
+| 0 to 1100 | slithers in from the side, waves running through her |
+| 1100 to 1850 | snaps round, coils, and whips her tail down on the foes' middle |
+| 1900 | **the first hit**: the screen shakes; the ice wave races out to the ring |
+| 2150 to 2600 | the ring's jagged walls burst up, five tiles out every way, cold steam off them |
+| 2700 to 3150 | she leaps up off the top of the screen |
+| 3500 to 3750 | she dives straight down onto the ring's middle; **the second hit** at 3750: an eruption of ice, every wall shattering outward from the middle, a harder shake |
+| to 5400 | sheets of ice on the foes' ground, cold steam curling off them |
+
+- **Two hits on the page.** The call's beats are the show's hits (`epicHits`). At a later hit the call lets one tick through
+  (`releasing`), and the sim's `hit` event holds the fight again. The show plays on, unpaused.
+- **Each call's ground.** `EPIC_GROUND` says whose ground decal a call lays: Aurelan's smoulders as Askel's burnt ground does; Nivra's is
+  her own sheets of ice.
+- **The camera** keeps the creature's places in its frame with the foes (`standPoints`). Aurelan lands a quarter of the screen in, so a
+  closer frame does not cut him off.
+
+### The effects (Blender, `epic_parts.py`)
+
+| Sheet | What | Frames | Bytes |
+| --- | --- | --- | --- |
+| `epic-column` (+ glow) | the column of light: a thread falls, swells to full width, burns on (frames 8 to 15 loop); a white core, a body with threads, a soft sheath | 16 of 176 × 512 | 67,170 + 13,210 |
+| `epic-lightwave` (+ glow) | its wave: a thin bright front with dimmer bands trailing, racing out past five tiles | 14 of 480 × 272 | 71,400 + 30,776 |
+| `epic-emblem` (+ glow) | the sun on his brow kindling, its rays turning | 12 of 96 × 96 | 7,484 + 4,156 |
+| `epic-icewave` | Nivra's wave: a frost ring racing out, crystals standing up behind its front | 14 of 480 × 272 | 78,970 |
+| `epic-icewall` | a piece of the ring's wall: jagged spires bursting up and standing (frames 6 to 11 loop) | 12 of 96 × 176 | 13,206 |
+| `epic-iceshatter` | the wall breaking: shards thrown up and out, mist | 12 of 176 × 208 | 12,100 |
+| `epic-iceburst` | the dive's eruption: a cold white core, spires driven up, shards thrown wide | 16 of 288 × 320 | 50,174 |
+| `epic-steam` | cold steam curling up off ice, a loop | 16 of 72 × 160 | 7,108 |
+
+Each sheet now has its own 32-colour palette, so fire, light and ice don't share one. All fourteen sheets together come to **639,864
+bytes** (0.64 MB; batch 2's sheets add about 0.36 MB, and re-finishing Askel's on their own palettes added about 0.07 MB).
+
+### Performance (`measure.mjs`, 4 times throttled, software renderer, 393 × 852; before is `origin/main`)
+
+| | call: mean | 95th | worst | pieces at most |
+| --- | --- | --- | --- | --- |
+| Aurelan before / after | 115 / 103 ms | 183 / 167 | 450 / 500 | 84 / 30 |
+| Nivra before / after | 116 / 106 ms | 167 / 183 | 500 / 467 | 84 / 30 |
+
+In both builds the worst frame falls at about the same moment of the call (8 to 10 s of the throttled wall clock). It is still to
+be named with `--trace`, and to be brought under today's before the end.
+
+Samples: `docs/samples/eidolon-epic/<id>-<393|360|412>-strip.webp`.

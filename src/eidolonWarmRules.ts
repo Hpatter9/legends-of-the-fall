@@ -5,7 +5,7 @@
 // `eidolonCall.ts` (`warm`) carries it out.
 import { RING, STRIKE_FX } from './eidolonFx';
 import { glowUrl, STAGED, stageUrl, type StageSheet } from './eidolonStage';
-import { EPIC_SHEETS, epicGlowUrl, epicUrl, isEpic } from './eidolonEpicRules';
+import { EPIC_GROUND, EPIC_SHEETS, EPIC_USES, epicGlowUrl, epicUrl, isEpic } from './eidolonEpicRules';
 
 /** Where a strike's strip is kept (the shared impact ring is a PNG, the rest WebP). */
 export const fxUrl = (sheet: string): string => (sheet === RING.sheet ? `eidolons/fx/${sheet}.png` : `eidolons/fx/${sheet}.webp`);
@@ -18,7 +18,7 @@ export function pageSheets(id: string): string[] {
   const urls = [look.pillar, look.burst, look.extra, look.after].map((s) => fxUrl(s.sheet));
   urls.push(fxUrl(RING.sheet));
   // (EIDOLON-EPIC: a new call's effect sheets, and their glows)
-  if (isEpic(id)) for (const sh of Object.values(EPIC_SHEETS)) {
+  if (isEpic(id)) for (const sh of (EPIC_USES[id] ?? []).map((n) => EPIC_SHEETS[n])) {
     urls.push(epicUrl(sh));
     if ('lit' in sh && sh.lit) urls.push(epicGlowUrl(sh));
   }
@@ -33,6 +33,11 @@ export function pageSheets(id: string): string[] {
 /** The sheets laid on the board's own ground (the sigil, the cracks and the scorch), which the board's renderer loads. */
 export function groundSheets(id: string): StageSheet[] {
   const st = STAGED[id];
+  // (EIDOLON-EPIC: a new call lays only its ground's scorch, perhaps another's: Aurelan's smoulders as Askel's does)
+  if (isEpic(id)) {
+    const g = STAGED[EPIC_GROUND[id] ?? id];
+    return g ? [g.scorch] : [];
+  }
   return st ? [st.sigil, st.scorch, st.cracks] : [];
 }
 

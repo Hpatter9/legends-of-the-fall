@@ -2,8 +2,7 @@
 
 Run: python3 tools/blender-fx/eidolons/epic_finish.py <parts dir> [<sheets dir>]      (default src/art/eidolons/fx)
 
-As parts_finish.py does for the staged shows: each frame shrunk to the heroes' pixels, cut to a palette of colours shared by the pieces
-(32), its alpha hardened where it is bright, the soft pieces (haze, dust, smoke) keeping a few flat steps of see-through; one row of frames
+As parts_finish.py does for the staged shows: each frame shrunk to the heroes' pixels, cut to a palette of 32 colours of its own sheet, its alpha hardened where it is bright, the soft pieces (haze, dust, smoke) keeping a few flat steps of see-through; one row of frames
 a sheet, lossless WebP (`epic-<part>.webp`). The fire also gets a glow sheet (`-glow`: the light under its brightest parts, a quarter of the
 size, lossy). `src/eidolonEpicRules.ts` holds each sheet's frame size and count, and a test checks them against the files. A contact sheet of
 every frame is written beside the parts.
@@ -22,6 +21,14 @@ PARTS = {
     'shimmer': (96, 176, 'haze'),
     'dust': (176, 104, 'soft'),
     'smoulder': (64, 160, 'soft'),
+    'column': (176, 512, 'light'),
+    'lightwave': (480, 272, 'light'),
+    'emblem': (96, 96, 'light'),
+    'icewave': (480, 272, 'solid'),
+    'icewall': (96, 176, 'solid'),
+    'iceshatter': (176, 208, 'solid'),
+    'iceburst': (288, 320, 'solid'),
+    'steam': (72, 160, 'soft'),
 }
 ONLY = [p for p in os.environ.get('PART', '').split(',') if p]
 LUM = np.array([0.3, 0.59, 0.11], dtype=np.float32)
@@ -45,6 +52,8 @@ def harden(rgb, a, kind):
     steps = np.asarray(Image.fromarray((steps * 255).astype(np.uint8), 'L').filter(ImageFilter.MedianFilter(3)), dtype=np.float32) / 255
     if kind == 'soft':
         return steps
+    if kind == 'solid':
+        return np.where(a >= 0.4, 1.0, steps)
     bright = rgb @ LUM > 0.22
     return np.where(bright, np.where(a >= 0.4, 1.0, 0.0), steps)
 
@@ -54,9 +63,16 @@ for name, (w, h, _) in PARTS.items():
     files = sorted(glob.glob(os.path.join(SRC, name, '[0-9][0-9][0-9].png')))
     if files:
         frames[name] = [shrink(f, w, h) for f in files]
-pool = np.concatenate([rgb[harden(rgb, a, PARTS[n][2]) > 0] for n, fs in frames.items() for rgb, a in fs])
-pool_im = Image.fromarray((pool[: (len(pool) // 256) * 256].reshape(-1, 256, 3) * 255).astype(np.uint8), 'RGB')
-palette = pool_im.quantize(colors=COLOURS, method=Image.MEDIANCUT, kmeans=3)
+
+
+def palette_of(fs, kind):
+    """A sheet's own 32 colours (fire, ice, light and dust each keep theirs), from every frame's kept pixels."""
+    pool = np.concatenate([rgb[harden(rgb, a, kind) > 0] for rgb, a in fs])
+    if len(pool) < 256:
+        pool = np.concatenate([pool, np.zeros((256 - len(pool), 3), dtype=np.float32)])
+    im = Image.fromarray((pool[: (len(pool) // 256) * 256].reshape(-1, 256, 3) * 255).astype(np.uint8), 'RGB')
+    return im.quantize(colors=COLOURS, method=Image.MEDIANCUT, kmeans=3)
+
 
 os.makedirs(OUT, exist_ok=True)
 total = 0
@@ -65,6 +81,7 @@ for name, fs in frames.items():
     if ONLY and name not in ONLY:
         continue
     w, h, kind = PARTS[name]
+    palette = palette_of(fs, kind)
     sheet = Image.new('RGBA', (w * len(fs), h), (0, 0, 0, 0))
     for i, (rgb, a) in enumerate(fs):
         aa = harden(rgb, a, kind)

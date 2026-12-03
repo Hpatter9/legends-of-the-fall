@@ -8,12 +8,13 @@
 
 import type { Battle } from './sim/battle';
 import type { StrikeShape } from './sim/eidolonShapes';
-import { inCone } from './sim/eidolonShapes';
+import { SHAPE } from './sim/eidolonShapes';
+import { coneGround } from './sim/eidolonShapes';
 import { tileAt } from './sim/board';
 import { holdImage, type CallCanvas, type Look } from './callCanvas';
 import { stagePieces, stageScale, type CallEnv } from './callPieces';
-import { scorchFrame, STAGED } from './eidolonStage';
-import { ASKEL, askelGeo, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, type AskelGeo, type EpicSheet, type P } from './eidolonEpicRules';
+import { scorchFrame, STAGED, type StagedLook } from './eidolonStage';
+import { ASKEL, EPIC_GROUND, askelGeo, AURELAN, aurelanGeo, aurelanPose, browOf, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
 import { groundDecal, groundFrames } from './render/groundSheet';
 import { at as tileTop } from './render/iso';
 import type { Fx } from './render/fx';
@@ -25,6 +26,8 @@ import { play } from './render/sound';
 export interface EpicEnv {
   cc: CallCanvas;
   host: HTMLElement;
+  /** The call's own layer, over the whole screen and not framed (the white-out). */
+  layer: HTMLElement;
   env: CallEnv;
   glow: string;
   b: Battle;
@@ -115,15 +118,25 @@ export class EpicRun {
   start(now: number): void {
     this.base = now;
     if (this.id === 'askel') this.askel(now);
+    else if (this.id === 'aurelan') this.aurelan(now);
+    else if (this.id === 'nivra') this.nivra(now);
+  }
+
+  /** The ground's own look (the scorch, the holy burn, the sheets of ice), and how slowly it cools (its frames held this much longer). */
+  private get ground(): StagedLook {
+    return STAGED[EPIC_GROUND[this.id] ?? this.id] ?? STAGED.askel;
+  }
+  private get cool(): number {
+    return this.id === 'askel' ? 0.55 : this.id === 'nivra' ? 0.5 : 0.6;
   }
 
   /** Each frame, with the call's clock (after the call too, while the ground cools): the ground's scorch and its own sounds. */
   step(now: number): void {
     const t = this.t(now);
-    const look = STAGED.askel;
+    const look = this.ground;
     const frames = groundFrames(look.scorch);
     // (the scorch is laid three tiles a frame from the time he rears, unseen until the torrent reaches it)
-    if (this.toLay.length && frames && t >= ASKEL.REAR * this.e.pace) {
+    if (this.toLay.length && frames && t >= (epicTimes(this.id)?.build ?? 0) * this.e.pace) {
       for (const tl of this.toLay.splice(0, 3)) {
         const t0 = tileAt(this.e.b.board, tl.u, tl.v);
         const layer = this.e.fx?.groundAt(tl.u, tl.v);
@@ -139,7 +152,7 @@ export class EpicRun {
       if (c.sp.destroyed) continue;
       // (the scorch smoulders through the show and well into the fight: its hot frames held longer than the staged blow's)
       const age = t - c.at;
-      const i = age < 0 ? -2 : scorchFrame(look, age * 0.55, this.e.reduced);
+      const i = age < 0 ? -2 : scorchFrame(look, age * this.cool, this.e.reduced);
       if (i === -1) {
         c.sp.destroy();
         continue;
@@ -149,7 +162,8 @@ export class EpicRun {
       if (i >= 0 && frames) c.sp.texture = frames[i];
     }
     this.sounds(t);
-    if (!live && t > ASKEL.END * this.e.pace + 500) this.done = true;
+    this.white(t);
+    if (!live && t > (epicTimes(this.id)?.ms ?? ASKEL.END) * this.e.pace + 500) this.done = true;
   }
 
   /** The beats' sounds (each once). */
@@ -162,6 +176,24 @@ export class EpicRun {
         play(cue);
       }
     };
+    if (this.id === 'aurelan') {
+      at('leap', AURELAN.LIFT, 'windGust');
+      at('land', AURELAN.LAND, 'deathThud');
+      at('emblem', AURELAN.EMBLEM + 100, 'holyChime');
+      at('slam', AURELAN.SLAM, 'earthRumble');
+      at('column', AURELAN.COLUMN, 'ultSlash');
+      at('hit', AURELAN.HIT, 'ultImpact');
+      return;
+    }
+    if (this.id === 'nivra') {
+      at('slither', NIVRA.SLITHER + 200, 'windGust');
+      at('slap', NIVRA.SLAP, 'frostCrack');
+      at('walls', NIVRA.WALLS, 'frostCrack');
+      at('leap', NIVRA.LEAP + 100, 'windGust');
+      at('dive', NIVRA.DIVE, 'ultSlash');
+      at('shatter', NIVRA.HIT2, 'frostShatter');
+      return;
+    }
     if (this.id !== 'askel') return;
     at('dash', ASKEL.SPRINT, 'dash');
     at('rear', ASKEL.REAR + 200, 'crackle');
@@ -170,17 +202,229 @@ export class EpicRun {
     at('away', ASKEL.AWAY + 200, 'dash');
   }
 
-  /** A hit of the strike has landed (the call's beat). */
+  /** A hit of the strike has landed (the call's beat): the shake, on the big impacts only. */
   hit(i: number): void {
-    if (i !== 0) return;
-    if (this.e.shake && !this.e.reduced) this.e.fx?.rumble(0.6);
+    if (!this.e.shake || this.e.reduced) return;
+    const amp = this.id === 'nivra' ? (i === 0 ? 0.65 : 0.85) : this.id === 'aurelan' ? 0.7 : 0.6;
+    this.e.fx?.rumble(amp);
+  }
+
+  /** The white-out (Aurelan's): a sheet of white over the whole screen, up, held and back. */
+  private whiteEl: HTMLElement | null = null;
+  private white(t: number): void {
+    if (this.id !== 'aurelan') return;
+    const a = whiteOut(t, this.e.pace, this.e.reduced);
+    if (!this.whiteEl && a > 0) {
+      const w = document.createElement('i');
+      w.className = 'ecWhite';
+      this.e.layer.append(w);
+      this.whiteEl = w;
+    }
+    if (this.whiteEl) this.whiteEl.style.opacity = a.toFixed(3);
   }
 
   /** Take everything off the board. */
   drop(): void {
+    this.whiteEl?.remove();
+    this.whiteEl = null;
     for (const c of this.scorch) if (!c.sp.destroyed) c.sp.destroy();
     this.scorch = [];
     this.done = true;
+  }
+
+  /** Play an effect sheet at a point from `at` ms into the show (already paced): once, or on from `loopFrom` (its frames from there on
+   *  looping) until `until`, fading over 300 ms; with its glow under it (a lit sheet). Reduced motion: it holds one frame, fading in
+   *  and out. A piece waits unseen until its time (one that answered null would be taken away). */
+  private sheetAt(s: EpicSheet, x: number, y: number, w: number, at: number, o: { until?: number; loopFrom?: number; ms?: number; flip?: boolean; alpha?: number; hold?: number; rot?: number; sy?: number } = {}): void {
+    const ms = (o.ms ?? s.ms) * this.e.pace;
+    const fd = ms / s.n;
+    const max = o.alpha ?? 1;
+    const pose = (n: number) => {
+      const t = this.t(n) - at;
+      if (t < 0) return { x, y, alpha: 0, col: 0 };
+      const end = o.until !== undefined ? o.until - at : ms;
+      if (t >= end + (o.until !== undefined ? 300 : 0)) return null;
+      const out = this.e.env.out();
+      const fadeOut = out === null ? 1 : Math.max(0, 1 - (n - out) / 500);
+      if (fadeOut <= 0) return null;
+      const fade = o.until !== undefined && t > end ? 1 - (t - end) / 300 : 1;
+      let col: number;
+      if (this.e.reduced) col = o.hold ?? Math.floor(s.n / 2);
+      else if (o.loopFrom !== undefined && t >= o.loopFrom * fd) col = o.loopFrom + (Math.floor((t - o.loopFrom * fd) / fd) % (s.n - o.loopFrom));
+      else if (s.loop && o.until !== undefined) col = Math.floor(t / fd) % s.n;
+      else col = Math.min(s.n - 1, Math.floor(t / fd));
+      const ra = this.e.reduced ? Math.min(1, t / 250) : 1;
+      return { x, y, alpha: max * fade * fadeOut * ra, col, flip: o.flip, ...(o.rot ? { rot: o.rot } : {}), ...(o.sy ? { scale: 1, sx: 1 / o.sy } : {}) };
+    };
+    const pieces = [{ look: look(s, w), pose }];
+    if (s.lit) pieces.unshift({ look: look(s, w, true), pose });
+    this.e.cc.add(this.e.host, ...pieces);
+  }
+
+  /** A creature (its painting, brought down to size) and its shadow, posed by `poseOf`; its painting faces right unless `facesLeft`. */
+  private creature(size: number, poseOf: (t: number) => CreaturePose | null, facesLeft: boolean, shadowed = true): void {
+    const e = this.e;
+    const poseAt = (n: number) => poseOf(this.t(n));
+    if (shadowed)
+      e.cc.add(e.host, {
+        look: { src: shadowUrl(), cols: 1, w: Math.round(size * 0.9), h: Math.round(size * 0.28), ox: 0.5, oy: 0.5 },
+        pose: (n) => {
+          const p = poseAt(n);
+          if (!p) return this.t(n) < 0 ? { x: 0, y: 0, alpha: 0, col: 0 } : null;
+          return { x: p.x, y: p.y + 2, alpha: p.alpha * Math.max(0, 1 - p.lift / (size * 0.9)), col: 0, sx: p.squash };
+        },
+      });
+    e.cc.add(e.host, {
+      look: { src: scaledFigure(e.figure, size), cols: 1, w: size, h: size, ox: 0.5, oy: 0.95 },
+      pose: (n) => {
+        const p = poseAt(n);
+        if (!p) return this.t(n) < 0 ? { x: 0, y: 0, alpha: 0, col: 0 } : null;
+        const flip = facesLeft ? p.face === 1 : p.face === -1;
+        return { x: p.x + p.shake, y: p.y - p.lift, alpha: p.alpha, col: 0, flip, rot: (p.face * p.rot * Math.PI) / 180, sx: p.squash };
+      },
+    });
+  }
+
+  /** Lay the ground's own decal (scorch, holy burn, ice) on these tiles, each from its time (already paced), a few a frame. */
+  private layGround(tiles: { u: number; v: number; at: number }[]): void {
+    if (groundFrames(this.ground.scorch)) this.toLay.push(...tiles);
+  }
+
+  /* ------------------------------------------------------------------ Aurelan */
+
+  private aurelan(now: number): void {
+    const { e, shape } = this;
+    const W = innerWidth;
+    const H = innerHeight;
+    const k = e.pace;
+    const A = AURELAN;
+    const c = shape.centre ?? shape.mid;
+    const centre = e.page(c.u, c.v);
+    if (!centre) return;
+    const g = aurelanGeo(centre, W, H);
+    const sc = stageScale(e.k);
+    const poseOf = (t: number) => {
+      const p = aurelanPose(g, t, k);
+      if (p && e.reduced) return { ...p, x: g.land.x, y: g.land.y, lift: 0, rot: 0, squash: 1, shake: 0, alpha: Math.max(0, Math.min(1, t / 300, (A.FULL * k - t) / 300)) };
+      return p;
+    };
+    this.creature(g.size, poseOf, false);
+    void now;
+    // (dust as he lands, and as his forefeet strike)
+    if (!e.reduced) {
+      this.sheetAt(EPIC_SHEETS.dust, g.land.x, g.land.y, EPIC_SHEETS.dust.fw * sc * 1.1, A.LAND * k);
+      this.sheetAt(EPIC_SHEETS.dust, g.land.x + (centre.x > g.land.x ? 1 : -1) * g.size * 0.25, g.land.y, EPIC_SHEETS.dust.fw * sc * 0.9, A.SLAM * k);
+    }
+    // (the sun on his brow: kindling at his head as he lifts it, blazing through the rear and the slam)
+    const em = EPIC_SHEETS.emblem;
+    const browPose = (n: number) => {
+      const t = this.t(n);
+      if (t < A.EMBLEM * k) return { x: 0, y: 0, alpha: 0, col: 0 };
+      if (t > A.FULL * k) return null;
+      const p = aurelanPose(g, t, k);
+      if (!p) return null;
+      const b = e.reduced ? browOf(g, { ...p, x: g.land.x, y: g.land.y, lift: 0 }) : browOf(g, p);
+      const tt = t - A.EMBLEM * k;
+      const fd = (em.ms * k) / em.n;
+      const col = e.reduced ? em.n - 1 : tt < em.ms * k ? Math.floor(tt / fd) : 7 + (Math.floor(tt / fd) % 5);
+      return { x: b.x, y: b.y, alpha: p.alpha, col: Math.min(em.n - 1, col) };
+    };
+    e.cc.add(e.host, { look: look(em, em.fw * sc * 0.9, true), pose: browPose }, { look: look(em, em.fw * sc * 0.9), pose: browPose });
+    // (the column: a thread of light falls on the foes' middle, swells, and burns on into the white-out)
+    const col = EPIC_SHEETS.column;
+    this.sheetAt(col, centre.x, centre.y + 4, col.fw * sc * 1.15, A.COLUMN * k, { loopFrom: 8, until: A.BACK * k, hold: 10 });
+    // (its wave racing out over the ground: the foes it reaches take the hit, the nearer the harder)
+    const wv = EPIC_SHEETS.lightwave;
+    this.sheetAt(wv, centre.x, centre.y, wv.fw * sc, A.WAVE * k, { hold: 6 });
+    // (the ground round the column's foot left smouldering: the holy burn on the tiles within two of it, and smoke curling off a few)
+    const tiles: { u: number; v: number; at: number }[] = [];
+    for (let dv = -2; dv <= 2; dv++)
+      for (let du = -2; du <= 2; du++) {
+        const u = Math.round(c.u) + du;
+        const v = Math.round(c.v) + dv;
+        if (Math.hypot(du, dv) > 1.5 || !tileAt(e.b.board, u, v)) continue;
+        tiles.push({ u, v, at: (A.WAVE + Math.hypot(du, dv) * 90) * k });
+      }
+    this.layGround(tiles);
+    if (!e.reduced) {
+      const sm = EPIC_SHEETS.smoulder;
+      tiles.filter((_, i) => i % 3 === 0).slice(0, e.saver ? 3 : 6).forEach((tl, i) => {
+        const p = e.page(tl.u, tl.v);
+        if (p) this.sheetAt(sm, p.x, p.y + 4, sm.fw * sc * 1.1, (A.BACK + i * 80) * k, { until: (A.END + 1500) * k, flip: i % 2 === 1, alpha: 0.85 });
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------ Nivra */
+
+  private nivra(now: number): void {
+    const { e, shape } = this;
+    const W = innerWidth;
+    const H = innerHeight;
+    const k = e.pace;
+    const N = NIVRA;
+    void now;
+    const c = shape.centre ?? shape.mid;
+    const centre = e.page(c.u, c.v);
+    if (!centre) return;
+    const g = nivraGeo(centre, W, H);
+    const sc = stageScale(e.k);
+    const poseOf = (t: number) => {
+      const p = nivraPose(g, t, k);
+      if (p && e.reduced) {
+        const end = N.LEAP * k;
+        return t >= end ? null : { ...p, x: g.stand.x, y: g.stand.y, lift: 0, rot: 0, squash: 1, shake: 0, alpha: Math.max(0, Math.min(1, t / 300, (end - t) / 300)) };
+      }
+      return p;
+    };
+    this.creature(g.size, poseOf, false);
+    // (the slap: a splash of dust and frost where the tail strikes; the ice wave racing out to the ring)
+    const wv = EPIC_SHEETS.icewave;
+    if (!e.reduced) this.sheetAt(EPIC_SHEETS.dust, centre.x, centre.y, EPIC_SHEETS.dust.fw * sc, N.SLAP * k);
+    this.sheetAt(wv, centre.x, centre.y, wv.fw * sc * ((shape.ring ?? SHAPE.RING) / 5.6), N.SLAP * k, { hold: 10 });
+    // (the ring's jagged walls: rising round it behind the wave, standing, then shattering as she dives through; cold steam off them)
+    const R = shape.ring ?? SHAPE.RING;
+    const cu = Math.round(c.u), cvv = Math.round(c.v);
+    const ring: { p: P; a: number }[] = [];
+    for (let dv = -R; dv <= R; dv++)
+      for (let du = -R; du <= R; du++) {
+        if (Math.max(Math.abs(du), Math.abs(dv)) !== R) continue;
+        const p = e.page(cu + du, cvv + dv);
+        if (!p || p.x < -40 || p.x > W + 40 || p.y < -40 || p.y > H + 40) continue;
+        ring.push({ p, a: Math.atan2(p.y - centre.y, p.x - centre.x) });
+      }
+    ring.sort((x, y) => x.a - y.a);
+    const budget = e.saver ? 6 : 10;
+    const walls = ring.filter((_, i) => i % Math.max(1, Math.ceil(ring.length / budget)) === 0).sort((x, y) => x.p.y - y.p.y);
+    const wall = EPIC_SHEETS.icewall;
+    const shatter = EPIC_SHEETS.iceshatter;
+    walls.forEach((wl, i) => {
+      const d = Math.hypot(wl.p.x - centre.x, wl.p.y - centre.y) / Math.max(W, 1);
+      const rise = (N.WALLS + d * 220) * k;
+      const brk = (N.HIT2 + d * 160) * k;
+      this.sheetAt(wall, wl.p.x, wl.p.y, wall.fw * sc * (0.62 + (i % 3) * 0.08), rise, { until: brk, loopFrom: 6, flip: i % 2 === 1, hold: 7 });
+      if (!e.reduced) this.sheetAt(shatter, wl.p.x, wl.p.y, shatter.fw * sc * 0.65, brk, { flip: i % 2 === 0 });
+      if (!e.reduced && i % 3 === 0) this.sheetAt(EPIC_SHEETS.steam, wl.p.x, wl.p.y - 6, EPIC_SHEETS.steam.fw * sc, rise + 300 * k, { until: brk, alpha: 0.8 });
+    });
+    // (the dive's eruption at the middle: the shatter)
+    const burst = EPIC_SHEETS.iceburst;
+    this.sheetAt(burst, centre.x, centre.y + 6, burst.fw * sc * 1.15, (N.HIT2 - 30) * k, { hold: 5 });
+    // (the ground inside the ring frosted over under the foes, steam curling off it afterwards)
+    const foes = e.b.units.filter((x) => x.side === 'foe' && x.alive);
+    const tiles: { u: number; v: number; at: number }[] = [];
+    for (let v = 0; v < e.b.board.d; v++)
+      for (let u = 0; u < e.b.board.w; u++) {
+        if (!tileAt(e.b.board, u, v) || Math.max(Math.abs(u - cu), Math.abs(v - cvv)) > R) continue;
+        if (!foes.some((f) => Math.max(Math.abs(f.u - u), Math.abs(f.v - v)) <= 1)) continue;
+        tiles.push({ u, v, at: (N.SLAP + Math.max(Math.abs(u - cu), Math.abs(v - cvv)) * 60) * k });
+      }
+    this.layGround(tiles);
+    if (!e.reduced) {
+      tiles.filter((_, i) => i % 3 === 1).slice(0, e.saver ? 3 : 7).forEach((tl, i) => {
+        const p = e.page(tl.u, tl.v);
+        if (p) this.sheetAt(EPIC_SHEETS.steam, p.x, p.y + 4, EPIC_SHEETS.steam.fw * sc * 1.1, (N.HIT2 + 250 + i * 90) * k, { until: (N.END + 1500) * k, flip: i % 2 === 1, alpha: 0.85 });
+      });
+    }
   }
 
   /* ------------------------------------------------------------------ Askel */
@@ -328,17 +572,11 @@ export class EpicRun {
     });
   }
 
-  /** The board's tiles in the sim's cone (Askel's) that the torrent scorches: those among the foes (within two tiles of one), never the
-   *  far reach of the cone over the heroes' ground. */
+  /** The ground the torrent scorches: the sim's own (`coneGround`), where his burn is laid. */
   private coneTiles(): { u: number; v: number }[] {
     const { shape, e } = this;
     if (!shape.apex || shape.dir === undefined) return [];
-    const foes = e.b.units.filter((x) => x.side === 'foe' && x.alive);
-    const near = (u: number, v: number) => foes.some((f) => Math.max(Math.abs(f.u - u), Math.abs(f.v - v)) <= 2);
-    const out: { u: number; v: number }[] = [];
-    for (let v = 0; v < e.b.board.d; v++)
-      for (let u = 0; u < e.b.board.w; u++) if (tileAt(e.b.board, u, v) && near(u, v) && inCone(shape.apex, shape.dir, shape.half ?? 30, { u, v })) out.push({ u, v });
-    return out;
+    return coneGround(e.b, shape.apex, shape.dir, shape.half ?? 30, e.b.units.filter((x) => x.side === 'foe' && x.alive));
   }
 
   /** Where the creature stands, for the camera (page px, unframed). */

@@ -21,6 +21,7 @@
 // Pure rules: no Pixi, no DOM, no randomness.
 
 import type { Battle, Unit } from './battle';
+import { tileAt } from './board';
 
 /** The switch: on in the game. Off, the strike is the old one (every foe, one share, one hit), for the tools to measure against. */
 export const EIDOLON_SHAPES = { on: true };
@@ -28,8 +29,8 @@ export const EIDOLON_SHAPES = { on: true };
 /** The shapes' numbers. */
 export const SHAPE = {
   /** Askel: the cone's half-angle (degrees) and what a foe outside it takes. */
-  CONE_HALF: 30,
-  CONE_OUT: 0.5,
+  CONE_HALF: 35,
+  CONE_OUT: 0.6,
   /** Aurelan: the column's heart (tiles) and what it strikes there, how fast it falls off a tile further out, never below `COLUMN_MIN`. */
   COLUMN_HEART: 1,
   COLUMN_CORE: 1.15,
@@ -135,6 +136,27 @@ export function inCone(apex: Pt, dir: number, halfDeg: number, p: Pt): boolean {
   let d = Math.abs(a - dir) % (Math.PI * 2);
   if (d > Math.PI) d = Math.PI * 2 - d;
   return d <= (halfDeg * Math.PI) / 180 + 1e-9;
+}
+
+/** The ground Askel's torrent scorches: the board's tiles in his cone within two tiles of a foe struck (never the cone's far reach over
+ *  the heroes' ground), nearest him first. The page lays the scorch there and the sim his burn. */
+export function coneGround(b: Battle, apex: Pt, dir: number, half: number, foes: readonly Pt[]): { u: number; v: number }[] {
+  const out: { u: number; v: number }[] = [];
+  for (let v = 0; v < b.board.d; v++)
+    for (let u = 0; u < b.board.w; u++) {
+      if (!tileAt(b.board, u, v)) continue;
+      if (!foes.some((f) => Math.max(Math.abs(f.u - u), Math.abs(f.v - v)) <= 2)) continue;
+      if (inCone(apex, dir, half, { u, v })) out.push({ u, v });
+    }
+  return out.sort((p, q) => dist(p, apex) - dist(q, apex) || p.v - q.v || p.u - q.u);
+}
+
+/** Where the burn's 3x3 patches are centred on the scorched ground: nearest him first, each where it overlaps none laid before (as the
+ *  old burn's patches lay edge to edge: a foe stands in one at a time). */
+export function burnCentres(tiles: readonly { u: number; v: number }[]): { u: number; v: number }[] {
+  const out: { u: number; v: number }[] = [];
+  for (const t of tiles) if (!out.some((c) => Math.abs(c.u - t.u) <= 2 && Math.abs(c.v - t.v) <= 2)) out.push(t);
+  return out;
 }
 
 /** Where Askel blasts from: just off the left or the right side of the field (u), on the foes' middle row; the side whose cone holds

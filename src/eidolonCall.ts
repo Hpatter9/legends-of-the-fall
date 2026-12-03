@@ -68,7 +68,7 @@ import { GroundSheet, groundDecal, groundFrames, loadGroundSheet, type GroundTil
 import { BLOW, BLOW_FEEL, cracksFrame, DETONATIONS, SMOKE_SPOTS, pillarAt, pillarMs, riseIn, risePass, scorchFrame, sigilEnd, sigilFrame, sigilSpot, stageBudget, STAGED, wavePlan, WAVE_MS, type StagedLook, type StageTile, type WaveTile } from './eidolonStage';
 import { play, duck } from './render/sound';
 import { EpicRun, warmFigure } from './eidolonEpic';
-import { EPIC_SHORT, epicMoment, isEpic } from './eidolonEpicRules';
+import { EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints } from './eidolonEpicRules';
 import { foeMiddle, keptAim, strikeShape, type EidolonAim } from './sim/eidolonShapes';
 import { settings, saverOn } from './settings';
 
@@ -508,6 +508,8 @@ export class EidolonCall {
   noteEvents(b: Battle, events: readonly BattleEvent[]): boolean {
     const p = this.p;
     if (!p) return false;
+    // (EIDOLON-EPIC: a later hit of the strike has come: the fight is held again)
+    if (p.struckDone && events.some((e) => e.kind === 'eidolon' && e.phase === 'hit')) p.releasing = false;
     if (events.some((e) => e.kind === 'eidolon' && e.phase === 'call')) {
       p.struck = events.flatMap((e) => (e.kind === 'hit' && e.eidolon ? [e.to] : []));
       p.releasing = false;
@@ -588,7 +590,8 @@ export class EidolonCall {
     this.glowHex = look.glow;
     // (EIDOLON-BLENDER: a staged Eidolon's sigil lies where its painting comes on, and the painting leaps out of the pillar there)
     this.dropStage();
-    const stage = this.stageFor(e, m, ground);
+    // (EIDOLON-EPIC: a new call has none of the old staged show: no sigil, no pillar; its painting crosses as the pass alone)
+    const stage = isEpic(e.id) ? null : this.stageFor(e, m, ground);
     if (stage?.spot) spec = risePass(spec, stage.spot.x / W, stage.spot.y / H, ground);
     this.stageRun = stage;
     L.classList.toggle('staged', !!stage);
@@ -662,12 +665,14 @@ export class EidolonCall {
       mon: null, monEl: null, breathEl: null, monAim: null, monFrom: null, monStand: null, buildT: m.SPRITE, stage,
       epic: null, epicPace: full ? 1 : EPIC_SHORT,
     };
+    // (EIDOLON-EPIC: a new call's beats are its hits: one tick let through for each)
+    if (isEpic(e.id)) this.p.beats = epicHits(e.id, m, !full);
     // (EIDOLON-EPIC: the new call's creature performs the attack itself: no sprite, no runs; the show begins as the painting goes)
     this.dropEpic();
     if (isEpic(e.id) && this.b) {
       const b = this.b;
       this.p.epic = new EpicRun(e.id, strikeShape(b, e.id, this.aim), {
-        cc: this.cc, host: this.board, env: this.env, glow: look.glow, b, fx: this.opts.fx, page: (u, v) => this.pageOf(u, v), k: this.boardK(),
+        cc: this.cc, host: this.board, layer: L, env: this.env, glow: look.glow, b, fx: this.opts.fx, page: (u, v) => this.pageOf(u, v), k: this.boardK(),
         figure: figureUrl(e.id), reduced: this.reduced, saver: saverOn(), shake: settings().shake, pace: this.p.epicPace,
       });
     }
@@ -801,6 +806,11 @@ export class EidolonCall {
       if (this.epicRun !== p.epic && p.t >= p.m.EXIT) {
         this.epicRun = p.epic;
         p.epic.start(this.pieceClock);
+        // (the pass's trail is the painting's: it goes with it, so the show starts on a clean field)
+        for (const k of p.marks) {
+          for (const x of k.els) x.classList.remove('on', 'lit');
+          k.sp.set(false, false, this.pieceClock);
+        }
       }
       if (this.epicRun === p.epic) p.epic.step(this.pieceClock);
     }
@@ -1624,6 +1634,8 @@ export class EidolonCall {
    *  on the big impacts), a soft flash of the element (none with reduced motion). */
   private epicBeat(p: Playing, i: number): void {
     p.epic?.hit(i);
+    // (a later hit: the page lets one tick through for it, the show playing on; the hit's events hold the fight again)
+    if (i > 0 && p.struckDone && this.b?.eidolon?.next?.length) p.releasing = true;
     if (i === 0) {
       this.opts.fx?.hitStop(p.m.HIT_STOP);
       if (!this.reduced && settings().shake) p.stopLeft = p.m.HIT_STOP;
@@ -1785,6 +1797,13 @@ export class EidolonCall {
     const shape = b ? strikeShape(b, p.e.id, this.aim) : null;
     const apex = shape?.apex && this.pageOf(shape.apex.u, shape.apex.v);
     if (apex) pts.push({ x: Math.max(innerWidth * 0.1, Math.min(innerWidth * 0.9, apex.x)), y: apex.y });
+    // (and where the creature stands: Aurelan's take-off and landing, Nivra's coil; its head too, a figure's height up)
+    const c = shape && (shape.centre ?? shape.mid);
+    const at = c && this.pageOf(c.u, c.v);
+    if (at) {
+      const st = standPoints(p.e.id, at, innerWidth, innerHeight);
+      for (const q of st.pts) pts.push(q, { x: q.x, y: q.y - st.size * 0.8 });
+    }
     if (!pts.length) return this.strikeFrame(true);
     const xs = pts.map((q) => q.x);
     const ys = pts.map((q) => q.y);

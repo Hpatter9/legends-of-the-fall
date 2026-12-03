@@ -362,7 +362,7 @@ export type BattleEvent =
   | { kind: 'lineMet'; how: 'met' | 'charge' }
   | { kind: 'area'; by: number; id: 'volley' | 'meteor'; u: number; v: number; ms: number; r?: number }
   | { kind: 'arc'; from: number; to: number; ail?: 'shock' }
-  | { kind: 'zone'; u: number; v: number; ms: number; what?: 'spikes' }
+  | { kind: 'zone'; u: number; v: number; ms: number; what?: 'spikes' | 'smoulder' }
   | { kind: 'trap'; u: number; v: number; ms: number }
   | { kind: 'dodge'; to: number }
   /** A powder barrel goes off at this tile (the barrel is gone after). */
