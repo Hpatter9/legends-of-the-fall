@@ -14,7 +14,7 @@ import { tileAt } from './sim/board';
 import { holdImage, type CallCanvas, type Look } from './callCanvas';
 import { stagePieces, stageScale, type CallEnv } from './callPieces';
 import { scorchFrame, STAGED, type StagedLook } from './eidolonStage';
-import { vaelkharFrame, chainReach, dragOf, hookChains, tearFrame, TEAR, CRUMBLE_MS, gormSpot, crackle, foeArcs, pylonPairs, PYLON_DROP, ringTiles, HOWL_FALL, HOWL_RISE, HOWL_THROAT, INHALE_HOLD, INHALE_TOP, swellOf, HOWL_MOUTH, ASKEL_REAR, ASKEL_BLAST, ASKEL_MOUTH, stripBox, stripPoint, MOTIONS, motionAt, motionUrl, type MotionStrip, ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, browOf, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
+import { aurelanEyes, eyeBurn, vaelkharFrame, chainReach, dragOf, hookChains, tearFrame, TEAR, CRUMBLE_MS, gormSpot, crackle, foeArcs, pylonPairs, PYLON_DROP, ringTiles, HOWL_FALL, HOWL_RISE, INHALE_HOLD, INHALE_TOP, swellOf, HOWL_MOUTH, ASKEL_HOWL, ASKEL_INHALE, INHALE_MOUTH, INHALE_THROAT, ASKEL_BLAST, ASKEL_MOUTH, stripBox, stripPoint, MOTIONS, motionAt, motionUrl, type MotionStrip, ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
 import { groundDecal, groundFrames } from './render/groundSheet';
 import { at as tileTop } from './render/iso';
 import type { Fx } from './render/fx';
@@ -176,6 +176,32 @@ function paintDark(c: HTMLCanvasElement, holes: readonly P[], r: number, m: { z:
     g.ellipse(x, y, rr, rr * 1.15, 0, 0, Math.PI * 2);
     g.fill();
   }
+}
+
+/** EIDOLON-EPIC 4: a burning eye's flare: a hot white point in a gold halo, with a thin cross of light (made once). */
+let FLARE: string | null = null;
+function flareSheet(): string {
+  if (FLARE) return FLARE;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d')!;
+  const gr = g.createRadialGradient(32, 32, 0.5, 32, 32, 20);
+  gr.addColorStop(0, 'rgba(255,255,245,1)');
+  gr.addColorStop(0.2, 'rgba(255,240,170,0.95)');
+  gr.addColorStop(0.55, 'rgba(255,190,60,0.4)');
+  gr.addColorStop(1, 'rgba(255,170,40,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 64, 64);
+  for (const [w, h] of [[30, 1.6], [1.6, 18]] as const) {
+    const ln = g.createRadialGradient(32, 32, 0, 32, 32, Math.max(w, h));
+    ln.addColorStop(0, 'rgba(255,250,220,0.95)');
+    ln.addColorStop(1, 'rgba(255,220,120,0)');
+    g.fillStyle = ln;
+    g.fillRect(32 - w, 32 - h, w * 2, h * 2);
+  }
+  FLARE = c.toDataURL('image/png');
+  holdImage(FLARE);
+  return FLARE;
 }
 
 /** EIDOLON-EPIC 3: Askel's throat glow as he draws breath: a hot core in an orange halo (made once). */
@@ -1075,21 +1101,50 @@ export class EpicRun {
       this.sheetAt(EPIC_SHEETS.dust, g.land.x, g.land.y, EPIC_SHEETS.dust.fw * sc * 1.1, A.LAND * k);
       this.sheetAt(EPIC_SHEETS.dust, g.land.x + (centre.x > g.land.x ? 1 : -1) * g.size * 0.25, g.land.y, EPIC_SHEETS.dust.fw * sc * 0.9, A.SLAM * k);
     }
-    // (the sun on his brow: kindling at his head as he lifts it, blazing through the rear and the slam)
-    const em = EPIC_SHEETS.emblem;
-    const browPose = (n: number) => {
+    // (EIDOLON-EPIC 4, the owner's notes: no light over his face. The charge is his eyes burning: two bright points with a gold-white
+    //  flare, short flames streaming back from each, building through the charge and blazing at the slam; on his eyes frame by frame,
+    //  mirrored with him)
+    const foesRight = centre.x >= g.land.x;
+    const eyesAt = (n: number): P[] | null => {
       const t = this.t(n);
-      if (t < A.EMBLEM * k) return { x: 0, y: 0, alpha: 0, col: 0 };
-      if (t > A.FULL * k) return null;
-      const p = aurelanPose(g, t, k);
-      if (!p) return null;
-      const b = e.reduced ? browOf(g, { ...p, x: g.land.x, y: g.land.y, lift: 0 }) : browOf(g, p);
-      const tt = t - A.EMBLEM * k;
-      const fd = (em.ms * k) / em.n;
-      const col = e.reduced ? em.n - 1 : tt < em.ms * k ? Math.floor(tt / fd) : 7 + (Math.floor(tt / fd) % 5);
-      return { x: b.x, y: b.y, alpha: p.alpha, col: Math.min(em.n - 1, col) };
+      const p = poseOf(t);
+      const m = motionAt('aurelan', t, k);
+      if (!p || !m) return null;
+      const im = holdImage(motionUrl(m.seg.strip));
+      if (!im.complete || !im.naturalWidth) return null;
+      const ey = aurelanEyes(m.seg.strip.name, m.frame);
+      if (!ey) return null;
+      return ey.map((pt) => stripPoint('aurelan', m.seg.strip, g.size, pt, { x: p.x + p.shake, y: p.y }, foesRight));
     };
-    e.cc.add(e.host, { look: look(em, em.fw * sc * 0.9, true), pose: browPose }, { look: look(em, em.fw * sc * 0.9), pose: browPose });
+    const flare = flareSheet();
+    const wisp = EPIC_SHEETS.flamejet;
+    for (const j of [0, 1]) {
+      // (a short tongue of flame streaming back from the eye, away from his face; a gold-white flare on it)
+      const wl = (n: number) => {
+        const t = this.t(n);
+        if (t < A.EMBLEM * k) return { x: 0, y: 0, alpha: 0, col: 0 };
+        if (t > A.FULL * k) return null;
+        const at = eyesAt(n);
+        const b = eyeBurn(t, k);
+        if (!at || e.reduced) return { x: 0, y: 0, alpha: 0, col: 0 };
+        // (back and a little up, the way his mane streams; longer as it blazes)
+        return { x: at[j].x, y: at[j].y, alpha: Math.min(1, b), col: frameOf(wisp, t + j * 200), rot: foesRight ? Math.PI + 0.35 : -0.35, sx: 0.5 + 0.5 * Math.min(1.5, b) };
+      };
+      e.cc.add(e.host, { look: look(wisp, g.size * 0.42, true), pose: wl }, { look: look(wisp, g.size * 0.42), pose: wl });
+      e.cc.add(e.host, {
+        look: { src: flare, cols: 1, w: g.size * 0.5, h: g.size * 0.5, ox: 0.5, oy: 0.5 },
+        pose: (n) => {
+          const t = this.t(n);
+          if (t < A.EMBLEM * k) return { x: 0, y: 0, alpha: 0, col: 0 };
+          if (t > A.FULL * k) return null;
+          const at = eyesAt(n);
+          const b = eyeBurn(t, k);
+          if (!at) return { x: 0, y: 0, alpha: 0, col: 0 };
+          const flick = e.reduced ? 1 : 0.9 + 0.1 * Math.sin(t / 37 + j * 2);
+          return { x: at[j].x, y: at[j].y, alpha: Math.min(1, b * 1.2), col: 0, scale: (0.35 + 0.65 * b) * flick };
+        },
+      });
+    }
     // (the column: a thread of light falls on the foes' middle, swells, and burns on into the white-out)
     const col = EPIC_SHEETS.column;
     // (EIDOLON-EPIC 3: it comes down and spreads at half the old pace, and burns on longer before the white)
@@ -1246,14 +1301,15 @@ export class EpicRun {
     }
     // (EIDOLON-EPIC 3, the owner's notes: the in-breath: embers and wisps of fire drawn spiralling into his mouth as he rears up and back,
     //  a glow building in his throat and jaws, heat shimmer round his head; still at the top; then he snaps forward as the torrent fires)
-    const muzzle = stripPoint('askel', ASKEL_REAR, g.size, HOWL_MOUTH, g.stand, foesRight);
-    const throat = stripPoint('askel', ASKEL_REAR, g.size, HOWL_THROAT, g.stand, foesRight);
+    const muzzle = stripPoint('askel', ASKEL_HOWL, g.size, HOWL_MOUTH, g.stand, foesRight);
+    const mouthIn = stripPoint('askel', ASKEL_INHALE, g.size, INHALE_MOUTH, g.stand, foesRight);
+    const throat = stripPoint('askel', ASKEL_INHALE, g.size, INHALE_THROAT, g.stand, foesRight);
     const R0 = ASKEL.REAR * k;
     const top = (ASKEL.REAR + INHALE_TOP + INHALE_HOLD) * k;
     if (!e.reduced) {
       const ind = EPIC_SHEETS.indraw;
-      this.sheetAt(ind, muzzle.x, muzzle.y, ind.fw * sc * 1.5, R0 + 80 * k, { until: top - 60 * k });
-      this.sheetAt(EPIC_SHEETS.shimmer, muzzle.x, muzzle.y + g.size * 0.15, EPIC_SHEETS.shimmer.fw * sc * 1.3, R0 + 200 * k, { until: ASKEL.BLAST * k, alpha: 0.9 });
+      this.sheetAt(ind, mouthIn.x, mouthIn.y, ind.fw * sc * 1.5, R0 + 80 * k, { until: top - 60 * k });
+      this.sheetAt(EPIC_SHEETS.shimmer, mouthIn.x, mouthIn.y + g.size * 0.15, EPIC_SHEETS.shimmer.fw * sc * 1.3, R0 + 200 * k, { until: ASKEL.BLAST * k, alpha: 0.9 });
     }
     const glow = glowSheet();
     e.cc.add(e.host, {

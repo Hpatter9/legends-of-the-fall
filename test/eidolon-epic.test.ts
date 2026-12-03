@@ -242,13 +242,16 @@ test('Askel\'s torrent leaves his jaws frame by frame, mirrored with him', () =>
   assert.equal(motionAt('askel', ASKEL.BLAST + 100)!.seg.strip, ASKEL_BLAST);
   // (EIDOLON-EPIC 3, the owner's notes: the in-breath and the howl are his rear strip retimed until their strips land: a rise, a hold, a fall)
   assert.equal(motionAt('askel', ASKEL.HOWL + 500)!.seg.mode, 'keys');
-  assert.equal(motionAt('askel', ASKEL.HOWL)!.frame, 23, 'the howl rises from the blast\'s pose');
-  assert.equal(motionAt('askel', ASKEL.HOWL + HOWL_RISE)!.frame, 13, 'tall, his muzzle to the sky');
-  assert.equal(motionAt('askel', ASKEL.AWAY - 1)!.frame, 23, 'and down again');
-  assert.equal(motionAt('askel', ASKEL.REAR + INHALE_TOP)!.frame, 13, 'the breath drawn in to the top');
-  assert.ok(motionAt('askel', ASKEL.REAR + INHALE_TOP + INHALE_HOLD / 2)!.frame <= 14, 'held at the top');
-  assert.equal(motionAt('askel', ASKEL.BLAST - 1)!.frame, 23, 'snapping forward as the torrent fires');
-  assert.ok(swellOf(ASKEL.REAR + INHALE_TOP + 100) > 0.06 && swellOf(ASKEL.BLAST + 10) === 0, 'his chest swells and lets go');
+  // (EIDOLON-EPIC 4: the owner's painted in-breath and howl, timed to the beats)
+  assert.equal(motionAt('askel', ASKEL.HOWL)!.seg.strip.name, 'motion-askel-howl');
+  assert.equal(motionAt('askel', ASKEL.HOWL)!.frame, 0, 'the howl rises from the blast\'s pose');
+  assert.equal(motionAt('askel', ASKEL.HOWL + HOWL_RISE)!.frame, 5, 'his muzzle to the sky');
+  assert.equal(motionAt('askel', ASKEL.AWAY - 1)!.frame, 19, 'and down again');
+  assert.equal(motionAt('askel', ASKEL.REAR)!.seg.strip.name, 'motion-askel-inhale');
+  assert.equal(motionAt('askel', ASKEL.REAR + INHALE_TOP)!.frame, 10, 'the breath drawn in to the top');
+  assert.ok(motionAt('askel', ASKEL.REAR + INHALE_TOP + INHALE_HOLD / 2)!.frame <= 13, 'held at the top');
+  assert.equal(motionAt('askel', ASKEL.BLAST - 1)!.frame, 17, 'snapping forward as the torrent fires');
+  assert.ok(swellOf(ASKEL.REAR + INHALE_TOP + 100) > 0.02 && swellOf(ASKEL.BLAST + 10) === 0, 'his chest swells and lets go');
   assert.ok(howlOf((ASKEL.HOWL + ASKEL.AWAY) / 2) > 0.99 && howlOf(ASKEL.HOWL - 1) === 0);
 });
 

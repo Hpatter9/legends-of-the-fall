@@ -88,7 +88,7 @@ export const EPIC_IDS: readonly string[] = ['askel', 'aurelan', 'nivra', 'voltar
 /** Which of the effect sheets each new call draws (warmed with it, and primed). */
 export const EPIC_USES: Readonly<Record<string, readonly EpicSheetName[]>> = {
   askel: ['flamejet', 'plume', 'indraw', 'shimmer', 'dust', 'smoulder', 'lightwave'],
-  aurelan: ['dust', 'smoulder', 'column', 'lightwave', 'emblem'],
+  aurelan: ['dust', 'smoulder', 'column', 'lightwave', 'flamejet'],
   nivra: ['dust', 'icewave', 'icewall', 'iceshatter', 'iceburst', 'icesplash', 'steam'],
   voltara: ['dust', 'smoulder', 'pylon', 'arc', 'bolt', 'sparks', 'motes', 'discharge'],
   gorm: ['dust', 'rockring', 'gpillar', 'gravel', 'grit', 'crumble'],
@@ -940,27 +940,22 @@ export interface Segment {
   anchor?: 'start' | 'end';
 }
 
-/** EIDOLON-EPIC 3, the owner's notes: Askel's in-breath, his rear strip retimed through `ASKEL.REAR` to `BLAST`: a slow pull up and back to
- *  its tallest frame (13) as the breath is drawn in (`INHALE_TOP` ms), a held beat at the top, then the snap forward and down (frames 15
- *  to 23) as the torrent fires. Until the owner's askel-inhale strip lands. */
+/** EIDOLON-EPIC 4: Askel's in-breath, the owner's askel-inhale strip timed through `ASKEL.REAR` to `BLAST`: planting and pulling back
+ *  and up to the full breath (frames 0 to 10, `INHALE_TOP` ms), held at the top (10 to 13), then the snap forward into the blast's pose
+ *  (14 to 17) as the torrent fires. */
 export const INHALE_TOP = 850;
 export const INHALE_HOLD = 300;
-export const INHALE_KEYS: readonly (readonly [number, number])[] = [[0, 0], [INHALE_TOP, 13], [INHALE_TOP + INHALE_HOLD, 14], [ASKEL.BLAST - ASKEL.REAR, 23]];
-/** His howl from the frames there are: the rear strip's descent played backwards (23 back to 13, rising up off his forepaws to stand tall,
- *  his muzzle to the sky), held there with his chest working (12 to 14 and back, the throat pulsing), and down again (13 to 23): a rise, a
- *  held howl and a fall (`HOWL_RISE`, `HOWL_FALL`). Until the owner's askel-howl strip lands. */
+export const INHALE_KEYS: readonly (readonly [number, number])[] = [[0, 0], [INHALE_TOP, 10], [INHALE_TOP + INHALE_HOLD, 13], [ASKEL.BLAST - ASKEL.REAR, 17]];
+/** His howl, the owner's askel-howl strip: the rise (frames 0 to 5, `HOWL_RISE`), the held howl, his throat pulsing (5 to 15), and the fall
+ *  back to the blast's pose (15 to 19, `HOWL_FALL`). */
 export const HOWL_RISE = 500;
 export const HOWL_FALL = 500;
-export const HOWL_KEYS: readonly (readonly [number, number])[] = (() => {
-  const len = ASKEL.AWAY - ASKEL.HOWL;
-  const k: [number, number][] = [[0, 23], [HOWL_RISE, 13]];
-  for (let t = HOWL_RISE + 200, i = 0; t < len - HOWL_FALL; t += 200, i++) k.push([t, i % 2 ? 14 : 12]);
-  k.push([len - HOWL_FALL, 13], [len, 23]);
-  return k;
-})();
-/** Aurelan's slam strip's length: its blow (frame 14 of 24) falls on `AURELAN.SLAM`. */
+export const HOWL_KEYS: readonly (readonly [number, number])[] = [[0, 0], [HOWL_RISE, 5], [ASKEL.AWAY - ASKEL.HOWL - HOWL_FALL, 15], [ASKEL.AWAY - ASKEL.HOWL, 19]];
+/** Aurelan's slam strip's length, and its blow's frame (the owner's redraw: his forepaws strike on frame 11 of 24), which falls on
+ *  `AURELAN.SLAM`. */
 export const SLAM_MS = 1100;
-const A_ = { sprint: strip('askel', 'sprint', 24), turn: strip('askel', 'turn', 18), rear: strip('askel', 'rear', 24), blast: strip('askel', 'blast', 24), off: strip('askel', 'run-off', 18) };
+export const SLAM_FRAME = 11;
+const A_ = { sprint: strip('askel', 'sprint', 24), turn: strip('askel', 'turn', 18), rear: strip('askel', 'rear', 24), blast: strip('askel', 'blast', 24), off: strip('askel', 'run-off', 18), inhale: strip('askel', 'inhale', 18), howl: strip('askel', 'howl', 20) };
 const L_ = { walk: strip('aurelan', 'walk', 24), leap: strip('aurelan', 'leap', 24), land: strip('aurelan', 'land', 18), turn: strip('aurelan', 'turn', 18), emblem: strip('aurelan', 'emblem', 18), slam: strip('aurelan', 'slam', 24) };
 const N_ = { slither: strip('nivra', 'slither', 24), turn: strip('nivra', 'turn', 18), slap: strip('nivra', 'tail-slap', 24), up: strip('nivra', 'leap-up', 18, 192, 384), dive: strip('nivra', 'dive', 18, 192, 384) };
 const V_ = { stride: strip('voltara', 'stride', 24), plant: strip('voltara', 'plant', 18), lift: strip('voltara', 'lift', 24), key: strip('voltara', 'key-wind', 18), off: strip('voltara', 'walk-off', 18) };
@@ -974,10 +969,10 @@ export const MOTIONS: Readonly<Record<string, readonly Segment[]>> = {
   askel: [
     { from: ASKEL.SPRINT, to: ASKEL.SKID, strip: A_.sprint, mode: 'loop', fps: 40, face: 'travel' },
     { from: ASKEL.SKID, to: ASKEL.REAR, strip: A_.turn, mode: 'once', face: 'foes' },
-    { from: ASKEL.REAR, to: ASKEL.BLAST, strip: A_.rear, mode: 'keys', keys: INHALE_KEYS, face: 'foes', ground: true },
+    { from: ASKEL.REAR, to: ASKEL.BLAST, strip: A_.inhale, mode: 'keys', keys: INHALE_KEYS, face: 'foes', ground: true },
     { from: ASKEL.BLAST, to: ASKEL.HOWL, strip: A_.blast, mode: 'loop', fps: 24, face: 'foes' },
     // (the howl: the end of his rear held until the owner's howl strip lands, `docs/notes/eidolon-epic-art-prompts.md` "askel-howl")
-    { from: ASKEL.HOWL, to: ASKEL.AWAY, strip: A_.rear, mode: 'keys', keys: HOWL_KEYS, face: 'foes', ground: true },
+    { from: ASKEL.HOWL, to: ASKEL.AWAY, strip: A_.howl, mode: 'keys', keys: HOWL_KEYS, face: 'foes', ground: true },
     { from: ASKEL.AWAY, to: ASKEL.AWAY + 600, strip: A_.off, mode: 'once', face: 'foes' },
     { from: ASKEL.AWAY + 600, to: ASKEL.GONE, strip: A_.sprint, mode: 'loop', fps: 40, face: 'travel' },
   ],
@@ -987,7 +982,7 @@ export const MOTIONS: Readonly<Record<string, readonly Segment[]>> = {
     { from: AURELAN.LAND, to: AURELAN.TURN, strip: L_.land, mode: 'once', face: 'travel', ground: true },
     { from: AURELAN.TURN, to: AURELAN.EMBLEM, strip: L_.turn, mode: 'once', face: 'foes', ground: true },
     { from: AURELAN.EMBLEM, to: AURELAN.REAR, strip: L_.emblem, mode: 'once', face: 'foes', ground: true },
-    { from: AURELAN.REAR, to: AURELAN.REAR + SLAM_MS, strip: L_.slam, mode: 'once', face: 'foes', ground: true },
+    { from: AURELAN.SLAM - Math.round((SLAM_MS * SLAM_FRAME) / 24), to: AURELAN.SLAM - Math.round((SLAM_MS * SLAM_FRAME) / 24) + SLAM_MS, strip: L_.slam, mode: 'once', face: 'foes', ground: true },
   ],
   nivra: [
     { from: NIVRA.SLITHER, to: NIVRA.TURN, strip: N_.slither, mode: 'loop', fps: 24, face: 'travel' },
@@ -1041,10 +1036,13 @@ export function stripPoint(id: string, s: MotionStrip, size: number, pt: readonl
 /** EIDOLON-EPIC 3: where Askel's jaws are in each frame of his blast strip (its own px, painted facing left), so the torrent leaves his
  *  mouth frame by frame, mirrored with him (`tools/eidolon-epic/mouth.py` measures them off the strip). */
 export const ASKEL_MOUTH: readonly (readonly [number, number])[] = [[25, 51], [25, 51], [23, 52], [22, 53], [21, 53], [20, 55], [19, 56], [18, 58], [17, 59], [18, 59], [18, 58], [18, 58], [18, 58], [19, 58], [21, 57], [22, 55], [23, 55], [23, 55], [23, 54], [23, 54], [23, 54], [24, 53], [25, 52], [25, 52]];
-/** His muzzle in the rear strip's tallest frame (13), up and to the sky as he howls, and his throat under it (its own px). */
-export const HOWL_MOUTH: readonly [number, number] = [60, 40];
-export const HOWL_THROAT: readonly [number, number] = [70, 58];
-export const ASKEL_REAR: MotionStrip = A_.rear;
+/** His muzzle and throat in the held frames of his howl (up to the sky) and of his in-breath (the painted strips' own px). */
+export const HOWL_MOUTH: readonly [number, number] = [68, 20];
+export const HOWL_THROAT: readonly [number, number] = [67, 46];
+export const INHALE_MOUTH: readonly [number, number] = [64, 22];
+export const INHALE_THROAT: readonly [number, number] = [70, 50];
+export const ASKEL_HOWL: MotionStrip = A_.howl;
+export const ASKEL_INHALE: MotionStrip = A_.inhale;
 /** The blast strip (for `stripPoint`). */
 export const ASKEL_BLAST: MotionStrip = A_.blast;
 
@@ -1066,7 +1064,8 @@ export function keyFrame(keys: readonly (readonly [number, number])[], ms: numbe
 export function swellOf(t0: number, k = 1): number {
   const t = t0 / k - ASKEL.REAR;
   if (t < 0 || t > ASKEL.BLAST - ASKEL.REAR) return 0;
-  return 0.07 * easeOut(seg(t, 0, INHALE_TOP)) * (1 - seg(t, INHALE_TOP + INHALE_HOLD, ASKEL.BLAST - ASKEL.REAR));
+  // (the painted strip swells his chest itself: the code adds a touch)
+  return 0.025 * easeOut(seg(t, 0, INHALE_TOP)) * (1 - seg(t, INHALE_TOP + INHALE_HOLD, ASKEL.BLAST - ASKEL.REAR));
 }
 /** How far into his howl he is: 0 outside it, rising to 1 for the held howl, falling again. */
 export function howlOf(t0: number, k = 1): number {
@@ -1074,6 +1073,39 @@ export function howlOf(t0: number, k = 1): number {
   const len = ASKEL.AWAY - ASKEL.HOWL;
   if (t < 0 || t > len) return 0;
   return easeOut(seg(t, 0, HOWL_RISE)) * (1 - easeIn(seg(t, len - HOWL_FALL, len)));
+}
+
+/** EIDOLON-EPIC 4, the owner's notes: Aurelan's charge is his eyes burning, not a light over his face. Where his two eyes are in his emblem
+ *  and slam strips (the strips' own px, painted facing left), read by hand on key frames (his face is too small for a tool to find them
+ *  reliably: `tools/eidolon-epic/eyes.py` tried his nose, and found his mane), stepping evenly between them. */
+const EYE_KEYS: Readonly<Record<string, readonly (readonly [number, readonly (readonly [number, number])[]])[]>> = {
+  'motion-aurelan-emblem': [[0, [[52, 46], [60, 44]]], [12, [[51, 42], [59, 40]]], [17, [[52, 46], [60, 44]]]],
+  'motion-aurelan-slam': [
+    [0, [[56, 66], [68, 66]]], [5, [[58, 47], [70, 45]]], [7, [[66, 40], [76, 38]]], [9, [[72, 46], [82, 44]]], [11, [[66, 72], [80, 70]]],
+    [13, [[62, 74], [78, 70]]], [16, [[56, 73], [76, 69]]], [20, [[58, 57], [70, 55]]], [23, [[64, 49], [74, 48]]],
+  ],
+};
+/** His two eyes in a frame of the strip `name` (null for a strip without them). */
+export function aurelanEyes(name: string, frame: number): [readonly [number, number], readonly [number, number]] | null {
+  const keys = EYE_KEYS[name];
+  if (!keys) return null;
+  let i = 0;
+  while (i < keys.length - 1 && keys[i + 1][0] <= frame) i++;
+  const [f0, e0] = keys[i];
+  const [f1, e1] = keys[Math.min(keys.length - 1, i + 1)];
+  const u = f1 > f0 ? Math.max(0, Math.min(1, (frame - f0) / (f1 - f0))) : 0;
+  const at = (j: number): readonly [number, number] => [e0[j][0] + (e1[j][0] - e0[j][0]) * u, e0[j][1] + (e1[j][1] - e0[j][1]) * u];
+  return [at(0), at(1)];
+}
+/** How hot his eyes burn at `t` ms into his show: kindling as the charge begins, building through it, blazing at the slam (above 1), and
+ *  gone with him in the white-out. */
+export function eyeBurn(t0: number, k = 1): number {
+  const t = t0 / k;
+  const A = AURELAN;
+  if (t < A.EMBLEM) return 0;
+  const build = Math.min(1, seg(t, A.EMBLEM, A.EMBLEM + 300) * 0.55) + 0.45 * easeIn(seg(t, A.EMBLEM, A.SLAM));
+  const blaze = 0.6 * Math.max(0, 1 - Math.abs(t - A.SLAM) / 400);
+  return (build + blaze) * (1 - seg(t, A.WHITE, A.FULL));
 }
 
 /** Every strip a creature's show draws (warmed with it). */
