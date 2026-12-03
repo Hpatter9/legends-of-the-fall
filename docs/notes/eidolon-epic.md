@@ -352,10 +352,10 @@ primed with their Eidolon.
 
 | Strip | Frames | What |
 | --- | --- | --- |
-| `aurelan-leap` | 21 to 24 | the landing frames carry a faint ghost of the body behind |
-| `nivra-leap-up` | 13 to 18 | a doubled, see-through body as she leaves the top |
-| `aurelan-slam` | 7 to 11 | the rearing frames are smeared, with a soft second outline |
-| `askel-run-off` | about 13 | a faint ghost of the turned pose under the first gallop |
+| `aurelan-leap` | 21, 22 | motion-blurred: a soft second outline trailing the body |
+| `aurelan-slam` | 8 to 11 | the rearing frames are smeared, the forelegs doubled |
+| `nivra-leap-up` | 9 to 13, and 16 | a doubled, see-through body (a ghost of the coil beside her) |
+| `askel-run-off` | 6, 7 | smeared through the wheel round: the turned pose ghosted under the new one |
 
 ### The director's fixes
 
