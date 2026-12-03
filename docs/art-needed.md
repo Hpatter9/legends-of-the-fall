@@ -8,7 +8,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 
 1. Work in the repository `hpatter9/legends-of-the-fall`, from `main`.
 2. Take the requests **in the order of the Priority column** (1 first). Within a request, do every image it lists.
-3. For each image: open its prompt (the linked section), attach or look at the **references** named there (they are files in this
+3. For each image: copy its prompt from **The prompts** below (every open prompt is in this file, in full), attach or look at the **references** named there (they are files in this
    repository: open them), and paint exactly the canvas size, transparency and file name the prompt asks for.
 4. Save each image under the `art-source/...` path the prompt names. Use **one branch per request** (the branch named in the table) and
    **one pull request per branch** ("Art: <request>"); add images to it in batches if you like. Change no other file.
@@ -24,6 +24,180 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 1 | **The view below the battlefield** (BATTLE-VISTA) | 17 paintings (the six classic lands first) | [battle-vista](notes/battle-vista-art-prompts.md) | `art/battle-vista` | What lies far below the board's clifftop in each land (treetops in mist, a fog-filled valley, a lava sea, a cavern's glowing veins...), seen from the board's own angle; until each lands, a gradient, mist and motes stand in for the old side-on skyline, which clashed with the painted board |
 
 Every earlier request has landed (3 December, PRs #782 to #787) and is being wired in; the rows above are new. The kings' floating discs are made in Blender (the owner's call), not painted.
+
+## The prompts (copy these)
+
+Every open request's prompts, in full, in the list's order. Each fenced block is one image: paste it to ChatGPT as it is, with the reference
+files it names attached. (The builders' notes keep the same prompts with their reasoning.)
+
+### Nivra's coil and spring (`art/eidolon-epic-2`)
+
+The owner's notes on Nivra's call (EIDOLON-EPIC 4): before she leaps off the top of the screen she must coil up and spring, not drift or
+hover up. The redrawn leap-up still rises and fades, so this strip replaces it. Until it lands the game stands in with her slither and turn
+frames squashed into a coil, then a hard, fast launch straight up with motion streaks and a burst of ice spray (`src/eidolonEpicRules.ts`
+`MOTIONS`). The game adds the spray and streaks itself, so draw none.
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/eidolon-epic-2. Save as art-source/eidolon-epic/nivra-coil-spring.png.
+A horizontal strip of 18 animation frames, each 256 x 512 px (the whole image 4608 x 512), on a fully transparent background.
+Nivra, the Rime Wyrm: a long serpentine dragon of translucent pale-blue and white ice scales, crystal spines down her back, frost-white
+eyes, no legs, exactly as painted in src/art/eidolons/nivra-figure.webp (open it first: the same build, colours, markings and finish).
+Seen in side view, her body upright in the frame (a tall frame: 256 wide, 512 high), the same size as in her other strips (her head and neck
+about 90 px tall), her lowest coil resting on a line 30 px above the bottom of each frame in frames 1 to 10, centred left to right on her
+body.
+A coiled spring straight up. Frames 1 to 8, the coil: from her tail-slap's end pose (open nivra-tail-slap.png's last frame), drawing her long
+body down into tight loops stacked on the ground, compressing lower and tighter frame by frame like a spring pressed down, her head pulled
+down low and tucked over the coils, eyes fixed upward, the crystal spines bristling. Frames 9 and 10, the burst: the coils unwinding all at
+once, her body snapping straight, her head thrusting upward. Frames 11 to 18, the launch: shooting straight up, fast, her body stretched out
+vertically head first, rising a large step each frame, so that by frame 14 her head has left the top of the frame and by frame 18 only the
+tip of her tail is still in it, at the top. No drifting, no hovering, no fading: every frame a solid body, moving fast.
+18 frames, each a clear step from the last (no frame repeated). No ghosting, no doubled or see-through body, no motion blur, no smear frames:
+every frame is one solid creature (her translucent ice is fine, but drawn once).
+The game's painted style, matching the reference painting: dark gothic fantasy, hand-painted, rich colour, a clean silhouette with a dark
+outline, lit from the top left. No ground, no cast shadow, no ice spray, no streaks, no text, no logo, no watermark; original work.
+```
+
+### The view below the battlefield (`art/battle-vista`)
+
+The six classic lands first (highlands, forest, snow, desert, volcano, dungeon), then the rest.
+
+#### highlands
+
+The Highlands.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/highlands.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at highlands, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: green upland moors and grey crags far below: heather slopes, a winding river glinting in a deep glen, cloud shadows and thin mist lying in the hollows, ragged pines on the ledges, far ridges fading blue towards the top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/orc/ground.webp, src/art/assault/orc/faces.webp, src/art/cine/land-plains.webp (for the mood; the Highlands has no panel of its own). No text, logos, UI, frame or figures. Original work.
+```
+
+#### forest
+
+The Forest.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/forest.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at forest, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: an ancient forest far below: a sea of dark treetops, layered and rounded, with white mist drifting between them, a glimpse of a stream in a gap, mossy rock spurs, deeper and bluer towards the top where the forest runs on into haze. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/wildwood/ground.webp, src/art/assault/wildwood/faces.webp, src/art/cine/land-forest.webp. No text, logos, UI, frame or figures. Original work.
+```
+
+#### snow
+
+The Snows.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/snow.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at snows, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: a frozen valley far below: snow-laden pine slopes falling away, a frozen river and a pale lake of cracked ice, wind-blown snow in veils, icy crags, the far slopes fading into a grey-blue snowy haze towards the top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/beasts/ground.webp, src/art/assault/beasts/faces.webp, src/art/cine/land-snow.webp. No text, logos, UI, frame or figures. Original work.
+```
+
+#### desert
+
+The Desert.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/desert.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at desert, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: a sand sea far below: long dunes in warm ochre and rust with blue shadows, wind-cut mesas and the broken tops of buried sandstone ruins, a heat haze and drifting sand towards the top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/labyrinth/ground.webp, src/art/assault/labyrinth/faces.webp, src/art/cine/land-desert.webp. No text, logos, UI, frame or figures. Original work.
+```
+
+#### volcano
+
+The Volcano.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/volcano.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at volcano, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: a lava sea far below: black basalt islands and broken crags in rivers of glowing orange lava, smoke and ash rolling across it, embers rising, a dull red glow lighting the undersides of the smoke, darker and smokier towards the top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/infernal/ground.webp, src/art/assault/infernal/faces.webp, src/art/cine/land-volcano.webp. No text, logos, UI, frame or figures. Original work.
+```
+
+#### dungeon
+
+The Dungeon.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/dungeon.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at dungeon, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: a deep cavern under the earth: the board's plateau is a rock shelf over a great chasm; far below, ancient stone stairways, broken bridges and pillars lost in darkness, a few cold green-blue torches and glowing veins in the walls, blackness at the bottom, the cavern roof's stalactites at the very top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/undead/ground.webp, src/art/assault/undead/faces.webp, src/art/cine/land-dungeon.webp. No text, logos, UI, frame or figures. Original work.
+```
+
+**Priority 2: the other eleven lands.**
+
+#### plains
+
+The Plains.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/plains.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at plains, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: rolling farmland and grassland far below: hedged fields, a dirt road, a mill and a few small roofs, copses of trees, a lazy river, golden light and long soft cloud shadows, haze towards the top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/orc/ground.webp, src/art/assault/orc/faces.webp, src/art/cine/land-plains.webp. No text, logos, UI, frame or figures. Original work.
+```
+
+#### autumn
+
+The Autumn Woods.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/autumn.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at autumn woods, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: autumn woodland far below: treetops in rust, gold and crimson, a winding brook, fallen-leaf clearings, low golden mist, the far woods fading into warm haze towards the top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/beasts/ground.webp, src/art/assault/beasts/faces.webp, src/art/cine/land-autumn.webp. No text, logos, UI, frame or figures. Original work.
+```
+
+#### swamp
+
+The Mire.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/swamp.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at mire, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: a drowned mire far below: dark green-black pools, twisted mangrove-like trees and hanging moss, reed beds, low poisonous green mist lying on the water, a few pale will-o'-the-wisp lights, murkier towards the top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/wildwood/ground.webp, src/art/assault/wildwood/faces.webp, src/art/cine/land-swamp.webp. No text, logos, UI, frame or figures. Original work.
+```
+
+#### graveyard
+
+The Graveyard.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/graveyard.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at graveyard, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: a fog-filled valley far below: crooked dead trees, leaning headstones and mausoleums, a ruined chapel spire rising out of the fog, cold blue-green moonlight on the fog's surface, a black iron fence line, the fog thickening towards the top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/undead/ground.webp, src/art/assault/undead/faces.webp, src/art/cine/land-graveyard.webp. No text, logos, UI, frame or figures. Original work.
+```
+
+#### ruins
+
+The Ruins.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/ruins.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at ruins, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: the ruins of a fallen city far below: broken colonnades, roofless halls and toppled statues half swallowed by scrub and sand, a dry aqueduct, late warm light, dust in the air, haze towards the top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/labyrinth/ground.webp, src/art/assault/labyrinth/faces.webp, src/art/cine/land-ruins.webp. No text, logos, UI, frame or figures. Original work.
+```
+
+#### temple
+
+The Temple.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/temple.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at temple, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: a jungle temple valley far below: stepped stone temple tops rising out of a dense green canopy, vine-hung cliffs, a waterfall falling into mist, humid haze towards the top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/labyrinth/ground.webp, src/art/assault/labyrinth/faces.webp, src/art/cine/land-temple.webp. No text, logos, UI, frame or figures. Original work.
+```
+
+#### crystal
+
+The Crystal Caves.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/crystal.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at crystal caves, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: a deep crystal cavern: the board's plateau is a rock shelf over a vast cave; far below, clusters of violet and blue crystals glowing in the dark, glowing veins running through the rock walls, an underground lake reflecting them, blackness between, stalactites at the very top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/golems/ground.webp, src/art/assault/golems/faces.webp, src/art/cine/land-crystal.webp. No text, logos, UI, frame or figures. Original work.
+```
+
+#### forge
+
+The Forge.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/forge.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at forge, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: a great underground forge far below: channels of molten metal, black iron machinery, chains and gantries, smelting fires and sparks, smoke rising and a deep orange glow from below, darker towards the top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/golems/ground.webp, src/art/assault/golems/faces.webp, src/art/cine/land-forge.webp. No text, logos, UI, frame or figures. Original work.
+```
+
+#### shrine
+
+The Shrine.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/shrine.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at shrine, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: a mountain shrine valley at dusk far below: red torii gates and pagoda roofs among pines and cherry trees, stone lanterns lit, a stream and stone steps, violet dusk mist, drifting petals, haze towards the top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/yokai/ground.webp, src/art/assault/yokai/faces.webp, src/art/cine/land-shrine.webp. No text, logos, UI, frame or figures. Original work.
+```
+
+#### warcamp
+
+The War Camp.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/warcamp.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at war camp, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: a sprawling orc war camp far below: rings of hide tents and wooden palisades, siege towers, watch fires and smoke, trampled mud tracks, banners, a red-brown haze of dust and smoke towards the top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/orc/ground.webp, src/art/assault/orc/faces.webp, src/art/cine/land-warcamp.webp. No text, logos, UI, frame or figures. Original work.
+```
+
+#### oasis
+
+The Oasis.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/battle-vista. Save to art-source/battle-vista/oasis.png, 1024 x 1536 px, portrait, opaque (no transparency, no border). A backdrop for an isometric tactics battle: the view looking down from a high clifftop plateau at oasis, seen from above at about 30 degrees, the same angle as the board, lit from the top left. Leave a broad diamond-shaped plateau top centred at about 512 px across and 600 px down, about 460 px wide and 300 px tall, as plain flat low-contrast ground in the land's colours with no detail, figures or lights (the battle board covers it); from its edges cliffs fall away on every side. Far below and around it: a desert oasis far below: a still turquoise pool ringed by date palms, white stone wells and a few tents, golden dunes all round, heat haze and a pale sky-blue glare towards the top. Keep the bottom quarter simple and dark (the deep drop under the near cliff, mostly hidden by the game's panel); keep any horizon or sky to the top tenth; nothing essential in the left and right fifths. Softer and hazier with distance, with open air left for mist and motes the game adds. Dark gothic fantasy, hand-painted, rich colour, gilded warm lights, painterly, matching the palette and brushwork of src/art/assault/labyrinth/ground.webp, src/art/assault/labyrinth/faces.webp, src/art/cine/land-oasis.webp. No text, logos, UI, frame or figures. Original work.
+```
 
 ## Done (kept for reference, nothing to paint)
 
@@ -93,8 +267,9 @@ When a change needs art that the packs and `src/art/` don't have:
 
 1. Write the prompts in `docs/notes/<topic>-art-prompts.md` as CLAUDE.md says (one fenced prompt per image or sheet: the repo, the
    `art/<topic>` branch, the file under `art-source/`, the canvas size, a transparent background, the game's style, and a line naming
-   the reference files in the repo to look at).
+   the reference files in the repo to look at), and **copy each prompt in full into The prompts section of this file** too: the
+   owner pastes from this one file.
 2. Add one row to **The list** above: priority (1 = a player sees it all the time or a stand-in looks bad; 2 = often; 3 = rarely), the
    request's name, the image count, a link to the prompts, the branch, and one line on what it is for.
 3. Use a plain stand-in in the game until the art lands, and say so in your note.
-4. When the art is merged and wired in, move the row to **Done**.
+4. When the art is merged and wired in, move the row to **Done** and take its prompts out of **The prompts**.
