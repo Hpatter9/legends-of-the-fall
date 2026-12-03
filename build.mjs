@@ -36,10 +36,11 @@ mkdirSync(out, { recursive: true });
 const TACTIC_IDS = ['advance', 'hold', 'charge'];
 const tacticArt = (id) => [`src/art/ui/tactics/${id}.png`, `art-source/ui/tactics/${id}.png`].find((p) => existsSync(p));
 const TACTIC_ART = TACTIC_IDS.filter((id) => tacticArt(id));
-// (COMBAT-KING: a king's painted sheets on the field, once drawn (docs/notes/combat-king-art-prompts.md): src/art/king-field/<ruler>-<sheet>.webp
-//  or .png, or the art branch's art-source/king-field/ until they are copied in. Each found is served as ui/king-field/<file> and cached; the
-//  field's king plays it in place of its stand-in (`render/kingField.ts`). None found: the stand-ins, as now)
-const kingArtDirs = ['src/art/king-field', 'art-source/king-field'].filter((d) => existsSync(d));
+// (COMBAT-KING: a king's painted sheets on the field (docs/notes/combat-king-art.md): src/art/king-field/<ruler>-<sheet>.webp, cut from the
+//  owner's paintings in art-source/king-field/ by tools/combat-king/cut-art.py. Each found is served as ui/king-field/<file> and cached; the
+//  field's king plays it in place of its stand-in (`render/kingField.ts`). A sheet not found: the ruler sheet stands in. The 36 MB of
+//  source paintings are never served)
+const kingArtDirs = ['src/art/king-field'].filter((d) => existsSync(d));
 const KING_ART = {};
 for (const d of kingArtDirs)
   for (const f of readdirSync(d).filter((f) => /\.(webp|png)$/.test(f))) KING_ART[f.replace(/\.(webp|png)$/, '')] ??= `${d}/${f}`;
@@ -210,6 +211,12 @@ for (const p of Object.values(KING_ART)) {
   const f = p.split('/').pop();
   copyFileSync(p, `${out}/ui/king-field/${f}`);
   UI_FILES.push(`ui/king-field/${f}`);
+}
+// (KING-DISC: each ruler's disc and the trails' sheet, tools/blender-fx/king-disc/: ui/king-disc/<name>.webp, cached for offline)
+mkdirSync(`${out}/ui/king-disc`, { recursive: true });
+for (const f of readdirSync('src/art/fx/king-disc').filter((f) => f.endsWith('.webp'))) {
+  copyFileSync(`src/art/fx/king-disc/${f}`, `${out}/ui/king-disc/${f}`);
+  UI_FILES.push(`ui/king-disc/${f}`);
 }
 for (const id of TACTIC_ART) {
   copyFileSync(tacticArt(id), `${out}/ui/tactics/${id}.png`);

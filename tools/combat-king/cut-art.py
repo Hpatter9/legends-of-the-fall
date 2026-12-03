@@ -1,0 +1,68 @@
+"""COMBAT-KING-ART: the owner's painted king sheets (art-source/king-field/<ruler>-<sheet>.png, PR #768) cut into the field's sheets
+(src/art/king-field/<ruler>-<sheet>.webp), which the build serves as ui/king-field/ and `render/kingField.ts` plays (docs/notes/combat-king-art.md).
+
+Run: python3 tools/combat-king/cut-art.py [--quality 70] [--cell 192]
+
+Each sheet is a strip of 224 px square frames. The paintings stand their rulers at slightly different sizes and places from sheet to sheet
+(one ruler's idle 147 px tall, another's 200; a cast's feet 37 px left of the middle), so each sheet is lined up with the rest, never
+repainted: scaled (LANCZOS) so its standing height comes to `TARGET` (an idle's by its median frame, a moment's by its first frame, which
+is the ruler still standing before the pose; within `CLAMP`), and moved so its feet stand at the middle of the frame's foot, `FEET_Y` down,
+one offset for the whole sheet so it does not jitter. Written as WebP (alpha kept) at `--quality`; prints the bytes it wrote.
+"""
+import argparse, glob, os
+import numpy as np
+from PIL import Image
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--quality', type=int, default=70)
+ap.add_argument('--cell', type=int, default=192)
+ap.add_argument('--src', default='art-source/king-field')
+ap.add_argument('--out', default='src/art/king-field')
+args = ap.parse_args()
+
+CELL = 224          # the paintings' frames
+FEET_Y = 212        # where their feet stand (px down a frame), as painted
+TARGET = 196        # a standing ruler's height (px), as most are painted
+CLAMP = (0.9, 1.36)
+os.makedirs(args.out, exist_ok=True)
+
+
+def frames(im):
+    return [im.crop((i * CELL, 0, (i + 1) * CELL, CELL)) for i in range(im.width // CELL)]
+
+
+def measure(fr):
+    a = np.asarray(fr)[..., 3] > 40
+    ys, xs = np.nonzero(a)
+    if not len(ys):
+        return None
+    low = xs[ys >= ys.max() - 8]
+    return ys.max() - ys.min(), (low.min() + low.max()) / 2
+
+
+total = 0
+for path in sorted(glob.glob(f'{args.src}/*.png')):
+    name = os.path.basename(path)[:-4]
+    sheet = name.split('-', 1)[1]
+    fs = frames(Image.open(path).convert('RGBA'))
+    m = [measure(f) for f in fs]
+    hs = [x[0] for x in m if x]
+    feet = float(np.median([x[1] for x in m if x]))
+    ref = float(np.median(hs)) if sheet.startswith('idle') else (m[0] or (max(hs), 0))[0]
+    k = min(CLAMP[1], max(CLAMP[0], TARGET / max(1, ref)))
+    out_cell = args.cell
+    s = k * out_cell / CELL
+    strip = Image.new('RGBA', (out_cell * len(fs), out_cell), (0, 0, 0, 0))
+    for i, f in enumerate(fs):
+        big = f.resize((round(CELL * s), round(CELL * s)), Image.LANCZOS)
+        # (the feet, scaled about the frame's corner, put at the middle of the foot)
+        dx = round(out_cell / 2 - feet * s)
+        dy = round(FEET_Y * out_cell / CELL - FEET_Y * s)
+        cell = Image.new('RGBA', (out_cell, out_cell), (0, 0, 0, 0))
+        cell.alpha_composite(big, (max(0, dx), max(0, dy)), (max(0, -dx), max(0, -dy)))
+        strip.paste(cell, (i * out_cell, 0))
+    dst = f'{args.out}/{name}.webp'
+    strip.save(dst, 'WEBP', quality=args.quality, method=6, exact=False)
+    total += os.path.getsize(dst)
+    print(f'{name:28s} x{k:.2f} feet {feet:5.1f} -> {os.path.getsize(dst) // 1024} KB')
+print(f'{len(glob.glob(args.src + "/*.png"))} sheets, {total / 1024 / 1024:.2f} MB')

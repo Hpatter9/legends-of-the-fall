@@ -1,0 +1,60 @@
+{
+ "cell": 144,
+ "discY": 0.42,
+ "unitPx": 50,
+ "frames": {
+  "ash_empress": 16,
+  "ember_sovereign": 16,
+  "frost_witch": 16,
+  "gilded_necromancer": 16,
+  "iron_stag": 16,
+  "moon_oracle": 16,
+  "rose_duchess": 16,
+  "starlit_empress": 16,
+  "storm_corsair": 16,
+  "sun_viper": 16
+ },
+ "trailCell": 48,
+ "trails": {
+  "ash_empress": [
+   0,
+   8
+  ],
+  "ember_sovereign": [
+   1,
+   8
+  ],
+  "frost_witch": [
+   2,
+   8
+  ],
+  "gilded_necromancer": [
+   3,
+   8
+  ],
+  "iron_stag": [
+   4,
+   8
+  ],
+  "moon_oracle": [
+   5,
+   8
+  ],
+  "rose_duchess": [
+   6,
+   8
+  ],
+  "starlit_empress": [
+   7,
+   8
+  ],
+  "storm_corsair": [
+   8,
+   8
+  ],
+  "sun_viper": [
+   9,
+   8
+  ]
+ }
+}
