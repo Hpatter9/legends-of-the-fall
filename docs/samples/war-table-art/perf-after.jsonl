@@ -1,0 +1,1 @@
+{"root":"out/web","throttle":4,"rest":{"fps":29.8,"longestGapMs":67,"drawMsMean":0.8,"drawMsP90":1.2},"pan":{"fps":29.3,"longestGapMs":106,"drawMsMean":0.94,"drawMsP90":2},"drawMsMedian":0.1,"drawMsP90":0.7,"base":[1500,2300]}

@@ -2,8 +2,8 @@
 
 The owner: the Armies page (the War Room) is a big paper map lying on a war-room table, panned and pinched with the finger to see it all,
 the keep at its centre and the camps of every army round it; each army a plaque standing on the map as a table miniature; a tap opens
-the army's full page; an army not yet met is a mystery, a question-mark piece with its name and details hidden. It ships with stand-ins
-(the director's call) and takes the paintings by file name as they land.
+the army's full page; an army not yet met is a mystery, a question-mark piece with its name and details hidden. It shipped with stand-ins
+(the director's call); the owner's paintings took their place in WAR-TABLE-ART (below).
 
 ## What is built
 
@@ -39,10 +39,9 @@ the army's full page; an army not yet met is a mystery, a question-mark piece wi
   turned the old card now open an army's page straight (`.wtRoot.open(id)`: `tools/armies/shots-stars.mjs`, `tools/ui/autoplay-shots.mjs`,
   `tools/ui/stone-shots.mjs`, `tools/ux-fixes/flicker-probe.mjs`).
 - **The art:** 17 paintings (the map, the table, nine army miniatures, the mystery piece, the keep's plinth, a dagger, a crossed-out seal,
-  a candle and a map weight): `docs/notes/war-table-art-prompts.md`, a row in `docs/art-needed.md`. A painted army miniature will replace
-  its plinth whole (its crest on its own plaque).
+  a candle and a map weight): `docs/notes/war-table-art-prompts.md`, a row in `docs/art-needed.md`. Wired in by WAR-TABLE-ART (below).
 
-## The cost
+## The cost (with the stand-ins; WAR-TABLE-ART's is below)
 
 - Download: six stand-in pictures, about 60 KB (WebP), listed for offline play; the map and table are drawn in code.
 - On the phone: the table and map are one canvas of 1500 x 2300 (13.8 MB), painted once a state; measured by `tools/war-table/shots.mjs`:
@@ -78,3 +77,31 @@ the home screen and the war table on the camp just looked at (`openArmies(undefi
 camp, `TableHooks.centre`, and its page is not opened). The phone's Back on the War Council taps its Back (`backRules.ts`), so it goes the
 same way. A War Council reached any other way (the camp's own, to change the party; the Muster; a quest) has no Back of its own and keeps
 the screen's: home. `node tools/war-table/flow.mjs` checks both at the three phones (shots `flow-back-table-*`, `flow-phone-back-table-*`).
+
+## WAR-TABLE-ART: the owner's paintings in place of the stand-ins
+
+The owner's 17 paintings (`art-source/war-table/`, PR #766) replace the code-drawn table and map and the Blender pieces.
+
+- **Packing** (`python3 tools/war-table/pack.py`): each piece trimmed to its paint (4 px spare), its foot (where it stands on the map:
+  the middle of its lowest band of solid paint, or measured by hand for the mystery's mist, the keep's plinth, the dagger, the seal, the
+  candle and the weight) and the width of its base (by which the game sizes it), the keep's plinth's top and the candle's wick tip;
+  WebP at quality 86 into `src/art/war-table/`, and `src/warTableArtData.ts` (`TABLE_PIECES`). The table and map are resized to the
+  world's px (`BASE_RES` 1: 1500 x 2300 and 1160 x 1960; 1.25 cost 300 KB more and nothing showed at the closest zoom on a phone).
+  About 1.5 MB in all (the map 712 KB, the table 321 KB, an army 45 to 51 KB), served as `ui/war-table/<name>.webp` and cached for
+  offline play by `build.mjs` (the folder was already in its list). The Blender stand-ins' script now writes to `out/war-table/stand-in/`
+  only, so it can never overwrite a painting.
+- **The table** (`paintBase`): the painted oak, the painted map on it with a shadow, the ink roads to the camps met and fog over the
+  lands not met, painted once a state. The map's own lands sit where the camps are (its heartland ring round the keep's spot).
+- **The pieces:** each army's painted miniature (the mystery piece while not met), the next army in its warm, pulsing glow (wider now,
+  so it shows round the painted base); a beaten army has the crossed-out seal pressed on the map at its plinth's foot (the seal read
+  better than the dagger at every zoom: a dagger beside a miniature read as one more piece; the dagger pins the map's corner instead);
+  weights on three corners, candles at the edges with their flickering flame and pool of light from the painted wick. The keep is the
+  KEEP-MAP keep at the castle's stage, standing on the middle of the painted plinth's top, its render's shadow cut to the top's ellipse.
+- **The cost:** the painted pieces are large pictures, and laying a dozen of them down every frame cost a throttled phone about a fifth
+  of its frames. They are now drawn into one layer reaching 0.4 of a screen past each edge (`LAYER_MARGIN`), laid down each frame and
+  slid with a pan; it is drawn again only when the view nears its edge, the zoom changes, a camp's state or a picture changes. Only the
+  part of the table and the layer on the screen is copied, and pieces out of view are skipped.
+
+`node tools/war-table/perf.mjs` (393x852 at two device pixels, the CPU throttled four times; `--root` for another build) measured the
+stand-in build against this one, five alternating runs each (`docs/samples/war-table-art/perf-before.jsonl`, `perf-after.jsonl`): PERF.
+Shots before and after at the three phones: `docs/samples/war-table-art/before/`, `after/`.
