@@ -13,6 +13,13 @@ import { portrait } from './render/sheets';
 import { hideQuip } from './quipView';
 import { menuChoice, menuFoot, menuNote, menuSection, ornateMenu } from './ornateMenu';
 import backdropUrl from './art/release/starter-backdrop.webp';
+// (KING-FIRST 7: each starting group's painted crest, the owner's PR #767, cut by `tools/king-first/faces_crests.py`)
+import holyCrest from './art/king/crest-holy.webp';
+import frontierCrest from './art/king/crest-frontier.webp';
+import knightlyCrest from './art/king/crest-knightly.webp';
+
+/** Each starting group's crest, by the group's id (`FIXED_PACKS`). */
+export const GROUP_CREST: Readonly<Record<string, string>> = { holy: holyCrest, frontier: frontierCrest, knightly: knightlyCrest };
 
 const CSS = `
 #starter.omVeil { background-color: #0b1513; background-position: center top; background-size: cover; background-repeat: no-repeat; }
@@ -21,6 +28,11 @@ const CSS = `
 #starter .stPack { align-items: stretch; gap: 5px; padding: 9px 10px 10px; cursor: pointer; }
 #starter .stPack > b { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 17px; }
 #starter .stPack > b i { font: 400 12px var(--body); font-style: normal; color: #b5ac97; }
+/* (KING-FIRST 7: the group's crest at the head of its card, before its name) */
+#starter .stPack > b { justify-content: flex-start; align-items: center; }
+#starter .stPack > b i { margin-left: auto; }
+#starter .stPack > b img.stCrest { order: -1; flex: none; width: 34px; height: 34px; margin: -4px 0 -4px -2px; filter: drop-shadow(0 1px 2px #000c); }
+@media (max-height: 800px) { #starter .stPack > b img.stCrest { width: 28px; height: 28px; margin: -3px 0 -3px -2px; } }
 #starter .stPack.on > b i { color: #9fe39a; }
 #starter .stChips { display: flex; flex-wrap: wrap; gap: 4px; }
 #starter .stChips span { padding: 1px 7px; border: 1px solid #6b5c40; border-radius: 8px; font: 700 10px var(--body); letter-spacing: 0.5px; text-transform: uppercase; color: #d8c08a; background: #1a1d15; }
@@ -104,6 +116,14 @@ export function chooseStarter(meta: Meta): Promise<void> {
     card.setAttribute('aria-pressed', 'false');
     const state = el('i', '', 'tap to pick');
     card.querySelector('b')!.append(state);
+    // (its crest, drawn before the name; the name stays the title's first words)
+    const crest = named && GROUP_CREST[named.id];
+    if (crest) {
+      const img = el('img', 'stCrest');
+      img.src = crest;
+      img.alt = '';
+      card.querySelector('b')!.append(img);
+    }
     const chips = el('div', 'stChips');
     for (const c of named?.chips ?? []) chips.append(el('span', '', c));
     // (the synergies the three wake together, as the party screen counts them)

@@ -91,6 +91,8 @@ its gem and rim with each ruler's colour.
 
 ## The three group crests (the hero pick)
 
+Landed (PR #767): cut by `tools/king-first/faces_crests.py` into `src/art/king/crest-{holy,frontier,knightly}.webp`, on the group pick's cards.
+
 The groups changed (the owner's call, KING-FIRST 7): a new save picks the Holy, the Frontier or the Knightly. The first sheet (the Samurai, the
 Restless Dead and the Beasts, PR #732) is not used; this one replaces it.
 
@@ -107,7 +109,7 @@ heraldic red). Even light from the top left.
 ## The five quest kings' faces (KING-FIRST 7)
 
 Each king won by a quest tells it in their own face: on the quest card at the tavern, in the dialogue box of its stories, and on the Quest
-complete card. They are cut from the rulers' pixel sheets for now (`src/art/rulers/<id>-face.png`, `tools/king-first/ruler_faces.py`). One
+complete card. Landed (PR #767): `tools/king-first/faces_crests.py` sizes them to `src/art/king/<id>-face.webp` (the pixel stand-ins are gone). One
 painted head-and-shoulders portrait each, as the tavern's other tellers have (look at `src/art/quests/sexton-face.png` and
 `src/art/quests/pawnbroker-face.png` for the style and framing, and at the ruler's sheet `src/art/rulers/<id>.png` for who they are).
 
