@@ -48,6 +48,8 @@ function writeShown(v: Record<string, BaseRank>): void {
 }
 /** The picture a base's metal is drawn with (the legend's base is gold, its flame drawn over it). */
 const metalOf = (r: BaseRank): 'copper' | 'silver' | 'gold' => (r === 'legend' || r === 'fallen' ? 'gold' : r);
+/** How long the camera takes to glide to an army whose rank-up waits (ms). */
+const GLIDE_MS = 900;
 /** How far a defeated army's broken piece leans (radians), where it was knocked. */
 const FALL_LEAN = (7 * Math.PI) / 180;
 
@@ -81,6 +83,8 @@ export class WarTableView {
   private moments: { i: number; from: BaseRank; to: BaseRank; t0: number | null }[] = [];
   /** The bases as last shown (written as each moment begins). */
   private shown: Record<string, BaseRank> = {};
+  /** The camera gliding to the next army whose rank-up waits (from, to, when it began, ms). */
+  private glide: { from: Cam; to: Cam; t0: number } | null = null;
   /** A canvas a sheen is laid on before it is added to the table. */
   private sheenPad: HTMLCanvasElement | null = null;
   private base: HTMLCanvasElement | null = null;
@@ -224,6 +228,7 @@ export class WarTableView {
   }
   private down(e: PointerEvent): void {
     if (!this.cam) return;
+    this.glide = null;
     this.canvas.setPointerCapture?.(e.pointerId);
     const [x, y] = this.local(e);
     this.pointers.set(e.pointerId, { x, y });
@@ -371,6 +376,14 @@ export class WarTableView {
   }
 
   draw(): void {
+    // (WAR-TABLE-RANKS: the camera gliding to the next army whose rank-up waits, eased; a finger on the map stops it)
+    if (this.glide) {
+      const t = Math.min(1, (this.now - this.glide.t0) / GLIDE_MS);
+      const e = t * t * (3 - 2 * t);
+      const { from, to } = this.glide;
+      this.cam = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, s: from.s + (to.s - from.s) * e };
+      if (t >= 1) this.glide = null;
+    }
     const cam = this.cam;
     const m = this.meta;
     if (!cam || !this.vw || !m) return;
@@ -734,8 +747,8 @@ export class WarTableView {
       this.soft('150,200,255', x, front + ry * 0.6, rx * 1.3 * slow, rx * 0.66 * slow, 0.42);
     }
     if (sheet) {
-      // (light, added to what is under it: a ghost flame never covers the wood or the map, it only brightens them)
-      g.globalCompositeOperation = 'lighter';
+      // (the flame is packed with its light as its cover (`tools/blender-fx/ranks/pack.py`): laid down plainly, it brightens what is under
+      //  it and never lays a grey film over the wood; a plain blend is far cheaper on a phone than an added one)
       const f = rx / FLAME.ring.rx;
       const frame = this.reduced ? 0 : Math.floor(this.now / FLAME.ms + i * 5) % FLAME.frames;
       const c = FLAME.cell;
@@ -766,7 +779,14 @@ export class WarTableView {
     const g = this.g;
     // (a moment begins once the table is on show with nothing over it: the next waiting one, its chime, and its base noted as shown)
     const mo = this.moments[0];
-    if (mo && mo.t0 === null && this.root.offsetParent && !document.getElementById('armyPage')) {
+    // (its army out of view (a second rank-up after the first): the camera glides to it first)
+    if (mo && mo.t0 === null && !this.glide && this.cam && !this.pointers.size) {
+      const [x, y] = this.camps[mo.i];
+      const c = this.cam;
+      const off = Math.abs(x - c.x) * c.s > this.vw * 0.3 || Math.abs(y - PIECE_W * 0.45 - c.y) * c.s > this.vh * 0.3;
+      if (off) this.glide = { from: { ...c }, to: clampCam({ x, y: y - PIECE_W * 0.45, s: Math.max(c.s, 0.9) }, this.vw, this.vh), t0: this.now };
+    }
+    if (mo && mo.t0 === null && !this.glide && this.root.offsetParent && !document.getElementById('armyPage')) {
       mo.t0 = this.now;
       // (a chime for a new metal or the flame; for the fall, the flame's hiss going out and the crash as the piece lands)
       if (mo.to === 'fallen') playAll([{ cue: 'crackle', gain: 0.5 }, { cue: 'deathStone', delay: this.reduced ? 0 : 1300 }]);

@@ -31,13 +31,17 @@ confirming with the owner that the flame starts at 9; if not, `FLAME_LEFT` is th
   never touched. The legend's and the fallen piece's base are the gold.
 - **Star pips**: one small star a star along the plinth's front (lit gold for each won, dim for the rest), on the wood above its band,
   following the octagon's front edge (`TablePiece.pips`, nine points the pips are strung along); shown once zoomed in to read.
+- **Soft lights** (the glow under the flame, the smoke, the dust, the glints' halos) are one soft dot a colour, made once and laid down
+  scaled, not a gradient made each frame.
 - **Sheen**: a slow band of light sweeping across a silver or gold plinth every seven seconds, each at its own time (`sheenAt`).
 - **Gold glints**: four small four-pointed twinkles round a gold or flaming plinth, each now and then (`glintAt`).
 - **The ghostly flame** (the legend): pale blue-white spectral tongues licking slowly up off the plinth's rim, rendered in Blender from
   code (`tools/blender-fx/ranks/flame.py`, the rune stones' ghost-flame shader slowed and paled; `pack.py` beside it packs
   `legend-flame.webp`, 16 frames of 192 px in two rows, 237 KB, and `src/warTableFlameData.ts`). Two passes: the flames behind the rim's
-  middle drawn under the pieces, those before it over them, fainter, so the figure stands inside the fire; both added as light, never
-  covering the wood. A soft pale-blue pool of light on the map under it and seven faint embers drifting up. It is laid on each plinth's
+  middle drawn under the pieces, those before it over them, fainter, so the figure stands inside the fire. It is packed with its light as
+  its cover (a dim pixel see-through, a bright one solid and bright), so laid down with a plain blend it reads as light and never lays a
+  grey film over the wood (a first pack, laid down plainly, did; an added blend fixed it but cost more), and only each row's painted part
+  of a cell is copied (`FLAME.box`). A soft pale-blue pool of light on the map under it and seven faint embers drifting up. It is laid on each plinth's
   own rim (`TablePiece.rim`: the top's front edge and half-width, measured by `pack.py`).
 - **The fallen piece**: a stand-in until the owner's paintings land (prompts below): the upright piece on its gold base, its figure and
   plaque gone ashen grey (made once an army, `ashen`), cracked through the plaque, the figure and the plinth, leaning a few degrees where
@@ -51,7 +55,8 @@ confirming with the owner that the flame starts at 9; if not, `FLAME_LEFT` is th
 device (`localStorage` `legends.tableRanks`; looks only, no change to the save). An old save's first look plays nothing (it notes the
 bases as they stand), nor does an army just met. The table opens on the first such army (in place of the next army to fight; an army
 asked for by WAR-TABLE-BACK still wins), and its moment begins once the table is on show with no army page over it; each is noted as
-shown as it begins, so it plays once. They play one after another. `rankMoment(ms, reduced)` (2.2 s):
+shown as it begins, so it plays once. They play one after another, each only once its army is in view: when the next one's army is
+off the screen the camera glides to it first (0.9 s, eased; a finger on the map stops the glide). `rankMoment(ms, reduced)` (2.2 s):
 
 - **a new metal**: a flash in the metal's light, the new metal washing up the plinth over the old (the pieces' layer keeps the old
   until the moment ends), and a chime (`setChime2`);

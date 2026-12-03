@@ -29,6 +29,11 @@ def shrink(src):
     al = p[..., 3:]
     rgb = np.where(al > 0.002, p[..., :3] / np.maximum(al, 0.002), 0)
     al = np.where(al < 0.02, 0, al)
+    # (light as cover: a pale flame's dim pixels are see-through, its bright ones solid and bright, so laid down plainly it reads as light
+    #  added, never as a grey film; the game lays it down without the costlier added blend)
+    lum = rgb.max(axis=-1, keepdims=True)
+    al = al * np.clip(lum * 1.15, 0, 1)
+    rgb = np.where(lum > 0.002, rgb / np.maximum(lum, 0.002), 0) * np.clip(0.55 + 0.45 * lum, 0, 1)
     return Image.fromarray((np.clip(np.dstack([rgb, al]), 0, 1) * 255).astype(np.uint8), 'RGBA')
 
 

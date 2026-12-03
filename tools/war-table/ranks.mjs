@@ -5,7 +5,8 @@
 // with motion reduced, the flame still. Serves a built game (out/web) and writes
 // <out>/<shot>-<width>.jpg and results.json (the table's frame rate at rest with the legend burning, each width).
 //   node tools/war-table/ranks.mjs [--out docs/samples/war-table-ranks] [--widths 393] [--root out/web]
-//   node tools/war-table/ranks.mjs --clip <file.mp4>      (a short film for the owner at 393x852, two device px: the moments, a pan)
+//   node tools/war-table/ranks.mjs --clip <file.mp4>      (a short film for the owner at 393x852, two device px: the three moments, the
+//   table gliding from one army to the next, then a pull back over the five)
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, mkdirSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -61,6 +62,7 @@ async function openTable(width, { shown, reduced = false, video } = {}) {
     ...(video ? { recordVideo: { dir: video, size: { width: width * 2, height: height * 2 } } } : {}),
   });
   const page = await context.newPage();
+  const born = Date.now();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(([s, shown]) => {
@@ -85,7 +87,8 @@ async function openTable(width, { shown, reduced = false, video } = {}) {
   }
   await page.waitForFunction(() => { const t = document.querySelector('.wtRoot').table; return t.frames > 2 && [...t.pics.values()].every(Boolean) && t.pics.size >= 12; }, null, { timeout: 60000 });
   const table = (fn, a) => page.evaluate(([fn, a]) => { const t = document.querySelector('.wtRoot').table; return new Function('t', 'a', fn)(t, a); }, [fn, a]);
-  return { context, page, errors, table };
+  // (how far into the page's film the table was ready: the clip starts there)
+  return { context, page, errors, table, ready: (Date.now() - born) / 1000 };
 }
 const camp = (table, id) => table("const i = t.camps.findIndex((_, n) => ['orcs','undead','beasts','wildwood','labyrinth','ogres','infernal','yokai','golems'][n] === a); return t.camps[i]", id);
 
@@ -94,31 +97,22 @@ try {
     // (the owner's film: the table opening on the Undead's silver rising, then the Wildwood catching its flame, a pan over the four)
     const dir = `${out}/.video`;
     rmSync(dir, { recursive: true, force: true });
-    const { context, page, table } = await openTable(393, { shown: BEFORE, video: dir });
-    await page.waitForTimeout(2600);
-    const w = await camp(table, 'wildwood');
-    for (let n = 0; n <= 30; n++) {
-      const f = n / 30;
-      const e = f * f * (3 - 2 * f);
-      await table('t.view(a)', { x: 760 + (w[0] - 760) * e, y: 1180 + (w[1] - 90 - 1180) * e, s: 0.95 + 0.4 * e });
-      await page.waitForTimeout(33);
-    }
-    await page.waitForTimeout(3200);
+    const { context, page, table, ready } = await openTable(393, { shown: BEFORE, video: dir });
+    // (the three moments, one after another: the table glides to each army in turn)
+    await page.waitForFunction(() => document.querySelector('.wtRoot').table.moments.length === 0, null, { timeout: 30000 });
+    await page.waitForTimeout(1500);
+    // (then a slow pull back over the five)
+    const c = await table('return t.cam');
     for (let n = 0; n <= 45; n++) {
       const f = n / 45;
       const e = f * f * (3 - 2 * f);
-      await table('t.view(a)', { x: w[0] + (760 - w[0]) * e, y: w[1] - 90 + (1150 - w[1] + 90) * e, s: 1.35 - 0.6 * e });
+      await table('t.view(a)', { x: c.x + (720 - c.x) * e, y: c.y + (1080 - c.y) * e, s: c.s + (0.5 - c.s) * e });
       await page.waitForTimeout(33);
     }
-    await page.waitForTimeout(800);
-    // (then the Labyrinth: its flame guttering out, the piece toppling)
-    const l = await camp(table, 'labyrinth');
-    await page.waitForFunction(() => { const t = document.querySelector('.wtRoot').table; return t.moments.length === 1; }, null, { timeout: 15000 });
-    await table('t.view(a)', { x: l[0], y: l[1] - 90, s: 1.25 });
-    await page.waitForTimeout(3600);
+    await page.waitForTimeout(2000);
     await context.close();
     const webm = readdirSync(dir).find((f) => f.endsWith('.webm'));
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${dir}/${webm}`, '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-movflags', '+faststart', clip]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(Math.max(0, ready - 0.4)), '-i', `${dir}/${webm}`, '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-movflags', '+faststart', clip]);
     rmSync(dir, { recursive: true, force: true });
     console.log('clip', clip, Math.round(readFileSync(clip).length / 1024), 'KB');
   } else {
@@ -159,18 +153,14 @@ try {
           await page.waitForTimeout(Math.max(0, ms - (Date.now() - t0)));
           await page.screenshot({ path: `${out}/rankup-silver-${ms}-${width}.jpg`, type: 'jpeg', quality: 84 });
         }
-        // (the next moment, the Wildwood's: the camera taken to it)
-        const [x, y] = await camp(table, 'wildwood');
-        await table('t.view(a)', { x, y: y - 95, s: 1.2 });
-        await page.waitForFunction(() => { const t = document.querySelector('.wtRoot').table; return t.moments.length && t.moments[0].t0 !== null; }, null, { timeout: 10000 });
+        // (the next moment, the Wildwood's: the table glides to it)
+        await page.waitForFunction(() => { const t = document.querySelector('.wtRoot').table; return t.moments.length && t.moments[0].to === 'legend' && t.moments[0].t0 !== null; }, null, { timeout: 10000 });
         const t1 = Date.now();
         for (const ms of [250, 1300, 1700, 2400]) {
           await page.waitForTimeout(Math.max(0, ms - (Date.now() - t1)));
           await page.screenshot({ path: `${out}/rankup-legend-${ms}-${width}.jpg`, type: 'jpeg', quality: 84 });
         }
-        // (the last, the Labyrinth's topple)
-        const [lx, ly] = await camp(table, 'labyrinth');
-        await table('t.view(a)', { x: lx, y: ly - 95, s: 1.2 });
+        // (the last, the Labyrinth's topple: the table glides to it)
         await page.waitForFunction(() => { const t = document.querySelector('.wtRoot').table; return t.moments.length && t.moments[0].to === 'fallen' && t.moments[0].t0 !== null; }, null, { timeout: 10000 });
         const t2 = Date.now();
         for (const ms of [200, 900, 1250, 1600, 2600]) {
