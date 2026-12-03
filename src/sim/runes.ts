@@ -164,14 +164,14 @@ export function addRune(state: RuneState, r: Rune): { merged?: Rune; broke?: Run
 
 // ---- merging ----
 
-/** Whether two runes merge (FEWER-RUNES: runes are rarer, so any two of a level may): two runes of one level below V, of any kinds. */
+/** Whether two runes merge: two runes of one kind (one colour) and one level below V (RUNE-SAME-KIND, the owner: "runes can only merge
+ *  with a rune of the same color"; FEWER-RUNES had let any two of a level merge). */
 export function canMerge(a: Rune, b: Rune): boolean {
-  return a.id !== b.id && a.lv === b.lv && a.lv < 5;
+  return a.id !== b.id && a.kind === b.kind && a.lv === b.lv && a.lv < 5;
 }
-/** Whether two runes are twins, the merges Merge all, Auto and a full bag make, and the page rims: of one kind and level. A merge of two
- *  kinds is the player's own choice. */
+/** Whether two runes are twins, the merges Merge all, Auto and a full bag make, and the page rims: since RUNE-SAME-KIND, every merge. */
 export function areTwins(a: Rune, b: Rune): boolean {
-  return canMerge(a, b) && a.kind === b.kind;
+  return canMerge(a, b);
 }
 /** The rune two make: the next level, of the kind of the one dropped onto; it keeps that one's id. */
 const fuse = (_dropped: Rune, onto: Rune): Rune => ({ id: onto.id, kind: onto.kind, lv: (onto.lv + 1) as RuneLv });
@@ -219,7 +219,7 @@ export function mergesReady(state: RuneState): number {
   return mergeAll(copy).length;
 }
 /** Merge every pair of twins, highest level first, the result kept where the more used one was
- *  (on a hero over in the bag). Two runes of different kinds are never merged here: that is the player's choice. Returns the runes made. */
+ *  (on a hero over in the bag). Two runes of different kinds never merge. Returns the runes made. */
 export function mergeAll(state: RuneState): Rune[] {
   const made: Rune[] = [];
   for (;;) {
@@ -387,7 +387,7 @@ export function runeTotals(worn: readonly Rune[] | undefined): string {
   return out.join(', ');
 }
 /** Where a rune can go, for the page to light up: the heroes it can be set on, the bag (when it is worn), the runes it merges with when
- *  dragged (any of its level), and its twins (what a tap merges with). */
+ *  dragged and its twins (what a tap merges with): since RUNE-SAME-KIND the same runes, its kind and level. */
 export function runeTargets(state: RuneState, id: number, kinds: readonly string[]): { heroes: string[]; bag: boolean; merge: number[]; twins: number[] } {
   const at = whereRune(state, id);
   if (!at) return { heroes: [], bag: false, merge: [], twins: [] };
@@ -399,13 +399,13 @@ export function runeTargets(state: RuneState, id: number, kinds: readonly string
   };
 }
 /** Do what a tap on a target means: onto a rune, merge (or swap onto a hero's socket when they do not merge); onto a hero, set it (a full
- *  set gives up `swap`); onto the bag, take it off. Returns what happened, or null when nothing could. A tap merges twins only; `anyKind`
- *  (the bench's drag) merges any two of a level too (FEWER-RUNES). */
+ *  set gives up `swap`); onto the bag, take it off. Returns what happened, or null when nothing could. Only twins merge (RUNE-SAME-KIND);
+ *  `anyKind` is kept for its callers and no longer widens it. */
 export function dropRune(state: RuneState, id: number, to: { rune?: number; kind?: string; bag?: boolean; anyKind?: boolean }): 'merged' | 'set' | 'off' | null {
   if (to.rune !== undefined) {
     const a = whereRune(state, id)?.rune;
     const b = whereRune(state, to.rune)?.rune;
-    if (a && b && (to.anyKind || areTwins(a, b)) && mergeRunes(state, id, to.rune)) return 'merged';
+    if (a && b && areTwins(a, b) && mergeRunes(state, id, to.rune)) return 'merged';
     const onto = whereRune(state, to.rune);
     if (onto?.kind && setRune(state, onto.kind, id, to.rune)) return 'set';
     return null;
