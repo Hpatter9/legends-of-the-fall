@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { AREAS } from '../src/sim/board';
 import { REVIVE_MS } from '../src/sim/lives';
 import { FLOORS } from '../src/render/floorRules';
-import { CAST_MS, facingTo, FACINGS, KING_CELL, KING_SHEETS, kingFacing, kingGround, kingPose, MARGIN, REVIVE_HOLD, REVIVE_LEAD, RISE_MS, reviveBeats, sheetFile, SHEET_FRAMES, sheetFrame, standIn, type PoseState } from '../src/kingRigRules';
+import { CAST_MS, facingTo, FACINGS, frameAt, IDLE_MS, KING_CELL, KING_SHEETS, kingFacing, kingGround, kingPose, MARGIN, RELEASE_AT, RELEASE_HOLD, REVIVE_HOLD, REVIVE_LEAD, RISE_MS, reviveBeats, sheetFile, SHEET_FRAMES, sheetFrame, standIn, swayAt, type PoseState } from '../src/kingRigRules';
 import { kingShown } from '../src/kingFieldRules';
 
 // COMBAT-KING: the king on the field as a rig: facing the foes, its poses, the revive's beats on the sim's own clock, the sheets it takes.
@@ -71,9 +71,9 @@ test('every sheet a king can drop in: an idle each facing, a cast, a kneel, a re
   for (const f of FACINGS) assert.ok(KING_SHEETS.includes(`idle-${f}`));
   assert.equal(sheetFile('iron_stag', 'idle-ne'), 'iron_stag-idle-ne');
   assert.equal(KING_CELL, 224);
-  const n = SHEET_FRAMES['idle-ne'];
+  // (LIVELY: an idle is one breath of IDLE_MS, whatever its frames)
   assert.equal(sheetFrame('idle', 'nw', 0, false).sheet, 'idle-nw');
-  assert.equal(sheetFrame('idle', 'ne', 160 * n, false).frame, 0);
+  assert.equal(sheetFrame('idle', 'ne', IDLE_MS, false).frame, 0);
   assert.equal(sheetFrame('kneel', 'ne', 99999, false).frame, SHEET_FRAMES.kneel - 1);
   // (reduced motion: one frame; a moment's last)
   assert.equal(sheetFrame('cast', 'ne', 0, true).frame, SHEET_FRAMES.cast - 1);
@@ -100,4 +100,48 @@ test('the dais is laid in every land\'s own ground', () => {
   // (two lands on one sheet still differ by their own colour)
   const tints = new Set(AREAS.map((a) => `${kingGround(a).hold}:${kingGround(a).slot}:${kingGround(a).tint}`));
   assert.ok(tints.size > 6);
+});
+
+test('LIVELY: the frames are timed, not ticked: an idle lingers at the breath\'s top and foot, a cast holds its release, a kneel eases into its last pose', () => {
+  // (an idle: the frames at the breath's turn last longer than those between)
+  const lengths = new Map<number, number>();
+  for (let ms = 0; ms < IDLE_MS; ms += 5) {
+    const f = frameAt('idle-ne', 8, ms);
+    lengths.set(f, (lengths.get(f) ?? 0) + 5);
+  }
+  assert.equal(lengths.size, 8, 'every frame plays');
+  assert.ok(lengths.get(0)! > lengths.get(2)! && lengths.get(4)! > lengths.get(6)!, 'held at the top and foot of the breath');
+  // (a cast: the release frame, the one painted at the third of six, holds for a beat at the release)
+  for (const n of [6, 12]) {
+    const r = Math.ceil(n * 0.42) - 1;
+    assert.equal(frameAt('cast', n, (RELEASE_AT + RELEASE_HOLD / 2) * CAST_MS), r, `${n} frames: the release`);
+    assert.ok(frameAt('cast', n, RELEASE_AT * CAST_MS * 0.5) < r, 'the wind-up before it');
+    assert.equal(frameAt('cast', n, CAST_MS), n - 1, 'and back at ease by the end');
+  }
+  // (a kneel eases out into its last pose and holds it, played from its own start)
+  const kneel = [0, 150, 300, 600, 900, 2000].map((ms) => frameAt('kneel', 6, ms));
+  assert.deepEqual(kneel, [...kneel].sort((a, b) => a - b), 'never goes back');
+  assert.ok(kneel[1] >= 1 && kneel[5] === 5, 'quick into it, then held');
+  // (a fuller revive loops its last four frames while the hero is being raised; the first sheets hold their last)
+  const held = new Set([2000, 2170, 2340, 2510].map((ms) => frameAt('revive', 12, ms)));
+  assert.deepEqual([...held].sort((a, b) => a - b), [8, 9, 10, 11]);
+  assert.equal(frameAt('revive', 6, 5000), 5);
+});
+
+test('LIVELY: a fuller idle is drawn for one view and mirrored for its twin; the moments are mirrored to face west', () => {
+  const first = () => 8;
+  const fuller = (sheet: string) => (sheet === 'idle-ne' || sheet === 'idle-se' ? 16 : sheet === 'cast' ? 12 : 8);
+  assert.deepEqual(sheetFrame('idle', 'nw', 0, false, first).sheet, 'idle-nw', 'the first sheets: each view its own');
+  const nw = sheetFrame('idle', 'nw', 0, false, fuller);
+  const sw = sheetFrame('idle', 'sw', 0, false, fuller);
+  assert.deepEqual([nw.sheet, nw.flip, sw.sheet, sw.flip], ['idle-ne', true, 'idle-se', true], 'fuller: the twin view mirrored');
+  assert.equal(sheetFrame('cast', 'nw', 0, false, fuller).flip, true);
+  assert.equal(sheetFrame('cast', 'ne', 0, false, fuller).flip, false);
+  assert.ok(Math.max(...Array.from({ length: 50 }, (_, i) => sheetFrame('idle', 'ne', i * 46, false, fuller).frame)) >= 12, 'a fuller idle plays all its frames');
+});
+
+test('LIVELY: the body sways a little on its disc, on a period of its own; reduced motion holds it still', () => {
+  const sw = Array.from({ length: 40 }, (_, i) => swayAt(i * 100, false).skew);
+  assert.ok(Math.max(...sw) > 0.01 && Math.max(...sw.map(Math.abs)) < 0.03);
+  assert.deepEqual(swayAt(1234, true), { skew: 0, dx: 0 });
 });

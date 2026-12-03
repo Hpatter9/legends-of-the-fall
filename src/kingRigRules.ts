@@ -20,10 +20,10 @@ export type KingSheet = 'idle-ne' | 'idle-nw' | 'idle-se' | 'idle-sw' | 'cast' |
 export const KING_SHEETS: readonly KingSheet[] = ['idle-ne', 'idle-nw', 'idle-se', 'idle-sw', 'cast', 'kneel', 'revive', 'rise'];
 /** A frame's side, as the ruler sheets' cells (`src/art/rulers/<ruler>.png`: 4 across, 224 px). */
 export const KING_CELL = 224;
-/** Frames in each sheet, and ms a frame: the idles loop (a breath, the cloak or banner stirring); the moments play once and hold their
- *  last frame (a cast released, a king on its knees, a hand held up until the hero stands). */
+/** Frames in each of the first sheets (a fuller sheet's own count is read from its width): the idles loop (a breath, the cloak or banner
+ *  stirring); the moments play once and hold their last frame (a cast released, a king on its knees, a hand held up until the hero stands).
+ *  Their timing is `frameAt`'s (LIVELY). */
 export const SHEET_FRAMES: Readonly<Record<KingSheet, number>> = { 'idle-ne': 8, 'idle-nw': 8, 'idle-se': 8, 'idle-sw': 8, cast: 6, kneel: 6, revive: 6, rise: 6 };
-export const SHEET_MS: Readonly<Record<KingSheet, number>> = { 'idle-ne': 160, 'idle-nw': 160, 'idle-se': 160, 'idle-sw': 160, cast: 110, kneel: 120, revive: 130, rise: 130 };
 
 /** The file a sheet is looked for under. */
 export const sheetFile = (ruler: string, sheet: KingSheet): string => `${ruler}-${sheet}`;
@@ -96,15 +96,74 @@ export function kingPose(s: PoseState): { pose: KingPose; p: number } {
   return { pose: 'idle', p: 0 };
 }
 
-/** Which sheet a pose plays, and its frame at `ms` into it (an idle loops; a moment plays once and holds its last frame). Reduced motion
- *  holds one frame: the idle's first, a moment's last. */
-export function sheetFrame(pose: KingPose, facing: KingFacing, ms: number, still: boolean): { sheet: KingSheet; frame: number } {
-  const sheet: KingSheet = pose === 'idle' ? (`idle-${facing}` as KingSheet) : pose;
-  const n = SHEET_FRAMES[sheet];
-  if (still) return { sheet, frame: pose === 'idle' ? 0 : n - 1 };
-  const i = Math.floor(Math.max(0, ms) / SHEET_MS[sheet]);
-  return { sheet, frame: pose === 'idle' ? i % n : Math.min(n - 1, i) };
+/** LIVELY (COMBAT-KING-ART, the owner: "more alive and not so stiff, with clear animations and idle"): the frames are not played at one even
+ *  pace. An idle is one breath of `IDLE_MS` whatever its frames, lingering at the top and the foot of the breath; a cast winds up quickening,
+ *  holds its release (the frame painted on it, at `RELEASE_AT` of the cast) a beat, then eases back; a kneel and a revive or rise ease out
+ *  into their last pose and hold it (a fuller revive's last four frames loop while the hero is being raised). The idle's breath, the disc's
+ *  bob and the body's sway run on periods that never meet (`IDLE_MS`, the disc's `BOB_MS`, `SWAY_MS`), so the king never ticks in step. */
+export const IDLE_MS = 2300;
+export const KNEEL_MS = 1100;
+export const RAISE_MS = 850;
+/** How long the cast holds its release frame (a share of the cast). */
+export const RELEASE_HOLD = 0.12;
+/** A fuller sheet (more frames than the first sheets) is drawn for one view and mirrored for its twin: the back idle for both back views,
+ *  the front for both front views (the prompts' "Fuller sheets"). */
+export const FULLER = 9;
+
+const easeIn = (x: number): number => x * x;
+const easeOut = (x: number): number => 1 - (1 - x) * (1 - x);
+const clamp01 = (x: number): number => Math.max(0, Math.min(1, x));
+
+/** The frame of a sheet of `n` frames `ms` into its pose (an idle: the page's clock). */
+export function frameAt(sheet: KingSheet, n: number, ms: number): number {
+  const last = n - 1;
+  if (sheet.startsWith('idle')) {
+    const p = (((ms % IDLE_MS) + IDLE_MS) % IDLE_MS) / IDLE_MS;
+    // (slow at the breath's top and foot: the time warped so the frames there last longer)
+    const e = p - (0.55 * Math.sin(4 * Math.PI * p)) / (4 * Math.PI);
+    return Math.min(last, Math.floor(clamp01(e) * n)) % n;
+  }
+  if (sheet === 'cast') {
+    const p = clamp01(ms / CAST_MS);
+    const r = Math.max(1, Math.ceil(n * 0.42) - 1);
+    if (p < RELEASE_AT) return Math.min(r - 1, Math.floor(easeIn(p / RELEASE_AT) * r));
+    if (p < RELEASE_AT + RELEASE_HOLD) return r;
+    const q = clamp01((p - RELEASE_AT - RELEASE_HOLD) / (1 - RELEASE_AT - RELEASE_HOLD));
+    return Math.min(last, r + 1 + Math.floor(easeOut(q) * (last - r)));
+  }
+  if (sheet === 'kneel') return Math.min(last, Math.floor(easeOut(clamp01(ms / KNEEL_MS)) * n));
+  // (revive and rise: ease up into the raised pose and hold it; a fuller revive loops its last four while held)
+  const span = sheet === 'rise' ? RISE_MS * 0.6 : RAISE_MS;
+  if (ms < span) return Math.min(last, Math.floor(easeOut(clamp01(ms / span)) * n));
+  if (sheet === 'revive' && n >= FULLER + 1) return last - 3 + (Math.floor((ms - span) / 170) % 4);
+  return last;
 }
+
+/** Which sheet a pose plays and its frame `ms` into the pose (an idle: the page's clock), and whether it is mirrored. `frames` is how many
+ *  frames the painted sheets have (`SHEET_FRAMES` until they are known): with fuller idles the back view is drawn once (north-east) and
+ *  mirrored for north-west, the front once (south-east) for south-west. The moments are painted facing north-east and mirrored to face west.
+ *  Reduced motion holds one frame: the idle's first, a moment's last. */
+export function sheetFrame(pose: KingPose, facing: KingFacing, ms: number, still: boolean, frames?: (sheet: KingSheet) => number | undefined): { sheet: KingSheet; frame: number; flip: boolean } {
+  const west = facing[1] === 'w';
+  let sheet: KingSheet = pose === 'idle' ? (`idle-${facing}` as KingSheet) : pose;
+  let flip = pose !== 'idle' && west;
+  if (pose === 'idle' && west) {
+    const twin = `idle-${facing[0]}e` as KingSheet;
+    if ((frames?.(twin) ?? 0) >= FULLER) {
+      sheet = twin;
+      flip = true;
+    }
+  }
+  const n = frames?.(sheet) ?? SHEET_FRAMES[sheet];
+  if (still) return { sheet, frame: pose === 'idle' ? 0 : n - 1, flip };
+  return { sheet, frame: frameAt(sheet, n, ms), flip };
+}
+
+/** The body's sway on its disc (looks only): a slow lean (a skew, the feet still) and a drift across, on a period of its own; none for reduced
+ *  motion. */
+export const SWAY_MS = 3100;
+export const swayAt = (ms: number, still: boolean): { skew: number; dx: number } =>
+  still ? { skew: 0, dx: 0 } : { skew: 0.016 * Math.sin((ms / SWAY_MS) * Math.PI * 2), dx: 0.7 * Math.sin((ms / (SWAY_MS * 1.37)) * Math.PI * 2) };
 
 /** The stand-in until a king's sheets land: the ruler's own one-way sheet, turned to face west by mirroring (it is painted facing east), a
  *  breath on the idle (a slow rise and fall of its height), a lean into a cast, the hand raised with light in it for a revive, and the hurt

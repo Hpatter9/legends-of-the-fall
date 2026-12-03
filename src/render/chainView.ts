@@ -204,6 +204,20 @@ export class ChainView {
     return { x: x / a.moving.length, y: y / a.moving.length };
   }
 
+  /** KING-DISC: the marching party's rear (world px: across, its middle; down, its nearest hero's feet), for the king's disc to glide
+   *  after, so it follows behind and never over a hero; null with no march. */
+  partyFeet(): { x: number; y: number } | null {
+    const a = this.act;
+    if (!a || !a.moving.length) return null;
+    let x = 0;
+    let y = -Infinity;
+    for (const m of a.moving) {
+      x += m.sprite.x;
+      y = Math.max(y, m.sprite.y);
+    }
+    return { x: x / a.moving.length, y };
+  }
+
   /** One frame of the move, `dt` ms (real time). */
   step(dt: number): void {
     const a = this.act;

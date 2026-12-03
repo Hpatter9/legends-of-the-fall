@@ -1,5 +1,8 @@
 # COMBAT-KING: the fight's corners, and the king on the field
 
+> **COMBAT-KING-ART, KING-DISC**: the owner's painted sheets are wired in and the dais became each ruler's magic disc. See
+> [combat-king-art.md](combat-king-art.md).
+
 Branch `claude/combat-king`, from main 0.661.0. The version and `src/updates.ts` are unchanged.
 
 ## 1. The fight's corners (the HUD; released on its own)
