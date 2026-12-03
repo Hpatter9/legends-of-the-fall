@@ -227,6 +227,26 @@ if (ember && hawk) await drag(ember, { x: hawk.x, y: hawk.y + 30 }, 1.1, 0.9);
 await hold(1.4);
 
 // ---- 4. a rune set on a hero ----
+// (the camera glides in on the knight, so its orbit reads: the runes it wears, spaced evenly)
+await page.evaluate(() => {
+  const g = window.__game;
+  g.takeCam?.();
+  const u = g.b.units.find((x) => x.side === 'hero' && x.tag !== undefined && g.run.roster.find((h) => h.id === x.tag)?.kind === 'knight');
+  const sp = u && g.sprites.get(u.id)?.root;
+  const c = { cx: g.cx, cy: g.cy, z: g.zoom };
+  const to = sp ? { cx: sp.x + 20, cy: sp.y + 40, z: Math.min(g.camLimits().hi, c.z * 1.7) } : c;
+  let i = 0;
+  window.__camHook = () => {
+    const q = Math.min(1, i++ / 20);
+    const e = q * q * (3 - 2 * q);
+    g.held = null;
+    g.cx = g.tx = c.cx + (to.cx - c.cx) * e;
+    g.cy = g.ty = c.cy + (to.cy - c.cy) * e;
+    g.zoom = g.tzoom = c.z + (to.z - c.z) * e;
+    g.place();
+  };
+});
+await hold(0.8);
 beat('Onto a hero: its runes space evenly round it');
 const gale = await box('.rfRune[data-kind="gale"]');
 const kn = await heroAt('knight');
@@ -240,6 +260,7 @@ const band = await box('#runeBand');
 await hold(0.3);
 if (stone && band) await drag(stone, { x: band.r - 12, y: band.y + 44 }, 1.2, 0.3);
 await hold(2.2);
+await page.evaluate(() => { window.__camHook = null; });
 const end = n;
 const state = await page.evaluate(() => JSON.parse(JSON.stringify(window.__game.run.runes)));
 console.log('runes at the end', JSON.stringify(state));
