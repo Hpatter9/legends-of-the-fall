@@ -1010,7 +1010,9 @@ export class EpicRun {
         const al = (t >= V.BOLT * k ? 1 : 0.65 + 0.35 * charge(t, k)) * (o.steady || e.reduced ? 1 : crackle(t / k, seed)) * (o.max ?? 1);
         return { x: p0.x, y: p0.y, alpha: al, col: e.reduced ? 2 : (Math.floor(t / ((arc.ms * k) / arc.n)) + seed) % arc.n, rot: Math.atan2(p1.y - p0.y, p1.x - p0.x), sx: (reach * len) / Math.max(1, arc.fw * sc * th), scale: th, flip: seed % 2 === 1 };
       };
-      e.cc.add(e.host, { look: look(arc, arc.fw * sc, true), pose }, { look: look(arc, arc.fw * sc), pose });
+      // (EIDOLON-EPIC 4: the thin arcs, many of them, without their soft glow: their cores read well enough, and it halves their drawing)
+      if (th < 0.8) e.cc.add(e.host, { look: look(arc, arc.fw * sc), pose });
+      else e.cc.add(e.host, { look: look(arc, arc.fw * sc, true), pose }, { look: look(arc, arc.fw * sc), pose });
     };
     // (EIDOLON-EPIC 4, the owner's notes: a real cage of lightning. Each side, pylon to pylon, crackles at three heights (low, middle and
     //  top), so the sides read as walls of bars; the two diagonals cross over the top; forked arcs skitter over the ground inside it,
