@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.689.0',
+    date: '2026-12-03',
+    title: 'Runes merge with their own colour',
+    notes: ['Two runes now merge only when they share a colour and a level: an Ember with an Ember, a Hawk with a Hawk.', 'Dropping a rune on a different colour no longer merges them; it says so, or sets the rune on that hero instead.'],
+  },
+  {
     version: '0.688.0',
     date: '2026-12-03',
     title: 'Runes flare as they merge',
