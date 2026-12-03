@@ -6,6 +6,7 @@ Run: python3 tools/blender-fx/eidolons/epic_parts.py <out dir>          (PART=fl
   flamejet   Askel's flamethrower: one solid torrent of fire pouring out along the ground from a point at its left end (the mouth), a
              loop; the page turns it to aim and stretches it to reach (seen from the game's camera, running across the screen)
   plume      Askel's howl (EIDOLON-EPIC 3): embers and little tongues of fire rising from his throat in a column, a loop
+  indraw     Askel's in-breath (EIDOLON-EPIC 3): embers and wisps of fire drawn in from all round, spiralling into his mouth at the middle, a loop
   shimmer    heat haze: faint wavering bands of warm light rising off hot ground, a loop
   dust       a puff of dust kicked up where feet strike or skid, or something lands: billowing out low and thinning away
   smoulder   a thin wisp of smoke curling up off burnt ground, a loop
@@ -66,6 +67,7 @@ rnd = random.Random(41)
 PARTS = {
     'flamejet': (448, 176, 16, 0.9),
     'plume': (112, 256, 16, 2.9),
+    'indraw': (192, 192, 16, 0.6),
     'shimmer': (96, 176, 16, 2.3),
     'dust': (176, 104, 14, 0.7),
     'smoulder': (64, 160, 16, 2.0),
@@ -257,6 +259,43 @@ def plume():
             o.scale = (k_, k_, k_)
 
     render(sc, 'plume', n, step)
+
+
+def indraw():
+    """His in-breath (EIDOLON-EPIC 3, the reverse of the howl's plume): embers and small tongues of fire drawn in from all round, spiralling
+    in faster and faster to the middle (his mouth), shrinking and brightening as they go; a loop."""
+    sc, n = scene('indraw')
+    fire, clock = A.fire_mat()
+    hot, _ = A.flat_mat((1.0, 0.42, 0.06, 1), 1.3)
+    warm, _ = A.flat_mat((0.9, 0.16, 0.02, 1), 1.0)
+    bits = []
+    for k in range(48):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1)
+        o = bpy.context.object
+        o.data.materials.append(hot if k % 3 == 0 else warm)
+        bits.append((o, rnd.uniform(0, 1), rnd.uniform(0, math.tau), rnd.uniform(3.2, 4.2), rnd.uniform(0.045, 0.085), rnd.uniform(-0.6, 0.6)))
+    wisps = [(ball(None, fire, sub=3), j / 8, j / 8 * math.tau) for j in range(8)]
+
+    def step(i):
+        t = i / n
+        clock.outputs[0].default_value = i * 0.3
+        for o, ph, a0, R, r, z0 in bits:
+            d = (ph + t) % 1.0
+            rr = R * (1 - d) ** 1.4
+            a = a0 + d * math.tau * 1.3
+            o.location = (math.cos(a) * rr, math.sin(a) * rr * 0.8, z0 * (1 - d))
+            k_ = r * min(1.0, d / 0.1) * (0.6 + 0.6 * d)
+            o.scale = (k_, k_, k_)
+        for o, ph, a0 in wisps:
+            d = (ph + t) % 1.0
+            rr = 3.0 * (1 - d) ** 1.3
+            a = a0 + d * math.tau
+            o.location = (math.cos(a) * rr, math.sin(a) * rr * 0.8, 0)
+            s_ = 0.22 * (1 - d) * min(1.0, d / 0.15)
+            o.scale = (s_ * 1.4, s_, s_)
+            tint(o, 0.3 + 0.5 * (1 - d), 0.6 * d)
+
+    render(sc, 'indraw', n, step)
 
 
 def shimmer():
@@ -1598,7 +1637,7 @@ def darkring():
     render(sc, 'darkring', n, step)
 
 
-ALL = {'flamejet': flamejet, 'plume': plume, 'shimmer': shimmer, 'dust': dust, 'smoulder': smoulder, 'column': column, 'lightwave': lightwave, 'emblem': emblem,
+ALL = {'flamejet': flamejet, 'plume': plume, 'indraw': indraw, 'shimmer': shimmer, 'dust': dust, 'smoulder': smoulder, 'column': column, 'lightwave': lightwave, 'emblem': emblem,
        'icewave': icewave, 'icewall': icewall, 'iceshatter': iceshatter, 'iceburst': iceburst, 'icesplash': icesplash, 'steam': steam,
        'pylon': pylon, 'arc': arc, 'bolt': bolt, 'sparks': sparks, 'motes': motes, 'discharge': discharge, 'fern': fern,
        'mound': mound, 'rockring': rockring, 'gpillar': gpillar, 'gravel': gravel, 'grit': grit, 'crumble': crumble,

@@ -582,3 +582,22 @@ Nivra and Voltara are within that spread (a call twice as long meets more of tho
 - New files, all under `src/art/eidolons/fx/` and so in the service worker's list: `epic-plume` (and its glow), `epic-icesplash`,
   `epic-rockring`, `epic-hookchain`, `epic-tear`; `epic-icewall`, `epic-iceshatter` and `epic-iceburst` rendered again in the new ice
   (about 240 KB in all).
+
+### Askel's in-breath and howl (the owner's notes on his EPIC-3 clip)
+
+- **The in-breath.** His rear strip is retimed through the beat (`INHALE_KEYS`, a `keys` segment: the strip's frames at set times): a
+  slow pull up and back to its tallest frame (13) over 850 ms, his head up and jaws parting; a held beat at the top (300 ms, his throat
+  pulsing); then the snap forward and down (frames 15 to 23) as the torrent fires. His chest swells with it (`swellOf`: up to 7% bigger,
+  let go at the snap). Embers and wisps of fire are drawn spiralling into his mouth (a new Blender piece, `indraw`, the reverse of the
+  howl's plume), a hot glow builds in his throat (`glowSheet`), and heat shimmer rises round his head; a gust as he draws it in.
+- **The howl.** Tipping the rear's last frame back did not read. The stand-in is now built from the frames there are (`HOWL_KEYS`): the
+  rear strip's descent played backwards, so he rises off his forepaws to stand tall, his muzzle to the sky (500 ms); held there with his
+  chest working (frames 12 to 14 and back, the throat pulsing) for a second and a half; and down again (500 ms). Rings of sound roll off
+  his muzzle every quarter-second (`ringSheet`), embers and a jet of flame shoot straight up out of his jaws like a geyser (the torrent's
+  own sheet turned upright, and the plume), a faint orange shockwave runs out over the ground under him, and the camera pushes in a
+  little on him (`EpicEnv.push`, 1.1 times, eased back as he comes down), with a low rumble.
+- **The painted strips** to replace the stand-ins: `askel-inhale` (18 frames) and `askel-howl` drawn again frame by frame (20 frames), in
+  `eidolon-epic-art-prompts.md` "New strips", on `art/eidolon-epic-2`, with one row for both in `docs/art-needed.md`.
+- **The board's frame rate during a call.** Capping it at 30 a second during a call (the saver's rate) was tried and measured on Voltara: no
+  change under the throttled measure (its frames are all slower than 30 a second already), and on a real phone it would only halve the
+  camera's smoothness through a call, so it is not kept.

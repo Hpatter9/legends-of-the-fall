@@ -171,7 +171,7 @@ test('the shape is fixed by the board, and with the switch off the strike is the
 
 /* ------------------------------------------------------------------ the page's rules (`src/eidolonEpicRules.ts`) */
 
-import { chainReach, dragOf, headGeo, HEAD_SHARE, hookChains, tearFrame, CRUMBLE_MS, GORM_FOOT, GORM_REACH, gormSpot, ringTiles, ASKEL_BLAST, ASKEL_MOUTH, motionAt, stripPoint, chainAt, eyesOpen, headOut, nightOf, VAELKHAR, charge, GORM, gormGeo, gormPose, tossOf, VOLTARA, voltaraPose, ASKEL, askelGeo, askelJet, askelPose, askelTrail, AURELAN, aurelanGeo, aurelanPose, EPIC_SHEETS, EPIC_SHORT, EPIC_USES, epicHits, epicMoment, epicTimes, isEpic, NIVRA, nivraGeo, nivraPose, whiteOut } from '../src/eidolonEpicRules';
+import { HOWL_RISE, INHALE_HOLD, INHALE_TOP, howlOf, swellOf, chainReach, dragOf, headGeo, HEAD_SHARE, hookChains, tearFrame, CRUMBLE_MS, GORM_FOOT, GORM_REACH, gormSpot, ringTiles, ASKEL_BLAST, ASKEL_MOUTH, motionAt, stripPoint, chainAt, eyesOpen, headOut, nightOf, VAELKHAR, charge, GORM, gormGeo, gormPose, tossOf, VOLTARA, voltaraPose, ASKEL, askelGeo, askelJet, askelPose, askelTrail, AURELAN, aurelanGeo, aurelanPose, EPIC_SHEETS, EPIC_SHORT, EPIC_USES, epicHits, epicMoment, epicTimes, isEpic, NIVRA, nivraGeo, nivraPose, whiteOut } from '../src/eidolonEpicRules';
 import { callMs } from '../src/eidolonRules';
 import { existsSync, readFileSync } from 'node:fs';
 import { pageSheets } from '../src/eidolonWarmRules';
@@ -240,7 +240,16 @@ test('Askel\'s torrent leaves his jaws frame by frame, mirrored with him', () =>
   assert.ok(l.y < at.y - 60 && l.y === r.y);
   // (the howl's stand-in is a held pose; the jet's frames come from the blast strip while it pours)
   assert.equal(motionAt('askel', ASKEL.BLAST + 100)!.seg.strip, ASKEL_BLAST);
-  assert.equal(motionAt('askel', ASKEL.HOWL + 500)!.seg.mode, 'hold');
+  // (EIDOLON-EPIC 3, the owner's notes: the in-breath and the howl are his rear strip retimed until their strips land: a rise, a hold, a fall)
+  assert.equal(motionAt('askel', ASKEL.HOWL + 500)!.seg.mode, 'keys');
+  assert.equal(motionAt('askel', ASKEL.HOWL)!.frame, 23, 'the howl rises from the blast\'s pose');
+  assert.equal(motionAt('askel', ASKEL.HOWL + HOWL_RISE)!.frame, 13, 'tall, his muzzle to the sky');
+  assert.equal(motionAt('askel', ASKEL.AWAY - 1)!.frame, 23, 'and down again');
+  assert.equal(motionAt('askel', ASKEL.REAR + INHALE_TOP)!.frame, 13, 'the breath drawn in to the top');
+  assert.ok(motionAt('askel', ASKEL.REAR + INHALE_TOP + INHALE_HOLD / 2)!.frame <= 14, 'held at the top');
+  assert.equal(motionAt('askel', ASKEL.BLAST - 1)!.frame, 23, 'snapping forward as the torrent fires');
+  assert.ok(swellOf(ASKEL.REAR + INHALE_TOP + 100) > 0.06 && swellOf(ASKEL.BLAST + 10) === 0, 'his chest swells and lets go');
+  assert.ok(howlOf((ASKEL.HOWL + ASKEL.AWAY) / 2) > 0.99 && howlOf(ASKEL.HOWL - 1) === 0);
 });
 
 /** A webp's frame size (the VP8X header's canvas, or the VP8L header's 14-bit sizes). */
