@@ -103,7 +103,8 @@ async function drag(page, from, to, hold) {
   await wait(page, 120);
   if (hold) await hold();
   await page.mouse.up();
-  await wait(page, 500);
+  // (soon after the drop, so a merge's flare is caught near its peak: RUNE-MERGE-FLARE)
+  await wait(page, 200);
 }
 
 for (const [w, h] of SIZES) {
@@ -144,6 +145,10 @@ for (const [w, h] of SIZES) {
     await shot(page, 'merge-held', w);
   });
   check(tip === 'Merge → Hawk II', `${w}: snapped to the Hawk I, the preview says "${tip}"`);
+  // (RUNE-MERGE-FLARE: just merged, the Hawk II is flaring: bigger and brighter, a ring and sparks; then settled)
+  const flaring = await page.evaluate(() => [...window.__game.runeFloat.clusters.values()].some((c) => c.kind === 'hawk' && c.lv === 2 && c.flare !== undefined));
+  await shot(page, 'merge-flare', w);
+  check(process.env.REDUCED ? true : flaring, `${w}: the merged rune flares`);
   const m = await runes(page);
   check(m.bag.length === 5 && m.bag.some((r) => r.kind === 'hawk' && r.lv === 2) && !m.bag.some((r) => r.kind === 'ember'), `${w}: let go, they are a Hawk II`);
   await wait(page, 500);
