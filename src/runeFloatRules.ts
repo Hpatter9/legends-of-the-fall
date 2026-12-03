@@ -255,7 +255,7 @@ export interface DropAt {
 /** What a drop does: merge onto a rune, set on a hero, take off a hero into the bag, go home (nothing changes), or be refused with a word. */
 export type DropDo = { do: 'merge'; onto: number } | { do: 'set'; kind: string } | { do: 'off' } | { do: 'home' } | { do: 'refuse'; why: string };
 
-/** The drop of rune `id` at `to`. A rune over another merges when they can (any two of a level: FEWER-RUNES' drag), else is
+/** The drop of rune `id` at `to`. A rune over another merges when they can (one kind and level: RUNE-SAME-KIND), else is
  *  refused; over a hero it is set (or refused, saying why); a worn rune let go over the band comes off into the bag; anywhere else it
  *  floats back to where it was. */
 export function dropOf(state: RuneState, id: number, to: DropAt, kinds: readonly string[]): DropDo {
@@ -264,7 +264,7 @@ export function dropOf(state: RuneState, id: number, to: DropAt, kinds: readonly
   if (to.rune !== undefined && to.rune !== id) {
     const b = whereRune(state, to.rune)?.rune;
     if (b && canMerge(at.rune, b)) return { do: 'merge', onto: to.rune };
-    return { do: 'refuse', why: b ? `${shortRune(at.rune)} and ${shortRune(b)} do not merge: two runes of one level do` : 'That rune is gone' };
+    return { do: 'refuse', why: b ? `${shortRune(at.rune)} and ${shortRune(b)} do not merge: only two runes of one colour and level do` : 'That rune is gone' };
   }
   if (to.kind) {
     if (at.kind === to.kind) return { do: 'home' };
