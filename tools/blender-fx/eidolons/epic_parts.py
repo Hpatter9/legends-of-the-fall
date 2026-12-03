@@ -5,6 +5,7 @@ Run: python3 tools/blender-fx/eidolons/epic_parts.py <out dir>          (PART=fl
 
   flamejet   Askel's flamethrower: one solid torrent of fire pouring out along the ground from a point at its left end (the mouth), a
              loop; the page turns it to aim and stretches it to reach (seen from the game's camera, running across the screen)
+  plume      Askel's howl (EIDOLON-EPIC 3): embers and little tongues of fire rising from his throat in a column, a loop
   shimmer    heat haze: faint wavering bands of warm light rising off hot ground, a loop
   dust       a puff of dust kicked up where feet strike or skid, or something lands: billowing out low and thinning away
   smoulder   a thin wisp of smoke curling up off burnt ground, a loop
@@ -56,6 +57,7 @@ rnd = random.Random(41)
 # Each piece: its frame in hero pixels, how many frames, and where the camera looks (tiles above the ground point; for the jet, along it).
 PARTS = {
     'flamejet': (448, 176, 16, 0.9),
+    'plume': (112, 256, 16, 2.9),
     'shimmer': (96, 176, 16, 2.3),
     'dust': (176, 104, 14, 0.7),
     'smoulder': (64, 160, 16, 2.0),
@@ -208,6 +210,41 @@ def flamejet():
             tint(o, 0.12 + 0.7 * seg(d, 0.55, 1.0) + 0.6 * (1 - seg(d, 0.0, 0.06)), 1.0 - seg(d, 0.0, 0.35))
 
     render(sc, 'flamejet', n, step)
+
+
+def plume():
+    """The howl's plume: little tongues of fire licking up out of his throat (the bottom of the frame) and a column of embers rising off
+    them, swaying and thinning as they climb; a loop."""
+    sc, n = scene('plume')
+    fire, clock = A.fire_mat()
+    hot, _ = A.flat_mat((1.0, 0.42, 0.06, 1), 1.3)
+    warm, _ = A.flat_mat((0.9, 0.16, 0.02, 1), 1.0)
+    tongues = [(ball(None, fire, sub=3), j / 7, rnd.uniform(0.8, 1.2)) for j in range(7)]
+    embers = []
+    for k in range(44):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1)
+        o = bpy.context.object
+        o.data.materials.append(hot if k % 3 == 0 else warm)
+        embers.append((o, rnd.uniform(0, 1), rnd.uniform(-0.5, 0.5), rnd.uniform(0, math.tau), rnd.uniform(0.035, 0.07)))
+
+    def step(i):
+        t = i / n
+        clock.outputs[0].default_value = i * 0.3
+        for o, ph, s_ in tongues:
+            d = (ph + t) % 1.0
+            sway = 0.18 * math.sin(d * math.tau + ph * 5)
+            o.location = (sway * ACROSS[0], sway * ACROSS[1], 0.2 + 1.6 * d)
+            r = s_ * (0.26 - 0.2 * d)
+            o.scale = (r, r, r * 2.0)
+            tint(o, 0.35 + 0.65 * d, 0.15 * (1 - seg(d, 0.0, 0.3)))
+        for o, ph, x, a, r in embers:
+            d = (ph + t) % 1.0
+            sway = x * (0.4 + d) + 0.3 * math.sin(d * math.tau * 1.5 + a)
+            o.location = (sway * ACROSS[0], sway * ACROSS[1], 0.4 + 5.0 * d)
+            k_ = r * min(1.0, d / 0.08, (1.0 - d) / 0.35)
+            o.scale = (k_, k_, k_)
+
+    render(sc, 'plume', n, step)
 
 
 def shimmer():
@@ -1259,7 +1296,7 @@ def darkring():
     render(sc, 'darkring', n, step)
 
 
-ALL = {'flamejet': flamejet, 'shimmer': shimmer, 'dust': dust, 'smoulder': smoulder, 'column': column, 'lightwave': lightwave, 'emblem': emblem,
+ALL = {'flamejet': flamejet, 'plume': plume, 'shimmer': shimmer, 'dust': dust, 'smoulder': smoulder, 'column': column, 'lightwave': lightwave, 'emblem': emblem,
        'icewave': icewave, 'icewall': icewall, 'iceshatter': iceshatter, 'iceburst': iceburst, 'steam': steam,
        'pylon': pylon, 'arc': arc, 'bolt': bolt, 'sparks': sparks, 'motes': motes, 'discharge': discharge, 'fern': fern,
        'mound': mound, 'gpillar': gpillar, 'gravel': gravel, 'grit': grit, 'crumble': crumble,

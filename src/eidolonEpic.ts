@@ -14,7 +14,7 @@ import { tileAt } from './sim/board';
 import { holdImage, type CallCanvas, type Look } from './callCanvas';
 import { stagePieces, stageScale, type CallEnv } from './callPieces';
 import { scorchFrame, STAGED, type StagedLook } from './eidolonStage';
-import { MOTIONS, motionAt, motionUrl, type MotionStrip, ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, browOf, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
+import { HOWL_MOUTH, ASKEL_REAR, HOWL_TIP, ASKEL_BLAST, ASKEL_MOUTH, stripBox, stripPoint, MOTIONS, motionAt, motionUrl, type MotionStrip, ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, browOf, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
 import { groundDecal, groundFrames } from './render/groundSheet';
 import { at as tileTop } from './render/iso';
 import type { Fx } from './render/fx';
@@ -129,15 +129,6 @@ function headFigure(src: string, w: number): string {
   } catch {
     return src;
   }
-}
-
-/** How a painted strip's frame is drawn for a creature drawn `size` tall: the painted creature fills about two thirds of its frame, and
- *  its feet stand on the line the prompts set (56 px up a 256 px frame; Voltara's 32, Gorm's 20; Nivra's tall leap and dive from their
- *  bottoms). */
-function stripBox(id: string, s: MotionStrip, size: number): { w: number; h: number; ox: number; oy: number } {
-  const k = (size * 1.55) / s.fw;
-  const oy = s.fh > s.fw ? 0.94 : id === 'voltara' ? 0.875 : id === 'gorm' ? 0.92 : 0.78;
-  return { w: Math.round(s.fw * k), h: Math.round(s.fh * k), ox: 0.5, oy };
 }
 
 /** Bring a creature's painting down to the size the show will draw it at on this screen, ahead (as the Eidolon is warmed). */
@@ -315,6 +306,7 @@ export class EpicRun {
     at('rear', ASKEL.REAR + 200, 'crackle');
     at('blast', ASKEL.BLAST, 'fireWhoosh');
     at('roar', ASKEL.BLAST + ASKEL.REACH_MS, 'fireBoom');
+    at('howl', ASKEL.HOWL + 120, 'wolfHowl');
     at('away', ASKEL.AWAY + 200, 'dash');
   }
 
@@ -431,7 +423,9 @@ export class EpicRun {
           // (a strip that travels in its own frame is drawn still, where the pose stands as it begins or ends)
           const at = m.seg.anchor ? poseOf((m.seg.anchor === 'start' ? m.seg.from : m.seg.to - 1) * e.pace) ?? p : p;
           const alpha = m.seg.anchor ? Math.min(1, p.alpha + (m.seg.anchor === 'start' ? 1 : 0)) : p.alpha;
-          return { x: at.x + p.shake, y: at.y - (m.seg.ground ? 0 : p.lift), alpha, col: e.reduced && m.seg.mode === 'loop' ? 0 : m.frame, flip };
+          // (a held stand-in pose is tipped as the code's pose leans: Askel's head thrown back to howl, about his feet)
+          const rot = m.seg.mode === 'hold' ? (p.face * p.rot * Math.PI) / 180 : 0;
+          return { x: at.x + p.shake, y: at.y - (m.seg.ground ? 0 : p.lift), alpha, col: e.reduced && m.seg.mode === 'loop' ? 0 : m.frame, flip, ...(rot ? { rot } : {}) };
         },
       });
     }
@@ -944,10 +938,23 @@ export class EpicRun {
       return p;
     };
     this.creature(g.size, poseAt, true, true, 0, aim.x >= g.stand.x);
-    // (where the torrent leaves him: his jaws, in front of his chest as he drops to his forepaws)
+    // (where the torrent leaves him: his jaws in the blast strip's first frame as he stands (EIDOLON-EPIC 3); while it plays, his jaws in
+    //  each frame, mirrored with him: `mouthNow`)
     const face = aim.x >= g.stand.x ? 1 : -1;
-    const mouth = { x: g.stand.x + face * g.size * 0.3, y: g.stand.y - g.size * 0.42 };
+    const foesRight = aim.x >= g.stand.x;
+    const mouth = stripPoint('askel', ASKEL_BLAST, g.size, ASKEL_MOUTH[0], g.stand, foesRight);
     this.mouthAt = mouth;
+    const blastDrawn = () => {
+      const im = holdImage(motionUrl(ASKEL_BLAST));
+      return im.complete && im.naturalWidth > 0;
+    };
+    const mouthNow = (t: number): P => {
+      const p = poseAt(t);
+      if (!p || e.reduced || !blastDrawn()) return mouth;
+      const m = motionAt('askel', t, k);
+      const frame = m && m.seg.strip === ASKEL_BLAST ? m.frame : 0;
+      return stripPoint('askel', ASKEL_BLAST, g.size, ASKEL_MOUTH[frame % ASKEL_MOUTH.length], { x: p.x + p.shake, y: p.y - p.lift }, foesRight);
+    };
     // (the fire gathering in his throat as he rears: the tile fire, small, at his jaws)
     if (!e.reduced) e.cc.add(e.host, ...stagePieces(fire, mouth.x - face * g.size * 0.05, mouth.y + 18, sc, { delay: (ASKEL.REAR + 250) * k, ms: (ASKEL.BLAST - ASKEL.REAR - 250) * k, mul: 0.55 }, e.glow, born, e.env));
     // (the dust he throws up: skidding to a stop, dropping onto his forepaws, wheeling away)
@@ -956,6 +963,17 @@ export class EpicRun {
       dust(g.stand.x + (g.stand.x >= g.from.x ? 1 : -1) * g.size * 0.2, g.stand.y, ASKEL.SKID, 0.8, g.stand.x < g.from.x);
       dust(g.stand.x + face * g.size * 0.2, g.stand.y, ASKEL.BLAST - 60, 0.95);
       dust(g.stand.x, g.stand.y, ASKEL.AWAY + 160, 0.75, face > 0);
+    }
+    // (EIDOLON-EPIC 3: the howl: embers and little flames rising from his throat as his head goes back)
+    if (!e.reduced) {
+      const pl = EPIC_SHEETS.plume;
+      // (his jaws as his head is tipped back, about his feet: `HOWL_TIP`)
+      const tip = (-face * HOWL_TIP * Math.PI) / 180;
+      const jaws = stripPoint('askel', ASKEL_REAR, g.size, HOWL_MOUTH, g.stand, foesRight);
+      const dx = jaws.x - g.stand.x;
+      const dy = jaws.y - g.stand.y;
+      const throat = { x: g.stand.x + dx * Math.cos(tip) - dy * Math.sin(tip), y: g.stand.y + dx * Math.sin(tip) + dy * Math.cos(tip) };
+      this.sheetAt(pl, throat.x, throat.y + g.size * 0.04, pl.fw * sc * 1.3, (ASKEL.HOWL + 150) * k, { until: (ASKEL.HOWL_END - 150) * k });
     }
     // (the torrent: one solid stream from his jaws across the foes, past them, turned to aim; its glow under it)
     const ang = Math.atan2(aim.y - mouth.y, aim.x - mouth.x);
@@ -968,7 +986,10 @@ export class EpicRun {
       // (a piece that answers null is taken away for good: before the blast it waits, unseen)
       if (!j) return t < ASKEL.BLAST * k ? { x: mouth.x, y: mouth.y, alpha: 0, col: 0 } : null;
       if (e.reduced) return { x: mouth.x, y: mouth.y, alpha: j.alpha, col: 3, rot: left ? ang - Math.PI : ang, flip: left, sx: 1 };
-      return { x: mouth.x, y: mouth.y, alpha: j.alpha, col: frameOf(jet, t), rot: left ? ang - Math.PI : ang, flip: left, sx: Math.max(0.04, j.reach) };
+      // (from his jaws as they are this frame, still turned on the foes' middle)
+      const m0 = mouthNow(t);
+      const a0 = Math.atan2(aim.y - m0.y, aim.x - m0.x);
+      return { x: m0.x, y: m0.y, alpha: j.alpha, col: frameOf(jet, t), rot: left ? a0 - Math.PI : a0, flip: left, sx: Math.max(0.04, j.reach) };
     };
     e.cc.add(e.host, { look: look(jet, reach, true), pose: jetPose }, { look: look(jet, reach), pose: jetPose });
     // (the cone's ground: every tile in the sim's cone scorched as the torrent reaches it, flames licking up on it, then smouldering)
@@ -1001,7 +1022,8 @@ export class EpicRun {
         });
       });
       const sm = EPIC_SHEETS.smoulder;
-      const smokes = tiles.filter((_, i) => i % 3 === 1).slice(0, e.saver ? 3 : 8);
+      // (EIDOLON-EPIC 3: none right at his feet, and thinner, so the smoke does not bury him as he howls)
+      const smokes = tiles.filter((tl, i) => i % 3 === 1 && tl.d > 0.3).slice(0, e.saver ? 3 : 8);
       smokes.forEach((tl, i) => {
         const from = ASKEL.STOP * k + i * 90;
         e.cc.add(e.host, {
@@ -1012,7 +1034,7 @@ export class EpicRun {
             const out = e.env.out();
             const fade = out === null ? 1 : Math.max(0, 1 - (n - out) / 900);
             if (fade <= 0) return null;
-            return { x: tl.p.x, y: tl.p.y + 4, alpha: Math.min(1, (t - from) / 500) * fade * 0.85, col: frameOf(sm, t + i * 130), flip: i % 2 === 1 };
+            return { x: tl.p.x, y: tl.p.y + 4, alpha: Math.min(1, (t - from) / 500) * fade * 0.6, col: frameOf(sm, t + i * 130), flip: i % 2 === 1 };
           },
         });
       });

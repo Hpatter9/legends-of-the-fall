@@ -21,6 +21,7 @@ COLOURS = 32
 # (name: frame width, height; whether it is light (hard alpha where bright, and a glow sheet) or soft (steps of see-through only))
 PARTS = {
     'flamejet': (448, 176, 'light'),
+    'plume': (112, 256, 'light'),
     'shimmer': (96, 176, 'haze'),
     'dust': (176, 104, 'soft'),
     'smoulder': (64, 160, 'soft'),

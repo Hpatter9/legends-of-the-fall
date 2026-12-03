@@ -133,18 +133,20 @@ test('the shape is fixed by the board, and with the switch off the strike is the
 
 /* ------------------------------------------------------------------ the page's rules (`src/eidolonEpicRules.ts`) */
 
-import { chainAt, eyesOpen, headOut, nightOf, VAELKHAR, charge, GORM, gormGeo, gormPose, tossOf, VOLTARA, voltaraPose, ASKEL, askelGeo, askelJet, askelPose, askelTrail, AURELAN, aurelanGeo, aurelanPose, EPIC_SHEETS, EPIC_SHORT, EPIC_USES, epicHits, epicMoment, epicTimes, isEpic, NIVRA, nivraGeo, nivraPose, whiteOut } from '../src/eidolonEpicRules';
+import { ASKEL_BLAST, ASKEL_MOUTH, motionAt, stripPoint, chainAt, eyesOpen, headOut, nightOf, VAELKHAR, charge, GORM, gormGeo, gormPose, tossOf, VOLTARA, voltaraPose, ASKEL, askelGeo, askelJet, askelPose, askelTrail, AURELAN, aurelanGeo, aurelanPose, EPIC_SHEETS, EPIC_SHORT, EPIC_USES, epicHits, epicMoment, epicTimes, isEpic, NIVRA, nivraGeo, nivraPose, whiteOut } from '../src/eidolonEpicRules';
 import { callMs } from '../src/eidolonRules';
 import { existsSync, readFileSync } from 'node:fs';
 import { pageSheets } from '../src/eidolonWarmRules';
 
-test('a new call\'s moment: the painting first, the strike on the show\'s hit, 4 to 10 s in full, quicker when short', () => {
+// (EIDOLON-EPIC 3, the owner's call: no painted pass before the creature, and no ten-second cap: each call as long as it needs)
+test('a new call\'s moment: straight on to the creature after the horn, the strike on the show\'s hit, quicker when short', () => {
   for (const id of ['askel', 'aurelan', 'nivra', 'voltara', 'gorm', 'vaelkhar']) {
     assert.ok(isEpic(id));
     const full = epicMoment(id, false)!;
     const short = epicMoment(id, true)!;
-    assert.ok(full.EXIT > full.PASS && full.SPRITE === full.EXIT && full.BUILD < full.STRIKE && full.STRIKE < full.AFTER && full.AFTER < full.RESUME);
-    assert.ok(callMs(full) >= 4000 && callMs(full) <= 10000, `${id} ${callMs(full)}`);
+    assert.ok(full.EXIT === full.PASS && full.EXIT <= 500 && full.SPRITE === full.EXIT && full.BUILD < full.STRIKE && full.STRIKE < full.AFTER && full.AFTER < full.RESUME);
+    assert.equal(short.EXIT, 0);
+    assert.ok(callMs(full) >= 4000 && callMs(full) <= 25000, `${id} ${callMs(full)}`);
     assert.ok(callMs(short) < callMs(full));
     assert.equal(epicHits(id, full, false)[0], full.STRIKE);
     assert.equal(epicHits(id, short, true)[0], short.STRIKE);
@@ -178,6 +180,29 @@ test('Askel: comes on from the far side, stands inside the screen to the side of
   assert.equal(askelJet(ASKEL.BLAST - 100), null);
   assert.ok(askelJet(ASKEL.BLAST + ASKEL.REACH_MS)!.reach > 0.99);
   assert.equal(askelJet(ASKEL.AWAY + 200), null);
+  // (EIDOLON-EPIC 3: the torrent is out before he howls; he howls with his head back, then goes)
+  assert.equal(askelJet(ASKEL.HOWL), null);
+  assert.ok(ASKEL.HOWL_END - ASKEL.HOWL >= 1800 && ASKEL.STOP < ASKEL.HOWL && ASKEL.HOWL_END < ASKEL.AWAY);
+  const g = askelGeo({ x: -60, y: 300 }, { x: 196, y: 280 }, 393, 852);
+  assert.ok(askelPose(g, (ASKEL.HOWL + ASKEL.HOWL_END) / 2)!.rot < -10, 'head thrown back');
+});
+
+test('Askel\'s torrent leaves his jaws frame by frame, mirrored with him', () => {
+  assert.equal(ASKEL_MOUTH.length, ASKEL_BLAST.n);
+  const at = { x: 200, y: 400 };
+  for (const [i, pt] of ASKEL_MOUTH.entries()) {
+    // (his jaws are in the front, upper part of his frame: the strip faces left)
+    assert.ok(pt[0] < ASKEL_BLAST.fw * 0.25 && pt[1] > ASKEL_BLAST.fh * 0.2 && pt[1] < ASKEL_BLAST.fh * 0.4, `frame ${i}`);
+    if (i) assert.ok(Math.abs(pt[0] - ASKEL_MOUTH[i - 1][0]) <= 3 && Math.abs(pt[1] - ASKEL_MOUTH[i - 1][1]) <= 3, `smooth at ${i}`);
+  }
+  const l = stripPoint('askel', ASKEL_BLAST, 140, ASKEL_MOUTH[0], at, false);
+  const r = stripPoint('askel', ASKEL_BLAST, 140, ASKEL_MOUTH[0], at, true);
+  // (in front of him and up at his head, on whichever side the foes are)
+  assert.ok(l.x < at.x - 50 && r.x > at.x + 50 && Math.abs(l.x - at.x + (r.x - at.x)) < 1e-9);
+  assert.ok(l.y < at.y - 60 && l.y === r.y);
+  // (the howl's stand-in is a held pose; the jet's frames come from the blast strip while it pours)
+  assert.equal(motionAt('askel', ASKEL.BLAST + 100)!.seg.strip, ASKEL_BLAST);
+  assert.equal(motionAt('askel', ASKEL.HOWL + 500)!.seg.mode, 'hold');
 });
 
 /** A webp's frame size (the VP8X header's canvas, or the VP8L header's 14-bit sizes). */
@@ -321,4 +346,41 @@ test('Vaelkhar: night falls, the chains rise foe after foe, the eyes open before
   assert.ok(eyesOpen(VAELKHAR.HEAD) > 0.99 && headOut(VAELKHAR.HEAD) === 0, 'the eyes before the head');
   assert.ok(eyesOpen(VAELKHAR.SINK + 900) > 0 && headOut(VAELKHAR.SINK + 900) === 0, 'the eyes close last');
   assert.ok(VAELKHAR.BREATH < VAELKHAR.TORRENT && VAELKHAR.TORRENT < VAELKHAR.HIT && VAELKHAR.HIT < VAELKHAR.LETGO);
+});
+
+/** EIDOLON-EPIC 3: the page's loop through a call, as `eidolonCall.ts` runs it (its `holds`: the fight waits for the whole call, but for
+ *  one tick let through on each of the strike's hits), at a call `scale` times as long; then `after` ordinary ticks. */
+function throughCall(id: string, scale: number, after = 120): { b: Battle; during: number } {
+  const b = arena();
+  for (const [def, u, v] of [['knight', 2, 9], ['paladin', 4, 9], ['archer', 3, 10], ['wizard', 5, 10], ['cleric', 6, 9]] as const) spawn(b, def, u, v);
+  for (const [u, v] of [[2, 2], [3, 1], [4, 2], [5, 1], [3, 3]]) spawn(b, 'eliteGorrak', u, v, { hp: 4 });
+  for (let i = 0; i < 6; i++) stepBattle(b);
+  assert.ok(armEidolon(b, id));
+  assert.ok(orderEidolon(b, id));
+  const m = epicMoment(id, false)!;
+  const hits = epicHits(id, m, false).map((h) => h * scale);
+  const end = m.RESUME * scale;
+  const t0 = b.t;
+  let done = 0;
+  for (let t = 0; t < end; t += 16) {
+    while (done < hits.length && t >= hits[done]) {
+      // (the first hit is the order's own tick; a later one only while the sim has a hit to land)
+      if (done === 0 || b.eidolon?.next?.length) stepBattle(b);
+      done++;
+    }
+  }
+  const during = Math.round((b.t - t0) / 100);
+  for (let i = 0; i < after && b.phase === 'fight'; i++) stepBattle(b);
+  return { b, during };
+}
+const fightOf = (b: Battle) => JSON.stringify({ t: b.t, phase: b.phase, units: b.units.map((u) => [u.id, u.def, u.hp, u.u, u.v, u.alive]) });
+
+test('a longer call does not change the fight: it waits through the whole show but for the strike\'s own ticks', () => {
+  for (const id of ['askel', 'aurelan', 'nivra', 'voltara', 'gorm', 'vaelkhar']) {
+    const short = throughCall(id, 1);
+    const long = throughCall(id, 2.2);
+    assert.equal(short.during, epicTimes(id)!.hits.length, `${id}: one tick for each hit, nothing else`);
+    assert.equal(long.during, short.during, id);
+    assert.equal(fightOf(long.b), fightOf(short.b), `${id}: the same fight after an 8 s or an 18 s call`);
+  }
 });

@@ -435,3 +435,38 @@ They are filmed on the fight's own clock, not a screen recording: `node tools/ei
 frames); `sh tools/eidolon-epic/clip.sh <frames> <id> <out.mp4>` makes the MP4 (31.25 frames a second taken to 30).
 
 The black fire (EIDOLON-EPIC 2) changes Vaelkhar's call, so his clip was filmed again from this branch; the other five are unchanged.
+
+## EIDOLON-EPIC 3: the owner's notes on the clips
+
+The owner watched the six clips and sent changes for all six (through the director). For all of them: no painted pass before the
+creature, about twice the show's length with the time spent on beats that read, the fight held through it, the same power, the worst frame
+held, no more pieces on the page.
+
+- **No painted pass.** `epicMoment` gives the pass an empty stretch (`PASS` = `EXIT`, 420 ms after the horn; 0 in the short call), so the
+  painting never crosses the screen and the creature comes on straight after the horn. The name card, which stamped in over the pass,
+  stamps in as the creature comes on and shows the whole name for about two seconds (`.ecLayer.epic[data-stage='sprite']`).
+- **The fight waits for the whole show.** It did already: the page holds the fight while a call plays (`EidolonCall.holds`) and lets one
+  tick through for each of the strike's hits, so nothing in the sim (the riders' timers, foes walking or striking, the lives' revive timers)
+  runs while the show does. The test plays each call through the page's loop at its own length and at 2.2 times it, then 120 ordinary ticks,
+  and checks the two fights come out the same tick for tick and the call let through one tick a hit
+  (`test/eidolon-epic.test.ts`, "a longer call does not change the fight").
+
+### Askel (batch 1)
+
+- **One crossing.** The pass is gone, so his sprint with the trail of fire is the one time he crosses the screen.
+- **The flamethrower leaves his jaws.** His jaws are measured in each of the blast strip's 24 frames (`tools/eidolon-epic/mouth.py`, the
+  tip of his upper jaw and the fire in his throat; smoothed over the loop) into `ASKEL_MOUTH`; the torrent is drawn from the frame's
+  jaws each frame (`stripPoint`, mirrored with him), still turned on the foes' middle. It used to start from a fixed point in his chest.
+- **The howl.** After the torrent stops he throws his head back and howls for two seconds, embers rising from his throat (`ASKEL.HOWL`
+  to `HOWL_END`, the `wolfHowl` cue). It needs a painted strip: the prompt is `askel-howl` in `eidolon-epic-art-prompts.md` ("New strips"),
+  on `art/eidolon-epic-2`, with a row in `docs/art-needed.md`. Until it lands the game holds his rear strip's last frame tipped back 13°
+  about his feet (`HOWL_TIP`, a `hold` segment) with a new Blender plume of embers and little flames at his jaws (`epic_parts.py` `plume`,
+  23 KB with its glow).
+- **Twice as long.** The show is 10.6 s where it was 4.9 s (with the 1.7 s pass, the call was 6.6 s; now 11 s): a longer run (1.7 s), the
+  turn (0.65 s), the rear (1.3 s, the fire gathering), the torrent (2.3 s), the howl (2 s), the run off (1.2 s). The strike's framing holds
+  through the howl (its aftermath begins at `HOWL_END`), and the cone's smoke stays off his feet and is thinner, so it does not bury him.
+- **Power:** `power.mjs --seeds 6 --aimed --burn --only askel`: the strike 0.98, the burn 0.96 (unchanged: the sim is not touched).
+- **The worst frame** (`measure.mjs --picks askel`, 4 times throttled, 393 x 852, a run each, 0.683 and this build taken in turn): 0.683
+  433, 517, 500, 433 ms; this build 433, 550, 467, 517, 500, 450. Mean frame 85 to 103 ms against 109 to 119, p95 133 to 167 against 183
+  to 200; the page's pieces at their most 28 in both. The long frames are the software renderer reading back the board's picture
+  (`GLES2::ReadPixels` in a commit, 300 ms and more), wherever in the call they fall; a call twice as long meets more of them.
