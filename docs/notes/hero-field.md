@@ -60,11 +60,20 @@ each service's painted medallion. The Castle's tavern building still opens the H
 to the **Battle** tab, the way to the war table (`home.ts`; the Heroes tab keeps its upgrade count and Hester's coin). The first-look
 tutorial for the page (`tutorialRules.ts`, id `tavern`, kept so a save that has seen it is not shown it again) now speaks of the field.
 
-`src/paintedTavern.ts` and `paintedTavern.css` are gone. The HEROES-STILL rule that held the tavern's room still is gone with them: the
-Hero Field moves by the owner's later ask ("ethereal background animated"). The roster's and hero pages' stillness stays
-(`alive.css`, `test/heroes-still.test.ts`). The tavern's paintings (`ui/tavern-hearth.png`, `ui/tavern/living-*.webp`) are still copied
-by the build; nothing on the page draws them now, so the director may drop them. The old tools that measured the Tavern page
-(`tools/tavern-fit/check.mjs`, `tools/heroes-still/scroll.mjs`, `tools/tavern/painted-checks.mjs`) have nothing left to measure.
+`src/paintedTavern.ts` and `paintedTavern.css` are gone, and so is everything only they used (the director's call, as every shipped byte
+is cached offline):
+- **Out of the build and the service worker** (about 16.5 MB): the tavern's guests and their tables, dice and Gwen
+  (`src/art/tavern/guests/`, 217 pictures, 14 MB, which were served as `ui/tavern/`) and its room (`src/art/ui/tavern-hearth.png`,
+  2.5 MB). The paintings stay in the repository.
+- **Deleted:** `src/render/tavernCompany.ts` (which five guests sat where) and its test `test/tavern-company.test.ts`; the tools that
+  measured or packed the painted tavern: `tools/tavern-fit/` (`check.mjs`, `sheet.py`), `tools/heroes-still/scroll.mjs`, and in
+  `tools/tavern/`, `painted-checks.mjs`, `pack.py`, `review.py`, `living-pack.py` and `living-review.py`.
+- **Kept:** the old side-view tavern's art and tools (`src/tavern.ts`, still read by the camp for its emotes); `tools/mythics/` and
+  `tools/heroes-20/tavern-guests.py`, which also write guest pictures. `tools/tavern-rankup/shots.mjs` and
+  `tools/codex-topbar/check.mjs` still open the old tavern page for their own shots and would need the field's buttons to run again.
+
+The HEROES-STILL rule that held the tavern's room still is gone too: the Hero Field moves by the owner's later ask ("ethereal background
+animated"), as the director confirmed. The roster's and hero pages' stillness stays (`alive.css`, `test/heroes-still.test.ts`).
 
 ### Cheap on a phone
 
@@ -87,10 +96,10 @@ phone's). Six seconds at rest, then six seconds of a finger dragging side to sid
 | | Tavern (main) | Hero Field |
 | --- | --- | --- |
 | Frames at rest: mean, p95 | 16.7 ms, 16.7 ms | 16.7 ms, 16.7 ms |
-| Frames under a drag: mean, p95 | 17.2 ms, 16.7 ms | 19.5 ms, 33.3 ms |
-| The page's own drawing a frame: mean, p95 (rest / drag) | none (it stands still) | 1.3, 2.0 ms / 2.6, 2.2 ms |
-| Long tasks (rest / drag) | 0 / 1 | 0 / 9 |
-| JavaScript heap | 35.9 MB | 36.4 MB |
+| Frames under a drag: mean, p95 | 17.2 ms, 16.7 ms | 21.2 ms, 33.4 ms |
+| The page's own drawing a frame: mean, p95 (rest / drag) | none (it stands still) | 1.8, 2.4 ms / 2.9, 2.1 ms |
+| Long tasks (rest / drag) | 0 / 1 | 0 / 10 |
+| JavaScript heap | 35.9 MB | 36.2 MB |
 | Pictures the page holds decoded | 34.1 MB (the tavern's paintings) | 6.5 MB |
 | The field's own canvases (the plain, the heroes' canvas, the silhouettes and plates) | none | 14.8 MB |
 
@@ -113,8 +122,9 @@ brought it to this. All told, the field holds about 21 MB against the Tavern's 3
   `sim/questGoto.ts`), else by the camp whose lands its quest battle is fought in, else by the keep (`placeOf`).
 - **The board** is a bundle of notes tied with twine beside the keep, its seal glowing while there are offers. A tap opens the quest
   log on its Board tab (the full list).
-- **A tap on a note** opens its giver's card (`Home.openGiver`, the card the tavern's givers opened). It shows that giver's most pressing
-  quest: one to hand in first, then an offer, then one under way, as before. Taking or handing in a quest there lays the notes again
+- **A tap on a note** opens its giver's card on that note's own quest (`openGiverCard`'s `id`: the card shows it handed in, offered or
+  under way, as it stands; a giver with two quests on the map shows each from its own note). A tap on Gwen's button still shows her
+  most pressing one, as before. Taking or handing in a quest there lays the notes again
   (`questsChanged` updates the table).
 - **The collision pass** (`layNotes`) lays each note at the first free spot nearest its place. It tries rings round the place, starting
   below and to the right, and takes the first spot that covers no army's piece (each piece's box, its miniature and its name's plate:
@@ -151,7 +161,8 @@ seal. The bundle's own painted seal wears the "!" and the glow while the board h
   place, the same each time); the taps at any zoom; the seals' glow.
 - `test/heroes-still.test.ts` changed with the owner's ask: the tavern's still room is gone, and the field holds still with motion
   reduced.
-- `node tools/hero-field/shots.mjs` (59 checks at 393x852, 360x780 and 412x915, all passing): the shots into
+- `node tools/hero-field/shots.mjs` (62 checks at 393x852, 360x780 and 412x915, all passing; among them that the front row's plates
+  clear the buttons by 8 px or more and no head is under the title): the shots into
   `docs/samples/hero-field/`, `<shot>-<width>.jpg`:
   - the field: `field-open`, `field-left`, `field-right`, `field-zoom-in`, `field-zoom-mid`, `field-zoom-out`, `field-reduced`;
   - the cards: `hero-card`, `silhouette-shards`, `silhouette-secret`;
@@ -161,3 +172,8 @@ seal. The bundle's own painted seal wears the "!" and the glow while the board h
 - `node tools/hero-field/clip.mjs`: a clip of a finger panning across the field and two fingers pinching in and out (touch events, as
   a phone sends them); kept on the `claude/hero-field-clips` branch.
 - `node tools/hero-field/perf.mjs`: the measure above.
+
+## The quest list no longer clips
+
+The board's "Your log is full" line sat at the foot of the list, which scrolls, and was cut off at its edge at 393 (pre-existing). It now
+stands above the board's quests, where it is always in sight, and the list keeps a little room at its foot (`questLog.ts`, `quests.css`).

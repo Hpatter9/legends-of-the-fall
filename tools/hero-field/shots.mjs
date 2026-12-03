@@ -39,6 +39,23 @@ try {
     check(`opens centred ${width}`, Math.abs(open.x - lay.w / 2) < 1 && open.s === 1, JSON.stringify(open));
     check(`two screens wide, every hero on it ${width}`, lay.w === lay.vw * 2 && lay.n === 70, JSON.stringify(lay));
     await shot('field-open');
+    // (the front row's plates clear the buttons with a gap, and no head is under the title)
+    const fit = await page.evaluate(() => {
+      const f = window.__game.home.tavern;
+      const root = f.root.getBoundingClientRect();
+      const bar = document.querySelector('.hfBar').getBoundingClientRect().top - root.top;
+      const head = document.querySelector('.hfHead h2').getBoundingClientRect().bottom - root.top;
+      const c = f.camNow();
+      let low = 0;
+      let high = Infinity;
+      for (const h of f.heroes) {
+        const y = (h.spot.y - c.y) * c.s + f.vh / 2;
+        low = Math.max(low, y + 1 + 20);
+        high = Math.min(high, y - h.spot.fig * c.s);
+      }
+      return { bar, head, low, high };
+    });
+    check(`the front row's plates clear the buttons by 8 px or more, heads under the title ${width}`, fit.low <= fit.bar - 8 && fit.high >= fit.head, JSON.stringify(fit));
     // (panned to each end by a finger's drag)
     const drag = async (dx) => {
       const cx = box.x + box.width / 2;

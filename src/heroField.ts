@@ -221,7 +221,7 @@ export class HeroField {
     ({ w: this.w, h: this.h } = fieldSize(this.vw, this.vh));
     // (the title over the sky and the buttons' row at the foot, by their sizes in heroField.css: measured, they read 0 on a page not yet
     //  laid out)
-    const spots = layField(this.heroes.length, this.w, this.h, Math.max(this.h * SKY_SHARE, HEAD_PX + 34), BAR_PX + 22);
+    const spots = layField(this.heroes.length, this.w, this.h, Math.max(this.h * SKY_SHARE, HEAD_PX + 34), BAR_PX + 34);
     this.heroes.forEach((hero, i) => {
       hero.spot = spots[i];
       // (an owned hero in its look at its rank, once that sheet is loaded)

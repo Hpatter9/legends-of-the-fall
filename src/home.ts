@@ -518,9 +518,9 @@ export class Home {
     else if (tab === 'recruit') offerPageTutorials('recruit');
   }
 
-  /** A quest giver's card (Gwen's from the Hero Field; any giver's from a quest's note on the war table). */
-  openGiver(key: string): void {
-    openGiverCard(this.meta, key, { changed: () => this.questsChanged(), closed: () => this.revealJoined(), openBoard: () => this.openQuests('board'), openLog: () => this.openQuests('active'), fight: (id) => this.questBattle(id) });
+  /** A quest giver's card (Gwen's from the Hero Field; any giver's from a quest's note on the war table, on that note's own quest). */
+  openGiver(key: string, quest?: string): void {
+    openGiverCard(this.meta, key, { changed: () => this.questsChanged(), closed: () => this.revealJoined(), openBoard: () => this.openQuests('board'), openLog: () => this.openQuests('active'), fight: (id) => this.questBattle(id) }, quest);
   }
 
   /** The quests' state changed (taken, handed in, pinned): save, and redraw the home screen. */
@@ -1518,7 +1518,7 @@ export class Home {
             this.show('castle');
           },
           // (HERO-FIELD: the quests are notes pinned on the map, each opening its giver's card, and the board a bundle by the keep)
-          onQuest: (giver) => this.openGiver(giver),
+          onQuest: (giver, id) => this.openGiver(giver, id),
           onQuestBoard: () => this.openQuests('board'),
         }),
       false,

@@ -236,6 +236,8 @@ test('the war table pins the notes and the board\'s bundle, and a tap on one ope
   assert.match(view, /this\.laid = layNotes\(anchors, this\.camps\)/);
   assert.match(view, /noteAt\(p, this\.cam!\.s, this\.laid\)/);
   const home = readFileSync('src/home.ts', 'utf8');
-  assert.match(home, /onQuest: \(giver\) => this\.openGiver\(giver\)/);
+  assert.match(home, /onQuest: \(giver, id\) => this\.openGiver\(giver, id\)/);
+  // (a note opens its giver's card on its own quest)
+  assert.match(readFileSync('src/questCard.ts', 'utf8'), /const t = topic\(m, key, id\)/);
   assert.match(home, /onQuestBoard: \(\) => this\.openQuests\('board'\)/);
 });
