@@ -54,7 +54,7 @@ import { chapelOpen, chapelWaits, modeOpen, MODE_NEED, opensAt, progressLine } f
 import { tips } from './tips';
 import { ICONS, icon } from './menuArt';
 import { drawHeroSheet, drawRoster, strongest } from './menuHeroes';
-import { PaintedTavern } from './paintedTavern';
+import { HeroField } from './heroField';
 import { hesterNews } from './render/tavernSpots';
 import { openUpgrades } from './rankUpList';
 import { upgradeReady } from './sim/upgradesReady';
@@ -188,7 +188,7 @@ export class Home {
   private tabBtns = new Map<Tab, HTMLButtonElement>();
   private camp: CampScene;
   private stopSheet: (() => void) | null = null;
-  private tavern: PaintedTavern;
+  private tavern: HeroField;
   private castle: CastleScene;
   private hall: SummoningHall;
   private library = new Library(() => this.show('castle'));
@@ -210,13 +210,11 @@ export class Home {
   ) {
     // (the Battle page is the war camp: tapping a hero opens their sheet, the war table opens the party)
     this.camp = new CampScene((kind) => this.openSheet(kind), () => this.go(this.hooks.onParty));
-    // (QUESTS: Gwen behind the bar opens her card, the board opens the log's Board tab, the Quests button its Active tab)
-    this.tavern = new PaintedTavern((kind) => this.openSheet(kind), () => this.openRoster(), {
-      onGwen: () => openGiverCard(this.meta, 'gwen', { changed: () => this.questsChanged(), closed: () => this.revealJoined(), openBoard: () => this.openQuests('board'), openLog: () => this.openQuests('active'), fight: (id) => this.questBattle(id) }),
-      onBoard: () => this.openQuests('board'),
-      onQuests: () => this.openQuests('active'),
-      onGiver: (key) => openGiverCard(this.meta, key, { changed: () => this.questsChanged(), closed: () => this.revealJoined(), openBoard: () => this.openQuests('board'), openLog: () => this.openQuests('active'), fight: (id) => this.questBattle(id) }),
-    }, {
+    // (HERO-FIELD: the Heroes tab is the Hero Field, every hero on a spirit plain; the Tavern's services stand over it as buttons. The
+    //  quests left it for the war table, where each is a note pinned where it happens and the board a bundle by the keep)
+    this.tavern = new HeroField({
+      onPick: (kind) => this.openSheet(kind),
+      onRoster: () => this.openRoster(),
       // (TAVERN-RANKUP: the Upgrades button's quick list, and a hero's gold chevron straight to their Rank up card)
       // (TALENT-ARROWS: a talent row's Spend, and a chevron that marks only talent points, open that hero's talent tree)
       onUpgrades: () => openUpgrades(this.meta, ALL_HEROES, () => this.refresh(), (kind) => this.openSheet(kind), (kind) => this.openSheet(kind, false, 'talents')),
@@ -225,9 +223,11 @@ export class Home {
           if (t.what === 'awaken') tellAwakened(kind, t.n);
           this.refresh();
         }),
-    }, {
-      // (CLIFF-ROAM: Hester's corner in the hearth hall opens her stall, as the stall on the cliff did, SHOP-BOOKS-GEAR)
+      // (QUESTS: Gwen's card, as her place behind the bar opened it)
+      onGwen: () => this.openGiver('gwen'),
+      // (CLIFF-ROAM: Hester's stall, SHOP-BOOKS-GEAR)
       onStall: () => openStall(this.meta, () => this.refresh()),
+      onRecruit: () => this.show('recruit'),
     });
     // (the tavern leads to the Heroes tab, the chapel to the Spells tab and the signpost to the battle screen; the six upgrades open their cards)
     this.hall = new SummoningHall({
@@ -278,8 +278,8 @@ export class Home {
       const b = el('button', `hmTab${t.id === 'battle' ? ' hero' : ''}`);
       // (PAINTED-BUTTONS: the tab's painted medallion, and its lit one for while the tab is chosen)
       b.append(medal(`tab-${t.id}`), medal(`tab-${t.id}-lit`, 'pbIco lit'), el('span', '', t.label), el('i', 'badge'));
-      // (QUESTS: the Heroes tab's gold "!" while a quest waits at the tavern to be taken or handed in)
-      if (t.id === 'heroes') b.append(el('i', 'qbadge', '!'));
+      // (QUESTS: the gold "!" while a quest waits to be taken or handed in; HERO-FIELD: on the Battle tab, the way to the war table's notes)
+      if (t.id === 'battle') b.append(el('i', 'qbadge', '!'));
       // (CLIFF-ROAM: Hester's coin on the Heroes tab, the way to the tavern, while her stock is new or a trader visits)
       if (t.id === 'heroes') b.append(el('i', 'sbadge'));
       b.addEventListener('click', () => this.show(t.id));
@@ -518,10 +518,17 @@ export class Home {
     else if (tab === 'recruit') offerPageTutorials('recruit');
   }
 
+  /** A quest giver's card (Gwen's from the Hero Field; any giver's from a quest's note on the war table). */
+  openGiver(key: string): void {
+    openGiverCard(this.meta, key, { changed: () => this.questsChanged(), closed: () => this.revealJoined(), openBoard: () => this.openQuests('board'), openLog: () => this.openQuests('active'), fight: (id) => this.questBattle(id) });
+  }
+
   /** The quests' state changed (taken, handed in, pinned): save, and redraw the home screen. */
   private questsChanged(): void {
     saveMeta(this.meta);
     this.refresh();
+    // (HERO-FIELD: the war table's notes, if it is up, show the quest taken or handed in)
+    (document.querySelector('.wtRoot') as (HTMLElement & { table?: { update(m: Meta): void } }) | null)?.table?.update(this.meta);
   }
 
   /** QUEST-COMPLETE 2 (the director's call): hand a done quest in here and now and show its Quest complete card, with no trip to the log:
@@ -757,7 +764,8 @@ export class Home {
     // stall has new stock or a trader. BENCH-MARKS: the tab wears one mark at most, the most pressing one: `heroesTabMark`)
     const readyN = readyKinds(m, m.unlocked).length;
     const shop = hesterNews(m, todayKey());
-    const mark = heroesTabMark({ ready: readyN, quest: questsWaiting(m), freshStock: shop.fresh, visitor: shop.visitor });
+    // (HERO-FIELD: the quests are on the war table now, so their mark is the Battle tab's, not the Heroes tab's)
+    const mark = heroesTabMark({ ready: readyN, quest: false, freshStock: shop.fresh, visitor: shop.visitor });
     const heroesTab = this.tabBtns.get('heroes')!;
     heroesTab.classList.toggle('new', mark?.kind === 'upgrade');
     const heroBadge = heroesTab.querySelector('i.badge');
@@ -766,8 +774,9 @@ export class Home {
     heroesTab.classList.toggle('shop', mark?.kind === 'shop');
     heroesTab.classList.toggle('dealer', mark?.kind === 'shop' && mark.visitor === 'dealer');
     heroesTab.classList.toggle('caravan', mark?.kind === 'shop' && mark.visitor === 'caravan');
-    heroesTab.setAttribute('aria-label', `Heroes${readyN ? `, ${readyN} ready to upgrade` : ''}${shop.visitor ? `; ${shop.visitor === 'dealer' ? 'the Gloaming Dealer' : 'Rustam Saffar’s caravan'} is at Hester’s stall in the tavern` : shop.fresh ? '; new stock at Hester’s stall in the tavern' : ''}`);
+    heroesTab.setAttribute('aria-label', `Heroes${readyN ? `, ${readyN} ready to upgrade` : ''}${shop.visitor ? `; ${shop.visitor === 'dealer' ? 'the Gloaming Dealer' : 'Rustam Saffar’s caravan'} is at Hester’s stall` : shop.fresh ? '; new stock at Hester’s stall' : ''}`);
     this.tabBtns.get('battle')!.classList.remove('new');
+    this.tabBtns.get('battle')!.classList.toggle('quest', questsWaiting(m));
     // (UX-FIXES: the Spells tab is dimmed with a lock until the Chapel is built; a tap says why on its page)
     const spellsTab = this.tabBtns.get('spells')!;
     // (KING-FIRST 4: the King page is open from the start; the Chapel keeps its rooms)
@@ -1508,6 +1517,9 @@ export class Home {
             this.closeSub();
             this.show('castle');
           },
+          // (HERO-FIELD: the quests are notes pinned on the map, each opening its giver's card, and the board a bundle by the keep)
+          onQuest: (giver) => this.openGiver(giver),
+          onQuestBoard: () => this.openQuests('board'),
         }),
       false,
       true,
