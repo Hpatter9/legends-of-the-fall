@@ -25,6 +25,7 @@ const xpAt = (level) => Math.round(30 * (level - 1) * level * (level > 20 ? 4 : 
 const PARTY = ['knight', 'cleric', 'wizard', 'archer', 'samurai'];
 const SHARES = [0.3, 0.55, 0.85, 0.95, 1];
 let errors = 0;
+const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) errors++; };
 /** Tap through any notice card ("Got it", "Got it · next", "Close") over the fight. */
 async function clearNotes(page) {
   for (let i = 0; i < 8; i++) {
@@ -104,6 +105,26 @@ for (const [w, h] of SIZES) {
   await page.screenshot({ path: `${OUT}/rows-${TAG}-${w}.png`, clip: box });
   await page.screenshot({ path: `${OUT}/screen-${TAG}-${w}.png` });
   console.log(`ok   ${TAG} ${w}: rows at ${Math.round(box.y)}px, ${Math.round(box.height)}px tall`);
+  // (the pause while a hero is inspected: the held fight let go, a row whose ultimate is not full tapped, the clock still, then closed)
+  if (process.env.PAUSE !== '0') {
+    await page.evaluate(() => { const g = window.__game; g.sceneHold = 0; });
+    await page.waitForTimeout(800);
+    const tapped = await page.evaluate(() => {
+      const row = [...document.querySelectorAll('#fightHud .fhRow')].find((r) => !r.classList.contains('ready'));
+      row.click();
+      return Number(row.dataset.unit);
+    });
+    await page.waitForTimeout(400);
+    const t0 = await page.evaluate(() => window.__game.b.t);
+    await page.waitForTimeout(1500);
+    const st = await page.evaluate(() => ({ t: window.__game.b.t, paused: document.body.classList.contains('inspectPaused'), picked: window.__game.hud.picked }));
+    check(st.paused && st.picked === tapped && st.t === t0, `pause ${w}: the stats open, the board dimmed and "Paused", the clock still (${t0} → ${st.t})`);
+    await page.screenshot({ path: `${OUT}/paused-${w}.png` });
+    await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /Skills/.test(b.textContent) && b.offsetParent)?.click());
+    await page.waitForTimeout(1200);
+    const after = await page.evaluate(() => ({ t: window.__game.b.t, paused: document.body.classList.contains('inspectPaused'), picked: window.__game.hud.picked }));
+    check(!after.paused && after.picked === null && after.t > st.t, `pause ${w}: "‹ Skills" closes them and the fight goes on (${st.t} → ${after.t})`);
+  }
   await ctx.close();
 }
 await browser.close();

@@ -388,3 +388,15 @@ export function shortNum(n: number): string {
   if (n < 1e6) return `${(n / 1000).toFixed(n < 1e5 ? 1 : 0)}k`;
   return `${(n / 1e6).toFixed(1)}M`;
 }
+
+/* ------------------------------------------------------------------ the pause while a hero is inspected (ULT-BAR's companion) */
+
+/** Whether the fight is paused for the stats panel (the owner: "Fights pause when you click on a character mid battle so you can inspect
+ *  your hero"): a hero picked mid-fight, and the spell fan not aiming (its own pace, or its "Pause while aiming", has the say then). Only
+ *  the page's clock stops stepping the battle; nothing in the battle changes, and a show already playing runs on its own clock. */
+export function inspectPaused(phase: string, picked: number | null, aiming: boolean): boolean {
+  return phase === 'fight' && picked !== null && !aiming;
+}
+
+/** The pick after a king's spell is cast: the panel closes and the fight goes on. */
+export const pickAfterCast = (_cur: number | null): null => null;

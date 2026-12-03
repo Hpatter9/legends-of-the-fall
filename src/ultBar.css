@@ -44,3 +44,10 @@
   .fightHud.uBar .fhRow.ready, .fightHud.uRing .fhRow.ready { animation: none; box-shadow: 0 0 0 2px #fff6d0, 0 0 10px 2px rgb(255 200 70 / 0.9), inset 0 0 12px rgb(255 220 120 / 0.6); }
   .fightHud.uBar .fhGauge i, .fightHud.uRing .fhRing { transition: none; }
 }
+
+/* ---- a hero's stats open mid-fight: the fight paused for the player, the board dimmed a little and "Paused" over it (the stats stay bright) ---- */
+body.inspectPaused #stage canvas { filter: brightness(0.66) saturate(0.8); transition: filter 0.2s; }
+body.inspectPaused #stage::after { content: 'Paused'; position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 4; pointer-events: none;
+  padding: 4px 14px; border-radius: 5px; background: rgb(18 12 6 / 0.82); border: 1px solid #c9a24a; color: #ffe9a8; font: 400 15px/20px var(--body);
+  letter-spacing: 0.12em; text-transform: uppercase; box-shadow: 0 2px 8px #000a; }
+@media (prefers-reduced-motion: reduce) { body.inspectPaused #stage canvas { transition: none; } }
