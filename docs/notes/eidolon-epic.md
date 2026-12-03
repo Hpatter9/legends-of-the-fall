@@ -662,3 +662,19 @@ no arcs to the foes' feet.
    it flies), overshoots its mark by 12% and springs back to it as it bites, with a small violet-white flash (`biteSheet`); it hangs slack
    for a moment (sagging below its line, a little long), then snaps taut (`CHAIN_SNAP`, 480 ms after it was shot), with the flash again,
    and the foe jolts.
+
+### Performance, EIDOLON-EPIC 4 (`measure.mjs`, 4 times throttled, 393 x 852; 0.685 and this build in turn, a run each)
+
+| Eidolon | worst, 0.685 (ms) | worst, this build (ms) | mean, 0.685 → this | p95, 0.685 → this |
+| --- | --- | --- | --- | --- |
+| Askel | 433, 567 (av. 500) | 450, 483, 450 (av. 461) | 91–105 → 94–110 | 150–183 → 150–200 |
+| Aurelan | 467, 450 (av. 459) | 400, 417, 433 | 74–81 → 74–80 | 133–150 → 133–150 |
+| Nivra | 467, 417 (av. 442) | 467, 417, 483 | 90–96 → 90–92 | 150 → 150–167 |
+| Voltara | 483, 467, 633, 533 (av. 529) | 467, 550, 517, 583 (av. 529), with the thin arcs' glow off | 82–88 → 79–90 | 133–167 → 117–150 |
+| Gorm (unchanged in EPIC-4) | 417, 400 (av. 408) | 483, 467, 450 | 76–78 → 76–88 | 150 → 150–167 |
+| Vaelkhar | 417, 450 (av. 433) | 550, 417, 433 | 80–87 → 85–99 | 133–150 → 150–167 |
+
+Gorm's call did not change in this round, and its runs moved by 50 ms on the worst frame and 10 on the mean: that is the measure's own
+spread on this machine (the renderer's `ReadPixels` stalls, as before), and the other calls' differences are within it. The page's
+pieces at their most are 28 to 30 for every call, as in 0.685. Voltara's cage, the one change with many more pieces on the canvases, draws
+its thin arcs without their glow.
