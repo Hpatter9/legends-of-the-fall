@@ -18,7 +18,8 @@ BASE_RES = 1.0
 
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT):
-    if f.endswith('.webp'):
+    # (the legend's flame is packed by tools/blender-fx/ranks/pack.py: kept)
+    if f.endswith('.webp') and not f.startswith('legend-'):
         os.remove(os.path.join(OUT, f))
 
 
@@ -113,10 +114,89 @@ def piece(name, src=None, foot=None, extra=None):
         rec[k] = [round(x - box[0], 1), round(y - box[1], 1)]
     PIECES[name] = rec
     print(name, rec, os.path.getsize(os.path.join(OUT, name + '.webp')) // 1024, 'KB', flush=True)
+    return out, rec
+
+
+# WAR-TABLE-RANKS (docs/notes/war-table-ranks.md): each army's plinth in copper, silver and gold, by its stars. The painting's own
+# light is kept: the plinth's side faces (the wood and its brass bands, below where they meet the top face) are graded through a ramp
+# of the metal, dark to bright, by the painting's own lightness; copper takes a verdigris green in its darkest recesses. Only those
+# side faces are graded, never a figure: each is the band within the plinth's side height of the piece's lowest paint, a column at a
+# time, in the columns whose lowest paint is the plinth's own. Each metal is a picture of the side faces alone, laid over the piece.
+SIDE = {'orcs': 63, 'undead': 61, 'beasts': 64, 'wildwood': 70, 'labyrinth': 60, 'ogres': 63, 'infernal': 66, 'yokai': 57, 'golems': 64}
+METALS = {
+    'copper': [(0.0, (40, 14, 6)), (0.32, (136, 54, 22)), (0.62, (212, 112, 52)), (0.88, (248, 180, 120)), (1.0, (255, 228, 192))],
+    'silver': [(0.0, (26, 29, 36)), (0.32, (92, 98, 112)), (0.62, (168, 175, 190)), (0.88, (224, 230, 240)), (1.0, (255, 255, 255))],
+    'gold': [(0.0, (58, 30, 2)), (0.32, (156, 94, 10)), (0.62, (230, 166, 36)), (0.88, (255, 218, 100)), (1.0, (255, 248, 212))],
+}
+VERDIGRIS = np.array([58, 122, 100], np.float32)
+
+
+def ramp_of(stops, v):
+    xs = [p for p, _ in stops]
+    return np.stack([np.interp(v, xs, [c[i] for _, c in stops]) for i in range(3)], axis=-1)
+
+
+def metals(army, im, rec):
+    a = np.asarray(im, dtype=np.float32)
+    solid = a[:, :, 3] > 200
+    h = SIDE[army]
+    lowest = max(int(np.nonzero(solid[:, x])[0].max()) for x in range(im.width) if solid[:, x].any())
+    m = np.zeros(solid.shape, np.float32)
+    for x in range(im.width):
+        ys = np.nonzero(solid[:, x])[0]
+        # (a column whose lowest paint is far above the plinth's bottom is a figure's (an axe, a hand) reaching past the plinth)
+        if not len(ys) or ys.max() < lowest - h * 1.5:
+            continue
+        b = int(ys.max())
+        top = b - h
+        for y in range(max(0, top - 3), b + 8):
+            if y >= im.height:
+                break
+            # (a soft edge where the side meets the top face)
+            m[y, x] = min(1.0, (y - (top - 3)) / 6)
+    m *= a[:, :, 3] / 255
+    ys, xs = np.nonzero(m > 0.01)
+    x0, y0, x1, y1 = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+    rgb = a[y0:y1, x0:x1, :3]
+    mm = m[y0:y1, x0:x1]
+    lum = (0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]) / 255
+    # (the painting's lightness stretched over the ramp: its darkest and brightest few in a hundred set the ends)
+    sel = lum[mm > 0.5]
+    lo, hi = np.percentile(sel, 2), np.percentile(sel, 99.5)
+    v = np.clip((lum - lo) / max(1e-3, hi - lo), 0, 1)
+    # (metal is brighter than wood: the middle lifted a little)
+    v = v ** 0.8
+    offs = {}
+    for metal, stops in METALS.items():
+        col = ramp_of(stops, v)
+        if metal == 'copper':
+            g = np.clip((0.26 - v) / 0.26, 0, 1)[..., None] * 0.5
+            col = col * (1 - g) + VERDIGRIS * g
+        out = np.dstack([np.clip(col, 0, 255), mm * 255]).astype(np.uint8)
+        Image.fromarray(out, 'RGBA').save(os.path.join(OUT, f'{army}-{metal}.webp'), 'WEBP', quality=84, method=6)
+    rec['metal'] = [x0, y0]
+    # (the rim of the plinth's top face, for the legend's flame: the middle and half-width of the plinth where its sides meet its top,
+    #  and the middle of that top face, the rim's front edge being at the sides' top)
+    # (its widest row near the sides' top: the octagon's side corners)
+    spans = [(xs.max() - xs.min(), xs.min(), xs.max()) for xs in (np.nonzero(solid[y])[0] for y in range(lowest - h - 30, lowest - 10)) if len(xs)]
+    wide, l, r = max(spans)
+    cx, rx = (l + r) / 2, wide / 2
+    front = int(np.nonzero(solid[:, int(cx)])[0].max()) - h
+    rec['rim'] = [round(float(cx), 1), float(front), round(float(rx), 1)]
+    # (the star pips' row: across the middle of the plinth's front, on the wood above its band, following the octagon's front edge;
+    #  nine points the game strings the pips along)
+    pts = []
+    for k in range(9):
+        x = int(round(cx + (k / 8 - 0.5) * 2 * 0.5 * rx))
+        b = int(np.nonzero(solid[:, x])[0].max())
+        pts.append([x, round(b - 0.8 * h, 1)])
+    rec['pips'] = pts
+
+
 
 
 for army in ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems']:
-    piece(f'army-{army}')
+    metals(army, *piece(f'army-{army}'))
 # (the mystery's mist spreads past its plinth: its foot is the plinth's, measured from the painting)
 piece('mystery', foot=(330, 572))
 # (the keep's plinth: its foot on the map, and the middle of its wooden top, where the keep's miniature stands)
@@ -138,8 +218,10 @@ with open(DATA, 'w') as f:
     f.write('// WAR-TABLE: the owner\'s paintings for the war table, packed by tools/war-table/pack.py (written by it; do not edit by hand). Each\n')
     f.write('// piece: its size (px), its foot (where it stands on the map, px from its top left), the width of its base (by which the game sizes\n')
     f.write('// it), and for the keep\'s plinth the middle of its top, for the candle its wick\'s tip. Served as ui/war-table/<name>.webp; the table\n')
-    f.write('// and the map (`table.webp`, `map.webp`) are packed at `BASE_RES` times the world\'s px.\n')
-    f.write('export interface TablePiece { w: number; h: number; foot: [number, number]; base: number; top?: [number, number]; tip?: [number, number] }\n')
+    f.write('// and the map (`table.webp`, `map.webp`) are packed at `BASE_RES` times the world\'s px. An army\'s `metal` is where its plinth\'s copper,\n')
+    f.write('// silver and gold (`<army>-<metal>.webp`, WAR-TABLE-RANKS) lie over it, px from its top left; its `rim` the middle of its plinth\'s top\n')
+    f.write('// face\'s front edge (x, y) and the top\'s half-width, where the legend\'s flame stands; its `pips` the line its star pips follow.\n')
+    f.write('export interface TablePiece { w: number; h: number; foot: [number, number]; base: number; top?: [number, number]; tip?: [number, number]; metal?: [number, number]; rim?: [number, number, number]; pips?: [number, number][] }\n')
     f.write(f'export const TABLE_PIECES: Record<string, TablePiece> = {json.dumps(PIECES)};\n')
     f.write(f'export const BASE_RES = {BASE_RES};\n')
 print('done', flush=True)

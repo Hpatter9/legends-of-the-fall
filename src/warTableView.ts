@@ -17,15 +17,37 @@ import { loadImage } from './render/loadImage';
 import { canvasOf } from './render/smallRig';
 import { BASE_RES, TABLE_PIECES, type TablePiece } from './warTableArtData';
 import { KEEP_ART } from './keepMapArtData';
+import { FLAME } from './warTableFlameData';
+import { play } from './render/sound';
 import {
-  KEEP_AT, KEEP_W, MAP, PIECE_W, TABLE, campAt, campStates, clampCam, flicker, homeCam, mapFps, mapRes, nextGlow, roadOf, tapAt,
-  zoomLimits, type Cam, type CampState,
+  KEEP_AT, KEEP_W, MAP, PIECE_W, TABLE, baseRank, campAt, campStates, clampCam, flicker, glintAt, homeCam, mapFps, mapRes, nextGlow,
+  rankMoment, rankUps, roadOf, sheenAt, tapAt, zoomLimits, type BaseRank, type Cam, type CampState,
 } from './warTableRules';
 
 /** A candle's base across, world px. */
 const CANDLE_W = 46;
 /** How far past each edge of the screen the pieces' layer reaches, as a share of the screen. */
 const LAYER_MARGIN = 0.4;
+
+/** WAR-TABLE-RANKS: where the table keeps the bases it last showed (looks only, on this device), so a rank-up's moment plays once. */
+const SHOWN_KEY = 'legends.tableRanks';
+function readShown(): Record<string, BaseRank> | undefined {
+  try {
+    const v = localStorage.getItem(SHOWN_KEY);
+    return v ? (JSON.parse(v) as Record<string, BaseRank>) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+function writeShown(v: Record<string, BaseRank>): void {
+  try {
+    localStorage.setItem(SHOWN_KEY, JSON.stringify(v));
+  } catch {
+    // (no storage: the moment may play again next time; nothing else is lost)
+  }
+}
+/** The picture a base's metal is drawn with (the legend's base is gold, its flame drawn over it). */
+const metalOf = (r: BaseRank): 'copper' | 'silver' | 'gold' => (r === 'legend' ? 'gold' : r);
 
 /** A picture the table draws: a loaded picture, or the canvas it was copied into. */
 type Pic = HTMLImageElement | HTMLCanvasElement;
@@ -51,6 +73,14 @@ export class WarTableView {
   private meta: Meta | null = null;
   private camps = ARMIES.map((_, i) => campAt(i));
   private states: CampState[] = [];
+  /** WAR-TABLE-RANKS: each army's base by its stars (null for an army not met, whose "?" keeps its brass). */
+  private ranks: (BaseRank | null)[] = [];
+  /** The rank-ups to play, one after another: the army, its base before and after, and when its moment began (null: waiting). */
+  private moments: { i: number; from: BaseRank; to: BaseRank; t0: number | null }[] = [];
+  /** The bases as last shown (written as each moment begins). */
+  private shown: Record<string, BaseRank> = {};
+  /** A canvas a sheen is laid on before it is added to the table. */
+  private sheenPad: HTMLCanvasElement | null = null;
   private base: HTMLCanvasElement | null = null;
   private baseKey = '';
   /** The pictures, each copied into a canvas once it has loaded (a canvas is drawn from as it is; a picture may be decoded again). */
@@ -87,15 +117,33 @@ export class WarTableView {
   update(m: Meta): void {
     this.meta = m;
     this.states = campStates(ARMIES.map((a) => armyUnlocked(m, a.id)), ARMIES.map((a) => armyCleared(m, a.id)));
+    // (WAR-TABLE-RANKS: each met army's base by its stars, and the bases risen since the table last showed them)
+    this.ranks = ARMIES.map((a, i) => (this.states[i] === 'unmet' ? null : baseRank(armyStars(m, a).got, armyStars(m, a).max)));
+    const now: Record<string, BaseRank> = {};
+    ARMIES.forEach((a, i) => {
+      const r = this.ranks[i];
+      if (r) now[a.id] = r;
+    });
+    const before = readShown();
+    const ups = rankUps(before, now);
+    this.moments = ups.map((id) => {
+      const i = ARMIES.findIndex((a) => a.id === id);
+      return { i, from: before![id], to: now[id], t0: null };
+    });
+    // (the bases noted as they stand, but for those whose moment is still to play: each is noted as its moment begins)
+    this.shown = { ...now };
+    for (const id of ups) this.shown[id] = before![id];
+    writeShown(this.shown);
     const met = ARMIES.filter((_, i) => this.states[i] !== 'unmet');
     this.canvas.setAttribute('aria-label', `The campaign map on the war table. ${met.length} of ${ARMIES.length} armies met. Tap an army's camp for its page.`);
     this.draw();
   }
 
-  /** The army whose camp the camera opens on: the one asked for, else the one to fight next. */
+  /** The army whose camp the camera opens on: the one asked for, else one whose base has just risen, else the one to fight next. */
   private focus(): [number, number] | null {
     const asked = ARMIES.findIndex((a) => a.id === this.hooks.centre);
     if (asked >= 0) return this.camps[asked];
+    if (this.moments.length) return this.camps[this.moments[0].i];
     const i = this.states.indexOf('next');
     return i >= 0 ? this.camps[i] : null;
   }
@@ -365,6 +413,11 @@ export class WarTableView {
       g.ellipse(x, y - 10, rad, rad * 0.62, 0, 0, Math.PI * 2);
       g.fill();
     }
+    // (WAR-TABLE-RANKS: under the pieces, each legend's glow on the map and the flames behind its rim)
+    ARMIES.forEach((_, i) => {
+      const [x, y] = this.camps[i];
+      if (this.ranks[i] === 'legend' && seen(x, y, PIECE_W * 1.2)) this.legendFlame(i, 'back');
+    });
     const items: { y: number; d: () => void }[] = [];
     const keepbase = this.piece('keepbase');
     const stage = this.keepStage(m);
@@ -408,6 +461,12 @@ export class WarTableView {
             const name = st === 'unmet' ? 'mystery' : `army-${a.id}`;
             const im = this.piece(name);
             if (im) this.stand(im, x, y, PIECE_W, P[name]);
+            // (WAR-TABLE-RANKS: its plinth in the metal its stars have earned (the old one while its rank-up waits), and its star pips)
+            const r = this.layerRank(i);
+            if (r) {
+              this.drawMetal(i, r);
+              if (cam.s >= 0.5) this.drawPips(i, armyStars(m, a).got);
+            }
             // (a beaten army: the general's crossed-out wax seal pressed on the map at its plinth's foot)
             if (st === 'beaten') {
               const seal = this.piece('seal');
@@ -430,7 +489,7 @@ export class WarTableView {
     //  laid down each frame, slid with a pan; drawn again only when the view nears its edge, the zoom, the camps or the pictures
     //  change. A phone's frame is then the table, the glow, one layer, the flames and the words)
     const lc = this.layerCam;
-    const layerKey = `${cam.s.toFixed(5)},${this.canvas.width}x${this.canvas.height},${this.states.join('')},${this.pics.size},${[...this.pics.values()].filter(Boolean).length},${stage}`;
+    const layerKey = `${cam.s.toFixed(5)},${this.canvas.width}x${this.canvas.height},${this.states.join('')},${this.pics.size},${[...this.pics.values()].filter(Boolean).length},${stage},${ARMIES.map((_, i) => this.layerRank(i)).join('')}`;
     const slid = !lc || Math.abs(lc.x - cam.x) * cam.s > this.vw * LAYER_MARGIN * 0.85 || Math.abs(lc.y - cam.y) * cam.s > this.vh * LAYER_MARGIN * 0.85;
     if (layerKey !== this.layerKey || slid) {
       const lw = Math.round(this.canvas.width * (1 + 2 * LAYER_MARGIN));
@@ -466,6 +525,9 @@ export class WarTableView {
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (sw > 0 && sh > 0) g.drawImage(L, sx, sy, sw, sh, sx + dx, sy + dy, sw, sh);
     g.restore();
+    // (WAR-TABLE-RANKS: over the pieces, the flames before each legend's rim and its embers, the silver and gold sheens, the gold
+    //  glints, and a rank-up's moment)
+    this.rankLife(seen);
     // (the candles' flames and the light they throw, flickering)
     for (const [x, y, ph] of lit) this.candleLight(x, y, ph);
     // (the words, at the screen's own size: a beaten or met army's name and stars under its plinth, once zoomed in enough to read)
@@ -498,6 +560,225 @@ export class WarTableView {
     g.beginPath();
     g.ellipse(0, -6, 6, 13, 0, 0, Math.PI * 2);
     g.fill();
+    g.restore();
+  }
+
+  /* ------------------------------------------------------------ WAR-TABLE-RANKS */
+
+  /** The base the pieces' layer shows for an army: its rank, or the one before while its rank-up's moment has yet to finish. */
+  private layerRank(i: number): BaseRank | null {
+    const mo = this.moments.find((o) => o.i === i);
+    return mo ? mo.from : (this.ranks[i] ?? null);
+  }
+  /** A point of an army's painted piece (its picture's px) on the table (world px), as the piece stands at its camp. */
+  private pieceAt(i: number, px: number, py: number): [number, number] {
+    const p = TABLE_PIECES[`army-${ARMIES[i].id}`];
+    const k = PIECE_W / p.base;
+    const [x, y] = this.camps[i];
+    return [x + (px - p.foot[0]) * k, y + (py - p.foot[1]) * k];
+  }
+  /** An army's plinth in a metal: the side faces' picture laid over the piece (`shown`, 0..1: how much of it, from the bottom up, for a
+   *  rank-up's wash). */
+  private drawMetal(i: number, r: BaseRank, shown = 1): void {
+    const id = ARMIES[i].id;
+    const p = TABLE_PIECES[`army-${id}`];
+    const im = this.piece(`${id}-${metalOf(r)}`);
+    if (!im || !p.metal || shown <= 0) return;
+    const k = PIECE_W / p.base;
+    const [x, y] = this.pieceAt(i, p.metal[0], p.metal[1]);
+    if (shown >= 1) {
+      this.g.drawImage(im, x, y, im.width * k, im.height * k);
+      return;
+    }
+    const cut = im.height * (1 - shown);
+    this.g.drawImage(im, 0, cut, im.width, im.height - cut, x, y + cut * k, im.width * k, (im.height - cut) * k);
+  }
+  /** An army's star pips along its plinth's front: one a star, lit for each won. */
+  private drawPips(i: number, got: number): void {
+    const p = TABLE_PIECES[`army-${ARMIES[i].id}`];
+    const line = p.pips;
+    if (!line) return;
+    const k = PIECE_W / p.base;
+    const g = this.g;
+    // (the line's length, so the pips are spaced evenly along it)
+    const seg = line.slice(1).map((q, j) => Math.hypot(q[0] - line[j][0], q[1] - line[j][1]));
+    const total = seg.reduce((a, b) => a + b, 0);
+    const r = 4.4 * k;
+    for (let n = 0; n < ARMY_STARS; n++) {
+      let d = ((n + 0.5) / ARMY_STARS) * total;
+      let j = 0;
+      while (j < seg.length - 1 && d > seg[j]) d -= seg[j++];
+      const f = seg[j] ? d / seg[j] : 0;
+      const [x, y] = this.pieceAt(i, line[j][0] + (line[j + 1][0] - line[j][0]) * f, line[j][1] + (line[j + 1][1] - line[j][1]) * f);
+      g.fillStyle = 'rgba(22,12,4,.72)';
+      g.beginPath();
+      g.arc(x, y, r * 1.3, 0, Math.PI * 2);
+      g.fill();
+      star(g, x, y, r, n < got ? '#ffd970' : 'rgba(140,118,90,.55)', n < got ? '#7a5210' : null);
+    }
+  }
+  /** How far a legend's flame has caught (0..1): out while its rank-up waits, catching through its moment. */
+  private ignite(i: number): number {
+    const mo = this.moments.find((o) => o.i === i);
+    if (!mo) return this.ranks[i] === 'legend' ? 1 : 0;
+    if (mo.to !== 'legend' || mo.t0 === null) return mo.from === 'legend' ? 1 : 0;
+    return rankMoment(this.now - mo.t0, this.reduced).ignite;
+  }
+  /** A legend's ghostly flame round its plinth's rim: `back` the glow on the map under it and the flames behind the rim (drawn under the
+   *  pieces), `front` those before it and the embers rising (drawn over them). Looks only; still with motion reduced. */
+  private legendFlame(i: number, side: 'back' | 'front'): void {
+    const p = TABLE_PIECES[`army-${ARMIES[i].id}`];
+    const sheet = this.piece('legend-flame');
+    const on = this.ignite(i);
+    if (!p.rim || on <= 0) return;
+    const k = PIECE_W / p.base;
+    const rx = p.rim[2] * k;
+    const ry = rx * (FLAME.ring.ry / FLAME.ring.rx);
+    const [x, front] = this.pieceAt(i, p.rim[0], p.rim[1]);
+    const y = front - ry;
+    const g = this.g;
+    const slow = this.reduced ? 1 : 1 + 0.12 * Math.sin(this.now / 900 + i);
+    g.save();
+    g.globalAlpha = on;
+    if (side === 'back') {
+      // (a soft pale-blue pool of light on the map round the plinth)
+      const gy = front + ry * 0.6;
+      const glow = g.createRadialGradient(x, gy, rx * 0.4, x, gy, rx * 1.3 * slow);
+      glow.addColorStop(0, 'rgba(160,210,255,.42)');
+      glow.addColorStop(0.6, 'rgba(120,180,255,.16)');
+      glow.addColorStop(1, 'rgba(120,180,255,0)');
+      g.fillStyle = glow;
+      g.beginPath();
+      g.ellipse(x, gy, rx * 1.3 * slow, rx * 0.66 * slow, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    if (sheet) {
+      // (light, added to what is under it: a ghost flame never covers the wood or the map, it only brightens them)
+      g.globalCompositeOperation = 'lighter';
+      const f = rx / FLAME.ring.rx;
+      const frame = this.reduced ? 0 : Math.floor(this.now / FLAME.ms + i * 5) % FLAME.frames;
+      const c = FLAME.cell;
+      g.drawImage(sheet, frame * c, side === 'back' ? 0 : c, c, c, x - FLAME.ring.x * f, y - FLAME.ring.y * f, c * f, c * f);
+    }
+    if (side === 'front' && !this.reduced) {
+      // (faint embers drifting up off the rim, each on its own slow rise)
+      g.globalCompositeOperation = 'lighter';
+      for (let n = 0; n < 7; n++) {
+        const every = 2600 + n * 310;
+        const t = ((this.now + n * 577 + i * 911) % every) / every;
+        const a = (n / 7) * Math.PI * 2 + i;
+        const ex = x + Math.cos(a) * rx * 0.85 + Math.sin(t * 6 + n) * 6;
+        const ey = y + Math.sin(a) * ry * 0.85 - t * rx * 1.3;
+        g.fillStyle = `rgba(200,230,255,${(Math.sin(t * Math.PI) * 0.75).toFixed(3)})`;
+        g.beginPath();
+        g.arc(ex, ey, 2.2 * (1 - t * 0.5), 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    g.restore();
+  }
+  /** Over the pieces, each frame: the legends' front flames and embers, the silver and gold sheens, the gold glints, and the rank-up
+   *  moments (a flash, the new metal washing up the plinth, the chime; the legend's flame catching). Only what is in view. */
+  private rankLife(seen: (x: number, y: number, reach: number) => boolean): void {
+    const g = this.g;
+    // (a moment begins once the table is on show with nothing over it: the next waiting one, its chime, and its base noted as shown)
+    const mo = this.moments[0];
+    if (mo && mo.t0 === null && this.root.offsetParent && !document.getElementById('armyPage')) {
+      mo.t0 = this.now;
+      play(mo.to === 'legend' ? 'setChime3' : 'setChime2');
+      this.shown[ARMIES[mo.i].id] = mo.to;
+      writeShown(this.shown);
+    }
+    ARMIES.forEach((_, i) => {
+      const [x, y] = this.camps[i];
+      const r = this.ranks[i];
+      if (!r || !seen(x, y, PIECE_W * 1.2)) return;
+      const shown = this.layerRank(i);
+      if (r === 'legend') this.legendFlame(i, 'front');
+      if (shown === 'silver' || shown === 'gold' || shown === 'legend') this.sheen(i, shown);
+      if (shown === 'gold' || shown === 'legend') this.glints(i);
+    });
+    // (the moment playing: its flash, and the new metal washing up over the old)
+    if (mo && mo.t0 !== null) {
+      const t = rankMoment(this.now - mo.t0, this.reduced);
+      if (metalOf(mo.to) !== metalOf(mo.from)) this.drawMetal(mo.i, mo.to, t.wash);
+      if (t.flash > 0) {
+        const [x, y] = this.camps[mo.i];
+        const cy = y - PIECE_W * 0.45;
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+        const fl = g.createRadialGradient(x, cy, 0, x, cy, PIECE_W * 0.95);
+        const tint = mo.to === 'legend' ? '200,230,255' : mo.to === 'gold' ? '255,224,140' : mo.to === 'silver' ? '226,234,250' : '255,190,140';
+        fl.addColorStop(0, `rgba(${tint},${(0.85 * t.flash).toFixed(3)})`);
+        fl.addColorStop(1, `rgba(${tint},0)`);
+        g.fillStyle = fl;
+        g.fillRect(x - PIECE_W, cy - PIECE_W, PIECE_W * 2, PIECE_W * 2);
+        g.restore();
+      }
+      if (t.done) {
+        this.moments.shift();
+        this.layerKey = '';
+      }
+    }
+  }
+  /** A slow band of light sweeping across a silver or gold plinth now and then. */
+  private sheen(i: number, r: BaseRank): void {
+    const at = sheenAt(this.now, (i * 0.37) % 1, this.reduced);
+    const id = ARMIES[i].id;
+    const p = TABLE_PIECES[`army-${id}`];
+    const im = at === null ? null : this.piece(`${id}-${metalOf(r)}`);
+    if (at === null || !im || !p.metal) return;
+    const pad = (this.sheenPad ??= canvasOf(im.width, im.height));
+    if (pad.width !== im.width || pad.height !== im.height) [pad.width, pad.height] = [im.width, im.height];
+    const q = pad.getContext('2d')!;
+    q.globalCompositeOperation = 'source-over';
+    q.clearRect(0, 0, pad.width, pad.height);
+    q.drawImage(im, 0, 0);
+    q.globalCompositeOperation = 'source-in';
+    const bx = (-0.25 + 1.5 * at) * im.width;
+    const band = q.createLinearGradient(bx - im.width * 0.12, 0, bx + im.width * 0.12, im.height * 0.4);
+    band.addColorStop(0, 'rgba(255,255,255,0)');
+    band.addColorStop(0.5, r === 'silver' ? 'rgba(255,255,255,.85)' : 'rgba(255,240,190,.8)');
+    band.addColorStop(1, 'rgba(255,255,255,0)');
+    q.fillStyle = band;
+    q.fillRect(0, 0, pad.width, pad.height);
+    const k = PIECE_W / p.base;
+    const [x, y] = this.pieceAt(i, p.metal[0], p.metal[1]);
+    const g = this.g;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = 0.7;
+    g.drawImage(pad, x, y, im.width * k, im.height * k);
+    g.restore();
+  }
+  /** A few gold glints twinkling round a gold plinth. */
+  private glints(i: number): void {
+    const p = TABLE_PIECES[`army-${ARMIES[i].id}`];
+    if (!p.rim) return;
+    const [cx, front, rx] = p.rim;
+    const spots: [number, number][] = [[cx - rx * 0.92, front - 8], [cx + rx * 0.62, front + 26], [cx - rx * 0.35, front + 40], [cx + rx * 0.96, front - 4]];
+    const g = this.g;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    spots.forEach(([px, py], n) => {
+      const s = glintAt(this.now, i * 4 + n, this.reduced);
+      if (s <= 0) return;
+      const [x, y] = this.pieceAt(i, px, py);
+      const r = 11 * s;
+      g.fillStyle = `rgba(255,236,170,${(0.9 * s).toFixed(3)})`;
+      g.beginPath();
+      g.moveTo(x, y - r);
+      g.quadraticCurveTo(x, y, x + r * 0.7, y);
+      g.quadraticCurveTo(x, y, x, y + r);
+      g.quadraticCurveTo(x, y, x - r * 0.7, y);
+      g.quadraticCurveTo(x, y, x, y - r);
+      g.fill();
+      const halo = g.createRadialGradient(x, y, 0, x, y, r * 0.9);
+      halo.addColorStop(0, `rgba(255,240,190,${(0.6 * s).toFixed(3)})`);
+      halo.addColorStop(1, 'rgba(255,240,190,0)');
+      g.fillStyle = halo;
+      g.fillRect(x - r, y - r, r * 2, r * 2);
+    });
     g.restore();
   }
 
@@ -541,5 +822,24 @@ export class WarTableView {
     // (a keep the map has no render for falls back to the first)
     const s = keepLookOf(rank, most);
     return KEEP_ART[`keep-${s}`] ? s : 0;
+  }
+}
+
+/** A five-pointed star (a star pip), filled, with an outline when one is given. */
+function star(g: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string, line: string | null): void {
+  g.beginPath();
+  for (let n = 0; n < 10; n++) {
+    const a = -Math.PI / 2 + (n * Math.PI) / 5;
+    const d = n % 2 ? r * 0.45 : r;
+    if (n) g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+    else g.moveTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+  }
+  g.closePath();
+  g.fillStyle = fill;
+  g.fill();
+  if (line) {
+    g.strokeStyle = line;
+    g.lineWidth = r * 0.22;
+    g.stroke();
   }
 }

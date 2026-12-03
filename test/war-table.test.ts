@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import { ARMIES } from '../src/sim/armies';
 import {
   CAMP_SPOTS, KEEP_AT, KEEP_W, MAP, PIECE_REACH, PIECE_W, TABLE, TAP_MIN_PX, campAt, campStates, clampCam, flicker, homeCam, homeZoom,
-  nextGlow, roadOf, tapAt, zoomLimits,
+  nextGlow, roadOf, tapAt, zoomLimits, baseRank, rankUps, rankMoment, RANK_MOMENT_MS, sheenAt, SHEEN_EVERY, SHEEN_MS, glintAt,
 } from '../src/warTableRules';
+import { ARMY_STARS } from '../src/sim/tiers';
 
 const camps = ARMIES.map((_, i) => campAt(i));
 
@@ -108,4 +109,49 @@ test('the candles flicker and the next army glows, both still with motion reduce
   const f = [0, 100, 200, 300, 400].map((t) => flicker(t, 0.5, false));
   assert.ok(new Set(f.map((v) => v.toFixed(3))).size > 2 && f.every((v) => v > 0.8 && v < 1.2));
   assert.ok(nextGlow(800, false) !== nextGlow(0, false));
+});
+
+test('a piece\'s base is copper to 2 stars, silver from 3, gold from 6, the flaming legend at every star (WAR-TABLE-RANKS)', () => {
+  const most = ARMY_STARS;
+  assert.equal(most, 11);
+  const want = ['copper', 'copper', 'copper', 'silver', 'silver', 'silver', 'gold', 'gold', 'gold', 'gold', 'gold', 'legend'];
+  for (let s = 0; s <= most; s++) assert.equal(baseRank(s, most), want[s], `${s} of ${most}`);
+  // (the marks follow the army's own most: with 22 stars, 6 and 12 move the base, 22 is the legend)
+  assert.equal(baseRank(5, 22), 'copper');
+  assert.equal(baseRank(6, 22), 'silver');
+  assert.equal(baseRank(11, 22), 'silver');
+  assert.equal(baseRank(12, 22), 'gold');
+  assert.equal(baseRank(21, 22), 'gold');
+  assert.equal(baseRank(22, 22), 'legend');
+  assert.equal(baseRank(0, 0), 'copper');
+});
+
+test('a rank-up plays once for each army whose base rose since the table last showed it, none on an old save\'s first look', () => {
+  assert.deepEqual(rankUps(undefined, { orcs: 'gold' }), []);
+  assert.deepEqual(rankUps({ orcs: 'copper', undead: 'gold', beasts: 'silver' }, { orcs: 'silver', undead: 'legend', beasts: 'silver', wildwood: 'gold' }), ['orcs', 'undead']);
+  assert.deepEqual(rankUps({ orcs: 'gold' }, { orcs: 'silver' }), []);
+});
+
+test('the rank-up moment flashes, washes the new metal up and lights the flame, all at once with motion reduced', () => {
+  const at = (ms: number) => rankMoment(ms, false);
+  assert.equal(at(0).flash, 0);
+  assert.equal(at(250).flash, 1);
+  assert.equal(at(900).flash, 0);
+  assert.equal(at(100).wash, 0);
+  assert.equal(at(1400).wash, 1);
+  assert.equal(at(1200).ignite, 0);
+  assert.equal(at(2000).ignite, 1);
+  assert.equal(at(RANK_MOMENT_MS - 1).done, false);
+  assert.equal(at(RANK_MOMENT_MS).done, true);
+  assert.deepEqual(rankMoment(10, true), { flash: 0, wash: 1, ignite: 1, done: false });
+});
+
+test('silver and gold catch a sheen now and then and gold glints twinkle, none with motion reduced', () => {
+  const sweeps = Array.from({ length: SHEEN_EVERY }, (_, ms) => sheenAt(ms, 0.3, false)).filter((v) => v !== null);
+  assert.ok(sweeps.length >= SHEEN_MS - 1 && sweeps.length <= SHEEN_MS + 1);
+  assert.ok(sweeps.every((v) => v! >= 0 && v! < 1));
+  assert.equal(sheenAt(SHEEN_EVERY * 0.7, 0.3, true), null);
+  const glints = Array.from({ length: 5000 }, (_, ms) => glintAt(ms, 2, false));
+  assert.ok(Math.max(...glints) > 0.9 && glints.some((v) => v === 0));
+  assert.equal(glintAt(1234, 2, true), 0);
 });
