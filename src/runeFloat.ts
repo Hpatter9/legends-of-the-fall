@@ -9,7 +9,7 @@
 import { dropRune, mergeAll, runeName, runeTargets, runeText, whereRune, RUNE_FLOURISH, RUNE_NAMES, SOCKETS, type Rune, type RuneState } from './sim/runes';
 import { heroName } from './sim/heroNames';
 import {
-  ARRIVE_MS, BAND_H, arrivals, arrivePoint, bandSlots, clusterStones, clusterTurn, dropOf, runeMergePreview, socketKinds, spinFrame, RUNE_FLAME,
+  ARRIVE_MS, BAND_H, arrivals, arrivePoint, bandSlots, popAt, popLength, clusterStones, clusterTurn, dropOf, runeMergePreview, socketKinds, spinFrame, RUNE_FLAME,
   type DropAt,
 } from './runeFloatRules';
 import { HOLD_LIFT, SNAP_PAD, snapTarget, type DropBody } from './mergeDropRules';
@@ -97,6 +97,38 @@ export class RuneFloat {
     window.addEventListener('pointermove', (e) => this.move(e));
     window.addEventListener('pointerup', (e) => this.up(e));
     window.addEventListener('pointercancel', () => this.cancel());
+  }
+
+  /** RUNE-FLOAT, the drop's show: rune `r` pops out of a fallen foe's body at (`x`, `y`, client px), hangs there glowing in its colour,
+   *  floats up and fades. Looks only, on its own clock and never waited on (FREEZE-FIX): the wave's end goes on under it, and it takes
+   *  itself away. Several drops at once stand side by side. */
+  pop(r: Rune, x: number, y: number, i = 0, of = 1): void {
+    const still = reduced();
+    const e = el('div', 'rfPop');
+    e.style.setProperty('--flame', RUNE_FLAME[r.kind]);
+    const box = el('div', 'rfGhostStones');
+    const stones = Array.from({ length: r.lv }, () => el('i', 'rfStone'));
+    for (const st of stones) st.style.backgroundImage = `url(${RUNE_ATLAS})`;
+    box.append(...stones);
+    e.append(box);
+    const px = x + (i - (of - 1) / 2) * 52;
+    e.style.transform = `translate(${px}px, ${y}px)`;
+    document.body.append(e);
+    const t0 = performance.now();
+    const end = popLength(still);
+    const step = (t: number) => {
+      const ms = t - t0;
+      if (ms >= end || !e.isConnected) return e.remove();
+      const p = popAt(ms, still);
+      e.style.transform = `translate(${px}px, ${(y + p.dy).toFixed(1)}px) scale(${p.s.toFixed(3)})`;
+      e.style.opacity = p.a.toFixed(3);
+      drawStones(stones, r.kind, r.lv, 44, t, still, r.id);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    // (a belt: gone however the page's frames go, a hidden tab included)
+    setTimeout(() => e.remove(), end + 500);
+    play('runeSet');
   }
 
   /** Whether a rune is held now (the page leaves the board's own drag alone). */
@@ -263,7 +295,7 @@ export class RuneFloat {
     g.el.style.transform = `translate(${at.x}px, ${at.y}px)`;
     for (const c of this.clusters.values()) c.el.classList.toggle('mergeHot', c.id === g.snap);
     const b = onto ? whereRune(s, onto.id)?.rune : undefined;
-    g.tip.textContent = b ? runeMergePreview(g.rune, b) : '';
+    g.tip.textContent = b ? runeMergePreview(b) : '';
     g.tip.hidden = !b;
     const kinds = socketKinds(s, p.id, this.hooks.kinds());
     const kind = onto ? undefined : this.hooks.heroAt(x, y);
@@ -437,9 +469,8 @@ export class RuneFloat {
     const well = menuWell(menu.body);
     well.classList.add('rbInfo');
     well.append(runeStone(r), el('p', '', runeText(r)));
-    if (r.kind === 'keystone') menuNote(menu.body, 'Drop it onto any rune below level V to lift that rune a level. Never worn.');
-    else if (r.lv < 5) {
-      menuNote(menu.body, `Drag any rune of level ${ROMAN[r.lv]} onto it, or a Keystone, to make ${RUNE_NAMES[r.kind]} ${ROMAN[r.lv + 1]}: the merged rune takes the kind of the one it lands on. Drag it onto a hero to set it.`);
+    if (r.lv < 5) {
+      menuNote(menu.body, `Drag any rune of level ${ROMAN[r.lv]} onto it to make ${RUNE_NAMES[r.kind]} ${ROMAN[r.lv + 1]}: the merged rune takes the kind of the one it lands on. Drag it onto a hero to set it.`);
       menuNote(menu.body, `Its signature grows with its level; at level V it adds ${RUNE_FLOURISH[r.kind]!.name.split(': ')[1]}.`);
     } else if (RUNE_FLOURISH[r.kind]) menuNote(menu.body, `The top level: ${RUNE_FLOURISH[r.kind]!.name}.`);
     menuFoot(menu, { back: { word: 'close' } });

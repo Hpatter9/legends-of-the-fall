@@ -13,7 +13,7 @@ SRC = sys.argv[1]
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'src/art/fx/rune'
 CELL = 72
 MS = 110
-KINDS = ['ember', 'bulwark', 'arcana', 'gale', 'hawk', 'wellspring', 'warding', 'keystone']
+KINDS = ['ember', 'bulwark', 'arcana', 'gale', 'hawk', 'wellspring']
 
 
 def shrink(src):

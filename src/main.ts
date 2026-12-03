@@ -12,7 +12,6 @@ import { heraldPortrait } from './heraldArt';
 // page elements over it. Before the fight the heroes are dragged (or tapped, then a tile tapped) from the bench onto
 // the blue tiles; then the fight plays itself, a fixed tick at a time.
 
-import { socketStrip } from './runeTray';
 import { checkAppUpdate, inApp } from './appUpdate';
 import { Application, Container, Sprite, TextureSource, Ticker, UPDATE_PRIORITY } from 'pixi.js';
 import { standable, tileAt, type Area } from './sim/board';
@@ -282,7 +281,7 @@ import { formationOf, formationSpots, setFormations, shapeFits, type Formation }
 import { pickedFormation, pickedTactic, pickFormation, pickTactic } from './sim/tacticPick';
 import { RuneFloat } from './runeFloat';
 import { RuneOrbit, loadRuneArt, type Wearer } from './render/runeOrbit';
-import { autoMergeCount, bandShown } from './runeFloatRules';
+import { autoMergeCount, bandShown, droppedRunes } from './runeFloatRules';
 import { autoRunes, mergesReady } from './sim/runes';
 import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
@@ -2082,6 +2081,8 @@ class Game {
         this.ultsFired.push(...ultsIn(events, b.units));
         this.guard('the effects', () => this.fx.show(b, events));
         this.kingField.events(events, b);
+        // (RUNE-FLOAT: where the last foe fell, for a dropped rune to pop out of)
+        this.noteFoesDown(b);
         this.noteHeat(b, events);
         for (const e of events) if (e.kind === 'boom') this.boardView.removeBarrel(e.u, e.v);
         // (LIVING-FIELDS: a trap sprung or changed: its tile is painted again, and what stood on it goes if it is spent)
@@ -4908,8 +4909,8 @@ class Game {
       //  portrait until the painting loads, and for a hero without one)
       const sprite = portrait(lookSheet(h.kind, heroRank(this.meta, h.kind), h.grade), 96, h.grade);
       card.append(heroFace(h.kind, this.run.local ? (this.b.units.find((u) => u.side === 'hero' && u.tag === h.id)?.awaken ?? 0) : awakenedOf(this.meta, h.kind), 144, sprite), stars, name, lv, pw, marks, bar);
-      // (SEVEN-SLOT GEAR batch 5: a rune run shows each hero's three sockets over its card, twins rimmed, on the deploy screen)
-      if (this.run.runes && !h.guest && this.b.phase === 'deploy') card.append(socketStrip(this.run.runes, h.kind));
+      // (RUNE-FLOAT: a hero's runes circle it on the field and its info card lists them; the sockets' strip over a bench card lay on its
+      // Merge pill, so it is gone)
       // (ONE-OF-EACH: a copy of a kind already on the field is dimmed and marked, unless it can merge with it: `refreshBench`)
       card.append(Object.assign(document.createElement('span'), { className: 'twinMark', textContent: 'On field' }));
       // (the Nemesis War: a skull on the hero a nemesis in this wave dreads, so the player sees the answer)
@@ -4949,6 +4950,8 @@ class Game {
       canEdit: () => this.b.phase === 'deploy' && !this.auto,
       kinds: () => this.runeKinds(),
       heroAt: (x, y) => {
+        // (only where the board shows: the field runs on under the panel, where a point is over the bar, not a hero)
+        if (document.elementFromPoint(x, y) !== this.app.canvas) return undefined;
         const id = this.heroAtScreen(x, y);
         const h = id ? heroOf(this.run, Number(id)) : undefined;
         return h && !h.guest ? h.kind : undefined;
@@ -4958,15 +4961,8 @@ class Game {
         this.markTiles();
       },
       changed: (kinds) => this.refitRunes(kinds),
-      arriveFrom: () => {
-        // (from the wave's card if it is up, else the wave's name at the top)
-        for (const id of ['result', 'stage']) {
-          const e = document.getElementById(id);
-          const r = e && !e.hidden ? e.getBoundingClientRect() : null;
-          if (r && r.width > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-        }
-        return null;
-      },
+      // (the drop's show: a rune that floated up from a foe comes back up from the bottom of the screen to its place)
+      arriveFrom: () => ({ x: innerWidth / 2, y: innerHeight + 40 }),
       holding: (id) => this.runeOrbit.hold(id),
     });
     $('satchelBtn').addEventListener('click', () => this.openSatchel());
@@ -5002,6 +4998,41 @@ class Game {
       out.push({ id: u.id, root: sp.root, size: sp.root.scale.x || 1, worn });
     }
     return out;
+  }
+
+  /** RUNE-FLOAT: the foes fallen this fight, and where the last of them (or the boss) fell, on the screen. */
+  private foesDown = new WeakMap<Battle, Set<number>>();
+  private lastFoeAt: { x: number; y: number; boss: boolean } | null = null;
+  private noteFoesDown(b: Battle): void {
+    let seen = this.foesDown.get(b);
+    if (!seen) {
+      seen = new Set();
+      this.foesDown.set(b, seen);
+      this.lastFoeAt = null;
+    }
+    for (const u of b.units) {
+      if (u.side !== 'foe' || u.alive || seen.has(u.id)) continue;
+      seen.add(u.id);
+      const sp = this.sprites.get(u.id);
+      if (!sp) continue;
+      const boss = isBoss(u.def);
+      // (a boss's fall keeps the place: its rune is the boss's)
+      if (this.lastFoeAt?.boss && !boss) continue;
+      const box = this.app.canvas.getBoundingClientRect();
+      const k = box.width / (this.app.renderer.screen.width || box.width);
+      const p = sp.root.toGlobal({ x: 0, y: -28 });
+      this.lastFoeAt = { x: box.left + p.x * k, y: box.top + p.y * k, boss };
+    }
+  }
+
+  /** RUNE-FLOAT: the runes a wave's settle dropped pop out of the foe whose fall gave them (or the board's middle if it was not seen). */
+  private popRunes(before: ReadonlySet<number>): void {
+    const runes = this.run.runes;
+    if (!runes || this.auto) return;
+    const got = droppedRunes(before, runes.bag);
+    if (!got.length) return;
+    const at = this.lastFoeAt ?? { x: innerWidth / 2, y: innerHeight * 0.4 };
+    got.forEach((r, i) => this.runeFloat.pop(r, at.x, at.y, i, got.length));
   }
 
   /** RUNE-FLOAT: each frame, the orbits laid round the heroes who wear runes (still for reduced motion). */
@@ -5194,6 +5225,7 @@ class Game {
       const before = run.gold;
       // (RECAP-REVEAL: what the save and run held before the wave is settled, so the card can list everything it brought in)
       const held = snapGains(this.meta, run);
+      const runesBefore = new Set(run.runes?.bag.map((r) => r.id) ?? []);
       noteFight(run, b);
       // (phase 4: a duel won is this wave won: the run keeps its outcome)
       if (b.duel) settleDuelRun(run, b);
@@ -5202,6 +5234,8 @@ class Game {
       this.bossDown = !!run.tower && run.tower.cur?.kind === 'boss' && won;
       if (run.tower) finishTower(run, b, won, rating.stars);
       else finish(run, won, rating.stars);
+      // (RUNE-FLOAT: a rune the wave dropped pops out of the foe whose fall gave it, hangs, floats up and fades)
+      this.guard('the rune drop', () => this.popRunes(runesBefore));
       // (a Calamity hero whose level earned it a tier gets the moment a merge's promotion does: the chime, and the flash when it next stands on the board)
       const rose = run.tower?.promoted ?? [];
       if (rose.length) {

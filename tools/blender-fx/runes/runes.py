@@ -21,7 +21,7 @@ PX = 40            # kept px a unit (the stone is about 0.9 units tall: 36 px)
 FRAMES = 16
 TILT = 14          # the camera's tilt down (degrees)
 
-# The kinds' ghost-flame colours (src/runeFloatRules.ts `RUNE_FLAME` holds the same): six hues round the wheel, then two for the rarer two.
+# The kinds' ghost-flame colours (src/runeFloatRules.ts `RUNE_FLAME` holds the same): six hues round the wheel, one a kind.
 KINDS = {
     'ember': (1.00, 0.33, 0.12),       # red-orange flame
     'hawk': (1.00, 0.72, 0.08),        # gold
@@ -29,8 +29,6 @@ KINDS = {
     'bulwark': (0.16, 0.92, 0.78),     # spectral teal
     'wellspring': (0.22, 0.60, 1.00),  # sky blue
     'arcana': (0.55, 0.28, 1.00),      # violet
-    'warding': (1.00, 0.22, 0.55),     # rose
-    'keystone': (0.94, 0.94, 1.00),    # white ghost
 }
 
 # Each kind's glyph: strokes on a 0..1 square (y down), drawn thick and white on black.
@@ -41,8 +39,6 @@ GLYPHS = {
     'bulwark': [[(0.5, 0.12), (0.8, 0.26), (0.74, 0.62), (0.5, 0.88), (0.26, 0.62), (0.2, 0.26), (0.5, 0.12)], [(0.5, 0.3), (0.5, 0.7)], [(0.34, 0.44), (0.66, 0.44)]],  # a shield
     'wellspring': [[(0.5, 0.12), (0.72, 0.52), (0.66, 0.74), (0.5, 0.84), (0.34, 0.74), (0.28, 0.52), (0.5, 0.12)], [(0.4, 0.62), (0.5, 0.72), (0.6, 0.62)]],  # a drop
     'arcana': [[(0.5, 0.12), (0.5, 0.88)], [(0.2, 0.3), (0.8, 0.7)], [(0.8, 0.3), (0.2, 0.7)]],                                 # a star of three strokes
-    'warding': [[(0.5, 0.88), (0.5, 0.14)], [(0.5, 0.5), (0.22, 0.18)], [(0.5, 0.5), (0.78, 0.18)]],                             # an algiz
-    'keystone': [[(0.5, 0.12), (0.82, 0.5), (0.5, 0.88), (0.18, 0.5), (0.5, 0.12)], [(0.5, 0.36), (0.64, 0.5), (0.5, 0.64), (0.36, 0.5), (0.5, 0.36)]],  # a lozenge in a lozenge
 }
 
 

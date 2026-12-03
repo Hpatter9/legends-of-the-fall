@@ -4,10 +4,10 @@ import { ARMIES, totalStars } from '../src/sim/armies';
 import { TIERS, tierOf } from '../src/sim/tiers';
 import { newMeta, type Meta } from '../src/sim/meta';
 import { AUTO_RUNES_STARS, FEATURES, autoRunesOpen, featureStarsToGo, featuresToTell, markTold } from '../src/sim/featureUnlocks';
-import { RUNE_KINDS, SOCKETS, dropRune, mergeAll, newRunes, type Rune, type RuneState } from '../src/sim/runes';
+import { BAG_MAX, RUNE_KINDS, SOCKETS, dropRune, mergeAll, newRunes, type Rune, type RuneState } from '../src/sim/runes';
 import {
-  RUNE_FLAME, arrivals, arrivePoint, autoMergeCount, bandShown, bandSlots, clusterStones, clusterTurn, dropOf, feetColour, FLOAT_MIN,
-  orbitStones, runeMergePreview, socketBlock, socketKinds, spinFrame, SPIN_FRAMES,
+  RUNE_FLAME, arrivals, arrivePoint, autoMergeCount, bandShown, bandSlots, clusterStones, clusterTurn, dropOf, feetColour, FLOAT_MIN, FLOAT_SIZE,
+  orbitStones, runeMergePreview, socketBlock, socketKinds, spinFrame, SPIN_FRAMES, popAt, popLength, droppedRunes, HANG_MS, POP_MS, RISE_PX,
 } from '../src/runeFloatRules';
 import { gearLines } from '../src/unitInfoRules';
 
@@ -33,8 +33,9 @@ const runes = (bag: [Rune['kind'], number][], worn: Record<string, [Rune['kind']
 };
 
 describe('RUNE-FLOAT: the kinds\' colours', () => {
-  it('every kind has its own ghost-flame colour, the six common ones far apart', () => {
-    const all = [...RUNE_KINDS, 'keystone' as const];
+  it('six kinds, each its own ghost-flame colour, far apart', () => {
+    const all = RUNE_KINDS;
+    assert.equal(all.length, 6);
     assert.equal(new Set(all.map((k) => RUNE_FLAME[k])).size, all.length);
     const hue = (hex: string) => {
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -82,14 +83,16 @@ describe('RUNE-FLOAT: over the bar', () => {
     assert.equal(bandShown(true, false, false), false);
     assert.equal(bandShown(true, true, true), false);
   });
-  it('a full bag of eight fits the band at 360 wide with the medallions beside it, no rune smaller than the least room', () => {
+  it(`a full bag (${BAG_MAX}) fits the band at 360 wide with the medallions beside it, each rune its full room`, () => {
     // (360 less the panel's sides and the two 46 px medallions)
-    const w = 360 - 16 - 2 * 46;
-    const { x, size } = bandSlots(8, w);
-    assert.equal(x.length, 8);
-    assert.ok(size >= FLOAT_MIN, `room ${size}`);
-    assert.ok(x[0] - size / 2 >= 0 && x[7] + size / 2 <= w + 0.01);
-    for (let i = 1; i < 8; i++) assert.ok(x[i] - x[i - 1] >= size - 0.01, 'no two runes overlap');
+    const w = 360 - 16 - 2 * 50;
+    const { x, size } = bandSlots(BAG_MAX, w);
+    assert.equal(BAG_MAX, 6);
+    assert.equal(x.length, BAG_MAX);
+    assert.equal(size, FLOAT_SIZE, `room ${size}`);
+    assert.ok(size >= FLOAT_MIN);
+    assert.ok(x[0] - size / 2 >= 0 && x[BAG_MAX - 1] + size / 2 <= w + 0.01);
+    for (let i = 1; i < BAG_MAX; i++) assert.ok(x[i] - x[i - 1] >= size - 0.01, 'no two runes overlap');
   });
   it('a new rune arrives (the ids not seen before); the first look at a run brings none in', () => {
     const s = runes([['ember', 1], ['hawk', 1]]);
@@ -100,6 +103,28 @@ describe('RUNE-FLOAT: over the bar', () => {
     const mid = arrivePoint({ x: 0, y: 0 }, { x: 100, y: 200 }, 0.5);
     assert.deepEqual([a.x, a.y, b.x, b.y], [0, 0, 100, 200]);
     assert.ok(mid.s > 1 && b.s === 1 && mid.y < 0.875 * 200, 'it arcs up and swells mid-flight');
+  });
+});
+
+describe('RUNE-FLOAT: the drop\'s show', () => {
+  it('the rune pops out of the body, hangs glowing, then floats up and fades away', () => {
+    const a = popAt(0, false);
+    const popped = popAt(POP_MS * 0.7, false);
+    const hang = popAt(POP_MS + HANG_MS / 2, false);
+    const gone = popAt(popLength(false) - 1, false);
+    assert.equal(a.a, 0, 'it starts inside the body');
+    assert.ok(popped.s > 1.2, 'it swells out of it');
+    assert.equal(hang.a, 1, 'it hangs there, solid');
+    assert.ok(gone.a < 0.01 && gone.dy < -RISE_PX, 'it floats up as it fades');
+  });
+  it('reduced motion: a short fade in and out, nothing moves', () => {
+    assert.ok(popLength(true) < popLength(false) + 1);
+    for (const t of [50, 600, popLength(true) - 50]) assert.equal(popAt(t, true).dy, 0);
+    assert.ok(popAt(50, true).a < 1 && popAt(600, true).a === 1 && popAt(popLength(true) - 1, true).a < 0.05);
+  });
+  it('lasts about two seconds, and the new runes are those the settle added', () => {
+    assert.ok(popLength(false) <= 2500);
+    assert.deepEqual(droppedRunes(new Set([1]), [{ id: 1, kind: 'ember', lv: 1 }, { id: 2, kind: 'hawk', lv: 2 }]).map((r) => r.id), [2]);
   });
 });
 
@@ -140,19 +165,16 @@ describe('RUNE-FLOAT: the drops', () => {
     assert.equal(r.do, 'refuse');
     assert.match((r as { why: string }).why, /do not merge/);
   });
-  it('the preview names what the two make: the kind it lands on, a Keystone lifting the other', () => {
-    assert.equal(runeMergePreview({ kind: 'ember', lv: 1 }, { kind: 'hawk', lv: 1 }), 'Merge → Hawk II');
-    assert.equal(runeMergePreview({ kind: 'gale', lv: 3 }, { kind: 'keystone', lv: 1 }), 'Merge → Gale IV');
-    assert.equal(runeMergePreview({ kind: 'keystone', lv: 1 }, { kind: 'arcana', lv: 2 }), 'Merge → Arcana III');
+  it('the preview names what the two make: the next level of the kind it lands on', () => {
+    assert.equal(runeMergePreview({ kind: 'hawk', lv: 1 }), 'Merge → Hawk II');
+    assert.equal(runeMergePreview({ kind: 'arcana', lv: 4 }), 'Merge → Arcana V');
   });
-  it('a rune dropped on a hero is set; a Keystone, a hero off the field or a full set is refused with a word', () => {
-    const s = runes([['ember', 1], ['keystone', 1]], { archer: [['hawk', 1], ['gale', 1], ['arcana', 1]] });
+  it('a rune dropped on a hero is set; a hero off the field or a full set is refused with a word', () => {
+    const s = runes([['ember', 1]], { archer: [['hawk', 1], ['gale', 1], ['arcana', 1]] });
     assert.deepEqual(dropOf(s, 1, { kind: 'knight' }, kinds), { do: 'set', kind: 'knight' });
-    assert.match(socketBlock(s, 2, 'knight', kinds)!, /Keystone/);
     assert.match(socketBlock(s, 1, 'wizard', kinds)!, /not on the field/);
     assert.match(socketBlock(s, 1, 'archer', kinds)!, /full/);
     assert.deepEqual(socketKinds(s, 1, kinds), ['knight']);
-    assert.deepEqual(socketKinds(s, 2, kinds), []);
   });
   it('a worn rune dragged back over the bar comes off; onto another hero it moves; let go anywhere else it floats home', () => {
     const s = runes([], { archer: [['hawk', 2]] });

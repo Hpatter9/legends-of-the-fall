@@ -30,6 +30,10 @@ body[data-phase='deploy'] #runeRow:not(:has(> :not([hidden]))) { display: none; 
 @keyframes rfLand { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
 .rfRune.evolve { animation: evolve .9s ease-out; }
 
+/* the drop's show: the rune popped out of a fallen foe, glowing (runeFloat.ts `pop`) */
+.rfPop { position: fixed; left: 0; top: 0; z-index: 58; pointer-events: none; opacity: 0; filter: drop-shadow(0 0 10px var(--flame)); }
+.rfPop .rfGhostStones::before { left: -38px; top: -38px; width: 76px; height: 76px; }
+
 /* the rune held over the finger, lifted as a held hero is; snapped to a match, it says what the two make */
 .rfGhost { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .6)); }
 .rfGhostStones { position: relative; width: 0; height: 0; }
@@ -61,7 +65,7 @@ body[data-phase='deploy'] #benchWrap #satchelBtn {
   --pbw: 12px 14px; border-image: url(ui/buttons/plate-secondary.webp) var(--plate-secondary-slice) / var(--pbw) / 0 stretch;
 }
 body[data-phase='deploy'] #benchWrap #satchelBtn:active { border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--pbw) / 0 stretch; transform: translateY(1px); }
-body[data-phase='deploy'] #benchWrap #satchelBtn::before { content: ''; width: 28px; height: 28px; background: url(ui/buttons/satchel.webp) center / contain no-repeat; }
+body[data-phase='deploy'] #benchWrap #satchelBtn::before { content: ''; width: 34px; height: 34px; background: url(ui/buttons/satchel.webp) center / contain no-repeat; }
 #satchelBtn[hidden] { display: none !important; }
 body[data-phase='deploy'] #benchWrap #satchelBtn:focus-visible { outline: 2px solid #ffe4a5; outline-offset: 2px; }
 

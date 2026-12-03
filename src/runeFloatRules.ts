@@ -6,8 +6,8 @@
 import { SOCKETS, canMerge, runeTargets, whereRune, RUNE_NAMES, type Rune, type RuneKind, type RuneState } from './sim/runes';
 import { heroName } from './sim/heroNames';
 
-/** Each kind's ghost-flame colour (the Blender strips are rendered in these: `tools/blender-fx/runes/runes.py` `KINDS`). Six hues round the
- *  wheel for the six common kinds, then the two rarer: Warding rose, the Keystone a white ghost. */
+/** Each kind's ghost-flame colour (the Blender strips are rendered in these: `tools/blender-fx/runes/runes.py` `KINDS`): six hues round the
+ *  wheel. */
 export const RUNE_FLAME: Readonly<Record<RuneKind, string>> = {
   ember: '#ff5420',
   hawk: '#ffb814',
@@ -15,8 +15,6 @@ export const RUNE_FLAME: Readonly<Record<RuneKind, string>> = {
   bulwark: '#29ebc7',
   wellspring: '#3899ff',
   arcana: '#8c47ff',
-  warding: '#ff388c',
-  keystone: '#f0f0ff',
 };
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
@@ -77,10 +75,10 @@ export const clusterTurn = (ms: number, still: boolean): number => (still ? -Mat
 // ---- over the bar ----
 
 /** A rune's room over the bar (px, square) and the gap between two; the band's height. */
-export const FLOAT_SIZE = 40;
+export const FLOAT_SIZE = 38;
 export const FLOAT_GAP = 2;
 export const BAND_H = 50;
-/** The smallest room a rune is given when the band is short of space (a bag of eight at 360 px with the medallions at the end). */
+/** The smallest room a rune is given when the band is short of space (the bag is six: at 360 px they have their full room beside the medallions). */
 export const FLOAT_MIN = 30;
 
 /** Where each of `n` runes sits over the bar, `width` px wide: the middles (px from the band's left) and the room each has, laid from the
@@ -101,7 +99,42 @@ export function arrivals(seen: ReadonlySet<number> | null, bag: readonly Rune[])
   if (!seen) return [];
   return bag.filter((r) => !seen.has(r.id)).map((r) => r.id);
 }
-/** The arrival's flight (ms): up from the wave card, a little arc, landing with a flash. */
+/** RUNE-FLOAT, the drop's show (the owner's ask): the rune pops out of the body of the foe whose fall gave it, hangs there glowing, then floats
+ *  up and fades; at the next deploy it rises from the bottom of the screen to its place over the bar. Looks only, never waited on: the
+ *  wave's end goes on under it (FREEZE-FIX). The beats (ms): the pop, the hang, the float up. Reduced motion: a short fade in and out. */
+export const POP_MS = 320;
+export const HANG_MS = 1000;
+export const RISE_MS = 800;
+export const POP_FADE_MS = 200;
+/** How far the rune floats up as it fades (px). */
+export const RISE_PX = 110;
+/** The show's whole length, with or without motion. */
+export const popLength = (still: boolean): number => (still ? POP_FADE_MS * 2 + HANG_MS : POP_MS + HANG_MS + RISE_MS);
+/** Where in the show a time is: its offset up (px), its size (a share) and how solid. */
+export function popAt(ms: number, still: boolean): { dy: number; s: number; a: number } {
+  if (ms < 0) return { dy: 0, s: 0, a: 0 };
+  if (still) {
+    const a = ms < POP_FADE_MS ? ms / POP_FADE_MS : ms < POP_FADE_MS + HANG_MS ? 1 : Math.max(0, 1 - (ms - POP_FADE_MS - HANG_MS) / POP_FADE_MS);
+    return { dy: 0, s: 1, a };
+  }
+  if (ms < POP_MS) {
+    const p = ms / POP_MS;
+    // (out of the body with a swell past its size, settling)
+    return { dy: -24 * p, s: p < 0.7 ? (p / 0.7) * 1.3 : 1.3 - ((p - 0.7) / 0.3) * 0.3, a: Math.min(1, p * 2) };
+  }
+  if (ms < POP_MS + HANG_MS) {
+    // (hanging, a gentle bob)
+    const h = (ms - POP_MS) / HANG_MS;
+    return { dy: -24 - Math.sin(h * Math.PI * 2) * 3, s: 1, a: 1 };
+  }
+  const r = Math.min(1, (ms - POP_MS - HANG_MS) / RISE_MS);
+  return { dy: -24 - RISE_PX * (r * r * (3 - 2 * r)), s: 1 - 0.2 * r, a: 1 - r };
+}
+
+/** The new runes a wave's settle put in the bag (the ids not there before it), the source foe's place their show starts from. */
+export const droppedRunes = (before: ReadonlySet<number>, bag: readonly Rune[]): Rune[] => bag.filter((r) => !before.has(r.id));
+
+/** The arrival's flight (ms): up from the bottom of the screen, a little arc, landing with a flash. */
 export const ARRIVE_MS = 900;
 /** Where an arriving rune is along its flight at share `p` (0 to 1): from `a` to `b` on an arc that rises `lift` px over the straight line,
  *  eased out, and its size (a share: it swells mid-flight, settles on landing). */
@@ -165,7 +198,6 @@ export function feetColour(worn: readonly Rune[] | undefined): string | null {
 export function socketBlock(state: RuneState, id: number, kind: string, kinds: readonly string[]): string | null {
   const at = whereRune(state, id);
   if (!at) return 'That rune is gone';
-  if (at.rune.kind === 'keystone') return 'A Keystone is never worn: drop it on a rune to lift it a level';
   if (!kinds.includes(kind)) return `${heroName(kind)} is not on the field`;
   if (at.kind === kind) return `${heroName(kind)} wears it already`;
   if ((state.worn[kind]?.length ?? 0) >= SOCKETS) return `${heroName(kind)}'s three sockets are full: drag one of its runes off first`;
@@ -186,7 +218,7 @@ export interface DropAt {
 /** What a drop does: merge onto a rune, set on a hero, take off a hero into the bag, go home (nothing changes), or be refused with a word. */
 export type DropDo = { do: 'merge'; onto: number } | { do: 'set'; kind: string } | { do: 'off' } | { do: 'home' } | { do: 'refuse'; why: string };
 
-/** The drop of rune `id` at `to`. A rune over another merges when they can (any two of a level, or a Keystone: FEWER-RUNES' drag), else is
+/** The drop of rune `id` at `to`. A rune over another merges when they can (any two of a level: FEWER-RUNES' drag), else is
  *  refused; over a hero it is set (or refused, saying why); a worn rune let go over the band comes off into the bag; anywhere else it
  *  floats back to where it was. */
 export function dropOf(state: RuneState, id: number, to: DropAt, kinds: readonly string[]): DropDo {
@@ -195,7 +227,7 @@ export function dropOf(state: RuneState, id: number, to: DropAt, kinds: readonly
   if (to.rune !== undefined && to.rune !== id) {
     const b = whereRune(state, to.rune)?.rune;
     if (b && canMerge(at.rune, b)) return { do: 'merge', onto: to.rune };
-    return { do: 'refuse', why: b ? `${shortRune(at.rune)} and ${shortRune(b)} do not merge: two runes of one level do, or a Keystone and any rune` : 'That rune is gone' };
+    return { do: 'refuse', why: b ? `${shortRune(at.rune)} and ${shortRune(b)} do not merge: two runes of one level do` : 'That rune is gone' };
   }
   if (to.kind) {
     if (at.kind === to.kind) return { do: 'home' };
@@ -206,11 +238,9 @@ export function dropOf(state: RuneState, id: number, to: DropAt, kinds: readonly
   return { do: 'home' };
 }
 
-/** The words of a merge's preview while a held rune is snapped to another: what the two make (the kind of the one it lands on, a Keystone
- *  lifting the other). */
-export function runeMergePreview(held: Pick<Rune, 'kind' | 'lv'>, onto: Pick<Rune, 'kind' | 'lv'>): string {
-  const base = onto.kind === 'keystone' ? held : onto;
-  return `Merge → ${shortRune({ kind: base.kind, lv: Math.min(5, base.lv + 1) as Rune['lv'] })}`;
+/** The words of a merge's preview while a held rune is snapped to another: what the two make (the kind of the one it lands on). */
+export function runeMergePreview(onto: Pick<Rune, 'kind' | 'lv'>): string {
+  return `Merge → ${shortRune({ kind: onto.kind, lv: Math.min(5, onto.lv + 1) as Rune['lv'] })}`;
 }
 
 /** Auto merge's count: the heroes' pairs and the runes' twins (both merged by its one tap). */

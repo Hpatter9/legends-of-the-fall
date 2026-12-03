@@ -8,7 +8,7 @@ import { Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
 import { RUNE_ATLAS, RUNE_CELL, RUNE_COLS, runeRow } from './runeArt';
 import { loadImage } from './loadImage';
 import { feetColour, orbitStones, spinFrame } from '../runeFloatRules';
-import type { Rune } from '../sim/runes';
+import { RUNE_KINDS, type Rune } from '../sim/runes';
 import { keepReady } from './texReady';
 
 let frames: Map<string, Texture[]> | null = null;
@@ -21,7 +21,7 @@ export function loadRuneArt(): Promise<void> {
     base.source.style.scaleMode = 'linear';
     keepReady('rune-atlas', base.source);
     const out = new Map<string, Texture[]>();
-    for (const kind of ['ember', 'bulwark', 'arcana', 'gale', 'hawk', 'wellspring', 'warding', 'keystone'] as const) {
+    for (const kind of RUNE_KINDS) {
       const row = runeRow(kind);
       out.set(kind, Array.from({ length: RUNE_COLS }, (_, i) => new Texture({ source: base.source, frame: new Rectangle(i * RUNE_CELL, row * RUNE_CELL, RUNE_CELL, RUNE_CELL) })));
     }

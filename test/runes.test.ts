@@ -1,5 +1,5 @@
 // SEVEN-SLOT GEAR batch 4: runes, the run's only gear (`runes.ts`, and their place in `runGear.ts` and `run.ts`). The sources draw as
-// before, runes merge two into one (a Keystone as a twin), a hero wears three, the bag holds eight, Auto hands them out, a run from before
+// before, runes merge two into one, a hero wears three, the bag holds eight, Auto hands them out, a run from before
 // finishes on its finds, and at the run's end only a boss's trophy may come home.
 
 import { test } from 'node:test';
@@ -34,13 +34,17 @@ test('a new run finds runes; a find draws from its source\'s stream exactly what
   const s1 = newRunes();
   const s2 = newRunes();
   assert.deepEqual(rollRune(s1, 9, 3, 1, 4, 1), rollRune(s2, 9, 3, 1, 4, 1));
-  // (about one in ten is a Keystone: FEWER-RUNES, it was one in fifteen)
+  // (RUNE-FLOAT: six kinds, each about a sixth of the runes; no Keystone and no Warding any more)
   const st = newRunes();
-  const keys = Array.from({ length: 1500 }, (_, i) => rollRune(st, 3, i, 1, i, 1)).filter((r) => r.kind === 'keystone').length;
-  assert.ok(keys > 105 && keys < 200, `${keys}`);
+  const kinds = Array.from({ length: 1800 }, (_, i) => rollRune(st, 3, i, 1, i, 1).kind);
+  for (const k of RUNE_KINDS) {
+    const n = kinds.filter((x) => x === k).length;
+    assert.ok(n > 230 && n < 370, `${k}: ${n}`);
+  }
+  assert.equal(RUNE_KINDS.length, 6);
 });
 
-test('a won wave adds a rune on the first, every fourth wave and the last (FEWER-RUNES, RUNE-WAVE-ONE); a boss its own of level II and a trophy for the run\'s end', () => {
+test('a won wave adds a rune on the first, every eighth wave and the last (FEWER-RUNES, RUNE-WAVE-ONE, RUNE-FLOAT); a boss its own of level II and a trophy for the run\'s end', () => {
   const run = newRun(6);
   finish(run, true);
   assert.equal(run.runes!.bag.length, 1, 'wave 1 gives one (RUNE-WAVE-ONE): the heroes have a rune from wave 2');
@@ -50,7 +54,10 @@ test('a won wave adds a rune on the first, every fourth wave and the last (FEWER
   assert.equal(run.runes!.bag.length, 1, 'wave 2 gives none');
   run.stage = 4;
   finish(run, true);
-  assert.equal(run.runes!.bag.length, 2, 'the fourth wave gives one');
+  assert.equal(run.runes!.bag.length, 1, 'the fourth wave gives none now (RUNE-FLOAT)');
+  run.stage = 8;
+  finish(run, true);
+  assert.equal(run.runes!.bag.length, 2, 'the eighth wave gives one');
   run.stage = 10;
   finish(run, true);
   assert.equal(run.runes!.bag.length, 3, 'a boss wave: its own rune');
@@ -58,75 +65,64 @@ test('a won wave adds a rune on the first, every fourth wave and the last (FEWER
   assert.equal(run.trophies?.length, 1);
   assert.equal(run.pack, undefined, 'no pieces found');
   // (an army's last wave gives one, besides its boss's)
-  assert.ok(waveGivesRune(15, 15) && waveGivesRune(10, 10) && !waveGivesRune(14, 15) && waveGivesRune(12, 15) && !waveGivesRune(5, 0));
+  assert.ok(waveGivesRune(15, 15) && waveGivesRune(10, 10) && !waveGivesRune(14, 15) && !waveGivesRune(12, 15) && waveGivesRune(8, 15) && !waveGivesRune(5, 0));
   assert.ok(waveGivesRune(1, 15) && waveGivesRune(1, 0) && waveGivesRune(1, 1) && !waveGivesRune(2, 15) && !waveGivesRune(3, 15));
   const army = armyRun(8, 'orcs');
   const shares = Array.from({ length: 15 }, (_, i) => waveGivesRune(i + 1, 15)).filter(Boolean).length;
-  assert.equal(shares, 5, 'an army of fifteen: waves 1, 4, 8, 12 and 15');
-  // (RUNE-WAVE-ONE: the first wave's rune is never a Keystone, which no hero can wear; a later wave's still may be, one in ten)
-  let keys = 0;
-  let later = 0;
-  for (let seed = 1; seed <= 600; seed++) {
+  assert.equal(shares, 3, 'an army of fifteen: waves 1, 8 and 15 (RUNE-FLOAT: it was 1, 4, 8, 12 and 15)');
+  // (RUNE-WAVE-ONE: the first wave's rune is always one a hero can wear: every kind is, now)
+  for (let seed = 1; seed <= 200; seed++) {
     const one = newRun(seed);
     one.stage = 1;
-    if (waveRune(one).rune!.kind === 'keystone') keys++;
-    one.stage = 4;
-    if (waveRune(one).rune!.kind === 'keystone') later++;
+    assert.ok(RUNE_KINDS.includes(waveRune(one).rune!.kind));
   }
-  assert.equal(keys, 0, 'no Keystone on wave 1 in 600 runs');
-  assert.ok(later > 30, `the fourth wave's still can be (${later})`);
   army.stage = 15;
   finish(army, true);
   assert.equal(army.runes!.bag.length, 2, 'the last wave: its rune and the boss\'s');
 });
 
-test('merging: two of a level make the next level where the one dropped onto was, of its kind; a Keystone lifts any rune; V is the top', () => {
+test('merging: two of a level make the next level where the one dropped onto was, of its kind; V is the top', () => {
   const st = newRunes();
-  st.bag.push(rune(1, 'ember', 1), rune(2, 'ember', 1), rune(3, 'hawk', 1), rune(4, 'keystone', 1), rune(5, 'gale', 2), rune(6, 'ember', 5), rune(7, 'ember', 5));
+  st.bag.push(rune(1, 'ember', 1), rune(2, 'ember', 1), rune(3, 'hawk', 1), rune(5, 'gale', 2), rune(6, 'ember', 5), rune(7, 'ember', 5));
   setRune(st, 'knight', 1);
-  assert.deepEqual([...twinIds(st)].sort(), [1, 2, 3, 4, 5], 'twins: the two Embers, and every rune below V with the Keystone');
+  assert.deepEqual([...twinIds(st)].sort(), [1, 2], 'twins: the two Embers (two of V do not merge)');
   // (FEWER-RUNES: two kinds of one level merge, by the player's own drag; they are not twins)
   assert.ok(canMerge(rune(1, 'ember', 1), rune(2, 'hawk', 1)), 'different kinds of one level');
   assert.ok(!areTwins(rune(1, 'ember', 1), rune(2, 'hawk', 1)), 'but no twins');
   assert.ok(!canMerge(rune(1, 'ember', 1), rune(2, 'ember', 2)), 'not two levels');
   assert.ok(!canMerge(rune(6, 'ember', 5), rune(7, 'ember', 5)), 'V does not merge');
-  assert.ok(!canMerge(rune(4, 'keystone', 1), rune(6, 'ember', 5)), 'nor with a Keystone');
-  assert.ok(!canMerge(rune(4, 'keystone', 1), rune(8, 'keystone', 1)), 'two Keystones do not');
   const made = mergeRunes(st, 2, 1)!;
   assert.deepEqual(made, rune(1, 'ember', 2));
   assert.deepEqual(st.worn.knight, [made], 'on the knight, where the one dropped onto was');
-  const wild = mergeRunes(st, 4, 5)!;
-  assert.deepEqual(wild, rune(5, 'gale', 3), 'a Keystone of level I lifts a Gale II to III');
-  assert.equal(mergeRunes(st, 3, 5), null, 'a Hawk I and a Gale III do not');
+  assert.equal(mergeRunes(st, 3, 5), null, 'a Hawk I and a Gale II do not');
   const mixed = mergeRunes(st, 5, 6);
-  assert.equal(mixed, null, 'III onto V: no');
+  assert.equal(mixed, null, 'II onto V: no');
   st.bag.push(rune(9, 'arcana', 1));
   assert.deepEqual(mergeRunes(st, 9, 3), rune(3, 'hawk', 2), 'an Arcana I dragged onto a Hawk I makes a Hawk II');
   assert.equal(mergesReady(st), 0);
-  // (Merge all: the highest first, Keystones last)
+  // (Merge all: the highest first, and the pairs those make)
   const all = newRunes();
-  all.bag.push(rune(1, 'arcana', 1), rune(2, 'arcana', 1), rune(3, 'arcana', 2), rune(4, 'keystone', 1), rune(5, 'bulwark', 1));
-  // (FEWER-RUNES: the Keystone lifts the highest rune, the Arcana II; the two Arcana I make a II; the Bulwark has no twin)
+  all.bag.push(rune(1, 'arcana', 1), rune(2, 'arcana', 1), rune(3, 'arcana', 2), rune(5, 'bulwark', 1));
+  // (the two Arcana I make a II, which meets the other II and makes a III; the Bulwark has no twin)
   assert.equal(mergesReady(all), 2);
   mergeAll(all);
-  assert.deepEqual(all.bag.map((r) => `${r.kind}${r.lv}`).sort(), ['arcana2', 'arcana3', 'bulwark1']);
+  assert.deepEqual(all.bag.map((r) => `${r.kind}${r.lv}`).sort(), ['arcana3', 'bulwark1']);
 });
 
-test('three sockets a hero, any mix; a Keystone is never worn; taking one off is free', () => {
+test('three sockets a hero, any mix; taking one off is free', () => {
   const st = newRunes();
   for (let i = 1; i <= 5; i++) st.bag.push(rune(i, 'ember', 1));
-  st.bag.push(rune(9, 'keystone', 1));
   for (let i = 1; i <= 4; i++) setRune(st, 'knight', i);
   assert.equal(st.worn.knight.length, SOCKETS, 'three at most: the fourth swaps one out');
-  assert.equal(setRune(st, 'knight', 9), false);
+  assert.equal(setRune(st, 'knight', st.worn.knight[0].id), false, 'nor twice on one hero');
   assert.ok(takeOffRune(st, 'knight', st.worn.knight[0].id));
   assert.equal(st.worn.knight.length, 2);
-  assert.equal(st.bag.length, 4);
+  assert.equal(st.bag.length, 3);
 });
 
-test('the bag holds eight: a ninth merges with a twin in it, or the lowest is broken for gold', () => {
+test('the bag holds six (RUNE-FLOAT): a seventh merges with a twin in it, or the lowest is broken for gold', () => {
   const st = newRunes();
-  for (let i = 1; i <= BAG_MAX; i++) st.bag.push(rune(i, ['ember', 'bulwark', 'arcana', 'gale', 'hawk', 'wellspring', 'warding', 'ember'][i - 1] as Rune['kind'], i === 8 ? 2 : 1));
+  for (let i = 1; i <= BAG_MAX; i++) st.bag.push(rune(i, ['ember', 'bulwark', 'arcana', 'gale', 'hawk', 'wellspring', 'bulwark', 'ember'][i - 1] as Rune['kind'], i === 8 ? 2 : 1));
   assert.deepEqual(addRune(st, rune(20, 'gale', 1)).merged, rune(4, 'gale', 2));
   assert.equal(st.bag.length, BAG_MAX);
   const r = addRune(st, rune(21, 'hawk', 3));
@@ -170,7 +166,7 @@ test('runes give their numbers in the fight, on top of the kit, by level', () =>
 
 test('Auto runes merges, then hands the best out by role, three a hero; a rune stays put unless a place is a tenth better', () => {
   const st = newRunes();
-  st.bag.push(rune(1, 'bulwark', 1), rune(2, 'bulwark', 1), rune(3, 'hawk', 2), rune(4, 'arcana', 1), rune(5, 'ember', 1), rune(6, 'gale', 1), rune(7, 'keystone', 1));
+  st.bag.push(rune(1, 'bulwark', 1), rune(2, 'bulwark', 1), rune(3, 'hawk', 2), rune(4, 'arcana', 1), rune(5, 'ember', 1), rune(6, 'gale', 1));
   autoRunes(st, ['knight', 'archer', 'wizard']);
   assert.ok(st.worn.knight?.some((r) => r.kind === 'bulwark' && r.lv === 2), 'the front-liner takes the merged Bulwark');
   assert.ok(st.worn.archer?.some((r) => r.kind === 'hawk'), 'the shooter the Hawk');
@@ -187,7 +183,7 @@ test('the rune-carver raises a rune a level; a run\'s runes read back safely', (
   assert.ok(upgradeFound(run, 1, 3));
   assert.equal(run.runes!.bag[0].lv, 2);
   assert.equal(findsAsGear(run).length, 1);
-  assert.deepEqual(readRunes({ bag: [rune(1, 'ember', 2), rune(1, 'gale', 1), { id: 2, kind: 'nope', lv: 1 }], worn: { knight: [rune(3, 'keystone', 1), rune(4, 'hawk', 9 as 1)] }, next: 2 }), { bag: [rune(1, 'ember', 2)], worn: {}, next: 2 });
+  assert.deepEqual(readRunes({ bag: [rune(1, 'ember', 2), rune(1, 'gale', 1), { id: 2, kind: 'nope', lv: 1 }], worn: { knight: [rune(3, 'nope' as 'ember', 1), rune(4, 'hawk', 9 as 1)] }, next: 2 }), { bag: [rune(1, 'ember', 2)], worn: {}, next: 2 });
 });
 
 test('the run\'s end: runes are gone; a boss\'s trophy comes home a quarter of the time, always on a first clear', () => {
@@ -227,13 +223,17 @@ test('FEWER-RUNES: a Calamity fight\'s find is kept one time in three, from the 
   assert.ok(keepsFind(piece, { id: 1, slot: 'charm', tier: 1, name: 'x', hp: 0, atk: 0 }, 4, SOURCE.floor), 'a run without runes keeps its finds');
 });
 
-test('FEWER-RUNES: a run saved with the old runes loads and carries on, its runes at the new strengths', () => {
-  const saved = JSON.parse(JSON.stringify({ ...newRun(12), runes: { bag: [rune(3, 'keystone', 2), rune(4, 'hawk', 1)], worn: { knight: [rune(1, 'ember', 2), rune(2, 'bulwark', 1)] }, next: 5 } }));
+test('FEWER-RUNES, RUNE-FLOAT: a run saved with the old runes loads and carries on; a Warding is a Bulwark and a Keystone an Ember, at their levels', () => {
+  const old = (id: number, kind: string, lv: number) => ({ id, kind, lv });
+  const saved = JSON.parse(JSON.stringify({ ...newRun(12), runes: { bag: [old(3, 'keystone', 2), rune(4, 'hawk', 1), old(5, 'warding', 1)], worn: { knight: [rune(1, 'ember', 2), old(2, 'warding', 3)] }, next: 6 } }));
   const r = catalogueRun(saved);
-  assert.equal(allRunesOfState(r.runes!).length, 4, 'every rune kept');
+  assert.equal(allRunesOfState(r.runes!).length, 5, 'every rune kept');
+  assert.deepEqual(r.runes!.bag.map((x) => `${x.id}:${x.kind}${x.lv}`), ['3:ember2', '4:hawk1', '5:bulwark1'], 'the bag\'s retired kinds become their new kinds at their levels');
+  assert.deepEqual(r.runes!.worn.knight.map((x) => `${x.id}:${x.kind}${x.lv}`), ['1:ember2', '2:bulwark3'], 'a worn Warding stays worn, a Bulwark');
   const s = runeStats(r.runes!.worn.knight)!;
   assert.ok(Math.abs(s.atk - RUNE_STATS.ember.atk! * 2) < 1e-9 && s.abilities.some((a) => a.id === 'emberBurst'), 'the new numbers and signatures');
-  assert.ok(mergeRunes(r.runes!, 3, 4), 'the old Keystone II lifts the Hawk I under the new rule');
+  assert.ok(s.resist > 0 && s.abilities.some((a) => a.id === 'parryBlow'), 'the Bulwark gives its resist and its brace');
+  assert.ok(mergeRunes(r.runes!, 3, 1), 'the old Keystone II, now an Ember II, merges with the other Ember II');
   finish(r, true);
   assert.ok(r.stage === 2 && !r.over, 'and the run carries on');
 });
