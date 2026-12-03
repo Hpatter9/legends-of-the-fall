@@ -20,24 +20,20 @@ read it top to bottom, open each request's prompt and its references, paint, and
 
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
-| 2 | **King First: the five quest kings' faces** (KING-FIRST 7) | 5 | [king-first](notes/king-first-art-prompts.md#the-five-quest-kings-faces-king-first-7) | `art/king-first` | Each king won by a quest tells it in their own face (the tavern's card, the stories' dialogue box, the Quest complete card); cut from the pixel sheets for now |
-| 2 | **King First: the three starting groups' crests** (KING-FIRST 7) | 1 sheet | [king-first](notes/king-first-art-prompts.md#the-three-group-crests-the-hero-pick) | `art/king-first` | The new save's group pick: the Holy, the Frontier and the Knightly (the owner's new groups; the sheet from PR #732 shows the old Samurai, Dead and Beasts groups, so it is not used) |
-| 1 | **The war table: the campaign map, the table and its miniatures** (WAR-TABLE) | 17 | [war-table](notes/war-table-art-prompts.md) | `art/war-table` | The Armies page as a parchment campaign map on a war-room table: the map with each army's lands, the oak table, one miniature per army, the mystery piece for an army not met, the keep's plinth, a dagger and a crossed-out seal for an army beaten, a candle and a map weight; code-drawn and Blender stand-ins for now |
+| 1 | **The six Eidolons' painted motions** (EIDOLON-EPIC) | 30 strips (12 to 24 frames each) | [eidolon-epic](notes/eidolon-epic-art-prompts.md) | `art/eidolon-epic` | Askel, Aurelan, Nivra, Voltara, Gorm and Vaelkhar performing their new calls in battle (runs, turns, leaps, slams, the Dragon King's head out of the dark); until they land, each Eidolon's painting stands in, moved and posed by code |
+| 2 | **The Strigoi's rear idle and first walk steps, and Orrun's rear alternate** (ART-WIRE-FINAL) | 7 cels and 1 two-cel strip | [vampire-rear-wings, "Strigoi: the seven cels facing away"](notes/vampire-rear-wings-art-prompts.md#strigoi-the-seven-cels-facing-away); [hero-attack-inbetweens, "Orrun's rear alternate, drawn again"](notes/hero-attack-inbetweens-art-prompts.md#orruns-rear-alternate-drawn-again) | `art/vampire-rear-wings-2`, `art/hero-attack-inbetweens-2` | The Strigoi's idle 1–4 and walk 1–3 seen from behind, facing away, in the new cape-wing build with his gold greaves (until they land, his whole rear sheet keeps its old art: a walk mixing the two builds read worse); and Orrun's rear alternate in-betweens with the stag's head facing away, in its keys' framing (until then that row plays the shared lean) |
 
-### Coming (being written tonight; their prompts land on `main` with their builds)
-
-| Request | Where its prompts will be | What it is for |
-| --- | --- | --- |
-| Keep map fallback | `notes/keep-map-art-prompts.md` | Only if the Blender-rendered castle does not work out |
+Nothing else is waiting on a painting. The kings' floating discs are made in Blender (the owner's call), not painted.
 
 ## Done (kept for reference, nothing to paint)
 
-Earlier prompt files whose art has all landed: army war room, the assault holds, battle polish, the Bloodtusk structures, the castle tab,
-the royal hall, cosmetics, crown terraces, expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release
-audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's king's banner (PL1, PR #734). The castle remake and
-the Bloodtusk weathering prompts are retired (the castle tab becomes the Keep map; the Assault was withdrawn). The merge flair's fire and dark flame have landed too (below). KING-FIRST 8's painted dais is retired too: since COMBAT-KING the king stands on the land's own ground.
-The king on the field (COMBAT-KING, 80 sheets, PR #768) has landed and is wired in (COMBAT-KING-ART, `docs/notes/combat-king-art.md`): cut and
-lined up by `tools/combat-king/cut-art.py`, each ruler standing on its own magic disc (rendered in Blender, KING-DISC) in place of the dais.
+**Landed on 3 December, being wired in now:** the King First quest kings' five faces
+and the three groups' crests (PR #767, wired: the faces on the quest cards, the stories and the Quest complete card, the crests on the group pick;
+`tools/king-first/faces_crests.py`), and the king on the field's 80 sheets for ten rulers (PR #768, COMBAT-KING; wired by COMBAT-KING-ART: cut and lined up by
+`tools/combat-king/cut-art.py`, each ruler on its own magic disc rendered in Blender, `docs/notes/combat-king-art.md`). The keep map
+needs no fallback painting: its Blender castle stands.
+
+**Landed and wired in (ART-WIRE-FINAL):** the last 24 alternate attack in-betweens (PR #770, ATTACK-INBETWEENS: 23 strips packed; Orrun's rear alternate left out, as its first cel turns the stag's head side-on, so that row keeps the shared lean) and the Blood Gargoyle's rear wings (PR #771, every cel). The Strigoi's rear sheet keeps its old art until seven cels are redrawn facing away (priority 2 above). See `docs/notes/attack-animation-review.md`, "Final alternates and rear wings".
 
 ### Merge flair: fire and dark flame (MERGE-FLAIR): landed and wired in
 
@@ -69,8 +65,6 @@ Soft-edged, smoky and alive (not cones or spikes), as a painted effect in a dark
 no text, no logo, no watermark, original work. Match the soft glow of the effects in src/art/fx/aura/atlas.png.
 ```
 
-## Done (kept for reference, nothing to paint)
-
 Earlier prompt files whose art has all landed: army war room, the assault holds, battle polish, the Bloodtusk structures, the castle tab,
 the royal hall, cosmetics, crown terraces, expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release
 audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's
@@ -79,7 +73,7 @@ KING-FIRST 7), and the 45 awakened heroes repainted at twice the size (HERO-HIRE
 `docs/notes/hero-hires.md`). The castle remake and
 the royal hall, cosmetics, crown terraces, the art sweep's coin, arrows, small icons, chests and tomes (ART-SWEEP A to G, wired in:
 `notes/art-sweep.md`), expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release
-audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's king's banner (PL1, PR #734). The castle remake and
+audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's king's banner (PL1, PR #734), the war table (WAR-TABLE, PR #766: wired in by WAR-TABLE-ART). The castle remake and
 the Bloodtusk weathering prompts are retired (the castle tab becomes the Keep map; the Assault was withdrawn).
 - **Cutscene paintings** (CINE-PAINTED 1 to 55, [cine-painted](notes/cine-painted-art-prompts.md), the owner's PR #725): the 16 lands,
   the 28 foes, the 10 rulers and the Last Keep's title panel, wired by CINE-WIRE (`src/art/cine/`, `src/render/paintedArt.ts`); every
