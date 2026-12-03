@@ -398,5 +398,8 @@ export function inspectPaused(phase: string, picked: number | null, aiming: bool
   return phase === 'fight' && picked !== null && !aiming;
 }
 
+/** How dark the paused board's shade is (the director: about half): the picked hero stands lit above it. */
+export const PAUSE_SHADE = 0.5;
+
 /** The pick after a king's spell is cast: the panel closes and the fight goes on. */
 export const pickAfterCast = (_cur: number | null): null => null;

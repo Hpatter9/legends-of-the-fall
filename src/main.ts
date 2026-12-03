@@ -14,7 +14,7 @@ import { heraldPortrait } from './heraldArt';
 
 import { socketStrip } from './runeTray';
 import { checkAppUpdate, inApp } from './appUpdate';
-import { Application, Container, Sprite, TextureSource, Ticker, UPDATE_PRIORITY } from 'pixi.js';
+import { Application, Container, Graphics, Sprite, TextureSource, Ticker, UPDATE_PRIORITY } from 'pixi.js';
 import { standable, tileAt, type Area } from './sim/board';
 import { PHASE2 } from './sim/bossPhases';
 import * as toolkit from './sim/toolkit';
@@ -168,7 +168,7 @@ import { FightHud } from './fightHud';
 import { HoldPress, UnitInfoCard } from './unitInfo';
 import { heroFace } from './heroFace';
 import { infoOf, previewUnit } from './unitInfoRules';
-import { inspectPaused, nearestMark, pickAfterCast, pickOnTap, pickable } from './heroLiveRules';
+import { inspectPaused, nearestMark, PAUSE_SHADE, pickAfterCast, pickOnTap, pickable } from './heroLiveRules';
 import { riseOf, shotOfHero, shotOfUnit, type RiseShot } from './riseRules';
 import { clearRises, showRises } from './risePlates';
 import { heroArtUrl, UltMoments } from './ultMoment';
@@ -1961,6 +1961,21 @@ class Game {
     document.body.classList.toggle('inspectPaused', on);
   }
 
+  /** The paused board's shade: a dark layer over the board and every fighter, the picked hero lifted over it (lit, its ring and chevron
+   *  bright). Looks only; laid each frame while paused, after the fighters have taken their depths. */
+  private pauseShade = new Graphics().rect(-6000, -6000, 12000, 12000).fill({ color: 0x05070a, alpha: PAUSE_SHADE });
+  private shadePause(): void {
+    const sh = this.pauseShade;
+    if (!this.inspectShown) {
+      if (sh.parent) sh.parent.removeChild(sh);
+      return;
+    }
+    if (sh.parent !== this.boardView.root) this.boardView.root.addChild(sh);
+    sh.zIndex = 1e7;
+    const s = this.hud.picked !== null ? this.sprites.get(this.hud.picked) : undefined;
+    if (s) s.root.zIndex = 1e7 + 1;
+  }
+
   /** A king's spell was cast: the stats panel closes and the fight goes on. */
   private afterCast(): void {
     if (this.hud.picked !== null) this.hud.pick(pickAfterCast(this.hud.picked));
@@ -2180,6 +2195,7 @@ class Game {
         s.update(b.board, t, b.phase !== 'deploy', isWon, this.endWait);
       }
     }
+    this.shadePause();
     // (MARCH-STAYS: stepped whether or not a march is on: once it is over the party stands, idling, where it arrived)
     this.chain.step(dt);
     if (this.chain.active) {

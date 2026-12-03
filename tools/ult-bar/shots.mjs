@@ -1,7 +1,7 @@
 // ULT-BAR shots and checks (docs/notes/ult-bar.md). After `npm run web`:
 //   node tools/ult-bar/shots.mjs            (ROOT=out/web, OUT=docs/samples/ult-bar, SIZES=393,360,412, TAG=after)
 // At each size: a fight held still (as a cinematic holds it) with the five heroes' ultimates at 30%, 55%, 85%, 95% and full: the rows
-// cropped (rows-<tag>-<w>.png) and the whole screen with the full hero's glow on the board (screen-<tag>-<w>.png); the rows the same
+// cropped (rows-<tag>-<w>.png) and the whole screen with the full hero's glow on the board (screen-<tag>-<w>.png), toasts hidden; the rows the same
 // height as before and clear of the spell fan and Advance; a row filling flares (flare-<w>-<ms>.png, a strip of frames); reduced motion
 // (rows-still-<w>.png: no pulse, no burst); the fight paused for a hero's stats (paused-<w>.png), the spell fan's aim still pacing it, a
 // show already playing finishing, "‹ Skills" resuming it; and Auto ultimates flaring as they fire.
@@ -62,7 +62,7 @@ for (const [w, h] of SIZES) {
   await page.goto(`http://localhost:${PORT}/`);
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
   await page.waitForTimeout(1500);
-  await page.addStyleTag({ content: '#tip, .tip, #tipBox, .duchess, .say, [class*=bubble], [class*=Bubble], #quip { display: none !important; }' });
+  await page.addStyleTag({ content: '#tip, .tip, #tipBox, .duchess, .say, [class*=bubble], [class*=Bubble], #quip, .toast, [class*=Toast], [class*=toast] { display: none !important; }' });
   await page.evaluate((party) => {
     const g = window.__game;
     const r = JSON.parse(JSON.stringify(g.run));
