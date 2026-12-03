@@ -102,6 +102,11 @@ export function kingPose(s: PoseState): { pose: KingPose; p: number } {
  *  into their last pose and hold it (a fuller revive's last four frames loop while the hero is being raised). The idle's breath, the disc's
  *  bob and the body's sway run on periods that never meet (`IDLE_MS`, the disc's `BOB_MS`, `SWAY_MS`), so the king never ticks in step. */
 export const IDLE_MS = 2300;
+/** ART-WIRE-5: a fuller idle (sixteen frames, the owner's PR #782) breathes slower, so its frames come about as often as eight did on a short
+ *  breath (about 210 ms each, never a flicker): one breath of `IDLE_FULL_MS`. */
+export const IDLE_FULL_MS = 3400;
+/** The breath of an idle of `n` frames. */
+export const idleMs = (n: number): number => (n >= FULLER ? IDLE_FULL_MS : IDLE_MS);
 export const KNEEL_MS = 1100;
 export const RAISE_MS = 850;
 /** How long the cast holds its release frame (a share of the cast). */
@@ -118,7 +123,8 @@ const clamp01 = (x: number): number => Math.max(0, Math.min(1, x));
 export function frameAt(sheet: KingSheet, n: number, ms: number): number {
   const last = n - 1;
   if (sheet.startsWith('idle')) {
-    const p = (((ms % IDLE_MS) + IDLE_MS) % IDLE_MS) / IDLE_MS;
+    const breath = idleMs(n);
+    const p = (((ms % breath) + breath) % breath) / breath;
     // (slow at the breath's top and foot: the time warped so the frames there last longer)
     const e = p - (0.55 * Math.sin(4 * Math.PI * p)) / (4 * Math.PI);
     return Math.min(last, Math.floor(clamp01(e) * n)) % n;
@@ -149,7 +155,8 @@ export function sheetFrame(pose: KingPose, facing: KingFacing, ms: number, still
   let flip = pose !== 'idle' && west;
   if (pose === 'idle' && west) {
     const twin = `idle-${facing[0]}e` as KingSheet;
-    if ((frames?.(twin) ?? 0) >= FULLER) {
+    // (ART-WIRE-5: or the view has no sheet of its own, 0: since the fuller idles landed the west idles are no longer cut, `cut-art.py`)
+    if ((frames?.(twin) ?? 0) >= FULLER || frames?.(sheet) === 0) {
       sheet = twin;
       flip = true;
     }

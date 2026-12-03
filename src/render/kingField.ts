@@ -175,7 +175,8 @@ export class KingField {
     // (the painted sheets' own frame counts, once loaded: a fuller sheet plays all its frames, and its mirrored twin view)
     const counts = (sheet: KingSheet): number | undefined => {
       const fr = paintedFrames(ruler, sheet);
-      return fr ? fr.length : undefined;
+      // (0: no painted sheet for it at all, so a west idle takes its east twin, mirrored, even before that twin has loaded)
+      return fr ? fr.length : PAINTED[sheetFile(ruler, sheet)] ? undefined : 0;
     };
     const f = sheetFrame(pose, this.facing, ms, still, counts);
     const painted = paintedFrames(ruler, f.sheet);

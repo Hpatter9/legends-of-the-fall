@@ -42,10 +42,27 @@ def measure(fr):
     return ys.max() - ys.min(), (low.min() + low.max()) / 2
 
 
+# (ART-WIRE-5: a west idle whose east twin is a fuller sheet (more frames than `FULLER`, 8) is never drawn: the game mirrors the east one
+#  (`sheetFrame` in src/kingRigRules.ts), so it is not cut, and an old cut of it is taken away, so the app does not carry it)
+FULLER = 9
+def width_of(path):
+    return Image.open(path).width if os.path.exists(path) else 0
+
+
 total = 0
+written = 0
 for path in sorted(glob.glob(f'{args.src}/*.png')):
     name = os.path.basename(path)[:-4]
     sheet = name.split('-', 1)[1]
+    if sheet in ('idle-nw', 'idle-sw'):
+        twin = path.replace(f'-{sheet}.png', f'-idle-{sheet[5]}e.png')
+        if width_of(twin) // CELL >= FULLER:
+            old = f'{args.out}/{name}.webp'
+            if os.path.exists(old):
+                os.remove(old)
+            print(f'{name:28s} mirrored from its fuller twin: not cut')
+            continue
+    written += 1
     fs = frames(Image.open(path).convert('RGBA'))
     m = [measure(f) for f in fs]
     hs = [x[0] for x in m if x]
@@ -74,4 +91,4 @@ for path in sorted(glob.glob(f'{args.src}/*.png')):
     strip.save(dst, 'WEBP', quality=args.quality, method=6, exact=False)
     total += os.path.getsize(dst)
     print(f'{name:28s} x{k:.2f} feet {feet:5.1f} -> {os.path.getsize(dst) // 1024} KB')
-print(f'{len(glob.glob(args.src + "/*.png"))} sheets, {total / 1024 / 1024:.2f} MB')
+print(f'{written} sheets, {total / 1024 / 1024:.2f} MB')

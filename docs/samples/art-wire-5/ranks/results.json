@@ -1,0 +1,134 @@
+[
+ {
+  "width": 393,
+  "ranks": [
+   "copper",
+   "silver",
+   "gold",
+   "legend",
+   "fallen",
+   "copper",
+   null,
+   null,
+   null
+  ],
+  "legendFps": 30.4,
+  "errors": [],
+  "moments": [
+   [
+    1,
+    "copper",
+    "silver"
+   ],
+   [
+    3,
+    "gold",
+    "legend"
+   ],
+   [
+    4,
+    "legend",
+    "fallen"
+   ]
+  ],
+  "shownAfter": {
+   "orcs": "copper",
+   "undead": "silver",
+   "beasts": "gold",
+   "wildwood": "legend",
+   "labyrinth": "fallen",
+   "ogres": "copper"
+  },
+  "momentsLeft": 0,
+  "momentErrors": [],
+  "again": 0
+ },
+ {
+  "width": 360,
+  "ranks": [
+   "copper",
+   "silver",
+   "gold",
+   "legend",
+   "fallen",
+   "copper",
+   null,
+   null,
+   null
+  ],
+  "legendFps": 30,
+  "errors": [],
+  "moments": [
+   [
+    1,
+    "copper",
+    "silver"
+   ],
+   [
+    3,
+    "gold",
+    "legend"
+   ],
+   [
+    4,
+    "legend",
+    "fallen"
+   ]
+  ],
+  "shownAfter": {
+   "orcs": "copper",
+   "undead": "silver",
+   "beasts": "gold",
+   "wildwood": "legend",
+   "labyrinth": "fallen",
+   "ogres": "copper"
+  },
+  "momentsLeft": 0,
+  "momentErrors": [],
+  "again": 0
+ },
+ {
+  "width": 412,
+  "ranks": [
+   "copper",
+   "silver",
+   "gold",
+   "legend",
+   "fallen",
+   "copper",
+   null,
+   null,
+   null
+  ],
+  "legendFps": 30,
+  "errors": [],
+  "moments": [
+   [
+    1,
+    "copper",
+    "silver"
+   ],
+   [
+    3,
+    "gold",
+    "legend"
+   ],
+   [
+    4,
+    "legend",
+    "fallen"
+   ]
+  ],
+  "shownAfter": {
+   "orcs": "copper",
+   "undead": "silver",
+   "beasts": "gold",
+   "wildwood": "legend",
+   "labyrinth": "fallen",
+   "ogres": "copper"
+  },
+  "momentsLeft": 0,
+  "momentErrors": [],
+  "again": 0
+ }
+]
