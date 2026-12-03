@@ -69,7 +69,8 @@ const deploy = (page, bag, worn) => page.evaluate(async ({ party, bag, worn }) =
   runes.next = id;
   g.run.runes = runes;
   g.refitRunes(Object.keys(worn));
-  await new Promise((res) => setTimeout(res, 900));
+  // (the six count as new arrivals: they rise from the bottom one after another, so wait for the last to land)
+  await new Promise((res) => setTimeout(res, 2600));
 }, { party: PARTY, bag, worn });
 
 const box = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; }, sel);
@@ -103,9 +104,17 @@ for (const [w, h] of SIZES) {
   // ---- the bar: six kinds, levels I to V ----
   await deploy(page, BAG, { archer: [['hawk', 3]], knight: [['bulwark', 1], ['ember', 2]], wizard: [['arcana', 4]] });
   await shot(page, 'bar', w);
-  const band = await page.evaluate(() => [...document.querySelectorAll('#runeBand .rfRune')].map((e) => { const b = e.getBoundingClientRect(); return { lv: Number(e.dataset.lv), kind: e.dataset.kind, stones: e.querySelectorAll('.rfStone').length, l: b.left, r: b.right, t: b.top, b: b.bottom }; }));
+  const band = await page.evaluate(() => [...document.querySelectorAll('#runeBand .rfRune')].map((e) => {
+    const b = e.getBoundingClientRect();
+    // (each stone's drawn box against its slot, a pixel's slack)
+    const inside = [...e.querySelectorAll('.rfStone')].every((st) => { const q = st.getBoundingClientRect(); return q.left >= b.left - 1 && q.right <= b.right + 1 && q.top >= b.top - 1 && q.bottom <= b.bottom + 1; });
+    return { lv: Number(e.dataset.lv), kind: e.dataset.kind, stones: e.querySelectorAll('.rfStone').length, l: b.left, r: b.right, t: b.top, b: b.bottom, inside };
+  }));
   check(band.length === 6 && band.every((r) => r.stones === r.lv), `${w}: six runes over the bar, each its level's stones (${band.map((r) => `${r.kind}${r.lv}:${r.stones}`).join(' ')})`);
-  check(band.every((r) => r.l >= 0 && r.r <= w) && band.every((r, i) => i === 0 || r.l >= band[i - 1].r - 0.5), `${w}: all on the screen, none over another`);
+  const sep = (a, b) => a.r + 2 <= b.l || b.r + 2 <= a.l || a.b + 2 <= b.t || b.b + 2 <= a.t;
+  check(band.every((r) => r.l >= 0 && r.r <= w) && band.every((r, i) => band.slice(0, i).every((o) => sep(o, r))), `${w}: all on the screen, each in its own slot with a clear gap (${new Set(band.map((r) => Math.round(r.t))).size} row(s))`);
+  check(band.every((r) => r.r - r.l >= 44 && r.b - r.t >= 44), `${w}: every rune's touch target is at least 44 px (${band.map((r) => Math.round(r.r - r.l)).join(' ')})`);
+  check(band.every((r) => r.inside), `${w}: every cluster's stones stay inside its slot`);
   const cards = await page.evaluate(() => [...document.querySelectorAll('#bench .card:not(.placed)')].map((c) => { const b = c.getBoundingClientRect(); const pill = c.querySelector('.mergePill, .mergeBtn, [class*=merge]'); const p = pill?.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, pill: p ? { x: p.left + p.width / 2, y: p.top + p.height / 2 } : null }; }));
   const over = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
   check(cards.length > 0 && band.every((r) => cards.every((c) => !over(r, c))), `${w}: no rune lies over a hero card`);

@@ -17,9 +17,11 @@ apart from the kinds and the counts below. The rune bench ([rune-bench.md](rune-
   So a glance tells the level. A soft pool of the kind's colour sits under each rune. At the row's right end are **Auto merge**, as a
   medallion with its count on a badge, and the **Satchel**, which holds the relics, the remedies and every hero's runes (it used to sit
   on the rune bench's head).
-- **Room.** The bag holds six (`BAG_MAX`, it was eight). Six runes have their full 38 px each beside the two medallions at 360 wide
-  (`bandSlots`; a test checks it). Only the stones take a finger: the band's empty room lets taps through, and nothing in it lies over a
-  hero card or its Merge pill (the shots tool checks a tap on each).
+- **Room.** The bag holds six (`BAG_MAX`, it was eight). Each rune has its own square slot of 44 px (`bandSlots`), the tap floor, with
+  a 3 px gap between slots. The slot is the rune's touch target, and its stones stay inside it at every level and turn (`clusterStones`:
+  a level V cluster is no wider than a level I's room). Where a row cannot hold them all, the rest go on in a second row rather than
+  overlap: a full bag of six at 360 and 393 wide, beside the two medallions. At 412 they fit in one row. Only the runes take a finger:
+  the band's empty room lets taps through, and nothing in it lies over a hero card or its Merge pill (the shots tool checks a tap on each).
 - **Merging.** Drag a rune onto another of its level. It is lifted over the finger as a hero is (`HOLD_LIFT`), snaps to a match within
   reach with a "Merge → Hawk II" preview (THUMB-HUD's `snapTarget`), and its matches glow. Let go and the two merge, taking the kind of
   the one it landed on, with the evolve flash. Two runes that cannot merge are refused: the rune shakes, floats home and a note says why.
@@ -73,8 +75,9 @@ The owner asked for six kinds: Ember, Bulwark, Arcana, Wellspring, Hawk and Gale
 
 - A won wave gives a rune on the first wave, every **eighth** wave and the last (`RUNE_EVERY` 4 → 8). An army of fifteen gives its wave
   runes on waves 1, 8 and 15 (it was 1, 4, 8, 12 and 15). Bosses still give their own rune.
-- The Calamity keeps a fight's find as a rune **one time in six** (`FIND_KEEP.share`, it was one in three). A boss's and a mimic's
-  finds are always kept.
+- The Calamity keeps a fight's find as a rune one time in three, as before (`FIND_KEEP.share`). One in six was tried, but the bot's
+  full Calamity clears went from 3 seeds in 200 to none in 200 (3 in 400 from seeds 201 to 600). The director kept a third, and with
+  it the test that a full clear exists.
 - The bag holds **six** (it was eight). A full bag merges a new rune with a twin, else the lowest is broken for gold, as before.
 
 **Runes a run** (`node tools/fewer-runes/count.mjs --runs 30`, 0.672.0 against this branch, the same seeds):
@@ -86,11 +89,11 @@ The owner asked for six kinds: Ember, Bulwark, Arcana, Wellspring, Hawk and Gale
 | The Wildwood, Lv 28 | 5.70 | 4.43 | 78% | 15.5 / 12.8 | 50% / 53% |
 | The daily | 4.13 | 3.07 | 74% | 9.3 / 7.8 | 37% / 33% |
 | A quest battle | 1.37 | 1.43 | (same: one or two waves) | 2.4 / 2.4 | 33% / 37% |
-| The Calamity | 3.00 | 2.03 | 68% | (not tallied) | (maps 1.07 / 1.03) |
+| The Calamity (its finds kept one time in three, as before) | 3.00 | 2.90 | 97% | (not tallied) | (maps 1.07 / 1.07) |
 
 That is about 70% of the runes, not half. The wave runes are about halved (an army's 5.0 to 3.0), but every boss still gives its own
-rune (2 of an Orc Warband's 7). To reach half, the bosses' runes would have to go too, for example a rune from the last boss only, or a
-boss's rune at level I instead of II. That is the owner's call.
+rune (2 of an Orc Warband's 7). The director's call: about 70% is right. The owner asked for fewer, and a boss's own rune is a reward
+that is felt, so it stays. (With its finds at one in six, the Calamity had 2.03 runes a run.)
 
 **Clear rates**, 0.672.0 against this branch, the same seeds:
 
@@ -105,7 +108,9 @@ boss's rune at level I instead of II. That is the owner's call.
 
   Cleared: 100 / 97.5 / 96.7 / 96.7% before and 100 / 98.3 / 97.5 / 97.5% now.
 - **The daily** (`npm run daily-rate -- --days 120`): with the run's lives, 92% before and 89% now. With no lives (the first lost wave
-  ends it), 37% before and 33% now.
+  ends it), 37% before and 33% now. `test/daily.test.ts` holds the greedy bot's clear rate on 56 dates with the lives. It was at least
+  90%, and is now at least **85%**: those dates clear 88% (49 of 56). The requirement changed with the owner's ask for fewer runes, by
+  the director's call; the test was not loosened just to pass, and its comment says so.
 
 The runes worn in a fight are about a quarter weaker (fewer runes to merge up), and the clear rates barely move.
 
@@ -158,10 +163,12 @@ nothing new needs adding to the service worker. It reads well at 20 to 38 px, so
   - Rune Auto's unlock.
 
   `test/runes.test.ts` covers the six kinds, the old saves' Warding and Keystone, the eighth-wave rule and the bag of six.
+- The recorded fights: the daily's, the tower's and the Calamity's hashes are re-recorded in `test/fixtures/spells-identity.json` and
+  `ailment-logs.json`, as FEWER-RUNES did. Theirs are the heroes that wear runes; every other scenario keeps its hash.
 - `node tools/rune-float/shots.mjs` (after `npm run web`) runs at 393x852, 360x780 and 412x915 and checks each step did what it should,
   that nothing over the bar covers the hero cards or their Merge pills, that the band's empty room lets a tap through, that there is no
   sideways scroll and that there are no page errors. The steps:
-  - six runes of every level over the bar;
+  - six runes of every level over the bar, each in its own 44 px slot with a clear gap, its stones inside it;
   - an Ember I dragged onto the Hawk I (the snap and its preview), then merged;
   - a Gale IV dragged onto the samurai, then worn;
   - the heroes' orbits;

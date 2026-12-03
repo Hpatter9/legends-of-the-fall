@@ -48,9 +48,9 @@ export interface Stone {
 }
 
 /** A stone's size by the rune's level: one stone alone fills the rune's room; a cluster's are smaller, so five still fit. */
-export const STONE_SIZE: readonly number[] = [0, 1, 0.7, 0.66, 0.6, 0.56];
+export const STONE_SIZE: readonly number[] = [0, 0.9, 0.6, 0.55, 0.52, 0.5];
 /** The radius of a cluster's ring (a share of the rune's size), and how flat it is seen (the ring is seen from a little above). */
-export const CLUSTER_R: readonly number[] = [0, 0, 0.26, 0.3, 0.33, 0.36];
+export const CLUSTER_R: readonly number[] = [0, 0, 0.2, 0.22, 0.24, 0.25];
 export const CLUSTER_FLAT = 0.5;
 
 /** The stones of a rune of level `lv` (one a level: a glance tells the level), turned `turn` radians about its middle: on a small ring seen
@@ -74,20 +74,25 @@ export const clusterTurn = (ms: number, still: boolean): number => (still ? -Mat
 
 // ---- over the bar ----
 
-/** A rune's room over the bar (px, square) and the gap between two; the band's height. */
-export const FLOAT_SIZE = 38;
-export const FLOAT_GAP = 2;
-export const BAND_H = 50;
-/** The smallest room a rune is given when the band is short of space (the bag is six: at 360 px they have their full room beside the medallions). */
-export const FLOAT_MIN = 30;
+/** A rune's slot over the bar (px, square): its touch target, never under the 44 px tap floor, and the whole of it (a cluster's stones stay
+ *  inside it: `clusterStones`). The gap between two slots, and a row's height. */
+export const FLOAT_SIZE = 44;
+export const FLOAT_GAP = 3;
+export const BAND_H = 48;
+/** The least room a slot is given: the tap floor (the director's: every rune's touch target 44 px). */
+export const FLOAT_MIN = 44;
 
-/** Where each of `n` runes sits over the bar, `width` px wide: the middles (px from the band's left) and the room each has, laid from the
- *  left in the bag's order, as close as `FLOAT_SIZE` allows and closer when there are many. */
-export function bandSlots(n: number, width: number): { x: number[]; size: number } {
-  if (n <= 0) return { x: [], size: FLOAT_SIZE };
-  const size = Math.max(FLOAT_MIN, Math.min(FLOAT_SIZE, (width - FLOAT_GAP * (n - 1)) / n));
-  const step = Math.min(size + FLOAT_GAP, n > 1 ? (width - size) / (n - 1) : size);
-  return { x: Array.from({ length: n }, (_, i) => size / 2 + i * step), size };
+/** Where each of `n` runes sits over the bar, `width` px wide: each its own slot of `FLOAT_SIZE`, a clear gap between, laid from the left in
+ *  the bag's order; when a row will not hold them all (a full bag at 360 wide beside the medallions) they go on in a second row rather than
+ *  overlap. The slots' middles (px from the band's left and top), the slot's size and the rows. */
+export function bandSlots(n: number, width: number): { x: number[]; y: number[]; size: number; rows: number } {
+  const size = FLOAT_SIZE;
+  if (n <= 0) return { x: [], y: [], size, rows: 0 };
+  const cols = Math.max(1, Math.floor((width + FLOAT_GAP) / (size + FLOAT_GAP)));
+  const rows = Math.ceil(n / cols);
+  const x = Array.from({ length: n }, (_, i) => size / 2 + (i % cols) * (size + FLOAT_GAP));
+  const y = Array.from({ length: n }, (_, i) => BAND_H / 2 + Math.floor(i / cols) * BAND_H);
+  return { x, y, size, rows };
 }
 
 /** The band shows in a run with runes, on the deploy screen while the player places (not on an auto-replay). */

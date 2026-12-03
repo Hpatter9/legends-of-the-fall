@@ -176,7 +176,7 @@ function recordedStrengths<T>(fn: () => T): T {
 // (RUNE-WAVE-ONE, the owner's yes to a rune for the first wave, docs/notes/rune-wave-one.md, re-recorded `daily` (e42643a5) alone: its heroes
 // wear a rune from wave 2; every other scenario keeps its hash)
 // (RUNE-FLOAT, the owner's six rune kinds, half the drops and a bag of six, docs/notes/rune-float.md, re-recorded `daily` (5873945f), `tower`
-// (f99b9287) and `calamity` (d9c9bc8a) alone: the scenarios whose heroes wear runes (the tower runs the Calamity's map engine); every other
+// (f99b9287) and `calamity` (1e1d911d) alone: the scenarios whose heroes wear runes (the tower runs the Calamity's map engine); every other
 // scenario keeps its hash)
 // (TRAIT-PERKS, docs/notes/trait-perks.md, re-recorded field1, field30, bosses, armyFoes, spells, heroes1, heroes10, heroes30 and their
 // "Others": the Mummy's base health went from 299 to 315, the director's retune to keep it within the hero table's band once the traits'

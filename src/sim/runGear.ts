@@ -155,8 +155,9 @@ export function waveRune(run: Run): Gear {
 export const RUNE_PRICE: readonly number[] = [0, 50, 120, 240, 360, 480];
 
 /** FEWER-RUNES: the share of a Calamity's fight finds (a plain fight's, an elite's, a chest's on the map) that are kept as runes; a boss's and
- *  a mimic's always are, and what is bought or chosen on the road is as it was. RUNE-FLOAT halved it (it was one in three). */
-export const FIND_KEEP = { share: 1 / 6 };
+ *  a mimic's always are, and what is bought or chosen on the road is as it was. (RUNE-FLOAT tried a sixth; the bot's full clears went from
+ *  3 seeds in 200 to none, so the director kept a third: docs/notes/rune-float.md.) */
+export const FIND_KEEP = { share: 1 / 3 };
 /** The salt of that choice's side stream: `mixSeed(run.seed, RUNE_SALT, KEEP_SALT, stage, source, id)`. */
 export const KEEP_SALT = 0x6b33;
 /** Whether a fight's find is kept (FEWER-RUNES): always in a run without runes and from a boss; else `FIND_KEEP.share` of the time, from the rune side

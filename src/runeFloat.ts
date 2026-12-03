@@ -160,7 +160,8 @@ export class RuneFloat {
   /** The runes in the band, laid from the left; a rune that arrived starts at the wave card. */
   private layOut(s: RuneState, come: ReadonlySet<number>): void {
     const width = this.band.clientWidth || 200;
-    const { x, size } = bandSlots(s.bag.length, width);
+    const { x, y, size, rows } = bandSlots(s.bag.length, width);
+    this.band.style.height = `${Math.max(1, rows) * BAND_H}px`;
     const keep = new Set(s.bag.map((r) => r.id));
     for (const [id, c] of this.clusters) if (!keep.has(id) || c.lv !== s.bag.find((r) => r.id === id)?.lv || c.kind !== s.bag.find((r) => r.id === id)?.kind) {
       c.el.remove();
@@ -191,7 +192,7 @@ export class RuneFloat {
       c.size = size;
       c.el.style.width = c.el.style.height = `${size}px`;
       c.el.style.left = `${x[i] - size / 2}px`;
-      c.el.style.top = `${(BAND_H - size) / 2}px`;
+      c.el.style.top = `${y[i] - size / 2}px`;
       c.el.classList.toggle('evolve', this.fresh.has(r.id));
     });
     this.fresh.clear();

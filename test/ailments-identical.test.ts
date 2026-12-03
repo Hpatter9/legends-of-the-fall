@@ -142,7 +142,7 @@ ARMY_WEAKNESS.on = false;
 // (RUNE-WAVE-ONE, the owner's yes to a rune for the first wave, docs/notes/rune-wave-one.md, re-recorded `daily` (43fa1cd4) alone: its heroes
 // wear a rune from wave 2; every other scenario keeps its hash)
 // (RUNE-FLOAT, the owner's six rune kinds, half the drops and a bag of six, docs/notes/rune-float.md, re-recorded `daily` (a7a9402c), `tower`
-// (c9fcc4c5) and `calamity` (e6d12f8d) alone: the scenarios whose heroes wear runes; every other scenario keeps its hash)
+// (c9fcc4c5) and `calamity` (a1a393b2) alone: the scenarios whose heroes wear runes; every other scenario keeps its hash)
 test('with the new ailments off, every mode plays as it did before the ailment model', () => {
   const was = AILMENT_SWITCH.on;
   const infernal = ARMIES.find((a) => a.id === 'infernal') as unknown as { start: number };

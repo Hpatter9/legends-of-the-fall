@@ -83,16 +83,29 @@ describe('RUNE-FLOAT: over the bar', () => {
     assert.equal(bandShown(true, false, false), false);
     assert.equal(bandShown(true, true, true), false);
   });
-  it(`a full bag (${BAG_MAX}) fits the band at 360 wide with the medallions beside it, each rune its full room`, () => {
-    // (360 less the panel's sides and the two 46 px medallions)
-    const w = 360 - 16 - 2 * 50;
-    const { x, size } = bandSlots(BAG_MAX, w);
+  it('every rune has its own slot, a 44 px touch target with a clear gap; a full bag that will not fit one row goes on in a second, never overlapping', () => {
     assert.equal(BAG_MAX, 6);
-    assert.equal(x.length, BAG_MAX);
-    assert.equal(size, FLOAT_SIZE, `room ${size}`);
-    assert.ok(size >= FLOAT_MIN);
-    assert.ok(x[0] - size / 2 >= 0 && x[BAG_MAX - 1] + size / 2 <= w + 0.01);
-    for (let i = 1; i < BAG_MAX; i++) assert.ok(x[i] - x[i - 1] >= size - 0.01, 'no two runes overlap');
+    // (the band at 360 wide beside the two 46 px medallions, about 242 px; at 412, about 294)
+    for (const [w, rows] of [[242, 2], [294, 1]] as const) {
+      const { x, y, size, rows: r } = bandSlots(BAG_MAX, w);
+      assert.equal(r, rows, `${w} px: ${r} rows`);
+      assert.ok(size >= 44 && size === FLOAT_SIZE && FLOAT_MIN >= 44);
+      for (let i = 0; i < BAG_MAX; i++) {
+        assert.ok(x[i] - size / 2 >= 0 && x[i] + size / 2 <= w + 0.01, 'inside the band');
+        for (let j = 0; j < i; j++) {
+          const apart: boolean = Math.abs(x[i] - x[j]) >= size + 2 || Math.abs(y[i] - y[j]) >= size + 2;
+          assert.ok(apart, `${w} px: slots ${j} and ${i} keep a gap`);
+        }
+      }
+    }
+  });
+  it('a cluster stays inside its slot at every level and every turn (a level V no wider than a level I\'s room)', () => {
+    for (let lv = 1; lv <= 5; lv++)
+      for (let t = 0; t < 32; t++)
+        for (const st of clusterStones(lv, (t / 32) * Math.PI * 2)) {
+          assert.ok(Math.abs(st.x) + st.s / 2 <= 0.5 + 1e-9, `level ${lv}: across`);
+          assert.ok(Math.abs(st.y) + st.s / 2 <= 0.5 + 1e-9, `level ${lv}: up and down`);
+        }
   });
   it('a new rune arrives (the ids not seen before); the first look at a run brings none in', () => {
     const s = runes([['ember', 1], ['hawk', 1]]);
