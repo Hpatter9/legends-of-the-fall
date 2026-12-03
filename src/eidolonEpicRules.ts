@@ -36,6 +36,8 @@ export const EPIC_SHEETS = {
   flamejet: sheet('flamejet', 448, 176, 16, 760, 0.035, 0.59, { lit: true, loop: true }),
   // (EIDOLON-EPIC 3: the howl's plume of embers rising from his throat, its root near the bottom)
   plume: sheet('plume', 112, 256, 16, 1200, 0.5, 0.84, { lit: true, loop: true }),
+  // (EIDOLON-EPIC 3: the in-breath: embers spiralling in to his mouth at the middle)
+  indraw: sheet('indraw', 192, 192, 16, 900, 0.5, 0.5, { lit: true, loop: true }),
   shimmer: sheet('shimmer', 96, 176, 16, 1100, 0.5, 0.86, { loop: true }),
   dust: sheet('dust', 176, 104, 14, 700, 0.5, 0.69),
   smoulder: sheet('smoulder', 64, 160, 16, 1500, 0.5, 0.84, { loop: true }),
@@ -85,7 +87,7 @@ export const epicGlowUrl = (s: EpicSheet): string => `eidolons/fx/${s.sheet}-glo
 export const EPIC_IDS: readonly string[] = ['askel', 'aurelan', 'nivra', 'voltara', 'gorm', 'vaelkhar'];
 /** Which of the effect sheets each new call draws (warmed with it, and primed). */
 export const EPIC_USES: Readonly<Record<string, readonly EpicSheetName[]>> = {
-  askel: ['flamejet', 'plume', 'shimmer', 'dust', 'smoulder'],
+  askel: ['flamejet', 'plume', 'indraw', 'shimmer', 'dust', 'smoulder', 'lightwave'],
   aurelan: ['dust', 'smoulder', 'column', 'lightwave', 'emblem'],
   nivra: ['dust', 'icewave', 'icewall', 'iceshatter', 'iceburst', 'icesplash', 'steam'],
   voltara: ['dust', 'smoulder', 'pylon', 'arc', 'bolt', 'sparks', 'motes', 'discharge'],
@@ -328,6 +330,8 @@ export interface Pose {
   heat: number;
   /** A shudder (px) while the torrent pours. */
   shake: number;
+  /** EIDOLON-EPIC 3: how much bigger it is drawn (a share), a chest swelling with a breath. */
+  swell?: number;
 }
 
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -399,7 +403,7 @@ export function askelPose(g: AskelGeo, t0: number, k = 1): Pose | null {
     const up = easeOut(seg(t, A.REAR, A.REAR + 480));
     const down = easeIn(seg(t, A.BLAST - 220, A.BLAST));
     const r = up * (1 - down);
-    return { ...base, rot: -24 * r + 10 * down, lift: g.size * 0.12 * r, heat: seg(t, A.REAR + 100, A.BLAST) };
+    return { ...base, rot: -24 * r + 10 * down, lift: g.size * 0.12 * r, heat: seg(t, A.REAR + 100, A.BLAST), swell: swellOf(t) };
   }
   if (t < A.HOWL) {
     // (the torrent: braced, leaning in, shuddering with it; easing back as it stops)
@@ -409,7 +413,7 @@ export function askelPose(g: AskelGeo, t0: number, k = 1): Pose | null {
   if (t < A.AWAY) {
     // (the howl: his head thrown back, a tremble in him as it carries; settling as it ends)
     const k2 = easeOut(seg(t, A.HOWL, A.HOWL + 350)) * (1 - easeInOut(seg(t, A.HOWL_END - 250, A.AWAY)));
-    return { ...base, rot: -HOWL_TIP * k2, lift: g.size * 0.03 * k2, heat: k2, shake: 1.1 * k2 * Math.sin(t * 0.11) };
+    return { ...base, rot: -HOWL_TIP * k2, heat: k2, shake: 0.8 * k2 * Math.sin(t * 0.11) };
   }
   // (he turns and runs off the way he came on)
   const tk = seg(t, A.AWAY, A.AWAY + 220);
@@ -922,9 +926,12 @@ export interface Segment {
   from: number;
   to: number;
   strip: MotionStrip;
-  /** `hold`: one frame held throughout (`frame`, else the last): a stand-in pose until a strip lands. */
-  mode: 'once' | 'loop' | 'hold';
+  /** `hold`: one frame held throughout (`frame`, else the last): a stand-in pose until a strip lands. `keys`: the strip's frames at
+   *  times through the segment (`keys`: ms after its start, frame; between them the frame steps evenly): a strip retimed, or played
+   *  backwards, to stand in for another beat. */
+  mode: 'once' | 'loop' | 'hold' | 'keys';
   frame?: number;
+  keys?: readonly (readonly [number, number])[];
   fps?: number;
   face: 'travel' | 'foes' | 'none';
   /** The pose's own lift is left off (a strip that rises or sinks in its own frame). */
@@ -933,6 +940,24 @@ export interface Segment {
   anchor?: 'start' | 'end';
 }
 
+/** EIDOLON-EPIC 3, the owner's notes: Askel's in-breath, his rear strip retimed through `ASKEL.REAR` to `BLAST`: a slow pull up and back to
+ *  its tallest frame (13) as the breath is drawn in (`INHALE_TOP` ms), a held beat at the top, then the snap forward and down (frames 15
+ *  to 23) as the torrent fires. Until the owner's askel-inhale strip lands. */
+export const INHALE_TOP = 850;
+export const INHALE_HOLD = 300;
+export const INHALE_KEYS: readonly (readonly [number, number])[] = [[0, 0], [INHALE_TOP, 13], [INHALE_TOP + INHALE_HOLD, 14], [ASKEL.BLAST - ASKEL.REAR, 23]];
+/** His howl from the frames there are: the rear strip's descent played backwards (23 back to 13, rising up off his forepaws to stand tall,
+ *  his muzzle to the sky), held there with his chest working (12 to 14 and back, the throat pulsing), and down again (13 to 23): a rise, a
+ *  held howl and a fall (`HOWL_RISE`, `HOWL_FALL`). Until the owner's askel-howl strip lands. */
+export const HOWL_RISE = 500;
+export const HOWL_FALL = 500;
+export const HOWL_KEYS: readonly (readonly [number, number])[] = (() => {
+  const len = ASKEL.AWAY - ASKEL.HOWL;
+  const k: [number, number][] = [[0, 23], [HOWL_RISE, 13]];
+  for (let t = HOWL_RISE + 200, i = 0; t < len - HOWL_FALL; t += 200, i++) k.push([t, i % 2 ? 14 : 12]);
+  k.push([len - HOWL_FALL, 13], [len, 23]);
+  return k;
+})();
 /** Aurelan's slam strip's length: its blow (frame 14 of 24) falls on `AURELAN.SLAM`. */
 export const SLAM_MS = 1100;
 const A_ = { sprint: strip('askel', 'sprint', 24), turn: strip('askel', 'turn', 18), rear: strip('askel', 'rear', 24), blast: strip('askel', 'blast', 24), off: strip('askel', 'run-off', 18) };
@@ -949,10 +974,10 @@ export const MOTIONS: Readonly<Record<string, readonly Segment[]>> = {
   askel: [
     { from: ASKEL.SPRINT, to: ASKEL.SKID, strip: A_.sprint, mode: 'loop', fps: 40, face: 'travel' },
     { from: ASKEL.SKID, to: ASKEL.REAR, strip: A_.turn, mode: 'once', face: 'foes' },
-    { from: ASKEL.REAR, to: ASKEL.BLAST, strip: A_.rear, mode: 'once', face: 'foes', ground: true },
+    { from: ASKEL.REAR, to: ASKEL.BLAST, strip: A_.rear, mode: 'keys', keys: INHALE_KEYS, face: 'foes', ground: true },
     { from: ASKEL.BLAST, to: ASKEL.HOWL, strip: A_.blast, mode: 'loop', fps: 24, face: 'foes' },
     // (the howl: the end of his rear held until the owner's howl strip lands, `docs/notes/eidolon-epic-art-prompts.md` "askel-howl")
-    { from: ASKEL.HOWL, to: ASKEL.AWAY, strip: A_.rear, mode: 'hold', face: 'foes', ground: true },
+    { from: ASKEL.HOWL, to: ASKEL.AWAY, strip: A_.rear, mode: 'keys', keys: HOWL_KEYS, face: 'foes', ground: true },
     { from: ASKEL.AWAY, to: ASKEL.AWAY + 600, strip: A_.off, mode: 'once', face: 'foes' },
     { from: ASKEL.AWAY + 600, to: ASKEL.GONE, strip: A_.sprint, mode: 'loop', fps: 40, face: 'travel' },
   ],
@@ -1016,11 +1041,40 @@ export function stripPoint(id: string, s: MotionStrip, size: number, pt: readonl
 /** EIDOLON-EPIC 3: where Askel's jaws are in each frame of his blast strip (its own px, painted facing left), so the torrent leaves his
  *  mouth frame by frame, mirrored with him (`tools/eidolon-epic/mouth.py` measures them off the strip). */
 export const ASKEL_MOUTH: readonly (readonly [number, number])[] = [[25, 51], [25, 51], [23, 52], [22, 53], [21, 53], [20, 55], [19, 56], [18, 58], [17, 59], [18, 59], [18, 58], [18, 58], [18, 58], [19, 58], [21, 57], [22, 55], [23, 55], [23, 55], [23, 54], [23, 54], [23, 54], [24, 53], [25, 52], [25, 52]];
-/** His jaws in the rear strip's last frame, the pose held for his howl until its strip lands (its own px). */
-export const HOWL_MOUTH: readonly [number, number] = [44, 92];
+/** His muzzle in the rear strip's tallest frame (13), up and to the sky as he howls, and his throat under it (its own px). */
+export const HOWL_MOUTH: readonly [number, number] = [60, 40];
+export const HOWL_THROAT: readonly [number, number] = [70, 58];
 export const ASKEL_REAR: MotionStrip = A_.rear;
 /** The blast strip (for `stripPoint`). */
 export const ASKEL_BLAST: MotionStrip = A_.blast;
+
+/** A keyed segment's frame `ms` into it. */
+export function keyFrame(keys: readonly (readonly [number, number])[], ms: number): number {
+  if (ms <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, f1] = keys[i];
+    if (ms < t1) {
+      const [t0, f0] = keys[i - 1];
+      return Math.round(f0 + ((f1 - f0) * (ms - t0)) / (t1 - t0));
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+
+/** How much his chest swells with the breath (a share more of his size) at `t` ms into his show: up as he draws it in, held, gone as he
+ *  snaps forward. */
+export function swellOf(t0: number, k = 1): number {
+  const t = t0 / k - ASKEL.REAR;
+  if (t < 0 || t > ASKEL.BLAST - ASKEL.REAR) return 0;
+  return 0.07 * easeOut(seg(t, 0, INHALE_TOP)) * (1 - seg(t, INHALE_TOP + INHALE_HOLD, ASKEL.BLAST - ASKEL.REAR));
+}
+/** How far into his howl he is: 0 outside it, rising to 1 for the held howl, falling again. */
+export function howlOf(t0: number, k = 1): number {
+  const t = t0 / k - ASKEL.HOWL;
+  const len = ASKEL.AWAY - ASKEL.HOWL;
+  if (t < 0 || t > len) return 0;
+  return easeOut(seg(t, 0, HOWL_RISE)) * (1 - easeIn(seg(t, len - HOWL_FALL, len)));
+}
 
 /** Every strip a creature's show draws (warmed with it). */
 export const motionStrips = (id: string): MotionStrip[] => [...new Map((MOTIONS[id] ?? []).map((s) => [s.strip.name, s.strip])).values()];
@@ -1038,6 +1092,7 @@ export function motionAt(id: string, t0: number, k = 1): { seg: Segment; frame: 
     if (t < seg.to) {
       const n = seg.strip.n;
       if (seg.mode === 'hold') return { seg, frame: seg.frame ?? n - 1 };
+      if (seg.mode === 'keys' && seg.keys) return { seg, frame: keyFrame(seg.keys, t - seg.from) };
       const frame = seg.mode === 'loop' ? Math.floor(((t - seg.from) * (seg.fps ?? 24)) / 1000) % n : Math.min(n - 1, Math.floor(((t - seg.from) / (seg.to - seg.from)) * n));
       return { seg, frame };
     }
@@ -1046,5 +1101,6 @@ export function motionAt(id: string, t0: number, k = 1): { seg: Segment; frame: 
   // (held on its last frame; the Dragon King's breath holds its last nine looping, the head trembling with the force)
   if (last.strip === K_.breath) return { seg: last, frame: 15 + (Math.floor((t - last.to) / 60) % 9) };
   if (last.mode === 'hold') return { seg: last, frame: last.frame ?? last.strip.n - 1 };
+  if (last.mode === 'keys' && last.keys) return { seg: last, frame: last.keys[last.keys.length - 1][1] };
   return { seg: last, frame: last.mode === 'loop' ? Math.floor(((t - last.from) * (last.fps ?? 24)) / 1000) % last.strip.n : last.strip.n - 1 };
 }

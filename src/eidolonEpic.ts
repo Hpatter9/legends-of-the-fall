@@ -14,7 +14,7 @@ import { tileAt } from './sim/board';
 import { holdImage, type CallCanvas, type Look } from './callCanvas';
 import { stagePieces, stageScale, type CallEnv } from './callPieces';
 import { scorchFrame, STAGED, type StagedLook } from './eidolonStage';
-import { vaelkharFrame, chainReach, dragOf, hookChains, tearFrame, TEAR, CRUMBLE_MS, gormSpot, crackle, foeArcs, pylonPairs, PYLON_DROP, ringTiles, HOWL_MOUTH, ASKEL_REAR, HOWL_TIP, ASKEL_BLAST, ASKEL_MOUTH, stripBox, stripPoint, MOTIONS, motionAt, motionUrl, type MotionStrip, ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, browOf, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
+import { vaelkharFrame, chainReach, dragOf, hookChains, tearFrame, TEAR, CRUMBLE_MS, gormSpot, crackle, foeArcs, pylonPairs, PYLON_DROP, ringTiles, HOWL_FALL, HOWL_RISE, HOWL_THROAT, INHALE_HOLD, INHALE_TOP, swellOf, HOWL_MOUTH, ASKEL_REAR, ASKEL_BLAST, ASKEL_MOUTH, stripBox, stripPoint, MOTIONS, motionAt, motionUrl, type MotionStrip, ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, browOf, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
 import { groundDecal, groundFrames } from './render/groundSheet';
 import { at as tileTop } from './render/iso';
 import type { Fx } from './render/fx';
@@ -44,6 +44,8 @@ export interface EpicEnv {
   pace: number;
   /** A fighter thrown up by the blow (px over its ground), looks only. */
   toss?: (id: number, px: number) => void;
+  /** EIDOLON-EPIC 3: the camera pushed in `k` times on a point of the show (page px, unframed) over `ms`; `k` 1 eases it back. */
+  push?: (at: P, k: number, ms: number) => void;
 }
 
 /** A soft shadow under a creature (an ellipse, made once). */
@@ -174,6 +176,45 @@ function paintDark(c: HTMLCanvasElement, holes: readonly P[], r: number, m: { z:
     g.ellipse(x, y, rr, rr * 1.15, 0, 0, Math.PI * 2);
     g.fill();
   }
+}
+
+/** EIDOLON-EPIC 3: Askel's throat glow as he draws breath: a hot core in an orange halo (made once). */
+let GLOW: string | null = null;
+function glowSheet(): string {
+  if (GLOW) return GLOW;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d')!;
+  const gr = g.createRadialGradient(32, 32, 1, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,245,200,1)');
+  gr.addColorStop(0.25, 'rgba(255,170,60,0.85)');
+  gr.addColorStop(0.6, 'rgba(255,90,10,0.3)');
+  gr.addColorStop(1, 'rgba(255,60,0,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 64, 64);
+  GLOW = c.toDataURL('image/png');
+  holdImage(GLOW);
+  return GLOW;
+}
+
+/** EIDOLON-EPIC 3: a ring of sound rolling off his muzzle as he howls: a bright thin ring, soft at its edges (made once). */
+let RING: string | null = null;
+function ringSheet(): string {
+  if (RING) return RING;
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 64;
+  const g = c.getContext('2d')!;
+  for (const [w, a] of [[9, 0.18], [5, 0.4], [2.2, 0.95]] as const) {
+    g.strokeStyle = `rgba(255,210,150,${a})`;
+    g.lineWidth = w;
+    g.beginPath();
+    g.ellipse(64, 32, 58, 26, 0, 0, Math.PI * 2);
+    g.stroke();
+  }
+  RING = c.toDataURL('image/png');
+  holdImage(RING);
+  return RING;
 }
 
 /** A soft light laid over each of his targets so they stand out of the dark brightened (made once). */
@@ -365,7 +406,18 @@ export class EpicRun {
     at('rear', ASKEL.REAR + 200, 'crackle');
     at('blast', ASKEL.BLAST, 'fireWhoosh');
     at('roar', ASKEL.BLAST + ASKEL.REACH_MS, 'fireBoom');
-    at('howl', ASKEL.HOWL + 120, 'wolfHowl');
+    at('inhale', ASKEL.REAR + 60, 'windGust');
+    at('howl', ASKEL.HOWL + HOWL_RISE - 150, 'wolfHowl');
+    if (t >= (ASKEL.HOWL + HOWL_RISE) * k && !this.heard.has('pushIn')) {
+      this.heard.add('pushIn');
+      const g = this.geo;
+      if (g) this.e.push?.({ x: g.stand.x, y: g.stand.y - g.size * 0.6 }, 1.1, 450);
+      if (this.e.shake && !this.e.reduced) this.e.fx?.rumble(0.35);
+    }
+    if (t >= (ASKEL.AWAY - HOWL_FALL) * k && !this.heard.has('pushOut')) {
+      this.heard.add('pushOut');
+      if (this.geo) this.e.push?.(this.geo.stand, 1, 500);
+    }
     at('away', ASKEL.AWAY + 200, 'dash');
   }
 
@@ -488,7 +540,8 @@ export class EpicRun {
           const alpha = m.seg.anchor ? Math.min(1, p.alpha + (m.seg.anchor === 'start' ? 1 : 0)) : p.alpha;
           // (a held stand-in pose is tipped as the code's pose leans: Askel's head thrown back to howl, about his feet)
           const rot = m.seg.mode === 'hold' ? (p.face * p.rot * Math.PI) / 180 : 0;
-          return { x: at.x + p.shake, y: at.y - (m.seg.ground ? 0 : p.lift), alpha, col: e.reduced && m.seg.mode === 'loop' ? 0 : m.frame, flip, ...(rot ? { rot } : {}) };
+          const swell = p.swell ? { scale: 1 + p.swell } : {};
+          return { x: at.x + p.shake, y: at.y - (m.seg.ground ? 0 : p.lift), alpha, col: e.reduced && m.seg.mode === 'loop' ? 0 : m.frame, flip, ...(rot ? { rot } : {}), ...swell };
         },
       });
     }
@@ -1191,16 +1244,64 @@ export class EpicRun {
       dust(g.stand.x + face * g.size * 0.2, g.stand.y, ASKEL.BLAST - 60, 0.95);
       dust(g.stand.x, g.stand.y, ASKEL.AWAY + 160, 0.75, face > 0);
     }
-    // (EIDOLON-EPIC 3: the howl: embers and little flames rising from his throat as his head goes back)
+    // (EIDOLON-EPIC 3, the owner's notes: the in-breath: embers and wisps of fire drawn spiralling into his mouth as he rears up and back,
+    //  a glow building in his throat and jaws, heat shimmer round his head; still at the top; then he snaps forward as the torrent fires)
+    const muzzle = stripPoint('askel', ASKEL_REAR, g.size, HOWL_MOUTH, g.stand, foesRight);
+    const throat = stripPoint('askel', ASKEL_REAR, g.size, HOWL_THROAT, g.stand, foesRight);
+    const R0 = ASKEL.REAR * k;
+    const top = (ASKEL.REAR + INHALE_TOP + INHALE_HOLD) * k;
+    if (!e.reduced) {
+      const ind = EPIC_SHEETS.indraw;
+      this.sheetAt(ind, muzzle.x, muzzle.y, ind.fw * sc * 1.5, R0 + 80 * k, { until: top - 60 * k });
+      this.sheetAt(EPIC_SHEETS.shimmer, muzzle.x, muzzle.y + g.size * 0.15, EPIC_SHEETS.shimmer.fw * sc * 1.3, R0 + 200 * k, { until: ASKEL.BLAST * k, alpha: 0.9 });
+    }
+    const glow = glowSheet();
+    e.cc.add(e.host, {
+      look: { src: glow, cols: 1, w: g.size * 0.5, h: g.size * 0.5, ox: 0.5, oy: 0.5 },
+      pose: (n) => {
+        const t = this.t(n);
+        if (t < R0) return { x: throat.x, y: throat.y, alpha: 0, col: 0 };
+        if (t > ASKEL.BLAST * k + 200) return null;
+        const b = Math.min(1, swellOf(t, k) / 0.07);
+        const pulse = t > top - INHALE_HOLD * k && !e.reduced ? 0.9 + 0.1 * Math.sin(t / 40) : 1;
+        return { x: throat.x, y: throat.y, alpha: b * pulse * 0.9, col: 0, scale: 0.4 + 0.6 * b };
+      },
+    });
+    // (EIDOLON-EPIC 3: the howl: he rises up tall, his muzzle to the sky, holds it with his chest working, and comes down. Rings of sound
+    //  roll off his muzzle; embers and flame jet up out of his jaws like a geyser; a faint orange shockwave runs out over the ground; the
+    //  camera pushes in a little)
+    const H0 = (ASKEL.HOWL + HOWL_RISE) * k;
+    const H1 = (ASKEL.AWAY - HOWL_FALL) * k;
     if (!e.reduced) {
       const pl = EPIC_SHEETS.plume;
-      // (his jaws as his head is tipped back, about his feet: `HOWL_TIP`)
-      const tip = (-face * HOWL_TIP * Math.PI) / 180;
-      const jaws = stripPoint('askel', ASKEL_REAR, g.size, HOWL_MOUTH, g.stand, foesRight);
-      const dx = jaws.x - g.stand.x;
-      const dy = jaws.y - g.stand.y;
-      const throat = { x: g.stand.x + dx * Math.cos(tip) - dy * Math.sin(tip), y: g.stand.y + dx * Math.sin(tip) + dy * Math.cos(tip) };
-      this.sheetAt(pl, throat.x, throat.y + g.size * 0.04, pl.fw * sc * 1.3, (ASKEL.HOWL + 150) * k, { until: (ASKEL.HOWL_END - 150) * k });
+      this.sheetAt(pl, muzzle.x, muzzle.y + g.size * 0.05, pl.fw * sc * 1.6, H0 - 100 * k, { until: H1 });
+      const jet = EPIC_SHEETS.flamejet;
+      const gey = { look: look(jet, g.size * 1.25, true) };
+      const geyPose = (n: number) => {
+        const t = this.t(n);
+        if (t < H0 - 100 * k) return { x: muzzle.x, y: muzzle.y, alpha: 0, col: 0 };
+        if (t > H1 + 250 * k) return null;
+        const a = Math.min(1, (t - H0 + 100 * k) / (160 * k)) * (1 - Math.max(0, (t - H1) / (250 * k)));
+        // (straight up out of his jaws, wavering, its reach breathing with his howl)
+        return { x: muzzle.x, y: muzzle.y, alpha: a * 0.95, col: frameOf(jet, t), rot: -Math.PI / 2 + 0.08 * Math.sin(t / 90), sx: 0.75 + 0.25 * Math.sin(t / 130), scale: 0.8 };
+      };
+      e.cc.add(e.host, { ...gey, pose: geyPose }, { look: look(jet, g.size * 1.25), pose: geyPose });
+      const ring = ringSheet();
+      for (let at = H0; at < H1 - 200 * k; at += 260 * k) {
+        const from = at;
+        e.cc.add(e.host, {
+          look: { src: ring, cols: 1, w: g.size * 0.9, h: g.size * 0.45, ox: 0.5, oy: 0.5 },
+          pose: (n) => {
+            const t = this.t(n) - from;
+            if (t < 0) return { x: muzzle.x, y: muzzle.y, alpha: 0, col: 0 };
+            const u = t / (650 * k);
+            if (u >= 1) return null;
+            return { x: muzzle.x, y: muzzle.y - u * g.size * 0.6, alpha: (1 - u) * 0.85, col: 0, scale: 0.35 + 1.3 * u };
+          },
+        });
+      }
+      const wv = EPIC_SHEETS.lightwave;
+      this.sheetAt(wv, g.stand.x, g.stand.y, wv.fw * sc * 0.55, H0, { alpha: 0.5, hold: 6 });
     }
     // (the torrent: one solid stream from his jaws across the foes, past them, turned to aim; its glow under it)
     const ang = Math.atan2(aim.y - mouth.y, aim.x - mouth.x);

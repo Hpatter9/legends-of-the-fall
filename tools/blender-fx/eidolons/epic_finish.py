@@ -22,6 +22,10 @@ COLOURS = 32
 PARTS = {
     'flamejet': (448, 176, 'light'),
     'plume': (112, 256, 'light'),
+<<<<<<< HEAD
+=======
+    'indraw': (192, 192, 'light'),
+>>>>>>> claude/eidolon-epic-3
     'shimmer': (96, 176, 'haze'),
     'dust': (176, 104, 'soft'),
     'smoulder': (64, 160, 'soft'),
