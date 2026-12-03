@@ -1,6 +1,6 @@
 # ART-WIRE-5 (December): the owner's newly landed art, wired in
 
-Four sets of the owner's paintings, all landed on 3 December, and all now in the game. The branch is `claude/art-wire-5b`, and this note
+Four sets of the owner's paintings, all landed on 3 December: the first two now in the game, the last two held back (below). The branch is `claude/art-wire-5b`, and this note
 `art-wire-5b.md`: an earlier art round of the same name (0.428, the Orc repaints) has `claude/art-wire-5` and `art-wire-5.md`, both left
 as they were.
 
@@ -45,15 +45,11 @@ A montage film of all ten rulers on their discs, idling, casting twice, raising 
 (`node tools/combat-king/montage.mjs <out.mp4>`, new: each frame picked by the game's own `sheetFrame` and `discFrame`, laid out by
 `montage.py` beside it; 1280 x 640, 15 s), is on `claude/king-fuller-clips` only.
 
-## The Strigoi's rear cels and Orrun's rear alternate (PRs #783, #784)
+## The Strigoi's rear cels and Orrun's rear alternate (PRs #783, #784): held back
 
-ART-WIRE-FINAL held both back (`docs/notes/attack-animation-review.md`, "Final alternates and rear wings"). The Strigoi's seven cels
-drawn facing away (idle 1 to 4, walk 1 to 3, in `art-source/vampire-rear-wings/nightstalker-away/`) were the last his rear sheet waited
-for: `tools/attack-redraw/pack-vampire-wings.py` lays it whole, so his rear idle, walk, attack and alternate are all the cape-wing build.
-Orrun's rear alternate drawn again (`orrun-rear-alternate.png`, a two-cel strip, 1536 x 512) has its own entry in `sources.json`
-(`["mythic_orrun_back"]`) and is packed by `pack-hero-inbetweens.py` as `mythic_orrun_back_attack2.png`, so the row no longer keeps the
-shared lean. `register-inbetweens.py` and the idle boxes (`tools/summon-smooth/idle-boxes.py`) remade. Frame strips:
-`docs/samples/art-wire-5/vampires-rear.png`, `orrun-alternate.png`.
+Wired at first, then taken back out: both came back off-model against the cels they sit with (the owner's and the director's call), so
+neither is in the game, and the rear views are audited instead (REAR-AUDIT, `docs/notes/attack-animation-review.md`,
+`docs/notes/rear-views-art-prompts.md`). `pack-vampire-wings.py` holds the Strigoi's sheet back (`HELD`) though every cel is there.
 
 ## Frame cost
 
@@ -63,4 +59,4 @@ COST
 
 `npm run typecheck`; `npm run web`; `npm test -- war-table combat-king king-disc king-casts store-credits`. Shots in
 `docs/samples/art-wire-5/`: the nine fallen pieces and the table (`fallen-*`), the rank-up moments (`ranks/`), the kings (`king/`, three
-rulers at the three phones), the casts (`casts/`), the rear strips. `docs/art-needed.md` has the four in Done; `CREDITS.md` credits them.
+rulers at the three phones), the casts (`casts/`). `docs/art-needed.md` has the first two in Done and the last two as held back; `CREDITS.md` credits the first two.

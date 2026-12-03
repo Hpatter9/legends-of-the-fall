@@ -260,9 +260,9 @@ Match the parchment of src/art/war-table/map.webp.
 
 **Landed and wired in (ART-WIRE-5, `docs/notes/art-wire-5b.md`):** the kings' fuller sheets (PR #782, 60 sheets: cut by
 `tools/combat-king/cut-art.py`, the 16-frame idles breathing slower and mirrored for the west views, each cast's light leaving the painted
-hand), the Strigoi's seven rear cels facing away (PR #783: his whole rear sheet now in the cape-wing build), Orrun's rear alternate (PR
-#784: it takes the place of the shared lean on that row), and the nine defeated armies' toppled war-table pieces (PR #787: packed by
-`tools/war-table/pack.py`, the topple ending on them). **Landed, being wired in (EIDOLON-EPIC 4):** the four Eidolon redraws with Askel's
+hand), and the nine defeated armies' toppled war-table pieces (PR #787: packed by `tools/war-table/pack.py`, the topple ending on them).
+**Landed, held back (REAR-AUDIT):** the Strigoi's seven rear cels facing away (PR #783) and Orrun's rear alternate (PR #784) came back
+off-model against the cels they sit with, so neither is wired; the rear views are being audited and redrawn (`docs/notes/rear-views-art-prompts.md`). **Landed, being wired in (EIDOLON-EPIC 4):** the four Eidolon redraws with Askel's
 in-breath and howl (PR #785).
 
 **The six Eidolons' painted motions (EIDOLON-EPIC), landed (PR #775) and wired in:** the 30 strips, packed by `tools/eidolon-epic/pack_strips.py` to `src/art/eidolons/fx/motion-<id>-<beat>.webp` (6.2 MB) and played by `src/eidolonEpic.ts` from the beats in `src/eidolonEpicRules.ts` `MOTIONS` (`docs/notes/eidolon-epic.md`).
