@@ -69,7 +69,7 @@ const read = (page) => page.evaluate(() => {
   const row = shown(document.getElementById('hudSpells'));
   const hornEl = [...document.querySelectorAll('.ehFight')].find((e) => shown(e));
   const horn = shown(hornEl);
-  const others = ['#top', '#hudSpells', '#bossBar', '#comboBar', '#twistBanner', '#phaseBanner', '#synCol', '#tacticBtn', '#tacticWord.up', '#autoBar', '#fightHud', '.fhRow', '#benchWrap', '#benchGrip', '#fight', '#result', '#duelBar', '.dsTug', '.fhCutIn'];
+  const others = ['#top', '#hudSpells', '#bossBar', '#comboBar', '#twistBanner', '#phaseBanner', '#synCol', '#tacticBtn', '#tacticWord.up', '#autoBar', '#fightHud', '.fhRow', '#benchWrap', '#runeBand', '#fight', '#result', '#duelBar', '.dsTug', '.fhCutIn'];
   const hits = [];
   if (horn)
     for (const sel of others)

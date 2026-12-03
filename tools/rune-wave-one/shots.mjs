@@ -49,15 +49,14 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   const rune = await page.evaluate(() => window.__game.run.runes?.bag[0]);
   if (!rune || !/rune I\b/.test(card)) (bad++, console.log(tag, 'wave 1 gave no rune on its card:', JSON.stringify(rune), card.slice(0, 200)));
   await page.screenshot({ path: `${dir}/1-wave-one-card-${tag}.png` });
-  // (on to wave 2's deploy: the rune bench holds it)
+  // (on to wave 2's deploy: it floats over the bar, RUNE-FLOAT)
   await page.click('#banner');
   await page.waitForFunction(() => document.getElementById('result').hidden && document.body.dataset.phase === 'deploy', null, { timeout: 15000 });
   if (await page.locator('#events').isVisible()) await page.evaluate(() => { const g = window.__game; g.run.event = undefined; document.getElementById('events').hidden = true; g.refresh(); });
   await page.waitForTimeout(600);
-  await page.click('#benchGrip');
-  await page.waitForTimeout(800);
-  const tiles = await page.locator('#runeBench .rbTile:not(.empty)').count();
-  if (tiles !== 1) (bad++, console.log(tag, 'the rune bench does not hold the one rune:', tiles));
+  await page.waitForTimeout(1400);
+  const tiles = await page.locator('#runeBand .rfRune').count();
+  if (tiles !== 1) (bad++, console.log(tag, 'the one rune does not float over the bar:', tiles));
   await page.screenshot({ path: `${dir}/2-bench-wave-two-${tag}.png` });
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   if (wide) (bad++, console.log(tag, 'side scroll'));

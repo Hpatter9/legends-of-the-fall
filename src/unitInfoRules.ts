@@ -26,6 +26,7 @@ import { poolTag, sheetOf } from './fightHudRules';
 import { foeCardScores, heroCardScores, LEGENDARY_RESISTANCE, type CardScores } from './sim/statLines';
 import { ailBoss } from './sim/ailments';
 import { useOf } from './sim/skillLevels';
+import { runeName, runeText, type Rune } from './sim/runes';
 
 /** How long a finger must rest on a unit, without moving, for its card to open (ms). */
 export const HOLD_MS = 400;
@@ -86,6 +87,8 @@ export interface InfoOpts {
   meta?: Meta;
   gear?: Partial<Record<GearSlot, Gear>>;
   autoUlt?: boolean;
+  /** RUNE-FLOAT: the runes the hero wears this run (they circle it on the board; the card lists them). */
+  runes?: readonly Rune[];
 }
 
 const secs = (ms: number): string => `${(ms / 1000).toFixed(1)}s`;
@@ -213,6 +216,7 @@ export function gearLines(u: Unit, opts: InfoOpts): string[] {
     const g = opts.gear?.[slot];
     if (g) out.push(`${g.name} (this run): ${gearText(g)}`);
   }
+  for (const r of opts.runes ?? []) out.push(`${runeName(r)} (this run): ${runeText(r)}`);
   for (const a of u.eq?.abilities ?? []) out.push(`Ability: ${a.name}`);
   return out;
 }
