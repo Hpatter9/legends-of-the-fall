@@ -15,7 +15,7 @@ test('every army has a camp on the map, clear of the keep, the map\'s edge and e
   for (const [x, y] of camps) {
     assert.ok(x - PIECE_W / 2 > MAP.x + 30 && x + PIECE_W / 2 < MAP.x + MAP.w - 30, `on the map across (${x})`);
     assert.ok(y - 160 > MAP.y && y + 60 < MAP.y + MAP.h, `on the map down (${y})`);
-    assert.ok(Math.hypot(x - KEEP_AT[0], y - KEEP_AT[1]) > KEEP_W / 2 + PIECE_W, 'clear of the keep');
+    assert.ok(Math.hypot(x - KEEP_AT[0], y - KEEP_AT[1]) > (KEEP_W * 1.2) / 2 + PIECE_W / 2 + 30, 'clear of the keep\'s plinth');
   }
   for (let i = 0; i < camps.length; i++)
     for (let j = i + 1; j < camps.length; j++)

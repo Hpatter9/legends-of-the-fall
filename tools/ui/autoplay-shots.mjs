@@ -33,7 +33,7 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   await wait(page, 800);
   await page.evaluate(() => {
     const g = window.__game;
-    const id = document.querySelector('.asCard').dataset.army;
+    const id = 'orcs';
     localStorage.removeItem('legends.run');
     for (const k of g.meta.unlocked) g.meta.xp[k] = 400000;
     g.meta.armies[id] = { best: 8, won: 8, clears: 1, stars: {} };

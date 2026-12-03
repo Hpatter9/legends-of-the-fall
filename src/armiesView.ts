@@ -1,7 +1,7 @@
 // Painted War Room campaign selection. Battle rules, rewards and tier gates remain in sim/.
 // WAR-TABLE (docs/notes/war-table.md): the page is a campaign map on a war-room table (`warTableView.ts`); a tap on an army's camp opens
 // its full page (`openArmyPage`), with everything the swipe card and its information showed.
-import { menuFoot, menuNote, menuWell, ornateMenu } from './ornateMenu';
+import { menuFoot, menuNote, menuPick, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { WarTableView } from './warTableView';
 import { matchBlock } from './armyMatchView';
 import { trophyPicture } from './trophyArt';
@@ -37,6 +37,8 @@ export interface ArmiesHooks {
   onContinue(): void;
   /** Close the screen. */
   onBack(): void;
+  /** WAR-TABLE: the keep was tapped: the Castle tab. */
+  onCastle?(): void;
   /** An army to open on (the one just cleared, with a chest waiting); the furthest unlocked when unset. */
   focus?: string;
   /** The run saved and not over, if any: the army it fights (none for a daily, tower or older run), and the stage it is on. */
@@ -68,7 +70,13 @@ export function drawArmies(body: HTMLElement, m: Meta, hooks: ArmiesHooks): void
   body.classList.add('wtBody');
   const root = el('div', 'wtRoot');
   body.append(root);
-  const table = new WarTableView({ camp: (id) => openArmyPage(id, m, hooks) });
+  const table = new WarTableView({
+    camp: (id) => openArmyPage(id, m, hooks),
+    keep: () => {
+      table.stop();
+      hooks.onCastle?.();
+    },
+  });
   const head = el('div', 'wtHead');
   head.append(el('small', 'wrEyebrow', 'THE WAR ROOM'), el('h1', 'wrTitle', 'Armies'));
   const back = el('button', 'asBack wtBack', '‹ Back');
@@ -80,13 +88,15 @@ export function drawArmies(body: HTMLElement, m: Meta, hooks: ArmiesHooks): void
   root.append(table.root, head, back);
   table.update(m);
   requestAnimationFrame(() => table.start());
-  // (the tools' look at the table)
-  (root as HTMLElement & { table?: WarTableView }).table = table;
+  // (the tools' look at the table, and their way to an army's page)
+  Object.assign(root, { table, open: (id: string) => openArmyPage(id, m, hooks) });
   if (hooks.focus && ARMIES.some((a) => a.id === hooks.focus)) openArmyPage(hooks.focus, m, hooks);
 }
 
 /** WAR-TABLE: an army's full page, a standard ornate page over the table: its banner (the boss's keepsake, its name, its stars) and
- *  everything its information showed. An army not met is a mystery: its name and details hidden, with what opens it. */
+ *  everything its information showed, on two pages that never scroll (the owner's rule): "Overview" (the keepsake, the strength, Weak to
+ *  and Resists, the suggested challenge, Prepare Battle) and "Tiers & rewards" (the tiers, the rewards, the star track and its chests, the
+ *  conditions). An army not met is a mystery: its name and details hidden, with what opens it. */
 export function openArmyPage(id: string, m: Meta, hooks: ArmiesHooks): void {
   const a = ARMIES.find((x) => x.id === id);
   if (!a) return;
@@ -100,6 +110,15 @@ export function openArmyPage(id: string, m: Meta, hooks: ArmiesHooks): void {
     sub: open ? `★ ${armyStars(m, a).got}/${ARMY_STARS}${armyCleared(m, a.id) ? ' · beaten' : ''}` : 'Not yet met',
   });
   menu.root.classList.add('wtPage');
+  if (open) {
+    const tabs = menuSection(menu.body, undefined, undefined, 2);
+    tabs.classList.add('wtTabs');
+    const PAGES = ['overview', 'tiers'] as const;
+    menu.root.dataset.tab = 'overview';
+    menuPick(tabs, PAGES, 'overview', (p) => ({ title: p === 'overview' ? 'Overview' : 'Tiers & rewards' }), (p) => {
+      menu.root.dataset.tab = p;
+    }).forEach((b, i) => (b.dataset.tab = PAGES[i]));
+  }
   const banner = el('div', `wrBanner selected wtBanner${open ? '' : ' locked'}`);
   if (open) banner.append(trophyPicture(bossOf(a), true));
   else banner.append(el('b', 'wtMystery', '?'));
@@ -143,7 +162,8 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const summary = el('div', 'wrStrength');
     summary.append(el('span', '', 'Party Strength'), el('b', '', powerText(advice.strength)), el('strong', 'wrAssessment', open ? advice.label : 'Sealed'));
     summary.title = `Estimated target strength ${powerText(advice.target)}. Formation, bonds, spells and castle bonuses can change the outcome.`;
-    info.append(el('h3', 'wrArmyName', open ? a.name : 'Sealed campaign'), summary, el('p', 'asHint', 'Challenge estimate · review your party before marching'));
+    // (WAR-TABLE: the page's own title names the army; the strength leads the Overview)
+    info.append(summary, el('p', 'asHint wtEst', 'Challenge estimate · review your party before marching'));
     const bosses = bossesOf(a);
     info.append(el('p', 'asBlurb', a.blurb), el('p', 'asMeta', `${a.waves.length} waves · led by ${open ? `the ${boss.name}` : 'a hidden boss'}${bosses.length > 2 ? ` · ${bosses.length} bosses` : ''}${open ? ` · best wave ${Math.min(rec.best, a.waves.length)}` : ` · ${landsOf(a).map((l) => AREA_NAMES[l]).join(' and ')}`}`));
     // (ARMY-WEAKNESS: the classes the army is weak to and resists, with their sigils, `armyMatchView.ts`)
@@ -164,6 +184,8 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
       });
       picks.append(b);
     });
+    // (WAR-TABLE: the tiers, the star track, the conditions and the rewards are the "Tiers & rewards" page: `.wtT`)
+    picks.classList.add('wtT');
     info.append(picks);
     if (open && m.party.length) {
       const suggested = suggestedArmyTier(m, a);
@@ -189,7 +211,8 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
       }
       track.append(col);
     }
-    info.append(track, el('p', 'asHint', `${stars.got}/${ARMY_STARS} stars · chests at ${MILESTONES.join(', ')} stars`));
+    track.classList.add('wtT');
+    info.append(track, el('p', 'asHint wtT', `${stars.got}/${ARMY_STARS} stars · chests at ${MILESTONES.join(', ')} stars`));
     // the conditions of the picked tier (three stars a tier, the first and last tier's the same words)
     const rules = el('div', 'asRules');
     const earned = rec.met?.[String(tier)] ?? 0;
@@ -197,6 +220,7 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
       const got = !!(earned & (1 << k));
       rules.append(iconEl('span', `asRule${got ? ' on' : ''}`, `${got ? '★' : '☆'} ${r.text}`));
     });
+    rules.classList.add('wtT');
     info.append(rules);
     // the rewards of the picked tier
     const t = TIERS[tier];
@@ -209,8 +233,8 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     info.append(pay);
     // (the rift ores it drops, so a player knows where to look for a class's: `awakenMats.ts`)
     const ores = open ? armyOreRow(a.id) : null;
-    if (ores) info.append(ores);
-    if (tier > 0) info.append(el('p', 'asHint', `Foes ×${t.hp} hp, ×${t.atk} attack, ×${t.speed} speed${t.extra ? `, ${t.extra} more in every wave` : ''}${t.phaseAt ? ', a boss that turns sooner and hits harder' : ''} · crowns ×${t.pay} · XP ×${t.xp}`));
+    if (ores) info.append(Object.assign(ores, { className: `${ores.className} wtT` }));
+    if (tier > 0) info.append(el('p', 'asHint wtT', `Foes ×${t.hp} hp, ×${t.atk} attack, ×${t.speed} speed${t.extra ? `, ${t.extra} more in every wave` : ''}${t.phaseAt ? ', a boss that turns sooner and hits harder' : ''} · crowns ×${t.pay} · XP ×${t.xp}`));
     if (hooks.running && !hooks.running.army) {
       const cont = el('button', 'small asCont', `Continue ${hooks.running.label}`);
       cont.addEventListener('click', () => hooks.onContinue());
@@ -257,10 +281,16 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
       }
       info.append(row);
     } else info.append(go);
-    info.insertBefore(pay, track);
+    // (the rewards head the Tiers & rewards page, the battle's buttons close the Overview)
+    pay.classList.add('wtT');
+    info.insertBefore(pay, picks);
     const action = info.querySelector('.asGo') ?? go;
-    info.insertBefore(action, track);
-    info.querySelectorAll('.asBlurb, .asMeta').forEach((line) => info.insertBefore(line, track));
+    info.querySelectorAll('.asBlurb, .asMeta').forEach((line) => info.insertBefore(line, picks));
+    const tierName = el('p', 'asHint wtTierNow', `${t.name} · ${tiers[tier].got}/${t.stars} stars · change it on Tiers & rewards`);
+    info.insertBefore(tierName, picks);
+    const suggest = info.querySelector('.wrSuggest');
+    if (suggest) info.insertBefore(suggest, picks);
+    info.insertBefore(action, picks);
     if (running) {
       const again = el('button', 'small armyAgain', 'Restart from wave 1');
       twoTap(again, 'Lose this run and restart?', () => hooks.onFight(a.id, tier));

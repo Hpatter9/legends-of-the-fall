@@ -20,7 +20,37 @@
    "pageW": 393
   },
   "mystery": "An unknown army",
+  "mysteryFit": {
+   "scroll": 0,
+   "over": 0
+  },
   "page": "The Wildwood",
+  "overviewFit": {
+   "scroll": 0,
+   "over": 0
+  },
+  "tiersFit": {
+   "scroll": 0,
+   "over": 0
+  },
+  "beatenFit": {
+   "scroll": 0,
+   "over": 0
+  },
+  "autoFit": {
+   "scroll": 0,
+   "over": 0
+  },
+  "beatenTiersFit": {
+   "scroll": 0,
+   "over": 0
+  },
+  "cost": {
+   "fps": 30,
+   "drawMsMedian": 0.1,
+   "drawMsP90": 0.1,
+   "res": 2
+  },
   "states": [
    "beaten",
    "beaten",
@@ -31,7 +61,15 @@
    "unmet",
    "unmet",
    "unmet"
-  ]
+  ],
+  "keepTap": {
+   "sub": false,
+   "tab": "castle"
+  },
+  "runFit": {
+   "scroll": 0,
+   "over": 0
+  }
  },
  {
   "width": 360,
@@ -54,7 +92,37 @@
    "pageW": 360
   },
   "mystery": "An unknown army",
+  "mysteryFit": {
+   "scroll": 0,
+   "over": 0
+  },
   "page": "The Wildwood",
+  "overviewFit": {
+   "scroll": 0,
+   "over": 0
+  },
+  "tiersFit": {
+   "scroll": 0,
+   "over": 0
+  },
+  "beatenFit": {
+   "scroll": 0,
+   "over": 0
+  },
+  "autoFit": {
+   "scroll": 0,
+   "over": 0
+  },
+  "beatenTiersFit": {
+   "scroll": 0,
+   "over": 0
+  },
+  "cost": {
+   "fps": 30.3,
+   "drawMsMedian": 0,
+   "drawMsP90": 0.2,
+   "res": 2
+  },
   "states": [
    "beaten",
    "beaten",
@@ -65,7 +133,15 @@
    "unmet",
    "unmet",
    "unmet"
-  ]
+  ],
+  "keepTap": {
+   "sub": false,
+   "tab": "castle"
+  },
+  "runFit": {
+   "scroll": 0,
+   "over": 0
+  }
  },
  {
   "width": 412,
@@ -88,7 +164,37 @@
    "pageW": 412
   },
   "mystery": "An unknown army",
+  "mysteryFit": {
+   "scroll": 0,
+   "over": 0
+  },
   "page": "The Wildwood",
+  "overviewFit": {
+   "scroll": 0,
+   "over": 0
+  },
+  "tiersFit": {
+   "scroll": 0,
+   "over": 0
+  },
+  "beatenFit": {
+   "scroll": 0,
+   "over": 0
+  },
+  "autoFit": {
+   "scroll": 0,
+   "over": 0
+  },
+  "beatenTiersFit": {
+   "scroll": 0,
+   "over": 0
+  },
+  "cost": {
+   "fps": 30,
+   "drawMsMedian": 0,
+   "drawMsP90": 0.1,
+   "res": 2
+  },
   "states": [
    "beaten",
    "beaten",
@@ -99,6 +205,14 @@
    "unmet",
    "unmet",
    "unmet"
-  ]
+  ],
+  "keepTap": {
+   "sub": false,
+   "tab": "castle"
+  },
+  "runFit": {
+   "scroll": 0,
+   "over": 0
+  }
  }
 ]

@@ -15,7 +15,7 @@ export const KEEP_AT: readonly [number, number] = [MAP.x + MAP.w / 2, MAP.y + MA
 /** Each army's camp, by its order on the march (the first nearest the keep, spiralling out): an angle round the keep (degrees from
  *  north, clockwise) and a reach as a share of the map's half-height. The lands are drawn round each. */
 export const CAMP_SPOTS: readonly (readonly [number, number])[] = [
-  [30, 0.3], [135, 0.34], [250, 0.33], [345, 0.52], [80, 0.55], [195, 0.6], [290, 0.66], [40, 0.82], [160, 0.84],
+  [30, 0.34], [135, 0.36], [250, 0.33], [345, 0.52], [80, 0.55], [195, 0.6], [290, 0.66], [40, 0.82], [160, 0.84],
 ];
 /** A camp's place on the map (world px), from its order. The map is narrower than it is tall: the reach across is scaled to fit. */
 export function campAt(i: number): [number, number] {
@@ -45,11 +45,12 @@ export function roadOf(to: readonly [number, number], i: number): { from: [numbe
   return { from: [x0, y0], via: [mx + (-(y1 - y0) / len) * bend, my + ((x1 - x0) / len) * bend], to: [x1, y1] };
 }
 
-/** The pieces' sizes on the map (world px across): a camp's plinth, and the keep's round plinth. */
-export const PIECE_W = 150;
+/** The pieces' sizes on the map (world px across): a camp's plinth (raised 1.3 times after the look round, so the camps read beside the
+ *  keep zoomed out), and the keep's round plinth. */
+export const PIECE_W = 195;
 export const KEEP_W = 200;
 /** How far from a piece's foot a tap still finds it (world px), and the least it may be on the screen (px): a finger's size. */
-export const PIECE_REACH = 78;
+export const PIECE_REACH = 100;
 export const TAP_MIN_PX = 22;
 
 /** The camera: the world point at the middle of the view and the zoom (screen px a world px). */

@@ -31,6 +31,7 @@ const save = {
   castle: { treasury: 3, barracks: 4, armoury: 3, mageTower: 2, stable: 2, library: 3, chapel: 2, smithy: 1 }, chapel: true,
 };
 
+const fits = (page) => page.evaluate(() => { const b = document.querySelector('#armyPage .omBody'); const kids = [...b.querySelectorAll('*')].filter((e) => e.offsetParent && e.getClientRects().length); const bottom = b.getBoundingClientRect().bottom; return { scroll: b.scrollHeight - b.clientHeight, over: Math.max(0, ...kids.map((e) => e.getBoundingClientRect().bottom - bottom)) }; });
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
 const results = [];
 try {
@@ -91,6 +92,8 @@ try {
     r.mystery = await page.evaluate(() => document.querySelector('#armyPage .omTitle').textContent);
     assert.equal(r.mystery, 'An unknown army', 'a mystery keeps its name');
     await page.screenshot({ path: `${out}/mystery-page-${width}.jpg`, type: 'jpeg', quality: 82 });
+    r.mysteryFit = await fits(page);
+    assert.ok(r.mysteryFit.scroll <= 1 && r.mysteryFit.over <= 1, `the mystery's page fits (${JSON.stringify(r.mysteryFit)})`);
     await page.locator('#armyPage .omBack').click();
     await page.waitForSelector('#armyPage', { state: 'detached' });
     // (the army to fight next: its page)
@@ -103,11 +106,78 @@ try {
     await page.waitForTimeout(600);
     r.page = await page.evaluate(() => document.querySelector('#armyPage .omTitle').textContent);
     await page.screenshot({ path: `${out}/army-page-${width}.jpg`, type: 'jpeg', quality: 82 });
-    // (the page's foot, scrolled to)
-    await page.evaluate(() => { const b = document.querySelector('#armyPage .omBody'); b.scrollTop = b.scrollHeight; });
+    // (two pages, neither scrolling: the Overview, then Tiers & rewards)
+    r.overviewFit = await fits(page);
+    assert.ok(r.overviewFit.scroll <= 1 && r.overviewFit.over <= 1, `the Overview fits (${JSON.stringify(r.overviewFit)})`);
+    assert.ok(await page.locator('#armyPage .asFight').isVisible(), 'Prepare Battle on the Overview');
+    await page.locator('#armyPage [data-tab="tiers"]').click();
     await page.waitForTimeout(300);
-    await page.screenshot({ path: `${out}/army-page-foot-${width}.jpg`, type: 'jpeg', quality: 82 });
+    r.tiersFit = await fits(page);
+    assert.ok(r.tiersFit.scroll <= 1 && r.tiersFit.over <= 1, `Tiers & rewards fits (${JSON.stringify(r.tiersFit)})`);
+    assert.ok(await page.locator('#armyPage .asStars').isVisible(), 'the star track on Tiers & rewards');
+    await page.screenshot({ path: `${out}/army-tiers-${width}.jpg`, type: 'jpeg', quality: 82 });
+    await page.locator('#armyPage .omBack').click();
+    await page.waitForSelector('#armyPage', { state: 'detached' });
+    // (a beaten army's page: both pages fit too)
+    await table("t.view({ x: a[0], y: a[1] - 40, s: 1.2 })", await table('return t.camps[0]'));
+    await page.waitForTimeout(300);
+    const [bx, by] = await table('return t.campOnScreen(0)');
+    await page.mouse.click(canvas.x + bx, canvas.y + by - 30);
+    await page.waitForSelector('#armyPage', { timeout: 5000 });
+    await page.waitForTimeout(400);
+    r.beatenFit = await fits(page);
+    await page.screenshot({ path: `${out}/army-beaten-${width}.jpg`, type: 'jpeg', quality: 82 });
+    // (Auto on: its run counts and the day's tickets join the Overview, which still fits)
+    if (await page.locator('#armyPage .asAuto').count()) {
+      await page.locator('#armyPage .asAuto').click();
+      await page.waitForTimeout(300);
+      r.autoFit = await fits(page);
+      assert.ok(r.autoFit.scroll <= 1 && r.autoFit.over <= 1, `the Overview with Auto on fits (${JSON.stringify(r.autoFit)})`);
+      await page.screenshot({ path: `${out}/army-auto-${width}.jpg`, type: 'jpeg', quality: 82 });
+      await page.locator('#armyPage .asAuto').click();
+      await page.waitForTimeout(200);
+    }
+    await page.locator('#armyPage [data-tab="tiers"]').click();
+    await page.waitForTimeout(300);
+    r.beatenTiersFit = await fits(page);
+    for (const f of [r.beatenFit, r.beatenTiersFit]) assert.ok(f.scroll <= 1 && f.over <= 1, `a beaten army's pages fit (${JSON.stringify(f)})`);
+    await page.locator('#armyPage .omBack').click();
+    await page.waitForSelector('#armyPage', { state: 'detached' });
+    // (the map's cost: frames a second at rest, the time a frame takes, the canvas at two device pixels at most)
+    r.cost = await page.evaluate(async () => {
+      const t = document.querySelector('.wtRoot').table;
+      const f0 = t.frames;
+      const t0 = performance.now();
+      await new Promise((res) => setTimeout(res, 3000));
+      const fps = ((t.frames - f0) * 1000) / (performance.now() - t0);
+      const times = [];
+      for (let i = 0; i < 40; i++) { const a = performance.now(); t.draw(); times.push(performance.now() - a); }
+      times.sort((a, b) => a - b);
+      return { fps: Math.round(fps * 10) / 10, drawMsMedian: Math.round(times[20] * 100) / 100, drawMsP90: Math.round(times[36] * 100) / 100, res: t.res };
+    });
+    assert.ok(r.cost.fps <= 31.5, `30 frames a second at most at rest (${r.cost.fps})`);
+    assert.ok(r.cost.res <= 2);
     r.states = await table('return t.states');
+    // (the keep at the map's heart opens the Castle)
+    await table("t.view('home')");
+    await table("t.view({ x: a[0], y: a[1], s: 1 })", [750, 1150]);
+    await page.waitForTimeout(300);
+    const kp = await table("return [(a[0] - t.cam.x) * t.cam.s + t.vw / 2, (a[1] - 40 - t.cam.y) * t.cam.s + t.vh / 2]", [750, 1150]);
+    await page.mouse.click(canvas.x + kp[0], canvas.y + kp[1]);
+    await page.waitForTimeout(800);
+    r.keepTap = await page.evaluate(() => ({ sub: !document.getElementById('hmSub').hidden, tab: window.__game.home.tab }));
+    assert.ok(!r.keepTap.sub && r.keepTap.tab === 'castle', `the keep opens the Castle (${JSON.stringify(r.keepTap)})`);
+    // (a run of the next army in progress: Continue and Restart join its Overview, which still fits)
+    await page.evaluate(() => { const h = window.__game.home; h.hooks.runInfo = () => ({ army: 'wildwood', stage: 3, label: 'The Wildwood' }); h.openArmies(); });
+    await page.waitForSelector('.wtCanvas');
+    await page.waitForTimeout(600);
+    const [rx, ry] = await table("return t.campOnScreen(a)", next);
+    await page.mouse.click(canvas.x + rx, canvas.y + ry - 30);
+    await page.waitForSelector('#armyPage', { timeout: 5000 });
+    await page.waitForTimeout(300);
+    r.runFit = await fits(page);
+    await page.screenshot({ path: `${out}/army-running-${width}.jpg`, type: 'jpeg', quality: 82 });
+    assert.ok(r.runFit.scroll <= 1 && r.runFit.over <= 1, `the Overview with a run going fits (${JSON.stringify(r.runFit)})`);
     assert.deepEqual(errors, [], 'no page errors');
     results.push(r);
     console.log(JSON.stringify(r));

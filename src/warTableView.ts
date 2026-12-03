@@ -3,7 +3,7 @@
 // armies not yet met under a wash of fog), and the table miniatures standing on it: the keep at the centre (the KEEP-MAP keep at the
 // castle's stage, on a round plinth), each army's plinth with its keepsake on the plaque (a brass question mark for an army not met), a
 // dagger by each army beaten, the next army's glow, candles flickering at the edge. It pans with a finger, pinches and wheels to zoom;
-// a tap on a camp calls the page's hook. Looks only: it reads the meta and changes nothing.
+// a tap on a camp (or the keep) calls the page's hook. Looks only: it reads the meta and changes nothing.
 //
 // The table, the map and its lands are drawn here as plain stand-ins until the painting lands (docs/notes/war-table-art-prompts.md);
 // the pieces are the Blender stand-ins (tools/war-table/blender/build.py), each replaced by its painting under the same name.
@@ -28,6 +28,8 @@ import {
 export interface TableHooks {
   /** A camp was tapped: the army's page (by the army's id). */
   camp(id: string): void;
+  /** The keep was tapped: the Castle. */
+  keep(): void;
 }
 
 /** A land's ink and wash on the stand-in map: its colour, and the little marks a mapmaker would draw for it. */
@@ -233,6 +235,7 @@ export class WarTableView {
   private tap(x: number, y: number): void {
     const hit = tapAt(this.toWorld(x, y), this.cam!.s, this.camps);
     if (hit?.kind === 'camp') this.hooks.camp(ARMIES[hit.i].id);
+    else if (hit?.kind === 'keep') this.hooks.keep();
   }
 
   /* ------------------------------------------------------------ pictures */
