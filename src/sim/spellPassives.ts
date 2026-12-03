@@ -323,6 +323,107 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Seeded Due', 'No blow; every poisoned foe spreads its poison to the foes beside it'],
     ['Reckoning', 'Only the sturdiest poisoned foe, struck once for each poisoned or hexed foe on the field'],
   ],
+  // (KING-FIRST 11: Stars and Death, the last phase)
+  moonbeam: [
+    ['Crescent', 'The two sturdiest foes in the 3x3, each at 85%'],
+    ['Pale Light', 'No harm; the foe is blinded: its blows miss for 1.5s'],
+    ['Tidal Beam', 'Its tide holds the foe fast as it strikes: held 2s'],
+  ],
+  renewal: [
+    ['Phases', 'Three pulses instead, two seconds apart: 5%, 15% and 30%'],
+    ['Wide Renewal', 'Every hero, wherever it stands, 3% a second for 10s'],
+    ['Moon Tithe', 'Half the healing, and a mana for the king every 2s it lasts'],
+  ],
+  mirage: [
+    ['Mirror Image', 'One image of the hero nearest the tile, half its health, striking a quarter as hard, for 8s'],
+    ['Bursting Decoys', 'A decoy that falls bursts, holding the foes beside it 1s'],
+    ['Misdirection', 'The decoys rise beside your most wounded hero, and the foes near it turn to them for 5s'],
+  ],
+  fallingStar: [
+    ['Star Trail', 'Lands on the tile and two more in a line towards the foes'],
+    ['Homing Star', 'Lands on the sturdiest foe in the 3x3 wherever it moves, twice as heavy'],
+    ['Stardust', 'Lands on your heroes: no harm, and 15 to the meter of each in the 3x3'],
+  ],
+  gravityWell: [
+    ['Repulse', 'Strikes the foes and pushes them away from the tile instead'],
+    ['Event Horizon', 'Pulls a tile each second for 4s, striking the foes at its middle'],
+    ['Collapse', 'Pulls, then strikes every foe pulled, harder the more it caught'],
+  ],
+  blink: [
+    ['Swap', 'Your most wounded hero and the hero nearest the tile trade places'],
+    ['Blink Strike', 'The hero nearest the tile blinks beside the sturdiest foe in the 3x3 and strikes it twice as hard'],
+    ['Fade', 'Your most wounded hero stays and cannot be targeted for 4s, but cannot act'],
+  ],
+  foresight: [
+    ['Premonition', 'No hiding; the next blow each of these heroes would take within 8s misses'],
+    ['Clear Sight', 'No hiding; these heroes strike critical blows for 3s'],
+    ['Shared Sight', 'Every hero on the field slips from sight, for 0.8s'],
+  ],
+  comet: [
+    ['Stardust Tail', 'The row it crossed slows the foes on it for 6s'],
+    ['Twin Comets', 'The row and the one beyond it, 60% each'],
+    ['Comet Fall', 'Down the column instead, throwing each foe struck a tile back, stunned 1s'],
+  ],
+  timeSlip: [
+    ['Rewind', 'No meter; 3s on, every hero regains all the health it lost in those 3s'],
+    ['Fast Forward', "No meter; every other spell's cooldown ends now"],
+    ['Borrowed Time', "60 to every meter, but the king's other spells wait 3s longer"],
+  ],
+  eclipse: [
+    ['Total Eclipse', 'Darkness round the sturdiest foe for 6s: no foe in it can strike from range'],
+    ['Blood Moon', '30% weaker, no slow, and your heroes heal a tenth of the harm they deal for 5s'],
+    ['Shadow', 'Only the sturdiest foe, for 10s: it strikes 50% weaker and moves at half speed'],
+  ],
+  graveBolt: [
+    ['Grave Echo', 'No curse; if the foe falls within 3s it rises as your wraith for 4s'],
+    ['Rot', 'The curse spreads to the foes beside it'],
+    ['Rattle Bones', 'No curse; the foes in the 3x3 cannot step for 1s'],
+  ],
+  drain: [
+    ['Siphon', 'A little from every foe in the 3x3, the heal shared over your heroes'],
+    ['Leech Link', 'Links the foe to your most wounded hero for 5s: a third of any harm it takes heals the hero'],
+    ['Blood Price', 'Costs your sturdiest hero 15% of its health instead of mana, the blow twice as heavy'],
+  ],
+  bonewall: [
+    ['Bone Cage', 'The bones ring the sturdiest foe in the 3x3, caging it 4s'],
+    ['Ossuary', 'When the wall falls its bones rise as two skeletons for you for 6s'],
+    ['Grasping Bones', 'Bars no one; a foe that crosses it is held 1s'],
+  ],
+  boneSpear: [
+    ['Splinter Spear', 'Runs down the column as ever, and shatters at the first foe, striking the foes round it'],
+    ['Marrow', 'A fifth of a mana back for each foe it strikes'],
+    ['Return', 'Runs down the column and back, striking each foe twice at 60%'],
+  ],
+  wolves: [
+    ['Alpha', 'One great wolf, twice as strong, that stays until it falls'],
+    ['Pack Hunt', 'Two wolves for 10s that always go for the weakest foe'],
+    ['Ghost Wolves', 'Four spectral wolves run down the columns round the tile, striking each foe they pass'],
+  ],
+  deathMark: [
+    ['Marked for Death', 'No blow; the foe takes twice the harm from every hero for 4s'],
+    ['Passing Mark', 'When the marked foe falls, the mark passes to the next sturdiest'],
+    ['Doom', 'The blow lands 6s later, three times as heavy'],
+  ],
+  resurrect: [
+    ['Undying', 'Rises with 25% and cannot fall for 3s'],
+    ['Last Rites', 'Rises as a spirit at full strength for 8s, then falls again'],
+    ['Soul Trade', 'A living hero in the 3x3 gives half its health to raise the fallen one with it'],
+  ],
+  corpseBurst: [
+    ['Chain of Corpses', 'Each burst sets off the next fallen foe within two tiles, anywhere'],
+    ['Shrapnel', 'The bursts reach two tiles and make the foes bleed'],
+    ['Corpse Feast', "No burst; the 3x3's heroes heal 10% for each fallen foe in it"],
+  ],
+  raisedead: [
+    ['Champion', 'The strongest fallen foe rises in its own shape, at three-quarters of its strength, to fight for you 6s'],
+    ['Haunting', 'The wraiths last 4s; each that falls curses the foes round it'],
+    ['Bone Pillars', 'The dead rise as pillars of bone that bar the way for 4s, striking the foes beside them and holding them 1.5s'],
+  ],
+  armyOfDead: [
+    ['Legion', 'Six wraiths, each half as strong, for 5s'],
+    ['Death Knight', 'One mighty knight that lasts 12s'],
+    ['March of the Dead', 'The wraiths rise at the far edge behind the foes and march on them'],
+  ],
 };
 /** The schools whose passives are built (a school at a time). */
 export const PASSIVE_SCHOOLS: readonly SchoolId[] = SCHOOL_IDS.filter((id) => SCHOOLS[id].spells.every((s) => SPELL_PASSIVES[s]));

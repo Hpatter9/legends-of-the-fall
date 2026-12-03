@@ -31,6 +31,8 @@ export interface StatDef {
   unit?: string;
   /** A share or count shown with its plus ("+50%", "+40"). */
   plus?: true;
+  /** Less of it is better (the share of harm a hero takes). */
+  lowerBetter?: true;
 }
 const blow = (base: number, label = 'Blow'): StatDef => ({ label, kind: 'blow', base });
 const share = (label: string, base: number): StatDef => ({ label, kind: 'share', base });
@@ -80,14 +82,14 @@ const DEFS: Readonly<Partial<Record<SpellId, readonly StatDef[]>>> = {
   raisedead: [count('Wraiths', RAISE_COUNT)],
   shieldBash: [blow(BASH_POWER), ms('Stun', BASH_STUN_MS)],
   spearThrow: [blow(SPEAR_POWER)],
-  ironSkin: [flat('Harm taken', GUARD_SHARE - 1), ms('Lasts', IRON_SKIN_MS)],
+  ironSkin: [{ ...flat('Harm taken', GUARD_SHARE - 1), lowerBetter: true }, ms('Lasts', IRON_SKIN_MS)],
   unbroken: [ms('Lasts', UNBROKEN_MS)],
   ember: [blow(EMBER_POWER)],
   hearthfire: [share('Heal', HEARTH_SHARE)],
   flameLeap: [blow(LEAP_POWER)],
   phoenix: [flat('Rises with', PHOENIX_SHARE), share('Shield', PHOENIX_SHIELD)],
   inferno: [blow(INFERNO_POWER), ms('Erupts', INFERNO_MS)],
-  heatHaze: [flat('Harm taken', GUARD_SHARE - 1), ms('Lasts', HAZE_MS)],
+  heatHaze: [{ ...flat('Harm taken', GUARD_SHARE - 1), lowerBetter: true }, ms('Lasts', HAZE_MS)],
   sunspark: [blow(SPARK_POWER)],
   viperStrike: [blow(VIPER_POWER), count('Poison', VIPER_STACKS, '×')],
   radiance: [perSec('Heal', RADIANCE_SHARE), ms('Lasts', RADIANCE_MS)],
@@ -143,12 +145,15 @@ export function coolAt(k: Pick<KingFx, 'ranks' | 'enh' | 'mods'>, id: SpellId, r
   return Math.max(1000, Math.round(sp.cooldownMs * treeGrade(k, id, rank).cool - cut));
 }
 
-/** One line of the card: its label, the number now, and the number at the next rank if a Rank up changes it (▲ up, ▼ down). */
+/** One line of the card: its label, the number now, and the number at the next rank if a Rank up changes it, marked by whether the change
+ *  helps (▲, the green "better": more blow, a longer hold, a shorter cooldown, less mana) or hurts (▼, the red), never by up or down. */
 export interface StatLine {
   label: string;
   now: string;
   next?: string;
   mark?: '▲' | '▼';
+  /** Whether the change helps. */
+  better?: boolean;
   /** The raw value now (a blow's power, a share, ms): what the test holds the fight to. */
   value: number;
 }
@@ -167,15 +172,19 @@ export function spellCard(k: Pick<KingFx, 'ranks' | 'enh' | 'mods'>, id: SpellId
   const now = treeGrade(k, id, rank).power;
   const up = treeGrade(k, id, rank + 1).power;
   const lines: StatLine[] = [];
-  const line = (label: string, a: number, b: number, text: (n: number) => string) => {
+  // (lower is better for a cooldown, a cost or a share of the harm taken; higher for the rest)
+  const line = (label: string, a: number, b: number, text: (n: number) => string, lowerBetter = false) => {
     const l: StatLine = { label, now: text(a), value: a };
-    if (!max && text(b) !== l.now) (l.next = text(b)), (l.mark = b > a ? '▲' : '▼');
+    if (!max && text(b) !== l.now) {
+      const better = lowerBetter ? b < a : b > a;
+      (l.next = text(b)), (l.better = better), (l.mark = better ? '▲' : '▼');
+    }
     lines.push(l);
   };
-  for (const d of statDefs(id)) line(d.label, statValue(d, now), statValue(d, up), (n) => statText(d, n));
+  for (const d of statDefs(id)) line(d.label, statValue(d, now), statValue(d, up), (n) => statText(d, n), d.lowerBetter);
   const sp = SPELLS[id];
   if (sp.basic) lines.push({ label: 'Mana', now: `free, +${BASIC_MANA + k.mods.basicMana} back`, value: 0 });
   else lines.push({ label: 'Mana', now: String(sp.cost), value: sp.cost });
-  line('Cooldown', coolAt(k, id, rank), coolAt(k, id, rank + 1), (n) => `${secs(n)}s`);
+  line('Cooldown', coolAt(k, id, rank), coolAt(k, id, rank + 1), (n) => `${secs(n)}s`, true);
   return { lines, rank, max };
 }
