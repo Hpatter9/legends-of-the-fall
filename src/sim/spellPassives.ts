@@ -325,9 +325,9 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   ],
   // (KING-FIRST 11: Stars and Death, the last phase)
   moonbeam: [
-    ['Crescent', 'The two sturdiest foes in the 3x3, two-thirds as heavy each'],
-    ['Pale Light', 'No harm; the foe is blinded: its blows miss for 2s'],
-    ['Tidal Beam', 'Also pulls the foe a tile towards the tapped tile'],
+    ['Crescent', 'The two sturdiest foes in the 3x3, each at 85%'],
+    ['Pale Light', 'No harm; the foe is blinded: its blows miss for 1.5s'],
+    ['Tidal Beam', 'Its tide holds the foe fast as it strikes: held 2s'],
   ],
   renewal: [
     ['Phases', 'Three pulses instead, two seconds apart: 5%, 15% and 30%'],
@@ -337,7 +337,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   mirage: [
     ['Mirror Image', 'One image of the hero nearest the tile, half its health, striking a quarter as hard, for 8s'],
     ['Bursting Decoys', 'A decoy that falls bursts, holding the foes beside it 1s'],
-    ['Misdirection', 'The decoys rise beside your most wounded hero, and the foes on it turn to them'],
+    ['Misdirection', 'The decoys rise beside your most wounded hero, and the foes near it turn to them for 5s'],
   ],
   fallingStar: [
     ['Star Trail', 'Lands on the tile and two more in a line towards the foes'],
@@ -345,7 +345,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Stardust', 'Lands on your heroes: no harm, and 15 to the meter of each in the 3x3'],
   ],
   gravityWell: [
-    ['Repulse', 'Pushes the foes away from the tile instead'],
+    ['Repulse', 'Strikes the foes and pushes them away from the tile instead'],
     ['Event Horizon', 'Pulls a tile each second for 4s, striking the foes at its middle'],
     ['Collapse', 'Pulls, then strikes every foe pulled, harder the more it caught'],
   ],
@@ -362,7 +362,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   comet: [
     ['Stardust Tail', 'The row it crossed slows the foes on it for 6s'],
     ['Twin Comets', 'The row and the one beyond it, 60% each'],
-    ['Comet Fall', 'Down the column instead, throwing each foe struck a tile back'],
+    ['Comet Fall', 'Down the column instead, throwing each foe struck a tile back, stunned 1s'],
   ],
   timeSlip: [
     ['Rewind', 'No meter; 3s on, every hero regains all the health it lost in those 3s'],
@@ -390,7 +390,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Grasping Bones', 'Bars no one; a foe that crosses it is held 1s'],
   ],
   boneSpear: [
-    ['Splinter Spear', 'Shatters at the first foe, striking the 3x3 round it'],
+    ['Splinter Spear', 'Runs down the column as ever, and shatters at the first foe, striking the foes round it'],
     ['Marrow', 'A fifth of a mana back for each foe it strikes'],
     ['Return', 'Runs down the column and back, striking each foe twice at 60%'],
   ],
@@ -415,9 +415,9 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Corpse Feast', "No burst; the 3x3's heroes heal 10% for each fallen foe in it"],
   ],
   raisedead: [
-    ['Champion', 'The strongest fallen foe on the field rises as itself, fighting for you for 8s'],
+    ['Champion', 'The strongest fallen foe rises in its own shape, at three-quarters of its strength, to fight for you 6s'],
     ['Haunting', 'The wraiths last 4s; each that falls curses the foes round it'],
-    ['Bone Pillars', 'The dead rise as pillars of bone that bar the way for 8s'],
+    ['Bone Pillars', 'The dead rise as pillars of bone that bar the way for 4s, striking the foes beside them and holding them 1.5s'],
   ],
   armyOfDead: [
     ['Legion', 'Six wraiths, each half as strong, for 5s'],

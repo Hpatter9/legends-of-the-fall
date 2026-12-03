@@ -181,13 +181,15 @@ test('Last Rites: the hero rises whole and falls again 8s on; Soul Trade: the gi
   assert.equal(s.hp, Math.floor(ghp / 2));
 });
 
-test('Champion: the strongest fallen foe fights for the king for 8s, then falls; Grasping Bones holds each crossing', () => {
+test('Champion: the strongest fallen foe stands up as the king\'s own for 6s; Grasping Bones holds each crossing', () => {
   const b = arena('raisedead', 1);
   castSpell(b, 'raisedead', 3, 6);
-  const c = b.units.find((x) => x.side === 'foe' && x.u === 2 && x.v === 7)!;
-  assert.ok(c.alive && c.charmUntil && c.charmUntil > b.t);
-  for (let i = 0; i < 81; i++) stepBattle(b);
-  assert.equal(c.alive, false);
+  const c = b.units.find((x) => x.side === 'hero' && x.u === 2 && x.v === 7 && x.alive)!;
+  assert.equal(c.look, 'hk_orc_grunt', 'in the fallen foe\'s shape');
+  assert.equal(c.maxHp, 450, 'with three-quarters of its health');
+  assert.equal(c.expires, b.t + 6000);
+  for (let i = 0; i < 121; i++) stepBattle(b);
+  assert.equal(c.alive, false, 'gone at its time');
 
   const g = arena('bonewall', 3);
   castSpell(g, 'bonewall', 3, 7);

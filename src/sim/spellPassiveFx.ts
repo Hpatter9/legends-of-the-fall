@@ -48,12 +48,12 @@ export const PV = {
   handMs: 6000, tombMs: 4000, tombPow: 240, splinter: 20, coldMs: 10000, cold: 1.2, breaker: 40, breakerMs: 2000, overMs: 4000, tireMs: 1500, coreMs: 2000, corePow: 50, deepMs: 8000, riverMs: 8000, zeroMs: 6000, downpour: 0.25, grounded: 2.5, discharge: 35,
   bounce: 1, slowBall: 0.6, marchMs: 6000, eye: 0.8, choke: 0.6, squeeze: 25, reckoning: 60,
   // (KING-FIRST 11: Stars, Death)
-  crescent: 2 / 3, paleMs: 2000, phase1: 0.05, phase2: 0.15, phase3: 0.3, wide: 0.03, wideMs: 10000, mirrorAtk: 0.25, mirrorHp: 0.5, mirrorMs: 8000,
-  misdirectMs: 3000, homing: 2, stardust: 15, horizon: 25, collapse: 20, collapseEach: 10, blinkStrike: 2, fadeMs: 4000, premonitionMs: 8000, keenMs: 3000,
+  crescent: 0.85, paleMs: 1500, tidalMs: 2000, repulse: 45, champion: 0.75, cometStun: 1000, pillarPow: 60, pillarHold: 1500, phase1: 0.05, phase2: 0.15, phase3: 0.3, wide: 0.03, wideMs: 10000, mirrorAtk: 0.25, mirrorHp: 0.5, mirrorMs: 8000,
+  misdirectMs: 5000, homing: 2, stardust: 15, horizon: 25, collapse: 20, collapseEach: 10, blinkStrike: 2, fadeMs: 4000, premonitionMs: 8000, keenMs: 3000,
   sharedMs: 800, twin: 0.6, tailMs: 6000, rewindMs: 3000, borrowed: 60, darkMs: 6000, leech: 0.1, shadowMs: 10000, shadow: 0.5, echoMs: 3000,
   echoLife: 4000, rattleMs: 1000, siphon: 30, leechMs: 5000, leechShare: 1 / 3, bloodPrice: 0.15, cageMs: 4000, ossuaryMs: 6000,
   bones: { hp: 2, atk: 1.5 }, graspMs: 1000, spearBack: 0.6, marrow: 0.2, alpha: 2, packMs: 10000, ghostWolf: 35, markMs: 4000, marked: 2, doomMs: 6000,
-  doom: 3, undying: 0.25, undyingMs: 3000, ritesMs: 8000, feast: 0.1, championMs: 8000, hauntMs: 4000, pillarMs: 8000, legion: 6,
+  doom: 3, undying: 0.25, undyingMs: 3000, ritesMs: 8000, feast: 0.1, championMs: 6000, hauntMs: 4000, pillarMs: 4000, legion: 6,
   legionBoost: { hp: 0.65, atk: 0.55 }, legionMs: 5000, knight: { hp: 6, atk: 4 }, knightMs: 12000, popMs: 1000,
 } as const;
 
@@ -1408,8 +1408,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       const x = foesIn(b, u, v).sort(byHp)[0];
       if (!x) return true;
       strike(x, STRIKES.moonbeam!.power);
-      const h = heroes(b).sort(near(x))[0];
-      if (x.alive && h && apart(x, at) > 0) displace(b, h, x, wayTo(x, at), 1, 'shove', ev);
+      if (x.alive && stunFor(b, x, PV.tidalMs, true)) x.step = undefined;
       return true;
     }
     case 'renewal:1':
@@ -1444,7 +1443,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
         if (n === 2) (d.pv ??= {}).pop = true;
         look(ev, id, d);
       }
-      if (n === 3 && h && made.length) foes(b).filter((y) => apart(y, h) <= 1).forEach((y, i) => (y.taunt = { to: made[i % made.length].id, until: b.t + PV.misdirectMs }));
+      if (n === 3 && h && made.length) foes(b).filter((y) => apart(y, h) <= 2).forEach((y, i) => (y.taunt = { to: made[i % made.length].id, until: b.t + PV.misdirectMs }));
       return true;
     }
     case 'fallingStar:1':
@@ -1466,7 +1465,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
     case 'gravityWell:1': {
       const by = heroes(b).sort(near(at))[0];
       for (const x of foes(b).filter((y) => apart(y, at) <= WELL_REACH && apart(y, at) > 0).sort((y, z) => apart(y, at) - apart(z, at) || y.id - z.id)) {
-        look(ev, id, x);
+        strike(x, PV.repulse);
         if (by && x.alive) displace(b, by, x, wayTo(at, x), top ? 3 : WELL_REACH, 'shove', ev);
       }
       return true;
@@ -1538,6 +1537,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
         strike(x, STRIKES.comet!.power, true);
         if (top && x.alive) burnFor(b, KING, x);
         if (by && x.alive) moveMany(b, by, [x], 1, 'shove', ev);
+        if (x.alive && stunFor(b, x, PV.cometStun, true)) x.step = undefined;
       }
       return true;
     }
@@ -1645,9 +1645,12 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       pv.zones.push({ kind: 'grasp', tiles: rowAt(b, u, v, top ? 2 : WALL_HALF).map((t) => idx(b, t)), until: b.t + WALLS.bonewall.ms, pow: 0, on: Object.fromEntries(foes(b).map((x) => [x.id, idx(b, x)])) });
       return true;
     case 'boneSpear:1': {
-      const x = foes(b).filter((y) => y.u === u).sort((y, z) => z.v - y.v || y.id - z.id)[0];
-      if (!x) return true;
-      for (const y of foes(b).filter((y) => apart(y, x) <= 1 && Math.abs(y.u - x.u) <= 1 && Math.abs(y.v - x.v) <= 1)) strike(y, STRIKES.boneSpear!.power * (top ? 1.5 : 1));
+      // (down the column as ever, and it shatters at the first foe, striking the others round it)
+      const line = foes(b).filter((y) => y.u === u).sort((y, z) => z.v - y.v || y.id - z.id);
+      const pow = STRIKES.boneSpear!.power * (top ? 1.5 : 1);
+      const x = line[0];
+      for (const y of line) strike(y, pow);
+      if (x) for (const y of foes(b).filter((y) => y.u !== u && Math.abs(y.u - x.u) <= 1 && Math.abs(y.v - x.v) <= 1)) strike(y, pow);
       return true;
     }
     case 'boneSpear:2': case 'boneSpear:3': {
@@ -1741,24 +1744,27 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       return true;
     }
     case 'raisedead:1': {
+      // (the strongest fallen foe on the field stands up as the king's own: a summon in its shape and with its strength, on its timer)
       const x = b.units.filter((y) => !y.alive && y.side === 'foe' && (y.size ?? 1) <= 1 && !defOf(y).summon && !b.spells.risen?.includes(y.id) && !unitAt(b, y.u, y.v)).sort((p, q) => q.maxHp - p.maxHp || p.id - q.id)[0];
       if (!x) return true;
       (b.spells.risen ??= []).push(x.id);
-      x.alive = true;
-      x.hp = x.maxHp;
-      x.diedAt = undefined;
-      x.busyUntil = b.t + 500;
-      x.ail = undefined;
-      if (!charmFor(b, x, PV.championMs)) x.charmUntil = b.t + PV.championMs;
-      later(b, { at: b.t + PV.championMs, what: 'unrise', to: x.id });
-      look(ev, id, x);
+      const d = defOf(x);
+      const w = addUnit(b, 'wraith', x.u, x.v, { hp: (x.maxHp * PV.champion) / UNITS.wraith.hp, atk: (d.atk * (x.power ?? 1) * PV.champion) / UNITS.wraith.atk });
+      w.look = d.sheet;
+      w.expires = b.t + PV.championMs;
+      w.life = PV.championMs;
+      look(ev, id, w);
       return true;
     }
     case 'raisedead:2': case 'raisedead:3': {
       const corpses = b.units.filter((y) => !y.alive && y.side === 'foe' && (y.size ?? 1) <= 1 && !defOf(y).summon && inArea(y, u, v) && !b.spells.risen?.includes(y.id) && !unitAt(b, y.u, y.v)).sort(near(at)).slice(0, top ? 3 : RAISE_COUNT);
       for (const x of corpses) (b.spells.risen ??= []).push(x.id);
       if (n === 3) {
-        raiseWall(b, KING, corpses.map((x) => ({ u: x.u, v: x.v })), 'stone', PV.pillarMs, ev, {});
+        const laid = raiseWall(b, KING, corpses.map((x) => ({ u: x.u, v: x.v })), 'stone', PV.pillarMs, ev, {});
+        for (const y of foes(b).filter((y) => laid.some((t) => apart(t, y) === 1))) {
+          strike(y, PV.pillarPow);
+          if (y.alive && stunFor(b, y, PV.pillarHold, true)) y.step = undefined;
+        }
         return true;
       }
       for (const x of corpses) {
@@ -2128,17 +2134,6 @@ function doLater(b: Battle, l: Later, out: BattleEvent[]): void {
       if (x) {
         // (whatever would soften it, its time is up: the blow is only the fall)
         x.undyingUntil = undefined;
-        x.shield = undefined;
-        x.guardUntil = undefined;
-        x.hp = 1;
-        hurt(b, KING, x, 999, false, true, out, 'skill');
-      }
-      break;
-    }
-    case 'unrise': {
-      const x = b.units.find((y) => y.id === l.to && y.alive);
-      if (x) {
-        x.charmUntil = undefined;
         x.shield = undefined;
         x.guardUntil = undefined;
         x.hp = 1;
