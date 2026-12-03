@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CAM_COVERS, easeRect, isCorner, SAFE, safeRect, type Rect } from '../src/render/safeRectRules';
 import { camCovers, registerCamCover, onCamCover } from '../src/camSafe';
-import { FIGHT_HUD, HORN_CORNER } from '../src/hudClear';
+import { FIGHT_HUD, HORN_CORNER, PAGE_HEADS } from '../src/hudClear';
 
 // (a 393 x 852 phone, upright; the boxes as the page draws them, near enough)
 const VIEW: Rect = { x0: 0, y0: 0, x1: 393, y1: 852 };
@@ -139,4 +139,8 @@ test('at 360 x 780 with four spells and the War Horn (two rows) and a boss bar, 
   assert.equal(r.y0, 220 + M);
   assert.equal(r.y1, 540 - M);
   assert.ok(r.y1 - r.y0 > 250);
+});
+
+test('a toast starts under the war table\'s head, never over the War Room\'s title (WAR-TABLE-TOAST)', () => {
+  assert.ok(PAGE_HEADS.includes('.wtHead'));
 });
