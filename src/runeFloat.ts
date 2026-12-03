@@ -9,7 +9,7 @@
 import { dropRune, mergeAll, runeName, runeTargets, runeText, whereRune, RUNE_FLOURISH, RUNE_NAMES, SOCKETS, type Rune, type RuneState } from './sim/runes';
 import { heroName } from './sim/heroNames';
 import {
-  ARRIVE_MS, BAND_H, arrivals, arrivePoint, bandSlots, popAt, popLength, clusterStones, clusterTurn, dropOf, runeMergePreview, socketKinds, spinFrame, RUNE_FLAME,
+  ARRIVE_MS, BAND_H, arrivals, arrivePoint, bandSlots, dropHangAt, clusterStones, clusterTurn, dropOf, runeMergePreview, socketKinds, spinFrame, RUNE_FLAME,
   type DropAt,
 } from './runeFloatRules';
 import { HOLD_LIFT, SNAP_PAD, snapTarget, type DropBody } from './mergeDropRules';
@@ -50,6 +50,8 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 /** A rest this long (ms) on a rune opens its card. */
 const HOLD_MS = 450;
+/** A dropped rune never hangs longer than this (ms) waiting to be called up: a belt for a run that ends under it. */
+const DROP_WAIT_MS = 120000;
 /** The band's stones are drawn at most this often (ms): a turn of the clusters, the spin's next frame, the float and the flames' flicker
  *  (RUNE-FLOAT 2: 20 a second, the row's motion being slow and calm). */
 const DRAW_MS = 50;
@@ -133,11 +135,14 @@ export class RuneFloat {
     window.addEventListener('pointercancel', () => this.cancel());
   }
 
-  /** RUNE-FLOAT, the drop's show: rune `r` pops out of a fallen foe's body at (`x`, `y`, client px), hangs there glowing in its colour,
-   *  floats up and fades. Looks only, on its own clock and never waited on (FREEZE-FIX): the wave's end goes on under it, and it takes
-   *  itself away. Several drops at once stand side by side. */
-  pop(r: Rune, x: number, y: number, i = 0, of = 1): void {
+  /** RUNE-FLOAT, the drop's show: rune `r` pops out of a fallen foe's body at (`x`, `y`, client px) and hangs there glowing in its colour.
+   *  RUNE-FLOAT 2: it stays put in the world, not on the screen: `anchor` says where the foe's tile is on the screen now (null once that
+   *  board is gone: it then holds its last place), so it pans and zooms with the board; and it waits there until the next deploy calls it up
+   *  to the row (`layOut`: its rise starts from where it hangs then). Looks only, on its own clock and never waited on (FREEZE-FIX): the
+   *  wave's end goes on under it. Several drops at once stand side by side. */
+  pop(r: Rune, x: number, y: number, i = 0, of = 1, anchor?: () => { x: number; y: number } | null): void {
     const still = reduced();
+    this.pops.get(r.id)?.el.remove();
     const e = el('div', 'rfPop');
     e.style.setProperty('--flame', RUNE_FLAME[r.kind]);
     const box = el('div', 'rfGhostStones');
@@ -145,25 +150,37 @@ export class RuneFloat {
     for (const st of stones) st.style.backgroundImage = `url(${RUNE_ATLAS})`;
     box.append(...stones);
     e.append(box);
-    const px = x + (i - (of - 1) / 2) * 52;
-    e.style.transform = `translate(${px}px, ${y}px)`;
+    const side = (i - (of - 1) / 2) * 52;
+    const p0 = { x: x + side, y };
+    e.style.transform = `translate(${p0.x}px, ${p0.y}px)`;
     document.body.append(e);
+    const held = { el: e, at: { ...p0 } };
+    this.pops.set(r.id, held);
     const t0 = performance.now();
-    const end = popLength(still);
     const step = (t: number) => {
+      if (!e.isConnected || this.pops.get(r.id) !== held) return;
       const ms = t - t0;
-      if (ms >= end || !e.isConnected) return e.remove();
-      const p = popAt(ms, still);
-      e.style.transform = `translate(${px}px, ${(y + p.dy).toFixed(1)}px) scale(${p.s.toFixed(3)})`;
+      // (where the foe's tile is now, the board panned or zoomed since)
+      const a = anchor?.();
+      if (a) held.at = { x: a.x + side, y: a.y };
+      const p = dropHangAt(ms, still);
+      e.style.transform = `translate(${held.at.x.toFixed(1)}px, ${(held.at.y + p.dy).toFixed(1)}px) scale(${p.s.toFixed(3)})`;
       e.style.opacity = p.a.toFixed(3);
       drawStones(stones, r.kind, r.lv, 44, t, still, r.id);
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
-    // (a belt: gone however the page's frames go, a hidden tab included)
-    setTimeout(() => e.remove(), end + 500);
+    // (a belt: never left hanging however the run goes)
+    setTimeout(() => {
+      if (this.pops.get(r.id) === held) this.pops.delete(r.id);
+      e.remove();
+    }, DROP_WAIT_MS);
     play('runeSet');
   }
+
+  /** RUNE-FLOAT 2: the dropped runes hanging where they fell, waiting to be called up to the row: their element and where they hang now (the
+   *  dy of the hang left out: where the rise starts). */
+  private pops = new Map<number, { el: HTMLElement; at: { x: number; y: number } }>();
 
   /** Whether a rune is held now (the page leaves the board's own drag alone). */
   get busy(): boolean {
@@ -180,6 +197,12 @@ export class RuneFloat {
       this.seen = null;
       this.key = '';
       this.clear();
+      return;
+    }
+    // (RUNE-FLOAT 2: hidden, in a fight or on the march, the row is not laid: a rune the wave dropped is new to it when the next deploy shows
+    // it, and is called up then, from where it hangs)
+    if (!shown) {
+      this.key = '';
       return;
     }
     const key = `${JSON.stringify(s.bag)}|${shown}|${Math.round(this.band.clientWidth)}`;
@@ -225,7 +248,13 @@ export class RuneFloat {
         c = { id: r.id, el: e, stones, kind: r.kind, lv: r.lv, size, flame, cx: 0, cy: 0 };
         this.clusters.set(r.id, c);
         // (reduced motion: a new rune is simply there, no flight; before RUNE-FLOAT 2 its flight waited on a draw that never came)
-        if (from && come.has(r.id) && !reduced()) c.arrive = { x: from.x, y: from.y, at: now + [...come].indexOf(r.id) * 180 };
+        // (RUNE-FLOAT 2: a dropped rune hanging where it fell rises from there, where that tile is on the screen now)
+        const hung = this.pops.get(r.id);
+        if (hung) {
+          this.pops.delete(r.id);
+          hung.el.remove();
+          if (!reduced()) c.arrive = { x: hung.at.x, y: hung.at.y - 24, at: now };
+        } else if (from && come.has(r.id) && !reduced()) c.arrive = { x: from.x, y: from.y, at: now + [...come].indexOf(r.id) * 180 };
       }
       c.size = size;
       c.el.style.width = c.el.style.height = `${size}px`;
@@ -241,6 +270,8 @@ export class RuneFloat {
   }
 
   private clear(): void {
+    for (const p of this.pops.values()) p.el.remove();
+    this.pops.clear();
     for (const c of this.clusters.values()) c.el.remove();
     this.clusters.clear();
     cancelAnimationFrame(this.raf);

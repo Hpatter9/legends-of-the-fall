@@ -1,11 +1,12 @@
 // RUNE-FLOAT's clip (docs/notes/rune-float.md): the rune system in use, filmed for the owner at 393x852, device pixel ratio 2, 30 frames a
 // second, with a caption at the foot for each beat:
-//   1. a foe falls and a rune pops out of it; at the next deploy the rune rises from the foot of the screen to the bar
+//   1. a foe falls and a rune pops out of it, hanging over its tile as the board pans, zooms and marches on (RUNE-FLOAT 2); at the next
+//      deploy it rises from there to the row
 //   2. the runes floating in their row over the board (RUNE-FLOAT 2): each bobbing at its own pace, its stones turning slowly, its flames
 //      flickering, drops of flame falling
 //   3. one dragged onto a match: the snap and its preview, and the merge
-//   4. one dragged onto a hero: it wears it, the rune circling it and its feet lit
-//   5. a worn rune dragged off a hero, back to the bar
+//   4. one dragged onto a hero: it wears it, its runes spaced evenly round it (RUNE-FLOAT 2), its feet lit
+//   5. a worn rune dragged off a hero, back to the bar: the rest glide apart to their new spacing
 // The bar is the page's own elements, its animations the stylesheet's and its timers the page's, so the film runs the page on a clock of
 // its own: moved on a thirtieth of a second, a picture taken, frame after frame (this container draws WebGL in software, far slower than a
 // phone). It plays at the game's own speed. The drags are the finger's, in steps between frames.
@@ -96,6 +97,8 @@ await page.evaluate(() => {
     f.raf = [];
     for (const cb of q) try { cb(f.t); } catch (e) { console.error(e); }
     g.frame(dt, dt);
+    // (the film's camera, where a beat moves it)
+    window.__camHook?.();
     g.app.render();
     for (const an of document.getAnimations()) an.pause();
   };
@@ -164,12 +167,44 @@ await page.evaluate(() => {
   const at = p ? { x: c.left + p.x * k, y: c.top + p.y * k } : (g.lastFoeAt ?? { x: innerWidth / 2, y: innerHeight * 0.35 });
   const r = { id: g.run.runes.next++, kind: 'wellspring', lv: 2 };
   window.__dropped = r;
-  g.runeFloat.pop(r, at.x, at.y, 0, 1);
+  // (RUNE-FLOAT 2: anchored where the foe fell in the board's world, as the game anchors it: `Game.popRunes`)
+  const layer = sp?.root.parent;
+  const w = layer && p ? layer.toLocal(p) : null;
+  const anchor = layer && w ? () => {
+    if (layer.destroyed || !layer.parent) return null;
+    const box = g.app.canvas.getBoundingClientRect();
+    const q = layer.toGlobal(w);
+    return { x: box.left + q.x * k, y: box.top + q.y * k };
+  } : undefined;
+  g.runeFloat.pop(r, at.x, at.y, 0, 1, anchor);
 });
-await hold(2.6);
-// (the rest fall and the wave is won; its end and the march are stepped through unfilmed)
+await hold(1.2);
+// (the camera pans and zooms in a little and back: the rune stays over the foe's tile, moving with the board)
+beat('It stays where it fell as the board moves');
+await page.evaluate(() => {
+  const g = window.__game;
+  g.takeCam?.();
+  const c = { cx: g.cx, cy: g.cy, z: g.zoom };
+  let i = 0;
+  window.__camHook = () => {
+    const q = Math.sin(Math.min(1, i++ / 75) * Math.PI);
+    g.held = null;
+    g.cx = g.tx = c.cx + 46 * q;
+    g.cy = g.ty = c.cy - 22 * q;
+    g.zoom = g.tzoom = c.z * (1 + 0.18 * q);
+    g.place();
+  };
+});
+await hold(2.5);
+await page.evaluate(() => { window.__camHook = null; });
+// (the rest fall and the wave is won: the march to the next, the rune hanging over its tile as the board goes by)
 await page.evaluate(() => { for (const u of window.__game.b.units) if (u.side === 'foe') u.hp = 0; });
-beat('Next deploy: it rises to the bar');
+await page.evaluate((dt) => {
+  const g = window.__game;
+  for (let k = 0; k < 400 && !g.chain.active; k++) { if (g.b.phase === 'won') g.endWait = Math.max(g.endWait, 2000); window.__fake.step(dt); }
+}, DT);
+await hold(2.2);
+beat('Next deploy: it rises to the row');
 // (the wave settled and the next deploy up: the rune joins the bag and rises from the foot of the screen)
 for (let i = 0; i < 400; i++) {
   if (await page.evaluate(() => window.__game.b.phase === 'deploy' && !window.__game.chain.active)) break;
@@ -181,7 +216,7 @@ await page.evaluate(() => { const g = window.__game; g.run.runes.bag.push(window
 await hold(2.2);
 
 // ---- 2. the runes floating over the bar ----
-beat('Runes float over the board, flames flickering');
+beat('They float, turn, flicker and drip');
 await hold(3.6);
 
 // ---- 3. a merge ----
@@ -192,19 +227,19 @@ if (ember && hawk) await drag(ember, { x: hawk.x, y: hawk.y + 30 }, 1.1, 0.9);
 await hold(1.4);
 
 // ---- 4. a rune set on a hero ----
-beat('Drag onto a hero: it circles, feet lit');
+beat('Onto a hero: its runes space evenly round it');
 const gale = await box('.rfRune[data-kind="gale"]');
-const sam = await heroAt('samurai');
-if (gale) await drag(gale, { x: sam.x, y: sam.y + 44 }, 1.1, 0.5);
-await hold(2.4);
+const kn = await heroAt('knight');
+if (gale) await drag(gale, { x: kn.x, y: kn.y + 44 }, 1.1, 0.5);
+await hold(2.6);
 
 // ---- 5. a worn rune taken off ----
-beat('Drag a worn rune off, back to the bar');
-const stone = await page.evaluate(() => { const g = window.__game; const id = g.run.runes.worn.archer?.[0]?.id; for (const r of g.runeOrbit.rings.values()) { const a = r.at.find((x) => x.id === id); if (a) return { x: a.x, y: a.y }; } return null; });
+beat('Drag one off: the rest glide apart');
+const stone = await page.evaluate(() => { const g = window.__game; const id = g.run.runes.worn.knight?.find((r) => r.kind === 'ember')?.id; for (const r of g.runeOrbit.rings.values()) { const a = r.at.find((x) => x.id === id); if (a) return { x: a.x, y: a.y }; } return null; });
 const band = await box('#runeBand');
 await hold(0.3);
 if (stone && band) await drag(stone, { x: band.r - 12, y: band.y + 44 }, 1.2, 0.3);
-await hold(1.8);
+await hold(2.2);
 const end = n;
 const state = await page.evaluate(() => JSON.parse(JSON.stringify(window.__game.run.runes)));
 console.log('runes at the end', JSON.stringify(state));

@@ -136,6 +136,16 @@ export function popAt(ms: number, still: boolean): { dy: number; s: number; a: n
   return { dy: -24 - RISE_PX * (r * r * (3 - 2 * r)), s: 1 - 0.2 * r, a: 1 - r };
 }
 
+/** RUNE-FLOAT 2: a dropped rune stays where it fell in the world until the next deploy calls it up to the row: out of the body with its
+ *  swell, then hanging over the foe's tile, bobbing gently, for as long as it waits (it never rises and fades on its own any more).
+ *  Reduced motion: it fades in and hangs still. */
+export function dropHangAt(ms: number, still: boolean): { dy: number; s: number; a: number } {
+  if (ms < 0) return { dy: 0, s: 0, a: 0 };
+  if (still) return { dy: -24, s: 1, a: Math.min(1, ms / POP_FADE_MS) };
+  if (ms < POP_MS) return popAt(ms, false);
+  return { dy: -24 - Math.sin(((ms - POP_MS) / HANG_MS) * Math.PI * 2) * 3, s: 1, a: 1 };
+}
+
 /** The new runes a wave's settle put in the bag (the ids not there before it), the source foe's place their show starts from. */
 export const droppedRunes = (before: ReadonlySet<number>, bag: readonly Rune[]): Rune[] => bag.filter((r) => !before.has(r.id));
 
@@ -175,14 +185,36 @@ export interface OrbitStone {
 
 /** The stones of a hero's worn runes (their levels, in the sockets' order) at `ms`: each rune its level's stones in a train, the runes
  *  spread evenly round the ring, the whole turning slowly. Reduced motion holds them where they are at the start. */
-export function orbitStones(levels: readonly number[], ms: number, still: boolean): OrbitStone[] {
+/** RUNE-FLOAT 2: the runes a hero wears spaced evenly round its orbit, 360/n degrees apart (radians, the first at 0). */
+export const evenSlots = (n: number): number[] => Array.from({ length: n }, (_, i) => (i / Math.max(1, n)) * Math.PI * 2);
+/** How quickly the others glide to their new spacing when a rune is added or taken off (ms to cover about 95% of the way). */
+export const SLOT_GLIDE_MS = 500;
+/** The orbit's places, eased: each worn rune (by id, in its order) from where it was (`prev`) towards its even place, by the shorter way
+ *  round, over `SLOT_GLIDE_MS`; a rune new to the orbit starts at its own place; reduced motion goes straight there. */
+export function glideSlots(prev: ReadonlyMap<number, number>, ids: readonly number[], dt: number, still: boolean): Map<number, number> {
+  const target = evenSlots(ids.length);
+  const k = still ? 1 : 1 - Math.exp((-3 * Math.max(0, dt)) / SLOT_GLIDE_MS);
+  const out = new Map<number, number>();
+  ids.forEach((id, i) => {
+    const was = prev.get(id);
+    if (was === undefined) return void out.set(id, target[i]);
+    const tau = Math.PI * 2;
+    // (the shorter way round)
+    const d = ((((target[i] - was) % tau) + tau * 1.5) % tau) - Math.PI;
+    const now = Math.abs(d) < 1e-4 ? target[i] : was + d * k;
+    out.set(id, ((now % tau) + tau) % tau);
+  });
+  return out;
+}
+
+export function orbitStones(levels: readonly number[], ms: number, still: boolean, slots?: readonly number[]): OrbitStone[] {
   const n = levels.length;
   const turn = still ? 0 : (ms / ORBIT_MS) * Math.PI * 2;
   const out: OrbitStone[] = [];
   levels.forEach((lv, i) => {
     const k = Math.max(1, Math.min(5, Math.floor(lv)));
     for (let j = 0; j < k; j++) {
-      const ang = turn + (i / n) * Math.PI * 2 + (j - (k - 1) / 2) * ORBIT_TRAIN;
+      const ang = turn + (slots?.[i] ?? (i / n) * Math.PI * 2) + (j - (k - 1) / 2) * ORBIT_TRAIN;
       const depth = Math.sin(ang);
       out.push({ rune: i, x: Math.cos(ang) * ORBIT_RX, y: -ORBIT_UP + depth * ORBIT_RY, s: ORBIT_STONE * STONE_SIZE[k] * (0.88 + 0.12 * depth), a: 0.82 + 0.18 * Math.max(0, depth), front: depth >= 0, phase: (i * 7 + j * 5) % SPIN_FRAMES });
     }

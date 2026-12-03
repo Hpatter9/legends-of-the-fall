@@ -25,6 +25,36 @@ Everything [RUNE-FLOAT](rune-float.md) does is kept:
   targets. The row the runes used closes up, so the panel is shorter.
 - **A bag of six fits at 360 wide**, in one row. The shots check it.
 
+## Never in the panel, spaced evenly, held where they fall
+
+The owner's three further points:
+
+- **No rune ever waits in the panel.** The band lives only in `#runeHover`. Nothing else draws a rune there; the rune cards and the
+  hero's sockets are menus. This holds through every state:
+  - the bench's first open;
+  - after a merge;
+  - a drop's arrival;
+  - a rune set on a hero, or one dragged off;
+  - a wave's start (in a fight and on the march the row is hidden and not laid out);
+  - a save from before this (where a rune waits is not saved, only the bag).
+
+  `test/rune-float.test.ts` holds the page's structure: the band in the row over the board, not in the bench. The shots check every rune
+  is above the panel's top edge after each step: the bar full, a merge, a set, a drag off and an arrival.
+- **Worn runes spaced evenly.**
+  - A hero's n runes stand 360/n degrees apart on its orbit (`evenSlots`), all turning together.
+  - Each rune keeps its place across the ring being made again (`RuneOrbit.slots`). When one is added or dragged off, the rest glide to
+    their new spacing by the shorter way round, over about half a second (`glideSlots`), instead of jumping.
+  - A new rune starts at its own place. Reduced motion goes straight there.
+- **A dropped rune stays put in the world.**
+  - `Game.noteFoesDown` keeps where the last foe fell in the board's own world (its sprite's layer and the point on it).
+  - The drop's show is anchored there: each frame it asks where that tile is on the screen now, so it pans and zooms with the board, and
+    goes by with it on the march (`RuneFloat.pop`'s `anchor`).
+  - It hangs, bobbing, until the next deploy calls it up to the row (`dropHangAt`). It no longer rises and fades on its own.
+  - The row is not laid out while it is hidden (a fight, the march), so the drop is new to it when the next deploy shows it. Its rise then
+    starts from where it hangs at that moment.
+  - If that board has been taken down by then, it holds its last place on the screen.
+  - A belt takes it away after two minutes, however the run goes.
+
 ## Alive
 
 The rules are in `runeFloatRules.ts`, "RUNE-FLOAT 2"; `runeFloat.ts` draws them.
@@ -94,13 +124,17 @@ own cost is measured. The setting is 412x915, CPU throttled ×4, with the screen
   - the slow turn (6 to 10 s) and the flame's loop;
   - the flicker;
   - the drips: a few at most, falling, stretching and fading, and none for reduced motion;
-  - the sheets and their order.
+  - the sheets and their order;
+  - the orbit's even spacing and its glide;
+  - the dropped rune's hang;
+  - the row's place in the page.
 - `node tools/rune-float/shots.mjs` at 393, 360 and 412. Every check passes:
   - the bar full;
   - a merge drag;
   - a rune held over the board and set on a hero;
   - a worn rune dragged off;
-  - a drop arriving;
+  - a drop hanging, still waiting after the old show's length, then called up and rising from where it hung;
+  - every rune above the panel after each step;
   - every rune's tap target at least 44 px;
   - nothing over the bar covering a card or its Merge;
   - no sideways scroll;

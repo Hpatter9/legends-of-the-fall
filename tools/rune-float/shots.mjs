@@ -4,7 +4,7 @@
 //   drag       a rune dragged over the knight on the field (lit), then let go: the knight wears it
 //   orbit      the heroes wearing runes, the stones circling them and their feet lit (a close crop)
 //   off        a worn rune dragged off the archer back over the bar: in the bag again
-//   drop       a rune popped out of a fallen foe (the drop's show), and the next deploy's rise from the bottom
+//   drop       a rune popped out of a fallen foe (the drop's show), hanging there until it joins the bag, then rising from there to the row
 // It checks each did what it should, that nothing over the bar covers the hero cards or their Merge pills (a tap on each lands on the card),
 // that a tap on the band's empty room falls through, no sideways scroll and no page error, and exits 1 on a failed check.
 //
@@ -85,6 +85,13 @@ const heroAt = (page, kind) => page.evaluate((k) => {
   const p = sp.toGlobal({ x: 0, y: -30 });
   return { x: c.left + p.x * s, y: c.top + p.y * s };
 }, kind);
+/** RUNE-FLOAT 2: every rune waits outside the panel, in the row over the board: its band in #runeHover, never in the bench, and each rune
+ *  above the panel's top edge. */
+const outside = async (page, what) => check(await page.evaluate(() => {
+  const b = document.getElementById('runeBand');
+  const top = document.getElementById('panel').getBoundingClientRect().top;
+  return !!b.closest('#runeHover') && !b.closest('#benchWrap') && [...b.querySelectorAll('.rfRune')].every((r) => r.getBoundingClientRect().bottom <= top + 1);
+}), `the runes wait outside the panel, over the board: ${what}`);
 /** A drag by the finger in steps, `hold` called mid-way (for the photograph), then let go. */
 async function drag(page, from, to, hold) {
   await page.mouse.move(from.x, from.y);
@@ -124,6 +131,7 @@ for (const [w, h] of SIZES) {
   const gap = await page.evaluate(() => { const b = document.getElementById('runeBand').getBoundingClientRect(); const last = [...document.querySelectorAll('#runeBand .rfRune')].pop()?.getBoundingClientRect(); const x = last ? Math.min(b.right - 2, last.right + 3) : b.left + 2; const e = document.elementFromPoint(x, b.top + 2); return !e?.closest('.rfRune') && e?.id !== 'runeBand'; });
   check(gap, `${w}: the band's empty room lets a tap through`);
   const merge = await box(page, '#mergeAll');
+  await outside(page, `${w}: the bar full`);
   const satchel = await box(page, '#satchelBtn');
   check(!!satchel && satchel.w >= 44 && satchel.h >= 44 && (!merge || merge.w <= 50), `${w}: Auto merge a medallion, the Satchel beside it (${merge?.w?.toFixed(0)} / ${satchel?.w?.toFixed(0)} px)`);
 
@@ -140,6 +148,7 @@ for (const [w, h] of SIZES) {
   check(m.bag.length === 5 && m.bag.some((r) => r.kind === 'hawk' && r.lv === 2) && !m.bag.some((r) => r.kind === 'ember'), `${w}: let go, they are a Hawk II`);
   await wait(page, 500);
   await shot(page, 'merge-done', w);
+  await outside(page, `${w}: after a merge`);
 
   // ---- a rune dragged onto the samurai, who wears none ----
   const gale = await box(page, '.rfRune[data-kind="gale"]');
@@ -149,6 +158,7 @@ for (const [w, h] of SIZES) {
   check(d.worn.samurai?.some((r) => r.kind === 'gale' && r.lv === 4), `${w}: dropped on the samurai, it wears the Gale IV`);
   await wait(page, 700);
   await shot(page, 'drag-done', w);
+  await outside(page, `${w}: after one is set on a hero`);
   const s2 = await heroAt(page, 'samurai');
   const arc = await heroAt(page, 'archer');
   const kn = await heroAt(page, 'knight');
@@ -169,6 +179,7 @@ for (const [w, h] of SIZES) {
   const o = await runes(page);
   check(!!stone && !o.worn.archer && o.bag.some((r) => r.kind === 'hawk' && r.lv === 3), `${w}: the archer's Hawk III dragged back over the bar is in the bag again`);
   // (anywhere else it floats home)
+  await outside(page, `${w}: after a worn rune is dragged off`);
   const back = await box(page, '.rfRune');
   await drag(page, back, { x: w / 2, y: 120 });
   const o2 = await runes(page);
@@ -182,13 +193,18 @@ for (const [w, h] of SIZES) {
   await page.evaluate((f) => window.__game.runeFloat.pop({ id: 999, kind: 'wellspring', lv: 2 }, f.x, f.y), foe);
   await wait(page, 700);
   await shot(page, 'drop-hang', w);
-  // (its float up and fade is too quick for a headless photograph to catch: `test/rune-float.test.ts` holds its timing)
-  await wait(page, 1900);
-  check(await page.evaluate(() => !document.querySelector('.rfPop')), `${w}: the drop's show takes itself away`);
-  // (a new rune in the bag: it rises from the bottom to its place)
-  await page.evaluate(() => { const g = window.__game; g.run.runes.bag.push({ id: g.run.runes.next++, kind: 'ember', lv: 1 }); g.refresh(); });
+  // (RUNE-FLOAT 2: it waits where it fell until the next deploy calls it up; it no longer floats away on its own)
+  await wait(page, 2600);
+  check(await page.evaluate(() => !!document.querySelector('.rfPop')), `${w}: the dropped rune still hangs where it fell, waiting`);
+  // (it joins the bag: called up to the row, it rises from where it hangs)
+  const hung = await box(page, '.rfPop');
+  await page.evaluate(() => { const g = window.__game; g.run.runes.bag.push({ id: 999, kind: 'wellspring', lv: 2 }); g.refresh(); });
   await wait(page, 350);
   await shot(page, 'arrive', w);
+  await outside(page, `${w}: a drop's arrival`);
+  check(await page.evaluate(() => !document.querySelector('.rfPop')), `${w}: called up, it leaves its place`);
+  const flying = await box(page, '.rfRune[data-id="999"]');
+  check(!!hung && !!flying && flying.y > 0, `${w}: it rises from where it hung`);
   await wait(page, 1200);
   check(await page.evaluate(() => !document.querySelector('.rfRune.flying')), `${w}: the arrival lands`);
 

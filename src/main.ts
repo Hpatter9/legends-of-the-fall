@@ -5086,7 +5086,7 @@ class Game {
 
   /** RUNE-FLOAT: the foes fallen this fight, and where the last of them (or the boss) fell, on the screen. */
   private foesDown = new WeakMap<Battle, Set<number>>();
-  private lastFoeAt: { x: number; y: number; boss: boolean } | null = null;
+  private lastFoeAt: { x: number; y: number; boss: boolean; world?: { layer: Container; x: number; y: number } } | null = null;
   private noteFoesDown(b: Battle): void {
     let seen = this.foesDown.get(b);
     if (!seen) {
@@ -5105,7 +5105,10 @@ class Game {
       const box = this.app.canvas.getBoundingClientRect();
       const k = box.width / (this.app.renderer.screen.width || box.width);
       const p = sp.root.toGlobal({ x: 0, y: -28 });
-      this.lastFoeAt = { x: box.left + p.x * k, y: box.top + p.y * k, boss };
+      // (RUNE-FLOAT 2: and where that is in the board's world, so a rune it drops stays over its tile as the camera moves)
+      const layer = sp.root.parent;
+      const w = layer ? layer.toLocal(p) : null;
+      this.lastFoeAt = { x: box.left + p.x * k, y: box.top + p.y * k, boss, world: layer && w ? { layer, x: w.x, y: w.y } : undefined };
     }
   }
 
@@ -5116,7 +5119,18 @@ class Game {
     const got = droppedRunes(before, runes.bag);
     if (!got.length) return;
     const at = this.lastFoeAt ?? { x: innerWidth / 2, y: innerHeight * 0.4 };
-    got.forEach((r, i) => this.runeFloat.pop(r, at.x, at.y, i, got.length));
+    // (RUNE-FLOAT 2: anchored in the world: where the foe's tile is on the screen now, until that board is taken down)
+    const world = this.lastFoeAt?.world;
+    const anchor = world
+      ? () => {
+          if (world.layer.destroyed || !world.layer.parent) return null;
+          const box = this.app.canvas.getBoundingClientRect();
+          const k = box.width / (this.app.renderer.screen.width || box.width);
+          const g = world.layer.toGlobal({ x: world.x, y: world.y });
+          return { x: box.left + g.x * k, y: box.top + g.y * k };
+        }
+      : undefined;
+    got.forEach((r, i) => this.runeFloat.pop(r, at.x, at.y, i, got.length, anchor));
   }
 
   /** RUNE-FLOAT: each frame, the orbits laid round the heroes who wear runes (still for reduced motion). */

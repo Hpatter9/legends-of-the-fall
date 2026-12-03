@@ -10,6 +10,7 @@ import {
   orbitStones, runeMergePreview, socketBlock, socketKinds, spinFrame, SPIN_FRAMES, popAt, popLength, droppedRunes, HANG_MS, POP_MS, RISE_PX,
 } from '../src/runeFloatRules';
 import { gearLines } from '../src/unitInfoRules';
+import { dropHangAt, evenSlots, glideSlots } from '../src/runeFloatRules';
 import { BOB_PX, bobOf, DRIP_FALL, DRIP_MAX, DRIP_MS, dripsOf, flameFrame, flickerOf, FLAME_FRAMES, HOVER_SPIN_FRAMES, HOVER_SPIN_MS } from '../src/runeFloatRules';
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -305,5 +306,48 @@ describe('RUNE-FLOAT 2: the row over the board, alive', () => {
     const atlas = JSON.parse(readFileSync('src/art/fx/rune/atlas.json', 'utf8'));
     meta.kinds.forEach((k: string, i: number) => assert.equal(atlas.strips[k][1], i, k));
     for (const f of ['stones.webp', 'flames.webp']) assert.ok(existsSync(`src/art/fx/rune/${f}`));
+  });
+});
+
+describe('RUNE-FLOAT 2: worn runes spaced evenly, a dropped rune held where it fell, and never a rune in the panel', () => {
+  it('a hero\'s n runes stand 360/n degrees apart on its orbit, the first at 0', () => {
+    for (const n of [1, 2, 3]) {
+      const s = evenSlots(n);
+      assert.equal(s.length, n);
+      s.forEach((a, i) => assert.ok(Math.abs(a - (i / n) * Math.PI * 2) < 1e-9));
+    }
+    // (the stones of the orbit follow the places given; the turn is shared, so they turn together)
+    const a = orbitStones([1, 1], 0, true, [0, Math.PI]);
+    assert.ok(Math.abs(a[0].x + a[1].x) < 1e-9, 'two runes opposite each other');
+  });
+  it('when one is added or taken off, the rest glide to their new spacing by the shorter way, not jump; reduced motion goes straight', () => {
+    // (three runes at 0, 120, 240 degrees; the first is taken off: the two left go to 0 and 180)
+    let slots = glideSlots(new Map(), [1, 2, 3], 0, false);
+    const target = evenSlots(2);
+    const one = glideSlots(slots, [2, 3], 33, false);
+    const moved = Math.abs(one.get(2)! - (2 * Math.PI) / 3);
+    assert.ok(moved > 0.01 && moved < (2 * Math.PI) / 3 - 0.01, 'a step of the way, not all of it');
+    for (let t = 0; t < 40; t++) slots = glideSlots(t ? slots : one, [2, 3], 33, false);
+    assert.ok(Math.abs(slots.get(2)! - target[0]) < 0.01 && Math.abs(slots.get(3)! - target[1]) < 0.01, 'there in the end');
+    // (the shorter way round: from 350 degrees to 0 goes forward 10, not back 350)
+    const wrap = glideSlots(new Map([[7, (350 / 180) * Math.PI]]), [7], 33, false).get(7)!;
+    assert.ok(wrap > (350 / 180) * Math.PI || wrap < 0.2, 'forward over the top');
+    // (a rune new to the orbit starts at its own place; reduced motion straight there)
+    assert.equal(glideSlots(new Map([[1, 0]]), [1, 9], 33, false).get(9), Math.PI);
+    assert.equal(glideSlots(new Map([[1, 1]]), [1], 33, true).get(1), 0);
+  });
+  it('a dropped rune hangs where it fell, bobbing, for as long as it waits: it no longer rises and fades on its own', () => {
+    const late = dropHangAt(60000, false);
+    assert.equal(late.a, 1);
+    assert.ok(Math.abs(late.dy + 24) <= 3);
+    assert.deepEqual(dropHangAt(5000, true), { dy: -24, s: 1, a: 1 });
+    assert.ok(dropHangAt(50, false).s < 1.31 && dropHangAt(50, false).a < 1, 'it pops out of the body first');
+  });
+  it('the runes\' row lives over the board, never in the panel\'s bench', () => {
+    const html = readFileSync('src/index.html', 'utf8');
+    const band = html.indexOf('id="runeBand"');
+    assert.ok(band > html.indexOf('id="runeHover"') && band < html.indexOf('id="traits"'), 'in the row over the board');
+    const bench = html.slice(html.indexOf('id="benchWrap"'), html.indexOf('id="buttons"'));
+    assert.ok(!bench.includes('runeBand'), 'not in the bench');
   });
 });
