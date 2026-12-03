@@ -107,7 +107,9 @@ their own rims; a short phone (800 pixels tall or less) has the plate a little n
 still fits without scrolling. The first crest sheet showed the old groups and is not used. The owner's second sheet (PR #767) has the Holy's
 sun-and-censer shield, the Frontier's wolf-and-bow and the Knightly's bull-and-castle, left to right as the prompt asked. It is cut into
 `src/art/king/crest-{holy,frontier,knightly}.webp` and stands at the head of each group's card on the group pick, before its name
-(`GROUP_CREST` in `src/starter.ts`). The sheet still fits with nothing scrolling. Checked with `shots4.mjs` (the group pick) and `shots7.mjs` (the
+(`GROUP_CREST` in `src/starter.ts`). The cards' words keep an inner margin clear of the gilded frame (16 px at the sides: "tap to pick" and
+"chosen" had clipped at the right edge and the first hero's name ran into the left frame; `shots4.mjs` checks every word stands 10 px
+or more inside the card). The sheet still fits with nothing scrolling. Checked with `shots4.mjs` (the group pick) and `shots7.mjs` (the
 Necromancer's quest card, story and Quest complete card) at the three phone sizes; pictures in `docs/samples/king-first-art/` (with the
 five faces and three crests as cut, `faces-crests.webp`).
 
