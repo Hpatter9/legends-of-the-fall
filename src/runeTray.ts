@@ -1,6 +1,6 @@
 // The rune tray (SEVEN-SLOT GEAR batch 5, docs/notes/gear-runes-design.md section 7, "Showing who wears what"): in a rune run the pack
 // shows a row for each fielded hero (its portrait, name, three sockets and what its runes give), the bag's eight cells, Merge all and
-// Auto runes. Any rune with a twin (another of its kind and level, or a Keystone) has a gold rim and a "2" badge. Tap a rune
+// Auto runes. Any rune with a twin (another of its kind and level) has a gold rim and a "2" badge. Tap a rune
 // and the places it can go light up (a hero's sockets, the bag, its twins); tap one to set, swap, take off or merge. Runes change between
 // waves only. The rules are all `sim/runes.ts`; this only draws them. The stones are the owner's paintings (`gearUiArt.ts`): the stone in its
 // level's frame, with the level as pips too; an empty socket is a dark diamond, and a merge's new rune flashes the merge spark once.

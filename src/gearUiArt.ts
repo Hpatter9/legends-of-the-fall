@@ -10,8 +10,6 @@ import runeArcana from './art/gear/ui/runes/arcana.webp';
 import runeGale from './art/gear/ui/runes/gale.webp';
 import runeHawk from './art/gear/ui/runes/hawk.webp';
 import runeWellspring from './art/gear/ui/runes/wellspring.webp';
-import runeWarding from './art/gear/ui/runes/warding.webp';
-import runeKeystone from './art/gear/ui/runes/keystone.webp';
 import runeFrame1 from './art/gear/ui/runes/frame-1.webp';
 import runeFrame2 from './art/gear/ui/runes/frame-2.webp';
 import runeFrame3 from './art/gear/ui/runes/frame-3.webp';
@@ -41,7 +39,7 @@ import remedyCampStew from './art/gear/ui/remedies/campStew.webp';
 import remedyPhoenixAsh from './art/gear/ui/remedies/phoenixAsh.webp';
 import remedyElixirOfTheKeep from './art/gear/ui/remedies/elixirOfTheKeep.webp';
 
-export const RUNE_ICON: Readonly<Record<RuneKind, string>> = { ember: runeEmber, bulwark: runeBulwark, arcana: runeArcana, gale: runeGale, hawk: runeHawk, wellspring: runeWellspring, warding: runeWarding, keystone: runeKeystone };
+export const RUNE_ICON: Readonly<Record<RuneKind, string>> = { ember: runeEmber, bulwark: runeBulwark, arcana: runeArcana, gale: runeGale, hawk: runeHawk, wellspring: runeWellspring };
 /** A rune's frame by its level (index 0 unused): copper, silver, gold, gold with sapphires, gold with amethysts. */
 export const RUNE_FRAME: readonly string[] = ['', runeFrame1, runeFrame2, runeFrame3, runeFrame4, runeFrame5];
 /** The merge spark: six frames side by side, played once over a rune just made. */

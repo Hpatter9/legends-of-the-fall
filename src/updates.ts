@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.674.0',
+    date: '2026-12-02',
+    title: 'Floating runes',
+    notes: ['Runes now float over the merging bar, turning in ghostly flames of their kind\'s colour, one stone for each level. Drag twins together to merge them.', 'Drag a rune onto a hero to set it; it orbits them. Up to three a hero, and Auto merge merges rune twins too.', 'Six kinds now: Warding joins Bulwark and the Keystone is gone (yours change over at the same level). Fewer runes drop; every boss still gives one.', 'A dropped rune pops from the fallen foe, floats up and fades, then rises to the bar at the next deploy.'],
+  },
+  {
     version: '0.673.0',
     date: '2026-12-02',
     title: 'Heroes are earned',

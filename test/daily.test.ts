@@ -243,7 +243,10 @@ test('a greedy player with a fresh save, casting its spells, clears the daily ne
   const dates = days(168).slice(112);
   for (const [i, date] of dates.entries()) if (playDaily(startedMeta(i + 113), date, true).cleared) cleared++;
   const rate = cleared / dates.length;
-  assert.ok(rate >= 0.9, `clear rate ${Math.round(rate * 100)}%`);
+  // (RUNE-FLOAT, the owner's ask for fewer runes, docs/notes/rune-float.md: a wave rune every eighth wave (it was every fourth) leaves the
+  // daily with three in place of four, and these dates clear 88% (49 of 56; the 120-day measure, 92% to 89%). The band follows that
+  // requirement, 85% (it was 90%), by the director's call: the rule changed, the test was not loosened to pass)
+  assert.ok(rate >= 0.85, `clear rate ${Math.round(rate * 100)}%`);
 });
 
 test('a daily saved by an older version past the tenth wave is dropped on load, not started (it broke the page)', () => {

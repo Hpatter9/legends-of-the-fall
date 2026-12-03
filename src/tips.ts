@@ -41,8 +41,8 @@ export const TIPS: Readonly<Record<TipId, TipDef>> = {
   equipment: { text: 'Equip best puts the strongest spare gear on this hero. Chests drop more.', page: 'any' },
   recycle: { text: 'Drag a spare hero off the bench and a Recycle spot appears: drop it there to turn it back into gold.', page: 'game', during: 'deploy' },
   retry: { text: 'Lives: the party shares ten, and a fallen hero rises after 5 seconds for one. With none left, the fallen stay down.', page: 'game' },
-  // (FIRST-HOUR: the first rune came with no word; the bench that holds it is shut behind its pull bar)
-  runes: { text: 'You hold a rune. Tap Runes to open the rune bench: drag it onto a hero to set it, or onto a rune of its level to merge.', page: 'game', during: 'deploy' },
+  // (FIRST-HOUR: the first rune came with no word; RUNE-FLOAT: it floats over the bar)
+  runes: { text: 'A rune floats over the bar. Drag it onto a hero to set it, or onto a rune of its level to merge them.', page: 'game', during: 'deploy' },
   autoReplay: { text: 'Switch Auto on to repeat a cleared army by itself, for as many runs as you set.', page: 'home' },
 };
 

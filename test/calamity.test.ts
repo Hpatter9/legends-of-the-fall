@@ -662,8 +662,10 @@ test('a full Calamity clear leaves the starting hero well past level 20 (the bot
   BOSS_BIG.on = false;
   try {
     // (SPELLS-RETUNE, docs/notes/spells-retune.md: the climb is tuned for a player whose Auto casts the king's spells, and with the bot casting
-    // them a full clear is as rare as it was, about one run in 30 to 100, so none of the first 40 seeds clears now: seed 116 does, and is tried first)
-    for (const a of [116, ...Array.from({ length: 40 }, (_, i) => i + 1)]) {
+    // them a full clear is as rare as it was, about one run in 30 to 100, so none of the first 40 seeds clears now: seed 116 did, and was tried first)
+    // (RUNE-FLOAT, docs/notes/rune-float.md: six rune kinds roll other runes from the same streams, so seed 116 no longer clears; of seeds 1 to 600
+    // 127, 403 and 406 do, and 127 is tried first. The rule held is unchanged)
+    for (const a of [127, ...Array.from({ length: 40 }, (_, i) => i + 1)]) {
       if (ends.length >= 3) break;
       const r = playCalamity(startedMeta(a), mixSeed(a, 0xca1), HEROES[a % HEROES.length]);
       if (r.cleared) ends.push(starterEnd);

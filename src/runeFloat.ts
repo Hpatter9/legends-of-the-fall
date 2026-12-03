@@ -1,0 +1,512 @@
+// RUNE-FLOAT (docs/notes/rune-float.md): the run's runes float over the bench bar on the deploy screen, in place of the rune bench. Each
+// rune is a turning cluster of glowing stones (one a level: `runeFloatRules.ts`) in its kind's ghost-flame colour, drawn from the Blender
+// atlas (`render/runeArt.ts`). A new rune flies in from the wave's card. Drag one onto another of its level to merge (it snaps to the match
+// with a preview, as a hero does), onto a hero on the field to set it; let go anywhere else and it floats back. A worn rune circles its
+// hero (`render/runeOrbit.ts`); the page hands a press on one of its stones here (`pressWorn`), so it can be dragged back over the bar to
+// come off, onto another hero, or onto a rune to merge. A finger resting on a rune opens its card; a tap on a worn stone opens the hero's
+// sockets. The rules of runes are `sim/runes.ts`; this only draws them and passes the moves on.
+
+import { dropRune, mergeAll, runeName, runeTargets, runeText, whereRune, RUNE_FLOURISH, RUNE_NAMES, SOCKETS, type Rune, type RuneState } from './sim/runes';
+import { heroName } from './sim/heroNames';
+import {
+  ARRIVE_MS, BAND_H, arrivals, arrivePoint, bandSlots, popAt, popLength, clusterStones, clusterTurn, dropOf, runeMergePreview, socketKinds, spinFrame, RUNE_FLAME,
+  type DropAt,
+} from './runeFloatRules';
+import { HOLD_LIFT, SNAP_PAD, snapTarget, type DropBody } from './mergeDropRules';
+import { RUNE_ATLAS, RUNE_COLS, RUNE_ROWS, runeRow } from './render/runeArt';
+import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
+import { runeStone } from './runeTray';
+import { twinNote } from './oneEachNote';
+import { play } from './render/sound';
+
+export interface RuneFloatHooks {
+  /** The run's runes (undefined in a run without them). */
+  runes(): RuneState | undefined;
+  /** Whether the runes can change now (the deploy screen, placing by hand). */
+  canEdit(): boolean;
+  /** The hero kinds on the field: those a rune can be set on. */
+  kinds(): string[];
+  /** The hero kind standing under a point on the screen, if any. */
+  heroAt(x: number, y: number): string | undefined;
+  /** Light the heroes that can take the held rune, and the one under the finger (lit red when it cannot); null puts the lights out. */
+  light(kinds: readonly string[] | null, hot?: { kind: string; ok: boolean }): void;
+  /** After runes move: the hero kinds whose runes changed (the page fits them out again and saves the run). */
+  changed(kinds: readonly string[]): void;
+  /** Where a new rune flies in from (the wave's card, or the top of the screen), in client px. */
+  arriveFrom(): { x: number; y: number } | null;
+  /** Hide a worn rune's stones on the board while it is held (null shows them all again). */
+  holding(id: number | null): void;
+}
+
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+};
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
+/** A rest this long (ms) on a rune opens its card. */
+const HOLD_MS = 450;
+/** The band's stones are drawn at most this often (ms): a turn of the clusters and the spin's next frame. */
+const DRAW_MS = 33;
+const reduced = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** One rune's cluster on the page: its element, the stones in it, and its kind and level. */
+interface Cluster {
+  id: number;
+  el: HTMLElement;
+  stones: HTMLElement[];
+  kind: Rune['kind'];
+  lv: number;
+  size: number;
+  /** An arrival in flight: from where (client px) and when it set off. */
+  arrive?: { x: number; y: number; at: number };
+}
+
+/** Lay a cluster's stones for the time `ms`: each a cell of its kind's strip at its spin frame, placed on the cluster's ring. */
+function drawStones(stones: readonly HTMLElement[], kind: Rune['kind'], lv: number, size: number, ms: number, still: boolean, seed: number): void {
+  const list = clusterStones(lv, clusterTurn(ms + seed * 977, still));
+  list.forEach((s, i) => {
+    const e = stones[i];
+    if (!e) return;
+    const px = size * s.s;
+    const frame = spinFrame(ms, s.phase + seed, still);
+    e.style.width = e.style.height = `${px}px`;
+    e.style.backgroundSize = `${px * RUNE_COLS}px ${px * RUNE_ROWS}px`;
+    e.style.backgroundPosition = `${-frame * px}px ${-runeRow(kind) * px}px`;
+    e.style.transform = `translate(${(s.x * size - px / 2).toFixed(1)}px, ${(s.y * size - px / 2).toFixed(1)}px)`;
+    e.style.opacity = String(s.a);
+    e.style.zIndex = String(i);
+  });
+}
+
+export class RuneFloat {
+  private clusters = new Map<number, Cluster>();
+  private seen: Set<number> | null = null;
+  private key = '';
+  private press: { id: number; x: number; y: number; pid: number; moved: boolean; held: boolean; worn: boolean; timer: ReturnType<typeof setTimeout> } | null = null;
+  private ghost: { el: HTMLElement; stones: HTMLElement[]; rune: Rune; snap: number | null; tip: HTMLElement } | null = null;
+  private raf = 0;
+  private lastDraw = 0;
+  private fresh = new Set<number>();
+
+  constructor(
+    readonly band: HTMLElement,
+    private readonly hooks: RuneFloatHooks,
+  ) {
+    window.addEventListener('pointermove', (e) => this.move(e));
+    window.addEventListener('pointerup', (e) => this.up(e));
+    window.addEventListener('pointercancel', () => this.cancel());
+  }
+
+  /** RUNE-FLOAT, the drop's show: rune `r` pops out of a fallen foe's body at (`x`, `y`, client px), hangs there glowing in its colour,
+   *  floats up and fades. Looks only, on its own clock and never waited on (FREEZE-FIX): the wave's end goes on under it, and it takes
+   *  itself away. Several drops at once stand side by side. */
+  pop(r: Rune, x: number, y: number, i = 0, of = 1): void {
+    const still = reduced();
+    const e = el('div', 'rfPop');
+    e.style.setProperty('--flame', RUNE_FLAME[r.kind]);
+    const box = el('div', 'rfGhostStones');
+    const stones = Array.from({ length: r.lv }, () => el('i', 'rfStone'));
+    for (const st of stones) st.style.backgroundImage = `url(${RUNE_ATLAS})`;
+    box.append(...stones);
+    e.append(box);
+    const px = x + (i - (of - 1) / 2) * 52;
+    e.style.transform = `translate(${px}px, ${y}px)`;
+    document.body.append(e);
+    const t0 = performance.now();
+    const end = popLength(still);
+    const step = (t: number) => {
+      const ms = t - t0;
+      if (ms >= end || !e.isConnected) return e.remove();
+      const p = popAt(ms, still);
+      e.style.transform = `translate(${px}px, ${(y + p.dy).toFixed(1)}px) scale(${p.s.toFixed(3)})`;
+      e.style.opacity = p.a.toFixed(3);
+      drawStones(stones, r.kind, r.lv, 44, t, still, r.id);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    // (a belt: gone however the page's frames go, a hidden tab included)
+    setTimeout(() => e.remove(), end + 500);
+    play('runeSet');
+  }
+
+  /** Whether a rune is held now (the page leaves the board's own drag alone). */
+  get busy(): boolean {
+    return !!this.press;
+  }
+
+  /** Draw the band again if the bag has changed (or always, with `force`); new runes fly in. */
+  sync(force = false): void {
+    const s = this.hooks.runes();
+    const shown = !!s && this.hooks.canEdit();
+    this.band.hidden = !shown;
+    document.body.classList.toggle('hasRunes', shown && !!s?.bag.length);
+    if (!s) {
+      this.seen = null;
+      this.key = '';
+      this.clear();
+      return;
+    }
+    const key = `${JSON.stringify(s.bag)}|${shown}|${Math.round(this.band.clientWidth)}`;
+    if (!force && key === this.key) return this.loop();
+    this.key = key;
+    const come = new Set(arrivals(this.seen, s.bag));
+    this.seen = new Set([...s.bag.map((r) => r.id), ...Object.values(s.worn).flat().map((r) => r.id)]);
+    this.layOut(s, come);
+    this.loop();
+  }
+
+  /** The runes in the band, laid from the left; a rune that arrived starts at the wave card. */
+  private layOut(s: RuneState, come: ReadonlySet<number>): void {
+    const width = this.band.clientWidth || 200;
+    const { x, y, size, rows } = bandSlots(s.bag.length, width);
+    this.band.style.height = `${Math.max(1, rows) * BAND_H}px`;
+    const keep = new Set(s.bag.map((r) => r.id));
+    for (const [id, c] of this.clusters) if (!keep.has(id) || c.lv !== s.bag.find((r) => r.id === id)?.lv || c.kind !== s.bag.find((r) => r.id === id)?.kind) {
+      c.el.remove();
+      this.clusters.delete(id);
+    }
+    const from = come.size ? this.hooks.arriveFrom() : null;
+    const now = performance.now();
+    s.bag.forEach((r, i) => {
+      let c = this.clusters.get(r.id);
+      if (!c) {
+        const e = el('button', 'rfRune');
+        e.type = 'button';
+        e.dataset.id = String(r.id);
+        e.dataset.kind = r.kind;
+        e.dataset.lv = String(r.lv);
+        e.style.setProperty('--flame', RUNE_FLAME[r.kind]);
+        e.setAttribute('aria-label', `${runeName(r)}: ${runeText(r)}`);
+        const stones = Array.from({ length: r.lv }, () => el('i', 'rfStone'));
+        for (const st of stones) st.style.backgroundImage = `url(${RUNE_ATLAS})`;
+        e.append(...stones);
+        e.addEventListener('pointerdown', (ev) => this.down(ev, r.id, false));
+        e.addEventListener('contextmenu', (ev) => ev.preventDefault());
+        this.band.append(e);
+        c = { id: r.id, el: e, stones, kind: r.kind, lv: r.lv, size };
+        this.clusters.set(r.id, c);
+        if (from && come.has(r.id)) c.arrive = { x: from.x, y: from.y, at: now + [...come].indexOf(r.id) * 180 };
+      }
+      c.size = size;
+      c.el.style.width = c.el.style.height = `${size}px`;
+      c.el.style.left = `${x[i] - size / 2}px`;
+      c.el.style.top = `${y[i] - size / 2}px`;
+      c.el.classList.toggle('evolve', this.fresh.has(r.id));
+    });
+    this.fresh.clear();
+    if (from && come.size) play('runeSet');
+    this.draw(performance.now(), true);
+  }
+
+  private clear(): void {
+    for (const c of this.clusters.values()) c.el.remove();
+    this.clusters.clear();
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+  }
+
+  /** The band's own clock: the stones turn while it shows (never in a fight); reduced motion draws them once, still. */
+  private loop(): void {
+    if (this.raf || this.band.hidden) return;
+    const step = (t: number) => {
+      this.raf = 0;
+      if (this.band.hidden && !this.ghost) return;
+      if (t - this.lastDraw >= DRAW_MS) this.draw(t);
+      const busy = !reduced() || this.ghost || [...this.clusters.values()].some((c) => c.arrive);
+      if (busy) this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+  }
+
+  private draw(t: number, once = false): void {
+    this.lastDraw = t;
+    const still = reduced();
+    for (const c of this.clusters.values()) {
+      drawStones(c.stones, c.kind, c.lv, c.size, t, still, c.id);
+      if (c.arrive) {
+        const p = (t - c.arrive.at) / (still ? 1 : ARRIVE_MS);
+        const box = c.el.getBoundingClientRect();
+        const home = { x: box.left + box.width / 2 - (parseFloat(c.el.dataset.dx ?? '0') || 0), y: box.top + box.height / 2 - (parseFloat(c.el.dataset.dy ?? '0') || 0) };
+        if (p >= 1) {
+          c.arrive = undefined;
+          c.el.style.transform = '';
+          c.el.dataset.dx = c.el.dataset.dy = '0';
+          c.el.classList.remove('flying');
+          c.el.classList.add('landed');
+          setTimeout(() => c.el.classList.remove('landed'), 700);
+        } else {
+          const q = arrivePoint(c.arrive, home, Math.max(0, p));
+          const dx = q.x - home.x;
+          const dy = q.y - home.y;
+          c.el.dataset.dx = String(dx);
+          c.el.dataset.dy = String(dy);
+          c.el.classList.add('flying');
+          c.el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${q.s.toFixed(3)})`;
+          c.el.style.opacity = p < 0 ? '0' : '1';
+        }
+      }
+    }
+    const g = this.ghost;
+    if (g) drawStones(g.stones, g.rune.kind, g.rune.lv, 46, t, still, g.rune.id);
+    if (once) return;
+  }
+
+  // ---- the finger ----
+
+  /** A press on a worn rune's stone on the board (the page found it under the finger). */
+  pressWorn(e: PointerEvent, id: number): void {
+    this.down(e, id, true);
+  }
+
+  private down(e: PointerEvent, id: number, worn: boolean): void {
+    if (e.button > 0 || !this.hooks.canEdit()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.cancel();
+    const timer = setTimeout(() => {
+      if (!this.press || this.press.moved) return;
+      this.press.held = true;
+      this.openRune(id);
+    }, HOLD_MS);
+    this.press = { id, x: e.clientX, y: e.clientY, pid: e.pointerId, moved: false, held: false, worn, timer };
+  }
+
+  private move(e: PointerEvent): void {
+    const p = this.press;
+    if (!p || p.pid !== e.pointerId || p.held) return;
+    if (!p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 8) return;
+    const s = this.hooks.runes();
+    if (!s || !this.hooks.canEdit()) return;
+    if (!p.moved) {
+      p.moved = true;
+      clearTimeout(p.timer);
+      if (!this.pickUp(s, p.id)) return;
+    }
+    const g = this.ghost;
+    if (!g) return;
+    const x = e.clientX;
+    const y = e.clientY - HOLD_LIFT;
+    // (snapped to a match within reach: the held rune sits over it, with what the two make)
+    g.snap = snapTarget(this.bodies(s, p.id), [{ x: e.clientX, y: e.clientY }, { x, y }], g.snap, SNAP_PAD);
+    const onto = g.snap !== null ? this.clusters.get(g.snap) : undefined;
+    const box = onto?.el.getBoundingClientRect();
+    const at = box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 - 4 } : { x, y };
+    g.el.style.transform = `translate(${at.x}px, ${at.y}px)`;
+    for (const c of this.clusters.values()) c.el.classList.toggle('mergeHot', c.id === g.snap);
+    const b = onto ? whereRune(s, onto.id)?.rune : undefined;
+    g.tip.textContent = b ? runeMergePreview(b) : '';
+    g.tip.hidden = !b;
+    const kinds = socketKinds(s, p.id, this.hooks.kinds());
+    const kind = onto ? undefined : this.hooks.heroAt(x, y);
+    this.hooks.light(kinds, kind ? { kind, ok: kinds.includes(kind) } : undefined);
+    g.el.classList.toggle('bad', !!kind && !kinds.includes(kind) && whereRune(s, p.id)?.kind !== kind);
+  }
+
+  private up(e: PointerEvent): void {
+    const p = this.press;
+    if (!p || p.pid !== e.pointerId) return;
+    this.press = null;
+    clearTimeout(p.timer);
+    if (p.held) return;
+    const s = this.hooks.runes();
+    if (!s || !this.hooks.canEdit()) return this.putDown();
+    if (!p.moved) {
+      // (a tap: a worn stone opens its hero's sockets; a rune over the bar, its card)
+      const at = whereRune(s, p.id);
+      return at?.kind ? this.openSockets(at.kind) : this.openRune(p.id);
+    }
+    const g = this.ghost;
+    const to: DropAt = {};
+    if (g?.snap !== null && g?.snap !== undefined) to.rune = g.snap;
+    else {
+      const kind = this.hooks.heroAt(e.clientX, e.clientY - HOLD_LIFT);
+      if (kind) to.kind = kind;
+      else if (this.overBand(e.clientX, e.clientY)) to.band = true;
+    }
+    const d = dropOf(s, p.id, to, this.hooks.kinds());
+    if (d.do === 'refuse') return this.reject(d.why, e);
+    if (d.do === 'home') return this.putDown(true);
+    const before = this.wornKey(s);
+    const done = d.do === 'merge' ? dropRune(s, p.id, { rune: d.onto, anyKind: true }) : d.do === 'set' ? dropRune(s, p.id, { kind: d.kind }) : dropRune(s, p.id, { bag: true });
+    this.putDown(false);
+    if (done === 'merged') {
+      if (d.do === 'merge') this.fresh.add(d.onto);
+      play('runeMerge');
+    } else if (done === 'set') play('runeSet');
+    else if (done === 'off') play('tap');
+    this.after(before);
+  }
+
+  private cancel(): void {
+    if (this.press) clearTimeout(this.press.timer);
+    this.press = null;
+    this.putDown(false);
+  }
+
+  /** Auto merge's runes: every pair of twins merged (free, as Merge all was); returns the runes made. */
+  mergeTwins(): Rune[] {
+    const s = this.hooks.runes();
+    if (!s || !this.hooks.canEdit()) return [];
+    const before = this.wornKey(s);
+    const made = mergeAll(s);
+    for (const r of made) this.fresh.add(r.id);
+    if (made.length) {
+      play('runeMerge');
+      this.after(before);
+    }
+    return made;
+  }
+
+  /** The other runes over the bar a held rune might be let go on: each cluster's box, a match when the two merge. */
+  private bodies(s: RuneState, id: number): DropBody[] {
+    const merge = new Set(runeTargets(s, id, this.hooks.kinds()).merge);
+    return [...this.clusters.values()]
+      .filter((c) => c.id !== id)
+      .map((c) => {
+        const r = c.el.getBoundingClientRect();
+        return { id: c.id, box: { x: r.left, y: r.top, w: r.width, h: r.height }, match: merge.has(c.id) };
+      });
+  }
+
+  /** Whether a point is over the band (the strip over the bar, a little taller than it). */
+  private overBand(x: number, y: number): boolean {
+    const r = this.band.getBoundingClientRect();
+    return !this.band.hidden && x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 20 && y <= r.bottom + 60;
+  }
+
+  private wornKey(s: RuneState): Record<string, string> {
+    return Object.fromEntries(Object.entries(s.worn).map(([k, v]) => [k, v.map((r) => `${r.id}.${r.lv}`).join()]));
+  }
+
+  /** Runes moved: tell the page which heroes' runes changed, and draw again. */
+  private after(before: Record<string, string>): void {
+    const s = this.hooks.runes()!;
+    const now = this.wornKey(s);
+    const kinds = [...new Set([...Object.keys(before), ...Object.keys(now)])].filter((k) => (before[k] ?? '') !== (now[k] ?? ''));
+    this.hooks.light(null);
+    this.hooks.changed(kinds);
+    // (the runes that moved are not new arrivals: they are seen already)
+    this.seen = new Set([...s.bag.map((r) => r.id), ...Object.values(s.worn).flat().map((r) => r.id)]);
+    this.sync(true);
+  }
+
+  /** Lift rune `id` over the finger: its cluster (or its stones on the hero) fade where they were, its matches over the bar glow. */
+  private pickUp(s: RuneState, id: number): boolean {
+    const at = whereRune(s, id);
+    if (!at) return false;
+    this.clusters.get(id)?.el.classList.add('dragging');
+    if (at.kind) this.hooks.holding(id);
+    const merge = new Set(runeTargets(s, id, this.hooks.kinds()).merge);
+    for (const c of this.clusters.values()) c.el.classList.toggle('mergeCan', merge.has(c.id));
+    const g = el('div', 'rfGhost');
+    g.style.setProperty('--flame', RUNE_FLAME[at.rune.kind]);
+    const box = el('div', 'rfGhostStones');
+    const stones = Array.from({ length: at.rune.lv }, () => el('i', 'rfStone'));
+    for (const st of stones) st.style.backgroundImage = `url(${RUNE_ATLAS})`;
+    box.append(...stones);
+    const tip = el('b', 'rfTip');
+    tip.hidden = true;
+    g.append(box, tip);
+    document.body.append(g);
+    this.ghost = { el: g, stones, rune: at.rune, snap: null, tip };
+    this.hooks.light(socketKinds(s, id, this.hooks.kinds()));
+    this.draw(performance.now());
+    this.loop();
+    play('tap');
+    return true;
+  }
+
+  /** The held rune goes: back to its place (`home`, after a shake when refused), or simply away (it went where it was dropped). */
+  private putDown(home = false, shake = false): void {
+    const g = this.ghost;
+    this.ghost = null;
+    for (const c of this.clusters.values()) c.el.classList.remove('mergeCan', 'mergeHot');
+    const c = g ? this.clusters.get(g.rune.id) : undefined;
+    if (!g) return;
+    this.hooks.light(null);
+    if (!home) {
+      c?.el.classList.remove('dragging');
+      this.hooks.holding(null);
+      return g.el.remove();
+    }
+    const fly = () => {
+      const r = c?.el.getBoundingClientRect();
+      g.el.classList.add('home');
+      g.tip.hidden = true;
+      if (r) g.el.style.transform = `translate(${r.left + r.width / 2}px, ${r.top + r.height / 2}px)`;
+      setTimeout(
+        () => {
+          g.el.remove();
+          c?.el.classList.remove('dragging');
+          this.hooks.holding(null);
+        },
+        c ? 240 : 0,
+      );
+    };
+    if (shake) {
+      g.el.classList.add('refused');
+      setTimeout(fly, 260);
+    } else fly();
+  }
+
+  /** A drop that cannot be made: the rune shakes and floats home, and the note says why. */
+  private reject(why: string, e: PointerEvent): void {
+    play('miss');
+    twinNote(why, e.clientX, e.clientY);
+    this.putDown(true, true);
+  }
+
+  // ---- the cards ----
+
+  /** A rune's card: its stone, what it gives, what it merges with. */
+  openRune(id: number): void {
+    const s = this.hooks.runes();
+    const r = s && whereRune(s, id)?.rune;
+    if (!r) return;
+    this.putDown(false);
+    const menu = ornateMenu({ asked: true, id: 'runeInfo', title: runeName(r), eyebrow: 'Rune', kind: 'card' });
+    const well = menuWell(menu.body);
+    well.classList.add('rbInfo');
+    well.append(runeStone(r), el('p', '', runeText(r)));
+    if (r.lv < 5) {
+      menuNote(menu.body, `Drag any rune of level ${ROMAN[r.lv]} onto it to make ${RUNE_NAMES[r.kind]} ${ROMAN[r.lv + 1]}: the merged rune takes the kind of the one it lands on. Drag it onto a hero to set it.`);
+      menuNote(menu.body, `Its signature grows with its level; at level V it adds ${RUNE_FLOURISH[r.kind]!.name.split(': ')[1]}.`);
+    } else if (RUNE_FLOURISH[r.kind]) menuNote(menu.body, `The top level: ${RUNE_FLOURISH[r.kind]!.name}.`);
+    menuFoot(menu, { back: { word: 'close' } });
+  }
+
+  /** A hero's three sockets, each worn rune with a tap to take it off into the bag. */
+  openSockets(kind: string): void {
+    const s = this.hooks.runes();
+    if (!s) return;
+    this.putDown(false);
+    const menu = ornateMenu({ asked: true, id: 'runeSockets', title: heroName(kind), eyebrow: 'Rune sockets', kind: 'card' });
+    const grid = menuSection(menu.body, 'Sockets', `${s.worn[kind]?.length ?? 0} of ${SOCKETS}`, 2);
+    const worn = s.worn[kind] ?? [];
+    for (let i = 0; i < SOCKETS; i++) {
+      const r = worn[i];
+      if (!r) {
+        menuChoice(grid, { title: 'Empty socket', lines: ['Drag a rune from over the bar onto the hero'], disabled: true });
+        continue;
+      }
+      const b = menuChoice(grid, {
+        title: runeName(r),
+        lines: [runeText(r), ['Tap to take it off', 'pay']],
+        disabled: !this.hooks.canEdit(),
+        onPick: () => {
+          const before = this.wornKey(s);
+          if (dropRune(s, r.id, { bag: true })) play('tap');
+          menu.close();
+          this.after(before);
+        },
+      });
+      b.prepend(runeStone(r, false, 'small'));
+    }
+    menuFoot(menu, { back: { word: 'close' } });
+  }
+}
+
+/** The band's height, for the page's layout. */
+export const RUNE_BAND_H = BAND_H;

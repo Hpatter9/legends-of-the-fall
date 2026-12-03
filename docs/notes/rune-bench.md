@@ -1,5 +1,8 @@
 # The rune bench and its pull bar (RUNE-BENCH)
 
+> **Retired by RUNE-FLOAT**: the runes float over the bench bar and circle the heroes who wear them; the bench, the pull bar and their
+> code are gone. See [rune-float.md](rune-float.md).
+
 The owner's ask: "the 'pack' while in battle should be renamed since it's kind of misleading. I want to rework the gems screen so it
 feels more like the merging and placing heroes ... There is a small pull bar on the right of the bench that pulls to the left and
 lands on the left side. this changes the bench to the rune storage where we merge runes then drop them on players in the field. then

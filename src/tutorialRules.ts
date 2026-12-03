@@ -124,10 +124,10 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'autoRunes',
     title: 'Rune Auto unlocked',
-    lines: ['Pull the Runes bar across: on the rune bench, Auto sets your runes into your heroes and merges the spares with one tap.', 'Drag a rune by hand whenever you would rather choose.'],
+    lines: ['Auto now sets the runes floating over the bar into your heroes as it places them, the best for each.', 'Drag a rune by hand whenever you would rather choose.'],
     art: 'ui/rune-bench/rune-auto.webp',
     at: 'deploy',
-    point: '#benchGrip',
+    point: '#auto',
     open: autoRunesOpen,
     when: '6 army stars',
   },

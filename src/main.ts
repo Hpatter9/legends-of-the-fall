@@ -12,7 +12,6 @@ import { heraldPortrait } from './heraldArt';
 // page elements over it. Before the fight the heroes are dragged (or tapped, then a tile tapped) from the bench onto
 // the blue tiles; then the fight plays itself, a fixed tick at a time.
 
-import { socketStrip } from './runeTray';
 import { checkAppUpdate, inApp } from './appUpdate';
 import { Application, Container, Sprite, TextureSource, Ticker, UPDATE_PRIORITY } from 'pixi.js';
 import { standable, tileAt, type Area } from './sim/board';
@@ -92,7 +91,7 @@ import { benchXp, fightXp, gainXp, levelOfKind, progressOf, type LevelUp } from 
 import { levelBadge } from './levelBadge';
 import { ratingOf, STAR_CROWNS, STAR_GOLD, type Rating } from './sim/stars';
 import { autoDeploy, autoRound, gearCount, pickSquad } from './sim/autoplay';
-import { autoMergeOpen, autoPlaceOpen, FEATURES, featuresToTell, markTold } from './sim/featureUnlocks';
+import { autoMergeOpen, autoPlaceOpen, autoRunesOpen, FEATURES, featuresToTell, markTold } from './sim/featureUnlocks';
 import { spellSlots } from './sim/spellSlots';
 import { autoMerge, canMerge, merge, mergeMatches, mergeReady, type Merged } from './sim/merge';
 import { bodyBox, CARD_PAD, HOLD_LIFT, mergeDropTarget, mergePreview, snapTarget, type DropBody } from './mergeDropRules';
@@ -280,9 +279,10 @@ import { TacticsView } from './tacticsView';
 import { setTactic } from './sim/tactics';
 import { formationOf, formationSpots, setFormations, shapeFits, type Formation } from './sim/formations';
 import { pickedFormation, pickedTactic, pickFormation, pickTactic } from './sim/tacticPick';
-import { RuneBench } from './runeBench';
-import { BenchSlide } from './benchSlide';
-import { gripShown, shownSide } from './benchSideRules';
+import { RuneFloat } from './runeFloat';
+import { RuneOrbit, loadRuneArt, type Wearer } from './render/runeOrbit';
+import { autoMergeCount, bandShown, droppedRunes } from './runeFloatRules';
+import { autoRunes, mergesReady } from './sim/runes';
 import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
 import { coachOn, COVERED_TIPS, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
@@ -455,10 +455,10 @@ class Game {
   /** UNIT-INFO (docs/notes/unit-info.md): a press-and-hold on a unit in a deploy opens its info card; a move first lets it go as a drag. */
   private hold!: HoldPress;
   private info!: UnitInfoCard;
-  /** RUNE-BENCH (docs/notes/rune-bench.md): the bench's rune side and the pull bar that slides to it. */
-  private runeBench!: RuneBench;
-  private benchSlide!: BenchSlide;
-  /** The heroes the held or chosen rune can go on (their tiles lit), and the one under the finger. */
+  /** RUNE-FLOAT (docs/notes/rune-float.md): the runes floating over the bench bar, and the runes circling the heroes who wear them. */
+  private runeFloat!: RuneFloat;
+  private runeOrbit = new RuneOrbit();
+  /** The heroes the held rune can go on (their tiles lit), and the one under the finger. */
   private runeLit: { kinds: readonly string[]; hot?: { kind: string; ok: boolean } } | null = null;
   private hover: [number, number] | null = null;
   /** The fight speed: kept from wave to wave and fight to fight, and the last choice is remembered in the settings. */
@@ -1981,6 +1981,8 @@ class Game {
     diagFrame(b.phase);
     // (KING-FIRST 8: the king behind the rows, through the deploy and the fight; not in a duel or on the march)
     this.guard('the king on the field', () => this.kingField.frame(dt, b, settings().ruler, kingShown({ phase: b.phase, duel: !!b.duel, stand: this.standOn, home: this.homeUp, marching: this.chain.active, on: settings().kingField !== false }), reducedMotion()));
+    // (RUNE-FLOAT: the runes a hero wears circle it, through the deploy and the fight)
+    this.guard('the runes\' orbits', () => this.orbitRunes());
     // (PAUSE-TIPS: paused, nothing of the fight moves: no tick, no effect, no show, no camera; the picture is only drawn again. A fight
     // that is somehow over under the card lets the pause go)
     if (this.paused) {
@@ -2079,6 +2081,8 @@ class Game {
         this.ultsFired.push(...ultsIn(events, b.units));
         this.guard('the effects', () => this.fx.show(b, events));
         this.kingField.events(events, b);
+        // (RUNE-FLOAT: where the last foe fell, for a dropped rune to pop out of)
+        this.noteFoesDown(b);
         this.noteHeat(b, events);
         for (const e of events) if (e.kind === 'boom') this.boardView.removeBarrel(e.u, e.v);
         // (LIVING-FIELDS: a trap sprung or changed: its tile is painted again, and what stood on it goes if it is spent)
@@ -2915,7 +2919,7 @@ class Game {
     // (HUD-FACES: a hero of the party, or a guest, shows its painted face, its awakened form's once awakened)
     const pic = h ? heroFace(h.kind, this.run.local ? (u.awaken ?? 0) : awakenedOf(this.meta, h.kind), 96, sprite) : sprite;
     // (GUEST-HERO: a guest the player does not own reads none of its kind's lasting talents or gear; a guest wears a GUEST tag)
-    this.info.open(infoOf(this.b, u, { meta: this.run.local || (h?.guest && !guestOwned(this.meta, h)) ? undefined : this.meta, gear: h?.gear, autoUlt: this.ultAutoOn() }), pic, !!h?.guest);
+    this.info.open(infoOf(this.b, u, { meta: this.run.local || (h?.guest && !guestOwned(this.meta, h)) ? undefined : this.meta, gear: h?.gear, autoUlt: this.ultAutoOn(), runes: h && !h.guest ? this.run.runes?.worn[h.kind] : undefined }), pic, !!h?.guest);
     play('tap');
   }
 
@@ -3023,7 +3027,7 @@ class Game {
   private wire(): void {
     // (UNIT-INFO: the hold's ring and the info card, which covers the bottom panel: the deploy's bench and buttons wait under it)
     this.hold = new HoldPress();
-    this.setUpRuneBench();
+    this.setUpRunes();
     this.info = new UnitInfoCard();
     this.hud = new FightHud($('fightHud'), {
       equipmentStep: (kind) => awakenedOf(this.meta, kind),
@@ -3154,6 +3158,13 @@ class Game {
       if (this.touches.size === 2) return this.startPinch();
       if (this.touches.size > 2 || this.pinch) return;
       if (this.drag) return;
+      // (RUNE-FLOAT: a press on a stone circling a hero takes up that rune, to drag it off, onto another hero or onto a rune; a tap opens
+      // the hero's sockets)
+      const worn = this.b.phase === 'deploy' && !this.auto && this.run.runes ? this.runeOrbit.hit(e.clientX, e.clientY) : undefined;
+      if (worn !== undefined) {
+        this.touches.delete(e.pointerId);
+        return this.runeFloat.pressWorn(e, worn);
+      }
       // (a drag that begins on a placed hero moves the hero; anywhere else it pans the board)
       const id = this.b.phase === 'deploy' ? this.heroAtScreen(e.clientX, e.clientY) : null;
       this.drag = { id: id ?? '', x: e.clientX, y: e.clientY, moved: false, fromBoard: true, pan: id ? undefined : { cx: this.cx, cy: this.cy } };
@@ -3194,6 +3205,8 @@ class Game {
       if (this.b.phase !== 'deploy' || !autoMergeOpen(this.meta)) return;
       const before = this.rosterShots();
       const done = autoMerge(this.run);
+      // (RUNE-FLOAT: the rune twins over the bar and on the heroes merge with the same tap, free, as the rune bench's Merge all did)
+      this.runeFloat.mergeTwins();
       if (done.length) {
         this.showMerges(done);
         // (HERO-RISE: a plate over each hero Auto merge raised, once a hero, its last grade)
@@ -3545,6 +3558,8 @@ class Game {
     if (b.phase !== 'deploy') return;
     const keep = manual ? this.run.squad : [];
     this.run.squad = pickSquad(this.run, this.meta, keep).map((h) => h.id);
+    // (RUNE-FLOAT: Auto, once Rune Auto is earned, sets the runes too, the best for each hero it places, before they stand)
+    if (manual && this.run.runes && autoRunesOpen(this.meta)) autoRunes(this.run.runes, this.run.squad.map((id) => heroOf(this.run, id)).filter((h) => h && !h.guest).map((h) => h!.kind));
     this.placed.clear();
     const shape = autoPlaceOpen(this.meta) ? pickedFormation(this.meta.formations, this.run.mode) : undefined;
     for (const s of autoDeploy(b, this.run, this.meta, (h) => this.boostFor(h), shape)) this.placed.set(String(s.id), [s.u, s.v]);
@@ -4412,11 +4427,6 @@ class Game {
       } else if (tile && this.canPut(d.id, tile)) this.put(d.id, tile);
       else if (overBench(e.clientX, e.clientY)) this.takeBack(d.id);
       this.chosen = null;
-    } else if (d.fromBoard && (e.target as HTMLElement) === this.app.canvas && document.body.dataset.bench === 'runes' && this.run.runes) {
-      // (RUNE-BENCH: on the rune side a tap on a hero sets the chosen rune there, or opens its sockets; anywhere else puts the rune down)
-      const kind = d.id ? heroOf(this.run, Number(d.id))?.kind : undefined;
-      if (kind && !heroOf(this.run, Number(d.id))?.guest) this.runeBench.tapHero(kind, e.clientX, e.clientY);
-      else this.runeBench.clearChoice();
     } else if (d.fromBoard && (e.target as HTMLElement) === this.app.canvas) {
       // a tap on the board: pick up a hero, put the chosen one down, or send the chosen one back to the bench
       const tile = this.tileAtScreen(e.clientX, e.clientY);
@@ -4830,8 +4840,8 @@ class Game {
   private buildBench(): void {
     const bench = $('bench');
     const ready = this.b.phase === 'deploy' ? mergeMatches(this.run) : new Set<number>();
-    // (RUNE-BENCH: the pull bar shows in a rune run's deploy, with the rune merges ready as its badge; the rune side draws itself)
-    this.syncRuneBench();
+    // (RUNE-FLOAT: the runes float over the bar in a rune run's deploy; new ones fly in)
+    this.syncRunes();
     const key = `${this.run.mode?.kind === 'quest' ? `q${this.run.seed};` : ''}${summonCost(this.run)};${[...ready].join('.')};${this.run.runes ? JSON.stringify(this.run.runes.worn) + this.b.phase : ''};` + this.run.roster.map((h) => `${h.id}:${h.grade}:${this.levelOf(h)}:${powerOf(h.kind, this.boostFor(h))}`).join();
     if (bench.dataset.key === key) return;
     bench.dataset.key = key;
@@ -4899,8 +4909,8 @@ class Game {
       //  portrait until the painting loads, and for a hero without one)
       const sprite = portrait(lookSheet(h.kind, heroRank(this.meta, h.kind), h.grade), 96, h.grade);
       card.append(heroFace(h.kind, this.run.local ? (this.b.units.find((u) => u.side === 'hero' && u.tag === h.id)?.awaken ?? 0) : awakenedOf(this.meta, h.kind), 144, sprite), stars, name, lv, pw, marks, bar);
-      // (SEVEN-SLOT GEAR batch 5: a rune run shows each hero's three sockets over its card, twins rimmed, on the deploy screen)
-      if (this.run.runes && !h.guest && this.b.phase === 'deploy') card.append(socketStrip(this.run.runes, h.kind));
+      // (RUNE-FLOAT: a hero's runes circle it on the field and its info card lists them; the sockets' strip over a bench card lay on its
+      // Merge pill, so it is gone)
       // (ONE-OF-EACH: a copy of a kind already on the field is dimmed and marked, unless it can merge with it: `refreshBench`)
       card.append(Object.assign(document.createElement('span'), { className: 'twinMark', textContent: 'On field' }));
       // (the Nemesis War: a skull on the hero a nemesis in this wave dreads, so the player sees the answer)
@@ -4931,16 +4941,17 @@ class Game {
     }
   }
 
-  /* -------------------------------------------------------------- the rune bench */
+  /* -------------------------------------------------------------- the runes */
 
-  /** RUNE-BENCH: the pull bar and the rune side (docs/notes/rune-bench.md). It took the place of the deploy bar's Pack button. */
-  private setUpRuneBench(): void {
-    this.runeBench = new RuneBench($('runeBench'), {
+  /** RUNE-FLOAT: the runes floating over the bar (`runeFloat.ts`), in the place of the rune bench and its pull bar; the Satchel beside them. */
+  private setUpRunes(): void {
+    this.runeFloat = new RuneFloat($('runeBand'), {
       runes: () => this.run.runes,
-      meta: () => this.meta,
       canEdit: () => this.b.phase === 'deploy' && !this.auto,
       kinds: () => this.runeKinds(),
       heroAt: (x, y) => {
+        // (only where the board shows: the field runs on under the panel, where a point is over the bar, not a hero)
+        if (document.elementFromPoint(x, y) !== this.app.canvas) return undefined;
         const id = this.heroAtScreen(x, y);
         const h = id ? heroOf(this.run, Number(id)) : undefined;
         return h && !h.guest ? h.kind : undefined;
@@ -4950,20 +4961,12 @@ class Game {
         this.markTiles();
       },
       changed: (kinds) => this.refitRunes(kinds),
-      openSatchel: () => this.openSatchel(),
+      // (the drop's show: a rune that floated up from a foe comes back up from the bottom of the screen to its place)
+      arriveFrom: () => ({ x: innerWidth / 2, y: innerHeight + 40 }),
+      holding: (id) => this.runeOrbit.hold(id),
     });
-    this.benchSlide = new BenchSlide($('benchView'), $('benchGrip') as HTMLButtonElement, (side) => {
-      document.body.dataset.bench = side;
-      const grip = $('benchGrip');
-      grip.querySelector('.gripWord')!.textContent = side === 'runes' ? 'Heroes' : 'Runes';
-      grip.querySelector('.gripArrow')!.textContent = side === 'runes' ? '›' : '‹';
-      grip.setAttribute('aria-label', side === 'runes' ? 'Pull the bar back for the heroes' : 'Pull the bar across for the runes');
-      if (side === 'heroes') this.runeBench.clearChoice();
-      this.chosen = null;
-      this.syncRuneBench();
-      this.markTiles();
-    });
-    document.body.dataset.bench = 'heroes';
+    $('satchelBtn').addEventListener('click', () => this.openSatchel());
+    void loadRuneArt();
   }
 
   /** The kinds a rune can go on: the heroes on the field, or (none placed yet) the whole company; never a guest. */
@@ -4973,23 +4976,76 @@ class Game {
     return [...new Set(list.map((h) => h!.kind))];
   }
 
-  /** The bar shows in a rune run's deploy (the rune side goes back to the heroes otherwise, and comes back with the next deploy only if
-   *  pulled again); its badge counts the rune merges ready. */
-  private syncRuneBench(): void {
-    if (!this.runeBench) return;
-    const deploy = this.b.phase === 'deploy' && !this.auto;
-    const has = !!this.run.runes;
-    document.body.classList.toggle('hasGrip', gripShown(has, deploy));
-    if (shownSide(this.benchSlide.side, has, deploy) !== this.benchSlide.side) this.benchSlide.land('heroes', true);
-    const merges = this.runeBench.merges();
-    const badge = $('gripBadge');
-    badge.hidden = !merges;
-    badge.textContent = String(merges);
-    $('benchGrip').title = merges ? `Runes · ${merges} merge${merges === 1 ? '' : 's'} ready` : 'Runes';
-    this.runeBench.sync();
+  /** RUNE-FLOAT: the band over the bar shows in a rune run's deploy while the player places, with the Satchel beside it. */
+  private syncRunes(): void {
+    if (!this.runeFloat) return;
+    const shown = bandShown(!!this.run.runes, this.b.phase === 'deploy', !!this.auto);
+    $('satchelBtn').hidden = !shown;
+    this.runeFloat.sync();
   }
 
-  /** Runes moved on the rune bench: the heroes of `kinds` on the field are set down again where they stand with their new runes (their
+  /** RUNE-FLOAT: the heroes on the board who wear runes, for their orbits. */
+  private wearers(): Wearer[] {
+    const runes = this.run.runes;
+    if (!runes) return [];
+    const out: Wearer[] = [];
+    for (const u of this.b.units) {
+      if (u.side !== 'hero' || u.tag === undefined || u.owner || !u.alive) continue;
+      const h = heroOf(this.run, u.tag);
+      const worn = h && !h.guest ? runes.worn[h.kind] : undefined;
+      const sp = this.sprites.get(u.id);
+      if (!worn?.length || !sp || !sp.root.visible) continue;
+      out.push({ id: u.id, root: sp.root, size: sp.root.scale.x || 1, worn });
+    }
+    return out;
+  }
+
+  /** RUNE-FLOAT: the foes fallen this fight, and where the last of them (or the boss) fell, on the screen. */
+  private foesDown = new WeakMap<Battle, Set<number>>();
+  private lastFoeAt: { x: number; y: number; boss: boolean } | null = null;
+  private noteFoesDown(b: Battle): void {
+    let seen = this.foesDown.get(b);
+    if (!seen) {
+      seen = new Set();
+      this.foesDown.set(b, seen);
+      this.lastFoeAt = null;
+    }
+    for (const u of b.units) {
+      if (u.side !== 'foe' || u.alive || seen.has(u.id)) continue;
+      seen.add(u.id);
+      const sp = this.sprites.get(u.id);
+      if (!sp) continue;
+      const boss = isBoss(u.def);
+      // (a boss's fall keeps the place: its rune is the boss's)
+      if (this.lastFoeAt?.boss && !boss) continue;
+      const box = this.app.canvas.getBoundingClientRect();
+      const k = box.width / (this.app.renderer.screen.width || box.width);
+      const p = sp.root.toGlobal({ x: 0, y: -28 });
+      this.lastFoeAt = { x: box.left + p.x * k, y: box.top + p.y * k, boss };
+    }
+  }
+
+  /** RUNE-FLOAT: the runes a wave's settle dropped pop out of the foe whose fall gave them (or the board's middle if it was not seen). */
+  private popRunes(before: ReadonlySet<number>): void {
+    const runes = this.run.runes;
+    if (!runes || this.auto) return;
+    const got = droppedRunes(before, runes.bag);
+    if (!got.length) return;
+    const at = this.lastFoeAt ?? { x: innerWidth / 2, y: innerHeight * 0.4 };
+    got.forEach((r, i) => this.runeFloat.pop(r, at.x, at.y, i, got.length));
+  }
+
+  /** RUNE-FLOAT: each frame, the orbits laid round the heroes who wear runes (still for reduced motion). */
+  private orbitRunes(): void {
+    const box = this.app.canvas.getBoundingClientRect();
+    const sx = box.width / (this.app.renderer.screen.width || box.width);
+    this.runeOrbit.frame(performance.now(), this.chain.active ? [] : this.wearers(), reducedMotion(), (root, x, y) => {
+      const p = root.toGlobal({ x, y });
+      return { x: box.left + p.x * sx, y: box.top + p.y * sx };
+    });
+  }
+
+  /** Runes moved (over the bar, or off a hero): the heroes of `kinds` on the field are set down again where they stand with their new runes (their
    *  stats follow the sockets), and the run is saved. */
   private refitRunes(kinds: readonly string[]): void {
     for (const u of this.b.units.filter((x) => x.side === 'hero' && x.tag !== undefined && !x.owner)) {
@@ -5169,6 +5225,7 @@ class Game {
       const before = run.gold;
       // (RECAP-REVEAL: what the save and run held before the wave is settled, so the card can list everything it brought in)
       const held = snapGains(this.meta, run);
+      const runesBefore = new Set(run.runes?.bag.map((r) => r.id) ?? []);
       noteFight(run, b);
       // (phase 4: a duel won is this wave won: the run keeps its outcome)
       if (b.duel) settleDuelRun(run, b);
@@ -5177,6 +5234,8 @@ class Game {
       this.bossDown = !!run.tower && run.tower.cur?.kind === 'boss' && won;
       if (run.tower) finishTower(run, b, won, rating.stars);
       else finish(run, won, rating.stars);
+      // (RUNE-FLOAT: a rune the wave dropped pops out of the foe whose fall gave it, hangs, floats up and fades)
+      this.guard('the rune drop', () => this.popRunes(runesBefore));
       // (a Calamity hero whose level earned it a tier gets the moment a merge's promotion does: the chime, and the flash when it next stands on the board)
       const rose = run.tower?.promoted ?? [];
       if (rose.length) {
@@ -5414,7 +5473,9 @@ class Game {
     buy.title = block === 'bench' ? 'The bench holds 10 heroes: merge a pair, recycle one or send one to the field to hire another' : '';
     // (the Auto merge button shows while a pair is ready, with how many: MERGE-TWO)
     // (DEPLOY-ZOOM: Auto merge is earned by beating the second army, Auto place the fourth, `featureUnlocks.ts`; each is told once)
-    const pairs = b.phase === 'deploy' && run.mode?.kind !== 'calamity' && autoMergeOpen(this.meta) ? mergeReady(run).length : 0;
+    const heroPairs = b.phase === 'deploy' && run.mode?.kind !== 'calamity' && autoMergeOpen(this.meta) ? mergeReady(run).length : 0;
+    // (RUNE-FLOAT: Auto merge also merges the rune twins, which are free and need no unlock, as the rune bench's Merge all was)
+    const pairs = autoMergeCount(heroPairs, b.phase === 'deploy' && !this.auto && run.runes ? mergesReady(run.runes) : 0);
     $('auto').hidden = !autoPlaceOpen(this.meta);
     if (b.phase === 'deploy' && !this.auto && !this.homeUp && $('home').hidden) this.tellUnlocks();
     const mergeAll = $('mergeAll') as HTMLButtonElement;
@@ -5423,7 +5484,8 @@ class Game {
     //  styles worked out afresh at every change inside it, the fight's rows through a call among them)
     $('panel').classList.toggle('canMerge', pairs > 0);
     mergeAll.textContent = `Auto merge · ${pairs}`;
-    mergeAll.title = pairs ? `Merge every pair ready (${pairs}), and the pairs those make, up to rank 4` : '';
+    mergeAll.dataset.n = String(pairs);
+    mergeAll.title = pairs ? `Merge every pair ready (${pairs}), and the pairs those make, up to rank 4${run.runes ? '; and the runes\' twins' : ''}` : '';
     ($('fight') as HTMLButtonElement).disabled = b.phase !== 'deploy' || n === 0 || !!this.questBlock();
     $('clock').textContent = b.phase === 'deploy' ? '' : clock(b.t);
     const result = $('result');
@@ -5638,8 +5700,8 @@ class Game {
         for (let dv = -1; dv <= 1; dv++) if (tileAt(b.board, this.hover[0] + du, this.hover[1] + dv)) this.boardView.mark(this.hover[0] + du, this.hover[1] + dv, HURTING.has(this.spell) ? 'bad' : 'chosen');
     }
     if (b.phase !== 'deploy') return;
-    // (RUNE-BENCH: a rune held or chosen on the rune side lights the heroes that can take it, the one under the finger gold or red)
-    if (this.runeLit && document.body.dataset.bench === 'runes') {
+    // (RUNE-FLOAT: a rune held lights the heroes that can take it, the one under the finger gold or red)
+    if (this.runeLit) {
       const lit = this.runeLit;
       for (const x of b.units) {
         const h = x.side === 'hero' && x.tag !== undefined && !x.owner ? heroOf(this.run, x.tag) : undefined;
