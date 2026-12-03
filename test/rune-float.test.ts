@@ -174,12 +174,14 @@ describe('RUNE-FLOAT: on a hero', () => {
 
 describe('RUNE-FLOAT: the drops', () => {
   const kinds = ['knight', 'archer'];
-  it('a rune dropped on another of its level merges (any two kinds, as the bench\'s drag did); onto another level it is refused', () => {
-    const s = runes([['ember', 1], ['hawk', 1], ['gale', 2]]);
+  it('a rune dropped on another of its colour and level merges; onto another colour or level it is refused (RUNE-SAME-KIND)', () => {
+    const s = runes([['ember', 1], ['ember', 1], ['hawk', 1], ['gale', 2]]);
     assert.deepEqual(dropOf(s, 1, { rune: 2 }, kinds), { do: 'merge', onto: 2 });
-    const r = dropOf(s, 1, { rune: 3 }, kinds);
-    assert.equal(r.do, 'refuse');
-    assert.match((r as { why: string }).why, /do not merge/);
+    for (const other of [3, 4]) {
+      const r = dropOf(s, 1, { rune: other }, kinds);
+      assert.equal(r.do, 'refuse');
+      assert.match((r as { why: string }).why, /do not merge: only two runes of one colour and level do/);
+    }
   });
   it('the preview names what the two make: the next level of the kind it lands on', () => {
     assert.equal(runeMergePreview({ kind: 'hawk', lv: 1 }), 'Merge → Hawk II');

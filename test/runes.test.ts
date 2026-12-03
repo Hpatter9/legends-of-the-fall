@@ -86,9 +86,9 @@ test('merging: two of a level make the next level where the one dropped onto was
   st.bag.push(rune(1, 'ember', 1), rune(2, 'ember', 1), rune(3, 'hawk', 1), rune(5, 'gale', 2), rune(6, 'ember', 5), rune(7, 'ember', 5));
   setRune(st, 'knight', 1);
   assert.deepEqual([...twinIds(st)].sort(), [1, 2], 'twins: the two Embers (two of V do not merge)');
-  // (FEWER-RUNES: two kinds of one level merge, by the player's own drag; they are not twins)
-  assert.ok(canMerge(rune(1, 'ember', 1), rune(2, 'hawk', 1)), 'different kinds of one level');
-  assert.ok(!areTwins(rune(1, 'ember', 1), rune(2, 'hawk', 1)), 'but no twins');
+  // (RUNE-SAME-KIND, the owner: only a rune of the same colour merges; FEWER-RUNES had let two kinds of one level merge by a drag)
+  assert.ok(!canMerge(rune(1, 'ember', 1), rune(2, 'hawk', 1)), 'not two kinds of one level');
+  assert.ok(!areTwins(rune(1, 'ember', 1), rune(2, 'hawk', 1)), 'nor twins');
   assert.ok(!canMerge(rune(1, 'ember', 1), rune(2, 'ember', 2)), 'not two levels');
   assert.ok(!canMerge(rune(6, 'ember', 5), rune(7, 'ember', 5)), 'V does not merge');
   const made = mergeRunes(st, 2, 1)!;
@@ -98,7 +98,7 @@ test('merging: two of a level make the next level where the one dropped onto was
   const mixed = mergeRunes(st, 5, 6);
   assert.equal(mixed, null, 'II onto V: no');
   st.bag.push(rune(9, 'arcana', 1));
-  assert.deepEqual(mergeRunes(st, 9, 3), rune(3, 'hawk', 2), 'an Arcana I dragged onto a Hawk I makes a Hawk II');
+  assert.equal(mergeRunes(st, 9, 3), null, 'an Arcana I dragged onto a Hawk I does not merge');
   assert.equal(mergesReady(st), 0);
   // (Merge all: the highest first, and the pairs those make)
   const all = newRunes();
