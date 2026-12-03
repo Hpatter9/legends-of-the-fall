@@ -4,19 +4,21 @@
 // light run out to a fallen hero as a life raises it (both arms and a thread to each when the whole party rises); on its knees under the
 // loss card. A king's painted sheets drop in by file name (`src/art/king-field/<ruler>-<sheet>.webp`, served as `ui/king-field/`); until
 // they land its ruler sheet stands in. No loop of its own: the page's frame lays it, and the king's picture is changed only when its frame
-// does (COOL-RUN).
+// does (COOL-RUN). KING-DISC (docs/notes/combat-king-art.md): the dais became a magic disc, the ruler's own (`tools/blender-fx/king-disc/`),
+// hovering and bobbing with a shadow on the ground, its aura breathing (brighter for a cast and a revive), gliding after the party through
+// the march and shedding its trail as it goes; the rules are `kingDiscRules.ts`.
 
 import { Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
+import discMeta from '../art/fx/king-disc/discs.json';
+import { auraAt, bobAt, DISC_W, discFrame, glide, HOVER, sheds, TRAIL_MS, followSpot } from '../kingDiscRules';
 import type { Battle, BattleEvent } from '../sim/battle';
 import { tileAt } from '../sim/board';
-import { at, depth, TH, TW } from './iso';
+import { at, depth } from './iso';
 import { rulerTextures } from './rulerArt';
-import { floorArt, gradedGround, loadFloorArt } from './floorArt';
 import { loadImage } from './loadImage';
 import { KING_FIELD_H, kingSpot } from '../kingFieldRules';
-import { CAST_MS, KING_CELL, KING_SHEETS, kingFacing, kingGround, kingPose, RELEASE_AT, REVIVE_HOLD, RISE_MS, reviveBeats, sheetFile, sheetFrame, standIn, type KingFacing, type KingSheet } from '../kingRigRules';
+import { CAST_MS, KING_CELL, KING_SHEETS, kingFacing, kingPose, RELEASE_AT, REVIVE_HOLD, RISE_MS, reviveBeats, sheetFile, sheetFrame, standIn, swayAt, type KingFacing, type KingPose, type KingSheet } from '../kingRigRules';
 import { rulerOf, type RulerId } from '../rulerRules';
-import standardUrl from '../art/camp/standard.png';
 
 /** The painted sheets the build found (file name without its extension: served path). */
 const PAINTED: Readonly<Record<string, string>> = typeof __KING_ART__ !== 'undefined' ? __KING_ART__ : {};
@@ -37,31 +39,67 @@ function paintedFrames(ruler: RulerId, sheet: KingSheet): Texture[] | null {
   void loadImage(url).then(
     (img) => {
       const base = Texture.from(img);
-      const n = Math.max(1, Math.floor(img.width / KING_CELL));
-      sheets.set(key, Array.from({ length: n }, (_, i) => new Texture({ source: base.source, frame: new Rectangle(i * KING_CELL, 0, KING_CELL, Math.min(KING_CELL, img.height)) })));
+      // (a strip of square frames: the cell is the strip's height, so a sheet cut smaller than the paintings' `KING_CELL` plays the same)
+      const cell = img.height || KING_CELL;
+      const n = Math.max(1, Math.floor(img.width / cell));
+      sheets.set(key, Array.from({ length: n }, (_, i) => new Texture({ source: base.source, frame: new Rectangle(i * cell, 0, cell, cell) })));
     },
     () => sheets.set(key, 'none'),
   );
   return null;
 }
 
+/** KING-DISC: the discs' sheets (served as `ui/king-disc/`, `build.mjs`): a ruler's turning loop, and the trails' sheet, cut into frames on
+ *  first ask. */
+const DISC = discMeta as unknown as { cell: number; discY: number; unitPx: number; frames: Record<string, number>; trailCell: number; trails: Record<string, [number, number]>; aura?: Record<string, string> };
+const discSheets = new Map<string, Texture[] | 'loading' | 'none'>();
+function strip(key: string, url: string, cell: number, row: number, n: number): Texture[] | null {
+  const have = discSheets.get(key);
+  if (Array.isArray(have)) return have;
+  if (have) return null;
+  discSheets.set(key, 'loading');
+  void loadImage(url).then(
+    (img) => {
+      const base = Texture.from(img);
+      discSheets.set(key, Array.from({ length: n }, (_, i) => new Texture({ source: base.source, frame: new Rectangle(i * cell, row * cell, cell, cell) })));
+    },
+    () => discSheets.set(key, 'none'),
+  );
+  return null;
+}
+const discFrames = (ruler: RulerId): Texture[] | null => (DISC.frames[ruler] ? strip(`disc:${ruler}`, `ui/king-disc/${ruler}.webp`, DISC.cell, 0, DISC.frames[ruler]) : null);
+const trailFrames = (ruler: RulerId): Texture[] | null => {
+  const t = DISC.trails[ruler];
+  if (!t) return null;
+  return strip(`trail:${ruler}`, 'ui/king-disc/trails.webp', DISC.trailCell, t[0], t[1]);
+};
+/** The feet in a painted frame stand this share of the cell up from its foot (as `tools/combat-king/cut-art.py` lines them). */
+const FEET_UP = 12 / 224;
+
 /** 0xRRGGBB of a CSS hex colour. */
 const hex = (c: string): number => parseInt(c.replace('#', ''), 16) || 0xffd36a;
 
 export class KingField {
   readonly root = new Container();
-  private daisSides = new Graphics();
-  private daisTop = new Sprite();
+  /** KING-DISC: the disc's shadow on the ground, its aura, the disc, and the trail it sheds. */
+  private shadow = new Graphics();
+  private aura = new Graphics();
+  private disc = new Sprite();
+  private trail = new Container();
+  private specks: { s: Sprite; at: number }[] = [];
+  private lastShed = 0;
   private king = new Sprite();
   private glow = new Graphics();
   private threads = new Graphics();
-  private flags: Sprite[] = [];
   private ruler: RulerId | null = null;
   private board: Battle['board'] | null = null;
-  private grounded = false;
-  /** The king's feet on the board's stage. */
+  /** The disc's own spot on this board (the ground under it), and where it is now (it glides there, or after the marching party). */
   private kx = 0;
   private ky = 0;
+  private px = 0;
+  private py = 0;
+  /** Where the disc was last drawn, on the screen (a new board's lay picks the glide up from there), and when. */
+  private seen: { x: number; y: number; at: number } | null = null;
   private facing: KingFacing = 'ne';
   /** The last cast: when (the page's clock) and where it went (stage px), or none. */
   private cast: { at: number; x: number; y: number } | null = null;
@@ -70,19 +108,20 @@ export class KingField {
   private stoodAt: number | null = null;
   private shown = '';
   private t = 0;
+  /** The pose shown and when it began (the page's clock): a kneel or a revive plays from its own start (LIVELY). */
+  private pose: KingPose = 'idle';
+  private poseAt = 0;
 
   constructor() {
-    this.root.sortableChildren = true;
     this.king.anchor.set(0.5, 1);
-    this.daisTop.anchor.set(0.5, 0.5);
-    const flag = Texture.from(standardUrl);
-    for (let i = 0; i < 2; i++) {
-      const s = new Sprite(flag);
-      s.anchor.set(0.5, 1);
-      s.scale.set(0.42);
-      this.flags.push(s);
-    }
-    this.root.addChild(this.daisSides, this.daisTop, ...this.flags, this.glow, this.king, this.threads);
+    this.disc.anchor.set(0.5, DISC.discY);
+    this.disc.scale.set(DISC_W / (2 * DISC.unitPx));
+    this.aura.blendMode = 'add';
+    // (the shadow and the aura are drawn once, round their own middles, and only moved, sized and faded each frame: COOL-RUN)
+    this.shadow.ellipse(0, 0, DISC_W * 0.4, DISC_W * 0.15).fill({ color: 0x000000, alpha: 1 });
+    this.paintAura(0x3f9eff);
+    this.trail.blendMode = 'add';
+    this.root.addChild(this.shadow, this.trail, this.aura, this.disc, this.glow, this.king, this.threads);
     this.root.visible = false;
   }
 
@@ -102,12 +141,11 @@ export class KingField {
   }
 
   /** Each frame: shown or not, laid where the board's near edge is now, facing the foes, and the pose and frame to draw. */
-  frame(dt: number, b: Battle, ruler: RulerId, show: boolean, still: boolean): void {
+  frame(dt: number, b: Battle, ruler: RulerId, show: boolean, still: boolean, party: { x: number; y: number } | null = null): void {
     this.t += dt;
     this.root.visible = show;
     if (!show) return;
     if (this.board !== b.board || this.ruler !== ruler) this.lay(b, ruler);
-    else if (!this.grounded) this.ground(b);
     // (towards the middle of the foes standing; held as it was when none stand)
     const foes = b.units.filter((u) => u.side === 'foe' && u.alive).map((u) => {
       const [x, y] = at(u.u, u.v, tileAt(b.board, u.u, u.v)?.h ?? 0);
@@ -121,6 +159,7 @@ export class KingField {
     // (a cast turns the king to its target)
     if (pose === 'cast' && this.cast) this.facing = kingFacing({ x: this.kx, y: this.ky }, [this.cast], this.facing);
     const colour = hex(rulerOf(ruler).colour);
+    this.drawDisc(ruler, dt, pose, still, party);
     this.drawKing(ruler, pose, p, still);
     this.drawGlow(pose, p, colour, still);
     this.drawThreads(b, pose, p, beats, colour, still);
@@ -128,17 +167,33 @@ export class KingField {
 
   /** The king's picture: its painted sheet for the pose and facing if it has one, else the ruler sheet standing in. */
   private drawKing(ruler: RulerId, pose: ReturnType<typeof kingPose>['pose'], p: number, still: boolean): void {
-    const ms = pose === 'cast' ? p * CAST_MS : pose === 'rise' ? p * RISE_MS : this.t;
-    const f = sheetFrame(pose, this.facing, ms, still);
+    if (pose !== this.pose) {
+      this.pose = pose;
+      this.poseAt = this.t;
+    }
+    const ms = pose === 'cast' ? p * CAST_MS : pose === 'rise' ? p * RISE_MS : pose === 'idle' ? this.t : this.t - this.poseAt;
+    // (the painted sheets' own frame counts, once loaded: a fuller sheet plays all its frames, and its mirrored twin view)
+    const counts = (sheet: KingSheet): number | undefined => {
+      const fr = paintedFrames(ruler, sheet);
+      return fr ? fr.length : undefined;
+    };
+    const f = sheetFrame(pose, this.facing, ms, still, counts);
     const painted = paintedFrames(ruler, f.sheet);
     if (painted) {
-      const key = `p:${f.sheet}:${f.frame}`;
+      // (the moments are painted facing up and to the right: turned to the west, they are mirrored; a fuller idle's twin view too)
+      const flip = f.flip;
+      const key = `p:${f.sheet}:${f.frame}:${flip}`;
       if (key !== this.shown) {
         this.shown = key;
         this.king.texture = painted[Math.min(painted.length - 1, f.frame)];
-        this.king.width = this.king.height = KING_FIELD_H;
+        const k = KING_FIELD_H / Math.max(1, this.king.texture.height);
+        this.king.scale.set(k * (flip ? -1 : 1), k);
         this.king.rotation = 0;
       }
+      // (its feet on the disc's top face, carried by its bob; the body swaying a little on it, the feet still: LIVELY)
+      const sw = swayAt(this.t, still);
+      this.king.skew.x = sw.skew;
+      this.king.position.set(this.px + sw.dx, this.discTop + FEET_UP * KING_FIELD_H);
       return;
     }
     const s = standIn(pose, this.facing, p, this.t, still);
@@ -148,11 +203,12 @@ export class KingField {
       this.king.texture = rulerTextures(ruler, s.action)[s.col];
     }
     // (mirrored to face west; the breath and a pose's lean drawn each frame)
+    this.king.skew.x = 0;
     this.king.scale.set(1);
     const k = KING_FIELD_H / Math.max(1, this.king.texture.height);
     this.king.scale.set(k * (s.flip ? -1 : 1), k * s.scaleY);
     this.king.rotation = s.tilt * (s.flip ? -1 : 1);
-    this.king.y = this.ky + 6 + s.drop * KING_FIELD_H;
+    this.king.position.set(this.px, this.discTop + 6 + s.drop * KING_FIELD_H);
   }
 
   /** A cast's light: gathered in the raised hand, then a streak to the spell's target as it is released. */
@@ -160,8 +216,8 @@ export class KingField {
     const g = this.glow.clear();
     if (pose !== 'cast' || !this.cast || still) return;
     const west = this.facing[1] === 'w';
-    const hx = this.kx + (west ? -22 : 22);
-    const hy = this.ky - KING_FIELD_H * 0.72;
+    const hx = this.px + (west ? -22 : 22);
+    const hy = this.discTop - KING_FIELD_H * 0.72;
     if (p < RELEASE_AT) {
       const k = p / RELEASE_AT;
       g.circle(hx, hy, 4 + 8 * k).fill({ color: colour, alpha: 0.35 + 0.4 * k });
@@ -185,8 +241,8 @@ export class KingField {
     if (pose === 'rise' && this.rise) for (const id of this.rise.ids) ends.push({ id, p: still ? 1 : Math.min(1, p / 0.35), a: 1 - Math.max(0, (p - 0.6) / 0.4) });
     else if (pose === 'revive') for (const r of beats) ends.push({ id: r.id, p: still ? 1 : r.p, a: 1 });
     if (!ends.length) return;
-    const hx = this.kx + (this.facing[1] === 'w' ? -16 : 16);
-    const hy = this.ky - KING_FIELD_H * 0.95;
+    const hx = this.px + (this.facing[1] === 'w' ? -16 : 16);
+    const hy = this.discTop - KING_FIELD_H * 0.95;
     // (the raised hand's light)
     g.circle(hx, hy, 7).fill({ color: colour, alpha: 0.5 }).circle(hx, hy, 3).fill({ color: 0xffffff, alpha: 0.9 });
     for (const e of ends) {
@@ -217,84 +273,102 @@ export class KingField {
     }
   }
 
-  /** Lay the dais, the standards and the king at the near edge of this board (called again when the board or the ruler changes). */
+  /** Lay the disc and the king at the near edge of this board (called again when the board or the ruler changes). A new board laid just
+   *  after the disc was on show (the march's hand-over) picks its glide up from where it was on the screen, so it drifts to its new spot. */
   private lay(b: Battle, ruler: RulerId): void {
     this.board = b.board;
+    if (this.ruler !== ruler) {
+      this.clearTrail();
+      this.paintAura(hex(DISC.aura?.[ruler] ?? '#3f9eff'));
+    }
     this.ruler = ruler;
     this.shown = '';
     this.cast = null;
     this.rise = null;
     this.stoodAt = null;
     const { u, v } = kingSpot(b.board.w, b.board.d);
-    // (the dais stands at the height of the last row's ground in the middle, so it sits on a hill's edge as it would on the plain)
+    // (over the height of the last row's ground in the middle, so it hovers over a hill's edge as it would over the plain)
     const h = tileAt(b.board, Math.round(u), b.board.d - 1)?.h ?? 0;
     const [x, y] = at(u, v, h);
     this.root.zIndex = depth(u, v) + 8;
     this.kx = x;
     this.ky = y;
-    this.flags[0].position.set(x - TW * 0.75 * 0.8, y + 2);
-    this.flags[1].position.set(x + TW * 0.75 * 0.8, y + 2);
-    this.king.position.set(x, y + 6);
-    this.ground(b);
+    const was = this.seen && this.t - this.seen.at < 1500 && this.root.parent ? this.root.parent.toLocal(this.seen) : null;
+    this.px = was ? was.x : x;
+    this.py = was ? was.y : y;
   }
 
-  /** The dais in the battlefield's own ground (COMBAT-KING): its top the land's plain ground from its floor sheet, graded to the land's
-   *  colour as the board's own tiles are, its two near faces that ground shaded; flat colours until the sheet has loaded. */
-  private ground(b: Battle): void {
-    const x = this.kx;
-    const y = this.ky;
-    const hw = TW * 0.75, hh = TH * 0.75, lift = 10;
-    const g = kingGround(b.board.area);
-    const art = floorArt(g.hold);
-    if (!art) void loadFloorArt(g.hold);
-    const tex = art && g.slot >= 0 ? (g.tint !== undefined ? gradedGround(g.hold, g.slot, g.tint) : null) : null;
-    this.grounded = !!art;
-    // (the land's ground: its colour, or the sheet's own texture's middle when it has no tint)
-    const base = g.tint ?? 0x6d6150;
-    const shade = (c: number, k: number) => (Math.round(((c >> 16) & 255) * k) << 16) | (Math.round(((c >> 8) & 255) * k) << 8) | Math.round((c & 255) * k);
-    this.daisSides.clear()
-      .poly([x - hw, y, x, y + hh, x, y + hh + lift, x - hw, y + lift]).fill({ color: shade(base, 0.55) })
-      .poly([x, y + hh, x + hw, y, x + hw, y + lift, x, y + hh + lift]).fill({ color: shade(base, 0.4) });
-    const c = document.createElement('canvas');
-    c.width = Math.round(hw * 2);
-    c.height = Math.round(hh * 2);
-    const ctx = c.getContext('2d')!;
-    ctx.beginPath();
-    ctx.moveTo(hw, 0);
-    ctx.lineTo(hw * 2, hh);
-    ctx.lineTo(hw, hh * 2);
-    ctx.lineTo(0, hh);
-    ctx.closePath();
-    ctx.clip();
-    if (art && g.slot >= 0) {
-      // (a square of the ground texture laid on the diamond, as the board lays each tile's quarter of the sheet)
-      const S = 96;
-      ctx.setTransform(hw / S, hh / S, -hw / S, hh / S, hw, 0);
-      if (tex) ctx.drawImage(tex, 0, 0, S, S, 0, 0, S, S);
-      else ctx.drawImage(art.ground, (g.slot % 4) * 256, Math.floor(g.slot / 4) * 256, S, S, 0, 0, S, S);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-    } else {
-      ctx.fillStyle = `#${base.toString(16).padStart(6, '0')}`;
-      ctx.fillRect(0, 0, c.width, c.height);
+  /** The disc's top face, where the king's feet stand (world px): `HOVER` over the ground, bobbing. */
+  private discTop = 0;
+
+  /** The aura's pool of light in the disc's own glow (blue, or the ruler's colour: `discs.json` `aura`), drawn once a ruler. */
+  private paintAura(colour: number): void {
+    const lighter = (c: number) => (Math.min(255, ((c >> 16) & 255) + 45) << 16) | (Math.min(255, ((c >> 8) & 255) + 45) << 8) | Math.min(255, (c & 255) + 45);
+    this.aura.clear().ellipse(0, 0, DISC_W * 0.66, DISC_W * 0.28).fill({ color: colour, alpha: 0.16 }).ellipse(0, -1, DISC_W * 0.54, DISC_W * 0.21).fill({ color: lighter(colour), alpha: 0.22 });
+  }
+
+  /** KING-DISC: the disc, its shadow, its breathing aura and its trail, glided to its spot or after the marching party. */
+  private drawDisc(ruler: RulerId, dt: number, pose: string, still: boolean, party: { x: number; y: number } | null): void {
+    const to = party ? followSpot(party) : { x: this.kx, y: this.ky };
+    const g = glide({ x: this.px, y: this.py }, to, dt, still);
+    this.px = g.x;
+    this.py = g.y;
+    // (following the march, it stands over the party's rear, drawn over the road and the marchers behind it)
+    if (party) this.root.zIndex = 1e6;
+    this.discTop = this.py - HOVER + bobAt(this.t, still);
+    const frames = discFrames(ruler);
+    if (frames) {
+      this.disc.texture = frames[discFrame(this.t, frames.length, still)];
+      this.disc.visible = true;
+    } else this.disc.visible = false;
+    this.disc.position.set(this.px, this.discTop);
+    // (its shadow on the ground under it, smaller and fainter as it bobs up)
+    const lift = this.py - this.discTop;
+    this.shadow.position.set(this.px, this.py + 2);
+    this.shadow.scale.set(1 - lift * 0.006);
+    this.shadow.alpha = 0.3 - lift * 0.004;
+    // (the aura: a breathing pool of blue light round the disc, brighter as the king casts or raises the fallen)
+    this.aura.position.set(this.px, this.discTop + 3);
+    this.aura.alpha = auraAt(this.t, pose, still);
+    // (the trail: a speck shed now and then while it moves, each playing its life and gone)
+    const tf = trailFrames(ruler);
+    if (tf && sheds(g.speed, this.t - this.lastShed, this.specks.length, still)) {
+      this.lastShed = this.t;
+      const sp = new Sprite(tf[0]);
+      sp.anchor.set(0.5);
+      sp.scale.set(2.2);
+      sp.position.set(this.px + (Math.random() - 0.5) * DISC_W * 0.6, this.discTop + 6 + Math.random() * 6);
+      this.trail.addChild(sp);
+      this.specks.push({ s: sp, at: this.t });
     }
-    // (a faint rim, so the dais reads as a step and not a hole in the board)
-    ctx.strokeStyle = 'rgba(255,240,200,0.35)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    const old = this.daisTop.texture;
-    this.daisTop.texture = Texture.from(c);
-    if (old && old !== Texture.EMPTY) old.destroy(true);
-    this.daisTop.position.set(x, y);
+    this.specks = this.specks.filter((k) => {
+      const age = (this.t - k.at) / TRAIL_MS;
+      if (age >= 1 || !tf) {
+        k.s.destroy();
+        return false;
+      }
+      k.s.texture = tf[Math.min(tf.length - 1, Math.floor(age * tf.length))];
+      return true;
+    });
+    const gp = this.root.parent ? this.root.parent.toGlobal({ x: this.px, y: this.py }) : null;
+    if (gp) this.seen = { x: gp.x, y: gp.y, at: this.t };
+  }
+
+  private clearTrail(): void {
+    for (const k of this.specks) k.s.destroy();
+    this.specks = [];
   }
 
   /** Where the king's feet stand on the board's stage (for the camera's shot of a lost wave). */
   feet(): { x: number; y: number } {
-    return { x: this.kx, y: this.ky };
+    return { x: this.px, y: this.discTop };
   }
 
   /** A new board, or the page's camp: laid afresh when next shown. */
   reset(): void {
     this.board = null;
+    this.seen = null;
+    this.clearTrail();
     this.cast = null;
     this.rise = null;
     this.stoodAt = null;

@@ -26,16 +26,17 @@ export interface FieldState {
   stand: boolean;
   /** The camp is over the board. */
   home: boolean;
-  /** The march between two waves is walking (the board is changing under it). */
+  /** The march between two waves is walking (KING-DISC: the king's disc glides after the party through it). */
   marching: boolean;
   /** Settings' switch (on unless turned off). */
   on: boolean;
 }
 
 /** Whether the king stands behind the rows: through the deploy and the fight of an ordinary battle (and its end: a win, or a loss, where
- *  the king kneels under the card, COMBAT-KING), not in a duel, the Last Stand or the march. */
+ *  the king kneels under the card, COMBAT-KING), and through the march between waves, its disc following the party (KING-DISC, the
+ *  owner's ask); not in a duel, the Last Stand or the camp. */
 export function kingShown(s: FieldState): boolean {
-  return s.on && !s.duel && !s.stand && !s.home && !s.marching && (s.phase === 'deploy' || s.phase === 'fight' || s.phase === 'won' || s.phase === 'lost');
+  return s.on && !s.duel && !s.stand && !s.home && (s.marching || s.phase === 'deploy' || s.phase === 'fight' || s.phase === 'won' || s.phase === 'lost');
 }
 
 /** The pose a tick's events ask for: the Decree's command, else a spell's cast, else none. */
