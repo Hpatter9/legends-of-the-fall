@@ -7,7 +7,7 @@
 import { Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
 import { RUNE_ATLAS, RUNE_CELL, RUNE_COLS, runeRow } from './runeArt';
 import { loadImage } from './loadImage';
-import { feetColour, orbitStones, spinFrame } from '../runeFloatRules';
+import { feetColour, glideSlots, orbitStones, spinFrame } from '../runeFloatRules';
 import { RUNE_KINDS, type Rune } from '../sim/runes';
 import { keepReady } from './texReady';
 
@@ -55,6 +55,10 @@ export interface Wearer {
 export class RuneOrbit {
   private rings = new Map<number, Ring>();
   private held: number | null = null;
+  /** RUNE-FLOAT 2: each hero's runes' places on its orbit (radians, by rune id), kept as its ring is made again, so when one is added or
+   *  taken off the rest glide to their new even spacing; and when the orbits were last laid (the page's clock). */
+  private slots = new Map<number, Map<number, number>>();
+  private lastMs = -1;
 
   /** A worn rune held by the finger: its stones are hidden while it is (null shows them again). */
   hold(id: number | null): void {
@@ -69,11 +73,15 @@ export class RuneOrbit {
       return;
     }
     const live = new Set<number>();
+    const dt = this.lastMs < 0 ? 0 : Math.min(250, ms - this.lastMs);
+    this.lastMs = ms;
     for (const w of wearers) {
       if (!w.worn.length) continue;
       live.add(w.id);
       const ring = this.ringOf(w);
-      const list = orbitStones(w.worn.map((r) => r.lv), ms, still);
+      const slots = glideSlots(this.slots.get(w.id) ?? new Map(), w.worn.map((r) => r.id), dt, still);
+      this.slots.set(w.id, slots);
+      const list = orbitStones(w.worn.map((r) => r.lv), ms, still, w.worn.map((r) => slots.get(r.id) ?? 0));
       // (the stones of one rune are made in its order, so the list's `rune` index finds them)
       const byRune = w.worn.map((_, i) => ring.stones.filter((s) => s.rune === w.worn[i]));
       const used = w.worn.map(() => 0);
@@ -99,6 +107,7 @@ export class RuneOrbit {
       ring.feet.alpha = still ? 0.8 : 0.66 + 0.18 * Math.sin(ms / 700);
     }
     for (const [id, ring] of this.rings) if (!live.has(id) || ring.host.destroyed) this.drop(id);
+    for (const id of [...this.slots.keys()]) if (!live.has(id)) this.slots.delete(id);
   }
 
   /** The worn rune whose stone is under a point (client px), the nearest; undefined when none. */

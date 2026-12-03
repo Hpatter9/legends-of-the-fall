@@ -31,9 +31,9 @@ export const SPIN_MS = 110;
 export const CLUSTER_TURN_MS = 7000;
 
 /** The spin's frame at `ms`, offset by `phase` frames; reduced motion holds the face-on frame. */
-export function spinFrame(ms: number, phase: number, still: boolean, frames = SPIN_FRAMES): number {
+export function spinFrame(ms: number, phase: number, still: boolean, frames = SPIN_FRAMES, msPer = SPIN_MS): number {
   if (still) return 0;
-  return (((Math.floor(ms / SPIN_MS) + phase) % frames) + frames) % frames;
+  return (((Math.floor(ms / msPer) + phase) % frames) + frames) % frames;
 }
 
 /** One stone of a rune: its offset from the rune's middle (as a share of the rune's size: x across, y down), its size (a share of the
@@ -136,6 +136,16 @@ export function popAt(ms: number, still: boolean): { dy: number; s: number; a: n
   return { dy: -24 - RISE_PX * (r * r * (3 - 2 * r)), s: 1 - 0.2 * r, a: 1 - r };
 }
 
+/** RUNE-FLOAT 2: a dropped rune stays where it fell in the world until the next deploy calls it up to the row: out of the body with its
+ *  swell, then hanging over the foe's tile, bobbing gently, for as long as it waits (it never rises and fades on its own any more).
+ *  Reduced motion: it fades in and hangs still. */
+export function dropHangAt(ms: number, still: boolean): { dy: number; s: number; a: number } {
+  if (ms < 0) return { dy: 0, s: 0, a: 0 };
+  if (still) return { dy: -24, s: 1, a: Math.min(1, ms / POP_FADE_MS) };
+  if (ms < POP_MS) return popAt(ms, false);
+  return { dy: -24 - Math.sin(((ms - POP_MS) / HANG_MS) * Math.PI * 2) * 3, s: 1, a: 1 };
+}
+
 /** The new runes a wave's settle put in the bag (the ids not there before it), the source foe's place their show starts from. */
 export const droppedRunes = (before: ReadonlySet<number>, bag: readonly Rune[]): Rune[] => bag.filter((r) => !before.has(r.id));
 
@@ -175,14 +185,36 @@ export interface OrbitStone {
 
 /** The stones of a hero's worn runes (their levels, in the sockets' order) at `ms`: each rune its level's stones in a train, the runes
  *  spread evenly round the ring, the whole turning slowly. Reduced motion holds them where they are at the start. */
-export function orbitStones(levels: readonly number[], ms: number, still: boolean): OrbitStone[] {
+/** RUNE-FLOAT 2: the runes a hero wears spaced evenly round its orbit, 360/n degrees apart (radians, the first at 0). */
+export const evenSlots = (n: number): number[] => Array.from({ length: n }, (_, i) => (i / Math.max(1, n)) * Math.PI * 2);
+/** How quickly the others glide to their new spacing when a rune is added or taken off (ms to cover about 95% of the way). */
+export const SLOT_GLIDE_MS = 500;
+/** The orbit's places, eased: each worn rune (by id, in its order) from where it was (`prev`) towards its even place, by the shorter way
+ *  round, over `SLOT_GLIDE_MS`; a rune new to the orbit starts at its own place; reduced motion goes straight there. */
+export function glideSlots(prev: ReadonlyMap<number, number>, ids: readonly number[], dt: number, still: boolean): Map<number, number> {
+  const target = evenSlots(ids.length);
+  const k = still ? 1 : 1 - Math.exp((-3 * Math.max(0, dt)) / SLOT_GLIDE_MS);
+  const out = new Map<number, number>();
+  ids.forEach((id, i) => {
+    const was = prev.get(id);
+    if (was === undefined) return void out.set(id, target[i]);
+    const tau = Math.PI * 2;
+    // (the shorter way round)
+    const d = ((((target[i] - was) % tau) + tau * 1.5) % tau) - Math.PI;
+    const now = Math.abs(d) < 1e-4 ? target[i] : was + d * k;
+    out.set(id, ((now % tau) + tau) % tau);
+  });
+  return out;
+}
+
+export function orbitStones(levels: readonly number[], ms: number, still: boolean, slots?: readonly number[]): OrbitStone[] {
   const n = levels.length;
   const turn = still ? 0 : (ms / ORBIT_MS) * Math.PI * 2;
   const out: OrbitStone[] = [];
   levels.forEach((lv, i) => {
     const k = Math.max(1, Math.min(5, Math.floor(lv)));
     for (let j = 0; j < k; j++) {
-      const ang = turn + (i / n) * Math.PI * 2 + (j - (k - 1) / 2) * ORBIT_TRAIN;
+      const ang = turn + (slots?.[i] ?? (i / n) * Math.PI * 2) + (j - (k - 1) / 2) * ORBIT_TRAIN;
       const depth = Math.sin(ang);
       out.push({ rune: i, x: Math.cos(ang) * ORBIT_RX, y: -ORBIT_UP + depth * ORBIT_RY, s: ORBIT_STONE * STONE_SIZE[k] * (0.88 + 0.12 * depth), a: 0.82 + 0.18 * Math.max(0, depth), front: depth >= 0, phase: (i * 7 + j * 5) % SPIN_FRAMES });
     }
@@ -250,3 +282,73 @@ export function runeMergePreview(onto: Pick<Rune, 'kind' | 'lv'>): string {
 
 /** Auto merge's count: the heroes' pairs and the runes' twins (both merged by its one tap). */
 export const autoMergeCount = (heroPairs: number, runeMerges: number): number => heroPairs + runeMerges;
+
+// ---- RUNE-FLOAT 2: the row over the board ----
+// (the owner: the runes float outside the bottom menu, in a row hovering over the board's foot with no box behind them, and feel alive: a
+// slow float, a slow turn, flames flickering round each in its colour, and now and then a drop of flame falling from the stone)
+
+/** The row's stones turn slowly: their own sheet (`stones.webp`, rendered without flames) of `HOVER_SPIN_FRAMES` frames, one turn in about
+ *  eight seconds. */
+export const HOVER_SPIN_FRAMES = 56;
+export const HOVER_SPIN_MS = 143;
+/** The flames round each rune: their own looping sheet (`flames.webp`), a frame every `FLAME_MS`. */
+export const FLAME_FRAMES = 16;
+export const FLAME_MS = 70;
+
+/** A small number from a rune's id and a salt, 0 to 1: each rune its own pace and phase. */
+const hash01 = (id: number, salt: number): number => {
+  const x = Math.sin(id * 12.9898 + salt * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+/** The float: each rune bobs gently up and down (px, up is negative) at its own pace (2.6 to 3.9 s) and phase, so they are never in step;
+ *  reduced motion holds it still. */
+export const BOB_PX = 3;
+export function bobOf(ms: number, id: number, still: boolean): number {
+  if (still) return 0;
+  const period = 2600 + hash01(id, 1) * 1300;
+  return -BOB_PX * Math.sin((ms / period) * Math.PI * 2 + hash01(id, 2) * Math.PI * 2);
+}
+
+/** The flame's frame at `ms`, each rune's own phase, and its frames changing at its own moments (so the row's runes never all change on one
+ *  frame of the page); reduced motion holds one. */
+export const flameFrame = (ms: number, id: number, still: boolean): number => (still ? 3 : (Math.floor((ms + hash01(id, 8) * FLAME_MS) / FLAME_MS) + Math.floor(hash01(id, 3) * FLAME_FRAMES)) % FLAME_FRAMES);
+
+/** The flame's flicker: its size and brightness wavering a little, on two quick beats that never meet and each rune's own; reduced motion a
+ *  still, soft flame. */
+export function flickerOf(ms: number, id: number, still: boolean): { scale: number; alpha: number } {
+  if (still) return { scale: 1, alpha: 0.8 };
+  const p = hash01(id, 4) * 10;
+  const w = Math.sin(ms / 83 + p) * 0.5 + Math.sin(ms / 131 + p * 1.7) * 0.35 + Math.sin(ms / 47 + p * 2.3) * 0.15;
+  return { scale: 1 + 0.06 * w, alpha: 0.82 + 0.14 * w };
+}
+
+/** A drop of flame falling from a stone: its place under the rune's middle (px), its length (stretched as it falls) and how bright. */
+export interface Drip {
+  x: number;
+  y: number;
+  len: number;
+  a: number;
+}
+/** Each rune lets a drop fall every 1.8 to 2.8 s (its own), each living `DRIP_MS`: never more than `DRIP_MAX` at once. */
+export const DRIP_MS = 1100;
+export const DRIP_MAX = 2;
+export const DRIP_FALL = 34;
+/** The drops of a rune at `ms` (none for reduced motion): a few at most, each falling from under the stone, quickening, stretching and
+ *  fading out over the board below. */
+export function dripsOf(ms: number, id: number, still: boolean): Drip[] {
+  if (still) return [];
+  const every = 1800 + hash01(id, 5) * 1000;
+  const start = hash01(id, 6) * every;
+  const out: Drip[] = [];
+  const k1 = Math.floor((ms - start) / every);
+  for (let k = k1; k > k1 - DRIP_MAX && out.length < DRIP_MAX; k--) {
+    const t = (ms - start - k * every) / DRIP_MS;
+    if (t < 0 || t >= 1) continue;
+    const x = (hash01(id * 31 + k, 7) - 0.5) * 16;
+    const f = t * t;
+    out.push({ x, y: 10 + DRIP_FALL * f, len: 3 + 9 * t, a: Math.min(1, t * 8) * (1 - t) ** 1.3 });
+  }
+  return out;
+}
+

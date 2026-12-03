@@ -9,11 +9,14 @@
 import { dropRune, mergeAll, runeName, runeTargets, runeText, whereRune, RUNE_FLOURISH, RUNE_NAMES, SOCKETS, type Rune, type RuneState } from './sim/runes';
 import { heroName } from './sim/heroNames';
 import {
-  ARRIVE_MS, BAND_H, arrivals, arrivePoint, bandSlots, popAt, popLength, clusterStones, clusterTurn, dropOf, runeMergePreview, socketKinds, spinFrame, RUNE_FLAME,
+  ARRIVE_MS, BAND_H, arrivals, arrivePoint, bandSlots, dropHangAt, clusterStones, clusterTurn, dropOf, runeMergePreview, socketKinds, spinFrame, RUNE_FLAME,
   type DropAt,
 } from './runeFloatRules';
 import { HOLD_LIFT, SNAP_PAD, snapTarget, type DropBody } from './mergeDropRules';
 import { RUNE_ATLAS, RUNE_COLS, RUNE_ROWS, runeRow } from './render/runeArt';
+import { bobOf, dripsOf, flameFrame, flickerOf, FLAME_FRAMES, HOVER_SPIN_FRAMES, HOVER_SPIN_MS, DRIP_FALL } from './runeFloatRules';
+import stonesUrl from './art/fx/rune/stones.webp';
+import flamesUrl from './art/fx/rune/flames.webp';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { runeStone } from './runeTray';
 import { twinNote } from './oneEachNote';
@@ -47,9 +50,14 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 /** A rest this long (ms) on a rune opens its card. */
 const HOLD_MS = 450;
-/** The band's stones are drawn at most this often (ms): a turn of the clusters and the spin's next frame. */
-const DRAW_MS = 33;
-const reduced = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** A dropped rune never hangs longer than this (ms) waiting to be called up: a belt for a run that ends under it. */
+const DROP_WAIT_MS = 120000;
+/** The band's stones are drawn at most this often (ms): a turn of the clusters, the spin's next frame, the float and the flames' flicker
+ *  (RUNE-FLOAT 2: 20 a second, the row's motion being slow and calm). */
+const DRAW_MS = 50;
+const motionQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+/** Reduced motion asked for (the query asked once and kept: the row is drawn 30 times a second). */
+const reduced = (): boolean => !!motionQuery?.matches;
 
 /** One rune's cluster on the page: its element, the stones in it, and its kind and level. */
 interface Cluster {
@@ -59,24 +67,52 @@ interface Cluster {
   kind: Rune['kind'];
   lv: number;
   size: number;
+  /** RUNE-FLOAT 2: its flames, flickering round it in its colour (`flames.webp`). */
+  flame: HTMLElement;
+  /** Its middle in the band (px), as it was laid: the drips fall from there (kept, so a frame reads nothing back from the page). */
+  cx: number;
+  cy: number;
   /** An arrival in flight: from where (client px) and when it set off. */
   arrive?: { x: number; y: number; at: number };
 }
 
-/** Lay a cluster's stones for the time `ms`: each a cell of its kind's strip at its spin frame, placed on the cluster's ring. */
-function drawStones(stones: readonly HTMLElement[], kind: Rune['kind'], lv: number, size: number, ms: number, still: boolean, seed: number): void {
+/** RUNE-FLOAT 2: a style written only when it changes (the row is drawn 30 times a second, and most of a frame's values are the last's). */
+const put = (e: HTMLElement, k: string, v: string): void => {
+  const c = ((e as HTMLElement & { _rf?: Record<string, string> })._rf ??= {});
+  if (c[k] === v) return;
+  c[k] = v;
+  e.style.setProperty(k, v);
+};
+
+/** A sheet of turning stones: the atlas (each stone in its ghost flames, a quick turn) for a held rune, a drop's show and the board's orbits;
+ *  RUNE-FLOAT 2's own for the row over the board (the stone alone, turning slowly, its flames laid round it by the row). */
+interface StoneSheet {
+  url: string;
+  cols: number;
+  frames: number;
+  msPer: number;
+}
+const ATLAS_SHEET: StoneSheet = { url: RUNE_ATLAS, cols: RUNE_COLS, frames: RUNE_COLS, msPer: 110 };
+const HOVER_SHEET: StoneSheet = { url: stonesUrl, cols: HOVER_SPIN_FRAMES, frames: HOVER_SPIN_FRAMES, msPer: HOVER_SPIN_MS };
+
+/** Lay a cluster's stones for the time `ms`: each a cell of its kind's strip at its spin frame, placed on the cluster's ring (raised `dy` px,
+ *  the row's float). */
+function drawStones(stones: readonly HTMLElement[], kind: Rune['kind'], lv: number, size: number, ms: number, still: boolean, seed: number, sheet: StoneSheet = ATLAS_SHEET, dy = 0): void {
   const list = clusterStones(lv, clusterTurn(ms + seed * 977, still));
   list.forEach((s, i) => {
     const e = stones[i];
     if (!e) return;
     const px = size * s.s;
-    const frame = spinFrame(ms, s.phase + seed, still);
-    e.style.width = e.style.height = `${px}px`;
-    e.style.backgroundSize = `${px * RUNE_COLS}px ${px * RUNE_ROWS}px`;
-    e.style.backgroundPosition = `${-frame * px}px ${-runeRow(kind) * px}px`;
-    e.style.transform = `translate(${(s.x * size - px / 2).toFixed(1)}px, ${(s.y * size - px / 2).toFixed(1)}px)`;
-    e.style.opacity = String(s.a);
-    e.style.zIndex = String(i);
+    // (each stone's frames change at its own moments, so a cluster's never all change on one frame of the page)
+    const frame = spinFrame(ms + ((seed * 53 + i * 37) % sheet.msPer), s.phase * Math.round(sheet.frames / 16) + seed, still, sheet.frames, sheet.msPer);
+    const w = `${px.toFixed(1)}px`;
+    put(e, 'width', w);
+    put(e, 'height', w);
+    put(e, 'background-size', `${(px * sheet.cols).toFixed(1)}px ${(px * RUNE_ROWS).toFixed(1)}px`);
+    put(e, 'background-position', `${(-frame * px).toFixed(1)}px ${(-runeRow(kind) * px).toFixed(1)}px`);
+    put(e, 'transform', `translate(${(s.x * size - px / 2).toFixed(1)}px, ${(s.y * size - px / 2 + dy).toFixed(1)}px)`);
+    put(e, 'opacity', s.a.toFixed(2));
+    put(e, 'z-index', String(i));
   });
 }
 
@@ -99,11 +135,14 @@ export class RuneFloat {
     window.addEventListener('pointercancel', () => this.cancel());
   }
 
-  /** RUNE-FLOAT, the drop's show: rune `r` pops out of a fallen foe's body at (`x`, `y`, client px), hangs there glowing in its colour,
-   *  floats up and fades. Looks only, on its own clock and never waited on (FREEZE-FIX): the wave's end goes on under it, and it takes
-   *  itself away. Several drops at once stand side by side. */
-  pop(r: Rune, x: number, y: number, i = 0, of = 1): void {
+  /** RUNE-FLOAT, the drop's show: rune `r` pops out of a fallen foe's body at (`x`, `y`, client px) and hangs there glowing in its colour.
+   *  RUNE-FLOAT 2: it stays put in the world, not on the screen: `anchor` says where the foe's tile is on the screen now (null once that
+   *  board is gone: it then holds its last place), so it pans and zooms with the board; and it waits there until the next deploy calls it up
+   *  to the row (`layOut`: its rise starts from where it hangs then). Looks only, on its own clock and never waited on (FREEZE-FIX): the
+   *  wave's end goes on under it. Several drops at once stand side by side. */
+  pop(r: Rune, x: number, y: number, i = 0, of = 1, anchor?: () => { x: number; y: number } | null): void {
     const still = reduced();
+    this.pops.get(r.id)?.el.remove();
     const e = el('div', 'rfPop');
     e.style.setProperty('--flame', RUNE_FLAME[r.kind]);
     const box = el('div', 'rfGhostStones');
@@ -111,25 +150,37 @@ export class RuneFloat {
     for (const st of stones) st.style.backgroundImage = `url(${RUNE_ATLAS})`;
     box.append(...stones);
     e.append(box);
-    const px = x + (i - (of - 1) / 2) * 52;
-    e.style.transform = `translate(${px}px, ${y}px)`;
+    const side = (i - (of - 1) / 2) * 52;
+    const p0 = { x: x + side, y };
+    e.style.transform = `translate(${p0.x}px, ${p0.y}px)`;
     document.body.append(e);
+    const held = { el: e, at: { ...p0 } };
+    this.pops.set(r.id, held);
     const t0 = performance.now();
-    const end = popLength(still);
     const step = (t: number) => {
+      if (!e.isConnected || this.pops.get(r.id) !== held) return;
       const ms = t - t0;
-      if (ms >= end || !e.isConnected) return e.remove();
-      const p = popAt(ms, still);
-      e.style.transform = `translate(${px}px, ${(y + p.dy).toFixed(1)}px) scale(${p.s.toFixed(3)})`;
+      // (where the foe's tile is now, the board panned or zoomed since)
+      const a = anchor?.();
+      if (a) held.at = { x: a.x + side, y: a.y };
+      const p = dropHangAt(ms, still);
+      e.style.transform = `translate(${held.at.x.toFixed(1)}px, ${(held.at.y + p.dy).toFixed(1)}px) scale(${p.s.toFixed(3)})`;
       e.style.opacity = p.a.toFixed(3);
       drawStones(stones, r.kind, r.lv, 44, t, still, r.id);
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
-    // (a belt: gone however the page's frames go, a hidden tab included)
-    setTimeout(() => e.remove(), end + 500);
+    // (a belt: never left hanging however the run goes)
+    setTimeout(() => {
+      if (this.pops.get(r.id) === held) this.pops.delete(r.id);
+      e.remove();
+    }, DROP_WAIT_MS);
     play('runeSet');
   }
+
+  /** RUNE-FLOAT 2: the dropped runes hanging where they fell, waiting to be called up to the row: their element and where they hang now (the
+   *  dy of the hang left out: where the rise starts). */
+  private pops = new Map<number, { el: HTMLElement; at: { x: number; y: number } }>();
 
   /** Whether a rune is held now (the page leaves the board's own drag alone). */
   get busy(): boolean {
@@ -148,6 +199,12 @@ export class RuneFloat {
       this.clear();
       return;
     }
+    // (RUNE-FLOAT 2: hidden, in a fight or on the march, the row is not laid: a rune the wave dropped is new to it when the next deploy shows
+    // it, and is called up then, from where it hangs)
+    if (!shown) {
+      this.key = '';
+      return;
+    }
     const key = `${JSON.stringify(s.bag)}|${shown}|${Math.round(this.band.clientWidth)}`;
     if (!force && key === this.key) return this.loop();
     this.key = key;
@@ -162,6 +219,7 @@ export class RuneFloat {
     const width = this.band.clientWidth || 200;
     const { x, y, size, rows } = bandSlots(s.bag.length, width);
     this.band.style.height = `${Math.max(1, rows) * BAND_H}px`;
+    this.bandBox = { w: width, h: Math.max(1, rows) * BAND_H };
     const keep = new Set(s.bag.map((r) => r.id));
     for (const [id, c] of this.clusters) if (!keep.has(id) || c.lv !== s.bag.find((r) => r.id === id)?.lv || c.kind !== s.bag.find((r) => r.id === id)?.kind) {
       c.el.remove();
@@ -180,19 +238,30 @@ export class RuneFloat {
         e.style.setProperty('--flame', RUNE_FLAME[r.kind]);
         e.setAttribute('aria-label', `${runeName(r)}: ${runeText(r)}`);
         const stones = Array.from({ length: r.lv }, () => el('i', 'rfStone'));
-        for (const st of stones) st.style.backgroundImage = `url(${RUNE_ATLAS})`;
-        e.append(...stones);
+        for (const st of stones) st.style.backgroundImage = `url(${stonesUrl})`;
+        const flame = el('i', 'rfFlame');
+        flame.style.backgroundImage = `url(${flamesUrl})`;
+        e.append(el('i', 'rfHalo'), flame, ...stones);
         e.addEventListener('pointerdown', (ev) => this.down(ev, r.id, false));
         e.addEventListener('contextmenu', (ev) => ev.preventDefault());
         this.band.append(e);
-        c = { id: r.id, el: e, stones, kind: r.kind, lv: r.lv, size };
+        c = { id: r.id, el: e, stones, kind: r.kind, lv: r.lv, size, flame, cx: 0, cy: 0 };
         this.clusters.set(r.id, c);
-        if (from && come.has(r.id)) c.arrive = { x: from.x, y: from.y, at: now + [...come].indexOf(r.id) * 180 };
+        // (reduced motion: a new rune is simply there, no flight; before RUNE-FLOAT 2 its flight waited on a draw that never came)
+        // (RUNE-FLOAT 2: a dropped rune hanging where it fell rises from there, where that tile is on the screen now)
+        const hung = this.pops.get(r.id);
+        if (hung) {
+          this.pops.delete(r.id);
+          hung.el.remove();
+          if (!reduced()) c.arrive = { x: hung.at.x, y: hung.at.y - 24, at: now };
+        } else if (from && come.has(r.id) && !reduced()) c.arrive = { x: from.x, y: from.y, at: now + [...come].indexOf(r.id) * 180 };
       }
       c.size = size;
       c.el.style.width = c.el.style.height = `${size}px`;
       c.el.style.left = `${x[i] - size / 2}px`;
       c.el.style.top = `${y[i] - size / 2}px`;
+      c.cx = x[i];
+      c.cy = y[i];
       c.el.classList.toggle('evolve', this.fresh.has(r.id));
     });
     this.fresh.clear();
@@ -201,19 +270,31 @@ export class RuneFloat {
   }
 
   private clear(): void {
+    for (const p of this.pops.values()) p.el.remove();
+    this.pops.clear();
     for (const c of this.clusters.values()) c.el.remove();
     this.clusters.clear();
     cancelAnimationFrame(this.raf);
     this.raf = 0;
   }
 
-  /** The band's own clock: the stones turn while it shows (never in a fight); reduced motion draws them once, still. */
+  /** RUNE-FLOAT 2: drawn in the game's own frames while the game draws (`Game.frame` calls this), so the row never adds a frame the screen's
+   *  cap does not allow (COOL-RUN: 30 on the saver) and never paints apart from the board; at most `DRAW_MS` apart. */
+  private driven = -1e9;
+  tick(t: number): void {
+    this.driven = t;
+    if ((this.band.hidden && !this.ghost) || t - this.lastDraw < DRAW_MS) return;
+    this.draw(t);
+  }
+
+  /** The band's own clock, only while the game's frames are not driving it: the stones turn while it shows (never in a fight); reduced
+   *  motion draws them once, still. */
   private loop(): void {
     if (this.raf || this.band.hidden) return;
     const step = (t: number) => {
       this.raf = 0;
       if (this.band.hidden && !this.ghost) return;
-      if (t - this.lastDraw >= DRAW_MS) this.draw(t);
+      if (t - this.lastDraw >= DRAW_MS && t - this.driven > 250) this.draw(t);
       const busy = !reduced() || this.ghost || [...this.clusters.values()].some((c) => c.arrive);
       if (busy) this.raf = requestAnimationFrame(step);
     };
@@ -223,15 +304,30 @@ export class RuneFloat {
   private draw(t: number, once = false): void {
     this.lastDraw = t;
     const still = reduced();
+    const drips: { x: number; y: number; len: number; a: number; colour: string }[] = [];
     for (const c of this.clusters.values()) {
-      drawStones(c.stones, c.kind, c.lv, c.size, t, still, c.id);
+      // (RUNE-FLOAT 2: each rune floats at its own pace, its stones turning slowly, its flames flickering round it, drops of flame falling)
+      const dy = bobOf(t, c.id, still);
+      drawStones(c.stones, c.kind, c.lv, c.size, t, still, c.id, HOVER_SHEET, dy);
+      const fl = flickerOf(t, c.id, still);
+      const fpx = c.size * 1.15;
+      const f = flameFrame(t, c.id, still);
+      put(c.flame, 'width', `${fpx.toFixed(1)}px`);
+      put(c.flame, 'height', `${fpx.toFixed(1)}px`);
+      put(c.flame, 'background-size', `${(fpx * FLAME_FRAMES).toFixed(1)}px ${(fpx * RUNE_ROWS).toFixed(1)}px`);
+      put(c.flame, 'background-position', `${(-f * fpx).toFixed(1)}px ${(-runeRow(c.kind) * fpx).toFixed(1)}px`);
+      put(c.flame, 'transform', `translate(${(-fpx / 2).toFixed(1)}px, ${(-fpx * 0.62 + dy).toFixed(1)}px) scale(${fl.scale.toFixed(2)})`);
+      put(c.flame, 'opacity', fl.alpha.toFixed(2));
+      if (!c.arrive) for (const d of dripsOf(t, c.id, still)) drips.push({ x: c.cx + d.x, y: c.cy + dy + d.y, len: d.len, a: d.a, colour: RUNE_FLAME[c.kind] });
       if (c.arrive) {
         const p = (t - c.arrive.at) / (still ? 1 : ARRIVE_MS);
         const box = c.el.getBoundingClientRect();
         const home = { x: box.left + box.width / 2 - (parseFloat(c.el.dataset.dx ?? '0') || 0), y: box.top + box.height / 2 - (parseFloat(c.el.dataset.dy ?? '0') || 0) };
         if (p >= 1) {
           c.arrive = undefined;
-          c.el.style.transform = '';
+          put(c.el, 'transform', '');
+          // (its flight's opacity let go, so the sheet's own rules hold again: a held rune dims)
+          c.el.style.opacity = '';
           c.el.dataset.dx = c.el.dataset.dy = '0';
           c.el.classList.remove('flying');
           c.el.classList.add('landed');
@@ -243,14 +339,58 @@ export class RuneFloat {
           c.el.dataset.dx = String(dx);
           c.el.dataset.dy = String(dy);
           c.el.classList.add('flying');
-          c.el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${q.s.toFixed(3)})`;
+          put(c.el, 'transform', `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${q.s.toFixed(3)})`);
           c.el.style.opacity = p < 0 ? '0' : '1';
         }
       }
     }
+    this.drawDrips(drips);
     const g = this.ghost;
     if (g) drawStones(g.stones, g.rune.kind, g.rune.lv, 46, t, still, g.rune.id);
     if (once) return;
+  }
+
+  /** RUNE-FLOAT 2: the drops of flame falling from the stones, on a canvas laid over the row and the board below it (not page elements):
+   *  each a short glowing streak in its rune's colour, stretched as it falls and fading. Cleared only after it held some. */
+  private dripCanvas: HTMLCanvasElement | null = null;
+  /** The band's size as it was laid (a frame reads nothing back from the page). */
+  private bandBox = { w: 200, h: BAND_H };
+  private dripShown = false;
+  private drawDrips(list: readonly { x: number; y: number; len: number; a: number; colour: string }[]): void {
+    if (!list.length && !this.dripShown) return;
+    let cv = this.dripCanvas;
+    if (!cv) {
+      cv = this.dripCanvas = el('canvas', 'rfDrips');
+      this.band.append(cv);
+    }
+    const w = this.bandBox.w;
+    const h = this.bandBox.h + DRIP_FALL + 20;
+    const k = Math.min(2, devicePixelRatio || 1);
+    if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) {
+      cv.width = Math.round(w * k);
+      cv.height = Math.round(h * k);
+      cv.style.width = `${w}px`;
+      cv.style.height = `${h}px`;
+    }
+    const g = cv.getContext('2d');
+    if (!g) return;
+    g.setTransform(k, 0, 0, k, 0, 0);
+    g.clearRect(0, 0, w, h);
+    this.dripShown = list.length > 0;
+    g.globalCompositeOperation = 'lighter';
+    for (const d of list) {
+      const grad = g.createLinearGradient(d.x, d.y - d.len, d.x, d.y + 2);
+      grad.addColorStop(0, 'transparent');
+      grad.addColorStop(0.6, d.colour);
+      grad.addColorStop(1, '#fff');
+      g.globalAlpha = d.a;
+      g.fillStyle = grad;
+      g.beginPath();
+      g.ellipse(d.x, d.y - d.len / 2, 1.6, d.len / 2 + 1, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
   }
 
   // ---- the finger ----

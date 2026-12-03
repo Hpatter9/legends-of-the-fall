@@ -2025,6 +2025,8 @@ class Game {
     }
     // (RUNE-FLOAT: the runes a hero wears circle it, through the deploy and the fight)
     this.guard('the runes\' orbits', () => this.orbitRunes());
+    // (RUNE-FLOAT 2: the runes' row over the board drawn in this frame, never in one of its own)
+    this.guard('the runes\' row', () => this.runeFloat.tick(performance.now()));
     // (PAUSE-TIPS: paused, nothing of the fight moves: no tick, no effect, no show, no camera; the picture is only drawn again. A fight
     // that is somehow over under the card lets the pause go)
     if (this.paused) {
@@ -2713,7 +2715,11 @@ class Game {
     const { below, barBottom } = this.placeTopHud();
     const bar = $('bossBar');
     const head = bar.hidden ? below : barBottom - ORBS_ROW;
-    const area = { x: 0, y: head, w: viewW(), h: panel.top - head };
+    // (RUNE-FLOAT 2: the runes float in a row over the board's foot; the board is fitted above it, so no hero's tile is under a rune, and is seen
+    // through it below)
+    const hover = $('runeBand').hidden ? null : $('runeHover').getBoundingClientRect();
+    const foot = hover && hover.height ? Math.min(panel.top, hover.top) : panel.top;
+    const area = { x: 0, y: head, w: viewW(), h: foot - head };
     const b = this.b.board;
     let x0 = Infinity;
     let x1 = -Infinity;
@@ -5080,7 +5086,7 @@ class Game {
 
   /** RUNE-FLOAT: the foes fallen this fight, and where the last of them (or the boss) fell, on the screen. */
   private foesDown = new WeakMap<Battle, Set<number>>();
-  private lastFoeAt: { x: number; y: number; boss: boolean } | null = null;
+  private lastFoeAt: { x: number; y: number; boss: boolean; world?: { layer: Container; x: number; y: number } } | null = null;
   private noteFoesDown(b: Battle): void {
     let seen = this.foesDown.get(b);
     if (!seen) {
@@ -5099,7 +5105,10 @@ class Game {
       const box = this.app.canvas.getBoundingClientRect();
       const k = box.width / (this.app.renderer.screen.width || box.width);
       const p = sp.root.toGlobal({ x: 0, y: -28 });
-      this.lastFoeAt = { x: box.left + p.x * k, y: box.top + p.y * k, boss };
+      // (RUNE-FLOAT 2: and where that is in the board's world, so a rune it drops stays over its tile as the camera moves)
+      const layer = sp.root.parent;
+      const w = layer ? layer.toLocal(p) : null;
+      this.lastFoeAt = { x: box.left + p.x * k, y: box.top + p.y * k, boss, world: layer && w ? { layer, x: w.x, y: w.y } : undefined };
     }
   }
 
@@ -5110,7 +5119,18 @@ class Game {
     const got = droppedRunes(before, runes.bag);
     if (!got.length) return;
     const at = this.lastFoeAt ?? { x: innerWidth / 2, y: innerHeight * 0.4 };
-    got.forEach((r, i) => this.runeFloat.pop(r, at.x, at.y, i, got.length));
+    // (RUNE-FLOAT 2: anchored in the world: where the foe's tile is on the screen now, until that board is taken down)
+    const world = this.lastFoeAt?.world;
+    const anchor = world
+      ? () => {
+          if (world.layer.destroyed || !world.layer.parent) return null;
+          const box = this.app.canvas.getBoundingClientRect();
+          const k = box.width / (this.app.renderer.screen.width || box.width);
+          const g = world.layer.toGlobal({ x: world.x, y: world.y });
+          return { x: box.left + g.x * k, y: box.top + g.y * k };
+        }
+      : undefined;
+    got.forEach((r, i) => this.runeFloat.pop(r, at.x, at.y, i, got.length, anchor));
   }
 
   /** RUNE-FLOAT: each frame, the orbits laid round the heroes who wear runes (still for reduced motion). */

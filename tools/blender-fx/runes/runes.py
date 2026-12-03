@@ -18,7 +18,10 @@ os.makedirs(OUT, exist_ok=True)
 SS = 2.0
 CELL = 72          # kept px a frame, square
 PX = 40            # kept px a unit (the stone is about 0.9 units tall: 36 px)
-FRAMES = 16
+FRAMES = int(os.environ.get('FRAMES', '16'))
+# RUNE-FLOAT 2: `PART=stone` renders the stone alone (no flames: the row over the board lays its own, flickering, over a slower turn);
+# `PART=flame` the flames alone, not turning, a loop of `FRAMES` (to <out>/<kind>-flame/); unset, the stone in its flames as before.
+PART = os.environ.get('PART', '')
 TILT = 14          # the camera's tilt down (degrees)
 
 # The kinds' ghost-flame colours (src/runeFloatRules.ts `RUNE_FLAME` holds the same): six hues round the wheel, one a kind.
@@ -217,9 +220,12 @@ def build(kind):
     halo = bpy.context.object
     bpy.ops.object.shade_smooth()
     halo.data.materials.append(halo_mat(colour))
+    if PART == 'flame':
+        st.hide_render = True
+        halo.hide_render = True
     # (the ghost flames: a sheet behind the stone and a fainter one before it, rising from its foot to well over it)
     phases = []
-    for y, k, sd in ((0.35, 0.85, 3.1), (-0.3, 0.2, 7.7)):
+    for y, k, sd in (() if PART == 'stone' else ((0.35, 0.85, 3.1), (-0.3, 0.2 if PART != 'flame' else 0.6, 7.7))):
         bpy.ops.mesh.primitive_plane_add(size=1)
         f = bpy.context.object
         f.rotation_euler = (math.radians(90), 0, 0)
@@ -228,13 +234,14 @@ def build(kind):
         m, ph = ghost_mat(colour, sd, k)
         f.data.materials.append(m)
         phases.append(ph)
-    os.makedirs(os.path.join(OUT, kind), exist_ok=True)
+    sub = kind + ('-flame' if PART == 'flame' else '')
+    os.makedirs(os.path.join(OUT, sub), exist_ok=True)
     for i in range(FRAMES):
         t = i / FRAMES
-        pivot.rotation_euler = (0, 0, 2 * math.pi * t)
+        pivot.rotation_euler = (0, 0, 0 if PART == 'flame' else 2 * math.pi * t)
         for ph in phases:
             ph.outputs[0].default_value = t
-        sc.render.filepath = os.path.join(OUT, kind, f'{i:03d}.png')
+        sc.render.filepath = os.path.join(OUT, sub, f'{i:03d}.png')
         bpy.ops.render.render(write_still=True)
     print('rendered', kind, flush=True)
 

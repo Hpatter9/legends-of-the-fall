@@ -218,6 +218,13 @@ for (const f of readdirSync('src/art/fx/king-disc').filter((f) => f.endsWith('.w
   copyFileSync(`src/art/fx/king-disc/${f}`, `${out}/ui/king-disc/${f}`);
   UI_FILES.push(`ui/king-disc/${f}`);
 }
+// (KING-CASTS: the pieces of the king's casts and the rulers' sigils, tools/blender-fx/king-casts/: ui/king-casts/<name>.webp, cached for
+// offline)
+mkdirSync(`${out}/ui/king-casts`, { recursive: true });
+for (const f of readdirSync('src/art/fx/king-casts').filter((f) => f.endsWith('.webp'))) {
+  copyFileSync(`src/art/fx/king-casts/${f}`, `${out}/ui/king-casts/${f}`);
+  UI_FILES.push(`ui/king-casts/${f}`);
+}
 for (const id of TACTIC_ART) {
   copyFileSync(tacticArt(id), `${out}/ui/tactics/${id}.png`);
   UI_FILES.push(`ui/tactics/${id}.png`);
