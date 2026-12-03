@@ -27,6 +27,24 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.689.0',
+    date: '2026-12-03',
+    title: 'Runes merge with their own colour',
+    notes: ['Two runes now merge only when they share a colour and a level: an Ember with an Ember, a Hawk with a Hawk.', 'Dropping a rune on a different colour no longer merges them; it says so, or sets the rune on that hero instead.'],
+  },
+  {
+    version: '0.688.0',
+    date: '2026-12-03',
+    title: 'Runes flare as they merge',
+    notes: ['When two runes merge, the new rune flares: it swells, its flame blazes, a ring of light rolls out and sparks fly, then it settles back to its slow float.', 'Higher-level runes flare a little bigger, and a sparkle chime follows the merge sound. With reduced motion the flame simply brightens for a moment.'],
+  },
+  {
+    version: '0.687.0',
+    date: '2026-12-03',
+    title: 'Choose your Eidolon, and merges at a glance',
+    notes: ['Tap the full War Horn: the fight holds and every Eidolon you have bound floats out around it. Tap one to call it, or tap away to keep the horn.', 'The Merge button is gone from heroes\' faces. A hero ready to merge wears a rising-star badge in its corner, a breathing gold rim and rising sparkles.', 'Tap a ready hero or its badge: a thread of gold runs to its match, on the bench or on the field, and they merge.'],
+  },
+  {
     version: '0.686.0',
     date: '2026-12-03',
     title: 'Living runes and the kings\' own spells',

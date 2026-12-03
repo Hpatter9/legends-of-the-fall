@@ -36,9 +36,9 @@ test('the total in words, by the runes\' levels and the knob', () => {
 
 test('a tapped rune lights the heroes it can go on, the bag when worn, and its twins', () => {
   const st = state();
-  // (FEWER-RUNES: a drag merges with any rune of its level, `merge`; a tap with its twins only)
-  assert.deepEqual(runeTargets(st, 1, ['knight', 'archer']), { heroes: ['knight', 'archer'], bag: false, merge: [3, 4], twins: [4] });
-  assert.deepEqual(runeTargets(st, 4, ['knight', 'archer']), { heroes: ['archer'], bag: true, merge: [1, 3], twins: [1] });
+  // (RUNE-SAME-KIND: a drag and a tap both merge with its twins only, its own colour and level)
+  assert.deepEqual(runeTargets(st, 1, ['knight', 'archer']), { heroes: ['knight', 'archer'], bag: false, merge: [4], twins: [4] });
+  assert.deepEqual(runeTargets(st, 4, ['knight', 'archer']), { heroes: ['archer'], bag: true, merge: [1], twins: [1] });
   assert.deepEqual(runeTargets(st, 2, ['knight']), { heroes: ['knight'], bag: false, merge: [5], twins: [5] });
 });
 
@@ -53,10 +53,10 @@ test('a tap on a target: onto a twin merges, onto a hero sets, onto the bag take
   st.worn.knight.push(rune(6, 'hawk', 1));
   assert.equal(dropRune(st, 3, { rune: 6 }), 'set', 'a swap onto a full hero');
   assert.ok(st.worn.knight.some((r) => r.id === 3) && st.bag.some((r) => r.id === 6));
-  // (FEWER-RUNES: two kinds of one level merge only by a drag, `anyKind`; a tap onto a hero's other rune swaps, as before)
+  // (RUNE-SAME-KIND: two kinds never merge, by a tap or a drag; onto a hero's other rune it swaps, as before)
   const two = state();
   assert.equal(dropRune(two, 3, { rune: 4 }), 'set', 'a tap: the Gale I swaps in for the Ember I');
   const three = state();
-  assert.equal(dropRune(three, 3, { rune: 4, anyKind: true }), 'merged', 'a drag: they merge');
-  assert.deepEqual(three.worn.knight[0], rune(4, 'ember', 2), 'into the kind of the one it landed on');
+  assert.equal(dropRune(three, 3, { rune: 4, anyKind: true }), 'set', 'a drag: no merge either; it goes on the knight as a tap does');
+  assert.ok(three.worn.knight.some((r) => r.id === 3) && three.worn.knight.some((r) => r.id === 4 && r.lv === 1), 'the Gale I on the knight, the Ember I still level I');
 });

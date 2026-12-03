@@ -1,0 +1,72 @@
+/* EIDOLON-HORN (docs/notes/eidolon-horn.md): the War Horn's fan. A HUD piece like the spell fan (spellFan.css): the screen dimmed, the
+   horn glided to the middle, the bound Eidolons in a ring round it, each a portrait in a gilt ring with its name and one line. */
+.hfLayer { position: fixed; inset: 0; z-index: 58; pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.hfLayer[hidden] { display: none !important; }
+.hfDim { position: absolute; inset: 0; background: radial-gradient(circle at var(--midX, 50%) var(--midY, 44%), rgb(20 14 6 / 0.55), rgb(4 5 9 / 0.86) 62%);
+  opacity: 0; transition: opacity 0.22s ease-out; }
+.hfLayer.hfOpen .hfDim { opacity: 1; }
+.hfLayer.hfClosing .hfDim { opacity: 0; transition-duration: 0.18s; }
+
+/* (the horn: from its corner to the middle, a warm aura behind it; reduced motion, it is simply there) */
+.hfHorn { position: absolute; width: 76px; height: 76px; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-image: none; background: none;
+  box-shadow: none; display: grid; place-items: center; transform: translate(var(--fromX, 0px), var(--fromY, 0px)) scale(0.74);
+  transition: transform var(--glide, 260ms) cubic-bezier(0.25, 1.2, 0.4, 1); }
+.hfLayer.hfOpen .hfHorn { transform: none; }
+.hfLayer.hfClosing .hfHorn { transform: translate(var(--fromX, 0px), var(--fromY, 0px)) scale(0.74); opacity: 0; transition: transform 0.2s ease-in, opacity 0.2s ease-in; }
+.hfHornArt { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 10px #ffcf5acc); pointer-events: none; }
+.hfHornGlow { position: absolute; inset: -22px; border-radius: 50%; background: radial-gradient(circle, #ffd97a88, #ffb24a22 55%, transparent 70%);
+  animation: hfBreathe 2.2s ease-in-out infinite; pointer-events: none; }
+.hfLayer.hfOpen .hfHorn::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid #ffe08a; box-shadow: 0 0 16px #ffcf5a, inset 0 0 10px #ffcf5a;
+  opacity: 0; animation: hfBurst 0.5s ease-out calc(var(--glide, 260ms) * 0.6) 1; pointer-events: none; }
+/* (a pick waiting on its pictures: the horn's flourish, swelling and bright) */
+.hfLayer.hfWaiting .hfHornGlow { animation: hfSwell 0.5s ease-in-out infinite alternate; }
+.hfLayer.hfWaiting .hfHornArt { filter: drop-shadow(0 0 18px #ffe9a8) brightness(1.25); }
+.hfLayer.hfPicked .hfHint { opacity: 0; }
+
+/* (the nodes: thrown out of the horn one after another, each to its place in the ring) */
+.hfRing { position: absolute; inset: 0; pointer-events: none; }
+.hfNode { position: absolute; width: 100px; height: 112px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-image: none; background: none; box-shadow: none;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: auto; color: #f6ead0; text-align: center;
+  translate: -50% -50%; opacity: 0; animation: hfOut 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both; -webkit-tap-highlight-color: transparent; }
+.hfFace { position: relative; width: 56px; height: 56px; flex: none; border-radius: 50%; overflow: hidden; background: #1a130b;
+  border: 2px solid #c9a24f; box-shadow: 0 0 0 2px #2a1d0b, 0 0 12px color-mix(in srgb, var(--c, #ffd66e) 70%, transparent), 0 3px 6px #000c; }
+.hfFace img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hfName { font: 700 13px/1.1 var(--title-font, Georgia, serif); letter-spacing: 0.02em; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+.hfLine { display: block; max-width: 100px; padding: 2px 5px; border-radius: 6px; font-size: 10.5px; line-height: 1.2; color: #eadcbc;
+  background: rgb(14 10 6 / 0.82); border: 1px solid #8a6c34; }
+/* (the default, lit first) */
+.hfNode.on .hfFace { border-color: #ffe08a; box-shadow: 0 0 0 2px #3a2810, 0 0 18px var(--c, #ffd66e), 0 0 30px color-mix(in srgb, var(--c, #ffd66e) 55%, transparent), 0 3px 6px #000c; }
+.hfNode.on .hfName { color: #ffe9a8; }
+/* (one that cannot answer now: greyed, its reason in place of its line) */
+.hfNode.off { cursor: default; }
+.hfNode.off .hfFace { filter: grayscale(1) brightness(0.55); border-color: #6b5c44; box-shadow: 0 0 0 2px #1a140c, 0 3px 6px #000c; }
+.hfNode.off .hfName { color: #a89c86; }
+.hfNode.off .hfLine { color: #c9b9a0; border-color: #5a4a30; font-style: italic; }
+.hfNode:focus-visible { outline: none; }
+.hfNode:focus-visible .hfFace { outline: 2px solid #fff3c4; outline-offset: 2px; }
+/* (a pick: it flares in its colour, the others step back) */
+.hfNode.flare .hfFace { animation: hfFlare 0.42s ease-out 1 both; }
+.hfNode.flare::before { content: ''; position: absolute; left: 50%; top: 28px; width: 56px; height: 56px; border-radius: 50%; translate: -50% -50%;
+  border: 3px solid var(--c, #ffe08a); box-shadow: 0 0 18px var(--c, #ffcf5a); opacity: 0; animation: hfBurst 0.42s ease-out 1; pointer-events: none; }
+.hfLayer.hfPicked .hfNode:not(.flare) { opacity: 0.25; transition: opacity 0.2s; animation: none; }
+.hfLayer.hfClosing .hfNode { opacity: 0; transition: opacity 0.16s; animation: none; }
+
+.hfHint { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; margin: 0; width: max-content; max-width: calc(100% - 32px);
+  padding: 5px 12px; border-radius: 8px; font-size: 12px; color: #eadcbc; background: rgb(14 10 6 / 0.8); border: 1px solid #8a6c34; text-align: center;
+  pointer-events: none; transition: opacity 0.2s; }
+
+@keyframes hfOut { from { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(0.3); } to { opacity: 1; transform: none; } }
+@keyframes hfBurst { from { opacity: 0.95; transform: scale(0.8); } to { opacity: 0; transform: scale(1.9); } }
+@keyframes hfFlare { 0% { filter: brightness(1); transform: scale(1); } 35% { filter: brightness(2.1); transform: scale(1.16); } 100% { filter: brightness(1.3); transform: scale(1.06); } }
+@keyframes hfBreathe { 0%, 100% { opacity: 0.7; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes hfSwell { from { opacity: 0.8; transform: scale(1); } to { opacity: 1; transform: scale(1.22); } }
+
+/* (reduced motion: no glide, no burst, no breathing; the fan is simply there) */
+.hfLayer.hfStill .hfNode { animation: none; opacity: 1; }
+.hfLayer.hfStill .hfHornGlow, .hfLayer.hfStill.hfOpen .hfHorn::after, .hfLayer.hfStill .hfNode.flare::before { animation: none; }
+.hfLayer.hfStill .hfNode.flare .hfFace { animation: none; filter: brightness(1.6); }
+@media (prefers-reduced-motion: reduce) {
+  .hfNode, .hfHornGlow, .hfLayer.hfOpen .hfHorn::after, .hfNode.flare::before, .hfNode.flare .hfFace { animation: none !important; }
+  .hfNode { opacity: 1; }
+  .hfHorn { transition: none; }
+}

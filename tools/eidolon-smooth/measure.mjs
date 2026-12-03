@@ -66,7 +66,7 @@ async function take(pick) {
     localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['orcs', 'undead', 'beasts'], eidolons: eid }));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ...(short ? { eidolonFull: false } : {}), ...(saver ? { saver: true } : {}) }));
-  }, [PARTY, xpAt(40), { horn: 1000, bound: [pick], chosen: pick, confirmed: true, ...(SHORT ? { seen: [pick] } : {}) }, SAVER, SHORT]);
+  }, [PARTY, xpAt(40), { horn: 1000, bound: process.env.BOUND === 'all' ? ['askel', 'nivra', 'aurelan', 'voltara', 'gorm', 'vaelkhar'] : [pick], chosen: process.env.CHOSEN ?? pick, confirmed: true, ...(SHORT ? { seen: [pick] } : {}) }, SAVER, SHORT]);
   await page.goto(`http://localhost:${PORT}/`, { timeout: 240000 });
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
   await page.waitForTimeout(1500);
@@ -84,7 +84,11 @@ async function take(pick) {
   // (three seconds of placing the heroes, as a player takes at the least: what is made ready ahead is made ready here)
   await page.waitForTimeout(900);
   await gotIt();
+  // (EIDOLON-HORN: the deploy screen's frames, its pictures warmed as the board is first seen)
+  const d0 = await page.evaluate(() => performance.now());
   await page.waitForTimeout(2100);
+  const d1 = await page.evaluate(() => performance.now());
+  const deploy = await page.evaluate(([a, b]) => ({ frames: window.__sm.frames.filter((f) => f.at > a && f.at <= b).map((f) => f.ms), tasks: window.__sm.tasks.filter((t) => t.at >= a && t.at <= b).map((t) => Math.round(t.ms)) }), [d0, d1]);
   await page.evaluate(() => document.getElementById('fight').click());
   await page.waitForTimeout(600);
   await gotIt();
@@ -111,6 +115,9 @@ async function take(pick) {
   if (PROFILE) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
   const t0 = await now();
   const blown = await page.evaluate(() => { const b = document.querySelector('.ehFight'); b?.click(); return !!b; });
+  // (EIDOLON-HORN: the horn opens its fan of the bound Eidolons; the one measured is picked from it)
+  await page.waitForTimeout(500);
+  await page.evaluate((id) => document.querySelector(`.hfNode[data-id='${id}']`)?.click(), pick);
   // (until the call is over: its layer gone from the page; twelve seconds at most; then a second of the fight after it)
   await page.waitForTimeout(1200);
   // (PROBE=<selector>: how solid the first such element of the call is, with the call's stage, every tenth of a second)
@@ -125,7 +132,7 @@ async function take(pick) {
   await page.waitForTimeout(1000);
   const t1 = await now();
   const call = await between(t0, t1);
-  const out = { pick, blown, dom: await page.evaluate(() => window.__sm.dom), glFight: fight.gl, glCall: call.gl, callMs: Math.round(over - t0), fight: stat(fight.frames, fight.tasks), call: stat(call.frames, call.tasks), gaps: call.gaps, tasks: call.big, errors };
+  const out = { pick, blown, deploy: stat(deploy.frames, deploy.tasks), dom: await page.evaluate(() => window.__sm.dom), glFight: fight.gl, glCall: call.gl, callMs: Math.round(over - t0), fight: stat(fight.frames, fight.tasks), call: stat(call.frames, call.tasks), gaps: call.gaps, tasks: call.big, errors };
   if (PROFILE) {
     const { profile } = await cdp.send('Profiler.stop');
     const byId = new Map(profile.nodes.map((x) => [x.id, x]));
@@ -163,6 +170,7 @@ async function take(pick) {
 for (let r = 0; r < RUNS; r++) for (const pick of PICKS) {
   const t = await take(pick);
   console.log(`${pick}${t.blown ? '' : ' (THE HORN WAS NOT BLOWN)'} call ${t.callMs} ms`);
+  console.log('  deploy ' + JSON.stringify(t.deploy));
   console.log('  fight ' + JSON.stringify(t.fight));
   console.log('  call  ' + JSON.stringify(t.call));
   console.log(`  canvas a frame, fight: ${t.glFight.draws} draws, ${t.glFight.stencil} mask steps, ${t.glFight.targets} targets; call: ${t.glCall.draws} draws, ${t.glCall.stencil} mask steps, ${t.glCall.targets} targets`);
