@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.676.0',
+    date: '2026-12-02',
+    title: 'War table fix',
+    notes: ['Choosing an army and pressing Prepare Battle or Continue now closes the army\'s page, so the War Council opens on top instead of behind it.'],
+  },
+  {
     version: '0.675.0',
     date: '2026-12-02',
     title: 'The ultimate ring',
