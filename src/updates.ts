@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.690.0',
+    date: '2026-12-03',
+    title: 'Fuller kings, and beaten armies laid low',
+    notes: ['Every ruler on the field moves with fuller painted sheets: a longer, smoother breath, and each spell leaving from the ruler\'s own painted hand.', 'A beaten army\'s piece on the war table now lies toppled, with a dagger planted beside it. It cracks and falls, then settles into the painting as the dust rises.'],
+  },
+  {
     version: '0.689.0',
     date: '2026-12-03',
     title: 'Runes merge with their own colour',
