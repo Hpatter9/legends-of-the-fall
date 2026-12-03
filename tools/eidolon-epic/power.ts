@@ -81,7 +81,7 @@ function measure(id: string, armyIdx: number, wave: number, seed: number, lead: 
   t.fights++;
   t.took += took / Math.max(1, pool);
   t.felled += felled / Math.max(1, foes.length);
-  t.won += b.phase === 'won' ? 1 : 0;
+  t.won += (b.phase as string) === 'won' ? 1 : 0;
   t.ms += b.t;
   const heroes = b.units.filter((u) => u.side === 'hero' && u.owner === undefined);
   t.heroHp += heroes.reduce((a, h) => a + Math.max(0, h.alive ? h.hp / h.maxHp : 0), 0) / Math.max(1, heroes.length);

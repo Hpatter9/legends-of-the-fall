@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { bareBoard } from './bare';
 import { addUnit, startBattle, stepBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
 import { armEidolon, STRIKE } from '../src/sim/eidolons';
-import { columnMult, EIDOLON_SHAPES, inCone, SHAPE, strikeShape } from '../src/sim/eidolonShapes';
-import { orderEidolon } from '../src/sim/orders';
+import { columnMult, EIDOLON_SHAPES, inCone, keptAim, SHAPE, strikeShape } from '../src/sim/eidolonShapes';
+import { orderEidolon, replayLog } from '../src/sim/orders';
 
 function arena(): Battle {
   const b = startBattle(3);
@@ -129,4 +129,105 @@ test('the shape is fixed by the board, and with the switch off the strike is the
   const b = make();
   call(b, 'askel');
   for (const f of b.units.filter((u) => u.side === 'foe')) assert.ok(Math.abs(share(f) - STRIKE.ELITE) < 0.01);
+});
+
+/* ------------------------------------------------------------------ the page's rules (`src/eidolonEpicRules.ts`) */
+
+import { ASKEL, askelGeo, askelJet, askelPose, askelTrail, EPIC_SHEETS, EPIC_SHORT, epicHits, epicMoment, epicTimes, isEpic } from '../src/eidolonEpicRules';
+import { callMs } from '../src/eidolonRules';
+import { existsSync, readFileSync } from 'node:fs';
+import { pageSheets } from '../src/eidolonWarmRules';
+
+test('a new call\'s moment: the painting first, the strike on the show\'s hit, 4 to 10 s in full, quicker when short', () => {
+  for (const id of ['askel']) {
+    assert.ok(isEpic(id));
+    const full = epicMoment(id, false)!;
+    const short = epicMoment(id, true)!;
+    assert.ok(full.EXIT > full.PASS && full.SPRITE === full.EXIT && full.BUILD < full.STRIKE && full.STRIKE < full.AFTER && full.AFTER < full.RESUME);
+    assert.ok(callMs(full) >= 4000 && callMs(full) <= 10000, `${id} ${callMs(full)}`);
+    assert.ok(callMs(short) < callMs(full));
+    assert.equal(epicHits(id, full, false)[0], full.STRIKE);
+    assert.equal(epicHits(id, short, true)[0], short.STRIKE);
+    assert.ok(short.STRIKE - short.EXIT === Math.round(epicTimes(id)!.hits[0] * EPIC_SHORT));
+  }
+});
+
+test('Askel: comes on from the far side, stands inside the screen to the side of the foes, blasts, and runs off the near side', () => {
+  for (const [W, H] of [[393, 852], [360, 780], [412, 915]]) {
+    for (const apex of [{ x: -60, y: 300 }, { x: W + 60, y: 340 }]) {
+      const aim = { x: W / 2, y: 280 };
+      const g = askelGeo(apex, aim, W, H);
+      assert.ok(g.stand.x > 0 && g.stand.x < W, 'stands on the screen');
+      assert.ok(Math.abs(g.stand.x - aim.x) >= W * 0.25 - 1, 'to the side of the foes');
+      assert.ok(g.from.x < 0 || g.from.x > W, 'comes on from off the screen');
+      assert.ok(g.away.x < 0 || g.away.x > W, 'runs off it');
+      assert.ok(Math.sign(g.from.x - g.stand.x) !== Math.sign(g.away.x - g.stand.x), 'comes on one side, leaves by the other');
+      assert.equal(askelPose(g, -1), null);
+      assert.equal(askelPose(g, ASKEL.GONE + 1), null);
+      // (he faces the foes while he blasts, shudders only then, and burns hottest then)
+      const blast = askelPose(g, ASKEL.BLAST + 400)!;
+      assert.equal(blast.face, aim.x >= g.stand.x ? 1 : -1);
+      assert.ok(blast.heat > 0.9);
+      assert.equal(askelPose(g, 300)!.shake, 0);
+      // (the trail: lit in the order he passes, all before he skids)
+      const tr = askelTrail(g, W);
+      assert.ok(tr.length >= 3 && tr.every((p, i) => i === 0 || p.at >= tr[i - 1].at) && tr.every((p) => p.at <= ASKEL.SKID));
+    }
+  }
+  // (the torrent reaches out by the hit and is gone after he turns away)
+  assert.equal(askelJet(ASKEL.BLAST - 100), null);
+  assert.ok(askelJet(ASKEL.BLAST + ASKEL.REACH_MS)!.reach > 0.99);
+  assert.equal(askelJet(ASKEL.AWAY + 200), null);
+});
+
+/** A webp's frame size (the VP8X header's canvas, or the VP8L header's 14-bit sizes). */
+function webpSize(f: string): [number, number] {
+  const b = readFileSync(f);
+  const kind = b.toString('ascii', 12, 16);
+  if (kind === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+  if (kind === 'VP8L') {
+    const n = b.readUInt32LE(21);
+    return [(n & 0x3fff) + 1, ((n >> 14) & 0x3fff) + 1];
+  }
+  return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+}
+
+test('the effect sheets are in the game with the frames they say, warmed with the Eidolon, and small', () => {
+  let bytes = 0;
+  for (const s of Object.values(EPIC_SHEETS)) {
+    const f = `src/art/eidolons/fx/${s.sheet}.webp`;
+    assert.ok(existsSync(f), f);
+    assert.deepEqual(webpSize(f), [s.fw * s.n, s.fh], f);
+    bytes += readFileSync(f).length;
+    if ('lit' in s && s.lit) assert.ok(existsSync(`src/art/eidolons/fx/${s.sheet}-glow.webp`));
+    assert.ok(pageSheets('askel').includes(`eidolons/fx/${s.sheet}.webp`));
+  }
+  assert.ok(bytes < 400_000, `${bytes} bytes`);
+});
+
+test('an aimed call (Askel\'s cone from the side of the screen) rides in the order and the log, and replays the same', () => {
+  const make = () => {
+    const b = arena();
+    spawn(b, 'knight', 3, 9);
+    for (const [u, v] of [[1, 1], [3, 2], [6, 1], [5, 5]]) spawn(b, 'eliteGorrak', u, v, { hp: 10 });
+    return b;
+  };
+  const aim = keptAim({ u: 9.123456, v: 6.987654, dir: -2.718281 });
+  assert.deepEqual(aim, { u: 9.12, v: 6.99, dir: -2.7183 });
+  const a = make();
+  assert.ok(armEidolon(a, 'askel'));
+  assert.ok(orderEidolon(a, 'askel', aim));
+  stepBattle(a);
+  assert.deepEqual(a.log?.find((e) => e.kind === 'eidolon'), { t: 0, kind: 'eidolon', id: 'askel', aim });
+  const r = make();
+  assert.ok(armEidolon(r, 'askel'));
+  replayLog(r, a.log!);
+  stepBattle(r);
+  assert.deepEqual(r.units.map((u) => u.hp), a.units.map((u) => u.hp));
+  // (the aim is the cone's: a different side strikes differently)
+  const o = make();
+  assert.ok(armEidolon(o, 'askel'));
+  assert.ok(orderEidolon(o, 'askel', keptAim({ u: -1.5, v: 1, dir: 0 })));
+  stepBattle(o);
+  assert.notDeepEqual(o.units.map((u) => u.hp), a.units.map((u) => u.hp));
 });

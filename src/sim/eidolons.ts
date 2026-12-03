@@ -25,7 +25,7 @@ import { chillFor, cleanse, freezeFor, stunFor } from './ailments';
 import { MANA_MAX } from './spells';
 import { riderLong } from './relicFight';
 import { heraldOf } from './statRest';
-import { EIDOLON_SHAPES, strikeShape, type ShapeHit } from './eidolonShapes';
+import { EIDOLON_SHAPES, strikeShape, type EidolonAim, type ShapeHit } from './eidolonShapes';
 
 /** An Eidolon's element (the names the page's effects use: `fxRules.ts` `Element`). */
 export type EidolonElement = 'fire' | 'ice' | 'light' | 'lightning' | 'earth' | 'dark';
@@ -215,7 +215,7 @@ export function struckAs(b: Battle, u: Unit): Struck {
 
 /** Resolve the call (from `applyOrders`, at the start of a tick): the strike, then the rider. Returns false (nothing changes) when it
  *  cannot be called. */
-export function strikeEidolon(b: Battle, out: BattleEvent[]): boolean {
+export function strikeEidolon(b: Battle, out: BattleEvent[], aim?: EidolonAim): boolean {
   const e = b.eidolon && eidolonById(b.eidolon.id);
   if (!e || b.phase !== 'fight' || b.eidolon!.called !== undefined) return false;
   b.eidolon!.called = b.t;
@@ -224,7 +224,7 @@ export function strikeEidolon(b: Battle, out: BattleEvent[]): boolean {
   const foes = b.units.filter((x) => x.alive && x.side === 'foe').sort((x, y) => x.id - y.id);
   if (EIDOLON_SHAPES.on) {
     // (EIDOLON-EPIC: the strike's own shape: the first hit now, any more one a tick after another, the rider after the last)
-    const shape = strikeShape(b, e.id);
+    const shape = strikeShape(b, e.id, aim);
     b.eidolon!.as = Object.fromEntries(foes.map((f) => [f.id, struckAs(b, f)]));
     b.eidolon!.holds = shape.holds;
     b.eidolon!.next = shape.hits.slice(1);

@@ -53,6 +53,17 @@ export const SHAPE = {
   HOLD_MS: 1500,
 };
 
+/** Where the page aims a shaped strike from (EIDOLON-EPIC): Askel's cone's apex (board tiles, kept to two places) and its direction
+ *  (radians in the board's u, v). The page works it out from the side of the screen he stands on, which the sim cannot know (a board
+ *  may be turned and is seen from a corner); it rides in the order and the log, so a fight replays it. Without one, `askelApex`. */
+export interface EidolonAim {
+  u: number;
+  v: number;
+  dir: number;
+}
+/** An aim as it is kept: two places for the apex, four for the direction. */
+export const keptAim = (a: EidolonAim): EidolonAim => ({ u: Math.round(a.u * 100) / 100, v: Math.round(a.v * 100) / 100, dir: Math.round(a.dir * 10000) / 10000 });
+
 /** A point on the board (tiles; may lie off it, as a side or a pylon does). */
 export interface Pt {
   u: number;
@@ -188,14 +199,14 @@ export function voltaraCage(foes: readonly Unit[], mid: Pt): { u0: number; v0: n
 const inBox = (c: { u0: number; v0: number; u1: number; v1: number }, p: Pt) => p.u >= c.u0 - 1e-9 && p.u <= c.u1 + 1e-9 && p.v >= c.v0 - 1e-9 && p.v <= c.v1 + 1e-9;
 
 /** The shape of an Eidolon's strike on the foes standing now. */
-export function strikeShape(b: Battle, id: string): StrikeShape {
+export function strikeShape(b: Battle, id: string, aim?: EidolonAim): StrikeShape {
   const foes = living(b);
   const mid = foeMiddle(foes, b);
   const all = (mult: (f: Unit) => number): ShapeHit => ({ foes: foes.map((f) => ({ id: f.id, mult: round3(mult(f)) })) });
   const byDist = (p: Pt) => [...foes].sort((x, y) => dist(x, p) - dist(y, p) || x.id - y.id).map((f) => f.id);
   switch (id) {
     case 'askel': {
-      const { apex, dir } = askelApex(b, foes, mid);
+      const { apex, dir } = aim ? { apex: { u: aim.u, v: aim.v }, dir: aim.dir } : askelApex(b, foes, mid);
       return {
         id, mid, apex, dir, half: SHAPE.CONE_HALF, holds: [], order: byDist(apex),
         hits: [all((f) => (inCone(apex, dir, SHAPE.CONE_HALF, f) ? 1 : SHAPE.CONE_OUT))],

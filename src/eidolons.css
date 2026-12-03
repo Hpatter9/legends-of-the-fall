@@ -390,3 +390,7 @@ body[data-phase='fight'] #panel > .ehFight { display: flex; }
 .ecLayer.still .ecFx.ecEmbers { display: none; }
 .ecLayer[data-stage='out'] .ecFx:is(.ecEmbers, .ecSmokeUp) { opacity: 0 !important; transition: opacity 1.1s ease; }
 .ecLayer.staged:not(.still)[data-stage='build'] .ecDim { opacity: 1; background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--deep) 78%, transparent), color-mix(in srgb, var(--deep) 70%, black)); }
+
+/* EIDOLON-EPIC (docs/notes/eidolon-epic.md): the new calls keep the board readable under the dim while the creature performs. */
+.ecLayer.epic:not(.still):is([data-stage='sprite'], [data-stage='build']) .ecDim { opacity: calc(var(--dim) * 0.5); }
+.ecLayer.epic:not(.still)[data-stage='strike'] .ecDim { opacity: calc(var(--dim) * 0.25); }
