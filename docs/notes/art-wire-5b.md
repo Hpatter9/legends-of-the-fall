@@ -53,7 +53,17 @@ neither is in the game, and the rear views are audited instead (REAR-AUDIT, `doc
 
 ## Frame cost
 
-COST
+`node tools/combat-king/cost.mjs --cpu 1` (393x852; this container draws WebGL in software, so only the comparison means anything; at 4x
+CPU every run sits at about 4 frames a second), main's build (937362322) against this one, twice each, the mean frame (ms):
+
+| | deploy | fight | march |
+| --- | --- | --- | --- |
+| Main, first run / second | 108.8 / 112.7 | 120.1 / 123.8 | 34.8 / 41.8 |
+| This branch, first run / second | 125.2 / 109.1 | 150.1 / 126.5 | 41.1 / 37.4 |
+
+The second pair matches within a few ms; the first run of this branch was slow throughout, with the king switched off too (125 ms at
+the deploy), so it was the machine. The fuller sheets cost no more to draw: the same one sprite a frame, a frame taken from a longer
+strip.
 
 ## Checks
 
