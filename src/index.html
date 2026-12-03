@@ -121,7 +121,7 @@
   @media (prefers-reduced-motion: reduce) { .card .mergeMark { animation: none; } }
   /* (the Auto merge button: a gold pill just over the bench, at the right of the synergy hint's line, shown while a pair is ready, MERGE-TWO) */
   #panel.canMerge #traitHint { padding-right: 118px; }
-  #benchWrap #mergeAll {
+  #traitLine #mergeAll {
     min-height: 0; border-image: none; box-sizing: border-box;
     position: absolute; bottom: calc(100% + 1px); right: 2px; z-index: 3; height: 22px; padding: 0 9px; font-size: 11px; line-height: 18px; font-weight: 700; white-space: nowrap; border-radius: 11px;
     color: var(--s1); background: linear-gradient(var(--e8), var(--e5)); border: 2px solid var(--e9); box-shadow: 0 2px 0 var(--black), 0 0 10px rgb(var(--e7-rgb) / 0.7);
@@ -872,9 +872,9 @@
   <div id="runeHover"><div id="runeBand" aria-label="Your runes" hidden></div></div>
   <div id="returnTag" hidden>↓ Drop to return to bench</div>
   <div id="fightHud"></div>
-  <div id="traits"></div><div id="traitHint"></div>
+  <div id="traits"></div><div id="traitLine"><div id="traitHint"></div><div id="runeRow"><button id="mergeAll" hidden>Auto merge</button><button id="satchelBtn" type="button" hidden aria-label="Satchel: relics, remedies and every hero’s runes" title="Satchel: relics, remedies and every hero’s runes"></button></div></div>
   <div id="relics" hidden></div>
-  <div id="benchWrap"><div id="runeRow"><button id="mergeAll" hidden>Auto merge</button><button id="satchelBtn" type="button" hidden aria-label="Satchel: relics, remedies and every hero’s runes" title="Satchel: relics, remedies and every hero’s runes"></button></div><div id="benchView"><div id="bench"></div></div><div id="recycleZone" hidden><img class="deployIcon" src="ui/combat-icon-recycle.png" alt="" draggable="false"><b>Recycle</b><span id="recycleGold"></span></div></div>
+  <div id="benchWrap"><div id="benchView"><div id="bench"></div></div><div id="recycleZone" hidden><img class="deployIcon" src="ui/combat-icon-recycle.png" alt="" draggable="false"><b>Recycle</b><span id="recycleGold"></span></div></div>
   <div id="buttons"><div id="hireHint" hidden role="status">Hire to start: your five are the pool you hire from. Tap Hire below to put two on the board.</div><button id="summon">Hire</button><button id="auto" title="Place the heroes for me">Auto</button><button id="homeBtn">Home</button><button id="fight" class="primary" disabled>Fight!</button></div>
 </div>
 <div id="result" hidden>

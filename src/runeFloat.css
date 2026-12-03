@@ -1,6 +1,10 @@
 /* RUNE-FLOAT (docs/notes/rune-float.md): the runes floating over the bench bar on the deploy screen, in a row with Auto merge and the
    Satchel at its right end. Each rune is a cluster of stones drawn from the Blender atlas (`render/runeArt.ts`), turned by `runeFloat.ts`; a
    soft pool of its ghost flame's colour (`--flame`) under it. Only the stones take a finger: the band's empty room lets taps through. */
+/* RUNE-FLOAT 2 (the director's (b)): Auto merge and the Satchel stay in the panel, at the right of the synergy line; only the runes float */
+#traitLine { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#traitLine > #traitHint { flex: 1 1 auto; min-width: 0; }
+body:not([data-phase='deploy']) #traitLine:not(:has(#traitHint:not(:empty))) { display: none; }
 #runeRow { display: none; }
 body[data-phase='deploy'] #runeRow { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
 body[data-phase='deploy'] #runeRow:not(:has(> :not([hidden]))) { display: none; }
@@ -62,22 +66,22 @@ body[data-phase='deploy'] #runeHover { display: flex; position: absolute; left: 
 @keyframes rbShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 
 /* Auto merge, while runes float: a medallion at the band's end, its count on a badge, so eight runes have the room at 360 */
-body.hasRunes[data-phase='deploy'] #benchWrap #runeRow #mergeAll { width: 46px; padding: 0; font-size: 0; justify-content: center; position: relative; flex: none; }
-body.hasRunes[data-phase='deploy'] #benchWrap #runeRow #mergeAll::before { margin: 0; width: 28px; height: 28px; }
-body.hasRunes[data-phase='deploy'] #benchWrap #runeRow #mergeAll::after {
+body.hasRunes[data-phase='deploy'] #traitLine #runeRow #mergeAll { width: 46px; padding: 0; font-size: 0; justify-content: center; position: relative; flex: none; }
+body.hasRunes[data-phase='deploy'] #traitLine #runeRow #mergeAll::before { margin: 0; width: 28px; height: 28px; }
+body.hasRunes[data-phase='deploy'] #traitLine #runeRow #mergeAll::after {
   content: attr(data-n); position: absolute; top: -4px; right: -3px; min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: 8px;
   font: 700 10px/16px var(--body); color: #2a1a05; background: linear-gradient(#ffe9a8, #e8b64b); box-shadow: 0 0 6px rgb(255 214 110 / .8);
 }
 /* the Satchel (relics, remedies and every hero's runes), once on the rune bench's head */
-body[data-phase='deploy'] #benchWrap #satchelBtn {
+body[data-phase='deploy'] #traitLine #satchelBtn {
   flex: none; width: 46px; height: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
   --pbw: 12px 14px; border-image: url(ui/buttons/plate-secondary.webp) var(--plate-secondary-slice) / var(--pbw) / 0 stretch;
 }
-body[data-phase='deploy'] #benchWrap #satchelBtn:active { border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--pbw) / 0 stretch; transform: translateY(1px); }
-body[data-phase='deploy'] #benchWrap #satchelBtn::before { content: ''; width: 34px; height: 34px; background: url(ui/buttons/satchel.webp) center / contain no-repeat; }
+body[data-phase='deploy'] #traitLine #satchelBtn:active { border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--pbw) / 0 stretch; transform: translateY(1px); }
+body[data-phase='deploy'] #traitLine #satchelBtn::before { content: ''; width: 34px; height: 34px; background: url(ui/buttons/satchel.webp) center / contain no-repeat; }
 #satchelBtn[hidden] { display: none !important; }
-body[data-phase='deploy'] #benchWrap #satchelBtn:focus-visible { outline: 2px solid #ffe4a5; outline-offset: 2px; }
+body[data-phase='deploy'] #traitLine #satchelBtn:focus-visible { outline: 2px solid #ffe4a5; outline-offset: 2px; }
 
 /* the rune's card (kept from the rune bench) */
 .omWell.rbInfo { display: flex; align-items: center; gap: 12px; }
