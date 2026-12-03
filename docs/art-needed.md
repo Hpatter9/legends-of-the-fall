@@ -28,7 +28,8 @@ Nothing else is waiting on a painting. The kings' floating discs are made in Ble
 ## Done (kept for reference, nothing to paint)
 
 **Landed on 3 December, being wired in now:** the war table's 17 pieces (PR #766, WAR-TABLE), the King First quest kings' five faces
-and the three groups' crests (PR #767), and the king on the field's 80 sheets for ten rulers (PR #768, COMBAT-KING). The keep map
+and the three groups' crests (PR #767, wired: the faces on the quest cards, the stories and the Quest complete card, the crests on the group pick;
+`tools/king-first/faces_crests.py`), and the king on the field's 80 sheets for ten rulers (PR #768, COMBAT-KING). The keep map
 needs no fallback painting: its Blender castle stands.
 
 ### Merge flair: fire and dark flame (MERGE-FLAIR): landed and wired in
