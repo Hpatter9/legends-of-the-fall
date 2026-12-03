@@ -681,3 +681,11 @@ Gorm's call did not change in this round, and its runs moved by 50 ms on the wor
 spread on this machine (the renderer's `ReadPixels` stalls, as before), and the other calls' differences are within it. The page's
 pieces at their most are 28 to 30 for every call, as in 0.685. Voltara's cage, the one change with many more pieces on the canvases, draws
 its thin arcs without their glow.
+
+### Checks, EIDOLON-EPIC 4
+
+- Every call filmed at 393 x 852, 360 x 780 and 412 x 915 on the build with Nivra's painted coil and spring
+  (`docs/samples/eidolon-epic/epic4-<id>-<size>.webp`, a frame every 750 ms), no page errors or missing files. Since 0.688 the horn
+  opens a fan of the Eidolons: `shots.mjs` (`blow`) picks the filmed one's node and waits for its call, and `PIECES=1` lists the call's
+  canvas pieces showing at each frame (how the brown dust under Nivra's launch was found).
+- The clips, one a call at 393 x 852, are on `claude/eidolon-clips` under `docs/samples/eidolon-epic/clips/epic-4/`.
