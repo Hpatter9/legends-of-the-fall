@@ -1,0 +1,13 @@
+{
+ "cell": 72,
+ "kinds": [
+  "ember",
+  "bulwark",
+  "arcana",
+  "gale",
+  "hawk",
+  "wellspring"
+ ],
+ "stones": 56,
+ "flames": 16
+}

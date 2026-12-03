@@ -14,6 +14,9 @@ import {
 } from './runeFloatRules';
 import { HOLD_LIFT, SNAP_PAD, snapTarget, type DropBody } from './mergeDropRules';
 import { RUNE_ATLAS, RUNE_COLS, RUNE_ROWS, runeRow } from './render/runeArt';
+import { bobOf, dripsOf, flameFrame, flickerOf, FLAME_FRAMES, HOVER_SPIN_FRAMES, HOVER_SPIN_MS, DRIP_FALL } from './runeFloatRules';
+import stonesUrl from './art/fx/rune/stones.webp';
+import flamesUrl from './art/fx/rune/flames.webp';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { runeStone } from './runeTray';
 import { twinNote } from './oneEachNote';
@@ -59,22 +62,36 @@ interface Cluster {
   kind: Rune['kind'];
   lv: number;
   size: number;
+  /** RUNE-FLOAT 2: its flames, flickering round it in its colour (`flames.webp`). */
+  flame: HTMLElement;
   /** An arrival in flight: from where (client px) and when it set off. */
   arrive?: { x: number; y: number; at: number };
 }
 
-/** Lay a cluster's stones for the time `ms`: each a cell of its kind's strip at its spin frame, placed on the cluster's ring. */
-function drawStones(stones: readonly HTMLElement[], kind: Rune['kind'], lv: number, size: number, ms: number, still: boolean, seed: number): void {
+/** A sheet of turning stones: the atlas (each stone in its ghost flames, a quick turn) for a held rune, a drop's show and the board's orbits;
+ *  RUNE-FLOAT 2's own for the row over the board (the stone alone, turning slowly, its flames laid round it by the row). */
+interface StoneSheet {
+  url: string;
+  cols: number;
+  frames: number;
+  msPer: number;
+}
+const ATLAS_SHEET: StoneSheet = { url: RUNE_ATLAS, cols: RUNE_COLS, frames: RUNE_COLS, msPer: 110 };
+const HOVER_SHEET: StoneSheet = { url: stonesUrl, cols: HOVER_SPIN_FRAMES, frames: HOVER_SPIN_FRAMES, msPer: HOVER_SPIN_MS };
+
+/** Lay a cluster's stones for the time `ms`: each a cell of its kind's strip at its spin frame, placed on the cluster's ring (raised `dy` px,
+ *  the row's float). */
+function drawStones(stones: readonly HTMLElement[], kind: Rune['kind'], lv: number, size: number, ms: number, still: boolean, seed: number, sheet: StoneSheet = ATLAS_SHEET, dy = 0): void {
   const list = clusterStones(lv, clusterTurn(ms + seed * 977, still));
   list.forEach((s, i) => {
     const e = stones[i];
     if (!e) return;
     const px = size * s.s;
-    const frame = spinFrame(ms, s.phase + seed, still);
+    const frame = spinFrame(ms, s.phase * Math.round(sheet.frames / 16) + seed, still, sheet.frames, sheet.msPer);
     e.style.width = e.style.height = `${px}px`;
-    e.style.backgroundSize = `${px * RUNE_COLS}px ${px * RUNE_ROWS}px`;
+    e.style.backgroundSize = `${px * sheet.cols}px ${px * RUNE_ROWS}px`;
     e.style.backgroundPosition = `${-frame * px}px ${-runeRow(kind) * px}px`;
-    e.style.transform = `translate(${(s.x * size - px / 2).toFixed(1)}px, ${(s.y * size - px / 2).toFixed(1)}px)`;
+    e.style.transform = `translate(${(s.x * size - px / 2).toFixed(1)}px, ${(s.y * size - px / 2 + dy).toFixed(1)}px)`;
     e.style.opacity = String(s.a);
     e.style.zIndex = String(i);
   });
@@ -180,12 +197,14 @@ export class RuneFloat {
         e.style.setProperty('--flame', RUNE_FLAME[r.kind]);
         e.setAttribute('aria-label', `${runeName(r)}: ${runeText(r)}`);
         const stones = Array.from({ length: r.lv }, () => el('i', 'rfStone'));
-        for (const st of stones) st.style.backgroundImage = `url(${RUNE_ATLAS})`;
-        e.append(...stones);
+        for (const st of stones) st.style.backgroundImage = `url(${stonesUrl})`;
+        const flame = el('i', 'rfFlame');
+        flame.style.backgroundImage = `url(${flamesUrl})`;
+        e.append(el('i', 'rfHalo'), flame, ...stones);
         e.addEventListener('pointerdown', (ev) => this.down(ev, r.id, false));
         e.addEventListener('contextmenu', (ev) => ev.preventDefault());
         this.band.append(e);
-        c = { id: r.id, el: e, stones, kind: r.kind, lv: r.lv, size };
+        c = { id: r.id, el: e, stones, kind: r.kind, lv: r.lv, size, flame };
         this.clusters.set(r.id, c);
         if (from && come.has(r.id)) c.arrive = { x: from.x, y: from.y, at: now + [...come].indexOf(r.id) * 180 };
       }
@@ -223,8 +242,20 @@ export class RuneFloat {
   private draw(t: number, once = false): void {
     this.lastDraw = t;
     const still = reduced();
+    const drips: { x: number; y: number; len: number; a: number; colour: string }[] = [];
     for (const c of this.clusters.values()) {
-      drawStones(c.stones, c.kind, c.lv, c.size, t, still, c.id);
+      // (RUNE-FLOAT 2: each rune floats at its own pace, its stones turning slowly, its flames flickering round it, drops of flame falling)
+      const dy = bobOf(t, c.id, still);
+      drawStones(c.stones, c.kind, c.lv, c.size, t, still, c.id, HOVER_SHEET, dy);
+      const fl = flickerOf(t, c.id, still);
+      const fpx = c.size * 1.15;
+      const f = flameFrame(t, c.id, still);
+      c.flame.style.width = c.flame.style.height = `${fpx}px`;
+      c.flame.style.backgroundSize = `${fpx * FLAME_FRAMES}px ${fpx * RUNE_ROWS}px`;
+      c.flame.style.backgroundPosition = `${-f * fpx}px ${-runeRow(c.kind) * fpx}px`;
+      c.flame.style.transform = `translate(${(-fpx / 2).toFixed(1)}px, ${(-fpx * 0.62 + dy).toFixed(1)}px) scale(${fl.scale.toFixed(3)})`;
+      c.flame.style.opacity = fl.alpha.toFixed(3);
+      if (!c.arrive) for (const d of dripsOf(t, c.id, still)) drips.push({ x: c.el.offsetLeft + c.size / 2 + d.x, y: c.el.offsetTop + c.size / 2 + dy + d.y, len: d.len, a: d.a, colour: RUNE_FLAME[c.kind] });
       if (c.arrive) {
         const p = (t - c.arrive.at) / (still ? 1 : ARRIVE_MS);
         const box = c.el.getBoundingClientRect();
@@ -248,9 +279,51 @@ export class RuneFloat {
         }
       }
     }
+    this.drawDrips(drips);
     const g = this.ghost;
     if (g) drawStones(g.stones, g.rune.kind, g.rune.lv, 46, t, still, g.rune.id);
     if (once) return;
+  }
+
+  /** RUNE-FLOAT 2: the drops of flame falling from the stones, on a canvas laid over the row and the board below it (not page elements):
+   *  each a short glowing streak in its rune's colour, stretched as it falls and fading. Cleared only after it held some. */
+  private dripCanvas: HTMLCanvasElement | null = null;
+  private dripShown = false;
+  private drawDrips(list: readonly { x: number; y: number; len: number; a: number; colour: string }[]): void {
+    if (!list.length && !this.dripShown) return;
+    let cv = this.dripCanvas;
+    if (!cv) {
+      cv = this.dripCanvas = el('canvas', 'rfDrips');
+      this.band.append(cv);
+    }
+    const w = this.band.clientWidth;
+    const h = this.band.clientHeight + DRIP_FALL + 20;
+    const k = Math.min(2, devicePixelRatio || 1);
+    if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) {
+      cv.width = Math.round(w * k);
+      cv.height = Math.round(h * k);
+      cv.style.width = `${w}px`;
+      cv.style.height = `${h}px`;
+    }
+    const g = cv.getContext('2d');
+    if (!g) return;
+    g.setTransform(k, 0, 0, k, 0, 0);
+    g.clearRect(0, 0, w, h);
+    this.dripShown = list.length > 0;
+    g.globalCompositeOperation = 'lighter';
+    for (const d of list) {
+      const grad = g.createLinearGradient(d.x, d.y - d.len, d.x, d.y + 2);
+      grad.addColorStop(0, 'transparent');
+      grad.addColorStop(0.6, d.colour);
+      grad.addColorStop(1, '#fff');
+      g.globalAlpha = d.a;
+      g.fillStyle = grad;
+      g.beginPath();
+      g.ellipse(d.x, d.y - d.len / 2, 1.6, d.len / 2 + 1, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
   }
 
   // ---- the finger ----

@@ -5,6 +5,10 @@
 body[data-phase='deploy'] #runeRow { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
 body[data-phase='deploy'] #runeRow:not(:has(> :not([hidden]))) { display: none; }
 #runeBand { position: relative; flex: 1 1 auto; min-width: 0; height: 48px; pointer-events: none; }
+/* RUNE-FLOAT 2: the runes float outside the menu, in a row over the board's foot just above the panel's top edge (clear of its ribbon),
+   with no box behind them; the row grows upwards if the bag needs a second row. Only the stones take a finger. */
+#runeHover { display: none; }
+body[data-phase='deploy'] #runeHover { display: flex; position: absolute; left: 10px; right: 10px; bottom: calc(100% + 14px); z-index: 4; pointer-events: none; }
 #runeBand[hidden] { display: none; }
 
 .rfRune {
@@ -15,8 +19,14 @@ body[data-phase='deploy'] #runeRow:not(:has(> :not([hidden]))) { display: none; 
   content: ''; position: absolute; inset: 8% 4% -4%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--flame) 38%, transparent), transparent);
 }
+/* (over the board, a soft dark halo under each rune so it reads over bright ground; no box) */
+.rfHalo { position: absolute; inset: -8% -12% -16%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgb(10 7 4 / .6), rgb(10 7 4 / .28) 62%, transparent); }
 .rfRune:focus-visible { outline: 2px solid #ffe4a5; outline-offset: 1px; }
 .rfStone { position: absolute; left: 50%; top: 50%; background-repeat: no-repeat; pointer-events: none; }
+/* RUNE-FLOAT 2: each rune's flames round it, flickering in its colour (`flames.webp`, laid and wavered by runeFloat.ts), and the drops of
+   flame falling from the stones on a canvas over the row and the board below it */
+.rfFlame { position: absolute; left: 50%; top: 50%; background-repeat: no-repeat; pointer-events: none; mix-blend-mode: screen; transform-origin: 50% 85%; }
+.rfDrips { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
 .rfRune.dragging { opacity: .25; }
 .rfRune.mergeCan::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--flame) 70%, transparent), transparent); animation: rfCan 1.2s ease-in-out infinite; }
 .rfRune.mergeHot::before { inset: -10%; background: radial-gradient(closest-side, rgb(255 222 120 / .9), rgb(255 200 80 / .35) 60%, transparent); }

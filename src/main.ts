@@ -2713,7 +2713,11 @@ class Game {
     const { below, barBottom } = this.placeTopHud();
     const bar = $('bossBar');
     const head = bar.hidden ? below : barBottom - ORBS_ROW;
-    const area = { x: 0, y: head, w: viewW(), h: panel.top - head };
+    // (RUNE-FLOAT 2: the runes float in a row over the board's foot; the board is fitted above it, so no hero's tile is under a rune, and is seen
+    // through it below)
+    const hover = $('runeBand').hidden ? null : $('runeHover').getBoundingClientRect();
+    const foot = hover && hover.height ? Math.min(panel.top, hover.top) : panel.top;
+    const area = { x: 0, y: head, w: viewW(), h: foot - head };
     const b = this.b.board;
     let x0 = Infinity;
     let x1 = -Infinity;

@@ -10,6 +10,8 @@ import {
   orbitStones, runeMergePreview, socketBlock, socketKinds, spinFrame, SPIN_FRAMES, popAt, popLength, droppedRunes, HANG_MS, POP_MS, RISE_PX,
 } from '../src/runeFloatRules';
 import { gearLines } from '../src/unitInfoRules';
+import { BOB_PX, bobOf, DRIP_FALL, DRIP_MAX, DRIP_MS, dripsOf, flameFrame, flickerOf, FLAME_FRAMES, HOVER_SPIN_FRAMES, HOVER_SPIN_MS } from '../src/runeFloatRules';
+import { existsSync, readFileSync } from 'node:fs';
 
 /** Win `n` stars across the armies, filling each army's tiers in turn (each army beaten). */
 const stars = (m: Meta, n: number): void => {
@@ -249,5 +251,59 @@ describe('rune Auto: opened by stars', () => {
     assert.deepEqual(featuresToTell(m), ['autoRunes']);
     m.featuresTold.push('autoRunes');
     assert.deepEqual(featuresToTell(m), []);
+  });
+});
+
+// RUNE-FLOAT 2 (docs/notes/rune-float-2.md): the row over the board feels alive: each rune floats at its own pace, its stones turn slowly,
+// its flames flicker, drops of flame fall now and then; reduced motion holds all of it still.
+
+describe('RUNE-FLOAT 2: the row over the board, alive', () => {
+  it('each rune floats gently at its own pace and phase, so two are never in step; reduced motion holds it still', () => {
+    const at = (id: number) => Array.from({ length: 40 }, (_, i) => bobOf(i * 250, id, false));
+    for (const v of at(3)) assert.ok(Math.abs(v) <= BOB_PX + 1e-9);
+    assert.notDeepEqual(at(3), at(4));
+    assert.ok(Math.max(...at(3)) - Math.min(...at(3)) > BOB_PX, 'it rises and falls');
+    assert.equal(bobOf(1234, 3, true), 0);
+  });
+  it('the stones turn slowly: one turn in 6 to 10 s; the flames loop quickly', () => {
+    const turn = HOVER_SPIN_FRAMES * HOVER_SPIN_MS;
+    assert.ok(turn >= 6000 && turn <= 10000, `${turn} ms a turn`);
+    assert.equal(spinFrame(turn, 0, false, HOVER_SPIN_FRAMES, HOVER_SPIN_MS), 0);
+    assert.equal(spinFrame(HOVER_SPIN_MS * 5, 0, false, HOVER_SPIN_FRAMES, HOVER_SPIN_MS), 5);
+    const fr = new Set(Array.from({ length: 30 }, (_, i) => flameFrame(i * 70, 1, false)));
+    assert.ok(fr.size >= FLAME_FRAMES - 1, 'every flame frame comes round');
+  });
+  it('the flames flicker a little in size and brightness, each rune its own; reduced motion a still, soft flame', () => {
+    const f = Array.from({ length: 50 }, (_, i) => flickerOf(i * 37, 2, false));
+    for (const x of f) assert.ok(x.scale > 0.9 && x.scale < 1.1 && x.alpha > 0.6 && x.alpha <= 1);
+    assert.ok(new Set(f.map((x) => x.scale.toFixed(3))).size > 20, 'it wavers');
+    assert.deepEqual(flickerOf(500, 2, true), { scale: 1, alpha: 0.8 });
+  });
+  it('drops of flame fall now and then: a few at most, falling, stretching and fading; none for reduced motion', () => {
+    let most = 0;
+    let seen = 0;
+    for (let ms = 0; ms < 20000; ms += 50) {
+      const d = dripsOf(ms, 5, false);
+      most = Math.max(most, d.length);
+      seen += d.length ? 1 : 0;
+      for (const x of d) assert.ok(x.y >= 10 && x.y <= 10 + DRIP_FALL && x.a >= 0 && x.a <= 1);
+    }
+    assert.ok(most >= 1 && most <= DRIP_MAX, `at most ${DRIP_MAX} at once (${most})`);
+    assert.ok(seen > 0 && seen < 400 * 0.8, 'now and then, not always');
+    // (one drop's life: down, longer and fainter)
+    const one = (t: number) => dripsOf(t, 9, false)[0];
+    const t0 = Array.from({ length: 4000 }, (_, i) => i).find((t) => one(t) && one(t).y < 11)!;
+    const a = one(t0 + DRIP_MS * 0.3);
+    const b = one(t0 + DRIP_MS * 0.8);
+    assert.ok(b.y > a.y && b.len > a.len && b.a < a.a);
+    assert.deepEqual(dripsOf(5000, 5, true), []);
+  });
+  it('the row has its own sheets: the stones alone, turning slowly, and the flames, a row a kind in the atlas order', () => {
+    const meta = JSON.parse(readFileSync('src/art/fx/rune/hover.json', 'utf8'));
+    assert.equal(meta.stones, HOVER_SPIN_FRAMES);
+    assert.equal(meta.flames, FLAME_FRAMES);
+    const atlas = JSON.parse(readFileSync('src/art/fx/rune/atlas.json', 'utf8'));
+    meta.kinds.forEach((k: string, i: number) => assert.equal(atlas.strips[k][1], i, k));
+    for (const f of ['stones.webp', 'flames.webp']) assert.ok(existsSync(`src/art/fx/rune/${f}`));
   });
 });
