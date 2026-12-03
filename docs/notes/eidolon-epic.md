@@ -434,4 +434,4 @@ They are filmed on the fight's own clock, not a screen recording: `node tools/ei
 32 ms a frame and photographs each, so every frame is whole whatever the machine (a screen recording of the software renderer drops
 frames); `sh tools/eidolon-epic/clip.sh <frames> <id> <out.mp4>` makes the MP4 (31.25 frames a second taken to 30).
 
-The black fire (EIDOLON-EPIC 2) changes Vaelkhar's call, so his clip was filmed again from this branch; the other five are unchanged.
+All six were filmed again on this branch once 0.682 was merged in (the page reads "Version 0.682.0 · 9ee8d4ff"), so Vaelkhar's shows the black fire (EIDOLON-EPIC 2).
