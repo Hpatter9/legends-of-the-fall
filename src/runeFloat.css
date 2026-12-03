@@ -1,10 +1,22 @@
 /* RUNE-FLOAT (docs/notes/rune-float.md): the runes floating over the bench bar on the deploy screen, in a row with Auto merge and the
    Satchel at its right end. Each rune is a cluster of stones drawn from the Blender atlas (`render/runeArt.ts`), turned by `runeFloat.ts`; a
    soft pool of its ghost flame's colour (`--flame`) under it. Only the stones take a finger: the band's empty room lets taps through. */
+/* RUNE-FLOAT 2 (the director's (b)): Auto merge and the Satchel stay in the panel, at the right of the synergy line; only the runes float */
+#traitLine { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#traitLine > #traitHint { flex: 1 1 auto; min-width: 0; }
+body:not([data-phase='deploy']) #traitLine:not(:has(#traitHint:not(:empty))) { display: none; }
 #runeRow { display: none; }
 body[data-phase='deploy'] #runeRow { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
 body[data-phase='deploy'] #runeRow:not(:has(> :not([hidden]))) { display: none; }
 #runeBand { position: relative; flex: 1 1 auto; min-width: 0; height: 48px; pointer-events: none; }
+/* RUNE-FLOAT 2: the runes float outside the menu, in a row over the board's foot just above the panel's top edge (clear of its ribbon),
+   with no box behind them; the row grows upwards if the bag needs a second row. Only the stones take a finger. */
+#runeHover { display: none; }
+body[data-phase='deploy'] #runeHover { display: flex; position: absolute; left: 10px; right: 10px; bottom: calc(100% + 14px); z-index: 4; pointer-events: none; }
+/* (each moving piece on a layer of its own, and the row's paint kept to itself: a frame's float and flicker move layers, not repaint the board's
+   foot) */
+#runeHover #runeBand { contain: layout style; }
+#runeHover .rfStone, #runeHover .rfFlame { will-change: transform, opacity; }
 #runeBand[hidden] { display: none; }
 
 .rfRune {
@@ -15,9 +27,16 @@ body[data-phase='deploy'] #runeRow:not(:has(> :not([hidden]))) { display: none; 
   content: ''; position: absolute; inset: 8% 4% -4%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--flame) 38%, transparent), transparent);
 }
+/* (over the board, a soft dark halo under each rune so it reads over bright ground; no box) */
+.rfHalo { position: absolute; inset: -8% -12% -16%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgb(10 7 4 / .6), rgb(10 7 4 / .28) 62%, transparent); }
 .rfRune:focus-visible { outline: 2px solid #ffe4a5; outline-offset: 1px; }
 .rfStone { position: absolute; left: 50%; top: 50%; background-repeat: no-repeat; pointer-events: none; }
+/* RUNE-FLOAT 2: each rune's flames round it, flickering in its colour (`flames.webp`, laid and wavered by runeFloat.ts), and the drops of
+   flame falling from the stones on a canvas over the row and the board below it */
+.rfFlame { position: absolute; left: 50%; top: 50%; background-repeat: no-repeat; pointer-events: none; transform-origin: 50% 85%; }
+.rfDrips { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
 .rfRune.dragging { opacity: .25; }
+.rfRune.dragging .rfHalo { opacity: 0; }
 .rfRune.mergeCan::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--flame) 70%, transparent), transparent); animation: rfCan 1.2s ease-in-out infinite; }
 .rfRune.mergeHot::before { inset: -10%; background: radial-gradient(closest-side, rgb(255 222 120 / .9), rgb(255 200 80 / .35) 60%, transparent); }
 @keyframes rfCan { 50% { opacity: .55; } }
@@ -52,22 +71,22 @@ body[data-phase='deploy'] #runeRow:not(:has(> :not([hidden]))) { display: none; 
 @keyframes rbShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 
 /* Auto merge, while runes float: a medallion at the band's end, its count on a badge, so eight runes have the room at 360 */
-body.hasRunes[data-phase='deploy'] #benchWrap #runeRow #mergeAll { width: 46px; padding: 0; font-size: 0; justify-content: center; position: relative; flex: none; }
-body.hasRunes[data-phase='deploy'] #benchWrap #runeRow #mergeAll::before { margin: 0; width: 28px; height: 28px; }
-body.hasRunes[data-phase='deploy'] #benchWrap #runeRow #mergeAll::after {
+body.hasRunes[data-phase='deploy'] #traitLine #runeRow #mergeAll { width: 46px; padding: 0; font-size: 0; justify-content: center; position: relative; flex: none; }
+body.hasRunes[data-phase='deploy'] #traitLine #runeRow #mergeAll::before { margin: 0; width: 28px; height: 28px; }
+body.hasRunes[data-phase='deploy'] #traitLine #runeRow #mergeAll::after {
   content: attr(data-n); position: absolute; top: -4px; right: -3px; min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: 8px;
   font: 700 10px/16px var(--body); color: #2a1a05; background: linear-gradient(#ffe9a8, #e8b64b); box-shadow: 0 0 6px rgb(255 214 110 / .8);
 }
 /* the Satchel (relics, remedies and every hero's runes), once on the rune bench's head */
-body[data-phase='deploy'] #benchWrap #satchelBtn {
+body[data-phase='deploy'] #traitLine #satchelBtn {
   flex: none; width: 46px; height: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
   --pbw: 12px 14px; border-image: url(ui/buttons/plate-secondary.webp) var(--plate-secondary-slice) / var(--pbw) / 0 stretch;
 }
-body[data-phase='deploy'] #benchWrap #satchelBtn:active { border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--pbw) / 0 stretch; transform: translateY(1px); }
-body[data-phase='deploy'] #benchWrap #satchelBtn::before { content: ''; width: 34px; height: 34px; background: url(ui/buttons/satchel.webp) center / contain no-repeat; }
+body[data-phase='deploy'] #traitLine #satchelBtn:active { border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--pbw) / 0 stretch; transform: translateY(1px); }
+body[data-phase='deploy'] #traitLine #satchelBtn::before { content: ''; width: 34px; height: 34px; background: url(ui/buttons/satchel.webp) center / contain no-repeat; }
 #satchelBtn[hidden] { display: none !important; }
-body[data-phase='deploy'] #benchWrap #satchelBtn:focus-visible { outline: 2px solid #ffe4a5; outline-offset: 2px; }
+body[data-phase='deploy'] #traitLine #satchelBtn:focus-visible { outline: 2px solid #ffe4a5; outline-offset: 2px; }
 
 /* the rune's card (kept from the rune bench) */
 .omWell.rbInfo { display: flex; align-items: center; gap: 12px; }

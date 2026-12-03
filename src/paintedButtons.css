@@ -209,13 +209,13 @@ button.primary::after, button.pbPrimary::after { content: none; }
 body[data-phase='deploy'] #top button:not(#mute):not(#gear):not(#speed),
 body[data-phase='deploy'] #buttons button,
 body[data-phase='deploy'] #buttons button:not(#fight),
-body[data-phase='deploy'] #benchWrap #mergeAll,
+body[data-phase='deploy'] #traitLine #mergeAll,
 body[data-phase='deploy'] #formBtn {
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
   --pbw: 12px 14px; border-image: url(ui/buttons/plate-secondary.webp) var(--plate-secondary-slice) / var(--pbw) / 0 stretch;
   color: #f4ead2; text-shadow: 0 1px 2px #000;
 }
-:is(body[data-phase='deploy'] #buttons button, body[data-phase='deploy'] #benchWrap #mergeAll, body[data-phase='deploy'] #formBtn):active:not(:disabled) {
+:is(body[data-phase='deploy'] #buttons button, body[data-phase='deploy'] #traitLine #mergeAll, body[data-phase='deploy'] #formBtn):active:not(:disabled) {
   border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; filter: none; transform: translateY(1px);
 }
 :is(body[data-phase='deploy'] #buttons button, body[data-phase='deploy'] #formBtn):disabled { border-image: url(ui/buttons/plate-secondary-off.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; opacity: 1; color: #b9b3a4; }
@@ -231,10 +231,10 @@ body[data-phase='deploy'] #buttons #fight::before { background-image: url(ui/but
 body[data-phase='deploy'] #buttons #summon::before { background-image: url(ui/buttons/hire.webp); }
 body[data-phase='deploy'] #buttons #auto::before { background-image: url(ui/buttons/auto-place.webp); }
 body[data-phase='deploy'] #buttons #homeBtn::before { background-image: url(ui/buttons/home.webp); }
-#benchWrap #mergeAll::before, #formBtn::before {
+#traitLine #mergeAll::before, #formBtn::before {
   content: ''; display: inline-block; flex: none; width: 24px; height: 24px; margin-right: 4px; vertical-align: middle; background: center / contain no-repeat;
 }
-#benchWrap #mergeAll::before { background-image: url(ui/buttons/auto-merge.webp); }
+#traitLine #mergeAll::before { background-image: url(ui/buttons/auto-merge.webp); }
 #formBtn::before { background-image: url(ui/buttons/formations.webp); }
 #ptSuggest::before { content: ''; display: inline-block; width: 24px; height: 24px; margin-right: 4px; vertical-align: middle; background: url(ui/buttons/auto-pick.webp) center / contain no-repeat; }
 #ptGo::before { content: ''; display: inline-block; width: 30px; height: 30px; margin-right: 6px; vertical-align: middle; background: url(ui/buttons/march.webp) center / contain no-repeat; }
