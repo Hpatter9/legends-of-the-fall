@@ -119,3 +119,9 @@ The game's own drawing is cheaper than the stand-ins' (no layer is drawn again i
 frames a second while panning on this throttled desktop browser, is the browser's own cost of laying down the larger painted
 pictures. The runs swing by about five frames a second each way (the stand-ins' pans ran 30 to 40).
 Shots before and after at the three phones: `docs/samples/war-table-art/before/`, `after/`.
+
+## WAR-TABLE-RANKS: the bases
+
+Each army's piece now stands on a base of the metal its stars have earned, and an army with every star won lies fallen; that fallen piece
+is the one look of a defeated army, so the crossed-out seal by a beaten camp is no longer drawn (its painting stays in the art, unused).
+See `docs/notes/war-table-ranks.md`.
