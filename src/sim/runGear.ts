@@ -52,7 +52,7 @@ import type { Meta } from './meta';
 import { OLD_BASES } from './equipBases';
 import { claimLegends } from './legends';
 import { unpackSatchel } from './remedies';
-import { BREAK_GOLD, RUNE_SALT, WAVE_SOURCE, addRune, openerKind, allRunes, autoRunes, rollRune, runeName, runeStats, takeOffRune, whereRune, type Rune } from './runes';
+import { BREAK_GOLD, RUNE_SALT, WAVE_SOURCE, addRune, allRunes, autoRunes, rollRune, runeName, runeStats, takeOffRune, whereRune, type Rune } from './runes';
 import { mixSeed, Rng } from './rng';
 import { armyIndex } from './armies';
 import { AUTO_WEAR, wearState, type Fought, type WearNote } from './wear';
@@ -147,8 +147,6 @@ export function findSlotGear(run: Run, id: number, slot: Slot, tier: number, sta
 /** A rune run's won wave's rune (the first wave, every fourth and the last: `waveGivesRune`): one of level I, from its own side stream (`WAVE_SOURCE`). */
 export function waveRune(run: Run): Gear {
   const r = rollRune(run.runes!, run.seed, run.stage, WAVE_SOURCE, 0, 1);
-  // (RUNE-WAVE-ONE: the first wave's rune is always one a hero can wear: a Keystone there is carved again, from its own side stream)
-  if (run.stage === 1 && r.kind === 'keystone') r.kind = openerKind(run.seed);
   return runeGear(r, 'charm');
 }
 
@@ -157,11 +155,12 @@ export function waveRune(run: Run): Gear {
 export const RUNE_PRICE: readonly number[] = [0, 50, 120, 240, 360, 480];
 
 /** FEWER-RUNES: the share of a Calamity's fight finds (a plain fight's, an elite's, a chest's on the map) that are kept as runes; a boss's and
- *  a mimic's always are, and what is bought or chosen on the road is as it was. */
+ *  a mimic's always are, and what is bought or chosen on the road is as it was. (RUNE-FLOAT tried a sixth; the bot's full clears went from
+ *  3 seeds in 200 to none, so the director kept a third: docs/notes/rune-float.md.) */
 export const FIND_KEEP = { share: 1 / 3 };
 /** The salt of that choice's side stream: `mixSeed(run.seed, RUNE_SALT, KEEP_SALT, stage, source, id)`. */
 export const KEEP_SALT = 0x6b33;
-/** Whether a fight's find is kept (FEWER-RUNES): always in a run without runes and from a boss; else one time in three, from the rune side
+/** Whether a fight's find is kept (FEWER-RUNES): always in a run without runes and from a boss; else `FIND_KEEP.share` of the time, from the rune side
  *  stream, so nothing else the run draws moves. */
 export function keepsFind(run: Run, g: Gear, stage: number, source: number): boolean {
   if (!g.rune || !run.runes || source === SOURCE.boss) return true;
@@ -267,7 +266,7 @@ export function loseFound(run: Run, id: number): boolean {
   return true;
 }
 /** Whether a piece of run gear can be raised (simple gear below the top tier; a found piece below level 20). */
-export const canTemper = (g: Gear): boolean => (g.rune ? g.rune.lv < 5 && g.rune.kind !== 'keystone' : g.piece ? g.piece.level < MAX_ITEM_LEVEL : g.tier < MAX_TIER);
+export const canTemper = (g: Gear): boolean => (g.rune ? g.rune.lv < 5 : g.piece ? g.piece.level < MAX_ITEM_LEVEL : g.tier < MAX_TIER);
 /** What a temper makes of a piece (a preview): a simple piece a tier up, a found piece `UPGRADE_LEVELS` higher. */
 export const tempered = (g: Gear): Gear => (g.rune ? runeGear({ ...g.rune, lv: Math.min(5, g.rune.lv + 1) as Rune['lv'] }, g.slot) : g.piece ? pieceGear({ ...g.piece, level: Math.min(MAX_ITEM_LEVEL, g.piece.level + UPGRADE_LEVELS) }) : makeGear(g.id, g.slot, g.tier + 1));
 

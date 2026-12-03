@@ -32,7 +32,7 @@ export const SYSTEM_FINDERS: Partial<Record<TipId, () => HTMLElement | null>> = 
   equipment: () => onShow(byText('.eqAuto button', 'Equip best')),
   // (FIRST-HOUR: only when a hero is really waiting on the bench: a placed hero's card is still a child of the bench, hidden)
   recycle: () => (document.body.dataset.phase === 'deploy' && document.querySelectorAll('#bench .card:not(.placed)').length > 1 ? onShow(q('#bench .card:not(.placed)')) : null),
-  runes: () => (document.body.dataset.phase === 'deploy' && q('#runeBench .rbTile:not(.empty)') ? onShow(q('#benchGrip')) : null),
+  runes: () => (document.body.dataset.phase === 'deploy' && q('#runeBand .rfRune') ? onShow(q('#runeBand .rfRune')) : null),
   retry: () => onShow(q('#lives:not([hidden])')),
   autoReplay: () => onShow(q('.asAuto')),
 };
