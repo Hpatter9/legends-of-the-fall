@@ -223,6 +223,8 @@ export class UnitSprite {
   private lifeKey = '';
   /** DUEL-SHOW (`duelShow.ts`): a bystander watching a duel from outside the ring: no health bar over it, it takes no part. */
   bystander = false;
+  /** EIDOLON-EPIC: thrown up into the air by an Eidolon's blow (Gorm's pillars), px over its own ground; the page's call sets it (looks only). */
+  toss = 0;
 
   constructor(public unit: Unit, private readonly equipmentStep = unit.awaken ?? 0) {
     const def = defOf(unit);
@@ -525,6 +527,7 @@ export class UnitSprite {
       const n = framesOf(this.sheet, 'dead').length;
       frame = n - 1 - Math.floor(rising * n);
     }
+    if (this.toss) lift += this.toss;
     const list = rowFrames(this.sheet, row ?? anim);
     const action = row ?? anim;
     if (attackProgress !== undefined && (action === 'attack' || action === 'attack2') && hasRow(this.sheet, action)) {

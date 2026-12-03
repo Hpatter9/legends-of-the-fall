@@ -2,6 +2,7 @@
 // to the tiles as shapes (no mask a row), every picture of the chosen Eidolon named to be made ready ahead, and the page's rules that had
 // each piece of a call restyle the whole page.
 import { test } from 'node:test';
+import { EPIC_GROUND, isEpic } from '../src/eidolonEpicRules';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { cutToBox, rowShapes } from '../src/render/groundCutRules';
@@ -62,7 +63,9 @@ test('every Eidolon names the pictures of its call, each a file the game has, so
     const st = STAGED[e.id];
     assert.ok(st, `${e.id} is staged`);
     for (const sh of [st.pillar, st.explosion, st.fire, st.smoke, st.embers]) assert.ok(urls.includes(`eidolons/fx/${sh.sheet}.webp`));
-    assert.deepEqual(groundSheets(e.id), [st.sigil, st.scorch, st.cracks]);
+    // (EIDOLON-EPIC: a new call lays only its ground's scorch, no sigil and no cracks: Aurelan's ground smoulders as Askel's does)
+    if (isEpic(e.id)) assert.deepEqual(groundSheets(e.id), [EPIC_GROUND[e.id]]);
+    else assert.deepEqual(groundSheets(e.id), [st.sigil, st.scorch, st.cracks]);
   }
   assert.deepEqual(pageSheets('nobody'), []);
   assert.deepEqual(groundSheets('nobody'), []);

@@ -353,6 +353,15 @@ export class StandView {
         const k = this.world.scale.x;
         return { x: this.world.x + wx * k, y: this.world.y + wy * k };
       },
+      // (EIDOLON-EPIC: a point of the ground, fractional tiles and off the board too, at the height of the tile nearest it)
+      ground: (u, v) => {
+        const bd = this.state?.b.board;
+        if (!bd) return null;
+        const t = tileAt(bd, Math.max(0, Math.min(bd.w - 1, Math.round(u))), Math.max(0, Math.min(bd.d - 1, Math.round(v))));
+        const [wx, wy] = at(u, v, t?.h ?? 0);
+        const k = this.world.scale.x;
+        return { x: this.world.x + wx * k, y: this.world.y + wy * k };
+      },
       stage: () => this.host.app.canvas,
     });
     orbs.prepend(this.eid.horn.root);

@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.682.0',
+    date: '2026-12-03',
+    title: 'The six Eidolons reborn',
+    notes: ['Every Eidolon has a new painted call: Askel\'s burning run, Aurelan\'s leap and column, Nivra\'s ice ring, Voltara\'s pylon cage, Gorm\'s pillars.', 'Vaelkhar\'s Shadow Hunt: night falls, chains pin the foes, his head rises from the dark and burns them in shadow fire.', 'Calls are smoother, boss cards wait until a call ends, and the king\'s disc steps aside for the strike.'],
+  },
+  {
     version: '0.681.0',
     date: '2026-12-03',
     title: 'Kings on magic discs',

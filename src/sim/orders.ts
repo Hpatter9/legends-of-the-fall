@@ -12,12 +12,13 @@ import { castSpell, type SpellId } from './spells';
 import { castDecree } from './decrees';
 import { isSilenced } from './ailments';
 import { canCallEidolon, strikeEidolon } from './eidolons';
+import type { EidolonAim } from './eidolonShapes';
 import { applyCharge, applyTactic, orderCharge, orderTactic, type Tactic } from './tactics';
 
 /** A tap waiting for the next tick. */
-export type Order = { t: number; kind: 'ult'; unit: number } | { t: number; kind: 'eidolon'; id: string } | { t: number; kind: 'charge' } | { t: number; kind: 'tactic'; to: Tactic };
+export type Order = { t: number; kind: 'ult'; unit: number } | { t: number; kind: 'eidolon'; id: string; aim?: EidolonAim } | { t: number; kind: 'charge' } | { t: number; kind: 'tactic'; to: Tactic };
 /** What a fight's log keeps: each ultimate ordered, each king's spell cast, and the War Horn blown (EIDOLONS), at the battle time it was asked for. */
-export type LogEntry = { t: number; kind: 'ult'; unit: number } | { t: number; kind: 'spell'; id: SpellId; u: number; v: number } | { t: number; kind: 'eidolon'; id: string } | { t: number; kind: 'charge' } | { t: number; kind: 'decree' } | { t: number; kind: 'tactic'; to: Tactic };
+export type LogEntry = { t: number; kind: 'ult'; unit: number } | { t: number; kind: 'spell'; id: SpellId; u: number; v: number } | { t: number; kind: 'eidolon'; id: string; aim?: EidolonAim } | { t: number; kind: 'charge' } | { t: number; kind: 'decree' } | { t: number; kind: 'tactic'; to: Tactic };
 
 /** How long a queued ultimate waits for its hero to be free and to have something to hit, before the order lapses (the meter stays full). */
 export const ORDER_WAIT_MS = 3000;
@@ -41,9 +42,11 @@ export function orderUltimate(b: Battle, unit: number): boolean {
 
 /** The War Horn blown in a fight (EIDOLONS, `eidolons.ts`): queue the Eidolon's call for the next tick. Refuses (false, nothing changes)
  *  unless `canCallEidolon` and `id` is the Eidolon the fight was armed with. Only the player's tap calls it: no bot ever does. */
-export function orderEidolon(b: Battle, id: string): boolean {
+export function orderEidolon(b: Battle, id: string, aim?: EidolonAim): boolean {
   if (!canCallEidolon(b) || b.eidolon!.id !== id) return false;
-  (b.orders ??= []).push({ t: b.t, kind: 'eidolon', id });
+  // (EIDOLON-EPIC: where the page aims a shaped strike from (Askel's cone, from the side of the screen he stands on), kept in the order
+  // and the log so a fight replays it)
+  (b.orders ??= []).push({ t: b.t, kind: 'eidolon', id, ...(aim ? { aim } : {}) });
   return true;
 }
 
@@ -54,7 +57,7 @@ export function applyOrders(b: Battle, out: BattleEvent[]): void {
   for (const o of due) {
     // (the War Horn blown: the Eidolon strikes now, at the start of this tick, before anyone acts; EIDOLONS)
     if (o.kind === 'eidolon') {
-      if (strikeEidolon(b, out)) (b.log ??= []).push({ t: o.t, kind: 'eidolon', id: o.id });
+      if (strikeEidolon(b, out, o.aim)) (b.log ??= []).push({ t: o.t, kind: 'eidolon', id: o.id, ...(o.aim ? { aim: o.aim } : {}) });
       continue;
     }
     // (the player's Charge!: the held heroes go, `tactics.ts`)
@@ -89,7 +92,7 @@ export function replayLog(b: Battle, log: readonly LogEntry[]): void {
   for (const e of log) {
     if (e.t !== b.t) continue;
     if (e.kind === 'ult') orderUltimate(b, e.unit);
-    else if (e.kind === 'eidolon') orderEidolon(b, e.id);
+    else if (e.kind === 'eidolon') orderEidolon(b, e.id, e.aim);
     else if (e.kind === 'decree') castDecree(b);
     else if (e.kind === 'charge') orderCharge(b);
     else if (e.kind === 'tactic') orderTactic(b, e.to);

@@ -163,6 +163,8 @@ export interface Pose {
   scale?: number;
   flip?: boolean;
   rot?: number;
+  /** EIDOLON-EPIC: stretched across (a torrent reaching out, a creature squashed through a turn), on top of `scale`. */
+  sx?: number;
 }
 
 /** What a piece is drawn from: its sheet's frames (`cols` by `rows`), its box on the page (w, h) and where in the box its anchor is. */
@@ -306,7 +308,8 @@ export class CallCanvas {
         c.setTransform(S, 0, 0, S, at.x * S, at.y * S);
         if (at.rot) c.rotate(at.rot);
         const sc = at.scale ?? 1;
-        if (sc !== 1 || at.flip) c.scale(at.flip ? -sc : sc, sc);
+        const sx = sc * (at.sx ?? 1);
+        if (sc !== 1 || sx !== 1 || at.flip) c.scale(at.flip ? -sx : sx, sc);
         c.globalAlpha = Math.min(1, at.alpha);
         const row = at.row ?? 0;
         if (k.glow) {
