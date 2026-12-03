@@ -54,12 +54,24 @@ test('the king is shown through the march now, its disc following the party', ()
   assert.equal(kingShown({ phase: 'won', duel: false, stand: false, home: false, marching: true, on: false }), false);
 });
 
-test('every ruler has its disc and its trail, and all eight painted sheets, cut as strips of square frames', () => {
+test('every ruler has its disc and its trail, and its painted sheets, cut as strips of square frames (a west idle only while its twin is not fuller)', () => {
   const meta = JSON.parse(readFileSync('src/art/fx/king-disc/discs.json', 'utf8'));
   for (const r of RULERS) {
     assert.ok(existsSync(`src/art/fx/king-disc/${r}.webp`) && meta.frames[r] === 16, `${r}'s disc`);
     assert.ok(meta.trails[r], `${r}'s trail`);
-    for (const s of KING_SHEETS) assert.ok(existsSync(`src/art/king-field/${r}-${s}.webp`), `${r}-${s}`);
+    for (const s of KING_SHEETS) {
+      // (ART-WIRE-5: a west idle whose east twin has sixteen frames is mirrored from it, and not cut, `tools/combat-king/cut-art.py`)
+      const west = s === 'idle-nw' || s === 'idle-sw';
+      const twin = `art-source/king-field/${r}-idle-${s[5]}e.png`;
+      if (west && existsSync(twin) && sourceFrames(twin) >= 9) assert.ok(!existsSync(`src/art/king-field/${r}-${s}.webp`), `${r}-${s} mirrored, not carried`);
+      else assert.ok(existsSync(`src/art/king-field/${r}-${s}.webp`), `${r}-${s}`);
+    }
   }
   assert.ok(existsSync('src/art/fx/king-disc/trails.webp'));
 });
+
+/** A painted source strip's frames (224 px square cells), read from its PNG header's width. */
+function sourceFrames(path: string): number {
+  const b = readFileSync(path);
+  return Math.floor(b.readUInt32BE(16) / 224);
+}
