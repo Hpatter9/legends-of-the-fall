@@ -11,7 +11,7 @@ import { heroKitOf, ultFull } from './heroKits';
 import { castSpell, type SpellId } from './spells';
 import { castDecree } from './decrees';
 import { isSilenced } from './ailments';
-import { canCallEidolon, strikeEidolon } from './eidolons';
+import { canCallEidolon, mayAnswer, strikeEidolon } from './eidolons';
 import type { EidolonAim } from './eidolonShapes';
 import { applyCharge, applyTactic, orderCharge, orderTactic, type Tactic } from './tactics';
 
@@ -41,9 +41,10 @@ export function orderUltimate(b: Battle, unit: number): boolean {
 }
 
 /** The War Horn blown in a fight (EIDOLONS, `eidolons.ts`): queue the Eidolon's call for the next tick. Refuses (false, nothing changes)
- *  unless `canCallEidolon` and `id` is the Eidolon the fight was armed with. Only the player's tap calls it: no bot ever does. */
+ *  unless `canCallEidolon` and `id` is an Eidolon the fight was armed with (the one chosen, or since EIDOLON-HORN another bound one, picked
+ *  from the horn's fan: the order and the log name it, so a replay calls the same). Only the player's tap calls it: no bot ever does. */
 export function orderEidolon(b: Battle, id: string, aim?: EidolonAim): boolean {
-  if (!canCallEidolon(b) || b.eidolon!.id !== id) return false;
+  if (!canCallEidolon(b) || !mayAnswer(b, id)) return false;
   // (EIDOLON-EPIC: where the page aims a shaped strike from (Askel's cone, from the side of the screen he stands on), kept in the order
   // and the log so a fight replays it)
   (b.orders ??= []).push({ t: b.t, kind: 'eidolon', id, ...(aim ? { aim } : {}) });
@@ -57,7 +58,7 @@ export function applyOrders(b: Battle, out: BattleEvent[]): void {
   for (const o of due) {
     // (the War Horn blown: the Eidolon strikes now, at the start of this tick, before anyone acts; EIDOLONS)
     if (o.kind === 'eidolon') {
-      if (strikeEidolon(b, out, o.aim)) (b.log ??= []).push({ t: o.t, kind: 'eidolon', id: o.id, ...(o.aim ? { aim: o.aim } : {}) });
+      if (strikeEidolon(b, out, o.aim, o.id)) (b.log ??= []).push({ t: o.t, kind: 'eidolon', id: o.id, ...(o.aim ? { aim: o.aim } : {}) });
       continue;
     }
     // (the player's Charge!: the held heroes go, `tactics.ts`)

@@ -47,3 +47,11 @@ export function groundSheets(id: string): StageSheet[] {
 
 /** Whether the warming is still to do for this Eidolon: once for each, and again only when another is chosen. */
 export const warmDue = (chosen: string | null | undefined, warmed: string | null): chosen is string => !!chosen && chosen !== warmed;
+
+/** EIDOLON-HORN (docs/notes/eidolon-horn.md): the horn's fan may call any bound Eidolon, so the warming is kept per Eidolon: due once for
+ *  each, however many have been warmed before it. */
+export const warmDueOf = (id: string | null | undefined, warmed: ReadonlySet<string>): id is string => !!id && !warmed.has(id);
+
+/** EIDOLON-HORN: what is fetched for every bound Eidolon as a board is first seen, cheaply: its portrait on the fan's node (small). The
+ *  chosen one is warmed in full as before; the rest of a node's sheets the moment the fan opens. */
+export const nodeSheet = (id: string): string => `eidolons/${id}-card.webp`;

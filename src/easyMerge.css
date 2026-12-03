@@ -7,18 +7,7 @@
 @keyframes mergeTagIn { from { opacity: 0; transform: translate(-50%, -80%); } to { opacity: 1; transform: translate(-50%, -100%); } }
 @media (prefers-reduced-motion: reduce) { #mergeTag { animation: none; } }
 
-/* THUMB-HUD (docs/notes/thumb-hud.md): the Merge button on a bench card whose hero has a match ready (it took the ⇧ badge's place): a tap
-   merges the pair, no drag. A small gold pill along the card's top edge (clear of the middle, where a card is picked up to drag), a thumb's height to hit. */
-body[data-phase='deploy'] #bench .card .mergeMark.mergeBtn, #bench .card .mergeMark.mergeBtn {
-  position: absolute; z-index: 2; left: 50%; right: auto; top: 2px; bottom: auto; translate: -50% 0; width: auto; height: 22px; min-width: 0; min-height: 0;
-  display: flex; align-items: center; gap: 2px; padding: 0 6px 0 3px; margin: 0; border: 1px solid #7a5420; border-image: none; border-radius: 11px;
-  font: 700 11px/20px var(--body, sans-serif); color: #2a1a06; background: linear-gradient(#ffe9a8, #f2c25c);
-  box-shadow: 0 0 8px rgb(255 214 110 / 0.75), 0 1px 3px #000a; animation: mergeBob 1.2s ease-in-out infinite; cursor: pointer; }
-#bench .card .mergeBtn i { width: 16px; height: 16px; background: url(ui/combat-icon-merge.png) center / contain no-repeat; }
-/* (the pill's own hit area is taller than it looks) */
-#bench .card .mergeBtn::before { content: ''; position: absolute; inset: -6px -4px; }
-#bench .card .mergeBtn:active { filter: brightness(0.9); transform: scale(0.95); }
-@media (prefers-reduced-motion: reduce) { #bench .card .mergeMark.mergeBtn { animation: none; } }
+/* (THUMB-HUD's Merge button across a card's face is gone: MERGE-MARK's badge in its corner took its place, `mergeMark.css`) */
 /* (a chosen hero's matches on the bench pulse while it waits for a tap on one) */
 body[data-phase='deploy'] #bench .card.mergeCan { animation: mergeCanPulse 1.1s ease-in-out infinite; }
 @keyframes mergeCanPulse { 50% { box-shadow: 0 0 0 2px #ffe08a, 0 0 16px #ffcf5a; } }

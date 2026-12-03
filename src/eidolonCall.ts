@@ -56,7 +56,9 @@ import dustWhite from './art/fx/vfx/dust_white.png';
 import smokeDark from './art/fx/vfx/smoke_dark.png';
 import darkCircle from './art/fx/magic/dark_circle.png';
 import { pictureFrame, ULT_CAM, zoomAboutPt } from './ultCameraRules';
-import { fxUrl, groundSheets, pageSheets, warmDue } from './eidolonWarmRules';
+import { fxUrl, groundSheets, nodeSheet, pageSheets, warmDueOf } from './eidolonWarmRules';
+import { HornFan } from './hornFan';
+import { defaultPick, fanNodes, READY_WAIT_MS, WARM_AFTER_MS } from './hornFanRules';
 import { bakeBright, bakeGlow, CallCanvas, holdImage } from './callCanvas';
 import { boulderPiece, chipPiece, driftPiece, emberPiece, flarePiece, fxPiece, glowBakes, markPiece, pillarGlow, stagePieces, stageScale, wakePiece, type CallEnv } from './callPieces';
 import { faultLine, fxBudget, FX_CELL, jagged, pillarOrder, RING, spreadShocks, STRIKE_FX, type FxStrip, type StrikeLook } from './eidolonFx';
@@ -321,40 +323,58 @@ export class EidolonCall {
 
   /* ------------------------------------------------------------------ the fight */
 
-  /** A fight begins: it may call the chosen Eidolon when the horn is full (`mid`: the wave's boss is a mid-boss). */
-  arm(b: Battle, mid = false, trial = false): void {
+  /** A fight begins: it may call the chosen Eidolon when the horn is full (`mid`: the wave's boss is a mid-boss; `trial`: a trial against
+   *  a great being, given as the Eidolon whose trial it is where the page knows it). EIDOLON-HORN: armed with every bound Eidolon, so the
+   *  horn's fan may call any of them. */
+  arm(b: Battle, mid = false, trial: boolean | string = false): void {
     this.b = b;
     const m = this.opts.meta();
     const id = chosenOf(m);
-    if (hornReady(m) && id) armEidolon(b, id, { mid, trial, drainBonus: drainBonus(m) });
+    this.trialOf = typeof trial === 'string' ? trial : undefined;
+    if (hornReady(m) && id) armEidolon(b, id, { mid, trial: !!trial, drainBonus: drainBonus(m), may: boundOf(m) });
     this.refresh(b);
     // (the figure, the sheets and the ground's pictures made ready before they are needed, so the cinematic never waits on them)
     this.warm(id);
+    this.warmNodes();
   }
+  /** EIDOLON-HORN: the Eidolon whose own trial this fight is (it cannot answer there). */
+  private trialOf: string | undefined;
 
   /** EIDOLON-SMOOTH: the chosen Eidolon's pictures made ready ahead of its call, whether or not the horn is full yet (it may fill in the
    *  fight): each fetched and decoded now and held, so none is decoded on the frame it first shows, and the ground's sheets loaded for
    *  the board (which hands them to the graphics card before the fight: `texReady.ts`). Once for each Eidolon chosen. */
-  private warmed: string | null = null;
+  private readonly warmed = new Set<string>();
   private readonly held: HTMLImageElement[] = [];
-  private warm(id: string | null | undefined): void {
-    if (!warmDue(id, this.warmed)) return;
-    this.warmed = id;
-    const mon = MONS[id];
-    const urls = [figureUrl(id), cardUrl(id), ...pageSheets(id), ...Object.values(SPRITES)];
-    if (mon) urls.push(MON_SHEETS[mon.sheet], MON_BREATHS[mon.sheet] ?? askelBreath);
-    // (the last Eidolon's are let go; these are held, so their decoded pictures stay. EIDOLON-SMOOTH 2: held where the call's canvases
-    //  draw from (`callCanvas.ts`); and the glows under its strips are made now, each as its sheet is decoded)
-    this.held.length = 0;
-    this.held.push(...urls.map(holdImage));
+  /** EIDOLON-HORN: each warmed Eidolon's pictures, decoded (a pick waits on these behind the horn's flourish). */
+  private readonly decoded = new Map<string, Promise<unknown>>();
+  private warm(id: string | null | undefined, full = true): void {
+    if (!id) return;
+    if (warmDueOf(id, this.warmed)) {
+      this.warmed.add(id);
+      const mon = MONS[id];
+      const urls = [figureUrl(id), cardUrl(id), ...pageSheets(id), ...Object.values(SPRITES)];
+      if (mon) urls.push(MON_SHEETS[mon.sheet], MON_BREATHS[mon.sheet] ?? askelBreath);
+      // (held, so their decoded pictures stay. EIDOLON-SMOOTH 2: held where the call's canvases draw from (`callCanvas.ts`). EIDOLON-HORN:
+      //  kept for each Eidolon warmed, as any bound one may answer; the decoding is off the page's thread)
+      const held = urls.map(holdImage);
+      this.held.push(...held);
+      this.decoded.set(id, Promise.allSettled(held.map((i) => (typeof i.decode === 'function' ? i.decode() : Promise.resolve()))));
+    }
+    // (EIDOLON-HORN: what costs the page's own thread (the glows under its strips, the ground's sheets, the stand-in's scaled painting)
+    //  is done for the chosen Eidolon as before, and for another only once it is picked from the fan, behind the horn's flourish: done for
+    //  all five others as the fan opened, it held one frame for seconds on a slow phone)
+    if (!full || this.baked.has(id)) return;
+    const done: Promise<unknown>[] = [this.decoded.get(id) ?? Promise.resolve()];
+    this.baked.add(id);
+    const after = (img: HTMLImageElement, f: () => unknown) => {
+      if (typeof img.decode === 'function') done.push(img.decode().then(f, () => undefined));
+      else img.addEventListener('load', () => f(), { once: true });
+    };
     const e = eidolonById(id);
     if (e) for (const g of glowBakes(id, LOOKS[e.element].glow, e.element === 'dark')) {
-      const img = holdImage(g.src);
-      const bake = () => (g.glow ? bakeGlow(g.src, g.cols, g.rows, g.glow, g.scale) : bakeBright(g.src));
-      if (typeof img.decode === 'function') img.decode().then(bake, () => undefined);
-      else img.addEventListener('load', bake, { once: true });
+      after(holdImage(g.src), () => (g.glow ? bakeGlow(g.src, g.cols, g.rows, g.glow, g.scale) : bakeBright(g.src)));
     }
-    for (const sh of groundSheets(id)) void loadGroundSheet(sh);
+    for (const sh of groundSheets(id)) done.push(loadGroundSheet(sh));
     // (EIDOLON-EPIC: the stand-in creature's painting brought down to its size once, as soon as it is decoded)
     if (isEpic(id)) {
       // (and each of its effect sheets drawn once, small, so its first real draw mid-call does not pay to bring the picture up)
@@ -363,13 +383,15 @@ export class EidolonCall {
       const pg = prime.getContext('2d');
       for (const u of pageSheets(id).filter((x) => x.includes('/epic-') || x.includes('/motion-'))) {
         const im = holdImage(u);
-        if (typeof im.decode === 'function') im.decode().then(() => pg?.drawImage(im, 0, 0, 2, 2), () => undefined);
+        after(im, () => pg?.drawImage(im, 0, 0, 2, 2));
       }
-      const fig = holdImage(figureUrl(id));
-      const scale = () => void warmFigure(figureUrl(id));
-      if (typeof fig.decode === 'function') fig.decode().then(scale, () => undefined);
+      after(holdImage(figureUrl(id)), () => warmFigure(figureUrl(id)));
     }
+    this.ready.set(id, Promise.allSettled(done));
   }
+  /** EIDOLON-HORN: the Eidolons whose page work is done or under way, and each one's promise of being ready to call. */
+  private readonly baked = new Set<string>();
+  private readonly ready = new Map<string, Promise<unknown>>();
 
   /** Each frame: the page's battle (a new wave's deploy shows the horn as the save holds it, not the last fight's blown one). */
   see(b: Battle): void {
@@ -384,12 +406,14 @@ export class EidolonCall {
     }
     this.b = b;
     this.closeSheet();
-    // (EIDOLON-SMOOTH: a new board, its heroes still being placed: the chosen Eidolon's pictures are made ready now)
+    // (EIDOLON-SMOOTH: a new board, its heroes still being placed: the chosen Eidolon's pictures are made ready now; EIDOLON-HORN: and
+    //  every other bound one's portrait, cheaply)
     this.warm(chosenOf(this.opts.meta()));
+    this.warmNodes();
     // (a fight already going, as a Last Stand carried on from its save: armed now)
     if (b.phase === 'fight' && !b.eidolon) {
       const id = chosenOf(this.opts.meta());
-      if (id && hornReady(this.opts.meta())) armEidolon(b, id, { drainBonus: drainBonus(this.opts.meta()) });
+      if (id && hornReady(this.opts.meta())) armEidolon(b, id, { drainBonus: drainBonus(this.opts.meta()), may: boundOf(this.opts.meta()) });
     }
     this.refresh(b);
   }
@@ -414,9 +438,79 @@ export class EidolonCall {
       return;
     }
     if (!canCallEidolon(b)) return;
-    const e = eidolonById(b.eidolon.id)!;
-    if (!m.eidolons?.confirmed) return this.confirm(e);
-    this.blow(e);
+    // (EIDOLON-HORN: the fan of the bound Eidolons opens; a second tap on the horn puts it away)
+    if (this.fan.open) return this.fan.cancel();
+    this.openFan(b);
+  }
+
+  /* ------------------------------------------------------------------ EIDOLON-HORN: the fan */
+
+  /** The horn's fan (`hornFan.ts`): which bound Eidolon answers. */
+  private readonly fan = new HornFan({
+    hornUrl: URL_OF('horn-ready'),
+    portrait: (id) => holdImage(nodeSheet(id)),
+    corner: () => this.horn.root,
+    reduced: () => this.reduced || reducedNow(),
+    picked: (id) => this.pickFromFan(id),
+    cancelled: () => this.refresh(),
+  });
+  /** A pick waiting on its pictures behind the horn's flourish. */
+  private pickWait = false;
+
+  /** Every bound Eidolon's portrait fetched as a board is first seen (small); the rest of its sheets wait for the fan. */
+  private warmNodes(): void {
+    for (const id of boundOf(this.opts.meta())) holdImage(nodeSheet(id));
+  }
+
+  /** Open the fan: the fight held (the page's clock, through `holds`), each node's Eidolon warmed in full from now. */
+  private openFan(b: Battle): void {
+    const m = this.opts.meta();
+    const nodes = fanNodes(boundOf(m), b.eidolon?.id, this.trialOf);
+    this.fan.show(nodes);
+    // (each node's sheets fetched and decoded once the burst has played, so the burst is not kept waiting on them)
+    setTimeout(() => {
+      if (this.fan.open) for (const n of nodes) if (!n.why) this.warm(n.id, false);
+    }, WARM_AFTER_MS);
+  }
+
+  /** A node picked (its flare played): once its pictures are decoded, or after a short wait behind the horn's flourish, the fan closes and
+   *  that Eidolon is called (the first blow's confirm first, as before). */
+  private pickFromFan(id: string): void {
+    const b = this.b;
+    const e = eidolonById(id);
+    if (!b || !e || b.phase !== 'fight' || !canCallEidolon(b)) return this.fan.close();
+    const go = () => {
+      this.pickWait = false;
+      this.fan.waiting(false);
+      this.fan.close();
+      if (this.b !== b || b.phase !== 'fight' || !canCallEidolon(b)) return;
+      if (!this.opts.meta().eidolons?.confirmed) return this.confirm(e);
+      this.blow(e);
+    };
+    // (its page work begins now if it was not the chosen one: the fight is held, the screen dimmed, the horn's flourish up)
+    this.warm(id);
+    const ready = this.ready.get(id);
+    if (!ready) return go();
+    let done = false;
+    const once = () => {
+      if (done) return;
+      done = true;
+      go();
+    };
+    this.pickWait = true;
+    // (decoded already: the next turn of the loop; else the horn's flourish shows until they are, or until the wait runs out)
+    const slow = setTimeout(() => this.fan.waiting(true), 60);
+    void ready.then(() => {
+      clearTimeout(slow);
+      once();
+    });
+    setTimeout(once, READY_WAIT_MS);
+  }
+
+  /** The Eidolon the fan lights first: the one chosen at the camp, while it can answer. */
+  defaultPick(): string | null {
+    const b = this.b;
+    return b?.eidolon ? defaultPick(fanNodes(boundOf(this.opts.meta()), b.eidolon.id, this.trialOf)) : null;
   }
 
   /** A short note by the horn (it fades). */
@@ -490,7 +584,8 @@ export class EidolonCall {
 
   /** Whether the page should hold the fight: a confirm is open, or the cinematic plays (except the one tick of the strike). */
   get holds(): boolean {
-    return this.sheetOpen || (!!this.p && !this.p.releasing);
+    // (EIDOLON-HORN: the horn's fan open, or a pick waiting on its pictures, holds it too: the page's clock only)
+    return this.sheetOpen || this.fan.open || this.pickWait || (!!this.p && !this.p.releasing);
   }
   /** The cinematic is playing (the page waits for it before a fight's result). */
   get playing(): boolean {
@@ -537,6 +632,8 @@ export class EidolonCall {
 
   /** The fight is over or left: the cinematic and the sheet go. */
   clear(): void {
+    this.fan.close();
+    this.pickWait = false;
     this.dropStage();
     this.dropEpic();
     if (this.p) this.end();

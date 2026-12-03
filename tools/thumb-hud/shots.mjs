@@ -263,33 +263,29 @@ for (const [w, h] of SIZES) {
       check(tag === 'Merge → ★★', `merge-${w}: a finger's width off the match (${off.r} px from its feet at ${off.a}°, past the old reach) snaps, "${tag}"`);
       check(r1.includes('100:knight2') && !r1.includes('105:knight'), `merge-${w}: letting go there merges (${r1})`);
     } else console.log(`before merge-${w}: tag ${tag}; ${r1.includes('100:knight2') ? 'merged' : 'not merged'} (${r1})`);
-    // (tap to merge: the archer's card tapped, its match lit; then the Merge button on the cards)
+    // (MERGE-MARK: a tap on a ready card merges it: the archer's card, its match on the board; then the badge on a card)
     const c106 = await page.locator('#bench .card[data-id="106"]').boundingBox();
     await page.mouse.click(c106.x + c106.width / 2, c106.y + c106.height * 0.6);
-    await wait(page, 350);
+    await wait(page, 250);
     await shot(page, 'merge-tap', w);
+    await wait(page, 900);
     if (after) {
-      const lit = await page.evaluate(() => [...window.__game.sprites.values()].filter((s) => s.mergeLit).map((s) => s.unit.tag));
-      check(lit.includes(102), `merge-${w}: a tapped card lights its match on the board (${lit})`);
-      const a = await feetOf(page, 102);
-      await page.mouse.click(a.x, a.y - a.tall * 0.5);
-      await wait(page, 900);
       const r2 = await roster(page);
-      check(r2.includes('102:archer2') && !r2.includes('106:archer'), `merge-${w}: a tap on the lit match merges them (${r2})`);
-      // (the Merge button: two paladins, merged by the card's button)
+      check(r2.includes('102:archer2') && !r2.includes('106:archer'), `merge-${w}: a tap on a ready card merges it with its match (${r2})`);
+      // (the badge: two paladins, merged by a tap on one's badge)
       await page.evaluate(async () => {
         const g = window.__game;
         g.run.roster.push({ id: 300, kind: 'paladin', grade: 1, paid: 30 }, { id: 301, kind: 'paladin', grade: 1, paid: 30 });
         g.refresh();
         await new Promise((res) => setTimeout(res, 300));
       });
-      const btn = page.locator('#bench .card[data-id="300"] .mergeBtn');
+      const btn = page.locator('#bench .card[data-id="300"] .mergeBadge');
       const shown = (await btn.count()) > 0;
       await shot(page, 'merge-button', w);
       if (shown) await btn.click({ force: true });
-      await wait(page, 900);
+      await wait(page, 1200);
       const r3 = await roster(page);
-      check(shown && /30[01]:paladin2/.test(r3) && !r3.includes('paladin1'), `merge-${w}: the card's Merge button merges the pair (${r3})`);
+      check(shown && /30[01]:paladin2/.test(r3) && !r3.includes('paladin1'), `merge-${w}: the card's badge merges the pair (${r3})`);
     }
     const sideways = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     check(!sideways, `merge-${w}: no sideways scroll`);
