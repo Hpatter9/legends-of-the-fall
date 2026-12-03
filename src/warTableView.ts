@@ -651,61 +651,71 @@ export class WarTableView {
   /** A defeated army's piece, every star won: broken on its gold base, the figure and plaque gone ashen grey and cracked, leaning a
    *  little where it was knocked (`f`: how far through its fall, 0..1), and a dagger planted beside it once it is still. A stand-in until
    *  the owner's painted toppled pieces land: `fallen-<army>` in the art, once packed (`tools/war-table/pack.py`), is drawn in its place. */
-  private drawFallen(i: number, f: number): void {
+  private drawFallen(i: number, f: number, paint = f >= 1 ? 1 : 0): void {
     const id = ARMIES[i].id;
     const [x, y] = this.camps[i];
     const P = TABLE_PIECES;
     const g = this.g;
+    // (ART-WIRE-5: the owner's toppled piece, once packed: a topple ends on it, crossfading from the cracking, falling piece (`paint`, how
+    //  much of the painting shows, 0..1))
     const painted = P[`fallen-${id}`];
-    const pim = painted && f >= 1 ? this.piece(`fallen-${id}`) : null;
-    if (painted && pim) this.stand(pim, x, y, PIECE_W, painted);
-    else {
+    const pim = painted && paint > 0 ? this.piece(`fallen-${id}`) : null;
+    const was = g.globalAlpha;
+    if (painted && pim && paint < 1) g.globalAlpha = was * (1 - paint);
+    if (!(painted && pim && paint >= 1)) {
       const p = P[`army-${id}`];
       const im = this.piece(`army-${id}`);
       const metal = this.piece(`${id}-gold`);
-      if (!im || !p.rim) return;
-      const ash = this.ashen(id, im);
-      const k = PIECE_W / p.base;
-      // (it leans over about its plinth's lower left corner, as if knocked)
-      const px = p.rim[0] - p.rim[2];
-      const py = p.foot[1];
-      const [wx, wy] = this.pieceAt(i, px, py);
-      g.save();
-      g.translate(wx, wy + 3 * f);
-      g.rotate(-FALL_LEAN * f);
-      g.scale(k, k);
-      g.translate(-px, -py);
-      // (the painting turning to ash as it falls; its gold base stays gold)
-      if (f < 1) g.drawImage(im, 0, 0);
-      if (f > 0) {
-        g.globalAlpha = Math.min(1, f);
-        g.drawImage(ash, 0, 0);
-        g.globalAlpha = 1;
-      }
-      if (metal && p.metal) g.drawImage(metal, p.metal[0], p.metal[1]);
-      // (cracks: through the plinth's side and up the plaque and the figure, dark with a pale lip, spreading as it goes)
-      if (f > 0.2) {
-        const a = Math.min(1, (f - 0.2) / 0.5);
-        const [cx, front, rx] = p.rim;
-        const cracks: [number, number][][] = [
-          [[cx - rx * 0.1, front - 6], [cx - rx * 0.02, front + 14], [cx - rx * 0.14, front + 30], [cx - rx * 0.04, front + 52], [cx - rx * 0.12, front + 66]],
-          [[cx + rx * 0.45, front - 2], [cx + rx * 0.38, front + 22], [cx + rx * 0.5, front + 38]],
-          [[cx - rx * 0.55, front - 150], [cx - rx * 0.47, front - 120], [cx - rx * 0.58, front - 86], [cx - rx * 0.5, front - 56], [cx - rx * 0.56, front - 30]],
-          [[cx + rx * 0.3, front - 210], [cx + rx * 0.24, front - 170], [cx + rx * 0.33, front - 140], [cx + rx * 0.27, front - 100]],
-        ];
-        g.lineJoin = 'round';
-        for (const [w, col, dy] of [[4.5, `rgba(255,236,190,${(0.3 * a).toFixed(3)})`, 1.5], [3, `rgba(20,10,4,${(0.9 * a).toFixed(3)})`, 0]] as const) {
-          g.strokeStyle = col;
-          g.lineWidth = w;
-          for (const c of cracks) {
-            g.beginPath();
-            const n = Math.max(2, Math.ceil(c.length * a));
-            c.slice(0, n).forEach(([cx2, cy2], m) => (m ? g.lineTo(cx2, cy2 + dy) : g.moveTo(cx2, cy2 + dy)));
-            g.stroke();
+      if (im && p.rim) {
+        const ash = this.ashen(id, im);
+        const k = PIECE_W / p.base;
+        // (it leans over about its plinth's lower left corner, as if knocked)
+        const px = p.rim[0] - p.rim[2];
+        const py = p.foot[1];
+        const [wx, wy] = this.pieceAt(i, px, py);
+        g.save();
+        g.translate(wx, wy + 3 * f);
+        g.rotate(-FALL_LEAN * f);
+        g.scale(k, k);
+        g.translate(-px, -py);
+        // (the painting turning to ash as it falls; its gold base stays gold)
+        if (f < 1) g.drawImage(im, 0, 0);
+        if (f > 0) {
+          g.globalAlpha = Math.min(1, f);
+          g.drawImage(ash, 0, 0);
+          g.globalAlpha = 1;
+        }
+        if (metal && p.metal) g.drawImage(metal, p.metal[0], p.metal[1]);
+        // (cracks: through the plinth's side and up the plaque and the figure, dark with a pale lip, spreading as it goes)
+        if (f > 0.2) {
+          const a = Math.min(1, (f - 0.2) / 0.5);
+          const [cx, front, rx] = p.rim;
+          const cracks: [number, number][][] = [
+            [[cx - rx * 0.1, front - 6], [cx - rx * 0.02, front + 14], [cx - rx * 0.14, front + 30], [cx - rx * 0.04, front + 52], [cx - rx * 0.12, front + 66]],
+            [[cx + rx * 0.45, front - 2], [cx + rx * 0.38, front + 22], [cx + rx * 0.5, front + 38]],
+            [[cx - rx * 0.55, front - 150], [cx - rx * 0.47, front - 120], [cx - rx * 0.58, front - 86], [cx - rx * 0.5, front - 56], [cx - rx * 0.56, front - 30]],
+            [[cx + rx * 0.3, front - 210], [cx + rx * 0.24, front - 170], [cx + rx * 0.33, front - 140], [cx + rx * 0.27, front - 100]],
+          ];
+          g.lineJoin = 'round';
+          for (const [w, col, dy] of [[4.5, `rgba(255,236,190,${(0.3 * a).toFixed(3)})`, 1.5], [3, `rgba(20,10,4,${(0.9 * a).toFixed(3)})`, 0]] as const) {
+            g.strokeStyle = col;
+            g.lineWidth = w;
+            for (const c of cracks) {
+              g.beginPath();
+              const n = Math.max(2, Math.ceil(c.length * a));
+              c.slice(0, n).forEach(([cx2, cy2], m) => (m ? g.lineTo(cx2, cy2 + dy) : g.moveTo(cx2, cy2 + dy)));
+              g.stroke();
+            }
           }
         }
+        g.restore();
       }
-      g.restore();
+    }
+    g.globalAlpha = was;
+    if (painted && pim) {
+      g.globalAlpha = was * Math.min(1, paint);
+      this.stand(pim, x, y, PIECE_W, painted);
+      g.globalAlpha = was;
     }
     // (the dagger planted by it, the army's end)
     const dagger = f >= 1 ? this.piece('dagger') : null;
@@ -816,7 +826,8 @@ export class WarTableView {
       const t = rankMoment(this.now - mo.t0, this.reduced);
       if (mo.to === 'fallen') {
         // (the last star won: the flame gutters out (`legendFlame` reads it), the piece cracks and falls, the dust puffs where it lands)
-        this.drawFallen(mo.i, Math.max(0, Math.min(1, t.fall)));
+        // (the owner's toppled painting fading in as the dust rises; at once with motion reduced)
+        this.drawFallen(mo.i, Math.max(0, Math.min(1, t.fall)), this.reduced ? 1 : t.dust);
         if (t.dust > 0) this.dust(mo.i, t.dust);
       } else if (metalOf(mo.to) !== metalOf(mo.from)) this.drawMetal(mo.i, mo.to, t.wash);
       if (t.flash > 0 && mo.to !== 'fallen') {

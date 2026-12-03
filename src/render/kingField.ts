@@ -17,6 +17,7 @@ import { at, depth } from './iso';
 import { rulerTextures } from './rulerArt';
 import { loadImage } from './loadImage';
 import { KING_FIELD_H, kingSpot } from '../kingFieldRules';
+import { CAST_HAND } from '../kingHandData';
 import { CAST_MS, KING_CELL, KING_SHEETS, kingFacing, kingPose, RELEASE_AT, REVIVE_HOLD, RISE_MS, reviveBeats, sheetFile, sheetFrame, standIn, swayAt, type KingFacing, type KingPose, type KingSheet } from '../kingRigRules';
 import { rulerOf, type RulerId } from '../rulerRules';
 import { CAST_LOOKS, DECREE_LOOK, gestureAt, styleOf, type CastLook, type Pt } from '../kingCastRules';
@@ -213,7 +214,8 @@ export class KingField {
     // (the painted sheets' own frame counts, once loaded: a fuller sheet plays all its frames, and its mirrored twin view)
     const counts = (sheet: KingSheet): number | undefined => {
       const fr = paintedFrames(ruler, sheet);
-      return fr ? fr.length : undefined;
+      // (0: no painted sheet for it at all, so a west idle takes its east twin, mirrored, even before that twin has loaded)
+      return fr ? fr.length : PAINTED[sheetFile(ruler, sheet)] ? undefined : 0;
     };
     const f = sheetFrame(pose, this.facing, ms, still, counts);
     const painted = paintedFrames(ruler, f.sheet);
@@ -257,8 +259,15 @@ export class KingField {
     const g = this.glow.clear();
     const west = this.facing[1] === 'w';
     const gest = pose === 'cast' && !still ? gestureAt(styleOf(ruler).gesture, p, RELEASE_AT, west) : { dx: 0, dy: 0, lean: 0 };
-    const hx = this.px + (west ? -22 : 22) + gest.dx;
-    const hy = this.discTop - KING_FIELD_H * 0.72 + gest.dy;
+    // (ART-WIRE-5: at the release the light is where the painting's hand thrusts it (`CAST_HAND`, measured from the cast sheet); the gesture
+    //  leads up to that point through the wind-up. A ruler with no painted cast keeps the old rest by its side)
+    const painted = CAST_HAND[ruler];
+    const at = gestureAt(styleOf(ruler).gesture, RELEASE_AT, RELEASE_AT, west);
+    const [restX, restY] = painted
+      ? [this.px + (west ? -1 : 1) * painted[0] * KING_FIELD_H - at.dx, this.discTop + FEET_UP * KING_FIELD_H + painted[1] * KING_FIELD_H - at.dy]
+      : [this.px + (west ? -22 : 22), this.discTop - KING_FIELD_H * 0.72];
+    const hx = restX + gest.dx;
+    const hy = restY + gest.dy;
     if (pose !== 'cast' || !this.cast) return { x: hx, y: hy };
     const edge = hex(rulerOf(ruler).colour);
     if (still) {
