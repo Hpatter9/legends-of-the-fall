@@ -60,6 +60,7 @@ try {
   const measure = (ms) => page.evaluate(async (ms) => {
     const t = document.querySelector('.wtRoot').table;
     const f0 = t.frames;
+    const l0 = t.layerDraws ?? 0;
     // (the time each frame's drawing takes, on the throttled clock)
     const own = t.draw;
     const took = [];
@@ -71,7 +72,7 @@ try {
     delete t.draw;
     took.sort((p, q) => p - q);
     const mean = took.reduce((p, q) => p + q, 0) / Math.max(1, took.length);
-    return { fps: Math.round(((t.frames - f0) * 1000 * 10) / (performance.now() - t0)) / 10, longestGapMs: Math.round(gap), drawMsMean: Math.round(mean * 100) / 100, drawMsP90: Math.round((took[Math.floor(took.length * 0.9)] ?? 0) * 100) / 100 };
+    return { fps: Math.round(((t.frames - f0) * 1000 * 10) / (performance.now() - t0)) / 10, longestGapMs: Math.round(gap), drawMsMean: Math.round(mean * 100) / 100, drawMsP90: Math.round((took[Math.floor(took.length * 0.9)] ?? 0) * 100) / 100, layerDraws: (t.layerDraws ?? 0) - l0 };
   }, ms);
   const rest = await measure(3000);
   // (a finger dragging across the map and back, while the frames are counted)

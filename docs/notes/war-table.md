@@ -90,6 +90,9 @@ The owner's 17 paintings (`art-source/war-table/`, PR #766) replace the code-dra
   About 1.5 MB in all (the map 712 KB, the table 321 KB, an army 45 to 51 KB), served as `ui/war-table/<name>.webp` and cached for
   offline play by `build.mjs` (the folder was already in its list). The Blender stand-ins' script now writes to `out/war-table/stand-in/`
   only, so it can never overwrite a painting.
+- **Two paintings run off their canvas** (the keep's plinth and the candle's foot are cut flat at the bottom): `close_bottom` carries the
+  base on down along its own curve with its last row's paint and fades the shadow under it, so no flat edge or square corner shows on
+  the map; their sizes are still measured on the paintings as painted.
 - **The table** (`paintBase`): the painted oak, the painted map on it with a shadow, the ink roads to the camps met and fog over the
   lands not met, painted once a state. The map's own lands sit where the camps are (its heartland ring round the keep's spot).
 - **The pieces:** each army's painted miniature (the mystery piece while not met), the next army in its warm, pulsing glow (wider now,
@@ -103,5 +106,16 @@ The owner's 17 paintings (`art-source/war-table/`, PR #766) replace the code-dra
   part of the table and the layer on the screen is copied, and pieces out of view are skipped.
 
 `node tools/war-table/perf.mjs` (393x852 at two device pixels, the CPU throttled four times; `--root` for another build) measured the
-stand-in build against this one, five alternating runs each (`docs/samples/war-table-art/perf-before.jsonl`, `perf-after.jsonl`): PERF.
+stand-in build against this one, five alternating runs each (`docs/samples/war-table-art/perf-before.jsonl`, `perf-after.jsonl`;
+medians, frames a second):
+
+| | Stand-ins | Paintings |
+| --- | --- | --- |
+| At rest (the cap is 30) | 28.6 | 27.2 |
+| Panning (the cap is 60) | 33.4 | 28.2 |
+| A frame's drawing, at rest / panning (ms, mean) | 1.35 / 1.2 | 0.94 / 0.93 |
+
+The game's own drawing is cheaper than the stand-ins' (no layer is drawn again in a pan: `layerDraws` 0); what is left, about five
+frames a second while panning on this throttled desktop browser, is the browser's own cost of laying down the larger painted
+pictures. The runs swing by about five frames a second each way (the stand-ins' pans ran 30 to 40).
 Shots before and after at the three phones: `docs/samples/war-table-art/before/`, `after/`.

@@ -42,11 +42,68 @@ def base_of(im, box):
     return (float(cols.min() + cols.max()) / 2, float(bottom - 16), float(cols.max() - cols.min()))
 
 
+def close_bottom(im):
+    """A painting whose round base runs off the bottom of its canvas (the keep's plinth, the candle's foot): the base's lowest rows
+    are carried on down along its own curve (the half-width of the solid paint fitted as an ellipse, so its square falls as a
+    quadratic) with the last row's own paint drawn in to each narrower row, and the soft shadow beyond the base fading out, so no
+    flat edge or square corner shows on the map; a base still widening at the edge fades out over its last rows. Nothing else is
+    touched."""
+    a = np.array(im)
+    alpha = a[:, :, 3]
+    if not (alpha[-1] > 200).any():
+        return im
+    ys, ws, cs = [], [], []
+    for y in range(im.height - 20, im.height):
+        xs = np.nonzero(alpha[y] > 200)[0]
+        if len(xs):
+            ys.append(y), ws.append(((xs.max() - xs.min()) / 2) ** 2), cs.append((xs.max() + xs.min()) / 2)
+    fit = np.polyfit(ys, ws, 2)
+    if ws[-1] >= ws[0]:
+        # (a base still widening at the edge (the candle's foot) cannot be carried on: its last rows fade out instead)
+        a[-14:, :, 3] = (a[-14:, :, 3] * np.linspace(1, 0, 14)[:, None] ** 1.5).astype(np.uint8)
+        return Image.fromarray(a, 'RGBA')
+    cx = float(np.mean(cs[-10:]))
+    last = a[-1].astype(np.float32)
+    xs = np.nonzero(alpha[-1] > 200)[0]
+    l, r = int(xs.min()), int(xs.max())
+    shade = float(np.mean([last[max(0, l - 8), 3], last[min(im.width - 1, r + 8), 3]]))
+    rows = []
+    for y in range(im.height, im.height + 120):
+        w2 = np.polyval(fit, y)
+        if w2 <= 4:
+            break
+        rows.append(np.sqrt(w2))
+    out = np.zeros((im.height + len(rows), im.width, 4), np.uint8)
+    out[:im.height] = a
+    for i, w in enumerate(rows):
+        t = (i + 1) / (len(rows) + 1)
+        row = np.zeros((im.width, 4), np.float32)
+        # (the shadow and haze beyond the base, fading out)
+        row[:, :3] = last[:, :3]
+        row[:, 3] = last[:, 3] * (1 - t) ** 2
+        # (under where the base was, round its narrowing rim: its contact shadow, as dark as the painted shadow beside it)
+        row[l:r + 1, :3] = (34, 22, 12)
+        row[l:r + 1, 3] = shade * (1 - t) ** 2
+        # (the base's own paint, from the last row squeezed into this row's width)
+        x0, x1 = int(round(cx - w)), int(round(cx + w))
+        if x1 > x0:
+            src = np.linspace(l, r, x1 - x0 + 1)
+            for c in range(4):
+                row[x0:x1 + 1, c] = np.interp(src, np.arange(im.width), last[:, c])
+            # (the rim darkens as it turns under)
+            row[x0:x1 + 1, :3] *= 1 - 0.25 * t
+        out[im.height + i] = np.clip(row, 0, 255).astype(np.uint8)
+    return Image.fromarray(out, 'RGBA')
+
+
 PIECES = {}
 def piece(name, src=None, foot=None, extra=None):
-    im = Image.open(os.path.join(SRC, (src or name) + '.png')).convert('RGBA')
+    painted = Image.open(os.path.join(SRC, (src or name) + '.png')).convert('RGBA')
+    # (the base is measured on the painting as painted; a base closed below the canvas only adds rows under it)
+    fx, fy, bw = base_of(painted, tuple(int(v) for v in trim(painted)))
+    im = close_bottom(painted)
     box = tuple(int(v) for v in trim(im))
-    fx, fy, bw = base_of(im, box)
+    fx, fy = fx + trim(painted)[0] - box[0], fy + trim(painted)[1] - box[1]
     if foot:
         fx, fy = foot[0] - box[0], foot[1] - box[1]
     out = im.crop(box)
