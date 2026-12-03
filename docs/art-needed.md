@@ -20,21 +20,17 @@ read it top to bottom, open each request's prompt and its references, paint, and
 
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **The war table: the campaign map, the table and its miniatures** (WAR-TABLE) | 17 | [war-table](notes/war-table-art-prompts.md) | `art/war-table` | The Armies page as a parchment campaign map on a war-room table: the map with each army's lands, the oak table, one miniature per army, the mystery piece for an army not met, the keep's plinth, a dagger and a crossed-out seal for an army beaten, a candle and a map weight; code-drawn and Blender stand-ins for now |
-| 1 | **The king on the field** (COMBAT-KING) | 80 sheets (8 per ruler) | [combat-king](notes/combat-king-art-prompts.md) | `art/combat-king` | Each ruler facing the foes in four directions with a breathing idle, casting, kneeling in defeat, raising a fallen hero and the whole party; the ruler's one-way sheet stands in |
+| 1 | **The last 24 alternate attack in-betweens** (ATTACK-INBETWEENS) | 12 sheets (front and rear rows each) | [hero-attack-inbetweens, "Pending alternate attacks"](notes/hero-attack-inbetweens-art-prompts.md#pending-alternate-attacks) | `art/hero-attack-inbetweens` | Drawn wind-up and follow-through poses for the alternate attacks of Plague Doctor, Astrologer, Inquisitor, Seraph, Corsair Surgeon, Harpooner, Sea Reaver, Vael, Astrax, Ilyra, Orrun and Nyxara: every other hero's are drawn (the image service ran out before these); until then these play the shared lean between poses |
+| 2 | **The Strigoi's and the Blood Gargoyle's rear wings** | 2 sets of cels | [vampire-rear-wings](notes/vampire-rear-wings-art-prompts.md) | `art/vampire-rear-wings` | Their wings seen from behind (idle, walk, attack) redrawn so they have one build; today the rear views' wings do not match from cel to cel |
 
-### Coming (being written tonight; their prompts land on `main` with their builds)
-
-| Request | Where its prompts will be | What it is for |
-| --- | --- | --- |
-| Keep map fallback | `notes/keep-map-art-prompts.md` | Only if the Blender-rendered castle does not work out |
+Nothing else is waiting on a painting. The kings' floating discs are made in Blender (the owner's call), not painted.
 
 ## Done (kept for reference, nothing to paint)
 
-Earlier prompt files whose art has all landed: army war room, the assault holds, battle polish, the Bloodtusk structures, the castle tab,
-the royal hall, cosmetics, crown terraces, expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release
-audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's king's banner (PL1, PR #734), the King First quest kings' five faces and the starting groups' crests (PR #767, wired by `tools/king-first/faces_crests.py`: the faces on the quest cards, the stories and the Quest complete card, the crests on the group pick). The castle remake and
-the Bloodtusk weathering prompts are retired (the castle tab becomes the Keep map; the Assault was withdrawn). The merge flair's fire and dark flame have landed too (below). KING-FIRST 8's painted dais is retired too: since COMBAT-KING the king stands on the land's own ground.
+**Landed on 3 December, being wired in now:** the war table's 17 pieces (PR #766, WAR-TABLE), the King First quest kings' five faces
+and the three groups' crests (PR #767, wired: the faces on the quest cards, the stories and the Quest complete card, the crests on the group pick;
+`tools/king-first/faces_crests.py`), and the king on the field's 80 sheets for ten rulers (PR #768, COMBAT-KING). The keep map
+needs no fallback painting: its Blender castle stands.
 
 ### Merge flair: fire and dark flame (MERGE-FLAIR): landed and wired in
 
@@ -66,8 +62,6 @@ Soft-edged, smoky and alive (not cones or spikes), as a painted effect in a dark
 no text, no logo, no watermark, original work. Match the soft glow of the effects in src/art/fx/aura/atlas.png.
 ```
 
-## Done (kept for reference, nothing to paint)
-
 Earlier prompt files whose art has all landed: army war room, the assault holds, battle polish, the Bloodtusk structures, the castle tab,
 the royal hall, cosmetics, crown terraces, expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release
 audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's
@@ -76,7 +70,7 @@ KING-FIRST 7), and the 45 awakened heroes repainted at twice the size (HERO-HIRE
 `docs/notes/hero-hires.md`). The castle remake and
 the royal hall, cosmetics, crown terraces, the art sweep's coin, arrows, small icons, chests and tomes (ART-SWEEP A to G, wired in:
 `notes/art-sweep.md`), expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release
-audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's king's banner (PL1, PR #734), the King First quest kings' five faces and the starting groups' crests (PR #767, wired by `tools/king-first/faces_crests.py`: the faces on the quest cards, the stories and the Quest complete card, the crests on the group pick). The castle remake and
+audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's king's banner (PL1, PR #734). The castle remake and
 the Bloodtusk weathering prompts are retired (the castle tab becomes the Keep map; the Assault was withdrawn).
 - **Cutscene paintings** (CINE-PAINTED 1 to 55, [cine-painted](notes/cine-painted-art-prompts.md), the owner's PR #725): the 16 lands,
   the 28 foes, the 10 rulers and the Last Keep's title panel, wired by CINE-WIRE (`src/art/cine/`, `src/render/paintedArt.ts`); every

@@ -59,6 +59,9 @@ const CSS = `
 #starter.stThreeSheet .om { max-height: 94%; }
 #starter.stThreeSheet .omSub, #starter.stThreeSheet .omNote, #starter.stThreeSheet .omCrest { display: none; }
 #starter.stThreeSheet .stPack > b { font-size: 16px; }
+/* (the card's words clear of its gilded frame: the frame's ornaments reach about 12 px in at the sides) */
+#starter .stPacks.stThree .stPack { padding-left: 16px; padding-right: 16px; }
+#starter .stPacks.stThree .stTrio { gap: 4px; }
 @media (max-height: 800px) { #starter.stThreeSheet .stChips span { font-size: 9px; padding: 0 5px; } #starter .stPacks.stThree .stTrio .stHero canvas { width: 30px; height: 30px; } #starter.stThreeSheet .omRule { display: none; } }
 `;
 
