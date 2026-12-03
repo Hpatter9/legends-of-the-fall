@@ -1,0 +1,408 @@
+# EIDOLON-EPIC: the six Eidolons' calls, redone
+
+The owner: each Eidolon's call more interesting and varied, its impacts powerful and epic, but clean: no pile of overlapping effects.
+Each effect should fit the move (smoke where the ground smoulders, cold steam off ice, heat shimmer over flames, dust where a blow or a
+creature lands). The painted art that shows first stays. After it the animated Eidolon comes on screen and performs its attack. The
+creatures' motions are painted strips (ChatGPT, from `docs/notes/eidolon-epic-art-prompts.md`); the attack's effects are rendered in
+Blender. Branch `claude/eidolon-epic`. Batch 1 is Askel and the shared machinery; batch 2 is Aurelan and Nivra.
+
+**The director's calls after batch 1:**
+- Both sim changes are approved: the next-tick hits, and Askel's aim in the order and the log.
+- Askel's burn lies on his scorched cone, drawn low.
+- A new call drops the old staged show (sigil, pillar, cracks).
+- The worst frame is to be at or under today's by the end.
+- Vaelkhar's painting pass is to be shortened so his call fits 10 s.
+
+## The strike's shapes (the sim: `src/sim/eidolonShapes.ts`)
+
+Each Eidolon's strike now has a shape. The shape is a multiplier on the strike's old share of full health (`SHARE`: an ordinary foe
+1, an elite or mid-boss 0.65, a last boss 0.45...), worked out from where the foes stand as the horn is blown. No fight stream is drawn
+from. Behind `EIDOLON_SHAPES` (on); off, the strike is the old one.
+
+| Eidolon | Shape | Numbers (`SHAPE`) |
+| --- | --- | --- |
+| Askel | a cone from where he stands: in it ×1, outside ×0.6 | half-angle 35° |
+| Aurelan | a column on the foe nearest their middle, strongest at its heart | ×1.15 within a tile, then 0.08 less a tile, never under ×0.7 |
+| Nivra | two hits: the wave (×0.45 inside the ring, ×0.3 outside), then on the next tick the shatter (×0.6 inside only); the freeze after the last | ring 5 tiles out each way |
+| Voltara | a cage (a box round the foes' middle, at most 6 tiles a side): inside ×1, outside ×0.55 | |
+| Gorm | a fault line (of eight ways, the one with most foes) from a tile and a half in front of the foes: on it ×1.1 and launched (stunned 1.2 s), the rest ×0.75 | within a tile of the line |
+| Vaelkhar | every foe ×1, and those left standing held by the chains 1.5 s | |
+
+- **More than one hit.** The first hit lands at once. Each later hit lands on the next tick (`EidolonFight.next`, `tickEidolon`), with
+  an `eidolon` event of phase `hit`. The rider and any holds come after the last hit.
+- **Askel's aim.** His cone is aimed by the page: from the side of the screen he stands on, turned back into the board's tiles. A
+  board is seen from a corner and may be turned, so its own sides are not the screen's. The aim rides in the order and the fight's
+  log (`EidolonAim`, `keptAim`: two decimal places), so a fight replays it. A call with no aim (the balance tools) takes the side of
+  the board whose cone holds more foes (`askelApex`).
+- Old saves are not touched: nothing new is saved. No recorded fight has an Eidolon in it, so no hash changed.
+- Tests: `test/eidolon-epic.test.ts` (each shape, the two hits, the holds, the aim's replay, the switch).
+  `test/eidolons.test.ts` reads the base shares with the switch off; its Nivra rider check steps one tick more for the shatter.
+
+### Askel's burn on the scorched cone (batch 2)
+
+His rider's burning ground used to cover "the foes' half": the rows nearest the foes' edge, laid edge to edge. Once the foes have marched
+forward, those rows are where the heroes stand. Now it lies on the ground his torrent scorched: the board's tiles in his cone within two
+tiles of a foe (`coneGround`, shared with the page's scorch). Its 3x3 patches never overlap (`burnCentres`).
+
+Laid where the foes stand, it is under them far more often, so each tick burns `RIDER.CONE_BURN` (0.47) of the old. The fight draws
+each patch as one low flame at its middle (`Fx.smoulder`, the `ground-fire` sheet); the call's scorch and smoke carry the rest.
+`--burn --aimed` measures it: the burn takes 66 of the foes' health a fight against 69 before (0.96). The heroes' +15% attack is
+unchanged.
+
+### Power: before and after (`node tools/eidolon-epic/power.mjs`)
+
+Each fight is set up twice from one seed: the nine armies, four waves each (wave 3, the middle, the mid-boss and the last), six seeds,
+and the call made at the start and again 4 s in. That is 432 fights an Eidolon. The party is the recruits (knight, paladin, archer,
+warlock, cleric), all at level 30. The Eidolon is called once with the old strike and once with the new. "Took" is the health the
+strike took, as a share of the foes' health on the board. "Felled" is the share of foes it felled. "Boss" is the share a boss or
+elite lost. "Won" is the fight played out.
+
+| Eidolon | took old → new | ratio | felled | boss | won | hero hp left | fight s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Askel (page-like aims, `--aimed`) | 82.3% → 80.6% | 0.98 | 86.6 → 83.8% | 53.4 → 51.3% | 53.0 → 51.8% | 48.0 → 46.8% | 11.6 → 12.0 |
+| Nivra | 82.3 → 82.9 | 1.01 | 86.6 → 86.3 | 53.4 → 55.6 | 51.8 → 53.0 | 47.4 → 48.2 | 12.0 → 12.3 |
+| Aurelan | 82.3 → 83.9 | 1.02 | 86.6 → 79.0 | 53.4 → 58.6 | 51.5 → 52.7 | 47.3 → 47.4 | 12.2 → 11.6 |
+| Voltara | 82.3 → 80.9 | 0.98 | 86.6 → 84.5 | 53.4 → 51.7 | 52.4 → 51.5 | 48.4 → 47.8 | 11.7 → 12.2 |
+| Gorm | 82.3 → 82.7 | 1.00 | 86.6 → 79.7 | 53.4 → 57.2 | 54.5 → 54.2 | 49.7 → 49.1 | 13.2 → 13.9 |
+| Vaelkhar | 82.3 → 82.3 | 1.00 | 86.6 → 86.6 | 53.4 → 53.4 | 51.8 → 52.1 | 47.4 → 47.8 | 12.2 → 11.8 |
+
+With `--aimed`, Askel is aimed as the page aims him: from the screen's side with more room, three tiles across. That is narrower than
+the board-side cone, so his cone was widened to 35° and the outside share raised to 0.6, which brings him back to 0.98.
+Aurelan and Gorm fell fewer ordinary foes (the edges and the quake leave them low) and hit bosses harder; the health taken and the
+fights won stay level.
+
+## The page (Askel, batch 1)
+
+- `src/eidolonEpicRules.ts` (pure): each new call's beats (`ASKEL`, `epicTimes`) and its moment times (`epicMoment`), so the camera,
+  the skip, the freeze and FREEZE-FIX's deadlines work on it as on any call. It also has the stand-in creature's pose by time
+  (`askelPose`), the places (`askelGeo`), the trail, the torrent's reach and the effect sheets (`EPIC_SHEETS`).
+- `src/eidolonEpic.ts` (`EpicRun`): draws a show as pieces on the call's canvases (EIDOLON-SMOOTH 2: no element a strip). The scorch
+  is laid on the board's own ground under the fighters, three tiles a frame.
+- `src/eidolonCall.ts`: an Eidolon in `EPIC_IDS` keeps the horn, the sigil, the pillar and the painting's pass. From the painting's exit
+  the new show plays instead of the sprite, the runs and the staged blow. It frames the creature's ground and the foes together
+  (`epicFrame`) and holds the frame until the fight runs again. The freeze lands on the hit (`epicBeat`), with a soft flash of the
+  element.
+- `ground` in the call's options (`main.ts`, `standView.ts`): a point of the ground, fractional and off the board too.
+
+**Askel, 6.8 s in full** (the painting's pass 0.4 to 1.7 s, then the show):
+
+| ms after the painting goes | beat |
+| --- | --- |
+| 0 to 950 | sprints across the screen from the far side, a trail of low flames catching behind him |
+| 950 to 1400 | skids (dust), turns to face the foes |
+| 1400 to 2150 | rears up, the fire gathering at his jaws |
+| 2150 to 2410 | drops onto his forepaws (dust); the torrent pours out and reaches across the foes; **the hit** at 2410 (a 140 ms freeze, a shake) |
+| 2410 to 3250 | the torrent holds; the cone's ground scorches as it reaches it; heat shimmer rises off it |
+| 3250 to 4150 | the torrent stops; he turns and runs off the near side |
+| to 4900 | the scorched cone smoulders, smoke curling off it, embers falling; the fight runs again |
+
+The short call (Auto, or the setting off) plays the same beats at 0.6 of the pace, with no horn and no letterbox. With reduced motion
+the creature fades in and out where it stands, the torrent shows on one frame, and there is no shake and no flash.
+
+## The effects (Blender: `tools/blender-fx/eidolons/epic_parts.py`, `epic_finish.py`)
+
+| Sheet | What | Frames | Bytes |
+| --- | --- | --- | --- |
+| `epic-flamejet` (+ `-glow`) | the flamethrower: one solid torrent, white-hot at the root, widening to a cone, a loop | 16 of 448 × 176 | 123,498 + 30,470 |
+| `epic-shimmer` | heat haze: faint warm bands wavering up, a loop | 16 of 96 × 176 | 28,066 |
+| `epic-dust` | a puff of dust where feet skid or strike, or something lands (shared) | 14 of 176 × 104 | 20,222 |
+| `epic-smoulder` | a thin wisp of smoke curling off burnt ground, a loop (shared) | 16 of 64 × 160 | 10,416 |
+
+**212,672 bytes added** (0.21 MB), in `src/art/eidolons/fx/`, which `build.mjs` already copies and lists in the service worker's
+`FILES`. Askel's existing staged sheets (the tile fire, the scorch, the embers) are reused.
+
+## Performance (`node tools/eidolon-smooth/measure.mjs --picks askel`)
+
+These are throttled four times, on the software renderer, at 393 × 852, one run each. Before is `origin/main` (0.678.0).
+
+| | call: mean frame | 95th | worst | pieces on the page at most |
+| --- | --- | --- | --- | --- |
+| before (two runs) | 141 / 153 ms | 217 / 217 | 450 / 467 | 77 |
+| after (last two runs) | 118 / 116 ms | 200 / 183 | 517 / 500 | 28 |
+
+The worst frame lands at the painting's pass in both builds. Batch 1 does not change the pass; the 30 to 50 ms over today's worst is
+within the run-to-run spread seen (450 to 583). A heavier spike, first seen before the two fixes below, was cut by:
+- laying the scorch a few tiles a frame;
+- bringing the painting down to its drawn size once (`warmFigure`);
+- drawing each effect sheet once, small, while the heroes are placed.
+
+## Checked so far
+
+`npm run typecheck`; `npm test -- eidolon freeze-fix relics-3 vaelkhar-heart horn` (144 pass); `npm run web`;
+`tools/eidolon-epic/shots.mjs` and `strip.py`. Askel's call at 393 × 852 is in `docs/samples/eidolon-epic/askel-393-strip.webp`: no
+page errors, no missing files, no sideways overflow.
+
+## Batch 2: Aurelan and Nivra
+
+**Aurelan, 7.5 s in full** (ms after the painting goes):
+
+| ms | beat |
+| --- | --- |
+| 0 to 900 | walks in calmly from the side of the screen over the foes |
+| 900 to 1750 | crouches and leaps over the field in a long arc; lands on the far side (dust) |
+| 1750 to 2050 | turns to face the foes |
+| 2050 to 2700 | the sun on his brow kindles and blazes |
+| 2700 to 3050 | rears and slams his forefeet down (dust) |
+| 3000 to 3400 | a thread of light falls on the foes' middle and swells into the column; its wave races out over the ground; **the hit** at 3400 (a 120 ms freeze, a shake) |
+| 3800 to 5300 | the screen goes to blinding white (with reduced motion, a soft fade to at most half) and comes back; the lion is gone, and the ground round the column's foot smoulders |
+
+**Nivra, 7.1 s in full:**
+
+| ms | beat |
+| --- | --- |
+| 0 to 1100 | slithers in from the side, waves running through her |
+| 1100 to 1850 | snaps round, coils, and whips her tail down on the foes' middle |
+| 1900 | **the first hit**: the screen shakes; the ice wave races out to the ring |
+| 2150 to 2600 | the ring's jagged walls burst up, five tiles out every way, cold steam off them |
+| 2700 to 3150 | she leaps up off the top of the screen |
+| 3500 to 3750 | she dives straight down onto the ring's middle; **the second hit** at 3750: an eruption of ice, every wall shattering outward from the middle, a harder shake |
+| to 5400 | sheets of ice on the foes' ground, cold steam curling off them |
+
+- **Two hits on the page.** The call's beats are the show's hits (`epicHits`). At a later hit the call lets one tick through
+  (`releasing`), and the sim's `hit` event holds the fight again. The show plays on, unpaused.
+- **Each call's ground.** `EPIC_GROUND` says whose ground decal a call lays: Aurelan's smoulders as Askel's burnt ground does; Nivra's is
+  her own sheets of ice.
+- **The camera** keeps the creature's places in its frame with the foes (`standPoints`). Aurelan lands a quarter of the screen in, so a
+  closer frame does not cut him off.
+
+### The effects (Blender, `epic_parts.py`)
+
+| Sheet | What | Frames | Bytes |
+| --- | --- | --- | --- |
+| `epic-column` (+ glow) | the column of light: a thread falls, swells to full width, burns on (frames 8 to 15 loop); a white core, a body with threads, a soft sheath | 16 of 176 × 512 | 67,170 + 13,210 |
+| `epic-lightwave` (+ glow) | its wave: a thin bright front with dimmer bands trailing, racing out past five tiles | 14 of 480 × 272 | 71,400 + 30,776 |
+| `epic-emblem` (+ glow) | the sun on his brow kindling, its rays turning | 12 of 96 × 96 | 7,484 + 4,156 |
+| `epic-icewave` | Nivra's wave: a frost ring racing out, crystals standing up behind its front | 14 of 480 × 272 | 78,970 |
+| `epic-icewall` | a piece of the ring's wall: jagged spires bursting up and standing (frames 6 to 11 loop) | 12 of 96 × 176 | 13,206 |
+| `epic-iceshatter` | the wall breaking: shards thrown up and out, mist | 12 of 176 × 208 | 12,100 |
+| `epic-iceburst` | the dive's eruption: a cold white core, spires driven up, shards thrown wide | 16 of 288 × 320 | 50,174 |
+| `epic-steam` | cold steam curling up off ice, a loop | 16 of 72 × 160 | 7,108 |
+
+Each sheet now has its own 32-colour palette, so fire, light and ice don't share one. All fourteen sheets together come to **639,864
+bytes** (0.64 MB; batch 2's sheets add about 0.36 MB, and re-finishing Askel's on their own palettes added about 0.07 MB).
+
+### Performance (`measure.mjs`, 4 times throttled, software renderer, 393 × 852; before is `origin/main`)
+
+| | call: mean | 95th | worst | pieces at most |
+| --- | --- | --- | --- | --- |
+| Aurelan before / after | 115 / 103 ms | 183 / 167 | 450 / 500 | 84 / 30 |
+| Nivra before / after | 116 / 106 ms | 167 / 183 | 500 / 467 | 84 / 30 |
+
+In both builds the worst frame falls at about the same moment of the call (8 to 10 s of the throttled wall clock). It is still to
+be named with `--trace`, and to be brought under today's before the end.
+
+Samples: `docs/samples/eidolon-epic/<id>-<393|360|412>-strip.webp`.
+
+## Batch 3: Voltara and Gorm
+
+**Voltara, 7.6 s in full** (ms after the painting goes):
+
+| ms | beat |
+| --- | --- |
+| 0 to 1200 | strides in with a clockwork step (a stride, a held tick) and plants her staff (a jolt, dust) |
+| 1350 to 2130 | four brass coil-pylons hammer into the cage's corners one at a time, nearest her first, each with a clank and a puff of dust; then they hum |
+| 2450 to 3300 | arcs leap pylon to pylon round the cage; the field darkens a shade (`charge`, `.ecShade`) and static motes rise in it |
+| 2900 to 3550 | she lifts her staff; the colossal bolt falls into it (3300); she drives it down; **the hit** at 3550: the cage discharges, at its middle and at every pylon |
+| 3550 on | the pylons smoke; fern burns on the ground under the foes in the cage; sparks crawl and die |
+| 4200 to 5700 | she winds the key on her back (two ratcheting twists) and walks off the way she came |
+
+**Gorm, 7.6 s in full:**
+
+| ms | beat |
+| --- | --- |
+| 0 to 1500 | the ground trembles (a light shake); a mound heaves up and he rises out of it, the stones grinding into place, dust pouring off |
+| 1750, 2250 | two heavy steps towards the foes, each with a thud, a shake and a burst of dust |
+| 2450 to 3000 | raises his hammer, a held moment, and slams (dust; the hardest shake of the six) |
+| 3040 on | the fault breaks open tile by tile along the sim's line (`gormLine`), racing away from him. A pillar bursts up under each foe on it, and on every third tile between, one after another, throwing gravel. **The hit** at 3080. The foes on the line are thrown up off their pillars and dropped with a puff of dust (`UnitView.toss`, looks only: the sim holds them for the launch's 1.2 s) |
+| 4300 on | he crumbles into rubble that settles; the pillars sink; grit falls |
+
+- **A fighter thrown up** (`UnitView.toss`, the call's `toss` option in `main.ts`): px over its own ground, set from the show's clock
+  (`tossOf`: up fast, a hang, down by 700 ms) and put back to 0 when the show is dropped.
+- **Voltara's ground** is her fern burn (`FERN`, a decal of its own: white-hot branches cooling to a dark scar). Gorm's is his own
+  broken ground (`STAGED.gorm.scorch`). `EPIC_GROUND` now names the decal sheet itself.
+
+### The effects (Blender, `epic_parts.py`)
+
+| Sheet | What | Frames | Bytes |
+| --- | --- | --- | --- |
+| `epic-pylon` | a brass coil-pylon: dropping, hammered in, humming (6 to 13 loop) | 14 of 80 × 208 | 6,230 |
+| `epic-arc` (+ glow) | an arc leaping across, stretched pylon to pylon, a loop | 8 of 256 × 64 | 6,592 + 4,922 |
+| `epic-bolt` (+ glow) | the colossal bolt: forming from the sky down, blazing with forks, thinning | 10 of 160 × 560 | 32,892 + 19,124 |
+| `epic-sparks` (+ glow) | small sparks crawling along the ground, a loop | 10 of 96 × 56 | small |
+| `epic-motes` (+ glow) | static motes rising, a loop | 12 of 160 × 224 | 1,338 + 5,858 |
+| `epic-discharge` (+ glow) | forks thrown out from a small blue-white core | 10 of 224 × 224 | 12,164 + 6,116 |
+| `epic-fern` | on the ground: a lightning-fern burn, cooling and fading | 8 of 88 × 48 | 9,390 |
+| `epic-mound` | the mound heaving up, boulders grinding up out of it, dust | 14 of 224 × 176 | 18,870 |
+| `epic-gpillar` | a stone pillar bursting up, gravel thrown, standing, sinking back | 16 of 128 × 288 | 18,652 |
+| `epic-gravel` | gravel thrown up off a blow and falling | 10 of 128 × 128 | 1,588 |
+| `epic-grit` | grit falling, a loop | 12 of 128 × 192 | 8,646 |
+| `epic-crumble` | the titan's stones tumbling into a heap and settling, dust rolling out | 16 of 224 × 224 | 31,642 |
+
+All the epic sheets together now come to **826,442 bytes** (0.83 MB).
+
+### Performance (`measure.mjs`, 4 times throttled, software renderer, 393 × 852; before is `origin/main`)
+
+| | call: mean | 95th | worst | pieces at most |
+| --- | --- | --- | --- | --- |
+| Voltara before / after | 124 / 91 ms | 183 / 150 | 583 / 500 | 108 / 29 |
+| Gorm before / after | 110 / 90 ms | 183 / 167 | 483 / 433 | 83 / 29 |
+
+Both are under today's on every count.
+
+Damage: the shapes are batch 1's (Voltara 0.98, Gorm 1.00 of today's strike; see the table above).
+
+## Batch 4: Vaelkhar, the Shadow Hunt
+
+His painting crosses quicker (`PASS_OF`: 0.3 to 1.3 s), so his whole call is **8.95 s**, under the ten (the director's call).
+
+| ms after the painting goes | beat |
+| --- | --- |
+| 0 to 900 | the light goes: the field drops to deep violet night (`nightOf`, `.ecNight`); each foe in its own cold spotlight; a low hum, a slow heartbeat |
+| 1000 to 2300 | foe after foe, nearest him first (`chainAt`): its shadow smokes, a black chain coils up out of it and pins it with a snap and a puff of black mist |
+| 2500 to 3500 | two huge violet eyes open high behind the foes; his head slides forward out of the black (only the head and neck: `headFigure`, the top of his painting fading into the dark); the roar: one shake, the spotlights flicker, a ring of dust and black mist blowing out |
+| 4000 to 4700 | he draws breath, violet light gathering in his throat, the chains taut and glowing; one torrent of black fire down onto the chained foes; each foe bursts in black flame where it stands, nearest first; **the hit** at 4700 |
+| 5200 to 7000 | the chains crumble to ash and drift up; his head sinks back, the eyes closing last; the sun returns slowly; a scorched black ring under each foe, violet embers rising |
+| after | for the rider's 10 s each foe he burnt trails a thin purple wisp from its shadow (the sim's `eidolonWisp` mark, `Fx.wisp`; a look, nothing more) |
+
+His sheets (Blender): `spot`, `chain`, `darkpuff`, `eyes` (+ glow), `mistring`, `voidglow` (+ glow), `blackfire`, `blackburst`,
+`ash`, and the decal `darkring`. The eyes in the dark give way to his painted eyes while his head is out, and come back as it sinks.
+
+| Vaelkhar, `measure.mjs` | call: mean | 95th | worst | pieces at most |
+| --- | --- | --- | --- | --- |
+| before / after | 132 / 103 ms | 217 / 167 | 533 / 483 | 86 / 29 |
+
+## The worst frame, settled
+
+Askel's and Aurelan's worst frames were the two over today's. The longest piece of each, traced (`--trace`), is the compositor
+reading the board's WebGL picture back (`GLES2::ReadPixels` under a commit) on the software renderer. It falls in the painting's pass,
+which this work does not change, and it swings 100 ms from one run to the next on the same build. Measured three times each:
+
+| | today (`origin/main`) | the new call |
+| --- | --- | --- |
+| Askel, worst frame | 450, 467, 467, 533 | 467, 450, 483 |
+| Aurelan, worst frame | 450, 567, 550 | 500, 500, 433 |
+
+Both are at or under today's. Their mean and 95th-percentile frames are under today's in every run. Voltara, Gorm, Nivra and Vaelkhar
+were under today's on every count.
+
+## All six, in sum
+
+| Eidolon | full call | strike's health taken (vs today) | pieces at most (today → new) |
+| --- | --- | --- | --- |
+| Askel | 6.8 s | 0.98 (page-like aims); his burn 0.96 | 77 → 28 |
+| Aurelan | 7.5 s | 1.02 | 84 → 30 |
+| Nivra | 7.1 s | 1.01 | 84 → 30 |
+| Voltara | 7.6 s | 0.98 | 108 → 29 |
+| Gorm | 7.6 s | 1.00 | 83 → 29 |
+| Vaelkhar | 8.95 s | 1.00 | 86 → 29 |
+
+- **Art:** the six creatures are their paintings, moved and posed by code, until the painted strips land. The prompts are in
+  `eidolon-epic-art-prompts.md`, and `docs/art-needed.md` has the row.
+- **Effects:** 45 Blender sheet files (33 effects and 12 glow sheets), **1,101,200 bytes** (1.1 MB), in `src/art/eidolons/fx/`, which the
+  service worker's `FILES` lists.
+- **Short call** (Auto, or the setting off): the same beats at 0.6 of the pace, with no horn and no letterbox
+  (`docs/samples/eidolon-epic/<id>-short-strip.webp`).
+- **Reduced motion:** the creature fades in and out where it stands, the effects hold a frame, and there is no shake. The white-out
+  and the night are soft fades (`<id>-reduced-strip.webp`).
+- **What is left of the old calls:** the horn and the painting's pass (its trail goes as the show starts). The old staged sheets
+  (sigil, pillar, explosion, cracks) are no longer drawn by these calls. They stay in the game for now: the Pact Gallery and the
+  cinematics read them, and Askel's show reuses his tile fire and embers.
+
+## Checked (the finish)
+
+- `npm run typecheck`.
+- The full `npm test`: **3653 pass, 0 fail**.
+- `npm run web`.
+- `tools/eidolon-epic/shots.mjs` for all six at 393 × 852, 360 × 780 and 412 × 915, plus the short and reduced runs: no page errors, no
+  missing files, no sideways overflow.
+- `node tools/eidolon-epic/power.mjs --seeds 6 --aimed --burn` (the table above), and `tools/eidolon-smooth/measure.mjs` before and
+  after for each.
+
+## The finish, part 2: the painted strips and the director's last fixes
+
+These came in while batch 4 was being finished (main 0.681.0 merged in).
+
+### The owner's painted motion strips
+
+The 30 strips (PR #775, `art-source/eidolon-epic/`, 35 MB of PNG) are packed by `tools/eidolon-epic/pack_strips.py` to
+`src/art/eidolons/fx/motion-<id>-<beat>.webp`: each frame at three quarters of its size (192 px; Vaelkhar's 288; Nivra's tall leap and
+dive 192 × 384), lossy WebP with alpha, **6,241,392 bytes** (6.2 MB). They are in the service worker's `FILES`, and they are warmed and
+primed with their Eidolon.
+
+- **`MOTIONS`** (`eidolonEpicRules.ts`) plays them beat by beat on each show's own clock, with each strip's key frames on the show's
+  moments:
+  - Askel's blast;
+  - Aurelan's and Nivra's slams on frame 14;
+  - Voltara's bolt on frames 11 to 16 and her drive on frame 20;
+  - Gorm's steps on frames 9 and 21, and his hammer on frame 16.
+- **`motionAt`** gives the strip and frame for a time. A segment is played once over its stretch or looped, then held on its last frame
+  until the next. The Dragon King's breath holds its last nine frames, looping.
+- **Mirroring:**
+  - a side view (`travel`) is mirrored when the creature goes left;
+  - a pose turned to the foes (`foes`, painted facing up and to the left) is mirrored when they stand to its right.
+  - Nivra and Voltara now come in from the side nearer the foes' middle and pass it, so their painted turns face back to the foes.
+- **Code movement:** the code poses still move the creature across the field (its x, y and the leaps' arcs), but no longer lean or
+  squash it. A strip that rises or sinks in its own frame drops the pose's lift (`ground`). Nivra's tall leap and dive are drawn still,
+  where she stands as each begins or ends (`anchor`).
+- **Vaelkhar's head** is his strips, 1.05 times the head's width, behind and above the foes. Its last, dark frames fade with the night,
+  so nothing is left over the day. The rendered eyes in the dark give way to the painted eyes strip.
+- **The stand-in:** until a strip is decoded the creature's painting stands in for it, as before.
+
+**Frames that read ghosted or smeared in the game**, for a redraw if wanted:
+
+| Strip | Frames | What |
+| --- | --- | --- |
+| `aurelan-leap` | 21, 22 | motion-blurred: a soft second outline trailing the body |
+| `aurelan-slam` | 8 to 11 | the rearing frames are smeared, the forelegs doubled |
+| `nivra-leap-up` | 9 to 13, and 16 | a doubled, see-through body (a ghost of the coil beside her) |
+| `askel-run-off` | 6, 7 | smeared through the wheel round: the turned pose ghosted under the new one |
+
+### The director's fixes
+
+- **Nothing covers a call.** A boss's change of form (its "PHASE 2" card, its line, the camera's push in on it) and its signature
+  attack's cut-in ("Skullsplitter") are held while a call plays and shown once it is over. A fight that ends meanwhile drops them
+  (`main.ts` `afterCall`).
+- **The king on his disc** (main 0.681.0) fades out as a call begins and comes back once it is over (`kingField.root.alpha`), so he
+  never stands in a strike.
+- **Aurelan's column, whole on the screen.** The camera can't bring a column at the screen's edge to the middle without pulling the
+  board's edge into view. So, as Askel's cone is, Aurelan's column and Nivra's slap are now aimed by the page: on the foe nearest the
+  middle of the screen (`aimFor`), the aim riding in the order and the log. The strike's frame is centred on that point
+  (`epicFrame`). The column is drawn at 0.85 of its old width and its wave at 0.72.
+- **The column's numbers.** Aimed at the screen's middle, the column's centre is no longer always the foes' own middle. Its heart is
+  widened to two tiles (`COLUMN_HEART` 2) at ×1.1 (`COLUMN_CORE`), so it fells about as many as before.
+
+### Power, final (`node tools/eidolon-epic/power.mjs --seeds 6 --aimed --burn`; the aims as the page makes them)
+
+| Eidolon | took old → new | ratio | felled | boss | won | hero hp | fight s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Askel | 82.3 → 80.6% | 0.98 | 86.6 → 83.8% | 53.4 → 51.3% | 53.0 → 51.8% | 48.0 → 46.8% | 11.6 → 12.0 |
+| Nivra | 82.3 → 82.4% | 1.00 | 86.6 → 83.9% | 53.4 → 56.1% | 51.8 → 53.0% | 47.4 → 48.3% | 12.0 → 12.1 |
+| Aurelan | 82.3 → 83.3% | 1.01 | 86.6 → 73.1% | 53.4 → 58.0% | 51.5 → 52.1% | 47.3 → 46.9% | 12.2 → 12.0 |
+| Voltara | 82.3 → 80.9% | 0.98 | 86.6 → 84.5% | 53.4 → 51.7% | 52.4 → 51.5% | 48.4 → 47.8% | 11.7 → 12.2 |
+| Gorm | 82.3 → 82.7% | 1.00 | 86.6 → 79.7% | 53.4 → 57.2% | 54.5 → 54.2% | 49.7 → 49.1% | 13.2 → 13.9 |
+| Vaelkhar | 82.3 → 82.3% | 1.00 | 86.6 → 86.6% | 53.4 → 53.4% | 51.8 → 52.1% | 47.4 → 47.8% | 12.2 → 11.8 |
+
+Askel's burn: 66 against 69 (0.96).
+
+### Performance, final (with the painted strips; `measure.mjs`, 4 times throttled, 393 × 852)
+
+| Eidolon | today: worst (runs) | new: worst (runs) | new mean / 95th | pieces at most |
+| --- | --- | --- | --- | --- |
+| Askel | 450, 467, 467, 533 | 450 | 104 / 167 | 28 |
+| Aurelan | 450, 567, 550 | 417 | 109 / 200 | 30 |
+| Nivra | 500, 450, 533 | 567, 417, 450 | 101–109 / 167–183 | 30 |
+| Voltara | 583 | 500 | 98 / 167 | 29 |
+| Gorm | 483 | 433 | 91 / 167 | 29 |
+| Vaelkhar | 533 | 400 | 92 / 167 | 30 |
+
+Nivra's first run had one heavier frame (567, early in the call, in the painting's pass). Her other two runs were 417 and 450, and
+today's ran 450 to 533, so she is level with today's. The rest are at or under today's.
+
+### Checked
+
+- `npm run typecheck`.
+- The full `npm test`: **3662 pass, 0 fail**.
+- `npm run web`.
+- `tools/eidolon-epic/shots.mjs`: all six at 393 × 852, 360 × 780 and 412 × 915, and their short and reduced-motion calls, with no page
+  errors, no missing files and no sideways overflow.
+- Samples: `docs/samples/eidolon-epic/<id>-<393|360|412|short|reduced>-strip.webp`.

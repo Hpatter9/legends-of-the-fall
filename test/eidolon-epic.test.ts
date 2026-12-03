@@ -1,0 +1,324 @@
+// EIDOLON-EPIC (docs/notes/eidolon-epic.md): each Eidolon's strike has its own shape (`src/sim/eidolonShapes.ts`): Askel's cone, Aurelan's
+// column falling off from its heart, Nivra's two hits (the wave, then the shatter inside the ring), Voltara's cage, Gorm's fault line
+// launching the foes on it, Vaelkhar's chains holding those left. The shape is fixed by the board (no stream), and a call still replays.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { bareBoard } from './bare';
+import { addUnit, startBattle, stepBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
+import { armEidolon, STRIKE } from '../src/sim/eidolons';
+import { columnMult, EIDOLON_SHAPES, inCone, keptAim, SHAPE, strikeShape } from '../src/sim/eidolonShapes';
+import { orderEidolon, replayLog } from '../src/sim/orders';
+
+function arena(): Battle {
+  const b = startBattle(3);
+  bareBoard(b);
+  b.units = [];
+  b.phase = 'fight';
+  b.kits = {};
+  return b;
+}
+const spawn = (b: Battle, def: string, u: number, v: number, boost = {}): Unit => addUnit(b, def, u, v, boost);
+function call(b: Battle, id: string): BattleEvent[] {
+  assert.ok(armEidolon(b, id));
+  assert.ok(orderEidolon(b, id));
+  return stepBattle(b);
+}
+const share = (u: Unit) => (u.maxHp - u.hp) / u.maxHp;
+
+test('Askel: a cone of fire from the side of the field; the foes in it take the strike in full, those outside half of it', () => {
+  const b = arena();
+  spawn(b, 'knight', 3, 9);
+  // (three elites in a row and one far off the cone's line, all tough enough to stand)
+  const row = [1, 3, 5].map((u) => spawn(b, 'eliteGorrak', u, 2, { hp: 10 }));
+  const off = spawn(b, 'eliteGorrak', 4, 9, { hp: 10 });
+  const s = strikeShape(b, 'askel');
+  assert.ok(s.apex && s.dir !== undefined);
+  for (const f of row) assert.ok(inCone(s.apex!, s.dir!, SHAPE.CONE_HALF, f), `in the cone: ${f.u},${f.v}`);
+  assert.ok(!inCone(s.apex!, s.dir!, SHAPE.CONE_HALF, off));
+  call(b, 'askel');
+  for (const f of row) assert.ok(Math.abs(share(f) - STRIKE.ELITE) < 0.01);
+  assert.ok(Math.abs(share(off) - STRIKE.ELITE * SHAPE.CONE_OUT) < 0.01, `outside ${share(off)}`);
+});
+
+test('Aurelan: the column strikes hardest at its heart and less a tile at a time further out', () => {
+  assert.equal(columnMult(0), SHAPE.COLUMN_CORE);
+  assert.ok(columnMult(3) < columnMult(1) && columnMult(3) > columnMult(9));
+  assert.equal(columnMult(40), SHAPE.COLUMN_MIN);
+  const b = arena();
+  spawn(b, 'knight', 3, 9);
+  const near = spawn(b, 'eliteGorrak', 3, 2, { hp: 10 });
+  const far = spawn(b, 'eliteGorrak', 7, 6, { hp: 10 });
+  spawn(b, 'eliteGorrak', 4, 2, { hp: 10 });
+  call(b, 'aurelan');
+  assert.ok(share(near) > share(far));
+});
+
+test('Nivra: two hits, the wave now and the shatter a tick later inside the ring only; the freeze after the last', () => {
+  const b = arena();
+  spawn(b, 'knight', 3, 9);
+  const a = spawn(b, 'eliteGorrak', 3, 1, { hp: 10 });
+  const ev1 = call(b, 'nivra');
+  assert.ok(Math.abs(share(a) - STRIKE.ELITE * SHAPE.WAVE_IN) < 0.01, `wave ${share(a)}`);
+  assert.deepEqual(ev1.filter((e) => e.kind === 'eidolon').map((e) => (e as { phase: string }).phase), ['call']);
+  assert.ok(!((a.stunUntil ?? 0) > b.t), 'not frozen before the shatter');
+  const ev2 = stepBattle(b);
+  assert.deepEqual(ev2.filter((e) => e.kind === 'eidolon').map((e) => (e as { phase: string }).phase), ['hit', 'done']);
+  assert.ok(Math.abs(share(a) - STRIKE.ELITE * (SHAPE.WAVE_IN + SHAPE.SHATTER)) < 0.02, `shatter ${share(a)}`);
+  assert.ok((a.stunUntil ?? 0) > b.t, 'frozen after');
+  // (an ordinary foe falls to the second hit)
+  const c = arena();
+  spawn(c, 'knight', 3, 9);
+  const plain = spawn(c, 'skeleton', 2, 1, { hp: 40 });
+  call(c, 'nivra');
+  assert.equal(plain.alive, true);
+  stepBattle(c);
+  assert.equal(plain.alive, false);
+});
+
+test('Voltara: the cage holds the foes\' middle; a straggler outside it takes a stray arc', () => {
+  const b = arena();
+  spawn(b, 'knight', 3, 9);
+  const inside = [2, 3, 4].map((u) => spawn(b, 'eliteGorrak', u, 1, { hp: 10 }));
+  const out = spawn(b, 'eliteGorrak', 7, 9, { hp: 10 });
+  const s = strikeShape(b, 'voltara');
+  assert.ok(s.cage!.u1 - s.cage!.u0 <= SHAPE.CAGE_MAX + 1e-9 && s.cage!.v1 - s.cage!.v0 <= SHAPE.CAGE_MAX + 1e-9);
+  call(b, 'voltara');
+  for (const f of inside) assert.ok(Math.abs(share(f) - STRIKE.ELITE) < 0.01);
+  assert.ok(Math.abs(share(out) - STRIKE.ELITE * SHAPE.CAGE_OUT) < 0.01, `outside ${share(out)}`);
+});
+
+test('Gorm: the fault line runs through the most foes; those on it are struck harder and launched, the rest shaken', () => {
+  const b = arena();
+  spawn(b, 'knight', 3, 9);
+  const line = [1, 2, 3].map((v) => spawn(b, 'eliteGorrak', 3, v, { hp: 10 }));
+  const aside = spawn(b, 'eliteGorrak', 7, 1, { hp: 10 });
+  const s = strikeShape(b, 'gorm');
+  assert.deepEqual(new Set(s.line), new Set(line.map((f) => f.id)));
+  // (the pillars reach the nearest first)
+  assert.deepEqual(s.line, [...line].reverse().map((f) => f.id));
+  call(b, 'gorm');
+  for (const f of line) {
+    assert.ok(Math.abs(share(f) - STRIKE.ELITE * SHAPE.LINE_IN) < 0.01);
+    assert.ok((f.stunUntil ?? 0) >= b.t + SHAPE.LAUNCH_MS - 200, 'launched');
+  }
+  assert.ok(Math.abs(share(aside) - STRIKE.ELITE * SHAPE.QUAKE) < 0.01);
+  assert.ok(!((aside.stunUntil ?? 0) > b.t));
+});
+
+test('Vaelkhar: the strike as before, and every foe left standing held by the chains', () => {
+  const b = arena();
+  spawn(b, 'knight', 3, 9);
+  const e = spawn(b, 'eliteGorrak', 3, 1, { hp: 10 });
+  const plain = spawn(b, 'skeleton', 5, 2);
+  call(b, 'vaelkhar');
+  assert.ok(Math.abs(share(e) - STRIKE.ELITE) < 0.01);
+  assert.equal(plain.alive, false);
+  assert.ok((e.stunUntil ?? 0) >= b.t + SHAPE.HOLD_MS - 200);
+});
+
+test('the shape is fixed by the board, and with the switch off the strike is the old one', (t) => {
+  const make = () => {
+    const b = arena();
+    spawn(b, 'knight', 3, 9);
+    for (const [u, v] of [[1, 1], [4, 3], [6, 0], [2, 5]]) spawn(b, 'eliteGorrak', u, v, { hp: 10 });
+    return b;
+  };
+  for (const id of ['askel', 'aurelan', 'nivra', 'voltara', 'gorm', 'vaelkhar']) assert.deepEqual(strikeShape(make(), id), strikeShape(make(), id));
+  EIDOLON_SHAPES.on = false;
+  t.after(() => void (EIDOLON_SHAPES.on = true));
+  const b = make();
+  call(b, 'askel');
+  for (const f of b.units.filter((u) => u.side === 'foe')) assert.ok(Math.abs(share(f) - STRIKE.ELITE) < 0.01);
+});
+
+/* ------------------------------------------------------------------ the page's rules (`src/eidolonEpicRules.ts`) */
+
+import { chainAt, eyesOpen, headOut, nightOf, VAELKHAR, charge, GORM, gormGeo, gormPose, tossOf, VOLTARA, voltaraPose, ASKEL, askelGeo, askelJet, askelPose, askelTrail, AURELAN, aurelanGeo, aurelanPose, EPIC_SHEETS, EPIC_SHORT, EPIC_USES, epicHits, epicMoment, epicTimes, isEpic, NIVRA, nivraGeo, nivraPose, whiteOut } from '../src/eidolonEpicRules';
+import { callMs } from '../src/eidolonRules';
+import { existsSync, readFileSync } from 'node:fs';
+import { pageSheets } from '../src/eidolonWarmRules';
+
+test('a new call\'s moment: the painting first, the strike on the show\'s hit, 4 to 10 s in full, quicker when short', () => {
+  for (const id of ['askel', 'aurelan', 'nivra', 'voltara', 'gorm', 'vaelkhar']) {
+    assert.ok(isEpic(id));
+    const full = epicMoment(id, false)!;
+    const short = epicMoment(id, true)!;
+    assert.ok(full.EXIT > full.PASS && full.SPRITE === full.EXIT && full.BUILD < full.STRIKE && full.STRIKE < full.AFTER && full.AFTER < full.RESUME);
+    assert.ok(callMs(full) >= 4000 && callMs(full) <= 10000, `${id} ${callMs(full)}`);
+    assert.ok(callMs(short) < callMs(full));
+    assert.equal(epicHits(id, full, false)[0], full.STRIKE);
+    assert.equal(epicHits(id, short, true)[0], short.STRIKE);
+    assert.ok(short.STRIKE - short.EXIT === Math.round(epicTimes(id)!.hits[0] * EPIC_SHORT));
+  }
+});
+
+test('Askel: comes on from the far side, stands inside the screen to the side of the foes, blasts, and runs off the near side', () => {
+  for (const [W, H] of [[393, 852], [360, 780], [412, 915]]) {
+    for (const apex of [{ x: -60, y: 300 }, { x: W + 60, y: 340 }]) {
+      const aim = { x: W / 2, y: 280 };
+      const g = askelGeo(apex, aim, W, H);
+      assert.ok(g.stand.x > 0 && g.stand.x < W, 'stands on the screen');
+      assert.ok(Math.abs(g.stand.x - aim.x) >= W * 0.25 - 1, 'to the side of the foes');
+      assert.ok(g.from.x < 0 || g.from.x > W, 'comes on from off the screen');
+      assert.ok(g.away.x < 0 || g.away.x > W, 'runs off it');
+      assert.ok(Math.sign(g.from.x - g.stand.x) !== Math.sign(g.away.x - g.stand.x), 'comes on one side, leaves by the other');
+      assert.equal(askelPose(g, -1), null);
+      assert.equal(askelPose(g, ASKEL.GONE + 1), null);
+      // (he faces the foes while he blasts, shudders only then, and burns hottest then)
+      const blast = askelPose(g, ASKEL.BLAST + 400)!;
+      assert.equal(blast.face, aim.x >= g.stand.x ? 1 : -1);
+      assert.ok(blast.heat > 0.9);
+      assert.equal(askelPose(g, 300)!.shake, 0);
+      // (the trail: lit in the order he passes, all before he skids)
+      const tr = askelTrail(g, W);
+      assert.ok(tr.length >= 3 && tr.every((p, i) => i === 0 || p.at >= tr[i - 1].at) && tr.every((p) => p.at <= ASKEL.SKID));
+    }
+  }
+  // (the torrent reaches out by the hit and is gone after he turns away)
+  assert.equal(askelJet(ASKEL.BLAST - 100), null);
+  assert.ok(askelJet(ASKEL.BLAST + ASKEL.REACH_MS)!.reach > 0.99);
+  assert.equal(askelJet(ASKEL.AWAY + 200), null);
+});
+
+/** A webp's frame size (the VP8X header's canvas, or the VP8L header's 14-bit sizes). */
+function webpSize(f: string): [number, number] {
+  const b = readFileSync(f);
+  const kind = b.toString('ascii', 12, 16);
+  if (kind === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+  if (kind === 'VP8L') {
+    const n = b.readUInt32LE(21);
+    return [(n & 0x3fff) + 1, ((n >> 14) & 0x3fff) + 1];
+  }
+  return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+}
+
+test('the effect sheets are in the game with the frames they say, warmed with the Eidolon, and small', () => {
+  let bytes = 0;
+  for (const s of Object.values(EPIC_SHEETS)) {
+    const f = `src/art/eidolons/fx/${s.sheet}.webp`;
+    assert.ok(existsSync(f), f);
+    assert.deepEqual(webpSize(f), [s.fw * s.n, s.fh], f);
+    bytes += readFileSync(f).length;
+    if ('lit' in s && s.lit) assert.ok(existsSync(`src/art/eidolons/fx/${s.sheet}-glow.webp`));
+  }
+  for (const [id, uses] of Object.entries(EPIC_USES)) for (const n of uses) assert.ok(pageSheets(id).includes(`eidolons/fx/${EPIC_SHEETS[n].sheet}.webp`), `${id} ${n}`);
+  assert.ok(bytes < 1_600_000, `${bytes} bytes`);
+});
+
+test('an aimed call (Askel\'s cone from the side of the screen) rides in the order and the log, and replays the same', () => {
+  const make = () => {
+    const b = arena();
+    spawn(b, 'knight', 3, 9);
+    for (const [u, v] of [[1, 1], [3, 2], [6, 1], [5, 5]]) spawn(b, 'eliteGorrak', u, v, { hp: 10 });
+    return b;
+  };
+  const aim = keptAim({ u: 9.123456, v: 6.987654, dir: -2.718281 });
+  assert.deepEqual(aim, { u: 9.12, v: 6.99, dir: -2.7183 });
+  const a = make();
+  assert.ok(armEidolon(a, 'askel'));
+  assert.ok(orderEidolon(a, 'askel', aim));
+  stepBattle(a);
+  assert.deepEqual(a.log?.find((e) => e.kind === 'eidolon'), { t: 0, kind: 'eidolon', id: 'askel', aim });
+  const r = make();
+  assert.ok(armEidolon(r, 'askel'));
+  replayLog(r, a.log!);
+  stepBattle(r);
+  assert.deepEqual(r.units.map((u) => u.hp), a.units.map((u) => u.hp));
+  // (the aim is the cone's: a different side strikes differently)
+  const o = make();
+  assert.ok(armEidolon(o, 'askel'));
+  assert.ok(orderEidolon(o, 'askel', keptAim({ u: -1.5, v: 1, dir: 0 })));
+  stepBattle(o);
+  assert.notDeepEqual(o.units.map((u) => u.hp), a.units.map((u) => u.hp));
+});
+
+test('Aurelan: walks in, leaps the field to land on its far side, faces the foes, slams; the column\'s white-out comes and goes', () => {
+  for (const [W, H] of [[393, 852], [360, 780], [412, 915]]) {
+    for (const cx of [W * 0.35, W * 0.65]) {
+      const g = aurelanGeo({ x: cx, y: 320 }, W, H);
+      assert.ok(g.from.x < 0 || g.from.x > W, 'walks in from off the screen');
+      assert.ok(Math.sign(g.take.x - W / 2) === -Math.sign(g.land.x - W / 2), 'leaps across the field');
+      const air = aurelanPose(g, (AURELAN.LIFT + AURELAN.LAND) / 2)!;
+      assert.ok(air.lift > g.size * 0.5, 'high in his leap');
+      const slam = aurelanPose(g, AURELAN.SLAM + 100)!;
+      assert.equal(slam.face, cx >= g.land.x ? 1 : -1, 'faces the foes');
+      assert.equal(aurelanPose(g, AURELAN.FULL + 200), null, 'gone in the white');
+    }
+  }
+  assert.equal(whiteOut(AURELAN.WHITE - 10), 0);
+  assert.ok(whiteOut(AURELAN.FULL + 50) > 0.9);
+  assert.ok(whiteOut(AURELAN.FULL + 50, 1, true) <= 0.5, 'reduced motion: a soft fade');
+  assert.equal(whiteOut(AURELAN.CLEAR + 1), 0);
+  assert.ok(AURELAN.HIT > AURELAN.COLUMN && AURELAN.HIT < AURELAN.WHITE, 'the hit lands as the wave runs, before the white');
+});
+
+test('Nivra: slithers in, slaps, leaps off the top and dives onto the ring\'s middle; two hits, the slap and the shatter', () => {
+  for (const [W, H] of [[393, 852], [360, 780], [412, 915]]) {
+    const centre = { x: W * 0.55, y: 330 };
+    const g = nivraGeo(centre, W, H);
+    assert.ok(g.stand.x > 0 && g.stand.x < W);
+    const gone = nivraPose(g, (NIVRA.GONE + NIVRA.DIVE) / 2)!;
+    assert.equal(gone.alpha, 0, 'off the screen between the leap and the dive');
+    const leapt = nivraPose(g, NIVRA.GONE - 10)!;
+    assert.ok(leapt.y - leapt.lift < 0, 'leapt off the top');
+    const dive = nivraPose(g, NIVRA.HIT2 - 60)!;
+    assert.ok(Math.abs(dive.x - centre.x) < 1 && Math.abs(Math.abs(dive.rot) - 90) < 1, 'head down onto the middle');
+  }
+  assert.deepEqual(epicTimes('nivra')!.hits, [NIVRA.HIT1, NIVRA.HIT2]);
+  const m = epicMoment('nivra', false)!;
+  assert.deepEqual(epicHits('nivra', m, false), [m.EXIT + NIVRA.HIT1, m.EXIT + NIVRA.HIT2]);
+});
+
+test('Askel\'s burn lies on the ground his torrent scorched, in patches that never overlap, drawn low', () => {
+  const b = arena();
+  spawn(b, 'knight', 3, 9);
+  for (const [u, v] of [[1, 1], [2, 2], [3, 1], [4, 2], [5, 1]]) spawn(b, 'eliteGorrak', u, v, { hp: 10 });
+  const ev = call(b, 'askel');
+  const zones = b.zones.filter((z) => z.eid);
+  assert.ok(zones.length >= 1);
+  for (const a of zones) for (const c of zones) if (a !== c) assert.ok(Math.abs(a.u - c.u) > 2 || Math.abs(a.v - c.v) > 2, 'no overlap');
+  assert.ok(ev.filter((e) => e.kind === 'zone').every((e) => (e as { what?: string }).what === 'smoulder'));
+  assert.ok(zones.every((z) => z.v <= 4), 'on the foes\' ground, not the heroes\'');
+});
+
+test('Voltara: strides in, plants her staff, the cage charges and lets go on the hit; she winds her key and walks off the way she came', () => {
+  const W = 393, H = 852;
+  const g = nivraGeo({ x: W * 0.6, y: 330 }, W, H);
+  assert.equal(voltaraPose(g, -1), null);
+  assert.ok(Math.abs(voltaraPose(g, VOLTARA.PLANT + 100)!.x - g.stand.x) < 1, 'planted where she stands');
+  const off = voltaraPose(g, VOLTARA.GONE - 20)!;
+  assert.ok(Math.sign(off.x - g.stand.x) === Math.sign(g.from.x - g.stand.x), 'walks off the way she came');
+  assert.equal(charge(VOLTARA.ARCS - 10), 0);
+  assert.ok(charge(VOLTARA.BOLT) > 0.99, 'darkest as the bolt falls');
+  assert.equal(charge(VOLTARA.HIT + 600), 0, 'the discharge lets it go');
+  assert.ok(VOLTARA.PYLON + 3 * VOLTARA.PYLON_GAP < VOLTARA.ARCS, 'the four pylons are in before the arcs');
+});
+
+test('Gorm: rises from the mound, two steps to the foes, slams; the foes on the line are thrown and dropped; he crumbles', () => {
+  for (const [W, H] of [[393, 852], [360, 780], [412, 915]]) {
+    const g = gormGeo({ x: W * 0.5, y: 450 }, { x: W * 0.5, y: 300 }, W, H);
+    assert.equal(gormPose(g, 1, GORM.RISE - 10), null, 'not yet risen');
+    assert.ok(gormPose(g, 1, GORM.RISE + 50)!.lift < 0, 'rising out of the ground');
+    const at = gormPose(g, 1, GORM.SLAM + 10)!;
+    assert.ok(Math.abs(at.x - g.stand.x) < 1 && Math.abs(at.y - g.stand.y) < 1, 'stands where his two steps took him');
+    assert.ok(gormPose(g, 1, GORM.CRUMBLE + 680)!.alpha < 0.3, 'crumbling away');
+  }
+  assert.equal(tossOf(-1), 0);
+  assert.ok(tossOf(300) > 0.8, 'high in the air');
+  assert.equal(tossOf(700), 0, 'down again');
+});
+
+test('Vaelkhar: night falls, the chains rise foe after foe, the eyes open before the head, the hunt, and the dark lets go; the whole call under ten seconds', () => {
+  const m = epicMoment('vaelkhar', false)!;
+  assert.ok(callMs(m) <= 10000, `${callMs(m)} ms`);
+  assert.equal(nightOf(0), 0);
+  assert.ok(nightOf(VAELKHAR.NIGHT + 10) > 0.99, 'deep night');
+  assert.ok(nightOf(VAELKHAR.HIT) > 0.99, 'still night at the hunt');
+  assert.equal(nightOf(VAELKHAR.DAY + 1), 0, 'the sun returns');
+  const n = 6;
+  for (let i = 1; i < n; i++) assert.ok(chainAt(i, n) > chainAt(i - 1, n), 'foe after foe');
+  assert.ok(chainAt(n - 1, n) < VAELKHAR.EYES, 'all chained before the eyes open');
+  assert.ok(eyesOpen(VAELKHAR.HEAD) > 0.99 && headOut(VAELKHAR.HEAD) === 0, 'the eyes before the head');
+  assert.ok(eyesOpen(VAELKHAR.SINK + 900) > 0 && headOut(VAELKHAR.SINK + 900) === 0, 'the eyes close last');
+  assert.ok(VAELKHAR.BREATH < VAELKHAR.TORRENT && VAELKHAR.TORRENT < VAELKHAR.HIT && VAELKHAR.HIT < VAELKHAR.LETGO);
+});

@@ -86,6 +86,8 @@ export interface Zone {
   dmg: number;
   /** Caltrops, not fire (the Ranger's Spike Field): it also slows whoever stands in it this long. */
   slow?: number;
+  /** EIDOLON-EPIC: Askel's burn laid on his scorched cone (the page draws it low, as smouldering ground). */
+  eid?: true;
 }
 
 export interface Passive {

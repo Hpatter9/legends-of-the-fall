@@ -8,6 +8,7 @@ import { bareBoard } from './bare';
 import { addUnit, fight, place, playOut, startBattle, stepBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
 import { CHARGE_MAX, ULT_LEVEL } from '../src/sim/abilities';
 import { armEidolon, canCallEidolon, EIDOLONS, RIDER, STRIKE, struckAs } from '../src/sim/eidolons';
+import { EIDOLON_SHAPES } from '../src/sim/eidolonShapes';
 import { orderEidolon, replayLog } from '../src/sim/orders';
 import { addHorn, bindEidolon, blowHorn, chooseEidolon, chosenOf, HORN, HORN_FULL, hornGain, hornReady, readEidolons, standHornGain } from '../src/sim/warHorn';
 import { hornFightOf } from '../src/sim/hornFill';
@@ -38,7 +39,11 @@ function call(b: Battle, id: string, opts: { mid?: boolean; trial?: boolean } = 
 }
 const share = (u: Unit) => (u.maxHp - u.hp) / u.maxHp;
 
-test('the strike: ordinary foes fall, elites and mid-bosses lose 65%, last bosses 45%, guardians 40%, a being in its trial 25%', () => {
+test('the strike: ordinary foes fall, elites and mid-bosses lose 65%, last bosses 45%, guardians 40%, a being in its trial 25%', (tc) => {
+  // (EIDOLON-EPIC: each Eidolon's own shape multiplies these shares, `eidolon-epic.test.ts`; the shares themselves are read with the
+  // shapes off, the strike as it was: every foe, one hit)
+  EIDOLON_SHAPES.on = false;
+  tc.after(() => void (EIDOLON_SHAPES.on = true));
   const b = arena();
   spawn(b, 'knight', 3, 9);
   const plain = spawn(b, 'skeleton', 1, 1, { hp: 40 });
@@ -171,6 +176,8 @@ test('the riders: fire burns and warms, ice freezes, light raises and heals, lig
   const el = spawn(b, 'eliteGorrak', 2, 1, { hp: 20 });
   const boss = spawn(b, 'orcWarlord', 5, 1, { hp: 30 });
   call(b, 'nivra');
+  // (EIDOLON-EPIC: her strike is two hits, the wave and then the shatter on the tick after; the freeze is laid after the last)
+  stepBattle(b);
   assert.ok((el.stunUntil ?? 0) > b.t, 'the elite is frozen');
   assert.ok((boss.slowUntil ?? 0) > b.t, 'the boss is slowed');
   // (Aurelan: a fallen hero rises at 60%, the wounded are whole and shielded)
