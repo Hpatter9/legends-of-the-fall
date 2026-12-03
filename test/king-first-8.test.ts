@@ -20,14 +20,16 @@ test('the dais stands in the middle of the near edge, behind the last of the her
   }
 });
 
-test('the king is shown through the deploy and the fight of an ordinary battle; not in a duel, the Last Stand, the camp or the march', () => {
+test('the king is shown through the deploy and the fight of an ordinary battle, and the march; not in a duel, the Last Stand or the camp', () => {
   const base: FieldState = { phase: 'deploy', duel: false, stand: false, home: false, marching: false, on: true };
   assert.equal(kingShown(base), true);
   assert.equal(kingShown({ ...base, phase: 'fight' }), true);
   assert.equal(kingShown({ ...base, phase: 'won' }), true);
   // (COMBAT-KING, the owner's ask: a lost wave keeps the king on the field, on its knees under the loss card)
   assert.equal(kingShown({ ...base, phase: 'lost' }), true);
-  for (const k of ['duel', 'stand', 'home', 'marching'] as const) assert.equal(kingShown({ ...base, [k]: true }), false, k);
+  for (const k of ['duel', 'stand', 'home'] as const) assert.equal(kingShown({ ...base, [k]: true }), false, k);
+  // (KING-DISC, the owner's ask: the king's disc follows the heroes as they march to the next spot)
+  assert.equal(kingShown({ ...base, marching: true }), true, 'the march');
   assert.equal(kingShown({ ...base, on: false }), false, 'Settings\' switch');
 });
 
