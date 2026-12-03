@@ -184,7 +184,7 @@ import { bindSpellbook } from './spellbook';
 import { snapSpell } from './sim/spellAim';
 import { fitSchool, schoolOf } from './sim/schools';
 import { armDecree, castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId } from './sim/decrees';
-import { setBackdrop, panBackdrop } from './render/backdrop';
+import { setBackdrop, setVistaRest, panBackdrop } from './render/backdrop';
 import { BoardView, loadBoardArt } from './render/boardView';
 import { keepGroup, readyStep } from './render/texReady';
 import { fighterSheets } from './render/texReadyRules';
@@ -2743,6 +2743,8 @@ class Game {
     this.ghost.scale.set(k);
     this.area = area;
     this.measureSafeRect(true);
+    // (BATTLE-VISTA: where the board's middle rests on the screen, which the depth's plateau is laid under)
+    setVistaRest((this.safe.y + this.safe.h / 2) / viewH());
     const scenic = landmarkBounds(b, { rot: chainOf(this.run)?.[this.run.stage - 1]?.rot ?? 0, ou: 0, ov: 0, w: b.w, d: b.d });
     this.bbox = scenic ? { x0: Math.min(x0, scenic.x0), x1: Math.max(x1, scenic.x1), y0: Math.min(y0, scenic.y0), y1: Math.max(y1, scenic.y1) } : { x0, x1, y0, y1 };
     // (BIGGER-BOARD: the tiles alone, their far tops at y0, for the follow to set its view down on: not the scenery round them, nor the
@@ -2913,7 +2915,8 @@ class Game {
     const { x0, x1, y0, y1 } = this.bbox;
     const fx = x1 > x0 ? (this.cx - (x0 + x1) / 2) / (x1 - x0) : 0;
     const fy = y1 > y0 ? (this.cy - (y0 + y1) / 2) / (y1 - y0) : 0;
-    panBackdrop(fx, fy);
+    // (BATTLE-VISTA: the depth below follows the zoom too, a part as much, from the widest the player may pinch out to)
+    panBackdrop(fx, fy, this.zoom / this.camLimits().lo);
     // (the labels may use the board's room on the screen, in world px)
     const w = this.world;
     this.boardView.cull(this.fx.view = { x0: (0 - w.x) / k + 4, x1: (viewW() - w.x) / k - 4, y0: (this.area.y - w.y) / k + 4, y1: (this.area.y + this.area.h - w.y) / k });
