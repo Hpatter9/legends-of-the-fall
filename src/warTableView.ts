@@ -739,7 +739,7 @@ export class WarTableView {
     const [x, front] = this.pieceAt(i, p.rim[0], p.rim[1]);
     const y = front - ry;
     const g = this.g;
-    const slow = this.reduced ? 1 : 1 + 0.12 * Math.sin(this.now / 900 + i);
+    const slow = this.calm() ? 1 : 1 + 0.12 * Math.sin(this.now / 900 + i);
     g.save();
     g.globalAlpha = on;
     if (side === 'back') {
@@ -750,13 +750,13 @@ export class WarTableView {
       // (the flame is packed with its light as its cover (`tools/blender-fx/ranks/pack.py`): laid down plainly, it brightens what is under
       //  it and never lays a grey film over the wood; a plain blend is far cheaper on a phone than an added one)
       const f = rx / FLAME.ring.rx;
-      const frame = this.reduced ? 0 : Math.floor(this.now / FLAME.ms + i * 5) % FLAME.frames;
+      const frame = this.calm() ? 0 : Math.floor(this.now / FLAME.ms + i * 5) % FLAME.frames;
       const c = FLAME.cell;
       // (only the row's painted part of the cell is copied: most of a cell is empty, and a phone pays for every pixel laid down)
       const [x0, y0, x1, y1] = FLAME.box[side === 'back' ? 0 : 1];
       g.drawImage(sheet, frame * c + x0, (side === 'back' ? 0 : c) + y0, x1 - x0, y1 - y0, x - (FLAME.ring.x - x0) * f, y - (FLAME.ring.y - y0) * f, (x1 - x0) * f, (y1 - y0) * f);
     }
-    if (side === 'front' && !this.reduced) {
+    if (side === 'front' && !this.still()) {
       // (faint embers drifting up off the rim, each on its own slow rise)
       g.globalCompositeOperation = 'lighter';
       for (let n = 0; n < 7; n++) {
@@ -799,7 +799,8 @@ export class WarTableView {
       const r = this.ranks[i];
       if (!r || !seen(x, y, PIECE_W * 1.2)) return;
       const shown = this.layerRank(i);
-      if (r === 'legend' || shown === 'legend') this.legendFlame(i, 'front');
+      // (the flames before the rim are faint: drawn once zoomed in enough to see them)
+      if ((r === 'legend' || shown === 'legend') && this.cam!.s >= 0.6) this.legendFlame(i, 'front');
       if (shown === 'silver' || shown === 'gold' || shown === 'legend') this.sheen(i, shown);
       if (shown === 'gold' || shown === 'legend') this.glints(i);
       if (shown === 'fallen') this.smoke(i);
@@ -833,6 +834,15 @@ export class WarTableView {
       }
     }
   }
+  /** The bases' life held still: with motion reduced, or on the battery saver or the automatic cool mode (COOL-RUN: a phone running
+   *  hot or low), the legend's flame stands on one frame and its glow does not breathe. */
+  private calm(): boolean {
+    return this.reduced || saverOn();
+  }
+  /** And the small life (embers, smoke, sheens, glints) left out: when calm, and while a finger moves the map. */
+  private still(): boolean {
+    return this.calm() || this.pointers.size > 0;
+  }
   /** A soft round light or puff of a colour ("r,g,b"), `rx` by `ry` round a point, at a strength: a dot made once a colour and laid
    *  down scaled (far cheaper on a phone than a gradient made and filled each frame). */
   private dots = new Map<string, HTMLCanvasElement>();
@@ -858,7 +868,7 @@ export class WarTableView {
   }
   /** A wisp of smoke curling up off a fallen piece; none with motion reduced. */
   private smoke(i: number): void {
-    if (this.reduced) return;
+    if (this.still()) return;
     const [x, y] = this.camps[i];
     for (let n = 0; n < 5; n++) {
       const every = 3400 + n * 260;
@@ -882,7 +892,7 @@ export class WarTableView {
   }
   /** A slow band of light sweeping across a silver or gold plinth now and then. */
   private sheen(i: number, r: BaseRank): void {
-    const at = sheenAt(this.now, (i * 0.37) % 1, this.reduced);
+    const at = sheenAt(this.now, (i * 0.37) % 1, this.still());
     const id = ARMIES[i].id;
     const p = TABLE_PIECES[`army-${id}`];
     const im = at === null ? null : this.piece(`${id}-${metalOf(r)}`);
@@ -920,7 +930,7 @@ export class WarTableView {
     g.save();
     g.globalCompositeOperation = 'lighter';
     spots.forEach(([px, py], n) => {
-      const s = glintAt(this.now, i * 4 + n, this.reduced);
+      const s = glintAt(this.now, i * 4 + n, this.still());
       if (s <= 0) return;
       const [x, y] = this.pieceAt(i, px, py);
       const r = 11 * s;

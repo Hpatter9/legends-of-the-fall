@@ -1,7 +1,7 @@
 // WAR-TABLE: what the war table costs on a throttled phone (Chrome's CPU throttled four times, 393x852 at two device pixels): frames a
 // second, the longest gap between two frames and the time each frame's drawing takes (mean and p90), at rest and while a finger pans across the map (a drag back and forth for three
 // seconds), and the time a frame takes to draw. Serves a built game (ROOT, default out/web) and prints JSON; --out writes it too.
-//   node tools/war-table/perf.mjs [--root out/web] [--out file.json] [--throttle 4] [--ranks]
+//   node tools/war-table/perf.mjs [--root out/web] [--out file.json] [--throttle 4] [--ranks] [--saver]
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -24,6 +24,8 @@ const party = ['knight', 'cleric', 'wizard', 'archer', 'samurai'];
 //  on 7, the Wildwood in its ghostly flame on 9, the Labyrinth fallen on all 11; the camera opened on the Wildwood, so its flame, the
 //  sheens, glints and smoke are in view)
 const ranks = process.argv.includes('--ranks');
+// (--saver: the battery saver on, as the automatic cool mode sets it on a phone running hot)
+const saver = process.argv.includes('--saver');
 const record = (stars) => {
   const met = {};
   [3, 3, 3, 1, 1].forEach((n, t) => {
@@ -46,15 +48,15 @@ let result;
 try {
   const context = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, hasTouch: false });
   const page = await context.newPage();
-  await page.addInitScript((s) => {
+  await page.addInitScript(([s, saver]) => {
     if (sessionStorage.getItem('wt-perf')) return;
     sessionStorage.setItem('wt-perf', '1');
     localStorage.setItem('legends.meta', JSON.stringify(s));
     // (the bases as the table last showed them, so no rank-up moment plays while it is measured)
     localStorage.setItem('legends.tableRanks', JSON.stringify({ orcs: 'copper', undead: 'silver', beasts: 'gold', wildwood: 'legend', labyrinth: 'fallen' }));
     localStorage.setItem('lotf-tips-off', '1');
-    localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, ruler: 'iron_stag' }));
-  }, save);
+    localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, ruler: 'iron_stag', ...(saver ? { saver: true } : {}) }));
+  }, [save, saver]);
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
   await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); window.__game.home.openArmies(); });
@@ -112,7 +114,7 @@ try {
     times.sort((a, b) => a - b);
     return { drawMsMedian: Math.round(times[20] * 100) / 100, drawMsP90: Math.round(times[36] * 100) / 100, base: t.base ? [t.base.width, t.base.height] : null };
   });
-  result = { root, throttle, ranks, rest, pan, ...draw };
+  result = { root, throttle, ranks, saver, rest, pan, ...draw };
 } finally {
   await browser.close();
   server.close();

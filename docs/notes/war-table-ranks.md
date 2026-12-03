@@ -65,7 +65,9 @@ off the screen the camera glides to it first (0.9 s, eased; a finger on the map 
   lean from 0.7 s, landing at 1.3 s with a small bounce and a stone thud, and dust puffs up where it lands.
 
 With motion reduced: the flame still (one frame), no sheen, glints, embers, smoke or dust, and a moment is the chime and the new base at
-once.
+once. On the battery saver or the automatic cool mode (COOL-RUN, a phone running hot or low: `saverOn()`) the flame stands on one frame
+and its glow does not breathe, and the small life (embers, smoke, sheens, glints) is left out (`calm`, `still`); the small life rests too
+while a finger moves the map, and the faint flames before a rim are drawn only once zoomed in to see them.
 
 ## The cost
 
