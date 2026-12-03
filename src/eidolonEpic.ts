@@ -14,7 +14,7 @@ import { tileAt } from './sim/board';
 import { holdImage, type CallCanvas, type Look } from './callCanvas';
 import { stagePieces, stageScale, type CallEnv } from './callPieces';
 import { scorchFrame, STAGED, type StagedLook } from './eidolonStage';
-import { aurelanEyes, eyeBurn, vaelkharFrame, chainReach, dragOf, hookChains, tearFrame, TEAR, CRUMBLE_MS, gormSpot, crackle, foeArcs, pylonPairs, PYLON_DROP, ringTiles, HOWL_FALL, HOWL_RISE, INHALE_HOLD, INHALE_TOP, swellOf, HOWL_MOUTH, ASKEL_HOWL, ASKEL_INHALE, INHALE_MOUTH, INHALE_THROAT, ASKEL_BLAST, ASKEL_MOUTH, stripBox, stripPoint, MOTIONS, motionAt, motionUrl, type MotionStrip, ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
+import { CHAIN_SNAP, ICEFLOOR, iceFrame, aurelanEyes, eyeBurn, vaelkharFrame, chainReach, dragOf, hookChains, tearFrame, TEAR, CRUMBLE_MS, gormSpot, crackle, foeArcs, pylonPairs, PYLON_DROP, ringTiles, HOWL_FALL, HOWL_RISE, INHALE_HOLD, INHALE_TOP, swellOf, HOWL_MOUTH, ASKEL_HOWL, ASKEL_INHALE, INHALE_MOUTH, INHALE_THROAT, ASKEL_BLAST, ASKEL_MOUTH, stripBox, stripPoint, MOTIONS, motionAt, motionUrl, type MotionStrip, ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
 import { groundDecal, groundFrames } from './render/groundSheet';
 import { at as tileTop } from './render/iso';
 import type { Fx } from './render/fx';
@@ -168,14 +168,62 @@ function paintDark(c: HTMLCanvasElement, holes: readonly P[], r: number, m: { z:
     const x = (p.x * m.z + m.x) / q;
     const y = (p.y * m.z + m.y) / q;
     const rr = (r * m.z) / q;
-    const gr = g.createRadialGradient(x, y, rr * 0.35, x, y, rr);
+    const gr = g.createRadialGradient(x, y, rr * 0.7, x, y, rr);
     gr.addColorStop(0, 'rgba(0,0,0,1)');
     gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr;
     g.beginPath();
-    g.ellipse(x, y, rr, rr * 1.15, 0, 0, Math.PI * 2);
+    g.ellipse(x, y, rr, rr * 1.2, 0, 0, Math.PI * 2);
     g.fill();
   }
+}
+
+/** EIDOLON-EPIC 4: a chain's bite: a small violet-white flash (made once). */
+let BITE: string | null = null;
+function biteSheet(): string {
+  if (BITE) return BITE;
+  const c = document.createElement('canvas');
+  c.width = c.height = 48;
+  const g = c.getContext('2d')!;
+  const gr = g.createRadialGradient(24, 24, 0.5, 24, 24, 24);
+  gr.addColorStop(0, 'rgba(255,245,255,1)');
+  gr.addColorStop(0.3, 'rgba(210,150,255,0.85)');
+  gr.addColorStop(1, 'rgba(140,60,255,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 48, 48);
+  g.strokeStyle = 'rgba(255,240,255,0.9)';
+  g.lineWidth = 1.5;
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.3;
+    g.beginPath();
+    g.moveTo(24 + Math.cos(a) * 5, 24 + Math.sin(a) * 5);
+    g.lineTo(24 + Math.cos(a) * 18, 24 + Math.sin(a) * 18);
+    g.stroke();
+  }
+  BITE = c.toDataURL('image/png');
+  holdImage(BITE);
+  return BITE;
+}
+
+/** EIDOLON-EPIC 4: a streak of light left behind a body shooting up: bright at its top, fading down (made once). */
+let STREAK: string | null = null;
+function streakSheet(): string {
+  if (STREAK) return STREAK;
+  const c = document.createElement('canvas');
+  c.width = 8;
+  c.height = 128;
+  const g = c.getContext('2d')!;
+  const gr = g.createLinearGradient(0, 0, 0, 128);
+  gr.addColorStop(0, 'rgba(230,250,255,0.95)');
+  gr.addColorStop(0.4, 'rgba(160,215,255,0.5)');
+  gr.addColorStop(1, 'rgba(120,190,255,0)');
+  g.fillStyle = gr;
+  g.fillRect(2, 0, 4, 128);
+  g.fillStyle = 'rgba(200,235,255,0.25)';
+  g.fillRect(0, 0, 8, 90);
+  STREAK = c.toDataURL('image/png');
+  holdImage(STREAK);
+  return STREAK;
 }
 
 /** EIDOLON-EPIC 4: a burning eye's flare: a hot white point in a gold halo, with a thin cross of light (made once). */
@@ -265,7 +313,7 @@ function litSheet(): string {
  *  goes on after the call as the scorched ground cools under the fight. */
 export class EpicRun {
   private base = 0;
-  private scorch: { sp: GroundSprite; at: number }[] = [];
+  private scorch: { sp: GroundSprite; at: number; phase?: number }[] = [];
   /** Scorch still to lay (a few a frame from the rear on, so no one frame makes them all). */
   private toLay: { u: number; v: number; at: number }[] = [];
   private geo: AskelGeo | null = null;
@@ -315,7 +363,7 @@ export class EpicRun {
         const [x, y] = tileTop(tl.u, tl.v, t0.h);
         const sp = groundDecal(look.scorch, frames, layer, x, y, (tl.u * 7 + tl.v * 13) % 2 === 1);
         sp.visible = false;
-        this.scorch.push({ sp, at: tl.at });
+        this.scorch.push({ sp, at: tl.at, phase: (tl.u + tl.v) * 90 });
       }
     }
     let live = this.toLay.length > 0;
@@ -323,7 +371,8 @@ export class EpicRun {
       if (c.sp.destroyed) continue;
       // (the scorch smoulders through the show and well into the fight: its hot frames held longer than the staged blow's)
       const age = t - c.at;
-      const i = age < 0 ? -2 : scorchFrame(look, age * this.cool, this.e.reduced);
+      // (EIDOLON-EPIC 4: Nivra's glassy ice has its own frames: a glint travelling over the field, melting well after the call)
+      const i = this.id === 'nivra' ? (age < 0 ? -2 : this.e.reduced ? (t < (NIVRA.END + 1500) * this.e.pace ? ICEFLOOR.hold : -1) : iceFrame(t, c.at, (NIVRA.END + 1500) * this.e.pace + (c.phase ?? 0), c.phase ?? 0, this.e.pace)) : age < 0 ? -2 : scorchFrame(look, age * this.cool, this.e.reduced);
       if (i === -1) {
         c.sp.destroy();
         continue;
@@ -566,7 +615,8 @@ export class EpicRun {
           const alpha = m.seg.anchor ? Math.min(1, p.alpha + (m.seg.anchor === 'start' ? 1 : 0)) : p.alpha;
           // (a held stand-in pose is tipped as the code's pose leans: Askel's head thrown back to howl, about his feet)
           const rot = m.seg.mode === 'hold' ? (p.face * p.rot * Math.PI) / 180 : 0;
-          const swell = p.swell ? { scale: 1 + p.swell } : {};
+          const sy = (p.stretch?.[1] ?? 1) * (1 + (p.swell ?? 0));
+          const swell = sy !== 1 || p.stretch ? { scale: sy, sx: (p.stretch?.[0] ?? 1) * (1 + (p.swell ?? 0)) / sy } : {};
           return { x: at.x + p.shake, y: at.y - (m.seg.ground ? 0 : p.lift), alpha, col: e.reduced && m.seg.mode === 'loop' ? 0 : m.frame, flip, ...(rot ? { rot } : {}), ...swell };
         },
       });
@@ -610,7 +660,7 @@ export class EpicRun {
   private darkAt = '';
   private dark(t: number): void {
     if (this.id !== 'vaelkhar') return;
-    const a = nightOf(t, this.e.pace) * (this.e.reduced ? 0.6 : 0.97);
+    const a = nightOf(t, this.e.pace) * (this.e.reduced ? 0.6 : 1);
     if (!this.darkEl && a > 0) {
       const c = document.createElement('canvas');
       c.className = 'ecDark';
@@ -633,6 +683,7 @@ export class EpicRun {
    *  them. `spat`: those that lived through the drag, so came back out. */
   private dragged: { id: number; h: number }[] = [];
   private spat = new Set<number>();
+  private jolts: { id: number; at: number }[] = [];
   private drags(t: number): void {
     if (!this.dragged.length || !this.e.toss) return;
     const V = VAELKHAR;
@@ -640,7 +691,9 @@ export class EpicRun {
     for (const d of this.dragged) {
       const alive = !!this.e.b.units.find((x) => x.id === d.id && x.alive);
       if (alive && t >= (V.HIT + 100) * k && t < V.HIT2 * k) this.spat.add(d.id);
-      const px = this.e.reduced || t > (V.HIT2 + 100) * k ? 0 : dragOf(t, k, d.h, this.spat.has(d.id));
+      let px = this.e.reduced || t > (V.HIT2 + 100) * k ? 0 : dragOf(t, k, d.h, this.spat.has(d.id));
+      // (EIDOLON-EPIC 4: jolted as each of its chains snaps taut)
+      if (!this.e.reduced) for (const j of this.jolts) if (j.id === d.id && t >= j.at && t < j.at + 140 * k) px -= 4 * Math.sin(((t - j.at) / (140 * k)) * Math.PI);
       this.e.toss(d.id, Math.round(px));
     }
   }
@@ -702,11 +755,12 @@ export class EpicRun {
     const fh = Math.max(28, step * 1.5);
     // (EIDOLON-EPIC 3: the screen goes black but for his targets, lit and brightened: one sheet of dark with a soft hole round each)
     this.holes = spots.map(({ p }) => ({ x: p.x, y: p.y - fh * 0.45 }));
-    this.holeR = fh * 0.75;
+    // (EIDOLON-EPIC 4, the owner's notes: tight, about a tile across, soft at the edge; black everywhere else)
+    this.holeR = step * 0.78;
     const lit = litSheet();
     spots.forEach(({ p }) =>
       e.cc.add(e.host, {
-        look: { src: lit, cols: 1, w: fh * 1.6, h: fh * 1.6, ox: 0.5, oy: 0.5 },
+        look: { src: lit, cols: 1, w: fh * 1.1, h: fh * 1.1, ox: 0.5, oy: 0.5 },
         pose: (n) => {
           const t = this.t(n);
           if (t > V.DAY * k + 50) return null;
@@ -778,6 +832,7 @@ export class EpicRun {
     spots.forEach(({ f, p }, i) => {
       const batch = chainAt(i, spots.length);
       const drag = (t: number) => (e.reduced ? 0 : dragOf(t, k, fh, alive(f.id)));
+      this.jolts.push({ id: f.id, at: (batch + CHAIN_SNAP) * k });
       hookChains(p, fh, reachPx, batch, e.saver ? 2 : 3).forEach((c, j) => {
         const at = c.at * k;
         const len0 = Math.hypot(c.to.x - c.from.x, c.to.y - c.from.y);
@@ -791,15 +846,30 @@ export class EpicRun {
             const t = this.t(n);
             if (t < at) return { x: c.from.x, y: c.from.y, alpha: 0, col: 0 };
             if (t > (V.HIT + V.DRAG_MS + 200) * k) return null;
-            const r = e.reduced ? { reach: 1, taut: 1 } : chainReach(t - at, k);
+            const r = e.reduced ? { reach: 1, taut: 1, slack: 0, whip: 0, bite: 0, snap: 0 } : chainReach(t - at, k);
             const to = ends(t);
             const len = Math.hypot(to.x - c.from.x, to.y - c.from.y);
             const glow = t >= V.BREATH * k;
             const col = e.reduced ? (glow ? 5 : 0) : glow ? 4 + (Math.floor(t / ((hc.ms * k) / 4)) % 4) : r.taut < 1 ? Math.floor((t - at) / 80) % 4 : 0;
             const a = 1 - Math.max(0, (t - (V.HIT + V.DRAG_MS - 100) * k) / (300 * k));
-            return { x: c.from.x, y: c.from.y, alpha: a, col, rot: Math.atan2(to.y - c.from.y, to.x - c.from.x), sx: Math.max(0.02, r.reach) * (len / len0) };
+            // (slack, it sags a little below its line and runs long; taut, straight; the whip as it flies)
+            const sag = 0.09 * r.slack * (c.to.x >= c.from.x ? 1 : -1);
+            return { x: c.from.x, y: c.from.y, alpha: a, col, rot: Math.atan2(to.y - c.from.y, to.x - c.from.x) + r.whip + sag, sx: Math.max(0.02, r.reach) * (len / len0) * (1 + 0.04 * r.slack) };
           },
         });
+        // (its hook bites: a small violet flash where it latches on, and again as it snaps taut)
+        if (!e.reduced)
+          e.cc.add(e.host, {
+            look: { src: biteSheet(), cols: 1, w: fh * 0.5, h: fh * 0.5, ox: 0.5, oy: 0.5 },
+            pose: (n) => {
+              const t = this.t(n) - at;
+              if (t < 0) return { x: c.to.x, y: c.to.y, alpha: 0, col: 0 };
+              if (t > (CHAIN_SNAP + 200) * k) return null;
+              const r = chainReach(t, k);
+              const f = Math.max(r.bite, r.snap * 0.7);
+              return { x: c.to.x, y: c.to.y, alpha: f, col: 0, scale: 0.6 + 0.6 * f };
+            },
+          });
         // (the middle chain of each foe erupts in black flame as the torrent reaches the foe)
         if (j === 1 && !e.reduced) {
           const burnAt = (V.TORRENT + 80 + i * V.BURST_GAP) * k;
@@ -942,13 +1012,35 @@ export class EpicRun {
       };
       e.cc.add(e.host, { look: look(arc, arc.fw * sc, true), pose }, { look: look(arc, arc.fw * sc), pose });
     };
-    // (EIDOLON-EPIC 3: crackling between every pair of pylons, its sides and both diagonals, from the time both are down to the discharge)
-    const top = py.fh * sc * 0.72;
-    const tops = corners.map((p) => ({ x: p.x, y: p.y - top }));
+    // (EIDOLON-EPIC 4, the owner's notes: a real cage of lightning. Each side, pylon to pylon, crackles at three heights (low, middle and
+    //  top), so the sides read as walls of bars; the two diagonals cross over the top; forked arcs skitter over the ground inside it,
+    //  between the pylons' feet and out to the foes. Each arc flickers and re-forms out of step with the others)
+    const tops = corners.map((p) => ({ x: p.x, y: p.y - py.fh * sc * 0.72 }));
+    const H3 = e.saver ? [0.72, 0.38] : [0.72, 0.45, 0.18];
+    const at = (p: P, h: number) => ({ x: p.x, y: p.y - py.fh * sc * h });
+    let seed = 1;
     pylonPairs(landed.map((ms) => ms / k)).forEach((pr, j) => {
       const side = (pr.b - pr.a) % 2 === 1 || (pr.a === 0 && pr.b === 3);
-      arcAt(() => tops[pr.a], () => tops[pr.b], Math.max(pr.from * k, side ? 0 : (V.ARCS + j * V.ARC_GAP) * k), (V.HIT + 120) * k, j + 1, { steady: side, max: side ? 1 : 0.8 });
+      const from = Math.max(pr.from * k, side ? 0 : (V.ARCS + j * V.ARC_GAP) * k);
+      if (side) {
+        H3.forEach((h, n) => arcAt(() => at(corners[pr.a], h), () => at(corners[pr.b], h), from + n * 90 * k, (V.HIT + 120) * k, seed++, { steady: n === 0, thin: n === 0 ? 1 : 0.75, max: n === 0 ? 1 : 0.85 }));
+      } else {
+        // (the crossing over the top: a little higher than the pylons' tops, as an arch would be)
+        arcAt(() => at(corners[pr.a], 0.78), () => at(corners[pr.b], 0.78), from, (V.HIT + 120) * k, seed++, { max: 0.9 });
+      }
     });
+    if (!e.reduced) {
+      const feet = corners.map((p) => ({ x: p.x, y: p.y - 2 }));
+      const caged0 = e.b.units.filter((x) => x.side === 'foe' && x.alive && x.u >= cage.u0 && x.u <= cage.u1 && x.v >= cage.v0 && x.v <= cage.v1);
+      const footOf = caged0.map((f) => e.page(f.u, f.v)).filter((x): x is P => !!x);
+      // (along the ground from each pylon's foot to the next, and from each to the nearest foe's feet)
+      feet.forEach((f0, n) => {
+        const f1 = feet[(n + 1) % 4];
+        arcAt(() => f0, () => f1, (V.ARCS + 200 + n * 120) * k, (V.HIT + 200) * k, 40 + n, { thin: 0.4, max: 0.8 });
+        const near = footOf.slice().sort((a, b) => Math.hypot(a.x - f0.x, a.y - f0.y) - Math.hypot(b.x - f0.x, b.y - f0.y))[0];
+        if (near && !e.saver) arcAt(() => f0, () => near, (V.ARCS + 350 + n * 150) * k, (V.HIT + 200) * k, 50 + n, { thin: 0.4, max: 0.85 });
+      });
+    }
     // (static motes rising in the cage as it charges)
     if (!e.reduced) this.sheetAt(EPIC_SHEETS.motes, centre.x, centre.y + 10, EPIC_SHEETS.motes.fw * sc * 1.4, V.ARCS * k, { until: (V.HIT + 300) * k, alpha: 0.9 });
     // (EIDOLON-EPIC 3: small arcs jumping foe to foe and down to the ground in the cage, sparks on every foe, from the cage's closing)
@@ -1220,7 +1312,9 @@ export class EpicRun {
       const brk = (N.HIT2 + d * 160) * k;
       this.sheetAt(wall, wl.p.x, wl.p.y, wall.fw * sc * (0.62 + (i % 3) * 0.08), rise, { until: brk, loopFrom: 6, flip: i % 2 === 1, hold: 7 });
       if (!e.reduced) this.sheetAt(shatter, wl.p.x, wl.p.y, shatter.fw * sc * 0.65, brk, { flip: i % 2 === 0 });
-      if (!e.reduced && i % 3 === 0) this.sheetAt(EPIC_SHEETS.steam, wl.p.x, wl.p.y - 6, EPIC_SHEETS.steam.fw * sc, rise + 300 * k, { until: brk, alpha: 0.8 });
+      // (EIDOLON-EPIC 4: steam off every wall the whole time, and a thick burst of it as they shatter)
+      if (!e.reduced) this.sheetAt(EPIC_SHEETS.steam, wl.p.x, wl.p.y - 6, EPIC_SHEETS.steam.fw * sc * 1.15, rise + 200 * k, { until: brk, alpha: 0.85, flip: i % 2 === 1 });
+      if (!e.reduced && i % 2 === 0) this.sheetAt(EPIC_SHEETS.steam, wl.p.x, wl.p.y - 4, EPIC_SHEETS.steam.fw * sc * 1.7, brk, { until: brk + 1800 * k, alpha: 0.95 });
     });
     // (the dive's eruption at the middle: the shatter)
     const burst = EPIC_SHEETS.iceburst;
@@ -1233,10 +1327,34 @@ export class EpicRun {
     const tiles = ringTiles(e.b.board, cu, cvv, R).map((tl) => ({ ...tl, at: (N.SLAP + tl.d * 70) * k }));
     this.layGround(tiles);
     if (!e.reduced) {
-      tiles.filter((_, i) => i % 3 === 1).slice(0, e.saver ? 3 : 7).forEach((tl, i) => {
+      // (EIDOLON-EPIC 4: steam rising off the iced ground the whole time, from the freezing on; thicker at the shatter)
+      tiles.filter((_, i) => i % 4 === 2).slice(0, e.saver ? 4 : 9).forEach((tl, i) => {
         const p = e.page(tl.u, tl.v);
-        if (p) this.sheetAt(EPIC_SHEETS.steam, p.x, p.y + 4, EPIC_SHEETS.steam.fw * sc * 1.1, (N.HIT2 + 250 + i * 90) * k, { until: (N.END + 1500) * k, flip: i % 2 === 1, alpha: 0.85 });
+        if (p) this.sheetAt(EPIC_SHEETS.steam, p.x, p.y + 4, EPIC_SHEETS.steam.fw * sc * 1.1, (N.WALLS + 200 + i * 130) * k, { until: (N.END + 1500) * k, flip: i % 2 === 1, alpha: 0.75 });
       });
+      tiles.filter((_, i) => i % 3 === 1).slice(0, e.saver ? 2 : 5).forEach((tl, i) => {
+        const p = e.page(tl.u, tl.v);
+        if (p) this.sheetAt(EPIC_SHEETS.steam, p.x, p.y + 4, EPIC_SHEETS.steam.fw * sc * 1.5, (N.HIT2 + 100 + i * 70) * k, { until: (N.HIT2 + 2200) * k, alpha: 0.9 });
+      });
+      // (her launch: a burst of ice spray and frost where she leaves the ground, and streaks of light under her as she shoots up)
+      const spray = EPIC_SHEETS.icesplash;
+      this.sheetAt(spray, g.stand.x, g.stand.y, spray.fw * sc * 0.6, (N.SPRING - 30) * k);
+      this.sheetAt(EPIC_SHEETS.dust, g.stand.x, g.stand.y, EPIC_SHEETS.dust.fw * sc * 0.9, (N.SPRING - 20) * k);
+      const streak = streakSheet();
+      for (const [dx, delay] of [[-0.18, 0], [0, 30], [0.16, 15]] as const) {
+        e.cc.add(e.host, {
+          look: { src: streak, cols: 1, w: g.size * 0.12, h: g.size * 1.6, ox: 0.5, oy: 0 },
+          pose: (n) => {
+            const t = this.t(n) - (N.SPRING + delay) * k;
+            if (t < 0) return { x: g.stand.x, y: g.stand.y, alpha: 0, col: 0 };
+            const u = t / (420 * k);
+            if (u >= 1) return null;
+            const p = nivraPose(g, this.t(n), k);
+            const top = p ? g.stand.y - p.lift : -g.size;
+            return { x: g.stand.x + dx * g.size, y: top, alpha: (1 - u) * 0.85, col: 0, scale: 1, sx: 1 };
+          },
+        });
+      }
     }
   }
 

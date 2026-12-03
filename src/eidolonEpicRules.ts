@@ -102,10 +102,22 @@ export const FERN: GroundDecal = { sheet: 'epic-fern', fw: 88, fh: 48, n: 8, col
 /** Vaelkhar's scorched black rings, violet embers glowing in them (`epic_parts.py` `darkring`). */
 export const DARK_RING: GroundDecal = { sheet: 'epic-darkring', fw: 88, fh: 48, n: 8, cols: 8, ms: 0, foot: 24, hold: 2, hot: 3 };
 /** EIDOLON-EPIC 3: the starlit tear in the world under each of Vaelkhar's foes (`epic_parts.py` `tear`; its frames by `tearFrame`). */
+/** EIDOLON-EPIC 4: the glassy ice over Nivra's ring (`epic_parts.py` `icefloor`; its frames by `iceFrame`). */
+export const ICEFLOOR: GroundDecal = { sheet: 'epic-icefloor', fw: 88, fh: 48, n: 16, cols: 16, ms: 0, foot: 24, hold: 6, hot: 4 };
+/** The ice's frame at `t`: freezing on from `at` (0 to 3), the glint sweeping and the sparkles twinkling (4 to 11, a loop started `phase` ms
+ *  late, so the glint travels over the field tile by tile), melting off from `melt` (12 to 15); -1 before and after. */
+export function iceFrame(t: number, at: number, melt: number, phase: number, k = 1): number {
+  if (t < at) return -1;
+  const o = (t - at) / k;
+  if (o < 280) return Math.min(3, Math.floor(o / 70));
+  if (t < melt) return 4 + (Math.floor((o - 280 + phase) / 110) % 8);
+  const s = (t - melt) / k;
+  return s < 1000 ? 12 + Math.min(3, Math.floor(s / 250)) : -1;
+}
 export const TEAR: GroundDecal = { sheet: 'epic-tear', fw: 112, fh: 64, n: 16, cols: 16, ms: 0, foot: 32, hold: 6, hot: 4 };
 /** The ground decal each new call lays: Askel's burnt ground and coals for the fire and the light (the ground round the column's foot
  *  smoulders), Nivra's sheets of ice, Voltara's fern burns, Gorm's broken ground. */
-export const EPIC_GROUND: Readonly<Record<string, GroundDecal>> = { askel: STAGED.askel.scorch, aurelan: STAGED.askel.scorch, nivra: STAGED.nivra.scorch, voltara: FERN, gorm: STAGED.gorm.scorch, vaelkhar: TEAR };
+export const EPIC_GROUND: Readonly<Record<string, GroundDecal>> = { askel: STAGED.askel.scorch, aurelan: STAGED.askel.scorch, nivra: ICEFLOOR, voltara: FERN, gorm: STAGED.gorm.scorch, vaelkhar: TEAR };
 
 /** One Eidolon's show, ms from the moment its painting has gone (`EXIT`). `hits` are when the sim's hits land (one tick let through
  *  for each); `build` when the attack gathers (the wind-up's last stage), `after` when the aftermath begins, `ms` its whole length. */
@@ -183,9 +195,10 @@ export const NIVRA = {
   /** The first hit, as the ice wave runs out and the ground inside the ring freezes over; the ring's jagged walls rise behind it. */
   HIT1: 3500,
   WALLS: 3900,
-  /** She leaps up off the top of the screen... */
+  /** She coils down tight (`LEAP` to `SPRING`) and springs straight up off the top of the screen, fast... */
   LEAP: 5600,
-  GONE: 6400,
+  SPRING: 6250,
+  GONE: 6470,
   /** ...and dives straight down through the ring and the ground: the splash and the shatter, the second hit. */
   DIVE: 7200,
   HIT2: 7650,
@@ -332,6 +345,8 @@ export interface Pose {
   shake: number;
   /** EIDOLON-EPIC 3: how much bigger it is drawn (a share), a chest swelling with a breath. */
   swell?: number;
+  /** EIDOLON-EPIC 4: drawn wider and taller by these (a coil pressed down, a body stretched by its launch). */
+  stretch?: readonly [number, number];
 }
 
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -613,10 +628,15 @@ export function nivraPose(g: NivraGeo, t0: number, k = 1): Pose | null {
     return { ...base, x: g.stand.x + toFoes * lunge, rot: (-18 * coil * (1 - whip) + 22 * whip * (1 - settle)) * toFoes, lift: g.size * 0.06 * coil * (1 - whip), shake: t >= N.SLAP && t < N.SLAP + 180 ? 2.5 * Math.sin(t * 0.35) : 0 };
   }
   if (t < N.DIVE) {
-    // (the leap: up and off the top of the screen, stretching out head first)
-    const up = easeIn(seg(t, N.LEAP + 120, N.GONE));
-    const crouch = seg(t, N.LEAP, N.LEAP + 120) * (1 - up);
-    return { ...base, lift: up * (g.stand.y + g.size * 1.2) - g.size * 0.05 * crouch, rot: -70 * toFoes * up, squash: 1 - 0.1 * crouch, alpha: t < N.GONE ? 1 : 0 };
+    // (EIDOLON-EPIC 4, the owner's notes: no drifting up. She coils down tight, pressed lower and wider like a spring, a tremble at the
+    //  last; then bursts straight up, fast, stretched out tall and head up, off the top of the screen)
+    if (t < N.SPRING) {
+      const c = easeOut(seg(t, N.LEAP, N.SPRING - 120));
+      const tremble = t > N.SPRING - 160 ? 1.6 * Math.sin(t * 0.9) : 0;
+      return { ...base, stretch: [1 + 0.22 * c, 1 - 0.4 * c], shake: tremble };
+    }
+    const u = easeIn(seg(t, N.SPRING, N.GONE));
+    return { ...base, lift: u * (g.stand.y + g.size * 1.8), rot: -80 * toFoes * Math.min(1, u * 3), stretch: [1 - 0.3 * Math.min(1, u * 4), 1 + 0.6 * Math.min(1, u * 4)], alpha: t < N.GONE ? 1 : 0 };
   }
   // (the dive: head down out of the sky onto the ring's middle and through the ground)
   const fall = easeIn(seg(t, N.DIVE, N.HIT2));
@@ -827,10 +847,21 @@ export function hookChains(foot: P, h: number, reach: number, batchAt: number, n
   for (let i = 0; i < n; i++) out.push({ from: from[i], to: parts[i], at: batchAt + i * 70 });
   return out;
 }
-/** How far a chain has reached (0 to 1) and how taut it is (0 to 1), `ms` after it was shot. */
-export function chainReach(ms: number, k = 1): { reach: number; taut: number } {
+/** How far a chain has reached (a share of its length), how slack it hangs (1 slack to 0 taut), its whip as it flies (radians), and the
+ *  bite and the snap (each 1 at its moment, fading), `ms` after it was shot. EIDOLON-EPIC 4, the owner's notes: it springs out of the dark
+ *  fast with a whip, overshoots and springs back as its hook bites (a flash), hangs a moment, then snaps taut, jolting the foe. */
+export const CHAIN_SNAP = 480;
+export function chainReach(ms: number, k = 1): { reach: number; taut: number; slack: number; whip: number; bite: number; snap: number } {
   const t = ms / k;
-  return { reach: easeOut(seg(t, 0, VAELKHAR.CHAIN_SHOT)), taut: seg(t, VAELKHAR.CHAIN_SHOT + 80, VAELKHAR.CHAIN_SHOT + 330) };
+  const S = VAELKHAR.CHAIN_SHOT;
+  const fly = seg(t, 0, S);
+  // (out fast, past its mark, and springing back to it)
+  const reach = t < S ? easeOut(fly) * 1.12 : 1 + 0.12 * Math.exp(-(t - S) / 60) * Math.cos(((t - S) / 140) * Math.PI);
+  const whip = t < S ? 0.16 * Math.sin(fly * Math.PI * 2.5) * (1 - fly) : 0;
+  const slack = t < S ? 1 : 1 - easeIn(seg(t, CHAIN_SNAP - 40, CHAIN_SNAP));
+  const bite = t >= S ? Math.max(0, 1 - (t - S) / 160) : 0;
+  const snap = t >= CHAIN_SNAP ? Math.max(0, 1 - (t - CHAIN_SNAP) / 140) : 0;
+  return { reach: Math.max(0, reach), taut: 1 - slack, slack, whip, bite, snap };
 }
 /** A tear's frame (`epic-tear`: 0 to 3 tearing open, 4 to 11 twinkling, 12 to 15 sealing) at `t`: opening at `open`, sealing at `seal`;
  *  -1 before and after. */
@@ -988,7 +1019,10 @@ export const MOTIONS: Readonly<Record<string, readonly Segment[]>> = {
     { from: NIVRA.SLITHER, to: NIVRA.TURN, strip: N_.slither, mode: 'loop', fps: 24, face: 'travel' },
     { from: NIVRA.TURN, to: NIVRA.COIL, strip: N_.turn, mode: 'once', face: 'foes', ground: true },
     { from: NIVRA.COIL, to: NIVRA.COIL + 1800, strip: N_.slap, mode: 'once', face: 'foes', ground: true },
-    { from: NIVRA.LEAP, to: NIVRA.GONE, strip: N_.up, mode: 'once', face: 'foes', ground: true, anchor: 'start' },
+    // (EIDOLON-EPIC 4: her coil and spring, until the owner's nivra-coil-spring strip lands: her tail-slap's end pose, pressed down into a
+    //  coil, then launched (the pose's stretch, lift and tip carry it; the redrawn leap-up still drifted, so it is not used))
+    { from: NIVRA.LEAP, to: NIVRA.SPRING, strip: N_.slap, mode: 'hold', face: 'foes', ground: true },
+    { from: NIVRA.SPRING, to: NIVRA.GONE, strip: N_.slap, mode: 'hold', face: 'foes' },
     { from: NIVRA.DIVE, to: NIVRA.HIT2 + 60, strip: N_.dive, mode: 'once', face: 'foes', ground: true, anchor: 'end' },
   ],
   voltara: [

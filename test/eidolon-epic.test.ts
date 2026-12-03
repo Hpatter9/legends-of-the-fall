@@ -171,7 +171,7 @@ test('the shape is fixed by the board, and with the switch off the strike is the
 
 /* ------------------------------------------------------------------ the page's rules (`src/eidolonEpicRules.ts`) */
 
-import { HOWL_RISE, INHALE_HOLD, INHALE_TOP, howlOf, swellOf, chainReach, dragOf, headGeo, HEAD_SHARE, hookChains, tearFrame, CRUMBLE_MS, GORM_FOOT, GORM_REACH, gormSpot, ringTiles, ASKEL_BLAST, ASKEL_MOUTH, motionAt, stripPoint, chainAt, eyesOpen, headOut, nightOf, VAELKHAR, charge, GORM, gormGeo, gormPose, tossOf, VOLTARA, voltaraPose, ASKEL, askelGeo, askelJet, askelPose, askelTrail, AURELAN, aurelanGeo, aurelanPose, EPIC_SHEETS, EPIC_SHORT, EPIC_USES, epicHits, epicMoment, epicTimes, isEpic, NIVRA, nivraGeo, nivraPose, whiteOut } from '../src/eidolonEpicRules';
+import { CHAIN_SNAP, HOWL_RISE, INHALE_HOLD, INHALE_TOP, howlOf, swellOf, chainReach, dragOf, headGeo, HEAD_SHARE, hookChains, tearFrame, CRUMBLE_MS, GORM_FOOT, GORM_REACH, gormSpot, ringTiles, ASKEL_BLAST, ASKEL_MOUTH, motionAt, stripPoint, chainAt, eyesOpen, headOut, nightOf, VAELKHAR, charge, GORM, gormGeo, gormPose, tossOf, VOLTARA, voltaraPose, ASKEL, askelGeo, askelJet, askelPose, askelTrail, AURELAN, aurelanGeo, aurelanPose, EPIC_SHEETS, EPIC_SHORT, EPIC_USES, epicHits, epicMoment, epicTimes, isEpic, NIVRA, nivraGeo, nivraPose, whiteOut } from '../src/eidolonEpicRules';
 import { callMs } from '../src/eidolonRules';
 import { existsSync, readFileSync } from 'node:fs';
 import { pageSheets } from '../src/eidolonWarmRules';
@@ -405,7 +405,11 @@ test('Vaelkhar: the dark, his head behind the field above every target, chains i
   // (each latches on to a part of the foe, its arms, body and legs: high, middle, low; each from out in the dark round it)
   assert.ok(hooks[0].to.y < hooks[1].to.y && hooks[1].to.y < hooks[2].to.y);
   assert.ok(hooks.every((c) => c.to.y <= 400 && c.to.y >= 400 - 60 && Math.hypot(c.from.x - 200, c.from.y - 400) > 40));
-  assert.ok(chainReach(0).reach === 0 && chainReach(V.CHAIN_SHOT).reach > 0.99 && chainReach(V.CHAIN_SHOT + 400).taut === 1);
+  // (EIDOLON-EPIC 4: out fast past its mark, springing back as it bites, slack a moment, then snapping taut)
+  assert.ok(chainReach(0).reach === 0 && chainReach(V.CHAIN_SHOT * 0.8).reach > 1, 'overshoots');
+  assert.ok(Math.abs(chainReach(V.CHAIN_SHOT + 500).reach - 1) < 0.01, 'settles on its mark');
+  assert.ok(chainReach(V.CHAIN_SHOT).bite === 1 && chainReach(V.CHAIN_SHOT + 30).slack === 1, 'bites, still slack');
+  assert.ok(chainReach(CHAIN_SNAP).snap === 1 && chainReach(CHAIN_SNAP + 10).taut === 1, 'snaps taut');
   // (his head behind the field: wholly above the highest target, so it covers none, at every phone)
   for (const [W, H] of [[393, 852], [360, 780], [412, 915]]) {
     const top = 300;
