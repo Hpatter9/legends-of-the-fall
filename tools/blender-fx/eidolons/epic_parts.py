@@ -28,6 +28,16 @@ Run: python3 tools/blender-fx/eidolons/epic_parts.py <out dir>          (PART=fl
   gravel     gravel and grit thrown up off a blow and falling
   grit       grit falling through the air, a loop
   crumble    the titan's stones tumbling down into a heap of rubble and settling, dust rolling off
+  spot       Vaelkhar's night: a cold spotlight falling on a foe from above, flickering a little, a loop
+  chain      a black shadow chain rising out of the ground in coils round a foe (0 to 7), then taut and glowing violet (8 to 11, a loop)
+  darkpuff   a puff of black-violet mist (a chain's snap, the dark's breath)
+  eyes       two huge violet eyes opening in the dark (0 to 8) and burning (9 to 11)
+  mistring   the roar's ring of dust and black mist blowing outward over the ground
+  voidglow   violet light gathering into his throat: motes drawn in to a swelling orb
+  blackfire  his breath: a torrent of black fire with violet edges pouring along, a loop
+  blackburst a foe bursting in black flame where it stands
+  ash        the chains' ash drifting up, a loop
+  darkring   on the ground: a scorched black ring, violet embers glowing in it, cooling and fading
 
 Each is rendered from the game's camera at 1.5 times the heroes' pixels, see-through, to <out>/<part>/NNN.png (the scene, camera and
 looks are askel.py's and parts.py's).
@@ -69,7 +79,19 @@ PARTS = {
     'gravel': (128, 128, 10, 1.0),
     'grit': (128, 192, 12, 2.4),
     'crumble': (224, 224, 16, 1.6),
+    'spot': (112, 256, 8, 2.8),
+    'chain': (112, 160, 12, 0.9),
+    'darkpuff': (128, 96, 10, 0.6),
+    'eyes': (256, 112, 12, 0.0),
+    'mistring': (480, 272, 12, 0.0),
+    'voidglow': (128, 128, 12, 0.0),
+    'blackfire': (448, 176, 16, 0.9),
+    'blackburst': (160, 192, 12, 1.3),
+    'ash': (128, 192, 12, 2.4),
+    'darkring': (88, 48, 8, 0.0),
 }
+VIOLET = [(0.2, (0.05, 0.0, 0.1, 1)), (0.35, (0.25, 0.04, 0.45, 1)), (0.55, (0.55, 0.15, 0.95, 1)), (0.75, (0.8, 0.5, 1.0, 1)), (0.92, (1.0, 0.9, 1.0, 1))]
+COLD = [(0.2, (0.2, 0.3, 0.5, 1)), (0.5, (0.6, 0.75, 0.95, 1)), (0.85, (0.92, 0.96, 1.0, 1))]
 # Dawn's light from its thin edge to its core (aurelan_parts.py's): amber, gold, white.
 DAWN = [(0.2, (0.3, 0.12, 0.0, 1)), (0.3, (0.75, 0.35, 0.02, 1)), (0.42, (1.0, 0.58, 0.06, 1)), (0.56, (1.0, 0.78, 0.2, 1)), (0.7, (1.0, 0.9, 0.5, 1)), (0.84, (1.0, 0.97, 0.8, 1)), (0.95, (1, 1, 1, 1))]
 STEAM = [(0.25, (0.45, 0.62, 0.8, 1)), (0.5, (0.72, 0.86, 0.97, 1)), (0.75, (0.95, 0.98, 1.0, 1))]
@@ -950,10 +972,299 @@ def crumble():
     render(sc, 'crumble', n, step)
 
 
+def dark_fire_mat():
+    """Black fire: Askel's flame turned inside out, black at its heart with violet at its edges and tips."""
+    m, clock = A.fire_mat()
+    r = next(n for n in m.node_tree.nodes if n.type == 'VALTORGB')
+    cols = [(0.02, 0.0, 0.04, 1), (0.04, 0.0, 0.08, 1), (0.25, 0.04, 0.45, 1), (0.6, 0.2, 1.0, 1), (0.92, 0.75, 1.0, 1)]
+    for e, c in zip(r.color_ramp.elements, cols):
+        e.color = c
+    return m, clock
+
+
+def spot():
+    """A cold spotlight: a soft cone of pale light from high above down onto a pool on the ground, a little flicker, a loop."""
+    sc, n = scene('spot')
+    m, clock = light_mat(stops=COLD, threads=False, strength=0.7)
+    bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=0.62, radius2=0.12, depth=5.6, end_fill_type='NOTHING')
+    cone = bpy.context.object
+    cone.data.materials.append(m)
+    for p_ in cone.data.polygons:
+        p_.use_smooth = True
+    cone.location = (0, 0, 2.8)
+    pool, pc = light_mat(stops=COLD, threads=False, strength=1.1)
+    disc = ball(None, pool, (0, 0, 0.03), (0.6, 0.6, 0.04), sub=3)
+
+    def step(i):
+        clock.outputs[0].default_value = pc.outputs[0].default_value = i * 0.3
+        f = 0.15 + 0.1 * math.sin(i / n * math.tau)
+        tint(cone, f, 0.2)
+        tint(disc, f * 0.6, 0.4)
+
+    render(sc, 'spot', n, step)
+
+
+def chain_mat():
+    """Shadow iron: near-black, a dull violet sheen, and a violet glow in it as it goes taut (an object's green)."""
+    m, nt = mat('chain')
+    pb = nt.nodes.new('ShaderNodeBsdfPrincipled')
+    pb.inputs['Base Color'].default_value = (0.03, 0.02, 0.05, 1)
+    pb.inputs['Metallic'].default_value = 0.8
+    pb.inputs['Roughness'].default_value = 0.4
+    info = nt.nodes.new('ShaderNodeObjectInfo')
+    rgb = nt.nodes.new('ShaderNodeSeparateColor')
+    nt.links.new(info.outputs['Color'], rgb.inputs[0])
+    pb.inputs['Emission Color'].default_value = (0.6, 0.2, 1.0, 1)
+    nt.links.new(mth(nt, 'MULTIPLY', rgb.outputs['Green'], 3.0, False).outputs[0], pb.inputs['Emission Strength'])
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(pb.outputs[0], out.inputs['Surface'])
+    return m
+
+
+def chain():
+    """A shadow chain: links coiling up out of the ground round where a foe stands (frames 0 to 7, link by link), then drawn taut and
+    glowing violet (8 to 11, a loop)."""
+    sc, n = scene('chain')
+    import gorm_parts as G
+    G.lights(sc)
+    m = chain_mat()
+    links = []
+    k = 30
+    for j in range(k):
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.07, minor_radius=0.022, major_segments=12, minor_segments=6)
+        o = bpy.context.object
+        o.data.materials.append(m)
+        a = j * 0.55
+        links.append((o, a, j / k))
+    for o, a, h in links:
+        o.location = (math.cos(a) * 0.42, math.sin(a) * 0.42, 0.05 + h * 1.5)
+        o.rotation_euler = (math.pi / 2 * (1 if int(a / 0.55) % 2 else 0), 0, a + math.pi / 2)
+
+    def step(i):
+        up = clamp((i + 1) / 8)
+        taut = i >= 8
+        for o, a, h in links:
+            o.hide_render = h > up
+            r = 0.42 if not taut else 0.34
+            o.location = (math.cos(a) * r, math.sin(a) * r, 0.05 + h * 1.5 * (0.95 if taut else 1))
+            o.color = (0, (0.6 + 0.4 * math.sin(i * 1.7 + a)) if taut else 0.05, 0, 1)
+
+    render(sc, 'chain', n, step)
+
+
+def darkpuff():
+    """A puff of black-violet mist: billowing out low and thinning."""
+    sc, n = scene('darkpuff')
+    m, clock = dust_mat(dark=(0.02, 0.0, 0.04), light=(0.32, 0.12, 0.45))
+    puffs = [(ball(None, m, sub=3), math.cos(j / 9 * math.tau), math.sin(j / 9 * math.tau), rnd.uniform(0.7, 1.2)) for j in range(9)]
+
+    def step(i):
+        clock.outputs[0].default_value = i * 0.3
+        g = i / (n - 1)
+        out = 1 - (1 - g) ** 2.2
+        for o, cx, cy, s_ in puffs:
+            o.location = (cx * (0.2 + 1.1 * out), cy * (0.2 + 1.1 * out), 0.25 + 0.4 * out)
+            o.scale = (s_ * (0.25 + 0.4 * out),) * 3
+            tint(o, 0.1 + 0.9 * g ** 1.5)
+
+    render(sc, 'darkpuff', n, step)
+
+
+def eyes():
+    """Two huge eyes opening in the dark: violet slits widening into burning almond eyes with slit pupils, a soft halo round each."""
+    fw, fh, n, lift = PARTS['eyes']
+    sc = A.reset(fw, fh, (0, 0, 0))
+    cam = sc.camera
+    hub = A.empty('eyes')
+    hub.rotation_euler = cam.rotation_euler
+    iris, clock = light_mat(stops=VIOLET, threads=False, strength=2.0)
+    halo, hc = light_mat(stops=VIOLET, threads=False, strength=0.6)
+    pupil_m, _ = A.flat_mat((0.0, 0.0, 0.0, 1), 0.0)
+    parts = []
+    for side in (-1, 1):
+        e = ball(hub, iris, (side * 1.6, 0, 0), (0.95, 0.4, 0.05), sub=3)
+        h = ball(hub, halo, (side * 1.6, 0, -0.1), (1.4, 0.75, 0.05), sub=3)
+        p_ = ball(hub, pupil_m, (side * 1.6, 0, 0.08), (0.09, 0.34, 0.03), sub=2)
+        parts.append((e, h, p_))
+
+    def step(i):
+        clock.outputs[0].default_value = hc.outputs[0].default_value = i * 0.3
+        o = ease(clamp(i / 8))
+        for e, h, p_ in parts:
+            e.scale = (0.95, 0.02 + 0.38 * o, 0.05)
+            h.scale = (1.4, 0.1 + 0.65 * o, 0.05)
+            p_.scale = (0.09, 0.01 + 0.33 * o, 0.03)
+            tint(e, 0, 0.3 + 0.3 * o)
+            tint(h, 0.5 - 0.3 * o, 0)
+
+    render(sc, 'eyes', n, step)
+
+
+def mistring():
+    """The roar's ring: dust and black mist blown outward over the ground from under him, thinning as it spreads."""
+    sc, n = scene('mistring')
+    m, clock = dust_mat(dark=(0.03, 0.01, 0.05), light=(0.35, 0.25, 0.4))
+    k = 28
+    puffs = [(ball(None, m, sub=2), j / k * math.tau, rnd.uniform(0.8, 1.2)) for j in range(k)]
+
+    def step(i):
+        clock.outputs[0].default_value = i * 0.3
+        g = out3(i / (n - 1))
+        R = 0.6 + 5.0 * g
+        for o, a, s_ in puffs:
+            o.location = (math.cos(a) * R, math.sin(a) * R, 0.25 + 0.3 * g)
+            o.scale = (s_ * (0.35 + 0.35 * g),) * 3
+            tint(o, 0.1 + 0.85 * (i / (n - 1)) ** 1.5)
+
+    render(sc, 'mistring', n, step)
+
+
+def voidglow():
+    """Violet light gathering: motes drawn in from all round to a swelling orb, its light pulsing."""
+    fw, fh, n, lift = PARTS['voidglow']
+    sc = A.reset(fw, fh, (0, 0, 0))
+    orb_m, clock = light_mat(stops=VIOLET, threads=False, strength=1.6)
+    orb = ball(None, orb_m, (0, 0, 0), sub=3)
+    mote_m, _ = A.flat_mat((0.75, 0.45, 1.0, 1), 2.6)
+    motes = [(ball(None, mote_m, sub=1, smooth=False), rnd.uniform(0, math.tau), rnd.uniform(-1, 1), rnd.uniform(0, 1)) for _ in range(18)]
+
+    def step(i):
+        clock.outputs[0].default_value = i * 0.3
+        g = i / (n - 1)
+        r = 0.15 + 0.55 * g + 0.04 * math.sin(i * 1.3)
+        orb.scale = (r, r, r)
+        tint(orb, 0.2 * (1 - g), 0.5 * g)
+        for o, a, z, ph in motes:
+            d = 1.9 * (1 - ((g + ph) % 1.0))
+            o.location = (math.cos(a) * d * ACROSS[0], math.cos(a) * d * ACROSS[1], math.sin(a) * d * 0.7 + z * 0.2)
+            o.scale = (0.04,) * 3
+
+    render(sc, 'voidglow', n, step)
+
+
+def blackfire():
+    """His breath: the flamethrower's torrent in black fire, violet at its edges and tips, a loop."""
+    fw, fh, n, lift = PARTS['blackfire']
+    L = fw / A.PX * 0.92
+    sc = A.reset(fw, fh, (0, 0, lift))
+    fire, clock = dark_fire_mat()
+    root = A.empty('jet')
+    root.rotation_euler = (0, 0, math.atan2(ACROSS[1], ACROSS[0]))
+    root.location = (-ACROSS[0] * L / 2, -ACROSS[1] * L / 2, 0)
+    tongues = [(ball(root, fire, sub=3), j / 80, rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(0.8, 1.2)) for j in range(80)]
+
+    def step(i):
+        t = i / n
+        clock.outputs[0].default_value = i * 0.3
+        for o, ph, sy, sz, s_ in tongues:
+            d = (ph + t) % 1.0
+            w = 0.25 + d * 1.2
+            o.location = (d * L, sy * w * 0.5, 0.3 + d * 0.4 + sz * w * 0.25)
+            r = s_ * (0.3 + 0.9 * d) * (1 - 0.3 * seg(d, 0.85, 1.0))
+            o.scale = (r * (1.6 - 0.4 * d), r, r * 0.8)
+            tint(o, 0.12 + 0.7 * seg(d, 0.6, 1.0) + 0.6 * (1 - seg(d, 0.0, 0.06)), 0.4 * (1 - seg(d, 0.0, 0.3)))
+
+    render(sc, 'blackfire', n, step)
+
+
+def blackburst():
+    """A foe bursting in black flame: tongues of black fire roaring up from its feet, violet at their tips, then guttering out."""
+    sc, n = scene('blackburst')
+    fire, clock = dark_fire_mat()
+    tongues = [(ball(None, fire, sub=3), rnd.uniform(0, math.tau), rnd.uniform(0, 0.4), rnd.uniform(0.8, 1.25), rnd.uniform(0, 0.25)) for _ in range(16)]
+
+    def step(i):
+        clock.outputs[0].default_value = i * 0.35
+        g = i / (n - 1)
+        for o, a, d, s_, lag in tongues:
+            k = clamp((g - lag) / 0.5)
+            up = out3(k)
+            o.location = (math.cos(a) * d * (1 + up), math.sin(a) * d * (1 + up), 0.3 + 1.6 * up * s_)
+            r = s_ * (0.25 + 0.35 * up)
+            o.scale = (r, r, r * 1.6)
+            tint(o, 1.0 if k <= 0 else 0.1 + 0.9 * seg(g, 0.45, 1.0), 0.3 * (1 - up))
+
+    render(sc, 'blackburst', n, step)
+
+
+def ash():
+    """Ash drifting up: grey-black flakes rising and turning, a loop."""
+    sc, n = scene('ash')
+    em, _ = A.flat_mat((0.12, 0.1, 0.14, 1), 0.4)
+    glowing, _ = A.flat_mat((0.6, 0.3, 0.9, 1), 1.6)
+    bits = []
+    for k in range(34):
+        bpy.ops.mesh.primitive_plane_add(size=1)
+        o = bpy.context.object
+        o.data.materials.append(glowing if k % 6 == 0 else em)
+        bits.append((o, rnd.uniform(-1.4, 1.4), rnd.uniform(0, 5.0), rnd.uniform(0, math.tau), rnd.uniform(0.05, 0.1)))
+
+    def step(i):
+        t = i / n
+        for o, x, z0, ph, r in bits:
+            z = (z0 + 5.0 * t) % 5.0
+            sway = 0.25 * math.sin(math.tau * t + ph)
+            o.location = ((x + sway) * ACROSS[0], (x + sway) * ACROSS[1], z)
+            k = r * min(1.0, z / 0.5, (5.0 - z) / 0.7)
+            o.scale = (k, k * 0.7, 1)
+            o.rotation_euler = (ph + t * 6, ph * 2 + t * 4, ph)
+
+    render(sc, 'ash', n, step)
+
+
+def ring_image(path, size=256):
+    """A scorched ring: a dark band round a burnt middle, ragged at its edges, sparks of light in it."""
+    from PIL import Image, ImageDraw, ImageFilter
+    im = Image.new('L', (size, size), 0)
+    d = ImageDraw.Draw(im)
+    r = random.Random(7)
+    c = size / 2
+    for k in range(900):
+        a = r.uniform(0, math.tau)
+        rr = r.gauss(size * 0.33, size * 0.05)
+        x, y = c + math.cos(a) * rr, c + math.sin(a) * rr
+        w = r.uniform(3, 9)
+        d.ellipse((x - w, y - w, x + w, y + w), fill=int(r.uniform(150, 255)))
+    d.ellipse((c - size * 0.24, c - size * 0.24, c + size * 0.24, c + size * 0.24), fill=110)
+    im.filter(ImageFilter.GaussianBlur(2)).save(path)
+
+
+def darkring():
+    """On the ground: the scorched black ring a foe burnt in, violet embers glowing in it (frames 0 to 2), cooling (3 to 5), fading
+    (6, 7)."""
+    sc, n = scene('darkring')
+    path = os.path.join(OUT, 'ring-mask.png')
+    ring_image(path)
+    m, nt = mat('ring')
+    img = A.image_node(nt, path)
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    nt.links.new(tc.outputs['UV'], img.inputs['Vector'])
+    noise = nt.nodes.new('ShaderNodeTexNoise')
+    noise.inputs['Scale'].default_value = 18.0
+    nt.links.new(tc.outputs['UV'], noise.inputs['Vector'])
+    heat = value(nt)
+    fade = value(nt)
+    ember = mth(nt, 'MULTIPLY', mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', noise.outputs['Fac'], 0.55), 6.0), heat)
+    col = ramp(nt, ember, [(0.0, (0.03, 0.02, 0.04, 1)), (0.4, (0.35, 0.08, 0.6, 1)), (0.8, (0.8, 0.5, 1.0, 1)), (1.0, (1, 0.9, 1, 1))])
+    alpha = mth(nt, 'MULTIPLY', mth(nt, 'MULTIPLY', img.outputs['Color'], 1.6), fade)
+    glow(nt, col.outputs['Color'], alpha, 1.0)
+    bpy.ops.mesh.primitive_plane_add(size=2.6)
+    o = bpy.context.object
+    o.data.materials.append(m)
+
+    def step(i):
+        heat.outputs[0].default_value = 1.0 if i < 3 else max(0.0, 1.0 - (i - 2) * 0.35)
+        fade.outputs[0].default_value = 1.0 if i < 6 else 1.0 - (i - 5) * 0.4
+
+    render(sc, 'darkring', n, step)
+
+
 ALL = {'flamejet': flamejet, 'shimmer': shimmer, 'dust': dust, 'smoulder': smoulder, 'column': column, 'lightwave': lightwave, 'emblem': emblem,
        'icewave': icewave, 'icewall': icewall, 'iceshatter': iceshatter, 'iceburst': iceburst, 'steam': steam,
        'pylon': pylon, 'arc': arc, 'bolt': bolt, 'sparks': sparks, 'motes': motes, 'discharge': discharge, 'fern': fern,
-       'mound': mound, 'gpillar': gpillar, 'gravel': gravel, 'grit': grit, 'crumble': crumble}
+       'mound': mound, 'gpillar': gpillar, 'gravel': gravel, 'grit': grit, 'crumble': crumble,
+       'spot': spot, 'chain': chain, 'darkpuff': darkpuff, 'eyes': eyes, 'mistring': mistring, 'voidglow': voidglow,
+       'blackfire': blackfire, 'blackburst': blackburst, 'ash': ash, 'darkring': darkring}
 
 if __name__ == '__main__':
     for key in (os.environ.get('PART') or ','.join(ALL)).split(','):

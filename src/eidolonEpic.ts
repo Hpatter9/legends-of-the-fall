@@ -14,7 +14,7 @@ import { tileAt } from './sim/board';
 import { holdImage, type CallCanvas, type Look } from './callCanvas';
 import { stagePieces, stageScale, type CallEnv } from './callPieces';
 import { scorchFrame, STAGED, type StagedLook } from './eidolonStage';
-import { ASKEL, EPIC_GROUND, askelGeo, AURELAN, charge, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, browOf, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
+import { ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, browOf, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
 import { groundDecal, groundFrames } from './render/groundSheet';
 import { at as tileTop } from './render/iso';
 import type { Fx } from './render/fx';
@@ -91,8 +91,52 @@ function scaledFigure(src: string, size: number): string {
   }
 }
 
+/** The share of the painting Vaelkhar's head and neck take, from its top (the rest is his body and wings, never shown). */
+const HEAD_CROP = 0.62;
+/** The Dragon King's head and neck alone: the top of his painting, fading into the dark below and at its sides, made once at its size. */
+const HEADS = new Map<string, string>();
+function headFigure(src: string, w: number): string {
+  const key = `${src}|${w}`;
+  const had = HEADS.get(key);
+  if (had) return had;
+  const img = holdImage(src);
+  if (!img.complete || !img.naturalWidth) return src;
+  try {
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * 2);
+    c.height = Math.round(w * 2 * HEAD_CROP);
+    const g = c.getContext('2d')!;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight * HEAD_CROP, 0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'destination-in';
+    const down = g.createLinearGradient(0, 0, 0, c.height);
+    down.addColorStop(0, 'rgba(0,0,0,1)');
+    down.addColorStop(0.55, 'rgba(0,0,0,1)');
+    down.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = down;
+    g.fillRect(0, 0, c.width, c.height);
+    const across = g.createLinearGradient(0, 0, c.width, 0);
+    across.addColorStop(0, 'rgba(0,0,0,0)');
+    across.addColorStop(0.2, 'rgba(0,0,0,1)');
+    across.addColorStop(0.8, 'rgba(0,0,0,1)');
+    across.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = across;
+    g.fillRect(0, 0, c.width, c.height);
+    const url = c.toDataURL('image/webp', 0.9);
+    holdImage(url);
+    HEADS.set(key, url);
+    return url;
+  } catch {
+    return src;
+  }
+}
+
 /** Bring a creature's painting down to the size the show will draw it at on this screen, ahead (as the Eidolon is warmed). */
-export const warmFigure = (src: string): string => scaledFigure(src, figureSize(innerWidth, innerHeight));
+export function warmFigure(src: string): string {
+  // (the Dragon King shows only his head, at its own size)
+  if (src.includes('vaelkhar')) headFigure(src, headGeo({ x: innerWidth / 2, y: innerHeight / 2 }, innerWidth, innerHeight).w);
+  return scaledFigure(src, figureSize(innerWidth, innerHeight));
+}
 
 const look = (s: EpicSheet, w: number, glow = false): Look => ({ src: glow ? epicGlowUrl(s) : epicUrl(s), cols: s.n, w: Math.round(w), h: Math.round((w * s.fh) / s.fw), ox: s.ox, oy: s.oy, ...(glow ? { bright: true } : { crisp: true }) });
 const frameOf = (s: EpicSheet, ms: number): number => (s.loop ? Math.floor((((ms % s.ms) + s.ms) % s.ms) / (s.ms / s.n)) : Math.min(s.n - 1, Math.max(0, Math.floor(ms / (s.ms / s.n)))));
@@ -124,6 +168,7 @@ export class EpicRun {
     else if (this.id === 'nivra') this.nivra(now);
     else if (this.id === 'voltara') this.voltara(now);
     else if (this.id === 'gorm') this.gorm(now);
+    else if (this.id === 'vaelkhar') this.vaelkhar(now);
   }
 
   /** The ground's own look (the scorch, the holy burn, the sheets of ice), and how slowly it cools (its frames held this much longer). */
@@ -169,6 +214,7 @@ export class EpicRun {
     this.sounds(t);
     this.white(t);
     this.shade(t);
+    this.night(t);
     this.tosses(t);
     if (!live && t > (epicTimes(this.id)?.ms ?? ASKEL.END) * this.e.pace + 500) this.done = true;
   }
@@ -234,6 +280,24 @@ export class EpicRun {
       at('crumble', GORM.CRUMBLE + 100, 'deathStone');
       return;
     }
+    if (this.id === 'vaelkhar') {
+      const V = VAELKHAR;
+      at('hum', V.DARK, 'shadowHum');
+      // (a slow heartbeat under the dark)
+      for (const [i, ms] of [600, 1500, 2400, 3300].entries()) at(`beat${i}`, ms, 'deathThud');
+      for (let i = 0; i < Math.min(4, this.chained); i++) at(`chain${i}`, chainAt(i, this.chained) + 300, 'block');
+      at('eyes', V.EYES, 'shadowHum');
+      at('roar', V.ROAR, 'sceneBoss');
+      at('breath', V.BREATH, 'windGust');
+      at('torrent', V.TORRENT, 'fireWhoosh');
+      at('hit', V.HIT, 'ultImpact');
+      at('letgo', V.LETGO, 'deathBurn');
+      if (t >= V.ROAR * k && !this.heard.has('roarShake')) {
+        this.heard.add('roarShake');
+        if (this.e.shake && !this.e.reduced) this.e.fx?.rumble(0.7);
+      }
+      return;
+    }
     if (this.id !== 'askel') return;
     at('dash', ASKEL.SPRINT, 'dash');
     at('rear', ASKEL.REAR + 200, 'crackle');
@@ -267,6 +331,8 @@ export class EpicRun {
   drop(): void {
     this.whiteEl?.remove();
     this.whiteEl = null;
+    this.nightEl?.remove();
+    this.nightEl = null;
     this.shadeEl?.remove();
     this.shadeEl = null;
     for (const f of this.thrown) this.e.toss?.(f.id, 0);
@@ -358,6 +424,134 @@ export class EpicRun {
       const h = this.e.reduced ? 0 : tossOf(t - f.at);
       this.e.toss(f.id, Math.round(h * 46));
     }
+  }
+
+  /** Vaelkhar's night: the field drops to deep violet, and comes back. */
+  private nightEl: HTMLElement | null = null;
+  private night(t: number): void {
+    if (this.id !== 'vaelkhar') return;
+    const a = nightOf(t, this.e.pace) * (this.e.reduced ? 0.45 : 0.78);
+    if (!this.nightEl && a > 0) {
+      const d = document.createElement('i');
+      d.className = 'ecNight';
+      this.e.layer.insertBefore(d, this.e.layer.firstChild?.nextSibling ?? null);
+      this.nightEl = d;
+    }
+    if (this.nightEl) this.nightEl.style.opacity = a.toFixed(3);
+  }
+
+  /* ------------------------------------------------------------------ Vaelkhar */
+
+  /** How many foes the chains pin (for the snaps' sounds). */
+  private chained = 0;
+
+  private vaelkhar(now: number): void {
+    const { e, shape } = this;
+    const W = innerWidth;
+    const H = innerHeight;
+    const k = e.pace;
+    const V = VAELKHAR;
+    void now;
+    const mid = e.page(shape.mid.u, shape.mid.v);
+    if (!mid) return;
+    const sc = stageScale(e.k);
+    const byId = new Map(e.b.units.map((u) => [u.id, u]));
+    const foes = shape.order.map((id) => byId.get(id)).filter((f): f is NonNullable<typeof f> => !!f && f.alive).slice(0, e.saver ? 5 : 9);
+    const spots = foes.map((f) => ({ f, p: e.page(f.u, f.v) })).filter((x): x is { f: (typeof foes)[number]; p: P } => !!x.p);
+    this.chained = spots.length;
+    // (each foe in its own cold spotlight as the night falls, flickering at the roar)
+    const spot = EPIC_SHEETS.spot;
+    spots.forEach(({ p }, i) => {
+      const pose = (n: number) => {
+        const t = this.t(n);
+        const a = nightOf(t, k);
+        if (t > V.DAY * k) return null;
+        const flick = t > V.ROAR * k && t < (V.ROAR + 300) * k && !e.reduced ? 0.5 + 0.5 * Math.abs(Math.sin(t * 0.06)) : 1;
+        return { x: p.x, y: p.y + 2, alpha: a * flick * 0.5, col: e.reduced ? 0 : Math.floor((t + i * 113) / (spot.ms / spot.n)) % spot.n };
+      };
+      e.cc.add(e.host, { look: look(spot, spot.fw * sc * 0.6), pose });
+    });
+    // (the chains: each foe's shadow smokes, a chain coils up out of it and pins it with a snap and a puff of black mist; taut and
+    // glowing as he breathes; crumbling to ash as the dark lets go)
+    const ch = EPIC_SHEETS.chain;
+    spots.forEach(({ p }, i) => {
+      const at = chainAt(i, spots.length) * k;
+      if (!e.reduced) this.sheetAt(EPIC_SHEETS.smoulder, p.x, p.y + 4, EPIC_SHEETS.smoulder.fw * sc, at - 200 * k, { until: at + 400 * k, alpha: 0.9 });
+      const pose = (n: number) => {
+        const t = this.t(n);
+        if (t < at) return { x: p.x, y: p.y, alpha: 0, col: 0 };
+        if (t > (V.LETGO + 500) * k) return null;
+        const tt = t - at;
+        const fd = (ch.ms * k) / ch.n;
+        const taut = t >= V.BREATH * k;
+        const col = e.reduced ? 9 : !taut ? Math.min(7, Math.floor(tt / fd)) : 8 + (Math.floor(tt / fd) % 4);
+        const fade = 1 - Math.max(0, (t - V.LETGO * k) / (500 * k));
+        return { x: p.x, y: p.y + 2, alpha: fade, col };
+      };
+      e.cc.add(e.host, { look: look(ch, ch.fw * sc * 1.05), pose });
+      if (!e.reduced) {
+        this.sheetAt(EPIC_SHEETS.darkpuff, p.x, p.y, EPIC_SHEETS.darkpuff.fw * sc * 0.8, at + 300 * k);
+        this.sheetAt(EPIC_SHEETS.ash, p.x, p.y, EPIC_SHEETS.ash.fw * sc * 0.9, V.LETGO * k, { until: (V.LETGO + 1400) * k, alpha: 0.9 });
+      }
+    });
+    // (the king behind the dark: his eyes open high behind the foes; his head slides forward out of the black)
+    const hg = headGeo(mid, W, H);
+    const headSrc = headFigure(e.figure, hg.w);
+    const hh = Math.round(hg.w * HEAD_CROP);
+    e.cc.add(e.host, {
+      look: { src: headSrc, cols: 1, w: hg.w, h: hh, ox: 0.5, oy: 0.5 },
+      pose: (n) => {
+        const t = this.t(n);
+        if (t > (V.SINK + 1000) * k) return null;
+        const o = headOut(t, k);
+        const jolt = t > V.ROAR * k && t < (V.ROAR + 250) * k && !e.reduced ? 3 * Math.sin(t * 0.4) : 0;
+        return { x: hg.at.x + jolt, y: hg.at.y - (1 - o) * hg.w * 0.08, alpha: o, col: 0, scale: e.reduced ? 1 : 0.86 + 0.14 * o };
+      },
+    });
+    const ey = EPIC_SHEETS.eyes;
+    const eyesAt = { x: hg.at.x, y: hg.at.y - hh * 0.1 };
+    const eyePose = (n: number) => {
+      const t = this.t(n);
+      if (t < V.EYES * k) return { x: eyesAt.x, y: eyesAt.y, alpha: 0, col: 0 };
+      if (t > (V.CLOSE + 600) * k) return null;
+      const o = eyesOpen(t, k);
+      // (in the dark before his head shows, and as it sinks away: while his head is out, his own painted eyes are seen)
+      const lit = Math.min(1, o * 1.6) * (1 - headOut(t, k));
+      return { x: eyesAt.x, y: eyesAt.y, alpha: lit, col: Math.min(ey.n - 1, Math.round(o * 8)) + (o > 0.99 && !e.reduced ? Math.floor(t / 120) % 3 : 0) };
+    };
+    e.cc.add(e.host, { look: look(ey, hg.w * 0.34, true), pose: eyePose }, { look: look(ey, hg.w * 0.34), pose: eyePose });
+    // (the roar's ring of dust and black mist blowing out over the foes' ground)
+    if (!e.reduced) this.sheetAt(EPIC_SHEETS.mistring, mid.x, mid.y, EPIC_SHEETS.mistring.fw * sc * 1.1, V.ROAR * k);
+    // (he draws breath: violet light gathering in his throat; then one torrent of black fire down onto the chained foes)
+    const mouth = { x: hg.at.x, y: hg.at.y + hh * 0.18 };
+    const vg = EPIC_SHEETS.voidglow;
+    this.sheetAt(vg, mouth.x, mouth.y, vg.fw * sc * 1.1, V.BREATH * k, { until: (V.TORRENT + 300) * k, loopFrom: 8, hold: 10 });
+    const bf = EPIC_SHEETS.blackfire;
+    const ang = Math.atan2(mid.y - mouth.y, mid.x - mouth.x);
+    const reach = Math.hypot(mid.x - mouth.x, mid.y - mouth.y) * 1.25;
+    const left = Math.cos(ang) < 0;
+    e.cc.add(e.host, {
+      look: look(bf, reach),
+      pose: (n) => {
+        const t = this.t(n);
+        if (t < V.TORRENT * k) return { x: mouth.x, y: mouth.y, alpha: 0, col: 0 };
+        if (t > (V.LETGO + 200) * k) return null;
+        const r = e.reduced ? 1 : Math.min(1, (t - V.TORRENT * k) / (160 * k));
+        const a = 1 - Math.max(0, (t - (V.LETGO - 200) * k) / (400 * k));
+        return { x: mouth.x, y: mouth.y, alpha: a, col: e.reduced ? 4 : Math.floor(t / ((bf.ms * k) / bf.n)) % bf.n, rot: left ? ang - Math.PI : ang, flip: left, sx: Math.max(0.04, r) };
+      },
+    });
+    // (each foe bursts in black flame where it stands, nearest him first, so the blow is seen travelling out; a black ring burnt under
+    // each; violet embers rising after)
+    const bb = EPIC_SHEETS.blackburst;
+    const ring: { u: number; v: number; at: number }[] = [];
+    spots.forEach(({ f, p }, i) => {
+      const at = (V.HIT - 50 + i * V.BURST_GAP) * k;
+      this.sheetAt(bb, p.x, p.y, bb.fw * sc * 0.75, at, { hold: 4 });
+      ring.push({ u: f.u, v: f.v, at });
+    });
+    this.layGround(ring);
+    if (!e.reduced) e.cc.add(e.host, ...stagePieces(STAGED.vaelkhar.embers, mid.x, mid.y + 30, sc, { loop: true, delay: V.LETGO * k, mul: 1.1, kind: 'embers' }, e.glow, now, e.env));
   }
 
   /* ------------------------------------------------------------------ Voltara */

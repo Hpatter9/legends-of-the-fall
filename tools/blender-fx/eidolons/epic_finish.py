@@ -41,6 +41,16 @@ PARTS = {
     'gravel': (128, 128, 'solid'),
     'grit': (128, 192, 'solid'),
     'crumble': (224, 224, 'solid'),
+    'spot': (112, 256, 'haze'),
+    'chain': (112, 160, 'solid'),
+    'darkpuff': (128, 96, 'soft'),
+    'eyes': (256, 112, 'light'),
+    'mistring': (480, 272, 'soft'),
+    'voidglow': (128, 128, 'light'),
+    'blackfire': (448, 176, 'solid'),
+    'blackburst': (160, 192, 'solid'),
+    'ash': (128, 192, 'solid'),
+    'darkring': (88, 48, 'soft'),
 }
 ONLY = [p for p in os.environ.get('PART', '').split(',') if p]
 LUM = np.array([0.3, 0.59, 0.11], dtype=np.float32)

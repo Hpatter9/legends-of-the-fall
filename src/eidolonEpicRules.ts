@@ -59,13 +59,22 @@ export const EPIC_SHEETS = {
   gravel: sheet('gravel', 128, 128, 10, 600, 0.5, 0.7),
   grit: sheet('grit', 128, 192, 12, 1300, 0.5, 0.84, { loop: true }),
   crumble: sheet('crumble', 224, 224, 16, 1300, 0.5, 0.69),
+  spot: sheet('spot', 112, 256, 8, 900, 0.5, 0.87, { loop: true }),
+  chain: sheet('chain', 112, 160, 12, 900, 0.5, 0.66),
+  darkpuff: sheet('darkpuff', 128, 96, 10, 600, 0.5, 0.67),
+  eyes: sheet('eyes', 256, 112, 12, 700, 0.5, 0.5, { lit: true }),
+  mistring: sheet('mistring', 480, 272, 12, 800, 0.5, 0.5),
+  voidglow: sheet('voidglow', 128, 128, 12, 600, 0.5, 0.5, { lit: true }),
+  blackfire: sheet('blackfire', 448, 176, 16, 760, 0.035, 0.59, { loop: true }),
+  blackburst: sheet('blackburst', 160, 192, 12, 800, 0.5, 0.81),
+  ash: sheet('ash', 128, 192, 12, 1400, 0.5, 0.84, { loop: true }),
 } as const satisfies Record<string, EpicSheet>;
 export type EpicSheetName = keyof typeof EPIC_SHEETS;
 export const epicUrl = (s: EpicSheet): string => `eidolons/fx/${s.sheet}.webp`;
 export const epicGlowUrl = (s: EpicSheet): string => `eidolons/fx/${s.sheet}-glow.webp`;
 
 /** The Eidolons whose call is the new one (the rest keep the old until their batch lands). */
-export const EPIC_IDS: readonly string[] = ['askel', 'aurelan', 'nivra', 'voltara', 'gorm'];
+export const EPIC_IDS: readonly string[] = ['askel', 'aurelan', 'nivra', 'voltara', 'gorm', 'vaelkhar'];
 /** Which of the effect sheets each new call draws (warmed with it, and primed). */
 export const EPIC_USES: Readonly<Record<string, readonly EpicSheetName[]>> = {
   askel: ['flamejet', 'shimmer', 'dust', 'smoulder'],
@@ -73,15 +82,18 @@ export const EPIC_USES: Readonly<Record<string, readonly EpicSheetName[]>> = {
   nivra: ['dust', 'icewave', 'icewall', 'iceshatter', 'iceburst', 'steam'],
   voltara: ['dust', 'smoulder', 'pylon', 'arc', 'bolt', 'sparks', 'motes', 'discharge'],
   gorm: ['dust', 'mound', 'gpillar', 'gravel', 'grit', 'crumble'],
+  vaelkhar: ['spot', 'chain', 'darkpuff', 'eyes', 'mistring', 'voidglow', 'blackfire', 'blackburst', 'ash'],
 };
 export const isEpic = (id: string): boolean => EPIC_IDS.includes(id);
 /** A ground decal a new call lays on the tiles (laid by `render/groundSheet.ts`): its first `hot` frames cool, the rest fade. */
 export type GroundDecal = StageSheet & { hot: number };
 /** Voltara's lightning-fern burns (`epic_parts.py` `fern`): white-hot branches cooling to a dark scar, then fading. */
 export const FERN: GroundDecal = { sheet: 'epic-fern', fw: 88, fh: 48, n: 8, cols: 8, ms: 0, foot: 24, hold: 3, hot: 3 };
+/** Vaelkhar's scorched black rings, violet embers glowing in them (`epic_parts.py` `darkring`). */
+export const DARK_RING: GroundDecal = { sheet: 'epic-darkring', fw: 88, fh: 48, n: 8, cols: 8, ms: 0, foot: 24, hold: 2, hot: 3 };
 /** The ground decal each new call lays: Askel's burnt ground and coals for the fire and the light (the ground round the column's foot
  *  smoulders), Nivra's sheets of ice, Voltara's fern burns, Gorm's broken ground. */
-export const EPIC_GROUND: Readonly<Record<string, GroundDecal>> = { askel: STAGED.askel.scorch, aurelan: STAGED.askel.scorch, nivra: STAGED.nivra.scorch, voltara: FERN, gorm: STAGED.gorm.scorch };
+export const EPIC_GROUND: Readonly<Record<string, GroundDecal>> = { askel: STAGED.askel.scorch, aurelan: STAGED.askel.scorch, nivra: STAGED.nivra.scorch, voltara: FERN, gorm: STAGED.gorm.scorch, vaelkhar: DARK_RING };
 
 /** One Eidolon's show, ms from the moment its painting has gone (`EXIT`). `hits` are when the sim's hits land (one tick let through
  *  for each); `build` when the attack gathers (the wind-up's last stage), `after` when the aftermath begins, `ms` its whole length. */
@@ -204,12 +216,39 @@ export const GORM = {
   END: 5900,
 };
 
+/** Vaelkhar, the Dragon King: the Shadow Hunt (ms after the painting has gone). */
+export const VAELKHAR = {
+  /** The light goes: the field drops to deep violet night, each foe in a cold spotlight; a low hum, a slow heartbeat. */
+  DARK: 0,
+  NIGHT: 900,
+  /** The chains: each foe's shadow smokes and a chain rises from it, foe after foe, pinning it with a snap; a held moment. */
+  CHAINS: 1000,
+  CHAINS_MS: 1300,
+  /** The king behind the dark: his eyes open high behind the foes, his head slides out of the black; the roar. */
+  EYES: 2500,
+  HEAD: 2900,
+  ROAR: 3500,
+  /** The hunt: he draws breath, the chains go taut; one torrent of black fire; each foe bursts, nearest first; the hit. */
+  BREATH: 4000,
+  TORRENT: 4600,
+  HIT: 4700,
+  BURST_GAP: 70,
+  /** The dark lets go: the chains crumble to ash, his head sinks back, the eyes closing last; the sun returns. */
+  LETGO: 5200,
+  SINK: 5300,
+  CLOSE: 6000,
+  SUN: 5600,
+  DAY: 7000,
+  END: 7500,
+};
+
 const TIMES: Readonly<Record<string, EpicTimes>> = {
   askel: { build: ASKEL.REAR, hits: [ASKEL.BLAST + ASKEL.REACH_MS], after: ASKEL.AWAY, ms: ASKEL.END, stop: 140 },
   aurelan: { build: AURELAN.EMBLEM, hits: [AURELAN.HIT], after: AURELAN.WHITE, ms: AURELAN.END, stop: 120 },
   nivra: { build: NIVRA.COIL, hits: [NIVRA.HIT1, NIVRA.HIT2], after: NIVRA.HIT2 + 300, ms: NIVRA.END, stop: 150 },
   voltara: { build: VOLTARA.ARCS, hits: [VOLTARA.HIT], after: VOLTARA.KEY, ms: VOLTARA.END, stop: 130 },
   gorm: { build: GORM.RAISE, hits: [GORM.HIT], after: GORM.CRUMBLE, ms: GORM.END, stop: 160 },
+  vaelkhar: { build: VAELKHAR.BREATH, hits: [VAELKHAR.HIT], after: VAELKHAR.LETGO, ms: VAELKHAR.END, stop: 150 },
 };
 export const epicTimes = (id: string): EpicTimes | undefined => TIMES[id];
 
@@ -218,6 +257,8 @@ export const EPIC_SHORT = 0.6;
 /** The full call's pass: as the first cut's (`FULL`: the horn, then the painting across the screen). The short one's as `SHORT`'s. */
 const PASS_FULL = { PASS: 380, EXIT: 1720 };
 const PASS_SHORT = { PASS: 0, EXIT: 850 };
+/** The Dragon King's own show is the longest: his painting crosses quicker, so his whole call fits ten seconds (the director's call). */
+const PASS_OF: Readonly<Record<string, { PASS: number; EXIT: number }>> = { vaelkhar: { PASS: 300, EXIT: 1300 } };
 
 /** A new call's beats as the call's moment times (`eidolonRules.ts`), so the camera, the skip, the freeze and FREEZE-FIX's deadlines
  *  work on it as on any call: the sprite comes on as the painting goes, the build-up is the gathering, the strike its first hit, the
@@ -226,7 +267,7 @@ export function epicMoment(id: string, short: boolean): MomentTimes | undefined 
   const e = TIMES[id];
   if (!e) return undefined;
   const k = short ? EPIC_SHORT : 1;
-  const pass = short ? PASS_SHORT : PASS_FULL;
+  const pass = short ? PASS_SHORT : PASS_OF[id] ?? PASS_FULL;
   const at = (ms: number) => pass.EXIT + Math.round(ms * k);
   const beat = e.hits.length > 1 ? Math.round((e.hits[1] - e.hits[0]) * k) : 240;
   return {
@@ -644,4 +685,38 @@ export function tossOf(ms: number): number {
   if (ms < 0 || ms >= 700) return 0;
   const u = ms / 700;
   return Math.sin(Math.PI * Math.pow(u, 0.8));
+}
+
+/* ------------------------------------------------------------------ Vaelkhar */
+
+/** How deep the night is (0 to 1) at `t`: it falls fast, holds through the hunt, and the sun returns slowly. */
+export function nightOf(t0: number, k = 1): number {
+  const t = t0 / k;
+  const V = VAELKHAR;
+  return easeOut(seg(t, V.DARK, V.NIGHT)) * (1 - easeInOut(seg(t, V.SUN, V.DAY)));
+}
+
+/** When the chain rises on the `i`th of `n` foes (nearest him first), and when its snap lands. */
+export const chainAt = (i: number, n: number): number => VAELKHAR.CHAINS + Math.round((i * VAELKHAR.CHAINS_MS * 0.85) / Math.max(1, n));
+
+/** His head: where it hangs (page px: its middle, behind and above the foes), its width, and how far it has come out of the dark (0 to
+ *  1) and sunk back, with the roar's jolt. */
+export interface HeadGeo {
+  at: P;
+  w: number;
+}
+export function headGeo(mid: P, W: number, H: number): HeadGeo {
+  const w = Math.round(Math.min(W * 0.95, H * 0.5));
+  return { at: { x: mid.x * 0.5 + W * 0.25, y: clamp(mid.y - H * 0.2, w * 0.3, H * 0.5) }, w };
+}
+export function headOut(t0: number, k = 1): number {
+  const t = t0 / k;
+  const V = VAELKHAR;
+  return easeOut(seg(t, V.HEAD, V.HEAD + 1000)) * (1 - easeIn(seg(t, V.SINK, V.SINK + 900)));
+}
+/** His eyes' opening (0 shut to 1 open): open before his head shows, shut last as it sinks. */
+export function eyesOpen(t0: number, k = 1): number {
+  const t = t0 / k;
+  const V = VAELKHAR;
+  return easeOut(seg(t, V.EYES, V.EYES + 500)) * (1 - seg(t, V.CLOSE, V.CLOSE + 500));
 }

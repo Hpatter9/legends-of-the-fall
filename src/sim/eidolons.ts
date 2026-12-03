@@ -381,6 +381,8 @@ function rider(b: Battle, e: Eidolon, struck: readonly Unit[], out: BattleEvent[
         f.wardUntil = undefined;
       }
       st.drainUntil = b.t + ms(RIDER.DRAIN_MS);
+      // (EIDOLON-EPIC: each foe he burnt trails a thin purple wisp from its shadow for the rider's time; a look, nothing more)
+      if (EIDOLON_SHAPES.on) for (const f of left) out.push({ kind: 'mark', to: f.id, by: EIDOLON_BY, what: 'eidolonWisp', ms: ms(RIDER.DRAIN_MS) });
       st.dealt = Object.fromEntries(heroesOf(b).map((h) => [h.id, h.dealt ?? 0]));
       for (const h of heroesOf(b)) out.push({ kind: 'mark', to: h.id, by: EIDOLON_BY, what: 'eidolonDrain', ms: ms(RIDER.DRAIN_MS) });
       break;

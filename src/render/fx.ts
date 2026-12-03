@@ -3997,12 +3997,35 @@ export class Fx {
   private kitMark(e: Extract<BattleEvent, { kind: 'mark' }>): void {
     const to = this.sprites.get(e.to);
     if (!to) return;
+    if (e.what === 'eidolonWisp') return this.wisp(to, e.ms);
     const dice = e.what.startsWith('dice ') ? e.what.slice(5).split(' ').map(Number) : null;
     const word = dice ? `Dice ${dice[0]} + ${dice[1]}` : MARK_WORDS[e.what] ?? e.what;
     const foe = to.unit.side === 'foe';
     this.label(word, to.x, to.y - to.tall - 8, foe ? 0xffb070 : 0xa8e0ff, 12, 1000, true);
     const sheet: MagicKey = foe ? 'darkCircle' : e.what === 'angel' || e.what === 'vow' ? 'lightCircle' : 'whiteBurst';
     this.anim(magic[sheet], to.x, to.y - to.tall * 0.4, 0.8, 70);
+  }
+
+  /** EIDOLON-EPIC: a thin purple wisp trailing from a foe's shadow for `ms` of the fight (Vaelkhar's mark): a small violet curl of smoke
+   *  rising off its feet every so often, following it. None with reduced motion. */
+  private wisp(to: UnitSprite, ms: number): void {
+    if (this.reduced) return;
+    const view = new Container();
+    this.root.addChild(view);
+    let t = 0;
+    let next = 0;
+    this.items.push({
+      view,
+      step: (dt) => {
+        t += dt;
+        if (t >= ms || !to.unit.alive) return false;
+        if (t >= next) {
+          next = t + 260;
+          this.particles.spawn({ frames: VFX.smokeDark, x: to.x + jitter(6), y: to.y - 4, scale: 0.55, life: 900, vy: -0.025, grow: 0.0005, alpha: 0.55, add: true, tint: 0xa060ff });
+        }
+        return true;
+      },
+    });
   }
 
   /** A snare on a tile: a dark ring that waits there (and goes out when it is sprung or runs down). */

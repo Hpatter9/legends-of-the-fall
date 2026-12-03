@@ -133,13 +133,13 @@ test('the shape is fixed by the board, and with the switch off the strike is the
 
 /* ------------------------------------------------------------------ the page's rules (`src/eidolonEpicRules.ts`) */
 
-import { charge, GORM, gormGeo, gormPose, tossOf, VOLTARA, voltaraPose, ASKEL, askelGeo, askelJet, askelPose, askelTrail, AURELAN, aurelanGeo, aurelanPose, EPIC_SHEETS, EPIC_SHORT, EPIC_USES, epicHits, epicMoment, epicTimes, isEpic, NIVRA, nivraGeo, nivraPose, whiteOut } from '../src/eidolonEpicRules';
+import { chainAt, eyesOpen, headOut, nightOf, VAELKHAR, charge, GORM, gormGeo, gormPose, tossOf, VOLTARA, voltaraPose, ASKEL, askelGeo, askelJet, askelPose, askelTrail, AURELAN, aurelanGeo, aurelanPose, EPIC_SHEETS, EPIC_SHORT, EPIC_USES, epicHits, epicMoment, epicTimes, isEpic, NIVRA, nivraGeo, nivraPose, whiteOut } from '../src/eidolonEpicRules';
 import { callMs } from '../src/eidolonRules';
 import { existsSync, readFileSync } from 'node:fs';
 import { pageSheets } from '../src/eidolonWarmRules';
 
 test('a new call\'s moment: the painting first, the strike on the show\'s hit, 4 to 10 s in full, quicker when short', () => {
-  for (const id of ['askel', 'aurelan', 'nivra', 'voltara', 'gorm']) {
+  for (const id of ['askel', 'aurelan', 'nivra', 'voltara', 'gorm', 'vaelkhar']) {
     assert.ok(isEpic(id));
     const full = epicMoment(id, false)!;
     const short = epicMoment(id, true)!;
@@ -306,4 +306,19 @@ test('Gorm: rises from the mound, two steps to the foes, slams; the foes on the 
   assert.equal(tossOf(-1), 0);
   assert.ok(tossOf(300) > 0.8, 'high in the air');
   assert.equal(tossOf(700), 0, 'down again');
+});
+
+test('Vaelkhar: night falls, the chains rise foe after foe, the eyes open before the head, the hunt, and the dark lets go; the whole call under ten seconds', () => {
+  const m = epicMoment('vaelkhar', false)!;
+  assert.ok(callMs(m) <= 10000, `${callMs(m)} ms`);
+  assert.equal(nightOf(0), 0);
+  assert.ok(nightOf(VAELKHAR.NIGHT + 10) > 0.99, 'deep night');
+  assert.ok(nightOf(VAELKHAR.HIT) > 0.99, 'still night at the hunt');
+  assert.equal(nightOf(VAELKHAR.DAY + 1), 0, 'the sun returns');
+  const n = 6;
+  for (let i = 1; i < n; i++) assert.ok(chainAt(i, n) > chainAt(i - 1, n), 'foe after foe');
+  assert.ok(chainAt(n - 1, n) < VAELKHAR.EYES, 'all chained before the eyes open');
+  assert.ok(eyesOpen(VAELKHAR.HEAD) > 0.99 && headOut(VAELKHAR.HEAD) === 0, 'the eyes before the head');
+  assert.ok(eyesOpen(VAELKHAR.SINK + 900) > 0 && headOut(VAELKHAR.SINK + 900) === 0, 'the eyes close last');
+  assert.ok(VAELKHAR.BREATH < VAELKHAR.TORRENT && VAELKHAR.TORRENT < VAELKHAR.HIT && VAELKHAR.HIT < VAELKHAR.LETGO);
 });
