@@ -1,0 +1,37 @@
+{
+ "cell": 64,
+ "frames": 8,
+ "elements": [
+  "fireball",
+  "burst",
+  "shard",
+  "ring",
+  "vine",
+  "glint",
+  "wisp",
+  "flare",
+  "dome",
+  "vortex",
+  "spear",
+  "gust",
+  "orb"
+ ],
+ "beam": [
+  48,
+  192
+ ],
+ "bolts": 4,
+ "sigil": 96,
+ "sigils": [
+  "iron_stag",
+  "sun_viper",
+  "frost_witch",
+  "ash_empress",
+  "rose_duchess",
+  "moon_oracle",
+  "storm_corsair",
+  "gilded_necromancer",
+  "ember_sovereign",
+  "starlit_empress"
+ ]
+}
