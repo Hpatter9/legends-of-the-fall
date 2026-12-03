@@ -19,6 +19,8 @@ Everything [RUNE-FLOAT](rune-float.md) does is kept:
 - **The board.** It is fitted above the row (`Game.layout`), so no hero's tile is ever under a rune. It is seen through the row below
   that.
 - **Readable over any land.** Each rune has a soft dark halo under it (`.rfHalo`), and no box. The halo hides while the rune is held.
+- **A held rune's place dims again.** A rune that had flown in kept its flight's opacity written on it, which beat the dimming while it was
+  held (main has the same). The landing now lets it go.
 - **Auto merge and the Satchel** stay in the panel, at the right of the synergy line (the director's choice, (b)), with their 44 px tap
   targets. The row the runes used closes up, so the panel is shorter.
 - **A bag of six fits at 360 wide**, in one row. The shots check it.

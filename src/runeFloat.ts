@@ -295,6 +295,8 @@ export class RuneFloat {
         if (p >= 1) {
           c.arrive = undefined;
           put(c.el, 'transform', '');
+          // (its flight's opacity let go, so the sheet's own rules hold again: a held rune dims)
+          c.el.style.opacity = '';
           c.el.dataset.dx = c.el.dataset.dy = '0';
           c.el.classList.remove('flying');
           c.el.classList.add('landed');
