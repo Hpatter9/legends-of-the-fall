@@ -1956,7 +1956,9 @@ export function rollCrit(b: Battle, me: Unit): number {
 /** A fighter's crit beside the d20's (STATS batch 4): its kit's, its side's traits' and its gear's chance, and how big its crit is. */
 export function critOf(b: Battle, me: Unit): { chance: number; mult: number } {
   const c = kitOf(me)?.passive.crit;
-  return { chance: (c?.chance ?? 0) + (me.side === 'hero' ? b.traits?.crit ?? 0 : 0) + (me.eq?.crit ?? 0), mult: c?.mult ?? 1.5 };
+  // (KING-FIRST 11, Clear Sight: every blow a critical one while it lasts)
+  const keen = me.pv?.keen !== undefined && me.pv.keen > b.t ? 1 : 0;
+  return { chance: (c?.chance ?? 0) + (me.side === 'hero' ? b.traits?.crit ?? 0 : 0) + (me.eq?.crit ?? 0) + keen, mult: c?.mult ?? 1.5 };
 }
 
 /** A blow that missed its target (STATS batch 4; the old dodge's book-keeping): the striker's pool or charge still gains as from a blow

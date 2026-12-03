@@ -622,9 +622,9 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   if (id === 'resurrect' && !fallen) return false;
   // (Blink needs a free tile to land on and a hero to move; the wolves need room to come up)
   const leaper = id === 'blink' ? mostWounded(b) : undefined;
-  if (id === 'blink' && (!leaper || !standable(tileAt(b.board, u, v)) || unitAt(b, u, v))) return false;
+  if (id === 'blink' && own === undefined && (!leaper || !standable(tileAt(b.board, u, v)) || unitAt(b, u, v))) return false;
   const room = id === 'wolves' || id === 'mirage' ? freeIn(b, u, v) : [];
-  if ((id === 'wolves' || id === 'mirage') && !room.length) return false;
+  if ((id === 'wolves' || id === 'mirage') && !room.length && own === undefined) return false;
   // (KING-SPELLS batch 4: a wall needs a tile to stand on; Raise Dead a foe fallen in the area to lift)
   const grade = spellGrade(b, id);
   const wall = WALLS[id as keyof typeof WALLS];
@@ -639,7 +639,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   if (id === 'flameLeap' && own === undefined && (!jumper || !standable(tileAt(b.board, u, v)) || unitAt(b, u, v))) return false;
   // (KING-FIRST 5: the Army of the Dead needs room to rise)
   const graves = id === 'armyOfDead' ? freeIn(b, u, v) : [];
-  if (id === 'armyOfDead' && !graves.length) return false;
+  if (id === 'armyOfDead' && !graves.length && own === undefined) return false;
   const s = b.spells;
   let cost = costOf(b, id);
   // (KING-FIRST 3: a Key Passive frees every third paid spell)

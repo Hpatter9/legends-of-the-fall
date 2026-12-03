@@ -185,11 +185,14 @@ test('the card: every spell shows its numbers, its cost and cooldown, and what a
     assert.ok(one.lines.length >= 2 + (id === 'cinders' || id === 'staticShock' ? 0 : 1), `${id}: a number of its own`);
     assert.equal(one.max, false);
     // (a Rank up always cools it sooner; a blow, heal or shield grows, marked)
+    // (marked by better or worse, not by up or down: a shorter cooldown is better, the green ▲)
     const cool = one.lines.find((l) => l.label === 'Cooldown')!;
-    assert.equal(cool.mark, '▼', `${id}: the cooldown falls`);
+    assert.ok(Number.parseFloat(cool.next!) < Number.parseFloat(cool.now), `${id}: the cooldown falls`);
+    assert.equal(cool.better, true);
+    assert.equal(cool.mark, '▲', `${id}: a shorter cooldown marked better`);
     for (const l of one.lines) if (l.next) assert.ok(l.mark, `${id} ${l.label}: marked`);
     const grows = statDefs(id).filter((d) => d.kind === 'blow' || d.kind === 'share' || d.kind === 'perSec');
-    for (const d of grows) assert.equal(one.lines.find((l) => l.label === d.label)!.mark, '▲', `${id} ${d.label}: rises`);
+    for (const d of grows) assert.equal(one.lines.find((l) => l.label === d.label)!.mark, '▲', `${id} ${d.label}: rises, better`);
     const top = spellCard({ ranks: { [id]: TREE_RANK_MAX }, enh: {}, mods: noMods() }, id);
     assert.ok(top.max && top.lines.every((l) => !l.next), `${id}: max rank, nothing next`);
   }

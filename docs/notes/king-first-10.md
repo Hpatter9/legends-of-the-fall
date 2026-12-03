@@ -37,7 +37,7 @@ It is filled afresh after each change while open.
 **Its numbers (the owner's ask).** Under its words the card shows the spell's stats as numbers, each what applies to it: the blow (raw,
 before the foe's armour and the king's might), the heal or shield as a share of health (a share a second for a heal over time), how long it
 lasts, its stun, hold, freeze or slow, how many it strikes or raises, its mana and its cooldown; and what a Rank up makes of them, "Blow 62 →
-68 ▲ · Cooldown 4.4s → 4.1s ▼", the numbers that change marked (a rank grows the strength and cools the spell sooner; times and counts stay,
+68 ▲ · Cooldown 4.4s → 4.1s ▲", each change marked by whether it helps (the director: better or worse, not up or down; the green ▲ for more blow, a longer hold, a shorter cooldown, less mana, the red ▼ for a change that hurts) (a rank grows the strength and cools the spell sooner; times and counts stay,
 the Enhancement's rider is its own line). At rank 5 it says "Max rank" and shows no next; a spell not yet learnt shows its first rank's
 numbers. Every number is read from the sim: `src/sim/spellStats.ts` (`spellCard`, `statDefs`, `coolAt`) takes the spells' own constants
 (the literals the spells' code used, Frost Armour's 35%, the Squall's 5 s, Thunderclap's stun and the like, were named in `spells.ts` for it,
