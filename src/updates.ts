@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.671.0',
+    date: '2026-12-02',
+    title: 'Spell passives: Stars and Death',
+    notes: ['Stars and Death spells now have their passives, so every spell in every school has three to choose from.', 'A spell card\'s changes are now marked by better or worse: a shorter cooldown shows as an improvement.', 'Champion now raises a copy of the fallen foe to fight for the king for 6 seconds.'],
+  },
+  {
     version: '0.670.0',
     date: '2026-12-02',
     title: 'Build on the plot you choose',
