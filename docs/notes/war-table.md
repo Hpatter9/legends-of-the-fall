@@ -125,3 +125,14 @@ Shots before and after at the three phones: `docs/samples/war-table-art/before/`
 Each army's piece now stands on a base of the metal its stars have earned, and an army with every star won lies fallen; that fallen piece
 is the one look of a defeated army, so the crossed-out seal by a beaten camp is no longer drawn (its painting stays in the art, unused).
 See `docs/notes/war-table-ranks.md`.
+
+## WAR-TABLE-TOAST: a toast over the War Room's title
+
+The director saw the "Auto merge unlocked" toast over the War Room's title in WAR-TABLE-RANKS's shots. That one was the shots' seeded
+save: a save with armies beaten and no unlocks told (`Meta.featuresTold`) tells them on the deploy screen as the page loads, just
+before the tools open the table; in play each is told once, on the deploy screen after its army falls, and a toast times out (`readMs`:
+about 2.4 to 7 seconds by its length). But any toast raised over the table (an achievement's, a notice's) started at its usual place
+under the top bar, over the table's head ("The War Room · Armies"): FIRST-FIVE's rule that a toast starts under every page head showing
+(`PAGE_HEADS` in `src/hudClear.ts`) did not list the war table's (`.wtHead`). It does now. `node tools/war-table/shots.mjs` tells a toast
+over the table and fails if it starts above the head's foot (main's build: 118 px against a head ending at 153; now under it at the three
+phones, `docs/samples/war-table-toast/toast-*.jpg`); `test/safe-rect.test.ts` checks the list.

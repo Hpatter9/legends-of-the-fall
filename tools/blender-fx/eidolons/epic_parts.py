@@ -5,6 +5,7 @@ Run: python3 tools/blender-fx/eidolons/epic_parts.py <out dir>          (PART=fl
 
   flamejet   Askel's flamethrower: one solid torrent of fire pouring out along the ground from a point at its left end (the mouth), a
              loop; the page turns it to aim and stretches it to reach (seen from the game's camera, running across the screen)
+  plume      Askel's howl (EIDOLON-EPIC 3): embers and little tongues of fire rising from his throat in a column, a loop
   shimmer    heat haze: faint wavering bands of warm light rising off hot ground, a loop
   dust       a puff of dust kicked up where feet strike or skid, or something lands: billowing out low and thinning away
   smoulder   a thin wisp of smoke curling up off burnt ground, a loop
@@ -15,6 +16,8 @@ Run: python3 tools/blender-fx/eidolons/epic_parts.py <out dir>          (PART=fl
   icewall    a cluster of jagged ice spires bursting up out of the ground and standing, glinting (the ring's walls)
   iceshatter the same cluster shattering: the spires break, shards thrown up and out, falling
   iceburst   the eruption as she dives through the ring: spires driven up from the middle, shards thrown wide, a cold white core
+  icesplash  EIDOLON-EPIC 3: the splash as she dives through the ring: a crown of spray and ice shards thrown up and out, a column of
+             spray up the middle, frost mist rolling out wide and low
   steam      cold steam curling up off the ice, a loop
   pylon      Voltara's brass coil-pylon: dropping from above, hammered into the ground, then humming (its last frames a loop)
   arc        an arc of lightning leaping across the frame from side to side, a loop (the page stretches it pylon to pylon)
@@ -24,12 +27,18 @@ Run: python3 tools/blender-fx/eidolons/epic_parts.py <out dir>          (PART=fl
   discharge  the cage's discharge at its middle: forks of lightning thrown out from a blue-white core
   fern       on the ground: a lightning-fern burn, branching out white-hot, then cooling to a dark scar and fading
   mound      Gorm's mound: the ground heaving up and boulders grinding up out of it into a heap, dust pouring off
+  rockring   EIDOLON-EPIC 3: Gorm's gathering: a ring of stones bursting up out of the ground with dust (0 to 5), hanging (6, 7), then flying
+             in together and piling into a heap at the middle (8 to 15), where the build strip's first frame takes over
   gpillar    a stone pillar bursting up abruptly, gravel thrown, standing, then sinking back
   gravel     gravel and grit thrown up off a blow and falling
   grit       grit falling through the air, a loop
   crumble    the titan's stones tumbling down into a heap of rubble and settling, dust rolling off
   spot       Vaelkhar's night: a cold spotlight falling on a foe from above, flickering a little, a loop
   chain      a black shadow chain rising out of the ground in coils round a foe (0 to 7), then taut and glowing violet (8 to 11, a loop)
+  hookchain  EIDOLON-EPIC 3: Vaelkhar's hooked chain, lying straight across the frame, its barbed hook at the right end (the page stretches
+             it from the dark to the foe it latches on to): plain shadow iron (0 to 3, a glint running along it), glowing violet (4 to 7)
+  tear       EIDOLON-EPIC 3: on the ground: a rip in the world under a foe, looking into starlit space: tearing open (0 to 3), its stars
+             twinkling (4 to 11, a loop), sealing shut (12 to 15)
   darkpuff   a puff of black-violet mist (a chain's snap, the dark's breath)
   eyes       two huge violet eyes opening in the dark (0 to 8) and burning (9 to 11)
   mistring   the roar's ring of dust and black mist blowing outward over the ground
@@ -47,7 +56,7 @@ import math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import askel as A
-from askel import ball, clamp, ease, glow, mat, mth, out3, ramp, seg, value
+from askel import ball, clamp, ease, glow, mat, mth, out3, ramp, seg, sock, value
 
 OUT = sys.argv[-1]
 os.makedirs(OUT, exist_ok=True)
@@ -56,6 +65,7 @@ rnd = random.Random(41)
 # Each piece: its frame in hero pixels, how many frames, and where the camera looks (tiles above the ground point; for the jet, along it).
 PARTS = {
     'flamejet': (448, 176, 16, 0.9),
+    'plume': (112, 256, 16, 2.9),
     'shimmer': (96, 176, 16, 2.3),
     'dust': (176, 104, 14, 0.7),
     'smoulder': (64, 160, 16, 2.0),
@@ -66,6 +76,7 @@ PARTS = {
     'icewall': (96, 176, 12, 1.6),
     'iceshatter': (176, 208, 12, 1.8),
     'iceburst': (288, 320, 16, 2.6),
+    'icesplash': (384, 352, 16, 1.8),
     'steam': (72, 160, 16, 2.0),
     'pylon': (80, 208, 14, 1.9),
     'arc': (256, 64, 8, 0.0),
@@ -75,12 +86,15 @@ PARTS = {
     'discharge': (224, 224, 10, 1.2),
     'fern': (88, 48, 8, 0.0),
     'mound': (224, 176, 14, 1.0),
+    'rockring': (352, 272, 16, 1.2),
     'gpillar': (128, 288, 16, 2.4),
     'gravel': (128, 128, 10, 1.0),
     'grit': (128, 192, 12, 2.4),
     'crumble': (224, 224, 16, 1.6),
     'spot': (112, 256, 8, 2.8),
     'chain': (112, 160, 12, 0.9),
+    'hookchain': (320, 48, 8, 0.0),
+    'tear': (112, 64, 16, 0.0),
     'darkpuff': (128, 96, 10, 0.6),
     'eyes': (256, 112, 12, 0.0),
     'mistring': (480, 272, 12, 0.0),
@@ -208,6 +222,41 @@ def flamejet():
             tint(o, 0.12 + 0.7 * seg(d, 0.55, 1.0) + 0.6 * (1 - seg(d, 0.0, 0.06)), 1.0 - seg(d, 0.0, 0.35))
 
     render(sc, 'flamejet', n, step)
+
+
+def plume():
+    """The howl's plume: little tongues of fire licking up out of his throat (the bottom of the frame) and a column of embers rising off
+    them, swaying and thinning as they climb; a loop."""
+    sc, n = scene('plume')
+    fire, clock = A.fire_mat()
+    hot, _ = A.flat_mat((1.0, 0.42, 0.06, 1), 1.3)
+    warm, _ = A.flat_mat((0.9, 0.16, 0.02, 1), 1.0)
+    tongues = [(ball(None, fire, sub=3), j / 7, rnd.uniform(0.8, 1.2)) for j in range(7)]
+    embers = []
+    for k in range(44):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1)
+        o = bpy.context.object
+        o.data.materials.append(hot if k % 3 == 0 else warm)
+        embers.append((o, rnd.uniform(0, 1), rnd.uniform(-0.5, 0.5), rnd.uniform(0, math.tau), rnd.uniform(0.035, 0.07)))
+
+    def step(i):
+        t = i / n
+        clock.outputs[0].default_value = i * 0.3
+        for o, ph, s_ in tongues:
+            d = (ph + t) % 1.0
+            sway = 0.18 * math.sin(d * math.tau + ph * 5)
+            o.location = (sway * ACROSS[0], sway * ACROSS[1], 0.2 + 1.6 * d)
+            r = s_ * (0.26 - 0.2 * d)
+            o.scale = (r, r, r * 2.0)
+            tint(o, 0.35 + 0.65 * d, 0.15 * (1 - seg(d, 0.0, 0.3)))
+        for o, ph, x, a, r in embers:
+            d = (ph + t) % 1.0
+            sway = x * (0.4 + d) + 0.3 * math.sin(d * math.tau * 1.5 + a)
+            o.location = (sway * ACROSS[0], sway * ACROSS[1], 0.4 + 5.0 * d)
+            k_ = r * min(1.0, d / 0.08, (1.0 - d) / 0.35)
+            o.scale = (k_, k_, k_)
+
+    render(sc, 'plume', n, step)
 
 
 def shimmer():
@@ -420,6 +469,92 @@ def emblem():
     render(sc, 'emblem', n, step)
 
 
+def shiny_ice(sc):
+    """EIDOLON-EPIC 3's ice (the owner's "better ice"): glassy and reflective. Deep clear blue where a face looks at the camera, a bright cold
+    rim where it turns away, sharp highlights from a sky of bright bands mirrored in its facets, faint veins inside, and a glint: a band
+    of white light sweeping across the crystals (its place along them is the returned clock). An object's red is how far it has broken
+    away, as `nivra_parts.ice_mat`'s."""
+    import nivra_parts as N
+    N.lights(sc)
+    for o in sc.objects:
+        if o.type == 'LIGHT' and o.name.startswith('rim'):
+            o.data.energy = 4.5
+            o.data.color = (0.45, 0.8, 1.0)
+    w = sc.world.node_tree
+    for nd in list(w.nodes):
+        w.nodes.remove(nd)
+    wc = w.nodes.new('ShaderNodeTexCoord')
+    wz = w.nodes.new('ShaderNodeSeparateXYZ')
+    w.links.new(wc.outputs['Generated'], wz.inputs[0])
+    up = mth(w, 'MULTIPLY', mth(w, 'ADD', wz.outputs['Z'], 1.0, False), 0.5)
+    sky = ramp(w, up, [(0.0, (0.01, 0.03, 0.08, 1)), (0.5, (0.12, 0.26, 0.5, 1)), (0.56, (0.95, 0.99, 1.0, 1)), (0.6, (0.25, 0.45, 0.75, 1)), (0.8, (0.7, 0.85, 1.0, 1)), (1.0, (0.2, 0.32, 0.6, 1))])
+    bgn = w.nodes.new('ShaderNodeBackground')
+    bgn.inputs[1].default_value = 1.1
+    w.links.new(sky.outputs['Color'], bgn.inputs[0])
+    wo = w.nodes.new('ShaderNodeOutputWorld')
+    w.links.new(bgn.outputs[0], wo.inputs[0])
+
+    m, nt = mat('shinyice')
+    pb = nt.nodes.new('ShaderNodeBsdfPrincipled')
+    pb.inputs['Roughness'].default_value = 0.07
+    pb.inputs['Metallic'].default_value = 0.7
+    pb.inputs['IOR'].default_value = 1.5
+    pb.inputs['Coat Weight'].default_value = 1.0
+    pb.inputs['Coat Roughness'].default_value = 0.02
+    pb.inputs['Specular IOR Level'].default_value = 1.0
+    lw = nt.nodes.new('ShaderNodeLayerWeight')
+    lw.inputs['Blend'].default_value = 0.35
+    face = lw.outputs['Facing']
+    body = ramp(nt, face, [(0.0, (0.005, 0.06, 0.3, 1)), (0.4, (0.03, 0.3, 0.8, 1)), (0.85, (0.5, 0.85, 1.0, 1))])
+    nt.links.new(body.outputs['Color'], pb.inputs['Base Color'])
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    vor = nt.nodes.new('ShaderNodeTexVoronoi')
+    vor.feature = 'DISTANCE_TO_EDGE'
+    vor.inputs['Scale'].default_value = 2.6
+    nt.links.new(tc.outputs['Object'], vor.inputs['Vector'])
+    vein = mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', 0.05, vor.outputs['Distance']), 10.0)
+    rim = mth(nt, 'MULTIPLY', mth(nt, 'POWER', face, 2.6), 1.4, False)
+    clock = value(nt, -3.0)
+    dot = nt.nodes.new('ShaderNodeVectorMath')
+    dot.operation = 'DOT_PRODUCT'
+    nt.links.new(tc.outputs['Object'], dot.inputs[0])
+    dot.inputs[1].default_value = (0.55, 0.2, 0.8)
+    band = mth(nt, 'POWER', mth(nt, 'SUBTRACT', 1.0, mth(nt, 'MULTIPLY', mth(nt, 'ABSOLUTE', mth(nt, 'SUBTRACT', dot.outputs['Value'], clock, False), None, False), 3.2, False)), 2.0)
+
+    def scale(colour, k):
+        v = nt.nodes.new('ShaderNodeVectorMath')
+        v.operation = 'SCALE'
+        v.inputs[0].default_value = colour
+        nt.links.new(sock(k), v.inputs['Scale'])
+        return v
+
+    def add(a, b):
+        v = nt.nodes.new('ShaderNodeVectorMath')
+        v.operation = 'ADD'
+        nt.links.new(a.outputs[0], v.inputs[0])
+        nt.links.new(b.outputs[0], v.inputs[1])
+        return v
+
+    em = add(add(scale((0.55, 0.9, 1.0), rim), scale((0.4, 0.7, 1.0), mth(nt, 'MULTIPLY', vein, 0.35))), scale((1.0, 1.0, 1.0), mth(nt, 'MULTIPLY', band, 2.6, False)))
+    nt.links.new(em.outputs[0], pb.inputs['Emission Color'])
+    pb.inputs['Emission Strength'].default_value = 1.0
+    info = nt.nodes.new('ShaderNodeObjectInfo')
+    rgb = nt.nodes.new('ShaderNodeSeparateColor')
+    nt.links.new(info.outputs['Color'], rgb.inputs[0])
+    eat = nt.nodes.new('ShaderNodeTexNoise')
+    eat.inputs['Scale'].default_value = 3.0
+    nt.links.new(tc.outputs['Object'], eat.inputs['Vector'])
+    keep = mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', mth(nt, 'ADD', eat.outputs['Fac'], 0.32, False), mth(nt, 'MULTIPLY', rgb.outputs['Red'], 1.45, False), False), 14.0)
+    tr = nt.nodes.new('ShaderNodeBsdfTransparent')
+    mix = nt.nodes.new('ShaderNodeMixShader')
+    nt.links.new(keep.outputs[0], mix.inputs[0])
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(pb.outputs[0], mix.inputs[2])
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(mix.outputs[0], out.inputs['Surface'])
+    return m, clock
+
+
 def icewave():
     """Nivra's wave: a frost ring racing out from the slap, small crystals standing up just behind its front, white mist on it."""
     import nivra_parts as N
@@ -466,11 +601,12 @@ def icewall():
     """A piece of the ring's wall: jagged spires bursting up (frames 0 to 5), standing and glinting (6 to 11)."""
     import nivra_parts as N
     sc, n = scene('icewall')
-    N.lights(sc)
-    ice = N.ice_mat()
+    ice, glint = shiny_ice(sc)
     cl = ice_cluster(N, ice)
 
     def step(i):
+        # (the glint sweeps up and across the spires while they stand, frames 6 to 11, and is gone as the loop comes round)
+        glint.outputs[0].default_value = -3.0 if i < 6 else -1.3 + (i - 6) * 0.45
         up = out3(clamp(i / 5))
         for o, x, y, r, h, lx, ly, t in cl:
             N.stand(o, x, y, r, h * up * (1 + 0.04 * math.sin(i * 1.3 + t)), lx, ly, t + 0.03 * i)
@@ -482,8 +618,7 @@ def iceshatter():
     """The wall breaking: the spires crack apart and are eaten away while shards are thrown up and out and fall; a puff of mist."""
     import nivra_parts as N
     sc, n = scene('iceshatter')
-    N.lights(sc)
-    ice = N.ice_mat()
+    ice, _ = shiny_ice(sc)
     cl = ice_cluster(N, ice)
     bits = N.shards(ice, 26, (1.0, 2.6), (1.5, 3.5), (0.06, 0.16))
     mist, clock = N.mist_mat()
@@ -517,8 +652,7 @@ def iceburst():
     breaking and the mist rolling out (7 to 15)."""
     import nivra_parts as N
     sc, n = scene('iceburst')
-    N.lights(sc)
-    ice = N.ice_mat()
+    ice, _ = shiny_ice(sc)
     core_m, core_clock = light_mat(stops=[(0.2, (0.05, 0.25, 0.7, 1)), (0.45, (0.4, 0.75, 1.0, 1)), (0.7, (0.85, 0.96, 1.0, 1)), (0.9, (1, 1, 1, 1))], threads=False)
     core = ball(None, core_m, (0, 0, 0.8), sub=3)
     spires = []
@@ -559,6 +693,53 @@ def iceburst():
             tint(o, 1 if i < 5 else clamp(0.15 + m ** 1.4))
 
     render(sc, 'iceburst', n, step)
+
+
+def icesplash():
+    """The dive's splash (EIDOLON-EPIC 3, the owner's "a bigger splash of ice"): a crown of spray and glinting shards thrown up and out from
+    the middle and falling back, a column of spray shooting up the middle, and frost mist rolling out wide and low; nothing left by the end."""
+    import nivra_parts as N
+    sc, n = scene('icesplash')
+    ice, glint = shiny_ice(sc)
+    spray_m, _ = A.flat_mat((0.8, 0.94, 1.0, 1), 1.6)
+    bits = N.shards(ice, 40, (1.0, 3.2), (4.0, 7.0), (0.16, 0.32))
+    drops = []
+    for k in range(90):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1)
+        o = bpy.context.object
+        o.data.materials.append(spray_m)
+        a = rnd.uniform(0, math.tau)
+        col = k < 22
+        drops.append((o, a, rnd.uniform(0.0, 0.5) if col else rnd.uniform(1.2, 3.0), rnd.uniform(6.0, 8.0) if col else rnd.uniform(4.0, 6.0), rnd.uniform(0.09, 0.17), col))
+    mist, clock = N.mist_mat()
+    puffs = [(ball(None, mist, sub=3), j / 14 * math.tau + rnd.uniform(-0.15, 0.15), rnd.uniform(0.8, 1.2)) for j in range(14)]
+
+    def step(i):
+        clock.outputs[0].default_value = i * 0.3
+        glint.outputs[0].default_value = -1.5 + i * 0.25
+        g = i / (n - 1)
+        tt = g * 1.25
+        for o, vx, vy, vz, sz, sp in bits:
+            o.location = (vx * tt, vy * tt, 0.4 + vz * tt - 3.6 * tt * tt)
+            o.scale = (sz,) * 3
+            o.rotation_euler = (sp * tt * 3, sp * tt * 2, sp)
+            o.hide_render = o.location.z < -0.1
+            tint(o, clamp((g - 0.7) * 3))
+        for o, a, sp, up, r, col in drops:
+            t2 = g * 1.15
+            d = sp * t2
+            o.location = (math.cos(a) * d, math.sin(a) * d, 0.3 + up * t2 - 3.4 * t2 * t2)
+            k_ = r * (1 - seg(g, 0.75, 1.0))
+            o.scale = (k_, k_, k_ * (1.6 if col else 1.0))
+            o.hide_render = o.location.z < -0.05 or k_ <= 0.001
+        for o, a, s_ in puffs:
+            m = out3(seg(g, 0.05, 0.9))
+            rr = 0.5 + 3.4 * m
+            o.location = (math.cos(a) * rr, math.sin(a) * rr, 0.25 + 0.35 * m)
+            o.scale = (s_ * (0.5 + 0.7 * m), s_ * (0.5 + 0.7 * m), s_ * (0.35 + 0.4 * m))
+            tint(o, clamp(0.1 + g ** 1.5))
+
+    render(sc, 'icesplash', n, step)
 
 
 def steam():
@@ -853,6 +1034,54 @@ def mound():
     render(sc, 'mound', n, step)
 
 
+def rockring():
+    """Gorm's gathering (EIDOLON-EPIC 3): the owner's "rocks pop up out of the earth first, a ring of stones bursting up with dust, then they
+    fly together and gather into Gorm". Twelve boulders burst up in a ring (0 to 5), hang turning (6, 7), and fly in to pile into a heap
+    at the middle (8 to 15), each shrinking into the pile's place as the painted build strip's heap takes over."""
+    sc, n = scene('rockring')
+    G, rock = gorm_rock()
+    G.lights(sc)
+    dust, clock = dust_mat()
+    stones = []
+    for j in range(12):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1)
+        o = bpy.context.object
+        o.data.materials.append(rock)
+        for v in o.data.vertices:
+            v.co *= rnd.uniform(0.75, 1.15)
+        a = j / 12 * math.tau + rnd.uniform(-0.12, 0.12)
+        # (its place in the heap at the middle: a low mound of stones, the bigger ones low)
+        pa = rnd.uniform(0, math.tau)
+        pd = rnd.uniform(0.2, 1.0) * (1 - j / 20)
+        heap = (math.cos(pa) * pd, math.sin(pa) * pd, 0.3 + 0.2 * (j % 4) + (0.5 if j > 8 else 0))
+        stones.append((o, a, rnd.uniform(2.0, 2.5), rnd.uniform(0.32, 0.5), rnd.uniform(0.9, 1.6), rnd.uniform(0, 0.12), rnd.uniform(0, math.tau), heap))
+    puffs = []
+    for j in range(16):
+        a = j / 16 * math.tau
+        puffs.append((ball(None, dust, sub=3), a, rnd.uniform(0.85, 1.2)))
+
+    def step(i):
+        clock.outputs[0].default_value = i * 0.25
+        for o, a, d, r, h, lag, spin, heap in stones:
+            up = out3(clamp((i - lag * 10) / 4))
+            fly = ease(clamp((i - 8) / 6))
+            x0, y0, z0 = math.cos(a) * d, math.sin(a) * d, -r + (r + h) * up
+            # (an arc in: up a little, then down onto its place in the heap)
+            o.location = (x0 + (heap[0] - x0) * fly, y0 + (heap[1] - y0) * fly, z0 + (heap[2] - z0) * fly + 0.9 * math.sin(math.pi * fly))
+            k_ = r * (1 - 0.05 * fly)
+            o.scale = (k_, k_, k_ * 0.85)
+            o.rotation_euler = (spin + min(i, 14) * 0.25, spin * 0.5 + min(i, 14) * 0.18, spin)
+            G.heat(o, 0.0, 0.25 * up)
+        for o, a, s_ in puffs:
+            k_ = seg(i, 0, 9)
+            rr = 2.2 + 0.9 * k_
+            o.location = (math.cos(a) * rr, math.sin(a) * rr, 0.2 + 0.5 * k_)
+            o.scale = (s_ * (0.4 + 0.45 * k_),) * 3
+            tint(o, 1.0 if i < 1 else clamp(0.15 + 0.85 * seg(i, 2, 15) ** 1.3))
+
+    render(sc, 'rockring', n, step)
+
+
 def gpillar():
     """A stone pillar: bursting up out of the ground in two frames (0, 1), gravel thrown (to 6), standing (to 9), sinking back (10 to 15)."""
     sc, n = scene('gpillar')
@@ -1050,6 +1279,116 @@ def chain():
             o.color = (0, (0.6 + 0.4 * math.sin(i * 1.7 + a)) if taut else 0.05, 0, 1)
 
     render(sc, 'chain', n, step)
+
+
+def hookchain():
+    """Vaelkhar's hooked chain (EIDOLON-EPIC 3): a straight run of shadow-iron links across the frame, a barbed hook at its right end. Frames 0
+    to 3: plain, a glint of light running down it; 4 to 7: glowing violet as he draws breath, pulsing."""
+    fw, fh, n, lift = PARTS['hookchain']
+    L = fw / A.PX * 0.95
+    sc = A.reset(fw, fh, (0, 0, 0.4))
+    m = chain_mat()
+    root = A.empty('chain')
+    root.rotation_euler = (0, 0, math.atan2(ACROSS[1], ACROSS[0]))
+    root.location = (-ACROSS[0] * L / 2, -ACROSS[1] * L / 2, 0.4)
+    links = []
+    step_ = 0.34
+    k = int((L - 0.6) / step_)
+    for j in range(k):
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.2, minor_radius=0.055, major_segments=12, minor_segments=6)
+        o = bpy.context.object
+        o.data.materials.append(m)
+        o.parent = root
+        o.location = (j * step_, 0, 0)
+        o.scale = (1.0, 0.62, 1.0)
+        o.rotation_euler = (math.pi / 2 if j % 2 else 0, 0, 0)
+        links.append(o)
+    # (the hook: a curved barb, a cone bent back on itself, and a spike)
+    bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.12, radius2=0.0, depth=0.55)
+    barb = bpy.context.object
+    barb.data.materials.append(m)
+    barb.parent = root
+    barb.location = (k * step_ + 0.25, 0, 0.0)
+    barb.rotation_euler = (0, math.pi / 2, 0)
+    bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.08, radius2=0.0, depth=0.4)
+    hook = bpy.context.object
+    hook.data.materials.append(m)
+    hook.parent = root
+    hook.location = (k * step_ + 0.2, 0, -0.2)
+    hook.rotation_euler = (0, -math.pi * 0.75, 0)
+    parts = links + [barb, hook]
+
+    def step(i):
+        for j, o in enumerate(parts):
+            if i < 4:
+                # (a glint running down the chain to the hook)
+                g = max(0.0, 1 - abs(j - (i + 0.5) * len(parts) / 4) / 2.5)
+                o.color = (0, 0.25 * g, 0, 1)
+            else:
+                o.color = (0, 0.22 + 0.14 * math.sin((i - 4) / 4 * math.tau + j * 0.6), 0, 1)
+
+    render(sc, 'hookchain', n, step)
+
+
+def tear_image(path, open_, t, seed=11, size=256):
+    """A rip in the world, seen from above: a jagged slit `open_` (0 to 1) wide, deep space in it (a dark violet-blue nebula, stars that
+    twinkle with `t`), a violet rim of light at its torn edge."""
+    from PIL import Image, ImageDraw, ImageFilter
+    import numpy as np
+    r = random.Random(seed)
+    w = size
+    # (the torn edge: an ellipse whose radius wanders, wider across than deep)
+    pts = []
+    for k in range(48):
+        a = k / 48 * math.tau
+        jag = 1 + 0.22 * math.sin(a * 5 + 1.3) + 0.12 * math.sin(a * 11 + 0.4) + r.uniform(-0.08, 0.08)
+        pts.append((w / 2 + math.cos(a) * w * 0.42 * jag * open_, w / 2 + math.sin(a) * w * 0.28 * jag * open_ ** 0.8))
+    mask = Image.new('L', (w, w), 0)
+    if open_ > 0.01:
+        ImageDraw.Draw(mask).polygon(pts, fill=255)
+    m = np.asarray(mask.filter(ImageFilter.GaussianBlur(1.2)), dtype=np.float32) / 255
+    rim = np.asarray(mask.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(3)), dtype=np.float32) / 255 - m
+    rim = np.clip(rim * 1.6, 0, 1)
+    yy, xx = np.mgrid[0:w, 0:w].astype(np.float32) / w
+    neb = 0.5 + 0.25 * np.sin(xx * 13 + yy * 7 + 1.7) * np.sin(yy * 17 - xx * 5) + 0.25 * np.sin(xx * 29 - yy * 23 + 0.5)
+    col = np.zeros((w, w, 3), np.float32)
+    col[..., 0] = 0.03 + 0.16 * neb ** 2
+    col[..., 1] = 0.02 + 0.05 * neb
+    col[..., 2] = 0.08 + 0.25 * neb ** 1.5
+    stars = random.Random(seed + 1)
+    for _ in range(26):
+        sx, sy = stars.randrange(w), stars.randrange(w)
+        b = 0.5 + 0.5 * math.sin(t * 2.4 + stars.uniform(0, math.tau))
+        rr = 3 if stars.random() < 0.7 else 5
+        col[max(0, sy - rr):sy + rr + 1, max(0, sx - rr):sx + rr + 1] = np.maximum(col[max(0, sy - rr):sy + rr + 1, max(0, sx - rr):sx + rr + 1], 0.55 + 0.45 * b)
+    col = col * m[..., None] + np.array([0.75, 0.35, 1.0], np.float32) * rim[..., None]
+    a = np.clip(m + rim, 0, 1)
+    Image.fromarray((np.dstack([np.clip(col, 0, 1), a]) * 255).astype(np.uint8), 'RGBA').save(path)
+
+
+def tear():
+    """The rip under a foe (EIDOLON-EPIC 3): a flat plane on the ground showing `tear_image`, tearing open, twinkling, sealing."""
+    sc, n = scene('tear')
+    m, nt = mat('tear')
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    img = nt.nodes.new('ShaderNodeTexImage')
+    img.extension = 'CLIP'
+    nt.links.new(tc.outputs['UV'], img.inputs['Vector'])
+    glow(nt, img.outputs['Color'], img.outputs['Alpha'], 1.0)
+    bpy.ops.mesh.primitive_plane_add(size=3.0)
+    o = bpy.context.object
+    o.data.materials.append(m)
+    o.rotation_euler = (0, 0, math.atan2(ACROSS[1], ACROSS[0]))
+
+    def step(i):
+        open_ = out3(clamp((i + 1) / 4)) if i < 4 else 1.0 if i < 12 else 1 - ease(clamp((i - 11) / 4))
+        path = os.path.join(OUT, f'tear-{i:02d}.png')
+        tear_image(path, open_, i * 0.9)
+        if img.image:
+            bpy.data.images.remove(img.image)
+        img.image = bpy.data.images.load(path)
+
+    render(sc, 'tear', n, step)
 
 
 def darkpuff():
@@ -1259,11 +1598,11 @@ def darkring():
     render(sc, 'darkring', n, step)
 
 
-ALL = {'flamejet': flamejet, 'shimmer': shimmer, 'dust': dust, 'smoulder': smoulder, 'column': column, 'lightwave': lightwave, 'emblem': emblem,
-       'icewave': icewave, 'icewall': icewall, 'iceshatter': iceshatter, 'iceburst': iceburst, 'steam': steam,
+ALL = {'flamejet': flamejet, 'plume': plume, 'shimmer': shimmer, 'dust': dust, 'smoulder': smoulder, 'column': column, 'lightwave': lightwave, 'emblem': emblem,
+       'icewave': icewave, 'icewall': icewall, 'iceshatter': iceshatter, 'iceburst': iceburst, 'icesplash': icesplash, 'steam': steam,
        'pylon': pylon, 'arc': arc, 'bolt': bolt, 'sparks': sparks, 'motes': motes, 'discharge': discharge, 'fern': fern,
-       'mound': mound, 'gpillar': gpillar, 'gravel': gravel, 'grit': grit, 'crumble': crumble,
-       'spot': spot, 'chain': chain, 'darkpuff': darkpuff, 'eyes': eyes, 'mistring': mistring, 'voidglow': voidglow,
+       'mound': mound, 'rockring': rockring, 'gpillar': gpillar, 'gravel': gravel, 'grit': grit, 'crumble': crumble,
+       'spot': spot, 'chain': chain, 'hookchain': hookchain, 'tear': tear, 'darkpuff': darkpuff, 'eyes': eyes, 'mistring': mistring, 'voidglow': voidglow,
        'blackfire': blackfire, 'blackburst': blackburst, 'ash': ash, 'darkring': darkring}
 
 if __name__ == '__main__':

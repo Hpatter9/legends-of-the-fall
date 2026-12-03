@@ -89,6 +89,8 @@ test('the gift in a fight: his drain heals a share more once the Heart is return
     assert.ok(armEidolon(b, 'vaelkhar', { drainBonus: bonus }));
     assert.ok(orderEidolon(b, 'vaelkhar'));
     stepBattle(b);
+    // (EIDOLON-EPIC 3: his strike is two hits, the drag and the spit on the tick after; the drain comes after the last)
+    stepBattle(b);
     h.hp = 10;
     h.dealt = (h.dealt ?? 0) + 400;
     stepBattle(b);

@@ -13,10 +13,17 @@ lo, hi = int(opt('--from', '0')), int(opt('--to', '99999'))
 tag = pick.split('-', 1)[1] if '-' in pick else ''
 name = pick.split('-', 1)[0]
 files = []
-for f in sorted(glob.glob(os.path.join(src, f'{name}-[0-9][0-9][0-9][0-9]{("-" + tag) if tag else ""}.png'))):
-    t = int(os.path.basename(f)[len(name) + 1: len(name) + 5])
+import re
+# (four digits, or five past ten seconds: EIDOLON-EPIC 3's calls run longer)
+pat = re.compile(re.escape(name) + r'-(\d{4,5})' + (re.escape('-' + tag) if tag else '') + r'\.png$')
+for f in glob.glob(os.path.join(src, f'{name}-*.png')):
+    m = pat.match(os.path.basename(f))
+    if not m:
+        continue
+    t = int(m.group(1))
     if lo <= t <= hi and t % every == 0:
         files.append((t, f))
+files.sort()
 ims = [(t, Image.open(f).convert('RGB')) for t, f in files]
 w, h = int(ims[0][1].width * scale), int(ims[0][1].height * scale)
 rows = -(-len(ims) // cols)

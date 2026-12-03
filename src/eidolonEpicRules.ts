@@ -34,6 +34,8 @@ const sheet = (name: string, fw: number, fh: number, n: number, ms: number, ox: 
 export const EPIC_SHEETS = {
   // (Askel's flamethrower: its root, the mouth, at the left end, a little above its bottom)
   flamejet: sheet('flamejet', 448, 176, 16, 760, 0.035, 0.59, { lit: true, loop: true }),
+  // (EIDOLON-EPIC 3: the howl's plume of embers rising from his throat, its root near the bottom)
+  plume: sheet('plume', 112, 256, 16, 1200, 0.5, 0.84, { lit: true, loop: true }),
   shimmer: sheet('shimmer', 96, 176, 16, 1100, 0.5, 0.86, { loop: true }),
   dust: sheet('dust', 176, 104, 14, 700, 0.5, 0.69),
   smoulder: sheet('smoulder', 64, 160, 16, 1500, 0.5, 0.84, { loop: true }),
@@ -47,6 +49,8 @@ export const EPIC_SHEETS = {
   icewall: sheet('icewall', 96, 176, 12, 520, 0.5, 0.75),
   iceshatter: sheet('iceshatter', 176, 208, 12, 640, 0.5, 0.74),
   iceburst: sheet('iceburst', 288, 320, 16, 900, 0.5, 0.725),
+  // (EIDOLON-EPIC 3: the dive's splash, its middle on the ground a little under the frame's middle)
+  icesplash: sheet('icesplash', 384, 352, 16, 1300, 0.5, 0.66),
   steam: sheet('steam', 72, 160, 16, 1700, 0.5, 0.84, { loop: true }),
   pylon: sheet('pylon', 80, 208, 14, 760, 0.5, 0.845),
   arc: sheet('arc', 256, 64, 8, 320, 0, 0.5, { lit: true, loop: true }),
@@ -55,12 +59,16 @@ export const EPIC_SHEETS = {
   motes: sheet('motes', 160, 224, 12, 1400, 0.5, 0.82, { lit: true, loop: true }),
   discharge: sheet('discharge', 224, 224, 10, 560, 0.5, 0.65, { lit: true }),
   mound: sheet('mound', 224, 176, 14, 1300, 0.5, 0.65),
+  // (EIDOLON-EPIC 3: Gorm's gathering: the stones' ring and the heap at its middle, on the ground a little under the frame's middle)
+  rockring: sheet('rockring', 352, 272, 16, 1650, 0.5, 0.62),
   gpillar: sheet('gpillar', 128, 288, 16, 1700, 0.5, 0.73),
   gravel: sheet('gravel', 128, 128, 10, 600, 0.5, 0.7),
   grit: sheet('grit', 128, 192, 12, 1300, 0.5, 0.84, { loop: true }),
   crumble: sheet('crumble', 224, 224, 16, 1300, 0.5, 0.69),
   spot: sheet('spot', 112, 256, 8, 900, 0.5, 0.87, { loop: true }),
   chain: sheet('chain', 112, 160, 12, 900, 0.5, 0.66),
+  // (EIDOLON-EPIC 3: his hooked chain, laid from its left end; the tear in the world under a foe is a ground decal, `TEAR`)
+  hookchain: sheet('hookchain', 320, 48, 8, 600, 0.02, 0.6),
   darkpuff: sheet('darkpuff', 128, 96, 10, 600, 0.5, 0.67),
   eyes: sheet('eyes', 256, 112, 12, 700, 0.5, 0.5, { lit: true }),
   mistring: sheet('mistring', 480, 272, 12, 800, 0.5, 0.5),
@@ -77,12 +85,12 @@ export const epicGlowUrl = (s: EpicSheet): string => `eidolons/fx/${s.sheet}-glo
 export const EPIC_IDS: readonly string[] = ['askel', 'aurelan', 'nivra', 'voltara', 'gorm', 'vaelkhar'];
 /** Which of the effect sheets each new call draws (warmed with it, and primed). */
 export const EPIC_USES: Readonly<Record<string, readonly EpicSheetName[]>> = {
-  askel: ['flamejet', 'shimmer', 'dust', 'smoulder'],
+  askel: ['flamejet', 'plume', 'shimmer', 'dust', 'smoulder'],
   aurelan: ['dust', 'smoulder', 'column', 'lightwave', 'emblem'],
-  nivra: ['dust', 'icewave', 'icewall', 'iceshatter', 'iceburst', 'steam'],
+  nivra: ['dust', 'icewave', 'icewall', 'iceshatter', 'iceburst', 'icesplash', 'steam'],
   voltara: ['dust', 'smoulder', 'pylon', 'arc', 'bolt', 'sparks', 'motes', 'discharge'],
-  gorm: ['dust', 'mound', 'gpillar', 'gravel', 'grit', 'crumble'],
-  vaelkhar: ['spot', 'chain', 'darkpuff', 'eyes', 'mistring', 'voidglow', 'blackfire', 'blackburst', 'ash'],
+  gorm: ['dust', 'rockring', 'gpillar', 'gravel', 'grit', 'crumble'],
+  vaelkhar: ['hookchain', 'darkpuff', 'eyes', 'mistring', 'voidglow', 'blackfire', 'blackburst', 'ash'],
 };
 export const isEpic = (id: string): boolean => EPIC_IDS.includes(id);
 /** A ground decal a new call lays on the tiles (laid by `render/groundSheet.ts`): its first `hot` frames cool, the rest fade. */
@@ -91,9 +99,11 @@ export type GroundDecal = StageSheet & { hot: number };
 export const FERN: GroundDecal = { sheet: 'epic-fern', fw: 88, fh: 48, n: 8, cols: 8, ms: 0, foot: 24, hold: 3, hot: 3 };
 /** Vaelkhar's scorched black rings, violet embers glowing in them (`epic_parts.py` `darkring`). */
 export const DARK_RING: GroundDecal = { sheet: 'epic-darkring', fw: 88, fh: 48, n: 8, cols: 8, ms: 0, foot: 24, hold: 2, hot: 3 };
+/** EIDOLON-EPIC 3: the starlit tear in the world under each of Vaelkhar's foes (`epic_parts.py` `tear`; its frames by `tearFrame`). */
+export const TEAR: GroundDecal = { sheet: 'epic-tear', fw: 112, fh: 64, n: 16, cols: 16, ms: 0, foot: 32, hold: 6, hot: 4 };
 /** The ground decal each new call lays: Askel's burnt ground and coals for the fire and the light (the ground round the column's foot
  *  smoulders), Nivra's sheets of ice, Voltara's fern burns, Gorm's broken ground. */
-export const EPIC_GROUND: Readonly<Record<string, GroundDecal>> = { askel: STAGED.askel.scorch, aurelan: STAGED.askel.scorch, nivra: STAGED.nivra.scorch, voltara: FERN, gorm: STAGED.gorm.scorch, vaelkhar: DARK_RING };
+export const EPIC_GROUND: Readonly<Record<string, GroundDecal>> = { askel: STAGED.askel.scorch, aurelan: STAGED.askel.scorch, nivra: STAGED.nivra.scorch, voltara: FERN, gorm: STAGED.gorm.scorch, vaelkhar: TEAR };
 
 /** One Eidolon's show, ms from the moment its painting has gone (`EXIT`). `hits` are when the sim's hits land (one tick let through
  *  for each); `build` when the attack gathers (the wind-up's last stage), `after` when the aftermath begins, `ms` its whole length. */
@@ -106,159 +116,183 @@ export interface EpicTimes {
   stop: number;
 }
 
-/** Askel, the Cinderhound: the beats (ms after the painting has gone). */
+/** Askel, the Cinderhound: the beats (ms from the horn's end; EIDOLON-EPIC 3: no painted pass before them, and about twice the old
+ *  show's length, every beat given room). */
 export const ASKEL = {
-  /** He sprints across the screen from the far side to where he will blast from, a trail of fire left behind him. */
+  /** He sprints across the screen from the far side to where he will blast from, a trail of fire left behind him: his one crossing. */
   SPRINT: 0,
-  SKID: 950,
+  SKID: 1700,
   /** Skids, turns to face the foes. */
-  TURN: 1050,
+  TURN: 1850,
   /** Rears up, the fire gathering in his throat. */
-  REAR: 1400,
-  /** Drops onto his forepaws and the torrent pours out, reaching across the foes. */
-  BLAST: 2150,
-  REACH_MS: 260,
-  /** The torrent stops; he turns and runs off the way he came on. */
-  STOP: 3250,
-  AWAY: 3450,
-  GONE: 4150,
+  REAR: 2500,
+  /** Drops onto his forepaws and the torrent pours out of his jaws, reaching across the foes. */
+  BLAST: 3800,
+  REACH_MS: 420,
+  /** The torrent stops. */
+  STOP: 6100,
+  /** He throws his head back and howls, embers rising from his throat. */
+  HOWL: 6350,
+  HOWL_END: 8350,
+  /** He turns and runs off the way he came on. */
+  AWAY: 8500,
+  GONE: 9700,
   /** The scorched cone smoulders on until the fight runs again. */
-  END: 4900,
+  END: 10600,
 };
 
-/** Aurelan, the Lion of Dawn: the beats (ms after the painting has gone). */
+/** Aurelan, the Lion of Dawn: the beats (ms from the horn's end; EIDOLON-EPIC 3: twice the old show, the owner's "2 times the length":
+ *  the walk, the leap, the landing, the emblem's charge and the slam each given more time, the column falling and spreading slowly). */
 export const AURELAN = {
   /** He walks in calmly from one side. */
   WALK: 0,
   /** Crouches and leaps over the field, landing on the far side (dust). */
-  LEAP: 900,
-  LIFT: 1050,
-  LAND: 1600,
+  LEAP: 1900,
+  LIFT: 2250,
+  LAND: 3300,
   /** Turns to face the foes. */
-  TURN: 1750,
-  /** The sun on his brow lights. */
-  EMBLEM: 2050,
-  /** Rears and slams his forefeet down. */
-  REAR: 2700,
-  SLAM: 3050,
-  /** The column comes down on the foes' middle and swells; its wave races out; the hit lands as it does. */
-  COLUMN: 3000,
-  WAVE: 3250,
-  HIT: 3400,
-  /** The field goes to blinding white and comes back, the lion gone, the ground round the column's foot smouldering. */
-  WHITE: 3800,
-  FULL: 4300,
-  BACK: 4500,
-  CLEAR: 5300,
-  END: 5800,
+  TURN: 3800,
+  /** The sun on his brow lights, and burns brighter. */
+  EMBLEM: 4400,
+  /** Rears and slams his forefeet down (the slam strip's blow, frame 14 of 24, on `SLAM`). */
+  REAR: 5800,
+  SLAM: 6440,
+  /** The column comes down on the foes' middle, slowly, and swells; its wave races out; the hit lands as it does. */
+  COLUMN: 6400,
+  WAVE: 7300,
+  HIT: 7450,
+  /** The column burns on; the field goes to blinding white and comes back, the lion gone, the ground round the column's foot smouldering. */
+  WHITE: 8600,
+  FULL: 9300,
+  BACK: 9700,
+  CLEAR: 11100,
+  END: 11800,
 };
 
-/** Nivra, the Rime Wyrm: the beats (ms after the painting has gone). */
+/** Nivra, the Rime Wyrm: the beats (ms from the horn's end; EIDOLON-EPIC 3: about twice the old show, the ring's walls standing and
+ *  glinting a while before she leaps, a held breath with her gone before the dive). */
 export const NIVRA = {
   /** She slithers in from the side. */
   SLITHER: 0,
-  /** Turns abruptly, coils, and slaps the ground in the foes' middle with her tail. */
-  TURN: 1100,
-  COIL: 1300,
-  SLAP: 1850,
-  /** The first hit, as the ice wave runs out; the ring's jagged walls rise behind it. */
-  HIT1: 1900,
-  WALLS: 2150,
+  /** Turns abruptly, coils, and slaps the ground in the foes' middle with her tail (the slap strip's blow, frame 14 of 24, on `SLAP`). */
+  TURN: 2000,
+  COIL: 2400,
+  SLAP: 3450,
+  /** The first hit, as the ice wave runs out and the ground inside the ring freezes over; the ring's jagged walls rise behind it. */
+  HIT1: 3500,
+  WALLS: 3900,
   /** She leaps up off the top of the screen... */
-  LEAP: 2700,
-  GONE: 3150,
-  /** ...and dives straight down through the ring and the ground: the shatter, the second hit. */
-  DIVE: 3500,
-  HIT2: 3750,
-  END: 5400,
+  LEAP: 5600,
+  GONE: 6400,
+  /** ...and dives straight down through the ring and the ground: the splash and the shatter, the second hit. */
+  DIVE: 7200,
+  HIT2: 7650,
+  END: 10400,
 };
 
-/** Voltara, the Copper Goddess: the beats (ms after the painting has gone). */
+/** Voltara, the Copper Goddess: the beats (ms from the horn's end; EIDOLON-EPIC 3: about twice the old show: the pylons fall from the sky
+ *  one by one, the cage crackles a long while, the lift strip's bolt (frames 11 to 16) and drive (20) on `BOLT` and `DRIVE`). */
 export const VOLTARA = {
   /** She strides in with a clockwork step and plants her copper staff. */
   STRIDE: 0,
-  PLANT: 1000,
-  PLANTED: 1200,
-  /** Four pylons hammer into the ground round the foes, one at a time. */
-  PYLON: 1350,
-  PYLON_GAP: 260,
-  /** Arcs jump pylon to pylon until the foes stand in a cage; the field darkens, static motes rise. */
-  ARCS: 2450,
-  ARC_GAP: 120,
-  /** She lifts her staff; the bolt falls into it; she drives it down: the cage discharges, the hit. */
-  LIFT: 2900,
-  BOLT: 3300,
-  DRIVE: 3450,
-  HIT: 3550,
+  PLANT: 2000,
+  PLANTED: 2300,
+  /** Four pylons drop out of the sky round the foes, one at a time, and hammer into their tiles (`PYLON_DROP` each). */
+  PYLON: 2700,
+  PYLON_GAP: 520,
+  /** Arcs jump pylon to pylon until the foes stand in a cage; the field darkens, static motes rise, arcs crawl over the foes. */
+  ARCS: 5000,
+  ARC_GAP: 150,
+  /** She lifts her staff; the bolt falls into it, branching; she drives it down: the cage discharges, the hit. */
+  LIFT: 6000,
+  BOLT: 6750,
+  DRIVE: 7030,
+  HIT: 7210,
   /** The pylons smoke, fern burns on the ground, sparks crawl and die; she winds her key and walks off. */
-  KEY: 4200,
-  WALK: 4900,
-  GONE: 5700,
-  END: 5900,
+  KEY: 8800,
+  WALK: 10000,
+  GONE: 11400,
+  END: 11800,
 };
+/** How long a pylon takes to fall from the sky to its tile (ms). */
+export const PYLON_DROP = 420;
 
-/** Gorm, the Quarry Titan: the beats (ms after the painting has gone). */
+/** Gorm, the Quarry Titan: the beats (ms from the horn's end; EIDOLON-EPIC 3: about twice the old show: stones burst up in a ring and
+ *  fly together into the heap his build strip rises from; the step strip's footfalls (frames 9 and 21) on `STEP1` and `STEP2`, the slam
+ *  strip's blow (frame 16) on `SLAM`). */
 export const GORM = {
-  /** The ground trembles and a mound rises, building itself into the titan. */
+  /** The ground trembles; a ring of stones bursts up out of it, hangs, and flies together into a heap (`rockring`). */
   MOUND: 0,
-  RISE: 500,
-  BUILT: 1500,
+  ROCKS: 250,
+  /** The heap builds itself into the titan (the build strip from its heap). */
+  RISE: 1900,
+  BUILT: 3575,
   /** Two heavy steps towards the foes. */
-  STEP1: 1750,
-  STEP2: 2250,
-  /** Raises his hammer and slams: the fault cracks out from the blow through the foes; pillars burst up along it one after another. */
-  RAISE: 2450,
-  SLAM: 3000,
-  PILLAR_GAP: 110,
-  HIT: 3080,
-  /** He crumbles into rubble; the pillars sink. */
-  CRUMBLE: 4300,
-  END: 5900,
+  STEP1: 4100,
+  STEP2: 4800,
+  /** Raises his hammer and holds it; slams: the fault cracks out from the blow through the foes; pillars burst up along it one after another. */
+  RAISE: 5300,
+  SLAM: 6300,
+  PILLAR_GAP: 150,
+  HIT: 6400,
+  /** The dust hangs; he crumbles into rubble; the pillars sink. */
+  CRUMBLE: 8900,
+  END: 11300,
 };
+/** How long his crumbling takes (ms). */
+export const CRUMBLE_MS = 1200;
 
-/** Vaelkhar, the Dragon King: the Shadow Hunt (ms after the painting has gone). */
+/** Vaelkhar, the Dragon King: the Shadow Hunt (ms from the horn's end; EIDOLON-EPIC 3, the owner's new staging). */
 export const VAELKHAR = {
-  /** The light goes: the field drops to deep violet night, each foe in a cold spotlight; a low hum, a slow heartbeat. */
+  /** The camera pulls out over the whole field and the screen goes black, but for his targets, lit and brightened. */
   DARK: 0,
   NIGHT: 900,
-  /** The chains: each foe's shadow smokes and a chain rises from it, foe after foe, pinning it with a snap; a held moment. */
-  CHAINS: 1000,
-  CHAINS_MS: 1300,
-  /** The king behind the dark: his eyes open high behind the foes, his head slides out of the black; the roar. */
-  EYES: 2500,
-  HEAD: 2900,
-  ROAR: 3500,
-  /** The hunt: he draws breath, the chains go taut; one torrent of black fire; each foe bursts, nearest first; the hit. */
-  BREATH: 4000,
-  TORRENT: 4600,
-  HIT: 4700,
+  /** His eyes open in the shadow beyond the far edge, behind everyone; his head rises out of it; the roar. */
+  EYES: 1300,
+  HEAD: 1800,
+  ROAR: 3000,
+  /** Hooked chains, about three a foe, shot out of the dark in three batches; each latches on to an arm, the body or the legs, then goes
+   *  taut and locks the foe where it stands. */
+  CHAINS: 3700,
+  CHAIN_BATCH: 450,
+  CHAIN_SHOT: 260,
+  /** He draws breath and the chains glow; he breathes, and the chains erupt in black flame (each foe bursting, nearest first). */
+  BREATH: 5500,
+  TORRENT: 6200,
   BURST_GAP: 70,
-  /** The dark lets go: the chains crumble to ash, his head sinks back, the eyes closing last; the sun returns. */
-  LETGO: 5200,
-  SINK: 5300,
-  CLOSE: 6000,
-  SUN: 5600,
-  DAY: 7000,
-  END: 7500,
+  /** Fire and darkness explode; the chains drag the foes down into the dark: a starlit tear opens under each (the first hit). */
+  EXPLODE: 6900,
+  HIT: 6950,
+  DRAG_MS: 700,
+  /** The dragon fades, colour comes back, and the tears seal over the fallen... */
+  SINK: 7700,
+  CLOSE: 8300,
+  SUN: 7900,
+  DAY: 9100,
+  SEAL: 8300,
+  /** ...and the foes that lived are spat back out of theirs, crashing down for more (the second hit, on them alone). */
+  SPIT: 8900,
+  HIT2: 9400,
+  END: 10600,
 };
 
 const TIMES: Readonly<Record<string, EpicTimes>> = {
-  askel: { build: ASKEL.REAR, hits: [ASKEL.BLAST + ASKEL.REACH_MS], after: ASKEL.AWAY, ms: ASKEL.END, stop: 140 },
+  askel: { build: ASKEL.REAR, hits: [ASKEL.BLAST + ASKEL.REACH_MS], after: ASKEL.HOWL_END, ms: ASKEL.END, stop: 140 },
   aurelan: { build: AURELAN.EMBLEM, hits: [AURELAN.HIT], after: AURELAN.WHITE, ms: AURELAN.END, stop: 120 },
   nivra: { build: NIVRA.COIL, hits: [NIVRA.HIT1, NIVRA.HIT2], after: NIVRA.HIT2 + 300, ms: NIVRA.END, stop: 150 },
   voltara: { build: VOLTARA.ARCS, hits: [VOLTARA.HIT], after: VOLTARA.KEY, ms: VOLTARA.END, stop: 130 },
   gorm: { build: GORM.RAISE, hits: [GORM.HIT], after: GORM.CRUMBLE, ms: GORM.END, stop: 160 },
-  vaelkhar: { build: VAELKHAR.BREATH, hits: [VAELKHAR.HIT], after: VAELKHAR.LETGO, ms: VAELKHAR.END, stop: 150 },
+  vaelkhar: { build: VAELKHAR.BREATH, hits: [VAELKHAR.HIT, VAELKHAR.HIT2], after: VAELKHAR.SINK, ms: VAELKHAR.END, stop: 150 },
 };
 export const epicTimes = (id: string): EpicTimes | undefined => TIMES[id];
 
 /** The short call (Auto on, or the setting off after the first): the same beats, quicker, with no horn and no letterbox. */
 export const EPIC_SHORT = 0.6;
-/** The full call's pass: as the first cut's (`FULL`: the horn, then the painting across the screen). The short one's as `SHORT`'s. */
-const PASS_FULL = { PASS: 380, EXIT: 1720 };
-const PASS_SHORT = { PASS: 0, EXIT: 850 };
-/** The Dragon King's own show is the longest: his painting crosses quicker, so his whole call fits ten seconds (the director's call). */
-const PASS_OF: Readonly<Record<string, { PASS: number; EXIT: number }>> = { vaelkhar: { PASS: 300, EXIT: 1300 } };
+/** EIDOLON-EPIC 3: no painted pass (the owner's call): the horn sounds, and the call opens straight on its creature. The pass's stretch is
+ *  empty (`PASS` = `EXIT`), so its painting never shows; the short call has no horn either. */
+const PASS_FULL = { PASS: 420, EXIT: 420 };
+const PASS_SHORT = { PASS: 0, EXIT: 0 };
+const PASS_OF: Readonly<Record<string, { PASS: number; EXIT: number }>> = {};
 
 /** A new call's beats as the call's moment times (`eidolonRules.ts`), so the camera, the skip, the freeze and FREEZE-FIX's deadlines
  *  work on it as on any call: the sprite comes on as the painting goes, the build-up is the gathering, the strike its first hit, the
@@ -330,6 +364,9 @@ export function askelGeo(apex: P, aim: P, W: number, H: number): AskelGeo {
   return { from: { x: left ? W + off : -off, y: stand.y }, stand, aim, away: { x: left ? -off : W + off, y: stand.y }, size };
 }
 
+/** How far (degrees) Askel's head goes back as he howls: his held pose tipped about his feet until the howl strip lands. */
+export const HOWL_TIP = 13;
+
 /** Askel's pose at `t` ms into his show (`k`: the short call's pace). His painting faces left, so `face` 1 is drawn mirrored. */
 export function askelPose(g: AskelGeo, t0: number, k = 1): Pose | null {
   const t = t0 / k;
@@ -364,10 +401,15 @@ export function askelPose(g: AskelGeo, t0: number, k = 1): Pose | null {
     const r = up * (1 - down);
     return { ...base, rot: -24 * r + 10 * down, lift: g.size * 0.12 * r, heat: seg(t, A.REAR + 100, A.BLAST) };
   }
-  if (t < A.AWAY) {
+  if (t < A.HOWL) {
     // (the torrent: braced, leaning in, shuddering with it; easing back as it stops)
-    const hold = 1 - seg(t, A.STOP, A.AWAY);
+    const hold = 1 - seg(t, A.STOP, A.HOWL);
     return { ...base, rot: 10 * hold, heat: hold, shake: 2.2 * hold * (Math.sin(t * 0.09) + Math.sin(t * 0.23) * 0.5) };
+  }
+  if (t < A.AWAY) {
+    // (the howl: his head thrown back, a tremble in him as it carries; settling as it ends)
+    const k2 = easeOut(seg(t, A.HOWL, A.HOWL + 350)) * (1 - easeInOut(seg(t, A.HOWL_END - 250, A.AWAY)));
+    return { ...base, rot: -HOWL_TIP * k2, lift: g.size * 0.03 * k2, heat: k2, shake: 1.1 * k2 * Math.sin(t * 0.11) };
   }
   // (he turns and runs off the way he came on)
   const tk = seg(t, A.AWAY, A.AWAY + 220);
@@ -381,9 +423,9 @@ export function askelPose(g: AskelGeo, t0: number, k = 1): Pose | null {
 export function askelJet(t0: number, k = 1): { reach: number; alpha: number } | null {
   const t = t0 / k;
   const A = ASKEL;
-  if (t < A.BLAST - 40 || t >= A.AWAY + 120) return null;
+  if (t < A.BLAST - 40 || t >= A.HOWL) return null;
   const reach = easeOut(seg(t, A.BLAST - 40, A.BLAST + A.REACH_MS));
-  const alpha = 1 - seg(t, A.STOP, A.AWAY + 120);
+  const alpha = 1 - seg(t, A.STOP, A.HOWL);
   return { reach, alpha };
 }
 
@@ -513,6 +555,15 @@ export function whiteOut(t0: number, k = 1, reduced = false): number {
 
 /* ------------------------------------------------------------------ Nivra */
 
+/** EIDOLON-EPIC 3: the tiles inside Nivra's ring (every tile of the board within `R` of its middle, square, as the sim's ring), each with
+ *  how far out it lies (so the frost spreads outward with the wave). */
+export function ringTiles(board: { w: number; d: number; tiles: readonly unknown[] }, cu: number, cv: number, R: number): { u: number; v: number; d: number }[] {
+  const out: { u: number; v: number; d: number }[] = [];
+  for (let v = Math.max(0, cv - R); v <= Math.min(board.d - 1, cv + R); v++)
+    for (let u = Math.max(0, cu - R); u <= Math.min(board.w - 1, cu + R); u++) out.push({ u, v, d: Math.max(Math.abs(u - cu), Math.abs(v - cv)) });
+  return out.sort((a, b) => a.d - b.d);
+}
+
 /** Nivra's places: where she slithers in from, where she slaps from, the slap's point (the foes' middle), where she dives from. */
 export interface NivraGeo {
   from: P;
@@ -588,7 +639,7 @@ export function voltaraPose(g: NivraGeo, t0: number, k = 1): Pose | null {
     return Math.min(n, i + easeInOut(f)) / n;
   };
   if (t < V.PLANT) {
-    const w = clockwork(t, 3);
+    const w = clockwork(t, 6);
     const ph = (t % 330) / 330;
     return { ...base, x: lerp(g.from.x, g.stand.x, w), face: inDir, lift: ph < 0.6 ? Math.sin((ph / 0.6) * Math.PI) * g.size * 0.025 : 0, rot: ph < 0.6 ? 2 : 0 };
   }
@@ -611,12 +662,45 @@ export function voltaraPose(g: NivraGeo, t0: number, k = 1): Pose | null {
   // (she turns and walks off the way she came, clockwork)
   const tk = seg(t, V.WALK, V.WALK + 200);
   const back: 1 | -1 = (-inDir) as 1 | -1;
-  const w = t < V.WALK + 200 ? 0 : clockwork(t - V.WALK - 200, 2);
+  const w = t < V.WALK + 200 ? 0 : clockwork(t - V.WALK - 200, 4);
   return { ...base, x: lerp(g.stand.x, g.from.x, w), face: tk < 0.5 ? toFoes : back, squash: Math.max(0.08, Math.abs(Math.cos(tk * Math.PI))) };
 }
 
 /** Where her staff's head is (page px): held up over her as she lifts it, the bolt's mark. */
 export const staffHead = (g: NivraGeo, p: Pose): P => ({ x: p.x + p.face * g.size * 0.22, y: p.y - p.lift - g.size * 1.02 });
+
+/** EIDOLON-EPIC 3: every pair of the cage's four pylons (its sides and both diagonals), each with when it can first crackle: once both of
+ *  its pylons are down (`landed[i]`, ms). */
+export function pylonPairs(landed: readonly number[]): { a: number; b: number; from: number }[] {
+  const out: { a: number; b: number; from: number }[] = [];
+  for (let a = 0; a < landed.length; a++) for (let b = a + 1; b < landed.length; b++) out.push({ a, b, from: Math.max(landed[a], landed[b]) + 120 });
+  return out.sort((x, y) => x.from - y.from);
+}
+/** Small arcs crawl over the caged foes: each foe to its nearest neighbour, each pair once, at most `max`. */
+export function foeArcs(pts: readonly P[], max: number): [number, number][] {
+  const out: [number, number][] = [];
+  const key = (a: number, b: number) => (a < b ? `${a},${b}` : `${b},${a}`);
+  const seen = new Set<string>();
+  for (let i = 0; i < pts.length && out.length < max; i++) {
+    let best = -1;
+    let bd = Infinity;
+    for (let j = 0; j < pts.length; j++) {
+      if (j === i) continue;
+      const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+      if (d < bd) [bd, best] = [d, j];
+    }
+    if (best < 0 || seen.has(key(i, best))) continue;
+    seen.add(key(i, best));
+    out.push([i, best]);
+  }
+  return out;
+}
+/** A crackling arc's light at `t` (ms): it flickers, out a beat in every few, never in step with the others (`seed`). */
+export const crackle = (t: number, seed: number): number => {
+  const beat = Math.floor((t + seed * 37) / 70);
+  const h = ((beat * 2654435761 + seed * 97) >>> 0) % 7;
+  return h === 0 ? 0 : h < 3 ? 0.55 : 1;
+};
 
 /** How dark the field goes as the cage charges (0 to 1 of a shade), and lets go with the discharge. */
 export function charge(t0: number, k = 1): number {
@@ -636,7 +720,7 @@ export interface GormGeo {
   size: number;
 }
 
-export function gormGeo(from: P, toward: P, W: number, H: number): GormGeo {
+export function gormGeo(from: P, toward: P, W: number, H: number, formAt?: P | null): GormGeo {
   const size = Math.round(figureSize(W, H) * 1.15);
   const dx = toward.x - from.x;
   const dy = toward.y - from.y;
@@ -644,21 +728,46 @@ export function gormGeo(from: P, toward: P, W: number, H: number): GormGeo {
   // (he rises a little behind where he will stand, and closes the gap in two steps; kept inside the screen)
   const back = Math.min(W * 0.12, d * 0.4);
   const clampX = (x: number) => clamp(x, size * 0.45, W - size * 0.45);
-  const mound = { x: clampX(from.x - (dx / d) * back), y: clamp(from.y - (dy / d) * back, H * 0.25, H * 0.72) };
+  // (EIDOLON-EPIC 3: where he forms, when an empty patch was found for him: `gormSpot`)
+  const mound = formAt ? { x: clampX(formAt.x), y: clamp(formAt.y, H * 0.25, H * 0.72) } : { x: clampX(from.x - (dx / d) * back), y: clamp(from.y - (dy / d) * back, H * 0.25, H * 0.72) };
   const stand = { x: clampX(from.x), y: clamp(from.y, H * 0.25, H * 0.72) };
   return { mound, step1: { x: (mound.x + stand.x) / 2, y: (mound.y + stand.y) / 2 }, stand, size };
+}
+
+/** EIDOLON-EPIC 3: the patch of tiles Gorm forms on: his footprint (`GORM_FOOT`: the tile and those round it) free of every living hero
+ *  and foe and on the board, within `GORM_REACH` of the tile he will stand on to strike, nearest the foes (then nearest that tile); null when
+ *  there is none (he forms where he did before). */
+export const GORM_FOOT = 1;
+export const GORM_REACH = 4;
+export function gormSpot(board: { w: number; d: number }, units: readonly { u: number; v: number; alive: boolean; side: string }[], from: { u: number; v: number }): { u: number; v: number } | null {
+  const live = units.filter((x) => x.alive);
+  const foes = live.filter((x) => x.side === 'foe');
+  const cheb = (a: { u: number; v: number }, b: { u: number; v: number }) => Math.max(Math.abs(a.u - b.u), Math.abs(a.v - b.v));
+  const fu = Math.round(from.u);
+  const fv = Math.round(from.v);
+  let best: { u: number; v: number; foe: number; near: number } | null = null;
+  for (let v = GORM_FOOT; v < board.d - GORM_FOOT; v++)
+    for (let u = GORM_FOOT; u < board.w - GORM_FOOT; u++) {
+      const here = { u, v };
+      if (cheb(here, { u: fu, v: fv }) > GORM_REACH) continue;
+      if (live.some((x) => cheb(x, here) <= GORM_FOOT)) continue;
+      const foe = foes.length ? Math.min(...foes.map((f) => Math.hypot(f.u - u, f.v - v))) : 0;
+      const near = Math.hypot(u - fu, v - fv);
+      if (!best || foe < best.foe - 1e-9 || (Math.abs(foe - best.foe) < 1e-9 && near < best.near)) best = { u, v, foe, near };
+    }
+  return best && { u: best.u, v: best.v };
 }
 
 /** Gorm's pose (his painting faces right). `face` turns him to the foes. */
 export function gormPose(g: GormGeo, faceFoes: 1 | -1, t0: number, k = 1): Pose | null {
   const t = t0 / k;
   const G = GORM;
-  if (t < G.RISE || t >= G.CRUMBLE + 700) return null;
+  if (t < G.RISE || t >= G.CRUMBLE + CRUMBLE_MS) return null;
   const base: Pose = { x: g.stand.x, y: g.stand.y, face: faceFoes, squash: 1, rot: 0, lift: 0, alpha: 1, heat: 0, shake: 0 };
   if (t < G.BUILT) {
-    // (rising out of the mound: drawn up from under the ground as the stones grind into place)
+    // (the heap the stones flew into building itself up into him where he stands: no longer drawn up from under the ground)
     const r = easeOut(seg(t, G.RISE, G.BUILT));
-    return { ...base, x: g.mound.x, y: g.mound.y, lift: -g.size * 0.85 * (1 - r), alpha: Math.min(1, r * 3), shake: 1.5 * (1 - r) * Math.sin(t * 0.6) };
+    return { ...base, x: g.mound.x, y: g.mound.y, alpha: Math.min(1, seg(t, G.RISE, G.RISE + 200)), shake: 1.2 * (1 - r) * Math.sin(t * 0.6) };
   }
   if (t < G.RAISE) {
     // (two heavy steps: a lurch, the foot planted with a shudder)
@@ -677,7 +786,7 @@ export function gormPose(g: GormGeo, faceFoes: 1 | -1, t0: number, k = 1): Pose 
     return { ...base, rot: -10 * up * (1 - down) + 9 * down * (1 - seg(t, G.SLAM + 300, G.CRUMBLE)), lift: g.size * 0.03 * up * (1 - down), heat: up, shake: t >= G.SLAM && t < G.SLAM + 200 ? 3 * Math.sin(t * 0.5) : 0 };
   }
   // (he crumbles: sinking into his own rubble)
-  const c = easeIn(seg(t, G.CRUMBLE, G.CRUMBLE + 700));
+  const c = easeIn(seg(t, G.CRUMBLE, G.CRUMBLE + CRUMBLE_MS));
   return { ...base, lift: -g.size * 0.5 * c, squash: 1 + 0.15 * c, alpha: 1 - c };
 }
 
@@ -698,7 +807,49 @@ export function nightOf(t0: number, k = 1): number {
 }
 
 /** When the chain rises on the `i`th of `n` foes (nearest him first), and when its snap lands. */
-export const chainAt = (i: number, n: number): number => VAELKHAR.CHAINS + Math.round((i * VAELKHAR.CHAINS_MS * 0.85) / Math.max(1, n));
+export const chainAt = (i: number, n: number): number => VAELKHAR.CHAINS + Math.min(2, Math.floor((i * 3) / Math.max(1, n))) * VAELKHAR.CHAIN_BATCH;
+/** EIDOLON-EPIC 3: the hooked chains on a foe `h` px tall standing at `foot`: where each comes out of the dark (on the ground round it,
+ *  `reach` px off) and the part of the foe it latches on to (an arm, the body, the legs), and when it is shot (`at`, after its batch's
+ *  start). Three a foe, two on the saver. */
+export interface HookChain {
+  from: P;
+  to: P;
+  at: number;
+}
+export function hookChains(foot: P, h: number, reach: number, batchAt: number, n = 3): HookChain[] {
+  const out: HookChain[] = [];
+  const parts: P[] = [{ x: foot.x - h * 0.16, y: foot.y - h * 0.55 }, { x: foot.x + h * 0.04, y: foot.y - h * 0.38 }, { x: foot.x + h * 0.12, y: foot.y - h * 0.1 }];
+  const from: P[] = [{ x: foot.x - reach, y: foot.y + reach * 0.18 }, { x: foot.x + reach * 0.95, y: foot.y + reach * 0.32 }, { x: foot.x + reach * 0.35, y: foot.y + reach * 0.55 }];
+  for (let i = 0; i < n; i++) out.push({ from: from[i], to: parts[i], at: batchAt + i * 70 });
+  return out;
+}
+/** How far a chain has reached (0 to 1) and how taut it is (0 to 1), `ms` after it was shot. */
+export function chainReach(ms: number, k = 1): { reach: number; taut: number } {
+  const t = ms / k;
+  return { reach: easeOut(seg(t, 0, VAELKHAR.CHAIN_SHOT)), taut: seg(t, VAELKHAR.CHAIN_SHOT + 80, VAELKHAR.CHAIN_SHOT + 330) };
+}
+/** A tear's frame (`epic-tear`: 0 to 3 tearing open, 4 to 11 twinkling, 12 to 15 sealing) at `t`: opening at `open`, sealing at `seal`;
+ *  -1 before and after. */
+export function tearFrame(t: number, open: number, seal: number, k = 1): number {
+  if (t < open) return -1;
+  const o = (t - open) / k;
+  if (o < 280) return Math.min(3, Math.floor(o / 70));
+  if (t < seal) return 4 + (Math.floor((o - 280) / 110) % 8);
+  const s = (t - seal) / k;
+  return s < 480 ? 12 + Math.min(3, Math.floor(s / 120)) : -1;
+}
+/** How far a foe is dragged down into its tear (px, below 0) and thrown back out (above 0) at `t`: sinking from `HIT`, held under, and,
+ *  for one left standing, spat up at `SPIT` to crash down at `HIT2`. */
+export function dragOf(t0: number, k: number, h: number, survives: boolean): number {
+  const t = t0 / k;
+  const V = VAELKHAR;
+  const down = -h * 0.35 * easeIn(seg(t, V.HIT, V.HIT + V.DRAG_MS));
+  if (!survives || t < V.SPIT) return t < V.SPIT || !survives ? down : 0;
+  if (t >= V.HIT2) return 0;
+  // (out of the tear in an arc: up high and down hard)
+  const u = seg(t, V.SPIT, V.HIT2);
+  return lerp(down, 0, u) + Math.sin(Math.PI * u) * h * 1.1;
+}
 
 /** His head: where it hangs (page px: its middle, behind and above the foes), its width, and how far it has come out of the dark (0 to
  *  1) and sunk back, with the roar's jolt. */
@@ -706,14 +857,42 @@ export interface HeadGeo {
   at: P;
   w: number;
 }
-export function headGeo(mid: P, W: number, H: number): HeadGeo {
-  const w = Math.round(Math.min(W * 0.95, H * 0.5));
-  return { at: { x: mid.x * 0.5 + W * 0.25, y: clamp(mid.y - H * 0.2, w * 0.3, H * 0.5) }, w };
+export function headGeo(mid: P, W: number, H: number, top?: number, view: Frame = { zoom: 1, tx: 0, ty: 0 }): HeadGeo {
+  const w = Math.round(Math.min(W * 0.95, H * 0.5) / view.zoom);
+  if (top === undefined) return { at: { x: mid.x * 0.5 + W * 0.25, y: clamp(mid.y - H * 0.2, w * 0.3, H * 0.5) }, w };
+  // (EIDOLON-EPIC 3: behind the field, beyond its far edge: his head wholly above `top`, the highest of his targets (page px, unframed),
+  //  so he never covers one, and below the screen's top as `view` frames it; smaller if the room above them is short)
+  const y0 = -view.ty / view.zoom;
+  const cx = (W / 2 - view.tx) / view.zoom;
+  const room = Math.max((H * 0.12) / view.zoom, top - y0);
+  const fit = Math.round(Math.min(w, room / (HEAD_SHARE * 1.08)));
+  const hh = fit * HEAD_SHARE;
+  return { at: { x: cx + (mid.x - cx) * 0.3, y: top - hh / 2 }, w: fit };
 }
+/** A camera's frame of the board's picture: a page point p is seen at p * zoom + (tx, ty). */
+export interface Frame {
+  zoom: number;
+  tx: number;
+  ty: number;
+}
+/** EIDOLON-EPIC 3: Vaelkhar's frame: pulled out over the whole battlefield (`pts`: every fighter's feet, page px), at most the whole picture,
+ *  its far edge brought down to nearly half way down the screen so his head has the room behind it. The picture's own edge may
+ *  come into view: it is under his dark. */
+export function vaelkharFrame(pts: readonly P[], W: number, H: number): Frame {
+  if (!pts.length) return { zoom: 1, tx: 0, ty: 0 };
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const top = H * 0.46, bottom = H * 0.82;
+  const zoom = clamp(Math.min(1, (W * 0.9) / Math.max(1, x1 - x0 + W * 0.15), (bottom - top) / Math.max(1, y1 - y0)), 0.6, 1);
+  return { zoom, tx: W / 2 - ((x0 + x1) / 2) * zoom, ty: top - y0 * zoom };
+}
+/** How tall his head is drawn, a share of its width: his painted strips' square frames (the painting's crop, `HEAD_CROP`, is shorter). */
+export const HEAD_SHARE = 1.05;
 export function headOut(t0: number, k = 1): number {
   const t = t0 / k;
   const V = VAELKHAR;
-  return easeOut(seg(t, V.HEAD, V.HEAD + 1000)) * (1 - easeIn(seg(t, V.SINK, V.SINK + 900)));
+  return easeOut(seg(t, V.HEAD, V.HEAD + 1000)) * (1 - easeIn(seg(t, V.SINK, V.SINK + 1100)));
 }
 /** His eyes' opening (0 shut to 1 open): open before his head shows, shut last as it sinks. */
 export function eyesOpen(t0: number, k = 1): number {
@@ -743,7 +922,9 @@ export interface Segment {
   from: number;
   to: number;
   strip: MotionStrip;
-  mode: 'once' | 'loop';
+  /** `hold`: one frame held throughout (`frame`, else the last): a stand-in pose until a strip lands. */
+  mode: 'once' | 'loop' | 'hold';
+  frame?: number;
   fps?: number;
   face: 'travel' | 'foes' | 'none';
   /** The pose's own lift is left off (a strip that rises or sinks in its own frame). */
@@ -752,6 +933,8 @@ export interface Segment {
   anchor?: 'start' | 'end';
 }
 
+/** Aurelan's slam strip's length: its blow (frame 14 of 24) falls on `AURELAN.SLAM`. */
+export const SLAM_MS = 1100;
 const A_ = { sprint: strip('askel', 'sprint', 24), turn: strip('askel', 'turn', 18), rear: strip('askel', 'rear', 24), blast: strip('askel', 'blast', 24), off: strip('askel', 'run-off', 18) };
 const L_ = { walk: strip('aurelan', 'walk', 24), leap: strip('aurelan', 'leap', 24), land: strip('aurelan', 'land', 18), turn: strip('aurelan', 'turn', 18), emblem: strip('aurelan', 'emblem', 18), slam: strip('aurelan', 'slam', 24) };
 const N_ = { slither: strip('nivra', 'slither', 24), turn: strip('nivra', 'turn', 18), slap: strip('nivra', 'tail-slap', 24), up: strip('nivra', 'leap-up', 18, 192, 384), dive: strip('nivra', 'dive', 18, 192, 384) };
@@ -767,47 +950,77 @@ export const MOTIONS: Readonly<Record<string, readonly Segment[]>> = {
     { from: ASKEL.SPRINT, to: ASKEL.SKID, strip: A_.sprint, mode: 'loop', fps: 40, face: 'travel' },
     { from: ASKEL.SKID, to: ASKEL.REAR, strip: A_.turn, mode: 'once', face: 'foes' },
     { from: ASKEL.REAR, to: ASKEL.BLAST, strip: A_.rear, mode: 'once', face: 'foes', ground: true },
-    { from: ASKEL.BLAST, to: ASKEL.AWAY, strip: A_.blast, mode: 'loop', fps: 24, face: 'foes' },
-    { from: ASKEL.AWAY, to: ASKEL.AWAY + 450, strip: A_.off, mode: 'once', face: 'foes' },
-    { from: ASKEL.AWAY + 450, to: ASKEL.GONE, strip: A_.sprint, mode: 'loop', fps: 40, face: 'travel' },
+    { from: ASKEL.BLAST, to: ASKEL.HOWL, strip: A_.blast, mode: 'loop', fps: 24, face: 'foes' },
+    // (the howl: the end of his rear held until the owner's howl strip lands, `docs/notes/eidolon-epic-art-prompts.md` "askel-howl")
+    { from: ASKEL.HOWL, to: ASKEL.AWAY, strip: A_.rear, mode: 'hold', face: 'foes', ground: true },
+    { from: ASKEL.AWAY, to: ASKEL.AWAY + 600, strip: A_.off, mode: 'once', face: 'foes' },
+    { from: ASKEL.AWAY + 600, to: ASKEL.GONE, strip: A_.sprint, mode: 'loop', fps: 40, face: 'travel' },
   ],
   aurelan: [
     { from: AURELAN.WALK, to: AURELAN.LEAP, strip: L_.walk, mode: 'loop', fps: 22, face: 'travel' },
     { from: AURELAN.LEAP, to: AURELAN.LAND, strip: L_.leap, mode: 'once', face: 'travel' },
-    { from: AURELAN.LAND, to: AURELAN.LAND + 250, strip: L_.land, mode: 'once', face: 'travel', ground: true },
-    { from: AURELAN.LAND + 250, to: AURELAN.EMBLEM, strip: L_.turn, mode: 'once', face: 'foes', ground: true },
+    { from: AURELAN.LAND, to: AURELAN.TURN, strip: L_.land, mode: 'once', face: 'travel', ground: true },
+    { from: AURELAN.TURN, to: AURELAN.EMBLEM, strip: L_.turn, mode: 'once', face: 'foes', ground: true },
     { from: AURELAN.EMBLEM, to: AURELAN.REAR, strip: L_.emblem, mode: 'once', face: 'foes', ground: true },
-    { from: AURELAN.REAR, to: AURELAN.REAR + 600, strip: L_.slam, mode: 'once', face: 'foes', ground: true },
+    { from: AURELAN.REAR, to: AURELAN.REAR + SLAM_MS, strip: L_.slam, mode: 'once', face: 'foes', ground: true },
   ],
   nivra: [
     { from: NIVRA.SLITHER, to: NIVRA.TURN, strip: N_.slither, mode: 'loop', fps: 24, face: 'travel' },
     { from: NIVRA.TURN, to: NIVRA.COIL, strip: N_.turn, mode: 'once', face: 'foes', ground: true },
-    { from: NIVRA.COIL, to: NIVRA.COIL + 900, strip: N_.slap, mode: 'once', face: 'foes', ground: true },
+    { from: NIVRA.COIL, to: NIVRA.COIL + 1800, strip: N_.slap, mode: 'once', face: 'foes', ground: true },
     { from: NIVRA.LEAP, to: NIVRA.GONE, strip: N_.up, mode: 'once', face: 'foes', ground: true, anchor: 'start' },
     { from: NIVRA.DIVE, to: NIVRA.HIT2 + 60, strip: N_.dive, mode: 'once', face: 'foes', ground: true, anchor: 'end' },
   ],
   voltara: [
     { from: VOLTARA.STRIDE, to: VOLTARA.PLANT, strip: V_.stride, mode: 'loop', fps: 24, face: 'travel' },
-    { from: VOLTARA.PLANT, to: VOLTARA.PLANT + 450, strip: V_.plant, mode: 'once', face: 'foes', ground: true },
-    { from: VOLTARA.LIFT, to: VOLTARA.LIFT + 750, strip: V_.lift, mode: 'once', face: 'foes', ground: true },
+    { from: VOLTARA.PLANT, to: VOLTARA.PLANT + 700, strip: V_.plant, mode: 'once', face: 'foes', ground: true },
+    { from: VOLTARA.LIFT, to: VOLTARA.LIFT + 1400, strip: V_.lift, mode: 'once', face: 'foes', ground: true },
     { from: VOLTARA.KEY, to: VOLTARA.WALK, strip: V_.key, mode: 'once', face: 'foes', ground: true },
-    { from: VOLTARA.WALK, to: VOLTARA.WALK + 450, strip: V_.off, mode: 'once', face: 'foes', ground: true },
-    { from: VOLTARA.WALK + 450, to: VOLTARA.GONE, strip: V_.stride, mode: 'loop', fps: 24, face: 'travel' },
+    { from: VOLTARA.WALK, to: VOLTARA.WALK + 600, strip: V_.off, mode: 'once', face: 'foes', ground: true },
+    { from: VOLTARA.WALK + 600, to: VOLTARA.GONE, strip: V_.stride, mode: 'loop', fps: 24, face: 'travel' },
   ],
   gorm: [
-    { from: GORM.RISE, to: 1375, strip: G_.build, mode: 'once', face: 'foes', ground: true },
-    { from: 1375, to: 2375, strip: G_.step, mode: 'once', face: 'foes', ground: true },
-    { from: 2467, to: 3267, strip: G_.slam, mode: 'once', face: 'foes', ground: true },
-    { from: GORM.CRUMBLE, to: GORM.CRUMBLE + 700, strip: G_.crumble, mode: 'once', face: 'foes', ground: true },
+    { from: GORM.RISE, to: GORM.BUILT, strip: G_.build, mode: 'once', face: 'foes', ground: true },
+    // (the step strip over 1400 ms: its footfalls, frames 9 and 21, 525 and 1225 ms in)
+    { from: GORM.STEP1 - 525, to: GORM.STEP1 + 875, strip: G_.step, mode: 'once', face: 'foes', ground: true },
+    // (the slam strip over 1300 ms: its blow, frame 16, 867 ms in)
+    { from: GORM.SLAM - 867, to: GORM.SLAM + 433, strip: G_.slam, mode: 'once', face: 'foes', ground: true },
+    { from: GORM.CRUMBLE, to: GORM.CRUMBLE + CRUMBLE_MS, strip: G_.crumble, mode: 'once', face: 'foes', ground: true },
   ],
   vaelkhar: [
-    { from: VAELKHAR.EYES, to: VAELKHAR.EYES + 400, strip: K_.eyes, mode: 'once', face: 'none' },
+    { from: VAELKHAR.EYES, to: VAELKHAR.EYES + 500, strip: K_.eyes, mode: 'once', face: 'none' },
     { from: VAELKHAR.HEAD, to: VAELKHAR.ROAR, strip: K_.emerge, mode: 'once', face: 'none' },
-    { from: VAELKHAR.ROAR, to: VAELKHAR.BREATH, strip: K_.roar, mode: 'once', face: 'none' },
+    { from: VAELKHAR.ROAR, to: VAELKHAR.ROAR + 900, strip: K_.roar, mode: 'once', face: 'none' },
     { from: VAELKHAR.BREATH, to: VAELKHAR.TORRENT + 100, strip: K_.breath, mode: 'once', face: 'none' },
-    { from: VAELKHAR.SINK, to: VAELKHAR.SINK + 1200, strip: K_.sink, mode: 'once', face: 'none' },
+    { from: VAELKHAR.SINK, to: VAELKHAR.SINK + 1300, strip: K_.sink, mode: 'once', face: 'none' },
   ],
 };
+
+/** How a painted strip's frame is drawn for a creature drawn `size` tall: the painted creature fills about two thirds of its frame, and
+ *  its feet stand on the line the prompts set (56 px up a 256 px frame; Voltara's 32, Gorm's 20; Nivra's tall leap and dive from their
+ *  bottoms). */
+export function stripBox(id: string, s: MotionStrip, size: number): { w: number; h: number; ox: number; oy: number } {
+  const k = (size * 1.55) / s.fw;
+  const oy = s.fh > s.fw ? 0.94 : id === 'voltara' ? 0.875 : id === 'gorm' ? 0.92 : 0.78;
+  return { w: Math.round(s.fw * k), h: Math.round(s.fh * k), ox: 0.5, oy };
+}
+
+/** A point of a strip's frame (its own px) on the page, the strip drawn with its anchor at `at`, mirrored or not. */
+export function stripPoint(id: string, s: MotionStrip, size: number, pt: readonly [number, number], at: P, flip: boolean): P {
+  const b = stripBox(id, s, size);
+  const k = b.w / s.fw;
+  const dx = (pt[0] - s.fw * b.ox) * k;
+  return { x: at.x + (flip ? -dx : dx), y: at.y + (pt[1] - s.fh * b.oy) * k };
+}
+
+/** EIDOLON-EPIC 3: where Askel's jaws are in each frame of his blast strip (its own px, painted facing left), so the torrent leaves his
+ *  mouth frame by frame, mirrored with him (`tools/eidolon-epic/mouth.py` measures them off the strip). */
+export const ASKEL_MOUTH: readonly (readonly [number, number])[] = [[25, 51], [25, 51], [23, 52], [22, 53], [21, 53], [20, 55], [19, 56], [18, 58], [17, 59], [18, 59], [18, 58], [18, 58], [18, 58], [19, 58], [21, 57], [22, 55], [23, 55], [23, 55], [23, 54], [23, 54], [23, 54], [24, 53], [25, 52], [25, 52]];
+/** His jaws in the rear strip's last frame, the pose held for his howl until its strip lands (its own px). */
+export const HOWL_MOUTH: readonly [number, number] = [44, 92];
+export const ASKEL_REAR: MotionStrip = A_.rear;
+/** The blast strip (for `stripPoint`). */
+export const ASKEL_BLAST: MotionStrip = A_.blast;
 
 /** Every strip a creature's show draws (warmed with it). */
 export const motionStrips = (id: string): MotionStrip[] => [...new Map((MOTIONS[id] ?? []).map((s) => [s.strip.name, s.strip])).values()];
@@ -824,6 +1037,7 @@ export function motionAt(id: string, t0: number, k = 1): { seg: Segment; frame: 
     last = seg;
     if (t < seg.to) {
       const n = seg.strip.n;
+      if (seg.mode === 'hold') return { seg, frame: seg.frame ?? n - 1 };
       const frame = seg.mode === 'loop' ? Math.floor(((t - seg.from) * (seg.fps ?? 24)) / 1000) % n : Math.min(n - 1, Math.floor(((t - seg.from) / (seg.to - seg.from)) * n));
       return { seg, frame };
     }
@@ -831,5 +1045,6 @@ export function motionAt(id: string, t0: number, k = 1): { seg: Segment; frame: 
   if (!last) return null;
   // (held on its last frame; the Dragon King's breath holds its last nine looping, the head trembling with the force)
   if (last.strip === K_.breath) return { seg: last, frame: 15 + (Math.floor((t - last.to) / 60) % 9) };
+  if (last.mode === 'hold') return { seg: last, frame: last.frame ?? last.strip.n - 1 };
   return { seg: last, frame: last.mode === 'loop' ? Math.floor(((t - last.from) * (last.fps ?? 24)) / 1000) % last.strip.n : last.strip.n - 1 };
 }

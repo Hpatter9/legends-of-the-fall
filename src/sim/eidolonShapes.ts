@@ -52,6 +52,10 @@ export const SHAPE = {
   QUAKE: 0.75,
   /** Vaelkhar: how long the chains hold a foe left standing. */
   HOLD_MS: 1500,
+  /** EIDOLON-EPIC 3: Vaelkhar's chains drag every foe down into the dark (`DRAG` of the strike); those that live through it are spat back
+   *  out and take `SPIT` more as they crash to the ground: a second hit, on survivors only. */
+  DRAG: 0.78,
+  SPIT: 0.25,
 };
 
 /** Where the page aims a shaped strike from (EIDOLON-EPIC): Askel's cone's apex (board tiles, kept to two places) and its direction
@@ -266,7 +270,7 @@ export function strikeShape(b: Battle, id: string, aim?: EidolonAim): StrikeShap
     case 'vaelkhar': {
       // (he looms behind the foes, so his fire reaches the farthest rows first: nearest him)
       const behind = { u: mid.u, v: -3 };
-      return { id, mid, holds: foes.map((f) => ({ id: f.id, ms: SHAPE.HOLD_MS })), order: byDist(behind), hits: [all(() => 1)] };
+      return { id, mid, holds: foes.map((f) => ({ id: f.id, ms: SHAPE.HOLD_MS })), order: byDist(behind), hits: [all(() => SHAPE.DRAG), all(() => SHAPE.SPIT)] };
     }
     default:
       return { id, mid, holds: [], order: foes.map((f) => f.id), hits: [all(() => 1)] };

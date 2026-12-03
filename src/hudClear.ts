@@ -34,7 +34,8 @@ export function fightToastTop(): number | undefined {
 /** FIRST-FIVE (the release audit's finding 6): the heads of the pages a toast may show over, and what is in them: a title and its Back
  *  button. A toast's lane starts under the lowest of these showing in the top half of the screen (the War Council's title and Back, the
  *  deploy's Formation plate, a sub-page's header), so a toast never covers a title or a way out. */
-export const PAGE_HEADS = ['#top', '#tacticBtn', '#twistBanner', '#hmTop', '#party > header', '#hmSub > header', '#gacha > header', '#settings > header', '.qlHead', '.ecnGHead'];
+// (WAR-TABLE-TOAST: the war table's own head, "The War Room · Armies", which a toast covered on the Armies page)
+export const PAGE_HEADS = ['#top', '#tacticBtn', '#twistBanner', '#hmTop', '#party > header', '#hmSub > header', '#gacha > header', '#settings > header', '.qlHead', '.ecnGHead', '.wtHead'];
 
 /** Where a toast may start, in CSS px from the top: under every page head showing in the top half, and (in a fight) under the fight's own
  *  top parts too. 0 when nothing is there. */

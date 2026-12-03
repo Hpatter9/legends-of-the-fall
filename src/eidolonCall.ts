@@ -68,7 +68,7 @@ import { GroundSheet, groundDecal, groundFrames, loadGroundSheet, type GroundTil
 import { BLOW, BLOW_FEEL, cracksFrame, DETONATIONS, SMOKE_SPOTS, pillarAt, pillarMs, riseIn, risePass, scorchFrame, sigilEnd, sigilFrame, sigilSpot, stageBudget, STAGED, wavePlan, WAVE_MS, type StagedLook, type StageTile, type WaveTile } from './eidolonStage';
 import { play, duck } from './render/sound';
 import { EpicRun, warmFigure } from './eidolonEpic';
-import { EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints } from './eidolonEpicRules';
+import { EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints, vaelkharFrame } from './eidolonEpicRules';
 import { foeMiddle, keptAim, strikeShape, type EidolonAim } from './sim/eidolonShapes';
 import { settings, saverOn } from './settings';
 
@@ -1797,6 +1797,8 @@ export class EidolonCall {
     // travelling there as it comes on and holding until the fight runs again)
     if (p.epic && shot !== 'horn' && shot !== 'pass' && shot !== 'resume') {
       if (this.reduced) return;
+      // (EIDOLON-EPIC 3: as Vaelkhar's dark lifts, the camera eases back to the fight's own view, so the picture's edge never shows in the day)
+      if (p.e.id === 'vaelkhar' && shot === 'after') return this.applyFrame({ zoom: 1, tx: 0, ty: 0 }, ms ?? 1300);
       const travel = !p.strikeFrame;
       p.strikeFrame ??= this.epicFrame(p);
       return this.applyFrame(p.strikeFrame, ms ?? (travel ? 700 : 300), !travel);
@@ -1813,6 +1815,8 @@ export class EidolonCall {
    *  Askel's apex), with room over them for the creature and the effects, in the middle of the room the player sees. */
   private epicFrame(p: Playing): { zoom: number; tx: number; ty: number } {
     const b = this.b;
+    // (EIDOLON-EPIC 3: Vaelkhar pulls out over the whole battlefield, heroes and foes, its far edge brought down for his head behind it)
+    if (p.e.id === 'vaelkhar' && b) return vaelkharFrame(b.units.filter((u) => u.alive).map((u) => this.pageOf(u.u, u.v)).filter((x): x is { x: number; y: number } => !!x), innerWidth, innerHeight);
     const pts = (b?.units.filter((u) => u.side === 'foe' && u.alive) ?? []).map((u) => this.pageOf(u.u, u.v)).filter((x): x is { x: number; y: number } => !!x);
     const shape = b ? strikeShape(b, p.e.id, this.aim) : null;
     const apex = shape?.apex && this.pageOf(shape.apex.u, shape.apex.v);

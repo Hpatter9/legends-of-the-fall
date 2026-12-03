@@ -435,3 +435,150 @@ They are filmed on the fight's own clock, not a screen recording: `node tools/ei
 frames); `sh tools/eidolon-epic/clip.sh <frames> <id> <out.mp4>` makes the MP4 (31.25 frames a second taken to 30).
 
 The black fire (EIDOLON-EPIC 2) changes Vaelkhar's call, so his clip was filmed again from this branch; the other five are unchanged.
+
+## EIDOLON-EPIC 3: the owner's notes on the clips
+
+The owner watched the six clips and sent changes for all six (through the director). For all of them: no painted pass before the
+creature, about twice the show's length with the time spent on beats that read, the fight held through it, the same power, the worst frame
+held, no more pieces on the page.
+
+- **No painted pass.** `epicMoment` gives the pass an empty stretch (`PASS` = `EXIT`, 420 ms after the horn; 0 in the short call), so the
+  painting never crosses the screen and the creature comes on straight after the horn. The name card, which stamped in over the pass,
+  stamps in as the creature comes on and shows the whole name for about two seconds (`.ecLayer.epic[data-stage='sprite']`).
+- **The fight waits for the whole show.** It did already: the page holds the fight while a call plays (`EidolonCall.holds`) and lets one
+  tick through for each of the strike's hits, so nothing in the sim (the riders' timers, foes walking or striking, the lives' revive timers)
+  runs while the show does. The test plays each call through the page's loop at its own length and at 2.2 times it, then 120 ordinary ticks,
+  and checks the two fights come out the same tick for tick and the call let through one tick a hit
+  (`test/eidolon-epic.test.ts`, "a longer call does not change the fight").
+
+### Askel (batch 1)
+
+- **One crossing.** The pass is gone, so his sprint with the trail of fire is the one time he crosses the screen.
+- **The flamethrower leaves his jaws.** His jaws are measured in each of the blast strip's 24 frames (`tools/eidolon-epic/mouth.py`, the
+  tip of his upper jaw and the fire in his throat; smoothed over the loop) into `ASKEL_MOUTH`; the torrent is drawn from the frame's
+  jaws each frame (`stripPoint`, mirrored with him), still turned on the foes' middle. It used to start from a fixed point in his chest.
+- **The howl.** After the torrent stops he throws his head back and howls for two seconds, embers rising from his throat (`ASKEL.HOWL`
+  to `HOWL_END`, the `wolfHowl` cue). It needs a painted strip: the prompt is `askel-howl` in `eidolon-epic-art-prompts.md` ("New strips"),
+  on `art/eidolon-epic-2`, with a row in `docs/art-needed.md`. Until it lands the game holds his rear strip's last frame tipped back 13°
+  about his feet (`HOWL_TIP`, a `hold` segment) with a new Blender plume of embers and little flames at his jaws (`epic_parts.py` `plume`,
+  23 KB with its glow).
+- **Twice as long.** The show is 10.6 s where it was 4.9 s (with the 1.7 s pass, the call was 6.6 s; now 11 s): a longer run (1.7 s), the
+  turn (0.65 s), the rear (1.3 s, the fire gathering), the torrent (2.3 s), the howl (2 s), the run off (1.2 s). The strike's framing holds
+  through the howl (its aftermath begins at `HOWL_END`), and the cone's smoke stays off his feet and is thinner, so it does not bury him.
+- **Power:** `power.mjs --seeds 6 --aimed --burn --only askel`: the strike 0.98, the burn 0.96 (unchanged: the sim is not touched).
+- **The worst frame** (`measure.mjs --picks askel`, 4 times throttled, 393 x 852, a run each, 0.683 and this build taken in turn): 0.683
+  433, 517, 500, 433 ms; this build 433, 550, 467, 517, 500, 450. Mean frame 85 to 103 ms against 109 to 119, p95 133 to 167 against 183
+  to 200; the page's pieces at their most 28 in both. The long frames are the software renderer reading back the board's picture
+  (`GLES2::ReadPixels` in a commit, 300 ms and more), wherever in the call they fall; a call twice as long meets more of them.
+
+### Aurelan (batch 2)
+
+- **No painted intro**, and **twice as long** (the show 11.8 s where it was 5.8 s): the walk 1.9 s, the leap 1.4 s, the landing and turn
+  1.1 s, the emblem's charge 1.4 s, the slam over 1.1 s (the slam strip's blow, frame 14, on `SLAM`: `SLAM_MS`). The column comes down and
+  spreads at half the old pace (its sheet played over 2.2 s), its wave a little slower, and burns on for a second after the hit before the
+  white-out.
+
+### Nivra (batch 2)
+
+- **No painted intro**, and **about twice as long** (10.4 s where it was 5.4 s): the slither 2 s, the coil and slap over 1.8 s, the
+  ring's walls standing and glinting 1.7 s before she leaps, a held breath with her gone (0.8 s) before the dive.
+- **Better ice.** The walls, their shattering and the dive's eruption are rendered in a new ice (`epic_parts.py` `shiny_ice`): deep clear
+  blue where a face looks at the camera, a bright cold rim where it turns away, sharp highlights from a sky of bright bands mirrored in
+  its facets (a reflective, metallic finish), faint veins, and a glint: a band of white light sweeping up and across the spires while they
+  stand (the walls' looping frames, so it sweeps again and again).
+- **A bigger splash** as she dives through the ring: `icesplash`, a crown of spray and glinting shards thrown up and out, a column of spray up
+  the middle, frost mist rolling out wide and low, laid over the eruption.
+- **The whole ring freezes.** Every tile inside the ring's reach (`ringTiles`, the sim's square ring) gets the ice decal, laid from the middle
+  out as the wave crosses it, and it melts off well after. Looks only: the board's own ice terrain is not laid, so the field is unchanged.
+
+### Voltara (batch 3)
+
+- **No painted intro**, and **about twice as long** (11.8 s where it was 5.9 s): a longer clockwork stride, the four pylons half a second
+  apart, the cage crackling a second and more, the lift strip over 1.4 s (its bolt and drive on `BOLT` and `DRIVE`).
+- **The pylons land.** Each falls from above the screen's top into its tile (`PYLON_DROP`, 420 ms, quickening), then plays its own frames from
+  the hammering on; a ring of dust and a burst of sparks where it strikes, and a clank.
+- **Far more shock.** Arcs crackle between every pair of pylons (`pylonPairs`: the four sides steady, the two diagonals flickering) from the
+  moment both are down to the discharge; small arcs jump foe to foe in the cage (`foeArcs`, each foe to its nearest, six at most) and from
+  foes down to the ground (four), each flickering out a beat in every few (`crackle`, out of step with the others); sparks crawl on every
+  caged foe (six); and the bolt branches, two forks striking the farthest pylons. The arcs are the same clean Blender arc, stretched and
+  turned; the small ones half or a third as thick.
+
+### Gorm (batch 3)
+
+- **No painted intro**, and **about twice as long** (11.3 s where it was 5.9 s): the gathering 1.9 s, the build 1.7 s, the steps over 1.4 s, the
+  hammer held a second before the slam, the dust hanging 2.5 s before he crumbles.
+- **He gathers from stones, not out of the ground.** A new Blender piece (`rockring`): a ring of twelve stones bursts up out of the earth with
+  dust, hangs, and flies in to pile into a heap at the middle, where his build strip (which assembles him from a heap of stones, frames 0 to
+  11) takes over. He is no longer drawn up from under the ground. The build strip shows the gathering's second half well, so no new painted
+  strip was needed (a `gorm-gather` strip could still replace the Blender stones, if the owner wants one).
+- **On an empty patch.** He forms where no hero or foe stands under his footprint (`gormSpot`: the tile and those round it free of the living,
+  on the board, within four tiles of the tile he strikes from, nearest the foes, then nearest that tile); with no such patch, where he did
+  before. Tested.
+- **More dust and debris.** At the slam: a ring of dust round the blow, gravel flung high, grit falling for two seconds. At every pillar: dust
+  bursting round it, gravel and grit.
+
+### Vaelkhar (batch 4), a new staging
+
+1. **The dark.** The camera pulls out over the whole battlefield (`vaelkharFrame`: every fighter in view, the far edge brought down nearly
+   half way so there is room behind it) and the screen goes black, but for his targets: a soft hole round each (on its own canvas over the
+   whole screen, `.ecDark`, its holes placed by the board's frame as it glides, repainted only when it moves) and a soft violet light over
+   each. No spotlights.
+2. **His head** rises out of the shadow beyond the far edge, behind everyone, wholly above the highest target (`headGeo` with the frame),
+   so it covers none; the same head and painted strips as before.
+3. **Hooked chains.** Three a foe (two on the saver), shot out of the dark round it in three batches, each latching on to an arm, the body
+   or the legs (`hookChains`), then taut (`chainReach`). A new Blender chain (`hookchain`: shadow iron with a barbed hook, a glint running
+   down it, then glowing violet), stretched from the dark to the foe.
+4. **The breath.** The chains glow as he draws breath; he breathes the black torrent, and each foe's middle chain erupts in black flame as
+   the torrent reaches it, each foe bursting.
+5. **The drag.** Fire and darkness explode; the chains drag the foes down (`dragOf`, looks only: their figures sink) and a tear opens under
+   each: a rip in the world looking into starlit space (`tear`, a ground decal under every fighter: tearing open, its stars twinkling,
+   sealing; `tearFrame`).
+6. **The day.** The dragon fades, the colour comes back as the camera eases back to the fight's view, and the tears seal over the fallen.
+7. **The spit.** Those left standing are spat back out of their tears and crash down for more: **a second hit, on survivors only** (the
+   sim's: `SHAPE.DRAG` 0.78 of the strike at the drag, `SHAPE.SPIT` 0.25 more on the tick the page lets through as they land; the sim's
+   second hit already skips the fallen). It rides in the order as any shaped strike's later hits do, so the log replays it (tested); the
+   chains' hold comes after it, then the rider. An ordinary foe is no longer felled by the drag alone (0.78 of it): it falls to the spit.
+8. **Pieces.** The chains are canvas pieces, as every strip of the call is; the page holds no more elements than before (the dark is one
+   canvas, in place of the old violet sheet).
+
+### Power, EIDOLON-EPIC 3 (`node tools/eidolon-epic/power.mjs --seeds 6 --aimed --burn`)
+
+| Eidolon | took (ratio) | felled old → new | boss old → new |
+| --- | --- | --- | --- |
+| Askel | 0.98 | 86.6% → 83.8% | 53.4% → 51.3% |
+| Nivra | 1.00 | 86.6% → 83.9% | 53.4% → 56.1% |
+| Aurelan | 1.01 | 86.6% → 73.1% | 53.4% → 58.0% |
+| Voltara | 0.98 | 86.6% → 84.5% | 53.4% → 51.7% |
+| Gorm | 1.00 | 86.6% → 79.7% | 53.4% → 57.2% |
+| Vaelkhar | 1.01 | 86.6% → 86.6% | 53.4% → 55.0% |
+
+Askel's burn 0.96. Only Vaelkhar's strike changed in the sim (the drag and the spit, 0.78 and 0.25, tuned to keep him at 1.01: with the
+spit at 0.45 he took 1.07).
+
+### Performance, EIDOLON-EPIC 3 (`measure.mjs --picks <id>`, 4 times throttled, 393 x 852; 0.683 and this build in turn, a run each)
+
+| Eidolon | worst, 0.683 (ms) | worst, this build (ms) | mean frame, 0.683 → this | p95, 0.683 → this |
+| --- | --- | --- | --- | --- |
+| Askel | 433, 517, 500, 433 | 433, 550, 467, 517, 500, 450 | 109–119 → 85–103 | 183–200 → 133–167 |
+| Aurelan | 400, 933 | 500, 517, 450 | 105–125 → 90–93 | 183–200 → 150–183 |
+| Nivra | 567, 500 | 550, 450 (and 517 in a run that met a Blender render) | 110–113 → 103–107 | 183–217 → 183 |
+| Voltara | 517, 483 | 500, 517, 583 | 101–107 → 78–87 | 183 → 133 |
+| Gorm | 467, 433 | 433, 417, 433 | 87–103 → 81–83 | 167 → 150–167 |
+| Vaelkhar | 500, 583 | 400, 483, 483 | 96–104 → 84–87 | 167 → 150 |
+
+The page's pieces at their most are the same as 0.683's for every call (28 to 30): the new effects are all pieces on the call's canvases
+and the ground; Vaelkhar's dark is one canvas in place of the old violet sheet. Every call's mean and p95 frame are better; the worst
+single frame is the software renderer reading back the board's picture in a commit (`GLES2::ReadPixels`, 300 ms and more) wherever it falls,
+and varies by 100 ms and more from run to run (0.683's Aurelan once 933). Gorm and Vaelkhar are under today's in every run; Askel, Aurelan,
+Nivra and Voltara are within that spread (a call twice as long meets more of those frames).
+
+### Checked (EIDOLON-EPIC 3)
+
+- `npm run typecheck`, `npm run web`, the full `npm test` (3667: one test of Vaelkhar's Heart's drain was updated for the spit's extra tick,
+  as `eidolons.test.ts`'s rider test was).
+- Every call filmed at 393 x 852, 360 x 780 and 412 x 915 (`docs/samples/eidolon-epic/epic3-<id>-<size>.webp`), no page errors or missing
+  files. The owner's clips are on `claude/eidolon-clips` only (`docs/samples/eidolon-epic/clips/epic-3/<id>.mp4`, 393 x 852 at two device
+  pixels, H.264 at 30 frames a second, 12 to 14 s each, crf 28 to stay under 4 MB).
+- New files, all under `src/art/eidolons/fx/` and so in the service worker's list: `epic-plume` (and its glow), `epic-icesplash`,
+  `epic-rockring`, `epic-hookchain`, `epic-tear`; `epic-icewall`, `epic-iceshatter` and `epic-iceburst` rendered again in the new ice
+  (about 240 KB in all).
