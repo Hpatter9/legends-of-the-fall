@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.686.0',
+    date: '2026-12-03',
+    title: 'Living runes and the kings\' own spells',
+    notes: ['Your runes float above the panel, not in the bench: they bob, turn slowly and flicker with flame in their colour, dripping as they go.', 'A dropped rune now stays over the tile where its foe fell as you move the board. Worn runes circle a hero evenly spaced.', 'Every king casts their own way: fireballs lobbed, ice dropped, lightning called down, vines and soul swarms, each with the ruler\'s own sigil and touch.'],
+  },
+  {
     version: '0.685.0',
     date: '2026-12-03',
     title: 'The Eidolons made epic',
