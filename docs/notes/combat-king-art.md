@@ -26,7 +26,7 @@ with magical aura." The disc took the place of the dais.
     softly, not in a square.
 
   They are written as WebP at a 192 px cell and quality 70, to `src/art/king-field/<ruler>-<sheet>.webp`.
-  [beats-iron_stag.png](../samples/combat-king-art/beats-iron_stag.png) and [beats-frost_witch.png](../samples/combat-king-art/beats-frost_witch.png)
+  [beats-iron_stag.webp](../samples/combat-king-art/beats-iron_stag.webp) and [beats-frost_witch.webp](../samples/combat-king-art/beats-frost_witch.webp)
   are every frame of every beat on the ruler's disc, as the field draws them (`tools/combat-king/beats.py`).
 - **The beats** (`render/kingField.ts`, rules `kingRigRules.ts`):
   - the idle by the king's facing (towards the middle of the foes);
@@ -70,7 +70,7 @@ with magical aura." The disc took the place of the dais.
   - **The files:** `src/art/fx/king-disc/<ruler>.webp` (144 px cells) and `trails.webp`. The build copies them to `ui/king-disc/` and
     lists them for the service worker.
 - **Blue, not tinted.** The look round showed a version with the glass tinted to each ruler's colour
-  ([look-blue-or-tint.png](../samples/combat-king-art/look-blue-or-tint.png)). Blue was kept, as the owner asked: it reads as one magic,
+  ([look-blue-or-tint.webp](../samples/combat-king-art/look-blue-or-tint.webp)). Blue was kept, as the owner asked: it reads as one magic,
   and the ruler's own colour is already in its rim, ornaments and what it sheds. Tinted, the rose and the frost wash out.
 - **On the field** (`render/kingField.ts`, rules `kingDiscRules.ts`):
   - **Hover:** it hovers 16 world px over the ground at the dais's old spot, with a slow 3 px bob and a soft shadow on the ground that
@@ -149,5 +149,5 @@ long-task counts are the same with the king on or off.
   - the whole party raised plays the rise;
   - the lost party plays the kneel under the card.
 
-  Its photographs are `king-<ruler>-<beat>-<size>.png`.
+  Its photographs are `king-<ruler>-<beat>-<size>` (made as PNG, kept as WebP).
 - The photographs are in [docs/samples/combat-king-art/](../samples/combat-king-art/).
