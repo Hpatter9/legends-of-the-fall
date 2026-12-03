@@ -21,17 +21,20 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **The six Eidolons' painted motions** (EIDOLON-EPIC) | 30 strips (12 to 24 frames each) | [eidolon-epic](notes/eidolon-epic-art-prompts.md) | `art/eidolon-epic` | Askel, Aurelan, Nivra, Voltara, Gorm and Vaelkhar performing their new calls in battle (runs, turns, leaps, slams, the Dragon King's head out of the dark); until they land, each Eidolon's painting stands in, moved and posed by code |
-| 2 | **The last 24 alternate attack in-betweens** (ATTACK-INBETWEENS) | 12 sheets (front and rear rows each) | [hero-attack-inbetweens, "Pending alternate attacks"](notes/hero-attack-inbetweens-art-prompts.md#pending-alternate-attacks) | `art/hero-attack-inbetweens` | Drawn wind-up and follow-through poses for the alternate attacks of Plague Doctor, Astrologer, Inquisitor, Seraph, Corsair Surgeon, Harpooner, Sea Reaver, Vael, Astrax, Ilyra, Orrun and Nyxara: every other hero's are drawn (the image service ran out before these); until then these play the shared lean between poses |
-| 3 | **The Strigoi's and the Blood Gargoyle's rear wings** | 2 sets of cels | [vampire-rear-wings](notes/vampire-rear-wings-art-prompts.md) | `art/vampire-rear-wings` | Their wings seen from behind (idle, walk, attack) redrawn so they have one build; today the rear views' wings do not match from cel to cel |
+| 1 | **The kings on the field: fuller sheets** (COMBAT-KING-ART) | 60 sheets (6 a ruler; the three starting rulers first) | [combat-king, "Fuller sheets"](notes/combat-king-art-prompts.md#fuller-sheets-the-second-request-livelier-kings) | `art/king-fuller` | The owner's "more frames so they seem more alive and not so stiff": a 16-frame idle front and back, a 12-frame cast, a 10-frame kneel, a 12-frame revive and a 10-frame rise for each ruler, dropping in by name over the first sheets (which the game times with eases and holds until then) |
+| 2 | **The Strigoi's rear idle and first walk steps, and Orrun's rear alternate** (ART-WIRE-FINAL) | 7 cels and 1 two-cel strip | [vampire-rear-wings, "Strigoi: the seven cels facing away"](notes/vampire-rear-wings-art-prompts.md#strigoi-the-seven-cels-facing-away); [hero-attack-inbetweens, "Orrun's rear alternate, drawn again"](notes/hero-attack-inbetweens-art-prompts.md#orruns-rear-alternate-drawn-again) | `art/vampire-rear-wings-2`, `art/hero-attack-inbetweens-2` | The Strigoi's idle 1–4 and walk 1–3 seen from behind, facing away, in the new cape-wing build with his gold greaves (until they land, his whole rear sheet keeps its old art: a walk mixing the two builds read worse); and Orrun's rear alternate in-betweens with the stag's head facing away, in its keys' framing (until then that row plays the shared lean) |
 
 Nothing else is waiting on a painting. The kings' floating discs are made in Blender (the owner's call), not painted.
 
 ## Done (kept for reference, nothing to paint)
 
-**Landed on 3 December, being wired in now:** the war table's 17 pieces (PR #766, WAR-TABLE), the King First quest kings' five faces
+**Landed on 3 December, being wired in now:** the King First quest kings' five faces
 and the three groups' crests (PR #767, wired: the faces on the quest cards, the stories and the Quest complete card, the crests on the group pick;
-`tools/king-first/faces_crests.py`), and the king on the field's 80 sheets for ten rulers (PR #768, COMBAT-KING). The keep map
+`tools/king-first/faces_crests.py`), and the king on the field's 80 sheets for ten rulers (PR #768, COMBAT-KING; wired by COMBAT-KING-ART: cut and lined up by
+`tools/combat-king/cut-art.py`, each ruler on its own magic disc rendered in Blender, `docs/notes/combat-king-art.md`). The keep map
 needs no fallback painting: its Blender castle stands.
+
+**Landed and wired in (ART-WIRE-FINAL):** the last 24 alternate attack in-betweens (PR #770, ATTACK-INBETWEENS: 23 strips packed; Orrun's rear alternate left out, as its first cel turns the stag's head side-on, so that row keeps the shared lean) and the Blood Gargoyle's rear wings (PR #771, every cel). The Strigoi's rear sheet keeps its old art until seven cels are redrawn facing away (priority 2 above). See `docs/notes/attack-animation-review.md`, "Final alternates and rear wings".
 
 ### Merge flair: fire and dark flame (MERGE-FLAIR): landed and wired in
 
@@ -71,7 +74,7 @@ KING-FIRST 7), and the 45 awakened heroes repainted at twice the size (HERO-HIRE
 `docs/notes/hero-hires.md`). The castle remake and
 the royal hall, cosmetics, crown terraces, the art sweep's coin, arrows, small icons, chests and tomes (ART-SWEEP A to G, wired in:
 `notes/art-sweep.md`), expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release
-audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's king's banner (PL1, PR #734). The castle remake and
+audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's king's banner (PL1, PR #734), the war table (WAR-TABLE, PR #766: wired in by WAR-TABLE-ART). The castle remake and
 the Bloodtusk weathering prompts are retired (the castle tab becomes the Keep map; the Assault was withdrawn).
 - **Cutscene paintings** (CINE-PAINTED 1 to 55, [cine-painted](notes/cine-painted-art-prompts.md), the owner's PR #725): the 16 lands,
   the 28 foes, the 10 rulers and the Last Keep's title panel, wired by CINE-WIRE (`src/art/cine/`, `src/render/paintedArt.ts`); every

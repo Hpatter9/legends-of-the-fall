@@ -27,6 +27,24 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.681.0',
+    date: '2026-12-03',
+    title: 'Kings on magic discs',
+    notes: ['Your king now floats on a glowing magic disc behind the battle line, styled and coloured to the ruler, and glides with the party between waves.', 'Every ruler is painted on the field: facing the foes, casting, raising the fallen with a thread of light, and kneeling in defeat.', 'The kings breathe, sway and cast with livelier timing. The app is about 26 MB smaller.'],
+  },
+  {
+    version: '0.680.0',
+    date: '2026-12-03',
+    title: 'The painted war table',
+    notes: ['The war table is painted: a parchment campaign map on an oak table, each army a carved miniature on its plinth, a brass ? for armies not yet met.', 'Beaten armies are marked with a crossed-out wax seal, and your keep stands on its painted plinth at the heart of the map.'],
+  },
+  {
+    version: '0.679.0',
+    date: '2026-12-03',
+    title: 'Smoother second attacks',
+    notes: ['Twelve more heroes\' second attacks now have drawn wind-up and follow-through poses: almost every alternate attack in the game is drawn by hand.', 'The Blood Gargoyle\'s wings seen from behind are redrawn to match its front.'],
+  },
+  {
     version: '0.678.0',
     date: '2026-12-03',
     title: 'Painted kings and crests',
