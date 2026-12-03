@@ -69,3 +69,12 @@ War Council goes home on the Battle tab, as it did before WAR-TABLE; the page's 
 Back, a locked tier, the phone's Back, Continue with a run going, Restart, Auto-fight), by the hit-test at the screen's middle and by
 whether an army page is left anywhere; run against the build before the fix it fails on the first step, as the owner saw it (the army
 page on top, the War Council behind). Shots `docs/samples/war-table/flow-*`.
+
+## WAR-TABLE-BACK: the War Council's Back returns to the war table
+
+The owner: Back from the War Council should reopen the war table, centred where it was, not go to the home screen's Battle tab. The War
+Council takes a Back of its own for one visit (`Party.open`'s `back`); the army's start (`onArmy` in `main.ts`) gives it one that opens
+the home screen and the war table on the camp just looked at (`openArmies(undefined, { centre: id })`: the table's camera opens on that
+camp, `TableHooks.centre`, and its page is not opened). The phone's Back on the War Council taps its Back (`backRules.ts`), so it goes the
+same way. A War Council reached any other way (the camp's own, to change the party; the Muster; a quest) has no Back of its own and keeps
+the screen's: home. `node tools/war-table/flow.mjs` checks both at the three phones (shots `flow-back-table-*`, `flow-phone-back-table-*`).

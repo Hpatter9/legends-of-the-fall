@@ -1,8 +1,8 @@
 // WAR-TABLE-FIX: every way out of an army's page, at the three upright phones (393x852, 360x780, 412x915). The owner's bug (0.673.0):
 // Prepare Battle (or Continue) left the army's page up over the War Council, which opened behind it. This fails on that: after each way
 // out, no army page is left on the page and the screen that should be on top is (the hit-test at the screen's middle says so).
-//   Prepare Battle on each tier open -> the War Council on top, nothing of the army page left; its Back -> home, on the Battle tab (as
-//   before WAR-TABLE).
+//   Prepare Battle on each tier open -> the War Council on top, nothing of the army page left; its Back, or the phone's Back -> the war
+//   table, the camp just looked at in view (WAR-TABLE-BACK). The camp's own War Council keeps its old Back (home).
 //   A locked tier -> nothing leaves, the page stays.
 //   Continue (a run of this army going), Auto-fight, Restart from wave 1 -> the page closes before the next screen.
 //   The phone's Back (history back) and the page's own Back -> the page closes, the war table under it.
@@ -86,7 +86,7 @@ try {
     const overviewTab = () => page.locator('#armyPage [data-tab="overview"]').click();
     const r = { width, steps: {} };
 
-    // 1. Prepare Battle on each tier open: the War Council on top, no army page left; its Back: home, on the Battle tab
+    // 1. Prepare Battle on each tier open: the War Council on top, no army page left; its Back: the war table on that camp
     await openArmies();
     for (const tier of [0, 1]) {
       await openPage('orcs');
@@ -100,16 +100,33 @@ try {
       await shot(`fight-tier${tier}`);
       assert.ok(!s.armyPage, `tier ${tier}: the army page is gone once Prepare Battle is pressed (${JSON.stringify(s)})`);
       assert.ok(s.party && s.top === 'party', `tier ${tier}: the War Council is on top (${JSON.stringify(s)})`);
-      await page.locator('#ptBack').click();
-      await page.waitForTimeout(700);
+      // (WAR-TABLE-BACK, the owner's call: the War Council's Back (its own on Normal, the phone's on Hard) reopens the war table on the
+      //  camp just looked at: the Orc Warband, which is beaten, so not the camp the table opens on by itself (the next army's))
+      if (tier === 0) await page.locator('#ptBack').click();
+      else await page.evaluate(() => history.back());
+      await page.waitForTimeout(900);
       const back = await state();
+      back.camp = await page.evaluate(() => { const t = document.querySelector('.wtRoot')?.table; const at = t?.campOnScreen(0); return at ? { x: Math.round(at[0] - t.vw / 2), y: Math.round(at[1] - t.vh / 2), vw: t.vw, vh: t.vh } : null; });
       r.steps[`back-${tier}`] = back;
-      if (tier === 0) await shot('back-home');
-      // (as before WAR-TABLE: the War Council's Back is the home screen's, on the tab it was opened from; nothing of the army page)
-      back.tab = await page.evaluate(() => window.__game.home.tab);
-      assert.ok(!back.party && !back.armyPage && back.home && back.top === 'hmPages' && back.tab === 'battle', `tier ${tier}: Back from the War Council goes home to the Battle tab (${JSON.stringify(back)})`);
-      await openArmies();
+      await shot(tier === 0 ? 'back-table' : 'phone-back-table');
+      assert.ok(!back.party && !back.armyPage && back.home && back.table && back.top === 'table', `tier ${tier}: Back from the War Council reopens the war table (${JSON.stringify(back)})`);
+      assert.ok(back.camp && Math.abs(back.camp.x) < back.camp.vw * 0.3 && Math.abs(back.camp.y) < back.camp.vh * 0.3, `tier ${tier}: the camp looked at is in view, near the middle (${JSON.stringify(back.camp)})`);
     }
+
+    // 1b. A War Council reached another way (the camp's own, to change the party) keeps its old Back: home, not the war table
+    await page.evaluate(() => { const h = window.__game.home; h.closeSub?.(); h.show('battle'); });
+    await page.waitForTimeout(500);
+    // (the camp's own way to the party, as its hero stand opens it: the home screen's `go(onParty)`)
+    await page.evaluate(() => { const h = window.__game.home; h.go(h.hooks.onParty); });
+    await page.waitForTimeout(700);
+    r.steps.otherCouncil = await state();
+    assert.ok(r.steps.otherCouncil.party, `the camp's War Council opens (${JSON.stringify(r.steps.otherCouncil)})`);
+    await page.locator('#ptBack').click();
+    await page.waitForTimeout(700);
+    const other = await state();
+    r.steps.otherBack = other;
+    assert.ok(!other.party && other.home && !other.table && other.top === 'hmPages', `the camp's War Council goes back home, as before (${JSON.stringify(other)})`);
+    await openArmies();
 
     // 2. A locked tier: nothing leaves
     await openPage('orcs');

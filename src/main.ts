@@ -658,7 +658,11 @@ class Game {
           }
           this.startRun(next);
           if (auto) this.beginAuto({ army: id, tier }, auto);
-        }, { army: id, tier });
+        }, { army: id, tier }, () => {
+          // (WAR-TABLE-BACK: Back goes to the war table, the camp looked at in view, not the home screen's Battle tab)
+          this.home.open();
+          this.home.openArmies(undefined, { centre: id });
+        });
       },
       onParty: () =>
         this.party.open('edit', () => {
