@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.673.0',
+    date: '2026-12-02',
+    title: 'Heroes are earned',
+    notes: ['After your three starting heroes, every new hero is earned: summoned with stones or won at a tale\'s end.', 'Clearing the first two armies no longer hands you a hero. Heroes you were already given stay yours.'],
+  },
+  {
     version: '0.672.0',
     date: '2026-12-02',
     title: 'The war table',
