@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.681.0',
+    date: '2026-12-03',
+    title: 'Kings on magic discs',
+    notes: ['Your king now floats on a glowing magic disc behind the battle line, styled and coloured to the ruler, and glides with the party between waves.', 'Every ruler is painted on the field: facing the foes, casting, raising the fallen with a thread of light, and kneeling in defeat.', 'The kings breathe, sway and cast with livelier timing. The app is about 26 MB smaller.'],
+  },
+  {
     version: '0.680.0',
     date: '2026-12-03',
     title: 'The painted war table',
