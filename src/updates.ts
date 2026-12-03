@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.680.0',
+    date: '2026-12-03',
+    title: 'The painted war table',
+    notes: ['The war table is painted: a parchment campaign map on an oak table, each army a carved miniature on its plinth, a brass ? for armies not yet met.', 'Beaten armies are marked with a crossed-out wax seal, and your keep stands on its painted plinth at the heart of the map.'],
+  },
+  {
     version: '0.679.0',
     date: '2026-12-03',
     title: 'Smoother second attacks',

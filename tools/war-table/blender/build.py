@@ -9,10 +9,11 @@
 #   keepbase the round plinth the keep's miniature stands on (the keep itself is the KEEP-MAP render of the player's stage)
 #   candle   a candle in a brass dish (its flame is drawn and flickered by the game; its tip recorded)
 #   weight   a brass map weight
-# The ChatGPT paintings (docs/notes/war-table-art-prompts.md) replace these by file name as they land.
+# The owner's paintings replaced these (tools/war-table/pack.py packs them into src/art/war-table/): this kit is kept as it was, and
+# now writes only under out/war-table/stand-in/, never over the paintings.
 #
 #   python3 tools/war-table/blender/build.py [--samples 64]
-# writes src/art/war-table/<name>.webp (trimmed) and src/warTableArtData.ts (each piece's size, its foot and the plaque's face).
+# writes out/war-table/stand-in/<name>.webp (trimmed) and pieces.ts (each piece's size, its foot and the plaque's face).
 import json, math, os, sys
 import bpy, bmesh
 from mathutils import Vector
@@ -21,7 +22,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 RAW = os.path.join(ROOT, 'out', 'war-table', 'raw')
-ART = os.path.join(ROOT, 'src', 'art', 'war-table')
+ART = os.path.join(ROOT, 'out', 'war-table', 'stand-in')
 os.makedirs(RAW, exist_ok=True)
 os.makedirs(ART, exist_ok=True)
 args = sys.argv[1:]
@@ -302,7 +303,7 @@ job('candle', lambda: {'tip': candle()})
 job('weight', weight)
 
 json.dump(PIECES, open(os.path.join(RAW, 'pieces.json'), 'w'))
-with open(os.path.join(ROOT, 'src', 'warTableArtData.ts'), 'w') as f:
+with open(os.path.join(ART, 'pieces.ts'), 'w') as f:
     f.write('// WAR-TABLE: the table miniatures rendered by tools/war-table/blender/build.py (written by it; do not edit by hand). Each piece:\n')
     f.write('// its size (px), its foot (where it stands on the map, px from its top left), px a metre, and for the plinth its plaque\'s face\n')
     f.write('// (four corners, clockwise from the top left) and for the candle its flame\'s tip. Served as ui/war-table/<name>.webp.\n')
