@@ -20,9 +20,10 @@ read it top to bottom, open each request's prompt and its references, paint, and
 
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
-| | Nothing is waiting on a painting | | | | |
+| 1 | **The six Eidolons' painted motions** (EIDOLON-EPIC) | 30 strips (12 to 24 frames each) | [eidolon-epic](notes/eidolon-epic-art-prompts.md) | `art/eidolon-epic` | Askel, Aurelan, Nivra, Voltara, Gorm and Vaelkhar performing their new calls in battle (runs, turns, leaps, slams, the Dragon King's head out of the dark); until they land, each Eidolon's painting stands in, moved and posed by code |
+| 2 | **The Strigoi's rear idle and first walk steps, and Orrun's rear alternate** (ART-WIRE-FINAL) | 7 cels and 1 two-cel strip | [vampire-rear-wings, "Strigoi: the seven cels facing away"](notes/vampire-rear-wings-art-prompts.md#strigoi-the-seven-cels-facing-away); [hero-attack-inbetweens, "Orrun's rear alternate, drawn again"](notes/hero-attack-inbetweens-art-prompts.md#orruns-rear-alternate-drawn-again) | `art/vampire-rear-wings-2`, `art/hero-attack-inbetweens-2` | The Strigoi's idle 1–4 and walk 1–3 seen from behind, facing away, in the new cape-wing build with his gold greaves (until they land, his whole rear sheet keeps its old art: a walk mixing the two builds read worse); and Orrun's rear alternate in-betweens with the stag's head facing away, in its keys' framing (until then that row plays the shared lean) |
 
-The kings' floating discs are made in Blender (the owner's call), not painted.
+Nothing else is waiting on a painting. The kings' floating discs are made in Blender (the owner's call), not painted.
 
 ## Done (kept for reference, nothing to paint)
 
@@ -31,7 +32,7 @@ and the three groups' crests (PR #767, wired: the faces on the quest cards, the 
 `tools/king-first/faces_crests.py`), and the king on the field's 80 sheets for ten rulers (PR #768, COMBAT-KING). The keep map
 needs no fallback painting: its Blender castle stands.
 
-**Landed and wired in (ART-WIRE-FINAL):** the last 24 alternate attack in-betweens (PR #770, ATTACK-INBETWEENS: 23 strips packed; Orrun's rear alternate left out, as its first cel turns the stag's head side-on, so that row keeps the shared lean) and the Strigoi's and the Blood Gargoyle's rear wings (PR #771: the Gargoyle's every cel; the Strigoi's walk 4 to 8 and attacks, his idle and walk 1 to 3 kept, as they face the viewer). See `docs/notes/attack-animation-review.md`, "Final alternates and rear wings".
+**Landed and wired in (ART-WIRE-FINAL):** the last 24 alternate attack in-betweens (PR #770, ATTACK-INBETWEENS: 23 strips packed; Orrun's rear alternate left out, as its first cel turns the stag's head side-on, so that row keeps the shared lean) and the Blood Gargoyle's rear wings (PR #771, every cel). The Strigoi's rear sheet keeps its old art until seven cels are redrawn facing away (priority 2 above). See `docs/notes/attack-animation-review.md`, "Final alternates and rear wings".
 
 ### Merge flair: fire and dark flame (MERGE-FLAIR): landed and wired in
 
