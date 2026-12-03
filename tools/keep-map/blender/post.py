@@ -13,11 +13,36 @@ def grade(rgb):
     out = ImageEnhance.Color(out).enhance(1.12)
     return out
 
+def kuwahara(rgb, r=2):
+    """CASTLE-DETAIL: a Kuwahara filter, the painter's filter: each pixel takes the mean colour of whichever of its four corner windows is
+    the calmest, so flat areas settle into dabs of paint while every edge stays sharp."""
+    import numpy as np
+    a = np.asarray(rgb, dtype=np.float32)
+    lum = a @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    k = r + 1
+    def boxsum(x):
+        # (sums over every k x k window, its top left at each pixel; padded so the result has the picture's size plus r)
+        p = np.pad(x, ((r, r), (r, r)) + ((0, 0),) * (x.ndim - 2), mode='edge')
+        c = np.cumsum(np.cumsum(p, 0), 1)
+        c = np.pad(c, ((1, 0), (1, 0)) + ((0, 0),) * (x.ndim - 2))
+        return (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]) / (k * k)
+    m, ml, ml2 = boxsum(a), boxsum(lum), boxsum(lum * lum)
+    h, w = lum.shape
+    best = np.full((h, w), np.inf, dtype=np.float32)
+    out = np.zeros_like(a)
+    for dy in (0, r):
+        for dx in (0, r):
+            var = ml2[dy:dy + h, dx:dx + w] - ml[dy:dy + h, dx:dx + w] ** 2
+            pick = var < best
+            best = np.where(pick, var, best)
+            out[pick] = m[dy:dy + h, dx:dx + w][pick]
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+
 def paint(rgb):
-    # (a mode filter merges neighbouring pixels into strokes; a light unsharp mask keeps the edges)
-    soft = rgb.filter(ImageFilter.ModeFilter(3))
-    soft = Image.blend(rgb, soft, 0.6)
-    return soft.filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
+    # (CASTLE-DETAIL: the Kuwahara filter lays the picture in dabs, edges kept, half over the render so the texture stays; a light unsharp
+    # mask keeps the lines)
+    soft = Image.blend(rgb, kuwahara(rgb, 2), 0.55)
+    return soft.filter(ImageFilter.UnsharpMask(radius=1.2, percent=70, threshold=2))
 
 def finish(im, edge=True):
     im = im.convert('RGBA')
