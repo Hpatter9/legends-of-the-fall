@@ -406,3 +406,32 @@ today's ran 450 to 533, so she is level with today's. The rest are at or under t
 - `tools/eidolon-epic/shots.mjs`: all six at 393 × 852, 360 × 780 and 412 × 915, and their short and reduced-motion calls, with no page
   errors, no missing files and no sideways overflow.
 - Samples: `docs/samples/eidolon-epic/<id>-<393|360|412|short|reduced>-strip.webp`.
+
+## EIDOLON-EPIC 2: Vaelkhar's fire made black, and the redraws asked for
+
+The director's follow-up (after 0.682): in the strips his fire still read as bright violet. "Dark dragon" is the owner's word.
+
+- **The black fire is black.** `tools/blender-fx/eidolons/darkfire.py` recolours the torrent (`epic-blackfire.webp`) and the foes' bursts
+  (`epic-blackburst.webp`): the flame near-black with a faint smoky swirl from the old light, a violet rim two pixels deep, and violet to pale
+  lilac only in its brightest tenth (the hot core). The sheets in the game were recoloured once from the violet ones; `epic_finish.py` now calls
+  `darken` on both parts itself (`DARK`), so a fresh Blender render comes out the same. Sizes barely move (134 → 124 KB, 14.7 → 14.6 KB).
+- **The torrent is thicker.** Black fire at the sheet's own girth read as a thin stick where the violet did not, so it is drawn 1.9 times
+  as thick, its length kept (`TORRENT_GIRTH` in `src/eidolonEpic.ts`).
+- The violet light gathering in his throat (`voidglow`) and his eyes stay violet: they are the fire's core.
+- **The worst frame** (`measure.mjs --picks vaelkhar`, 4 times throttled, 393 × 852, five runs): 417, 417, 433, 433, 383 ms; today's (before
+  EIDOLON-EPIC) 533, 0.682's 400. Mean 90 to 99 ms, p95 150 to 167.
+- The strips: `docs/samples/eidolon-epic/vaelkhar-dark-<size>.webp` at the three phones, 4.5 to 8.7 s.
+- **Redraw prompts** for the four ghosted strips (aurelan-leap 21–22, aurelan-slam 8–11, nivra-leap-up 9–13 and 16, askel-run-off 6–7) are in
+  `eidolon-epic-art-prompts.md`, "Redraws", on the branch `art/eidolon-epic-2`, with a row in `docs/art-needed.md`. Each redraws the whole
+  strip with clean in-betweens; `tools/eidolon-epic/pack_strips.py` packs them again when they land.
+## The clips (the owner's videos)
+
+One clip a call, for the owner to watch each Eidolon's new call: `docs/samples/eidolon-epic/clips/<id>.mp4`, from the 0.682 build (bfee7e78).
+A real fight (the Orc Warband's wave 15, the same party and seed as the photographs) at 393 × 852 and two device pixels, not throttled,
+from half a second before the horn to a second after the call ends, at normal speed: H.264 at 30 frames a second, made to play on a phone.
+
+They are filmed on the fight's own clock, not a screen recording: `node tools/eidolon-epic/shots.mjs --clip --picks <id>` steps the page
+32 ms a frame and photographs each, so every frame is whole whatever the machine (a screen recording of the software renderer drops
+frames); `sh tools/eidolon-epic/clip.sh <frames> <id> <out.mp4>` makes the MP4 (31.25 frames a second taken to 30).
+
+The black fire (EIDOLON-EPIC 2) changes Vaelkhar's call, so his clip was filmed again from this branch; the other five are unchanged.

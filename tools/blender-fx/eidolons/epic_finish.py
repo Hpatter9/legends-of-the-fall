@@ -11,6 +11,9 @@ import glob, os, sys
 import numpy as np
 from PIL import Image, ImageFilter
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from darkfire import darken  # noqa: E402
+
 args = sys.argv[1:]
 SRC = args[0]
 OUT = args[1] if len(args) > 1 else 'src/art/eidolons/fx'
@@ -52,6 +55,8 @@ PARTS = {
     'ash': (128, 192, 'solid'),
     'darkring': (88, 48, 'soft'),
 }
+# (Vaelkhar's fire: near-black flame, violet only at its edges and core, darkfire.py)
+DARK = ('blackfire', 'blackburst')
 ONLY = [p for p in os.environ.get('PART', '').split(',') if p]
 LUM = np.array([0.3, 0.59, 0.11], dtype=np.float32)
 
@@ -85,6 +90,8 @@ for name, (w, h, _) in PARTS.items():
     files = sorted(glob.glob(os.path.join(SRC, name, '[0-9][0-9][0-9].png')))
     if files:
         frames[name] = [shrink(f, w, h) for f in files]
+        if name in DARK:
+            frames[name] = [(darken(rgb, a), a) for rgb, a in frames[name]]
 
 
 def palette_of(fs, kind):
