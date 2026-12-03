@@ -1,0 +1,275 @@
+[
+ {
+  "width": 393,
+  "steps": {
+   "fight-0": {
+    "top": "party",
+    "armyPage": false,
+    "party": true,
+    "home": false,
+    "table": true
+   },
+   "back-0": {
+    "top": "hmPages",
+    "armyPage": false,
+    "party": false,
+    "home": true,
+    "table": false,
+    "tab": "battle"
+   },
+   "fight-1": {
+    "top": "party",
+    "armyPage": false,
+    "party": true,
+    "home": false,
+    "table": true
+   },
+   "back-1": {
+    "top": "hmPages",
+    "armyPage": false,
+    "party": false,
+    "home": true,
+    "table": false,
+    "tab": "battle"
+   },
+   "locked": {
+    "top": "armyPage",
+    "armyPage": true,
+    "party": false,
+    "home": true,
+    "table": true
+   },
+   "phoneBack": {
+    "top": "table",
+    "armyPage": false,
+    "party": false,
+    "home": true,
+    "table": true
+   },
+   "continue": {
+    "top": "tutorialCard",
+    "armyPage": false,
+    "party": false,
+    "home": false,
+    "table": false
+   },
+   "restart": {
+    "top": "stage",
+    "armyPage": false,
+    "party": false,
+    "home": false,
+    "table": false
+   },
+   "auto": {
+    "top": "stage",
+    "armyPage": false,
+    "party": false,
+    "home": false,
+    "table": false
+   }
+  },
+  "lockedTier": 1,
+  "left": [
+   [
+    "continue",
+    false
+   ],
+   [
+    "fight",
+    false,
+    "orcs",
+    1,
+    null
+   ],
+   [
+    "fight",
+    false,
+    "orcs",
+    0,
+    3
+   ]
+  ]
+ },
+ {
+  "width": 360,
+  "steps": {
+   "fight-0": {
+    "top": "party",
+    "armyPage": false,
+    "party": true,
+    "home": false,
+    "table": true
+   },
+   "back-0": {
+    "top": "hmPages",
+    "armyPage": false,
+    "party": false,
+    "home": true,
+    "table": false,
+    "tab": "battle"
+   },
+   "fight-1": {
+    "top": "party",
+    "armyPage": false,
+    "party": true,
+    "home": false,
+    "table": true
+   },
+   "back-1": {
+    "top": "hmPages",
+    "armyPage": false,
+    "party": false,
+    "home": true,
+    "table": false,
+    "tab": "battle"
+   },
+   "locked": {
+    "top": "armyPage",
+    "armyPage": true,
+    "party": false,
+    "home": true,
+    "table": true
+   },
+   "phoneBack": {
+    "top": "table",
+    "armyPage": false,
+    "party": false,
+    "home": true,
+    "table": true
+   },
+   "continue": {
+    "top": "tutorialCard",
+    "armyPage": false,
+    "party": false,
+    "home": false,
+    "table": false
+   },
+   "restart": {
+    "top": "stage",
+    "armyPage": false,
+    "party": false,
+    "home": false,
+    "table": false
+   },
+   "auto": {
+    "top": "stage",
+    "armyPage": false,
+    "party": false,
+    "home": false,
+    "table": false
+   }
+  },
+  "lockedTier": 1,
+  "left": [
+   [
+    "continue",
+    false
+   ],
+   [
+    "fight",
+    false,
+    "orcs",
+    1,
+    null
+   ],
+   [
+    "fight",
+    false,
+    "orcs",
+    0,
+    3
+   ]
+  ]
+ },
+ {
+  "width": 412,
+  "steps": {
+   "fight-0": {
+    "top": "party",
+    "armyPage": false,
+    "party": true,
+    "home": false,
+    "table": true
+   },
+   "back-0": {
+    "top": "hmPages",
+    "armyPage": false,
+    "party": false,
+    "home": true,
+    "table": false,
+    "tab": "battle"
+   },
+   "fight-1": {
+    "top": "party",
+    "armyPage": false,
+    "party": true,
+    "home": false,
+    "table": true
+   },
+   "back-1": {
+    "top": "hmPages",
+    "armyPage": false,
+    "party": false,
+    "home": true,
+    "table": false,
+    "tab": "battle"
+   },
+   "locked": {
+    "top": "armyPage",
+    "armyPage": true,
+    "party": false,
+    "home": true,
+    "table": true
+   },
+   "phoneBack": {
+    "top": "table",
+    "armyPage": false,
+    "party": false,
+    "home": true,
+    "table": true
+   },
+   "continue": {
+    "top": "tutorialCard",
+    "armyPage": false,
+    "party": false,
+    "home": false,
+    "table": false
+   },
+   "restart": {
+    "top": "stage",
+    "armyPage": false,
+    "party": false,
+    "home": false,
+    "table": false
+   },
+   "auto": {
+    "top": "stage",
+    "armyPage": false,
+    "party": false,
+    "home": false,
+    "table": false
+   }
+  },
+  "lockedTier": 1,
+  "left": [
+   [
+    "continue",
+    false
+   ],
+   [
+    "fight",
+    false,
+    "orcs",
+    1,
+    null
+   ],
+   [
+    "fight",
+    false,
+    "orcs",
+    0,
+    3
+   ]
+  ]
+ }
+]

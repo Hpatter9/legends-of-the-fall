@@ -146,6 +146,11 @@ export class WarTableView {
     this.raf = 0;
     if (!this.running || document.hidden || !this.root.isConnected) return;
     this.raf = requestAnimationFrame((n) => this.loop(n));
+    // (WAR-TABLE-FIX: the home screen hidden under another screen (the War Council, a run): the table rests until it shows again)
+    if (!this.root.offsetParent) {
+      this.last = t;
+      return;
+    }
     // (COOL-RUN: 30 frames a second at rest, 60 only while a finger moves the map; the saver 30 throughout)
     if (!this.gate.pass(t, mapFps(this.pointers.size > 0, saverOn()))) return;
     this.now += Math.max(0, Math.min(100, t - this.last));

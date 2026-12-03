@@ -123,7 +123,14 @@ export function openArmyPage(id: string, m: Meta, hooks: ArmiesHooks): void {
   if (open) banner.append(trophyPicture(bossOf(a), true));
   else banner.append(el('b', 'wtMystery', '?'));
   menu.body.append(banner);
-  if (open) infoOf(a, m, hooks, menu.body);
+  // (WAR-TABLE-FIX: the page is laid over the whole document, not the home screen: a Continue or a fight closes it first, so the War
+  //  Council (or the run) comes up on its own and not under it; Back from there finds the war table as it was)
+  const leave = <A extends unknown[]>(then: (...args: A) => void) => (...args: A): void => {
+    menu.close();
+    then(...args);
+  };
+  const pageHooks: ArmiesHooks = { ...hooks, onFight: leave(hooks.onFight), onContinue: leave(hooks.onContinue) };
+  if (open) infoOf(a, m, pageHooks, menu.body);
   else {
     menuNote(menu.body, 'Scouts have not found this army yet. Its banner, its lands and its strength are unknown.');
     menuNote(menu.body, unlockLine(a, m));
