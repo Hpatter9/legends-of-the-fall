@@ -2,7 +2,7 @@
    owner: "I like the line that goes around the portrait for an ultimate"), 4px on a dark track with quarter ticks, so how far it has come
    reads at a glance; its glow builds as it nears full; full, it flares once, then the row is lit gold and pulses steadily with "ULT" on
    the portrait (a matching glow at the hero's feet on the board, `unitView.ts`). Gold means only the ultimate: an SP pool's bar is amber.
-   Reduced motion: no pulse, a steady bright frame. The rows keep their size. Loaded after fightHud.css and paintedCombat.css. */
+   Reduced motion: no pulse, a steady bright frame. The rows keep their size. Loaded after fightHud.css and paintedCombat.css, before paintedButtons.css (the painted faces load last). */
 
 /* (the old pearly wash behind the row gives way to the ring) */
 .fightHud .fhPearl, .fightHud .fhSheen { display: none !important; }
