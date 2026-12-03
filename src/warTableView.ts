@@ -731,15 +731,7 @@ export class WarTableView {
     g.globalAlpha = on;
     if (side === 'back') {
       // (a soft pale-blue pool of light on the map round the plinth)
-      const gy = front + ry * 0.6;
-      const glow = g.createRadialGradient(x, gy, rx * 0.4, x, gy, rx * 1.3 * slow);
-      glow.addColorStop(0, 'rgba(160,210,255,.42)');
-      glow.addColorStop(0.6, 'rgba(120,180,255,.16)');
-      glow.addColorStop(1, 'rgba(120,180,255,0)');
-      g.fillStyle = glow;
-      g.beginPath();
-      g.ellipse(x, gy, rx * 1.3 * slow, rx * 0.66 * slow, 0, 0, Math.PI * 2);
-      g.fill();
+      this.soft('150,200,255', x, front + ry * 0.6, rx * 1.3 * slow, rx * 0.66 * slow, 0.42);
     }
     if (sheet) {
       // (light, added to what is under it: a ghost flame never covers the wood or the map, it only brightens them)
@@ -747,7 +739,9 @@ export class WarTableView {
       const f = rx / FLAME.ring.rx;
       const frame = this.reduced ? 0 : Math.floor(this.now / FLAME.ms + i * 5) % FLAME.frames;
       const c = FLAME.cell;
-      g.drawImage(sheet, frame * c, side === 'back' ? 0 : c, c, c, x - FLAME.ring.x * f, y - FLAME.ring.y * f, c * f, c * f);
+      // (only the row's painted part of the cell is copied: most of a cell is empty, and a phone pays for every pixel laid down)
+      const [x0, y0, x1, y1] = FLAME.box[side === 'back' ? 0 : 1];
+      g.drawImage(sheet, frame * c + x0, (side === 'back' ? 0 : c) + y0, x1 - x0, y1 - y0, x - (FLAME.ring.x - x0) * f, y - (FLAME.ring.y - y0) * f, (x1 - x0) * f, (y1 - y0) * f);
     }
     if (side === 'front' && !this.reduced) {
       // (faint embers drifting up off the rim, each on its own slow rise)
@@ -819,39 +813,51 @@ export class WarTableView {
       }
     }
   }
+  /** A soft round light or puff of a colour ("r,g,b"), `rx` by `ry` round a point, at a strength: a dot made once a colour and laid
+   *  down scaled (far cheaper on a phone than a gradient made and filled each frame). */
+  private dots = new Map<string, HTMLCanvasElement>();
+  private soft(rgb: string, x: number, y: number, rx: number, ry: number, alpha: number): void {
+    if (alpha <= 0.004 || rx <= 0 || ry <= 0) return;
+    let d = this.dots.get(rgb);
+    if (!d) {
+      d = canvasOf(64, 64);
+      const q = d.getContext('2d')!;
+      const grad = q.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, `rgba(${rgb},1)`);
+      grad.addColorStop(0.55, `rgba(${rgb},.4)`);
+      grad.addColorStop(1, `rgba(${rgb},0)`);
+      q.fillStyle = grad;
+      q.fillRect(0, 0, 64, 64);
+      this.dots.set(rgb, d);
+    }
+    const g = this.g;
+    const was = g.globalAlpha;
+    g.globalAlpha = was * Math.min(1, alpha);
+    g.drawImage(d, x - rx, y - ry, rx * 2, ry * 2);
+    g.globalAlpha = was;
+  }
   /** A wisp of smoke curling up off a fallen piece; none with motion reduced. */
   private smoke(i: number): void {
     if (this.reduced) return;
     const [x, y] = this.camps[i];
-    const g = this.g;
     for (let n = 0; n < 5; n++) {
       const every = 3400 + n * 260;
       const t = ((this.now + n * 700 + i * 433) % every) / every;
       const sx = x - PIECE_W * 0.12 + Math.sin(t * 4 + n) * 10 + t * 26;
       const sy = y - 46 - t * 120;
       const r = 10 + t * 26;
-      const a = Math.sin(t * Math.PI) * 0.3;
-      const puff = g.createRadialGradient(sx, sy, 0, sx, sy, r);
-      puff.addColorStop(0, `rgba(104,98,92,${a.toFixed(3)})`);
-      puff.addColorStop(1, 'rgba(104,98,92,0)');
-      g.fillStyle = puff;
-      g.fillRect(sx - r, sy - r, r * 2, r * 2);
+      this.soft('104,98,92', sx, sy, r, r, Math.sin(t * Math.PI) * 0.3);
     }
   }
   /** Dust puffing up where a toppling piece lands (`d`: 0..1 through the puff). */
   private dust(i: number, d: number): void {
     const [x, y] = this.camps[i];
-    const g = this.g;
     for (let n = 0; n < 9; n++) {
       const a = (n / 9) * Math.PI * 2;
       const dx = x - PIECE_W * 0.1 + Math.cos(a) * (40 + d * 110);
       const dy = y - 10 + Math.sin(a) * (12 + d * 34) - d * 26;
       const r = 14 + d * 26;
-      const puff = g.createRadialGradient(dx, dy, 0, dx, dy, r);
-      puff.addColorStop(0, `rgba(196,176,138,${((1 - d) * 0.6).toFixed(3)})`);
-      puff.addColorStop(1, 'rgba(196,176,138,0)');
-      g.fillStyle = puff;
-      g.fillRect(dx - r, dy - r, r * 2, r * 2);
+      this.soft('196,176,138', dx, dy, r, r, (1 - d) * 0.6);
     }
   }
   /** A slow band of light sweeping across a silver or gold plinth now and then. */
@@ -906,11 +912,7 @@ export class WarTableView {
       g.quadraticCurveTo(x, y, x - r * 0.7, y);
       g.quadraticCurveTo(x, y, x, y - r);
       g.fill();
-      const halo = g.createRadialGradient(x, y, 0, x, y, r * 0.9);
-      halo.addColorStop(0, `rgba(255,240,190,${(0.6 * s).toFixed(3)})`);
-      halo.addColorStop(1, 'rgba(255,240,190,0)');
-      g.fillStyle = halo;
-      g.fillRect(x - r, y - r, r * 2, r * 2);
+      this.soft('255,240,190', x, y, r * 0.9, r * 0.9, 0.6 * s);
     });
     g.restore();
   }

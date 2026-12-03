@@ -40,10 +40,17 @@ for y, fs in enumerate(rows):
     for x, f in enumerate(fs):
         atlas.paste(f, (x * CELL, y * CELL))
 atlas.save(OUT, 'WEBP', quality=72, method=6)
+# (each row's painted part, over all its frames: the game copies only that, not the empty rest of each cell)
+boxes = []
+for y in range(2):
+    al = np.asarray(atlas)[y * CELL:(y + 1) * CELL, :, 3].reshape(CELL, n, CELL).max(axis=1)
+    ys, xs = np.nonzero(al > 2)
+    boxes.append([int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1])
 print('legend-flame', atlas.size, os.path.getsize(OUT) // 1024, 'KB')
 with open(DATA, 'w') as f:
     f.write('// WAR-TABLE-RANKS: the legendary base\'s ghostly flame, rendered in Blender by tools/blender-fx/ranks/flame.py and packed by pack.py\n')
     f.write('// beside it (written by it; do not edit by hand): ui/war-table/legend-flame.webp, row 0 the flames behind the rim, row 1 those\n')
     f.write('// before it, `frames` square cells of `cell` px along each, one every `ms`; `ring` the rim in a cell (its middle, half-width and\n')
     f.write('// half-depth, px), laid on each plinth\'s own rim (`TablePiece.rim`).\n')
-    f.write(f"export const FLAME = {{ cell: {CELL}, frames: {n}, ms: {MS}, ring: {{ x: {RING['x']}, y: {RING['y']}, rx: {RING['rx']}, ry: {RING['ry']} }} }} as const;\n")
+    f.write('// `box` each row\'s painted part in a cell (x0, y0, x1, y1), all that is copied.\n')
+    f.write(f"export const FLAME = {{ cell: {CELL}, frames: {n}, ms: {MS}, ring: {{ x: {RING['x']}, y: {RING['y']}, rx: {RING['rx']}, ry: {RING['ry']} }}, box: [{boxes[0]}, {boxes[1]}] }} as const;\n")
