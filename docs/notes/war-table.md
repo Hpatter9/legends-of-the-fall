@@ -63,7 +63,7 @@ army's page is a standard ornate page laid over the whole document, not the home
 home screen for the War Council the page stayed on top of it. Now every way out of the page that leaves for another screen closes it
 first (`openArmyPage` hands `infoOf` hooks that close the page, then go on: Prepare Battle, Continue, Auto-fight, Restart from wave 1),
 and the war table rests while the home screen is hidden under another screen (its loop draws nothing until it shows again). Back from the
-War Council goes home on the Battle tab, as it did before WAR-TABLE; the page's own Back and the phone's Back close the page onto the table.
+War Council went home on the Battle tab, as it did before WAR-TABLE (until WAR-TABLE-BACK, below); the page's own Back and the phone's Back close the page onto the table.
 
 `node tools/war-table/flow.mjs` checks each way out at 393x852, 360x780 and 412x915 (Prepare Battle on each open tier, the War Council's
 Back, a locked tier, the phone's Back, Continue with a run going, Restart, Auto-fight), by the hit-test at the screen's middle and by
