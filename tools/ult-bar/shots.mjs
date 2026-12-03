@@ -1,7 +1,10 @@
-// ULT-BAR look round and checks (docs/notes/ult-bar.md). After `npm run web`:
-//   node tools/ult-bar/shots.mjs            (ROOT=out/web, OUT=docs/samples/ult-bar, SIZES=393,360,412, TAG=after, STYLE=bar|ring)
-// A fight held still (as a cinematic holds it) with the five heroes' ultimates at 30%, 55%, 85%, 95% and full: the rows cropped
-// (rows-<tag>-<w>.png) and the whole screen (screen-<tag>-<w>.png).
+// ULT-BAR shots and checks (docs/notes/ult-bar.md). After `npm run web`:
+//   node tools/ult-bar/shots.mjs            (ROOT=out/web, OUT=docs/samples/ult-bar, SIZES=393,360,412, TAG=after)
+// At each size: a fight held still (as a cinematic holds it) with the five heroes' ultimates at 30%, 55%, 85%, 95% and full: the rows
+// cropped (rows-<tag>-<w>.png) and the whole screen with the full hero's glow on the board (screen-<tag>-<w>.png); the rows the same
+// height as before and clear of the spell fan and Advance; a row filling flares (flare-<w>-<ms>.png, a strip of frames); reduced motion
+// (rows-still-<w>.png: no pulse, no burst); the fight paused for a hero's stats (paused-<w>.png), the spell fan's aim still pacing it, a
+// show already playing finishing, "‹ Skills" resuming it; and Auto ultimates flaring as they fire.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -10,7 +13,6 @@ const PORT = Number(process.env.PORT ?? 9047);
 const root = process.env.ROOT ?? 'out/web';
 const OUT = process.env.OUT ?? 'docs/samples/ult-bar';
 const TAG = process.env.TAG ?? 'after';
-const STYLE = process.env.STYLE ?? '';
 const SIZES = (process.env.SIZES ?? '393,360,412').split(',').map((w) => ({ 393: [393, 852], 360: [360, 780], 412: [412, 915] })[w]);
 const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/json', ogg: 'audio/ogg', opus: 'audio/ogg', css: 'text/css' };
 const srv = createServer((q, r) => {
@@ -41,7 +43,9 @@ async function clearNotes(page) {
 }
 
 for (const [w, h] of SIZES) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true });
+  for (const still of [false, true]) {
+  if (still && w !== 393 && !process.env.ALLSTILL) continue;
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, reducedMotion: still ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage();
   page.setDefaultTimeout(120000);
   page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
@@ -73,14 +77,13 @@ for (const [w, h] of SIZES) {
   await page.waitForTimeout(600);
   await clearNotes(page);
   await page.waitForTimeout(2500);
-  await page.evaluate(([shares, style]) => {
+  await page.evaluate(([shares]) => {
     const g = window.__game;
     g.sceneHold = 1;
-    if (style) document.getElementById('fightHud')?.classList.add(style === 'ring' ? 'uRing' : 'uBar');
     const hs = g.b.units.filter((u) => u.side === 'hero' && u.owner === undefined && u.alive);
     hs.forEach((u) => { u.charge2 = 100; u.ultOrder = undefined; });
     g.hud.refresh(g.b);
-  }, [SHARES, STYLE]);
+  }, [SHARES]);
   await page.waitForTimeout(600);
   // (each ultimate has its own cost: read it back from the row's meter at a known charge, then set each share of it)
   await page.evaluate((shares) => {
@@ -102,8 +105,49 @@ for (const [w, h] of SIZES) {
     const r = document.getElementById('fightHud').getBoundingClientRect();
     return { x: 0, y: Math.max(0, r.top - 6), width: innerWidth, height: Math.min(innerHeight - Math.max(0, r.top - 6), r.height + 12) };
   });
+  if (still) {
+    await page.screenshot({ path: `${OUT}/rows-still-${w}.png`, clip: box });
+    const anim = await page.evaluate(() => { const r = document.querySelector('#fightHud .fhRow.ready'); return r ? getComputedStyle(r).animationName : 'no full row'; });
+    check(anim === 'none', `still ${w}: a full row holds a steady bright frame (animation: ${anim})`);
+    await ctx.close();
+    continue;
+  }
   await page.screenshot({ path: `${OUT}/rows-${TAG}-${w}.png`, clip: box });
   await page.screenshot({ path: `${OUT}/screen-${TAG}-${w}.png` });
+  // (the rows keep their size; the spell fan (bottom right) and Advance (bottom left) stand clear of them)
+  const lay = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('#fightHud .fhRow')].map((r) => Math.round(r.getBoundingClientRect().height));
+    const hud = document.getElementById('fightHud').getBoundingClientRect();
+    const over = (el) => { if (!el || !el.offsetParent) return 'hidden'; const r = el.getBoundingClientRect(); return r.bottom <= hud.top + 1 ? 'clear' : 'over'; };
+    const glow = window.__game.sprites ? [...window.__game.sprites.values()].filter((s) => s.ultFull).length : -1;
+    return { rows, fan: over(document.getElementById('spellFan')), adv: over(document.getElementById('tacticBtn') ?? document.querySelector('#tacticDock')), glow };
+  });
+  check(lay.rows.every((x) => x === 46), `layout ${w}: every row 46px as before (${lay.rows.join(',')})`);
+  check(lay.fan === 'clear' && lay.adv !== 'over', `layout ${w}: the spell fan ${lay.fan}, Advance ${lay.adv}`);
+  check(lay.glow === 1, `board ${w}: the full hero glows at its feet (${lay.glow} glowing)`);
+  // (a row filling: 95% to full, the flare's frames)
+  if (w === 393) {
+    await page.evaluate(() => {
+      const g = window.__game;
+      const r = [...document.querySelectorAll('#fightHud .fhRow')][3];
+      const u = g.b.units.find((x) => x.id === Number(r.dataset.unit));
+      // (the tool's own probe of each ultimate's cost may have filled it for a moment: that flare is forgotten, as a new fight's would be)
+      const row = g.hud.rows.find((x) => x.el === r);
+      row.flareAt = undefined;
+      row.ready = false;
+      u.charge2 = 9999;
+      g.hud.refresh(g.b);
+    });
+    // (the flare's frames: its animation held at set moments of its 0.9 s, so the strip shows its whole shape)
+    const r = await page.evaluate(() => { const e = [...document.querySelectorAll('#fightHud .fhRow')][3].getBoundingClientRect(); return { x: 0, y: e.top - 8, width: innerWidth, height: e.height + 16 }; });
+    for (const ms of [0, 60, 140, 300, 500, 750]) {
+      const tag = await page.addStyleTag({ content: `.fhRow.flare::before, .fhRow.flare .fhGauge { animation-play-state: paused !important; animation-delay: -${ms}ms !important; }` });
+      await page.evaluate(() => { const e = [...document.querySelectorAll('#fightHud .fhRow')][3]; e.classList.remove('flare'); void e.offsetWidth; e.classList.add('flare'); });
+      await page.waitForTimeout(120);
+      await page.screenshot({ path: `${OUT}/flare-${w}-${ms}.png`, clip: r });
+      await tag.evaluate((n) => n.remove());
+    }
+  }
   console.log(`ok   ${TAG} ${w}: rows at ${Math.round(box.y)}px, ${Math.round(box.height)}px tall`);
   // (the pause while a hero is inspected: the held fight let go, a row whose ultimate is not full tapped, the clock still, then closed)
   if (process.env.PAUSE !== '0') {
@@ -124,8 +168,63 @@ for (const [w, h] of SIZES) {
     await page.waitForTimeout(1200);
     const after = await page.evaluate(() => ({ t: window.__game.b.t, paused: document.body.classList.contains('inspectPaused'), picked: window.__game.hud.picked }));
     check(!after.paused && after.picked === null && after.t > st.t, `pause ${w}: "‹ Skills" closes them and the fight goes on (${st.t} → ${after.t})`);
+    // (the spell fan aiming with the stats open: its own pace has the say, and the stats hold still again as it shuts)
+    await page.evaluate(() => document.querySelector('#fightHud .fhRow:not(.ready)').click());
+    await page.waitForTimeout(300);
+    const a0 = await page.evaluate(() => { window.__game.fan.toggle(); return window.__game.b.t; });
+    await page.waitForTimeout(1500);
+    const a1 = await page.evaluate(() => ({ t: window.__game.b.t, paused: document.body.classList.contains('inspectPaused'), picked: window.__game.hud.picked }));
+    check(a1.t > a0 && !a1.paused && a1.picked !== null, `pause ${w}: the fan aiming over the stats paces the fight its own way (${a0} → ${a1.t})`);
+    await page.evaluate(() => window.__game.fan.close());
+    await page.waitForTimeout(400);
+    const a2 = await page.evaluate(() => window.__game.b.t);
+    await page.waitForTimeout(800);
+    const a3 = await page.evaluate(() => ({ t: window.__game.b.t, paused: document.body.classList.contains('inspectPaused') }));
+    check(a3.paused && a3.t === a2, `pause ${w}: the fan shut, the stats hold the fight again (${a2} → ${a3.t})`);
+    await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /Skills/.test(b.textContent) && b.offsetParent)?.click());
+    await page.waitForTimeout(300);
+    // (a show already playing when the stats open finishes on its own clock; the fight then holds)
+    const fired = await page.evaluate(() => {
+      const g = window.__game;
+      const r = [...document.querySelectorAll('#fightHud .fhRow')].find((x) => x.classList.contains('ready'));
+      if (!r) return false;
+      r.click();
+      return true;
+    });
+    if (fired) {
+      await page.waitForFunction(() => !!window.__game.ultm.queue.current, null, { timeout: 5000 }).catch(() => {});
+      const playing = await page.evaluate(() => !!window.__game.ultm.queue.current);
+      await page.evaluate(() => {
+        const g = window.__game;
+        const h = g.b.units.find((u) => u.side === 'hero' && u.owner === undefined && u.alive);
+        g.hud.pick(h.id);
+      });
+      const done = await page.waitForFunction(() => !window.__game.ultm.queue.current, null, { timeout: 15000 }).then(() => true).catch(() => false);
+      const s0 = await page.evaluate(() => window.__game.b.t);
+      await page.waitForTimeout(800);
+      const s1 = await page.evaluate(() => ({ t: window.__game.b.t, paused: document.body.classList.contains('inspectPaused') }));
+      check(playing && done && s1.paused && s1.t === s0, `pause ${w}: an ultimate's show playing as the stats open finishes (${playing} → ${done}), then the fight holds (${s0} → ${s1.t})`);
+      await page.evaluate(() => window.__game.hud.pick(null));
+    } else check(false, `pause ${w}: no full row to fire`);
+    // (Auto ultimates: each ultimate flares as it fires)
+    if (w === 393) {
+      const flares = await page.evaluate(async () => {
+        const g = window.__game;
+        let n = 0;
+        const mo = new MutationObserver((ms) => { for (const m of ms) if (m.target.classList?.contains('flare') && !(m.oldValue ?? '').includes('flare')) n++; });
+        mo.observe(document.getElementById('fightHud'), { attributes: true, attributeFilter: ['class'], subtree: true, attributeOldValue: true });
+        const btn = document.querySelector('#hudSpells .fhAutoUlt, .fhAutoUlt');
+        if (btn && !btn.classList.contains('on')) btn.click();
+        for (const u of g.b.units.filter((x) => x.side === 'hero' && x.owner === undefined && x.alive)) u.charge2 = Math.max(u.charge2 ?? 0, 300);
+        await new Promise((res) => setTimeout(res, 6000));
+        mo.disconnect();
+        return n;
+      });
+      check(flares >= 1, `auto ${w}: ultimates Auto fires flare as they go (${flares} flares)`);
+    }
   }
   await ctx.close();
+  }
 }
 await browser.close();
 srv.close();

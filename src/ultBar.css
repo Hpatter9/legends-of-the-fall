@@ -1,48 +1,58 @@
-/* ULT-BAR (docs/notes/ult-bar.md, `ultBarRules.ts`): each hero's ultimate charge as its own gold meter, set apart from the health and pool
-   bars: a thick gold gauge beside the portrait (.uBar) or a gold ring filling round it (.uRing), smooth as it fills, its glow building as it
-   nears full; full, the row is lit gold, "ULT" over the portrait, a steady pulse. Reduced motion: no pulse, a steady bright frame. The
-   rows keep their size. Loaded after fightHud.css and paintedCombat.css. */
+/* ULT-BAR (docs/notes/ult-bar.md, `ultBarRules.ts`): each hero's ultimate charge as its own gold gauge, set apart from the health and pool
+   bars: a gold column beside the portrait, the row's full height, filling smoothly from the bottom; its glow builds as it nears full; full,
+   it flares once, then the row is lit gold and pulses steadily with "ULT" on the portrait (a matching glow at the hero's feet on the board,
+   `unitView.ts`). Gold means only the ultimate: an SP pool's bar is amber. Reduced motion: no pulse, a steady bright frame. The rows keep
+   their size. Loaded after fightHud.css and paintedCombat.css. */
 
-.fhGauge, .fhRing { display: none; }
-.fightHud.uBar .fhPearl, .fightHud.uRing .fhPearl, .fightHud.uBar .fhSheen, .fightHud.uRing .fhSheen { display: none !important; }
+/* (the old pearly wash behind the row gives way to the gauge) */
+.fightHud .fhPearl, .fightHud .fhSheen { display: none !important; }
+.fightHud .fhBar.stamina i { background: linear-gradient(#ffb15c, #c4561a); }
 
-/* ---- the gauge: a gold column beside the portrait, the full row's height, filling from the bottom ---- */
-.fightHud.uBar .fhRow { grid-template-columns: 38px 10px minmax(0, 0.9fr) minmax(0, 2.1fr); column-gap: 3px; }
-.fightHud.uBar.pairs .fhRow { grid-template-columns: 30px 8px minmax(0, 1fr) 44px; }
-.fightHud.uBar .fhName, .fightHud.uBar .fhBar { grid-column: 3; }
-.fightHud.uBar .fhChips { grid-column: 4; }
-.fightHud.uBar .fhGauge { display: block; grid-column: 2; grid-row: 1 / span 3; align-self: stretch; position: relative; margin: 3px 0; border-radius: 3px; overflow: hidden;
+/* ---- the gauge: a gold column beside the portrait, filling from the bottom, with quarter marks ---- */
+.fightHud .fhRow, .fightHud:not(.pairs) .fhRow { grid-template-columns: 38px 10px minmax(0, 0.9fr) minmax(0, 2.1fr); column-gap: 3px; }
+.fightHud.pairs .fhRow { grid-template-columns: 30px 8px minmax(0, 1fr) 44px; }
+.fightHud .fhName, .fightHud .fhBar { grid-column: 3; }
+.fightHud .fhChips { grid-column: 4; }
+.fhGauge { display: block; grid-column: 2; grid-row: 1 / span 3; align-self: stretch; position: relative; margin: 3px 0; border-radius: 3px; overflow: hidden;
   background: linear-gradient(90deg, #1a1206, #2a1d0a 50%, #1a1206); border: 1px solid #c9a24a; box-shadow: inset 0 0 3px #000, 0 0 0 1px #0008; }
-.fightHud.uBar .fhGauge i { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--ult, 0) * 100%); transition: height 0.25s linear;
+.fhGauge i { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--ult, 0) * 100%); transition: height 0.25s linear;
   background: linear-gradient(90deg, #a8700f, #ffe07a 45%, #ffd04a 55%, #b9800f); box-shadow: 0 -1px 0 #fff6c8, 0 0 6px #ffd04a; }
-/* (quarter marks, so the eye reads how near it is) */
-.fightHud.uBar .fhGauge::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+.fhGauge::after { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(transparent calc(25% - 0.5px), #0009 0 calc(25% + 0.5px), transparent 0 calc(50% - 0.5px), #0009 0 calc(50% + 0.5px), transparent 0 calc(75% - 0.5px), #0009 0 calc(75% + 0.5px), transparent 0); }
-
-/* ---- the ring: a gold band filling clockwise round the portrait ---- */
-.fightHud.uRing .fhRing { display: block; position: absolute; inset: -1px; z-index: 3; pointer-events: none; padding: 3px; border-radius: 5px;
-  background: conic-gradient(from 0deg, #ffe07a, #ffc83a calc(var(--ult, 0) * 100%), #2a1d0a 0) border-box;
-  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  box-shadow: 0 0 0 1px #0009; }
+.fhRow.locked .fhGauge { opacity: 0.35; }
+.fhRow.locked .fhGauge i { display: none; }
+.fhRow.fallen .fhGauge { filter: grayscale(1); }
 
 /* ---- nearing full: the glow builds ---- */
-.fightHud.uBar .fhRow.near .fhGauge, .fightHud.uRing .fhRow.near .fhRing { filter: drop-shadow(0 0 calc((var(--ult, 0) - 0.7) * 24px) #ffd04a) brightness(calc(1 + (var(--ult, 0) - 0.75) * 0.8)); }
-.fightHud.uBar .fhRow.near, .fightHud.uRing .fhRow.near { box-shadow: inset 0 0 calc((var(--ult, 0) - 0.7) * 60px) rgb(255 200 70 / 0.55), 0 0 calc((var(--ult, 0) - 0.7) * 24px) rgb(255 200 70 / 0.5); }
+.fightHud .fhRow.near .fhGauge { filter: drop-shadow(0 0 calc((var(--ult, 0) - 0.7) * 24px) #ffd04a) brightness(calc(1 + (var(--ult, 0) - 0.75) * 0.8)); }
+.fightHud .fhRow.near { box-shadow: inset 0 0 calc((var(--ult, 0) - 0.7) * 60px) rgb(255 200 70 / 0.55), 0 0 calc((var(--ult, 0) - 0.7) * 24px) rgb(255 200 70 / 0.5); }
 
-/* ---- full: the row lit gold, "ULT" over the portrait, a steady pulse ---- */
-.fightHud.uBar .fhRow.ready, .fightHud.uRing .fhRow.ready { border-image: none; border-color: #ffd85a;
+/* ---- full: the row lit gold, "ULT" on the portrait's foot, a steady pulse ---- */
+.fightHud .fhRow.ready { border-image: none; border-color: #ffd85a;
   background: radial-gradient(ellipse at 20% 50%, rgb(255 205 80 / 0.42), transparent 70%), linear-gradient(#3b2a0c, #1c1407);
   animation: ubPulse 1.3s ease-in-out infinite alternate; }
-.fightHud.uBar .fhRow.ready .fhGauge, .fightHud.uRing .fhRow.ready .fhRing { filter: drop-shadow(0 0 5px #ffd04a) brightness(1.15); }
-.fightHud.uBar .fhRow.ready .fhPlate, .fightHud.uRing .fhRow.ready .fhPlate { bottom: -1px; padding: 0 4px; border-radius: 3px;
+.fightHud .fhRow.ready .fhGauge { filter: drop-shadow(0 0 5px #ffd04a) brightness(1.15); }
+.fightHud .fhRow.ready .fhPlate, .fightHud .fhRow.queued .fhPlate { bottom: -1px; padding: 0 4px; border-radius: 3px;
   font: 400 12px/13px var(--body); letter-spacing: 0.08em; color: #2a1800; background: linear-gradient(#fff1b0, #ffc93a); border: 1px solid #5a3a00; box-shadow: 0 0 6px #ffd04a; }
 @keyframes ubPulse {
   from { box-shadow: 0 0 0 1px #ffe9a0, 0 0 6px 1px rgb(255 200 70 / 0.65), inset 0 0 8px rgb(255 210 90 / 0.4); }
   to { box-shadow: 0 0 0 1px #fff6d0, 0 0 14px 3px rgb(255 200 70 / 0.95), inset 0 0 14px rgb(255 220 120 / 0.7); }
 }
+
+/* ---- the flare, once, as it fills (or as Auto fires it): a burst of gold out from the gauge across the row ---- */
+.fhRow.flare::before { content: ''; position: absolute; z-index: 2; inset: -60% -20%; pointer-events: none;
+  background: radial-gradient(ellipse 42% 60% at 22% 50%, rgb(255 255 235 / 1), rgb(255 222 110 / 0.9) 30%, rgb(255 190 50 / 0.45) 60%, transparent 85%);
+  animation: ubFlare 0.9s ease-out 1 both; }
+.fhRow.flare .fhGauge { animation: ubGauge 0.9s ease-out 1; }
+@keyframes ubFlare { 0% { opacity: 0.6; transform: scale(0.5); } 15% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes ubGauge { 0%, 30% { filter: brightness(2.4) drop-shadow(0 0 10px #fff1b0); } 100% { filter: brightness(1.15) drop-shadow(0 0 5px #ffd04a); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .fightHud.uBar .fhRow.ready, .fightHud.uRing .fhRow.ready { animation: none; box-shadow: 0 0 0 2px #fff6d0, 0 0 10px 2px rgb(255 200 70 / 0.9), inset 0 0 12px rgb(255 220 120 / 0.6); }
-  .fightHud.uBar .fhGauge i, .fightHud.uRing .fhRing { transition: none; }
+  .fightHud .fhRow.ready { animation: none; box-shadow: 0 0 0 2px #fff6d0, 0 0 10px 2px rgb(255 200 70 / 0.9), inset 0 0 12px rgb(255 220 120 / 0.6); }
+  .fhGauge i { transition: none; }
+  /* (no burst: the row simply lights at once) */
+  .fhRow.flare::before { animation: none; opacity: 0; }
+  .fhRow.flare .fhGauge { animation: none; }
 }
 
 /* ---- a hero's stats open mid-fight: the fight paused for the player, the board dimmed a little and "Paused" over it (the stats stay bright) ---- */

@@ -259,6 +259,7 @@ import { laySpellRow, watchSpellRow } from './spellRow';
 import { flairDelay, mergeFlairOf } from './mergeFlairRules';
 import { SpellFan } from './spellFan';
 import { aimRate } from './spellFanRules';
+import { ULT_FLARE_CUE } from './ultBarRules';
 import type { LuckyBleatEffect } from './render/duchessRules';
 import { bleatCabbage, bleatStartle } from './sim/duchessBleat';
 import heartUrl from './art/ui/combat-heart.png';
@@ -2174,6 +2175,8 @@ class Game {
         s.reviveIn = b.lives && b.phase === 'fight' ? reviveIn(b, s.unit) : null;
         // (HERO-LIVE-STATS: the hero the stats panel shows wears its ring)
         s.picked = b.phase === 'fight' && this.hud.picked === id;
+        // (ULT-BAR: a full ultimate glows at the hero's feet, as its row is lit)
+        s.ultFull = b.phase === 'fight' && s.unit.side === 'hero' && s.unit.alive && ultFull(s.unit);
         s.update(b.board, t, b.phase !== 'deploy', isWon, this.endWait);
       }
     }
@@ -3043,6 +3046,8 @@ class Game {
     this.setUpRuneBench();
     this.info = new UnitInfoCard();
     this.hud = new FightHud($('fightHud'), {
+      // (ULT-BAR: an ultimate full, or fired by Auto before it showed full: a bright chime with the row's flare)
+      onUltFlare: () => { if (!document.body.classList.contains('inspectPaused')) play(ULT_FLARE_CUE); },
       equipmentStep: (kind) => awakenedOf(this.meta, kind),
       onAuto: (on) => {
         this.meta.ultAuto = on;
