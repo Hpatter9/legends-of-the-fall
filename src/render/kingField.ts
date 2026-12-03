@@ -19,6 +19,9 @@ import { loadImage } from './loadImage';
 import { KING_FIELD_H, kingSpot } from '../kingFieldRules';
 import { CAST_MS, KING_CELL, KING_SHEETS, kingFacing, kingPose, RELEASE_AT, REVIVE_HOLD, RISE_MS, reviveBeats, sheetFile, sheetFrame, standIn, swayAt, type KingFacing, type KingPose, type KingSheet } from '../kingRigRules';
 import { rulerOf, type RulerId } from '../rulerRules';
+import { CAST_LOOKS, DECREE_LOOK, gestureAt, styleOf, type CastLook, type Pt } from '../kingCastRules';
+import { KingCast } from './kingCast';
+import { spellTiles } from './fxPlace';
 
 /** The painted sheets the build found (file name without its extension: served path). */
 const PAINTED: Readonly<Record<string, string>> = typeof __KING_ART__ !== 'undefined' ? __KING_ART__ : {};
@@ -91,6 +94,8 @@ export class KingField {
   private king = new Sprite();
   private glow = new Graphics();
   private threads = new Graphics();
+  /** KING-CASTS: each spell sent its own way, with the ruler's flourish (`kingCast.ts`). */
+  private casts = new KingCast();
   private ruler: RulerId | null = null;
   private board: Battle['board'] | null = null;
   /** The disc's own spot on this board (the ground under it), and where it is now (it glides there, or after the marching party). */
@@ -121,7 +126,7 @@ export class KingField {
     this.shadow.ellipse(0, 0, DISC_W * 0.4, DISC_W * 0.15).fill({ color: 0x000000, alpha: 1 });
     this.paintAura(0x3f9eff);
     this.trail.blendMode = 'add';
-    this.root.addChild(this.shadow, this.trail, this.aura, this.disc, this.glow, this.king, this.threads);
+    this.root.addChild(this.shadow, this.trail, this.aura, this.disc, this.casts.sigilLayer, this.glow, this.king, this.threads, this.casts.root);
     this.root.visible = false;
   }
 
@@ -133,11 +138,43 @@ export class KingField {
         const tile = e.kind === 'spell' && b && (e.u || e.v) ? tileAt(b.board, e.u, e.v) : undefined;
         const [x, y] = tile && e.kind === 'spell' ? at(e.u, e.v, tile.h) : [this.kx + (this.facing[1] === 'e' ? 90 : -90), this.ky - 120];
         this.cast = { at: this.t, x, y };
+        // (KING-CASTS: the spell sent its own way, from the hand at the cast's release)
+        const look = e.kind === 'spell' ? CAST_LOOKS[e.id] : DECREE_LOOK;
+        if (look && b) {
+          const west = x < this.px;
+          const line = (look.way === 'sweep' || look.way === 'wall') && e.kind === 'spell' ? this.lineOf(b, e.id, e.u, e.v) : [];
+          this.casts.start(look, this.ruler ?? 'iron_stag', this.t, RELEASE_AT * CAST_MS, { x: this.px, y: this.py }, this.targetsOf(look, b, { x, y }), line, west);
+        }
       } else if (e.kind === 'life' && b) {
         if (e.why === 'all') this.rise = { at: b.t, ids: [...e.to] };
         else this.stoodAt = b.t;
       }
     }
+  }
+
+  /** KING-CASTS: where a cast goes: the tapped tile, or the foes or heroes a spell over the whole field reaches (as many as its look sends). */
+  private targetsOf(look: CastLook, b: Battle, tile: Pt): Pt[] {
+    if (look.to === 'tile' || look.to === 'field') return [tile];
+    const side = look.to === 'foes' ? 'foe' : 'hero';
+    const pts = b.units
+      .filter((u) => u.side === side && u.alive)
+      .map((u) => {
+        const [x, y] = at(u.u, u.v, tileAt(b.board, u.u, u.v)?.h ?? 0);
+        return { x, y };
+      })
+      .sort((p, q) => Math.hypot(p.x - this.px, p.y - this.py) - Math.hypot(q.x - this.px, q.y - this.py))
+      .slice(0, look.n);
+    return pts.length ? pts : [tile];
+  }
+
+  /** The tiles a sweep runs along or a wall rises on (the sim's own, `spellTiles`), nearest the king first. */
+  private lineOf(b: Battle, id: Parameters<typeof spellTiles>[1], u: number, v: number): Pt[] {
+    return spellTiles(b.board, id, u, v)
+      .map((p) => {
+        const [x, y] = at(p.u, p.v, tileAt(b.board, p.u, p.v)?.h ?? 0);
+        return { x, y };
+      })
+      .sort((p, q) => Math.hypot(p.x - this.px, p.y - this.py) - Math.hypot(q.x - this.px, q.y - this.py));
   }
 
   /** Each frame: shown or not, laid where the board's near edge is now, facing the foes, and the pose and frame to draw. */
@@ -161,7 +198,8 @@ export class KingField {
     const colour = hex(rulerOf(ruler).colour);
     this.drawDisc(ruler, dt, pose, still, party);
     this.drawKing(ruler, pose, p, still);
-    this.drawGlow(pose, p, colour, still);
+    const hand = this.drawGlow(ruler, pose, p, colour, still);
+    this.casts.frame(this.t, hand, { x: this.px, y: this.discTop }, DISC_W, trailFrames(ruler), still);
     this.drawThreads(b, pose, p, beats, colour, still);
   }
 
@@ -193,8 +231,10 @@ export class KingField {
       }
       // (its feet on the disc's top face, carried by its bob; the body swaying a little on it, the feet still: LIVELY)
       const sw = swayAt(this.t, still);
-      this.king.skew.x = sw.skew;
-      this.king.position.set(this.px + sw.dx, this.discTop + FEET_UP * KING_FIELD_H);
+      // (KING-CASTS: the body follows the ruler's gesture a little through a cast)
+      const ge = pose === 'cast' && !still ? gestureAt(styleOf(ruler).gesture, p, RELEASE_AT, this.facing[1] === 'w') : { dx: 0, dy: 0, lean: 0 };
+      this.king.skew.x = sw.skew + ge.lean;
+      this.king.position.set(this.px + sw.dx + ge.dx * 0.15, this.discTop + FEET_UP * KING_FIELD_H);
       return;
     }
     const s = standIn(pose, this.facing, p, this.t, still);
@@ -212,26 +252,31 @@ export class KingField {
     this.king.position.set(this.px, this.discTop + 6 + s.drop * KING_FIELD_H);
   }
 
-  /** A cast's light: gathered in the raised hand, then a streak to the spell's target as it is released. */
-  private drawGlow(pose: string, p: number, colour: number, still: boolean): void {
+  /** A cast's light in the hand: gathered through the wind-up along the ruler's gesture (raised, thrust or swept: KING-CASTS), and let go at
+   *  the release, when the spell leaves on its own way (`kingCast.ts`; no streak from the hand). Returns where the hand is. */
+  private drawGlow(ruler: RulerId, pose: string, p: number, colour: number, still: boolean): Pt {
     const g = this.glow.clear();
-    if (pose !== 'cast' || !this.cast || still) return;
     const west = this.facing[1] === 'w';
-    const hx = this.px + (west ? -22 : 22);
-    const hy = this.discTop - KING_FIELD_H * 0.72;
+    const gest = pose === 'cast' && !still ? gestureAt(styleOf(ruler).gesture, p, RELEASE_AT, west) : { dx: 0, dy: 0, lean: 0 };
+    const hx = this.px + (west ? -22 : 22) + gest.dx;
+    const hy = this.discTop - KING_FIELD_H * 0.72 + gest.dy;
+    if (pose !== 'cast' || !this.cast) return { x: hx, y: hy };
+    const edge = hex(rulerOf(ruler).colour);
+    if (still) {
+      g.circle(hx, hy, 9).fill({ color: colour, alpha: 0.5 }).circle(hx, hy, 4).fill({ color: 0xffffff, alpha: 0.85 });
+      return { x: hx, y: hy };
+    }
     if (p < RELEASE_AT) {
       const k = p / RELEASE_AT;
-      g.circle(hx, hy, 4 + 8 * k).fill({ color: colour, alpha: 0.35 + 0.4 * k });
-      g.circle(hx, hy, 2 + 3 * k).fill({ color: 0xffffff, alpha: 0.8 });
-      return;
+      g.circle(hx, hy, 5 + 9 * k).fill({ color: edge, alpha: 0.3 + 0.4 * k });
+      g.circle(hx, hy, 2 + 4 * k).fill({ color: 0xffffff, alpha: 0.85 });
+      return { x: hx, y: hy };
     }
-    const k = Math.min(1, (p - RELEASE_AT) / 0.25);
-    const fade = 1 - Math.max(0, (p - RELEASE_AT - 0.25) / (1 - RELEASE_AT - 0.25));
-    const x = hx + (this.cast.x - hx) * k;
-    const y = hy + (this.cast.y - hy) * k;
-    g.moveTo(hx, hy).lineTo(x, y).stroke({ color: colour, width: 7, alpha: 0.35 * fade });
-    g.moveTo(hx, hy).lineTo(x, y).stroke({ color: 0xffffff, width: 2, alpha: 0.85 * fade });
-    g.circle(x, y, 6).fill({ color: colour, alpha: 0.9 * fade });
+    // (let go: a flash in the hand, fading)
+    const k = Math.min(1, (p - RELEASE_AT) / 0.3);
+    g.circle(hx, hy, 14 + 10 * k).fill({ color: edge, alpha: 0.45 * (1 - k) });
+    g.circle(hx, hy, 5 * (1 - k)).fill({ color: 0xffffff, alpha: 0.9 * (1 - k) });
+    return { x: hx, y: hy };
   }
 
   /** The revive's threads of light from the king's raised hand: one running out to each hero being raised (reaching it as it stands), or
@@ -285,6 +330,7 @@ export class KingField {
     this.ruler = ruler;
     this.shown = '';
     this.cast = null;
+    this.casts.reset();
     this.rise = null;
     this.stoodAt = null;
     const { u, v } = kingSpot(b.board.w, b.board.d);
@@ -371,6 +417,7 @@ export class KingField {
     this.seen = null;
     this.clearTrail();
     this.cast = null;
+    this.casts.reset();
     this.rise = null;
     this.stoodAt = null;
   }

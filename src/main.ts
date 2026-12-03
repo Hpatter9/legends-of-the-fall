@@ -242,6 +242,8 @@ import { installTapGuard } from './tapGuard';
 import { guardRuns, installPopupGuard } from './popupGuard';
 import { CHAINS } from './sim/eidolonChainData';
 import { readMs } from './popupGuardRules';
+import { markReady, playMergeThread } from './mergeMark';
+import { tapMerge } from './mergeMarkRules';
 import { onSettings, openSettings, refreshUpdatesDot, setSetting, settings, saverOn } from './settings';
 import { FPS, FrameGate, stageFps, stageRendering, stageRes } from './coolRules';
 import { coolFrames, watchBattery } from './cool';
@@ -1724,7 +1726,7 @@ class Game {
     // in its own trial as a great being, EIDOLON-TRIAL)
     const qbNow = questBattleOfRun(this.run);
     // (phase 4: a duel has no War Horn and no Decree: the king stays out of it)
-    if (!this.b.duel) this.eid.arm(this.b, midBossWave(this.run, this.run.stage), !!qbNow && !!trialOfBattle(qbNow.id));
+    if (!this.b.duel) this.eid.arm(this.b, midBossWave(this.run, this.run.stage), (qbNow && trialOfBattle(qbNow.id)?.chain) || false);
     // (KING-SPELLS batch 2: the ruler's Decree, once a fight)
     if (!this.b.duel) armDecree(this.b, schoolOf(settings().ruler).decree);
     // (KING-FIRST 3b: the king's tree: its ranks, Enhancements and passives, and the passives' starting mana)
@@ -2025,6 +2027,8 @@ class Game {
     }
     // (RUNE-FLOAT: the runes a hero wears circle it, through the deploy and the fight)
     this.guard('the runes\' orbits', () => this.orbitRunes());
+    // (RUNE-FLOAT 2: the runes' row over the board drawn in this frame, never in one of its own)
+    this.guard('the runes\' row', () => this.runeFloat.tick(performance.now()));
     // (PAUSE-TIPS: paused, nothing of the fight moves: no tick, no effect, no show, no camera; the picture is only drawn again. A fight
     // that is somehow over under the card lets the pause go)
     if (this.paused) {
@@ -2713,7 +2717,11 @@ class Game {
     const { below, barBottom } = this.placeTopHud();
     const bar = $('bossBar');
     const head = bar.hidden ? below : barBottom - ORBS_ROW;
-    const area = { x: 0, y: head, w: viewW(), h: panel.top - head };
+    // (RUNE-FLOAT 2: the runes float in a row over the board's foot; the board is fitted above it, so no hero's tile is under a rune, and is seen
+    // through it below)
+    const hover = $('runeBand').hidden ? null : $('runeHover').getBoundingClientRect();
+    const foot = hover && hover.height ? Math.min(panel.top, hover.top) : panel.top;
+    const area = { x: 0, y: head, w: viewW(), h: foot - head };
     const b = this.b.board;
     let x0 = Infinity;
     let x1 = -Infinity;
@@ -4526,6 +4534,8 @@ class Game {
         this.chosen = null;
       } else this.chosen = d.id || null;
     } else if (!d.fromBoard && this.chosen && this.chosen !== d.id && canMerge(this.run, Number(this.chosen), Number(d.id))) this.mergeHeroes(Number(this.chosen), Number(d.id));
+    // (MERGE-MARK: a tap on a card ready to merge merges it with its match)
+    else if (!d.fromBoard && !this.chosen && tapMerge(mergeReady(this.run), Number(d.id), d.moved, this.b.phase === 'deploy', !!this.auto)) this.tapMerge(Number(d.id));
     else if (!d.fromBoard) this.chosen = this.chosen === d.id ? null : d.id;
     this.endDrag();
   }
@@ -4544,26 +4554,36 @@ class Game {
     this.markTiles();
   }
 
-  /** THUMB-HUD: the Merge button on a bench card whose hero has a match ready (it took the place of the ⇧ badge): a tap merges the pair as
-   *  Auto merge would (the fielded one, or the older, is the one that stays), no drag needed. */
-  private mergeButton(id: number): HTMLElement {
-    const btn = document.createElement('button');
-    btn.className = 'mergeMark mergeBtn';
-    btn.type = 'button';
-    btn.innerHTML = '<i aria-hidden="true"></i><span>Merge</span>';
-    btn.title = 'A match is ready: tap to merge the two (or drag one onto the other)';
-    btn.setAttribute('aria-label', 'Merge with its match');
-    // (a press on it still picks the card up, so a drag from the card's middle works as ever; only a tap that did not move merges)
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (this.b.phase !== 'deploy' || this.auto || performance.now() - this.draggedAt < 400) return;
-      const pair = mergeReady(this.run).find((p) => p.includes(id));
-      if (!pair) return;
-      this.chosen = null;
-      this.mergeHeroes(pair[0], pair[1]);
+  /** MERGE-MARK: a tap on a ready card's badge, or the card: the match's rim flares, a thread of gold runs to it (its card, or where it
+   *  stands on the board), then the pair merges as Auto merge would (the fielded one, or the older, is the one that stays). */
+  private merging = false;
+  private tapMerge(id: number): void {
+    if (this.merging || performance.now() - this.draggedAt < 400) return;
+    const pair = tapMerge(mergeReady(this.run), id, false, this.b.phase === 'deploy', !!this.auto);
+    if (!pair) return;
+    const card = $('bench').querySelector<HTMLElement>(`.card[data-id="${id}"]`);
+    const other = pair[1];
+    const otherCard = $('bench').querySelector<HTMLElement>(`.card[data-id="${other}"]`);
+    const unit = this.b.units.find((u) => u.side === 'hero' && u.tag === other && u.alive);
+    const sp = unit && this.sprites.get(unit.id);
+    let to: HTMLElement | { x: number; y: number } | null = otherCard && !otherCard.classList.contains('placed') ? otherCard : null;
+    if (!to && sp) {
+      const box = this.app.canvas.getBoundingClientRect();
+      const k = box.width / (this.app.renderer.screen.width || box.width);
+      const g = sp.root.toGlobal({ x: 0, y: -sp.tall * 0.5 });
+      to = { x: box.left + g.x * k, y: box.top + g.y * k };
+    }
+    this.chosen = null;
+    const merge = () => {
+      this.merging = false;
+      if (this.b.phase !== 'deploy') return;
+      const now = mergeReady(this.run).find((p) => p.includes(id));
+      if (now) this.mergeHeroes(now[0], now[1]);
       this.lightChosen();
-    });
-    return btn;
+    };
+    this.merging = true;
+    if (card && to) playMergeThread(card, to, merge);
+    else merge();
   }
 
   /** THUMB-HUD: tap to merge. While a hero is chosen between waves (a tap on its card or on it on the board), its matches light as they
@@ -4999,7 +5019,9 @@ class Game {
       // (ARMY-WEAKNESS: an arrow on the hero that hits the army's weakness (up) or its resistance (down))
       const arrow = arrowOf(this.run.mode?.kind === 'army' ? this.run.mode.army : undefined, h.kind);
       if (arrow) card.append(Object.assign(document.createElement('span'), { className: `matchMark ${arrow === '▲' ? 'up' : 'down'}`, textContent: arrow, title: arrow === '▲' ? `${heroName(h.kind)} hits this army's weakness` : `This army resists ${heroName(h.kind)}` }));
-      if (ready.has(h.id)) card.append(this.mergeButton(h.id));
+      // (MERGE-MARK: a hero with a match ready wears the rising-star badge in the card's corner, off its face, and the gold rim that breathes
+      // in step with its match's)
+      if (ready.has(h.id)) markReady(card, () => this.tapMerge(h.id));
       // (the last hero cannot be recycled)
       if (castHero) card.append(Object.assign(document.createElement('span'), { className: 'questLock', title: `${heroName(h.kind)} must fight in this quest`, innerHTML: QUEST_LOCK }));
       // (GUEST-HERO: a guest wears a GUEST badge, and is not the party's to recycle)
@@ -5080,7 +5102,7 @@ class Game {
 
   /** RUNE-FLOAT: the foes fallen this fight, and where the last of them (or the boss) fell, on the screen. */
   private foesDown = new WeakMap<Battle, Set<number>>();
-  private lastFoeAt: { x: number; y: number; boss: boolean } | null = null;
+  private lastFoeAt: { x: number; y: number; boss: boolean; world?: { layer: Container; x: number; y: number } } | null = null;
   private noteFoesDown(b: Battle): void {
     let seen = this.foesDown.get(b);
     if (!seen) {
@@ -5099,7 +5121,10 @@ class Game {
       const box = this.app.canvas.getBoundingClientRect();
       const k = box.width / (this.app.renderer.screen.width || box.width);
       const p = sp.root.toGlobal({ x: 0, y: -28 });
-      this.lastFoeAt = { x: box.left + p.x * k, y: box.top + p.y * k, boss };
+      // (RUNE-FLOAT 2: and where that is in the board's world, so a rune it drops stays over its tile as the camera moves)
+      const layer = sp.root.parent;
+      const w = layer ? layer.toLocal(p) : null;
+      this.lastFoeAt = { x: box.left + p.x * k, y: box.top + p.y * k, boss, world: layer && w ? { layer, x: w.x, y: w.y } : undefined };
     }
   }
 
@@ -5110,7 +5135,18 @@ class Game {
     const got = droppedRunes(before, runes.bag);
     if (!got.length) return;
     const at = this.lastFoeAt ?? { x: innerWidth / 2, y: innerHeight * 0.4 };
-    got.forEach((r, i) => this.runeFloat.pop(r, at.x, at.y, i, got.length));
+    // (RUNE-FLOAT 2: anchored in the world: where the foe's tile is on the screen now, until that board is taken down)
+    const world = this.lastFoeAt?.world;
+    const anchor = world
+      ? () => {
+          if (world.layer.destroyed || !world.layer.parent) return null;
+          const box = this.app.canvas.getBoundingClientRect();
+          const k = box.width / (this.app.renderer.screen.width || box.width);
+          const g = world.layer.toGlobal({ x: world.x, y: world.y });
+          return { x: box.left + g.x * k, y: box.top + g.y * k };
+        }
+      : undefined;
+    got.forEach((r, i) => this.runeFloat.pop(r, at.x, at.y, i, got.length, anchor));
   }
 
   /** RUNE-FLOAT: each frame, the orbits laid round the heroes who wear runes (still for reduced motion). */

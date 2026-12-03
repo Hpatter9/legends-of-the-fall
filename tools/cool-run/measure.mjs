@@ -7,7 +7,8 @@
 // The screens: the camp idle, the Heroes tab (the tavern), the War Room, a normal fight wave, a fight with ultimates and an
 // Eidolon's call, and a paused fight.
 //
-//   npm run web && node tools/cool-run/measure.mjs [--hz 120] [--cpu 4] [--secs 5] [--saver] [--nodraw] [--only camp,fight] [--profile] [--json out.json]
+//   npm run web && node tools/cool-run/measure.mjs [--hz 120] [--cpu 4] [--secs 5] [--saver] [--nodraw] [--only deploy,camp,fight] [--profile] [--json out.json]
+//   (`deploy`, RUNE-FLOAT 2: the deploy screen with a full bag of six runes over the board; every screen also gives its frames' mean and worst gap)
 //   ROOT=<another build's folder> measures another build (an older one, for the "before").
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -100,6 +101,8 @@ async function measure({ page, cdp }, secs = SECS) {
   const metric = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   await page.waitForTimeout(800);
+  // (RUNE-FLOAT 2: the gaps between the page's frames as it draws them, for the mean and the worst frame)
+  await page.evaluate(() => { const gaps = (window.__gaps = []); let last = performance.now(); const step = (t) => { gaps.push(t - last); last = t; if (window.__gaps === gaps) requestAnimationFrame(step); }; requestAnimationFrame(step); });
   const a = await page.evaluate(() => ({ t: performance.now(), ticks: __cool.ticks, drawn: __cool.drawn, pixels: __cool.pixels }));
   const ma = await metric();
   if (PROFILE) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
@@ -114,6 +117,7 @@ async function measure({ page, cdp }, secs = SECS) {
     hot = [...self].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `${Math.round(v)} ms ${k}`);
   }
   const b = await page.evaluate(() => ({ t: performance.now(), ticks: __cool.ticks, drawn: __cool.drawn, pixels: __cool.pixels }));
+  const gaps = await page.evaluate(() => { const g = window.__gaps.slice(2); window.__gaps = null; return g; });
   const mb = await metric();
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   const s = (b.t - a.t) / 1000;
@@ -123,6 +127,8 @@ async function measure({ page, cdp }, secs = SECS) {
     script: Math.round(((mb.ScriptDuration - ma.ScriptDuration) * 1000) / s),
     style: Math.round((((mb.RecalcStyleDuration ?? 0) - (ma.RecalcStyleDuration ?? 0) + (mb.LayoutDuration ?? 0) - (ma.LayoutDuration ?? 0)) * 1000) / s),
     mpx: +((b.pixels - a.pixels) / s / 1e6).toFixed(1),
+    mean: gaps.length ? +(gaps.reduce((x, y) => x + y, 0) / gaps.length).toFixed(1) : 0,
+    worst: gaps.length ? +Math.max(...gaps).toFixed(1) : 0,
     res: await page.evaluate(() => window.__game?.app?.renderer?.resolution ?? null),
     ...(hot ? { hot } : {}),
   };
@@ -155,6 +161,31 @@ async function once() {
     await p.ctx.close();
   }
 
+  // ---- RUNE-FLOAT 2: the deploy screen with a full bag of six runes floating over the board
+  if (want('deploy')) {
+    const p = await page0();
+    await p.page.mouse.click(206, 300);
+    await p.page.evaluate(async ([party]) => {
+      const g = window.__game;
+      const r = JSON.parse(JSON.stringify(g.run));
+      Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'beasts' }, stage: 5, over: false, cleared: false, gold: 0, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
+      g.home.go(() => {});
+      g.startRun(r);
+      g.autoArrange(true);
+      await new Promise((res) => setTimeout(res, 500));
+      const bag = [['ember', 1], ['bulwark', 2], ['arcana', 3], ['gale', 4], ['wellspring', 5], ['hawk', 1]];
+      g.run.runes = { bag: bag.map(([kind, lv], i) => ({ id: i + 1, kind, lv })), worn: {}, next: 7 };
+      g.refitRunes([]);
+      g.refresh?.();
+    }, [PARTY]);
+    await p.page.waitForTimeout(3500);
+    await gotIt(p.page);
+    results.deploy = await measure(p);
+    results.deploy.runes = await p.page.evaluate(() => document.querySelectorAll('#runeBand .rfRune').length);
+    if (p.errors.length) console.log('deploy errors', p.errors.slice(0, 5));
+    await p.ctx.close();
+  }
+
   // ---- the fights: a normal wave, a wave with ultimates and an Eidolon's call, a paused fight
   if (want('fight') || want('ult') || want('paused')) {
     const p = await p0fight();
@@ -184,7 +215,7 @@ const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.lengt
 const results = {};
 for (const k of Object.keys(runs[0])) {
   const all = runs.map((x) => x[k]);
-  results[k] = { ...all[0], ...Object.fromEntries(['fps', 'busy', 'script', 'style', 'mpx'].map((m) => [m, median(all.map((x) => x[m]))])), ...(RUNS > 1 ? { busyRuns: all.map((x) => x.busy) } : {}) };
+  results[k] = { ...all[0], ...Object.fromEntries(['fps', 'busy', 'script', 'style', 'mpx', 'mean', 'worst'].map((m) => [m, median(all.map((x) => x[m]))])), ...(RUNS > 1 ? { busyRuns: all.map((x) => x.busy) } : {}) };
 }
 
 async function p0fight() {
@@ -210,10 +241,10 @@ async function p0fight() {
   return p;
 }
 
-const NAMES = { camp: 'Camp (idle)', heroes: 'Heroes tab', war: 'War Room', fight: 'Fight wave', ult: 'Ultimates + Eidolon', paused: 'Paused fight' };
+const NAMES = { deploy: 'Deploy, six runes', camp: 'Camp (idle)', heroes: 'Heroes tab', war: 'War Room', fight: 'Fight wave', ult: 'Ultimates + Eidolon', paused: 'Paused fight' };
 console.log(`${root} at ${HZ} Hz,${RUNS > 1 ? ` median of ${RUNS} runs,` : ''} CPU x${CPU}, ${W}x${H} @${DPR}${SAVER ? ', saver' : ''}${NODRAW ? ', WebGL draws skipped' : ''}`);
-console.log('screen                 frames/s  busy ms/s (script, style+layout)  canvas Mpx/s  stage res');
-for (const [k, v] of Object.entries(results)) console.log(`${NAMES[k].padEnd(22)} ${String(v.fps).padStart(8)}  ${String(v.busy).padStart(9)} (${v.script}, ${v.style})${' '.repeat(14)}${String(v.mpx).padStart(8)}  ${v.res}`);
+console.log('screen                 frames/s  busy ms/s (script, style+layout)  canvas Mpx/s  stage res  frame mean / worst ms');
+for (const [k, v] of Object.entries(results)) console.log(`${NAMES[k].padEnd(22)} ${String(v.fps).padStart(8)}  ${String(v.busy).padStart(9)} (${v.script}, ${v.style})${' '.repeat(14)}${String(v.mpx).padStart(8)}  ${v.res}  ${v.mean} / ${v.worst}${v.runes !== undefined ? `  (${v.runes} runes)` : ''}`);
 for (const [k, v] of Object.entries(results)) if (v.hot) console.log(`${k}:\n  ${v.hot.join('\n  ')}`);
 if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ hz: HZ, cpu: CPU, saver: SAVER, nodraw: NODRAW, root, results }, null, 1));
 await browser.close();
