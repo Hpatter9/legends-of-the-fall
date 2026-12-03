@@ -83,6 +83,26 @@ try {
     r.box = await page.evaluate(() => { const w = document.querySelector('.wtWrap').getBoundingClientRect(); return { top: Math.round(w.top), bottom: Math.round(w.bottom), w: Math.round(w.width), pageW: document.documentElement.scrollWidth }; });
     assert.ok(r.box.pageW <= width, 'no sideways scroll');
     await page.screenshot({ path: `${out}/open-${width}.jpg`, type: 'jpeg', quality: 82 });
+    // (WAR-TABLE-TOAST: a toast raised over the table starts under its head, never over the War Room's title: one told now, measured)
+    r.toast = await page.evaluate(async () => {
+      // (it waits its turn in the toasts' queue behind any the save's load raised, then shows)
+      window.__toastLines?.(['A notice over the war table']);
+      let t = null;
+      for (let n = 0; n < 60 && !t; n++) {
+        await new Promise((res) => setTimeout(res, 250));
+        t = [...document.querySelectorAll('.toast.show')].find((e) => e.textContent === 'A notice over the war table') ?? null;
+      }
+      // (measured once it has slid down into its place)
+      await new Promise((res) => setTimeout(res, 600));
+      const h = document.querySelector('.wtHead');
+      if (!t || !h) return { shown: !!t };
+      const a = t.getBoundingClientRect();
+      const b = h.getBoundingClientRect();
+      return { shown: true, toastTop: Math.round(a.top), headBottom: Math.round(b.bottom) };
+    });
+    console.log(JSON.stringify(r.toast));
+    if (r.toast.shown) assert.ok(r.toast.toastTop >= r.toast.headBottom - 1, 'a toast starts under the war table\'s head');
+    await page.screenshot({ path: `${out}/toast-${width}.jpg`, type: 'jpeg', quality: 82 });
     await table("t.view('whole')");
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${out}/whole-${width}.jpg`, type: 'jpeg', quality: 82 });
