@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { AREAS } from '../src/sim/board';
 import { REVIVE_MS } from '../src/sim/lives';
 import { FLOORS } from '../src/render/floorRules';
+import { CAST_HAND } from '../src/kingHandData';
 import { CAST_MS, facingTo, FACINGS, frameAt, IDLE_FULL_MS, IDLE_MS, KING_CELL, KING_SHEETS, kingFacing, kingGround, kingPose, MARGIN, RELEASE_AT, RELEASE_HOLD, REVIVE_HOLD, REVIVE_LEAD, RISE_MS, reviveBeats, sheetFile, SHEET_FRAMES, sheetFrame, standIn, swayAt, type PoseState } from '../src/kingRigRules';
 import { kingShown } from '../src/kingFieldRules';
 
@@ -163,4 +164,13 @@ test('ART-WIRE-5: a sixteen-frame idle breathes slower, every frame playing, non
   assert.deepEqual(sheetFrame('idle', 'sw', 0, false, noWest), { sheet: 'idle-se', frame: 0, flip: true });
   // (the cast of twelve frames releases on its sixth, frame 5, where the owner's paintings thrust the hand)
   assert.equal(frameAt('cast', 12, (RELEASE_AT + RELEASE_HOLD / 2) * CAST_MS), 5);
+});
+
+test('ART-WIRE-5: every ruler\'s casting hand is measured from its painted cast, ahead of it and up at its reach', () => {
+  for (const r of ['ash_empress', 'ember_sovereign', 'frost_witch', 'gilded_necromancer', 'iron_stag', 'moon_oracle', 'rose_duchess', 'starlit_empress', 'storm_corsair', 'sun_viper']) {
+    const h = CAST_HAND[r];
+    assert.ok(h, r);
+    assert.ok(h[0] > 0.1 && h[0] < 0.5, `${r}: ahead of the king (${h[0]})`);
+    assert.ok(h[1] < -0.6 && h[1] > -1, `${r}: up at the reach of its arm (${h[1]})`);
+  }
 });
