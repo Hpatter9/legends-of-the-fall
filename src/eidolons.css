@@ -395,3 +395,4 @@ body[data-phase='fight'] #panel > .ehFight { display: flex; }
 .ecLayer.epic:not(.still):is([data-stage='sprite'], [data-stage='build']) .ecDim { opacity: calc(var(--dim) * 0.5); }
 .ecLayer.epic:not(.still)[data-stage='strike'] .ecDim { opacity: calc(var(--dim) * 0.25); }
 .ecWhite { inset: 0; background: radial-gradient(ellipse at 50% 42%, #fffef6, #fff6d8 60%, #ffeeb8); opacity: 0; }
+.ecShade { inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(8, 10, 30, 0.75), rgba(4, 4, 16, 0.95)); opacity: 0; }

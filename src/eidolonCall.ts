@@ -80,6 +80,8 @@ export interface EidolonCallOpts {
   anchor: (id: number) => { x: number; y: number } | null;
   /** A tile's ground on the page (client px). */
   tile: (u: number, v: number) => { x: number; y: number } | null;
+  /** EIDOLON-EPIC: a fighter thrown up into the air by the blow (Gorm's pillars launch the foes on them), px over its ground; 0 sets it down. */
+  toss?: (id: number, px: number) => void;
   /** EIDOLON-EPIC: a point of the ground on the page (client px), fractional tiles and off the board too, at the nearest tile's height. */
   ground?: (u: number, v: number) => { x: number; y: number } | null;
   /** After the strike: a hero's reaction line (the page shows it as a quip from a hero standing). */
@@ -674,6 +676,7 @@ export class EidolonCall {
       this.p.epic = new EpicRun(e.id, strikeShape(b, e.id, this.aim), {
         cc: this.cc, host: this.board, layer: L, env: this.env, glow: look.glow, b, fx: this.opts.fx, page: (u, v) => this.pageOf(u, v), k: this.boardK(),
         figure: figureUrl(e.id), reduced: this.reduced, saver: saverOn(), shake: settings().shake, pace: this.p.epicPace,
+        toss: this.opts.toss,
       });
     }
     // (the owner's addition: the sprite that comes onto the board and performs the attack, when a pack has one)

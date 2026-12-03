@@ -16,6 +16,18 @@ Run: python3 tools/blender-fx/eidolons/epic_parts.py <out dir>          (PART=fl
   iceshatter the same cluster shattering: the spires break, shards thrown up and out, falling
   iceburst   the eruption as she dives through the ring: spires driven up from the middle, shards thrown wide, a cold white core
   steam      cold steam curling up off the ice, a loop
+  pylon      Voltara's brass coil-pylon: dropping from above, hammered into the ground, then humming (its last frames a loop)
+  arc        an arc of lightning leaping across the frame from side to side, a loop (the page stretches it pylon to pylon)
+  bolt       the colossal bolt out of the sky down into her staff: forming, blazing and flickering, gone
+  sparks     small sparks crawling along the ground and dying, a loop
+  motes      static motes rising off the charged ground, a loop
+  discharge  the cage's discharge at its middle: forks of lightning thrown out from a blue-white core
+  fern       on the ground: a lightning-fern burn, branching out white-hot, then cooling to a dark scar and fading
+  mound      Gorm's mound: the ground heaving up and boulders grinding up out of it into a heap, dust pouring off
+  gpillar    a stone pillar bursting up abruptly, gravel thrown, standing, then sinking back
+  gravel     gravel and grit thrown up off a blow and falling
+  grit       grit falling through the air, a loop
+  crumble    the titan's stones tumbling down into a heap of rubble and settling, dust rolling off
 
 Each is rendered from the game's camera at 1.5 times the heroes' pixels, see-through, to <out>/<part>/NNN.png (the scene, camera and
 looks are askel.py's and parts.py's).
@@ -45,6 +57,18 @@ PARTS = {
     'iceshatter': (176, 208, 12, 1.8),
     'iceburst': (288, 320, 16, 2.6),
     'steam': (72, 160, 16, 2.0),
+    'pylon': (80, 208, 14, 1.9),
+    'arc': (256, 64, 8, 0.0),
+    'bolt': (160, 560, 10, 8.0),
+    'sparks': (96, 56, 10, 0.3),
+    'motes': (160, 224, 12, 2.6),
+    'discharge': (224, 224, 10, 1.2),
+    'fern': (88, 48, 8, 0.0),
+    'mound': (224, 176, 14, 1.0),
+    'gpillar': (128, 288, 16, 2.4),
+    'gravel': (128, 128, 10, 1.0),
+    'grit': (128, 192, 12, 2.4),
+    'crumble': (224, 224, 16, 1.6),
 }
 # Dawn's light from its thin edge to its core (aurelan_parts.py's): amber, gold, white.
 DAWN = [(0.2, (0.3, 0.12, 0.0, 1)), (0.3, (0.75, 0.35, 0.02, 1)), (0.42, (1.0, 0.58, 0.06, 1)), (0.56, (1.0, 0.78, 0.2, 1)), (0.7, (1.0, 0.9, 0.5, 1)), (0.84, (1.0, 0.97, 0.8, 1)), (0.95, (1, 1, 1, 1))]
@@ -537,8 +561,399 @@ def steam():
     render(sc, 'steam', n, step)
 
 
+def brass_mat():
+    """Polished brass and copper: warm, metallic, a little worn."""
+    m, nt = mat('brass')
+    pb = nt.nodes.new('ShaderNodeBsdfPrincipled')
+    pb.inputs['Base Color'].default_value = (0.78, 0.45, 0.18, 1)
+    pb.inputs['Metallic'].default_value = 0.95
+    pb.inputs['Roughness'].default_value = 0.32
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(pb.outputs[0], out.inputs['Surface'])
+    return m
+
+
+def warm_lights(sc):
+    """A warm sun from the upper left and a cool fill, for metal and stone."""
+    import gorm_parts as G
+    G.lights(sc)
+
+
+def pylon():
+    """A coil-pylon: a brass post wound with copper coils, a glass ball on top. It drops out of the sky (frames 0 to 3), is driven into the
+    ground (4, the post shuddering, 5), then hums: blue light flickering in the ball and along the coils (6 to 13, a loop)."""
+    import voltara_parts as V
+    sc, n = scene('pylon')
+    warm_lights(sc)
+    brass = brass_mat()
+    hum, clock = light_mat(stops=[(0.2, (0.1, 0.2, 0.7, 1)), (0.45, (0.4, 0.75, 1.0, 1)), (0.75, (0.9, 0.97, 1.0, 1)), (0.95, (1, 1, 1, 1))], threads=False, strength=1.4)
+    root = A.empty('pylon')
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.09, depth=2.6)
+    post = bpy.context.object
+    post.data.materials.append(brass)
+    post.parent = root
+    post.location = (0, 0, 1.3)
+    bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.3, radius2=0.1, depth=0.35)
+    foot = bpy.context.object
+    foot.data.materials.append(brass)
+    foot.parent = root
+    foot.location = (0, 0, 0.17)
+    coils = []
+    for j in range(5):
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.2 - 0.015 * j, minor_radius=0.035, major_segments=24, minor_segments=8)
+        o = bpy.context.object
+        o.data.materials.append(brass)
+        o.parent = root
+        o.location = (0, 0, 1.0 + 0.28 * j)
+        coils.append(o)
+    ballo = ball(root, hum, (0, 0, 2.75), (0.2, 0.2, 0.2), sub=3)
+    glowc = [ball(root, hum, (0, 0, 1.0 + 0.28 * j), (0.24, 0.24, 0.05), sub=2) for j in range(5)]
+
+    def step(i):
+        clock.outputs[0].default_value = i * 0.4
+        fall = clamp(1 - i / 4)
+        root.location = (0, 0, 6.0 * fall ** 2 - (0.12 if i == 4 else 0.04 if i == 5 else 0))
+        on = 0.0 if i < 5 else 0.55 + 0.45 * abs(math.sin(i * 1.9))
+        tint(ballo, 1 - on, on)
+        for j, o in enumerate(glowc):
+            f = 0.0 if i < 6 else 0.35 * abs(math.sin(i * 1.3 + j))
+            tint(o, 1 - f, 0.5)
+
+    render(sc, 'pylon', n, step)
+
+
+def arc():
+    """An arc leaping across the frame: a jagged strand from the left edge to the right, a thinner one beside it, new kinks each frame."""
+    import voltara_parts as V
+    fw, fh, n, lift = PARTS['arc']
+    sc = A.reset(fw, fh, (0, 0, 0))
+    m = V.bolt_mat()
+    bolts = [V.Bolt(m, 22) for _ in range(3)]
+    r = random.Random(5)
+    L = fw / A.PX
+
+    def step(i):
+        bolts[0].draw(r, -L / 2, 0, L / 2, 0, 0.07, 0.28)
+        bolts[1].draw(r, -L / 2, 0.05, L / 2, -0.05, 0.03, 0.4, 0.0, 0.3)
+        if i % 2:
+            bolts[2].draw(r, -L * 0.2, 0, L * 0.15, -0.3, 0.025, 0.25, 0.0, 0.5)
+        else:
+            bolts[2].hide()
+
+    render(sc, 'arc', n, step)
+
+
+def bolt():
+    """The colossal bolt: a fork of light from the top of the frame down to the ground point, forming (0 to 1), blazing and flickering
+    with its forks (2 to 6), thinning away (7 to 9)."""
+    import voltara_parts as V
+    sc, n = scene('bolt')
+    m = V.bolt_mat()
+    bolts = [V.Bolt(m, 26) for _ in range(5)]
+    r = random.Random(9)
+    halo, clock = light_mat(stops=[(0.2, (0.1, 0.2, 0.7, 1)), (0.5, (0.5, 0.8, 1.0, 1)), (0.9, (1, 1, 1, 1))], threads=False, strength=1.2)
+    foot = ball(None, halo, (0, 0, 0.1), (1, 1, 0.2), sub=3)
+
+    def step(i):
+        clock.outputs[0].default_value = i * 0.4
+        top = 17.0
+        if i < 2:
+            # (it forms from the sky down)
+            V.strike(r, bolts, 0.0, top, 0.22, 0.6, forks=1, fade=0.3)
+            for b in bolts:
+                for v in b.ob.data.vertices:
+                    if v.co.z < top * (1 - (i + 1) / 2.2):
+                        v.co.z = top * (1 - (i + 1) / 2.2)
+                b.ob.data.update()
+        else:
+            fade = clamp((i - 6) / 3.5)
+            V.strike(r, bolts, 0.0, top, 0.34 * (1 - 0.6 * fade), 0.7, forks=4 if i < 7 else 2, fade=fade)
+        # (the strike's foot: a small hot spot, no disc)
+        on = 1.0 if 2 <= i <= 6 else 0.0
+        foot.scale = (0.18 * on + 0.01, 0.18 * on + 0.01, 0.08)
+        tint(foot, 1 - on, 0.8)
+
+    render(sc, 'bolt', n, step)
+
+
+def sparks():
+    """Little sparks crawling along the ground and dying: short jagged strands near the ground, a few at a time, a loop."""
+    import voltara_parts as V
+    sc, n = scene('sparks')
+    m = V.bolt_mat()
+    bolts = [V.Bolt(m, 6) for _ in range(5)]
+    r = random.Random(13)
+    places = [(r.uniform(-1.2, 1.2), r.uniform(0, n)) for _ in bolts]
+
+    def step(i):
+        for b, (a, ph) in zip(bolts, places):
+            life = ((i - ph) % n) / n
+            if life > 0.45:
+                b.hide()
+                continue
+            x = a + life * 1.4
+            b.draw(r, x, 0.08, x + r.uniform(0.35, 0.7), 0.05 + r.uniform(-0.05, 0.15), 0.055, 0.12, 0.0, life * 1.6)
+
+    render(sc, 'sparks', n, step)
+
+
+def motes():
+    """Static motes rising off charged ground: small blue-white points drifting up, flickering, a loop."""
+    sc, n = scene('motes')
+    em, _ = A.flat_mat((0.55, 0.8, 1.0, 1), 2.4)
+    hot, _ = A.flat_mat((0.95, 0.98, 1.0, 1), 3.0)
+    bits = [(ball(None, hot if k % 3 == 0 else em, sub=1, smooth=False), rnd.uniform(-2.0, 2.0), rnd.uniform(0, 5.5), rnd.uniform(0, math.tau), rnd.uniform(0.025, 0.05)) for k in range(36)]
+
+    def step(i):
+        t = i / n
+        for o, x, z0, ph, r in bits:
+            z = (z0 + 5.5 * t) % 5.5
+            sway = 0.15 * math.sin(math.tau * t * 2 + ph)
+            o.location = ((x + sway) * ACROSS[0], (x + sway) * ACROSS[1], z)
+            k = r * min(1.0, z / 0.5, (5.5 - z) / 0.8) * (0.6 + 0.4 * abs(math.sin(i * 2.1 + ph)))
+            o.scale = (k, k, k)
+
+    render(sc, 'motes', n, step)
+
+
+def discharge():
+    """The cage's discharge: a blue-white core flares and forks of lightning are thrown out from it every way, then thin away."""
+    import voltara_parts as V
+    sc, n = scene('discharge')
+    m = V.bolt_mat()
+    bolts = [V.Bolt(m, 12) for _ in range(9)]
+    r = random.Random(21)
+    core_m, clock = light_mat(stops=[(0.2, (0.1, 0.2, 0.7, 1)), (0.5, (0.5, 0.8, 1.0, 1)), (0.85, (1, 1, 1, 1))], threads=False, strength=1.8)
+    core = ball(None, core_m, (0, 0, 1.2), sub=3)
+
+    def step(i):
+        clock.outputs[0].default_value = i * 0.4
+        g = i / (n - 1)
+        core.scale = ((0.1 + 0.18 * clamp(i / 2)) * (1 - 0.8 * g),) * 3
+        tint(core, clamp(g * 1.3), 1.0)
+        for j, b in enumerate(bolts):
+            a = j / len(bolts) * math.tau + r.uniform(-0.2, 0.2)
+            ln = (1.4 + 2.4 * clamp(i / 3)) * r.uniform(0.75, 1.1)
+            b.draw(r, 0, 1.2, math.cos(a) * ln, 1.2 + math.sin(a) * ln * 0.8, 0.16 * (1 - 0.6 * g), 0.4, 0.0, clamp(g * 1.1))
+
+    render(sc, 'discharge', n, step)
+
+
+def fern_image(path, size=256, seed=3):
+    """A lightning-fern (a Lichtenberg figure): white branches out from the middle, drawn into a picture once."""
+    from PIL import Image, ImageDraw, ImageFilter
+    im = Image.new('L', (size, size), 0)
+    d = ImageDraw.Draw(im)
+    r = random.Random(seed)
+
+    def branch(x, y, a, ln, w, depth):
+        if depth > 6 or ln < 3:
+            return
+        for _ in range(r.randint(3, 6)):
+            nx, ny = x + math.cos(a) * ln / 4, y + math.sin(a) * ln / 4
+            d.line((x, y, nx, ny), fill=255, width=max(1, int(w)))
+            x, y, a = nx, ny, a + r.uniform(-0.5, 0.5)
+            if r.random() < 0.45:
+                branch(x, y, a + r.choice((-1, 1)) * r.uniform(0.4, 1.0), ln * 0.6, w * 0.7, depth + 1)
+        branch(x, y, a, ln * 0.7, w * 0.8, depth + 1)
+
+    for k in range(7):
+        branch(size / 2, size / 2, k / 7 * math.tau + r.uniform(-0.2, 0.2), size * 0.42, 4, 0)
+    im = im.filter(ImageFilter.GaussianBlur(1.2))
+    im.save(path)
+
+
+def fern():
+    """On the ground: a lightning-fern burn, its branches white-hot (frames 0 to 2), cooling through orange to a dark scar (3 to 5), fading
+    (6, 7)."""
+    sc, n = scene('fern')
+    path = os.path.join(OUT, 'fern-mask.png')
+    fern_image(path)
+    m, nt = mat('fern')
+    img = A.image_node(nt, path)
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    nt.links.new(tc.outputs['UV'], img.inputs['Vector'])
+    heat = value(nt)
+    fade = value(nt)
+    lit = mth(nt, 'MULTIPLY', img.outputs['Color'], heat)
+    col = ramp(nt, lit, [(0.0, (0.05, 0.03, 0.03, 1)), (0.3, (0.45, 0.12, 0.02, 1)), (0.6, (1.0, 0.55, 0.15, 1)), (0.85, (0.85, 0.92, 1.0, 1)), (1.0, (1, 1, 1, 1))])
+    alpha = mth(nt, 'MULTIPLY', mth(nt, 'MULTIPLY', img.outputs['Color'], 2.5), fade)
+    glow(nt, col.outputs['Color'], alpha, 1.0)
+    bpy.ops.mesh.primitive_plane_add(size=2.6)
+    o = bpy.context.object
+    o.data.materials.append(m)
+
+    def step(i):
+        heat.outputs[0].default_value = 1.0 if i < 2 else max(0.0, 1.0 - (i - 1) * 0.3)
+        fade.outputs[0].default_value = 1.0 if i < 6 else 1.0 - (i - 5) * 0.4
+
+    render(sc, 'fern', n, step)
+
+
+def gorm_rock():
+    import gorm_parts as G
+    return G, G.rock_mat()
+
+
+def mound():
+    """The ground heaving: a low heap rising, boulders grinding up out of it one after another into a pile, dust pouring off."""
+    sc, n = scene('mound')
+    G, rock = gorm_rock()
+    G.lights(sc)
+    dust, clock = dust_mat()
+    stones = []
+    for j in range(14):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1)
+        o = bpy.context.object
+        o.data.materials.append(rock)
+        for v in o.data.vertices:
+            v.co *= rnd.uniform(0.75, 1.15)
+        a = rnd.uniform(0, math.tau)
+        d = rnd.uniform(0, 0.9) * (1 - j / 18)
+        stones.append((o, math.cos(a) * d, math.sin(a) * d, rnd.uniform(0.3, 0.55) * (1.3 - j / 20), 0.2 + j * 0.09, j / 14 * 0.75))
+    puffs = [ball(None, dust, sub=3) for _ in range(8)]
+
+    def step(i):
+        clock.outputs[0].default_value = i * 0.25
+        g = i / (n - 1)
+        for o, x, y, r, z, lag in stones:
+            up = out3(clamp((g - lag) / 0.25))
+            o.scale = (r, r, r * 0.8)
+            o.location = (x, y, -r + (z + r) * up)
+            G.heat(o, 0.0 if up > 0 else 1.0, 0.3 * (1 - up))
+        for j, o in enumerate(puffs):
+            a = j / 8 * math.tau
+            k = seg(g, 0.1, 1.0)
+            o.location = (math.cos(a) * (0.6 + 0.9 * k), math.sin(a) * (0.6 + 0.9 * k), 0.2 + 0.4 * k)
+            o.scale = (0.45 + 0.35 * k,) * 3
+            tint(o, 1.0 if g < 0.1 else clamp(0.2 + 0.7 * k ** 1.5))
+
+    render(sc, 'mound', n, step)
+
+
+def gpillar():
+    """A stone pillar: bursting up out of the ground in two frames (0, 1), gravel thrown (to 6), standing (to 9), sinking back (10 to 15)."""
+    sc, n = scene('gpillar')
+    G, rock = gorm_rock()
+    G.lights(sc)
+    col = G.slab(rock, 0.55)
+    cap = G.slab(rock, 0.3)
+    bits = G.rocks(rock, 12, (0.6, 1.6), (2.0, 4.0), (0.06, 0.14))
+    dust, clock = dust_mat()
+    puffs = [ball(None, dust, sub=3) for _ in range(6)]
+
+    def step(i):
+        clock.outputs[0].default_value = i * 0.3
+        up = 1.0 if 1 <= i <= 9 else (0.55 if i == 0 else 1 - ease(seg(i, 9, 15)))
+        h = 3.4 * up
+        col.scale = (0.55, 0.5, max(0.01, h))
+        col.location = (0, 0, h / 2)
+        col.rotation_euler = (0.06, -0.05, 0.4)
+        cap.scale = (0.42, 0.38, max(0.01, 0.6 * up))
+        cap.location = (0.05, 0.0, h + 0.3 * up)
+        cap.rotation_euler = (0.1, 0.12, 0.7)
+        G.heat(col, 0.0, 0.5 * clamp(1 - i / 5))
+        G.heat(cap, 0.0, 0.5 * clamp(1 - i / 5))
+        tt = i / 6
+        for o, vx, vy, vz, sz, sp in bits:
+            o.location = (vx * tt, vy * tt, 0.4 + vz * tt - 5.0 * tt * tt)
+            o.scale = (sz,) * 3
+            o.rotation_euler = (sp * tt * 4, sp * tt * 3, sp)
+            o.hide_render = i > 6 or o.location.z < -0.1
+        for j, o in enumerate(puffs):
+            a = j / 6 * math.tau
+            k = seg(i, 0, 8) if i < 10 else seg(i, 9, 15)
+            o.location = (math.cos(a) * (0.5 + 0.8 * k), math.sin(a) * (0.5 + 0.8 * k), 0.2 + 0.3 * k)
+            o.scale = (0.35 + 0.3 * k,) * 3
+            tint(o, clamp(0.25 + 0.75 * k ** 1.3))
+
+    render(sc, 'gpillar', n, step)
+
+
+def gravel():
+    """Gravel and grit thrown up off a blow, falling back, a little dust."""
+    sc, n = scene('gravel')
+    G, rock = gorm_rock()
+    G.lights(sc)
+    bits = G.rocks(rock, 18, (0.4, 1.4), (2.0, 4.5), (0.04, 0.11))
+
+    def step(i):
+        tt = i / (n - 1) * 1.1
+        for o, vx, vy, vz, sz, sp in bits:
+            o.location = (vx * tt, vy * tt, 0.2 + vz * tt - 6.0 * tt * tt)
+            o.scale = (sz,) * 3
+            o.rotation_euler = (sp * tt * 4, sp * tt * 3, sp)
+            o.hide_render = o.location.z < -0.05
+
+    render(sc, 'gravel', n, step)
+
+
+def grit():
+    """Grit falling through the air: small stones and dust specks dropping, a loop."""
+    sc, n = scene('grit')
+    G, rock = gorm_rock()
+    G.lights(sc)
+    bits = []
+    for k in range(30):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1)
+        o = bpy.context.object
+        o.data.materials.append(rock)
+        o.color = (0, 0, 0, 1)                                              # (whole: the rock's red is how far it has crumbled)
+        bits.append((o, rnd.uniform(-1.8, 1.8), rnd.uniform(0, 5.5), rnd.uniform(0.06, 0.12), rnd.choice((1, 1, 2))))
+
+    def step(i):
+        t = i / n
+        for o, x, z0, r, turns in bits:
+            z = (z0 - 5.5 * t * turns) % 5.5
+            o.location = (x * ACROSS[0], x * ACROSS[1], z)
+            k = r * min(1.0, z / 0.4, (5.5 - z) / 0.4)
+            o.scale = (k, k, k)
+
+    render(sc, 'grit', n, step)
+
+
+def crumble():
+    """The titan crumbling: his stones tumbling down from where they stood into a heap of rubble, bouncing and settling, dust rolling
+    out from the foot of it."""
+    sc, n = scene('crumble')
+    G, rock = gorm_rock()
+    G.lights(sc)
+    dust, clock = dust_mat()
+    stones = []
+    for j in range(16):
+        bpy.ops.mesh.primitive_cube_add(size=1)
+        o = bpy.context.object
+        o.data.materials.append(rock)
+        for v in o.data.vertices:
+            v.co *= rnd.uniform(0.8, 1.1)
+        o.color = (0, 0, 0, 1)
+        a = rnd.uniform(0, math.tau)
+        stones.append((o, rnd.uniform(-0.4, 0.4), rnd.uniform(-0.4, 0.4), 0.6 + j * 0.22, math.cos(a) * rnd.uniform(0.3, 1.1), math.sin(a) * rnd.uniform(0.3, 1.1), rnd.uniform(0.28, 0.48), j / 16 * 0.35))
+    puffs = [ball(None, dust, sub=3) for _ in range(10)]
+
+    def step(i):
+        clock.outputs[0].default_value = i * 0.25
+        g = i / (n - 1)
+        for o, x, y, z0, hx, hy, sz, lag in stones:
+            k = ease(clamp((g - lag) / 0.45))
+            zr = sz * 0.5 + 0.25 * (1 - abs(hx))
+            o.location = (x + (hx - x) * k, y + (hy - y) * k, z0 + (zr - z0) * k)
+            o.scale = (sz, sz * 0.9, sz * 0.8)
+            o.rotation_euler = (k * 1.3 + lag * 5, k * 0.8, lag * 9)
+        for j, o in enumerate(puffs):
+            a = j / 10 * math.tau
+            m = seg(g, 0.2, 1.0)
+            o.location = (math.cos(a) * (0.6 + 1.4 * m), math.sin(a) * (0.6 + 1.4 * m), 0.25 + 0.5 * m)
+            o.scale = (0.5 + 0.4 * m,) * 3
+            tint(o, 1.0 if g < 0.2 else clamp(0.15 + 0.8 * m ** 1.4))
+
+    render(sc, 'crumble', n, step)
+
+
 ALL = {'flamejet': flamejet, 'shimmer': shimmer, 'dust': dust, 'smoulder': smoulder, 'column': column, 'lightwave': lightwave, 'emblem': emblem,
-       'icewave': icewave, 'icewall': icewall, 'iceshatter': iceshatter, 'iceburst': iceburst, 'steam': steam}
+       'icewave': icewave, 'icewall': icewall, 'iceshatter': iceshatter, 'iceburst': iceburst, 'steam': steam,
+       'pylon': pylon, 'arc': arc, 'bolt': bolt, 'sparks': sparks, 'motes': motes, 'discharge': discharge, 'fern': fern,
+       'mound': mound, 'gpillar': gpillar, 'gravel': gravel, 'grit': grit, 'crumble': crumble}
 
 if __name__ == '__main__':
     for key in (os.environ.get('PART') or ','.join(ALL)).split(','):

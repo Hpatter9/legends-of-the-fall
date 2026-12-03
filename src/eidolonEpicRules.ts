@@ -7,6 +7,7 @@
 // in, moved and posed here by code (a bound, a lean, a squash to turn, a rear).
 
 import type { MomentTimes } from './eidolonRules';
+import { STAGED, type StageSheet } from './eidolonStage';
 
 /** A point on the page (px). */
 export interface P {
@@ -47,23 +48,40 @@ export const EPIC_SHEETS = {
   iceshatter: sheet('iceshatter', 176, 208, 12, 640, 0.5, 0.74),
   iceburst: sheet('iceburst', 288, 320, 16, 900, 0.5, 0.725),
   steam: sheet('steam', 72, 160, 16, 1700, 0.5, 0.84, { loop: true }),
+  pylon: sheet('pylon', 80, 208, 14, 760, 0.5, 0.845),
+  arc: sheet('arc', 256, 64, 8, 320, 0, 0.5, { lit: true, loop: true }),
+  bolt: sheet('bolt', 160, 560, 10, 600, 0.5, 0.895, { lit: true }),
+  sparks: sheet('sparks', 96, 56, 10, 800, 0.5, 0.6, { lit: true, loop: true }),
+  motes: sheet('motes', 160, 224, 12, 1400, 0.5, 0.82, { lit: true, loop: true }),
+  discharge: sheet('discharge', 224, 224, 10, 560, 0.5, 0.65, { lit: true }),
+  mound: sheet('mound', 224, 176, 14, 1300, 0.5, 0.65),
+  gpillar: sheet('gpillar', 128, 288, 16, 1700, 0.5, 0.73),
+  gravel: sheet('gravel', 128, 128, 10, 600, 0.5, 0.7),
+  grit: sheet('grit', 128, 192, 12, 1300, 0.5, 0.84, { loop: true }),
+  crumble: sheet('crumble', 224, 224, 16, 1300, 0.5, 0.69),
 } as const satisfies Record<string, EpicSheet>;
 export type EpicSheetName = keyof typeof EPIC_SHEETS;
 export const epicUrl = (s: EpicSheet): string => `eidolons/fx/${s.sheet}.webp`;
 export const epicGlowUrl = (s: EpicSheet): string => `eidolons/fx/${s.sheet}-glow.webp`;
 
 /** The Eidolons whose call is the new one (the rest keep the old until their batch lands). */
-export const EPIC_IDS: readonly string[] = ['askel', 'aurelan', 'nivra'];
+export const EPIC_IDS: readonly string[] = ['askel', 'aurelan', 'nivra', 'voltara', 'gorm'];
 /** Which of the effect sheets each new call draws (warmed with it, and primed). */
 export const EPIC_USES: Readonly<Record<string, readonly EpicSheetName[]>> = {
   askel: ['flamejet', 'shimmer', 'dust', 'smoulder'],
   aurelan: ['dust', 'smoulder', 'column', 'lightwave', 'emblem'],
   nivra: ['dust', 'icewave', 'icewall', 'iceshatter', 'iceburst', 'steam'],
+  voltara: ['dust', 'smoulder', 'pylon', 'arc', 'bolt', 'sparks', 'motes', 'discharge'],
+  gorm: ['dust', 'mound', 'gpillar', 'gravel', 'grit', 'crumble'],
 };
 export const isEpic = (id: string): boolean => EPIC_IDS.includes(id);
-/** Whose staged ground decal each new call lays (its `scorch` sheet): Askel's burnt ground and coals for the fire and the light (the
- *  ground round the column's foot smoulders), Nivra's sheets of ice for the ice. */
-export const EPIC_GROUND: Readonly<Record<string, string>> = { askel: 'askel', aurelan: 'askel', nivra: 'nivra' };
+/** A ground decal a new call lays on the tiles (laid by `render/groundSheet.ts`): its first `hot` frames cool, the rest fade. */
+export type GroundDecal = StageSheet & { hot: number };
+/** Voltara's lightning-fern burns (`epic_parts.py` `fern`): white-hot branches cooling to a dark scar, then fading. */
+export const FERN: GroundDecal = { sheet: 'epic-fern', fw: 88, fh: 48, n: 8, cols: 8, ms: 0, foot: 24, hold: 3, hot: 3 };
+/** The ground decal each new call lays: Askel's burnt ground and coals for the fire and the light (the ground round the column's foot
+ *  smoulders), Nivra's sheets of ice, Voltara's fern burns, Gorm's broken ground. */
+export const EPIC_GROUND: Readonly<Record<string, GroundDecal>> = { askel: STAGED.askel.scorch, aurelan: STAGED.askel.scorch, nivra: STAGED.nivra.scorch, voltara: FERN, gorm: STAGED.gorm.scorch };
 
 /** One Eidolon's show, ms from the moment its painting has gone (`EXIT`). `hits` are when the sim's hits land (one tick let through
  *  for each); `build` when the attack gathers (the wind-up's last stage), `after` when the aftermath begins, `ms` its whole length. */
@@ -143,10 +161,55 @@ export const NIVRA = {
   END: 5400,
 };
 
+/** Voltara, the Copper Goddess: the beats (ms after the painting has gone). */
+export const VOLTARA = {
+  /** She strides in with a clockwork step and plants her copper staff. */
+  STRIDE: 0,
+  PLANT: 1000,
+  PLANTED: 1200,
+  /** Four pylons hammer into the ground round the foes, one at a time. */
+  PYLON: 1350,
+  PYLON_GAP: 260,
+  /** Arcs jump pylon to pylon until the foes stand in a cage; the field darkens, static motes rise. */
+  ARCS: 2450,
+  ARC_GAP: 120,
+  /** She lifts her staff; the bolt falls into it; she drives it down: the cage discharges, the hit. */
+  LIFT: 2900,
+  BOLT: 3300,
+  DRIVE: 3450,
+  HIT: 3550,
+  /** The pylons smoke, fern burns on the ground, sparks crawl and die; she winds her key and walks off. */
+  KEY: 4200,
+  WALK: 4900,
+  GONE: 5700,
+  END: 5900,
+};
+
+/** Gorm, the Quarry Titan: the beats (ms after the painting has gone). */
+export const GORM = {
+  /** The ground trembles and a mound rises, building itself into the titan. */
+  MOUND: 0,
+  RISE: 500,
+  BUILT: 1500,
+  /** Two heavy steps towards the foes. */
+  STEP1: 1750,
+  STEP2: 2250,
+  /** Raises his hammer and slams: the fault cracks out from the blow through the foes; pillars burst up along it one after another. */
+  RAISE: 2450,
+  SLAM: 3000,
+  PILLAR_GAP: 110,
+  HIT: 3080,
+  /** He crumbles into rubble; the pillars sink. */
+  CRUMBLE: 4300,
+  END: 5900,
+};
+
 const TIMES: Readonly<Record<string, EpicTimes>> = {
   askel: { build: ASKEL.REAR, hits: [ASKEL.BLAST + ASKEL.REACH_MS], after: ASKEL.AWAY, ms: ASKEL.END, stop: 140 },
   aurelan: { build: AURELAN.EMBLEM, hits: [AURELAN.HIT], after: AURELAN.WHITE, ms: AURELAN.END, stop: 120 },
   nivra: { build: NIVRA.COIL, hits: [NIVRA.HIT1, NIVRA.HIT2], after: NIVRA.HIT2 + 300, ms: NIVRA.END, stop: 150 },
+  voltara: { build: VOLTARA.ARCS, hits: [VOLTARA.HIT], after: VOLTARA.KEY, ms: VOLTARA.END, stop: 130 },
+  gorm: { build: GORM.RAISE, hits: [GORM.HIT], after: GORM.CRUMBLE, ms: GORM.END, stop: 160 },
 };
 export const epicTimes = (id: string): EpicTimes | undefined => TIMES[id];
 
@@ -328,7 +391,7 @@ export function standPoints(id: string, centre: P, W: number, H: number): { pts:
     const g = aurelanGeo(centre, W, H);
     return { pts: [g.take, g.land], size: g.size };
   }
-  if (id === 'nivra') {
+  if (id === 'nivra' || id === 'voltara') {
     const g = nivraGeo(centre, W, H);
     return { pts: [g.stand], size: g.size };
   }
@@ -463,4 +526,122 @@ export function nivraPose(g: NivraGeo, t0: number, k = 1): Pose | null {
   const top = -g.size * 1.2;
   const y = lerp(top, g.centre.y + g.size * 0.15, fall);
   return { ...base, x: g.centre.x, y, lift: 0, rot: 90 * toFoes, alpha: 1 - seg(t, N.HIT2 - 40, N.HIT2 + 40), shake: 0 };
+}
+
+/* ------------------------------------------------------------------ Voltara */
+
+/** Voltara stands where Nivra does (`nivraGeo`: beside the foes, on the side she comes from) and walks off the way she came. Her pose:
+ *  a clockwork stride (a step, a tick of a pause), the staff planted, lifted to the sky, driven down, the key wound, the walk off. */
+export function voltaraPose(g: NivraGeo, t0: number, k = 1): Pose | null {
+  const t = t0 / k;
+  const V = VOLTARA;
+  if (t < 0 || t >= V.GONE) return null;
+  const inDir: 1 | -1 = g.stand.x >= g.from.x ? 1 : -1;
+  const toFoes: 1 | -1 = g.centre.x >= g.stand.x ? 1 : -1;
+  const base: Pose = { x: g.stand.x, y: g.stand.y, face: toFoes, squash: 1, rot: 0, lift: 0, alpha: 1, heat: 0, shake: 0 };
+  // (a clockwork step: each 330 ms a quick stride, then a held tick)
+  const clockwork = (ms: number, n: number) => {
+    const i = Math.min(n, Math.floor(ms / 330));
+    const f = Math.min(1, ((ms % 330) / 330) * 1.6);
+    return Math.min(n, i + easeInOut(f)) / n;
+  };
+  if (t < V.PLANT) {
+    const w = clockwork(t, 3);
+    const ph = (t % 330) / 330;
+    return { ...base, x: lerp(g.from.x, g.stand.x, w), face: inDir, lift: ph < 0.6 ? Math.sin((ph / 0.6) * Math.PI) * g.size * 0.025 : 0, rot: ph < 0.6 ? 2 : 0 };
+  }
+  if (t < V.LIFT) {
+    // (the staff planted: a jolt through her, then standing commanding)
+    const jolt = t >= V.PLANTED && t < V.PLANTED + 120 ? 1.5 : 0;
+    return { ...base, shake: jolt * Math.sin(t * 0.5), heat: seg(t, V.ARCS, V.LIFT) };
+  }
+  if (t < V.KEY) {
+    // (lifting the staff to the sky, arched back; the bolt; driving it down)
+    const lift = easeOut(seg(t, V.LIFT, V.BOLT - 60));
+    const drive = easeIn(seg(t, V.DRIVE - 80, V.DRIVE + 60));
+    return { ...base, rot: -8 * lift * (1 - drive) + 6 * drive * (1 - seg(t, V.HIT + 200, V.KEY)), lift: g.size * 0.05 * lift * (1 - drive), heat: 1 - seg(t, V.HIT, V.KEY), shake: t >= V.BOLT && t < V.HIT + 100 ? 1.2 * Math.sin(t * 0.7) : 0 };
+  }
+  if (t < V.WALK) {
+    // (winding the key on her back: two ratcheting twists)
+    const tw = (t - V.KEY) % 350;
+    return { ...base, rot: tw < 120 ? 4 * Math.sin((tw / 120) * Math.PI) : 0, squash: 1 - (tw < 120 ? 0.03 : 0) };
+  }
+  // (she turns and walks off the way she came, clockwork)
+  const tk = seg(t, V.WALK, V.WALK + 200);
+  const back: 1 | -1 = (-inDir) as 1 | -1;
+  const w = t < V.WALK + 200 ? 0 : clockwork(t - V.WALK - 200, 2);
+  return { ...base, x: lerp(g.stand.x, g.from.x, w), face: tk < 0.5 ? toFoes : back, squash: Math.max(0.08, Math.abs(Math.cos(tk * Math.PI))) };
+}
+
+/** Where her staff's head is (page px): held up over her as she lifts it, the bolt's mark. */
+export const staffHead = (g: NivraGeo, p: Pose): P => ({ x: p.x + p.face * g.size * 0.22, y: p.y - p.lift - g.size * 1.02 });
+
+/** How dark the field goes as the cage charges (0 to 1 of a shade), and lets go with the discharge. */
+export function charge(t0: number, k = 1): number {
+  const t = t0 / k;
+  const V = VOLTARA;
+  return seg(t, V.ARCS, V.BOLT) * (1 - seg(t, V.HIT, V.HIT + 500));
+}
+
+/* ------------------------------------------------------------------ Gorm */
+
+/** Gorm's places: the mound he rises from, his two steps forward along the line to the foes, the slam's point. `from` and the line's
+ *  direction come from the sim (`gormLine`: a tile and a half in front of the foes, the way with most foes on it). */
+export interface GormGeo {
+  mound: P;
+  step1: P;
+  stand: P;
+  size: number;
+}
+
+export function gormGeo(from: P, toward: P, W: number, H: number): GormGeo {
+  const size = Math.round(figureSize(W, H) * 1.15);
+  const dx = toward.x - from.x;
+  const dy = toward.y - from.y;
+  const d = Math.max(1, Math.hypot(dx, dy));
+  // (he rises a little behind where he will stand, and closes the gap in two steps; kept inside the screen)
+  const back = Math.min(W * 0.12, d * 0.4);
+  const clampX = (x: number) => clamp(x, size * 0.45, W - size * 0.45);
+  const mound = { x: clampX(from.x - (dx / d) * back), y: clamp(from.y - (dy / d) * back, H * 0.25, H * 0.72) };
+  const stand = { x: clampX(from.x), y: clamp(from.y, H * 0.25, H * 0.72) };
+  return { mound, step1: { x: (mound.x + stand.x) / 2, y: (mound.y + stand.y) / 2 }, stand, size };
+}
+
+/** Gorm's pose (his painting faces right). `face` turns him to the foes. */
+export function gormPose(g: GormGeo, faceFoes: 1 | -1, t0: number, k = 1): Pose | null {
+  const t = t0 / k;
+  const G = GORM;
+  if (t < G.RISE || t >= G.CRUMBLE + 700) return null;
+  const base: Pose = { x: g.stand.x, y: g.stand.y, face: faceFoes, squash: 1, rot: 0, lift: 0, alpha: 1, heat: 0, shake: 0 };
+  if (t < G.BUILT) {
+    // (rising out of the mound: drawn up from under the ground as the stones grind into place)
+    const r = easeOut(seg(t, G.RISE, G.BUILT));
+    return { ...base, x: g.mound.x, y: g.mound.y, lift: -g.size * 0.85 * (1 - r), alpha: Math.min(1, r * 3), shake: 1.5 * (1 - r) * Math.sin(t * 0.6) };
+  }
+  if (t < G.RAISE) {
+    // (two heavy steps: a lurch, the foot planted with a shudder)
+    const s1 = easeInOut(seg(t, G.STEP1 - 250, G.STEP1));
+    const s2 = easeInOut(seg(t, G.STEP2 - 250, G.STEP2));
+    const x = s2 > 0 ? lerp(g.step1.x, g.stand.x, s2) : lerp(g.mound.x, g.step1.x, s1);
+    const y = s2 > 0 ? lerp(g.step1.y, g.stand.y, s2) : lerp(g.mound.y, g.step1.y, s1);
+    const lurch = Math.sin(Math.PI * (s2 > 0 && s2 < 1 ? s2 : s1 > 0 && s1 < 1 ? s1 : 0));
+    const thud = (t >= G.STEP1 && t < G.STEP1 + 120) || (t >= G.STEP2 && t < G.STEP2 + 120);
+    return { ...base, x, y, lift: lurch * g.size * 0.03, rot: lurch * 3, shake: thud ? 2 * Math.sin(t * 0.5) : 0 };
+  }
+  if (t < G.CRUMBLE) {
+    // (the hammer raised overhead, a held moment, then the slam: he leans back, then crashes forward)
+    const up = easeOut(seg(t, G.RAISE, G.SLAM - 160));
+    const down = easeIn(seg(t, G.SLAM - 160, G.SLAM));
+    return { ...base, rot: -10 * up * (1 - down) + 9 * down * (1 - seg(t, G.SLAM + 300, G.CRUMBLE)), lift: g.size * 0.03 * up * (1 - down), heat: up, shake: t >= G.SLAM && t < G.SLAM + 200 ? 3 * Math.sin(t * 0.5) : 0 };
+  }
+  // (he crumbles: sinking into his own rubble)
+  const c = easeIn(seg(t, G.CRUMBLE, G.CRUMBLE + 700));
+  return { ...base, lift: -g.size * 0.5 * c, squash: 1 + 0.15 * c, alpha: 1 - c };
+}
+
+/** How high a foe on a pillar is thrown (0 to 1 of its flight) `ms` after its pillar burst: up fast, a hang, down with a thud. */
+export function tossOf(ms: number): number {
+  if (ms < 0 || ms >= 700) return 0;
+  const u = ms / 700;
+  return Math.sin(Math.PI * Math.pow(u, 0.8));
 }

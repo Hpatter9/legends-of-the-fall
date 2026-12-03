@@ -1,4 +1,4 @@
-# EIDOLON-EPIC: the six Eidolons' calls, redone (in progress: Askel, Aurelan and Nivra done)
+# EIDOLON-EPIC: the six Eidolons' calls, redone (in progress: Askel, Aurelan, Nivra, Voltara and Gorm done)
 
 The owner: each Eidolon's call more interesting and varied, its impacts powerful and epic, but clean: no pile of overlapping effects.
 Each effect should fit the move (smoke where the ground smoulders, cold steam off ice, heat shimmer over flames, dust where a blow or a
@@ -192,3 +192,61 @@ In both builds the worst frame falls at about the same moment of the call (8 to 
 be named with `--trace`, and to be brought under today's before the end.
 
 Samples: `docs/samples/eidolon-epic/<id>-<393|360|412>-strip.webp`.
+
+## Batch 3: Voltara and Gorm
+
+**Voltara, 7.6 s in full** (ms after the painting goes):
+
+| ms | beat |
+| --- | --- |
+| 0 to 1200 | strides in with a clockwork step (a stride, a held tick) and plants her staff (a jolt, dust) |
+| 1350 to 2130 | four brass coil-pylons hammer into the cage's corners one at a time, nearest her first, each with a clank and a puff of dust; then they hum |
+| 2450 to 3300 | arcs leap pylon to pylon round the cage; the field darkens a shade (`charge`, `.ecShade`) and static motes rise in it |
+| 2900 to 3550 | she lifts her staff; the colossal bolt falls into it (3300); she drives it down; **the hit** at 3550: the cage discharges, at its middle and at every pylon |
+| 3550 on | the pylons smoke; fern burns on the ground under the foes in the cage; sparks crawl and die |
+| 4200 to 5700 | she winds the key on her back (two ratcheting twists) and walks off the way she came |
+
+**Gorm, 7.6 s in full:**
+
+| ms | beat |
+| --- | --- |
+| 0 to 1500 | the ground trembles (a light shake); a mound heaves up and he rises out of it, the stones grinding into place, dust pouring off |
+| 1750, 2250 | two heavy steps towards the foes, each with a thud, a shake and a burst of dust |
+| 2450 to 3000 | raises his hammer, a held moment, and slams (dust; the hardest shake of the six) |
+| 3040 on | the fault breaks open tile by tile along the sim's line (`gormLine`), racing away from him. A pillar bursts up under each foe on it, and on every third tile between, one after another, throwing gravel. **The hit** at 3080. The foes on the line are thrown up off their pillars and dropped with a puff of dust (`UnitView.toss`, looks only: the sim holds them for the launch's 1.2 s) |
+| 4300 on | he crumbles into rubble that settles; the pillars sink; grit falls |
+
+- **A fighter thrown up** (`UnitView.toss`, the call's `toss` option in `main.ts`): px over its own ground, set from the show's clock
+  (`tossOf`: up fast, a hang, down by 700 ms) and put back to 0 when the show is dropped.
+- **Voltara's ground** is her fern burn (`FERN`, a decal of its own: white-hot branches cooling to a dark scar). Gorm's is his own
+  broken ground (`STAGED.gorm.scorch`). `EPIC_GROUND` now names the decal sheet itself.
+
+### The effects (Blender, `epic_parts.py`)
+
+| Sheet | What | Frames | Bytes |
+| --- | --- | --- | --- |
+| `epic-pylon` | a brass coil-pylon: dropping, hammered in, humming (6 to 13 loop) | 14 of 80 × 208 | 6,230 |
+| `epic-arc` (+ glow) | an arc leaping across, stretched pylon to pylon, a loop | 8 of 256 × 64 | 6,592 + 4,922 |
+| `epic-bolt` (+ glow) | the colossal bolt: forming from the sky down, blazing with forks, thinning | 10 of 160 × 560 | 32,892 + 19,124 |
+| `epic-sparks` (+ glow) | small sparks crawling along the ground, a loop | 10 of 96 × 56 | small |
+| `epic-motes` (+ glow) | static motes rising, a loop | 12 of 160 × 224 | 1,338 + 5,858 |
+| `epic-discharge` (+ glow) | forks thrown out from a small blue-white core | 10 of 224 × 224 | 12,164 + 6,116 |
+| `epic-fern` | on the ground: a lightning-fern burn, cooling and fading | 8 of 88 × 48 | 9,390 |
+| `epic-mound` | the mound heaving up, boulders grinding up out of it, dust | 14 of 224 × 176 | 18,870 |
+| `epic-gpillar` | a stone pillar bursting up, gravel thrown, standing, sinking back | 16 of 128 × 288 | 18,652 |
+| `epic-gravel` | gravel thrown up off a blow and falling | 10 of 128 × 128 | 1,588 |
+| `epic-grit` | grit falling, a loop | 12 of 128 × 192 | 8,646 |
+| `epic-crumble` | the titan's stones tumbling into a heap and settling, dust rolling out | 16 of 224 × 224 | 31,642 |
+
+All the epic sheets together now come to **826,442 bytes** (0.83 MB).
+
+### Performance (`measure.mjs`, 4 times throttled, software renderer, 393 × 852; before is `origin/main`)
+
+| | call: mean | 95th | worst | pieces at most |
+| --- | --- | --- | --- | --- |
+| Voltara before / after | 124 / 91 ms | 183 / 150 | 583 / 500 | 108 / 29 |
+| Gorm before / after | 110 / 90 ms | 183 / 167 | 483 / 433 | 83 / 29 |
+
+Both are under today's on every count.
+
+Damage: the shapes are batch 1's (Voltara 0.98, Gorm 1.00 of today's strike; see the table above).

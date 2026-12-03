@@ -3179,6 +3179,10 @@ class Game {
         const t = tileAt(this.b.board, u, v);
         return t ? this.toClient(...at(u, v, t.h)) : null;
       },
+      toss: (id, px) => {
+        const sp = this.sprites.get(id);
+        if (sp) sp.toss = px;
+      },
       // (EIDOLON-EPIC: a point of the ground, fractional tiles and off the board too, at the height of the tile nearest it)
       ground: (u, v) => {
         const bd = this.b.board;

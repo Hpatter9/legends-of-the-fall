@@ -29,6 +29,18 @@ PARTS = {
     'iceshatter': (176, 208, 'solid'),
     'iceburst': (288, 320, 'solid'),
     'steam': (72, 160, 'soft'),
+    'pylon': (80, 208, 'solid'),
+    'arc': (256, 64, 'light'),
+    'bolt': (160, 560, 'light'),
+    'sparks': (96, 56, 'light'),
+    'motes': (160, 224, 'light'),
+    'discharge': (224, 224, 'light'),
+    'fern': (88, 48, 'soft'),
+    'mound': (224, 176, 'solid'),
+    'gpillar': (128, 288, 'solid'),
+    'gravel': (128, 128, 'solid'),
+    'grit': (128, 192, 'solid'),
+    'crumble': (224, 224, 'solid'),
 }
 ONLY = [p for p in os.environ.get('PART', '').split(',') if p]
 LUM = np.array([0.3, 0.59, 0.11], dtype=np.float32)

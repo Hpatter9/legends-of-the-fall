@@ -35,8 +35,8 @@ export function groundSheets(id: string): StageSheet[] {
   const st = STAGED[id];
   // (EIDOLON-EPIC: a new call lays only its ground's scorch, perhaps another's: Aurelan's smoulders as Askel's does)
   if (isEpic(id)) {
-    const g = STAGED[EPIC_GROUND[id] ?? id];
-    return g ? [g.scorch] : [];
+    const g = EPIC_GROUND[id];
+    return g ? [g] : [];
   }
   return st ? [st.sigil, st.scorch, st.cracks] : [];
 }

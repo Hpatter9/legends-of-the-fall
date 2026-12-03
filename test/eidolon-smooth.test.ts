@@ -64,7 +64,7 @@ test('every Eidolon names the pictures of its call, each a file the game has, so
     assert.ok(st, `${e.id} is staged`);
     for (const sh of [st.pillar, st.explosion, st.fire, st.smoke, st.embers]) assert.ok(urls.includes(`eidolons/fx/${sh.sheet}.webp`));
     // (EIDOLON-EPIC: a new call lays only its ground's scorch, no sigil and no cracks: Aurelan's ground smoulders as Askel's does)
-    if (isEpic(e.id)) assert.deepEqual(groundSheets(e.id), [STAGED[EPIC_GROUND[e.id]].scorch]);
+    if (isEpic(e.id)) assert.deepEqual(groundSheets(e.id), [EPIC_GROUND[e.id]]);
     else assert.deepEqual(groundSheets(e.id), [st.sigil, st.scorch, st.cracks]);
   }
   assert.deepEqual(pageSheets('nobody'), []);

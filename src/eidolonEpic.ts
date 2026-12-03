@@ -14,7 +14,7 @@ import { tileAt } from './sim/board';
 import { holdImage, type CallCanvas, type Look } from './callCanvas';
 import { stagePieces, stageScale, type CallEnv } from './callPieces';
 import { scorchFrame, STAGED, type StagedLook } from './eidolonStage';
-import { ASKEL, EPIC_GROUND, askelGeo, AURELAN, aurelanGeo, aurelanPose, browOf, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
+import { ASKEL, EPIC_GROUND, askelGeo, AURELAN, charge, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, browOf, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
 import { groundDecal, groundFrames } from './render/groundSheet';
 import { at as tileTop } from './render/iso';
 import type { Fx } from './render/fx';
@@ -42,6 +42,8 @@ export interface EpicEnv {
   shake: boolean;
   /** The call's pace: 1 in full, `EPIC_SHORT` in the short one. */
   pace: number;
+  /** A fighter thrown up by the blow (px over its ground), looks only. */
+  toss?: (id: number, px: number) => void;
 }
 
 /** A soft shadow under a creature (an ellipse, made once). */
@@ -120,11 +122,14 @@ export class EpicRun {
     if (this.id === 'askel') this.askel(now);
     else if (this.id === 'aurelan') this.aurelan(now);
     else if (this.id === 'nivra') this.nivra(now);
+    else if (this.id === 'voltara') this.voltara(now);
+    else if (this.id === 'gorm') this.gorm(now);
   }
 
   /** The ground's own look (the scorch, the holy burn, the sheets of ice), and how slowly it cools (its frames held this much longer). */
   private get ground(): StagedLook {
-    return STAGED[EPIC_GROUND[this.id] ?? this.id] ?? STAGED.askel;
+    // (`scorchFrame` reads only a look's scorch)
+    return { scorch: EPIC_GROUND[this.id] ?? STAGED.askel.scorch } as StagedLook;
   }
   private get cool(): number {
     return this.id === 'askel' ? 0.55 : this.id === 'nivra' ? 0.5 : 0.6;
@@ -163,6 +168,8 @@ export class EpicRun {
     }
     this.sounds(t);
     this.white(t);
+    this.shade(t);
+    this.tosses(t);
     if (!live && t > (epicTimes(this.id)?.ms ?? ASKEL.END) * this.e.pace + 500) this.done = true;
   }
 
@@ -194,6 +201,39 @@ export class EpicRun {
       at('shatter', NIVRA.HIT2, 'frostShatter');
       return;
     }
+    const thud = (name: string, ms: number, amp: number) => {
+      if (t >= ms * k && !this.heard.has(name)) {
+        this.heard.add(name);
+        play('deathThud');
+        if (this.e.shake && !this.e.reduced) this.e.fx?.rumble(amp);
+      }
+    };
+    if (this.id === 'voltara') {
+      at('stride', VOLTARA.STRIDE + 100, 'steps');
+      at('plant', VOLTARA.PLANTED, 'block');
+      for (let i = 0; i < 4; i++) at(`pylon${i}`, VOLTARA.PYLON + i * VOLTARA.PYLON_GAP + 180, 'block');
+      at('arcs', VOLTARA.ARCS, 'crackle');
+      at('bolt', VOLTARA.BOLT, 'thunder');
+      at('hit', VOLTARA.HIT, 'ultImpact');
+      at('key', VOLTARA.KEY + 50, 'tap');
+      at('walk', VOLTARA.WALK + 200, 'steps');
+      return;
+    }
+    if (this.id === 'gorm') {
+      at('rumble', GORM.MOUND, 'earthRumble');
+      if (t >= GORM.MOUND * k && !this.heard.has('tremble')) {
+        this.heard.add('tremble');
+        if (this.e.shake && !this.e.reduced) this.e.fx?.rumble(0.25);
+      }
+      at('built', GORM.BUILT - 100, 'deathStone');
+      thud('step1', GORM.STEP1, 0.35);
+      thud('step2', GORM.STEP2, 0.4);
+      at('raise', GORM.RAISE + 100, 'swingHeavy');
+      at('slam', GORM.SLAM, 'ultImpact');
+      at('quake', GORM.SLAM + 60, 'earthRumble');
+      at('crumble', GORM.CRUMBLE + 100, 'deathStone');
+      return;
+    }
     if (this.id !== 'askel') return;
     at('dash', ASKEL.SPRINT, 'dash');
     at('rear', ASKEL.REAR + 200, 'crackle');
@@ -205,7 +245,7 @@ export class EpicRun {
   /** A hit of the strike has landed (the call's beat): the shake, on the big impacts only. */
   hit(i: number): void {
     if (!this.e.shake || this.e.reduced) return;
-    const amp = this.id === 'nivra' ? (i === 0 ? 0.65 : 0.85) : this.id === 'aurelan' ? 0.7 : 0.6;
+    const amp = this.id === 'nivra' ? (i === 0 ? 0.65 : 0.85) : this.id === 'aurelan' ? 0.7 : this.id === 'gorm' ? 0.95 : 0.6;
     this.e.fx?.rumble(amp);
   }
 
@@ -227,6 +267,10 @@ export class EpicRun {
   drop(): void {
     this.whiteEl?.remove();
     this.whiteEl = null;
+    this.shadeEl?.remove();
+    this.shadeEl = null;
+    for (const f of this.thrown) this.e.toss?.(f.id, 0);
+    this.thrown = [];
     for (const c of this.scorch) if (!c.sp.destroyed) c.sp.destroy();
     this.scorch = [];
     this.done = true;
@@ -262,15 +306,17 @@ export class EpicRun {
   }
 
   /** A creature (its painting, brought down to size) and its shadow, posed by `poseOf`; its painting faces right unless `facesLeft`. */
-  private creature(size: number, poseOf: (t: number) => CreaturePose | null, facesLeft: boolean, shadowed = true): void {
+  private creature(size: number, poseOf: (t: number) => CreaturePose | null, facesLeft: boolean, shadowed = true, from = 0): void {
     const e = this.e;
     const poseAt = (n: number) => poseOf(this.t(n));
+    // (before it first shows it waits, unseen: a piece that answered null would be taken away for good)
+    const waiting = (n: number) => this.t(n) < from;
     if (shadowed)
       e.cc.add(e.host, {
         look: { src: shadowUrl(), cols: 1, w: Math.round(size * 0.9), h: Math.round(size * 0.28), ox: 0.5, oy: 0.5 },
         pose: (n) => {
           const p = poseAt(n);
-          if (!p) return this.t(n) < 0 ? { x: 0, y: 0, alpha: 0, col: 0 } : null;
+          if (!p) return waiting(n) ? { x: 0, y: 0, alpha: 0, col: 0 } : null;
           return { x: p.x, y: p.y + 2, alpha: p.alpha * Math.max(0, 1 - p.lift / (size * 0.9)), col: 0, sx: p.squash };
         },
       });
@@ -278,7 +324,7 @@ export class EpicRun {
       look: { src: scaledFigure(e.figure, size), cols: 1, w: size, h: size, ox: 0.5, oy: 0.95 },
       pose: (n) => {
         const p = poseAt(n);
-        if (!p) return this.t(n) < 0 ? { x: 0, y: 0, alpha: 0, col: 0 } : null;
+        if (!p) return waiting(n) ? { x: 0, y: 0, alpha: 0, col: 0 } : null;
         const flip = facesLeft ? p.face === 1 : p.face === -1;
         return { x: p.x + p.shake, y: p.y - p.lift, alpha: p.alpha, col: 0, flip, rot: (p.face * p.rot * Math.PI) / 180, sx: p.squash };
       },
@@ -288,6 +334,184 @@ export class EpicRun {
   /** Lay the ground's own decal (scorch, holy burn, ice) on these tiles, each from its time (already paced), a few a frame. */
   private layGround(tiles: { u: number; v: number; at: number }[]): void {
     if (groundFrames(this.ground.scorch)) this.toLay.push(...tiles);
+  }
+
+  /** Voltara's charge: the field darkened a shade as the cage builds, let go as it discharges. */
+  private shadeEl: HTMLElement | null = null;
+  private shade(t: number): void {
+    if (this.id !== 'voltara') return;
+    const a = charge(t, this.e.pace) * (this.e.reduced ? 0.15 : 0.3);
+    if (!this.shadeEl && a > 0) {
+      const d = document.createElement('i');
+      d.className = 'ecShade';
+      this.e.layer.insertBefore(d, this.e.layer.firstChild?.nextSibling ?? null);
+      this.shadeEl = d;
+    }
+    if (this.shadeEl) this.shadeEl.style.opacity = a.toFixed(3);
+  }
+
+  /** Gorm's pillars throw the foes on them up into the air and drop them with a thud (looks only: the sim holds them). */
+  private thrown: { id: number; at: number }[] = [];
+  private tosses(t: number): void {
+    if (!this.thrown.length || !this.e.toss) return;
+    for (const f of this.thrown) {
+      const h = this.e.reduced ? 0 : tossOf(t - f.at);
+      this.e.toss(f.id, Math.round(h * 46));
+    }
+  }
+
+  /* ------------------------------------------------------------------ Voltara */
+
+  private voltara(now: number): void {
+    const { e, shape } = this;
+    const W = innerWidth;
+    const H = innerHeight;
+    const k = e.pace;
+    const V = VOLTARA;
+    void now;
+    const centre = e.page(shape.mid.u, shape.mid.v);
+    const cage = shape.cage;
+    if (!centre || !cage) return;
+    const g = nivraGeo(centre, W, H);
+    const sc = stageScale(e.k);
+    const poseOf = (t: number) => {
+      const p = voltaraPose(g, t, k);
+      if (p && e.reduced) return { ...p, x: g.stand.x, y: g.stand.y, lift: 0, rot: 0, squash: 1, shake: 0, alpha: Math.max(0, Math.min(1, t / 300, (V.GONE * k - t) / 300)) };
+      return p;
+    };
+    this.creature(g.size, poseOf, false);
+    if (!e.reduced) this.sheetAt(EPIC_SHEETS.dust, g.stand.x + (centre.x > g.stand.x ? 1 : -1) * g.size * 0.2, g.stand.y, EPIC_SHEETS.dust.fw * sc * 0.6, V.PLANTED * k);
+    // (the four pylons, one at each corner of the cage, hammered in one after another, nearest her first; then humming)
+    const corners = [e.page(cage.u0, cage.v0), e.page(cage.u1, cage.v0), e.page(cage.u1, cage.v1), e.page(cage.u0, cage.v1)].filter((p): p is P => !!p);
+    if (corners.length !== 4) return;
+    const order = corners.map((p, i) => ({ p, i })).sort((a, c) => Math.hypot(a.p.x - g.stand.x, a.p.y - g.stand.y) - Math.hypot(c.p.x - g.stand.x, c.p.y - g.stand.y));
+    const py = EPIC_SHEETS.pylon;
+    const fall = new Map<number, number>();
+    order.forEach(({ p, i }, n) => {
+      const at = (V.PYLON + n * V.PYLON_GAP) * k;
+      fall.set(i, at);
+      this.sheetAt(py, p.x, p.y, py.fw * sc * 1.05, at, { loopFrom: 6, until: (V.GONE - 300) * k, hold: 7 });
+      if (!e.reduced) this.sheetAt(EPIC_SHEETS.dust, p.x, p.y, EPIC_SHEETS.dust.fw * sc * 0.55, at + 180 * k);
+      // (after the discharge the pylons smoke)
+      if (!e.reduced) this.sheetAt(EPIC_SHEETS.smoulder, p.x, p.y - py.fh * sc * 0.55, EPIC_SHEETS.smoulder.fw * sc, (V.HIT + 100) * k, { until: (V.GONE - 300) * k, alpha: 0.8, flip: n % 2 === 1 });
+    });
+    // (the arcs: pylon to pylon round the cage, each leaping across as its turn comes, all crackling until the discharge)
+    const arc = EPIC_SHEETS.arc;
+    for (let j = 0; j < 4; j++) {
+      const a = corners[j];
+      const c = corners[(j + 1) % 4];
+      const top = py.fh * sc * 0.72;
+      const x0 = a.x, y0 = a.y - top, x1 = c.x, y1 = c.y - top;
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      const ang = Math.atan2(y1 - y0, x1 - x0);
+      const from = (V.ARCS + j * V.ARC_GAP) * k;
+      const to = (V.HIT + 120) * k;
+      const pose = (n: number) => {
+        const t = this.t(n);
+        if (t < from) return { x: x0, y: y0, alpha: 0, col: 0 };
+        if (t > to) return null;
+        const reach = e.reduced ? 1 : Math.min(1, (t - from) / (90 * k));
+        // (it brightens as the charge builds, and blazes as the bolt falls)
+        const al = t >= V.BOLT * k ? 1 : 0.65 + 0.35 * charge(t, k);
+        return { x: x0, y: y0, alpha: al, col: e.reduced ? 2 : Math.floor(t / ((arc.ms * k) / arc.n)) % arc.n, rot: ang, sx: reach * (len / Math.max(1, arc.fw * sc)), scale: 1 };
+      };
+      e.cc.add(e.host, { look: look(arc, arc.fw * sc, true), pose }, { look: look(arc, arc.fw * sc), pose });
+    }
+    // (static motes rising in the cage as it charges)
+    if (!e.reduced) this.sheetAt(EPIC_SHEETS.motes, centre.x, centre.y + 10, EPIC_SHEETS.motes.fw * sc * 1.4, V.ARCS * k, { until: (V.HIT + 300) * k, alpha: 0.9 });
+    // (the bolt out of the sky into her staff, and the discharge at the cage's middle and at every pylon)
+    const bolt = EPIC_SHEETS.bolt;
+    const head = staffHead(g, { x: g.stand.x, y: g.stand.y, face: centre.x >= g.stand.x ? 1 : -1, squash: 1, rot: 0, lift: g.size * 0.05, alpha: 1, heat: 0, shake: 0 });
+    this.sheetAt(bolt, head.x, head.y, bolt.fw * sc * 1.2, V.BOLT * k, { hold: 4 });
+    const dis = EPIC_SHEETS.discharge;
+    this.sheetAt(dis, centre.x, centre.y, dis.fw * sc * 1.5, (V.HIT - 30) * k, { hold: 3 });
+    if (!e.reduced) for (const p of corners) this.sheetAt(dis, p.x, p.y - py.fh * sc * 0.5, dis.fw * sc * 0.6, (V.HIT - 10) * k, { hold: 3 });
+    // (the fern burns left on the ground under the foes in the cage, and sparks crawling and dying along it)
+    const foes = e.b.units.filter((x) => x.side === 'foe' && x.alive);
+    const tiles: { u: number; v: number; at: number }[] = [];
+    for (const f of foes) {
+      if (f.u < cage.u0 || f.u > cage.u1 || f.v < cage.v0 || f.v > cage.v1) continue;
+      if (!tiles.some((t) => t.u === f.u && t.v === f.v)) tiles.push({ u: f.u, v: f.v, at: V.HIT * k });
+    }
+    this.layGround(tiles);
+    if (!e.reduced) {
+      tiles.slice(0, e.saver ? 2 : 5).forEach((tl, i) => {
+        const p = e.page(tl.u, tl.v);
+        if (p) this.sheetAt(EPIC_SHEETS.sparks, p.x, p.y, EPIC_SHEETS.sparks.fw * sc, (V.HIT + 150 + i * 120) * k, { until: (V.HIT + 1500 + i * 150) * k, flip: i % 2 === 1 });
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------ Gorm */
+
+  private gorm(now: number): void {
+    const { e, shape } = this;
+    const W = innerWidth;
+    const H = innerHeight;
+    const k = e.pace;
+    const G = GORM;
+    void now;
+    if (!shape.from || !shape.step) return;
+    const from = e.page(shape.from.u, shape.from.v);
+    const ahead = e.page(shape.from.u + shape.step.u * 3, shape.from.v + shape.step.v * 3);
+    if (!from || !ahead) return;
+    const g = gormGeo(from, ahead, W, H);
+    const face: 1 | -1 = ahead.x >= g.stand.x ? 1 : -1;
+    const sc = stageScale(e.k);
+    // (the mound heaving up where he will rise, dust pouring off)
+    const mound = EPIC_SHEETS.mound;
+    this.sheetAt(mound, g.mound.x, g.mound.y, mound.fw * sc * 1.1, G.MOUND * k, { until: (G.BUILT + 300) * k, hold: 10 });
+    const poseOf = (t: number) => {
+      const p = gormPose(g, face, t, k);
+      if (p && e.reduced) return { ...p, x: g.stand.x, y: g.stand.y, lift: 0, rot: 0, squash: 1, shake: 0, alpha: Math.max(0, Math.min(1, (t - G.RISE * k) / 300, ((G.CRUMBLE + 700) * k - t) / 300)) };
+      return p;
+    };
+    this.creature(g.size, poseOf, false, true, (G.RISE + 20) * k);
+    if (!e.reduced) {
+      this.sheetAt(EPIC_SHEETS.dust, g.mound.x, g.mound.y, EPIC_SHEETS.dust.fw * sc * 1.2, (G.RISE + 300) * k);
+      this.sheetAt(EPIC_SHEETS.dust, g.step1.x, g.step1.y, EPIC_SHEETS.dust.fw * sc, G.STEP1 * k);
+      this.sheetAt(EPIC_SHEETS.dust, g.stand.x, g.stand.y, EPIC_SHEETS.dust.fw * sc, G.STEP2 * k);
+      this.sheetAt(EPIC_SHEETS.dust, g.stand.x + face * g.size * 0.35, g.stand.y, EPIC_SHEETS.dust.fw * sc * 1.2, G.SLAM * k);
+    }
+    // (the fault: the ground breaking open tile by tile along the line from his blow; a pillar bursting up on every foe on it and every
+    // other tile between, racing away from him; the foes on them thrown up and dropped)
+    const line: { u: number; v: number; d: number }[] = [];
+    for (let d = 1; d <= 12; d++) {
+      const u = Math.round(shape.from.u + shape.step.u * d);
+      const v = Math.round(shape.from.v + shape.step.v * d);
+      if (!tileAt(e.b.board, u, v)) {
+        if (u < -1 || v < -1 || u > e.b.board.w || v > e.b.board.d) break;
+        continue;
+      }
+      if (!line.some((x) => x.u === u && x.v === v)) line.push({ u, v, d });
+    }
+    const at = (d: number) => (G.SLAM + 40 + d * G.PILLAR_GAP) * k;
+    this.layGround(line.map((x) => ({ u: x.u, v: x.v, at: at(x.d) - 60 * k })));
+    const onLine = new Set(shape.line ?? []);
+    const foes = e.b.units.filter((x) => onLine.has(x.id) && x.alive);
+    const pillar = EPIC_SHEETS.gpillar;
+    // (a pillar under every foe on the line, and every third tile between, so they read as a row bursting one after another, not a wall)
+    const spots = line.filter((x, i) => i % 3 === 0 || foes.some((f) => f.u === x.u && f.v === x.v)).slice(0, e.saver ? 4 : 6);
+    for (const x of [...spots].sort((a, c) => (e.page(a.u, a.v)?.y ?? 0) - (e.page(c.u, c.v)?.y ?? 0))) {
+      const p = e.page(x.u, x.v);
+      if (!p) continue;
+      this.sheetAt(pillar, p.x, p.y, pillar.fw * sc * 0.85, at(x.d), { hold: 6, ms: 1700 + (G.CRUMBLE - G.SLAM) * 0.4 });
+      if (!e.reduced) this.sheetAt(EPIC_SHEETS.gravel, p.x, p.y, EPIC_SHEETS.gravel.fw * sc, at(x.d));
+    }
+    // (each foe on the line thrown from its pillar; dust where it lands)
+    for (const f of foes) {
+      const x = line.find((l) => l.u === f.u && l.v === f.v);
+      const t0 = x ? at(x.d) : at(1);
+      this.thrown.push({ id: f.id, at: t0 });
+      const p = e.page(f.u, f.v);
+      if (p && !e.reduced) this.sheetAt(EPIC_SHEETS.dust, p.x, p.y, EPIC_SHEETS.dust.fw * sc * 0.7, t0 + 680 * k);
+    }
+    // (he crumbles into rubble that settles; grit falls through the dust after)
+    this.sheetAt(EPIC_SHEETS.crumble, g.stand.x, g.stand.y, EPIC_SHEETS.crumble.fw * sc * 1.05, (G.CRUMBLE + 150) * k, { until: (G.END + 1200) * k, hold: 14 });
+    if (!e.reduced) {
+      const mid = e.page(shape.mid.u, shape.mid.v);
+      if (mid) this.sheetAt(EPIC_SHEETS.grit, mid.x, mid.y, EPIC_SHEETS.grit.fw * sc * 1.4, (G.SLAM + 500) * k, { until: (G.END + 800) * k, alpha: 0.85 });
+    }
   }
 
   /* ------------------------------------------------------------------ Aurelan */

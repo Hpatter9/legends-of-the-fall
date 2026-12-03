@@ -133,13 +133,13 @@ test('the shape is fixed by the board, and with the switch off the strike is the
 
 /* ------------------------------------------------------------------ the page's rules (`src/eidolonEpicRules.ts`) */
 
-import { ASKEL, askelGeo, askelJet, askelPose, askelTrail, AURELAN, aurelanGeo, aurelanPose, EPIC_SHEETS, EPIC_SHORT, EPIC_USES, epicHits, epicMoment, epicTimes, isEpic, NIVRA, nivraGeo, nivraPose, whiteOut } from '../src/eidolonEpicRules';
+import { charge, GORM, gormGeo, gormPose, tossOf, VOLTARA, voltaraPose, ASKEL, askelGeo, askelJet, askelPose, askelTrail, AURELAN, aurelanGeo, aurelanPose, EPIC_SHEETS, EPIC_SHORT, EPIC_USES, epicHits, epicMoment, epicTimes, isEpic, NIVRA, nivraGeo, nivraPose, whiteOut } from '../src/eidolonEpicRules';
 import { callMs } from '../src/eidolonRules';
 import { existsSync, readFileSync } from 'node:fs';
 import { pageSheets } from '../src/eidolonWarmRules';
 
 test('a new call\'s moment: the painting first, the strike on the show\'s hit, 4 to 10 s in full, quicker when short', () => {
-  for (const id of ['askel', 'aurelan', 'nivra']) {
+  for (const id of ['askel', 'aurelan', 'nivra', 'voltara', 'gorm']) {
     assert.ok(isEpic(id));
     const full = epicMoment(id, false)!;
     const short = epicMoment(id, true)!;
@@ -279,4 +279,31 @@ test('Askel\'s burn lies on the ground his torrent scorched, in patches that nev
   for (const a of zones) for (const c of zones) if (a !== c) assert.ok(Math.abs(a.u - c.u) > 2 || Math.abs(a.v - c.v) > 2, 'no overlap');
   assert.ok(ev.filter((e) => e.kind === 'zone').every((e) => (e as { what?: string }).what === 'smoulder'));
   assert.ok(zones.every((z) => z.v <= 4), 'on the foes\' ground, not the heroes\'');
+});
+
+test('Voltara: strides in, plants her staff, the cage charges and lets go on the hit; she winds her key and walks off the way she came', () => {
+  const W = 393, H = 852;
+  const g = nivraGeo({ x: W * 0.6, y: 330 }, W, H);
+  assert.equal(voltaraPose(g, -1), null);
+  assert.ok(Math.abs(voltaraPose(g, VOLTARA.PLANT + 100)!.x - g.stand.x) < 1, 'planted where she stands');
+  const off = voltaraPose(g, VOLTARA.GONE - 20)!;
+  assert.ok(Math.sign(off.x - g.stand.x) === Math.sign(g.from.x - g.stand.x), 'walks off the way she came');
+  assert.equal(charge(VOLTARA.ARCS - 10), 0);
+  assert.ok(charge(VOLTARA.BOLT) > 0.99, 'darkest as the bolt falls');
+  assert.equal(charge(VOLTARA.HIT + 600), 0, 'the discharge lets it go');
+  assert.ok(VOLTARA.PYLON + 3 * VOLTARA.PYLON_GAP < VOLTARA.ARCS, 'the four pylons are in before the arcs');
+});
+
+test('Gorm: rises from the mound, two steps to the foes, slams; the foes on the line are thrown and dropped; he crumbles', () => {
+  for (const [W, H] of [[393, 852], [360, 780], [412, 915]]) {
+    const g = gormGeo({ x: W * 0.5, y: 450 }, { x: W * 0.5, y: 300 }, W, H);
+    assert.equal(gormPose(g, 1, GORM.RISE - 10), null, 'not yet risen');
+    assert.ok(gormPose(g, 1, GORM.RISE + 50)!.lift < 0, 'rising out of the ground');
+    const at = gormPose(g, 1, GORM.SLAM + 10)!;
+    assert.ok(Math.abs(at.x - g.stand.x) < 1 && Math.abs(at.y - g.stand.y) < 1, 'stands where his two steps took him');
+    assert.ok(gormPose(g, 1, GORM.CRUMBLE + 680)!.alpha < 0.3, 'crumbling away');
+  }
+  assert.equal(tossOf(-1), 0);
+  assert.ok(tossOf(300) > 0.8, 'high in the air');
+  assert.equal(tossOf(700), 0, 'down again');
 });
