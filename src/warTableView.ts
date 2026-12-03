@@ -21,6 +21,7 @@ import { FLAME } from './warTableFlameData';
 import { play, playAll } from './render/sound';
 import { BUNDLE_H, BUNDLE_W, NOTE_H, NOTE_W, layNotes, noteAt, questNotes, sealGlow, sealOn, tiltOf, type Laid, type NoteState, type QuestNote } from './warTableQuestRules';
 import { giverKeyOf } from './questCard';
+import { QUEST_ART } from './heroFieldArtData';
 import {
   KEEP_AT, KEEP_W, MAP, PIECE_W, TABLE, baseRank, campAt, campStates, clampCam, flicker, glintAt, homeCam, mapFps, mapRes, nextGlow,
   rankMoment, rankUps, roadOf, sheenAt, tapAt, zoomLimits, type BaseRank, type Cam, type CampState,
@@ -1003,6 +1004,29 @@ export class WarTableView {
     const g = this.g;
     const w = NOTE_W;
     const h = NOTE_H;
+    // (the owner's painted note and seal (art-source/hero-field/), once loaded; the note drawn in code stands in before)
+    const painted = this.pic('ui/war-table/quest-note.webp');
+    const wax = this.pic('ui/war-table/quest-seal.webp');
+    if (painted) {
+      const a = QUEST_ART['quest-note'];
+      // (the painted note's body is about seven eighths of its picture: it is drawn so its body is the note's size)
+      const pw = w * (a.w / 170);
+      const ph = pw * (a.h / a.w);
+      g.save();
+      g.translate(l.x + dx, l.y + dy);
+      g.rotate(tilt);
+      g.drawImage(painted, -pw / 2, -ph / 2, pw, ph);
+      if (seal) {
+        const [sx, sy] = sealOn(w, h);
+        if (wax) {
+          const sw = 32;
+          g.drawImage(wax, sx - sw / 2, sy - sw / 2, sw, sw * (QUEST_ART['quest-seal'].h / QUEST_ART['quest-seal'].w));
+          drawMark(g, sx, sy, 13, n.state);
+        } else drawSeal(g, sx, sy, 13, n.state);
+      }
+      g.restore();
+      return;
+    }
     g.save();
     g.translate(l.x + dx, l.y + dy);
     g.rotate(tilt);
@@ -1065,6 +1089,19 @@ export class WarTableView {
   /** The quest board's bundle: notes of different sizes fanned and tied, one big pin, a seal on the top one. */
   private drawBundle(l: Laid): void {
     const g = this.g;
+    const painted = this.pic('ui/war-table/quest-bundle.webp');
+    if (painted) {
+      const a = QUEST_ART['quest-bundle'];
+      const pw = BUNDLE_W * (a.w / 230);
+      const ph = pw * (a.h / a.w);
+      g.drawImage(painted, l.x - pw / 2, l.y - ph / 2, pw, ph);
+      // (its painted seal wears the "!" while the board has offers)
+      if (this.boardLit) {
+        const [sx, sy] = this.bundleSeal(l);
+        drawMark(g, sx, sy, 12, 'new');
+      }
+      return;
+    }
     const blank: QuestNote = { id: 'bundle', giver: '', state: 'going', place: { kind: 'keep' }, title: '' };
     this.drawNote(l, { ...blank, id: 'bundle-a' }, -14, 4, -0.22, false);
     this.drawNote(l, { ...blank, id: 'bundle-bb' }, 16, 2, 0.16, false);
@@ -1094,15 +1131,14 @@ export class WarTableView {
       const n = isBundle ? null : this.notes[i - (this.bundle ? 1 : 0)];
       const k = sealGlow(this.now, isBundle ? 'board' : n!.state, this.boardLit, this.reduced, i * 1.3);
       if (!k || !seen(l.x, l.y + l.h / 2, Math.max(l.w, l.h))) return;
-      let x = l.x;
-      let y = l.y + 14;
+      let [x, y] = isBundle ? this.bundleSeal(l) : [l.x, l.y + 14];
       if (!isBundle) {
         const [sx, sy] = sealOn(NOTE_W, NOTE_H);
         x = l.x + sx * Math.cos(l.tilt) - sy * Math.sin(l.tilt);
         y = l.y + sx * Math.sin(l.tilt) + sy * Math.cos(l.tilt);
       }
       const ready = n?.state === 'ready';
-      const seal = isBundle ? 16 : 13;
+      const seal = isBundle ? (this.pics.get('ui/war-table/quest-bundle.webp') ? 13 : 16) : 13;
       // (a warm halo round the seal, never smaller than about 26 px on the screen so it reads with the map zoomed out, and a gold ring)
       const r = Math.max(seal * 2.6, 26 / this.cam!.s) * (0.9 + 0.1 * k);
       const glow = g.createRadialGradient(x, y, seal * 0.8, x, y, r);
@@ -1122,6 +1158,14 @@ export class WarTableView {
       g.stroke();
     });
     g.restore();
+  }
+
+  /** Where the bundle's seal is (world px): the painted one's, or the stand-in's. */
+  private bundleSeal(l: Laid): [number, number] {
+    if (!this.pics.get('ui/war-table/quest-bundle.webp')) return [l.x, l.y + 14];
+    const a = QUEST_ART['quest-bundle'];
+    const k = (BUNDLE_W * (a.w / 230)) / a.w;
+    return [l.x + (a.seal![0] - a.w / 2) * k, l.y + (a.seal![1] - a.h / 2) * k];
   }
 
   /** For the tools: where each note lies on the view (px), the bundle first when there is one, with its kind. */
@@ -1222,10 +1266,21 @@ function drawSeal(g: CanvasRenderingContext2D, x: number, y: number, r: number, 
   g.beginPath();
   g.arc(x, y, r * 0.66, 0, Math.PI * 2);
   g.stroke();
+  drawMark(g, x, y, r, state, true);
+  g.restore();
+}
+
+/** The mark pressed on a seal: a gold "!" for a new quest, a gold tick for one ready to hand in, a small diamond for one under way (on
+ *  the stand-in seal only: the painted seal has its own emblem). */
+function drawMark(g: CanvasRenderingContext2D, x: number, y: number, r: number, state: QuestNote['state'], plain = false): void {
+  if (state === 'going' && !plain) return;
+  g.save();
   g.strokeStyle = '#ffd36a';
   g.fillStyle = '#ffd36a';
   g.lineCap = 'round';
   g.lineJoin = 'round';
+  g.shadowColor = 'rgba(40,6,2,.9)';
+  g.shadowBlur = 3;
   g.lineWidth = Math.max(1.6, r * 0.2);
   g.beginPath();
   if (state === 'ready') {

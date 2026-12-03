@@ -192,6 +192,14 @@ if (existsSync('src/art/keep-map'))
     copyFileSync(`src/art/keep-map/${f}`, `${out}/ui/keep-map/${f}`);
     UI_FILES.push(`ui/keep-map/${f}`);
   }
+// (HERO-FIELD: the Hero Field's painted spirit plain, ui/hero-field/field.webp, cached for offline; src/heroFieldArtData.ts places its life.
+//  Its quest notes are war-table pieces, copied with them below)
+mkdirSync(`${out}/ui/hero-field`, { recursive: true });
+if (existsSync('src/art/hero-field'))
+  for (const f of readdirSync('src/art/hero-field').filter((f) => f.endsWith('.webp'))) {
+    copyFileSync(`src/art/hero-field/${f}`, `${out}/ui/hero-field/${f}`);
+    UI_FILES.push(`ui/hero-field/${f}`);
+  }
 // (WAR-TABLE: the war table's miniatures, ui/war-table/<name>.webp, cached for offline; src/warTableArtData.ts places them)
 mkdirSync(`${out}/ui/war-table`, { recursive: true });
 if (existsSync('src/art/war-table'))

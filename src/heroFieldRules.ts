@@ -150,3 +150,14 @@ export function idleFrame(ms: number, count: number, i: number, reduced: boolean
 export function plateWidth(slot: number, s: number): number {
   return Math.max(44, Math.min(84, Math.floor((slot * s - 4) / 4) * 4));
 }
+
+/** Where the painted plain lies on the field (world px): as wide as the field, as tall as its shape asks (it is taller than the field),
+ *  and lifted so its horizon (`horizon`, a share of its height) sits at the field's (`SKY_SHARE`), but never so far that its top or foot
+ *  leaves the field uncovered. */
+export function paintingFit(w: number, h: number, pw: number, ph: number, horizon: number): { x: number; y: number; w: number; h: number } {
+  const k = Math.max(w / pw, h / ph);
+  const dw = pw * k;
+  const dh = ph * k;
+  const y = Math.max(h - dh, Math.min(0, h * SKY_SHARE - horizon * dh));
+  return { x: (w - dw) / 2, y, w: dw, h: dh };
+}

@@ -30,11 +30,13 @@ import { lookSheet } from './render/awakenLook';
 import { gradeOfRank } from './render/tavernSpots';
 import { loadAwakenedSheets, loadSomeSheets, sheetInfo } from './render/sheets';
 import { canvasOf } from './render/smallRig';
+import { loadImage } from './render/loadImage';
+import { FIELD_ART } from './heroFieldArtData';
 import { FrameGate } from './coolRules';
 import { saverOn } from './settings';
 import { menuFoot, menuNote, menuWell, ornateMenu } from './ornateMenu';
 import {
-  chevronAt, clampCam, plateWidth, fieldFps, fieldOrder, fieldRes, fieldSize, homeCam, idleFrame, layField, onScreen, SKY_SHARE, tapChevron, tapHero,
+  chevronAt, clampCam, paintingFit, plateWidth, fieldFps, fieldOrder, fieldRes, fieldSize, homeCam, idleFrame, layField, onScreen, SKY_SHARE, tapChevron, tapHero,
   type Cam, type Spot,
 } from './heroFieldRules';
 
@@ -122,6 +124,8 @@ export class HeroField {
   private backKey = '';
   private backCam = '';
   private backG: CanvasRenderingContext2D | null = null;
+  /** The owner's painted plain (null until it has loaded: the stand-in drawn in code is shown meanwhile). */
+  private painting: HTMLImageElement | null = null;
   private stripe = 0;
   backDraws = 0;
   private silhouettes = new Map<string, Pic>();
@@ -167,6 +171,15 @@ export class HeroField {
     this.motes = Array.from({ length: MOTES }, (_, i) => ({ x: hash(i, 1), y: hash(i, 2), r: 0.8 + hash(i, 3) * 1.8, sp: 0.4 + hash(i, 4), ph: hash(i, 5) * Math.PI * 2 }));
     this.runes = Array.from({ length: RUNES }, (_, i) => ({ x: 0.04 + 0.92 * hash(i, 6), y: SKY_SHARE * 0.9 + (1 - SKY_SHARE) * 0.85 * hash(i, 7), k: Math.floor(hash(i, 8) * 6), ph: hash(i, 9) * Math.PI * 2 }));
     document.addEventListener('visibilitychange', () => this.kick());
+    // (the owner's painting of the plain, laid as it loads in place of the stand-in)
+    void loadImage('ui/hero-field/field.webp').then(
+      (im) => {
+        this.painting = im;
+        this.plainKey = '';
+        this.kick();
+      },
+      () => {},
+    );
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.fit()).observe(this.root);
   }
 
@@ -525,15 +538,24 @@ export class HeroField {
   /** The plain's still picture, drawn once at the field's size: a stand-in in code until the painting lands. */
   private paintPlain(): void {
     const res = this.bgRes();
-    const key = `${this.w}x${this.h}@${res}`;
+    const key = `${this.w}x${this.h}@${res}${this.painting ? ':painted' : ''}`;
     if (this.plain && this.plainKey === key) return;
     const c = (this.plain ??= canvasOf(1, 1));
     c.width = Math.round(this.w * res);
     c.height = Math.round(this.h * res);
     const g = c.getContext('2d')!;
     g.setTransform(res, 0, 0, res, 0, 0);
-    paintPlain(g, this.w, this.h);
+    if (this.painting) {
+      const f = this.artFit();
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(this.painting, f.x, f.y, f.w, f.h);
+    } else paintPlain(g, this.w, this.h);
     this.plainKey = key;
+  }
+
+  /** Where the painting lies on the field (world px). */
+  private artFit(): { x: number; y: number; w: number; h: number } {
+    return paintingFit(this.w, this.h, FIELD_ART.w, FIELD_ART.h, FIELD_ART.horizon);
   }
 
   /** The plain's resolution: soft light and mist lose nothing drawn at a little over a pixel a CSS pixel and stretched, and the two
@@ -587,12 +609,16 @@ export class HeroField {
     g.setTransform(res, 0, 0, res, 0, 0);
     const sp = this.sprites();
     const horizon = H * SKY_SHARE;
-    for (let i = 0; i < 3; i++) {
-      const x = W * (0.12 + i * 0.33);
-      if (x + H * 0.7 < x0 || x - 40 > x1) continue;
-      g.globalAlpha = Math.max(0, Math.min(1, 0.65 + 0.35 * Math.sin(t / 2600 + i * 2.1)));
-      g.drawImage(sp.shaft, x - 40, 0, H * 0.55 + 140, H);
-    }
+    // (ALIVE: on the painting, its own shafts in the upper left breathe, the stars of its rune ring glow in turn and its far stones
+    //  glint; on the stand-in, three shafts across the field and runes scattered over the grass)
+    const art = this.painting ? this.artFit() : null;
+    const shafts = art ? FIELD_ART.shafts.map(([sx]) => art.x + sx * art.w) : [0, 1, 2].map((i) => W * (0.12 + i * 0.33));
+    shafts.forEach((x, i) => {
+      if (x + H * 0.7 < x0 || x - 40 > x1) return;
+      g.globalAlpha = Math.max(0, Math.min(1, (art ? 0.45 : 0.65) + 0.35 * Math.sin(t / 2600 + i * 2.1)));
+      if (art) g.drawImage(sp.shaft, x - 30, 0, H * 0.4 + 100, H * 0.62);
+      else g.drawImage(sp.shaft, x - 40, 0, H * 0.55 + 140, H);
+    });
     for (let i = 0; i < 2; i++) {
       const y = horizon + (H - horizon) * (0.25 + i * 0.45);
       if (y + 50 < y0 || y - 50 > y1) continue;
@@ -601,7 +627,27 @@ export class HeroField {
       // (the bank is two field-widths of mist, drawn twice so it wraps)
       for (const off of [drift - W, drift]) g.drawImage(sp.mist, off, y - 50, W, 100);
     }
-    for (const r of this.runes) {
+    if (art) {
+      FIELD_ART.runes.forEach(([rx, ry], i) => {
+        const x = art.x + rx * art.w;
+        const y = art.y + ry * art.h;
+        if (y < y0 - 40 || y > y1 + 40) return;
+        const big = i === FIELD_ART.bigRune ? 1.6 : 1;
+        // (each star in its turn round the ring, a slow wave of light passing round it)
+        g.globalAlpha = this.reduced ? 0.55 : 0.3 + 0.6 * Math.max(0, Math.sin(t / 900 - (i / FIELD_ART.runes.length) * Math.PI * 2));
+        const size = 44 * big;
+        g.drawImage(sp.star, x - size / 2, y - size / 2, size, size);
+      });
+      FIELD_ART.stones.forEach(([rx, ry], i) => {
+        const x = art.x + rx * art.w;
+        const y = art.y + ry * art.h;
+        if (y < y0 - 30 || y > y1 + 30) return;
+        const tw = this.reduced ? 0.4 : Math.max(0, Math.sin(t / 700 + i * 2.3)) ** 3;
+        g.globalAlpha = tw;
+        g.drawImage(sp.star, x - 12, y - 12, 24, 24);
+      });
+    }
+    for (const r of art ? [] : this.runes) {
       const x = r.x * W;
       const y = r.y * H + (this.reduced ? 0 : Math.sin(t / 1700 + r.ph) * 3);
       if (x < x0 - 30 || x > x1 + 30 || y < y0 - 30 || y > y1 + 30) continue;
@@ -635,7 +681,7 @@ export class HeroField {
   }
 
   /** The small pictures the plain's life is drawn with, made once: a mote, a shaft of light, a bank of mist, the six runes, a shadow. */
-  private kit: { mote: Pic; shaft: Pic; mist: Pic; runes: Pic[]; shadow: Pic } | null = null;
+  private kit: { mote: Pic; shaft: Pic; mist: Pic; runes: Pic[]; shadow: Pic; star: Pic } | null = null;
   private sprites(): NonNullable<HeroField['kit']> {
     if (this.kit) return this.kit;
     const mote = canvasOf(24, 24);
@@ -703,10 +749,28 @@ export class HeroField {
       g.arc(32, 32, 32, 0, Math.PI * 2);
       g.fill();
     }
-    const kit: NonNullable<HeroField['kit']> = (this.kit = { mote, shaft, mist, runes, shadow });
+    // (a star's glow, for the painted ring's stars and the stones' glints: a soft cyan-gold bloom with a four-pointed flare)
+    const star = canvasOf(64, 64);
+    {
+      const g = star.getContext('2d')!;
+      const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      r.addColorStop(0, 'rgba(255,250,220,.95)');
+      r.addColorStop(0.2, 'rgba(190,240,255,.55)');
+      r.addColorStop(0.55, 'rgba(150,220,255,.14)');
+      r.addColorStop(1, 'rgba(150,220,255,0)');
+      g.fillStyle = r;
+      g.fillRect(0, 0, 64, 64);
+      g.fillStyle = 'rgba(255,240,200,.7)';
+      for (const [a, b] of [[30, 2], [2, 30]]) {
+        g.beginPath();
+        g.ellipse(32, 32, a, b, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    const kit: NonNullable<HeroField['kit']> = (this.kit = { mote, shaft, mist, runes, shadow, star });
     // (each as a bitmap once it is ready: drawn far faster than a small canvas, which the page sends to the graphics card again each time)
     const sprites = new Map<string, Pic>();
-    for (const name of ['mote', 'shaft', 'mist', 'shadow'] as const) {
+    for (const name of ['mote', 'shaft', 'mist', 'shadow', 'star'] as const) {
       bake(sprites, name, kit[name] as HTMLCanvasElement, (b) => (kit[name] = b));
     }
     runes.forEach((c, i) => bake(sprites, `rune${i}`, c, (b) => (kit.runes[i] = b)));

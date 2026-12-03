@@ -28,10 +28,12 @@ The owner's two asks, with the design agreed by the director:
   with its vague hint.
 - **A tap** finds the hero under it, or the nearest within a finger's size at any zoom, the hero in front first (`tapHero`). An owned
   hero opens its sheet (the hero card, `Home.openSheet`).
-- **The background** is a misty spirit plain at dusk: an indigo sky with a gold glow on the horizon, far standing stones and broken arches,
-  and a silver-blue meadow. Over it are three slow shafts of pale gold light, two banks of mist drifting each way, faint runes glowing
-  in turn, and motes rising and twinkling. It is a stand-in drawn in code (`paintPlain`) until the painting lands; the prompt is
-  below.
+- **The background** is the owner's painted spirit plain (`art-source/hero-field/field.png`, packed to `ui/hero-field/field.webp`). It
+  is laid as wide as the field, with its horizon at the field's own (`paintingFit`). It has ALIVE life over it: its painted shafts of
+  light breathe; the twelve stars of its rune ring glow in turn, a slow wave of light passing round the ring (the big star at its foot
+  brighter); its far stones glint; two banks of mist drift; and motes rise and twinkle. The places are read from the painting
+  (`FIELD_ART` in `src/heroFieldArtData.ts`, written by `tools/hero-field/pack.py`). Until the painting has loaded, the stand-in drawn
+  in code (`paintPlain`) shows, with its own shafts and runes.
 - **Reduced motion.** The heroes stand on their first frame and the plain holds still. The field is drawn once each time something
   changes, and the loop rests (`tools/hero-field/shots.mjs` checks that no frame is drawn at rest).
 
@@ -84,12 +86,12 @@ phone's). Six seconds at rest, then six seconds of a finger dragging side to sid
 
 | | Tavern (main) | Hero Field |
 | --- | --- | --- |
-| Frames at rest: mean, p95 | 16.7 ms, 16.7 ms | 16.9 ms, 16.8 ms |
-| Frames under a drag: mean, p95 | 17.2 ms, 16.7 ms | 23.2 ms, 49.9 ms |
-| The page's own drawing a frame: mean, p95 (rest / drag) | none (it stands still) | 1.9, 2.5 ms / 3.2, 3.4 ms |
+| Frames at rest: mean, p95 | 16.7 ms, 16.7 ms | 16.7 ms, 16.7 ms |
+| Frames under a drag: mean, p95 | 17.2 ms, 16.7 ms | 19.5 ms, 33.3 ms |
+| The page's own drawing a frame: mean, p95 (rest / drag) | none (it stands still) | 1.3, 2.0 ms / 2.6, 2.2 ms |
 | Long tasks (rest / drag) | 0 / 1 | 0 / 9 |
-| JavaScript heap | 35.9 MB | 36.2 MB |
-| Pictures the page holds decoded | 34.1 MB (the tavern's paintings) | 6.2 MB |
+| JavaScript heap | 35.9 MB | 36.4 MB |
+| Pictures the page holds decoded | 34.1 MB (the tavern's paintings) | 6.5 MB |
 | The field's own canvases (the plain, the heroes' canvas, the silhouettes and plates) | none | 14.8 MB |
 
 The Tavern stood still (HEROES-STILL), so it drew nothing. The field moves, and still keeps every frame on the beat at rest. Under a drag,
@@ -125,12 +127,18 @@ brought it to this. All told, the field holds about 21 MB against the Tavern's 3
 
 ## Art
 
-Stand-ins in code until the art lands: the plain (`paintPlain`) and the notes, seals and bundle (`drawNote`, `drawSeal`, `drawBundle`).
-The prompts are in [hero-field-art-prompts.md](hero-field-art-prompts.md), with their rows in [../art-needed.md](../art-needed.md): the
-spirit plain (`art-source/hero-field/field.png`, 2160 x 2340), and the note, its seal and the bundle (`note.png`, `note-seal.png`,
-`note-bundle.png`), on `art/hero-field`. When the painting lands, it takes `paintPlain`'s place as the plain's still picture. The shafts,
-mist, runes and motes then play over it as ALIVE life, with the painting's own fires or water given masks in
-`render/ambientScenes.ts` if it has any.
+The owner painted all four pieces from the prompts ([hero-field-art-prompts.md](hero-field-art-prompts.md); PR #799), and they are
+wired in. `python3 tools/hero-field/pack.py` packs them:
+- the plain to `src/art/hero-field/field.webp` (1440 x 1560, 167 KB; `build.mjs` copies it to `ui/hero-field/` and lists it for the
+  service worker, so it plays offline);
+- the note, its seal and the bundle, trimmed, to `src/art/war-table/quest-note.webp`, `quest-seal.webp` and `quest-bundle.webp`
+  (45 KB in all; copied with the war table's pieces; `tools/war-table/pack.py` now leaves them be);
+- the places the game reads (the plain's horizon, rune stars, stones and shafts; the note's pin; the bundle's seal) to
+  `src/heroFieldArtData.ts`.
+
+On the table, the painted note lies at its tilt, the painted seal on it, and the gold "!" or tick of a new or ready quest is pressed on the
+seal. The bundle's own painted seal wears the "!" and the glow while the board has offers. The pieces drawn in code (`drawNote`,
+`drawSeal`, `drawBundle`) show only until the paintings have loaded. Both rows moved to Done in `docs/art-needed.md`.
 
 ## Checks
 

@@ -6,6 +6,8 @@ place, and the war table's quest notes (a pinned parchment note, its wax seal an
 drop in by that name: until they land the game draws stand-ins in code (a misty gradient plain with motes, light shafts and runes; a
 code-drawn note and seal).
 
+**Landed** (PR #799) and wired in: `tools/hero-field/pack.py` packs the four paintings; see `docs/notes/hero-field.md`, "Art".
+
 **Style, always:** the game's own, dark gothic fantasy, hand-painted, rich colour, gilded brass and gold trim, clean silhouettes, no
 text, no letters, no numbers, no logo, no watermark, original work.
 

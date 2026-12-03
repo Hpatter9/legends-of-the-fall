@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  FIELD_SCREENS, ZOOM_MAX, ZOOM_MIN, chevronAt, clampCam, fieldOrder, fieldSize, figureBox, homeCam, idleFrame, layField, onScreen, plateWidth,
+  FIELD_SCREENS, ZOOM_MAX, ZOOM_MIN, chevronAt, clampCam, fieldOrder, paintingFit, SKY_SHARE, fieldSize, figureBox, homeCam, idleFrame, layField, onScreen, plateWidth,
   tapChevron, tapHero, TAP_MIN_PX,
 } from '../src/heroFieldRules';
 import { ALL_HEROES } from '../src/sim/units';
@@ -13,6 +13,7 @@ import { questById } from '../src/sim/questData';
 import { KEEP_AT, MAP, campAt } from '../src/warTableRules';
 import { NOTE_H, NOTE_W, BUNDLE_H, BUNDLE_W, layNotes, noteAt, pieceBox, placeOf, questNotes, sealGlow, tiltOf } from '../src/warTableQuestRules';
 import type { Meta } from '../src/sim/meta';
+import { FIELD_ART } from '../src/heroFieldArtData';
 
 // (the field's canvas at the three phones: the page between the top bar and the tabs, about this tall)
 const PHONES: [number, number][] = [[393, 705], [360, 640], [412, 765]];
@@ -55,6 +56,20 @@ test('the first heroes stand in the front row, from its middle outwards; the bac
   const back = spots.find((s) => s.row === 0)!;
   assert.ok(back.fig < spots[0].fig);
   assert.equal(layField(0, w, h, 50, 50).length, 0);
+});
+
+test('the painted plain covers the whole field at the three phones, its horizon at the field\'s', () => {
+  for (const [vw, vh] of PHONES) {
+    const { w, h } = fieldSize(vw, vh);
+    const f = paintingFit(w, h, FIELD_ART.w, FIELD_ART.h, FIELD_ART.horizon);
+    assert.ok(f.x <= 1e-6 && f.y <= 1e-6 && f.x + f.w >= w - 1e-6 && f.y + f.h >= h - 1e-6, `covers at ${vw}`);
+    assert.ok(Math.abs(f.y + FIELD_ART.horizon * f.h - SKY_SHARE * h) < 1, `horizon at ${vw}`);
+    // (its rune ring lies on the field, under the heroes)
+    for (const [, ry] of FIELD_ART.runes) assert.ok(f.y + ry * f.h > SKY_SHARE * h && f.y + ry * f.h < h, `ring on the field at ${vw}`);
+  }
+  // (a field taller than the painting's shape: it still covers, never leaving an edge bare)
+  const f = paintingFit(300, 900, FIELD_ART.w, FIELD_ART.h, FIELD_ART.horizon);
+  assert.ok(f.y <= 1e-6 && f.y + f.h >= 900 - 1e-6 && f.x <= 1e-6 && f.x + f.w >= 300 - 1e-6);
 });
 
 test('the owned heroes stand first, the strongest first; the rest in the game\'s order', () => {
