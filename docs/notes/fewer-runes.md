@@ -1,6 +1,9 @@
 # Fewer, far stronger runes (FEWER-RUNES)
 
 > **RUNE-WAVE-ONE** (the owner's yes): winning wave 1 now gives a rune too, one more a run. See [rune-wave-one.md](rune-wave-one.md).
+>
+> **RUNE-FLOAT**: six kinds (Warding folded into Bulwark, the Keystone retired), a wave rune every eighth wave, a bag of six. See
+> [rune-float.md](rune-float.md).
 
 The owner's words: "There are too many runes. I want fewer to show up, but make them far more powerful."
 
