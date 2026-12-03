@@ -1,0 +1,104 @@
+[
+ {
+  "width": 393,
+  "view": {
+   "vw": 393,
+   "vh": 700,
+   "cam": {
+    "x": 675.0999999999999,
+    "y": 805.5999999999999,
+    "s": 0.8469827586206896
+   },
+   "res": 2,
+   "cw": 786,
+   "ch": 1400
+  },
+  "box": {
+   "top": 85,
+   "bottom": 785,
+   "w": 393,
+   "pageW": 393
+  },
+  "mystery": "An unknown army",
+  "page": "The Wildwood",
+  "states": [
+   "beaten",
+   "beaten",
+   "beaten",
+   "next",
+   "unmet",
+   "unmet",
+   "unmet",
+   "unmet",
+   "unmet"
+  ]
+ },
+ {
+  "width": 360,
+  "view": {
+   "vw": 360,
+   "vh": 628,
+   "cam": {
+    "x": 675.0999999999999,
+    "y": 805.5999999999999,
+    "s": 0.7758620689655172
+   },
+   "res": 2,
+   "cw": 720,
+   "ch": 1256
+  },
+  "box": {
+   "top": 85,
+   "bottom": 713,
+   "w": 360,
+   "pageW": 360
+  },
+  "mystery": "An unknown army",
+  "page": "The Wildwood",
+  "states": [
+   "beaten",
+   "beaten",
+   "beaten",
+   "next",
+   "unmet",
+   "unmet",
+   "unmet",
+   "unmet",
+   "unmet"
+  ]
+ },
+ {
+  "width": 412,
+  "view": {
+   "vw": 412,
+   "vh": 763,
+   "cam": {
+    "x": 675.0999999999999,
+    "y": 805.5999999999999,
+    "s": 0.8879310344827587
+   },
+   "res": 2,
+   "cw": 824,
+   "ch": 1526
+  },
+  "box": {
+   "top": 85,
+   "bottom": 848,
+   "w": 412,
+   "pageW": 412
+  },
+  "mystery": "An unknown army",
+  "page": "The Wildwood",
+  "states": [
+   "beaten",
+   "beaten",
+   "beaten",
+   "next",
+   "unmet",
+   "unmet",
+   "unmet",
+   "unmet",
+   "unmet"
+  ]
+ }
+]
