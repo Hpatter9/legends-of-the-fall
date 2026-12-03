@@ -126,7 +126,7 @@ const extra = {
   'dossier-equip': [H_.dossier, () => [...document.querySelectorAll('[role=tab]')].find((t) => t.textContent === 'Equipment')?.click()],
   'party-tap': [H_.party, () => document.querySelector('#ptGrid button, #ptGrid .ptCard')?.click()],
   'codex-tab': [H_.codex, () => [...document.querySelectorAll('#hmSubBody button')].find((t) => t.textContent === 'Heroes')?.click()],
-  'armies-swipe': [H_.armies, () => document.querySelector('.asNext, .asArrow.next, [aria-label*=Next]')?.click()],
+  'armies-swipe': [H_.armies, () => document.querySelector('.wtRoot')?.open('undead')],
 };
 for (const [name, [open, act]] of Object.entries(extra)) {
   if (only && !only.split(',').includes(name)) continue;

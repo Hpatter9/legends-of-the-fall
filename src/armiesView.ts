@@ -1,14 +1,16 @@
 // Painted War Room campaign selection. Battle rules, rewards and tier gates remain in sim/.
-import { menuWell } from './ornateMenu';
+// WAR-TABLE (docs/notes/war-table.md): the page is a campaign map on a war-room table (`warTableView.ts`); a tap on an army's camp opens
+// its full page (`openArmyPage`), with everything the swipe card and its information showed.
+import { menuFoot, menuNote, menuPick, menuSection, menuWell, ornateMenu } from './ornateMenu';
+import { WarTableView } from './warTableView';
 import { matchBlock } from './armyMatchView';
 import { trophyPicture } from './trophyArt';
 import { armyChallenge, suggestedArmyTier } from './sim/armyChallenge';
-import { FADE_MS, SLIDE_MS, arrowsAt, dragShift, infoArmy, settleOn, stepTo, swipeAxis } from './armySwipeRules';
 import { powerText } from './sim/power';
 import { glyphWord } from './paintedButton';
 import { armyOreRow } from './oreView';
 import { progressLine } from './sim/modeUnlock';
-import { ARMIES, armyBefore, armyCleared, armyNeed, armyIsNew, armyStars, armyUnlocked, bossOf, bossesOf, firstClearTotal, landsOf, recordOf, replayTotal, tierOpen, tierStars, type Army } from './sim/armies';
+import { ARMIES, armyBefore, armyCleared, armyNeed, armyStars, armyUnlocked, bossOf, bossesOf, firstClearTotal, landsOf, recordOf, replayTotal, tierOpen, tierStars, type Army } from './sim/armies';
 import { AUTO_COUNTS, AUTO_TICKETS, canAutoReplay, ticketsLeft } from './sim/autoReplay';
 import { todayKey } from './modes';
 import { armyRules, chestKind, chestsOf, type StarResult } from './sim/armyStars';
@@ -35,6 +37,8 @@ export interface ArmiesHooks {
   onContinue(): void;
   /** Close the screen. */
   onBack(): void;
+  /** WAR-TABLE: the keep was tapped: the Castle tab. */
+  onCastle?(): void;
   /** An army to open on (the one just cleared, with a chest waiting); the furthest unlocked when unset. */
   focus?: string;
   /** The run saved and not over, if any: the army it fights (none for a daily, tower or older run), and the stage it is on. */
@@ -55,173 +59,77 @@ export function crewOf(a: Army): string[] {
   return [...new Set(a.waves.flatMap((w) => w.foes).filter((k) => !bosses.has(k)))];
 }
 
-// ARMIES-SWIPE: the army's card, the one thing that slides: its boss's painted keepsake on a banner, its name, and its stars (or,
-// sealed, what opens it).
-function buildCard(a: Army, m: Meta): HTMLElement {
-  const open = armyUnlocked(m, a.id);
-  const root = el('section', `asCard${open ? '' : ' locked'}${armyCleared(m, a.id) ? ' done' : ''}${armyIsNew(m, a.id) ? ' fresh' : ''}`);
-  root.dataset.army = a.id;
-  const banner = el('div', 'wrBanner selected');
-  banner.append(trophyPicture(bossOf(a), open), el('b', '', open ? a.name : 'Sealed army'));
-  if (open) banner.append(iconEl('small', 'wrBannerStars', `★ ${armyStars(m, a).got}/${ARMY_STARS}`));
-  else banner.append(el('small', 'wrBannerLock', unlockLine(a, m)), el('small', 'wrBannerNeed', progressLine(m, armyNeed(a.id))));
-  root.append(banner);
-  return root;
-}
-
 // ---- the screen -------------------------------------------------------------------------------------------------------
 
-/** The tier last picked on each army's card, kept while the page lives. */
+/** The tier last picked on each army's page, kept while the page lives. */
 const picked: Record<string, number> = {};
 
-/** The Armies screen's body: the War Room, with one army's card in it and that army's information under it, opening on the furthest
- *  army unlocked. ARMIES-SWIPE (`armySwipeRules.ts`): only the card slides, with the finger or an arrow; the room, the arrows and
- *  the information stay where they are, and the information changes once the card has settled. */
+/** WAR-TABLE: the Armies screen's body: the campaign map on the war table, panned and pinched, the keep at its heart and every army's
+ *  camp round it. A tap on a camp opens the army's page; the one just cleared (`hooks.focus`) opens at once. */
 export function drawArmies(body: HTMLElement, m: Meta, hooks: ArmiesHooks): void {
-  body.classList.add('asBody', 'wrBody');
-  const root = el('div', 'asRoot');
+  body.classList.add('wtBody');
+  const root = el('div', 'wtRoot');
   body.append(root);
-  const n = ARMIES.length;
-  const focus = ARMIES.findIndex((a) => a.id === hooks.focus);
-  /** The army the card is on (or sliding to), and the one the information shows. */
-  let card = focus >= 0 ? focus : Math.max(0, ARMIES.map((a) => armyUnlocked(m, a.id)).lastIndexOf(true));
-  let shown = card;
-  let moving = false;
-  const still = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const scene = el('div', 'asScene');
-  scene.append(el('small', 'wrEyebrow', 'THE WAR ROOM'), el('h1', 'wrTitle', 'Armies'));
-  const track = el('div', 'asTrack');
-  const strip = el('div', 'asStrip');
-  const cards = ARMIES.map((a) => buildCard(a, m));
-  strip.append(...cards);
-  track.append(strip);
-  const dots = el('div', 'asDots');
-  ARMIES.forEach((a, i) => {
-    const d = el('button', `asDot${armyUnlocked(m, a.id) ? '' : ' shut'}`);
-    d.setAttribute('aria-label', armyUnlocked(m, a.id) ? a.name : 'Sealed army');
-    d.addEventListener('click', () => go(i));
-    dots.append(d);
+  const table = new WarTableView({
+    camp: (id) => openArmyPage(id, m, hooks),
+    keep: () => {
+      table.stop();
+      hooks.onCastle?.();
+    },
   });
-  const prev = el('button', 'asArrow left', '‹');
-  const next = el('button', 'asArrow right', '›');
-  prev.setAttribute('aria-label', 'Previous army');
-  next.setAttribute('aria-label', 'Next army');
-  prev.addEventListener('click', () => go(card - 1));
-  next.addEventListener('click', () => go(card + 1));
-  const back = el('button', 'asBack', '‹ Back');
+  const head = el('div', 'wtHead');
+  head.append(el('small', 'wrEyebrow', 'THE WAR ROOM'), el('h1', 'wrTitle', 'Armies'));
+  const back = el('button', 'asBack wtBack', '‹ Back');
   glyphWord(back);
-  back.addEventListener('click', () => hooks.onBack());
-  // (the arrows stand beside the card's window, so they are centred on the card whatever the room's height)
-  const stage = el('div', 'asStage');
-  stage.append(track, prev, next);
-  scene.append(stage, dots);
-  const host = el('div', 'asInfoHost');
-  root.append(scene, host, back);
-
-  /** Where the strip of cards is drawn: on an army, and `shift` px off it (a drag). */
-  const lay = (i: number, shift: number, slide: boolean): void => {
-    strip.style.transition = slide ? `transform ${SLIDE_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1)` : 'none';
-    strip.style.transform = `translate3d(calc(${-i * 100}% + ${shift.toFixed(1)}px), 0, 0)`;
-  };
-  const mark = (): void => {
-    [...dots.children].forEach((d, i) => d.classList.toggle('on', i === card));
-    // (the card's own army stands full size and lit; its neighbours, peeking in at the sides, are smaller and dimmed)
-    cards.forEach((c, i) => {
-      c.setAttribute('aria-hidden', String(i !== card));
-      c.classList.toggle('cur', i === card);
-    });
-    const on = arrowsAt(card, n);
-    prev.disabled = !on.prev;
-    next.disabled = !on.next;
-  };
-  /** The information of the army shown: a new well laid over the old, which fades away under it (at once with reduced motion). */
-  const showInfo = (fade: boolean): void => {
-    const old = [...host.children] as HTMLElement[];
-    const well = infoOf(ARMIES[shown], m, hooks, host);
-    if (!fade || still()) {
-      old.forEach((o) => o.remove());
-      return;
-    }
-    old.forEach((o) => (o.inert = true));
-    well.classList.add('in');
-    setTimeout(() => {
-      old.forEach((o) => o.remove());
-      well.classList.remove('in');
-    }, FADE_MS);
-  };
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  /** The card has come to rest: only now may the information change, and only if the card rests on another army. */
-  const settle = (): void => {
-    clearTimeout(timer);
-    timer = undefined;
-    moving = false;
-    scene.classList.remove('sliding');
-    const to = infoArmy(shown, card, moving);
-    if (to === shown) return;
-    shown = to;
-    showInfo(true);
-  };
-  /** Send the card to an army (an arrow, a dot, a drag let go): it slides there, then settles. */
-  const go = (i: number): void => {
-    card = stepTo(i, n);
-    mark();
-    if (still()) {
-      lay(card, 0, false);
-      settle();
-      return;
-    }
-    moving = true;
-    scene.classList.add('sliding');
-    lay(card, 0, true);
-    clearTimeout(timer);
-    // (the transition's own end is the signal; the timer is for a slide that had nowhere to go, or a page in the background)
-    timer = setTimeout(settle, SLIDE_MS + 80);
-  };
-  strip.addEventListener('transitionend', (e) => {
-    if (e.target === strip && e.propertyName === 'transform' && moving) settle();
+  back.addEventListener('click', () => {
+    table.stop();
+    hooks.onBack();
   });
+  root.append(table.root, head, back);
+  table.update(m);
+  requestAnimationFrame(() => table.start());
+  // (the tools' look at the table, and their way to an army's page)
+  Object.assign(root, { table, open: (id: string) => openArmyPage(id, m, hooks) });
+  if (hooks.focus && ARMIES.some((a) => a.id === hooks.focus)) openArmyPage(hooks.focus, m, hooks);
+}
 
-  // (the drag: a finger on the room takes the card with it; a touch going up or down is left to the page)
-  let drag: { id: number; x: number; y: number; axis: 'x' | 'y' | null; dx: number; trail: { t: number; x: number }[] } | null = null;
-  scene.addEventListener('pointerdown', (e) => {
-    if (drag || moving || !e.isPrimary || (e.target as HTMLElement).closest('button')) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, axis: null, dx: 0, trail: [{ t: e.timeStamp, x: e.clientX }] };
+/** WAR-TABLE: an army's full page, a standard ornate page over the table: its banner (the boss's keepsake, its name, its stars) and
+ *  everything its information showed, on two pages that never scroll (the owner's rule): "Overview" (the keepsake, the strength, Weak to
+ *  and Resists, the suggested challenge, Prepare Battle) and "Tiers & rewards" (the tiers, the rewards, the star track and its chests, the
+ *  conditions). An army not met is a mystery: its name and details hidden, with what opens it. */
+export function openArmyPage(id: string, m: Meta, hooks: ArmiesHooks): void {
+  const a = ARMIES.find((x) => x.id === id);
+  if (!a) return;
+  const open = armyUnlocked(m, a.id);
+  const menu = ornateMenu({
+    id: 'armyPage',
+    kind: 'sheet',
+    asked: true,
+    eyebrow: 'The War Room',
+    title: open ? a.name : 'An unknown army',
+    sub: open ? `★ ${armyStars(m, a).got}/${ARMY_STARS}${armyCleared(m, a.id) ? ' · beaten' : ''}` : 'Not yet met',
   });
-  scene.addEventListener('pointermove', (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x;
-    if (!drag.axis) {
-      drag.axis = swipeAxis(dx, e.clientY - drag.y);
-      if (drag.axis === 'x') {
-        scene.setPointerCapture(e.pointerId);
-        scene.classList.add('dragging');
-      }
-    }
-    if (drag.axis !== 'x') return;
-    drag.dx = dx;
-    drag.trail.push({ t: e.timeStamp, x: e.clientX });
-    if (drag.trail.length > 6) drag.trail.shift();
-    if (!still()) lay(card, dragShift(card, n, dx, strip.clientWidth || 1), false);
-  });
-  const lift = (e: PointerEvent, dropped: boolean): void => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const d = drag;
-    drag = null;
-    scene.classList.remove('dragging');
-    if (d.axis !== 'x') return;
-    // (the finger's speed over its last moments, px a millisecond: a flick turns the card too)
-    const then = d.trail.find((s) => e.timeStamp - s.t <= 100) ?? d.trail[d.trail.length - 1];
-    const span = e.timeStamp - then.t;
-    const speed = span > 0 ? (e.clientX - then.x) / span : 0;
-    go(dropped ? card : settleOn(card, n, d.dx, strip.clientWidth || 1, speed, still()));
-  };
-  scene.addEventListener('pointerup', (e) => lift(e, false));
-  scene.addEventListener('pointercancel', (e) => lift(e, true));
-
-  lay(card, 0, false);
-  mark();
-  showInfo(false);
+  menu.root.classList.add('wtPage');
+  if (open) {
+    const tabs = menuSection(menu.body, undefined, undefined, 2);
+    tabs.classList.add('wtTabs');
+    const PAGES = ['overview', 'tiers'] as const;
+    menu.root.dataset.tab = 'overview';
+    menuPick(tabs, PAGES, 'overview', (p) => ({ title: p === 'overview' ? 'Overview' : 'Tiers & rewards' }), (p) => {
+      menu.root.dataset.tab = p;
+    }).forEach((b, i) => (b.dataset.tab = PAGES[i]));
+  }
+  const banner = el('div', `wrBanner selected wtBanner${open ? '' : ' locked'}`);
+  if (open) banner.append(trophyPicture(bossOf(a), true));
+  else banner.append(el('b', 'wtMystery', '?'));
+  menu.body.append(banner);
+  if (open) infoOf(a, m, hooks, menu.body);
+  else {
+    menuNote(menu.body, 'Scouts have not found this army yet. Its banner, its lands and its strength are unknown.');
+    menuNote(menu.body, unlockLine(a, m));
+    menuNote(menu.body, progressLine(m, armyNeed(a.id)));
+  }
+  menuFoot(menu, { back: { word: 'back' } });
 }
 
 const crowns = (n: number): HTMLElement => {
@@ -254,7 +162,8 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const summary = el('div', 'wrStrength');
     summary.append(el('span', '', 'Party Strength'), el('b', '', powerText(advice.strength)), el('strong', 'wrAssessment', open ? advice.label : 'Sealed'));
     summary.title = `Estimated target strength ${powerText(advice.target)}. Formation, bonds, spells and castle bonuses can change the outcome.`;
-    info.append(el('h3', 'wrArmyName', open ? a.name : 'Sealed campaign'), summary, el('p', 'asHint', 'Challenge estimate · review your party before marching'));
+    // (WAR-TABLE: the page's own title names the army; the strength leads the Overview)
+    info.append(summary, el('p', 'asHint wtEst', 'Challenge estimate · review your party before marching'));
     const bosses = bossesOf(a);
     info.append(el('p', 'asBlurb', a.blurb), el('p', 'asMeta', `${a.waves.length} waves · led by ${open ? `the ${boss.name}` : 'a hidden boss'}${bosses.length > 2 ? ` · ${bosses.length} bosses` : ''}${open ? ` · best wave ${Math.min(rec.best, a.waves.length)}` : ` · ${landsOf(a).map((l) => AREA_NAMES[l]).join(' and ')}`}`));
     // (ARMY-WEAKNESS: the classes the army is weak to and resists, with their sigils, `armyMatchView.ts`)
@@ -275,6 +184,8 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
       });
       picks.append(b);
     });
+    // (WAR-TABLE: the tiers, the star track, the conditions and the rewards are the "Tiers & rewards" page: `.wtT`)
+    picks.classList.add('wtT');
     info.append(picks);
     if (open && m.party.length) {
       const suggested = suggestedArmyTier(m, a);
@@ -300,7 +211,8 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
       }
       track.append(col);
     }
-    info.append(track, el('p', 'asHint', `${stars.got}/${ARMY_STARS} stars · chests at ${MILESTONES.join(', ')} stars`));
+    track.classList.add('wtT');
+    info.append(track, el('p', 'asHint wtT', `${stars.got}/${ARMY_STARS} stars · chests at ${MILESTONES.join(', ')} stars`));
     // the conditions of the picked tier (three stars a tier, the first and last tier's the same words)
     const rules = el('div', 'asRules');
     const earned = rec.met?.[String(tier)] ?? 0;
@@ -308,6 +220,7 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
       const got = !!(earned & (1 << k));
       rules.append(iconEl('span', `asRule${got ? ' on' : ''}`, `${got ? '★' : '☆'} ${r.text}`));
     });
+    rules.classList.add('wtT');
     info.append(rules);
     // the rewards of the picked tier
     const t = TIERS[tier];
@@ -320,8 +233,8 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     info.append(pay);
     // (the rift ores it drops, so a player knows where to look for a class's: `awakenMats.ts`)
     const ores = open ? armyOreRow(a.id) : null;
-    if (ores) info.append(ores);
-    if (tier > 0) info.append(el('p', 'asHint', `Foes ×${t.hp} hp, ×${t.atk} attack, ×${t.speed} speed${t.extra ? `, ${t.extra} more in every wave` : ''}${t.phaseAt ? ', a boss that turns sooner and hits harder' : ''} · crowns ×${t.pay} · XP ×${t.xp}`));
+    if (ores) info.append(Object.assign(ores, { className: `${ores.className} wtT` }));
+    if (tier > 0) info.append(el('p', 'asHint wtT', `Foes ×${t.hp} hp, ×${t.atk} attack, ×${t.speed} speed${t.extra ? `, ${t.extra} more in every wave` : ''}${t.phaseAt ? ', a boss that turns sooner and hits harder' : ''} · crowns ×${t.pay} · XP ×${t.xp}`));
     if (hooks.running && !hooks.running.army) {
       const cont = el('button', 'small asCont', `Continue ${hooks.running.label}`);
       cont.addEventListener('click', () => hooks.onContinue());
@@ -368,10 +281,16 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
       }
       info.append(row);
     } else info.append(go);
-    info.insertBefore(pay, track);
+    // (the rewards head the Tiers & rewards page, the battle's buttons close the Overview)
+    pay.classList.add('wtT');
+    info.insertBefore(pay, picks);
     const action = info.querySelector('.asGo') ?? go;
-    info.insertBefore(action, track);
-    info.querySelectorAll('.asBlurb, .asMeta').forEach((line) => info.insertBefore(line, track));
+    info.querySelectorAll('.asBlurb, .asMeta').forEach((line) => info.insertBefore(line, picks));
+    const tierName = el('p', 'asHint wtTierNow', `${t.name} · ${tiers[tier].got}/${t.stars} stars · change it on Tiers & rewards`);
+    info.insertBefore(tierName, picks);
+    const suggest = info.querySelector('.wrSuggest');
+    if (suggest) info.insertBefore(suggest, picks);
+    info.insertBefore(action, picks);
     if (running) {
       const again = el('button', 'small armyAgain', 'Restart from wave 1');
       twoTap(again, 'Lose this run and restart?', () => hooks.onFight(a.id, tier));

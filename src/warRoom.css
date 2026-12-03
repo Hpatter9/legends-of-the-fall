@@ -1,30 +1,16 @@
 /* Approved War Room: live labels and controls over an offline-cached room painting. */
 #hmSub.armies .wrBody { touch-action: auto; }
 .wrBody .asRoot { background: #17120e; color: #f3e4c5; }
-.wrBody .asScene { flex: 0 0 43%; min-height: 260px; display: flex; flex-direction: column; background: url(ui/war-room.png) center 62% / cover; border: 0; image-rendering: auto; text-align: center; padding: 18px 0 0; }
 .wrEyebrow { display: block; color: #dfc28c; font: 10px var(--body); letter-spacing: 3px; text-shadow: 0 2px 4px #000; }
 .wrTitle { margin: 4px 0 6px; font: 700 26px var(--display); color: #f7dfaa; text-shadow: 0 2px 5px #000; }
-/* ARMIES-SWIPE (docs/notes/armies-swipe.md): one army's card in the room, an arrow on each side of it, the dots under it. Only the card
-   slides (`.asStrip`); the information under the room is one well in a host of a steady height, and fades across once the card rests. */
-.asStage { position: relative; flex: 1 1 0; min-height: 0; }
-/* (the neighbours peek in: the strip is one card's slot wide and stands in the middle of the room's whole width, so the army on each side
-   shows at the edge, smaller and dimmed, behind the arrow. They are not buttons: the arrows, the dots and a swipe turn the card. The slot
-   leaves the arrows clear of the centre card at every phone width) */
-.wrBody .asTrack { position: absolute; inset: 0; }
-.wrBody .asStrip { width: 56%; max-width: 232px; margin: 0 auto; }
-.wrBody .asCard { padding: 0 7px 6px; }
-.wrBody .asCard .wrBanner { transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.26s; }
-.wrBody .asCard:not(.cur) .wrBanner { transform: scale(0.8); filter: brightness(0.45) saturate(0.6); box-shadow: none; }
-@media (prefers-reduced-motion: reduce) { .wrBody .asCard .wrBanner { transition: none; } }
+/* (ARMIES-SWIPE's card, arrows and dots retired with WAR-TABLE, docs/notes/war-table.md: the page is the war table; the rules below
+   style the army's information, now on its own page) */
 .wrBody .wrBanner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; max-width: 210px; height: 100%; padding: 6px 8px 12px; border: 0; border-radius: 0; border-image: url(ui/combat-panel.png) 24 fill / 6px / 0 stretch; background: #442619e8; color: #e6cfa6; box-shadow: 0 6px 14px #0009; }
 .wrBanner img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; image-rendering: auto; pointer-events: none; }
 .wrBanner b { font: 700 15px/1.2 var(--display); color: #f2d59a; text-shadow: 0 2px 3px #000; }
 .wrBanner small { font: 11px/1.25 var(--body); color: #d9c69c; }
 .wrBanner .wrBannerLock { color: #f0d9a8; font-weight: 700; }
-.asCard.locked .wrBanner { background-color: #221811e8; }
-.asCard.locked .wrBanner b { color: #cdbf9f; }
 .wrBody .asRib, .wrBody .armyNew { display: none; }
-.asInfoHost { position: relative; flex: 1 1 0; min-height: 0; margin: 0 8px 8px; }
 .wrBody .asInfo { position: absolute; inset: 0; margin: 0; padding: 12px; gap: 7px; background: #171b19f5; border: 0; border-image: url(ui/combat-panel.png) 24 fill / 7px / 0 stretch; color: #f3e4c5; }
 .wrBody .asInfo.in { animation: asInfoIn 160ms ease-out both; }
 @keyframes asInfoIn { from { opacity: 0; } to { opacity: 1; } }
@@ -47,13 +33,9 @@
 .wrBody .asStarCol { width: 24px; }
 .wrBody .asStarCol.gap { margin-left: 4px; }
 .wrBody .asStar { font-size: 21px; }
-.wrBody .asDots { position: static; flex: none; gap: 8px; padding: 6px 0 9px; }
-.wrBody .asDot { width: 8px; height: 8px; min-width: 0; border: 1px solid #000b; border-radius: 50%; background: #cdb98a66; }
-.wrBody .asDot.shut { background: #4a433a; }
-.wrBody .asDot.on { background: #ffe1a3; box-shadow: 0 0 5px #f3c35fcc; }
 .wrBody .asBack { top: 5px; left: 5px; min-height: 44px; max-width: 80px; font-size: 11px; padding: 0 8px; }
 .wrBody button:focus-visible { outline: 2px solid #ffe4a5; outline-offset: -2px; }
-@media (max-height: 820px) { .wrBody .asScene { flex-basis: 39%; min-height: 235px; } .wrTitle { font-size: 23px; } .wrBody .asInfo { gap: 5px; padding: 10px; } }
+@media (max-height: 820px) { .wrTitle { font-size: 23px; } .wrBody .asInfo { gap: 5px; padding: 10px; } }
 #ptCount { font-variant-numeric: tabular-nums; }
 #ptChallenge { padding: 7px 10px; color: #e5d0a3; font: 13px/1.4 var(--body); background: #141c17; border-block: 1px solid #9c855155; }
 

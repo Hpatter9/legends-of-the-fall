@@ -47,14 +47,13 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   });
   await openArmies();
   await shot('mid');
-  await page.evaluate(() => document.querySelector('.asArrow.left').click());
+  // (WAR-TABLE: an army's page is opened from its camp; the tools open it straight: `.wtRoot.open`)
+  await page.evaluate(() => document.querySelector('.wtRoot').open('beasts'));
   await page.waitForTimeout(900);
   await shot('mid-prev');
   // 3. a locked army (swipe on to the one after the open ones)
-  for (let i = 0; i < 4; i++) {
-    await page.evaluate(() => document.querySelector('.asArrow.right').click());
-    await page.waitForTimeout(700);
-  }
+  await page.evaluate(() => document.querySelector('.wtRoot').open('ogres'));
+  await page.waitForTimeout(700);
   await page.waitForTimeout(500);
   await shot('locked');
   // 4. chests in the stash on the Battle tab (three, then six with the badge), the card with its milestones ticked
@@ -67,9 +66,10 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   });
   await shot('stash');
   await openArmies();
-  await page.evaluate(() => document.querySelector('.asArrow.left').click());
+  await page.evaluate(() => document.querySelector('.wtRoot').open('orcs'));
   await page.waitForTimeout(900);
   await shot('chest');
+  await page.evaluate(() => document.querySelector('#armyPage .omBack')?.click());
   await page.evaluate(() => document.querySelector('.asBack').click());
   await page.waitForTimeout(300);
   await page.evaluate(() => {
@@ -100,9 +100,10 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
     m.stash = [{ army: 'yokai', at: 10, tier: 3, seed: 4242 }];
   });
   await openArmies();
-  await page.evaluate(() => document.querySelector('.asArrow.left').click());
+  await page.evaluate(() => document.querySelector('.wtRoot').open('yokai'));
   await page.waitForTimeout(900);
   await shot('gold-army');
+  await page.evaluate(() => document.querySelector('#armyPage .omBack')?.click());
   await page.evaluate(() => document.querySelector('.asBack').click());
   await page.waitForTimeout(300);
   await page.evaluate(() => document.querySelector('.csChest').click());

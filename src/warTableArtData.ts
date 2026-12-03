@@ -1,0 +1,5 @@
+// WAR-TABLE: the table miniatures rendered by tools/war-table/blender/build.py (written by it; do not edit by hand). Each piece:
+// its size (px), its foot (where it stands on the map, px from its top left), px a metre, and for the plinth its plaque's face
+// (four corners, clockwise from the top left) and for the candle its flame's tip. Served as ui/war-table/<name>.webp.
+export interface TablePiece { w: number; h: number; foot: [number, number]; pxM: number; face?: [number, number][]; tip?: [number, number] }
+export const TABLE_PIECES: Record<string, TablePiece> = {"plinth": {"w": 313, "h": 249, "foot": [115.0, 146.9], "pxM": 110, "face": [[32.5, 26.2], [197.5, 26.2], [197.5, 124.2], [32.5, 124.2]]}, "mystery": {"w": 313, "h": 289, "foot": [115.0, 186.9], "pxM": 110}, "dagger": {"w": 152, "h": 194, "foot": [25.0, 162.9], "pxM": 110}, "keepbase": {"w": 373, "h": 291, "foot": [175.0, 148.9], "pxM": 110}, "candle": {"w": 137, "h": 165, "foot": [51.0, 104.9], "pxM": 110, "tip": [51.0, 10.8]}, "weight": {"w": 127, "h": 108, "foot": [60.0, 54.9], "pxM": 110}};

@@ -190,6 +190,13 @@ if (existsSync('src/art/keep-map'))
     copyFileSync(`src/art/keep-map/${f}`, `${out}/ui/keep-map/${f}`);
     UI_FILES.push(`ui/keep-map/${f}`);
   }
+// (WAR-TABLE: the war table's miniatures, ui/war-table/<name>.webp, cached for offline; src/warTableArtData.ts places them)
+mkdirSync(`${out}/ui/war-table`, { recursive: true });
+if (existsSync('src/art/war-table'))
+  for (const f of readdirSync('src/art/war-table').filter((f) => f.endsWith('.webp'))) {
+    copyFileSync(`src/art/war-table/${f}`, `${out}/ui/war-table/${f}`);
+    UI_FILES.push(`ui/war-table/${f}`);
+  }
 if (TACTIC_ART.length) mkdirSync(`${out}/ui/tactics`, { recursive: true });
 // Tavern activity paintings are separate from battle/roster illustrations.
 mkdirSync(`${out}/ui/tavern`, { recursive: true });

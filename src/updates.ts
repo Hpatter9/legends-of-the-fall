@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.672.0',
+    date: '2026-12-02',
+    title: 'The war table',
+    notes: ['The Armies page is now a campaign map on the war-room table: pan and pinch round it, with your keep at the centre and the armies\' camps about it.', 'Tap a camp for the army\'s page, with Overview and Tiers & rewards. Armies not yet met stand as a mystery.', 'Beaten armies carry a dagger, and the next to fight glows. Painted pieces for the table are on the way.'],
+  },
+  {
     version: '0.671.0',
     date: '2026-12-02',
     title: 'Spell passives: Stars and Death',

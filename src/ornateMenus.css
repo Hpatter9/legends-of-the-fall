@@ -1645,10 +1645,7 @@ body #spellbook h2 {
 .hmLink, .hmLink.hmSide { min-height: 44px; min-width: 120px; padding: 0 14px; font-size: 14px; border: 1px solid #ad8e50; border-radius: 3px; background: #1b231dd8; color: #e8cb86; }
 /* the army picker: tier buttons, arrows, Back and the dots (the dot stays small, its hit area is not) */
 .asTier { min-height: 44px; }
-.asArrow { min-width: 44px; min-height: 44px; }
 .asBack { min-width: 64px; min-height: 44px; }
-.asDot { position: relative; }
-.asDot::before { content: ''; position: absolute; inset: -17px -8px; }
 .lbGo { min-height: 44px; }
 /* text: nothing under 11 px */
 .cpEyebrow, .hm-battle .cpPlate .cpEyebrow { font-size: 11px; letter-spacing: 1px; }
