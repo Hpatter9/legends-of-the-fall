@@ -643,8 +643,11 @@ Packed by `pack_strips.py` (6.6 MB in all): `askel-inhale` (18 frames) and `aske
 4. **The coil and spring.** No drifting up. Until the owner's `nivra-coil-spring` strip lands: her tail-slap's end pose pressed down into a
    coil (`stretch`: 22% wider, 40% lower, a tremble at the last) for 650 ms, then a launch straight up in 220 ms, stretched tall and tipped
    head up, off the top of the screen; a burst of ice spray and dust where she left the ground, and three streaks of light under her.
-   The prompt: `nivra-coil-spring` (18 frames: the coil 1 to 8, the burst 9 and 10, the launch 11 to 18), on `art/eidolon-epic-2`, with a
-   row in `docs/art-needed.md`.
+   The owner's `nivra-coil-spring` strip (#792, 18 frames: the coil 1 to 8, the burst 9 and 10, the launch 11 to 18) now plays it, packed
+   by `pack_strips.py` and keyed to the timeline (`COIL_KEYS`: frames 0 to 7 over the coil with a tremble, 7 to 9 in the last 120 ms, the
+   launch 9 to 17 from `SPRING` to `GONE`, lifted off the top of the screen); the squashed stand-in and the unused `nivra-leap-up` are
+   gone. Over it: the ice spray, a cloud of frost (it was dust, brown on the ice) and the three streaks. Its row in `docs/art-needed.md`
+   is under Done.
 
 ### Voltara
 
