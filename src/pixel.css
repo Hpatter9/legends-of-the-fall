@@ -597,15 +597,33 @@ body .sbCard .top { align-items: center; }
 .wtPage .wtTabs .omChoice { min-height: 40px; align-items: center; justify-content: center; padding: 6px; }
 .wtPage[data-tab='overview'] .asInfo .wtT { display: none; }
 .wtPage[data-tab='tiers'] .asInfo > :not(.wtT), .wtPage[data-tab='tiers'] .wtBanner { display: none; }
-.wtPage .wtBanner img { width: auto; max-width: 60%; height: 84px; object-fit: contain; }
-.wtPage .asInfo { margin: 0; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; }
+.wtPage .wtBanner:not(.locked) { width: 84px; height: 84px; overflow: hidden; border-radius: 10px; border: 1px solid #8d713f; box-shadow: 0 3px 8px #000a; }
+/* (the keepsake's painting is its shield on a dark square: shown zoomed to the shield, so it reads large in its frame) */
+.wtPage .wtBanner img { width: 100%; height: 100%; max-width: none; object-fit: cover; transform: scale(1.45); }
+.wtPage .asInfo { flex: none; overflow: visible; margin: 0; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; }
 .wtPage .asInfo .asHint { line-height: 1.25; }
 .wtPage .asInfo > * { margin: 0; }
 @media (max-height: 800px) {
-  .wtPage .wtBanner img { height: 52px; }
+  .wtPage .wtBanner:not(.locked) { width: 72px; height: 72px; }
+  /* (and the tier in hand's line: Prepare Battle names the tier) */
+  .wtPage .wtTierNow { display: none; }
   /* (on a short phone the estimate's line goes: the strength row says it, and its title explains it) */
   .wtPage .wtEst { display: none; }
   .wtPage .omBody { gap: 4px; }
-  .wtPage .asInfo { gap: 4px; padding: 6px 8px; }
+  .wtPage .asInfo { gap: 3px; padding: 5px 8px; }
+  .wtPage .asCounts button { min-height: 34px; }
   .wtPage .wtTabs .omChoice { min-height: 36px; padding: 4px; }
+  .wtPage .wrSuggest { font-size: 12.5px; white-space: nowrap; overflow: visible; min-height: 38px; padding: 4px 6px; }
 }
+
+/* (both tabs stand the same height, so the sheet does not move when the tab changes; the star track shares the card's width, its
+   eleven columns and their chests drawn smaller, so the last chest never runs off the right) */
+.omVeil.wtPage .om { height: 92%; }
+.wtPage .asStars { width: 100%; min-height: 72px; }
+.wtPage .asStarCol { flex: 1 1 0; width: auto; min-width: 0; }
+.wtPage .asStarCol.gap { margin-left: 3px; }
+.wtPage .asStar { font-size: 19px; line-height: 22px; }
+.wtPage .asChest { top: 21px; width: 38px; }
+.wtPage .asChest .chestPic { max-width: 34px; }
+.wtPage .asChest.end { right: 0; }
+.wtPage .asChest small { font-size: 10px; }

@@ -30,7 +30,9 @@ the army's full page; an army not yet met is a mystery, a question-mark piece wi
   owner's rule), switched by two tabs at its head: **Overview** (the keepsake, the party's strength and the estimate, Weak to and Resists,
   the army's lines, the tier in hand, the suggested challenge, Prepare Battle and Auto with its runs, Continue and Restart when a run is
   going) and **Tiers & rewards** (the rewards, the five tiers, the star track and its chests, the conditions, the rift ores, the tier's
-  numbers). On a short phone the keepsake is smaller and the estimate's line goes (the strength row says it). A mystery's page: a "?"
+  numbers). Both tabs stand the same height, so the sheet never moves when the tab changes; the star track shares the card's width (its
+  eleven columns and chests drawn smaller); the keepsake is shown zoomed to its shield in a framed square, 84 px (72 on a short phone,
+  where the estimate's line and the tier in hand's line go: the strength row and Prepare Battle say them). A mystery's page: a "?"
   medallion, "An unknown army", and what opens it.
 - **ARMIES-SWIPE retired** (the director's call): its rules (`armySwipeRules.ts`), their test, its shots tool, the War Room's check
   (`tools/war-room/checks.mjs`, replaced by `tools/war-table/shots.mjs`) and the card's, arrows' and dots' styles are gone. The tools that
@@ -51,5 +53,5 @@ the army's full page; an army not yet met is a mystery, a question-mark piece wi
 - `npm run typecheck`, `npm run web`, `npm test -- war-table armies painted-buttons ui-standard art-sweep`, the full `npm test`.
 - `node tools/war-table/shots.mjs` at 393x852, 360x780 and 412x915 (a save with three armies beaten, one next, five not met): no sideways
   scroll; the map as it opens, the whole table, the pieces close, a mystery piece; a mystery's page; the next army's Overview and Tiers &
-  rewards, a beaten army's two pages, the Overview with Auto on and with a run going, every one with nothing scrolling and nothing cut
-  off; the map's cost; the keep's tap opening the Castle. Shots in `docs/samples/war-table/`.
+  rewards, a beaten army's two pages, the Overview with Auto on and with a run going, every one with nothing scrolling (the page, or any
+  box in it), nothing cut off below and nothing running past the card's sides; both tabs at the same top; the keepsake 72 px at least; the map's cost; the keep's tap opening the Castle. Shots in `docs/samples/war-table/`.

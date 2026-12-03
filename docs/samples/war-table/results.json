@@ -21,29 +21,54 @@
   },
   "mystery": "An unknown army",
   "mysteryFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 79
   },
   "page": "The Wildwood",
   "overviewFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 79
   },
   "tiersFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 79
   },
+  "keepsake": 84,
   "beatenFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 79
   },
   "autoFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 79
   },
   "beatenTiersFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 79
   },
   "cost": {
    "fps": 30,
@@ -67,8 +92,12 @@
    "tab": "castle"
   },
   "runFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 79
   }
  },
  {
@@ -93,34 +122,59 @@
   },
   "mystery": "An unknown army",
   "mysteryFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 73
   },
   "page": "The Wildwood",
   "overviewFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 73
   },
   "tiersFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 73
   },
+  "keepsake": 72,
   "beatenFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 73
   },
   "autoFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 73
   },
   "beatenTiersFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 73
   },
   "cost": {
-   "fps": 30.3,
+   "fps": 30,
    "drawMsMedian": 0,
-   "drawMsP90": 0.2,
+   "drawMsP90": 0.1,
    "res": 2
   },
   "states": [
@@ -139,8 +193,12 @@
    "tab": "castle"
   },
   "runFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 73
   }
  },
  {
@@ -165,34 +223,59 @@
   },
   "mystery": "An unknown army",
   "mysteryFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 84
   },
   "page": "The Wildwood",
   "overviewFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 84
   },
   "tiersFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 84
   },
+  "keepsake": 84,
   "beatenFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 84
   },
   "autoFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 84
   },
   "beatenTiersFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 84
   },
   "cost": {
    "fps": 30,
    "drawMsMedian": 0,
-   "drawMsP90": 0.1,
+   "drawMsP90": 0.2,
    "res": 2
   },
   "states": [
@@ -211,8 +294,12 @@
    "tab": "castle"
   },
   "runFit": {
+   "inner": [],
    "scroll": 0,
-   "over": 0
+   "over": 0,
+   "side": 0,
+   "wide": [],
+   "top": 84
   }
  }
 ]

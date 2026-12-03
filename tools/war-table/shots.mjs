@@ -31,7 +31,20 @@ const save = {
   castle: { treasury: 3, barracks: 4, armoury: 3, mageTower: 2, stable: 2, library: 3, chapel: 2, smithy: 1 }, chapel: true,
 };
 
-const fits = (page) => page.evaluate(() => { const b = document.querySelector('#armyPage .omBody'); const kids = [...b.querySelectorAll('*')].filter((e) => e.offsetParent && e.getClientRects().length); const bottom = b.getBoundingClientRect().bottom; return { scroll: b.scrollHeight - b.clientHeight, over: Math.max(0, ...kids.map((e) => e.getBoundingClientRect().bottom - bottom)) }; });
+// (nothing scrolls, nothing is cut off below the body, and nothing runs past the card's sides)
+const fits = (page) => page.evaluate(() => {
+  const b = document.querySelector('#armyPage .omBody');
+  const card = document.querySelector('#armyPage .om').getBoundingClientRect();
+  const kids = [...b.querySelectorAll('*')].filter((e) => e.offsetParent && e.getClientRects().length);
+  const bottom = b.getBoundingClientRect().bottom;
+  const side = Math.max(0, ...kids.map((e) => { const r = e.getBoundingClientRect(); return Math.max(card.left - r.left, r.right - card.right); }));
+  const wide = kids.filter((e) => { const r = e.getBoundingClientRect(); return r.left < card.left - 1 || r.right > card.right + 1; }).slice(0, 3).map((e) => e.className);
+  // (and no box inside it scrolling on its own, nor cutting its own words off)
+  // (a frame that crops a picture on purpose, with no words in it, is not cutting anything off)
+  const inner = kids.filter((e) => e.scrollHeight > e.clientHeight + 1 && ['auto', 'scroll', 'hidden'].includes(getComputedStyle(e).overflowY) && !!e.textContent.trim()).map((e) => e.className).slice(0, 3);
+  return { inner, scroll: b.scrollHeight - b.clientHeight, over: Math.max(0, ...kids.map((e) => e.getBoundingClientRect().bottom - bottom)), side: Math.round(side), wide, top: Math.round(card.top) };
+});
+const fitOk = (f) => f.scroll <= 1 && f.over <= 1 && f.side <= 1 && !f.inner.length;
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
 const results = [];
 try {
@@ -93,7 +106,7 @@ try {
     assert.equal(r.mystery, 'An unknown army', 'a mystery keeps its name');
     await page.screenshot({ path: `${out}/mystery-page-${width}.jpg`, type: 'jpeg', quality: 82 });
     r.mysteryFit = await fits(page);
-    assert.ok(r.mysteryFit.scroll <= 1 && r.mysteryFit.over <= 1, `the mystery's page fits (${JSON.stringify(r.mysteryFit)})`);
+    assert.ok(fitOk(r.mysteryFit), `the mystery's page fits (${JSON.stringify(r.mysteryFit)})`);
     await page.locator('#armyPage .omBack').click();
     await page.waitForSelector('#armyPage', { state: 'detached' });
     // (the army to fight next: its page)
@@ -108,13 +121,16 @@ try {
     await page.screenshot({ path: `${out}/army-page-${width}.jpg`, type: 'jpeg', quality: 82 });
     // (two pages, neither scrolling: the Overview, then Tiers & rewards)
     r.overviewFit = await fits(page);
-    assert.ok(r.overviewFit.scroll <= 1 && r.overviewFit.over <= 1, `the Overview fits (${JSON.stringify(r.overviewFit)})`);
+    assert.ok(fitOk(r.overviewFit), `the Overview fits (${JSON.stringify(r.overviewFit)})`);
     assert.ok(await page.locator('#armyPage .asFight').isVisible(), 'Prepare Battle on the Overview');
     await page.locator('#armyPage [data-tab="tiers"]').click();
     await page.waitForTimeout(300);
     r.tiersFit = await fits(page);
-    assert.ok(r.tiersFit.scroll <= 1 && r.tiersFit.over <= 1, `Tiers & rewards fits (${JSON.stringify(r.tiersFit)})`);
+    assert.ok(fitOk(r.tiersFit), `Tiers & rewards fits (${JSON.stringify(r.tiersFit)})`);
     assert.ok(await page.locator('#armyPage .asStars').isVisible(), 'the star track on Tiers & rewards');
+    assert.equal(r.tiersFit.top, r.overviewFit.top, 'both tabs stand at the same top');
+    r.keepsake = await page.evaluate(() => { document.querySelector('#armyPage [data-tab="overview"]').click(); const h = document.querySelector('#armyPage .wtBanner').getBoundingClientRect().height; document.querySelector('#armyPage [data-tab="tiers"]').click(); return Math.round(h); });
+    assert.ok(r.keepsake >= 72, `the keepsake 72 px at least (${r.keepsake})`);
     await page.screenshot({ path: `${out}/army-tiers-${width}.jpg`, type: 'jpeg', quality: 82 });
     await page.locator('#armyPage .omBack').click();
     await page.waitForSelector('#armyPage', { state: 'detached' });
@@ -132,7 +148,7 @@ try {
       await page.locator('#armyPage .asAuto').click();
       await page.waitForTimeout(300);
       r.autoFit = await fits(page);
-      assert.ok(r.autoFit.scroll <= 1 && r.autoFit.over <= 1, `the Overview with Auto on fits (${JSON.stringify(r.autoFit)})`);
+      assert.ok(fitOk(r.autoFit), `the Overview with Auto on fits (${JSON.stringify(r.autoFit)})`);
       await page.screenshot({ path: `${out}/army-auto-${width}.jpg`, type: 'jpeg', quality: 82 });
       await page.locator('#armyPage .asAuto').click();
       await page.waitForTimeout(200);
@@ -140,7 +156,7 @@ try {
     await page.locator('#armyPage [data-tab="tiers"]').click();
     await page.waitForTimeout(300);
     r.beatenTiersFit = await fits(page);
-    for (const f of [r.beatenFit, r.beatenTiersFit]) assert.ok(f.scroll <= 1 && f.over <= 1, `a beaten army's pages fit (${JSON.stringify(f)})`);
+    for (const f of [r.beatenFit, r.beatenTiersFit]) assert.ok(fitOk(f), `a beaten army's pages fit (${JSON.stringify(f)})`);
     await page.locator('#armyPage .omBack').click();
     await page.waitForSelector('#armyPage', { state: 'detached' });
     // (the map's cost: frames a second at rest, the time a frame takes, the canvas at two device pixels at most)
@@ -177,7 +193,7 @@ try {
     await page.waitForTimeout(300);
     r.runFit = await fits(page);
     await page.screenshot({ path: `${out}/army-running-${width}.jpg`, type: 'jpeg', quality: 82 });
-    assert.ok(r.runFit.scroll <= 1 && r.runFit.over <= 1, `the Overview with a run going fits (${JSON.stringify(r.runFit)})`);
+    assert.ok(fitOk(r.runFit), `the Overview with a run going fits (${JSON.stringify(r.runFit)})`);
     assert.deepEqual(errors, [], 'no page errors');
     results.push(r);
     console.log(JSON.stringify(r));
