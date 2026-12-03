@@ -468,7 +468,6 @@ import mythic_nyxara_back_attack2 from '../art/attack-inbetweens/mythic_nyxara_b
 import mythic_orrun from '../art/attack-inbetweens/mythic_orrun.png';
 import mythic_orrun_attack2 from '../art/attack-inbetweens/mythic_orrun_attack2.png';
 import mythic_orrun_back from '../art/attack-inbetweens/mythic_orrun_back.png';
-import mythic_orrun_back_attack2 from '../art/attack-inbetweens/mythic_orrun_back_attack2.png';
 import mythic_vael from '../art/attack-inbetweens/mythic_vael.png';
 import mythic_vael_attack2 from '../art/attack-inbetweens/mythic_vael_attack2.png';
 import mythic_vael_back from '../art/attack-inbetweens/mythic_vael_back.png';
@@ -723,7 +722,7 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   mythic_nyxara: { attack: mythic_nyxara, attack2: mythic_nyxara_attack2 },
   mythic_nyxara_back: { attack: mythic_nyxara_back, attack2: mythic_nyxara_back_attack2 },
   mythic_orrun: { attack: mythic_orrun, attack2: mythic_orrun_attack2 },
-  mythic_orrun_back: { attack: mythic_orrun_back, attack2: mythic_orrun_back_attack2 },
+  mythic_orrun_back: { attack: mythic_orrun_back },
   mythic_vael: { attack: mythic_vael, attack2: mythic_vael_attack2 },
   mythic_vael_back: { attack: mythic_vael_back, attack2: mythic_vael_back_attack2 },
 };
