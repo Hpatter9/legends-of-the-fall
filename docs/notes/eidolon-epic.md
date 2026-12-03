@@ -298,7 +298,7 @@ were under today's on every count.
 
 - **Art:** the six creatures are their paintings, moved and posed by code, until the painted strips land. The prompts are in
   `eidolon-epic-art-prompts.md`, and `docs/art-needed.md` has the row.
-- **Effects:** 66 Blender sheets (39 effects and their glows), **1,101,200 bytes** (1.1 MB), in `src/art/eidolons/fx/`, which the
+- **Effects:** 45 Blender sheet files (34 effects and the glows of 11 of them), **1,101,200 bytes** (1.1 MB), in `src/art/eidolons/fx/`, which the
   service worker's `FILES` lists.
 - **Short call** (Auto, or the setting off): the same beats at 0.6 of the pace, with no horn and no letterbox
   (`docs/samples/eidolon-epic/<id>-short-strip.webp`).
