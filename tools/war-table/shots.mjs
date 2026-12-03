@@ -16,7 +16,7 @@ mkdirSync(out, { recursive: true });
 const port = Number(process.env.PORT || 8781);
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', json: 'application/json', woff2: 'font/woff2', opus: 'audio/ogg' };
 const server = createServer((q, r) => {
-  const file = `out/web/${decodeURIComponent(q.url.split('?')[0].slice(1)) || 'index.html'}`;
+  const file = `${arg('--root', 'out/web')}/${decodeURIComponent(q.url.split('?')[0].slice(1)) || 'index.html'}`;
   if (!existsSync(file)) { r.writeHead(404); r.end(); return; }
   r.writeHead(200, { 'content-type': types[file.split('.').pop()] || 'application/octet-stream' });
   r.end(readFileSync(file));

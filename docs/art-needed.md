@@ -27,7 +27,7 @@ Nothing else is waiting on a painting. The kings' floating discs are made in Ble
 
 ## Done (kept for reference, nothing to paint)
 
-**Landed on 3 December, being wired in now:** the war table's 17 pieces (PR #766, WAR-TABLE), the King First quest kings' five faces
+**Landed on 3 December, being wired in now:** the King First quest kings' five faces
 and the three groups' crests (PR #767, wired: the faces on the quest cards, the stories and the Quest complete card, the crests on the group pick;
 `tools/king-first/faces_crests.py`), and the king on the field's 80 sheets for ten rulers (PR #768, COMBAT-KING). The keep map
 needs no fallback painting: its Blender castle stands.
@@ -72,7 +72,7 @@ KING-FIRST 7), and the 45 awakened heroes repainted at twice the size (HERO-HIRE
 `docs/notes/hero-hires.md`). The castle remake and
 the royal hall, cosmetics, crown terraces, the art sweep's coin, arrows, small icons, chests and tomes (ART-SWEEP A to G, wired in:
 `notes/art-sweep.md`), expansion 2, the living screens, Inti and Minh, the pause medallion, quest complete, the release
-audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's king's banner (PL1, PR #734). The castle remake and
+audit, relics, the rune bench, the shattered crown, the twenty heroes, the Weekly Trial, the store screens and icon, the party line's king's banner (PL1, PR #734), the war table (WAR-TABLE, PR #766: wired in by WAR-TABLE-ART). The castle remake and
 the Bloodtusk weathering prompts are retired (the castle tab becomes the Keep map; the Assault was withdrawn).
 - **Cutscene paintings** (CINE-PAINTED 1 to 55, [cine-painted](notes/cine-painted-art-prompts.md), the owner's PR #725): the 16 lands,
   the 28 foes, the 10 rulers and the Last Keep's title panel, wired by CINE-WIRE (`src/art/cine/`, `src/render/paintedArt.ts`); every
