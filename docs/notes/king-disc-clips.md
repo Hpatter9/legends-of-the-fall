@@ -15,7 +15,8 @@ Each clip is about 6.5 s. The camera is held close on the king (1.7× zoom, the 
 The film cuts from just after the win to the march's first steps. The falls, the victory beat and the settling are stepped through but
 not filmed, so the march fits in the clip. The ruler's name is written small at the foot.
 
-`montage.mp4` takes 2.8 s from each clip, from just before the cast, so 28 s in all.
+`montage.mp4` takes 2.8 s of each ruler, from just before the cast into the march, so 28 s in all. It is cut from the same pictures,
+not from the clips, so it is encoded only once; it is 590x1278 to stay under 4 MB (`--montage-only` makes it again).
 
 ## How they are made
 

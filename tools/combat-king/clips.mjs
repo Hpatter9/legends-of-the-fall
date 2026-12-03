@@ -6,7 +6,7 @@
 // stepped by hand a thirtieth of a second at a time (`Game.frame`, as the phone's loop would), a picture taken after each step, and the
 // pictures made into H.264 at 30 frames a second by ffmpeg. The film plays at the game's own speed, as a phone shows it.
 //
-//   npm run web && node tools/combat-king/clips.mjs [--rulers frost_witch,ash_empress] [--secs 6.5]
+//   npm run web && node tools/combat-king/clips.mjs [--rulers frost_witch,ash_empress] [--secs 6.5] [--montage-only]
 import { mkdirSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { serve, launch } from '../calmap/lib.mjs';
@@ -140,25 +140,26 @@ function encode(pattern, mp4, name, crf = 26) {
 }
 
 const made = [];
-for (const r of RULERS) made.push([r, await film(r)]);
+for (const r of RULERS) made.push([r, args.includes('--montage-only') ? `${OUT}/${r}.mp4` : await film(r)]);
 await browser.close();
 srv.close();
 
-// (the montage: from each ruler's clip, its cast and the start of the march, under 30 s in all)
+// (the montage: from each ruler's pictures, its cast and the march, 2.8 s a ruler, 28 s in all; made from the pictures, not the clips, so
+// it is encoded once, at 590x1278 to stay under 4 MB)
 if (RULERS.length === ALL.length) {
-  const parts = made.map(([, mp4]) => `-ss 1.9 -t 2.8 -i ${mp4}`.split(' ')).flat();
-  const n = made.length;
-  const filter = made.map((_, i) => `[${i}:v]setpts=PTS-STARTPTS[v${i}]`).join(';') + ';' + made.map((_, i) => `[v${i}]`).join('') + `concat=n=${n}:v=1:a=0[out]`;
+  const from = Math.round(1.9 * FPS);
+  const n = Math.round(2.8 * FPS);
+  const parts = made.map(([r]) => ['-framerate', String(FPS), '-start_number', String(from), '-i', `${TMP}/${r}/%04d.jpg`]).flat();
+  const label = (r) => `drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf:text='${NAMES[r]}':fontcolor=0xffe9b0:fontsize=34:borderw=3:bordercolor=0x1a1208:x=(w-text_w)/2:y=h-112`;
+  const filter = made.map(([r], i) => `[${i}:v]trim=end_frame=${n},setpts=PTS-STARTPTS,scale=590:1278,${label(r)}[v${i}]`).join(';') + ';' + made.map((_, i) => `[v${i}]`).join('') + `concat=n=${made.length}:v=1:a=0[out]`;
   const mont = `${OUT}/montage.mp4`;
-  let crf = 27;
-  for (;;) {
+  for (let crf = 26; ; crf += 2) {
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...parts, '-filter_complex', filter, '-map', '[out]', '-r', String(FPS), '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-crf', String(crf), '-preset', 'slow', '-movflags', '+faststart', mont]);
     const mb = statSync(mont).size / 1048576;
     if (mb <= 3.9 || crf >= 36) {
       console.log(`${mont}: ${mb.toFixed(2)} MB (crf ${crf})`);
       break;
     }
-    crf += 2;
   }
 }
 console.log(readdirSync(OUT).join(' '));
