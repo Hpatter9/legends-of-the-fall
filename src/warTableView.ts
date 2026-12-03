@@ -1,9 +1,9 @@
 // WAR-TABLE: the Armies page as a campaign map lying on a war-room table (docs/notes/war-table.md). One canvas: the owner's painted oak
 // table and parchment map on it (each army's lands painted round its camp; fine ink roads from the keep to the camps met; the lands of
 // armies not yet met under a wash of fog), and the owner's painted table miniatures standing on it: the keep at the centre (the KEEP-MAP
-// keep at the castle's stage, on its round plinth), each army's miniature (a brass question mark for an army not met), a crossed-out
-// wax seal by each army beaten, the next army's glow, a dagger pinning the map's corner, weights on the others, candles flickering at
-// the edge. It pans with a finger, pinches and wheels to zoom; a tap on a camp (or the keep) calls the page's hook. Looks only: it
+// keep at the castle's stage, on its round plinth), each army's miniature (a brass question mark for an army not met) on a base of the
+// metal its stars have earned, a defeated army's toppled (WAR-TABLE-RANKS), the next army's glow, a dagger pinning the map's corner,
+// weights on the others, candles flickering at the edge. It pans with a finger, pinches and wheels to zoom; a tap on a camp (or the keep) calls the page's hook. Looks only: it
 // reads the meta and changes nothing. The paintings are packed by tools/war-table/pack.py (src/art/war-table/, src/warTableArtData.ts).
 
 import type { Meta } from './sim/meta';
@@ -18,7 +18,7 @@ import { canvasOf } from './render/smallRig';
 import { BASE_RES, TABLE_PIECES, type TablePiece } from './warTableArtData';
 import { KEEP_ART } from './keepMapArtData';
 import { FLAME } from './warTableFlameData';
-import { play } from './render/sound';
+import { play, playAll } from './render/sound';
 import {
   KEEP_AT, KEEP_W, MAP, PIECE_W, TABLE, baseRank, campAt, campStates, clampCam, flicker, glintAt, homeCam, mapFps, mapRes, nextGlow,
   rankMoment, rankUps, roadOf, sheenAt, tapAt, zoomLimits, type BaseRank, type Cam, type CampState,
@@ -47,7 +47,9 @@ function writeShown(v: Record<string, BaseRank>): void {
   }
 }
 /** The picture a base's metal is drawn with (the legend's base is gold, its flame drawn over it). */
-const metalOf = (r: BaseRank): 'copper' | 'silver' | 'gold' => (r === 'legend' ? 'gold' : r);
+const metalOf = (r: BaseRank): 'copper' | 'silver' | 'gold' => (r === 'legend' || r === 'fallen' ? 'gold' : r);
+/** How far a defeated army's broken piece leans (radians), where it was knocked. */
+const FALL_LEAN = (7 * Math.PI) / 180;
 
 /** A picture the table draws: a loaded picture, or the canvas it was copied into. */
 type Pic = HTMLImageElement | HTMLCanvasElement;
@@ -457,20 +459,22 @@ export class WarTableView {
         items.push({
           y,
           d: () => {
+            // (WAR-TABLE-RANKS: a piece toppling is drawn each frame through its moment, not here)
+            if (this.moments.some((o) => o.i === i && o.to === 'fallen')) return;
+            const r = this.layerRank(i);
+            // (an army defeated, every star won: its piece toppled and cracked, a dagger planted by it; the one look of an army beaten)
+            if (r === 'fallen') {
+              this.drawFallen(i, 1);
+              return;
+            }
             // (the army's painted miniature, or the brass "?" while it is not met)
             const name = st === 'unmet' ? 'mystery' : `army-${a.id}`;
             const im = this.piece(name);
             if (im) this.stand(im, x, y, PIECE_W, P[name]);
             // (WAR-TABLE-RANKS: its plinth in the metal its stars have earned (the old one while its rank-up waits), and its star pips)
-            const r = this.layerRank(i);
             if (r) {
               this.drawMetal(i, r);
               if (cam.s >= 0.5) this.drawPips(i, armyStars(m, a).got);
-            }
-            // (a beaten army: the general's crossed-out wax seal pressed on the map at its plinth's foot)
-            if (st === 'beaten') {
-              const seal = this.piece('seal');
-              if (seal) this.stand(seal, x + PIECE_W * 0.5, y + 14, 58, P.seal);
             }
           },
         });
@@ -621,8 +625,93 @@ export class WarTableView {
   private ignite(i: number): number {
     const mo = this.moments.find((o) => o.i === i);
     if (!mo) return this.ranks[i] === 'legend' ? 1 : 0;
-    if (mo.to !== 'legend' || mo.t0 === null) return mo.from === 'legend' ? 1 : 0;
-    return rankMoment(this.now - mo.t0, this.reduced).ignite;
+    if (mo.t0 === null) return mo.from === 'legend' ? 1 : 0;
+    const t = rankMoment(this.now - mo.t0, this.reduced);
+    // (the last star won: the flame gutters out as the piece cracks)
+    if (mo.to === 'fallen') return mo.from === 'legend' ? t.gutter : 0;
+    return mo.to === 'legend' ? t.ignite : mo.from === 'legend' ? 1 : 0;
+  }
+  /** A defeated army's piece, every star won: broken on its gold base, the figure and plaque gone ashen grey and cracked, leaning a
+   *  little where it was knocked (`f`: how far through its fall, 0..1), and a dagger planted beside it once it is still. A stand-in until
+   *  the owner's painted toppled pieces land: `fallen-<army>` in the art, once packed (`tools/war-table/pack.py`), is drawn in its place. */
+  private drawFallen(i: number, f: number): void {
+    const id = ARMIES[i].id;
+    const [x, y] = this.camps[i];
+    const P = TABLE_PIECES;
+    const g = this.g;
+    const painted = P[`fallen-${id}`];
+    const pim = painted && f >= 1 ? this.piece(`fallen-${id}`) : null;
+    if (painted && pim) this.stand(pim, x, y, PIECE_W, painted);
+    else {
+      const p = P[`army-${id}`];
+      const im = this.piece(`army-${id}`);
+      const metal = this.piece(`${id}-gold`);
+      if (!im || !p.rim) return;
+      const ash = this.ashen(id, im);
+      const k = PIECE_W / p.base;
+      // (it leans over about its plinth's lower left corner, as if knocked)
+      const px = p.rim[0] - p.rim[2];
+      const py = p.foot[1];
+      const [wx, wy] = this.pieceAt(i, px, py);
+      g.save();
+      g.translate(wx, wy + 3 * f);
+      g.rotate(-FALL_LEAN * f);
+      g.scale(k, k);
+      g.translate(-px, -py);
+      // (the painting turning to ash as it falls; its gold base stays gold)
+      if (f < 1) g.drawImage(im, 0, 0);
+      if (f > 0) {
+        g.globalAlpha = Math.min(1, f);
+        g.drawImage(ash, 0, 0);
+        g.globalAlpha = 1;
+      }
+      if (metal && p.metal) g.drawImage(metal, p.metal[0], p.metal[1]);
+      // (cracks: through the plinth's side and up the plaque and the figure, dark with a pale lip, spreading as it goes)
+      if (f > 0.2) {
+        const a = Math.min(1, (f - 0.2) / 0.5);
+        const [cx, front, rx] = p.rim;
+        const cracks: [number, number][][] = [
+          [[cx - rx * 0.1, front - 6], [cx - rx * 0.02, front + 14], [cx - rx * 0.14, front + 30], [cx - rx * 0.04, front + 52], [cx - rx * 0.12, front + 66]],
+          [[cx + rx * 0.45, front - 2], [cx + rx * 0.38, front + 22], [cx + rx * 0.5, front + 38]],
+          [[cx - rx * 0.55, front - 150], [cx - rx * 0.47, front - 120], [cx - rx * 0.58, front - 86], [cx - rx * 0.5, front - 56], [cx - rx * 0.56, front - 30]],
+          [[cx + rx * 0.3, front - 210], [cx + rx * 0.24, front - 170], [cx + rx * 0.33, front - 140], [cx + rx * 0.27, front - 100]],
+        ];
+        g.lineJoin = 'round';
+        for (const [w, col, dy] of [[4.5, `rgba(255,236,190,${(0.3 * a).toFixed(3)})`, 1.5], [3, `rgba(20,10,4,${(0.9 * a).toFixed(3)})`, 0]] as const) {
+          g.strokeStyle = col;
+          g.lineWidth = w;
+          for (const c of cracks) {
+            g.beginPath();
+            const n = Math.max(2, Math.ceil(c.length * a));
+            c.slice(0, n).forEach(([cx2, cy2], m) => (m ? g.lineTo(cx2, cy2 + dy) : g.moveTo(cx2, cy2 + dy)));
+            g.stroke();
+          }
+        }
+      }
+      g.restore();
+    }
+    // (the dagger planted by it, the army's end)
+    const dagger = f >= 1 ? this.piece('dagger') : null;
+    if (dagger) this.stand(dagger, x + PIECE_W * 0.55, y + 10, 58, P.dagger);
+  }
+  /** A piece's painting gone ashen (greyed, darkened, cooled), made once an army and kept. */
+  private ashes = new Map<string, HTMLCanvasElement>();
+  private ashen(id: string, im: Pic): HTMLCanvasElement {
+    let c = this.ashes.get(id);
+    if (c) return c;
+    c = canvasOf(im.width, im.height);
+    const q = c.getContext('2d')!;
+    q.drawImage(im, 0, 0);
+    q.globalCompositeOperation = 'saturation';
+    q.fillStyle = 'rgb(128,128,128)';
+    q.fillRect(0, 0, c.width, c.height);
+    q.globalCompositeOperation = 'multiply';
+    q.fillStyle = 'rgb(150,148,152)';
+    q.fillRect(0, 0, c.width, c.height);
+    q.globalCompositeOperation = 'destination-in';
+    q.drawImage(im, 0, 0);
+    this.ashes.set(id, c);
+    return c;
   }
   /** A legend's ghostly flame round its plinth's rim: `back` the glow on the map under it and the flames behind the rim (drawn under the
    *  pieces), `front` those before it and the embers rising (drawn over them). Looks only; still with motion reduced. */
@@ -685,7 +774,9 @@ export class WarTableView {
     const mo = this.moments[0];
     if (mo && mo.t0 === null && this.root.offsetParent && !document.getElementById('armyPage')) {
       mo.t0 = this.now;
-      play(mo.to === 'legend' ? 'setChime3' : 'setChime2');
+      // (a chime for a new metal or the flame; for the fall, the flame's hiss going out and the crash as the piece lands)
+      if (mo.to === 'fallen') playAll([{ cue: 'crackle', gain: 0.5 }, { cue: 'deathStone', delay: this.reduced ? 0 : 1300 }]);
+      else play(mo.to === 'legend' ? 'setChime3' : 'setChime2');
       this.shown[ARMIES[mo.i].id] = mo.to;
       writeShown(this.shown);
     }
@@ -694,15 +785,22 @@ export class WarTableView {
       const r = this.ranks[i];
       if (!r || !seen(x, y, PIECE_W * 1.2)) return;
       const shown = this.layerRank(i);
-      if (r === 'legend') this.legendFlame(i, 'front');
+      if (r === 'legend' || shown === 'legend') this.legendFlame(i, 'front');
       if (shown === 'silver' || shown === 'gold' || shown === 'legend') this.sheen(i, shown);
       if (shown === 'gold' || shown === 'legend') this.glints(i);
+      if (shown === 'fallen') this.smoke(i);
     });
     // (the moment playing: its flash, and the new metal washing up over the old)
+    // (a piece waiting to topple stands as it was until its moment begins)
+    if (mo && mo.to === 'fallen' && mo.t0 === null) this.drawFallen(mo.i, 0);
     if (mo && mo.t0 !== null) {
       const t = rankMoment(this.now - mo.t0, this.reduced);
-      if (metalOf(mo.to) !== metalOf(mo.from)) this.drawMetal(mo.i, mo.to, t.wash);
-      if (t.flash > 0) {
+      if (mo.to === 'fallen') {
+        // (the last star won: the flame gutters out (`legendFlame` reads it), the piece cracks and falls, the dust puffs where it lands)
+        this.drawFallen(mo.i, Math.max(0, Math.min(1, t.fall)));
+        if (t.dust > 0) this.dust(mo.i, t.dust);
+      } else if (metalOf(mo.to) !== metalOf(mo.from)) this.drawMetal(mo.i, mo.to, t.wash);
+      if (t.flash > 0 && mo.to !== 'fallen') {
         const [x, y] = this.camps[mo.i];
         const cy = y - PIECE_W * 0.45;
         g.save();
@@ -719,6 +817,41 @@ export class WarTableView {
         this.moments.shift();
         this.layerKey = '';
       }
+    }
+  }
+  /** A wisp of smoke curling up off a fallen piece; none with motion reduced. */
+  private smoke(i: number): void {
+    if (this.reduced) return;
+    const [x, y] = this.camps[i];
+    const g = this.g;
+    for (let n = 0; n < 5; n++) {
+      const every = 3400 + n * 260;
+      const t = ((this.now + n * 700 + i * 433) % every) / every;
+      const sx = x - PIECE_W * 0.12 + Math.sin(t * 4 + n) * 10 + t * 26;
+      const sy = y - 46 - t * 120;
+      const r = 10 + t * 26;
+      const a = Math.sin(t * Math.PI) * 0.3;
+      const puff = g.createRadialGradient(sx, sy, 0, sx, sy, r);
+      puff.addColorStop(0, `rgba(104,98,92,${a.toFixed(3)})`);
+      puff.addColorStop(1, 'rgba(104,98,92,0)');
+      g.fillStyle = puff;
+      g.fillRect(sx - r, sy - r, r * 2, r * 2);
+    }
+  }
+  /** Dust puffing up where a toppling piece lands (`d`: 0..1 through the puff). */
+  private dust(i: number, d: number): void {
+    const [x, y] = this.camps[i];
+    const g = this.g;
+    for (let n = 0; n < 9; n++) {
+      const a = (n / 9) * Math.PI * 2;
+      const dx = x - PIECE_W * 0.1 + Math.cos(a) * (40 + d * 110);
+      const dy = y - 10 + Math.sin(a) * (12 + d * 34) - d * 26;
+      const r = 14 + d * 26;
+      const puff = g.createRadialGradient(dx, dy, 0, dx, dy, r);
+      puff.addColorStop(0, `rgba(196,176,138,${((1 - d) * 0.6).toFixed(3)})`);
+      puff.addColorStop(1, 'rgba(196,176,138,0)');
+      g.fillStyle = puff;
+      g.fillRect(dx - r, dy - r, r * 2, r * 2);
     }
   }
   /** A slow band of light sweeping across a silver or gold plinth now and then. */

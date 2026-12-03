@@ -21,7 +21,8 @@ const server = createServer((q, r) => {
 
 const party = ['knight', 'cleric', 'wizard', 'archer', 'samurai'];
 // (--ranks: WAR-TABLE-RANKS's save, one army at each base: the Orc Warband copper on 2 stars, the Undead silver on 4, the Beasts gold
-//  on 8, the Wildwood the flaming legend on all 11; the camera opened on the Wildwood, so its flame, sheen and glints are in view)
+//  on 7, the Wildwood in its ghostly flame on 9, the Labyrinth fallen on all 11; the camera opened on the Wildwood, so its flame, the
+//  sheens, glints and smoke are in view)
 const ranks = process.argv.includes('--ranks');
 const record = (stars) => {
   const met = {};
@@ -35,8 +36,8 @@ const record = (stars) => {
 const won = ranks ? null : { best: 20, won: 20, clears: 1, stars: {} };
 const save = {
   seed: 7, crowns: 9000, stones: 25, unlocked: party, party, starter: { packs: [], pick: 0 }, shards: {}, stars: {},
-  xp: Object.fromEntries(party.map((k) => [k, 29760])), bestStage: 14, daily: {}, bosses: [], armySeen: ['orcs', 'undead', 'beasts', 'wildwood'],
-  armies: ranks ? { orcs: record(2), undead: record(4), beasts: record(8), wildwood: record(11) } : { orcs: won, undead: won, beasts: won }, achievements: [], stash: [], opened: ['castle', 'tower', 'calamity', 'undead', 'beasts', 'wildwood'],
+  xp: Object.fromEntries(party.map((k) => [k, 29760])), bestStage: 14, daily: {}, bosses: [], armySeen: ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth'],
+  armies: ranks ? { orcs: record(2), undead: record(4), beasts: record(7), wildwood: record(9), labyrinth: record(11) } : { orcs: won, undead: won, beasts: won }, achievements: [], stash: [], opened: ['castle', 'tower', 'calamity', 'undead', 'beasts', 'wildwood', 'labyrinth'],
   castle: { treasury: 3, barracks: 4, armoury: 3, mageTower: 2, stable: 2, library: 3, chapel: 2, smithy: 1 }, chapel: true,
 };
 
@@ -50,7 +51,7 @@ try {
     sessionStorage.setItem('wt-perf', '1');
     localStorage.setItem('legends.meta', JSON.stringify(s));
     // (the bases as the table last showed them, so no rank-up moment plays while it is measured)
-    localStorage.setItem('legends.tableRanks', JSON.stringify({ orcs: 'copper', undead: 'silver', beasts: 'gold', wildwood: 'legend' }));
+    localStorage.setItem('legends.tableRanks', JSON.stringify({ orcs: 'copper', undead: 'silver', beasts: 'gold', wildwood: 'legend', labyrinth: 'fallen' }));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, ruler: 'iron_stag' }));
   }, save);

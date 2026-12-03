@@ -1,7 +1,8 @@
 // WAR-TABLE-RANKS: the war table's bases at the three upright phones (393x852, 360x780, 412x915), from a save with one army at each
-// rank (the Orc Warband copper on 2 stars, the Undead silver on 4, the Beasts gold on 8, the Wildwood the flaming legend on all 11);
-// the four together, each close, and the rank-up moments (the Undead copper to silver, then the Wildwood gold to legend: the table
-// told it last showed them so), a frame at a time; with motion reduced, the legend still. Serves a built game (out/web) and writes
+// rank (the Orc Warband copper on 2 stars, the Undead silver on 4, the Beasts gold on 7, the Wildwood in the ghostly flame on 9, the
+// fight for the last stretch, and the Labyrinth fallen, all 11 won); the five together, each close, and the rank-up moments (the Undead
+// copper to silver, the Wildwood gold to the flame, the Labyrinth's topple: the table told it last showed them so), a frame at a time;
+// with motion reduced, the flame still. Serves a built game (out/web) and writes
 // <out>/<shot>-<width>.jpg and results.json (the table's frame rate at rest with the legend burning, each width).
 //   node tools/war-table/ranks.mjs [--out docs/samples/war-table-ranks] [--widths 393] [--root out/web]
 //   node tools/war-table/ranks.mjs --clip <file.mp4>      (a short film for the owner at 393x852, two device px: the moments, a pan)
@@ -37,16 +38,18 @@ const record = (stars) => {
   });
   return { best: 20, won: 20, clears: 1, stars: {}, met };
 };
-const RANKS = { orcs: 2, undead: 4, beasts: 8, wildwood: 11 };
+const RANKS = { orcs: 2, undead: 4, beasts: 7, wildwood: 9, labyrinth: 11 };
 const party = ['knight', 'cleric', 'wizard', 'archer', 'samurai'];
 const save = {
   seed: 7, crowns: 9000, stones: 25, unlocked: party, party, starter: { packs: [], pick: 0 }, shards: {}, stars: {},
-  xp: Object.fromEntries(party.map((k) => [k, 29760])), bestStage: 14, daily: {}, bosses: [], armySeen: ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth'],
+  xp: Object.fromEntries(party.map((k) => [k, 29760])), bestStage: 14, daily: {}, bosses: [], armySeen: ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'],
   armies: Object.fromEntries(Object.entries(RANKS).map(([id, n]) => [id, record(n)])), achievements: [], stash: [],
-  opened: ['castle', 'tower', 'calamity', 'undead', 'beasts', 'wildwood', 'labyrinth'],
+  opened: ['castle', 'tower', 'calamity', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'],
   castle: { treasury: 3, barracks: 4, armoury: 3, mageTower: 2, stable: 2, library: 3, chapel: 2, smithy: 1 }, chapel: true,
 };
-const NOW = { orcs: 'copper', undead: 'silver', beasts: 'gold', wildwood: 'legend' };
+const NOW = { orcs: 'copper', undead: 'silver', beasts: 'gold', wildwood: 'legend', labyrinth: 'fallen' };
+// (what the table last showed for the moments: the Undead copper, the Wildwood gold, the Labyrinth in its flame)
+const BEFORE = { ...NOW, undead: 'copper', wildwood: 'gold', labyrinth: 'legend' };
 
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
 const results = [];
@@ -91,7 +94,7 @@ try {
     // (the owner's film: the table opening on the Undead's silver rising, then the Wildwood catching its flame, a pan over the four)
     const dir = `${out}/.video`;
     rmSync(dir, { recursive: true, force: true });
-    const { context, page, table } = await openTable(393, { shown: { ...NOW, undead: 'copper', wildwood: 'gold' }, video: dir });
+    const { context, page, table } = await openTable(393, { shown: BEFORE, video: dir });
     await page.waitForTimeout(2600);
     const w = await camp(table, 'wildwood');
     for (let n = 0; n <= 30; n++) {
@@ -107,7 +110,12 @@ try {
       await table('t.view(a)', { x: w[0] + (760 - w[0]) * e, y: w[1] - 90 + (1150 - w[1] + 90) * e, s: 1.35 - 0.6 * e });
       await page.waitForTimeout(33);
     }
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(800);
+    // (then the Labyrinth: its flame guttering out, the piece toppling)
+    const l = await camp(table, 'labyrinth');
+    await page.waitForFunction(() => { const t = document.querySelector('.wtRoot').table; return t.moments.length === 1; }, null, { timeout: 15000 });
+    await table('t.view(a)', { x: l[0], y: l[1] - 90, s: 1.25 });
+    await page.waitForTimeout(3600);
     await context.close();
     const webm = readdirSync(dir).find((f) => f.endsWith('.webm'));
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${dir}/${webm}`, '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-movflags', '+faststart', clip]);
@@ -120,9 +128,9 @@ try {
       {
         const { context, page, errors, table } = await openTable(width, { shown: NOW });
         r.ranks = await table('return t.ranks');
-        await table("t.view({ x: 690, y: 1000, s: 0.62 })");
+        await table("t.view({ x: 720, y: 1080, s: 0.5 })");
         await page.waitForTimeout(700);
-        await page.screenshot({ path: `${out}/four-${width}.jpg`, type: 'jpeg', quality: 84 });
+        await page.screenshot({ path: `${out}/five-${width}.jpg`, type: 'jpeg', quality: 84 });
         for (const id of Object.keys(NOW)) {
           const [x, y] = await camp(table, id);
           await table('t.view(a)', { x, y: y - 95, s: 1.35 });
@@ -142,9 +150,9 @@ try {
         r.errors = errors;
         await context.close();
       }
-      // (the rank-up moments: the table told it last showed the Undead copper and the Wildwood gold)
+      // (the rank-up moments: the table told it last showed the Undead copper, the Wildwood gold and the Labyrinth in its flame)
       {
-        const { context, page, errors, table } = await openTable(width, { shown: { ...NOW, undead: 'copper', wildwood: 'gold' } });
+        const { context, page, errors, table } = await openTable(width, { shown: BEFORE });
         r.moments = await table('return t.moments.map((o) => [o.i, o.from, o.to])');
         const t0 = Date.now();
         for (const ms of [150, 450, 900, 1500, 2600]) {
@@ -159,6 +167,15 @@ try {
         for (const ms of [250, 1300, 1700, 2400]) {
           await page.waitForTimeout(Math.max(0, ms - (Date.now() - t1)));
           await page.screenshot({ path: `${out}/rankup-legend-${ms}-${width}.jpg`, type: 'jpeg', quality: 84 });
+        }
+        // (the last, the Labyrinth's topple)
+        const [lx, ly] = await camp(table, 'labyrinth');
+        await table('t.view(a)', { x: lx, y: ly - 95, s: 1.2 });
+        await page.waitForFunction(() => { const t = document.querySelector('.wtRoot').table; return t.moments.length && t.moments[0].to === 'fallen' && t.moments[0].t0 !== null; }, null, { timeout: 10000 });
+        const t2 = Date.now();
+        for (const ms of [200, 900, 1250, 1600, 2600]) {
+          await page.waitForTimeout(Math.max(0, ms - (Date.now() - t2)));
+          await page.screenshot({ path: `${out}/rankup-fallen-${ms}-${width}.jpg`, type: 'jpeg', quality: 84 });
         }
         r.shownAfter = await page.evaluate(() => JSON.parse(localStorage.getItem('legends.tableRanks')));
         r.momentsLeft = await table('return t.moments.length');

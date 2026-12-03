@@ -111,18 +111,23 @@ export const nextGlow = (ms: number, reduced: boolean): number => (reduced ? 1 :
 
 // ---- WAR-TABLE-RANKS: each army's piece stands on a base of the metal its stars have earned (docs/notes/war-table-ranks.md) ----
 
-/** A base's metal, lowest first: copper, silver, gold, and the legendary gold wreathed in ghostly flame. */
-export type BaseRank = 'copper' | 'silver' | 'gold' | 'legend';
-export const BASE_RANKS: readonly BaseRank[] = ['copper', 'silver', 'gold', 'legend'];
-/** The metals' marks, as shares of an army's most stars (the owner's, with 11 stars: 0-2 copper, 3-5 silver, 6-10 gold, all 11 the
- *  legend). Read against the army's own most, so a twelfth star moves the marks with it. */
+/** A base, lowest first: copper, silver, gold; the legend (gold wreathed in ghostly flame: the fight for the last star); and the fallen
+ *  piece, every star won, the army defeated (toppled and cracked on its gold base, the flame out, a dagger planted by it). */
+export type BaseRank = 'copper' | 'silver' | 'gold' | 'legend' | 'fallen';
+export const BASE_RANKS: readonly BaseRank[] = ['copper', 'silver', 'gold', 'legend', 'fallen'];
+/** The metals' marks, as shares of an army's most stars (the owner's, with 11 stars: 0-2 copper, 3-5 silver, from 6 gold). Read against
+ *  the army's own most, so a twelfth star moves the marks with it. */
 export const SILVER_AT = 3 / 11;
 export const GOLD_AT = 6 / 11;
+/** The ghostly flame burns while this many stars or fewer are left to win (the owner's: with 11 stars, on 9 and 10, the fight for the
+ *  last stretch); every star won puts it out, the army defeated. */
+export const FLAME_LEFT = 2;
 
 /** The base an army's piece stands on, by its stars out of its most. */
 export function baseRank(stars: number, most: number): BaseRank {
   if (most <= 0) return 'copper';
-  if (stars >= most) return 'legend';
+  if (stars >= most) return 'fallen';
+  if (most - stars <= FLAME_LEFT) return 'legend';
   // (each mark in whole stars, rounded up: 3 and 6 of 11; a hair's rounding error never moves one)
   if (stars >= Math.ceil(GOLD_AT * most - 1e-9)) return 'gold';
   if (stars >= Math.ceil(SILVER_AT * most - 1e-9)) return 'silver';
@@ -137,20 +142,30 @@ export function rankUps(shown: Readonly<Record<string, BaseRank>> | undefined, n
   return Object.keys(now).filter((id) => shown[id] !== undefined && BASE_RANKS.indexOf(now[id]) > BASE_RANKS.indexOf(shown[id]));
 }
 
-/** How long a rank-up moment lasts (ms): a flash, the new metal washing up over the base, and the flame catching for the legend. */
+/** How long a rank-up moment lasts (ms). */
 export const RANK_MOMENT_MS = 2200;
-/** A rank-up moment at a time into it (ms): the flash's strength (0..1), how far the new metal has washed up the base (0..1), how far
- *  the legend's flame has caught (0..1); `done` once over. With motion reduced, no flash and no wash: the new metal shows at once. */
-export function rankMoment(ms: number, reduced: boolean): { flash: number; wash: number; ignite: number; done: boolean } {
+/** A rank-up moment at a time into it (ms), each part 0..1. A new metal: a flash and the metal washing up the base (`flash`, `wash`).
+ *  The flame reached: it catches (`ignite`). The last star won: the flame gutters out (`gutter`, its strength left), the piece cracks
+ *  and falls (`fall`, how far over, with a little bounce as it lands) and dust puffs up where it lands (`dust`). `done` once over.
+ *  With motion reduced, none of the movement: each part at its end at once. */
+export function rankMoment(ms: number, reduced: boolean): { flash: number; wash: number; ignite: number; gutter: number; fall: number; dust: number; done: boolean } {
   const done = ms >= RANK_MOMENT_MS;
-  if (reduced) return { flash: 0, wash: 1, ignite: 1, done };
+  if (reduced) return { flash: 0, wash: 1, ignite: 1, gutter: 0, fall: 1, dust: 0, done };
   const t = Math.max(0, ms);
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
   // (a flash rising to its height at 0.25 s and gone by 0.9 s; the wash from 0.2 s to 1.4 s, eased; the flame from 1.2 s)
   const flash = t < 250 ? t / 250 : Math.max(0, 1 - (t - 250) / 650);
-  const w = Math.min(1, Math.max(0, (t - 200) / 1200));
+  const w = clamp((t - 200) / 1200);
   const wash = w * w * (3 - 2 * w);
-  const ignite = Math.min(1, Math.max(0, (t - 1200) / 800));
-  return { flash, wash, ignite, done };
+  const ignite = clamp((t - 1200) / 800);
+  // (the topple: the flame gutters out over 0.6 s, the piece tips from 0.7 s and falls faster and faster, lands at 1.3 s with a small
+  //  bounce, and the dust rises from 1.3 s to 2.1 s)
+  const gutter = 1 - clamp(t / 600);
+  const f = clamp((t - 700) / 600);
+  const bounce = t > 1300 ? Math.sin(clamp((t - 1300) / 300) * Math.PI) * 0.06 : 0;
+  const fall = f * f - bounce;
+  const dust = clamp((t - 1300) / 800);
+  return { flash, wash, ignite, gutter, fall, dust, done };
 }
 
 /** A silver or gold base's sheen: where a slow band of light is across it (0..1, left to right), or null between sweeps. One sweep

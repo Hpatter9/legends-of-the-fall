@@ -197,6 +197,12 @@ def metals(army, im, rec):
 
 for army in ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems']:
     metals(army, *piece(f'army-{army}'))
+# (WAR-TABLE-RANKS: a defeated army's toppled piece, once the owner's painting lands (art-source/war-table-ranks/<army>-fallen.png,
+#  docs/notes/war-table-ranks-art-prompts.md): its foot where the upright piece's base's middle is asked to be)
+RANKS_SRC = os.path.join(ROOT, 'art-source', 'war-table-ranks')
+for army in SIDE:
+    if os.path.exists(os.path.join(RANKS_SRC, f'{army}-fallen.png')):
+        piece(f'fallen-{army}', os.path.join('..', 'war-table-ranks', f'{army}-fallen'), foot=(320, 500))
 # (the mystery's mist spreads past its plinth: its foot is the plinth's, measured from the painting)
 piece('mystery', foot=(330, 572))
 # (the keep's plinth: its foot on the map, and the middle of its wooden top, where the keep's miniature stands)
