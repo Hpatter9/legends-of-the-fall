@@ -7,6 +7,7 @@
 // It reads the battle only (`heroLiveRules.ts`), and is written a few times a second, each part only when its words have changed: the
 // fight's speed is never touched.
 
+import { meterLook } from './ultBarRules';
 import type { Battle, Unit } from './sim/battle';
 import { portrait } from './render/sheets';
 import { battleSheet } from './render/awakenLook';
@@ -158,7 +159,9 @@ export class HeroLivePanel {
       ult.style.setProperty('--m', v.ult.meter.toFixed(2));
       ult.classList.toggle('ready', v.ult.ready);
       ult.classList.toggle('locked', v.ult.locked);
-      ult.querySelector('span')!.textContent = v.ult.locked ? 'Ult at Lv 30' : `Ult ${v.ult.text}`;
+      // (ULT-BAR: the row's gold ring in small: its glow builds near full, and full it says "ULT")
+      ult.classList.toggle('near', meterLook(v.ult.meter, v.ult.ready, v.ult.locked) === 'near');
+      ult.querySelector('span')!.textContent = v.ult.locked ? 'Ult at Lv 30' : v.ult.ready ? 'ULT' : `Ult ${v.ult.text}`;
       ult.title = v.ult.name ? `${v.ult.name}: ${v.ult.text}` : v.ult.text;
     }
     const barH = (cls: string, label: string, share: number, text: string) =>

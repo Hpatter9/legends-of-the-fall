@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.675.0',
+    date: '2026-12-02',
+    title: 'The ultimate ring',
+    notes: ['A gold ring now fills round each hero\'s portrait as their ultimate charges, glowing as it nears full.', 'When it fills it flares with a chime, the row lights gold and pulses with ULT, and the hero glows on the field.', 'Tap a hero mid-fight to see their stats: the fight pauses until you close them. SP bars are now amber, so gold means only the ultimate.'],
+  },
+  {
     version: '0.674.0',
     date: '2026-12-02',
     title: 'Floating runes',

@@ -174,6 +174,9 @@ export class UnitSprite {
   /** HERO-LIVE-STATS: this hero is the one the stats panel shows (the page sets it): a gold ring under its feet, turning slowly. Looks only. */
   picked = false;
   private pickRing = new Graphics();
+  /** ULT-BAR: this hero's ultimate is full (the page sets it): a gold glow at its feet, matching its row's lit gauge. Looks only. */
+  ultFull = false;
+  private ultGlow = new Graphics();
   /** HERO-LIVE-STATS: a gold chevron over the picked hero's bar: the ring under its feet is hidden when foes stand in front of it. */
   private pickMark = new Container();
   /** (ART-SWEEP: the old gold chevron, drawn until the owner's painted one has loaded) */
@@ -282,7 +285,8 @@ export class UnitSprite {
     this.mergeRim.filters = [flatFilter(MERGE_RIM)];
     this.mergeRim.visible = false;
     this.drawPickRing();
-    this.root.addChild(this.shadow, this.pickRing, ...(this.plainAura ? [this.plainAura.back] : []), ...(this.awakenAura ? [this.awakenAura.back] : []), this.pillar, this.guardAura.back, this.ail.back, this.mergeRim, this.rim, this.body, ...(this.awakenAura ? [this.awakenAura.front] : []), this.sparks, this.stars, this.bar, this.clock, this.badge, this.ail.front, ...(this.plate ? [this.plate] : []), this.perkMark, this.pickMark);
+    this.drawUltGlow();
+    this.root.addChild(this.shadow, this.ultGlow, this.pickRing, ...(this.plainAura ? [this.plainAura.back] : []), ...(this.awakenAura ? [this.awakenAura.back] : []), this.pillar, this.guardAura.back, this.ail.back, this.mergeRim, this.rim, this.body, ...(this.awakenAura ? [this.awakenAura.front] : []), this.sparks, this.stars, this.bar, this.clock, this.badge, this.ail.front, ...(this.plate ? [this.plate] : []), this.perkMark, this.pickMark);
   }
 
   /** A nemesis's look (`sim/nemesis.ts`): its rank's rim round the body, a darker tone, and its name plate. Drawn once; nothing in it moves. */
@@ -569,6 +573,13 @@ export class UnitSprite {
     this.shadow.y = arcLift;
     this.pickRing.visible = this.picked;
     this.pickMark.visible = this.picked && u.alive;
+    // (ULT-BAR: a full ultimate glows gold at the hero's feet, breathing with its row's pulse; steady for reduced motion)
+    this.ultGlow.visible = this.ultFull && u.alive;
+    if (this.ultGlow.visible) {
+      this.ultGlow.y = arcLift;
+      this.ultGlow.alpha = this.reduced?.matches ? 0.95 : 0.7 + 0.3 * Math.sin(Date.now() / 210);
+      this.ultGlow.scale.set(Math.max(1, (u.size ?? 1) * 0.9) * (def.flies ? 0.8 : 1));
+    }
     if (this.picked) {
       this.pickMark.alpha = 1;
       // (ART-SWEEP: the painted gold chevron takes the drawn one's place once it has loaded)
@@ -644,6 +655,15 @@ export class UnitSprite {
     this.drawPillar(u.alive);
     if (this.popAt >= 0) this.root.scale.set(this.baseSize * this.popScale());
     else if (this.root.scale.x !== this.baseSize) this.root.scale.set(this.baseSize);
+  }
+
+  /** ULT-BAR: the full ultimate's glow, drawn once: soft gold pools on the ground under the feet, brightest at the middle. */
+  private drawUltGlow(): void {
+    const g = this.ultGlow;
+    for (const [rx, ry, a] of [[24, 9.4, 0.22], [19, 7.4, 0.3], [14.5, 5.6, 0.42], [9.5, 3.7, 0.55]] as const) g.ellipse(0, 0, rx, ry).fill({ color: 0xffc83a, alpha: a });
+    g.ellipse(0, 0, 19, 7.4).stroke({ color: 0xfff0a8, width: 1.8, alpha: 1 });
+    g.blendMode = 'add';
+    g.visible = false;
   }
 
   /** HERO-LIVE-STATS: the picked hero's ring, drawn once: a gold ellipse in a darker rim with four brass marks at its points, flat on the
