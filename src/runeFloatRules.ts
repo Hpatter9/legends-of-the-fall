@@ -352,3 +352,42 @@ export function dripsOf(ms: number, id: number, still: boolean): Drip[] {
   return out;
 }
 
+
+// ---- RUNE-MERGE-FLARE: a merged rune flares, then settles ----
+// (the owner: "when two runes merge, the new rune flares up to show it happened, then settles back to normal")
+
+/** The flare's length: a burst to its peak and through it (`FLARE_PEAK_MS`), then an ease back to the rune's usual float, turn and flicker. */
+export const FLARE_PEAK_MS = 400;
+export const FLARE_MS = 1000;
+/** A spark of the flare: where it is from the rune's middle (px) and how bright. */
+export interface FlareSpark {
+  x: number;
+  y: number;
+  a: number;
+}
+/** The flare of a rune merged `ms` ago to level `lv`, or null once it has settled: how much bigger it is (`scale`), how bright its flame
+ *  (`glow`, 1 its usual), a ring of light rolling outward (radius px, and how bright), and a few sparks thrown out. A higher level flares a
+ *  touch bigger. Reduced motion: one brief brighten, no growth, no ring, no sparks. */
+export function flareOf(ms: number, lv: number, still: boolean): { scale: number; glow: number; ring: { r: number; a: number } | null; sparks: FlareSpark[] } | null {
+  if (ms < 0 || ms >= (still ? 300 : FLARE_MS)) return null;
+  if (still) return { scale: 1, glow: 1 + 0.4 * (1 - ms / 300), ring: null, sparks: [] };
+  const big = 0.3 + 0.04 * Math.max(0, Math.min(5, lv) - 1);
+  let up: number;
+  if (ms < FLARE_PEAK_MS) {
+    // (up quickly to the peak, held a little through the burst)
+    const k = ms / FLARE_PEAK_MS;
+    up = k < 0.35 ? 1 - (1 - k / 0.35) ** 3 : 1;
+  } else {
+    // (eased back over the rest)
+    const k = (ms - FLARE_PEAK_MS) / (FLARE_MS - FLARE_PEAK_MS);
+    up = 1 - k * k * (3 - 2 * k);
+  }
+  const rk = Math.min(1, ms / 520);
+  const sk = Math.min(1, ms / 620);
+  const sparks: FlareSpark[] = sk >= 1 ? [] : Array.from({ length: 6 }, (_, i) => {
+    const a = (i / 6) * Math.PI * 2 + 0.35;
+    const d = 8 + 34 * (1 - (1 - sk) ** 2);
+    return { x: Math.cos(a) * d, y: Math.sin(a) * d * 0.75 - 10 * sk, a: 1 - sk };
+  });
+  return { scale: 1 + big * up, glow: 1 + 0.9 * up, ring: rk >= 1 ? null : { r: 14 + 34 * (1 - (1 - rk) ** 2), a: (1 - rk) * 0.9 }, sparks };
+}

@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.688.0',
+    date: '2026-12-03',
+    title: 'Runes flare as they merge',
+    notes: ['When two runes merge, the new rune flares: it swells, its flame blazes, a ring of light rolls out and sparks fly, then it settles back to its slow float.', 'Higher-level runes flare a little bigger, and a sparkle chime follows the merge sound. With reduced motion the flame simply brightens for a moment.'],
+  },
+  {
     version: '0.687.0',
     date: '2026-12-03',
     title: 'Choose your Eidolon, and merges at a glance',
