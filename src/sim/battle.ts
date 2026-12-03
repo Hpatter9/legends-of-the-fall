@@ -345,8 +345,9 @@ export type BattleEvent =
   | { kind: 'weakness'; by: number; def: string }
   | { kind: 'shot'; by: number; to: number; shot: Shot; ms: number }
   | { kind: 'hit'; by: number; to: number; dmg: number; heavy: boolean; splash: boolean; killed: boolean; src: HitSrc; high?: boolean; /** A glancing blow (STATS batch 4): the page shows its number smaller and grey. */ glance?: true; ail?: AilmentKey | 'shatter'; /** The Eidolon's strike (`eidolons.ts`; `by` is 0). */ eidolon?: true; /** ARMY-WEAKNESS: a blow on the army's weakness or its resistance (`armyWeakness.ts`): the page shows "Weak!" or "Resisted". */ match?: Match }
-  /** An Eidolon answers the War Horn (`eidolons.ts`): its strike begins (`call`) and has struck, the rider laid (`done`). */
-  | { kind: 'eidolon'; id: string; phase: 'call' | 'done' }
+  /** An Eidolon answers the War Horn (`eidolons.ts`): its strike begins (`call`), a later hit of it lands (`hit`, EIDOLON-EPIC: Nivra's
+   *  shatter) and it has struck, the rider laid (`done`). */
+  | { kind: 'eidolon'; id: string; phase: 'call' | 'hit' | 'done'; hit?: number }
   /** An ailment shrugged off (resisted, a boss's ladder, a ward): the page shows "Immune". */
   | { kind: 'immune'; to: number; what: AilmentKey }
   /** STATS batch 5: a saving throw halved an ailment, a charm, a shove or a blast on it (`saves.ts`). */

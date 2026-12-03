@@ -25,6 +25,7 @@ import { chillFor, cleanse, freezeFor, stunFor } from './ailments';
 import { MANA_MAX } from './spells';
 import { riderLong } from './relicFight';
 import { heraldOf } from './statRest';
+import { EIDOLON_SHAPES, strikeShape, type ShapeHit } from './eidolonShapes';
 
 /** An Eidolon's element (the names the page's effects use: `fxRules.ts` `Element`). */
 export type EidolonElement = 'fire' | 'ice' | 'light' | 'lightning' | 'earth' | 'dark';
@@ -178,6 +179,12 @@ export interface EidolonFight {
   dealt?: Record<number, number>;
   /** VAELKHAR-HEART: extra share his drain heals (the gift for returning his Heart, `vaelkharHeart.ts`). */
   drainBonus?: number;
+  /** EIDOLON-EPIC: the strike's hits still to land (one a tick after the first), what each foe is struck as, the holds to lay after the
+   *  last, and the tick the last landed on. */
+  next?: ShapeHit[];
+  as?: Record<number, Struck>;
+  holds?: { id: number; ms: number }[];
+  hitsDone?: number;
 }
 
 /** A pseudo-fighter for the strike's events (`by: 0`, as the king's spells are). Never in `b.units`. */
@@ -215,6 +222,16 @@ export function strikeEidolon(b: Battle, out: BattleEvent[]): boolean {
   out.push({ kind: 'eidolon', id: e.id, phase: 'call' });
   // (the foes on the board now, in a fixed order; those still to come (a queue, a wave's later spawns) are not touched)
   const foes = b.units.filter((x) => x.alive && x.side === 'foe').sort((x, y) => x.id - y.id);
+  if (EIDOLON_SHAPES.on) {
+    // (EIDOLON-EPIC: the strike's own shape: the first hit now, any more one a tick after another, the rider after the last)
+    const shape = strikeShape(b, e.id);
+    b.eidolon!.as = Object.fromEntries(foes.map((f) => [f.id, struckAs(b, f)]));
+    b.eidolon!.holds = shape.holds;
+    b.eidolon!.next = shape.hits.slice(1);
+    landHit(b, shape.hits[0], 0, out);
+    if (!b.eidolon!.next.length) finishStrike(b, e, foes, out);
+    return true;
+  }
   for (const f of foes) {
     const as = struckAs(b, f);
     rend(b, f, Math.max(1, Math.round(f.maxHp * (f.nem ? nemStrike(f, SHARE[as]) : SHARE[as]))), out);
@@ -222,6 +239,30 @@ export function strikeEidolon(b: Battle, out: BattleEvent[]): boolean {
   rider(b, e, foes, out);
   out.push({ kind: 'eidolon', id: e.id, phase: 'done' });
   return true;
+}
+
+/** EIDOLON-EPIC: one hit of a shaped strike: each foe named takes its multiplier on the share it is struck as (counted at the call). */
+function landHit(b: Battle, hit: ShapeHit, i: number, out: BattleEvent[]): void {
+  const st = b.eidolon!;
+  if (i > 0) out.push({ kind: 'eidolon', id: st.id, phase: 'hit', hit: i });
+  for (const { id, mult } of hit.foes) {
+    const f = b.units.find((x) => x.id === id);
+    if (!f?.alive) continue;
+    const share = SHARE[st.as?.[id] ?? struckAs(b, f)];
+    rend(b, f, Math.max(1, Math.round(f.maxHp * (f.nem ? nemStrike(f, share) : share) * mult)), out);
+  }
+}
+
+/** EIDOLON-EPIC: the last hit has landed: the holds (launched, chained) on those left standing, then the rider. */
+function finishStrike(b: Battle, e: Eidolon, struck: readonly Unit[], out: BattleEvent[]): void {
+  const st = b.eidolon!;
+  for (const h of st.holds ?? []) {
+    const f = b.units.find((x) => x.id === h.id);
+    if (f?.alive) stunFor(b, f, h.ms);
+  }
+  st.next = st.as = st.holds = st.hitsDone = undefined;
+  rider(b, e, struck, out);
+  out.push({ kind: 'eidolon', id: e.id, phase: 'done' });
 }
 
 /** A set share, not a blow: it cannot be dodged or blocked, and ignores shields, guards and defence. A foe that falls to it falls (no
@@ -337,6 +378,15 @@ function rider(b: Battle, e: Eidolon, struck: readonly Unit[], out: BattleEvent[
 export function tickEidolon(b: Battle, out: BattleEvent[]): void {
   const st = b.eidolon;
   if (!st || st.called === undefined) return;
+  // (EIDOLON-EPIC: a strike's next hit lands on the tick after the last: the page lets one tick through for each)
+  if (st.next?.length && b.t > st.called) {
+    const e = eidolonById(st.id)!;
+    const struck = b.units.filter((x) => st.as?.[x.id] !== undefined).sort((x, y) => x.id - y.id);
+    const i = st.hitsDone ?? 1;
+    landHit(b, st.next.shift()!, i, out);
+    st.hitsDone = i + 1;
+    if (!st.next.length) finishStrike(b, e, struck, out);
+  }
   if (st.warmUntil !== undefined && b.t >= st.warmUntil) {
     for (const h of b.units) if (h.side === 'hero' && h.id !== b.stand?.king && h.def !== 'decoy') h.power = (h.power ?? 1) / RIDER.WARM_MULT;
     st.warmUntil = undefined;
