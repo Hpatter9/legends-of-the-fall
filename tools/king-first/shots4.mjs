@@ -56,6 +56,22 @@ for (const [w, h] of SIZES) {
   check(packs.join('|') === 'The Holy|The Frontier|The Knightly', `group-${w}: the three groups (${packs.join(', ')})`);
   const gf = await fits(page, '#starter');
   check(gf.shown && gf.inside, `group-${w}: the sheet is on the screen (inner scroll ${gf.scroll}px)`);
+  // (every word on a card clear of its gilded frame: 10 px at the least from the card's edge)
+  const clear = await page.evaluate(() => {
+    let worst = 99;
+    for (const card of document.querySelectorAll('#starter .stPack')) {
+      const c = card.getBoundingClientRect();
+      const words = [card.querySelector(':scope > b'), card.querySelector(':scope > b i'), ...card.querySelectorAll('.stHero b, .stHero em, .stChips span')];
+      for (const el of words) {
+        if (!el) continue;
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        for (const r of range.getClientRects()) if (r.width > 0) worst = Math.min(worst, r.left - c.left, c.right - r.right);
+      }
+    }
+    return Math.round(worst);
+  });
+  check(clear >= 10, `group-${w}: every card's words clear of its frame (${clear}px at the closest)`);
   await page.evaluate(() => document.querySelectorAll('#starter .stPack')[1].click());
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${OUT}/group-${w}.png` });

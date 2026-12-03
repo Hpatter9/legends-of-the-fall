@@ -49,9 +49,10 @@ since the Yokai are a wall at their level and the quest opens only once they hav
 
 ## Art
 
-The kings' faces are stand-ins cut from their pixel sheets (`tools/king-first/ruler_faces.py`, `src/art/rulers/<id>-face.png`); the painted
-portraits are asked for in `docs/notes/king-first-art-prompts.md` ("The five quest kings' faces") and `docs/art-needed.md` (priority 2). The
-attack cutscene of the opening stays a placeholder, as agreed.
+The kings' faces are the owner's painted portraits (PR #767; `tools/king-first/faces_crests.py` sizes them to
+`src/art/king/<id>-face.webp`, 256 x 256), as the tavern's other tellers have: on the quest card, in the stories' dialogue box and on the
+Quest complete card. The pixel stand-ins and the tool that cut them are gone. The attack cutscene of the opening stays a placeholder, as
+agreed.
 
 ## The starting groups: the Holy, the Frontier and the Knightly
 
@@ -103,8 +104,14 @@ card's arched window round each king in the first pick (`tools/king-first/ui_art
 the stylesheets). The node frames' sheet did not sit on its grid (the Key Passive's star reached into the passives' row), so the tool finds
 each frame by its solid pixels and lays it in a clean cell. The frames tell a node's state (locked, open, learnt, maxed), so the nodes lost
 their own rims; a short phone (800 pixels tall or less) has the plate a little narrower and the detail well a little shorter, so the page
-still fits without scrolling. The group crests are **not** used: they show the old groups; new ones for the Holy, the Frontier and the
-Knightly are asked for (`king-first-art-prompts.md`, `docs/art-needed.md`).
+still fits without scrolling. The first crest sheet showed the old groups and is not used. The owner's second sheet (PR #767) has the Holy's
+sun-and-censer shield, the Frontier's wolf-and-bow and the Knightly's bull-and-castle, left to right as the prompt asked. It is cut into
+`src/art/king/crest-{holy,frontier,knightly}.webp` and stands at the head of each group's card on the group pick, before its name
+(`GROUP_CREST` in `src/starter.ts`). The cards' words keep an inner margin clear of the gilded frame (16 px at the sides: "tap to pick" and
+"chosen" had clipped at the right edge and the first hero's name ran into the left frame; `shots4.mjs` checks every word stands 10 px
+or more inside the card). The sheet still fits with nothing scrolling. Checked with `shots4.mjs` (the group pick) and `shots7.mjs` (the
+Necromancer's quest card, story and Quest complete card) at the three phone sizes; pictures in `docs/samples/king-first-art/` (with the
+five faces and three crests as cut, `faces-crests.webp`).
 
 Checked with `tools/king-first/shots3.mjs` (the King page; its fight check now reads THUMB-HUD's spell fan) and `shots4.mjs` (the king and
 group picks) at 393 x 852, 360 x 780 and 412 x 915, every check passing.

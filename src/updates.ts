@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.678.0',
+    date: '2026-12-03',
+    title: 'Painted kings and crests',
+    notes: ['Five quest kings now show painted faces in their quests and stories: the Frost Witch, Gilded Necromancer, Moon Oracle, Rose Duchess and Storm Corsair.', 'The new-game pick shows each band\'s painted crest, and its words no longer run into the card\'s frame.'],
+  },
+  {
     version: '0.677.0',
     date: '2026-12-02',
     title: 'Back to the war table',

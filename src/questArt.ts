@@ -3,13 +3,13 @@
 // are retained in art-source/. Images are bundled as data URLs for offline play; world sprites stay unchanged.
 
 import type { GiverId } from './sim/questData';
-// (KING-FIRST 7: the five kings who tell their own quests, stand-in faces cut from their sheets, `tools/king-first/ruler_faces.py`, until
-// the painted portraits land: docs/notes/king-first-art-prompts.md)
-import necroFace from './art/rulers/gilded_necromancer-face.png';
-import witchFace from './art/rulers/frost_witch-face.png';
-import roseFace from './art/rulers/rose_duchess-face.png';
-import corsairFace from './art/rulers/storm_corsair-face.png';
-import oracleFace from './art/rulers/moon_oracle-face.png';
+// (KING-FIRST 7: the five kings who tell their own quests, their painted faces (the owner's PR #767, sized by
+// `tools/king-first/faces_crests.py`))
+import necroFace from './art/king/gilded_necromancer-face.webp';
+import witchFace from './art/king/frost_witch-face.webp';
+import roseFace from './art/king/rose_duchess-face.webp';
+import corsairFace from './art/king/storm_corsair-face.webp';
+import oracleFace from './art/king/moon_oracle-face.webp';
 import gwenFace from './art/quests/gwen-face.png';
 import pedlarFace from './art/quests/pedlar-face.png';
 import pilgrimFace from './art/quests/pilgrim-face.png';
