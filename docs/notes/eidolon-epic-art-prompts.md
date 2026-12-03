@@ -757,3 +757,30 @@ frames: every frame is one solid, opaque creature.
 The game's painted style, matching the reference painting: dark gothic fantasy, hand-painted, rich colour, a clean silhouette with a dark
 outline, lit from the top left. No ground, no cast shadow, no text, no logo, no watermark; original work.
 ```
+
+### nivra-coil-spring
+
+The owner's notes on Nivra's call (EIDOLON-EPIC 4): before she leaps off the top of the screen she must coil up and spring, not drift or
+hover up. The redrawn leap-up still rises and fades, so this strip replaces it. Until it lands the game stands in with her slither and turn
+frames squashed into a coil, then a hard, fast launch straight up with motion streaks and a burst of ice spray (`src/eidolonEpicRules.ts`
+`MOTIONS`). The game adds the spray and streaks itself, so draw none.
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/eidolon-epic-2. Save as art-source/eidolon-epic/nivra-coil-spring.png.
+A horizontal strip of 18 animation frames, each 256 x 512 px (the whole image 4608 x 512), on a fully transparent background.
+Nivra, the Rime Wyrm: a long serpentine dragon of translucent pale-blue and white ice scales, crystal spines down her back, frost-white
+eyes, no legs, exactly as painted in src/art/eidolons/nivra-figure.webp (open it first: the same build, colours, markings and finish).
+Seen in side view, her body upright in the frame (a tall frame: 256 wide, 512 high), the same size as in her other strips (her head and neck
+about 90 px tall), her lowest coil resting on a line 30 px above the bottom of each frame in frames 1 to 10, centred left to right on her
+body.
+A coiled spring straight up. Frames 1 to 8, the coil: from her tail-slap's end pose (open nivra-tail-slap.png's last frame), drawing her long
+body down into tight loops stacked on the ground, compressing lower and tighter frame by frame like a spring pressed down, her head pulled
+down low and tucked over the coils, eyes fixed upward, the crystal spines bristling. Frames 9 and 10, the burst: the coils unwinding all at
+once, her body snapping straight, her head thrusting upward. Frames 11 to 18, the launch: shooting straight up, fast, her body stretched out
+vertically head first, rising a large step each frame, so that by frame 14 her head has left the top of the frame and by frame 18 only the
+tip of her tail is still in it, at the top. No drifting, no hovering, no fading: every frame a solid body, moving fast.
+18 frames, each a clear step from the last (no frame repeated). No ghosting, no doubled or see-through body, no motion blur, no smear frames:
+every frame is one solid creature (her translucent ice is fine, but drawn once).
+The game's painted style, matching the reference painting: dark gothic fantasy, hand-painted, rich colour, a clean silhouette with a dark
+outline, lit from the top left. No ground, no cast shadow, no ice spray, no streaks, no text, no logo, no watermark; original work.
+```
