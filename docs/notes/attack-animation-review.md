@@ -72,3 +72,11 @@ Frame strips at the game's scale, with each row in the order it plays (key, draw
 - [Alternates, front](../samples/art-wire-final/alternates-front.png)
 - [Alternates, rear](../samples/art-wire-final/alternates-rear.png)
 - [Blood Gargoyle (new) and Strigoi (unchanged), rear idle, walk, attack and alternate](../samples/art-wire-final/vampires-rear.png)
+
+## ART-WIRE-5: the last two
+
+Both held back above have landed and are wired in (`docs/notes/art-wire-5b.md`). The Strigoi's seven cels drawn facing away (PR #783,
+`art-source/vampire-rear-wings/nightstalker-away/`) complete his rear sheet: `pack-vampire-wings.py` now lays it whole, so his rear idle,
+walk, attack and alternate are all the cape-wing build. Orrun's rear alternate drawn again (PR #784, `orrun-rear-alternate.png`, a
+two-cel strip) has its own entry in `sources.json` and is packed as `mythic_orrun_back_attack2.png`, so that row no longer keeps the shared
+lean. Frame strips: `docs/samples/art-wire-5/vampires-rear.png`, `orrun-alternate.png`.
