@@ -69,9 +69,15 @@ with magical aura." The disc took the place of the dais.
   - **The trail:** each ruler also has a trail sheet, one shed speck's life as it is left behind on the march.
   - **The files:** `src/art/fx/king-disc/<ruler>.webp` (144 px cells) and `trails.webp`. The build copies them to `ui/king-disc/` and
     lists them for the service worker.
-- **Blue, not tinted.** The look round showed a version with the glass tinted to each ruler's colour
-  ([look-blue-or-tint.webp](../samples/combat-king-art/look-blue-or-tint.webp)). Blue was kept, as the owner asked: it reads as one magic,
-  and the ruler's own colour is already in its rim, ornaments and what it sheds. Tinted, the rose and the frost wash out.
+- **Its colour.** The owner: "a disc's glow can be a colour that matches the king's style". The director's calls: tint the glow where it
+  reads, and keep blue where blue already is the ruler.
+  - **Blue:** Frost Witch, Moon Oracle, Starlit Empress and Storm Corsair.
+  - **Tinted:** Ember Sovereign ember orange, Ash Empress a deep smouldering red, Sun Viper sun gold, Gilded Necromancer a sickly green,
+    Iron Stag steel grey with a forge-orange glow under it, Rose Duchess a deep saturated rose (not the washed pastel of the look round's
+    tinted try, [look-blue-or-tint.webp](../samples/combat-king-art/look-blue-or-tint.webp)).
+  - **One family:** the rune ring burns near white on every one.
+  - **In the data:** `disc.py`'s `core` and `glow` set each disc's glass and the glow under it; `discs.json`'s `aura` gives the field's
+    breathing pool of light the same colour.
 - **On the field** (`render/kingField.ts`, rules `kingDiscRules.ts`):
   - **Hover:** it hovers 16 world px over the ground at the dais's old spot, with a slow 3 px bob and a soft shadow on the ground that
     shrinks and fades as it rises. The king's feet stand on its top face.
@@ -89,9 +95,38 @@ with magical aura." The disc took the place of the dais.
   - the shadow and the aura are drawn once and only moved, sized and faded;
   - the trail's specks are a few sprites from one sheet.
 
+## Livelier kings (LIVELY)
+
+The owner: "We should add more frames to the kings so they seem more alive and not so stiff, with clear animations and idle." The painted
+sheets are timed, not ticked at one even pace (`kingRigRules.ts` `frameAt`).
+
+- **The idle** is one breath of 2.3 s, whatever its frames, lingering at the top and the foot of the breath.
+- **The cast** quickens through its wind-up, holds the release frame (the one painted on the release) for a beat at the moment the spell
+  goes, then eases back.
+- **The kneel** eases into its last pose and holds it. It is now played from its own start: before, it was timed from the page's clock and
+  so jumped straight to its last frame.
+- **The revive and the party's rise** ease up into the raised pose and hold it. A fuller revive loops its last four frames while the hero
+  is raised.
+- **Carried and swaying.** The body rides the disc's bob. It also sways a little on it, a slow lean about the feet and a drift across
+  (`swayAt`). The breath, the bob and the sway run on periods that never meet (2.3 s, 2.6 s, 3.1 s), so the king never ticks in step.
+- **Reduced motion** holds one frame and no sway.
+- [lively-iron_stag.webp](../samples/combat-king-art/lively-iron_stag.webp) and [lively-frost_witch.webp](../samples/combat-king-art/lively-frost_witch.webp)
+  sample an idle and a cast at even steps of time, before (one even pace, the body still) and after (`tools/combat-king/lively.py`).
+
+**Fuller sheets.** The prompts are `combat-king-art-prompts.md`, "Fuller sheets", one row in `art-needed.md`:
+- an idle of 16 frames front and back (a breath, a weight shift with the cloak, a glance, a small gesture);
+- a cast of 12;
+- a kneel of 10;
+- a revive of 12;
+- a rise of 10.
+
+They drop in by name. The game reads a strip's frame count from its width. With fuller idles it draws the back view (north-east) for
+both back facings and the front (south-east) for both front ones, mirrored (`sheetFrame`'s `flip`), so two idles a ruler are painted, not
+four. About 2.1 MB more for all ten rulers, 0.6 MB for the three starting ones (Iron Stag, Ash Empress, Sun Viper), which go first.
+
 ## Size
 
-- The 80 sheets are 5.96 MB and the discs and trails 0.55 MB.
+- The 80 sheets are 5.96 MB and the discs and trails 0.53 MB.
 - The build is **354 MB against main's 382 MB**: 28 MB smaller, because main served the 36 MB of source PNGs.
 
 ## Frame cost
@@ -125,6 +160,14 @@ long-task counts are the same with the king on or off.
   - when the trail is shed;
   - the king shown through the march;
   - every ruler's disc, trail and eight cut sheets present.
+
+  `test/combat-king.test.ts` covers the livelier timing (LIVELY):
+  - the idle lingering at the breath's turn;
+  - the cast holding its release, at 6 frames and at 12;
+  - the kneel easing into its last pose and holding it;
+  - a fuller revive looping its last four;
+  - the fuller idle mirrored for its twin view;
+  - the sway, and reduced motion.
 
   `test/king-first-8.test.ts` now expects the king through the march (the owner's ask).
 - `node tools/combat-king/disc.mjs` runs at 393x852, 360x780 and 412x915 for Frost Witch, Ember Sovereign and Rose Duchess. Its

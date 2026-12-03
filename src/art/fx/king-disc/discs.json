@@ -56,5 +56,17 @@
    9,
    8
   ]
+ },
+ "aura": {
+  "frost_witch": "#3f9eff",
+  "moon_oracle": "#3f9eff",
+  "starlit_empress": "#3f9eff",
+  "storm_corsair": "#3f9eff",
+  "ember_sovereign": "#ff7a1f",
+  "ash_empress": "#d9341a",
+  "sun_viper": "#ffc229",
+  "gilded_necromancer": "#80e038",
+  "iron_stag": "#ff8028",
+  "rose_duchess": "#f5337a"
  }
 }

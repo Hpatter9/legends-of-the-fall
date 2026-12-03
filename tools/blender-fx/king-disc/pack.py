@@ -16,6 +16,10 @@ OUT = sys.argv[2] if len(sys.argv) > 2 else 'src/art/fx/king-disc'
 CELL = 144
 TRAIL_CELL = 48
 QUALITY = 80
+# (each disc's glow on the field, the breathing pool of light under it: blue, or the ruler's own as its disc is rendered, disc.py's `core`
+# and `glow`)
+AURA = {'frost_witch': '#3f9eff', 'moon_oracle': '#3f9eff', 'starlit_empress': '#3f9eff', 'storm_corsair': '#3f9eff', 'ember_sovereign': '#ff7a1f',
+        'ash_empress': '#d9341a', 'sun_viper': '#ffc229', 'gilded_necromancer': '#80e038', 'iron_stag': '#ff8028', 'rose_duchess': '#f5337a'}
 RULERS = ['ash_empress', 'ember_sovereign', 'frost_witch', 'gilded_necromancer', 'iron_stag', 'moon_oracle', 'rose_duchess', 'starlit_empress', 'storm_corsair', 'sun_viper']
 
 
@@ -59,7 +63,7 @@ dst = os.path.join(OUT, 'trails.webp')
 trails.save(dst, 'WEBP', quality=QUALITY, method=6)
 total += os.path.getsize(dst)
 with open(os.path.join(OUT, 'discs.json'), 'w') as f:
-    json.dump({'cell': CELL, 'discY': 0.42, 'unitPx': 50, 'frames': loops, 'trailCell': TRAIL_CELL, 'trails': rows}, f, indent=1)
+    json.dump({'cell': CELL, 'discY': 0.42, 'unitPx': 50, 'frames': loops, 'trailCell': TRAIL_CELL, 'trails': rows, 'aura': AURA}, f, indent=1)
 print(f'{len(RULERS)} discs and their trails, {total / 1024:.0f} KB')
 w = max(s.width for s in contact)
 sheet = Image.new('RGBA', (w, CELL * len(contact)), (58, 46, 32, 255))

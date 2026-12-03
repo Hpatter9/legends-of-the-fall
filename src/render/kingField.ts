@@ -17,7 +17,7 @@ import { at, depth } from './iso';
 import { rulerTextures } from './rulerArt';
 import { loadImage } from './loadImage';
 import { KING_FIELD_H, kingSpot } from '../kingFieldRules';
-import { CAST_MS, KING_CELL, KING_SHEETS, kingFacing, kingPose, RELEASE_AT, REVIVE_HOLD, RISE_MS, reviveBeats, sheetFile, sheetFrame, standIn, type KingFacing, type KingSheet } from '../kingRigRules';
+import { CAST_MS, KING_CELL, KING_SHEETS, kingFacing, kingPose, RELEASE_AT, REVIVE_HOLD, RISE_MS, reviveBeats, sheetFile, sheetFrame, standIn, swayAt, type KingFacing, type KingPose, type KingSheet } from '../kingRigRules';
 import { rulerOf, type RulerId } from '../rulerRules';
 
 /** The painted sheets the build found (file name without its extension: served path). */
@@ -51,7 +51,7 @@ function paintedFrames(ruler: RulerId, sheet: KingSheet): Texture[] | null {
 
 /** KING-DISC: the discs' sheets (served as `ui/king-disc/`, `build.mjs`): a ruler's turning loop, and the trails' sheet, cut into frames on
  *  first ask. */
-const DISC = discMeta as unknown as { cell: number; discY: number; unitPx: number; frames: Record<string, number>; trailCell: number; trails: Record<string, [number, number]> };
+const DISC = discMeta as unknown as { cell: number; discY: number; unitPx: number; frames: Record<string, number>; trailCell: number; trails: Record<string, [number, number]>; aura?: Record<string, string> };
 const discSheets = new Map<string, Texture[] | 'loading' | 'none'>();
 function strip(key: string, url: string, cell: number, row: number, n: number): Texture[] | null {
   const have = discSheets.get(key);
@@ -108,6 +108,9 @@ export class KingField {
   private stoodAt: number | null = null;
   private shown = '';
   private t = 0;
+  /** The pose shown and when it began (the page's clock): a kneel or a revive plays from its own start (LIVELY). */
+  private pose: KingPose = 'idle';
+  private poseAt = 0;
 
   constructor() {
     this.king.anchor.set(0.5, 1);
@@ -116,7 +119,7 @@ export class KingField {
     this.aura.blendMode = 'add';
     // (the shadow and the aura are drawn once, round their own middles, and only moved, sized and faded each frame: COOL-RUN)
     this.shadow.ellipse(0, 0, DISC_W * 0.4, DISC_W * 0.15).fill({ color: 0x000000, alpha: 1 });
-    this.aura.ellipse(0, 0, DISC_W * 0.66, DISC_W * 0.28).fill({ color: 0x3f9eff, alpha: 0.16 }).ellipse(0, -1, DISC_W * 0.54, DISC_W * 0.21).fill({ color: 0x6cc0ff, alpha: 0.22 });
+    this.paintAura(0x3f9eff);
     this.trail.blendMode = 'add';
     this.root.addChild(this.shadow, this.trail, this.aura, this.disc, this.glow, this.king, this.threads);
     this.root.visible = false;
@@ -164,12 +167,21 @@ export class KingField {
 
   /** The king's picture: its painted sheet for the pose and facing if it has one, else the ruler sheet standing in. */
   private drawKing(ruler: RulerId, pose: ReturnType<typeof kingPose>['pose'], p: number, still: boolean): void {
-    const ms = pose === 'cast' ? p * CAST_MS : pose === 'rise' ? p * RISE_MS : this.t;
-    const f = sheetFrame(pose, this.facing, ms, still);
+    if (pose !== this.pose) {
+      this.pose = pose;
+      this.poseAt = this.t;
+    }
+    const ms = pose === 'cast' ? p * CAST_MS : pose === 'rise' ? p * RISE_MS : pose === 'idle' ? this.t : this.t - this.poseAt;
+    // (the painted sheets' own frame counts, once loaded: a fuller sheet plays all its frames, and its mirrored twin view)
+    const counts = (sheet: KingSheet): number | undefined => {
+      const fr = paintedFrames(ruler, sheet);
+      return fr ? fr.length : undefined;
+    };
+    const f = sheetFrame(pose, this.facing, ms, still, counts);
     const painted = paintedFrames(ruler, f.sheet);
     if (painted) {
-      // (the moments are painted facing up and to the right: turned to the west, they are mirrored; the idles have a sheet a facing)
-      const flip = pose !== 'idle' && this.facing[1] === 'w';
+      // (the moments are painted facing up and to the right: turned to the west, they are mirrored; a fuller idle's twin view too)
+      const flip = f.flip;
       const key = `p:${f.sheet}:${f.frame}:${flip}`;
       if (key !== this.shown) {
         this.shown = key;
@@ -178,8 +190,10 @@ export class KingField {
         this.king.scale.set(k * (flip ? -1 : 1), k);
         this.king.rotation = 0;
       }
-      // (its feet on the disc's top face)
-      this.king.position.set(this.px, this.discTop + FEET_UP * KING_FIELD_H);
+      // (its feet on the disc's top face, carried by its bob; the body swaying a little on it, the feet still: LIVELY)
+      const sw = swayAt(this.t, still);
+      this.king.skew.x = sw.skew;
+      this.king.position.set(this.px + sw.dx, this.discTop + FEET_UP * KING_FIELD_H);
       return;
     }
     const s = standIn(pose, this.facing, p, this.t, still);
@@ -189,6 +203,7 @@ export class KingField {
       this.king.texture = rulerTextures(ruler, s.action)[s.col];
     }
     // (mirrored to face west; the breath and a pose's lean drawn each frame)
+    this.king.skew.x = 0;
     this.king.scale.set(1);
     const k = KING_FIELD_H / Math.max(1, this.king.texture.height);
     this.king.scale.set(k * (s.flip ? -1 : 1), k * s.scaleY);
@@ -262,7 +277,10 @@ export class KingField {
    *  after the disc was on show (the march's hand-over) picks its glide up from where it was on the screen, so it drifts to its new spot. */
   private lay(b: Battle, ruler: RulerId): void {
     this.board = b.board;
-    if (this.ruler !== ruler) this.clearTrail();
+    if (this.ruler !== ruler) {
+      this.clearTrail();
+      this.paintAura(hex(DISC.aura?.[ruler] ?? '#3f9eff'));
+    }
     this.ruler = ruler;
     this.shown = '';
     this.cast = null;
@@ -282,6 +300,12 @@ export class KingField {
 
   /** The disc's top face, where the king's feet stand (world px): `HOVER` over the ground, bobbing. */
   private discTop = 0;
+
+  /** The aura's pool of light in the disc's own glow (blue, or the ruler's colour: `discs.json` `aura`), drawn once a ruler. */
+  private paintAura(colour: number): void {
+    const lighter = (c: number) => (Math.min(255, ((c >> 16) & 255) + 45) << 16) | (Math.min(255, ((c >> 8) & 255) + 45) << 8) | Math.min(255, (c & 255) + 45);
+    this.aura.clear().ellipse(0, 0, DISC_W * 0.66, DISC_W * 0.28).fill({ color: colour, alpha: 0.16 }).ellipse(0, -1, DISC_W * 0.54, DISC_W * 0.21).fill({ color: lighter(colour), alpha: 0.22 });
+  }
 
   /** KING-DISC: the disc, its shadow, its breathing aura and its trail, glided to its spot or after the marching party. */
   private drawDisc(ruler: RulerId, dt: number, pose: string, still: boolean, party: { x: number; y: number } | null): void {

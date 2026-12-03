@@ -27,6 +27,8 @@ async function run(king) {
   await page.evaluate(([m, r, k]) => {
     localStorage.clear();
     localStorage.setItem('lotf-tips-off', '1');
+    // (the two rulers sold in the Shop are owned by their entitlement: without it the game shows the default ruler)
+    localStorage.setItem('legends.purchases', JSON.stringify({ entitlements: ['ruler_ember', 'ruler_starlit'] }));
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, ruler: r, kingField: k }));
     localStorage.setItem('legends.meta', JSON.stringify(m));
   }, [META, RULER, king]);

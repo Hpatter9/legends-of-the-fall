@@ -2,10 +2,11 @@
 blue glowy magic disc ... make it look like it belongs to the king ... like the ice one is dripping snow as it floats, leaving a trail of
 frost as it moves. They need to pulse with magical aura").
 
-Run: python3 tools/blender-fx/king-disc/disc.py <out dir>       (ONLY=frost_witch,rose_duchess picks some; TINT=1 tints the core to the
-     ruler's colour in place of blue, for a look beside it); then pack.py beside it.
+Run: python3 tools/blender-fx/king-disc/disc.py <out dir>       (ONLY=frost_witch,rose_duchess picks some); then pack.py beside it.
 
-Every disc is the same blue disc of light at heart: a thin round slab glowing blue, a ring of runes on its top face turning (an eighth of
+Every disc is the same disc of light at heart, glowing in its ruler's own colour where that reads (the owner: "a disc's glow can be a colour
+that matches the king's style"; the director's colours) and blue where blue already is the ruler (Frost Witch, Moon Oracle, Starlit Empress,
+Storm Corsair): a thin round slab glowing blue, a ring of runes on its top face turning (an eighth of
 a turn over the loop, the runes repeating eight times round, so the loop is seamless), a soft glow under it. Each ruler's own is its rim
 (rimed ice, cinder stone, gold filigree, forged iron...), what stands on it (icicles, antlers, a crescent, sun rays...) and what it sheds
 (snow, cinders, wisps, petals, sparks...), every speck on a life that loops with the strip. Seen as the board is (orthographic, 30 degrees
@@ -30,23 +31,23 @@ FRAMES = 16
 TRAIL = 8
 TRAIL_CELL = 48
 TILT = 30           # the camera's angle down from level (the board's 2:1)
-TINT = os.environ.get('TINT') == '1'
 
 BLUE = (0.25, 0.62, 1.0)
 
-# Each ruler's disc: its rim's colour and how much it glows, its ornament, what it sheds and how (`fall` down, `rise` up, `drift` round),
-# the speck's colour, and the ruler's own colour (for TINT).
+# Each ruler's disc: its glass's colour (`core`; blue when unnamed) and its glow's under it (`glow`; the core's when unnamed), its rim's colour
+# and how much it glows, its ornament, what it sheds and how (`fall` down, `rise` up, `drift` round), and the speck's colour. The rune ring
+# burns near white on every one, so they read as one family.
 RULERS = {
     'frost_witch': dict(rim=(0.82, 0.93, 1.0), rim_glow=0.6, orn='icicles', shed='snow', move='fall', speck=(0.92, 0.97, 1.0), own=(0.64, 0.85, 1.0)),
-    'ash_empress': dict(rim=(0.16, 0.12, 0.11), rim_glow=0.1, orn='cracks', shed='cinder', move='rise', speck=(1.0, 0.5, 0.16), own=(1.0, 0.53, 0.3)),
-    'ember_sovereign': dict(rim=(0.35, 0.22, 0.08), rim_glow=0.25, orn='flames', shed='cinder', move='rise', speck=(1.0, 0.42, 0.1), own=(1.0, 0.42, 0.24)),
-    'gilded_necromancer': dict(rim=(0.95, 0.75, 0.3), rim_glow=0.35, orn='filigree', shed='wisp', move='rise', speck=(0.45, 1.0, 0.5), own=(0.62, 0.84, 0.6)),
-    'iron_stag': dict(rim=(0.35, 0.36, 0.38), rim_glow=0.12, orn='antlers', shed='mote', move='drift', speck=(1.0, 0.82, 0.45), own=(0.9, 0.74, 0.4)),
+    'ash_empress': dict(core=(0.86, 0.2, 0.1), rim=(0.16, 0.12, 0.11), rim_glow=0.1, orn='cracks', shed='cinder', move='rise', speck=(1.0, 0.5, 0.16), own=(1.0, 0.53, 0.3)),
+    'ember_sovereign': dict(core=(1.0, 0.47, 0.12), rim=(0.35, 0.22, 0.08), rim_glow=0.25, orn='flames', shed='cinder', move='rise', speck=(1.0, 0.42, 0.1), own=(1.0, 0.42, 0.24)),
+    'gilded_necromancer': dict(core=(0.5, 0.88, 0.22), rim=(0.95, 0.75, 0.3), rim_glow=0.35, orn='filigree', shed='wisp', move='rise', speck=(0.45, 1.0, 0.5), own=(0.62, 0.84, 0.6)),
+    'iron_stag': dict(core=(0.58, 0.62, 0.68), glow=(1.0, 0.5, 0.16), rim=(0.35, 0.36, 0.38), rim_glow=0.12, orn='antlers', shed='mote', move='drift', speck=(1.0, 0.82, 0.45), own=(0.9, 0.74, 0.4)),
     'moon_oracle': dict(rim=(0.85, 0.82, 1.0), rim_glow=0.45, orn='crescent', shed='mote', move='drift', speck=(0.85, 0.78, 1.0), own=(0.78, 0.7, 1.0)),
     'starlit_empress': dict(rim=(0.3, 0.36, 0.7), rim_glow=0.35, orn='stars', shed='star', move='drift', speck=(1.0, 1.0, 0.92), own=(0.62, 0.7, 1.0)),
-    'rose_duchess': dict(rim=(0.95, 0.62, 0.62), rim_glow=0.3, orn='buds', shed='petal', move='fall', speck=(1.0, 0.5, 0.66), own=(0.93, 0.57, 0.69)),
+    'rose_duchess': dict(core=(0.96, 0.2, 0.48), rim=(0.95, 0.62, 0.62), rim_glow=0.3, orn='buds', shed='petal', move='fall', speck=(1.0, 0.5, 0.66), own=(0.93, 0.57, 0.69)),
     'storm_corsair': dict(rim=(0.72, 0.58, 0.32), rim_glow=0.2, orn='bolts', shed='spray', move='fall', speck=(0.7, 0.93, 1.0), own=(0.4, 0.79, 0.91)),
-    'sun_viper': dict(rim=(1.0, 0.8, 0.3), rim_glow=0.45, orn='rays', shed='mote', move='rise', speck=(1.0, 0.9, 0.4), own=(0.21, 0.84, 0.77)),
+    'sun_viper': dict(core=(1.0, 0.76, 0.16), rim=(1.0, 0.8, 0.3), rim_glow=0.45, orn='rays', shed='mote', move='rise', speck=(1.0, 0.9, 0.4), own=(0.21, 0.84, 0.77)),
 }
 
 
@@ -176,7 +177,7 @@ def disc_top(core):
     a = mth(nt, 'ADD', mth(nt, 'MULTIPLY', base, 0.7), mth(nt, 'MULTIPLY', img.outputs['Color'], 0.5))
     # (a deep blue glass, the runes burning bright on it)
     col = ramp(nt, mth(nt, 'ADD', mth(nt, 'MULTIPLY', img.outputs['Color'], 0.9), mth(nt, 'MULTIPLY', base, 0.12)),
-               [(0.0, L(tuple(c * 0.25 for c in core)) + (1,)), (0.2, L(tuple(c * 0.55 for c in core)) + (1,)), (0.6, L(core) + (1,)), (1.0, L((min(1, core[0] + 0.6), min(1, core[1] + 0.35), 1.0)) + (1,))])
+               [(0.0, L(tuple(c * 0.25 for c in core)) + (1,)), (0.2, L(tuple(c * 0.55 for c in core)) + (1,)), (0.6, L(core) + (1,)), (1.0, L(tuple(c * 0.25 + 0.75 for c in core)) + (1,))])
     glow(nt, col.outputs['Color'], a, 1.6)
     return m
 
@@ -217,12 +218,13 @@ def curve(pts, width, m):
 
 def build_disc(rid, cfg):
     """The disc and its ornaments, standing still; returns the parts the loop moves: the rune top, and the specks (each with its step)."""
-    core = cfg['own'] if TINT else BLUE
+    core = cfg.get('core', BLUE)
+    under = cfg.get('glow', core)
     # (the glow under it, and the soft halo round it)
-    halo = add('ico', soft(core, 0.55, 0.5, 2.2)[0], sub=3)
+    halo = add('ico', soft(under, 0.55, 0.5, 2.2)[0], sub=3)
     halo.scale = (1.25, 1.25, 0.45)
     halo.location = (0, 0, -0.2)
-    beam = add('cone', soft(core, 0.45, 0.4, 2.5)[0], v=32)
+    beam = add('cone', soft(under, 0.45, 0.4, 2.5)[0], v=32)
     beam.scale = (0.8, 0.8, 0.9)
     beam.rotation_euler = (math.pi, 0, 0)
     beam.location = (0, 0, -0.45)
@@ -386,7 +388,7 @@ def render_loop(rid, cfg):
     for i in range(18 if cfg['shed'] != 'star' else 14):
         o, v = speck_mesh(cfg['shed'], cfg['speck'])
         specks.append((o, v, r.uniform(0, math.tau), (i * 0.618034) % 1.0, r.uniform(0.75, 1.05)))
-    d = os.path.join(OUT, rid + ('-tint' if TINT else ''))
+    d = os.path.join(OUT, rid)
     os.makedirs(d, exist_ok=True)
     for f in range(FRAMES):
         t = f / FRAMES
@@ -419,6 +421,5 @@ for rid, cfg in RULERS.items():
     if only and rid not in only:
         continue
     render_loop(rid, cfg)
-    if not TINT:
-        render_trail(rid, cfg)
+    render_trail(rid, cfg)
     print('rendered', rid, flush=True)
