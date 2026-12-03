@@ -424,3 +424,14 @@ The director's follow-up (after 0.682): in the strips his fire still read as bri
 - **Redraw prompts** for the four ghosted strips (aurelan-leap 21–22, aurelan-slam 8–11, nivra-leap-up 9–13 and 16, askel-run-off 6–7) are in
   `eidolon-epic-art-prompts.md`, "Redraws", on the branch `art/eidolon-epic-2`, with a row in `docs/art-needed.md`. Each redraws the whole
   strip with clean in-betweens; `tools/eidolon-epic/pack_strips.py` packs them again when they land.
+## The clips (the owner's videos)
+
+One clip a call, for the owner to watch each Eidolon's new call: `docs/samples/eidolon-epic/clips/<id>.mp4`, from the 0.682 build (bfee7e78).
+A real fight (the Orc Warband's wave 15, the same party and seed as the photographs) at 393 × 852 and two device pixels, not throttled,
+from half a second before the horn to a second after the call ends, at normal speed: H.264 at 30 frames a second, made to play on a phone.
+
+They are filmed on the fight's own clock, not a screen recording: `node tools/eidolon-epic/shots.mjs --clip --picks <id>` steps the page
+32 ms a frame and photographs each, so every frame is whole whatever the machine (a screen recording of the software renderer drops
+frames); `sh tools/eidolon-epic/clip.sh <frames> <id> <out.mp4>` makes the MP4 (31.25 frames a second taken to 30).
+
+The black fire (EIDOLON-EPIC 2) changes Vaelkhar's call, so his clip was filmed again from this branch; the other five are unchanged.
