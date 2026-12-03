@@ -1502,6 +1502,11 @@ export class Home {
           onFight: (id, tier, auto) => this.go(() => this.hooks.onArmy(id, tier, auto)),
           focus,
           onBack: () => this.closeSub(),
+          // (WAR-TABLE: the keep at the map's heart opens the Castle)
+          onCastle: () => {
+            this.closeSub();
+            this.show('castle');
+          },
         }),
       false,
       true,

@@ -101,7 +101,7 @@ await group('home', async (page) => {
   await ev(page, () => document.getElementById('hmParty').click()); await page.waitForTimeout(900); await shot(page, 'party');
   await ev(page, () => document.getElementById('ptBack').click()); await page.waitForTimeout(500);
   await ev(page, () => window.__game.home.openArmies()); await page.waitForTimeout(1000); await shot(page, 'armies');
-  await ev(page, () => document.querySelector('.asArrow.right')?.click()); await page.waitForTimeout(900); await shot(page, 'army-card');
+  await ev(page, () => document.querySelector('.wtRoot')?.open('undead')); await page.waitForTimeout(900); await shot(page, 'army-card');
 });
 // the hero sheet and what hangs off it
 await group('sheet', async (page) => {
