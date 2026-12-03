@@ -406,3 +406,13 @@ today's ran 450 to 533, so she is level with today's. The rest are at or under t
 - `tools/eidolon-epic/shots.mjs`: all six at 393 × 852, 360 × 780 and 412 × 915, and their short and reduced-motion calls, with no page
   errors, no missing files and no sideways overflow.
 - Samples: `docs/samples/eidolon-epic/<id>-<393|360|412|short|reduced>-strip.webp`.
+
+## The clips (the owner's videos)
+
+One clip a call, for the owner to watch each Eidolon's new call: `docs/samples/eidolon-epic/clips/<id>.mp4`, from the 0.682 build (bfee7e78).
+A real fight (the Orc Warband's wave 15, the same party and seed as the photographs) at 393 × 852 and two device pixels, not throttled,
+from half a second before the horn to a second after the call ends, at normal speed: H.264 at 30 frames a second, made to play on a phone.
+
+They are filmed on the fight's own clock, not a screen recording: `node tools/eidolon-epic/shots.mjs --clip --picks <id>` steps the page
+32 ms a frame and photographs each, so every frame is whole whatever the machine (a screen recording of the software renderer drops
+frames); `sh tools/eidolon-epic/clip.sh <frames> <id> <out.mp4>` makes the MP4 (31.25 frames a second taken to 30).
