@@ -630,13 +630,11 @@ export function nivraPose(g: NivraGeo, t0: number, k = 1): Pose | null {
   if (t < N.DIVE) {
     // (EIDOLON-EPIC 4, the owner's notes: no drifting up. She coils down tight, pressed lower and wider like a spring, a tremble at the
     //  last; then bursts straight up, fast, stretched out tall and head up, off the top of the screen)
-    if (t < N.SPRING) {
-      const c = easeOut(seg(t, N.LEAP, N.SPRING - 120));
-      const tremble = t > N.SPRING - 160 ? 1.6 * Math.sin(t * 0.9) : 0;
-      return { ...base, stretch: [1 + 0.22 * c, 1 - 0.4 * c], shake: tremble };
-    }
+    //  The owner's coil-spring strip carries the coil and the climb; the pose keeps her place, a tremble before the burst, and how high she
+    //  has gone (for the streaks under her))
+    if (t < N.SPRING) return { ...base, shake: t > N.SPRING - 160 ? 1.6 * Math.sin(t * 0.9) : 0 };
     const u = easeIn(seg(t, N.SPRING, N.GONE));
-    return { ...base, lift: u * (g.stand.y + g.size * 1.8), rot: -80 * toFoes * Math.min(1, u * 3), stretch: [1 - 0.3 * Math.min(1, u * 4), 1 + 0.6 * Math.min(1, u * 4)], alpha: t < N.GONE ? 1 : 0 };
+    return { ...base, lift: u * (g.stand.y + g.size * 1.8), alpha: t < N.GONE ? 1 : 0 };
   }
   // (the dive: head down out of the sky onto the ring's middle and through the ground)
   const fall = easeIn(seg(t, N.DIVE, N.HIT2));
@@ -988,7 +986,9 @@ export const SLAM_MS = 1100;
 export const SLAM_FRAME = 11;
 const A_ = { sprint: strip('askel', 'sprint', 24), turn: strip('askel', 'turn', 18), rear: strip('askel', 'rear', 24), blast: strip('askel', 'blast', 24), off: strip('askel', 'run-off', 18), inhale: strip('askel', 'inhale', 18), howl: strip('askel', 'howl', 20) };
 const L_ = { walk: strip('aurelan', 'walk', 24), leap: strip('aurelan', 'leap', 24), land: strip('aurelan', 'land', 18), turn: strip('aurelan', 'turn', 18), emblem: strip('aurelan', 'emblem', 18), slam: strip('aurelan', 'slam', 24) };
-const N_ = { slither: strip('nivra', 'slither', 24), turn: strip('nivra', 'turn', 18), slap: strip('nivra', 'tail-slap', 24), up: strip('nivra', 'leap-up', 18, 192, 384), dive: strip('nivra', 'dive', 18, 192, 384) };
+const N_ = { slither: strip('nivra', 'slither', 24), turn: strip('nivra', 'turn', 18), slap: strip('nivra', 'tail-slap', 24), spring: strip('nivra', 'coil-spring', 18, 192, 384), dive: strip('nivra', 'dive', 18, 192, 384) };
+/** Her coil and spring's frames through `LEAP` to `GONE`: the coil, the burst on `SPRING`, the launch. */
+const COIL_KEYS: readonly (readonly [number, number])[] = [[0, 0], [NIVRA.SPRING - NIVRA.LEAP - 120, 7], [NIVRA.SPRING - NIVRA.LEAP, 9], [NIVRA.GONE - NIVRA.LEAP, 17]];
 const V_ = { stride: strip('voltara', 'stride', 24), plant: strip('voltara', 'plant', 18), lift: strip('voltara', 'lift', 24), key: strip('voltara', 'key-wind', 18), off: strip('voltara', 'walk-off', 18) };
 const G_ = { build: strip('gorm', 'build', 24), step: strip('gorm', 'step', 24), slam: strip('gorm', 'slam', 24), crumble: strip('gorm', 'crumble', 24) };
 const K_ = { eyes: strip('vaelkhar', 'eyes', 12, 288), emerge: strip('vaelkhar', 'emerge', 18, 288), roar: strip('vaelkhar', 'roar', 18, 288), breath: strip('vaelkhar', 'breath', 24, 288), sink: strip('vaelkhar', 'sink', 18, 288) };
@@ -1019,10 +1019,10 @@ export const MOTIONS: Readonly<Record<string, readonly Segment[]>> = {
     { from: NIVRA.SLITHER, to: NIVRA.TURN, strip: N_.slither, mode: 'loop', fps: 24, face: 'travel' },
     { from: NIVRA.TURN, to: NIVRA.COIL, strip: N_.turn, mode: 'once', face: 'foes', ground: true },
     { from: NIVRA.COIL, to: NIVRA.COIL + 1800, strip: N_.slap, mode: 'once', face: 'foes', ground: true },
-    // (EIDOLON-EPIC 4: her coil and spring, until the owner's nivra-coil-spring strip lands: her tail-slap's end pose, pressed down into a
-    //  coil, then launched (the pose's stretch, lift and tip carry it; the redrawn leap-up still drifted, so it is not used))
-    { from: NIVRA.LEAP, to: NIVRA.SPRING, strip: N_.slap, mode: 'hold', face: 'foes', ground: true },
-    { from: NIVRA.SPRING, to: NIVRA.GONE, strip: N_.slap, mode: 'hold', face: 'foes' },
+    // (EIDOLON-EPIC 4: her coil and spring, the owner's nivra-coil-spring strip (PR #792): coiling down tight (frames 0 to 7) until just
+    //  before `SPRING`, the burst (8, 9) on it, and the launch straight up out of the top of its frame (10 to 17) by `GONE`; drawn where she
+    //  stands, the strip carrying the climb)
+    { from: NIVRA.LEAP, to: NIVRA.GONE, strip: N_.spring, mode: 'keys', keys: COIL_KEYS, face: 'foes', ground: true, anchor: 'start' },
     { from: NIVRA.DIVE, to: NIVRA.HIT2 + 60, strip: N_.dive, mode: 'once', face: 'foes', ground: true, anchor: 'end' },
   ],
   voltara: [

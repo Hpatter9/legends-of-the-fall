@@ -1341,7 +1341,8 @@ export class EpicRun {
       // (her launch: a burst of ice spray and frost where she leaves the ground, and streaks of light under her as she shoots up)
       const spray = EPIC_SHEETS.icesplash;
       this.sheetAt(spray, g.stand.x, g.stand.y, spray.fw * sc * 0.6, (N.SPRING - 30) * k);
-      this.sheetAt(EPIC_SHEETS.dust, g.stand.x, g.stand.y, EPIC_SHEETS.dust.fw * sc * 0.9, (N.SPRING - 20) * k);
+      // (frost, not dust: the ground she springs from is ice)
+      this.sheetAt(EPIC_SHEETS.steam, g.stand.x, g.stand.y + 4, EPIC_SHEETS.steam.fw * sc * 1.3, (N.SPRING - 20) * k, { until: (N.SPRING + 900) * k, alpha: 0.9 });
       const streak = streakSheet();
       for (const [dx, delay] of [[-0.18, 0], [0, 30], [0.16, 15]] as const) {
         e.cc.add(e.host, {
