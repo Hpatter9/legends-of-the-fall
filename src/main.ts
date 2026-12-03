@@ -2025,6 +2025,8 @@ class Game {
     }
     // (RUNE-FLOAT: the runes a hero wears circle it, through the deploy and the fight)
     this.guard('the runes\' orbits', () => this.orbitRunes());
+    // (RUNE-FLOAT 2: the runes' row over the board drawn in this frame, never in one of its own)
+    this.guard('the runes\' row', () => this.runeFloat.tick(performance.now()));
     // (PAUSE-TIPS: paused, nothing of the fight moves: no tick, no effect, no show, no camera; the picture is only drawn again. A fight
     // that is somehow over under the card lets the pause go)
     if (this.paused) {

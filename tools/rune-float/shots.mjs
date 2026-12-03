@@ -8,7 +8,7 @@
 // It checks each did what it should, that nothing over the bar covers the hero cards or their Merge pills (a tap on each lands on the card),
 // that a tap on the band's empty room falls through, no sideways scroll and no page error, and exits 1 on a failed check.
 //
-//   npm run web && node tools/rune-float/shots.mjs            (SIZES=360 picks some)
+//   npm run web && node tools/rune-float/shots.mjs            (SIZES=360 picks some; REDUCED=1 with reduced motion, TAG=still- to name them)
 import { mkdirSync } from 'node:fs';
 import { serve, launch } from '../calmap/lib.mjs';
 
@@ -33,10 +33,11 @@ let bad = 0;
 let errors = 0;
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) bad++; };
 const wait = (page, ms) => page.waitForTimeout(ms);
-const shot = (page, name, w, clip) => page.screenshot({ path: `${OUT}/${name}-${w}.png`, ...(clip ? { clip } : {}) });
+const TAG = process.env.TAG ?? '';
+const shot = (page, name, w, clip) => page.screenshot({ path: `${OUT}/${TAG}${name}-${w}.png`, ...(clip ? { clip } : {}) });
 
 async function open(w, h) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, reducedMotion: process.env.REDUCED ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
   await page.goto(`http://localhost:${PORT}/?x=1`);

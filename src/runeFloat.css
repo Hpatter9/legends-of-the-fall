@@ -13,6 +13,10 @@ body[data-phase='deploy'] #runeRow:not(:has(> :not([hidden]))) { display: none; 
    with no box behind them; the row grows upwards if the bag needs a second row. Only the stones take a finger. */
 #runeHover { display: none; }
 body[data-phase='deploy'] #runeHover { display: flex; position: absolute; left: 10px; right: 10px; bottom: calc(100% + 14px); z-index: 4; pointer-events: none; }
+/* (each moving piece on a layer of its own, and the row's paint kept to itself: a frame's float and flicker move layers, not repaint the board's
+   foot) */
+#runeHover #runeBand { contain: layout style; }
+#runeHover .rfStone, #runeHover .rfFlame { will-change: transform, opacity; }
 #runeBand[hidden] { display: none; }
 
 .rfRune {
@@ -29,9 +33,10 @@ body[data-phase='deploy'] #runeHover { display: flex; position: absolute; left: 
 .rfStone { position: absolute; left: 50%; top: 50%; background-repeat: no-repeat; pointer-events: none; }
 /* RUNE-FLOAT 2: each rune's flames round it, flickering in its colour (`flames.webp`, laid and wavered by runeFloat.ts), and the drops of
    flame falling from the stones on a canvas over the row and the board below it */
-.rfFlame { position: absolute; left: 50%; top: 50%; background-repeat: no-repeat; pointer-events: none; mix-blend-mode: screen; transform-origin: 50% 85%; }
+.rfFlame { position: absolute; left: 50%; top: 50%; background-repeat: no-repeat; pointer-events: none; transform-origin: 50% 85%; }
 .rfDrips { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
 .rfRune.dragging { opacity: .25; }
+.rfRune.dragging .rfHalo { opacity: 0; }
 .rfRune.mergeCan::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--flame) 70%, transparent), transparent); animation: rfCan 1.2s ease-in-out infinite; }
 .rfRune.mergeHot::before { inset: -10%; background: radial-gradient(closest-side, rgb(255 222 120 / .9), rgb(255 200 80 / .35) 60%, transparent); }
 @keyframes rfCan { 50% { opacity: .55; } }

@@ -278,8 +278,9 @@ export function bobOf(ms: number, id: number, still: boolean): number {
   return -BOB_PX * Math.sin((ms / period) * Math.PI * 2 + hash01(id, 2) * Math.PI * 2);
 }
 
-/** The flame's frame at `ms`, each rune's own phase; reduced motion holds one. */
-export const flameFrame = (ms: number, id: number, still: boolean): number => (still ? 3 : (Math.floor(ms / FLAME_MS) + Math.floor(hash01(id, 3) * FLAME_FRAMES)) % FLAME_FRAMES);
+/** The flame's frame at `ms`, each rune's own phase, and its frames changing at its own moments (so the row's runes never all change on one
+ *  frame of the page); reduced motion holds one. */
+export const flameFrame = (ms: number, id: number, still: boolean): number => (still ? 3 : (Math.floor((ms + hash01(id, 8) * FLAME_MS) / FLAME_MS) + Math.floor(hash01(id, 3) * FLAME_FRAMES)) % FLAME_FRAMES);
 
 /** The flame's flicker: its size and brightness wavering a little, on two quick beats that never meet and each rune's own; reduced motion a
  *  still, soft flame. */
