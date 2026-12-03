@@ -147,7 +147,17 @@ for (const [w, h] of SIZES) {
   check(tip === 'Merge → Hawk II', `${w}: snapped to the Hawk I, the preview says "${tip}"`);
   // (RUNE-MERGE-FLARE: just merged, the Hawk II is flaring: bigger and brighter, a ring and sparks; then settled)
   const flaring = await page.evaluate(() => [...window.__game.runeFloat.clusters.values()].some((c) => c.kind === 'hawk' && c.lv === 2 && c.flare !== undefined));
+  // (this browser draws slowly and its photographs take a while, so the flare is held at a moment of it for the photograph: 0.22 s in, near
+  // its peak; 0.1 s in with reduced motion, its brief brighten)
+  await page.evaluate((ms) => {
+    const rf = window.__game.runeFloat;
+    const c = [...rf.clusters.values()].find((x) => x.kind === 'hawk' && x.lv === 2);
+    if (!c) return;
+    Object.defineProperty(c, 'flare', { get: () => performance.now() - ms, set: () => {}, configurable: true });
+    rf.draw(performance.now());
+  }, process.env.REDUCED ? 100 : 220);
   await shot(page, 'merge-flare', w);
+  await page.evaluate(() => { const c = [...window.__game.runeFloat.clusters.values()].find((x) => x.kind === 'hawk' && x.lv === 2); if (c) { delete c.flare; c.flare = undefined; } });
   check(process.env.REDUCED ? true : flaring, `${w}: the merged rune flares`);
   const m = await runes(page);
   check(m.bag.length === 5 && m.bag.some((r) => r.kind === 'hawk' && r.lv === 2) && !m.bag.some((r) => r.kind === 'ember'), `${w}: let go, they are a Hawk II`);

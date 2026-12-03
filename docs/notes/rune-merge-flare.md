@@ -36,8 +36,11 @@ A higher level flares a touch bigger: 0.04 more of its size for each level over 
   - the burst bigger and brighter through about 0.4 s, the ring growing, the sparks flying out, settled by 1 s;
   - a higher level a touch bigger;
   - reduced motion.
-- `node tools/rune-float/shots.mjs` at 393, 360 and 412, and with reduced motion. It now also checks the merged rune flares, and takes
-  `merge-flare` soon after the drop. This container's browser draws only every 0.1 s or so, and its screenshots can take several seconds,
-  so a one-second effect is caught there only by luck. The clip shows it properly.
+- `node tools/rune-float/shots.mjs` at 393, 360 and 412, and with reduced motion (`REDUCED=1 TAG=still-`). It now also checks the merged
+  rune flares, and photographs it as `merge-flare`.
+  - This container's browser draws only every 0.1 s or so, and its photographs can take seconds. So for that one photograph the tool holds
+    the flare at a moment of it: 0.22 s in, near its peak, or 0.1 s in with reduced motion, its brief brighten.
+  - The photographs are in [docs/samples/rune-merge-flare/](../samples/rune-merge-flare/): `merge-held`, `merge-flare` and `merge-done`
+    at each size, and `still-*` for reduced motion.
 - `node tools/rune-float/clip.mjs`: the owner's clip, its merge beat now "Onto a match: snap, preview, then it flares". The clip runs on its
   own clock, so the flare plays out frame by frame at its true speed.
