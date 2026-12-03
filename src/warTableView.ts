@@ -431,7 +431,7 @@ export class WarTableView {
     // (WAR-TABLE-RANKS: under the pieces, each legend's glow on the map and the flames behind its rim)
     ARMIES.forEach((_, i) => {
       const [x, y] = this.camps[i];
-      if (this.ranks[i] === 'legend' && seen(x, y, PIECE_W * 1.2)) this.legendFlame(i, 'back');
+      if (this.ranks[i] === 'legend' && !this.flameInLayer(i) && seen(x, y, PIECE_W * 1.2)) this.legendFlame(i, 'back');
     });
     const items: { y: number; d: () => void }[] = [];
     const keepbase = this.piece('keepbase');
@@ -480,6 +480,9 @@ export class WarTableView {
               this.drawFallen(i, 1);
               return;
             }
+            // (a still flame (motion reduced, the saver) is laid in the layer with its piece, behind it and before it)
+            const still = this.flameInLayer(i);
+            if (still) this.legendFlame(i, 'back');
             // (the army's painted miniature, or the brass "?" while it is not met)
             const name = st === 'unmet' ? 'mystery' : `army-${a.id}`;
             const im = this.piece(name);
@@ -489,6 +492,7 @@ export class WarTableView {
               this.drawMetal(i, r);
               if (cam.s >= 0.5) this.drawPips(i, armyStars(m, a).got);
             }
+            if (still && cam.s >= 0.6) this.legendFlame(i, 'front');
           },
         });
       });
@@ -506,7 +510,7 @@ export class WarTableView {
     //  laid down each frame, slid with a pan; drawn again only when the view nears its edge, the zoom, the camps or the pictures
     //  change. A phone's frame is then the table, the glow, one layer, the flames and the words)
     const lc = this.layerCam;
-    const layerKey = `${cam.s.toFixed(5)},${this.canvas.width}x${this.canvas.height},${this.states.join('')},${this.pics.size},${[...this.pics.values()].filter(Boolean).length},${stage},${ARMIES.map((_, i) => this.layerRank(i)).join('')}`;
+    const layerKey = `${cam.s.toFixed(5)},${this.canvas.width}x${this.canvas.height},${this.states.join('')},${this.pics.size},${[...this.pics.values()].filter(Boolean).length},${stage},${ARMIES.map((_, i) => this.layerRank(i)).join('')},${this.calm()},${this.pics.has('ui/war-table/legend-flame.webp') && !!this.pics.get('ui/war-table/legend-flame.webp')}`;
     const slid = !lc || Math.abs(lc.x - cam.x) * cam.s > this.vw * LAYER_MARGIN * 0.85 || Math.abs(lc.y - cam.y) * cam.s > this.vh * LAYER_MARGIN * 0.85;
     if (layerKey !== this.layerKey || slid) {
       const lw = Math.round(this.canvas.width * (1 + 2 * LAYER_MARGIN));
@@ -800,7 +804,7 @@ export class WarTableView {
       if (!r || !seen(x, y, PIECE_W * 1.2)) return;
       const shown = this.layerRank(i);
       // (the flames before the rim are faint: drawn once zoomed in enough to see them)
-      if ((r === 'legend' || shown === 'legend') && this.cam!.s >= 0.6) this.legendFlame(i, 'front');
+      if ((r === 'legend' || shown === 'legend') && this.cam!.s >= 0.6 && !this.flameInLayer(i)) this.legendFlame(i, 'front');
       if (shown === 'silver' || shown === 'gold' || shown === 'legend') this.sheen(i, shown);
       if (shown === 'gold' || shown === 'legend') this.glints(i);
       if (shown === 'fallen') this.smoke(i);
@@ -838,6 +842,10 @@ export class WarTableView {
    *  hot or low), the legend's flame stands on one frame and its glow does not breathe. */
   private calm(): boolean {
     return this.reduced || saverOn();
+  }
+  /** A legend's flame standing still (calm, no moment of its own playing): laid in the pieces' layer once, not drawn each frame. */
+  private flameInLayer(i: number): boolean {
+    return this.calm() && this.ranks[i] === 'legend' && !this.moments.some((o) => o.i === i);
   }
   /** And the small life (embers, smoke, sheens, glints) left out: when calm, and while a finger moves the map. */
   private still(): boolean {
