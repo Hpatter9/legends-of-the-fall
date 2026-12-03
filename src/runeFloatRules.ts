@@ -1,0 +1,217 @@
+// RUNE-FLOAT (docs/notes/rune-float.md): the run's runes float over the bench bar instead of sitting on a rune bench of their own. Pure rules
+// the page and the tests share: each kind's ghost-flame colour, where a rune's stones stand (one stone a level, a small cluster turning
+// together), where each rune sits over the bar, how the runes a hero wears circle it, which colour lights its feet, what a drop of a held
+// rune does, and the words of its preview. No DOM, no Pixi. The rules of runes themselves are `sim/runes.ts`, untouched.
+
+import { SOCKETS, canMerge, runeTargets, whereRune, RUNE_NAMES, type Rune, type RuneKind, type RuneState } from './sim/runes';
+import { heroName } from './sim/heroNames';
+
+/** Each kind's ghost-flame colour (the Blender strips are rendered in these: `tools/blender-fx/runes/runes.py` `KINDS`). Six hues round the
+ *  wheel for the six common kinds, then the two rarer: Warding rose, the Keystone a white ghost. */
+export const RUNE_FLAME: Readonly<Record<RuneKind, string>> = {
+  ember: '#ff5420',
+  hawk: '#ffb814',
+  gale: '#73ff33',
+  bulwark: '#29ebc7',
+  wellspring: '#3899ff',
+  arcana: '#8c47ff',
+  warding: '#ff388c',
+  keystone: '#f0f0ff',
+};
+
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
+/** "Ember II". */
+export const shortRune = (r: Pick<Rune, 'kind' | 'lv'>): string => `${RUNE_NAMES[r.kind]} ${ROMAN[r.lv]}`;
+
+// ---- the stones ----
+
+/** The spin: frames in a kind's strip and ms a frame (a turn in under two seconds). A rune's stones start at different frames so a cluster
+ *  does not turn in step like one stone. */
+export const SPIN_FRAMES = 16;
+export const SPIN_MS = 110;
+/** A cluster's turn about its middle: one turn in this many ms. */
+export const CLUSTER_TURN_MS = 7000;
+
+/** The spin's frame at `ms`, offset by `phase` frames; reduced motion holds the face-on frame. */
+export function spinFrame(ms: number, phase: number, still: boolean, frames = SPIN_FRAMES): number {
+  if (still) return 0;
+  return (((Math.floor(ms / SPIN_MS) + phase) % frames) + frames) % frames;
+}
+
+/** One stone of a rune: its offset from the rune's middle (as a share of the rune's size: x across, y down), its size (a share of the
+ *  rune's), how bright (the stones at the back of a turning cluster dimmer), whether it stands in front, and its spin phase. */
+export interface Stone {
+  x: number;
+  y: number;
+  s: number;
+  a: number;
+  front: boolean;
+  phase: number;
+}
+
+/** A stone's size by the rune's level: one stone alone fills the rune's room; a cluster's are smaller, so five still fit. */
+export const STONE_SIZE: readonly number[] = [0, 1, 0.7, 0.66, 0.6, 0.56];
+/** The radius of a cluster's ring (a share of the rune's size), and how flat it is seen (the ring is seen from a little above). */
+export const CLUSTER_R: readonly number[] = [0, 0, 0.26, 0.3, 0.33, 0.36];
+export const CLUSTER_FLAT = 0.5;
+
+/** The stones of a rune of level `lv` (one a level: a glance tells the level), turned `turn` radians about its middle: on a small ring seen
+ *  from a little above, the ones at the back smaller and dimmer. Level I is one stone, still in the middle. */
+export function clusterStones(lv: number, turn: number): Stone[] {
+  const n = Math.max(1, Math.min(5, Math.floor(lv)));
+  if (n === 1) return [{ x: 0, y: 0, s: STONE_SIZE[1], a: 1, front: true, phase: 0 }];
+  const r = CLUSTER_R[n];
+  const out: Stone[] = [];
+  for (let j = 0; j < n; j++) {
+    const ang = turn + (j / n) * Math.PI * 2;
+    const depth = Math.sin(ang);
+    out.push({ x: Math.cos(ang) * r, y: depth * r * CLUSTER_FLAT, s: STONE_SIZE[n] * (0.9 + 0.1 * depth), a: 0.78 + 0.22 * depth, front: depth >= 0, phase: (j * 5) % SPIN_FRAMES });
+  }
+  // (back to front, so the front stones are drawn over)
+  return out.sort((p, q) => p.y - q.y);
+}
+
+/** The cluster's turn at `ms` (reduced motion holds it still, the stones evenly spread). */
+export const clusterTurn = (ms: number, still: boolean): number => (still ? -Math.PI / 2 : (ms / CLUSTER_TURN_MS) * Math.PI * 2 - Math.PI / 2);
+
+// ---- over the bar ----
+
+/** A rune's room over the bar (px, square) and the gap between two; the band's height. */
+export const FLOAT_SIZE = 40;
+export const FLOAT_GAP = 2;
+export const BAND_H = 50;
+/** The smallest room a rune is given when the band is short of space (a bag of eight at 360 px with the medallions at the end). */
+export const FLOAT_MIN = 30;
+
+/** Where each of `n` runes sits over the bar, `width` px wide: the middles (px from the band's left) and the room each has, laid from the
+ *  left in the bag's order, as close as `FLOAT_SIZE` allows and closer when there are many. */
+export function bandSlots(n: number, width: number): { x: number[]; size: number } {
+  if (n <= 0) return { x: [], size: FLOAT_SIZE };
+  const size = Math.max(FLOAT_MIN, Math.min(FLOAT_SIZE, (width - FLOAT_GAP * (n - 1)) / n));
+  const step = Math.min(size + FLOAT_GAP, n > 1 ? (width - size) / (n - 1) : size);
+  return { x: Array.from({ length: n }, (_, i) => size / 2 + i * step), size };
+}
+
+/** The band shows in a run with runes, on the deploy screen while the player places (not on an auto-replay). */
+export const bandShown = (hasRunes: boolean, deploy: boolean, auto: boolean): boolean => hasRunes && deploy && !auto;
+
+/** The runes that arrived since the band was last drawn (the ids not seen before, in the bag): each flies in from the wave card. The first
+ *  draw of a run (`seen` null) brings none in. */
+export function arrivals(seen: ReadonlySet<number> | null, bag: readonly Rune[]): number[] {
+  if (!seen) return [];
+  return bag.filter((r) => !seen.has(r.id)).map((r) => r.id);
+}
+/** The arrival's flight (ms): up from the wave card, a little arc, landing with a flash. */
+export const ARRIVE_MS = 900;
+/** Where an arriving rune is along its flight at share `p` (0 to 1): from `a` to `b` on an arc that rises `lift` px over the straight line,
+ *  eased out, and its size (a share: it swells mid-flight, settles on landing). */
+export function arrivePoint(a: { x: number; y: number }, b: { x: number; y: number }, p: number, lift = 60): { x: number; y: number; s: number } {
+  const q = Math.max(0, Math.min(1, p));
+  const e = 1 - (1 - q) ** 3;
+  return { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e - Math.sin(Math.PI * e) * lift, s: 1 + 0.5 * Math.sin(Math.PI * q) };
+}
+
+// ---- on a hero ----
+
+/** The ring a hero's runes circle on (stage px at a hero's own scale: across, and how flat), how high over the feet, and one turn's ms. */
+export const ORBIT_RX = 30;
+export const ORBIT_RY = 10;
+export const ORBIT_UP = 30;
+export const ORBIT_MS = 6000;
+/** A worn stone's size (stage px, a level I stone; a cluster's smaller as over the bar), and the gap along the ring between one rune's stones
+ *  (radians): one rune's stones follow each other round in a short train. */
+export const ORBIT_STONE = 30;
+export const ORBIT_TRAIN = 0.5;
+
+/** One stone circling a hero: which worn rune (index) it is of, its place from the hero's feet (stage px, y down), its size, how bright,
+ *  whether it passes in front of the hero, and its spin phase. */
+export interface OrbitStone {
+  rune: number;
+  x: number;
+  y: number;
+  s: number;
+  a: number;
+  front: boolean;
+  phase: number;
+}
+
+/** The stones of a hero's worn runes (their levels, in the sockets' order) at `ms`: each rune its level's stones in a train, the runes
+ *  spread evenly round the ring, the whole turning slowly. Reduced motion holds them where they are at the start. */
+export function orbitStones(levels: readonly number[], ms: number, still: boolean): OrbitStone[] {
+  const n = levels.length;
+  const turn = still ? 0 : (ms / ORBIT_MS) * Math.PI * 2;
+  const out: OrbitStone[] = [];
+  levels.forEach((lv, i) => {
+    const k = Math.max(1, Math.min(5, Math.floor(lv)));
+    for (let j = 0; j < k; j++) {
+      const ang = turn + (i / n) * Math.PI * 2 + (j - (k - 1) / 2) * ORBIT_TRAIN;
+      const depth = Math.sin(ang);
+      out.push({ rune: i, x: Math.cos(ang) * ORBIT_RX, y: -ORBIT_UP + depth * ORBIT_RY, s: ORBIT_STONE * STONE_SIZE[k] * (0.88 + 0.12 * depth), a: 0.82 + 0.18 * Math.max(0, depth), front: depth >= 0, phase: (i * 7 + j * 5) % SPIN_FRAMES });
+    }
+  });
+  return out.sort((p, q) => p.y - q.y);
+}
+
+/** The colour a hero's feet are lit in: the ghost flame of its strongest rune (the first of the highest level), or none. */
+export function feetColour(worn: readonly Rune[] | undefined): string | null {
+  if (!worn?.length) return null;
+  const best = worn.reduce((p, r) => (r.lv > p.lv ? r : p), worn[0]);
+  return RUNE_FLAME[best.kind];
+}
+
+// ---- the finger ----
+
+/** Why a rune cannot go on a hero, in the note's words (null when it can). */
+export function socketBlock(state: RuneState, id: number, kind: string, kinds: readonly string[]): string | null {
+  const at = whereRune(state, id);
+  if (!at) return 'That rune is gone';
+  if (at.rune.kind === 'keystone') return 'A Keystone is never worn: drop it on a rune to lift it a level';
+  if (!kinds.includes(kind)) return `${heroName(kind)} is not on the field`;
+  if (at.kind === kind) return `${heroName(kind)} wears it already`;
+  if ((state.worn[kind]?.length ?? 0) >= SOCKETS) return `${heroName(kind)}'s three sockets are full: drag one of its runes off first`;
+  return null;
+}
+
+/** The hero kinds that can take rune `id` now (lit while it is held). */
+export function socketKinds(state: RuneState, id: number, kinds: readonly string[]): string[] {
+  return runeTargets(state, id, kinds).heroes.filter((k) => !socketBlock(state, id, k, kinds));
+}
+
+/** Where a held rune was let go: over another rune (`rune`), over a hero (`kind`), over the band (`band`), or anywhere else. */
+export interface DropAt {
+  rune?: number;
+  kind?: string;
+  band?: boolean;
+}
+/** What a drop does: merge onto a rune, set on a hero, take off a hero into the bag, go home (nothing changes), or be refused with a word. */
+export type DropDo = { do: 'merge'; onto: number } | { do: 'set'; kind: string } | { do: 'off' } | { do: 'home' } | { do: 'refuse'; why: string };
+
+/** The drop of rune `id` at `to`. A rune over another merges when they can (any two of a level, or a Keystone: FEWER-RUNES' drag), else is
+ *  refused; over a hero it is set (or refused, saying why); a worn rune let go over the band comes off into the bag; anywhere else it
+ *  floats back to where it was. */
+export function dropOf(state: RuneState, id: number, to: DropAt, kinds: readonly string[]): DropDo {
+  const at = whereRune(state, id);
+  if (!at) return { do: 'home' };
+  if (to.rune !== undefined && to.rune !== id) {
+    const b = whereRune(state, to.rune)?.rune;
+    if (b && canMerge(at.rune, b)) return { do: 'merge', onto: to.rune };
+    return { do: 'refuse', why: b ? `${shortRune(at.rune)} and ${shortRune(b)} do not merge: two runes of one level do, or a Keystone and any rune` : 'That rune is gone' };
+  }
+  if (to.kind) {
+    if (at.kind === to.kind) return { do: 'home' };
+    const why = socketBlock(state, id, to.kind, kinds);
+    return why ? { do: 'refuse', why } : { do: 'set', kind: to.kind };
+  }
+  if (to.band && at.kind) return { do: 'off' };
+  return { do: 'home' };
+}
+
+/** The words of a merge's preview while a held rune is snapped to another: what the two make (the kind of the one it lands on, a Keystone
+ *  lifting the other). */
+export function runeMergePreview(held: Pick<Rune, 'kind' | 'lv'>, onto: Pick<Rune, 'kind' | 'lv'>): string {
+  const base = onto.kind === 'keystone' ? held : onto;
+  return `Merge → ${shortRune({ kind: base.kind, lv: Math.min(5, base.lv + 1) as Rune['lv'] })}`;
+}
+
+/** Auto merge's count: the heroes' pairs and the runes' twins (both merged by its one tap). */
+export const autoMergeCount = (heroPairs: number, runeMerges: number): number => heroPairs + runeMerges;
