@@ -55,3 +55,17 @@ the army's full page; an army not yet met is a mystery, a question-mark piece wi
   scroll; the map as it opens, the whole table, the pieces close, a mystery piece; a mystery's page; the next army's Overview and Tiers &
   rewards, a beaten army's two pages, the Overview with Auto on and with a run going, every one with nothing scrolling (the page, or any
   box in it), nothing cut off below and nothing running past the card's sides; both tabs at the same top; the keepsake 72 px at least; the map's cost; the keep's tap opening the Castle. Shots in `docs/samples/war-table/`.
+
+## WAR-TABLE-FIX (0.673.0): the army's page left up over the War Council
+
+The owner: "When selecting an army to fight and clicking continue, the menu stays up and the other one comes up in the background." The
+army's page is a standard ornate page laid over the whole document, not the home screen, so when Prepare Battle (or Continue) hid the
+home screen for the War Council the page stayed on top of it. Now every way out of the page that leaves for another screen closes it
+first (`openArmyPage` hands `infoOf` hooks that close the page, then go on: Prepare Battle, Continue, Auto-fight, Restart from wave 1),
+and the war table rests while the home screen is hidden under another screen (its loop draws nothing until it shows again). Back from the
+War Council goes home on the Battle tab, as it did before WAR-TABLE; the page's own Back and the phone's Back close the page onto the table.
+
+`node tools/war-table/flow.mjs` checks each way out at 393x852, 360x780 and 412x915 (Prepare Battle on each open tier, the War Council's
+Back, a locked tier, the phone's Back, Continue with a run going, Restart, Auto-fight), by the hit-test at the screen's middle and by
+whether an army page is left anywhere; run against the build before the fix it fails on the first step, as the owner saw it (the army
+page on top, the War Council behind). Shots `docs/samples/war-table/flow-*`.
