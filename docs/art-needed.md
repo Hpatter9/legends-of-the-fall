@@ -20,8 +20,9 @@ read it top to bottom, open each request's prompt and its references, paint, and
 
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
+| 1 | **Nivra's coil and spring** (EIDOLON-EPIC 4) | 1 strip | [eidolon-epic, "nivra-coil-spring"](notes/eidolon-epic-art-prompts.md#nivra-coil-spring) | `art/eidolon-epic-2` | The owner's notes on Nivra's call: she must coil down tight and spring straight up off the screen, not drift up and fade (the redrawn leap-up still does). Until it lands the game squashes her slither and turn frames into a coil and launches her straight up, fast, with streaks and ice spray |
 
-Nothing is waiting on a painting right now: every request above has landed (3 December, PRs #782 to #787) and is being wired in. New requests will be added here. The kings' floating discs are made in Blender (the owner's call), not painted.
+Every earlier request has landed (3 December, PRs #782 to #787) and is being wired in; the rows above are new. The kings' floating discs are made in Blender (the owner's call), not painted.
 
 ## Done (kept for reference, nothing to paint)
 
