@@ -1,4 +1,4 @@
-# EIDOLON-EPIC: the six Eidolons' calls, redone (in progress: Askel, Aurelan, Nivra, Voltara and Gorm done)
+# EIDOLON-EPIC: the six Eidolons' calls, redone
 
 The owner: each Eidolon's call more interesting and varied, its impacts powerful and epic, but clean: no pile of overlapping effects.
 Each effect should fit the move (smoke where the ground smoulders, cold steam off ice, heat shimmer over flames, dust where a blow or a
@@ -250,3 +250,70 @@ All the epic sheets together now come to **826,442 bytes** (0.83 MB).
 Both are under today's on every count.
 
 Damage: the shapes are batch 1's (Voltara 0.98, Gorm 1.00 of today's strike; see the table above).
+
+## Batch 4: Vaelkhar, the Shadow Hunt
+
+His painting crosses quicker (`PASS_OF`: 0.3 to 1.3 s), so his whole call is **8.95 s**, under the ten (the director's call).
+
+| ms after the painting goes | beat |
+| --- | --- |
+| 0 to 900 | the light goes: the field drops to deep violet night (`nightOf`, `.ecNight`); each foe in its own cold spotlight; a low hum, a slow heartbeat |
+| 1000 to 2300 | foe after foe, nearest him first (`chainAt`): its shadow smokes, a black chain coils up out of it and pins it with a snap and a puff of black mist |
+| 2500 to 3500 | two huge violet eyes open high behind the foes; his head slides forward out of the black (only the head and neck: `headFigure`, the top of his painting fading into the dark); the roar: one shake, the spotlights flicker, a ring of dust and black mist blowing out |
+| 4000 to 4700 | he draws breath, violet light gathering in his throat, the chains taut and glowing; one torrent of black fire down onto the chained foes; each foe bursts in black flame where it stands, nearest first; **the hit** at 4700 |
+| 5200 to 7000 | the chains crumble to ash and drift up; his head sinks back, the eyes closing last; the sun returns slowly; a scorched black ring under each foe, violet embers rising |
+| after | for the rider's 10 s each foe he burnt trails a thin purple wisp from its shadow (the sim's `eidolonWisp` mark, `Fx.wisp`; a look, nothing more) |
+
+His sheets (Blender): `spot`, `chain`, `darkpuff`, `eyes` (+ glow), `mistring`, `voidglow` (+ glow), `blackfire`, `blackburst`,
+`ash`, and the decal `darkring`. The eyes in the dark give way to his painted eyes while his head is out, and come back as it sinks.
+
+| Vaelkhar, `measure.mjs` | call: mean | 95th | worst | pieces at most |
+| --- | --- | --- | --- | --- |
+| before / after | 132 / 103 ms | 217 / 167 | 533 / 483 | 86 / 29 |
+
+## The worst frame, settled
+
+Askel's and Aurelan's worst frames were the two over today's. The longest piece of each, traced (`--trace`), is the compositor
+reading the board's WebGL picture back (`GLES2::ReadPixels` under a commit) on the software renderer. It falls in the painting's pass,
+which this work does not change, and it swings 100 ms from one run to the next on the same build. Measured three times each:
+
+| | today (`origin/main`) | the new call |
+| --- | --- | --- |
+| Askel, worst frame | 450, 467, 467, 533 | 467, 450, 483 |
+| Aurelan, worst frame | 450, 567, 550 | 500, 500, 433 |
+
+Both are at or under today's. Their mean and 95th-percentile frames are under today's in every run. Voltara, Gorm, Nivra and Vaelkhar
+were under today's on every count.
+
+## All six, in sum
+
+| Eidolon | full call | strike's health taken (vs today) | pieces at most (today → new) |
+| --- | --- | --- | --- |
+| Askel | 6.8 s | 0.98 (page-like aims); his burn 0.96 | 77 → 28 |
+| Aurelan | 7.5 s | 1.02 | 84 → 30 |
+| Nivra | 7.1 s | 1.01 | 84 → 30 |
+| Voltara | 7.6 s | 0.98 | 108 → 29 |
+| Gorm | 7.6 s | 1.00 | 83 → 29 |
+| Vaelkhar | 8.95 s | 1.00 | 86 → 29 |
+
+- **Art:** the six creatures are their paintings, moved and posed by code, until the painted strips land. The prompts are in
+  `eidolon-epic-art-prompts.md`, and `docs/art-needed.md` has the row.
+- **Effects:** 66 Blender sheets (39 effects and their glows), **1,101,200 bytes** (1.1 MB), in `src/art/eidolons/fx/`, which the
+  service worker's `FILES` lists.
+- **Short call** (Auto, or the setting off): the same beats at 0.6 of the pace, with no horn and no letterbox
+  (`docs/samples/eidolon-epic/<id>-short-strip.webp`).
+- **Reduced motion:** the creature fades in and out where it stands, the effects hold a frame, and there is no shake. The white-out
+  and the night are soft fades (`<id>-reduced-strip.webp`).
+- **What is left of the old calls:** the horn and the painting's pass (its trail goes as the show starts). The old staged sheets
+  (sigil, pillar, explosion, cracks) are no longer drawn by these calls. They stay in the game for now: the Pact Gallery and the
+  cinematics read them, and Askel's show reuses his tile fire and embers.
+
+## Checked (the finish)
+
+- `npm run typecheck`.
+- The full `npm test`: **3653 pass, 0 fail**.
+- `npm run web`.
+- `tools/eidolon-epic/shots.mjs` for all six at 393 × 852, 360 × 780 and 412 × 915, plus the short and reduced runs: no page errors, no
+  missing files, no sideways overflow.
+- `node tools/eidolon-epic/power.mjs --seeds 6 --aimed --burn` (the table above), and `tools/eidolon-smooth/measure.mjs` before and
+  after for each.
