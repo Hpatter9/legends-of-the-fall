@@ -50,7 +50,25 @@ Final validation passed typecheck, the web build and six focused test files. All
 
 - [Six-pose animation samples](../samples/attack-animation-review/roster-drawn-inbetweens.gif)
 - [Strigoi and Blood Gargoyle wing comparison](../samples/attack-animation-review/vampire-wing-review.png)
-- [Remaining alternate attack generation prompts](hero-attack-inbetweens-art-prompts.md#pending-alternate-attacks)
+- [Alternate attack generation prompts](hero-attack-inbetweens-art-prompts.md#pending-alternate-attacks)
 - [Rear-wing redraw prompts](vampire-rear-wings-art-prompts.md)
 
-The image service returned its usage-limit error again during handoff. The ready artwork can be reviewed separately while those remaining files await generation. The alternate rows with pending art retain the shared transitional playback.
+Both sets have since landed (below).
+
+## Final alternates and rear wings (ART-WIRE-FINAL)
+
+The owner's last two art pull requests are wired in: the remaining alternate attack in-betweens (#770, `art-source/hero-attack-inbetweens/`) and the Strigoi's and Blood Gargoyle's rear wings (#771, `art-source/vampire-rear-wings/`).
+
+**Alternates.** `sources.json` maps the twelve new `-alternate` sources to their front and rear sheets, and `pack-hero-inbetweens.py` packs 23 new `_attack2` strips. The Plague Doctor and Seraph alternates cut at a higher alpha threshold (220), as the Illusionist's already did, to clear soft edges. Drawn cels now cover 246 of the 247 alternate rows. Every cel was checked against its two neighbouring keys for facing, model and line-up. Each sits on the same baseline and at the same height as its keys.
+
+One strip is left out. Orrun's rear alternate turns the stag's head side-on in its first cel and sits off its keys' framing, so `mythic_orrun_back` keeps the shared lean on that row (`sources.json` gives it `null`). It is asked for again as a one-strip redraw ("Orrun's rear alternate, drawn again" in the in-between prompts). Plague Doctor's and Seraph's cels carry a faint light fringe drawn into the art itself. The higher threshold softens it, but it does not remove it. They face correctly and are on model, so they are kept.
+
+**Rear wings.** `tools/attack-redraw/pack-vampire-wings.py` lays the new rear cels into a rear sheet (idle, walk, attack and alternate attack; hurt and dead untouched) and cuts the drawn in-betweens from the same sources into its strips. The Blood Gargoyle takes every cel. The Strigoi takes none yet. His new idle 1 to 4 and walk 1 to 3 face the viewer, with chest straps showing and wings behind the body, and the idle drops his gold greaves. A rear walk that mixes his old bat wings with the new cape-wings reads worse than either (the director's call), so his whole rear sheet stays as it was. Those seven cels are asked for again, facing away (`docs/notes/vampire-rear-wings-art-prompts.md`, "Strigoi: the seven cels facing away"; `docs/art-needed.md`, priority 2, with Orrun's rear alternate). The packer reads them from `art-source/vampire-rear-wings/nightstalker-away/` (`REDRAWN`) and lays his sheet only once all seven are there.
+
+All strips are found by URL through `attackInbetweenArt.ts` (`python3 tools/attack-redraw/register-inbetweens.py` regenerates it), so the build's service worker caches them with no list to edit. It caches 472 by URL and inlines two. The rear sheets' idle boxes are remade (`python3 tools/summon-smooth/idle-boxes.py`), as the Gargoyle's new wings widen his.
+
+Frame strips at the game's scale, with each row in the order it plays (key, drawn, key, key, drawn, key; drawn cels framed in gold), at the fight's layout scale and zoom at 393x852 on a two-pixel screen:
+
+- [Alternates, front](../samples/art-wire-final/alternates-front.png)
+- [Alternates, rear](../samples/art-wire-final/alternates-rear.png)
+- [Blood Gargoyle (new) and Strigoi (unchanged), rear idle, walk, attack and alternate](../samples/art-wire-final/vampires-rear.png)
