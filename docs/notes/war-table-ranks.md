@@ -74,7 +74,26 @@ while a finger moves the map, and the faint flames before a rim are drawn only o
 The metals and pips are drawn into the pieces' layer (WAR-TABLE-ART), so they cost nothing a frame at rest; the flame, glow, embers,
 sheens, glints, smoke and a moment are drawn each frame, only for the pieces in view. A sheen is laid on a small canvas of the plinth's
 side faces before it is added to the table, only while it sweeps. Download: about 460 KB more (the metals and the flame), every file
-under `ui/war-table/` and so in the service worker's list (`build.mjs`). PERF
+under `ui/war-table/` and so in the service worker's list (`build.mjs`).
+
+`node tools/war-table/perf.mjs --ranks [--saver]` (393x852 at two device px, the CPU throttled four times, a save with one army at each
+base and the camera on the flaming Wildwood with the silver, gold and fallen pieces in view), main's build (0.683.0) against this one,
+alternating runs, medians, frames a second (`docs/samples/war-table-ranks/perf-*.jsonl`):
+
+| | main | WAR-TABLE-RANKS |
+| --- | --- | --- |
+| At rest (the cap is 30) | 26.8 | 23.3 |
+| Panning (the cap is 60) | 28.5 | 25.7 |
+| At rest, the saver | 29.7 | 29.6 |
+| Panning, the saver | 39.2 | 40.2 |
+| A frame's drawing, at rest (ms) | 1.0 | 2.0 (1.4 on the saver) |
+
+Unthrottled the table holds its 30 a second at rest at all three phones with the flame burning (`ranks.mjs`, `legendFps`). On the saver
+and the automatic cool mode (where a phone that runs hot or low ends up) the table costs what it did. In full life, on this throttled
+desktop browser that lays down every picture in software, the moving flame (two scaled copies a frame) and its small life cost about
+three frames a second of the 27; the runs swing by about five either way. Before it was cut (only each flame row's painted part
+copied, the soft lights from a dot made once, the flame laid down plainly, the small life resting during a pan, the still flame laid in
+the layer) the first build cost about ten (16.5 at rest).
 
 ## Art
 
