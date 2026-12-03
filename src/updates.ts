@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.684.0',
+    date: '2026-12-03',
+    title: 'Ranked pieces on the war table',
+    notes: ['Each army\'s piece on the war table now shows your progress: a copper, silver or gold base by the stars you\'ve won.', 'On the final stretch the piece burns with a ghostly flame. Win every star and it lies broken, still there to replay for materials.', 'Rank-ups play once: the new metal washes over the base, the flame ignites, or the beaten piece cracks and falls.'],
+  },
+  {
     version: '0.683.0',
     date: '2026-12-03',
     title: 'Vaelkhar\'s black fire',
