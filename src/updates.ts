@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.704.0',
+    date: '2026-12-04',
+    title: 'A rustic quest board',
+    notes: ['The quest board is painted: a weathered wooden board, worn parchment papers, iron nails, wax seals that crack as you read and a red Complete stamp.', 'A claimed paper is torn down, leaving a scrap under its nail.'],
+  },
+  {
     version: '0.703.0',
     date: '2026-12-04',
     title: 'Blinded foes, painted',
