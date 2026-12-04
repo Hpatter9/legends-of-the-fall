@@ -3,20 +3,35 @@
 
 import { paperKind, paperTilt, idHash, type PaperKind, type PlaceState } from './sim/questBoard';
 import type { QuestDef } from './sim/questData';
+import { QB_ART } from './questBoardArtData';
 import { BOARD_SLOTS, countOf, daysLeft, isDone, needOf, objectivesOf, progressOf, type QuestActive } from './sim/quests';
 
-/** Each kind's size in its place on the board, as a share of the place's width and its height (a card is small, a wanted poster tall,
- *  a scroll wide and short), and its shape when read (width over height). */
-export const PAPER_SHAPE: Record<PaperKind, { w: number; h: number; read: number }> = {
-  parchment: { w: 0.84, h: 0.86, read: 0.74 },
-  notice: { w: 0.82, h: 0.8, read: 0.78 },
-  letter: { w: 0.88, h: 0.7, read: 0.82 },
-  wanted: { w: 0.74, h: 0.94, read: 0.68 },
-  scroll: { w: 0.94, h: 0.74, read: 0.8 },
-  card: { w: 0.7, h: 0.62, read: 0.86 },
-};
+/** A paper's state on the board as its painting: sealed until read, open once taken up (the owner's paintings, `QB_ART`). */
+export type PaperArt = 'open' | 'sealed';
+export const artState = (state: PlaceState): PaperArt => (state === 'unread' ? 'sealed' : 'open');
 
-/** A paper's place on the board, in px of the board: its middle, its size, its tilt (degrees) and where its pin sits (px across its top). */
+/** Each kind's shape (its painting's width over height; the open and sealed share a canvas) and its size in a place on the board as a share
+ *  of the room (a slip a little smaller than the rest). */
+export const PAPER_SHAPE: Record<PaperKind, { aspect: number; size: number }> = Object.fromEntries(
+  (Object.keys(QB_ART.papers) as PaperKind[]).map((k) => [k, { aspect: QB_ART.papers[k].open.w / QB_ART.papers[k].open.h, size: k === 'card' ? 0.86 : 1 }]),
+) as Record<PaperKind, { aspect: number; size: number }>;
+
+/** Where a paper's nail goes (its painted hole, its painted pin, or the scroll's rod), as shares of its picture. */
+export const nailOf = (kind: PaperKind, art: PaperArt): readonly number[] => QB_ART.papers[kind][art].nail;
+/** Whether a kind's picture carries its own pin (no nail is drawn: its flag hangs from the painted pin). */
+export const paintedPin = (kind: PaperKind): boolean => QB_ART.papers[kind]['painted pin'];
+/** A paper's room for its words [left, top, right, bottom], as shares of its picture. */
+export const wordsBox = (kind: PaperKind, art: PaperArt): readonly number[] => QB_ART.papers[kind].text[art];
+/** Where an open letter's or scroll's seal mark is (the broken seal lies on it), as shares of its picture. */
+export const markOf = (kind: PaperKind): readonly number[] | undefined => (QB_ART.papers[kind] as { mark?: readonly number[] }).mark;
+/** The scrap a paper of a kind leaves under its nail when torn down: its cell in the scraps strip (parchment, notice, wanted, letter). */
+export function scrapCell(kind: PaperKind): number {
+  const order: readonly string[] = QB_ART.scraps.order;
+  const i = order.indexOf(kind === 'card' ? 'parchment' : kind === 'scroll' ? 'letter' : kind);
+  return Math.max(0, i);
+}
+
+/** A paper's place on the board, in px of the board: its middle, its size, its tilt (degrees) and where its nail sits (px across it). */
 export interface PaperBox {
   at: number;
   x: number;
@@ -32,12 +47,12 @@ export const BOARD_COLS = 2;
 export const BOARD_ROWS = Math.ceil(BOARD_SLOTS / BOARD_COLS);
 
 /**
- * Where the six places are on a board `w` x `h` px (inside its frame): a grid of two across and three down with a margin, each paper of
- * its kind's size in its place, nudged a little off the grid (the same way each visit, by its quest) and tilted. An empty place (no id) is
- * a parchment's size, upright: its pin and scrap are drawn there.
+ * Where the six places are on a board's plank panel `w` x `h` px: a grid of two across and three down with a small margin, each paper at
+ * its painting's shape as big as its place allows, nudged a little off the grid (the same way each visit, by its quest) and tilted. An
+ * empty place (no id) is a parchment's size, upright: its nail and scrap are drawn there.
  */
 export function layBoard(w: number, h: number, papers: readonly ({ id: string; q: QuestDef } | undefined)[]): PaperBox[] {
-  const pad = Math.max(10, Math.round(Math.min(w, h) * 0.04));
+  const pad = Math.max(4, Math.round(Math.min(w, h) * 0.015));
   const cw = (w - pad * 2) / BOARD_COLS;
   const ch = (h - pad * 2) / BOARD_ROWS;
   const out: PaperBox[] = [];
@@ -47,21 +62,22 @@ export function layBoard(w: number, h: number, papers: readonly ({ id: string; q
     const p = papers[at];
     const kind: PaperKind = p ? paperKind(p.q) : 'parchment';
     const shape = PAPER_SHAPE[kind];
-    // (the paper as big as its kind allows in its place, keeping the place's room for its pin above it)
-    const pw = Math.round(cw * shape.w);
-    const ph = Math.round(Math.min(ch * shape.h, ch - 8));
+    // (the paper at its painting's shape, as big as its place allows; its painting's own margins keep the papers apart)
+    const room = { w: cw * 1.02 * shape.size, h: ch * 1.02 * shape.size };
+    const pw = Math.round(Math.min(room.w, room.h * shape.aspect));
+    const ph = Math.round(pw / shape.aspect);
     const hsh = p ? idHash(p.id) : 0;
     const jx = p ? ((hsh % 9) - 4) * (cw * 0.012) : 0;
     const jy = p ? (((hsh >>> 5) % 9) - 4) * (ch * 0.012) : 0;
     const tilt = p ? paperTilt(p.id) : { deg: 0, pin: 0.5 };
-    out.push({ at, x: Math.round(pad + cw * (col + 0.5) + jx), y: Math.round(pad + ch * (row + 0.5) + jy + 3), w: pw, h: ph, deg: tilt.deg, pin: Math.round(pw * tilt.pin) });
+    out.push({ at, x: Math.round(pad + cw * (col + 0.5) + jx), y: Math.round(pad + ch * (row + 0.5) + jy), w: pw, h: ph, deg: tilt.deg, pin: Math.round(pw * nailOf(kind, 'open')[0]) });
   }
   return out;
 }
 
 /** How big a read paper is in a body `w` x `h` px: as large as fits, by its kind's shape. */
 export function readSize(kind: PaperKind, w: number, h: number): { w: number; h: number } {
-  const ratio = PAPER_SHAPE[kind].read;
+  const ratio = PAPER_SHAPE[kind].aspect;
   const maxW = Math.min(w * 0.96, 440);
   const maxH = h * 0.97;
   const pw = Math.min(maxW, maxH * ratio);

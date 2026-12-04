@@ -13,11 +13,12 @@
 // drawn in CSS (`questBoard.css`) until their painted art lands (`docs/notes/quest-board-art-prompts.md`).
 
 import { menuFoot, ornateMenu, type OrnateMenu } from './ornateMenu';
-import { boardPlaces, claimPaper, openBoard, paperKind, questAt, readPaper, type BoardPlace } from './sim/questBoard';
+import { boardPlaces, claimPaper, openBoard, paperKind, questAt, readPaper, type BoardPlace, type PaperKind } from './sim/questBoard';
 import { trackedQuest, trackQuest } from './sim/quests';
 import { rewardOf } from './sim/questPay';
 import { giverKeyOf, giverName, giverWords, rewardText } from './questCard';
-import { layBoard, paperText, readSize, stampsToLand, type PaperBox, type PaperText } from './questBoardRules';
+import { artState, layBoard, markOf, nailOf, paintedPin, paperText, readSize, scrapCell, stampsToLand, wordsBox, type PaperArt, type PaperBox, type PaperText } from './questBoardRules';
+import { QB_ART } from './questBoardArtData';
 import { ruleLines, questPlace, type Destination } from './sim/questGoto';
 import { battleOfQuest, canFightBattle } from './sim/questRun';
 import { openQuestComplete } from './questComplete';
@@ -110,36 +111,78 @@ function paperOnBoard(t: PaperText, box: PaperBox, landing: boolean): HTMLButton
   const p = el('button', `qbPaper k-${t.kind} s-${t.state}`);
   p.type = 'button';
   place(p, box);
+  // (the owner's painting of the paper: sealed until it is read, open once it is taken up)
+  const art = artState(t.state);
+  p.append(artImg(t.kind, art));
   const face = el('span', 'qbFace');
+  inset(face, wordsBox(t.kind, art));
   if (t.kind === 'wanted' && !/^wanted/i.test(t.title)) face.append(el('span', 'qbWanted', 'Wanted'));
   face.append(el('b', 'qbTitle', t.title), el('small', 'qbGiver', t.giver));
   if (t.state === 'going') face.append(inkLine(t));
-  p.append(face, pin(box));
+  p.append(face);
+  const [nx, ny] = nailOf(t.kind, art);
+  if (!paintedPin(t.kind)) p.append(nailAt(nx, ny));
   if (t.state === 'unread') {
-    // (each kind closed its own way: a letter sealed, a scroll tied and sealed, a card folded, the rest with a corner folded over)
-    if (t.kind === 'letter') p.append(el('i', 'qbWax'));
-    else if (t.kind === 'scroll') p.append(el('i', 'qbRibbon'), el('i', 'qbWax'));
-    else if (t.kind === 'card') p.append(el('i', 'qbCrease'));
-    else p.append(el('i', 'qbFold'));
     p.append(el('i', 'qbNewTag', '! New'));
     p.setAttribute('aria-label', `${t.title}, from ${t.giver}: sealed, not yet read. Open it to take it up`);
   } else {
-    // (taken up: a sealed kind's seal broken, and a small flag on its nail)
-    if (t.kind === 'letter' || t.kind === 'scroll') p.append(el('i', 'qbWax broken'));
-    p.querySelector('.qbPin')?.append(el('i', 'qbFlag'));
+    // (taken up: a sealed kind's seal broken on its mark, and a small flag on its nail)
+    const mark = markOf(t.kind);
+    if (mark) p.append(sealAt(mark[0], mark[1], 2));
+    p.append(flagAt(nx, ny));
   }
   if (t.state === 'complete') {
-    p.append(el('i', `qbStamp${landing ? ' landing' : ''}`, 'Complete'));
+    p.append(stamp(landing));
     p.setAttribute('aria-label', `${t.title}: complete. Open it to claim the reward`);
-  } else p.setAttribute('aria-label', `${t.title}, from ${t.giver}: taken up, ${t.progress}. Read it`);
+  } else if (t.state === 'going') p.setAttribute('aria-label', `${t.title}, from ${t.giver}: taken up, ${t.progress}. Read it`);
   return p;
 }
 
-/** A pin, at its place across a paper's top. */
-function pin(box: PaperBox): HTMLElement {
-  const i = el('i', 'qbPin');
-  i.style.left = `${box.pin}px`;
+/** A paper's painting, sealed or open. */
+function artImg(kind: PaperKind, art: PaperArt, cls = ''): HTMLImageElement {
+  const img = el('img', `qbArt ${cls}`.trim());
+  img.src = QB_ART.papers[kind][art].file;
+  img.alt = '';
+  img.draggable = false;
+  return img;
+}
+
+/** Set an element's edges inside its paper, as shares [left, top, right, bottom]. */
+function inset(e: HTMLElement, b: readonly number[]): void {
+  e.style.left = `${b[0] * 100}%`;
+  e.style.top = `${b[1] * 100}%`;
+  e.style.right = `${b[2] * 100}%`;
+  e.style.bottom = `${b[3] * 100}%`;
+}
+
+/** A small painted piece (the nail, its flag) at a point of its paper (shares of it). */
+function pieceAt(cls: string, file: string, x: number, y: number): HTMLElement {
+  const i = el('img', cls);
+  i.src = file;
+  i.alt = '';
+  i.draggable = false;
+  i.style.left = `${x * 100}%`;
+  i.style.top = `${y * 100}%`;
   return i;
+}
+/** The iron nail, driven in at a point of its paper. */
+const nailAt = (x: number, y: number): HTMLElement => pieceAt('qbNail', QB_ART.nail.file, x, y);
+/** The nail's cloth flag, marking a paper taken up. */
+const flagAt = (x: number, y: number): HTMLElement => pieceAt('qbFlag', QB_ART.flag.file, x, y);
+
+/** The wax seal at a point of its paper: whole (0), cracked (1) or broken (2), a cell of the painted strip. */
+function sealAt(x: number, y: number, cell: 0 | 1 | 2, cls = ''): HTMLElement {
+  const i = el('i', `qbSeal c${cell} ${cls}`.trim());
+  i.style.left = `${x * 100}%`;
+  i.style.top = `${y * 100}%`;
+  return i;
+}
+
+/** The stamp: the painted frame, the word written in it in the game's own letters. */
+function stamp(landing = false): HTMLElement {
+  const s = el('i', `qbStamp${landing ? ' landing' : ''}`);
+  s.append(el('b', '', 'Complete'));
+  return s;
 }
 
 /** Lay an element at a place's box (its middle, size and tilt). */
@@ -151,15 +194,13 @@ function place(e: HTMLElement, box: PaperBox): void {
   e.style.setProperty('--tilt', `${box.deg}deg`);
 }
 
-/** An empty place: a paper torn down this visit leaves its pin and a scrap; an empty place with nothing waiting shows the pin's hole. */
-function emptyPlace(box: PaperBox, torn: boolean): HTMLElement {
+/** An empty place: a paper torn down this visit leaves its nail and a scrap of itself (`torn`, its kind); a place with nothing waiting
+ *  shows nothing. */
+function emptyPlace(box: PaperBox, torn: PaperKind | undefined): HTMLElement {
   const e = el('div', `qbEmpty${torn ? ' torn' : ''}`);
   place(e, box);
   e.style.setProperty('--tilt', '0deg');
-  if (torn) e.append(el('i', 'qbScrap'));
-  const p = pin(box);
-  p.style.left = '50%';
-  e.append(p);
+  if (torn) e.append(el('i', `qbScrap s${scrapCell(torn)}`), nailAt(0.5, 0.06));
   e.setAttribute('aria-hidden', 'true');
   return e;
 }
@@ -180,7 +221,8 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
   // (the board opened: the pool's papers pinned into every empty place, before anything is drawn)
   const filled = openBoard(m, date);
   if (filled.length) hooks.changed();
-  const torn = new Set<number>();
+  /** The places torn down this visit, and the kind of paper each was (its scrap is left under the nail). */
+  const torn = new Map<number, PaperKind>();
   let reading: number | null = null;
   let tearing: number | null = null;
   const menu = ornateMenu({
@@ -202,9 +244,13 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
   // notices still nailed on; the papers are laid on the planks, `cork`)
   const board = el('div', 'qbBoard');
   const cork = el('div', 'qbCork');
-  const scraps = el('div', 'qbOld');
-  for (let i = 0; i < 5; i++) scraps.append(el('i'));
-  board.append(el('i', 'qbRoof'), el('i', 'qbBeam'), el('i', 'qbPost l'), el('i', 'qbPost r'), cork, scraps);
+  // (the papers hang on the painted plank panel, between the posts and under the carved beam)
+  const [pl, pt, pr, pb] = QB_ART.board.panel;
+  cork.style.left = `${pl * 100}%`;
+  cork.style.top = `${pt * 100}%`;
+  cork.style.right = `${(1 - pr) * 100}%`;
+  cork.style.bottom = `${(1 - pb) * 100}%`;
+  board.append(cork);
   const reader = el('div', 'qbRead');
   reader.hidden = true;
   body.append(board, reader);
@@ -252,7 +298,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     places.forEach((p: BoardPlace) => {
       const box = boxes[p.at];
       if (p.state === 'empty' || p.at === tearing) {
-        if (p.at !== tearing) cork.append(emptyPlace(box, torn.has(p.at)));
+        if (p.at !== tearing) cork.append(emptyPlace(box, torn.get(p.at)));
         return;
       }
       const t = textOf(m, p.at, date)!;
@@ -297,7 +343,11 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     sheet.style.width = `${size.w}px`;
     sheet.style.height = `${size.h}px`;
     sheet.setAttribute('aria-label', `${t.title}, from ${t.giver}`);
+    // (the paper's painting, open; as it is first taken up, the sealed painting over it unfolds away)
+    sheet.append(artImg(t.kind, 'open'));
+    if (takingUp) sheet.append(artImg(t.kind, 'sealed', 'was'));
     const words = el('div', 'qbWords');
+    inset(words, wordsBox(t.kind, 'open'));
     if (takingUp) {
       const taken = iconEl('p', 'qbTaken', '✓ Quest taken up: it counts from now');
       taken.setAttribute('role', 'status');
@@ -331,10 +381,13 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
       words.append(tb);
     }
     sheet.append(words);
-    // (its seal: cracking open as it is taken up, else broken)
-    if (t.kind === 'letter' || t.kind === 'scroll') sheet.append(el('i', `qbWax ${takingUp ? 'cracking' : 'broken'}`));
+    // (its seal: broken on its mark; as it is first taken up, the whole seal on the sealed painting cracks, breaks and goes with it)
+    const mark = markOf(t.kind);
+    if (mark) sheet.append(sealAt(mark[0], mark[1], 2));
+    const whole = (QB_ART.papers[t.kind] as { sealedSeal?: readonly number[] }).sealedSeal;
+    if (takingUp && whole) sheet.append(sealAt(whole[0], whole[1], 0, 'cracking'));
     if (takingUp) sheet.classList.add('takingUp');
-    if (t.state === 'complete') sheet.append(el('i', 'qbStamp', 'Complete'));
+    if (t.state === 'complete') sheet.append(stamp());
     reader.append(sheet);
     reader.hidden = false;
     board.classList.add('under');
@@ -375,7 +428,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     if (!claimPaper(m, qa.q.id, date)) return;
     play('coinClaim');
     hooks.changed(true);
-    torn.add(at);
+    torn.set(at, kind);
     reading = null;
     reader.hidden = true;
     reader.replaceChildren();
@@ -397,17 +450,13 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     for (const side of ['l', 'r']) {
       const half = el('span', `qbHalf ${side} k-${kind}`);
       const face = el('span', 'qbFace');
-      face.append(el('b', 'qbTitle', t.title), el('small', 'qbGiver', t.giver));
-      half.append(face);
+      inset(face, wordsBox(kind, 'open'));
+      face.append(el('b', 'qbTitle', t.title));
+      half.append(artImg(kind, 'open'), face);
       rip.append(half);
     }
-    rip.append(el('i', 'qbStamp', 'Complete'));
-    const left = el('div', 'qbEmpty torn');
-    place(left, box);
-    left.style.setProperty('--tilt', '0deg');
-    const p = pin(box);
-    p.style.left = '50%';
-    left.append(el('i', 'qbScrap'), p);
+    rip.append(stamp());
+    const left = emptyPlace(box, kind);
     cork.append(left, rip);
     setTimeout(() => play('rustle'), 220);
     setTimeout(done, 900);

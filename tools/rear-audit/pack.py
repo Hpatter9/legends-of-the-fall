@@ -72,6 +72,8 @@ SETS = {
     'banneret-awakened': 'awakened_banneret_back',
     'archer': 'hero_samurai_archer_back',
 }
+# (the tone twins a sheet may have beside it, kept as exact copies of the plain sheet)
+TONES = ('deep', 'brown', 'tan', 'olive')
 # (a set within this share of its old body height is laid as drawn)
 SCALE_SLACK = 0.04
 
@@ -184,7 +186,14 @@ def lay_set(set_name, sheet, as_drawn=False):
         laid.append(p.stem)
         if lost:
             print(f'  {set_name}/{p.stem}: {lost} px past the cel at ×{k:.3f}')
+    # (a sheet's tone twins, `<sheet>_deep.png` and the like, that are byte-for-byte copies of it (the Knight's, test/knight-sprite) are
+    #  written again with it; a twin that is truly recoloured is left alone)
+    before = path.read_bytes()
+    twins = [t for tone in TONES for t in [path.with_name(f'{sheet}_{tone}.png')] if t.exists() and t.read_bytes() == before]
     image.save(path, optimize=True)
+    for twin in twins:
+        twin.write_bytes(path.read_bytes())
+        print(f'  {twin.name}: copied from {path.name}')
     return k, len(laid)
 
 
