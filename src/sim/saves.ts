@@ -56,6 +56,7 @@ export const SAVE_OF: Readonly<Record<SaveWhat, Ability>> = {
   freeze: 'con',
   shock: 'con',
   stun: 'con',
+  blind: 'con',
   silence: 'int',
   fear: 'wis',
   charm: 'wis',

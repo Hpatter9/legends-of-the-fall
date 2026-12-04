@@ -39,7 +39,7 @@ import { MARCH } from './march';
 import { ritesFall, tickRites } from './chapelRooms';
 import { bondCover, bondFall, startBonds, tickBonds, type BondPair } from './bonds';
 import { dangerFor, dodgeStep, sigHp, tickSignatures, trySignature, type BossWarning, type SigElement, type SigState } from './bossAttacks';
-import { ailCtx, AILMENT_SWITCH, fleeTile, groundSecond, groundStep, isFeared, shatterOf, tagged, type Ailment, type AilmentKey } from './ailments';
+import { ailCtx, AILMENT_SWITCH, blindMiss, fleeTile, groundSecond, groundStep, isFeared, shatterOf, tagged, type Ailment, type AilmentKey } from './ailments';
 import { chargeOf, noteStep, preyOrder, walkOrder, moveOf } from './foeStyles';
 import { afterBlow, gangOf, kitOf, CHARGE_MAX, echoSkill, mendUnit, undying, farOf, finishOf, frenzyOf, landArea, onKill, pierceOf, preyOf, onStrike, rageOf, critOf, onDodged, sureFooted, tickStatus, tryCast, type Dot, type Kit, type KitRef, type Hot, type Trap, type Zone } from './abilities';
 import { fillMana, freshSpells, settleFalls, speedOf, type SpellId, type SpellState } from './spells';
@@ -1212,6 +1212,11 @@ function settle(b: Battle, p: Pending, out: BattleEvent[]): void {
   }
   // (the blow's d20 missed: STATS batch 4, `blow.ts`; tall grass and the dodges are Armour Class now)
   if (p.res === 'miss') return onDodged(b, by, target, !!p.turned, out);
+  // (EIDOLON-RIDERS: a blinded striker's blows miss, every other one, `blindMiss`)
+  if (blindMiss(b, by)) {
+    out.push({ kind: 'dodge', to: target.id });
+    return;
+  }
   // (only a blow that reached health counts for leech, equipment and the hero kits: SIM-001)
   const from = out.length;
   const reached = hurt(b, by, target, p.dmg, p.heavy, false, out);

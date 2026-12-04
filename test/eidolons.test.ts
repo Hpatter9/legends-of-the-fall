@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { bareBoard } from './bare';
 import { addUnit, fight, place, playOut, startBattle, stepBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
 import { CHARGE_MAX, ULT_LEVEL } from '../src/sim/abilities';
-import { armEidolon, canCallEidolon, EIDOLONS, RIDER, STRIKE, struckAs } from '../src/sim/eidolons';
+import { armEidolon, canCallEidolon, EIDOLONS, RIDER, RIDERS, STRIKE, struckAs } from '../src/sim/eidolons';
 import { EIDOLON_SHAPES } from '../src/sim/eidolonShapes';
 import { orderEidolon, replayLog } from '../src/sim/orders';
 import { addHorn, bindEidolon, blowHorn, chooseEidolon, chosenOf, HORN, HORN_FULL, hornGain, hornReady, readEidolons, standHornGain } from '../src/sim/warHorn';
@@ -157,10 +157,11 @@ test('Auto never calls it: a headless fight with its ultimates on their own, and
   for (const f of ['src/sim/autoplay.ts', 'src/sim/autoReplay.ts', 'src/sim/heroKits.ts', 'src/sim/battle.ts']) assert.ok(!readFileSync(f, 'utf8').includes('orderEidolon'), f);
 });
 
-test('the riders: fire burns and warms, ice freezes, light raises and heals, lightning charges, earth guards and stuns, dark strips and drains', (t) => {
+test('the old riders (EIDOLON-RIDERS off, for the measure): fire burns and warms, ice freezes, light raises and heals, lightning charges, earth guards and stuns, dark strips and drains', (t) => {
   // (the riders' written times: the herald, STATS batch 6, lengthens them by the heroes' best CHA; held off here, staged in `stats-rest`)
   REST.herald = false;
-  t.after(() => void (REST.herald = true));
+  RIDERS.on = false;
+  t.after(() => void ((REST.herald = true), (RIDERS.on = true)));
   // (Askel: burning ground on the foes' half, the heroes +15% attack for 10 s, then back)
   let b = arena();
   let h = spawn(b, 'knight', 3, 9);

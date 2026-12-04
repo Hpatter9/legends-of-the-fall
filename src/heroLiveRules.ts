@@ -179,7 +179,7 @@ export interface LiveEffect {
   text: string;
 }
 
-/** The eleven ailments' names and meanings, as the panel says them. */
+/** The twelve ailments' names and meanings, as the panel says them. */
 export const AILMENT_WORDS: Readonly<Record<AilmentKey, { name: string; text: string }>> = {
   burn: { name: 'Burning', text: 'Takes fire damage every half second.' },
   poison: { name: 'Poisoned', text: 'Takes damage each second, more for each stack, and is healed less.' },
@@ -192,6 +192,7 @@ export const AILMENT_WORDS: Readonly<Record<AilmentKey, { name: string; text: st
   curse: { name: 'Cursed', text: 'Takes damage over time, and healing on it turns partly to harm.' },
   silence: { name: 'Silenced', text: 'Cannot cast its skills.' },
   fear: { name: 'Feared', text: 'Runs from its foes instead of fighting.' },
+  blind: { name: 'Blinded', text: 'Dazzled: every other blow it throws misses.' },
 };
 
 /** Every buff and ailment on the hero at the battle's time, the ailments first (the latest first), then the rest, helpful before harmful. */

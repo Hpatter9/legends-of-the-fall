@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bareBoard } from './bare';
 import { addUnit, startBattle, stepBattle, type Battle } from '../src/sim/battle';
-import { armEidolon, RIDER } from '../src/sim/eidolons';
+import { armEidolon } from '../src/sim/eidolons';
 import { orderEidolon } from '../src/sim/orders';
 import { readEidolons } from '../src/sim/warHorn';
 import { startedMeta, type Meta } from '../src/sim/meta';
@@ -13,7 +13,7 @@ import { settleRun } from '../src/sim/modes';
 import { recordOf } from '../src/sim/armies';
 import { chainById } from '../src/sim/eidolonChainData';
 import { beginChain, bindChain, readyToBind } from '../src/sim/eidolonChains';
-import { DRAIN_GIFT, drainBonus, heartHeld, heartReturned, noteHeart, noteSavedHeart, returnHeart, withHeart } from '../src/sim/vaelkharHeart';
+import { HEART_GIFT, heartGift, heartHeld, heartReturned, noteHeart, noteSavedHeart, returnHeart, withHeart } from '../src/sim/vaelkharHeart';
 import { FIXED_PACKS } from '../src/sim/starter';
 import { bindEidolon } from '../src/sim/warHorn';
 
@@ -64,42 +64,38 @@ test("binding Vaelkhar with the Heart held returns it: the gift is the horn's, o
   assert.equal(beats.at(-1)!.beat, 'bound');
   assert.ok(beats.every((b, i) => i === 0 || b.at >= beats[i - 1].at), 'beats in order');
   assert.ok(beats.some((b) => b.who === 'eidolon' && /heart/.test(b.text ?? '')));
-  assert.equal(drainBonus(m), 0, 'before the binding');
+  assert.equal(heartGift(m), 0, 'before the binding');
   assert.ok(bindChain(m, 'vaelkhar'));
   assert.ok(heartReturned(m) && !heartHeld(m));
-  assert.equal(drainBonus(m), DRAIN_GIFT);
+  assert.equal(heartGift(m), HEART_GIFT);
   assert.equal(returnHeart(m), false, 'once');
   assert.equal(noteHeart(m, ['dragonHeart']), false, 'a return is never undone');
   // (no Heart: bound as before, no gift)
   const plain = ready();
   assert.ok(bindChain(plain, 'vaelkhar'));
-  assert.equal(drainBonus(plain), 0);
+  assert.equal(heartGift(plain), 0);
   assert.equal(plain.eidolons!.heart, undefined);
 });
 
-test('the gift in a fight: his drain heals a share more once the Heart is returned', () => {
-  const heal = (bonus: number): number => {
+test('the gift in a fight: his strike falls a tenth harder once the Heart is returned (EIDOLON-RIDERS: he drains no more)', () => {
+  const took = (gift: number): number => {
     const b: Battle = startBattle(3);
     bareBoard(b);
     b.units = [];
     b.phase = 'fight';
     b.kits = {};
-    const h = addUnit(b, 'knight', 3, 9);
-    addUnit(b, 'orcWarlord', 4, 1, { hp: 30 });
-    assert.ok(armEidolon(b, 'vaelkhar', { drainBonus: bonus }));
+    addUnit(b, 'knight', 3, 9);
+    const boss = addUnit(b, 'orcWarlord', 4, 1);
+    assert.ok(armEidolon(b, 'vaelkhar', { gift }));
     assert.ok(orderEidolon(b, 'vaelkhar'));
+    // (EIDOLON-EPIC 3: his strike is two hits, the drag and the spit on the tick after)
     stepBattle(b);
-    // (EIDOLON-EPIC 3: his strike is two hits, the drag and the spit on the tick after; the drain comes after the last)
     stepBattle(b);
-    h.hp = 10;
-    h.dealt = (h.dealt ?? 0) + 400;
-    stepBattle(b);
-    return h.hp - 10;
+    return (boss.maxHp - boss.hp) / boss.maxHp;
   };
-  const base = heal(0);
-  const gift = heal(DRAIN_GIFT);
-  assert.equal(base, Math.round(400 * RIDER.DRAIN));
-  assert.equal(gift, Math.round(400 * (RIDER.DRAIN + DRAIN_GIFT)));
+  const base = took(0);
+  const gift = took(HEART_GIFT);
+  assert.ok(Math.abs(gift / base - (1 + HEART_GIFT)) < 0.01, `${base} -> ${gift}`);
 });
 
 test('the save keeps the Heart (junk dropped)', () => {
