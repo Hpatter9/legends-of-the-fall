@@ -72,7 +72,7 @@ save loads and shows no bonds, and keeps its points for the bonds' return. A tes
   - `test/revenge.test.ts`: the Avenger, Vengeance and the snapshot's Avengers.
 - `test/rooms.test.ts`: a room opens at its level, the Sparring Yard only while the bonds are on.
 - `npm test -- no-bonds bonds rooms legacy revenge depth nemesis council duel scene hero-sheet home deploy armies hero-balance joint-rebalance
-  ailments-identical autoplay run daily trial quest`: see the director's message for the counts.
+  ailments-identical autoplay run daily trial quest`: 520 pass, none failing. `npm run typecheck` and `npm run web` are clean.
 
 ## Shots
 
