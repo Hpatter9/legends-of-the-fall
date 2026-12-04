@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.713.0',
+    date: '2026-12-04',
+    title: 'Smoother march; Auto casts spells',
+    notes: ['The stutter as the party reaches its spot after the march, and as the king\'s camera eases in, is smoothed away.', 'Auto-fight now casts the king\'s spells and the Decree by itself, at a good player\'s pace. Fights played by hand stay hand-cast.'],
+  },
+  {
     version: '0.712.0',
     date: '2026-12-04',
     title: 'Calmer idles, Developer page, no bonds',
