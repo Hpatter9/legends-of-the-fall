@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.699.0',
+    date: '2026-12-03',
+    title: 'Falls that pour down the cliffs',
+    notes: ['Where a river runs off the battlefield\'s edge, its water or lava now pours far down the painted cliff and fades into the depths, with spray or sparks.'],
+  },
+  {
     version: '0.698.0',
     date: '2026-12-03',
     title: 'The Hero Field spans, and the Hall moves',

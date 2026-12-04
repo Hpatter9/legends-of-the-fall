@@ -3,7 +3,7 @@
 // edge or gap of it showing) and that the page threw nothing.
 //
 //   npm run web && node tools/battle-vista/shots.mjs [--lands forest,graveyard] [--sizes 393x852] [--out docs/samples/battle-vista]
-//     [--only deploy,fight,out,in] [--reduced] [--sheet]      (--sheet: one contact sheet a size, the lands in rows)
+//     [--only deploy,fight,out,in] [--reduced] [--army orcs]      (--sheet: one contact sheet a size, the lands in rows)
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -17,6 +17,8 @@ const ONLY = opt('--only', 'deploy,fight,out,in').split(',');
 const OUT = opt('--out', 'docs/samples/battle-vista');
 const REDUCED = args.includes('--reduced');
 const DPR = Number(opt('--dpr', 1));
+// (the army whose road is fought: its theme makes the river water or lava, `scenario.ts`; the infernal army's runs lava)
+const ARMY = opt('--army', 'orcs');
 const PORT = Number(process.env.PORT ?? 9195);
 const root = process.env.ROOT ?? 'out/web';
 mkdirSync(OUT, { recursive: true });
@@ -77,14 +79,14 @@ for (const [w, h] of SIZES) {
   const gotIt = async () => { for (let i = 0; i < 10; i++) { const had = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(Got it.*|Skip tutorial|Skip)$/.test(x.textContent ?? '') && x.offsetParent); b?.click(); return !!b; }); if (!had) break; await page.waitForTimeout(400); } };
   for (const land of LANDS) {
     const tag = `${land}-${w}x${h}${REDUCED ? '-reduced' : ''}`;
-    await page.evaluate(([party, land]) => {
+    await page.evaluate(([party, land, army]) => {
       const g = window.__game;
       const r = JSON.parse(JSON.stringify(g.run));
-      Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'orcs' }, area: land, stage: 3, over: false, cleared: false, gold: 0, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
+      Object.assign(r, { seed: 4242, mode: { kind: 'army', army }, area: land, stage: 3, over: false, cleared: false, gold: 0, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
       g.home.go(() => {});
       g.startRun(r);
       g.autoArrange(true);
-    }, [PARTY, land]);
+    }, [PARTY, land, ARMY]);
     await page.waitForTimeout(1600);
     for (let k = 0; k < 6; k++) {
       await gotIt();
