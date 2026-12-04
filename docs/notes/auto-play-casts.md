@@ -28,20 +28,20 @@ KING-FIRST 6 ([king-first-6.md](king-first-6.md)) made the king's spells hand-ca
 No player-facing text said an auto-replay casts nothing, so no words changed. The ULT Auto card's "It never casts your king's spells"
 is about the switch in hand play, which is still true.
 
-## The king's XP (proposed, not changed)
+## The king's XP (kept as it was; the director's call)
 
 An auto-replayed wave pays the king a third of a hand-fought wave (`AUTO_SHARE` in `sim/king.ts`). It also pays no cast XP, which a
 hand-fought wave earns at 1 a cast, four at most (`CAST_XP`, `CASTS_PAID`). The comment beside `AUTO_SHARE` gives the reason as "no
 spells are cast in one", which is no longer true.
 
-**My proposal: keep the third and keep the cast XP for hand play only, and change only that comment's reason.**
+**Decided (the director agreed): the third stays and cast XP stays for hand play only; only that comment's reason changed.**
 
 - An auto-replay costs the player no attention, and its casts are the game's, not the player's. Paying cast XP for them would reward
   the choice the KING-FIRST design kept for the hand: casting well is how a player levels the king.
 - Auto-play is already held to ten tickets a day. Wave pay unchanged keeps the king's level pace measured in `king-first-2` as it is.
 
 The alternative is to pay the cast XP in an auto-replay too, up to +4 a wave. At Normal that more than doubles an auto wave's pay
-(1.3 to 5.3 against a hand wave's 8), which would make Auto the better way to level the king. Nothing in `waveXp` has been changed.
+(1.3 to 5.3 against a hand wave's 8), which would make Auto the better way to level the king. Nothing in `waveXp` changed but the comment.
 
 ## Checks
 
