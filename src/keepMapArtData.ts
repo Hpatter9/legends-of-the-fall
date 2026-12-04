@@ -210,8 +210,8 @@ export const KEEP_ART: Readonly<Record<string, readonly [number, number, number,
   'tower': [480.0, 708.67, 100.67, 148.67],
   'town-dusk': [0.0, 0.0, 1024.0, 1536.0],
   'town': [0.0, 0.0, 1024.0, 1536.0],
-  'heroes-hall-dusk': [462.67, 734.67, 121.33, 104.0],
-  'heroes-hall': [462.67, 734.67, 121.33, 104.0],
+  'heroes-hall-dusk': [462.67, 734.67, 121.33, 104.67],
+  'heroes-hall': [462.67, 735.33, 121.33, 104.0],
 };
 /** Where the life is on each picture (world px, as rendered): flags in the wind, chimney smoke, fires, the mill's wheel. */
 export type KeepFx = readonly [kind: 'flag' | 'smoke' | 'fire' | 'wheel', u: number, v: number];

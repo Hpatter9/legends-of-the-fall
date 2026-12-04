@@ -1481,7 +1481,7 @@ def g_hall(L, top=4):
 def g_heroes():
     """HERO-FIELD 2: the Hall of Heroes, the one building every castle has standing from the first day (never built, never upgraded), on
     its own ground east of the keep. A gothic hall of pale stone under slate, a marble porch with a gilt door and a rose window under a
-    gilt crest, two corner towers with spires and pennants, tall tracery between the banners of the roster, braziers either side of the
+    gilt crest, two corner towers (a string course, arrow slits) with spires and pennants, tall tracery between the banners of the roster, braziers either side of the
     door, and four bronze heroes on plinths along a flagged forecourt."""
     w, d, h, y0 = 8.0, 4.2, 4.2, 1.6
     fy = y0 - d / 2
@@ -1509,6 +1509,11 @@ def g_heroes():
         # (the corner towers, a pennant on each)
         tx = sx * (w / 2 + 0.2)
         cyl(tx, fy + 0.5, 0, 1.0, h + 2.2, M['stone2'])
+        # (CASTLE-DETAIL's tower detail: a string course and arrow slits)
+        cyl(tx, fy + 0.5, 3.0, 1.05, 0.18, M['stone'], n=20)
+        for k in range(5):
+            a = -math.pi / 2 + (k - 2) * 0.55
+            box(tx + math.cos(a) * 1.0, fy + 0.5 + math.sin(a) * 1.0, 1.4 + (k % 2) * 2.6, 0.1, 0.16, 0.8, M['slit'], rot=a, bevel=0)
         crenels(tx, fy + 0.5, h + 2.2, 1.9, 1.9, M['stone2'], step=0.8)
         spire(tx, fy + 0.5, h + 2.2, 1.15, 2.6, gilt=True)
         pennant(tx, fy + 0.5, h + 5.1)
