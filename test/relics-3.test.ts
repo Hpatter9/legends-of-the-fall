@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { afterBlow } from '../src/sim/abilities';
 import { addUnit, fight, hurt, stepBattle, type Battle, type BattleEvent, type Stage } from '../src/sim/battle';
-import { armEidolon, RIDER } from '../src/sim/eidolons';
+import { armEidolon, EFFECT } from '../src/sim/eidolons';
 import { orderEidolon } from '../src/sim/orders';
 import { convertRelics, fightRelics, GREAT_RELIC_IDS, RELIC_BOOK, RELIC_IDS, RELIC_NOTE, relicEffects, RELICS, pickRelic } from '../src/sim/relics';
 import { relicBlow, relicStart, relicCharge, relicDodge, relicEcho, relicFoeSlow, relicSkill, relicStruck, relicTaken } from '../src/sim/relicFight';
@@ -91,10 +91,10 @@ test("the bound echo: the Eidolon's rider lasts half as long again, for the boun
     const ev: BattleEvent[] = stepBattle(b);
     return ev.filter((e) => e.kind === 'zone').map((e) => (e as { ms: number }).ms)[0];
   };
-  assert.equal(burn([]), RIDER.BURN_MS);
-  assert.equal(burn(SETS.askel.relics), RIDER.BURN_MS * 1.5);
-  assert.equal(burn(SETS.nivra.relics), RIDER.BURN_MS, "another Eidolon's reliquary");
-  assert.equal(burn(SETS.askel.relics.slice(0, 2)), RIDER.BURN_MS, 'two are not the echo');
+  assert.equal(burn([]), EFFECT.BURN_MS);
+  assert.equal(burn(SETS.askel.relics), EFFECT.BURN_MS * 1.5);
+  assert.equal(burn(SETS.nivra.relics), EFFECT.BURN_MS, "another Eidolon's reliquary");
+  assert.equal(burn(SETS.askel.relics.slice(0, 2)), EFFECT.BURN_MS, 'two are not the echo');
 });
 
 test('Cinder Collar: +14% attack, heroes heal 20% less', () => {

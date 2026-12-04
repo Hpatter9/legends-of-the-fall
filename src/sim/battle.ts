@@ -39,7 +39,7 @@ import { MARCH } from './march';
 import { ritesFall, tickRites } from './chapelRooms';
 import { bondCover, bondFall, startBonds, tickBonds, type BondPair } from './bonds';
 import { dangerFor, dodgeStep, sigHp, tickSignatures, trySignature, type BossWarning, type SigElement, type SigState } from './bossAttacks';
-import { ailCtx, AILMENT_SWITCH, fleeTile, groundSecond, groundStep, isFeared, shatterOf, tagged, type Ailment, type AilmentKey } from './ailments';
+import { ailCtx, AILMENT_SWITCH, blindMiss, fleeTile, groundSecond, groundStep, isFeared, shatterOf, tagged, type Ailment, type AilmentKey } from './ailments';
 import { chargeOf, noteStep, preyOrder, walkOrder, moveOf } from './foeStyles';
 import { afterBlow, gangOf, kitOf, CHARGE_MAX, echoSkill, mendUnit, undying, farOf, finishOf, frenzyOf, landArea, onKill, pierceOf, preyOf, onStrike, rageOf, critOf, onDodged, sureFooted, tickStatus, tryCast, type Dot, type Kit, type KitRef, type Hot, type Trap, type Zone } from './abilities';
 import { fillMana, freshSpells, settleFalls, speedOf, type SpellId, type SpellState } from './spells';
@@ -1247,6 +1247,11 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   if (to.safeUntil !== undefined && to.safeUntil > b.t) return false;
   // (a burrower underground is struck by nothing but its own ailments, RPG-SPELLS)
   if (to.under && src !== 'dot') return false;
+  // (EIDOLON-RIDERS: a blinded fighter's blows and skills miss the other side, `blindMiss`; its burns and poisons still bite)
+  if (src !== 'dot' && by !== to && by.side !== to.side && by.ail && blindMiss(b, by)) {
+    out.push({ kind: 'dodge', to: to.id });
+    return false;
+  }
   // (TRAIT-PERKS: a death poem or Death's Door holds every blow off; Sleight turns the first; a knight steps in front)
   if (b.perk && perkGuard(b, by, to, dmg, src, splash, out)) return false;
   const left = onStrike(b, by, to, dmg, src, splash, out);
