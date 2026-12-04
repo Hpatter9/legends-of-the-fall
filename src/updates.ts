@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.709.0',
+    date: '2026-12-04',
+    title: 'Tap a hero to see it',
+    notes: ['While placing heroes, tap one on the board or bench to see its stats, its moves (locked ones with the level they open at), its traits and its runes.', 'Tapping a placed hero again now closes its card; drag it to the bench to send it back.'],
+  },
+  {
     version: '0.708.0',
     date: '2026-12-04',
     title: 'Painted bosses step in',
