@@ -1749,6 +1749,8 @@ class Game {
     // (QUEST-BATTLES: a quest battle begins only with its required cast on the board, and its rule kept)
     if (this.questBlock()) return void this.refresh();
     diagMark('a fight begun');
+    // (RUNE-FLOAT-END: a drop still hanging as a fight begins was never called up to the row: it goes)
+    this.runeFloat.dropAll();
     // (the party's tactic picked for this mode or army, Advance together when none: docs/notes/tactics.md)
     setTactic(this.b, pickedTactic(this.meta.tactics, this.run.mode));
     // (FORMATIONS-FIT: the shape picked is read first, so heroes set out in it stand in it)
@@ -4057,6 +4059,8 @@ class Game {
   }
 
   private startRun(run: Run): void {
+    // (RUNE-FLOAT-END: nothing of the last run's drops is carried into a new one)
+    this.runeFloat?.dropAll(true);
     // (POPUP-GUARD: a new run's notices start empty; its recap lists what its toasts said)
     if (this.noticeRun !== run.seed || !run.recap?.fights) clearNotices();
     this.noticeRun = run.seed;
@@ -4441,6 +4445,8 @@ class Game {
   /** The full recap of the run that has ended, then the way on (the home screen, or the armies). */
   private showRunRecap(): void {
     const run = this.run;
+    // (RUNE-FLOAT-END: the run's end card: no drop or held rune outlives the run)
+    this.runeFloat.dropAll(true);
     const army = armyOfRun(run);
     const won = !!run.cleared;
     const daily = run.mode?.kind === 'daily' ? run.mode.date : 0;
@@ -4475,6 +4481,7 @@ class Game {
   /** A run has ended: back to the main screen, showing what it earned. */
   private goHome(): void {
     clearRises();
+    this.runeFloat.dropAll(true);
     this.riseToken++;
     const r = this.run;
     const army = armyOfRun(r);
@@ -5304,8 +5311,11 @@ class Game {
   private popRunes(before: ReadonlySet<number>): void {
     const runes = this.run.runes;
     if (!runes || this.auto) return;
-    // (RUNE-FLOOR: each rune the wave dropped, one a full bag broke too)
-    const got = dropsShown(this.run.dropped, before, runes.bag);
+    // (RUNE-FLOAT-END: a run that has ended has no next deploy to call a drop up to: none pops, and any still hanging goes)
+    if (this.run.over) return this.runeFloat.dropAll();
+    // (RUNE-FLOOR: each rune the wave dropped, one a full bag broke too; RUNE-FLOAT-END: only those the settle recorded, never a rune that
+    // came into the bag some other way (taken off a hero, handed back), which would hang as a drop with nowhere to rise)
+    const got = dropsShown(this.run.dropped ?? [], before, runes.bag);
     if (!got.length) return;
     const at = this.lastFoeAt ?? { x: innerWidth / 2, y: innerHeight * 0.4 };
     // (RUNE-FLOAT 2: anchored in the world: where the foe's tile is on the screen now, until that board is taken down)

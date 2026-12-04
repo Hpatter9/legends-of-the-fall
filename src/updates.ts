@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.716.0',
+    date: '2026-12-04',
+    title: 'Runes stay off the end screen',
+    notes: ['Fixed: a dropped rune could glow over the Victory screen and menus and never leave. Runes now clear when a run ends and never draw over a menu.'],
+  },
+  {
     version: '0.715.0',
     date: '2026-12-04',
     title: 'A quicker start to each deploy',

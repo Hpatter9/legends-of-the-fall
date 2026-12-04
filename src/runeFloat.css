@@ -50,7 +50,10 @@ body[data-phase='deploy'] #runeHover { display: flex; position: absolute; left: 
 .rfRune.evolve { animation: evolve .9s ease-out; }
 
 /* the drop's show: the rune popped out of a fallen foe, glowing (runeFloat.ts `pop`) */
-.rfPop { position: fixed; left: 0; top: 0; z-index: 58; pointer-events: none; opacity: 0; filter: drop-shadow(0 0 10px var(--flame)); }
+/* (RUNE-FLOAT-END: over the board, the bars and the wave's card, under every full-screen card and sheet: the home screen (4, 6), the
+   Summoning (5), Settings (7), the run's end card and the road's cards (8), the replay's summary (9), the ornate menus (90 and up)) */
+.rfPop { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; filter: drop-shadow(0 0 10px var(--flame)); }
+.rfPop.gone { transition: opacity .3s ease-out; opacity: 0 !important; }
 .rfPop .rfGhostStones::before { left: -38px; top: -38px; width: 76px; height: 76px; }
 /* RUNE-FLOOR: a rune a full bag could not take: it falls and hangs as any drop, then breaks into its gold (the "+5" rises as it fades) */
 .rfPop .rfGold { position: absolute; left: -20px; top: -46px; width: 40px; text-align: center; font: 700 15px/1 var(--body); color: #ffd36a; text-shadow: 0 1px 2px #000, 0 0 6px #000;
