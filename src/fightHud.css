@@ -461,6 +461,33 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.armed { border-color: #ff
   .fhlBar i { transition: none; }
 }
 
+/* ---- DEPLOY-INSPECT (docs/notes/deploy-inspect.md): the same panel on the deploy screen. A tap on a hero (on the board or its bench card)
+   puts it where the traits, relics and bench were, above the buttons, at the height they had (`--inspect-h`, so the board above does not
+   move); it scrolls inside itself. No fight tally and no marks: in their place its power, its moves (a locked one dimmed, saying when it
+   opens) and its runes, each stone in its level's frame. ---- */
+#deployLive { order: 0; }
+body:not(.deployInspect) #deployLive, body[data-phase='fight'] #deployLive { display: none; }
+body.deployInspect #traits, body.deployInspect #traitLine, body.deployInspect #relics, body.deployInspect #benchWrap { display: none !important; }
+body.deployInspect #deployLive { height: var(--inspect-h, 230px); min-height: 180px; }
+.fhLive h4 { margin: 2px 0 0; font: 400 13px/15px var(--display, var(--body)); color: #f6db91; letter-spacing: 0.04em; border-bottom: 1px solid #a28a5866; }
+.fhlMoves, .fhlRunes { display: flex; flex-direction: column; gap: 2px; }
+.fhlMoves[hidden], .fhlRunes[hidden], .fhlFight[hidden], .fhlFx[hidden] { display: none; }
+.fhlMove { display: grid; grid-template-columns: 58px minmax(0, 1fr); column-gap: 6px; padding: 2px 4px; border-radius: 3px; background: rgb(0 0 0 / 0.28); }
+.fhlMove .fhlSlot { grid-row: 1 / span 2; align-self: center; color: #c9b88e; font-size: 12px; }
+.fhlMove b { font-weight: 400; color: #ffe7b0; }
+.fhlMove b em { font-style: normal; color: #9cf08a; font-size: 12px; }
+.fhlMove small { font-size: 12px; line-height: 14px; color: #e0d2ad; }
+.fhlMove.ult b { color: #ffd36a; }
+.fhlMove.trait b { color: #d6c3ff; }
+.fhlMove.locked { opacity: 0.62; }
+.fhlLock { font-style: normal; color: #ffb38a; }
+.fhlRune { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 6px; align-items: center; padding: 1px 4px; border-radius: 3px; background: rgb(0 0 0 / 0.28); }
+.fhlStone { grid-row: 1 / span 2; position: relative; width: 26px; height: 26px; }
+.fhlStone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.fhlRune b { font-weight: 400; color: #ffe7b0; }
+.fhlRune small { font-size: 12px; line-height: 14px; color: #e0d2ad; }
+.fhlStats dd.power { color: #ffd36a; }
+
 /* ---- HERO-RISE (docs/notes/hero-rise.md, `risePlates.ts`): the small plate over a hero who rose: its name and new level or stars, the
    numbers that went up in green, each skill or talent earned in gold with its icon. Rises in, stays about two seconds, fades; with reduced
    motion it only fades. Never takes a tap. ---- */
