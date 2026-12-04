@@ -22,6 +22,7 @@ import { markReady } from './sim/upgradesReady';
 import { lookSheet } from './render/awakenLook';
 import { gradeOfRank } from './render/tavernSpots';
 import { idleBox, loadAwakenedSheets, loadSomeSheets, sheetInfo } from './render/sheets';
+import { breath, idleFrameAt } from './render/calmIdleRules';
 import { canvasOf } from './render/smallRig';
 import { loadImage } from './render/loadImage';
 import { FIELD_ART } from './heroFieldArtData';
@@ -29,7 +30,7 @@ import { FrameGate } from './coolRules';
 import { saverOn } from './settings';
 import { menuFoot, menuNote, ornateMenu } from './ornateMenu';
 import {
-  blobBox, boxOnScreen, seeded, chevronAt, clampCam, clumpField, paintingTiles, PLAIN_PX, plateWidth, fieldFps, fieldOrder, fieldRes, homeCam, idleFrame,
+  blobBox, boxOnScreen, seeded, chevronAt, clampCam, clumpField, paintingTiles, PLAIN_PX, plateWidth, fieldFps, fieldOrder, fieldRes, homeCam,
   onScreen, SKY_SHARE, tapBlob, tapChevron, tapHero, type Blob, type Cam, type Spot,
 } from './heroFieldRules';
 
@@ -470,10 +471,12 @@ export class HeroField {
       const dh = info.h * scale;
       // (each faces the middle of the field; placed by the transform alone, no save and restore)
       const mirror = (sp.x > this.w / 2) === info.facesRight;
-      g.setTransform(mirror ? -k : k, 0, 0, k, ox + k * sp.x, oy + k * (sp.y + sp.fig * 0.04));
+      // (CALM-IDLES: the cast's one idle tempo, a restless idle on its steady frames with a breath about its feet)
+      const br = breath(hero.sheet, t, hero.kind, this.reduced);
+      g.setTransform((mirror ? -k : k) * br.sx, 0, 0, k * br.sy, ox + k * sp.x, oy + k * (sp.y + sp.fig * 0.04));
       const idle = Math.max(0, info.rows.indexOf('idle'));
       const count = info.counts.idle ?? 1;
-      const f = idleFrame(t, count, this.heroes.indexOf(hero), this.reduced);
+      const f = idleFrameAt(hero.sheet, count, t, hero.kind, this.reduced);
       // (from its strip once cut; from the sheet itself until then)
       let strip = this.strips.get(hero.sheet);
       if (strip === undefined && made < MAKE_PER_FRAME) {

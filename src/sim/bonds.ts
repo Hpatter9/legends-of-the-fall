@@ -9,6 +9,12 @@
 import type { Battle, Unit } from './battle';
 import { ALL_HEROES } from './units';
 
+/** NO-BONDS (the owner: "remove the relations thing. it's kind of pointless for now"; docs/notes/no-bonds.md): the whole system behind one
+ *  switch, off. Off, no fight has a bond or a rivalry, no point is earned (a won wave, the Sparring Yard, Vengeance), a run takes no snapshot,
+ *  every pair reads as strangers (so no Avenger, no bonded mentor, no bond scene), and the page shows none of it. A save's bond fields are
+ *  kept as they are, read and written back untouched, so turning it on again brings them back. */
+export const BONDS = { on: false };
+
 /** The pair's key: the two kinds in alphabetical order ("knight|peasant"). */
 export const bondKey = (a: string, b: string): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
@@ -77,11 +83,12 @@ export function bondLevel(points: number, kindred: boolean): number {
   while (lv < BOND_POINTS.length && points >= BOND_POINTS[lv]) lv++;
   return kindred ? lv : Math.min(2, lv);
 }
-export const levelOf = (m: BondMeta, key: string): number => (isRival(m, key) ? 0 : bondLevel(m.bonds?.[key] ?? 0, isKindred(m, key)));
+export const levelOf = (m: BondMeta, key: string): number => (!BONDS.on || isRival(m, key) ? 0 : bondLevel(m.bonds?.[key] ?? 0, isKindred(m, key)));
 
 /** The run's snapshot (`Run.bonds`): each pair's level, -1 for rivals not yet settled. Only pairs with something to say. */
 export function bondSnapshot(m: BondMeta): Record<string, number> {
   const out: Record<string, number> = {};
+  if (!BONDS.on) return out;
   for (const key of RIVALS) if (isRival(m, key)) out[key] = -1;
   for (const key of Object.keys(m.bonds ?? {})) {
     if (isRival(m, key)) continue;
@@ -103,7 +110,7 @@ export const placedKinds = (b: Pick<Battle, 'units'>): string[] => [...new Set(b
 /** A settled army wave (from `settleRun`): a win gives every pair placed together a point; a rivalry settles at ten wins together. */
 export function noteBonds(m: BondMeta, b: Pick<Battle, 'units'>, won: boolean): BondNote {
   const note: BondNote = { ups: [], settled: [] };
-  if (!won) return note;
+  if (!won || !BONDS.on) return note;
   const kinds = placedKinds(b).sort();
   for (let i = 0; i < kinds.length; i++)
     for (let j = i + 1; j < kinds.length; j++) {
@@ -123,7 +130,7 @@ export function noteBonds(m: BondMeta, b: Pick<Battle, 'units'>, won: boolean): 
 
 /** The recap's lines: "Knight and Peasant: Comrades → Sworn", "Wizard and Warlock settle their rivalry". */
 export function bondLines(n: BondNote | undefined, nameOf: (kind: string) => string): string[] {
-  if (!n) return [];
+  if (!n || !BONDS.on) return [];
   const pair = (key: string) => key.split('|').map(nameOf).join(' and ');
   return [...n.settled.map((k) => `${pair(k)} settle their rivalry: kindred now`), ...n.ups.map((u) => `${pair(u.key)}: ${BOND_NAMES[u.from] || 'Strangers'} → ${BOND_NAMES[u.to]}`)];
 }
@@ -140,7 +147,8 @@ export interface BondPair {
 
 /** As the fight starts: the placed pairs that have a bond or a rivalry, from the run's snapshot. */
 export function startBonds(b: Battle, snap: Record<string, number> | undefined): void {
-  if (!snap) return;
+  // (off: a run saved with a snapshot from before plays with none)
+  if (!snap || !BONDS.on) return;
   const heroes = b.units.filter((u) => u.side === 'hero' && u.owner === undefined && u.alive);
   const pairs: BondPair[] = [];
   for (let i = 0; i < heroes.length; i++)
@@ -227,7 +235,7 @@ export function readBonds(raw: unknown): Record<string, number> | undefined {
 
 /** The pairs among these kinds that have a bond or a rivalry in the snapshot (for the deploy board's Bonds chip). */
 export function placedPairs(snap: Record<string, number> | undefined, kinds: readonly string[]): { key: string; lv: number }[] {
-  if (!snap) return [];
+  if (!snap || !BONDS.on) return [];
   const ks = [...new Set(kinds)].sort();
   const out: { key: string; lv: number }[] = [];
   for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
@@ -248,6 +256,7 @@ export function pairWords(lv: number): string {
 
 /** A hero's partners for the hero sheet: every pair with points, and its rivals, strongest first (rivals after the bonds). */
 export function partnersOf(m: BondMeta, kind: string): { kind: string; points: number; lv: number; kindred: boolean; rival: boolean; next?: number }[] {
+  if (!BONDS.on) return [];
   const keys = new Set([...Object.keys(m.bonds ?? {}), ...RIVALS, ...KINDRED].filter((k) => k.split('|').includes(kind)));
   return [...keys]
     .map((key) => {
@@ -273,14 +282,15 @@ export interface Sparring {
 }
 /** Set a pair sparring (the page passes the clock). False while another pair spars, for a hero with itself, or a pair not both owned. */
 export function startSparring(m: BondMeta & { sparring?: Sparring; unlocked: readonly string[] }, a: string, b: string, now: number, open: boolean): boolean {
-  if (!open || m.sparring || a === b || !m.unlocked.includes(a) || !m.unlocked.includes(b)) return false;
+  if (!BONDS.on || !open || m.sparring || a === b || !m.unlocked.includes(a) || !m.unlocked.includes(b)) return false;
   m.sparring = { a, b, doneAt: now + SPAR.MS };
   return true;
 }
 /** Settle the sparring if its time is up: the pair's points (a rivalry counts them towards settling). Returns the note, or null. */
 export function settleSparring(m: BondMeta & { sparring?: Sparring }, now: number): BondNote | null {
   const s = m.sparring;
-  if (!s || now < s.doneAt) return null;
+  // (off: a pair left sparring in an old save is left as it is, its points not paid)
+  if (!BONDS.on || !s || now < s.doneAt) return null;
   delete m.sparring;
   const key = bondKey(s.a, s.b);
   const before = levelOf(m, key);

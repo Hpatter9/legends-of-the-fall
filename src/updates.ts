@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.712.0',
+    date: '2026-12-04',
+    title: 'Calmer idles, Developer page, no bonds',
+    notes: ['Heroes stand calmly: one steady pace, a gentle breath, and no weapon vanishing or swapping hands (Kian, Itzel and 55 others).', 'Settings, Developer is back: free crowns, hero shards and stones, and new Unlock all Eidolons, which binds all six at once.', 'Hero bonds and rivalries are off for now: no Bonds chip, hero-page rows, bond scenes or Sparring Yard, and no bond effects in fights.', 'Saves keep their bond progress, so it can return later. The War Council\'s trait links are unchanged.'],
+  },
+  {
     version: '0.711.0',
     date: '2026-12-04',
     title: 'A clearer War Room',

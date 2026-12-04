@@ -6,7 +6,7 @@ import { ALL_HEROES, UNITS } from './sim/units';
 import { titleLine } from './heroTitleView';
 import { stoneCost, stonesOf, type Meta, type Pull } from './sim/meta';
 import { ICONS, icon } from './menuArt';
-import { menuAuraStep, heroRig } from './render/awakenRig';
+import { menuAuraStep, heroRig, heroSheet } from './render/awakenRig';
 import { drawAura, drawAuraGlow } from './render/auraCanvas';
 import { auraParts, type AuraPart } from './render/auraStyles';
 import { loadImage } from './render/loadImage';
@@ -25,6 +25,7 @@ import lightPillarUrl from './art/hall/fx_light-pillar.png';
 import { toolHook } from './toolHooks';
 import { FrameGate, loopFps } from './coolRules';
 import { sweepImg } from './sweepIcons';
+import { idleFrameAt } from './render/calmIdleRules';
 
 const ART: Record<string, string> = { sanctum: sanctumUrl, lightPillar: lightPillarUrl };
 let art: Record<string, HTMLImageElement> | null = null;
@@ -236,6 +237,8 @@ const MAX_BITS = 240;
 
 interface Arrival {
   idx: number;
+  /** CALM-IDLES: its sheet's name (the calmed idles are listed by it). */
+  sheet: string;
   /** The figure's height in room pixels in the fan (the showcase draws it larger). */
   fig: number;
   kind: string;
@@ -428,6 +431,7 @@ export class SummoningHall {
       const fig = Math.min(46, Math.max(30, rig.figure * def.scale * 0.9));
       arrivals.push({
         idx: i,
+        sheet: heroSheet(meta, p.kind),
         fig,
         kind: p.kind,
         img: rig.img,
@@ -1009,7 +1013,8 @@ export class SummoningHall {
     g.restore();
     g.fillStyle = `rgba(8, 3, 16, ${0.4 * o.alpha})`;
     g.fillRect((x - Math.round(6 * gf)) * s, y * s, Math.round(12 * gf) * s, 2 * s);
-    const i = Math.floor(since / 150) % ar.frames;
+    // (CALM-IDLES: the cast's one idle tempo, a restless idle on its steady frames)
+    const i = idleFrameAt(ar.sheet, ar.frames, since, ar.kind, this.reduced);
     const lift = Math.round((1 - e) * 14);
     // (an awakened hero rises in its class's aura)
     if (ar.step) {

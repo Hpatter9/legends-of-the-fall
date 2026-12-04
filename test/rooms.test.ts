@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { ROOMS, roomOpen, roomReachable, roomsOf, roomsOpenedAt, roomToast } from '../src/sim/rooms';
+import { ROOMS, roomOpen, roomReachable, roomShown, roomsOf, roomsOpenedAt, roomToast } from '../src/sim/rooms';
 import { BUILDING_IDS, CHAPEL_COSTS, ROOM_BUILDING_IDS, buildMs, chapelLevel, newCastle, readCastle, readWorks, settleWorks, siteLevel, siteTop, startChapel, startSite, type WorksMeta } from '../src/sim/castle';
 import { loadMeta, newMeta } from '../src/sim/meta';
 
@@ -26,7 +26,8 @@ test('a room opens at its level and not before', () => {
     const c = newCastle();
     for (let lv = 0; lv <= siteTop(r.building); lv++) {
       c[r.building] = lv;
-      assert.equal(roomOpen(c, r.id), lv >= r.level, `${r.id} at ${lv}`);
+      // (NO-BONDS: the Barracks' Sparring Yard is not in the game while the bonds are off)
+      assert.equal(roomOpen(c, r.id), lv >= r.level && roomShown(r), `${r.id} at ${lv}`);
     }
   }
   assert.equal(roomOpen(undefined, 'vigil'), false);

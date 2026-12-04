@@ -4,10 +4,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  BACK_SCALE, FIG_MIN, ROWS_MAX, ROWS_MIN, ZOOM_MAX, ZOOM_MIN, blobBox, chevronAt, clampCam, clumpField, fieldOrder, paintingFit, paintingTiles, SKY_SHARE, figureBox, homeCam, idleFrame,
+  BACK_SCALE, FIG_MIN, ROWS_MAX, ROWS_MIN, ZOOM_MAX, ZOOM_MIN, blobBox, chevronAt, clampCam, clumpField, fieldOrder, paintingFit, paintingTiles, SKY_SHARE, figureBox, homeCam,
   onScreen, plateWidth, seeded, tapBlob, tapChevron, tapHero, TAP_MIN_PX, type FieldLayout,
 } from '../src/heroFieldRules';
 import { ALL_HEROES } from '../src/sim/units';
+import { IDLE_MS, idleFrameAt } from '../src/render/calmIdleRules';
 import { ARMIES } from '../src/sim/armies';
 import { KEEP_AT, MAP, campAt } from '../src/warTableRules';
 import { BUNDLE_H, BUNDLE_W, bundleGlow, layBundle, onBundle, pieceBox } from '../src/warTableQuestRules';
@@ -247,12 +248,12 @@ test('only the heroes on the screen are drawn and move', () => {
   assert.ok(f.owned.filter((s) => onScreen(s, zoomed, vw, vh)).length < f.owned.length);
 });
 
-test('the idle plays each hero out of step, and holds its first frame with motion reduced', () => {
-  assert.equal(idleFrame(12345, 6, 3, true), 0);
-  assert.equal(idleFrame(12345, 1, 3, false), 0);
-  const frames = new Set(Array.from({ length: 20 }, (_, i) => idleFrame(i * 140, 6, 0, false)));
+test('the idle plays each hero out of step, and holds its first frame with motion reduced (CALM-IDLES\' one tempo)', () => {
+  assert.equal(idleFrameAt('knight_plain_sheet', 6, 12345, 'a', true), 0);
+  assert.equal(idleFrameAt('knight_plain_sheet', 1, 12345, 'a', false), 0);
+  const frames = new Set(Array.from({ length: 20 }, (_, i) => idleFrameAt('knight_plain_sheet', 6, i * IDLE_MS, 'a', false)));
   assert.equal(frames.size, 6);
-  assert.notEqual(idleFrame(0, 6, 0, false), idleFrame(0, 6, 1, false));
+  assert.ok(['b', 'c', 'd', 'e'].some((k) => idleFrameAt('knight_plain_sheet', 6, 0, 'a', false) !== idleFrameAt('knight_plain_sheet', 6, 0, k, false)));
 });
 
 test('a name\'s width is nine tenths of its slot less a gap, in steps of four, never too narrow to read', () => {

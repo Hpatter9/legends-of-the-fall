@@ -246,7 +246,8 @@ import { CHAINS } from './sim/eidolonChainData';
 import { readMs } from './popupGuardRules';
 import { markReady, playMergeThread } from './mergeMark';
 import { tapMerge } from './mergeMarkRules';
-import { onSettings, openSettings, refreshUpdatesDot, setSetting, settings, saverOn } from './settings';
+import { onDevEidolons, onDevGrant, onSettings, openSettings, refreshUpdatesDot, setSetting, settings, saverOn } from './settings';
+import { devGrant, unlockAllEidolons } from './sim/devGrant';
 import { FPS, FrameGate, stageFps, stageRendering, stageRes } from './coolRules';
 import { coolFrames, watchBattery } from './cool';
 import { PageGoat } from './duchess';
@@ -934,6 +935,16 @@ class Game {
     });
     // (and when the store's word on what is owned changes: a costume bought, restored or refunded)
     window.addEventListener(OWNED_CHANGED, () => redressDuchess());
+    // (DEV-PAGE: the Developer page's grants and Unlock all Eidolons, for testing; saved and shown at once)
+    const devSaved = (line: string): string => {
+      saveMeta(this.meta);
+      this.syncPool();
+      this.refresh();
+      this.home.refresh();
+      return line;
+    };
+    onDevGrant((what, n) => devSaved(devGrant(this.meta, what, n)));
+    onDevEidolons(() => devSaved(unlockAllEidolons(this.meta)));
     window.addEventListener('resize', () => this.layout());
     this.watchTopHud();
     // (the home screen covers the board, so the board is not drawn while it is up: the canvas cost nothing but heat and battery behind it)

@@ -5,7 +5,7 @@
 
 import { shoot, wide, say, type Scene, type Shot } from './sceneKit';
 import type { Area } from './board';
-import { bondKey, levelOf, type BondMeta } from './bonds';
+import { BONDS, bondKey, levelOf, type BondMeta } from './bonds';
 
 interface BondDraft {
   a: string;
@@ -452,5 +452,7 @@ export const BOND_SCENES: readonly Scene[] = DRAFTS.map(sceneOf);
 
 /** The bond scenes now due: a pair's scene for a level it has reached, not yet seen. The page plays one at the camp or the castle. */
 export function bondScenesDue(m: BondMeta & { seenScenes?: readonly string[] }, seen: (id: string) => boolean): string[] {
+  // (NO-BONDS: none while the bonds are off)
+  if (!BONDS.on) return [];
   return BOND_SCENES.filter((s) => s.moment.kind === 'bond' && levelOf(m, s.moment.pair) >= s.moment.level && !seen(s.id)).map((s) => s.id);
 }

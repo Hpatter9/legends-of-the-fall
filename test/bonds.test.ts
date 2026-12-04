@@ -1,13 +1,19 @@
 // DEPTH-BUILD (docs/notes/depth-build.md): hero bonds and rivalries.
-import { test } from 'node:test';
+import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BOND, KINDRED, RIVALS, SETTLE_WINS, bondCover, bondKey, bondLevel, bondSnapshot, levelOf, noteBonds, readBonds, startBonds, tickBonds, bondLines, type BondMeta } from '../src/sim/bonds';
+import { BONDS, BOND, KINDRED, RIVALS, SETTLE_WINS, bondCover, bondKey, bondLevel, bondSnapshot, levelOf, noteBonds, readBonds, startBonds, tickBonds, bondLines, type BondMeta } from '../src/sim/bonds';
 import { atkOf, fight, stepBattle, type Battle } from '../src/sim/battle';
 import { ALL_HEROES } from '../src/sim/units';
 import { loadMeta, newMeta } from '../src/sim/meta';
 import { readyBattle } from './helpers';
 
 const won = (kinds: string[]) => ({ units: kinds.map((def, id) => ({ id, def, side: 'hero', alive: true })) as never });
+
+
+// NO-BONDS: the bonds are off in the game (`BONDS`, docs/notes/no-bonds.md); these are the system's own rules, kept so it can come back, so
+// they run with the switch on. `test/no-bonds.test.ts` pins the game as it is: nothing shows, nothing is earned, fights are unaffected.
+before(() => void (BONDS.on = true));
+after(() => void (BONDS.on = false));
 
 test('the kindred and rival pairs name real heroes, never overlap, and there are about forty and fifteen', () => {
   assert.ok(KINDRED.length >= 40 && RIVALS.length === 15);

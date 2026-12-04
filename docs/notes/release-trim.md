@@ -137,3 +137,5 @@ the same, give or take four bytes. The hold sheets stay, since the battlefields 
   `audio-beds`, `hold-sound` (its four checks that still apply) and the full suite.
 - The ordinary-fight fingerprint, unchanged.
 - The 0.613 save in the page, and the War Room, Settings and the castle at 393 x 852, 360 x 780 and 412 x 915.
+
+**Since DEV-PAGE ([dev-page.md](dev-page.md)):** the Developer page is back, at the owner's word, behind one switch (`DEV_PAGE` in `src/settings.ts`), with its crowns, shards and stones and an Unlock all Eidolons; Build Town, Try an Assault and `?eidolons=all` stay gone.

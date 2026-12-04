@@ -42,6 +42,7 @@ import { badgeOf } from '../sim/levels';
 import { AURA_COLOURS, auraHalo, auraRings } from './levelLook';
 import { attackMotion } from './motionRules';
 import { idleFrame } from './enemyMotion';
+import { breath, idleFrameAt, steadyFrames } from './calmIdleRules';
 import { eyesOf } from './statusStyles';
 import { AilmentFx, ailmentTint } from './ailmentLayer';
 import { gearTexture } from './gearTex';
@@ -400,7 +401,10 @@ export class UnitSprite {
     let anim: Anim = 'idle';
     let row: Row | undefined;
     let attackProgress: number | undefined;
-    let frame = idleFrame(this.sheet, t, u.id, !!this.reduced?.matches);
+    // (CALM-IDLES: a hero's idle at the cast's one tempo, a restless one on its steady frames; the foes keep their own clock)
+    let frame = u.side === 'hero'
+      ? idleFrameAt(this.sheet, framesOf(this.sheet, 'idle').length, t, u.id, !!this.reduced?.matches)
+      : idleFrame(this.sheet, t, u.id, !!this.reduced?.matches);
     const step = u.step;
     let arcLift = 0;
     if (fighting && u.alive && step && t < step.at + step.ms) {
@@ -545,6 +549,12 @@ export class UnitSprite {
     // (most sheets face right, the forest and boss ones left; the board's +u runs down to the right, +v down to the left)
     const dx = (facesRight(u.facing) ? 1 : -1) * (facesRightOf(this.sheet) ? 1 : -1);
     this.body.scale.set(this.scaleNow * dx, this.scaleNow);
+    // (CALM-IDLES: a calmed hero standing at its idle breathes about its feet, the body's anchor)
+    if (u.side === 'hero' && u.alive && anim === 'idle' && !row) {
+      const br = breath(this.sheet, t, u.id, !!this.reduced?.matches);
+      this.body.scale.x *= br.sx;
+      this.body.scale.y *= br.sy;
+    }
     this.body.rotation = rot;
     // a flyer hovers: its body bobs above a smaller shadow on the ground
     const bob = def.flies && u.alive ? Math.sin(t / 260) * 2 - 12 : 0;
@@ -718,9 +728,13 @@ export class UnitSprite {
       this.body.scale.set(k * st.face, k);
     } else {
       const list = rowFrames(this.sheet, row);
+      // (CALM-IDLES: a staged idle (a duel's watchers) plays a restless idle's steady frames only)
+      const steady = row === 'idle' ? steadyFrames(this.sheet, list.length) : null;
       this.body.texture = (row === 'attack' || row === 'attack2') && hasRow(this.sheet, row)
         ? attackTexture(list, st.p, !!this.reduced?.matches)
-        : list[Math.min(list.length - 1, Math.max(0, Math.floor(st.p * list.length)))];
+        : steady
+          ? list[steady[Math.min(steady.length - 1, Math.max(0, Math.floor(st.p * steady.length)))]]
+          : list[Math.min(list.length - 1, Math.max(0, Math.floor(st.p * list.length)))];
       const dx = st.face * (facesRightOf(this.sheet) ? 1 : -1);
       this.body.scale.set(this.scaleNow * dx, this.scaleNow);
     }

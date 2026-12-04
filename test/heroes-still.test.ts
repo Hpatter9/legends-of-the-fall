@@ -10,7 +10,8 @@ test('HERO-FIELD: the Hero Field that took the tavern\'s place moves by the owne
   assert.match(src, /prefers-reduced-motion: reduce/);
   // (with motion reduced the loop draws once a change and rests; the idle frame is the first)
   assert.match(src, /const moving = !this\.reduced \|\| this\.pointers\.size > 0/);
-  assert.match(src, /idleFrame\(t, count, this\.heroes\.indexOf\(hero\), this\.reduced\)/);
+  // (CALM-IDLES: the cast's one idle tempo, still with motion reduced)
+  assert.match(src, /idleFrameAt\(hero\.sheet, count, t, hero\.kind, this\.reduced\)/);
 });
 
 test('every moving background on the Heroes screens is stopped by a rule loaded after the rules that start it', () => {

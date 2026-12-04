@@ -17,6 +17,7 @@ import floorUrl from './art/stand/floor1.png';
 import wallUrl from './art/stand/walltop.png';
 import torchUrl from './art/tower/torch.png';
 import { iconEl } from './sweepIcons';
+import { idleFrameAt } from './render/calmIdleRules';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -290,7 +291,8 @@ export class CalMap {
     const g = this.walker.getContext('2d')!;
     g.clearRect(0, 0, hero.fw, hero.fh); g.imageSmoothingEnabled = false;
     const row = this.walk ? 1 : 0, count = hero.counts[this.walk ? 'walk' : 'idle'] ?? 1;
-    const frame = reduced() ? 0 : Math.floor(now / (this.walk ? 100 : 170)) % count;
+    // (CALM-IDLES: standing, the cast's one idle tempo, a restless idle on its steady frames)
+    const frame = this.walk ? (reduced() ? 0 : Math.floor(now / 100) % count) : idleFrameAt(this.heroKey, count, now, this.heroKey, reduced());
     g.save();
     if ((this.face === 1) !== hero.facesRight) { g.translate(hero.fw, 0); g.scale(-1, 1); }
     g.drawImage(hero.c, frame * hero.fw, row * hero.fh, hero.fw, hero.fh, 0, 0, hero.fw, hero.fh); g.restore();

@@ -1,5 +1,6 @@
 // A menu showcase of the real battle frames: one attack, then idle, with fixed feet and no cropped weapons.
 import { sheetInfo } from './sheets';
+import { breath, idleFrameAt } from './calmIdleRules';
 
 // (RECAP-REVEAL: `opts.walk` lets an earned hero's arrival, `earnedArrival.ts`, show it walking in first: the walk frames join the
 //  crop, and `walk()` loops them until `start`. The summoning reveal does not ask, and is cropped and played as before)
@@ -70,17 +71,20 @@ export function revealSprite(sheet: string, reduced: boolean, opts: { walk?: boo
   canvas.style.height = `${Math.round(canvas.height * scale)}px`;
   g.imageSmoothingEnabled = false;
   let previous = '';
-  const draw = (anim: string, frame: number) => {
-    const key = `${anim}:${frame}`;
+  const draw = (anim: string, frame: number, br = { sx: 1, sy: 1 }) => {
+    const key = `${anim}:${frame}:${br.sy.toFixed(4)}`;
     if (key === previous) return;
     previous = key;
     const s = source(anim, frame);
     g.clearRect(0, 0, canvas.width, canvas.height);
+    // (CALM-IDLES: a calmed idle breathes about its feet, the crop's foot; the crop's two pixels of room take the breath)
+    g.setTransform(br.sx, 0, 0, br.sy, (1 - br.sx) * (2 + cw / 2), (1 - br.sy) * (2 + ch));
     g.drawImage(img, s.x + x0, s.y + y0, cw, ch, 2, 2, cw, ch);
+    g.setTransform(1, 0, 0, 1, 0, 0);
     canvas.dataset.anim = anim;
     canvas.dataset.frame = `${frame}`;
   };
-  draw('idle', 0);
+  draw('idle', idleFrameAt(sheet, counts.idle, 0, sheet, true));
   return {
     canvas,
     facesRight,
@@ -102,7 +106,8 @@ export function revealSprite(sheet: string, reduced: boolean, opts: { walk?: boo
       const tick = (now: number) => {
         const elapsed = Math.max(0, now - at);
         if (elapsed < attackMs) draw('attack', Math.min(counts.attack - 1, Math.floor(elapsed / attackMs * counts.attack)));
-        else draw('idle', reduced ? 0 : Math.floor((elapsed - attackMs) / 160) % counts.idle);
+        // (CALM-IDLES: the cast's one idle tempo, a restless idle on its steady frames, breathing)
+        else draw('idle', idleFrameAt(sheet, counts.idle, elapsed - attackMs, sheet, reduced), breath(sheet, elapsed - attackMs, sheet, reduced));
         if (!reduced) raf = requestAnimationFrame(tick);
       };
       tick(at);

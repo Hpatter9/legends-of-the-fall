@@ -23,6 +23,8 @@ import { EARLIER, UPDATES, releaseOf, updatesUnseen } from './updates';
 import { CUT_MODES, type CutMode } from './tauntCutRules';
 import { SLIDER_STEP, curvedVolume } from './render/audioRules';
 import { iconText } from './sweepIcons';
+import { toastLines } from './achievementsView';
+import type { DevGift } from './sim/devGrant';
 
 const KEY = 'legends.settings';
 
@@ -183,7 +185,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 let wired = false;
 
 /** The submenus of the page (the owner's ask: the options condensed into a short list of menus that open on a tap). */
-export type Page = 'sound' | 'display' | 'gameplay' | 'ruler' | 'data' | 'diag' | 'updates' | 'about' | 'credits' | 'tutorials';
+export type Page = 'sound' | 'display' | 'gameplay' | 'ruler' | 'data' | 'dev' | 'diag' | 'updates' | 'about' | 'credits' | 'tutorials';
 
 /** Each submenu's name and its one-line hint on the top list, in the order shown. */
 const PAGES: readonly { id: Page; title: string; hint: string }[] = [
@@ -194,6 +196,7 @@ const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; replay the tutorial' },
   { id: 'ruler', title: 'Ruler and Duchess', hint: 'Who rules your keep, and Duchess’s costume' },
   { id: 'data', title: 'Save and data', hint: 'Start over' },
+  { id: 'dev', title: 'Developer', hint: 'Crowns, shards and stones for testing; unlock all the Eidolons' },
   { id: 'diag', title: 'Diagnostics', hint: 'The stops of half a second or more the game has seen on this device' },
   { id: 'updates', title: 'Updates and notes', hint: 'What changed in each version' },
   { id: 'about', title: 'About', hint: 'Version and credits' },
@@ -201,10 +204,15 @@ const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'credits', title: 'Credits', hint: 'The artists and composers, and the licences their work is under' },
 ];
 
-/** The submenus a build lists, in order. RELEASE-TRIM (docs/notes/release-trim.md): every build lists the same ones; the Developer page
- *  (free crowns, shards and stones, the town raised a level, the Assault's trial), once the web's and the GitHub app's only (STORE-DEV), is gone from all. */
-export function settingsPages(_store: string): readonly (typeof PAGES)[number][] {
-  return PAGES;
+/** DEV-PAGE (docs/notes/dev-page.md, the owner's call): the Developer page (free crowns, shards and stones, Unlock all Eidolons), in every
+ *  build while this is on: the web's, the GitHub app's and the Play build's alike. The owner turns it off before the Play Store's release
+ *  with this one line (`false`), which takes the page and its row out of every build. */
+export const DEV_PAGE = true;
+
+/** The submenus a build lists, in order: every build the same (RELEASE-TRIM, docs/notes/release-trim.md); the Developer page only while
+ *  `DEV_PAGE` is on (DEV-PAGE: it was gone from every build from RELEASE-TRIM until the owner asked for it back). */
+export function settingsPages(_store: string, dev = DEV_PAGE): readonly (typeof PAGES)[number][] {
+  return dev ? PAGES : PAGES.filter((p) => p.id !== 'dev');
 }
 
 /** The submenu showing, or null for the top list. */
@@ -287,6 +295,8 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
       return [rulerRow(s.ruler), duchessHatRow(s.duchessHat), ...(entitledHere(STARFALL) || shopOn() ? [starfallRow(s.starfall === true)] : [])];
     case 'data':
       return [startOverRow()];
+    case 'dev':
+      return DEV_PAGE ? devRows() : [];
     case 'diag':
       return diagRows();
     case 'updates':
@@ -500,6 +510,58 @@ function diagRows(): HTMLElement[] {
   list.className = 'diagList';
   list.textContent = diagShown();
   return [head, list];
+}
+
+/** DEV-PAGE: the page's handlers (`main.ts` sets them: they hold the save, save it and redraw). Each returns a line saying what it did. */
+let devGrantFn: ((what: DevGift, n: number) => string) | null = null;
+let devEidolonsFn: (() => string) | null = null;
+export function onDevGrant(fn: (what: DevGift, n: number) => string): void {
+  devGrantFn = fn;
+}
+export function onDevEidolons(fn: () => string): void {
+  devEidolonsFn = fn;
+}
+
+/** DEV-PAGE: the Developer page's rows: crowns, shards of every hero and summoning stones, a hundred or a thousand a tap (the old developer
+ *  grant), and Unlock all Eidolons. Each tap says what it did, in the row's line and a toast. */
+function devRows(): HTMLElement[] {
+  const said = (text: HTMLElement, line: string | undefined) => {
+    if (!line) return;
+    text.querySelector('em')!.textContent = line;
+    toastLines([line]);
+  };
+  const gifts: [DevGift, string, string][] = [
+    ['crowns', 'Crowns', 'Free crowns for testing'],
+    ['shards', 'Hero shards', 'Shards of every hero: one not owned may join, a full one turns them to crowns'],
+    ['stones', 'Summoning stones', 'Free stones for the summoning circle'],
+  ];
+  const rows = gifts.map(([what, title, hint]) => {
+    const [r, text] = row(title, hint);
+    const pair = document.createElement('div');
+    pair.className = 'pair';
+    for (const n of [100, 1000]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = `+${n}`;
+      b.setAttribute('aria-label', `Add ${n} ${title.toLowerCase()}`);
+      b.addEventListener('click', () => said(text, devGrantFn?.(what, n)));
+      pair.append(b);
+    }
+    r.append(pair);
+    return r;
+  });
+  const [r, text] = row('Unlock all Eidolons', 'Binds all six as their pact chains would: each answers the War Horn, and the Sanctum and Pact Gallery show them bound');
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'devEidolons';
+  b.textContent = 'Unlock';
+  b.addEventListener('click', () => said(text, devEidolonsFn?.()));
+  // (in the grants' holder, so it wears their framed look)
+  const one = document.createElement('div');
+  one.className = 'pair';
+  one.append(b);
+  r.append(one);
+  return [...rows, r];
 }
 
 function row(title: string, hint: string): [HTMLElement, HTMLElement] {

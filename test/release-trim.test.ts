@@ -1,7 +1,7 @@
 // RELEASE-TRIM (docs/notes/release-trim.md): the Assault is withdrawn before release, and the Developer page with it. A save from 0.613
 // that played the Assault (`fixtures/save-0613-assault.json`, made by 0.613's own code: 28 soldiers standing and 2 fallen in a storming
 // under way, two holds conquered, one scouted, a Drill Yard at level 1 with level 2 being built, a Conquest chest in the stash) loads, is
-// paid back once, and keeps what it won; and no build lists the Developer page.
+// paid back once, and keeps what it won. (The Developer page it took out is back behind `DEV_PAGE`, the owner's call: `store-dev.test.ts`.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

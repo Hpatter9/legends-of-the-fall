@@ -13,7 +13,7 @@
 
 import { armyById } from './armies';
 import type { Battle } from './battle';
-import { bondKey, levelOf } from './bonds';
+import { BONDS, bondKey, levelOf } from './bonds';
 import type { EquipSlot } from './equipment';
 import { fieldedHero } from './fightStats';
 import { heroName } from './heroNames';
@@ -280,7 +280,8 @@ export function settleRevenge(m: Meta, run: Run, b: Battle, tally: NemesisTally 
     const avenged = x.by ? avengers.get(x.id)?.[x.by] : undefined;
     if (avenged) {
       if (fallen) fallen.vengeance = true;
-      m.bonds = { ...(m.bonds ?? {}), [bondKey(x.by, avenged)]: (m.bonds?.[bondKey(x.by, avenged)] ?? 0) + VENGEANCE_BOND };
+      // (NO-BONDS: with the bonds off no point is earned; a run planned with an Avenger before it still settles its Vengeance)
+      if (BONDS.on) m.bonds = { ...(m.bonds ?? {}), [bondKey(x.by, avenged)]: (m.bonds?.[bondKey(x.by, avenged)] ?? 0) + VENGEANCE_BOND };
       const pair = `${x.by}>${avenged}`;
       if (!war.vengeance?.includes(pair)) war.vengeance = [...(war.vengeance ?? []), pair].slice(-8);
       news(war, 'vengeance', `Vengeance: ${heroName(x.by)} slays ${fullName(n)}, who slew ${heroName(avenged)}`);

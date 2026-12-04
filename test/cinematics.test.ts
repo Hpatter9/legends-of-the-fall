@@ -5,6 +5,7 @@ import { castOf, dueScene, kindOf, markSeen, namesOf, readScenes, seenScene } fr
 import { actorsAt, beats, BASE_SCALE, cameraAt, keepInside, lineNow, lineStart, lookAt, next, scaleOf, shotLength, start, tick, typedChars, TYPE_RATE } from '../src/render/sceneClock';
 import { loadMeta, newMeta, pickStarter, saveMeta } from '../src/sim/meta';
 import { UNITS } from '../src/sim/units';
+import { BONDS } from '../src/sim/bonds';
 import { AREAS } from '../src/sim/board';
 
 const store = () => {
@@ -347,7 +348,9 @@ test('the Scenes list shows a seen scene, hides an unseen one, and folds a famil
   const m = picked();
   const all = sceneList(m);
   assert.ok(all.every((r) => !r.seen || r.title !== '???'));
-  assert.equal(all.filter((r) => r.more).length, Object.keys(FAMILY_NAMES).length, 'one folded line a family');
+  // (NO-BONDS: the bonds' family is not listed while the bonds are off, as none of its scenes can come)
+  const families = Object.keys(FAMILY_NAMES).filter((f) => f !== 'bond' || BONDS.on);
+  assert.equal(all.filter((r) => r.more).length, families.length, 'one folded line a family');
   assert.ok(all.length < 40, 'the list is short');
   markSeen(m, 'awaken:knight');
   markSeen(m, 'karnok');
