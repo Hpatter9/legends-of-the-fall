@@ -19,6 +19,7 @@ import { BASE_RES, TABLE_PIECES, type TablePiece } from './warTableArtData';
 import { KEEP_ART } from './keepMapArtData';
 import { FLAME } from './warTableFlameData';
 import { play, playAll } from './render/sound';
+import { questsWaiting } from './sim/quests';
 import { BUNDLE_H, BUNDLE_W, NOTE_H, NOTE_W, layNotes, noteAt, questNotes, sealGlow, sealOn, tiltOf, type Laid, type NoteState, type QuestNote } from './warTableQuestRules';
 import { giverKeyOf } from './questCard';
 import { QUEST_ART } from './heroFieldArtData';
@@ -156,7 +157,8 @@ export class WarTableView {
     //  by the keep)
     this.notes = questNotes(m, giverKeyOf);
     this.bundle = !!this.hooks.board;
-    this.boardLit = (m.quests?.offers.length ?? 0) > 0;
+    // (QUEST-BOARD: the bundle's seal glows while the board has something to do: a paper unread or stamped, or a place to fill)
+    this.boardLit = questsWaiting(m);
     const anchors = [
       ...(this.bundle ? [{ at: KEEP_AT, w: BUNDLE_W, h: BUNDLE_H, tilt: 0 }] : []),
       ...this.notes.map((n) => ({ at: n.place.kind === 'camp' ? this.camps[n.place.i] : KEEP_AT, w: NOTE_W, h: NOTE_H, tilt: tiltOf(n.id) })),

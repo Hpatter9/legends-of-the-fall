@@ -27,6 +27,30 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.696.0',
+    date: '2026-12-03',
+    title: 'The quest board',
+    notes: ['Quests are papers nailed to a village notice board: six up at once, all under way together. No swapping them out.', 'A paper counts only once read: sealed papers say New, and opening one breaks the seal. A finished quest is stamped Complete; claim it and it is torn down.', 'A torn place stays empty till you come back to the board, and a tale\'s next part waits its turn in the queue.'],
+  },
+  {
+    version: '0.695.0',
+    date: '2026-12-03',
+    title: 'A castle with more texture',
+    notes: ['The castle is rendered afresh: rows of roof tiles with moss and ridge caps, deeper stonework, arrow slits and hoardings, lumpier trees and a meadow round it.', 'At dusk the houses spill warm light on the ground before their doors; by day the sun is warmer. More detail is on its way.'],
+  },
+  {
+    version: '0.694.0',
+    date: '2026-12-03',
+    title: 'Each Eidolon leaves its own mark',
+    notes: ['Askel\'s foes burn and weaken, Nivra freezes, Voltara stuns then slows, Gorm guards and shields your heroes, and Aurelan blinds foes and heals heroes half.', 'Vaelkhar\'s strike falls hardest of all; the Vaelkhar Heart now makes it a tenth harder still. Blinded is a new ailment: every attack misses while it lasts.'],
+  },
+  {
+    version: '0.693.0',
+    date: '2026-12-03',
+    title: 'The Werewolf Brute walks away right',
+    notes: ['The Werewolf Brute\'s rear view is fixed: walking up the board he now shows his back, as every hero should.', 'Every hero\'s walk away was checked on a live board; the side-on ones are listed for repainting, and keep their current look until then.'],
+  },
+  {
     version: '0.692.0',
     date: '2026-12-03',
     title: 'Nivra springs, and Vaelkhar\'s total dark',

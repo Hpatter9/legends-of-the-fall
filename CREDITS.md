@@ -216,7 +216,8 @@ These owner-approved ascension effects are reused for combat tier-ups by ART-ASC
 
 - **Fonts** (`out/web/fonts/`, copied by `build.mjs` from the `@fontsource` npm packages, all under the SIL Open Font
   Licence 1.1): **Cinzel Decorative** (Natanael Gama; titles, banners and big buttons), **Alegreya Sans** (Juan Pablo
-  del Peral, Huerta Tipográfica; body text) and **Press Start 2P** (CodeMan38; counters and damage numbers).
+  del Peral, Huerta Tipográfica; body text), **Press Start 2P** (CodeMan38; counters and damage numbers) and **IM Fell English**
+  (Igino Marini; the quest board's hand-lettered papers, QUEST-BOARD).
 
 ## The pixel UI (`src/art/ui/`, `src/pixel.css`)
 
