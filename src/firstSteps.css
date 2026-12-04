@@ -49,8 +49,9 @@
 .coCard .omBody { padding-top: 2px; padding-bottom: 4px; overflow: visible; }
 .coCard .coLine { font-size: var(--om-text, 14.5px); line-height: 1.4; margin: 2px 0 0; text-align: center; opacity: 1; }
 .coCard .omFoot { padding-top: 8px; padding-bottom: 10px; justify-content: space-between; align-items: center; }
-/* (the way out is a quiet one: the step's own thing, or its Next, is what the eye should go to) */
-.coCard .omBack, .coCard .omBack:only-child { flex: 0 0 auto; min-width: 0; min-height: 44px; padding: 0 14px; font-size: 13.5px; opacity: 0.9; }
-.coCard .omBack:only-child { margin: 0 auto; }
+/* (Next on the right; the way out, "Skip tutorial", is the standard's small red one on the left: the step's own thing, or its Next, is
+   what the eye should go to) */
 .coCard .omPrimary { flex: 0 1 150px; }
+/* (TUTORIAL-REFRESH: Next shut on a step that waits for something done: dimmed, so the eye goes to the line and the lit thing) */
+.coCard .omFoot button.omPrimary:disabled { opacity: 0.6; }
 @media (prefers-reduced-motion: reduce) { .coVeil .om.coCard { animation: none; } }

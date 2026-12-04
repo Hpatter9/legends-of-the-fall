@@ -41,13 +41,13 @@ button.primary:active:not(:disabled), button.pbPrimary:active:not(:disabled), .o
 button.primary:disabled, button.pbPrimary:disabled, .omFoot button.primary:disabled {
   border-image: url(ui/buttons/plate-primary-off.webp) var(--plate-primary-slice) / var(--pbw, var(--plate-primary-width)) / 0 stretch; opacity: 1; color: #c4bdab; text-shadow: 0 1px 2px #000;
 }
-button.danger, button.primary.danger, button.btnDanger, button.pbDanger, #askYes {
+button.danger, button.primary.danger, button.btnDanger, button.pbDanger, #askYes, .omFoot button.omDanger {
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
   border-image: url(ui/buttons/plate-danger.webp) var(--plate-danger-slice) / var(--plate-danger-width) / 0 stretch;
   padding: 6px 15px; color: #ffefe9; text-shadow: 0 1px 2px #000, 0 0 3px #000a;
 }
-:is(button.danger, button.btnDanger, button.pbDanger, #askYes):active:not(:disabled) { border-image: url(ui/buttons/plate-danger-down.webp) var(--plate-danger-slice) / var(--pbw, var(--plate-danger-width)) / 0 stretch; background: none; transform: translateY(1px); }
-:is(button.danger, button.btnDanger, button.pbDanger, #askYes):disabled { border-image: url(ui/buttons/plate-danger-off.webp) var(--plate-danger-slice) / var(--pbw, var(--plate-danger-width)) / 0 stretch; opacity: 1; }
+:is(button.danger, button.btnDanger, button.pbDanger, #askYes, .omFoot button.omDanger):active:not(:disabled) { border-image: url(ui/buttons/plate-danger-down.webp) var(--plate-danger-slice) / var(--pbw, var(--plate-danger-width)) / 0 stretch; background: none; transform: translateY(1px); }
+:is(button.danger, button.btnDanger, button.pbDanger, #askYes, .omFoot button.omDanger):disabled { border-image: url(ui/buttons/plate-danger-off.webp) var(--plate-danger-slice) / var(--pbw, var(--plate-danger-width)) / 0 stretch; opacity: 1; }
 /* (the old sweep of light over the gold buttons belonged to the drawn frame: the painted plate has its own shine) */
 button.primary::after, button.pbPrimary::after { content: none; }
 .pbPlate { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; }

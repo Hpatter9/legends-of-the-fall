@@ -9,7 +9,7 @@ import { glyphWord } from './paintedButton';
 import { iconEl, iconText } from './sweepIcons';
 
 /** Every class this module puts on the page: each is styled in `ornateMenus.css` (section 24). */
-export const OM_CLASSES = ['omVeil', 'omSheet', 'omDrawer', 'omSide', 'om', 'omHead', 'omCrest', 'omEyebrow', 'omTitle', 'omSub', 'omRule', 'omBody', 'omSection', 'omSectionHead', 'omGrid', 'omChoice', 'omIco', 'omLine', 'omPay', 'omLock', 'omWell', 'omNote', 'omFoot', 'omBack', 'omPrimary'] as const;
+export const OM_CLASSES = ['omVeil', 'omSheet', 'omDrawer', 'omSide', 'om', 'omHead', 'omCrest', 'omEyebrow', 'omTitle', 'omSub', 'omRule', 'omBody', 'omSection', 'omSectionHead', 'omGrid', 'omChoice', 'omIco', 'omLine', 'omPay', 'omLock', 'omWell', 'omNote', 'omFoot', 'omBack', 'omPrimary', 'omDanger'] as const;
 
 export interface MenuOptions {
   /** The page id of the veil (one menu of a kind at a time: an open one with the same id is closed first). */
@@ -193,8 +193,10 @@ export function menuNote(parent: HTMLElement, text = ''): HTMLElement {
 
 export interface FootOptions {
   /** The way out: 'back' says "‹ Back" (a full page), 'close' says "Close" (a card), or a word of its own ("Keep the loadout"). */
-  back?: { word: 'back' | 'close' | string; onClick?: () => void };
-  primary?: { label: string; onClick: () => void; disabled?: boolean };
+  /** (TUTORIAL-REFRESH: `danger`, a way out that ends something, as "Skip tutorial": small, on the oxblood plate, no chevron) */
+  back?: { word: 'back' | 'close' | string; onClick?: () => void; danger?: boolean };
+  /** (`danger`: the primary on the oxblood plate, for the act that ends something once it is confirmed) */
+  primary?: { label: string; onClick: () => void; disabled?: boolean; danger?: boolean };
 }
 
 /** The footer: the way out on the left, the primary button on the right. The way out closes the menu unless `onClick` says otherwise. */
@@ -203,16 +205,16 @@ export function menuFoot(menu: OrnateMenu, f: FootOptions): { back?: HTMLButtonE
   const out: { back?: HTMLButtonElement; primary?: HTMLButtonElement } = {};
   if (f.back) {
     const word = f.back.word === 'back' ? '‹ Back' : f.back.word === 'close' ? 'Close' : f.back.word;
-    const b = el('button', 'omBack', word);
+    const b = el('button', f.back.danger ? 'omBack omDanger' : 'omBack', word);
     b.type = 'button';
     // (PAINTED-BUTTONS: "‹ Back" and "Close" wear the painted back chevron and close glyph before their word, on the slate plate)
-    glyphWord(b);
+    if (!f.back.danger) glyphWord(b);
     b.addEventListener('click', f.back.onClick ?? menu.close);
     menu.foot.append(b);
     out.back = b;
   }
   if (f.primary) {
-    const p = el('button', 'primary omPrimary', f.primary.label);
+    const p = el('button', f.primary.danger ? 'primary omPrimary omDanger' : 'primary omPrimary', f.primary.label);
     p.type = 'button';
     p.disabled = !!f.primary.disabled;
     p.addEventListener('click', f.primary.onClick);
