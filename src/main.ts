@@ -1516,8 +1516,10 @@ class Game {
     // (MARCH-STAYS: the next fight rehearsed, with the squad set down on it as the deploy will set it: the fight's own board has
     // traps, a flood and foes the section's plain board has not, and a hero whose tile one of them took stood there and then jumped
     // to a free tile at the hand-over. Each walks to the tile it will really take. Nothing of the run is changed by the rehearsal)
+    let rehearsal: Battle | null = null;
     try {
-      for (const [id, at] of this.squadOnto(startStage(this.run, 'never')))
+      rehearsal = startStage(this.run, 'never');
+      for (const [id, at] of this.squadOnto(rehearsal))
         if (at) {
           this.placed.set(String(id), at);
           goals.set(String(id), at);
@@ -1548,6 +1550,10 @@ class Game {
       delete document.body.dataset.move;
       this.revealDestination(next);
     });
+    // (MARCH-STUTTER: the next fight's own board (the rehearsal's: its traps, its flood, its foes' ground) painted ahead through the march
+    // and the stand, a few columns a frame, so the deploy's build finds them painted and on the graphics card: the section's board the
+    // march builds lacks them, and they were painted and handed over in the deploy's first frame)
+    if (rehearsal) this.boardView.prewarm(rehearsal.board, { boss: !!waveArmyOf(this.run) && isBossRun(this.run) }, next.rot);
     this.survey = false;
   }
 

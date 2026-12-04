@@ -672,7 +672,8 @@ export class BoardView {
     // On large prototypes, resume/pan only bakes the sections near the camera; panning back queues them on demand.
     this.toBake = this.toBake.filter(s => s.board.w < 12 || this.inView(s, view));
     for (const s of this.scenesWanted) {
-      if (s.board.w >= 12 && !this.baked.has(s.board) && !this.toBake.some(q => q.board === s.board) && this.inView(s, view)) this.toBake.push(s);
+      // (MARCH-STUTTER: not the section being made into its picture a slice a frame: it was baked whole a second time here, in one frame)
+      if (s.board.w >= 12 && !this.baked.has(s.board) && this.retiring?.scene.board !== s.board && !this.toBake.some(q => q.board === s.board) && this.inView(s, view)) this.toBake.push(s);
     }
     for (const sp of this.sceneryOf.values()) {
       const x = sp.x;
@@ -791,9 +792,25 @@ export class BoardView {
     let done = 0;
     while (w.at < n && warmMore(done, performance.now() - t0, this.warmSlow, gap)) {
       const to = Math.min(n, w.at + (this.warmSlow ? WARM.FIGHT_LEAST : WARM.LEAST));
+      const had = w.leases.length;
       this.section(w.b, w.look, { rot: w.rot, ou: 0, ov: 0, w: w.b.w, d: w.b.d }, { from: w.at, to, out: w.leases });
+      // (MARCH-STUTTER: outside a fight each column painted ahead goes to the graphics card now too, so the build's first frame does not
+      // hand them over; in a fight they wait, as a sheet does, for the frame they are first drawn)
+      if (!this.warmSlow) for (let i = had; i < w.leases.length; i++) this.upload(w.leases[i].value);
       done += to - w.at;
       w.at = to;
+    }
+  }
+
+  /** A painted column handed to the graphics card, if it is not there already (a fault leaves it to go up when first drawn). */
+  private upload(tex: Texture): void {
+    const r = this.renderer as unknown as { uid: number; texture?: { initSource(s: unknown): void } } | null;
+    const src = tex.source as unknown as { destroyed?: boolean; _gpuData?: Record<number, unknown> };
+    if (!r?.texture || !src || src.destroyed || src._gpuData?.[r.uid]) return;
+    try {
+      r.texture.initSource(tex.source);
+    } catch {
+      /* (it goes up when it is first drawn) */
     }
   }
 

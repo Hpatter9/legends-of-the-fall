@@ -124,6 +124,16 @@ await page.evaluate(() => {
   wrap(g.boardView, 'endRetire', 'the old section\'s picture taken in');
   wrap(g.boardView, 'emptyBin', 'the bin emptied');
   wrap(g.boardView, 'bake', 'a section baked whole');
+  // (which section a whole bake was, against the road, and whether a retire was going on)
+  {
+    const bv = g.boardView;
+    const real = bv.bake;
+    bv.bake = function (sc) {
+      const c = g.run && window.__chainOf ? null : null;
+      (m.bakes ??= []).push({ t: Math.round(performance.now()), w: sc.board.w, d: sc.board.d, area: sc.board.area, ou: sc.ou, ov: sc.ov, retiring: !!bv.retiring, same: bv.retiring?.scene.board === sc.board, baked: bv.baked.size, wanted: bv.scenesWanted.length, inWanted: bv.scenesWanted.findIndex((x) => x.board === sc.board), stage: g.run.stage });
+      return real.call(this, sc);
+    };
+  }
   wrap(g.boardView, 'step', 'the board\'s living land');
   wrap(g.life, 'build', 'the field\'s life built');
   wrap(g.life, 'frame', 'the field\'s life');
@@ -332,6 +342,7 @@ for (let wave = 1; wave <= WAVES; wave++) {
   console.log(`   arrival to +${AFTER_MS / 1000} s, script a frame: ${st.frames} frames, mean ${st.mean} ms, p95 ${st.p95}, over 16.7 ms ${st.over16}, over 33 ${st.over33}, over 50 ${st.over50}, over 100 ${st.over100}, worst ${st.worst}, past budget ${st.jank} ms (frames ${st.dtMean} ms apart here, worst ${st.dtWorst})`);
   console.log(`   long tasks ${winTasks.length ? winTasks.map((t) => t.ms).join(', ') + ' ms' : 'none'}; long animation frames ${winLoaf.length}:`);
   for (const x of winLoaf.sort((a, b) => b.ms - a.ms).slice(0, 8)) console.log(`     ${String(x.ms).padStart(5)} ms (${whereAt(x.at)}): render ${x.render} ms, of it style and layout ${x.style}; scripts ${x.scripts.map((y) => `${y.what} ${y.ms}${y.forced ? ` (forced layout ${y.forced})` : ''}`).join('; ')}`);
+  if (args.includes('--debug')) console.log(`   whole bakes: ${JSON.stringify(await page.evaluate(() => { const b = window.__mst.bakes ?? []; window.__mst.bakes = []; return b; }))}`);
   console.log(`   pictures to the graphics card: ${row.tex.n} (${row.tex.mpx} M px, ${row.tex.ms} ms); heap ${row.heap?.join(' > ')} MB`);
   console.log(`   the page's work in the window (ms, inclusive): ${Object.entries(row.work).slice(0, 14).map(([k, v]) => `${k} ${v}`).join('; ')}`);
   for (const l of longest) console.log(`   ${String(Math.round(l.dt)).padStart(5)} ms frame (${l.stage}${l.since !== null ? ` +${l.since}` : ''}): named ${l.top} ms, the browser's own ${l.other} ms; ${Object.entries(l.work).map(([k, v]) => `${k} ${Math.round(v)}`).join(', ')}${l.tex.n ? `; ${l.tex.n} pictures ${l.tex.mpx} Mpx ${l.tex.ms} ms${l.big.length ? ` [${l.big.join('; ')}]` : ''}` : ''}`);
