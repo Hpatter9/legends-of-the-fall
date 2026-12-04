@@ -26,6 +26,9 @@ behind.
   `art-source/hero-attack-inbetweens/sources.json` and packed by `pack-hero-inbetweens.py`, as its prompt asked.
   `register-inbetweens.py` wrote `render/attackInbetweenArt.ts` again.
 - **The idle boxes** were measured again (`tools/summon-smooth/idle-boxes.py`).
+- **Tone twins.** A sheet's tone twins beside it (`<sheet>_deep.png`, `_brown`, `_tan`, `_olive`) that are byte-for-byte copies of it are
+  written again with it. Today that is only the Knight's `hero_soldier_back_deep.png`, which `test/knight-sprite.test.ts` holds identical.
+  It was missed at first and copied by hand in 0.702. A truly recoloured twin is left alone.
 
 ## The scale: drawn smaller than asked
 
