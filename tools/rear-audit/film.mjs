@@ -3,7 +3,7 @@
 // several tiles towards the foes' rows through the game's own sprite (`UnitSprite.update` with a step, as the fight moves it), drawn by
 // the game's renderer; each hero's crop is taken every eighth of a step. Writes its frames to out/rear-film/ and the sheets docs/samples/rear-audit/live-sheet.jpg and live-boards.jpg.
 //
-//   npm run web && node tools/rear-audit/film.mjs [kind or awakened:kind ...]
+//   npm run web && node tools/rear-audit/film.mjs [kind | awakened:kind | kind@grade ...]   (NAME=side-on: the sheets' name, live by default)
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ const { build } = await import('esbuild');
 await build({ entryPoints: ['tools/hero-remakes/fixture.ts'], outfile: 'out/web/art-fixture.js', bundle: true, platform: 'browser', format: 'iife', globalName: 'ART_FIXTURE', logLevel: 'silent' });
 await build({ entryPoints: ['tools/hero-remakes/fixture.ts'], outfile: 'out/rear-film-seed.cjs', bundle: true, platform: 'node', format: 'cjs', logLevel: 'silent' });
 const seed = require('../../out/rear-film-seed.cjs');
-const OUT = 'out/rear-film';   // (the frames; the sheets are written to docs/samples/rear-audit/)
+const OUT = `out/rear-film-${process.env.NAME ?? 'live'}`;   // (the frames; the sheets are written to docs/samples/rear-audit/)
 mkdirSync(OUT, { recursive: true });
 // (a spread across the classes, and the awakened and mythic rears the audit hesitated over)
 const PICKS = process.argv.slice(2).length ? process.argv.slice(2) : [
@@ -36,7 +36,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 const meta = seed.startedMeta(7);
 meta.unlocked = [...seed.ALL_HEROES]; meta.heroesSeen = [...seed.ALL_HEROES];
 // (the awakened sheets are fetched at start only for the heroes the save has awakened)
-meta.awakened = Object.fromEntries(PICKS.filter((p) => p.startsWith('awakened:')).map((p) => [p.slice(9), 1]));
+meta.awakened = Object.fromEntries(PICKS.filter((p) => p.startsWith('awakened:')).map((p) => [p.slice(9).split('@')[0], 1]));
 for (const k of Object.keys(meta.awakened)) meta.shards = { ...meta.shards, [k]: 9999 };   // (a save keeps an awakening only with the shards it cost)
 await page.addInitScript((m) => {
   localStorage.setItem('legends.meta', JSON.stringify(m));
@@ -48,9 +48,17 @@ await page.waitForFunction(() => window.__game, null, { timeout: 90000 });
 await page.addScriptTag({ url: `${url}/art-fixture.js` });
 
 const STEPS = 3, PER = 8, MS = 650;
+// (three a batch; a kind awakened and the same kind plain never share a batch, as the save holds one awakening a kind, nor does one kind
+//  appear twice, as the field takes one of each)
+const BATCHES = [];
+for (const p of PICKS) {
+  const kind = p.replace('awakened:', '').split('@')[0], awake = p.startsWith('awakened:');
+  const fit = BATCHES.find((b) => b.length < 3 && b.every((q) => q.replace('awakened:', '').split('@')[0] !== kind && q.startsWith('awakened:') === awake));
+  if (fit) fit.push(p); else BATCHES.push([p]);
+}
 const shots = [];
-for (let i = 0; i < PICKS.length; i += 3) {
-  const batch = PICKS.slice(i, i + 3).map((p) => ({ kind: p.replace('awakened:', ''), awake: p.startsWith('awakened:') ? 1 : 0, label: p.replace(':', ' ') }));
+for (let i = 0; i < BATCHES.length * 3; i += 3) {
+  const batch = BATCHES[i / 3].map((p) => ({ kind: p.replace('awakened:', '').split('@')[0], grade: +(p.split('@')[1] ?? 1), awake: p.startsWith('awakened:') ? 1 : 0, label: p.replace(':', ' ') }));
   const placed = await page.evaluate((batch) => {
     const g = window.__game, a = window.ART_FIXTURE;
     document.getElementById('tipSkip')?.click();
@@ -58,7 +66,7 @@ for (let i = 0; i < PICKS.length; i += 3) {
     const kinds = batch.map((h) => h.kind);
     g.meta.party = kinds;
     g.run = a.newRun(7, kinds, g.meta.castle, 0, 999);
-    g.run.roster = kinds.map((kind, j) => ({ id: j + 1, kind, grade: 1 }));
+    g.run.roster = batch.map((h, j) => ({ id: j + 1, kind: h.kind, grade: h.grade }));
     g.run.squad = kinds.map((_, j) => j + 1); g.run.nextId = kinds.length + 1;
     g.newBattle(); g.endIntro?.(); g.app.ticker.start();
     const b = g.b, heroes = b.units.filter((u) => u.side === 'hero');
@@ -117,4 +125,4 @@ for (let i = 0; i < PICKS.length; i += 3) {
 writeFileSync(`${OUT}/frames.json`, JSON.stringify(shots, null, 1));
 console.log(`${shots.length} frames, errors: ${errors.length ? errors.join(' | ') : 'none'}`);
 await browser.close(); server.close();
-execFileSync('python3', ['tools/rear-audit/film-sheet.py', OUT, 'docs/samples/rear-audit'], { stdio: 'inherit' });
+execFileSync('python3', ['tools/rear-audit/film-sheet.py', OUT, 'docs/samples/rear-audit', process.env.NAME ?? 'live'], { stdio: 'inherit' });
