@@ -292,6 +292,7 @@ import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
 import { coachOn, COVERED_TIPS, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
 import { bossFigure, foeFace } from './foeFace';
+import { GOOD_CASTS, GOOD_REACT } from './sim/autoCast';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
@@ -3112,11 +3113,22 @@ class Game {
   }
   /** QUEST-POSSIBLE: the Auto switches a taken quest holds off for this fight (the player's own setting is left as it is). */
   private autoHeld: AutoHold = {};
-  /** Tell the battle what Auto covers (AUTO-CAST): the heroes' ultimates only. KING-FIRST 6 (hand casting, the owner's rule "no auto cast"):
-   *  the king's spells and the Decree are cast by the player's hand alone, in every fight and under auto-replay, which casts none. */
+  /** Tell the battle what Auto covers (AUTO-CAST). KING-FIRST 6 (hand casting, the owner's rule "no auto cast"): in a fight the player
+   *  plays, the king's spells and the Decree are cast by the player's hand alone, and Auto covers the heroes' ultimates only.
+   *  AUTO-PLAY-CASTS (the owner: "in auto play, ultimates and spells are automatic"): under an auto-replay the game plays the waves, so it
+   *  casts them too: the king's spells (his cast list) and the Decree by the chooser, at the good hand-casting player's pace (`GOOD_REACT`,
+   *  `GOOD_CASTS`), and every ultimate on its own (`ultAutoOn`). Called every frame: the chooser's own state is left as it is. */
   private setAutoOn(b: Battle): void {
     b.autoUlt = this.ultAutoOn();
-    b.autoSpells = undefined;
+    if (!this.auto) {
+      b.autoSpells = undefined;
+      b.autoReact = undefined;
+      b.autoCasts = undefined;
+      return;
+    }
+    b.autoSpells ??= kingCastList(this.meta, settings().ruler);
+    b.autoReact = GOOD_REACT;
+    b.autoCasts = GOOD_CASTS;
   }
   /** The Auto button as the save and the replay have it. */
   private showAuto(): void {
