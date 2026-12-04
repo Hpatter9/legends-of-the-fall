@@ -290,6 +290,7 @@ import { autoRunes, mergesReady } from './sim/runes';
 import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
 import { coachOn, COVERED_TIPS, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
+import { foeFace } from './foeFace';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
@@ -3005,7 +3006,8 @@ class Game {
     const grade = u.grade ?? 1;
     const sprite = h ? portrait(lookSheet(h.kind, heroRank(this.meta, h.kind), h.grade), 48, h.grade) : portrait(u.look ?? UNITS[u.def].sheet, 48, u.side === 'hero' ? grade : 1);
     // (HUD-FACES: a hero of the party, or a guest, shows its painted face, its awakened form's once awakened)
-    const pic = h ? heroFace(h.kind, this.run.local ? (u.awaken ?? 0) : awakenedOf(this.meta, h.kind), 96, sprite) : sprite;
+    // (FOE-HIRES: a foe with a painting shows its painted face)
+    const pic = h ? heroFace(h.kind, this.run.local ? (u.awaken ?? 0) : awakenedOf(this.meta, h.kind), 96, sprite) : u.side === 'foe' && !u.look ? foeFace(u.def, 48, sprite) : sprite;
     // (GUEST-HERO: a guest the player does not own reads none of its kind's lasting talents or gear; a guest wears a GUEST tag)
     this.info.open(infoOf(this.b, u, { meta: this.run.local || (h?.guest && !guestOwned(this.meta, h)) ? undefined : this.meta, gear: h?.gear, autoUlt: this.ultAutoOn(), runes: h && !h.guest ? this.run.runes?.worn[h.kind] : undefined }), pic, !!h?.guest);
     play('tap');
