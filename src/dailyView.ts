@@ -15,6 +15,7 @@ import dailyChestUrl from './art/release/daily-chest.webp';
 import { dailyTheme } from './sim/dailyThemes';
 import { themeBlock } from './themeView';
 import { iconEl } from './sweepIcons';
+import { foeFace } from './foeFace';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -40,8 +41,9 @@ export function showDailyStart(m: Meta, date: number, go: (auto?: number) => voi
   root.setAttribute('aria-label', `Daily challenge: ${boss.name}`);
   const head = el('div', 'dayHead');
   head.append(el('span', 'dayTitle', 'Daily challenge'), el('span', 'dayDate', dayName(date)));
-  const face = portrait(boss.sheet, theme ? 96 : 144);
-  face.className = 'dayFace';
+  // (FOE-HIRES: the boss's painted face where it has one)
+  const face = foeFace(boss.id, theme ? 72 : 144, portrait(boss.sheet, theme ? 96 : 144));
+  face.classList.add('dayFace');
   const name = el('div', 'dayBoss');
   name.append(el('small', '', 'Boss of the day'), el('span', '', boss.name));
   const facts = el('ul', 'dayFacts');
