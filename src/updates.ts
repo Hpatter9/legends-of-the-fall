@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.694.0',
+    date: '2026-12-03',
+    title: 'Each Eidolon leaves its own mark',
+    notes: ['Askel\'s foes burn and weaken, Nivra freezes, Voltara stuns then slows, Gorm guards and shields your heroes, and Aurelan blinds foes and heals heroes half.', 'Vaelkhar\'s strike falls hardest of all; the Vaelkhar Heart now makes it a tenth harder still. Blinded is a new ailment: every attack misses while it lasts.'],
+  },
+  {
     version: '0.693.0',
     date: '2026-12-03',
     title: 'The Werewolf Brute walks away right',

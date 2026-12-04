@@ -31,12 +31,12 @@ export const READY_WAIT_MS = 1500;
 
 /** One line of what each Eidolon's call does, short enough for a node. The Eidolon builder keeps these with the calls' effects. */
 export const NODE_LINES: Record<string, string> = {
-  askel: 'Burns the field; warms heroes',
+  askel: 'Foes burn and are weakened',
   nivra: 'Freezes every foe',
-  aurelan: 'Raises the fallen; heals, shields',
-  voltara: 'Charges ultimates; +5 mana',
-  gorm: 'Heroes take half damage',
-  vaelkhar: 'Strips boons; heroes drain',
+  aurelan: 'Blinds foes; heals heroes half',
+  voltara: 'Stuns foes, then slows them',
+  gorm: 'Heroes guarded and shielded',
+  vaelkhar: 'The hardest strike of all',
 };
 
 /** A node's one line. */

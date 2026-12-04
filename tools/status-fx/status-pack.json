@@ -33,5 +33,7 @@
  "fear.back": "dark-smoke-s",
  "fear.halo": "white-exclaim-s",
  "fear.motes": "white-sweat-s",
- "fear.icon": "white-exclaim-x"
+ "fear.icon": "white-exclaim-x",
+ "blind.halo": "stand-in: silence.halo in gold (tools/status-fx/blind-standin.py)",
+ "blind.icon": "stand-in: curse.icon in gold (tools/status-fx/blind-standin.py)"
 }

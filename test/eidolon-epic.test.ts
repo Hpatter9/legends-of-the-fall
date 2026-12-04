@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bareBoard } from './bare';
 import { addUnit, startBattle, stepBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
-import { armEidolon, STRIKE } from '../src/sim/eidolons';
+import { armEidolon, EFFECT, STRIKE } from '../src/sim/eidolons';
+import { hasAil } from '../src/sim/ailments';
 import { columnMult, EIDOLON_SHAPES, inCone, keptAim, SHAPE, strikeShape } from '../src/sim/eidolonShapes';
 import { orderEidolon, replayLog } from '../src/sim/orders';
 
@@ -115,14 +116,14 @@ test('Vaelkhar: dragged into the dark, then the survivors spat out for a second 
   const weak = spawn(b, 'skeleton', 1, 2);
   weak.hp = Math.ceil(weak.maxHp * 0.5);
   const ev1 = call(b, 'vaelkhar');
-  assert.ok(Math.abs(share(e) - STRIKE.ELITE * SHAPE.DRAG) < 0.01, `dragged ${share(e)}`);
+  assert.ok(Math.abs(share(e) - STRIKE.ELITE * EFFECT.MIGHT * SHAPE.DRAG) < 0.01, `dragged ${share(e)}`);
   assert.equal(weak.alive, false, 'a wounded one falls to the drag');
   assert.ok(plain.alive, 'an ordinary one lives through the drag...');
   assert.ok(!ev1.some((x) => x.kind === 'eidolon' && x.phase === 'done'), 'the strike is not over');
   assert.ok((e.stunUntil ?? 0) < b.t + 200, 'not held yet');
   const ev2 = stepBattle(b);
   assert.ok(ev2.some((x) => x.kind === 'eidolon' && x.phase === 'hit' && x.hit === 1), 'the spit lands on the next tick');
-  assert.ok(Math.abs(share(e) - STRIKE.ELITE * (SHAPE.DRAG + SHAPE.SPIT)) < 0.01, `spat ${share(e)}`);
+  assert.ok(Math.abs(share(e) - STRIKE.ELITE * EFFECT.MIGHT * (SHAPE.DRAG + SHAPE.SPIT)) < 0.01, `spat ${share(e)}`);
   // (the spit strikes only those left standing: the fallen take no second blow)
   assert.equal(plain.alive, false, '...and falls to the spit');
   assert.ok(!ev2.some((x) => x.kind === 'hit' && x.to === weak.id));
@@ -344,16 +345,18 @@ test('Nivra: slithers in, slaps, leaps off the top and dives onto the ring\'s mi
   assert.deepEqual(epicHits('nivra', m, false), [m.EXIT + NIVRA.HIT1, m.EXIT + NIVRA.HIT2]);
 });
 
-test('Askel\'s burn lies on the ground his torrent scorched, in patches that never overlap, drawn low', () => {
+test('Askel\'s scorched ground smoulders in patches that never overlap, on the foes\' ground, a look: the burning is on the foes (EIDOLON-RIDERS)', () => {
   const b = arena();
   spawn(b, 'knight', 3, 9);
-  for (const [u, v] of [[1, 1], [2, 2], [3, 1], [4, 2], [5, 1]]) spawn(b, 'eliteGorrak', u, v, { hp: 10 });
+  const foes = [[1, 1], [2, 2], [3, 1], [4, 2], [5, 1]].map(([u, v]) => spawn(b, 'eliteGorrak', u, v, { hp: 10 }));
   const ev = call(b, 'askel');
-  const zones = b.zones.filter((z) => z.eid);
-  assert.ok(zones.length >= 1);
-  for (const a of zones) for (const c of zones) if (a !== c) assert.ok(Math.abs(a.u - c.u) > 2 || Math.abs(a.v - c.v) > 2, 'no overlap');
-  assert.ok(ev.filter((e) => e.kind === 'zone').every((e) => (e as { what?: string }).what === 'smoulder'));
-  assert.ok(zones.every((z) => z.v <= 4), 'on the foes\' ground, not the heroes\'');
+  const patches = ev.filter((e) => e.kind === 'zone') as { u: number; v: number; what?: string }[];
+  assert.ok(patches.length >= 1);
+  for (const a of patches) for (const c of patches) if (a !== c) assert.ok(Math.abs(a.u - c.u) > 2 || Math.abs(a.v - c.v) > 2, 'no overlap');
+  assert.ok(patches.every((e) => e.what === 'smoulder'));
+  assert.ok(patches.every((z) => z.v <= 4), 'on the foes\' ground, not the heroes\'');
+  assert.equal(b.zones.length, 0, 'no burning zone in the fight');
+  assert.ok(foes.filter((f) => f.alive).some((f) => hasAil(f, 'burn', b.t)), 'the foes burn');
 });
 
 test('Voltara: strides in, plants her staff, the cage charges and lets go on the hit; she winds her key and walks off the way she came', () => {

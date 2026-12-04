@@ -22,7 +22,7 @@
 
 import type { Battle, BattleEvent } from './sim/battle';
 import type { Meta } from './sim/meta';
-import { drainBonus } from './sim/vaelkharHeart';
+import { heartGift } from './sim/vaelkharHeart';
 import { armEidolon, canCallEidolon, eidolonById, eidolonFullName, EIDOLONS, type Eidolon } from './sim/eidolons';
 import { orderEidolon } from './sim/orders';
 import { blowHorn, boundOf, chooseEidolon, chosenOf, HORN, hornHeld, hornOf, hornReady, noteSeen, seenCall } from './sim/warHorn';
@@ -331,7 +331,7 @@ export class EidolonCall {
     const m = this.opts.meta();
     const id = chosenOf(m);
     this.trialOf = typeof trial === 'string' ? trial : undefined;
-    if (hornReady(m) && id) armEidolon(b, id, { mid, trial: !!trial, drainBonus: drainBonus(m), may: boundOf(m) });
+    if (hornReady(m) && id) armEidolon(b, id, { mid, trial: !!trial, gift: heartGift(m), may: boundOf(m) });
     this.refresh(b);
     // (the figure, the sheets and the ground's pictures made ready before they are needed, so the cinematic never waits on them)
     this.warm(id);
@@ -413,7 +413,7 @@ export class EidolonCall {
     // (a fight already going, as a Last Stand carried on from its save: armed now)
     if (b.phase === 'fight' && !b.eidolon) {
       const id = chosenOf(this.opts.meta());
-      if (id && hornReady(this.opts.meta())) armEidolon(b, id, { drainBonus: drainBonus(this.opts.meta()), may: boundOf(this.opts.meta()) });
+      if (id && hornReady(this.opts.meta())) armEidolon(b, id, { gift: heartGift(this.opts.meta()), may: boundOf(this.opts.meta()) });
     }
     this.refresh(b);
   }

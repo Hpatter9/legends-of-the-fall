@@ -121,6 +121,12 @@ export const STATUS_STYLES: Record<AilmentKey, StatusStyle> = {
     motes: { place: 'motes', size: 0.45, at: 0.85, alpha: 0.95, frameMs: 120, n: 1 },
     icon: icon(110),
   } },
+  // (EIDOLON-RIDERS: Aurelan's blind; a gold-white glare round the head, stand-ins recoloured from the silence's ring and the curse's eye
+  //  until its painted parts land, docs/notes/eidolon-riders-art-prompts.md)
+  blind: { name: 'Blinded', tint: 0xfff3c8, rim: 0xffe08a, parts: {
+    halo: { place: 'halo', size: 0.46, at: 0.9, alpha: 1, frameMs: 120 },
+    icon: icon(120),
+  } },
 };
 
 /** The parts drawn in front of the body (FX-CLEAR): drawn see-through, `OVER_FIGHTER_STATUS_ALPHA` of their own alpha, so the
