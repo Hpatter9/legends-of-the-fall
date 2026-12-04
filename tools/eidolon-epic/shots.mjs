@@ -20,6 +20,8 @@ const [W, H] = SIZE.split('x').map(Number);
 const PICKS = opt('--picks', 'askel').split(',');
 // (the wave: 15 is the Orc Warband's last boss, who outlives a call; a plain wave such as 3 ends on the strike)
 const STAGE = Number(opt('--stage', '15'));
+// (`--army infernal`: the army whose wave is filmed; orcs by default)
+const ARMY = opt('--army', 'orcs');
 const SHORT = args.includes('--short');
 const REDUCED = args.includes('--reduced');
 const HORN = args.includes('--horn');
@@ -100,15 +102,15 @@ async function open(eidolons, confirmed) {
 }
 
 async function intoFight(page, party) {
-  await page.evaluate(([party, stage]) => {
+  await page.evaluate(([party, stage, ARMY]) => {
     const g = window.__game;
     g.app.ticker.start();
     const r = JSON.parse(JSON.stringify(g.run));
-    Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'orcs' }, stage: stage, over: false, cleared: false, gold: 0, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
+    Object.assign(r, { seed: 4242, mode: { kind: 'army', army: ARMY }, stage: stage, over: false, cleared: false, gold: 0, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
     document.getElementById('home').hidden = true;
     g.startRun(r);
     g.autoArrange(true);
-  }, [party, STAGE]);
+  }, [party, STAGE, ARMY]);
   await page.waitForTimeout(800);
 }
 
@@ -151,6 +153,35 @@ for (const pick of PICKS) {
         if (after >= 0 || (!playing && t > 500)) after += 32;
       }
       console.log('clip', pick, n, 'frames');
+      await ctx.close();
+      continue;
+    }
+    if (process.env.BLIND) {
+      // (BLIND-ART: every foe on the board shown blinded, a look forced for the shot only; then where each stands, its body's top and
+      //  where its glare is, on the screen, read as the picture is taken)
+      await page.evaluate(() => window.__step(1500));
+      await page.evaluate(() => {
+        const g = window.__game;
+        for (const u of g.b.units.filter((x) => x.side === 'foe' && x.alive)) u.ail = [...(u.ail ?? []), { kind: 'blind', until: g.b.t + 600000, by: 0, every: 1, n: 0 }];
+      });
+      await page.evaluate(() => window.__step(200));
+      await page.waitForTimeout(300);
+      const foes = await page.evaluate(() => {
+        const g = window.__game;
+        const out = [];
+        for (const u of g.b.units.filter((x) => x.side === 'foe' && x.alive)) {
+          const s = g.sprites.get(u.id);
+          if (!s) continue;
+          const feet = s.root.toGlobal({ x: 0, y: 0 });
+          const top = s.root.toGlobal({ x: 0, y: s.body.y - s.tall / s.sizeNow });
+          const glare = s.ail.bits.find((b) => b.part.head)?.sp.getGlobalPosition();
+          out.push({ def: u.def, x: Math.round(feet.x), y: Math.round(feet.y), top: Math.round(top.y), glare: glare && [Math.round(glare.x), Math.round(glare.y)] });
+        }
+        return out;
+      });
+      await page.screenshot({ path: `${OUT}/blind-${ARMY}-${STAGE}${TAG}.png`, timeout: 180000 });
+      writeFileSync(`${OUT}/blind-${ARMY}-${STAGE}${TAG}.json`, JSON.stringify(foes));
+      console.log('blind', JSON.stringify(foes));
       await ctx.close();
       continue;
     }

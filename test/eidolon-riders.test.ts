@@ -10,7 +10,7 @@ import { AIL, ailmentsOf, blindFor, blindMiss, hasAil } from '../src/sim/ailment
 import { armEidolon, EFFECT, EIDOLONS, mightOf, STRIKE } from '../src/sim/eidolons';
 import { orderEidolon, replayLog } from '../src/sim/orders';
 import { REST } from '../src/sim/statRest';
-import { shownAilments, STATUS_STYLES } from '../src/render/statusStyles';
+import { EYES_AT, eyesOf, partAlpha, shownAilments, STATUS_STYLES } from '../src/render/statusStyles';
 import { NODE_LINES } from '../src/hornFanRules';
 
 function arena(): Battle {
@@ -201,4 +201,15 @@ test('the horn fan\'s lines say what each now does', () => {
   assert.match(NODE_LINES.voltara, /slow/i);
   assert.match(NODE_LINES.gorm, /shield/i);
   assert.match(NODE_LINES.vaelkhar, /damage|hardest|strike/i);
+});
+
+test('the blind\'s glare is laid on the eyes, by sheet (a default for the rest), and drawn as light at its own alpha', () => {
+  const halo = STATUS_STYLES.blind.parts.halo!;
+  assert.ok(halo.head && halo.light);
+  assert.equal(partAlpha(halo), halo.alpha, 'not thinned');
+  assert.equal(eyesOf('hk_imp'), EYES_AT);
+  assert.equal(eyesOf(undefined), EYES_AT);
+  assert.ok(eyesOf('hk_orc_warlord') < EYES_AT, 'a spiked helm stands over his eyes');
+  assert.ok(eyesOf('karasu_tengu') > EYES_AT, 'a bird\'s head carries them high');
+  assert.ok(EYES_AT > 0.6 && EYES_AT < 0.95);
 });

@@ -41,9 +41,25 @@ a passive has been cast). So the blind is added to the ailments (`AilmentKey` `'
 - It saves with CON (`SAVE_OF`), takes the boss share, and a cleanse or a ward clears or stops it, as every ailment.
 - On the board it shows as the others do (`STATUS_STYLES.blind`: a gold-white glare over the head and its chip's icon), and in a hero's
   live stats (`AILMENT_WORDS`: "Blinded").
-- **Its looks are stand-ins** until the painted sheet lands: the silence's ring and the curse's eye recoloured gold-white, laid in a new
-  last row of the status atlas by `tools/status-fx/blind-standin.py`. The prompt is in `eidolon-riders-art-prompts.md`, with a row in
-  `docs/art-needed.md`; the importer (`import-status-art.py`) now wants `blind.png` with the other eleven sheets.
+- **Its looks are the owner's painting** (PR #815, `art-source/eidolon-riders/blind.png`, wired in on `claude/blind-art`): a glare over
+  the eyes, a band of gold light with a flare at each end that swells and fades over six frames, and an eye struck by a star of light for
+  the chip. Until it landed, the silence's ring and the curse's eye stood in, recoloured gold by a tool since removed. The importer
+  (`import-status-art.py`) wants `blind.png` with the other eleven sheets; it was run on all twelve, and only its blind row was laid in
+  the atlas (the rest of a full rebuild matched the atlas, bar the curse's icon, which PIXELLAB-ART painted after the sheets and a
+  rebuild would put back to the skull).
+- **The glare is laid on the eyes**, not at a share of the frame (BLIND-ART, the director's ask): the halo part is flagged `head`, and
+  stands at the sheet's eye height (`EYES`, read off the idle frames, a share of the figure from the feet: 0.74 for the Orc Warlord, whose
+  spiked helm stands well over his eyes, 0.9 for the crow-headed tengu and the skeletons, `EYES_AT` 0.8 for the rest). It rides with the
+  body (a flier's lift and bob, `body.y`), and is measured on the fighter's own height: the ailments' layer hangs under a root already
+  scaled by the fighter's size, and `tall` carries that size too, so every other part sits higher and larger on a big fighter than its
+  `at` says. That is left as it is for the eleven others (moving it would move their looks on every boss); only the glare is laid right.
+- It is drawn as light (`light`: added, at its own alpha), the one part over the body not thinned by FX-CLEAR (`fx-clear.test.ts` names it):
+  at half alpha the thin painted band did not show, on a small foe least of all. Its size is 0.7 of the fighter's height, so the band spans
+  the head.
+- Filmed with the blind forced on every foe (`BLIND=1 node tools/eidolon-epic/shots.mjs --army <army> --stage <n>`, which writes each
+  foe's feet, top and glare on the screen beside the picture): the Orc Warlord, the Demon Lord (tall and winged), and the flying imps and
+  demons (small), `docs/samples/eidolon-riders/blind-heads.webp`; the chip and the Warlord's glare, `blind-chip.webp`; Aurelan's call at
+  393 x 852, 360 x 780 and 412 x 915, `blind-aurelan.webp`. No page errors or missing files.
 - Nothing reads it unless a fighter is blinded, and only Aurelan's call blinds: no other fight changes.
 
 ## Vaelkhar's Heart
@@ -115,7 +131,7 @@ fighter's list as it stands, not through `ailmentsOf`, which folds an old single
 ## On the board, and the checks
 
 - Each effect shows as the game's statuses already show: the burning and weakened foes' flames and chips, the frozen foes' ice, the stunned
-  and chilled foes' chips, the blinded foes' gold glare and eye chip (the stand-ins), and the shielded heroes' light bubble; Gorm's call
+  and chilled foes' chips, the blinded foes' gold glare and eye chip, and the shielded heroes' light bubble; Gorm's call
   still floats "Stone skin" over each hero, and Vaelkhar's struck foes trail their purple wisps.
 - Every call filmed at 393 x 852, 360 x 780 and 412 x 915 to 13.5 s from the horn, no page errors or missing files:
   `docs/samples/eidolon-riders/riders-<size>.webp`, the board 11 s from the horn, as each call's effect sits on it.
