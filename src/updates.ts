@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.702.0',
+    date: '2026-12-04',
+    title: 'Heroes walk away from you',
+    notes: ['Heroes now turn their backs as they walk up the board: 37 rear views redrawn, from the Strigoi to the Werewolf.', 'Rear views are drawn at the same size as the front, so heroes no longer shrink when they turn.'],
+  },
+  {
     version: '0.701.0',
     date: '2026-12-04',
     title: 'The castle\'s streets, worn and cobbled',
