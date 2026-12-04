@@ -6,6 +6,8 @@ place, and the war table's quest notes (a pinned parchment note, its wax seal an
 drop in by that name: until they land the game draws stand-ins in code (a misty gradient plain with motes, light shafts and runes; a
 code-drawn note and seal).
 
+**Landed** (PR #799) and wired in: `tools/hero-field/pack.py` packs the four paintings; see `docs/notes/hero-field.md`, "Art".
+
 **Style, always:** the game's own, dark gothic fantasy, hand-painted, rich colour, gilded brass and gold trim, clean silhouettes, no
 text, no letters, no numbers, no logo, no watermark, original work.
 
@@ -18,7 +20,8 @@ under `src/art/` for the size of a hero on the field (about 64 to 96 px tall on 
 The field is about two upright phone screens wide (the game pans across it and pinches in a little), so the painting is wide but not
 panoramic. The heroes stand on it in rows, from about a fifth of the way down to the bottom; the painting needs open, flat-ish ground
 there, nothing in the way of small standing figures, and its interest in the sky and the far distance. The game animates it over the top
-(drifting motes, slow light shafts, the runes' glow, mist moving), so paint it still, with those places clear to see.
+(drifting motes, slow light shafts, the runes' glow, mist moving), so paint it still, with those places clear to see. Once it lands it
+takes the place of the stand-in's still picture (`paintPlain` in `src/heroField.ts`) and is given ALIVE life over it.
 
 ```text
 Repository hpatter9/legends-of-the-fall, branch art/hero-field. Save as art-source/hero-field/field.png.

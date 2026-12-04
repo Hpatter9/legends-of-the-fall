@@ -39,6 +39,10 @@ export interface ArmiesHooks {
   onBack(): void;
   /** WAR-TABLE: the keep was tapped: the Castle tab. */
   onCastle?(): void;
+  /** HERO-FIELD: a quest's note on the map was tapped: its giver's card (the giver's key, the quest's id). */
+  onQuest?(giver: string, id: string): void;
+  /** HERO-FIELD: the quest board's bundle by the keep was tapped: the full list. */
+  onQuestBoard?(): void;
   /** An army to open on (the one just cleared, with a chest waiting); the furthest unlocked when unset. */
   focus?: string;
   /** WAR-TABLE-BACK: an army whose camp the table opens on, its page not opened (Back from the War Council). */
@@ -79,6 +83,8 @@ export function drawArmies(body: HTMLElement, m: Meta, hooks: ArmiesHooks): void
       table.stop();
       hooks.onCastle?.();
     },
+    ...(hooks.onQuest ? { quest: (giver: string, id: string) => hooks.onQuest!(giver, id) } : {}),
+    ...(hooks.onQuestBoard ? { board: () => hooks.onQuestBoard!() } : {}),
   });
   const head = el('div', 'wtHead');
   head.append(el('small', 'wrEyebrow', 'THE WAR ROOM'), el('h1', 'wrTitle', 'Armies'));

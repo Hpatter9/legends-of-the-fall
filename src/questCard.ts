@@ -116,10 +116,18 @@ export function closeGiverCard(): void {
   wrap = null;
 }
 
-/** What a giver has for the player now: a quest to hand in, else one they offer, else one of theirs going. */
-function topic(m: Meta, key: string): { q: QuestDef; kind: 'handIn' | 'offer' | 'going' } | null {
+/** What a giver has for the player now: a quest to hand in, else one they offer, else one of theirs going. With `id` (HERO-FIELD: a
+ *  quest's note on the war table), that quest of theirs, in whichever of those states it is in; the giver's most pressing one if it is
+ *  no longer theirs to show (handed in or gone). */
+function topic(m: Meta, key: string, id?: string): { q: QuestDef; kind: 'handIn' | 'offer' | 'going' } | null {
   const s = m.quests;
   if (!s) return null;
+  const asked = id ? questById(id) : undefined;
+  if (asked && giverKeyOf(asked) === key) {
+    const a = s.active.find((x) => x.id === id);
+    if (a) return { q: asked, kind: isDone(a) ? 'handIn' : 'going' };
+    if (s.offers.some((o) => o.id === id)) return { q: asked, kind: 'offer' };
+  }
   const mine = (id: string) => {
     const q = questById(id);
     return !!q && giverKeyOf(q) === key;
@@ -155,8 +163,8 @@ export function idleLine(m: Meta, key: string): string {
   return idle[done.length % idle.length];
 }
 
-/** Open a giver's card over the home screen. */
-export function openGiverCard(m: Meta, key: string, hooks: CardHooks): void {
+/** Open a giver's card over the home screen; with `id`, on that quest of theirs (a quest's note on the war table). */
+export function openGiverCard(m: Meta, key: string, hooks: CardHooks, id?: string): void {
   closeGiverCard();
   const host = document.getElementById('home') ?? document.body;
   wrap = el('div', 'qcWrap');
@@ -169,7 +177,7 @@ export function openGiverCard(m: Meta, key: string, hooks: CardHooks): void {
   who.append(el('b', '', g.name), el('small', '', g.title));
   head.append(faceOf(key, 'qFace big'), who);
   card.append(head);
-  const t = topic(m, key);
+  const t = topic(m, key, id);
   const lines = el('div', 'qcLines');
   const row = el('div', 'qcRow');
   const btn = (label: string, cls: string, go: () => void) => {
@@ -207,7 +215,7 @@ export function openGiverCard(m: Meta, key: string, hooks: CardHooks): void {
       play('tap');
       hooks.changed();
       // (a quest battle taken: the card turns to its Fight at once)
-      if (battleOfQuest(t.q.id) && hooks.fight) return openGiverCard(m, key, hooks);
+      if (battleOfQuest(t.q.id) && hooks.fight) return openGiverCard(m, key, hooks, t.q.id);
       closeGiverCard();
     });
     take.disabled = !!why;

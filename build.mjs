@@ -144,7 +144,7 @@ for (const f of readdirSync('src/art/crown-terrace').filter((f) => f.endsWith('.
 }
 mkdirSync(`${out}/ui`, { recursive: true });
 // (ART-WIRE-SMALL: and the few painted pieces kept as .webp there, the tutorial's pointing hand: ui/coach-hand.webp)
-for (const f of readdirSync('src/art/ui').filter((f) => /\.(png|webp)$/.test(f) && !f.startsWith('tab-'))) {
+for (const f of readdirSync('src/art/ui').filter((f) => /\.(png|webp)$/.test(f) && !f.startsWith('tab-') && f !== 'tavern-hearth.png')) {
   copyFileSync(`src/art/ui/${f}`, `${out}/ui/${f}`);
   UI_FILES.push(`ui/${f}`);
 }
@@ -192,6 +192,14 @@ if (existsSync('src/art/keep-map'))
     copyFileSync(`src/art/keep-map/${f}`, `${out}/ui/keep-map/${f}`);
     UI_FILES.push(`ui/keep-map/${f}`);
   }
+// (HERO-FIELD: the Hero Field's painted spirit plain, ui/hero-field/field.webp, cached for offline; src/heroFieldArtData.ts places its life.
+//  Its quest notes are war-table pieces, copied with them below)
+mkdirSync(`${out}/ui/hero-field`, { recursive: true });
+if (existsSync('src/art/hero-field'))
+  for (const f of readdirSync('src/art/hero-field').filter((f) => f.endsWith('.webp'))) {
+    copyFileSync(`src/art/hero-field/${f}`, `${out}/ui/hero-field/${f}`);
+    UI_FILES.push(`ui/hero-field/${f}`);
+  }
 // (WAR-TABLE: the war table's miniatures, ui/war-table/<name>.webp, cached for offline; src/warTableArtData.ts places them)
 mkdirSync(`${out}/ui/war-table`, { recursive: true });
 if (existsSync('src/art/war-table'))
@@ -200,12 +208,8 @@ if (existsSync('src/art/war-table'))
     UI_FILES.push(`ui/war-table/${f}`);
   }
 if (TACTIC_ART.length) mkdirSync(`${out}/ui/tactics`, { recursive: true });
-// Tavern activity paintings are separate from battle/roster illustrations.
-mkdirSync(`${out}/ui/tavern`, { recursive: true });
-for (const f of readdirSync('src/art/tavern/guests').filter((f) => f.endsWith('.webp'))) {
-  copyFileSync(`src/art/tavern/guests/${f}`, `${out}/ui/tavern/${f}`);
-  UI_FILES.push(`ui/tavern/${f}`);
-}
+// (HERO-FIELD: the painted tavern's guests and room (src/art/tavern/guests/, src/art/ui/tavern-hearth.png) are no longer shipped or
+//  cached: the Hero Field took the tavern's place and nothing draws them. The paintings stay in the repository)
 if (Object.keys(KING_ART).length) mkdirSync(`${out}/ui/king-field`, { recursive: true });
 for (const p of Object.values(KING_ART)) {
   const f = p.split('/').pop();
@@ -389,7 +393,7 @@ const writeIndexHtml = () => {
             readFileSync('src/eidolonChains.css', 'utf8') +
             readFileSync('src/stall.css', 'utf8'),
         )
-        .replace('/*__KEEP_KINGDOM_CSS__*/', () => readFileSync('src/keepKingdom.css', 'utf8') + readFileSync('src/battleCommand.css', 'utf8') + readFileSync('src/fightHud.css', 'utf8') + readFileSync('src/unitInfo.css', 'utf8') + readFileSync('src/battleReports.css', 'utf8') + readFileSync('src/jrpgRecap.css', 'utf8') + readFileSync('src/trophyWall.css', 'utf8') + readFileSync('src/heroArtwork.css', 'utf8') + readFileSync('src/settingsMenu.css', 'utf8') + readFileSync('src/bossBig.css', 'utf8') + readFileSync('src/questBattles.css', 'utf8') + readFileSync('src/oneEach.css', 'utf8') + readFileSync('src/easyMerge.css', 'utf8') + readFileSync('src/guest.css', 'utf8') + readFileSync('src/secret.css', 'utf8') + readFileSync('src/relicCard.css', 'utf8') + readFileSync('src/stats.css', 'utf8') + readFileSync('src/tactics.css', 'utf8') + readFileSync('src/ornateMenus.css', 'utf8') + readFileSync('src/shop.css', 'utf8') + readFileSync('src/trialCard.css', 'utf8') + readFileSync('src/nemesis.css', 'utf8') + readFileSync('src/paintedCombat.css', 'utf8') + readFileSync('src/paintedBattlePopups.css', 'utf8') + readFileSync('src/paintedBattleReports.css', 'utf8') + readFileSync('src/paintedDeployment.css', 'utf8') + readFileSync('src/paintedTavern.css', 'utf8') + readFileSync('src/paintedSpells.css', 'utf8') + readFileSync('src/kingPage.css', 'utf8') + readFileSync('src/alive.css', 'utf8') + readFileSync('src/castleRemake.css', 'utf8') + readFileSync('src/duelShow.css', 'utf8') + readFileSync('src/warRoom.css', 'utf8') + readFileSync('src/paintedButtonsSlices.css', 'utf8') + readFileSync('src/pauseTips.css', 'utf8') + readFileSync('src/partyLine.css', 'utf8') + readFileSync('src/firstSteps.css', 'utf8') + readFileSync('src/spellFan.css', 'utf8') + readFileSync('src/combatKing.css', 'utf8') + readFileSync('src/runeFloat.css', 'utf8') + readFileSync('src/sweepIcons.css', 'utf8') + readFileSync('src/ultBar.css', 'utf8') + readFileSync('src/hornFan.css', 'utf8') + readFileSync('src/mergeMark.css', 'utf8') + readFileSync('src/paintedButtons.css', 'utf8'))
+        .replace('/*__KEEP_KINGDOM_CSS__*/', () => readFileSync('src/keepKingdom.css', 'utf8') + readFileSync('src/battleCommand.css', 'utf8') + readFileSync('src/fightHud.css', 'utf8') + readFileSync('src/unitInfo.css', 'utf8') + readFileSync('src/battleReports.css', 'utf8') + readFileSync('src/jrpgRecap.css', 'utf8') + readFileSync('src/trophyWall.css', 'utf8') + readFileSync('src/heroArtwork.css', 'utf8') + readFileSync('src/settingsMenu.css', 'utf8') + readFileSync('src/bossBig.css', 'utf8') + readFileSync('src/questBattles.css', 'utf8') + readFileSync('src/oneEach.css', 'utf8') + readFileSync('src/easyMerge.css', 'utf8') + readFileSync('src/guest.css', 'utf8') + readFileSync('src/secret.css', 'utf8') + readFileSync('src/relicCard.css', 'utf8') + readFileSync('src/stats.css', 'utf8') + readFileSync('src/tactics.css', 'utf8') + readFileSync('src/ornateMenus.css', 'utf8') + readFileSync('src/shop.css', 'utf8') + readFileSync('src/trialCard.css', 'utf8') + readFileSync('src/nemesis.css', 'utf8') + readFileSync('src/paintedCombat.css', 'utf8') + readFileSync('src/paintedBattlePopups.css', 'utf8') + readFileSync('src/paintedBattleReports.css', 'utf8') + readFileSync('src/paintedDeployment.css', 'utf8') + readFileSync('src/heroField.css', 'utf8') + readFileSync('src/paintedSpells.css', 'utf8') + readFileSync('src/kingPage.css', 'utf8') + readFileSync('src/alive.css', 'utf8') + readFileSync('src/castleRemake.css', 'utf8') + readFileSync('src/duelShow.css', 'utf8') + readFileSync('src/warRoom.css', 'utf8') + readFileSync('src/paintedButtonsSlices.css', 'utf8') + readFileSync('src/pauseTips.css', 'utf8') + readFileSync('src/partyLine.css', 'utf8') + readFileSync('src/firstSteps.css', 'utf8') + readFileSync('src/spellFan.css', 'utf8') + readFileSync('src/combatKing.css', 'utf8') + readFileSync('src/runeFloat.css', 'utf8') + readFileSync('src/sweepIcons.css', 'utf8') + readFileSync('src/ultBar.css', 'utf8') + readFileSync('src/hornFan.css', 'utf8') + readFileSync('src/mergeMark.css', 'utf8') + readFileSync('src/paintedButtons.css', 'utf8'))
         .replace('__VERSION__', version),
     ),
   );

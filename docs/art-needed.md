@@ -112,7 +112,13 @@ Repo Hpatter9/legends-of-the-fall, branch art/rear-views. Save to art-source/her
 
 ## Done (kept for reference, nothing to paint)
 
-**Painted on 3 December, being wired in:** Nivra's coil and spring (PR #792), the 17 views below the battlefield (PR #798), and the Hero Field's spirit plain with the quest note, seal and bundle (PR #799). Their prompts stay in `docs/notes/eidolon-epic-art-prompts.md`, `battle-vista-art-prompts.md` and `hero-field-art-prompts.md`.
+**Painted on 3 December, being wired in:** Nivra's coil and spring (PR #792) and the 17 views below the battlefield (PR #798). Their prompts stay in `docs/notes/eidolon-epic-art-prompts.md` and `battle-vista-art-prompts.md`.
+
+**The Hero Field's spirit plain and the quest notes (HERO-FIELD), painted (PR #799) and wired in:** the plain packed by
+`tools/hero-field/pack.py` to `src/art/hero-field/field.webp`, the Heroes tab's background, with ALIVE life laid over it (its shafts
+breathing, its rune ring's stars glowing in turn round the ring, its far stones glinting, mist and motes drifting); the note, its seal and
+the board's bundle to `src/art/war-table/quest-*.webp`, pinned on the war table's map (`docs/notes/hero-field.md`). The prompts stay in
+`docs/notes/hero-field-art-prompts.md`.
 
 **Landed and wired in (ART-WIRE-5, `docs/notes/art-wire-5b.md`):** the kings' fuller sheets (PR #782, 60 sheets: cut by
 `tools/combat-king/cut-art.py`, the 16-frame idles breathing slower and mirrored for the west views, each cast's light leaving the painted

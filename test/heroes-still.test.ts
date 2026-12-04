@@ -5,21 +5,22 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-test('the tavern\'s light layer is painted at rest and never joins the moving loop', () => {
-  const src = readFileSync('src/paintedTavern.ts', 'utf8');
-  assert.match(src, /new AmbientLayer\(SCENE_LIFE\.tavern, backdrop\.src, \{ fit: 'fill' \}, 'ptLife', true\)/);
-  const layer = readFileSync('src/render/ambientLayer.ts', 'utf8');
-  assert.match(layer, /this\.showing = !this\.still && /, 'a still layer is never counted as showing, so the loop never paints it');
+test('HERO-FIELD: the Hero Field that took the tavern\'s place moves by the owner\'s ask, and holds still with motion reduced', () => {
+  const src = readFileSync('src/heroField.ts', 'utf8');
+  assert.match(src, /prefers-reduced-motion: reduce/);
+  // (with motion reduced the loop draws once a change and rests; the idle frame is the first)
+  assert.match(src, /const moving = !this\.reduced \|\| this\.pointers\.size > 0/);
+  assert.match(src, /idleFrame\(t, count, this\.heroes\.indexOf\(hero\), this\.reduced\)/);
 });
 
 test('every moving background on the Heroes screens is stopped by a rule loaded after the rules that start it', () => {
   const alive = readFileSync('src/alive.css', 'utf8');
   const block = alive.slice(alive.indexOf('HEROES-STILL'));
-  for (const sel of ['.ptTavern .ptScene *', '.heroRoster .hcard .heroCardMotes', '.heroDetail .hpic .heroCardHalo', '.heroDetail .hpic .heroCardMotes', '.dossierAtmosphere::before', '.dossierAtmosphere::after'])
+  for (const sel of ['.heroRoster .hcard .heroCardMotes', '.heroDetail .hpic .heroCardHalo', '.heroDetail .hpic .heroCardMotes', '.dossierAtmosphere::before', '.dossierAtmosphere::after'])
     assert.ok(block.includes(sel), sel);
   assert.match(block, /animation: none !important/);
-  // (alive.css comes after keepKingdom.css and paintedTavern.css in the page's styles, where the animations are set)
+  // (alive.css comes after keepKingdom.css in the page's styles, where the animations are set)
   const build = readFileSync('build.mjs', 'utf8');
   const at = (f: string) => build.indexOf(`src/${f}`);
-  assert.ok(at('alive.css') > at('keepKingdom.css') && at('alive.css') > at('paintedTavern.css'));
+  assert.ok(at('alive.css') > at('keepKingdom.css'));
 });
