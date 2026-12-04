@@ -173,6 +173,22 @@ export const findPrice = (g: Gear, stage: number, perTier = 28): number => (g.ru
 /** The line a find gets on the result screen ("Frostbrand (weapon, Rare Lv 7: +6% attack)"). */
 export const foundLine = (g: Gear): string => (g.rune ? `${g.name} (${gearText(g)})` : `${g.name} (${g.slot}, ${gearText(g)})`);
 
+/** A boss's rune brings a trophy piece with it (kept on the run, some of them coming home: `keptTrophies`). */
+function bossTrophy(run: Run, g: Gear): void {
+  const t = trophyPiece(run, g.id);
+  (run.trophies ??= []).push(t);
+  (run.bossFinds ??= []).push(t.id);
+}
+
+/** NO-LAST-RUNES (the owner: "runes dont need to drop in a final boss fight since they cant be added after that"): a rune found on a run's
+ *  last fight is drawn as ever (the same draws, so nothing else moves) and then let go, for no fight is left to wear it in; a boss's still
+ *  brings its trophy. False for anything else: a piece, or a rune with fights still to come. */
+export function lastRuneLet(run: Run, g: Gear, source: number | undefined, last: boolean): boolean {
+  if (!last || !g.rune || !run.runes) return false;
+  if (source === SOURCE.boss) bossTrophy(run, g);
+  return true;
+}
+
 /** Put a find in the run's pack: a real piece in `run.pack`, simple gear in `run.items`. */
 export function stow(run: Run, g: Gear, source?: number): void {
   if (g.rune && run.runes) {
@@ -182,11 +198,7 @@ export function stow(run: Run, g: Gear, source?: number): void {
       run.gold += BREAK_GOLD;
       (run.found ??= []).push(`${runeName(r.broke)} broken for ${BREAK_GOLD} gold (the bag was full)`);
     }
-    if (source === SOURCE.boss) {
-      const t = trophyPiece(run, g.id);
-      (run.trophies ??= []).push(t);
-      (run.bossFinds ??= []).push(t.id);
-    }
+    if (source === SOURCE.boss) bossTrophy(run, g);
     return;
   }
   if (g.piece) {
