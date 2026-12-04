@@ -10,6 +10,7 @@ import { momentKey, SCENES, SCENE_ORDER, type CastMember, type Moment, type Scen
 import { FAMILY_NAMES } from './sceneFamilies';
 import { modeOpen } from './modeUnlock';
 import { UNITS } from './units';
+import { BONDS } from './bonds';
 
 /** The scenes seen, from what was saved: only known ids, each once. A save with no list that has picked its heroes has seen the opening. */
 export function readScenes(raw: unknown, picked: boolean): string[] {
@@ -181,6 +182,8 @@ export function sceneList(m: Meta): SceneRow[] {
     const seen = seenScene(m, id);
     // (FIRST-HOUR: an unseen scene that only a hidden mode can play is not listed while the modes are hidden; one already seen stays)
     if (!seen && sceneOfHiddenMode(id)) continue;
+    // (NO-BONDS: a bond's or a Vengeance's scene not yet seen is not listed while the bonds are off, as none can come; one seen stays)
+    if (!seen && s.family === 'bond' && !BONDS.on) continue;
     if (seen) rows.push({ id, title: s.title, text: s.blurb, seen });
     else if (!s.family) rows.push({ id, title: '???', text: momentText(s.moment), seen });
     else {
