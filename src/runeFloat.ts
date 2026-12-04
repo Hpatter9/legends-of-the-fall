@@ -6,7 +6,7 @@
 // come off, onto another hero, or onto a rune to merge. A finger resting on a rune opens its card; a tap on a worn stone opens the hero's
 // sockets. The rules of runes are `sim/runes.ts`; this only draws them and passes the moves on.
 
-import { dropRune, mergeAll, runeName, runeTargets, runeText, whereRune, RUNE_FLOURISH, RUNE_NAMES, SOCKETS, type Rune, type RuneState } from './sim/runes';
+import { BREAK_GOLD, dropRune, mergeAll, runeName, runeTargets, runeText, whereRune, RUNE_FLOURISH, RUNE_NAMES, SOCKETS, type Rune, type RuneState } from './sim/runes';
 import { heroName } from './sim/heroNames';
 import {
   ARRIVE_MS, BAND_H, arrivals, arrivePoint, bandSlots, dropHangAt, clusterStones, clusterTurn, dropOf, runeMergePreview, socketKinds, spinFrame, RUNE_FLAME,
@@ -14,7 +14,7 @@ import {
 } from './runeFloatRules';
 import { HOLD_LIFT, SNAP_PAD, snapTarget, type DropBody } from './mergeDropRules';
 import { RUNE_ATLAS, RUNE_COLS, RUNE_ROWS, runeRow } from './render/runeArt';
-import { flareOf, bobOf, dripsOf, flameFrame, flickerOf, FLAME_FRAMES, HOVER_SPIN_FRAMES, HOVER_SPIN_MS, DRIP_FALL } from './runeFloatRules';
+import { BREAK_AT_MS, breakFade, clearSpot, easeTo, flareOf, bobOf, dripsOf, flameFrame, flickerOf, FLAME_FRAMES, HOVER_SPIN_FRAMES, HOVER_SPIN_MS, DRIP_FALL } from './runeFloatRules';
 import stonesUrl from './art/fx/rune/stones.webp';
 import flamesUrl from './art/fx/rune/flames.webp';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
@@ -42,6 +42,8 @@ export interface RuneFloatHooks {
   /** DEPLOY-INSPECT: a tap on a stone circling a hero, handed to the page to open that hero's stats (which list its runes); false leaves it
    *  to the sockets card. */
   tapWorn?(kind: string): boolean;
+  /** DROP-VIEW: what covers the board just now (the top bar, the wave's card, the panel), client px: a hanging drop keeps clear of them. */
+  covers?(): { l: number; t: number; r: number; b: number }[];
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -154,7 +156,7 @@ export class RuneFloat {
    *  board is gone: it then holds its last place), so it pans and zooms with the board; and it waits there until the next deploy calls it up
    *  to the row (`layOut`: its rise starts from where it hangs then). Looks only, on its own clock and never waited on (FREEZE-FIX): the
    *  wave's end goes on under it. Several drops at once stand side by side. */
-  pop(r: Rune, x: number, y: number, i = 0, of = 1, anchor?: () => { x: number; y: number } | null): void {
+  pop(r: Rune, x: number, y: number, i = 0, of = 1, anchor?: () => { x: number; y: number } | null, breaks = false): void {
     const still = reduced();
     this.pops.get(r.id)?.el.remove();
     const e = el('div', 'rfPop');
@@ -164,13 +166,16 @@ export class RuneFloat {
     for (const st of stones) st.style.backgroundImage = `url(${RUNE_ATLAS})`;
     box.append(...stones);
     e.append(box);
+    // (RUNE-FLOOR: a rune a full bag could not take still falls from the foe, then breaks into its gold where it hangs)
+    if (breaks) e.append(el('b', 'rfGold', `+${BREAK_GOLD}`));
     const side = (i - (of - 1) / 2) * 52;
     const p0 = { x: x + side, y };
     e.style.transform = `translate(${p0.x}px, ${p0.y}px)`;
     document.body.append(e);
-    const held = { el: e, at: { ...p0 } };
+    const held = { el: e, at: { ...p0 }, shown: { ...p0 } };
     this.pops.set(r.id, held);
     const t0 = performance.now();
+    let last = t0;
     const step = (t: number) => {
       if (!e.isConnected || this.pops.get(r.id) !== held) return;
       const ms = t - t0;
@@ -178,8 +183,21 @@ export class RuneFloat {
       const a = anchor?.();
       if (a) held.at = { x: a.x + side, y: a.y };
       const p = dropHangAt(ms, still);
-      e.style.transform = `translate(${held.at.x.toFixed(1)}px, ${(held.at.y + p.dy).toFixed(1)}px) scale(${p.s.toFixed(3)})`;
-      e.style.opacity = p.a.toFixed(3);
+      // (DROP-VIEW: never under the top bar, the wave's card or the panel: where its tile would put it under one, it glides to the nearest clear
+      // spot, and back as the cover goes)
+      // (the drops of one fall kept clear as a group, their middle `side` to this one's left, so none lands on another)
+      const wide = ((of - 1) / 2) * 52;
+      const want = clearSpot(held.at.x - side, held.at.y + p.dy, this.hooks.covers?.() ?? [], innerWidth, innerHeight, wide);
+      held.shown = { x: easeTo(held.shown.x, want.x + side, t - last, still || ms < 30), y: easeTo(held.shown.y, want.y - p.dy, t - last, still || ms < 30) };
+      last = t;
+      e.style.transform = `translate(${held.shown.x.toFixed(1)}px, ${(held.shown.y + p.dy).toFixed(1)}px) scale(${p.s.toFixed(3)})`;
+      const gone = breaks ? breakFade(ms) : 1;
+      e.style.opacity = (p.a * gone).toFixed(3);
+      if (breaks) e.classList.toggle('broke', ms >= BREAK_AT_MS);
+      if (gone <= 0) {
+        if (this.pops.get(r.id) === held) this.pops.delete(r.id);
+        return void e.remove();
+      }
       drawStones(stones, r.kind, r.lv, 44, t, still, r.id);
       requestAnimationFrame(step);
     };
@@ -194,7 +212,7 @@ export class RuneFloat {
 
   /** RUNE-FLOAT 2: the dropped runes hanging where they fell, waiting to be called up to the row: their element and where they hang now (the
    *  dy of the hang left out: where the rise starts). */
-  private pops = new Map<number, { el: HTMLElement; at: { x: number; y: number } }>();
+  private pops = new Map<number, { el: HTMLElement; at: { x: number; y: number }; shown: { x: number; y: number } }>();
 
   /** Whether a rune is held now (the page leaves the board's own drag alone). */
   get busy(): boolean {
@@ -267,7 +285,8 @@ export class RuneFloat {
         if (hung) {
           this.pops.delete(r.id);
           hung.el.remove();
-          if (!reduced()) c.arrive = { x: hung.at.x, y: hung.at.y - 24, at: now };
+          // (DROP-VIEW: from where it shows, clear of the covers)
+          if (!reduced()) c.arrive = { x: hung.shown.x, y: hung.shown.y - 24, at: now };
         } else if (from && come.has(r.id) && !reduced()) c.arrive = { x: from.x, y: from.y, at: now + [...come].indexOf(r.id) * 180 };
       }
       c.size = size;

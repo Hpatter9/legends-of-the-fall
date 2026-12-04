@@ -17,7 +17,7 @@ import { armyById, armyIndex, armyUnlocked, ARMIES } from './armies';
 import { BOSS_BANDS, FIELD_BANDS, FOE_BANDS } from './foes';
 import { grantEquipment, itemName, rollEquipment } from './equipment';
 import { gearText, type Gear } from './gear';
-import { findGear, findPrice, foundLine, keepsFind, lastRuneLet, SOURCE, stow } from './runGear';
+import { findGear, findPrice, floorRunes, foundLine, keepsFind, lastRuneLet, noteDrop, SOURCE, stow } from './runGear';
 import { FALLEN, healParty } from './health';
 import { drawEvent, TOWER_EVENT_KINDS } from './events';
 import type { Meta } from './meta';
@@ -907,6 +907,7 @@ export function finishTower(run: Run, b: Battle, won: boolean, stars = 0): void 
   t.promoted = undefined;
   run.best = Math.max(run.best, floor);
   run.found = [];
+  run.dropped = undefined;
   run.stars = (run.stars ?? 0) + stars;
   if (!won) {
     run.over = true;
@@ -983,10 +984,14 @@ export function finishTower(run: Run, b: Battle, won: boolean, stars = 0): void 
   // trophy still comes, and a cursed path's promised prize is still paid)
   const last = kind === 'boss' && !!t.maps && t.act >= t.maps;
   const promised = run.buff?.gear;
+  // (RUNE-FLOOR: at least one rune a fight and two a boss's, what it found and kept counting towards it; the chance of more is as it was)
+  prizes.push(...floorRunes(run, prizes.filter((g) => g !== promised && g.rune).length, kind === 'boss', floor, ((t.act ?? 1) * 1000 + (t.spots ?? 0)) * 4));
   for (const g of prizes) {
     if (g !== promised && lastRuneLet(run, g, g.id === bossDrop ? SOURCE.boss : undefined, last)) continue;
-    stow(run, g, g.id === bossDrop ? SOURCE.boss : undefined);
-    run.found.push(foundLine(g));
+    const res = stow(run, g, g.id === bossDrop ? SOURCE.boss : undefined);
+    if (g !== promised) noteDrop(run, g, res);
+    // (a rune the full bag broke at once is listed once, by its broken line)
+    if (!(g.rune && res?.broke?.id === g.rune.id)) run.found.push(foundLine(g));
     recap?.gear.push(g.name);
   }
   if (run.buff?.gold) run.found.push(`${run.buff.gold} gold from the cursed path`);

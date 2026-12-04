@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.714.0',
+    date: '2026-12-04',
+    title: 'Steadier fight camera; more runes',
+    notes: ['In a regular fight the camera now holds one comfortable zoom, close enough to read the fighters, and follows the action at that height.', 'At a wave\'s start it stays wide until the lines meet, so the incoming foes are seen, then eases in.', 'Every wave now drops at least one rune and every boss at least two (none in a run\'s final fight). A rune that won\'t fit a full bag breaks for 5 gold.'],
+  },
+  {
     version: '0.713.0',
     date: '2026-12-04',
     title: 'Smoother march; Auto casts spells',

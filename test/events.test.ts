@@ -115,9 +115,11 @@ test('a boss stage drops a sure piece of gear, and leaving takes nothing', () =>
   const run = newRun(21);
   run.stage = 5;
   finish(run, true);
-  // (the boss's rune; the won wave's own comes every fourth wave and on the last only: FEWER-RUNES)
-  assert.equal(foundOf(run).length, 1);
-  assert.equal(run.found!.length, 1);
+  // (the boss's rune, its sure piece of level II; the won wave's own comes on the first and every eighth wave and on the last only:
+  // FEWER-RUNES; and RUNE-FLOOR's second, of level I, so a boss wave drops two)
+  assert.equal(foundOf(run).length, 2);
+  assert.equal(run.found!.length, 2);
+  assert.deepEqual(run.dropped!.map((d) => d.lv).sort(), [1, 2], 'the boss\'s level II and the floor\'s level I');
   assert.equal(run.event, undefined);
   run.event = drawEvent(run, 2);
   leaveEvent(run);

@@ -230,7 +230,7 @@ import { bfxMem } from './render/blenderFxArt';
 import { spellTiles } from './render/fxPlace';
 import { coverElements, measureSafe, onCamCover, registerCamCover } from './camSafe';
 import { easeRect, type Rect } from './render/safeRectRules';
-import { engagedAt, followView, heatOf, manualHeld, returnEase, tileKey, type HotSpot } from './render/followCamRules';
+import { combatRange, combatZoom, engagedAt, followView, heatOf, manualHeld, returnEase, tileKey, type HotSpot } from './render/followCamRules';
 import { whichCast } from './fightHudRules';
 import { deployBox, deployFit, deployView, type Top } from './render/deployCam';
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
@@ -288,7 +288,7 @@ import { formationOf, formationSpots, setFormations, shapeFits, type Formation }
 import { pickedFormation, pickedTactic, pickFormation, pickTactic } from './sim/tacticPick';
 import { RuneFloat } from './runeFloat';
 import { RuneOrbit, loadRuneArt, type Wearer } from './render/runeOrbit';
-import { autoMergeCount, bandShown, droppedRunes } from './runeFloatRules';
+import { autoMergeCount, bandShown, dropsShown } from './runeFloatRules';
 import { autoRunes, mergesReady } from './sim/runes';
 import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
@@ -2616,8 +2616,14 @@ class Game {
     if (b.duel) for (const c of this.duelShow.spots()) spots.push({ ...c, engaged: true, heat: 0.01 });
     // (never wider than the board's own width, never closer than a little over the layout's scale, so pixels stay a sensible size)
     const lo = this.minZoom();
-    // (BIGGER-BOARD: closer across, and set down on the board so the room shows board rather than sky; `followCamRules.ts`)
-    const want = followView(spots, this.safe.w, this.safe.h, this.scale, lo, Math.max(lo, Math.min(FOLLOW_IN, 3 / this.scale)), this.tileBox);
+    // (BIGGER-BOARD: set down on the board so the room shows board rather than sky; `followCamRules.ts`. COMBAT-ZOOM: at the owner's one
+    //  zoom, a tile 15% of the room's width, wherever the fighters stand: the follow pans to the fight, it no longer zooms to fit it)
+    const hi = Math.max(lo, Math.min(FOLLOW_IN, 3 / this.scale));
+    // (a duel keeps its own fit, the two and the crowd round the ring: DUEL-SHOW)
+    // (and until the lines meet it may widen to frame everyone, settling, eased, to it as they meet: `combatRange`)
+    const z = b.duel ? null : combatZoom(this.safe.w, TW, this.scale, lo, hi);
+    const [zlo, zhi] = z === null ? [lo, hi] : combatRange(spots, z, lo);
+    const want = followView(spots, this.safe.w, this.safe.h, this.scale, zlo, zhi, this.tileBox);
     if (!want) return;
     this.held = this.held ? settle(this.held, want) : want;
     this.tx = this.held.cx;
@@ -5185,6 +5191,14 @@ class Game {
     this.runeFloat = new RuneFloat($('runeBand'), {
       runes: () => this.run.runes,
       canEdit: () => this.b.phase === 'deploy' && !this.auto,
+      // (DROP-VIEW: what a hanging drop keeps clear of: the top bar, the boss's bar, the wave's card and the panel, as they show now)
+      covers: () =>
+        ['top', 'bossBar', 'result', 'panel']
+          .map((id) => document.getElementById(id))
+          .filter((e): e is HTMLElement => !!e && !e.hidden && e.getClientRects().length > 0)
+          .map((e) => e.getBoundingClientRect())
+          .filter((r) => r.width > 0 && r.height > 0)
+          .map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })),
       // (DEPLOY-INSPECT: a tap on a stone circling a hero chooses that hero, its stats listing the runes; the sockets card from there)
       tapWorn: (kind) => {
         const u = this.b.units.find((x) => x.side === 'hero' && x.alive && x.u >= 0 && x.owner === undefined && x.tag !== undefined && heroOf(this.run, x.tag)?.kind === kind);
@@ -5278,7 +5292,8 @@ class Game {
   private popRunes(before: ReadonlySet<number>): void {
     const runes = this.run.runes;
     if (!runes || this.auto) return;
-    const got = droppedRunes(before, runes.bag);
+    // (RUNE-FLOOR: each rune the wave dropped, one a full bag broke too)
+    const got = dropsShown(this.run.dropped, before, runes.bag);
     if (!got.length) return;
     const at = this.lastFoeAt ?? { x: innerWidth / 2, y: innerHeight * 0.4 };
     // (RUNE-FLOAT 2: anchored in the world: where the foe's tile is on the screen now, until that board is taken down)
@@ -5292,7 +5307,7 @@ class Game {
           return { x: box.left + g.x * k, y: box.top + g.y * k };
         }
       : undefined;
-    got.forEach((r, i) => this.runeFloat.pop(r, at.x, at.y, i, got.length, anchor));
+    got.forEach((d, i) => this.runeFloat.pop(d.rune, at.x, at.y, i, got.length, anchor, d.breaks));
   }
 
   /** RUNE-FLOAT: each frame, the orbits laid round the heroes who wear runes (still for reduced motion). */

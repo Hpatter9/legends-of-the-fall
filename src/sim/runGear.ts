@@ -52,7 +52,7 @@ import type { Meta } from './meta';
 import { OLD_BASES } from './equipBases';
 import { claimLegends } from './legends';
 import { unpackSatchel } from './remedies';
-import { BREAK_GOLD, RUNE_SALT, WAVE_SOURCE, addRune, allRunes, autoRunes, rollRune, runeName, runeStats, takeOffRune, whereRune, type Rune } from './runes';
+import { BREAK_GOLD, FLOOR_SOURCE, RUNE_SALT, WAVE_SOURCE, addRune, allRunes, autoRunes, rollRune, runeName, runeStats, takeOffRune, whereRune, type Rune } from './runes';
 import { mixSeed, Rng } from './rng';
 import { armyIndex } from './armies';
 import { AUTO_WEAR, wearState, type Fought, type WearNote } from './wear';
@@ -150,6 +150,41 @@ export function waveRune(run: Run): Gear {
   return runeGear(r, 'charm');
 }
 
+/** RUNE-FLOOR (the owner: "i want at least 1 rune to drop a wave. and 2 per boss"; docs/notes/rune-floor.md): the fewest runes a won fight
+ *  drops, an ordinary one and a boss's. The drops it already had count towards it (the wave rune, a boss's own, a calamity's kept find).
+ *  Behind its switch, on: the runs recorded before it (`test/ailments-identical.test.ts`) play with it off, as their heroes wear the runes
+ *  they found, and more runes make a later wave's fight another. */
+export const RUNE_FLOOR = { on: true, wave: 1, boss: 2 };
+
+/** The runes a won fight adds to reach its floor: level I, from their own source on the rune side stream (`FLOOR_SOURCE`), each `n` its
+ *  own draw (from `base`: a calamity's fights share a floor, so each passes its own). `have` is the runes it drops already. None in a run
+ *  without runes. */
+export function floorRunes(run: Run, have: number, boss: boolean, stage: number, base = 0): Gear[] {
+  const out: Gear[] = [];
+  if (!run.runes || !RUNE_FLOOR.on) return out;
+  const need = boss ? RUNE_FLOOR.boss : RUNE_FLOOR.wave;
+  for (let n = 0; have + out.length < need; n++) out.push(runeGear(rollRune(run.runes, run.seed, stage, FLOOR_SOURCE, base + n, 1), 'charm'));
+  return out;
+}
+
+/** A rune a fight dropped, and where it went: into the bag, merged into a twin there (`into`, the rune it made, which keeps the twin's id), or
+ *  broken for gold as the bag was full (the page shows each fall from the foe: `Run.dropped`). */
+export interface RuneDrop {
+  id: number;
+  kind: Rune['kind'];
+  lv: number;
+  to: 'bag' | 'merged' | 'broke';
+  into?: number;
+}
+
+/** Note a dropped rune and what the bag did with it (`stow`'s answer). */
+export function noteDrop(run: Run, g: Gear, res: ReturnType<typeof stow>): void {
+  const r = g.rune;
+  if (!r || !run.runes) return;
+  const to: RuneDrop['to'] = res?.broke?.id === r.id ? 'broke' : res?.merged ? 'merged' : 'bag';
+  (run.dropped ??= []).push({ id: r.id, kind: r.kind, lv: to === 'merged' ? res!.merged!.lv : r.lv, to, ...(to === 'merged' ? { into: res!.merged!.id } : {}) });
+}
+
 /** A rune's price in run gold: level I 50, II 120, and 120 more a level past it (FEWER-RUNES: twice the old, for runes four times as
  *  strong). */
 export const RUNE_PRICE: readonly number[] = [0, 50, 120, 240, 360, 480];
@@ -190,7 +225,7 @@ export function lastRuneLet(run: Run, g: Gear, source: number | undefined, last:
 }
 
 /** Put a find in the run's pack: a real piece in `run.pack`, simple gear in `run.items`. */
-export function stow(run: Run, g: Gear, source?: number): void {
+export function stow(run: Run, g: Gear, source?: number): { merged?: Rune; broke?: Rune } | undefined {
   if (g.rune && run.runes) {
     // (a full bag merges the new rune with a twin, or breaks the lowest for a little gold)
     const r = addRune(run.runes, g.rune);
@@ -199,12 +234,13 @@ export function stow(run: Run, g: Gear, source?: number): void {
       (run.found ??= []).push(`${runeName(r.broke)} broken for ${BREAK_GOLD} gold (the bag was full)`);
     }
     if (source === SOURCE.boss) bossTrophy(run, g);
-    return;
+    return r;
   }
   if (g.piece) {
     (run.pack ??= []).push({ ...g.piece, found: runTag(run) });
     if (source === SOURCE.boss) (run.bossFinds ??= []).push(g.piece.id);
   } else (run.items ??= []).push(g);
+  return undefined;
 }
 
 // ---- the pack and what the kinds wear -----------------------------------------------------------------------------------

@@ -118,6 +118,26 @@ export function followView(spots: readonly HotSpot[], w: number, h: number, base
   return board ? seatView(view, f.box, board, h, base) : view;
 }
 
+/** COMBAT-ZOOM (docs/notes/combat-zoom.md): the owner's ask, "i like this zoom level as the auto height for regular combat", from a shot of a
+ *  fight with each tile's top about 15% of the screen's width (58 css px at 393). The follow holds a regular fight at that zoom, a tile
+ *  `TILE` of the room's width on any phone (the room is the safe rectangle, a little narrower than the screen: 0.154 of it is 58 px at 393), rather than fitting the fighters (which went from a tenth of the width before the lines met
+ *  to a fifth once they had). It still looks at the heat-weighted middle and is set down on the board as before. */
+export const COMBAT = { TILE: 0.154 };
+
+/** The fight's zoom (a multiple of `base`) for a room `w` wide, a tile `tw` world px across: `COMBAT.TILE` of the room a tile, kept
+ *  between the follow's limits `lo` and `hi`. */
+export function combatZoom(w: number, tw: number, base: number, lo: number, hi: number): number {
+  return Math.min(hi, Math.max(lo, (COMBAT.TILE * w) / (tw * base)));
+}
+
+/** COMBAT-ZOOM: the zooms the follow may take, `[lo, hi]`, around the combat zoom `z`. Until the lines meet (no fighter in a fight, or
+ *  struck: `followFrame`'s test) it may widen as far as `lo` to frame everyone, so the coming wave, a hero at the back and the king's
+ *  disc are seen; once they meet it holds `z`. The page's camera eases between them (`settle`, the zoom's ease), so there is no snap. */
+export function combatRange(spots: readonly HotSpot[], z: number, lo: number): [number, number] {
+  const met = spots.some((s) => s.engaged || s.heat >= FOLLOW.ENGAGED);
+  return met ? [z, z] : [Math.min(lo, z), z];
+}
+
 /** Whether a camera the player moved is still theirs: a finger on the board, or less than `HOLD_MS` since the last touch. */
 export function manualHeld(lastTouch: number | null, now: number, touching: boolean): boolean {
   if (touching) return true;

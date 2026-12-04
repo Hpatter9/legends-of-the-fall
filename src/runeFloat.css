@@ -52,6 +52,12 @@ body[data-phase='deploy'] #runeHover { display: flex; position: absolute; left: 
 /* the drop's show: the rune popped out of a fallen foe, glowing (runeFloat.ts `pop`) */
 .rfPop { position: fixed; left: 0; top: 0; z-index: 58; pointer-events: none; opacity: 0; filter: drop-shadow(0 0 10px var(--flame)); }
 .rfPop .rfGhostStones::before { left: -38px; top: -38px; width: 76px; height: 76px; }
+/* RUNE-FLOOR: a rune a full bag could not take: it falls and hangs as any drop, then breaks into its gold (the "+5" rises as it fades) */
+.rfPop .rfGold { position: absolute; left: -20px; top: -46px; width: 40px; text-align: center; font: 700 15px/1 var(--body); color: #ffd36a; text-shadow: 0 1px 2px #000, 0 0 6px #000;
+  opacity: 0; transform: translateY(6px); transition: opacity .3s ease-out, transform .7s ease-out; }
+.rfPop.broke .rfGold { opacity: 1; transform: translateY(-14px); }
+.rfPop.broke .rfGhostStones { filter: brightness(1.6) saturate(0.4); }
+@media (prefers-reduced-motion: reduce) { .rfPop .rfGold { transition: none; transform: none; } }
 
 /* the rune held over the finger, lifted as a held hero is; snapped to a match, it says what the two make */
 .rfGhost { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .6)); }

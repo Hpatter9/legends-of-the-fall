@@ -41,6 +41,9 @@ export interface RuneState {
 export const RUNE_SALT = 0x52a4e;
 /** A won wave's own rune is source 20 (the finds' sources are 1 to 12). */
 export const WAVE_SOURCE = 20;
+/** RUNE-FLOOR: the source of the runes a won wave adds to reach its floor (`RUNE_FLOOR`), on the rune side stream: `mixSeed(run.seed,
+ *  RUNE_SALT, stage, FLOOR_SOURCE, n)`. Nothing the fight draws moves. */
+export const FLOOR_SOURCE = 21;
 /** Sockets a hero has; no gear, relic or talent changes it. */
 export const SOCKETS = 3;
 /** Runes the bag holds (RUNE-FLOAT: six, as fit over the bar at 360 wide; it was eight). */
