@@ -409,6 +409,11 @@ export class BoardView {
   retire(look: Look): void {
     const o = this.old;
     if (!o) return;
+    // (MARCH-STUTTER: begun as the march set out (`retireAhead`): it may now be taken in, once it is whole and the screen is still)
+    if (this.retiring && this.retiring.scene.board === o.section) {
+      this.retiring.free = true;
+      return;
+    }
     // (one at a time: a section still being made into its picture is finished first)
     this.settleRetire();
     const scene = { board: o.section, look, rot: o.rot, ou: o.ou, ov: o.ov };
@@ -422,13 +427,27 @@ export class BoardView {
       this.place(scene);
       return;
     }
-    this.retiring = { scene, steps: this.sectionSteps({ ...o.section, landmark: undefined, landmarkAt: undefined }, look, { rot: o.rot, ou: 0, ov: 0, w: o.section.w, d: o.section.d }, undefined, true), made: null, layer: null, rt: null, at: { x: 0, y: 0 }, drawn: 0 };
+    this.startRetire(look, true);
+  }
+
+  /** MARCH-STUTTER: the section just walked off (`demote`) begins to be made into its picture at once, a slice a frame through the march
+   *  (it does not change as the party walks); it is taken in place of its live tiles only once the march is over (`retire`). */
+  retireAhead(look: Look): void {
+    if (!this.old || !this.renderer || this.baked.has(this.old.section)) return;
+    this.settleRetire();
+    this.startRetire(look, false);
+  }
+
+  private startRetire(look: Look, free: boolean): void {
+    const o = this.old!;
+    const scene = { board: o.section, look, rot: o.rot, ou: o.ou, ov: o.ov };
+    this.retiring = { scene, free, steps: this.sectionSteps({ ...o.section, landmark: undefined, landmarkAt: undefined }, look, { rot: o.rot, ou: 0, ov: 0, w: o.section.w, d: o.section.d }, undefined, true), made: null, layer: null, rt: null, at: { x: 0, y: 0 }, drawn: 0 };
   }
 
   /** MARCH-STUTTER: the old section being made into its picture (`retire`): its tiles made a few a frame (`steps`, until `made`), then
    *  drawn into the picture a few a frame (`drawn` of `layer`'s children so far, into `rt`), then the picture taken in the place of the
    *  live tiles on a still frame. */
-  private retiring: { scene: Scene; steps: Generator<void, Built, void>; made: Built | null; layer: Container | null; rt: RenderTexture | null; at: { x: number; y: number }; drawn: number } | null = null;
+  private retiring: { scene: Scene; free: boolean; steps: Generator<void, Built, void>; made: Built | null; layer: Container | null; rt: RenderTexture | null; at: { x: number; y: number }; drawn: number } | null = null;
   /** Made things no longer drawn, destroyed a few a frame (a section's hundred tiles destroyed at once was a stop of its own). */
   private bin: Container[] = [];
   private binLeases: ColumnLease<Texture>[] = [];
@@ -444,7 +463,7 @@ export class BoardView {
         if (x.done) r.made = x.value;
       }
       if (r.made) this.drawRetire(r, () => performance.now() - t0 < RETIRE_SLICE_MS);
-      if (r.made && r.layer && r.drawn >= r.layer.children.length && retireNow(still)) this.endRetire();
+      if (r.free && r.made && r.layer && r.drawn >= r.layer.children.length && retireNow(still)) this.endRetire();
     }
     this.emptyBin(() => performance.now() - t0 < RETIRE_SLICE_MS);
   }
