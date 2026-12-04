@@ -77,9 +77,7 @@ for (const size of sizes) {
   // --- 1 and 2: the Knight's awakening panel, short of Oathgold and then with enough
   {
     const { ctx, page, errors } = await open(w, h);
-    await page.evaluate(() => window.__game.home.openRoster());
-    await page.waitForTimeout(600);
-    await page.locator('.hcard[data-kind="knight"]').click();
+    await page.evaluate(() => window.__game.home.openSheet('knight'));
     await page.waitForTimeout(900);
     await page.getByRole('tab', { name: 'Progression', exact: true }).click();
     await page.waitForTimeout(400);

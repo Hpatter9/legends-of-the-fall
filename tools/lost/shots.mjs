@@ -101,7 +101,7 @@ const skipScenes = async (page) => {
   await heroesTab(page);
   await page.waitForTimeout(1500);
   // (Kenji's sheet on its Skills tab: the Skill book panel, The Ninefold Cut in slot 1)
-  await page.evaluate(() => window.__game.home.openSheet('samurai', false, 'overview'));
+  await page.evaluate(() => window.__game.home.openSheet('samurai', 'overview'));
   await page.waitForSelector('#hmSheet:not([hidden])');
   await page.waitForTimeout(1000);
   await page.evaluate(() => [...document.querySelectorAll('.heroTabs button, [role=tab]')].find((x) => x.textContent.includes('Skills'))?.click());

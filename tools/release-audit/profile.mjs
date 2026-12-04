@@ -227,7 +227,6 @@ const sweep = await page.evaluate(async () => {
   await tryIt('codex', () => h.openCodex());
   await tryIt('armies', () => h.openArmies());
   await tryIt('quests', () => h.openQuests());
-  await tryIt('roster', () => h.openRoster());
   await tryIt('hero sheet', () => h.openSheet(g.meta.unlocked[0]));
   await tryIt('council', () => h.openCouncil());
   await tryIt('houses', () => h.openHouses());

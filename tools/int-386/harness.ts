@@ -7,7 +7,6 @@ import { openRelicCard } from '../../src/relicCard';
 import { openTomeSheet } from '../../src/tomeView';
 import { drawTalents } from '../../src/talentView';
 import { openStall } from '../../src/stallView';
-import { openUpgrades } from '../../src/rankUpList';
 import { openHeroArtwork } from '../../src/heroArtwork';
 import { UnitInfoCard } from '../../src/unitInfo';
 import { portrait } from '../../src/render/sheets';
@@ -48,9 +47,5 @@ const host = (cls: string): HTMLElement => {
   },
   altar: () => showAltarHelp(host('riftAltar')),
   built: () => showBuilt('treasury' as any, 3),
-  upgrades: () => {
-    openUpgrades(meta(), meta().unlocked, () => {}, () => {}, () => {});
-    setTimeout(() => (document.querySelector('.ulAll:not(:disabled)') as HTMLElement ?? document.querySelector('.ulAuto') as HTMLElement)?.click(), 300);
-  },
   artwork: () => openHeroArtwork('knight', document.body),
 };

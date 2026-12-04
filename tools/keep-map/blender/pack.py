@@ -2,8 +2,10 @@
 # to what it shows, written as WebP to src/art/keep-map/ (served as ui/keep-map/<name>.webp by build.mjs, cached for offline play), and
 # listed with its place on the world frame in src/keepMapArtData.ts. A piece rendered at the origin (a building, the keep, a tower, the
 # gate, a plot) is placed by the game at its anchor; the wall's runs and spurs, the ground and the town stand where they were rendered.
-#   python3 tools/keep-map/blender/pack.py
-import glob, json, os
+#   python3 tools/keep-map/blender/pack.py [--only name,name]
+# With --only, just those renders (and their -dusk) are packed and merged into the manifest as it stands, the rest kept as they are: for a
+# piece added later (HERO-FIELD 2: the Hall of Heroes) without every other raw render to hand.
+import glob, json, os, re
 from PIL import Image
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -14,11 +16,23 @@ RAW = os.path.join(ROOT, 'out', 'keep-map', 'raw')
 ART = os.path.join(ROOT, 'src', 'art', 'keep-map')
 os.makedirs(ART, exist_ok=True)
 
+ONLY = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else []
+DATA = os.path.join(ROOT, 'src', 'keepMapArtData.ts')
 entries = {}
 fx = {}
 total = 0
+if ONLY:
+    # (the manifest as it stands: its boxes and its life, kept for every piece not packed again)
+    old = open(DATA).read()
+    for k, a, b, c, d in re.findall(r"^  '([^']+)': \[([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+)\],$", old, re.M):
+        entries[k] = [float(a), float(b), float(c), float(d)]
+    fx_block = old.split('export const KEEP_FX')[1].split('};')[0]
+    for k, body in re.findall(r"^  '([^']+)': \[(.*)\],$", fx_block, re.M):
+        fx[k] = [[a, float(b), float(c)] for a, b, c in re.findall(r"\['(\w+)', ([\d.]+), ([\d.]+)\]", body)]
 for path in sorted(glob.glob(os.path.join(RAW, '*.png'))):
     name = os.path.basename(path)[:-4]
+    if ONLY and name not in ONLY and name.removesuffix('-dusk') not in ONLY:
+        continue
     meta = json.load(open(path[:-4] + '.json'))
     x0, y0, x1, y1 = meta['px']
     res = meta['res']
@@ -43,6 +57,7 @@ for path in sorted(glob.glob(os.path.join(RAW, '*.png'))):
     else:
         im.save(out, quality=86 if not full else 80, method=6)
     total += os.path.getsize(out)
+    print(f'{name}: {os.path.getsize(out) / 1e3:.1f} KB')
     entries[name] = [round(x0 / res, 2), round(y0 / res, 2), round(im.width / res, 2), round(im.height / res, 2)]
     if meta.get('fx') and not name.endswith('-dusk'):
         fx[name] = meta['fx']
@@ -65,10 +80,14 @@ for k, v in fx.items():
     lines.append(f"  '{k}': [{', '.join(f'[{chr(39)}{a}{chr(39)}, {b}, {c}]' for a, b, c in v)}],")
 lines.append('};')
 spots = json.load(open(os.path.join(ROOT, 'out', 'keep-map', 'outskirts.json')))
+if ONLY:
+    # (the outskirts as the manifest has them)
+    body = old.split('export const KEEP_OUTSKIRTS')[1]
+    spots = [[float(u), float(v), int(k)] for u, v, k in re.findall(r'\[([\d.]+), ([\d.]+), (\d+)\]', body)]
 lines.append('/** KEEP-MAP 3: where the outskirts may stand (world px) and which of the twelve (`out-<k>`): the game shows those just outside the wall. */')
 lines.append('export const KEEP_OUTSKIRTS: readonly (readonly [number, number, number])[] = [')
 for i in range(0, len(spots), 8):
     lines.append('  ' + ' '.join(f'[{u}, {v}, {k}],' for u, v, k in spots[i:i + 8]))
 lines.append('];')
-open(os.path.join(ROOT, 'src', 'keepMapArtData.ts'), 'w').write('\n'.join(lines) + '\n')
+open(DATA, 'w').write('\n'.join(lines) + '\n')
 print(f'{len(entries)} pictures, {total / 1e6:.2f} MB')

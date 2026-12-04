@@ -1,5 +1,5 @@
 // Screenshots of the secret heroes and the hero quests (SECRET-HEROES) at the three phone sizes, and a check that no page shows a secret
-// hero's name: the All heroes list and a secret's sheet, the Recruit tab's collection, the party screen, the codex; then the tale of the
+// hero's name: a secret's sheet, the Recruit tab's collection, the party screen, the codex; then the tale of the
 // Fold: Old Maud's offer on the board and her card, the quest battle's story with the stranger, the deploy, and the hand-in with Vuk's
 // reveal. `npm run web`, then `node tools/secret-heroes/shots.mjs [port] [WxH]`; pictures go to docs/samples/secret-*.png and
 // docs/samples/hero-quest-*.png.
@@ -79,13 +79,8 @@ for (const [w, h] of SIZES) {
     const { ctx, page } = await boot(w, h, { active: [], offers: [], done: [] });
     await heroesTab(page);
     await page.waitForTimeout(1200);
-    await page.evaluate(() => window.__game.home.openRoster());
-    await page.waitForTimeout(800);
-    await page.evaluate(() => { const r = document.querySelector('.rosHead'); const box = r?.closest('#hmSheetBox') ?? r?.parentElement; if (r && box) box.scrollTop = r.offsetTop - 8; });
-    await page.waitForTimeout(300);
-    await shot(page, 'secret-roster', w);
-    await noLeak(page, `${w} roster`);
-    await page.evaluate(() => document.querySelector('.rosRow.secret').click());
+    // (a secret's sheet: Vuk, the werewolf, not yet won)
+    await page.evaluate(() => window.__game.home.openSheet('werewolf'));
     await page.waitForTimeout(600);
     await shot(page, 'secret-sheet', w);
     await noLeak(page, `${w} sheet`);

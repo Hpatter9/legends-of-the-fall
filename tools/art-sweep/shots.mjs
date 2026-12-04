@@ -73,17 +73,8 @@ if (!only || only === 'mid') {
     await dismiss(page);
     await shot(page, `mid-tab-${i}`);
   }
-  // the tavern's rooms (emotes, the rank-up chevron, Hester's coin), then the armies, the codex and the quest log
-  await page.locator('.hmTab').nth(1).click().catch(() => {});
-  await page.waitForTimeout(1500);
-  await dismiss(page);
-  for (const [n, sel] of [['tavern-services', 'text=Tavern services'], ['tavern-heroes', 'text=Your heroes']]) {
-    await page.locator(sel).first().click().catch(() => {});
-    await page.waitForTimeout(1800);
-    await dismiss(page);
-    await shot(page, n);
-  }
-  for (const [n, fn] of [['armies', 'openArmies'], ['codex', 'openCodex'], ['quests', 'openQuests'], ['roster', 'openRoster'], ['sheet', 'openSheet']]) {
+  // the armies, the codex, the quest log and a hero's sheet
+  for (const [n, fn] of [['armies', 'openArmies'], ['codex', 'openCodex'], ['quests', 'openQuests'], ['sheet', 'openSheet']]) {
     await page.evaluate((fn) => window.__game.home[fn]?.(fn === 'openSheet' ? 'archer' : undefined), fn).catch((e) => console.log(fn, e.message));
     await page.waitForTimeout(1800);
     await dismiss(page);

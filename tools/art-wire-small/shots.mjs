@@ -1,7 +1,7 @@
 // ART-WIRE-SMALL (docs/notes/art-wire-small.md): the wired art in place, for a before and after. Photographs a build (ROOT) at the three
 // phone sizes: the tutorial's pointing hand, the Machine's sentry turrets, the Royal crown, the Broadside's ghost ship, a fire wall's
 // burning ground and the stone golem. Writes <OUT>/<label>-<scene>-<w>.png (the whole screen) and <label>-<scene>-<w>-crop.png (round the
-// piece). Fails on a page error. The temperaments, the Sort and Filter, the pull tab, the lands and Ilyra's guardian are photographed by
+// piece). Fails on a page error. The temperaments, the pull tab, the lands and Ilyra's guardian are photographed by
 // their own tools (see the note).
 //
 //   npm run web && ROOT=out/web node tools/art-wire-small/shots.mjs after [scene ...]
@@ -232,20 +232,7 @@ const SCENES = {
     console.log(`${label} ${w}: guardians ${await page.evaluate(() => window.__guards ?? 'n/a')}`);
     await ctx.close();
   },
-  // the roster: its Sort and Filter, the advice cleared
-  async roster(w, h) {
-    const { ctx, page } = await open(w, h, fullSave());
-    await page.evaluate(() => window.__game.home.openRoster());
-    await page.waitForTimeout(1200);
-    await clear(page);
-    await page.waitForTimeout(400);
-    const b = await page.evaluate(() => {
-      const rs = [...document.querySelectorAll('.rosSortBtn, .rosFilterBtn')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
-      return rs.length ? { x0: Math.min(...rs.map((r) => r.left)), x1: Math.max(...rs.map((r) => r.right)), y0: Math.min(...rs.map((r) => r.top)), y1: Math.max(...rs.map((r) => r.bottom)) } : null;
-    });
-    await snap(page, 'roster', w, b && clip(b, 26, w, h));
-    await ctx.close();
-  },
+  // (the roster's Sort and Filter scene went with the roster)
   // (the War Council's pull tab scene went with the pack: PARTY-LINE 2)
   // the Golem Forge's first wave: the stone golems
   async golem(w, h) {

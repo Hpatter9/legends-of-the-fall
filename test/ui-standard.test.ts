@@ -13,7 +13,7 @@ import { newMeta } from '../src/sim/meta';
 /** The dialogs built before the standard: each still draws its own card. Move one onto `ornateMenu` and take it off this list; never add one. */
 const BEFORE_THE_STANDARD = [
   'chestStash.ts', 'dailyView.ts', 'earnedArrival.ts', 'eidolonBinding.ts', 'eidolonChainView.ts',
-  'questCard.ts', 'rankUpList.ts', 'revealCard.ts', 'settingsPicker.ts', 'shopView.ts', 'stallView.ts', 'summonTarot.ts', 'unitInfo.ts',
+  'questCard.ts', 'revealCard.ts', 'settingsPicker.ts', 'shopView.ts', 'stallView.ts', 'summonTarot.ts', 'unitInfo.ts',
 ];
 
 const sources = (dir: string): string[] =>

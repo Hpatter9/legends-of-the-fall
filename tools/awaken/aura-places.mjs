@@ -56,24 +56,8 @@ for (const size of sizes) {
       await page.waitForTimeout(1800);
       await shot(page, 'camp');
     }
-    if (want('tavern')) {
-      await page.evaluate(() => window.__game.home.show('heroes'));
-      await page.waitForTimeout(400);
-      // (the roster opens over the tavern: closed to see the room)
-      await page.evaluate(() => window.__game.home.closeSheet?.());
-      await page.evaluate(() => document.querySelector('.heroRoster .primary, #rosterClose')?.click());
-      await page.waitForTimeout(1600);
-      await shot(page, 'tavern');
-    }
-    if (want('roster')) {
-      await page.evaluate(() => window.__game.home.openRoster());
-      await page.waitForTimeout(1500);
-      await shot(page, 'roster');
-    }
     if (want('dossier')) {
-      await page.evaluate(() => window.__game.home.openRoster());
-      await page.waitForTimeout(600);
-      await page.locator('.hcard[data-kind="wizard"]').click();
+      await page.evaluate(() => window.__game.home.openSheet('wizard'));
       await page.waitForTimeout(1500);
       await shot(page, 'dossier');
     }
@@ -96,9 +80,7 @@ for (const size of sizes) {
   // --- the Rank up card, the awakening burst and its cinematic (the Samurai's first step)
   if (want('rankup')) {
     const { ctx, page, errors } = await open(w, h, true);
-    await page.evaluate(() => window.__game.home.openRoster());
-    await page.waitForTimeout(600);
-    await page.locator('.hcard[data-kind="samurai"]').click();
+    await page.evaluate(() => window.__game.home.openSheet('samurai'));
     await page.waitForTimeout(800);
     await page.getByRole('tab', { name: 'Progression', exact: true }).click();
     await page.waitForTimeout(300);
