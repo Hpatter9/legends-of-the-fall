@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.707.0',
+    date: '2026-12-04',
+    title: 'The Chapel\'s words put right',
+    notes: ['The Chapel\'s card, its finished build and its reveal now speak of its rooms for the fallen, not the old spellbook.', 'The Mage Tower\'s card says what it does now: quickens mana and teaches the king spells.'],
+  },
+  {
     version: '0.706.0',
     date: '2026-12-04',
     title: 'Painted foe faces',
