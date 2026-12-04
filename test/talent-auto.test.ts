@@ -5,9 +5,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startedMeta, type Meta } from '../src/sim/meta';
 import { xpFor } from '../src/sim/levels';
-import { TREES, canLearn, costOf, learn, nodeOf, picksOf, pointsFree, pointsSpent } from '../src/sim/talents';
+import { TREES, canLearn, learn, nodeOf, pointsFree, pointsSpent } from '../src/sim/talents';
 import { DEEP_KITS } from '../src/sim/talentsDeep';
-import { autoPlan, autoPlanAll, autoSpend, autoSpendAll, leansOf, planCost, type Lean } from '../src/sim/talentAuto';
+import { autoPlan, autoSpend, leansOf, planCost, type Lean } from '../src/sim/talentAuto';
 
 const KINDS = Object.keys(TREES);
 const LEVELS = [1, 3, 6, 9, 12, 15, 21, 30, 40, 52, 60, 80, 100];
@@ -162,22 +162,4 @@ test('the picks suit the calling: a tank takes guarding, a damage dealer harm, a
   assert.ok(kn.includes('Iron Resolve') && kn.includes('Last Stand') && kn.includes('Immortal Bastion'), kn.join(', '));
   const sam = pairs('samurai').map((id) => nodeOf('samurai', id)!.name);
   assert.ok(sam.includes('Master of Blades') || sam.includes('Phantom Edge'), sam.join(', '));
-});
-
-test('Auto all: a plan for each hero with points, in roster order, and spending them all', () => {
-  const m = startedMeta(5);
-  const [a, b, c] = m.unlocked.filter((k) => TREES[k]);
-  m.xp[a] = xpFor(9);
-  m.xp[c] = xpFor(30);
-  const plans = autoPlanAll(m, [a, b, c]);
-  assert.deepEqual(plans.map((p) => p.kind), [a, c]);
-  assert.equal(plans[0].points, 3);
-  const before = { a: plans[0].picks, c: plans[1].picks };
-  const done = autoSpendAll(m, [a, b, c]);
-  assert.deepEqual(done, [{ kind: a, picks: before.a }, { kind: c, picks: before.c }]);
-  assert.deepEqual(picksOf(m, a), before.a);
-  assert.equal(picksOf(m, b).length, 0);
-  assert.deepEqual(autoPlanAll(m, [a, b, c]), []);
-  for (const k of [a, c]) assert.ok(!TREES[k].nodes.some((x) => canLearn(m, k, x.id)));
-  assert.ok(costOf(nodeOf(a, before.a[0])!) >= 1);
 });

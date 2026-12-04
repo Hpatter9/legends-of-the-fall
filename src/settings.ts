@@ -22,7 +22,6 @@ import { openCredits } from './credits';
 import { EARLIER, UPDATES, releaseOf, updatesUnseen } from './updates';
 import { CUT_MODES, type CutMode } from './tauntCutRules';
 import { SLIDER_STEP, curvedVolume } from './render/audioRules';
-import { cleanView, viewActive, type RosterView } from './heroFilterRules';
 import { iconText } from './sweepIcons';
 
 const KEY = 'legends.settings';
@@ -78,8 +77,6 @@ export interface Settings {
   /** The Nemesis War's taunt cut-ins (`tauntCutRules.ts`): full, short (the name plate only) or off. A nemesis's first meeting plays in full
    *  unless they are off. */
   nemesisCut: CutMode;
-  /** HEROES-FILTER: the roster's sort and filters (`heroFilterRules.ts`); missing is the list as it always was. */
-  roster?: RosterView;
   /** CINE-OFF (the owner, 2026-11-12: "Turn off the cinematics"): set once a save's settings have had the Cinematics switch turned off this
    *  one time; after it the switch is the player's own again (turned back on, it stays on). */
   cineOff?: boolean;
@@ -133,7 +130,7 @@ export function parseSettings(raw: string | null): Settings {
     duchessHat: validHat(saved.duchessHat),
     ...(saved.starfall === true ? { starfall: true } : {}),
     nemesisCut: CUT_MODES.includes(saved.nemesisCut as CutMode) ? (saved.nemesisCut as CutMode) : DEFAULTS.nemesisCut,
-    ...(viewActive(cleanView(saved.roster)) ? { roster: cleanView(saved.roster) } : {}),
+    // (HERO-FIELD 2: the roster is gone, and the sort and filters an old save kept for it (`roster`) are no longer read: dropped here)
   };
 }
 

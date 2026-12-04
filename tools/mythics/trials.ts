@@ -1,4 +1,4 @@
-import { autoSpendAll } from '../../src/sim/talentAuto';
+import { autoSpend } from '../../src/sim/talentAuto';
 import { giveMastery } from '../skills/mastery';
 import { BUILDINGS, maxLevel, type BuildingId } from '../../src/sim/castle';
 import { EQUIP_LIST, EQUIP_SLOTS, equipItem, grantEquipment, callingOf } from '../../src/sim/equipment';
@@ -27,7 +27,7 @@ for (const level of [75,90]) for (const trial of MYTHIC_BATTLES) {
         if(base) { const item=grantEquipment(meta,{base:base.id,rarity:4,level:20}); equipItem(meta,kind,item.id); }
       }
     }
-    autoSpendAll(meta,party); giveMastery(meta,party,level);
+    for (const kind of party) autoSpend(meta,kind); giveMastery(meta,party,level);
     meta.quests={active:[],offers:[],done:[],won:[trial.id]};
     const run=startQuestBattle(meta,trial.id,party)!;
     while(!run.over) {

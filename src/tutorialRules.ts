@@ -25,7 +25,8 @@ export type TutorialMoment = 'deploy' | 'fight';
 /** The pages a tutorial can wait for instead, the first time each is opened. */
 /** (IAP: 'shop', the Shop's first opening, only in a build that has one: the Play app) */
 /** (WEEKLY-TRIAL: 'trial', the Weekly Trial's card the first time it opens) */
-export type TutorialPage = 'tavern' | 'recruit' | 'council' | 'armies' | 'shop' | 'trial';
+/** (HERO-FIELD 2: 'castle', the Castle tab, where the Hall of Heroes stands beside the keep) */
+export type TutorialPage = 'tavern' | 'recruit' | 'council' | 'armies' | 'shop' | 'trial' | 'castle';
 
 export interface Tutorial {
   id: string;
@@ -208,7 +209,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'tavern',
     title: 'The Hero Field',
-    lines: ['Every hero stands on this plain: yours in the light, the ones still to find as shadows. Tap one for its card.', 'Drag to look along the field, and pinch to look closer.', 'Hester\'s shop, Gwen, the Hall and Upgrade all are on the buttons below; the quests are pinned on the war table.'],
+    lines: ['Your heroes gather on this plain. Tap one for its card; a gold chevron means an upgrade is ready.', 'The shadows behind them are heroes still to unlock.', 'Drag to look along the field, and pinch to look closer. The quests are pinned on the war table.'],
     art: 'ui/buttons/tavern.webp',
     at: 'tavern',
     open: () => true,
@@ -260,19 +261,20 @@ export const TUTORIALS: readonly Tutorial[] = [
     when: 'Three stars on an army',
   },
   {
-    // (HALL-OF-HEROES, docs/notes/hall-of-heroes.md: told on the Heroes tab the first time the Hall lends anything, a hero owned at rank 1)
+    // (HALL-OF-HEROES, docs/notes/hall-of-heroes.md: told the first time the Hall lends anything, a hero owned at rank 1; since HERO-FIELD 2
+    //  the Hall is a building beside the keep, so it is told on the Castle tab)
     id: 'hall',
     title: 'The Hall of Heroes',
     lines: [
+      'The Hall of Heroes stands beside your keep, east of it. Tap it to see what it lends.',
       'Every hero you own lends all your heroes a little strength for each rank it has: Guardians health, Blades attack, Assassins crit, Casters skill charge.',
       'Own every hero of a trait to complete its set, for a title and a reward.',
       'A hero who sits out three army runs comes back Rested, with half again the XP.',
     ],
     art: 'ui/buttons/all-heroes.webp',
-    at: 'tavern',
-    point: '.hallDoor',
-    open: (m) => HALL.on && HALL_STATS.some((s) => hallBonus(m)[s] > 0),
-    when: 'A hero ranks up',
+    at: 'castle',
+    open: (m) => HALL.on && modeOpen(m, 'castle') && HALL_STATS.some((s) => hallBonus(m)[s] > 0),
+    when: 'A hero ranks up, the Castle open',
     newer: true,
   },
   {

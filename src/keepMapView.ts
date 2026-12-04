@@ -11,7 +11,7 @@ import { siteLevel, siteName, siteTop, worksLeft, clockText, chapelLevel, BUILDI
 import { PLOT_IDS, keepLookOf, lookOf, plotOpen, sitesToPlace, wallRings, type KeepMap, type PlotId, type WallRings } from './sim/keepMap';
 import { GLIDE_MS, PLOT_MARK_R, camFor, glideAt, markPulse, plotLook } from './keepBuildRules';
 import {
-  C, KEEP_BOX, WORLD, outskirtsShown, clampCam, gateOf, hitAt, homeCam, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
+  C, HALL_AT, HALL_BOX, HALL_FOOT, KEEP_BOX, WORLD, outskirtsShown, clampCam, gateOf, hitAt, homeCam, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
   zoomLimits, type Cam, type Paths, type Pt, type WallPiece,
 } from './keepMapRules';
 import { FrameGate } from './coolRules';
@@ -80,6 +80,8 @@ export interface MapHooks {
   site(id: SiteId): void;
   /** The keep was tapped. */
   keep(): void;
+  /** HERO-FIELD 2: the Hall of Heroes was tapped (it stands in every castle): its page. */
+  hall(): void;
   /** A hero was tapped. */
   hero(kind: string): void;
   /** Duchess was tapped (she hops; `nest` when she was nesting on her hay), at this point of the page. */
@@ -715,6 +717,7 @@ export class KeepMapView {
     const hit = hitAt(this.toWorld(x, y), 10 / s);
     if (!hit) return;
     if (hit.kind === 'keep') return this.hooks.keep();
+    if (hit.kind === 'hall') return this.hooks.hall();
     const id = this.plots.plots[hit.plot];
     if (id) return this.hooks.site(id);
     // (KEEP-MAP 4: an open plot lists what can go on it; a far plot still shut says why)
@@ -957,6 +960,7 @@ export class KeepMapView {
     const gt = gateOf(this.rings);
     items.push({ y: gt[1] + 2, d: () => this.gatehouse(gt[0], gt[1]) });
     items.push({ y: KEEP_BOX.y + KEEP_BOX.h, d: () => this.keep() });
+    if (seen(HALL_AT[0], HALL_FOOT)) items.push({ y: HALL_FOOT, d: () => this.heroesHall() });
     for (const p of PLOT_IDS) {
       const b = plotBox(p);
       if (!seen(b.x + b.w / 2, b.y + b.h)) continue;
@@ -1298,6 +1302,25 @@ export class KeepMapView {
     }
   }
 
+  /** HERO-FIELD 2: the Hall of Heroes, rendered with the castle's kit; a plain stand-in (a pale hall under a slate roof) until its
+   *  picture has loaded. */
+  private heroesHall(): void {
+    if (this.piece('heroes-hall', HALL_AT[0], HALL_AT[1])) return;
+    const g = this.g;
+    const { x, y, w } = HALL_BOX;
+    g.fillStyle = '#8f877a';
+    g.fillRect(x + 8, y + 30, w - 16, 40);
+    g.fillStyle = '#2f3540';
+    g.beginPath();
+    g.moveTo(x + 4, y + 32);
+    g.lineTo(x + w / 2, y + 8);
+    g.lineTo(x + w - 4, y + 32);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#d9b25a';
+    g.fillRect(x + w / 2 - 6, y + 50, 12, 20);
+  }
+
   /** The keep (a stand-in until the rendered one): a stone donjon among its towers, taller and with more towers as the castle's rank
    *  grows, a banner on its face, and the ruler at its door. */
   private keep(): void {
@@ -1621,6 +1644,22 @@ export class KeepMapView {
         g.strokeText(siteName(id), px, py + 15);
         g.fillText(siteName(id), px, py + 15);
       }
+    }
+    // (HERO-FIELD 2: the Hall of Heroes' name on a plate at the front of its forecourt, at every zoom, so it is found)
+    const [hx, hy] = toScreen(HALL_AT[0], HALL_FOOT + 2);
+    if (hx > -60 && hx < this.vw + 60 && hy > -40 && hy < this.vh + 40) {
+      const text = 'Hall of Heroes';
+      g.font = 'bold 10px Georgia, serif';
+      const tw = g.measureText(text).width + 12;
+      g.fillStyle = 'rgba(28,26,22,.85)';
+      g.strokeStyle = '#dbc18b';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.roundRect?.(hx - tw / 2, hy - 7, tw, 14, 4);
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#f1d9a5';
+      g.fillText(text, hx, hy + 0.5);
     }
   }
 }

@@ -60,7 +60,7 @@ menuFoot(menu, { back: { word: 'close' }, primary: { label: 'Set orders', onClic
 
 These dialogs were drawn before the standard, each with its own card. Most already wear the ornate look (`ornateMenus.css` sections 1
 to 23), but they do not share the builder: `chestStash`, `dailyView`, `earnedArrival`, `eidolonBinding`, `eidolonChainView`,
-`questCard`, `rankUpList`, `revealCard`, `settingsPicker`, `shopView`, `stallView` (the stall page; its ware sheet is standard),
+`questCard`, `revealCard`, `settingsPicker`, `shopView`, `stallView` (the stall page; its ware sheet is standard),
 `summonTarot` and `unitInfo`. When one is touched, move it onto `ornateMenu` and take it off the list in `test/ui-standard.test.ts`.
 
 ## The test

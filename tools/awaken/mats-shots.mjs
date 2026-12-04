@@ -63,9 +63,7 @@ for (const size of sizes) {
   if (want('panel')) {
     const o = await open(w, h, base());
     const { page } = o;
-    await page.evaluate(() => window.__game.home.openRoster());
-    await page.waitForTimeout(600);
-    await page.locator('.hcard[data-kind="knight"]').click();
+    await page.evaluate(() => window.__game.home.openSheet('knight'));
     await page.waitForTimeout(900);
     await page.getByRole('tab', { name: 'Progression', exact: true }).click();
     await page.waitForTimeout(400);

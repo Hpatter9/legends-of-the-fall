@@ -1,8 +1,9 @@
-// HEROES-FILTER (docs/notes/heroes-filter.md, `src/heroFilterRules.ts`): the roster's Sort and Filter.
+// HEROES-FILTER (docs/notes/heroes-filter.md, `src/heroFilterRules.ts`): the heroes' sorts and filters, now the War Council's hero list's
+// (HERO-FIELD 2: the roster, its Sort and Filter sheets and its saved choice are gone from the game).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CLASS_ORDER, ROSTER_SORTS, SORT_INFO, cleanView, filterCount, mythicKnown, passes, rosterRows, sortRows, traitChoices, viewActive, viewLine, viewRows, type RosterRow, type RosterView } from '../src/heroFilterRules';
+import { CLASS_ORDER, ROSTER_SORTS, passes, rosterRows, sortRows, viewRows, type RosterRow, type RosterView } from '../src/heroFilterRules';
 import { newMeta } from '../src/sim/meta';
 import { ALL_HEROES } from '../src/sim/units';
 import { CLASS_OF } from '../src/sim/starter';
@@ -19,10 +20,6 @@ const kinds = (rows: readonly RosterRow[]) => rows.map((r) => r.kind);
 test('the default is the list as it always was: the game’s order, nothing filtered, nothing said', () => {
   const rows = [row('a', { base: 0, level: 3 }), row('b', { base: 1, level: 9 }), row('c', { base: 2, level: 5 })];
   assert.deepEqual(kinds(viewRows(rows, {})), ['a', 'b', 'c']);
-  assert.equal(viewLine({}), '');
-  assert.equal(viewActive({}), false);
-  assert.equal(viewActive({ sort: 'default' }), false);
-  assert.equal(viewActive({}, ' kw '), true, 'a name search counts, so Clear shows');
 });
 
 test('each sort orders by its measure, flips, and settles ties by the game’s order', () => {
@@ -43,7 +40,6 @@ test('each sort orders by its measure, flips, and settles ties by the game’s o
   assert.equal(by({ sort: 'ready' }), 'bca', 'the ready first, each group in the game’s order');
   assert.equal(by({ sort: 'ready', flip: true }), 'abc');
   assert.deepEqual(kinds(rows), ['a', 'b', 'c'], 'the list given is not changed');
-  for (const s of ROSTER_SORTS) assert.ok(SORT_INFO[s].name, s);
 });
 
 test('filters hold together: every group chosen, and any one of the classes or traits chosen', () => {
@@ -66,13 +62,6 @@ test('filters hold together: every group chosen, and any one of the classes or t
   assert.equal(f({ roles: ['support'] }), '');
   assert.equal(f({ mythic: true }), '');
   assert.equal(f({}, 'MAG'), 'mage', 'the search is by name, any case');
-  assert.equal(filterCount({ own: 'owned', classes: ['caster', 'shooter'], traits: ['arcane'], party: 'in', ready: true, mythic: true }), 7);
-});
-
-test('the head says what is on: "Sorted by level · 2 filters"', () => {
-  assert.equal(viewLine({ sort: 'level', classes: ['front'], ready: true }), 'Sorted by level · 2 filters');
-  assert.equal(viewLine({ own: 'owned' }), '1 filter');
-  assert.equal(viewLine({ sort: 'name', flip: true }), 'Sorted by name (z to a)');
 });
 
 test('a hero the save may not name stays hidden whatever the sort or filter', () => {
@@ -83,23 +72,6 @@ test('a hero the save may not name stays hidden whatever the sort or filter', ()
   assert.equal(passes(secret, { own: 'missing', party: 'out' }), true, 'not owned and not in the party give nothing away');
   for (const v of [{ classes: ['caster'] }, { roles: ['front'] }, { traits: ['arcane'] }, { mythic: true }, { ready: true }] as RosterView[]) assert.equal(passes(secret, v), false, JSON.stringify(v));
   assert.equal(passes(secret, {}, 'aaa'), false, 'a name search never finds it');
-  assert.deepEqual(traitChoices([secret]), [], 'its traits are not offered');
-  assert.equal(mythicKnown([secret]), false, 'nor the Mythic filter');
-  assert.equal(mythicKnown(rows), true);
-});
-
-test('a saved choice is made safe: unknown sorts, classes and traits are dropped', () => {
-  assert.deepEqual(cleanView(null), {});
-  assert.deepEqual(cleanView('level'), {});
-  assert.deepEqual(cleanView({ sort: 'default', flip: true }), {}, 'the default has no other way round');
-  assert.deepEqual(cleanView({ sort: 'luck', own: 'all', classes: ['front', 'wizard', 'front', 3], roles: ['striker', 'tank'], traits: ['arcane', 'nope'], party: 'in', ready: 1, mythic: true }), { classes: ['front'], roles: ['striker'], traits: ['arcane'], party: 'in', mythic: true });
-  assert.deepEqual(cleanView({ sort: 'power', flip: true }), { sort: 'power', flip: true });
-});
-
-test('the choice is saved with the settings, an optional field: old saves have none, and a bad one is dropped', () => {
-  assert.equal('roster' in parseSettings(null), false);
-  assert.equal('roster' in parseSettings(JSON.stringify({ roster: { sort: 'nonsense' } })), false);
-  assert.deepEqual(parseSettings(JSON.stringify({ roster: { sort: 'level', ready: true, junk: 1 } })).roster, { sort: 'level', ready: true });
 });
 
 test('the save’s rows: every hero of the game once, in the game’s order, read from the hero data', () => {
@@ -129,23 +101,9 @@ test('the save’s rows: every hero of the game once, in the game’s order, rea
     if (!r.named) assert.equal(r.text, '', `${r.kind}: nothing to search by`);
   }
   for (const k of secretsOf(m)) assert.equal(of(k).named, false, `${k} is secret`);
-  // (the filters offered are the game's own groupings: every trait offered is a trait of a hero that may be named)
-  for (const t of traitChoices(rows)) assert.ok(t in TRAITS && rows.some((r) => r.named && r.traits.includes(t)), t);
-  assert.equal(mythicKnown(rows), false, 'no Mythic may be named yet, so its filter is not offered');
   // (a filter by what a hero is never lets a secret through)
   const secret = new Set(secretsOf(m));
   for (const v of [{ mythic: true }, { classes: [...CLASS_ORDER] }, { traits: Object.keys(TRAITS) }, { ready: true }] as RosterView[]) assert.ok(!viewRows(rows, v).some((r) => secret.has(r.kind)), JSON.stringify(v).slice(0, 40));
-});
-
-test('the roster is drawn from the rules, and its sheets are standard ornate menus', () => {
-  const view = readFileSync('src/heroFilterView.ts', 'utf8');
-  assert.match(view, /ornateMenu\(\{ id: 'rosterSort'/);
-  assert.match(view, /ornateMenu\(\{ id: 'rosterFilter'/);
-  const roster = readFileSync('src/menuHeroes.ts', 'utf8');
-  assert.match(roster, /viewRows\(/);
-  assert.match(readFileSync('src/heroFilterView.ts', 'utf8'), /setSetting\('roster'/);
-  const rules = readFileSync('src/heroFilterRules.ts', 'utf8');
-  assert.doesNotMatch(rules, /document\.|pixi|Math\.random|Date\.now/, 'pure');
 });
 
 // ---- job 2: the War Council's pack, withdrawn by PARTY-LINE 2 (the owner: remove the Satchel and the Plan from the party screen) ----
@@ -167,5 +125,14 @@ test('the pack is gone from the War Council: no drawer, no tab, no packed line; 
   // (the list is still drawn from the roster's rules; PARTY-LINE's role chips and search in place of the roster's Sort and Filter)
   assert.match(party, /viewRows\(this\.rows\(\), v, this\.search\)/);
   assert.doesNotMatch(party, /ptFilters/);
-  assert.match(readFileSync('src/menuHeroes.ts', 'utf8'), /rosterTools\(/);
+});
+
+test('HERO-FIELD 2: the roster is gone, with its Sort and Filter sheets and its saved choice; an old save\'s choice is dropped harmlessly', () => {
+  assert.equal(existsSync('src/heroFilterView.ts'), false);
+  assert.doesNotMatch(readFileSync('src/menuHeroes.ts', 'utf8'), /drawRoster|rosterTools/);
+  assert.doesNotMatch(readFileSync('src/home.ts', 'utf8'), /openRoster|drawRoster/);
+  assert.equal('roster' in parseSettings(JSON.stringify({ roster: { sort: 'level', ready: true } })), false);
+  assert.doesNotThrow(() => parseSettings(JSON.stringify({ roster: 'nonsense', music: 0.5 })));
+  const rules = readFileSync('src/heroFilterRules.ts', 'utf8');
+  assert.doesNotMatch(rules, /document\.|pixi|Math\.random|Date\.now/, 'pure');
 });
