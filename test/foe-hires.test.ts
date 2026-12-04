@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { PAINTED_FOES, foeFaceOf, foeFaceUrl } from '../src/foeFaceRules';
 import { UNITS } from '../src/sim/units';
+import { ARMIES, bossesOf } from '../src/sim/armies';
 
 test('every painted foe is a foe with its face cut and its painting behind it', () => {
   for (const id of PAINTED_FOES) {
@@ -31,4 +32,11 @@ test('the build serves the faces and keeps them offline, and the page smooths th
   assert.match(build, /FOE_FACE_FILES\.map/);
   assert.match(build, /src\/foeFace\.css/);
   assert.match(readFileSync('src/foeFace.css', 'utf8'), /canvas\.foeFace\.foeFace \{ image-rendering: auto; \}/);
+});
+
+test('BOSS-INTRO-FACES: every army boss but the second forest boss has a painting for its intro card', () => {
+  const unpainted = ARMIES.flatMap((a) => bossesOf(a).map((b) => b.id)).filter((id) => !foeFaceOf(id) || !existsSync(`src/art/cine/foe-${foeFaceOf(id)}.webp`));
+  assert.deepEqual([...new Set(unpainted)], ['forestBoss2']);
+  // (the intro asks the herald's painting first, then this, then the sprite's whole figure)
+  assert.match(readFileSync('src/main.ts', 'utf8'), /heraldPortrait\(boss\.def, 'heraldIntro'\) \?\? bossFigure\(boss\.def, 'heraldIntro'\) \?\? wholeFigure\(/);
 });
