@@ -24,3 +24,5 @@ export const quiet = (run: number): boolean => run >= QUIET_FRAMES;
  *  taken in their place on a still frame. Until then its live tiles stay on show, as they were. */
 export const RETIRE_SLICE_MS = 3;
 export const retireNow = (still: boolean): boolean => still;
+/** The section's things drawn into its picture at a time (each a column with what stands on it), in depth order onto what is drawn. */
+export const RETIRE_DRAW_EACH = 12;

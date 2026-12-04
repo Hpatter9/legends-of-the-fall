@@ -6,7 +6,7 @@
 import { diagStep, diagTimed } from '../diag';
 import { SOFT } from './softCanvas';
 import { COLUMN_ROOM, WARM, warmMore } from './boardWarmRules';
-import { Container, Graphics, Rectangle, Sprite, Texture, type Renderer } from 'pixi.js';
+import { Container, Graphics, Matrix, Rectangle, RenderTexture, Sprite, Texture, type Renderer } from 'pixi.js';
 import { LAVA_LANDS, tileAt, type Area, type Board, type HazardKind, type Tile } from '../sim/board';
 import { loadImage } from './loadImage';
 import { ColumnTextures, columnKey, type ColumnLease } from './columnTextures';
@@ -29,7 +29,7 @@ import { HAZARD_LOOKS } from './hazardLooks';
 import { flicker, sway } from './ambient';
 import { CLIFF_DROP, CLIFF_FADE_FROM, cliffTiles } from './vistaRules';
 import { VISTA_PAINTED } from '../vistaArtData';
-import { RETIRE_SLICE_MS, retireNow } from './handOverRules';
+import { RETIRE_DRAW_EACH, RETIRE_SLICE_MS, retireNow } from './handOverRules';
 import { faceOf, FACE_NAMES, FLOORS, floorRoles, fringesOf, pathOf, ROLES, seamsOf, slotOf, type Fringe, type Role } from './floorRules';
 import { floorArt, gradedGround, loadFloorArt, type FloorArt } from './floorArt';
 import { turnTile } from '../sim/turn';
@@ -422,32 +422,69 @@ export class BoardView {
       this.place(scene);
       return;
     }
-    this.retiring = { scene, steps: this.sectionSteps({ ...o.section, landmark: undefined, landmarkAt: undefined }, look, { rot: o.rot, ou: 0, ov: 0, w: o.section.w, d: o.section.d }, undefined, true), made: null };
+    this.retiring = { scene, steps: this.sectionSteps({ ...o.section, landmark: undefined, landmarkAt: undefined }, look, { rot: o.rot, ou: 0, ov: 0, w: o.section.w, d: o.section.d }, undefined, true), made: null, layer: null, rt: null, at: { x: 0, y: 0 }, drawn: 0 };
   }
 
-  /** MARCH-STUTTER: the old section being made into its picture (`retire`), its tiles made a few a frame (`steps`) until all are (`made`). */
-  private retiring: { scene: Scene; steps: Generator<void, Built, void>; made: Built | null } | null = null;
+  /** MARCH-STUTTER: the old section being made into its picture (`retire`): its tiles made a few a frame (`steps`, until `made`), then
+   *  drawn into the picture a few a frame (`drawn` of `layer`'s children so far, into `rt`), then the picture taken in the place of the
+   *  live tiles on a still frame. */
+  private retiring: { scene: Scene; steps: Generator<void, Built, void>; made: Built | null; layer: Container | null; rt: RenderTexture | null; at: { x: number; y: number }; drawn: number } | null = null;
+  /** Made things no longer drawn, destroyed a few a frame (a section's hundred tiles destroyed at once was a stop of its own). */
+  private bin: Container[] = [];
+  private binLeases: ColumnLease<Texture>[] = [];
 
-  /** Make the old section's picture a slice further: tiles for `RETIRE_SLICE_MS` of work, and, once all are made and the screen is still,
-   *  the picture itself, taken in the place of the live tiles. */
+  /** The old section's picture a slice further: for `RETIRE_SLICE_MS` of each frame its tiles are made, then drawn into the picture, and
+   *  once it is whole and the screen is still it is taken in the place of the live tiles. Anything thrown away is destroyed a slice a frame. */
   private stepRetire(still: boolean): void {
+    const t0 = performance.now();
     const r = this.retiring;
-    if (!r) return;
-    if (!r.made) {
-      const t0 = performance.now();
-      for (;;) {
+    if (r) {
+      while (!r.made && performance.now() - t0 < RETIRE_SLICE_MS) {
         const x = r.steps.next();
-        if (x.done) {
-          r.made = x.value;
-          break;
-        }
-        if (performance.now() - t0 >= RETIRE_SLICE_MS) break;
+        if (x.done) r.made = x.value;
       }
+      if (r.made) this.drawRetire(r, () => performance.now() - t0 < RETIRE_SLICE_MS);
+      if (r.made && r.layer && r.drawn >= r.layer.children.length && retireNow(still)) this.endRetire();
     }
-    if (r.made && retireNow(still)) this.endRetire();
+    this.emptyBin(() => performance.now() - t0 < RETIRE_SLICE_MS);
   }
 
-  /** The old section's picture finished now, whatever is left of its making (before anything takes the old section down). */
+  /** Draw the made section into its picture while `more()` says so: a few of its things at a time, in depth order, onto what is drawn. */
+  private drawRetire(r: NonNullable<BoardView['retiring']>, more: () => boolean): void {
+    if (!this.renderer || !r.made) return;
+    if (!r.layer) {
+      const c = new Container();
+      c.sortableChildren = true;
+      c.addChild(...r.made.tiles);
+      // (BATTLE-VISTA: with its cliff, so a section of the road behind stands on rock as the one fought does)
+      const cliff = cliffOf(r.scene.board, r.scene.look, r.scene.rot);
+      if (cliff) c.addChild(cliff);
+      c.sortChildren();
+      const b = c.getLocalBounds();
+      const res = r.scene.board.w >= 12 ? 0.5 : 1;
+      // (as `generateTexture` sizes its picture)
+      const w = Math.max(b.width, 1 / res) | 0;
+      const h = Math.max(b.height, 1 / res) | 0;
+      r.rt = RenderTexture.create({ width: w, height: h, resolution: res, antialias: false });
+      r.at = { x: b.minX, y: b.minY };
+      for (const k of c.children) k.visible = false;
+      r.layer = c;
+      r.drawn = 0;
+      if (!more()) return;
+    }
+    const kids = r.layer.children;
+    while (r.drawn < kids.length) {
+      const from = r.drawn;
+      const to = Math.min(kids.length, from + RETIRE_DRAW_EACH);
+      for (let i = from; i < to; i++) kids[i].visible = true;
+      this.renderer.render({ container: r.layer, transform: new Matrix().translate(-r.at.x, -r.at.y), target: r.rt!, clear: from === 0, clearColor: [0, 0, 0, 0] });
+      for (let i = from; i < to; i++) kids[i].visible = false;
+      r.drawn = to;
+      if (!more()) break;
+    }
+  }
+
+  /** The old section's picture finished now, whatever is left of its making and drawing (before anything takes the old section down). */
   private settleRetire(): void {
     const r = this.retiring;
     if (!r) return;
@@ -455,25 +492,51 @@ export class BoardView {
       const x = r.steps.next();
       if (x.done) r.made = x.value;
     }
+    this.drawRetire(r, () => true);
     this.endRetire();
   }
 
-  /** The made section drawn into one picture, and put in the place of the old section's live tiles, in the same frame. */
+  /** The made picture put in the place of the old section's live tiles, in the same frame; the tiles go to the bin. */
   private endRetire(): void {
     const r = this.retiring;
     if (!r || !r.made) return;
     this.retiring = null;
     try {
-      this.bakeBuilt(r.scene, r.made);
+      if (r.rt && r.layer && !this.baked.has(r.scene.board)) {
+        r.rt.source.updateMipmaps();
+        this.baked.set(r.scene.board, { tex: r.rt, x: r.at.x, y: r.at.y });
+        this.dropOldestBaked();
+      } else r.rt?.destroy(true);
     } finally {
+      // (the made tiles and the old section's live ones are thrown away a few a frame; the old ones go off the stage now)
+      if (r.layer) {
+        for (const k of r.layer.removeChildren()) this.bin.push(k);
+        r.layer.destroy();
+      } else this.bin.push(...r.made.tiles);
+      this.binLeases.push(...r.made.tex);
       const o = this.old;
       if (o) {
-        for (const t of o.tiles) if (!t.destroyed) t.destroy({ children: true });
-        for (const x of o.tex) x.release();
+        for (const t of o.tiles) {
+          t.removeFromParent();
+          this.bin.push(t);
+        }
+        this.binLeases.push(...o.tex);
         this.old = null;
       }
     }
     this.place(r.scene);
+  }
+
+  /** Destroy what is in the bin while `more()` says so; the painted columns' leases go once every tile is gone. */
+  private emptyBin(more: () => boolean): void {
+    while (this.bin.length && more()) {
+      const t = this.bin.pop()!;
+      if (!t.destroyed) t.destroy({ children: true });
+    }
+    if (!this.bin.length && this.binLeases.length) {
+      for (const x of this.binLeases) x.release();
+      this.binLeases = [];
+    }
   }
 
   private dropOld(): void {
@@ -647,7 +710,11 @@ export class BoardView {
       for (const x of built.tex) x.release();
     }
     this.baked.set(s.board, { tex, x: bounds.minX, y: bounds.minY });
-    // (the oldest are let go once there are too many)
+    this.dropOldestBaked();
+  }
+
+  /** The oldest baked sections are let go once there are too many. */
+  private dropOldestBaked(): void {
     while (this.baked.size > BAKED_MAX) {
       const [old, b] = this.baked.entries().next().value!;
       this.sceneryOf.get(old)?.destroy();

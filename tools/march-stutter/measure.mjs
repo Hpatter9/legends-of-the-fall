@@ -334,6 +334,31 @@ for (let wave = 1; wave <= WAVES; wave++) {
     console.log('   -- the page\'s functions, in and under:');
     for (const l of tp.under) console.log(`   ${l}`);
   }
+  // (`--check-bake`: the section walked off, made into its picture a slice a frame, against the same section baked the old way, in one
+  // go: the two pictures must be the same, pixel for pixel)
+  if (args.includes('--check-bake')) {
+    const same = await page.evaluate(() => {
+      const g = window.__game;
+      const bv = g.boardView;
+      const boards = [...bv.baked.keys()];
+      if (!boards.length) return 'nothing baked';
+      const board = boards[boards.length - 1];
+      const scene = bv.scenesWanted.find((x) => x.board === board);
+      if (!scene) return 'no scene for the last baked section';
+      const a = bv.baked.get(board);
+      const pa = g.app.renderer.extract.pixels(a.tex);
+      bv.baked.delete(board);
+      bv.bake(scene);
+      const b = bv.baked.get(board);
+      const pb = g.app.renderer.extract.pixels(b.tex);
+      let diff = 0;
+      let big = 0;
+      const n = Math.min(pa.pixels.length, pb.pixels.length);
+      for (let i = 0; i < n; i++) { const d = Math.abs(pa.pixels[i] - pb.pixels[i]); if (d) diff++; if (d > 8) big++; }
+      return `sliced ${pa.width}x${pa.height} at (${Math.round(a.x)}, ${Math.round(a.y)}), whole ${pb.width}x${pb.height} at (${Math.round(b.x)}, ${Math.round(b.y)}): ${diff} of ${n} channel values differ, ${big} by more than 8`;
+    });
+    console.log(`   the bake checked: ${same}`);
+  }
   await page.waitForTimeout(400);
 }
 writeFileSync(`${OUT}/summary.json`, JSON.stringify({ size: `${W}x${H}`, dpr: DPR, cpu: CPU, speed: SPEED, root, rows }, null, 1));
