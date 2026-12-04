@@ -21,7 +21,6 @@ const upNow = () => {
   if (!document.getElementById('hmSheet')?.hidden) out.push('sheet');
   if (!document.getElementById('hmSub')?.hidden) out.push(`sub:${document.getElementById('hmSubTitle')?.textContent}`);
   for (const t of document.querySelectorAll('.twOverlay')) if (!t.hidden && t.getBoundingClientRect().height > 0) out.push('trophies');
-  if (document.querySelector('.ulCard')) out.push('upgrades');
   if (document.querySelector('#stall:not([hidden]), .stallPage:not([hidden]), .stall:not([hidden])')) out.push('stall');
   return out;
 };
@@ -62,11 +61,13 @@ try {
     // (every owned hero is tappable: a tap at the middle of each opens its own sheet)
     const heroes = await page.evaluate(() => { const f = window.__game.home.tavern; return f.heroes.map((h) => ({ kind: h.kind, at: f.heroOnScreen(h.kind), fig: h.spot.fig })); });
     const missed = [];
+    // (the hero a tap opened, read as the home screen opens its sheet: the roster's "last viewed" went with it, HERO-FIELD 2)
+    await page.evaluate(() => { const hm = window.__game.home; const o = hm.openSheet.bind(hm); hm.openSheet = (k, t) => { window.__sheetKind = k; return o(k, t); }; });
     for (const h of heroes) {
       if (h.at[0] < 4 || h.at[0] > box.width - 4) continue;
       await page.mouse.click(box.x + h.at[0], box.y + h.at[1] - h.fig * 0.5);
       await page.waitForTimeout(250);
-      const kind = await page.evaluate(() => window.__game.home.lastViewedHero);
+      const kind = await page.evaluate(() => window.__sheetKind);
       const sheet = await page.evaluate(() => !document.getElementById('hmSheet').hidden);
       if (!sheet || kind !== h.kind) missed.push(`${h.kind}${sheet ? ` opened ${kind}` : ' opened nothing'}`);
       await page.evaluate(() => window.__game.home.closeSheet?.());

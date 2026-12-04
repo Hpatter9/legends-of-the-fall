@@ -184,14 +184,13 @@ if (want('warroom')) {
   await ctx.close();
 }
 
-// 4. The Hall of Heroes, from the tavern's door
+// 4. The Hall of Heroes, from its building beside the keep (HERO-FIELD 2)
 if (want('hall')) {
   const { ctx, page } = await open();
-  await page.evaluate(() => window.__game.home.show('heroes'));
+  await page.evaluate(() => window.__game.home.show('castle'));
   await page.waitForTimeout(1500);
   await clear(page);
-  await page.evaluate(() => document.querySelector('.hallDoor')?.scrollIntoView({ block: 'center' }));
-  await page.click('.hallDoor');
+  await page.evaluate(() => window.__game.home.openHall());
   await page.waitForTimeout(1200);
   await clear(page);
   await shot(page, 'hall');

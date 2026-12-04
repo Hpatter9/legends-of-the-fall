@@ -210,6 +210,8 @@ export const KEEP_ART: Readonly<Record<string, readonly [number, number, number,
   'tower': [480.0, 708.0, 100.67, 149.33],
   'town-dusk': [0.0, 0.0, 1024.0, 1536.0],
   'town': [0.0, 0.0, 1024.0, 1536.0],
+  'heroes-hall-dusk': [462.67, 734.67, 121.33, 104.0],
+  'heroes-hall': [462.67, 734.67, 121.33, 104.0],
 };
 /** Where the life is on each picture (world px, as rendered): flags in the wind, chimney smoke, fires, the mill's wheel. */
 export type KeepFx = readonly [kind: 'flag' | 'smoke' | 'fire' | 'wheel', u: number, v: number];
@@ -257,6 +259,7 @@ export const KEEP_FX: Readonly<Record<string, readonly KeepFx[]>> = {
   'keep-4': [['smoke', 431.8, 744.7], ['flag', 474.0, 678.6], ['flag', 550.0, 678.6], ['flag', 474.0, 616.3], ['flag', 550.0, 616.3]],
   'keep-5': [['smoke', 427.2, 743.4], ['flag', 472.0, 663.7], ['flag', 552.0, 663.7], ['flag', 472.0, 598.2], ['flag', 552.0, 598.2]],
   'tower': [['flag', 512.0, 725.7]],
+  'heroes-hall': [['flag', 478.4, 747.2], ['fire', 496.8, 807.1], ['flag', 545.6, 747.2], ['fire', 527.2, 807.1]],
 };
 /** KEEP-MAP 3: where the outskirts may stand (world px) and which of the twelve (`out-<k>`): the game shows those just outside the wall. */
 export const KEEP_OUTSKIRTS: readonly (readonly [number, number, number])[] = [

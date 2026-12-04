@@ -24,6 +24,7 @@ import { roomsStrip } from './castle';
 import { CastleScene, lookPicture } from './castle';
 import { BLURB, effectText } from './render/castleSpots';
 import { saveMeta, stonesOf, type Meta, type Pull } from './sim/meta';
+import { openHall } from './hallView';
 import { openStall } from './stallView';
 import { lookStarter, openTreasury, shopOn, starterOnOffer, startPurchases } from './iapView';
 import { closeFinished } from './screens';
@@ -259,6 +260,8 @@ export class Home {
       // (KEEP-MAP 4: an open plot's "+", the buildings that can go on it; KEEP-MAP: a hero strolling the map)
       (plot) => this.openBuildList(plot),
       (kind) => this.openSheet(kind),
+      // (HERO-FIELD 2: the Hall of Heroes stands beside the keep; a tap opens its page)
+      () => this.openHall(),
     );
     const pages = $('hmPages');
     const bar = $('hmTabs');
@@ -508,6 +511,8 @@ export class Home {
     // (PAUSE-TIPS: the tavern's and the Recruit tab's own explanations, the first time each is opened)
     if (tab === 'heroes') offerPageTutorials('tavern');
     else if (tab === 'recruit') offerPageTutorials('recruit');
+    // (HERO-FIELD 2: the Hall of Heroes' explanation, where it now stands)
+    else if (tab === 'castle') offerPageTutorials('castle');
   }
 
   /** A quest giver's card (Gwen's from the Hero Field; any giver's from a quest's note on the war table, on that note's own quest). */
@@ -1523,6 +1528,13 @@ export class Home {
         this.refresh();
       });
     this.openSub('Achievements', draw);
+  }
+
+  /** HERO-FIELD 2: the Hall of Heroes' page, opened from its building beside the keep (the roster's door to it is gone); a claimed set
+   *  is saved, and the home screen's numbers drawn again when it closes. */
+  openHall(): void {
+    play('tap');
+    openHall(this.meta, () => saveMeta(this.meta), () => this.refresh());
   }
 
   /** The codex page; a Claim takes a milestone's crowns and stone, saves, and draws the page again. */

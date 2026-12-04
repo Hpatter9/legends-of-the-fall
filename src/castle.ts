@@ -257,12 +257,15 @@ export class CastleScene {
     /** KEEP-MAP 4: an open plot's "+" was tapped (the list of buildings for it); KEEP-MAP: a hero strolling the map was tapped. */
     private onPlot?: (plot: MapPlot) => void,
     private onHero?: (kind: string) => void,
+    /** HERO-FIELD 2: the Hall of Heroes, standing beside the keep in every castle, was tapped: its page. */
+    private onHall?: () => void,
   ) {
     this.map = new KeepMapView({
       plot: (p) => { hideQuip(); this.onPlot?.(p); },
       shut: (p, x, y) => { play('ledger'); showQuip({ x, y }, shutWords(p), { hold: 3200 }); },
       site: (id) => this.onPick(id),
       keep: () => this.openKeepCard(),
+      hall: () => { hideQuip(); this.onHall?.(); },
       hero: (kind) => this.onHero?.(kind),
       duchess: (nest, x, y) => this.duchessTapped(nest, x, y),
     });

@@ -1311,6 +1311,51 @@ def g_hall(L, top=4):
             pinnacle(sx * (w / 2 + 0.2), 1.6 - d / 2, 1.2 + h, 2.4)
         ball(0, 1.6, 2.6 + h + 0.3 * L, 0.4, M['gold'], sub=1)
 
+def g_heroes():
+    """HERO-FIELD 2: the Hall of Heroes, the one building every castle has standing from the first day (never built, never upgraded), on
+    its own ground east of the keep. A gothic hall of pale stone under slate, a marble porch with a gilt door and a rose window under a
+    gilt crest, two corner towers with spires and pennants, tall tracery between the banners of the roster, braziers either side of the
+    door, and four bronze heroes on plinths along a flagged forecourt."""
+    w, d, h, y0 = 8.0, 4.2, 4.2, 1.6
+    fy = y0 - d / 2
+    # (the forecourt: flagstones out to the street, a kerb round it)
+    box(0, -1.9, 0, w + 2.6, 3.0, 0.12, M['flag'], bevel=0)
+    box(0, -3.45, 0, w + 2.6, 0.22, 0.2, M['stone'], bevel=0)
+    # (the hall)
+    box(0, y0, 0, w + 0.4, d + 0.4, 0.5, M['stone'], bevel=0.04)
+    box(0, y0, 0.5, w, d, h, M['stone2'])
+    prism(0, y0, 0.5 + h, w, d, 2.4, M['slate2'], over=0.3)
+    for px in (-2.9, -1.6, 1.6, 2.9):
+        tracery(px, fy, 1.4, 0.7, 1.9)
+    buttresses(0, fy, w, h + 0.5, 4)
+    for k, px in enumerate((-2.25, 2.25)):
+        heraldry(px, fy - 0.12, h - 0.1, h=2.2, w=0.75, field=M['banner'] if k == 0 else M['blue'])
+    # (the porch: marble, a gable with the crest, the rose window, the gilt door)
+    box(0, fy - 0.7, 0, 2.8, 1.5, h + 1.2, M['marble'])
+    prism(0, fy - 0.7, h + 1.2, 2.8, 1.5, 1.6, M['marble'], rot=math.pi / 2, over=0.15)
+    carved_door(0, fy - 1.45, 1.5, 2.5, gilt=True)
+    rose(0, fy - 1.45, 3.9, 0.6)
+    crest = box(0, fy - 1.5, h + 1.7, 0.7, 0.08, 0.7, M['gold'], bevel=0)
+    crest.rotation_euler = (0, math.pi / 4, 0)
+    ball(0, fy - 0.7, h + 3.0, 0.28, M['gold'], sub=1)
+    for sx in (-1, 1):
+        # (the corner towers, a pennant on each)
+        tx = sx * (w / 2 + 0.2)
+        cyl(tx, fy + 0.5, 0, 1.0, h + 2.2, M['stone2'])
+        crenels(tx, fy + 0.5, h + 2.2, 1.9, 1.9, M['stone2'], step=0.8)
+        spire(tx, fy + 0.5, h + 2.2, 1.15, 2.6, gilt=True)
+        pennant(tx, fy + 0.5, h + 5.1)
+        # (a brazier either side of the door)
+        cyl(sx * 1.9, fy - 1.5, 0, 0.22, 1.0, M['iron'], n=8)
+        box(sx * 1.9, fy - 1.5, 1.0, 0.45, 0.45, 0.3, M['fire'])
+        # (the bronze heroes on their plinths, a blade raised)
+        for hx in (1.5, 3.6):
+            x = sx * hx
+            box(x, -2.5, 0, 0.9, 0.9, 0.7, M['marble'], bevel=0.03)
+            cyl(x, -2.5, 0.7, 0.27, 1.2, M['gold'], n=10)
+            ball(x, -2.5, 2.1, 0.22, M['gold'], sub=1)
+            box(x + sx * 0.32, -2.55, 1.5, 0.08, 0.08, 1.3, M['gold'], bevel=0)
+
 GOTHIC = {'treasury': (g_treasury, 5), 'barracks': (g_barracks, 7), 'armoury': (g_armoury, 7), 'stable': (g_stable, 5),
           'library': (g_library, 5), 'mageTower': (g_mage, 7), 'chapel': (g_chapel, 3), 'smithy': (g_smithy, 3),
           'watchtower': (g_watchtower, 3), 'hall': (g_hall, 4)}
@@ -1999,6 +2044,7 @@ def works():
     cyl(-6.0, 4.0, 0, 0.18, 10.0, M['timber'], n=6)
     box(-4.0, 4.0, 9.6, 4.4, 0.2, 0.2, M['timber'])
 job('plot-works', works)
+job('heroes-hall', lambda: (catcher(), g_heroes()))
 
 t0 = time.time()
 n = 0
