@@ -42,11 +42,10 @@ dragged the rune, and a tap on one opened the hero's Rune sockets card (RUNE-FLO
 - **While the panel is open the bench is hidden.** So a tap merge between two bench cards waits until it is closed with "‹ Back". A tap
   merge onto a match on the board still works.
 - **A bench card ready to merge still merges on a tap** (MERGE-MARK). To read that hero, tap its twin on the board, or merge first.
-- **A tap that lands on a stone circling a hero opens its Rune sockets card, not its stats** (RUNE-FLOAT, kept as it was).
-  - The stones circle the body, so on a hero wearing two or three a tap on the body now and then lands on one. The tools tap clear of
-    them.
-  - If the owner would rather every tap on a hero open its stats, a tap on a worn stone could open the panel instead: the panel lists the
-    runes, and dragging a stone off still takes one off. That is a one-line change in `runeFloat.ts`.
+- **A tap on a stone circling a hero opens that hero's stats** (the director's call on the fourth trade). The panel lists its runes; RUNE-FLOAT
+  hands the tap to the page (`tapWorn`), and a drag of a stone still takes the rune off, onto another hero or onto a rune. The Rune sockets
+  card (each rune with "Tap to take it off") is still a tap away: **Sockets** on the panel's Runes heading, for a hero on the field while
+  runes can change.
 
 ## Checks
 
@@ -56,19 +55,22 @@ dragged the rune, and a tap on one opened the hero's Rune sockets card (RUNE-FLO
   - the deploy view of `liveOf`: no tally, no marks, ultimate yet to fill, power, moves, runes;
   - a level 1 hero's locked moves;
   - the traits' counts;
+  - a tap on a worn stone handed to the page, and the Sockets button;
   - a bench hero read from a copy, with the battle unchanged;
   - the page's wiring.
-- `npm test -- deploy-inspect hero-live thumb-hud merge-drop rune-float ui-standard`: 79 pass.
+- `npm test -- deploy-inspect hero-live thumb-hud merge-drop rune-float ui-standard`: 80 pass.
 - `npm run typecheck`, `npm run web`.
 - `node tools/deploy-inspect/shots.mjs` (new), at 393x852, 360x780 and 412x915. Its shots are in `docs/samples/deploy-inspect/`:
   - `runes` (the knight wearing two runes) and `runes-scrolled` (its moves and runes);
   - `locked` (a level 1 samurai: skills 2 and 3 and its ultimate locked);
-  - `bench` (a bench card's hero).
+  - `bench` (a bench card's hero);
+  - `sockets` (the knight's Rune sockets card, opened from the panel's Runes heading).
 
   It checks the panel:
   - opens on a tap, in the bench's place above the buttons, with the board unmoved;
   - shows "‹ Back", no tally and no marks, the two runes and the moves;
-  - lights the ring on the hero, and moves to another hero on a tap.
+  - lights the ring on the hero, and moves to another hero on a tap;
+  - opens for a tap on a stone circling the hero (not the sockets card), and its Sockets opens the sockets card.
 
   It checks the closing: the same hero again (which stays on its tile), "‹ Back", and the empty board. It checks that a drag still moves a
   hero with the panel shut through it, that nothing scrolls sideways, and that there are no page errors.

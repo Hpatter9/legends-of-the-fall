@@ -54,6 +54,8 @@ export interface LivePanelOpts extends LiveOpts {
   onClose: () => void;
   /** The back control's words ("‹ Skills"; the Assault's "‹ Orders"). */
   back?: string;
+  /** DEPLOY-INSPECT: the Runes heading's "Sockets" was tapped (the hero's Rune sockets card). */
+  onSockets?: () => void;
 }
 
 export class HeroLivePanel {
@@ -79,6 +81,7 @@ export class HeroLivePanel {
       e.stopPropagation();
       const t = e.target as HTMLElement;
       if (t.closest('.fhlBack, .fhlPic')) return this.opts.onClose();
+      if (t.closest('.fhlSockets')) return this.opts.onSockets?.();
       const fx = t.closest<HTMLElement>('[data-fx]');
       if (fx) {
         this.tip = this.tip === fx.dataset.fx ? null : fx.dataset.fx!;
@@ -236,7 +239,7 @@ export class HeroLivePanel {
           )
           .join('')
       : '<span class="fhlNone">No runes worn: drag one from above the bench onto a hero</span>';
-    const runesHtml = `<h4>Runes</h4>${rn}`;
+    const runesHtml = `<h4>Runes${d.sockets ? '<button type="button" class="fhlSockets">Sockets</button>' : ''}</h4>${rn}`;
     this.put('.fhlRunes', runesHtml, runesHtml);
   }
 

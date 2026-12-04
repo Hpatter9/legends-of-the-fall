@@ -487,6 +487,10 @@ body.deployInspect #deployLive { height: var(--inspect-h, 230px); min-height: 18
 .fhlRune b { font-weight: 400; color: #ffe7b0; }
 .fhlRune small { font-size: 12px; line-height: 14px; color: #e0d2ad; }
 .fhlStats dd.power { color: #ffd36a; }
+.fhLive h4 { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.fhlSockets { min-height: 30px; padding: 0 10px; margin: 1px 0 2px; border: 1px solid #c9a95c; border-radius: 4px; color: #ffe7b0; font: 400 12px/1 var(--body); cursor: pointer;
+  background: linear-gradient(#3a4530, #1b2720); box-shadow: inset 0 0 0 1px #0c1712; }
+.fhlSockets:active { filter: brightness(1.2); }
 
 /* ---- HERO-RISE (docs/notes/hero-rise.md, `risePlates.ts`): the small plate over a hero who rose: its name and new level or stars, the
    numbers that went up in green, each skill or talent earned in gold with its icon. Rises in, stays about two seconds, fades; with reduced

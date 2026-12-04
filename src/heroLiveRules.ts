@@ -311,7 +311,7 @@ export interface LiveView {
   notes: string[];
   xp?: { into: number; need: number; share: number; text: string; fight?: number };
   /** DEPLOY-INSPECT: the view between waves, with what the hero brings to the fight: its power, its moves and its runes. */
-  deploy?: { power?: number; moves: LiveMove[]; runes: LiveRune[] };
+  deploy?: { power?: number; moves: LiveMove[]; runes: LiveRune[]; sockets?: boolean };
 }
 
 /** What the page can add: the hero's XP into its level (from the save), and the XP this fight has earned it so far. */
@@ -386,6 +386,8 @@ export const runesOf = (worn: readonly Rune[] | undefined): LiveRune[] => (worn 
 export interface DeployOpts extends LiveOpts {
   power?: number;
   worn?: readonly Rune[];
+  /** Whether its Rune sockets card can be opened from the panel (a hero on the field, while runes can change). */
+  sockets?: boolean;
 }
 
 /** DEPLOY-INSPECT: the panel for hero `u` on the deploy screen, the same panel as mid-fight read with no fight: no tally, no marks up or
@@ -400,7 +402,7 @@ export function deployOf(b: Battle, u: Unit, opts: DeployOpts = {}): LiveView {
     // (what a fight says, the XP it has earned so far, is left out, and the run's lives, which the hearts at the top already count: the
     // rest, a bond or a shape, stands)
     notes: v.notes.filter((n) => !/this fight|^Lives left/.test(n)),
-    deploy: { power: opts.power, moves: movesOf(b, u), runes: runesOf(opts.worn) },
+    deploy: { power: opts.power, moves: movesOf(b, u), runes: runesOf(opts.worn), ...(opts.sockets ? { sockets: true } : {}) },
   };
 }
 

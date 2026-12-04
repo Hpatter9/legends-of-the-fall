@@ -98,3 +98,17 @@ test('the page: the panel in the bench\'s place with "‹ Back", a tap on the sa
   const css = readFileSync('src/fightHud.css', 'utf8');
   assert.match(css, /body\.deployInspect #traits, body\.deployInspect #traitLine, body\.deployInspect #relics, body\.deployInspect #benchWrap \{ display: none !important; \}/);
 });
+
+test('a tap on a stone circling a hero opens that hero\'s stats; its Rune sockets card is a tap away from the Runes heading', () => {
+  const float = readFileSync('src/runeFloat.ts', 'utf8');
+  // (the tap hands the worn stone's hero to the page first; the sockets card only when the page declines, a drag still takes it off)
+  assert.match(float, /if \(at\?\.kind && this\.hooks\.tapWorn\?\.\(at\.kind\)\) return this\.putDown\(\);\s*return at\?\.kind \? this\.openSockets\(at\.kind\)/);
+  const page = readFileSync('src/main.ts', 'utf8');
+  assert.match(page, /tapWorn: \(kind\) => \{[\s\S]*?this\.chosen = String\(u\.tag\);[\s\S]*?return true;/);
+  assert.match(page, /onSockets: \(\) => \{[\s\S]*?this\.runeFloat\.openSockets\(h\.kind\)/);
+  // (the panel offers the sockets only for a hero that can wear runes now)
+  const b = readyBattle(3);
+  const [h] = heroes(b);
+  assert.equal(deployOf(b, h, { sockets: true }).deploy?.sockets, true);
+  assert.equal(deployOf(b, h).deploy?.sockets, undefined);
+});

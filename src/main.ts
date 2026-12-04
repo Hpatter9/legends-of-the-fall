@@ -3162,6 +3162,11 @@ class Game {
     this.inspect = new HeroLivePanel({
       back: '‹ Back',
       equipmentStep: (kind) => awakenedOf(this.meta, kind),
+      // (the Rune sockets card, from the panel's Runes heading: a tap on a worn stone opens the panel now)
+      onSockets: () => {
+        const h = this.chosen !== null ? heroOf(this.run, Number(this.chosen)) : undefined;
+        if (h) this.runeFloat.openSockets(h.kind);
+      },
       onClose: () => {
         this.chosen = null;
         this.lightChosen();
@@ -4647,7 +4652,7 @@ class Game {
     const placed = this.b.units.find((x) => x.side === 'hero' && x.tag === h.id && x.owner === undefined);
     const boost = this.boostFor(h);
     const u = placed ?? addUnit({ ...this.b, units: [...this.b.units] }, h.kind, -1, -1, boost, h.id);
-    this.inspect.inspect(u, deployOf(this.b, u, { power: powerOf(h.kind, boost), worn: h.guest ? undefined : this.run.runes?.worn[h.kind], xp: (x) => this.inspectXp(x) }));
+    this.inspect.inspect(u, deployOf(this.b, u, { power: powerOf(h.kind, boost), worn: h.guest ? undefined : this.run.runes?.worn[h.kind], sockets: !!placed && !h.guest && !!this.run.runes && !this.auto, xp: (x) => this.inspectXp(x) }));
   }
 
   private inspectXp(u: Unit): { into: number; need: number } | undefined {
@@ -5119,6 +5124,15 @@ class Game {
     this.runeFloat = new RuneFloat($('runeBand'), {
       runes: () => this.run.runes,
       canEdit: () => this.b.phase === 'deploy' && !this.auto,
+      // (DEPLOY-INSPECT: a tap on a stone circling a hero chooses that hero, its stats listing the runes; the sockets card from there)
+      tapWorn: (kind) => {
+        const u = this.b.units.find((x) => x.side === 'hero' && x.alive && x.u >= 0 && x.owner === undefined && x.tag !== undefined && heroOf(this.run, x.tag)?.kind === kind);
+        if (!u || this.b.phase !== 'deploy') return false;
+        this.chosen = String(u.tag);
+        this.lightChosen();
+        this.syncInspect(true);
+        return true;
+      },
       kinds: () => this.runeKinds(),
       heroAt: (x, y) => {
         // (only where the board shows: the field runs on under the panel, where a point is over the bar, not a hero)
