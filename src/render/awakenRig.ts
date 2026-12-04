@@ -21,6 +21,12 @@ export function heroRig(meta: Meta, kind: string): Rig | null {
   return sheetInfo(lookSheet(kind, full, gradeOfRank(full)));
 }
 
+/** CALM-IDLES: the name of that sheet (what the calmed idles are listed by). */
+export function heroSheet(meta: Meta, kind: string): string {
+  const full = heroRank(meta, kind);
+  return lookSheet(kind, full, gradeOfRank(full));
+}
+
 /** The permanent awakened step; used to choose equipment in the party tableau. */
 export const awakenedStep = (meta: Meta, kind: string): number => stepOfRank(heroRank(meta, kind));
 

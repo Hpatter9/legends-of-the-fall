@@ -33,6 +33,7 @@ import { slotBrief } from './fightHudRules';
 import { legendShown } from './sim/hiddenModes';
 import { iconEl } from './sweepIcons';
 import { foeFace } from './foeFace';
+import { IDLE_MS } from './render/calmIdleRules';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -59,7 +60,8 @@ function livePicture(sheet: string, dark: boolean): { pic: HTMLElement; stop: ()
   pic.append(spr.canvas);
   let n = 0;
   // (the idle only plays for a figure that can be seen; a silhouette holds still)
-  const timer = dark ? 0 : window.setInterval(() => (spr.canvas.isConnected ? spr.tick(++n) : stop()), 140);
+  // (CALM-IDLES: a hero at the cast's one idle tempo; a foe keeps its own)
+  const timer = dark ? 0 : window.setInterval(() => (spr.canvas.isConnected ? spr.tick(++n) : stop()), /^(hero_|awakened_|mythic_|guest_)/.test(sheet) ? IDLE_MS : 140);
   const stop = () => clearInterval(timer);
   return { pic, stop };
 }

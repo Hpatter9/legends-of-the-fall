@@ -15,6 +15,7 @@ import { armyById, bossOf } from './sim/armies';
 import { FOES } from './sim/foes';
 import { TRAIT_COLOURS } from './traitColours';
 import { BANNER, bannerFrame, cellOf, settled, facesRight, frameOf, glowSpot, layPlates, LINE, linkLabels, markOf, moving, poseBob, poseGlow, poseOf, raiseAll, readyBeat, stepActor, syncLine, traitLinks, type Actor, type Pose } from './partyLineRules';
+import { breath, idleFrameAt } from './render/calmIdleRules';
 
 /** The stage's height (CSS px) and a hero's figure on it. */
 const STAGE_H = 128;
@@ -346,7 +347,13 @@ export class PartyLine {
       const mark = markOf(this.army, a.kind);
       const k = FIGURE / s.figure;
       const pose = poseOf(a.kind);
-      const { row, frame } = frameOf(a, s.counts, now, pose.hold);
+      const sheet = this.sheetOf(a.kind);
+      const shown = frameOf(a, s.counts, now, pose.hold);
+      const { row } = shown;
+      // (CALM-IDLES: standing at its idle, a hero keeps the cast's one tempo, a restless idle its steady frames, and breathes)
+      const atRest = row === 'idle' && a.phase === 'idle';
+      const frame = atRest ? idleFrameAt(sheet, s.counts.idle ?? 1, now, a.kind, reduced()) : shown.frame;
+      const br = atRest ? breath(sheet, now, a.kind, reduced()) : { sx: 1, sy: 1 };
       const bob = a.phase === 'poised' ? poseBob(a.t, reduced()) : 0;
       const cell = cellOf(s.rows, row, frame, s.perRow);
       const fade = a.phase === 'leave' ? Math.max(0, Math.min(1, (this.width * 0.98 - a.x) / (this.width * 0.25))) : 1;
@@ -359,6 +366,7 @@ export class PartyLine {
       g.fill();
       g.translate(a.x, feet);
       if (s.facesRight !== facesRight(a)) g.scale(-1, 1);
+      g.scale(br.sx, br.sy);
       if (mark === 'weak') {
         g.shadowColor = 'rgba(150, 255, 120, 0.95)';
         g.shadowBlur = (7 + 3 * Math.sin(now / 300)) * r;
