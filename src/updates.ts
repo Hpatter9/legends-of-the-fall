@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.708.0',
+    date: '2026-12-04',
+    title: 'Painted bosses step in',
+    notes: ['A boss\'s intro card now shows its painting in place of a blown-up sprite, for every army boss but the Wildwood\'s second.'],
+  },
+  {
     version: '0.707.0',
     date: '2026-12-04',
     title: 'The Chapel\'s words put right',

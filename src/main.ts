@@ -290,7 +290,7 @@ import { autoRunes, mergesReady } from './sim/runes';
 import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
 import { coachOn, COVERED_TIPS, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
-import { foeFace } from './foeFace';
+import { bossFigure, foeFace } from './foeFace';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
@@ -1645,7 +1645,8 @@ class Game {
     const info = sheetInfo(def.sheet);
     const old = card.querySelector('canvas, .heraldIntro')!;
     // (the sheets face right; a boss that faces left looks the other way, mirrored in the drawing so the slide-in keeps it)
-    const face = heraldPortrait(boss.def, 'heraldIntro') ?? wholeFigure(def.sheet, viewW() * 0.8, viewH() * 0.38, !!info && !info.facesRight);
+    // (BOSS-INTRO-FACES: a boss without a herald painting shows its cine painting; the sprite's figure only where neither is painted)
+    const face = heraldPortrait(boss.def, 'heraldIntro') ?? bossFigure(boss.def, 'heraldIntro') ?? wholeFigure(def.sheet, viewW() * 0.8, viewH() * 0.38, !!info && !info.facesRight);
     old.replaceWith(face);
     card.classList.remove('out');
     card.hidden = false;
