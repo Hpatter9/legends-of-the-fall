@@ -24,7 +24,7 @@ m.quests.offers = ids.map(giver => ({ id: QUESTS.find(q => q.giver === giver)!.i
     const box = document.createElement('div');
     box.id = 'portraitLog';
     document.body.append(box);
-    drawQuestLog(box, m, 'board', { close() {}, changed() {} });
+    drawQuestLog(box, m, 'done', { close() {}, changed() {} });
     Object.assign(box.style, { position: 'fixed', inset: '0', zIndex: '99999', maxHeight: '100dvh' });
   },
 };

@@ -3913,15 +3913,11 @@ class Game {
           }
           // (EIDOLON-CHAINS: a chain's battle hands no quest in: its piece was found, and the log opens on the chain)
           const chain = chainOfBattle(qb.id);
-          // (QUEST-COMPLETE 2, the director's call: a quest's battle won hands the quest in at once: its Quest complete card opens over the
-          // tavern, with no trip to the log. A battle fought for practice, or one whose quest is not taken, goes on as before.)
+          // (QUEST-BOARD, the owner's rule: a quest's battle won stamps its paper Complete; the board opens on it, where its claim pays and
+          // tears it down. A battle fought for practice, or one whose quest is not up, goes on as before.)
           const done = !practice && !chain ? readyQuests(this.meta).find((id) => battleOfQuest(id)?.id === qb.id) : undefined;
-          if (done) {
-            this.home.open(`${qb.title} won!`);
-            if (this.home.completeQuest(done)) return;
-          }
-          this.home.open(practice ? `${qb.title}: won again, for practice.` : chain ? `${qb.title} won! A piece of the pact is found.` : `${qb.title} won! Hand the quest in at the tavern.`);
-          if (!practice) this.home.openQuests(chain ? 'eidolons' : 'active');
+          this.home.open(practice ? `${qb.title}: won again, for practice.` : chain ? `${qb.title} won! A piece of the pact is found.` : `${qb.title} won! Its paper is stamped Complete.`);
+          if (!practice) this.home.openQuests(chain ? 'eidolons' : 'board', done);
           const piece = this.pendingPiece;
           this.pendingPiece = null;
           if (piece) this.showPartDone(piece, () => this.home.openQuests('eidolons'));
@@ -3934,8 +3930,8 @@ class Game {
     this.closeResult();
     endVictory();
     const qb = questBattleOfRun(this.run);
-    this.home.open(qb ? `${qb.title} waits in your quest log. Losing costs nothing.` : undefined);
-    this.home.openQuests(qb && chainOfBattle(qb.id) ? 'eidolons' : 'active');
+    this.home.open(qb ? `${qb.title} waits on the quest board. Losing costs nothing.` : undefined);
+    this.home.openQuests(qb && chainOfBattle(qb.id) ? 'eidolons' : 'board', qb ? this.meta.quests?.active.find((a) => battleOfQuest(a.id)?.id === qb.id)?.id : undefined);
   }
 
   private startRun(run: Run): void {

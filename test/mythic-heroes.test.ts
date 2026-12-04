@@ -15,7 +15,8 @@ import { newStandRun, pickEight } from '../src/sim/stand';
 import { MYTHIC_KINDS, isMythic, validMythicSquad } from '../src/sim/mythicRules';
 import { mythicBlow, mythicDamage, mythicHeroKits, rewriteFate, tickMythics } from '../src/sim/mythicCombat';
 import { MYTHIC_BATTLES, MYTHIC_QUESTS } from '../src/sim/mythicQuests';
-import { canOffer, handIn, noteQuests, offerTales, takeQuest } from '../src/sim/quests';
+import { canOffer, handIn, noteQuests, offerTales } from '../src/sim/quests';
+import { takeRead } from './questHelp';
 import { grantContent } from '../src/sim/contentHeroes';
 import { isSecret, secretHint } from '../src/sim/secretHeroes';
 import { PULL_HEROES } from '../src/sim/unlockRules';
@@ -106,7 +107,7 @@ test('hidden chains open only for proven saves, persist each part and grant each
     for (let i=0;i<3;i++) {
       offerTales(m,DAY,MYTHIC_QUESTS);
       assert.deepEqual(m.quests!.offers.filter(o=>parts.some(q=>q.id===o.id)).map(o=>o.id),[parts[i].id]);
-      assert.ok(takeQuest(m,parts[i].id,DAY));
+      assert.ok(takeRead(m,parts[i].id,DAY));
       assert.ok(!handIn(m,parts[i].id,DAY));
       m.quests!.active.find(a=>a.id===parts[i].id)!.progress=parts[i].goal.n;
       assert.ok(handIn(m,parts[i].id,DAY));
@@ -128,7 +129,7 @@ test('trial data uses valid opponents and forbids Mythics in both party and depl
 });
 
 test('Mythic preparation does not count waves fought with a Mythic', () => {
-  const m=proven(); const q=MYTHIC_QUESTS[0]; offerTales(m,DAY,MYTHIC_QUESTS); assert.ok(takeQuest(m,q.id,DAY));
+  const m=proven(); const q=MYTHIC_QUESTS[0]; offerTales(m,DAY,MYTHIC_QUESTS); assert.ok(takeRead(m,q.id,DAY));
   const event={won:true,boss:false,mode:'army' as const,army:'infernal',tier:3,stage:10,waves:3,heroes:['vael','knight'],flawless:false,kills:[],dailyCleared:false};
   noteQuests(m,event); assert.equal(m.quests!.active[0].progress,0);
   noteQuests(m,{...event,heroes:['knight']}); assert.equal(m.quests!.active[0].progress,3);

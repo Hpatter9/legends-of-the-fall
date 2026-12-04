@@ -21,8 +21,9 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Rear views drawn again** (REAR-AUDIT) | 6 sets: Strigoi 8 cels, Strigoi awakened 28, Corsair Surgeon 12, Corsair Surgeon awakened 12, Astrax 20, Orrun's 2-cel strip | [rear-views](notes/rear-views-art-prompts.md) | `art/rear-views` | Heroes seen from behind as they walk up the board: the Strigoi's mixed builds, two rear sheets that face the viewer, Astrax's side-on head and Orrun's off-model rear in-betweens (#784, held back). Until each lands, the hero keeps its current art |
+| 1 | **The quest board** (QUEST-BOARD) | 10: the board, six papers, the pin, the stamp, the scraps | [quest-board](notes/quest-board-art-prompts.md) | `art/quest-board` | The quest menu is a cork board with papers pinned on it (parchment, a torn notice, a sealed letter, a wanted poster, a scroll, a small card): a Complete stamp on a paper done, a pin and a scrap left when one is torn down. Until it lands the board and papers are drawn in CSS |
 
-Every earlier request has landed (PRs #782 to #799) and is being wired in; the row above is the only open request. The kings' floating discs are made in Blender (the owner's call), not painted.
+Every earlier request has landed (PRs #782 to #799) and is being wired in; the rows above are the open requests. The kings' floating discs are made in Blender (the owner's call), not painted.
 
 ## The prompts (copy these)
 
@@ -108,6 +109,60 @@ This replaces #784. That strip was drawn off-model and is held back. Orrun's rea
 
 ```text
 Repo Hpatter9/legends-of-the-fall, branch art/rear-views. Save to art-source/hero-attack-inbetweens/orrun-rear-alternate.png: one row of two cels, each 180 × 146 transparent RGBA, side by side (360 × 146 in all). These are Orrun the Worldroot stag's alternate attack in-betweens, seen from BEHIND exactly as in the attack2 row of src/art/units/mythic_orrun_back.png. REFERENCES (attach it): src/art/units/mythic_orrun_back.png. Its attack2 row, keys 1 to 4, gives the facing, the build, the scale and the place in the cel to match. The left cel falls between keys 1 and 2; the right cel falls between keys 3 and 4. FACING: the stag's head and antlers face AWAY from the viewer, up the board, the same way as in every key, never turned side-on. SCALE AND BASELINE: his hooves stand on pixel row 141 of the cel (counting the top row as 0) in both cels, exactly as in the keys. He crouches: the left cel is about 82 px tall from the antler tips to the hooves (between the keys' 87 and 78), and the right about 73 to 74 px (between 74 and 73). His body sits where the keys put it, with no shift left or right. Keep the same bark, moss and gold armour as the keys. Painted pixel art matching the production sprites, with crisp edges, one opaque pose per cel. No lettering, guides, shadows or effects. Original work.
+```
+
+### The quest board (`art/quest-board`)
+
+The quest menu is a board with papers pinned on it (`docs/notes/quest-board.md`). Until this art lands, the board, the papers, the pins, the stamp and the scraps are drawn in CSS (`src/questBoard.css`). Each image below replaces one stand-in.
+
+Every image goes on the branch `art/quest-board`, under `art-source/quest-board/`. Each is a single PNG with a transparent background, in the game's style: dark gothic fantasy, hand-painted, warm candlelit colour, clean silhouettes, original work. Paint no text, letters or numbers on any of them: the game writes the quest's words over each paper in its own hand-lettered type.
+
+The papers are seen straight on, flat and untilted (the game tilts and pins them). Each needs a clear, plain middle where the words go. The references for the mood are `src/art/war-table/quest-note.webp` (the war table's pinned note) and `src/art/war-table/quest-bundle.webp` (its bundle of notes).
+
+#### The board
+
+```text
+Repo Hpatter9/legends-of-the-fall, branch art/quest-board. Save to art-source/quest-board/board.png, 1080 × 1500 px, PNG with a transparent background outside the frame. A tavern quest board seen straight on, upright: a dark oak frame about 46 px wide with iron corner brackets and a few nail heads, round a cork panel of warm brown cork with fine grain, old pin holes, faint ghosts of papers long since torn down (paler rectangles), a few nicks and a little candle soot at the top. The cork fills the inside evenly with no papers, pins or writing on it: the game pins its own papers there. Soft warm light from the upper left. Dark gothic fantasy, hand-painted, rich colour, matching the war table's painted pieces (src/art/war-table/quest-note.webp). No text, no logos. Original work.
+```
+
+#### The papers (six kinds)
+
+```text
+Repo Hpatter9/legends-of-the-fall, branch art/quest-board. Save to art-source/quest-board/paper-parchment.png, 600 × 780 px, PNG with a transparent background. One sheet of warm cream parchment seen flat and straight on, slightly uneven edges, a soft fold line across the middle, faint stains, the corners a little curled. Its middle is plain and even so the game can write a quest over it: no text, no lines, no seal, no pin. Dark gothic fantasy, hand-painted, soft warm light from the upper left. Original work.
+```
+
+```text
+Repo Hpatter9/legends-of-the-fall, branch art/quest-board. Save to art-source/quest-board/paper-notice.png, 600 × 740 px, PNG with a transparent background. A torn public notice seen flat and straight on: thin grey-white paper, its bottom edge ragged where it was torn from a larger sheet, a corner dog-eared, rain spots and a faint boot print. Its middle is plain and even so the game can write over it: no text, no ruled lines, no pin. Dark gothic fantasy, hand-painted, soft warm light from the upper left. Original work.
+```
+
+```text
+Repo Hpatter9/legends-of-the-fall, branch art/quest-board. Save to art-source/quest-board/paper-letter.png, 640 × 560 px, PNG with a transparent background. An opened letter seen flat and straight on: heavy ivory paper with its fold creases showing, and a broken red wax seal pressed with a small crest at the bottom middle. Leave the upper two thirds plain and even so the game can write the letter over it: no text, no pin. Dark gothic fantasy, hand-painted, rich colour, soft warm light from the upper left. Original work.
+```
+
+```text
+Repo Hpatter9/legends-of-the-fall, branch art/quest-board. Save to art-source/quest-board/paper-wanted.png, 560 × 800 px, PNG with a transparent background. A wanted poster seen flat and straight on: thick yellowed paper with a dark printed double border, nail-torn corners and a little scorch at one edge. Leave the space for a heading at the top and all the inside plain so the game writes the WANTED heading and the quest itself: no letters, no portrait, no pin. Dark gothic fantasy, hand-painted, soft warm light from the upper left. Original work.
+```
+
+```text
+Repo Hpatter9/legends-of-the-fall, branch art/quest-board. Save to art-source/quest-board/paper-scroll.png, 760 × 600 px, PNG with a transparent background. A parchment scroll unrolled and seen flat and straight on, its top and bottom rolled round dark wooden rods with brass end caps, the parchment between them warm and slightly wavy. The unrolled middle is plain and even so the game can write over it: no text, no ribbon across it, no pin. Dark gothic fantasy, hand-painted, rich colour, soft warm light from the upper left. Original work.
+```
+
+```text
+Repo Hpatter9/legends-of-the-fall, branch art/quest-board. Save to art-source/quest-board/paper-card.png, 520 × 420 px, PNG with a transparent background. A small calling card seen flat and straight on: stiff off-white card with rounded corners, a thin gilt rule round its edge and a tiny pressed flourish at one corner. Its middle is plain so the game can write over it: no text, no pin. Dark gothic fantasy, hand-painted, soft warm light from the upper left. Original work.
+```
+
+#### The pin, the stamp and the scraps
+
+```text
+Repo Hpatter9/legends-of-the-fall, branch art/quest-board. Save to art-source/quest-board/pin.png, 96 × 96 px, PNG with a transparent background. One brass drawing pin seen from above and a little to the front, its round domed head catching a warm highlight at the upper left, a small soft shadow falling down and to the right. Centred, filling about two thirds of the canvas. Dark gothic fantasy, hand-painted. No text. Original work.
+```
+
+```text
+Repo Hpatter9/legends-of-the-fall, branch art/quest-board. Save to art-source/quest-board/stamp.png, 640 × 240 px, PNG with a transparent background. A rubber-stamp impression in deep red ink, seen flat and straight on (the game tilts it): a rectangular double-ruled border with slightly worn, uneven ink, the inside of the border left empty so the game writes the word "Complete" in it, ink thinner at one corner as a real stamp prints. No letters. Original work.
+```
+
+```text
+Repo Hpatter9/legends-of-the-fall, branch art/quest-board. Save to art-source/quest-board/scraps.png, 960 × 240 px, PNG with a transparent background. A row of four small torn scraps of paper, each about 200 × 140 px with clear gaps between them, each the jagged top corner left under a pin when a paper is ripped off a board: one of cream parchment, one of grey-white notice paper, one of yellowed wanted-poster paper, one of ivory letter paper. Each has a small pin hole near its top middle and ragged torn edges below. Dark gothic fantasy, hand-painted, soft warm light from the upper left. No text. Original work.
 ```
 
 ## Done (kept for reference, nothing to paint)
