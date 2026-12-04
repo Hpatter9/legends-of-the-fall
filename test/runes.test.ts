@@ -44,27 +44,28 @@ test('a new run finds runes; a find draws from its source\'s stream exactly what
   assert.equal(RUNE_KINDS.length, 6);
 });
 
-test('a won wave adds a rune on the first, every eighth wave and the last (FEWER-RUNES, RUNE-WAVE-ONE, RUNE-FLOAT); a boss its own of level II and a trophy for the run\'s end', () => {
+test('a won wave adds the wave rune on the first and every eighth wave, and the floor fills the rest: one a wave, two a boss\'s (RUNE-FLOOR); a boss its own of level II and a trophy for the run\'s end', () => {
   const run = newRun(6);
   finish(run, true);
   assert.equal(run.runes!.bag.length, 1, 'wave 1 gives one (RUNE-WAVE-ONE): the heroes have a rune from wave 2');
   assert.equal(run.runes!.bag[0].lv, 1);
   assert.ok(run.found!.some((l) => /rune I/.test(l)), 'and the wave card lists it');
+  assert.equal(run.dropped?.length, 1, 'the wave rune is the floor\'s one');
   finish(run, true);
-  assert.equal(run.runes!.bag.length, 1, 'wave 2 gives none');
+  assert.equal(run.runes!.bag.length, 2, 'wave 2: the floor\'s one (RUNE-FLOOR; it gave none before)');
   run.stage = 4;
   finish(run, true);
-  assert.equal(run.runes!.bag.length, 1, 'the fourth wave gives none now (RUNE-FLOAT)');
+  assert.equal(run.dropped?.length, 1, 'the fourth wave: one');
   run.stage = 8;
   finish(run, true);
-  assert.equal(run.runes!.bag.length, 2, 'the eighth wave gives one');
+  assert.equal(run.dropped?.length, 1, 'the eighth wave: its wave rune, which is the floor\'s one');
   run.stage = 10;
   finish(run, true);
-  assert.equal(run.runes!.bag.length, 3, 'a boss wave: its own rune');
+  assert.equal(run.dropped?.length, 2, 'a boss wave: its own rune and the floor\'s second');
   assert.ok(run.runes!.bag.some((r) => r.lv === 2));
   assert.equal(run.trophies?.length, 1);
   assert.equal(run.pack, undefined, 'no pieces found');
-  // (an army's last wave gives one, besides its boss's)
+  // (the rule still names an army's last wave, so its draw is made as ever: NO-LAST-RUNES lets the rune go in `finish`)
   assert.ok(waveGivesRune(15, 15) && waveGivesRune(10, 10) && !waveGivesRune(14, 15) && !waveGivesRune(12, 15) && waveGivesRune(8, 15) && !waveGivesRune(5, 0));
   assert.ok(waveGivesRune(1, 15) && waveGivesRune(1, 0) && waveGivesRune(1, 1) && !waveGivesRune(2, 15) && !waveGivesRune(3, 15));
   const army = armyRun(8, 'orcs');
@@ -76,9 +77,12 @@ test('a won wave adds a rune on the first, every eighth wave and the last (FEWER
     one.stage = 1;
     assert.ok(RUNE_KINDS.includes(waveRune(one).rune!.kind));
   }
+  // (NO-LAST-RUNES: the last wave's rune and its boss's are drawn and let go, for none could be worn after it; the boss's trophy still
+  // comes)
   army.stage = 15;
   finish(army, true);
-  assert.equal(army.runes!.bag.length, 2, 'the last wave: its rune and the boss\'s');
+  assert.equal(army.runes!.bag.length, 0, 'the last wave: no rune');
+  assert.equal(army.trophies?.length, 1, 'the last boss\'s trophy');
 });
 
 test('merging: two of a level make the next level where the one dropped onto was, of its kind; V is the top', () => {

@@ -40,7 +40,7 @@ import { migrateRunWorn } from './gearMigrate';
 import { newRunes, readRunes, waveGivesRune, type RuneState } from './runes';
 import { settleWounds } from './wounds';
 import type { RemedyId } from './remedies';
-import { findGear, foundLine, SOURCE, stow, waveRune, type FoundHome } from './runGear';
+import { findGear, floorRunes, foundLine, lastRuneLet, noteDrop, SOURCE, stow, waveRune, type FoundHome, type RuneDrop } from './runGear';
 import { convertRelics, fightRelics, RELIC_BOOK, RELIC_NOTE, RELIC_RENAMES, relicEffects, type RelicCtx, type RelicMarks } from './relics';
 import { noteGold, type RunRecap } from './runRecap';
 import type { TowerState } from './tower';
@@ -217,6 +217,8 @@ export interface Run {
   buff?: Buff;
   /** Lines about what the last win dropped, for the result screen. */
   found?: string[];
+  /** RUNE-FLOOR: the runes the last won fight dropped and where each went (`noteDrop`), for the page to show each fall from the foe. */
+  dropped?: RuneDrop[];
   /** Which mode the run is (`modes.ts`); an ordinary run has none. */
   mode?: RunMode;
   /** The land every stage is fought in (a daily challenge keeps one); by stage when unset. */
@@ -634,6 +636,7 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
 export function finish(run: Run, won: boolean, stars = 0): void {
   run.best = Math.max(run.best, run.stage);
   run.found = [];
+  run.dropped = undefined;
   run.stars = (run.stars ?? 0) + stars;
   if (won) {
     const boss = isBossRun(run);
@@ -649,12 +652,24 @@ export function finish(run: Run, won: boolean, stars = 0): void {
     // (SEVEN-SLOT GEAR batch 4: a rune run's won wave gives a rune of its own, from its side stream; FEWER-RUNES: the first, every fourth
     // wave and the last only, `waveGivesRune`)
     if (run.runes && waveGivesRune(run.stage, army?.waves.length ?? 0)) prizes.push(waveRune(run));
+    // (NO-LAST-RUNES: the run's last wave, an army's last boss, the daily's tenth, the trial's seventh, a quest's or a muster's last: its
+    // runes are drawn as ever and let go, for none could be worn after it; a cursed path's prize, already promised, is still paid)
+    const last = !!army && run.stage >= army.waves.length;
+    // (RUNE-FLOOR: at least one rune a wave and two a boss's, the drops it has counting towards it (a boss's own find is a rune in a rune
+    // run); the rest of level I from their own side stream; on the last wave they go too)
+    const promised = run.buff?.gear;
+    if (run.runes) prizes.push(...floorRunes(run, prizes.filter((g) => g !== promised && g.rune).length + (boss ? 1 : 0), boss, run.stage));
     if (boss) prizes.push(findGear(run, new Rng(mixSeed(run.seed, 0x6ea2, run.stage)), (run.nextGear = (run.nextGear ?? 1) + 1) - 1, run.stage + (army ? GEAR_STAGES * Math.max(0, armyIndex(army.id)) : 0), 1, SOURCE.boss));
     // (FIRST-HOUR 3: the heroes risen at half are no longer listed among the finds; the wave card reads `run.risen` for a row of its own,
     // `risenLine` in `wounds.ts`)
     prizes.forEach((g, i) => {
-      stow(run, g, boss && i === prizes.length - 1 ? SOURCE.boss : SOURCE.curse);
-      run.found!.push(foundLine(g));
+      const source = boss && i === prizes.length - 1 ? SOURCE.boss : SOURCE.curse;
+      if (g !== promised && lastRuneLet(run, g, source, last)) return;
+      const res = stow(run, g, source);
+      // (a drop, not a promised prize: the page shows it falling from the foe)
+      if (g !== promised) noteDrop(run, g, res);
+      // (a rune the full bag broke at once is listed once, by its broken line)
+      if (!(g.rune && res?.broke?.id === g.rune.id)) run.found!.push(foundLine(g));
     });
     if (run.buff?.gold) run.found.push(`${run.buff.gold} gold from the cursed path`);
     if (army && run.stage >= army.waves.length) {

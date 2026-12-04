@@ -27,6 +27,42 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.714.0',
+    date: '2026-12-04',
+    title: 'Steadier fight camera; more runes',
+    notes: ['In a regular fight the camera now holds one comfortable zoom, close enough to read the fighters, and follows the action at that height.', 'At a wave\'s start it stays wide until the lines meet, so the incoming foes are seen, then eases in.', 'Every wave now drops at least one rune and every boss at least two (none in a run\'s final fight). A rune that won\'t fit a full bag breaks for 5 gold.'],
+  },
+  {
+    version: '0.713.0',
+    date: '2026-12-04',
+    title: 'Smoother march; Auto casts spells',
+    notes: ['The stutter as the party reaches its spot after the march, and as the king\'s camera eases in, is smoothed away.', 'Auto-fight now casts the king\'s spells and the Decree by itself, at a good player\'s pace. Fights played by hand stay hand-cast.'],
+  },
+  {
+    version: '0.712.0',
+    date: '2026-12-04',
+    title: 'Calmer idles, Developer page, no bonds',
+    notes: ['Heroes stand calmly: one steady pace, a gentle breath, and no weapon vanishing or swapping hands (Kian, Itzel and 55 others).', 'Settings, Developer is back: free crowns, hero shards and stones, and new Unlock all Eidolons, which binds all six at once.', 'Hero bonds and rivalries are off for now: no Bonds chip, hero-page rows, bond scenes or Sparring Yard, and no bond effects in fights.', 'Saves keep their bond progress, so it can return later. The War Council\'s trait links are unchanged.'],
+  },
+  {
+    version: '0.711.0',
+    date: '2026-12-04',
+    title: 'A clearer War Room',
+    notes: ['The loose quest letters round the keep on the War Room table are gone.', 'The bundle by the keep stays: tap it to open the quest board, and its seal still glows when a quest is ready.'],
+  },
+  {
+    version: '0.710.0',
+    date: '2026-12-04',
+    title: 'No runes in the last fight',
+    notes: ['A run\'s last fight no longer drops runes, since there is nowhere left to set them; the boss\'s trophy still comes home.'],
+  },
+  {
+    version: '0.709.0',
+    date: '2026-12-04',
+    title: 'Tap a hero to see it',
+    notes: ['While placing heroes, tap one on the board or bench to see its stats, its moves (locked ones with the level they open at), its traits and its runes.', 'Tapping a placed hero again now closes its card; drag it to the bench to send it back.'],
+  },
+  {
     version: '0.708.0',
     date: '2026-12-04',
     title: 'Painted bosses step in',

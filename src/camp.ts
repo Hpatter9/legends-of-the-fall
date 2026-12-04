@@ -48,6 +48,7 @@ import { flameRise, flicker, hotSpots, motionPlan, type MotionPlan } from './ren
 import { LifePainter } from './render/ambientPaint';
 import { SCENE_LIFE } from './render/ambientScenes';
 import { FrameGate, loopFps } from './coolRules';
+import { idleFrameAt } from './render/calmIdleRules';
 
 const ART: Record<string, string> = { overlook: overlookUrl, campfire: campfireUrl, war: warCampUrl, wild: wildCampUrl, arcane: arcaneCampUrl, banner: bannerUrl };
 type Art = Record<string, HTMLImageElement>;
@@ -788,7 +789,8 @@ export class CampScene {
     const name = a.mood === 'flourish' ? 'attack' : walking ? 'walk' : 'idle';
     const n = a.small.counts[name] ?? 1;
     const per = a.mood === 'flourish' ? 110 : walking ? 100 : 150;
-    const i = Math.floor((a.clock + a.phase * 977) / per) % n;
+    // (CALM-IDLES: standing, a hero keeps the cast's one idle tempo, a restless idle its steady frames; `cut` is the look, sheet@step)
+    const i = name === 'idle' ? idleFrameAt(a.cut.split('@')[0], n, a.clock, a.kind, false) : Math.floor((a.clock + a.phase * 977) / per) % n;
     const lift = name === 'idle' && n === 1 && Math.sin((this.now + a.phase * 1300) / 520) > 0.35 ? 1 : 0;
     return { row: ROWS.indexOf(name), i: a.mood === 'flourish' ? Math.min(i, n - 1) : i, lift };
   }

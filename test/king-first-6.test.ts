@@ -1,5 +1,5 @@
 // KING-FIRST 6 (docs/notes/king-first-6.md; the owner-approved design, docs/design/king-first.md section 5, "hand casting"): the king's
-// spells are cast by hand alone (no Auto spells, in a fight or an auto-replay), aiming slows the fight to a quarter (or stops it, "Pause
+// spells are cast by hand alone in a fight the player plays (no Auto spells; AUTO-PLAY-CASTS: an auto-replay casts them), aiming slows the fight to a quarter (or stops it, "Pause
 // while aiming"), a fight starts with four mana, and the tools' bot stands in for a hand-casting player (its reaction and casts a wave).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -50,12 +50,16 @@ test('aiming eases the fight to a quarter of its pace; "Pause while aiming" hold
   assert.equal(p, 1, 'not aiming: full pace, whatever the setting');
 });
 
-test('the page never hands the spells to Auto: no SPELL switch, no Auto spells in a fight or the Last Stand, none beside the fan', () => {
-  for (const f of ['src/main.ts', 'src/standView.ts']) {
-    const src = readFileSync(f, 'utf8');
-    assert.match(src, /b\.autoSpells = undefined;/, f);
-    assert.doesNotMatch(src, /autoSpells = (?!undefined)/, f);
-  }
+// (AUTO-PLAY-CASTS, the owner's rule changed: "in auto play, ultimates and spells are automatic". A fight the player plays still never hands
+// the spells to Auto; an auto-replay casts them on its own: test/auto-play-casts.test.ts)
+test('a hand fight never hands the spells to Auto: no SPELL switch, no Auto spells but under an auto-replay, none in the Last Stand, none beside the fan', () => {
+  const stand = readFileSync('src/standView.ts', 'utf8');
+  assert.match(stand, /b\.autoSpells = undefined;/);
+  assert.doesNotMatch(stand, /autoSpells (\?\?)?= (?!undefined)/);
+  const main = readFileSync('src/main.ts', 'utf8');
+  // (the page's one place: out of an auto-replay the spells are taken away, and only under one are they handed over)
+  assert.match(main, /if \(!this\.auto\) \{\n\s*b\.autoSpells = undefined;/);
+  assert.equal(main.match(/autoSpells (\?\?)?= (?!undefined)/g)?.length, 1, 'one hand-over, under an auto-replay');
   assert.doesNotMatch(readFileSync('src/fightHud.ts', 'utf8'), /fhAutoSpell|spellAutoEl/);
   assert.doesNotMatch(readFileSync('src/spellFan.ts', 'utf8'), /autoHost|sfAuto/);
   // (the Auto ultimates button says it never casts a spell)

@@ -1543,8 +1543,7 @@ export class Home {
             this.closeSub();
             this.show('castle');
           },
-          // (HERO-FIELD: the quests are notes pinned on the map and the board a bundle by the keep; QUEST-BOARD: a note opens the board on its paper)
-          onQuest: (_giver, id) => this.openQuests('board', id),
+          // (HERO-FIELD: the quest board is a bundle by the keep; WAR-TABLE-NOTES: the notes for each quest are gone)
           onQuestBoard: () => this.openQuests('board'),
         }),
       false,

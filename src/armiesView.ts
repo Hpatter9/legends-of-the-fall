@@ -39,8 +39,6 @@ export interface ArmiesHooks {
   onBack(): void;
   /** WAR-TABLE: the keep was tapped: the Castle tab. */
   onCastle?(): void;
-  /** HERO-FIELD: a quest's note on the map was tapped: its giver's card (the giver's key, the quest's id). */
-  onQuest?(giver: string, id: string): void;
   /** HERO-FIELD: the quest board's bundle by the keep was tapped: the full list. */
   onQuestBoard?(): void;
   /** An army to open on (the one just cleared, with a chest waiting); the furthest unlocked when unset. */
@@ -83,7 +81,6 @@ export function drawArmies(body: HTMLElement, m: Meta, hooks: ArmiesHooks): void
       table.stop();
       hooks.onCastle?.();
     },
-    ...(hooks.onQuest ? { quest: (giver: string, id: string) => hooks.onQuest!(giver, id) } : {}),
     ...(hooks.onQuestBoard ? { board: () => hooks.onQuestBoard!() } : {}),
   });
   const head = el('div', 'wtHead');
@@ -177,7 +174,7 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const advice = armyChallenge(m, a, tier);
     const summary = el('div', 'wrStrength');
     summary.append(el('span', '', 'Party Strength'), el('b', '', powerText(advice.strength)), el('strong', 'wrAssessment', open ? advice.label : 'Sealed'));
-    summary.title = `Estimated target strength ${powerText(advice.target)}. Formation, bonds, spells and castle bonuses can change the outcome.`;
+    summary.title = `Estimated target strength ${powerText(advice.target)}. Formation, spells and castle bonuses can change the outcome.`;
     // (WAR-TABLE: the page's own title names the army; the strength leads the Overview)
     info.append(summary, el('p', 'asHint wtEst', 'Challenge estimate · review your party before marching'));
     const bosses = bossesOf(a);

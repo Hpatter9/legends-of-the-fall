@@ -3,6 +3,7 @@
 // of the game asks, so a room can move level with one line here. Pure data and rules: no Pixi, no DOM, no randomness.
 
 import { siteLevel, siteName, siteTop, type Castle, type SiteId } from './castle';
+import { BONDS } from './bonds';
 
 export type RoomId =
   | 'fieldAnvil'
@@ -58,18 +59,22 @@ export const ROOMS: readonly Room[] = [
 ];
 
 export const roomById = (id: RoomId): Room => ROOMS.find((r) => r.id === id)!;
+/** Whether a room stands in the game now: the Barracks' Sparring Yard only while the hero bonds are on (NO-BONDS, `BONDS`); its row stays
+ *  here so it comes back with them. */
+export const roomShown = (r: Room): boolean => r.id !== 'sparringYard' || BONDS.on;
 /** The rooms of a building, in the order they open. */
-export const roomsOf = (building: SiteId): Room[] => ROOMS.filter((r) => r.building === building).sort((a, b) => a.level - b.level);
+export const roomsOf = (building: SiteId): Room[] => ROOMS.filter((r) => r.building === building && roomShown(r)).sort((a, b) => a.level - b.level);
 
 /** Whether a room stands in this castle (the Chapel's level also from the old flag, when the caller passes it). */
 export const roomOpen = (castle: Castle | undefined, id: RoomId, chapelFlag = false): boolean => {
   if (!castle) return false;
   const r = roomById(id);
+  if (!roomShown(r)) return false;
   return siteLevel(castle, r.building, chapelFlag) >= r.level;
 };
 
 /** The rooms a level just raised has opened (for the toast: "The Smithy's Field Anvil is open"). */
-export const roomsOpenedAt = (building: SiteId, level: number): Room[] => ROOMS.filter((r) => r.building === building && r.level === level);
+export const roomsOpenedAt = (building: SiteId, level: number): Room[] => ROOMS.filter((r) => r.building === building && r.level === level && roomShown(r));
 export const roomToast = (r: Room): string => `The ${siteName(r.building)}'s ${r.name} is open`;
 
 /** Every room's level is one its building can reach (a test checks it). */

@@ -17,7 +17,7 @@ import { Application, Container, Graphics, Sprite, TextureSource, Ticker, UPDATE
 import { standable, tileAt, type Area } from './sim/board';
 import { PHASE2 } from './sim/bossPhases';
 import * as toolkit from './sim/toolkit';
-import { canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
+import { addUnit, canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
 import { mvpOf, startStats, tally, type FightStats } from './sim/fightStats';
 // (`saveSlot` as `saveRun`: a tower or calamity run is saved in its own slot, any other in the ordinary one)
 import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, RUN_UNREADABLE_KEY, loadSlot, noteFight, paidOf, recycle, recycleValue, saveSlot as saveRun, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
@@ -167,7 +167,8 @@ import { FightHud } from './fightHud';
 import { HoldPress, UnitInfoCard } from './unitInfo';
 import { heroFace } from './heroFace';
 import { infoOf, previewUnit } from './unitInfoRules';
-import { inspectPaused, nearestMark, PAUSE_SHADE, pickAfterCast, pickOnTap, pickable } from './heroLiveRules';
+import { deployOf, deployShown, inspectPaused, nearestMark, PAUSE_SHADE, pastDrag, pickAfterCast, pickOnTap, pickable } from './heroLiveRules';
+import { HeroLivePanel } from './heroLive';
 import { riseOf, shotOfHero, shotOfUnit, type RiseShot } from './riseRules';
 import { clearRises, showRises } from './risePlates';
 import { heroArtUrl, UltMoments } from './ultMoment';
@@ -229,7 +230,7 @@ import { bfxMem } from './render/blenderFxArt';
 import { spellTiles } from './render/fxPlace';
 import { coverElements, measureSafe, onCamCover, registerCamCover } from './camSafe';
 import { easeRect, type Rect } from './render/safeRectRules';
-import { engagedAt, followView, heatOf, manualHeld, returnEase, tileKey, type HotSpot } from './render/followCamRules';
+import { combatRange, combatZoom, engagedAt, followView, heatOf, manualHeld, returnEase, tileKey, type HotSpot } from './render/followCamRules';
 import { whichCast } from './fightHudRules';
 import { deployBox, deployFit, deployView, type Top } from './render/deployCam';
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
@@ -246,7 +247,8 @@ import { CHAINS } from './sim/eidolonChainData';
 import { readMs } from './popupGuardRules';
 import { markReady, playMergeThread } from './mergeMark';
 import { tapMerge } from './mergeMarkRules';
-import { onSettings, openSettings, refreshUpdatesDot, setSetting, settings, saverOn } from './settings';
+import { onDevEidolons, onDevGrant, onSettings, openSettings, refreshUpdatesDot, setSetting, settings, saverOn } from './settings';
+import { devGrant, unlockAllEidolons } from './sim/devGrant';
 import { FPS, FrameGate, stageFps, stageRendering, stageRes } from './coolRules';
 import { coolFrames, watchBattery } from './cool';
 import { PageGoat } from './duchess';
@@ -286,12 +288,13 @@ import { formationOf, formationSpots, setFormations, shapeFits, type Formation }
 import { pickedFormation, pickedTactic, pickFormation, pickTactic } from './sim/tacticPick';
 import { RuneFloat } from './runeFloat';
 import { RuneOrbit, loadRuneArt, type Wearer } from './render/runeOrbit';
-import { autoMergeCount, bandShown, droppedRunes } from './runeFloatRules';
+import { autoMergeCount, bandShown, dropsShown } from './runeFloatRules';
 import { autoRunes, mergesReady } from './sim/runes';
 import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
 import { coachOn, COVERED_TIPS, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
 import { bossFigure, foeFace } from './foeFace';
+import { GOOD_CASTS, GOOD_REACT } from './sim/autoCast';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
@@ -934,6 +937,16 @@ class Game {
     });
     // (and when the store's word on what is owned changes: a costume bought, restored or refunded)
     window.addEventListener(OWNED_CHANGED, () => redressDuchess());
+    // (DEV-PAGE: the Developer page's grants and Unlock all Eidolons, for testing; saved and shown at once)
+    const devSaved = (line: string): string => {
+      saveMeta(this.meta);
+      this.syncPool();
+      this.refresh();
+      this.home.refresh();
+      return line;
+    };
+    onDevGrant((what, n) => devSaved(devGrant(this.meta, what, n)));
+    onDevEidolons(() => devSaved(unlockAllEidolons(this.meta)));
     window.addEventListener('resize', () => this.layout());
     this.watchTopHud();
     // (the home screen covers the board, so the board is not drawn while it is up: the canvas cost nothing but heat and battery behind it)
@@ -2242,13 +2255,14 @@ class Game {
     if (b.phase !== 'deploy') this.ultm.stage();
     // (DUEL-SHOW: the walk-in's poses, the crowd, the bar)
     if (b.duel) this.duelShow.frame(dt, b);
+    const inspected = this.inspect?.shown !== null ? deployShown(b.phase, this.chosen, !!this.drag?.moved) : null;
     for (const [id, s] of this.sprites) {
       if (this.walking.has(id)) s.root.visible = false;
       else {
         // (TEN-LIVES: the countdown over a fallen hero a life will raise)
         s.reviveIn = b.lives && b.phase === 'fight' ? reviveIn(b, s.unit) : null;
-        // (HERO-LIVE-STATS: the hero the stats panel shows wears its ring)
-        s.picked = b.phase === 'fight' && this.hud.picked === id;
+        // (HERO-LIVE-STATS: the hero the stats panel shows wears its ring; DEPLOY-INSPECT: on the deploy screen, the hero chosen)
+        s.picked = b.phase === 'fight' ? this.hud.picked === id : inspected !== null && s.unit.side === 'hero' && String(s.unit.tag) === inspected;
         // (ULT-BAR: a full ultimate glows at the hero's feet, as its row is lit)
         s.ultFull = b.phase === 'fight' && s.unit.side === 'hero' && s.unit.alive && ultFull(s.unit);
         s.update(b.board, t, b.phase !== 'deploy', isWon, this.endWait);
@@ -2614,8 +2628,14 @@ class Game {
     if (b.duel) for (const c of this.duelShow.spots()) spots.push({ ...c, engaged: true, heat: 0.01 });
     // (never wider than the board's own width, never closer than a little over the layout's scale, so pixels stay a sensible size)
     const lo = this.minZoom();
-    // (BIGGER-BOARD: closer across, and set down on the board so the room shows board rather than sky; `followCamRules.ts`)
-    const want = followView(spots, this.safe.w, this.safe.h, this.scale, lo, Math.max(lo, Math.min(FOLLOW_IN, 3 / this.scale)), this.tileBox);
+    // (BIGGER-BOARD: set down on the board so the room shows board rather than sky; `followCamRules.ts`. COMBAT-ZOOM: at the owner's one
+    //  zoom, a tile 15% of the room's width, wherever the fighters stand: the follow pans to the fight, it no longer zooms to fit it)
+    const hi = Math.max(lo, Math.min(FOLLOW_IN, 3 / this.scale));
+    // (a duel keeps its own fit, the two and the crowd round the ring: DUEL-SHOW)
+    // (and until the lines meet it may widen to frame everyone, settling, eased, to it as they meet: `combatRange`)
+    const z = b.duel ? null : combatZoom(this.safe.w, TW, this.scale, lo, hi);
+    const [zlo, zhi] = z === null ? [lo, hi] : combatRange(spots, z, lo);
+    const want = followView(spots, this.safe.w, this.safe.h, this.scale, zlo, zhi, this.tileBox);
     if (!want) return;
     this.held = this.held ? settle(this.held, want) : want;
     this.tx = this.held.cx;
@@ -3121,6 +3141,10 @@ class Game {
   /** The fight's hero rows (`fightHud.ts`, BATTLE-HUD): a row a hero, its skills and its ultimate's glow (a tap fires it), and the Auto switch,
    *  which sits by the king's spell orbs under the top bar. */
   private hud!: FightHud;
+  /** DEPLOY-INSPECT (docs/notes/deploy-inspect.md): the hero chosen on the deploy screen, read in the fight's own stats panel, and the key of
+   *  what it last showed. */
+  private inspect!: HeroLivePanel;
+  private inspectKey = '';
   /** The ultimates' moments (`ultMoment.ts`, ULT-CUTIN): the slash, the name and the dim, the fight held while they play. */
   private ultm!: UltMoments;
   private duelShow!: DuelShow;
@@ -3156,11 +3180,22 @@ class Game {
   }
   /** QUEST-POSSIBLE: the Auto switches a taken quest holds off for this fight (the player's own setting is left as it is). */
   private autoHeld: AutoHold = {};
-  /** Tell the battle what Auto covers (AUTO-CAST): the heroes' ultimates only. KING-FIRST 6 (hand casting, the owner's rule "no auto cast"):
-   *  the king's spells and the Decree are cast by the player's hand alone, in every fight and under auto-replay, which casts none. */
+  /** Tell the battle what Auto covers (AUTO-CAST). KING-FIRST 6 (hand casting, the owner's rule "no auto cast"): in a fight the player
+   *  plays, the king's spells and the Decree are cast by the player's hand alone, and Auto covers the heroes' ultimates only.
+   *  AUTO-PLAY-CASTS (the owner: "in auto play, ultimates and spells are automatic"): under an auto-replay the game plays the waves, so it
+   *  casts them too: the king's spells (his cast list) and the Decree by the chooser, at the good hand-casting player's pace (`GOOD_REACT`,
+   *  `GOOD_CASTS`), and every ultimate on its own (`ultAutoOn`). Called every frame: the chooser's own state is left as it is. */
   private setAutoOn(b: Battle): void {
     b.autoUlt = this.ultAutoOn();
-    b.autoSpells = undefined;
+    if (!this.auto) {
+      b.autoSpells = undefined;
+      b.autoReact = undefined;
+      b.autoCasts = undefined;
+      return;
+    }
+    b.autoSpells ??= kingCastList(this.meta, settings().ruler);
+    b.autoReact = GOOD_REACT;
+    b.autoCasts = GOOD_CASTS;
   }
   /** The Auto button as the save and the replay have it. */
   private showAuto(): void {
@@ -3202,6 +3237,23 @@ class Game {
         return { into: p.into, need: p.need, fight: fightXp(this.b)[u.def] };
       },
     });
+    // (DEPLOY-INSPECT: the same panel on the deploy screen, in the bench's place above the buttons; "‹ Back" lets the hero go)
+    this.inspect = new HeroLivePanel({
+      back: '‹ Back',
+      equipmentStep: (kind) => awakenedOf(this.meta, kind),
+      // (the Rune sockets card, from the panel's Runes heading: a tap on a worn stone opens the panel now)
+      onSockets: () => {
+        const h = this.chosen !== null ? heroOf(this.run, Number(this.chosen)) : undefined;
+        if (h) this.runeFloat.openSockets(h.kind);
+      },
+      onClose: () => {
+        this.chosen = null;
+        this.lightChosen();
+        this.syncInspect(true);
+      },
+    });
+    this.inspect.el.id = 'deployLive';
+    $('fightHud').after(this.inspect.el);
     this.ultm = new UltMoments({
       // (ULT-EPIC: through the world's own scale, so the light stays on the fighters while the camera leans in)
       anchor: (id) => {
@@ -4479,7 +4531,7 @@ class Game {
     if (d.pan && d.moved) this.hover = null;
     else this.aim(e);
     if (d.pan) {
-      if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
+      if (!d.moved && !pastDrag(e.clientX - d.x, e.clientY - d.y)) return;
       d.moved = true;
       // (a manual pan pauses the fight camera's follow for a few seconds; in a fight, the camera is the player's until the next wave)
       this.pausedUntil = performance.now() + PAUSE_MS;
@@ -4495,10 +4547,12 @@ class Game {
       return;
     }
     if (!d.id) return;
-    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
+    if (!d.moved && !pastDrag(e.clientX - d.x, e.clientY - d.y)) return;
     const first = !d.moved;
     d.moved = true;
     this.chosen = d.id;
+    // (DEPLOY-INSPECT: a hero in the hand is being moved, not read: its stats close while it is held)
+    if (first) this.syncInspect();
     // (ONE-OF-EACH: a bench copy of a kind already on the field says so as it is picked up; it can still merge into it or swap in on its tile)
     if (first && !d.fromBoard && !this.onBoard(d.id)) {
       const twin = fieldTwin(this.b, this.run, Number(d.id));
@@ -4580,11 +4634,11 @@ class Game {
       else if (overBench(e.clientX, e.clientY)) this.takeBack(d.id);
       this.chosen = null;
     } else if (d.fromBoard && (e.target as HTMLElement) === this.app.canvas) {
-      // a tap on the board: pick up a hero, put the chosen one down, or send the chosen one back to the bench
+      // a tap on the board: choose a hero (DEPLOY-INSPECT: its stats open over the bench), put the chosen one down or merge it, or let it go
       const tile = this.tileAtScreen(e.clientX, e.clientY);
       const there = tile ? unitAt(this.b, tile[0], tile[1]) : undefined;
       if (d.id && d.id === this.chosen) {
-        this.takeBack(d.id);
+        // (DEPLOY-INSPECT: the same hero again closes its stats; it went back to the bench before, which a drag to the bench still does)
         this.chosen = null;
       } else if (this.chosen && this.mergeTargetAt(this.chosen, e.clientX, e.clientY, null, true) !== null) {
         // (THUMB-HUD: a chosen hero, then a tap on or near its lit match's body (not only its tile), merges them)
@@ -4652,9 +4706,44 @@ class Game {
     else merge();
   }
 
+  /** DEPLOY-INSPECT: the chosen hero's stats, moves and runes over the bench while the board is set (`deployShown`); none while a hero is
+   *  held or in a fight. A placed hero is read as it stands on the board; a bench hero from a unit made on a copy of the battle, so the
+   *  battle itself never changes. Rewritten when the hero changes, or with `force` (the page's refresh: a merge, a rune set, a level). */
+  private syncInspect(force = false): void {
+    if (!this.inspect) return;
+    const id = deployShown(this.b.phase, this.chosen, !!this.drag?.moved);
+    const h = id !== null ? heroOf(this.run, Number(id)) : undefined;
+    // (opening: the panel takes the height the traits, relics and bench had, so the board above stays where it is)
+    if (h && !document.body.classList.contains('deployInspect')) {
+      const boxes = ['traits', 'traitLine', 'relics', 'benchWrap'].map((k) => document.getElementById(k)!).filter((el) => el.offsetHeight > 0).map((el) => el.getBoundingClientRect());
+      const tall = boxes.length ? Math.max(...boxes.map((r) => r.bottom)) - Math.min(...boxes.map((r) => r.top)) : 0;
+      document.body.style.setProperty('--inspect-h', `${Math.max(180, Math.round(tall))}px`);
+    }
+    document.body.classList.toggle('deployInspect', !!h);
+    if (!h) {
+      if (this.inspect.shown !== null) this.inspect.show(null, undefined);
+      this.inspectKey = '';
+      return;
+    }
+    const key = `${h.id}|${h.grade}|${this.onBoard(String(h.id))}`;
+    if (!force && key === this.inspectKey) return;
+    this.inspectKey = key;
+    const placed = this.b.units.find((x) => x.side === 'hero' && x.tag === h.id && x.owner === undefined);
+    const boost = this.boostFor(h);
+    const u = placed ?? addUnit({ ...this.b, units: [...this.b.units] }, h.kind, -1, -1, boost, h.id);
+    this.inspect.inspect(u, deployOf(this.b, u, { power: powerOf(h.kind, boost), worn: h.guest ? undefined : this.run.runes?.worn[h.kind], sockets: !!placed && !h.guest && !!this.run.runes && !this.auto, xp: (x) => this.inspectXp(x) }));
+  }
+
+  private inspectXp(u: Unit): { into: number; need: number } | undefined {
+    if (this.run.local) return undefined;
+    const p = progressOf(this.meta.xp[u.def] ?? 0);
+    return p.level !== (u.level ?? 1) ? undefined : { into: p.into, need: p.need };
+  }
+
   /** THUMB-HUD: tap to merge. While a hero is chosen between waves (a tap on its card or on it on the board), its matches light as they
    *  do while it is held (the board's pulse, the cards' gold), so a tap on one merges them; with none chosen they go out. */
   private lightChosen(): void {
+    this.syncInspect();
     // (a hero held lights its own matches: `litMerges` from the drag)
     if (this.drag) return;
     const id = this.b.phase === 'deploy' ? this.chosen : null;
@@ -5114,6 +5203,23 @@ class Game {
     this.runeFloat = new RuneFloat($('runeBand'), {
       runes: () => this.run.runes,
       canEdit: () => this.b.phase === 'deploy' && !this.auto,
+      // (DROP-VIEW: what a hanging drop keeps clear of: the top bar, the boss's bar, the wave's card and the panel, as they show now)
+      covers: () =>
+        ['top', 'bossBar', 'result', 'panel']
+          .map((id) => document.getElementById(id))
+          .filter((e): e is HTMLElement => !!e && !e.hidden && e.getClientRects().length > 0)
+          .map((e) => e.getBoundingClientRect())
+          .filter((r) => r.width > 0 && r.height > 0)
+          .map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })),
+      // (DEPLOY-INSPECT: a tap on a stone circling a hero chooses that hero, its stats listing the runes; the sockets card from there)
+      tapWorn: (kind) => {
+        const u = this.b.units.find((x) => x.side === 'hero' && x.alive && x.u >= 0 && x.owner === undefined && x.tag !== undefined && heroOf(this.run, x.tag)?.kind === kind);
+        if (!u || this.b.phase !== 'deploy') return false;
+        this.chosen = String(u.tag);
+        this.lightChosen();
+        this.syncInspect(true);
+        return true;
+      },
       kinds: () => this.runeKinds(),
       heroAt: (x, y) => {
         // (only where the board shows: the field runs on under the panel, where a point is over the bar, not a hero)
@@ -5198,7 +5304,8 @@ class Game {
   private popRunes(before: ReadonlySet<number>): void {
     const runes = this.run.runes;
     if (!runes || this.auto) return;
-    const got = droppedRunes(before, runes.bag);
+    // (RUNE-FLOOR: each rune the wave dropped, one a full bag broke too)
+    const got = dropsShown(this.run.dropped, before, runes.bag);
     if (!got.length) return;
     const at = this.lastFoeAt ?? { x: innerWidth / 2, y: innerHeight * 0.4 };
     // (RUNE-FLOAT 2: anchored in the world: where the foe's tile is on the screen now, until that board is taken down)
@@ -5212,7 +5319,7 @@ class Game {
           return { x: box.left + g.x * k, y: box.top + g.y * k };
         }
       : undefined;
-    got.forEach((r, i) => this.runeFloat.pop(r, at.x, at.y, i, got.length, anchor));
+    got.forEach((d, i) => this.runeFloat.pop(d.rune, at.x, at.y, i, got.length, anchor, d.breaks));
   }
 
   /** RUNE-FLOAT: each frame, the orbits laid round the heroes who wear runes (still for reduced motion). */
@@ -5377,6 +5484,8 @@ class Game {
   private refresh(): void {
     const b = this.b;
     const run = this.run;
+    // (DEPLOY-INSPECT: the chosen hero's stats follow what changed: a merge, a rune, a move, the fight beginning)
+    this.syncInspect(true);
     this.tactics.refresh(b);
     this.syncAct();
     this.syncScene();

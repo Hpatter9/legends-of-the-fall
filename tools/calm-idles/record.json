@@ -1,0 +1,5329 @@
+{
+ "awakened_arcBlade": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "8ad0a4963369ab60aed91a844c1e58bc",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_arcBlade_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "8566bd7538dcefff41318ef66515af85",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_archer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "403157824756e9b7da0a231bb0fd3ea0",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_archer_back": {
+  "clean": [
+   0,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   2,
+   3
+  ],
+  "md5": "6d3e23b9e0f36fa8df34a4626c4b50ed",
+  "motion": true,
+  "weapon": false
+ },
+ "awakened_astralSphinx": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "60694a930b1b21aa9d0c887a317aeb4f",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_astralSphinx_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "7cabc780276ea0024eefbf9b5ed4fb3e",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_astrologer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "2af053ad47bccfe4b170ebdd3f949c5e",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_astrologer_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "0caa086f8db6ff1144f49f4b80a77808",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_banneret": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "9603e5ac95edb78dc5befbb412c4d9e1",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_banneret_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "f25cedcb565d5dc3bf2d928befbf8d66",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_barbarian": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "1b11658d982e01413af5d443a31b303b",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_barbarian_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "f7fa634c95ab2c9ce15c0a4b00b02484",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_beastmaster": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "a5ae3758fe5a2b55a8e62815c7706184",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_beastmaster_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "6c1f559a45433853294c969352e8e4e7",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_bellWarden": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "1cde7eaf8d29a98049549a1efb68ed72",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_bellWarden_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "e1dd1de8cff4a4347db083f22addc7c9",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_bloodGargoyle": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "86843a553ad77e1648e68dd7146e289f",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_bloodGargoyle_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "9fa72d660568e8428e0f3f162fb4193e",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_bombardier": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "dac3e01463622c002ab4cd9e05781e75",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_bombardier_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "4d56441857f6fa7ae4ec4dcc26c57316",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_buccaneer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "9ac388aed659bfc9a938f11510fc857a",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_buccaneer_back": {
+  "clean": [
+   0,
+   1,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "b0a22869bbef798fb5acea49f864bc50",
+  "motion": true,
+  "weapon": false
+ },
+ "awakened_cleric": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "dc7677219891116aae27b71b60a5ada4",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_cleric_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "04c3824f84a780cb5a01387cc7510c3f",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_corsairSurgeon": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "5d800d5024abd005948795dde1c2cc48",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_corsairSurgeon_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "d92745c45eccf850f14a9a11aabcf79e",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_demonSwordsman": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "ed40d6aab842de72d237403a074afc9e",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_demonSwordsman_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   2
+  ],
+  "md5": "9fa56e3205bfc9c1116b0579177b0db6",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_dhampir": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "e98f2e11ac10720363f8713bf1373692",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_dhampir_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   3
+  ],
+  "md5": "749b4c2ba6cbcff3a5697c74e3ff9f92",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_dragoon": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "895f9466250d84907190c4dcb2916f34",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_dragoon_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "844a452518157d3da4bb48fa67ea43bd",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_dreadPirate": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "d9ea00720df69078fa938a6197e134f0",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_dreadPirate_back": {
+  "clean": [
+   0,
+   1,
+   2
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "5d53446b654b98091d8c53bfb647257c",
+  "motion": true,
+  "weapon": false
+ },
+ "awakened_druid": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "fc3d2eff30ef5d5e121f4e5cdc03b1ec",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_druid_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "45084361bf013cf6cf04dff3508ab6cd",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_falconer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "1363b7e40d1b1026a1de260d645b731a",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_falconer_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "dcce0f571f3f8c174b36d0dd2b11d368",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_geomancer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "c1bb8c8b3dfb3e381d783f30d9bd8dcc",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_geomancer_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "2aee148ed94f5a5d1d8497896cc4e958",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_gorgon": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   2,
+   3
+  ],
+  "md5": "523591352e5d95f3baeaad2ad99eeb05",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_gorgon_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "38e47b90701081098e85475159dded2c",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_gunslinger": {
+  "clean": [
+   0,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   2,
+   3
+  ],
+  "md5": "1283fbc1c97e8ff6f848f3884a4f5372",
+  "motion": true,
+  "weapon": false
+ },
+ "awakened_gunslinger_back": {
+  "clean": [
+   0,
+   1,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "919b034449cc5cf0f10d7e4b4a0e5e8b",
+  "motion": true,
+  "weapon": false
+ },
+ "awakened_harpooner": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "c8c5e91a34737d56024f239775dd8722",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_harpooner_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "d7435dedd99d6a8deeb5d8e5207bc065",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_hemomancer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "0c4b8c24213e9edf50d4983d3f551345",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_hemomancer_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "6a080e89801627d25b84607b952130ea",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_illusionist": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "9caf5c08441bf93ac605856f196000bb",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_illusionist_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "71e70ab4ac637e8e2f877975cf665502",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_inquisitor": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "1b176c8032d36b41db81543f0aa105bd",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_inquisitor_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "185ca5fbb094efd1fad5ca4648e16c96",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_juggernaut": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "3bdb76da9fa845405923d822fe0ecbad",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_juggernaut_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "df2dc5f89edc9554d6e99d46dbac17b6",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_karasu": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "2043ab59d70d344eed154b4a1f67bc9b",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_karasu_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "28256c0d3d5c76b1570a5d41f0528e25",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_kitsune": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "90068f682f796101c7f7d9697d52dce7",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_kitsune_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "21fa7c341d264036ed641ac34b5d68b1",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_knight": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "43799c9f97eb3a72244164ff9fc00b06",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_knight_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   3
+  ],
+  "md5": "7316c8d6746b416d7ed39c87c0ff2ec3",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_kraken": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "dbf7e55a6f49b7820b3495e1bff2161c",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_kraken_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "5f8994265498469f0426c0dcb450c56a",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_kunoichi": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   2,
+   3
+  ],
+  "md5": "1b31d9248497c82edcc7bc95fce1296b",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_kunoichi_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "2b8571ade9aae022efa5687665da6a2d",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_lancer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "37811745d144f57d2e1d85aecb0cd3e7",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_lancer_back": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "9e1ba6ebf2a92f9c826a684cef0ae6ab",
+  "motion": true,
+  "weapon": false
+ },
+ "awakened_lightningMage": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "6b7452c75efbadc70455ff91c7b4aba8",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_lightningMage_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "3effdfb529413b1196961c32937965bf",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_mercenary": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "51936bf50dfb9852b9408ec7209fa3db",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_mercenary_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   2
+  ],
+  "md5": "084ba458b12d0f389a880e77f03a19f1",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_minotaur": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "2c9ffa590673ce53e801e6c4cb74a1d3",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_minotaur_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "70d3fbfedce0d0a5a9b2e1af16a19a17",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_mirageDancer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "22d8e14f8693700a3358718eb8f257a4",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_mirageDancer_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "af4cab8d0baddee9b2c70682b154c6ca",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_mummy": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   2,
+   3
+  ],
+  "md5": "f5d8a3c0d9250beb36ddf9d925297264",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_mummy_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   3
+  ],
+  "md5": "20008f2c2eaa51eaa66e30e17a5d3f9a",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_nightstalker": {
+  "clean": [
+   0,
+   1,
+   2
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "a06477cc8dad7f49b4d26b8cbc287997",
+  "motion": true,
+  "weapon": false
+ },
+ "awakened_nightstalker_back": {
+  "clean": [
+   0,
+   1,
+   2
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "fe48f8efbc67d392797c446c144d78fe",
+  "motion": true,
+  "weapon": false
+ },
+ "awakened_ninjaMonk": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "811030dd5cc08717892d5101e566963e",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_ninjaMonk_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "7b8e72f0905e318176864fe54a16386c",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_paladin": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "5d08d855d12b6ca6f4964824c7a02233",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_paladin_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "fdace3c4b98599ff82a9ea95ce0e23e5",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_peasant": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "00ffa0f43c6c35927b2d3f4aad1b7ed1",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_peasant_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "0d570b1e9c0f9c1f1b04baaf893a29e1",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_plagueDoctor": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "b5e5e9243f40e23090d0303292858235",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_plagueDoctor_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "1eebbf44443e2ac9d18a40ccba100cd8",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_priestess": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "d4928829a2de300471f9ac43ccda68d5",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_priestess_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "8e8c4409883eb38d5aef55eb5f97062b",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_ranger": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "7849995c58c54abda56f02c9d08d32d1",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_ranger_back": {
+  "clean": [
+   0,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   3
+  ],
+  "md5": "96ccb8a090cca76dd08f2ce61ce70dee",
+  "motion": true,
+  "weapon": false
+ },
+ "awakened_reaper": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "25212714b8946fe3ad026fc134841e9c",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_reaper_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "d3ea2caf5f9e476a5b5cff210702bd82",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_rifleBot": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "b2f0230064c6cc0ca7509c27b89a91b8",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_rifleBot_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "581fd4b3766da1eb8f9cda028137d3b3",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_sage": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "fea8eae8a23e0d1746a1b802892a610b",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_sage_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "f1f1df2166483171f6b023cc54ebe255",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_samurai": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "fc3c22de22a044195be8e6415d82cfe3",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_samuraiCommander": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "e20c5dda6e6378c63130a1712446a93e",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_samuraiCommander_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "0244d4a4af861e6bd7c070c85d99b85e",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_samurai_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "6ad153173f114dd0e6904033d15582e7",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_satyr": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "fb1a18dcb9b1e80740e10ad53c094606",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_satyr_back": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "2662b01c1a91c2097e3da393b75e7aa2",
+  "motion": true,
+  "weapon": false
+ },
+ "awakened_seaReaver": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "2b3671af7652639901ce58c70280706c",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_seaReaver_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "6e7c4c5ca500ad62d8dd291ca907361c",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_seraph": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "23ef7a703f9cfebaf070f9902737b0bb",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_seraph_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "31b9316d66eac4e52be9b264fdabe967",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_shambler": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "470bc262253d3f3792f91d3944a1866f",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_shambler_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "dda73e96218bfa2ba49c6c9d33cf5cb9",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_siegeBot": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "9c2c72b01a0aaf0d5bf0c96a80febfb1",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_siegeBot_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "d70e574371e9164635d74acca959d9bb",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_timeWitch": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "d2ea7f09c4a0e87aa8bbe54783704f60",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_timeWitch_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "e890d7add9c786a9cdddc6fde33f2496",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_treant": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "3324f806d59356d6b186d38d4ed8a867",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_treant2": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "b989a2c0f4b064e4d2ee76500c49313d",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_treant2_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "1cf97263900a3f7395bb4571af18d3a6",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_treant3": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "8693fd96bd409ce9883ae03917e11020",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_treant3_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "7a5d9a37f303f4f1d8e3aaacda10b0cd",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_treant_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "df69a7452e4fd6e2df65e9dab766a6b1",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_tyrant": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "5e25c77925c554d4ea42fdd736852a4b",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_tyrant_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "2d34c6fd2343a486c4ffdf9730fb2472",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_vampireLord": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "154a0944593129904fab961158c882f5",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_vampireLord_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "06bae733ddea8294092df873fde81801",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_wanderer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "3a06c13776c0bff9eac08f2480fb1f10",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_wanderer_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "42fd26da436c0f366dc15bb20aa0fc73",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_warDrummer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "f57de7dff73a193e87ce7696927c5e2e",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_warDrummer_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "95516d9fe0ceb6e11629679a9c6ae71e",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_warlock": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "a00628eab8ce3ac1cba7d47e7c5ea12f",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_warlock_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "088b960d701a33720f06488b85add47e",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_werewolf": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "a222e3c46641e5a05104a9fa1a102609",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_werewolfBrute": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "9e92e5964bdd1339436b1945fdd51af5",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_werewolfBrute_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "cf9b98c1892b0945e49c0a658a210cd2",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_werewolf_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "5135879e8d9654bed4d998a412fcf81f",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_wizard": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "7525b243a4333810110389103882ac7e",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_wizard_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "2deace29a2df0a8c2113cecff46a27b3",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_wolfBard": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "a0056d56c45add8623b7f20b513e98be",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_wolfBard_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "fc49451318d36ee99e36b7ff36bcf3f3",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_yamabushi": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "fe06fa6800760b5969c8828ede4b8b98",
+  "motion": false,
+  "weapon": false
+ },
+ "awakened_yamabushi_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "fab0f35121f7061e711d6f806b21b19e",
+  "motion": false,
+  "weapon": false
+ },
+ "guest_bosun": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "214664258e07ba2af66e95d8a4b2370b",
+  "motion": false,
+  "weapon": false
+ },
+ "guest_bosun_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "9fe70f338d4389c2d3bf040812ea5d47",
+  "motion": false,
+  "weapon": false
+ },
+ "guest_carter": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "b3e798795a7a2f74eaa81c0a102856ab",
+  "motion": false,
+  "weapon": false
+ },
+ "guest_carter_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "547b0c0624e4dc9fa0db362f19042ef9",
+  "motion": false,
+  "weapon": false
+ },
+ "guest_envoy": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "ec51f3335a6e0a98924130c140a6a0d6",
+  "motion": false,
+  "weapon": false
+ },
+ "guest_envoy_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "c7e183825bf48b4db0f7156b7b00d225",
+  "motion": false,
+  "weapon": false
+ },
+ "guest_pilgrim": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "ee4a178e16e3b710d7d5e562d3aa58c3",
+  "motion": false,
+  "weapon": false
+ },
+ "guest_pilgrim_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "bab7f3be248b69f21a115080ef4ba793",
+  "motion": false,
+  "weapon": false
+ },
+ "guest_prisoner": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "bf055c59d92421fadb2b533137224316",
+  "motion": false,
+  "weapon": false
+ },
+ "guest_prisoner_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "9c17e00a8b9eb5d1efe949cad42350a0",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_beastmaster": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "f84ffb68cdb0bd1be8863c5de764c344",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_buccaneer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "8ab966acb1e4ab708968239a59ec811c",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_demon_swordsman": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "5bde6b30b20047fff734b6e0d59dbeb7",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_dragoon": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   3
+  ],
+  "md5": "10b3c6c70794745fade19ce5d758585d",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_dread_pirate": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "81fd796013ac6b6de00ce00266813e43",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_juggernaut": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "2e90e3a2bbbfbff3ff7eb333f1ebafe9",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_kraken_mate": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "f4b1a062a71d68b1399b6d8d8c5b357e",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_lancer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "e9f506018450ae39609741469b703cbe",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_mercenary": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "70dcee60d6486080770ca3e5c90a99ab",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_mummy": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "6a0f0551dd4179758f63e888b118d202",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_priestess": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "e840e89126835fd545735cadd51e4f01",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_arc_blade": {
+  "clean": [
+   0,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "9baf1624966bd6c4ca95cfb69977984d",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_arc_blade_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   2
+  ],
+  "md5": "00ad3e9bc24f5b9fcb0478ced2d3a0fd",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_astral_sphinx": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "ced528d3979c7de0df50eace9605460f",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_astral_sphinx_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "6623b63b92b01985167a280c3a4fd4d2",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_astrologer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "0436fc914c61fae38915d64c5ce2154d",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_astrologer_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "5e09ca298e60dccaea85174e0fe56144",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_banneret": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   3
+  ],
+  "md5": "5c4a1353dd4b920acebb47a0bab97675",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_banneret_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "073b00170d74088b54f8ccea22c8f61a",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_barbarian": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "9de333618b5146a6535fd70bf6279e1c",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_barbarian_back": {
+  "clean": [
+   0,
+   1
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "0a3ab005128cbd21b878462d102d2c97",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_beastmaster": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "36c559fc9bebbd608dff2b70146520d2",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_beastmaster_back": {
+  "clean": [
+   0,
+   1
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "886449e0e132b328fe3bca0cf994a7c4",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_bell_warden": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "73f264e12750918564bcf11964e192c9",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_bell_warden_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "44243e80c98e4b1de0e54b0bfb77e2e5",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_blood_gargoyle": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "1e6401dbcabd57135398b00536cac510",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_blood_gargoyle_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   3
+  ],
+  "md5": "c2777587c7732fcc03a301c9dcca8588",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_bombardier": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "e04e2bc756d06ad1ecb0d2ad54e82f85",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_bombardier_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "a15884beaa7439bbb7f2510269dff938",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_buccaneer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "24a2b81bae28ee70d33d477f358bd41e",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_buccaneer_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "259d1d3d8aa5f722bd12b4dbacf0c0b9",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_cleric": {
+  "clean": [
+   0,
+   1,
+   2
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "d09d47f3533bbb7f41edbd8a166f9322",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_cleric_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "d6e595d82ca05c66ea7c669d492c0c80",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_corsair_surgeon": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "4a61f6739a1dc7955a57fadf7842371a",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_corsair_surgeon_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "b6ed611c7b428bc2521b1a835d1e9827",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_demon_swordsman": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   3
+  ],
+  "md5": "64e895f87a0ab94d45fee75717c39bcc",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_demon_swordsman_back": {
+  "clean": [
+   0,
+   1
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "ff136af7dca654923835f3e6ba27e3fe",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_dhampir": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "b15ad236fc4266090701bc9c285cd62e",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_dhampir_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "f35538a5f866a0b720bcaebf3afbd24e",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_dragoon": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   2
+  ],
+  "md5": "9ffa5ebb3c62c74800c0e33b7eea5f62",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_dragoon_back": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "9c50fbd821d00e5e66785233e694a59e",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_dread_pirate": {
+  "clean": [
+   0,
+   2
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   2
+  ],
+  "md5": "ea809c9726913dde760d5d4680bd062f",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_dread_pirate_back": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "40baa0ef29814b43734f7d0fcfc6dd82",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_druid": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   3
+  ],
+  "md5": "7de69875ffb8bc11253002c756699625",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_druid_back": {
+  "clean": [
+   0,
+   1,
+   2
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "b7513ff1d0be1e33c18c556ba247c6ea",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_falconer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "f9238ed2edf4db2ef51148e58a70c553",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_falconer_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "0b844289fd35eee33abbbacbe60bdb6c",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_geomancer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "f841c2009602338b522d73ac99398ffa",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_geomancer_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "4c59d850574981741da96fc8eb1b526b",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_gorgon": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   3
+  ],
+  "md5": "cb20590ae88598485c57430d52284779",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_gorgon_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "63ac55e4130838828afd1b0a9e20ff54",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_gunslinger": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "865ffe2775f1b1d68165462f3fd99338",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_gunslinger_back": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "43d3ca96f9609307eff2a5ef96adc778",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_harpooner": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "dabb61c16e3dd949069f0267598031ba",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_harpooner_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "7c11c9f24726fcb9091feb8743c9bfda",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_hemomancer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "b471d8e54902ac278826332e2c13affd",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_hemomancer_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "70714c2d703667440bd3132e60c9d8e7",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_illusionist": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "c01c04e5555f5f76923e5e10efd7ea86",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_illusionist_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "1d7943168362cfad105526e0f8538104",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_inquisitor": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "77fa802e28682ad597ed2c7b9cfbb5ea",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_inquisitor_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "95b1c9e22dea1c7342ce55b8e95ecdc2",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_juggernaut": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "7d54ddbf8dbe1ea48130a8520b7d23e3",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_juggernaut_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "7d5f6e701b0ce024560d743124c3212b",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_karasu": {
+  "clean": [
+   0,
+   1,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   3
+  ],
+  "md5": "f5763a3541c86035025049deb7e1b1f3",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_karasu_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "d0a491acc7f60744eeb58c025b69fe06",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_kitsune": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   3
+  ],
+  "md5": "47bdc693c7846ed3698ce772e73e4efd",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_kitsune_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   2,
+   3
+  ],
+  "md5": "5b21f6f623fb93326794f6233d67fabf",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_kraken": {
+  "clean": [
+   0,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "85174ebd819c7179c27ab5d70c98e4d2",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_kraken_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "8f34b96e6a62a8894e1ae3e895938150",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_kunoichi": {
+  "clean": [
+   0,
+   2
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "e191b4f79c463412a22ebab46936581a",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_kunoichi_back": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "bd24f614d6733ff53b87f824b7252564",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_lancer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "8ce932f26354915ba6b732202030970e",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_lancer_back": {
+  "clean": [
+   0,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   2
+  ],
+  "md5": "0d8a2acdbe8c7e6283b36ec253c79ecb",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_lightning_mage": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "8a2c672c60bb9c6dc6ae0a83e35fc767",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_lightning_mage_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "ae330800643b74e1eba9409f8e09ea00",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_mercenary": {
+  "clean": [
+   0,
+   1
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "6b57381dbec6ddc7b77f3dd348bdd37f",
+  "motion": true,
+  "weapon": true
+ },
+ "hero_res_mercenary_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "964425e4f8772062474b17ff92d76aa3",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_minotaur": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   3
+  ],
+  "md5": "4ad92b2376f88d1ab52a5ffbec370e10",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_minotaur_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "9e53674eb28345a765ef82f415789ff2",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_mirage_dancer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "5e37e72d44686e0c9cf182a48ac8ccf8",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_mirage_dancer_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "92fc2764d9dd209d9a3d096a06ee8ff0",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_mummy": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "04a529325e34767f8095024132c24077",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_mummy_back": {
+  "clean": [
+   0,
+   1,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   3
+  ],
+  "md5": "2e6a0047b61c131be7221c16c819c7e0",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_nightstalker": {
+  "clean": [
+   0,
+   1
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "09317f9b23338e1b224ae567adc996ec",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_nightstalker_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "6e5da6008e1c3583ca6f79e1e5545071",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_ninja_monk": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "758880af2c3d503b2aed389b358e175f",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_ninja_monk_back": {
+  "clean": [
+   0,
+   1,
+   2
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "3c259d617886ca08ff52a954113b46d5",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_paladin": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "9b466fed0baeaec1967e8afa8a260539",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_paladin_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "b1881dff02b72cad05155f13cb78127d",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_peasant": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   3
+  ],
+  "md5": "80c4f368100199078efd69bccd552b8b",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_peasant_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "4b1de80066bc3ae00583472379dade54",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_plague_doctor": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "c5d429947d17858c57c6f461ec9cdd96",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_plague_doctor_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "9778474e171c34830862c8c321935d84",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_priestess": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "7439f26f5b05e1df82f79047f54ec0b0",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_priestess_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   2,
+   3
+  ],
+  "md5": "cacc71972c34820ed1409245cc2fdef2",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_ranger": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "3a2e968494a124ece111968d4d8b8116",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_ranger_back": {
+  "clean": [
+   0,
+   1,
+   2
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "f290085dcee111010d95a2bd18b6b842",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_reaper": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "bdc67ddbd4ecf3b12c52890a9da17ba8",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_reaper_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "8d84504975df14797bd419f6a1feebe2",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_rifle_bot": {
+  "clean": [
+   0,
+   1,
+   2
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "8c46579a0defb5e07991d2f558f6d84f",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_rifle_bot_back": {
+  "clean": [
+   0,
+   1,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "e657870788f0603ead4cb97640dfe4fa",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_sage": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "34da2f43e2a6407e7eba8c093c604a66",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_sage_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "bc62541c5d194b72faff7b1c6c21e093",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_samurai": {
+  "clean": [
+   0,
+   1,
+   2
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "5e9130146918024d9c3f260955def9f1",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_samurai_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "5238b99b9dcc9ba7ee2a10a8b33022cc",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_samurai_commander": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "55e83bddf789dcd626cb1b7f61e8c394",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_samurai_commander_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "d9b2c785c653d75ace25f3e3f44fcd93",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_satyr": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "d3ae8d1923278359627b62ae81a59f0d",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_satyr_back": {
+  "clean": [
+   0,
+   1
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "8499e81861381b3dd23882a476f2196e",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_sea_reaver": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "2ff2d3003e2c953b595e6b05162964b4",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_sea_reaver_back": {
+  "clean": [
+   0,
+   1
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "1bce577e066812b961cd7c6025d44f7c",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_seraph": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "0e589d4b819e4da76572b9bec359726b",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_seraph_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "18e51c5e30b9003b26ea5196a66f7606",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_shambler": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "908140cec2a1f8f64f95cce268324d19",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_shambler_back": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "92ff4c09dc9bfbde61db4edc1d170177",
+  "motion": true,
+  "weapon": true
+ },
+ "hero_res_siege_bot": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "56b2672225c0192045c48f385b4229da",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_siege_bot_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "93df9e33c990a64bd2f5595aebfb86c4",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_time_witch": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "dd87f175bd04c2631778b99c44d10809",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_time_witch_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "fcf5f6fd3c9ea30b850d2e966e52d7b2",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_treant": {
+  "clean": [
+   0,
+   1,
+   2
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "eee466c4ae09fee5bc58fb2c14af4660",
+  "motion": true,
+  "weapon": true
+ },
+ "hero_res_treant2": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   2,
+   3
+  ],
+  "md5": "fe0f38c5be3bcd043e24801eff4e2c85",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_treant2_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "8258edd005f08722e7a4db5f4ebcb794",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_treant3": {
+  "clean": [
+   0,
+   1,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   3
+  ],
+  "md5": "546fb30e2be9978f0a11bb8c1eb41f1b",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_treant3_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "86ce6cb9defad8cbd746750916d2e944",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_treant_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "af8694a58aaca4149be936c08443a47b",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_tyrant": {
+  "clean": [
+   0,
+   1,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "d0ae681984630fe16e17181a53c6789e",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_tyrant_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   3
+  ],
+  "md5": "40ab0e08b5ce7b12e779076d79df238c",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_vampire_lord": {
+  "clean": [
+   0,
+   1,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   3
+  ],
+  "md5": "98c3828a33a19d0fe0aef6fb423fcfae",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_vampire_lord_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "33d2fba6852e4419c741f31086547246",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_wanderer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "f428159a752c802e016d80f4a737b660",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_wanderer_back": {
+  "clean": [
+   0,
+   1,
+   2
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "d7c388825723f26c5c8c2c29da34dc3f",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_war_drummer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "e341a077b163689897de45780a5a0f6b",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_war_drummer_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "851e307f95ee1242f05954ab143926db",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_warlock": {
+  "clean": [
+   0,
+   1
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "cb0f4ec8068993fdb2e060f2b1cab249",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_warlock_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "e4989df6955b09716690d56838522ad6",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_werewolf": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "b73a193c368ce61f8964f3521fabd0d3",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_werewolf_awakened": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "e57ba5f39a2594e3cd22ab6b7461174a",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_werewolf_awakened_back": {
+  "clean": [
+   0,
+   1
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "8b1189cf07a3adcb9819c677f120be0a",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_werewolf_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "35a20ff264457e0b89e18e0e3adf9b0f",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_werewolf_brute": {
+  "clean": [
+   0,
+   1,
+   2
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "41a1d273264637bb1eed97605510746f",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_werewolf_brute_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "3af33032a474f4035ddf269a04bf4ac0",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_wizard": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "ceacdac8b37d7bc5b5da27c17ace80cc",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_wizard_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "607c596def14fdc94af82ea79869916e",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_wolf_bard": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "288cde5452277b68928164f28eaf1fd6",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_wolf_bard_back": {
+  "clean": [
+   0,
+   1,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1
+  ],
+  "md5": "a79b68d086d20a51c3ab448acc0cef33",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_res_yamabushi": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   3
+  ],
+  "md5": "426c822e89849a0faae3ce9d89f83ec1",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_res_yamabushi_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "bb999ae76b2a37687afc8eb9884eb8f7",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_sage": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "20aba7ab3c5c3d1c4f70567a8c7aab6e",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_samurai_archer": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "e8a9dc5b1bffea771ac1779b1300dc88",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_samurai_archer_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "6b9af0a113624e46d20ce788a9a1a376",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_shambler": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "337de0fc0818f1945236876b2c41f233",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_soldier": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "3eea91584e53be77496e163c0f3f2b46",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_soldier_back": {
+  "clean": [
+   0,
+   1,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "a86df7c24342f15a99aaa8ce922625ac",
+  "motion": true,
+  "weapon": false
+ },
+ "hero_time_witch": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "9e68bd2db0f7153af495fab149de3537",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_tyrant": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "35b017dfe3d11b91eb919f1d6f30bddb",
+  "motion": false,
+  "weapon": false
+ },
+ "hero_wolf_bard": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "94b79dfc546aeef2a2ac011787caf6a5",
+  "motion": false,
+  "weapon": false
+ },
+ "mythic_astrax": {
+  "clean": [
+   0,
+   1,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   3
+  ],
+  "md5": "030552d9a6c31f33df7271cf04316e03",
+  "motion": true,
+  "weapon": false
+ },
+ "mythic_astrax_back": {
+  "clean": [
+   0
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "7d41c2953d2e1adc97e567e30f7e0271",
+  "motion": true,
+  "weapon": false
+ },
+ "mythic_ilyra": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "5597469bfabdbfd85f517cb3ca9c9447",
+  "motion": false,
+  "weapon": false
+ },
+ "mythic_ilyra_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "558045d12e7b43e11707314a646cf8a1",
+  "motion": false,
+  "weapon": false
+ },
+ "mythic_nyxara": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "254e5cd5397ad858fd63b5cac9358479",
+  "motion": false,
+  "weapon": false
+ },
+ "mythic_nyxara_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "728f74eb5940db70011d6280320cc78f",
+  "motion": false,
+  "weapon": false
+ },
+ "mythic_orrun": {
+  "clean": [
+   0,
+   1,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   3
+  ],
+  "md5": "d9a55c30ca9cc17364435bb14b005185",
+  "motion": true,
+  "weapon": false
+ },
+ "mythic_orrun_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0
+  ],
+  "md5": "82f4745078fb7ff045dbd2f2babead5d",
+  "motion": false,
+  "weapon": false
+ },
+ "mythic_vael": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2
+  ],
+  "md5": "b676826fd003bb540de57e7a48ab4c9b",
+  "motion": false,
+  "weapon": false
+ },
+ "mythic_vael_back": {
+  "clean": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "frames": 4,
+  "keep": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "md5": "5502d23378cc239b55c935d7de4994ea",
+  "motion": false,
+  "weapon": false
+ }
+}
