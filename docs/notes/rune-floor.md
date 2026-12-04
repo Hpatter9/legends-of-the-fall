@@ -91,6 +91,10 @@ retune: weaker level I runes, the floor only from wave 2, or foes answering.
 - **`test/calamity.test.ts`:** "a climb finds gear in its plain fights" checks the finds' own share with the floor off (as it was), and that
   every fight drops one with it on.
 - **`test/ailments-identical.test.ts`:** the floor's switch is off, as above.
+- **`test/spells-identity.test.ts`:** the same: its whole-run `army` and `calamity` moved with the floor on, so its proof plays with the floor off.
+- **`test/events.test.ts`, `test/recap-reveal.test.ts`:** a boss wave now drops and lists two runes, the boss's level II and the floor's level I
+  (each checked by its level).
+- **The full suite:** on a merge of origin/main (0.713), `ef4cfbb5` (combat-zoom) and this branch, `npm test` passes 3802 of 3802.
 
 - `npm test -- rune-floor runes rune-float runes-page no-last-runes run armies daily trial stand calam muster quest autoplay hero-balance
   joint-rebalance ailments-identical nemesis-regression`: 463 pass, none failing. `npm run typecheck` and `npm run web` are clean.
