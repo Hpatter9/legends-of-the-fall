@@ -33,25 +33,37 @@ blank till you leave the quest board and come back. The second part of a quest w
 
 ## The page (`src/questBoard.ts`, `src/questBoardRules.ts`, `src/questBoard.css`)
 
-- **The frame** is the standard ornate sheet: "The tavern", "Quest board", a line saying how many papers are up, unread and complete, and
-  "‹ Back". Its primary button is "Ledger", the old log cut down to its Done and Eidolons tabs (`questLog.ts`). The body is the board, an
-  oak frame round a cork, and it never scrolls (the shots tool checks this at each size).
-- **The papers** hang two across and three down (`layBoard`), each a little off the grid and tilted, the same way each visit, with a brass
-  pin at its top. The kind of paper comes from the quest's type and its id (`paperKind`). A hunt is often a wanted poster: a boss two times
+- **The frame** is the standard ornate sheet: "The war table" (the Tavern is gone), "Quest board", a line saying how many papers are up,
+  unread and complete, and "‹ Back". Its primary button is "Ledger", the old log cut down to its Done and Eidolons tabs (`questLog.ts`).
+  The body is the board, and it never scrolls (the shots tool checks this at each size).
+- **The board** (the owner: "rustic, made of wood, like a quest board would really look in medieval times") is a village notice board:
+  - weathered planks with seams, grain and knots, between two posts;
+  - a small shingled pitched roof on a carved header beam;
+  - two iron straps nailed across, old nail holes, and scraps of earlier notices still nailed on;
+  - weather staining and a little moss at the foot.
+- **The papers** are all aged parchment: yellowed, foxed with brown spots, stained, darker at the edges, creased, their edges torn and
+  nicked (a clip path per kind), and nailed up with iron nails.
+- **The papers** hang two across and three down (`layBoard`), each a little off the grid and tilted, the same way each visit, with an iron
+  nail through its top. The kind of paper comes from the quest's type and its id (`paperKind`). A hunt is often a wanted poster: a boss two times
   in three, foes one time in three. Otherwise the giver's slot picks it:
   - Gwen: parchment.
   - Notices: a torn notice.
-  - Passersby and Duchess: a small card.
+  - Passersby and Duchess: a small torn slip (`card`).
   - Patrons and the Royal charges: a sealed letter.
   - Tales, campaigns and spoils: a scroll.
   
   Each slot uses its usual kind three times in four and another kind the rest. All six kinds are in use across the quests (a test checks
   this).
 - **Read or not, at a glance** (the owner's addition: "there should be a way to tell if you've looked at it to activate it"):
-  - **Unread** papers are folded at a corner and closed with an unbroken red wax seal. They sit a little dimmer with a soft, slow golden
-    glow, carry a red "New" tag, and show no progress.
-  - **Taken up** (read) papers are flat and at full colour. Their seal is broken in two, a small green flag flies from the pin, and the
-    progress is written on the paper in ink ("2/10" with a thin bar).
+  - **Unread** papers are closed their kind's way:
+    - a letter with an unbroken red wax seal;
+    - a scroll tied with a red ribbon and sealed;
+    - a slip folded over;
+    - the parchment, the notice and the wanted poster with a corner folded over.
+    
+    They sit a little dimmer with a soft, slow golden glow, carry a red "! New" tag, and show no progress.
+  - **Taken up** (read) papers are flat and at full colour. A letter's or a scroll's seal is broken in two, a small green flag flies from
+    the nail, and the progress is written on the paper in ink ("2 of 10" with a thin bar).
   - **Complete** papers look taken up, with the stamp over them.
 - **Taking up:** the first time a paper is opened, it unfolds from its crease, its seal cracks open (with a crack's sound), and the
   paper says "✓ Quest taken up: it counts from now". That moment tells the player the quest is now counting.
@@ -59,13 +71,22 @@ blank till you leave the quest board and come back. The second part of a quest w
   giver's words, the task, any steps, the rules asked, the days left, the reward and the progress. The words shrink to fit, so the paper
   never scrolls. The foot reads "‹ Board", with "Fight" or "Continue" for a quest battle, else "Take me there". A paper under way can be
   followed on the Battle tab's chip.
-- **The stamp** "Complete" in red. The first time the board shows a paper stamped, the stamp thumps down with a thud and the board gives a
+- **The stamp** "Complete" in red covers the lower part of a paper cleanly: the title moves up, and the giver's name is left to the paper
+  read at full size. The first time the board shows a paper stamped, the stamp thumps down with a thud and the board gives a
   little. The stamps seen are kept on the device in `legends.boardStamps`, which affects only the look.
 - **The claim:** "Claim reward" pays. The paper hangs a moment, then rips in two and its halves fall away, leaving its pin in the cork with
   a scrap of paper. The Quest complete card follows with its recap and rewards, and a hero a hero quest brings has its reveal as the card
   closes.
 - **Reduced motion:** no pinning-up, lifting, unfolding, cracking seal, stamp landing, tear or glow. A torn paper is simply gone, leaving its pin
   and scrap, and a paper taken up shows the line and the broken seal at once.
+
+## The Tavern's words
+
+The Tavern is the Hero Field now, so the quests' words no longer send the player there:
+- a fight's toast and the run's recap say "claim it on the quest board";
+- a king's summons is "answered on the quest board";
+- a hero patron is "at the war table";
+- a tale is told "by the fire".
 
 ## Where the board is opened
 
@@ -89,7 +110,7 @@ and the scraps.
 
 - `npm run typecheck`, `npm run web`.
 - `npm test -- quest ui-standard store-credits tutorial first-steps home heroes-still secret mythic lost king-first hide-modes hero-field
-  war-table eidolon-chain auto offline` (409 pass). This includes the new `test/quest-board.test.ts`: six places filled in order, unread
+  war-table eidolon-chain auto offline jrpg popup` (433 pass). This includes the new `test/quest-board.test.ts`: six places filled in order, unread
   counting nothing, the claim and the empty place, a chain's next part at the pool's foot, no drop, an old save, the "!", the papers'
   kinds and places, a paper's words, and the page.
 - The old quest tests were brought to the board's rules where the owner's change changed them:

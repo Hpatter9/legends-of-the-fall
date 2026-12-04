@@ -290,7 +290,7 @@ import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
 import { coachOn, COVERED_TIPS, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
 
-/** A toast for each quest a fight has just completed: back to the tavern to hand it in (QUESTS). */
+/** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
 function farSightLine(run: Run, army: ReturnType<typeof waveArmyOf>, stage: number): string[] {
   // (only after a win, when the run has moved on: to the wave it goes to, past any a forced march skips)
@@ -299,7 +299,7 @@ function farSightLine(run: Run, army: ReturnType<typeof waveArmyOf>, stage: numb
   const names = [...new Set(waveFoes(army, next, tierOfRun(run)).map((id) => UNITS[id]?.name ?? id))];
   return [`Far Sight · next wave: ${names.join(', ')}`];
 }
-const toastQuests = (ids: readonly string[]): void => toastLines(ids.map((id) => `Quest done: ${questById(id)?.title ?? id} · return to the tavern`));
+const toastQuests = (ids: readonly string[]): void => toastLines(ids.map((id) => `Quest done: ${questById(id)?.title ?? id} · claim it on the quest board`));
 /** A toast for a quest a fight has turned up (QUESTS-1b: spoils on a boss, the rift's voice): it waits on the quest board. */
 const toastFound = (ids: readonly string[]): void =>
   toastLines(ids.map((id) => `${questById(id)?.giver === 'rift' ? 'A voice in the rift' : 'Spoils found'}: ${questById(id)?.title ?? id} · see the quest board`));
@@ -5395,7 +5395,7 @@ class Game {
       }));
       // (KING-FIRST 7: an army's first clear sends its king's summons: the quest is on the board at the tavern)
       const summons = this.pay?.firstClear && run.mode?.kind === 'army' ? kingSummons(this.meta, run.mode.army) : null;
-      if (summons) toastLines([`The ${rulerOf(summons).name} sends a summons · answer it at the tavern`]);
+      if (summons) toastLines([`The ${rulerOf(summons).name} sends a summons · answer it on the quest board`]);
       // (a quest battle pays no crowns by the wave: its quest pays, QUEST-BATTLES)
       const quest = run.mode?.kind === 'quest';
       this.crownGain = this.pay ? this.pay.crowns : this.dailyPay ? this.dailyPay.crowns : trialPay ? trialPay.crowns : quest ? 0 : earn(this.meta, stage, won, rating.stars);

@@ -88,7 +88,7 @@ function textOf(m: Meta, at: number, date: number): PaperText | undefined {
 function inkLine(t: PaperText): HTMLElement {
   const line = el('span', 'qbInk');
   const m = /^(\d+) of (\d+)$/.exec(t.progress);
-  line.append(el('b', '', m ? `${m[1]}/${m[2]}` : t.progress));
+  line.append(el('b', '', t.progress));
   if (m) {
     const bar = el('i', 'qbInkBar');
     const fill = el('i');
@@ -101,8 +101,9 @@ function inkLine(t: PaperText): HTMLElement {
 
 /**
  * One paper as it hangs on the board: its kind's look, its title and who gives it, and its state plainly (the owner's ask, "a way to tell if
- * you've looked at it"): **unread**, folded at a corner and closed with an unbroken wax seal, a little dim, with a soft glow and a "New" tag
- * and no progress; **taken up** (read), flat and at full colour, its seal broken, a small flag on its pin and its progress written in ink;
+ * you've looked at it"): **unread**, closed its kind's way (a letter's wax seal unbroken, a scroll tied with a ribbon and sealed, a card
+ * folded, the rest with a corner folded over), a little dim, with a soft glow and a "! New" tag and no progress; **taken up** (read), flat
+ * and at full colour, a sealed kind's seal broken, a small flag on its nail and its progress written in ink ("2 of 10");
  * **complete**, the same with the stamp.
  */
 function paperOnBoard(t: PaperText, box: PaperBox, landing: boolean): HTMLButtonElement {
@@ -115,11 +116,16 @@ function paperOnBoard(t: PaperText, box: PaperBox, landing: boolean): HTMLButton
   if (t.state === 'going') face.append(inkLine(t));
   p.append(face, pin(box));
   if (t.state === 'unread') {
-    p.append(el('i', 'qbFold'), el('i', 'qbWax'), el('i', 'qbNewTag', 'New'));
+    // (each kind closed its own way: a letter sealed, a scroll tied and sealed, a card folded, the rest with a corner folded over)
+    if (t.kind === 'letter') p.append(el('i', 'qbWax'));
+    else if (t.kind === 'scroll') p.append(el('i', 'qbRibbon'), el('i', 'qbWax'));
+    else if (t.kind === 'card') p.append(el('i', 'qbCrease'));
+    else p.append(el('i', 'qbFold'));
+    p.append(el('i', 'qbNewTag', '! New'));
     p.setAttribute('aria-label', `${t.title}, from ${t.giver}: sealed, not yet read. Open it to take it up`);
   } else {
-    // (taken up: the seal broken, and a small flag on its pin)
-    p.append(el('i', 'qbWax broken'));
+    // (taken up: a sealed kind's seal broken, and a small flag on its nail)
+    if (t.kind === 'letter' || t.kind === 'scroll') p.append(el('i', 'qbWax broken'));
     p.querySelector('.qbPin')?.append(el('i', 'qbFlag'));
   }
   if (t.state === 'complete') {
@@ -180,7 +186,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
   const menu = ornateMenu({
     id: 'questBoard',
     kind: 'sheet',
-    eyebrow: 'The tavern',
+    eyebrow: 'The war table',
     title: 'Quest board',
     sub: subLine(m),
     label: 'The quest board',
@@ -192,9 +198,13 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
   });
   const body = menu.body;
   body.classList.add('qbBody');
+  // (a village notice board: a pitched roof over a carved header beam, two posts, and the planks between them, with the scraps of old
+  // notices still nailed on; the papers are laid on the planks, `cork`)
   const board = el('div', 'qbBoard');
   const cork = el('div', 'qbCork');
-  board.append(cork);
+  const scraps = el('div', 'qbOld');
+  for (let i = 0; i < 5; i++) scraps.append(el('i'));
+  board.append(el('i', 'qbRoof'), el('i', 'qbBeam'), el('i', 'qbPost l'), el('i', 'qbPost r'), cork, scraps);
   const reader = el('div', 'qbRead');
   reader.hidden = true;
   body.append(board, reader);
@@ -322,7 +332,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     }
     sheet.append(words);
     // (its seal: cracking open as it is taken up, else broken)
-    sheet.append(el('i', `qbWax ${takingUp ? 'cracking' : 'broken'}`));
+    if (t.kind === 'letter' || t.kind === 'scroll') sheet.append(el('i', `qbWax ${takingUp ? 'cracking' : 'broken'}`));
     if (takingUp) sheet.classList.add('takingUp');
     if (t.state === 'complete') sheet.append(el('i', 'qbStamp', 'Complete'));
     reader.append(sheet);

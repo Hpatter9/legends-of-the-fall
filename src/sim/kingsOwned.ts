@@ -46,11 +46,11 @@ export const QUEST_KING_NAMES: Readonly<Record<string, string>> = {
   moon_oracle: 'the Moon Oracle',
 };
 
-/** How a king not yet owned is won, in words ("Clear the Wildwood, then answer her summons at the tavern"). */
+/** How a king not yet owned is won, in words ("Clear the Wildwood, then answer her summons on the quest board"). */
 export function kingWay(id: string, female: boolean): string | null {
   const ms = KING_MILESTONES[id];
   if (!ms) return null;
-  return KING_QUESTS[id] ? `Clear ${ms.name}, then answer ${female ? 'her' : 'his'} summons at the tavern` : `Clear ${ms.name} to win ${female ? 'her' : 'his'} service`;
+  return KING_QUESTS[id] ? `Clear ${ms.name}, then answer ${female ? 'her' : 'his'} summons on the quest board` : `Clear ${ms.name} to win ${female ? 'her' : 'his'} service`;
 }
 
 /** The first pick: the king chosen becomes the one owned. False for a king that is not one of the three. Changes `m`. */

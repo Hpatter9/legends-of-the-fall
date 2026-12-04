@@ -40,7 +40,7 @@ export const giverKeyOf = (q: QuestDef): string => (q.hero ? `hero:${q.hero}` : 
 export function giverName(key: string): { name: string; title: string } {
   if (key.startsWith('hero:')) {
     const kind = key.slice(5);
-    return { name: heroName(kind), title: heroEpithet(kind) || 'In the tavern' };
+    return { name: heroName(kind), title: heroEpithet(kind) || 'At the war table' };
   }
   const g = GIVERS[key as keyof typeof GIVERS] ?? GIVERS.gwen;
   if (g.id === 'ruler') return { name: rulerOf(settings().ruler).name, title: g.title };
@@ -55,11 +55,11 @@ export function offerFrom(q: QuestDef): string {
   const { name } = giverName(giverKeyOf(q));
   const slot = q.slot ?? GIVERS[q.giver].slot;
   if (slot === 'passerby') return `${name}, passing today`;
-  if (slot === 'patron') return `${name}, in the tavern`;
+  if (slot === 'patron') return `${name}, at the war table`;
   if (slot === 'royal') return `${name} · a Royal charge`;
   if (slot === 'spoils') return 'Spoils, found on a fallen boss';
   if (slot === 'rift') return 'A voice in the rift';
-  if (slot === 'tale') return `${name}, by the tavern's fire`;
+  if (slot === 'tale') return `${name}, by the fire`;
   if (slot === 'campaign') return `${name} · a campaign`;
   return name;
 }
