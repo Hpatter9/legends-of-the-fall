@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.703.0',
+    date: '2026-12-04',
+    title: 'Blinded foes, painted',
+    notes: ['Aurelan\'s light now leaves a painted glare across a blinded foe\'s eyes, riding with flying foes as they bob.', 'The Blind chip shows its painted eye.'],
+  },
+  {
     version: '0.702.0',
     date: '2026-12-04',
     title: 'Heroes walk away from you',
