@@ -171,7 +171,8 @@ await page.evaluate(() => {
   };
   requestAnimationFrame(loop);
 });
-await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+// (the fights themselves run unthrottled, so a run takes minutes, not hours: the CPU is slowed from each wave's last foe to the window's end)
+const throttle = (rate) => cdp.send('Emulation.setCPUThrottlingRate', { rate });
 if (PROFILE) {
   await cdp.send('Profiler.enable');
   await cdp.send('Profiler.setSamplingInterval', { interval: 1000 });
@@ -236,6 +237,7 @@ for (let wave = 1; wave <= WAVES; wave++) {
   await page.evaluate((speed) => { document.getElementById('bossCard')?.click(); if (window.__game.b.phase === 'deploy') document.getElementById('fight').click(); window.__game.setSpeed?.(speed); }, SPEED);
   // (the fight: the window opens as its last foe is down to one)
   const began = Date.now();
+  let slowed = false;
   let phase = 'fight';
   while (Date.now() - began < 300000) {
     phase = await page.evaluate(() => {
@@ -249,8 +251,10 @@ for (let wave = 1; wave <= WAVES; wave++) {
       return b.phase;
     });
     if (phase !== 'fight') break;
+    if (!slowed && (await page.evaluate(() => window.__mst.on))) { slowed = true; await throttle(CPU); }
     await page.waitForTimeout(100);
   }
+  if (!slowed) await throttle(CPU);
   if (phase !== 'won') { console.log(`wave ${wave}: the fight ended ${phase}: no hand-over to measure`); break; }
   if (PROFILE) await cdp.send('Profiler.start');
   const t0 = Date.now();
@@ -260,6 +264,7 @@ for (let wave = 1; wave <= WAVES; wave++) {
     await page.waitForTimeout(100);
   }
   const prof = PROFILE ? (await cdp.send('Profiler.stop')).profile : null;
+  await throttle(1);
   const { frames, land, tasks } = await page.evaluate(() => {
     const m = window.__mst;
     m.on = false;
