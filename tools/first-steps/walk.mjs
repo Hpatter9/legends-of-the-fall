@@ -19,6 +19,9 @@ const SIZES = (process.env.SIZES ?? '393,360,412').split(',').map((w) => ({ 393:
 const OUT = process.env.OUT ?? 'docs/samples/first-steps';
 const SCRATCH = process.env.SCRATCH ?? '/tmp/first-steps';
 const LIMIT_MS = Number(process.env.LIMIT_MS ?? 30 * 60 * 1000);
+// (TUTORIAL-REFRESH: CLIP=<file.mp4> films the 393 walk; STOP_AFTER=<n> ends it once n marks have been done)
+const CLIP = process.env.CLIP;
+const STOP_AFTER = Number(process.env.STOP_AFTER ?? 0);
 const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/json', ogg: 'audio/ogg', opus: 'audio/ogg', css: 'text/css', svg: 'image/svg+xml', jpg: 'image/jpeg' };
 const srv = createServer((q, r) => {
   const p = `${root}/` + (decodeURIComponent(q.url.split('?')[0].slice(1)) || 'index.html');
@@ -33,7 +36,8 @@ const fails = [];
 const wait = (page, ms) => page.waitForTimeout(ms);
 
 for (const [w, h] of SIZES) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  const film = CLIP && w === 393;
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, serviceWorkers: 'block', ...(film ? { recordVideo: { dir: `${SCRATCH}/video`, size: { width: w, height: h } } } : {}) });
   const page = await ctx.newPage();
   page.setDefaultTimeout(120000);
   page.on('pageerror', (e) => fails.push(`${w}: page error: ${e.message}`));
@@ -52,6 +56,14 @@ for (const [w, h] of SIZES) {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await wait(page, 5000);
+  // (TUTORIAL-REFRESH: a new game picks its king first (KING-FIRST): the first king, then its button)
+  const king = await page.evaluate(() => { const r = document.querySelector('#kingPick .kpKing').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await tap(...king);
+  await wait(page, 300);
+  const crown = await page.evaluate(() => { const r = document.querySelector('#kingPick .omPrimary').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await tap(...crown);
+  await page.waitForFunction(() => !!document.querySelector('#starter .omChoice'), null, { timeout: 30000 });
+  await wait(page, 600);
   // (the starter pick: the first pack, then its button)
   const pack = await page.evaluate(() => { const r = document.querySelector('#starter .omChoice').getBoundingClientRect(); return [r.left + r.width / 2, r.top + 40]; });
   await tap(...pack);
@@ -64,6 +76,7 @@ for (const [w, h] of SIZES) {
   const t0 = Date.now();
   let sped = null;
   while (Date.now() - t0 < LIMIT_MS) {
+    if (STOP_AFTER && seen.length > STOP_AFTER) break;
     // (what is on the screen: a coach mark, or the next thing a player would press)
     const s = await page.evaluate(() => {
       const vis = (e) => e && e.offsetParent !== null && e.getBoundingClientRect().width > 0;
@@ -82,7 +95,8 @@ for (const [w, h] of SIZES) {
           line: card.querySelector('.coLine').textContent,
           ring: [ring.left, ring.top, ring.width, ring.height],
           card: [c.left, c.top, c.width, c.height],
-          next: card.querySelector('.omPrimary') ? mid(card.querySelector('.omPrimary')) : null,
+          // (TUTORIAL-REFRESH: Next is on every mark, shut where the step waits for something done)
+          next: card.querySelector('.omPrimary:not(:disabled)') ? mid(card.querySelector('.omPrimary:not(:disabled)')) : null,
           from: [ring.left + ring.width / 2, ring.top + ring.height / 2],
           to: Number.isFinite(dx) ? [hx + dx, hy + dy] : null,
           paused: document.body.classList.contains('gamePaused'),
@@ -199,8 +213,13 @@ for (const [w, h] of SIZES) {
   if (Date.now() - t0 >= LIMIT_MS) fails.push(`${w}: ran out of time`);
   const fs = await page.evaluate(() => JSON.parse(localStorage.getItem('legends.meta')).firstSteps);
   console.log(`${w}: ${seen.length} marks; done ${JSON.stringify(fs)}`);
-  if (w === 393) writeFileSync(`${OUT}/steps.json`, JSON.stringify(seen.map(({ title, line, file, paused }) => ({ title, line, file: file.split('/').pop(), paused })), null, 2));
+  if (w === 393 && !STOP_AFTER) writeFileSync(`${OUT}/steps.json`, JSON.stringify(seen.map(({ title, line, file, paused }) => ({ title, line, file: file.split('/').pop(), paused })), null, 2));
+  const video = film ? page.video() : null;
   await ctx.close();
+  if (video) {
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', await video.path(), '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '26', '-movflags', '+faststart', CLIP]);
+    console.log(CLIP);
+  }
 }
 await browser.close();
 srv.close();

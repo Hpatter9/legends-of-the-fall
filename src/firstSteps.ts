@@ -1,7 +1,7 @@
 // FIRST-STEPS (docs/notes/first-steps.md): the coach marks of the guided first run and the camp's tour. One step at a time: the page
 // dimmed but for the one thing to do (and, for a drag, the field it is dragged to), a brass ring on it, a pointing hand (a stand-in, prompt
-// FS1 in docs/notes/first-steps-art-prompts.md) and a small standard ornate card with the step's line, "Skip tutorial" and, where the step
-// only tells, "Next". Taps go through to the lit thing alone (and the card); the rest of the page is deaf while a mark is up. The rules
+// FS1 in docs/notes/first-steps-art-prompts.md) and a small standard ornate card with the step's line, a small red "Skip tutorial" and
+// "Next" (dimmed and shut on a step that waits for something done). Taps go through to the lit thing alone (and the card); the rest of the page is deaf while a mark is up. The rules
 // (which step, what finishes it, skip and replay) are `firstStepsRules.ts`; the page tells this module the screen and the events.
 
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
@@ -45,7 +45,7 @@ function find(t: CoachTarget, hooks: CoachHooks): HTMLElement | null {
       case 'pair': return hooks.pair().from;
       case 'fight': return q('#fight');
       case 'skill': return q('#fightHud .fhRow .fhChip');
-      // (THUMB-HUD: the spell button low on the left; once its fan is open, the first spell it can pay for, and the Auto switch beside it)
+      // (THUMB-HUD: the spell button, low on the right since COMBAT-KING; once its fan is open, the first spell it can pay for)
       case 'spell': return (document.body.classList.contains('spellFanOpen') ? q('.sfNodes .sfNode:not(.dim)') : null) ?? q('#spellBtn');
       case 'spellAuto': return q('#spellBtn');
       case 'lives': return q('#lives');
@@ -160,10 +160,14 @@ class Coach {
     hideQuip();
     menu.card.classList.add('coCard');
     menuNote(menu.body, step.line).classList.add('coLine');
-    menuFoot(menu, {
-      back: { word: 'Skip tutorial', onClick: () => this.askSkip() },
-      primary: step.next ? { label: 'Next', onClick: () => this.event('next') } : undefined,
+    // (TUTORIAL-REFRESH, the owner: "a next and skip tutorial buttons. smaller skip though in red": "Skip tutorial" small on the oxblood
+    // plate (the standard's danger way out, still asked once more), "Next" the main button; on a step that waits for something done, Next
+    // stays where it is but dimmed and shut, so the card keeps its shape and the line says what to do)
+    const foot = menuFoot(menu, {
+      back: { word: 'Skip tutorial', danger: true, onClick: () => this.askSkip() },
+      primary: { label: 'Next', onClick: () => this.event('next'), disabled: !step.next },
     });
+    if (!step.next) foot.primary!.title = 'Do this step first';
     this.menu = menu;
     if (step.pause && !this.held) {
       this.held = true;
@@ -259,6 +263,7 @@ class Coach {
       back: { word: 'Keep going' },
       primary: {
         label: 'Skip',
+        danger: true,
         onClick: () => {
           const h = this.hooks!;
           skipFirstSteps(h.meta());
