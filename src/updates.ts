@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.698.0',
+    date: '2026-12-03',
+    title: 'The Hero Field spans, and the Hall moves',
+    notes: ['Your heroes stand in three rows across a wide field you pan; heroes still to unlock wait as a distant crowd of shadows behind them.', 'Names stand plain on the field. The Hall of Heroes is now a hall beside the keep on the Castle map: tap it to open.', 'The Roster and the Upgrade all list are gone: tap a hero on the field to see its sheet and upgrade it.'],
+  },
+  {
     version: '0.697.0',
     date: '2026-12-03',
     title: 'Painted views behind every battle',
