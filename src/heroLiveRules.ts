@@ -9,8 +9,11 @@
 // which folds an old `dot` in; the blow numbers are worked out afresh, not through `blowStatsOf`'s cache). No DOM, no Pixi.
 
 import { atkOf, defenceOf, type Battle, type Unit } from './sim/battle';
-import { critOf, frenzyOf, ultimateOf } from './sim/abilities';
-import { heroKitOf, resOf, topOf } from './sim/heroKits';
+import { critOf, frenzyOf, kitOf, ULT_LEVEL, ultimateOf } from './sim/abilities';
+import { heroKitOf, resOf, SLOT_LEVELS, topOf } from './sim/heroKits';
+import { PASSIVES } from './sim/awaken';
+import { traitById, traitsOf } from './sim/traits';
+import { runeName, runeText, type Rune } from './sim/runes';
 import { kitDef, kitQuick } from './sim/kits/effects';
 import { speedOf } from './sim/spells';
 import { dodgeShareOf, profiled, statInputOf } from './sim/blow';
@@ -300,17 +303,107 @@ export interface LiveView {
   pool: LiveBar & { tag: 'MP' | 'SP'; label: string };
   shield?: LiveBar;
   ult: { name?: string; meter: number; ready: boolean; locked: boolean; text: string };
-  fight: { dealt: number; taken: number; healed: number; kills: number; casts: number };
+  /** This fight's tally; none in a deploy (DEPLOY-INSPECT: there is no fight yet). */
+  fight?: { dealt: number; taken: number; healed: number; kills: number; casts: number };
   stats: LiveStat[];
   effects: LiveEffect[];
   /** Anything else worth knowing, a line each: a life raising it, the run's lives, a duel, an Avenger's grudge, a shape's time. */
   notes: string[];
   xp?: { into: number; need: number; share: number; text: string; fight?: number };
+  /** DEPLOY-INSPECT: the view between waves, with what the hero brings to the fight: its power, its moves and its runes. */
+  deploy?: { power?: number; moves: LiveMove[]; runes: LiveRune[]; sockets?: boolean };
 }
 
 /** What the page can add: the hero's XP into its level (from the save), and the XP this fight has earned it so far. */
 export interface LiveOpts {
   xp?: (u: Unit) => { into: number; need: number; fight?: number } | undefined;
+}
+
+/* ------------------------------------------------------------------ DEPLOY-INSPECT: a hero looked at between waves */
+
+/** How far a press may travel (screen px) and still be a tap: past it, the press is a drag (moving a hero, merging it, panning). The page's
+ *  pointer code reads this one number, so a tap that opens a hero's stats and a drag that moves it can never both happen. */
+export const DRAG_PX = 8;
+
+/** Whether a press that has travelled (dx, dy) so far has become a drag. */
+export const pastDrag = (dx: number, dy: number): boolean => Math.hypot(dx, dy) >= DRAG_PX;
+
+/** The hero (by its run id) whose stats show on the deploy screen: the one chosen by a tap, while nothing is held and the board is being
+ *  set. A drag hides the panel (the hero is in the hand, not being read), and a fight has its own panel (`pickOnTap`). */
+export const deployShown = (phase: string, chosen: string | null, dragging: boolean): string | null => (phase === 'deploy' && !dragging ? chosen : null);
+
+/** One of the hero's moves: a skill, its ultimate, its passive or a trait; `locked` says when a skill or the ultimate opens. */
+export interface LiveMove {
+  slot: 'Skill 1' | 'Skill 2' | 'Skill 3' | 'Ultimate' | 'Passive' | 'Awakened' | 'Trait';
+  name: string;
+  text: string;
+  locked?: string;
+  /** A skill's level by use, above 1. */
+  lv?: number;
+}
+
+/** A rune the hero wears: its name with its level ("Ember rune II") and what it gives. */
+export interface LiveRune {
+  kind: string;
+  lv: number;
+  name: string;
+  text: string;
+}
+
+/** The hero's moves in the order it uses them: its skills (each locked until its level), its ultimate (locked until `ULT_LEVEL`), its
+ *  passive, an awakened hero's second passive, and its traits with what the party has of each. */
+export function movesOf(b: Battle, u: Unit): LiveMove[] {
+  const out: LiveMove[] = [];
+  const level = u.level ?? 1;
+  const hk = heroKitOf(u);
+  hk?.slots.forEach((sl, i) => {
+    const open = SLOT_LEVELS[i] ?? 1;
+    out.push({ slot: `Skill ${i + 1}` as LiveMove['slot'], name: sl.skill.name, text: sl.skill.text, ...(level < open ? { locked: `Opens at Lv ${open}` } : {}), ...(sl.lv && sl.lv > 1 ? { lv: sl.lv } : {}) });
+  });
+  const kit = kitOf(u);
+  const ult = kit?.ultimate;
+  if (ult) out.push({ slot: 'Ultimate', name: ult.name, text: ult.text, ...(ultimateOf(u) ? {} : { locked: `Opens at Lv ${ult.unlock ?? ULT_LEVEL}` }) });
+  if (kit?.passive?.name) out.push({ slot: 'Passive', name: kit.passive.name, text: kit.passive.text });
+  const aw = PASSIVES[u.def];
+  if (aw && (u.awaken ?? 0) > 0) out.push({ slot: 'Awakened', name: aw.name, text: aw.text });
+  // (each trait with how many different heroes of it stand on the board, and the tier that makes: the party's, so it moves as heroes do)
+  const kinds = new Set(b.units.filter((x) => x.side === 'hero' && x.alive && x.tag !== undefined && x.u >= 0).map((x) => x.def));
+  for (const id of traitsOf(u.def)) {
+    const t = traitById(id);
+    if (!t) continue;
+    const n = [...kinds].filter((k) => traitsOf(k).includes(id)).length;
+    const tier = [...t.tiers].reverse().find((x) => n >= x.need);
+    const next = t.tiers.find((x) => n < x.need);
+    out.push({ slot: 'Trait', name: t.name, text: tier ? `${n} on the board: ${tier.name}, ${tier.text}` : `${n} on the board${next ? `: ${next.need} make ${next.name}` : ''}` });
+  }
+  return out;
+}
+
+/** The runes a hero wears, as the panel names them. */
+export const runesOf = (worn: readonly Rune[] | undefined): LiveRune[] => (worn ?? []).map((r) => ({ kind: r.kind, lv: r.lv, name: runeName(r), text: runeText(r) }));
+
+/** What the page adds to the deploy view: the hero's power (as its card reads it) and the runes it wears. */
+export interface DeployOpts extends LiveOpts {
+  power?: number;
+  worn?: readonly Rune[];
+  /** Whether its Rune sockets card can be opened from the panel (a hero on the field, while runes can change). */
+  sockets?: boolean;
+}
+
+/** DEPLOY-INSPECT: the panel for hero `u` on the deploy screen, the same panel as mid-fight read with no fight: no tally, no marks up or
+ *  down (there is no fight's start to hold them against), the ultimate's charge yet to come; and in their place its power, moves and runes. */
+export function deployOf(b: Battle, u: Unit, opts: DeployOpts = {}): LiveView {
+  const v = liveOf(b, u, undefined, undefined, { xp: opts.xp });
+  const locked = !ultimateOf(u);
+  return {
+    ...v,
+    fight: undefined,
+    ult: { ...v.ult, meter: 0, ready: false, text: locked ? `Opens at level ${ULT_LEVEL}` : 'Fills in the fight' },
+    // (what a fight says, the XP it has earned so far, is left out, and the run's lives, which the hearts at the top already count: the
+    // rest, a bond or a shape, stands)
+    notes: v.notes.filter((n) => !/this fight|^Lives left/.test(n)),
+    deploy: { power: opts.power, moves: movesOf(b, u), runes: runesOf(opts.worn), ...(opts.sockets ? { sockets: true } : {}) },
+  };
 }
 
 const bar = (now: number, max: number, text: string): LiveBar => ({ now, max, share: max > 0 ? Math.max(0, Math.min(1, now / max)) : 0, text });
