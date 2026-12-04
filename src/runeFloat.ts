@@ -39,6 +39,9 @@ export interface RuneFloatHooks {
   arriveFrom(): { x: number; y: number } | null;
   /** Hide a worn rune's stones on the board while it is held (null shows them all again). */
   holding(id: number | null): void;
+  /** DEPLOY-INSPECT: a tap on a stone circling a hero, handed to the page to open that hero's stats (which list its runes); false leaves it
+   *  to the sockets card. */
+  tapWorn?(kind: string): boolean;
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -512,8 +515,10 @@ export class RuneFloat {
     const s = this.hooks.runes();
     if (!s || !this.hooks.canEdit()) return this.putDown();
     if (!p.moved) {
-      // (a tap: a worn stone opens its hero's sockets; a rune over the bar, its card)
+      // (a tap: a worn stone opens its hero's stats (DEPLOY-INSPECT; the sockets card from there), else its sockets; a rune over the bar,
+      // its card)
       const at = whereRune(s, p.id);
+      if (at?.kind && this.hooks.tapWorn?.(at.kind)) return this.putDown();
       return at?.kind ? this.openSockets(at.kind) : this.openRune(p.id);
     }
     const g = this.ghost;

@@ -18,6 +18,8 @@ import atlas from './art/fx/status/atlas.json';
 import { leftWords, liveOf, shortNum, type LiveEffect, type LiveOpts, type LiveView, type StatNumbers } from './heroLiveRules';
 import type { HeroStat } from './sim/fightStats';
 import { iconHtml, iconText } from './sweepIcons';
+import { RUNE_ICON, RUNE_FRAME } from './gearUiArt';
+import type { RuneKind } from './sim/runes';
 
 /** How often the panel is written (ms of the page's clock): five times a second reads as live, and costs next to nothing. */
 export const LIVE_EVERY_MS = 200;
@@ -52,6 +54,8 @@ export interface LivePanelOpts extends LiveOpts {
   onClose: () => void;
   /** The back control's words ("‹ Skills"; the Assault's "‹ Orders"). */
   back?: string;
+  /** DEPLOY-INSPECT: the Runes heading's "Sockets" was tapped (the hero's Rune sockets card). */
+  onSockets?: () => void;
 }
 
 export class HeroLivePanel {
@@ -70,12 +74,14 @@ export class HeroLivePanel {
     this.el.innerHTML =
       '<div class="fhlHead"><button type="button" class="fhlPic" aria-label="Back to the skills"></button><div class="fhlWho"><b></b><small></small></div>' +
       '<div class="fhlUlt"><i></i><span></span></div><button type="button" class="fhlBack" aria-label="Back to the skills"></button></div>' +
-      '<div class="fhlBars"></div><div class="fhlFight"></div><div class="fhlFx"></div><p class="fhlTip" hidden></p><dl class="fhlStats"></dl><div class="fhlNotes"></div>';
+      '<div class="fhlBars"></div><div class="fhlFight"></div><div class="fhlFx"></div><p class="fhlTip" hidden></p><dl class="fhlStats"></dl><div class="fhlNotes"></div>' +
+      '<div class="fhlMoves" hidden></div><div class="fhlRunes" hidden></div>';
     // (a tap anywhere on the panel is the panel's: it never reaches the rows or the board)
     this.el.addEventListener('click', (e) => {
       e.stopPropagation();
       const t = e.target as HTMLElement;
       if (t.closest('.fhlBack, .fhlPic')) return this.opts.onClose();
+      if (t.closest('.fhlSockets')) return this.opts.onSockets?.();
       const fx = t.closest<HTMLElement>('[data-fx]');
       if (fx) {
         this.tip = this.tip === fx.dataset.fx ? null : fx.dataset.fx!;
@@ -124,6 +130,14 @@ export class HeroLivePanel {
     if (b) this.refresh(b, new Map());
   }
 
+  /** DEPLOY-INSPECT: show hero `u` as the page has read it (`deployOf`: no fight, its moves and runes). Written at once, each part only when
+   *  its words have changed. */
+  inspect(u: Unit, v: LiveView): void {
+    this.show(null, u);
+    this.last = v;
+    this.write(v);
+  }
+
   /** Bring the panel up to date (at most every `LIVE_EVERY_MS`, unless `now`). `base` holds each hero's numbers as the fight began. */
   refresh(b: Battle, base: Map<number, StatNumbers>, now = false): void {
     if (this.id === null) return;
@@ -161,7 +175,7 @@ export class HeroLivePanel {
       ult.classList.toggle('locked', v.ult.locked);
       // (ULT-BAR: the row's gold ring in small: its glow builds near full, and full it says "ULT")
       ult.classList.toggle('near', meterLook(v.ult.meter, v.ult.ready, v.ult.locked) === 'near');
-      ult.querySelector('span')!.textContent = v.ult.locked ? 'Ult at Lv 30' : v.ult.ready ? 'ULT' : `Ult ${v.ult.text}`;
+      ult.querySelector('span')!.textContent = v.ult.locked ? 'Ult at Lv 30' : v.deploy ? 'Ult' : v.ult.ready ? 'ULT' : `Ult ${v.ult.text}`;
       ult.title = v.ult.name ? `${v.ult.name}: ${v.ult.text}` : v.ult.text;
     }
     const barH = (cls: string, label: string, share: number, text: string) =>
@@ -174,9 +188,12 @@ export class HeroLivePanel {
     this.put('.fhlBars', bars, bars);
     const f = v.fight;
     const cell = (label: string, n: number) => `<span><b>${shortNum(n)}</b><small>${label}</small></span>`;
-    const fight = cell('Dealt', f.dealt) + cell('Taken', f.taken) + cell('Healed', f.healed) + cell('Kills', f.kills) + cell('Casts', f.casts);
+    // (DEPLOY-INSPECT: between waves there is no fight to tally)
+    const fight = f ? cell('Dealt', f.dealt) + cell('Taken', f.taken) + cell('Healed', f.healed) + cell('Kills', f.kills) + cell('Casts', f.casts) : '';
     this.put('.fhlFight', fight, fight);
-    const stats = v.stats
+    this.el.querySelector<HTMLElement>('.fhlFight')!.hidden = !f;
+    const power = v.deploy?.power !== undefined ? `<dt>Power</dt><dd class="power">${v.deploy.power.toLocaleString('en-GB')}</dd>` : '';
+    const stats = power + v.stats
       .map((s) => `<dt>${s.label}</dt><dd class="${s.trend}"${s.was ? ` title="${esc(`${s.label} was ${s.was} as the fight began`)}"` : ''}>${esc(s.value)}${s.trend === 'up' ? `<em>${iconHtml('▲')}</em>` : s.trend === 'down' ? `<em>${iconHtml('▼')}</em>` : ''}</dd>`)
       .join('');
     this.put('.fhlStats', stats, stats);
@@ -186,11 +203,44 @@ export class HeroLivePanel {
       ? v.effects
           .map((e) => `<button type="button" class="fhlEff ${e.good ? 'good' : 'bad'}${this.tip === e.key ? ' on' : ''}" data-fx="${e.key}" aria-label="${esc(`${e.name}${e.left !== undefined ? `, ${leftWords(e)} left` : ''}`)}">${effectIcon(e, 16)}<span>${esc(e.name)}${e.stacks ? ` x${e.stacks}` : ''}</span>${e.left !== undefined ? `<em>${leftWords(e)}</em>` : ''}</button>`)
           .join('')
-      : '<span class="fhlNone">No buffs or ailments</span>';
-    this.put('.fhlFx', `${fxKey}|${this.tip}`, fx);
+      : v.deploy
+        ? ''
+        : '<span class="fhlNone">No buffs or ailments</span>';
+    this.put('.fhlFx', `${fxKey}|${this.tip}|${!!v.deploy}`, fx);
+    this.el.querySelector<HTMLElement>('.fhlFx')!.hidden = !fx;
     this.writeTip();
     const notes = v.notes.map((n) => `<span>${esc(n)}</span>`).join('');
     this.put('.fhlNotes', notes, notes);
+    this.writeDeploy(v);
+  }
+
+  /** DEPLOY-INSPECT: the hero's moves (each skill, its ultimate, passives and traits, a locked one dimmed with the level it opens at) and the
+   *  runes it wears (each stone in its level's frame, its name and what it gives). Hidden mid-fight. */
+  private writeDeploy(v: LiveView): void {
+    const d = v.deploy;
+    const moves = this.el.querySelector<HTMLElement>('.fhlMoves')!;
+    const runes = this.el.querySelector<HTMLElement>('.fhlRunes')!;
+    moves.hidden = runes.hidden = !d;
+    if (!d) return;
+    const mv = d.moves
+      .map(
+        (m) =>
+          `<div class="fhlMove${m.locked ? ' locked' : ''}${m.slot === 'Ultimate' ? ' ult' : ''}${m.slot === 'Trait' ? ' trait' : ''}"><span class="fhlSlot">${m.slot}</span><b>${esc(m.name)}${m.lv ? ` <em>Lv ${m.lv}</em>` : ''}</b>` +
+          `<small>${m.locked ? `<i class="fhlLock">${esc(m.locked)}</i> ` : ''}${esc(m.text)}</small></div>`,
+      )
+      .join('');
+    const movesHtml = `<h4>Moves</h4>${mv}`;
+    this.put('.fhlMoves', movesHtml, movesHtml);
+    const rn = d.runes.length
+      ? d.runes
+          .map(
+            (r) =>
+              `<div class="fhlRune"><span class="fhlStone"><img src="${RUNE_ICON[r.kind as RuneKind] ?? ''}" alt="" draggable="false"><img src="${RUNE_FRAME[r.lv] ?? ''}" alt="" draggable="false"></span><b>${esc(r.name)}</b><small>${esc(r.text)}</small></div>`,
+          )
+          .join('')
+      : '<span class="fhlNone">No runes worn: drag one from above the bench onto a hero</span>';
+    const runesHtml = `<h4>Runes${d.sockets ? '<button type="button" class="fhlSockets">Sockets</button>' : ''}</h4>${rn}`;
+    this.put('.fhlRunes', runesHtml, runesHtml);
   }
 
   private writeTip(): void {
