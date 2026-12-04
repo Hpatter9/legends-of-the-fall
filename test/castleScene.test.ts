@@ -455,5 +455,7 @@ test('a finished build\'s popup names the building and what it gives', () => {
   assert.equal(b.title, 'Barracks');
   assert.equal(b.level, 'level 2 of 7');
   assert.equal(b.gives, effectText('barracks', 2));
-  assert.match(builtWords('chapel', 1).gives, /spellbook/);
+  // (CHAPEL-CARD: the King page is open from the start; the Chapel's own gift is its rooms for the fallen)
+  assert.match(builtWords('chapel', 1).gives, /fallen/);
+  assert.doesNotMatch(builtWords('chapel', 1).gives, /spell/i);
 });
