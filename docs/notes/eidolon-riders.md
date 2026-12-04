@@ -111,3 +111,12 @@ random streams except the saves the ailments roll, as every ailment does; a call
 Two traps on the way, both found by those tests: each save's d20 is salted by its kind's place in `SAVE_OF` (`WHAT_INDEX`), so the blind
 goes last there (put beside the stun it renumbered silence, fear, charm and curse and moved every fight); and `blindMiss` reads the
 fighter's list as it stands, not through `ailmentsOf`, which folds an old single `dot` in as it reads and would have done so mid-blow.
+
+## On the board, and the checks
+
+- Each effect shows as the game's statuses already show: the burning and weakened foes' flames and chips, the frozen foes' ice, the stunned
+  and chilled foes' chips, the blinded foes' gold glare and eye chip (the stand-ins), and the shielded heroes' light bubble; Gorm's call
+  still floats "Stone skin" over each hero, and Vaelkhar's struck foes trail their purple wisps.
+- Every call filmed at 393 x 852, 360 x 780 and 412 x 915 to 13.5 s from the horn, no page errors or missing files:
+  `docs/samples/eidolon-riders/riders-<size>.webp`, the board 11 s from the horn, as each call's effect sits on it.
+- `npm run typecheck`, `npm run web`, and the full `npm test` (3726 passing, the recorded fights among them).
