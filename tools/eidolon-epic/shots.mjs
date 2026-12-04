@@ -41,6 +41,13 @@ const PARTY = ['knight', 'paladin', 'archer', 'wizard', 'cleric'];
 let errors = 0;
 let missing = 0;
 
+// (the horn blown: since 0.688 a tap opens the horn's fan, and the call starts once the Eidolon's node is picked and has flared)
+async function blow(page, pick) {
+  await page.evaluate(() => document.querySelector('.ehFight').click());
+  const fan = await page.evaluate((id) => { const b = document.querySelector(`.hfLayer.hfOpen .hfNode[data-id="${id}"]`); if (b) b.click(); return !!b; }, pick);
+  if (fan) await page.waitForFunction(() => !!window.__game.eid.playing, null, { timeout: 15000 }).catch(() => console.log('FAIL the call did not start', pick));
+}
+
 async function open(eidolons, confirmed) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: CLIP ? 2 : 1, hasTouch: true, reducedMotion: REDUCED ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage();
@@ -135,7 +142,7 @@ for (const pick of PICKS) {
       const frame = async () => { await page.waitForTimeout(40); await page.screenshot({ path: `${OUT}/${pick}-clip-${String(n++).padStart(4, '0')}.png`, timeout: 180000 }); };
       await page.evaluate(() => window.__step(3900 - 512));
       for (let i = 0; i < 16; i++) { await page.evaluate(() => window.__step(32)); await frame(); }
-      await page.evaluate(() => document.querySelector('.ehFight').click());
+      await blow(page, pick);
       let after = -1;
       for (let t = 0; t < 16000 && after < 1000; t += 32) {
         await page.evaluate(() => window.__step(32));
@@ -168,7 +175,7 @@ for (const pick of PICKS) {
     writeFileSync(`${OUT}/plate.json`, JSON.stringify(plate));
     console.log('plate', JSON.stringify({ ...plate, tiles: undefined }));
     if (process.env.PLATE_ONLY) { await ctx.close(); continue; }
-    await page.evaluate(() => document.querySelector('.ehFight').click());
+    await blow(page, pick);
     let at = 0;
     for (const [name, t] of FRAMES) {
       await page.evaluate((ms) => window.__step(ms), t - at);
@@ -179,6 +186,7 @@ for (const pick of PICKS) {
         // (WHAT=<part of a sheet's name>: the frames its strips show, as page elements and as pieces of the call's canvases)
         els: [...document.querySelectorAll('.ecFx')].filter((e) => e.style.backgroundImage.includes(WHAT)).map((e) => getComputedStyle(e).backgroundPosition + ' a' + getComputedStyle(e).opacity),
         pieces: (window.__game.eid.cc?.layers ?? []).flatMap((l) => l.pieces).filter((q) => q.look.src.includes(WHAT)).map((q) => { const at = q.pose(window.__game.eid.pieceClock); return at && `${at.col},${at.row ?? 0} a${at.alpha.toFixed(2)}`; }) }), WHAT_ENV));
+      if (process.env.PIECES) console.log('pieces', name, await page.evaluate(() => JSON.stringify((window.__game.eid.cc?.layers ?? []).flatMap((l) => l.pieces).map((q) => { const at = q.pose(window.__game.eid.pieceClock); return at && at.alpha > 0.05 ? `${q.look.src.slice(-40)} ${Math.round(at.x)},${Math.round(at.y)} a${at.alpha.toFixed(2)}` : null; }).filter(Boolean))));
       if (process.env.LAYER) console.log('layer', name, await page.evaluate(() => JSON.stringify([...document.querySelector('.ecLayer')?.children ?? []].map((e) => { const cs = getComputedStyle(e); return Number(cs.opacity) > 0.05 && cs.visibility !== 'hidden' && cs.display !== 'none' ? `${e.className} o${Number(cs.opacity).toFixed(2)} ${cs.backgroundImage.slice(0, 40)}` : null; }).filter(Boolean))));
       if (process.env.GEO) console.log('geo', name, await page.evaluate(() => { const e = window.__game.eid; const p = e.p; const r = p?.epic; const b = window.__game.b; return JSON.stringify({ geo: r?.geo, mouth: r?.mouthAt, shape: r && { apex: r.shape.apex, mid: r.shape.mid, dir: r.shape.dir }, frame: p?.strikeFrame, foes: b.units.filter((u) => u.side === 'foe' && u.alive).map((u) => ({ u: u.u, v: u.v, tile: e.opts.tile(u.u, u.v), page: e.pageOf(u.u, u.v) })), safe: e.opts.safe?.(), W: innerWidth, H: innerHeight }); }));
       if (process.env.TRACE) console.log('t', name, await page.evaluate(() => JSON.stringify({ phase: window.__game.b.phase, foes: window.__game.b.units.filter((u) => u.side === 'foe' && u.alive).length, stage: document.querySelector('.ecLayer')?.dataset.stage, hidden: document.querySelector('.ecLayer')?.hidden, card: [...document.querySelectorAll('#waveCard, .waveCard, #result, .result')].filter((e) => !e.hidden && e.getBoundingClientRect().height > 0).length })));

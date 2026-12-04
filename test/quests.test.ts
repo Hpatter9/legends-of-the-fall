@@ -9,7 +9,7 @@ import { loadMeta, newMeta, saveMeta, startedMeta, type Meta } from '../src/sim/
 import { dailyRun, settleRun } from '../src/sim/modes';
 import { armyRun, newRun } from '../src/sim/run';
 import {
-  ACTIVE_MAX,
+  BOARD_SLOTS,
   canOffer,
   dayNumber,
   goalGain,
@@ -21,12 +21,12 @@ import {
   readyQuests,
   refreshOffers,
   standFight,
-  takeQuest,
   trackedQuest,
   trackQuest,
   slotOf,
   type QuestFight,
 } from '../src/sim/quests';
+import { takeRead } from './questHelp';
 import { QUESTS, questById, type QuestDef } from '../src/sim/questData';
 
 const DAY = 20261030;
@@ -58,14 +58,13 @@ test('the quests: unique ids, each with a giver, words, a goal of at least one a
   }
 });
 
-test('a fresh save is offered a quest by Gwen and one by a passerby on its first day', () => {
-  // (batch 1b: the other givers' slots draw too, a quest each at most on the first day: the notices and the starter heroes' own)
+test('a fresh save\'s pool (QUEST-BOARD): every quest it may do, Gwen\'s first, the givers in turn', () => {
   const m = startedMeta(7);
   assert.ok(refreshOffers(m, DAY));
   const slots = m.quests!.offers.map((o) => slotOf(questById(o.id)!));
-  assert.equal(slots.filter((g) => g === 'gwen').length, 1);
-  assert.equal(slots.filter((g) => g === 'passerby').length, 1);
-  for (const slot of new Set(slots)) assert.equal(slots.filter((g) => g === slot).length, 1, slot);
+  assert.equal(slots[0], 'gwen', "Gwen's first");
+  assert.ok(slots.includes('passerby'));
+  assert.ok(m.quests!.offers.length >= BOARD_SLOTS, 'enough to fill the board');
   // (only what the save may do: nothing that needs an army cleared)
   for (const o of m.quests!.offers) assert.equal(questById(o.id)!.needs.kind, 'any', o.id);
 });
@@ -82,39 +81,26 @@ test('offers are the same for the same save and date, and a second look the same
   assert.equal(refreshOffers(a, DAY), false);
   assert.equal(JSON.stringify(a.quests), before);
   // (taking one does not reroll the rest, and no new one comes the same day)
-  takeQuest(a, a.quests!.offers[0].id, DAY);
+  takeRead(a, a.quests!.offers[0].id, DAY);
   refreshOffers(a, DAY);
   assert.deepEqual(a.quests!.offers, b.quests!.offers.slice(1));
 });
 
-test('different seeds or days draw from their own streams', () => {
+test('the pool is the same for every save at the same point: no chance in it (QUEST-BOARD); nothing in it expires', () => {
   const seen = new Set<string>();
-  for (let seed = 1; seed <= 30; seed++) {
+  for (let seed = 1; seed <= 10; seed++) {
     const m = startedMeta(seed);
     clear(m, 'orcs', 'undead', 'beasts');
     refreshOffers(m, DAY);
-    seen.add(m.quests!.offers.find((o) => o.giver === 'gwen')!.id);
+    seen.add(m.quests!.offers.map((o) => o.id).join());
   }
-  assert.ok(seen.size >= 3, `Gwen's first offers across seeds: ${[...seen]}`);
-});
-
-test('the board holds up to three of Gwen\'s, one new a day, each kept three days; a passerby\'s lasts the day', () => {
+  assert.equal(seen.size, 1, 'one order');
   const m = startedMeta(3);
   clear(m, 'orcs', 'undead', 'beasts');
   refreshOffers(m, 20261030);
-  refreshOffers(m, 20261031);
-  refreshOffers(m, 20261101); // (across a month's end)
-  const gwen = () => m.quests!.offers.filter((o) => o.giver === 'gwen');
-  assert.equal(gwen().length, 3);
-  const passing = () => m.quests!.offers.filter((o) => slotOf(questById(o.id)!) === 'passerby');
-  assert.equal(passing().length, 1);
-  assert.equal(passing()[0].day, 20261101);
-  // (the first of Gwen's is three days old on the fourth day: it comes down, and one new one goes up)
-  const first = gwen()[0];
-  assert.equal(first.day, 20261030);
-  refreshOffers(m, 20261102);
-  assert.ok(!gwen().some((o) => o.id === first.id));
-  assert.equal(gwen().length, 3);
+  const pool = m.quests!.offers.map((o) => o.id);
+  refreshOffers(m, 20261130); // (a month on, across a month's end)
+  assert.deepEqual(m.quests!.offers.map((o) => o.id), pool, 'nothing came down');
   assert.equal(dayNumber(20261101) - dayNumber(20261031), 1);
 });
 
@@ -145,14 +131,14 @@ test('a quest that needs a particular hero is not offered until one who could do
   }
 });
 
-test('at most three quests are taken at once', () => {
+test('at most six papers are up at once (QUEST-BOARD)', () => {
   const m = startedMeta(9);
-  m.quests = { active: [], offers: QUESTS.slice(0, 5).map((q) => ({ id: q.id, giver: q.giver, day: DAY })), done: [] };
-  for (let i = 0; i < ACTIVE_MAX; i++) assert.ok(takeQuest(m, QUESTS[i].id, DAY));
-  assert.equal(takeQuest(m, QUESTS[3].id, DAY), false);
-  assert.equal(m.quests.active.length, ACTIVE_MAX);
-  assert.ok(m.quests.offers.some((o) => o.id === QUESTS[3].id), 'still on the board');
-  assert.equal(takeQuest(m, 'nope', DAY), false);
+  m.quests = { active: [], offers: QUESTS.slice(0, 8).map((q) => ({ id: q.id, giver: q.giver, day: DAY })), done: [] };
+  for (let i = 0; i < BOARD_SLOTS; i++) assert.ok(takeRead(m, QUESTS[i].id, DAY));
+  assert.equal(takeRead(m, QUESTS[BOARD_SLOTS].id, DAY), false);
+  assert.equal(m.quests.active.length, BOARD_SLOTS);
+  assert.ok(m.quests.offers.some((o) => o.id === QUESTS[BOARD_SLOTS].id), 'still in the pool');
+  assert.equal(takeRead(m, 'nope', DAY), false);
 });
 
 test('the goals count what the fight did, with their riders', () => {
@@ -240,7 +226,7 @@ test('the save: quests survive a save and load; an old save loads with nothing b
   const m = startedMeta(17);
   clear(m, 'orcs');
   refreshOffers(m, DAY);
-  takeQuest(m, m.quests!.offers[0].id, DAY);
+  takeRead(m, m.quests!.offers[0].id, DAY);
   m.quests!.active[0].progress = 1;
   saveMeta(m, io);
   assert.deepEqual(loadMeta(1, io).quests, m.quests);
@@ -254,13 +240,16 @@ test('the save: quests survive a save and load; an old save loads with nothing b
   clear(back, 'orcs', 'undead', 'beasts', 'wildwood');
   const crowns = back.crowns;
   refreshOffers(back, DAY);
-  // (one from Gwen and one passing, as before; batch 1b's other givers may add theirs)
-  assert.equal(back.quests!.offers.filter((o) => slotOf(questById(o.id)!) === 'gwen').length, 1);
-  assert.equal(back.quests!.offers.filter((o) => slotOf(questById(o.id)!) === 'passerby').length, 1);
+  // (QUEST-BOARD: everything it may do joins the pool, Gwen's and the passersby's among them)
+  assert.ok(back.quests!.offers.some((o) => slotOf(questById(o.id)!) === 'gwen'));
+  assert.ok(back.quests!.offers.some((o) => slotOf(questById(o.id)!) === 'passerby'));
   assert.equal(back.crowns, crowns);
   // (junk: unknown ids, progress past the need, too many taken, repeats)
   const s = readQuests({ active: [{ id: 'nope', progress: 1 }, { id: 'freshBread', progress: 99, took: DAY }, { id: 'freshBread', progress: 0 }, { id: 'quietHands', progress: -3 }, { id: 'boneCollector', progress: 2 }, { id: 'roundForTheHouse', progress: 1 }], offers: [{ id: 'freshBread', day: DAY }, { id: 'pilgrimsRoad', day: 'x' }], done: ['nope', 'cartersWheels'], tracked: 'nope', chains: { a: 1 } })!;
-  assert.deepEqual(s.active.map((a) => [a.id, a.progress]), [['freshBread', 1], ['quietHands', 0], ['boneCollector', 2]]);
+  // (QUEST-BOARD: six papers fit now, so all four kept, laid on the board in order, read: a save from before the board)
+  assert.deepEqual(s.active.map((a) => [a.id, a.progress]), [['freshBread', 1], ['quietHands', 0], ['boneCollector', 2], ['roundForTheHouse', 1]]);
+  assert.deepEqual(s.board, ['freshBread', 'quietHands', 'boneCollector', 'roundForTheHouse', null, null]);
+  assert.ok(s.active.every((a) => !a.unread));
   assert.deepEqual(s.offers, []);
   assert.deepEqual(s.done, ['cartersWheels']);
   assert.equal(s.tracked, undefined);

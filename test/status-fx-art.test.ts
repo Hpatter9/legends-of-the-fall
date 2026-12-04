@@ -5,8 +5,8 @@ import { AILMENTS, STATUS_KEYS, STATUS_STYLES, maxBodyFx } from '../src/render/s
 import pack from '../tools/status-fx/status-pack.json';
 import atlas from '../src/art/fx/status/atlas.json';
 
-test('all eleven ailments have a look: a body part, an icon, and a number colour for those that deal damage', () => {
-  assert.equal(AILMENTS.length, 11);
+test('all twelve ailments (EIDOLON-RIDERS added the blind) have a look: a body part, an icon, and a number colour for those that deal damage', () => {
+  assert.equal(AILMENTS.length, 12);
   for (const a of AILMENTS) {
     const s = STATUS_STYLES[a];
     assert.ok(s.parts.icon, `${a} icon`);

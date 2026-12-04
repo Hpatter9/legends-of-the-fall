@@ -582,3 +582,111 @@ Nivra and Voltara are within that spread (a call twice as long meets more of tho
 - New files, all under `src/art/eidolons/fx/` and so in the service worker's list: `epic-plume` (and its glow), `epic-icesplash`,
   `epic-rockring`, `epic-hookchain`, `epic-tear`; `epic-icewall`, `epic-iceshatter` and `epic-iceburst` rendered again in the new ice
   (about 240 KB in all).
+
+### Askel's in-breath and howl (the owner's notes on his EPIC-3 clip)
+
+- **The in-breath.** His rear strip is retimed through the beat (`INHALE_KEYS`, a `keys` segment: the strip's frames at set times): a
+  slow pull up and back to its tallest frame (13) over 850 ms, his head up and jaws parting; a held beat at the top (300 ms, his throat
+  pulsing); then the snap forward and down (frames 15 to 23) as the torrent fires. His chest swells with it (`swellOf`: up to 7% bigger,
+  let go at the snap). Embers and wisps of fire are drawn spiralling into his mouth (a new Blender piece, `indraw`, the reverse of the
+  howl's plume), a hot glow builds in his throat (`glowSheet`), and heat shimmer rises round his head; a gust as he draws it in.
+- **The howl.** Tipping the rear's last frame back did not read. The stand-in is now built from the frames there are (`HOWL_KEYS`): the
+  rear strip's descent played backwards, so he rises off his forepaws to stand tall, his muzzle to the sky (500 ms); held there with his
+  chest working (frames 12 to 14 and back, the throat pulsing) for a second and a half; and down again (500 ms). Rings of sound roll off
+  his muzzle every quarter-second (`ringSheet`), embers and a jet of flame shoot straight up out of his jaws like a geyser (the torrent's
+  own sheet turned upright, and the plume), a faint orange shockwave runs out over the ground under him, and the camera pushes in a
+  little on him (`EpicEnv.push`, 1.1 times, eased back as he comes down), with a low rumble.
+- **The painted strips** to replace the stand-ins: `askel-inhale` (18 frames) and `askel-howl` drawn again frame by frame (20 frames), in
+  `eidolon-epic-art-prompts.md` "New strips", on `art/eidolon-epic-2`, with one row for both in `docs/art-needed.md`.
+- **The board's frame rate during a call.** Capping it at 30 a second during a call (the saver's rate) was tried and measured on Voltara: no
+  change under the throttled measure (its frames are all slower than 30 a second already), and on a real phone it would only halve the
+  camera's smoothness through a call, so it is not kept.
+
+## EIDOLON-EPIC 4: the owner's notes on the 0.685 calls
+
+On `claude/eidolon-epic-4`, from main at 0.686 (with Askel's in-breath and howl stand-ins from EPIC-3 merged on).
+
+### The owner's painted strips (PR #785)
+
+Packed by `pack_strips.py` (6.6 MB in all): `askel-inhale` (18 frames) and `askel-howl` (20) are new; `askel-run-off`, `aurelan-leap`,
+`aurelan-slam` and `nivra-leap-up` are redrawn without the ghosting.
+- **Askel's in-breath** plays `askel-inhale` through the rear beat (`INHALE_KEYS`: planting and pulling back to the full breath over 850 ms,
+  frames 0 to 10; held at the top, 10 to 13; the snap forward into the blast's pose, 14 to 17), with the Blender in-draw, the throat glow
+  and the shimmer laid over it at his jaws in the strip (`INHALE_MOUTH`, `INHALE_THROAT`); his chest's code swell is cut to 2.5%, as the
+  painting swells it.
+- **His howl** plays `askel-howl` (`HOWL_KEYS`: the rise, frames 0 to 5; the held howl, 5 to 15; the fall, 15 to 19), the rings, the geyser
+  of flame, the shockwave and the push-in laid over it at his muzzle in the held frames (`HOWL_MOUTH`).
+- **Aurelan's slam** redraw strikes on frame 11, not 14: the strip is timed so frame 11 falls on `SLAM` (`SLAM_FRAME`). The leap, the run-off
+  and the leap-up keep their timing (the same frame counts).
+- **Nivra's leap-up** redraw still rises and fades, so it is not used: see her take-off below, and `nivra-coil-spring` in the prompts.
+
+### Aurelan
+
+- **No light over his face.** The emblem sheet is gone from his call. **His charge is his eyes burning**: two bright points, each a
+  gold-white flare with a thin cross of light (`flareSheet`) and a short tongue of the flamethrower's fire streaming back from it, away from
+  his face; kindling as the charge begins, building through it and blazing at the slam (`eyeBurn`), gone with him in the white-out.
+- **On his eyes, frame by frame.** His eyes are read by hand on key frames of the emblem and slam strips (`EYE_KEYS` in
+  `eidolonEpicRules.ts`), stepping evenly between them (`aurelanEyes`), and placed through the strip's box, mirrored with him
+  (`stripPoint`). A tool was tried first (`tools/eidolon-epic/eyes.py`, finding the tip of his nose): his mane hangs further out than his
+  face, so it found his mane, and the keys are by hand. The column and the white-out are kept.
+
+### Nivra
+
+1. **Glassy ice on the ground.** A new ground decal (`icefloor`, made as pictures: it lies flat under every fighter): the sky mirrored in
+   it (pale at its far edge, deep blue at its near), thin white cracks, a band of light sweeping across it and sparkles twinkling. Each
+   tile's loop starts a little later than the last along the field (`iceFrame`, `phase` by the tile), so the glint travels across the
+   iced ground. It melts off, wet and dark, a second and a half after the call.
+2. **Denser walls.** Eleven spires a cluster where there were five, taller, jagged, at many angles (`ice_cluster(dense=True)`), in the
+   glassy ice, its glint sweeping up them; the shatter rendered again with them.
+3. **More steam.** Off every wall the whole time it stands, a thick burst off half of them as they shatter, off the iced ground from the
+   time it freezes (nine wisps), and five thick plumes at the dive's shatter.
+4. **The coil and spring.** No drifting up. Until the owner's `nivra-coil-spring` strip lands: her tail-slap's end pose pressed down into a
+   coil (`stretch`: 22% wider, 40% lower, a tremble at the last) for 650 ms, then a launch straight up in 220 ms, stretched tall and tipped
+   head up, off the top of the screen; a burst of ice spray and dust where she left the ground, and three streaks of light under her.
+   The owner's `nivra-coil-spring` strip (#792, 18 frames: the coil 1 to 8, the burst 9 and 10, the launch 11 to 18) now plays it, packed
+   by `pack_strips.py` and keyed to the timeline (`COIL_KEYS`: frames 0 to 7 over the coil with a tremble, 7 to 9 in the last 120 ms, the
+   launch 9 to 17 from `SPRING` to `GONE`, lifted off the top of the screen); the squashed stand-in and the unused `nivra-leap-up` are
+   gone. Over it: the ice spray, a cloud of frost (it was dust, brown on the ice) and the three streaks. Its row in `docs/art-needed.md`
+   is under Done.
+
+### Voltara
+
+The cage of lightning: each side of it crackles pylon to pylon at three heights (low, middle and top: the lowest steady, the others
+flickering and re-forming out of step), so the sides read as walls of bars; the two diagonals cross over the top a little above the
+pylons' heads; forked arcs skitter over the ground inside it, each pylon's foot to the next and to the nearest foe's feet. All the same
+clean Blender arc (bright core, soft glow), the small ones thinner. Then the bolt and the discharge as before. On the saver: two heights,
+no arcs to the foes' feet.
+
+### Vaelkhar
+
+1. **Total dark, tight circles.** The dark is fully black (it let three per cent through), and each foe's circle is about a tile across
+   (`holeR`, 0.78 of a tile's height, a little taller than wide), soft only at its edge; the soft light over each is smaller to match.
+2. **The chains spring out, bite and snap taut** (`chainReach`): each hook shoots out of the dark fast with a whip (a turn that dies away as
+   it flies), overshoots its mark by 12% and springs back to it as it bites, with a small violet-white flash (`biteSheet`); it hangs slack
+   for a moment (sagging below its line, a little long), then snaps taut (`CHAIN_SNAP`, 480 ms after it was shot), with the flash again,
+   and the foe jolts.
+
+### Performance, EIDOLON-EPIC 4 (`measure.mjs`, 4 times throttled, 393 x 852; 0.685 and this build in turn, a run each)
+
+| Eidolon | worst, 0.685 (ms) | worst, this build (ms) | mean, 0.685 → this | p95, 0.685 → this |
+| --- | --- | --- | --- | --- |
+| Askel | 433, 567 (av. 500) | 450, 483, 450 (av. 461) | 91–105 → 94–110 | 150–183 → 150–200 |
+| Aurelan | 467, 450 (av. 459) | 400, 417, 433 | 74–81 → 74–80 | 133–150 → 133–150 |
+| Nivra | 467, 417 (av. 442) | 467, 417, 483 | 90–96 → 90–92 | 150 → 150–167 |
+| Nivra, with the painted coil and spring | | 450, 500, 450, 417 (av. 454) | 90–96 → 84–98 | 150 → 150–167 |
+| Voltara | 483, 467, 633, 533 (av. 529) | 467, 550, 517, 583 (av. 529), with the thin arcs' glow off | 82–88 → 79–90 | 133–167 → 117–150 |
+| Gorm (unchanged in EPIC-4) | 417, 400 (av. 408) | 483, 467, 450 | 76–78 → 76–88 | 150 → 150–167 |
+| Vaelkhar | 417, 450 (av. 433) | 550, 417, 433 | 80–87 → 85–99 | 133–150 → 150–167 |
+
+Gorm's call did not change in this round, and its runs moved by 50 ms on the worst frame and 10 on the mean: that is the measure's own
+spread on this machine (the renderer's `ReadPixels` stalls, as before), and the other calls' differences are within it. The page's
+pieces at their most are 28 to 30 for every call, as in 0.685. Voltara's cage, the one change with many more pieces on the canvases, draws
+its thin arcs without their glow.
+
+### Checks, EIDOLON-EPIC 4
+
+- Every call filmed at 393 x 852, 360 x 780 and 412 x 915 on the build with Nivra's painted coil and spring
+  (`docs/samples/eidolon-epic/epic4-<id>-<size>.webp`, a frame every 750 ms), no page errors or missing files. Since 0.688 the horn
+  opens a fan of the Eidolons: `shots.mjs` (`blow`) picks the filmed one's node and waits for its call, and `PIECES=1` lists the call's
+  canvas pieces showing at each frame (how the brown dust under Nivra's launch was found).
+- The clips, one a call at 393 x 852, are on `claude/eidolon-clips` under `docs/samples/eidolon-epic/clips/epic-4/`.

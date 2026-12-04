@@ -7,17 +7,22 @@ import { welcomeMythic } from './mythicProgression';
 // the hand-in that pays. Pure rules: no Pixi, no DOM, no clock: the page passes in the date (yyyymmdd, `todayKey()`), as the daily
 // and the auto tickets do.
 //
-// - **Offers** are drawn once a date for each slot (Gwen's board, the notices, the passersby, the patrons, the Royal charges,
-//   Duchess) from a side stream of the save's seed, the date and the slot, and kept in the save: the same save on the same day sees
-//   the same offers, and nothing rerolls them. Two slots come after a fight instead: spoils found on an army's boss, and the rift's
-//   voice when a Calamity guardian falls (`offerAfterFight`, its own side stream of the run's seed and the wave).
+// QUEST-BOARD (the owner's ask, `docs/notes/quest-board.md`; the board's own rules are in `questBoard.ts`):
+// - **The waiting pool** (`QuestState.offers`) holds every quest that may go up, in a fixed order: `refreshOffers` adds each quest that
+//   has come open (its needs met, the part before it handed in, heroes to do it owned, a repeatable's cooldown run) at the pool's foot,
+//   uniques before repeatables and the slots taken in turn (`poolOrder`); nothing is drawn by chance and nothing expires. Two slots come
+//   after a fight instead: spoils found on an army's boss, and the rift's voice when a Calamity guardian falls (`offerAfterFight`, its
+//   own side stream of the run's seed and the wave), also at the pool's foot.
 // - **A quest that needs particular heroes** (its goal's riders, or a patron who gives it) is not offered until the player owns heroes
 //   who could do it (the owner's rule).
-// - **At most three** ordinary quests are taken at once (`ACTIVE_MAX`). A unique quest is done once; a repeatable one (`repeat`) is
-//   offered again its cooldown after its hand-in. A quest taken can be dropped: its progress is lost; a unique goes back to being
-//   offerable, a repeatable waits its cooldown.
+// - **Six papers** are up on the board (`BOARD_SLOTS`), each a quest under way at once (`QuestState.active`). A paper is pinned from the
+//   pool's head (`pinQuest`) only as the board is opened (`openBoard`); none can be swapped, rerolled or dropped. A unique quest is done
+//   once; a repeatable one (`repeat`) joins the pool again its cooldown after its hand-in.
+// - **A paper counts nothing until it has been read** (`readQuest`): the goals count only the fights after that moment, and a quest
+//   with days to do it in (`within`) runs them from then.
 // - **Goals** are counted by `noteQuests`, called with `checkAchievements` (`settleRun`) and at the Last Stand's end; losing never
-//   takes progress away. A done quest waits for its hand-in, which pays.
+//   takes progress away. A done quest is stamped Complete on the board; its claim (`handIn`) pays and tears the paper down, leaving its
+//   place empty until the board is opened again.
 //
 // The Eidolon chains keep their state beside this in `Meta.quests` (`chains`, `pieces`; their rules are in `eidolonChains.ts`).
 
@@ -66,18 +71,13 @@ import {
   type With,
 } from './questData';
 
-/** The side streams: the day's offers, a quest's chest, and the offers a fight turns up. */
-const QUEST_SALT = 0x9e57;
+/** The side streams: a quest's chest, and the offers a fight turns up. */
 const CHEST_SALT = 0x9e5c;
 const AFTER_SALT = 0x9e5a;
-/** At most this many ordinary quests taken at once (the owner's decision). */
-export const ACTIVE_MAX = 3;
-/** QUESTS-3: and one campaign at a time, in a slot of its own (a three-week campaign does not block three short quests). */
-export const CAMPAIGN_MAX = 1;
-/** QUESTS-3: a quest that fails (its days ran out) is back on the board after this many days. */
+/** QUEST-BOARD: the papers up on the board at once, every one of them under way (the owner's decision). */
+export const BOARD_SLOTS = 6;
+/** QUESTS-3: a quest that failed (an old save's: since QUEST-BOARD a quest past its days starts again instead) was back after this many days. */
 export const FAIL_COOLDOWN = 3;
-/** The share of a day's draws that goes to a giver's repeatables while they have unique quests to offer too. */
-export const REPEAT_SHARE = 0.3;
 /** How likely a boss win turns up spoils, and a guardian's fall the rift's voice (the design). */
 export const SPOILS_CHANCE = 1 / 3;
 export const RIFT_CHANCE = 1 / 2;
@@ -95,17 +95,26 @@ export interface QuestActive {
   streakDay?: number;
   /** QUESTS-3 (Q4): taken since the retune (the quest's present goal); a quest taken before has none and keeps its old goal (`defFor`). */
   v?: 1;
+  /** QUEST-BOARD: its paper is up on the board but not yet opened and read; until it is, nothing counts towards it. (A quest under way
+   *  from before the board has none: it counts as read.) */
+  unread?: true;
 }
+/** A quest in the waiting pool (QUEST-BOARD: the pool is `QuestState.offers`, in the order its papers will go up). */
 export interface QuestOffer {
   id: string;
   giver: string;
-  /** The date it was offered (yyyymmdd). */
+  /** The date it joined the pool (yyyymmdd). */
   day: number;
 }
 /** The quests' lasting state (`Meta.quests`; a save from before has none: nothing begun). */
 export interface QuestState {
+  /** The quests under way: the papers up on the board (QUEST-BOARD). */
   active: QuestActive[];
+  /** The waiting pool, in the order its papers go up (QUEST-BOARD; before it, the board's offers). */
   offers: QuestOffer[];
+  /** QUEST-BOARD: the board's six places, each the quest whose paper is pinned there, or null: empty (a paper torn down stays empty
+   *  until the board is opened again). A save from before has none: its quests are laid out on load (`readQuests`). */
+  board?: (string | null)[];
   /** The quests handed in, oldest first (a repeatable once, moved to the end each time it is handed in again). */
   done: string[];
   /** The quest the player pinned to the Battle tab's chip (else the newest taken shows). */
@@ -280,66 +289,59 @@ export function canOffer(m: Meta, q: QuestDef, date?: number): boolean {
 }
 
 export const slotOf = (q: QuestDef): GiverSlot => q.slot ?? GIVERS[q.giver].slot;
-/** A quest whose parts follow one another: its first part is drawn, the rest go up when the part before is handed in (the tales, the campaigns). */
-const follows = (q: QuestDef): boolean => slotOf(q) === 'tale' || (slotOf(q) === 'campaign' && !!q.after);
 
-/** Pick an offer from what is open: a giver's unique quests first, with a share of the draws for their repeatables. */
-function pickOffer(rng: Rng, open: readonly QuestDef[]): QuestDef | undefined {
-  const uniq = open.filter((q) => !isRepeat(q));
-  const reps = open.filter(isRepeat);
-  const pool = uniq.length && (!reps.length || !rng.chance(REPEAT_SHARE)) ? uniq : reps;
-  return pool.length ? rng.pick(pool) : undefined;
+/** The after-fight slots (spoils, the rift) are not pooled with the rest: a fight turns them up (`offerAfterFight`). */
+const pooled = (q: QuestDef): boolean => slotOf(q) !== 'spoils' && slotOf(q) !== 'rift';
+
+/**
+ * QUEST-BOARD: the fixed order quests join the waiting pool in: each slot's quests in their own order (the uniques before the
+ * repeatables), the slots taken in turn, one quest each, so the papers that go up are of every kind. No chance: the same save always
+ * pools the same quests the same way.
+ */
+export function poolOrder(open: readonly QuestDef[]): QuestDef[] {
+  const lines = SLOTS.map((slot) => {
+    const mine = open.filter((q) => slotOf(q) === slot);
+    return [...mine.filter((q) => !isRepeat(q)), ...mine.filter(isRepeat)];
+  });
+  const out: QuestDef[] = [];
+  for (let i = 0; lines.some((l) => i < l.length); i++) for (const l of lines) if (i < l.length) out.push(l[i]);
+  return out;
 }
 
 /**
- * The day's offers: take down the ones past their days (and any whose quest is gone or no longer fits), then, the first time a date
- * is seen, draw one new offer for each slot that has room (and whose `every` has come round), from `mixSeed(seed, QUEST_SALT, day,
- * slot)`. Returns whether the state changed (the page saves it). Calling it again on the same date changes nothing.
+ * The waiting pool brought up to date (QUEST-BOARD; called each day, and as the board is opened): the day's turn of the quests under
+ * way (`tickQuests`), any pooled quest that no longer fits taken out (its quest gone, hidden, or its heroes not owned), and every quest
+ * that has come open since added at the pool's foot, in `poolOrder`, dated `date`. A chain's next part comes open only when its part
+ * before is handed in, and joins at the foot like any other. Returns whether the state changed (the page saves it). Calling it again
+ * changes nothing until something new comes open.
  */
 export function refreshOffers(m: Meta, date: number, pool: readonly QuestDef[] = QUESTS): boolean {
   const s = stateOf(m);
-  const today = dayNumber(date);
-  const ticked = tickQuests(m, date).length > 0;
+  let changed = tickQuests(m, date).length > 0;
   const before = s.offers.length;
   s.offers = s.offers.filter((o) => {
     const q = pool.find((d) => d.id === o.id);
-    return !!q && today - dayNumber(o.day) < SLOT_RULES[slotOf(q)].days && today >= dayNumber(o.day) && heroesOwnedFor(m, q) && questShown(q);
+    return !!q && heroesOwnedFor(m, q) && questShown(q);
   });
-  let changed = s.offers.length !== before || ticked;
-  // (SECRET-HEROES: a hero quest's next part goes up whenever its story allows, not with the day's draw)
+  if (s.offers.length !== before) changed = true;
   if (offerTales(m, date, pool)) changed = true;
-  if (s.day === date) return changed;
-  s.day = date;
-  changed = true;
-  SLOTS.forEach((slot, i) => {
-    const rule = SLOT_RULES[slot];
-    if (rule.after) return;
-    const held = s.offers.filter((o) => slotOf(pool.find((d) => d.id === o.id)!) === slot).length;
-    if (held >= rule.cap) return;
-    const last = s.drawn?.[slot];
-    if (rule.every && last && today - dayNumber(last) < rule.every) return;
-    const q = pickOffer(new Rng(mixSeed(m.seed, QUEST_SALT, today, i)), pool.filter((d) => slotOf(d) === slot && !follows(d) && canOffer(m, d, date)));
-    if (!q) return;
-    s.offers.push({ id: q.id, giver: q.giver, day: date });
-    if (rule.every) (s.drawn ??= {})[slot] = date;
-  });
+  if (s.day !== date) {
+    s.day = date;
+    changed = true;
+  }
   return changed;
 }
 
 /**
- * The tales (SECRET-HEROES: the hero quests): every tale part that may be offered now goes up on the board at once, dated `date`, and stays
- * until it is taken (its slot's `days` are long). Its parts follow each other by `after`, so one part of a tale is up at a time. Nothing is
- * drawn: no stream is used. Returns whether one went up.
+ * Every quest that may be offered now joins the waiting pool at its foot, dated `date`, in `poolOrder` (QUEST-BOARD: the tales, SECRET-HEROES'
+ * hero quests, and their parts that follow one another by `after`, join as every other quest does, so one part of a tale is in at a
+ * time). Nothing is drawn: no stream is used. Returns whether one joined.
  */
 export function offerTales(m: Meta, date: number, pool: readonly QuestDef[] = QUESTS): boolean {
   const s = stateOf(m);
-  let added = false;
-  for (const q of pool) {
-    if (!follows(q) || !canOffer(m, q, date)) continue;
-    s.offers.push({ id: q.id, giver: q.giver, day: date });
-    added = true;
-  }
-  return added;
+  const open = poolOrder(pool.filter((q) => pooled(q) && canOffer(m, q, date)));
+  for (const q of open) s.offers.push({ id: q.id, giver: q.giver, day: date });
+  return open.length > 0;
 }
 
 /**
@@ -358,7 +360,11 @@ export function offerAfterFight(m: Meta, f: QuestFight, runSeed: number, stage: 
   if (!rng.chance(slot === 'spoils' ? SPOILS_CHANCE : RIFT_CHANCE)) return [];
   const felled = f.bosses ?? [];
   const open = pool.filter((q) => slotOf(q) === slot && canOffer(m, q, s.day) && (!q.from || q.from.some((b) => felled.includes(b))));
-  const q = pickOffer(rng, open);
+  // (a unique quest first, with a share of the finds for the repeatables, as the day's draws once were)
+  const uniq = open.filter((d) => !isRepeat(d));
+  const reps = open.filter(isRepeat);
+  const from = uniq.length && (!reps.length || !rng.chance(0.3)) ? uniq : reps;
+  const q = from.length ? rng.pick(from) : undefined;
   if (!q) return [];
   s.offers.push({ id: q.id, giver: q.giver, day: s.day });
   return [q.id];
@@ -367,36 +373,52 @@ export function offerAfterFight(m: Meta, f: QuestFight, runSeed: number, stage: 
 /* ------------------------------------------------------------------ taking, dropping, tracking, handing in */
 
 export type TakeRefusal = 'notOffered' | 'full';
-/** Why a quest on offer cannot be taken now (null: it can). */
+/** Why a quest in the pool cannot be pinned now (null: it can): it is not in the pool, or the board has no empty place. */
 export function cannotTake(m: Meta, id: string): TakeRefusal | null {
   const s = m.quests;
   if (!s?.offers.some((o) => o.id === id)) return 'notOffered';
-  // (QUESTS-3: three quests and one campaign, each with its own room)
-  const camp = isCampaign(questById(id) ?? QUESTS[0]);
-  if (s.active.filter((a) => isCampaign(questById(a.id) ?? QUESTS[0]) === camp).length >= (camp ? CAMPAIGN_MAX : ACTIVE_MAX)) return 'full';
+  if (s.active.length >= BOARD_SLOTS) return 'full';
   return null;
 }
 
-/** Take a quest on offer: it moves into the log. False (nothing changes) when it is not on offer or the log is full. */
-export function takeQuest(m: Meta, id: string, date: number): boolean {
+/** QUEST-BOARD: the board's six places, made to match the papers up (a place whose quest is no longer under way is emptied; a quest under
+ *  way without a place takes the first empty one). */
+export function boardOf(s: QuestState): (string | null)[] {
+  const b = Array.from({ length: BOARD_SLOTS }, (_, i) => s.board?.[i] ?? null).map((id) => (id && s.active.some((a) => a.id === id) ? id : null));
+  for (const a of s.active) if (!b.includes(a.id)) {
+    const i = b.indexOf(null);
+    if (i >= 0) b[i] = a.id;
+  }
+  s.board = b;
+  return b;
+}
+
+/**
+ * Pin a quest from the waiting pool to the board, in place `at` (else the first empty place): it is under way from now but counts
+ * nothing until its paper is read (`readQuest`). False (nothing changes) when it is not in the pool or the board is full. The page pins
+ * only as the board is opened (`openBoard` in `questBoard.ts`).
+ */
+export function takeQuest(m: Meta, id: string, date: number, at?: number): boolean {
   if (cannotTake(m, id)) return false;
   const s = m.quests!;
+  const b = boardOf(s);
+  const place = at !== undefined && b[at] === null ? at : b.indexOf(null);
+  if (place < 0) return false;
   s.offers = s.offers.filter((o) => o.id !== id);
-  s.active.push({ id, progress: 0, took: date, v: 1 });
+  s.active.push({ id, progress: 0, took: date, v: 1, unread: true });
+  b[place] = id;
   if (s.failed) delete s.failed[id];
   return true;
 }
 
-/**
- * Drop a quest taken (the owner's ask): it leaves the log and its progress is lost. A unique quest goes back to being offerable (a
- * later day's draw may offer it again); a repeatable waits its cooldown from `date`, as after a hand-in. False when it is not taken.
- */
-export function dropQuest(m: Meta, id: string, date: number): boolean {
-  const s = m.quests;
-  if (!s?.active.some((a) => a.id === id)) return false;
-  s.active = s.active.filter((a) => a.id !== id);
-  if (s.tracked === id) delete s.tracked;
-  if (questById(id)?.repeat) (s.last ??= {})[id] = date;
+/** QUEST-BOARD: read a paper on the board (opened once): from now its goals count, and a quest with days to do it in runs them from
+ *  `date`. False when it is not up, or was read already. */
+export function readQuest(m: Meta, id: string, date: number): boolean {
+  const a = m.quests?.active.find((x) => x.id === id);
+  if (!a || !a.unread) return false;
+  delete a.unread;
+  a.took = date;
+  resetCounts(a);
   return true;
 }
 
@@ -418,7 +440,7 @@ export const isDone = (a: QuestActive): boolean => {
 };
 
 /** The quests whose goal is met, waiting to be handed in. */
-export const readyQuests = (m: Meta): string[] => (m.quests?.active ?? []).filter(isDone).map((a) => a.id);
+export const readyQuests = (m: Meta): string[] => (m.quests?.active ?? []).filter((a) => !a.unread && isDone(a)).map((a) => a.id);
 
 /** How many times a quest has been handed in (a unique: 0 or 1). */
 export const timesDone = (m: Meta, id: string): number => m.quests?.times?.[id] ?? (m.quests?.done.includes(id) ? 1 : 0);
@@ -430,9 +452,9 @@ export function trackQuest(m: Meta, id: string | undefined): void {
   else s.tracked = id;
 }
 
-/** The quest the chip shows: the pinned one, else the newest taken (none when the log is empty). */
+/** The quest the chip shows: the pinned one, else the newest read (none when no paper has been read: an unread one counts nothing). */
 export function trackedQuest(m: Meta): QuestActive | undefined {
-  const act = m.quests?.active ?? [];
+  const act = (m.quests?.active ?? []).filter((a) => !a.unread);
   return act.find((a) => a.id === m.quests?.tracked) ?? act[act.length - 1];
 }
 
@@ -470,12 +492,16 @@ export function payReward(m: Meta, r: Reward, id: string, times = 0, stones = tr
   }
 }
 
-/** Hand in a done quest: its reward is paid and it moves to the done list (a repeatable's count goes up, and its cooldown starts on `date`). False (nothing changes) when it is not taken or not done. */
+/** Hand in (claim) a done quest: its reward is paid, its paper torn from the board and it moves to the done list (a repeatable's count
+ *  goes up, and its cooldown starts on `date`). False (nothing changes) when it is not up, not read or not done. */
 export function handIn(m: Meta, id: string, date?: number): boolean {
   const s = m.quests;
   const a = s?.active.find((x) => x.id === id);
   const q = questById(id);
-  if (!s || !a || !q || !isDone(a)) return false;
+  if (!s || !a || !q || a.unread || !isDone(a)) return false;
+  // (QUEST-BOARD: its paper is torn down; its place stays empty until the board is opened again)
+  const b = boardOf(s);
+  if (b.includes(id)) b[b.indexOf(id)] = null;
   s.active = s.active.filter((x) => x !== a);
   const times = timesDone(m, id);
   s.done = s.done.filter((x) => x !== id);
@@ -490,8 +516,13 @@ export function handIn(m: Meta, id: string, date?: number): boolean {
   return true;
 }
 
-/** Whether anything waits at the tavern: an offer on the board, or a quest to hand in (the Heroes tab's gold "!"). */
-export const questsWaiting = (m: Meta): boolean => !!m.quests && (m.quests.offers.length > 0 || readyQuests(m).length > 0);
+/** Whether anything waits on the quest board (the Battle tab's gold "!"): a paper not yet read, one stamped Complete to claim, or an empty
+ *  place a quest in the pool would fill as the board is opened. */
+export function questsWaiting(m: Meta): boolean {
+  const s = m.quests;
+  if (!s) return false;
+  return s.active.some((a) => a.unread) || readyQuests(m).length > 0 || (s.offers.length > 0 && s.active.length < BOARD_SLOTS);
+}
 
 /* ------------------------------------------------------------------ counting the goals */
 
@@ -763,7 +794,8 @@ export function noteQuests(m: Meta, f: QuestFight, date: number = m.quests?.day 
   const done: string[] = [];
   for (const a of m.quests?.active ?? []) {
     const q = activeDef(a);
-    if (!q || isDone(a)) continue;
+    // (QUEST-BOARD: a paper not yet read counts nothing)
+    if (!q || a.unread || isDone(a)) continue;
     if (q.oneRun && f.run !== undefined) {
       if (a.runId !== undefined && a.runId !== f.run) resetCounts(a);
       a.runId = f.run;
@@ -792,9 +824,10 @@ export function noteQuests(m: Meta, f: QuestFight, date: number = m.quests?.day 
 }
 
 /**
- * The day's turn of the quests taken (QUESTS-3): a quest with `within` days that has run past them undone fails (it leaves the log; it is
- * back on the board after `FAIL_COOLDOWN` days, with nothing lost but the progress), and a streak whose day was missed starts again.
- * Returns the ids that failed. Called with the day's offers (`refreshOffers`); `date` is passed in, never read from the clock.
+ * The day's turn of the quests under way (QUESTS-3): a quest with `within` days that has run past them undone starts again (QUEST-BOARD:
+ * its paper stays up, as no paper is ever taken down undone; its progress is lost and its days run again from `date`), and a streak whose
+ * day was missed starts again. Returns the ids that started again. Called with the pool (`refreshOffers`); `date` is passed in, never read
+ * from the clock. A paper not yet read has nothing to lose and is left alone.
  */
 export function tickQuests(m: Meta, date: number): string[] {
   const s = m.quests;
@@ -802,11 +835,10 @@ export function tickQuests(m: Meta, date: number): string[] {
   const failed: string[] = [];
   for (const a of [...s.active]) {
     const q = activeDef(a);
-    if (!q || isDone(a)) continue;
+    if (!q || a.unread || isDone(a)) continue;
     if (q.within && dayNumber(date) - dayNumber(a.took) > q.within) {
-      s.active = s.active.filter((x) => x !== a);
-      if (s.tracked === a.id) delete s.tracked;
-      (s.failed ??= {})[a.id] = date;
+      resetCounts(a);
+      a.took = date;
       failed.push(a.id);
     } else if (q.streak && a.streakDay && dayNumber(date) - dayNumber(a.streakDay) > 1) {
       a.progress = 0;
@@ -848,10 +880,18 @@ export function readQuests(raw: unknown): QuestState | undefined {
   const r = raw as Partial<QuestState>;
   const s = blankQuests();
   const seen = new Set<string>();
+  // (QUEST-BOARD: a save from before the board has no `board`: its quests taken stay up, at most six, and count as read, so no progress
+  // is lost; any more go back to the head of the pool, ahead of its offers, which become the pool)
+  const old = !Array.isArray(r.board);
+  const back: QuestOffer[] = [];
   for (const a of Array.isArray(r.active) ? r.active : []) {
     const q = a && typeof a.id === 'string' ? questById(a.id) : undefined;
-    if (!q || seen.has(q.id) || s.active.filter((x) => isCampaign(questById(x.id)!) === isCampaign(q)).length >= (isCampaign(q) ? CAMPAIGN_MAX : ACTIVE_MAX)) continue;
+    if (!q || seen.has(q.id)) continue;
     seen.add(q.id);
+    if (s.active.length >= BOARD_SLOTS) {
+      back.push({ id: q.id, giver: q.giver, day: isDate(a.took) ? a.took : isDate(r.day) ? r.day : 0 });
+      continue;
+    }
     // (QUESTS-3: a quest taken before its retune has no `v`, and is read as the old goal; one taken since is read as the present)
     const taken = a.v === 1 ? 1 : undefined;
     const d = defFor(q, { v: taken });
@@ -864,8 +904,10 @@ export function readQuests(raw: unknown): QuestState | undefined {
     }
     if (d.oneRun && typeof a.runId === 'number' && Number.isFinite(a.runId)) got.runId = a.runId;
     if (d.streak && isDate(a.streakDay)) got.streakDay = a.streakDay;
+    if (!old && a.unread === true) got.unread = true;
     s.active.push(got);
   }
+  s.offers.push(...back);
   s.done = [...new Set((Array.isArray(r.done) ? r.done : []).filter((id): id is string => typeof id === 'string' && !!questById(id) && (!seen.has(id) || !!questById(id)?.repeat)))];
   for (const o of Array.isArray(r.offers) ? r.offers : []) {
     const q = o && typeof o.id === 'string' ? questById(o.id) : undefined;
@@ -873,6 +915,9 @@ export function readQuests(raw: unknown): QuestState | undefined {
     seen.add(q.id);
     s.offers.push({ id: q.id, giver: q.giver, day: o.day });
   }
+  // (QUEST-BOARD: the board's places, each a quest up or empty; a save from before lays its quests out in order)
+  if (!old) s.board = (r.board as unknown[]).slice(0, BOARD_SLOTS).map((id) => (typeof id === 'string' && s.active.some((a) => a.id === id) ? id : null));
+  boardOf(s);
   if (typeof r.tracked === 'string' && s.active.some((a) => a.id === r.tracked)) s.tracked = r.tracked;
   if (isDate(r.day)) s.day = r.day;
   const times = readCounts(r.times, (v) => Number.isInteger(v) && v > 0 && v < 1e6);

@@ -18,8 +18,8 @@ BASE_RES = 1.0
 
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT):
-    # (the legend's flame is packed by tools/blender-fx/ranks/pack.py: kept)
-    if f.endswith('.webp') and not f.startswith('legend-'):
+    # (the legend's flame is packed by tools/blender-fx/ranks/pack.py, the quest notes by tools/hero-field/pack.py: kept)
+    if f.endswith('.webp') and not f.startswith('legend-') and not f.startswith('quest-'):
         os.remove(os.path.join(OUT, f))
 
 
