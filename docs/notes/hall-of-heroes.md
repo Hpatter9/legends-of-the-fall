@@ -41,6 +41,9 @@ each fight (`restedXp`, the page's XP), and its bench card wears a small "Rested
 - **The Hall** (`hallView.ts`, rows in `hallRules.ts`): a standard ornate page, "‹ Back". Its head says "Your Hall: +3.5% HP, +1.7% ATK, …";
   then what each stat holds against its cap and who lends it, your titles, the trait sets (nearest to done first, a Claim on one done), and
   every hero, owned first, with its rank pips and what it lends ("+0.6% HP", "Rank up to lend HP", "Not yet joined").
+- **Since HERO-FIELD 2** the Hall is a building of the castle, standing beside the keep in every castle (never built), and a tap on it
+  opens this page. The two doors below are gone with the tavern's list and the roster, and the tutorial is told on the Castle tab
+  ([hero-field-2.md](hero-field-2.md)).
 - **Its doors:** the tavern's "Your strongest heroes" (the Heroes tab) and the roster ("All heroes") each have a "Hall of Heroes" button with
   the running total.
 - **The tutorial** (`hall`): on the Heroes tab the first time the Hall lends anything (a hero owned at rank 1), pointing at the door; `newer`.

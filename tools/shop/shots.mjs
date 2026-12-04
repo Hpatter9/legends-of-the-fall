@@ -68,8 +68,7 @@ for (const [w, h] of SIZES) {
   }
   // (the knight's sheet, on its Skills tab: the Skill book panel)
   await click(page, '.hmTab', 'Heroes');
-  await click(page, 'button', 'All heroes');
-  await click(page, '.hcard', 'Kwame');
+  await page.evaluate(() => window.__game.home.openSheet('knight'));
   await click(page, '.heroTabs button, [role=tab]', 'Skills');
   await show(page, '.kbPanel');
   await page.screenshot({ path: out('skill-book') });

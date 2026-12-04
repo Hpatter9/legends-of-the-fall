@@ -1,7 +1,7 @@
 // Heritage looks and hero names: screenshots and checks (docs/notes/heritage-looks.md). After `npm run web`:
-//   node tools/heritage/shots.mjs      the home overlook's party, the company roster, a dossier, a fight with five re-toned heroes and its hero bar, at
-//                                      393x852 (and the roster and fight at 360x780 and 412x915); docs/samples/heritage-*.png
-// Fails on a page error, or a hero bar or roster name that does not fit its tile.
+//   node tools/heritage/shots.mjs      the home overlook's party, a dossier, a fight with five re-toned heroes and its hero bar, at
+//                                      393x852 (and the fight at 360x780 and 412x915); docs/samples/heritage-*.png
+// Fails on a page error, or a hero bar name that does not fit its tile.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -47,25 +47,16 @@ async function open(w, h) {
 
 for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   const tag = w === 393 ? '' : `-${w}`;
-  // --- the company roster: each card's own name, its class under it
-  {
+  // --- the home overlook's party, and a dossier
+  if (w === 393) {
     const { ctx, page } = await open(w, h);
     // (the home page first: the party stands on the overlook in its battle sprites)
     await page.evaluate(() => { const g = window.__game; g.home.open(); g.home.show('battle'); });
     await page.waitForTimeout(1500);
-    if (w === 393) await page.screenshot({ path: 'docs/samples/heritage-home.png' });
-    await page.evaluate(() => window.__game.home.show('heroes'));
-    await page.waitForTimeout(2000);
-    await page.locator('.heroRoster .heroAnimeArt').evaluateAll((images) => Promise.all(images.map((i) => i.decode().catch(() => {}))));
-    const cards = await page.evaluate(() => [...document.querySelectorAll('.hcard .heroCardName')].map((b) => ({ text: b.textContent, over: b.scrollWidth > b.clientWidth + 1 || [...b.children].some((c) => c.scrollWidth > c.clientWidth + 1) })));
-    check(`roster names fit (${w})`, cards.length === 45 && cards.every((c) => !c.over), JSON.stringify(cards.filter((c) => c.over)));
-    check(`roster shows the names (${w})`, cards[0]?.text === 'KwameKnight', cards[0]?.text);
-    await page.screenshot({ path: `docs/samples/heritage-roster${tag}.png` });
-    if (w === 393) {
-      await page.locator('.hcard[data-kind="knight"]').click();
-      await page.waitForTimeout(700);
-      await page.screenshot({ path: 'docs/samples/heritage-dossier.png' });
-    }
+    await page.screenshot({ path: 'docs/samples/heritage-home.png' });
+    await page.evaluate(() => window.__game.home.openSheet('knight'));
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: 'docs/samples/heritage-dossier.png' });
     await ctx.close();
   }
   // --- a fight with five re-toned heroes: the board and the hero bar

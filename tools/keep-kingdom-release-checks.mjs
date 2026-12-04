@@ -84,8 +84,8 @@ try {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__game, null, { timeout: 90000 });
     assert.deepEqual(await page.evaluate(() => window.__game.meta.unlocked), saved.unlocked, 'Offline reload preserves the roster');
-    await page.evaluate(() => { window.__game.home.open(); window.__game.home.show('heroes'); });
-    assert.ok(await page.locator('.heroRoster .hcard:visible').count() > 0);
+    await page.evaluate(() => { const g = window.__game; g.home.open(); g.home.show('heroes'); g.home.openSheet(g.meta.unlocked[0]); });
+    assert.ok(await page.locator('.heroDetail:visible').count() > 0, 'A hero sheet opens offline');
     assert.equal(errors.length, 0, errors.join('\n'));
     results.push({ width, height, boards: ['8x11', '10x13'], combat: true, offlineReload: true, areaFit: width === 393 ? areas : ['forest'], errors });
     console.log(`PASS release ${width}x${height}, combat and offline reload`);

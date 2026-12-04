@@ -48,11 +48,10 @@ const scrollTo = (page, words) => page.evaluate((wd) => {
 for (const [w, h] of sizes) {
   if (want('hall')) {
     const { ctx, page } = await open(w, h, S.meta());
-    await tab(page, 'heroes');
+    // (HERO-FIELD 2: the Hall is a building beside the keep; its page is opened as a tap on it opens it)
+    await tab(page, 'castle');
     await page.waitForTimeout(1200);
-    await page.evaluate(() => document.querySelector('.hallDoor')?.scrollIntoView({ block: 'center' }));
-    await shoot(page, `${OUT}/tavern-door-${w}.png`);
-    await page.click('.hallDoor');
+    await page.evaluate(() => window.__game.home.openHall());
     await page.waitForTimeout(900);
     await shoot(page, `${OUT}/hall-${w}.png`);
     await scrollTo(page, 'Trait sets');

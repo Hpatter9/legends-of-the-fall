@@ -1807,7 +1807,7 @@ body #spellbook h2 {
 /* UI-CONSISTENCY batch 2: the full pages that closed with a cross say "‹ Back" (the UX rule: pages Back, cards Close), with the page
    heading in brass over a filigree rule; the filter chips and the trait chips as the sheet's rows and gilded choice; the Stall's rows;
    the Calamity campfire's choices. */
-.qlShut, .ecnShut, .ulClose, .twCloseBtn {
+.qlShut, .ecnShut, .twCloseBtn {
   width: auto;
   min-width: 64px;
   min-height: 44px;
@@ -1822,8 +1822,8 @@ body #spellbook h2 {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.6), 0 2px 5px rgba(0, 0, 0, 0.45);
 }
 .twCloseBtn:hover, .twCloseBtn:focus-visible { transform: none; background: linear-gradient(180deg, #43473a 0%, #272a21 100%); }
-.qlHead, .ecnGHead, .ulHead { position: relative; padding-bottom: 10px; margin-bottom: 4px; }
-.qlHead::after, .ecnGHead::after, .ulHead::after {
+.qlHead, .ecnGHead { position: relative; padding-bottom: 10px; margin-bottom: 4px; }
+.qlHead::after, .ecnGHead::after {
   content: '';
   position: absolute;
   left: 0;
@@ -1832,15 +1832,12 @@ body #spellbook h2 {
   height: 1px;
   background: linear-gradient(90deg, var(--ornate-brass-mid), rgba(156, 132, 84, 0.15));
 }
-.qlHead h3, .ecnGHead h3, .ulHead h3 {
+.qlHead h3, .ecnGHead h3 {
   font: 400 22px var(--display);
   color: var(--ornate-brass);
   letter-spacing: 0.04em;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(219, 193, 139, 0.2);
 }
-.ulHead { flex-wrap: wrap; }
-.ulHead .ulClose { margin-left: auto; }
-.ulCount { color: #b8af9a; font-size: 12px; }
 
 /* filter chips (Quests' sort and length, the Stall's Sell filter): rows of the sheet, the chosen one gilded, 44 px tall */
 .qlChip, .hsPill {

@@ -1,13 +1,8 @@
 // The hero detail sheet (opened from a tap on a hero in the tavern): portrait, rank stars, level, XP bar, role, stats and
 // skills. Reads the meta only.
 
-import { facedNow, strongTag } from './armyMatchView';
-import { openHall } from './hallView';
-import { hallBonus, hallLine } from './sim/hall';
 import { glyphWord } from './paintedButton';
 import { releaseIcon, RELEASE_ICON } from './ornateMenu';
-import { filterCount, rosterRows, viewActive, viewRows, type RosterRow, type RosterView } from './heroFilterRules';
-import { rosterTools } from './heroFilterView';
 import { ALL_HEROES, UNITS } from './sim/units';
 import { keyOf, KITS, type Skill } from './sim/abilities';
 import { levelLine as skillLevelLine, levelShare, useOf } from './sim/skillLevels';
@@ -18,7 +13,7 @@ import { readyToRise } from './sim/rankUp';
 import { openRankUp, type Taken } from './rankUpView';
 // (TAVERN-RANKUP: the gold chevron on a hero with an upgrade ready, and the sheet's hop to the next such hero)
 import { upMark } from './rankUpList';
-import { markReady, nextUpgradeKind, talentPointsReady } from './sim/upgradesReady';
+import { markReady, nextUpgradeKind } from './sim/upgradesReady';
 import { AWAKEN_SHARDS, awakenedOf, awakenPlan } from './sim/awaken';
 import { drawAwaken, gems, playAwakenShow } from './awakenView';
 import { CLASS_NAMES, CLASS_OF } from './sim/starter';
@@ -33,11 +28,10 @@ import { TREES } from './sim/talents';
 import { blowsPerSecond, heroFigures, jumpText, kindPower, powerText, rateText, tilesPerSecond } from './sim/power';
 import { heroStats } from './sim/talents';
 import { heroArtwork, openHeroArtwork } from './heroArtwork';
-import { heroClassLabel, heroName, heroTitle } from './sim/heroNames';
+import { heroName, heroTitle } from './sim/heroNames';
 import { titleLine } from './heroTitleView';
-import { CONTENT_HEROES, lockInfo } from './sim/contentHeroes';
-import { haveOf, toCollect } from './sim/unlock';
-import { isSecret, secretsOf, SECRET_NAME } from './sim/secretHeroes';
+import { lockInfo } from './sim/contentHeroes';
+import { isSecret, SECRET_NAME } from './sim/secretHeroes';
 import { secretFigure } from './secretView';
 import swordIcon from './art/talent/sword.png';
 import shieldIcon from './art/talent/shield.png';
@@ -47,8 +41,6 @@ import haloIcon from './art/talent/halo.png';
 import crystalIcon from './art/talent/crystal.png';
 import { warmIcon } from './menuArt';
 import { tomeControl } from './tomeView';
-import { TOME_SIZES, tomesOf, tomeTotal } from './sim/tomes';
-import { TOME_ICON } from './tomeArt';
 import { BOND_NAMES, SETTLE_WINS, partnersOf } from './sim/bonds';
 import { LEGACY, PERKS, apprenticeCount, apprenticeXp, callingOf, perkFor, perkLine, retire, retired, whyNotRetire } from './sim/legacy';
 import { saveMeta } from './sim/meta';
@@ -517,172 +509,4 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
   done.addEventListener('click', close);
   box.append(done);
   return () => closeArtwork?.();
-}
-
-/** The roster page of the Heroes tab: the heroes owned in a grid, then the secret heroes (SECRET-HEROES: earned in play, each a dark figure, "???" and a vague hint), then the ones being collected by shards with their bars. A tap on a hero opens its sheet. */
-export function drawRoster(box: HTMLElement, meta: Meta, pick: (kind: string) => void, close: () => void, lastViewed?: string): void {
-  box.className = 'hsheet heroRoster';
-  box.replaceChildren();
-  const have = ALL_HEROES.filter((k) => meta.unlocked.includes(k));
-  const faced = facedNow(meta);
-  const earned = CONTENT_HEROES.filter((c) => meta.unlocked.includes(c.kind)).length;
-  // (SECRET-HEROES: the heroes earned in play are secrets until they join, counted but not named)
-  const head = el('div');
-  head.className = 'rosterHeading';
-  head.append(el('small', 'rosterEyebrow', 'THE LAST KEEP'), el('h3', '', 'Your company'), el('em', '', `${have.length} of ${ALL_HEROES.length} heroes · ${earned} of ${CONTENT_HEROES.length} earned in play`));
-  // (the XP tomes held, the nearest thing the game has to a bag: they are read to a hero from its page)
-  if (tomeTotal(meta) > 0) {
-    const bag = el('p', 'rosterTomes');
-    bag.append('XP tomes: ');
-    for (const size of TOME_SIZES) {
-      const n = tomesOf(meta, size);
-      if (!n) continue;
-      const img = el('img');
-      img.src = TOME_ICON[size];
-      img.alt = '';
-      const chip = el('span', 'tomeChip');
-      chip.append(img, `${n} ${size}`);
-      bag.append(chip);
-    }
-    bag.append(el('small', '', 'Open a hero to use one.'));
-    head.append(bag);
-  }
-  // (HALL-OF-HEROES: the Hall's door, with what it lends now)
-  const hall = el('button', 'hallDoor');
-  hall.type = 'button';
-  hall.append(el('b', '', 'Hall of Heroes'), el('small', '', hallLine(hallBonus(meta))));
-  hall.addEventListener('click', () => openHall(meta, () => saveMeta(meta), () => drawRoster(box, meta, pick, close, lastViewed)));
-  head.append(hall);
-  box.append(head);
-  const label = el('label', 'rosterSearch');
-  label.append(el('span', '', 'Find a hero'));
-  const search = el('input');
-  search.type = 'search';
-  search.placeholder = 'Name or class…';
-  search.autocomplete = 'off';
-  label.append(search);
-  box.append(label);
-  // (HEROES-FILTER: the painted Sort and Filter buttons, each opening its sheet; what is chosen is kept with the settings, and the
-  // rules are in heroFilterRules.ts)
-  const rows = rosterRows(meta, (kind) => CLASS_NAMES[CLASS_OF[kind]]);
-  const bar = rosterTools({ rows: () => rows, count: (v) => shownOf(v).length, changed: () => render(), clearSearch: () => (search.value = '') });
-  box.append(bar.tools, bar.active);
-  // (the count is in the head's line; this says it to a reader as it changes)
-  const result = el('p', 'rosterResult srOnly');
-  result.setAttribute('role', 'status');
-  box.append(result);
-  // (the roster shows the heroes owned, the secret ones and those whose shards are begun; a hero not begun is only counted, as before)
-  const begun = toCollect(meta).filter((k) => haveOf(meta, k) > 0).sort((a, b) => haveOf(meta, b) - haveOf(meta, a));
-  const secrets = secretsOf(meta);
-  const listed = new Set([...have, ...secrets, ...begun]);
-  const shownOf = (v: RosterView): RosterRow[] => viewRows(rows.filter((r) => listed.has(r.kind)), v, search.value);
-  const card = (kind: string): HTMLElement => {
-    const card = el('button', 'hcard');
-    card.type = 'button';
-    card.dataset.kind = kind;
-    card.dataset.class = CLASS_OF[kind];
-    const cls = CARD_CLASSES[CLASS_OF[kind]];
-    const banner = el('span', 'heroClassBanner');
-    const icon = el('img');
-    icon.decoding = 'sync';
-    icon.src = cls.icon;
-    icon.alt = '';
-    banner.append(icon, el('span', '', cls.name));
-    const scene = el('span', 'heroCardScene');
-    scene.setAttribute('aria-hidden', 'true');
-    const figure = heroArtwork(kind, false, awakenedOf(meta, kind));
-    figure.alt = '';
-    scene.append(el('span', 'heroCardHalo'), figure, el('span', 'heroCardMotes'));
-    const level = progressOf(xpOf(meta, kind)).level;
-    const ribbon = el('span', 'heroLevelRibbon');
-    ribbon.append(levelBadge(level));
-    // (the hero's own name, its class under it)
-    const name = el('b', 'heroCardName');
-    name.append(el('span', '', heroName(kind)), el('small', 'heroCardKind', UNITS[kind].name));
-    // (its hero power, the dossier's one number, so heroes can be set side by side without opening each)
-    const power = el('span', 'heroCardPower');
-    power.append(el('small', '', 'Power'), el('b', '', powerText(kindPower(meta, kind))));
-    card.append(banner, scene, name, iconEl('span', 'stars', starsOf(meta, kind), 'awaken'), power, ribbon);
-    if (kind === lastViewed) {
-      card.classList.add('lastViewed');
-      const seal = iconEl('span', 'heroCardSeal', '✓');
-      seal.setAttribute('aria-hidden', 'true');
-      card.append(seal);
-      card.setAttribute('aria-description', 'Last viewed hero');
-    }
-    // (ARMY-WEAKNESS: a hero strong against the army faced is flagged)
-    const strong = strongTag(faced, kind);
-    if (strong) card.append(strong);
-    if (readyToRise(meta, kind)) card.append(el('small', 'rankTag', 'Rank up'), upMark('upCorner'));
-    // (TALENT-ARROWS: talent points to spend wear the chevron too)
-    else if (talentPointsReady(meta, kind)) card.append(el('small', 'rankTag', 'Talents'), upMark('upCorner'));
-    card.addEventListener('click', () => pick(kind));
-    return card;
-  };
-  const row = (kind: string): HTMLElement => {
-    const lock = lockInfo(meta, kind)!;
-    const r = el('button', 'rosRow');
-    const text = el('span', 'rosText');
-    text.append(el('b', '', lock.named ? heroClassLabel(kind) : '???'), el('span', 'lv', lock.line));
-    if (lock.need) {
-      const bar = el('div', 'xpbar');
-      const fill = el('span');
-      fill.style.width = `${Math.min(1, lock.now / lock.need) * 100}%`;
-      bar.append(fill);
-      text.append(bar, el('span', 'lv', `${lock.now} / ${lock.need}`));
-    }
-    // (SECRET-HEROES: a secret hero shows the dark figure, not its own picture, even darkened)
-    let pic: HTMLElement;
-    if (isSecret(meta, kind)) {
-      pic = secretFigure();
-      r.classList.add('secret');
-    } else {
-      pic = heroArtwork(kind, false, awakenedOf(meta, kind));
-      pic.classList.add('dim');
-    }
-    r.append(pic, text);
-    r.addEventListener('click', () => pick(kind));
-    return r;
-  };
-  // (each hero's card or row is built once and kept: a new sort or filter only puts them back in their new order)
-  const built = new Map<string, HTMLElement>();
-  const piece = (kind: string): HTMLElement => {
-    let e = built.get(kind);
-    if (!e) built.set(kind, (e = meta.unlocked.includes(kind) ? card(kind) : row(kind)));
-    return e;
-  };
-  const grid = el('div', 'rosGrid');
-  // (nothing left: a friendly line and the way back)
-  const empty = el('div', 'rosEmpty');
-  empty.append(el('p', '', 'No hero answers that call. Loosen the search or the filters, or clear them.'), bar.clearButton());
-  const locked = el('div', 'rosLocked');
-  box.append(grid, empty, locked);
-  const rest = toCollect(meta).length - begun.length;
-  const render = (): void => {
-    const view = bar.view();
-    const shown = shownOf(view);
-    const kinds = shown.map((r) => r.kind);
-    grid.replaceChildren(...kinds.filter((k) => meta.unlocked.includes(k)).map(piece));
-    grid.hidden = !grid.childElementCount;
-    locked.replaceChildren();
-    const section = (title: string, list: string[], note = ''): void => {
-      if (!list.length && !note) return;
-      locked.append(el('h3', 'rosHead', title), ...list.map(piece));
-      if (note) locked.append(el('p', 'hint', note));
-    };
-    // (SECRET-HEROES: the secret heroes keep their own order whatever the sort; the shard gatherers keep theirs, most shards first, until a
-    // sort is chosen)
-    section('Secret heroes', secrets.filter((k) => kinds.includes(k)));
-    const plain = !filterCount(view) && !search.value.trim();
-    const sorted = view.sort ? kinds : begun;
-    section('Gathering shards', sorted.filter((k) => begun.includes(k) && kinds.includes(k)), plain && rest ? `${rest} more to find: summoning stones give their shards.` : '');
-    empty.hidden = !!shown.length;
-    bar.update(shown.length, search.value);
-    result.textContent = viewActive(view, search.value) ? `${shown.length} ${shown.length === 1 ? 'hero' : 'heroes'} found` : '';
-  };
-  search.addEventListener('input', render);
-  render();
-  const done = el('button', 'primary', 'Visit tavern');
-  done.addEventListener('click', close);
-  box.append(done);
 }

@@ -1,9 +1,8 @@
 // HERO-RISE photographs (docs/notes/hero-rise.md). After `npm run web`:
 //   node tools/hero-rise/shots.mjs
 // At 393x852, 360x780 and 412x915 (`SIZES=393` for one): Auto merge in a deploy (three pairs merge: plates over the heroes on the board and
-// the cards on the bench); a wave won with heroes on the edge of a level (one about to reach the level that opens its third skill); the
-// tavern's Upgrades list after "Upgrade all" and after "Auto all talents"; a hero page's Rank up. Each picture is taken with the plates'
-// animation stopped at 0.7 s (in, and fully shown). Writes docs/samples/hero-rise-<scene>-<w>.png.
+// the cards on the bench); a wave won with heroes on the edge of a level (one about to reach the level that opens its third skill); a
+// hero page's Rank up. Each picture is taken with the plates' animation stopped at 0.7 s (in, and fully shown). Writes docs/samples/hero-rise-<scene>-<w>.png.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -78,7 +77,7 @@ const plates = (page) => page.evaluate(() => {
   // (a plate over the board crossing the top bar, the spell row or, for one over a hero on the board, the bottom panel)
   const box = (id) => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none' && !e.hidden ? e.getBoundingClientRect() : null; };
   const cross = (r, b) => b && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom;
-  const onBoard = !document.querySelector('.ulCard, .omVeil');
+  const onBoard = !document.querySelector('.omVeil');
   const overHud = onBoard ? ps.filter((p) => cross(p.r, box('top')) || cross(p.r, box('hudSpells'))).length : 0;
   const card = document.getElementById('result');
   const overCard = card && !card.hidden ? ps.length : 0;
@@ -127,30 +126,6 @@ for (const [w, h] of SIZES) {
       console.log(w, 'wave', JSON.stringify(await plates(page)));
       await shot(page, 'wave', w);
     } catch (e) { errors++; console.log('FAILED wave', w, e.message); }
-    await ctx.close();
-  }
-  // (the tavern's Upgrades list: four heroes with a rank ready, and talent points to spend; Upgrade all, then Auto all talents)
-  {
-    const { ctx, page } = await open(w, h, { shards: { knight: 40, cleric: 40, wizard: 40, archer: 40 } });
-    try {
-      await page.evaluate(() => window.__game.home.tavern.upgrades.onUpgrades());
-      await page.waitForSelector('.ulAll');
-      await page.evaluate(() => document.querySelector('.ulAll').click());
-      await page.evaluate(() => document.querySelector('.ulAsk .primary').click());
-      await page.waitForSelector('.rsPlate', { timeout: 20000 });
-      await page.waitForTimeout(300);
-      await freeze(page);
-      console.log(w, 'upgrade all', JSON.stringify(await plates(page)));
-      await shot(page, 'upgrade-all', w);
-      await page.evaluate(() => document.querySelector('.rsLayer')?.replaceChildren());
-      await page.evaluate(() => document.querySelector('.ulAuto').click());
-      await page.evaluate(() => document.querySelector('.ulAsk .primary').click());
-      await page.waitForSelector('.rsPlate', { timeout: 20000 });
-      await page.waitForTimeout(300);
-      await freeze(page);
-      console.log(w, 'auto talents', JSON.stringify(await plates(page)));
-      await shot(page, 'talents', w);
-    } catch (e) { errors++; console.log('FAILED tavern', w, e.message); }
     await ctx.close();
   }
   // (a hero page's Rank up card, taken)

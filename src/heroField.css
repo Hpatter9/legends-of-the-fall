@@ -1,6 +1,5 @@
 /* HERO-FIELD (docs/notes/hero-field.md): the Heroes tab as a spirit plain, every hero standing on it (`heroField.ts`). The canvas fills the
-   page; the title and count float over the sky at the top left, and the Tavern's services stand over the foot of the field as a row of
-   gilded buttons (the standard menu's choice rows, `.omChoice`, made small). */
+   page, and the title and count float over the sky at the top left. (HERO-FIELD 2: the row of buttons over its foot is gone.) */
 .hfRoot { position: absolute; inset: 0; overflow: hidden; background: #120b2a; color: #f4e1b8; touch-action: none; user-select: none; -webkit-user-select: none; }
 .hfBack { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; will-change: transform; }
 .hfCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
@@ -8,17 +7,3 @@
 .hfHead { position: absolute; top: 8px; left: 10px; right: 10px; display: flex; align-items: baseline; gap: 10px; pointer-events: none; text-shadow: 0 1px 3px #000c; }
 .hfHead h2 { margin: 0; font: 400 20px/1.2 var(--display); color: var(--ornate-brass-hi, #f2dc9f); letter-spacing: 0.02em; }
 .hfHead .hfCount { font: 400 12px/1.2 var(--body); color: #d8e2ff; opacity: 0.9; }
-.hfBar { position: absolute; left: 6px; right: 6px; bottom: 6px; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 4px; }
-.hfBar .hfBtn.omChoice { min-height: 50px; padding: 4px 0 3px; align-items: center; justify-content: center; gap: 1px; text-align: center; }
-.hfBar .hfBtn .omIco { width: 24px; height: 24px; margin: 0 0 1px; object-fit: contain; }
-.hfBar .hfBtn b { font: 400 10px/1.15 var(--display); letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.hfBar .hfBtn[hidden] { display: none; }
-.hfBar .hfBtn:focus-visible { outline: 2px solid #ffe4a5; outline-offset: -2px; }
-/* A silhouette's card: how the hero joins, and its shards' bar when begun. */
-.hfLockLine { margin: 0; }
-.hfLockBar { height: 8px; margin-top: 8px; border: 1px solid #6e5a35; border-radius: 4px; background: #1a1a22; overflow: hidden; }
-.hfLockBar i { display: block; height: 100%; background: linear-gradient(90deg, #a67c2e, #f2d27a); }
-@media (prefers-reduced-motion: reduce) { .hfBar .hfBtn { transition: none; } }
-.hfBar .hfBtn { position: relative; }
-.hfBar .hfBtn .hfBadge { position: absolute; top: 2px; right: 3px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px; background: #b8322a; border: 1px solid #ffd9a0; color: #fff3dc; font: 700 10px/14px var(--body); font-style: normal; text-align: center; box-sizing: border-box; }
-.hfBar .hfBtn .hfBadge:empty { display: none; }

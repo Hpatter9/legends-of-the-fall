@@ -65,13 +65,10 @@ test('the traps and the field\'s creatures are painted (the stand-ins step aside
   assert.equal(Object.keys(life).length, 48);
 });
 
-test('the roster wears its own Sort and Filter, the coach its painted hand (the War Council\'s pull tab went with its pack: PARTY-LINE 2)', () => {
+// (HERO-FIELD 2: the roster that wore the painted Sort and Filter is gone from the game; the two icons stay in the kit)
+test('the coach wears its painted hand (the War Council\'s pull tab went with its pack: PARTY-LINE 2)', () => {
   const names: readonly string[] = Object.values(PB_ICONS).flat();
-  for (const n of ['sort', 'filter']) assert.ok(names.includes(n), n);
   for (const n of ['pack-tab', 'pack-tab-ready']) assert.ok(!names.includes(n), n);
-  const view = readFileSync('src/heroFilterView.ts', 'utf8');
-  assert.match(view, /label: 'Sort', icon: 'sort'/);
-  assert.match(view, /label: 'Filter', icon: 'filter'/);
   assert.doesNotMatch(readFileSync('src/ornateMenus.css', 'utf8'), /pack-tab|ptPack/);
   assert.match(readFileSync('src/firstSteps.css', 'utf8'), /url\(ui\/coach-hand\.webp\)/);
   assert.deepEqual(webpSize('src/art/ui/coach-hand.webp'), [96, 96]);

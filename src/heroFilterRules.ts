@@ -1,13 +1,14 @@
-// HEROES-FILTER (docs/notes/heroes-filter.md): the roster's Sort and Filter (the Heroes tab's "All heroes" list). The owner: "Need a filter
-// and sort button for the heroes screen." Pure: no DOM and no Pixi; `menuHeroes.ts` draws what this says, and the choice is kept with the
-// settings (`Settings.roster`, an optional field).
+// HEROES-FILTER (docs/notes/heroes-filter.md): the heroes' sorts and filters, drawn up for the roster's Sort and Filter (the Heroes tab's
+// "All heroes" list). HERO-FIELD 2 (docs/notes/hero-field-2.md): the roster is gone from the game (the owner's call), with its sheets and
+// its saved choice; these rules stay as the War Council's hero list (`party.ts`: its role chips, its search, strongest first). Pure: no DOM
+// and no Pixi.
 //
 // - Sort: the game's own order (the default, as before), or by level, rank (then shards), name, class, newest joined, power, or the heroes
 //   with an upgrade ready first; each either way round.
 // - Filter (several at once: every group chosen must hold, and within classes or traits any one of the chosen): owned or not yet owned, the
 //   class on the hero's card, its job in a party (the War Council's roles), its traits, in the party or not, an upgrade ready, Mythic. The game has no elements and no favourites, so
 //   there are no such filters.
-// - The War Council's Reinforcements grid (`party.ts`) is drawn from the same rules and shares the saved choice.
+// - The War Council's hero list (`party.ts`) is drawn from these rules.
 // - A hero the save may not name yet (a secret hero, "???") is never sorted or filtered by what it is: it keeps its own place and order, a
 //   name search never finds it, and a filter by class, trait, Mythic or upgrade leaves it out, so no filter can tell what it is.
 
@@ -15,7 +16,7 @@ import type { Meta } from './sim/meta';
 import { takenRank } from './sim/meta';
 import { ALL_HEROES, UNITS } from './sim/units';
 import { CLASS_OF, type StarterClass } from './sim/starter';
-import { TRAITS, traitsOf } from './sim/traits';
+import { traitsOf } from './sim/traits';
 import { heroName } from './sim/heroNames';
 import { progressOf, xpOf } from './sim/levels';
 import { kindPower } from './sim/power';
@@ -23,22 +24,10 @@ import { markReady } from './sim/upgradesReady';
 import { isMythic } from './sim/mythicRules';
 import { lockInfo } from './sim/contentHeroes';
 import { haveOf } from './sim/unlock';
-import { ROLE_NAMES, roleOf, type PartyRole } from './sim/suggest';
+import { roleOf, type PartyRole } from './sim/suggest';
 
 export const ROSTER_SORTS = ['default', 'level', 'rank', 'name', 'class', 'newest', 'power', 'ready'] as const;
 export type RosterSort = (typeof ROSTER_SORTS)[number];
-
-/** Each sort's name on the sheet and in the list's head ("Sorted by level"), and its two ways round: the first is the one a tap gives. */
-export const SORT_INFO: Readonly<Record<RosterSort, { name: string; word: string; first: string; second: string }>> = {
-  default: { name: 'The keep’s order', word: '', first: '', second: '' },
-  level: { name: 'Level', word: 'level', first: 'Highest first', second: 'Lowest first' },
-  rank: { name: 'Rank', word: 'rank', first: 'Highest first', second: 'Lowest first' },
-  name: { name: 'Name', word: 'name', first: 'A to Z', second: 'Z to A' },
-  class: { name: 'Class', word: 'class', first: 'Guardians first', second: 'Supports first' },
-  newest: { name: 'Newest joined', word: 'newest joined', first: 'Newest first', second: 'Oldest first' },
-  power: { name: 'Power', word: 'power', first: 'Strongest first', second: 'Weakest first' },
-  ready: { name: 'Ready to upgrade', word: 'upgrade ready', first: 'Ready first', second: 'Ready last' },
-};
 
 /** The classes in the order the class sort lists them, with the names the hero cards wear. */
 export const CLASS_ORDER: readonly StarterClass[] = ['front', 'striker', 'shooter', 'caster', 'support'];
@@ -89,42 +78,6 @@ export interface RosterRow {
   mythic: boolean;
   /** Its place in the game's own order: the default sort, and what settles a tie. */
   base: number;
-}
-
-/** A saved choice made safe: unknown sorts, classes and traits are dropped, and so is anything of the wrong shape. */
-export function cleanView(raw: unknown): RosterView {
-  const v = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-  const out: RosterView = {};
-  if (ROSTER_SORTS.includes(v.sort as RosterSort) && v.sort !== 'default') {
-    out.sort = v.sort as RosterSort;
-    if (v.flip === true) out.flip = true;
-  }
-  if (v.own === 'owned' || v.own === 'missing') out.own = v.own;
-  if (v.party === 'in' || v.party === 'out') out.party = v.party;
-  const list = (x: unknown, ok: (s: string) => boolean): string[] => (Array.isArray(x) ? [...new Set(x.filter((s): s is string => typeof s === 'string' && ok(s)))] : []);
-  const classes = list(v.classes, (s) => CLASS_ORDER.includes(s as StarterClass));
-  if (classes.length) out.classes = classes;
-  const roles = list(v.roles, (s) => s in ROLE_NAMES);
-  if (roles.length) out.roles = roles;
-  const traits = list(v.traits, (s) => s in TRAITS);
-  if (traits.length) out.traits = traits;
-  if (v.ready === true) out.ready = true;
-  if (v.mythic === true) out.mythic = true;
-  return out;
-}
-
-/** How many filters are on (each class, role and trait chosen counts as one). */
-export const filterCount = (v: RosterView): number =>
-  (v.own ? 1 : 0) + (v.classes?.length ?? 0) + (v.roles?.length ?? 0) + (v.traits?.length ?? 0) + (v.party ? 1 : 0) + (v.ready ? 1 : 0) + (v.mythic ? 1 : 0);
-
-/** Whether anything is chosen at all (the Clear button shows). */
-export const viewActive = (v: RosterView, search = ''): boolean => (!!v.sort && v.sort !== 'default') || filterCount(v) > 0 || !!search.trim();
-
-/** The list's head: "Sorted by level · 2 filters", or nothing while the list is as it always was. */
-export function viewLine(v: RosterView): string {
-  const sort = v.sort && v.sort !== 'default' ? `Sorted by ${SORT_INFO[v.sort].word}${v.flip ? ` (${SORT_INFO[v.sort].second.toLowerCase()})` : ''}` : '';
-  const n = filterCount(v);
-  return [sort, n ? `${n} ${n === 1 ? 'filter' : 'filters'}` : ''].filter(Boolean).join(' · ');
 }
 
 /** Whether a hero passes the filters and the name search. */
@@ -211,13 +164,3 @@ export function rosterRows(m: Meta, extra: (kind: string) => string = () => ''):
     };
   });
 }
-
-/** The party roles in the order the filter lists them. */
-export const ROLE_ORDER = Object.keys(ROLE_NAMES) as PartyRole[];
-
-/** The traits the filter offers: those some hero the save may name has, in the game's order (so a secret hero's trait is not given away
- *  by being on the list alone). */
-export const traitChoices = (rows: readonly RosterRow[]): string[] => Object.keys(TRAITS).filter((t) => rows.some((r) => r.named && r.traits.includes(t)));
-
-/** Whether the Mythic filter is offered: only once the save may name one. */
-export const mythicKnown = (rows: readonly RosterRow[]): boolean => rows.some((r) => r.named && r.mythic);

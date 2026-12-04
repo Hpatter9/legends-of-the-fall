@@ -1,5 +1,5 @@
 // HEROES-STILL: what moves on the Heroes tab's screens. After `npm run web`: node tools/heroes-still/probe.mjs
-// For each screen (the tavern, the roster, a hero page's four tabs, the Hall of Heroes): every running animation (its CSS name and what it
+// For each screen (the Hero Field, a hero page's four tabs, the Hall of Heroes): every running animation (its CSS name and what it
 // runs on), every canvas and its size, and how many frames the page asks for a second while the screen sits still.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -52,18 +52,13 @@ const look = (name) => page.evaluate(async (name) => {
 const report = async (name) => console.log(JSON.stringify(await look(name), null, 1));
 await page.evaluate(() => window.__game.home.show('heroes'));
 await page.waitForTimeout(1500);
-await report('tavern');
-await page.evaluate(() => window.__game.home.openRoster());
-await page.waitForTimeout(1500);
-await report('roster');
+await report('field');
 for (const tab of ['overview', 'progression', 'equipment', 'skills']) {
-  await page.evaluate((tab) => window.__game.home.openSheet('knight', true, tab), tab);
+  await page.evaluate((tab) => window.__game.home.openSheet('knight', tab), tab);
   await page.waitForTimeout(1500);
   await report(`hero page: ${tab}`);
 }
-await page.evaluate(() => window.__game.home.openRoster());
-await page.waitForTimeout(800);
-await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /Hall/.test(b.textContent) && b.offsetParent)?.click());
+await page.evaluate(() => window.__game.home.openHall());
 await page.waitForTimeout(1500);
 await report('hall');
 await browser.close();

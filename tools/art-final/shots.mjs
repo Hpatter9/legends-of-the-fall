@@ -1,5 +1,5 @@
 // ART-FINAL (docs/notes/art-final.md): the last of the art in the game at 393 x 852, into docs/samples/art-final/: awakened heroes of the
-// twenty in a fight (front at the deploy, then fighting), Natsu's card, roster and a face crop, and the camp with the Weekly Trial's
+// twenty in a fight (front at the deploy, then fighting), Natsu's card and a face crop, and the camp with the Weekly Trial's
 // medallion. Duchess's cosmetics are shot by tools/round4-wire/shots.mjs (OUT=docs/samples/art-final). `npm run web` first.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -46,15 +46,11 @@ const clear = async (page) => {
   await page.waitForTimeout(1500);
   await clear(page);
   await page.screenshot({ path: `${out}/camp-trial.png` });
-  // 2. Natsu: the roster, her card, and her face as the fight's rows crop it
+  // 2. Natsu (the archer): her card, and her face as the fight's rows crop it
   await page.evaluate(() => window.__game.home.show('heroes'));
   await page.waitForTimeout(1200);
   await clear(page);
-  await page.getByRole('button', { name: 'All heroes' }).click({ timeout: 8000 });
-  await page.locator('.hcard').first().waitFor();
-  await page.waitForTimeout(800);
-  await page.screenshot({ path: `${out}/roster.png` });
-  await page.locator('.hcard', { hasText: 'Natsu' }).first().click();
+  await page.evaluate(() => window.__game.home.openSheet('archer'));
   await page.waitForTimeout(900);
   await page.screenshot({ path: `${out}/natsu-card.png` });
   await page.context().close();

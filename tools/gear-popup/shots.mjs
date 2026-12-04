@@ -48,7 +48,7 @@ async function open(w, h, gear) {
   await page.waitForTimeout(1500);
   await page.evaluate(() => document.getElementById('tipSkip')?.click());
   await page.addStyleTag({ content: '#tip, .tip, #tipBox, .duchess, .say, [class*=bubble], [class*=Bubble], #quip { display: none !important; }' });
-  await page.evaluate(() => window.__game.home.openSheet('knight', false, 'equipment'));
+  await page.evaluate(() => window.__game.home.openSheet('knight', 'equipment'));
   await page.waitForSelector('.eqPanel .eqSlot', { timeout: 20000 });
   await page.evaluate(() => document.querySelector('.eqPanel').scrollIntoView({ block: 'start' }));
   await page.waitForTimeout(400);

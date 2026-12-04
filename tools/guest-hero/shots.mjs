@@ -1,7 +1,7 @@
 // GUEST-HERO's browser check (`docs/notes/guest-hero.md`) at the three upright phone sizes: the passing cart with a guest on offer, the
 // guest bought and standing beside the five (the bench's GUEST badge, "5 of 5 placed + guest"), its info card, and its farewell on a lost
-// run's last card; then TALENT-ARROWS: the tavern's chevron over a hero with talent points, the Upgrades list's talent row, and its Spend
-// opening the hero's tree. Writes docs/samples/guest-*.png and docs/samples/talent-arrow-*.png.
+// run's last card. (TALENT-ARROWS' tavern chevron and the Upgrades list's talent row went with the tavern and the list, HERO-FIELD 2.)
+// Writes docs/samples/guest-*.png.
 //   npm run web && node tools/guest-hero/shots.mjs [port]
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -131,30 +131,6 @@ for (const [w, h] of SIZES) {
   if (!(line.includes('guest') && field.heroes === 6 && field.status.includes('5 of 5 placed + guest') && field.badge && !field.recycle && tag.includes('Guest') && bye)) bad++;
   await ctx.close();
 
-  // ---- talent arrows: the knight has talent points only; the samurai a rank waiting
-  ({ ctx, page } = await boot(w, h, { xp: { knight: 30000 }, shards: { samurai: 1 } }));
-  await page.evaluate(() => [...document.querySelectorAll('.hmTab')].find((b) => b.textContent.includes('Heroes')).click());
-  await page.waitForTimeout(3500);
-  await page.evaluate(() => {
-    const t = window.__game.home.tavern;
-    const a = t.actors.get('knight');
-    if (a) t.camX = t.clampX(a.x - t.viewW / t.scale / 2);
-  });
-  await page.waitForTimeout(900);
-  const marked = await page.evaluate(() => [...window.__game.home.tavern.rise]);
-  await shot(page, `talent-arrow-tavern-${size}`);
-  await page.evaluate(() => document.querySelector('.tvUpgrades').click());
-  await page.waitForTimeout(800);
-  const row = await page.evaluate(() => document.querySelector('.ulTalent .ulWhat')?.textContent ?? '');
-  await shot(page, `talent-arrow-list-${size}`);
-  await page.evaluate(() => document.querySelector('.ulTalent .ulGo').click());
-  await page.waitForTimeout(1200);
-  const tree = await page.evaluate(() => !!document.querySelector('.tPanel .tTree, .tPanel svg, .tPanel .tNode, .tPanel button.tTile') || document.querySelector('.tPanel')?.textContent.slice(0, 60));
-  await shot(page, `talent-arrow-tree-${size}`);
-  const hop = await page.evaluate(() => document.querySelector('.heroNextUp')?.textContent ?? '');
-  console.log(size, JSON.stringify({ marked, row, tree, hop }));
-  if (!(marked.includes('knight') && marked.includes('samurai') && /Talent points: \d+ to spend/.test(row))) bad++;
-  await ctx.close();
 }
 await browser.close();
 server.close();

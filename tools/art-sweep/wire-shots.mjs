@@ -67,7 +67,7 @@ async function crop(page, name, sel, pad = 6) {
 }
 
 const { ctx, page } = await boot();
-// the camp: the tab bar, the chest stash, the summoning's stones, the roster's cards, a hero's page, the Armies page
+// the camp: the tab bar, the chest stash, the summoning's stones, a hero's page, the Armies page
 await page.evaluate(() => window.__game.home.open());
 await page.waitForTimeout(1200);
 await dismiss(page);
@@ -76,10 +76,6 @@ await page.locator('.hmTab').nth(0).click();
 await page.waitForTimeout(1500);
 await dismiss(page);
 await crop(page, 'summon-stones', '.hlBar', 4);
-await page.evaluate(() => window.__game.home.openRoster());
-await page.waitForTimeout(1500);
-await dismiss(page);
-await crop(page, 'roster-cards', '.heroCard, .rosterCard, [class*=heroCard]', 4);
 await page.evaluate(() => window.__game.home.openSheet('archer'));
 await page.waitForTimeout(1800);
 await dismiss(page);

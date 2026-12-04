@@ -685,6 +685,10 @@ export function warmPortraits(): void {
   later(step);
 }
 
+/** HERO-FIELD 2: where a sheet's idle figure lies in its frame (the box round every pixel of every idle frame), for a page that cuts the
+ *  idle frames into a strip of its own (null until the sheet is loaded). */
+export const idleBox = (sheet: string): { x: number; y: number; w: number; h: number } | null => idleBounds(sheet);
+
 /** The whole figure (weapons, wings and all, nothing cut off) of a sheet's first idle frame, at the largest whole-number
  * scale that fits `maxW` x `maxH` CSS pixels (at least once over), mirrored with `mirror`. For the boss card. */
 export function wholeFigure(sheet: string, maxW: number, maxH: number, mirror = false): HTMLCanvasElement {

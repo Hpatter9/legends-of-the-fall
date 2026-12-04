@@ -1,4 +1,4 @@
-// HEROES-STILL: the Heroes tab's screens photographed at 393x852 (the tavern, the roster, a hero page's Overview, the Hall of Heroes), to
+// HEROES-STILL: the Heroes tab's screens photographed at 393x852 (the Hero Field, a hero page's Overview, the Hall of Heroes), to
 // see they look as they did, only still. After `npm run web`: node tools/heroes-still/shots.mjs <before|after>
 // Writes docs/samples/heroes-still-<label>-<screen>-393.png.
 import { createRequire } from 'node:module';
@@ -35,14 +35,10 @@ await page.evaluate(() => document.getElementById('tipSkip')?.click());
 const label = process.argv[2] ?? 'after';
 const shot = async (name) => { await page.waitForTimeout(1500); await page.screenshot({ path: `docs/samples/heroes-still-${label}-${name}-393.png` }); console.log('wrote', name); };
 await page.evaluate(() => window.__game.home.show('heroes'));
-await shot('tavern');
-await page.evaluate(() => window.__game.home.openRoster());
-await shot('roster');
-await page.evaluate(() => window.__game.home.openSheet('knight', true, 'overview'));
+await shot('field');
+await page.evaluate(() => window.__game.home.openSheet('knight', 'overview'));
 await shot('hero');
-await page.evaluate(() => window.__game.home.openRoster());
-await page.waitForTimeout(800);
-await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /Hall/.test(b.textContent) && b.offsetParent)?.click());
+await page.evaluate(() => window.__game.home.openHall());
 await shot('hall');
 // (HALL-LIGHT: the Hall scrolled to its heroes, their portraits)
 await page.evaluate(() => document.querySelector('.hallHeroes')?.scrollIntoView({ block: 'start' }));

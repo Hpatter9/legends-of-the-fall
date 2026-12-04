@@ -3,6 +3,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
+import * as esbuild from 'esbuild';
 const require = createRequire(import.meta.url);
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = createRequire('/usr/lib/node_modules/')('playwright'); }
@@ -36,8 +37,10 @@ export function midSave() {
     // (two quests by the Orc Warband (one done, ready to hand in; one new on the board), one by the Undead Legion under way, one by the
     //  keep under way, and offers by the Beast Packs and the keep: notes in each state)
     quests: {
-      active: [{ id: 'cartersWheels', progress: 3, took: day, v: 1 }, { id: 'quietHands', progress: 0, took: day, v: 1 }, { id: 'roundForTheHouse', progress: 2, took: day, v: 1 }],
+      active: [{ id: 'cartersWheels', progress: 3, took: day, v: 1 }, { id: 'quietHands', progress: 0, took: day, v: 1 }, { id: 'roundForTheHouse', progress: 2, took: day, v: 1, unread: true }],
       offers: [{ id: 'wantedChieftain', giver: 'notice', day }, { id: 'twosCompany', giver: 'gwen', day }, { id: 'boneCollector', giver: 'gwen', day }],
+      // (QUEST-BOARD: the board's places, so the unread paper stays unread)
+      board: ['cartersWheels', 'quietHands', 'roundForTheHouse', null, null, null],
       done: [], day,
     },
   };
@@ -81,4 +84,11 @@ export async function closeAll(page) {
     document.querySelectorAll('.qcWrap').forEach((v) => v.remove());
   });
   await page.waitForTimeout(150);
+}
+
+/** Every hero kind in the game, in its own order (read from the game's source, bundled on the fly). */
+export function heroKinds() {
+  const out = 'out/hero-field-kinds.cjs';
+  esbuild.buildSync({ stdin: { contents: "export { ALL_HEROES } from './src/sim/units';", resolveDir: '.', loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', outfile: out, loader: { '.png': 'empty', '.webp': 'empty' }, logLevel: 'silent' });
+  return createRequire(import.meta.url)(`../../${out}`).ALL_HEROES;
 }

@@ -55,9 +55,8 @@ await page.waitForTimeout(2500);
 
 const H_ = {
   camp: () => window.__game.home.show('battle'),
-  tavern: () => window.__game.home.show('heroes') || window.__game.home.closeSheet(),
-  roster: () => window.__game.home.openRoster(),
-  dossier: () => window.__game.home.openSheet(window.__game.meta.unlocked[0], true),
+  field: () => window.__game.home.show('heroes') || window.__game.home.closeSheet(),
+  dossier: () => window.__game.home.openSheet(window.__game.meta.unlocked[0]),
   party: () => window.__game.home.go(window.__game.home.hooks.onParty),
   sanctum: () => window.__game.home.show('recruit'),
   castle: () => window.__game.home.show('castle'),

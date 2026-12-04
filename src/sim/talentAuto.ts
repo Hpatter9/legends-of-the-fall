@@ -179,11 +179,3 @@ export function autoSpend(m: Meta, kind: string): string[] {
   }
   return took;
 }
-
-/** The plan of every hero of `kinds` with something to learn, in that order (the Upgrades list's "Auto all"). */
-export const autoPlanAll = (m: Meta, kinds: readonly string[]): { kind: string; points: number; picks: string[] }[] =>
-  kinds.map((kind) => ({ kind, points: pointsFree(m, kind), picks: autoPlan(m, kind) })).filter((p) => p.picks.length);
-
-/** Learn every plan of `autoPlanAll`; the nodes each hero took. */
-export const autoSpendAll = (m: Meta, kinds: readonly string[]): { kind: string; picks: string[] }[] =>
-  autoPlanAll(m, kinds).map(({ kind }) => ({ kind, picks: autoSpend(m, kind) })).filter((p) => p.picks.length);
