@@ -26,3 +26,19 @@ export const RETIRE_SLICE_MS = 3;
 export const retireNow = (still: boolean): boolean => still;
 /** The section's things drawn into its picture at a time (each a column with what stands on it), in depth order onto what is drawn. */
 export const RETIRE_DRAW_EACH = 12;
+
+/** MARCH-STUTTER 2: the next fight's board is made ahead from the march's rehearsal of it (`BoardView.prebuild`), in the same slice as the
+ *  section walked off and after it: only once that section is drawn into its picture (or there is none). */
+export const prebuildNow = (retireDrawn: boolean): boolean => retireDrawn;
+
+/** A board's content as the board's view draws it (every part of it, and the look and the turn it is drawn with): the deploy takes the
+ *  board made ahead from the rehearsal's copy only when the fight's own has the same key. Any difference at all (a trap, a flood, a tile's
+ *  height or ground, a hazard) and the deploy makes its board as it always did. A board that cannot be written out is never taken. */
+let unkeyed = 0;
+export function boardKey(board: unknown, look: unknown, rot: number): string {
+  try {
+    return JSON.stringify([board, look, rot]);
+  } catch {
+    return `unkeyed:${++unkeyed}`;
+  }
+}

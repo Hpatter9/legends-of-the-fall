@@ -89,6 +89,7 @@ await page.evaluate(() => document.getElementById('tipSkip')?.click());
 await page.mouse.click(4, 4);
 say('loaded');
 
+if (args.includes('--check-board')) await page.evaluate(() => (window.__checkBoard = true));
 // (the recorder: every frame's length, where the hand-over was, and the page's own work in it by name. It only reads and times)
 await page.evaluate(() => {
   const g = window.__game;
@@ -124,6 +125,49 @@ await page.evaluate(() => {
   wrap(g.boardView, 'endRetire', 'the old section\'s picture taken in');
   wrap(g.boardView, 'emptyBin', 'the bin emptied');
   wrap(g.boardView, 'bake', 'a section baked whole');
+  // (MARCH-STUTTER 2: how each deploy's board was come by (taken from what was made ahead, or made), and with `--check-board`, a board
+  // taken checked against the same board made afresh, pixel for pixel, in the moment it is taken (before anything on it has moved))
+  {
+    const bv = g.boardView;
+    const real = bv.build;
+    const CHECK = window.__checkBoard;
+    bv.build = function (b, look = {}, rot = 0, keepOld = false) {
+      const r = real.call(this, b, look, rot, keepOld);
+      if (!keepOld) {
+        (m.builds ??= []).push(bv.lastBuild);
+        if (CHECK && bv.lastBuild === 'taken') {
+          try {
+            const { Container } = window.__pixi ?? {};
+            const C = Container ?? bv.root.constructor;
+            const shot = (tiles) => {
+              const c = new C();
+              c.sortableChildren = true;
+              const back = tiles.map((t) => [t, t.parent]);
+              c.addChild(...tiles);
+              const tex = g.app.renderer.generateTexture({ target: c, resolution: 1 });
+              const px = g.app.renderer.extract.pixels(tex);
+              tex.destroy(true);
+              for (const [t, p] of back) if (p) p.addChild(t);
+              c.destroy();
+              return px;
+            };
+            const a = shot(bv.built.tiles);
+            const fresh = bv.section(b, look, { rot, ou: 0, ov: 0, w: b.w, d: b.d });
+            const bb = shot(fresh.tiles);
+            for (const t of fresh.tiles) t.destroy({ children: true });
+            for (const x of fresh.tex) x.release();
+            let diff = 0;
+            const n = Math.min(a.pixels.length, bb.pixels.length);
+            for (let i = 0; i < n; i++) if (a.pixels[i] !== bb.pixels[i]) diff++;
+            (m.boardChecks ??= []).push(`taken ${a.width}x${a.height}, made afresh ${bb.width}x${bb.height}: ${diff} of ${n} channel values differ`);
+          } catch (err) {
+            (m.boardChecks ??= []).push(`the check faulted: ${err}`);
+          }
+        }
+      }
+      return r;
+    };
+  }
   // (which section a whole bake was, against the road, and whether a retire was going on)
   {
     const bv = g.boardView;
@@ -342,6 +386,12 @@ for (let wave = 1; wave <= WAVES; wave++) {
   console.log(`   arrival to +${AFTER_MS / 1000} s, script a frame: ${st.frames} frames, mean ${st.mean} ms, p95 ${st.p95}, over 16.7 ms ${st.over16}, over 33 ${st.over33}, over 50 ${st.over50}, over 100 ${st.over100}, worst ${st.worst}, past budget ${st.jank} ms (frames ${st.dtMean} ms apart here, worst ${st.dtWorst})`);
   console.log(`   long tasks ${winTasks.length ? winTasks.map((t) => t.ms).join(', ') + ' ms' : 'none'}; long animation frames ${winLoaf.length}:`);
   for (const x of winLoaf.sort((a, b) => b.ms - a.ms).slice(0, 8)) console.log(`     ${String(x.ms).padStart(5)} ms (${whereAt(x.at)}): render ${x.render} ms, of it style and layout ${x.style}; scripts ${x.scripts.map((y) => `${y.what} ${y.ms}${y.forced ? ` (forced layout ${y.forced})` : ''}`).join('; ')}`);
+  {
+    const bs = await page.evaluate(() => { const m = window.__mst; const out = { builds: m.builds ?? [], checks: m.boardChecks ?? [] }; m.builds = []; m.boardChecks = []; return out; });
+    console.log(`   the deploy's board: ${bs.builds.join(', ') || 'none built'}${bs.checks.length ? `; checked: ${bs.checks.join('; ')}` : ''}`);
+    row.builds = bs.builds;
+    row.checks = bs.checks;
+  }
   if (args.includes('--debug')) console.log(`   whole bakes: ${JSON.stringify(await page.evaluate(() => { const b = window.__mst.bakes ?? []; window.__mst.bakes = []; return b; }))}`);
   console.log(`   pictures to the graphics card: ${row.tex.n} (${row.tex.mpx} M px, ${row.tex.ms} ms); heap ${row.heap?.join(' > ')} MB`);
   console.log(`   the page's work in the window (ms, inclusive): ${Object.entries(row.work).slice(0, 14).map(([k, v]) => `${k} ${v}`).join('; ')}`);

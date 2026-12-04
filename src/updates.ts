@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.715.0',
+    date: '2026-12-04',
+    title: 'A quicker start to each deploy',
+    notes: ['The next battle\'s board is built during the march, so the hero-placing screen opens with less of a pause after the party arrives.'],
+  },
+  {
     version: '0.714.0',
     date: '2026-12-04',
     title: 'Steadier fight camera; more runes',
