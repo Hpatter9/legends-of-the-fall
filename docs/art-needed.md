@@ -21,8 +21,9 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Rear views drawn again** (REAR-AUDIT) | 6 sets: Strigoi 8 cels, Strigoi awakened 28, Corsair Surgeon 12, Corsair Surgeon awakened 12, Astrax 20, Orrun's 2-cel strip | [rear-views](notes/rear-views-art-prompts.md) | `art/rear-views` | Heroes seen from behind as they walk up the board: the Strigoi's mixed builds, two rear sheets that face the viewer, Astrax's side-on head and Orrun's off-model rear in-betweens (#784, held back). Until each lands, the hero keeps its current art |
+| 1 | **Blinded, the new ailment** (EIDOLON-RIDERS) | 1 sheet: `blind.png`, 2 rows (a 6-frame halo, an icon) | [eidolon-riders](notes/eidolon-riders-art-prompts.md) | `art/eidolon-riders` | Foes blinded by Aurelan's call: a glare over the eyes and its chip's icon. Until it lands, the silence's ring and the curse's eye stand in, recoloured gold |
 
-Every earlier request has landed (PRs #782 to #799) and is being wired in; the row above is the only open request. The kings' floating discs are made in Blender (the owner's call), not painted.
+Every earlier request has landed (PRs #782 to #799) and is being wired in; the rows above are the open requests. The kings' floating discs are made in Blender (the owner's call), not painted.
 
 ## The prompts (copy these)
 
@@ -108,6 +109,14 @@ This replaces #784. That strip was drawn off-model and is held back. Orrun's rea
 
 ```text
 Repo Hpatter9/legends-of-the-fall, branch art/rear-views. Save to art-source/hero-attack-inbetweens/orrun-rear-alternate.png: one row of two cels, each 180 × 146 transparent RGBA, side by side (360 × 146 in all). These are Orrun the Worldroot stag's alternate attack in-betweens, seen from BEHIND exactly as in the attack2 row of src/art/units/mythic_orrun_back.png. REFERENCES (attach it): src/art/units/mythic_orrun_back.png. Its attack2 row, keys 1 to 4, gives the facing, the build, the scale and the place in the cel to match. The left cel falls between keys 1 and 2; the right cel falls between keys 3 and 4. FACING: the stag's head and antlers face AWAY from the viewer, up the board, the same way as in every key, never turned side-on. SCALE AND BASELINE: his hooves stand on pixel row 141 of the cel (counting the top row as 0) in both cels, exactly as in the keys. He crouches: the left cel is about 82 px tall from the antler tips to the hooves (between the keys' 87 and 78), and the right about 73 to 74 px (between 74 and 73). His body sits where the keys put it, with no shift left or right. Keep the same bark, moss and gold armour as the keys. Painted pixel art matching the production sprites, with crisp edges, one opaque pose per cel. No lettering, guides, shadows or effects. Original work.
+```
+
+### Blinded, the new ailment (`art/eidolon-riders`)
+
+Aurelan's call now blinds the foes it leaves standing, a new ailment with no painted look yet; the silence's ring and the curse's eye stand in, recoloured gold. Its sheet follows the other ailments' sheets (`docs/notes/status-fx-art-brief.md`). References: `src/art/fx/status/atlas.png`, rows 7 and 10 (a halo's size and placing, and the soft painted loop to match).
+
+```text
+Repo Hpatter9/legends-of-the-fall, branch art/eidolon-riders. Save one sprite sheet, art-source/eidolon-riders/blind.png: 1536 x 512 px, a grid of square 256 x 256 cells on a FULLY TRANSPARENT background, two rows. Cinematic hand-painted fantasy game visual effect, the same painted style as a high-end mobile RPG's spell effects: soft painterly brushwork, glowing cores, crisp readable silhouettes, luminous colour, bold shapes that read at a small size. Viewed from a 3/4 isometric angle (camera about 30 degrees above the ground), matching small pixel-art fighters about 40 to 60 px tall on the phone. Each effect centred in its cell with about 8% clear margin. ROW 1 (six cells, a seamless loop, played at about 120 ms a frame): "Blinded", a halo that sits over a fighter's eyes and brow: a dazzling band of gold-white sunlight across where the eyes would be, with two or three short rays flaring out at each side and small bright motes swirling round it, pulsing brighter and softer through the loop so it reads as a glare that will not clear. Keep it open and light, never a solid bar: the fighter's head shows through it. ROW 2 (one cell, the first cell of the row; leave the other five empty): the icon, drawn about 14 px across inside a dark round chip with a gold rim (the game draws the chip): a single bold symbol filling the cell, an open eye with a starburst of white-gold light striking across it, with a dark edge so it reads at that size. Palette: dawn gold #ffe08a, white-gold core #fff6d8, warm amber #d89a2a, soft dark edge. No characters, no ground, no background, no text, no frame borders. Original work.
 ```
 
 ## Done (kept for reference, nothing to paint)
