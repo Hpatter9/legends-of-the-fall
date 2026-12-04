@@ -120,7 +120,12 @@ breathing, its rune ring's stars glowing in turn round the ring, its far stones 
 the board's bundle to `src/art/war-table/quest-*.webp`, pinned on the war table's map (`docs/notes/hero-field.md`). The prompts stay in
 `docs/notes/hero-field-art-prompts.md`.
 
-**Landed on 3 December, being wired in (ART-WIRE-5 and EIDOLON-EPIC 4):** the kings' fuller sheets (PR #782, 60 sheets), the Strigoi's seven rear cels (PR #783), Orrun's rear alternate (PR #784), the four Eidolon redraws with Askel's in-breath and howl (PR #785), and the nine defeated armies' toppled war-table pieces (PR #787).
+**Landed and wired in (ART-WIRE-5, `docs/notes/art-wire-5b.md`):** the kings' fuller sheets (PR #782, 60 sheets: cut by
+`tools/combat-king/cut-art.py`, the 16-frame idles breathing slower and mirrored for the west views, each cast's light leaving the painted
+hand), and the nine defeated armies' toppled war-table pieces (PR #787: packed by `tools/war-table/pack.py`, the topple ending on them).
+**Landed, held back (REAR-AUDIT):** the Strigoi's seven rear cels facing away (PR #783) and Orrun's rear alternate (PR #784) came back
+off-model against the cels they sit with, so neither is wired; the rear views are being audited and redrawn (`docs/notes/rear-views-art-prompts.md`). **Landed, being wired in (EIDOLON-EPIC 4):** the four Eidolon redraws with Askel's
+in-breath and howl (PR #785).
 
 **The six Eidolons' painted motions (EIDOLON-EPIC), landed (PR #775) and wired in:** the 30 strips, packed by `tools/eidolon-epic/pack_strips.py` to `src/art/eidolons/fx/motion-<id>-<beat>.webp` (6.2 MB) and played by `src/eidolonEpic.ts` from the beats in `src/eidolonEpicRules.ts` `MOTIONS` (`docs/notes/eidolon-epic.md`).
 

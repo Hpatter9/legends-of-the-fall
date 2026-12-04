@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { AREAS } from '../src/sim/board';
 import { REVIVE_MS } from '../src/sim/lives';
 import { FLOORS } from '../src/render/floorRules';
-import { CAST_MS, facingTo, FACINGS, frameAt, IDLE_MS, KING_CELL, KING_SHEETS, kingFacing, kingGround, kingPose, MARGIN, RELEASE_AT, RELEASE_HOLD, REVIVE_HOLD, REVIVE_LEAD, RISE_MS, reviveBeats, sheetFile, SHEET_FRAMES, sheetFrame, standIn, swayAt, type PoseState } from '../src/kingRigRules';
+import { CAST_HAND } from '../src/kingHandData';
+import { CAST_MS, facingTo, FACINGS, frameAt, IDLE_FULL_MS, IDLE_MS, KING_CELL, KING_SHEETS, kingFacing, kingGround, kingPose, MARGIN, RELEASE_AT, RELEASE_HOLD, REVIVE_HOLD, REVIVE_LEAD, RISE_MS, reviveBeats, sheetFile, SHEET_FRAMES, sheetFrame, standIn, swayAt, type PoseState } from '../src/kingRigRules';
 import { kingShown } from '../src/kingFieldRules';
 
 // COMBAT-KING: the king on the field as a rig: facing the foes, its poses, the revive's beats on the sim's own clock, the sheets it takes.
@@ -137,11 +138,39 @@ test('LIVELY: a fuller idle is drawn for one view and mirrored for its twin; the
   assert.deepEqual([nw.sheet, nw.flip, sw.sheet, sw.flip], ['idle-ne', true, 'idle-se', true], 'fuller: the twin view mirrored');
   assert.equal(sheetFrame('cast', 'nw', 0, false, fuller).flip, true);
   assert.equal(sheetFrame('cast', 'ne', 0, false, fuller).flip, false);
-  assert.ok(Math.max(...Array.from({ length: 50 }, (_, i) => sheetFrame('idle', 'ne', i * 46, false, fuller).frame)) >= 12, 'a fuller idle plays all its frames');
+  assert.ok(Math.max(...Array.from({ length: 50 }, (_, i) => sheetFrame('idle', 'ne', (i * IDLE_FULL_MS) / 50, false, fuller).frame)) >= 12, 'a fuller idle plays all its frames (over its own, slower breath: ART-WIRE-5)');
 });
 
 test('LIVELY: the body sways a little on its disc, on a period of its own; reduced motion holds it still', () => {
   const sw = Array.from({ length: 40 }, (_, i) => swayAt(i * 100, false).skew);
   assert.ok(Math.max(...sw) > 0.01 && Math.max(...sw.map(Math.abs)) < 0.03);
   assert.deepEqual(swayAt(1234, true), { skew: 0, dx: 0 });
+});
+
+test('ART-WIRE-5: a sixteen-frame idle breathes slower, every frame playing, none flickering; a west view with no sheet mirrors its twin', () => {
+  const lengths = new Map<number, number>();
+  for (let ms = 0; ms < IDLE_FULL_MS; ms += 5) {
+    const f = frameAt('idle-ne', 16, ms);
+    lengths.set(f, (lengths.get(f) ?? 0) + 5);
+  }
+  assert.equal(lengths.size, 16, 'every frame plays');
+  assert.ok(Math.min(...lengths.values()) >= 120, `no frame shorter than 120 ms (${Math.min(...lengths.values())})`);
+  assert.equal(frameAt('idle-ne', 16, IDLE_FULL_MS), 0, 'one breath, then round again');
+  // (the eight-frame idles keep their breath)
+  assert.equal(frameAt('idle-ne', 8, IDLE_MS), 0);
+  // (the west idle not cut: drawn from the east twin, mirrored, as soon as it is known to be missing)
+  const noWest = (sheet: string) => (sheet === 'idle-nw' || sheet === 'idle-sw' ? 0 : undefined);
+  assert.deepEqual(sheetFrame('idle', 'nw', 0, false, noWest), { sheet: 'idle-ne', frame: 0, flip: true });
+  assert.deepEqual(sheetFrame('idle', 'sw', 0, false, noWest), { sheet: 'idle-se', frame: 0, flip: true });
+  // (the cast of twelve frames releases on its sixth, frame 5, where the owner's paintings thrust the hand)
+  assert.equal(frameAt('cast', 12, (RELEASE_AT + RELEASE_HOLD / 2) * CAST_MS), 5);
+});
+
+test('ART-WIRE-5: every ruler\'s casting hand is measured from its painted cast, ahead of it and up at its reach', () => {
+  for (const r of ['ash_empress', 'ember_sovereign', 'frost_witch', 'gilded_necromancer', 'iron_stag', 'moon_oracle', 'rose_duchess', 'starlit_empress', 'storm_corsair', 'sun_viper']) {
+    const h = CAST_HAND[r];
+    assert.ok(h, r);
+    assert.ok(h[0] > 0.1 && h[0] < 0.5, `${r}: ahead of the king (${h[0]})`);
+    assert.ok(h[1] < -0.6 && h[1] > -1, `${r}: up at the reach of its arm (${h[1]})`);
+  }
 });

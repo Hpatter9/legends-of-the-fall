@@ -5,6 +5,7 @@
 // with motion reduced, the flame still. Serves a built game (out/web) and writes
 // <out>/<shot>-<width>.jpg and results.json (the table's frame rate at rest with the legend burning, each width).
 //   node tools/war-table/ranks.mjs [--out docs/samples/war-table-ranks] [--widths 393] [--root out/web]
+//   node tools/war-table/ranks.mjs --fallen               (every army defeated: each one's toppled painting, ART-WIRE-5)
 //   node tools/war-table/ranks.mjs --clip <file.mp4>      (a short film for the owner at 393x852, two device px: the three moments, the
 //   table gliding from one army to the next, then a pull back over the five)
 import { createServer } from 'node:http';
@@ -39,16 +40,19 @@ const record = (stars) => {
   });
   return { best: 20, won: 20, clears: 1, stars: {}, met };
 };
-const RANKS = { orcs: 2, undead: 4, beasts: 7, wildwood: 9, labyrinth: 11 };
+// (--fallen, ART-WIRE-5: every army defeated, to see each one's toppled painting)
+const ALL = ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems'];
+const fallenMode = process.argv.includes('--fallen');
+const RANKS = fallenMode ? Object.fromEntries(ALL.map((id) => [id, 11])) : { orcs: 2, undead: 4, beasts: 7, wildwood: 9, labyrinth: 11 };
 const party = ['knight', 'cleric', 'wizard', 'archer', 'samurai'];
 const save = {
   seed: 7, crowns: 9000, stones: 25, unlocked: party, party, starter: { packs: [], pick: 0 }, shards: {}, stars: {},
-  xp: Object.fromEntries(party.map((k) => [k, 29760])), bestStage: 14, daily: {}, bosses: [], armySeen: ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'],
+  xp: Object.fromEntries(party.map((k) => [k, 29760])), bestStage: 14, daily: {}, bosses: [], armySeen: fallenMode ? ALL : ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'],
   armies: Object.fromEntries(Object.entries(RANKS).map(([id, n]) => [id, record(n)])), achievements: [], stash: [],
-  opened: ['castle', 'tower', 'calamity', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'],
+  opened: ['castle', 'tower', 'calamity', ...(fallenMode ? ALL : ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'])],
   castle: { treasury: 3, barracks: 4, armoury: 3, mageTower: 2, stable: 2, library: 3, chapel: 2, smithy: 1 }, chapel: true,
 };
-const NOW = { orcs: 'copper', undead: 'silver', beasts: 'gold', wildwood: 'legend', labyrinth: 'fallen' };
+const NOW = fallenMode ? Object.fromEntries(ALL.map((id) => [id, 'fallen'])) : { orcs: 'copper', undead: 'silver', beasts: 'gold', wildwood: 'legend', labyrinth: 'fallen' };
 // (what the table last showed for the moments: the Undead copper, the Wildwood gold, the Labyrinth in its flame)
 const BEFORE = { ...NOW, undead: 'copper', wildwood: 'gold', labyrinth: 'legend' };
 
@@ -93,7 +97,25 @@ async function openTable(width, { shown, reduced = false, video } = {}) {
 const camp = (table, id) => table("const i = t.camps.findIndex((_, n) => ['orcs','undead','beasts','wildwood','labyrinth','ogres','infernal','yokai','golems'][n] === a); return t.camps[i]", id);
 
 try {
-  if (clip) {
+  if (fallenMode) {
+    // (each defeated army's toppled painting close, and the whole table of them, at each width)
+    for (const width of widths) {
+      const { context, page, errors, table } = await openTable(width, { shown: NOW });
+      await table("t.view('whole')");
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${out}/fallen-all-${width}.jpg`, type: 'jpeg', quality: 84 });
+      for (const id of ALL) {
+        const [x, y] = await camp(table, id);
+        await table('t.view(a)', { x, y: y - 80, s: 1.35 });
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${out}/fallen-${id}-${width}.jpg`, type: 'jpeg', quality: 84 });
+      }
+      results.push({ width, errors, ranks: await table('return t.ranks') });
+      console.log(JSON.stringify(results.at(-1)));
+      await context.close();
+    }
+    writeFileSync(`${out}/fallen-results.json`, JSON.stringify(results, null, 1));
+  } else if (clip) {
     // (the owner's film: the table opening on the Undead's silver rising, then the Wildwood catching its flame, a pan over the four)
     const dir = `${out}/.video`;
     rmSync(dir, { recursive: true, force: true });

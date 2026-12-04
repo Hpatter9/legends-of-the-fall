@@ -10,7 +10,7 @@ is the ruler still standing before the pose; within `CLAMP`), and moved so its f
 one offset for the whole sheet so it does not jitter. A sheet scaled up can carry its glow past the frame's edge, which would cut it off in a
 hard square, so every frame's alpha fades out over its last `EDGE` px. Written as WebP (alpha kept) at `--quality`; prints the bytes it wrote.
 """
-import argparse, glob, os
+import argparse, glob, json, os
 import numpy as np
 from PIL import Image
 
@@ -42,10 +42,41 @@ def measure(fr):
     return ys.max() - ys.min(), (low.min() + low.max()) / 2
 
 
+# (ART-WIRE-5: a west idle whose east twin is a fuller sheet (more frames than `FULLER`, 8) is never drawn: the game mirrors the east one
+#  (`sheetFrame` in src/kingRigRules.ts), so it is not cut, and an old cut of it is taken away, so the app does not carry it)
+FULLER = 9
+def width_of(path):
+    return Image.open(path).width if os.path.exists(path) else 0
+
+
 total = 0
+written = 0
+# (ART-WIRE-5: each ruler's casting hand at the cast's release, where its spell leaves (KING-CASTS): the tip of the painted reach in the
+#  release frame (the arm and its light thrust furthest that way, above the waist), as shares of the frame from its bottom edge's middle)
+HANDS = {}
+
+
+def release_hand(strip, n, cell):
+    r = max(1, -(-n * 42 // 100) - 1)          # the release frame, as `frameAt` in src/kingRigRules.ts plays it
+    a = np.asarray(strip.crop((r * cell, 0, (r + 1) * cell, cell)))[..., 3] > 110
+    feet = FEET_Y * cell / CELL
+    rows = [(int(np.nonzero(a[y])[0].max()), y) for y in range(int(feet - 0.57 * cell)) if a[y].any()]
+    x = max(rows)[0]
+    y = float(np.mean([yy for xx, yy in rows if xx >= x - 4]))
+    return [round((x - 8) / cell - 0.5, 3), round(y / cell - 1, 3)]
+
 for path in sorted(glob.glob(f'{args.src}/*.png')):
     name = os.path.basename(path)[:-4]
     sheet = name.split('-', 1)[1]
+    if sheet in ('idle-nw', 'idle-sw'):
+        twin = path.replace(f'-{sheet}.png', f'-idle-{sheet[5]}e.png')
+        if width_of(twin) // CELL >= FULLER:
+            old = f'{args.out}/{name}.webp'
+            if os.path.exists(old):
+                os.remove(old)
+            print(f'{name:28s} mirrored from its fuller twin: not cut')
+            continue
+    written += 1
     fs = frames(Image.open(path).convert('RGBA'))
     m = [measure(f) for f in fs]
     hs = [x[0] for x in m if x]
@@ -70,8 +101,15 @@ for path in sorted(glob.glob(f'{args.src}/*.png')):
         a[..., 3] *= ramp[None, :] * ramp_y[:, None]
         cell = Image.fromarray(a.astype(np.uint8), 'RGBA')
         strip.paste(cell, (i * out_cell, 0))
+    if sheet == 'cast':
+        HANDS[name.split('-')[0]] = release_hand(strip, len(fs), out_cell)
     dst = f'{args.out}/{name}.webp'
     strip.save(dst, 'WEBP', quality=args.quality, method=6, exact=False)
     total += os.path.getsize(dst)
     print(f'{name:28s} x{k:.2f} feet {feet:5.1f} -> {os.path.getsize(dst) // 1024} KB')
-print(f'{len(glob.glob(args.src + "/*.png"))} sheets, {total / 1024 / 1024:.2f} MB')
+print(f'{written} sheets, {total / 1024 / 1024:.2f} MB')
+with open('src/kingHandData.ts', 'w') as f:
+    f.write('// ART-WIRE-5: each ruler\'s casting hand at the cast\'s release, measured from its painted cast sheet by tools/combat-king/cut-art.py\n')
+    f.write('// (written by it; do not edit by hand): [across, down] as shares of the king\'s frame from the middle of its bottom edge, where the field\n')
+    f.write('// anchors it (facing east; mirrored to face west). KING-CASTS\' spell leaves from here (`render/kingField.ts`).\n')
+    f.write(f'export const CAST_HAND: Readonly<Record<string, readonly [number, number]>> = {json.dumps(HANDS)};\n')
