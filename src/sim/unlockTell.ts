@@ -15,7 +15,7 @@ export type UnlockKind =
   | 'calamity' // the Calamity, opened by the stars
   | 'ascension' // the next Ascension level, opened by clearing the Calamity at the highest level open
   | 'building' // a castle building raised for the first time
-  | 'spellbook' // the Chapel consecrated: the Spells tab
+  | 'spellbook' // the Chapel consecrated (its rooms; the King page has been open from the start since KING-FIRST 4)
   | 'awaken' // a hero's first awakening
   | 'fullAwaken' // a hero's second (last) awakening
   | 'eidolon' // an Eidolon bound at the end of its chain
