@@ -23,12 +23,13 @@ SOURCE = ROOT / 'art-source/vampire-rear-wings'
 UNITS = json.loads((ART / 'units/sheets.json').read_text())
 SHEETS = {'nightstalker': 'hero_res_nightstalker_back', 'blood-gargoyle': 'hero_res_blood_gargoyle_back'}
 # (cels drawn again: `action-n` by the source's numbering, read from the folder named; until every one is there the sheet is not laid)
-REDRAWN = {'nightstalker': ('nightstalker-away', {'idle-1', 'idle-2', 'idle-3', 'idle-4', 'walk-1', 'walk-2', 'walk-3'})}
+# (REAR-ART: the Strigoi's idle 1 to 4 and walk 1 to 4 drawn again from behind in the cape-wing build (PR #803,
+#  docs/notes/rear-views-art-prompts.md, "Strigoi: the base rear's idle and walk in the cape-wing build"), on #771's baseline and at its
+#  height; they take the places of #771's own, which faced the viewer. #783's seven stay unused: they came back off-model.)
+REDRAWN = {'nightstalker': ('../rear-views/strigoi', {'idle-1', 'idle-2', 'idle-3', 'idle-4', 'walk-1', 'walk-2', 'walk-3', 'walk-4'})}
 KEEP = {}
-# (REAR-AUDIT: sheets held back even with every cel drawn, as their redraws came back off-model (the director's call, 3 December): the
-#  Strigoi's seven cels facing away (PR #783) are smaller and stockier than his walk 5 to 8 and attacks, with no harness straps and one
-#  draped cape-wing in place of the two shoulder lobes; asked for again in docs/notes/rear-views-art-prompts.md)
-HELD = {'nightstalker'}
+# (sheets held back even with every cel drawn; none now: REAR-AUDIT held the Strigoi until PR #803's cels came)
+HELD = set()
 # (the source's cel for each key pose of a row, in order; the attacks' 2nd and 5th are the in-betweens)
 KEYS = {'idle': [1, 2, 3, 4], 'walk': [1, 2, 3, 4, 5, 6, 7, 8], 'attack': [1, 3, 4, 6], 'attack2': [1, 3, 4, 6]}
 

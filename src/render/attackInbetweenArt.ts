@@ -1,39 +1,29 @@
 import awakened_arcBlade from '../art/attack-inbetweens/awakened_arcBlade.png';
 import awakened_arcBlade_attack2 from '../art/attack-inbetweens/awakened_arcBlade_attack2.png';
-import awakened_arcBlade_back from '../art/attack-inbetweens/awakened_arcBlade_back.png';
-import awakened_arcBlade_back_attack2 from '../art/attack-inbetweens/awakened_arcBlade_back_attack2.png';
 import awakened_archer from '../art/attack-inbetweens/awakened_archer.png';
 import awakened_archer_attack2 from '../art/attack-inbetweens/awakened_archer_attack2.png';
 import awakened_archer_back from '../art/attack-inbetweens/awakened_archer_back.png';
 import awakened_archer_back_attack2 from '../art/attack-inbetweens/awakened_archer_back_attack2.png';
 import awakened_barbarian from '../art/attack-inbetweens/awakened_barbarian.png';
 import awakened_barbarian_attack2 from '../art/attack-inbetweens/awakened_barbarian_attack2.png';
-import awakened_barbarian_back from '../art/attack-inbetweens/awakened_barbarian_back.png';
-import awakened_barbarian_back_attack2 from '../art/attack-inbetweens/awakened_barbarian_back_attack2.png';
 import awakened_beastmaster from '../art/attack-inbetweens/awakened_beastmaster.png';
 import awakened_beastmaster_attack2 from '../art/attack-inbetweens/awakened_beastmaster_attack2.png';
 import awakened_beastmaster_back from '../art/attack-inbetweens/awakened_beastmaster_back.png';
 import awakened_beastmaster_back_attack2 from '../art/attack-inbetweens/awakened_beastmaster_back_attack2.png';
 import awakened_buccaneer from '../art/attack-inbetweens/awakened_buccaneer.png';
 import awakened_buccaneer_attack2 from '../art/attack-inbetweens/awakened_buccaneer_attack2.png';
-import awakened_buccaneer_back from '../art/attack-inbetweens/awakened_buccaneer_back.png';
-import awakened_buccaneer_back_attack2 from '../art/attack-inbetweens/awakened_buccaneer_back_attack2.png';
 import awakened_cleric from '../art/attack-inbetweens/awakened_cleric.png';
 import awakened_cleric_attack2 from '../art/attack-inbetweens/awakened_cleric_attack2.png';
 import awakened_cleric_back from '../art/attack-inbetweens/awakened_cleric_back.png';
 import awakened_cleric_back_attack2 from '../art/attack-inbetweens/awakened_cleric_back_attack2.png';
 import awakened_demonSwordsman from '../art/attack-inbetweens/awakened_demonSwordsman.png';
 import awakened_demonSwordsman_attack2 from '../art/attack-inbetweens/awakened_demonSwordsman_attack2.png';
-import awakened_demonSwordsman_back from '../art/attack-inbetweens/awakened_demonSwordsman_back.png';
-import awakened_demonSwordsman_back_attack2 from '../art/attack-inbetweens/awakened_demonSwordsman_back_attack2.png';
 import awakened_dragoon from '../art/attack-inbetweens/awakened_dragoon.png';
 import awakened_dragoon_attack2 from '../art/attack-inbetweens/awakened_dragoon_attack2.png';
 import awakened_dragoon_back from '../art/attack-inbetweens/awakened_dragoon_back.png';
 import awakened_dragoon_back_attack2 from '../art/attack-inbetweens/awakened_dragoon_back_attack2.png';
 import awakened_dreadPirate from '../art/attack-inbetweens/awakened_dreadPirate.png';
 import awakened_dreadPirate_attack2 from '../art/attack-inbetweens/awakened_dreadPirate_attack2.png';
-import awakened_dreadPirate_back from '../art/attack-inbetweens/awakened_dreadPirate_back.png';
-import awakened_dreadPirate_back_attack2 from '../art/attack-inbetweens/awakened_dreadPirate_back_attack2.png';
 import awakened_druid from '../art/attack-inbetweens/awakened_druid.png';
 import awakened_druid_attack2 from '../art/attack-inbetweens/awakened_druid_attack2.png';
 import awakened_druid_back from '../art/attack-inbetweens/awakened_druid_back.png';
@@ -64,28 +54,20 @@ import awakened_kitsune_back from '../art/attack-inbetweens/awakened_kitsune_bac
 import awakened_kitsune_back_attack2 from '../art/attack-inbetweens/awakened_kitsune_back_attack2.png';
 import awakened_knight from '../art/attack-inbetweens/awakened_knight.png';
 import awakened_knight_attack2 from '../art/attack-inbetweens/awakened_knight_attack2.png';
-import awakened_knight_back from '../art/attack-inbetweens/awakened_knight_back.png';
-import awakened_knight_back_attack2 from '../art/attack-inbetweens/awakened_knight_back_attack2.png';
 import awakened_kraken from '../art/attack-inbetweens/awakened_kraken.png';
 import awakened_kraken_attack2 from '../art/attack-inbetweens/awakened_kraken_attack2.png';
 import awakened_kraken_back from '../art/attack-inbetweens/awakened_kraken_back.png';
 import awakened_kraken_back_attack2 from '../art/attack-inbetweens/awakened_kraken_back_attack2.png';
 import awakened_kunoichi from '../art/attack-inbetweens/awakened_kunoichi.png';
 import awakened_kunoichi_attack2 from '../art/attack-inbetweens/awakened_kunoichi_attack2.png';
-import awakened_kunoichi_back from '../art/attack-inbetweens/awakened_kunoichi_back.png';
-import awakened_kunoichi_back_attack2 from '../art/attack-inbetweens/awakened_kunoichi_back_attack2.png';
 import awakened_lancer from '../art/attack-inbetweens/awakened_lancer.png';
 import awakened_lancer_attack2 from '../art/attack-inbetweens/awakened_lancer_attack2.png';
-import awakened_lancer_back from '../art/attack-inbetweens/awakened_lancer_back.png';
-import awakened_lancer_back_attack2 from '../art/attack-inbetweens/awakened_lancer_back_attack2.png';
 import awakened_lightningMage from '../art/attack-inbetweens/awakened_lightningMage.png';
 import awakened_lightningMage_attack2 from '../art/attack-inbetweens/awakened_lightningMage_attack2.png';
 import awakened_lightningMage_back from '../art/attack-inbetweens/awakened_lightningMage_back.png';
 import awakened_lightningMage_back_attack2 from '../art/attack-inbetweens/awakened_lightningMage_back_attack2.png';
 import awakened_mercenary from '../art/attack-inbetweens/awakened_mercenary.png';
 import awakened_mercenary_attack2 from '../art/attack-inbetweens/awakened_mercenary_attack2.png';
-import awakened_mercenary_back from '../art/attack-inbetweens/awakened_mercenary_back.png';
-import awakened_mercenary_back_attack2 from '../art/attack-inbetweens/awakened_mercenary_back_attack2.png';
 import awakened_minotaur from '../art/attack-inbetweens/awakened_minotaur.png';
 import awakened_minotaur_attack2 from '../art/attack-inbetweens/awakened_minotaur_attack2.png';
 import awakened_minotaur_back from '../art/attack-inbetweens/awakened_minotaur_back.png';
@@ -148,8 +130,6 @@ import awakened_siegeBot_back from '../art/attack-inbetweens/awakened_siegeBot_b
 import awakened_siegeBot_back_attack2 from '../art/attack-inbetweens/awakened_siegeBot_back_attack2.png';
 import awakened_timeWitch from '../art/attack-inbetweens/awakened_timeWitch.png';
 import awakened_timeWitch_attack2 from '../art/attack-inbetweens/awakened_timeWitch_attack2.png';
-import awakened_timeWitch_back from '../art/attack-inbetweens/awakened_timeWitch_back.png';
-import awakened_timeWitch_back_attack2 from '../art/attack-inbetweens/awakened_timeWitch_back_attack2.png';
 import awakened_treant from '../art/attack-inbetweens/awakened_treant.png';
 import awakened_treant2 from '../art/attack-inbetweens/awakened_treant2.png';
 import awakened_treant2_attack2 from '../art/attack-inbetweens/awakened_treant2_attack2.png';
@@ -180,8 +160,6 @@ import awakened_werewolfBrute_attack2 from '../art/attack-inbetweens/awakened_we
 import awakened_werewolfBrute_back from '../art/attack-inbetweens/awakened_werewolfBrute_back.png';
 import awakened_werewolfBrute_back_attack2 from '../art/attack-inbetweens/awakened_werewolfBrute_back_attack2.png';
 import awakened_werewolf_attack2 from '../art/attack-inbetweens/awakened_werewolf_attack2.png';
-import awakened_werewolf_back from '../art/attack-inbetweens/awakened_werewolf_back.png';
-import awakened_werewolf_back_attack2 from '../art/attack-inbetweens/awakened_werewolf_back_attack2.png';
 import awakened_wizard from '../art/attack-inbetweens/awakened_wizard.png';
 import awakened_wizard_attack2 from '../art/attack-inbetweens/awakened_wizard_attack2.png';
 import awakened_wizard_back from '../art/attack-inbetweens/awakened_wizard_back.png';
@@ -196,12 +174,8 @@ import awakened_yamabushi_back from '../art/attack-inbetweens/awakened_yamabushi
 import awakened_yamabushi_back_attack2 from '../art/attack-inbetweens/awakened_yamabushi_back_attack2.png';
 import hero_res_arc_blade from '../art/attack-inbetweens/hero_res_arc_blade.png';
 import hero_res_arc_blade_attack2 from '../art/attack-inbetweens/hero_res_arc_blade_attack2.png';
-import hero_res_arc_blade_back from '../art/attack-inbetweens/hero_res_arc_blade_back.png';
-import hero_res_arc_blade_back_attack2 from '../art/attack-inbetweens/hero_res_arc_blade_back_attack2.png';
 import hero_res_astral_sphinx from '../art/attack-inbetweens/hero_res_astral_sphinx.png';
 import hero_res_astral_sphinx_attack2 from '../art/attack-inbetweens/hero_res_astral_sphinx_attack2.png';
-import hero_res_astral_sphinx_back from '../art/attack-inbetweens/hero_res_astral_sphinx_back.png';
-import hero_res_astral_sphinx_back_attack2 from '../art/attack-inbetweens/hero_res_astral_sphinx_back_attack2.png';
 import hero_res_astrologer from '../art/attack-inbetweens/hero_res_astrologer.png';
 import hero_res_astrologer_attack2 from '../art/attack-inbetweens/hero_res_astrologer_attack2.png';
 import hero_res_astrologer_back from '../art/attack-inbetweens/hero_res_astrologer_back.png';
@@ -212,7 +186,6 @@ import hero_res_banneret_back from '../art/attack-inbetweens/hero_res_banneret_b
 import hero_res_banneret_back_attack2 from '../art/attack-inbetweens/hero_res_banneret_back_attack2.png';
 import hero_res_barbarian from '../art/attack-inbetweens/hero_res_barbarian.png';
 import hero_res_barbarian_attack2 from '../art/attack-inbetweens/hero_res_barbarian_attack2.png';
-import hero_res_barbarian_back from '../art/attack-inbetweens/hero_res_barbarian_back.png';
 import hero_res_beastmaster from '../art/attack-inbetweens/hero_res_beastmaster.png';
 import hero_res_beastmaster_attack2 from '../art/attack-inbetweens/hero_res_beastmaster_attack2.png';
 import hero_res_beastmaster_back from '../art/attack-inbetweens/hero_res_beastmaster_back.png';
@@ -241,20 +214,14 @@ import hero_res_corsair_surgeon_back from '../art/attack-inbetweens/hero_res_cor
 import hero_res_corsair_surgeon_back_attack2 from '../art/attack-inbetweens/hero_res_corsair_surgeon_back_attack2.png';
 import hero_res_demon_swordsman from '../art/attack-inbetweens/hero_res_demon_swordsman.png';
 import hero_res_demon_swordsman_attack2 from '../art/attack-inbetweens/hero_res_demon_swordsman_attack2.png';
-import hero_res_demon_swordsman_back from '../art/attack-inbetweens/hero_res_demon_swordsman_back.png';
-import hero_res_demon_swordsman_back_attack2 from '../art/attack-inbetweens/hero_res_demon_swordsman_back_attack2.png';
 import hero_res_dhampir from '../art/attack-inbetweens/hero_res_dhampir.png';
 import hero_res_dhampir_attack2 from '../art/attack-inbetweens/hero_res_dhampir_attack2.png';
-import hero_res_dhampir_back from '../art/attack-inbetweens/hero_res_dhampir_back.png';
-import hero_res_dhampir_back_attack2 from '../art/attack-inbetweens/hero_res_dhampir_back_attack2.png';
 import hero_res_dragoon from '../art/attack-inbetweens/hero_res_dragoon.png';
 import hero_res_dragoon_attack2 from '../art/attack-inbetweens/hero_res_dragoon_attack2.png';
 import hero_res_dragoon_back from '../art/attack-inbetweens/hero_res_dragoon_back.png';
 import hero_res_dragoon_back_attack2 from '../art/attack-inbetweens/hero_res_dragoon_back_attack2.png';
 import hero_res_dread_pirate from '../art/attack-inbetweens/hero_res_dread_pirate.png';
 import hero_res_dread_pirate_attack2 from '../art/attack-inbetweens/hero_res_dread_pirate_attack2.png';
-import hero_res_dread_pirate_back from '../art/attack-inbetweens/hero_res_dread_pirate_back.png';
-import hero_res_dread_pirate_back_attack2 from '../art/attack-inbetweens/hero_res_dread_pirate_back_attack2.png';
 import hero_res_druid from '../art/attack-inbetweens/hero_res_druid.png';
 import hero_res_druid_attack2 from '../art/attack-inbetweens/hero_res_druid_attack2.png';
 import hero_res_druid_back from '../art/attack-inbetweens/hero_res_druid_back.png';
@@ -306,8 +273,6 @@ import hero_res_kraken_back from '../art/attack-inbetweens/hero_res_kraken_back.
 import hero_res_kraken_back_attack2 from '../art/attack-inbetweens/hero_res_kraken_back_attack2.png';
 import hero_res_kunoichi from '../art/attack-inbetweens/hero_res_kunoichi.png';
 import hero_res_kunoichi_attack2 from '../art/attack-inbetweens/hero_res_kunoichi_attack2.png';
-import hero_res_kunoichi_back from '../art/attack-inbetweens/hero_res_kunoichi_back.png';
-import hero_res_kunoichi_back_attack2 from '../art/attack-inbetweens/hero_res_kunoichi_back_attack2.png';
 import hero_res_lancer from '../art/attack-inbetweens/hero_res_lancer.png';
 import hero_res_lancer_attack2 from '../art/attack-inbetweens/hero_res_lancer_attack2.png';
 import hero_res_lancer_back from '../art/attack-inbetweens/hero_res_lancer_back.png';
@@ -358,12 +323,8 @@ import hero_res_ranger_back from '../art/attack-inbetweens/hero_res_ranger_back.
 import hero_res_ranger_back_attack2 from '../art/attack-inbetweens/hero_res_ranger_back_attack2.png';
 import hero_res_reaper from '../art/attack-inbetweens/hero_res_reaper.png';
 import hero_res_reaper_attack2 from '../art/attack-inbetweens/hero_res_reaper_attack2.png';
-import hero_res_reaper_back from '../art/attack-inbetweens/hero_res_reaper_back.png';
-import hero_res_reaper_back_attack2 from '../art/attack-inbetweens/hero_res_reaper_back_attack2.png';
 import hero_res_rifle_bot from '../art/attack-inbetweens/hero_res_rifle_bot.png';
 import hero_res_rifle_bot_attack2 from '../art/attack-inbetweens/hero_res_rifle_bot_attack2.png';
-import hero_res_rifle_bot_back from '../art/attack-inbetweens/hero_res_rifle_bot_back.png';
-import hero_res_rifle_bot_back_attack2 from '../art/attack-inbetweens/hero_res_rifle_bot_back_attack2.png';
 import hero_res_sage from '../art/attack-inbetweens/hero_res_sage.png';
 import hero_res_sage_back from '../art/attack-inbetweens/hero_res_sage_back.png';
 import hero_res_samurai from '../art/attack-inbetweens/hero_res_samurai.png';
@@ -411,8 +372,6 @@ import hero_res_tyrant_back from '../art/attack-inbetweens/hero_res_tyrant_back.
 import hero_res_tyrant_back_attack2 from '../art/attack-inbetweens/hero_res_tyrant_back_attack2.png';
 import hero_res_vampire_lord from '../art/attack-inbetweens/hero_res_vampire_lord.png';
 import hero_res_vampire_lord_attack2 from '../art/attack-inbetweens/hero_res_vampire_lord_attack2.png';
-import hero_res_vampire_lord_back from '../art/attack-inbetweens/hero_res_vampire_lord_back.png';
-import hero_res_vampire_lord_back_attack2 from '../art/attack-inbetweens/hero_res_vampire_lord_back_attack2.png';
 import hero_res_wanderer from '../art/attack-inbetweens/hero_res_wanderer.png';
 import hero_res_wanderer_attack2 from '../art/attack-inbetweens/hero_res_wanderer_attack2.png';
 import hero_res_wanderer_back from '../art/attack-inbetweens/hero_res_wanderer_back.png';
@@ -428,9 +387,6 @@ import hero_res_werewolf from '../art/attack-inbetweens/hero_res_werewolf.png';
 import hero_res_werewolf_attack2 from '../art/attack-inbetweens/hero_res_werewolf_attack2.png';
 import hero_res_werewolf_awakened from '../art/attack-inbetweens/hero_res_werewolf_awakened.png';
 import hero_res_werewolf_awakened_attack2 from '../art/attack-inbetweens/hero_res_werewolf_awakened_attack2.png';
-import hero_res_werewolf_awakened_back from '../art/attack-inbetweens/hero_res_werewolf_awakened_back.png';
-import hero_res_werewolf_awakened_back_attack2 from '../art/attack-inbetweens/hero_res_werewolf_awakened_back_attack2.png';
-import hero_res_werewolf_back from '../art/attack-inbetweens/hero_res_werewolf_back.png';
 import hero_res_werewolf_brute from '../art/attack-inbetweens/hero_res_werewolf_brute.png';
 import hero_res_werewolf_brute_attack2 from '../art/attack-inbetweens/hero_res_werewolf_brute_attack2.png';
 import hero_res_werewolf_brute_back from '../art/attack-inbetweens/hero_res_werewolf_brute_back.png';
@@ -448,15 +404,9 @@ import hero_res_yamabushi_attack2 from '../art/attack-inbetweens/hero_res_yamabu
 import hero_res_yamabushi_back from '../art/attack-inbetweens/hero_res_yamabushi_back.png';
 import hero_samurai_archer from '../art/attack-inbetweens/hero_samurai_archer.png';
 import hero_samurai_archer_attack2 from '../art/attack-inbetweens/hero_samurai_archer_attack2.png';
-import hero_samurai_archer_back from '../art/attack-inbetweens/hero_samurai_archer_back.png';
-import hero_samurai_archer_back_attack2 from '../art/attack-inbetweens/hero_samurai_archer_back_attack2.png';
 import hero_soldier from '../art/attack-inbetweens/hero_soldier.png';
-import hero_soldier_back from '../art/attack-inbetweens/hero_soldier_back.png';
-import hero_soldier_back_attack2 from '../art/attack-inbetweens/hero_soldier_back_attack2.png';
 import mythic_astrax from '../art/attack-inbetweens/mythic_astrax.png';
 import mythic_astrax_attack2 from '../art/attack-inbetweens/mythic_astrax_attack2.png';
-import mythic_astrax_back from '../art/attack-inbetweens/mythic_astrax_back.png';
-import mythic_astrax_back_attack2 from '../art/attack-inbetweens/mythic_astrax_back_attack2.png';
 import mythic_ilyra from '../art/attack-inbetweens/mythic_ilyra.png';
 import mythic_ilyra_attack2 from '../art/attack-inbetweens/mythic_ilyra_attack2.png';
 import mythic_ilyra_back from '../art/attack-inbetweens/mythic_ilyra_back.png';
@@ -468,6 +418,7 @@ import mythic_nyxara_back_attack2 from '../art/attack-inbetweens/mythic_nyxara_b
 import mythic_orrun from '../art/attack-inbetweens/mythic_orrun.png';
 import mythic_orrun_attack2 from '../art/attack-inbetweens/mythic_orrun_attack2.png';
 import mythic_orrun_back from '../art/attack-inbetweens/mythic_orrun_back.png';
+import mythic_orrun_back_attack2 from '../art/attack-inbetweens/mythic_orrun_back_attack2.png';
 import mythic_vael from '../art/attack-inbetweens/mythic_vael.png';
 import mythic_vael_attack2 from '../art/attack-inbetweens/mythic_vael_attack2.png';
 import mythic_vael_back from '../art/attack-inbetweens/mythic_vael_back.png';
@@ -478,23 +429,18 @@ type Rows = Partial<Record<'attack' | 'attack2', string>>;
 /** Drawn transition strips, indexed by battle sheet and attack row. */
 export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   awakened_arcBlade: { attack: awakened_arcBlade, attack2: awakened_arcBlade_attack2 },
-  awakened_arcBlade_back: { attack: awakened_arcBlade_back, attack2: awakened_arcBlade_back_attack2 },
   awakened_archer: { attack: awakened_archer, attack2: awakened_archer_attack2 },
   awakened_archer_back: { attack: awakened_archer_back, attack2: awakened_archer_back_attack2 },
   awakened_barbarian: { attack: awakened_barbarian, attack2: awakened_barbarian_attack2 },
-  awakened_barbarian_back: { attack: awakened_barbarian_back, attack2: awakened_barbarian_back_attack2 },
   awakened_beastmaster: { attack: awakened_beastmaster, attack2: awakened_beastmaster_attack2 },
   awakened_beastmaster_back: { attack: awakened_beastmaster_back, attack2: awakened_beastmaster_back_attack2 },
   awakened_buccaneer: { attack: awakened_buccaneer, attack2: awakened_buccaneer_attack2 },
-  awakened_buccaneer_back: { attack: awakened_buccaneer_back, attack2: awakened_buccaneer_back_attack2 },
   awakened_cleric: { attack: awakened_cleric, attack2: awakened_cleric_attack2 },
   awakened_cleric_back: { attack: awakened_cleric_back, attack2: awakened_cleric_back_attack2 },
   awakened_demonSwordsman: { attack: awakened_demonSwordsman, attack2: awakened_demonSwordsman_attack2 },
-  awakened_demonSwordsman_back: { attack: awakened_demonSwordsman_back, attack2: awakened_demonSwordsman_back_attack2 },
   awakened_dragoon: { attack: awakened_dragoon, attack2: awakened_dragoon_attack2 },
   awakened_dragoon_back: { attack: awakened_dragoon_back, attack2: awakened_dragoon_back_attack2 },
   awakened_dreadPirate: { attack: awakened_dreadPirate, attack2: awakened_dreadPirate_attack2 },
-  awakened_dreadPirate_back: { attack: awakened_dreadPirate_back, attack2: awakened_dreadPirate_back_attack2 },
   awakened_druid: { attack: awakened_druid, attack2: awakened_druid_attack2 },
   awakened_druid_back: { attack: awakened_druid_back, attack2: awakened_druid_back_attack2 },
   awakened_gorgon: { attack: awakened_gorgon, attack2: awakened_gorgon_attack2 },
@@ -510,17 +456,13 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   awakened_kitsune: { attack: awakened_kitsune, attack2: awakened_kitsune_attack2 },
   awakened_kitsune_back: { attack: awakened_kitsune_back, attack2: awakened_kitsune_back_attack2 },
   awakened_knight: { attack: awakened_knight, attack2: awakened_knight_attack2 },
-  awakened_knight_back: { attack: awakened_knight_back, attack2: awakened_knight_back_attack2 },
   awakened_kraken: { attack: awakened_kraken, attack2: awakened_kraken_attack2 },
   awakened_kraken_back: { attack: awakened_kraken_back, attack2: awakened_kraken_back_attack2 },
   awakened_kunoichi: { attack: awakened_kunoichi, attack2: awakened_kunoichi_attack2 },
-  awakened_kunoichi_back: { attack: awakened_kunoichi_back, attack2: awakened_kunoichi_back_attack2 },
   awakened_lancer: { attack: awakened_lancer, attack2: awakened_lancer_attack2 },
-  awakened_lancer_back: { attack: awakened_lancer_back, attack2: awakened_lancer_back_attack2 },
   awakened_lightningMage: { attack: awakened_lightningMage, attack2: awakened_lightningMage_attack2 },
   awakened_lightningMage_back: { attack: awakened_lightningMage_back, attack2: awakened_lightningMage_back_attack2 },
   awakened_mercenary: { attack: awakened_mercenary, attack2: awakened_mercenary_attack2 },
-  awakened_mercenary_back: { attack: awakened_mercenary_back, attack2: awakened_mercenary_back_attack2 },
   awakened_minotaur: { attack: awakened_minotaur, attack2: awakened_minotaur_attack2 },
   awakened_minotaur_back: { attack: awakened_minotaur_back, attack2: awakened_minotaur_back_attack2 },
   awakened_mummy: { attack: awakened_mummy, attack2: awakened_mummy_attack2 },
@@ -552,7 +494,6 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   awakened_siegeBot: { attack: awakened_siegeBot, attack2: awakened_siegeBot_attack2 },
   awakened_siegeBot_back: { attack: awakened_siegeBot_back, attack2: awakened_siegeBot_back_attack2 },
   awakened_timeWitch: { attack: awakened_timeWitch, attack2: awakened_timeWitch_attack2 },
-  awakened_timeWitch_back: { attack: awakened_timeWitch_back, attack2: awakened_timeWitch_back_attack2 },
   awakened_treant: { attack: awakened_treant, attack2: awakened_treant_attack2 },
   awakened_treant2: { attack: awakened_treant2, attack2: awakened_treant2_attack2 },
   awakened_treant2_back: { attack: awakened_treant2_back, attack2: awakened_treant2_back_attack2 },
@@ -568,7 +509,6 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   awakened_werewolf: { attack: awakened_werewolf, attack2: awakened_werewolf_attack2 },
   awakened_werewolfBrute: { attack: awakened_werewolfBrute, attack2: awakened_werewolfBrute_attack2 },
   awakened_werewolfBrute_back: { attack: awakened_werewolfBrute_back, attack2: awakened_werewolfBrute_back_attack2 },
-  awakened_werewolf_back: { attack: awakened_werewolf_back, attack2: awakened_werewolf_back_attack2 },
   awakened_wizard: { attack: awakened_wizard, attack2: awakened_wizard_attack2 },
   awakened_wizard_back: { attack: awakened_wizard_back, attack2: awakened_wizard_back_attack2 },
   awakened_wolfBard: { attack: awakened_wolfBard, attack2: awakened_wolfBard_attack2 },
@@ -576,15 +516,12 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   awakened_yamabushi: { attack: awakened_yamabushi, attack2: awakened_yamabushi_attack2 },
   awakened_yamabushi_back: { attack: awakened_yamabushi_back, attack2: awakened_yamabushi_back_attack2 },
   hero_res_arc_blade: { attack: hero_res_arc_blade, attack2: hero_res_arc_blade_attack2 },
-  hero_res_arc_blade_back: { attack: hero_res_arc_blade_back, attack2: hero_res_arc_blade_back_attack2 },
   hero_res_astral_sphinx: { attack: hero_res_astral_sphinx, attack2: hero_res_astral_sphinx_attack2 },
-  hero_res_astral_sphinx_back: { attack: hero_res_astral_sphinx_back, attack2: hero_res_astral_sphinx_back_attack2 },
   hero_res_astrologer: { attack: hero_res_astrologer, attack2: hero_res_astrologer_attack2 },
   hero_res_astrologer_back: { attack: hero_res_astrologer_back, attack2: hero_res_astrologer_back_attack2 },
   hero_res_banneret: { attack: hero_res_banneret, attack2: hero_res_banneret_attack2 },
   hero_res_banneret_back: { attack: hero_res_banneret_back, attack2: hero_res_banneret_back_attack2 },
   hero_res_barbarian: { attack: hero_res_barbarian, attack2: hero_res_barbarian_attack2 },
-  hero_res_barbarian_back: { attack: hero_res_barbarian_back, attack2: hero_res_barbarian_back },
   hero_res_beastmaster: { attack: hero_res_beastmaster, attack2: hero_res_beastmaster_attack2 },
   hero_res_beastmaster_back: { attack: hero_res_beastmaster_back, attack2: hero_res_beastmaster_back_attack2 },
   hero_res_bell_warden: { attack: hero_res_bell_warden, attack2: hero_res_bell_warden_attack2 },
@@ -600,13 +537,10 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   hero_res_corsair_surgeon: { attack: hero_res_corsair_surgeon, attack2: hero_res_corsair_surgeon_attack2 },
   hero_res_corsair_surgeon_back: { attack: hero_res_corsair_surgeon_back, attack2: hero_res_corsair_surgeon_back_attack2 },
   hero_res_demon_swordsman: { attack: hero_res_demon_swordsman, attack2: hero_res_demon_swordsman_attack2 },
-  hero_res_demon_swordsman_back: { attack: hero_res_demon_swordsman_back, attack2: hero_res_demon_swordsman_back_attack2 },
   hero_res_dhampir: { attack: hero_res_dhampir, attack2: hero_res_dhampir_attack2 },
-  hero_res_dhampir_back: { attack: hero_res_dhampir_back, attack2: hero_res_dhampir_back_attack2 },
   hero_res_dragoon: { attack: hero_res_dragoon, attack2: hero_res_dragoon_attack2 },
   hero_res_dragoon_back: { attack: hero_res_dragoon_back, attack2: hero_res_dragoon_back_attack2 },
   hero_res_dread_pirate: { attack: hero_res_dread_pirate, attack2: hero_res_dread_pirate_attack2 },
-  hero_res_dread_pirate_back: { attack: hero_res_dread_pirate_back, attack2: hero_res_dread_pirate_back_attack2 },
   hero_res_druid: { attack: hero_res_druid, attack2: hero_res_druid_attack2 },
   hero_res_druid_back: { attack: hero_res_druid_back, attack2: hero_res_druid_back },
   hero_res_falconer: { attack: hero_res_falconer, attack2: hero_res_falconer_attack2 },
@@ -634,7 +568,6 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   hero_res_kraken: { attack: hero_res_kraken, attack2: hero_res_kraken_attack2 },
   hero_res_kraken_back: { attack: hero_res_kraken_back, attack2: hero_res_kraken_back_attack2 },
   hero_res_kunoichi: { attack: hero_res_kunoichi, attack2: hero_res_kunoichi_attack2 },
-  hero_res_kunoichi_back: { attack: hero_res_kunoichi_back, attack2: hero_res_kunoichi_back_attack2 },
   hero_res_lancer: { attack: hero_res_lancer, attack2: hero_res_lancer_attack2 },
   hero_res_lancer_back: { attack: hero_res_lancer_back, attack2: hero_res_lancer_back_attack2 },
   hero_res_lightning_mage: { attack: hero_res_lightning_mage, attack2: hero_res_lightning_mage },
@@ -662,9 +595,7 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   hero_res_ranger: { attack: hero_res_ranger, attack2: hero_res_ranger_attack2 },
   hero_res_ranger_back: { attack: hero_res_ranger_back, attack2: hero_res_ranger_back_attack2 },
   hero_res_reaper: { attack: hero_res_reaper, attack2: hero_res_reaper_attack2 },
-  hero_res_reaper_back: { attack: hero_res_reaper_back, attack2: hero_res_reaper_back_attack2 },
   hero_res_rifle_bot: { attack: hero_res_rifle_bot, attack2: hero_res_rifle_bot_attack2 },
-  hero_res_rifle_bot_back: { attack: hero_res_rifle_bot_back, attack2: hero_res_rifle_bot_back_attack2 },
   hero_res_sage: { attack: hero_res_sage, attack2: hero_res_sage },
   hero_res_sage_back: { attack: hero_res_sage_back, attack2: hero_res_sage_back },
   hero_res_samurai: { attack: hero_res_samurai, attack2: hero_res_samurai_attack2 },
@@ -692,7 +623,6 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   hero_res_tyrant: { attack: hero_res_tyrant, attack2: hero_res_tyrant },
   hero_res_tyrant_back: { attack: hero_res_tyrant_back, attack2: hero_res_tyrant_back_attack2 },
   hero_res_vampire_lord: { attack: hero_res_vampire_lord, attack2: hero_res_vampire_lord_attack2 },
-  hero_res_vampire_lord_back: { attack: hero_res_vampire_lord_back, attack2: hero_res_vampire_lord_back_attack2 },
   hero_res_wanderer: { attack: hero_res_wanderer, attack2: hero_res_wanderer_attack2 },
   hero_res_wanderer_back: { attack: hero_res_wanderer_back, attack2: hero_res_wanderer_back },
   hero_res_war_drummer: { attack: hero_res_war_drummer, attack2: hero_res_war_drummer_attack2 },
@@ -701,8 +631,6 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   hero_res_warlock_back: { attack: hero_res_warlock_back, attack2: hero_res_warlock_back_attack2 },
   hero_res_werewolf: { attack: hero_res_werewolf, attack2: hero_res_werewolf_attack2 },
   hero_res_werewolf_awakened: { attack: hero_res_werewolf_awakened, attack2: hero_res_werewolf_awakened_attack2 },
-  hero_res_werewolf_awakened_back: { attack: hero_res_werewolf_awakened_back, attack2: hero_res_werewolf_awakened_back_attack2 },
-  hero_res_werewolf_back: { attack: hero_res_werewolf_back, attack2: hero_res_werewolf_back },
   hero_res_werewolf_brute: { attack: hero_res_werewolf_brute, attack2: hero_res_werewolf_brute_attack2 },
   hero_res_werewolf_brute_back: { attack: hero_res_werewolf_brute_back, attack2: hero_res_werewolf_brute_back_attack2 },
   hero_res_wizard: { attack: hero_res_wizard, attack2: hero_res_wizard_attack2 },
@@ -712,17 +640,14 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   hero_res_yamabushi: { attack: hero_res_yamabushi, attack2: hero_res_yamabushi_attack2 },
   hero_res_yamabushi_back: { attack: hero_res_yamabushi_back, attack2: hero_res_yamabushi_back },
   hero_samurai_archer: { attack: hero_samurai_archer, attack2: hero_samurai_archer_attack2 },
-  hero_samurai_archer_back: { attack: hero_samurai_archer_back, attack2: hero_samurai_archer_back_attack2 },
   hero_soldier: { attack: hero_soldier },
-  hero_soldier_back: { attack: hero_soldier_back, attack2: hero_soldier_back_attack2 },
   mythic_astrax: { attack: mythic_astrax, attack2: mythic_astrax_attack2 },
-  mythic_astrax_back: { attack: mythic_astrax_back, attack2: mythic_astrax_back_attack2 },
   mythic_ilyra: { attack: mythic_ilyra, attack2: mythic_ilyra_attack2 },
   mythic_ilyra_back: { attack: mythic_ilyra_back, attack2: mythic_ilyra_back_attack2 },
   mythic_nyxara: { attack: mythic_nyxara, attack2: mythic_nyxara_attack2 },
   mythic_nyxara_back: { attack: mythic_nyxara_back, attack2: mythic_nyxara_back_attack2 },
   mythic_orrun: { attack: mythic_orrun, attack2: mythic_orrun_attack2 },
-  mythic_orrun_back: { attack: mythic_orrun_back },
+  mythic_orrun_back: { attack: mythic_orrun_back, attack2: mythic_orrun_back_attack2 },
   mythic_vael: { attack: mythic_vael, attack2: mythic_vael_attack2 },
   mythic_vael_back: { attack: mythic_vael_back, attack2: mythic_vael_back_attack2 },
 };
