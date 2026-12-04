@@ -1,7 +1,7 @@
 # EIDOLON-RIDERS: art prompts
 
-The blind is a new ailment (Aurelan's call blinds the foes it leaves standing, `docs/notes/eidolon-riders.md`). Until its painted sheet
-lands it shows stand-ins: the silence's ring and the curse's eye recoloured gold-white (`tools/status-fx/blind-standin.py`). The sheet
+The blind is a new ailment (Aurelan's call blinds the foes it leaves standing, `docs/notes/eidolon-riders.md`). The owner painted it
+(PR #815) and it is wired in; until then the silence's ring and the curse's eye stood in, recoloured gold. The sheet
 follows the ailments' brief (`docs/notes/status-fx-art-brief.md`: its format, its angle and its shared opening). Once it lands, put it in
 the folder with the other eleven sheets and run `python3 tools/status-fx/import-status-art.py <folder>`, which packs `blind.halo` and
 `blind.icon` under the same keys with no code change.
