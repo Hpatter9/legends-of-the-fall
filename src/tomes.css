@@ -34,8 +34,6 @@
 .tomeChip img { width: 24px; height: 24px; image-rendering: pixelated; }
 .tomeUse { min-height: 36px; padding: 2px 12px; font: 400 12px var(--body); color: var(--gold-hi); border: 1px solid var(--kk-gold, var(--gold)); }
 .tomeUse:disabled { opacity: 0.6; }
-.rosterTomes { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 8px; margin: 4px 0 0; font: 400 12px var(--body); color: var(--kk-muted, var(--dim)); }
-.rosterTomes small { width: 100%; text-align: left; font-size: 12px; }
 
 /* the tome sheet */
 .tomeRow { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto auto; align-items: center; column-gap: 10px; row-gap: 4px; padding: 8px 10px; background: rgb(var(--black-rgb) / 0.3); border: 2px solid var(--s8); border-radius: 6px; overflow: hidden; }

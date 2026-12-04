@@ -7,7 +7,6 @@
 .upInline { margin-right: 6px; vertical-align: middle; }
 .rankBadge { display: inline-flex; align-items: center; }
 /* (the roster's cards: by the picture's top left, across from the last-viewed seal) */
-.heroRoster .hcard .upCorner { top: 45px; left: 8px; }
 /* (the party's cards: top left, the "i" being top right; a chosen card's flag moves along for it) */
 #party .ptCard .ptUp { top: 5px; left: 6px; }
 #party .ptCard:has(.ptUp) .ptPickedFlag { left: 28px; }

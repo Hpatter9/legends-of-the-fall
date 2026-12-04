@@ -53,7 +53,7 @@ import { homeMotion, type Motion } from './homeMotionRules';
 import { chapelOpen, chapelWaits, modeOpen, MODE_NEED, opensAt, progressLine } from './sim/modeUnlock';
 import { tips } from './tips';
 import { ICONS, icon } from './menuArt';
-import { drawHeroSheet, drawRoster, strongest } from './menuHeroes';
+import { drawHeroSheet, strongest } from './menuHeroes';
 import { HeroField } from './heroField';
 import { hesterNews } from './render/tavernSpots';
 import { upgradeReady } from './sim/upgradesReady';
@@ -194,7 +194,6 @@ export class Home {
   private castleBar = el('div', 'ctBar');
   private castleShut = el('div', 'ctShut');
   private cardOpen = false;
-  private lastViewedHero?: string;
   // (MENU-GLITCH: the pages ride one strip; `shown` is the page the strip rests on, `slide` the move under way)
   private track = el('div', 'hmTrack');
   private shown: Tab = 'battle';
@@ -216,7 +215,7 @@ export class Home {
       // (TAVERN-RANKUP: a hero's gold chevron straight to their Rank up card; TALENT-ARROWS: a chevron that marks only talent points
       //  opens that hero's talent tree)
       onRise: (kind) =>
-        !upgradeReady(this.meta, kind) ? this.openSheet(kind, false, 'talents') : openRankUp(this.meta, kind, (t) => {
+        !upgradeReady(this.meta, kind) ? this.openSheet(kind, 'talents') : openRankUp(this.meta, kind, (t) => {
           if (t.what === 'awaken') tellAwakened(kind, t.n);
           this.refresh();
         }),
@@ -1420,27 +1419,15 @@ export class Home {
     }
   }
 
-  /** The roster page: every hero, the locked ones with how to get them. */
-  private openRoster(): void {
-    this.closeSheet();
-    this.sheetUp();
-    this.tavern.stop();
-    // (the tavern holds a picture under the roster, so its page never slides past empty as the tab changes)
-    this.tavern.paintOnce();
-    this.camp.stop();
-    drawRoster($('hmSheetBox'), this.meta, (kind) => this.openSheet(kind, true), () => this.closeSheet(), this.lastViewedHero);
-  }
-
-  private openSheet(kind: string, fromRoster = false, tab = 'overview'): void {
-    if (this.meta.unlocked.includes(kind)) this.lastViewedHero = kind;
+  private openSheet(kind: string, tab = 'overview'): void {
     this.closeSheet();
     this.sheetUp();
     this.tavern.stop();
     this.camp.stop();
     this.stopSheet = drawHeroSheet(
       $('hmSheetBox'), this.meta, kind,
-      () => fromRoster ? this.openRoster() : this.closeSheet(),
-      (next, nextTab) => this.openSheet(next, fromRoster, nextTab), tab,
+      () => this.closeSheet(),
+      (next, nextTab) => this.openSheet(next, nextTab), tab,
     );
   }
 
@@ -1487,7 +1474,7 @@ export class Home {
     if (go.to === 'party') return this.go(this.hooks.onParty);
     if (go.to === 'heroes' && go.hero) {
       this.show('heroes');
-      return this.openSheet(go.hero, true, go.tab);
+      return this.openSheet(go.hero, go.tab);
     }
     this.show(go.to === 'chests' ? 'battle' : go.to);
   }
