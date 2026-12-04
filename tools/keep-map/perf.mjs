@@ -34,6 +34,7 @@ const stats = (xs) => {
   return { mean: s.reduce((a, b) => a + b, 0) / s.length, p95: s[Math.floor(s.length * 0.95)] };
 };
 const mem = { before: [], after: [] };
+const memEnd = { before: [], after: [] };
 const all = { before: { day: { draw: [], gap: [] }, dusk: { draw: [], gap: [] } }, after: { day: { draw: [], gap: [] }, dusk: { draw: [], gap: [] } } };
 
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
@@ -54,18 +55,21 @@ try {
       await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); window.__game.home.show('castle'); });
       await page.waitForFunction(() => { const m = window.__game.home.castle.map; return m.frames > 2 && m.rendered && [...m.pics.values()].every(Boolean); }, null, { timeout: 90000 });
       const cdp = await context.newCDPSession(page);
-      // (CASTLE-DETAIL 2: the memory: the pictures held decoded, the ground's canvas, and the page's JS heap)
+      // (CASTLE-DETAIL 2: the memory, as the castle opens and after the pans: the pictures held decoded, the ground's, and the page's JS heap)
       await cdp.send('Performance.enable');
-      const heap = (await cdp.send('Performance.getMetrics')).metrics.find((x) => x.name === 'JSHeapUsedSize').value;
-      mem[which].push(await page.evaluate((heap) => {
-        const m = window.__game.home.castle.map;
-        let pics = 0;
-        for (const im of m.pics.values()) if (im && im !== true) pics += (im.naturalWidth ?? im.width) * (im.naturalHeight ?? im.height) * 4;
-        // (CASTLE-DETAIL 2: the pieces held in tiles at each size; the ground's tiles are in textureBytes)
-        const held = (want) => (m.art ?? []).map((l) => { let n = 0; for (const [k, ts] of l) if ((k === 'ground') === want) for (const t of ts) if (t.im) n += t.im.width * t.im.height * 4; return n; });
-        const sizes = held(false);
-        return { pics: pics + sizes.reduce((x, y) => x + y, 0), sizes, base: m.art ? held(true).reduce((x, y) => x + y, 0) : m.textureBytes, heap };
-      }, heap));
+      const memNow = async () => {
+        const heap = (await cdp.send('Performance.getMetrics')).metrics.find((x) => x.name === 'JSHeapUsedSize').value;
+        return page.evaluate((heap) => {
+          const m = window.__game.home.castle.map;
+          let pics = 0;
+          for (const im of m.pics.values()) if (im && im !== true) pics += (im.naturalWidth ?? im.width) * (im.naturalHeight ?? im.height) * 4;
+          // (CASTLE-DETAIL 2: the pieces and the ground held in tiles at each size, those cut so far)
+          const held = (want) => (m.art ?? []).map((l) => { let n = 0; for (const [k, ts] of l) if ((k === 'ground') === want) for (const t of ts) if (t.im) n += t.im.width * t.im.height * 4; return n; });
+          const sizes = held(false);
+          return { pics: pics + sizes.reduce((x, y) => x + y, 0), sizes, base: m.art ? held(true).reduce((x, y) => x + y, 0) : m.textureBytes, heap };
+        }, heap);
+      };
+      mem[which].push(await memNow());
       for (const time of ['day', 'dusk']) {
         await page.evaluate(({ night, zoom }) => { const m = window.__game.home.castle.map; m.nightNow = () => night; if (zoom) m.cam = { x: 512, y: 780, s: zoom }; m.draw(); }, { night: time === 'dusk', zoom: ZOOM && Number(ZOOM) });
         await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return m.rendered && [...m.pics.values()].every(Boolean); }, null, { timeout: 90000 });
@@ -113,6 +117,7 @@ try {
         all[which][time].draw.push(...got.draw);
         all[which][time].gap.push(...got.gap.slice(2));
       }
+      memEnd[which].push(await memNow());
       await context.close();
     }
   }
@@ -125,7 +130,9 @@ try {
   }
   for (const which of ['before', 'after']) {
     const x = mem[which].at(-1);
+    const y = memEnd[which].at(-1);
     if (x) console.log(`memory ${which.padEnd(6)}  pieces held ${(x.pics / 1e6).toFixed(1)} MB${x.sizes.length ? ` (${x.sizes.map((v) => (v / 1e6).toFixed(1)).join(' + ')} by size)` : ''}  ground ${(x.base / 1e6).toFixed(1)} MB  JS heap ${(x.heap / 1e6).toFixed(1)} MB`);
+    if (y) console.log(`  after the pans ${which.padEnd(6)}  pieces held ${(y.pics / 1e6).toFixed(1)} MB${y.sizes.length ? ` (${y.sizes.map((v) => (v / 1e6).toFixed(1)).join(' + ')} by size)` : ''}  ground ${(y.base / 1e6).toFixed(1)} MB  JS heap ${(y.heap / 1e6).toFixed(1)} MB`);
   }
 } finally {
   await browser.close();
