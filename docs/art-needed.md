@@ -295,6 +295,7 @@ Both Inquisitor rears are a mixed build: walk 1 to 6 are the Inquisitor (a sun-j
 
 ```text
 Repo Hpatter9/legends-of-the-fall, branch art/rear-views. Redraw walk 7 and walk 8 of the Inquisitor's two rear sheets so they match the figure in walk 1 to 6; today they are another, hooded figure with a staff. Base: save art-source/rear-views/inquisitor/walk-7.png and walk-8.png, each 144 × 110 transparent RGBA, one native cel; REFERENCE src/art/units/hero_res_inquisitor_back.png, walk 1 to 6 (the first walk row and the first two cels of the second): the same sun-judge, robe, hair and crossbow, the same facing. Awakened: save art-source/rear-views/inquisitor-awakened/walk-7.png and walk-8.png, each 130 × 107 transparent RGBA; REFERENCE src/art/awakened/awakened_inquisitor_back.png, walk 1 to 6: the same awakened armour, sun halo and blazing sword, the same facing. Seen from BEHIND exactly as walk 1 to 6, walking away up the board; no face. SCALE AND BASELINE: the feet on pixel row 108 (base) and 106 (awakened) of the cel, the top row 0; the body 73 to 80 px (base) and 75 to 82 px (awakened) tall, as in walk 1 to 6. POSES: walk 7 and 8 finish the eight-step stride, so it loops from walk 8 back to walk 1 without a jump. Dark gothic fantasy painted pixel art matching the production sprites, crisp edges. One fully isolated sprite per PNG. No guides, floor shadows, text or effects. Original work.
+```
 
 ### Blinded, the new ailment (`art/eidolon-riders`)
 
