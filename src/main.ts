@@ -5124,6 +5124,14 @@ class Game {
     this.runeFloat = new RuneFloat($('runeBand'), {
       runes: () => this.run.runes,
       canEdit: () => this.b.phase === 'deploy' && !this.auto,
+      // (DROP-VIEW: what a hanging drop keeps clear of: the top bar, the boss's bar, the wave's card and the panel, as they show now)
+      covers: () =>
+        ['top', 'bossBar', 'result', 'panel']
+          .map((id) => document.getElementById(id))
+          .filter((e): e is HTMLElement => !!e && !e.hidden && e.getClientRects().length > 0)
+          .map((e) => e.getBoundingClientRect())
+          .filter((r) => r.width > 0 && r.height > 0)
+          .map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })),
       // (DEPLOY-INSPECT: a tap on a stone circling a hero chooses that hero, its stats listing the runes; the sockets card from there)
       tapWorn: (kind) => {
         const u = this.b.units.find((x) => x.side === 'hero' && x.alive && x.u >= 0 && x.owner === undefined && x.tag !== undefined && heroOf(this.run, x.tag)?.kind === kind);
