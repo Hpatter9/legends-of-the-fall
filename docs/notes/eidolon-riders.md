@@ -41,9 +41,15 @@ a passive has been cast). So the blind is added to the ailments (`AilmentKey` `'
 - It saves with CON (`SAVE_OF`), takes the boss share, and a cleanse or a ward clears or stops it, as every ailment.
 - On the board it shows as the others do (`STATUS_STYLES.blind`: a gold-white glare over the head and its chip's icon), and in a hero's
   live stats (`AILMENT_WORDS`: "Blinded").
-- **Its looks are stand-ins** until the painted sheet lands: the silence's ring and the curse's eye recoloured gold-white, laid in a new
-  last row of the status atlas by `tools/status-fx/blind-standin.py`. The prompt is in `eidolon-riders-art-prompts.md`, with a row in
-  `docs/art-needed.md`; the importer (`import-status-art.py`) now wants `blind.png` with the other eleven sheets.
+- **Its looks are the owner's painting** (PR #815, `art-source/eidolon-riders/blind.png`, wired in on `claude/blind-art`): a glare over
+  the eyes, a band of gold light with a flare at each end that swells and fades over six frames, and an eye struck by a star of light for
+  the chip. Until it landed, the silence's ring and the curse's eye stood in, recoloured gold by a tool since removed. The importer
+  (`import-status-art.py`) wants `blind.png` with the other eleven sheets; it was run on all twelve, and only its blind row was laid in
+  the atlas (the rest of a full rebuild matched the atlas, bar the curse's icon, which PIXELLAB-ART painted after the sheets and a
+  rebuild would put back to the skull).
+- The glare sits lower than the other halos (`at` 0.72, theirs 0.9 to 0.95), across the brow and eyes rather than over the head. Filmed
+  at 393 x 852, 360 x 780 and 412 x 915 (`docs/samples/eidolon-riders/blind-aurelan.webp`, the board 11 s from the horn, and
+  `blind-chip.webp`, the chip and the glare on the Orc Warlord three times over), no page errors or missing files.
 - Nothing reads it unless a fighter is blinded, and only Aurelan's call blinds: no other fight changes.
 
 ## Vaelkhar's Heart
@@ -115,7 +121,7 @@ fighter's list as it stands, not through `ailmentsOf`, which folds an old single
 ## On the board, and the checks
 
 - Each effect shows as the game's statuses already show: the burning and weakened foes' flames and chips, the frozen foes' ice, the stunned
-  and chilled foes' chips, the blinded foes' gold glare and eye chip (the stand-ins), and the shielded heroes' light bubble; Gorm's call
+  and chilled foes' chips, the blinded foes' gold glare and eye chip, and the shielded heroes' light bubble; Gorm's call
   still floats "Stone skin" over each hero, and Vaelkhar's struck foes trail their purple wisps.
 - Every call filmed at 393 x 852, 360 x 780 and 412 x 915 to 13.5 s from the horn, no page errors or missing files:
   `docs/samples/eidolon-riders/riders-<size>.webp`, the board 11 s from the horn, as each call's effect sits on it.
