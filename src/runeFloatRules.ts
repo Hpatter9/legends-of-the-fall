@@ -411,3 +411,49 @@ export function flareOf(ms: number, lv: number, still: boolean): { scale: number
   });
   return { scale: 1 + big * up, glow: 1 + 0.9 * up, ring: rk >= 1 ? null : { r: 14 + 34 * (1 - (1 - rk) ** 2), a: (1 - rk) * 0.9 }, sparks };
 }
+
+// ---- DROP-VIEW: a drop kept clear of the page's covers ----
+
+/** A box on the screen (client px). */
+export interface Box {
+  l: number;
+  t: number;
+  r: number;
+  b: number;
+}
+/** DROP-VIEW: a hanging drop's half size (its glow reaches about this far round its middle), and the gap it keeps from a cover. */
+export const DROP_HALF = 30;
+export const DROP_GAP = 6;
+
+const hits = (x: number, y: number, hx: number, hy: number, c: Box): boolean => x + hx > c.l && x - hx < c.r && y + hy > c.t && y - hy < c.b;
+
+/** DROP-VIEW (docs/notes/drop-view.md): where a hanging drop shows, its middle at (x, y): where it is, if no cover (the top bar, the wave's
+ *  card, the panel) lies over it and it is on the screen; else the nearest spot clear of them all, found by stepping off each cover it
+ *  meets (below, above, to either side) and keeping on the screen. The camera is left alone: only the drop moves, and back again once the
+ *  cover has gone. `wide` is how far the drops of one fall reach either side of their middle (they stand side by side): the group is kept
+ *  clear as one, so pushed to an edge they never pile on each other. Pure. */
+export function clearSpot(x: number, y: number, covers: readonly Box[], w: number, h: number, wide = 0, half = DROP_HALF, gap = DROP_GAP): { x: number; y: number } {
+  const hx = half + wide;
+  const fit = (p: { x: number; y: number }) => ({ x: Math.max(hx + gap, Math.min(w - hx - gap, p.x)), y: Math.max(half + gap, Math.min(h - half - gap, p.y)) });
+  const clear = (p: { x: number; y: number }) => covers.every((c) => !hits(p.x, p.y, hx, half, c));
+  const start = fit({ x, y });
+  if (clear(start)) return start;
+  // (a few rounds: a spot off one cover may sit on another, the card under the bar)
+  let ring = [start];
+  for (let round = 0; round < 4; round++) {
+    const next: { x: number; y: number }[] = [];
+    for (const p of ring)
+      for (const c of covers) {
+        if (!hits(p.x, p.y, hx, half, c)) continue;
+        next.push(fit({ x: p.x, y: c.b + half + gap }), fit({ x: p.x, y: c.t - half - gap }), fit({ x: c.l - hx - gap, y: p.y }), fit({ x: c.r + hx + gap, y: p.y }));
+      }
+    const ok = next.filter(clear).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
+    if (ok.length) return ok[0];
+    ring = next;
+  }
+  return start;
+}
+
+/** DROP-VIEW: a drop's shown place eases towards its clear spot (a share of the way each frame by the time since the last), so a cover
+ *  coming or going never makes it jump. */
+export const easeTo = (from: number, to: number, ms: number, still: boolean): number => (still ? to : from + (to - from) * Math.min(1, ms / 140));
