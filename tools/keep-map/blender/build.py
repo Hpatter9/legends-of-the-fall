@@ -746,6 +746,16 @@ def strip(a, b, width, z, m):
     z += (STRIPS % 50) * 0.003
     return plane([(sx + nx, sy + ny), (ex + nx, ey + ny), (ex - nx, ey - ny), (sx - nx, sy - ny)], z, m)
 
+def band(a, b, width, z, m):
+    """CASTLE-DETAIL 2: a flat band from a to b at exactly height z (a rut, a verge): not one of the streets' heights, so it never lies in
+    the plane of another band it crosses (two bands in one plane rendered black where they overlapped)."""
+    (x1, y1), (x2, y2) = a, b
+    L = math.hypot(x2 - x1, y2 - y1)
+    if L < 0.01:
+        return None
+    nx, ny = -(y2 - y1) / L * width / 2, (x2 - x1) / L * width / 2
+    return plane([(x1 + nx, y1 + ny), (x2 + nx, y2 + ny), (x2 - nx, y2 - ny), (x1 - nx, y1 - ny)], z, m)
+
 def windows(x, y, z, w, n, h=1.3, ww=0.7, rows=1, gap=1.8, face=-1):
     """A row of windows on a south (face -1) wall at y."""
     for r in range(rows):
@@ -1729,7 +1739,7 @@ def wall_run(a, b, inner=None):
         wr = random.Random(int(abs(mx) * 13 + abs(my) * 7))
         for side, wid in ((1, 1.6), (-1, 1.3)):
             ox_, oy_ = nx * side * (WALL_T / 2 + wid / 2), ny * side * (WALL_T / 2 + wid / 2)
-            strip((x1 + ox_, y1 + oy_), (x2 + ox_, y2 + oy_), wid, 0.04, M['grass'])
+            band((x1 + ox_, y1 + oy_), (x2 + ox_, y2 + oy_), wid, 0.04 + (side > 0) * 0.005, M['grass'])
             for k in range(int(L / 1.4)):
                 t = wr.uniform(-0.5, 0.5)
                 d_ = wr.uniform(0.2, wid)
@@ -1944,13 +1954,18 @@ def town(ring=2):
     segs = [(pts[a], pts[b]) for a, b in GEO['paths']['edges'] if inside(pts[a], hexa) and inside(pts[b], hexa)]
     for a, b in segs:
         strip(a, b, 3.4, 0.05, M['street'])
-        # (CASTLE-DETAIL 2: two cart ruts worn down each street, a darker wear on either shoulder)
+        # (CASTLE-DETAIL 2: two cart ruts worn down each street, a darker wear on either shoulder: just above and just below the street's own
+        # height, between the heights the streets are laid at, and stopping short of the crossings, so no two bands share a plane)
+        zs = 0.05 + (STRIPS % 50) * 0.003
         L_ = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
-        nx_, ny_ = -(b[1] - a[1]) / L_, (b[0] - a[0]) / L_
+        ux_, uy_ = (b[0] - a[0]) / L_, (b[1] - a[1]) / L_
+        nx_, ny_ = -uy_, ux_
+        cut = min(3.0, L_ * 0.3)
+        a2, b2 = (a[0] + ux_ * cut, a[1] + uy_ * cut), (b[0] - ux_ * cut, b[1] - uy_ * cut)
         for k in (-0.75, 0.75):
-            strip((a[0] + nx_ * k, a[1] + ny_ * k), (b[0] + nx_ * k, b[1] + ny_ * k), 0.32, 0.06, M['dirt'])
+            band((a2[0] + nx_ * k, a2[1] + ny_ * k), (b2[0] + nx_ * k, b2[1] + ny_ * k), 0.32, zs + 0.0015, M['dirt'])
         for k in (-2.1, 2.1):
-            strip((a[0] + nx_ * k, a[1] + ny_ * k), (b[0] + nx_ * k, b[1] + ny_ * k), 0.9, 0.035, M['dirt'])
+            band((a2[0] + nx_ * k, a2[1] + ny_ * k), (b2[0] + nx_ * k, b2[1] + ny_ * k), 0.9, zs - 0.0015, M['dirt'])
         for _ in range(int(math.hypot(b[0] - a[0], b[1] - a[1]) / 22)):
             t = r.random()
             px, py = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
