@@ -3,7 +3,7 @@
 // explanation, shown once a save the first time it matters: at the first wave after it opens, on that wave's deploy screen for what is
 // done there (Auto merge, Auto place, the trait perks, Rune Auto: the button lit while the card is up) and as its fight begins for the
 // rest (the fight held until the card is closed); `WAVE_CAP` a moment and the rest the wave after. A few wait for their page instead (the
-// tavern, the Recruit tab, the Dark Council, the War Room). What has been seen is kept in `Meta.tutorials`. Pure: no Pixi, no DOM; the cards are `tutorialView.ts`.
+// Hero Field, the Recruit tab, the Dark Council, the War Room, the Castle, the quest board). What has been seen is kept in `Meta.tutorials`. Pure: no Pixi, no DOM; the cards are `tutorialView.ts`.
 
 import { ULT_LEVEL } from './sim/abilities';
 import { ARMIES, armyCleared, tierOpen, totalStars } from './sim/armies';
@@ -26,7 +26,8 @@ export type TutorialMoment = 'deploy' | 'fight';
 /** (IAP: 'shop', the Shop's first opening, only in a build that has one: the Play app) */
 /** (WEEKLY-TRIAL: 'trial', the Weekly Trial's card the first time it opens) */
 /** (HERO-FIELD 2: 'castle', the Castle tab, where the Hall of Heroes stands beside the keep) */
-export type TutorialPage = 'tavern' | 'recruit' | 'council' | 'armies' | 'shop' | 'trial' | 'castle';
+/** (TUTORIAL-REFRESH: 'quests', the quest board, opened from its bundle by the keep on the war table) */
+export type TutorialPage = 'tavern' | 'recruit' | 'council' | 'armies' | 'shop' | 'trial' | 'castle' | 'quests';
 
 export interface Tutorial {
   id: string;
@@ -68,7 +69,11 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'autoMerge',
     title: 'Auto merge unlocked',
-    lines: ['When a pair is ready, Auto merge shows on the bench: tap it to merge every pair at once.', 'Two heroes of the same kind and grade still make one of the next grade, up to grade four.'],
+    lines: [
+      'When a pair is ready, Auto merge shows over the bench: tap it to merge every pair at once.',
+      'A hero ready to merge wears a rising star: tap it and it joins its twin.',
+      'Two heroes of the same kind and grade make one of the next grade, up to grade four.',
+    ],
     art: 'ui/buttons/auto-merge.webp',
     at: 'deploy',
     point: '#mergeAll',
@@ -89,7 +94,8 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'spellSlots',
     title: 'A second spell slot',
-    lines: ['Army stars open more of your king\'s spell slots: four in all.', 'Each slot holds a spell to cast in the fight; the Spell switch casts them for you.'],
+    // (TUTORIAL-REFRESH: no Spell switch since KING-FIRST 6: every spell is cast by hand, from the spell button low on the right)
+    lines: ['Army stars open more of your king\'s spell slots: four in all.', 'Each slot holds a spell for the fan of the spell button, low on the right. Your spells are cast by your hand alone.'],
     art: 'ui/buttons/spells.webp',
     at: 'fight',
     open: (m) => slotsAtStars(totalStars(m)) >= 2,
@@ -107,7 +113,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'eidolons',
     title: 'The Eidolons',
-    lines: ['A summoner waits in the Recruit tab with a pact to fulfil.', 'Finish its chain of tasks and an Eidolon is bound to you: a great being your War Horn can call into a fight.'],
+    lines: ['The Summoner\'s plaque in the Recruit tab\'s Sanctum has a pact for you.', 'Finish its chain of tasks and an Eidolon is bound to you: a great being your War Horn can call into a fight.'],
     art: 'ui/buttons/tab-recruit.webp',
     at: 'fight',
     open: (m) => !!offeredChain(m),
@@ -125,7 +131,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'autoRunes',
     title: 'Rune Auto unlocked',
-    lines: ['Auto now sets the runes floating over the bar into your heroes as it places them, the best for each.', 'Drag a rune by hand whenever you would rather choose.'],
+    lines: ['Auto now sets the runes floating above the panel into your heroes as it places them, the best for each.', 'Drag a rune by hand whenever you would rather choose.'],
     art: 'ui/rune-bench/rune-auto.webp',
     at: 'deploy',
     point: '#auto',
@@ -144,8 +150,9 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'chapel',
     title: 'The Chapel',
-    lines: ['The Chapel can be raised in the Castle now.', 'Once it stands, the Spells tab opens: choose your king\'s spells and rank them up.'],
-    art: 'ui/buttons/spells.webp',
+    // (TUTORIAL-REFRESH: the King page is open from the start since KING-FIRST 4; the Chapel keeps its rooms, for the fallen)
+    lines: ['The Chapel can be raised in the Castle now: tap a glowing + on the map.', 'Its rooms watch over your fallen: Vigil chooses how a hero rises on a life, and Last Rites lifts the first to fall in a wave.'],
+    art: 'ui/buttons/g-cross.webp',
     at: 'fight',
     open: chapelOpen,
     when: '10 army stars',
@@ -153,7 +160,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'talents',
     title: 'Talent points',
-    lines: ['A hero earns a talent point every few levels.', 'Spend them on the hero\'s tree, on its Progression page in the tavern, to change how it fights.'],
+    lines: ['A hero earns a talent point every few levels.', 'Tap the hero on the Hero Field and spend them on its Progression page, to change how it fights.'],
     art: 'ui/buttons/upgrades.webp',
     at: 'fight',
     open: (m) => owned(m).some((k) => pointsEarned(m, k) > 0),
@@ -180,16 +187,35 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'warHorn',
     title: 'The War Horn',
-    lines: ['An Eidolon is bound to you, and the War Horn sits by the board.', 'It fills as the fight goes on: when it glows, tap it to call your Eidolon\'s strike.'],
+    lines: [
+      'An Eidolon is bound to you, and the War Horn sits low on the left of the fight.',
+      'It fills as the fight goes on. When it glows, tap it: the fight holds and your Eidolons float out round it; tap one to call it, or tap away to keep the horn.',
+    ],
     art: 'ui/buttons/horn-lit.webp',
     at: 'fight',
     open: hornHeld,
     when: 'Your first Eidolon bound',
   },
   {
+    // (TUTORIAL-REFRESH: each Eidolon's mark on the fight, 0.694's riders, and the Blinded ailment; `newer`, so a save that already holds
+    //  the horn is told once)
+    id: 'eidolonMarks',
+    title: 'Each Eidolon\'s mark',
+    lines: [
+      'Each Eidolon leaves its own mark: Askel\'s foes burn and weaken, Nivra freezes, Voltara stuns then slows, Gorm shields your heroes.',
+      'Aurelan heals your heroes and blinds the foe: a Blinded foe misses every blow while it lasts.',
+      'Vaelkhar\'s strike falls hardest of all.',
+    ],
+    art: 'ui/buttons/horn-lit.webp',
+    at: 'fight',
+    open: hornHeld,
+    when: 'Your first Eidolon bound',
+    newer: true,
+  },
+  {
     id: 'ultimates',
     title: 'Ultimates',
-    lines: ['A hero at level 30 has its ultimate.', 'Its portrait glows when the ultimate is ready: tap it to fire, or let Auto ultimates fire them for you.'],
+    lines: ['A hero at level 30 has its ultimate.', 'A gold ring fills round its portrait; when it flares and pulses ULT, tap it to fire, or let Auto, top left, fire them for you.'],
     art: 'ui/buttons/ultimate.webp',
     at: 'fight',
     open: (m) => anyLevel(m, ULT_LEVEL),
@@ -209,11 +235,31 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'tavern',
     title: 'The Hero Field',
-    lines: ['Your heroes gather on this plain. Tap one for its card; a gold chevron means an upgrade is ready.', 'The shadows behind them are heroes still to unlock.', 'Drag to look along the field, and pinch to look closer. The quests are pinned on the war table.'],
-    art: 'ui/buttons/tavern.webp',
+    // (the id is the old tavern's, kept: saves record it)
+    lines: [
+      'Your heroes stand on this plain in rows: drag to look along them, pinch to look closer.',
+      'Tap a hero for its sheet, to upgrade it, gear it and spend its talents; a gold chevron means an upgrade is ready.',
+      'The shadowed crowd behind them are heroes still to unlock: tap it to learn how.',
+    ],
+    art: 'ui/buttons/tab-heroes.webp',
     at: 'tavern',
     open: () => true,
     when: 'The Heroes tab first opened',
+  },
+  {
+    // (TUTORIAL-REFRESH, QUEST-BOARD: told the first time the board opens; `newer`, so a save from before sees it once)
+    id: 'quests',
+    title: 'The quest board',
+    lines: [
+      'Six papers are nailed up here, all under way at once.',
+      'A paper counts only once it has been read: tap a sealed one to break its seal.',
+      'Done, a paper is stamped Complete: tap it to claim the reward and it is torn down. Its place fills the next time you come to the board.',
+    ],
+    art: 'ui/buttons/quest-board.webp',
+    at: 'quests',
+    open: () => true,
+    when: 'The quest board first opened',
+    newer: true,
   },
   {
     id: 'summoning',
@@ -283,7 +329,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     id: 'armyWeakness',
     title: 'Weaknesses',
     lines: [
-      'Every army is weak to some classes of hero and resists others: see "Weak to" and "Resists" on its card.',
+      'Every army is weak to some classes of hero and resists others: tap its camp on the war table and see "Weak to" and "Resists".',
       `Its foes take ${Math.round((WEAK_MULT - 1) * 100)}% more harm from a hero it is weak to, and ${Math.round((1 - RESIST_MULT) * 100)}% less from one it resists.`,
       'On the deploy screen, ▲ marks a hero that hits a weakness and ▼ one that is resisted.',
     ],
