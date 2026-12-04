@@ -1,13 +1,13 @@
 // The Eidolons in a fight and the War Horn (EIDOLONS batch 3, docs/notes/eidolons.md): the strike's shares per foe kind, once a fight, Auto
-// and the bots never calling it, determinism (a call replays from the log; a fight armed but never called plays as before), the six riders,
-// and the horn's fill per mode, its wait when full, its blow, the choice keeping the fill and older saves.
+// and the bots never calling it, determinism (a call replays from the log; a fight armed but never called plays as before),
+// and the horn's fill per mode, its wait when full, its blow, the choice keeping the fill and older saves (the effects: eidolon-riders.test.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bareBoard } from './bare';
 import { addUnit, fight, place, playOut, startBattle, stepBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
-import { CHARGE_MAX, ULT_LEVEL } from '../src/sim/abilities';
-import { armEidolon, canCallEidolon, EIDOLONS, RIDER, RIDERS, STRIKE, struckAs } from '../src/sim/eidolons';
+import { ULT_LEVEL } from '../src/sim/abilities';
+import { armEidolon, canCallEidolon, STRIKE, struckAs } from '../src/sim/eidolons';
 import { EIDOLON_SHAPES } from '../src/sim/eidolonShapes';
 import { orderEidolon, replayLog } from '../src/sim/orders';
 import { addHorn, bindEidolon, blowHorn, chooseEidolon, chosenOf, HORN, HORN_FULL, hornGain, hornReady, readEidolons, standHornGain } from '../src/sim/warHorn';
@@ -17,10 +17,8 @@ import { dailyRun } from '../src/sim/modes';
 import { armyById } from '../src/sim/armies';
 import { loadMeta, startedMeta } from '../src/sim/meta';
 import { mixSeed, Rng } from '../src/sim/rng';
-import { MANA_MAX } from '../src/sim/spells';
 import { autoDeploy } from '../src/sim/autoplay';
 import { deploySpots } from '../tools/heroSweep';
-import { REST } from '../src/sim/statRest';
 
 function arena(): Battle {
   const b = startBattle(3);
@@ -155,74 +153,6 @@ test('Auto never calls it: a headless fight with its ultimates on their own, and
   assert.equal(b.eidolon?.called, undefined);
   // (and nothing the bots, Auto or the auto-replay run asks for it: only the page's tap and the balance tool's flag do)
   for (const f of ['src/sim/autoplay.ts', 'src/sim/autoReplay.ts', 'src/sim/heroKits.ts', 'src/sim/battle.ts']) assert.ok(!readFileSync(f, 'utf8').includes('orderEidolon'), f);
-});
-
-test('the old riders (EIDOLON-RIDERS off, for the measure): fire burns and warms, ice freezes, light raises and heals, lightning charges, earth guards and stuns, dark strips and drains', (t) => {
-  // (the riders' written times: the herald, STATS batch 6, lengthens them by the heroes' best CHA; held off here, staged in `stats-rest`)
-  REST.herald = false;
-  RIDERS.on = false;
-  t.after(() => void ((REST.herald = true), (RIDERS.on = true)));
-  // (Askel: burning ground on the foes' half, the heroes +15% attack for 10 s, then back)
-  let b = arena();
-  let h = spawn(b, 'knight', 3, 9);
-  spawn(b, 'lichKing', 4, 1, { hp: 30 });
-  call(b, 'askel');
-  assert.ok(b.zones.length > 0 && b.zones.every((z) => z.side === 'hero' && z.v < b.board.d / 2 + 2));
-  assert.ok(Math.abs((h.power ?? 1) - RIDER.WARM_MULT) < 1e-9);
-  for (let i = 0; i < 101; i++) stepBattle(b);
-  assert.ok(Math.abs((h.power ?? 1) - 1) < 1e-9, 'the warmth wears off');
-  // (Nivra: the ordinary foes left (none: they fell) and an elite frozen, a boss slowed)
-  b = arena();
-  spawn(b, 'knight', 3, 9);
-  const el = spawn(b, 'eliteGorrak', 2, 1, { hp: 20 });
-  const boss = spawn(b, 'orcWarlord', 5, 1, { hp: 30 });
-  call(b, 'nivra');
-  // (EIDOLON-EPIC: her strike is two hits, the wave and then the shatter on the tick after; the freeze is laid after the last)
-  stepBattle(b);
-  assert.ok((el.stunUntil ?? 0) > b.t, 'the elite is frozen');
-  assert.ok((boss.slowUntil ?? 0) > b.t, 'the boss is slowed');
-  // (Aurelan: a fallen hero rises at 60%, the wounded are whole and shielded)
-  b = arena();
-  h = spawn(b, 'knight', 3, 9);
-  const fell = spawn(b, 'cleric', 4, 9);
-  fell.alive = false;
-  fell.hp = 0;
-  h.hp = 1;
-  spawn(b, 'lichKing', 4, 1, { hp: 30 });
-  call(b, 'aurelan');
-  assert.equal(fell.alive, true);
-  assert.equal(h.hp, h.maxHp);
-  assert.ok(h.shield && h.shield.until > b.t);
-  // (Voltara: the ultimate's meter half filled, +5 mana)
-  b = arena();
-  h = spawn(b, 'knight', 3, 9, gradeBoost(1, 0, ULT_LEVEL));
-  h.charge2 = 0;
-  b.spells.mana = 0;
-  spawn(b, 'lichKing', 4, 1, { hp: 30 });
-  call(b, 'voltara');
-  assert.ok((h.charge2 ?? 0) >= CHARGE_MAX * RIDER.CHARGE - 1, `charge2 ${h.charge2}`);
-  assert.ok(b.spells.mana >= RIDER.MANA && b.spells.mana <= MANA_MAX);
-  // (Gorm: stone skin for 10 s, the boss stunned)
-  b = arena();
-  h = spawn(b, 'knight', 3, 9);
-  const g = spawn(b, 'orcWarlord', 4, 1, { hp: 30 });
-  call(b, 'gorm');
-  assert.ok((h.guardUntil ?? 0) >= b.t + RIDER.SKIN_MS - 100);
-  assert.ok((g.stunUntil ?? 0) > b.t);
-  // (Vaelkhar: the boss's shield gone; the heroes drain a quarter of what they deal)
-  b = arena();
-  h = spawn(b, 'knight', 3, 9);
-  const v = spawn(b, 'orcWarlord', 4, 1, { hp: 30 });
-  v.shield = { hp: 500, until: 999999 };
-  call(b, 'vaelkhar');
-  // (EIDOLON-EPIC 3: his strike is two hits, the drag and then the spit on the tick after; the rider comes after the last)
-  stepBattle(b);
-  assert.equal(v.shield, undefined);
-  h.hp = 10;
-  h.dealt = (h.dealt ?? 0) + 400;
-  stepBattle(b);
-  assert.ok(h.hp >= 10 + 100 - 1, `drained to ${h.hp}`);
-  assert.equal(EIDOLONS.length, 6);
 });
 
 test('the horn fills per mode: boss waves 100, ordinary foes 1, auto-replay half; practice, a loss or a call add nothing', () => {

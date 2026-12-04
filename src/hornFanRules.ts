@@ -36,7 +36,7 @@ export const NODE_LINES: Record<string, string> = {
   aurelan: 'Blinds foes; heals heroes half',
   voltara: 'Stuns foes, then slows them',
   gorm: 'Heroes guarded and shielded',
-  vaelkhar: 'The hardest strike; no rider',
+  vaelkhar: 'The hardest strike of all',
 };
 
 /** A node's one line. */

@@ -12,7 +12,7 @@
 
 import { ARMIES } from '../../src/sim/armies';
 import { fight, playOut, stepBattle, type Battle, type BattleEvent } from '../../src/sim/battle';
-import { armEidolon, EFFECT, EIDOLON_IDS, RIDERS } from '../../src/sim/eidolons';
+import { armEidolon, EFFECT, EIDOLON_IDS } from '../../src/sim/eidolons';
 import { EIDOLON_SHAPES, foeMiddle, keptAim, SHAPE, type EidolonAim } from '../../src/sim/eidolonShapes';
 import { orderEidolon } from '../../src/sim/orders';
 import { armyRun, startStage } from '../../src/sim/run';
@@ -239,9 +239,8 @@ if (process.argv.includes('--riders')) {
   };
   console.log(`\nEIDOLON-RIDERS: each call's worth against no call; the ten seconds from the call, then the fight played out (party at level ${LEVEL})\n`);
   console.log(['call'.padEnd(13), ' foes hp taken', ' felled', ' heroes hp lost', '   won', ' heroes hp at end', ' fight s'].join(' '));
-  const rows: [string, string | null, boolean][] = [['no call', null, true], ...IDS.flatMap((id): [string, string, boolean][] => [[`${id}`, id, true], [`${id} (old)`, id, false]])];
-  for (const [name, id, on] of rows) {
-    RIDERS.on = on;
+  const rows: [string, string | null][] = [['no call', null], ...IDS.map((id): [string, string] => [id, id])];
+  for (const [name, id] of rows) {
     const w = none();
     ARMIES.forEach((army, ai) => {
       const n = army.waves.length;
@@ -253,6 +252,5 @@ if (process.argv.includes('--riders')) {
     const m = (k: keyof Worth) => w[k] / Math.max(1, w.n);
     console.log([name.padEnd(13), pct(m('took')).padStart(14), pct(m('felled')), pct(m('lost')).padStart(15), pct(m('won')).padStart(6), pct(m('hp')).padStart(17), (m('ms') / 1000).toFixed(1).padStart(8)].join(' '));
   }
-  RIDERS.on = true;
 }
 EIDOLON_SHAPES.on = true;

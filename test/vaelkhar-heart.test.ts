@@ -1,5 +1,6 @@
 // VAELKHAR-HEART (`docs/notes/vaelkhar-heart.md`): the Heart he wants back. Held in a run (settled, or saved in a slot) it is noted in the save;
-// his binding with it held takes it back and gives the horn a gift (his drain 25% becomes 30%); without it nothing changes; the save keeps it.
+// his binding with it held takes it back and gives the horn a gift (since EIDOLON-RIDERS his strike a tenth harder; it was his drain 25%
+// becoming 30%); without it nothing changes; the save keeps it, and an old save that held or returned it loads and plays on.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bareBoard } from './bare';
@@ -7,8 +8,9 @@ import { addUnit, startBattle, stepBattle, type Battle } from '../src/sim/battle
 import { armEidolon } from '../src/sim/eidolons';
 import { orderEidolon } from '../src/sim/orders';
 import { readEidolons } from '../src/sim/warHorn';
-import { startedMeta, type Meta } from '../src/sim/meta';
-import { armyRun } from '../src/sim/run';
+import { loadMeta, startedMeta, type Meta } from '../src/sim/meta';
+import { armyRun, startStage } from '../src/sim/run';
+import { fightRelics, relicEffects } from '../src/sim/relics';
 import { settleRun } from '../src/sim/modes';
 import { recordOf } from '../src/sim/armies';
 import { chainById } from '../src/sim/eidolonChainData';
@@ -103,4 +105,38 @@ test('the save keeps the Heart (junk dropped)', () => {
   assert.equal(readEidolons({ horn: 0, heart: 'returned' })?.heart, 'returned');
   assert.equal(readEidolons({ horn: 0, heart: 'lost' })?.heart, undefined);
   assert.equal(readEidolons({ horn: 0 })?.heart, undefined);
+});
+
+test('an old save that equipped the Heart (from before EIDOLON-RIDERS: a run holding it, and the Heart returned) loads and plays on', () => {
+  // (the save as an older build wrote it: Vaelkhar bound and chosen, the Heart returned, and a run slot whose relics hold the Heart)
+  const m = ready();
+  assert.ok(bindChain(m, 'vaelkhar'));
+  noteHeart(m, ['dragonHeart']);
+  m.eidolons!.heart = 'returned';
+  const run = armyRun(5, 'orcs', m.party, m.castle);
+  run.relics = ['oathRing', 'dragonHeart'];
+  const store: Record<string, string> = { 'legends.meta': JSON.stringify(m), 'legends.run': JSON.stringify(run) };
+  const got = { getItem: (k: string) => store[k] ?? null };
+  const loaded = loadMeta(7, got);
+  assert.equal(loaded.eidolons?.heart, 'returned', 'the return is kept');
+  assert.ok(loaded.eidolons?.bound?.includes('vaelkhar'));
+  assert.equal(heartGift(loaded), HEART_GIFT, 'and the gift with it');
+  assert.equal(noteSavedHeart(loaded, got), false, 'a slot holding it never undoes the return');
+  // (the saved run, holding the Heart as a relic, starts its fight with the relic's own effect, and his call answers with the gift)
+  const saved = JSON.parse(store['legends.run']) as typeof run;
+  const b = startStage(saved);
+  assert.ok(fightRelics(relicEffects(saved.relics)).relics, 'the relic still reads');
+  b.phase = 'fight';
+  const boss = b.units.find((u) => u.side === 'foe')!;
+  const was = boss.hp;
+  assert.ok(armEidolon(b, 'vaelkhar', { gift: heartGift(loaded) }));
+  assert.ok(orderEidolon(b, 'vaelkhar'));
+  for (let i = 0; i < 3; i++) stepBattle(b);
+  assert.ok(boss.hp < was || !boss.alive, 'his strike lands');
+  // (a save that only held it, never bound with it, keeps it held and no gift)
+  const held = ready();
+  noteHeart(held, ['dragonHeart']);
+  const h = loadMeta(7, { getItem: (k) => (k === 'legends.meta' ? JSON.stringify(held) : null) });
+  assert.ok(heartHeld(h));
+  assert.equal(heartGift(h), 0);
 });

@@ -1,13 +1,13 @@
 // EIDOLON-RIDERS (docs/notes/eidolon-riders.md): the owner's new effect for each Eidolon, in the game's own statuses. Askel's foes burn and
 // are weakened; Aurelan's are blinded (the new twelfth ailment: their attacks miss) and his heroes healed half their health; Nivra's
 // frozen; Voltara's stunned and then slowed; Gorm's heroes guarded and shielded; Vaelkhar's strike the hardest of the six, with no rider.
-// Each number is a named constant (`EFFECT`); the old riders stay behind `RIDERS` for the measure.
+// Each number is a named constant (`EFFECT`).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bareBoard } from './bare';
 import { addUnit, startBattle, stepBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
 import { AIL, ailmentsOf, blindFor, blindMiss, hasAil } from '../src/sim/ailments';
-import { armEidolon, EFFECT, EIDOLONS, mightOf, RIDERS, STRIKE } from '../src/sim/eidolons';
+import { armEidolon, EFFECT, EIDOLONS, mightOf, STRIKE } from '../src/sim/eidolons';
 import { orderEidolon, replayLog } from '../src/sim/orders';
 import { REST } from '../src/sim/statRest';
 import { shownAilments, STATUS_STYLES } from '../src/render/statusStyles';
@@ -169,14 +169,6 @@ test('Vaelkhar: no rider, and his strike takes the most of the six off an elite 
   assert.equal(mightOf(b, 'vaelkhar'), EFFECT.MIGHT);
   assert.equal(mightOf(b, 'askel'), 1);
   assert.ok(STRIKE.BOSS * EFFECT.MIGHT < 1, 'a boss still outlives his strike');
-});
-
-test('the old riders are behind the switch; off, Vaelkhar strikes as the others do', (t) => {
-  RIDERS.on = false;
-  t.after(() => void (RIDERS.on = true));
-  const b = arena();
-  b.eidolon = { id: 'vaelkhar' };
-  assert.equal(mightOf(b, 'vaelkhar'), 1);
 });
 
 test('the effects replay from the log: a called fight played again from its orders ends the same', () => {

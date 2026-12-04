@@ -1,6 +1,6 @@
 # EIDOLON-RIDERS: the owner's new effects for each Eidolon
 
-On `claude/eidolon-riders`, from main at 0.690. Each Eidolon's call now leaves one effect of its own, in the game's own statuses, in
+On `claude/eidolon-riders`, from main at 0.690, main at 0.692 merged on. Each Eidolon's call now leaves one effect of its own, in the game's own statuses, in
 place of its old rider. The strike is as before (EIDOLON-EPIC's shapes and shares); the effect lands after its last hit, on the foes
 left standing or on the heroes. Every number is a named constant (`EFFECT` in `src/sim/eidolons.ts`); the tests are
 `test/eidolon-riders.test.ts`.
@@ -22,8 +22,9 @@ left standing or on the heroes. Every number is a named constant (`EFFECT` in `s
   as the old riders' were. An ailment on a foe goes through the usual rules: its resists, its save against the laying hero's DC (a save
   halves it), and on a boss the boss share and the hard-control ladder.
 - **What went:** Askel's warmth on the heroes, Aurelan's raising of the fallen and his shield, Nivra's slow on a boss in place of the
-  freeze, Voltara's ultimate charge and mana, Gorm's half damage (now the 30% guard) and boss stun, Vaelkhar's boon-strip and drain. The
-  old riders stay behind a switch (`RIDERS.on`, `legacyRider`) for the measure only.
+  freeze, Voltara's ultimate charge and mana, Gorm's half damage (now the 30% guard) and boss stun, Vaelkhar's boon-strip and drain. They
+  were kept behind a switch only while the measure below compared them, then taken out (the director's call): no recorded fight has an
+  Eidolon, so none needs them to replay, and there is no legacy switch.
 - **The ground fire** under Askel's torrent still smoulders where it scorched, a look only: the burning is on the foes now, so no burning
   zone is laid in the fight (`b.zones` stays empty).
 - **The strike's own holds** (EIDOLON-EPIC: Gorm's pillars throw the foes, Vaelkhar's chains pin them) are part of the strike, before the
@@ -49,7 +50,9 @@ a passive has been cast). So the blind is added to the ailments (`AilmentKey` `'
 
 His Heart's gift was a larger drain (30% not 25%). With no drain, the gift is now **his strike a tenth harder** (`HEART_GIFT` 0.1,
 `heartGift` in `src/sim/vaelkharHeart.ts`; `mightOf` multiplies `MIGHT` by it). His binding line says so ("when he answers it, his strike
-will fall a tenth harder"); the old update note stays as it was written.
+will fall a tenth harder"); the old update note stays as it was written. A save that held the Heart in a run, or returned it, loads and plays
+on: the return and the gift are kept, a slot holding it never undoes the return, and the relic's own effect is unchanged (tested in
+`vaelkhar-heart.test.ts`).
 
 ## The horn fan's lines (`NODE_LINES` in `src/hornFanRules.ts`)
 
@@ -60,14 +63,15 @@ will fall a tenth harder"); the old update note stays as it was written.
 | Aurelan | Blinds foes; heals heroes half |
 | Voltara | Stuns foes, then slows them |
 | Gorm | Heroes guarded and shielded |
-| Vaelkhar | The hardest strike; no rider |
+| Vaelkhar | The hardest strike of all |
 
 The cards and the picker read each Eidolon's `rider` line, rewritten with the effects.
 
 ## The measure (`node tools/eidolon-epic/power.mjs --riders --seeds 12`)
 
 Every army at four of its waves, 12 seeds, the call made as the fight begins and 4 s in, the party (knight, paladin, archer, warlock,
-cleric) at level 30. Each call against the same fight with no call, and the new effects against the old riders: the foes' health taken,
+cleric) at level 30. Each call against the same fight with no call, and (while they were kept, for this table) the new effects against the
+old riders: the foes' health taken,
 the foes felled and the heroes' health lost in the ten seconds from the call, then the fight played out. `--set-effect MIGHT=1.3,...`
 tries other numbers.
 
@@ -95,7 +99,7 @@ most in the heroes' health lost (Gorm 23.6% against Vaelkhar's 35.1%).
 How the numbers were reached (6 seeds each): Askel's first numbers (burn 6% a tick, weakened to 70% for 8 s) won 50.6%, the lowest, and
 were raised. The blind on blows alone, every other one, did not move Aurelan's at all (52.1% at 5, 6, 8 and 9 s); on blows and skills,
 every one, it takes his heroes' health lost from 31% to 28% at 7 s. Vaelkhar at ×1.33 won 55.7%, at ×1.25 55.7%, at ×1.15 53.9%; ×1.2 keeps
-him first by a little.
+him first by a little. The director settled these numbers.
 
 ## Replays and the recorded fights
 
