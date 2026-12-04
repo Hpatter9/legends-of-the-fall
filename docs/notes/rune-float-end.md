@@ -60,6 +60,10 @@ unchanged. `test/rune-floor.test.ts` already pins the Trial's seventh and the Ca
   - an army's last wave: the end card is clean;
   - a drop hung over the wave's card (moved clear), the end card, Settings and the codex: each card shows over it.
 
-  On the 0.714 build it cannot even run its checks: there is no `dropAll`, and the drop would hang. The shots are in
-  `docs/samples/rune-float-end/`: `daily-end-393.jpg`, `cut-short-393.jpg` and `army-end-393.jpg`.
-- The full `npm test`, `npm run typecheck` and `npm run web`: see the director's message.
+  On the 0.714 build (`before-` shots), the owner's case shows:
+  - the drop left hanging on the end card;
+  - a drop over the end card, over Settings and over the codex.
+
+  On this branch every check passes at 393x852, 360x780 and 412x915, with no page error. The shots are in `docs/samples/rune-float-end/`:
+  `daily-end-<w>.jpg`, `cut-short-<w>.jpg` and `army-end-<w>.jpg`, and the `before-` ones at 393.
+- The full `npm test`: 3812 pass, none failing. `npm run typecheck` and `npm run web` are clean.
