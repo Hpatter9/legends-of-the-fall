@@ -27,6 +27,8 @@ import { propCell, RISK_RIM, TRAP_LOOKS, trapCell } from './trapLooks';
 import { hasTrapArt, loadTrapArt, TRAP_ART_SCALE, trapTexture } from './trapArt';
 import { HAZARD_LOOKS } from './hazardLooks';
 import { flicker, sway } from './ambient';
+import { CLIFF_DROP, CLIFF_FADE_FROM, cliffTiles } from './vistaRules';
+import { VISTA_PAINTED } from '../vistaArtData';
 import { faceOf, FACE_NAMES, FLOORS, floorRoles, fringesOf, pathOf, ROLES, seamsOf, slotOf, type Fringe, type Role } from './floorRules';
 import { floorArt, gradedGround, loadFloorArt, type FloorArt } from './floorArt';
 import { turnTile } from '../sim/turn';
@@ -334,6 +336,9 @@ export class BoardView {
       if (holdSpritesReady(hold) && floorArt(hold)) this.layRim(b);
       else void Promise.all([loadHoldSprites(hold), loadFloorArt(hold)]).then(([got, floor]) => got && floor && this.board === b && this.built && this.layRim(b));
     }
+    // (BATTLE-VISTA: the cliff the board stands on, under its near sides, however the section lies; once the land's faces are here)
+    if (floorArt(hold)) this.layCliff(b, look, rot);
+    else void loadFloorArt(hold).then((got) => got && this.board === b && this.built && this.layCliff(b, look, rot));
     this.marks = this.built.marks;
     this.rings = this.built.rings;
     this.root.addChild(...this.built.tiles);
@@ -359,10 +364,13 @@ export class BoardView {
     const c = new Container();
     c.sortableChildren = true;
     c.addChild(...built.tiles);
+    // (BATTLE-VISTA: the Last Stand's field stands on its cliff too)
+    const cliff = cliffOf(b, look, 0);
+    if (cliff) c.addChild(cliff);
     const bounds = c.getLocalBounds();
     let tex: Texture;
     try {
-      tex = this.renderer ? this.renderer.generateTexture({ target: c, resolution: 1 }) : Texture.EMPTY;
+      tex = this.renderer ?this.renderer.generateTexture({ target: c, resolution: 1 }) : Texture.EMPTY;
     } finally {
       c.destroy({ children: true });
       for (const x of built.tex) x.release();
@@ -409,6 +417,9 @@ export class BoardView {
   }
 
   private dropOld(): void {
+    // (BATTLE-VISTA: the section walked off keeps its cliff until it goes)
+    if (this.oldCliff && !this.oldCliff.destroyed) this.oldCliff.destroy({ children: true });
+    this.oldCliff = null;
     if (!this.old) return;
     for (const t of this.old.tiles) if (!t.destroyed) t.destroy({ children: true });
     for (const x of this.old.tex) x.release();
@@ -548,6 +559,9 @@ export class BoardView {
     const c = new Container();
     c.sortableChildren = true;
     c.addChild(...built.tiles);
+    // (BATTLE-VISTA: with its cliff, so a section of the road behind stands on rock as the one fought does)
+    const cliff = cliffOf(s.board, s.look, s.rot);
+    if (cliff) c.addChild(cliff);
     const bounds = c.getLocalBounds();
     let tex: Texture;
     try {
@@ -927,6 +941,27 @@ export class BoardView {
   /** Whether the board's rim is laid (the page's light and life wait for it). */
   get rimLaid(): boolean {
     return this.rim.length > 0;
+  }
+
+  /** BATTLE-VISTA (`vistaRules.ts`): the cliff the board stands on. Under each tile on the board's two near edges, the only sides the camera
+   *  sees, its column's face runs on down past the common foot as the land's own painted rock (the hold sheet's tall face, sheared to the
+   *  tile's side as the columns' faces are), darkening and fading into the depth below, so the board no longer floats in front of the
+   *  backdrop. Two pictures a land (one for each side), made once; a sprite a tile, behind everything. Looks only. */
+  private cliff: Container | null = null;
+  private oldCliff: Container | null = null;
+  private layCliff(b: Board, look: Look, rot: Rot): void {
+    // (a march's build keeps the section walked off on the stage, cliff and all, until `dropOld`; any other build has cleared the stage)
+    if (this.cliff && !this.cliff.destroyed) {
+      if (this.old && this.cliff.parent) {
+        this.oldCliff?.destroy({ children: true });
+        this.oldCliff = this.cliff;
+      } else this.cliff.destroy({ children: true });
+    }
+    this.cliff = null;
+    const c = cliffOf(b, look, rot);
+    if (!c) return;
+    this.root.addChild(c);
+    this.cliff = c;
   }
 
   /** LAND-IDENTITY: lay what stands round the board and on it (`landRimRules.ts`): the rim's columns outside the two far edges (cavern
@@ -1880,4 +1915,115 @@ function paintTrap(g: CanvasRenderingContext2D, t: Tile, area: Area, strike?: Ha
     }
     g.stroke();
   } else ring(TW * 0.3, TH * 0.3, css(0.6));
+}
+
+/** BATTLE-VISTA: a land's cliff face for one side of a near-edge tile (`layCliff`): the hold sheet's tall face repeated down `CLIFF_DROP`
+ *  past the foot, sheared to the side, the land's own earth laid over it as its columns' faces are, then darkened and faded into the depth
+ *  from `CLIFF_FADE_FROM` down. Made once a land and side, and kept. */
+const cliffs = new Map<string, Texture>();
+function cliffTexture(area: Area, side: 'u' | 'v', fa: FloorArt): Texture {
+  const key = `${area}:${side}`;
+  const had = cliffs.get(key);
+  if (had && !had.destroyed) return had;
+  const fset = FLOORS[area];
+  const w = TW / 2;
+  const h = TH / 2 + CLIFF_DROP;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d', SOFT)!;
+  // (the face's slant: its top edge rises to the right on the +u side, falls to the right on the +v side)
+  const y0 = side === 'u' ? TH / 2 : 0;
+  const y1 = side === 'u' ? 0 : TH / 2;
+  g.beginPath();
+  g.moveTo(0, y0);
+  g.lineTo(w, y1);
+  g.lineTo(w, y1 + CLIFF_DROP);
+  g.lineTo(0, y0 + CLIFF_DROP);
+  g.closePath();
+  g.clip();
+  g.fillStyle = side === 'u' ? '#0c0a10' : '#14100c';
+  g.fillRect(0, 0, w, h);
+  const col = FACE_NAMES.indexOf(fset.faces.tall);
+  const sx = (col % 6) * 64;
+  const sy = Math.floor(col / 6) * 120;
+  const img = side === 'u' ? fa.faces.right : fa.faces.left;
+  g.imageSmoothingEnabled = true;
+  for (let k = 0; k * HH < CLIFF_DROP + HH; k++) {
+    g.setTransform(w / 64, (y1 - y0) / 64, 0, HH / 20, 0, y0 + k * HH);
+    g.drawImage(img, sx, sy + 20 + (k % 4) * 20, 64, 20, 0, 0, 64, 20.6);
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  if (fset.faceTint) {
+    g.globalCompositeOperation = 'color';
+    g.fillStyle = fset.faceTint;
+    g.fillRect(0, 0, w, h);
+  }
+  if (fset.tone) {
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = fset.tone;
+    g.fillRect(0, 0, w, h);
+  }
+  // (darker the deeper, then gone into the depth)
+  g.globalCompositeOperation = 'source-atop';
+  const dark = g.createLinearGradient(0, 0, 0, h);
+  dark.addColorStop(0, 'rgba(0,0,0,0.05)');
+  dark.addColorStop(1, 'rgba(0,0,0,0.85)');
+  g.fillStyle = dark;
+  g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'destination-in';
+  const fade = g.createLinearGradient(0, 0, 0, h);
+  fade.addColorStop(0, 'rgba(0,0,0,1)');
+  fade.addColorStop(CLIFF_FADE_FROM, 'rgba(0,0,0,1)');
+  fade.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = fade;
+  g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'source-over';
+  const tex = Texture.from(c);
+  cliffs.set(key, tex);
+  return tex;
+}
+
+/** BATTLE-VISTA: the cliff under a section's near sides, a sprite a face (`layCliff`, and baked with a finished section of the road). Null
+ *  until the land's faces are here, or where it has none. */
+function cliffOf(b: Board, look: Look, rot: Rot): Container | null {
+    // (a land with its painting stands on the painting's own clifftop and cliffs: `backdrop.ts`)
+    if (VISTA_PAINTED.includes(b.area)) return null;
+    const fa = floorArt(FLOORS[b.area].hold);
+    if (!fa) return null;
+    const f: Frame = { rot, ou: 0, ov: 0, w: b.w, d: b.d };
+    // (the tiles as they are drawn: an army road's trimmed tiles and a chasm are not, so the edge they leave has its face)
+    const depth = b.tiles.some((t) => t.scene) ? sceneDepth(b) : null;
+    const held = new Set((b.pieces ?? []).map((p) => p.v * b.w + p.u));
+    const cells: { u: number; v: number; U: number; V: number }[] = [];
+    const foot = new Map<number, number>();
+    for (let v = 0; v < b.d; v++)
+      for (let u = 0; u < b.w; u++) {
+        const raw = tileAt(b, u, v);
+        if (!raw || raw.chasm) continue;
+        const edge = Math.min(u, v, b.w - 1 - u, b.d - 1 - v);
+        if (depth && depth[v * b.w + u] >= 3 && !held.has(v * b.w + u) && raw.scene !== 'water' && raw.scene !== 'lava' && edge < 1 + ((mixSeed(b.seed, 0xed9e, u, v) >>> 0) % 3)) continue;
+        const [U, V] = turnTile(rot, u, v, b.w, b.d);
+        // (where its column's foot is, as `column` paints it: a road's scenery sunk a step or two, a road's column a short skirt under its
+        // top rather than a cliff down to the common foot, a boss's arena on its plinth)
+        const h = raw.h - (raw.scene ? Math.min(2, Math.max(0, depth![v * b.w + u] - 1)) : 0);
+        const skirt = depth ? Math.min(h, ROAD_SKIRT) : h;
+        foot.set(v * b.w + u, (skirt - h) * HH + FOOT + (look.boss && !depth ? HH : 0));
+        cells.push({ u, v, U, V });
+      }
+    // (the mire's open water rings its near sides where its rim is laid: it runs out into the mist, no cliff under it)
+    const tiles = cliffTiles(cells, !look.boss && rot === 0 && RIMS[b.area].near > 0);
+    if (!tiles.length) return null;
+    const c = new Container();
+    c.zIndex = -1e5 - 1;
+    const tint = darkTint(b.area);
+    for (const t of tiles) {
+      const [x, y] = project(f, t.u, t.v, 0);
+      const sp = new Sprite(cliffTexture(b.area, t.side, fa));
+      // (the face's top edge is the column's foot: from its bottom corner to its right corner (+U), or its left corner to its bottom (+V))
+      sp.position.set(t.side === 'u' ? x : x - TW / 2, y + (foot.get(t.v * b.w + t.u) ?? FOOT));
+      sp.tint = tint;
+      c.addChild(sp);
+    }
+    return c;
 }

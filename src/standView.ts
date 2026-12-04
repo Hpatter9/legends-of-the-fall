@@ -58,7 +58,10 @@ import { iconImg, relicIcon } from './render/items';
 import { BoardView } from './render/boardView';
 import { Fx } from './render/fx';
 import { UnitSprite } from './render/unitView';
-import { setBackdrop, panBackdrop } from './render/backdrop';
+import { lockVista, setBackdrop, panBackdrop } from './render/backdrop';
+import type { Plateau } from './render/vistaRules';
+/** BATTLE-VISTA: the corners of the field's top surface in world px (a square of `FIELD` tiles a side, its top corner at the origin). */
+const STAND_BOX_OF = (field: number, tw: number, th: number): Plateau => ({ left: [(-field * tw) / 2, (field * th) / 2], top: [0, 0], right: [(field * tw) / 2, (field * th) / 2], bottom: [0, field * th] });
 import { at, depth, setFrame, HH, TH, TW } from './render/iso';
 import { easeTo, EASE_MOVE_MS, EASE_ZOOM_MS } from './render/cameraRules';
 import { bossHit, NUDGE_MS, nudgeOffset, wheelStep } from './render/standCam';
@@ -121,6 +124,8 @@ const GAIN_MS = 4200;
 const EDGE_DIR: Record<Edge, [number, number]> = { north: [1, -0.5], east: [1, 0.5], south: [-1, 0.5], west: [-1, -0.5] };
 
 export class StandView {
+  /** BATTLE-VISTA: the field's tiles' box, for the painting locked under it (made once: `lockVista` keeps it while it is the same). */
+  private standBox: Plateau | null = null;
   private host: StandHost;
   private root!: HTMLElement;
   private input!: HTMLElement;
@@ -1229,6 +1234,8 @@ export class StandView {
     const n = nudgeOffset(this.nudge, this.fx.calm());
     this.world.position.set(Math.round(this.room.x + this.room.w / 2 - this.cx * k) + n.x, Math.round(this.room.y + this.room.h / 2 - this.cy * k) + n.y);
     panBackdrop((this.cx - 0) / (FIELD * TW), (this.cy - (FIELD * TH) / 2) / (FIELD * TH));
+    // (BATTLE-VISTA: the land's painting locked under the field, its plateau under the field's tiles)
+    lockVista(k, this.world.x, this.world.y, (this.standBox ??= STAND_BOX_OF(FIELD, TW, TH)));
     const w = this.world;
     this.fx.view = { x0: (0 - w.x) / k + 4, x1: (viewW() - w.x) / k - 4, y0: (this.room.y - w.y) / k + 4, y1: (this.room.y + this.room.h - w.y) / k };
   }

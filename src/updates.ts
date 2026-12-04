@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.697.0',
+    date: '2026-12-03',
+    title: 'Painted views behind every battle',
+    notes: ['Every land\'s battlefield now stands on a painted clifftop: forests, snowfields, lava, ruins and more spread out below and behind the board.', 'The paintings live a little: lava glows, forges burn, water shimmers, birds pass and mist drifts in the hollows.'],
+  },
+  {
     version: '0.696.0',
     date: '2026-12-03',
     title: 'The quest board',

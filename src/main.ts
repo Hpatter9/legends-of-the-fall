@@ -184,7 +184,8 @@ import { bindSpellbook } from './spellbook';
 import { snapSpell } from './sim/spellAim';
 import { fitSchool, schoolOf } from './sim/schools';
 import { armDecree, castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId } from './sim/decrees';
-import { setBackdrop, panBackdrop } from './render/backdrop';
+import { lockVista, setBackdrop, setVistaRest, panBackdrop } from './render/backdrop';
+import { surfaceCorners, type Plateau } from './render/vistaRules';
 import { BoardView, loadBoardArt } from './render/boardView';
 import { keepGroup, readyStep } from './render/texReady';
 import { fighterSheets } from './render/texReadyRules';
@@ -2520,6 +2521,8 @@ class Game {
   private pinch: { d0: number; z0: number; mx: number; my: number } | null = null;
   private bbox = { x0: 0, x1: 0, y0: 0, y1: 0 };
   /** BIGGER-BOARD: the board's tiles alone (`layout`). */
+  /** BATTLE-VISTA: the corners of the board's top surface (world px), which the land's painting's plateau is laid under. */
+  private surface: Plateau = { left: [0, 0], top: [0, 0], right: [0, 0], bottom: [0, 0] };
   private tileBox = { x0: 0, x1: 0, y0: 0, y1: 0 };
 
   /** ULT-CAMERA: a show's frame (or a spell's glance) had the camera last frame, so its end is seen and the follow glides back; and the
@@ -2727,6 +2730,7 @@ class Game {
     let x1 = -Infinity;
     let y0 = Infinity;
     let y1 = -Infinity;
+    const tops: { x: number; y: number }[] = [];
     for (let v = 0; v < b.d; v++)
       for (let u = 0; u < b.w; u++) {
         const h = tileAt(b, u, v)!.h;
@@ -2736,7 +2740,10 @@ class Game {
         // (room over the far tiles for the fighters standing on them)
         y0 = Math.min(y0, y - TH / 2 - 52);
         y1 = Math.max(y1, y + TH / 2 + h * HH + FOOT);
+        // (BATTLE-VISTA: the tiles' tops, whose outer corners the painting's plateau is laid under)
+        tops.push({ x, y });
       }
+    this.surface = surfaceCorners(tops, TW, TH);
     const pad = 10;
     const fit = Math.min(3, (area.w - pad * 2) / (x1 - x0), (area.h - pad * 2) / (y1 - y0));
     const k = Math.min(3, fit * (b.riftWorld ? 1 : ZOOM));
@@ -2745,6 +2752,8 @@ class Game {
     this.ghost.scale.set(k);
     this.area = area;
     this.measureSafeRect(true);
+    // (BATTLE-VISTA: where the board's middle rests on the screen, which the depth's plateau is laid under)
+    setVistaRest((this.safe.y + this.safe.h / 2) / viewH());
     const scenic = landmarkBounds(b, { rot: chainOf(this.run)?.[this.run.stage - 1]?.rot ?? 0, ou: 0, ov: 0, w: b.w, d: b.d });
     this.bbox = scenic ? { x0: Math.min(x0, scenic.x0), x1: Math.max(x1, scenic.x1), y0: Math.min(y0, scenic.y0), y1: Math.max(y1, scenic.y1) } : { x0, x1, y0, y1 };
     // (BIGGER-BOARD: the tiles alone, their far tops at y0, for the follow to set its view down on: not the scenery round them, nor the
@@ -2915,7 +2924,15 @@ class Game {
     const { x0, x1, y0, y1 } = this.bbox;
     const fx = x1 > x0 ? (this.cx - (x0 + x1) / 2) / (x1 - x0) : 0;
     const fy = y1 > y0 ? (this.cy - (y0 + y1) / 2) / (y1 - y0) : 0;
-    panBackdrop(fx, fy);
+    // (BATTLE-VISTA: the depth below follows the zoom too, a part as much, from the widest the player may pinch out to)
+    panBackdrop(fx, fy, this.zoom / this.camLimits().lo);
+    // (a land's painting is locked to the board: its plateau under the board's tiles)
+    {
+      // (in the page's px: the canvas's own place and its size against the stage's, which a frame on it does not move)
+      const c = this.app.canvas;
+      const r = (c.offsetWidth || this.app.screen.width) / this.app.screen.width;
+      lockVista(k * r, c.offsetLeft + this.baseX * r, c.offsetTop + this.baseY * r, this.surface);
+    }
     // (the labels may use the board's room on the screen, in world px)
     const w = this.world;
     this.boardView.cull(this.fx.view = { x0: (0 - w.x) / k + 4, x1: (viewW() - w.x) / k - 4, y0: (this.area.y - w.y) / k + 4, y1: (this.area.y + this.area.h - w.y) / k });
