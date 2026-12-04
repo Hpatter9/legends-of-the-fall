@@ -142,3 +142,19 @@ Level with main: each difference is within the run-to-run spread seen before (a 
   - none for a hero or an unpainted foe;
   - the build serves the faces offline and smooths them.
 - `npm run typecheck`, `npm run web`, and `npm test -- foe-hires ui-standard nemesis duel daily codex`.
+
+## BOSS-INTRO-FACES: the boss's intro card painted
+
+The boss's intro card (`main.ts` `startIntro`, as a boss's wave is set up) showed the herald's painting for the six Calamity heralds, and
+for every other boss the sprite's whole figure blown up to fill the card: four to six screen pixels a sheet pixel, the blockiest sight
+in the game. It now shows, where the boss has no herald painting, its cine painting (`bossFigure` in `foeFace.ts`: the painting of its
+kind, or of the painted foe drawn from its sheet, through `figArt` in `render/paintedArt.ts`, already bundled for the films, so no new
+file). The painting is an upright 2:3 figure: the card's picture is as tall as a herald's bust and two thirds as wide
+(`#bossCard .heraldIntro.bossFigure`), with the herald's slide-in and its reduced-motion fade.
+
+Every army boss has a painting but the Wildwood's second (`forestBoss2`), which keeps its sprite (`test/foe-hires.test.ts`). The Alpha
+Werewolf's painting is the beast standing in armour where its sprite crouches: the film's look, not the board's.
+
+Shots: `node tools/boss-intro-faces/shots.mjs [prefix]` (`ROOT=` another build for the before) plays the orcs', the undead's and the
+beasts' first bosses (the Orc Chieftain, the Bone Captain, the Alpha Werewolf) at the three phones, DPR 3:
+`docs/samples/boss-intro-faces/before-*` (main 0.706.0) and `after-*`, and `before-after-393.webp` side by side.

@@ -4,6 +4,7 @@
 // shows the sprite portrait it was given.
 
 import { foeFaceOf, foeFaceUrl } from './foeFaceRules';
+import { figArt } from './render/paintedArt';
 
 const pictures = new Map<string, HTMLImageElement>();
 /** How many canvas pixels a face takes for each CSS pixel it is shown at. */
@@ -42,4 +43,20 @@ export function foeFace(def: string, size: number, fallback: HTMLCanvasElement):
   if (pic.complete && pic.naturalWidth) draw(pic, true);
   else pic.addEventListener('load', () => draw(pic, true), { once: true });
   return c;
+}
+
+/**
+ * BOSS-INTRO-FACES: a boss's whole painted figure for its intro card, where it has no herald painting: the cine painting of its kind (or
+ * of the painted foe drawn from its sheet), as an upright cutout. Null when it has none: the card keeps the sprite's whole figure.
+ */
+export function bossFigure(def: string, cls: string): HTMLImageElement | null {
+  const id = foeFaceOf(def);
+  const art = id ? figArt(`foe:${id}`) : null;
+  if (!art) return null;
+  const img = document.createElement('img');
+  img.src = art.url;
+  img.className = `${cls} bossFigure`;
+  img.alt = '';
+  img.draggable = false;
+  return img;
 }
