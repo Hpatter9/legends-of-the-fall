@@ -167,12 +167,15 @@ export class KeepMapView {
    *  smaller size whole). A frame draws from one size (`level`, by `artLevel`), and only the tiles on the screen
    *  (`view`), their edges on whole device px (`dev`, the frame's transform) so no seam shows. */
   private art = ART_LEVELS.map(() => new Map<string, Tile[]>());
-  /** A piece's full size is cut only once it is drawn close in (`want`, a few a frame, the smaller drawn meanwhile) from its picture
-   *  (`srcs`), and let go again when the map has been zoomed out a while (`closeAt`, when it last drew close in). */
+  /** A piece's full size is cut from its picture (`srcs`): one a frame wants at once (`want`, the smaller drawn meanwhile), the rest
+   *  ahead (`ahead`). */
   private srcs = new Map<string, HTMLImageElement>();
   private want = new Set<string>();
-  private closeAt = 0;
   private cutting = false;
+  /** CASTLE-DETAIL 3: the full sizes cut ahead, once the castle is drawn, one in each idle moment (`ahead`, the ground's tiles nearest the
+   *  view first, then the pieces), so the first zoom close in finds them ready; held while the Castle tab runs, let go when it stops. */
+  private ahead: string[] = [];
+  private queued = false;
   /** The ground's two pictures and the wall it was put together for: its full-size tiles are cut from them one by one, as each is first
    *  drawn close in (a tile not cut yet is null, the two-thirds drawn in its place). Holding the whole at full size, drawn or not, cost the
    *  close zoom a fifth of its frame rate on the throttled phone. */
@@ -366,6 +369,21 @@ export class KeepMapView {
     this.running = false;
     cancelAnimationFrame(this.raf);
     this.raf = 0;
+    this.letGoFull();
+  }
+
+  /** CASTLE-DETAIL 3: the full sizes let go (the Castle tab left): cut again ahead when it is next shown. */
+  private letGoFull(): void {
+    for (const [name, tiles] of this.art[0]) {
+      for (const t of tiles) {
+        if (t.im && 'close' in t.im) t.im.close();
+        if (name === 'ground') t.im = null;
+      }
+      if (name !== 'ground') this.art[0].delete(name);
+    }
+    this.want.clear();
+    this.ahead = [];
+    this.queued = false;
   }
 
   private loop(t: number): void {
@@ -916,15 +934,29 @@ export class KeepMapView {
     for (const t of tiles) bake(t);
   }
 
-  /** CASTLE-DETAIL 2: after a frame, the full sizes it wanted cut, one at a time when the page is idle (not in a frame's drawing), and,
-   *  zoomed out for half a minute, the full sizes let go. */
+  /** CASTLE-DETAIL 2: after a frame, the full sizes it wanted cut, one at a time when the page is idle (not in a frame's drawing); and
+   *  (CASTLE-DETAIL 3) once the castle is drawn, every full size queued to be cut ahead. */
   private settleArt(): void {
-    const now = performance.now();
-    if (this.level === 0) this.closeAt = now;
-    if (this.want.size && !this.cutting) {
+    if (!this.queued && this.running && this.rendered && this.art[0].has('ground') && [...this.pics.values()].every(Boolean)) {
+      this.queued = true;
+      const tiles = this.art[0].get('ground')!;
+      const [cx, cy] = [this.cam?.x ?? C[0], this.cam?.y ?? C[1]];
+      const far = (t: Tile) => Math.hypot(((t.u0 + t.u1) / 2) * WORLD.w - cx, ((t.v0 + t.v1) / 2) * WORLD.h - cy);
+      const order = tiles.map((t, i) => [far(t), i] as const).sort((a, b) => a[0] - b[0]);
+      // (this hour's pieces: the other hour's full ones let go)
+      const now = (n: string) => this.v(n.replace(/-dusk$/, '')) === n;
+      for (const [name, ts] of this.art[0])
+        if (name !== 'ground' && !now(name)) {
+          this.art[0].delete(name);
+          for (const t of ts) if (t.im && 'close' in t.im) t.im.close();
+        }
+      this.ahead = [...order.map(([, i]) => `ground#${i}`), ...[...this.srcs.keys()].filter(now)];
+    }
+    if ((this.want.size || this.ahead.length) && !this.cutting) {
       this.cutting = true;
       const next = (): void => {
-        const name = this.want.values().next().value;
+        // (what a frame asked for first, then what is cut ahead)
+        const name = this.want.values().next().value ?? this.ahead.shift();
         if (name === undefined) {
           this.cutting = false;
           return;
@@ -935,18 +967,10 @@ export class KeepMapView {
           const im = this.srcs.get(name);
           if (im && !this.art[0].has(name)) this.holdArt(name, im, im.naturalWidth, im.naturalHeight, false, 0);
         }
-        idle(next);
+        idle(next, this.want.size > 0);
       };
-      idle(next);
+      idle(next, this.want.size > 0);
     }
-    if (this.level !== 0 && now - this.closeAt > 30000)
-      for (const [name, tiles] of this.art[0]) {
-        for (const t of tiles) {
-          if (t.im && 'close' in t.im) t.im.close();
-          if (name === 'ground') t.im = null;
-        }
-        if (name !== 'ground') this.art[0].delete(name);
-      }
   }
 
   /** CASTLE-DETAIL 2: the ground's full-size tile `i` cut from its two pictures: the countryside, and the town inside the wall. */
@@ -1039,6 +1063,7 @@ export class KeepMapView {
         const H = Math.round(WORLD.h * KEEP_ART_RES);
         this.art[0].set('ground', groundTiles(W, H, GROUND_TILE, 0).map(([x, y, w, h]) => ({ im: null, u0: x / W, v0: y / H, u1: (x + w) / W, v1: (y + h) / H })));
         this.gsrc = { gr, tw, poly: [...this.poly] };
+        this.queued = false;
         this.base = null;
         this.rendered = true;
         this.baseKey = key;
@@ -1823,10 +1848,10 @@ function bake(t: Tile): void {
   );
 }
 
-/** When the page is next idle (soon, at most a tenth of a second on). */
-function idle(f: () => void): void {
-  if (typeof requestIdleCallback === 'function') requestIdleCallback(() => f(), { timeout: 100 });
-  else setTimeout(f, 16);
+/** When the page is next idle: soon (at most a tenth of a second on) if `soon`, else whenever it is. */
+function idle(f: () => void, soon: boolean): void {
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(() => f(), soon ? { timeout: 100 } : undefined);
+  else setTimeout(f, soon ? 16 : 50);
 }
 
 /** CASTLE-DETAIL 2: a tile of a held picture: its pixels and the share of the picture it covers. */
