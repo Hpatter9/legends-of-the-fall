@@ -16,6 +16,7 @@ import { heroName } from './sim/heroNames';
 import { trophyWords } from './sim/revenge';
 import { UNITS } from './sim/units';
 import { TAUNT_FOE, TAUNT_HERO, SCAR_FRAME } from './expansionArt';
+import { foeFace } from './foeFace';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -123,7 +124,7 @@ export class TauntCuts {
     // (the nemesis: its sprite's portrait in its rank's frame, its scars on the frame)
     const foe = el('span', 'tcFace tcFoe');
     const sheet = UNITS[t.base]?.sheet;
-    if (sheet) foe.append(portrait(sheet, 96));
+    if (sheet) foe.append(foeFace(t.base, 46, portrait(sheet, 96)));
     if (t.scars > 0) {
       const scars = el('img', 'tcScars');
       scars.src = SCAR_FRAME[Math.min(3, t.scars) - 1];
