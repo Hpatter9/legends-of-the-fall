@@ -9,10 +9,8 @@ import {
 } from '../src/heroFieldRules';
 import { ALL_HEROES } from '../src/sim/units';
 import { ARMIES } from '../src/sim/armies';
-import { questById } from '../src/sim/questData';
 import { KEEP_AT, MAP, campAt } from '../src/warTableRules';
-import { NOTE_H, NOTE_W, BUNDLE_H, BUNDLE_W, layNotes, noteAt, pieceBox, placeOf, questNotes, sealGlow, tiltOf } from '../src/warTableQuestRules';
-import type { Meta } from '../src/sim/meta';
+import { BUNDLE_H, BUNDLE_W, bundleGlow, layBundle, onBundle, pieceBox } from '../src/warTableQuestRules';
 import { FIELD_ART } from '../src/heroFieldArtData';
 
 // (the field's canvas at the three phones: the page between the top bar and the tabs, about this tall)
@@ -278,78 +276,48 @@ test('HERO-FIELD 2: the field has no row of buttons; a tap is a hero, its chevro
 });
 
 // ---- the quests on the war table ----
+// (WAR-TABLE-NOTES, the owner's call: the notes once pinned for each quest are gone; the quest board's bundle by the keep alone stays)
 
-test('a quest is pinned by the army its goal names, else by the camp of its battle\'s land, else by the keep', () => {
-  const orcs = ARMIES.findIndex((a) => a.id === 'orcs');
-  assert.deepEqual(placeOf(questById('cartersWheels')!), { kind: 'camp', i: orcs, by: 'army' });
-  const yokai = ARMIES.findIndex((a) => a.id === 'yokai');
-  assert.deepEqual(placeOf(questById('twoBladesBridge')!), { kind: 'camp', i: yokai, by: 'land' });
-  assert.deepEqual(placeOf(questById('roundForTheHouse')!), { kind: 'keep' });
-});
-
-test('the notes are the papers up on the quest board (stamped first, then unread), each with its giver and its look; the pool is not shown (QUEST-BOARD)', () => {
-  const m = { quests: { active: [{ id: 'quietHands', progress: 0, took: 1, v: 1 }, { id: 'cartersWheels', progress: 3, took: 1, v: 1 }, { id: 'freshBread', progress: 0, took: 1, v: 1, unread: true }], offers: [{ id: 'twosCompany', giver: 'gwen', day: 1 }], done: [] } } as unknown as Meta;
-  const notes = questNotes(m, (q) => q.giver);
-  assert.deepEqual(notes.map((n) => [n.id, n.state]), [['cartersWheels', 'ready'], ['freshBread', 'new'], ['quietHands', 'going']]);
-  assert.equal(notes[0].giver, 'gwen');
-  assert.deepEqual(questNotes({} as Meta, (q) => q.giver), []);
-});
-
-/** Whether two laid notes overlap. */
-const overlap = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }) => Math.abs(a.x - b.x) * 2 < a.w + b.w && Math.abs(a.y - b.y) * 2 < a.h + b.h;
 const coversBox = (l: { x: number; y: number; w: number; h: number }, b: { x0: number; y0: number; x1: number; y1: number }) => l.x + l.w / 2 > b.x0 && l.x - l.w / 2 < b.x1 && l.y + l.h / 2 > b.y0 && l.y - l.h / 2 < b.y1;
 
-test('the collision pass: no note covers a camp, the keep or another note, and every note stays on the map, near its place', () => {
+test('the quest board\'s bundle lies by the keep, covering no camp or the keep, on the map, the same every time', () => {
   const camps = ARMIES.map((_, i) => campAt(i));
-  // (a crowded table: the bundle, then three notes at each camp and four at the keep)
-  const anchors = [
-    { at: KEEP_AT, w: BUNDLE_W, h: BUNDLE_H, tilt: 0 },
-    ...camps.flatMap((c, i) => [0, 1, 2].map((k) => ({ at: c, w: NOTE_W, h: NOTE_H, tilt: tiltOf(`q${i}-${k}`) }))),
-    ...[0, 1, 2, 3].map((k) => ({ at: KEEP_AT, w: NOTE_W, h: NOTE_H, tilt: tiltOf(`k${k}`) })),
-  ];
-  const laid = layNotes(anchors, camps);
-  assert.equal(laid.length, anchors.length);
-  const boxes = [...camps.map((c) => pieceBox(c)), pieceBox(KEEP_AT, true)];
-  laid.forEach((l, i) => {
-    for (const b of boxes) assert.ok(!coversBox(l, b), `note ${i} covers a piece`);
-    for (let j = 0; j < i; j++) assert.ok(!overlap(l, laid[j]), `notes ${i} and ${j} overlap`);
-    assert.ok(l.x - l.w / 2 >= MAP.x && l.x + l.w / 2 <= MAP.x + MAP.w && l.y - l.h / 2 >= MAP.y && l.y + l.h / 2 <= MAP.y + MAP.h, `note ${i} on the map`);
-    // (near its place: within about two plinths)
-    assert.ok(Math.hypot(l.x - anchors[i].at[0], l.y - anchors[i].at[1]) < 560, `note ${i} near its place`);
-  });
-  // (the same every time)
-  assert.deepEqual(layNotes(anchors, camps), laid);
+  const l = layBundle(camps);
+  assert.deepEqual([l.w, l.h], [BUNDLE_W, BUNDLE_H]);
+  for (const b of [...camps.map((c) => pieceBox(c)), pieceBox(KEEP_AT, true)]) assert.ok(!coversBox(l, b), 'the bundle covers a piece');
+  assert.ok(l.x - l.w / 2 >= MAP.x && l.x + l.w / 2 <= MAP.x + MAP.w && l.y - l.h / 2 >= MAP.y && l.y + l.h / 2 <= MAP.y + MAP.h, 'on the map');
+  // (beside the keep: within about two plinths)
+  assert.ok(Math.hypot(l.x - KEEP_AT[0], l.y - KEEP_AT[1]) < 400, 'near the keep');
+  assert.deepEqual(layBundle(camps), l);
 });
 
-test('a tap finds the note under it, or the nearest within a finger\'s size at any zoom', () => {
-  const camps = ARMIES.map((_, i) => campAt(i));
-  const laid = layNotes([{ at: KEEP_AT, w: BUNDLE_W, h: BUNDLE_H, tilt: 0 }, { at: camps[0], w: NOTE_W, h: NOTE_H, tilt: 0 }], camps);
-  assert.equal(noteAt([laid[0].x, laid[0].y], 1, laid), 0);
-  assert.equal(noteAt([laid[1].x, laid[1].y], 1, laid), 1);
+test('a tap on the bundle, or within a finger\'s size of it at any zoom, finds it', () => {
+  const l = layBundle(ARMIES.map((_, i) => campAt(i)));
+  assert.ok(onBundle([l.x, l.y], 1, l));
   // (zoomed far out, a finger's 22 px is many world px: still found just off its edge)
-  assert.equal(noteAt([laid[1].x + laid[1].w / 2 + 60, laid[1].y], 0.3, laid), 1);
-  assert.equal(noteAt([laid[1].x + laid[1].w / 2 + 60, laid[1].y], 1.5, laid), -1);
-  assert.equal(noteAt([0, 0], 1, laid), -1);
+  assert.ok(onBundle([l.x + l.w / 2 + 60, l.y], 0.3, l));
+  assert.ok(!onBundle([l.x + l.w / 2 + 60, l.y], 1.5, l));
+  assert.ok(!onBundle([0, 0], 1, l));
 });
 
-test('a seal glows while its quest is new or ready (the board\'s while it has offers), steady with motion reduced', () => {
-  assert.equal(sealGlow(1000, 'going', true, false), 0);
-  assert.equal(sealGlow(1000, 'board', false, false), 0);
-  assert.ok(sealGlow(1000, 'board', true, false) > 0);
-  for (const st of ['new', 'ready'] as const) {
-    assert.equal(sealGlow(1234, st, false, true), 1);
-    const a = sealGlow(0, st, false, false);
-    const b = sealGlow(1300, st, false, false);
-    assert.ok(a > 0 && b > 0 && a !== b, 'it pulses');
-  }
+test('the bundle\'s seal glows while the board has something to do, steady with motion reduced', () => {
+  assert.equal(bundleGlow(1000, false, false), 0);
+  assert.equal(bundleGlow(1234, true, true), 1);
+  const a = bundleGlow(0, true, false);
+  const b = bundleGlow(1300, true, false);
+  assert.ok(a > 0 && b > 0 && a !== b, 'it pulses');
 });
 
-test('the war table pins the notes and the board\'s bundle, and a tap on one opens the quest board (on that note\'s paper)', () => {
+test('the war table draws the board\'s bundle alone, a tap on it opens the quest board, and no note is pinned for a quest', () => {
   const view = readFileSync('src/warTableView.ts', 'utf8');
-  assert.match(view, /this\.laid = layNotes\(anchors, this\.camps\)/);
-  assert.match(view, /noteAt\(p, this\.cam!\.s, this\.laid\)/);
+  assert.match(view, /this\.bundle = this\.hooks\.board \? layBundle\(this\.camps\) : null/);
+  assert.match(view, /onBundle\(p, this\.cam!\.s, this\.bundle\)\) \{\n\s*this\.hooks\.board\?\.\(\)/);
+  assert.match(view, /this\.drawBundle\(b\)/);
+  // (no note for each quest: none drawn, none laid, none tapped, and their pictures gone)
+  assert.doesNotMatch(view, /drawNote|questNotes|layNotes|noteAt|quest-note|quest-seal|hooks\.quest\b/);
+  const rules = readFileSync('src/warTableQuestRules.ts', 'utf8');
+  assert.doesNotMatch(rules, /export function (placeOf|questNotes|layNotes|noteAt|tiltOf)/);
   const home = readFileSync('src/home.ts', 'utf8');
-  // (QUEST-BOARD: a note opens the board on its own paper)
-  assert.match(home, /onQuest: \(_giver, id\) => this\.openQuests\('board', id\)/);
+  assert.doesNotMatch(home, /onQuest:/);
   assert.match(home, /onQuestBoard: \(\) => this\.openQuests\('board'\)/);
 });
