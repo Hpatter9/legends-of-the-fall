@@ -96,8 +96,9 @@ export const AIL = {
   DR_IMMUNE: 10000,
   /** A cleanse wards the heroes it touches this long. */
   WARD_MS: 2000,
-  /** Blinded (EIDOLON-RIDERS: Aurelan's, the one blind in the game's ailments): every this-many-th blow it throws misses. */
-  BLIND_EVERY: 2,
+  /** Blinded (EIDOLON-RIDERS: Aurelan's, the one blind in the game's ailments): every this-many-th blow or skill it aims at the other side
+   *  misses (1: every one). */
+  BLIND_EVERY: 1,
   BLIND_MS: 5000,
   /** A skeleton's blow poisons one time in this many. */
   GRAVE_ROT: 5,
@@ -410,7 +411,7 @@ export function weakFor(b: Battle, to: Unit, ms = AIL.WEAK_MS, by?: Unit, mult =
   to.weakUntil = Math.max(to.weakUntil ?? 0, b.t + t);
   upsert(to, 'weak', to.weakUntil, by?.id ?? to.id);
 }
-/** Blinded: its blows miss, every `every`th of them (the first blow after it takes hold among them when `every` is 1 or 2). On only. */
+/** Blinded: its blows and skills on the other side miss, every `every`th of them (all of them at 1). On only. */
 export function blindFor(b: Battle, to: Unit, ms = AIL.BLIND_MS, by?: Unit, every = AIL.BLIND_EVERY): boolean {
   if (!on()) return false;
   const t = gate(b, to, 'blind', ms, by);
@@ -420,7 +421,7 @@ export function blindFor(b: Battle, to: Unit, ms = AIL.BLIND_MS, by?: Unit, ever
   a.n ??= 0;
   return true;
 }
-/** A blow thrown now by a blinded fighter: true when it is one that misses (it counts the blow either way). */
+/** A blow or skill landing now from a blinded fighter: true when it is one that misses (it counts it either way). */
 export function blindMiss(b: Battle, by: Unit): boolean {
   if (!on() || !by.ail) return false;
   const a = find(by, 'blind');

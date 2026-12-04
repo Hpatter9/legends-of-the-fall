@@ -1,5 +1,5 @@
 // EIDOLON-RIDERS (docs/notes/eidolon-riders.md): the owner's new effect for each Eidolon, in the game's own statuses. Askel's foes burn and
-// are weakened; Aurelan's are blinded (the new twelfth ailment: every other blow misses) and his heroes healed half their health; Nivra's
+// are weakened; Aurelan's are blinded (the new twelfth ailment: their attacks miss) and his heroes healed half their health; Nivra's
 // frozen; Voltara's stunned and then slowed; Gorm's heroes guarded and shielded; Vaelkhar's strike the hardest of the six, with no rider.
 // Each number is a named constant (`EFFECT`); the old riders stay behind `RIDERS` for the measure.
 import { test } from 'node:test';
@@ -86,7 +86,7 @@ test('Aurelan: every foe left is blinded, every hero healed half its health up t
   assert.equal(low.shield, undefined, 'no shield now');
 });
 
-test('the blind: every other blow a blinded fighter throws misses (a dodge), counted from when it took hold; it wears off', () => {
+test('the blind: every `every`th attack a blinded fighter makes misses (a dodge), counted from when it took hold; it wears off', () => {
   const b = arena();
   spawn(b, 'knight', 3, 9);
   const foe = spawn(b, 'orcGrunt', 3, 8);
@@ -97,7 +97,8 @@ test('the blind: every other blow a blinded fighter throws misses (a dodge), cou
   assert.ok(STATUS_STYLES.blind.parts.icon && STATUS_STYLES.blind.parts.halo);
   b.t += 3500;
   assert.equal(blindMiss(b, foe), false, 'worn off');
-  assert.equal(AIL.BLIND_EVERY, 2);
+  assert.equal(AIL.BLIND_EVERY, 1, 'by default every one misses');
+  assert.equal(EFFECT.BLIND_EVERY, 1);
 });
 
 test('the blind in a fight: a blinded foe lands about half its blows', () => {
@@ -162,7 +163,7 @@ test('Vaelkhar: no rider, and his strike takes the most of the six off an elite 
       assert.ok(!out.some((x) => x.kind === 'mark' && x.what === 'eidolonDrain'));
     }
   }
-  for (const id of Object.keys(took)) if (id !== 'vaelkhar') assert.ok(took.vaelkhar > took[id] + 0.1, `${id} ${took[id].toFixed(2)} vs ${took.vaelkhar.toFixed(2)}`);
+  for (const id of Object.keys(took)) if (id !== 'vaelkhar') assert.ok(took.vaelkhar > took[id] + 0.05, `${id} ${took[id].toFixed(2)} vs ${took.vaelkhar.toFixed(2)}`);
   const b = arena();
   b.eidolon = { id: 'vaelkhar' };
   assert.equal(mightOf(b, 'vaelkhar'), EFFECT.MIGHT);

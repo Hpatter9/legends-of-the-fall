@@ -1212,11 +1212,6 @@ function settle(b: Battle, p: Pending, out: BattleEvent[]): void {
   }
   // (the blow's d20 missed: STATS batch 4, `blow.ts`; tall grass and the dodges are Armour Class now)
   if (p.res === 'miss') return onDodged(b, by, target, !!p.turned, out);
-  // (EIDOLON-RIDERS: a blinded striker's blows miss, every other one, `blindMiss`)
-  if (blindMiss(b, by)) {
-    out.push({ kind: 'dodge', to: target.id });
-    return;
-  }
   // (only a blow that reached health counts for leech, equipment and the hero kits: SIM-001)
   const from = out.length;
   const reached = hurt(b, by, target, p.dmg, p.heavy, false, out);
@@ -1252,6 +1247,11 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   if (to.safeUntil !== undefined && to.safeUntil > b.t) return false;
   // (a burrower underground is struck by nothing but its own ailments, RPG-SPELLS)
   if (to.under && src !== 'dot') return false;
+  // (EIDOLON-RIDERS: a blinded fighter's blows and skills miss the other side, `blindMiss`; its burns and poisons still bite)
+  if (src !== 'dot' && by !== to && by.side !== to.side && by.ail && blindMiss(b, by)) {
+    out.push({ kind: 'dodge', to: to.id });
+    return false;
+  }
   // (TRAIT-PERKS: a death poem or Death's Door holds every blow off; Sleight turns the first; a knight steps in front)
   if (b.perk && perkGuard(b, by, to, dmg, src, splash, out)) return false;
   const left = onStrike(b, by, to, dmg, src, splash, out);

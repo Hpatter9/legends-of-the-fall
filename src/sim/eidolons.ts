@@ -78,7 +78,7 @@ export const EIDOLONS: readonly Eidolon[] = [
     element: 'light',
     attack: 'Dawnbreak Roar',
     beats: ['A pillar of sunlight', 'He leaps down', 'A crescent of light rolls across', 'Sunrise'],
-    rider: 'Every foe left is blinded for 6s, every other blow missing; every hero is healed half its health, up to full',
+    rider: 'Every foe left is blinded for 6s, its attacks missing; every hero is healed half its health, up to full',
     line: 'Night is long. It always ends.',
     lines: ['Look up. The sun is late, but it comes.', 'Stand in my light, and do not fall.', 'Every night I have outlasted. This one too.'],
   },
@@ -171,26 +171,26 @@ export const EFFECT = {
   /** Askel: every foe left burns (a tick every half second, this share of the strongest hero's attack) and is weakened (its attack cut to
    *  this share) a while. */
   BURN_MS: RIDER.BURN_MS,
-  BURN_SHARE: 0.06,
-  WEAK_MS: 8000,
-  WEAK_MULT: 0.7,
-  /** Aurelan: every foe left blinded (every `BLIND_EVERY`th blow it throws misses) a while; every hero healed this share of its health, up
+  BURN_SHARE: 0.14,
+  WEAK_MS: 10000,
+  WEAK_MULT: 0.55,
+  /** Aurelan: every foe left blinded (every `BLIND_EVERY`th blow or skill it aims at a hero misses: 1, every one) a while; every hero healed this share of its health, up
    *  to full (the director's reading of "halfway": up to half its max HP, not half of what it is missing); the Last Stand's ruler too. */
-  BLIND_MS: 6000,
-  BLIND_EVERY: 2,
+  BLIND_MS: 7000,
+  BLIND_EVERY: 1,
   HEAL: 0.5,
   /** Nivra: every foe left frozen (a boss's hold goes through the boss rules, as every hold does). */
   FREEZE_MS: RIDER.FREEZE_MS,
   /** Voltara: every foe left stunned, then slowed (chilled) this long after. */
-  STUN_MS: 2000,
-  SLOW_MS: 5000,
+  STUN_MS: 2500,
+  SLOW_MS: 6000,
   /** Gorm: the heroes' defence (an aura's guard: this share less damage taken) and a shield of this share of their health, both a while. */
   GUARD: 0.3,
   GUARD_MS: 10000,
   SHIELD: 0.3,
   SHIELD_MS: 10000,
   /** Vaelkhar: no rider; his strike's shares this much the larger (an ordinary foe falls to any), and the Heart's gift on top. */
-  MIGHT: 1.33,
+  MIGHT: 1.2,
 };
 
 /** The multiple on an Eidolon's strike shares: Vaelkhar's might (a tenth more with the Heart's gift, VAELKHAR-HEART), else 1. */
