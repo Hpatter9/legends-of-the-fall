@@ -2279,9 +2279,11 @@ def countryside(frame=None, ring=2):
             continue
         x, y = ground(u, v)
         w, d = r.uniform(7, 11), r.uniform(5, 8)
-        box(x, y, 0, w, d, 0.12, r.choice([M['crop'], M['crop'], M['grass2'], M['dirt']]), bevel=0)
+        # (CASTLE-DETAIL 3: each field a hair higher than the last, so where two overlap their tops never share a plane: that rendered black)
+        fz = 0.12 + (len(OBJS) % 40) * 0.004
+        box(x, y, 0, w, d, fz, r.choice([M['crop'], M['crop'], M['grass2'], M['dirt']]), bevel=0)
         for i in range(int(d / 0.8)):
-            box(x, y - d / 2 + 0.4 + i * 0.8, 0.12, w, 0.16, 0.1, M['dirt'], bevel=0)
+            box(x, y - d / 2 + 0.4 + i * 0.8, fz, w, 0.16, 0.1, M['dirt'], bevel=0)
         for k in range(int(w / 1.1)):
             box(x - w / 2 + 0.55 + k * 1.1, y - d / 2 - 0.5, 0, 1.0, 0.7, 0.9, M['hedge'], bevel=0.1)
     for i in range(16):
@@ -2302,7 +2304,8 @@ def countryside(frame=None, ring=2):
         cyl(wx, wy, 0, 2.0, 7.0, M['plaster'])
         cone(wx, wy, 7.0, 2.3, 2.6, M['thatch'])
         for i in range(4):
-            b = box(wx, wy - 2.2, 7.0, 0.4, 0.1, 7.0, M['timber'], bevel=0)
+            # (CASTLE-DETAIL 3: each sail a little in front of the last: in one plane they rendered black)
+            b = box(wx, wy - 2.2 - i * 0.03, 7.0, 0.4, 0.08, 7.0, M['timber'], bevel=0)
             b.rotation_euler = (0, i * math.pi / 2 + 0.3, 0)
     if ok(220, 1470, 10):
         house(*ground(220, 1470), 6, 4, 3.0, M['plaster'], M['thatch'], rh=2.0, n_win=2)
