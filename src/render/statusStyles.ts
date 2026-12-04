@@ -48,7 +48,26 @@ export interface StatusPart {
   tint?: number;
   /** Left out on battery saver. */
   saver?: boolean;
+  /** BLIND-ART: laid on the fighter's eyes (`eyesOf` its sheet, in place of `at`), sized and placed on its own height (not its size
+   *  twice over, as the other parts are under a big fighter's scaled root). */
+  head?: boolean;
+  /** BLIND-ART: drawn as light (added, at its own alpha: not thinned as the other parts over the body are). */
+  light?: boolean;
 }
+
+/** BLIND-ART: where each sheet's eyes are, as a share of its figure's height from the feet (read off the idle frames); most stand at
+ *  `EYES_AT`. A bird-headed or bare-skulled figure carries its eyes higher; a horned or spiked helm puts the figure's top well over them. */
+export const EYES_AT = 0.8;
+export const EYES: Readonly<Record<string, number>> = {
+  hk_orc_warlord: 0.74,
+  hk_orc_brute: 0.78,
+  hk_demon_lord: 0.78,
+  karasu_tengu: 0.9,
+  skeleton_warrior: 0.9,
+  skeleton_archer: 0.88,
+  skeleton_spearman: 0.86,
+};
+export const eyesOf = (sheet: string | undefined): number => (sheet && EYES[sheet]) || EYES_AT;
 
 export interface StatusStyle {
   name: string;
@@ -123,7 +142,7 @@ export const STATUS_STYLES: Record<AilmentKey, StatusStyle> = {
   } },
   // (EIDOLON-RIDERS: Aurelan's blind; the owner's painted glare over the eyes and its eye icon, `art-source/eidolon-riders/blind.png`)
   blind: { name: 'Blinded', tint: 0xfff3c8, rim: 0xffe08a, parts: {
-    halo: { place: 'halo', size: 0.46, at: 0.72, alpha: 1, frameMs: 120 },
+    halo: { place: 'halo', size: 0.7, at: EYES_AT, alpha: 1, frameMs: 120, head: true, light: true },
     icon: icon(120),
   } },
 };
@@ -132,7 +151,7 @@ export const STATUS_STYLES: Record<AilmentKey, StatusStyle> = {
  *  fighter under them still reads; the ground and back parts, behind it, keep theirs (the shatter's burst is played by `Fx`, which
  *  thins it as any effect over a fighter). */
 export const OVER_BODY: readonly StatusPlace[] = ['front', 'halo', 'motes'];
-export const partAlpha = (part: StatusPart): number => (OVER_BODY.includes(part.place) ? part.alpha * OVER_FIGHTER_STATUS_ALPHA : part.alpha);
+export const partAlpha = (part: StatusPart): number => (OVER_BODY.includes(part.place) && !part.light ? part.alpha * OVER_FIGHTER_STATUS_ALPHA : part.alpha);
 
 /** Every part key the atlas must hold (`<ailment>.<place>`), in the importer's order. */
 export const STATUS_KEYS: readonly string[] = AILMENTS.flatMap((a) => Object.keys(STATUS_STYLES[a].parts).map((p) => `${a}.${p}`));

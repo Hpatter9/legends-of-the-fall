@@ -47,9 +47,19 @@ a passive has been cast). So the blind is added to the ailments (`AilmentKey` `'
   (`import-status-art.py`) wants `blind.png` with the other eleven sheets; it was run on all twelve, and only its blind row was laid in
   the atlas (the rest of a full rebuild matched the atlas, bar the curse's icon, which PIXELLAB-ART painted after the sheets and a
   rebuild would put back to the skull).
-- The glare sits lower than the other halos (`at` 0.72, theirs 0.9 to 0.95), across the brow and eyes rather than over the head. Filmed
-  at 393 x 852, 360 x 780 and 412 x 915 (`docs/samples/eidolon-riders/blind-aurelan.webp`, the board 11 s from the horn, and
-  `blind-chip.webp`, the chip and the glare on the Orc Warlord three times over), no page errors or missing files.
+- **The glare is laid on the eyes**, not at a share of the frame (BLIND-ART, the director's ask): the halo part is flagged `head`, and
+  stands at the sheet's eye height (`EYES`, read off the idle frames, a share of the figure from the feet: 0.74 for the Orc Warlord, whose
+  spiked helm stands well over his eyes, 0.9 for the crow-headed tengu and the skeletons, `EYES_AT` 0.8 for the rest). It rides with the
+  body (a flier's lift and bob, `body.y`), and is measured on the fighter's own height: the ailments' layer hangs under a root already
+  scaled by the fighter's size, and `tall` carries that size too, so every other part sits higher and larger on a big fighter than its
+  `at` says. That is left as it is for the eleven others (moving it would move their looks on every boss); only the glare is laid right.
+- It is drawn as light (`light`: added, at its own alpha), the one part over the body not thinned by FX-CLEAR (`fx-clear.test.ts` names it):
+  at half alpha the thin painted band did not show, on a small foe least of all. Its size is 0.7 of the fighter's height, so the band spans
+  the head.
+- Filmed with the blind forced on every foe (`BLIND=1 node tools/eidolon-epic/shots.mjs --army <army> --stage <n>`, which writes each
+  foe's feet, top and glare on the screen beside the picture): the Orc Warlord, the Demon Lord (tall and winged), and the flying imps and
+  demons (small), `docs/samples/eidolon-riders/blind-heads.webp`; the chip and the Warlord's glare, `blind-chip.webp`; Aurelan's call at
+  393 x 852, 360 x 780 and 412 x 915, `blind-aurelan.webp`. No page errors or missing files.
 - Nothing reads it unless a fighter is blinded, and only Aurelan's call blinds: no other fight changes.
 
 ## Vaelkhar's Heart

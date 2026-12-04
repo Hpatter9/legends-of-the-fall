@@ -42,6 +42,7 @@ import { badgeOf } from '../sim/levels';
 import { AURA_COLOURS, auraHalo, auraRings } from './levelLook';
 import { attackMotion } from './motionRules';
 import { idleFrame } from './enemyMotion';
+import { eyesOf } from './statusStyles';
 import { AilmentFx, ailmentTint } from './ailmentLayer';
 import { gearTexture } from './gearTex';
 import { sweepSprite, sweepTexture } from './sweepTextures';
@@ -613,7 +614,7 @@ export class UnitSprite {
     // a blink of white when struck
     if (u.hurtAt !== undefined && t - u.hurtAt < 90 && u.alive) this.flash = 1;
     // (its ailments: their parts and chips, and the tint of the latest that has one (burning orange, frozen ice blue...); a flash wins over it)
-    this.ail.update(u, this.tall, t, this.reduced?.matches ?? false, saverOn());
+    this.ail.update(u, this.tall, t, this.reduced?.matches ?? false, saverOn(), this.sizeNow, eyesOf(this.sheet), this.body.y);
     this.body.tint = this.flash > 0 ? 0xffb0b0 : ailmentTint(this.ail.shown) ?? 0xffffff;
     // (a foe turned to stone is grey)
     if (u.alive && u.kx?.stone !== undefined && t < u.kx.stone) this.body.tint = 0x9a9a92;
