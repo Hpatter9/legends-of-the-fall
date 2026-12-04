@@ -69,7 +69,9 @@ async function winWave(page) {
   await wait(page, 2500);
   await page.evaluate(() => { const g = window.__game; for (const u of g.b.units.filter((x) => x.side === 'foe' && x.alive)) { u.hp = 0; u.alive = false; } });
   await page.waitForFunction(() => window.__game.b.phase !== 'fight', null, { timeout: 60000 });
-  await wait(page, 1500);
+  // (the settle waits on the fight's end beat, then the wave's card and its drops)
+  await page.waitForFunction(() => !document.getElementById('result').hidden || !document.getElementById('recap').hidden, null, { timeout: 60000 }).catch(() => {});
+  await wait(page, 1200);
 }
 const tapOn = (page) => page.evaluate(() => { for (const id of ['next', 'mcGo', 'marchGo']) { const e = document.getElementById(id); if (e && !e.hidden) e.click(); } });
 async function toEndCard(page) {
@@ -88,20 +90,28 @@ async function toDeploy(page) {
 }
 const leftOver = (page) => page.evaluate(() => ({ pops: document.querySelectorAll('.rfPop').length, ghost: document.querySelectorAll('.rfGhost').length, recap: !document.getElementById('recap').hidden }));
 
-/** Whether a drop hung at the middle of the screen shows over `what`, or the card shows over it (the drop made hittable for the question). */
-const onTop = (page, what) => page.evaluate((what) => {
+/** Whether a drop hung over `sel` (a card's content) draws over it: hung at that content's middle, then (the drop made hittable for the
+ *  question) either the card is what shows there, or the drop has moved off it (DROP-VIEW: a drop keeps clear of the wave's card). */
+const onTop = (page, sel) => page.evaluate((sel) => {
   const g = window.__game;
-  g.runeFloat.pop({ id: 7777, kind: 'ember', lv: 2 }, innerWidth / 2, innerHeight / 2);
+  const card = document.querySelector(sel);
+  if (!card) return `no ${sel}`;
+  const r = card.getBoundingClientRect();
+  g.runeFloat.pop({ id: 7777, kind: 'ember', lv: 2 }, r.left + r.width / 2, r.top + Math.min(r.height / 2, 60));
   return new Promise((res) => setTimeout(() => {
     const e = [...document.querySelectorAll('.rfPop')].pop();
     e.style.pointerEvents = 'auto';
     const b = e.getBoundingClientRect();
-    const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
-    const top = hit?.closest('.rfPop') ? 'drop' : `${what}: ${hit?.closest('[id]')?.id}`;
-    g.runeFloat.dropAll(true);
+    const x = b.left + b.width / 2;
+    const y = b.top + b.height / 2;
+    const c = card.getBoundingClientRect();
+    const over = x > c.left && x < c.right && y > c.top && y < c.bottom;
+    const hit = document.elementFromPoint(x, y);
+    const top = over && hit?.closest('.rfPop') ? 'drop' : over ? `under ${hit?.closest('[id]')?.id}` : 'moved clear';
+    e.remove();
     res(top);
   }, 700));
-}, what);
+}, sel);
 
 for (const [w, h] of SIZES) {
   // ---- a Daily played to its end ----
@@ -112,7 +122,8 @@ for (const [w, h] of SIZES) {
     const hung = await leftOver(page);
     check(hung.pops >= 1, `${w}: the Daily's wave 9 drop hangs (${hung.pops})`);
     // (z-order: the wave's card)
-    check((await onTop(page, 'result')) !== 'drop', `${w}: a drop never draws over the wave's card`);
+    const wc = await onTop(page, '#result #banner');
+    check(wc !== 'drop' && !wc.startsWith('no '), `${w}: a drop never draws over the wave's card (${wc})`);
     await toDeploy(page);
     await winWave(page);
     await toEndCard(page);
@@ -120,7 +131,8 @@ for (const [w, h] of SIZES) {
     await page.screenshot({ path: `${OUT}/${TAG}daily-end-${w}.jpg`, type: 'jpeg', quality: 86 });
     check(end.recap && end.pops === 0 && end.ghost === 0, `${w}: the Daily's end card: no drop, no held rune (${JSON.stringify(end)})`);
     // (z-order: the run's end card)
-    check((await onTop(page, 'recap')) !== 'drop', `${w}: a drop never draws over the run's end card`);
+    const rc = await onTop(page, '#recap .jrHeading, #recap h3, #recap');
+    check(rc !== 'drop' && !rc.startsWith('no '), `${w}: a drop never draws over the run's end card (${rc})`);
     await ctx.close();
   }
   // ---- the owner's case: a drop still hanging as the run ends, with no deploy between ----
@@ -151,14 +163,17 @@ for (const [w, h] of SIZES) {
     await page.screenshot({ path: `${OUT}/${TAG}army-end-${w}.jpg`, type: 'jpeg', quality: 86 });
     check(end.recap && end.pops === 0 && end.ghost === 0, `${w}: the army's end card: no drop, no held rune (${JSON.stringify(end)})`);
     // (z-order: Settings and the codex, over the home screen)
-    await page.evaluate(() => { const g = window.__game; document.getElementById('recap').hidden = true; g.home.open(); });
+    // (the home screen, nothing else over it: the road's card the run left set aside)
+    await page.evaluate(() => { const g = window.__game; document.getElementById('recap').hidden = true; document.getElementById('events').hidden = true; g.home.open(); });
     await wait(page, 800);
     await page.evaluate(() => document.getElementById('gear')?.click() ?? document.querySelector('#hmGear, [aria-label="Settings"]')?.click());
     await wait(page, 800);
-    check((await onTop(page, 'settings')) !== 'drop', `${w}: a drop never draws over Settings`);
+    const st = await onTop(page, '#settings');
+    check(st !== 'drop' && !st.startsWith('no '), `${w}: a drop never draws over Settings (${st})`);
     await page.evaluate(() => { document.getElementById('settings')?.setAttribute('hidden', ''); window.__game.home.openCodex(); });
     await wait(page, 800);
-    check((await onTop(page, 'codex')) !== 'drop', `${w}: a drop never draws over the codex`);
+    const cx = await onTop(page, '#hmSub.codex, #hmSub');
+    check(cx !== 'drop' && !cx.startsWith('no '), `${w}: a drop never draws over the codex (${cx})`);
     await ctx.close();
   }
 }
