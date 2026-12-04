@@ -803,7 +803,7 @@ export class Tavern {
     const x = Math.round(BOARD_SPOT.x - im.width / 2);
     const y = BOARD_SPOT.foot - im.height;
     this.ctx.drawImage(im, x, y);
-    if (this.meta?.quests?.offers.length) this.bubbleAt('quest', BOARD_SPOT.x, y - 16);
+    if (this.meta && questsWaiting(this.meta)) this.bubbleAt('quest', BOARD_SPOT.x, y - 16);
   }
 
   /** Gwen behind the bar: her stand, breathing a pixel, or her talking frames for a moment after a tap; a gold "!" or tick over her. */

@@ -1,5 +1,5 @@
-// HERO-FIELD part 2 (docs/notes/hero-field.md): the quests on the war table. Each quest the player has (those taken, from the quest log, and
-// those offered, from the quest board) is a small parchment note pinned on the campaign map where it happens: by the camp of the army its
+// HERO-FIELD part 2 (docs/notes/hero-field.md): the quests on the war table. Each quest the player has (QUEST-BOARD: each paper up on the
+// quest board) is a small parchment note pinned on the campaign map where it happens: by the camp of the army its
 // goal names, by the camp whose lands its quest battle is fought in, or by the keep when it has no place. Its wax seal glows while it is
 // new (offered) or ready to hand in. The board itself is one pinned bundle of notes beside the keep. Pure rules (no DOM, no clock): where
 // each note belongs, the collision pass that lays them so none covers a camp, the keep or another note, and what a tap finds.
@@ -7,7 +7,7 @@
 import type { Meta } from './sim/meta';
 import { ARMIES, landsOf } from './sim/armies';
 import { questById, type QuestDef } from './sim/questData';
-import { activeDef, isDone, objectivesOf } from './sim/quests';
+import { activeDef, boardOf, isDone, objectivesOf } from './sim/quests';
 import { armyNamed } from './sim/questGoto';
 import { questBattleById } from './sim/questBattles';
 import { KEEP_AT, KEEP_W, MAP, PIECE_W, TAP_MIN_PX } from './warTableRules';
@@ -29,7 +29,7 @@ export const PIECE_LIFT = 30;
 /** The gap kept between two notes (world px). */
 export const NOTE_GAP = 8;
 
-/** How a note looks: offered and not taken (new), taken and done (ready to hand in), or taken and under way. */
+/** How a note looks (QUEST-BOARD): its paper on the board not yet read (new), stamped Complete (ready to claim), or under way. */
 export type NoteState = 'new' | 'ready' | 'going';
 /** Where a quest happens: an army's camp (by the army's order), or the keep. */
 export type QuestPlace = { kind: 'camp'; i: number; by: 'army' | 'land' } | { kind: 'keep' };
@@ -60,19 +60,18 @@ export interface QuestNote {
   title: string;
 }
 
-/** The notes for a save: every quest taken (ready ones first, then the rest) and every quest offered, in that order. */
+/** The notes for a save (QUEST-BOARD: only the papers up on the board; the waiting pool is not shown): the ones stamped Complete first,
+ *  then the unread, then the rest, each in its board order. */
 export function questNotes(m: Meta, giverOf: (q: QuestDef) => string): QuestNote[] {
   const s = m.quests;
   if (!s) return [];
+  const rank = (a: (typeof s.active)[number]) => (!a.unread && isDone(a) ? 0 : a.unread ? 1 : 2);
+  const order = boardOf(s);
+  const active = [...s.active].sort((a, b) => rank(a) - rank(b) || order.indexOf(a.id) - order.indexOf(b.id));
   const out: QuestNote[] = [];
-  const active = [...s.active].sort((a, b) => Number(isDone(b)) - Number(isDone(a)));
   for (const a of active) {
     const q = activeDef(a) ?? questById(a.id);
-    if (q) out.push({ id: a.id, giver: giverOf(q), state: isDone(a) ? 'ready' : 'going', place: placeOf(q), title: q.title });
-  }
-  for (const o of s.offers) {
-    const q = questById(o.id);
-    if (q && !out.some((n) => n.id === o.id)) out.push({ id: o.id, giver: giverOf(q), state: 'new', place: placeOf(q), title: q.title });
+    if (q) out.push({ id: a.id, giver: giverOf(q), state: a.unread ? 'new' : isDone(a) ? 'ready' : 'going', place: placeOf(q), title: q.title });
   }
   return out;
 }
