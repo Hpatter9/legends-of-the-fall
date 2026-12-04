@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.700.0',
+    date: '2026-12-04',
+    title: 'A sharper, busier castle',
+    notes: ['The castle is drawn sharper, and the bailey is packed earth with cart ruts, puddles and straw; market stalls, washing lines and troughs fill its streets.', 'The walls show their mortar, weathering streaks and ivy, with banners on the inner face. Zoom in close and the full detail is drawn in.'],
+  },
+  {
     version: '0.699.0',
     date: '2026-12-03',
     title: 'Falls that pour down the cliffs',
