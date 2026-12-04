@@ -22,6 +22,7 @@ COLOURS = 32
 PARTS = {
     'flamejet': (448, 176, 'light'),
     'plume': (112, 256, 'light'),
+    'indraw': (192, 192, 'light'),
     'shimmer': (96, 176, 'haze'),
     'dust': (176, 104, 'soft'),
     'smoulder': (64, 160, 'soft'),
@@ -33,6 +34,7 @@ PARTS = {
     'iceshatter': (176, 208, 'solid'),
     'iceburst': (288, 320, 'solid'),
     'icesplash': (384, 352, 'solid'),
+    'icefloor': (88, 48, 'soft'),
     'steam': (72, 160, 'soft'),
     'pylon': (80, 208, 'solid'),
     'arc': (256, 64, 'light'),

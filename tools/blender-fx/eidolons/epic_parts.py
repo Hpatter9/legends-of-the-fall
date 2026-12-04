@@ -6,6 +6,7 @@ Run: python3 tools/blender-fx/eidolons/epic_parts.py <out dir>          (PART=fl
   flamejet   Askel's flamethrower: one solid torrent of fire pouring out along the ground from a point at its left end (the mouth), a
              loop; the page turns it to aim and stretches it to reach (seen from the game's camera, running across the screen)
   plume      Askel's howl (EIDOLON-EPIC 3): embers and little tongues of fire rising from his throat in a column, a loop
+  indraw     Askel's in-breath (EIDOLON-EPIC 3): embers and wisps of fire drawn in from all round, spiralling into his mouth at the middle, a loop
   shimmer    heat haze: faint wavering bands of warm light rising off hot ground, a loop
   dust       a puff of dust kicked up where feet strike or skid, or something lands: billowing out low and thinning away
   smoulder   a thin wisp of smoke curling up off burnt ground, a loop
@@ -18,6 +19,8 @@ Run: python3 tools/blender-fx/eidolons/epic_parts.py <out dir>          (PART=fl
   iceburst   the eruption as she dives through the ring: spires driven up from the middle, shards thrown wide, a cold white core
   icesplash  EIDOLON-EPIC 3: the splash as she dives through the ring: a crown of spray and ice shards thrown up and out, a column of
              spray up the middle, frost mist rolling out wide and low
+  icefloor   EIDOLON-EPIC 4: on the ground: a sheet of glassy ice over a tile, the sky mirrored in it, freezing on (0 to 3), a glint sweeping
+             across it and sparkles twinkling (4 to 11, a loop), melting off (12 to 15)
   steam      cold steam curling up off the ice, a loop
   pylon      Voltara's brass coil-pylon: dropping from above, hammered into the ground, then humming (its last frames a loop)
   arc        an arc of lightning leaping across the frame from side to side, a loop (the page stretches it pylon to pylon)
@@ -66,6 +69,7 @@ rnd = random.Random(41)
 PARTS = {
     'flamejet': (448, 176, 16, 0.9),
     'plume': (112, 256, 16, 2.9),
+    'indraw': (192, 192, 16, 0.6),
     'shimmer': (96, 176, 16, 2.3),
     'dust': (176, 104, 14, 0.7),
     'smoulder': (64, 160, 16, 2.0),
@@ -77,6 +81,7 @@ PARTS = {
     'iceshatter': (176, 208, 12, 1.8),
     'iceburst': (288, 320, 16, 2.6),
     'icesplash': (384, 352, 16, 1.8),
+    'icefloor': (88, 48, 16, 0.0),
     'steam': (72, 160, 16, 2.0),
     'pylon': (80, 208, 14, 1.9),
     'arc': (256, 64, 8, 0.0),
@@ -257,6 +262,43 @@ def plume():
             o.scale = (k_, k_, k_)
 
     render(sc, 'plume', n, step)
+
+
+def indraw():
+    """His in-breath (EIDOLON-EPIC 3, the reverse of the howl's plume): embers and small tongues of fire drawn in from all round, spiralling
+    in faster and faster to the middle (his mouth), shrinking and brightening as they go; a loop."""
+    sc, n = scene('indraw')
+    fire, clock = A.fire_mat()
+    hot, _ = A.flat_mat((1.0, 0.42, 0.06, 1), 1.3)
+    warm, _ = A.flat_mat((0.9, 0.16, 0.02, 1), 1.0)
+    bits = []
+    for k in range(48):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1)
+        o = bpy.context.object
+        o.data.materials.append(hot if k % 3 == 0 else warm)
+        bits.append((o, rnd.uniform(0, 1), rnd.uniform(0, math.tau), rnd.uniform(3.2, 4.2), rnd.uniform(0.045, 0.085), rnd.uniform(-0.6, 0.6)))
+    wisps = [(ball(None, fire, sub=3), j / 8, j / 8 * math.tau) for j in range(8)]
+
+    def step(i):
+        t = i / n
+        clock.outputs[0].default_value = i * 0.3
+        for o, ph, a0, R, r, z0 in bits:
+            d = (ph + t) % 1.0
+            rr = R * (1 - d) ** 1.4
+            a = a0 + d * math.tau * 1.3
+            o.location = (math.cos(a) * rr, math.sin(a) * rr * 0.8, z0 * (1 - d))
+            k_ = r * min(1.0, d / 0.1) * (0.6 + 0.6 * d)
+            o.scale = (k_, k_, k_)
+        for o, ph, a0 in wisps:
+            d = (ph + t) % 1.0
+            rr = 3.0 * (1 - d) ** 1.3
+            a = a0 + d * math.tau
+            o.location = (math.cos(a) * rr, math.sin(a) * rr * 0.8, 0)
+            s_ = 0.22 * (1 - d) * min(1.0, d / 0.15)
+            o.scale = (s_ * 1.4, s_, s_)
+            tint(o, 0.3 + 0.5 * (1 - d), 0.6 * d)
+
+    render(sc, 'indraw', n, step)
 
 
 def shimmer():
@@ -586,8 +628,18 @@ def icewave():
     render(sc, 'icewave', n, step)
 
 
-def ice_cluster(N, ice, n=5):
-    """A cluster of jagged spires: the tallest in the middle, the others leaning out."""
+def ice_cluster(N, ice, n=5, dense=False):
+    """A cluster of jagged spires: the tallest in the middle, the others leaning out. `dense` (EIDOLON-EPIC 4, the owner's "more spikes"):
+    eleven, taller, jagged, at many angles."""
+    if dense:
+        out = []
+        for j in range(11):
+            o = N.spire(ice, sides=rnd.choice((4, 5, 6)))
+            a = j / 11 * math.tau + rnd.uniform(-0.4, 0.4)
+            d = 0 if j == 0 else rnd.uniform(0.15, 0.7)
+            lean = 0.0 if j == 0 else rnd.uniform(0.15, 0.6)
+            out.append((o, math.cos(a) * d, math.sin(a) * d, rnd.uniform(0.14, 0.26) * (1.4 if j == 0 else 1), rnd.uniform(1.8, 3.4) * (1.45 if j == 0 else 1), lean * math.sin(a), lean * math.cos(a), a))
+        return out
     out = []
     for j in range(n):
         o = N.spire(ice, sides=rnd.choice((4, 5, 6)))
@@ -602,7 +654,7 @@ def icewall():
     import nivra_parts as N
     sc, n = scene('icewall')
     ice, glint = shiny_ice(sc)
-    cl = ice_cluster(N, ice)
+    cl = ice_cluster(N, ice, dense=True)
 
     def step(i):
         # (the glint sweeps up and across the spires while they stand, frames 6 to 11, and is gone as the loop comes round)
@@ -619,7 +671,7 @@ def iceshatter():
     import nivra_parts as N
     sc, n = scene('iceshatter')
     ice, _ = shiny_ice(sc)
-    cl = ice_cluster(N, ice)
+    cl = ice_cluster(N, ice, dense=True)
     bits = N.shards(ice, 26, (1.0, 2.6), (1.5, 3.5), (0.06, 0.16))
     mist, clock = N.mist_mat()
     puffs = [ball(None, mist, sub=3) for _ in range(6)]
@@ -740,6 +792,56 @@ def icesplash():
             tint(o, clamp(0.1 + g ** 1.5))
 
     render(sc, 'icesplash', n, step)
+
+
+def icefloor():
+    """The ice over the ground in Nivra's ring (EIDOLON-EPIC 4, the owner's "shiny and reflective"): drawn flat, seen from the game's camera
+    (a patch twice as wide as deep): glassy blue, the sky mirrored in it (pale at its far edge, deep blue at its near), thin white cracks,
+    a band of light sweeping across it (frames 4 to 11, a loop: the page starts each tile's loop a little later than the last, so the glint
+    travels over the field) and sparkles twinkling on it; freezing on from the middle (0 to 3), melting off wet and dark (12 to 15).
+    Made as pictures (no scene: it lies flat under every fighter)."""
+    from PIL import Image, ImageDraw, ImageFilter
+    import numpy as np
+    W, H = 352, 192
+    r = random.Random(23)
+    edge = [1 + 0.12 * math.sin(k / 24 * math.tau * 3 + 0.7) + r.uniform(-0.05, 0.05) for k in range(24)]
+    cracks = [[(r.uniform(-0.8, 0.8), r.uniform(-0.8, 0.8)) for _ in range(3)] for _ in range(5)]
+    sparks = [(r.uniform(-0.6, 0.6), r.uniform(-0.5, 0.5), r.uniform(0, math.tau)) for _ in range(7)]
+    os.makedirs(os.path.join(OUT, 'icefloor'), exist_ok=True)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    nx, ny = (xx - W / 2) / (W * 0.42), (yy - H / 2) / (H * 0.42)
+    for i in range(16):
+        grow = out3(clamp((i + 1) / 4)) if i < 4 else 1.0 if i < 12 else 1 - 0.35 * clamp((i - 11) / 4)
+        wet = clamp((i - 11) / 4) if i >= 12 else 0.0
+        m = Image.new('L', (W, H), 0)
+        pts = [(W / 2 + math.cos(k / 24 * math.tau) * W * 0.42 * edge[k] * grow, H / 2 + math.sin(k / 24 * math.tau) * H * 0.42 * edge[k] * grow) for k in range(24)]
+        ImageDraw.Draw(m).polygon(pts, fill=255)
+        a = np.asarray(m.filter(ImageFilter.GaussianBlur(3)), dtype=np.float32) / 255
+        # (the sky in it: pale at the far edge (the top), deep blue at the near, mirrored streaks across)
+        sky = np.clip(0.5 - ny * 0.5, 0, 1)
+        col = np.dstack([0.18 + 0.6 * sky, 0.42 + 0.48 * sky, 0.78 + 0.22 * sky])
+        streak = 0.08 * (np.sin((nx * 3 + ny * 6) * 2.2) > 0.85)
+        col += streak[..., None]
+        # (the glint: a bright band sweeping across, frames 4 to 11)
+        if 4 <= i < 12:
+            pos = -1.3 + (i - 4) / 7 * 2.6
+            d = np.abs(nx * 0.8 + ny * 0.6 - pos)
+            col += (np.clip(1 - d / 0.18, 0, 1) ** 2 * 0.7)[..., None]
+        col = col * (1 - 0.45 * wet)
+        im = Image.fromarray((np.dstack([np.clip(col, 0, 1), a * (0.88 - 0.4 * wet)]) * 255).astype(np.uint8), 'RGBA')
+        d_ = ImageDraw.Draw(im)
+        for c in cracks:
+            d_.line([(W / 2 + x * W * 0.3 * grow, H / 2 + y * H * 0.3 * grow) for x, y in c], fill=(235, 248, 255, 200), width=2)
+        if i < 12:
+            for sx, sy, ph in sparks:
+                b = 0.5 + 0.5 * math.sin(i * 1.7 + ph)
+                if b < 0.45:
+                    continue
+                x, y, L = W / 2 + sx * W * 0.4 * grow, H / 2 + sy * H * 0.4 * grow, 4 + 7 * b
+                d_.line([(x - L, y), (x + L, y)], fill=(255, 255, 255, 255), width=2)
+                d_.line([(x, y - L * 0.7), (x, y + L * 0.7)], fill=(255, 255, 255, 255), width=2)
+        im.save(os.path.join(OUT, 'icefloor', f'{i:03d}.png'))
+    print('done icefloor', flush=True)
 
 
 def steam():
@@ -1598,8 +1700,8 @@ def darkring():
     render(sc, 'darkring', n, step)
 
 
-ALL = {'flamejet': flamejet, 'plume': plume, 'shimmer': shimmer, 'dust': dust, 'smoulder': smoulder, 'column': column, 'lightwave': lightwave, 'emblem': emblem,
-       'icewave': icewave, 'icewall': icewall, 'iceshatter': iceshatter, 'iceburst': iceburst, 'icesplash': icesplash, 'steam': steam,
+ALL = {'flamejet': flamejet, 'plume': plume, 'indraw': indraw, 'shimmer': shimmer, 'dust': dust, 'smoulder': smoulder, 'column': column, 'lightwave': lightwave, 'emblem': emblem,
+       'icewave': icewave, 'icewall': icewall, 'iceshatter': iceshatter, 'iceburst': iceburst, 'icesplash': icesplash, 'icefloor': icefloor, 'steam': steam,
        'pylon': pylon, 'arc': arc, 'bolt': bolt, 'sparks': sparks, 'motes': motes, 'discharge': discharge, 'fern': fern,
        'mound': mound, 'rockring': rockring, 'gpillar': gpillar, 'gravel': gravel, 'grit': grit, 'crumble': crumble,
        'spot': spot, 'chain': chain, 'hookchain': hookchain, 'tear': tear, 'darkpuff': darkpuff, 'eyes': eyes, 'mistring': mistring, 'voidglow': voidglow,

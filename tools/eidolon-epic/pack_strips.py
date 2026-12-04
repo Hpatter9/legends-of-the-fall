@@ -3,7 +3,7 @@ packed for the game: each frame brought down to three quarters of its size (192 
 192 x 384), a single row, lossy WebP with its alpha (src/art/eidolons/fx/motion-<id>-<beat>.webp, which build.mjs copies and the
 service worker keeps). `src/eidolonEpicRules.ts` `MOTIONS` names each strip's frame size and count, and a test checks them.
 
-Run: python3 tools/eidolon-epic/pack_strips.py [--quality 80]
+Run: python3 tools/eidolon-epic/pack_strips.py [--quality 80] [names...]      (names: only those strips, e.g. nivra-coil-spring)
 """
 import glob, os, sys
 from PIL import Image
@@ -11,10 +11,13 @@ from PIL import Image
 Q = int(sys.argv[sys.argv.index('--quality') + 1]) if '--quality' in sys.argv else 80
 SRC, OUT = 'art-source/eidolon-epic', 'src/art/eidolons/fx'
 total = 0
+ONLY = [a for a in sys.argv[1:] if not a.startswith('--') and not a.isdigit()]
 for f in sorted(glob.glob(os.path.join(SRC, '*.png'))):
     name = os.path.basename(f)[:-4]
+    if ONLY and name not in ONLY:
+        continue
     im = Image.open(f).convert('RGBA')
-    tall = name in ('nivra-dive', 'nivra-leap-up')
+    tall = name in ('nivra-dive', 'nivra-leap-up', 'nivra-coil-spring')
     cw = 256 if tall else im.height
     ch = im.height
     n = im.width // cw

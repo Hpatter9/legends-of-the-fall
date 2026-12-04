@@ -14,7 +14,7 @@ import { tileAt } from './sim/board';
 import { holdImage, type CallCanvas, type Look } from './callCanvas';
 import { stagePieces, stageScale, type CallEnv } from './callPieces';
 import { scorchFrame, STAGED, type StagedLook } from './eidolonStage';
-import { vaelkharFrame, chainReach, dragOf, hookChains, tearFrame, TEAR, CRUMBLE_MS, gormSpot, crackle, foeArcs, pylonPairs, PYLON_DROP, ringTiles, HOWL_MOUTH, ASKEL_REAR, HOWL_TIP, ASKEL_BLAST, ASKEL_MOUTH, stripBox, stripPoint, MOTIONS, motionAt, motionUrl, type MotionStrip, ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, browOf, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
+import { CHAIN_SNAP, ICEFLOOR, iceFrame, aurelanEyes, eyeBurn, vaelkharFrame, chainReach, dragOf, hookChains, tearFrame, TEAR, CRUMBLE_MS, gormSpot, crackle, foeArcs, pylonPairs, PYLON_DROP, ringTiles, HOWL_FALL, HOWL_RISE, INHALE_HOLD, INHALE_TOP, swellOf, HOWL_MOUTH, ASKEL_HOWL, ASKEL_INHALE, INHALE_MOUTH, INHALE_THROAT, ASKEL_BLAST, ASKEL_MOUTH, stripBox, stripPoint, MOTIONS, motionAt, motionUrl, type MotionStrip, ASKEL, EPIC_GROUND, askelGeo, AURELAN, chainAt, charge, eyesOpen, headGeo, headOut, nightOf, VAELKHAR, GORM, gormGeo, gormPose, staffHead, tossOf, VOLTARA, voltaraPose, aurelanGeo, aurelanPose, figureSize, askelJet, askelPose, askelTrail, conePoints, EPIC_SHEETS, epicGlowUrl, epicUrl, epicTimes, NIVRA, nivraGeo, nivraPose, whiteOut, type AskelGeo, type EpicSheet, type P, type Pose as CreaturePose } from './eidolonEpicRules';
 import { groundDecal, groundFrames } from './render/groundSheet';
 import { at as tileTop } from './render/iso';
 import type { Fx } from './render/fx';
@@ -44,6 +44,8 @@ export interface EpicEnv {
   pace: number;
   /** A fighter thrown up by the blow (px over its ground), looks only. */
   toss?: (id: number, px: number) => void;
+  /** EIDOLON-EPIC 3: the camera pushed in `k` times on a point of the show (page px, unframed) over `ms`; `k` 1 eases it back. */
+  push?: (at: P, k: number, ms: number) => void;
 }
 
 /** A soft shadow under a creature (an ellipse, made once). */
@@ -166,14 +168,127 @@ function paintDark(c: HTMLCanvasElement, holes: readonly P[], r: number, m: { z:
     const x = (p.x * m.z + m.x) / q;
     const y = (p.y * m.z + m.y) / q;
     const rr = (r * m.z) / q;
-    const gr = g.createRadialGradient(x, y, rr * 0.35, x, y, rr);
+    const gr = g.createRadialGradient(x, y, rr * 0.7, x, y, rr);
     gr.addColorStop(0, 'rgba(0,0,0,1)');
     gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr;
     g.beginPath();
-    g.ellipse(x, y, rr, rr * 1.15, 0, 0, Math.PI * 2);
+    g.ellipse(x, y, rr, rr * 1.2, 0, 0, Math.PI * 2);
     g.fill();
   }
+}
+
+/** EIDOLON-EPIC 4: a chain's bite: a small violet-white flash (made once). */
+let BITE: string | null = null;
+function biteSheet(): string {
+  if (BITE) return BITE;
+  const c = document.createElement('canvas');
+  c.width = c.height = 48;
+  const g = c.getContext('2d')!;
+  const gr = g.createRadialGradient(24, 24, 0.5, 24, 24, 24);
+  gr.addColorStop(0, 'rgba(255,245,255,1)');
+  gr.addColorStop(0.3, 'rgba(210,150,255,0.85)');
+  gr.addColorStop(1, 'rgba(140,60,255,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 48, 48);
+  g.strokeStyle = 'rgba(255,240,255,0.9)';
+  g.lineWidth = 1.5;
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.3;
+    g.beginPath();
+    g.moveTo(24 + Math.cos(a) * 5, 24 + Math.sin(a) * 5);
+    g.lineTo(24 + Math.cos(a) * 18, 24 + Math.sin(a) * 18);
+    g.stroke();
+  }
+  BITE = c.toDataURL('image/png');
+  holdImage(BITE);
+  return BITE;
+}
+
+/** EIDOLON-EPIC 4: a streak of light left behind a body shooting up: bright at its top, fading down (made once). */
+let STREAK: string | null = null;
+function streakSheet(): string {
+  if (STREAK) return STREAK;
+  const c = document.createElement('canvas');
+  c.width = 8;
+  c.height = 128;
+  const g = c.getContext('2d')!;
+  const gr = g.createLinearGradient(0, 0, 0, 128);
+  gr.addColorStop(0, 'rgba(230,250,255,0.95)');
+  gr.addColorStop(0.4, 'rgba(160,215,255,0.5)');
+  gr.addColorStop(1, 'rgba(120,190,255,0)');
+  g.fillStyle = gr;
+  g.fillRect(2, 0, 4, 128);
+  g.fillStyle = 'rgba(200,235,255,0.25)';
+  g.fillRect(0, 0, 8, 90);
+  STREAK = c.toDataURL('image/png');
+  holdImage(STREAK);
+  return STREAK;
+}
+
+/** EIDOLON-EPIC 4: a burning eye's flare: a hot white point in a gold halo, with a thin cross of light (made once). */
+let FLARE: string | null = null;
+function flareSheet(): string {
+  if (FLARE) return FLARE;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d')!;
+  const gr = g.createRadialGradient(32, 32, 0.5, 32, 32, 20);
+  gr.addColorStop(0, 'rgba(255,255,245,1)');
+  gr.addColorStop(0.2, 'rgba(255,240,170,0.95)');
+  gr.addColorStop(0.55, 'rgba(255,190,60,0.4)');
+  gr.addColorStop(1, 'rgba(255,170,40,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 64, 64);
+  for (const [w, h] of [[30, 1.6], [1.6, 18]] as const) {
+    const ln = g.createRadialGradient(32, 32, 0, 32, 32, Math.max(w, h));
+    ln.addColorStop(0, 'rgba(255,250,220,0.95)');
+    ln.addColorStop(1, 'rgba(255,220,120,0)');
+    g.fillStyle = ln;
+    g.fillRect(32 - w, 32 - h, w * 2, h * 2);
+  }
+  FLARE = c.toDataURL('image/png');
+  holdImage(FLARE);
+  return FLARE;
+}
+
+/** EIDOLON-EPIC 3: Askel's throat glow as he draws breath: a hot core in an orange halo (made once). */
+let GLOW: string | null = null;
+function glowSheet(): string {
+  if (GLOW) return GLOW;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d')!;
+  const gr = g.createRadialGradient(32, 32, 1, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,245,200,1)');
+  gr.addColorStop(0.25, 'rgba(255,170,60,0.85)');
+  gr.addColorStop(0.6, 'rgba(255,90,10,0.3)');
+  gr.addColorStop(1, 'rgba(255,60,0,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 64, 64);
+  GLOW = c.toDataURL('image/png');
+  holdImage(GLOW);
+  return GLOW;
+}
+
+/** EIDOLON-EPIC 3: a ring of sound rolling off his muzzle as he howls: a bright thin ring, soft at its edges (made once). */
+let RING: string | null = null;
+function ringSheet(): string {
+  if (RING) return RING;
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 64;
+  const g = c.getContext('2d')!;
+  for (const [w, a] of [[9, 0.18], [5, 0.4], [2.2, 0.95]] as const) {
+    g.strokeStyle = `rgba(255,210,150,${a})`;
+    g.lineWidth = w;
+    g.beginPath();
+    g.ellipse(64, 32, 58, 26, 0, 0, Math.PI * 2);
+    g.stroke();
+  }
+  RING = c.toDataURL('image/png');
+  holdImage(RING);
+  return RING;
 }
 
 /** A soft light laid over each of his targets so they stand out of the dark brightened (made once). */
@@ -198,7 +313,7 @@ function litSheet(): string {
  *  goes on after the call as the scorched ground cools under the fight. */
 export class EpicRun {
   private base = 0;
-  private scorch: { sp: GroundSprite; at: number }[] = [];
+  private scorch: { sp: GroundSprite; at: number; phase?: number }[] = [];
   /** Scorch still to lay (a few a frame from the rear on, so no one frame makes them all). */
   private toLay: { u: number; v: number; at: number }[] = [];
   private geo: AskelGeo | null = null;
@@ -248,7 +363,7 @@ export class EpicRun {
         const [x, y] = tileTop(tl.u, tl.v, t0.h);
         const sp = groundDecal(look.scorch, frames, layer, x, y, (tl.u * 7 + tl.v * 13) % 2 === 1);
         sp.visible = false;
-        this.scorch.push({ sp, at: tl.at });
+        this.scorch.push({ sp, at: tl.at, phase: (tl.u + tl.v) * 90 });
       }
     }
     let live = this.toLay.length > 0;
@@ -256,7 +371,8 @@ export class EpicRun {
       if (c.sp.destroyed) continue;
       // (the scorch smoulders through the show and well into the fight: its hot frames held longer than the staged blow's)
       const age = t - c.at;
-      const i = age < 0 ? -2 : scorchFrame(look, age * this.cool, this.e.reduced);
+      // (EIDOLON-EPIC 4: Nivra's glassy ice has its own frames: a glint travelling over the field, melting well after the call)
+      const i = this.id === 'nivra' ? (age < 0 ? -2 : this.e.reduced ? (t < (NIVRA.END + 1500) * this.e.pace ? ICEFLOOR.hold : -1) : iceFrame(t, c.at, (NIVRA.END + 1500) * this.e.pace + (c.phase ?? 0), c.phase ?? 0, this.e.pace)) : age < 0 ? -2 : scorchFrame(look, age * this.cool, this.e.reduced);
       if (i === -1) {
         c.sp.destroy();
         continue;
@@ -365,7 +481,18 @@ export class EpicRun {
     at('rear', ASKEL.REAR + 200, 'crackle');
     at('blast', ASKEL.BLAST, 'fireWhoosh');
     at('roar', ASKEL.BLAST + ASKEL.REACH_MS, 'fireBoom');
-    at('howl', ASKEL.HOWL + 120, 'wolfHowl');
+    at('inhale', ASKEL.REAR + 60, 'windGust');
+    at('howl', ASKEL.HOWL + HOWL_RISE - 150, 'wolfHowl');
+    if (t >= (ASKEL.HOWL + HOWL_RISE) * k && !this.heard.has('pushIn')) {
+      this.heard.add('pushIn');
+      const g = this.geo;
+      if (g) this.e.push?.({ x: g.stand.x, y: g.stand.y - g.size * 0.6 }, 1.1, 450);
+      if (this.e.shake && !this.e.reduced) this.e.fx?.rumble(0.35);
+    }
+    if (t >= (ASKEL.AWAY - HOWL_FALL) * k && !this.heard.has('pushOut')) {
+      this.heard.add('pushOut');
+      if (this.geo) this.e.push?.(this.geo.stand, 1, 500);
+    }
     at('away', ASKEL.AWAY + 200, 'dash');
   }
 
@@ -488,7 +615,9 @@ export class EpicRun {
           const alpha = m.seg.anchor ? Math.min(1, p.alpha + (m.seg.anchor === 'start' ? 1 : 0)) : p.alpha;
           // (a held stand-in pose is tipped as the code's pose leans: Askel's head thrown back to howl, about his feet)
           const rot = m.seg.mode === 'hold' ? (p.face * p.rot * Math.PI) / 180 : 0;
-          return { x: at.x + p.shake, y: at.y - (m.seg.ground ? 0 : p.lift), alpha, col: e.reduced && m.seg.mode === 'loop' ? 0 : m.frame, flip, ...(rot ? { rot } : {}) };
+          const sy = (p.stretch?.[1] ?? 1) * (1 + (p.swell ?? 0));
+          const swell = sy !== 1 || p.stretch ? { scale: sy, sx: (p.stretch?.[0] ?? 1) * (1 + (p.swell ?? 0)) / sy } : {};
+          return { x: at.x + p.shake, y: at.y - (m.seg.ground ? 0 : p.lift), alpha, col: e.reduced && m.seg.mode === 'loop' ? 0 : m.frame, flip, ...(rot ? { rot } : {}), ...swell };
         },
       });
     }
@@ -531,7 +660,7 @@ export class EpicRun {
   private darkAt = '';
   private dark(t: number): void {
     if (this.id !== 'vaelkhar') return;
-    const a = nightOf(t, this.e.pace) * (this.e.reduced ? 0.6 : 0.97);
+    const a = nightOf(t, this.e.pace) * (this.e.reduced ? 0.6 : 1);
     if (!this.darkEl && a > 0) {
       const c = document.createElement('canvas');
       c.className = 'ecDark';
@@ -554,6 +683,7 @@ export class EpicRun {
    *  them. `spat`: those that lived through the drag, so came back out. */
   private dragged: { id: number; h: number }[] = [];
   private spat = new Set<number>();
+  private jolts: { id: number; at: number }[] = [];
   private drags(t: number): void {
     if (!this.dragged.length || !this.e.toss) return;
     const V = VAELKHAR;
@@ -561,7 +691,9 @@ export class EpicRun {
     for (const d of this.dragged) {
       const alive = !!this.e.b.units.find((x) => x.id === d.id && x.alive);
       if (alive && t >= (V.HIT + 100) * k && t < V.HIT2 * k) this.spat.add(d.id);
-      const px = this.e.reduced || t > (V.HIT2 + 100) * k ? 0 : dragOf(t, k, d.h, this.spat.has(d.id));
+      let px = this.e.reduced || t > (V.HIT2 + 100) * k ? 0 : dragOf(t, k, d.h, this.spat.has(d.id));
+      // (EIDOLON-EPIC 4: jolted as each of its chains snaps taut)
+      if (!this.e.reduced) for (const j of this.jolts) if (j.id === d.id && t >= j.at && t < j.at + 140 * k) px -= 4 * Math.sin(((t - j.at) / (140 * k)) * Math.PI);
       this.e.toss(d.id, Math.round(px));
     }
   }
@@ -623,11 +755,12 @@ export class EpicRun {
     const fh = Math.max(28, step * 1.5);
     // (EIDOLON-EPIC 3: the screen goes black but for his targets, lit and brightened: one sheet of dark with a soft hole round each)
     this.holes = spots.map(({ p }) => ({ x: p.x, y: p.y - fh * 0.45 }));
-    this.holeR = fh * 0.75;
+    // (EIDOLON-EPIC 4, the owner's notes: tight, about a tile across, soft at the edge; black everywhere else)
+    this.holeR = step * 0.78;
     const lit = litSheet();
     spots.forEach(({ p }) =>
       e.cc.add(e.host, {
-        look: { src: lit, cols: 1, w: fh * 1.6, h: fh * 1.6, ox: 0.5, oy: 0.5 },
+        look: { src: lit, cols: 1, w: fh * 1.1, h: fh * 1.1, ox: 0.5, oy: 0.5 },
         pose: (n) => {
           const t = this.t(n);
           if (t > V.DAY * k + 50) return null;
@@ -699,6 +832,7 @@ export class EpicRun {
     spots.forEach(({ f, p }, i) => {
       const batch = chainAt(i, spots.length);
       const drag = (t: number) => (e.reduced ? 0 : dragOf(t, k, fh, alive(f.id)));
+      this.jolts.push({ id: f.id, at: (batch + CHAIN_SNAP) * k });
       hookChains(p, fh, reachPx, batch, e.saver ? 2 : 3).forEach((c, j) => {
         const at = c.at * k;
         const len0 = Math.hypot(c.to.x - c.from.x, c.to.y - c.from.y);
@@ -712,15 +846,30 @@ export class EpicRun {
             const t = this.t(n);
             if (t < at) return { x: c.from.x, y: c.from.y, alpha: 0, col: 0 };
             if (t > (V.HIT + V.DRAG_MS + 200) * k) return null;
-            const r = e.reduced ? { reach: 1, taut: 1 } : chainReach(t - at, k);
+            const r = e.reduced ? { reach: 1, taut: 1, slack: 0, whip: 0, bite: 0, snap: 0 } : chainReach(t - at, k);
             const to = ends(t);
             const len = Math.hypot(to.x - c.from.x, to.y - c.from.y);
             const glow = t >= V.BREATH * k;
             const col = e.reduced ? (glow ? 5 : 0) : glow ? 4 + (Math.floor(t / ((hc.ms * k) / 4)) % 4) : r.taut < 1 ? Math.floor((t - at) / 80) % 4 : 0;
             const a = 1 - Math.max(0, (t - (V.HIT + V.DRAG_MS - 100) * k) / (300 * k));
-            return { x: c.from.x, y: c.from.y, alpha: a, col, rot: Math.atan2(to.y - c.from.y, to.x - c.from.x), sx: Math.max(0.02, r.reach) * (len / len0) };
+            // (slack, it sags a little below its line and runs long; taut, straight; the whip as it flies)
+            const sag = 0.09 * r.slack * (c.to.x >= c.from.x ? 1 : -1);
+            return { x: c.from.x, y: c.from.y, alpha: a, col, rot: Math.atan2(to.y - c.from.y, to.x - c.from.x) + r.whip + sag, sx: Math.max(0.02, r.reach) * (len / len0) * (1 + 0.04 * r.slack) };
           },
         });
+        // (its hook bites: a small violet flash where it latches on, and again as it snaps taut)
+        if (!e.reduced)
+          e.cc.add(e.host, {
+            look: { src: biteSheet(), cols: 1, w: fh * 0.5, h: fh * 0.5, ox: 0.5, oy: 0.5 },
+            pose: (n) => {
+              const t = this.t(n) - at;
+              if (t < 0) return { x: c.to.x, y: c.to.y, alpha: 0, col: 0 };
+              if (t > (CHAIN_SNAP + 200) * k) return null;
+              const r = chainReach(t, k);
+              const f = Math.max(r.bite, r.snap * 0.7);
+              return { x: c.to.x, y: c.to.y, alpha: f, col: 0, scale: 0.6 + 0.6 * f };
+            },
+          });
         // (the middle chain of each foe erupts in black flame as the torrent reaches the foe)
         if (j === 1 && !e.reduced) {
           const burnAt = (V.TORRENT + 80 + i * V.BURST_GAP) * k;
@@ -861,15 +1010,39 @@ export class EpicRun {
         const al = (t >= V.BOLT * k ? 1 : 0.65 + 0.35 * charge(t, k)) * (o.steady || e.reduced ? 1 : crackle(t / k, seed)) * (o.max ?? 1);
         return { x: p0.x, y: p0.y, alpha: al, col: e.reduced ? 2 : (Math.floor(t / ((arc.ms * k) / arc.n)) + seed) % arc.n, rot: Math.atan2(p1.y - p0.y, p1.x - p0.x), sx: (reach * len) / Math.max(1, arc.fw * sc * th), scale: th, flip: seed % 2 === 1 };
       };
-      e.cc.add(e.host, { look: look(arc, arc.fw * sc, true), pose }, { look: look(arc, arc.fw * sc), pose });
+      // (EIDOLON-EPIC 4: the thin arcs, many of them, without their soft glow: their cores read well enough, and it halves their drawing)
+      if (th < 0.8) e.cc.add(e.host, { look: look(arc, arc.fw * sc), pose });
+      else e.cc.add(e.host, { look: look(arc, arc.fw * sc, true), pose }, { look: look(arc, arc.fw * sc), pose });
     };
-    // (EIDOLON-EPIC 3: crackling between every pair of pylons, its sides and both diagonals, from the time both are down to the discharge)
-    const top = py.fh * sc * 0.72;
-    const tops = corners.map((p) => ({ x: p.x, y: p.y - top }));
+    // (EIDOLON-EPIC 4, the owner's notes: a real cage of lightning. Each side, pylon to pylon, crackles at three heights (low, middle and
+    //  top), so the sides read as walls of bars; the two diagonals cross over the top; forked arcs skitter over the ground inside it,
+    //  between the pylons' feet and out to the foes. Each arc flickers and re-forms out of step with the others)
+    const tops = corners.map((p) => ({ x: p.x, y: p.y - py.fh * sc * 0.72 }));
+    const H3 = e.saver ? [0.72, 0.38] : [0.72, 0.45, 0.18];
+    const at = (p: P, h: number) => ({ x: p.x, y: p.y - py.fh * sc * h });
+    let seed = 1;
     pylonPairs(landed.map((ms) => ms / k)).forEach((pr, j) => {
       const side = (pr.b - pr.a) % 2 === 1 || (pr.a === 0 && pr.b === 3);
-      arcAt(() => tops[pr.a], () => tops[pr.b], Math.max(pr.from * k, side ? 0 : (V.ARCS + j * V.ARC_GAP) * k), (V.HIT + 120) * k, j + 1, { steady: side, max: side ? 1 : 0.8 });
+      const from = Math.max(pr.from * k, side ? 0 : (V.ARCS + j * V.ARC_GAP) * k);
+      if (side) {
+        H3.forEach((h, n) => arcAt(() => at(corners[pr.a], h), () => at(corners[pr.b], h), from + n * 90 * k, (V.HIT + 120) * k, seed++, { steady: n === 0, thin: n === 0 ? 1 : 0.75, max: n === 0 ? 1 : 0.85 }));
+      } else {
+        // (the crossing over the top: a little higher than the pylons' tops, as an arch would be)
+        arcAt(() => at(corners[pr.a], 0.78), () => at(corners[pr.b], 0.78), from, (V.HIT + 120) * k, seed++, { max: 0.9 });
+      }
     });
+    if (!e.reduced) {
+      const feet = corners.map((p) => ({ x: p.x, y: p.y - 2 }));
+      const caged0 = e.b.units.filter((x) => x.side === 'foe' && x.alive && x.u >= cage.u0 && x.u <= cage.u1 && x.v >= cage.v0 && x.v <= cage.v1);
+      const footOf = caged0.map((f) => e.page(f.u, f.v)).filter((x): x is P => !!x);
+      // (along the ground from each pylon's foot to the next, and from each to the nearest foe's feet)
+      feet.forEach((f0, n) => {
+        const f1 = feet[(n + 1) % 4];
+        arcAt(() => f0, () => f1, (V.ARCS + 200 + n * 120) * k, (V.HIT + 200) * k, 40 + n, { thin: 0.4, max: 0.8 });
+        const near = footOf.slice().sort((a, b) => Math.hypot(a.x - f0.x, a.y - f0.y) - Math.hypot(b.x - f0.x, b.y - f0.y))[0];
+        if (near && !e.saver) arcAt(() => f0, () => near, (V.ARCS + 350 + n * 150) * k, (V.HIT + 200) * k, 50 + n, { thin: 0.4, max: 0.85 });
+      });
+    }
     // (static motes rising in the cage as it charges)
     if (!e.reduced) this.sheetAt(EPIC_SHEETS.motes, centre.x, centre.y + 10, EPIC_SHEETS.motes.fw * sc * 1.4, V.ARCS * k, { until: (V.HIT + 300) * k, alpha: 0.9 });
     // (EIDOLON-EPIC 3: small arcs jumping foe to foe and down to the ground in the cage, sparks on every foe, from the cage's closing)
@@ -1022,21 +1195,50 @@ export class EpicRun {
       this.sheetAt(EPIC_SHEETS.dust, g.land.x, g.land.y, EPIC_SHEETS.dust.fw * sc * 1.1, A.LAND * k);
       this.sheetAt(EPIC_SHEETS.dust, g.land.x + (centre.x > g.land.x ? 1 : -1) * g.size * 0.25, g.land.y, EPIC_SHEETS.dust.fw * sc * 0.9, A.SLAM * k);
     }
-    // (the sun on his brow: kindling at his head as he lifts it, blazing through the rear and the slam)
-    const em = EPIC_SHEETS.emblem;
-    const browPose = (n: number) => {
+    // (EIDOLON-EPIC 4, the owner's notes: no light over his face. The charge is his eyes burning: two bright points with a gold-white
+    //  flare, short flames streaming back from each, building through the charge and blazing at the slam; on his eyes frame by frame,
+    //  mirrored with him)
+    const foesRight = centre.x >= g.land.x;
+    const eyesAt = (n: number): P[] | null => {
       const t = this.t(n);
-      if (t < A.EMBLEM * k) return { x: 0, y: 0, alpha: 0, col: 0 };
-      if (t > A.FULL * k) return null;
-      const p = aurelanPose(g, t, k);
-      if (!p) return null;
-      const b = e.reduced ? browOf(g, { ...p, x: g.land.x, y: g.land.y, lift: 0 }) : browOf(g, p);
-      const tt = t - A.EMBLEM * k;
-      const fd = (em.ms * k) / em.n;
-      const col = e.reduced ? em.n - 1 : tt < em.ms * k ? Math.floor(tt / fd) : 7 + (Math.floor(tt / fd) % 5);
-      return { x: b.x, y: b.y, alpha: p.alpha, col: Math.min(em.n - 1, col) };
+      const p = poseOf(t);
+      const m = motionAt('aurelan', t, k);
+      if (!p || !m) return null;
+      const im = holdImage(motionUrl(m.seg.strip));
+      if (!im.complete || !im.naturalWidth) return null;
+      const ey = aurelanEyes(m.seg.strip.name, m.frame);
+      if (!ey) return null;
+      return ey.map((pt) => stripPoint('aurelan', m.seg.strip, g.size, pt, { x: p.x + p.shake, y: p.y }, foesRight));
     };
-    e.cc.add(e.host, { look: look(em, em.fw * sc * 0.9, true), pose: browPose }, { look: look(em, em.fw * sc * 0.9), pose: browPose });
+    const flare = flareSheet();
+    const wisp = EPIC_SHEETS.flamejet;
+    for (const j of [0, 1]) {
+      // (a short tongue of flame streaming back from the eye, away from his face; a gold-white flare on it)
+      const wl = (n: number) => {
+        const t = this.t(n);
+        if (t < A.EMBLEM * k) return { x: 0, y: 0, alpha: 0, col: 0 };
+        if (t > A.FULL * k) return null;
+        const at = eyesAt(n);
+        const b = eyeBurn(t, k);
+        if (!at || e.reduced) return { x: 0, y: 0, alpha: 0, col: 0 };
+        // (back and a little up, the way his mane streams; longer as it blazes)
+        return { x: at[j].x, y: at[j].y, alpha: Math.min(1, b), col: frameOf(wisp, t + j * 200), rot: foesRight ? Math.PI + 0.35 : -0.35, sx: 0.5 + 0.5 * Math.min(1.5, b) };
+      };
+      e.cc.add(e.host, { look: look(wisp, g.size * 0.42, true), pose: wl }, { look: look(wisp, g.size * 0.42), pose: wl });
+      e.cc.add(e.host, {
+        look: { src: flare, cols: 1, w: g.size * 0.5, h: g.size * 0.5, ox: 0.5, oy: 0.5 },
+        pose: (n) => {
+          const t = this.t(n);
+          if (t < A.EMBLEM * k) return { x: 0, y: 0, alpha: 0, col: 0 };
+          if (t > A.FULL * k) return null;
+          const at = eyesAt(n);
+          const b = eyeBurn(t, k);
+          if (!at) return { x: 0, y: 0, alpha: 0, col: 0 };
+          const flick = e.reduced ? 1 : 0.9 + 0.1 * Math.sin(t / 37 + j * 2);
+          return { x: at[j].x, y: at[j].y, alpha: Math.min(1, b * 1.2), col: 0, scale: (0.35 + 0.65 * b) * flick };
+        },
+      });
+    }
     // (the column: a thread of light falls on the foes' middle, swells, and burns on into the white-out)
     const col = EPIC_SHEETS.column;
     // (EIDOLON-EPIC 3: it comes down and spreads at half the old pace, and burns on longer before the white)
@@ -1112,7 +1314,9 @@ export class EpicRun {
       const brk = (N.HIT2 + d * 160) * k;
       this.sheetAt(wall, wl.p.x, wl.p.y, wall.fw * sc * (0.62 + (i % 3) * 0.08), rise, { until: brk, loopFrom: 6, flip: i % 2 === 1, hold: 7 });
       if (!e.reduced) this.sheetAt(shatter, wl.p.x, wl.p.y, shatter.fw * sc * 0.65, brk, { flip: i % 2 === 0 });
-      if (!e.reduced && i % 3 === 0) this.sheetAt(EPIC_SHEETS.steam, wl.p.x, wl.p.y - 6, EPIC_SHEETS.steam.fw * sc, rise + 300 * k, { until: brk, alpha: 0.8 });
+      // (EIDOLON-EPIC 4: steam off every wall the whole time, and a thick burst of it as they shatter)
+      if (!e.reduced) this.sheetAt(EPIC_SHEETS.steam, wl.p.x, wl.p.y - 6, EPIC_SHEETS.steam.fw * sc * 1.15, rise + 200 * k, { until: brk, alpha: 0.85, flip: i % 2 === 1 });
+      if (!e.reduced && i % 2 === 0) this.sheetAt(EPIC_SHEETS.steam, wl.p.x, wl.p.y - 4, EPIC_SHEETS.steam.fw * sc * 1.7, brk, { until: brk + 1800 * k, alpha: 0.95 });
     });
     // (the dive's eruption at the middle: the shatter)
     const burst = EPIC_SHEETS.iceburst;
@@ -1125,10 +1329,35 @@ export class EpicRun {
     const tiles = ringTiles(e.b.board, cu, cvv, R).map((tl) => ({ ...tl, at: (N.SLAP + tl.d * 70) * k }));
     this.layGround(tiles);
     if (!e.reduced) {
-      tiles.filter((_, i) => i % 3 === 1).slice(0, e.saver ? 3 : 7).forEach((tl, i) => {
+      // (EIDOLON-EPIC 4: steam rising off the iced ground the whole time, from the freezing on; thicker at the shatter)
+      tiles.filter((_, i) => i % 4 === 2).slice(0, e.saver ? 4 : 9).forEach((tl, i) => {
         const p = e.page(tl.u, tl.v);
-        if (p) this.sheetAt(EPIC_SHEETS.steam, p.x, p.y + 4, EPIC_SHEETS.steam.fw * sc * 1.1, (N.HIT2 + 250 + i * 90) * k, { until: (N.END + 1500) * k, flip: i % 2 === 1, alpha: 0.85 });
+        if (p) this.sheetAt(EPIC_SHEETS.steam, p.x, p.y + 4, EPIC_SHEETS.steam.fw * sc * 1.1, (N.WALLS + 200 + i * 130) * k, { until: (N.END + 1500) * k, flip: i % 2 === 1, alpha: 0.75 });
       });
+      tiles.filter((_, i) => i % 3 === 1).slice(0, e.saver ? 2 : 5).forEach((tl, i) => {
+        const p = e.page(tl.u, tl.v);
+        if (p) this.sheetAt(EPIC_SHEETS.steam, p.x, p.y + 4, EPIC_SHEETS.steam.fw * sc * 1.5, (N.HIT2 + 100 + i * 70) * k, { until: (N.HIT2 + 2200) * k, alpha: 0.9 });
+      });
+      // (her launch: a burst of ice spray and frost where she leaves the ground, and streaks of light under her as she shoots up)
+      const spray = EPIC_SHEETS.icesplash;
+      this.sheetAt(spray, g.stand.x, g.stand.y, spray.fw * sc * 0.6, (N.SPRING - 30) * k);
+      // (frost, not dust: the ground she springs from is ice)
+      this.sheetAt(EPIC_SHEETS.steam, g.stand.x, g.stand.y + 4, EPIC_SHEETS.steam.fw * sc * 1.3, (N.SPRING - 20) * k, { until: (N.SPRING + 900) * k, alpha: 0.9 });
+      const streak = streakSheet();
+      for (const [dx, delay] of [[-0.18, 0], [0, 30], [0.16, 15]] as const) {
+        e.cc.add(e.host, {
+          look: { src: streak, cols: 1, w: g.size * 0.12, h: g.size * 1.6, ox: 0.5, oy: 0 },
+          pose: (n) => {
+            const t = this.t(n) - (N.SPRING + delay) * k;
+            if (t < 0) return { x: g.stand.x, y: g.stand.y, alpha: 0, col: 0 };
+            const u = t / (420 * k);
+            if (u >= 1) return null;
+            const p = nivraPose(g, this.t(n), k);
+            const top = p ? g.stand.y - p.lift : -g.size;
+            return { x: g.stand.x + dx * g.size, y: top, alpha: (1 - u) * 0.85, col: 0, scale: 1, sx: 1 };
+          },
+        });
+      }
     }
   }
 
@@ -1191,16 +1420,65 @@ export class EpicRun {
       dust(g.stand.x + face * g.size * 0.2, g.stand.y, ASKEL.BLAST - 60, 0.95);
       dust(g.stand.x, g.stand.y, ASKEL.AWAY + 160, 0.75, face > 0);
     }
-    // (EIDOLON-EPIC 3: the howl: embers and little flames rising from his throat as his head goes back)
+    // (EIDOLON-EPIC 3, the owner's notes: the in-breath: embers and wisps of fire drawn spiralling into his mouth as he rears up and back,
+    //  a glow building in his throat and jaws, heat shimmer round his head; still at the top; then he snaps forward as the torrent fires)
+    const muzzle = stripPoint('askel', ASKEL_HOWL, g.size, HOWL_MOUTH, g.stand, foesRight);
+    const mouthIn = stripPoint('askel', ASKEL_INHALE, g.size, INHALE_MOUTH, g.stand, foesRight);
+    const throat = stripPoint('askel', ASKEL_INHALE, g.size, INHALE_THROAT, g.stand, foesRight);
+    const R0 = ASKEL.REAR * k;
+    const top = (ASKEL.REAR + INHALE_TOP + INHALE_HOLD) * k;
+    if (!e.reduced) {
+      const ind = EPIC_SHEETS.indraw;
+      this.sheetAt(ind, mouthIn.x, mouthIn.y, ind.fw * sc * 1.5, R0 + 80 * k, { until: top - 60 * k });
+      this.sheetAt(EPIC_SHEETS.shimmer, mouthIn.x, mouthIn.y + g.size * 0.15, EPIC_SHEETS.shimmer.fw * sc * 1.3, R0 + 200 * k, { until: ASKEL.BLAST * k, alpha: 0.9 });
+    }
+    const glow = glowSheet();
+    e.cc.add(e.host, {
+      look: { src: glow, cols: 1, w: g.size * 0.5, h: g.size * 0.5, ox: 0.5, oy: 0.5 },
+      pose: (n) => {
+        const t = this.t(n);
+        if (t < R0) return { x: throat.x, y: throat.y, alpha: 0, col: 0 };
+        if (t > ASKEL.BLAST * k + 200) return null;
+        const b = Math.min(1, swellOf(t, k) / 0.07);
+        const pulse = t > top - INHALE_HOLD * k && !e.reduced ? 0.9 + 0.1 * Math.sin(t / 40) : 1;
+        return { x: throat.x, y: throat.y, alpha: b * pulse * 0.9, col: 0, scale: 0.4 + 0.6 * b };
+      },
+    });
+    // (EIDOLON-EPIC 3: the howl: he rises up tall, his muzzle to the sky, holds it with his chest working, and comes down. Rings of sound
+    //  roll off his muzzle; embers and flame jet up out of his jaws like a geyser; a faint orange shockwave runs out over the ground; the
+    //  camera pushes in a little)
+    const H0 = (ASKEL.HOWL + HOWL_RISE) * k;
+    const H1 = (ASKEL.AWAY - HOWL_FALL) * k;
     if (!e.reduced) {
       const pl = EPIC_SHEETS.plume;
-      // (his jaws as his head is tipped back, about his feet: `HOWL_TIP`)
-      const tip = (-face * HOWL_TIP * Math.PI) / 180;
-      const jaws = stripPoint('askel', ASKEL_REAR, g.size, HOWL_MOUTH, g.stand, foesRight);
-      const dx = jaws.x - g.stand.x;
-      const dy = jaws.y - g.stand.y;
-      const throat = { x: g.stand.x + dx * Math.cos(tip) - dy * Math.sin(tip), y: g.stand.y + dx * Math.sin(tip) + dy * Math.cos(tip) };
-      this.sheetAt(pl, throat.x, throat.y + g.size * 0.04, pl.fw * sc * 1.3, (ASKEL.HOWL + 150) * k, { until: (ASKEL.HOWL_END - 150) * k });
+      this.sheetAt(pl, muzzle.x, muzzle.y + g.size * 0.05, pl.fw * sc * 1.6, H0 - 100 * k, { until: H1 });
+      const jet = EPIC_SHEETS.flamejet;
+      const gey = { look: look(jet, g.size * 1.25, true) };
+      const geyPose = (n: number) => {
+        const t = this.t(n);
+        if (t < H0 - 100 * k) return { x: muzzle.x, y: muzzle.y, alpha: 0, col: 0 };
+        if (t > H1 + 250 * k) return null;
+        const a = Math.min(1, (t - H0 + 100 * k) / (160 * k)) * (1 - Math.max(0, (t - H1) / (250 * k)));
+        // (straight up out of his jaws, wavering, its reach breathing with his howl)
+        return { x: muzzle.x, y: muzzle.y, alpha: a * 0.95, col: frameOf(jet, t), rot: -Math.PI / 2 + 0.08 * Math.sin(t / 90), sx: 0.75 + 0.25 * Math.sin(t / 130), scale: 0.8 };
+      };
+      e.cc.add(e.host, { ...gey, pose: geyPose }, { look: look(jet, g.size * 1.25), pose: geyPose });
+      const ring = ringSheet();
+      for (let at = H0; at < H1 - 200 * k; at += 260 * k) {
+        const from = at;
+        e.cc.add(e.host, {
+          look: { src: ring, cols: 1, w: g.size * 0.9, h: g.size * 0.45, ox: 0.5, oy: 0.5 },
+          pose: (n) => {
+            const t = this.t(n) - from;
+            if (t < 0) return { x: muzzle.x, y: muzzle.y, alpha: 0, col: 0 };
+            const u = t / (650 * k);
+            if (u >= 1) return null;
+            return { x: muzzle.x, y: muzzle.y - u * g.size * 0.6, alpha: (1 - u) * 0.85, col: 0, scale: 0.35 + 1.3 * u };
+          },
+        });
+      }
+      const wv = EPIC_SHEETS.lightwave;
+      this.sheetAt(wv, g.stand.x, g.stand.y, wv.fw * sc * 0.55, H0, { alpha: 0.5, hold: 6 });
     }
     // (the torrent: one solid stream from his jaws across the foes, past them, turned to aim; its glow under it)
     const ang = Math.atan2(aim.y - mouth.y, aim.x - mouth.x);
