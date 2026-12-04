@@ -5,11 +5,12 @@
 import { createRequire } from 'node:module';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 import { serve, HEROES, saveScript } from '../audit/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 const [root = 'out/web', size = '393x852'] = process.argv.slice(2);
 const [W, H] = size.split('x').map(Number);
 const tag = W === 393 && H === 852 ? '' : `-${W}x${H}`;
 const srv = serve(root, 8187);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const base = `http://localhost:8187/`;
 const out = process.env.OUT ?? 'docs/samples';
 const failed = [];

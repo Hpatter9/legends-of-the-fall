@@ -4,11 +4,12 @@
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { serve } from '../battle-ui/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const PORT = Number(process.env.PORT ?? 9031);
 const srv = serve('out/web', PORT);
-const br = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const br = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const PARTY = ['knight', 'samurai', 'archer', 'wizard', 'cleric'];
 const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'retry', 'recycle', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'autoReplay', 'stand'];
 const out = [];

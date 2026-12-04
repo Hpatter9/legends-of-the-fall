@@ -127,8 +127,8 @@ const SCENES = {
   'party': async (p) => { await home(p); await ev(p, () => window.__game.home.hooks.onArmy('orcs', 0)); await wait(p, 900); },
   'march': async (p) => { await home(p); await ev(p, () => window.__game.home.hooks.onArmy('orcs', 0)); await wait(p, 900); await ev(p, () => document.getElementById('ptGo')?.click()); await wait(p, 700); },
   // (PARTY-LINE 2: the War Council's Plan and its March orders are gone from the page: 'party-orders', 'march-orders' and the scenes made from them with them)
-  'stall-books': async (p) => { await home(p, 'heroes'); await ev(p, () => window.__game.home.tavern.shop?.onStall()); await wait(p, 900); },
-  ...Object.fromEntries(['Gear', 'Tomes', 'Chests', 'Sell', 'Repair', 'Enchant'].map((t) => [`stall-${t.toLowerCase()}`, async (p) => { await home(p, 'heroes'); await ev(p, () => window.__game.home.tavern.shop?.onStall()); await wait(p, 700); await clickText(p, '#stall button', `^\\s*${t}`); await wait(p, 700); }])),
+  'stall-books': async (p) => { await home(p, 'recruit'); await ev(p, () => window.__game.home.hall.hooks.onShop()); await wait(p, 900); },
+  ...Object.fromEntries(['Gear', 'Tomes', 'Chests', 'Sell', 'Repair', 'Enchant'].map((t) => [`stall-${t.toLowerCase()}`, async (p) => { await home(p, 'recruit'); await ev(p, () => window.__game.home.hall.hooks.onShop()); await wait(p, 700); await clickText(p, '#stall button', `^\\s*${t}`); await wait(p, 700); }])),
   'summon-1': async (p) => { await home(p, 'recruit'); await ev(p, () => window.__game.home.summon(1)); await wait(p, 4000); },
   'summon-10': async (p) => { await home(p, 'recruit'); await ev(p, () => window.__game.home.summon(10)); await wait(p, 6000); },
   'deploy': (p) => deploy(p),

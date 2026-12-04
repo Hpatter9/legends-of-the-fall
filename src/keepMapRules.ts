@@ -281,6 +281,39 @@ export function clampCam(c: Cam, vw: number, vh: number): Cam {
 /** Where the map opens: zoomed out, the keep a little below the middle so the north plots show. */
 export const homeCam = (vw: number, vh: number): Cam => clampCam({ x: C[0], y: C[1] - 40, s: zoomLimits(vw, vh).min }, vw, vh);
 
+/** CASTLE-DETAIL 2: the ground's picture (the countryside and the town, put together once) cut into tiles of `size` px, each reaching `pad`
+ *  px into its neighbours so no seam shows where they meet: [x, y, w, h] in the picture's px. One canvas the size of the world at 2.25 px a
+ *  world px is too big for the browser to keep on the graphics card, and was sent to it again every frame; tiles are kept there, and only
+ *  those on the screen are drawn, so close in a frame uses little more of the ground than it shows. */
+export const GROUND_TILE = 512;
+/** ...and a piece's (`cutTiles` in the view), smaller, so less of a long wall off the screen is drawn. */
+export const PIECE_TILE = 256;
+export function groundTiles(w: number, h: number, size = GROUND_TILE, pad = 2): [number, number, number, number][] {
+  const out: [number, number, number, number][] = [];
+  for (let y = 0; y < h; y += size)
+    for (let x = 0; x < w; x += size) {
+      const x0 = Math.max(0, x - pad);
+      const y0 = Math.max(0, y - pad);
+      out.push([x0, y0, Math.min(w, x + size + pad) - x0, Math.min(h, y + size + pad) - y0]);
+    }
+  return out;
+}
+
+/** CASTLE-DETAIL 2: the sizes the map holds each picture at, as shares of its rendered size (the full, and two thirds: 1.5 px a world px,
+ *  as the first pass rendered them). */
+export const ART_LEVELS = [1, 2 / 3] as const;
+/** From how many device px a world px the map draws the full size (below it, two thirds). */
+export const FULL_FROM = 1.9;
+/** Which of them a frame draws from (an index into `ART_LEVELS`): the full size from `FULL_FROM` device px a world px (zoom 0.95 or closer
+ *  on a phone of two device px a CSS px, so the closest zoom, 2.2, is never drawn larger than rendered), two thirds below it (1.5 px a
+ *  world px: the home zoom's 0.8 px with room to spare; between 1.5 and 1.9, a little larger than rendered). Zoomed out every piece is on
+ *  the screen at once, and the full set (about 70 MB with the ground) is more than the browser keeps on the graphics card, so it was sent
+ *  there again every frame; with the tiles on the screen alone, what a frame draws from stays at about 30 MB at any zoom, as the first
+ *  pass's did. */
+export function artLevel(devicePx: number, res: number): number {
+  return devicePx >= FULL_FROM || res * ART_LEVELS[1] < devicePx / 1.3 ? 0 : 1;
+}
+
 /** The map's frames a second (COOL-RUN): 30 while the heroes stroll, 60 while a finger pans or pinches (30 on the saver). */
 export const mapFps = (gesture: boolean, saver: boolean): number => (gesture && !saver ? 60 : 30);
 /** The map's canvas resolution: two device pixels a CSS pixel at most, 1.5 on the saver. */

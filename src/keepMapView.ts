@@ -11,7 +11,7 @@ import { siteLevel, siteName, siteTop, worksLeft, clockText, chapelLevel, BUILDI
 import { PLOT_IDS, keepLookOf, lookOf, plotOpen, sitesToPlace, wallRings, type KeepMap, type PlotId, type WallRings } from './sim/keepMap';
 import { GLIDE_MS, PLOT_MARK_R, camFor, glideAt, markPulse, plotLook } from './keepBuildRules';
 import {
-  C, HALL_AT, HALL_BOX, HALL_FOOT, KEEP_BOX, WORLD, outskirtsShown, clampCam, gateOf, hitAt, homeCam, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
+  C, HALL_AT, HALL_BOX, HALL_FOOT, ART_LEVELS, GROUND_TILE, KEEP_BOX, PIECE_TILE, WORLD, artLevel, groundTiles, outskirtsShown, clampCam, gateOf, hitAt, homeCam, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
   zoomLimits, type Cam, type Paths, type Pt, type WallPiece,
 } from './keepMapRules';
 import { FrameGate } from './coolRules';
@@ -162,7 +162,24 @@ export class KeepMapView {
   private lastTap = { t: 0, x: 0, y: 0 };
   private resizeObs: ResizeObserver | null = null;
   /** KEEP-MAP 2: the rendered castle's pictures, loaded as they are first drawn (null while loading). */
-  private pics = new Map<string, HTMLImageElement | null>();
+  private pics = new Map<string, HTMLImageElement | true | null>();
+  /** CASTLE-DETAIL 2: every rendered piece, and the ground put together, held in tiles at each size in `ART_LEVELS` (`cutTiles`, the
+   *  smaller size whole). A frame draws from one size (`level`, by `artLevel`), and only the tiles on the screen
+   *  (`view`), their edges on whole device px (`dev`, the frame's transform) so no seam shows. */
+  private art = ART_LEVELS.map(() => new Map<string, Tile[]>());
+  /** A piece's full size is cut only once it is drawn close in (`want`, a few a frame, the smaller drawn meanwhile) from its picture
+   *  (`srcs`), and let go again when the map has been zoomed out a while (`closeAt`, when it last drew close in). */
+  private srcs = new Map<string, HTMLImageElement>();
+  private want = new Set<string>();
+  private closeAt = 0;
+  private cutting = false;
+  /** The ground's two pictures and the wall it was put together for: its full-size tiles are cut from them one by one, as each is first
+   *  drawn close in (a tile not cut yet is null, the two-thirds drawn in its place). Holding the whole at full size, drawn or not, cost the
+   *  close zoom a fifth of its frame rate on the throttled phone. */
+  private gsrc: { gr: HTMLImageElement; tw: HTMLImageElement; poly: Pt[] } | null = null;
+  private level = 0;
+  private dev = { k: 1, tx: 0, ty: 0 };
+  private view = { x0: 0, y0: 0, x1: 0, y1: 0 };
   /** Dusk and night (the device's clock, unless the player keeps the map in daylight): the dusk renders and lit windows. */
   private night = false;
   /** The life on the pictures drawn this frame (flags, smoke, fires, the wheel), and on the ground for this wall. */
@@ -858,7 +875,7 @@ export class KeepMapView {
   }
 
   /** A rendered picture by name: loaded on first asking, null until it is. */
-  private pic(name: string): HTMLImageElement | null {
+  private pic(name: string): HTMLImageElement | true | null {
     if (!KEEP_ART[name]) return null;
     const have = this.pics.get(name);
     if (have) return have;
@@ -866,7 +883,13 @@ export class KeepMapView {
       this.pics.set(name, null);
       void loadImage(`ui/keep-map/${name}.webp`)
         .then((im) => {
-          this.pics.set(name, im);
+          // (a piece is cut into its tiles at each size and the picture let go; the ground and the town are kept to be put together)
+          if (name.startsWith('ground') || name.startsWith('town')) this.pics.set(name, im);
+          else {
+            this.holdArt(name, im, im.naturalWidth, im.naturalHeight, false, 1);
+            this.srcs.set(name, im);
+            this.pics.set(name, true);
+          }
           if (name.startsWith('ground') || name.startsWith('town')) this.baseKey = '';
           this.draw();
         })
@@ -878,27 +901,127 @@ export class KeepMapView {
   /** Draw a rendered piece: one rendered at the keep's centre moved to the anchor (ax, ay); a placed one (no anchor) where it stands. */
   private piece(name: string, ax = C[0], ay = C[1]): boolean {
     const n = this.v(name);
-    const im = this.pic(n);
     const b = KEEP_ART[n];
-    if (!im || !b) return false;
-    this.g.drawImage(im, b[0] - C[0] + ax, b[1] - C[1] + ay, b[2], b[3]);
+    if (!this.pic(n) || !b || !this.drawArt(n, b[0] - C[0] + ax, b[1] - C[1] + ay, b[2], b[3])) return false;
     // (its life, moved with it)
     for (const f of KEEP_FX[name] ?? []) this.fxNow.push([f[0], f[1] - C[0] + ax, f[2] - C[1] + ay]);
     return true;
   }
 
-  /** The ground for this wall: the rendered countryside with the rendered town clipped to the wall, put together once (1.5x the world)
+  /** CASTLE-DETAIL 2: a rendered picture (w x h px) held at size `i` of `ART_LEVELS`: the full size in tiles, drawn close in where little is
+   *  on the screen; two thirds whole, drawn zoomed out where all of it is. */
+  private holdArt(name: string, src: CanvasImageSource, w: number, h: number, opaque: boolean, i: number): void {
+    const tiles = cutTiles(src, w, h, ART_LEVELS[i], opaque, i === 0);
+    this.art[i].set(name, tiles);
+    for (const t of tiles) bake(t);
+  }
+
+  /** CASTLE-DETAIL 2: after a frame, the full sizes it wanted cut, one at a time when the page is idle (not in a frame's drawing), and,
+   *  zoomed out for half a minute, the full sizes let go. */
+  private settleArt(): void {
+    const now = performance.now();
+    if (this.level === 0) this.closeAt = now;
+    if (this.want.size && !this.cutting) {
+      this.cutting = true;
+      const next = (): void => {
+        const name = this.want.values().next().value;
+        if (name === undefined) {
+          this.cutting = false;
+          return;
+        }
+        this.want.delete(name);
+        if (name.startsWith('ground#')) this.cutGround(Number(name.slice(7)));
+        else {
+          const im = this.srcs.get(name);
+          if (im && !this.art[0].has(name)) this.holdArt(name, im, im.naturalWidth, im.naturalHeight, false, 0);
+        }
+        idle(next);
+      };
+      idle(next);
+    }
+    if (this.level !== 0 && now - this.closeAt > 30000)
+      for (const [name, tiles] of this.art[0]) {
+        for (const t of tiles) {
+          if (t.im && 'close' in t.im) t.im.close();
+          if (name === 'ground') t.im = null;
+        }
+        if (name !== 'ground') this.art[0].delete(name);
+      }
+  }
+
+  /** CASTLE-DETAIL 2: the ground's full-size tile `i` cut from its two pictures: the countryside, and the town inside the wall. */
+  private cutGround(i: number): void {
+    const t = this.art[0].get('ground')?.[i];
+    const src = this.gsrc;
+    if (!t || t.im || !src) return;
+    const k = KEEP_ART_RES;
+    const W = Math.round(WORLD.w * k);
+    const H = Math.round(WORLD.h * k);
+    const x = Math.round(t.u0 * W);
+    const y = Math.round(t.v0 * H);
+    const w = Math.round(t.u1 * W) - x;
+    const h = Math.round(t.v1 * H) - y;
+    const c = canvasOf(w, h);
+    const g = c.getContext('2d')!;
+    const sx = src.gr.naturalWidth / W;
+    const sy = src.gr.naturalHeight / H;
+    g.drawImage(src.gr, x * sx, y * sy, w * sx, h * sy, 0, 0, w, h);
+    g.translate(-x, -y);
+    g.scale(k, k);
+    g.beginPath();
+    src.poly.forEach(([px, py], j) => (j ? g.lineTo(px, py) : g.moveTo(px, py)));
+    g.closePath();
+    g.clip();
+    g.drawImage(src.tw, 0, 0, WORLD.w, WORLD.h);
+    t.im = c;
+    bake(t);
+  }
+
+  /** CASTLE-DETAIL 2: draw a held picture over the world rect (x, y, w, h) from this frame's size: its tiles on the screen, their edges on
+   *  whole device px. False if it is not held. */
+  private drawArt(name: string, x: number, y: number, w: number, h: number): boolean {
+    let tiles = this.art[this.level].get(name);
+    if (!tiles && this.level === 0 && this.srcs.has(name)) this.want.add(name);
+    tiles ??= this.art[1].get(name) ?? this.art[0].get(name);
+    if (!tiles) return false;
+    const { k, tx, ty } = this.dev;
+    const v = this.view;
+    const sx = (u: number) => (Math.round(u * k + tx) - tx) / k;
+    const sy = (u: number) => (Math.round(u * k + ty) - ty) / k;
+    tiles.forEach((t, i) => {
+      const ax = x + t.u0 * w;
+      const bx = x + t.u1 * w;
+      const ay = y + t.v0 * h;
+      const by = y + t.v1 * h;
+      if (bx < v.x0 || ax > v.x1 || by < v.y0 || ay > v.y1) return;
+      if (tiles.length === 1 && t.im) return this.g.drawImage(t.im, x, y, w, h);
+      const l = sx(ax);
+      const tp = sy(ay);
+      if (t.im) return this.g.drawImage(t.im, l, tp, sx(bx) - l, sy(by) - tp);
+      // (a tile not cut yet: asked for, and the two-thirds drawn in its place)
+      this.want.add(`${name}#${i}`);
+      const lo = this.art[1].get(name)?.[0]?.im;
+      if (!lo) return;
+      const lw = lo.width;
+      const lh = lo.height;
+      this.g.drawImage(lo, t.u0 * lw, t.v0 * lh, (t.u1 - t.u0) * lw, (t.v1 - t.v0) * lh, l, tp, sx(bx) - l, sy(by) - tp);
+    });
+    return true;
+  }
+
+  /** The ground for this wall: the rendered countryside with the rendered town clipped to the wall, put together once (`KEEP_ART_RES` times the world) and cut into tiles,
    *  and the two pictures let go; the stand-in until they have loaded. */
   private groundFor(key: string): void {
     if (KEEP_ART.ground && KEEP_ART.town) {
       const [gn, tn] = [this.v('ground'), this.v('town')];
       const gr = this.pic(gn);
       const tw = this.pic(tn);
-      if (gr && tw) {
-        const k = KEEP_ART_RES;
-        const c = (this.base = this.base && this.rendered ? this.base : canvasOf(WORLD.w * k, WORLD.h * k));
+      if (typeof gr === 'object' && gr && typeof tw === 'object' && tw) {
+        // (the two-thirds size put together whole; the full size in tiles, each cut from the two pictures when it is first drawn close in)
+        const k = KEEP_ART_RES * ART_LEVELS[1];
+        const c = canvasOf(Math.round(WORLD.w * k), Math.round(WORLD.h * k));
         const g = c.getContext('2d')!;
-        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.imageSmoothingQuality = 'high';
         g.drawImage(gr, 0, 0, c.width, c.height);
         g.save();
         g.scale(k, k);
@@ -908,19 +1031,30 @@ export class KeepMapView {
         g.clip();
         g.drawImage(tw, 0, 0, WORLD.w, WORLD.h);
         g.restore();
+        for (const m of this.art) for (const t of m.get('ground') ?? []) if (t.im && 'close' in t.im) t.im.close();
+        const lo: Tile = { im: c, u0: 0, v0: 0, u1: 1, v1: 1 };
+        this.art[1].set('ground', [lo]);
+        bake(lo);
+        const W = Math.round(WORLD.w * KEEP_ART_RES);
+        const H = Math.round(WORLD.h * KEEP_ART_RES);
+        this.art[0].set('ground', groundTiles(W, H, GROUND_TILE, 0).map(([x, y, w, h]) => ({ im: null, u0: x / W, v0: y / H, u1: (x + w) / W, v1: (y + h) / H })));
+        this.gsrc = { gr, tw, poly: [...this.poly] };
+        this.base = null;
         this.rendered = true;
         this.baseKey = key;
         this.textureBytes = c.width * c.height * 4;
-        // (the two big pictures are let go: they are fetched again from the cache when the wall next moves)
+        // (the two big pictures are let go from the loaded list, held only for the full-size tiles: fetched again when the wall next moves)
         this.pics.delete(gn);
         this.pics.delete(tn);
         // (the ground's life, and the town's inside the wall)
         this.baseFx = [...(KEEP_FX.ground ?? []), ...(KEEP_FX.town ?? []).filter((f) => inPoly([f[1], f[2]], this.poly))];
         return;
       }
-      if (this.base) return;
+      if (this.art[0].has('ground')) return;
     }
     this.rendered = false;
+    for (const m of this.art) m.delete('ground');
+    this.gsrc = null;
     this.paintBase();
     this.baseKey = KEEP_ART.ground ? '' : key;
     this.textureBytes = WORLD.w * WORLD.h * 4;
@@ -947,10 +1081,17 @@ export class KeepMapView {
     g.fillRect(0, 0, this.canvas.width, this.canvas.height);
     g.setTransform(k, 0, 0, k, this.res * (this.vw / 2 - cam.x * cam.s), this.res * (this.vh / 2 - cam.y * cam.s));
     g.imageSmoothingEnabled = true;
-    if (this.base) g.drawImage(this.base, 0, 0, WORLD.w, WORLD.h);
     // (what is on the screen, in world px, with a margin for tall things)
     const [x0, y0] = this.toWorld(-40, -40);
     const [x1, y1] = this.toWorld(this.vw + 40, this.vh + 140);
+    // (the rendered pictures: which size, the screen in world px and the transform for their tiles)
+    this.level = artLevel(k, KEEP_ART_RES);
+    this.dev = { k, tx: this.res * (this.vw / 2 - cam.x * cam.s), ty: this.res * (this.vh / 2 - cam.y * cam.s) };
+    const [v0, w0] = this.toWorld(0, 0);
+    const [v1, w1] = this.toWorld(this.vw, this.vh);
+    this.view = { x0: v0 - 1, y0: w0 - 1, x1: v1 + 1, y1: w1 + 1 };
+    // (the ground: its tiles on the screen, or the stand-in)
+    if (!this.drawArt('ground', 0, 0, WORLD.w, WORLD.h) && this.base) g.drawImage(this.base, 0, 0, WORLD.w, WORLD.h);
     const seen = (x: number, y: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
     // (everything that stands up is drawn back to front by where its foot is)
     const items: { y: number; d: () => void }[] = [];
@@ -979,6 +1120,7 @@ export class KeepMapView {
     // (the words and marks, drawn at the screen's own size so they stay crisp)
     g.setTransform(this.res, 0, 0, this.res, 0, 0);
     this.marks();
+    this.settleArt();
   }
 
   /** The guards walking the wall-walks: a few, each up and down its own run, drawn with the wall. */
@@ -1666,3 +1808,54 @@ export class KeepMapView {
 
 /** For COOL-RUN's check and the tools: the map's biggest picture (the ground) is the world's size, never more. */
 export const MAP_BASE_PX = WORLD.w * WORLD.h;
+
+/** CASTLE-DETAIL 2: a tile's canvas made a bitmap once the browser has it ready (and let go), unless the tile has moved on meanwhile. */
+function bake(t: Tile): void {
+  const c = t.im;
+  if (!(c instanceof HTMLCanvasElement) || typeof createImageBitmap !== 'function') return;
+  void createImageBitmap(c).then(
+    (b) => {
+      if (t.im !== c) return b.close();
+      t.im = b;
+      c.width = c.height = 0;
+    },
+    () => undefined,
+  );
+}
+
+/** When the page is next idle (soon, at most a tenth of a second on). */
+function idle(f: () => void): void {
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(() => f(), { timeout: 100 });
+  else setTimeout(f, 16);
+}
+
+/** CASTLE-DETAIL 2: a tile of a held picture: its pixels and the share of the picture it covers. */
+interface Tile { im: HTMLCanvasElement | ImageBitmap | null; u0: number; v0: number; u1: number; v1: number }
+
+/** CASTLE-DETAIL 2: a picture at a share `f` of its size, cut into tiles (`groundTiles`) if `tiled`: large ones for the ground (`opaque`),
+ *  small ones for a piece. A picture no bigger than a tile, or not tiled, is one tile. */
+function cutTiles(src: CanvasImageSource, w: number, h: number, f: number, opaque: boolean, tiled: boolean): Tile[] {
+  const size = opaque ? GROUND_TILE : PIECE_TILE;
+  const W = Math.max(1, Math.round(w * f));
+  const H = Math.max(1, Math.round(h * f));
+  if (!tiled || (W <= size && H <= size)) return [{ im: shrunk(src, w, h, f), u0: 0, v0: 0, u1: 1, v1: 1 }];
+  // (the full size is cut straight from the picture; a smaller one from its shrunk copy)
+  const s = f === 1 ? src : shrunk(src, w, h, f);
+  const out: Tile[] = [];
+  for (const [x, y, tw, th] of groundTiles(W, H, size, 0)) {
+    const t = canvasOf(tw, th);
+    t.getContext('2d')!.drawImage(s, x, y, tw, th, 0, 0, tw, th);
+    out.push({ im: t, u0: x / W, v0: y / H, u1: (x + tw) / W, v1: (y + th) / H });
+  }
+  if (s instanceof HTMLCanvasElement && s !== src) s.width = s.height = 0;
+  return out;
+}
+
+/** CASTLE-DETAIL 2: a picture at a share of its size (smoothed). */
+function shrunk(im: CanvasImageSource, w: number, h: number, f: number): HTMLCanvasElement {
+  const c = canvasOf(Math.max(1, Math.round(w * f)), Math.max(1, Math.round(h * f)));
+  const g = c.getContext('2d')!;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(im, 0, 0, c.width, c.height);
+  return c;
+}

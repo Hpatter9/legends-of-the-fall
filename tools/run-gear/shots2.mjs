@@ -1,15 +1,12 @@
 // Screenshots of RUN-GEAR-2 (docs/notes/run-gear-2.md) at the three phone sizes: the wave card's pack line, the camp cart's red "full" tag,
 // the equipment panel's stash count and the auto-replay recap's finds. Run after `npm run web`; the pictures go to docs/samples/run-gear-2-*.png.
 //   node tools/run-gear/shots2.mjs [port]
-import { existsSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { serve, launch, boot, SIZES } from '../shop/lib.mjs';
+import { serve, boot, SIZES } from '../shop/lib.mjs';
+import { launchChromium } from '../lib/browser.mjs';
 const port = Number(process.argv[2] ?? 8952);
 const srv = serve('out/web', port);
-const own = '/opt/pw-browsers/chromium';
-const browser = existsSync('/opt/pw-browsers/chromium-1194/chrome-linux/chrome') || !existsSync(own)
-  ? await launch()
-  : await createRequire('/opt/node-tools/node_modules/')('playwright').chromium.launch({ executablePath: own, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+// (the Chromium the tools' helper finds: Playwright's own where it is installed)
+const browser = await launchChromium({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const bases = ['ironRing', 'leatherJerkin', 'luckyCharm', 'runedBlade', 'huntersBow'];
 const full = Array.from({ length: 150 }, (_, i) => ({ id: i + 1, base: bases[i % 5], rarity: 1 + (i % 3), level: 1 + (i % 9) }));
 const extra = {

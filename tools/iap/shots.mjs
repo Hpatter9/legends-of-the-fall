@@ -6,9 +6,10 @@ import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
 import { serve, saveScript } from '../audit/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const exe = ['/opt/pw-browsers/chromium', '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find((p) => existsSync(p));
+const exe = chromiumPath();
 const launch = () => chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : '';

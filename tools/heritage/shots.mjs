@@ -5,6 +5,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const PORT = 8711;
 const root = 'out/web';
@@ -15,7 +16,7 @@ const srv = createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[p.split('.').pop()] ?? 'application/octet-stream' });
   r.end(readFileSync(p));
 }).listen(PORT);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 mkdirSync('docs/samples', { recursive: true });
 const src = readFileSync('src/sim/units.ts', 'utf8');
 const ALL = ['knight', 'samurai', 'kunoichi', 'archer', 'wizard', ...src.match(/ALL_HEROES[^=]*= \[\.\.\.HEROES, ([^\]]*)\]/)[1].split(',').map((s) => s.trim().replace(/'/g, ''))];

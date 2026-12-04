@@ -88,9 +88,8 @@ try {
     await page.locator('.heroBack').click();
 
     const portraits = width===393 && !process.argv.includes('--quick') ? seed.ALL_HEROES : ['knight','paladin','wizard','cleric','timeWitch'];
+    // (HERO-FIELD 2: the roster's cards are gone; each dossier below is opened as a tap on the hero on the field opens it)
     await page.evaluate(() => { const g=window.__game; g.home.open(); g.home.show('heroes'); });
-    await page.waitForFunction(() => [...document.querySelectorAll('.hcard .heroAwakenedArt')].every(i => i.complete && i.naturalWidth));
-    await page.screenshot({ path:`${out}/roster-${width}.png` });
     for (const kind of portraits) {
       await page.evaluate(kind => window.__game.home.openSheet(kind), kind);
       await page.waitForFunction(() => { const i=document.querySelector('.heroDetail .hpic img.heroAwakenedArt'); return i?.complete && i.naturalWidth; });

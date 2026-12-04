@@ -11,6 +11,7 @@ import { checkPaintedCombat } from './painted-checks.mjs';
 import { checkBattlePopups } from './popup-checks.mjs';
 import { checkBattleReports } from './report-checks.mjs';
 import { checkDeployment } from './deploy-checks.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire(existsSync('/opt/node-tools/node_modules/') ? '/opt/node-tools/node_modules/' : import.meta.url)('playwright');
 const PORT = Number(process.env.PORT ?? 8641);
 const root = 'out/web';
@@ -29,7 +30,7 @@ const srv = createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[p.split('.').pop()] ?? 'application/octet-stream' });
   r.end(readFileSync(p));
 }).listen(PORT);
-const browser = await chromium.launch({ executablePath: process.env.CHROME ?? (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 process.once('SIGINT', async () => { await browser.close(); srv.close(); process.exit(130); });
 mkdirSync('docs/samples', { recursive: true });
 const xpAt = (level) => Math.round(30 * (level - 1) * level * (level > 20 ? 4 : 1));

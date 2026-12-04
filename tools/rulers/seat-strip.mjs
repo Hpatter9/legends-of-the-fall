@@ -4,6 +4,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', json: 'application/json', woff2: 'font/woff2', opus: 'audio/ogg', webmanifest: 'application/manifest+json' };
 const srv = createServer((q, r) => {
@@ -15,7 +16,7 @@ const srv = createServer((q, r) => {
 const label = process.env.LABEL ?? 'after';
 const rulers = (process.env.RULERS ?? 'iron_stag,sun_viper,storm_corsair').split(',');
 mkdirSync('out/seat-strip', { recursive: true });
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const heroes = ['knight', 'samurai', 'kunoichi', 'archer', 'wizard', 'paladin', 'druid', 'mercenary'];
 for (const ruler of rulers) {
   const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2 });

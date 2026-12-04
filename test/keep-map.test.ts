@@ -8,7 +8,7 @@ import {
   wallRings, type KeepMap, type PlotId,
 } from '../src/sim/keepMap';
 import {
-  KEEP_BOX, WORLD, clampCam, homeCam, hitAt, inBox, inPoly, keepPaths, mapFps, mapRes, plotBox, route, wallPieces, wallPolygon, walkersFor, zoomLimits,
+  KEEP_BOX, WORLD, clampCam, ART_LEVELS, FULL_FROM, artLevel, groundTiles, homeCam, hitAt, inBox, inPoly, keepPaths, mapFps, mapRes, plotBox, route, wallPieces, wallPolygon, walkersFor, zoomLimits,
   type Pt,
 } from '../src/keepMapRules';
 
@@ -353,5 +353,38 @@ test('KEEP-MAP 4: the list pages and never scrolls; the glide eases from where t
     const x = glideAt(from, to, t).x;
     assert.ok(x >= last, 'never turns back');
     last = x;
+  }
+});
+
+test('CASTLE-DETAIL 2: the ground cut into tiles covers the whole picture, each tile overlapping its neighbours, none past the edge', () => {
+  const w = 2304;
+  const h = 3456;
+  const tiles = groundTiles(w, h, 1024, 2);
+  assert.equal(tiles.length, 3 * 4);
+  for (const [x, y, tw, th] of tiles) {
+    assert.ok(x >= 0 && y >= 0 && x + tw <= w && y + th <= h);
+    assert.ok(tw <= 1024 + 4 && th <= 1024 + 4);
+  }
+  // (every pixel inside some tile, and every inner seam inside two)
+  for (const [px, py] of [[0, 0], [1023, 1023], [1024, 1024], [w - 1, h - 1], [1500, 3000], [2047, 2048]]) {
+    const n = tiles.filter(([x, y, tw, th]) => px >= x && px < x + tw && py >= y && py < y + th).length;
+    assert.ok(n >= 1, `${px},${py}`);
+  }
+  const seam = tiles.filter(([x, y, tw, th]) => 1024 >= x && 1024 < x + tw && 100 >= y && 100 < y + th).length;
+  assert.equal(seam, 2);
+});
+
+test('CASTLE-DETAIL 2: zoomed out the map draws its two-thirds pictures, close in the full ones; the closest zoom never drawn larger than rendered', () => {
+  const res = 2.25;
+  // (the home zoom and the closest on a 393 phone, at two device px a CSS px)
+  const { min, max } = zoomLimits(393, 852);
+  assert.equal(artLevel(2 * min, res), 1);
+  assert.equal(artLevel(2 * max, res), 0);
+  assert.ok(res >= 2 * max);
+  // (the full size from FULL_FROM on; below, two thirds, never drawn more than 1.3 times larger than it holds)
+  for (let dp = 0.2; dp <= 2.2; dp += 0.05) {
+    const lv = artLevel(dp, res);
+    assert.equal(lv, dp >= FULL_FROM ? 0 : 1, `${dp}`);
+    assert.ok(dp / (res * ART_LEVELS[lv]) <= 1.3, `${dp}`);
   }
 });
