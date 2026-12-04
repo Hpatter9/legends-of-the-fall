@@ -262,6 +262,20 @@ export function fitUpright(src: readonly (readonly [number, number])[], dst: rea
   return { a, b: 0, c: 0, d, e, f };
 }
 
+/** A locked painting kept over the whole `w` x `h` screen: where the fit (`m`, upright) would leave it smaller than the screen (pinched well
+ *  out), it is grown just enough about the board's middle (`cx`, `cy`, screen px), so only then does the plateau show more ground round the
+ *  board; and it is held so none of its edges comes onto the screen. */
+export function coverMatrix(m: Affine, w: number, h: number, cx: number, cy: number): Affine {
+  const g = Math.max(1, w / (m.a * PAINT_W), h / (m.d * PAINT_H));
+  const a = m.a * g;
+  const d = m.d * g;
+  let e = cx - (cx - m.e) * g;
+  let f = cy - (cy - m.f) * g;
+  e = Math.min(0, Math.max(w - a * PAINT_W, e));
+  f = Math.min(0, Math.max(h - d * PAINT_H, f));
+  return { a, b: 0, c: 0, d, e, f };
+}
+
 /** Where a matrix lays the painting's corners on the screen (its box), to check it covers a room. */
 export function matrixBox(m: Affine): { x0: number; y0: number; x1: number; y1: number } {
   const pts = [[0, 0], [PAINT_W, 0], [0, PAINT_H], [PAINT_W, PAINT_H]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);

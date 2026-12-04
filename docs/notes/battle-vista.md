@@ -40,7 +40,7 @@ The owner's 17 paintings (PR #798, from the prompts in `docs/notes/battle-vista-
 - The fit is a scale and a shift along each axis (`fitUpright`, least squares on the four corners). A free affine map would have leant the whole painting to meet a board's lopsided diamond. The two scales are kept within a fifth of each other, so no painting is visibly squashed.
 - The board stands on the painting's own clifftop and cliffs, so the code cliff is not laid on a painted land.
 
-**No edge when it is small.** Pinched well out, the locked painting is smaller than the screen. Its rim is feathered (7% across, 5–6% down) into a blurred copy of the same painting that fills the screen behind it (`.bvFill`, still, so its blur is drawn once). Over that sits the deep, in the painting's own edge colours. No edge shows.
+**No edge, ever.** Pinched well out, the fit would leave the painting smaller than the screen. There it is grown just enough about the board's middle, and held so none of its edges comes onto the screen (`coverMatrix`). So only at the widest zooms does the plateau show more ground round the board. A feather into a blurred copy of the painting was tried first, but the copy's content did not line up, and a rectangle showed. Raising the widest zoom on painted lands would keep the snug fit there too; that is the director's call.
 
 **Its life** (`VISTA_LIFE`), set by eye on the paintings as they landed: glows on lava, forge fires, crystal veins, torches, lanterns and watch fires; shimmer on water and heat haze; birds; and mist lying in the hollows below the cliffs. All of it is laid on the painting in its own shares, so it moves with it. The stand-in's mist and motes drift over it, following the camera in part. All of it is still for reduced motion.
 

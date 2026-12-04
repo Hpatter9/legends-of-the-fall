@@ -8,7 +8,7 @@
 import { worldPicture } from '../sanctuaryArt';
 import type { RiftWorld } from '../sim/sanctuary';
 import type { Area } from '../sim/board';
-import { PAINT_H, PAINT_W, lockedMatrix, PLATEAUS, standInShift, VISTA, VISTA_LIFE, vistaPlace, vistaUrl, type Plateau } from './vistaRules';
+import { coverMatrix, PAINT_H, PAINT_W, lockedMatrix, PLATEAUS, standInShift, VISTA, VISTA_LIFE, vistaPlace, vistaUrl, type Plateau } from './vistaRules';
 import { VISTA_EDGES, VISTA_PAINTED } from '../vistaArtData';
 
 const LAYERS: Record<Area, number> = { highlands: 5, forest: 5, snow: 3, desert: 5, volcano: 3, dungeon: 4, plains: 4, autumn: 5, swamp: 6, graveyard: 6, ruins: 6, temple: 5, crystal: 5, forge: 4, shrine: 6, warcamp: 5, oasis: 5 };
@@ -88,13 +88,6 @@ export function setBackdrop(area: Area, world?: RiftWorld): void {
   sky.append(el('bvDeep'));
   if (VISTA_PAINTED.includes(area)) {
     // (the painting, and its life laid on it in its own shares, so they move with it: `VISTA_LIFE`)
-    // (behind it, the same painting blurred over the whole screen: where the painting locked to the board is smaller than the screen, its
-    // feathered edges melt into its own colours. Still, so its blur is drawn once)
-    const fill = el('bvFill', 'img') as HTMLImageElement;
-    fill.alt = '';
-    fill.decoding = 'async';
-    fill.src = vistaUrl(area);
-    sky.append(fill);
     const paint = el('bvPaint');
     const img = el('bvPic', 'img') as HTMLImageElement;
     img.alt = '';
@@ -154,7 +147,10 @@ function placeVista(): void {
   if (layers.paint) {
     // (locked to the board where the page has said where it is; else, as the stand-in's depth, following the camera in part)
     if (lock && land) {
-      const m = lockedMatrix(PLATEAUS[land], lock.k, lock.ox, lock.oy, lock.board);
+      const c = lock.board;
+      const cx = lock.ox + ((c.left[0] + c.right[0]) / 2) * lock.k;
+      const cy = lock.oy + ((c.top[1] + c.bottom[1]) / 2) * lock.k;
+      const m = coverMatrix(lockedMatrix(PLATEAUS[land], lock.k, lock.ox, lock.oy, c), w, h, cx, cy);
       layers.paint.style.width = `${PAINT_W}px`;
       layers.paint.style.height = `${PAINT_H}px`;
       layers.paint.style.transform = `matrix(${m.a.toFixed(5)}, ${m.b.toFixed(5)}, ${m.c.toFixed(5)}, ${m.d.toFixed(5)}, ${m.e.toFixed(1)}, ${m.f.toFixed(1)})`;

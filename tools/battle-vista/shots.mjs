@@ -32,9 +32,9 @@ const PARTY = ['knight', 'paladin', 'archer', 'wizard', 'cleric'];
 const fails = [];
 const check = (ok, what) => { if (!ok) fails.push(what); if (!ok || args.includes('--verbose')) console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 
-/** Whether the backdrop covers the screen. `strict`: the painting itself must (the deploy view, mid-fight, pinched in); else (pinched well
- *  out, where a painting locked to the board may be smaller than the screen) the deep under it must, the painting's edges feathered into
- *  it. A land without its painting is judged by its stand-in, which always fills the screen. */
+/** Whether the backdrop covers the screen: the painting itself (`strict`, every view: a painting locked to the board is grown about the
+ *  board's middle wherever it would be smaller than the screen), or the deep under it. A land without its painting is judged by its
+ *  stand-in, which always fills the screen. */
 const covers = (page, strict = true) => page.evaluate((strict) => {
   const sky = document.getElementById('sky');
   const pic = sky?.querySelector('.bvPaint');
@@ -111,7 +111,7 @@ for (const [w, h] of SIZES) {
       if (!ONLY.includes(k)) continue;
       await page.evaluate((which) => { const g = window.__game; const l = g.camLimits(); g.zoomTo(l[which], innerWidth / 2, innerHeight * 0.4); }, which);
       await page.waitForTimeout(400);
-      const c = await covers(page, k === 'in');
+      const c = await covers(page);
       check(c.ok, `${tag} pinched ${k}: the backdrop covers the screen (${c.box}; painting ${c.paint})`);
       await page.screenshot({ path: `${OUT}/${tag}-${k}.png` });
     }
@@ -120,7 +120,7 @@ for (const [w, h] of SIZES) {
       for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
         await page.evaluate(([dx, dy]) => { const g = window.__game; const l = g.camLimits(); g.zoomTo((l.lo + 1) / 2, innerWidth / 2, innerHeight * 0.4); g.cx += dx * 5000; g.cy += dy * 5000; g.tx = g.cx; g.ty = g.cy; g.clampCam(); g.place(); }, [dx, dy]);
         await page.waitForTimeout(120);
-        const c = await covers(page, false);
+        const c = await covers(page);
         check(c.ok, `${tag} dragged to a corner (${dx}, ${dy}): the backdrop covers the screen (${c.box})`);
       }
     }

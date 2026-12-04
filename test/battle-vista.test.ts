@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { AREAS } from '../src/sim/board';
 import { turnTile, type Rot } from '../src/sim/turn';
 import { existsSync } from 'node:fs';
-import { cliffTiles, fitUpright, lockedMatrix, PAINT_H, PAINT_W, PLATEAU, PLATEAUS, surfaceCorners, VISTA, VISTA_LIFE, vistaPlace, vistaUrl } from '../src/render/vistaRules';
+import { cliffTiles, coverMatrix, fitUpright, lockedMatrix, PAINT_H, PAINT_W, PLATEAU, PLATEAUS, surfaceCorners, VISTA, VISTA_LIFE, vistaPlace, vistaUrl } from '../src/render/vistaRules';
 import { VISTA_EDGES, VISTA_PAINTED } from '../src/vistaArtData';
 import { rawAt } from '../src/render/iso';
 
@@ -124,4 +124,23 @@ test('a painting is locked to the board: upright, its plateau carried onto the b
   const src = [[0, 0], [10, 0], [10, 20], [0, 20]] as [number, number][];
   const m = fitUpright(src, src.map(([x, y]) => [2 * x + 5, 1.8 * y - 3] as [number, number]));
   assert.ok(Math.abs(m.a - 2) < 1e-9 && Math.abs(m.d - 1.8) < 1e-9 && Math.abs(m.e - 5) < 1e-9 && Math.abs(m.f + 3) < 1e-9);
+});
+
+test('a locked painting always covers the screen: grown about the board\'s middle only where the fit would leave it smaller', () => {
+  const tops: { x: number; y: number }[] = [];
+  for (let v = 0; v < 18; v++) for (let u = 0; u < 14; u++) { const [x, y] = rawAt(u, v, 0); tops.push({ x, y }); }
+  const board = surfaceCorners(tops, 64, 32);
+  for (const [w, h] of PHONES)
+    for (const k of [0.25, 0.28, 0.5, 0.86, 1.22, 3])
+      for (const [ox, oy] of [[0, 0], [200, 300], [-600, -200], [900, 900]]) {
+        const fit = lockedMatrix(PLATEAUS.graveyard, k, ox, oy, board);
+        const cx = ox + ((board.left[0] + board.right[0]) / 2) * k;
+        const cy = oy + ((board.top[1] + board.bottom[1]) / 2) * k;
+        const m = coverMatrix(fit, w, h, cx, cy);
+        const at = `${w}x${h} k ${k} at ${ox},${oy}`;
+        assert.ok(m.e <= 1e-6 && m.f <= 1e-6 && m.e + m.a * PAINT_W >= w - 1e-6 && m.f + m.d * PAINT_H >= h - 1e-6, `${at}: covers`);
+        assert.ok(Math.abs(m.a / m.d - fit.a / fit.d) < 1e-9, `${at}: grown evenly`);
+        // (big enough already: left exactly as the fit laid it, unless it had to be held on the screen)
+        if (fit.a * PAINT_W >= w && fit.d * PAINT_H >= h) assert.equal(m.a, fit.a, `${at}: not grown`);
+      }
 });
