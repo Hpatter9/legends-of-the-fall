@@ -415,9 +415,10 @@ def yard(name):
             r.inputs['From Max'].default_value = hi
             nt.links.new(fac, r.inputs['Value'])
             return r.outputs['Result']
-        col = ramp(nt, noise(0.12, 4), (0.24, 0.18, 0.12), (0.36, 0.29, 0.20), 0.3, 0.7)
-        col = mix(col, band(noise(0.35, 6), 0.6, 0.74), (0.15, 0.11, 0.08))
-        col = mix(col, band(noise(0.25, 5), 0.62, 0.8), (0.46, 0.40, 0.31))
+        # (CASTLE-DETAIL 3: a deeper, warmer earth with more between its light and dark)
+        col = ramp(nt, noise(0.12, 4), (0.15, 0.10, 0.06), (0.32, 0.22, 0.13), 0.3, 0.7)
+        col = mix(col, band(noise(0.35, 6), 0.58, 0.72), (0.08, 0.055, 0.035))
+        col = mix(col, band(noise(0.25, 5), 0.66, 0.82), (0.40, 0.31, 0.20))
         # (straw: thin strokes, stretched one way)
         sm = nt.nodes.new('ShaderNodeMapping')
         sm.inputs['Scale'].default_value = (5.0, 0.6, 1.0)
@@ -432,9 +433,9 @@ def yard(name):
         nt.links.new(vo.outputs['Color'], bw.inputs['Color'])
         stones = nt.nodes.new('ShaderNodeMath')
         stones.operation = 'MULTIPLY'
-        nt.links.new(band(bw.outputs['Val'], 0.86, 0.87), stones.inputs[0])
+        nt.links.new(band(bw.outputs['Val'], 0.80, 0.81), stones.inputs[0])
         nt.links.new(band(vo.outputs['Distance'], 0.32, 0.22), stones.inputs[1])
-        col = mix(col, stones.outputs[0], (0.42, 0.40, 0.37))
+        col = mix(col, stones.outputs[0], (0.38, 0.35, 0.31))
         nt.links.new(shade(nt, col, 0.75), bsdf.inputs['Base Color'])
         bsdf.inputs['Roughness'].default_value = 0.92
         bump(nt, bsdf, noise(1.2, 8), 0.3)
@@ -466,28 +467,119 @@ def cobbles(name, a, b2, scale=1.6):
     return node_mat(name, b)
 
 def street(name):
+    """CASTLE-DETAIL 3: a street of the bailey: packed earth, deep and warm, worn down to its cobbles in patches (more along the middle),
+    two dark cart ruts and darker worn edges, read across the band (its UV v, 0 at one edge, 1 at the other)."""
     def b(nt, bsdf):
-        vo = nt.nodes.new('ShaderNodeTexVoronoi')
-        vo.feature = 'DISTANCE_TO_EDGE'
-        v = coords(nt, 1.4)
-        nt.links.new(v, vo.inputs['Vector'])
-        stones = ramp(nt, vo.outputs['Distance'], (0.12, 0.10, 0.08), (0.42, 0.38, 0.32), 0.02, 0.12)
-        no = nt.nodes.new('ShaderNodeTexNoise')
-        no.inputs['Scale'].default_value = 1.2
-        no.inputs['Detail'].default_value = 10
-        nt.links.new(coords(nt, 1.0), no.inputs['Vector'])
-        wear = nt.nodes.new('ShaderNodeMath')
-        wear.operation = 'GREATER_THAN'
-        wear.inputs[1].default_value = 0.58
-        nt.links.new(no.outputs['Fac'], wear.inputs[0])
+        obj = coords(nt, 1.0)
+        tc = nt.nodes.new('ShaderNodeTexCoord')
+        sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+        nt.links.new(tc.outputs['UV'], sep.inputs[0])
+        v = sep.outputs['Y']
+        def math_(op, a, b=None):
+            m = nt.nodes.new('ShaderNodeMath')
+            m.operation = op
+            for i, x in enumerate((a, b)):
+                if x is None:
+                    continue
+                if isinstance(x, (int, float)):
+                    m.inputs[i].default_value = x
+                else:
+                    nt.links.new(x, m.inputs[i])
+            return m.outputs[0]
+        def rng(fac, lo, hi):
+            r = nt.nodes.new('ShaderNodeMapRange')
+            r.inputs['From Min'].default_value = lo
+            r.inputs['From Max'].default_value = hi
+            nt.links.new(fac, r.inputs['Value'])
+            return r.outputs['Result']
+        def noise(scale, detail=4):
+            n = nt.nodes.new('ShaderNodeTexNoise')
+            n.inputs['Scale'].default_value = scale
+            n.inputs['Detail'].default_value = detail
+            nt.links.new(obj, n.inputs['Vector'])
+            return n.outputs['Fac']
+        def mix(col, fac, other):
+            m = nt.nodes.new('ShaderNodeMix')
+            m.data_type = 'RGBA'
+            nt.links.new(fac, m.inputs['Factor'])
+            nt.links.new(col, m.inputs['A'])
+            if isinstance(other, tuple):
+                m.inputs['B'].default_value = (*other, 1)
+            else:
+                nt.links.new(other, m.inputs['B'])
+            return m.outputs['Result']
+        earth = ramp(nt, noise(0.3, 5), (0.15, 0.10, 0.06), (0.28, 0.19, 0.11), 0.3, 0.72)
+        # (damp, darker mottling)
+        earth = mix(earth, rng(noise(0.9, 4), 0.55, 0.75), (0.09, 0.06, 0.04))
+        # (the cobbles: each stone its own shade, dark joints)
+        sm = nt.nodes.new('ShaderNodeMapping')
+        sm.inputs['Scale'].default_value = (1.7, 1.7, 1.7)
+        nt.links.new(obj, sm.inputs['Vector'])
+        ve = nt.nodes.new('ShaderNodeTexVoronoi')
+        ve.feature = 'DISTANCE_TO_EDGE'
+        ve.inputs['Scale'].default_value = 1.0
+        nt.links.new(sm.outputs['Vector'], ve.inputs['Vector'])
+        vc = nt.nodes.new('ShaderNodeTexVoronoi')
+        vc.inputs['Scale'].default_value = 1.0
+        nt.links.new(sm.outputs['Vector'], vc.inputs['Vector'])
+        bw = nt.nodes.new('ShaderNodeRGBToBW')
+        nt.links.new(vc.outputs['Color'], bw.inputs['Color'])
+        stones = ramp(nt, bw.outputs['Val'], (0.15, 0.12, 0.09), (0.31, 0.26, 0.20), 0.15, 0.85)
+        joint = rng(ve.outputs['Distance'], 0.015, 0.07)
+        stones = mix(stones, math_('SUBTRACT', 1.0, joint), (0.07, 0.05, 0.04))
+        # (where the stones show: patches, more of them along the middle)
+        mid = math_('SUBTRACT', 1.0, math_('MULTIPLY', math_('ABSOLUTE', math_('SUBTRACT', v, 0.5)), 2.0))
+        show = rng(math_('ADD', noise(0.28, 2), math_('MULTIPLY', mid, 0.12)), 0.56, 0.62)
+        col = mix(earth, show, stones)
+        # (two ruts, a cart's width apart, and the worn edges)
+        rut = math_('MAXIMUM', rng(math_('ABSOLUTE', math_('SUBTRACT', v, 0.3)), 0.07, 0.02), rng(math_('ABSOLUTE', math_('SUBTRACT', v, 0.7)), 0.07, 0.02))
+        col = mix(col, math_('MULTIPLY', rut, 0.85), (0.09, 0.06, 0.04))
+        edge = rng(math_('ABSOLUTE', math_('SUBTRACT', v, 0.5)), 0.36, 0.5)
+        col = mix(col, math_('MULTIPLY', edge, 0.55), (0.12, 0.08, 0.05))
+        nt.links.new(shade(nt, col, 0.6), bsdf.inputs['Base Color'])
+        bsdf.inputs['Roughness'].default_value = 0.88
+        h = math_('SUBTRACT', math_('MULTIPLY', math_('MULTIPLY', joint, show), 0.6), math_('MULTIPLY', rut, 0.5))
+        bump(nt, bsdf, math_('ADD', h, math_('MULTIPLY', noise(3.0, 6), 0.25)), 0.5)
+    return node_mat(name, b)
+
+def stripes(name, a, b2, width=0.32):
+    """CASTLE-DETAIL 3: an awning's canvas in two colours, striped across its local x."""
+    def b(nt, bsdf):
+        tc = nt.nodes.new('ShaderNodeTexCoord')
+        sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+        nt.links.new(tc.outputs['Object'], sep.inputs[0])
+        m = nt.nodes.new('ShaderNodeMath')
+        m.operation = 'SINE'
+        mm = nt.nodes.new('ShaderNodeMath')
+        mm.operation = 'MULTIPLY'
+        mm.inputs[1].default_value = math.pi / width
+        nt.links.new(sep.outputs['X'], mm.inputs[0])
+        nt.links.new(mm.outputs[0], m.inputs[0])
+        st = nt.nodes.new('ShaderNodeMath')
+        st.operation = 'GREATER_THAN'
+        st.inputs[1].default_value = 0.0
+        nt.links.new(m.outputs[0], st.inputs[0])
         mx = nt.nodes.new('ShaderNodeMix')
         mx.data_type = 'RGBA'
-        nt.links.new(wear.outputs[0], mx.inputs['Factor'])
-        nt.links.new(stones, mx.inputs['A'])
-        nt.links.new(ramp(nt, no.outputs['Fac'], (0.30, 0.22, 0.14), (0.22, 0.16, 0.10)), mx.inputs['B'])
-        nt.links.new(shade(nt, mx.outputs['Result']), bsdf.inputs['Base Color'])
-        bsdf.inputs['Roughness'].default_value = 0.85
-        bump(nt, bsdf, vo.outputs['Distance'], 0.35)
+        nt.links.new(st.outputs[0], mx.inputs['Factor'])
+        mx.inputs['A'].default_value = (*a, 1)
+        mx.inputs['B'].default_value = (*b2, 1)
+        nt.links.new(shade(nt, mx.outputs['Result'], 0.6), bsdf.inputs['Base Color'])
+        bsdf.inputs['Roughness'].default_value = 0.9
+    return node_mat(name, b)
+
+def bale(name):
+    """CASTLE-DETAIL 3: a round hay bale: its rolled rings, the straw streaked."""
+    def b(nt, bsdf):
+        w = nt.nodes.new('ShaderNodeTexWave')
+        w.wave_type = 'RINGS'
+        w.inputs['Scale'].default_value = 1.6
+        w.inputs['Distortion'].default_value = 3.0
+        w.inputs['Detail'].default_value = 3.0
+        nt.links.new(coords(nt, 1.0), w.inputs['Vector'])
+        nt.links.new(shade(nt, ramp(nt, w.outputs['Fac'], (0.52, 0.38, 0.14), (0.86, 0.70, 0.36), 0.2, 0.8), 0.6), bsdf.inputs['Base Color'])
+        bsdf.inputs['Roughness'].default_value = 0.95
+        bump(nt, bsdf, w.outputs['Fac'], 0.4)
     return node_mat(name, b)
 
 def stained(name):
@@ -587,7 +679,14 @@ M = {
     'leaf3': noisy('leaf3', (0.16, 0.22, 0.06), (0.26, 0.30, 0.09), scale=1.2, bumpy=0.6),
     'hedge': noisy('hedge', (0.06, 0.13, 0.05), (0.10, 0.18, 0.07), scale=3.0, bumpy=0.7),
     'canvas': noisy('canvas', (0.74, 0.66, 0.50), (0.62, 0.55, 0.40), scale=1.0, bumpy=0.1),
-    'puddle': flat('puddle', (0.16, 0.20, 0.26), rough=0.04),
+    'puddle': flat('puddle', (0.03, 0.04, 0.05), rough=0.03),
+    'mud': noisy('mud', (0.10, 0.07, 0.045), (0.06, 0.04, 0.03), scale=2.0, rough=0.35, bumpy=0.2),
+    'crate': masonry('crate', (0.42, 0.28, 0.15), (0.33, 0.21, 0.10), mortar=(0.10, 0.06, 0.03), scale=1.0, brick=(2.0, 0.22), relief=0.3, moss=False),
+    'bale': bale('bale'),
+    'rope': flat('rope', (0.30, 0.22, 0.12), rough=0.9),
+    'awn_red': stripes('awn_red', (0.62, 0.12, 0.10), (0.88, 0.82, 0.68)),
+    'awn_green': stripes('awn_green', (0.16, 0.36, 0.20), (0.86, 0.82, 0.68)),
+    'awn_blue': stripes('awn_blue', (0.16, 0.24, 0.48), (0.88, 0.84, 0.72)),
     'grave': masonry('grave', (0.40, 0.39, 0.37), (0.34, 0.33, 0.31), scale=2.0, moss=True),
     'glass': stained('glass'),
     'oak': noisy('oak', (0.20, 0.11, 0.05), (0.13, 0.07, 0.03), scale=2.5, bumpy=0.25),
@@ -714,15 +813,21 @@ def pyramid(x, y, z, w, d, h, m):
     o.location = (x, y, z)
     return keep(o, m)
 
-def plane(points, z, m):
+def plane(points, z, m, uvs=None):
     """A flat polygon (Blender metres) at height z, always facing up (CASTLE-DETAIL 2: a band laid from its far end faced down, and its
     material, bumped along that face, rendered it black)."""
     if sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(points, points[1:] + points[:1])) < 0:
         points = points[::-1]
+        uvs = uvs[::-1] if uvs else None
     me = bpy.data.meshes.new('poly')
     bm = bmesh.new()
     vs = [bm.verts.new((p[0], p[1], z)) for p in points]
-    bm.faces.new(vs)
+    f = bm.faces.new(vs)
+    if uvs:
+        # (CASTLE-DETAIL 3: u in metres along a band, v from one edge across to the other, for the street's ruts and worn edges)
+        uv = bm.loops.layers.uv.new('UVMap')
+        for loop, q in zip(f.loops, uvs):
+            loop[uv].uv = q
     bm.to_mesh(me)
     bm.free()
     o = bpy.data.objects.new('poly', me)
@@ -744,7 +849,8 @@ def strip(a, b, width, z, m):
     global STRIPS
     STRIPS += 1
     z += (STRIPS % 50) * 0.003
-    return plane([(sx + nx, sy + ny), (ex + nx, ey + ny), (ex - nx, ey - ny), (sx - nx, sy - ny)], z, m)
+    Lx = L + 2 * e
+    return plane([(sx + nx, sy + ny), (ex + nx, ey + ny), (ex - nx, ey - ny), (sx - nx, sy - ny)], z, m, uvs=[(0, 1), (Lx, 1), (Lx, 0), (0, 0)])
 
 def band(a, b, width, z, m):
     """CASTLE-DETAIL 2: a flat band from a to b at exactly height z (a rut, a verge): not one of the streets' heights, so it never lies in
@@ -764,6 +870,8 @@ def windows(x, y, z, w, n, h=1.3, ww=0.7, rows=1, gap=1.8, face=-1):
             box(px, y + face * 0.06, z + r * gap, ww, 0.14, h, M['window'])
 
 def door(x, y, w=1.4, h=2.3, m=None):
+    # (CASTLE-DETAIL 3: worn cobbles before the door)
+    box(x, y - 0.9, 0, w + 1.4, 1.6, 0.045, M['cobble'], bevel=0)
     box(x, y - 0.08, 0, w, 0.16, h, m or M['timber'])
     box(x, y - 0.12, h - 0.1, w + 0.4, 0.2, 0.25, M['stone2'])
 
@@ -798,14 +906,23 @@ def crenels(x, y, z, w, d, m, step=1.2):
     for i in range(n):
         if i % 2 == 0:
             px = x - w / 2 + (i + 0.5) * w / n
-            box(px, y - d / 2 + 0.3, z, w / n, 0.6, 0.8, m)
-            box(px, y + d / 2 - 0.3, z, w / n, 0.6, 0.8, m)
+            # (set back a little from the parapet's edge: a merlon's face in the plane of the coping's rendered black)
+            box(px, y - d / 2 + 0.33, z, w / n, 0.6, 0.8, m)
+            box(px, y + d / 2 - 0.33, z, w / n, 0.6, 0.8, m)
     n = max(2, int(d / step))
     for i in range(n):
-        if i % 2 == 0:
+        # (CASTLE-DETAIL 3: the corners are the front and back rows' own: two merlons in one place rendered black where their tops met)
+        if i % 2 == 0 and 0 < i < n - 1:
             py = y - d / 2 + (i + 0.5) * d / n
-            box(x - w / 2 + 0.3, py, z, 0.6, d / n, 0.8, m)
-            box(x + w / 2 - 0.3, py, z, 0.6, d / n, 0.8, m)
+            box(x - w / 2 + 0.33, py, z, 0.6, d / n, 0.8, m)
+            box(x + w / 2 - 0.33, py, z, 0.6, d / n, 0.8, m)
+
+def ring_crenels(x, y, z, r, m):
+    """CASTLE-DETAIL 3: merlons round a round tower's top, on its stone (square ones hung past it in the air, their shaded undersides black)."""
+    n = max(8, 2 * int(math.pi * r / 0.8))
+    for i in range(0, n, 2):
+        a = 2 * math.pi * i / n
+        box(x + math.cos(a) * (r - 0.25), y + math.sin(a) * (r - 0.25), z, 0.5, 2 * math.pi * r / n, 0.8, m, rot=a)
 
 def banner(x, y, z, h=3.0, w=1.2, m=None):
     box(x, y - 0.1, z - h, w, 0.08, h, m or M['banner'])
@@ -817,13 +934,25 @@ def pennant(x, y, z):
     FX.append(('flag', x, y, z + 2.2))
 
 def barrel(x, y):
-    cyl(x, y, 0, 0.45, 1.0, M['timber'], n=12)
+    # (CASTLE-DETAIL 3: iron hoops, and a lid set in its rim)
+    cyl(x, y, 0, 0.45, 1.0, M['crate'], n=14)
+    for z in (0.14, 0.78):
+        cyl(x, y, z, 0.47, 0.07, M['iron'], n=14)
+    cyl(x, y, 0.93, 0.47, 0.07, M['iron'], n=14)
+    cyl(x, y, 0.96, 0.38, 0.05, M['timber'], n=14)
 
 def crate(x, y, s=0.9):
-    box(x, y, 0, s, s, s, M['timber'], bevel=0.05)
+    # (CASTLE-DETAIL 3: boards, and a darker frame on its lid)
+    box(x, y, 0, s, s, s, M['crate'], bevel=0.04)
+    for d in (-1, 1):
+        box(x + d * (s / 2 - 0.05), y, s, 0.1, s, 0.04, M['timber'], bevel=0)
+        box(x, y + d * (s / 2 - 0.05), s, s, 0.1, 0.04, M['timber'], bevel=0)
 
 def hay(x, y):
-    cyl(x, y, 0, 0.7, 0.9, M['hay'], n=14)
+    # (CASTLE-DETAIL 3: a round bale, its top rolled in rings, bound twice)
+    cyl(x, y, 0, 0.7, 0.9, M['bale'], n=16)
+    for z in (0.25, 0.62):
+        cyl(x, y, z, 0.72, 0.05, M['rope'], n=16)
 
 def fence(points):
     for a, b in zip(points, points[1:]):
@@ -1341,7 +1470,7 @@ def civic(L, top, wide=9.0, deep=6.0, base=3.6, roofs=('thatch', 'tile', 'slate'
             buttresses(0, fy, w, h, max(3, int(w / 2.4)))
             # (a corner tower with its spire)
             cyl(w / 2 + 0.4, fy + 0.6, 0, 1.4, h + 3.0 + 2 * p, M['stone2'])
-            crenels(w / 2 + 0.4, fy + 0.6, h + 3.0 + 2 * p, 2.6, 2.6, M['stone2'], step=0.9)
+            ring_crenels(w / 2 + 0.4, fy + 0.6, h + 3.0 + 2 * p, 1.4, M['stone2'])
             spire(w / 2 + 0.4, fy + 0.6, h + 3.0 + 2 * p, 1.6, 4.0 + 2 * p, gilt=stage == 4)
         if stage == 4:
             # (a wing, flying buttresses on the far side, pinnacles along the ridge, gilt)
@@ -1401,7 +1530,7 @@ def g_armoury(L, top=7):
             cyl(w / 2 - 2.0 + k * 0.6, fy - 1.5, 0, 0.05, 2.4, M['iron'], n=6)
     if L >= 6:
         cyl(-w / 2 - 0.6, 3.0, 0, 1.8, h + 5.0, M['stone2'])
-        crenels(-w / 2 - 0.6, 3.0, h + 5.0, 3.2, 3.2, M['stone2'], step=0.9)
+        ring_crenels(-w / 2 - 0.6, 3.0, h + 5.0, 1.8, M['stone2'])
         spire(-w / 2 - 0.6, 3.0, h + 5.0, 2.0, 4.0 + (L - 6) * 2, gilt=L == top)
 
 def g_stable(L, top=5):
@@ -1439,7 +1568,7 @@ def g_mage(L, top=7):
         z = h * k / (min(L, 5) + 1)
         cyl(0, 1.2, z, r + 0.15, 0.3, M['stone'], n=20)
         tracery(0, 1.2 - r, z + 0.5, 0.55, 1.2, glass=M['glow'])
-    crenels(0, 1.2, h, r * 1.8, r * 1.8, M['stone2'], step=0.8)
+    ring_crenels(0, 1.2, h, r, M['stone2'])
     spire(0, 1.2, h, r + 0.4, 5 + 0.8 * L, M['blue'], n=12, gilt=L == top)
     carved_door(0, 1.2 - r, 1.2, 2.2)
     if L >= 2:
@@ -1595,7 +1724,7 @@ def g_heroes():
         for k in range(5):
             a = -math.pi / 2 + (k - 2) * 0.55
             box(tx + math.cos(a) * 1.0, fy + 0.5 + math.sin(a) * 1.0, 1.4 + (k % 2) * 2.6, 0.1, 0.16, 0.8, M['slit'], rot=a, bevel=0)
-        crenels(tx, fy + 0.5, h + 2.2, 1.9, 1.9, M['stone2'], step=0.8)
+        ring_crenels(tx, fy + 0.5, h + 2.2, 1.0, M['stone2'])
         spire(tx, fy + 0.5, h + 2.2, 1.15, 2.6, gilt=True)
         pennant(tx, fy + 0.5, h + 5.1)
         # (a brazier either side of the door)
@@ -1647,7 +1776,7 @@ def keep_stage(s):
     for x, y in corners:
         th = h + 2.0 + 0.6 * s
         cyl(x, y, 0, 1.6 + 0.1 * s, th, mat)
-        crenels(x, y, th, 3.2 + 0.2 * s, 3.2 + 0.2 * s, mat, step=0.8)
+        ring_crenels(x, y, th, 1.6 + 0.1 * s, mat)
         if s >= 4:
             spire(x, y, th, 1.9 + 0.1 * s, 4.5 + s, gilt=s == 5)
         else:
@@ -1869,7 +1998,8 @@ def clutter(x, y, r):
                 for ly in (-0.7, 0.7):
                     px, py = at(x, y, rot, lx, ly)
                     box(px, py, 0, 0.12, 0.12, 2.1, M['timber'], bevel=0)
-            box(x, y, 2.1, 2.7, 1.9, 0.1, r.choice([M['stripe'], M['canvas']]), rot=rot, bevel=0)
+            # (CASTLE-DETAIL 3: the awning a sloped, striped canvas roof, so the light falls across it)
+            prism(x, y, 2.05, 2.5, 1.7, 0.55, r.choice([M['awn_red'], M['awn_green'], M['awn_blue'], M['stripe']]), rot=rot, over=0.1)
             box(x, y, 0, 2.3, 0.8, 0.9, M['timber'], rot=rot)
             for q in (-0.7, 0, 0.7):
                 px, py = at(x, y, rot, q, 0)
@@ -1954,23 +2084,18 @@ def town(ring=2):
     segs = [(pts[a], pts[b]) for a, b in GEO['paths']['edges'] if inside(pts[a], hexa) and inside(pts[b], hexa)]
     for a, b in segs:
         strip(a, b, 3.4, 0.05, M['street'])
-        # (CASTLE-DETAIL 2: two cart ruts worn down each street, a darker wear on either shoulder: just above and just below the street's own
-        # height, between the heights the streets are laid at, and stopping short of the crossings, so no two bands share a plane)
-        zs = 0.05 + (STRIPS % 50) * 0.003
-        L_ = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
-        ux_, uy_ = (b[0] - a[0]) / L_, (b[1] - a[1]) / L_
-        nx_, ny_ = -uy_, ux_
-        cut = min(3.0, L_ * 0.3)
-        a2, b2 = (a[0] + ux_ * cut, a[1] + uy_ * cut), (b[0] - ux_ * cut, b[1] - uy_ * cut)
-        for k in (-0.75, 0.75):
-            band((a2[0] + nx_ * k, a2[1] + ny_ * k), (b2[0] + nx_ * k, b2[1] + ny_ * k), 0.32, zs + 0.0015, M['dirt'])
-        for k in (-2.1, 2.1):
-            band((a2[0] + nx_ * k, a2[1] + ny_ * k), (b2[0] + nx_ * k, b2[1] + ny_ * k), 0.9, zs - 0.0015, M['dirt'])
+        # (CASTLE-DETAIL 3: its two cart ruts, its worn edges and the cobbles showing through are in the street's own material, read across
+        # the band: bands of their own crossed others in one plane and rendered black)
         for _ in range(int(math.hypot(b[0] - a[0], b[1] - a[1]) / 22)):
             t = r.random()
             px, py = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
-            o = cyl(px + r.uniform(-0.8, 0.8), py + r.uniform(-0.6, 0.6), 0.2, 1.0, 0.02, M['puddle'], n=14)
-            o.scale = (r.uniform(0.35, 0.7), r.uniform(0.25, 0.45), 1)
+            ox_, oy_ = px + r.uniform(-0.8, 0.8), py + r.uniform(-0.6, 0.6)
+            sx_, sy_ = r.uniform(0.35, 0.7), r.uniform(0.25, 0.45)
+            # (CASTLE-DETAIL 3: dark water in a rim of wet mud)
+            o = cyl(ox_, oy_, 0.199, 1.25, 0.02, M['mud'], n=16)
+            o.scale = (sx_, sy_, 1)
+            o = cyl(ox_, oy_, 0.2, 1.0, 0.025, M['puddle'], n=16)
+            o.scale = (sx_, sy_, 1)
     boxes = []
     for name, b in GEO['plots'].items():
         cx, cy = ground(b['x'] + b['w'] / 2, b['y'] + b['h'] / 2)
@@ -2154,9 +2279,11 @@ def countryside(frame=None, ring=2):
             continue
         x, y = ground(u, v)
         w, d = r.uniform(7, 11), r.uniform(5, 8)
-        box(x, y, 0, w, d, 0.12, r.choice([M['crop'], M['crop'], M['grass2'], M['dirt']]), bevel=0)
+        # (CASTLE-DETAIL 3: each field a hair higher than the last, so where two overlap their tops never share a plane: that rendered black)
+        fz = 0.12 + (len(OBJS) % 40) * 0.004
+        box(x, y, 0, w, d, fz, r.choice([M['crop'], M['crop'], M['grass2'], M['dirt']]), bevel=0)
         for i in range(int(d / 0.8)):
-            box(x, y - d / 2 + 0.4 + i * 0.8, 0.12, w, 0.16, 0.1, M['dirt'], bevel=0)
+            box(x, y - d / 2 + 0.4 + i * 0.8, fz, w, 0.16, 0.1, M['dirt'], bevel=0)
         for k in range(int(w / 1.1)):
             box(x - w / 2 + 0.55 + k * 1.1, y - d / 2 - 0.5, 0, 1.0, 0.7, 0.9, M['hedge'], bevel=0.1)
     for i in range(16):
@@ -2177,7 +2304,8 @@ def countryside(frame=None, ring=2):
         cyl(wx, wy, 0, 2.0, 7.0, M['plaster'])
         cone(wx, wy, 7.0, 2.3, 2.6, M['thatch'])
         for i in range(4):
-            b = box(wx, wy - 2.2, 7.0, 0.4, 0.1, 7.0, M['timber'], bevel=0)
+            # (CASTLE-DETAIL 3: each sail a little in front of the last: in one plane they rendered black)
+            b = box(wx, wy - 2.2 - i * 0.03, 7.0, 0.4, 0.08, 7.0, M['timber'], bevel=0)
             b.rotation_euler = (0, i * math.pi / 2 + 0.3, 0)
     if ok(220, 1470, 10):
         house(*ground(220, 1470), 6, 4, 3.0, M['plaster'], M['thatch'], rh=2.0, n_win=2)
