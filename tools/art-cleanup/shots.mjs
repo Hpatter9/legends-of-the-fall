@@ -3,6 +3,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const prefix = process.argv[2] ?? 'art-cleanup';
 const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/json', ogg: 'audio/ogg', css: 'text/css' };
@@ -12,7 +13,7 @@ const srv = createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[p.split('.').pop()] ?? 'application/octet-stream' });
   r.end(readFileSync(p));
 }).listen(8141);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const WAVES = [['wildwood', 5, 'thorn'], ['wildwood', 10, 'raider'], ['wildwood', 15, 'spearlord'], ['beasts', 15, 'boar'], ['ogres', 8, 'shaman'], ['infernal', 8, 'devil'],
   ['golems', 3, 'golems-a'], ['golems', 5, 'golems-b'], ['golems', 8, 'sapphire'], ['golems', 15, 'forge']];
 for (const [army, stage, name] of WAVES) {

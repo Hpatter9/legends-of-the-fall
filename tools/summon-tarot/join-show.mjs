@@ -5,10 +5,11 @@
 //   npm run web && node tools/summon-tarot/join-show.mjs [port]      (ONLY=<words> for the scenarios whose names hold them)
 import { serve, HEROES, saveScript } from '../audit/lib.mjs';
 import { createRequire } from 'node:module';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const port = Number(process.argv[2] ?? 8250);
 const srv = serve('out/web', port);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const OWNED = HEROES.slice(0, 8);
 const short = Object.fromEntries(HEROES.slice(8).map((k) => [k, 200]));
 const W = Number(process.env.W ?? 393), H = Number(process.env.H ?? 852);

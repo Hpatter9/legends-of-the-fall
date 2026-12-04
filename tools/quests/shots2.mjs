@@ -3,11 +3,12 @@
 // `node tools/quests/shots2.mjs [port]`; pictures go to docs/samples/quests-2-*.png.
 import { createRequire } from 'node:module';
 import { serve } from '../battle-ui/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 
 const port = Number(process.argv[2] ?? 8750);
 const server = serve('out/web', port);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const HEROES = ['knight', 'samurai', 'archer', 'kunoichi', 'wizard', 'peasant', 'cleric', 'buccaneer', 'dreadPirate', 'beastmaster', 'warlock', 'shambler'];
 const rec = (clears) => ({ waves: 15, best: 15, won: 15, clears, stars: { 15: 3 } });
 const ARMIES = { orcs: rec(1), undead: rec(1), beasts: rec(1), wildwood: rec(1) };

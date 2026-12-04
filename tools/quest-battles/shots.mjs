@@ -5,12 +5,13 @@
 // thinning the foes (or the heroes, for the loss): a screenshot tool's shortcut, not the game's.
 import { createRequire } from 'node:module';
 import { serve } from '../battle-ui/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 
 const port = Number(process.argv[2] ?? 8820);
 const only = process.argv[3];
 const server = serve('out/web', port);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const HEROES = ['knight', 'samurai', 'archer', 'kunoichi', 'wizard', 'peasant', 'samuraiCommander', 'cleric'];
 const rec = () => ({ waves: 15, best: 15, won: 15, clears: 1, stars: { 15: 3 } });
 const ARMIES = Object.fromEntries(['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems'].map((a) => [a, rec()]));

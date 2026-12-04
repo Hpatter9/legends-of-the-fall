@@ -18,8 +18,8 @@ const srv = createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[p.split('.').pop()] ?? 'application/octet-stream' });
   r.end(readFileSync(p));
 }).listen(PORT);
-const PINNED = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
-const browser = await chromium.launch({ ...(existsSync(PINNED) ? { executablePath: PINNED } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const PINNED = chromiumPath();
+const browser = await chromium.launch({ ...(PINNED ? { executablePath: PINNED } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const OWNED = ['knight', 'cleric', 'wizard', 'archer', 'samurai'];
 const xpAt = (level) => Math.round(30 * (level - 1) * level * (level > 20 ? 4 : 1));
 let failed = 0;
@@ -115,6 +115,7 @@ async function one(when, restore) {
 }
 
 import { mkdirSync } from 'node:fs';
+import { chromiumPath } from '../lib/browser.mjs';
 mkdirSync('out/freeze-fix', { recursive: true });
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : '';
 for (const when of ['wave', 'ultimate', 'call'].filter((w) => !ONLY || w === ONLY)) for (const restore of [true, false]) await one(when, restore).catch((e) => { failed++; console.log(`FAIL lost mid-${when}: ${String(e.message).split('\n')[0]}`); });

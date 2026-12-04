@@ -6,12 +6,13 @@
 // (the size in the name for 360 and 412 wide).
 import { createRequire } from 'node:module';
 import { serve } from '../battle-ui/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 
 const port = Number(process.argv[2] ?? 8850);
 const only = process.argv[3];
 const server = serve('out/web', port);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 // (a save that picked the Blade and Spell pack, at about level 10, with the Orc Warband just cleared)
 const HEROES = ['peasant', 'kunoichi', 'wizard'];
 const XP = 3000;

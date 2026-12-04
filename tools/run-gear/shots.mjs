@@ -2,16 +2,12 @@
 // from the field) and the result card's Found row. Run after `npm run web`; the pictures go to docs/samples/run-gear-*.png (with the
 // size in the name for any size but 393x852).
 //   node tools/run-gear/shots.mjs [port]
-import { existsSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { serve, launch, boot, SIZES } from '../shop/lib.mjs';
+import { serve, boot, SIZES } from '../shop/lib.mjs';
+import { launchChromium } from '../lib/browser.mjs';
 const port = Number(process.argv[2] ?? 8951);
 const srv = serve('out/web', port);
-// (the audit's Chromium, or the machine's own where that one is missing)
-const own = '/opt/pw-browsers/chromium';
-const browser = existsSync('/opt/pw-browsers/chromium-1194/chrome-linux/chrome') || !existsSync(own)
-  ? await launch()
-  : await createRequire('/opt/node-tools/node_modules/')('playwright').chromium.launch({ executablePath: own, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+// (the Chromium the tools' helper finds: Playwright's own where it is installed)
+const browser = await launchChromium({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const extra = {
   equipment: [{ id: 1, base: 'runedBlade', rarity: 2, level: 4, wear: 40 }, { id: 2, base: 'leatherJerkin', rarity: 1, level: 2 }, { id: 3, base: 'ironRing', rarity: 1, level: 1 }],
   equipped: { knight: { weapon: 1, armour: 2 } }, nextItem: 4,

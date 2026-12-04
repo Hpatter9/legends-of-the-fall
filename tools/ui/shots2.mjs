@@ -3,6 +3,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/node-tools/node_modules/')('playwright');
 const [root, prefix] = [process.argv[2] ?? 'out/web', process.argv[3] ?? 'shot'];
 const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/json', ogg: 'audio/ogg' };
@@ -12,7 +13,7 @@ const srv = createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[p.split('.').pop()] ?? 'application/octet-stream' });
   r.end(readFileSync(p));
 }).listen(8125);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+const browser = await chromium.launch({ executablePath: chromiumPath() });
 const skipTips = (page) => page.evaluate(() => document.getElementById('tipSkip')?.click());
 const wait = (page, ms = 400) => page.waitForTimeout(ms);
 const home = async (page) => { await page.click('#homeBtn'); await wait(page, 1200); await skipTips(page); await wait(page); };

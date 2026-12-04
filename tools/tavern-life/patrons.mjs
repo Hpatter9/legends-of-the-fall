@@ -4,6 +4,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const root = 'out/web';
 const OUT = process.env.OUT ?? 'docs/samples';
@@ -13,7 +14,7 @@ const srv = createServer((q, r) => {
   r.writeHead(200, { 'content-type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.html') ? 'text/html' : p.endsWith('.png') ? 'image/png' : 'application/octet-stream' });
   r.end(readFileSync(p));
 }).listen(Number(process.env.PORT ?? 8793));
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader'] });
 mkdirSync(OUT, { recursive: true });
 const url = `http://localhost:${srv.address().port}/`;
 const ALL = ['archer', 'knight', 'kunoichi', 'samurai', 'wizard', 'peasant', 'ninjaMonk', 'yamabushi', 'wanderer', 'lightningMage', 'gorgon', 'paladin', 'cleric', 'barbarian', 'ranger', 'mercenary', 'mummy', 'buccaneer', 'rifleBot', 'illusionist', 'gunslinger', 'satyr', 'druid', 'warlock', 'samuraiCommander', 'shambler', 'kitsune', 'werewolf', 'karasu', 'minotaur', 'dragoon', 'lancer', 'dreadPirate', 'sage', 'demonSwordsman', 'tyrant', 'siegeBot', 'juggernaut', 'priestess', 'wolfBard', 'timeWitch', 'arcBlade', 'reaper', 'kraken', 'beastmaster'];

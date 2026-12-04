@@ -2,10 +2,11 @@
 // node tools/reveal-vault/shots.mjs  (after npm run web; serves out/web on 8910; writes docs/samples/reveal-*.png and vault-*.png)
 import { serve, HEROES } from '../battle-ui/lib.mjs';
 import { createRequire } from 'node:module';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const PORT = 8910;
 const server = serve('out/web', PORT);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const SIZES = [[393, 852], [360, 780], [412, 915]];
 const errors = [];
 const issues = [];
