@@ -33,6 +33,7 @@
     "@capacitor/core": "^7.6.10",
     "@fontsource/alegreya-sans": "^5.3.0",
     "@fontsource/cinzel-decorative": "^5.3.0",
+    "@fontsource/im-fell-english": "^5.3.0",
     "@fontsource/pixelify-sans": "^5.3.0",
     "@fontsource/press-start-2p": "^5.3.0",
     "@revenuecat/purchases-capacitor": "11.3.3",
@@ -44,7 +45,6 @@
   },
   "dependencies": {
     "@audiorective/core": "2.3.2",
-    "@audiorective/effects": "2.3.2",
-    "@fontsource/im-fell-english": "^5.3.0"
+    "@audiorective/effects": "2.3.2"
   }
 }
