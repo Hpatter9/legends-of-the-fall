@@ -316,8 +316,26 @@ export class RuneFloat {
       if (this.fresh.has(r.id)) c.flare = performance.now();
     });
     this.fresh.clear();
+    // (RUNE-FLOAT-END: a drop still hanging whose rune the row did not take (worn already, merged away, sold) has nowhere to rise to: it goes)
+    for (const [id, p] of [...this.pops]) if (!keep.has(id)) this.dismiss(id, p.el);
     if (from && come.size) play('runeSet');
     this.draw(performance.now(), true);
+  }
+
+  /** RUNE-FLOAT-END (docs/notes/rune-float-end.md): every drop still hanging goes, faded out (at once with `now`), and a rune held in the
+   *  hand is let go: a run has ended, a fight begun, or a deploy laid its row without them. A drop's only way off the page was the next
+   *  deploy calling it up to the row; with no next deploy it hung on, over whatever card came next. */
+  dropAll(now = false): void {
+    for (const [id, p] of this.pops) this.dismiss(id, p.el, now);
+    if (this.ghost) this.putDown(false);
+  }
+
+  /** A hanging drop leaves: it fades out where it is, then is taken off the page. */
+  private dismiss(id: number, e: HTMLElement, now = false): void {
+    this.pops.delete(id);
+    if (now || reduced()) return void e.remove();
+    e.classList.add('gone');
+    setTimeout(() => e.remove(), 320);
   }
 
   private clear(): void {
