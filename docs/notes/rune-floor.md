@@ -102,3 +102,5 @@ retune: weaker level I runes, the floor only from wave 2, or foes answering.
 - `full-break-393.jpg`: a full bag of six level III runes. Wave 2's level I rune falls, then breaks into "+5".
 
 It checks each, and that there are no page errors. The shots are in `docs/samples/rune-floor/`.
+- `npm test -- rune-floor runes rune-float runes-page no-last-runes run armies daily trial stand calam muster quest autoplay hero-balance
+  joint-rebalance ailments-identical nemesis-regression`: 463 pass, none failing. `npm run typecheck` and `npm run web` are clean.
