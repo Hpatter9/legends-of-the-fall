@@ -29,6 +29,7 @@ if ONLY:
     fx_block = old.split('export const KEEP_FX')[1].split('};')[0]
     for k, body in re.findall(r"^  '([^']+)': \[(.*)\],$", fx_block, re.M):
         fx[k] = [[a, float(b), float(c)] for a, b, c in re.findall(r"\['(\w+)', ([\d.]+), ([\d.]+)\]", body)]
+RESES = set()   # (every render is at one resolution: the game reads it as KEEP_ART_RES)
 for path in sorted(glob.glob(os.path.join(RAW, '*.png'))):
     name = os.path.basename(path)[:-4]
     if ONLY and name not in ONLY and name.removesuffix('-dusk') not in ONLY:
@@ -36,6 +37,7 @@ for path in sorted(glob.glob(os.path.join(RAW, '*.png'))):
     meta = json.load(open(path[:-4] + '.json'))
     x0, y0, x1, y1 = meta['px']
     res = meta['res']
+    RESES.add(res)
     im = Image.open(path).convert('RGBA')
     full = name in ('ground', 'town', 'ground-dusk', 'town-dusk')
     if not full:
@@ -62,12 +64,13 @@ for path in sorted(glob.glob(os.path.join(RAW, '*.png'))):
     if meta.get('fx') and not name.endswith('-dusk'):
         fx[name] = meta['fx']
 
+assert len(RESES) == 1, f"renders at more than one resolution: {RESES}"
 lines = [
     '// KEEP-MAP 2: the castle rendered in Blender (tools/keep-map/blender/build.py, packed by pack.py: do not edit by hand). Each picture',
     "// is ui/keep-map/<name>.webp; its box [x, y, w, h] is in world px on the map's frame as it was rendered (a piece rendered at the origin,",
     '// such as a building, the keep, a tower, the gate or a plot, is moved by the game from the keep\'s centre to its own anchor).',
     '',
-    f'export const KEEP_ART_RES = 1.5;',
+    f'export const KEEP_ART_RES = {RESES.pop()};',
     'export const KEEP_ART: Readonly<Record<string, readonly [number, number, number, number]>> = {',
 ]
 for k, v in entries.items():

@@ -32,7 +32,8 @@ SUFFIX = '-dusk' if DUSK else ''
 
 # ---------------------------------------------------------------- the camera and the world frame
 PX_M = 8.0                      # world px a metre
-RES = 1.5                       # rendered px a world px
+RES = 2.25                      # rendered px a world px (CASTLE-DETAIL 2: the map's canvas is two device px at most, at its closest zoom of
+                                # 1.1 that is 2.2 px a world px, so nothing is drawn larger than rendered)
 PITCH = math.radians(55)
 S55, C55 = math.sin(PITCH), math.cos(PITCH)
 WW, WH = GEO['world']['w'], GEO['world']['h']
@@ -159,7 +160,7 @@ def masonry(name, a, b2, mortar=(0.22, 0.2, 0.18), scale=1.0, brick=(0.9, 0.45),
         br.inputs['Scale'].default_value = 1.0
         br.inputs['Brick Width'].default_value = brick[0]
         br.inputs['Row Height'].default_value = brick[1]
-        br.inputs['Mortar Size'].default_value = 0.04
+        br.inputs['Mortar Size'].default_value = 0.04 if moss else 0.03
         br.inputs['Color1'].default_value = (*a, 1)
         br.inputs['Color2'].default_value = (*b2, 1)
         br.inputs['Mortar'].default_value = (*mortar, 1)
@@ -208,8 +209,8 @@ def masonry(name, a, b2, mortar=(0.22, 0.2, 0.18), scale=1.0, brick=(0.9, 0.45),
         gr = nt.nodes.new('ShaderNodeMix')
         gr.data_type = 'RGBA'
         gr.blend_type = 'MULTIPLY'
-        nt.links.new(ramp(nt, gn.outputs['Fac'], (1, 1, 1), (0.55, 0.5, 0.45), 0.45, 0.8), gr.inputs['B'])
-        gr.inputs['Factor'].default_value = 0.8
+        nt.links.new(ramp(nt, gn.outputs['Fac'], (1, 1, 1), (0.48, 0.44, 0.40), 0.42, 0.78), gr.inputs['B'])
+        gr.inputs['Factor'].default_value = 0.9
         nt.links.new(col, gr.inputs['A'])
         col = gr.outputs['Result']
         if moss:
@@ -237,6 +238,18 @@ def masonry(name, a, b2, mortar=(0.22, 0.2, 0.18), scale=1.0, brick=(0.9, 0.45),
             nt.links.new(col, mm.inputs['A'])
             mm.inputs['B'].default_value = (0.13, 0.19, 0.07, 1)
             col = mm.outputs['Result']
+            # (CASTLE-DETAIL 2: the stone darker toward its foot, where the wet and the dirt reach)
+            fr = nt.nodes.new('ShaderNodeMapRange')
+            fr.inputs['From Min'].default_value = 0.0
+            fr.inputs['From Max'].default_value = 1.8
+            nt.links.new(sz.outputs['Z'], fr.inputs['Value'])
+            fm = nt.nodes.new('ShaderNodeMix')
+            fm.data_type = 'RGBA'
+            fm.blend_type = 'MULTIPLY'
+            fm.inputs['Factor'].default_value = 1.0
+            nt.links.new(col, fm.inputs['A'])
+            nt.links.new(ramp(nt, fr.outputs['Result'], (0.55, 0.52, 0.48), (1, 1, 1), 0.0, 1.0), fm.inputs['B'])
+            col = fm.outputs['Result']
         # (CASTLE-DETAIL: broad tones a few metres across, lighter and darker, so a wall reads as stone at phone size, not a flat block)
         tn = nt.nodes.new('ShaderNodeTexNoise')
         tn.inputs['Scale'].default_value = 0.18
@@ -378,6 +391,55 @@ def meadow(name):
         bump(nt, bsdf, noise(1.4, 8), 0.35)
     return node_mat(name, b)
 
+def yard(name):
+    """CASTLE-DETAIL 2: the bailey's packed earth: warm earth in broad swells, darker damp hollows, scattered stones, straw strewn about,
+    and pale dust where it is trodden."""
+    def b(nt, bsdf):
+        v = coords(nt, 1.0)
+        def noise(scale, detail=4, vec=None):
+            n = nt.nodes.new('ShaderNodeTexNoise')
+            n.inputs['Scale'].default_value = scale
+            n.inputs['Detail'].default_value = detail
+            nt.links.new(vec or v, n.inputs['Vector'])
+            return n.outputs['Fac']
+        def mix(col, fac, rgb):
+            m = nt.nodes.new('ShaderNodeMix')
+            m.data_type = 'RGBA'
+            nt.links.new(fac, m.inputs['Factor'])
+            nt.links.new(col, m.inputs['A'])
+            m.inputs['B'].default_value = (*rgb, 1)
+            return m.outputs['Result']
+        def band(fac, lo, hi):
+            r = nt.nodes.new('ShaderNodeMapRange')
+            r.inputs['From Min'].default_value = lo
+            r.inputs['From Max'].default_value = hi
+            nt.links.new(fac, r.inputs['Value'])
+            return r.outputs['Result']
+        col = ramp(nt, noise(0.12, 4), (0.24, 0.18, 0.12), (0.36, 0.29, 0.20), 0.3, 0.7)
+        col = mix(col, band(noise(0.35, 6), 0.6, 0.74), (0.15, 0.11, 0.08))
+        col = mix(col, band(noise(0.25, 5), 0.62, 0.8), (0.46, 0.40, 0.31))
+        # (straw: thin strokes, stretched one way)
+        sm = nt.nodes.new('ShaderNodeMapping')
+        sm.inputs['Scale'].default_value = (5.0, 0.6, 1.0)
+        sm.inputs['Rotation'].default_value = (0, 0, 0.5)
+        nt.links.new(v, sm.inputs['Vector'])
+        col = mix(col, band(noise(2.2, 2, sm.outputs['Vector']), 0.7, 0.76), (0.62, 0.50, 0.24))
+        # (stones: a few cells lit, grey)
+        vo = nt.nodes.new('ShaderNodeTexVoronoi')
+        vo.inputs['Scale'].default_value = 2.2
+        nt.links.new(v, vo.inputs['Vector'])
+        bw = nt.nodes.new('ShaderNodeRGBToBW')
+        nt.links.new(vo.outputs['Color'], bw.inputs['Color'])
+        stones = nt.nodes.new('ShaderNodeMath')
+        stones.operation = 'MULTIPLY'
+        nt.links.new(band(bw.outputs['Val'], 0.86, 0.87), stones.inputs[0])
+        nt.links.new(band(vo.outputs['Distance'], 0.32, 0.22), stones.inputs[1])
+        col = mix(col, stones.outputs[0], (0.42, 0.40, 0.37))
+        nt.links.new(shade(nt, col, 0.75), bsdf.inputs['Base Color'])
+        bsdf.inputs['Roughness'].default_value = 0.92
+        bump(nt, bsdf, noise(1.2, 8), 0.3)
+    return node_mat(name, b)
+
 def cobbles(name, a, b2, scale=1.6):
     def b(nt, bsdf):
         vo = nt.nodes.new('ShaderNodeTexVoronoi')
@@ -480,8 +542,9 @@ def cracked(name):
     return node_mat(name, b)
 
 M = {
-    'stone': masonry('stone', (0.36, 0.33, 0.29), (0.29, 0.27, 0.24), mortar=(0.14, 0.13, 0.12), scale=1.1),
-    'stone2': masonry('stone2', (0.48, 0.44, 0.38), (0.40, 0.37, 0.32), mortar=(0.17, 0.16, 0.14), scale=1.2),
+    # (CASTLE-DETAIL 2: light lime mortar between darker stones, so the coursing shows at the map's home zoom)
+    'stone': masonry('stone', (0.33, 0.30, 0.26), (0.25, 0.23, 0.20), mortar=(0.56, 0.53, 0.47), scale=0.9),
+    'stone2': masonry('stone2', (0.44, 0.40, 0.34), (0.34, 0.31, 0.27), mortar=(0.66, 0.62, 0.55), scale=1.0),
     'marble': masonry('marble', (0.86, 0.84, 0.80), (0.78, 0.76, 0.72), mortar=(0.6, 0.58, 0.55), scale=0.8),
     'plaster': noisy('plaster', (0.66, 0.60, 0.48), (0.56, 0.50, 0.39), scale=0.8, bumpy=0.08),
     'timber': noisy('timber', (0.22, 0.13, 0.07), (0.14, 0.08, 0.04), scale=1.5, bumpy=0.15),
@@ -503,8 +566,13 @@ M = {
     'flag': cobbles('flag', (0.46, 0.42, 0.36), (0.33, 0.30, 0.26), scale=0.85),
     'water': flat('water', (0.06, 0.20, 0.30), rough=0.08),
     'slit': flat('slit', (0.03, 0.025, 0.02), rough=0.9),
+    'streak': flat('streak', (0.15, 0.14, 0.12), rough=0.9),
     'ridge': flat('ridge', (0.10, 0.08, 0.07), rough=0.8),
     'street': street('street'),
+    'yard': yard('yard'),
+    'ivy': noisy('ivy', (0.07, 0.15, 0.05), (0.13, 0.22, 0.07), scale=4.0, bumpy=0.8),
+    'linen': noisy('linen', (0.80, 0.76, 0.66), (0.66, 0.60, 0.50), scale=2.0, bumpy=0.1),
+    'linen2': noisy('linen2', (0.36, 0.42, 0.58), (0.28, 0.33, 0.46), scale=2.0, bumpy=0.1),
     'leaf': noisy('leaf', (0.10, 0.24, 0.07), (0.18, 0.34, 0.10), scale=1.2, bumpy=0.6),
     'leaf2': noisy('leaf2', (0.14, 0.28, 0.12), (0.22, 0.38, 0.14), scale=1.2, bumpy=0.6),
     'pine': noisy('pine', (0.06, 0.17, 0.09), (0.10, 0.23, 0.12), scale=1.5, bumpy=0.6),
@@ -1652,6 +1720,33 @@ def wall_run(a, b, inner=None):
         for i in range(int(L / 3.2)):
             t = (i + 0.5) / int(L / 3.2) - 0.5
             box(mx + math.cos(rot) * t * L + nx * (WALL_T / 2 + 0.02), my + math.sin(rot) * t * L + ny * (WALL_T / 2 + 0.02), WALL_H * 0.45, 0.14, 0.1, 1.0, M['slit'], rot=rot, bevel=0)
+            # (CASTLE-DETAIL 2: a weathering streak run down from each slit)
+            box(mx + math.cos(rot) * t * L + nx * (WALL_T / 2 + 0.01), my + math.sin(rot) * t * L + ny * (WALL_T / 2 + 0.01), 0.4, 0.34, 0.05, WALL_H * 0.45 - 0.4, M['streak'], rot=rot, bevel=0)
+        # (CASTLE-DETAIL 2: grass at the wall's foot on both sides, ivy climbing some stretches, and the castle's banners on the inner face)
+        wr = random.Random(int(abs(mx) * 13 + abs(my) * 7))
+        for side, wid in ((1, 1.6), (-1, 1.3)):
+            ox_, oy_ = nx * side * (WALL_T / 2 + wid / 2), ny * side * (WALL_T / 2 + wid / 2)
+            strip((x1 + ox_, y1 + oy_), (x2 + ox_, y2 + oy_), wid, 0.04, M['grass'])
+            for k in range(int(L / 1.4)):
+                t = wr.uniform(-0.5, 0.5)
+                d_ = wr.uniform(0.2, wid)
+                lumpy(ball(mx + math.cos(rot) * t * L + nx * side * (WALL_T / 2 + d_), my + math.sin(rot) * t * L + ny * side * (WALL_T / 2 + d_), 0.1,
+                           wr.uniform(0.2, 0.42), wr.choice([M['hedge'], M['leaf3'], M['grass2']]), sub=1, sz=0.55), 0.3)
+        for k in range(wr.randint(0, 2)):
+            t = wr.uniform(-0.4, 0.4)
+            side = wr.choice((1, -1))
+            for j in range(wr.randint(10, 18)):
+                u = t + wr.uniform(-0.06, 0.06) * (1 + j / 6)
+                z = wr.uniform(0, 1) ** 1.6 * WALL_H * 0.95
+                o = ball(mx + math.cos(rot) * u * L + nx * side * (WALL_T / 2 + 0.05), my + math.sin(rot) * u * L + ny * side * (WALL_T / 2 + 0.05), z,
+                         wr.uniform(0.35, 0.6) * (1.2 - z / WALL_H * 0.5), M['ivy'], sub=1)
+                o.scale = (1, 1, 1)
+                lumpy(o, 0.4)
+        for i in range(max(1, int(L / 18))):
+            t = (i + 0.5) / max(1, int(L / 18)) - 0.5
+            bx_, by_ = mx + math.cos(rot) * t * L - nx * (WALL_T / 2 + 0.06), my + math.sin(rot) * t * L - ny * (WALL_T / 2 + 0.06)
+            box(bx_, by_, WALL_H - 3.2, 1.2, 0.08, 2.8, M['banner'], rot=rot, bevel=0)
+            box(bx_, by_, WALL_H - 0.5, 1.5, 0.12, 0.14, M['gold'], rot=rot, bevel=0)
         for i in range(max(1, int(L / 14))):
             t = (i + 0.5) / max(1, int(L / 14)) - 0.5
             hx, hy = mx + math.cos(rot) * t * L + nx * (WALL_T / 2 + 0.55), my + math.sin(rot) * t * L + ny * (WALL_T / 2 + 0.55)
@@ -1749,19 +1844,55 @@ def cottage(x, y, rot, r):
         box(cx, cy, h + 0.4, 0.7, 0.7, 2.2, M['stone'], rot=rot)
 
 def clutter(x, y, r):
-    """A corner of the town's life: barrels, crates, hay, a wood pile, a cart, a little tree."""
+    """A corner of the town's life: barrels, crates, hay, a wood pile, a cart, a little tree; (CASTLE-DETAIL 2) a stall under its awning,
+    washing on a line, a trough, a stack of sacks."""
     k = r.random()
-    if k < 0.3:
+    if k < 0.36:
+        kk = r.random()
+        rot = r.uniform(0, 3.1)
+        if kk < 0.3:
+            # (a stall under a striped awning, its goods on the counter)
+            for lx in (-1.1, 1.1):
+                for ly in (-0.7, 0.7):
+                    px, py = at(x, y, rot, lx, ly)
+                    box(px, py, 0, 0.12, 0.12, 2.1, M['timber'], bevel=0)
+            box(x, y, 2.1, 2.7, 1.9, 0.1, r.choice([M['stripe'], M['canvas']]), rot=rot, bevel=0)
+            box(x, y, 0, 2.3, 0.8, 0.9, M['timber'], rot=rot)
+            for q in (-0.7, 0, 0.7):
+                px, py = at(x, y, rot, q, 0)
+                ball(px, py, 0.95, 0.2, r.choice([M['hay'], M['leaf'], M['banner']]), sub=1)
+        elif kk < 0.55:
+            # (washing hung out between two posts)
+            ax, ay = at(x, y, rot, -1.6, 0)
+            bx, by = at(x, y, rot, 1.6, 0)
+            for px, py in ((ax, ay), (bx, by)):
+                box(px, py, 0, 0.1, 0.1, 2.0, M['timber'], bevel=0)
+            box(x, y, 1.95, 3.2, 0.03, 0.03, M['timber'], rot=rot, bevel=0)
+            for q in (-1.0, -0.3, 0.4, 1.1):
+                px, py = at(x, y, rot, q, 0)
+                box(px, py, 1.25, r.uniform(0.4, 0.6), 0.04, r.uniform(0.5, 0.7), r.choice([M['linen'], M['linen2'], M['banner']]), rot=rot, bevel=0)
+        elif kk < 0.75:
+            # (a trough of water and a bucket)
+            box(x, y, 0, 2.2, 0.8, 0.6, M['timber'], rot=rot)
+            box(x, y, 0.56, 2.0, 0.6, 0.02, M['water'], rot=rot, bevel=0)
+            px, py = at(x, y, rot, 1.5, 0.5)
+            cyl(px, py, 0, 0.22, 0.35, M['timber'], n=8)
+        else:
+            # (sacks heaped by a door)
+            for i in range(r.randint(3, 5)):
+                ball(x + r.uniform(-0.7, 0.7), y + r.uniform(-0.5, 0.5), 0.3, 0.38, M['canvas'], sub=1, sz=0.75)
+            crate(x + 1.1, y + 0.3, 0.7)
+    elif k < 0.55:
         for i in range(r.randint(2, 4)):
             barrel(x + r.uniform(-1.2, 1.2), y + r.uniform(-1.0, 1.0))
         crate(x + 1.4, y - 0.6, 0.8)
-    elif k < 0.5:
+    elif k < 0.67:
         hay(x, y)
         hay(x + 1.3, y + 0.4)
-    elif k < 0.7:
+    elif k < 0.8:
         for i in range(4):
             box(x, y + i * 0.01, i * 0.35, 2.4, 0.9 - i * 0.1, 0.35, M['timber'], bevel=0)
-    elif k < 0.85:
+    elif k < 0.92:
         rot = r.uniform(0, 3.1)
         box(x, y, 0.6, 2.4, 1.3, 0.5, M['timber'], rot=rot)
         for lx in (-0.8, 0.8):
@@ -1804,12 +1935,19 @@ def town(ring=2):
     the clutter of the streets. Nothing is put where a lower ring's wall would stand, so the town reads whole at every ring."""
     r = random.Random(5 + ring)
     hexa = [ground(*p) for p in GEO['ringCorners'][ring]]
-    plane(hexa, 0.02, M['cobble'])
+    plane(hexa, 0.02, M['yard'])
     pts = [ground(*p) for p in GEO['paths']['pts']]
     names = GEO['paths']['names']
     segs = [(pts[a], pts[b]) for a, b in GEO['paths']['edges'] if inside(pts[a], hexa) and inside(pts[b], hexa)]
     for a, b in segs:
         strip(a, b, 3.4, 0.05, M['street'])
+        # (CASTLE-DETAIL 2: two cart ruts worn down each street, a darker wear on either shoulder)
+        L_ = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+        nx_, ny_ = -(b[1] - a[1]) / L_, (b[0] - a[0]) / L_
+        for k in (-0.75, 0.75):
+            strip((a[0] + nx_ * k, a[1] + ny_ * k), (b[0] + nx_ * k, b[1] + ny_ * k), 0.32, 0.06, M['dirt'])
+        for k in (-2.1, 2.1):
+            strip((a[0] + nx_ * k, a[1] + ny_ * k), (b[0] + nx_ * k, b[1] + ny_ * k), 0.9, 0.035, M['dirt'])
         for _ in range(int(math.hypot(b[0] - a[0], b[1] - a[1]) / 22)):
             t = r.random()
             px, py = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
