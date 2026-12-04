@@ -1,7 +1,8 @@
 // KEEP-MAP 3: the Castle tab at 393x852 for a new castle, a mid one and a fully built one, by day and at dusk, for before and after
 // pictures. Serves a built game (ROOT, default out/web) and writes <out>/<prefix>-<castle>-<day|dusk>.jpg.
-//   node tools/keep-map/shots.mjs --out docs/samples/keep-map-3 --prefix after [--root out/web] [--sizes 393,360,412] [--castles fresh,max]
-// (CASTLE-DETAIL: --sizes takes each upright phone in turn, its width added to the names; --castles picks some)
+//   node tools/keep-map/shots.mjs --out docs/samples/keep-map-3 --prefix after [--root out/web] [--sizes 393,360,412] [--castles fresh,max] [--close]
+// (CASTLE-DETAIL: --sizes takes each upright phone in turn, its width added to the names; --castles picks some; --close adds a shot at the
+// map's closest zoom over the keep)
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -15,6 +16,7 @@ const PHONES = { 393: 852, 360: 780, 412: 915 };
 const sizes = arg('--sizes', null);
 const widths = sizes ? sizes.split(',').map(Number) : [393];
 const only = arg('--castles', null);
+const close = process.argv.includes('--close');
 mkdirSync(out, { recursive: true });
 const port = Number(process.env.PORT || 8771);
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', json: 'application/json', woff2: 'font/woff2', opus: 'audio/ogg' };
@@ -59,6 +61,14 @@ try {
       await page.waitForTimeout(1200);
       await page.screenshot({ path: `${out}/${prefix}-${name}-${time}${tag}.jpg`, type: 'jpeg', quality: 82 });
       console.log(`${prefix}-${name}-${time}${tag}`);
+      if (close) {
+        // (CASTLE-DETAIL 2: the map at its closest zoom over the keep, then back)
+        await page.evaluate(() => { const m = window.__game.home.castle.map; m.homeAt = { ...m.cam }; m.cam = { x: 512, y: 780, s: 1.1 }; m.draw(); });
+        await page.waitForTimeout(600);
+        await page.screenshot({ path: `${out}/${prefix}-${name}-${time}-close${tag}.jpg`, type: 'jpeg', quality: 82 });
+        await page.evaluate(() => { const m = window.__game.home.castle.map; m.cam = m.homeAt; m.draw(); });
+        console.log(`${prefix}-${name}-${time}-close${tag}`);
+      }
     }
     await context.close();
   }
