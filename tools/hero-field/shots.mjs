@@ -1,10 +1,11 @@
 // HERO-FIELD (docs/notes/hero-field.md): the shots and checks at the three upright phones. Run after `npm run web`.
 //   node tools/hero-field/shots.mjs [DIR]     pictures into DIR (default docs/samples/hero-field), `<shot>-<width>.jpg`
 // The field opened, panned to each end, zoomed in and back out; a hero's card and the blobs' card (HERO-FIELD 2: no names over another
-// hero, every owned hero tappable, no row of buttons); the war table with its quest notes (new and ready), a note's card and the quest
+// hero, every owned hero tappable, no row of buttons; two or three rows, every blob behind every hero, and the field with 60 owned at rest
+// and panned to its far end); the war table with its quest notes (new and ready), a note's card and the quest
 // board's full list. Fails if a name covers a hero, a tap misses, or the page throws.
 import { mkdirSync } from 'node:fs';
-import { serve, openGame, toField, closeAll, playwright } from './lib.mjs';
+import { serve, openGame, toField, closeAll, playwright, midSave, heroKinds } from './lib.mjs';
 const dir = process.argv[2] || 'docs/samples/hero-field';
 mkdirSync(dir, { recursive: true });
 const server = serve();
@@ -24,6 +25,31 @@ const upNow = () => {
   if (document.querySelector('#stall:not([hidden]), .stallPage:not([hidden]), .stall:not([hidden])')) out.push('stall');
   return out;
 };
+/** The field's layout as the page has it: its size, its rows, and whether every blob's feet are above the back row's heads with no blob's
+ *  box over a hero's (HERO-FIELD 2). */
+const layOf = () => {
+  const f = window.__game.home.tavern;
+  const top = Math.min(...f.heroes.map((h) => h.spot.y - h.spot.fig));
+  const heroBox = (h) => ({ x0: h.spot.x - h.spot.fig / 3, x1: h.spot.x + h.spot.fig / 3, y0: h.spot.y - h.spot.fig, y1: h.spot.y });
+  const blobBox = (b) => ({ x0: b.x - b.size * 0.36, y0: b.y - b.size, x1: b.x + b.size * 0.36, y1: b.y + b.size * 0.06 });
+  const hit = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+  const behind = f.blobs.every((b) => blobBox(b).y1 < top && !f.heroes.some((h) => hit(blobBox(b), heroBox(h))));
+  return { w: f.w, h: f.h, owned: f.heroes.length, blobs: f.blobs.length, locked: f.locked, vw: f.vw, rows: new Set(f.heroes.map((h) => h.spot.row)).size, behind, first: f.heroes[0]?.spot.x };
+};
+/** Pan to an end with a finger (dragging until the field stops moving). */
+const panToEnd = async (page, box, dir) => {
+  for (let i = 0; i < 30; i++) {
+    const was = await page.evaluate(() => window.__game.home.tavern.camNow().x);
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    for (let k = 1; k <= 12; k++) await page.mouse.move(cx + (dir * box.width * 0.9 * k) / 12, cy, { steps: 1 });
+    await page.mouse.up();
+    await page.waitForTimeout(350);
+    if (Math.abs((await page.evaluate(() => window.__game.home.tavern.camNow().x)) - was) < 1) return;
+  }
+};
 try {
   for (const [width, height] of [[393, 852], [360, 780], [412, 915]]) {
     const { context, page, errors } = await openGame(browser, port, { width, height, scale: 2 });
@@ -32,11 +58,11 @@ try {
     const field = () => page.evaluate(() => window.__game.home.tavern.camNow());
     const box = await page.locator('.hfCanvas').boundingBox();
     const tapField = async (x, y) => { await page.mouse.click(box.x + x, box.y + y); await page.waitForTimeout(500); };
-    // (the field opened, centred; HERO-FIELD 2: the owned in a clump, one blob for each hero locked, the field one to two screens wide)
+    // (the field opened on the strongest heroes; HERO-FIELD 2: the owned in two or three rows, one blob for each hero locked, all behind)
     const open = await field();
-    const lay = await page.evaluate(() => { const f = window.__game.home.tavern; return { w: f.w, h: f.h, owned: f.heroes.length, blobs: f.blobs.length, locked: f.locked, vw: f.vw }; });
-    check(`opens centred ${width}`, Math.abs(open.x - lay.w / 2) < 1 && open.s === 1, JSON.stringify(open));
-    check(`one blob for each locked hero, the field one to two screens wide ${width}`, lay.owned + lay.blobs === 70 && lay.blobs === lay.locked && lay.w >= lay.vw && lay.w <= lay.vw * 2, JSON.stringify(lay));
+    const lay = await page.evaluate(layOf);
+    check(`opens on the strongest heroes ${width}`, Math.abs(open.x - Math.max(lay.vw / 2, Math.min(lay.w - lay.vw / 2, lay.first))) < 1 && open.s === 1, JSON.stringify(open));
+    check(`two or three rows, one blob for each locked hero, every blob behind every hero ${width}`, lay.owned + lay.blobs === 70 && lay.blobs === lay.locked && lay.rows >= 2 && lay.rows <= 3 && lay.behind && lay.w >= lay.vw, JSON.stringify(lay));
     await shot('field-open');
     // (no name lies over another hero or another name, and none is under the tab bar or a head under the title)
     const fit = await page.evaluate(() => {
@@ -76,23 +102,11 @@ try {
     }
     check(`every owned hero on the screen opens its own sheet ${width}`, !missed.length, missed.join('; '));
     // (panned to each end by a finger's drag)
-    const drag = async (dx) => {
-      const cx = box.x + box.width / 2;
-      const cy = box.y + box.height / 2;
-      await page.mouse.move(cx, cy);
-      await page.mouse.down();
-      for (let k = 1; k <= 12; k++) await page.mouse.move(cx + (dx * k) / 12, cy, { steps: 1 });
-      await page.mouse.up();
-      await page.waitForTimeout(400);
-    };
-    await drag(box.width);
-    await drag(box.width);
+    await panToEnd(page, box, 1);
     const left = await field();
     check(`pans to the left end and no further ${width}`, Math.abs(left.x - box.width / 2) < 1, JSON.stringify(left));
     await shot('field-left');
-    await drag(-box.width);
-    await drag(-box.width);
-    await drag(-box.width);
+    await panToEnd(page, box, -1);
     const right = await field();
     check(`pans to the right end and no further ${width}`, Math.abs(right.x - (lay.w - box.width / 2)) < 1, JSON.stringify(right));
     await shot('field-right');
@@ -171,21 +185,41 @@ try {
     await page.mouse.click(tbox.x + ready.at[0], tbox.y + ready.at[1]);
     await page.waitForTimeout(600);
     up = await page.evaluate(upNow);
-    check(`a tap on a note opens its giver's card ${width}`, up.includes('giver'), up.join());
+    // (QUEST-BOARD: a note opens the quest board on its own paper)
+    check(`a tap on a note opens the quest board ${width}`, up.includes('menu:questBoard'), up.join());
     await shot('table-note-card');
     await closeAll(page);
-    // (the bundle: the quest board's full list)
+    // (the bundle: the quest board)
     await page.evaluate(() => { const t = document.querySelector('.wtRoot').table; const l = t.laid[0]; t.view({ x: l.x - 60, y: l.y, s: 1.2 }); });
     await page.waitForTimeout(400);
     const board = (await page.evaluate(() => document.querySelector('.wtRoot').table.notesOnScreen())).find((n) => n.kind === 'board');
     await page.mouse.click(tbox.x + board.at[0], tbox.y + board.at[1]);
     await page.waitForTimeout(800);
     up = await page.evaluate(upNow);
-    check(`a tap on the bundle opens the quest list ${width}`, up.includes('menu:questLog'), up.join());
+    check(`a tap on the bundle opens the quest board ${width}`, up.includes('menu:questBoard'), up.join());
     await shot('quest-list');
     await closeAll(page);
     // (a tap on a camp still opens its army)
     check(`no page errors ${width}`, !errors.length, errors.join('; '));
+    await context.close();
+  }
+  // (HERO-FIELD 2: sixty owned: still two or three rows, the field several screens wide, the crowd behind; at rest and at the far end)
+  for (const [width, height] of [[393, 852], [360, 780], [412, 915]]) {
+    const all = heroKinds();
+    const save = midSave();
+    save.unlocked = [...save.unlocked, ...all.filter((k) => !save.unlocked.includes(k))].slice(0, 60);
+    save.xp = Object.fromEntries(save.unlocked.map((k, i) => [k, 30 * (64 - i) * (65 - i)]));
+    const { context, page, errors } = await openGame(browser, port, { width, height, scale: 2, save });
+    await toField(page);
+    const box = await page.locator('.hfCanvas').boundingBox();
+    const lay = await page.evaluate(layOf);
+    check(`60 owned: two or three rows, several screens wide, every blob behind every hero ${width}`, lay.owned === 60 && lay.rows >= 2 && lay.rows <= 3 && lay.w > lay.vw * 2 && lay.behind, JSON.stringify(lay));
+    await page.screenshot({ path: `${dir}/field60-rest-${width}.jpg`, type: 'jpeg', quality: 80 });
+    await panToEnd(page, box, -1);
+    const end = await page.evaluate(() => window.__game.home.tavern.camNow());
+    check(`60 owned: pans to the far end ${width}`, Math.abs(end.x - (lay.w - box.width / 2)) < 1, JSON.stringify(end));
+    await page.screenshot({ path: `${dir}/field60-far-${width}.jpg`, type: 'jpeg', quality: 80 });
+    check(`no page errors, 60 owned ${width}`, !errors.length, errors.join('; '));
     await context.close();
   }
   // (reduced motion: the heroes stand still and the plain holds still: nothing is drawn again at rest)

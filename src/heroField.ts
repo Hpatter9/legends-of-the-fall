@@ -2,11 +2,11 @@
 // lined up ... shadowed figures representing the heroes we don't have yet ... pan left or right and be zoomed ... 2 screens wide ... idle
 // pose ... ethereal background animated ... clicking them would bring up the card."
 //
-// One canvas, one to two screens wide (`heroFieldRules.ts`): the owner's painted spirit plain with drifting motes, breathing light
-// shafts, glowing runes and mist; every hero in the game on it. HERO-FIELD 2 (docs/notes/hero-field-2.md): the owned stand close in a loose
-// clump, each playing its battle sheet's idle with its name and level under its feet (no plate behind the words); one shaded blob of a
-// random size stands for each hero still locked, clumped behind them, and the field is only as wide as the clump needs. A tap on an owned
-// hero opens its sheet, its gold chevron opens its next step, a tap on the blobs says how many are still to unlock. The row of buttons
+// One canvas, a screen or more wide (`heroFieldRules.ts`): the owner's painted spirit plain with drifting motes, breathing light
+// shafts, glowing runes and mist; every hero in the game on it. HERO-FIELD 2 (docs/notes/hero-field-2.md): the owned stand in two or
+// three rows along its front, each playing its battle sheet's idle with its name and level under its feet (no plate behind the words);
+// one shaded blob of a random size stands for each hero still locked, in a distant crowd behind them all, and the field is as wide as the
+// rows need, panned sideways. A tap on an owned hero opens its sheet, its gold chevron opens its next step, a tap on the blobs says how many are still to unlock. The row of buttons
 // is gone. Looks only: it reads the meta and changes nothing.
 //
 // Cheap on a phone (COOL-RUN): only heroes on the screen are drawn and move; the plain is drawn once and copied; the loop runs at 30 frames
@@ -29,7 +29,7 @@ import { FrameGate } from './coolRules';
 import { saverOn } from './settings';
 import { menuFoot, menuNote, ornateMenu } from './ornateMenu';
 import {
-  blobBox, boxOnScreen, seeded, chevronAt, clampCam, clumpField, paintingFit, plateWidth, fieldFps, fieldOrder, fieldRes, homeCam, idleFrame,
+  blobBox, boxOnScreen, seeded, chevronAt, clampCam, clumpField, paintingTiles, PLAIN_PX, plateWidth, fieldFps, fieldOrder, fieldRes, homeCam, idleFrame,
   onScreen, SKY_SHARE, tapBlob, tapChevron, tapHero, type Blob, type Cam, type Spot,
 } from './heroFieldRules';
 
@@ -85,6 +85,8 @@ export class HeroField {
   private heroes: Hero[] = [];
   private locked = 0;
   private blobs: Blob[] = [];
+  /** Where the page opens across the field: the strongest heroes' place. */
+  private homeX = 0;
   private w = 0;
   private h = 0;
   private vw = 0;
@@ -172,7 +174,7 @@ export class HeroField {
   /** The field's size and the heroes' places, for the page's size now. */
   private lay(): void {
     if (!this.vw || !this.meta) return;
-    // (HERO-FIELD 2: the owned in a loose clump, the blobs clumped behind them, the field only as wide as they need; the title over the
+    // (HERO-FIELD 2: the owned in two or three rows, the blobs a distant crowd behind them, the field as wide as the rows need; the title over the
     //  sky by its size in heroField.css: measured, it reads 0 on a page not yet laid out)
     const lay = clumpField(this.heroes.length, this.locked, this.vw, this.vh, Math.max(this.vh * SKY_SHARE, HEAD_PX + 34), this.meta.seed ?? 1);
     ({ w: this.w, h: this.h } = lay);
@@ -186,7 +188,9 @@ export class HeroField {
         hero.sheet = look;
       }
     });
-    this.cam = this.cam ? clampCam(this.cam, this.vw, this.vh, this.w, this.h) : homeCam(this.vw, this.vh, this.w, this.h);
+    // (it opens on the strongest heroes, in the front row's middle)
+    this.homeX = lay.owned[0]?.x ?? lay.w / 2;
+    this.cam = this.cam ? clampCam(this.cam, this.vw, this.vh, this.w, this.h) : homeCam(this.vw, this.vh, this.w, this.h, this.homeX);
     this.dirty = true;
   }
 
@@ -215,7 +219,7 @@ export class HeroField {
   /** The tools' look: the opening view, either end, or a camera of their own. */
   view(how: 'home' | 'left' | 'right' | Cam): void {
     if (!this.vw) return;
-    const c = how === 'home' ? homeCam(this.vw, this.vh, this.w, this.h) : how === 'left' ? { x: 0, y: this.h / 2, s: this.cam?.s ?? 1 } : how === 'right' ? { x: this.w, y: this.h / 2, s: this.cam?.s ?? 1 } : how;
+    const c = how === 'home' ? homeCam(this.vw, this.vh, this.w, this.h, this.homeX) : how === 'left' ? { x: 0, y: this.h / 2, s: this.cam?.s ?? 1 } : how === 'right' ? { x: this.w, y: this.h / 2, s: this.cam?.s ?? 1 } : how;
     this.cam = clampCam(c, this.vw, this.vh, this.w, this.h);
     this.kick();
   }
@@ -428,14 +432,16 @@ export class HeroField {
         this.dirty = true;
         continue;
       }
-      g.globalAlpha = 0.8;
+      // (HERO-FIELD 2: a distant crowd: the farther back, the fainter, as if through the plain's haze)
+      const haze = 1 - 0.45 * b.far;
+      g.globalAlpha = 0.6 * haze;
       g.drawImage(this.sprites().shadow, b.x - b.size * 0.3, b.y - b.size * 0.08, b.size * 0.6, b.size * 0.16);
       // (a slow breath, each blob at its own time; still with motion reduced. Placed by the transform alone: a save and restore a figure
       //  cost a slow phone more than the drawing itself)
       const breathe = this.reduced ? 1 : 1 + 0.025 * Math.sin(t / 900 + b.x * 0.37);
       const bw = b.size * 0.72;
       const bh = b.size * breathe;
-      g.globalAlpha = 0.92;
+      g.globalAlpha = 0.82 * haze;
       g.setTransform(b.flip ? -k : k, 0, 0, k, ox + k * b.x, oy + k * b.y);
       g.drawImage(pic, -bw / 2, -bh, bw, bh);
       g.setTransform(k, 0, 0, k, ox, oy);
@@ -527,22 +533,32 @@ export class HeroField {
     const g = c.getContext('2d')!;
     g.setTransform(res, 0, 0, res, 0, 0);
     if (this.painting) {
-      const f = this.artFit();
+      // (HERO-FIELD 2: the field may be several screens wide: the painting is repeated along it, every other copy mirrored)
       g.imageSmoothingQuality = 'high';
-      g.drawImage(this.painting, f.x, f.y, f.w, f.h);
+      for (const f of paintingTiles(this.w, this.h, FIELD_ART.w, FIELD_ART.h, FIELD_ART.horizon, this.vw * 2)) {
+        if (f.x + f.w <= 0 || f.x >= this.w) continue;
+        if (f.flip) {
+          g.setTransform(-res, 0, 0, res, res * (f.x + f.w), 0);
+          g.drawImage(this.painting, 0, f.y, f.w, f.h);
+          g.setTransform(res, 0, 0, res, 0, 0);
+        } else g.drawImage(this.painting, f.x, f.y, f.w, f.h);
+      }
     } else paintPlain(g, this.w, this.h);
     this.plainKey = key;
   }
 
   /** Where the painting lies on the field (world px). */
   private artFit(): { x: number; y: number; w: number; h: number } {
-    return paintingFit(this.w, this.h, FIELD_ART.w, FIELD_ART.h, FIELD_ART.horizon);
+    // (the middle copy of the painting: its runes and stones are laid on that one)
+    const t = paintingTiles(this.w, this.h, FIELD_ART.w, FIELD_ART.h, FIELD_ART.horizon, this.vw * 2);
+    return t[t.length >> 1];
   }
 
   /** The plain's resolution: soft light and mist lose nothing drawn at a little over a pixel a CSS pixel and stretched, and the two
    *  canvases of the field's size cost a quarter of the memory they would at a phone's two. */
   private bgRes(): number {
-    return Math.min(this.res, 1.25);
+    // (HERO-FIELD 2: a field of many screens is laid a little softer, so its two canvases cost no more than `PLAIN_PX` each)
+    return Math.min(this.res, 1.25, Math.sqrt(PLAIN_PX / Math.max(1, this.w * this.h)));
   }
 
   /** Keep the plain's life laid: the whole field at once when it is new (or the size changed), else one stripe of `STRIPES` a frame in

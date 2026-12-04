@@ -1,13 +1,16 @@
 // HERO-FIELD (docs/notes/hero-field.md, hero-field-2.md): the Heroes tab as a spirit plain, every hero in the game on it (the owned
-// idling in a loose clump, the rest shaded blobs clumped behind them), panned with a finger and pinched to zoom. These are its rules, pure
+// idling in two or three rows along its front, the rest shaded blobs in a distant crowd behind them), panned with a finger and pinched to zoom. These are its rules, pure
 // for the tests (no DOM, no clock): where each hero stands and how wide the field is, the camera's limits, what a tap finds, which heroes
 // are on the screen, and the frame rate.
 
 import { mapFps, mapRes } from './keepMapRules';
 export { mapFps as fieldFps, mapRes as fieldRes };
 
-/** The most screens wide the field may be (HERO-FIELD 2: it is as wide as its clump of heroes needs, at least one screen). */
-export const FIELD_SCREENS = 2;
+/** HERO-FIELD 2, the owner's "the screen is meant to span, so keep it to 2 or 3 rows only": the owned stand in this many rows, three where
+ *  they fit the height with a figure at most `ROWS3_SHRINK` smaller than the largest, else two; the field grows as wide as the rows need. */
+export const ROWS_MIN = 2;
+export const ROWS_MAX = 3;
+export const ROWS3_SHRINK = 6;
 /** The zoom's limits: 1 is the field's whole height on the screen (and so no edge ever shows); in to a little over twice that. */
 export const ZOOM_MIN = 1;
 export const ZOOM_MAX = 2.4;
@@ -30,6 +33,15 @@ export const BACK_SCALE = 0.9;
 /** The room kept clear under the front row (world px) and round the clump at each side (a share of a screen). */
 export const FOOT = 22;
 export const SIDE_PAD = 0.1;
+/** HERO-FIELD 2, the owner's "the shadows need to always be behind them, like in the background": the room kept over the back row for the
+ *  distant crowd of blobs (a share of a figure), the gap between the crowd's feet and the back row's heads (world px), and the crowd's
+ *  sizes (a share of a figure: the nearest at most `CROWD_NEAR`, the farthest `CROWD_FAR` of that). */
+export const CROWD_ROOM = 0.9;
+export const CROWD_GAP = 4;
+export const CROWD_NEAR = 0.72;
+export const CROWD_FAR = 0.6;
+/** How far up the plain the crowd's farthest row stands behind its nearest (a share of a figure). */
+export const CROWD_DEPTH = 3.2;
 
 /** A hero's place on the field: its feet (world px), the height its figure is drawn at (world px), its row (0 the front) and how wide
  *  its slot is. */
@@ -41,13 +53,15 @@ export interface Spot {
   slot: number;
 }
 
-/** A locked hero's blob: its feet (world px), its height, its shape (one of `BLOB_SHAPES`) and whether it is mirrored. */
+/** A locked hero's blob: its feet (world px), its height, its shape (one of `BLOB_SHAPES`), whether it is mirrored, and how far back it
+ *  stands in the crowd (0 the nearest row, 1 the farthest: smaller and hazier). */
 export interface Blob {
   x: number;
   y: number;
   size: number;
   shape: number;
   flip: boolean;
+  far: number;
 }
 export const BLOB_SHAPES = 6;
 
@@ -74,52 +88,46 @@ export interface FieldLayout {
 }
 
 /**
- * HERO-FIELD 2, the owner's "stand everyone closer together and clumped up": the owned heroes in a loose clump at the front of the plain,
- * one shaded blob of a random size for each hero still locked in a clump behind them, and the field only as wide as the clump needs (one
- * screen at least, `FIELD_SCREENS` at most), so little empty plain shows. `vw` x `vh` is the screen (world px at zoom 1), `top` the room
- * over the heroes (the sky and the page's title), `seed` the save's own.
+ * HERO-FIELD 2: the owned heroes in two or three rows along the front of the plain (`ROWS_MIN` to `ROWS_MAX`, by how many fit the height),
+ * the field as wide as those rows need (a screen at least, no most: 70 owned take several screens, panned sideways), and one shaded blob
+ * for each hero still locked in a distant crowd behind them all, across the field's whole width. `vw` x `vh` is the screen (world px at
+ * zoom 1), `top` the room over the heroes (the sky and the page's title), `seed` the save's own.
  *
- * The owned stand in rows, the front row first, each row from its middle outwards, every other row half a slot over, a little out of line
- * (a seeded nudge). A row stands a figure and a plate's height behind the one in front, so no hero's plate lies over another hero, and the
- * slot is never narrower than a name. As many columns as it takes to fit the rows in the room; the figures shrink only if the clump would
- * otherwise be wider than the field may be.
+ * The owned fill the rows front first, as evenly as they go, each row from its middle outwards (the strongest in the front row's middle),
+ * every other row half a slot over, a little out of line (a seeded nudge). A row stands a figure and a name's height behind the one in
+ * front, so no name lies over a hero, and a slot is never narrower than a name.
+ *
+ * The crowd stands wholly behind the back row: every blob's feet (and its box) above the back row's heads, its nearest row the largest
+ * (smaller than a hero) and each row behind higher up the plain, smaller and hazier (`Blob.far`), so no blob ever overlaps or stands in
+ * front of a hero.
  */
 export function clumpField(nOwned: number, nLocked: number, vw: number, vh: number, top: number, seed: number): FieldLayout {
   const h = Math.round(vh);
   const rnd = seeded(seed ^ 0x5eed);
-  const maxW = vw * FIELD_SCREENS - 2 * SIDE_PAD * vw;
-  // (the room for the owned rows: all of it below the sky with nothing locked, else about three quarters, the blobs behind)
-  const room = (h - FOOT - top) * (nLocked ? 0.74 : 1);
+  const span = h - FOOT - top;
+  const gapOf = (fig: number) => fig + PLATE_ROOM + ROW_SLACK;
+  // (the height the rows and the crowd's room over them take)
+  const need = (rows: number, fig: number) => PLATE_ROOM + fig + (rows - 1) * gapOf(fig) + (nLocked ? fig * CROWD_ROOM + CROWD_GAP : 0);
+  let rows = ROWS_MAX;
   let fig = FIG_MAX;
-  let cols = 1;
-  let rows = 1;
-  let slot = SLOT_MIN;
-  for (; ; fig -= 2) {
-    slot = Math.max(SLOT_MIN, fig * 0.95);
-    const gap = fig + PLATE_ROOM + ROW_SLACK;
-    // (the rows that fit: the back row's heads still under the room's top)
-    const most = Math.max(1, Math.floor((room - PLATE_ROOM - fig) / gap) + 1);
-    // (a loose clump: about twice as wide as deep, but no wider than the screen while the rows still fit the room, so the clump is seen
-    //  whole as the page opens)
-    const fits = Math.max(1, Math.floor((vw * (1 - SIDE_PAD)) / slot - 0.5));
-    cols = Math.max(1, Math.min(nOwned, Math.max(Math.min(Math.ceil(Math.sqrt(nOwned * 2.2)), fits), Math.ceil(nOwned / most))));
-    rows = Math.max(1, Math.ceil(nOwned / cols));
-    if ((cols + (rows > 1 ? 0.5 : 0)) * slot <= maxW || fig <= FIG_MIN) break;
+  while (fig > FIG_MAX - ROWS3_SHRINK && need(ROWS_MAX, fig) > span) fig -= 2;
+  if (need(ROWS_MAX, fig) > span) {
+    rows = ROWS_MIN;
+    fig = FIG_MAX;
+    while (fig > FIG_MIN && need(ROWS_MIN, fig) > span) fig -= 2;
   }
-  const gap = fig + PLATE_ROOM + ROW_SLACK;
-  const clumpW = nOwned ? (Math.min(cols, nOwned) + (rows > 1 ? 0.5 : 0)) * slot : 0;
-  // (the blobs: sizes first, so their clump's width is known)
-  const sizes = Array.from({ length: nLocked }, () => fig * (0.45 + 0.55 * rnd()));
-  const avg = sizes.length ? sizes.reduce((a, b) => a + b, 0) / sizes.length : 0;
-  const bStep = avg * 0.7;
-  const bCols = nLocked ? Math.max(1, Math.min(nLocked, Math.ceil(Math.sqrt(nLocked * 3.2)), Math.floor(maxW / Math.max(1, bStep)))) : 0;
-  const blobW = bCols * bStep;
-  const w = Math.round(Math.min(vw * FIELD_SCREENS, Math.max(vw, Math.max(clumpW, blobW) + 2 * SIDE_PAD * vw)));
-  // (the owned, the front row first)
+  rows = Math.max(1, Math.min(rows, nOwned));
+  const gap = gapOf(fig);
+  const slot = Math.max(SLOT_MIN, fig * 0.95);
+  const cols = Math.max(1, Math.ceil(nOwned / rows));
+  const pad = SIDE_PAD * vw;
+  const clumpW = nOwned ? (cols + (rows > 1 ? 0.5 : 0)) * slot : 0;
+  const w = Math.round(Math.max(vw, clumpW + 2 * pad));
+  // (the owned, the front row first, the rows as even as they go)
   const owned: Spot[] = [];
   let left = nOwned;
   for (let r = 0; r < rows && left > 0; r++) {
-    const count = Math.min(cols, left);
+    const count = Math.ceil(left / (rows - r));
     left -= count;
     const scale = rows > 1 ? 1 - (1 - BACK_SCALE) * (r / (rows - 1)) : 1;
     const f = Math.round(fig * scale);
@@ -135,18 +143,34 @@ export function clumpField(nOwned: number, nLocked: number, vw: number, vh: numb
       owned.push({ x: Math.round(x + jx), y: Math.round(y + jy), fig: f, row: r, slot: Math.round(slot) });
     }
   }
-  // (the blobs, behind the owned: their nearest row a little behind the back row's heads, the rest further back, each nudged)
-  const backHead = owned.length ? Math.min(...owned.map((o) => o.y - o.fig)) + fig * 0.55 : h - FOOT - PLATE_ROOM;
-  const bRowGap = Math.max(10, Math.min(fig * 0.42, (backHead - top - avg * 0.6) / Math.max(1, Math.ceil(nLocked / Math.max(1, bCols)) - 1)));
+  // (the crowd: behind the back row's heads, across the whole width, its rows climbing the plain, smaller and hazier as they go)
+  const backTop = owned.length ? Math.min(...owned.map((o) => o.y - o.fig)) : h - FOOT - PLATE_ROOM;
+  const near = backTop - CROWD_GAP;
+  const step = fig * 0.42;
+  const perRow = Math.max(1, Math.floor((w - pad) / step));
+  const crowdRows = nLocked ? Math.ceil(nLocked / perRow) : 0;
+  // (the crowd's rows climb up to three figures back, but never into the sky; a crowd of one row stands at the near line)
+  const farFoot = Math.min(near, Math.max(top + fig * 0.5, near - fig * CROWD_DEPTH));
+  // (the rows run into each other, so the crowd reads as a crowd, not as ranks)
+  const rowGap = crowdRows > 1 ? (near - farFoot) / (crowdRows - 1) : 0;
   const blobs: Blob[] = [];
-  for (let i = 0; i < nLocked; i++) {
-    const r = Math.floor(i / bCols);
-    const c = i % bCols;
-    const inRow = Math.min(bCols, nLocked - r * bCols);
-    const x = w / 2 - ((inRow - 1) * bStep) / 2 + c * bStep + (r % 2 ? bStep / 2 : 0) + (rnd() - 0.5) * bStep * 0.5;
-    const y = backHead - r * bRowGap + (rnd() - 0.5) * bRowGap * 0.5;
-    blobs.push({ x: Math.round(x), y: Math.round(Math.max(top + sizes[i] * 0.6, y)), size: Math.round(sizes[i]), shape: Math.floor(rnd() * BLOB_SHAPES), flip: rnd() < 0.5 });
+  for (let k = 0; k < crowdRows; k++) {
+    const far = crowdRows > 1 ? k / (crowdRows - 1) : 0;
+    const inRow = Math.min(perRow, nLocked - k * perRow);
+    const rowY = near - (near - farFoot) * far;
+    const room = (w - pad) / inRow;
+    for (let c = 0; c < inRow; c++) {
+      let size = fig * CROWD_NEAR * (0.6 + 0.4 * rnd()) * (1 - (1 - CROWD_FAR) * far);
+      const x = Math.min(w - pad / 2, Math.max(pad / 2, pad / 2 + (c + 0.5 + (k % 2 ? 0.25 : -0.25)) * room + (rnd() - 0.5) * room * 0.6));
+      // (its feet, a little out of line, but never so low that its box reaches the back row's heads; and its head on the field)
+      let y = Math.min(rowY + (rnd() - 0.5) * Math.max(fig * 0.25, rowGap * 0.9), near - size * 0.06);
+      size = Math.min(size, y);
+      y = Math.min(y, near - size * 0.06);
+      blobs.push({ x: Math.round(x), y: Math.floor(y), size: Math.max(6, Math.floor(size)), shape: Math.floor(rnd() * BLOB_SHAPES), flip: rnd() < 0.5, far: Math.round(far * 100) / 100 });
+    }
   }
+  // (drawn back to front)
+  blobs.sort((a, b) => a.y - b.y || a.x - b.x);
   return { w, h, owned, blobs };
 }
 
@@ -164,8 +188,8 @@ export function clampCam(c: Cam, vw: number, vh: number, w: number, h: number): 
   return { x: fit(c.x, vw / 2 / s, w), y: fit(c.y, vh / 2 / s, h), s };
 }
 
-/** Where the page opens: the field's middle, at its widest. */
-export const homeCam = (vw: number, vh: number, w: number, h: number): Cam => clampCam({ x: w / 2, y: h / 2, s: ZOOM_MIN }, vw, vh, w, h);
+/** Where the page opens: on the strongest heroes (`x`, the front row's middle; the field's middle if not given), at its widest. */
+export const homeCam = (vw: number, vh: number, w: number, h: number, x = w / 2): Cam => clampCam({ x, y: h / 2, s: ZOOM_MIN }, vw, vh, w, h);
 
 /** A hero's box on the field (world px): its figure from its feet up, as wide as about two thirds of its height. */
 export function figureBox(sp: Spot): { x0: number; y0: number; x1: number; y1: number } {
@@ -261,3 +285,16 @@ export function paintingFit(w: number, h: number, pw: number, ph: number, horizo
   const y = Math.max(h - dh, Math.min(0, h * SKY_SHARE - horizon * dh));
   return { x: (w - dw) / 2, y, w: dw, h: dh };
 }
+
+/** HERO-FIELD 2: the painting laid along a field wider than it is (the rows span sideways): fitted as for a field `most` wide (two screens),
+ *  then repeated from the middle outwards, every other copy mirrored so the copies meet without a seam. Each copy's place (world px). */
+export function paintingTiles(w: number, h: number, pw: number, ph: number, horizon: number, most: number): { x: number; y: number; w: number; h: number; flip: boolean }[] {
+  const f = paintingFit(Math.min(w, most), h, pw, ph, horizon);
+  const x0 = w / 2 - f.w / 2;
+  const n = Math.max(0, Math.ceil((x0 + 0.5) / f.w));
+  const out: { x: number; y: number; w: number; h: number; flip: boolean }[] = [];
+  for (let i = -n; i <= n; i++) out.push({ x: x0 + i * f.w, y: f.y, w: f.w, h: f.h, flip: i % 2 !== 0 });
+  return out;
+}
+/** The most the plain's canvas may hold (px), so a field of many screens does not cost the phone more memory than two did. */
+export const PLAIN_PX = 2.6e6;

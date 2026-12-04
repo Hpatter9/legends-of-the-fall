@@ -3,7 +3,7 @@
 //   node tools/rankup-layout/check.mjs [before|after]
 // At 412x915 (the owner's phone), 393x852 and 360x780 (`SIZES=412x915` for one) it opens the Rank up card (and the Awakening card, which
 // is the same card) on heroes with a short and a long name, at level 1 and at a high level with four-digit stats, from rank 1 to 2, at
-// the top rank and at an awakening, and the tavern's Upgrades list with its "Upgrade all" confirm. For each card it fails if
+// the top rank and at an awakening. For each card it fails if
 //   - a stat's row is not one line: its cells (the name, the old value, the arrow, the new value, the gain) must share a middle line,
 //     stand left to right in that order, and none may wrap or be cut;
 //   - the columns do not line up down the card: every row's name starts at the same left edge, and every row's old value, new value and
@@ -97,30 +97,6 @@ for (const [w, h] of SIZES) {
     // (out again: the card, then the sheet)
     for (let i = 0; i < 4; i++) { await page.keyboard.press('Escape'); await wait(page, 350); }
   }
-  // ---- the tavern's Upgrades list and its "Upgrade all" confirm (several heroes ready)
-  await page.evaluate(() => {
-    const m = window.__game.meta;
-    for (const k of ['samurai', 'archer', 'karasu', 'werewolf']) { m.shards[k] = 6; (m.ranked ??= {})[k] = 1; }
-    window.__game.home.refresh?.();
-  });
-  await page.evaluate(() => document.querySelectorAll('.hmTab')[1].click());
-  await wait(page, 900);
-  await page.evaluate(() => { document.getElementById('ptTab1')?.click(); });
-  await wait(page, 500);
-  const opened = await page.evaluate(() => { const b = [...document.querySelectorAll('.hm-heroes button')].find((x) => x.offsetParent && /Upgrades/.test(x.textContent)); b?.click(); return !!b; });
-  await wait(page, 900);
-  if (opened && (await page.evaluate(() => !!document.querySelector('.ulBack')))) {
-    await page.screenshot({ path: `${dir}/${prefix}-upgrades-list-${w}.png` });
-    const list = await page.evaluate(() => {
-      const c = document.querySelector('.ulCard').getBoundingClientRect();
-      const rows = [...document.querySelectorAll('.ulRow')].map((r) => { const t = r.querySelector('.ulText').getBoundingClientRect(), g = r.querySelector('.ulGo').getBoundingClientRect(), p = r.querySelector('.ulPic').getBoundingClientRect(); return { ok: p.right <= t.left + 1 && t.right <= g.left + 1 && g.right <= c.right + 1, gr: Math.round(g.right), tl: Math.round(t.left) }; });
-      return { rows, in: c.left >= 0 && c.right <= innerWidth + 0.5 && c.bottom <= innerHeight + 0.5 };
-    });
-    check(list.in && list.rows.every((r) => r.ok) && new Set(list.rows.map((r) => r.gr)).size <= 1 && new Set(list.rows.map((r) => r.tl)).size <= 1, 'the Upgrades list: each hero is one row (picture, words, button), the columns in line', JSON.stringify(list.rows.slice(0, 3)));
-    await page.evaluate(() => document.querySelector('.ulAll')?.click());
-    await wait(page, 600);
-    await page.screenshot({ path: `${dir}/${prefix}-upgrade-all-ask-${w}.png` });
-  } else console.log('note: the Upgrades list did not open on this save');
   // ---- the after-battle recap's level-up lines (`jrpgRecapView.ts`): the same rows, checked on the page's own stylesheet with the
   // markup the recap builds (a hero's box that has levelled: LV, the stats, two scores with their notes, what it learnt)
   await page.evaluate(() => {

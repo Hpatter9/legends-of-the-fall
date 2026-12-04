@@ -17,9 +17,8 @@ await page.addInitScript((owned) => {
 await page.goto(`http://localhost:${srv.address().port}/`);
 await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
 await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); window.__game.home.show('heroes'); });
-await page.getByRole('button', { name: 'All heroes' }).click();
-await page.locator('.hcard').first().waitFor();
-await page.locator('.hcard', { hasText: 'Natsu' }).first().click();
+// (Natsu is the archer: her sheet opened straight)
+await page.evaluate(() => window.__game.home.openSheet('archer'));
 await page.locator('.heroDetail .heroAnimeArt').first().evaluate((i) => i.decode().catch(() => 0));
 await page.waitForTimeout(600);
 await page.screenshot({ path: `${out}/natsu-card.png` });

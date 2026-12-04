@@ -222,16 +222,13 @@ if (want('trial')) {
   await ctx.close();
 }
 
-// 7. A hero's page, from the roster
+// 7. A hero's page
 if (want('hero')) {
   const { ctx, page } = await open();
   await page.evaluate(() => window.__game.home.show('heroes'));
   await page.waitForTimeout(1500);
   await clear(page);
-  await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /All heroes/.test(b.textContent ?? '') && b.offsetParent)?.click());
-  await page.waitForTimeout(1200);
-  await clear(page);
-  await page.evaluate(() => document.querySelector('.hcard')?.click());
+  await page.evaluate(() => { const g = window.__game; g.home.openSheet(g.meta.unlocked[0]); });
   await page.waitForTimeout(1500);
   await clear(page);
   await shot(page, 'hero');

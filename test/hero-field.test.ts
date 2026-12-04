@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  BACK_SCALE, FIELD_SCREENS, FIG_MIN, ZOOM_MAX, ZOOM_MIN, blobBox, chevronAt, clampCam, clumpField, fieldOrder, paintingFit, SKY_SHARE, figureBox, homeCam, idleFrame,
+  BACK_SCALE, FIG_MIN, ROWS_MAX, ROWS_MIN, ZOOM_MAX, ZOOM_MIN, blobBox, chevronAt, clampCam, clumpField, fieldOrder, paintingFit, paintingTiles, SKY_SHARE, figureBox, homeCam, idleFrame,
   onScreen, plateWidth, seeded, tapBlob, tapChevron, tapHero, TAP_MIN_PX, type FieldLayout,
 } from '../src/heroFieldRules';
 import { ALL_HEROES } from '../src/sim/units';
@@ -21,7 +21,7 @@ const TOP = (h: number) => Math.max(h * 0.2, 74);
 const ALL = ALL_HEROES.length;
 /** The field laid for a save owning `n` heroes, at a phone. */
 const lay = (n: number, [vw, vh]: [number, number], seed = 7): FieldLayout => clumpField(n, ALL - n, vw, vh, TOP(vh), seed);
-const OWNED = [1, 6, 18, 40, ALL];
+const OWNED = [1, 6, 18, 40, 60, ALL];
 /** An owned hero's name and level on the screen at zoom 1 (world px), and its body. */
 const plateOf = (sp: FieldLayout['owned'][number]) => {
   const w = plateWidth(sp.slot, 1);
@@ -30,7 +30,7 @@ const plateOf = (sp: FieldLayout['owned'][number]) => {
 const bodyOf = (sp: FieldLayout['owned'][number]) => ({ x0: sp.x - sp.fig * 0.3, x1: sp.x + sp.fig * 0.3, y0: sp.y - sp.fig, y1: sp.y });
 const hit = (a: { x0: number; x1: number; y0: number; y1: number }, b: { x0: number; x1: number; y0: number; y1: number }) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
-test('HERO-FIELD 2: every hero is on the field, the owned in a clump and one blob for each locked hero, at the three phones', () => {
+test('HERO-FIELD 2: every hero is on the field, the owned in two or three rows and one blob for each locked hero, at the three phones', () => {
   for (const ph of PHONES)
     for (const n of OWNED) {
       const f = lay(n, ph);
@@ -38,8 +38,11 @@ test('HERO-FIELD 2: every hero is on the field, the owned in a clump and one blo
       assert.equal(f.owned.length, n);
       assert.equal(f.blobs.length, ALL - n, `one blob for each locked hero (${n} owned)`);
       assert.equal(f.h, vh);
-      // (only as wide as the clump needs: a screen at least, two at most)
-      assert.ok(f.w >= vw && f.w <= vw * FIELD_SCREENS, `width at ${vw}, ${n} owned: ${f.w}`);
+      // (the owner's "keep it to 2 or 3 rows only": the field spans sideways as wide as those rows need, a screen at least)
+      const rows = new Set(f.owned.map((sp) => sp.row)).size;
+      assert.ok(rows <= ROWS_MAX && (rows >= ROWS_MIN || n < ROWS_MIN), `${rows} rows at ${vw} with ${n} owned`);
+      const across = Math.max(...f.owned.map((sp) => figureBox(sp).x1)) - Math.min(...f.owned.map((sp) => figureBox(sp).x0));
+      assert.ok(f.w >= vw && f.w <= Math.max(vw, across + f.owned[0].slot * 2 + vw * 0.2 + 1), `width at ${vw}, ${n} owned: ${f.w}`);
       for (const sp of f.owned) {
         const b = figureBox(sp);
         assert.ok(b.x0 >= 0 && b.x1 <= f.w, `inside the width at ${vw}`);
@@ -78,22 +81,62 @@ test('every owned hero is tappable: a tap at its middle finds it, at the three p
     }
 });
 
-test('the clump is close: the first in the front row\'s middle, a handful of heroes seen whole as the page opens, the blobs behind', () => {
+test('the rows span: the strongest in the front row\'s middle and on the opening view, the field wider as more are owned', () => {
   for (const ph of PHONES) {
-    const [vw] = ph;
+    const [vw, vh] = ph;
     const f = lay(18, ph);
     const front = f.owned.filter((s) => s.row === 0);
     assert.ok(Math.abs(f.owned[0].x - f.w / 2) <= f.owned[0].slot * 0.6, 'the first in the middle of the front row');
-    assert.ok(f.owned.every((s) => s.row >= 0) && front.length > 0);
-    // (eighteen fit one screen across: the opening view shows them all)
-    assert.ok(f.owned.every((s) => Math.abs(s.x - f.w / 2) + s.fig * 0.3 <= vw / 2), `the clump within a screen at ${vw}`);
-    // (the blobs stand behind: their feet above the front row's)
-    const frontY = Math.min(...front.map((s) => s.y));
-    assert.ok(f.blobs.every((b) => b.y < frontY), `blobs behind at ${vw}`);
+    assert.ok(front.length >= f.owned.length / ROWS_MAX, 'the front row as full as any');
+    // (the page opens on the strongest: the first five whole on the opening view)
+    const cam = homeCam(vw, vh, f.w, f.h, f.owned[0].x);
+    for (const sp of f.owned.slice(0, 5)) {
+      const b = figureBox(sp);
+      assert.ok((b.x0 - cam.x) * cam.s + vw / 2 >= 0 && (b.x1 - cam.x) * cam.s + vw / 2 <= vw, `${sp.x} on the opening view at ${vw}`);
+    }
+    // (more owned, a wider field, never taller rows)
+    const big = lay(60, ph);
+    assert.ok(big.w > f.w && big.w > vw * 2, `60 owned span several screens at ${vw}: ${big.w}`);
     // (the back rows a little smaller)
     const back = f.owned.reduce((a, b) => (b.row > a.row ? b : a));
     assert.ok(back.fig <= f.owned[0].fig);
   }
+});
+
+test('HERO-FIELD 2: the blobs always stand behind every hero, a distant crowd across the whole width, smaller and hazier further back', () => {
+  for (const ph of PHONES)
+    for (const n of [...OWNED, 2, 3, 69])
+      for (const seed of [1, 7, 4242]) {
+        const f = lay(n, ph, seed);
+        if (!f.owned.length || !f.blobs.length) continue;
+        // (every blob's foot line above the back row's top)
+        const backTop = Math.min(...f.owned.map((sp) => figureBox(sp).y0));
+        for (const bl of f.blobs) assert.ok(blobBox(bl).y1 < backTop, `blob's feet ${blobBox(bl).y1} above the back row's top ${backTop} at ${ph[0]}, ${n} owned`);
+        // (no blob's box overlaps a hero's box, whatever its size)
+        for (const bl of f.blobs)
+          for (const sp of f.owned) assert.ok(!hit(blobBox(bl), figureBox(sp)), `a blob over a hero at ${ph[0]}, ${n} owned`);
+        // (and each is smaller than a hero, and on the field)
+        for (const bl of f.blobs) {
+          assert.ok(bl.size < f.owned[0].fig, 'smaller than a hero');
+          assert.ok(blobBox(bl).y0 >= 0, 'its head on the field');
+        }
+        // (the crowd spans the field: its ends within a fifth of a screen of the field's ends)
+        if (f.blobs.length >= 10) {
+          const xs = f.blobs.map((b) => b.x);
+          const room = Math.max(ph[0] * 0.2, f.w / f.blobs.length);
+          assert.ok(Math.min(...xs) < room && Math.max(...xs) > f.w - room, `the crowd spans the width at ${ph[0]}, ${n} owned`);
+        }
+        // (the farther back, the higher up the plain and the smaller)
+        const nearRow = f.blobs.filter((b) => b.far === 0);
+        const farRow = f.blobs.filter((b) => b.far === 1);
+        if (farRow.length && nearRow.length) {
+          const mean = (a: typeof f.blobs, k: 'y' | 'size') => a.reduce((t, b) => t + b[k], 0) / a.length;
+          assert.ok(mean(farRow, 'y') < mean(nearRow, 'y'), 'the far rows higher');
+          assert.ok(mean(farRow, 'size') < mean(nearRow, 'size'), 'the far rows smaller');
+        }
+        // (drawn back to front)
+        assert.deepEqual(f.blobs.map((b) => b.y), [...f.blobs.map((b) => b.y)].sort((a, b) => a - b));
+      }
 });
 
 test('the blobs are of random sizes, the same each visit for a save, different for another', () => {
@@ -132,6 +175,23 @@ test('the painted plain covers the whole field at the three phones, its horizon 
   assert.ok(f.y <= 1e-6 && f.y + f.h >= 900 - 1e-6 && f.x <= 1e-6 && f.x + f.w >= 300 - 1e-6);
 });
 
+test('HERO-FIELD 2: on a field of many screens the painting is repeated, mirrored copy by copy, never stretched past two screens', () => {
+  for (const [vw, vh] of PHONES)
+    for (const n of OWNED) {
+      const { w, h } = lay(n, [vw, vh]);
+      const tiles = paintingTiles(w, h, FIELD_ART.w, FIELD_ART.h, FIELD_ART.horizon, vw * 2);
+      const one = paintingFit(Math.min(w, vw * 2), h, FIELD_ART.w, FIELD_ART.h, FIELD_ART.horizon);
+      // (every copy the size of the painting fitted to two screens at most, side by side, every other mirrored)
+      tiles.forEach((t, i) => {
+        assert.equal(t.w, one.w);
+        assert.equal(t.y, one.y);
+        if (i) assert.ok(Math.abs(t.x - (tiles[i - 1].x + tiles[i - 1].w)) < 1e-6 && t.flip !== tiles[i - 1].flip, 'side by side, mirrored in turn');
+      });
+      assert.ok(tiles[0].x <= 1e-6 && tiles[tiles.length - 1].x + one.w >= w - 1e-6, `covers ${w} at ${vw}`);
+      assert.equal(tiles[tiles.length >> 1].flip, false, 'the middle copy as painted');
+    }
+});
+
 test('the owned heroes stand first, the strongest first; the rest in the game\'s order', () => {
   const owned = new Set(['wizard', 'knight', 'archer']);
   const power: Record<string, number> = { wizard: 5, knight: 9, archer: 1 };
@@ -140,12 +200,12 @@ test('the owned heroes stand first, the strongest first; the rest in the game\'s
   assert.equal(order.length, ALL_HEROES.length);
 });
 
-test('the camera never shows past the field\'s edge, at any zoom or place asked; it opens centred', () => {
+test('the camera never shows past the field\'s edge, at any zoom or place asked; it opens where it is asked, clamped', () => {
   for (const ph of PHONES)
     for (const n of [6, 18, ALL]) {
       const [vw, vh] = ph;
       const { w, h } = lay(n, ph);
-      assert.deepEqual(homeCam(vw, vh, w, h), { x: w / 2, y: h / 2, s: ZOOM_MIN });
+      assert.deepEqual(homeCam(vw, vh, w, h), clampCam({ x: w / 2, y: h / 2, s: ZOOM_MIN }, vw, vh, w, h));
       for (const s of [0.2, 1, 1.3, 2.4, 9, NaN])
         for (const x of [-500, 0, w / 3, w, 5000, NaN])
           for (const y of [-300, 0, h / 2, h, 3000]) {
@@ -181,9 +241,10 @@ test('only the heroes on the screen are drawn and move', () => {
   const home = homeCam(vw, vh, f.w, f.h);
   const seen = f.owned.filter((s) => onScreen(s, home, vw, vh));
   assert.ok(seen.length > 0, 'some seen');
-  const left = clampCam({ x: 0, y: 0, s: 1 }, vw, vh, f.w, f.h);
-  const right = clampCam({ x: f.w, y: 0, s: 1 }, vw, vh, f.w, f.h);
-  assert.ok(f.owned.every((s) => onScreen(s, left, vw, vh) || onScreen(s, right, vw, vh) || onScreen(s, home, vw, vh)));
+  // (a field of several screens: on any one view only some are drawn, and a pan from end to end shows every one)
+  assert.ok(seen.length < f.owned.length, 'not all at once');
+  const pan = Array.from({ length: Math.ceil(f.w / vw) + 1 }, (_, i) => clampCam({ x: (i * f.w) / Math.ceil(f.w / vw), y: 0, s: 1 }, vw, vh, f.w, f.h));
+  assert.ok(f.owned.every((s) => pan.some((c) => onScreen(s, c, vw, vh))));
   const zoomed = clampCam({ x: f.w / 2, y: f.h, s: 2.4 }, vw, vh, f.w, f.h);
   assert.ok(f.owned.filter((s) => onScreen(s, zoomed, vw, vh)).length < f.owned.length);
 });

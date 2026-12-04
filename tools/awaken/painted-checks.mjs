@@ -63,9 +63,7 @@ try {
     await page.addStyleTag({content:'#tip,#tipBox,.tip,.duchess,#quip{display:none!important}'});
     await page.evaluate(()=>{document.getElementById('tipSkip')?.click();window.__game.home.show('battle');});
     await page.waitForTimeout(1500);await page.screenshot({path:`${root}/camp-${tag}.png`});
-    await page.evaluate(()=>window.__game.home.openRoster());await page.waitForTimeout(600);
-    await page.screenshot({path:`${root}/roster-${tag}.png`});
-    await page.locator('.hcard[data-kind="wizard"]').click();await page.waitForTimeout(600);
+    await page.evaluate(()=>window.__game.home.openSheet('wizard'));await page.waitForTimeout(600);
     await page.screenshot({path:`${root}/dossier-${tag}.png`});
     // Place an actual hero on an unobstructed tile, using the live Pixi UnitView.
     await page.evaluate(()=>{window.__game.home.closeSheet?.();window.__game.newBattle();document.getElementById('home').hidden=true;});

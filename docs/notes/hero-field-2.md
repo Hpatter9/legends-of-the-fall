@@ -1,4 +1,4 @@
-# HERO-FIELD 2: the button row gone, the locked heroes as blobs, everyone clumped
+# HERO-FIELD 2: the button row gone, the locked heroes as blobs, two or three rows that span
 
 The owner liked the Hero Field ([hero-field.md](hero-field.md)) and asked for four changes, given by the director:
 
@@ -100,7 +100,9 @@ Given by the director after the first part was seen. Gwen's card with nothing to
   - tracery between a red and a blue banner, and braziers either side of the door;
   - four bronze heroes on plinths along a flagged forecourt.
 
-  Until its picture loads, a plain stand-in is drawn in its place.
+  Until its picture loads, a plain stand-in is drawn in its place. After CASTLE-DETAIL (0.695) landed it was rendered again in that kit,
+  as the rest of the castle was: its roof rows and moss, the broad stone, the Kuwahara finish. Its towers took the new towers' string
+  course and arrow slits.
 - **Packing.** `pack.py --only heroes-hall` packs just that piece and merges it into `src/keepMapArtData.ts`, keeping the rest of the
   manifest as it was. Every other raw render did not need to be to hand.
 - **A tap on it opens the Hall's page**, a standard sheet whose "‹ Back" returns to the map:
@@ -108,24 +110,64 @@ Given by the director after the first part was seen. Gwen's card with nothing to
   - the map's `hall` hook, the Castle's `onHall` and `Home.openHall` open it (`openHall` in `src/hallView.ts`).
 - **The tutorial** for the Hall (id `hall`) is now told on the Castle tab (a new tutorial page, `castle`), and says where the Hall stands.
   It waits for the castle to be open as well as for the Hall to lend something.
-- **For the director: the Hall is reached only once the Castle is open (six army stars).** Before that the Castle tab shows its shut
-  page, so the Hall's page cannot be seen, though its bonuses count from the first hero ranked. Its door used to be in the roster, which
-  was open from the start. Should the shut Castle page have a way to the Hall?
+- **Before the Castle opens** (six army stars) the Hall's page cannot be reached; its bonuses count from the first hero ranked all the
+  same. The director's call: it stays so, as six stars come early.
+
+### Two or three rows; the blobs a distant crowd behind them
+
+The owner, on the clump: "The screen is meant to span, so keep it to 2 or 3 rows only", and "The shadows need to always be behind them,
+like in the background." `clumpField` in `src/heroFieldRules.ts` was rewritten for both. The clump described under "What changed"
+above is gone.
+
+- **Two or three rows.**
+  - **How many.** Three rows where they fit the height with a figure at most `ROWS3_SHRINK` (6 px) under the largest, else two, the
+    figure shrinking only as far as two rows need. All three phones take three rows (393x852, 360x780, 412x915).
+  - **How they fill.** The rows fill front first, as evenly as they go. Each row is laid from its middle outwards, so the strongest stand
+    in the front row's middle. Every other row is half a slot over, and the seeded nudge still breaks the lines.
+- **The field spans.**
+  - **Its width** is what the rows need, a screen at least, with no most: 18 owned is about a screen and a fifth at 393, and 60 owned
+    about three and a quarter screens.
+  - **It opens on the strongest heroes**, the front row's middle (`homeCam`'s new `x`), and pans and pinches as before.
+- **The plain repeats.** A field wider than two screens no longer stretches the painting:
+  - it is fitted as for two screens and repeated from the middle outwards, every other copy mirrored so they meet without a seam
+    (`paintingTiles`);
+  - its runes and stones are laid on the middle copy;
+  - the plain's canvas is laid a little softer on a very wide field, so each of its two canvases holds at most `PLAIN_PX` (2.6 million
+    pixels), no more than two screens cost before.
+- **The blobs, a distant crowd.**
+  - **Always behind.** Every blob stands wholly behind the back row: its feet, and its whole box, above the back row's heads with a
+    gap (`CROWD_GAP`).
+  - **The near rows.** The crowd keeps `CROWD_ROOM` of a figure clear over the rows. Its nearest row is smaller than a hero (at most
+    `CROWD_NEAR`, 0.72, of a figure).
+  - **The far rows.** Each row behind stands higher up the plain, up to `CROWD_DEPTH` (3.2) figures back, never into the sky. Each is
+    smaller (down to `CROWD_FAR`, 0.6, of the near size) and fainter (`Blob.far`: the farthest drawn at a little over half the
+    strength).
+  - **Across the field.** The crowd spans the field's whole width, its rows running into each other so it reads as a crowd, not as
+    ranks.
+  - **Drawn back to front.** No blob overlaps or stands in front of a hero, at any count, size or seed.
 
 ### What still mentions the removed pages
 
 - **Notes.** The notes of earlier work (`heroes-filter.md`, `tavern-rankup.md`, `talent-auto.md`, `roster-power.md`,
   `secret-heroes.md`, `tavern-fit.md`, `hero-rise.md`) describe the roster and the quick list as they were. They are history, left
   as written.
-- **One-off tools.** These earlier features' shot tools still have a step that opens the roster, the quick list or the Hall's old door;
-  they would fail at that step if run again:
-  - `anime-heroes/checks`, `art-sweep/shots` and `wire-shots`, `art-wire-small/shots`;
-  - `awaken/aura-places`, `mats-mock`, `mats-shots` and `painted-checks`;
-  - `character-card-checks`, `heritage/shots`, `hero-detail-checks`, `hero-rise/shots`, `heroes-20/art-check`;
-  - `heroes-join/shots`, `heroes-join-2/shots`, `heroes-still/shots` and `probe`;
-  - `keep-kingdom-checks`, `keep-kingdom-release-checks`, `menu-glitch/scan`, `rankup-layout/check`, `release-audit/profile`;
-  - `secret-heroes/shots`, `tavern-rankup/shots`, `ui-consistency/shots`, `ui/level100-shots`, `ux-fixes/flicker-probe`.
+- **The tools** (the director's call: delete a tool whose job was a feature now gone; trim only the dead steps from one that still checks
+  something that exists):
+  - **Deleted:** `tools/character-card-checks.mjs` (the roster's cards only) and `tools/tavern-rankup/` (the tavern's chevrons, the
+    quick list, "Upgrade all" and the roster's cards).
+  - **Trimmed:** 34 more lost their roster, quick-list or Hall-door steps. A step that went through the roster to a hero's sheet now
+    opens the sheet itself (`openSheet(kind)`), and one that reached the Hall opens it (`openHall()`):
+    - `heroes-still`, `skills`, `ui/level100-shots`, `keep-kingdom-checks` and its release checks, `heritage`, `hero-rise`;
+    - `codex-topbar`, `natsu-fix`, `rankup-layout`, `art-sweep`, `art-final`, `ui-consistency`, `heroes-20`, `hero-detail-checks`;
+    - `release-audit`, `awaken`, `shop`, `store-ready`, `heroes-join` and `heroes-join-2`, `menu-glitch`, `talent-auto`;
+    - `art-wire-small`, `anime-heroes`, `ux-fixes`, `secret-heroes`, `guest-hero`.
+  - **The old call.** The tools that still called `openSheet` the old way (with the roster's flag before the tab) were brought up to
+    date.
+  - **Left as they are.** A few older tools still reach the tavern page, which went in HERO-FIELD's first part, or its cards:
+    - `tavern`, `tavern-life`, `quests`, `quest-battles`, `king-first/shots7`;
+    - `bench-titles`, `ui/shots2`, `ui/chest-extras-shots`, `ascended/checks`.
 
+    They are outside this change and were not run.
   `tools/hall/shots.mjs` and `tools/store-ready/shots.mjs` now open the Hall from the castle.
 
 ## Cheap on a phone
@@ -196,3 +238,30 @@ Memory: JS heap 36.2 MB, the page's pictures 6.0 MB, the field's canvases 8.6 MB
   - `castle-hall-<w>` (the Castle as an old save first sees it) and `hall-page-<w>` (the Hall's page, opened by a tap on it), at 393,
     360 and 412;
   - `castle-<fresh|mid|max>-<day|dusk>`: a new castle, a middle one and a full one at 393, by day and at dusk.
+
+### Two or three rows, the crowd behind, and main merged (0.696)
+
+- **Merged main.** The merge brought CASTLE-DETAIL and the quest board; the Hall was rendered again in the new kit, and `npm install`
+  was run for main's new font.
+- **The full `npm test`:** 3736 tests, 3736 pass.
+- **`test/hero-field.test.ts`:** at the three phones, with 1, 2, 3, 6, 18, 40, 60, 69 and all 70 owned, and three seeds:
+  - the rows are two or three, and the field is as wide as they need;
+  - every blob's feet (its box's foot) are above the back row's top, and no blob's box overlaps a hero's box;
+  - each blob is smaller than a hero and on the field;
+  - the crowd spans the width, its far rows higher and smaller;
+  - the strongest five are on the opening view, and 60 owned span over two screens;
+  - the painting's copies are side by side, mirrored in turn, covering the field;
+  - a pan from end to end shows every hero.
+- **`node tools/hero-field/shots.mjs`:** 59 of 59 checks pass.
+  - **New checks:** at each phone, two or three rows with every blob behind every hero, with 18 owned and with 60. With 60 the field
+    is several screens wide and pans to its far end.
+  - **Brought up to date** for the quest board (0.696): a note and the bundle open the board, and the save's unread paper is the "new"
+    note.
+- **`node tools/hero-field/hall.mjs`:** 12 of 12 again. `node tools/keep-map/shots.mjs` was run again.
+- **Shots in `docs/samples/hero-field-2/`:**
+  - `field-rest-<w>` and `field-panned-<w>` (18 owned: the opening view, and panned to the far end);
+  - `field60-rest-<w>` and `field60-far-<w>` (60 owned);
+  - `blob-card-<w>`, at 393, 360 and 412;
+  - the castle shots above, taken again in the new kit.
+- **Clip:** `docs/samples/hero-field-2/pan-zoom-60.webm` on the `claude/hero-field-2-clips` branch. It shows 60 owned at 393: a pan to
+  the far end and back, a pinch in, a pan, a pinch out (`node tools/hero-field/clip.mjs <out> --owned 60`).
