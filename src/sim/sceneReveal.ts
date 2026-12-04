@@ -100,14 +100,15 @@ export function revealCard(r: Reveal, m: Meta): EndCard | null {
     case 'building': {
       if (r.site === 'chapel') {
         if (!chapelBuilt(m)) return null;
+        // (CHAPEL-CARD: the King page is open from the start; the Chapel's rooms watch over the fallen)
         return {
           key: 'building:chapel',
-          label: 'Unlocked',
-          name: 'The Spellbook',
-          line: "The Chapel is raised: study the king's spells and choose which ones go to war.",
-          where: 'The Spells tab.',
+          label: 'Built',
+          name: 'The Chapel',
+          line: 'The Chapel is raised: as it grows, its rooms keep watch over your fallen, Vigil and then Last Rites.',
+          where: 'The Castle.',
           art: { kind: 'building', site: 'chapel' },
-          go: { to: { to: 'spells' }, label: 'To the spells' },
+          go: { to: { to: 'castle' }, label: 'To the castle' },
         };
       }
       const id = r.site as BuildingId;
