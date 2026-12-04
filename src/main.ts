@@ -286,7 +286,7 @@ import { formationOf, formationSpots, setFormations, shapeFits, type Formation }
 import { pickedFormation, pickedTactic, pickFormation, pickTactic } from './sim/tacticPick';
 import { RuneFloat } from './runeFloat';
 import { RuneOrbit, loadRuneArt, type Wearer } from './render/runeOrbit';
-import { autoMergeCount, bandShown, droppedRunes } from './runeFloatRules';
+import { autoMergeCount, bandShown, dropsShown } from './runeFloatRules';
 import { autoRunes, mergesReady } from './sim/runes';
 import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
@@ -5217,7 +5217,8 @@ class Game {
   private popRunes(before: ReadonlySet<number>): void {
     const runes = this.run.runes;
     if (!runes || this.auto) return;
-    const got = droppedRunes(before, runes.bag);
+    // (RUNE-FLOOR: each rune the wave dropped, one a full bag broke too)
+    const got = dropsShown(this.run.dropped, before, runes.bag);
     if (!got.length) return;
     const at = this.lastFoeAt ?? { x: innerWidth / 2, y: innerHeight * 0.4 };
     // (RUNE-FLOAT 2: anchored in the world: where the foe's tile is on the screen now, until that board is taken down)
@@ -5231,7 +5232,7 @@ class Game {
           return { x: box.left + g.x * k, y: box.top + g.y * k };
         }
       : undefined;
-    got.forEach((r, i) => this.runeFloat.pop(r, at.x, at.y, i, got.length, anchor));
+    got.forEach((d, i) => this.runeFloat.pop(d.rune, at.x, at.y, i, got.length, anchor, d.breaks));
   }
 
   /** RUNE-FLOAT: each frame, the orbits laid round the heroes who wear runes (still for reduced motion). */
