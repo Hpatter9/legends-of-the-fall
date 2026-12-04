@@ -224,7 +224,7 @@ for (const [w, h] of SIZES) {
 await browser.close();
 srv.close();
 // (the contact sheet of the 393 shots, as JPEG; the shots kept as JPEG beside it)
-if (SIZES.some(([w]) => w === 393)) execFileSync('python3', ['tools/first-steps/contact.py', OUT], { stdio: 'inherit' });
+if (SIZES.some(([w]) => w === 393) && !STOP_AFTER) execFileSync('python3', ['tools/first-steps/contact.py', OUT], { stdio: 'inherit' });
 if (fails.length) {
   console.log(fails.join('\n'));
   process.exit(1);
