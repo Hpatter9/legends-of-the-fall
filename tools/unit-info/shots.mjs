@@ -4,8 +4,9 @@
 // a press that moves lets go as a drag and opens nothing.
 import { createRequire } from 'node:module';
 import { serve, HEROES } from '../battle-ui/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
-const launch = () => chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const launch = () => chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const PORT = 8761;
 const s = serve('out/web', PORT);
 const br = await launch();

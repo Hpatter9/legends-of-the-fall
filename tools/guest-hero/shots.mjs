@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import * as esbuild from 'esbuild';
 import { rmSync } from 'node:fs';
 import { serve } from '../battle-ui/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 
 const port = Number(process.argv[2] ?? 9003);
@@ -16,7 +17,7 @@ await esbuild.build({ entryPoints: ['tools/guest-hero/card.ts'], outfile: `${out
 const RUN = execFileSync(process.execPath, [`${out}/card.cjs`], { encoding: 'utf8' });
 rmSync(out, { recursive: true, force: true });
 const server = serve('out/web', port);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const HEROES = ['knight', 'samurai', 'kunoichi', 'archer', 'wizard', 'peasant', 'cleric', 'buccaneer'];
 const errors = [];
 let bad = 0;

@@ -3,12 +3,13 @@
 // Usage: node tools/duchess/shots.mjs [w h]
 import { serve, boot } from '../battle-ui/lib.mjs';
 import { createRequire } from 'node:module';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const [w, h] = [Number(process.argv[2] ?? 393), Number(process.argv[3] ?? 852)];
 const PORT = 8171;
 const tag = `-${w}`;
 const s = serve('out/web', PORT);
-const br = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const br = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const { page, errors } = await boot(br, w, h, PORT);
 const go = async (q) => {
   await page.goto(`http://localhost:${PORT}/?${q}`);

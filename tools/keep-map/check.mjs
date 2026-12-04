@@ -8,6 +8,7 @@ import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
+import { chromiumPath } from '../lib/browser.mjs';
 
 const out = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : 'docs/samples/keep-map-2';
 mkdirSync(out, { recursive: true });
@@ -31,7 +32,7 @@ const oldSave = {
 };
 const freshSave = { ...oldSave, castle: { treasury: 0, barracks: 0, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: false, works: undefined, unlocked: party };
 
-const browser = await chromium.launch({ args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--no-sandbox'] });
 const results = [];
 try {
   for (const [width, height] of [[393, 852], [360, 780], [412, 915]]) {

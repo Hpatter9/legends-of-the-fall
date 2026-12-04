@@ -5,14 +5,14 @@
 // Run after `npm run web`:  node tools/quest-board/shots.mjs [--clip] [--reduced]
 import { mkdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { serve, openGame, playwright } from '../hero-field/lib.mjs';
+import { serve, openGame, playwright, chromiumPath } from '../hero-field/lib.mjs';
 
 const OUT = 'docs/samples/quest-board';
 mkdirSync(OUT, { recursive: true });
 const clip = process.argv.includes('--clip');
 const reduced = process.argv.includes('--reduced');
 const server = serve();
-const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await playwright.chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const sizes = clip ? [[393, 852]] : [[393, 852], [360, 780], [412, 915]];
 const problems = [];
 for (const [width, height] of sizes) {

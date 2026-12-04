@@ -8,6 +8,8 @@ const require = createRequire(import.meta.url);
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = createRequire('/usr/lib/node_modules/')('playwright'); }
 export { playwright };
+/** The tools' browser (TOOLS-BROWSER, `tools/lib/browser.mjs`): Playwright's own where it is installed, else CHROMIUM_PATH or a known path. */
+export { chromiumPath } from '../lib/browser.mjs';
 
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', woff2: 'font/woff2', json: 'application/json', opus: 'audio/ogg', webmanifest: 'application/manifest+json' };
 /** Serve a built game; resolves to its port. */
