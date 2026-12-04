@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ARMIES, recordOf } from '../src/sim/armies';
 import { startedMeta, type Meta } from '../src/sim/meta';
-import { ACTIVE_MAX, CAMPAIGN_MAX, FAIL_COOLDOWN, canOffer, cannotTake, condMet, dayNumber, daysLeft, handIn, heroesOwnedFor, isDone, noteQuests, objectivesOf, progressOf, readQuests, refreshOffers, takeQuest, tickQuests, type QuestFight } from '../src/sim/quests';
+import { BOARD_SLOTS, takeQuest, cannotTake, condMet, dayNumber, daysLeft, handIn, heroesOwnedFor, isDone, noteQuests, objectivesOf, progressOf, readQuests, refreshOffers, tickQuests, type QuestFight } from '../src/sim/quests';
+import { takeRead } from './questHelp';
 import { QUESTS, withQuests, type QuestDef } from '../src/sim/questData';
 import { questPlace, ruleLines } from '../src/sim/questGoto';
 
@@ -29,7 +30,7 @@ const def = (id: string, over: Partial<QuestDef>): QuestDef => ({
 });
 const take = (m: Meta, q: QuestDef, date = DAY) => {
   m.quests = { active: [], offers: [{ id: q.id, giver: q.giver, day: date }], done: [], day: date };
-  assert.ok(takeQuest(m, q.id, date));
+  assert.ok(takeRead(m, q.id, date));
   return m.quests.active[0];
 };
 
@@ -105,34 +106,33 @@ test('no hearts, no hires, no ultimates, a level cap, the best benched, named he
   ok({}, {}, true);
 });
 
-test('a time limit: past its days the quest fails and leaves the log, and is back on the board after its cooldown, with nothing lost but the progress', () => {
+test('a time limit (QUEST-BOARD): past its days the quest starts again on its paper, which stays up; its days run again from then', () => {
   const q = def('timed', { goal: { kind: 'wavesWon', n: 5 }, within: 2 });
   withQuests([q], () => {
     const m = startedMeta(4);
     const a = take(m, q, DAY);
     noteQuests(m, win, DAY);
+    assert.equal(a.progress, 1);
     assert.equal(daysLeft(a, DAY), 2);
     assert.equal(daysLeft(a, after(2)), 0, 'the last day');
     assert.deepEqual(tickQuests(m, after(2)), [], 'still going on its last day');
     assert.deepEqual(tickQuests(m, after(3)), ['timed']);
-    assert.equal(m.quests!.active.length, 0);
-    assert.equal(m.quests!.failed!.timed, after(3));
-    assert.equal(canOffer(m, q, after(3)), false, 'cooling down');
-    assert.equal(canOffer(m, q, after(2 + FAIL_COOLDOWN)), false);
-    assert.equal(canOffer(m, q, after(3 + FAIL_COOLDOWN)), true, 'back after the cooldown');
-    // (a done quest does not fail, however late it is handed in)
-    const b = take(m, q, after(10));
-    b.progress = 5;
+    assert.equal(m.quests!.active.length, 1, 'its paper stays up: nothing is taken down undone');
+    assert.equal(a.progress, 0, 'its progress lost');
+    assert.equal(daysLeft(a, after(3)), 2, 'its days run again');
+    assert.equal(m.quests!.failed, undefined);
+    // (a done quest does not start again, however late it is claimed)
+    a.progress = 5;
     assert.deepEqual(tickQuests(m, after(20)), []);
     assert.ok(handIn(m, q.id, after(20)));
-    // (the day's refresh does the ticking, and a retake clears the failure)
+    // (the day's refresh does the ticking; a paper not yet read has nothing to lose and is left alone)
     const m2 = startedMeta(5);
-    take(m2, q, DAY);
-    refreshOffers(m2, after(5), QUESTS);
-    assert.equal(m2.quests!.active.length, 0);
-    m2.quests!.offers.push({ id: q.id, giver: 'gwen', day: after(9) });
-    assert.ok(takeQuest(m2, q.id, after(9)));
-    assert.equal(m2.quests!.failed?.timed, undefined);
+    m2.quests = { active: [], offers: [{ id: q.id, giver: 'gwen', day: DAY }], done: [] };
+    assert.ok(takeQuest(m2, q.id, DAY));
+    refreshOffers(m2, after(9), QUESTS);
+    assert.equal(m2.quests!.active.length, 1);
+    assert.equal(m2.quests!.active[0].unread, true, 'still waiting to be read');
+    assert.equal(m2.quests!.active[0].progress, 0);
   });
 });
 
@@ -163,20 +163,17 @@ test('a streak counts one day at a time, and starts again when a day is missed',
   });
 });
 
-test('three quests and one campaign at a time, each with its own room', () => {
+test('QUEST-BOARD: six papers at a time, a campaign among them like any other', () => {
   const camp = def('camp', { goal: { kind: 'wavesWon', n: 9 }, length: 'campaign' });
   const camp2 = def('camp2', { goal: { kind: 'wavesWon', n: 9 }, length: 'campaign' });
   const q = (i: number) => def(`plain${i}`, {});
-  const list = [camp, camp2, q(1), q(2), q(3), q(4)];
+  const list = [camp, camp2, q(1), q(2), q(3), q(4), q(5)];
   withQuests(list, () => {
     const m = startedMeta(8);
     m.quests = { active: [], offers: list.map((x) => ({ id: x.id, giver: 'gwen', day: DAY })), done: [] };
-    for (const x of [q(1), q(2), q(3)]) assert.ok(takeQuest(m, x.id, DAY));
-    assert.equal(cannotTake(m, 'plain4'), 'full', 'the fourth ordinary quest waits');
-    assert.equal(cannotTake(m, 'camp'), null, 'but a campaign has its own slot');
-    assert.ok(takeQuest(m, 'camp', DAY));
-    assert.equal(cannotTake(m, 'camp2'), 'full', `only ${CAMPAIGN_MAX} campaign`);
-    assert.equal(m.quests!.active.length, ACTIVE_MAX + CAMPAIGN_MAX);
+    for (const x of [camp, camp2, q(1), q(2), q(3), q(4)]) assert.ok(takeRead(m, x.id, DAY));
+    assert.equal(cannotTake(m, 'plain5'), 'full', 'the seventh waits in the pool');
+    assert.equal(m.quests!.active.length, BOARD_SLOTS);
   });
 });
 

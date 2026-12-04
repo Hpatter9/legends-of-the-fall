@@ -174,10 +174,10 @@ test('a quest is pinned by the army its goal names, else by the camp of its batt
   assert.deepEqual(placeOf(questById('roundForTheHouse')!), { kind: 'keep' });
 });
 
-test('the notes are the quests taken (ready first) and those offered, each with its giver and its look', () => {
-  const m = { quests: { active: [{ id: 'quietHands', progress: 0, took: 1, v: 1 }, { id: 'cartersWheels', progress: 3, took: 1, v: 1 }], offers: [{ id: 'twosCompany', giver: 'gwen', day: 1 }], done: [] } } as unknown as Meta;
+test('the notes are the papers up on the quest board (stamped first, then unread), each with its giver and its look; the pool is not shown (QUEST-BOARD)', () => {
+  const m = { quests: { active: [{ id: 'quietHands', progress: 0, took: 1, v: 1 }, { id: 'cartersWheels', progress: 3, took: 1, v: 1 }, { id: 'freshBread', progress: 0, took: 1, v: 1, unread: true }], offers: [{ id: 'twosCompany', giver: 'gwen', day: 1 }], done: [] } } as unknown as Meta;
   const notes = questNotes(m, (q) => q.giver);
-  assert.deepEqual(notes.map((n) => [n.id, n.state]), [['cartersWheels', 'ready'], ['quietHands', 'going'], ['twosCompany', 'new']]);
+  assert.deepEqual(notes.map((n) => [n.id, n.state]), [['cartersWheels', 'ready'], ['freshBread', 'new'], ['quietHands', 'going']]);
   assert.equal(notes[0].giver, 'gwen');
   assert.deepEqual(questNotes({} as Meta, (q) => q.giver), []);
 });
@@ -231,13 +231,12 @@ test('a seal glows while its quest is new or ready (the board\'s while it has of
   }
 });
 
-test('the war table pins the notes and the board\'s bundle, and a tap on one opens its giver\'s card or the quest list', () => {
+test('the war table pins the notes and the board\'s bundle, and a tap on one opens the quest board (on that note\'s paper)', () => {
   const view = readFileSync('src/warTableView.ts', 'utf8');
   assert.match(view, /this\.laid = layNotes\(anchors, this\.camps\)/);
   assert.match(view, /noteAt\(p, this\.cam!\.s, this\.laid\)/);
   const home = readFileSync('src/home.ts', 'utf8');
-  assert.match(home, /onQuest: \(giver, id\) => this\.openGiver\(giver, id\)/);
-  // (a note opens its giver's card on its own quest)
-  assert.match(readFileSync('src/questCard.ts', 'utf8'), /const t = topic\(m, key, id\)/);
+  // (QUEST-BOARD: a note opens the board on its own paper)
+  assert.match(home, /onQuest: \(_giver, id\) => this\.openQuests\('board', id\)/);
   assert.match(home, /onQuestBoard: \(\) => this\.openQuests\('board'\)/);
 });

@@ -51,7 +51,7 @@ export const GIVERS: Record<GiverId, Giver> = {
   messenger: { id: 'messenger', name: 'A royal messenger', title: 'Passing on the road', slot: 'passerby' },
   hunter: { id: 'hunter', name: 'A frost-bitten hunter', title: 'Passing on the road', slot: 'passerby' },
   // (a patron's name and face are the hero's own: `QuestDef.hero`)
-  patron: { id: 'patron', name: 'A hero', title: 'In the tavern', slot: 'patron' },
+  patron: { id: 'patron', name: 'A hero', title: 'At the war table', slot: 'patron' },
   // (the ruler's name and face are the player's chosen ruler's, put in by the page)
   ruler: { id: 'ruler', name: 'The Crown', title: 'A Royal charge', slot: 'royal' },
   spoils: { id: 'spoils', name: 'Spoils of war', title: 'Found on a fallen boss', slot: 'spoils' },

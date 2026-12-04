@@ -6,7 +6,8 @@ import { ARMIES, recordOf } from '../src/sim/armies';
 import { startedMeta, type Meta } from '../src/sim/meta';
 import { RETUNE } from '../src/sim/questRetune';
 import { GIVERS, QUESTS, questById } from '../src/sim/questData';
-import { activeDef, canOffer, isDone, noteQuests, progressOf, readQuests, takeQuest, type QuestFight } from '../src/sim/quests';
+import { activeDef, canOffer, isDone, noteQuests, progressOf, readQuests, type QuestFight } from '../src/sim/quests';
+import { takeRead } from './questHelp';
 import { lengthOf, starsOf } from '../src/sim/questStars';
 
 const DAY = 20261030;
@@ -47,7 +48,7 @@ test('a quest taken before its retune keeps its old goal; one taken since counts
   // (taken since: the new goal)
   const m2 = startedMeta(2);
   m2.quests = { active: [], offers: [{ id, giver: q.giver, day: DAY }], done: [], day: DAY };
-  assert.ok(takeQuest(m2, id, DAY));
+  assert.ok(takeRead(m2, id, DAY));
   const b = m2.quests.active[0];
   assert.equal(b.v, 1);
   noteQuests(m2, { ...win, kills: Array(70).fill('skeleton') }, DAY);

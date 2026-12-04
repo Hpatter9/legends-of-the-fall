@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startedMeta, type Meta } from '../src/sim/meta';
-import { needMet, takeQuest } from '../src/sim/quests';
+import { needMet } from '../src/sim/quests';
+import { takeRead } from './questHelp';
 import { questById, withQuests, type QuestDef } from '../src/sim/questData';
 import { autoHolds, holdLines } from '../src/sim/autoHold';
 import { CHAINS } from '../src/sim/eidolonChainData';
@@ -15,7 +16,7 @@ const DAY = 20261110;
 const quest = (id: string, goal: QuestDef['goal'], over: Partial<QuestDef> = {}): QuestDef => ({ id, title: id, giver: 'gwen', needs: { kind: 'any' }, text: id, offer: ['o'], going: 'g', done: ['d'], goal, reward: { crowns: 1 }, ...over });
 const take = (m: Meta, ...qs: QuestDef[]) => {
   m.quests = { active: [], offers: qs.map((q) => ({ id: q.id, giver: q.giver, day: DAY })), done: [], day: DAY };
-  for (const q of qs) assert.ok(takeQuest(m, q.id, DAY), q.id);
+  for (const q of qs) assert.ok(takeRead(m, q.id, DAY), q.id);
 };
 const ARMY = { mode: 'army', army: 'undead', tier: 1, stage: 8 };
 

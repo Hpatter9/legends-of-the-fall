@@ -211,7 +211,7 @@ export function questLines(moves: readonly QuestMove[]): ResultLine[] {
       kind: 'quest' as const,
       text:
         q.kind === 'done'
-          ? `Quest complete: ${q.title} · return to the tavern`
+          ? `Quest complete: ${q.title} · claim it on the quest board`
           : q.kind === 'found'
             ? `Spoils found: ${q.title} · see the quest board`
             : q.kind === 'rift'

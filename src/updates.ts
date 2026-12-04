@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.696.0',
+    date: '2026-12-03',
+    title: 'The quest board',
+    notes: ['Quests are papers nailed to a village notice board: six up at once, all under way together. No swapping them out.', 'A paper counts only once read: sealed papers say New, and opening one breaks the seal. A finished quest is stamped Complete; claim it and it is torn down.', 'A torn place stays empty till you come back to the board, and a tale\'s next part waits its turn in the queue.'],
+  },
+  {
     version: '0.695.0',
     date: '2026-12-03',
     title: 'A castle with more texture',

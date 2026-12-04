@@ -14,7 +14,8 @@ import { startedMeta, type Meta } from '../src/sim/meta';
 import { ARMIES } from '../src/sim/armies';
 import { LOST_QUESTS } from '../src/sim/questData/lost';
 import { GIVERS, questById, type QuestDef } from '../src/sim/questData';
-import { canOffer, handIn, offerTales, refreshOffers, takeQuest } from '../src/sim/quests';
+import { canOffer, handIn, offerTales, refreshOffers } from '../src/sim/quests';
+import { takeRead } from './questHelp';
 import { LOST_BATTLES, castOf, questBattleById } from '../src/sim/questBattles';
 import { rewardWords } from '../src/sim/rewardWords';
 import { ALL_HEROES, UNITS } from '../src/sim/units';
@@ -185,7 +186,7 @@ test('Kenji\'s chain is offered only when Kenji is owned, at level 30, part afte
   const q1 = questById('lostNineScroll')!;
   if (!m.quests!.offers.some((o) => o.id === q1.id)) assert.fail('part 1 goes up at once when Kenji is owned and a hero is at level 30');
   assert.ok(!canOffer(m, questById('lostNineRoad')!), 'part 2 waits for part 1');
-  assert.ok(takeQuest(m, 'lostNineScroll', DAY));
+  assert.ok(takeRead(m, 'lostNineScroll', DAY));
   m.quests!.active[0].progress = 15;
   assert.ok(handIn(m, 'lostNineScroll', DAY));
   offerTales(m, DAY);
@@ -193,7 +194,7 @@ test('Kenji\'s chain is offered only when Kenji is owned, at level 30, part afte
   // (the last part, handed in: the book is in the bag)
   for (const id of ['lostNineRoad', 'lostNineDojo']) {
     if (!m.quests!.offers.some((o) => o.id === id)) offerTales(m, DAY);
-    assert.ok(takeQuest(m, id, DAY), id);
+    assert.ok(takeRead(m, id, DAY), id);
     m.quests!.active.find((a) => a.id === id)!.progress = 99;
     assert.ok(handIn(m, id, DAY));
   }

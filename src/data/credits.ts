@@ -185,6 +185,7 @@ export const PLAYER_CREDITS: Readonly<Record<CreditGroup, readonly PlayerCredit[
     { work: 'Alegreya Sans', author: 'Juan Pablo del Peral, Huerta Tipográfica', licence: OFL, credit: true, link: OFL_LINK },
     { work: 'Press Start 2P', author: 'CodeMan38', licence: OFL, credit: true, link: OFL_LINK },
     { work: 'Pixelify Sans', author: 'Stefie Justprince', licence: OFL, credit: true, link: OFL_LINK },
+    { work: 'IM Fell English', author: 'Igino Marini', licence: OFL, credit: true, link: OFL_LINK },
   ],
 };
 

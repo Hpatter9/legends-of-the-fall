@@ -17,10 +17,9 @@ import { startedMeta, type Meta } from '../src/sim/meta';
 import { settleRun } from '../src/sim/modes';
 import { armyRun, newRun } from '../src/sim/run';
 import {
-  ACTIVE_MAX,
+  BOARD_SLOTS,
   canOffer,
   condMet,
-  dropQuest,
   goalGain,
   handIn,
   heroesOwnedFor,
@@ -33,12 +32,11 @@ import {
   refreshOffers,
   slotOf,
   standFight,
-  takeQuest,
   timesDone,
-  trackQuest,
   ultsIn,
   type QuestFight,
 } from '../src/sim/quests';
+import { takeRead } from './questHelp';
 import { GIVERS, QUESTS, SLOTS, SLOT_RULES, questById, type Goal, type QuestDef } from '../src/sim/questData';
 import { NEW_QUESTS } from '../src/sim/questData/newQuests';
 import { GWEN_REMARKS } from '../src/sim/questData/gwen';
@@ -200,35 +198,13 @@ test('a repeatable comes back on the board by itself after its cooldown, from th
   const m = startedMeta(22);
   refreshOffers(m, DAY, pool);
   assert.deepEqual(m.quests!.offers.map((o) => o.id), ['repGlasses']);
-  takeQuest(m, 'repGlasses', DAY);
+  takeRead(m, 'repGlasses', DAY);
   m.quests!.active[0].progress = 5;
   handIn(m, 'repGlasses', DAY);
   refreshOffers(m, DAY, pool);
   assert.equal(m.quests!.offers.length, 0, 'not the same day');
   refreshOffers(m, after(1), pool);
   assert.deepEqual(m.quests!.offers.map((o) => o.id), ['repGlasses']);
-});
-
-test('dropping a quest: its progress is lost, a unique may be offered again, a repeatable waits its cooldown', () => {
-  const m = startedMeta(23);
-  clear(m, 'orcs');
-  m.quests = { active: [{ id: 'cartersWheels', progress: 2, took: DAY }, { id: 'repRats', progress: 20, took: DAY }], offers: [], done: [] };
-  trackQuest(m, 'cartersWheels');
-  assert.ok(dropQuest(m, 'cartersWheels', DAY));
-  assert.equal(m.quests.tracked, undefined);
-  assert.ok(!m.quests.active.some((a) => a.id === 'cartersWheels'));
-  assert.ok(!m.quests.done.includes('cartersWheels'), 'not done');
-  assert.ok(canOffer(m, questById('cartersWheels')!, DAY), 'offerable again');
-  // (taken again, it starts from nothing)
-  m.quests.offers.push({ id: 'cartersWheels', giver: 'gwen', day: DAY });
-  takeQuest(m, 'cartersWheels', DAY);
-  assert.equal(m.quests.active.find((a) => a.id === 'cartersWheels')!.progress, 0);
-  assert.ok(dropQuest(m, 'repRats', DAY));
-  assert.equal(canOffer(m, questById('repRats')!, DAY), false);
-  assert.equal(canOffer(m, questById('repRats')!, after(1)), true);
-  assert.equal(timesDone(m, 'repRats'), 0, 'a drop is not a hand-in');
-  assert.equal(dropQuest(m, 'nope', DAY), false);
-  assert.equal(dropQuest(m, 'repRats', DAY), false, 'not taken now');
 });
 
 test('the save keeps the counts, cooldowns and slot draws, and drops junk', () => {
@@ -241,35 +217,31 @@ test('the save keeps the counts, cooldowns and slot draws, and drops junk', () =
 
 /* ------------------------------------------------------------------ the givers' slots */
 
-test('the slots: patrons every other day, a Royal charge a week, Duchess once met; spoils and the rift never drawn with the day', () => {
+test('the pool (QUEST-BOARD): every open quest joins at once, in a fixed order with the slots in turn; spoils and the rift only after a fight', () => {
   const m = startedMeta(24);
   clearAll(m);
   m.unlocked = [...ALL_HEROES];
   m.duchessTaps = 1;
   for (const a of ARMIES) m.armies[a.id] = { ...recordOf(m, a.id), clears: 1, first: 0b11111 };
-  const drawnOn = (slot: string) => {
-    const days: number[] = [];
-    for (let i = 0; i < 14; i++) {
-      const before = m.quests?.offers.filter((o) => slotOf(questById(o.id)!) === slot).map((o) => o.id + o.day) ?? [];
-      refreshOffers(m, after(i));
-      const now = m.quests!.offers.filter((o) => slotOf(questById(o.id)!) === slot);
-      if (now.some((o) => !before.includes(o.id + o.day))) days.push(i);
-      // (take everything offered so the slots always have room)
-      for (const o of [...m.quests!.offers]) {
-        m.quests!.offers = m.quests!.offers.filter((x) => x !== o);
-      }
-    }
-    return days;
-  };
-  assert.deepEqual(drawnOn('royal'), [0, 7]);
-  m.quests = undefined;
-  assert.deepEqual(drawnOn('patron'), [0, 2, 4, 6, 8, 10, 12]);
-  m.quests = undefined;
-  assert.deepEqual(drawnOn('duchess'), [0, 3, 6, 9, 12]);
-  m.quests = undefined;
-  assert.deepEqual(drawnOn('spoils'), []);
-  assert.deepEqual(drawnOn('rift'), []);
-  assert.equal(SLOTS.slice(0, 2).join(), 'gwen,passerby', "batch 1's slots keep their streams");
+  refreshOffers(m, DAY);
+  const pool = m.quests!.offers.map((o) => o.id);
+  const slots = new Set(pool.map((id) => slotOf(questById(id)!)));
+  for (const slot of ['gwen', 'passerby', 'notice', 'patron', 'royal', 'duchess']) assert.ok(slots.has(slot as never), `${slot} in the pool`);
+  assert.ok(!slots.has('spoils') && !slots.has('rift'), 'spoils and the rift wait for a fight');
+  // (the slots in turn: the first few are each of a different slot)
+  const head = pool.slice(0, 4).map((id) => slotOf(questById(id)!));
+  assert.equal(new Set(head).size, head.length, `the pool's head mixes the givers: ${head}`);
+  // (fixed: another save the same way pools the same order, on any day; nothing more joins the next day)
+  const m2 = startedMeta(99);
+  clearAll(m2);
+  m2.unlocked = [...ALL_HEROES];
+  m2.duchessTaps = 1;
+  for (const a of ARMIES) m2.armies[a.id] = { ...recordOf(m2, a.id), clears: 1, first: 0b11111 };
+  refreshOffers(m2, after(5));
+  assert.deepEqual(m2.quests!.offers.map((o) => o.id), pool);
+  refreshOffers(m, after(1));
+  assert.deepEqual(m.quests!.offers.map((o) => o.id), pool, 'nothing new, nothing gone');
+  assert.equal(SLOTS.slice(0, 2).join(), 'gwen,passerby');
   for (const s of SLOTS) assert.ok(SLOT_RULES[s].cap >= 1 && SLOT_RULES[s].days >= 1);
 });
 
@@ -598,9 +570,9 @@ test('the board always has something fitting: a fresh save, and a save at every 
   assert.ok(open.length >= 80, `${open.length} open late`);
 });
 
-test('three quests at most, still, whatever the givers', () => {
+test('six papers at most on the board, whatever the givers (QUEST-BOARD)', () => {
   const m = startedMeta(42);
-  m.quests = { active: [], offers: QUESTS.slice(0, 6).map((q) => ({ id: q.id, giver: q.giver, day: DAY })), done: [] };
-  for (let i = 0; i < ACTIVE_MAX; i++) assert.ok(takeQuest(m, QUESTS[i].id, DAY));
-  assert.equal(takeQuest(m, QUESTS[4].id, DAY), false);
+  m.quests = { active: [], offers: QUESTS.slice(0, 8).map((q) => ({ id: q.id, giver: q.giver, day: DAY })), done: [] };
+  for (let i = 0; i < BOARD_SLOTS; i++) assert.ok(takeRead(m, QUESTS[i].id, DAY));
+  assert.equal(takeRead(m, QUESTS[BOARD_SLOTS].id, DAY), false);
 });

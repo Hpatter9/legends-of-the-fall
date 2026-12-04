@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { newMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { armyById, landsOf } from '../src/sim/armies';
 import { chooseKing, KING_MILESTONES, KING_QUESTS, kingsOwned, kingSummons, QUEST_KING_NAMES, settleKings, winKing } from '../src/sim/kingsOwned';
-import { handIn, refreshOffers, takeQuest } from '../src/sim/quests';
+import { handIn, refreshOffers } from '../src/sim/quests';
+import { takeRead } from './questHelp';
 import { questById } from '../src/sim/questData';
 import { questBattleById } from '../src/sim/questBattles';
 import { rewardWords } from '../src/sim/rewardWords';
@@ -18,7 +19,7 @@ const clear = (m: Meta, army: string) => (m.armies[army] = { best: 15, won: 15, 
 function play(m: Meta, id: string, day: number): void {
   refreshOffers(m, day);
   assert.ok(m.quests!.offers.some((o) => o.id === id), `${id} is on the board`);
-  assert.ok(takeQuest(m, id, day), id);
+  assert.ok(takeRead(m, id, day), id);
   m.quests!.active.find((a) => a.id === id)!.progress = 1;
   assert.ok(handIn(m, id, day), id);
 }

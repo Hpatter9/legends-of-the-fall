@@ -47,8 +47,8 @@ test('a save still choosing wins no king; once chosen, an army\'s clear wins no 
   assert.deepEqual(settleKings(m).sort(), ['ash_empress', 'sun_viper']);
   assert.deepEqual(settleKings(m), [], 'once');
   assert.equal(kingWay('sun_viper', true), 'Clear the Beast Packs to win her service');
-  assert.equal(kingWay('rose_duchess', true), 'Clear the Labyrinth, then answer her summons at the tavern');
-  assert.equal(kingWay('storm_corsair', false), 'Clear the Ogre Clans, then answer his summons at the tavern');
+  assert.equal(kingWay('rose_duchess', true), 'Clear the Labyrinth, then answer her summons on the quest board');
+  assert.equal(kingWay('storm_corsair', false), 'Clear the Ogre Clans, then answer his summons on the quest board');
   assert.equal(kingWay('ember_sovereign', false), null, 'a bought one is not won by play');
 });
 
