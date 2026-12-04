@@ -32,7 +32,7 @@ export function frontArmy(m: Meta): Army {
 }
 
 /** The army a goal's riders point at, if they name one: its `army`, the army whose boss `boss` names, or the army whose foes `foes` or `ofArmy` name. */
-function armyNamed(g: Goal): Army | undefined {
+export function armyNamed(g: Goal): Army | undefined {
   const c = g as { army?: string; boss?: readonly string[]; foes?: readonly string[]; ofArmy?: string };
   if (c.army) return armyById(c.army);
   if (c.ofArmy) return armyById(c.ofArmy);
