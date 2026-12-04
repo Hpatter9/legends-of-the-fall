@@ -36,7 +36,7 @@ import { claimAchievement, shownAchievements, unclaimed } from './sim/achievemen
 import { play } from './render/sound';
 import { playStandGate } from './standGate';
 import type { HomeSpot } from './render/audioRules';
-import { ALL_HEROES, UNITS } from './sim/units';
+import { UNITS } from './sim/units';
 import { levelOfKind } from './sim/levels';
 import { drawArmies } from './armiesView';
 import { drawChestStash } from './chestStash';
@@ -56,7 +56,6 @@ import { ICONS, icon } from './menuArt';
 import { drawHeroSheet, drawRoster, strongest } from './menuHeroes';
 import { HeroField } from './heroField';
 import { hesterNews } from './render/tavernSpots';
-import { openUpgrades } from './rankUpList';
 import { upgradeReady } from './sim/upgradesReady';
 import { openRankUp } from './rankUpView';
 import { tellAwakened } from './awakenView';
@@ -210,23 +209,17 @@ export class Home {
   ) {
     // (the Battle page is the war camp: tapping a hero opens their sheet, the war table opens the party)
     this.camp = new CampScene((kind) => this.openSheet(kind), () => this.go(this.hooks.onParty));
-    // (HERO-FIELD: the Heroes tab is the Hero Field, every hero on a spirit plain; the Tavern's services stand over it as buttons. The
-    //  quests left it for the war table, where each is a note pinned where it happens and the board a bundle by the keep)
+    // (HERO-FIELD: the Heroes tab is the Hero Field, every hero on a spirit plain. HERO-FIELD 2: its row of buttons is gone (the owner,
+    //  "they're not needed now"); a hero, its gold chevron and the blobs of the heroes still to unlock are its taps)
     this.tavern = new HeroField({
       onPick: (kind) => this.openSheet(kind),
-      onRoster: () => this.openRoster(),
-      // (TAVERN-RANKUP: the Upgrades button's quick list, and a hero's gold chevron straight to their Rank up card)
-      // (TALENT-ARROWS: a talent row's Spend, and a chevron that marks only talent points, open that hero's talent tree)
-      onUpgrades: () => openUpgrades(this.meta, ALL_HEROES, () => this.refresh(), (kind) => this.openSheet(kind), (kind) => this.openSheet(kind, false, 'talents')),
+      // (TAVERN-RANKUP: a hero's gold chevron straight to their Rank up card; TALENT-ARROWS: a chevron that marks only talent points
+      //  opens that hero's talent tree)
       onRise: (kind) =>
         !upgradeReady(this.meta, kind) ? this.openSheet(kind, false, 'talents') : openRankUp(this.meta, kind, (t) => {
           if (t.what === 'awaken') tellAwakened(kind, t.n);
           this.refresh();
         }),
-      // (QUESTS: Gwen's card, as her place behind the bar opened it)
-      onGwen: () => this.openGiver('gwen'),
-      // (CLIFF-ROAM: Hester's stall, SHOP-BOOKS-GEAR)
-      onStall: () => openStall(this.meta, () => this.refresh()),
       onRecruit: () => this.show('recruit'),
     });
     // (the tavern leads to the Heroes tab, the chapel to the Spells tab and the signpost to the battle screen; the six upgrades open their cards)

@@ -208,7 +208,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'tavern',
     title: 'The Hero Field',
-    lines: ['Every hero stands on this plain: yours in the light, the ones still to find as shadows. Tap one for its card.', 'Drag to look along the field, and pinch to look closer.', 'Hester\'s shop, Gwen, the Hall and Upgrade all are on the buttons below; the quests are pinned on the war table.'],
+    lines: ['Your heroes gather on this plain. Tap one for its card; a gold chevron means an upgrade is ready.', 'The shadows behind them are heroes still to unlock.', 'Drag to look along the field, and pinch to look closer. The quests are pinned on the war table.'],
     art: 'ui/buttons/tavern.webp',
     at: 'tavern',
     open: () => true,

@@ -1,8 +1,8 @@
 // HERO-FIELD (docs/notes/hero-field.md): the shots and checks at the three upright phones. Run after `npm run web`.
 //   node tools/hero-field/shots.mjs [DIR]     pictures into DIR (default docs/samples/hero-field), `<shot>-<width>.jpg`
-// The field opened, panned to each end, zoomed in and back out; a hero's card and a silhouette's card; each of the Tavern's services from
-// its new place (the roster, the Hall of Heroes, Upgrades, Trophies, Gwen, Hester's shop); the war table with its quest notes (new and
-// ready), a note's card and the quest board's full list. Fails if a button leads nowhere, a tap misses, or the page throws.
+// The field opened, panned to each end, zoomed in and back out; a hero's card and the blobs' card (HERO-FIELD 2: no names over another
+// hero, every owned hero tappable, no row of buttons); the war table with its quest notes (new and ready), a note's card and the quest
+// board's full list. Fails if a name covers a hero, a tap misses, or the page throws.
 import { mkdirSync } from 'node:fs';
 import { serve, openGame, toField, closeAll, playwright } from './lib.mjs';
 const dir = process.argv[2] || 'docs/samples/hero-field';
@@ -33,29 +33,47 @@ try {
     const field = () => page.evaluate(() => window.__game.home.tavern.camNow());
     const box = await page.locator('.hfCanvas').boundingBox();
     const tapField = async (x, y) => { await page.mouse.click(box.x + x, box.y + y); await page.waitForTimeout(500); };
-    // (the field opened: centred at its widest; every hero laid, the owned in front)
+    // (the field opened, centred; HERO-FIELD 2: the owned in a clump, one blob for each hero locked, the field one to two screens wide)
     const open = await field();
-    const lay = await page.evaluate(() => { const f = window.__game.home.tavern; return { w: f.w, h: f.h, n: f.heroes.length, owned: f.heroes.filter((h) => h.owned).length, vw: f.vw }; });
+    const lay = await page.evaluate(() => { const f = window.__game.home.tavern; return { w: f.w, h: f.h, owned: f.heroes.length, blobs: f.blobs.length, locked: f.locked, vw: f.vw }; });
     check(`opens centred ${width}`, Math.abs(open.x - lay.w / 2) < 1 && open.s === 1, JSON.stringify(open));
-    check(`two screens wide, every hero on it ${width}`, lay.w === lay.vw * 2 && lay.n === 70, JSON.stringify(lay));
+    check(`one blob for each locked hero, the field one to two screens wide ${width}`, lay.owned + lay.blobs === 70 && lay.blobs === lay.locked && lay.w >= lay.vw && lay.w <= lay.vw * 2, JSON.stringify(lay));
     await shot('field-open');
-    // (the front row's plates clear the buttons with a gap, and no head is under the title)
+    // (no name lies over another hero or another name, and none is under the tab bar or a head under the title)
     const fit = await page.evaluate(() => {
       const f = window.__game.home.tavern;
-      const root = f.root.getBoundingClientRect();
-      const bar = document.querySelector('.hfBar').getBoundingClientRect().top - root.top;
-      const head = document.querySelector('.hfHead h2').getBoundingClientRect().bottom - root.top;
       const c = f.camNow();
-      let low = 0;
-      let high = Infinity;
-      for (const h of f.heroes) {
-        const y = (h.spot.y - c.y) * c.s + f.vh / 2;
-        low = Math.max(low, y + 1 + 20);
-        high = Math.min(high, y - h.spot.fig * c.s);
-      }
-      return { bar, head, low, high };
+      const root = f.root.getBoundingClientRect();
+      const tabs = document.getElementById('hmTabs').getBoundingClientRect().top - root.top;
+      const head = document.querySelector('.hfHead h2').getBoundingClientRect().bottom - root.top;
+      const sc = (x, y) => [(x - c.x) * c.s + f.vw / 2, (y - c.y) * c.s + f.vh / 2];
+      const plates = f.heroes.map((h) => { const [x, y] = sc(h.spot.x, h.spot.y); const w = Math.max(44, Math.min(84, Math.floor((h.spot.slot * 0.9 * c.s - 4) / 4) * 4)); return { x0: x - w / 2, x1: x + w / 2, y0: y + 1, y1: y + 21, kind: h.kind }; });
+      const bodies = f.heroes.map((h) => { const [x, y] = sc(h.spot.x, h.spot.y); const half = h.spot.fig * c.s * 0.3; return { x0: x - half, x1: x + half, y0: y - h.spot.fig * c.s, y1: y, kind: h.kind }; });
+      const hit = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+      const bad = [];
+      plates.forEach((p, i) => {
+        bodies.forEach((b, j) => { if (i !== j && hit(p, b)) bad.push(`${p.kind} over ${b.kind}`); });
+        plates.forEach((q, j) => { if (j > i && hit(p, q)) bad.push(`${p.kind} and ${q.kind}`); });
+      });
+      return { bad, low: Math.max(...plates.map((p) => p.y1)), tabs, high: Math.min(...bodies.map((b) => b.y0)), head };
     });
-    check(`the front row's plates clear the buttons by 8 px or more, heads under the title ${width}`, fit.low <= fit.bar - 8 && fit.high >= fit.head, JSON.stringify(fit));
+    check(`no name lies over another hero or name ${width}`, !fit.bad.length, fit.bad.join('; '));
+    check(`the front row clear of the tab bar, the heads under the title ${width}`, fit.low <= fit.tabs - 2 && fit.high >= fit.head, JSON.stringify(fit));
+    // (every owned hero is tappable: a tap at the middle of each opens its own sheet)
+    const heroes = await page.evaluate(() => { const f = window.__game.home.tavern; return f.heroes.map((h) => ({ kind: h.kind, at: f.heroOnScreen(h.kind), fig: h.spot.fig })); });
+    const missed = [];
+    for (const h of heroes) {
+      if (h.at[0] < 4 || h.at[0] > box.width - 4) continue;
+      await page.mouse.click(box.x + h.at[0], box.y + h.at[1] - h.fig * 0.5);
+      await page.waitForTimeout(250);
+      const kind = await page.evaluate(() => window.__game.home.lastViewedHero);
+      const sheet = await page.evaluate(() => !document.getElementById('hmSheet').hidden);
+      if (!sheet || kind !== h.kind) missed.push(`${h.kind}${sheet ? ` opened ${kind}` : ' opened nothing'}`);
+      await page.evaluate(() => window.__game.home.closeSheet?.());
+      await closeAll(page);
+      await page.waitForTimeout(150);
+    }
+    check(`every owned hero on the screen opens its own sheet ${width}`, !missed.length, missed.join('; '));
     // (panned to each end by a finger's drag)
     const drag = async (dx) => {
       const cx = box.x + box.width / 2;
@@ -105,34 +123,26 @@ try {
     await page.evaluate(() => window.__game.home.closeSheet?.());
     await closeAll(page);
     await page.waitForTimeout(300);
-    // (a silhouette's card: a hero whose shards are begun, and a secret one)
-    for (const [kind, name] of [['lightningMage', 'silhouette-shards'], ['werewolf', 'silhouette-secret']]) {
-      const at = await page.evaluate((k) => { const f = window.__game.home.tavern; const h = f.heroes.find((x) => x.kind === k); const c = f.camNow(); f.view({ x: h.spot.x, y: c.y, s: 1 }); return { at: f.heroOnScreen(k), fig: h.spot.fig }; }, kind);
-      await page.waitForTimeout(300);
-      await tapField(at.at[0], at.at[1] - at.fig * 0.45);
-      up = await page.evaluate(upNow);
-      check(`a tap on a silhouette opens its card ${name} ${width}`, up.includes('menu:hfLocked'), up.join());
-      await shot(name);
-      await closeAll(page);
-    }
+    // (the blobs' card: a tap on the blob nearest the middle of the clump)
+    const blob = await page.evaluate(() => {
+      const f = window.__game.home.tavern;
+      const c = f.camNow();
+      // (one of the back blobs near the middle, clear of every hero in front)
+      const back = Math.min(...f.blobs.map((b) => b.y));
+      const b = [...f.blobs].filter((x) => x.y < back + 30).sort((p, q) => Math.abs(p.x - c.x) - Math.abs(q.x - c.x))[0];
+      // (its upper half, clear of the heroes in front)
+      return [(b.x - c.x) * c.s + f.vw / 2, (b.y - b.size * 0.75 - c.y) * c.s + f.vh / 2];
+    });
+    await tapField(blob[0], blob[1]);
+    up = await page.evaluate(upNow);
+    const blobTitle = await page.evaluate(() => document.querySelector('#hfLocked .omTitle')?.textContent ?? '');
+    check(`a tap on a blob says how many are still to unlock ${width}`, up.includes('menu:hfLocked') && blobTitle === `${lay.locked} heroes still to unlock`, `${up.join()} ${blobTitle}`);
+    await shot('blob-card');
+    await closeAll(page);
+    await page.evaluate(() => window.__game.home.closeSheet?.());
     await page.evaluate(() => window.__game.home.tavern.view('home'));
-    // (each of the Tavern's services from its button over the field)
-    const buttons = [['Roster', 'roster', (u) => u.some((x) => x.startsWith('sub:') || x.startsWith('menu:')) || u.includes('sheet')], ['Hall', 'hall', (u) => u.some((x) => x.startsWith('menu:'))], ['Upgrade', 'upgrades', (u) => u.includes('upgrades')], ['Trophies', 'trophies', (u) => u.includes('trophies')], ['Gwen', 'gwen', (u) => u.includes('giver')], ['shop', 'shop', (u) => u.length > 0]];
-    for (const [label, name, ok] of buttons) {
-      const b = page.locator('.hfBar .hfBtn').filter({ hasText: new RegExp(label === 'shop' ? 'Shop|New!|Trader' : label) }).first();
-      await b.click();
-      await page.waitForTimeout(700);
-      up = await page.evaluate(upNow);
-      const anyNew = up.length > 0 || (await page.evaluate(() => [...document.querySelectorAll('body > *')].some((e) => e.id !== 'home' && getComputedStyle(e).position === 'fixed' && e.getBoundingClientRect().height > 200 && getComputedStyle(e).display !== 'none' && !e.hidden && /stall|troph|roster|upgr/i.test(e.className + e.id))));
-      check(`the ${name} button opens its screen ${width}`, ok(up) || anyNew, up.join());
-      await shot(`button-${name}`);
-      await page.keyboard.press('Escape');
-      await closeAll(page);
-      await page.evaluate(() => { window.__game.home.closeSheet?.(); window.__game.home.closeSub?.(); });
-      await page.evaluate(() => { document.querySelectorAll('.ulBack').forEach((b) => b.remove()); document.querySelectorAll('.twOverlay').forEach((t) => (t.hidden = true)); });
-      await page.waitForTimeout(300);
-      if (!(await page.evaluate(() => window.__game.home.tab === 'heroes'))) await toField(page);
-    }
+    // (HERO-FIELD 2: the row of buttons is gone)
+    check(`no row of buttons over the field ${width}`, !(await page.locator('.hfBar, .hfBtn').count()));
     // (the war table with its quest notes: new ones and one ready, the board's bundle by the keep)
     await page.evaluate(() => window.__game.home.openArmies());
     await page.waitForTimeout(1200);

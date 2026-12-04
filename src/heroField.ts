@@ -2,30 +2,23 @@
 // lined up ... shadowed figures representing the heroes we don't have yet ... pan left or right and be zoomed ... 2 screens wide ... idle
 // pose ... ethereal background animated ... clicking them would bring up the card."
 //
-// One canvas, about two screens wide (`heroFieldRules.ts`): a misty spirit plain (a stand-in drawn here until the painting lands,
-// docs/notes/hero-field-art-prompts.md) with drifting motes, slow light shafts, faint runes and mist; every hero in the game standing on
-// it in rows. An owned hero plays its battle sheet's idle, with a small plate of its name, level and stars under its feet; a hero not
-// owned is a dark silhouette of its own idle frame with a faint rim and no name. A tap on an owned hero opens its sheet, on a silhouette a
-// small ornate card saying how it joins; the gold chevron over a hero with a step ready opens that step. The Tavern's services stand
-// over the field as a row of buttons. Looks only: it reads the meta and changes nothing.
+// One canvas, one to two screens wide (`heroFieldRules.ts`): the owner's painted spirit plain with drifting motes, breathing light
+// shafts, glowing runes and mist; every hero in the game on it. HERO-FIELD 2 (docs/notes/hero-field-2.md): the owned stand close in a loose
+// clump, each playing its battle sheet's idle with its name and level under its feet (no plate behind the words); one shaded blob of a
+// random size stands for each hero still locked, clumped behind them, and the field is only as wide as the clump needs. A tap on an owned
+// hero opens its sheet, its gold chevron opens its next step, a tap on the blobs says how many are still to unlock. The row of buttons
+// is gone. Looks only: it reads the meta and changes nothing.
 //
 // Cheap on a phone (COOL-RUN): only heroes on the screen are drawn and move; the plain is drawn once and copied; the loop runs at 30 frames
-// a second at rest and 60 only while a finger moves the field (30 on the saver), not at all while the page is hidden; a silhouette and a
+// a second at rest and 60 only while a finger moves the field (30 on the saver), not at all while the page is hidden; a blob's shape and a
 // plate are made once, a few a frame, as they first come into view. With reduced motion nothing moves: the field is drawn once a change.
 
-import { MAX_RANK, heroRank, saveMeta, takenRank, type Meta } from './sim/meta';
+import { MAX_RANK, heroRank, takenRank, type Meta } from './sim/meta';
 import { ALL_HEROES, UNITS } from './sim/units';
 import { heroName } from './sim/heroNames';
 import { levelOfKind } from './sim/levels';
-import { lockInfo } from './sim/contentHeroes';
 import { kindPower } from './sim/power';
-import { hallBonus, hallLine } from './sim/hall';
 import { markReady } from './sim/upgradesReady';
-import { openHall } from './hallView';
-import { hesterNews } from './render/tavernSpots';
-import { todayKey } from './modes';
-import { TrophyWallModal } from './trophyWall';
-import { medal, type PbIcon } from './paintedButton';
 import { lookSheet } from './render/awakenLook';
 import { gradeOfRank } from './render/tavernSpots';
 import { loadAwakenedSheets, loadSomeSheets, sheetInfo } from './render/sheets';
@@ -34,10 +27,10 @@ import { loadImage } from './render/loadImage';
 import { FIELD_ART } from './heroFieldArtData';
 import { FrameGate } from './coolRules';
 import { saverOn } from './settings';
-import { menuFoot, menuNote, menuWell, ornateMenu } from './ornateMenu';
+import { menuFoot, menuNote, ornateMenu } from './ornateMenu';
 import {
-  chevronAt, clampCam, paintingFit, plateWidth, fieldFps, fieldOrder, fieldRes, fieldSize, homeCam, idleFrame, layField, onScreen, SKY_SHARE, tapChevron, tapHero,
-  type Cam, type Spot,
+  blobBox, boxOnScreen, seeded, chevronAt, clampCam, clumpField, paintingFit, plateWidth, fieldFps, fieldOrder, fieldRes, homeCam, idleFrame,
+  onScreen, SKY_SHARE, tapBlob, tapChevron, tapHero, type Blob, type Cam, type Spot,
 } from './heroFieldRules';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -47,30 +40,22 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return node;
 };
 
-/** What the field's buttons and taps lead to (the page's own screens). */
+/** What the field's taps lead to (the page's own screens). HERO-FIELD 2: the row of buttons is gone (the owner, "they're not needed
+ *  now"). */
 export interface FieldHooks {
   /** An owned hero tapped: its sheet. */
   onPick(kind: string): void;
-  /** The roster ("All heroes"). */
-  onRoster(): void;
-  /** The quick Upgrades list (Upgrade all, Auto all talents). */
-  onUpgrades(): void;
   /** A hero's gold chevron: its next step (a Rank up, or its talents). */
   onRise(kind: string): void;
-  /** Gwen's card (Talk to Gwen). */
-  onGwen?(): void;
-  /** Hester's Stall. */
-  onStall?(): void;
-  /** The Recruit tab (a silhouette's card, for a hero whose shards come from summoning). */
+  /** The Recruit tab (the blobs' card). */
   onRecruit?(): void;
 }
 
-/** A plate under an owned hero's feet, at the screen's size (CSS px). */
+/** An owned hero's name and level under its feet, at the screen's size (CSS px). */
 const PLATE_H = 20;
-/** The title's and the buttons' room (CSS px, as heroField.css lays them: the bar is 50 px buttons 6 px off the foot). */
+/** The title's room (CSS px, as heroField.css lays it). */
 const HEAD_PX = 40;
-const BAR_PX = 58;
-/** How many silhouettes or plates are made in one frame at most, so a first look never stops the page. */
+/** How many blob shapes or plates are made in one frame at most, so a first look never stops the page. */
 const MAKE_PER_FRAME = 4;
 /** The plain's motes and runes (world positions as shares of the field, made once). */
 const MOTES = 46;
@@ -84,7 +69,7 @@ interface Hero {
   owned: boolean;
   spot: Spot;
   ready: boolean;
-  /** The sheet it is drawn from (its look at its rank for an owned hero, its own sheet for a silhouette). */
+  /** The sheet it is drawn from (its look at its rank). */
   sheet: string;
 }
 
@@ -95,13 +80,11 @@ export class HeroField {
   private canvas = el('canvas', 'hfCanvas');
   private g = this.canvas.getContext('2d')!;
   private count = el('small', 'hfCount');
-  private hallBtn: HTMLButtonElement;
-  private upgradeBtn: HTMLButtonElement;
-  private gwenBtn: HTMLButtonElement;
-  private stallBtn: HTMLButtonElement;
-  private trophy = new TrophyWallModal();
   private meta: Meta | null = null;
+  /** The owned heroes, strongest first, and one blob for each hero still locked (HERO-FIELD 2). */
   private heroes: Hero[] = [];
+  private locked = 0;
+  private blobs: Blob[] = [];
   private w = 0;
   private h = 0;
   private vw = 0;
@@ -128,7 +111,7 @@ export class HeroField {
   private painting: HTMLImageElement | null = null;
   private stripe = 0;
   backDraws = 0;
-  private silhouettes = new Map<string, Pic>();
+  private blobPics = new Map<number, Pic>();
   private plates = new Map<string, Pic>();
   private asked = new Set<string>();
   private motes: { x: number; y: number; r: number; sp: number; ph: number }[] = [];
@@ -146,23 +129,8 @@ export class HeroField {
     this.canvas.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
     const head = el('header', 'hfHead');
     head.append(el('h2', '', 'The Hero Field'), this.count);
-    const bar = el('nav', 'hfBar');
-    bar.setAttribute('aria-label', 'Hero services');
-    const roster = this.button('Roster', 'all-heroes', () => hooks.onRoster());
-    roster.setAttribute('aria-label', 'All heroes');
-    this.hallBtn = this.button('Hall', 'elders', () => this.meta && openHall(this.meta, () => saveMeta(this.meta!), () => this.meta && this.update(this.meta)));
-    this.hallBtn.setAttribute('aria-label', 'Hall of Heroes');
-    this.upgradeBtn = this.button('Upgrade', 'upgrades', () => hooks.onUpgrades());
-    this.upgradeBtn.append(el('i', 'hfBadge'));
-    const trophies = this.button('Trophies', 'tav-trophies', () => this.meta && this.trophy.open(this.meta));
-    this.gwenBtn = this.button('Gwen', 'gwen', () => hooks.onGwen?.());
-    this.gwenBtn.setAttribute('aria-label', 'Talk to Gwen');
-    this.stallBtn = this.button('Shop', 'hester', () => hooks.onStall?.());
-    this.gwenBtn.hidden = !hooks.onGwen;
-    this.stallBtn.hidden = !hooks.onStall;
-    bar.append(roster, this.hallBtn, this.upgradeBtn, trophies, this.gwenBtn, this.stallBtn);
     this.back.setAttribute('aria-hidden', 'true');
-    this.root.append(this.back, this.canvas, head, bar, this.trophy.root);
+    this.root.append(this.back, this.canvas, head);
     // (the motes and runes, laid the same each time: a small hash, no randomness)
     const hash = (i: number, s: number) => {
       const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453;
@@ -183,47 +151,30 @@ export class HeroField {
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.fit()).observe(this.root);
   }
 
-  /** A service's button: its painted medallion over its word, gilded as the standard menu's choices. */
-  private button(label: string, icon: PbIcon, run: () => void): HTMLButtonElement {
-    const b = el('button', 'hfBtn omChoice');
-    b.type = 'button';
-    b.append(medal(icon, 'pbIco omIco'), el('b', '', label));
-    b.addEventListener('click', run);
-    return b;
-  }
-
   update(meta: Meta): void {
     this.meta = meta;
     const owned = new Set(ALL_HEROES.filter((k) => meta.unlocked.includes(k)));
     this.count.textContent = `${owned.size} of ${ALL_HEROES.length} heroes`;
-    this.hallBtn.querySelector('b')!.textContent = 'Hall';
-    this.hallBtn.title = `Hall of Heroes · ${hallLine(hallBonus(meta))}`;
-    const ready = [...owned].filter((k) => markReady(meta, k)).length;
-    this.upgradeBtn.querySelector('.hfBadge')!.textContent = ready ? String(ready) : '';
-    this.upgradeBtn.setAttribute('aria-label', ready ? `Upgrades, ${ready} ready: Upgrade all, Auto all talents` : 'Upgrades: Upgrade all, Auto all talents');
-    this.upgradeBtn.classList.toggle('on', ready > 0);
-    const news = hesterNews(meta, todayKey());
-    this.stallBtn.classList.toggle('on', news.fresh || !!news.visitor);
-    this.stallBtn.querySelector('b')!.textContent = news.visitor ? 'Trader' : news.fresh ? 'New!' : 'Shop';
-    this.stallBtn.setAttribute('aria-label', news.visitor ? 'Hester’s shop: a trader visiting' : news.fresh ? 'Hester’s shop: new stock' : 'Hester’s shop');
-    const order = fieldOrder(ALL_HEROES, owned, (k) => kindPower(meta, k));
-    this.heroes = order.map((kind) => ({ kind, owned: owned.has(kind), spot: { x: 0, y: 0, fig: 0, row: 0, slot: 0 }, ready: owned.has(kind) && markReady(meta, kind), sheet: UNITS[kind].sheet }));
+    const order = fieldOrder(ALL_HEROES, owned, (k) => kindPower(meta, k)).filter((k) => owned.has(k));
+    this.heroes = order.map((kind) => ({ kind, owned: true, spot: { x: 0, y: 0, fig: 0, row: 0, slot: 0 }, ready: markReady(meta, kind), sheet: UNITS[kind].sheet }));
+    this.locked = ALL_HEROES.length - owned.size;
     // (each owned hero's plate is made again: its level or stars may have moved)
     this.plates.clear();
-    this.canvas.setAttribute('aria-label', `The Hero Field: ${owned.size} of ${ALL_HEROES.length} heroes. Tap a hero for its card.`);
+    this.canvas.setAttribute('aria-label', `The Hero Field: ${owned.size} of ${ALL_HEROES.length} heroes. Tap a hero for its card.${this.locked ? ` ${this.locked} shadows behind them are heroes still to unlock.` : ''}`);
     this.lay();
     this.kick();
   }
 
   /** The field's size and the heroes' places, for the page's size now. */
   private lay(): void {
-    if (!this.vw || !this.heroes.length) return;
-    ({ w: this.w, h: this.h } = fieldSize(this.vw, this.vh));
-    // (the title over the sky and the buttons' row at the foot, by their sizes in heroField.css: measured, they read 0 on a page not yet
-    //  laid out)
-    const spots = layField(this.heroes.length, this.w, this.h, Math.max(this.h * SKY_SHARE, HEAD_PX + 34), BAR_PX + 34);
+    if (!this.vw || !this.meta) return;
+    // (HERO-FIELD 2: the owned in a loose clump, the blobs clumped behind them, the field only as wide as they need; the title over the
+    //  sky by its size in heroField.css: measured, it reads 0 on a page not yet laid out)
+    const lay = clumpField(this.heroes.length, this.locked, this.vw, this.vh, Math.max(this.vh * SKY_SHARE, HEAD_PX + 34), this.meta.seed ?? 1);
+    ({ w: this.w, h: this.h } = lay);
+    this.blobs = lay.blobs;
     this.heroes.forEach((hero, i) => {
-      hero.spot = spots[i];
+      hero.spot = lay.owned[i];
       // (an owned hero in its look at its rank, once that sheet is loaded)
       if (hero.owned && this.meta) {
         const full = heroRank(this.meta, hero.kind);
@@ -389,34 +340,22 @@ export class HeroField {
     const s = this.cam!.s;
     const chev = this.heroes.find((h) => h.ready && tapChevron(p, s, h.spot));
     if (chev) return this.hooks.onRise(chev.kind);
+    // (an owned hero first: they stand in front of the blobs)
     const i = tapHero(p, s, this.heroes.map((h) => h.spot));
-    if (i < 0) return;
-    const hero = this.heroes[i];
-    if (hero.owned) this.hooks.onPick(hero.kind);
-    else this.openLocked(hero.kind);
+    if (i >= 0) return this.hooks.onPick(this.heroes[i].kind);
+    if (tapBlob(p, s, this.blobs)) this.openLocked();
   }
 
-  /** A silhouette's card: how the hero joins (its shards, or its tale), a standard ornate card. */
-  private openLocked(kind: string): void {
-    const m = this.meta;
-    if (!m) return;
-    const lock = lockInfo(m, kind);
-    if (!lock) return;
-    const menu = ornateMenu({ id: 'hfLocked', eyebrow: 'The Hero Field', title: lock.named ? heroName(kind) : 'A hero not yet met', sub: lock.short, asked: true });
-    const well = menuWell(menu.body);
-    well.append(el('p', 'hfLockLine', `${lock.line}.`));
-    if (lock.need > 0 && lock.now > 0) {
-      const bar = el('div', 'hfLockBar');
-      const fill = el('i');
-      fill.style.width = `${Math.round((100 * lock.now) / lock.need)}%`;
-      bar.append(fill);
-      well.append(bar);
-    }
-    menuNote(menu.body, lock.named || lock.need ? 'Every hero is as strong as any other: collect the ones you like.' : 'Its tale is told in Gwen’s tavern, on the war table’s quest notes, once you are ready for it.');
-    const recruit = lock.need > 0 && this.hooks.onRecruit;
+  /** The blobs' card (HERO-FIELD 2): how many heroes are still to unlock, and how heroes are unlocked; a standard ornate card. There is no
+   *  one hero to name: every blob stands for one still to find. */
+  private openLocked(): void {
+    const n = this.locked;
+    if (!n) return;
+    const menu = ornateMenu({ id: 'hfLocked', eyebrow: 'The Hero Field', title: `${n} ${n === 1 ? 'hero' : 'heroes'} still to unlock`, asked: true });
+    menuNote(menu.body, lockedLine());
     menuFoot(menu, {
       back: { word: 'close' },
-      ...(recruit ? { primary: { label: 'To the Recruit tab', onClick: () => { menu.close(); this.hooks.onRecruit!(); } } } : {}),
+      ...(this.hooks.onRecruit ? { primary: { label: 'To the Recruit tab', onClick: () => { menu.close(); this.hooks.onRecruit!(); } } } : {}),
     });
   }
 
@@ -450,9 +389,35 @@ export class HeroField {
     const k = res * cam.s;
     g.setTransform(k, 0, 0, k, res * (this.vw / 2 - cam.x * cam.s), res * (this.vh / 2 - cam.y * cam.s));
     this.drawMotes(t, vx0, vy0, vwW, vhW);
-    // (the heroes on the screen, back to front; the rest are not drawn at all)
     let made = 0;
     let n = 0;
+    // (HERO-FIELD 2: the blobs, behind the owned, back to front, each a shaded shape of its own size; only those on the screen)
+    for (const b of this.blobs) {
+      if (!boxOnScreen(blobBox(b), cam, this.vw, this.vh)) continue;
+      let pic = this.blobPics.get(b.shape);
+      if (!pic && made < MAKE_PER_FRAME) {
+        pic = bake(this.blobPics, b.shape, blobOf(b.shape));
+        made++;
+      }
+      if (!pic) {
+        this.dirty = true;
+        continue;
+      }
+      g.globalAlpha = 0.8;
+      g.drawImage(this.sprites().shadow, b.x - b.size * 0.3, b.y - b.size * 0.08, b.size * 0.6, b.size * 0.16);
+      // (a slow breath, each blob at its own time; still with motion reduced)
+      const breathe = this.reduced ? 1 : 1 + 0.025 * Math.sin(t / 900 + b.x * 0.37);
+      const bw = b.size * 0.72;
+      const bh = b.size * breathe;
+      g.globalAlpha = 0.92;
+      g.save();
+      g.translate(b.x, b.y);
+      if (b.flip) g.scale(-1, 1);
+      g.drawImage(pic, -bw / 2, -bh, bw, bh);
+      g.restore();
+      g.globalAlpha = 1;
+    }
+    // (the owned heroes on the screen, back to front; the rest are not drawn at all)
     const seen = this.heroes.filter((h) => onScreen(h.spot, cam, this.vw, this.vh));
     seen.sort((a, b) => a.spot.y - b.spot.y || a.spot.x - b.spot.x);
     const want: string[] = [];
@@ -466,7 +431,7 @@ export class HeroField {
       }
       const sp = hero.spot;
       // (a soft shadow at its feet)
-      g.globalAlpha = hero.owned ? 0.75 : 1;
+      g.globalAlpha = 0.75;
       g.drawImage(this.sprites().shadow, sp.x - sp.fig * 0.32, sp.y - sp.fig * 0.09, sp.fig * 0.64, sp.fig * 0.18);
       g.globalAlpha = 1;
       const scale = sp.fig / info.figure;
@@ -478,23 +443,10 @@ export class HeroField {
       g.translate(sp.x, sp.y + sp.fig * 0.04);
       if (mirror) g.scale(-1, 1);
       g.imageSmoothingEnabled = false;
-      if (hero.owned) {
-        const idle = Math.max(0, info.rows.indexOf('idle'));
-        const count = info.counts.idle ?? 1;
-        const f = idleFrame(t, count, this.heroes.indexOf(hero), this.reduced);
-        g.drawImage(info.img, f * info.w, idle * info.h, info.w, info.h, -dw / 2, -dh, dw, dh);
-      } else {
-        let sil = this.silhouettes.get(hero.kind);
-        if (!sil && made < MAKE_PER_FRAME) {
-          sil = bake(this.silhouettes, hero.kind, silhouetteOf(info));
-          made++;
-        }
-        if (sil) {
-          // (the silhouette has a pixel of rim each side: drawn a pixel bigger)
-          const px = scale;
-          g.drawImage(sil, -dw / 2 - px * 2, -dh - px * 2, dw + px * 4, dh + px * 4);
-        } else this.dirty = true;
-      }
+      const idle = Math.max(0, info.rows.indexOf('idle'));
+      const count = info.counts.idle ?? 1;
+      const f = idleFrame(t, count, this.heroes.indexOf(hero), this.reduced);
+      g.drawImage(info.img, f * info.w, idle * info.h, info.w, info.h, -dw / 2, -dh, dw, dh);
       g.restore();
       n++;
     }
@@ -502,7 +454,7 @@ export class HeroField {
     // (the plates and chevrons, at the screen's own size so the words stay crisp at any zoom)
     g.setTransform(res, 0, 0, res, 0, 0);
     for (const hero of seen) {
-      if (!hero.owned || !this.meta) continue;
+      if (!this.meta) continue;
       const sp = hero.spot;
       const sx = (sp.x - cam.x) * cam.s + this.vw / 2;
       const sy = (sp.y - cam.y) * cam.s + this.vh / 2;
@@ -793,35 +745,42 @@ export class HeroField {
 
   /** An owned hero's plate: its name, its level and its stars, on a dark plate with a brass rim (CSS px times `res`). */
   private plateOf(kind: string, PLATE_W: number): HTMLCanvasElement {
+    // (HERO-FIELD 2: no plate behind the words, only the name and level (and rank stars), each with a dark outline and a soft shadow so
+    //  it reads on the plain)
     const m = this.meta!;
     const c = canvasOf(Math.round(PLATE_W * this.res), Math.round(PLATE_H * this.res));
     const g = c.getContext('2d')!;
     g.setTransform(this.res, 0, 0, this.res, 0, 0);
-    g.fillStyle = 'rgba(14,24,30,.82)';
-    g.strokeStyle = 'rgba(200,168,100,.9)';
-    g.lineWidth = 1;
-    g.beginPath();
-    g.roundRect?.(0.5, 0.5, PLATE_W - 1, PLATE_H - 1, 4);
-    g.fill();
-    g.stroke();
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillStyle = '#ffebbc';
-    let size = 9.5;
+    g.lineJoin = 'round';
+    const outlined = (text: string, x: number, y: number, fill: string) => {
+      g.shadowColor = 'rgba(0,0,0,.75)';
+      g.shadowBlur = 3;
+      g.strokeStyle = 'rgba(8,10,22,.92)';
+      g.lineWidth = 2.6;
+      g.strokeText(text, x, y);
+      g.shadowBlur = 0;
+      g.fillStyle = fill;
+      g.fillText(text, x, y);
+    };
+    let size = 10;
     const name = heroName(kind);
-    g.font = `600 ${size}px Georgia, serif`;
-    while (size > 7.5 && g.measureText(name).width > PLATE_W - 6) g.font = `600 ${(size -= 0.5)}px Georgia, serif`;
-    g.fillText(fitText(g, name, PLATE_W - 6), PLATE_W / 2, 6.5);
+    g.font = `700 ${size}px Georgia, serif`;
+    while (size > 7.5 && g.measureText(name).width > PLATE_W - 6) g.font = `700 ${(size -= 0.5)}px Georgia, serif`;
+    outlined(fitText(g, name, PLATE_W - 6), PLATE_W / 2, 6.5, '#ffefc8');
     const lv = `Lv ${levelOfKind(m, kind)}`;
     const rank = Math.min(takenRank(m, kind), MAX_RANK);
-    g.font = '8.5px Georgia, serif';
+    g.font = '600 8.5px Georgia, serif';
     const lw = g.measureText(lv).width;
     const sw = rank * 7;
     const x0 = PLATE_W / 2 - (lw + (rank ? 3 + sw : 0)) / 2;
     g.textAlign = 'left';
-    g.fillStyle = '#cfe2ff';
-    g.fillText(lv, x0, 15);
-    for (let i = 0; i < rank; i++) star(g, x0 + lw + 6.5 + i * 7, 14.5, 3.2, '#ffd36a');
+    outlined(lv, x0, 15.5, '#d8e8ff');
+    for (let i = 0; i < rank; i++) {
+      star(g, x0 + lw + 6.5 + i * 7, 15, 4, 'rgba(8,10,22,.9)');
+      star(g, x0 + lw + 6.5 + i * 7, 15, 3.2, '#ffd36a');
+    }
     return c;
   }
 }
@@ -845,28 +804,48 @@ function bake<K>(map: Map<K, Pic>, key: K, c: HTMLCanvasElement, done?: (b: Imag
   return c;
 }
 
-/** A silhouette of a sheet's first idle frame: tinted near black, with a faint pale rim (a pixel each side, so drawn a little bigger). */
-function silhouetteOf(info: NonNullable<ReturnType<typeof sheetInfo>>): HTMLCanvasElement {
-  const pad = 2;
-  const c = canvasOf(info.w + pad * 2, info.h + pad * 2);
+/** The blobs' card's line: how heroes are unlocked. */
+export const lockedLine = (): string => 'Heroes join you through summoning: collect a hero\u2019s shards at the Recruit tab, and a few are met at the end of a tale on the war table\u2019s quest notes.';
+
+/** One of the blobs' shapes (HERO-FIELD 2): a soft, shaded, roughly figure-like mound, a head's bump on a body, no hero's outline; dark
+ *  blue-black with a faint cold rim of light at its top and edges. Each shape leans and swells its own way. */
+function blobOf(shape: number): HTMLCanvasElement {
+  const W = 72;
+  const H = 100;
+  const c = canvasOf(W, H);
   const g = c.getContext('2d')!;
-  g.imageSmoothingEnabled = false;
-  const idle = Math.max(0, info.rows.indexOf('idle'));
-  // (the rim: the frame drawn round its own place, in a cold pale blue)
-  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) g.drawImage(info.img, 0, idle * info.h, info.w, info.h, pad + dx, pad + dy, info.w, info.h);
-  g.globalCompositeOperation = 'source-in';
-  g.fillStyle = 'rgba(150,190,255,.55)';
-  g.fillRect(0, 0, c.width, c.height);
-  // (the body itself, near black, over the rim)
-  const body = canvasOf(info.w, info.h);
-  const bg = body.getContext('2d')!;
-  bg.imageSmoothingEnabled = false;
-  bg.drawImage(info.img, 0, idle * info.h, info.w, info.h, 0, 0, info.w, info.h);
-  bg.globalCompositeOperation = 'source-in';
-  bg.fillStyle = '#0b0d16';
-  bg.fillRect(0, 0, info.w, info.h);
-  g.globalCompositeOperation = 'source-over';
-  g.drawImage(body, pad, pad);
+  const r = seeded(0xb10b + shape * 977);
+  // (a soft mound: a round-shouldered body, its own width and lean, a head's bump on it, and now and then a second lump at its side)
+  const bodyW = 19 + r() * 9;
+  const bodyH = 30 + r() * 14;
+  const headR = 9 + r() * 5;
+  const lean = (r() - 0.5) * 12;
+  const cy = H - bodyH - 4;
+  const path = new Path2D();
+  path.ellipse(W / 2, cy + bodyH * 0.35, bodyW, bodyH, 0, 0, Math.PI * 2);
+  path.ellipse(W / 2 + lean, cy - bodyH * 0.55, headR, headR * 1.15, 0, 0, Math.PI * 2);
+  if (r() < 0.55) path.ellipse(W / 2 + (r() < 0.5 ? -1 : 1) * (bodyW * 0.75), cy + bodyH * 0.1, 6 + r() * 5, 12 + r() * 8, (r() - 0.5) * 0.9, 0, Math.PI * 2);
+  // (cut flat at the ground, so it stands)
+  g.save();
+  g.beginPath();
+  g.rect(0, 0, W, H - 4);
+  g.clip();
+  g.filter = 'blur(4px)';
+  // (the faint rim first, a little larger; then the body over it)
+  g.save();
+  g.translate(W / 2, H);
+  g.scale(1.07, 1.04);
+  g.translate(-W / 2, -H);
+  g.fillStyle = 'rgba(150,190,255,.3)';
+  g.fill(path);
+  g.restore();
+  const shade = g.createRadialGradient(W / 2 - 6, cy - bodyH * 0.2, 2, W / 2, cy + bodyH * 0.3, bodyH * 1.4);
+  shade.addColorStop(0, 'rgba(46,54,92,.95)');
+  shade.addColorStop(0.5, 'rgba(18,20,40,.96)');
+  shade.addColorStop(1, 'rgba(8,9,20,.97)');
+  g.fillStyle = shade;
+  g.fill(path);
+  g.restore();
   return c;
 }
 
