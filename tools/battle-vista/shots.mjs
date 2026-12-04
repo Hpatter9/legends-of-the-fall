@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
+import { chromiumPath } from '../lib/browser.mjs';
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const ALL = ['highlands', 'forest', 'snow', 'desert', 'volcano', 'dungeon', 'plains', 'autumn', 'swamp', 'graveyard', 'ruins', 'temple', 'crystal', 'forge', 'shrine', 'warcamp', 'oasis'];
@@ -29,7 +30,7 @@ const srv = createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[p.split('.').pop()] ?? 'application/octet-stream' });
   r.end(readFileSync(p));
 }).listen(PORT);
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const PARTY = ['knight', 'paladin', 'archer', 'wizard', 'cleric'];
 const fails = [];
 const check = (ok, what) => { if (!ok) fails.push(what); if (!ok || args.includes('--verbose')) console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };

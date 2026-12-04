@@ -6,9 +6,10 @@
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync } from 'node:fs';
 import { serve } from '../audit/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const exe = ['/opt/pw-browsers/chromium', '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find((p) => existsSync(p));
+const exe = chromiumPath();
 const browser = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const dir = 'docs/samples/cosmetics';
 mkdirSync(dir, { recursive: true });

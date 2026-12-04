@@ -3,12 +3,13 @@
 import { serve, HEROES, saveScript } from '../audit/lib.mjs';
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const port = Number(process.argv[2] ?? 8252);
 const out = process.argv[3] ?? 'out/shots/summon-tarot';
 mkdirSync(out, { recursive: true });
 const srv = serve('out/web', port);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, hasTouch: true });
 const page = await ctx.newPage();
 page.on('pageerror', (e) => console.log('PAGE ERROR', e.message));

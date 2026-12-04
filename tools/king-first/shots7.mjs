@@ -1,15 +1,16 @@
 // KING-FIRST 7 (docs/notes/king-first-7.md): screenshots of a king's quest at the three phone sizes, its last part: the Gilded Necromancer's
-// card offering "Paid in Full" on the tavern's board (in his own painting), the story before (him speaking), the fight, the arrival after the
-// win (he joins), and the Quest complete card with his row. `npm run web`, then `node tools/king-first/shots7.mjs [port]`; pictures go to
+// paper "Paid in Full" on the quest board, the story before (him speaking), the fight, the beat after the win (he joins your banner), its
+// paper stamped Complete, and its claim: the Quest complete card with his row. (QUEST-BOARD: a quest is no longer offered from a giver's card in the
+// tavern nor fought from the log; its paper on the board carries its Fight and its claim.) `npm run web`, then `node tools/king-first/shots7.mjs [port]`; pictures go to
 // docs/samples/king-first-7/. The fight is hurried along by thinning the foes: a screenshot tool's shortcut, not the game's.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { serve } from '../battle-ui/lib.mjs';
-const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
+const { chromium } = createRequire(import.meta.url)('playwright');
 
 const port = Number(process.argv[2] ?? 8827);
 const server = serve('out/web', port);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const HEROES = ['knight', 'samurai', 'archer', 'kunoichi', 'wizard', 'peasant', 'samuraiCommander', 'cleric'];
 const rec = () => ({ waves: 15, best: 15, won: 15, clears: 1, stars: { 15: 3 } });
 // (every army cleared, as the quest battles' own tool has it: the stars open the Auto place helper, which the fight uses)
@@ -47,7 +48,6 @@ async function boot(w, h, quests) {
   return { ctx, page };
 }
 
-const heroesTab = (page) => page.evaluate(() => [...document.querySelectorAll('.hmTab')].find((b) => b.textContent.includes('Heroes')).click());
 const shot = (page, name, w) => page.screenshot({ path: `docs/samples/king-first-7/${name}-${w}.png` });
 const visible = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!e && !e.hidden && e.getClientRects().length > 0; }, sel);
 const phase = (page) => page.evaluate(() => window.__game.b.phase);
@@ -64,25 +64,21 @@ const autoPlace = (page) => page.evaluate(() => document.getElementById('auto').
 const leaveEvent = (page) => page.evaluate(() => { const o = [...document.querySelectorAll('.evcard .opt, .evcard button')].filter((e) => e.getClientRects().length); o[o.length - 1]?.click(); });
 const thin = (page, side) => page.evaluate((s) => { for (const u of window.__game.b.units) if (u.side === s && u.alive) { u.hp = Math.min(u.hp, 1); u.shield = 0; } }, side);
 
-async function toTavernLog(page) {
-  await heroesTab(page);
+/** Put away a first-time tutorial card over the fight. */
+const closeTips = (page) => page.evaluate(() => document.querySelectorAll('#tutorialCard').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+/** The quest board opened on a quest's paper, and a button of its pressed (by its words). */
+async function onPaper(page, id, name, w, press) {
+  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+  await page.evaluate((q) => window.__game.home.openQuests('board', q), id);
   await page.waitForTimeout(1500);
-  if (!(await page.$('.tvRoom'))) await heroesTab(page);
-  await page.waitForTimeout(800);
+  await shot(page, name, w);
+  await page.evaluate((t) => [...document.querySelectorAll('.omVeil button')].find((b) => b.textContent.trim() === t && b.getClientRects().length)?.click(), press);
+  await page.waitForTimeout(1200);
 }
 
 for (const [w, h] of SIZES) {
-  const { ctx, page } = await boot(w, h, { active: [], offers: ['kqNecro3'], done: ['kqNecro1', 'kqNecro2'] });
-  await toTavernLog(page);
-  await page.evaluate(() => window.__game.home.tavern.quests.onGiver('kNecro'));
-  await page.waitForTimeout(600);
-  await shot(page, 'offer', w);
-  await page.evaluate(() => document.querySelector('.qcRow button.primary').click());
-  await page.waitForTimeout(600);
-  await page.evaluate(() => document.querySelector('.qcCard .qcRow button:not(.primary)')?.click());
-  await page.waitForTimeout(600);
-  await page.evaluate(() => document.querySelector('.qlFight').click());
-  await page.waitForTimeout(900);
+  const { ctx, page } = await boot(w, h, { active: [{ id: 'kqNecro3', progress: 0 }], offers: [], done: ['kqNecro1', 'kqNecro2'] });
+  await onPaper(page, 'kqNecro3', 'paper', w, 'Fight');
   await page.evaluate(() => document.getElementById('ptGo').click());
   await page.waitForTimeout(3200);
   await shot(page, 'story', w);
@@ -94,6 +90,12 @@ for (const [w, h] of SIZES) {
   await autoPlace(page);
     let fought = false;
     for (let i = 0; i < 400; i++) {
+      // (a first-time tutorial card is put away; a story still playing before the fight is skipped, and only a scene after it is the beat)
+      await closeTips(page);
+      if (!fought && (await page.evaluate(() => window.__game.scenes.playing))) {
+        await skipScenes(page);
+        continue;
+      }
       if (await page.evaluate(() => window.__game.scenes.playing)) {
         await page.waitForTimeout(1500);
         await shot(page, 'beat', w);
@@ -130,6 +132,8 @@ for (const [w, h] of SIZES) {
       } else await page.waitForTimeout(500);
     }
   await page.waitForTimeout(800);
+  // (won: the paper stamped Complete; its claim shows the Quest complete card)
+  await onPaper(page, 'kqNecro3', 'stamped', w, 'Claim reward');
   await shot(page, 'handin', w);
   await ctx.close();
 }

@@ -163,11 +163,30 @@ above is gone.
     - `art-wire-small`, `anime-heroes`, `ux-fixes`, `secret-heroes`, `guest-hero`.
   - **The old call.** The tools that still called `openSheet` the old way (with the roster's flag before the tab) were brought up to
     date.
-  - **Left as they are.** A few older tools still reach the tavern page, which went in HERO-FIELD's first part, or its cards:
-    - `tavern`, `tavern-life`, `quests`, `quest-battles`, `king-first/shots7`;
-    - `bench-titles`, `ui/shots2`, `ui/chest-extras-shots`, `ascended/checks`.
+  - **The last tools that reached the tavern** (after 0.698, the director's follow-up; the same rule):
+    - **Deleted**, as their job went with the tavern or the old quest log:
+      - `tavern/shots` (its rooms) and `tavern-life/shots` and `patrons` (its life and patrons);
+      - `quests/shots` and `shots2` (the giver's offers, the log's tabs, the drop confirm, all gone with QUEST-BOARD);
+      - `quest-stars/shots` (the log's tabs with stars);
+      - `ui/shots2` (the old pixel UI's screens, upright and sideways: the sideways layout is gone and its start no longer reached
+        the page).
 
-    They are outside this change and were not run.
+      The tavern's art tools (`tavern/gen.sh`, `hall.py`, `tavern-life/bring.py`, `cut.py`) stay, as their art is still in `src/`.
+    - **Fixed**, each run once at 393 and its pictures thrown away:
+      - `quest-battles/shots`, `king-first/shots7` and `lost/shots`: a quest is fought from its paper on the quest board
+        (`openQuests('board', id)`, then Fight) and claimed there (Claim reward, the Quest complete card). A first-time tutorial card is
+        put away and a story still playing before the fight skipped, so the win's beat is caught. The party screen's locked slot is
+        gone with the old party screen. These run start to end.
+      - `bench-titles`, `ui/chest-extras-shots` and `ascended/checks`: a hero's page is opened as a tap on the field opens it
+        (`openSheet`), in place of the roster's card.
+        - `bench-titles` passed every check.
+        - `chest-extras` also had its tome sheet closed by the standard menu's Close (an older break), and ran clean.
+        - `ascended` was not run.
+      - `gear-build/shots` and `ui-consistency/shots`: Hester's Stall is opened by the Recruit tab's Shop (`hall.hooks.onShop`), as the
+        tavern's stall door is gone; checked to open the Stall with its tabs.
+    - **The old browser path.** About a hundred older tools still name a browser path that is no longer in the container
+      (`/opt/pw-browsers/chromium-1194`). Those fixed here were run with that line changed in a throwaway copy; the path itself is left
+      for a sweep of its own.
   `tools/hall/shots.mjs` and `tools/store-ready/shots.mjs` now open the Hall from the castle.
 
 ## Cheap on a phone

@@ -5,12 +5,12 @@
 // and panned to its far end); the war table with its quest notes (new and ready), a note's card and the quest
 // board's full list. Fails if a name covers a hero, a tap misses, or the page throws.
 import { mkdirSync } from 'node:fs';
-import { serve, openGame, toField, closeAll, playwright, midSave, heroKinds } from './lib.mjs';
+import { serve, openGame, toField, closeAll, playwright, chromiumPath, midSave, heroKinds } from './lib.mjs';
 const dir = process.argv[2] || 'docs/samples/hero-field';
 mkdirSync(dir, { recursive: true });
 const server = serve();
 const port = server.address().port;
-const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await playwright.chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const failures = [];
 let checks = 0;
 const check = (name, ok, detail = '') => { checks++; console.log(ok ? 'ok  ' : 'FAIL', name, ok ? '' : detail); if (!ok) failures.push(name); };

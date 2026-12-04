@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const port = Number(process.argv[2] ?? 8871);
 const root = resolve('out/web');
@@ -17,7 +18,7 @@ const server = createServer((req, res) => {
   catch { res.writeHead(404); res.end(); }
 }).listen(port, '127.0.0.1');
 mkdirSync('docs/samples', { recursive: true });
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const errors = [];
 const shot = (page, name) => page.screenshot({ path: `docs/samples/stand-retreat-${name}.png` });
 
