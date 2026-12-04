@@ -256,6 +256,8 @@ function drawBoard(list: HTMLElement, m: Meta, redraw: () => void, hooks: LogHoo
   chip('All', boardLength === null, () => (boardLength = null), 'Show every length');
   for (const l of LENGTHS) chip(LENGTH_NAMES[l], boardLength === l, () => (boardLength = boardLength === l ? null : l), `Show ${LENGTH_NAMES[l]} quests only`);
   list.append(bar);
+  // (a full log says so above the board's quests, where it is always in sight: at its foot it was cut off by the list's edge, HERO-FIELD)
+  if ((m.quests?.active.length ?? 0) >= ACTIVE_MAX) list.append(el('p', 'qlEmpty qlFull', `Your log is full: ${ACTIVE_MAX} quests at a time. Hand one in to take another.`));
   const offers = all
     .filter((o) => boardLength === null || lengthOf(questById(o.id)!) === boardLength)
     .sort((a, b) => (starsOf(questById(a.id)!) - starsOf(questById(b.id)!)) * (boardSort === 'easy' ? 1 : -1));
@@ -281,7 +283,6 @@ function drawBoard(list: HTMLElement, m: Meta, redraw: () => void, hooks: LogHoo
     row.append(questFace(q), body, side);
     list.append(row);
   }
-  if ((m.quests?.active.length ?? 0) >= ACTIVE_MAX) list.append(el('p', 'qlEmpty', `Your log is full: ${ACTIVE_MAX} quests at a time. Hand one in to take another.`));
 }
 
 function drawDone(list: HTMLElement, m: Meta, hooks: LogHooks): void {

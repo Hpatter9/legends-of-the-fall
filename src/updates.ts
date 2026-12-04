@@ -27,6 +27,18 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.692.0',
+    date: '2026-12-03',
+    title: 'Nivra springs, and Vaelkhar\'s total dark',
+    notes: ['Nivra coils on the board and springs up out of sight, painted by hand, with frost and light streaks over the launch.', 'Askel howls, Aurelan opens his eyes, Voltara\'s cage closes and Vaelkhar falls to total black with chains before his strike.'],
+  },
+  {
+    version: '0.691.0',
+    date: '2026-12-03',
+    title: 'The Hero Field, and quests on the war table',
+    notes: ['The Tavern is now the Hero Field: every hero stands on a misty spirit plain you can pan and pinch. Yours play their idle; the rest wait as shadows.', 'Tap a hero for its card, or a shadow to see how to unlock it. The Hall, Upgrades, Trophies, Gwen and the Shop sit in a row over the field.', 'Quests are pinned notes on the war table by the camp they belong to, glowing when new or ready; the quest board is the bundle by the keep.'],
+  },
+  {
     version: '0.690.0',
     date: '2026-12-03',
     title: 'Fuller kings, and beaten armies laid low',
