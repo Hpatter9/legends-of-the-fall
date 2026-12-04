@@ -2,8 +2,8 @@
 //   node tools/hero-field/shots.mjs [DIR]     pictures into DIR (default docs/samples/hero-field), `<shot>-<width>.jpg`
 // The field opened, panned to each end, zoomed in and back out; a hero's card and the blobs' card (HERO-FIELD 2: no names over another
 // hero, every owned hero tappable, no row of buttons; two or three rows, every blob behind every hero, and the field with 60 owned at rest
-// and panned to its far end); the war table with its quest notes (new and ready), a note's card and the quest
-// board's full list. Fails if a name covers a hero, a tap misses, or the page throws.
+// and panned to its far end); the war table with the quest board's bundle by the keep (WAR-TABLE-NOTES: no note for each quest) and the
+// quest board's full list. Fails if a name covers a hero, a tap misses, or the page throws.
 import { mkdirSync } from 'node:fs';
 import { serve, openGame, toField, closeAll, playwright, chromiumPath, midSave, heroKinds } from './lib.mjs';
 const dir = process.argv[2] || 'docs/samples/hero-field';
@@ -158,40 +158,19 @@ try {
     await page.evaluate(() => window.__game.home.tavern.view('home'));
     // (HERO-FIELD 2: the row of buttons is gone)
     check(`no row of buttons over the field ${width}`, !(await page.locator('.hfBar, .hfBtn').count()));
-    // (the war table with its quest notes: new ones and one ready, the board's bundle by the keep)
+    // (the war table: the quest board's bundle by the keep, and no note for each quest (WAR-TABLE-NOTES))
     await page.evaluate(() => window.__game.home.openArmies());
     await page.waitForTimeout(1200);
     await closeAll(page);
     await page.waitForTimeout(500);
     await shot('table-quests');
     const notes = await page.evaluate(() => document.querySelector('.wtRoot').table.notesOnScreen());
-    const kinds = new Set(notes.map((n) => n.kind));
-    check(`notes new, ready and under way, and the board, on the table ${width}`, ['new', 'ready', 'going', 'board'].every((k) => kinds.has(k)), [...kinds].join());
-    // (zoomed in on the keep: the bundle and the notes round it)
-    await page.evaluate(() => { const t = document.querySelector('.wtRoot').table; const l = t.laid[0]; t.view({ x: l.x - 80, y: l.y - 40, s: 0.9 }); });
-    await page.waitForTimeout(500);
-    await shot('table-quests-near');
-    // (a note's card: the ready one)
+    check(`the board's bundle alone on the table ${width}`, notes.length === 1 && notes[0].kind === 'board', notes.map((n) => n.kind).join());
     const tbox = await page.locator('.wtCanvas').boundingBox();
-    let nts = await page.evaluate(() => document.querySelector('.wtRoot').table.notesOnScreen());
-    let ready = nts.find((n) => n.kind === 'ready');
-    if (ready.at[0] < 30 || ready.at[0] > tbox.width - 30 || ready.at[1] < 30 || ready.at[1] > tbox.height - 30) {
-      await page.evaluate((id) => { const t = document.querySelector('.wtRoot').table; const l = t.laid[t.notes.findIndex((n) => n.id === id) + 1]; t.view({ x: l.x, y: l.y, s: 1.2 }); }, ready.id);
-      await page.waitForTimeout(400);
-      nts = await page.evaluate(() => document.querySelector('.wtRoot').table.notesOnScreen());
-      ready = nts.find((n) => n.kind === 'ready');
-    }
-    await shot('table-ready-note');
-    await page.mouse.click(tbox.x + ready.at[0], tbox.y + ready.at[1]);
-    await page.waitForTimeout(600);
-    up = await page.evaluate(upNow);
-    // (QUEST-BOARD: a note opens the quest board on its own paper)
-    check(`a tap on a note opens the quest board ${width}`, up.includes('menu:questBoard'), up.join());
-    await shot('table-note-card');
-    await closeAll(page);
     // (the bundle: the quest board)
-    await page.evaluate(() => { const t = document.querySelector('.wtRoot').table; const l = t.laid[0]; t.view({ x: l.x - 60, y: l.y, s: 1.2 }); });
+    await page.evaluate(() => { const t = document.querySelector('.wtRoot').table; const l = t.bundle; t.view({ x: l.x - 60, y: l.y, s: 1.2 }); });
     await page.waitForTimeout(400);
+    await shot('table-quests-near');
     const board = (await page.evaluate(() => document.querySelector('.wtRoot').table.notesOnScreen())).find((n) => n.kind === 'board');
     await page.mouse.click(tbox.x + board.at[0], tbox.y + board.at[1]);
     await page.waitForTimeout(800);
