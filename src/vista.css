@@ -7,6 +7,11 @@
               linear-gradient(180deg, var(--bvTop) 0%, var(--bvMid) 42%, var(--bvDeep) 92%); }
 #sky > .bvPaint { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; overflow: hidden; background: none; }
 #sky > .bvPaint > .bvPic { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; }
+/* (its edges feathered into the deep, which takes its own colours there: pinched well out, where it is smaller than the screen, no edge shows) */
+#sky > .bvPaint { -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 5%, #000 94%, transparent);
+  -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent) intersect, linear-gradient(180deg, transparent, #000 5%, #000 94%, transparent); }
+#sky > .bvFill { position: absolute; inset: -6%; width: 112%; height: 112%; max-width: none; object-fit: cover; filter: blur(18px) brightness(0.8); transform: none; pointer-events: none; }
+#sky.bvPainted > .bvDeep { background: linear-gradient(180deg, var(--bvTop) 0%, var(--bvTop) 22%, var(--bvDeep) 78%); }
 /* (its life, laid on it in its own shares: water's shimmer, a light's slow glow, birds crossing, mist lying in a hollow) */
 #sky > .bvPaint > div.bvLife { position: absolute; right: auto; bottom: auto; transform: none; background: none; pointer-events: none; }
 #sky > .bvPaint > .bvL-shimmer { mix-blend-mode: screen; opacity: 0.35;

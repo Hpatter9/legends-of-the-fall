@@ -32,14 +32,29 @@ const PARTY = ['knight', 'paladin', 'archer', 'wizard', 'cleric'];
 const fails = [];
 const check = (ok, what) => { if (!ok) fails.push(what); if (!ok || args.includes('--verbose')) console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 
-/** Whether the backdrop covers the screen: every layer that paints it (the vista's painting, or the stand-in) spans the whole viewport. */
-const covers = (page) => page.evaluate(() => {
+/** Whether the backdrop covers the screen. `strict`: the painting itself must (the deploy view, mid-fight, pinched in); else (pinched well
+ *  out, where a painting locked to the board may be smaller than the screen) the deep under it must, the painting's edges feathered into
+ *  it. A land without its painting is judged by its stand-in, which always fills the screen. */
+const covers = (page, strict = true) => page.evaluate((strict) => {
   const sky = document.getElementById('sky');
   const pic = sky?.querySelector('.bvPaint');
-  const box = (pic ?? sky).getBoundingClientRect();
-  const ok = box.left <= 0.5 && box.top <= 0.5 && box.right >= innerWidth - 0.5 && box.bottom >= innerHeight - 0.5;
-  return { ok, box: [box.left, box.top, box.right, box.bottom].map(Math.round), painted: !!pic };
-});
+  const fill = sky?.querySelector('.bvFill') ?? sky?.querySelector('.bvDeep') ?? sky;
+  const r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
+  const coversScreen = (e) => { const b = e.getBoundingClientRect(); return b.left <= 0.5 && b.top <= 0.5 && b.right >= innerWidth - 0.5 && b.bottom >= innerHeight - 0.5; };
+  if (!coversScreen(fill)) return { ok: false, box: r(fill), paint: null };
+  if (!strict || !pic) return { ok: true, box: r(fill), paint: pic ? r(pic) : null };
+  // (the painting's own parallelogram, from its matrix, must hold the room the player sees above the hero panel)
+  const m = new DOMMatrix(getComputedStyle(pic).transform);
+  const W = pic.offsetWidth, H = pic.offsetHeight;
+  // (its full extent: the feather at its rim melts into the blurred copy of itself behind it, so it is no edge)
+  const fx = 0, fy = 0;
+  const quad = [[fx, fy], [W - fx, fy], [W - fx, H - fy], [fx, H - fy]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
+  const panel = document.getElementById('panel')?.getBoundingClientRect();
+  const foot = panel && panel.top > 0 ? panel.top : innerHeight;
+  const inside = ([x, y]) => quad.every((a, i) => { const b = quad[(i + 1) % 4]; return (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) >= -0.5; });
+  const ok = [[0, 0], [innerWidth, 0], [0, foot], [innerWidth, foot]].every(inside);
+  return { ok, box: quad.map((q) => q.map(Math.round).join(',')).join(' '), paint: r(pic) };
+}, strict);
 
 for (const [w, h] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: DPR, hasTouch: true, reducedMotion: REDUCED ? 'reduce' : 'no-preference' });
@@ -71,7 +86,7 @@ for (const [w, h] of SIZES) {
       g.autoArrange(true);
     }, [PARTY, land]);
     await page.waitForTimeout(1600);
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < 6; k++) {
       await gotIt();
       await page.waitForTimeout(500);
     }
@@ -96,8 +111,8 @@ for (const [w, h] of SIZES) {
       if (!ONLY.includes(k)) continue;
       await page.evaluate((which) => { const g = window.__game; const l = g.camLimits(); g.zoomTo(l[which], innerWidth / 2, innerHeight * 0.4); }, which);
       await page.waitForTimeout(400);
-      const c = await covers(page);
-      check(c.ok, `${tag} pinched ${k}: the backdrop covers the screen (${c.box})`);
+      const c = await covers(page, k === 'in');
+      check(c.ok, `${tag} pinched ${k}: the backdrop covers the screen (${c.box}; painting ${c.paint})`);
       await page.screenshot({ path: `${OUT}/${tag}-${k}.png` });
     }
     // (and dragged to each corner of its reach, pinched out: the backdrop still covers)
@@ -105,7 +120,7 @@ for (const [w, h] of SIZES) {
       for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
         await page.evaluate(([dx, dy]) => { const g = window.__game; const l = g.camLimits(); g.zoomTo((l.lo + 1) / 2, innerWidth / 2, innerHeight * 0.4); g.cx += dx * 5000; g.cy += dy * 5000; g.tx = g.cx; g.ty = g.cy; g.clampCam(); g.place(); }, [dx, dy]);
         await page.waitForTimeout(120);
-        const c = await covers(page);
+        const c = await covers(page, false);
         check(c.ok, `${tag} dragged to a corner (${dx}, ${dy}): the backdrop covers the screen (${c.box})`);
       }
     }

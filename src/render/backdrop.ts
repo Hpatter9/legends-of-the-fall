@@ -8,8 +8,8 @@
 import { worldPicture } from '../sanctuaryArt';
 import type { RiftWorld } from '../sim/sanctuary';
 import type { Area } from '../sim/board';
-import { standInShift, VISTA, VISTA_LIFE, vistaPlace, vistaUrl } from './vistaRules';
-import { VISTA_PAINTED } from '../vistaArtData';
+import { PAINT_H, PAINT_W, lockedMatrix, PLATEAUS, standInShift, VISTA, VISTA_LIFE, vistaPlace, vistaUrl, type Plateau } from './vistaRules';
+import { VISTA_EDGES, VISTA_PAINTED } from '../vistaArtData';
 
 const LAYERS: Record<Area, number> = { highlands: 5, forest: 5, snow: 3, desert: 5, volcano: 3, dungeon: 4, plains: 4, autumn: 5, swamp: 6, graveyard: 6, ruins: 6, temple: 5, crystal: 5, forge: 4, shrine: 6, warcamp: 5, oasis: 5 };
 const file = (area: Area, n: number) => (area === 'highlands' ? `bg${n}.png` : `areas/${area}/bg${n}.png`);
@@ -40,6 +40,9 @@ let layers: { paint: HTMLElement | null; drift: HTMLElement | null } = { paint: 
 /** Where the board's middle rests on the screen when it is pinched all the way out (a share of the screen's height; the page says). */
 let restY = 0.4;
 let last = { fx: 0, fy: 0, zoom: 1 };
+/** The land shown, and where the board is on the screen (the world's scale and origin, its tiles' box): a painting is locked to it. */
+let land: Area | null = null;
+let lock: { k: number; ox: number; oy: number; board: Plateau } | null = null;
 
 /** The files of an area's old parallax layers, back to front (the story films lay their own copy). */
 export const backdropFiles = (area: Area): string[] => Array.from({ length: LAYERS[area] }, (_, i) => file(area, i + 1));
@@ -63,6 +66,7 @@ export function setBackdrop(area: Area, world?: RiftWorld): void {
     sky.style.setProperty('--tint', TINT[area]);return;
   }
   const look = VISTA[area];
+  land = area;
   sky.classList.add('bvOn');
   sky.dataset.land = area;
   sky.style.setProperty('--bvTop', look.top);
@@ -71,10 +75,26 @@ export function setBackdrop(area: Area, world?: RiftWorld): void {
   sky.style.setProperty('--bvMist', look.mist);
   sky.style.setProperty('--bvMote', look.moteColour);
   sky.style.setProperty('--tint', TINT[area]);
+  // (a painted land: its deep takes the painting's own colours at its top and its foot, so where the painting is smaller than the screen
+  // its feathered edges fade into them)
+  const edge = VISTA_EDGES[area];
+  sky.classList.toggle('bvPainted', !!edge);
+  if (edge) {
+    sky.style.setProperty('--bvTop', edge[0]);
+    sky.style.setProperty('--bvMid', edge[1]);
+    sky.style.setProperty('--bvDeep', edge[1]);
+  }
   // (the deep: the stand-in's gradient, under the painting too while it is fetched)
   sky.append(el('bvDeep'));
   if (VISTA_PAINTED.includes(area)) {
     // (the painting, and its life laid on it in its own shares, so they move with it: `VISTA_LIFE`)
+    // (behind it, the same painting blurred over the whole screen: where the painting locked to the board is smaller than the screen, its
+    // feathered edges melt into its own colours. Still, so its blur is drawn once)
+    const fill = el('bvFill', 'img') as HTMLImageElement;
+    fill.alt = '';
+    fill.decoding = 'async';
+    fill.src = vistaUrl(area);
+    sky.append(fill);
     const paint = el('bvPaint');
     const img = el('bvPic', 'img') as HTMLImageElement;
     img.alt = '';
@@ -110,6 +130,15 @@ export function setVistaRest(share: number): void {
   if (Number.isFinite(share) && share > 0 && share < 1) restY = share;
 }
 
+/** BATTLE-VISTA: where the board is on the screen: the world's scale `k`, its origin's place (`ox`, `oy`, screen px) and the corners of the
+ *  board's top surface (world px, `surfaceCorners`). A painted land's painting is locked to it, its plateau under the board (`lockedMatrix`). */
+export function lockVista(k: number, ox: number, oy: number, board: Plateau): void {
+  const was = lock;
+  if (was && Math.abs(was.k - k) < 1e-5 && Math.abs(was.ox - ox) < 0.05 && Math.abs(was.oy - oy) < 0.05 && was.board === board) return;
+  lock = { k, ox, oy, board };
+  placeVista();
+}
+
 /** Slide the backdrop with the camera, a part as far as the board (`fx`, `fy`: the camera from the board's middle in shares of the board,
  *  about -0.5 to 0.5; `zoom`: the camera's zoom over the widest the player may pinch out to). */
 export function panBackdrop(fx: number, fy: number, zoom = 1): void {
@@ -123,10 +152,18 @@ function placeVista(): void {
   const h = innerHeight;
   const { fx, fy, zoom } = last;
   if (layers.paint) {
-    const p = vistaPlace(w, h, zoom, fx, fy, restY);
-    layers.paint.style.width = `${p.width.toFixed(1)}px`;
-    layers.paint.style.height = `${p.height.toFixed(1)}px`;
-    layers.paint.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
+    // (locked to the board where the page has said where it is; else, as the stand-in's depth, following the camera in part)
+    if (lock && land) {
+      const m = lockedMatrix(PLATEAUS[land], lock.k, lock.ox, lock.oy, lock.board);
+      layers.paint.style.width = `${PAINT_W}px`;
+      layers.paint.style.height = `${PAINT_H}px`;
+      layers.paint.style.transform = `matrix(${m.a.toFixed(5)}, ${m.b.toFixed(5)}, ${m.c.toFixed(5)}, ${m.d.toFixed(5)}, ${m.e.toFixed(1)}, ${m.f.toFixed(1)})`;
+    } else {
+      const p = vistaPlace(w, h, zoom, fx, fy, restY);
+      layers.paint.style.width = `${p.width.toFixed(1)}px`;
+      layers.paint.style.height = `${p.height.toFixed(1)}px`;
+      layers.paint.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
+    }
   }
   if (layers.drift) {
     const s = standInShift(w, h, zoom, fx, fy);

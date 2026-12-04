@@ -112,7 +112,9 @@ Repo Hpatter9/legends-of-the-fall, branch art/rear-views. Save to art-source/her
 
 ## Done (kept for reference, nothing to paint)
 
-**Painted on 3 December, being wired in:** Nivra's coil and spring (PR #792), the 17 views below the battlefield (PR #798), and the Hero Field's spirit plain with the quest note, seal and bundle (PR #799). Their prompts stay in `docs/notes/eidolon-epic-art-prompts.md`, `battle-vista-art-prompts.md` and `hero-field-art-prompts.md`.
+**Painted on 3 December, being wired in:** Nivra's coil and spring (PR #792) and the Hero Field's spirit plain with the quest note, seal and bundle (PR #799). Their prompts stay in `docs/notes/eidolon-epic-art-prompts.md` and `hero-field-art-prompts.md`.
+
+**Landed and wired in (BATTLE-VISTA, `docs/notes/battle-vista.md`):** the 17 views below the battlefield (PR #798), packed to `src/art/vista/` by `tools/battle-vista/pack.py` and laid locked to the board, each plateau measured (`tools/battle-vista/plateau.py`) and fitted under the board's tiles. Their prompts stay in `docs/notes/battle-vista-art-prompts.md`.
 
 **Landed and wired in (ART-WIRE-5, `docs/notes/art-wire-5b.md`):** the kings' fuller sheets (PR #782, 60 sheets: cut by
 `tools/combat-king/cut-art.py`, the 16-frame idles breathing slower and mirrored for the west views, each cast's light leaving the painted

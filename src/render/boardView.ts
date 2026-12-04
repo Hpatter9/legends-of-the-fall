@@ -28,6 +28,7 @@ import { hasTrapArt, loadTrapArt, TRAP_ART_SCALE, trapTexture } from './trapArt'
 import { HAZARD_LOOKS } from './hazardLooks';
 import { flicker, sway } from './ambient';
 import { CLIFF_DROP, CLIFF_FADE_FROM, cliffTiles } from './vistaRules';
+import { VISTA_PAINTED } from '../vistaArtData';
 import { faceOf, FACE_NAMES, FLOORS, floorRoles, fringesOf, pathOf, ROLES, seamsOf, slotOf, type Fringe, type Role } from './floorRules';
 import { floorArt, gradedGround, loadFloorArt, type FloorArt } from './floorArt';
 import { turnTile } from '../sim/turn';
@@ -1986,6 +1987,8 @@ function cliffTexture(area: Area, side: 'u' | 'v', fa: FloorArt): Texture {
 /** BATTLE-VISTA: the cliff under a section's near sides, a sprite a face (`layCliff`, and baked with a finished section of the road). Null
  *  until the land's faces are here, or where it has none. */
 function cliffOf(b: Board, look: Look, rot: Rot): Container | null {
+    // (a land with its painting stands on the painting's own clifftop and cliffs: `backdrop.ts`)
+    if (VISTA_PAINTED.includes(b.area)) return null;
     const fa = floorArt(FLOORS[b.area].hold);
     if (!fa) return null;
     const f: Frame = { rot, ou: 0, ov: 0, w: b.w, d: b.d };

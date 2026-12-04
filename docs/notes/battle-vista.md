@@ -24,54 +24,54 @@ It is all CSS moved by transforms only, so the compositor does it. Each layer is
 
 The rift worlds keep their own picture (`worldPicture`). The old packs are no longer laid behind a fight; the story films still draw from them (`backdropFiles`).
 
-### Its place (`vistaPlace`)
+### The paintings, locked to the board (`lockedMatrix`, `PLATEAUS`)
 
-The camera's numbers, read from a live page at the three phones:
+The owner's 17 paintings (PR #798, from the prompts in `docs/notes/battle-vista-art-prompts.md`) are all in.
+
+- **Packed:** `python3 tools/battle-vista/pack.py` makes `src/art/vista/<land>.webp`, 1024 x 1536 at quality 84, 160–300 kB each and 2.9 MB in all. It also writes `src/vistaArtData.ts`: `VISTA_PAINTED`, and each painting's colour along its top and foot (`VISTA_EDGES`).
+- **Served:** `build.mjs` copies the folder and lists every file in the service worker's `FILES`, so they play offline.
+
+**Measured plateaus.** Each painting paints its own plateau, about twice the size the prompt asked for: about 900 px wide, centred a little lower, with its own cliffs falling away below. `python3 tools/battle-vista/plateau.py` finds each one as the flat, plain ground grown out from its middle, and gives its four corners (`PLATEAUS`). The dungeon's and the forge's far corners leaked into their busy backgrounds, so those two were set by eye.
+
+**Locked, not partly following.** A painting that followed the camera only in part would slide its plateau off the board. So a painted land's painting is locked to the board:
+
+- Each frame the page hands over the world's scale and origin (in the page's px) and the corners of the board's top surface (`surfaceCorners`, from its tiles' tops: right for any shape, turned or ragged).
+- The plateau's corners are carried onto the board's, a little wider (`PLATEAU_FIT`, 1.04), so a narrow edge of clifftop shows round the board and not a bare field.
+- The fit is a scale and a shift along each axis (`fitUpright`, least squares on the four corners). A free affine map would have leant the whole painting to meet a board's lopsided diamond. The two scales are kept within a fifth of each other, so no painting is visibly squashed.
+- The board stands on the painting's own clifftop and cliffs, so the code cliff is not laid on a painted land.
+
+**No edge when it is small.** Pinched well out, the locked painting is smaller than the screen. Its rim is feathered (7% across, 5–6% down) into a blurred copy of the same painting that fills the screen behind it (`.bvFill`, still, so its blur is drawn once). Over that sits the deep, in the painting's own edge colours. No edge shows.
+
+**Its life** (`VISTA_LIFE`), set by eye on the paintings as they landed: glows on lava, forge fires, crystal veins, torches, lanterns and watch fires; shimmer on water and heat haze; birds; and mist lying in the hollows below the cliffs. All of it is laid on the painting in its own shares, so it moves with it. The stand-in's mist and motes drift over it, following the camera in part. All of it is still for reduced motion.
+
+### The stand-in's place (`vistaPlace`)
+
+A land with no painting (none today, but the code keeps it for one painted later or taken out) uses the partial follow:
+
+- It covers the screen with room to spare (`MARGIN`).
+- It swells with the zoom only a part as much as the board (`ZOOM_FOLLOW`), and slides a part as far (`PAN_FOLLOW`).
+- It is clamped so no edge ever shows.
+
+The camera it was worked out from, read live at the three phones:
 
 | Measure | Value |
 | --- | --- |
-| Layout scale | 0.53 to 0.61 |
+| Layout scale | 0.53–0.61 |
 | Zoom, widest out to closest in | 0.48 to 6.5–7.5 |
 | Zoom, deploy view | about 1.5 |
 | Zoom, fight's follow | about 2.1 |
 | The board's box | 1024 x 800 world px |
-| Reach | the road behind the board widens it to about 2.5 boards |
 
-A painting fixed to the world cannot cover all of that: at the widest zoom the screen is 2.2 times the board's width. So the depth lies far below the board, and does three things:
+### The cliff, where there is no painting (`boardView.ts`: `cliffOf`, `cliffTiles`)
 
-- it covers the screen with room to spare (`MARGIN`);
-- it swells with the zoom only a part as much as the board does (`ZOOM_FOLLOW`, the zoom over the widest);
-- it slides with the pan only a part as far (`PAN_FOLLOW`).
+A land without its painting stands on a cliff drawn from its own art. The camera sees only the board's two near sides. Under each drawn tile whose neighbour towards the camera is not drawn, its column's face runs on down from its own foot. That foot is where the column stops: its full height, an army road's short skirt (`ROAD_SKIRT`), or a boss arena's plinth.
 
-It is clamped so no edge ever shows, at any zoom, pan or march along the road. At rest its plateau (`PLATEAU`, where the prompts leave the plain clifftop) lies under the board's middle. The page tells it where that is on the screen (`setVistaRest`, from the room the bars and the bench leave).
-
-### The cliff (`boardView.ts`, `cliffOf`, `cliffTiles`)
-
-The board stands on rock. The camera sees only the two near sides of the board. Under each drawn tile whose neighbour towards the camera is not drawn, its column's face runs on down from its own foot. That foot is where the column stops: at its full height, at an army road's short skirt (`ROAD_SKIRT`), or on a boss arena's plinth.
-
-- **Which tiles:** the neighbour is read in the world (+U, +V, through the section's turn). So the cliff is right on a turned road section, on an edge left ragged by trimmed tiles, and on the near side of a chasm.
-- **Its look:** the land's own painted face (its hold sheet's tall face), sheared to the tile's side as the columns' faces are, in the land's earth. It darkens and fades into the depth over `CLIFF_DROP` (300 world px).
-- **Cost:** two pictures a land, made once; one sprite a face, behind everything.
-- **Also on:** the finished sections of the road baked behind the fight, and the Last Stand's field.
-- **Not on:** the mire, whose open water rings its near sides (the rim's near rings) and runs out into the mist instead.
-- **The far edges** stay the rim's (`landRimRules.ts`, cavern walls and outcrops), which already thins into the haze. The cliff works under the rim, not over it.
-
-## The paintings
-
-- **Prompts:** `docs/notes/battle-vista-art-prompts.md`, 17 of them (the six classic lands first), on `art/battle-vista` as `art-source/battle-vista/<land>.png`.
-  - Canvas: 1024 x 1536, portrait, opaque.
-  - The board's plateau is left plain at 512 x 600, about 460 x 300 px.
-  - Seen at the board's angle, lit from the top left.
-  - The art list has one row (priority 1).
-- **As each painting lands:** `python3 tools/battle-vista/pack.py` brings it to 1024 x 1536 (cropped from its middle, never stretched), makes it opaque, and saves `src/art/vista/<land>.webp` at quality 84. It also writes `src/vistaArtData.ts` (`VISTA_PAINTED`), so the page lays the painting in place of the stand-in. `build.mjs` copies the folder and lists every file in the service worker's `FILES`.
-- **Its life** (ALIVE-style, `VISTA_LIFE`): spots laid on the painting in its own shares, so they move with it:
-  - water's shimmer;
-  - a light's slow glow (lava, a forge, crystal veins, torches, lanterns, watch fires);
-  - birds crossing (three, flapping);
-  - mist lying in a hollow.
-
-  The stand-in's mist and motes play over it too. The spots are placed where the prompts' layout puts such things. They will be set again by eye as each painting lands. All of it is still for reduced motion.
-- **Tested end to end** with two paintings of my own (a grid with a red border): packed, built, listed in `sw.js`, laid, and checked at both zooms. No edge showed. The test paintings were then removed.
+- **Which tiles:** the neighbour is read in the world (+U, +V, through the section's turn). So the cliff is right on a turned road section, a ragged edge and the near side of a chasm.
+- **Its look:** the land's own painted face (its hold sheet's tall face), sheared to the tile's side, in the land's earth. It darkens and fades into the depth over `CLIFF_DROP` (300 world px).
+- **Cost:** two pictures a land, made once; a sprite a face, behind everything.
+- **Also on:** the road's baked sections and the Last Stand's field.
+- **Not on:** the mire, whose near water runs into the mist instead.
+- **The far edges** stay the rim's (`landRimRules.ts`).
 
 ## Checks
 

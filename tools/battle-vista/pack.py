@@ -57,10 +57,20 @@ def main() -> None:
         fit(Image.open(p)).save(out, 'WEBP', quality=84, method=6)
         print(f'{land}: {out.stat().st_size // 1024} kB')
     have = [land for land in LANDS if (OUT / f'{land}.webp').exists()]
+    # (each painting's colour along its top and its foot: the deep round it, where it is smaller than the screen, fades into these)
+    edges = {}
+    for land in have:
+        im = Image.open(OUT / f'{land}.webp').convert('RGB')
+        top = im.crop((0, 0, W, 24)).resize((1, 1), Image.BOX).getpixel((0, 0))
+        foot = im.crop((0, H - 24, W, H)).resize((1, 1), Image.BOX).getpixel((0, 0))
+        edges[land] = ['#%02x%02x%02x' % top, '#%02x%02x%02x' % foot]
     DATA.write_text(
-        "// BATTLE-VISTA: the lands whose painting of the view below the battlefield has landed (`src/art/vista/<land>.webp`), written by\n"
-        "// `tools/battle-vista/pack.py`. A land not listed shows the stand-in (`backdrop.ts`).\n"
-        f"export const VISTA_PAINTED: readonly string[] = [{', '.join(repr(x) for x in have)}];\n".replace("'", "'"))
+        "// BATTLE-VISTA: the lands whose painting of the view below the battlefield has landed (`src/art/vista/<land>.webp`), and each one's\n"
+        "// colour along its top and its foot; written by `tools/battle-vista/pack.py`. A land not listed shows the stand-in (`backdrop.ts`).\n"
+        f"export const VISTA_PAINTED: readonly string[] = [{', '.join(repr(x) for x in have)}];\n"
+        "export const VISTA_EDGES: Record<string, readonly [string, string]> = {\n"
+        + ''.join(f"  {land}: ['{a}', '{b}'],\n" for land, (a, b) in edges.items())
+        + "};\n")
     print(f'{len(have)} of {len(LANDS)} lands painted')
 
 

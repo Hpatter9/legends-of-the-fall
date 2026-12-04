@@ -122,27 +122,151 @@ export interface LifeSpot {
   colour?: string;
 }
 
-const birds = (y = 0.16): LifeSpot => ({ kind: 'birds', x: 0.5, y, w: 0.9, h: 0.1 });
+const birds = (y = 0.1): LifeSpot => ({ kind: 'birds', x: 0.5, y, w: 0.9, h: 0.1 });
 const mist = (y: number, w = 0.9, h = 0.12): LifeSpot => ({ kind: 'mist', x: 0.5, y, w, h });
+/** (the paintings, as they landed: the distant land in the top third, the plateau about the middle, its cliffs and the dark below it) */
 export const VISTA_LIFE: Record<Area, LifeSpot[]> = {
-  highlands: [birds(), mist(0.66), { kind: 'shimmer', x: 0.3, y: 0.72, w: 0.3, h: 0.08, colour: '#cfe6ff' }],
-  forest: [birds(0.12), mist(0.62), mist(0.2, 0.8, 0.1)],
-  snow: [mist(0.64), mist(0.18, 0.8, 0.1)],
-  desert: [birds(0.14), { kind: 'shimmer', x: 0.5, y: 0.18, w: 0.9, h: 0.1, colour: '#ffe2b0' }],
-  volcano: [{ kind: 'glow', x: 0.25, y: 0.74, w: 0.5, h: 0.2, colour: '#ff6a1a' }, { kind: 'glow', x: 0.75, y: 0.66, w: 0.45, h: 0.18, colour: '#ff4a10' }, { kind: 'glow', x: 0.5, y: 0.16, w: 0.8, h: 0.14, colour: '#ff5a20' }],
-  dungeon: [{ kind: 'glow', x: 0.2, y: 0.7, w: 0.16, h: 0.1, colour: '#70e8c8' }, { kind: 'glow', x: 0.8, y: 0.62, w: 0.16, h: 0.1, colour: '#70e8c8' }, mist(0.8, 0.9, 0.14)],
-  plains: [birds(), { kind: 'shimmer', x: 0.65, y: 0.7, w: 0.3, h: 0.08, colour: '#e6f2ff' }],
-  autumn: [birds(), mist(0.66)],
-  swamp: [mist(0.66), mist(0.2, 0.8, 0.1), { kind: 'shimmer', x: 0.4, y: 0.72, w: 0.5, h: 0.1, colour: '#a8e0b0' }, { kind: 'glow', x: 0.7, y: 0.7, w: 0.08, h: 0.05, colour: '#c8ff9a' }],
-  graveyard: [birds(0.14), mist(0.64, 1, 0.16), mist(0.22, 0.9, 0.12)],
-  ruins: [birds(), mist(0.7)],
-  temple: [birds(0.12), mist(0.6), { kind: 'shimmer', x: 0.8, y: 0.66, w: 0.14, h: 0.12, colour: '#e0fff0' }],
-  crystal: [{ kind: 'glow', x: 0.22, y: 0.7, w: 0.3, h: 0.16, colour: '#a080ff' }, { kind: 'glow', x: 0.78, y: 0.66, w: 0.3, h: 0.16, colour: '#60c0ff' }, { kind: 'shimmer', x: 0.5, y: 0.78, w: 0.5, h: 0.08, colour: '#b8a8ff' }],
-  forge: [{ kind: 'glow', x: 0.3, y: 0.72, w: 0.4, h: 0.18, colour: '#ff8a20' }, { kind: 'glow', x: 0.75, y: 0.68, w: 0.35, h: 0.16, colour: '#ffa040' }],
-  shrine: [birds(0.14), mist(0.66), { kind: 'glow', x: 0.35, y: 0.7, w: 0.08, h: 0.05, colour: '#ffb060' }, { kind: 'glow', x: 0.68, y: 0.66, w: 0.08, h: 0.05, colour: '#ffb060' }],
-  warcamp: [birds(0.12), { kind: 'glow', x: 0.3, y: 0.7, w: 0.12, h: 0.07, colour: '#ff8a30' }, { kind: 'glow', x: 0.72, y: 0.66, w: 0.12, h: 0.07, colour: '#ff8a30' }],
-  oasis: [birds(0.14), { kind: 'shimmer', x: 0.5, y: 0.72, w: 0.32, h: 0.08, colour: '#c8fff4' }, { kind: 'shimmer', x: 0.5, y: 0.16, w: 0.9, h: 0.08, colour: '#fff0cc' }],
+  highlands: [birds(), mist(0.3, 0.9, 0.08), mist(0.82)],
+  forest: [birds(0.08), mist(0.26, 0.9, 0.1), mist(0.84)],
+  snow: [mist(0.3, 0.9, 0.1), mist(0.82)],
+  desert: [birds(0.1), { kind: 'shimmer', x: 0.5, y: 0.16, w: 0.9, h: 0.1, colour: '#ffe2b0' }],
+  volcano: [{ kind: 'glow', x: 0.5, y: 0.1, w: 0.5, h: 0.1, colour: '#ff6a1a' }, { kind: 'glow', x: 0.3, y: 0.22, w: 0.5, h: 0.12, colour: '#ff4a10' }, { kind: 'glow', x: 0.75, y: 0.24, w: 0.4, h: 0.1, colour: '#ff5a20' }],
+  dungeon: [{ kind: 'glow', x: 0.62, y: 0.17, w: 0.22, h: 0.1, colour: '#ffb060' }, { kind: 'glow', x: 0.9, y: 0.55, w: 0.12, h: 0.14, colour: '#70e8c8' }, mist(0.86)],
+  plains: [birds(), { kind: 'shimmer', x: 0.35, y: 0.2, w: 0.4, h: 0.06, colour: '#e6f2ff' }, mist(0.84)],
+  autumn: [birds(), mist(0.28, 0.9, 0.08), mist(0.84)],
+  swamp: [mist(0.24, 0.9, 0.1), { kind: 'shimmer', x: 0.5, y: 0.2, w: 0.7, h: 0.08, colour: '#a8e0b0' }, { kind: 'glow', x: 0.85, y: 0.16, w: 0.06, h: 0.04, colour: '#c8ff9a' }, mist(0.84)],
+  graveyard: [birds(0.08), mist(0.25, 1, 0.12), mist(0.84)],
+  ruins: [birds(), mist(0.84)],
+  temple: [birds(0.08), { kind: 'shimmer', x: 0.3, y: 0.18, w: 0.1, h: 0.12, colour: '#e0fff0' }, mist(0.84)],
+  crystal: [{ kind: 'glow', x: 0.4, y: 0.14, w: 0.5, h: 0.12, colour: '#a080ff' }, { kind: 'glow', x: 0.75, y: 0.1, w: 0.3, h: 0.1, colour: '#60c0ff' }, { kind: 'glow', x: 0.2, y: 0.6, w: 0.3, h: 0.16, colour: '#a060ff' }],
+  forge: [{ kind: 'glow', x: 0.62, y: 0.2, w: 0.3, h: 0.12, colour: '#ff8a20' }, { kind: 'glow', x: 0.92, y: 0.25, w: 0.14, h: 0.12, colour: '#ffa040' }, { kind: 'glow', x: 0.1, y: 0.66, w: 0.16, h: 0.12, colour: '#ff7a20' }],
+  shrine: [birds(0.08), { kind: 'glow', x: 0.6, y: 0.18, w: 0.1, h: 0.06, colour: '#ffb060' }, mist(0.84)],
+  warcamp: [birds(0.08), { kind: 'glow', x: 0.58, y: 0.12, w: 0.16, h: 0.08, colour: '#ff8a30' }, { kind: 'glow', x: 0.3, y: 0.2, w: 0.14, h: 0.06, colour: '#ff8a30' }],
+  oasis: [birds(0.08), { kind: 'shimmer', x: 0.76, y: 0.17, w: 0.26, h: 0.06, colour: '#c8fff4' }],
 };
+
+/** The plateau each painting has (the owner's paintings, PR #798): its four corners in the painting's px, measured from the paintings
+ *  (`tools/battle-vista/plateau.py`: the flat, plain ground about the middle; the dungeon's and the forge's far corner set by eye, their
+ *  backgrounds being busy). The paintings' plateaus came out about twice the prompt's, so the board is fitted to each painting's own. */
+export interface Plateau {
+  left: [number, number];
+  top: [number, number];
+  right: [number, number];
+  bottom: [number, number];
+}
+export const PLATEAUS: Record<Area, Plateau> = {
+  highlands: { left: [113, 678], top: [530, 462], right: [948, 675], bottom: [516, 940] },
+  forest: { left: [52, 706], top: [518, 491], right: [967, 730], bottom: [503, 1023] },
+  snow: { left: [93, 725], top: [512, 499], right: [933, 722], bottom: [503, 962] },
+  desert: { left: [34, 704], top: [496, 475], right: [974, 694], bottom: [506, 982] },
+  volcano: { left: [98, 702], top: [474, 469], right: [972, 700], bottom: [498, 975] },
+  dungeon: { left: [72, 653], top: [480, 390], right: [979, 684], bottom: [503, 975] },
+  plains: { left: [63, 750], top: [513, 497], right: [978, 742], bottom: [473, 992] },
+  autumn: { left: [85, 673], top: [529, 447], right: [939, 661], bottom: [506, 963] },
+  swamp: { left: [99, 715], top: [522, 498], right: [942, 707], bottom: [487, 956] },
+  graveyard: { left: [77, 734], top: [461, 494], right: [957, 736], bottom: [501, 1030] },
+  ruins: { left: [67, 644], top: [485, 443], right: [943, 673], bottom: [501, 938] },
+  temple: { left: [85, 672], top: [505, 469], right: [928, 734], bottom: [515, 1019] },
+  crystal: { left: [117, 620], top: [467, 439], right: [965, 614], bottom: [482, 904] },
+  forge: { left: [68, 717], top: [486, 450], right: [940, 739], bottom: [516, 1007] },
+  shrine: { left: [62, 666], top: [522, 480], right: [989, 698], bottom: [538, 962] },
+  warcamp: { left: [100, 699], top: [550, 513], right: [994, 712], bottom: [482, 1008] },
+  oasis: { left: [37, 683], top: [500, 449], right: [957, 652], bottom: [484, 984] },
+};
+/** How much wider than the board's tiles a plateau is laid: a narrow edge of clifftop round the board, not a field. */
+export const PLATEAU_FIT = 1.04;
+
+/** A 2D affine map, CSS's `matrix(a, b, c, d, e, f)`: (x, y) goes to (a x + c y + e, b x + d y + f). */
+export interface Affine {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  e: number;
+  f: number;
+}
+
+/** The affine map that best carries the points `src` onto `dst` (least squares; three or more points, not all in a line). */
+export function fitAffine(src: readonly (readonly [number, number])[], dst: readonly (readonly [number, number])[]): Affine {
+  // (normal equations: [x y 1] times the unknowns, once for the x row and once for the y row)
+  let sxx = 0, sxy = 0, sx = 0, syy = 0, sy = 0, n = 0;
+  let bx = [0, 0, 0], by = [0, 0, 0];
+  src.forEach(([x, y], i) => {
+    const [X, Y] = dst[i];
+    sxx += x * x; sxy += x * y; sx += x; syy += y * y; sy += y; n += 1;
+    bx = [bx[0] + x * X, bx[1] + y * X, bx[2] + X];
+    by = [by[0] + x * Y, by[1] + y * Y, by[2] + Y];
+  });
+  const m = [[sxx, sxy, sx], [sxy, syy, sy], [sx, sy, n]];
+  const solve = (v: number[]): number[] => {
+    const det = (q: number[][]) => q[0][0] * (q[1][1] * q[2][2] - q[1][2] * q[2][1]) - q[0][1] * (q[1][0] * q[2][2] - q[1][2] * q[2][0]) + q[0][2] * (q[1][0] * q[2][1] - q[1][1] * q[2][0]);
+    const d0 = det(m) || 1e-9;
+    return [0, 1, 2].map((c) => det(m.map((row, r) => row.map((x, k) => (k === c ? v[r] : x)))) / d0);
+  };
+  const [a, c, e] = solve(bx);
+  const [b, d, f] = solve(by);
+  return { a, b, c, d, e, f };
+}
+
+/** The four corners of a board's top surface, in world px: its leftmost, topmost, rightmost and lowest points, from its tiles' tops (`at`
+ *  of each tile drawn, at its height). These are what a painting's plateau is laid under, however the board is shaped or turned. */
+export function surfaceCorners(tops: readonly { x: number; y: number }[], tw: number, th: number): Plateau {
+  let l = tops[0], t = tops[0], r = tops[0], b = tops[0];
+  for (const p of tops) {
+    if (p.x < l.x || (p.x === l.x && p.y > l.y)) l = p;
+    if (p.y < t.y) t = p;
+    if (p.x > r.x || (p.x === r.x && p.y > r.y)) r = p;
+    if (p.y > b.y) b = p;
+  }
+  return { left: [l.x - tw / 2, l.y], top: [t.x, t.y - th / 2], right: [r.x + tw / 2, r.y], bottom: [b.x, b.y + th / 2] };
+}
+
+/** A painted land's painting LOCKED to the board, so its plateau stays under the board at every zoom and pan: the CSS matrix that lays the
+ *  painting's px on the screen, from the world's scale `k` and origin (`ox`, `oy`: screen px) and the board's top surface's corners (world
+ *  px). The plateau's four corners are carried onto the board's, a little wider (`PLATEAU_FIT`), so a narrow edge of clifftop shows round
+ *  it. Where it is smaller than the screen (pinched well out) its edges feather into a blurred copy of itself that fills the screen. */
+export function lockedMatrix(p: Plateau, k: number, ox: number, oy: number, board: Plateau): Affine {
+  const corners = (q: Plateau) => [q.left, q.top, q.right, q.bottom];
+  const mid = corners(board).reduce((s, c) => [s[0] + c[0] / 4, s[1] + c[1] / 4], [0, 0]);
+  const dst = corners(board).map(([x, y]) => [ox + (mid[0] + (x - mid[0]) * PLATEAU_FIT) * k, oy + (mid[1] + (y - mid[1]) * PLATEAU_FIT) * k] as [number, number]);
+  return fitUpright(corners(p), dst);
+}
+
+/** The map that best carries `src` onto `dst` with no shear and no turn: a scale and a shift along each axis (least squares, each axis on
+ *  its own). A board's surface is a lopsided diamond (its two sides are not as long) and a painting's plateau a nearly even one, so a free
+ *  map would lean the whole painting to make them meet; this one keeps it upright, the plateau's corners as near the board's as that
+ *  allows. Its two scales are kept within a fifth of each other, so the painting is never visibly squashed. */
+export function fitUpright(src: readonly (readonly [number, number])[], dst: readonly (readonly [number, number])[]): Affine {
+  const axis = (k: 0 | 1): [number, number] => {
+    const n = src.length;
+    const ms = src.reduce((s, p) => s + p[k], 0) / n;
+    const md = dst.reduce((s, p) => s + p[k], 0) / n;
+    let num = 0, den = 0;
+    src.forEach((p, i) => { num += (p[k] - ms) * (dst[i][k] - md); den += (p[k] - ms) ** 2; });
+    const s = den > 0 ? num / den : 1;
+    return [s, md - s * ms];
+  };
+  let [a, e] = axis(0);
+  let [d, f] = axis(1);
+  // (a fifth apart at most: the scale between the two is shared out, about the same middles)
+  const lim = 1.2;
+  if (a / d > lim || d / a > lim) {
+    const g = Math.sqrt(a * d);
+    const [na, nd] = a > d ? [g * Math.sqrt(lim), g / Math.sqrt(lim)] : [g / Math.sqrt(lim), g * Math.sqrt(lim)];
+    const ms = [src.reduce((s, p) => s + p[0], 0) / src.length, src.reduce((s, p) => s + p[1], 0) / src.length];
+    e += (a - na) * ms[0];
+    f += (d - nd) * ms[1];
+    a = na;
+    d = nd;
+  }
+  return { a, b: 0, c: 0, d, e, f };
+}
+
+/** Where a matrix lays the painting's corners on the screen (its box), to check it covers a room. */
+export function matrixBox(m: Affine): { x0: number; y0: number; x1: number; y1: number } {
+  const pts = [[0, 0], [PAINT_W, 0], [0, PAINT_H], [PAINT_W, PAINT_H]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
+  return { x0: Math.min(...pts.map((q) => q[0])), y0: Math.min(...pts.map((q) => q[1])), x1: Math.max(...pts.map((q) => q[0])), y1: Math.max(...pts.map((q) => q[1])) };
+}
 
 /** A land's painting, as the build serves it (`build.mjs` copies `src/art/vista/` and the service worker keeps it). */
 export const vistaUrl = (area: Area): string => `vista/${area}.webp`;

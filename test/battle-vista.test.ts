@@ -6,7 +6,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AREAS } from '../src/sim/board';
 import { turnTile, type Rot } from '../src/sim/turn';
-import { cliffTiles, PAINT_H, PAINT_W, PLATEAU, VISTA, VISTA_LIFE, vistaPlace, vistaUrl } from '../src/render/vistaRules';
+import { existsSync } from 'node:fs';
+import { cliffTiles, fitUpright, lockedMatrix, PAINT_H, PAINT_W, PLATEAU, PLATEAUS, surfaceCorners, VISTA, VISTA_LIFE, vistaPlace, vistaUrl } from '../src/render/vistaRules';
+import { VISTA_EDGES, VISTA_PAINTED } from '../src/vistaArtData';
+import { rawAt } from '../src/render/iso';
 
 const PHONES = [[393, 852], [360, 780], [412, 915]] as const;
 
@@ -82,4 +85,43 @@ test('every land has its depth, its motes and its life, and its painting is serv
   assert.doesNotMatch(backdrop, /backgroundImage = `url\(\$\{file\(/);
   // (still for reduced motion)
   assert.match(readFileSync('src/vista.css', 'utf8'), /prefers-reduced-motion: reduce[\s\S]*animation: none !important/);
+});
+
+test("every land's painting has landed and is packed, its plateau measured, and its edges' colours kept", () => {
+  for (const a of AREAS) {
+    assert.ok(VISTA_PAINTED.includes(a), `${a}: painted`);
+    assert.ok(existsSync(`src/art/vista/${a}.webp`), `${a}: packed`);
+    assert.match(VISTA_EDGES[a]?.join('') ?? '', /^(#[0-9a-f]{6}){2}$/, `${a}: its top and foot colours`);
+    const p = PLATEAUS[a];
+    assert.ok(p.left[0] < p.top[0] && p.top[0] < p.right[0], `${a}: its plateau's corners run left, top, right`);
+    assert.ok(p.top[1] < p.left[1] && p.top[1] < p.right[1] && p.bottom[1] > p.left[1] && p.bottom[1] > p.right[1], `${a}: and top to bottom`);
+    assert.ok(p.right[0] - p.left[0] > 700 && p.right[0] - p.left[0] < 1000, `${a}: as wide as the paintings' plateaus came out`);
+  }
+});
+
+test('a painting is locked to the board: upright, its plateau carried onto the board\'s surface, whatever the board\'s shape', () => {
+  for (const [w, d] of [[8, 11], [14, 18], [24, 24]]) {
+    const tops: { x: number; y: number }[] = [];
+    for (let v = 0; v < d; v++) for (let u = 0; u < w; u++) { const [x, y] = rawAt(u, v, 0); tops.push({ x, y }); }
+    const board = surfaceCorners(tops, 64, 32);
+    for (const k of [0.28, 0.86, 1.22]) {
+      const m = lockedMatrix(PLATEAUS.forest, k, 100, 200, board);
+      assert.equal(m.b, 0);
+      assert.equal(m.c, 0, 'no shear, no turn: the painting stays upright');
+      assert.ok(m.a / m.d < 1.2 + 1e-9 && m.d / m.a < 1.2 + 1e-9, 'never squashed by more than a fifth');
+      // (the plateau's middle on the board's middle)
+      const pm = [(PLATEAUS.forest.left[0] + PLATEAUS.forest.right[0]) / 2, (PLATEAUS.forest.top[1] + PLATEAUS.forest.bottom[1]) / 2];
+      const bm = [100 + ((board.left[0] + board.right[0]) / 2) * k, 200 + ((board.top[1] + board.bottom[1]) / 2) * k];
+      assert.ok(Math.abs(m.a * pm[0] + m.e - bm[0]) < 40 * k + 1, `${w}x${d} at ${k}: across`);
+      assert.ok(Math.abs(m.d * pm[1] + m.f - bm[1]) < 60 * k + 1, `${w}x${d} at ${k}: down`);
+      // (as wide as the board, a little more: a narrow edge of clifftop round it)
+      const pw = (PLATEAUS.forest.right[0] - PLATEAUS.forest.left[0]) * m.a;
+      const bw = (board.right[0] - board.left[0]) * k;
+      assert.ok(pw > bw * 0.98 && pw < bw * 1.15, `${w}x${d} at ${k}: the plateau about the board's width (${Math.round(pw)} for ${Math.round(bw)})`);
+    }
+  }
+  // (the fit on its own: a plain scale and shift is found exactly)
+  const src = [[0, 0], [10, 0], [10, 20], [0, 20]] as [number, number][];
+  const m = fitUpright(src, src.map(([x, y]) => [2 * x + 5, 1.8 * y - 3] as [number, number]));
+  assert.ok(Math.abs(m.a - 2) < 1e-9 && Math.abs(m.d - 1.8) < 1e-9 && Math.abs(m.e - 5) < 1e-9 && Math.abs(m.f + 3) < 1e-9);
 });
