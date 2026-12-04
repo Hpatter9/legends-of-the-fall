@@ -128,20 +128,36 @@ deploy; each bar is a frame's script. The clips are `handover-before.webm` and `
 393x852, pixel ratio 3, the CPU slowed 4x. Their own frame rate is this machine's software graphics card's, a few frames a second,
 so they show the hand-over's course (the march, the stand, the deploy's ease), not the phone's smoothness; the graphs are the measure.
 
-## Still left: the deploy's first frame
+## MARCH-STUTTER 2: the deploy's first frame
 
-It is 330 to 425 ms here (on the phone about a sixth of it), all `newBattle` in one frame:
+After the first round the deploy's first frame was the one stop left: 275 to 489 ms here, all of `newBattle` in one frame. Its board's
+build (92 to 170 ms) was making the board's hundred-odd tiles afresh, and the director asked for the deploy to take the rehearsal's
+board instead, made ahead through the march and the stand, the fight itself (`newBattle`'s `Battle`) unchanged.
 
-- **The board's build, 92 to 170 ms.** Its columns are now painted and on the graphics card; what is left is making its hundred or
-  more tiles' containers.
-- **The bench and rows refreshed, 71 to 108 ms**, a part of it the page's layout forced by the party line's widths.
-- **The page laid out, 24 to 53 ms.**
-- **The first drawing.**
+- **The board made ahead** (`BoardView.prebuild`). `startWalk`'s rehearsal of the next fight is made at the march's start, to walk each
+  hero to the tile the deploy will give it. Its board is handed to the board's view, whose tiles are made from it a slice a frame,
+  sharing the frame's slice with the section walked off and after it (`prebuildNow`).
+- **Taken only when it is the same board** (`BoardView.takePrebuilt`, `boardKey` in `handOverRules.ts`). The deploy's `newBattle`
+  makes its fight afresh, as always, and its board is compared with the rehearsal's: the whole board as data, with the look and the
+  turn it is drawn with. The same, and the tiles made ahead are taken and pointed at the fight's own board (`Built.rebind`: the
+  closures a tile keeps, a trap's look made again as it is spent and a column painted again when its ground changes, read the board
+  through one binding, now the fight's). Any difference (a trap, a flood, a height, a hazard), and the deploy makes its board as it did
+  before, and the ones made ahead are thrown away a slice a frame. Of the two choices the director gave (repaint only the tiles that
+  differ, or make the board afresh that wave) this is the second: simpler, and no wave measured needed it. Every hand-over measured, on
+  three lands, took the board made ahead (8 of 8); the fallback is there for a road event or a twist that changes the fight's board
+  between the march and the deploy.
+- **The same picture.** `--check-board` renders the tiles taken and the same board made afresh, in the moment they are taken: 0 of 2.3
+  to 2.6 million values different, in each of three hand-overs.
+- **The next wave's foes' sheets kept ready** from the march (`keepGroup('next', …)`, the rehearsal's foes and their views from
+  behind), so they go to the graphics card on the stand's still frames: a boss's sheet (the Forest Boss's, the Shaman King's) went up
+  in the deploy's first frame, 74 to 80 ms of it. The deploy's own fighters take them over, and the group is let go.
+- **The runes' row is told its width** by a `ResizeObserver` (`RuneFloat.bandWidth`): it asked for the band's `clientWidth` as the deploy
+  laid its bench, in the middle of the page's own changes, and the page's layout was worked out afresh there (27 ms of a profile's
+  window). The director's brief named the party line's widths; the profile's stack shows the runes' row's `sync`, under `buildBench`.
+- **The flying sum** at a wave's end (`flyUp`, `uiFx.ts`) reads both its boxes before it adds its figure to the page (the second, read
+  after, forced the layout: 140 ms of a window's profile, at the wave's end). It is not in the measured build below.
 
-Building the board ahead through the stand would take most of it. It is not done here: the board's tiles hold closures on the board
-they were made from (a trap's look, a repaint when the floor arrives), and the deploy's board is made afresh by `startStage`, so tiles
-made from the rehearsal's copy would not follow the fight's own traps. It needs the deploy to take the rehearsal's board itself,
-which is a change to how a fight is started and is for the director to choose.
+MS2-NUMBERS
 
 ## Checks
 
@@ -152,3 +168,6 @@ which is a change to how a fight is started and is for the director to choose.
   no tile in the air again, no picture undrawn, no fault, no dead picture on the stage).
 - `node tools/march-stutter/measure.mjs --check-bake`: the old section's picture made a slice a frame is the one baked whole, pixel
   for pixel.
+- MARCH-STUTTER 2: `node tools/march-stutter/measure.mjs --check-board`: the board taken at the deploy is the board made afresh, pixel for
+  pixel; `npm test -- march-stays wave-delay cool-run combat-king march-stutter eidolon-smooth king-disc rune-float` (103 pass); the
+  march-stays film again.
