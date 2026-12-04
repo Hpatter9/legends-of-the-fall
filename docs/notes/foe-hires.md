@@ -108,7 +108,7 @@ Until each lands, its foe keeps its sheet.
 
 ## Shots (`docs/samples/foe-hires/`)
 
-Each scene was shot `before-` and `after-` at 393, 360 and 412 (DPR 3):
+Each scene was shot `before-` and `after-` (WebP) at 393, 360 and 412 (DPR 3):
 
 - `wave`: the orcs' wave 6, a full band;
 - `beasts`: the werewolves;
@@ -124,7 +124,15 @@ The faces' shots are `after-card-*` (the Orc Warlord's unit card) and `after-cod
 
 The change draws nothing on the board. The faces are small canvases drawn once each where a sprite crop was drawn before.
 
-`tools/cool-run/measure.mjs --nodraw` (412x915 @3, 4x CPU), main's build against this branch: see the table below.
+`node tools/cool-run/measure.mjs --nodraw --only deploy,fight --runs 3` (412x915 @3, 4x CPU, 120 Hz, the median of three runs), main's
+build (0.703.0, `008b36d88`) against this branch:
+
+| Screen | Main: frames/s, busy ms/s, frame mean / worst | This branch |
+| --- | --- | --- |
+| Deploy, six runes | 11.4, 987, 86.4 / 117.1 ms | 12.2, 996, 81.7 / 125.5 ms |
+| Fight wave | 6.6, 1031, 150.5 / 435.2 ms | 7.6, 1015, 131.2 / 383.7 ms |
+
+Level with main: each difference is within the run-to-run spread seen before (a third on this shared machine).
 
 ## Checks
 
