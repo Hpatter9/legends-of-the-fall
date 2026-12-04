@@ -42,7 +42,7 @@ test("the Calamity's end reveals Ascension after a first clear", () => {
   assert.match(c.line, /crowns x1\.2/);
 });
 
-test('a castle film reveals its building once raised; the chapel reveals the spellbook', () => {
+test('a castle film reveals its building once raised; the chapel reveals itself and its rooms (the King page is open from the start)', () => {
   const m = fresh();
   assert.equal(revealOf('castle:treasury', m), null);
   m.castle.treasury = 1;
@@ -53,8 +53,10 @@ test('a castle film reveals its building once raised; the chapel reveals the spe
   assert.equal(revealOf('castle:chapel', m), null);
   m.chapel = true;
   const ch = revealOf('castle:chapel', m)!;
-  assert.equal(ch.name, 'The Spellbook');
-  assert.deepEqual(ch.go?.to, { to: 'spells' });
+  assert.equal(ch.name, 'The Chapel');
+  assert.match(ch.line, /Vigil/);
+  assert.doesNotMatch(ch.line, /spell/i);
+  assert.deepEqual(ch.go?.to, { to: 'castle' });
 });
 
 test("an awakening film reveals the hero's passive, with no button (the awakening panel is already open)", () => {

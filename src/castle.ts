@@ -120,9 +120,9 @@ export const CHAMBERS: ChamberDef[] = [
     edificeUrl: spiralUrl,
     icon: sapphireUrl,
     glow: '#38bdf8',
-    statName: 'Mana & Spell Power',
-    perLevelShort: '+12% Mana / Lv',
-    lore: 'Converging astral rings that accelerate royal mana and expand spell budget.',
+    statName: 'Mana and spells',
+    perLevelShort: 'Mana; new spells',
+    lore: 'Converging astral rings that quicken the king\'s mana and teach the king new spells.',
   },
   {
     id: 'stable',
@@ -153,9 +153,10 @@ export const CHAMBERS: ChamberDef[] = [
     edificeUrl: chapelUrl,
     icon: chaliceUrl,
     glow: '#fef08a',
-    statName: 'Royal Spellbook Sanctum',
-    perLevelShort: 'Unlocks Spells',
-    lore: 'The consecrated cathedral of the Keep. Opens the Spells tab to equip and study royal magic.',
+    // (CHAPEL-CARD: the King page has been open from the start since KING-FIRST 4; the Chapel keeps its rooms, for the fallen)
+    statName: 'Rooms for the fallen',
+    perLevelShort: 'Opens rooms',
+    lore: 'The consecrated cathedral of the Keep. Its rooms keep watch over your fallen: Vigil, then Last Rites.',
   },
   {
     id: 'smithy',

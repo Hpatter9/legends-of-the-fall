@@ -629,17 +629,18 @@ export const BLURB: Record<BuildingId, string> = {
   treasury: 'Gold in the vault: every run starts richer. Nobody tell the goat where the key is.',
   barracks: 'Beds and a training yard: your heroes are tougher. The beds are, reportedly, a bit short.',
   armoury: 'Smiths and weapon racks: your heroes hit harder. The smiths ask that you stop returning them bent.',
-  mageTower: 'The king\'s own spires: mana comes quicker and spells hit harder. Mind the pigeons.',
+  mageTower: 'The king\'s own spires: mana comes quicker and new spells are taught. Mind the pigeons.',
   stable: 'Horses and a farrier: your heroes cover the ground quicker. The horses have opinions on pay.',
   library: 'Shelves of old campaigns: every hero learns more from every fight. Duchess has eaten the index.',
 };
 
-/** A finished build's popup words (UI batch 1): the building and level raised, and what it gives (the Chapel opens the spellbook). */
+/** A finished build's popup words (UI batch 1): the building and level raised, and what it gives (the Chapel, its rooms for the fallen). */
 export function builtWords(site: SiteId, level: number): { title: string; level: string; gives: string } {
   // (DEPTH-BUILD: the Chapel has levels, and the room buildings give only rooms)
   if (site === 'chapel' || isRoomBuilding(site)) {
     const opened = roomsOpenedAt(site, level).map((r) => r.name);
-    const first = site === 'chapel' && level <= 1 ? 'The spellbook is open: study the ruler\'s spells.' : '';
+    // (CHAPEL-CARD: the King page is open from the start; the Chapel's own gift is its rooms, from level 2)
+    const first = site === 'chapel' && level <= 1 ? 'The Chapel stands: as it grows, its rooms keep watch over your fallen.' : '';
     const rooms = opened.length ? `Opens the ${opened.join(' and ')}.` : '';
     return { title: siteName(site), level: site === 'chapel' && level <= 1 ? 'built' : `level ${level} of ${siteTop(site)}`, gives: [first, rooms].filter(Boolean).join(' ') || 'Built.' };
   }
