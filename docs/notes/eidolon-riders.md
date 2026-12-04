@@ -106,4 +106,8 @@ him first by a little. The director settled these numbers.
 The effects are laid by the call, which is an order in the fight's log (`orderEidolon`), and nothing in them draws on the fight's
 random streams except the saves the ailments roll, as every ailment does; a called fight replays from its seed, placing and orders
 (tested). The recorded fights have no Eidolon, the blind is read only on a blinded fighter, and no ailment changes for anyone else:
-`ailments-identical` and the other recorded fights' tests hold their hashes.
+`ailments-identical`, `spells-identity`, `nemesis-regression` and the other recorded fights' tests hold their hashes.
+
+Two traps on the way, both found by those tests: each save's d20 is salted by its kind's place in `SAVE_OF` (`WHAT_INDEX`), so the blind
+goes last there (put beside the stun it renumbered silence, fear, charm and curse and moved every fight); and `blindMiss` reads the
+fighter's list as it stands, not through `ailmentsOf`, which folds an old single `dot` in as it reads and would have done so mid-blow.
