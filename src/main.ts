@@ -1553,7 +1553,13 @@ class Game {
     // (MARCH-STUTTER: the next fight's own board (the rehearsal's: its traps, its flood, its foes' ground) painted ahead through the march
     // and the stand, a few columns a frame, so the deploy's build finds them painted and on the graphics card: the section's board the
     // march builds lacks them, and they were painted and handed over in the deploy's first frame)
-    if (rehearsal) this.boardView.prewarm(rehearsal.board, { boss: !!waveArmyOf(this.run) && isBossRun(this.run) }, next.rot);
+    // (MARCH-STUTTER 2: and its tiles made ahead too, a slice a frame once the section walked off is drawn: the deploy takes them for its
+    // board when the fight's own is the same (`BoardView.prebuild`, `takePrebuilt`); the fight itself is made afresh as it always was)
+    if (rehearsal) {
+      const look = { boss: !!waveArmyOf(this.run) && isBossRun(this.run) };
+      this.boardView.prewarm(rehearsal.board, look, next.rot);
+      this.boardView.prebuild(rehearsal.board, look, next.rot);
+    }
     this.survey = false;
   }
 

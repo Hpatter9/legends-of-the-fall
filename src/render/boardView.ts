@@ -29,7 +29,7 @@ import { HAZARD_LOOKS } from './hazardLooks';
 import { flicker, sway } from './ambient';
 import { CLIFF_DROP, CLIFF_FADE_FROM, cliffTiles } from './vistaRules';
 import { VISTA_PAINTED } from '../vistaArtData';
-import { RETIRE_DRAW_EACH, RETIRE_SLICE_MS, retireNow } from './handOverRules';
+import { boardKey, prebuildNow, RETIRE_DRAW_EACH, RETIRE_SLICE_MS, retireNow } from './handOverRules';
 import { faceOf, FACE_NAMES, FLOORS, floorRoles, fringesOf, pathOf, ROLES, seamsOf, slotOf, type Fringe, type Role } from './floorRules';
 import { floorArt, gradedGround, loadFloorArt, type FloorArt } from './floorArt';
 import { turnTile } from '../sim/turn';
@@ -147,6 +147,9 @@ export async function loadBoardArt(): Promise<void> {
 
 /** One section's tiles, built: a container for each tile (in row order), the marks over them, and the column textures made for them. */
 interface Built {
+  /** MARCH-STUTTER 2: point what the tiles read later (a trap's look, a column painted again) at another board of the same content (a
+   *  section made ahead from the rehearsal's board, taken by the fight's own). */
+  rebind?: (b: Board) => void;
   landmark: Container | null;
   tiles: Container[];
   marks: Graphics[];
@@ -269,6 +272,7 @@ function addPic(tile: Container, p: Pic, x: number, y: number, live: Live): void
 /** The most baked sections kept at once (a long map is fifteen). */
 const BAKED_MAX = 20;
 
+
 export class BoardView {
   readonly root = new Container();
   // (WAVE-DELAY: room for the board fought on, the one before it and the next: a board built a second time (the march, then the
@@ -313,7 +317,9 @@ export class BoardView {
     // (MARCH-STAYS: the new columns are made FIRST, while the picture on show still stands; only then is the old one taken down, and
     // the new goes up in the same frame (`BUILD_ORDER`, `marchStayRules.ts`). A fault while making leaves the old picture standing:
     // it was taken down first, so a fault here left the field empty for good)
-    const made = this.section(b, look, { rot, ou: 0, ov: 0, w: b.w, d: b.d });
+    // (MARCH-STUTTER 2: the deploy's board made ahead through the march and the stand, from the rehearsal's (`prebuild`), is taken when
+    // the fight's own board is the same in every part, and pointed at it; any other board is made here, as it always was)
+    const made = (!keepOld && this.takePrebuilt(b, look, rot)) || this.section(b, look, { rot, ou: 0, ov: 0, w: b.w, d: b.d });
     this.board = b;
     this.rot = rot;
     if (!keepOld) {
@@ -465,6 +471,8 @@ export class BoardView {
       if (r.made) this.drawRetire(r, () => performance.now() - t0 < RETIRE_SLICE_MS);
       if (r.free && r.made && r.layer && r.drawn >= r.layer.children.length && retireNow(still)) this.endRetire();
     }
+    // (MARCH-STUTTER 2: the next fight's board made ahead, once the section walked off is drawn: the two share the frame's slice)
+    if (prebuildNow(!r || (!!r.made && !!r.layer && r.drawn >= r.layer.children.length))) this.stepPrebuild(() => performance.now() - t0 < RETIRE_SLICE_MS);
     this.emptyBin(() => performance.now() - t0 < RETIRE_SLICE_MS);
   }
 
@@ -548,6 +556,13 @@ export class BoardView {
 
   /** Destroy what is in the bin while `more()` says so; the painted columns' leases go once every tile is gone. */
   private emptyBin(more: () => boolean): void {
+    while (this.draining.length && more()) {
+      const x = this.draining[0].next();
+      if (x.done) {
+        this.draining.shift();
+        this.toBin(x.value);
+      }
+    }
     while (this.bin.length && more()) {
       const t = this.bin.pop()!;
       if (!t.destroyed) t.destroy({ children: true });
@@ -556,6 +571,66 @@ export class BoardView {
       for (const x of this.binLeases) x.release();
       this.binLeases = [];
     }
+  }
+
+  /** MARCH-STUTTER 2: the next fight's board, made ahead from the rehearsal's copy (`prebuild`), a slice a frame (`steps`, until `made`). */
+  private prebuilt: { key: string; steps: Generator<void, Built, void>; made: Built | null } | null = null;
+  /** How the last board was come by, for the tools: taken from what was made ahead, made here (none was), or made here (the one made
+   *  ahead was of another board). */
+  lastBuild: 'taken' | 'made' | 'made (it differed)' = 'made';
+
+  /** Begin making the next fight's board ahead (the march's rehearsal of it), a slice a frame once the section walked off is drawn. */
+  prebuild(b: Board, look: Look, rot: Rot): void {
+    this.dropPrebuilt();
+    this.prebuilt = { key: boardKey(b, look, rot), steps: this.sectionSteps(b, look, { rot, ou: 0, ov: 0, w: b.w, d: b.d }, undefined, true), made: null };
+  }
+
+  private stepPrebuild(more: () => boolean): void {
+    const p = this.prebuilt;
+    if (!p || p.made) return;
+    while (!p.made && more()) {
+      const x = p.steps.next();
+      if (x.done) p.made = x.value;
+    }
+  }
+
+  /** The board made ahead, if it is of `b` (the same in every part) as `look` and `rot` want it: finished now if it is not yet, pointed at
+   *  `b`, and handed over. Any other is thrown away a slice a frame. */
+  private takePrebuilt(b: Board, look: Look, rot: Rot): Built | null {
+    const p = this.prebuilt;
+    if (!p) {
+      this.lastBuild = 'made';
+      return null;
+    }
+    if (p.key !== boardKey(b, look, rot)) {
+      this.lastBuild = 'made (it differed)';
+      this.dropPrebuilt();
+      return null;
+    }
+    this.prebuilt = null;
+    while (!p.made) {
+      const x = p.steps.next();
+      if (x.done) p.made = x.value;
+    }
+    p.made.rebind?.(b);
+    this.lastBuild = 'taken';
+    return p.made;
+  }
+
+  private dropPrebuilt(): void {
+    const p = this.prebuilt;
+    this.prebuilt = null;
+    if (!p) return;
+    // (a part-made board: its steps are left; the tiles made so far are held by the generator alone and go with it)
+    if (p.made) this.toBin(p.made);
+    else this.draining.push(p.steps);
+  }
+
+  /** Part-made boards thrown away: their making run on to its end a slice a frame (the tiles made so far are held by it alone), then binned. */
+  private draining: Generator<void, Built, void>[] = [];
+  private toBin(made: Built): void {
+    this.bin.push(...made.tiles);
+    this.binLeases.push(...made.tex);
   }
 
   private dropOld(): void {
@@ -766,6 +841,7 @@ export class BoardView {
    *  queue), so the next build paints from nothing. For the page's cure when its drawing keeps faulting (`loopRules.ts`). */
   forget(): void {
     this.settleRetire();
+    this.dropPrebuilt();
     this.dropWarm();
     this.toBake.length = 0;
     this.columns.clear();
@@ -1112,7 +1188,7 @@ export class BoardView {
         landmark.addChild(sp);
       }
     }
-    return { tiles, marks, rings, grounds, tex, redo, barrels, traps, landmark, live, zone };
+    return { tiles, marks, rings, grounds, tex, redo, barrels, traps, landmark, live, zone, rebind: (nb: Board) => (b = nb) };
   }
 
   /** LAND-IDENTITY: the rim's columns and pieces, on the stage now (they go with the board at the next build). */
