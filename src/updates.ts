@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.693.0',
+    date: '2026-12-03',
+    title: 'The Werewolf Brute walks away right',
+    notes: ['The Werewolf Brute\'s rear view is fixed: walking up the board he now shows his back, as every hero should.', 'Every hero\'s walk away was checked on a live board; the side-on ones are listed for repainting, and keep their current look until then.'],
+  },
+  {
     version: '0.692.0',
     date: '2026-12-03',
     title: 'Nivra springs, and Vaelkhar\'s total dark',
