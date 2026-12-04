@@ -70,8 +70,8 @@ try {
     for (const im of imgs) if (im.complete) px += im.naturalWidth * im.naturalHeight;
     const f = window.__game.home.tavern;
     let field = 0;
-    if (f && f.silhouettes) {
-      for (const c of [f.plain, f.back, ...f.silhouettes.values(), ...f.plates.values()]) if (c) field += c.width * c.height;
+    if (f && (f.silhouettes || f.blobPics)) {
+      for (const c of [f.plain, f.back, ...(f.blobPics ?? f.silhouettes).values(), ...f.plates.values()]) if (c) field += c.width * c.height;
       field += f.canvas.width * f.canvas.height;
     }
     return { heapMB: heap, pageImagesMB: +((px * 4) / 1048576).toFixed(1), fieldCanvasesMB: +((field * 4) / 1048576).toFixed(1), drawn: f?.drawn ?? null };

@@ -21,7 +21,7 @@ import { kindPower } from './sim/power';
 import { markReady } from './sim/upgradesReady';
 import { lookSheet } from './render/awakenLook';
 import { gradeOfRank } from './render/tavernSpots';
-import { loadAwakenedSheets, loadSomeSheets, sheetInfo } from './render/sheets';
+import { idleBox, loadAwakenedSheets, loadSomeSheets, sheetInfo } from './render/sheets';
 import { canvasOf } from './render/smallRig';
 import { loadImage } from './render/loadImage';
 import { FIELD_ART } from './heroFieldArtData';
@@ -112,6 +112,10 @@ export class HeroField {
   private stripe = 0;
   backDraws = 0;
   private blobPics = new Map<number, Pic>();
+  /** Each owned hero's idle frames cut once into a strip of their own, cropped to the figure (`stripOf`): drawn from in place of its whole
+   *  battle sheet, as a phone's graphics card holds a strip of a few hundred kilobytes far more readily than a dozen sheets of megabytes
+   *  each (with the whole party on the screen it was swapping the sheets in and out every frame). Keyed by the sheet. */
+  private strips = new Map<string, { pic: Pic; box: { x: number; y: number; w: number; h: number }; count: number } | null>();
   private plates = new Map<string, Pic>();
   private asked = new Set<string>();
   private motes: { x: number; y: number; r: number; sp: number; ph: number }[] = [];
@@ -346,6 +350,24 @@ export class HeroField {
     if (tapBlob(p, s, this.blobs)) this.openLocked();
   }
 
+  /** Cut a sheet's idle frames into a strip, each frame cropped to the figure's box, and keep it (a bitmap once the browser has made one). */
+  private stripOf(sheet: string, info: NonNullable<ReturnType<typeof sheetInfo>>): { pic: Pic; box: { x: number; y: number; w: number; h: number }; count: number } | null {
+    const box = idleBox(sheet);
+    if (!box) {
+      this.strips.set(sheet, null);
+      return null;
+    }
+    const idle = Math.max(0, info.rows.indexOf('idle'));
+    const count = info.counts.idle ?? 1;
+    const c = canvasOf(box.w * count, box.h);
+    const g = c.getContext('2d')!;
+    for (let i = 0; i < count; i++) g.drawImage(info.img, i * info.w + box.x, idle * info.h + box.y, box.w, box.h, i * box.w, 0, box.w, box.h);
+    const strip = { pic: c as Pic, box, count };
+    this.strips.set(sheet, strip);
+    if (typeof createImageBitmap === 'function') void createImageBitmap(c).then((b) => (strip.pic = b), () => {});
+    return strip;
+  }
+
   /** The blobs' card (HERO-FIELD 2): how many heroes are still to unlock, and how heroes are unlocked; a standard ornate card. There is no
    *  one hero to name: every blob stands for one still to find. */
   private openLocked(): void {
@@ -387,7 +409,10 @@ export class HeroField {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, this.canvas.width, this.canvas.height);
     const k = res * cam.s;
-    g.setTransform(k, 0, 0, k, res * (this.vw / 2 - cam.x * cam.s), res * (this.vh / 2 - cam.y * cam.s));
+    const ox = res * (this.vw / 2 - cam.x * cam.s);
+    const oy = res * (this.vh / 2 - cam.y * cam.s);
+    g.setTransform(k, 0, 0, k, ox, oy);
+    g.imageSmoothingEnabled = true;
     this.drawMotes(t, vx0, vy0, vwW, vhW);
     let made = 0;
     let n = 0;
@@ -405,18 +430,18 @@ export class HeroField {
       }
       g.globalAlpha = 0.8;
       g.drawImage(this.sprites().shadow, b.x - b.size * 0.3, b.y - b.size * 0.08, b.size * 0.6, b.size * 0.16);
-      // (a slow breath, each blob at its own time; still with motion reduced)
+      // (a slow breath, each blob at its own time; still with motion reduced. Placed by the transform alone: a save and restore a figure
+      //  cost a slow phone more than the drawing itself)
       const breathe = this.reduced ? 1 : 1 + 0.025 * Math.sin(t / 900 + b.x * 0.37);
       const bw = b.size * 0.72;
       const bh = b.size * breathe;
       g.globalAlpha = 0.92;
-      g.save();
-      g.translate(b.x, b.y);
-      if (b.flip) g.scale(-1, 1);
+      g.setTransform(b.flip ? -k : k, 0, 0, k, ox + k * b.x, oy + k * b.y);
       g.drawImage(pic, -bw / 2, -bh, bw, bh);
-      g.restore();
+      g.setTransform(k, 0, 0, k, ox, oy);
       g.globalAlpha = 1;
     }
+    g.imageSmoothingEnabled = false;
     // (the owned heroes on the screen, back to front; the rest are not drawn at all)
     const seen = this.heroes.filter((h) => onScreen(h.spot, cam, this.vw, this.vh));
     seen.sort((a, b) => a.spot.y - b.spot.y || a.spot.x - b.spot.x);
@@ -437,17 +462,21 @@ export class HeroField {
       const scale = sp.fig / info.figure;
       const dw = info.w * scale;
       const dh = info.h * scale;
-      // (each faces the middle of the field)
+      // (each faces the middle of the field; placed by the transform alone, no save and restore)
       const mirror = (sp.x > this.w / 2) === info.facesRight;
-      g.save();
-      g.translate(sp.x, sp.y + sp.fig * 0.04);
-      if (mirror) g.scale(-1, 1);
-      g.imageSmoothingEnabled = false;
+      g.setTransform(mirror ? -k : k, 0, 0, k, ox + k * sp.x, oy + k * (sp.y + sp.fig * 0.04));
       const idle = Math.max(0, info.rows.indexOf('idle'));
       const count = info.counts.idle ?? 1;
       const f = idleFrame(t, count, this.heroes.indexOf(hero), this.reduced);
-      g.drawImage(info.img, f * info.w, idle * info.h, info.w, info.h, -dw / 2, -dh, dw, dh);
-      g.restore();
+      // (from its strip once cut; from the sheet itself until then)
+      let strip = this.strips.get(hero.sheet);
+      if (strip === undefined && made < MAKE_PER_FRAME) {
+        strip = this.stripOf(hero.sheet, info);
+        made++;
+      }
+      if (strip) g.drawImage(strip.pic, f * strip.box.w, 0, strip.box.w, strip.box.h, -dw / 2 + strip.box.x * scale, -dh + strip.box.y * scale, strip.box.w * scale, strip.box.h * scale);
+      else g.drawImage(info.img, f * info.w, idle * info.h, info.w, info.h, -dw / 2, -dh, dw, dh);
+      g.setTransform(k, 0, 0, k, ox, oy);
       n++;
     }
     this.drawn = n;
