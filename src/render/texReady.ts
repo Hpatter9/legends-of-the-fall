@@ -32,17 +32,18 @@ interface Card {
   texture: { initSource(s: TextureSource): void };
 }
 
-/** Each frame: at most one kept sheet not on the graphics card is handed to it, and the sheets are held there while a fight is on. A
- *  fault here is never the fight's: it is logged once and the sheet goes up when it is first drawn, as it always did. */
+/** Each frame: at most one kept sheet not on the graphics card is handed to it, on a still frame outside a fight (`still`), and the sheets
+ *  are held there while the board is up (`onBoard`: a fight, a deploy, a march). A fault here is never the fight's: it is logged once
+ *  and the sheet goes up when it is first drawn, as it always did. */
 let faulted = false;
-export function readyStep(renderer: unknown, fighting: boolean): void {
+export function readyStep(renderer: unknown, fighting: boolean, onBoard = true, still = true): void {
   const card = renderer as Card;
-  const free = mayRelease(fighting);
+  const free = mayRelease(onBoard);
   if (free !== released) {
     released = free;
     for (const s of KEPT.values()) if (!s.destroyed) s.autoGarbageCollect = free;
   }
-  if (!mayWarm(fighting)) return;
+  if (!mayWarm(fighting, still)) return;
   try {
     const live = [...KEPT.values()].filter((s) => !s.destroyed);
     const next = nextToWarm(live, (s) => !!(s as unknown as { _gpuData: Record<number, unknown> })._gpuData?.[card.uid]);
