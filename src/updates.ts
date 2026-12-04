@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.705.0',
+    date: '2026-12-04',
+    title: 'A clearer tutorial',
+    notes: ['The tutorial card has Next and a small red Skip tutorial; Next waits, dimmed, until a step\'s task is done.', 'Every tutorial is brought up to date, with new ones for the quest board, the Hero Field and each Eidolon\'s mark.'],
+  },
+  {
     version: '0.704.0',
     date: '2026-12-04',
     title: 'A rustic quest board',

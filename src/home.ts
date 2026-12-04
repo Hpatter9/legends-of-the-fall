@@ -640,6 +640,8 @@ export class Home {
       focus,
     );
     this.logMenu = menu;
+    // (TUTORIAL-REFRESH: the board's own explanation, the first time it opens)
+    offerPageTutorials('quests');
   }
 
   /** EIDOLON-CHAINS: the Summoner's plaque in the Sanctum. A chain on offer: its prologue plays and the chain begins (the log's Eidolons

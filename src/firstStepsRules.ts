@@ -171,7 +171,8 @@ export const STEPS: readonly CoachStep[] = [
     part: 'run',
     title: 'Your king\'s magic',
     // (KING-FIRST 4: the king chosen may carry no Heal: the line names no spell; a Basic is free, so one is always ready)
-    line: 'The fight waits for you. Tap the spell button low on the left, then a spell, then a tile (or drag out from it).',
+    // (TUTORIAL-REFRESH: the spell button has been low on the right since COMBAT-KING)
+    line: 'The fight waits for you. Tap the spell button low on the right, then a spell, then a tile (or drag out from it).',
     target: 'spell',
     alsoBoard: true,
     pause: true,
@@ -269,7 +270,8 @@ export const STEPS: readonly CoachStep[] = [
     id: 'merge',
     part: 'run',
     title: 'Merge a pair',
-    line: 'Two of the same hero make one stronger. Drag one onto its twin.',
+    // (TUTORIAL-REFRESH: a hero ready to merge wears a rising star, and a tap merges it, as a drag does)
+    line: 'Two of the same hero make one stronger. Tap the one wearing a rising star, or drag it onto its twin.',
     target: 'pair',
     alsoBoard: true,
     loose: true,
@@ -315,7 +317,8 @@ export const STEPS: readonly CoachStep[] = [
     id: 'campHeroes',
     part: 'camp',
     title: 'Your heroes',
-    line: 'Heroes keep their levels after a run. Their gear, skills and rank are in the Heroes tab.',
+    // (TUTORIAL-REFRESH: the Heroes tab is the Hero Field; the roster and its Upgrade all are gone)
+    line: 'Heroes keep their levels after a run. In the Heroes tab, tap one on the field for its gear, skills and rank.',
     target: 'tabHeroes',
     loose: true,
     due: home,
@@ -335,7 +338,8 @@ export const STEPS: readonly CoachStep[] = [
     id: 'campBattle',
     part: 'camp',
     title: 'The War Room',
-    line: 'Choose your battle: every army, its tiers and what it is weak to. Win stars to open more.',
+    // (TUTORIAL-REFRESH: the War Room is the war table; its quest board is the bundle by the keep)
+    line: 'Choose your battle on the war table: tap an army\'s camp for its tiers and what it is weak to. The quest board waits by the keep.',
     target: 'battle',
     loose: true,
     due: onBattleTab,
@@ -356,7 +360,7 @@ export const STEPS: readonly CoachStep[] = [
     id: 'campCastle',
     part: 'camp',
     title: 'The Castle',
-    line: 'The Castle is open. Tap it to raise your first building.',
+    line: 'The Castle is open. Tap it, then a glowing + on the map, to raise your first building.',
     target: 'tabCastle',
     loose: true,
     due: (s) => home(s) && !!s.castleOpen,
