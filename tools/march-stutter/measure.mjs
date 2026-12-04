@@ -116,6 +116,15 @@ await page.evaluate(() => {
   wrap(g.boardView, 'build', 'the board built');
   wrap(g.boardView, 'prewarm', 'the next board prewarmed');
   wrap(g.boardView, 'layRim', 'the rim laid');
+  wrap(g.boardView, 'pump', 'the board pumped (bakes, painting ahead)');
+  wrap(g.boardView, 'pumpWarm', 'the next board painted ahead');
+  wrap(g.boardView, 'retire', 'the old section retired');
+  wrap(g.boardView, 'stepRetire', 'the old section\'s picture, a slice');
+  wrap(g.boardView, 'drawRetire', 'the old section drawn, a part');
+  wrap(g.boardView, 'endRetire', 'the old section\'s picture taken in');
+  wrap(g.boardView, 'emptyBin', 'the bin emptied');
+  wrap(g.boardView, 'bake', 'a section baked whole');
+  wrap(g.boardView, 'step', 'the board\'s living land');
   wrap(g.life, 'build', 'the field\'s life built');
   wrap(g.life, 'frame', 'the field\'s life');
   wrap(g.life, 'step', 'the field\'s life');
