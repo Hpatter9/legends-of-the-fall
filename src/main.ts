@@ -229,7 +229,7 @@ import { bfxMem } from './render/blenderFxArt';
 import { spellTiles } from './render/fxPlace';
 import { coverElements, measureSafe, onCamCover, registerCamCover } from './camSafe';
 import { easeRect, type Rect } from './render/safeRectRules';
-import { engagedAt, followView, heatOf, manualHeld, returnEase, tileKey, type HotSpot } from './render/followCamRules';
+import { combatZoom, engagedAt, followView, heatOf, manualHeld, returnEase, tileKey, type HotSpot } from './render/followCamRules';
 import { whichCast } from './fightHudRules';
 import { deployBox, deployFit, deployView, type Top } from './render/deployCam';
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
@@ -2581,8 +2581,12 @@ class Game {
     if (b.duel) for (const c of this.duelShow.spots()) spots.push({ ...c, engaged: true, heat: 0.01 });
     // (never wider than the board's own width, never closer than a little over the layout's scale, so pixels stay a sensible size)
     const lo = this.minZoom();
-    // (BIGGER-BOARD: closer across, and set down on the board so the room shows board rather than sky; `followCamRules.ts`)
-    const want = followView(spots, this.safe.w, this.safe.h, this.scale, lo, Math.max(lo, Math.min(FOLLOW_IN, 3 / this.scale)), this.tileBox);
+    // (BIGGER-BOARD: set down on the board so the room shows board rather than sky; `followCamRules.ts`. COMBAT-ZOOM: at the owner's one
+    //  zoom, a tile 15% of the room's width, wherever the fighters stand: the follow pans to the fight, it no longer zooms to fit it)
+    const hi = Math.max(lo, Math.min(FOLLOW_IN, 3 / this.scale));
+    // (a duel keeps its own fit, the two and the crowd round the ring: DUEL-SHOW)
+    const z = b.duel ? null : combatZoom(this.safe.w, TW, this.scale, lo, hi);
+    const want = followView(spots, this.safe.w, this.safe.h, this.scale, z ?? lo, z ?? hi, this.tileBox);
     if (!want) return;
     this.held = this.held ? settle(this.held, want) : want;
     this.tx = this.held.cx;

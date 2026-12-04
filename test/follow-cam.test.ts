@@ -2,7 +2,7 @@
 // theirs for a few seconds after their last touch.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { engagedAt, FILL, FOLLOW, followFrame, followView, heatOf, seatView, HOLD_MS, manualHeld, RETURN_MOVE_MS, RETURN_MS, returnEase, tileKey, type HotSpot } from '../src/render/followCamRules';
+import { combatZoom, COMBAT, engagedAt, FILL, FOLLOW, followFrame, followView, heatOf, seatView, HOLD_MS, manualHeld, RETURN_MOVE_MS, RETURN_MS, returnEase, tileKey, type HotSpot } from '../src/render/followCamRules';
 import { framing, PAD } from '../src/render/cameraRules';
 
 const spot = (x: number, y: number, engaged: boolean, heat = engaged ? FOLLOW.ENGAGED : FOLLOW.IDLE): HotSpot => ({ x, y, tall: 40, engaged, heat });
@@ -107,4 +107,23 @@ test('the view is set down on the board: no sky above its far edge while the fig
   const free = followView(spots, 360, 800, 1, 0.1, 2)!;
   const set = followView(spots, 360, 800, 1, 0.1, 2, board)!;
   assert.ok(set.cy > free.cy && set.cy - 400 / set.zoom <= board.y0 + 1e-9);
+});
+
+// COMBAT-ZOOM (docs/notes/combat-zoom.md): the owner's zoom for a regular fight: a tile 15% of the room's width, held whatever the fighters
+// do; the follow pans to the fight at it, within its old limits.
+test('the combat zoom: a tile COMBAT.TILE of the room wide on any phone, kept within the follow\'s limits; the follow holds it and pans', () => {
+  for (const [w, base] of [[393, 0.583], [360, 0.531], [412, 0.613]]) {
+    const z = combatZoom(w, 64, base, 0.5, 3);
+    assert.ok(Math.abs(64 * base * z - COMBAT.TILE * w) < 1e-6, `${w}: a tile is ${(64 * base * z).toFixed(1)} px`);
+  }
+  assert.ok(COMBAT.TILE > 0.14 && COMBAT.TILE < 0.16, 'about 15% of the width, the owner\'s shot');
+  assert.equal(combatZoom(393, 64, 0.583, 0.5, 1.2), 1.2, 'no closer than the follow\'s ceiling');
+  assert.equal(combatZoom(393, 64, 0.583, 2, 3), 2, 'no wider than its floor');
+  // (held at it, near fighters and far: the zoom does not fit the box any more, the middle still follows the heat)
+  const z = combatZoom(393, 64, 1, 0.1, 9);
+  const near = followView([spot(100, 100, true), spot(120, 100, true)], 393, 600, 1, z, z)!;
+  const far = followView([spot(0, 100, true), spot(800, 400, true)], 393, 600, 1, z, z)!;
+  assert.equal(near.zoom, z);
+  assert.equal(far.zoom, z);
+  assert.ok(Math.abs(near.cx - 110) < 1e-9 && Math.abs(far.cx - 400) < 1e-9, 'it pans to the fight');
 });
