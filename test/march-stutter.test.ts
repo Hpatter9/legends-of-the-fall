@@ -48,3 +48,30 @@ test('the section walked off becomes its picture a slice a frame, and is taken i
   assert.equal(retireNow(true), true);
   assert.equal(retireNow(false), false);
 });
+
+test('the deploy takes the board made ahead only when the fight\'s own is the same in every part, as drawn the same way', async () => {
+  const { makeBoard } = await import('../src/sim/board');
+  const { boardKey, prebuildNow } = await import('../src/render/handOverRules');
+  const a = makeBoard(4242);
+  // (the fight's own board, made again from the same seed: another object, the same content)
+  const b = makeBoard(4242);
+  assert.notEqual(a, b);
+  assert.equal(boardKey(a, { boss: false }, 0), boardKey(b, { boss: false }, 0));
+  // (drawn another way, or turned: not the same)
+  assert.notEqual(boardKey(a, { boss: true }, 0), boardKey(b, { boss: false }, 0));
+  assert.notEqual(boardKey(a, {}, 1), boardKey(b, {}, 0));
+  // (a trap, a flood, a height: any difference and the deploy makes its own)
+  const c = makeBoard(4242);
+  c.tiles[5] = { ...c.tiles[5], h: c.tiles[5].h + 1 };
+  assert.notEqual(boardKey(a, {}, 0), boardKey(c, {}, 0));
+  const d = makeBoard(4242);
+  d.tiles[7] = { ...d.tiles[7], ground: 'deep' };
+  assert.notEqual(boardKey(a, {}, 0), boardKey(d, {}, 0));
+  // (a board that cannot be written out is never taken for another, nor for itself)
+  const loop: Record<string, unknown> = {};
+  loop.self = loop;
+  assert.notEqual(boardKey(loop, {}, 0), boardKey(loop, {}, 0));
+  // (made ahead only once the section walked off is drawn)
+  assert.equal(prebuildNow(false), false);
+  assert.equal(prebuildNow(true), true);
+});

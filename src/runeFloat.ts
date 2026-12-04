@@ -149,6 +149,23 @@ export class RuneFloat {
     window.addEventListener('pointermove', (e) => this.move(e));
     window.addEventListener('pointerup', (e) => this.up(e));
     window.addEventListener('pointercancel', () => this.cancel());
+    // (MARCH-STUTTER 2: the band's width is told by the browser once its layout is done, not asked for in the middle of the deploy's own
+    // changes to the page, where the asking worked the whole page's layout out afresh; a width that changes lays the row again)
+    if (typeof ResizeObserver === 'function')
+      new ResizeObserver((es) => {
+        const w = Math.round(es[0]?.contentRect.width ?? 0);
+        if (w <= 0 || w === this.bandW) return;
+        const had = this.bandW;
+        this.bandW = w;
+        if (had) this.sync();
+      }).observe(band);
+  }
+
+  /** The band's width (px), as the browser last told it (`ResizeObserver`); asked of the page only before it has ever been told. */
+  private bandW = 0;
+  private bandWidth(): number {
+    if (!this.bandW) this.bandW = Math.round(this.band.clientWidth);
+    return this.bandW;
   }
 
   /** RUNE-FLOAT, the drop's show: rune `r` pops out of a fallen foe's body at (`x`, `y`, client px) and hangs there glowing in its colour.
@@ -237,7 +254,7 @@ export class RuneFloat {
       this.key = '';
       return;
     }
-    const key = `${JSON.stringify(s.bag)}|${shown}|${Math.round(this.band.clientWidth)}`;
+    const key = `${JSON.stringify(s.bag)}|${shown}|${this.bandWidth()}`;
     if (!force && key === this.key) return this.loop();
     this.key = key;
     const come = new Set(arrivals(this.seen, s.bag));
@@ -248,7 +265,7 @@ export class RuneFloat {
 
   /** The runes in the band, laid from the left; a rune that arrived starts at the wave card. */
   private layOut(s: RuneState, come: ReadonlySet<number>): void {
-    const width = this.band.clientWidth || 200;
+    const width = this.bandWidth() || 200;
     const { x, y, size, rows } = bandSlots(s.bag.length, width);
     this.band.style.height = `${Math.max(1, rows) * BAND_H}px`;
     this.bandBox = { w: width, h: Math.max(1, rows) * BAND_H };

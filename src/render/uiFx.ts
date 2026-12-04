@@ -60,7 +60,10 @@ export function recyclePuff(card: Element): void {
 /** A label that rises off `from` and fades; with `to`, it flies on to that element (the gold, to the top bar). With `icon` (ART-SWEEP),
  *  the currency's painted picture rides before the words ("<coin> +12"). */
 export function flyUp(text: string, from: Element, to?: Element, icon?: SweepIcon): void {
+  // (MARCH-STUTTER 2: both boxes read before the page is changed: the second, read after the figure was added, worked the page's whole
+  // layout out again in the middle of the wave's end)
   const r = from.getBoundingClientRect();
+  const d = to?.getBoundingClientRect();
   const el = document.createElement('div');
   if (icon) el.append(sweepImg(icon), text);
   else el.textContent = text;
@@ -76,7 +79,6 @@ export function flyUp(text: string, from: Element, to?: Element, icon?: SweepIco
     zIndex: '9',
   });
   document.body.append(el);
-  const d = to?.getBoundingClientRect();
   const dx = d ? d.left + d.width / 2 - (r.left + r.width / 2) : 0;
   const dy = d ? d.top + d.height / 2 - r.top : -60;
   const lift = 'translate(-50%, -100%)';

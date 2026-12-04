@@ -128,20 +128,71 @@ deploy; each bar is a frame's script. The clips are `handover-before.webm` and `
 393x852, pixel ratio 3, the CPU slowed 4x. Their own frame rate is this machine's software graphics card's, a few frames a second,
 so they show the hand-over's course (the march, the stand, the deploy's ease), not the phone's smoothness; the graphs are the measure.
 
-## Still left: the deploy's first frame
+## MARCH-STUTTER 2: the deploy's first frame
 
-It is 330 to 425 ms here (on the phone about a sixth of it), all `newBattle` in one frame:
+After the first round the deploy's first frame was the one stop left: 275 to 489 ms here, all of `newBattle` in one frame. Its board's
+build (92 to 170 ms) was making the board's hundred-odd tiles afresh, and the director asked for the deploy to take the rehearsal's
+board instead, made ahead through the march and the stand, the fight itself (`newBattle`'s `Battle`) unchanged.
 
-- **The board's build, 92 to 170 ms.** Its columns are now painted and on the graphics card; what is left is making its hundred or
-  more tiles' containers.
-- **The bench and rows refreshed, 71 to 108 ms**, a part of it the page's layout forced by the party line's widths.
-- **The page laid out, 24 to 53 ms.**
-- **The first drawing.**
+- **The board made ahead** (`BoardView.prebuild`). `startWalk`'s rehearsal of the next fight is made at the march's start, to walk each
+  hero to the tile the deploy will give it. Its board is handed to the board's view, whose tiles are made from it a slice a frame,
+  sharing the frame's slice with the section walked off and after it (`prebuildNow`).
+- **Taken only when it is the same board** (`BoardView.takePrebuilt`, `boardKey` in `handOverRules.ts`). The deploy's `newBattle`
+  makes its fight afresh, as always, and its board is compared with the rehearsal's: the whole board as data, with the look and the
+  turn it is drawn with. The same, and the tiles made ahead are taken and pointed at the fight's own board (`Built.rebind`: the
+  closures a tile keeps, a trap's look made again as it is spent and a column painted again when its ground changes, read the board
+  through one binding, now the fight's). Any difference (a trap, a flood, a height, a hazard), and the deploy makes its board as it did
+  before, and the ones made ahead are thrown away a slice a frame. Of the two choices the director gave (repaint only the tiles that
+  differ, or make the board afresh that wave) this is the second: simpler, and no wave measured needed it. Every hand-over measured, on
+  three lands, took the board made ahead (8 of 8); the fallback is there for a road event or a twist that changes the fight's board
+  between the march and the deploy.
+- **The same picture.** `--check-board` renders the tiles taken and the same board made afresh, in the moment they are taken: 0 of 2.3
+  to 2.6 million values different, in each of three hand-overs.
+- **The next wave's foes' sheets kept ready** from the march (`keepGroup('next', …)`, the rehearsal's foes and their views from
+  behind), so they go to the graphics card on the stand's still frames: a boss's sheet (the Forest Boss's, the Shaman King's) went up
+  in the deploy's first frame, 74 to 80 ms of it. The deploy's own fighters take them over, and the group is let go.
+- **The runes' row is told its width** by a `ResizeObserver` (`RuneFloat.bandWidth`): it asked for the band's `clientWidth` as the deploy
+  laid its bench, in the middle of the page's own changes, and the page's layout was worked out afresh there (27 ms of a profile's
+  window). The director's brief named the party line's widths; the profile's stack shows the runes' row's `sync`, under `buildBench`.
+- **The flying sum** at a wave's end (`flyUp`, `uiFx.ts`) reads both its boxes before it adds its figure to the page (the second, read
+  after, forced the layout: 140 ms of a window's profile, at the wave's end). It is not in the measured build below.
 
-Building the board ahead through the stand would take most of it. It is not done here: the board's tiles hold closures on the board
-they were made from (a trap's look, a repaint when the floor arrives), and the deploy's board is made afresh by `startStage`, so tiles
-made from the rehearsal's copy would not follow the fight's own traps. It needs the deploy to take the rehearsal's board itself,
-which is a change to how a fight is started and is for the director to choose.
+### The numbers, three rounds
+
+The same settings as above (412x915, pixel ratio 3, the CPU slowed 6x, x2 speed; the main thread's script a frame, from the party's
+arrival to 15 s into the deploy). 0.708 is main, MARCH-STUTTER the first round (`2a0e2161e`), MARCH-STUTTER 2 this branch.
+
+| The deploy's first frame | 0.708 | MARCH-STUTTER | MARCH-STUTTER 2 |
+| --- | --- | --- | --- |
+| Swamp (wildwood), 4 hand-overs | 295 to 566 ms | 332 to 425 ms | 182 to 420 ms |
+| Dungeon (undead), 2 | 341 to 555 ms | 342 to 404 ms | 242 to 268 ms |
+| Snow (ogres), 2 | 399 to 422 ms | 275 to 489 ms | 307 to 386 ms |
+| Of it, the board's build (8 hand-overs) | 63 to 169 ms | 84 to 170 ms | 44 to 76 ms |
+
+| The whole window | 0.708 | MARCH-STUTTER | MARCH-STUTTER 2 |
+| --- | --- | --- | --- |
+| The arrival frame (all lands) | 199 to 496 ms | 25 to 76 ms | 25 to 72 ms |
+| The worst frame after the deploy's first (swamp; dungeon; snow) | 31 to 200; 38 to 114; 65 to 377 ms | 50 to 98; 42 to 65; 37 to 45 ms | 39 to 212; 49 to 76; 54 to 79 ms |
+| Frames over 100 ms (8 hand-overs) | 25 | 8 | 9 |
+| Pictures handed to the graphics card (8 hand-overs) | 198 (2,511 ms) | 12 (178 ms) | 12 (168 ms) |
+| Script past a 60 Hz frame's budget (swamp; dungeon; snow) | 5,994; 2,731; 3,224 ms | 5,057; 1,597; 1,849 ms | 4,977; 1,352; 2,806 ms |
+
+- The deploy's first frame is now, of its 180 to 420 ms: the board taken (44 to 76: putting the tiles made ahead on the stage, its rim,
+  its cliff, its field's life), the camera placed (37 to 91: the vista's painting laid for the new land), the page laid out (32 to 58),
+  the first drawing (18 to 107), the bench refreshed (17 to 160) and the fighters made (11 to 30). None of it is any longer one large
+  piece of work, so there is no single thing left to take ahead of it; what remains is `newBattle`'s own work, all in the one frame.
+- Every measurement here is a single run on a shared machine: two runs of the same build differ by about a fifth. In the snow's
+  second run the deploy's first frame was 307 and 386 ms, against 239 and 424 ms in a run of the build before the foes' sheets were
+  kept (the board's build was 47 to 62 ms in both). The board's build itself is steady: 84 to 170 ms in the first round, 44 to 76 ms in this one.
+- One frame of 212 ms after the deploy's first (the swamp's second hand-over, 5.3 s into the deploy) is the field's life (`BoardLife`)
+  making something on its first use (174 ms in `the field's life`). It comes at no fixed moment, is not the hand-over's, and was not
+  seen in the earlier runs; it is a lead of its own, not looked into here.
+- The boss's sheet (the Forest Boss's, the swamp's fourth hand-over) still went up in the deploy's first frame in this run, 44 ms of it
+  (74 before): in this slowed browser the stand is about twenty frames, and few run three still frames together, so the foes' sheets
+  did not all get their turn. On a phone's 60 frames a second the stand is more than a hundred.
+
+The graphs of this round are `graph-after-2.png` (swamp), `graph-after-2-undead.png` and `graph-after-2-ogres.png`, and the clip
+`handover-after-2.webm` (the swamp at 393x852, as `handover-before.webm` and `handover-after.webm`).
 
 ## Checks
 
@@ -152,3 +203,6 @@ which is a change to how a fight is started and is for the director to choose.
   no tile in the air again, no picture undrawn, no fault, no dead picture on the stage).
 - `node tools/march-stutter/measure.mjs --check-bake`: the old section's picture made a slice a frame is the one baked whole, pixel
   for pixel.
+- MARCH-STUTTER 2: `node tools/march-stutter/measure.mjs --check-board`: the board taken at the deploy is the board made afresh, pixel for
+  pixel; `npm test -- march-stays wave-delay cool-run combat-king march-stutter eidolon-smooth king-disc rune-float` (103 pass); the
+  march-stays film again.

@@ -46,7 +46,7 @@ import { settleArmyOres, type ArmyOres } from './sim/awakenMats';
 import { settleArmyDrop, type DropPaid } from './sim/armyDrops';
 import { drawOreGain } from './oreView';
 import { TIERS, tierOf } from './sim/tiers';
-import { UNITS } from './sim/units';
+import { formOf, UNITS } from './sim/units';
 import { heroName } from './sim/heroNames';
 import { arrowOf, deployChip } from './armyWeaknessRules';
 import { isRested, RESTED_RUNS, RESTED_XP, restedXp, withoutHall } from './sim/hall';
@@ -1566,7 +1566,17 @@ class Game {
     // (MARCH-STUTTER: the next fight's own board (the rehearsal's: its traps, its flood, its foes' ground) painted ahead through the march
     // and the stand, a few columns a frame, so the deploy's build finds them painted and on the graphics card: the section's board the
     // march builds lacks them, and they were painted and handed over in the deploy's first frame)
-    if (rehearsal) this.boardView.prewarm(rehearsal.board, { boss: !!waveArmyOf(this.run) && isBossRun(this.run) }, next.rot);
+    // (MARCH-STUTTER 2: and its tiles made ahead too, a slice a frame once the section walked off is drawn: the deploy takes them for its
+    // board when the fight's own is the same (`BoardView.prebuild`, `takePrebuilt`); the fight itself is made afresh as it always was)
+    if (rehearsal) {
+      const look = { boss: !!waveArmyOf(this.run) && isBossRun(this.run) };
+      this.boardView.prewarm(rehearsal.board, look, next.rot);
+      this.boardView.prebuild(rehearsal.board, look, next.rot);
+      // (and the next wave's foes' sheets (a boss's among them, drawn for the first time in the deploy's first frame) kept ready, so they go
+      // to the graphics card on the stand's still frames; the deploy's own fighters take them over: `syncSprites`)
+      const foes = rehearsal.units.filter((u) => u.side === 'foe' && UNITS[u.def]).map((u) => formOf(UNITS[u.def], 1));
+      keepGroup('next', new Map(fighterSheets(foes, rearView, hasSheet).map((sh) => [sh, framesOf(sh, 'idle')[0].source])));
+    }
     this.survey = false;
   }
 
@@ -2521,6 +2531,8 @@ class Game {
     // (EIDOLON-SMOOTH: the fighters' sheets, and their views from behind, are kept ready for the fight (`texReady.ts`): a fighter turning
     //  its back for the first time used to have that sheet handed to the graphics card in the middle of the fight)
     keepGroup('fighter', new Map(fighterSheets([...this.sprites.values()].map((s) => s.own), rearView, hasSheet).map((sh) => [sh, framesOf(sh, 'idle')[0].source])));
+    // (MARCH-STUTTER 2: the next wave's foes' sheets kept ahead of it (`startWalk`) are the fighters' own now)
+    if (all) keepGroup('next', new Map());
   }
 
   /* -------------------------------------------------------------- the camera */
