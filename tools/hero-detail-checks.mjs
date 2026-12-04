@@ -31,7 +31,7 @@ try {
       g.home.open();
       g.home.show('heroes');
     });
-    await page.locator('.hcard[data-kind="knight"]').click();
+    await page.evaluate(() => window.__game.home.openSheet('knight'));
     const moving = page.locator('.dossierAtmosphere');
     const before = await moving.evaluate(e => getComputedStyle(e, '::before').transform);
     await page.screenshot({ path: `${output}/motion-start-${width}.png` });
@@ -82,12 +82,12 @@ try {
     assert.equal(await page.locator('.dossierAtmosphere').evaluate(e => getComputedStyle(e, '::before').animationName), 'none');
     assert.equal(await page.locator('.dossierAtmosphere').evaluate(e => getComputedStyle(e, '::after').animationName), 'none');
     await page.screenshot({ path: `${output}/long-name-${width}.png` });
-    await page.evaluate(() => window.__game.home.openSheet('paladin', true));
+    await page.evaluate(() => window.__game.home.openSheet('paladin'));
     assert.equal(await page.getByRole('tab').count(), 0);
     assert.equal(await page.locator('.heroDetail').evaluate(e => e.scrollWidth <= e.clientWidth + 1), true);
     await page.screenshot({ path: `${output}/locked-${width}.png` });
     await page.locator('.heroBack').click();
-    assert.equal(await page.locator('.heroRoster').count(), 1);
+    assert.equal(await page.locator('.heroDetail:visible').count(), 0, 'Back closes the sheet');
     assert.equal(errors.length, 0, errors.join('\n'));
     results.push({ width, height, fit, errors: [...errors], checks: 'moving atmosphere; reduced-motion stops both background effects; frame containment; all four panels; equip and unequip; talent tree; locked hero; skills lock; keyboard wrap; skills shortcut; hero switch retains tab; class styling; long name; reduced motion; back navigation' });
     console.log(`PASS hero dossier ${width}x${height}`);

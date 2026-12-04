@@ -95,9 +95,6 @@
 
 /* ALIVE: the heroes' cards: every class's motes drift (only the casters' did), out of step from card to card; on a hero's own sheet
    the halo behind them turns slowly and the motes rise. */
-.heroRoster .hcard .heroCardMotes { animation: heroCardEmbers 3.4s ease-in-out infinite alternate; }
-.heroRoster .hcard:nth-child(3n + 1) .heroCardMotes { animation-delay: -1.1s; animation-duration: 3.9s; }
-.heroRoster .hcard:nth-child(3n + 2) .heroCardMotes { animation-delay: -2.3s; animation-duration: 2.9s; }
 @property --haloTurn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .heroDetail .hpic .heroCardHalo {
   background: repeating-conic-gradient(from calc(15deg + var(--haloTurn)), transparent 0deg 25deg, #e8ddb716 25deg 28deg, transparent 28deg 30deg), radial-gradient(circle, var(--card-colour), transparent 70%);
@@ -106,8 +103,8 @@
 @keyframes heroHaloTurn { to { --haloTurn: 360deg; } }
 .heroDetail .hpic .heroCardMotes { animation: heroMotesRise 5s ease-in-out infinite; }
 @keyframes heroMotesRise { 0% { transform: translateY(8px); opacity: 0; } 30% { opacity: .7; } 100% { transform: translateY(-14px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .heroDetail .hpic .heroCardHalo, .heroDetail .hpic .heroCardMotes, .heroRoster .hcard .heroCardMotes { animation: none !important; } }
-.lowPower .heroDetail .hpic .heroCardHalo, .lowPower .heroDetail .hpic .heroCardMotes, .lowPower .heroRoster .hcard .heroCardMotes { animation: none; }
+@media (prefers-reduced-motion: reduce) { .heroDetail .hpic .heroCardHalo, .heroDetail .hpic .heroCardMotes { animation: none !important; } }
+.lowPower .heroDetail .hpic .heroCardHalo, .lowPower .heroDetail .hpic .heroCardMotes { animation: none; }
 
 /* ALIVE: the castle's chamber cards: the glow in each diorama breathes in its chamber's colour, out of step from card to card, and a
    few motes rise in it. */
@@ -143,11 +140,7 @@
    drifting lights all rest where they start: the same pictures, nothing moving behind them. A tap's press, a sheet opening, the upgrade
    chevrons and the plates still move. (HERO-FIELD: the tavern's room is gone; the Hero Field that took its place moves by the owner's later
    ask, "ethereal background animated", on a canvas that draws only what is on the screen: docs/notes/hero-field.md.) */
-.heroRoster .hcard .heroCardMotes,
-.heroDetail .hpic .heroCardHalo,
-.heroDetail .hpic .heroCardMotes,
-.dossierAtmosphere::before,
-.dossierAtmosphere::after { animation: none !important; }
+.heroDetail .hpic .heroCardHalo, .heroDetail .hpic .heroCardMotes, .dossierAtmosphere::before, .dossierAtmosphere::after { animation: none !important; }
 
 /* COOL-RUN (docs/notes/cool-run.md): a home page not on show keeps all its life paused, not only its cards': the summoning hall's
    summoner breathing and the library's wisps ran on behind the camp and every other tab. */

@@ -16,7 +16,8 @@ test('HERO-FIELD: the Hero Field that took the tavern\'s place moves by the owne
 test('every moving background on the Heroes screens is stopped by a rule loaded after the rules that start it', () => {
   const alive = readFileSync('src/alive.css', 'utf8');
   const block = alive.slice(alive.indexOf('HEROES-STILL'));
-  for (const sel of ['.heroRoster .hcard .heroCardMotes', '.heroDetail .hpic .heroCardHalo', '.heroDetail .hpic .heroCardMotes', '.dossierAtmosphere::before', '.dossierAtmosphere::after'])
+  // (HERO-FIELD 2: the roster and its cards are gone from the game)
+  for (const sel of ['.heroDetail .hpic .heroCardHalo', '.heroDetail .hpic .heroCardMotes', '.dossierAtmosphere::before', '.dossierAtmosphere::after'])
     assert.ok(block.includes(sel), sel);
   assert.match(block, /animation: none !important/);
   // (alive.css comes after keepKingdom.css in the page's styles, where the animations are set)

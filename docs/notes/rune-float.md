@@ -22,9 +22,9 @@ apart from the kinds and the counts below. The rune bench ([rune-bench.md](rune-
   a level V cluster is no wider than a level I's room). Where a row cannot hold them all, the rest go on in a second row rather than
   overlap: a full bag of six at 360 and 393 wide, beside the two medallions. At 412 they fit in one row. Only the runes take a finger:
   the band's empty room lets taps through, and nothing in it lies over a hero card or its Merge pill (the shots tool checks a tap on each).
-- **Merging.** Drag a rune onto another of its level. It is lifted over the finger as a hero is (`HOLD_LIFT`), snaps to a match within
-  reach with a "Merge → Hawk II" preview (THUMB-HUD's `snapTarget`), and its matches glow. Let go and the two merge, taking the kind of
-  the one it landed on, with the evolve flash. Two runes that cannot merge are refused: the rune shakes, floats home and a note says why.
+- **Merging.** Drag a rune onto another of its kind and level (RUNE-SAME-KIND, `docs/notes/rune-same-kind.md`: only twins merge). It is
+  lifted over the finger as a hero is (`HOLD_LIFT`), snaps to a match within reach with a "Merge → Ember II" preview (THUMB-HUD's
+  `snapTarget`), and its matches glow. Let go and the two merge with the evolve flash. Two runes that cannot merge are refused: the rune shakes, floats home and a note says why.
   **Auto merge** now merges the rune twins too, free, as the bench's Merge all was. Its count adds them to the heroes' pairs.
 - **Setting.** Drag a rune onto a hero on the field. The heroes who can take it glow, the one under the finger gold (or red, with the
   reason, when it cannot). Let go over the field away from a hero and the rune floats back.
@@ -169,7 +169,8 @@ nothing new needs adding to the service worker. It reads well at 20 to 38 px, so
   that nothing over the bar covers the hero cards or their Merge pills, that the band's empty room lets a tap through, that there is no
   sideways scroll and that there are no page errors. The steps:
   - six runes of every level over the bar, each in its own 44 px slot with a clear gap, its stones inside it;
-  - an Ember I dragged onto the Hawk I (the snap and its preview), then merged;
+  - an Ember I dragged onto the bag's other Ember I (the snap and its preview), then merged (the shots dragged it onto a Hawk I until
+    RUNE-SAME-KIND made only twins merge; the bag now holds two Ember Is, and the Hawk is the archer's);
   - a Gale IV dragged onto the samurai, then worn;
   - the heroes' orbits;
   - a worn rune dragged off back over the bar;

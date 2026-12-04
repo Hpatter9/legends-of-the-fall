@@ -1,5 +1,5 @@
 // Screenshots for docs/samples/level-100-*.png at 393x852 and 360x780: the hero sheet at level 47 and 100, the talent tree with the deep rows,
-// a level-up recap past level 30, a badge on a bench card and on the roster, and a milestone aura in battle. Run after `npm run web`:
+// a level-up recap past level 30, a badge on a bench card, and a milestone aura in battle. Run after `npm run web`:
 //   npx esbuild src/sim/levels.ts --bundle --format=esm --outfile=out/levels-shots.mjs --loader:.png=empty
 //   node tools/ui/level100-shots.mjs
 import { serve, launch, HEROES, saveScript } from '../audit/lib.mjs';
@@ -35,15 +35,6 @@ for (const [w, h] of [[393, 852], [360, 780]]) {
     await ev(page, (k) => window.__game.home.openSheet(k), kind);
     await page.waitForTimeout(700);
     await page.screenshot({ path: out(name, w) });
-    await ctx.close();
-  }
-  // the roster, with the badges
-  {
-    const { ctx, page } = await open(w, h);
-    await heroesTab(page);
-    await ev(page, () => window.__game.home.openRoster());
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: out('roster', w) });
     await ctx.close();
   }
   // the talent tree at level 100: the deep rows, with some learned

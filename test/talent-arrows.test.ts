@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { startedMeta, type Meta } from '../src/sim/meta';
 import { xpFor } from '../src/sim/levels';
 import { learn, pointsFree, tierNodes, TREES } from '../src/sim/talents';
-import { markReady, nextUpgradeKind, talentList, talentPointsReady, upgradeAll, upgradeReady } from '../src/sim/upgradesReady';
+import { markReady, nextUpgradeKind, talentPointsReady, upgradeReady } from '../src/sim/upgradesReady';
 import { ALL_HEROES } from '../src/sim/units';
 
 const fresh = (): Meta => {
@@ -33,7 +33,6 @@ test('a hero with talent points it can spend is marked; a fresh hero is not', ()
   assert.ok(markReady(m, a));
   // (no rank or awakening: the old mark says no, the new one yes)
   assert.equal(upgradeReady(m, a), false);
-  assert.deepEqual(talentList(m, ALL_HEROES), [{ kind: a, points: talentPointsReady(m, a) }]);
   assert.equal(talentPointsReady(m, b), 0);
   // (a hero not owned is never marked)
   const out = ALL_HEROES.find((k) => !m.unlocked.includes(k) && TREES[k])!;
@@ -53,14 +52,10 @@ test('a point that can buy nothing yet is not marked', () => {
   assert.equal(markReady(m, a), false);
 });
 
-test('"Next upgrade" stops at a hero with talent points; "Upgrade all" never spends them', () => {
+test('"Next upgrade" stops at a hero with talent points', () => {
   const m = fresh();
   const [a, b] = twoWithTrees(m);
   m.xp[b] = xpFor(9);
   assert.equal(nextUpgradeKind(m, m.unlocked, a), b);
-  const before = JSON.stringify(m.talents ?? {});
-  const done = upgradeAll(m, m.unlocked);
-  assert.equal(done.steps.length, 0);
-  assert.equal(JSON.stringify(m.talents ?? {}), before);
   assert.ok(talentPointsReady(m, b) > 0);
 });

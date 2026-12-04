@@ -1,6 +1,8 @@
 // RUNE-FLOAT's check and photographs (docs/notes/rune-float.md), on the real page at each upright size:
-//   bar        a bag of six, one of each kind at levels I to V, floating over the bar (the stones' count is the level)
-//   merge      an Ember I dragged onto the Hawk I: snapped with "Merge → Hawk II", then let go: a Hawk II
+//   bar        a bag of six, five kinds at levels I to V and a second Ember I, floating over the bar (the stones' count is the level); the
+//              sixth kind, the Hawk, is worn by the archer
+//   merge      an Ember I dragged onto the other Ember I: snapped with "Merge → Ember II", then let go: an Ember II (RUNE-SAME-KIND: only
+//              two of a kind and level merge)
 //   drag       a rune dragged over the knight on the field (lit), then let go: the knight wears it
 //   orbit      the heroes wearing runes, the stones circling them and their feet lit (a close crop)
 //   off        a worn rune dragged off the archer back over the bar: in the bag again
@@ -25,7 +27,7 @@ const TUTORIALS = ['pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'e
 const META = { seed: 7, crowns: 0, unlocked: PARTY, party: PARTY, chapel: true, xp: Object.fromEntries(PARTY.map((k) => [k, 99999])), eidolons: { horn: 1000, bound: ['gorm'], chosen: 'gorm', confirmed: true }, armies: ARMIES_WON, featuresTold: ['autoMerge', 'autoRunes', 'autoPlace'], bestStage: 14, opened: ['undead', 'beasts', 'castle'], tutorials: TUTORIALS };
 const QUIET = '#tip, .tip, #tipBox, .duchess, .say, [class*=bubble], [class*=Bubble], #quip, .toast, .twinNote { display: none !important; }';
 // (one of each kind, I to V and one more I: the stones' count is the level)
-const BAG = [['ember', 1], ['bulwark', 2], ['arcana', 3], ['gale', 4], ['wellspring', 5], ['hawk', 1]];
+const BAG = [['ember', 1], ['bulwark', 2], ['arcana', 3], ['gale', 4], ['wellspring', 5], ['ember', 1]];
 
 const srv = serve(ROOT, PORT);
 const browser = await launch();
@@ -136,31 +138,34 @@ for (const [w, h] of SIZES) {
   const satchel = await box(page, '#satchelBtn');
   check(!!satchel && satchel.w >= 44 && satchel.h >= 44 && (!merge || merge.w <= 50), `${w}: Auto merge a medallion, the Satchel beside it (${merge?.w?.toFixed(0)} / ${satchel?.w?.toFixed(0)} px)`);
 
-  // ---- a merge: the Ember I onto the Hawk I ----
-  const ember = await box(page, '.rfRune[data-kind="ember"]');
-  const hawk = await box(page, '.rfRune[data-kind="hawk"]');
+  // ---- a merge: an Ember I onto the other Ember I (RUNE-SAME-KIND: only twins merge) ----
+  const twins = await page.evaluate(() => [...document.querySelectorAll('#runeBand .rfRune[data-kind="ember"]')].map((e) => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }));
+  const [ember, hawk] = twins;
+  // (each is under the finger where it is picked up: nothing of the fight's corner lies over it)
+  const under = await page.evaluate((ps) => ps.map(({ x, y }) => { const e = document.elementFromPoint(x, y); return e?.closest('.rfRune')?.getAttribute('data-kind') ?? `${e?.tagName}#${e?.id}.${e?.className}`; }), [ember, hawk]);
+  check(twins.length === 2 && under[0] === 'ember' && under[1] === 'ember', `${w}: both Ember Is are under the finger (${under.join(', ')})`);
   let tip = '';
   await drag(page, ember, { x: hawk.x, y: hawk.y + 30 }, async () => {
     tip = await page.evaluate(() => document.querySelector('.rfGhost .rfTip:not([hidden])')?.textContent ?? '');
     await shot(page, 'merge-held', w);
   });
-  check(tip === 'Merge → Hawk II', `${w}: snapped to the Hawk I, the preview says "${tip}"`);
-  // (RUNE-MERGE-FLARE: just merged, the Hawk II is flaring: bigger and brighter, a ring and sparks; then settled)
-  const flaring = await page.evaluate(() => [...window.__game.runeFloat.clusters.values()].some((c) => c.kind === 'hawk' && c.lv === 2 && c.flare !== undefined));
+  check(tip === 'Merge → Ember II', `${w}: snapped to the other Ember I, the preview says "${tip}"`);
+  // (RUNE-MERGE-FLARE: just merged, the Ember II is flaring: bigger and brighter, a ring and sparks; then settled)
+  const flaring = await page.evaluate(() => [...window.__game.runeFloat.clusters.values()].some((c) => c.kind === 'ember' && c.lv === 2 && c.flare !== undefined));
   // (this browser draws slowly and its photographs take a while, so the flare is held at a moment of it for the photograph: 0.22 s in, near
   // its peak; 0.1 s in with reduced motion, its brief brighten)
   await page.evaluate((ms) => {
     const rf = window.__game.runeFloat;
-    const c = [...rf.clusters.values()].find((x) => x.kind === 'hawk' && x.lv === 2);
+    const c = [...rf.clusters.values()].find((x) => x.kind === 'ember' && x.lv === 2);
     if (!c) return;
     Object.defineProperty(c, 'flare', { get: () => performance.now() - ms, set: () => {}, configurable: true });
     rf.draw(performance.now());
   }, process.env.REDUCED ? 100 : 220);
   await shot(page, 'merge-flare', w);
-  await page.evaluate(() => { const c = [...window.__game.runeFloat.clusters.values()].find((x) => x.kind === 'hawk' && x.lv === 2); if (c) { delete c.flare; c.flare = undefined; } });
+  await page.evaluate(() => { const c = [...window.__game.runeFloat.clusters.values()].find((x) => x.kind === 'ember' && x.lv === 2); if (c) { delete c.flare; c.flare = undefined; } });
   check(process.env.REDUCED ? true : flaring, `${w}: the merged rune flares`);
   const m = await runes(page);
-  check(m.bag.length === 5 && m.bag.some((r) => r.kind === 'hawk' && r.lv === 2) && !m.bag.some((r) => r.kind === 'ember'), `${w}: let go, they are a Hawk II`);
+  check(m.bag.length === 5 && m.bag.some((r) => r.kind === 'ember' && r.lv === 2) && !m.bag.some((r) => r.kind === 'ember' && r.lv === 1), `${w}: let go, they are an Ember II`);
   await wait(page, 500);
   await shot(page, 'merge-done', w);
   await outside(page, `${w}: after a merge`);
