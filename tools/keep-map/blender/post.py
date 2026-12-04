@@ -42,6 +42,9 @@ def paint(rgb):
     # (CASTLE-DETAIL: the Kuwahara filter lays the picture in dabs, edges kept, half over the render so the texture stays; a light unsharp
     # mask keeps the lines)
     soft = Image.blend(rgb, kuwahara(rgb, 2), 0.55)
+    # (the lights, lamps and lit windows kept as rendered: the filter squares off a small bright glow)
+    bright = rgb.convert('L').point(lambda v: 255 if v > 200 else 0).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.5))
+    soft = Image.composite(rgb, soft, bright)
     return soft.filter(ImageFilter.UnsharpMask(radius=1.2, percent=70, threshold=2))
 
 def finish(im, edge=True):
