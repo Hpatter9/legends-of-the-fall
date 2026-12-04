@@ -104,3 +104,16 @@ On the main thread the branch is level with main.
   - The painting's size was written every frame; it is now set once, and only its matrix moves it.
 - **With the draws**, the branch is 2–6% slower. That is the compositing of one large painting and its life on this machine's software graphics card, a cost a phone's graphics card carries easily; the gap is within the run-to-run spread seen before.
 - **What was tried and dropped:** the stand-in's first version had a blur and drop-shadows on its full-screen mote layers (a fifth more a frame), and the paintings' first version had a blurred copy behind a feathered rim. Both are gone.
+
+## VISTA-FALLS: the falls over the painted cliffs
+
+An army road's river pours off the board where it runs out over an open edge (`scenario.ts` lays `board.falls`; `boardView.ts` and `boardLife.ts` draw them from `fallFrames` in `roadArt.ts`). Water or lava, by the army's theme: the infernal army's rivers and falls are lava. Against the painted cliffs the old strip, 150 px long, stopped in mid-air a third of the way down the rock.
+
+The changes:
+
+- **Length:** the strip is now `FALL_H` 300 px, as long as the stand-in cliff's drop, so it pours on past the column's foot and down the cliff.
+- **Fade:** solid at the lip, thinning as it falls, gone at its foot into the depth. Its streaks thin with it.
+- **Spray** where it thins: soft puffs of mist that swell and drift off as they rise for water, and a glow with sparks lifting off it for lava. Each puff runs on its own loop of the strip's eight frames.
+- **Room:** the strip is `FALL_PAD` (20 px) wider on each side for the spray, and both callers lay it that much further left.
+
+Looks only: the sim's falls are untouched. Shots: `docs/samples/vista-falls/water.jpg` (the highlands, orcs) and `lava.jpg` (the volcano, the infernal army), each mid-fight and pinched out at 393x852, 360x780 and 412x915. Made with `node tools/battle-vista/shots.mjs --lands volcano --army infernal --only fight,out`.

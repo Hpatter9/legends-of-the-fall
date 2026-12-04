@@ -268,8 +268,11 @@ export function glow(): Texture {
 /** How many frames each looping picture has (the running water, the falls). */
 export const FLOW_FRAMES = 8;
 export const FALL_FRAMES = 8;
-/** How tall a fall is drawn below its edge (px). */
-export const FALL_H = 150;
+/** How tall a fall is drawn below its edge (px). VISTA-FALLS: long enough to pour on past the column's foot and down the cliff the board
+ *  stands on (the land's painting, `docs/notes/battle-vista.md`), fading into the depth, not stopping short in the air. */
+export const FALL_H = 300;
+/** VISTA-FALLS: the room each side of a fall's strip for its spray (px); the strip is laid this far left of its face. */
+export const FALL_PAD = 20;
 
 const flowCache = new Map<string, Texture[]>();
 /** The frames of running water on a tile's top: thin light streaks moving along (`sx`, `sy`), the screen way the water runs, clipped to the diamond. */
@@ -318,31 +321,55 @@ export function fallFrames(left: boolean, lava: boolean): Texture[] {
   const have = fallCache.get(key);
   if (have) return have;
   const w = TW / 2;
+  const P = FALL_PAD;
   const frames: Texture[] = [];
   const body = lava ? [255, 120, 30] : [120, 180, 235];
   const streak = lava ? 'rgba(255,230,140,' : 'rgba(235,248,255,';
+  // (VISTA-FALLS: the water is solid at the lip and thins as it falls, gone by the strip's foot: into the mist, the depth below the cliff)
+  const fade = (k: number) => (k < 0.3 ? 0.85 - k * 0.6 : k < 0.75 ? 0.67 - (k - 0.3) * 1.1 : Math.max(0, 0.175 - (k - 0.75) * 0.7));
   for (let f = 0; f < FALL_FRAMES; f++) {
     const c = document.createElement('canvas');
-    c.width = w;
+    c.width = w + P * 2;
     c.height = FALL_H + TH / 2;
     const g = c.getContext('2d')!;
     const top = (x: number) => (left ? x * 0.5 : (w - x) * 0.5);
     for (let x = 0; x < w; x++) {
       const y0 = top(x);
       const grad = g.createLinearGradient(0, y0, 0, y0 + FALL_H);
-      grad.addColorStop(0, `rgba(${body.join(',')},0.85)`);
-      grad.addColorStop(0.6, `rgba(${body.join(',')},0.45)`);
-      grad.addColorStop(1, `rgba(${body.join(',')},0)`);
+      for (const k of [0, 0.3, 0.55, 0.75, 1]) grad.addColorStop(k, `rgba(${body.join(',')},${fade(k).toFixed(3)})`);
       g.fillStyle = grad;
-      g.fillRect(x, y0, 1, FALL_H);
-      // (streaks sliding down: each column has its own, a loop of FALL_FRAMES frames)
+      g.fillRect(P + x, y0, 1, FALL_H);
+      // (streaks sliding down: each column has its own, a loop of FALL_FRAMES frames, thinning as the water does)
       const ph = ((x * 37) % 23) / 23;
-      for (let k = 0; k < 3; k++) {
-        const y = y0 + (((f / FALL_FRAMES + ph + k / 3) % 1) * FALL_H);
-        const a = 0.65 * (1 - (y - y0) / FALL_H);
-        if (x % 3 === 1) continue;
+      if (x % 3 === 1) continue;
+      for (let k = 0; k < 4; k++) {
+        const y = y0 + (((f / FALL_FRAMES + ph + k / 4) % 1) * FALL_H);
+        const a = 0.7 * fade((y - y0) / FALL_H);
+        if (a < 0.02) continue;
         g.fillStyle = `${streak}${a.toFixed(2)})`;
-        g.fillRect(x, y, 1, 6 + (x % 4));
+        g.fillRect(P + x, y, 1, 6 + (x % 4));
+      }
+    }
+    // (the spray where it thins into the depth: soft puffs of mist that swell and drift off as they rise (water), or a glow with sparks
+    // rising off it (lava); each puff on its own loop of the frames)
+    const base = TH / 2 + FALL_H * 0.56;
+    for (let n = 0; n < 10; n++) {
+      const t = (f / FALL_FRAMES + n / 10) % 1;
+      const side = n % 2 ? 1 : -1;
+      const cx = P + w / 2 + side * (2 + ((n * 5) % 11)) * (0.6 + t);
+      const cy = base + ((n * 17) % 56) - t * 30;
+      const r = 7 + t * 12 + (n % 3) * 2;
+      const a = (lava ? 0.5 : 0.46) * Math.sin(Math.PI * t);
+      const puff = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+      puff.addColorStop(0, lava ? `rgba(255,170,80,${a.toFixed(3)})` : `rgba(240,248,255,${a.toFixed(3)})`);
+      puff.addColorStop(0.5, lava ? `rgba(255,120,40,${(a * 0.45).toFixed(3)})` : `rgba(235,244,255,${(a * 0.45).toFixed(3)})`);
+      puff.addColorStop(1, lava ? 'rgba(255,90,20,0)' : 'rgba(230,240,255,0)');
+      g.fillStyle = puff;
+      g.fillRect(cx - r, cy - r, r * 2, r * 2);
+      if (lava) {
+        // (a spark lifting off the glow)
+        g.fillStyle = `rgba(255,220,140,${(0.8 * Math.sin(Math.PI * t)).toFixed(2)})`;
+        g.fillRect(Math.round(cx + side * t * 4), Math.round(cy - 6 - t * 18), 1, 2);
       }
     }
     frames.push(Texture.from(c));

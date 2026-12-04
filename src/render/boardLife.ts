@@ -13,7 +13,7 @@ import { saverOn } from '../settings';
 import { at, TH, TW } from './iso';
 import { flicker } from './ambient';
 import type { BoardView } from './boardView';
-import { birdOf, fallFrames, FALL_FRAMES, glow } from './roadArt';
+import { birdOf, fallFrames, FALL_FRAMES, FALL_PAD, glow } from './roadArt';
 import { FLOORS } from './floorRules';
 import { floorArt, loadFloorArt } from './floorArt';
 import { loadImage } from './loadImage';
@@ -247,7 +247,7 @@ export class BoardLife {
       const left = ox < x;
       const frames = fallFrames(left, f.lava);
       const sp = new Sprite(frames[0]);
-      sp.position.set(left ? x - TW / 2 : x, y);
+      sp.position.set((left ? x - TW / 2 : x) - FALL_PAD, y);
       sp.alpha = 0.7;
       layer.addChild(sp);
       this.falls.push({ sp, frames, ph: (f.u + f.v) % FALL_FRAMES });

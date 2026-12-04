@@ -15,7 +15,7 @@ import { footDims, liesBehind, type Rot } from '../sim/turn';
 import { AREA_URLS, BUSH_URLS, GROUND_URLS } from './areaArt';
 import { TERRAIN_URLS } from './terrainArt';
 import { LIT_PROPS } from './weatherRules';
-import { birdOf, fallFrames, FALL_FRAMES, flairOf, flowFrames, FLOW_FRAMES, glow, growthOf, loadRoadArt, piece, sceneryPictures, setPiece, type Pic } from './roadArt';
+import { birdOf, fallFrames, FALL_FRAMES, FALL_PAD, flairOf, flowFrames, FLOW_FRAMES, glow, growthOf, loadRoadArt, piece, sceneryPictures, setPiece, type Pic } from './roadArt';
 import { loadLifeArt } from './boardLife';
 import { darkTint, dressingOf, rimOf, torchLight, wallStuds, WALL_STUDS, puddleOn, RIMS, wallTorches, type RimPiece } from './landRimRules';
 import { holdPiece, holdSpritesReady, loadHoldSprites } from './holdSprites';
@@ -888,7 +888,7 @@ export class BoardView {
       const left = ox < x;
       const frames = fallFrames(left, fall.lava);
       const sp = new Sprite(frames[0]);
-      sp.position.set(left ? x - TW / 2 : x, y);
+      sp.position.set((left ? x - TW / 2 : x) - FALL_PAD, y);
       tile.addChild(sp);
       live.loops.push({ sp, frames, ph: fall.v % FALL_FRAMES, ms: 70 });
     }
