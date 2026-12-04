@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.695.0',
+    date: '2026-12-03',
+    title: 'A castle with more texture',
+    notes: ['The castle is rendered afresh: rows of roof tiles with moss and ridge caps, deeper stonework, arrow slits and hoardings, lumpier trees and a meadow round it.', 'At dusk the houses spill warm light on the ground before their doors; by day the sun is warmer. More detail is on its way.'],
+  },
+  {
     version: '0.694.0',
     date: '2026-12-03',
     title: 'Each Eidolon leaves its own mark',
