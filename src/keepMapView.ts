@@ -164,9 +164,14 @@ export class KeepMapView {
   /** KEEP-MAP 2: the rendered castle's pictures, loaded as they are first drawn (null while loading). */
   private pics = new Map<string, HTMLImageElement | true | null>();
   /** CASTLE-DETAIL 2: every rendered piece, and the ground put together, held in tiles at each size in `ART_LEVELS` (`cutTiles`, the
-   *  empty ones dropped). A frame draws from one size (`level`, by `artLevel`), and only the tiles on the screen (`view`), their edges
-   *  on whole device px (`dev`, the frame's transform) so no seam shows. */
+   *  empty ones dropped; the smaller size whole). A frame draws from one size (`level`, by `artLevel`), and only the tiles on the screen
+   *  (`view`), their edges on whole device px (`dev`, the frame's transform) so no seam shows. */
   private art = ART_LEVELS.map(() => new Map<string, Tile[]>());
+  /** A piece's full size is cut only once it is drawn close in (`want`, a few a frame, the smaller drawn meanwhile) from its picture
+   *  (`srcs`), and let go again when the map has been zoomed out a while (`closeAt`, when it last drew close in). */
+  private srcs = new Map<string, HTMLImageElement>();
+  private want = new Set<string>();
+  private closeAt = 0;
   private level = 0;
   private dev = { k: 1, tx: 0, ty: 0 };
   private view = { x0: 0, y0: 0, x1: 0, y1: 0 };
@@ -876,7 +881,8 @@ export class KeepMapView {
           // (a piece is cut into its tiles at each size and the picture let go; the ground and the town are kept to be put together)
           if (name.startsWith('ground') || name.startsWith('town')) this.pics.set(name, im);
           else {
-            this.holdArt(name, im, im.naturalWidth, im.naturalHeight, false);
+            this.holdArt(name, im, im.naturalWidth, im.naturalHeight, false, 1);
+            this.srcs.set(name, im);
             this.pics.set(name, true);
           }
           if (name.startsWith('ground') || name.startsWith('town')) this.baseKey = '';
@@ -897,28 +903,48 @@ export class KeepMapView {
     return true;
   }
 
-  /** CASTLE-DETAIL 2: a rendered picture (w x h px) held in its tiles at each size, made bitmaps once the browser has them ready. */
-  private holdArt(name: string, src: CanvasImageSource, w: number, h: number, opaque: boolean): void {
-    ART_LEVELS.forEach((f, i) => {
-      const tiles = cutTiles(src, w, h, f, opaque);
-      this.art[i].set(name, tiles);
-      if (typeof createImageBitmap !== 'function') return;
-      void Promise.all(tiles.map((t) => createImageBitmap(t.im))).then((bs) => {
-        // (a picture let go or cut again meanwhile: its bitmaps closed)
-        if (this.art[i].get(name) !== tiles) return bs.forEach((b) => b.close());
-        tiles.forEach((t, j) => {
-          const c = t.im;
-          t.im = bs[j];
-          if (c instanceof HTMLCanvasElement) c.width = c.height = 0;
-        });
-      }, () => undefined);
-    });
+  /** CASTLE-DETAIL 2: a rendered picture (w x h px) held at size `i` of `ART_LEVELS`, made bitmaps once the browser has them ready: the full
+   *  size in tiles, drawn close in where little is on the screen; two thirds whole, drawn zoomed out where all of it is. */
+  private holdArt(name: string, src: CanvasImageSource, w: number, h: number, opaque: boolean, i: number): void {
+    const tiles = cutTiles(src, w, h, ART_LEVELS[i], opaque, i === 0);
+    this.art[i].set(name, tiles);
+    if (typeof createImageBitmap !== 'function') return;
+    void Promise.all(tiles.map((t) => createImageBitmap(t.im))).then((bs) => {
+      // (a picture let go or cut again meanwhile: its bitmaps closed)
+      if (this.art[i].get(name) !== tiles) return bs.forEach((b) => b.close());
+      tiles.forEach((t, j) => {
+        const c = t.im;
+        t.im = bs[j];
+        if (c instanceof HTMLCanvasElement) c.width = c.height = 0;
+      });
+    }, () => undefined);
+  }
+
+  /** CASTLE-DETAIL 2: after a frame, the full sizes it wanted cut (three a frame), and, zoomed out for half a minute, the pieces' let go. */
+  private settleArt(): void {
+    const now = performance.now();
+    if (this.level === 0) this.closeAt = now;
+    let n = 0;
+    for (const name of this.want) {
+      if (n++ >= 3) break;
+      this.want.delete(name);
+      const im = this.srcs.get(name);
+      if (im && !this.art[0].has(name)) this.holdArt(name, im, im.naturalWidth, im.naturalHeight, false, 0);
+    }
+    if (this.level !== 0 && now - this.closeAt > 30000)
+      for (const [name, tiles] of this.art[0]) {
+        if (name === 'ground') continue;
+        this.art[0].delete(name);
+        for (const t of tiles) if ('close' in t.im) t.im.close();
+      }
   }
 
   /** CASTLE-DETAIL 2: draw a held picture over the world rect (x, y, w, h) from this frame's size: its tiles on the screen, their edges on
    *  whole device px. False if it is not held. */
   private drawArt(name: string, x: number, y: number, w: number, h: number): boolean {
-    const tiles = this.art[this.level].get(name) ?? this.art[0].get(name);
+    let tiles = this.art[this.level].get(name);
+    if (!tiles && this.level === 0 && this.srcs.has(name)) this.want.add(name);
+    tiles ??= this.art[1].get(name) ?? this.art[0].get(name);
     if (!tiles) return false;
     const { k, tx, ty } = this.dev;
     const v = this.view;
@@ -961,7 +987,8 @@ export class KeepMapView {
         g.drawImage(tw, 0, 0, WORLD.w, WORLD.h);
         g.restore();
         // (cut into its tiles at each size, and the whole let go)
-        this.holdArt('ground', c, c.width, c.height, true);
+        this.holdArt('ground', c, c.width, c.height, true, 0);
+        this.holdArt('ground', c, c.width, c.height, true, 1);
         c.width = c.height = 0;
         this.base = null;
         this.rendered = true;
@@ -1043,6 +1070,7 @@ export class KeepMapView {
     // (the words and marks, drawn at the screen's own size so they stay crisp)
     g.setTransform(this.res, 0, 0, this.res, 0, 0);
     this.marks();
+    this.settleArt();
   }
 
   /** The guards walking the wall-walks: a few, each up and down its own run, drawn with the wall. */
@@ -1734,15 +1762,15 @@ export const MAP_BASE_PX = WORLD.w * WORLD.h;
 /** CASTLE-DETAIL 2: a tile of a held picture: its pixels and the share of the picture it covers. */
 interface Tile { im: HTMLCanvasElement | ImageBitmap; u0: number; v0: number; u1: number; v1: number }
 
-/** CASTLE-DETAIL 2: a picture at a share `f` of its size, cut into tiles (`groundTiles`); for one with clear parts (not `opaque`), the tiles
- *  with nothing in them dropped. A picture no bigger than a tile is one tile. */
-function cutTiles(src: CanvasImageSource, w: number, h: number, f: number, opaque: boolean): Tile[] {
-  const s = shrunk(src, w, h, f, !opaque);
+/** CASTLE-DETAIL 2: a picture at a share `f` of its size, cut into tiles (`groundTiles`) if `tiled`; for one with clear parts (not `opaque`),
+ *  the tiles with nothing in them dropped. A picture no bigger than a tile, or not tiled, is one tile. */
+function cutTiles(src: CanvasImageSource, w: number, h: number, f: number, opaque: boolean, tiled: boolean): Tile[] {
+  const s = shrunk(src, w, h, f, !opaque && tiled);
   const W = s.width;
   const H = s.height;
   // (the ground in large tiles; a piece in small ones, which leave out more of its clear corners)
   const size = opaque ? GROUND_TILE : PIECE_TILE;
-  if (W <= size && H <= size) return [{ im: s, u0: 0, v0: 0, u1: 1, v1: 1 }];
+  if (!tiled || (W <= size && H <= size)) return [{ im: s, u0: 0, v0: 0, u1: 1, v1: 1 }];
   const px = opaque ? null : s.getContext('2d')!.getImageData(0, 0, W, H).data;
   const out: Tile[] = [];
   for (const [x, y, tw, th] of groundTiles(W, H, size, 0)) {

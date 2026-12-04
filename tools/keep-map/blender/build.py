@@ -715,7 +715,10 @@ def pyramid(x, y, z, w, d, h, m):
     return keep(o, m)
 
 def plane(points, z, m):
-    """A flat polygon (Blender metres) at height z."""
+    """A flat polygon (Blender metres) at height z, always facing up (CASTLE-DETAIL 2: a band laid from its far end faced down, and its
+    material, bumped along that face, rendered it black)."""
+    if sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(points, points[1:] + points[:1])) < 0:
+        points = points[::-1]
     me = bpy.data.meshes.new('poly')
     bm = bmesh.new()
     vs = [bm.verts.new((p[0], p[1], z)) for p in points]

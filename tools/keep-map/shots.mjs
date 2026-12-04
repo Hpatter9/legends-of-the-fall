@@ -64,6 +64,8 @@ try {
       if (close) {
         // (CASTLE-DETAIL 2: the map at its closest zoom over the keep, then back)
         await page.evaluate(() => { const m = window.__game.home.castle.map; m.homeAt = { ...m.cam }; m.cam = { x: 512, y: 780, s: 1.1 }; m.draw(); });
+        // (the pieces' full sizes cut, a few a frame, before the shot)
+        await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return !m.want?.size; }, null, { timeout: 30000 });
         await page.waitForTimeout(600);
         await page.screenshot({ path: `${out}/${prefix}-${name}-${time}-close${tag}.jpg`, type: 'jpeg', quality: 82 });
         await page.evaluate(() => { const m = window.__game.home.castle.map; m.cam = m.homeAt; m.draw(); });

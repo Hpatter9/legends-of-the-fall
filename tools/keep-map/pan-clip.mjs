@@ -57,7 +57,8 @@ try {
       const k = i / (N - 1);
       const e = k * k * (3 - 2 * k);
       const t = time === 'day' ? e : 1 - e;
-      await page.evaluate(({ x, y, s }) => { const m = window.__game.home.castle.map; m.cam = { x, y, s }; m.draw(); }, { x: path.x - 120 + 240 * t, y: path.y + 160 - 360 * t, s });
+      // (CASTLE-DETAIL 2: drawn until the pieces' full sizes are cut, so each frame shows them)
+      await page.evaluate(({ x, y, s }) => { const m = window.__game.home.castle.map; m.cam = { x, y, s }; m.draw(); for (let i = 0; i < 80 && m.want?.size; i++) m.draw(); }, { x: path.x - 120 + 240 * t, y: path.y + 160 - 360 * t, s });
       await page.screenshot({ path: `${frames}/f${String(f++).padStart(4, '0')}.png`, clip: box });
     }
   }
