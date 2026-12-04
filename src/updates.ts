@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.692.0',
+    date: '2026-12-03',
+    title: 'Nivra springs, and Vaelkhar\'s total dark',
+    notes: ['Nivra coils on the board and springs up out of sight, painted by hand, with frost and light streaks over the launch.', 'Askel howls, Aurelan opens his eyes, Voltara\'s cage closes and Vaelkhar falls to total black with chains before his strike.'],
+  },
+  {
     version: '0.691.0',
     date: '2026-12-03',
     title: 'The Hero Field, and quests on the war table',
