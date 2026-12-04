@@ -407,7 +407,9 @@ Repo Hpatter9/legends-of-the-fall, branch art/eidolon-riders. Save one sprite sh
 
 ## Done (kept for reference, nothing to paint)
 
-**Painted on 3 December, being wired in:** Nivra's coil and spring (PR #792) and the 17 views below the battlefield (PR #798). Their prompts stay in `docs/notes/eidolon-epic-art-prompts.md` and `battle-vista-art-prompts.md`.
+**Painted on 3 December, being wired in:** Nivra's coil and spring (PR #792). Its prompts stay in `docs/notes/eidolon-epic-art-prompts.md`.
+
+**Landed and wired in (BATTLE-VISTA, `docs/notes/battle-vista.md`):** the 17 views below the battlefield (PR #798), packed to `src/art/vista/` by `tools/battle-vista/pack.py` and laid locked to the board, each plateau measured (`tools/battle-vista/plateau.py`) and fitted under the board's tiles. Their prompts stay in `docs/notes/battle-vista-art-prompts.md`.
 
 **The Hero Field's spirit plain and the quest notes (HERO-FIELD), painted (PR #799) and wired in:** the plain packed by
 `tools/hero-field/pack.py` to `src/art/hero-field/field.webp`, the Heroes tab's background, with ALIVE life laid over it (its shafts

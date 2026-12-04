@@ -1,0 +1,79 @@
+/* BATTLE-VISTA (docs/notes/battle-vista.md): the land far below the battlefield. The deep is a gradient in the land's colours (its stand-in,
+   and the ground under its painting while that is fetched); the painting lies over it, placed by backdrop.ts; then the life: two banks of
+   mist drifting across and two layers of the land's motes, moved only by transforms, so the compositor does it. Reduced motion: all still. */
+#sky.bvOn { background: var(--bvDeep, #050608); contain: strict; }
+#sky > .bvDeep { position: absolute; inset: 0; left: 0; right: 0; transform: none; will-change: auto;
+  background: radial-gradient(ellipse 90% 34% at 50% 40%, color-mix(in srgb, var(--bvTop) 70%, transparent), transparent 70%),
+              linear-gradient(180deg, var(--bvTop) 0%, var(--bvMid) 42%, var(--bvDeep) 92%); }
+#sky > .bvPaint { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; overflow: hidden; background: none; }
+#sky > .bvPaint > .bvPic { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; }
+#sky.bvPainted > .bvDeep { background: linear-gradient(180deg, var(--bvTop) 0%, var(--bvTop) 22%, var(--bvDeep) 78%); }
+/* (its life, laid on it in its own shares: water's shimmer, a light's slow glow, birds crossing, mist lying in a hollow) */
+#sky > .bvPaint > div.bvLife { position: absolute; right: auto; bottom: auto; transform: none; background: none; pointer-events: none; }
+#sky > .bvPaint > .bvL-shimmer { mix-blend-mode: screen; opacity: 0.35;
+  background: repeating-linear-gradient(170deg, transparent 0 7px, color-mix(in srgb, var(--c, #dff) 60%, transparent) 8px, transparent 10px 18px);
+  -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 72%); mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 72%);
+  animation: bvShimmer 3.2s ease-in-out infinite alternate; }
+#sky > .bvPaint > .bvL-glow { mix-blend-mode: screen; background: radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in srgb, var(--c, #f80) 55%, transparent), transparent 70%);
+  animation: bvGlow 4.6s ease-in-out infinite alternate; }
+#sky > .bvPaint > .bvL-mist { background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--bvMist), transparent 70%); animation: bvMist 38s ease-in-out infinite alternate; }
+#sky > .bvPaint > .bvL-birds { overflow: hidden; }
+#sky > .bvPaint > .bvL-birds > .bvBird { position: absolute; left: 0; width: 100%; height: 6px; animation: bvBird 30s linear infinite; }
+#sky > .bvPaint > .bvL-birds > .bvBird::before, #sky > .bvPaint > .bvL-birds > .bvBird::after { content: ''; position: absolute; top: 0; width: 7px; height: 4px;
+  border: solid rgb(26 20 16 / 0.75); border-width: 1.5px 0 0 0; border-radius: 80% 80% 0 0; animation: bvFlap 0.9s ease-in-out infinite alternate; }
+#sky > .bvPaint > .bvL-birds > .bvBird::before { left: 0; transform-origin: 100% 100%; }
+#sky > .bvPaint > .bvL-birds > .bvBird::after { left: 7px; transform-origin: 0 100%; }
+#sky > .bvPaint > .bvL-birds > .bvBird:nth-child(1) { top: 30%; }
+#sky > .bvPaint > .bvL-birds > .bvBird:nth-child(2) { top: 58%; animation-delay: -2s; scale: 0.8; }
+#sky > .bvPaint > .bvL-birds > .bvBird:nth-child(3) { top: 44%; animation-delay: -3.4s; scale: 0.7; }
+#sky > .bvDrift { position: absolute; inset: 0; left: 0; right: 0; transform-origin: 50% 40%; will-change: transform; pointer-events: none; overflow: visible; background: none; contain: layout style; }
+#sky > .bvDrift > div { position: absolute; background-repeat: repeat; will-change: transform; transform: none; }
+
+/* (the mist: wide soft banks, one high and one low, drifting slowly across and back) */
+#sky > .bvDrift > .bvMistA, #sky > .bvDrift > .bvMistB { left: -40%; right: -40%; background-repeat: no-repeat; }
+#sky > .bvDrift > .bvMistA { top: 18%; height: 40%; background-image: radial-gradient(ellipse 30% 38% at 25% 50%, var(--bvMist), transparent 70%),
+  radial-gradient(ellipse 26% 30% at 70% 40%, var(--bvMist), transparent 70%); animation: bvMist 46s ease-in-out infinite alternate; }
+#sky > .bvDrift > .bvMistB { top: 52%; height: 44%; opacity: 0.85; background-image: radial-gradient(ellipse 34% 36% at 40% 55%, var(--bvMist), transparent 70%),
+  radial-gradient(ellipse 22% 28% at 86% 45%, var(--bvMist), transparent 70%), radial-gradient(ellipse 18% 24% at 8% 40%, var(--bvMist), transparent 70%);
+  animation: bvMist 62s ease-in-out -20s infinite alternate-reverse; }
+
+/* (the motes: a tile of a few soft dots, repeated over a layer one tile taller than the screen at each end, carried one tile along and round) */
+#sky > .bvDrift > .bvMotesA, #sky > .bvDrift > .bvMotesB { left: -10%; right: -10%; top: -240px; bottom: -240px; }
+#sky > .bvDrift > .bvMotesA { background-size: 170px 240px; opacity: 0.85;
+  background-image: radial-gradient(circle at 20% 30%, var(--bvMote) 0 1.6px, transparent 2.6px), radial-gradient(circle at 70% 12%, var(--bvMote) 0 1.1px, transparent 2px),
+    radial-gradient(circle at 54% 70%, var(--bvMote) 0 1.4px, transparent 2.4px), radial-gradient(circle at 88% 82%, var(--bvMote) 0 1px, transparent 1.8px);
+  animation: bvFall 14s linear infinite; }
+#sky > .bvDrift > .bvMotesB { background-size: 230px 240px; opacity: 0.55;
+  background-image: radial-gradient(circle at 34% 20%, var(--bvMote) 0 2px, transparent 3.2px), radial-gradient(circle at 80% 58%, var(--bvMote) 0 1.4px, transparent 2.6px),
+    radial-gradient(circle at 12% 84%, var(--bvMote) 0 1.2px, transparent 2.2px);
+  animation: bvFall 24s linear -9s infinite; }
+#sky > .bvDrift.bvRise > .bvMotesA, #sky > .bvDrift.bvRise > .bvMotesB { animation-name: bvRise; }
+/* (by kind: embers and sparks glow and rise fast; snow falls fuller; spores, wisps and motes float slowly; leaves and petals are longer and drift) */
+#sky > .bvMote-embers > .bvMotesA, #sky > .bvMote-sparks > .bvMotesA { animation-duration: 9s; }
+#sky > .bvMote-embers > .bvMotesB, #sky > .bvMote-sparks > .bvMotesB { animation-duration: 15s; }
+#sky > .bvMote-snow > .bvMotesA { opacity: 1; animation-duration: 12s; }
+#sky > .bvMote-snow > .bvMotesB { opacity: 0.8; animation-duration: 19s; }
+#sky > .bvMote-wisps > .bvMotesA, #sky > .bvMote-spores > .bvMotesA, #sky > .bvMote-motes > .bvMotesA { animation-duration: 26s; }
+#sky > .bvMote-wisps > .bvMotesB, #sky > .bvMote-spores > .bvMotesB, #sky > .bvMote-motes > .bvMotesB { animation-duration: 40s; }
+#sky > .bvMote-leaves > div[class^='bvMotes'], #sky > .bvMote-petals > div[class^='bvMotes'] { background-image:
+    radial-gradient(ellipse 4px 2px at 20% 30%, var(--bvMote) 0 60%, transparent 100%), radial-gradient(ellipse 3px 1.6px at 66% 70%, var(--bvMote) 0 60%, transparent 100%),
+    radial-gradient(ellipse 3.4px 1.8px at 86% 16%, var(--bvMote) 0 60%, transparent 100%); }
+#sky > .bvMote-leaves > .bvMotesA, #sky > .bvMote-petals > .bvMotesA { animation-name: bvSway; animation-duration: 18s; }
+#sky > .bvMote-leaves > .bvMotesB, #sky > .bvMote-petals > .bvMotesB { animation-name: bvSway; animation-duration: 27s; }
+#sky > .bvMote-dust > .bvMotesA, #sky > .bvMote-ash > .bvMotesA { animation-name: bvBlow; animation-duration: 22s; opacity: 0.6; }
+#sky > .bvMote-dust > .bvMotesB, #sky > .bvMote-ash > .bvMotesB { animation-name: bvBlow; animation-duration: 34s; opacity: 0.4; }
+
+/* (opacity only, so the compositor runs it: a background's place animated is restyled and repainted on the page's thread every frame) */
+@keyframes bvShimmer { from { opacity: 0.18; } to { opacity: 0.45; } }
+@keyframes bvGlow { from { opacity: 0.55; } to { opacity: 1; } }
+@keyframes bvBird { from { transform: translate3d(-4%, 0, 0); } 50% { transform: translate3d(48%, -60%, 0); } to { transform: translate3d(100%, 0, 0); } }
+@keyframes bvFlap { from { rotate: -14deg; } to { rotate: 16deg; } }
+@keyframes bvMist { from { transform: translate3d(-6%, 0, 0); } to { transform: translate3d(6%, -2%, 0); } }
+@keyframes bvFall { from { transform: translate3d(0, -240px, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes bvRise { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -240px, 0); } }
+@keyframes bvSway { 0% { transform: translate3d(0, -240px, 0); } 50% { transform: translate3d(28px, -120px, 0); } 100% { transform: translate3d(0, 0, 0); } }
+@keyframes bvBlow { from { transform: translate3d(-170px, -96px, 0); } to { transform: translate3d(0, 0, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  #sky > .bvDrift > div, #sky > .bvPaint > .bvLife, #sky > .bvPaint > .bvLife > .bvBird, #sky > .bvPaint > .bvLife > .bvBird::before, #sky > .bvPaint > .bvLife > .bvBird::after { animation: none !important; }
+}
