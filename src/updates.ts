@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.711.0',
+    date: '2026-12-04',
+    title: 'A clearer War Room',
+    notes: ['The loose quest letters round the keep on the War Room table are gone.', 'The bundle by the keep stays: tap it to open the quest board, and its seal still glows when a quest is ready.'],
+  },
+  {
     version: '0.710.0',
     date: '2026-12-04',
     title: 'No runes in the last fight',

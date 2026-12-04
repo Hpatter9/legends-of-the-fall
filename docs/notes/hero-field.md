@@ -110,6 +110,8 @@ brought it to this. All told, the field holds about 21 MB against the Tavern's 3
 
 ## Quests on the war table (`src/warTableQuestRules.ts`, `src/warTableView.ts`, `src/armiesView.ts`)
 
+> **Changed by WAR-TABLE-NOTES** ([war-table-notes.md](war-table-notes.md)): at the owner's call the notes pinned for each quest are gone. Only the quest board's bundle by the keep stays (`layBundle`, `onBundle`, `bundleGlow`). What follows describes the notes as they were.
+
 - **The notes.** Every quest the player has is a small parchment note pinned flat on the map: the quests taken (the log's Active tab;
   the ready ones first) and the quests offered (the board's) (`questNotes`). Its look:
   - **new** (offered): a "!" on its red wax seal;

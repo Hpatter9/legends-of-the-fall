@@ -20,8 +20,7 @@ import { KEEP_ART } from './keepMapArtData';
 import { FLAME } from './warTableFlameData';
 import { play, playAll } from './render/sound';
 import { questsWaiting } from './sim/quests';
-import { BUNDLE_H, BUNDLE_W, NOTE_H, NOTE_W, layNotes, noteAt, questNotes, sealGlow, sealOn, tiltOf, type Laid, type NoteState, type QuestNote } from './warTableQuestRules';
-import { giverKeyOf } from './questCard';
+import { BUNDLE_W, bundleGlow, layBundle, onBundle, type Laid } from './warTableQuestRules';
 import { QUEST_ART } from './heroFieldArtData';
 import {
   KEEP_AT, KEEP_W, MAP, PIECE_W, TABLE, baseRank, campAt, campStates, clampCam, flicker, glintAt, homeCam, mapFps, mapRes, nextGlow,
@@ -67,8 +66,6 @@ export interface TableHooks {
   camp(id: string): void;
   /** The keep was tapped: the Castle. */
   keep(): void;
-  /** HERO-FIELD: a quest's note was tapped: its giver's card (by the giver's key). */
-  quest?(giver: string, id: string): void;
   /** HERO-FIELD: the quest board's bundle by the keep was tapped: the full list. */
   board?(): void;
 }
@@ -113,10 +110,9 @@ export class WarTableView {
   private gesture: { moved: boolean; x: number; y: number; cam: Cam; dist: number; mid: [number, number] } | null = null;
   /** Frames drawn (for the tools). */
   frames = 0;
-  /** HERO-FIELD: the quests' notes pinned on the map, the board's bundle first (`bundle`), each laid by the collision pass. */
-  private notes: QuestNote[] = [];
-  private laid: Laid[] = [];
-  private bundle = false;
+  /** HERO-FIELD: the quest board's bundle by the keep, where it lies (none without the board's hook); WAR-TABLE-NOTES: the only quest
+   *  piece on the map. */
+  private bundle: Laid | null = null;
   private boardLit = false;
 
   constructor(private hooks: TableHooks) {
@@ -153,21 +149,12 @@ export class WarTableView {
     this.shown = { ...now };
     for (const id of ups) this.shown[id] = before![id];
     writeShown(this.shown);
-    // (HERO-FIELD: the quests' notes, laid where each happens so none covers a camp, the keep or another note; the board's bundle first,
-    //  by the keep)
-    this.notes = questNotes(m, giverKeyOf);
-    this.bundle = !!this.hooks.board;
+    // (HERO-FIELD: the quest board's bundle, beside the keep where it covers no piece; WAR-TABLE-NOTES: no note for each quest)
+    this.bundle = this.hooks.board ? layBundle(this.camps) : null;
     // (QUEST-BOARD: the bundle's seal glows while the board has something to do: a paper unread or stamped, or a place to fill)
     this.boardLit = questsWaiting(m);
-    const anchors = [
-      ...(this.bundle ? [{ at: KEEP_AT, w: BUNDLE_W, h: BUNDLE_H, tilt: 0 }] : []),
-      ...this.notes.map((n) => ({ at: n.place.kind === 'camp' ? this.camps[n.place.i] : KEEP_AT, w: NOTE_W, h: NOTE_H, tilt: tiltOf(n.id) })),
-    ];
-    this.laid = layNotes(anchors, this.camps);
     const met = ARMIES.filter((_, i) => this.states[i] !== 'unmet');
-    const ready = this.notes.filter((n) => n.state === 'ready').length;
-    const fresh = this.notes.filter((n) => n.state === 'new').length;
-    this.canvas.setAttribute('aria-label', `The campaign map on the war table. ${met.length} of ${ARMIES.length} armies met. Tap an army's camp for its page.${this.notes.length ? ` ${this.notes.length} quest notes pinned on the map${ready ? `, ${ready} ready to hand in` : ''}${fresh ? `, ${fresh} new` : ''}: tap one for its giver.` : ''}${this.bundle ? ' The quest board is the bundle of notes by the keep.' : ''}`);
+    this.canvas.setAttribute('aria-label', `The campaign map on the war table. ${met.length} of ${ARMIES.length} armies met. Tap an army's camp for its page.${this.bundle ? ' The quest board is the bundle of notes by the keep.' : ''}`);
     this.draw();
   }
 
@@ -307,14 +294,9 @@ export class WarTableView {
   }
   private tap(x: number, y: number): void {
     const p = this.toWorld(x, y);
-    // (HERO-FIELD: a note or the board's bundle first: they lie clear of the pieces, so a tap on one is meant for it)
-    const n = noteAt(p, this.cam!.s, this.laid);
-    if (n >= 0) {
-      if (this.bundle && n === 0) this.hooks.board?.();
-      else {
-        const note = this.notes[n - (this.bundle ? 1 : 0)];
-        this.hooks.quest?.(note.giver, note.id);
-      }
+    // (HERO-FIELD: the board's bundle first: it lies clear of the pieces, so a tap on it is meant for it)
+    if (this.bundle && onBundle(p, this.cam!.s, this.bundle)) {
+      this.hooks.board?.();
       return;
     }
     const hit = tapAt(p, this.cam!.s, this.camps);
@@ -541,18 +523,16 @@ export class WarTableView {
       if (pin && seen(MAP.x + MAP.w - 40, MAP.y + 44, 100)) items.push({ y: MAP.y + 40, d: () => this.stand(pin, MAP.x + MAP.w - 40, MAP.y + 44, 64, P.dagger) });
       // (a candle's light reaches about 270 world px round it)
       for (const [x, y] of candles) if (cn && seen(x, y - 60, 300)) items.push({ y, d: () => this.stand(cn, x, y, CANDLE_W, P.candle) });
-      // (HERO-FIELD: the quests' notes, lying flat on the map: under every piece standing on it)
-      this.laid.forEach((l, i) => {
-        if (!seen(l.x, l.y + l.h / 2, Math.max(l.w, l.h))) return;
-        items.push({ y: -1e6 + i, d: () => (this.bundle && i === 0 ? this.drawBundle(l) : this.drawNote(l, this.notes[i - (this.bundle ? 1 : 0)])) });
-      });
+      // (HERO-FIELD: the quest board's bundle, lying flat on the map: under every piece standing on it)
+      const b = this.bundle;
+      if (b && seen(b.x, b.y + b.h / 2, Math.max(b.w, b.h))) items.push({ y: -1e6, d: () => this.drawBundle(b) });
     };
     const lit = candles.filter(([x, y]) => cn && seen(x, y - 60, 300));
     // (the pieces stand still: they are drawn once into a layer reaching `LAYER_MARGIN` of a screen past each edge, and that layer is
     //  laid down each frame, slid with a pan; drawn again only when the view nears its edge, the zoom, the camps or the pictures
     //  change. A phone's frame is then the table, the glow, one layer, the flames and the words)
     const lc = this.layerCam;
-    const layerKey = `${this.notes.map((n) => n.id + n.state).join('|')},${this.bundle},${this.boardLit},${cam.s.toFixed(5)},${this.canvas.width}x${this.canvas.height},${this.states.join('')},${this.pics.size},${[...this.pics.values()].filter(Boolean).length},${stage},${ARMIES.map((_, i) => this.layerRank(i)).join('')},${this.calm()},${this.pics.has('ui/war-table/legend-flame.webp') && !!this.pics.get('ui/war-table/legend-flame.webp')}`;
+    const layerKey = `${!!this.bundle},${this.boardLit},${cam.s.toFixed(5)},${this.canvas.width}x${this.canvas.height},${this.states.join('')},${this.pics.size},${[...this.pics.values()].filter(Boolean).length},${stage},${ARMIES.map((_, i) => this.layerRank(i)).join('')},${this.calm()},${this.pics.has('ui/war-table/legend-flame.webp') && !!this.pics.get('ui/war-table/legend-flame.webp')}`;
     const slid = !lc || Math.abs(lc.x - cam.x) * cam.s > this.vw * LAYER_MARGIN * 0.85 || Math.abs(lc.y - cam.y) * cam.s > this.vh * LAYER_MARGIN * 0.85;
     if (layerKey !== this.layerKey || slid) {
       const lw = Math.round(this.canvas.width * (1 + 2 * LAYER_MARGIN));
@@ -593,8 +573,8 @@ export class WarTableView {
     this.rankLife(seen);
     // (the candles' flames and the light they throw, flickering)
     for (const [x, y, ph] of lit) this.candleLight(x, y, ph);
-    // (HERO-FIELD: the seals of the notes new or ready to hand in glow, and the board's while it has offers)
-    this.sealLights(seen);
+    // (HERO-FIELD: the bundle's seal glows while the board has something to do)
+    this.sealLight(seen);
     // (the words, at the screen's own size: a beaten or met army's name and stars under its plinth, once zoomed in enough to read)
     g.setTransform(this.res, 0, 0, this.res, 0, 0);
     if (cam.s >= 0.55) this.labels(m);
@@ -1010,43 +990,52 @@ export class WarTableView {
     g.restore();
   }
 
-  /* ------------------------------------------------------------ HERO-FIELD: the quests' notes (stand-ins in code until the art lands) */
+  /* ------------------------------------------------------------ HERO-FIELD: the quest board's bundle */
 
-  /** A parchment note pinned flat on the map, its wax seal (a "!" on a new quest, a tick on one ready), at its laid place and tilt. */
-  private drawNote(l: Laid, n: QuestNote, dx = 0, dy = 0, tilt = l.tilt, seal = true): void {
+  /** The quest board's bundle: the owner's painted bundle of notes, its seal wearing a "!" while the board has something to do; a bundle
+   *  drawn in code stands in until it has loaded. */
+  private drawBundle(l: Laid): void {
     const g = this.g;
-    const w = NOTE_W;
-    const h = NOTE_H;
-    // (the owner's painted note and seal (art-source/hero-field/), once loaded; the note drawn in code stands in before)
-    const painted = this.pic('ui/war-table/quest-note.webp');
-    const wax = this.pic('ui/war-table/quest-seal.webp');
+    const painted = this.pic('ui/war-table/quest-bundle.webp');
     if (painted) {
-      const a = QUEST_ART['quest-note'];
-      // (the painted note's body is about seven eighths of its picture: it is drawn so its body is the note's size)
-      const pw = w * (a.w / 170);
+      const a = QUEST_ART['quest-bundle'];
+      const pw = BUNDLE_W * (a.w / 230);
       const ph = pw * (a.h / a.w);
-      g.save();
-      g.translate(l.x + dx, l.y + dy);
-      g.rotate(tilt);
-      g.drawImage(painted, -pw / 2, -ph / 2, pw, ph);
-      if (seal) {
-        const [sx, sy] = sealOn(w, h);
-        if (wax) {
-          const sw = 32;
-          g.drawImage(wax, sx - sw / 2, sy - sw / 2, sw, sw * (QUEST_ART['quest-seal'].h / QUEST_ART['quest-seal'].w));
-          drawMark(g, sx, sy, 13, n.state);
-        } else drawSeal(g, sx, sy, 13, n.state);
+      g.drawImage(painted, l.x - pw / 2, l.y - ph / 2, pw, ph);
+      if (this.boardLit) {
+        const [sx, sy] = this.bundleSeal(l);
+        drawMark(g, sx, sy, 12, 'new');
       }
-      g.restore();
       return;
     }
+    // (the stand-in: three plain papers fanned, tied with twine, a seal on the top one)
+    for (const [dx, dy, tilt] of [[-14, 4, -0.22], [16, 2, 0.16], [0, -4, -0.03]] as const) this.drawPaper(l.x + dx, l.y + dy, tilt);
     g.save();
-    g.translate(l.x + dx, l.y + dy);
+    g.translate(l.x, l.y);
+    g.strokeStyle = '#7a5530';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(-BUNDLE_W / 2 + 4, 10);
+    g.quadraticCurveTo(0, 18, BUNDLE_W / 2 - 4, 6);
+    g.stroke();
+    g.strokeStyle = 'rgba(255,230,190,.35)';
+    g.lineWidth = 1;
+    g.stroke();
+    drawSeal(g, 0, 14, 16, this.boardLit ? 'new' : 'going');
+    g.restore();
+  }
+
+  /** One plain parchment paper of the stand-in bundle, a little ragged, a corner turned down, lines of ink too small to read. */
+  private drawPaper(x: number, y: number, tilt: number): void {
+    const g = this.g;
+    const w = PAPER_W;
+    const h = PAPER_H;
+    g.save();
+    g.translate(x, y);
     g.rotate(tilt);
     // (its shadow, down and to the right, as the candles light it)
     g.fillStyle = 'rgba(40,22,8,.35)';
     g.fillRect(-w / 2 + 5, -h / 2 + 6, w, h);
-    // (the parchment, a little ragged, one corner turned down)
     const paper = g.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
     paper.addColorStop(0, '#f1e2bf');
     paper.addColorStop(1, '#d9c194');
@@ -1069,107 +1058,44 @@ export class WarTableView {
     g.lineTo(w / 2 - 14, h / 2 - 14);
     g.closePath();
     g.fill();
-    // (lines of ink, the words too small to read)
     g.strokeStyle = 'rgba(70,45,20,.55)';
     g.lineWidth = 2;
     for (let r = 0; r < 5; r++) {
-      const y = -h / 2 + 22 + r * 10;
+      const ly = -h / 2 + 22 + r * 10;
       g.beginPath();
-      g.moveTo(-w / 2 + 10, y);
-      g.lineTo(w / 2 - 12 - ((r * 7 + n.id.length * 3) % 18), y + (r % 2 ? 1 : -1));
+      g.moveTo(-w / 2 + 10, ly);
+      g.lineTo(w / 2 - 12 - ((r * 7) % 18), ly + (r % 2 ? 1 : -1));
       g.stroke();
-    }
-    // (the pin through its top)
-    g.fillStyle = 'rgba(40,22,8,.4)';
-    g.beginPath();
-    g.arc(3, -h / 2 + 11, 7, 0, Math.PI * 2);
-    g.fill();
-    const pin = g.createRadialGradient(-2, -h / 2 + 6, 1, 0, -h / 2 + 8, 7);
-    pin.addColorStop(0, '#fff1c0');
-    pin.addColorStop(0.5, '#c79a3c');
-    pin.addColorStop(1, '#6e4a14');
-    g.fillStyle = pin;
-    g.beginPath();
-    g.arc(0, -h / 2 + 8, 6.5, 0, Math.PI * 2);
-    g.fill();
-    if (seal) {
-      const [sx, sy] = sealOn(w, h);
-      drawSeal(g, sx, sy, 13, n.state);
     }
     g.restore();
   }
 
-  /** The quest board's bundle: notes of different sizes fanned and tied, one big pin, a seal on the top one. */
-  private drawBundle(l: Laid): void {
+  /** The glow over the bundle's seal while the board has something to do: drawn each frame over the pieces' layer. */
+  private sealLight(seen: (x: number, y: number, reach: number) => boolean): void {
+    const l = this.bundle;
+    const k = l ? bundleGlow(this.now, this.boardLit, this.reduced) : 0;
+    if (!l || !k || !seen(l.x, l.y + l.h / 2, Math.max(l.w, l.h))) return;
     const g = this.g;
-    const painted = this.pic('ui/war-table/quest-bundle.webp');
-    if (painted) {
-      const a = QUEST_ART['quest-bundle'];
-      const pw = BUNDLE_W * (a.w / 230);
-      const ph = pw * (a.h / a.w);
-      g.drawImage(painted, l.x - pw / 2, l.y - ph / 2, pw, ph);
-      // (its painted seal wears the "!" while the board has offers)
-      if (this.boardLit) {
-        const [sx, sy] = this.bundleSeal(l);
-        drawMark(g, sx, sy, 12, 'new');
-      }
-      return;
-    }
-    const blank: QuestNote = { id: 'bundle', giver: '', state: 'going', place: { kind: 'keep' }, title: '' };
-    this.drawNote(l, { ...blank, id: 'bundle-a' }, -14, 4, -0.22, false);
-    this.drawNote(l, { ...blank, id: 'bundle-bb' }, 16, 2, 0.16, false);
-    this.drawNote(l, { ...blank, id: 'bundle-c' }, 0, -4, -0.03, false);
+    const [x, y] = this.bundleSeal(l);
+    const seal = this.pics.get('ui/war-table/quest-bundle.webp') ? 13 : 16;
     g.save();
-    g.translate(l.x, l.y);
-    // (the twine round them)
-    g.strokeStyle = '#7a5530';
-    g.lineWidth = 4;
+    // (a warm halo round the seal, never smaller than about 26 px on the screen so it reads with the map zoomed out, and a gold ring)
+    const r = Math.max(seal * 2.6, 26 / this.cam!.s) * (0.9 + 0.1 * k);
+    const glow = g.createRadialGradient(x, y, seal * 0.8, x, y, r);
+    glow.addColorStop(0, `rgba(255,170,60,${0.62 * k})`);
+    glow.addColorStop(1, 'rgba(255,170,60,0)');
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = glow;
+    // (a ring: the seal itself is left as it is)
     g.beginPath();
-    g.moveTo(-BUNDLE_W / 2 + 4, 10);
-    g.quadraticCurveTo(0, 18, BUNDLE_W / 2 - 4, 6);
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.arc(x, y, seal, 0, Math.PI * 2, true);
+    g.fill();
+    g.strokeStyle = `rgba(255,214,120,${0.8 * k})`;
+    g.lineWidth = Math.max(2.5, 2.5 / this.cam!.s);
+    g.beginPath();
+    g.arc(x, y, seal + 3 + 2 * k, 0, Math.PI * 2);
     g.stroke();
-    g.strokeStyle = 'rgba(255,230,190,.35)';
-    g.lineWidth = 1;
-    g.stroke();
-    drawSeal(g, 0, 14, 16, this.boardLit ? 'new' : 'going');
-    g.restore();
-  }
-
-  /** The glows over the seals of the notes new or ready, and the board's while it has offers: drawn each frame over the pieces' layer. */
-  private sealLights(seen: (x: number, y: number, reach: number) => boolean): void {
-    const g = this.g;
-    g.save();
-    this.laid.forEach((l, i) => {
-      const isBundle = this.bundle && i === 0;
-      const n = isBundle ? null : this.notes[i - (this.bundle ? 1 : 0)];
-      const k = sealGlow(this.now, isBundle ? 'board' : n!.state, this.boardLit, this.reduced, i * 1.3);
-      if (!k || !seen(l.x, l.y + l.h / 2, Math.max(l.w, l.h))) return;
-      let [x, y] = isBundle ? this.bundleSeal(l) : [l.x, l.y + 14];
-      if (!isBundle) {
-        const [sx, sy] = sealOn(NOTE_W, NOTE_H);
-        x = l.x + sx * Math.cos(l.tilt) - sy * Math.sin(l.tilt);
-        y = l.y + sx * Math.sin(l.tilt) + sy * Math.cos(l.tilt);
-      }
-      const ready = n?.state === 'ready';
-      const seal = isBundle ? (this.pics.get('ui/war-table/quest-bundle.webp') ? 13 : 16) : 13;
-      // (a warm halo round the seal, never smaller than about 26 px on the screen so it reads with the map zoomed out, and a gold ring)
-      const r = Math.max(seal * 2.6, 26 / this.cam!.s) * (0.9 + 0.1 * k);
-      const glow = g.createRadialGradient(x, y, seal * 0.8, x, y, r);
-      glow.addColorStop(0, ready ? `rgba(255,214,80,${0.7 * k})` : `rgba(255,170,60,${0.62 * k})`);
-      glow.addColorStop(1, 'rgba(255,170,60,0)');
-      g.globalCompositeOperation = 'source-over';
-      g.fillStyle = glow;
-      // (a ring: the seal itself is left as it is)
-      g.beginPath();
-      g.arc(x, y, r, 0, Math.PI * 2);
-      g.arc(x, y, seal, 0, Math.PI * 2, true);
-      g.fill();
-      g.strokeStyle = ready ? `rgba(255,236,140,${0.9 * k})` : `rgba(255,214,120,${0.8 * k})`;
-      g.lineWidth = Math.max(2.5, 2.5 / this.cam!.s);
-      g.beginPath();
-      g.arc(x, y, seal + 3 + 2 * k, 0, Math.PI * 2);
-      g.stroke();
-    });
     g.restore();
   }
 
@@ -1181,14 +1107,11 @@ export class WarTableView {
     return [l.x + (a.seal![0] - a.w / 2) * k, l.y + (a.seal![1] - a.h / 2) * k];
   }
 
-  /** For the tools: where each note lies on the view (px), the bundle first when there is one, with its kind. */
-  notesOnScreen(): { kind: 'board' | NoteState; id: string; at: [number, number] }[] {
-    if (!this.cam) return [];
-    return this.laid.map((l, i) => {
-      const isBundle = this.bundle && i === 0;
-      const n = isBundle ? null : this.notes[i - (this.bundle ? 1 : 0)];
-      return { kind: isBundle ? 'board' : n!.state, id: n?.id ?? 'board', at: [(l.x - this.cam!.x) * this.cam!.s + this.vw / 2, (l.y - this.cam!.y) * this.cam!.s + this.vh / 2] };
-    });
+  /** For the tools: what quest pieces lie on the map, where on the view (px): the quest board's bundle alone (WAR-TABLE-NOTES). */
+  notesOnScreen(): { kind: 'board'; id: string; at: [number, number] }[] {
+    const l = this.bundle;
+    if (!this.cam || !l) return [];
+    return [{ kind: 'board', id: 'board', at: [(l.x - this.cam.x) * this.cam.s + this.vw / 2, (l.y - this.cam.y) * this.cam.s + this.vh / 2] }];
   }
 
   private labels(m: Meta): void {
@@ -1253,8 +1176,8 @@ function star(g: CanvasRenderingContext2D, x: number, y: number, r: number, fill
   }
 }
 
-/** A red wax seal pressed with a cross, and on it a gold "!" for a new quest or a gold tick for one ready to hand in. */
-function drawSeal(g: CanvasRenderingContext2D, x: number, y: number, r: number, state: QuestNote['state']): void {
+/** A red wax seal pressed with a cross, and on it a gold "!" while the board has something to do. */
+function drawSeal(g: CanvasRenderingContext2D, x: number, y: number, r: number, state: SealMark): void {
   g.save();
   g.fillStyle = 'rgba(40,10,6,.35)';
   g.beginPath();
@@ -1283,9 +1206,16 @@ function drawSeal(g: CanvasRenderingContext2D, x: number, y: number, r: number, 
   g.restore();
 }
 
-/** The mark pressed on a seal: a gold "!" for a new quest, a gold tick for one ready to hand in, a small diamond for one under way (on
- *  the stand-in seal only: the painted seal has its own emblem). */
-function drawMark(g: CanvasRenderingContext2D, x: number, y: number, r: number, state: QuestNote['state'], plain = false): void {
+/** What a seal wears: a "!" while the board has something to do, else (the stand-in's own seal) a small pressed diamond. */
+type SealMark = 'new' | 'going';
+
+/** The paper size of the stand-in bundle's notes (world px). */
+const PAPER_W = 74;
+const PAPER_H = 84;
+
+/** The mark pressed on a seal: a gold "!" while the board has something to do, a small diamond otherwise (on the stand-in seal only: the
+ *  painted seal has its own emblem). */
+function drawMark(g: CanvasRenderingContext2D, x: number, y: number, r: number, state: SealMark, plain = false): void {
   if (state === 'going' && !plain) return;
   g.save();
   g.strokeStyle = '#ffd36a';
@@ -1296,12 +1226,7 @@ function drawMark(g: CanvasRenderingContext2D, x: number, y: number, r: number, 
   g.shadowBlur = 3;
   g.lineWidth = Math.max(1.6, r * 0.2);
   g.beginPath();
-  if (state === 'ready') {
-    g.moveTo(x - r * 0.4, y);
-    g.lineTo(x - r * 0.1, y + r * 0.32);
-    g.lineTo(x + r * 0.42, y - r * 0.34);
-    g.stroke();
-  } else if (state === 'new') {
+  if (state === 'new') {
     g.moveTo(x, y - r * 0.45);
     g.lineTo(x, y + r * 0.12);
     g.stroke();
@@ -1309,7 +1234,6 @@ function drawMark(g: CanvasRenderingContext2D, x: number, y: number, r: number, 
     g.arc(x, y + r * 0.38, g.lineWidth * 0.6, 0, Math.PI * 2);
     g.fill();
   } else {
-    // (a quest under way: the seal's own pressed mark, a small diamond)
     g.fillStyle = 'rgba(70,10,6,.55)';
     g.moveTo(x, y - r * 0.32);
     g.lineTo(x + r * 0.26, y);
