@@ -27,6 +27,7 @@ import { riseOf, shotOfHero } from './riseRules';
 import { showRises } from './risePlates';
 import swordsUrl from './art/ui/combat-icon-swords.png';
 import { iconEl } from './sweepIcons';
+import { IDLE_MS } from './render/calmIdleRules';
 
 export interface Taken {
   /** `rank`: a shard rank taken (`n` is the new rank); `awaken`: an awakened step (`n` is the step, 1 or 2); `cache`: a Rift Cache opened on the awakening panel (`n` ores; no show). */
@@ -162,5 +163,5 @@ function openReadyRankUp(meta: Meta, kind: string, done: (t: Taken) => void): vo
     n++;
     before.tick(n);
     after.tick(n);
-  }, 140);
+  }, IDLE_MS);
 }

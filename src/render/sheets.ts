@@ -215,6 +215,7 @@ import guestEnvoy from '../art/units/guest_envoy.png';
 import guestEnvoyBack from '../art/units/guest_envoy_back.png';
 import guestPrisoner from '../art/units/guest_prisoner.png';
 import guestPrisonerBack from '../art/units/guest_prisoner_back.png';
+import { IDLE_MS, breath, idleFrameAt } from './calmIdleRules';
 
 export type Anim = 'idle' | 'walk' | 'attack' | 'hurt' | 'dead';
 
@@ -725,10 +726,16 @@ export function sprite(sheet: string, figurePx: number, whole?: number): { canva
   g.imageSmoothingEnabled = false;
   const row = l.rows.indexOf('idle');
   const count = l.counts.idle ?? 1;
+  // (CALM-IDLES: the n-th step of the idle, at the cast's one tempo: a restless idle on its steady frames, breathing about its feet)
   const tick = (n: number) => {
     if (!img) return;
+    const ms = n * IDLE_MS;
+    const f = idleFrameAt(sheet, count, ms, sheet, false);
+    const br = breath(sheet, ms, sheet, false);
     g.clearRect(0, 0, l.w, l.h);
-    g.drawImage(img, (n % count) * l.w, row * l.h, l.w, l.h, 0, 0, l.w, l.h);
+    g.setTransform(br.sx, 0, 0, br.sy, ((1 - br.sx) * l.w) / 2, (1 - br.sy) * l.h);
+    g.drawImage(img, f * l.w, row * l.h, l.w, l.h, 0, 0, l.w, l.h);
+    g.setTransform(1, 0, 0, 1, 0, 0);
   };
   tick(0);
   return { canvas: c, tick, faceRight: l.facesRight !== false };
