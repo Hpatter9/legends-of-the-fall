@@ -79,7 +79,8 @@ export const kingPoints = (m: Pick<Meta, 'king' | 'armies'>): number => kingLeve
 export const WAVE_XP = 4;
 export const TIER_XP: readonly number[] = [1, 1.5, 2, 2.5, 3];
 export const BOSS_XP = 5;
-/** An auto-replayed wave pays a third (no spells are cast in one). */
+/** An auto-replayed wave pays a third, and no cast XP: since AUTO-PLAY-CASTS it casts the king's spells, but they are the game's casts, not
+ *  the player's, and casting well by hand stays the way to level the king (docs/notes/auto-play-casts.md). */
 export const AUTO_SHARE = 1 / 3;
 /** A cast of the king's that hit a foe or helped a hero pays this, at most `CASTS_PAID` a wave. */
 export const CAST_XP = 1;

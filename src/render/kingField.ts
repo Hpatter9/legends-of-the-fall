@@ -22,11 +22,16 @@ import { CAST_MS, KING_CELL, KING_SHEETS, kingFacing, kingPose, RELEASE_AT, REVI
 import { rulerOf, type RulerId } from '../rulerRules';
 import { CAST_LOOKS, DECREE_LOOK, gestureAt, styleOf, type CastLook, type Pt } from '../kingCastRules';
 import { KingCast } from './kingCast';
+import { keepReady } from './texReady';
 import { spellTiles } from './fxPlace';
 
 /** The painted sheets the build found (file name without its extension: served path). */
 const PAINTED: Readonly<Record<string, string>> = typeof __KING_ART__ !== 'undefined' ? __KING_ART__ : {};
 const sheets = new Map<string, Texture[] | 'loading' | 'none'>();
+
+/** MARCH-STUTTER: the sheets asked for as a ruler takes the field (its idles, its cast, its hand raised for a revive and a rise), each
+ *  then kept ready (`texReady.ts`); the kneel shows only under the loss card, so it waits for its first ask. */
+const WARM_SHEETS: readonly KingSheet[] = KING_SHEETS.filter((s) => s !== 'kneel');
 
 /** A painted sheet's frames, loaded on first ask (null until then, or for one the build did not find). */
 function paintedFrames(ruler: RulerId, sheet: KingSheet): Texture[] | null {
@@ -43,6 +48,9 @@ function paintedFrames(ruler: RulerId, sheet: KingSheet): Texture[] | null {
   void loadImage(url).then(
     (img) => {
       const base = Texture.from(img);
+      // (MARCH-STUTTER: kept on the graphics card while the board is up, handed to it on a still frame before it is first drawn: the
+      // king turning to the foes as a deploy opened drew its south-east idle for the first time there, under the camera's ease)
+      if (sheet !== 'kneel') keepReady(`king:${key}`, base.source);
       // (a strip of square frames: the cell is the strip's height, so a sheet cut smaller than the paintings' `KING_CELL` plays the same)
       const cell = img.height || KING_CELL;
       const n = Math.max(1, Math.floor(img.width / cell));
@@ -91,6 +99,8 @@ export class KingField {
   private disc = new Sprite();
   private trail = new Container();
   private specks: { s: Sprite; at: number }[] = [];
+  /** The specks' sprites between lives, hidden, to be used again. */
+  private spare: Sprite[] = [];
   private lastShed = 0;
   private king = new Sprite();
   private glow = new Graphics();
@@ -182,7 +192,10 @@ export class KingField {
   frame(dt: number, b: Battle, ruler: RulerId, show: boolean, still: boolean, party: { x: number; y: number } | null = null): void {
     this.t += dt;
     this.root.visible = show;
-    if (!show) return;
+    if (!show) {
+      this.speed = 0;
+      return;
+    }
     if (this.board !== b.board || this.ruler !== ruler) this.lay(b, ruler);
     // (towards the middle of the foes standing; held as it was when none stand)
     const foes = b.units.filter((u) => u.side === 'foe' && u.alive).map((u) => {
@@ -332,6 +345,8 @@ export class KingField {
   private lay(b: Battle, ruler: RulerId): void {
     this.board = b.board;
     if (this.ruler !== ruler) {
+      // (MARCH-STUTTER: every sheet the ruler is drawn from in a deploy or a fight is asked for now, not on its first frame: `WARM_SHEETS`)
+      for (const sh of WARM_SHEETS) paintedFrames(ruler, sh);
       this.clearTrail();
       this.paintAura(hex(DISC.aura?.[ruler] ?? '#3f9eff'));
     }
@@ -353,6 +368,9 @@ export class KingField {
     this.py = was ? was.y : y;
   }
 
+  /** How fast the disc glided on the last frame (world px a second; 0 at rest or not shown), for the page's still frames (MARCH-STUTTER). */
+  speed = 0;
+
   /** The disc's top face, where the king's feet stand (world px): `HOVER` over the ground, bobbing. */
   private discTop = 0;
 
@@ -368,6 +386,7 @@ export class KingField {
     const g = glide({ x: this.px, y: this.py }, to, dt, still);
     this.px = g.x;
     this.py = g.y;
+    this.speed = g.speed;
     // (following the march, it stands over the party's rear, drawn over the road and the marchers behind it)
     if (party) this.root.zIndex = 1e6;
     this.discTop = this.py - HOVER + bobAt(this.t, still);
@@ -387,31 +406,43 @@ export class KingField {
     this.aura.alpha = auraAt(this.t, pose, still);
     // (the trail: a speck shed now and then while it moves, each playing its life and gone)
     const tf = trailFrames(ruler);
+    // (MARCH-STUTTER: the specks' sprites are kept and used again, hidden between lives, and the list pruned where it stands: nothing is
+    // made or thrown away frame by frame through the glide)
     if (tf && sheds(g.speed, this.t - this.lastShed, this.specks.length, still)) {
       this.lastShed = this.t;
-      const sp = new Sprite(tf[0]);
-      sp.anchor.set(0.5);
-      sp.scale.set(2.2);
+      let sp = this.spare.pop();
+      if (!sp || sp.destroyed) {
+        sp = new Sprite(tf[0]);
+        sp.anchor.set(0.5);
+        sp.scale.set(2.2);
+        this.trail.addChild(sp);
+      }
+      sp.texture = tf[0];
+      sp.visible = true;
       sp.position.set(this.px + (Math.random() - 0.5) * DISC_W * 0.6, this.discTop + 6 + Math.random() * 6);
-      this.trail.addChild(sp);
       this.specks.push({ s: sp, at: this.t });
     }
-    this.specks = this.specks.filter((k) => {
+    let live = 0;
+    for (const k of this.specks) {
       const age = (this.t - k.at) / TRAIL_MS;
       if (age >= 1 || !tf) {
-        k.s.destroy();
-        return false;
+        k.s.visible = false;
+        this.spare.push(k.s);
+        continue;
       }
       k.s.texture = tf[Math.min(tf.length - 1, Math.floor(age * tf.length))];
-      return true;
-    });
+      this.specks[live++] = k;
+    }
+    this.specks.length = live;
     const gp = this.root.parent ? this.root.parent.toGlobal({ x: this.px, y: this.py }) : null;
     if (gp) this.seen = { x: gp.x, y: gp.y, at: this.t };
   }
 
   private clearTrail(): void {
     for (const k of this.specks) k.s.destroy();
+    for (const sp of this.spare) sp.destroy();
     this.specks = [];
+    this.spare = [];
   }
 
   /** Where the king's feet stand on the board's stage (for the camera's shot of a lost wave). */

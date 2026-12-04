@@ -62,6 +62,8 @@ const srv = createServer((q, r) => {
 const PINNED = chromiumPath();
 const browser = await chromium.launch({ ...(PINNED ? { executablePath: PINNED } : {}), args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const OWNED = ['knight', 'cleric', 'wizard', 'archer', 'samurai', 'paladin', 'kraken', 'lancer', 'reaper', 'druid'];
+/** Every tutorial seen (as `combat-king/cost.mjs` has them): a wave's tutorials hold its fight at 0:00 until read, so the film stood still. */
+const TUTORIALS = ['pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'ultimates', 'autoPlace', 'tavern', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'weeklyTrial', 'shop'];
 const xpAt = (level) => Math.round(30 * (level - 1) * level * (level > 20 ? 4 : 1));
 
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
@@ -71,14 +73,14 @@ page.on('pageerror', (e) => errs.push(String(e.message)));
 // (the game catches a fault in a frame or a drawing and writes it to the console: those are kept too)
 const faults = [];
 page.on('console', (m) => { if (m.type() === 'error') faults.push(m.text().slice(0, 600)); });
-await page.addInitScript(([owned, xp, speed, scenes]) => {
+await page.addInitScript(([owned, xp, speed, scenes, tutorials]) => {
   if (sessionStorage.getItem('ms-set')) return;
   sessionStorage.setItem('ms-set', '1');
   localStorage.clear();
-  localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 99999, unlocked: owned, party: owned.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: true, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 30, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood'], ultAuto: true, spellAuto: true, ultSeen: Object.fromEntries(owned.map((k) => [k, 1])) }));
+  localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 99999, unlocked: owned, party: owned.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: true, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 30, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood'], ultAuto: true, spellAuto: true, ultSeen: Object.fromEntries(owned.map((k) => [k, 1])), tutorials, featuresTold: ['autoMerge', 'autoRunes', 'autoPlace'] }));
   localStorage.setItem('lotf-tips-off', '1');
   localStorage.setItem('legends.settings', JSON.stringify({ cinematics: scenes, speed, quips: false }));
-}, [OWNED, xpAt(LEVEL), SPEED, SCENES]);
+}, [OWNED, xpAt(LEVEL), SPEED, SCENES, TUTORIALS]);
 const cdp = await ctx.newCDPSession(page);
 await page.goto(`http://localhost:${PORT}/`, { timeout: 600000 });
 await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 600000 });
