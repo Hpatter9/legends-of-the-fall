@@ -50,39 +50,50 @@ const srv = createServer((q, r) => {
 const PINNED = chromiumPath();
 const browser = await chromium.launch({ ...(PINNED ? { executablePath: PINNED } : {}), args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] });
 const OWNED = ['knight', 'cleric', 'wizard', 'archer', 'samurai', 'paladin', 'kraken', 'lancer', 'reaper', 'druid'];
+/** Every tutorial seen (as `combat-king/cost.mjs` has them), so none pauses a fight it would open on. */
+const TUTORIALS = ['pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'ultimates', 'autoPlace', 'tavern', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'weeklyTrial', 'shop'];
 const xpAt = (level) => Math.round(30 * (level - 1) * level * (level > 20 ? 4 : 1));
 
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DPR, hasTouch: true, isMobile: true, serviceWorkers: 'block', ...(FILM ? { recordVideo: { dir: `${OUT}/.video`, size: { width: W, height: H } } } : {}) });
 const page = await ctx.newPage();
 const errs = [];
 page.on('pageerror', (e) => errs.push(String(e.message)));
-await page.addInitScript(([owned, xp, speed]) => {
+await page.addInitScript(([owned, xp, speed, tutorials]) => {
   if (sessionStorage.getItem('mst-set')) return;
   sessionStorage.setItem('mst-set', '1');
   localStorage.clear();
-  localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 99999, unlocked: owned, party: owned.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: true, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 30, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood'], ultAuto: true, spellAuto: true, ultSeen: Object.fromEntries(owned.map((k) => [k, 1])) }));
+  localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 99999, unlocked: owned, party: owned.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: true, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 30, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood'], ultAuto: true, spellAuto: true, ultSeen: Object.fromEntries(owned.map((k) => [k, 1])), tutorials, featuresTold: ['autoMerge', 'autoRunes', 'autoPlace'] }));
   localStorage.setItem('lotf-tips-off', '1');
   localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed, quips: false }));
-}, [OWNED, xpAt(32), SPEED]);
+}, [OWNED, xpAt(32), SPEED, TUTORIALS]);
 // (the browser's long tasks, from the page's first moment)
 await page.addInitScript(() => {
-  const m = (window.__mst = { tasks: [] });
+  const m = (window.__mst = { tasks: [], loaf: [] });
   try {
     new PerformanceObserver((l) => { for (const e of l.getEntries()) m.tasks.push({ at: e.startTime, ms: e.duration }); }).observe({ entryTypes: ['longtask'] });
   } catch { /* (no long-task timing) */ }
+  // (the browser's long animation frames: the main thread's whole frame of 50 ms or more, its script by source, its style and layout)
+  try {
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) m.loaf.push({ at: e.startTime, ms: e.duration, block: e.blockingDuration, render: e.renderStart ? e.startTime + e.duration - e.renderStart : 0, style: e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0, scripts: (e.scripts ?? []).map((x) => ({ ms: Math.round(x.duration), what: `${x.invoker ?? ''}${x.sourceFunctionName ? ' ' + x.sourceFunctionName : ''}`.slice(0, 80), forced: Math.round(x.forcedStyleAndLayoutDuration ?? 0) })).filter((x) => x.ms >= 5) });
+    }).observe({ type: 'long-animation-frame', buffered: true });
+  } catch { /* (no long-animation-frame timing) */ }
 });
 const cdp = await ctx.newCDPSession(page);
+const say = (x) => { if (args.includes('--debug')) console.log(`[${new Date().toISOString().slice(11, 19)}] ${x}`); };
+say('loading');
 await page.goto(`http://localhost:${PORT}/`, { timeout: 600000 });
 await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 600000 });
 await page.waitForTimeout(2000);
 await page.evaluate(() => document.getElementById('tipSkip')?.click());
 await page.mouse.click(4, 4);
+say('loaded');
 
 // (the recorder: every frame's length, where the hand-over was, and the page's own work in it by name. It only reads and times)
 await page.evaluate(() => {
   const g = window.__game;
   const m = window.__mst;
-  Object.assign(m, { on: false, frames: [], endB: null, deployAt: 0, cur: { work: {}, top: 0, tex: { n: 0, px: 0, ms: 0 }, big: [] }, depth: 0 });
+  Object.assign(m, { on: false, frames: [], endB: null, deployAt: 0, cur: { work: {}, top: 0, tex: { n: 0, px: 0, ms: 0 }, big: [], tick: 0 }, depth: 0 });
   /** Wrap a method so its time is added to the frame's work under `label` (a call inside another wrapped one counts under both; only the
    *  outermost counts towards the frame's covered time). */
   const wrap = (obj, name, label) => {
@@ -134,6 +145,13 @@ await page.evaluate(() => {
   wrap(g.fx, 'step', 'the effects');
   wrap(g, 'frame', 'the game\'s frame (all of it)');
   wrap(g.app.renderer, 'render', 'the drawing');
+  // (the frame's whole script on the main thread: Pixi's ticker, which runs the game's frame and its drawing; the graphics card's own work
+  // (here a software one, far slower than a phone's) is not in it)
+  {
+    const tk = g.app.ticker;
+    const real = tk.update.bind(tk);
+    tk.update = (...a) => { const t0 = performance.now(); try { return real(...a); } finally { m.cur.tick = (m.cur.tick ?? 0) + performance.now() - t0; } };
+  }
   // (the pictures handed to the graphics card)
   const gl = g.app.renderer.gl;
   if (gl) for (const name of ['texImage2D', 'texSubImage2D', 'compressedTexImage2D']) {
@@ -159,7 +177,7 @@ await page.evaluate(() => {
     const dt = last ? now - last : 0;
     last = now;
     const c = m.cur;
-    m.cur = { work: {}, top: 0, tex: { n: 0, px: 0, ms: 0 }, big: [] };
+    m.cur = { work: {}, top: 0, tex: { n: 0, px: 0, ms: 0 }, big: [], tick: 0 };
     if (!m.on) return;
     const b = g.b;
     const next = b !== m.endB;
@@ -167,7 +185,7 @@ await page.evaluate(() => {
     const stage = next ? 'deploy' : g.chain.active ? 'march' : m.marched ? 'stand' : b.phase === 'fight' ? 'fight' : 'result';
     if (stage === 'march') m.marched = true;
     const heap = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e5) / 10 : 0;
-    m.frames.push({ t: Math.round(now), dt: Math.round(dt * 10) / 10, stage, since: m.deployAt ? Math.round(now - m.deployAt) : null, work: Object.fromEntries(Object.entries(c.work).map(([k, v]) => [k, Math.round(v * 10) / 10])), top: Math.round(c.top * 10) / 10, tex: { n: c.tex.n, mpx: Math.round(c.tex.px / 1e4) / 100, ms: Math.round(c.tex.ms * 10) / 10 }, big: c.big, heap });
+    m.frames.push({ t: Math.round(now), dt: Math.round(dt * 10) / 10, tick: Math.round((c.tick ?? 0) * 10) / 10, stage, since: m.deployAt ? Math.round(now - m.deployAt) : null, work: Object.fromEntries(Object.entries(c.work).map(([k, v]) => [k, Math.round(v * 10) / 10])), top: Math.round(c.top * 10) / 10, tex: { n: c.tex.n, mpx: Math.round(c.tex.px / 1e4) / 100, ms: Math.round(c.tex.ms * 10) / 10 }, big: c.big, heap });
   };
   requestAnimationFrame(loop);
 });
@@ -217,10 +235,12 @@ function tops(profile, n = 16) {
 
 const sum = (xs) => xs.reduce((a, x) => a + x, 0);
 const pct = (xs, p) => { if (!xs.length) return 0; const s = [...xs].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))]; };
-/** A window's sums: frames, the mean and 95th frame, how many over 33 and 50 ms, the worst, and the jank (the time past 16.7 ms a frame). */
+/** A window's sums of the main thread's script a frame (`tick`): frames, the mean and 95th, how many over 16.7, 33 and 50 ms, the worst, and
+ *  the time past a 60 Hz frame's budget; and the frames' own spacing (`dt`), which here is set by the software graphics card. */
 const statsOf = (fs) => {
-  const d = fs.map((f) => f.dt).filter((x) => x > 0);
-  return { frames: d.length, ms: Math.round(sum(d)), mean: +(sum(d) / Math.max(1, d.length)).toFixed(1), p95: Math.round(pct(d, 95)), over33: d.filter((x) => x > 33.4).length, over50: d.filter((x) => x > 50).length, over100: d.filter((x) => x > 100).length, worst: Math.round(Math.max(0, ...d)), jank: Math.round(sum(d.map((x) => Math.max(0, x - 16.7)))) };
+  const d = fs.map((f) => f.tick ?? 0);
+  const gaps = fs.map((f) => f.dt).filter((x) => x > 0);
+  return { frames: d.length, ms: Math.round(sum(d)), mean: +(sum(d) / Math.max(1, d.length)).toFixed(1), p95: Math.round(pct(d, 95)), over16: d.filter((x) => x > 16.7).length, over33: d.filter((x) => x > 33.4).length, over50: d.filter((x) => x > 50).length, over100: d.filter((x) => x > 100).length, worst: Math.round(Math.max(0, ...d)), jank: Math.round(sum(d.map((x) => Math.max(0, x - 16.7)))), dtMean: Math.round(sum(gaps) / Math.max(1, gaps.length)), dtWorst: Math.round(Math.max(0, ...gaps)) };
 };
 const workOf = (fs) => {
   const w = {};
@@ -232,12 +252,15 @@ const rows = [];
 for (let wave = 1; wave <= WAVES; wave++) {
   await page.evaluate(() => { for (const el of document.querySelectorAll('button')) if (el.offsetParent !== null && /^(Leave|Continue)/.test(el.textContent ?? '')) el.click(); });
   await page.waitForTimeout(600);
+  say(`wave ${wave}: arranging`);
   await page.evaluate(() => window.__game.autoArrange(true));
   await page.waitForTimeout(1200);
+  say(`wave ${wave}: fight`);
   await page.evaluate((speed) => { document.getElementById('bossCard')?.click(); if (window.__game.b.phase === 'deploy') document.getElementById('fight').click(); window.__game.setSpeed?.(speed); }, SPEED);
   // (the fight: the window opens as its last foe is down to one)
   const began = Date.now();
   let slowed = false;
+  let polls = 0;
   let phase = 'fight';
   while (Date.now() - began < 300000) {
     phase = await page.evaluate(() => {
@@ -251,6 +274,7 @@ for (let wave = 1; wave <= WAVES; wave++) {
       return b.phase;
     });
     if (phase !== 'fight') break;
+    if (args.includes('--debug') && ++polls % 60 === 1) console.log(await page.evaluate(() => { const g = window.__game; const b = g.b; return JSON.stringify({ phase: b.phase, t: b.t, foes: b.units.filter((u) => u.side === 'foe' && u.alive).length, heroes: b.units.filter((u) => u.side === 'hero' && u.alive).length, paused: g.paused, intro: !!g.intro, hold: g.sceneHold, fps: Math.round(g.app.ticker.FPS) }); }));
     if (!slowed && (await page.evaluate(() => window.__mst.on))) { slowed = true; await throttle(CPU); }
     await page.waitForTimeout(100);
   }
@@ -265,15 +289,17 @@ for (let wave = 1; wave <= WAVES; wave++) {
   }
   const prof = PROFILE ? (await cdp.send('Profiler.stop')).profile : null;
   await throttle(1);
-  const { frames, land, tasks } = await page.evaluate(() => {
+  const { frames, land, tasks, loaf } = await page.evaluate(() => {
     const m = window.__mst;
     m.on = false;
     const f = m.frames;
     m.frames = [];
     const from = f.length ? f[0].t : 0;
     const tasks = m.tasks.filter((t) => t.at >= from).map((t) => ({ at: Math.round(t.at), ms: Math.round(t.ms) }));
+    const loaf = m.loaf.filter((t) => t.at >= from).map((t) => ({ ...t, at: Math.round(t.at), ms: Math.round(t.ms), block: Math.round(t.block), render: Math.round(t.render), style: Math.round(t.style) }));
     m.tasks = [];
-    return { frames: f, land: m.land, tasks };
+    m.loaf = [];
+    return { frames: f, land: m.land, tasks, loaf };
   });
   // (the window that matters: from the party's arrival on its tiles (the march's last frame) to AFTER_MS into the deploy)
   const lastMarch = frames.map((f) => f.stage).lastIndexOf('march');
@@ -284,14 +310,19 @@ for (let wave = 1; wave <= WAVES; wave++) {
   const standMs = deployIdx >= 0 && arrive >= 0 ? frames[deployIdx].t - frames[Math.min(arrive, deployIdx)].t : 0;
   const st = statsOf(win);
   const ms = statsOf(march);
-  const longest = [...win].sort((a, b) => b.dt - a.dt).slice(0, 6).map((f) => ({ dt: f.dt, stage: f.stage, since: f.since, top: f.top, other: Math.round(f.dt - f.top), work: Object.fromEntries(Object.entries(f.work).filter(([k, v]) => v >= 2 && !/all of it/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, 6)), tex: f.tex, big: f.big }));
+  const longest = [...win].sort((a, b) => b.tick - a.tick).slice(0, 8).map((f) => ({ dt: f.tick, stage: f.stage, since: f.since, top: f.top, other: Math.round(f.tick - f.top), work: Object.fromEntries(Object.entries(f.work).filter(([k, v]) => v >= 2 && !/all of it/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, 6)), tex: f.tex, big: f.big }));
   const winTasks = tasks.filter((t) => win.length && t.at >= win[0].t - 50);
-  const row = { wave, land, standMs, window: st, march: ms, work: workOf(win), tex: { n: sum(win.map((f) => f.tex.n)), mpx: +sum(win.map((f) => f.tex.mpx)).toFixed(2), ms: Math.round(sum(win.map((f) => f.tex.ms))) }, tasks: winTasks.map((t) => t.ms), heap: win.length ? [win[0].heap, Math.max(...win.map((f) => f.heap)), win[win.length - 1].heap] : null, longest };
+  const winLoaf = loaf.filter((t) => win.length && t.at >= win[0].t - 50);
+  // (each long animation frame named by where it fell in the hand-over)
+  const whereAt = (at) => { let f = win[0]; for (const x of win) { if (x.t > at + 5) break; f = x; } return f ? `${f.stage}${f.since !== null ? ` +${f.since}` : ''}` : '?'; };
+  const row = { wave, land, standMs, window: st, march: ms, work: workOf(win), tex: { n: sum(win.map((f) => f.tex.n)), mpx: +sum(win.map((f) => f.tex.mpx)).toFixed(2), ms: Math.round(sum(win.map((f) => f.tex.ms))) }, tasks: winTasks.map((t) => t.ms), loaf: winLoaf.map((x) => ({ ...x, where: whereAt(x.at) })), heap: win.length ? [win[0].heap, Math.max(...win.map((f) => f.heap)), win[win.length - 1].heap] : null, longest };
   rows.push(row);
   writeFileSync(`${OUT}/frames-${wave}.json`, JSON.stringify({ wave, land, frames }, null, 0));
   console.log(`\n== hand-over ${wave} > ${wave + 1} (${land}): stood ${standMs} ms on the tiles before the deploy opened`);
-  console.log(`   the march:      ${ms.frames} frames, mean ${ms.mean} ms, p95 ${ms.p95}, over 33 ms ${ms.over33}, over 50 ${ms.over50}, worst ${ms.worst}, jank ${ms.jank} ms`);
-  console.log(`   arrival to +${AFTER_MS / 1000} s: ${st.frames} frames, mean ${st.mean} ms, p95 ${st.p95}, over 33 ms ${st.over33}, over 50 ${st.over50}, over 100 ${st.over100}, worst ${st.worst}, jank ${st.jank} ms; long tasks ${winTasks.length ? winTasks.map((t) => t.ms).join(', ') + ' ms' : 'none'}`);
+  console.log(`   the march, script a frame:      ${ms.frames} frames, mean ${ms.mean} ms, p95 ${ms.p95}, over 16.7 ms ${ms.over16}, over 33 ${ms.over33}, over 50 ${ms.over50}, worst ${ms.worst}, past budget ${ms.jank} ms (frames ${ms.dtMean} ms apart here)`);
+  console.log(`   arrival to +${AFTER_MS / 1000} s, script a frame: ${st.frames} frames, mean ${st.mean} ms, p95 ${st.p95}, over 16.7 ms ${st.over16}, over 33 ${st.over33}, over 50 ${st.over50}, over 100 ${st.over100}, worst ${st.worst}, past budget ${st.jank} ms (frames ${st.dtMean} ms apart here, worst ${st.dtWorst})`);
+  console.log(`   long tasks ${winTasks.length ? winTasks.map((t) => t.ms).join(', ') + ' ms' : 'none'}; long animation frames ${winLoaf.length}:`);
+  for (const x of winLoaf.sort((a, b) => b.ms - a.ms).slice(0, 8)) console.log(`     ${String(x.ms).padStart(5)} ms (${whereAt(x.at)}): render ${x.render} ms, of it style and layout ${x.style}; scripts ${x.scripts.map((y) => `${y.what} ${y.ms}${y.forced ? ` (forced layout ${y.forced})` : ''}`).join('; ')}`);
   console.log(`   pictures to the graphics card: ${row.tex.n} (${row.tex.mpx} M px, ${row.tex.ms} ms); heap ${row.heap?.join(' > ')} MB`);
   console.log(`   the page's work in the window (ms, inclusive): ${Object.entries(row.work).slice(0, 14).map(([k, v]) => `${k} ${v}`).join('; ')}`);
   for (const l of longest) console.log(`   ${String(Math.round(l.dt)).padStart(5)} ms frame (${l.stage}${l.since !== null ? ` +${l.since}` : ''}): named ${l.top} ms, the browser's own ${l.other} ms; ${Object.entries(l.work).map(([k, v]) => `${k} ${Math.round(v)}`).join(', ')}${l.tex.n ? `; ${l.tex.n} pictures ${l.tex.mpx} Mpx ${l.tex.ms} ms${l.big.length ? ` [${l.big.join('; ')}]` : ''}` : ''}`);
@@ -307,7 +338,8 @@ for (let wave = 1; wave <= WAVES; wave++) {
 }
 writeFileSync(`${OUT}/summary.json`, JSON.stringify({ size: `${W}x${H}`, dpr: DPR, cpu: CPU, speed: SPEED, root, rows }, null, 1));
 const all = rows.map((r) => r.window);
-console.log(`\n${rows.length} hand-overs at ${W}x${H} x${DPR}, CPU x${CPU}, speed x${SPEED} (${root}): arrival to +${AFTER_MS / 1000} s, frames over 33 ms ${sum(all.map((s) => s.over33))}, over 50 ${sum(all.map((s) => s.over50))}, over 100 ${sum(all.map((s) => s.over100))}, worst ${Math.max(0, ...all.map((s) => s.worst))} ms, jank ${sum(all.map((s) => s.jank))} ms; page errors ${errs.length}`);
+const lf = rows.flatMap((r) => r.loaf);
+console.log(`\n${rows.length} hand-overs at ${W}x${H} x${DPR}, CPU x${CPU}, speed x${SPEED} (${root}): arrival to +${AFTER_MS / 1000} s, the main thread's script a frame over 16.7 ms ${sum(all.map((s) => s.over16))}, over 33 ${sum(all.map((s) => s.over33))}, over 50 ${sum(all.map((s) => s.over50))}, over 100 ${sum(all.map((s) => s.over100))}, worst ${Math.max(0, ...all.map((s) => s.worst))} ms, past budget ${sum(all.map((s) => s.jank))} ms; long animation frames ${lf.length} (worst ${Math.max(0, ...lf.map((x) => x.ms))} ms, total ${sum(lf.map((x) => x.ms))} ms); page errors ${errs.length}`);
 for (const e of errs.slice(0, 5)) console.log(`  ${e}`);
 
 // (the graph: each hand-over's frame times from its arrival, the deploy's opening marked)
@@ -320,11 +352,20 @@ const svgs = rows.map((r) => {
   const t0 = fs.length ? fs[0].t : 0;
   const span = fs.length ? fs[fs.length - 1].t - t0 : 1;
   const X = (t) => 50 + ((t - t0) / span) * 920;
-  const Y = (ms) => 190 - Math.min(ms, 200) * 0.9;
-  const bars = fs.map((f) => `<rect x="${X(f.t - f.dt).toFixed(1)}" y="${Y(f.dt).toFixed(1)}" width="${Math.max(1, X(f.t) - X(f.t - f.dt) - 0.5).toFixed(1)}" height="${(190 - Y(f.dt)).toFixed(1)}" fill="${f.stage === 'march' ? '#6b8fbf' : f.stage === 'stand' ? '#c9a54a' : f.dt > 50 ? '#e0533d' : f.dt > 33.4 ? '#e8a13a' : '#5fae6a'}"/>`).join('');
+  const Y = (ms) => 190 - Math.min(ms, 200) * 0.85;
+  // (each frame's bar the main thread's script in it, as wide as the frame; a long animation frame's style, layout and paint stacked on)
+  const lf = r.loaf;
+  const bars = fs.map((f, i) => {
+    const x0 = X(i ? fs[i - 1].t : f.t - f.dt);
+    const w = Math.max(1, X(f.t) - x0 - 0.5);
+    const extra = lf.filter((l) => f.t >= l.at && f.t <= l.at + l.ms + 5).reduce((a, l) => Math.max(a, l.render), 0);
+    const v = f.tick;
+    const col = f.stage === 'march' ? '#6b8fbf' : f.stage === 'stand' ? '#c9a54a' : v > 50 ? '#e0533d' : v > 16.7 ? '#e8a13a' : '#5fae6a';
+    return `<rect x="${x0.toFixed(1)}" y="${Y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(190 - Y(v)).toFixed(1)}" fill="${col}"/>${extra ? `<rect x="${x0.toFixed(1)}" y="${Y(v + extra).toFixed(1)}" width="${w.toFixed(1)}" height="${(Y(v) - Y(v + extra)).toFixed(1)}" fill="#a77bd6"/>` : ''}`;
+  }).join('');
   const dep = fs.find((f) => f.stage === 'deploy');
   const marks = [16.7, 33.3, 50, 100].map((v) => `<line x1="50" x2="970" y1="${Y(v)}" y2="${Y(v)}" stroke="#555" stroke-dasharray="3 3"/><text x="44" y="${Y(v) + 3}" text-anchor="end">${v}</text>`).join('');
-  return `<svg width="1000" height="215" font-family="sans-serif" font-size="10" fill="#ccc"><text x="50" y="14" font-size="12">hand-over ${r.wave} > ${r.wave + 1} (${r.land}): arrival to +${AFTER_MS / 1000} s, ${r.window.frames} frames, over 33 ms ${r.window.over33}, over 50 ${r.window.over50}, worst ${r.window.worst} ms, jank ${r.window.jank} ms</text>${marks}${bars}${dep ? `<line x1="${X(dep.t)}" x2="${X(dep.t)}" y1="20" y2="190" stroke="#fff"/><text x="${X(dep.t) + 3}" y="28">deploy</text>` : ''}<text x="50" y="205">${(span / 1000).toFixed(1)} s shown · blue the march, gold standing, then the deploy: green under 33 ms, amber over, red over 50</text></svg>`;
+  return `<svg width="1000" height="215" font-family="sans-serif" font-size="10" fill="#ccc"><text x="50" y="14" font-size="12">hand-over ${r.wave} > ${r.wave + 1} (${r.land}): arrival to +${AFTER_MS / 1000} s, ${r.window.frames} frames, script a frame over 16.7 ms ${r.window.over16}, over 50 ${r.window.over50}, worst ${r.window.worst} ms, past budget ${r.window.jank} ms</text>${marks}${bars}${dep ? `<line x1="${X(dep.t)}" x2="${X(dep.t)}" y1="20" y2="190" stroke="#fff"/><text x="${X(dep.t) + 3}" y="28">deploy</text>` : ''}<text x="50" y="205">${(span / 1000).toFixed(1)} s shown · the main thread's script a frame (ms) · blue the march, gold standing, then the deploy: green under 16.7, amber over, red over 50; violet a long frame's style, layout and paint</text></svg>`;
 }).join('');
 await graph.setContent(`<body style="margin:0;background:#16181c;padding:10px">${`<div style="color:#eee;font:13px sans-serif;margin:0 0 6px 50px">${W}x${H} x${DPR}, CPU x${CPU} · ${root}</div>`}${svgs}</body>`);
 await graph.screenshot({ path: `${OUT}/graph.png`, fullPage: true });
