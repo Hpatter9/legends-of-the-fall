@@ -174,7 +174,7 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const advice = armyChallenge(m, a, tier);
     const summary = el('div', 'wrStrength');
     summary.append(el('span', '', 'Party Strength'), el('b', '', powerText(advice.strength)), el('strong', 'wrAssessment', open ? advice.label : 'Sealed'));
-    summary.title = `Estimated target strength ${powerText(advice.target)}. Formation, bonds, spells and castle bonuses can change the outcome.`;
+    summary.title = `Estimated target strength ${powerText(advice.target)}. Formation, spells and castle bonuses can change the outcome.`;
     // (WAR-TABLE: the page's own title names the army; the strength leads the Overview)
     info.append(summary, el('p', 'asHint wtEst', 'Challenge estimate · review your party before marching'));
     const bosses = bossesOf(a);

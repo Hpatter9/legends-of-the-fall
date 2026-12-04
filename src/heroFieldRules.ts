@@ -240,11 +240,7 @@ export function fieldOrder(all: readonly string[], owned: ReadonlySet<string>, p
   return [...mine, ...all.filter((k) => !owned.has(k))];
 }
 
-/** A hero's idle frame at a time (ms), each hero a little out of step with the others; frame 0 with motion reduced. */
-export function idleFrame(ms: number, count: number, i: number, reduced: boolean, msPerFrame = 140): number {
-  if (reduced || count <= 1) return 0;
-  return Math.floor(ms / msPerFrame + i * 2.7) % count;
-}
+// (a hero's idle frame and its breath: CALM-IDLES' `render/calmIdleRules.ts`, one tempo for the cast wherever the idle plays)
 
 /** An owned hero's plate's width on the screen (px) at the zoom `s`: its slot less a small gap, so plates never touch, in steps of 4 px
  *  (each width is a picture made once). */

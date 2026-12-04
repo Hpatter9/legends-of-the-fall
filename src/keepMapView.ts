@@ -51,6 +51,7 @@ import benchUrl from './art/castle/bench.png';
 import stallUrl from './art/castle/stall2.png';
 import stall3Url from './art/castle/stall3.png';
 import lampUrl from './art/castle/lamp.png';
+import { idleFrameAt } from './render/calmIdleRules';
 
 const ART = {
   treasury: treasuryUrl, armoury: armouryUrl, barracks: barracksUrl, mageTower: mageTowerUrl, stable: stableUrl, library: libraryUrl, chapel: chapelUrl,
@@ -1728,7 +1729,8 @@ export class KeepMapView {
     const walking = w.mood === 'walk' && !this.reduced;
     const name = walking ? 'walk' : 'idle';
     const n = small.counts[name] ?? 1;
-    const i = this.reduced ? 0 : Math.floor((w.clock + w.phase * 977) / (walking ? 110 : 160)) % n;
+    // (CALM-IDLES: standing, a hero keeps the cast's one idle tempo, a restless idle its steady frames; `cut` is the look, sheet@step)
+    const i = walking ? Math.floor((w.clock + w.phase * 977) / 110) % n : idleFrameAt(w.cut.split('@')[0], n, w.clock, w.kind, this.reduced);
     const row = ROWS.indexOf(name);
     const fx = Math.round(w.x);
     const fy = Math.round(w.y);
