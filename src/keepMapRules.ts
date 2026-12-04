@@ -286,7 +286,7 @@ export const homeCam = (vw: number, vh: number): Cam => clampCam({ x: C[0], y: C
  *  world px is too big for the browser to keep on the graphics card, and was sent to it again every frame; tiles are kept there, and only
  *  those on the screen are drawn, so close in a frame uses little more of the ground than it shows. */
 export const GROUND_TILE = 512;
-/** ...and a piece's (`cutTiles` in the view), smaller, so more of a long wall's clear corners are left out. */
+/** ...and a piece's (`cutTiles` in the view), smaller, so less of a long wall off the screen is drawn. */
 export const PIECE_TILE = 256;
 export function groundTiles(w: number, h: number, size = GROUND_TILE, pad = 2): [number, number, number, number][] {
   const out: [number, number, number, number][] = [];

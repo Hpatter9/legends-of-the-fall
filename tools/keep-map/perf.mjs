@@ -2,8 +2,9 @@
 // throttled four times): a fully built castle at 393x852, by day and at dusk, panned back and forth with a finger for four seconds. Each
 // build is measured in turns, ROUNDS times, so a busy moment of the machine falls on both. Prints the time a frame's drawing takes (mean
 // and p95) for each, and the memory (the pieces' pictures held decoded, at each size; the ground's tiles; the JS heap). With --zoom the
-// pan is at that zoom over the keep (1.1 is the closest), not the home zoom.
-//   node tools/keep-map/perf.mjs --a <before out/web> --b out/web [--rounds 3] [--zoom 1.1]
+// pan is at that zoom over the keep (1.1 is the closest), not the home zoom; with --warm the same pan is made once first, unmeasured (the
+// pieces' full sizes cut close in), so it measures the steady cost.
+//   node tools/keep-map/perf.mjs --a <before out/web> --b out/web [--rounds 3] [--zoom 1.1] [--warm]
 import { createServer } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -13,6 +14,7 @@ const arg = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.inde
 const roots = { before: arg('--a', null), after: arg('--b', 'out/web') };
 const ROUNDS = Number(arg('--rounds', '3'));
 const ZOOM = arg('--zoom', null);
+const WARM = process.argv.includes('--warm');
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', json: 'application/json', woff2: 'font/woff2', opus: 'audio/ogg' };
 const serve = (root, port) => createServer((q, r) => {
   const file = `${root}/${decodeURIComponent(q.url.split('?')[0].slice(1)) || 'index.html'}`;
@@ -60,13 +62,27 @@ try {
         let pics = 0;
         for (const im of m.pics.values()) if (im && im !== true) pics += (im.naturalWidth ?? im.width) * (im.naturalHeight ?? im.height) * 4;
         // (CASTLE-DETAIL 2: the pieces held in tiles at each size; the ground's tiles are in textureBytes)
-        const sizes = (m.art ?? []).map((l) => { let n = 0; for (const [k, ts] of l) if (k !== 'ground') for (const t of ts) n += t.im.width * t.im.height * 4; return n; });
-        return { pics: pics + sizes.reduce((x, y) => x + y, 0), sizes, base: m.textureBytes, heap };
+        const held = (want) => (m.art ?? []).map((l) => { let n = 0; for (const [k, ts] of l) if ((k === 'ground') === want) for (const t of ts) if (t.im) n += t.im.width * t.im.height * 4; return n; });
+        const sizes = held(false);
+        return { pics: pics + sizes.reduce((x, y) => x + y, 0), sizes, base: m.art ? held(true).reduce((x, y) => x + y, 0) : m.textureBytes, heap };
       }, heap));
       for (const time of ['day', 'dusk']) {
         await page.evaluate(({ night, zoom }) => { const m = window.__game.home.castle.map; m.nightNow = () => night; if (zoom) m.cam = { x: 512, y: 780, s: zoom }; m.draw(); }, { night: time === 'dusk', zoom: ZOOM && Number(ZOOM) });
         await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return m.rendered && [...m.pics.values()].every(Boolean); }, null, { timeout: 90000 });
         await page.waitForTimeout(1500);
+        // (CASTLE-DETAIL 2: --warm pans the same way once, unmeasured, and waits for the pieces' full sizes to be cut: the steady cost)
+        if (WARM) {
+          const b0 = await page.locator('.kmCanvas').boundingBox();
+          await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2);
+          await page.mouse.down();
+          for (let i = 0; i <= 80; i++) {
+            const t = (i / 80) * Math.PI * 2;
+            await page.mouse.move(b0.x + b0.width / 2 + Math.sin(t) * 140, b0.y + b0.height / 2 + Math.sin(t * 2) * 160);
+            await page.waitForTimeout(10);
+          }
+          await page.mouse.up();
+          await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return !m.want?.size && !m.cutting; }, null, { timeout: 30000 });
+        }
         await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
         await page.evaluate(() => {
           const m = window.__game.home.castle.map;
