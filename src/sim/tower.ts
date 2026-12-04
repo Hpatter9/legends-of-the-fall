@@ -17,7 +17,7 @@ import { armyById, armyIndex, armyUnlocked, ARMIES } from './armies';
 import { BOSS_BANDS, FIELD_BANDS, FOE_BANDS } from './foes';
 import { grantEquipment, itemName, rollEquipment } from './equipment';
 import { gearText, type Gear } from './gear';
-import { findGear, findPrice, foundLine, keepsFind, SOURCE, stow } from './runGear';
+import { findGear, findPrice, foundLine, keepsFind, lastRuneLet, SOURCE, stow } from './runGear';
 import { FALLEN, healParty } from './health';
 import { drawEvent, TOWER_EVENT_KINDS } from './events';
 import type { Meta } from './meta';
@@ -979,7 +979,12 @@ export function finishTower(run: Run, b: Battle, won: boolean, stars = 0): void 
     // (FEWER-RUNES: a mimic is a gamble the party chose, as a cursed path is: its great chest's rune is always kept)
     prizes.push(findGear(run, rng, gearId(run), floor, 1, SOURCE.chest));
   }
+  // (NO-LAST-RUNES: the last map's boss ends a calamity: its runes are drawn as ever and let go, for none could be worn after it; a boss's
+  // trophy still comes, and a cursed path's promised prize is still paid)
+  const last = kind === 'boss' && !!t.maps && t.act >= t.maps;
+  const promised = run.buff?.gear;
   for (const g of prizes) {
+    if (g !== promised && lastRuneLet(run, g, g.id === bossDrop ? SOURCE.boss : undefined, last)) continue;
     stow(run, g, g.id === bossDrop ? SOURCE.boss : undefined);
     run.found.push(foundLine(g));
     recap?.gear.push(g.name);

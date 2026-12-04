@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.710.0',
+    date: '2026-12-04',
+    title: 'No runes in the last fight',
+    notes: ['A run\'s last fight no longer drops runes, since there is nowhere left to set them; the boss\'s trophy still comes home.'],
+  },
+  {
     version: '0.709.0',
     date: '2026-12-04',
     title: 'Tap a hero to see it',

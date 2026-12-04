@@ -40,7 +40,7 @@ import { migrateRunWorn } from './gearMigrate';
 import { newRunes, readRunes, waveGivesRune, type RuneState } from './runes';
 import { settleWounds } from './wounds';
 import type { RemedyId } from './remedies';
-import { findGear, foundLine, SOURCE, stow, waveRune, type FoundHome } from './runGear';
+import { findGear, foundLine, lastRuneLet, SOURCE, stow, waveRune, type FoundHome } from './runGear';
 import { convertRelics, fightRelics, RELIC_BOOK, RELIC_NOTE, RELIC_RENAMES, relicEffects, type RelicCtx, type RelicMarks } from './relics';
 import { noteGold, type RunRecap } from './runRecap';
 import type { TowerState } from './tower';
@@ -649,11 +649,17 @@ export function finish(run: Run, won: boolean, stars = 0): void {
     // (SEVEN-SLOT GEAR batch 4: a rune run's won wave gives a rune of its own, from its side stream; FEWER-RUNES: the first, every fourth
     // wave and the last only, `waveGivesRune`)
     if (run.runes && waveGivesRune(run.stage, army?.waves.length ?? 0)) prizes.push(waveRune(run));
+    // (NO-LAST-RUNES: the run's last wave, an army's last boss, the daily's tenth, the trial's seventh, a quest's or a muster's last: its
+    // runes are drawn as ever and let go, for none could be worn after it; a cursed path's prize, already promised, is still paid)
+    const last = !!army && run.stage >= army.waves.length;
     if (boss) prizes.push(findGear(run, new Rng(mixSeed(run.seed, 0x6ea2, run.stage)), (run.nextGear = (run.nextGear ?? 1) + 1) - 1, run.stage + (army ? GEAR_STAGES * Math.max(0, armyIndex(army.id)) : 0), 1, SOURCE.boss));
     // (FIRST-HOUR 3: the heroes risen at half are no longer listed among the finds; the wave card reads `run.risen` for a row of its own,
     // `risenLine` in `wounds.ts`)
+    const promised = run.buff?.gear;
     prizes.forEach((g, i) => {
-      stow(run, g, boss && i === prizes.length - 1 ? SOURCE.boss : SOURCE.curse);
+      const source = boss && i === prizes.length - 1 ? SOURCE.boss : SOURCE.curse;
+      if (g !== promised && lastRuneLet(run, g, source, last)) return;
+      stow(run, g, source);
       run.found!.push(foundLine(g));
     });
     if (run.buff?.gold) run.found.push(`${run.buff.gold} gold from the cursed path`);
