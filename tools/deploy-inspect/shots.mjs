@@ -35,7 +35,7 @@ let bad = 0;
 let errors = 0;
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) bad++; };
 const wait = (page, ms) => page.waitForTimeout(ms);
-const shot = (page, name, w) => page.screenshot({ path: `${OUT}/${name}-${w}.png` });
+const shot = (page, name, w) => page.screenshot({ path: `${OUT}/${name}-${w}.jpg`, type: 'jpeg', quality: 85 });
 
 async function open(w, h, video) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: video ? 1 : 2, hasTouch: true, ...(video ? { recordVideo: { dir: `${OUT}/raw`, size: { width: w, height: h } } } : {}) });
