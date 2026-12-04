@@ -424,7 +424,8 @@ export function blindFor(b: Battle, to: Unit, ms = AIL.BLIND_MS, by?: Unit, ever
 /** A blow or skill landing now from a blinded fighter: true when it is one that misses (it counts it either way). */
 export function blindMiss(b: Battle, by: Unit): boolean {
   if (!on() || !by.ail) return false;
-  const a = find(by, 'blind');
+  // (read straight from the list: `ailmentsOf` folds an old single `dot` in as it reads, which would move fights with no blind in them)
+  const a = by.ail.find((x) => x.kind === 'blind');
   if (!a || a.until <= b.t) return false;
   a.n = (a.n ?? 0) + 1;
   return a.n % (a.every ?? AIL.BLIND_EVERY) === 0;
