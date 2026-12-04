@@ -113,10 +113,20 @@ Before is main 0.708 (`c351fa49d`), after is this branch.
 The last row is mostly the deploy's steady frames: about 25 to 30 ms of script a frame at this slowdown, before and after. Each is
 the drawing and the deploy's own life, the same every frame, which this change does not touch. The stutter was the spikes on top of it.
 
-LANDS-TABLE
+| Two more lands, 2 hand-overs each | Dungeon (undead), before | after | Snow (ogres), before | after |
+| --- | --- | --- | --- | --- |
+| The arrival frame | 286 to 289 ms | 33 to 59 ms | 229 to 496 ms | 25 to 45 ms |
+| The deploy's first frame | 341 to 555 ms | 342 to 404 ms | 399 to 422 ms | 275 to 489 ms |
+| The worst frame after the deploy's first | 38 to 114 ms | 42 to 65 ms | 65 to 377 ms | 37 to 45 ms |
+| Frames over 100 ms | 8 | 2 | 6 | 2 |
+| Pictures handed to the graphics card | 44 (826 ms) | 5 (27 ms) | 40 (817 ms) | 3 (76 ms) |
+| Script past a 60 Hz frame's budget | 2,731 ms | 1,597 ms | 3,224 ms | 1,849 ms |
 
-The graphs are in `docs/samples/march-stutter/` (`graph-before.png`, `graph-after.png`, and the other lands'). The clips, at 393x852
-with the CPU slowed 4x, are `handover-before.webm` and `handover-after.webm`.
+The graphs are in `docs/samples/march-stutter/`: `graph-before.png` and `graph-after.png` for the swamp, and
+`graph-{before,after}-{undead,ogres}.png` for the other two lands. In them blue is the march, gold the party standing, and then the
+deploy; each bar is a frame's script. The clips are `handover-before.webm` and `handover-after.webm`: one hand-over on the swamp at
+393x852, pixel ratio 3, the CPU slowed 4x. Their own frame rate is this machine's software graphics card's, a few frames a second,
+so they show the hand-over's course (the march, the stand, the deploy's ease), not the phone's smoothness; the graphs are the measure.
 
 ## Still left: the deploy's first frame
 
