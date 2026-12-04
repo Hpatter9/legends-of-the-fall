@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.706.0',
+    date: '2026-12-04',
+    title: 'Painted foe faces',
+    notes: ['Foes now show painted faces on their card, the nemesis board, taunts, duels, the daily boss and the bestiary, in place of cropped sprites.'],
+  },
+  {
     version: '0.705.0',
     date: '2026-12-04',
     title: 'A clearer tutorial',

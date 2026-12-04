@@ -34,6 +34,7 @@ import { endLine, holdName } from './sim/warEndLines';
 import { WAR_END_SCENE } from './sim/warEndScene';
 import { endScene, playScene } from './render/sound';
 import { iconEl, iconText } from './sweepIcons';
+import { foeFace } from './foeFace';
 export { NEWS_ICON, TROPHY_ICON } from './councilArt';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -68,7 +69,8 @@ export const mightPips = (might: number): string => '●'.repeat(Math.max(0, Mat
 export function face(n: Pick<Nemesis, 'base' | 'rank' | 'scars'>, size: number): HTMLElement {
   const box = el('span', `nmFace ${n.rank}`);
   const sheet = UNITS[n.base]?.sheet;
-  if (sheet) box.append(portrait(sheet, size));
+  // (FOE-HIRES: its painted face where its kind has one)
+  if (sheet) box.append(foeFace(n.base, size, portrait(sheet, size)));
   if (n.scars > 0) box.append(icon(SCAR_FRAME[Math.min(3, n.scars) - 1], 'nmScars'));
   box.setAttribute('aria-hidden', 'true');
   return box;

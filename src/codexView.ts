@@ -32,6 +32,7 @@ import { COMBOS, COMBO_NAME } from './sim/combos';
 import { slotBrief } from './fightHudRules';
 import { legendShown } from './sim/hiddenModes';
 import { iconEl } from './sweepIcons';
+import { foeFace } from './foeFace';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -369,7 +370,16 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
         const def = UNITS[e.defs[0]];
         const c = card(def.sheet, 1, e.name, met ? `Felled ${killsOf(m, e)}` : 'not met', met);
         const painting = met ? heraldPortrait(e.defs[0], 'cxPort cxHerald', true) : null;
+        const port = c.querySelector<HTMLCanvasElement>('canvas.cxPort');
         if (painting) c.querySelector('.cxPort')?.replaceWith(painting);
+        else if (met && port) {
+          // (FOE-HIRES: a foe with a painting shows its painted face, its sheet's crop until it loads)
+          const face = foeFace(e.defs[0], 52, port);
+          if (face !== port) {
+            face.classList.add('cxPort');
+            port.replaceWith(face);
+          }
+        }
         c.classList.add(e.class);
         c.addEventListener('click', () => openFoe(root, m, e));
         grid.append(c);
