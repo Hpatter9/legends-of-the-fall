@@ -774,6 +774,13 @@ export class EidolonCall {
         cc: this.cc, host: this.board, layer: L, env: this.env, glow: look.glow, b, fx: this.opts.fx, page: (u, v) => this.pageOf(u, v), k: this.boardK(),
         figure: figureUrl(e.id), reduced: this.reduced, saver: saverOn(), shake: settings().shake, pace: this.p.epicPace,
         toss: this.opts.toss,
+        // (EIDOLON-EPIC 3: a small push-in of the camera on a point of the show, `k` times closer, and back (k 1))
+        push: (at, k, ms) => {
+          const pl = this.p;
+          if (!pl?.strikeFrame || this.reduced) return;
+          const f = pl.strikeFrame;
+          this.applyFrame(k === 1 ? f : this.snapOnto(f, { x: at.x * f.zoom + f.tx, y: at.y * f.zoom + f.ty }, k), ms);
+        },
       });
     }
     // (the owner's addition: the sprite that comes onto the board and performs the attack, when a pack has one)
