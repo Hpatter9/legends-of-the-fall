@@ -29,6 +29,7 @@ import { HAZARD_LOOKS } from './hazardLooks';
 import { flicker, sway } from './ambient';
 import { CLIFF_DROP, CLIFF_FADE_FROM, cliffTiles } from './vistaRules';
 import { VISTA_PAINTED } from '../vistaArtData';
+import { RETIRE_SLICE_MS, retireNow } from './handOverRules';
 import { faceOf, FACE_NAMES, FLOORS, floorRoles, fringesOf, pathOf, ROLES, seamsOf, slotOf, type Fringe, type Role } from './floorRules';
 import { floorArt, gradedGround, loadFloorArt, type FloorArt } from './floorArt';
 import { turnTile } from '../sim/turn';
@@ -408,15 +409,76 @@ export class BoardView {
   retire(look: Look): void {
     const o = this.old;
     if (!o) return;
+    // (one at a time: a section still being made into its picture is finished first)
+    this.settleRetire();
     const scene = { board: o.section, look, rot: o.rot, ou: o.ou, ov: o.ov };
-    for (const t of o.tiles) t.destroy({ children: true });
-    for (const x of o.tex) x.release();
-    this.old = null;
-    this.bake(scene);
-    this.place(scene);
+    // (MARCH-STUTTER: the section's picture is made a few tiles a frame from here (`pump`), and taken in its place on a still frame; its
+    // live tiles stay on show until then. It was all made in the frame the party arrived on its tiles: a third of a second of a slowed
+    // phone's frame, the stutter the owner saw "after they get to their spot")
+    if (this.baked.has(o.section) || !this.renderer) {
+      for (const t of o.tiles) t.destroy({ children: true });
+      for (const x of o.tex) x.release();
+      this.old = null;
+      this.place(scene);
+      return;
+    }
+    this.retiring = { scene, steps: this.sectionSteps({ ...o.section, landmark: undefined, landmarkAt: undefined }, look, { rot: o.rot, ou: 0, ov: 0, w: o.section.w, d: o.section.d }, undefined, true), made: null };
+  }
+
+  /** MARCH-STUTTER: the old section being made into its picture (`retire`), its tiles made a few a frame (`steps`) until all are (`made`). */
+  private retiring: { scene: Scene; steps: Generator<void, Built, void>; made: Built | null } | null = null;
+
+  /** Make the old section's picture a slice further: tiles for `RETIRE_SLICE_MS` of work, and, once all are made and the screen is still,
+   *  the picture itself, taken in the place of the live tiles. */
+  private stepRetire(still: boolean): void {
+    const r = this.retiring;
+    if (!r) return;
+    if (!r.made) {
+      const t0 = performance.now();
+      for (;;) {
+        const x = r.steps.next();
+        if (x.done) {
+          r.made = x.value;
+          break;
+        }
+        if (performance.now() - t0 >= RETIRE_SLICE_MS) break;
+      }
+    }
+    if (r.made && retireNow(still)) this.endRetire();
+  }
+
+  /** The old section's picture finished now, whatever is left of its making (before anything takes the old section down). */
+  private settleRetire(): void {
+    const r = this.retiring;
+    if (!r) return;
+    while (!r.made) {
+      const x = r.steps.next();
+      if (x.done) r.made = x.value;
+    }
+    this.endRetire();
+  }
+
+  /** The made section drawn into one picture, and put in the place of the old section's live tiles, in the same frame. */
+  private endRetire(): void {
+    const r = this.retiring;
+    if (!r || !r.made) return;
+    this.retiring = null;
+    try {
+      this.bakeBuilt(r.scene, r.made);
+    } finally {
+      const o = this.old;
+      if (o) {
+        for (const t of o.tiles) if (!t.destroyed) t.destroy({ children: true });
+        for (const x of o.tex) x.release();
+        this.old = null;
+      }
+    }
+    this.place(r.scene);
   }
 
   private dropOld(): void {
+    // (MARCH-STUTTER: a section still being made into its picture is finished first, so the road behind keeps it)
+    this.settleRetire();
     // (BATTLE-VISTA: the section walked off keeps its cliff until it goes)
     if (this.oldCliff && !this.oldCliff.destroyed) this.oldCliff.destroy({ children: true });
     this.oldCliff = null;
@@ -497,6 +559,8 @@ export class BoardView {
       }
     this.toBake = [];
     for (const s of scenes) {
+      // (MARCH-STUTTER: the section being made into its picture now is placed when it is done)
+      if (this.retiring?.scene.board === s.board) continue;
       if (this.baked.has(s.board)) this.place(s);
       else if (s.board.w < 12 || (this.viewBox && this.inView(s, this.viewBox))) this.toBake.push(s);
     }
@@ -505,8 +569,9 @@ export class BoardView {
   get sceneryReady(): boolean { return this.toBake.length === 0; }
 
   /** Bake one waiting section (called each frame, so a long map comes up a section a frame). */
-  pump(): void {
+  pump(still = true): void {
     this.pumpWarm();
+    this.stepRetire(still);
     const s = this.toBake[0];
     if (!s || !art) return;
     // (a section is baked once, so it waits a moment for its land's floor sheet: `floorArt.ts`)
@@ -555,7 +620,16 @@ export class BoardView {
 
   private bake(s: Scene): void {
     if (this.baked.has(s.board) || !this.renderer) return;
-    const built = this.section({ ...s.board, landmark: undefined, landmarkAt: undefined }, s.look, { rot: s.rot, ou: 0, ov: 0, w: s.board.w, d: s.board.d });
+    this.bakeBuilt(s, this.section({ ...s.board, landmark: undefined, landmarkAt: undefined }, s.look, { rot: s.rot, ou: 0, ov: 0, w: s.board.w, d: s.board.d }));
+  }
+
+  /** A section's tiles, made, drawn into one picture (and let go). */
+  private bakeBuilt(s: Scene, built: Built): void {
+    if (this.baked.has(s.board) || !this.renderer) {
+      for (const t of built.tiles) t.destroy({ children: true });
+      for (const x of built.tex) x.release();
+      return;
+    }
     const c = new Container();
     c.sortableChildren = true;
     c.addChild(...built.tiles);
@@ -604,6 +678,7 @@ export class BoardView {
   /** WAVE-DELAY: everything kept from earlier boards is let go (the painted columns, what was painted ahead, the baked scenery's
    *  queue), so the next build paints from nothing. For the page's cure when its drawing keeps faulting (`loopRules.ts`). */
   forget(): void {
+    this.settleRetire();
     this.dropWarm();
     this.toBake.length = 0;
     this.columns.clear();
@@ -656,6 +731,16 @@ export class BoardView {
   }
 
   private section(b: Board, look: Look, f: Frame, only?: { from: number; to: number; out: ColumnLease<Texture>[] }): Built {
+    const steps = this.sectionSteps(b, look, f, only);
+    for (;;) {
+      const r = steps.next();
+      if (r.done) return r.value;
+    }
+  }
+
+  /** A section's making, in steps (MARCH-STUTTER): with `slice` it pauses before each tile, so the old section's picture can be made a few
+   *  tiles a frame through the hand-over (`retire`) rather than all in the frame the party arrives; `section` runs it through at once. */
+  private *sectionSteps(b: Board, look: Look, f: Frame, only?: { from: number; to: number; out: ColumnLease<Texture>[] }, slice = false): Generator<void, Built, void> {
     const tiles: Container[] = [];
     const marks: Graphics[] = [];
     const rings: Graphics[] = [];
@@ -678,6 +763,7 @@ export class BoardView {
     redo.push(() => (floor = this.floorOf(b, f)));
     for (let v = 0; v < b.d; v++)
       for (let u = 0; u < b.w; u++) {
+        if (slice) yield;
         // (painting ahead: only the tiles asked for, and of those only the column)
         if (only && (v * b.w + u < only.from || v * b.w + u >= only.to)) continue;
         const raw = tileAt(b, u, v)!;

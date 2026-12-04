@@ -18,7 +18,7 @@ test('the slow moment for a fall is a boss\'s alone, and none with the screen ke
   assert.ok(FALL_SLOW_MS > 0 && FALL_SLOW_MS <= 1000);
 });
 
-test('the kept sheets go to the graphics card one a frame, in order, and are held there while a fight is on', () => {
+test('the kept sheets go to the graphics card one a frame, in order, and are held there while the board is up', () => {
   const on = new Set<string>(['b']);
   const kept = ['a', 'b', 'c', 'd'];
   const order: string[] = [];
@@ -31,11 +31,14 @@ test('the kept sheets go to the graphics card one a frame, in order, and are hel
   assert.deepEqual(order, ['a', 'c', 'd']);
   assert.equal(nextToWarm(kept, (x) => on.has(x)), null);
   assert.equal(nextToWarm([], () => false), null);
+  // (MARCH-STUTTER: held through a fight and a hand-over alike, let go only when the board is left)
   assert.equal(mayRelease(true), false);
   assert.equal(mayRelease(false), true);
-  // (handed over in a deploy, never in the middle of a fight)
+  // (handed over outside a fight on a still frame, never in the middle of a fight)
   assert.equal(mayWarm(true), false);
-  assert.equal(mayWarm(false), true);
+  assert.equal(mayWarm(true, true), false);
+  assert.equal(mayWarm(false, true), true);
+  assert.equal(mayWarm(false, false), false);
 });
 
 test('an ultimate\'s short version (Auto\'s, or a second one\'s) never slows or stops the fight; the full moment keeps its beat', () => {
