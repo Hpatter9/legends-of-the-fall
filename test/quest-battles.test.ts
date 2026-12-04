@@ -13,7 +13,8 @@ import { settleRun } from '../src/sim/modes';
 import { armyRun, finish, loadRun, loadSlot, recycle, saveRun, saveSlot, SLOT_KEYS, startStage, waveArmyOf, wavesOf } from '../src/sim/run';
 import { castOf, castWords, mayFight, notReady, notReadyWords, QB_WAVES, QUEST_BATTLES, questArmy, questBattleById, questSeed } from '../src/sim/questBattles';
 import { battleOfQuest, canFightBattle, markTold, questForBattle, startQuestBattle, storyDue, triesOf } from '../src/sim/questRun';
-import { canOffer, heroesOwnedFor, readQuests, readyQuests, refreshOffers, takeQuest } from '../src/sim/quests';
+import { canOffer, heroesOwnedFor, readQuests, readyQuests, refreshOffers } from '../src/sim/quests';
+import { takeRead } from './questHelp';
 import { QUESTS, questById } from '../src/sim/questData';
 
 const DAY = 20261030;
@@ -35,7 +36,7 @@ const memory = () => {
 const takeBattle = (m: Meta, questId: string) => {
   m.quests ??= { active: [], offers: [], done: [] };
   m.quests.offers.push({ id: questId, giver: questById(questId)!.giver, day: DAY });
-  assert.ok(takeQuest(m, questId, DAY), questId);
+  assert.ok(takeRead(m, questId, DAY), questId);
 };
 
 /* ------------------------------------------------------------------ the data */
