@@ -906,14 +906,16 @@ def crenels(x, y, z, w, d, m, step=1.2):
     for i in range(n):
         if i % 2 == 0:
             px = x - w / 2 + (i + 0.5) * w / n
-            box(px, y - d / 2 + 0.3, z, w / n, 0.6, 0.8, m)
-            box(px, y + d / 2 - 0.3, z, w / n, 0.6, 0.8, m)
+            # (set back a little from the parapet's edge: a merlon's face in the plane of the coping's rendered black)
+            box(px, y - d / 2 + 0.33, z, w / n, 0.6, 0.8, m)
+            box(px, y + d / 2 - 0.33, z, w / n, 0.6, 0.8, m)
     n = max(2, int(d / step))
     for i in range(n):
-        if i % 2 == 0:
+        # (CASTLE-DETAIL 3: the corners are the front and back rows' own: two merlons in one place rendered black where their tops met)
+        if i % 2 == 0 and 0 < i < n - 1:
             py = y - d / 2 + (i + 0.5) * d / n
-            box(x - w / 2 + 0.3, py, z, 0.6, d / n, 0.8, m)
-            box(x + w / 2 - 0.3, py, z, 0.6, d / n, 0.8, m)
+            box(x - w / 2 + 0.33, py, z, 0.6, d / n, 0.8, m)
+            box(x + w / 2 - 0.33, py, z, 0.6, d / n, 0.8, m)
 
 def ring_crenels(x, y, z, r, m):
     """CASTLE-DETAIL 3: merlons round a round tower's top, on its stone (square ones hung past it in the air, their shaded undersides black)."""
