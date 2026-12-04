@@ -84,7 +84,27 @@ function textOf(m: Meta, at: number, date: number): PaperText | undefined {
   });
 }
 
-/** One paper as it hangs on the board: its kind's look, its title, who gives it, a little of how far it is, the unread marker and the stamp. */
+/** The ink line a paper taken up carries: how far it is, and a bar of it. */
+function inkLine(t: PaperText): HTMLElement {
+  const line = el('span', 'qbInk');
+  const m = /^(\d+) of (\d+)$/.exec(t.progress);
+  line.append(el('b', '', m ? `${m[1]}/${m[2]}` : t.progress));
+  if (m) {
+    const bar = el('i', 'qbInkBar');
+    const fill = el('i');
+    fill.style.width = `${Math.round((Number(m[1]) / Math.max(1, Number(m[2]))) * 100)}%`;
+    bar.append(fill);
+    line.append(bar);
+  }
+  return line;
+}
+
+/**
+ * One paper as it hangs on the board: its kind's look, its title and who gives it, and its state plainly (the owner's ask, "a way to tell if
+ * you've looked at it"): **unread**, folded at a corner and closed with an unbroken wax seal, a little dim, with a soft glow and a "New" tag
+ * and no progress; **taken up** (read), flat and at full colour, its seal broken, a small flag on its pin and its progress written in ink;
+ * **complete**, the same with the stamp.
+ */
 function paperOnBoard(t: PaperText, box: PaperBox, landing: boolean): HTMLButtonElement {
   const p = el('button', `qbPaper k-${t.kind} s-${t.state}`);
   p.type = 'button';
@@ -92,16 +112,20 @@ function paperOnBoard(t: PaperText, box: PaperBox, landing: boolean): HTMLButton
   const face = el('span', 'qbFace');
   if (t.kind === 'wanted' && !/^wanted/i.test(t.title)) face.append(el('span', 'qbWanted', 'Wanted'));
   face.append(el('b', 'qbTitle', t.title), el('small', 'qbGiver', t.giver));
-  if (t.state === 'going') face.append(el('small', 'qbMini', t.progress));
-  if (t.kind === 'letter') face.append(el('i', 'qbSeal'));
+  if (t.state === 'going') face.append(inkLine(t));
   p.append(face, pin(box));
   if (t.state === 'unread') {
-    p.append(el('i', 'qbNew'));
-    p.setAttribute('aria-label', `${t.title}, from ${t.giver}: not yet read. Read it`);
-  } else if (t.state === 'complete') {
+    p.append(el('i', 'qbFold'), el('i', 'qbWax'), el('i', 'qbNewTag', 'New'));
+    p.setAttribute('aria-label', `${t.title}, from ${t.giver}: sealed, not yet read. Open it to take it up`);
+  } else {
+    // (taken up: the seal broken, and a small flag on its pin)
+    p.append(el('i', 'qbWax broken'));
+    p.querySelector('.qbPin')?.append(el('i', 'qbFlag'));
+  }
+  if (t.state === 'complete') {
     p.append(el('i', `qbStamp${landing ? ' landing' : ''}`, 'Complete'));
     p.setAttribute('aria-label', `${t.title}: complete. Open it to claim the reward`);
-  } else p.setAttribute('aria-label', `${t.title}, from ${t.giver}: ${t.progress}. Read it`);
+  } else p.setAttribute('aria-label', `${t.title}, from ${t.giver}: taken up, ${t.progress}. Read it`);
   return p;
 }
 
@@ -247,8 +271,14 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
   const open = (at: number) => {
     const qa = questAt(m, at);
     if (!qa) return;
-    if (qa.a.unread && readPaper(m, qa.q.id, date)) hooks.changed();
+    // (the first opening is the taking up: the paper unfolds, its seal cracks, and it says it counts from now)
+    const takingUp = !!qa.a.unread && readPaper(m, qa.q.id, date);
+    if (takingUp) {
+      hooks.changed();
+      menuSub();
+    }
     play('ledger');
+    if (takingUp) setTimeout(() => play('frostCrack'), reduced() ? 0 : 260);
     reading = at;
     const t = textOf(m, at, date)!;
     reader.replaceChildren();
@@ -258,6 +288,11 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     sheet.style.height = `${size.h}px`;
     sheet.setAttribute('aria-label', `${t.title}, from ${t.giver}`);
     const words = el('div', 'qbWords');
+    if (takingUp) {
+      const taken = iconEl('p', 'qbTaken', '✓ Quest taken up: it counts from now');
+      taken.setAttribute('role', 'status');
+      words.append(taken);
+    }
     if (t.kind === 'wanted' && !/^wanted/i.test(t.title)) words.append(el('p', 'qbWanted', 'Wanted'));
     words.append(el('h3', 'qbTitle', t.title), el('p', 'qbFrom', `From ${t.giver.replace(/^A /, 'a ')}`));
     for (const w of t.words) words.append(el('p', 'qbSaid', `“${w}”`));
@@ -286,14 +321,16 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
       words.append(tb);
     }
     sheet.append(words);
-    if (t.kind === 'letter') sheet.append(el('i', 'qbSeal'));
+    // (its seal: cracking open as it is taken up, else broken)
+    sheet.append(el('i', `qbWax ${takingUp ? 'cracking' : 'broken'}`));
+    if (takingUp) sheet.classList.add('takingUp');
     if (t.state === 'complete') sheet.append(el('i', 'qbStamp', 'Complete'));
     reader.append(sheet);
     reader.hidden = false;
     board.classList.add('under');
     // (the paper comes off its place and up to the eye: it grows from where it hung)
     const from = hung.get(at);
-    if (from && !reduced()) {
+    if (from && !reduced() && !takingUp) {
       const a = from.getBoundingClientRect();
       const b = sheet.getBoundingClientRect();
       if (b.width) {

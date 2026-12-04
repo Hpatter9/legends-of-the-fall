@@ -1,6 +1,7 @@
 // QUEST-BOARD (docs/notes/quest-board.md): the board at the three upright phones, from a mid-game save from before the board (three quests
-// under way, one done; offers waiting): the board as it opens (unread papers pinned up, a stamped one), a paper being read, the stamped one
-// read, and the empty place after its claim tore it down. With --clip, a clip at 393 of reading, claiming and the tear instead.
+// under way, one done; offers waiting): the board as it opens (sealed papers, unread, pinned up beside open ones taken up, and a stamped
+// one), the moment a sealed paper is taken up (unfolding, its seal cracking), that paper read, the stamped one read, and the empty place after
+// its claim tore it down. With --clip, a clip at 393 of reading, claiming and the tear instead.
 // Run after `npm run web`:  node tools/quest-board/shots.mjs [--clip] [--reduced]
 import { mkdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -39,7 +40,10 @@ for (const [width, height] of sizes) {
   await shot('board');
   // (a paper not yet read, opened: read now)
   await page.locator('.qbPaper.s-unread').first().click();
-  await wait(clip ? 1400 : 600);
+  // (the moment it is taken up: unfolding, its seal cracking, "Quest taken up")
+  await wait(clip ? 1400 : 120);
+  if (!reduced) await shot('taking-up');
+  await wait(clip ? 0 : 700);
   await shot('reading');
   await page.locator('#questBoard .omBack').click();
   await wait(clip ? 700 : 400);

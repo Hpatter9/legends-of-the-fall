@@ -73,7 +73,6 @@
   overflow: hidden;
 }
 .qbPaper .qbGiver { font-size: 11px; opacity: 0.78; }
-.qbPaper .qbMini { font-size: 11px; font-family: var(--body); color: #4a3a22; background: rgba(90, 60, 20, 0.12); padding: 0 5px; border-radius: 6px; }
 .qbPaper .qbWanted, .qbSheet .qbWanted {
   font-family: var(--display);
   font-weight: 900;
@@ -103,20 +102,6 @@
 .qbPaper.k-card { box-shadow: 0 3px 5px rgba(0, 0, 0, 0.45), inset 0 0 0 1px #c9b48a; }
 .qbPaper.k-notice, .qbHalf.k-notice { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.45)); box-shadow: none; }
 
-/* a letter's wax seal */
-.qbSeal {
-  position: absolute;
-  left: 50%;
-  bottom: 9%;
-  width: 18px;
-  height: 18px;
-  margin-left: -9px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #d9534a, #8e1b14 70%);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-}
-.qbSheet .qbSeal { width: 30px; height: 30px; margin-left: -15px; bottom: 4%; }
-
 /* the pin: a brass head with its shadow on the paper */
 .qbPin {
   position: absolute;
@@ -130,21 +115,84 @@
   z-index: 2;
 }
 
-/* a paper not yet read: a small red marker on its corner */
-.qbNew {
+/* QUEST-BOARD's two states, plain at a glance (the owner's ask, "a way to tell if you've looked at it"):
+   unread: folded at a corner, closed with an unbroken wax seal, a little dim, a soft glow and a "New" tag, no progress;
+   taken up: flat, full colour, the seal broken, a small flag on its pin, its progress in ink. */
+.qbPaper.s-unread { filter: brightness(0.84) saturate(0.7) drop-shadow(0 0 6px rgba(255, 214, 130, 0.7)); animation: qbUnreadGlow 2.2s ease-in-out infinite; }
+@keyframes qbUnreadGlow { 50% { filter: brightness(0.9) saturate(0.75) drop-shadow(0 0 12px rgba(255, 222, 150, 0.95)); } }
+.qbFold {
   position: absolute;
-  top: -6px;
-  right: -6px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #ff7a5c, #b8221a 70%);
-  box-shadow: 0 0 0 2px #f4e2b8, 0 0 8px rgba(255, 90, 60, 0.85);
-  z-index: 3;
-  animation: qbNewPulse 1.6s ease-in-out infinite;
+  top: 0;
+  right: 0;
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(225deg, #7d5631 0 49%, #c9b085 50%, #efdfbb 100%);
+  box-shadow: -2px 2px 3px rgba(0, 0, 0, 0.35);
+  z-index: 2;
 }
-.qbNew::after { content: '!'; position: absolute; inset: 0; color: #fff4d8; font: 700 11px/16px var(--body); text-align: center; }
-@keyframes qbNewPulse { 50% { box-shadow: 0 0 0 2px #f4e2b8, 0 0 14px rgba(255, 110, 70, 1); } }
+.qbNewTag {
+  position: absolute;
+  top: 10px;
+  left: -5px;
+  padding: 1px 7px 1px 6px;
+  background: linear-gradient(180deg, #c8352a, #8e1b14);
+  color: #fff3d6;
+  font: 700 11px/16px var(--body);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  transform: rotate(-7deg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  z-index: 3;
+}
+/* the wax seal: whole while the paper is sealed, broken in two once it has been opened */
+.qbWax {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #e0574c 0, #a3241b 55%, #6d120c 100%);
+  box-shadow: inset 0 0 0 3px rgba(80, 8, 4, 0.35), 0 1px 2px rgba(0, 0, 0, 0.55);
+  z-index: 2;
+}
+.qbWax.broken, .qbWax.cracking { background: none; box-shadow: none; }
+.qbWax.broken::before, .qbWax.broken::after, .qbWax.cracking::before, .qbWax.cracking::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: radial-gradient(circle at 80% 35%, #c9483e 0, #8a1e16 60%, #5d0f0a 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.qbWax.broken::before, .qbWax.cracking::before { left: 0; border-radius: 100% 0 0 100% / 50% 0 0 50%; clip-path: polygon(0 0, 100% 0, 80% 30%, 100% 55%, 78% 78%, 100% 100%, 0 100%); }
+.qbWax.broken::after, .qbWax.cracking::after { right: 0; border-radius: 0 100% 100% 0 / 0 50% 50% 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 22% 78%, 0 55%, 20% 30%); }
+.qbPaper .qbWax.broken { transform: scale(0.62); opacity: 0.85; }
+.qbPaper.s-complete .qbWax { display: none; }
+.qbWax.broken::before { transform: translate(-4px, 2px) rotate(-14deg); }
+.qbWax.broken::after { transform: translate(4px, 3px) rotate(12deg); }
+.qbWax.cracking::before { animation: qbCrackL 0.36s 0.26s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.qbWax.cracking::after { animation: qbCrackR 0.36s 0.26s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes qbCrackL { to { transform: translate(-6px, 3px) rotate(-16deg); } }
+@keyframes qbCrackR { to { transform: translate(6px, 4px) rotate(14deg); } }
+/* taken up: a small green flag on the pin */
+.qbFlag {
+  position: absolute;
+  left: 7px;
+  top: -9px;
+  width: 15px;
+  height: 11px;
+  background: linear-gradient(180deg, #5c9a4a, #2f6a2a);
+  clip-path: polygon(0 0, 100% 45%, 0 100%);
+  border-left: 1.5px solid #4a3416;
+}
+/* taken up: how far it is, written in ink with a little bar */
+.qbInk { display: flex; align-items: center; gap: 5px; color: #24180a; font: italic 13px 'IM Fell English', Georgia, serif; }
+.qbInk b { font-weight: 400; }
+.qbInkBar { position: relative; display: block; width: 40px; height: 3px; background: rgba(60, 40, 20, 0.22); border-radius: 2px; overflow: hidden; }
+.qbInkBar i { position: absolute; left: 0; top: 0; bottom: 0; background: #2b1d0c; }
 
 /* the Complete stamp */
 .qbStamp {
@@ -216,6 +264,25 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 .qbSheet.k-notice { filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.7)); box-shadow: none; }
+.qbSheet .qbWax { left: auto; right: 7%; bottom: 3.5%; width: 34px; height: 34px; margin: 0; }
+/* the moment a paper is taken up: it unfolds from its crease, its seal cracks, and it says it counts from now */
+.qbSheet.takingUp { transform-origin: 50% 0; animation: qbUnfold 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes qbUnfold {
+  0% { transform: perspective(900px) rotateX(-78deg) scaleY(0.55); filter: brightness(0.7); }
+  60% { transform: perspective(900px) rotateX(8deg) scaleY(1.02); filter: brightness(1); }
+  100% { transform: none; }
+}
+.qbTaken {
+  align-self: center;
+  padding: 2px 10px;
+  border: 1.5px solid #3d7a32;
+  border-radius: 3px;
+  color: #2f6a26;
+  font-style: italic;
+  font-size: 0.9em;
+  animation: qbTakenIn 0.4s 0.45s ease-out both;
+}
+@keyframes qbTakenIn { from { opacity: 0; transform: scale(1.25); } to { opacity: 1; transform: none; } }
 .qbSheet.lifting { animation: qbLift 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
 @keyframes qbLift {
   from { transform: translate(var(--fromX, 0), var(--fromY, 0)) scale(var(--fromS, 0.3)) rotate(var(--tilt, 0deg)); opacity: 0.6; }
@@ -262,6 +329,6 @@
 .qbTrack.on { background: #5a7a3a; color: #f6edd4; border-color: #3d5a24; }
 
 @media (prefers-reduced-motion: reduce) {
-  .qbPaper.pinning, .qbStamp.landing, .qbSheet.lifting, .qbHalf, .qbRip > .qbStamp, .qbNew { animation: none; }
+  .qbPaper.pinning, .qbStamp.landing, .qbSheet.lifting, .qbHalf, .qbRip > .qbStamp, .qbPaper.s-unread, .qbSheet.takingUp, .qbTaken, .qbWax.cracking::before, .qbWax.cracking::after { animation: none; }
   .qbBoard { transition: none; }
 }

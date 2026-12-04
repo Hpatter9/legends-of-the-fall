@@ -47,7 +47,14 @@ blank till you leave the quest board and come back. The second part of a quest w
   
   Each slot uses its usual kind three times in four and another kind the rest. All six kinds are in use across the quests (a test checks
   this).
-- **Unread:** a small red "!" marker on the paper's corner.
+- **Read or not, at a glance** (the owner's addition: "there should be a way to tell if you've looked at it to activate it"):
+  - **Unread** papers are folded at a corner and closed with an unbroken red wax seal. They sit a little dimmer with a soft, slow golden
+    glow, carry a red "New" tag, and show no progress.
+  - **Taken up** (read) papers are flat and at full colour. Their seal is broken in two, a small green flag flies from the pin, and the
+    progress is written on the paper in ink ("2/10" with a thin bar).
+  - **Complete** papers look taken up, with the stamp over them.
+- **Taking up:** the first time a paper is opened, it unfolds from its crease, its seal cracks open (with a crack's sound), and the
+  paper says "✓ Quest taken up: it counts from now". That moment tells the player the quest is now counting.
 - **Reading:** a tap lifts the paper off the board to full size. It shows the title in hand-lettered IM Fell English, who it is from, the
   giver's words, the task, any steps, the rules asked, the days left, the reward and the progress. The words shrink to fit, so the paper
   never scrolls. The foot reads "‹ Board", with "Fight" or "Continue" for a quest battle, else "Take me there". A paper under way can be
@@ -57,7 +64,8 @@ blank till you leave the quest board and come back. The second part of a quest w
 - **The claim:** "Claim reward" pays. The paper hangs a moment, then rips in two and its halves fall away, leaving its pin in the cork with
   a scrap of paper. The Quest complete card follows with its recap and rewards, and a hero a hero quest brings has its reveal as the card
   closes.
-- **Reduced motion:** no pinning-up, lifting, stamp landing, tear or pulsing marker. The paper is simply gone, leaving its pin and scrap.
+- **Reduced motion:** no pinning-up, lifting, unfolding, cracking seal, stamp landing, tear or glow. A torn paper is simply gone, leaving its pin
+  and scrap, and a paper taken up shows the line and the broken seal at once.
 
 ## Where the board is opened
 
@@ -73,8 +81,9 @@ blank till you leave the quest board and come back. The second part of a quest w
 ## Art
 
 The stand-ins are CSS: gradients, borders and clip paths for each paper kind, a cork made from dots, and a pin made from a radial
-gradient. The prompts for the painted board, the six papers, the pin, the stamp and the scraps are in
-[quest-board-art-prompts.md](quest-board-art-prompts.md), on `art/quest-board`, copied into `docs/art-needed.md`.
+gradient. The prompts are in [quest-board-art-prompts.md](quest-board-art-prompts.md), on `art/quest-board`, and copied into `docs/art-needed.md`.
+There are 18 images: the board, each of the six papers open and sealed, the seal (whole, cracked and broken), the pin, its flag, the stamp
+and the scraps.
 
 ## Checks
 
@@ -92,7 +101,8 @@ gradient. The prompts for the painted board, the six papers, the pin, the stamp 
   - the claim is the board's.
   
   Tests that take a quest to count it now read it too (`test/questHelp.ts`, `takeRead`).
-- Shots: `node tools/quest-board/shots.mjs` saves `docs/samples/quest-board/{board,reading,stamped,torn}-{393,360,412}.jpg`, and with
+- Shots: `node tools/quest-board/shots.mjs` saves `docs/samples/quest-board/{board,taking-up,reading,stamped,torn}-{393,360,412}.jpg`
+  (the board shows sealed papers beside papers taken up), and with
   `--reduced` the same at 393. With `--clip` it records `read-claim-tear-393.webm`: reading a paper, claiming the stamped one, the tear,
   the Quest complete card, and the board opened again with the place filled.
 - The hand-lettered type is IM Fell English (Igino Marini, SIL Open Font Licence), from `@fontsource/im-fell-english`. `build.mjs`
