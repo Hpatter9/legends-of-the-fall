@@ -209,10 +209,8 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   await page.addStyleTag({ content: '#tip, .tip, #tipBox, .duchess, .say, [class*=bubble], [class*=Bubble], #quip { display: none !important; }' });
   await page.evaluate(() => { const g = window.__game; g.home.open(); g.home.show('heroes'); });
   await wait(page, 1800);
-  // (the roster cards keep the short name, the class under it)
-  const card = await page.evaluate(() => document.querySelector('.hcard[data-kind="cleric"] .heroCardName')?.textContent);
-  check('the roster card keeps the short name', card === 'SelamCleric', card);
-  await page.locator('.hcard[data-kind="cleric"]').click();
+  // (HERO-FIELD 2: the roster and its cards are gone; the dossier is opened as a tap on the hero on the field opens it)
+  await page.evaluate(() => window.__game.home.openSheet('cleric'));
   await wait(page, 900);
   const head = await page.evaluate(() => { const h = document.querySelector('.dossierIdentity h3'); return { text: h?.textContent, em: document.querySelector('.dossierIdentity em')?.textContent, over: h ? h.scrollWidth > h.clientWidth + 1 : true }; });
   check('the dossier shows "Selam, Lantern of Mercy" and the class', head.text === 'Selam, Lantern of Mercy' && /^Cleric · /.test(head.em ?? '') && !head.over, JSON.stringify(head));
