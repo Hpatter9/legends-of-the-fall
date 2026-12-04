@@ -67,3 +67,6 @@ Only the bag is left alone. As the last fight ends the run, nothing after it cou
   - that the draws are the same: the last wave still draws (the next id moves on) and adds nothing.
 - `test/runes.test.ts` and `test/armies.test.ts` pinned the old rule: "the last wave: its rune and the boss's" and two rune lines on the last
   boss's card. The owner's change replaces it, so they now check no rune on the last wave and the boss's trophy.
+- `npm test -- no-last-runes rune runes run armies daily trial quest calam muster calMap council ailments-identical nemesis-regression
+  hero-balance joint-rebalance autoplay fewer` (the rune, run, daily, trial, quest and calamity tests, and the balance and recorded-fight
+  tests that pin fights): 410 pass, none failing. `npm run typecheck` is clean.
