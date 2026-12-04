@@ -151,8 +151,12 @@ function placeVista(): void {
       const cx = lock.ox + ((c.left[0] + c.right[0]) / 2) * lock.k;
       const cy = lock.oy + ((c.top[1] + c.bottom[1]) / 2) * lock.k;
       const m = coverMatrix(lockedMatrix(PLATEAUS[land], lock.k, lock.ox, lock.oy, c), w, h, cx, cy);
-      layers.paint.style.width = `${PAINT_W}px`;
-      layers.paint.style.height = `${PAINT_H}px`;
+      // (its size is the painting's own, set once; only the matrix moves it, so the page's layout is never asked again)
+      if (layers.paint.dataset.sized !== '1') {
+        layers.paint.style.width = `${PAINT_W}px`;
+        layers.paint.style.height = `${PAINT_H}px`;
+        layers.paint.dataset.sized = '1';
+      }
       layers.paint.style.transform = `matrix(${m.a.toFixed(5)}, ${m.b.toFixed(5)}, ${m.c.toFixed(5)}, ${m.d.toFixed(5)}, ${m.e.toFixed(1)}, ${m.f.toFixed(1)})`;
     } else {
       const p = vistaPlace(w, h, zoom, fx, fy, restY);

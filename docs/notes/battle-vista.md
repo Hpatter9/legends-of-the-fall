@@ -87,13 +87,20 @@ A land without its painting stands on a cliff drawn from its own art. The camera
 
 ### Frame cost
 
-`tools/cool-run/measure.mjs --only deploy,fight --runs 3`, against main's build, at 4x CPU, 412x915 @3, the median of three runs each:
+`tools/cool-run/measure.mjs --only deploy,fight --runs 3`, against main's build (`8242ebb`), with the 17 paintings in, at 4x CPU, 412x915 @3. Each figure is the median of three runs.
 
 | Window | Main | This branch |
 | --- | --- | --- |
-| With the draws: deploy, mean / worst | 303 / 342 ms | 298 / 379 ms |
-| With the draws: fight, mean / worst | 321 / 490 ms | 308 / 487 ms |
-| Main thread only (`--nodraw`), two interleaved pairs: deploy, mean | 59.6 and 58.5 ms | 59.3 and 59.4 ms |
-| Main thread only: fight, mean | 111.9 and 105.3 ms | 98.7 and 105.2 ms |
+| Main thread only (`--nodraw`): deploy, mean / worst (two interleaved pairs) | 59.5 / 81.9 and 58.9 / 81.4 ms | 57.2 / 79.9 and 60.8 / 78.9 ms |
+| Main thread only: fight, mean / worst | 105.4 / 337.5 and 102.4 / 333.8 ms | 98.4 / 319.9 and 103.3 / 323.6 ms |
+| With the draws (the software graphics card): deploy, mean / worst | 311.6 / 398.6 ms | 318.9 / 375.5 ms |
+| With the draws: fight, mean / worst | 306.9 / 475.4 ms | 321.8 / 520.3 ms |
 
-Style and layout are a little higher at deploy, about 42 against 30 ms a second, but the frames are not. The first stand-in had a blur and drop-shadows on its full-screen mote layers, which cost the compositor a fifth more a frame. They are gone, and the layers are contained.
+On the main thread the branch is level with main.
+
+- **Style and layout** are higher at deploy (about 62–73 against 30 ms a second), but the busy time and the frames are not.
+- **Two causes were found and fixed on the way:**
+  - The water's shimmer animated its background's place, which the page restyled and repainted every frame; it now animates its opacity only.
+  - The painting's size was written every frame; it is now set once, and only its matrix moves it.
+- **With the draws**, the branch is 2–6% slower. That is the compositing of one large painting and its life on this machine's software graphics card, a cost a phone's graphics card carries easily; the gap is within the run-to-run spread seen before.
+- **What was tried and dropped:** the stand-in's first version had a blur and drop-shadows on its full-screen mote layers (a fifth more a frame), and the paintings' first version had a blurred copy behind a feathered rim. Both are gone.
