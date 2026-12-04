@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { RUNE_FLOOR } from '../src/sim/runGear';
 import { FIND_KEEP } from '../src/sim/runGear';
 import { foundOf } from './helpers';
 import { autoMerge, canMerge, mergeReady } from '../src/sim/merge';
@@ -164,10 +165,17 @@ test('a climb finds gear in its plain fights (from its own stream), more than an
     }
     return n;
   };
-  const a = drops(true);
-  assert.equal(a, drops(true), 'deterministic');
-  assert.ok(a > 4 && a < 30, `a share of 40 fights dropped gear (${a})`);
-  assert.equal(drops(false), 0, 'a run saved before the reset drops none from a plain first-floor fight');
+  // (RUNE-FLOOR: every fight drops a rune at least now; the finds' own share is what is left with the floor off)
+  RUNE_FLOOR.on = false;
+  try {
+    const a = drops(true);
+    assert.equal(a, drops(true), 'deterministic');
+    assert.ok(a > 4 && a < 30, `a share of 40 fights dropped gear (${a})`);
+    assert.equal(drops(false), 0, 'a run saved before the reset drops none from a plain first-floor fight');
+  } finally {
+    RUNE_FLOOR.on = true;
+  }
+  assert.ok(drops(true) >= 40, 'with the floor, each of the 40 fights drops a rune at least');
 });
 
 test('a campfire trains the hero in the run, not the meta', () => {

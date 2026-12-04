@@ -149,6 +149,26 @@ export function dropHangAt(ms: number, still: boolean): { dy: number; s: number;
 /** The new runes a wave's settle put in the bag (the ids not there before it), the source foe's place their show starts from. */
 export const droppedRunes = (before: ReadonlySet<number>, bag: readonly Rune[]): Rune[] => bag.filter((r) => !before.has(r.id));
 
+/** RUNE-FLOOR: a rune a full bag broke hangs this long (ms) where it fell, then breaks into its gold over `BREAK_FADE_MS`. */
+export const BREAK_AT_MS = 1600;
+export const BREAK_FADE_MS = 700;
+/** How much of a breaking rune is left at `ms` from its fall (1, then down to 0). */
+export const breakFade = (ms: number): number => (ms < BREAK_AT_MS ? 1 : Math.max(0, 1 - (ms - BREAK_AT_MS) / BREAK_FADE_MS));
+
+/** RUNE-FLOOR: every rune a wave dropped, each shown falling from the foe (`Run.dropped`): one the bag took rises to its slot, one merged
+ *  into a twin rises to the rune it made (which keeps the twin's id), and one a full bag broke for gold hangs, then breaks into its gold
+ *  (`breaks`). A run settled before RUNE-FLOOR has no list: the new runes in the bag, as before. */
+export function dropsShown(dropped: readonly { id: number; kind: Rune['kind']; lv: number; to: 'bag' | 'merged' | 'broke'; into?: number }[] | undefined, before: ReadonlySet<number>, bag: readonly Rune[]): { rune: Rune; breaks: boolean }[] {
+  if (!dropped) return droppedRunes(before, bag).map((rune) => ({ rune, breaks: false }));
+  const inBag = new Map(bag.map((r) => [r.id, r]));
+  return dropped.map((d) => {
+    const id = d.to === 'merged' ? d.into! : d.id;
+    const held = inBag.get(id);
+    // (a rune a later drop pushed out of a full bag in the same settle breaks too)
+    return held && d.to !== 'broke' ? { rune: held, breaks: false } : { rune: { id: d.id, kind: d.kind, lv: Math.max(1, Math.min(5, d.lv)) as Rune['lv'] }, breaks: true };
+  });
+}
+
 /** The arrival's flight (ms): up from the bottom of the screen, a little arc, landing with a flash. */
 export const ARRIVE_MS = 900;
 /** Where an arriving rune is along its flight at share `p` (0 to 1): from `a` to `b` on an arc that rises `lift` px over the straight line,
