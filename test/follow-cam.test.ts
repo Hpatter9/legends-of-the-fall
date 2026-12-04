@@ -2,7 +2,7 @@
 // theirs for a few seconds after their last touch.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { combatZoom, COMBAT, engagedAt, FILL, FOLLOW, followFrame, followView, heatOf, seatView, HOLD_MS, manualHeld, RETURN_MOVE_MS, RETURN_MS, returnEase, tileKey, type HotSpot } from '../src/render/followCamRules';
+import { combatRange, combatZoom, COMBAT, engagedAt, FILL, FOLLOW, followFrame, followView, heatOf, seatView, HOLD_MS, manualHeld, RETURN_MOVE_MS, RETURN_MS, returnEase, tileKey, type HotSpot } from '../src/render/followCamRules';
 import { framing, PAD } from '../src/render/cameraRules';
 
 const spot = (x: number, y: number, engaged: boolean, heat = engaged ? FOLLOW.ENGAGED : FOLLOW.IDLE): HotSpot => ({ x, y, tall: 40, engaged, heat });
@@ -126,4 +126,20 @@ test('the combat zoom: a tile COMBAT.TILE of the room wide on any phone, kept wi
   assert.equal(near.zoom, z);
   assert.equal(far.zoom, z);
   assert.ok(Math.abs(near.cx - 110) < 1e-9 && Math.abs(far.cx - 400) < 1e-9, 'it pans to the fight');
+});
+
+// COMBAT-ZOOM's opening: until the lines meet the follow may widen to frame everyone (the coming wave, a hero at the back); once they meet it
+// holds the combat zoom.
+test('the combat range: wide as the floor allows until the lines meet, the combat zoom once they have', () => {
+  const apart = [spot(0, 0, false), spot(600, 300, false)];
+  const met = [spot(0, 0, true), spot(600, 300, false)];
+  const struck = [spot(0, 0, false, FOLLOW.ENGAGED), spot(600, 300, false)];
+  assert.deepEqual(combatRange(apart, 1.5, 0.6), [0.6, 1.5]);
+  assert.deepEqual(combatRange(met, 1.5, 0.6), [1.5, 1.5]);
+  assert.deepEqual(combatRange(struck, 1.5, 0.6), [1.5, 1.5], 'a fighter struck counts as in the fight');
+  assert.deepEqual(combatRange(apart, 0.5, 0.6), [0.5, 0.5], 'a floor over the combat zoom never inverts the range');
+  // (before the lines meet both lines are framed: the view zooms out past the combat zoom to hold them)
+  const [lo, hi] = combatRange(apart, 1.5, 0.1);
+  const v = followView(apart, 393, 600, 1, lo, hi)!;
+  assert.ok(v.zoom < 1.5, `${v.zoom}`);
 });

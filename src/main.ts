@@ -229,7 +229,7 @@ import { bfxMem } from './render/blenderFxArt';
 import { spellTiles } from './render/fxPlace';
 import { coverElements, measureSafe, onCamCover, registerCamCover } from './camSafe';
 import { easeRect, type Rect } from './render/safeRectRules';
-import { combatZoom, engagedAt, followView, heatOf, manualHeld, returnEase, tileKey, type HotSpot } from './render/followCamRules';
+import { combatRange, combatZoom, engagedAt, followView, heatOf, manualHeld, returnEase, tileKey, type HotSpot } from './render/followCamRules';
 import { whichCast } from './fightHudRules';
 import { deployBox, deployFit, deployView, type Top } from './render/deployCam';
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
@@ -2585,8 +2585,10 @@ class Game {
     //  zoom, a tile 15% of the room's width, wherever the fighters stand: the follow pans to the fight, it no longer zooms to fit it)
     const hi = Math.max(lo, Math.min(FOLLOW_IN, 3 / this.scale));
     // (a duel keeps its own fit, the two and the crowd round the ring: DUEL-SHOW)
+    // (and until the lines meet it may widen to frame everyone, settling, eased, to it as they meet: `combatRange`)
     const z = b.duel ? null : combatZoom(this.safe.w, TW, this.scale, lo, hi);
-    const want = followView(spots, this.safe.w, this.safe.h, this.scale, z ?? lo, z ?? hi, this.tileBox);
+    const [zlo, zhi] = z === null ? [lo, hi] : combatRange(spots, z, lo);
+    const want = followView(spots, this.safe.w, this.safe.h, this.scale, zlo, zhi, this.tileBox);
     if (!want) return;
     this.held = this.held ? settle(this.held, want) : want;
     this.tx = this.held.cx;

@@ -130,6 +130,14 @@ export function combatZoom(w: number, tw: number, base: number, lo: number, hi: 
   return Math.min(hi, Math.max(lo, (COMBAT.TILE * w) / (tw * base)));
 }
 
+/** COMBAT-ZOOM: the zooms the follow may take, `[lo, hi]`, around the combat zoom `z`. Until the lines meet (no fighter in a fight, or
+ *  struck: `followFrame`'s test) it may widen as far as `lo` to frame everyone, so the coming wave, a hero at the back and the king's
+ *  disc are seen; once they meet it holds `z`. The page's camera eases between them (`settle`, the zoom's ease), so there is no snap. */
+export function combatRange(spots: readonly HotSpot[], z: number, lo: number): [number, number] {
+  const met = spots.some((s) => s.engaged || s.heat >= FOLLOW.ENGAGED);
+  return met ? [z, z] : [Math.min(lo, z), z];
+}
+
 /** Whether a camera the player moved is still theirs: a finger on the board, or less than `HOLD_MS` since the last touch. */
 export function manualHeld(lastTouch: number | null, now: number, touching: boolean): boolean {
   if (touching) return true;
