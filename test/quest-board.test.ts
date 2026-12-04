@@ -3,7 +3,7 @@
 // foot), no reroll, swap or drop, an old save's quests kept, the papers' kinds and the board's places.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { loadMeta, saveMeta, startedMeta, type Meta } from "../src/sim/meta";
 import * as quests from "../src/sim/quests";
 import {
@@ -30,11 +30,18 @@ import {
 } from "../src/sim/questBoard";
 import { QUESTS, withQuests, type QuestDef } from "../src/sim/questData";
 import {
+  PAPER_SHAPE,
+  artState,
   layBoard,
+  nailOf,
+  paintedPin,
   paperText,
   readSize,
+  scrapCell,
   stampsToLand,
+  wordsBox,
 } from "../src/questBoardRules";
+import { QB_ART } from "../src/questBoardArtData";
 
 const DAY = 20261210;
 const win: QuestFight = {
@@ -400,4 +407,35 @@ test('the page: the standard ornate sheet with "‹ Back", a board that never sc
   const home = readFileSync("src/home.ts", "utf8");
   assert.match(home, /onQuestBoard: \(\) => this\.openQuests\('board'\)/);
   assert.match(home, /classList\.toggle\('quest', questsWaiting\(m\)\)/);
+});
+
+test("the owner's paintings: every piece packed and cached, each kind's open and sealed on one canvas, its nail on the paper, room for words", () => {
+  const files: string[] = [QB_ART.board.file, QB_ART.seal.file, QB_ART.stamp.file, QB_ART.scraps.file, QB_ART.nail.file, QB_ART.flag.file];
+  for (const k of PAPER_KINDS) files.push(QB_ART.papers[k].open.file, QB_ART.papers[k].sealed.file);
+  assert.equal(new Set(files).size, 18);
+  for (const f of files) assert.ok(existsSync(f.replace("ui/quest-board/", "src/art/quest-board/")), f);
+  // (build.mjs copies them all and lists them for offline play)
+  assert.match(readFileSync("build.mjs", "utf8"), /ui\/quest-board\/\$\{f\}/);
+  assert.equal(artState("unread"), "sealed");
+  assert.equal(artState("going"), "open");
+  assert.equal(artState("complete"), "open");
+  for (const k of PAPER_KINDS) {
+    const p = QB_ART.papers[k];
+    assert.deepEqual([p.open.w, p.open.h], [p.sealed.w, p.sealed.h], k);
+    assert.ok(Math.abs(PAPER_SHAPE[k].aspect - p.open.w / p.open.h) < 1e-9);
+    for (const art of ["open", "sealed"] as const) {
+      const [nx, ny] = nailOf(k, art);
+      assert.ok(nx > 0.35 && nx < 0.65 && ny > 0 && ny < 0.25, `${k} ${art} nail`);
+      const [l, t, r, b] = wordsBox(k, art);
+      assert.ok(1 - l - r > 0.5 && 1 - t - b > 0.25, `${k} ${art} words`);
+    }
+    assert.ok(scrapCell(k) >= 0 && scrapCell(k) < QB_ART.scraps.cells);
+  }
+  assert.equal(paintedPin("parchment"), true);
+  assert.equal(paintedPin("notice"), false);
+  // (the stand-ins are gone: the board, papers, seal, stamp and scraps are the paintings; the stamp's word is written over its frame)
+  const css = readFileSync("src/questBoard.css", "utf8");
+  for (const f of ["board", "seal", "stamp", "scraps"]) assert.match(css, new RegExp(`ui/quest-board/${f}\\.webp`));
+  assert.doesNotMatch(css, /qbRoof|qbBeam|qbPost|qbWax|qbRibbon|qbCrease|qbFold/);
+  assert.match(readFileSync("src/questBoard.ts", "utf8"), /<b>Complete<\/b>|'Complete'/);
 });

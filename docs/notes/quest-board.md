@@ -101,10 +101,23 @@ The Tavern is the Hero Field now, so the quests' words no longer send the player
 
 ## Art
 
-The stand-ins are CSS: gradients, borders and clip paths for each paper kind, a cork made from dots, and a pin made from a radial
-gradient. The prompts are in [quest-board-art-prompts.md](quest-board-art-prompts.md), on `art/quest-board`, and copied into `docs/art-needed.md`.
-There are 18 images: the board, each of the six papers open and sealed, the seal (whole, cracked and broken), the pin, its flag, the stamp
-and the scraps.
+The owner's 18 paintings (PR #816, `art-source/quest-board/`, from the prompts in [quest-board-art-prompts.md](quest-board-art-prompts.md))
+replaced the CSS stand-ins (QUEST-BOARD-ART). `python3 tools/quest-board/pack.py` packs them to `src/art/quest-board/*.webp`
+(served as `ui/quest-board/`, copied and listed for offline play by `build.mjs`), each sized to the largest it is drawn at three device
+pixels, never above its painted size, and writes `src/questBoardArtData.ts` (`QB_ART`): each picture's file and size and the places read
+from the paintings as shares of them.
+
+- **The board** is the painting stretched to the page's body; the papers hang in its plank panel (`QB_ART.board.panel`).
+- **Each paper** is its kind's painting, sealed while unread and open once taken up (`artState`); the two share a canvas, so they swap in
+  place. Its shape is the painting's (`PAPER_SHAPE`), its words sit in the painting's plain room (`wordsBox`), its nail in its painted hole
+  (found in the paint by the pack script), on the scroll's rod, or not at all on the parchment, whose brass pin is painted (`paintedPin`).
+- **Reading a paper the first time:** the sealed painting gives way to the open one as the sheet unfolds, and the seal strip's cells step
+  whole, cracked, broken where the letter's and scroll's seal is painted; an open letter and scroll keep the broken seal on their mark.
+- **The nail and its flag** (a paper taken up flies the flag), **the stamp** (the painted empty frame, the word "Complete" written over it
+  in the game's display letters, in the stamp's red) and **the scraps** (the strip's cell for the paper's kind, left under the nail of a
+  place torn down: `scrapCell`).
+- Kept from before: the words, the progress ink, the "! New" tag and glow, the stamp's thump, the tear, and reduced motion (no crack, fade,
+  glow or fall: the open painting and broken seal at once).
 
 ## Checks
 

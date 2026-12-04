@@ -203,6 +203,14 @@ if (existsSync('src/art/hero-field'))
     copyFileSync(`src/art/hero-field/${f}`, `${out}/ui/hero-field/${f}`);
     UI_FILES.push(`ui/hero-field/${f}`);
   }
+// (QUEST-BOARD: the owner's painted notice board, its papers open and sealed, the seal, nail, flag, stamp and scraps,
+//  ui/quest-board/<name>.webp, cached for offline; src/questBoardArtData.ts places them)
+mkdirSync(`${out}/ui/quest-board`, { recursive: true });
+if (existsSync('src/art/quest-board'))
+  for (const f of readdirSync('src/art/quest-board').filter((f) => f.endsWith('.webp'))) {
+    copyFileSync(`src/art/quest-board/${f}`, `${out}/ui/quest-board/${f}`);
+    UI_FILES.push(`ui/quest-board/${f}`);
+  }
 // (WAR-TABLE: the war table's miniatures, ui/war-table/<name>.webp, cached for offline; src/warTableArtData.ts places them)
 mkdirSync(`${out}/ui/war-table`, { recursive: true });
 if (existsSync('src/art/war-table'))
