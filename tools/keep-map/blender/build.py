@@ -81,7 +81,7 @@ cam.rotation_euler = (math.pi / 2 - PITCH, 0, 0)
 
 sun_d = bpy.data.lights.new('sun', 'SUN')
 sun_d.energy = 0.6 if DUSK else 3.0
-sun_d.color = (1.0, 0.52, 0.30) if DUSK else (1.0, 0.84, 0.62)
+sun_d.color = (1.0, 0.52, 0.30) if DUSK else (1.0, 0.80, 0.55)   # (CASTLE-DETAIL: a warmer key by day)
 sun_d.angle = math.radians(5)
 sun = bpy.data.objects.new('sun', sun_d)
 sc.collection.objects.link(sun)
@@ -126,7 +126,8 @@ def ramp(nt, fac, a, b, lo=0.3, hi=0.7):
 def shade(nt, col, ao=0.7):
     """Ambient occlusion darkening the crevices and corners (the grime a painter puts in the joins)."""
     a = nt.nodes.new('ShaderNodeAmbientOcclusion')
-    a.inputs['Distance'].default_value = 0.6
+    # (CASTLE-DETAIL: wider, so every join, eave and foot sits in its own contact shadow)
+    a.inputs['Distance'].default_value = 1.2
     nt.links.new(col, a.inputs['Color'])
     m = nt.nodes.new('ShaderNodeMix')
     m.data_type = 'RGBA'
@@ -236,13 +237,91 @@ def masonry(name, a, b2, mortar=(0.22, 0.2, 0.18), scale=1.0, brick=(0.9, 0.45),
             nt.links.new(col, mm.inputs['A'])
             mm.inputs['B'].default_value = (0.13, 0.19, 0.07, 1)
             col = mm.outputs['Result']
-        nt.links.new(shade(nt, col), bsdf.inputs['Base Color'])
+        # (CASTLE-DETAIL: broad tones a few metres across, lighter and darker, so a wall reads as stone at phone size, not a flat block)
+        tn = nt.nodes.new('ShaderNodeTexNoise')
+        tn.inputs['Scale'].default_value = 0.18
+        tn.inputs['Detail'].default_value = 3
+        nt.links.new(v, tn.inputs['Vector'])
+        tm = nt.nodes.new('ShaderNodeMix')
+        tm.data_type = 'RGBA'
+        tm.blend_type = 'MULTIPLY'
+        tm.inputs['Factor'].default_value = 1.0
+        nt.links.new(col, tm.inputs['A'])
+        nt.links.new(ramp(nt, tn.outputs['Fac'], (0.74, 0.72, 0.70), (1.22, 1.18, 1.12), 0.3, 0.7), tm.inputs['B'])
+        col = tm.outputs['Result']
+        nt.links.new(shade(nt, col, 0.85), bsdf.inputs['Base Color'])
         bsdf.inputs['Roughness'].default_value = 0.9
-        bump(nt, bsdf, br.outputs['Fac'], relief)
+        bump(nt, bsdf, br.outputs['Fac'], relief * 1.7)
     return node_mat(name, b)
 
-def tiles(name, a, b2, scale=2.2):
-    return masonry(name, a, b2, mortar=(a[0] * 0.4, a[1] * 0.4, a[2] * 0.4), scale=scale, brick=(0.5, 0.25), relief=0.7, moss=False)
+def tiles(name, a, b2, scale=2.2, row=0.42):
+    """CASTLE-DETAIL: a roof of slates or tiles in rows that read at phone size (about `row` m a course), each tile its own shade, the row
+    under each course in shadow, patches of moss and lichen, deep relief."""
+    def b(nt, bsdf):
+        br = nt.nodes.new('ShaderNodeTexBrick')
+        br.inputs['Scale'].default_value = 1.0
+        br.inputs['Brick Width'].default_value = row * 1.35
+        br.inputs['Row Height'].default_value = row
+        br.inputs['Mortar Size'].default_value = 0.05
+        br.inputs['Mortar Smooth'].default_value = 0.6
+        br.inputs['Color1'].default_value = (*a, 1)
+        br.inputs['Color2'].default_value = (*b2, 1)
+        br.inputs['Mortar'].default_value = (a[0] * 0.22, a[1] * 0.22, a[2] * 0.22, 1)
+        v = coords(nt, 1.0)
+        sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+        nt.links.new(v, sep.inputs['Vector'])
+        add = nt.nodes.new('ShaderNodeMath')
+        add.operation = 'ADD'
+        nt.links.new(sep.outputs['X'], add.inputs[0])
+        nt.links.new(sep.outputs['Y'], add.inputs[1])
+        comb = nt.nodes.new('ShaderNodeCombineXYZ')
+        nt.links.new(add.outputs[0], comb.inputs['X'])
+        nt.links.new(sep.outputs['Z'], comb.inputs['Y'])
+        nt.links.new(comb.outputs['Vector'], br.inputs['Vector'])
+        col = br.outputs['Color']
+        # (each tile its own shade)
+        vc = nt.nodes.new('ShaderNodeTexWhiteNoise')
+        vc.noise_dimensions = '3D'
+        fl = nt.nodes.new('ShaderNodeVectorMath')
+        fl.operation = 'SNAP'
+        fl.inputs[1].default_value = (row * 1.35, row, 1.0)
+        nt.links.new(comb.outputs['Vector'], fl.inputs[0])
+        nt.links.new(fl.outputs[0], vc.inputs['Vector'])
+        jm = nt.nodes.new('ShaderNodeMix')
+        jm.data_type = 'RGBA'
+        jm.blend_type = 'MULTIPLY'
+        jm.inputs['Factor'].default_value = 1.0
+        nt.links.new(col, jm.inputs['A'])
+        nt.links.new(ramp(nt, vc.outputs['Value'], (0.72, 0.72, 0.72), (1.25, 1.22, 1.18), 0.0, 1.0), jm.inputs['B'])
+        col = jm.outputs['Result']
+        # (moss and lichen in patches, and broad weathering a few metres across)
+        mn = nt.nodes.new('ShaderNodeTexNoise')
+        mn.inputs['Scale'].default_value = 0.45
+        mn.inputs['Detail'].default_value = 6
+        nt.links.new(v, mn.inputs['Vector'])
+        mk = nt.nodes.new('ShaderNodeMapRange')
+        mk.inputs['From Min'].default_value = 0.56
+        mk.inputs['From Max'].default_value = 0.72
+        nt.links.new(mn.outputs['Fac'], mk.inputs['Value'])
+        mm = nt.nodes.new('ShaderNodeMix')
+        mm.data_type = 'RGBA'
+        nt.links.new(mk.outputs['Result'], mm.inputs['Factor'])
+        nt.links.new(col, mm.inputs['A'])
+        mm.inputs['B'].default_value = (0.20, 0.24, 0.09, 1)
+        col = mm.outputs['Result']
+        wn = nt.nodes.new('ShaderNodeTexNoise')
+        wn.inputs['Scale'].default_value = 0.15
+        nt.links.new(v, wn.inputs['Vector'])
+        wm = nt.nodes.new('ShaderNodeMix')
+        wm.data_type = 'RGBA'
+        wm.blend_type = 'MULTIPLY'
+        wm.inputs['Factor'].default_value = 1.0
+        nt.links.new(col, wm.inputs['A'])
+        nt.links.new(ramp(nt, wn.outputs['Fac'], (0.78, 0.78, 0.8), (1.15, 1.12, 1.08), 0.3, 0.7), wm.inputs['B'])
+        nt.links.new(shade(nt, wm.outputs['Result'], 0.85), bsdf.inputs['Base Color'])
+        bsdf.inputs['Roughness'].default_value = 0.8
+        bump(nt, bsdf, br.outputs['Fac'], 1.0)
+    return node_mat(name, b)
 
 def noisy(name, a, b2, scale=0.6, rough=0.95, detail=6.0, bumpy=0.15):
     def b(nt, bsdf):
@@ -253,6 +332,50 @@ def noisy(name, a, b2, scale=0.6, rough=0.95, detail=6.0, bumpy=0.15):
         nt.links.new(shade(nt, ramp(nt, no.outputs['Fac'], a, b2), 0.6), bsdf.inputs['Base Color'])
         bsdf.inputs['Roughness'].default_value = rough
         bump(nt, bsdf, no.outputs['Fac'], bumpy)
+    return node_mat(name, b)
+
+def meadow(name):
+    """CASTLE-DETAIL: grass that reads as a meadow, not a sheet: broad swells of two greens, drier and darker patches, worn dirt, and
+    small specks of clover and flowers."""
+    def b(nt, bsdf):
+        v = coords(nt, 1.0)
+        def noise(scale, detail=4):
+            n = nt.nodes.new('ShaderNodeTexNoise')
+            n.inputs['Scale'].default_value = scale
+            n.inputs['Detail'].default_value = detail
+            nt.links.new(v, n.inputs['Vector'])
+            return n.outputs['Fac']
+        def mix(col, fac, rgb, blend='MIX'):
+            m = nt.nodes.new('ShaderNodeMix')
+            m.data_type = 'RGBA'
+            m.blend_type = blend
+            nt.links.new(fac, m.inputs['Factor'])
+            nt.links.new(col, m.inputs['A'])
+            if isinstance(rgb, tuple):
+                m.inputs['B'].default_value = (*rgb, 1)
+            else:
+                nt.links.new(rgb, m.inputs['B'])
+            return m.outputs['Result']
+        def band(fac, lo, hi):
+            r = nt.nodes.new('ShaderNodeMapRange')
+            r.inputs['From Min'].default_value = lo
+            r.inputs['From Max'].default_value = hi
+            nt.links.new(fac, r.inputs['Value'])
+            return r.outputs['Result']
+        col = ramp(nt, noise(0.04, 3), (0.050, 0.095, 0.028), (0.105, 0.160, 0.050), 0.3, 0.7)
+        col = mix(col, band(noise(0.3, 6), 0.55, 0.75), (0.20, 0.20, 0.07))
+        col = mix(col, band(noise(0.22, 5), 0.6, 0.78), (0.035, 0.065, 0.025))
+        col = mix(col, band(noise(0.09, 6), 0.66, 0.76), (0.22, 0.16, 0.10))
+        # (clover and flowers: small cells, a few of them lit)
+        vo = nt.nodes.new('ShaderNodeTexVoronoi')
+        vo.inputs['Scale'].default_value = 3.0
+        nt.links.new(v, vo.inputs['Vector'])
+        bw = nt.nodes.new('ShaderNodeRGBToBW')
+        nt.links.new(vo.outputs['Color'], bw.inputs['Color'])
+        col = mix(col, band(bw.outputs['Val'], 0.975, 0.985), (0.46, 0.42, 0.24))
+        nt.links.new(shade(nt, col, 0.6), bsdf.inputs['Base Color'])
+        bsdf.inputs['Roughness'].default_value = 0.95
+        bump(nt, bsdf, noise(1.4, 8), 0.35)
     return node_mat(name, b)
 
 def cobbles(name, a, b2, scale=1.6):
@@ -284,7 +407,7 @@ def street(name):
     def b(nt, bsdf):
         vo = nt.nodes.new('ShaderNodeTexVoronoi')
         vo.feature = 'DISTANCE_TO_EDGE'
-        v = coords(nt, 2.2)
+        v = coords(nt, 1.4)
         nt.links.new(v, vo.inputs['Vector'])
         stones = ramp(nt, vo.outputs['Distance'], (0.12, 0.10, 0.08), (0.42, 0.38, 0.32), 0.02, 0.12)
         no = nt.nodes.new('ShaderNodeTexNoise')
@@ -362,7 +485,7 @@ M = {
     'marble': masonry('marble', (0.86, 0.84, 0.80), (0.78, 0.76, 0.72), mortar=(0.6, 0.58, 0.55), scale=0.8),
     'plaster': noisy('plaster', (0.66, 0.60, 0.48), (0.56, 0.50, 0.39), scale=0.8, bumpy=0.08),
     'timber': noisy('timber', (0.22, 0.13, 0.07), (0.14, 0.08, 0.04), scale=1.5, bumpy=0.15),
-    'slate': tiles('slate', (0.13, 0.15, 0.20), (0.10, 0.11, 0.15)),
+    'slate': tiles('slate', (0.15, 0.17, 0.22), (0.10, 0.11, 0.15), row=0.36),
     'tile': tiles('tile', (0.42, 0.14, 0.08), (0.33, 0.10, 0.06)),
     'thatch': noisy('thatch', (0.44, 0.35, 0.20), (0.28, 0.22, 0.12), scale=2.2, detail=10, bumpy=0.55),
     'copper': noisy('copper', (0.20, 0.36, 0.30), (0.15, 0.28, 0.23), scale=1.5, rough=0.45),
@@ -373,12 +496,14 @@ M = {
     'window': flat('window', (0.05, 0.04, 0.035), rough=0.3, emit=(1.0, 0.60, 0.26), power=9.0 if DUSK else 0.6),
     'glow': flat('glow', (0.2, 0.4, 0.9), rough=0.3, emit=(0.35, 0.6, 1.0), power=6.0),
     'fire': flat('fire', (0.4, 0.15, 0.0), rough=1.0, emit=(1.0, 0.5, 0.12), power=30.0 if DUSK else 12.0),
-    'grass': noisy('grass', (0.055, 0.10, 0.03), (0.10, 0.15, 0.05), scale=0.08, detail=8, bumpy=0.2),
+    'grass': meadow('grass'),
     'grass2': noisy('grass2', (0.07, 0.13, 0.04), (0.12, 0.18, 0.06), scale=0.5, detail=8, bumpy=0.3),
     'dirt': noisy('dirt', (0.30, 0.23, 0.15), (0.23, 0.17, 0.11), scale=0.6, bumpy=0.2),
-    'cobble': cobbles('cobble', (0.30, 0.28, 0.25), (0.24, 0.22, 0.20), scale=2.6),
-    'flag': cobbles('flag', (0.44, 0.40, 0.34), (0.37, 0.34, 0.29), scale=1.3),
+    'cobble': cobbles('cobble', (0.32, 0.30, 0.27), (0.22, 0.20, 0.18), scale=1.5),
+    'flag': cobbles('flag', (0.46, 0.42, 0.36), (0.33, 0.30, 0.26), scale=0.85),
     'water': flat('water', (0.06, 0.20, 0.30), rough=0.08),
+    'slit': flat('slit', (0.03, 0.025, 0.02), rough=0.9),
+    'ridge': flat('ridge', (0.10, 0.08, 0.07), rough=0.8),
     'street': street('street'),
     'leaf': noisy('leaf', (0.10, 0.24, 0.07), (0.18, 0.34, 0.10), scale=1.2, bumpy=0.6),
     'leaf2': noisy('leaf2', (0.14, 0.28, 0.12), (0.22, 0.38, 0.14), scale=1.2, bumpy=0.6),
@@ -390,7 +515,7 @@ M = {
     'flower2': flat('flower2', (0.92, 0.80, 0.25)),
     'cloth': flat('cloth', (0.86, 0.78, 0.58)),
     'tile2': tiles('tile2', (0.36, 0.20, 0.12), (0.28, 0.15, 0.09)),
-    'slate2': tiles('slate2', (0.17, 0.19, 0.18), (0.13, 0.15, 0.14)),
+    'slate2': tiles('slate2', (0.19, 0.21, 0.20), (0.13, 0.15, 0.14), row=0.36),
     'leaf3': noisy('leaf3', (0.16, 0.22, 0.06), (0.26, 0.30, 0.09), scale=1.2, bumpy=0.6),
     'hedge': noisy('hedge', (0.06, 0.13, 0.05), (0.10, 0.18, 0.07), scale=3.0, bumpy=0.7),
     'canvas': noisy('canvas', (0.74, 0.66, 0.50), (0.62, 0.55, 0.40), scale=1.0, bumpy=0.1),
@@ -487,7 +612,9 @@ def dome(x, y, z, r, m):
     return keep(obj(bm, (x, y, z), smooth=True), m)
 
 def prism(x, y, z, w, d, h, m, rot=0.0, over=0.4):
-    """A gabled roof: ridge along local x."""
+    """A gabled roof: ridge along local x, capped (CASTLE-DETAIL)."""
+    if 'ridge' in M and m is not M.get('thatch'):
+        box(x, y, z + h - 0.12, w + over * 2 + 0.1, 0.32, 0.2, M['ridge'], rot=rot, bevel=0)
     me = bpy.data.meshes.new('roof')
     bm = bmesh.new()
     hw, hd = w / 2 + over, d / 2 + over
@@ -636,20 +763,48 @@ def statue(x, y, h=2.6):
     cyl(x, y, 0.8, 0.32, h * 0.55, M['marble'], n=10)
     ball(x, y, 0.8 + h * 0.6, 0.26, M['marble'], sub=1)
 
+LEAF_TEX = None
+def lumpy(o, s):
+    """CASTLE-DETAIL: a canopy's clump made lumpy, as leaves gather: displaced by a soft noise."""
+    global LEAF_TEX
+    if LEAF_TEX is None:
+        LEAF_TEX = bpy.data.textures.new('leafy', 'CLOUDS')
+        LEAF_TEX.noise_scale = 0.45
+    d = o.modifiers.new('d', 'DISPLACE')
+    d.texture = LEAF_TEX
+    d.strength = 0.45 * s
+    d.mid_level = 0.5
+    return o
+
 def tree(x, y, kind, s=1.0):
+    """CASTLE-DETAIL: a tree with a real canopy: leaf clumps gathered round its crown, a trunk flaring into its roots, each tree its own."""
+    r = random.Random(int(x * 73 + y * 31 + s * 11))
     if kind == 'pine':
-        cyl(x, y, 0, 0.22 * s, 1.2 * s, M['bark'], n=6)
-        for i, (r, h) in enumerate([(1.9, 2.6), (1.5, 2.3), (1.0, 2.0)]):
-            cone(x, y, (1.0 + i * 1.5) * s, r * s, h * s, M['pine'], n=9)
+        cone(x, y, 0, 0.36 * s, 0.4 * s, M['bark'], n=6, r2=0.2 * s)
+        cyl(x, y, 0, 0.2 * s, 1.4 * s, M['bark'], n=6)
+        for i, (rad, h) in enumerate([(2.0, 2.5), (1.7, 2.3), (1.3, 2.1), (0.9, 1.9)]):
+            c = cone(x + r.uniform(-0.12, 0.12) * s, y + r.uniform(-0.12, 0.12) * s, (1.0 + i * 1.15) * s, rad * s * r.uniform(0.9, 1.1), h * s, M['pine'], n=10)
+            c.rotation_euler = (0, 0, r.uniform(0, math.pi))
+            lumpy(c, s * 0.5)
     else:
-        cyl(x, y, 0, 0.25 * s, 2.0 * s, M['bark'], n=6)
         m = M['leaf'] if kind == 'oak' else M['leaf2'] if kind == 'birch' else M['leaf3']
-        ball(x, y, 3.0 * s, 1.9 * s, m, sub=2, sz=0.85)
-        ball(x + 0.8 * s, y - 0.4 * s, 2.6 * s, 1.3 * s, m, sub=1)
-        ball(x - 0.8 * s, y + 0.3 * s, 2.8 * s, 1.3 * s, m, sub=1)
+        m2 = M['leaf3'] if kind == 'oak' else M['leaf'] if kind == 'birch' else M['leaf2']
+        cone(x, y, 0, 0.55 * s, 0.5 * s, M['bark'], n=7, r2=0.24 * s)
+        cyl(x, y, 0, 0.24 * s, 2.4 * s, M['bark'], n=7)
+        # (two boughs reaching out into the crown)
+        for k in range(2):
+            a = r.uniform(0, math.pi * 2)
+            b = box(x + math.cos(a) * 0.5 * s, y + math.sin(a) * 0.5 * s, 2.0 * s, 1.2 * s, 0.16 * s, 0.16 * s, M['bark'], rot=a, bevel=0)
+            b.rotation_euler.y = -0.6
+        lumpy(ball(x, y, 3.3 * s, 1.6 * s, m, sub=2, sz=0.85), s)
+        for k in range(r.randint(6, 9)):
+            a = k / 7 * math.pi * 2 + r.uniform(-0.4, 0.4)
+            rr = r.uniform(0.8, 1.5) * s
+            o = ball(x + math.cos(a) * rr, y + math.sin(a) * rr * 0.9, r.uniform(2.6, 3.9) * s, r.uniform(0.85, 1.25) * s, m if r.random() < 0.7 else m2, sub=2, sz=r.uniform(0.75, 0.95))
+            lumpy(o, s * 0.8)
 
 def bush(x, y, s=1.0, m=None):
-    ball(x, y, 0.4 * s, 0.7 * s, m or M['leaf'], sub=1, sz=0.7)
+    lumpy(ball(x, y, 0.4 * s, 0.7 * s, m or M['leaf'], sub=2, sz=0.7), s * 0.5)
 
 def flowers(x, y, w, d):
     r = random.Random(int(x * 100 + y))
@@ -683,6 +838,18 @@ def house(x, y, w, d, h, wall, roof, rh=2.4, rot_roof=0.0, n_win=2, door_x=None)
     windows(x, y - d / 2, h * 0.45, w * 0.8, n_win)
     if door_x is not None:
         door(x + door_x, y - d / 2)
+    # (CASTLE-DETAIL: some houses have a porch over the door, some barrels against the side (both inside the street's clearance); at dusk the windows' warm light
+    # spills on the ground in front)
+    px = x + (door_x if door_x is not None else 0)
+    if rr.random() < 0.35 and w > 4:
+        for k in (-0.9, 0.9):
+            box(px + k, y - d / 2 - 1.0, 0, 0.16, 0.16, 2.2, M['timber'], bevel=0)
+        prism(px, y - d / 2 - 0.6, 2.2, 2.2, 1.2, 0.7, roof, over=0.2)
+    if rr.random() < 0.25:
+        barrel(x + w / 2 + 0.5, y - d / 3)
+        barrel(x + w / 2 + 0.5, y - d / 3 + 1.0)
+    if DUSK and n_win and rr.random() < 0.6:
+        light(x, y - d / 2 - 1.6, 1.4, 22)
 
 def treasury(l):
     if l == 0:
@@ -1431,12 +1598,32 @@ def wall_run(a, b, inner=None):
         for i in range(1, int(L / 6)):
             t = i / int(L / 6) - 0.5
             box(mx + math.cos(rot) * t * L + nx * (WALL_T / 2 + 0.3), my + math.sin(rot) * t * L + ny * (WALL_T / 2 + 0.3), 0, 1.0, 0.7, WALL_H * 0.7, M['stone'], rot=rot)
+        # (CASTLE-DETAIL: arrow slits along the outer face, and timber hoardings jutting over it from the wall-walk, roofed)
+        for i in range(int(L / 3.2)):
+            t = (i + 0.5) / int(L / 3.2) - 0.5
+            box(mx + math.cos(rot) * t * L + nx * (WALL_T / 2 + 0.02), my + math.sin(rot) * t * L + ny * (WALL_T / 2 + 0.02), WALL_H * 0.45, 0.14, 0.1, 1.0, M['slit'], rot=rot, bevel=0)
+        for i in range(max(1, int(L / 14))):
+            t = (i + 0.5) / max(1, int(L / 14)) - 0.5
+            hx, hy = mx + math.cos(rot) * t * L + nx * (WALL_T / 2 + 0.55), my + math.sin(rot) * t * L + ny * (WALL_T / 2 + 0.55)
+            box(hx, hy, WALL_H - 1.4, 3.4, 1.2, 1.4, M['timber'], rot=rot, bevel=0)
+            for k in (-1, 1):
+                box(hx + math.cos(rot) * k * 1.4, hy + math.sin(rot) * k * 1.4, WALL_H - 2.2, 0.18, 1.1, 0.8, M['timber'], rot=rot, bevel=0)
+            prism(hx, hy, WALL_H, 3.4, 1.2, 0.9, M['tile2'], rot=rot, over=0.25)
 
 def tower():
-    cyl(0, 0, 0, 2.9, 1.0, M['stone'])
-    cyl(0, 0, 0, 2.6, 8.8, M['stone2'])
-    cyl(0, 0, 8.8, 2.9, 0.5, M['stone'])
-    cone(0, 0, 9.3, 3.2, 5.0, M['slate'])
+    cyl(0, 0, 0, 2.9, 1.0, M['stone'], n=28)
+    cyl(0, 0, 0, 2.6, 8.8, M['stone2'], n=28)
+    # (CASTLE-DETAIL: a string course, arrow slits round it, corbels under the parapet, a conical roof and its flag)
+    cyl(0, 0, 4.2, 2.66, 0.22, M['stone'], n=28)
+    for k in range(6):
+        a = k / 6 * math.pi * 2 + 0.26
+        for z in (2.0, 5.4):
+            box(math.cos(a) * 2.62, math.sin(a) * 2.62, z + (k % 2) * 0.5, 0.12, 0.2, 1.1, M['slit'], rot=a, bevel=0)
+    for k in range(18):
+        a = k / 18 * math.pi * 2
+        box(math.cos(a) * 2.72, math.sin(a) * 2.72, 8.35, 0.3, 0.3, 0.45, M['stone'], rot=a, bevel=0)
+    cyl(0, 0, 8.8, 2.9, 0.5, M['stone'], n=28)
+    cone(0, 0, 9.3, 3.2, 5.0, M['slate'], n=28)
     box(0, -2.62, 4.5, 0.25, 0.12, 1.0, M['window'])
     pennant(0, 0, 14.0)
 
@@ -1447,6 +1634,11 @@ def gatehouse():
     cyl(0, -2.32, 4.4, 1.7, 0.2, M['window'], n=20).rotation_euler = (math.pi / 2, 0, 0)
     for i in range(6):
         box(-1.4 + i * 0.56, -2.45, 0.6, 0.1, 0.1, 4.0, M['iron'])
+    # (CASTLE-DETAIL: the portcullis's cross bars, and machicolations under the parapet)
+    for z in (1.4, 2.5, 3.6):
+        box(0, -2.47, z, 3.2, 0.1, 0.1, M['iron'], bevel=0)
+    for i in range(9):
+        box(-4.2 + i * 1.05, -2.45, 6.2, 0.5, 0.5, 0.6, M['stone'], bevel=0)
     for x in [-5.0, 5.0]:
         cyl(x, -0.4, 0, 2.5, 9.5, M['stone'])
         cone(x, -0.4, 9.5, 2.8, 4.4, M['slate'])
@@ -1714,6 +1906,14 @@ def countryside(frame=None, ring=2):
     for a, b in zip(rp, rp[1:]):
         strip(a, b, 7.0, 0.0, M['dirt'])
         strip(a, b, 5.6, 0.02, M['water'])
+    # (CASTLE-DETAIL: rocks and reeds along the banks)
+    for i, (x_, y_) in enumerate(rp):
+        for side in (-1, 1):
+            if r.random() < 0.5:
+                box(x_ + r.uniform(-1, 1), y_ + side * r.uniform(2.6, 3.4), 0, r.uniform(0.4, 0.9), r.uniform(0.3, 0.6), r.uniform(0.2, 0.45), M['stone'], rot=r.uniform(0, 3), bevel=0.12)
+            if r.random() < 0.6:
+                for k in range(4):
+                    cone(x_ + r.uniform(-1.4, 1.4), y_ + side * r.uniform(3.0, 3.8), 0, 0.14, r.uniform(0.8, 1.4), M['leaf3'], n=4)
     # (a stone bridge and a track over it, a mill with its wheel on the bank)
     bu = 690
     bx, by = ground(bu, river_v(bu))
@@ -1736,6 +1936,11 @@ def countryside(frame=None, ring=2):
     for a, b in zip(road, road[1:]):
         if world((a[0], a[1], 0))[1] <= v1 + 40:
             strip(a, b, 4.6, 0.01, M['street'])
+            # (CASTLE-DETAIL: two worn ruts down the road)
+            L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+            nx_, ny_ = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
+            for k in (-0.85, 0.85):
+                strip((a[0] + nx_ * k, a[1] + ny_ * k), (b[0] + nx_ * k, b[1] + ny_ * k), 0.4, 0.02, M['dirt'])
     # (fields in strips with hedgerows, an orchard, tents)
     for _ in range(60):
         u, v = r.uniform(30, WW - 30), r.uniform(330, WH - 30)
