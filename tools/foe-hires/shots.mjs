@@ -3,8 +3,8 @@
 // Scenes: wave (an army wave with a full band: the orcs' wave 6), beasts (the beasts' wave 4: the werewolves), undead (the undead's wave 4:
 // the skeletons), boss (the orcs' last wave: the Orc Warlord), warroom (the War Room's page for the orcs), card (the Orc Warlord's unit
 // card, its face), codex (the bestiary, every foe met: the faces). `npm run web` first. Each at 393x852, 360x780 and
-// 412x915 at a device pixel ratio of 3 (`SIZES=393` for one size). Writes docs/samples/foe-hires/<prefix>-<scene>-<w>.png and, at 393, 3x
-// close-ups of the foes on the board (…-zoom-<scene>-<id>.png), and prints the measures: each foe's sheet pixels to CSS and device
+// 412x915 at a device pixel ratio of 3 (`SIZES=393` for one size). Writes docs/samples/foe-hires/<prefix>-<scene>-<w>.webp and, at 393, 3x
+// close-ups of the foes on the board (…-zoom-<scene>-<id>.webp), and prints the measures: each foe's sheet pixels to CSS and device
 // pixels, the stage's resolution, the sampling.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -111,6 +111,16 @@ const measure = (page) => page.evaluate(() => {
   return { dpr: devicePixelRatio, res, stageRender: getComputedStyle(g.app.canvas).imageRendering, zoom: +(g.zoom ?? 1).toFixed(3), scale: +(g.scale ?? 1).toFixed(4), foes };
 });
 
+/** Every PNG in `dir` turned to WebP (the close-ups at a higher quality, their pixels being the point). */
+function toWebp(dir) {
+  execFileSync('python3', ['-c', `
+import glob, os
+from PIL import Image
+for f in glob.glob(${JSON.stringify(dir)} + '/*.png'):
+    Image.open(f).save(f[:-4] + '.webp', quality=90 if 'zoom' in f else 80, method=6)
+    os.remove(f)`]);
+}
+
 /** A 3x close-up (nearest) of a box of the screenshot, in CSS pixels. */
 function zoomCrop(src, box, dst) {
   const [x, y, w, h] = box.map((v) => Math.round(v * DPR));
@@ -127,6 +137,7 @@ for (const [w, h] of SIZES) {
     const { ctx, page } = await open(w, h);
     try {
       const path = `${OUT}/${prefix}-${scene}-${w}.png`;
+      // (each shot is kept as WebP: a PNG at a ratio of 3 is about 1.5 MB)
       if (scene === 'warroom') {
         // (the War Room, opened on the orcs' own page: `openArmies(focus)`)
         await page.evaluate((army) => window.__game.home.openArmies(army), army);
@@ -168,6 +179,7 @@ for (const [w, h] of SIZES) {
           }
         }
       }
+      toWebp(OUT);
     } catch (e) {
       errors++;
       console.log('FAILED', scene, w, String(e.message).split('\n')[0]);
