@@ -28,10 +28,13 @@ export function regroup(kept: readonly string[], group: string, names: readonly 
   return { keep: [...kept.filter((k) => !k.startsWith(`${group}:`)), ...mine], drop };
 }
 
-/** Whether the kept sheets may be taken back by the graphics memory's own tidying now: never while a fight is on (one may be needed
- *  again at any moment of it), freely otherwise (the next deploy hands back what the next fight needs). */
-export const mayRelease = (fighting: boolean): boolean => !fighting;
+/** Whether the kept sheets may be taken back by the graphics memory's own tidying now: never while the board is up, in a fight or between
+ *  two waves (MARCH-STUTTER: let go after each fight, the sheets the next went to the graphics card again one a frame in the deploy, under
+ *  the camera's ease and the king's glide, a stutter the owner saw; a fight holds them all, so keeping them adds nothing to the most the
+ *  game holds), and freely once the board is left for the home screen. */
+export const mayRelease = (onBoard: boolean): boolean => !onBoard;
 
 /** Whether a sheet may be handed over on this frame: not in the middle of a fight (there it goes up when it is first drawn, as it
- *  always did; a hand-over is a stop, and a deploy is where a stop is not seen). */
-export const mayWarm = (fighting: boolean): boolean => !fighting;
+ *  always did), and, outside one, only on a still frame (MARCH-STUTTER: no march, the camera at rest, the king's disc arrived:
+ *  `handOverRules.ts` `stillFrame`), where a hand-over's stop is not seen. */
+export const mayWarm = (fighting: boolean, still = true): boolean => !fighting && still;

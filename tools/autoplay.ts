@@ -44,6 +44,7 @@ import { spellSlots } from '../src/sim/spellSlots';
 import { armDecree } from '../src/sim/decrees';
 import { TOWER_SPELLS } from '../src/sim/spellSources';
 import { giveMastery, MASTERY_AUTO } from './skills/mastery';
+import { GOOD_CASTS, GOOD_REACT } from '../src/sim/autoCast';
 
 export { strengthOf };
 
@@ -61,9 +62,9 @@ if (typeof process === 'undefined' || process.env?.LIVES !== '1') LIVES_RULE.on 
 // player" 4000 and 2 (the design, section 12). The director's call: the good player is the tools' default player, so unset is 1500 and 4,
 // and every pinned window is measured with it; `BOT_REACT=0` with `BOT_CASTS=0` casts as the chooser did before, at once and without a cap
 // ("instant"). `BOT_KING=<school>`: it casts that king's slots as a new save has them (the king's own two spells) and arms its Decree.)
-/** The good hand-casting player (the design, section 12): a 1.5 s reaction and at most four casts a wave. */
-export const GOOD_REACT = 1500;
-export const GOOD_CASTS = 4;
+/** The good hand-casting player (the design, section 12): a 1.5 s reaction and at most four casts a wave (kept in `sim/autoCast.ts`, where
+ *  an auto-replay reads it too). */
+export { GOOD_REACT, GOOD_CASTS };
 const env = (k: string): string | undefined => (typeof process === 'undefined' ? undefined : process.env?.[k]);
 export const botSpells: { on: boolean; loadout?: SpellId[]; react?: number; casts?: number; king?: string } = {
   on: env('BOT_SPELLS') !== '0',

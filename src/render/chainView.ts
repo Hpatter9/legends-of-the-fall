@@ -169,6 +169,8 @@ export class ChainView {
     this.view.demote(old.board, o.u, o.v);
     this.view.build(next.board, look(next), next.rot, true);
     this.view.setScenery(this.scenes(from));
+    // (MARCH-STUTTER: the section walked off begins to be made into its picture now, a slice a frame through the walk: `retireAhead`)
+    this.view.retireAhead(look(old));
     const { board: comp, minU, minV } = seam(old, next);
     const walkFrame: Frame = { rot: 0, ou: minU - next.origin.u, ov: minV - next.origin.v };
     const delay: number[] = [];

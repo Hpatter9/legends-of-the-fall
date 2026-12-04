@@ -28,6 +28,11 @@ import { autoDecree } from './decrees';
 
 /** The least time between two spells cast on their own (ms): a beat for the eye, and no burst of three at once. */
 export const AUTO_GAP_MS = 1500;
+/** KING-FIRST 6's good hand-casting player (the design, section 12): a spell cast only once the chooser has wanted it this long (ms), a
+ *  human's delay, and at most this many casts a wave. The tools' bot plays as this player (`tools/autoplay.ts`), and AUTO-PLAY-CASTS: an
+ *  auto-replay casts at this pace (docs/notes/auto-play-casts.md). */
+export const GOOD_REACT = 1500;
+export const GOOD_CASTS = 4;
 /** A foe with less than this share of its health left is nearly done: the heroes will finish it, a spell would be wasted on it. */
 export const SPENT = 0.25;
 /** An area spell is cast on at least this many foes worth hitting (or on fewer when they are all that is left, or on the boss). */

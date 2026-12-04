@@ -189,6 +189,7 @@ import { lockVista, setBackdrop, setVistaRest, panBackdrop } from './render/back
 import { surfaceCorners, type Plateau } from './render/vistaRules';
 import { BoardView, loadBoardArt } from './render/boardView';
 import { keepGroup, readyStep } from './render/texReady';
+import { quiet, stillFrame, stillRun } from './render/handOverRules';
 import { fighterSheets } from './render/texReadyRules';
 import { rearView } from './render/heroFacing';
 import { warmNow } from './render/boardWarmRules';
@@ -293,6 +294,7 @@ import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
 import { coachOn, COVERED_TIPS, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
 import { bossFigure, foeFace } from './foeFace';
+import { GOOD_CASTS, GOOD_REACT } from './sim/autoCast';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
@@ -1527,8 +1529,10 @@ class Game {
     // (MARCH-STAYS: the next fight rehearsed, with the squad set down on it as the deploy will set it: the fight's own board has
     // traps, a flood and foes the section's plain board has not, and a hero whose tile one of them took stood there and then jumped
     // to a free tile at the hand-over. Each walks to the tile it will really take. Nothing of the run is changed by the rehearsal)
+    let rehearsal: Battle | null = null;
     try {
-      for (const [id, at] of this.squadOnto(startStage(this.run, 'never')))
+      rehearsal = startStage(this.run, 'never');
+      for (const [id, at] of this.squadOnto(rehearsal))
         if (at) {
           this.placed.set(String(id), at);
           goals.set(String(id), at);
@@ -1559,6 +1563,10 @@ class Game {
       delete document.body.dataset.move;
       this.revealDestination(next);
     });
+    // (MARCH-STUTTER: the next fight's own board (the rehearsal's: its traps, its flood, its foes' ground) painted ahead through the march
+    // and the stand, a few columns a frame, so the deploy's build finds them painted and on the graphics card: the section's board the
+    // march builds lacks them, and they were painted and handed over in the deploy's first frame)
+    if (rehearsal) this.boardView.prewarm(rehearsal.board, { boss: !!waveArmyOf(this.run) && isBossRun(this.run) }, next.rot);
     this.survey = false;
   }
 
@@ -2024,6 +2032,8 @@ class Game {
     if (this.standOn) return;
     if (this.homeUp && b.phase !== 'fight') {
       diagRest();
+      // (MARCH-STUTTER: the board is left: the sheets kept on the graphics card for it may be taken back now)
+      readyStep(this.app.renderer, false, false, false);
       this.app.ticker.stop();
       return;
     }
@@ -2051,7 +2061,9 @@ class Game {
       this.resumeFight();
     }
     // (WAVE-DELAY: the large sheets a fight draws from go to the graphics card ahead of it, one a frame: `texReady.ts`)
-    readyStep(this.app.renderer, b.phase === 'fight');
+    // (MARCH-STUTTER: held there through a hand-over too, and handed over only on a still frame: no march, the camera at rest, the king's
+    // disc arrived; never under the deploy's ease or the disc's glide, where the stop was seen)
+    readyStep(this.app.renderer, b.phase === 'fight', true, quiet(this.stillFrames));
     if (this.auto) this.autoTick(dt);
     // (an ultimate's moment (ULT-CUTIN) moves on in real time, whatever the fight's speed; it stands still while a scene or a sheet is up)
     // (DUEL-SHOW: a duel's show is dropped once the board is another fight's; through its walk-in the fight is held)
@@ -2260,7 +2272,7 @@ class Game {
     }
     if (this.destinationReveal) this.stepDestinationReveal(dt, elapsed);
     if (this.survey) this.standBack(dt);
-    this.boardView.pump();
+    this.boardView.pump(quiet(this.stillFrames));
     this.boardView.step(dt);
     // (a Calamity zone's pillars and statues fade while a fighter stands behind them, `zoneLife.ts`)
     this.boardView.fadeOver([...this.sprites.values()], dt);
@@ -2333,7 +2345,19 @@ class Game {
     }
     this.easeSafe(dt);
     this.place();
+    // (MARCH-STUTTER: whether this frame was a still one, for the work that waits for the screen to be at rest: `handOverRules.ts`)
+    const k = this.scale * this.zoom;
+    const last = this.lastCam;
+    const still = stillFrame({ marching: this.chain.active, camPx: Math.hypot(this.cx - last.x, this.cy - last.y) * k, zoomStep: this.zoom - last.zoom, discSpeed: this.kingField.root.visible ? this.kingField.speed : 0 });
+    this.stillFrames = stillRun(this.stillFrames, still);
+    last.x = this.cx;
+    last.y = this.cy;
+    last.zoom = this.zoom;
   }
+
+  /** MARCH-STUTTER: the camera as it stood at the end of the last frame, and how many still frames there have been in a row. */
+  private lastCam = { x: 0, y: 0, zoom: 1 };
+  private stillFrames = 0;
 
   private destinationReveal: { armed: boolean; left: number; x: number; y: number; zoom: number } | null = null;
   private destinationsSeen = new Set<string>();
@@ -2729,6 +2753,7 @@ class Game {
 
   /** Fit the board into the room the bench and the top bar leave: it is zoomed in and panned. */
   private layout(): void {
+    this.box = null;
     this.fx.fitScreen(viewW(), viewH());
     this.weather.resize(this.app.screen.width, this.app.screen.height);
     const panel = $('panel').getBoundingClientRect();
@@ -2929,6 +2954,20 @@ class Game {
   }
 
   /** Put the world where the camera says, and slide the backdrop's layers a little the other way. */
+  /** MARCH-STUTTER: the canvas's box on the page, measured once and kept until the page is laid out again (`layout`, a resize). The
+   *  canvas is fixed to the window (`#stage`), so nothing else moves it; asked every frame (the runes' orbits, the vista's lock), the
+   *  page's layout was worked out afresh in the frame after each change to the page (the bench, the runes' row, a toast), up to a
+   *  hundred and fifty ms of a slowed phone's frame in the deploy. */
+  private box: { left: number; top: number; width: number; height: number } | null = null;
+  private canvasBox(): { left: number; top: number; width: number; height: number } {
+    if (this.box) return this.box;
+    const r = this.app.canvas.getBoundingClientRect();
+    const box = { left: r.left, top: r.top, width: r.width, height: r.height };
+    // (an empty box (the canvas not laid out yet) is not kept)
+    if (box.width > 0) this.box = box;
+    return box;
+  }
+
   private place(): void {
     const k = this.scale * this.zoom;
     this.world.scale.set(k);
@@ -2944,9 +2983,9 @@ class Game {
     // (a land's painting is locked to the board: its plateau under the board's tiles)
     {
       // (in the page's px: the canvas's own place and its size against the stage's, which a frame on it does not move)
-      const c = this.app.canvas;
-      const r = (c.offsetWidth || this.app.screen.width) / this.app.screen.width;
-      lockVista(k * r, c.offsetLeft + this.baseX * r, c.offsetTop + this.baseY * r, this.surface);
+      const c = this.canvasBox();
+      const r = (c.width || this.app.screen.width) / this.app.screen.width;
+      lockVista(k * r, c.left + this.baseX * r, c.top + this.baseY * r, this.surface);
     }
     // (the labels may use the board's room on the screen, in world px)
     const w = this.world;
@@ -3123,11 +3162,22 @@ class Game {
   }
   /** QUEST-POSSIBLE: the Auto switches a taken quest holds off for this fight (the player's own setting is left as it is). */
   private autoHeld: AutoHold = {};
-  /** Tell the battle what Auto covers (AUTO-CAST): the heroes' ultimates only. KING-FIRST 6 (hand casting, the owner's rule "no auto cast"):
-   *  the king's spells and the Decree are cast by the player's hand alone, in every fight and under auto-replay, which casts none. */
+  /** Tell the battle what Auto covers (AUTO-CAST). KING-FIRST 6 (hand casting, the owner's rule "no auto cast"): in a fight the player
+   *  plays, the king's spells and the Decree are cast by the player's hand alone, and Auto covers the heroes' ultimates only.
+   *  AUTO-PLAY-CASTS (the owner: "in auto play, ultimates and spells are automatic"): under an auto-replay the game plays the waves, so it
+   *  casts them too: the king's spells (his cast list) and the Decree by the chooser, at the good hand-casting player's pace (`GOOD_REACT`,
+   *  `GOOD_CASTS`), and every ultimate on its own (`ultAutoOn`). Called every frame: the chooser's own state is left as it is. */
   private setAutoOn(b: Battle): void {
     b.autoUlt = this.ultAutoOn();
-    b.autoSpells = undefined;
+    if (!this.auto) {
+      b.autoSpells = undefined;
+      b.autoReact = undefined;
+      b.autoCasts = undefined;
+      return;
+    }
+    b.autoSpells ??= kingCastList(this.meta, settings().ruler);
+    b.autoReact = GOOD_REACT;
+    b.autoCasts = GOOD_CASTS;
   }
   /** The Auto button as the save and the replay have it. */
   private showAuto(): void {
@@ -5247,7 +5297,7 @@ class Game {
 
   /** RUNE-FLOAT: each frame, the orbits laid round the heroes who wear runes (still for reduced motion). */
   private orbitRunes(): void {
-    const box = this.app.canvas.getBoundingClientRect();
+    const box = this.canvasBox();
     const sx = box.width / (this.app.renderer.screen.width || box.width);
     this.runeOrbit.frame(performance.now(), this.chain.active ? [] : this.wearers(), reducedMotion(), (root, x, y) => {
       const p = root.toGlobal({ x, y });

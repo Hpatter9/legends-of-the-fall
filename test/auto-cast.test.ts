@@ -162,8 +162,8 @@ test('autoCast casts through castSpell (mana, cooldown and the gap), and the War
   assert.ok(!ev.some((x) => x.kind === 'eidolon'));
 });
 
-// (KING-FIRST 6, hand casting: BATTLE-POLISH's saved Auto spells setting went with the switch; the page never sets `autoSpells`, so a
-// fight casts nothing on its own: only the tools' bots set it)
+// (KING-FIRST 6, hand casting: BATTLE-POLISH's saved Auto spells setting went with the switch; a fight the player plays never sets
+// `autoSpells`, so it casts nothing on its own: only the tools' bots and, since AUTO-PLAY-CASTS, an auto-replay set it)
 test('KING-FIRST 6: with no spells handed to Auto, a fight casts no spell and no Decree on its own', () => {
   const b = startBattle(5);
   bareBoard(b);
