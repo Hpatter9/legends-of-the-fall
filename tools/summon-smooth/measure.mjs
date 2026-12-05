@@ -1,6 +1,6 @@
 // SUMMON-SMOOTH (docs/notes/summon-smooth.md): what the summoning's show costs on a slow phone. The page's CPU is throttled (4 times by
 // default, close to a mid-range Android), the sanctum opened, and two draws made in the real page: a ten-stone draw with "Reveal all"
-// pressed and its new heroes' reveals played through, and a single stone that brings a hero in. Through each, every frame's time (the gap
+// (since SUMMON-FLIP "Flip all"; the single draw's card is tapped) pressed and its new heroes' reveals played through, and a single stone that brings a hero in. Through each, every frame's time (the gap
 // between two animation frames) and every long task (the browser's own timing) are kept, in two windows: the cards (from the draw to
 // the last card turned) and the reveals (from there until the screen is free).
 //
@@ -87,11 +87,19 @@ async function take(run) {
     await start();
     let pressed = 0, turned = 0;
     if (revealAll) {
-      // ("Reveal all" as soon as it is offered)
+      // ("Reveal all", since SUMMON-FLIP "Flip all" (the same button, `#revealAll`), as soon as it is offered)
       for (let i = 0; i < 100 && !pressed; i++) {
         pressed = await page.evaluate(() => { const b = document.getElementById('revealAll'); const t = performance.now(); if (b && !b.hidden && document.querySelector('#reveal .tarotResult')) { b.click(); return t; } return 0; });
         if (!pressed) await page.waitForTimeout(30);
       }
+    }
+    else {
+      // (SUMMON-FLIP: nothing turns by itself: the single card is tapped as soon as it lies there, as a player would)
+      for (let i = 0; i < 100 && !pressed; i++) {
+        pressed = await page.evaluate(() => { const c = document.querySelector('#reveal .tarotTurn'); const t = performance.now(); if (c) { c.click(); return t; } return 0; });
+        if (!pressed) await page.waitForTimeout(30);
+      }
+      pressed = 0;
     }
     for (let i = 0; i < 400 && !(await allUp()); i++) await page.waitForTimeout(50);
     turned = await now();
