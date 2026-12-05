@@ -3,10 +3,10 @@
 // pose ... ethereal background animated ... clicking them would bring up the card."
 //
 // One canvas, a screen or more wide (`heroFieldRules.ts`): the owner's painted spirit plain with drifting motes, breathing light
-// shafts, glowing runes and mist; every hero in the game on it. HERO-FIELD 2 (docs/notes/hero-field-2.md): the owned stand in two or
-// three rows along its front, each playing its battle sheet's idle with its name and level under its feet (no plate behind the words);
-// one shaded blob of a random size stands for each hero still locked, in a distant crowd behind them all, and the field is as wide as the
-// rows need, panned sideways. A tap on an owned hero opens its sheet, its gold chevron opens its next step, a tap on the blobs says how many are still to unlock. The row of buttons
+// shafts, glowing runes and mist; every hero in the game on it. HERO-ROW (docs/notes/hero-row.md): the owned stand in one row along its
+// front, the strongest at its left end, each playing its battle sheet's idle with its name and level under its feet (no plate behind the
+// words); one shaded blob of a random size stands for each hero still locked, in a distant crowd behind them all (HERO-FIELD 2,
+// docs/notes/hero-field-2.md), and the field is as long as the row needs, panned sideways. A tap on an owned hero opens its sheet, its gold chevron opens its next step, a tap on the blobs says how many are still to unlock. The row of buttons
 // is gone. Looks only: it reads the meta and changes nothing.
 //
 // Cheap on a phone (COOL-RUN): only heroes on the screen are drawn and move; the plain is drawn once and copied; the loop runs at 30 frames
@@ -53,7 +53,8 @@ export interface FieldHooks {
 }
 
 /** An owned hero's name and level under its feet, at the screen's size (CSS px). */
-const PLATE_H = 20;
+/** A plate's height (px on the screen): HERO-ROW's larger name and level, the one row having the room. */
+const PLATE_H = 26;
 /** The title's room (CSS px, as heroField.css lays it). */
 const HEAD_PX = 40;
 /** How many blob shapes or plates are made in one frame at most, so a first look never stops the page. */
@@ -175,8 +176,8 @@ export class HeroField {
   /** The field's size and the heroes' places, for the page's size now. */
   private lay(): void {
     if (!this.vw || !this.meta) return;
-    // (HERO-FIELD 2: the owned in two or three rows, the blobs a distant crowd behind them, the field as wide as the rows need; the title over the
-    //  sky by its size in heroField.css: measured, it reads 0 on a page not yet laid out)
+    // (HERO-ROW: the owned in one row, the blobs a distant crowd behind it, the field as long as the row needs; the title over the sky by
+    //  its size in heroField.css: measured, it reads 0 on a page not yet laid out)
     const lay = clumpField(this.heroes.length, this.locked, this.vw, this.vh, Math.max(this.vh * SKY_SHARE, HEAD_PX + 34), this.meta.seed ?? 1);
     ({ w: this.w, h: this.h } = lay);
     this.blobs = lay.blobs;
@@ -189,7 +190,7 @@ export class HeroField {
         hero.sheet = look;
       }
     });
-    // (it opens on the strongest heroes, in the front row's middle)
+    // (it opens on the strongest heroes, at the row's left end)
     this.homeX = lay.owned[0]?.x ?? lay.w / 2;
     this.cam = this.cam ? clampCam(this.cam, this.vw, this.vh, this.w, this.h) : homeCam(this.vw, this.vh, this.w, this.h, this.homeX);
     this.dirty = true;
@@ -812,22 +813,22 @@ export class HeroField {
       g.fillStyle = fill;
       g.fillText(text, x, y);
     };
-    let size = 10;
+    let size = 12.5;
     const name = heroName(kind);
     g.font = `700 ${size}px Georgia, serif`;
-    while (size > 7.5 && g.measureText(name).width > PLATE_W - 6) g.font = `700 ${(size -= 0.5)}px Georgia, serif`;
-    outlined(fitText(g, name, PLATE_W - 6), PLATE_W / 2, 6.5, '#ffefc8');
+    while (size > 9 && g.measureText(name).width > PLATE_W - 6) g.font = `700 ${(size -= 0.5)}px Georgia, serif`;
+    outlined(fitText(g, name, PLATE_W - 6), PLATE_W / 2, 8, '#ffefc8');
     const lv = `Lv ${levelOfKind(m, kind)}`;
     const rank = Math.min(takenRank(m, kind), MAX_RANK);
-    g.font = '600 8.5px Georgia, serif';
+    g.font = '600 10.5px Georgia, serif';
     const lw = g.measureText(lv).width;
-    const sw = rank * 7;
+    const sw = rank * 8;
     const x0 = PLATE_W / 2 - (lw + (rank ? 3 + sw : 0)) / 2;
     g.textAlign = 'left';
-    outlined(lv, x0, 15.5, '#d8e8ff');
+    outlined(lv, x0, 19.5, '#d8e8ff');
     for (let i = 0; i < rank; i++) {
-      star(g, x0 + lw + 6.5 + i * 7, 15, 4, 'rgba(8,10,22,.9)');
-      star(g, x0 + lw + 6.5 + i * 7, 15, 3.2, '#ffd36a');
+      star(g, x0 + lw + 7 + i * 8, 19, 4.5, 'rgba(8,10,22,.9)');
+      star(g, x0 + lw + 7 + i * 8, 19, 3.6, '#ffd36a');
     }
     return c;
   }

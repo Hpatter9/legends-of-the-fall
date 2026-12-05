@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  BACK_SCALE, FIG_MIN, ROWS_MAX, ROWS_MIN, ZOOM_MAX, ZOOM_MIN, blobBox, chevronAt, clampCam, clumpField, fieldOrder, paintingFit, paintingTiles, SKY_SHARE, figureBox, homeCam,
+  FIG_MAX, FIG_MIN, PLATE_ROOM, ZOOM_MAX, ZOOM_MIN, blobBox, chevronAt, clampCam, clumpField, fieldOrder, paintingFit, paintingTiles, SKY_SHARE, figureBox, homeCam,
   onScreen, plateWidth, seeded, tapBlob, tapChevron, tapHero, TAP_MIN_PX, type FieldLayout,
 } from '../src/heroFieldRules';
 import { ALL_HEROES } from '../src/sim/units';
@@ -24,12 +24,12 @@ const OWNED = [1, 6, 18, 40, 60, ALL];
 /** An owned hero's name and level on the screen at zoom 1 (world px), and its body. */
 const plateOf = (sp: FieldLayout['owned'][number]) => {
   const w = plateWidth(sp.slot, 1);
-  return { x0: sp.x - w / 2, x1: sp.x + w / 2, y0: sp.y + 1, y1: sp.y + 21 };
+  return { x0: sp.x - w / 2, x1: sp.x + w / 2, y0: sp.y + 1, y1: sp.y + 27 };
 };
 const bodyOf = (sp: FieldLayout['owned'][number]) => ({ x0: sp.x - sp.fig * 0.3, x1: sp.x + sp.fig * 0.3, y0: sp.y - sp.fig, y1: sp.y });
 const hit = (a: { x0: number; x1: number; y0: number; y1: number }, b: { x0: number; x1: number; y0: number; y1: number }) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
-test('HERO-FIELD 2: every hero is on the field, the owned in two or three rows and one blob for each locked hero, at the three phones', () => {
+test('HERO-ROW: every hero is on the field, the owned in one row and one blob for each locked hero, at the three phones', () => {
   for (const ph of PHONES)
     for (const n of OWNED) {
       const f = lay(n, ph);
@@ -37,18 +37,19 @@ test('HERO-FIELD 2: every hero is on the field, the owned in two or three rows a
       assert.equal(f.owned.length, n);
       assert.equal(f.blobs.length, ALL - n, `one blob for each locked hero (${n} owned)`);
       assert.equal(f.h, vh);
-      // (the owner's "keep it to 2 or 3 rows only": the field spans sideways as wide as those rows need, a screen at least)
-      const rows = new Set(f.owned.map((sp) => sp.row)).size;
-      assert.ok(rows <= ROWS_MAX && (rows >= ROWS_MIN || n < ROWS_MIN), `${rows} rows at ${vw} with ${n} owned`);
+      // (the owner's "the unlocked heroes in one row as long as possible": one line of feet, left to right in their order, the field as
+      //  long as the row needs, a screen at least)
+      assert.ok(Math.max(...f.owned.map((sp) => sp.y)) - Math.min(...f.owned.map((sp) => sp.y)) <= 4, `one row at ${vw} with ${n} owned`);
+      f.owned.forEach((sp, i) => i && assert.ok(sp.x > f.owned[i - 1].x, `in order along the row at ${vw}`));
       const across = Math.max(...f.owned.map((sp) => figureBox(sp).x1)) - Math.min(...f.owned.map((sp) => figureBox(sp).x0));
       assert.ok(f.w >= vw && f.w <= Math.max(vw, across + f.owned[0].slot * 2 + vw * 0.2 + 1), `width at ${vw}, ${n} owned: ${f.w}`);
       for (const sp of f.owned) {
         const b = figureBox(sp);
         assert.ok(b.x0 >= 0 && b.x1 <= f.w, `inside the width at ${vw}`);
         assert.ok(sp.y - sp.fig >= TOP(vh) - 1, `under the sky and the title at ${vw}`);
-        assert.ok(sp.y + 22 <= vh, `its name on the field at ${vw}`);
-        // (never smaller than the least figure, the back rows a tenth smaller still)
-        assert.ok(sp.fig >= Math.floor(FIG_MIN * BACK_SCALE), `tall enough to read at ${vw}: ${sp.fig}`);
+        assert.ok(sp.y + PLATE_ROOM <= vh, `its name on the field at ${vw}`);
+        // (no smaller than the two or three rows drew them (62 at most), and larger where the one row frees the room)
+        assert.ok(sp.fig >= FIG_MIN && sp.fig <= FIG_MAX, `tall enough to read at ${vw}: ${sp.fig}`);
       }
       for (const bl of f.blobs) {
         const b = blobBox(bl);
@@ -80,29 +81,29 @@ test('every owned hero is tappable: a tap at its middle finds it, at the three p
     }
 });
 
-test('the rows span: the strongest in the front row\'s middle and on the opening view, the field wider as more are owned', () => {
+test('the row spans: the strongest at its left end and on the opening view, the field longer as more are owned', () => {
   for (const ph of PHONES) {
     const [vw, vh] = ph;
     const f = lay(18, ph);
-    const front = f.owned.filter((s) => s.row === 0);
-    assert.ok(Math.abs(f.owned[0].x - f.w / 2) <= f.owned[0].slot * 0.6, 'the first in the middle of the front row');
-    assert.ok(front.length >= f.owned.length / ROWS_MAX, 'the front row as full as any');
-    // (the page opens on the strongest: the first five whole on the opening view)
+    assert.ok(f.owned[0].x < vw / 2, 'the first at the left end');
+    // (the figures larger than the two or three rows drew them, at every phone)
+    assert.ok(f.owned[0].fig > 62, `larger than before at ${vw}: ${f.owned[0].fig}`);
+    // (the page opens on the strongest: the first three whole on the opening view)
     const cam = homeCam(vw, vh, f.w, f.h, f.owned[0].x);
-    for (const sp of f.owned.slice(0, 5)) {
+    for (const sp of f.owned.slice(0, 3)) {
       const b = figureBox(sp);
       assert.ok((b.x0 - cam.x) * cam.s + vw / 2 >= 0 && (b.x1 - cam.x) * cam.s + vw / 2 <= vw, `${sp.x} on the opening view at ${vw}`);
     }
-    // (more owned, a wider field, never taller rows)
+    // (more owned, a longer field, the figures the same size; a row shorter than the screen stands in its middle)
     const big = lay(60, ph);
-    assert.ok(big.w > f.w && big.w > vw * 2, `60 owned span several screens at ${vw}: ${big.w}`);
-    // (the back rows a little smaller)
-    const back = f.owned.reduce((a, b) => (b.row > a.row ? b : a));
-    assert.ok(back.fig <= f.owned[0].fig);
+    assert.ok(big.w > f.w && big.w > vw * 8, `60 owned span many screens at ${vw}: ${big.w}`);
+    assert.equal(big.owned[0].fig, f.owned[0].fig);
+    const one = lay(2, ph);
+    assert.ok(Math.abs((one.owned[0].x + one.owned[1].x) / 2 - one.w / 2) <= one.owned[0].slot * 0.1, 'a short row in the middle');
   }
 });
 
-test('HERO-FIELD 2: the blobs always stand behind every hero, a distant crowd across the whole width, smaller and hazier further back', () => {
+test('HERO-FIELD 2 (and HERO-ROW): the blobs always stand behind every hero, a distant crowd across the whole width, smaller and hazier further back', () => {
   for (const ph of PHONES)
     for (const n of [...OWNED, 2, 3, 69])
       for (const seed of [1, 7, 4242]) {
@@ -257,9 +258,10 @@ test('the idle plays each hero out of step, and holds its first frame with motio
 });
 
 test('a name\'s width is nine tenths of its slot less a gap, in steps of four, never too narrow to read', () => {
-  assert.equal(plateWidth(60, 1), 48);
-  assert.equal(plateWidth(60, 2.4), 84);
-  assert.equal(plateWidth(20, 1), 44);
+  // (HERO-ROW: the names a size larger, so the plates are a little wider at most and at least)
+  assert.equal(plateWidth(76, 1), 64);
+  assert.equal(plateWidth(76, 2.4), 96);
+  assert.equal(plateWidth(20, 1), 56);
   for (const s of [1, 1.3, 1.7, 2.4]) assert.equal(plateWidth(63, s) % 4, 0);
 });
 
