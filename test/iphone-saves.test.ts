@@ -164,7 +164,8 @@ test('a bad code is refused with its reason, and nothing of the save here is tou
     // (the page's way: the code read and checked in full; only a code that reads goes on to the confirmation and the write)
     const r = await decodeSave(code);
     assert.deepEqual(r, { trouble: why }, JSON.stringify(code.slice(0, 30)));
-    if ('pack' in r) applySave(here, SAVE_KEYS, r.pack);
+    const read = r as Awaited<ReturnType<typeof decodeSave>>;
+    if ('pack' in read) applySave(here, SAVE_KEYS, read.pack);
     assert.deepEqual(here.m, before, 'the save here is as it was');
     assert.ok(CODE_WORDS.trouble[why as keyof typeof CODE_WORDS.trouble]);
   }
