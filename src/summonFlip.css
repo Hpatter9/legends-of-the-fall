@@ -1,0 +1,51 @@
+/* SUMMON-FLIP (docs/notes/summon-flip.md): a draw's cards hold the stage alone, face down, until every one is turned (`gacha.ts`
+   `flipStage`). The rest of the sanctum (its heading and stones, the result line, the pity line, the rules, the row nearest to joining,
+   the collection and the draw buttons) is hidden meanwhile, and comes back once the new heroes' reveals have played. */
+#gacha.flipStage > header, #gacha.flipStage .gachaActions, #gacha.flipStage #resultIntro, #gacha.flipStage #pity,
+#gacha.flipStage #summonRules, #gacha.flipStage #nearRow, #gacha.flipStage #collectionPanel, #gacha.flipStage #reveal .tarotTotals { display: none !important; }
+#gacha.flipStage .gachaBody { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; overflow: hidden; padding: 8px 4px; }
+
+/* The cards, as large as fits (`spreadFit`: --cols across, each --card-w wide), a last short row centred */
+#gacha.flipStage #reveal.tarotStage { display: flex !important; flex-wrap: wrap; justify-content: center; align-content: center; gap: 8px;
+  width: calc(var(--cols, 5) * var(--card-w, 70px) + (var(--cols, 5) - 1) * 8px); max-width: 100%; padding: 0; grid-template-columns: none !important; }
+#gacha.flipStage #reveal.tarotStage .tarotResult { width: var(--card-w, 70px); flex: none; }
+#gacha.flipStage #reveal.tarotSingle .tarotResult { width: var(--card-w, 230px); }
+#gacha #reveal.tarotStage .tarotInfo .tarotName { font-size: clamp(11px, calc(var(--card-w, 70px) * 0.11), 18px); }
+#gacha #reveal.tarotStage .tarotInfo .tarotGain { font-size: clamp(10px, calc(var(--card-w, 70px) * 0.095), 15px); }
+#gacha #reveal.tarotStage .tarotTurn { cursor: pointer; }
+
+/* Each back hints at what lies under it: a new hero's glows gold and breathes, a lucky draw's shimmers; a plain one is the plain back */
+#gacha #reveal .tarotResult.hint-hero:not(.up) .tarotTurn { filter: drop-shadow(0 0 10px #ffd76acc) drop-shadow(0 0 3px #fff2c4); animation: sfHeroGlow 1.6s ease-in-out infinite; }
+#gacha #reveal .tarotResult.hint-hero:not(.up) .tarotSide.back .tarotCard { background: radial-gradient(ellipse at 50% 46%, #a8802e, #2d1f08 70%); }
+#gacha #reveal .tarotResult.hint-lucky:not(.up) .tarotTurn { filter: drop-shadow(0 0 7px #c1ffd1aa); animation: sfLucky 2.2s ease-in-out infinite; }
+@keyframes sfHeroGlow { 50% { filter: drop-shadow(0 0 18px #ffd76a) drop-shadow(0 0 5px #fff2c4); transform: translateY(-2px); } }
+@keyframes sfLucky { 50% { filter: drop-shadow(0 0 12px #c1ffd1); } }
+/* (a tap is invited: the face-down card lifts a little under the finger) */
+#gacha #reveal .tarotResult:not(.up) .tarotTurn:active { transform: scale(.97); }
+
+/* The turn: a lift and a flip with a little overshoot, a flash of light as the face comes round */
+#gacha #reveal.tarotStage .tarotTurn > .tarotSide { transition: transform .55s cubic-bezier(.3, 1.35, .5, 1); }
+#gacha #reveal.tarotStage .tarotResult.up .tarotTurn { animation: sfTurnLift .55s ease-out; }
+@keyframes sfTurnLift { 40% { transform: translateY(-8px) scale(1.06); } }
+
+/* A new hero's sealed face: gold, a star, its hero kept for the reveal */
+#gacha #reveal .tarotCard.sealed { background: radial-gradient(ellipse at 50% 46%, #f0c45a, #5a3a0c 70%); }
+#gacha #reveal .tarotCard.sealed .tarotQ { color: #fff6d8; text-shadow: 0 0 12px #fff2c4, 0 0 4px #b8862f; }
+
+/* Flip all: under the cards, the only button on the stage */
+#gacha #flipFoot { display: flex; justify-content: center; }
+#gacha #flipFoot[hidden] { display: none; }
+#gacha #flipFoot #revealAll { min-height: 44px; padding: 6px 22px; font: 900 16px var(--display); letter-spacing: .5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* (a turn is an instant swap: no flip, no lift, no breathing glow; the hints stay, still) */
+  #gacha #reveal.tarotStage .tarotTurn > .tarotSide { transition: none !important; }
+  #gacha #reveal .tarotResult .tarotTurn { animation: none !important; }
+}
+
+/* (on the stage a card's words are its name and what it gave, small, so the cards stay as large as fits; its bar and "to join" come
+   back with the screen, and the totals say it in full) */
+#gacha.flipStage #reveal.tarotStage .tarotInfo .tarotBar, #gacha.flipStage #reveal.tarotStage .tarotInfo .tarotBarLabel { display: none; }
+#gacha.flipStage #reveal.tarotStage .tarotInfo .tarotName { min-height: 0; margin-top: 4px; font-size: clamp(11px, calc(var(--card-w, 70px) * 0.13), 18px); }
+#gacha.flipStage #reveal.tarotStage .tarotInfo .tarotName.htStack small { display: none; }
+#gacha.flipStage #reveal.tarotSingle .tarotInfo .tarotName { font-size: 20px; }
