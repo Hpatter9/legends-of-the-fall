@@ -57,18 +57,36 @@ goes. There are no bars, no walk and no drone.
 
 ## The title card (`src/bossEntrance.ts`, `src/bossEntrance.css`)
 
-It is laid in the lower part of the screen, under the boss the camera holds, in the ornate standard's lettering:
+It is laid low on the screen, just over the bottom letterbox bar, under the boss the camera holds. The words are in the ornate
+standard's lettering, on the owner's painted war banner (BOSS-ENTRANCE-BANNER, PR #851):
 
-- the crest;
 - an eyebrow (Boss, Elite, Quest battle, Calamity guardian, Eidolon trial, Nemesis warchief...);
 - the name large;
 - the epithet;
 - a rule;
-- the quote in italics;
-- the known weakness, once the Library has learnt it (as the old card had).
+- the quote in italics.
 
-Behind the words lie the boss's painting, faint, as on the old card (BOSS-INTRO-FACES: its herald's, else its cine painting, else its
-sprite's figure), and a dark wash spreading out from behind it.
+Under the banner is the known weakness, once the Library has learnt it (as the old card had).
+
+**The banner** is a torn crimson war banner with a gilded scrolled frame and smoke at its torn ends.
+
+- **The file.** `art-source/boss-entrance/title-banner.png`, 1080x560, is packed to `src/art/ui/boss-banner.webp` (98 KB). It is served as
+  `ui/boss-banner.webp` and is in the service worker's list with the other ui files, so it plays offline.
+- **How it is laid.** It is 9-sliced (`border-image`), cut at its plain cloth's edges as measured on the painting: 205 px under its
+  top, 190 over its foot, and 160 in from either side.
+  - The gilt hems, the scrolls and the torn, smoking ends keep their size.
+  - The cloth stretches to the words.
+  - Its width is the screen's less 18 px (at most 440 px), and its borders are a share of that width.
+  - So the words always sit inside the red cloth, clear of the gilt: about 240 px of cloth at 360 wide, 265 at 393 and 275 at 412.
+- **Long names.** A name over 12 letters is set a size smaller, and one over 18 smaller again. The Minotaur Champion and the Calamity's
+  "Vorgrath the Hellbringer" then keep to two lines inside the cloth.
+- **Before it plays.** The banner is fetched and decoded with the boss's painting before the entrance begins (`warmBanner`; the
+  entrance waits for both).
+- **What it replaced.** It took the place of the CSS wash (`.beWash`, no longer shown) and of the crest over the name: the banner
+  carries its own gilt centrepiece.
+
+The boss's painting lies faint behind the banner, as on the old card (BOSS-INTRO-FACES: its herald's, else its cine painting, else its
+sprite's figure).
 
 ## The words (`src/bossWords.ts`)
 
@@ -113,7 +131,10 @@ and the trials'.
   - Each boss and size: the pan, mid-walk, the flex at the impact with the shake, the title card, and the short version when met again.
   - With motion reduced: `reduced-card-393`.
   - The clip: `entrance-393.mp4`, the Lich King's full entrance in real time.
-  - The tool's 141 checks all pass, with no page errors. The page's clock is held by the tool between moments, and the effects are
+  - The tool's 168 checks all pass, with no page errors. Since the banner, they include:
+    - the words inside the banner's cloth, its box less the painted borders, for each card and each short version;
+    - the banner on the screen and clear of the bottom bar;
+    - three long names laid on the card (`long-name-<w>`). The page's clock is held by the tool between moments, and the effects are
     stepped with it, frame by frame, to each moment (the flex shot is a quarter second after the blow), so the stills show what a player
     sees then.
 - **The soak** (`node tools/freeze-fix/soak.mjs --boss`): the soak needed two fixes of its own before it could play a boss's wave.
@@ -163,6 +184,5 @@ and the trials'.
 - **The landing blow** was at first the shows' `crash` beat. Where its rendered clip was not loaded it drew the painted packs' earth wave,
   solid and five times over; where it was, its first frames are a solid dome of dust. Either way, held on a still, it read as a bowl. It is
   now the entrance's own (`Fx.bossImpact`), as above.
-- **Art.** None is needed to play. One painting would lift the card: a torn war banner behind the name
-  (`docs/notes/boss-entrance-art-prompts.md`, a row in `docs/art-needed.md`); until it lands, the CSS wash stands in. At twice the
-  deploy's zoom the bosses' sheets read blocky; their sharpened sheets are already asked for (FOE-HIRES).
+- **Art.** The title card's banner was painted (PR #851) and is wired in (above); its row is off `docs/art-needed.md`. At twice the
+  deploy's zoom the bosses' sheets read blocky; their sharpened sheets are asked for (FOE-HIRES).
