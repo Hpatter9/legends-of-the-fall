@@ -17,6 +17,9 @@ numbers as before. So the foe stands exactly as large and in the same place on t
   def's `scale`, in layout units), the frame timings and row order (from the layout), the facing (`facesRight`), the idle boxes
   (`render/idleBoxData.ts` is measured from the 1x sheets, and nothing that reads it draws the board's sheet), the shadows and the
   tap targets.
+- **The idle boxes' script** (`tools/summon-smooth/idle-boxes.py`) leaves `src/art/units/hires/` out, as it leaves the attack in-betweens:
+  it skips a sheet whose name two files share, so the copies there made it drop the 25 foes' rows. It reads their 1x sheets, as the
+  pages do; run again, it gives the table as it stands (299 of 299 sheets; before the fix, 274).
 - **The pages drawn on a canvas** (the codex, the party line, the camp, the cards and portraits) keep the old 1x sheet: `loadSheet`
   keeps the 1x image for them (`images`), and the board's sheet is used by the board only.
 - **The attack's in-betweens** (`attackTexture`) draw at the sheet's own resolution, so a tween made from a painted sheet is as sharp.
