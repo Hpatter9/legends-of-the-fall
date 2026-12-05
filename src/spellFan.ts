@@ -11,6 +11,7 @@ import { canAfford, cooldownLeft, costOf, MANA_MAX, SPELLS, type SpellId } from 
 import type { Battle } from './sim/battle';
 import { spellIconHtml } from './spellIcons';
 import { BUTTON, burstDelay, dragPick, fanLayout, fanRelease, nodeUnder, type FanNode } from './spellFanRules';
+import { holdForDecree } from './decreeCard';
 
 /** A node's cost badge: "Free" for a Basic (KING-FIRST 1), else the mana it costs now. */
 const costWord = (id: SpellId, cost: number): string => (SPELLS[id].basic ? 'Free' : String(cost));
@@ -38,6 +39,8 @@ export interface SpellFanHost {
   decree(): { name: string; fill: number; ready: boolean; used: boolean } | null;
   /** Cast the Decree: whether it went off. */
   castDecree(): boolean;
+  /** DECREE-EXPLAIN: a hold on the Decree's crown: its card (what it is, how it fills, why to use it). */
+  explainDecree(): void;
   /** Whether motion is reduced (no burst: the nodes simply appear). */
   reduced(): boolean;
   /** The fan opened or closed, or a spell was picked or put back: the page refreshes its hint and its marks. */
@@ -134,11 +137,14 @@ export class SpellFan {
       const n = document.createElement('button');
       n.type = 'button';
       n.className = 'sfNode sfDecree';
-      n.title = `${dec.name}: your Decree, cast once a fight when its crown is full`;
+      n.title = `${dec.name}: your Decree, cast once a fight when its crown is full (hold to read it)`;
       n.setAttribute('aria-label', `Decree: ${dec.name}`);
       n.innerHTML = `<i class="sfCool" aria-hidden="true"></i><i class="sfCrown" aria-hidden="true"></i><em class="sfCost">Decree</em><b class="sfName">${dec.name}</b>`;
       n.addEventListener('pointerdown', (e) => e.stopPropagation());
+      // (DECREE-EXPLAIN: a hold opens its card, and that press casts nothing; a tap casts it once full)
+      const held = holdForDecree(n, () => this.host.explainDecree());
       n.addEventListener('click', () => {
+        if (held()) return;
         if (this.host.castDecree()) this.close();
       });
       this.nodesEl.append(n);

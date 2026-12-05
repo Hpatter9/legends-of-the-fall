@@ -28,6 +28,9 @@ export type TutorialMoment = 'deploy' | 'fight';
 /** (HERO-FIELD 2: 'castle', the Castle tab, where the Hall of Heroes stands beside the keep) */
 /** (TUTORIAL-REFRESH: 'quests', the quest board, opened from its bundle by the keep on the war table) */
 export type TutorialPage = 'tavern' | 'recruit' | 'council' | 'armies' | 'shop' | 'trial' | 'castle' | 'quests';
+/** (DECREE-EXPLAIN: 'decreeFull', a moment in a fight: the king's Decree full for the first time. The page raises its card itself
+ *  (`decreeCard.ts`, naming the ruler's own Decree); this entry keeps it once a save and lists it on the Tutorials page) */
+export type TutorialEvent = 'decreeFull';
 
 export interface Tutorial {
   id: string;
@@ -37,7 +40,7 @@ export interface Tutorial {
   /** A picture from the game's own art (a served path), where one fits. */
   art?: string;
   /** A wave's deploy screen, its fight's start, or the page it waits for. */
-  at: TutorialMoment | TutorialPage;
+  at: TutorialMoment | TutorialPage | TutorialEvent;
   /** What it lights on the deploy screen while its card is up (a selector), if that is on show. */
   point?: string;
   /** What opens it, read from the save. */
@@ -64,6 +67,22 @@ export const TUTORIALS: readonly Tutorial[] = [
     at: 'fight',
     open: firstArmy,
     when: 'Your first army beaten',
+    newer: true,
+  },
+  {
+    // (DECREE-EXPLAIN: the page's own card names the ruler's Decree; these lines are the general words, for the Tutorials page)
+    id: 'decree',
+    title: 'Your king\'s Decree',
+    lines: [
+      'The crown in the spell fan is your king\'s Decree: one great call a fight, with no aim, on every foe or every hero.',
+      'It fills from the mana that will not fit in the bar, from the mana your spells spend, and slowly by itself.',
+      'When the crown glows gold, tap it. Hold it any time to read what your Decree does.',
+      'Best saved for a boss, or for a wave about to break you.',
+    ],
+    art: 'ui/ic-crown.png',
+    at: 'decreeFull',
+    open: () => true,
+    when: 'Your Decree full for the first time in a fight',
     newer: true,
   },
   {

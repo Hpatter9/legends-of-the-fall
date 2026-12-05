@@ -295,6 +295,8 @@ import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sw
 import { coachOn, COVERED_TIPS, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
 import { bossFigure, foeFace } from './foeFace';
 import { GOOD_CASTS, GOOD_REACT } from './sim/autoCast';
+import { openDecreeCard } from './decreeCard';
+import { DECREE_TUTORIAL, decreeOfRuler } from './decreeWords';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
@@ -2089,6 +2091,8 @@ class Game {
       if (b.t > 0) this.waveTips = [];
       else if (!held && !this.intro && !this.ultm.queue.current && !this.eid.long && !this.taunts.busy && $('bossCard').hidden) return this.showWaveTips();
     }
+    // (DECREE-EXPLAIN: the first time a Decree fills in a fight the player plays, its card, the fight held: once a save, never over a show)
+    if (b.phase === 'fight' && !this.auto && !this.decreeCardUp && decreeReady(b) && !tutorialSeen(this.meta, DECREE_TUTORIAL) && !held && !this.intro && !this.ultm.queue.current && !this.eid.long && !this.taunts.busy && $('bossCard').hidden) return this.showDecreeCard(true);
     // (EIDOLONS: the call's cinematic moves on in real time; it may outlast the fight its strike ended)
     // (FREEZE-FIX: no show outlives the fight. The owner's freeze was a wave's end waiting, 10 to 20 s or for good, on shows with
     // nothing left to strike: once the fight is over the call and the moment playing are cut to a second of aftermath at most, and
@@ -3513,6 +3517,32 @@ class Game {
     if (why === 'player') this.showPauseCard(asked);
   }
 
+  /** DECREE-EXPLAIN: the Decree's card is up. */
+  private decreeCardUp = false;
+  /** DECREE-EXPLAIN: the Decree's card (`decreeCard.ts`), the fight held while it is up: raised the first time a Decree fills (`first`:
+   *  then marked seen in the save's tutorials), or asked for with a hold on its crown in the spell fan. */
+  private showDecreeCard(first: boolean): void {
+    if (this.decreeCardUp) return;
+    const b = this.b;
+    const id = (b.spells.decree?.id ?? decreeOfRuler(settings().ruler)) as DecreeId;
+    if (!DECREES[id]) return;
+    this.decreeCardUp = true;
+    const hold = b.phase === 'fight' && !this.paused;
+    if (hold) this.pauseFight('tips', false);
+    if (first) {
+      markTutorialSeen(this.meta, DECREE_TUTORIAL);
+      saveMeta(this.meta);
+    }
+    openDecreeCard(id, {
+      first,
+      where: 'fan',
+      onClose: () => {
+        this.decreeCardUp = false;
+        if (hold && this.paused === 'tips') this.resumeFight();
+      },
+    });
+  }
+
   /** Let the fight run on from exactly where it stood. */
   private resumeFight(): void {
     if (!this.paused) return;
@@ -3567,7 +3597,7 @@ class Game {
       meta: () => this.meta,
       save: () => saveMeta(this.meta),
       screen: () => this.coachScreen(),
-      hold: (on) => (on ? this.pauseFight('tips', false) : this.paused === 'tips' && !this.waveTips.length && !document.getElementById('tutorialCard') && this.resumeFight()),
+      hold: (on) => (on ? this.pauseFight('tips', false) : this.paused === 'tips' && !this.waveTips.length && !document.getElementById('tutorialCard') && !document.getElementById('decreeCard') && this.resumeFight()),
       tiles: () => this.coachBox(this.b.phase === 'deploy' ? this.deployBox() : null),
       spot: () => this.coachSpot(),
       pair: () => this.coachPair(),
@@ -5406,6 +5436,7 @@ class Game {
         if (done) this.refreshSpells();
         return done;
       },
+      explainDecree: () => this.showDecreeCard(false),
       castAll: (id) => {
         const done = castSpell(this.b, id, 0, 0);
         if (done) coach.event('spell');
