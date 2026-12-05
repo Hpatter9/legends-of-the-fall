@@ -92,3 +92,26 @@ body.spellFanOn[data-phase='fight']:not(.inDuel) .fhCutStack { left: 76px; }
 }
 /* (a spell carried out onto the board by a drag: every node steps back, the spell rides over the finger, and only the button is a way back) */
 .sfNodes.carried .sfNode { opacity: 0 !important; pointer-events: none; }
+
+/* ---- SPELL-PEEK (docs/notes/spell-peek.md): the fan shut, its nodes rest as small circles round the book, each its cooldown as a ring ---- */
+/* (only in a fight, once laid round the book; never in a duel) */
+.sfNodes.peek:not(.laid), body:not([data-phase='fight']) .sfNodes.peek, body:not(.spellFanOn) .sfNodes.peek { display: none; }
+.sfNodes.peek .sfNode { transform: translate(calc(-50% + var(--fx, 0px)), calc(-50% + var(--fy, 0px))) scale(0.44); opacity: 1;
+  filter: drop-shadow(0 2px 2px #000d); }
+.sfNodes.peek .sfNode .sfCost, .sfNodes.peek .sfNode .sfName { display: none; }
+/* (the ring: gold sweeping round as the cooldown comes back, the rest dark; ready, a whole gold ring) */
+.sfNodes.peek .sfNode .sfCool { inset: -5px; background: conic-gradient(#ffd56b calc((1 - var(--cd, 0)) * 360deg), rgb(10 12 20 / 0.85) 0);
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 64%); mask: radial-gradient(circle, transparent 62%, #000 64%); }
+/* (cooling: the circle dimmed; the mana short: tinted blue; ready: lit) */
+.sfNodes.peek .sfNode[data-peek='cool'] .spIcon { filter: grayscale(0.8) brightness(0.55); }
+.sfNodes.peek .sfNode[data-peek='cool'] { background: url(ui/buttons/orb-bronze.webp) center / 100% 100% no-repeat, url(ui/combat-orb.png) center / 84% 84% no-repeat; }
+.sfNodes.peek .sfNode[data-peek='mana'] .spIcon { filter: grayscale(0.5) brightness(0.75) sepia(0.4) hue-rotate(170deg) saturate(2.2); }
+.sfNodes.peek .sfNode[data-peek='mana'] .sfCool { background: conic-gradient(#5aa8ff 360deg, transparent 0); }
+.sfNodes.peek .sfNode[data-peek='ready'] { background: url(ui/buttons/orb-lit.webp) center / 100% 100% no-repeat, url(ui/combat-orb.png) center / 84% 84% no-repeat;
+  filter: drop-shadow(0 0 5px #f5cf6a); }
+/* (a pulse as one comes ready) */
+.sfNodes.peek .sfNode.pulse { animation: sfPeekPulse 0.7s ease-out 1; }
+@keyframes sfPeekPulse { 0% { filter: drop-shadow(0 0 2px #fff6c8) brightness(1.9); } 100% { filter: drop-shadow(0 0 5px #f5cf6a) brightness(1); } }
+/* (the Decree's crown rests with them: its ring fills as its meter does) */
+.sfNodes.peek .sfNode.sfDecree.full { filter: drop-shadow(0 0 6px #ffd56b); }
+@media (prefers-reduced-motion: reduce) { .sfNodes.peek .sfNode.pulse { animation: none; } }
