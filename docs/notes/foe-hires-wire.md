@@ -3,7 +3,8 @@
 FOE-HIRES (`foe-hires.md`) sent 26 foe sheets to be painted again at twice the pixel density on the same grid
 (`foe-hires-art-prompts.md`). Three art pull requests brought all 26 back (#839 the army foes, #840 the bosses, #841 the golems and
 Vaelkhar, all in `art-source/foe-hires/`). Each was checked against its prompt, cel for cel against the sheet it replaces. 21 passed
-and are wired in; 5 are sent back with their faults, and keep their old sheets.
+and are wired in; 5 were sent back with their faults. Their second tries (#847, #848) brought four more in; the White Werewolf is
+sent back again and keeps its old sheet ("The second tries" below). 25 of the 26 are wired.
 
 ## How a sheet is wired
 
@@ -58,7 +59,7 @@ The Orc Grunt, Orc Brute, Skeleton, Skeleton Spearman, the Black and Red Werewol
 the Alpha Werewolf, Boar King, Bone Captain, Devil Leader, Gorgon Queen, Orc Warlord, Minotaur Champion and Orc Chieftain; the Stone,
 Magma and Iron Golems and Vaelkhar.
 
-### Sent back (5), each keeping its old sheet
+### Sent back at the first try (5)
 
 | Sheet | The fault |
 | --- | --- |
@@ -70,7 +71,27 @@ Magma and Iron Golems and Vaelkhar.
 
 Each prompt in `docs/art-needed.md` (and `foe-hires-art-prompts.md`) now ends with a "SECOND TRY" sentence naming its fix. The
 contact sheets of the five are in `docs/samples/foe-hires-wire/check-<sheet>.webp`, and the check's numbers for all 26 in `check.json`.
-`test/foe-hires-wire.test.ts` checks that the five are not wired.
+`test/foe-hires-wire.test.ts` checked that the five were not wired.
+
+### The second tries
+
+The five came back (#847 on `art/foe-hires-army`, #848 on `art/foe-hires-bosses`), each on the same grid. `check.py` again (its numbers
+in `check2.json`), each fixed row read by eye, and each cel's box measured against the old cel's, doubled:
+
+| Sheet | The fix asked | Verdict |
+| --- | --- | --- |
+| Orc Archer | The bow raised and drawn in attack 4 and 5, and strung | **Landed.** The bow is strung in every cel, raised and drawn in 4 and 5 with the arrow aimed to the right. |
+| Bone Archer | The bow in every attack cel, string and arrow, the last cel full size | **Landed.** The bow, its string and (until it is loosed) the arrow in every attack cel; every cel's box exactly twice the old (the last 148 px tall, as the rest). |
+| Grove Satyr, the first | Dead 4 lying fallen | **Landed.** She lies on the ground at the size of the other dead cels. |
+| Nine-Tails | No swell in attack 7 to 10, the spray kept | **Landed.** Attack 7 to 10 exactly twice the old cels' boxes (height and width), the water spray at the right of 9 and 10 kept. Read live in her fight her scale rests at 3.361 device pixels a sheet pixel on both builds; her attack's own squash reaches about 3.53 on both. |
+| White Werewolf | The walk loop holding its height and length | **Sent back again.** The feet, height and length now hold (every walk cel on row 177, heights within 3 px of twice the old), but walk 7 to 11 are painted in another look from 1 to 6 (paler, shaggier fur, no armour, 10 to 17% narrower), with soft feathered edges: 39 to 46% of their pixels half see-through, where every other cel of the sheet has none (the check's "halo"). So the walk changes look at cel 7 and back at cel 1, and those five cels would show a fringe on the board. |
+
+The White Werewolf's prompt now ends with a "THIRD TRY" sentence (the whole walk in the one look of its other rows, every cel with hard
+edges, the boxes kept); its contact sheet is `docs/samples/foe-hires-wire/check2-werewolf_white.webp`. The test's sent-back list now
+holds it alone.
+
+The four add 16.4 MB on the card when all are drawn (the Orc Archer 0.5 → 1.9 MB, the Bone Archer 1.9 → 7.7, the first Grove Satyr
+0.7 → 3.0, the Nine-Tails 2.3 → 9.2) and 2.1 MB to the download.
 
 ## The cost
 
@@ -125,7 +146,10 @@ fight (for example the Orc Warlord at 2.049 at 360 and 2.358 at 412, and the Min
 `docs/samples/foe-hires-wire/`: `before-<scene>-393.webp` and `after-<scene>-393.webp` for each fight (and `-360`, `-412` for the
 Orc Warlord's); the orcs' wave has no close-up of its archer, who stood off the screen, and `before-zoom-<scene>-<sheet>.webp` / `after-zoom-...` for 3x close-ups of each wired foe on the board. The scenes:
 `orcs`, `undead`, `beasts`, `wildwood`, `infernal`, `golems` (a wave of each army's foes), `chieftain`, `warlord`, `boneCaptain`,
-`alpha`, `boarKing`, `gorgonQueen`, `minotaurChampion`, `devilLeader` (every boss but the Nine-Tails, sent back) and `vaelkhar`.
+`alpha`, `boarKing`, `gorgonQueen`, `minotaurChampion`, `devilLeader` (every boss but the Nine-Tails, sent back at first) and `vaelkhar`.
+The second tries: `before2-*` and `after2-*` (the before is main at 0.725, with the 21 already wired) for `chieftain` (the Orc Archer),
+`undead` (the Bone Archer; its after was framed nearer by the camera, the unchanged Spearman with it), `wildwood` (the first Grove Satyr)
+and `nineTails` (the yokai's wave 8). `SAMPLE=1` reads each foe's scale ten times over three seconds, to tell a pose from a size.
 
 ## Checks run
 
@@ -133,3 +157,5 @@ Orc Warlord's); the orcs' wave has no close-up of its archer, who stood off the 
 - `npm test -- foe-hires store-credits ui-standard wave-delay march-stutter`: 34 of 34 pass; `npm test -- updates eidolon-smooth summon sheets`: 76 of 76 pass.
 - `npm run web`: builds; the 21 pictures are written as lossless WebP (18 MB) and listed in `sw.js`.
 - The shots above, with no page errors.
+- The second tries: `npx tsc --noEmit` clean; `npm test -- foe-hires` 7 of 7; `npm run web` builds, the 25 pictures listed in `sw.js`;
+  the shots with no page errors.

@@ -257,6 +257,54 @@ export const FOE_HIRES: Readonly<Record<string, { perRow: number; lines: Readonl
   },
   "w": 2508,
   "h": 900
+ },
+ "hk_orc_archer": {
+  "perRow": 5,
+  "lines": {
+   "walk": 0,
+   "attack": 1,
+   "idle": 2,
+   "dead": 3,
+   "hurt": 4
+  },
+  "w": 740,
+  "h": 690
+ },
+ "nine_tails": {
+  "perRow": 10,
+  "lines": {
+   "walk": 0,
+   "attack": 1,
+   "idle": 2,
+   "hurt": 3,
+   "dead": 4
+  },
+  "w": 2920,
+  "h": 830
+ },
+ "satyr_1": {
+  "perRow": 8,
+  "lines": {
+   "walk": 0,
+   "attack": 1,
+   "idle": 2,
+   "hurt": 3,
+   "dead": 4
+  },
+  "w": 1152,
+  "h": 680
+ },
+ "skeleton_archer": {
+  "perRow": 15,
+  "lines": {
+   "walk": 0,
+   "attack": 1,
+   "idle": 2,
+   "hurt": 3,
+   "dead": 4
+  },
+  "w": 2700,
+  "h": 750
  }
 };
 
