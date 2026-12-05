@@ -1,0 +1,624 @@
+{
+ "alpha_werewolf": {
+  "worst": [
+   "attack 5 0.51",
+   "attack 3 0.51",
+   "attack 2 0.56",
+   "attack 4 0.59"
+  ],
+  "iou": 0.733,
+  "iouWorst": 0.508,
+  "mirrored": 0.388,
+  "base": [
+   177,
+   177
+  ],
+  "body": [
+   121,
+   121
+  ],
+  "colour": 8.3,
+  "soft": 0.0,
+  "specks": 1,
+  "faults": []
+ },
+ "boar_king": {
+  "worst": [
+   "hurt 3 0.66",
+   "hurt 2 0.75",
+   "attack 4 0.82",
+   "walk 5 0.84"
+  ],
+  "iou": 0.855,
+  "iouWorst": 0.657,
+  "mirrored": 0.731,
+  "base": [
+   247,
+   247
+  ],
+  "body": [
+   233,
+   233
+  ],
+  "colour": 2.1,
+  "soft": 0.0,
+  "specks": 0,
+  "faults": []
+ },
+ "bone_captain": {
+  "worst": [
+   "walk 5 0.56",
+   "walk 4 0.57",
+   "walk 2 0.59",
+   "attack 2 0.60"
+  ],
+  "iou": 0.664,
+  "iouWorst": 0.557,
+  "mirrored": 0.34,
+  "base": [
+   143,
+   143
+  ],
+  "body": [
+   122,
+   122
+  ],
+  "colour": 19.6,
+  "soft": 0.0,
+  "specks": 1,
+  "faults": []
+ },
+ "devil_leader": {
+  "worst": [
+   "idle 4 0.64",
+   "attack 5 0.66",
+   "attack 3 0.67",
+   "attack 4 0.69"
+  ],
+  "iou": 0.724,
+  "iouWorst": 0.642,
+  "mirrored": 0.534,
+  "base": [
+   235,
+   235
+  ],
+  "body": [
+   220,
+   220
+  ],
+  "colour": 6.5,
+  "soft": 0.0,
+  "specks": 4,
+  "faults": []
+ },
+ "eidolon_vaelkhar": {
+  "worst": [
+   "attack 2 0.68",
+   "walk 4 0.68",
+   "idle 2 0.73",
+   "attack 4 0.73"
+  ],
+  "iou": 0.77,
+  "iouWorst": 0.675,
+  "mirrored": 0.441,
+  "base": [
+   225,
+   225
+  ],
+  "body": [
+   222,
+   222
+  ],
+  "colour": 18.8,
+  "soft": 0.0,
+  "specks": 8,
+  "faults": []
+ },
+ "golem_iron": {
+  "worst": [
+   "dead 4 0.83",
+   "dead 5 0.85",
+   "walk 7 0.88",
+   "hurt 3 0.88"
+  ],
+  "iou": 0.912,
+  "iouWorst": 0.831,
+  "mirrored": 0.756,
+  "base": [
+   257,
+   257
+  ],
+  "body": [
+   238,
+   238
+  ],
+  "colour": 33.9,
+  "soft": 0.0,
+  "specks": 0,
+  "faults": [
+   "colours: the figure's mean colour moved 34 (old [54, 40, 36], new [79, 60, 49])"
+  ]
+ },
+ "golem_magma": {
+  "worst": [
+   "dead 5 0.81",
+   "attack 3 0.91",
+   "dead 4 0.91",
+   "attack 5 0.91"
+  ],
+  "iou": 0.932,
+  "iouWorst": 0.809,
+  "mirrored": 0.771,
+  "base": [
+   257,
+   257
+  ],
+  "body": [
+   225,
+   225
+  ],
+  "colour": 34.2,
+  "soft": 0.0,
+  "specks": 0,
+  "faults": [
+   "colours: the figure's mean colour moved 34 (old [52, 35, 34], new [79, 53, 43])"
+  ]
+ },
+ "golem_stone": {
+  "worst": [
+   "hurt 2 0.90",
+   "attack 3 0.91",
+   "walk 6 0.92",
+   "walk 8 0.92"
+  ],
+  "iou": 0.929,
+  "iouWorst": 0.897,
+  "mirrored": 0.854,
+  "base": [
+   253,
+   253
+  ],
+  "body": [
+   218,
+   220
+  ],
+  "colour": 14.9,
+  "soft": 0.0,
+  "specks": 0,
+  "faults": []
+ },
+ "gorgon_queen": {
+  "worst": [
+   "walk 5 0.74",
+   "walk 4 0.77",
+   "walk 7 0.77",
+   "walk 8 0.77"
+  ],
+  "iou": 0.825,
+  "iouWorst": 0.743,
+  "mirrored": 0.568,
+  "base": [
+   171,
+   171
+  ],
+  "body": [
+   156,
+   156
+  ],
+  "colour": 30.4,
+  "soft": 0.0,
+  "specks": 6,
+  "faults": [
+   "colours: the figure's mean colour moved 30 (old [87, 69, 35], new [114, 83, 40])"
+  ]
+ },
+ "hk_imp": {
+  "worst": [
+   "attack 5 0.60",
+   "attack 4 0.68",
+   "walk 4 0.70",
+   "hurt 2 0.70"
+  ],
+  "iou": 0.736,
+  "iouWorst": 0.605,
+  "mirrored": 0.476,
+  "base": [
+   127,
+   127
+  ],
+  "body": [
+   122,
+   122
+  ],
+  "colour": 47.3,
+  "soft": 0.0,
+  "specks": 0,
+  "faults": [
+   "colours: the figure's mean colour moved 47 (old [65, 22, 33], new [104, 43, 49])"
+  ]
+ },
+ "hk_orc_archer": {
+  "worst": [
+   "dead 4 0.76",
+   "hurt 2 0.79",
+   "attack 4 0.79",
+   "dead 3 0.80"
+  ],
+  "iou": 0.833,
+  "iouWorst": 0.762,
+  "mirrored": 0.383,
+  "base": [
+   137,
+   137
+  ],
+  "body": [
+   134,
+   134
+  ],
+  "colour": 33.5,
+  "soft": 0.0,
+  "specks": 0,
+  "faults": [
+   "colours: the figure's mean colour moved 33 (old [49, 49, 41], new [75, 68, 51])"
+  ]
+ },
+ "hk_orc_brute": {
+  "worst": [
+   "dead 3 0.86",
+   "attack 4 0.90",
+   "attack 5 0.90",
+   "walk 5 0.91"
+  ],
+  "iou": 0.924,
+  "iouWorst": 0.86,
+  "mirrored": 0.608,
+  "base": [
+   187,
+   187
+  ],
+  "body": [
+   182,
+   182
+  ],
+  "colour": 31.3,
+  "soft": 0.0,
+  "specks": 0,
+  "faults": [
+   "colours: the figure's mean colour moved 31 (old [47, 47, 46], new [71, 65, 56])"
+  ]
+ },
+ "hk_orc_grunt": {
+  "worst": [
+   "hurt 2 0.82",
+   "dead 2 0.85",
+   "hurt 1 0.85",
+   "attack 3 0.85"
+  ],
+  "iou": 0.878,
+  "iouWorst": 0.816,
+  "mirrored": 0.692,
+  "base": [
+   135,
+   135
+  ],
+  "body": [
+   128,
+   128
+  ],
+  "colour": 17.7,
+  "soft": 0.0,
+  "specks": 0,
+  "faults": []
+ },
+ "hk_orc_warlord": {
+  "worst": [
+   "attack 2 0.61",
+   "attack 4 0.64",
+   "attack 3 0.65",
+   "attack 1 0.68"
+  ],
+  "iou": 0.71,
+  "iouWorst": 0.608,
+  "mirrored": 0.406,
+  "base": [
+   235,
+   235
+  ],
+  "body": [
+   202,
+   202
+  ],
+  "colour": 3.6,
+  "soft": 0.0,
+  "specks": 2,
+  "faults": []
+ },
+ "minotaur_champion": {
+  "worst": [
+   "walk 5 0.72",
+   "idle 10 0.75",
+   "hurt 2 0.76",
+   "idle 3 0.76"
+  ],
+  "iou": 0.798,
+  "iouWorst": 0.721,
+  "mirrored": 0.524,
+  "base": [
+   173,
+   173
+  ],
+  "body": [
+   153,
+   153
+  ],
+  "colour": 15.1,
+  "soft": 0.0,
+  "specks": 1,
+  "faults": []
+ },
+ "nine_tails": {
+  "worst": [
+   "dead 10 0.16",
+   "attack 8 0.43",
+   "attack 10 0.44",
+   "attack 7 0.49"
+  ],
+  "iou": 0.698,
+  "iouWorst": 0.164,
+  "mirrored": 0.474,
+  "base": [
+   165,
+   165
+  ],
+  "body": [
+   164,
+   164
+  ],
+  "colour": 23.0,
+  "soft": 0.0,
+  "specks": 43,
+  "faults": [
+   "43 specks of colour (3 px or fewer) loose on the background"
+  ]
+ },
+ "orc_chieftain": {
+  "worst": [
+   "attack 1 0.79",
+   "dead 4 0.80",
+   "dead 3 0.82",
+   "hurt 3 0.82"
+  ],
+  "iou": 0.84,
+  "iouWorst": 0.789,
+  "mirrored": 0.534,
+  "base": [
+   173,
+   173
+  ],
+  "body": [
+   156,
+   156
+  ],
+  "colour": 29.4,
+  "soft": 0.0,
+  "specks": 0,
+  "faults": [
+   "colours: the figure's mean colour moved 29 (old [66, 52, 45], new [91, 65, 54])"
+  ]
+ },
+ "satyr_1": {
+  "worst": [
+   "dead 4 0.33",
+   "dead 3 0.66",
+   "hurt 2 0.68",
+   "hurt 1 0.70"
+  ],
+  "iou": 0.727,
+  "iouWorst": 0.327,
+  "mirrored": 0.51,
+  "base": [
+   133,
+   133
+  ],
+  "body": [
+   130,
+   130
+  ],
+  "colour": 41.5,
+  "soft": 0.0,
+  "specks": 1,
+  "faults": [
+   "colours: the figure's mean colour moved 42 (old [84, 59, 48], new [119, 80, 54])"
+  ]
+ },
+ "satyr_2": {
+  "worst": [
+   "walk 6 0.60",
+   "walk 4 0.64",
+   "attack 5 0.65",
+   "dead 4 0.67"
+  ],
+  "iou": 0.712,
+  "iouWorst": 0.604,
+  "mirrored": 0.358,
+  "base": [
+   139,
+   139
+  ],
+  "body": [
+   133,
+   133
+  ],
+  "colour": 17.5,
+  "soft": 0.0,
+  "specks": 0,
+  "faults": []
+ },
+ "satyr_3": {
+  "worst": [
+   "hurt 3 0.71",
+   "hurt 2 0.74",
+   "walk 4 0.75",
+   "dead 1 0.75"
+  ],
+  "iou": 0.796,
+  "iouWorst": 0.712,
+  "mirrored": 0.193,
+  "base": [
+   133,
+   133
+  ],
+  "body": [
+   129,
+   130
+  ],
+  "colour": 39.5,
+  "soft": 0.0,
+  "specks": 0,
+  "faults": [
+   "colours: the figure's mean colour moved 39 (old [92, 71, 58], new [122, 93, 74])"
+  ]
+ },
+ "skeleton_archer": {
+  "worst": [
+   "walk 8 0.33",
+   "attack 7 0.33",
+   "attack 9 0.34",
+   "attack 10 0.35"
+  ],
+  "iou": 0.605,
+  "iouWorst": 0.329,
+  "mirrored": 0.383,
+  "base": [
+   147,
+   147
+  ],
+  "body": [
+   128,
+   128
+  ],
+  "colour": 30.5,
+  "soft": 0.0,
+  "specks": 0,
+  "faults": [
+   "colours: the figure's mean colour moved 31 (old [70, 46, 32], new [89, 67, 42])"
+  ]
+ },
+ "skeleton_spearman": {
+  "worst": [
+   "dead 1 0.47",
+   "attack 3 0.49",
+   "attack 4 0.49",
+   "hurt 1 0.55"
+  ],
+  "iou": 0.669,
+  "iouWorst": 0.473,
+  "mirrored": 0.227,
+  "base": [
+   185,
+   185
+  ],
+  "body": [
+   164,
+   164
+  ],
+  "colour": 30.9,
+  "soft": 0.0,
+  "specks": 0,
+  "faults": [
+   "colours: the figure's mean colour moved 31 (old [82, 45, 30], new [106, 64, 38])"
+  ]
+ },
+ "skeleton_warrior": {
+  "worst": [
+   "attack 4 0.37",
+   "attack 1 0.54",
+   "attack 2 0.56",
+   "walk 5 0.56"
+  ],
+  "iou": 0.628,
+  "iouWorst": 0.372,
+  "mirrored": 0.277,
+  "base": [
+   153,
+   153
+  ],
+  "body": [
+   116,
+   116
+  ],
+  "colour": 13.1,
+  "soft": 0.0,
+  "specks": 0,
+  "faults": []
+ },
+ "werewolf_black": {
+  "worst": [
+   "walk 11 0.47",
+   "walk 10 0.52",
+   "walk 9 0.56",
+   "walk 8 0.60"
+  ],
+  "iou": 0.762,
+  "iouWorst": 0.469,
+  "mirrored": 0.352,
+  "base": [
+   177,
+   177
+  ],
+  "body": [
+   116,
+   116
+  ],
+  "colour": 23.3,
+  "soft": 0.0,
+  "specks": 1,
+  "faults": []
+ },
+ "werewolf_red": {
+  "worst": [
+   "walk 11 0.56",
+   "walk 3 0.70",
+   "walk 8 0.72",
+   "walk 10 0.72"
+  ],
+  "iou": 0.806,
+  "iouWorst": 0.563,
+  "mirrored": 0.421,
+  "base": [
+   177,
+   177
+  ],
+  "body": [
+   116,
+   116
+  ],
+  "colour": 25.5,
+  "soft": 0.0,
+  "specks": 2,
+  "faults": []
+ },
+ "werewolf_white": {
+  "worst": [
+   "walk 10 0.38",
+   "walk 9 0.38",
+   "walk 11 0.38",
+   "walk 8 0.44"
+  ],
+  "iou": 0.627,
+  "iouWorst": 0.376,
+  "mirrored": 0.402,
+  "base": [
+   177,
+   177
+  ],
+  "body": [
+   116,
+   116
+  ],
+  "colour": 17.7,
+  "soft": 0.0,
+  "specks": 5,
+  "faults": []
+ }
+}
