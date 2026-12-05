@@ -28,6 +28,10 @@ const root = process.env.ROOT ?? 'out/web';
 const WAVES = Number(opt('--waves', '12'));
 const CONFIGS = opt('--configs', 'auto1,auto2,hand1,hand2').split(',').filter(Boolean);
 const REAL = args.includes('--real');
+/** BOSS-ENTRANCE: every fight begun at a boss's wave (the armies' fifteenth and eighth), its entrance played through before Fight!: on the
+ *  stepped clock, or in real time with `--real`, its frames kept (the worst, and how many over 50 ms) in `entrances`. */
+const BOSS = args.includes('--boss');
+const entrances = [];
 const CPU = Number(opt('--cpu', REAL ? '4' : '1'));
 const HORN = args.includes('--horn');
 /** `--work`: the stepped clock, with every frame drawn and its own work timed (the frame and its drawing, on this machine's CPU: a
@@ -227,9 +231,37 @@ async function play(config) {
         Object.assign(r, { seed: o.seed, mode: { kind: 'army', army: o.army }, stage: o.stage, over: false, cleared: false, gold: 0, event: undefined, tower: undefined, rift: undefined, duel: undefined, roster: o.party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
         document.getElementById('home').hidden = true;
         g.startRun(r);
-      }, { party, army: ARMIES[n % ARMIES.length], stage: 6 + ((n * 5) % 14), seed: 1000 + Math.floor(rnd() * 1e6) });
+      }, { party, army: ARMIES[n % ARMIES.length], stage: BOSS ? [15, 8][n % 2] : 6 + ((n * 5) % 14), seed: 1000 + Math.floor(rnd() * 1e6) });
       n++;
       await page.waitForTimeout(REAL ? 800 : 150);
+    }
+    if (BOSS && (await page.evaluate(() => !!window.__game.intro))) {
+      // (the entrance, played through: its frames timed in real time, or its beats stepped)
+      const got = await page.evaluate(async (REAL) => {
+        const g = window.__game;
+        if (!REAL) {
+          g.app.ticker.stop();
+          window.__run(12500);
+          return { def: g.intro ? 'still up' : 'done' };
+        }
+        const def = g.intro.boss.def;
+        const frames = [];
+        let last = performance.now();
+        await new Promise((done) => {
+          const tick = (now) => {
+            frames.push(now - last);
+            last = now;
+            if (!g.intro || frames.length > 2000) return done();
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+        frames.shift();
+        const sorted = [...frames].sort((a, b) => a - b);
+        return { def, frames: frames.length, worst: Math.round(sorted.at(-1) ?? 0), over50: frames.filter((f) => f > 50).length, p95: Math.round(sorted[Math.floor(sorted.length * 0.95)] ?? 0), mode: g.intro?.mode };
+      }, REAL);
+      entrances.push({ config, ...got });
+      console.log(`ENTRANCE ${config} ${JSON.stringify(got)}`);
     }
     await page.evaluate(([speed, REAL]) => {
       const g = window.__game;
@@ -243,11 +275,13 @@ async function play(config) {
     // (the fight: the player's taps, nothing forced)
     for (let i = 0; i < 600; i++) {
       await step(400 + Math.round(rnd() * 300));
-      const phase = await page.evaluate(([auto, horn, r1, r2]) => {
+      const phase = await page.evaluate(([auto, horn, r1, r2, boss]) => {
         const g = window.__game;
         const b = g.b;
         if (b.phase !== 'fight') return b.phase;
         document.getElementById('bossCard')?.click();
+        // (--boss: the unlock tutorials a boss's wave deep in a run brings a new save are read and let go, as a player does)
+        if (boss) for (const el of document.querySelectorAll('.omVeil .omPrimary')) el.click();
         for (const el of document.querySelectorAll('.rvRow button:last-child')) el.click();
         if (!auto) {
           // (a hero whose ultimate is ready is tapped, as a player taps the lit row)
@@ -263,7 +297,7 @@ async function play(config) {
         }
         if (horn && b.t > 4000 && !g.eid.p) { const h = document.querySelector('.ehFight'); if (h && !h.hidden) h.click(); }
         return b.phase;
-      }, [auto, HORN, rnd(), rnd()]);
+      }, [auto, HORN, rnd(), rnd(), BOSS]);
       if (phase !== 'fight') break;
     }
     waves++;

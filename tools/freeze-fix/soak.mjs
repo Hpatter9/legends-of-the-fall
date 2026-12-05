@@ -39,6 +39,11 @@ const STEPPED = !args.includes('--real');
 /** Whole runs, wave after wave through the game's own wave-end flow (the default: the owner's freeze was between two waves); `--fresh`
  *  begins every fight as a new run instead. */
 const RUNS = STEPPED && !args.includes('--fresh');
+/** BOSS-ENTRANCE: every fight begun at a boss's wave (the armies' fifteenth and eighth), so the entrances are played through. */
+const BOSS = args.includes('--boss');
+/** An entrance up as a wave's deploy is laid is played through on the stepped clock before Fight! is pressed (its own deadline is 12 s;
+ *  one still up after it is flagged). */
+const PLAY_ENTRANCE = `{ const g = window.__game; if (g.intro && window.__wd.stepped) { window.__run(12500); if (g.intro) window.__wd.flags.push({ kind: 'entrance', message: 'a boss entrance outlived its deadline' }); } }`;
 /** The longest the wave-end flow may take to show something (the result, or the next deploy), ms of the game's time. */
 const END_MS = Number(opt('--end', '8000'));
 /** One frame's own work (ms, stepped clock) that is kept as a slow frame; and the party: new heroes every fight, or the same five (`--party fixed`). */
@@ -258,7 +263,7 @@ async function begin(page, n, mode) {
     if (!party.includes(k)) party.push(k);
   }
   const o = { party, army: ARMIES[n % ARMIES.length], // (every third run is a hard one, deep in the army, so heroes fall, lives are spent and waves end with a fallen hero counting down)
-  stage: RUNS ? (n % 3 === 2 ? 24 + (n % 5) : 1 + ((n * 4) % 11)) : 2 + ((n * 7) % 28), speed: 1 + (n % 3), seed: 1000 + Math.floor(rnd() * 1e6), eid: EIDOLONS[n % EIDOLONS.length] };
+  stage: BOSS ? [15, 8][n % 2] : RUNS ? (n % 3 === 2 ? 24 + (n % 5) : 1 + ((n * 4) % 11)) : 2 + ((n * 7) % 28), speed: 1 + (n % 3), seed: 1000 + Math.floor(rnd() * 1e6), eid: EIDOLONS[n % EIDOLONS.length] };
   await page.evaluate((o) => {
     const g = window.__game;
     // (a card that is up is closed by its own button, as a player would)
@@ -273,6 +278,7 @@ async function begin(page, n, mode) {
   }, o);
   await page.waitForTimeout(STEPPED ? 150 : 500);
   if (STEPPED) await page.evaluate(() => (window.__game.app.ticker.stop(), window.__run(400)));
+  await page.evaluate(PLAY_ENTRANCE);
   await page.evaluate((o) => {
     const g = window.__game;
     document.getElementById('bossCard')?.click();
@@ -285,12 +291,17 @@ async function begin(page, n, mode) {
 
 /** One look at a fight, and something done to it by the mode. */
 async function poke(page, mode) {
-  return page.evaluate(([mode, r1, r2, r3]) => {
+  return page.evaluate(([mode, r1, r2, r3, boss]) => {
     const g = window.__game;
     const b = g.b;
     const out = { phase: b.phase, t: b.t, slow: (window.__wd.slow ?? []).splice(0), flags: window.__wd.flags.splice(0), longest: Math.round(window.__wd.longest), did: [] };
     if (b.phase !== 'fight' || window.__wd.hidden) return out;
     document.getElementById('bossCard')?.click();
+    // (a row tapped for an ultimate that had just been fired opens that hero's stats, which pause the fight by design (ULT-BAR): closed
+    // again, as a player closes them, so the pause is never taken for a stall)
+    if (g.hud?.picked != null) g.hud.pick(null);
+    // (--boss: a boss's wave deep in a run brings the unlock tutorials a new save has not seen; each is read and let go, as a player does)
+    if (boss) for (const el of document.querySelectorAll('.omVeil .omPrimary')) el.click();
     for (const el of document.querySelectorAll('.rvRow button:last-child')) el.click();
     const heroes = b.units.filter((u) => u.alive && u.side === 'hero' && u.owner === undefined);
     if (mode !== 'auto' && b.t > 1500 && r1 < (mode === 'hand' ? 0.5 : 0.25)) {
@@ -322,7 +333,7 @@ async function poke(page, mode) {
       if (layer) { layer.dispatchEvent(new MouseEvent('click', { bubbles: true })); out.did.push('skip'); }
     }
     return out;
-  }, [mode, rnd(), rnd(), rnd()]);
+  }, [mode, rnd(), rnd(), rnd(), BOSS]);
 }
 
 /** A wave has ended. The game's own flow must show something within `END_MS` (the result's card, or the next wave's deploy; a fall a
@@ -406,6 +417,7 @@ async function soak(mode) {
       else {
         // (the next wave of the same run, as a player goes on: set out, and the fight begun)
         const speed = 1 + (n++ % 3);
+        await page.evaluate(PLAY_ENTRANCE);
         await page.evaluate((speed) => { const g = window.__game; g.autoArrange(true); window.__run(300); document.getElementById('bossCard')?.click(); document.getElementById('fight').click(); g.speed = speed; g.app.ticker.stop(); }, speed);
         o = { ...o, speed, stage: await page.evaluate(() => window.__game.run.stage) };
       }
