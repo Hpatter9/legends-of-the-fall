@@ -178,6 +178,8 @@ export class UnitSprite {
   /** HERO-LIFT (`heroLiftRules.ts`): lifted out of the board to be inspected (the page sets it, and lifts the root itself): no ring,
    *  chevron or bar over it then, only the hero, its aura, its runes and its glow. Looks only. */
   lifted = false;
+  /** BOSS-ENTRANCE: a boss's entrance is on (the page sets it): no health bar over anyone, a scene and not yet a fight. Looks only. */
+  cine = false;
   private pickRing = new Graphics();
   /** ULT-BAR: this hero's ultimate is full (the page sets it): a gold glow at its feet, matching its row's lit gauge. Looks only. */
   ultFull = false;
@@ -665,7 +667,7 @@ export class UnitSprite {
     this.root.visible = this.root.alpha > 0;
     if (this.stage) this.drawStaged(this.stage);
     this.drawBar(u.alive, t);
-    this.bar.visible = !this.lifted;
+    this.bar.visible = !this.lifted && !this.cine;
     if (this.plate) this.plate.visible = u.alive;
     this.drawClock(fighting ? t : -1);
     this.drawRevive(fighting);

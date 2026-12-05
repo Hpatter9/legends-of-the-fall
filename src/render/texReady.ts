@@ -56,3 +56,14 @@ export function readyStep(renderer: unknown, fighting: boolean, onBoard = true, 
     faulted = true;
   }
 }
+
+/** BOSS-ENTRANCE: whether a kept sheet is still to be handed to the graphics card (the entrance waits for none, so its walk and its card
+ *  never share a frame with a sheet going up). */
+export function readyPending(renderer: unknown): boolean {
+  const card = renderer as Card;
+  try {
+    return !!nextToWarm([...KEPT.values()].filter((s) => !s.destroyed), (s) => !!(s as unknown as { _gpuData: Record<number, unknown> })._gpuData?.[card.uid]);
+  } catch {
+    return false;
+  }
+}
