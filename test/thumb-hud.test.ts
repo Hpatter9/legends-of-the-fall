@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AIM_RATE, aimRate, AUTO_H, AUTO_W, BUTTON, burstDelay, fanLayout, fanRelease, NODE, NODE_GAP, NODE_HIT, nodeUnder } from '../src/spellFanRules';
+import { AIM_RATE, aimRate, AUTO_H, AUTO_W, BUTTON, burstDelay, fanLayout, fanRelease, NODE, NODE_GAP, NODE_HIT, nodeUnder, PEEK, PEEK_GAP, PEEK_SCALE, peekLayout, peekState } from '../src/spellFanRules';
 import { HOLD_LIFT, mergePreview, SNAP_PAD, SNAP_STICK, snapTarget, type DropBody } from '../src/mergeDropRules';
 
 // THUMB-HUD: the king's spell button low in the corner and its fan of nodes; the held hero lifted and snapped to its match.
@@ -119,4 +119,29 @@ test('COMBAT-KING: the button at the bottom right fans up and to the left, every
         assert.ok(p.x - NODE / 2 > 64 + 4, `clear of the horn's column ${w} ${n}`);
       }
     }
+});
+
+// SPELL-PEEK (docs/notes/spell-peek.md): the fan shut, its nodes rest as small circles round the book, on the board's side, each telling
+// its cooldown, its want of mana or its readiness.
+test('the peek: small circles in a tight arc round the book on the board side, apart, on the screen; each shows cooling, short of mana or ready', () => {
+  for (const [w, h, cx, cy] of [[393, 852, 355, 560], [360, 780, 322, 500], [412, 915, 374, 620]]) {
+    for (const n of [1, 2, 3, 4, 5]) {
+      const rest = peekLayout(n, cx, cy, w, h, 'right');
+      assert.equal(rest.length, n);
+      for (const p of rest) {
+        const d = Math.hypot(p.x - cx, p.y - cy);
+        assert.ok(d >= BUTTON / 2 + PEEK / 2 - 0.5, `${w}/${n}: clear of the book (${d.toFixed(1)})`);
+        assert.ok(d <= 80, `${w}/${n}: close to the book (${d.toFixed(1)})`);
+        assert.ok(p.x <= cx + 0.5, `${w}/${n}: on the board's side (left of a right-hand book)`);
+        assert.ok(p.y <= cy + 0.5, `${w}/${n}: never below the book's middle, so the hero rows stay clear`);
+        assert.ok(p.x - PEEK / 2 >= 0 && p.x + PEEK / 2 <= w, `${w}/${n}: on the screen`);
+      }
+      for (let i = 1; i < n; i++) assert.ok(Math.hypot(rest[i].x - rest[i - 1].x, rest[i].y - rest[i - 1].y) >= PEEK + PEEK_GAP - 0.5, `${w}/${n}: apart`);
+    }
+  }
+  assert.ok(PEEK < NODE * 0.5 && PEEK_SCALE === PEEK / NODE, 'small: under half a node');
+  assert.equal(peekState(true, false), 'cool', 'cooling is told before the mana');
+  assert.equal(peekState(true, true), 'cool');
+  assert.equal(peekState(false, false), 'mana');
+  assert.equal(peekState(false, true), 'ready');
 });

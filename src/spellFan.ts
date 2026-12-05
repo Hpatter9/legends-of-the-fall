@@ -6,11 +6,15 @@
 // board); or press on the button and drag out over a node and on to the target in one motion, letting go there. The page does the casting
 // through the sim's own `castSpell`, as it always did; this file only draws the button and the nodes and reads the finger. The layout and
 // the gesture's rules are pure, in `spellFanRules.ts`.
+//
+// SPELL-PEEK (docs/notes/spell-peek.md): while the fan is shut its nodes rest as small circles just outside the book (`peekLayout`), each
+// with its cooldown as a ring, dimmed while cooling, blue while the mana is short, lit when ready with a pulse as it comes ready; a tap on
+// one opens the fan as the book does, and they grow and travel out into it, and shrink back as it shuts.
 
 import { canAfford, cooldownLeft, costOf, MANA_MAX, SPELLS, type SpellId } from './sim/spells';
 import type { Battle } from './sim/battle';
 import { spellIconHtml } from './spellIcons';
-import { BUTTON, burstDelay, dragPick, fanLayout, fanRelease, nodeUnder, type FanNode } from './spellFanRules';
+import { BUTTON, burstDelay, dragPick, fanLayout, fanRelease, nodeUnder, peekLayout, peekState, type FanNode, type PeekState } from './spellFanRules';
 
 /** A node's cost badge: "Free" for a Basic (KING-FIRST 1), else the mana it costs now. */
 const costWord = (id: SpellId, cost: number): string => (SPELLS[id].basic ? 'Free' : String(cost));
@@ -72,6 +76,10 @@ export class SpellFan {
   private decreeNode: HTMLButtonElement | null = null;
   private places: FanNode[] = [];
   private ids: SpellId[] = [];
+  /** SPELL-PEEK: each node's resting state last shown (a pulse plays as one comes ready), and whether the places are laid for the button
+   *  as it stands (laid again on a new fight, a resize, or the fight beginning; never read a frame). */
+  private peeks: PeekState[] = [];
+  private laid = false;
   private press: Press | null = null;
   private key = '';
   /** Whether the fan is open now. */
@@ -98,6 +106,7 @@ export class SpellFan {
     window.addEventListener('pointermove', (e) => this.move(e));
     window.addEventListener('pointerup', (e) => this.up(e, true));
     window.addEventListener('pointercancel', (e) => this.up(e, false));
+    window.addEventListener('resize', () => (this.laid = false));
   }
 
   /** Build the nodes for the spells equipped now (a new fight, or the spellbook changed); the fan shuts. */
@@ -118,9 +127,10 @@ export class SpellFan {
       n.title = `${sp.name} (${price}): ${sp.text}`;
       n.setAttribute('aria-label', `${sp.name}, ${price}`);
       n.innerHTML = `<i class="sfCool" aria-hidden="true"></i>${spellIconHtml(id)}<em class="sfCost">${costWord(id, sp.cost)}</em><b class="sfName">${sp.name}</b>`;
-      n.addEventListener('pointerdown', (e) => this.down(e, i));
+      // (SPELL-PEEK: a resting circle tapped opens the fan, as the book does)
+      n.addEventListener('pointerdown', (e) => this.down(e, this.open ? i : -1));
       n.addEventListener('click', (e) => {
-        if (e.detail === 0) this.pickNode(i);
+        if (e.detail === 0) (this.open ? this.pickNode(i) : this.toggle());
       });
       this.nodesEl.append(n);
       return n;
@@ -137,9 +147,9 @@ export class SpellFan {
       n.title = `${dec.name}: your Decree, cast once a fight when its crown is full`;
       n.setAttribute('aria-label', `Decree: ${dec.name}`);
       n.innerHTML = `<i class="sfCool" aria-hidden="true"></i><i class="sfCrown" aria-hidden="true"></i><em class="sfCost">Decree</em><b class="sfName">${dec.name}</b>`;
-      n.addEventListener('pointerdown', (e) => e.stopPropagation());
+      n.addEventListener('pointerdown', (e) => (this.open ? e.stopPropagation() : this.down(e, -1)));
       n.addEventListener('click', () => {
-        if (this.host.castDecree()) this.close();
+        if (this.open && this.host.castDecree()) this.close();
       });
       this.nodesEl.append(n);
       this.decreeNode = n;
@@ -147,6 +157,13 @@ export class SpellFan {
     const any = ids.length > 0 || !!dec;
     this.root.hidden = !any;
     document.body.classList.toggle('spellFanOn', any);
+    // (SPELL-PEEK: shut, the nodes rest as small circles round the book)
+    this.peeks = [];
+    this.laid = false;
+    this.nodesEl.hidden = !any;
+    this.nodesEl.classList.add('peek');
+    this.nodesEl.classList.remove('laid');
+    this.nodesEl.classList.toggle('still', this.host.reduced());
   }
 
   /** Open the fan: the nodes burst out of the button along their arc. */
@@ -160,10 +177,12 @@ export class SpellFan {
     this.decreeNode?.style.setProperty('--delay', `${burstDelay(this.nodes.length, reduced)}ms`);
     document.body.classList.add('spellFanOpen');
     this.button.setAttribute('aria-expanded', 'true');
-    // (the nodes start at the button and fly out: set where they start, then let them go a frame later)
+    // (SPELL-PEEK: the nodes start where they rest, small round the book, and grow and travel out into the fan a frame later)
     this.nodesEl.classList.remove('out');
+    this.nodesEl.classList.add('peek');
     this.nodesEl.hidden = false;
     void this.nodesEl.offsetWidth;
+    this.nodesEl.classList.remove('peek');
     this.nodesEl.classList.add('out');
     this.host.changed();
   }
@@ -174,8 +193,10 @@ export class SpellFan {
     this.open = false;
     this.press = null;
     this.ghost.hidden = true;
+    // (SPELL-PEEK: they shrink back to their places round the book)
     this.nodesEl.classList.remove('out');
-    this.nodesEl.hidden = true;
+    this.nodesEl.classList.add('peek');
+    this.nodesEl.hidden = !this.ids.length && !this.decreeNode;
     document.body.classList.remove('spellFanOpen');
     this.button.setAttribute('aria-expanded', 'false');
     if (this.host.armed()) this.host.arm(null);
@@ -220,6 +241,8 @@ export class SpellFan {
    *  Written only when something changed. */
   refresh(): void {
     const b = this.host.battle();
+    // (SPELL-PEEK: the places laid once the book is on the screen, and again after a resize; not a frame)
+    if (!this.laid && b.phase === 'fight') this.lay();
     const armed = this.host.armed();
     const mana = Math.floor(b.spells.mana);
     const dec = this.host.decree();
@@ -228,7 +251,8 @@ export class SpellFan {
     const pays = this.ids.map((id) => canAfford(b, id));
     const costs = this.ids.map((id) => costOf(b, id));
     const stepped = this.stepped;
-    const key = `${dec ? `${Math.round(dec.fill * 40)}${dec.ready}${dec.used}` : ''}|${mana}|${ready}|${armed}|${stepped}|${!!this.press?.out}|${this.open}|${cools.join()}|${pays.join()}|${costs.join()}|${Math.round((b.spells.mana / MANA_MAX) * 40)}`;
+    const peeks = this.ids.map((id, i) => peekState(cools[i] > 0 || cooldownLeft(b, id) > 0, pays[i]));
+    const key = `${peeks.join()}|${dec ? `${Math.round(dec.fill * 40)}${dec.ready}${dec.used}` : ''}|${mana}|${ready}|${armed}|${stepped}|${!!this.press?.out}|${this.open}|${cools.join()}|${pays.join()}|${costs.join()}|${Math.round((b.spells.mana / MANA_MAX) * 40)}`;
     if (key === this.key) return;
     this.key = key;
     this.button.style.setProperty('--mana', String(Math.min(1, b.spells.mana / MANA_MAX)));
@@ -247,12 +271,21 @@ export class SpellFan {
       this.decreeNode.style.setProperty('--cd', String(Math.round((1 - dec.fill) * 50) / 50));
     }
     this.button.classList.toggle('decree', !!dec?.ready);
+    this.peeks = peeks;
     this.nodesEl.classList.toggle('aiming', stepped);
     this.nodesEl.classList.toggle('carried', !!this.press?.out);
     this.nodes.forEach((n, i) => {
       n.classList.toggle('dim', !pays[i] && armed !== this.ids[i]);
       n.classList.toggle('armed', armed === this.ids[i]);
       n.style.setProperty('--cd', String(cools[i]));
+      // (SPELL-PEEK: the resting circle's state, and a pulse as it comes ready)
+      const was = this.peeks[i];
+      n.dataset.peek = peeks[i];
+      if (peeks[i] === 'ready' && was && was !== 'ready' && !this.host.reduced()) {
+        n.classList.remove('pulse');
+        void n.offsetWidth;
+        n.classList.add('pulse');
+      }
       const c = n.querySelector('.sfCost')!;
       const word = costWord(this.ids[i], costs[i]);
       if (c.textContent !== word) c.textContent = word;
@@ -382,22 +415,21 @@ export class SpellFan {
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
     const side = cx > innerWidth / 2 ? 'right' : 'left';
-    const { nodes } = fanLayout(this.ids.length + (this.decreeNode ? 1 : 0), cx, cy, innerWidth, innerHeight, side);
-    this.nodes.forEach((n, i) => {
-      const p = nodes[i];
+    const count = this.ids.length + (this.decreeNode ? 1 : 0);
+    const { nodes } = fanLayout(count, cx, cy, innerWidth, innerHeight, side);
+    // (SPELL-PEEK: where each rests while the fan is shut, small round the book: it flies out from there, and back)
+    const rest = peekLayout(count, cx, cy, innerWidth, innerHeight, side);
+    const place = (n: HTMLElement, p: FanNode, q: FanNode) => {
       n.style.left = `${p.x}px`;
       n.style.top = `${p.y}px`;
-      // (where it flies from: the button's middle)
-      n.style.setProperty('--fx', `${cx - p.x}px`);
-      n.style.setProperty('--fy', `${cy - p.y}px`);
-    });
+      n.style.setProperty('--fx', `${q.x - p.x}px`);
+      n.style.setProperty('--fy', `${q.y - p.y}px`);
+    };
+    this.nodes.forEach((n, i) => place(n, nodes[i], rest[i]));
     const last = this.decreeNode && nodes[this.ids.length];
-    if (this.decreeNode && last) {
-      this.decreeNode.style.left = `${last.x}px`;
-      this.decreeNode.style.top = `${last.y}px`;
-      this.decreeNode.style.setProperty('--fx', `${cx - last.x}px`);
-      this.decreeNode.style.setProperty('--fy', `${cy - last.y}px`);
-    }
+    if (this.decreeNode && last) place(this.decreeNode, last, rest[this.ids.length]);
+    this.laid = true;
+    this.nodesEl.classList.add('laid');
     // (the spells' places only: the Decree's node is tapped, never dragged through)
     this.places = nodes.slice(0, this.ids.length);
     this.nodesEl.style.setProperty('--bx', `${cx}px`);
