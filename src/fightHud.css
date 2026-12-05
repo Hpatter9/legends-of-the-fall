@@ -491,6 +491,26 @@ body.deployInspect #deployLive { height: var(--inspect-h, 230px); min-height: 18
 .fhlSockets { min-height: 30px; padding: 0 10px; margin: 1px 0 2px; border: 1px solid #c9a95c; border-radius: 4px; color: #ffe7b0; font: 400 12px/1 var(--body); cursor: pointer;
   background: linear-gradient(#3a4530, #1b2720); box-shadow: inset 0 0 0 1px #0c1712; }
 .fhlSockets:active { filter: brightness(1.2); }
+/* RUN-TALLY (docs/notes/run-tally.md): the tally counts the whole run, its heading says so, and the wave being fought shows small beside
+   each number; a worn rune's Take off between waves, and mid-fight the runes read only with when they come off */
+.fhlTally { display: flex; flex-direction: column; gap: 1px; }
+.fhlTally[hidden] { display: none; }
+.fhlTally h5 { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 16px; margin: 0; font: 400 12px/14px var(--display, var(--body));
+  color: #f6db91; letter-spacing: 0.04em; white-space: nowrap; }
+.fhlWorn { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.fhlWorn small { margin-left: 3px; font: 400 12px/14px var(--body); color: #c9b88e; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; }
+/* (a stone is 18 px, but its tap reaches a finger's size round it) */
+.fhlWornStone { position: relative; flex: none; width: 18px; height: 18px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer; }
+.fhlWornStone::before { content: ''; position: absolute; inset: -8px -3px; }
+.fhlWornStone .fhlStone { display: block; width: 18px; height: 18px; }
+.fhlWornStone.on { filter: drop-shadow(0 0 3px #ffd36a); }
+.fhlFight b em { margin-left: 2px; font: 400 12px/14px 'Pixelify Sans', var(--body); font-style: normal; color: #9cf08a; }
+.fhlRune.off { grid-template-columns: 26px minmax(0, 1fr) auto; }
+.fhlOff { grid-column: 3; grid-row: 1 / span 2; min-height: 30px; padding: 0 9px; border: 1px solid #c9a95c; border-radius: 4px; color: #ffe7b0; font: 400 12px/1 var(--body);
+  cursor: pointer; background: linear-gradient(#4a3424, #26170f); box-shadow: inset 0 0 0 1px #140b06; }
+.fhlOff:active { filter: brightness(1.2); }
+/* (a worn rune's line between waves: its Take off is the one thing in the tip a finger can press) */
+.fhlTip .fhlOff { pointer-events: auto; min-height: 30px; margin-left: 4px; vertical-align: middle; }
 
 /* ---- HERO-RISE (docs/notes/hero-rise.md, `risePlates.ts`): the small plate over a hero who rose: its name and new level or stars, the
    numbers that went up in green, each skill or talent earned in gold with its icon. Rises in, stays about two seconds, fades; with reduced

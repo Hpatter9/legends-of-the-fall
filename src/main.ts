@@ -167,7 +167,7 @@ import { FightHud } from './fightHud';
 import { HoldPress, UnitInfoCard } from './unitInfo';
 import { heroFace } from './heroFace';
 import { infoOf, previewUnit } from './unitInfoRules';
-import { deployOf, deployShown, inspectPaused, nearestMark, PAUSE_SHADE, pastDrag, pickAfterCast, pickOnTap, pickable } from './heroLiveRules';
+import { deployOf, deployShown, inspectPaused, nearestMark, PAUSE_SHADE, pastDrag, pickAfterCast, pickOnTap, pickable, runLabel, type Tally } from './heroLiveRules';
 import { HeroLivePanel } from './heroLive';
 import { riseOf, shotOfHero, shotOfUnit, type RiseShot } from './riseRules';
 import { clearRises, showRises } from './risePlates';
@@ -487,6 +487,8 @@ class Game {
   /** A drag just ended on the card it began on: the click that follows is not a tap. */
   /** The fight's numbers for each hero, tallied as the ticks come in. */
   private stats: FightStats = [];
+  /** RUN-TALLY: the run's tally by kind as the fight began (the recap's, which the fight's end adds this fight to), for the stats panel. */
+  private runBefore: Record<string, Partial<Tally>> = {};
   /** The Nemesis War's tally of the fight going (`nemesisLog.ts`), and what the last settled fight meant for the War. */
   private nemTally: NemesisTally = startNemesisTally();
   private nemNote: NemNote | undefined;
@@ -1783,6 +1785,8 @@ class Game {
     // (DUEL-SHOW: not in a duel: its crowd does the shouting)
     if (!this.b.duel) foeGrumbles(this.b.units.filter((u) => u.side === 'foe' && !UNITS[u.def].summon).length, (i) => this.anchorOfFoe(i));
     this.stats = startStats(this.b.units);
+    // (RUN-TALLY: a copy, so the panel reads the run before this fight however the recap changes as it ends)
+    this.runBefore = JSON.parse(JSON.stringify(recapOf(this.run).heroes)) as Record<string, Partial<Tally>>;
     this.nemTally = startNemesisTally();
     this.ultsFired = [];
     // (the music: the battle's one track, the same for every wave of an army or a daily, `battleMusic.ts`)
@@ -3236,6 +3240,9 @@ class Game {
       ultArt: (u) => heroArtUrl(u.def, awakenedOf(this.meta, u.def)),
       // (HERO-LIVE-STATS: the picked hero's tally, and its XP into its lasting level, with what this fight has earned it so far)
       statOf: (id) => this.stats?.find((s) => s.id === id),
+      // (RUN-TALLY: the whole run so far, by the hero's kind, and the runes it wears, read only mid-fight)
+      runOf: (u) => ({ before: this.runBefore[u.def], label: this.runTallyLabel() }),
+      wornOf: (u) => (this.run.runes && !heroOf(this.run, u.tag ?? -1)?.guest ? this.run.runes.worn[u.def] : undefined),
       xpOf: (u) => {
         if (this.run.local) return undefined;
         const p = progressOf(this.meta.xp[u.def] ?? 0);
@@ -3248,6 +3255,11 @@ class Game {
       back: '‹ Back',
       equipmentStep: (kind) => awakenedOf(this.meta, kind),
       // (the Rune sockets card, from the panel's Runes heading: a tap on a worn stone opens the panel now)
+      // (RUN-TALLY: a worn rune taken off from the panel, back to the bag, as RUNE-FLOAT's drag-off does)
+      onTakeOff: (id) => {
+        const h = this.chosen !== null ? heroOf(this.run, Number(this.chosen)) : undefined;
+        if (h) this.runeFloat.takeOff(h.kind, id);
+      },
       onSockets: () => {
         const h = this.chosen !== null ? heroOf(this.run, Number(this.chosen)) : undefined;
         if (h) this.runeFloat.openSockets(h.kind);
@@ -4768,7 +4780,13 @@ class Game {
     const placed = this.b.units.find((x) => x.side === 'hero' && x.tag === h.id && x.owner === undefined);
     const boost = this.boostFor(h);
     const u = placed ?? addUnit({ ...this.b, units: [...this.b.units] }, h.kind, -1, -1, boost, h.id);
-    this.inspect.inspect(u, deployOf(this.b, u, { power: powerOf(h.kind, boost), worn: h.guest ? undefined : this.run.runes?.worn[h.kind], sockets: !!placed && !h.guest && !!this.run.runes && !this.auto, xp: (x) => this.inspectXp(x) }));
+    this.inspect.inspect(u, deployOf(this.b, u, { power: powerOf(h.kind, boost), worn: h.guest ? undefined : this.run.runes?.worn[h.kind], sockets: !!placed && !h.guest && !!this.run.runes && !this.auto, xp: (x) => this.inspectXp(x), soFar: { before: recapOf(this.run).heroes[h.kind], label: 'This run so far' } }));
+  }
+
+  /** RUN-TALLY: the run tally's heading: the wave being fought, or the fight where the run counts fights (the Calamity's maps). */
+  private runTallyLabel(): string {
+    const run = this.run;
+    return runLabel(run.mode?.kind === 'calamity' || run.rift?.expedition ? null : run.stage, recapOf(run).fights);
   }
 
   private inspectXp(u: Unit): { into: number; need: number } | undefined {

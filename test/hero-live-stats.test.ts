@@ -75,7 +75,7 @@ test('the panel reads the hero: bars, pool, shield, ultimate, this fight\'s tall
   assert.match(v.pool.text, /^\d+\/\d+ (MP|SP)$/);
   assert.equal(v.shield?.text, '50 · 3.0s', 'a shield is a bar with its time left');
   assert.ok(!v.effects.some((e) => e.key === 'shield'), 'and not a chip as well');
-  assert.deepEqual(v.fight, { dealt: 40, taken: 12, healed: 0, kills: 1, casts: 2 });
+  assert.deepEqual(v.fight, { dealt: 40, taken: 12, healed: 0, kills: 1, casts: 2, label: 'This fight' }, 'with no run to count, the fight is its own tally (RUN-TALLY)');
   assert.ok(v.ult.locked && v.ult.text === 'Opens at level 30', 'a level 1 hero has no ultimate yet');
   assert.equal(v.level, 1);
   assert.ok(v.notes.length === 0 || v.notes.every((n) => typeof n === 'string'));
