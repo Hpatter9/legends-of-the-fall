@@ -750,10 +750,12 @@ class Game {
       // (the Nemesis War: the Warchief's Muster, from the Dark Council's board; a Muster saved part-way carries on)
       onMuster: () => this.openMuster(),
       musterSaved: () => !!loadSlot('muster'),
-      // (EIDOLONS: the War Horn's chip beside the stones, put in once and kept to the save)
+      // (EIDOLONS: the War Horn's chip, put in once and kept to the save. HORN-SPOT (docs/notes/horn-spot.md), the owner: "Move the horn
+      // off of the top bar and into the top left of the screen under the bar. So the top bar stays compact": it lies over the pages' top
+      // left corner, under the bar, on every tab)
       onTopBar: () => {
         if (!this.eid) return;
-        if (!this.eid.camp.root.isConnected) $('hmStones').after(this.eid.camp.root);
+        if (this.eid.camp.root.parentElement !== $('hmPages')) $('hmPages').append(this.eid.camp.root);
         this.eid.refreshCamp();
       },
       // (DEPTH-BUILD: a bond scene due plays when the camp or the castle opens, one at a time)

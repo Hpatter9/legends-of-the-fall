@@ -1998,6 +1998,8 @@ export class EidolonCall {
     this.camp.set(hornOf(m), hornReady(m));
     // (HORN-GIFT: no horn at the camp until the first binding gives it)
     this.camp.root.hidden = !hornHeld(m);
+    // (HORN-SPOT: the pages give the horn its corner under the top bar while it shows)
+    document.body.classList.toggle('hornSpot', hornHeld(m));
   }
 
   /** The horn's card at the camp: its fill, how it fills, and the Eidolons bound (a tap chooses the one that answers). */
