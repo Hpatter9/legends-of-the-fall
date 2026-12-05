@@ -108,6 +108,7 @@ Chronos later, so keep its conventions.
 - `src/render/ambient.ts` / `ambientScenes.ts` / `ambientPaint.ts` / `ambientLayer.ts`: ALIVE, the life of every painted scene (flicker, sway, ripple, embers, motes, birds; each painting's masks as data; drawn on a scene's own canvas or by a layer over a DOM painting, paused when hidden, still for reduced motion; `docs/notes/alive.md`).
 - `src/render/`: `iso.ts` (projection), `boardView.ts` (columns, tile marks), `unitView.ts` (animated fighters),
   `fx.ts` (shots, sparks, numbers, shake), `sheets.ts` (frames and portraits).
+- `src/render/foeHiresData.ts` / `foeHiresArt.ts`: FOE-HIRES-WIRE, the foe sheets painted again at twice the pixel density (`src/art/units/hires/`, packed by `tools/foe-hires/pack.py` after `check.py`), drawn by the board at a resolution of 2 (`sheets.ts` `loadSheet`), so every frame, size and box stays in the old sheet's units; canvas pages keep the 1x sheets; a picture wider than 4096 px laid out again (`hiresCel`) (`docs/notes/foe-hires-wire.md`).
 - `src/render/sound.ts`: the page's sound (the API: `play`, `playEvents`, `duck`, `setAct`); `audioProcessors.ts` (the audiorective
   processors: cue synth, music player, bus mixer), `audioRules.ts` (pure: pan, ducking, adaptive music), `soundRules.ts` (which cues
   an event calls for). See `docs/notes/audio-engine.md`.
