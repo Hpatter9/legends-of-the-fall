@@ -92,6 +92,8 @@ export const DUCKS: Readonly<Record<string, DuckDepth>> = {
   event: { db: -4, hz: OPEN_HZ },
   // (a boss's card, 2.4 s as the boss track comes in: a touch, never muffled, so the boss track arrives clear)
   boss: { db: -2, hz: OPEN_HZ },
+  // (BOSS-ENTRANCE: the music sinks to a low, muffled drone as the boss walks out, and the boss track hits as its name lands)
+  bossDrone: { db: -9, hz: 420 },
   // (a cinematic: held down a little for the whole scene, under its words, never dipping and lifting line by line)
   cinematic: { db: -3, hz: OPEN_HZ },
   // (an eidolon's call, in the middle of a fight: lower, but the battle music stays clear (it was -8 dB and muffled to 1.4 kHz for

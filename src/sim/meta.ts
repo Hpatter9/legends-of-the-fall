@@ -242,6 +242,9 @@ export interface Meta {
   /** PAUSE-TIPS: the unlock tutorials already seen (`tutorialRules.ts`), once a save. A save from before has none: its first load marks
    *  what it already has open as seen (`settleTutorials`), but for the few newer than their unlock. */
   tutorials?: string[];
+  /** BOSS-ENTRANCE (`bossEntranceRules.ts`): the bosses this save has met on their wave (`entranceKey`): the first meeting walks in full,
+   *  later ones are short. A save from before has met none. */
+  entrances?: string[];
   /** FIRST-STEPS: the guided first run and the camp's tour (`firstStepsRules.ts`): the steps done, the first run ended (`ran`), and
    *  `off` once skipped (or on a save from before that had played past its first run, `settleFirstSteps`). Optional: no version bump. */
   firstSteps?: { done: string[]; ran?: boolean; off?: boolean };

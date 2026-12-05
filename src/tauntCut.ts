@@ -101,6 +101,17 @@ export class TauntCuts {
     this.layer.replaceChildren();
   }
 
+  /** BOSS-ENTRANCE: a nemesis boss's own taunt, waiting in the queue, taken for its entrance's card (and counted as shown), so its words
+   *  are its own and the cut-in does not say them again. */
+  takeTaunt(id: number): Taunt | undefined {
+    const i = this.queue.findIndex((q) => q.t.id === id);
+    if (i < 0) return undefined;
+    const [q] = this.queue.splice(i, 1);
+    this.onOpen(q.t);
+    this.onShown(q.t);
+    return q.t;
+  }
+
   private end(): void {
     const t = this.now;
     this.now = null;
