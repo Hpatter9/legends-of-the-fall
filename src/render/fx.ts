@@ -85,6 +85,7 @@ import { loadSpellArt, spellFrames } from './spellArt';
 import { loadWiredStrips, wiredFrames } from './wiredStrips';
 import { GROUND_FIRE, GUARDIAN, groundFireFrame, guardianFrame } from './wiredStripRules';
 import { bfxFrames, bfxGlows, loadBlenderFx, warmBfx } from './blenderFxArt';
+import { ENTRANCE } from '../bossEntranceRules';
 import { hitSpark, mouthRun, MOUTH_RUN, streamSpot, lineLight, ULT_LINE, tailShare, blinkCut, swingClip, deathClip, GUN, shotClip, SHOT_ORB_SIZE, ARC_STRAND, strandLay, type HitKind, BFX_FADE_MS, BFX_FLY_FROM, BFX_FLY_MS, BFX_GLOW_ALPHA, BFX_LINE_GLOW, BFX_GLOW_SCALE, BFX_SCALE, BFX_WALL_SPELL, SPELL_LAY, SPELL_STANDS, ULT_BFX, ZONE_BFX, bfxAlpha, bfxCentre, BEAT_OWN, ultPlace, ultSpots, ultLinked, ultLinkClip, ULT_LASTS, lineRun, ULT_EXTRA, ULT_EXTRA_AT, touchDelay, ULT_LINK_MS, beatBfx, beatLine, BEAT_LINE, type BeatClip, ultBfx, type UltStageName, bfxBox, bfxBudget, bfxClip, bfxFrame, bfxLife, groundBfx, spellBfx, standPhase, type SpellPartName } from './blenderFxRules';
 import { boostedScale, burstPart, epicEvent, KIT, ultScale, ULT_EPIC } from '../ultEpicRules';
 import { ultWeight } from '../ultStageRules';
@@ -1320,6 +1321,39 @@ export class Fx {
         play(m, packKey(el, 'nova'), x, y - lift, { scale: 2.2, frameMs: 60, alpha: 0.8 });
         if (el === 'dark') smoke(5, 1.6);
         return;
+    }
+  }
+
+  /** BOSS-ENTRANCE: the boss's landing blow's rendered clip (the earth's crash: cracks, thrown rocks, a ring of dust) asked for ahead,
+   *  so it is there when the blow lands; and whether it is. */
+  warmBossImpact(): void {
+    warmBfx([beatBfx('crash', 'earth')]);
+  }
+  bossImpactReady(): boolean {
+    const key = beatBfx('crash', 'earth');
+    return !!key && !!bfxClip(key) && bfxFrames(key).length > 0;
+  }
+  /** BOSS-ENTRANCE: the landing blow at a boss's feet: the rendered crash where it is loaded; else dust thrown out round the feet, never the
+   *  painted packs' wave (drawn solid and five times over, it read as a bowl standing on the ground). No shake: the entrance makes its own. */
+  bossImpact(x: number, y: number): void {
+    // (the crash clip's first two frames are its dust gathering into a dome, solid and beige: under a boss's feet, held on a still, it
+    // read as a bowl standing on the ground. The blow starts at the burst: the ring, the crack and the rocks thrown out)
+    const key = beatBfx('crash', 'earth');
+    const c = key ? bfxClip(key) : undefined;
+    const frames = key ? bfxFrames(key) : [];
+    if (c && frames.length > ENTRANCE.IMPACT_FROM) {
+      const left = frames.slice(this.reduced ? c.hold : ENTRANCE.IMPACT_FROM);
+      const per = c.ms / c.n;
+      const life = this.reduced ? c.ms : per * left.length;
+      const [cx, cy] = bfxCentre(c, x, y, 1);
+      this.moment.spawn({ frames: this.reduced ? [frames[c.hold]] : left, x: cx, y: cy, scale: BFX_SCALE, frameMs: this.reduced ? life : per, life, prio: true, solid: true, half: Math.min(c.w, c.h) * BFX_SCALE * 0.42 });
+      this.showThrough(bfxBox(c, x, y, 1), life, 0);
+      return;
+    }
+    const m = this.moment;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      this.puffAtOn(m, x + Math.cos(a) * 22, y + Math.sin(a) * 9, 1.2);
     }
   }
 

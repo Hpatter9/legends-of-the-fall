@@ -27,6 +27,7 @@ import { toastLines } from './achievementsView';
 import type { DevGift } from './sim/devGrant';
 import { DECREE_ART, openDecreeCard } from './decreeCard';
 import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
+import { ENTRANCE_SETTINGS, type EntranceSetting } from './bossEntranceRules';
 
 const KEY = 'legends.settings';
 
@@ -81,6 +82,9 @@ export interface Settings {
   /** The Nemesis War's taunt cut-ins (`tauntCutRules.ts`): full, short (the name plate only) or off. A nemesis's first meeting plays in full
    *  unless they are off. */
   nemesisCut: CutMode;
+  /** BOSS-ENTRANCE (`bossEntranceRules.ts`): a boss's entrance on its wave: full the first time a save meets it and short after, always
+   *  short, or off. */
+  bossEntrance: EntranceSetting;
   /** CINE-OFF (the owner, 2026-11-12: "Turn off the cinematics"): set once a save's settings have had the Cinematics switch turned off this
    *  one time; after it the switch is the player's own again (turned back on, it stays on). */
   cineOff?: boolean;
@@ -89,7 +93,7 @@ export interface Settings {
 /** Whether the phone asks for reduced motion ("Pause while aiming" is on by default for it). */
 const calmByDefault = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export const DEFAULTS: Settings = { ruler: DEFAULT_RULER, music: 100, effects: 100, volCurve: true, speed: 1, shake: true, numbers: true, saver: false, awake: true, quips: true, cinematics: false, cineOff: true, ultFull: true, ultShort: false, eidolonFull: true, aimPause: calmByDefault(), kingField: true, duchessHat: 'none', nemesisCut: 'full' };
+export const DEFAULTS: Settings = { ruler: DEFAULT_RULER, music: 100, effects: 100, volCurve: true, speed: 1, shake: true, numbers: true, saver: false, awake: true, quips: true, cinematics: false, cineOff: true, ultFull: true, ultShort: false, eidolonFull: true, aimPause: calmByDefault(), kingField: true, duchessHat: 'none', nemesisCut: 'full', bossEntrance: 'full' };
 
 /** The settings from what was saved (`raw`, the stored text or null): anything missing or wrong falls back to the default. */
 export function parseSettings(raw: string | null): Settings {
@@ -134,6 +138,7 @@ export function parseSettings(raw: string | null): Settings {
     duchessHat: validHat(saved.duchessHat),
     ...(saved.starfall === true ? { starfall: true } : {}),
     nemesisCut: CUT_MODES.includes(saved.nemesisCut as CutMode) ? (saved.nemesisCut as CutMode) : DEFAULTS.nemesisCut,
+    bossEntrance: ENTRANCE_SETTINGS.includes(saved.bossEntrance as EntranceSetting) ? (saved.bossEntrance as EntranceSetting) : DEFAULTS.bossEntrance,
     // (HERO-FIELD 2: the roster is gone, and the sort and filters an old save kept for it (`roster`) are no longer read: dropped here)
   };
 }
@@ -287,6 +292,7 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
         toggleRow('Full ultimate scenes', 'On, the fight pauses as an ultimate fires: the hero slashes across the screen, its name shows and the board dims round the caster. Off, a quick banner while the fight runs on. With Auto on, always the quick banner', 'ultFull', s.ultFull),
         toggleRow('Shorter ultimates', 'On, a hero\'s ultimate never plays its long showcase (the hero seen doing what the ultimate says, about six seconds at x1). Off, every ultimate fired by hand plays its showcase', 'ultShort', s.ultShort),
         cutRow(s.nemesisCut),
+        entranceRow(s.bossEntrance),
         toggleRow('Pause while aiming', 'On, the fight stops while you aim a spell. Off, it runs at a quarter of its pace until the spell lands or is put back', 'aimPause', s.aimPause === true),
         toggleRow('King on the field', 'On, your king stands on a dais behind your heroes and casts as each spell goes off. Off, the field is the heroes\' alone', 'kingField', s.kingField !== false),
         toggleRow('Full Eidolon calls', 'On, an Eidolon called by the War Horn plays its whole scene: the horn, the summoning circle, the sky torn open and its attack in beats. Off, a short version of about two seconds. The first call of each Eidolon always plays in full', 'eidolonFull', s.eidolonFull),
@@ -719,6 +725,26 @@ function cutRow(value: CutMode): HTMLElement {
     b.classList.toggle('on', n === value);
     b.addEventListener('click', () => {
       setSetting('nemesisCut', n);
+      draw();
+    });
+    pair.append(b);
+  }
+  r.append(pair);
+  return r;
+}
+
+/** BOSS-ENTRANCE: "Boss entrances: Full / Short / Off". */
+function entranceRow(value: EntranceSetting): HTMLElement {
+  const [r] = row('Boss entrances', 'Full: the first time you meet a boss it walks out onto the field, shows off and is named, about seven seconds. Short: its name and a shake only. A tap skips either');
+  const pair = document.createElement('div');
+  pair.className = 'pair wide';
+  for (const n of ENTRANCE_SETTINGS) {
+    const b = document.createElement('button');
+    b.textContent = n === 'full' ? 'Full' : n === 'short' ? 'Short' : 'Off';
+    b.setAttribute('aria-pressed', String(n === value));
+    b.classList.toggle('on', n === value);
+    b.addEventListener('click', () => {
+      setSetting('bossEntrance', n);
       draw();
     });
     pair.append(b);

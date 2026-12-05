@@ -1,0 +1,40 @@
+/* ---- BOSS-ENTRANCE (docs/notes/boss-entrance.md): a boss's entrance on its wave: letterbox bars, the dark wash and the title card ---- */
+/* (the board's part, the camera, the walk, the flex and the shake, is drawn on the board: `Game.stepEntrance`) */
+.beLayer { position: fixed; inset: 0; z-index: 60; pointer-events: auto; --bars: 0; touch-action: none; }
+.beLayer[hidden] { display: none; }
+.beBar { position: absolute; left: 0; right: 0; height: 11dvh; background: #050403; box-shadow: 0 0 18px #000c; }
+.beTop { top: 0; transform: translateY(calc((var(--bars) - 1) * 100%)); }
+.beBottom { bottom: 0; transform: translateY(calc((1 - var(--bars)) * 100%)); }
+.beLayer.short .beBar { display: none; }
+/* (the dark wash spreads out from behind the card as it lands) */
+.beWash { position: absolute; left: 0; right: 0; top: 50%; height: 42%; opacity: 0; transform: scaleY(0.2);
+  background: radial-gradient(ellipse 75% 55% at 50% 50%, #000000e0 0%, #000000a8 45%, #00000000 100%);
+  transition: opacity 0.35s ease-out, transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+.beLayer.cardIn .beWash { opacity: 1; transform: none; }
+.beLayer.cardOut .beWash { opacity: 0; transition-duration: 0.45s; }
+/* (the title card: the ornate standard's lettering, the name slammed down large) */
+.beCard { position: absolute; left: 16px; right: 16px; top: 71%; transform: translateY(-50%) scale(1.6); opacity: 0;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; pointer-events: none; }
+.beLayer.cardIn .beCard { opacity: 1; transform: translateY(-50%); transition: opacity 0.16s ease-out, transform 0.26s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.beLayer.cardOut .beCard { opacity: 0; transform: translateY(calc(-50% - 22px)); transition: opacity 0.4s ease-in, transform 0.45s ease-in; }
+.beEyebrow { color: #e46a4a; text-shadow: 0 1px 3px #000; }
+.beName { font-size: clamp(32px, 10.4vw, 48px); line-height: 1.02; letter-spacing: 0.06em; text-transform: uppercase;
+  text-shadow: 0 3px 6px #000, 0 0 18px rgba(255, 120, 60, 0.35), 0 0 2px #000; overflow-wrap: anywhere; }
+.beCard.long .beName { font-size: clamp(26px, 8.2vw, 38px); }
+.beEpithet { font: 400 16px/1.25 var(--display); color: #efdcae; letter-spacing: 0.04em; text-shadow: 0 2px 4px #000; }
+.beRule { display: block; width: min(260px, 70%); height: 1px; margin: 6px 0 4px; background: linear-gradient(90deg, transparent, var(--ornate-brass-mid), transparent); }
+.beQuote { font: italic 400 15px/1.35 var(--body); color: #f4ead4; max-width: 320px; text-shadow: 0 1px 3px #000, 0 0 8px #000; quotes: '“' '”'; }
+.beWeak { margin-top: 6px; font: 700 12px/1.3 var(--body); font-style: normal; color: #9fe0a0; text-shadow: 0 1px 2px #000; }
+/* (the HUD fades out under the entrance, and comes back as the card goes) */
+body.bossEntrance #top, body.bossEntrance #hudSpells, body.bossEntrance #panel, body.bossEntrance #bossBar, body.bossEntrance #twistBanner,
+body.bossEntrance #runeHover, body.bossEntrance .ehHorn { opacity: 0; pointer-events: none; transition: opacity 0.35s ease-out; }
+/* (reduced motion: the card fades in where it stands; no slam, no sweep) */
+.beLayer.still .beCard, .beLayer.still.cardIn .beCard, .beLayer.still.cardOut .beCard { transform: translateY(-50%); transition: opacity 0.3s linear; }
+.beLayer.still .beWash { transform: none; transition: opacity 0.3s linear; }
+@media (prefers-reduced-motion: reduce) {
+  .beLayer .beCard, .beLayer.cardIn .beCard, .beLayer.cardOut .beCard { transform: translateY(-50%); transition: opacity 0.3s linear; }
+}
+/* (BOSS-INTRO-FACES: the boss's painting, faint behind the card's words, fading out at its edges) */
+.beCard .beArt { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); height: 190%; width: auto; max-width: 110%; object-fit: contain;
+  z-index: -1; opacity: 0.32; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 100%); }
+.beCard { isolation: isolate; }

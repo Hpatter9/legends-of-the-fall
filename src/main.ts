@@ -7,7 +7,6 @@ import { DAILY_XP, gainKingXp, kingLevel, tellKing, TRIAL_TIER_XP, waveXp } from
 import { modeShown, namesHiddenMode } from './sim/hiddenModes';
 import { rulerOf, setKingsHere } from './rulerRules';
 import { OWNED_CHANGED } from './iapView';
-import { heraldPortrait } from './heraldArt';
 // Legends of the Last Keep: the phone page. The board is drawn with Pixi; the bench, the buttons and the banners are plain
 // page elements over it. Before the fight the heroes are dragged (or tapped, then a tile tapped) from the bench onto
 // the blue tiles; then the fight plays itself, a fixed tick at a time.
@@ -168,6 +167,9 @@ import { HoldPress, UnitInfoCard } from './unitInfo';
 import { heroFace } from './heroFace';
 import { infoOf, previewUnit } from './unitInfoRules';
 import { deployOf, deployShown, inspectPaused, nearestMark, PAUSE_SHADE, pastDrag, pickAfterCast, pickOnTap, pickable, runLabel, type Tally } from './heroLiveRules';
+import { BossEntranceView, type EntranceCard } from './bossEntrance';
+import { ENTRANCE, asideAt, barsAt, bossAlpha, braceAt, camAt, cardAt, darkAt, entranceKey, entranceMode, entryTile, faceTo, flexAt, hasMet, mayBegin, panMs, shakeAt, timeline, walkAt, walkPoint, withMet, type Pt, type Timeline } from './bossEntranceRules';
+import { bossWords } from './bossWords';
 import { bobAt, closeLift, hoverAt, liftAt, liftPose, openLift, tapClosesLift, veilAt, type Lift } from './heroLiftRules';
 import { HeroLivePanel } from './heroLive';
 import { riseOf, shotOfHero, shotOfUnit, type RiseShot } from './riseRules';
@@ -189,7 +191,7 @@ import { armDecree, castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId
 import { lockVista, setBackdrop, setVistaRest, panBackdrop } from './render/backdrop';
 import { surfaceCorners, type Plateau } from './render/vistaRules';
 import { BoardView, loadBoardArt } from './render/boardView';
-import { keepGroup, readyStep } from './render/texReady';
+import { keepGroup, readyPending, readyStep } from './render/texReady';
 import { quiet, stillFrame, stillRun } from './render/handOverRules';
 import { fighterSheets } from './render/texReadyRules';
 import { rearView } from './render/heroFacing';
@@ -237,9 +239,9 @@ import { deployBox, deployFit, deployView, type Top } from './render/deployCam';
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
 import { titleOf } from './render/bossTitles';
 import { at, depth, FOOT, HH, landmarkBounds, rawAt, setFrame, TH, TW } from './render/iso';
-import { bindDuck, bindMute, endFight, endVictory, endWave, holdSound, play, playEvents, setAct, setScene, setup, startFight } from './render/sound';
+import { bindDuck, bindMute, duck, setMusic, endFight, endVictory, endWave, holdSound, play, playEvents, setAct, setScene, setup, startFight } from './render/sound';
 import type { MapKind } from './render/epicMusic';
-import { endOfFight, trackOfRun } from './render/battleMusic';
+import { BOSS_TRACK, endOfFight, trackOfRun } from './render/battleMusic';
 import { sceneOf } from './render/audioRules';
 import { colLeft, viewH, viewW } from './viewport';
 import { installTapGuard } from './tapGuard';
@@ -295,6 +297,7 @@ import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
 import { coachOn, COVERED_TIPS, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
 import { bossFigure, foeFace } from './foeFace';
+import { heraldPortrait } from './heraldArt';
 import { GOOD_CASTS, GOOD_REACT } from './sim/autoCast';
 import { openDecreeCard } from './decreeCard';
 import { DECREE_TUTORIAL, decreeOfRuler } from './decreeWords';
@@ -317,14 +320,11 @@ TextureSource.defaultOptions.scaleMode = 'nearest';
 
 /** How much bigger the fighters show upright than when the whole board fits the width. */
 const ZOOM = 1.6;
-/** A boss's title card: how long it stays (ms), and how much the camera zooms in on the boss. */
-const INTRO_MS = 2400;
-/** When the ribbon slams down inside the intro (ms): the rumble and the boom. */
-const SLAM_MS = 850;
 /** How far the follow camera may zoom in, in multiples of the layout's scale (out is to the whole board's width). BIGGER-BOARD
  *  (docs/notes/bigger-board.md): 2.1, a quarter closer than the 1.7 it was, so the fighters are drawn a quarter bigger mid-fight. */
 const FOLLOW_IN = 2.1;
-const INTRO_ZOOM = 0.25;
+/** A dark layer over the whole board (the paused board's shade, HERO-LIFT's veil, BOSS-ENTRANCE's darkening): its strength is its alpha. */
+const darkLayer = (): Graphics => new Graphics().rect(-6000, -6000, 12000, 12000).fill({ color: 0x05070a, alpha: 1 });
 /** How long the board stays on show after the last kill before the wave recap comes up (ms). */
 const END_WAIT_MS = 2000;
 /** FREEZE-FIX: what a page loaded again after a lost graphics context finds in the session: where the player was, and when it was. */
@@ -496,7 +496,21 @@ class Game {
   /** The ultimates fired this fight, one hero kind each (QUESTS-1b: the quests' goals read them when the fight settles). */
   private ultsFired: string[] = [];
   /** A boss's title card: how long it has been on, and the boss it is about. */
-  private intro: { t: number; boss: Unit; slammed: boolean } | null = null;
+  private intro: {
+    t: number;
+    wait: number;
+    boss: Unit;
+    mode: 'full' | 'short';
+    card: EntranceCard;
+    started: boolean;
+    tl: Timeline;
+    lastT: number;
+    geo: { party: Pt; entry: Pt; tile: Pt; startZoom: number; walkFace: 1 | -1; flexFace: 1 | -1 } | null;
+    /** The card's painting decoded. */
+    artReady: boolean;
+  } | null = null;
+  /** BOSS-ENTRANCE: the bars, the wash and the title card; a tap anywhere skips. */
+  private entranceView = new BossEntranceView(() => this.endIntro());
   /** The stages whose boss has had its card this session (a stage's card plays once). */
   private introduced = new Set<string>();
   /** The auto-replay going on, if any (`sim/autoReplay.ts`); it plays the waves and starts the next runs from the frame loop, so a hidden tab (no frames) pauses it. */
@@ -1598,124 +1612,211 @@ class Game {
     if (!on) this.focus();
   }
 
-  /** A boss's first meeting: the screen dims, the boss's portrait slides in, its name on a ribbon slams down with its title, and the camera glides to it. Once a save for each boss (`cardDue`): a new run, a restart or a new day does not replay it. */
+  /** BOSS-ENTRANCE (`bossEntranceRules.ts`): a boss's wave brings its entrance, once the march has handed over and the screen is quiet:
+   *  the full one (the walk out of the far rim, the flex, the shake, the title card) the first time a save meets the boss, the short one
+   *  (the card and a shake) after, as Settings' "Boss entrances" says. An army's story film for its first boss still plays first, and the
+   *  short version follows it. None under auto-replay. Looks only: the battle is never touched, and the deploy waits under it. */
   private startIntro(sceneJustPlayed = false): void {
     const key = `${this.run.seed}:${this.run.stage}`;
-    // (a boss, or the named elite of an elite node, gets the card)
+    // (a boss, or the named elite of an elite node, gets the entrance)
     const elite = this.run.tower?.cur?.fight?.elite ? ELITE_BY_ID[this.run.tower.cur.fight.elite] : undefined;
     const boss = this.b.units.find((u) => u.side === 'foe' && (isBoss(u.def) || (elite && u.def === elite.def)));
-    if (!boss || this.introduced.has(key)) return;
+    if (!boss || this.introduced.has(key) || this.auto) return;
     this.introduced.add(key);
-    // (a boss's card plays once a save, the first time that boss is met: not again on a new run, a retry or a new day)
-    // (QUEST-BATTLES: a quest battle's boss is a name and title of its own, on a boss's look; its card plays once, for that battle)
+    // (QUEST-BATTLES: a quest battle's boss is a name and title of its own, on a boss's look)
     const qb = questBattleOfRun(this.run);
     const named = qb?.boss && boss.def === questBossOf(qb) ? qb.boss : undefined;
     const card0 = named ? `quest:${qb!.id}` : cardKey(boss.def, elite?.id);
-    if (!cardDue(this.meta, card0)) return;
+    const firstCard = cardDue(this.meta, card0);
     markCard(this.meta, card0);
-    saveMeta(this.meta);
-    this.goat.react('boss');
-    // (CINE-1110: an army's first boss, met for the first time, has its own film in place of the plain entrance; with cinematics off it is
-    // marked seen as the card plays, so the Scenes list can play it)
+    if (firstCard) this.goat.react('boss');
+    // (CINE-1110: an army's first boss, met for the first time, has its own film first; the short entrance follows it)
     const firstOf = !named && !elite ? firstBossArmy(boss.def) : undefined;
     const firstMoment: Moment | undefined = firstOf ? { kind: 'armyBoss', army: firstOf } : undefined;
     if (firstMoment && dueScene(this.meta, firstMoment)) {
       if (!sceneJustPlayed && this.scenesOn()) {
+        saveMeta(this.meta);
         void this.queueScene(firstMoment);
         return;
       }
       markSeen(this.meta, `boss:${firstOf}`);
-      saveMeta(this.meta);
     }
-    // (CINE-001: with cinematics on, the boss makes a film villain's entrance instead of the card, unless a scene has just introduced it)
-    if (!sceneJustPlayed && this.scenesOn()) {
-      const def0 = UNITS[boss.def];
-      const film = arrivalScene(boss.def, named ? named.name : elite ? elite.name : def0.name, named ? named.title : elite ? elite.epithet : titleOf(boss.def), this.b.board.area);
-      this.sceneHold++;
-      this.sceneChain = this.sceneChain
-        .then(() => this.scenes.play(film, this.players()))
-        .catch(() => undefined)
-        .then(() => void this.sceneHold--);
+    const ek = entranceKey({ def: boss.def, quest: named ? qb!.id : undefined, elite: elite?.id, nemesis: boss.nem?.id });
+    const mode = entranceMode(settings().bossEntrance, hasMet(this.meta.entrances, ek), sceneJustPlayed);
+    if (mode === 'none') {
+      saveMeta(this.meta);
+      // (entrances off: with cinematics on, the film villain's entrance of before (CINE-001))
+      if (!sceneJustPlayed && this.scenesOn() && firstCard) {
+        const film = arrivalScene(boss.def, named ? named.name : elite ? elite.name : UNITS[boss.def].name, named ? named.title : elite ? elite.epithet : titleOf(boss.def), this.b.board.area);
+        this.sceneHold++;
+        this.sceneChain = this.sceneChain.then(() => this.scenes.play(film, this.players())).catch(() => undefined).then(() => void this.sceneHold--);
+      }
       return;
     }
-    this.intro = { t: 0, boss, slammed: false };
-    const card = $('bossCard');
+    this.meta.entrances = withMet(this.meta.entrances, ek);
+    saveMeta(this.meta);
     const def = UNITS[boss.def];
-    card.classList.toggle('elite', !!elite);
-    const name = (named ? named.name : elite ? elite.name : def.name).toUpperCase();
-    const nameEl = card.querySelector('b')!;
-    nameEl.textContent = name;
-    // (the name's size, a multiple of 12, the largest whose longest word fits the ribbon and that takes two lines at most (three at 24px); the
-    // face's glyphs are two thirds of the size wide, plus the letter spacing, and the ribbon's ends take 148px)
-    const room = Math.min(viewW(), 640) - 12 - 148;
-    const fits = (px: number) => {
-      const per = (px * 2) / 3 + (px >= 36 ? 4 : 2);
-      const cols = Math.floor(room / per);
-      const words = name.split(' ');
-      if (words.some((w) => w.length > cols)) return false;
-      let lines = 1;
-      let used = 0;
-      for (const w of words) {
-        if (used && used + 1 + w.length > cols) (lines++, (used = w.length));
-        else used += (used ? 1 : 0) + w.length;
-      }
-      return lines <= (px <= 24 ? 3 : 2);
-    };
-    const px = [48, 36, 24].find(fits) ?? 12;
-    nameEl.style.fontSize = `${px}px`;
-    nameEl.style.letterSpacing = `${px >= 36 ? 4 : 2}px`;
-    card.querySelector('span')!.textContent = named ? named.title : elite ? elite.epithet : titleOf(boss.def);
-    // (DEPTH-BUILD: the boss's weakness, once learnt in full or read with the Library's Archive)
-    card.querySelector('em.weakLine')?.remove();
-    // (a Scouted march knows the final boss's weakness for that run)
+    const words = bossWords(elite ? elite.def : boss.def) ?? bossWords(boss.def);
+    // (DEPTH-BUILD: the boss's weakness, once learnt in full or read with the Library's Archive; a Scouted march knows it)
     const scouted = this.run.orders?.mod === 'scouted';
     const known = WEAKNESS[boss.def] ? knownClues(boss.def, scouted ? { clues: 3, marks: [] } : this.meta.weak?.[boss.def], roomOpen(this.run.castle, 'archive')) : null;
-    if (known?.full) {
-      const line = document.createElement('em');
-      line.className = 'weakLine';
-      line.textContent = `Known weakness: ${known.lines[2]}`;
-      card.append(line);
-    }
-    // (the whole figure, weapons and all, at a whole-number scale: up to 80% of the width and 38% of the height, so nothing is cut)
+    const card: EntranceCard = {
+      name: boss.nem ? boss.nem.name : named ? named.name : elite ? elite.name : def.name,
+      epithet: named ? named.title : words?.epithet ?? titleOf(boss.def),
+      quote: words?.quote ?? '',
+      eyebrow: boss.nem ? `Nemesis ${boss.nem.rank}` : qb && trialOfBattle(qb.id) ? 'Eidolon trial' : named ? 'Quest battle' : elite ? 'Elite' : boss.def.startsWith('calBoss') ? 'Calamity guardian' : 'Boss',
+      ...(known?.full && known.lines[2] ? { weak: known.lines[2] } : {}),
+    };
+    // (BOSS-INTRO-FACES: the boss's painting, faint behind the card's words: its herald's, else its cine painting, else the sprite's figure)
     const info = sheetInfo(def.sheet);
-    const old = card.querySelector('canvas, .heraldIntro')!;
-    // (the sheets face right; a boss that faces left looks the other way, mirrored in the drawing so the slide-in keeps it)
-    // (BOSS-INTRO-FACES: a boss without a herald painting shows its cine painting; the sprite's figure only where neither is painted)
-    const face = heraldPortrait(boss.def, 'heraldIntro') ?? bossFigure(boss.def, 'heraldIntro') ?? wholeFigure(def.sheet, viewW() * 0.8, viewH() * 0.38, !!info && !info.facesRight);
-    old.replaceWith(face);
-    card.classList.remove('out');
-    card.hidden = false;
+    card.art = heraldPortrait(boss.def, 'heraldIntro') ?? bossFigure(boss.def, 'heraldIntro') ?? wholeFigure(def.sheet, viewW() * 0.8, viewH() * 0.3, !!info && !info.facesRight);
     if (elite) play('eliteSting');
+    const it = { t: 0, wait: 0, boss, mode, card, started: false, tl: timeline(mode), lastT: -1, geo: null, artReady: !(card.art instanceof HTMLImageElement) };
+    this.intro = it;
+    // (the landing blow's rendered clip is asked for now, and the entrance waits for it)
+    this.fx.warmBossImpact();
+    // (the painting is decoded off the main thread before the entrance begins: decoded as the card is first laid, it was a long frame)
+    if (card.art instanceof HTMLImageElement) void card.art.decode().catch(() => undefined).then(() => void (it.artReady = true));
   }
 
-  /** Each frame of the intro: the slam (a rumble and a boom, the rumble only if shaking is on), the camera on the boss with the zoom swelling and falling back, and the card fading out. */
+  /** BOSS-ENTRANCE: the board's shade under the title card (the land darkens a little; the boss stands lit over it). */
+  private entranceShade = darkLayer();
+
+  /** BOSS-ENTRANCE, each frame of the page's clock: waits for the hand-over to be quiet, then plays its beats: the camera, the boss's
+   *  walk and flex as a staged pose of its sprite, the dust, crack and shake at the impact, the card, the music. */
   private stepIntro(dt: number): void {
     const it = this.intro!;
-    it.t += dt;
-    if (it.t >= INTRO_MS) return this.endIntro();
-    if (!it.slammed && it.t >= SLAM_MS) {
-      it.slammed = true;
-      this.fx.rumble(0.8);
-      play('boom');
+    const b = this.b;
+    const s = this.sprites.get(it.boss.id);
+    // (FREEZE-FIX: no entrance outlives its deploy, its boss, or its deadline)
+    if (b.phase !== 'deploy' || !b.units.includes(it.boss) || it.wait + it.t > ENTRANCE.LIMIT_MS) return this.endIntro();
+    const reduced = reducedMotion() || !settings().shake;
+    if (!it.started) {
+      it.wait += Math.min(dt, 250);
+      // (hidden on its tile until it walks out: it has not come yet)
+      if (s && it.mode === 'full') s.stage = { x: s.x, y: s.y, z: depth(it.boss.u, it.boss.v) + 5, alpha: 0, row: 'idle', p: 0, face: -1 };
+      const held = this.sceneHold > 0 || this.eid.sheetOpen || !!document.querySelector('.omVeil, #cutscene:not([hidden]), #events:not([hidden])');
+      // (MARCH-STAYS, MARCH-STUTTER: only once the march has handed over and the screen is at rest, (texReady) every kept sheet, the
+      // boss's among them, is on the graphics card, handed over on those still frames, and the card's painting is decoded; a long wait
+      // begins it anyway)
+      const settled = (quiet(this.stillFrames) && !readyPending(this.app.renderer) && it.artReady && this.fx.bossImpactReady()) || it.wait > 4000;
+      if (!s || !mayBegin({ marching: this.chain.active, quiet: settled, held })) return;
+      this.beginEntrance(s, reduced);
     }
+    const g = it.geo!;
+    const tl = it.tl;
+    it.lastT = it.t;
+    it.t += Math.min(dt, 100);
+    if (it.t >= tl.end) return this.endIntro();
+    const t = it.t;
+    // (the boss: hidden, walking out of the rim, flexing, then standing on its tile)
+    const k = walkAt(tl, t, reduced);
+    const p = walkPoint(g.entry, g.tile, k);
+    const flex = flexAt(tl, t);
+    const walking = tl.mode === 'full' && !reduced && t >= tl.walkAt && k < 1;
+    s!.stage = {
+      x: p.x, y: p.y, z: walking ? 1e7 - 10 : depth(it.boss.u, it.boss.v) + 5, alpha: bossAlpha(tl, t, reduced),
+      row: flex !== null ? 'attack2' : walking ? 'walk' : 'idle', p: flex !== null ? flex : walking ? ((t - tl.walkAt) / 900) % 1 : ((t / 1100) % 1),
+      face: walking ? g.walkFace : g.flexFace,
+    };
+    // (the camera: on the party, panning to the far edge, following the boss, held on it)
+    const cam = camAt(tl, t, { party: g.party, entry: g.entry, tile: g.tile, reduced, startZoom: g.startZoom });
+    this.cx = this.tx = cam.x;
+    this.cy = this.ty = cam.y;
+    this.zoom = this.tzoom = cam.zoom;
+    // (the impact: dust and a crack under it, a little shake, the boss track and its sting; the heroes brace)
+    if (it.lastT < tl.impact && t >= tl.impact) {
+      if (!reduced) this.fx.bossImpact(g.tile.x, g.tile.y);
+      else this.fx.puffAt(g.tile.x, g.tile.y, 'sand', 1.4);
+      play(tl.mode === 'full' ? 'sceneBoss' : 'boom');
+      if (tl.mode === 'full') {
+        duck(false, 'bossDrone');
+        setMusic(BOSS_TRACK);
+      }
+    }
+    const jolt = shakeAt(tl, t, reduced, it.lastT);
+    if (jolt) this.fx.rumble(jolt);
     this.fx.step(dt);
-    if (it.t > INTRO_MS - 400) $('bossCard').classList.add('out');
-    const { u, v } = it.boss;
-    const [x, y] = at(u, v, tileAt(this.b.board, u, v)?.h ?? 0);
-    this.tx = x;
-    this.ty = y;
-    this.zoom = 1 + INTRO_ZOOM * Math.min(1, it.t / 500, (INTRO_MS - it.t) / 500);
-    this.tzoom = this.zoom;
+    // (the impact's dust and crack are a show's beat, on the show's own layer)
+    this.fx.stepMoment(dt);
+    this.entranceView.frame(barsAt(tl, t), cardAt(tl, t));
+    // (the land darkens a little under the card; the boss stands over it)
+    const dark = darkAt(tl, t);
+    if (this.entranceShade.destroyed) this.entranceShade = darkLayer();
+    const sh = this.entranceShade;
+    if (dark > 0.002) {
+      if (sh.parent !== this.boardView.root) this.boardView.root.addChild(sh);
+      sh.zIndex = 1e7;
+      sh.alpha = dark;
+      s!.stage!.z = 1e7 + 1;
+    } else if (sh.parent) sh.parent.removeChild(sh);
   }
 
-  /** The card goes (a tap, or its time is up) and the camera returns to where the phase has it. */
+  /** BOSS-ENTRANCE: the entrance begins: where it comes from and goes, the camera's start, the card, the drone. */
+  private beginEntrance(s: UnitSprite, reduced: boolean): void {
+    const it = this.intro!;
+    const b = this.b;
+    const boss = it.boss;
+    const h = tileAt(b.board, boss.u, boss.v)?.h ?? 0;
+    const [tx, ty] = at(boss.u, boss.v, h);
+    const e = entryTile(boss.u, boss.v);
+    const [ex, ey] = at(e.u, e.v, tileAt(b.board, boss.u, 0)?.h ?? h);
+    const heroes = b.units.filter((u) => u.side === 'hero' && u.alive && u.owner === undefined).map((u) => this.sprites.get(u.id)).filter((x): x is UnitSprite => !!x);
+    const party = heroes.length ? { x: heroes.reduce((n, x) => n + x.x, 0) / heroes.length, y: heroes.reduce((n, x) => n + x.y, 0) / heroes.length } : { x: this.cx, y: this.cy };
+    const { lo, hi } = this.camLimits();
+    const room = { w: this.safe.w, h: this.safe.h, base: this.scale, lo, hi };
+    const tile = { x: tx, y: ty };
+    const entry = { x: ex, y: ey };
+    it.tl = timeline(it.mode === 'full' ? 'full' : 'short', panMs(party, entry, room));
+    it.geo = { party, entry, tile, startZoom: this.zoom, walkFace: faceTo(entry, tile, -1), flexFace: faceTo(tile, party, -1) };
+    it.started = true;
+    // (a nemesis speaks with its own taunt: the one its cut-in would have shown is taken for the card, and not shown again)
+    if (boss.nem) {
+      const own = this.taunts.takeTaunt(boss.nem.id);
+      if (own) it.card = { ...it.card, quote: own.line };
+    }
+    this.entranceView.open(it.card, it.mode !== 'full', reduced);
+    if (it.mode === 'full') {
+      duck(true, 'bossDrone');
+      play('earthRumble');
+    }
+    s.stage = null;
+  }
+
+  /** BOSS-ENTRANCE, after the fighters have been drawn: the heroes brace (a step back on their tiles), and the wave's other foes step aside
+   *  as the boss passes them. Looks only. */
+  private entranceNudge(): void {
+    const it = this.intro;
+    if (!it?.started || !it.geo) return;
+    const tl = it.tl;
+    const brace = braceAt(tl, it.t);
+    const k = walkAt(tl, it.t, reducedMotion());
+    const at0 = walkPoint(it.geo.entry, it.geo.tile, k);
+    for (const sp of this.sprites.values()) {
+      const u = sp.unit;
+      // (no health bars over anyone through it: a scene, not a fight)
+      sp.cine = true;
+      if (!u.alive || u.id === it.boss.id) continue;
+      if (u.side === 'hero' && brace > 0) sp.root.y += 4 * brace;
+      else if (u.side === 'foe' && tl.mode === 'full' && k < 1) sp.root.x += asideAt({ x: sp.x, y: sp.y }, at0);
+    }
+  }
+
+  /** The entrance goes (its end, a tap, or its deadline): the card and bars, the shade and the drone go, the boss stands on its tile, and the
+   *  camera returns to the deploy's framing. */
   private endIntro(): void {
-    if (!this.intro) return;
+    const it = this.intro;
+    if (!it) return;
     this.intro = null;
+    const s = this.sprites.get(it.boss.id);
+    if (s) s.stage = null;
+    for (const sp of this.sprites.values()) sp.cine = false;
+    this.entranceView.close();
+    if (this.entranceShade.parent && !this.entranceShade.destroyed) this.entranceShade.parent.removeChild(this.entranceShade);
+    duck(false, 'bossDrone');
+    // (skipped before the name landed: the boss track still comes in)
+    if (it.started && it.mode === 'full' && it.lastT < it.tl.impact) setMusic(BOSS_TRACK);
     this.zoom = this.tzoom = 1;
-    const card = $('bossCard');
-    card.hidden = true;
-    card.classList.remove('out');
     this.focus();
   }
 
@@ -1749,6 +1850,8 @@ class Game {
   }
 
   private begin(): void {
+    // (BOSS-ENTRANCE: the fight never begins under an entrance: it goes first)
+    if (this.intro) this.endIntro();
     // (the Nemesis War, phase 4: a challenge waiting for its answer is answered first)
     if (this.duelWait && this.b.phase === 'deploy') return this.openDuel();
     // (QUEST-BATTLES: a quest battle begins only with its required cast on the board, and its rule kept)
@@ -2012,8 +2115,10 @@ class Game {
   /** The paused board's shade: a dark layer over the board and every fighter, the picked hero lifted over it (lit, its ring and chevron
    *  bright). Looks only; laid each frame while paused, after the fighters have taken their depths. HERO-LIFT: the veil under a lifted
    *  hero too, between waves as in a fight, darker as the hero rises (`veilAt`). */
-  private pauseShade = new Graphics().rect(-6000, -6000, 12000, 12000).fill({ color: 0x05070a, alpha: 1 });
+  private pauseShade = darkLayer();
   private shadePause(): void {
+    // (a board's build destroys what hangs on its root and is not kept: a shade destroyed under it is made again, never drawn dead)
+    if (this.pauseShade.destroyed) this.pauseShade = darkLayer();
     const sh = this.pauseShade;
     const lifting = this.lift !== null && this.liftShown;
     if (!this.inspectShown && !lifting) {
@@ -2375,6 +2480,8 @@ class Game {
         s.update(b.board, t, b.phase !== 'deploy', isWon, this.endWait);
       }
     }
+    // (BOSS-ENTRANCE: the heroes brace and the foes step aside)
+    if (this.intro) this.entranceNudge();
     // (HERO-LIFT: the hero inspected rises out of the board; laid after the camera, below)
     this.stepLift(this.liftWanted(inspected));
     this.shadePause();

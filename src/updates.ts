@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.722.0',
+    date: '2026-12-05',
+    title: 'Bosses make an entrance',
+    notes: ['The first time you meet a boss, it walks out onto the field with the camera following, shows off, and is named with its title and a quote.', 'Later meetings get a short version. A tap skips it; Settings, Gameplay sets Boss entrances to Full, Short or Off.'],
+  },
+  {
     version: '0.721.0',
     date: '2026-12-05',
     title: 'Stone statues on the Hero Field',
