@@ -116,6 +116,20 @@ const measure = (page) => page.evaluate(() => {
   return { dpr: devicePixelRatio, res, stageRender: getComputedStyle(g.app.canvas).imageRendering, zoom: +(g.zoom ?? 1).toFixed(3), scale: +(g.scale ?? 1).toFixed(4), foes };
 });
 
+/** `GPU=1`: no shots; what the fight's pictures hold on the graphics card (4 bytes a pixel, every picture the renderer has handed over),
+ * and the fighters' sheets among them. */
+const GPU = !!process.env.GPU;
+const gpu = (page) => page.evaluate(() => {
+  const g = window.__game;
+  const r = g.app.renderer;
+  const all = r.texture.managedTextures.filter(Boolean);
+  const mb = (list) => +(list.reduce((s, t) => s + t.pixelWidth * t.pixelHeight * 4, 0) / 1048576).toFixed(1);
+  const src = (t) => String(t.resource?.currentSrc ?? t.resource?.src ?? '');
+  const sheets = new Set([...g.sprites.values()].map((s) => s.body?.texture?.source).filter(Boolean));
+  const foeSheets = [...sheets].filter((t) => /units\//.test(src(t)));
+  return { onCard: mb(all), pictures: all.length, fightersSheets: mb([...sheets]), unitSheets: foeSheets.map((t) => `${src(t).split('/').pop()} ${t.pixelWidth}x${t.pixelHeight}`) };
+});
+
 /** Every PNG in `dir` turned to WebP (the close-ups at a higher quality, their pixels being the point). */
 function toWebp(dir) {
   execFileSync('python3', ['-c', `
@@ -154,6 +168,11 @@ for (const [w, h] of SIZES) {
           g.syncSprites();
         }, swap);
         await page.waitForTimeout(800);
+      }
+      if (GPU) {
+        console.log(`${prefix} ${scene} ${w}: ${JSON.stringify(await gpu(page))}`);
+        await ctx.close();
+        continue;
       }
       const path = `${OUT}/${prefix}-${scene}-${w}.png`;
       await page.screenshot({ path });
