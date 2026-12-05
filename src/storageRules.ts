@@ -108,7 +108,7 @@ export const STORAGE_WORDS = {
     other: 'Your progress may not be kept here. Open this page in your phone’s own browser, outside a private window, to keep your keep.',
     inApp: (app: string): string => `You opened the game inside ${app === 'an app' ? 'an app’s own browser' : `${app}’s own browser`}, which may forget the game each time it closes.`,
     howTo: 'In most apps, the ••• or Share menu has Open in Safari (or Open in browser). Copy the link to paste it there yourself.',
-    noStore: 'This browser is not letting the game save (a private window, or its storage switched off), so everything is lost when it closes.',
+    noStore: 'This browser is not letting the game save (a private window, or website data blocked: on iPhone, Settings → Safari → Block All Cookies), so everything is lost when it closes.',
     copy: 'Copy the link',
     copied: 'Link copied',
     copyFailed: 'Copy it from the address bar',
@@ -133,4 +133,42 @@ export function keepElsewhereLines(f: BrowserFlags, holds: boolean): string[] {
   else if (app) out.push(w.inApp(app));
   if (app) out.push(w.howTo);
   return out;
+}
+
+/** IPHONE-SAVES 2: a Storage held in memory, put in place of a browser's own when reading that one throws (Safari with "Block All
+ *  Cookies" throws a SecurityError from `window.localStorage` itself, before any write: the game stopped on "Could not start"). The game
+ *  then starts and plays, saving into memory, and the player is told nothing will be kept (`storageSafe.ts`, `tellStorage`). */
+export class MemoryStorage implements Storage {
+  private m = new Map<string, string>();
+  get length(): number {
+    return this.m.size;
+  }
+  key(i: number): string | null {
+    return [...this.m.keys()][i] ?? null;
+  }
+  getItem(k: string): string | null {
+    return this.m.has(String(k)) ? this.m.get(String(k))! : null;
+  }
+  setItem(k: string, v: string): void {
+    this.m.set(String(k), String(v));
+  }
+  removeItem(k: string): void {
+    this.m.delete(String(k));
+  }
+  clear(): void {
+    this.m.clear();
+  }
+  [name: string]: unknown;
+}
+
+/** Whether a storage can be reached at all: reading the property and one key, without a throw. */
+export function reachable(get: () => Pick<Storage, 'getItem'> | null | undefined): boolean {
+  try {
+    const s = get();
+    if (!s) return false;
+    s.getItem(PROBE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
 }

@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.728.0',
+    date: '2026-12-05',
+    title: 'Saves kept when you switch away',
+    notes: ['The game now saves the moment you switch apps, lock the phone or close the tab.', 'If the browser blocks saving (a private window, or Safari set to block website data), the game still starts and says so plainly.'],
+  },
+  {
     version: '0.727.0',
     date: '2026-12-05',
     title: 'Keep your keep on iPhone',
