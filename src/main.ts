@@ -167,7 +167,7 @@ import { HoldPress, UnitInfoCard } from './unitInfo';
 import { heroFace } from './heroFace';
 import { infoOf, previewUnit } from './unitInfoRules';
 import { deployOf, deployShown, inspectPaused, nearestMark, PAUSE_SHADE, pastDrag, pickAfterCast, pickOnTap, pickable, runLabel, type Tally } from './heroLiveRules';
-import { BossEntranceView, type EntranceCard } from './bossEntrance';
+import { BossEntranceView, warmBanner, type EntranceCard } from './bossEntrance';
 import { ENTRANCE, asideAt, barsAt, bossAlpha, braceAt, camAt, cardAt, darkAt, entranceKey, entranceMode, entryTile, faceTo, flexAt, hasMet, mayBegin, panMs, shakeAt, timeline, walkAt, walkPoint, withMet, type Pt, type Timeline } from './bossEntranceRules';
 import { bossWords } from './bossWords';
 import { bobAt, closeLift, hoverAt, liftAt, liftPose, openLift, tapClosesLift, veilAt, type Lift } from './heroLiftRules';
@@ -1673,12 +1673,13 @@ class Game {
     const info = sheetInfo(def.sheet);
     card.art = heraldPortrait(boss.def, 'heraldIntro') ?? bossFigure(boss.def, 'heraldIntro') ?? wholeFigure(def.sheet, viewW() * 0.8, viewH() * 0.3, !!info && !info.facesRight);
     if (elite) play('eliteSting');
-    const it = { t: 0, wait: 0, boss, mode, card, started: false, tl: timeline(mode), lastT: -1, geo: null, artReady: !(card.art instanceof HTMLImageElement) };
+    const it = { t: 0, wait: 0, boss, mode, card, started: false, tl: timeline(mode), lastT: -1, geo: null, artReady: false };
     this.intro = it;
     // (the landing blow's rendered clip is asked for now, and the entrance waits for it)
     this.fx.warmBossImpact();
     // (the painting is decoded off the main thread before the entrance begins: decoded as the card is first laid, it was a long frame)
-    if (card.art instanceof HTMLImageElement) void card.art.decode().catch(() => undefined).then(() => void (it.artReady = true));
+    // (and the war banner the words lie on, BOSS-ENTRANCE-BANNER)
+    void Promise.all([card.art instanceof HTMLImageElement ? card.art.decode().catch(() => undefined) : undefined, warmBanner()]).then(() => void (it.artReady = true));
   }
 
   /** BOSS-ENTRANCE: the board's shade under the title card (the land darkens a little; the boss stands lit over it). */
