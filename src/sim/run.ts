@@ -734,6 +734,8 @@ export function setSquad(run: Run, id: number, on: boolean): boolean {
 }
 
 const KEY = 'legends.run';
+/** The ordinary run's key (the armies', the daily's, the trial's...): a mode with a slot of its own (`SLOT_KEYS`) is saved there instead. */
+export const RUN_KEY = KEY;
 /** The tower, the calamity and a quest battle each keep their own save, so a climb (or a quest battle) survives the armies' runs and a reload (`saveSlot`). */
 export const SLOT_KEYS = { tower: 'legends.tower', calamity: 'legends.calamity', quest: 'legends.questRun', muster: 'legends.muster' } as const;
 export type SlotKind = keyof typeof SLOT_KEYS;
