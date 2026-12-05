@@ -4,11 +4,13 @@
 import { dressBattle } from '../duchessDress';
 import { SOFT } from './softCanvas';
 import { idleBoxOf } from './idleBoxRules';
-import { Rectangle, Texture } from 'pixi.js';
+import { CanvasSource, ImageSource, Rectangle, Texture } from 'pixi.js';
 import { loadRulers } from './rulerArt';
 import { loadImage } from './loadImage';
 import { attackTween } from './motionRules';
 import { attackInbetweenUrls } from './attackInbetweenArt';
+import { FOE_HIRES, FOE_HIRES_DENSITY, hiresCel } from './foeHiresData';
+import { FOE_HIRES_URLS } from './foeHiresArt';
 import layout from '../art/units/sheets.json';
 import { MYTHIC_URLS } from './mythicArt';
 import { RESONANCE_URLS } from './resonanceArt';
@@ -444,14 +446,21 @@ function loadSheet(id: string): Promise<void> {
     const primary = transitionUrls?.attack ? loadImage(transitionUrls.attack) : undefined;
     const alternate = transitionUrls?.attack2 === transitionUrls?.attack ? primary
       : transitionUrls?.attack2 ? loadImage(transitionUrls.attack2) : undefined;
-    const [img, basicDrawing, alternateDrawing] = await Promise.all([loadImage(URLS[id]), primary, alternate]);
+    // (FOE-HIRES-WIRE: a foe whose sheet was painted again at twice the pixel density draws its frames on the board from that picture, at a
+    // resolution of two, so every frame, size and box keeps the old sheet's units and the foe stands as large as before, sharper. The page's
+    // own picture (`images`: the codex, the cards, the party line) stays the old sheet. A painting that will not load leaves the old sheet)
+    const hires = FOE_HIRES[id];
+    const hiresUrl = hires ? FOE_HIRES_URLS[id] : undefined;
+    const [img, basicDrawing, alternateDrawing, big] = await Promise.all([loadImage(URLS[id]), primary, alternate, hiresUrl ? loadImage(hiresUrl).catch(() => undefined) : undefined]);
     // (COSMETICS: Duchess's battle sheet in the costume she wears, `redressDuchess` when it changes)
-    const base = Texture.from(id === DUCHESS_SHEET ? await dressBattle(img) : img);
+    const base = big ? new Texture({ source: new ImageSource({ resource: big, resolution: FOE_HIRES_DENSITY }) }) : Texture.from(id === DUCHESS_SHEET ? await dressBattle(img) : img);
     const l = LAYOUT[id];
     l.rows.forEach((row, r) => {
       const list: Texture[] = [];
-      for (let i = 0; i < l.counts[row]; i++) list.push(new Texture({ source: base.source,
-        frame: new Rectangle((i % l.perRow) * l.w, (r + Math.floor(i / l.perRow)) * l.h, l.w, l.h) }));
+      for (let i = 0; i < l.counts[row]; i++) {
+        const [cx, cy] = big && hires ? hiresCel(hires, row, i) : [i % l.perRow, r + Math.floor(i / l.perRow)];
+        list.push(new Texture({ source: base.source, frame: new Rectangle(cx * l.w, cy * l.h, l.w, l.h) }));
+      }
       frames.set(`${id}:${row}`, list);
     });
     for (const [alias, row] of Object.entries(l.aliases ?? {})) frames.set(`${id}:${alias}`, frames.get(`${id}:${row}`)!);
@@ -540,7 +549,10 @@ export function attackTexture(row: Texture[], progress: number, reduced: boolean
   const cached = attackTweens.get(pose);
   if (cached) return cached;
 
-  const { width, height } = pose.frame;
+  // (FOE-HIRES-WIRE: a frame's place is in the sheet's units; its picture may hold `res` pixels to each, as a foe painted again does)
+  const res = pose.source.resolution || 1;
+  const width = Math.round(pose.frame.width * res);
+  const height = Math.round(pose.frame.height * res);
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -548,7 +560,7 @@ export function attackTexture(row: Texture[], progress: number, reduced: boolean
   if (!g) return pose;
   const draw = (texture: Texture) => {
     const { x, y } = texture.frame;
-    g.drawImage(texture.source.resource, x, y, width, height, 0, 0, width, height);
+    g.drawImage(texture.source.resource, x * res, y * res, width, height, 0, 0, width, height);
   };
   draw(pose);
   const from = attackCentre(g, width, height);
@@ -563,7 +575,7 @@ export function attackTexture(row: Texture[], progress: number, reduced: boolean
   g.imageSmoothingEnabled = false;
   g.setTransform(1, 0, -lean, 1, lean * height, 0);
   draw(pose);
-  const tween = Texture.from(canvas, true);
+  const tween = res === 1 ? Texture.from(canvas, true) : new Texture({ source: new CanvasSource({ resource: canvas, resolution: res }) });
   tween.source.scaleMode = pose.source.scaleMode;
   attackTweens.set(pose, tween);
   return tween;
