@@ -31,9 +31,9 @@ numbers as before. So the foe stands exactly as large and in the same place on t
 
 | Command | What it does |
 | --- | --- |
-| `python3 tools/foe-hires/check.py [--out dir] [sheet ...]` | Checks each painting against its prompt and old sheet: its size (exactly 2x), each cel filled or empty as the old, the idle feet's row (twice the old baseline, within 3 px) and body height (within 12%), the silhouette (the new cel halved against the old: the share of the two shapes in common, and against the old mirrored, for the facing), figures cut off at a cel's edge, the colours (the figure's mean colour, old against new), a halo (half see-through pixels) and loose specks. Writes `check.json` and a contact sheet per sheet (`check-<sheet>.png`: each row's old cels blown up over the new ones). |
+| `python3 tools/foe-hires/check.py [--out dir] [sheet ...]` | Checks each painting against its prompt and old sheet: its size (exactly 2x), each cel filled or empty as the old, the idle feet's row (twice the old baseline, within 3 px) and body height (within 12%), the silhouette (the new cel halved against the old: the share of the two shapes in common, and against the old mirrored, for the facing), figures cut off at a cel's edge, the colours (the figure's mean colour, old against new), a halo (half see-through pixels) and loose specks. Writes `check.json` and a contact sheet per sheet (`check-<sheet>.png`: each row's old cels blown up over the new ones; the five sent back are kept in `docs/samples/foe-hires-wire/` as lossless WebP). |
 | `python3 tools/foe-hires/pack.py` | Packs the sheets in its `ACCEPTED` list into `src/art/units/hires/` (laying out again any sheet wider than 4096 px) and writes `src/render/foeHiresData.ts` and `foeHiresArt.ts`. To land a sheet sent back once it is painted again: check it, add it to `ACCEPTED`, run this and take it out of the test's sent-back list. |
-| `ROOT=<build> [SIZES=393,360,412] node tools/foe-hires/wire-shots.mjs <prefix> [scene ...]` | Shoots each fight (a wave of each army's foes, every boss, Vaelkhar), the whole screen and 3x close-ups of each wired foe on the board, into `docs/samples/foe-hires-wire/`. For "before", build with the two data modules emptied into another folder. |
+| `ROOT=<build> [SIZES=393,360,412] [GPU=1] node tools/foe-hires/wire-shots.mjs <prefix> [scene ...]` | With `GPU=1`, takes no shots but reads what each fight holds on the graphics card (every picture the renderer has handed over, 4 bytes a pixel) and the fighters' sheets among it. Otherwise shoots each fight (a wave of each army's foes, every boss, Vaelkhar), the whole screen and 3x close-ups of each wired foe on the board, into `docs/samples/foe-hires-wire/`. For "before", build with the two data modules emptied into another folder. |
 
 ## The check
 
@@ -69,7 +69,7 @@ Magma and Iron Golems and Vaelkhar.
 | Nine-Tails (`nine_tails`) | Attack cels 7 to 10 draw her about one and a half times her size, so she swells mid-attack. The blue water spray at the right of attack cels 9 and 10 is mostly gone. |
 
 Each prompt in `docs/art-needed.md` (and `foe-hires-art-prompts.md`) now ends with a "SECOND TRY" sentence naming its fix. The
-contact sheets of the five are in `docs/samples/foe-hires-wire/check-<sheet>.png`, and the check's numbers for all 26 in `check.json`.
+contact sheets of the five are in `docs/samples/foe-hires-wire/check-<sheet>.webp`, and the check's numbers for all 26 in `check.json`.
 `test/foe-hires-wire.test.ts` checks that the five are not wired.
 
 ## The cost
@@ -87,18 +87,49 @@ sheets there while its board is up (`texReady.ts`, MARCH-STUTTER).
 | The undead's wave 8 (the Bone Captain and the skeletons) | 5.8 MB | 17.3 MB |
 
 The largest single picture is the Minotaur Champion's, 12.5 MB on the card (3.1 MB before). No fight draws more than a few of the
-21, so a fight's foes cost at most about 30 MB on the card where they cost 9: within reason for a phone, beside the board's own
-painted columns. The download grows by 18 MB of lossless WebP (24.7 MB as PNG in the repo).
+21: the table sums the sheets each fight uses, and the live reading below counts what is really on the card. The download grows by 18 MB of lossless WebP (24.7 MB as PNG in the repo).
 
-MEASURE-PLACEHOLDER
+Measured in the game, with every picture the renderer had handed to the graphics card counted in each fight at 393 (`GPU=1`, before
+against after, the same fights and seeds):
+
+| Fight | All the card holds | The fighters' sheets |
+| --- | --- | --- |
+| The orcs, wave 6 | 46.6 → 50.7 MB | 12.5 → 16.6 MB |
+| The undead, wave 4 | 52.3 → 60.4 MB | 15.3 → 23.4 MB |
+| The beasts, wave 4 | 52.9 → 65.9 MB | 15.0 → 27.9 MB |
+| The wildwood, wave 1 | 51.9 → 57.2 MB | 13.2 → 18.5 MB |
+| The infernal army, wave 3 | 49.9 → 51.3 MB | 12.6 → 13.9 MB |
+| The golems, wave 3 | 57.3 → 81.0 MB | 18.5 → 42.1 MB |
+| The Orc Chieftain | 49.7 → 53.8 MB | 12.5 → 16.6 MB |
+| The Orc Warlord | 50.7 → 59.7 MB | 14.1 → 23.1 MB |
+| The Bone Captain | 48.9 → 60.1 MB | 16.4 → 27.9 MB |
+| The Alpha Werewolf | 57.0 → 76.0 MB | 19.3 → 38.6 MB |
+| The Boar King | 42.5 → 63.1 MB | 19.6 → 38.4 MB |
+| The Gorgon Queen | 64.4 → 69.5 MB | 24.4 → 31.8 MB |
+| The Minotaur Champion | 75.0 → 84.3 MB | 30.7 → 40.1 MB |
+| The Devil Leader | 52.8 → 61.3 MB | 15.1 → 23.9 MB |
+| Vaelkhar among the golems | 59.1 → 87.6 MB | 17.6 → 38.3 MB |
+
+The most any fight holds is under 90 MB (the golems with Vaelkhar), up by at most 29 MB: within reason for a phone. The sheets are
+handed over as texReady already does it, on a still frame while the board is up, so no new upload falls mid-fight.
+
+The wave-delay measure (`tools/wave-delay/delays.mjs --work`) was tried on both builds and gave nothing here: its stepped battle
+clock never moved on this machine (0 frames drawn in 31 minutes), on the old build as on the new, so it was stopped and the card was
+read directly as above. The cool-run measure was not run for the same reason.
+
+The foes stand at exactly the same size: each one's device pixels per sheet pixel, read live, are the same before and after in every
+fight (for example the Orc Warlord at 2.049 at 360 and 2.358 at 412, and the Minotaur Champion at 3.837 at 393).
 
 ## Shots
 
 `docs/samples/foe-hires-wire/`: `before-<scene>-393.webp` and `after-<scene>-393.webp` for each fight (and `-360`, `-412` for the
-Orc Warlord's), and `before-zoom-<scene>-<sheet>.webp` / `after-zoom-...` for 3x close-ups of each wired foe on the board. The scenes:
+Orc Warlord's); the orcs' wave has no close-up of its archer, who stood off the screen, and `before-zoom-<scene>-<sheet>.webp` / `after-zoom-...` for 3x close-ups of each wired foe on the board. The scenes:
 `orcs`, `undead`, `beasts`, `wildwood`, `infernal`, `golems` (a wave of each army's foes), `chieftain`, `warlord`, `boneCaptain`,
 `alpha`, `boarKing`, `gorgonQueen`, `minotaurChampion`, `devilLeader` (every boss but the Nine-Tails, sent back) and `vaelkhar`.
 
 ## Checks run
 
-PLACEHOLDER-CHECKS
+- `npx tsc --noEmit`: clean.
+- `npm test -- foe-hires store-credits ui-standard wave-delay march-stutter`: 34 of 34 pass; `npm test -- updates eidolon-smooth summon sheets`: 76 of 76 pass.
+- `npm run web`: builds; the 21 pictures are written as lossless WebP (18 MB) and listed in `sw.js`.
+- The shots above, with no page errors.

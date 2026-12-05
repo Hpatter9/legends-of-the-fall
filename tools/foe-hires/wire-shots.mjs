@@ -136,6 +136,7 @@ function toWebp(dir) {
 import glob, os
 from PIL import Image
 for f in glob.glob(${JSON.stringify(dir)} + '/*.png'):
+    if os.path.basename(f).startswith('check-'): continue
     Image.open(f).save(f[:-4] + '.webp', quality=90 if 'zoom' in f else 80, method=6)
     os.remove(f)`]);
 }
