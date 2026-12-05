@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.723.0',
+    date: '2026-12-05',
+    title: 'New art: calmer idles, truer backs, statues',
+    notes: ['38 heroes now stand calmly at rest, Kian and Itzel among them, playing painted frames with the weapon steady in hand.', 'The Arc Blade, the awakened Astral Sphinx and Astrax now truly face away when seen from behind, and 26 heroes\' attacks from behind gain drawn in-between frames.', 'The Hero Field\'s statues are now carved from painted stone, on painted plinths, and the secret heroes stand as a painted veiled figure.'],
+  },
+  {
     version: '0.722.0',
     date: '2026-12-05',
     title: 'Bosses make an entrance',
