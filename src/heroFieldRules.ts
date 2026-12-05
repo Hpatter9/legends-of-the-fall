@@ -1,5 +1,6 @@
 // HERO-FIELD (docs/notes/hero-field.md, hero-field-2.md, hero-row.md): the Heroes tab as a spirit plain, every hero in the game on it (the
-// owned idling in one row along its front, the rest shaded blobs in a distant crowd behind them), panned with a finger and pinched to zoom. These are its rules, pure
+// owned idling in one row along its front, the rest stone statues on plinths standing on past its end), panned with a finger and pinched
+// to zoom. These are its rules, pure
 // for the tests (no DOM, no clock): where each hero stands and how wide the field is, the camera's limits, what a tap finds, which heroes
 // are on the screen, and the frame rate.
 
@@ -16,7 +17,7 @@ export const TAP_MIN_PX = 22;
 /** The room a hero keeps under its feet for its name and level (px at zoom 1), so its plate is on the field. */
 export const PLATE_ROOM = 28;
 /** HERO-ROW, the owner's "the unlocked heroes in one row as long as possible": an owned hero's figure, as tall as the height the one row
- *  frees allows (with the crowd's room over it) up to `FIG_MAX`, and never under `FIG_MIN`. Two or three rows drew them at 62 at most. */
+ *  frees allows up to `FIG_MAX`, and never under `FIG_MIN`. Two or three rows drew them at 62 at most. */
 export const FIG_MAX = 112;
 export const FIG_MIN = 62;
 /** A hero's slot across, a share of its figure (they stand shoulder to shoulder, a weapon may reach over), and never under `SLOT_MIN`: its
@@ -26,15 +27,11 @@ export const SLOT_MIN = 76;
 /** The room kept clear under the front row (world px) and round the clump at each side (a share of a screen). */
 export const FOOT = 22;
 export const SIDE_PAD = 0.1;
-/** HERO-FIELD 2, the owner's "the shadows need to always be behind them, like in the background": the room kept over the back row for the
- *  distant crowd of blobs (a share of a figure), the gap between the crowd's feet and the back row's heads (world px), and the crowd's
- *  sizes (a share of a figure: the nearest at most `CROWD_NEAR`, the farthest `CROWD_FAR` of that). */
-export const CROWD_ROOM = 0.9;
-export const CROWD_GAP = 4;
-export const CROWD_NEAR = 0.72;
-export const CROWD_FAR = 0.6;
-/** How far up the plain the crowd's farthest row stands behind its nearest (a share of a figure). */
-export const CROWD_DEPTH = 3.2;
+/** HERO-ROW part 2: a locked hero's statue stands on a plinth this tall (a share of a figure), the plinth this wide, and the statue a
+ *  little smaller than a hero (the plinth lifting it to about a hero's height). */
+export const PLINTH_H = 0.27;
+export const PLINTH_W = 0.92;
+export const STATUE_SCALE = 0.78;
 
 /** A hero's place on the field: its feet (world px), the height its figure is drawn at (world px) and how wide its slot is. */
 export interface Spot {
@@ -44,19 +41,7 @@ export interface Spot {
   slot: number;
 }
 
-/** A locked hero's blob: its feet (world px), its height, its shape (one of `BLOB_SHAPES`), whether it is mirrored, and how far back it
- *  stands in the crowd (0 the nearest row, 1 the farthest: smaller and hazier). */
-export interface Blob {
-  x: number;
-  y: number;
-  size: number;
-  shape: number;
-  flip: boolean;
-  far: number;
-}
-export const BLOB_SHAPES = 6;
-
-/** A small seeded random (mulberry32): the blobs' sizes and the clump's looseness, the same every visit for a save. */
+/** A small seeded random (mulberry32): the row's looseness, the same every visit for a save. */
 export function seeded(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -68,39 +53,37 @@ export function seeded(seed: number): () => number {
   };
 }
 
-/** The field laid out (HERO-FIELD 2): its size, and where every hero stands. */
+/** The field laid out: its size, and where every hero stands. */
 export interface FieldLayout {
   w: number;
   h: number;
-  /** The owned heroes' places, the `i`-th for the `i`-th owned hero in the order given: the first in the front row's middle. */
+  /** The owned heroes' places, the `i`-th for the `i`-th owned hero in the order given: the first at the row's left end. */
   owned: Spot[];
-  /** One blob for each locked hero, behind the owned. */
-  blobs: Blob[];
+  /** HERO-ROW part 2: one statue for each locked hero, on past the row's end in the same line, the `i`-th for the `i`-th in the order given
+   *  (`statueOrder`): its plinth's foot on the row's line, the figure (`fig`) standing on the plinth. */
+  statues: Spot[];
 }
 
 /**
  * HERO-ROW: the owned heroes in one row along the front of the plain, the strongest at its left end and the rest in their order to the
- * right, the field as long as the row needs (a screen at least, no most: 70 owned take many screens, panned sideways); a row shorter than
- * the screen stands in its middle. The figures are as tall as the height allows with the crowd's room over them, `FIG_MIN` to `FIG_MAX`.
- * Each hero is a little out of line (a seeded nudge), never so far that its name meets another's.
- *
- * The crowd (HERO-FIELD 2, unchanged) is one shaded blob for each hero still locked, standing wholly behind the row across the field's
- * whole width: every blob's feet (and its box) above the row's heads, its nearest row the largest (smaller than a hero) and each row behind
- * higher up the plain, smaller and hazier (`Blob.far`), so no blob ever overlaps or stands in front of a hero. `vw` x `vh` is the screen
- * (world px at zoom 1), `top` the room over the heroes (the sky and the page's title), `seed` the save's own.
+ * right; HERO-ROW part 2: then one stone statue for each hero still locked, on past the row's end in the same line, a slot each. The field
+ * is as long as the line needs (a screen at least, no most); a line shorter than the screen stands in its middle. The figures are as tall
+ * as the height allows, `FIG_MIN` to `FIG_MAX`; a statue a little smaller (`STATUE_SCALE`), lifted on its plinth. Each hero is a little out
+ * of line (a seeded nudge), never so far that its name meets another's; the statues stand square. `vw` x `vh` is the screen (world px at
+ * zoom 1), `top` the room over the heroes (the sky and the page's title), `seed` the save's own.
  */
 export function clumpField(nOwned: number, nLocked: number, vw: number, vh: number, top: number, seed: number): FieldLayout {
   const h = Math.round(vh);
   const rnd = seeded(seed ^ 0x5eed);
   const span = h - FOOT - top;
-  // (the tallest figure the height takes, the crowd's room over it kept)
-  const room = (span - PLATE_ROOM - (nLocked ? CROWD_GAP : 0)) / (1 + (nLocked ? CROWD_ROOM : 0));
-  const fig = Math.round(Math.max(FIG_MIN, Math.min(FIG_MAX, room)));
+  // (the tallest figure the height takes: a statue on its plinth stands about as tall as a hero)
+  const fig = Math.round(Math.max(FIG_MIN, Math.min(FIG_MAX, span - PLATE_ROOM)));
   const slot = Math.round(Math.max(SLOT_MIN, fig * SLOT_SHARE));
   const pad = SIDE_PAD * vw;
-  const w = Math.round(Math.max(vw, nOwned * slot + 2 * pad));
+  const n = nOwned + nLocked;
+  const w = Math.round(Math.max(vw, n * slot + 2 * pad));
   const y = h - FOOT - PLATE_ROOM;
-  const x0 = (w - nOwned * slot) / 2 + slot / 2;
+  const x0 = (w - n * slot) / 2 + slot / 2;
   const owned: Spot[] = [];
   for (let i = 0; i < nOwned; i++) {
     // (a little out of line: a nudge across of up to a twentieth of a slot, and up or down by two px; the names keep clear of each other,
@@ -109,36 +92,32 @@ export function clumpField(nOwned: number, nLocked: number, vw: number, vh: numb
     const jy = (rnd() - 0.5) * 4;
     owned.push({ x: Math.round(x0 + i * slot + jx), y: Math.round(y + jy), fig, slot });
   }
-  // (the crowd: behind the row's heads, across the whole width, its rows climbing the plain, smaller and hazier as they go)
-  const backTop = owned.length ? Math.min(...owned.map((o) => o.y - o.fig)) : h - FOOT - PLATE_ROOM;
-  const near = backTop - CROWD_GAP;
-  const step = fig * 0.42;
-  const perRow = Math.max(1, Math.floor((w - pad) / step));
-  const crowdRows = nLocked ? Math.ceil(nLocked / perRow) : 0;
-  // (the crowd's rows climb up to three figures back, but never into the sky; a crowd of one row stands at the near line)
-  const farFoot = Math.min(near, Math.max(top + fig * 0.5, near - fig * CROWD_DEPTH));
-  // (the rows run into each other, so the crowd reads as a crowd, not as ranks)
-  const rowGap = crowdRows > 1 ? (near - farFoot) / (crowdRows - 1) : 0;
-  const blobs: Blob[] = [];
-  for (let k = 0; k < crowdRows; k++) {
-    const far = crowdRows > 1 ? k / (crowdRows - 1) : 0;
-    const inRow = Math.min(perRow, nLocked - k * perRow);
-    const rowY = near - (near - farFoot) * far;
-    const room = (w - pad) / inRow;
-    for (let c = 0; c < inRow; c++) {
-      let size = fig * CROWD_NEAR * (0.6 + 0.4 * rnd()) * (1 - (1 - CROWD_FAR) * far);
-      const x = Math.min(w - pad / 2, Math.max(pad / 2, pad / 2 + (c + 0.5 + (k % 2 ? 0.25 : -0.25)) * room + (rnd() - 0.5) * room * 0.6));
-      // (its feet, a little out of line, but never so low that its box reaches the back row's heads; and its head on the field)
-      // (HERO-ROW: wholly under the sky and the title, the figures being larger and the crowd climbing further)
-      let y = Math.max(top + size, Math.min(rowY + (rnd() - 0.5) * Math.max(fig * 0.25, rowGap * 0.9), near - size * 0.06));
-      size = Math.min(size, y);
-      y = Math.min(y, near - size * 0.06);
-      blobs.push({ x: Math.round(x), y: Math.floor(y), size: Math.max(6, Math.floor(size)), shape: Math.floor(rnd() * BLOB_SHAPES), flip: rnd() < 0.5, far: Math.round(far * 100) / 100 });
-    }
-  }
-  // (drawn back to front)
-  blobs.sort((a, b) => a.y - b.y || a.x - b.x);
-  return { w, h, owned, blobs };
+  const sf = Math.round(fig * STATUE_SCALE);
+  const statues: Spot[] = Array.from({ length: nLocked }, (_, i) => ({ x: Math.round(x0 + (nOwned + i) * slot), y, fig: sf, slot }));
+  return { w, h, owned, statues };
+}
+
+/** HERO-ROW part 2: a statue's plinth (world px), from the row's line up. */
+export function plinthBox(sp: Spot): { x0: number; y0: number; x1: number; y1: number } {
+  const pw = sp.fig * PLINTH_W;
+  return { x0: sp.x - pw / 2, y0: sp.y - sp.fig * PLINTH_H, x1: sp.x + pw / 2, y1: sp.y };
+}
+/** A statue's whole box (world px): its figure on its plinth. */
+export function statueBox(sp: Spot): { x0: number; y0: number; x1: number; y1: number } {
+  const p = plinthBox(sp);
+  return { x0: Math.min(p.x0, sp.x - sp.fig * 0.36), y0: p.y0 - sp.fig, x1: Math.max(p.x1, sp.x + sp.fig * 0.36), y1: p.y1 };
+}
+/** The statue a tap at a world point finds (within a finger's size at the zoom `s`), the nearest; -1 for none. */
+export function tapStatue(p: readonly [number, number], s: number, statues: readonly Spot[]): number {
+  const reach = TAP_MIN_PX / s;
+  let best = -1;
+  let bd = Infinity;
+  statues.forEach((sp, i) => {
+    const x = statueBox(sp);
+    const d = Math.hypot(Math.max(x.x0 - p[0], 0, p[0] - x.x1), Math.max(x.y0 - p[1], 0, p[1] - x.y1));
+    if (d <= reach && (d < bd || (d === bd && Math.abs(p[0] - sp.x) < Math.abs(p[0] - statues[best].x)))) [best, bd] = [i, d];
+  });
+  return best;
 }
 
 /** The camera: the world point at the middle of the view and the zoom (screen px a world px). */
@@ -215,18 +194,6 @@ export function plateWidth(slot: number, s: number): number {
   return Math.max(56, Math.min(96, Math.floor((slot * 0.9 * s - 4) / 4) * 4));
 }
 
-/** A blob's box (world px): its shape from its feet up. */
-export function blobBox(b: Blob): { x0: number; y0: number; x1: number; y1: number } {
-  return { x0: b.x - b.size * 0.36, y0: b.y - b.size, x1: b.x + b.size * 0.36, y1: b.y + b.size * 0.06 };
-}
-/** Whether a tap at a world point is on a blob (or within a finger's size of one at the zoom `s`). */
-export function tapBlob(p: readonly [number, number], s: number, blobs: readonly Blob[]): boolean {
-  const reach = TAP_MIN_PX / s;
-  return blobs.some((b) => {
-    const x = blobBox(b);
-    return Math.hypot(Math.max(x.x0 - p[0], 0, p[0] - x.x1), Math.max(x.y0 - p[1], 0, p[1] - x.y1)) <= reach;
-  });
-}
 /** Whether a box (world px) is on the screen (or within `margin` px of it). */
 export function boxOnScreen(b: { x0: number; y0: number; x1: number; y1: number }, cam: Cam, vw: number, vh: number, margin = 24): boolean {
   const sx0 = (b.x0 - cam.x) * cam.s + vw / 2;

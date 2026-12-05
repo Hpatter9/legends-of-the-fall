@@ -1,7 +1,7 @@
 // HERO-ROW (docs/notes/hero-row.md): the Hero Field with a small roster (6 owned) and a big one (every hero owned), at 393x852, 360x780 and
 // 412x915: the opening view, and the big roster panned to the row's far end; then a short clip at 393 of a finger panning the big row
-// (CLIP=1). Checks: one row, the strongest at its left end and on the opening view, the row in front of the crowd (every blob's box above
-// the row's heads), a tap on a hero opens its page, and no page error. Run after `npm run web` (ROOT=<main's build> TAG=before takes
+// (CLIP=1). Checks: one row, the strongest at its left end and on the opening view, the locked heroes' statues past its end (part 2),
+// a tap on a hero opens its page, and no page error. Run after `npm run web` (ROOT=<main's build> TAG=before takes
 // the before shots; its checks are skipped).
 //   node tools/hero-row/shots.mjs [DIR]
 import { mkdirSync, renameSync, rmSync } from 'node:fs';
@@ -28,8 +28,8 @@ const saveOf = (n) => {
 const layOf = () => {
   const f = window.__game.home.tavern;
   const ys = f.heroes.map((h) => h.spot.y);
-  const top = Math.min(...f.heroes.map((h) => h.spot.y - h.spot.fig));
-  const behind = f.blobs.every((b) => b.y + b.size * 0.06 < top);
+  const end = Math.max(...f.heroes.map((h) => h.spot.x));
+  const behind = f.statues.every((st) => st.spot.x > end);
   const cam = f.camNow();
   const first = f.heroes[0];
   const sx = (first.spot.x - cam.x) * cam.s + f.vw / 2;
@@ -45,7 +45,7 @@ try {
       await page.screenshot({ path: `${dir}/${tag}-${TAG}-${width}.jpg`, type: 'jpeg', quality: 82 });
       if (CHECK) {
         const lay = await page.evaluate(layOf);
-        check(`${tag} ${width}: one row of ${n}, the strongest at its left end and on the opening view, in front of the crowd`, lay.owned === n && lay.one && lay.leftmost && lay.firstOnView && lay.behind, JSON.stringify(lay));
+        check(`${tag} ${width}: one row of ${n}, the strongest at its left end and on the opening view, the statues past its end`, lay.owned === n && lay.one && lay.leftmost && lay.firstOnView && lay.behind, JSON.stringify(lay));
         check(`${tag} ${width}: figures no smaller than before (62)`, lay.fig >= 62, String(lay.fig));
         // (a tap on the strongest hero opens its page)
         const at = await page.evaluate(() => { const f = window.__game.home.tavern; const h = f.heroes[0]; const p = f.heroOnScreen(h.kind); const b = f.canvas.getBoundingClientRect(); return [b.x + p[0], b.y + p[1] - h.spot.fig * 0.45]; });

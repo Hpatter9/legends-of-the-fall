@@ -2,7 +2,7 @@
 // `npm run web`; ROOT= points at another build (the Tavern's, from main) to measure that one the same way.
 //   node tools/hero-field/perf.mjs [--throttle 4] [--seconds 6] [--scale 2] [--owned N]   (scale: the device pixels a CSS pixel, a phone's 2;
 //   HERO-ROW: --owned N owns that many heroes, 999 all of them, so the one row spans many screens; `drawnMost` is the most heroes one
-//   frame drew, which stays the few on the screen however long the row)
+//   frame drew, `statuesMost` the statues, which stay the few on the screen however long the line)
 // At 393x852 with the CPU slowed (4 times by default), on the Heroes tab with a mid-game save: the frames' times (mean and 95th
 // percentile, ms) at rest and while a finger drags the page side to side, the long tasks, and memory: the page's JavaScript heap, every
 // picture the page holds decoded (its pixels' bytes: the sheets among them) and the field's own canvases.
@@ -38,7 +38,7 @@ try {
       const f = window.__game.home.tavern;
       if (f && typeof f.draw === 'function' && !f.__timed) {
         const d = f.draw.bind(f);
-        f.draw = () => { const a = performance.now(); d(); window.__perf.draws.push(performance.now() - a); window.__perf.drawn = Math.max(window.__perf.drawn ?? 0, f.drawn ?? 0); };
+        f.draw = () => { const a = performance.now(); d(); window.__perf.draws.push(performance.now() - a); window.__perf.drawn = Math.max(window.__perf.drawn ?? 0, f.drawn ?? 0); window.__perf.statues = Math.max(window.__perf.statues ?? 0, f.statuesDrawn ?? 0); };
         f.__timed = true;
       }
     });
@@ -63,7 +63,7 @@ try {
       const mean = d.reduce((a, b) => a + b, 0) / Math.max(1, d.length);
       const dr = w.draws.sort((a, b) => a - b);
       const dm = dr.reduce((a, b) => a + b, 0) / Math.max(1, dr.length);
-      return { drawnMost: w.drawn ?? null, frames: d.length, mean: +mean.toFixed(1), p95: +(d[Math.floor(d.length * 0.95)] ?? 0).toFixed(1), long: w.long, draws: dr.length, drawMean: +dm.toFixed(1), drawP95: +(dr[Math.floor(dr.length * 0.95)] ?? 0).toFixed(1) };
+      return { drawnMost: w.drawn ?? null, statuesMost: w.statues ?? null, frames: d.length, mean: +mean.toFixed(1), p95: +(d[Math.floor(d.length * 0.95)] ?? 0).toFixed(1), long: w.long, draws: dr.length, drawMean: +dm.toFixed(1), drawP95: +(dr[Math.floor(dr.length * 0.95)] ?? 0).toFixed(1) };
     });
   };
   const rest = await frames(seconds * 1000, false);
@@ -78,8 +78,10 @@ try {
     for (const im of imgs) if (im.complete) px += im.naturalWidth * im.naturalHeight;
     const f = window.__game.home.tavern;
     let field = 0;
-    if (f && (f.silhouettes || f.blobPics)) {
-      for (const c of [f.plain, f.back, ...(f.blobPics ?? f.silhouettes).values(), ...f.plates.values()]) if (c) field += c.width * c.height;
+    if (f && (f.silhouettes || f.blobPics || f.stones)) {
+      // (HERO-ROW part 2: the statues' stones and plinths in place of the blobs)
+      const pics = f.stones ? [...[...f.stones.values()].map((x) => x?.pic), ...f.plinths.values()] : [...(f.blobPics ?? f.silhouettes).values()];
+      for (const c of [f.plain, f.back, ...pics, ...f.plates.values()]) if (c) field += c.width * c.height;
       field += f.canvas.width * f.canvas.height;
     }
     return { heapMB: heap, pageImagesMB: +((px * 4) / 1048576).toFixed(1), fieldCanvasesMB: +((field * 4) / 1048576).toFixed(1), drawn: f?.drawn ?? null, owned: f?.heroes.length ?? null, fieldW: f?.w ?? null };
