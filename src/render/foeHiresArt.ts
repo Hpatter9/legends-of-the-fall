@@ -21,6 +21,10 @@ import skeleton_spearman from '../art/units/hires/skeleton_spearman.png';
 import skeleton_warrior from '../art/units/hires/skeleton_warrior.png';
 import werewolf_black from '../art/units/hires/werewolf_black.png';
 import werewolf_red from '../art/units/hires/werewolf_red.png';
+import hk_orc_archer from '../art/units/hires/hk_orc_archer.png';
+import nine_tails from '../art/units/hires/nine_tails.png';
+import satyr_1 from '../art/units/hires/satyr_1.png';
+import skeleton_archer from '../art/units/hires/skeleton_archer.png';
 
 export const FOE_HIRES_URLS: Readonly<Record<string, string>> = {
   alpha_werewolf,
@@ -44,4 +48,8 @@ export const FOE_HIRES_URLS: Readonly<Record<string, string>> = {
   skeleton_warrior,
   werewolf_black,
   werewolf_red,
+  hk_orc_archer,
+  nine_tails,
+  satyr_1,
+  skeleton_archer,
 };

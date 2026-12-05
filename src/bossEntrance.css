@@ -13,10 +13,10 @@
 .beLayer.cardIn .beWash { opacity: 1; transform: none; }
 .beLayer.cardOut .beWash { opacity: 0; transition-duration: 0.45s; }
 /* (the title card: the ornate standard's lettering, the name slammed down large) */
-.beCard { position: absolute; left: 16px; right: 16px; top: 71%; transform: translateY(-50%) scale(1.6); opacity: 0;
+.beCard { position: absolute; left: 0; right: 0; bottom: calc(11dvh + 6px); transform: scale(1.35); opacity: 0;
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; pointer-events: none; }
-.beLayer.cardIn .beCard { opacity: 1; transform: translateY(-50%); transition: opacity 0.16s ease-out, transform 0.26s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.beLayer.cardOut .beCard { opacity: 0; transform: translateY(calc(-50% - 22px)); transition: opacity 0.4s ease-in, transform 0.45s ease-in; }
+.beLayer.cardIn .beCard { opacity: 1; transform: none; transition: opacity 0.16s ease-out, transform 0.26s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.beLayer.cardOut .beCard { opacity: 0; transform: translateY(-22px); transition: opacity 0.4s ease-in, transform 0.45s ease-in; }
 .beEyebrow { color: #e46a4a; text-shadow: 0 1px 3px #000; }
 .beName { font-size: clamp(32px, 10.4vw, 48px); line-height: 1.02; letter-spacing: 0.06em; text-transform: uppercase;
   text-shadow: 0 3px 6px #000, 0 0 18px rgba(255, 120, 60, 0.35), 0 0 2px #000; overflow-wrap: anywhere; }
@@ -29,12 +29,30 @@
 body.bossEntrance #top, body.bossEntrance #hudSpells, body.bossEntrance #panel, body.bossEntrance #bossBar, body.bossEntrance #twistBanner,
 body.bossEntrance #runeHover, body.bossEntrance .ehHorn { opacity: 0; pointer-events: none; transition: opacity 0.35s ease-out; }
 /* (reduced motion: the card fades in where it stands; no slam, no sweep) */
-.beLayer.still .beCard, .beLayer.still.cardIn .beCard, .beLayer.still.cardOut .beCard { transform: translateY(-50%); transition: opacity 0.3s linear; }
+.beLayer.still .beCard, .beLayer.still.cardIn .beCard, .beLayer.still.cardOut .beCard { transform: none; transition: opacity 0.3s linear; }
 .beLayer.still .beWash { transform: none; transition: opacity 0.3s linear; }
 @media (prefers-reduced-motion: reduce) {
-  .beLayer .beCard, .beLayer.cardIn .beCard, .beLayer.cardOut .beCard { transform: translateY(-50%); transition: opacity 0.3s linear; }
+  .beLayer .beCard, .beLayer.cardIn .beCard, .beLayer.cardOut .beCard { transform: none; transition: opacity 0.3s linear; }
 }
 /* (BOSS-INTRO-FACES: the boss's painting, faint behind the card's words, fading out at its edges) */
 .beCard .beArt { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); height: 190%; width: auto; max-width: 110%; object-fit: contain;
   z-index: -1; opacity: 0.32; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 100%); }
 .beCard { isolation: isolate; }
+/* ---- BOSS-ENTRANCE-BANNER (docs/notes/boss-entrance.md): the painted war banner (`ui/boss-banner.webp`, 1080x560) behind the words, in
+   place of the CSS wash. 9-sliced at its plain cloth's edges (205 px under its top, 190 over its foot, 160 in from either side, measured on
+   the painting): the gilt hems, the scrolls and the torn, smoking ends keep their size; the cloth stretches to the words. Its width is the
+   screen's less a margin (at most 440 px), and the borders a share of it, so the words always sit inside the red cloth, clear of the gilt ---- */
+.beWash { display: none; }
+.beBanner { --bw: min(calc(100vw - 18px), 440px); box-sizing: border-box; width: var(--bw); display: flex; flex-direction: column; align-items: center; gap: 1px;
+  border-style: solid; border-color: transparent; border-width: calc(var(--bw) * 0.19) calc(var(--bw) * 0.148) calc(var(--bw) * 0.176);
+  border-image: url(ui/boss-banner.webp) 205 160 190 160 fill / calc(var(--bw) * 0.19) calc(var(--bw) * 0.148) calc(var(--bw) * 0.176) stretch;
+  filter: drop-shadow(0 6px 10px #000c); padding: 2px 0 4px; }
+.beBanner .beName { font-size: clamp(28px, 9vw, 40px); }
+.beCard.long .beName { font-size: clamp(22px, 6.8vw, 32px); }
+.beCard.longer .beName { font-size: clamp(20px, 6vw, 28px); letter-spacing: 0.04em; }
+.beBanner .beEpithet { font-size: clamp(13px, 3.8vw, 16px); }
+.beBanner .beQuote { font-size: clamp(13px, 3.6vw, 15px); max-width: 100%; }
+.beBanner .beRule { margin: 4px 0 3px; }
+.beCard .beArt { height: 150%; transform: translate(-50%, -60%); opacity: 0.28; }
+/* (two-line words split evenly, never one word alone on a line) */
+.beBanner .beName, .beBanner .beEpithet, .beBanner .beQuote { text-wrap: balance; }

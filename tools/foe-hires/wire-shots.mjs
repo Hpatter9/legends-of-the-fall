@@ -2,8 +2,8 @@
 // after. After `npm run web` (and a build of the old sheets for the before: the note says how):
 //   ROOT=<build> node tools/foe-hires/wire-shots.mjs <before|after> [scene ...]
 // Scenes: a wave of each army's foes (orcs, undead, beasts, wildwood, infernal, golems) and every boss painted again (the Orc Chieftain,
-// the Orc Warlord, the Bone Captain, the Alpha Werewolf, the Boar King, the Gorgon Queen, the Minotaur Champion, the Devil Leader,
-// Vaelkhar). Each at 393x852 at a device pixel ratio of 3 (`SIZES=393,360,412` for the others), held as the two sides meet, and a
+// the Orc Warlord, the Bone Captain, the Alpha Werewolf, the Boar King, the Gorgon Queen, the Minotaur Champion, the Devil Leader, the
+// Nine-Tails, Vaelkhar). Each at 393x852 at a device pixel ratio of 3 (`SIZES=393,360,412` for the others), held as the two sides meet, and a
 // 3x close-up (nearest) of each foe on the board: docs/samples/foe-hires-wire/<prefix>-<scene>-<w>.webp and
 // <prefix>-zoom-<scene>-<sheet>.webp.
 import { createRequire } from 'node:module';
@@ -18,7 +18,7 @@ const args = process.argv.slice(2);
 const SCENES = {
   orcs: ['orcs', 6], undead: ['undead', 4], beasts: ['beasts', 4], wildwood: ['wildwood', 1], infernal: ['infernal', 3], golems: ['golems', 3],
   chieftain: ['orcs', 8], warlord: ['orcs', 15], boneCaptain: ['undead', 8], alpha: ['beasts', 8], boarKing: ['beasts', 15],
-  gorgonQueen: ['labyrinth', 8], minotaurChampion: ['labyrinth', 15], devilLeader: ['infernal', 8], vaelkhar: ['golems', 3, 'vaelkharKing'],
+  gorgonQueen: ['labyrinth', 8], minotaurChampion: ['labyrinth', 15], devilLeader: ['infernal', 8], nineTails: ['yokai', 8], vaelkhar: ['golems', 3, 'vaelkharKing'],
 };
 const prefix = args[0] && !(args[0] in SCENES) ? args.shift() : 'after';
 const want = args.length ? args : Object.keys(SCENES);
@@ -169,6 +169,18 @@ for (const [w, h] of SIZES) {
           g.syncSprites();
         }, swap);
         await page.waitForTimeout(800);
+      }
+      if (process.env.SAMPLE) {
+        // (`SAMPLE=1`: each foe's sprite scale read ten times, 300 ms apart, to tell a pose's squash from a size)
+        const seen = [];
+        for (let k = 0; k < 10; k++) {
+          seen.push((await measure(page)).foes.map((f) => `${f.sheet} ${f.device}`).join(', '));
+          await page.evaluate(() => { window.__game.sceneHold = 0; });
+          await page.waitForTimeout(300);
+        }
+        console.log(`${prefix} ${scene} ${w}:\n  ${seen.join('\n  ')}`);
+        await ctx.close();
+        continue;
       }
       if (GPU) {
         console.log(`${prefix} ${scene} ${w}: ${JSON.stringify(await gpu(page))}`);
