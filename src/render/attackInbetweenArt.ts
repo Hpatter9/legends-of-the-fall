@@ -244,6 +244,7 @@ import hero_res_demon_swordsman_back from '../art/attack-inbetweens/hero_res_dem
 import hero_res_demon_swordsman_back_attack2 from '../art/attack-inbetweens/hero_res_demon_swordsman_back_attack2.png';
 import hero_res_dhampir from '../art/attack-inbetweens/hero_res_dhampir.png';
 import hero_res_dhampir_attack2 from '../art/attack-inbetweens/hero_res_dhampir_attack2.png';
+import hero_res_dhampir_back from '../art/attack-inbetweens/hero_res_dhampir_back.png';
 import hero_res_dhampir_back_attack2 from '../art/attack-inbetweens/hero_res_dhampir_back_attack2.png';
 import hero_res_dragoon from '../art/attack-inbetweens/hero_res_dragoon.png';
 import hero_res_dragoon_attack2 from '../art/attack-inbetweens/hero_res_dragoon_attack2.png';
@@ -410,6 +411,7 @@ import hero_res_tyrant_back_attack2 from '../art/attack-inbetweens/hero_res_tyra
 import hero_res_vampire_lord from '../art/attack-inbetweens/hero_res_vampire_lord.png';
 import hero_res_vampire_lord_attack2 from '../art/attack-inbetweens/hero_res_vampire_lord_attack2.png';
 import hero_res_vampire_lord_back from '../art/attack-inbetweens/hero_res_vampire_lord_back.png';
+import hero_res_vampire_lord_back_attack2 from '../art/attack-inbetweens/hero_res_vampire_lord_back_attack2.png';
 import hero_res_wanderer from '../art/attack-inbetweens/hero_res_wanderer.png';
 import hero_res_wanderer_attack2 from '../art/attack-inbetweens/hero_res_wanderer_attack2.png';
 import hero_res_wanderer_back from '../art/attack-inbetweens/hero_res_wanderer_back.png';
@@ -425,6 +427,7 @@ import hero_res_werewolf from '../art/attack-inbetweens/hero_res_werewolf.png';
 import hero_res_werewolf_attack2 from '../art/attack-inbetweens/hero_res_werewolf_attack2.png';
 import hero_res_werewolf_awakened from '../art/attack-inbetweens/hero_res_werewolf_awakened.png';
 import hero_res_werewolf_awakened_attack2 from '../art/attack-inbetweens/hero_res_werewolf_awakened_attack2.png';
+import hero_res_werewolf_awakened_back from '../art/attack-inbetweens/hero_res_werewolf_awakened_back.png';
 import hero_res_werewolf_awakened_back_attack2 from '../art/attack-inbetweens/hero_res_werewolf_awakened_back_attack2.png';
 import hero_res_werewolf_back from '../art/attack-inbetweens/hero_res_werewolf_back.png';
 import hero_res_werewolf_brute from '../art/attack-inbetweens/hero_res_werewolf_brute.png';
@@ -599,7 +602,7 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   hero_res_demon_swordsman: { attack: hero_res_demon_swordsman, attack2: hero_res_demon_swordsman_attack2 },
   hero_res_demon_swordsman_back: { attack: hero_res_demon_swordsman_back, attack2: hero_res_demon_swordsman_back_attack2 },
   hero_res_dhampir: { attack: hero_res_dhampir, attack2: hero_res_dhampir_attack2 },
-  hero_res_dhampir_back: { attack2: hero_res_dhampir_back_attack2 },
+  hero_res_dhampir_back: { attack: hero_res_dhampir_back, attack2: hero_res_dhampir_back_attack2 },
   hero_res_dragoon: { attack: hero_res_dragoon, attack2: hero_res_dragoon_attack2 },
   hero_res_dragoon_back: { attack: hero_res_dragoon_back, attack2: hero_res_dragoon_back_attack2 },
   hero_res_dread_pirate: { attack: hero_res_dread_pirate, attack2: hero_res_dread_pirate_attack2 },
@@ -689,7 +692,7 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   hero_res_tyrant: { attack: hero_res_tyrant, attack2: hero_res_tyrant },
   hero_res_tyrant_back: { attack: hero_res_tyrant_back, attack2: hero_res_tyrant_back_attack2 },
   hero_res_vampire_lord: { attack: hero_res_vampire_lord, attack2: hero_res_vampire_lord_attack2 },
-  hero_res_vampire_lord_back: { attack: hero_res_vampire_lord_back },
+  hero_res_vampire_lord_back: { attack: hero_res_vampire_lord_back, attack2: hero_res_vampire_lord_back_attack2 },
   hero_res_wanderer: { attack: hero_res_wanderer, attack2: hero_res_wanderer_attack2 },
   hero_res_wanderer_back: { attack: hero_res_wanderer_back, attack2: hero_res_wanderer_back },
   hero_res_war_drummer: { attack: hero_res_war_drummer, attack2: hero_res_war_drummer_attack2 },
@@ -698,7 +701,7 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   hero_res_warlock_back: { attack: hero_res_warlock_back, attack2: hero_res_warlock_back_attack2 },
   hero_res_werewolf: { attack: hero_res_werewolf, attack2: hero_res_werewolf_attack2 },
   hero_res_werewolf_awakened: { attack: hero_res_werewolf_awakened, attack2: hero_res_werewolf_awakened_attack2 },
-  hero_res_werewolf_awakened_back: { attack2: hero_res_werewolf_awakened_back_attack2 },
+  hero_res_werewolf_awakened_back: { attack: hero_res_werewolf_awakened_back, attack2: hero_res_werewolf_awakened_back_attack2 },
   hero_res_werewolf_back: { attack: hero_res_werewolf_back },
   hero_res_werewolf_brute: { attack: hero_res_werewolf_brute, attack2: hero_res_werewolf_brute_attack2 },
   hero_res_werewolf_brute_back: { attack: hero_res_werewolf_brute_back, attack2: hero_res_werewolf_brute_back_attack2 },

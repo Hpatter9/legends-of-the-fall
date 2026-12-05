@@ -3,9 +3,11 @@
 sheet this work changed, its idle row (and for a rear set its walk and attacks) as it was on the branch's base and as it is now, and each
 new attack in-between strip shown in its place between the keys (key 1, the drawn step, key 2, key 3, the drawn step, key 4).
 
-    python3 tools/art-wire-heroes/contact.py [base]   (base: the git revision to read the old sheets from, origin/main by default)
+    OUT=<dir> python3 tools/art-wire-heroes/contact.py [base]   (base: the git revision to read the old sheets from, origin/main by
+    default; OUT under the repository, docs/samples/art-wire-heroes by default)
 """
 import io
+import os
 import json
 import re
 import subprocess
@@ -18,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / 'src/art'
 UNITS = json.loads((ART / 'units/sheets.json').read_text())
 AWAKENED = json.loads((ART / 'awakened/manifest.json').read_text())['layouts']
-OUT = ROOT / 'docs/samples/art-wire-heroes'
+OUT = ROOT / os.environ.get('OUT', 'docs/samples/art-wire-heroes')
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'origin/main'
 # (a hero's sheets go by more than one name)
 ALIAS = {'soldier': 'knight', 'samuraiarcher': 'archer', 'treant3': 'druid', 'werewolfawakened': 'werewolf'}

@@ -41,6 +41,11 @@ test('REAR-ART 2: the rear strips that passed are in, the one sent back is not',
   for (const s of ['hero_res_arc_blade_back', 'awakened_arcBlade_back', 'mythic_astrax_back', 'hero_samurai_archer_back', 'awakened_knight_back', 'hero_res_reaper_back']) {
     assert.deepEqual(registered.get(s), ['attack', 'attack2'], s);
   }
-  // (the awakened Demon Swordsman's attack strip went back to be drawn again: its alternate is in, its attack is not)
+  // (the second batch, PR #849: the Dhampir's attack, the Vampire Lord's attack2 and the Werewolf red look's attack joined their sheets'
+  //  other strips)
+  for (const s of ['hero_res_dhampir_back', 'hero_res_vampire_lord_back', 'hero_res_werewolf_awakened_back']) {
+    assert.deepEqual(registered.get(s), ['attack', 'attack2'], s);
+  }
+  // (the awakened Demon Swordsman's attack strip went back to be drawn again, twice: its alternate is in, its attack is not)
   assert.deepEqual(registered.get('awakened_demonSwordsman_back'), ['attack2']);
 });
