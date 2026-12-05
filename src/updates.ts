@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.719.0',
+    date: '2026-12-05',
+    title: 'Flip your summons',
+    notes: ['Summoned cards now land face down at the centre of the screen. Tap each to flip it, or use Flip all; a new hero\'s card glows gold.', 'Once every card is turned, each new hero gets its full reveal, and then the rest of the screen returns.'],
+  },
+  {
     version: '0.718.0',
     date: '2026-12-04',
     title: 'Decree explained, shop, run stats',

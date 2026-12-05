@@ -168,22 +168,21 @@ export function skipAction(plan: ShowPlan, t: number): 'ignore' | 'reveal' | 'en
 }
 
 // SUMMON-SHOW: the order of a draw's results (the owner: "Have the tarot cards, shards only show first. Then after that the
-// unlocked heroes can show"). Every shard card comes first, turned one after another (or all at once); only when every one is
-// turned do the new heroes come, each with its own full reveal, in the order they were drawn, the last one held until a tap.
+// unlocked heroes can show"). SUMMON-FLIP (docs/notes/summon-flip.md; the owner: "I want the cards when summoning to not show or flip
+// automatically. They need to be clicked on or have a button for flip all. Make them the center point of that screen with no other info
+// until they're all flipped and summons get their reveal."): every pull is a card, face down, the only thing on the screen; nothing turns
+// by itself, a tap turns one and "Flip all" the rest; only when every one is turned do the new heroes come, each with its own full
+// reveal, in the order they were drawn, the last one held until a tap; then the totals and the rest of the screen come back.
 
-/** How long the spread waits, once every shard card is turned, before the first new hero's reveal (time to read the totals). */
-export const HEROES_AFTER_MS = 1100;
-/** With no shard card in the draw (every pull a new hero), the first reveal comes almost at once. */
+/** How long the spread waits, once every card is turned, before the first new hero's reveal (a moment to see the last card). */
+export const HEROES_AFTER_MS = 900;
+/** With no shard card in the draw (every pull a new hero), the first reveal comes almost at once after the last turn. */
 export const HEROES_AT_ONCE_MS = 350;
 /** How long a hero's reveal stays on its name before going on by itself to the next hero (all but the last; a tap goes sooner). */
 export const HERO_ONWARD_MS = 1800;
-/** The gap between one shard card turning by itself and the next. */
-export const CARD_GAP_MS = 140;
-/** When the first shard card turns by itself. */
-export const FIRST_CARD_MS = 260;
 
 export interface DrawOrder {
-  /** The shard cards (every pull that is not a new hero), in the order drawn: shown first. */
+  /** The shard cards (every pull that is not a new hero), in the order drawn. */
   cards: number[];
   /** The new heroes, in the order drawn: each a full reveal after every card is turned. */
   heroes: number[];
@@ -193,8 +192,8 @@ export interface DrawOrder {
   heroesAfter: number;
 }
 
-/** The order a draw's results are shown in: shards first, then the new heroes. A draw of shards only has no heroes (it ends on the
- *  spread and its totals); a draw of new heroes only has no cards (the reveals start almost at once). */
+/** The order a draw's results are shown in: the cards first, then the new heroes' reveals. A draw of shards only has no heroes (it ends
+ *  on the spread and its totals); a draw of new heroes only goes to the reveals almost as soon as its cards are turned. */
 export function drawOrder(got: readonly Pick<Pull, 'isNew'>[]): DrawOrder {
   const cards: number[] = [];
   const heroes: number[] = [];
@@ -207,8 +206,33 @@ export function drawOrder(got: readonly Pick<Pull, 'isNew'>[]): DrawOrder {
   };
 }
 
-/** When each shard card turns by itself (ms from the spread opening), in the order of `drawOrder`'s cards. */
-export const cardTimes = (n: number): number[] => Array.from({ length: n }, (_, i) => FIRST_CARD_MS + i * CARD_GAP_MS);
+/** What a face-down card's back tells before it is turned: a new hero's glows gold, a lucky draw's shimmers, the rest are plain. */
+export type CardHint = 'hero' | 'lucky' | 'plain';
+
+/** SUMMON-FLIP: a draw's cards, every pull one, in the order drawn (a new hero's card too: it turns to a sealed face, the hero kept for
+ *  its reveal), each with its back's hint. */
+export function deckOf(got: readonly Pick<Pull, 'isNew' | 'lucky'>[]): { idx: number; hero: boolean; hint: CardHint }[] {
+  return got.map((p, idx) => ({ idx, hero: p.isNew, hint: p.isNew ? 'hero' : p.lucky ? 'lucky' : 'plain' }));
+}
+
+/** SUMMON-FLIP: while any card is still face down the cards hold the stage alone (the stones, the totals, the rows, the draw buttons
+ *  and the tabs all hidden), and no reveal plays. */
+export const stageHeld = (turned: number, total: number): boolean => turned < total;
+
+/** SUMMON-FLIP: the cards' size on the stage (css px): `n` cards in rows, each 2:3 with `info` px of words under it, in a box `w` x `h`
+ *  with `gap` px between them, as large as fits (a single card at most `max` wide). The columns chosen give the widest card; a last row
+ *  short of cards is centred. */
+export function spreadFit(n: number, w: number, h: number, info: number, gap: number, max = 260): { cols: number; rows: number; cardW: number } {
+  let best = { cols: 1, rows: n, cardW: 0 };
+  for (let cols = 1; cols <= Math.max(1, n); cols++) {
+    const rows = Math.ceil(n / cols);
+    const byW = (w - gap * (cols - 1)) / cols;
+    const byH = ((h - gap * (rows - 1)) / rows - info) / 1.5;
+    const cardW = Math.floor(Math.min(byW, byH, max));
+    if (cardW > best.cardW) best = { cols, rows, cardW };
+  }
+  return best;
+}
 
 /** A line of the shard totals: one hero's whole share of the draw. */
 export interface ShardTotal {
@@ -296,11 +320,11 @@ export const decodedBytes = (sheets: readonly { w: number; h: number }[]): numbe
 
 // ---- SUMMON-SMOOTH (docs/notes/summon-smooth.md): the same show, spread so a slow phone keeps its frames ----
 
-/** "Reveal all" turns the cards one after another this far apart, not all in one step: ten cards in under a second, and the page
- *  never has ten turns and ten flourishes to begin in the same frame. */
-export const REVEAL_ALL_GAP_MS = 90;
-/** When each of `n` cards still face down turns after "Reveal all" is pressed (ms). */
-export const revealAllTimes = (n: number): number[] => Array.from({ length: Math.max(0, n) }, (_, i) => i * REVEAL_ALL_GAP_MS);
+/** "Flip all" (SUMMON-FLIP; it took "Reveal all"'s place) turns the cards still face down one after another this far apart, not all in
+ *  one step: ten cards in under a second, and the page never has ten turns and ten flourishes to begin in the same frame (SUMMON-SMOOTH). */
+export const FLIP_ALL_GAP_MS = 90;
+/** When each of `n` cards still face down turns after "Flip all" is pressed (ms). */
+export const flipAllTimes = (n: number): number[] => Array.from({ length: Math.max(0, n) }, (_, i) => i * FLIP_ALL_GAP_MS);
 
 /** How many card flourishes play at once: the rest wait their turn (`flourishWait`), so every card still has its flourish. Fewer on
  *  battery saver. */

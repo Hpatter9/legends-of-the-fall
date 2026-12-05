@@ -1,24 +1,24 @@
 // SUMMON-SMOOTH (docs/notes/summon-smooth.md): the summoning's show spread so a slow phone keeps its frames: the pure rules (the
-// stagger of "Reveal all", how many flourishes play at once and how long the rest wait), the idle boxes found when the game is built,
+// stagger of "Flip all", how many flourishes play at once and how long the rest wait), the idle boxes found when the game is built,
 // and the page's rules that kept a draw from restyling and redrawing the whole page.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
-import { CARD_GAP_MS, FLOURISH_CAP, REVEAL_ALL_GAP_MS, flourishCap, flourishWait, revealAllTimes } from '../src/render/summonRules';
+import { FLIP_ALL_GAP_MS, FLOURISH_CAP, flipAllTimes, flourishCap, flourishWait } from '../src/render/summonRules';
 import { IDLE_BOX } from '../src/render/idleBoxData';
 import { idleBoxOf } from '../src/render/idleBoxRules';
 import layout from '../src/art/units/sheets.json';
 
-test('"Reveal all" turns the cards one after another, quickly: ten in under a second, the first at once', () => {
-  assert.deepEqual(revealAllTimes(0), []);
-  assert.deepEqual(revealAllTimes(1), [0]);
-  const t = revealAllTimes(10);
+// (SUMMON-FLIP: "Reveal all" became "Flip all", with the same stagger; the cards no longer turn by themselves)
+test('"Flip all" turns the cards one after another, quickly: ten in under a second, the first at once', () => {
+  assert.deepEqual(flipAllTimes(0), []);
+  assert.deepEqual(flipAllTimes(1), [0]);
+  const t = flipAllTimes(10);
   assert.equal(t.length, 10);
   assert.equal(t[0], 0);
-  for (let i = 1; i < t.length; i++) assert.equal(t[i] - t[i - 1], REVEAL_ALL_GAP_MS);
+  for (let i = 1; i < t.length; i++) assert.equal(t[i] - t[i - 1], FLIP_ALL_GAP_MS);
   assert.ok(t[9] < 1000, 'ten cards in under a second');
-  assert.ok(REVEAL_ALL_GAP_MS < CARD_GAP_MS, 'faster than the cards turn by themselves');
-  assert.ok(REVEAL_ALL_GAP_MS >= 50, 'never two turns in one frame of a slow phone');
+  assert.ok(FLIP_ALL_GAP_MS >= 50, 'never two turns in one frame of a slow phone');
 });
 
 test('at most a few flourishes play at once; the rest wait their turn, so every card still has its flourish', () => {
@@ -32,17 +32,17 @@ test('at most a few flourishes play at once; the rest wait their turn, so every 
   // (full: until the earliest of the last `cap` is over)
   assert.equal(flourishWait([700, 800, 900], 100, 3), 600);
   assert.equal(flourishWait([900, 700, 800, 1000], 100, 3), 700, 'the fourth waits for the second to end');
-  // (ten cards turned by "Reveal all", each flourish 600 ms long: all ten play, none waits long, never more than the cap together)
+  // (ten cards turned by "Flip all", each flourish 600 ms long: all ten play, none waits long, never more than the cap together)
   const LEN = 600;
   const ends: number[] = [];
   const starts: number[] = [];
-  for (const at of revealAllTimes(10)) {
+  for (const at of flipAllTimes(10)) {
     const wait = flourishWait(ends, at, FLOURISH_CAP.full);
     starts.push(at + wait);
     ends.push(at + wait + LEN);
   }
   assert.equal(starts.length, 10);
-  starts.forEach((s, i) => assert.ok(s - revealAllTimes(10)[i] <= 200, `card ${i} waits ${s - revealAllTimes(10)[i]} ms`));
+  starts.forEach((s, i) => assert.ok(s - flipAllTimes(10)[i] <= 200, `card ${i} waits ${s - flipAllTimes(10)[i]} ms`));
   for (const s of starts) assert.ok(starts.filter((x) => x <= s && x + LEN > s).length <= FLOURISH_CAP.full);
 });
 
@@ -81,8 +81,9 @@ test('a draw does not restyle or redraw the whole page: the rules that made it d
   // (the collection, a portrait of every hero, is drawn only with its panel open; a card's face waits for its sheet to be decoded)
   const gacha = readFileSync('src/gacha.ts', 'utf8');
   assert.match(gacha, /if \(\(\$\('collectionPanel'\) as HTMLDetailsElement\)\.open\) this\.drawCollection\(\);/);
-  assert.match(gacha, /const ready = sheetDecoded\(UNITS\[p\.kind\]\.sheet\)\.then\(\(\) => \{/);
-  assert.match(gacha, /revealAllTimes\(down\.length\)\.forEach\(/);
+  // (SUMMON-FLIP: a new hero's sealed card has no face to draw; a shard card's still waits for its sheet)
+  assert.match(gacha, /const ready = c\.hero \? Promise\.resolve\(\) : sheetDecoded\(UNITS\[p\.kind\]\.sheet\)\.then\(\(\) => \{/);
+  assert.match(gacha, /flipAllTimes\(down\.length\)\.forEach\(/);
   // (a card's flourish takes a kept canvas, waits its turn, and its small glow has no blur of its own)
   const fx = readFileSync('src/summonFx.ts', 'utf8');
   assert.match(fx, /const wait = flourishWait\(ends, now, flourishCap\(!!saverOn\(\)\)\);/); // (COOL-RUN: the player's saver or the automatic one)
