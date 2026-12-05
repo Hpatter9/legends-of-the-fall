@@ -79,6 +79,9 @@ export const ENTRANCE = {
   /** A foe beside the boss's way steps this far aside (world px), within this reach of it (world px). */
   ASIDE_PX: 12,
   ASIDE_REACH: 40,
+  /** The landing blow (the earth's rendered crash) is played from this frame: its first two are its dust gathering into a solid dome,
+   *  which under a boss's feet read as a bowl standing on the ground. */
+  IMPACT_FROM: 2,
   /** FREEZE-FIX: no entrance outlives this (ms of the page's clock), whatever happens: it ends and the deploy goes on. */
   LIMIT_MS: 12000,
 };

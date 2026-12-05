@@ -143,14 +143,17 @@ for (const [w, h] of SIZES) {
       check(tile.entry.y < tile.tile.y, `${army}: it comes from beyond the far edge (entry y ${Math.round(tile.entry.y)} over tile y ${Math.round(tile.tile.y)})`);
       check(p.hudOff && Number(p.topOpacity) < 0.05, `${army}: the HUD faded`);
       await shot(page, `${army}-walk`, w);
+      check(await page.evaluate(() => window.__game.fx.bossImpactReady()), `${army}: the landing blow's rendered clip is loaded before it lands`);
       await at(page, tl.impact - 1, 1);
-      await at(page, tl.impact + 40, 1);
+      // (the effects run on with the entrance's clock: eight frames after the blow, a quarter of a second, as a player sees it)
+      await at(page, tl.impact + 1, 8);
       p = await probe(page);
       check(p.stage?.row === 'attack2' && p.cardIn, `${army}: the flex, the card landing`);
       await shot(page, `${army}-flex`, w);
       const rumbled = await page.evaluate(() => window.__rumbled);
       check(rumbled > 0.3, `${army}: the screen shakes (${rumbled})`);
-      await at(page, tl.impact + 1000);
+      // (and on to a second after it, every frame stepped, so the blow's clip is where it would be)
+      await at(page, tl.impact + 1000 - 22 * 33, 22);
       p = await probe(page);
       check(!!p.name && !!p.epithet && !!p.quote && p.quote.length <= 60, `${army}: the card: ${p.name} / ${p.epithet} / “${p.quote}”`);
       check(p.cardBox && p.cardBox.left >= 0 && p.cardBox.right <= w && p.cardBox.bottom <= h, `${army}: the card on the screen`);
@@ -199,10 +202,10 @@ if (process.env.REDUCED !== '0') {
     p = await probe(page);
     check(p.stage && p.stage.row !== 'walk' && Math.abs(p.stage.y - g0.geo.tile.y) < 1, 'reduced: no walk, it stands on its tile');
     await at(page, tl.impact - 1, 1);
-    await at(page, tl.impact + 40, 1);
+    await at(page, tl.impact + 1, 2);
     const shook = await page.evaluate(() => Math.hypot(window.__game.fx.shakeX, window.__game.fx.shakeY));
     check(shook < 0.01, `reduced: no shake (${shook})`);
-    await at(page, tl.impact + 1000);
+    await at(page, tl.impact + 1000 - 22 * 33, 22);
     await shot(page, 'reduced-card', 393);
   } else check(false, 'reduced: the entrance began');
   await ctx.close();

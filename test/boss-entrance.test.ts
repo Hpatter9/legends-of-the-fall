@@ -175,3 +175,12 @@ test('a nemesis speaks with its own taunt, not a line of its own here', () => {
   const page = readFileSync('src/main.ts', 'utf8');
   assert.ok(/takeTaunt\(/.test(page), 'the entrance takes the nemesis\'s own queued taunt');
 });
+
+test('the landing blow starts at the crash\'s burst, past the solid dust dome of its first frames', () => {
+  assert.equal(ENTRANCE.IMPACT_FROM, 2);
+  const fx = readFileSync('src/render/fx.ts', 'utf8');
+  const body = fx.slice(fx.indexOf('  bossImpact('), fx.indexOf('  bossImpact(') + 1600);
+  assert.ok(body.includes('frames.slice(this.reduced ? c.hold : ENTRANCE.IMPACT_FROM)'));
+  // (never the painted packs' wave, drawn solid: it read as an object)
+  assert.ok(!/packKey\('earth', 'wave'\)/.test(body));
+});

@@ -1673,6 +1673,8 @@ class Game {
     if (elite) play('eliteSting');
     const it = { t: 0, wait: 0, boss, mode, card, started: false, tl: timeline(mode), lastT: -1, geo: null, artReady: !(card.art instanceof HTMLImageElement) };
     this.intro = it;
+    // (the landing blow's rendered clip is asked for now, and the entrance waits for it)
+    this.fx.warmBossImpact();
     // (the painting is decoded off the main thread before the entrance begins: decoded as the card is first laid, it was a long frame)
     if (card.art instanceof HTMLImageElement) void card.art.decode().catch(() => undefined).then(() => void (it.artReady = true));
   }
@@ -1697,7 +1699,7 @@ class Game {
       // (MARCH-STAYS, MARCH-STUTTER: only once the march has handed over and the screen is at rest, (texReady) every kept sheet, the
       // boss's among them, is on the graphics card, handed over on those still frames, and the card's painting is decoded; a long wait
       // begins it anyway)
-      const settled = (quiet(this.stillFrames) && !readyPending(this.app.renderer) && it.artReady) || it.wait > 4000;
+      const settled = (quiet(this.stillFrames) && !readyPending(this.app.renderer) && it.artReady && this.fx.bossImpactReady()) || it.wait > 4000;
       if (!s || !mayBegin({ marching: this.chain.active, quiet: settled, held })) return;
       this.beginEntrance(s, reduced);
     }
@@ -1724,7 +1726,7 @@ class Game {
     this.zoom = this.tzoom = cam.zoom;
     // (the impact: dust and a crack under it, a little shake, the boss track and its sting; the heroes brace)
     if (it.lastT < tl.impact && t >= tl.impact) {
-      if (!reduced) this.fx.showBeat('crash', g.tile.x, g.tile.y, { el: 'earth', tall: s!.tall });
+      if (!reduced) this.fx.bossImpact(g.tile.x, g.tile.y);
       else this.fx.puffAt(g.tile.x, g.tile.y, 'sand', 1.4);
       play(tl.mode === 'full' ? 'sceneBoss' : 'boom');
       if (tl.mode === 'full') {

@@ -37,7 +37,7 @@ It replaces the old boss card (the ribbon slammed over a portrait, `#bossCard`),
 | pan | 450 to 1350 | The camera pans from the party to the board's far edge, zooming in (`camAt`; its length by the way's length, `panMs` from ULT-CAMERA's `travelMs`, 700 to 1250 ms). |
 | walk | 1350 to 4350 | The boss walks slowly out from three tiles beyond the far edge, out of the land's rim, onto its tile (`walkAt`: steady, then easing over its last steps), fading in as it steps out. The camera follows it at twice the layout's zoom. The wave's other foes step aside as it passes (`asideAt`), the side away from it. |
 | flex | 4350 to 5450 | On its tile it shows off, facing the party: its skill cast's row (`attack2`) where its sheet has one, else its attack. |
-| impact | 4830 | Dust and a crack in the ground under it (the shows' `crash` beat, in earth), a little shake (0.55), and the title card lands. The land darkens a little (0.28) with the boss lit over it. The boss track hits (`setMusic('boss')`) with the boss sting (`sceneBoss`), and the heroes brace. |
+| impact | 4830 | The earth's rendered crash under it (`Fx.bossImpact`): a ring of dust, a crack and thrown rocks, played from its third frame (`ENTRANCE.IMPACT_FROM`; its first two, the dust gathering into a solid dome, read as a bowl on the ground), its clip asked for as the entrance is due and waited for; dust thrown out round the feet if it is not loaded, a little shake (0.55), and the title card lands. The land darkens a little (0.28) with the boss lit over it. The boss track hits (`setMusic('boss')`) with the boss sting (`sceneBoss`), and the heroes brace. |
 | card | to 6730 | The card holds. |
 | out | 6730 to 7280 | The card and the bars slide away and the HUD comes back. The camera returns to the deploy's framing. |
 
@@ -113,7 +113,9 @@ and the trials'.
   - Each boss and size: the pan, mid-walk, the flex at the impact with the shake, the title card, and the short version when met again.
   - With motion reduced: `reduced-card-393`.
   - The clip: `entrance-393.mp4`, the Lich King's full entrance in real time.
-  - The tool's 132 checks all pass, with no page errors.
+  - The tool's 141 checks all pass, with no page errors. The page's clock is held by the tool between moments, and the effects are
+    stepped with it, frame by frame, to each moment (the flex shot is a quarter second after the blow), so the stills show what a player
+    sees then.
 - **The soak** (`node tools/freeze-fix/soak.mjs --boss`): the soak needed two fixes of its own before it could play a boss's wave.
   - The unlock tutorials a new save meets deep in a run held the fight. It now reads and lets them go, as a player does.
   - Its row taps opened a hero's stats, which pause the fight by design (ULT-BAR). It now closes them.
@@ -158,6 +160,9 @@ and the trials'.
 - **Plain attack for most flexes.** Of the armies' 19 bosses, only the Lich King and the Oni King have a skill cast row (`attack2`) on
   their sheets; the other 17 flex with their attack row, their only move, which is also the strongest they have. None has a roar of its
   own.
+- **The landing blow** was at first the shows' `crash` beat. Where its rendered clip was not loaded it drew the painted packs' earth wave,
+  solid and five times over; where it was, its first frames are a solid dome of dust. Either way, held on a still, it read as a bowl. It is
+  now the entrance's own (`Fx.bossImpact`), as above.
 - **Art.** None is needed to play. One painting would lift the card: a torn war banner behind the name
   (`docs/notes/boss-entrance-art-prompts.md`, a row in `docs/art-needed.md`); until it lands, the CSS wash stands in. At twice the
   deploy's zoom the bosses' sheets read blocky; their sharpened sheets are already asked for (FOE-HIRES).
