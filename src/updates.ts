@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.727.0',
+    date: '2026-12-05',
+    title: 'Keep your keep on iPhone',
+    notes: ['Opened inside another app\'s browser on iPhone, the game now warns that progress may not be kept, and says how to open it in Safari instead.', 'Settings, Save and data: Copy save code and Load save code carry your keep to another browser or phone.'],
+  },
+  {
     version: '0.726.0',
     date: '2026-12-05',
     title: 'A boss banner and more new art',

@@ -12,6 +12,7 @@ import { diagClear, diagCopy, diagShown } from './diag';
 import { glyphWord } from './paintedButton';
 import { tips } from './tips';
 import { onReplayTutorial, onShowTipsAgain, openTutorialsPage } from './tutorialView';
+import { showCopyCode, showLoadCode } from './saveCodeView';
 import { DEFAULT_RULER, PAID_RULERS, RULERS, rulerHeld, rulerOf, rulerOwned, type RulerId } from './rulerRules';
 import { kingWay } from './sim/kingsOwned';
 import { RULER_URLS } from './rulerUrls';
@@ -202,7 +203,7 @@ const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   // (PAUSE-TIPS: its own page, the standard ornate menu, `tutorialView.ts`: every explanation to read again, and Show tips again)
   { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; replay the tutorial' },
   { id: 'ruler', title: 'Ruler and Duchess', hint: 'Who rules your keep, and Duchess’s costume' },
-  { id: 'data', title: 'Save and data', hint: 'Start over' },
+  { id: 'data', title: 'Save and data', hint: 'A save code to move your keep to another browser or phone; start over' },
   { id: 'dev', title: 'Developer', hint: 'Crowns, shards and stones for testing; unlock all the Eidolons' },
   { id: 'diag', title: 'Diagnostics', hint: 'The stops of half a second or more the game has seen on this device' },
   { id: 'updates', title: 'Updates and notes', hint: 'What changed in each version' },
@@ -302,7 +303,7 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
       // (COSMETICS: Starfall's row where the Shop sells it, or once it is owned)
       return [rulerRow(s.ruler), decreeRow(s.ruler), duchessHatRow(s.duchessHat), ...(entitledHere(STARFALL) || shopOn() ? [starfallRow(s.starfall === true)] : [])];
     case 'data':
-      return [startOverRow()];
+      return [saveCodeRow('copy'), saveCodeRow('load'), startOverRow()];
     case 'dev':
       return DEV_PAGE ? devRows() : [];
     case 'diag':
@@ -866,6 +867,27 @@ function resetTipsRow(): HTMLElement {
  *  ordinary one, the spire's, the Calamity's and a quest battle's own slots), the tips, the Calamity map's hint, the tavern's camera and what
  *  the achievements page has shown. The settings (volume, speed and the rest) and the sound switch are kept. */
 export const SAVE_KEYS = ['legends.meta', 'legends.run', 'legends.tower', 'legends.stand', 'legends.calamity', 'legends.questRun', 'legends.muster', 'legends.tips', 'lotf-achievements-seen', 'lotf-cal-hint', 'lotf.tavern.cam', 'lotf-army-shown'];
+
+/** IPHONE-SAVES: the save code's two rows, each opening its standard card (`saveCodeView.ts`): copy this keep's code, or load one in its
+ *  place (the ruler chosen travels with it, set here if it is one of the game's). */
+function saveCodeRow(which: 'copy' | 'load'): HTMLElement {
+  const [r] = which === 'copy'
+    ? row('Copy save code', 'Your whole keep as a code, to carry it to another browser or phone (Safari, an installed game, a new phone)')
+    : row('Load save code', 'Paste a code from another browser or phone. It replaces the keep here');
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = which === 'copy' ? 'saveCodeCopy' : 'saveCodeLoad';
+  b.textContent = which === 'copy' ? 'Copy' : 'Load';
+  b.addEventListener('click', () => {
+    if (which === 'copy') void showCopyCode(SAVE_KEYS, current.ruler, b);
+    else
+      showLoadCode(SAVE_KEYS, (ruler) => {
+        if (RULERS.some((x) => x.id === ruler)) setSetting('ruler', ruler as RulerId);
+      }, b);
+  });
+  r.append(b);
+  return r;
+}
 
 /** Start over: wipe every save and reload to a fresh game. Two taps, the second within a few seconds, so it can't happen by a slip. */
 function startOverRow(): HTMLElement {
