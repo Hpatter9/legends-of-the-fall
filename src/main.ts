@@ -191,7 +191,7 @@ import { armDecree, castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId
 import { lockVista, setBackdrop, setVistaRest, panBackdrop } from './render/backdrop';
 import { surfaceCorners, type Plateau } from './render/vistaRules';
 import { BoardView, loadBoardArt } from './render/boardView';
-import { keepGroup, readyStep } from './render/texReady';
+import { keepGroup, readyPending, readyStep } from './render/texReady';
 import { quiet, stillFrame, stillRun } from './render/handOverRules';
 import { fighterSheets } from './render/texReadyRules';
 import { rearView } from './render/heroFacing';
@@ -506,6 +506,8 @@ class Game {
     tl: Timeline;
     lastT: number;
     geo: { party: Pt; entry: Pt; tile: Pt; startZoom: number; walkFace: 1 | -1; flexFace: 1 | -1 } | null;
+    /** The card's painting decoded. */
+    artReady: boolean;
   } | null = null;
   /** BOSS-ENTRANCE: the bars, the wash and the title card; a tap anywhere skips. */
   private entranceView = new BossEntranceView(() => this.endIntro());
@@ -1669,7 +1671,10 @@ class Game {
     const info = sheetInfo(def.sheet);
     card.art = heraldPortrait(boss.def, 'heraldIntro') ?? bossFigure(boss.def, 'heraldIntro') ?? wholeFigure(def.sheet, viewW() * 0.8, viewH() * 0.3, !!info && !info.facesRight);
     if (elite) play('eliteSting');
-    this.intro = { t: 0, wait: 0, boss, mode, card, started: false, tl: timeline(mode), lastT: -1, geo: null };
+    const it = { t: 0, wait: 0, boss, mode, card, started: false, tl: timeline(mode), lastT: -1, geo: null, artReady: !(card.art instanceof HTMLImageElement) };
+    this.intro = it;
+    // (the painting is decoded off the main thread before the entrance begins: decoded as the card is first laid, it was a long frame)
+    if (card.art instanceof HTMLImageElement) void card.art.decode().catch(() => undefined).then(() => void (it.artReady = true));
   }
 
   /** BOSS-ENTRANCE: the board's shade under the title card (the land darkens a little; the boss stands lit over it). */
@@ -1689,8 +1694,11 @@ class Game {
       // (hidden on its tile until it walks out: it has not come yet)
       if (s && it.mode === 'full') s.stage = { x: s.x, y: s.y, z: depth(it.boss.u, it.boss.v) + 5, alpha: 0, row: 'idle', p: 0, face: -1 };
       const held = this.sceneHold > 0 || this.eid.sheetOpen || !!document.querySelector('.omVeil, #cutscene:not([hidden]), #events:not([hidden])');
-      // (MARCH-STAYS, MARCH-STUTTER: only once the march has handed over and the screen is at rest; a long wait begins it anyway)
-      if (!s || !mayBegin({ marching: this.chain.active, quiet: quiet(this.stillFrames) || it.wait > 2500, held })) return;
+      // (MARCH-STAYS, MARCH-STUTTER: only once the march has handed over and the screen is at rest, (texReady) every kept sheet, the
+      // boss's among them, is on the graphics card, handed over on those still frames, and the card's painting is decoded; a long wait
+      // begins it anyway)
+      const settled = (quiet(this.stillFrames) && !readyPending(this.app.renderer) && it.artReady) || it.wait > 4000;
+      if (!s || !mayBegin({ marching: this.chain.active, quiet: settled, held })) return;
       this.beginEntrance(s, reduced);
     }
     const g = it.geo!;

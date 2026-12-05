@@ -154,7 +154,7 @@ function inPage([STALL, LONG, HELD, SLOW]) {
       // (one frame's own work this long is a hitch on this machine and a freeze on a phone: kept, with what was going on)
       if (took > SLOW && wd.clock > 500) {
         const q = g.ultm?.queue;
-        (wd.slow ??= []).push({ ms: Math.round(took), phase: g.b?.phase, t: g.b?.t, area: g.b?.board?.area, show: q?.current ? `${q.current.kind} ${q.phase}` : '', eidolon: g.eid?.p ? `${g.eid.p.e.id} ${g.eid.p.shot}` : '', units: g.b?.units.length });
+        (wd.slow ??= []).push({ ms: Math.round(took), phase: g.b?.phase, t: g.b?.t, area: g.b?.board?.area, show: q?.current ? `${q.current.kind} ${q.phase}` : '', eidolon: g.eid?.p ? `${g.eid.p.e.id} ${g.eid.p.shot}` : '', units: g.b?.units.length, entrance: g.intro ? (g.intro.started ? `${g.intro.mode} at ${Math.round(g.intro.t)} ms` : 'waiting') : '' });
       }
       wd.clock += 33;
       const b = g.b;
@@ -435,7 +435,7 @@ async function soak(mode) {
         const s = await poke(page, mode);
         for (const sl of s.slow) {
           totals.slow.push({ mode, fight: `${o.army} ${o.stage} x${o.speed} seed ${o.seed}`, ...sl });
-          console.log(`SLOW ${mode} ${sl.ms} ms | ${o.army} stage ${o.stage} x${o.speed} seed ${o.seed} ${o.party.join(',')} | ${sl.phase} t ${sl.t} ${sl.area} show[${sl.show}] eidolon[${sl.eidolon}] units ${sl.units}`);
+          console.log(`SLOW ${mode} ${sl.ms} ms | ${o.army} stage ${o.stage} x${o.speed} seed ${o.seed} ${o.party.join(',')} | ${sl.phase} t ${sl.t} ${sl.area} show[${sl.show}] eidolon[${sl.eidolon}] entrance[${sl.entrance ?? ''}] units ${sl.units}`);
         }
         for (const d of s.did) totals[d === 'ult' ? 'ults' : d === 'horn' ? 'horns' : d === 'spell' ? 'spells' : 'skips']++;
         for (const f of s.flags) {

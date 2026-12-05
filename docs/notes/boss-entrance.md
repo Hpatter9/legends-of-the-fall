@@ -96,11 +96,43 @@ and the trials'.
   `tools/freeze-fix/soak.mjs` takes `--boss`: every fight at a boss's wave, the entrance played through on the stepped clock before
   Fight!, and flagged if still up after its deadline.
 - **MARCH-STAYS / MARCH-STUTTER.** It begins only after the hand-over is done and the screen is quiet.
-- **texReady.** The boss's sheet is already on the board (drawn, hidden, through the hand-over), so it is on the graphics card before it
-  walks.
+- **texReady.** It begins only once every kept sheet, the boss's among them, is on the graphics card (`readyPending` in
+  `render/texReady.ts`: the sheets go up one a still frame, as on any deploy) and the card's painting is decoded off the main thread
+  (`decode()`), or after 4 s of waiting whatever. Until then the boss is hidden on its tile and the deploy shows as usual.
 - **COOL-RUN.** It runs in the page's own frames under the same caps. It is one sprite staged, a dozen DOM elements, CSS transitions and
   one rectangle.
 - **Offline.** It loads nothing by URL.
+
+## Checks
+
+- **Tests:** `test/boss-entrance.test.ts` (14). `npm test -- boss-entrance hero-lift hero-live ult-bar audio-engine foe-hires taunt
+  settings sound-pass scene-fixes cine-shots decree-explain ult-stages nemesis ui-standard wave-delay tex-ready`: 175 pass, 0 fail. `npm run typecheck`
+  and `npm run web` pass.
+- **Shots** (`node tools/boss-entrance/shots.mjs`, `docs/samples/boss-entrance/`): the Lich King (`undead-*`), the Minotaur Champion, a
+  large one (`labyrinth-*`), and the Oni King (`yokai-*`), at 393x852, 360x780 and 412x915.
+  - Each boss and size: the pan, mid-walk, the flex at the impact with the shake, the title card, and the short version when met again.
+  - With motion reduced: `reduced-card-393`.
+  - The clip: `entrance-393.mp4`, the Lich King's full entrance in real time.
+  - The tool's 132 checks all pass, with no page errors.
+- **The soak** (`node tools/freeze-fix/soak.mjs --boss`): the soak needed two fixes of its own before it could play a boss's wave.
+  - The unlock tutorials a new save meets deep in a run held the fight. It now reads and lets them go, as a player does.
+  - Its row taps opened a hero's stats, which pause the fight by design (ULT-BAR). It now closes them.
+
+  Then: 8 hand fights, 6 hand and auto fights after the last change, and 6 more before it, all with no flags and no page errors. Every
+  entrance ended within its deadline.
+- **The delays** (`node tools/wave-delay/delays.mjs --boss --real --cpu 2`, the software renderer at twice slower): the entrance's own
+  frames, from when it begins.
+
+  | Build | Bosses | Worst frame | Frames over 100 ms | 95th percentile |
+  | --- | --- | --- | --- | --- |
+  | Main (0.720, the old 2.4 s card) | Orc Warlord, Bone Captain, Boar King | 83 to 233 ms | (not split) | 83 to 133 ms |
+  | This branch (the 7 s entrance) | the same | 83 to 133 ms | 0 to 1 a boss | 67 to 83 ms |
+
+  Before the wait for the kept sheets was added, the entrance's first half second carried them going up (400 to 770 ms frames). With
+  the wait they go up before it begins (2 to 3 s of the deploy on this renderer; a phone's graphics card takes them far quicker).
+- **The stepped soak's slow frame.** It records one slow frame of the page's own work (about 1 s at CPU x4) a session, on the first
+  entrance's second frame. The entrance's own step takes 1 to 2 ms a frame (timed on its own), so this is layout and sheets left over
+  from the wave's build. It is not seen in real time (above).
 
 ## Files
 
@@ -115,6 +147,7 @@ and the trials'.
 - `src/render/audioRules.ts`: the `bossDrone` duck.
 - `src/render/unitView.ts`: `cine`.
 - `test/boss-entrance.test.ts`.
+- `src/render/texReady.ts`: `readyPending`.
 - Tools: `tools/boss-entrance/shots.mjs`, and `--boss` in `tools/freeze-fix/soak.mjs` and `tools/wave-delay/delays.mjs`.
 
 ## Compromises

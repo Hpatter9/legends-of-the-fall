@@ -245,20 +245,25 @@ async function play(config) {
           return { def: g.intro ? 'still up' : 'done' };
         }
         const def = g.intro.boss.def;
+        // (its frames from when it begins: before that it waits for the hand-over to be quiet, while the new board's sheets go to the
+        // graphics card, as they do on any deploy; that wait is reported on its own)
         const frames = [];
+        const wait = [];
+        const long = [];
         let last = performance.now();
         await new Promise((done) => {
           const tick = (now) => {
-            frames.push(now - last);
+            if (now - last > 200 && g.intro) long.push(`${Math.round(now - last)} ms at ${g.intro.started ? Math.round(g.intro.t) : 'wait'}`);
+            (g.intro?.started ? frames : wait).push(now - last);
             last = now;
-            if (!g.intro || frames.length > 2000) return done();
+            if (!g.intro || frames.length + wait.length > 3000) return done();
             requestAnimationFrame(tick);
           };
           requestAnimationFrame(tick);
         });
-        frames.shift();
+        wait.shift();
         const sorted = [...frames].sort((a, b) => a - b);
-        return { def, frames: frames.length, worst: Math.round(sorted.at(-1) ?? 0), over50: frames.filter((f) => f > 50).length, p95: Math.round(sorted[Math.floor(sorted.length * 0.95)] ?? 0), mode: g.intro?.mode };
+        return { def, frames: frames.length, worst: Math.round(sorted.at(-1) ?? 0), over50: frames.filter((f) => f > 50).length, over100: frames.filter((f) => f > 100).length, p95: Math.round(sorted[Math.floor(sorted.length * 0.95)] ?? 0), waitMs: Math.round(wait.reduce((a, b) => a + b, 0)), waitWorst: Math.round(Math.max(0, ...wait)), long, beats: g.intro ? null : undefined };
       }, REAL);
       entrances.push({ config, ...got });
       console.log(`ENTRANCE ${config} ${JSON.stringify(got)}`);
