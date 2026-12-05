@@ -1,7 +1,7 @@
 // HERO-FIELD (docs/notes/hero-field.md): the shots and checks at the three upright phones. Run after `npm run web`.
 //   node tools/hero-field/shots.mjs [DIR]     pictures into DIR (default docs/samples/hero-field), `<shot>-<width>.jpg`
-// The field opened, panned to each end, zoomed in and back out; a hero's card and the blobs' card (HERO-FIELD 2: no names over another
-// hero, every owned hero tappable, no row of buttons; two or three rows, every blob behind every hero, and the field with 60 owned at rest
+// The field opened, panned to each end, zoomed in and back out; a hero's card and a statue's card (HERO-FIELD 2: no names over another
+// hero, every owned hero tappable, no row of buttons; two or three rows, every statue behind every hero (HERO-ROW: the crowd of statues), and the field with 60 owned at rest
 // and panned to its far end); the war table with the quest board's bundle by the keep (WAR-TABLE-NOTES: no note for each quest) and the
 // quest board's full list. Fails if a name covers a hero, a tap misses, or the page throws.
 import { mkdirSync } from 'node:fs';
@@ -25,16 +25,17 @@ const upNow = () => {
   if (document.querySelector('#stall:not([hidden]), .stallPage:not([hidden]), .stall:not([hidden])')) out.push('stall');
   return out;
 };
-/** The field's layout as the page has it: its size, its rows, and whether every blob's feet are above the back row's heads with no blob's
+/** The field's layout as the page has it: its size, its rows, and whether every statue's plinth is above the back row's heads with no statue's
  *  box over a hero's (HERO-FIELD 2). */
 const layOf = () => {
   const f = window.__game.home.tavern;
   const top = Math.min(...f.heroes.map((h) => h.spot.y - h.spot.fig));
   const heroBox = (h) => ({ x0: h.spot.x - h.spot.fig / 3, x1: h.spot.x + h.spot.fig / 3, y0: h.spot.y - h.spot.fig, y1: h.spot.y });
-  const blobBox = (b) => ({ x0: b.x - b.size * 0.36, y0: b.y - b.size, x1: b.x + b.size * 0.36, y1: b.y + b.size * 0.06 });
+  // (HERO-ROW: the crowd is of statues: a statue's box, its figure on its plinth)
+  const stBox = (st) => { const sp = st.spot; const half = sp.fig * 0.46; return { x0: sp.x - half, y0: sp.y - sp.fig * 1.27, x1: sp.x + half, y1: sp.y }; };
   const hit = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-  const behind = f.blobs.every((b) => blobBox(b).y1 < top && !f.heroes.some((h) => hit(blobBox(b), heroBox(h))));
-  return { w: f.w, h: f.h, owned: f.heroes.length, blobs: f.blobs.length, locked: f.locked, vw: f.vw, rows: new Set(f.heroes.map((h) => h.spot.row)).size, behind, first: f.heroes[0]?.spot.x };
+  const behind = f.statues.every((b) => stBox(b).y1 < top && !f.heroes.some((h) => hit(stBox(b), heroBox(h))));
+  return { w: f.w, h: f.h, owned: f.heroes.length, statues: f.statues.length, locked: f.locked, vw: f.vw, rows: new Set(f.heroes.map((h) => h.spot.row)).size, behind, first: f.heroes[0]?.spot.x };
 };
 /** Pan to an end with a finger (dragging until the field stops moving). */
 const panToEnd = async (page, box, dir) => {
@@ -58,11 +59,11 @@ try {
     const field = () => page.evaluate(() => window.__game.home.tavern.camNow());
     const box = await page.locator('.hfCanvas').boundingBox();
     const tapField = async (x, y) => { await page.mouse.click(box.x + x, box.y + y); await page.waitForTimeout(500); };
-    // (the field opened on the strongest heroes; HERO-FIELD 2: the owned in two or three rows, one blob for each hero locked, all behind)
+    // (the field opened on the strongest heroes; HERO-FIELD 2: the owned in two or three rows, one statue for each hero locked, all behind)
     const open = await field();
     const lay = await page.evaluate(layOf);
     check(`opens on the strongest heroes ${width}`, Math.abs(open.x - Math.max(lay.vw / 2, Math.min(lay.w - lay.vw / 2, lay.first))) < 1 && open.s === 1, JSON.stringify(open));
-    check(`two or three rows, one blob for each locked hero, every blob behind every hero ${width}`, lay.owned + lay.blobs === 70 && lay.blobs === lay.locked && lay.rows >= 2 && lay.rows <= 3 && lay.behind && lay.w >= lay.vw, JSON.stringify(lay));
+    check(`two or three rows, one statue for each locked hero, every statue behind every hero ${width}`, lay.owned + lay.statues === 70 && lay.statues === lay.locked && lay.rows >= 2 && lay.rows <= 3 && lay.behind && lay.w >= lay.vw, JSON.stringify(lay));
     await shot('field-open');
     // (no name lies over another hero or another name, and none is under the tab bar or a head under the title)
     const fit = await page.evaluate(() => {
@@ -138,21 +139,18 @@ try {
     await page.evaluate(() => window.__game.home.closeSheet?.());
     await closeAll(page);
     await page.waitForTimeout(300);
-    // (the blobs' card: a tap on the blob nearest the middle of the clump)
-    const blob = await page.evaluate(() => {
+    // (a statue's card: a tap on the first statue, the hero nearest to joining, in the nearest row's middle)
+    const statue = await page.evaluate(() => {
       const f = window.__game.home.tavern;
       const c = f.camNow();
-      // (one of the back blobs near the middle, clear of every hero in front)
-      const back = Math.min(...f.blobs.map((b) => b.y));
-      const b = [...f.blobs].filter((x) => x.y < back + 30).sort((p, q) => Math.abs(p.x - c.x) - Math.abs(q.x - c.x))[0];
-      // (its upper half, clear of the heroes in front)
-      return [(b.x - c.x) * c.s + f.vw / 2, (b.y - b.size * 0.75 - c.y) * c.s + f.vh / 2];
+      const st = f.statues[0];
+      return { at: [(st.spot.x - c.x) * c.s + f.vw / 2, (st.spot.y - st.spot.fig * 0.9 - c.y) * c.s + f.vh / 2], name: st.words.name };
     });
-    await tapField(blob[0], blob[1]);
+    await tapField(statue.at[0], statue.at[1]);
     up = await page.evaluate(upNow);
-    const blobTitle = await page.evaluate(() => document.querySelector('#hfLocked .omTitle')?.textContent ?? '');
-    check(`a tap on a blob says how many are still to unlock ${width}`, up.includes('menu:hfLocked') && blobTitle === `${lay.locked} heroes still to unlock`, `${up.join()} ${blobTitle}`);
-    await shot('blob-card');
+    const statueTitle = await page.evaluate(() => document.querySelector('#hfStatue .omTitle')?.textContent ?? '');
+    check(`a tap on a statue opens its card ${width}`, up.includes('menu:hfStatue') && statueTitle === statue.name, `${up.join()} ${statueTitle}`);
+    await shot('statue-card');
     await closeAll(page);
     await page.evaluate(() => window.__game.home.closeSheet?.());
     await page.evaluate(() => window.__game.home.tavern.view('home'));
@@ -192,7 +190,7 @@ try {
     await toField(page);
     const box = await page.locator('.hfCanvas').boundingBox();
     const lay = await page.evaluate(layOf);
-    check(`60 owned: two or three rows, several screens wide, every blob behind every hero ${width}`, lay.owned === 60 && lay.rows >= 2 && lay.rows <= 3 && lay.w > lay.vw * 2 && lay.behind, JSON.stringify(lay));
+    check(`60 owned: two or three rows, several screens wide, every statue behind every hero ${width}`, lay.owned === 60 && lay.rows >= 2 && lay.rows <= 3 && lay.w > lay.vw * 2 && lay.behind, JSON.stringify(lay));
     await page.screenshot({ path: `${dir}/field60-rest-${width}.jpg`, type: 'jpeg', quality: 80 });
     await panToEnd(page, box, -1);
     const end = await page.evaluate(() => window.__game.home.tavern.camNow());

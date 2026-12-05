@@ -1,11 +1,11 @@
-// HERO-FIELD (docs/notes/hero-field.md, hero-field-2.md): the Hero Field's rules (the clump and the blobs, the camera's clamp, the taps,
+// HERO-FIELD (docs/notes/hero-field.md, hero-field-2.md, hero-row.md): the Hero Field's rules (the clump and the statues, the camera's clamp, the taps,
 // which heroes are drawn) and the war table's quest notes (where each belongs, the collision pass, the taps, the seals' glow).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  BACK_SCALE, FIG_MIN, ROWS_MAX, ROWS_MIN, ZOOM_MAX, ZOOM_MIN, blobBox, chevronAt, clampCam, clumpField, fieldOrder, paintingFit, paintingTiles, SKY_SHARE, figureBox, homeCam,
-  onScreen, plateWidth, seeded, tapBlob, tapChevron, tapHero, TAP_MIN_PX, type FieldLayout,
+  BACK_SCALE, FIG_MIN, ROWS_MAX, ROWS_MIN, ZOOM_MAX, ZOOM_MIN, PLINTH_H, chevronAt, clampCam, clumpField, fieldOrder, paintingFit, paintingTiles, SKY_SHARE, figureBox, homeCam,
+  onScreen, plateWidth, plinthBox, seeded, statueBox, tapChevron, tapStatue, tapHero, TAP_MIN_PX, type FieldLayout,
 } from '../src/heroFieldRules';
 import { ALL_HEROES } from '../src/sim/units';
 import { IDLE_MS, idleFrameAt } from '../src/render/calmIdleRules';
@@ -29,13 +29,13 @@ const plateOf = (sp: FieldLayout['owned'][number]) => {
 const bodyOf = (sp: FieldLayout['owned'][number]) => ({ x0: sp.x - sp.fig * 0.3, x1: sp.x + sp.fig * 0.3, y0: sp.y - sp.fig, y1: sp.y });
 const hit = (a: { x0: number; x1: number; y0: number; y1: number }, b: { x0: number; x1: number; y0: number; y1: number }) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
-test('HERO-FIELD 2: every hero is on the field, the owned in two or three rows and one blob for each locked hero, at the three phones', () => {
+test('HERO-FIELD 2: every hero is on the field, the owned in two or three rows and one statue for each locked hero (HERO-ROW), at the three phones', () => {
   for (const ph of PHONES)
     for (const n of OWNED) {
       const f = lay(n, ph);
       const [vw, vh] = ph;
       assert.equal(f.owned.length, n);
-      assert.equal(f.blobs.length, ALL - n, `one blob for each locked hero (${n} owned)`);
+      assert.equal(f.statues.length, ALL - n, `one statue for each locked hero (${n} owned)`);
       assert.equal(f.h, vh);
       // (the owner's "keep it to 2 or 3 rows only": the field spans sideways as wide as those rows need, a screen at least)
       const rows = new Set(f.owned.map((sp) => sp.row)).size;
@@ -50,9 +50,9 @@ test('HERO-FIELD 2: every hero is on the field, the owned in two or three rows a
         // (never smaller than the least figure, the back rows a tenth smaller still)
         assert.ok(sp.fig >= Math.floor(FIG_MIN * BACK_SCALE), `tall enough to read at ${vw}: ${sp.fig}`);
       }
-      for (const bl of f.blobs) {
-        const b = blobBox(bl);
-        assert.ok(b.x0 >= -bl.size && b.x1 <= f.w + bl.size && b.y0 >= TOP(vh) - bl.size, `a blob on the field at ${vw}`);
+      for (const st of f.statues) {
+        const b = statueBox(st);
+        assert.ok(b.x0 >= -st.fig && b.x1 <= f.w + st.fig && b.y0 >= TOP(vh) - st.fig, `a statue on the field at ${vw}`);
       }
     }
 });
@@ -102,50 +102,63 @@ test('the rows span: the strongest in the front row\'s middle and on the opening
   }
 });
 
-test('HERO-FIELD 2: the blobs always stand behind every hero, a distant crowd across the whole width, smaller and hazier further back', () => {
+test('HERO-ROW: the statues always stand behind every hero, a distant crowd across the whole width, smaller and hazier further back', () => {
   for (const ph of PHONES)
     for (const n of [...OWNED, 2, 3, 69])
       for (const seed of [1, 7, 4242]) {
         const f = lay(n, ph, seed);
-        if (!f.owned.length || !f.blobs.length) continue;
-        // (every blob's foot line above the back row's top)
+        if (!f.owned.length || !f.statues.length) continue;
+        // (every statue's plinth above the back row's top)
         const backTop = Math.min(...f.owned.map((sp) => figureBox(sp).y0));
-        for (const bl of f.blobs) assert.ok(blobBox(bl).y1 < backTop, `blob's feet ${blobBox(bl).y1} above the back row's top ${backTop} at ${ph[0]}, ${n} owned`);
-        // (no blob's box overlaps a hero's box, whatever its size)
-        for (const bl of f.blobs)
-          for (const sp of f.owned) assert.ok(!hit(blobBox(bl), figureBox(sp)), `a blob over a hero at ${ph[0]}, ${n} owned`);
-        // (and each is smaller than a hero, and on the field)
-        for (const bl of f.blobs) {
-          assert.ok(bl.size < f.owned[0].fig, 'smaller than a hero');
-          assert.ok(blobBox(bl).y0 >= 0, 'its head on the field');
+        for (const st of f.statues) assert.ok(statueBox(st).y1 < backTop, `a statue's foot ${statueBox(st).y1} above the back row's top ${backTop} at ${ph[0]}, ${n} owned`);
+        // (no statue's box overlaps a hero's box)
+        for (const st of f.statues)
+          for (const sp of f.owned) assert.ok(!hit(statueBox(st), figureBox(sp)), `a statue over a hero at ${ph[0]}, ${n} owned`);
+        // (each, on its plinth, smaller than a hero, its head on the field, its plinth under it)
+        for (const st of f.statues) {
+          assert.ok(st.fig * (1 + PLINTH_H) < f.owned[0].fig, 'smaller than a hero');
+          assert.ok(statueBox(st).y0 >= 0, 'its head on the field');
+          assert.ok(plinthBox(st).y1 === st.y && plinthBox(st).y0 < st.y);
         }
         // (the crowd spans the field: its ends within a fifth of a screen of the field's ends)
-        if (f.blobs.length >= 10) {
-          const xs = f.blobs.map((b) => b.x);
-          const room = Math.max(ph[0] * 0.2, f.w / f.blobs.length);
+        if (f.statues.length >= 10) {
+          const xs = f.statues.map((b) => b.x);
+          const room = Math.max(ph[0] * 0.2, f.w / f.statues.length);
           assert.ok(Math.min(...xs) < room && Math.max(...xs) > f.w - room, `the crowd spans the width at ${ph[0]}, ${n} owned`);
         }
         // (the farther back, the higher up the plain and the smaller)
-        const nearRow = f.blobs.filter((b) => b.far === 0);
-        const farRow = f.blobs.filter((b) => b.far === 1);
+        const nearRow = f.statues.filter((b) => b.far === 0);
+        const farRow = f.statues.filter((b) => b.far === 1);
         if (farRow.length && nearRow.length) {
-          const mean = (a: typeof f.blobs, k: 'y' | 'size') => a.reduce((t, b) => t + b[k], 0) / a.length;
+          const mean = (a: typeof f.statues, k: 'y' | 'fig') => a.reduce((t, b) => t + b[k], 0) / a.length;
           assert.ok(mean(farRow, 'y') < mean(nearRow, 'y'), 'the far rows higher');
-          assert.ok(mean(farRow, 'size') < mean(nearRow, 'size'), 'the far rows smaller');
+          assert.ok(mean(farRow, 'fig') < mean(nearRow, 'fig'), 'the far rows smaller');
         }
-        // (drawn back to front)
-        assert.deepEqual(f.blobs.map((b) => b.y), [...f.blobs.map((b) => b.y)].sort((a, b) => a - b));
+        // (none of a row hides another of its row)
+        for (const a of f.statues)
+          for (const b of f.statues) if (a !== b && a.row === b.row) assert.ok(Math.abs(a.x - b.x) >= plinthBox(a).x1 - plinthBox(a).x0 - 1, 'shoulder to shoulder, no closer');
       }
 });
 
-test('the blobs are of random sizes, the same each visit for a save, different for another', () => {
+test('HERO-ROW: the statues nearest to joining stand in the nearest row and its middle, where the strongest owned stand', () => {
+  for (const ph of PHONES) {
+    const f = lay(18, ph);
+    const mid = f.w / 2;
+    // (the nearest row filled first, each row from its middle out: the first statues the nearest row's middle ones)
+    const rows = f.statues.map((st) => st.row);
+    assert.deepEqual(rows, [...rows].sort((a, b) => a - b), 'the nearest row first');
+    const first = f.statues.filter((st) => st.row === 0);
+    first.forEach((st, i) => i && assert.ok(Math.abs(st.x - mid) >= Math.abs(first[i - 1].x - mid) - 0.5, 'from the middle out'));
+    assert.ok(Math.abs(f.statues[0].x - mid) <= f.statues[0].slot, 'the first in the middle');
+  }
+});
+
+test('the field is the same each visit for a save, nudged differently for another; no randomness asked', () => {
   const a = lay(18, PHONES[0], 7);
   const b = lay(18, PHONES[0], 7);
   const c = lay(18, PHONES[0], 8);
   assert.deepEqual(a, b);
-  assert.notDeepEqual(a.blobs.map((x) => x.size), c.blobs.map((x) => x.size));
-  const sizes = new Set(a.blobs.map((x) => x.size));
-  assert.ok(sizes.size > a.blobs.length / 3, 'many different sizes');
+  assert.notDeepEqual(a.owned.map((x) => x.x), c.owned.map((x) => x.x));
   const r = seeded(1);
   const xs = Array.from({ length: 50 }, r);
   assert.ok(xs.every((x) => x >= 0 && x < 1) && new Set(xs).size === 50);
@@ -153,13 +166,16 @@ test('the blobs are of random sizes, the same each visit for a save, different f
   assert.doesNotMatch(readFileSync('src/heroFieldRules.ts', 'utf8'), /Math\.random/);
 });
 
-test('a tap on a blob finds the blobs (a finger\'s size at any zoom); a tap on open plain does not', () => {
+test('a tap on a statue or its plinth finds it, the one in front of two (a finger\'s size at any zoom); a tap on open sky does not', () => {
   const f = lay(18, PHONES[0]);
-  const bl = f.blobs[0];
-  assert.ok(tapBlob([bl.x, bl.y - bl.size / 2], 1, f.blobs));
-  assert.ok(tapBlob([bl.x + bl.size * 0.36 + TAP_MIN_PX - 2, bl.y - bl.size / 2], 1, f.blobs));
-  assert.ok(!tapBlob([f.w / 2, 5], 1, f.blobs));
-  assert.ok(!tapBlob([10, 10], 1, []));
+  const st = f.statues[0];
+  assert.equal(tapStatue([st.x, st.y - st.fig], 1, f.statues), 0, 'the figure');
+  assert.equal(tapStatue([st.x, st.y - 2], 1, f.statues), 0, 'the plinth');
+  assert.equal(tapStatue([st.x, 5], 1, f.statues), -1, 'the sky');
+  assert.equal(tapStatue([10, 10], 1, []), -1);
+  // (inside two at once: the one standing lower, in front)
+  const back = { ...st, y: st.y - 6, row: 1, far: 1 };
+  assert.equal(tapStatue([st.x, st.y - st.fig * 0.5], 1, [back, st]), 1);
 });
 
 test('the painted plain covers the whole field at the three phones, its horizon at the field\'s', () => {
@@ -263,14 +279,14 @@ test('a name\'s width is nine tenths of its slot less a gap, in steps of four, n
   for (const s of [1, 1.3, 1.7, 2.4]) assert.equal(plateWidth(63, s) % 4, 0);
 });
 
-test('HERO-FIELD 2: the field has no row of buttons; a tap is a hero, its chevron or the blobs\' card, a standard ornate card', () => {
+test('HERO-FIELD 2: the field has no row of buttons; a tap is a hero, its chevron or a statue\'s card (HERO-ROW), a standard ornate card', () => {
   const home = readFileSync('src/home.ts', 'utf8');
   assert.match(home, /this\.tavern = new HeroField\(/);
   const field = readFileSync('src/heroField.ts', 'utf8');
   assert.doesNotMatch(field, /hfBar|hfBtn|this\.button\(/);
   assert.doesNotMatch(field, /onQuests|onBoard|onRoster|onUpgrades|onGwen|onStall/);
-  assert.match(field, /ornateMenu\(\{ id: 'hfLocked'/);
-  assert.match(field, /still to unlock/);
+  assert.match(field, /ornateMenu\(\{ id: 'hfStatue'/);
+  assert.match(field, /A hero still to join/);
   // (no plate behind the names: the words alone, outlined)
   assert.doesNotMatch(field, /roundRect/);
   assert.match(field, /strokeText/);

@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.721.0',
+    date: '2026-12-05',
+    title: 'Stone statues on the Hero Field',
+    notes: ['Heroes you have yet to unlock now stand as stone statues behind yours, the nearest to joining in front, shards on the plinth. Tap one for its card.', 'When a hero joins, its statue cracks open once and the hero steps down and walks into its place in the rows.'],
+  },
+  {
     version: '0.720.0',
     date: '2026-12-05',
     title: 'See your hero up close',
