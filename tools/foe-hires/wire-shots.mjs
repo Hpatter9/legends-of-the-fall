@@ -165,7 +165,12 @@ for (const [w, h] of SIZES) {
           if (seen.has(f.sheet)) continue;
           seen.add(f.sheet);
           const [x, y, bw, bh] = f.box;
-          zoomCrop(path, [x - 6, y - 6, bw + 12, bh + 12], `${OUT}/${prefix}-zoom-${scene}-${f.sheet}.png`);
+          // (a foe standing off the screen has no close-up)
+          try {
+            zoomCrop(path, [x - 6, y - 6, bw + 12, bh + 12], `${OUT}/${prefix}-zoom-${scene}-${f.sheet}.png`);
+          } catch {
+            console.log(`  ${f.sheet}: off the screen, no close-up`);
+          }
         }
       }
     } catch (err) {
