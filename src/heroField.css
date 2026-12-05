@@ -7,3 +7,13 @@
 .hfHead { position: absolute; top: 8px; left: 10px; right: 10px; display: flex; align-items: baseline; gap: 10px; pointer-events: none; text-shadow: 0 1px 3px #000c; }
 .hfHead h2 { margin: 0; font: 400 20px/1.2 var(--display); color: var(--ornate-brass-hi, #f2dc9f); letter-spacing: 0.02em; }
 .hfHead .hfCount { font: 400 12px/1.2 var(--body); color: #d8e2ff; opacity: 0.9; }
+
+/* HERO-ROW part 2 (docs/notes/hero-row.md): a statue's card, a standard ornate card: the secret's veiled figure beside its words, the hero's
+   class, how it joins, and its shards as a bar */
+.hfStatueWell { display: flex; align-items: center; gap: 12px; }
+.hfStatueLines { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.hfStatueLines p { margin: 0; font: 400 14px/1.35 var(--body); color: var(--ornate-ink, #f0e6d2); }
+.hfStatueLines .hfStatueCls { font: 400 15px/1.2 var(--display); color: var(--ornate-brass-hi, #f2dc9f); }
+.hfStatueLines .hfStatueProg { font-size: 13px; color: #d8cfb6; }
+.hfStatueBar { height: 8px; border-radius: 4px; background: rgb(0 0 0 / 0.45); box-shadow: inset 0 0 0 1px #a28a5866; overflow: hidden; }
+.hfStatueBar i { display: block; height: 100%; background: linear-gradient(#f0cf7a, #c0902f); }
