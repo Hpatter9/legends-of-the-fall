@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.725.0',
+    date: '2026-12-05',
+    title: 'A compact top bar',
+    notes: ['The War Horn now sits in the top left corner under the top bar, on every tab, so the bar stays on one row. Tap it for the horn\'s card as before.'],
+  },
+  {
     version: '0.724.0',
     date: '2026-12-05',
     title: 'Sharper foes and bosses',

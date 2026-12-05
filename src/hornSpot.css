@@ -1,0 +1,12 @@
+/* ---- HORN-SPOT (docs/notes/horn-spot.md): the War Horn at the camp, off the top bar, over the pages' top left corner under the bar ---- */
+#hmPages > .ehCamp { position: absolute; left: 6px; top: 6px; z-index: 6; width: 46px; height: 40px; border-radius: 10px;
+  background: radial-gradient(circle at 50% 45%, #2b2418e6, #120e09d9 70%); border: 1px solid #8c6f3c; box-shadow: 0 2px 6px #000a; }
+#hmPages > .ehCamp[hidden] { display: none; }
+/* (each tab's own top left gives the horn its corner while it shows (`body.hornSpot`, the horn held): the Battle Overlook's heading and
+   the Hero Field's, the Castle's chips, the Summoning Sanctum's banner and the King's plate step right of it; nothing of a page lies under it) */
+body.hornSpot .hm-battle .cpHeading { left: 58px; }
+body.hornSpot .hfHead { left: 60px; }
+body.hornSpot .ctBar .ctChips { padding-left: 50px; }
+body.hornSpot .hm-recruit .hlTitle { margin-left: 52px; }
+body.hornSpot .hm-recruit .hlHead::before { left: calc(50% + 17px); }
+body.hornSpot .hm-spells .kgPlate { margin-left: 48px; }
