@@ -54,3 +54,5 @@ body.bossEntrance #runeHover, body.bossEntrance .ehHorn { opacity: 0; pointer-ev
 .beBanner .beQuote { font-size: clamp(13px, 3.6vw, 15px); max-width: 100%; }
 .beBanner .beRule { margin: 4px 0 3px; }
 .beCard .beArt { height: 150%; transform: translate(-50%, -60%); opacity: 0.28; }
+/* (two-line words split evenly, never one word alone on a line) */
+.beBanner .beName, .beBanner .beEpithet, .beBanner .beQuote { text-wrap: balance; }

@@ -80,6 +80,8 @@ Under the banner is the known weakness, once the Library has learnt it (as the o
   - So the words always sit inside the red cloth, clear of the gilt: about 240 px of cloth at 360 wide, 265 at 393 and 275 at 412.
 - **Long names.** A name over 12 letters is set a size smaller, and one over 18 smaller again. The Minotaur Champion and the Calamity's
   "Vorgrath the Hellbringer" then keep to two lines inside the cloth.
+- **Even lines.** The name, the epithet and the quote are set with `text-wrap: balance`, so two lines split evenly: the Oni King's quote
+  no longer leaves "do." alone on its second line.
 - **Before it plays.** The banner is fetched and decoded with the boss's painting before the entrance begins (`warmBanner`; the
   entrance waits for both).
 - **What it replaced.** It took the place of the CSS wash (`.beWash`, no longer shown) and of the crest over the name: the banner
