@@ -70,3 +70,45 @@ Werewolf red look's rear attack) and 16 idles.
   has, and that every strip on disk is registered. It also checks that the rear strips that passed are in and the one sent back is not.
 - `node tools/art-wire-heroes/shots.mjs` at the three sizes held an in-between on screen at each (the Archer at 360, the Arc Blade at 393
   and 412), with no page errors.
+
+## The second batch (PR #849, #850)
+
+The rest came back: on `art/rear-art-2` the four strips (the awakened Demon Swordsman's redone; the Dhampir's, the Vampire Lord's and the
+Werewolf red look's new), and on `art/calm-idles` 19 idles (the three sent back and the 16 still to come). Merged onto 0.725 and checked
+the same way, the three sent back also against their named faults.
+
+**Landed:**
+
+- **Three strips:** the Dhampir's rear attack, the Vampire Lord's rear attack2 and the Werewolf red look's rear attack. Each has its
+  feet on the keys' row and a body between the keys' heights.
+- **17 idles.** Both of the earlier faults below are fixed:
+  - Bataar (rear): the helmet now keeps frame 1's three-quarter facing.
+  - Astrax (rear): the wings now stay still (the frames move 0.04 to 0.16 from frame 1), drawn to his new straight-away rear.
+  - The other 15: the awakened Archer, Buccaneer, Gunslinger and Strigoi rears, the Gunslinger's rear, Kurogane, Seneb, Dorion's rear,
+    the treant, Vladislav, the Werewolf's red look (front and rear), its brute look, Lovell's rear and Orrun.
+  - The audit's pose check flagged three of them, and none is a fault:
+    - The awakened Archer's rear and the red-look werewolf: repainted in the same stance, colours within a few hundredths of the
+      sheet's.
+    - Lovell's rear: drawn the way his walk row faces. The old idle's frame 1 was the mirror of his walk.
+
+  All 17 are off the calmed list.
+
+Only the hero rows of `idleBoxData.ts` whose art changed were updated (13 unit sheets). The script as it stands would also drop the foe
+sheets that now have a second file of the same name under `src/art/units/hires/`, which is outside this work. The contact sheets for this
+batch are in `docs/samples/art-wire-heroes/2/` (`OUT=... python3 tools/art-wire-heroes/contact.py`).
+
+**Sent back:**
+
+- **Ayame, the Kunoichi (front), a second time.** The blades are now one in each hand, which is right. But the long red scarf is still
+  missing: a thin dark band and a small red tassel where the reference has a long bright scarf. Her colours are still darker than the
+  sheet's (its bright reds came back maroon).
+- **Edmund, the Tyrant (front, new).** He fails the audit: frames 2 and 3 move 0.38 and 0.39 from frame 1 against its 0.28 limit,
+  because the whole figure, staff, cape and feet together, slides about 4 px left and back, so he shuffles on the spot. His armour also
+  came back gold and grey rather than the sheet's red and black.
+- **The awakened Demon Swordsman's rear attack strip, a second time.** The grey fringe is gone and the cape is bright now, both right. But
+  the right cel's blade is still dark and thin, a different weapon from the broad sword glowing red in keys 3 and 4, and the cape still
+  lacks its holes.
+
+**Tests changed.** `calm-idles.test.ts` asked for at least ten calmed idles. With the painted idles in, two are left, so it now checks
+that the calmed list is exactly the idles the audit flags, one for one. `art-wire-heroes.test.ts` also checks the three new strips.
+`npm run typecheck`, `npm run web` and the same test files as above pass (51 tests).

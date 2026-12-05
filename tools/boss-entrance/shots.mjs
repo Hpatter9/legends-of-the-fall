@@ -99,6 +99,27 @@ async function shot(page, name, w) {
   console.log('  wrote', webp);
 }
 
+/** Whether every word of the card lies inside the banner's cloth: its box less the painted borders (the gilt hems and torn ends), and
+ *  the banner on the screen and clear of the bottom bar. */
+const clothFit = (page) => page.evaluate(() => {
+  const b = document.querySelector('.beBanner');
+  if (!b) return { ok: false, why: 'no banner' };
+  const r = b.getBoundingClientRect();
+  const cs = getComputedStyle(b);
+  const cloth = { l: r.left + parseFloat(cs.borderLeftWidth), r: r.right - parseFloat(cs.borderRightWidth), t: r.top + parseFloat(cs.borderTopWidth), b: r.bottom - parseFloat(cs.borderBottomWidth) };
+  const out = [];
+  for (const el of b.querySelectorAll('.beEyebrow, .beName, .beEpithet, .beQuote')) {
+    // (the text's own lines, not the block's width)
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    for (const q of range.getClientRects()) if (q.left < cloth.l - 1 || q.right > cloth.r + 1 || q.top < cloth.t - 1 || q.bottom > cloth.b + 1) out.push(`${el.className.split(' ').pop()} out`);
+  }
+  const bar = document.querySelector('.beBottom')?.getBoundingClientRect();
+  if (r.left < 0 || r.right > innerWidth) out.push('off the screen');
+  if (bar && getComputedStyle(document.querySelector('.beLayer')).getPropertyValue('--bars') > 0.5 && !document.querySelector('.beLayer.short') && r.bottom > bar.top + 2) out.push('over the bottom bar');
+  return { ok: out.length === 0, why: out.length ? out.join(', ') : `cloth ${Math.round(cloth.r - cloth.l)}x${Math.round(cloth.b - cloth.t)}` };
+});
+
 /** Wait for the entrance to begin (the hand-over done and quiet). */
 const begun = (page) => page.waitForFunction(() => window.__game.intro?.started, null, { timeout: 30000, polling: 100 }).then(() => true, () => false);
 /** The entrance's clock held by the tool between its moments (a slow test browser would otherwise run past them while a shot is taken):
@@ -157,6 +178,8 @@ for (const [w, h] of SIZES) {
       p = await probe(page);
       check(!!p.name && !!p.epithet && !!p.quote && p.quote.length <= 60, `${army}: the card: ${p.name} / ${p.epithet} / “${p.quote}”`);
       check(p.cardBox && p.cardBox.left >= 0 && p.cardBox.right <= w && p.cardBox.bottom <= h, `${army}: the card on the screen`);
+      const fit = await clothFit(page);
+      check(fit.ok, `${army}: the words inside the banner's red cloth (${fit.why})`);
       await shot(page, `${army}-card`, w);
       await at(page, tl.end + 10);
       await page.waitForTimeout(400);
@@ -172,6 +195,9 @@ for (const [w, h] of SIZES) {
       check(ok2 && p.mode === 'short' && p.tl.end <= 1800, `${army}: met before: the short version (${p.tl?.end} ms)`);
       if (ok2) {
         await at(page, p.tl.impact + 300);
+        await page.waitForTimeout(400);
+        const sf = await clothFit(page);
+        check(sf.ok, `${army}: the short version's words inside the cloth (${sf.why})`);
         await shot(page, `${army}-short`, w);
         const box = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
         await page.mouse.click(box.w / 2, box.h / 2);
@@ -179,6 +205,19 @@ for (const [w, h] of SIZES) {
         p = await probe(page);
         check(!p.on && !p.layerShown, `${army}: a tap skips it`);
       }
+    }
+    // (long names on the banner: the card laid as it is for the longest the game has)
+    for (const [i, name] of ['Vorgrath the Hellbringer', 'Hrungar the Mountain', 'Brakka the Gorebound'].entries()) {
+      await page.evaluate((name) => {
+        const g = window.__game;
+        g.entranceView.open({ name, epithet: 'Bringer of the Last Flame', quote: 'Your last flame is mine to put out.', eyebrow: 'Calamity guardian' }, false, false);
+        g.entranceView.frame(1, 'in');
+      }, name);
+      await page.waitForTimeout(500);
+      const fit = await clothFit(page);
+      check(fit.ok, `a long name, "${name}": the words inside the cloth (${fit.why})`);
+      if (i === 0) await shot(page, 'long-name', w);
+      await page.evaluate(() => window.__game.entranceView.close());
     }
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
   } finally {

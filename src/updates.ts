@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.726.0',
+    date: '2026-12-05',
+    title: 'A boss banner and more new art',
+    notes: ['A boss\'s name now lands on a torn crimson war banner as it makes its entrance.', 'Four more foes are sharper: the Orc Archer, Bone Archer, a Grove Satyr and Nine-Tails.', '17 more heroes stand calmly at rest, among them Orrun, the Vampire Lord and the werewolf forms, and three more attacks from behind are smoother.'],
+  },
+  {
     version: '0.725.0',
     date: '2026-12-05',
     title: 'A compact top bar',

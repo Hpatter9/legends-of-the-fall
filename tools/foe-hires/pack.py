@@ -15,11 +15,13 @@ SRC = 'art-source/foe-hires'
 OUT = 'src/art/units/hires'
 MAX_W = 4096
 DENSITY = 2
-# (the sheets that passed the check and the eye: docs/notes/foe-hires-wire.md; the five sent back keep their old sheets)
+# (the sheets that passed the check and the eye: docs/notes/foe-hires-wire.md; a sheet sent back keeps its old one)
 ACCEPTED = [
     'alpha_werewolf', 'boar_king', 'bone_captain', 'devil_leader', 'eidolon_vaelkhar', 'golem_iron', 'golem_magma', 'golem_stone',
     'gorgon_queen', 'hk_imp', 'hk_orc_brute', 'hk_orc_grunt', 'hk_orc_warlord', 'minotaur_champion', 'orc_chieftain', 'satyr_2',
     'satyr_3', 'skeleton_spearman', 'skeleton_warrior', 'werewolf_black', 'werewolf_red',
+    # (the second tries that passed: docs/notes/foe-hires-wire.md, "The second tries")
+    'hk_orc_archer', 'nine_tails', 'satyr_1', 'skeleton_archer',
 ]
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT):

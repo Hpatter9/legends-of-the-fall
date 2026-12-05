@@ -43,5 +43,5 @@ test('every cel of every row lies inside its picture, on the old grid at twice t
 });
 
 test('the sheets sent back to be painted again keep their old sheets', () => {
-  for (const id of ['skeleton_archer', 'hk_orc_archer', 'nine_tails', 'satyr_1', 'werewolf_white']) assert.ok(!FOE_HIRES[id], id);
+  for (const id of ['werewolf_white']) assert.ok(!FOE_HIRES[id], id);
 });

@@ -920,5 +920,14 @@
   ],
   "werewolf-the-red-look-rear-alternate": [
     "hero_res_werewolf_awakened_back"
+  ],
+  "dhampir-base-rear": [
+    "hero_res_dhampir_back"
+  ],
+  "vampire-lord-base-rear-alternate": [
+    "hero_res_vampire_lord_back"
+  ],
+  "werewolf-the-red-look-rear": [
+    "hero_res_werewolf_awakened_back"
   ]
 }

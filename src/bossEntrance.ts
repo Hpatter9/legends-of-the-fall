@@ -4,6 +4,18 @@
 // the walk, the flex, the shake, the darkening and the heroes' brace) is `Game.stepEntrance` in `main.ts`. A tap anywhere skips to the end.
 // Looks only: it never touches the battle.
 
+/** BOSS-ENTRANCE-BANNER: the painted war banner behind the card's words (`src/art/ui/boss-banner.webp`, served and cached as a ui file). */
+export const BANNER_URL = 'ui/boss-banner.webp';
+let banner: HTMLImageElement | null = null;
+/** The banner fetched and decoded off the main thread, once (the entrance waits for it as it waits for the boss's painting). */
+export function warmBanner(): Promise<void> {
+  if (!banner) {
+    banner = new Image();
+    banner.src = BANNER_URL;
+  }
+  return banner.complete && banner.naturalWidth > 0 ? Promise.resolve() : banner.decode().catch(() => undefined);
+}
+
 /** The words the card shows. */
 export interface EntranceCard {
   name: string;
@@ -49,18 +61,20 @@ export class BossEntranceView {
   /** Lay the card's words and show the layer (the card still off until the impact). `short`: no bars. */
   open(c: EntranceCard, short: boolean, reduced: boolean): void {
     c.art?.classList.add('beArt');
-    this.card.replaceChildren(
-      ...(c.art ? [c.art] : []),
-      el('span', 'omCrest'),
+    // (the words on the painted war banner's red cloth (`BANNER_URL`, 9-sliced: its gilt hems and torn ends keep their size, the plain
+    // cloth stretches to the words), the boss's painting faint behind it, the known weakness under it)
+    const banner = el('div', 'beBanner');
+    banner.append(
       el('span', 'omEyebrow beEyebrow', c.eyebrow),
       el('b', 'omTitle beName', c.name),
       el('span', 'beEpithet', c.epithet),
       el('i', 'omRule beRule'),
       el('q', 'beQuote', c.quote),
-      ...(c.weak ? [el('em', 'beWeak', `Known weakness: ${c.weak}`)] : []),
     );
-    // (a long name is set a size smaller, so it keeps to two lines at 360 wide)
-    this.card.classList.toggle('long', c.name.length > 16);
+    this.card.replaceChildren(...(c.art ? [c.art] : []), banner, ...(c.weak ? [el('em', 'beWeak', `Known weakness: ${c.weak}`)] : []));
+    // (a long name is set a size smaller, and a longer one smaller again, so it keeps to two lines inside the cloth at 360 wide)
+    this.card.classList.toggle('long', c.name.length > 12);
+    this.card.classList.toggle('longer', c.name.length > 18);
     this.root.classList.toggle('short', short);
     this.root.classList.toggle('still', reduced);
     this.root.classList.remove('cardIn', 'cardOut');

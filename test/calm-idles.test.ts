@@ -45,7 +45,8 @@ test('every idle whose weapon or pose does not hold steady is on the calmed list
     // (and whatever the clock, only those are drawn)
     for (let ms = 0; ms < 20 * IDLE_MS; ms += 37) assert.ok(frames.includes(idleFrameAt(s, r.frames, ms, 'k', false)), s);
   }
-  assert.ok(n >= 10, `${n} calmed`);
+  // (the list is exactly the idles the audit flags, one for one: as painted calm idles land (ART-WIRE heroes) it shrinks towards none)
+  assert.equal(n, Object.keys(CALM_IDLE).length, `${n} restless, ${Object.keys(CALM_IDLE).length} calmed`);
   // (the two the owner named, Kian the Mercenary and Itzel the Beastmaster, now stand in painted calm idles (ART-WIRE heroes): steady by
   //  the audit, off the list, every frame played)
   for (const s of ['hero_res_mercenary', 'hero_res_beastmaster']) {
