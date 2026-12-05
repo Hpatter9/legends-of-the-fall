@@ -38,6 +38,7 @@ import {
 } from './heroFieldRules';
 import { BURST, CLOSE_MS, CRACK_MS, GLIDE_MS, fragmentsOf, revealAt, revealsDue, STATUES_KEY, statueOrder, statueWords, type StatueWords } from './heroStatueRules';
 import { secretFigure } from './secretView';
+import { STATUE_ART } from './heroStatueArtData';
 import { isMythic } from './sim/mythicRules';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -62,6 +63,9 @@ export interface FieldHooks {
 const PLATE_H = 20;
 /** The title's room (CSS px, as heroField.css lays it). */
 const HEAD_PX = 40;
+/** The veiled statue's size as it is kept (px): about twice the largest the crowd draws it, so it stays crisp pinched in. */
+const VEILED_W = 72;
+const VEILED_H = Math.round((VEILED_W * STATUE_ART.veiled.h) / STATUE_ART.veiled.w);
 /** How many statues' stones, plinths or plates are made in one frame at most, so a first look never stops the page. */
 const MAKE_PER_FRAME = 4;
 /** The plain's motes and runes (world positions as shares of the field, made once). */
@@ -168,6 +172,12 @@ export class HeroField {
   private backG: CanvasRenderingContext2D | null = null;
   /** The owner's painted plain (null until it has loaded: the stand-in drawn in code is shown meanwhile). */
   private painting: HTMLImageElement | null = null;
+  /** HERO-ROW: the owner's paintings for the statues (`STATUE_ART`): the plinth, the stone (its pixels, laid over each statue) and the veiled
+   *  statue; null until each has loaded, the stand-ins drawn in code meanwhile. */
+  private plinthArt: HTMLImageElement | null = null;
+  private stoneArt: ImageData | null = null;
+  private veiledArt: HTMLImageElement | null = null;
+  private veiledStatue: Pic | null = null;
   private stripe = 0;
   backDraws = 0;
   /** Each statue's stone picture (a hero's first idle frame turned to stone, or the one veiled figure every secret shares), by kind; and
@@ -213,6 +223,24 @@ export class HeroField {
         this.painting = im;
         this.plainKey = '';
         this.kick();
+      },
+      () => {},
+    );
+    // (HERO-ROW: the statues' paintings, each laid as it loads: the statues and plinths made so far are made again with it)
+    const relay = () => {
+      this.stones.clear();
+      this.plinths.clear();
+      this.kick();
+    };
+    void loadImage(STATUE_ART.plinth.url).then((im) => ((this.plinthArt = im), relay()), () => {});
+    void loadImage(STATUE_ART.veiled.url).then((im) => ((this.veiledArt = im), (this.veiledStatue = null), relay()), () => {});
+    void loadImage(STATUE_ART.stone.url).then(
+      (im) => {
+        const c = canvasOf(im.naturalWidth, im.naturalHeight);
+        const g = c.getContext('2d', { willReadFrequently: true })!;
+        g.drawImage(im, 0, 0);
+        this.stoneArt = g.getImageData(0, 0, c.width, c.height);
+        relay();
       },
       () => {},
     );
@@ -1027,11 +1055,19 @@ export class HeroField {
 
   /* ------------------------------------------------------------ the statues (HERO-ROW part 2) */
 
-  /** A statue's stone: the hero's first idle frame cropped to its figure and turned to weathered grey stone (its shading kept as the stone's
-   *  light and shade, a grain over it), or for a secret the one veiled figure every secret shares. Null while its sheet loads (asked for). A
-   *  stand-in in code until the painted stone lands (docs/notes/hero-row-art-prompts.md). */
+  /** A statue's stone: the hero's first idle frame cropped to its figure and turned to stone (its own shading kept as the stone's light and
+   *  shade, the owner's painted stone laid over it), or for a secret the owner's veiled statue every secret shares. Null while its sheet
+   *  loads (asked for). Until the paintings load, a grain and a veiled figure drawn in code stand in. */
   private makeStone(kind: string): { pic: Pic; box: { x: number; y: number; w: number; h: number } } | null {
     if (this.meta && statueWords(this.meta, kind).secret) {
+      if (this.veiledArt) {
+        // (made once at about the size the crowd draws it, a bitmap once ready: drawn straight from the painting, each of the secrets would
+        //  shrink a 192 x 320 picture every frame)
+        const v = this.veiledStatue ??= this.bakeVeiled(this.veiledArt);
+        const out = { pic: v, box: { x: 0, y: 0, w: VEILED_W, h: VEILED_H } };
+        this.stones.set(kind, out);
+        return out;
+      }
       const c = veiledStone();
       const out = { pic: c as Pic, box: { x: 0, y: 0, w: c.width, h: c.height } };
       this.stones.set(kind, out);
@@ -1055,19 +1091,73 @@ export class HeroField {
     const c = canvasOf(box.w, box.h);
     const g = c.getContext('2d', { willReadFrequently: true })!;
     g.drawImage(info.img, box.x, idle * info.h + box.y, box.w, box.h, 0, 0, box.w, box.h);
-    toStone(g, box.w, box.h, kind);
+    toStone(g, box.w, box.h, kind, this.stoneArt);
     const out = { pic: c as Pic, box };
     this.stones.set(kind, out);
     if (typeof createImageBitmap === 'function') void createImageBitmap(c).then((b) => (out.pic = b), () => {});
     return out;
   }
 
-  /** A statue's plinth (screen px): a block of the same stone, its top lit, its words on its face and, for a hero joined by shards, a thin
-   *  bar of how many it holds. A stand-in in code until the painted plinth lands. */
+  /** The veiled statue, made once at `VEILED_W` x `VEILED_H` (a bitmap once ready). */
+  private bakeVeiled(im: HTMLImageElement): Pic {
+    const c = canvasOf(VEILED_W, VEILED_H);
+    const g = c.getContext('2d')!;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(im, 0, 0, VEILED_W, VEILED_H);
+    const pic: { v: Pic } = { v: c };
+    if (typeof createImageBitmap === 'function')
+      void createImageBitmap(c).then((b) => {
+        this.veiledStatue = b;
+        for (const st of this.stones.values()) if (st?.pic === pic.v) st.pic = b;
+      }, () => {});
+    return c;
+  }
+
+  /** A statue's plinth (screen px): the owner's painted plinth, its words laid in its sunken panel (light, as if carved and caught by the
+   *  light) and, for a hero joined by shards, a thin gold bar of how many it holds on the footing under them; a plinth too small for its words to read (the
+   *  crowd's, at a distance) carries its bar alone, filling the panel, and its words come as it is pinched nearer (its card has them all).
+   *  Until the painting loads, a block drawn in code stands in. */
   private plinthOf(w: StatueWords, W: number, H: number): HTMLCanvasElement {
     const c = canvasOf(Math.round(W * this.res), Math.round(H * this.res));
     const g = c.getContext('2d')!;
     g.setTransform(this.res, 0, 0, this.res, 0, 0);
+    if (!this.plinthArt) return this.plinthStandIn(c, g, w, W, H);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(this.plinthArt, 0, 0, W, H);
+    const [p0, q0, p1, q1] = STATUE_ART.plinth.panel;
+    const [px, py, pw, ph] = [W * p0, H * q0, W * (p1 - p0), H * (q1 - q0)];
+    const bar = w.need > 0;
+    const gold = (x: number, y: number, bw: number, bh: number) => {
+      g.fillStyle = 'rgba(12,10,8,.75)';
+      g.fillRect(x, y, bw, bh);
+      g.fillStyle = '#e8bd5c';
+      g.fillRect(x, y, (bw * Math.min(w.now, w.need)) / w.need, bh);
+    };
+    if (W < 52 || H < 14) {
+      if (bar) {
+        const bh = Math.max(1.5, ph * 0.5);
+        gold(px + pw * 0.06, py + (ph - bh) / 2, pw * 0.88, bh);
+      }
+      return c;
+    }
+    let size = Math.min(13, Math.max(9, H * 0.42));
+    g.font = `700 ${size}px Georgia, serif`;
+    while (size > 7 && g.measureText(w.plinth).width > pw * 0.94) g.font = `700 ${(size -= 0.5)}px Georgia, serif`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const ty = py + ph * 0.5;
+    const text = fitText(g, w.plinth, pw * 0.94);
+    g.fillStyle = 'rgba(8,6,4,.85)';
+    g.fillText(text, W / 2, ty + 1);
+    g.fillStyle = '#efe6cf';
+    g.fillText(text, W / 2, ty);
+    // (the bar on the footing under the panel, so it never runs through the words)
+    if (bar) gold(px + pw * 0.06, py + ph + Math.max(1.5, H * 0.05), pw * 0.88, Math.max(1.5, H * 0.07));
+    return c;
+  }
+
+  /** The plinth drawn in code until the painting loads: a block of grey stone, its top lit, its words on its face and its bar. */
+  private plinthStandIn(c: HTMLCanvasElement, g: CanvasRenderingContext2D, w: StatueWords, W: number, H: number): HTMLCanvasElement {
     const lip = Math.max(2, H * 0.16);
     // (the cap, a little wider, lit from above; the block under it, a shade darker at its foot)
     g.fillStyle = '#9d9a92';
@@ -1308,15 +1398,30 @@ function bake<K>(map: Map<K, Pic>, key: K, c: HTMLCanvasElement, done?: (b: Imag
   return c;
 }
 
-/** Turn a figure on a canvas to weathered stone in place: each pixel's light kept as the stone's light and shade, the colour taken away, a
- *  cool grey stone laid in its place with a fine grain (fixed for a hero), and its edge left as it was. */
-function toStone(g: CanvasRenderingContext2D, W: number, H: number, kind: string): void {
+/** Turn a figure on a canvas to stone in place: each pixel's light kept as the stone's light and shade, the colour taken away, and the
+ *  owner's painted stone (`tex`, tiled, from a place fixed for a hero) laid in its place, lit and shaded by that light; without it, a cool
+ *  grey with a fine grain. Its edge is left as it was. */
+function toStone(g: CanvasRenderingContext2D, W: number, H: number, kind: string, tex: ImageData | null = null): void {
   const d = g.getImageData(0, 0, W, H);
   const p = d.data;
-  const rnd = seeded([...kind].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 11));
+  const seed = [...kind].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 11);
+  const rnd = seeded(seed);
+  const [ox, oy] = [Math.abs(seed) % 256, Math.abs(seed >> 8) % 256];
   for (let i = 0; i < p.length; i += 4) {
     if (p[i + 3] < 8) continue;
     const lum = (0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) / 255;
+    if (tex) {
+      // (the stone's own colour, lit by the figure's shading: its darks deep enough that a face and a weapon still read at the crowd's size)
+      const x = ((i / 4) % W) + ox;
+      const y = Math.floor(i / 4 / W) + oy;
+      const t = ((y % tex.height) * tex.width + (x % tex.width)) * 4;
+      const shade = 0.3 + 1.05 * Math.pow(lum, 0.85);
+      p[i] = Math.min(255, tex.data[t] * shade);
+      p[i + 1] = Math.min(255, tex.data[t + 1] * shade);
+      p[i + 2] = Math.min(255, tex.data[t + 2] * shade);
+      p[i + 3] = p[i + 3] > 120 ? 255 : p[i + 3];
+      continue;
+    }
     // (the light squeezed into stone's narrow range, a little grain on it)
     const v = 70 + 120 * Math.pow(lum, 0.8) + (rnd() - 0.5) * 18;
     p[i] = Math.max(0, Math.min(255, v + 4));

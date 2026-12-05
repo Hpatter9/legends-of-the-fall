@@ -1,5 +1,7 @@
 # Hero Field statues: painted plinth, stone and veiled statue (HERO-ROW part 2)
 
+**Landed:** painted in PR #842 and wired in (HERO-ROW art, [hero-row.md](hero-row.md)); kept for reference.
+
 The locked heroes stand as stone statues in a distant crowd behind the owned heroes' rows on the Hero Field ([hero-row.md](hero-row.md)). Today all three
 pieces below are stand-ins drawn in code (`src/heroField.ts`: `plinthOf`, `toStone`, `veiledStone`): a flat grey block, a grey filter
 over each hero's first idle frame, and a simple hooded shape. The painted versions replace them; a builder wires them in once they land.

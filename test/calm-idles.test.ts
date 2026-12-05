@@ -46,10 +46,12 @@ test('every idle whose weapon or pose does not hold steady is on the calmed list
     for (let ms = 0; ms < 20 * IDLE_MS; ms += 37) assert.ok(frames.includes(idleFrameAt(s, r.frames, ms, 'k', false)), s);
   }
   assert.ok(n >= 10, `${n} calmed`);
-  // (the two the owner named: Kian the Mercenary and Itzel the Beastmaster)
+  // (the two the owner named, Kian the Mercenary and Itzel the Beastmaster, now stand in painted calm idles (ART-WIRE heroes): steady by
+  //  the audit, off the list, every frame played)
   for (const s of ['hero_res_mercenary', 'hero_res_beastmaster']) {
-    assert.ok(calmed(s), s);
-    assert.ok(RECORD[s].weapon || RECORD[s].motion, s);
+    assert.ok(!calmed(s), s);
+    assert.ok(!RECORD[s].weapon && !RECORD[s].motion, s);
+    assert.equal(steadyFrames(s, 4).length, 4, s);
   }
   // (nothing on the list the audit did not flag)
   for (const s of Object.keys(CALM_IDLE)) assert.ok(RECORD[s], `${s} measured`);
@@ -64,15 +66,16 @@ test('one idle tempo for the cast; a hero out of step with the next; motion redu
   assert.ok(['b', 'c', 'd', 'e', 'f'].some((k) => idleFrameAt(plain, 4, 0, k, false) !== idleFrameAt(plain, 4, 0, 'a', false)), 'out of step');
   for (const ms of [0, 999, 123456]) {
     assert.equal(idleFrameAt(plain, 4, ms, 'a', true), 0);
-    assert.equal(idleFrameAt('hero_res_mercenary', 4, ms, 'a', true), steadyFrames('hero_res_mercenary', 4)[0]);
+    assert.equal(idleFrameAt('hero_res_kunoichi', 4, ms, 'a', true), steadyFrames('hero_res_kunoichi', 4)[0]);
   }
 });
 
 test('a calmed hero breathes about its feet, gently and slowly, each at its own phase; a steady one and reduced motion do not', () => {
-  const s = 'hero_res_mercenary';
+  const s = 'hero_res_kunoichi';
+  assert.ok(calmed(s), s);
   let lo = 2, hi = 0;
   for (let ms = 0; ms < BREATH_MS; ms += 50) {
-    const b = breath(s, ms, 'mercenary', false);
+    const b = breath(s, ms, 'kunoichi', false);
     lo = Math.min(lo, b.sy);
     hi = Math.max(hi, b.sy);
     // (taller as it narrows: the figure keeps its weight)
@@ -80,7 +83,9 @@ test('a calmed hero breathes about its feet, gently and slowly, each at its own 
   }
   assert.ok(hi - lo > BREATH_AMP && hi <= 1 + BREATH_AMP + 1e-9 && lo >= 1 - BREATH_AMP - 1e-9, `${lo}..${hi}`);
   assert.ok(BREATH_AMP >= 0.01 && BREATH_AMP <= 0.02 && BREATH_MS >= 3000 && BREATH_MS <= 4000, 'about 1–2%, about 3–4 s');
-  assert.deepEqual(breath(s, 900, 'mercenary', true), { sx: 1, sy: 1 });
+  assert.deepEqual(breath(s, 900, 'kunoichi', true), { sx: 1, sy: 1 });
+  // (a painted calm idle breathes in its own frames, not in code)
+  assert.deepEqual(breath('hero_res_mercenary', 900, 'mercenary', false), { sx: 1, sy: 1 });
   assert.deepEqual(breath('hero_res_paladin', 900, 'paladin', false), { sx: 1, sy: 1 });
   const phases = new Set(['knight', 'cleric', 'wizard', 'archer', 'samurai', 'mercenary', 'beastmaster'].map((k) => phaseOf(k).toFixed(2)));
   assert.ok(phases.size >= 6, 'staggered');

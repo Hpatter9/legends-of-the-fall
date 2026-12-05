@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-"""Cut rows of two source drawings into two-cell strips at the neighbouring poses' scale."""
+"""Cut rows of two source drawings into two-cell strips at the neighbouring poses' scale.
+
+    python3 tools/attack-redraw/pack-hero-inbetweens.py [name ...]   (the rows of sources.json to pack; none: every row)
+"""
 import json
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -79,6 +83,12 @@ def pack(name, views):
         kick = Image.open(SOURCE / 'ninja-monk-kick.png').convert('RGBA')
         kick.putalpha(kick.getchannel('A').point(lambda alpha: 255 if alpha >= 128 else 0))
     action = 'attack2' if name.endswith('-alternate') else 'attack'
+    if len(views) == 1 and views[0] and raw.size == (2 * (UNITS | AWAKENED)[views[0]]['w'], (UNITS | AWAKENED)[views[0]]['h']):
+        # (drawn at the cel's own size, in the keys' place, as REAR-ART 2's prompts ask: laid as drawn, the feet on the keys' row and a
+        # weapon free to reach the cel's edge as the keys' do)
+        suffix = '_attack2' if action == 'attack2' else ''
+        raw.save(OUTPUT / f'{views[0]}{suffix}.png', optimize=True)
+        return
     for view, sheet in enumerate(views):
         if sheet is None:
             continue
@@ -105,5 +115,8 @@ def pack(name, views):
 
 
 if __name__ == '__main__':
+    # (names given: only those rows are packed, so a new strip never repacks the rest)
+    only = set(sys.argv[1:])
     for source, views in json.loads((SOURCE / 'sources.json').read_text()).items():
-        pack(source, views)
+        if not only or source in only:
+            pack(source, views)

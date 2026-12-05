@@ -26,8 +26,8 @@ Rules in `src/heroStatueRules.ts` (pure), the crowd's layout in `clumpField` (`s
 - **The look:** the hero's first idle frame (its base look), cropped to the figure and turned to weathered grey stone (`toStone`: its
   own light and shade kept as the stone's, the colour taken away, a fixed grain), on a plinth of the same stone with a lit cap
   (`PLINTH_H` 0.27 of the statue tall, `PLINTH_W` 0.92 wide); a near statue on its plinth is `CROWD_NEAR` (0.72) of a hero, as the
-  nearest blobs were. All three are stand-ins drawn in code; [hero-row-art-prompts.md](hero-row-art-prompts.md) asks for a painted
-  plinth, a stone texture and the veiled statue (rows in `docs/art-needed.md`, `art/hero-row`).
+  nearest blobs were. The plinth, the stone and the veiled statue are the owner's paintings (below; the prompts were
+  [hero-row-art-prompts.md](hero-row-art-prompts.md)).
 - **Progress on the plinth:** "Shards 23/50" carved on its face over a thin gold bar of the shards held. In the crowd at the field's
   whole height a plinth is too small for its words to read, so it carries its bar alone; its words appear as it is pinched nearer (a plinth
   52 px wide on the screen or more), and its card has them all. A statue about to crack says "Joined!". There is no name plate under a
@@ -55,6 +55,31 @@ Rules in `src/heroStatueRules.ts` (pure), the crowd's layout in `clumpField` (`s
   Several due play one after another. What is shown is written as each reveal begins, so leaving half way never plays it twice; a
   finger on the field skips to the end. On a first look (nothing stored) the field notes what it shows and plays nothing. **Reduced
   motion:** the statue fades out and the hero fades in at its place (0.9 s), the camera on it.
+
+## The paintings (HERO-ROW art)
+
+The owner's ChatGPT painted the three pieces the prompts asked for (PR #842, `art-source/hero-row/`), and they replace the stand-ins drawn
+in code (which stay only until each picture has loaded). `python3 tools/hero-row/pack.py` packs them into `src/art/hero-field/`
+(`statue-plinth.webp` 384 x 112, `statue-stone.webp` 256 x 256, `statue-veiled.webp` trimmed to its figure; about 41 KB together), served
+as `ui/hero-field/statue-*.webp` and cached for offline play by `build.mjs` with the field's other pictures; their sizes and the plinth's
+panel are in `src/heroStatueArtData.ts`.
+
+- **The plinth** is the painting, scaled to the plinth's place. Its words are laid in its sunken panel (measured from the painting: x 56
+  to 327, y 48 to 87 of 384 x 112), light as if carved and caught by the light; the gold bar lies on the footing under the panel, so it
+  never runs through the words. A plinth too small for words carries its bar alone, in the panel.
+- **The stone** replaces the grain: each hero's first idle frame keeps its own shading as the light and shade, and the painted stone
+  (tiled, from a place fixed for each hero) is laid in under it, its darks deep enough that a face and a weapon still read at the crowd's
+  size (`toStone`).
+- **The veiled statue** is the painting for every secret hero, made once at 72 px across (a bitmap once ready) rather than shrunk from the
+  painting every frame. The secret's card keeps the standard secret figure every screen shows (SECRET-HEROES).
+- **At the crowd's size** the stone still reads: each statue distinct at the field's whole height, faces and weapons at the near rows
+  (`docs/samples/hero-row-art/crowd-after-*.jpg`).
+- **Cost:** with 6 owned (64 statues on the screen), panning measured the same as 0.721's stand-ins, run back to back (18.1 / 33.3 ms
+  against main's 18.3 / 33.3 ms, and 21.2 against 21.6 on a second pair; the machine was busier than for the table below); the field's
+  canvases 9.8 MB.
+- Shots, before (0.721's stand-ins) and after, at 393, 360 and 412, in `docs/samples/hero-row-art/`: `crowd` (6 owned, the field's
+  opening view), `pinched` (pinched in on the nearest statues), `card`, `secret` (a secret's card) and `crack` (mid-crack). The reveal at
+  393 is re-filmed (`reveal-393.mp4`, on `claude/hero-row-art-clips`). The requests are off `docs/art-needed.md` (moved to its Done).
 
 ## Performance
 

@@ -782,5 +782,143 @@
   ],
   "orrun-rear-alternate": [
     "mythic_orrun_back"
+  ],
+  "arc-blade-awakened-rear": [
+    "awakened_arcBlade_back"
+  ],
+  "arc-blade-awakened-rear-alternate": [
+    "awakened_arcBlade_back"
+  ],
+  "arc-blade-base-rear": [
+    "hero_res_arc_blade_back"
+  ],
+  "arc-blade-base-rear-alternate": [
+    "hero_res_arc_blade_back"
+  ],
+  "archer-rear": [
+    "hero_samurai_archer_back"
+  ],
+  "archer-rear-alternate": [
+    "hero_samurai_archer_back"
+  ],
+  "astral-sphinx-base-rear": [
+    "hero_res_astral_sphinx_back"
+  ],
+  "astral-sphinx-base-rear-alternate": [
+    "hero_res_astral_sphinx_back"
+  ],
+  "astrax-rear": [
+    "mythic_astrax_back"
+  ],
+  "astrax-rear-alternate": [
+    "mythic_astrax_back"
+  ],
+  "barbarian-awakened-rear": [
+    "awakened_barbarian_back"
+  ],
+  "barbarian-awakened-rear-alternate": [
+    "awakened_barbarian_back"
+  ],
+  "barbarian-base-rear": [
+    "hero_res_barbarian_back"
+  ],
+  "buccaneer-awakened-rear": [
+    "awakened_buccaneer_back"
+  ],
+  "buccaneer-awakened-rear-alternate": [
+    "awakened_buccaneer_back"
+  ],
+  "demon-swordsman-awakened-rear-alternate": [
+    "awakened_demonSwordsman_back"
+  ],
+  "demon-swordsman-base-rear": [
+    "hero_res_demon_swordsman_back"
+  ],
+  "demon-swordsman-base-rear-alternate": [
+    "hero_res_demon_swordsman_back"
+  ],
+  "dhampir-base-rear-alternate": [
+    "hero_res_dhampir_back"
+  ],
+  "dread-pirate-awakened-rear": [
+    "awakened_dreadPirate_back"
+  ],
+  "dread-pirate-awakened-rear-alternate": [
+    "awakened_dreadPirate_back"
+  ],
+  "dread-pirate-base-rear": [
+    "hero_res_dread_pirate_back"
+  ],
+  "dread-pirate-base-rear-alternate": [
+    "hero_res_dread_pirate_back"
+  ],
+  "knight-awakened-rear": [
+    "awakened_knight_back"
+  ],
+  "knight-awakened-rear-alternate": [
+    "awakened_knight_back"
+  ],
+  "knight-base-rear": [
+    "hero_soldier_back"
+  ],
+  "knight-base-rear-alternate": [
+    "hero_soldier_back"
+  ],
+  "kunoichi-awakened-rear": [
+    "awakened_kunoichi_back"
+  ],
+  "kunoichi-awakened-rear-alternate": [
+    "awakened_kunoichi_back"
+  ],
+  "kunoichi-base-rear": [
+    "hero_res_kunoichi_back"
+  ],
+  "kunoichi-base-rear-alternate": [
+    "hero_res_kunoichi_back"
+  ],
+  "lancer-awakened-rear": [
+    "awakened_lancer_back"
+  ],
+  "lancer-awakened-rear-alternate": [
+    "awakened_lancer_back"
+  ],
+  "mercenary-awakened-rear": [
+    "awakened_mercenary_back"
+  ],
+  "mercenary-awakened-rear-alternate": [
+    "awakened_mercenary_back"
+  ],
+  "reaper-rear": [
+    "hero_res_reaper_back"
+  ],
+  "reaper-rear-alternate": [
+    "hero_res_reaper_back"
+  ],
+  "rifle-bot-rear": [
+    "hero_res_rifle_bot_back"
+  ],
+  "rifle-bot-rear-alternate": [
+    "hero_res_rifle_bot_back"
+  ],
+  "time-witch-awakened-rear": [
+    "awakened_timeWitch_back"
+  ],
+  "time-witch-awakened-rear-alternate": [
+    "awakened_timeWitch_back"
+  ],
+  "vampire-lord-base-rear": [
+    "hero_res_vampire_lord_back"
+  ],
+  "werewolf-awakened-rear": [
+    "awakened_werewolf_back"
+  ],
+  "werewolf-awakened-rear-alternate": [
+    "awakened_werewolf_back"
+  ],
+  "werewolf-base-rear": [
+    "hero_res_werewolf_back"
+  ],
+  "werewolf-the-red-look-rear-alternate": [
+    "hero_res_werewolf_awakened_back"
   ]
 }
