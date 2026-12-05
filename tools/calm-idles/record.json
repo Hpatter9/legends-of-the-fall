@@ -27,9 +27,11 @@
   "frames": 4,
   "keep": [
    0,
-   1
+   1,
+   2,
+   3
   ],
-  "md5": "8566bd7538dcefff41318ef66515af85",
+  "md5": "ed6ce1f4431aeb5f02d836da775e50d3",
   "motion": false,
   "weapon": false
  },
@@ -99,7 +101,7 @@
    2,
    3
   ],
-  "md5": "7cabc780276ea0024eefbf9b5ed4fb3e",
+  "md5": "0fe40d259ac42e50c9c1101cbbd1031b",
   "motion": false,
   "weapon": false
  },
@@ -583,15 +585,18 @@
   "clean": [
    0,
    1,
-   2
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
    0,
-   1
+   1,
+   2,
+   3
   ],
-  "md5": "5d53446b654b98091d8c53bfb647257c",
-  "motion": true,
+  "md5": "40770c098042f804a13e9e944e4c4e50",
+  "motion": false,
   "weapon": false
  },
  "awakened_druid": {
@@ -740,17 +745,19 @@
  "awakened_gunslinger": {
   "clean": [
    0,
+   1,
    2,
    3
   ],
   "frames": 4,
   "keep": [
    0,
+   1,
    2,
    3
   ],
-  "md5": "1283fbc1c97e8ff6f848f3884a4f5372",
-  "motion": true,
+  "md5": "c0d4b9fcf4dde9f50c87f4d7b898d825",
+  "motion": false,
   "weapon": false
  },
  "awakened_gunslinger_back": {
@@ -1142,14 +1149,20 @@
  },
  "awakened_lancer_back": {
   "clean": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "9e1ba6ebf2a92f9c826a684cef0ae6ab",
-  "motion": true,
+  "md5": "2cbc1b8ad0f43d927f876b05a3b530fc",
+  "motion": false,
   "weapon": false
  },
  "awakened_lightningMage": {
@@ -1329,16 +1342,18 @@
   "clean": [
    0,
    1,
-   2
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
    0,
    1,
-   2
+   2,
+   3
   ],
-  "md5": "a06477cc8dad7f49b4d26b8cbc287997",
-  "motion": true,
+  "md5": "6a7a333f81c0095f02aed2a1843822ab",
+  "motion": false,
   "weapon": false
  },
  "awakened_nightstalker_back": {
@@ -1556,16 +1571,19 @@
  "awakened_ranger_back": {
   "clean": [
    0,
+   1,
    2,
    3
   ],
   "frames": 4,
   "keep": [
    0,
+   1,
+   2,
    3
   ],
-  "md5": "96ccb8a090cca76dd08f2ce61ce70dee",
-  "motion": true,
+  "md5": "5622bcb0869b5869bf636bac9a58b675",
+  "motion": false,
   "weapon": false
  },
  "awakened_reaper": {
@@ -1765,14 +1783,20 @@
  },
  "awakened_satyr_back": {
   "clean": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "2662b01c1a91c2097e3da393b75e7aa2",
-  "motion": true,
+  "md5": "5f655640b0e674795e8453f8bd3de20f",
+  "motion": false,
   "weapon": false
  },
  "awakened_seaReaver": {
@@ -2800,14 +2824,19 @@
  "hero_res_arc_blade": {
   "clean": [
    0,
+   1,
+   2,
    3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "9baf1624966bd6c4ca95cfb69977984d",
-  "motion": true,
+  "md5": "4d421eaabf4d690e05619c9dad5667f7",
+  "motion": false,
   "weapon": false
  },
  "hero_res_arc_blade_back": {
@@ -2822,7 +2851,7 @@
    0,
    2
   ],
-  "md5": "00ad3e9bc24f5b9fcb0478ced2d3a0fd",
+  "md5": "b33df50ae365a7da04f82438bce0baa8",
   "motion": false,
   "weapon": false
  },
@@ -2935,53 +2964,74 @@
  },
  "hero_res_barbarian": {
   "clean": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "9de333618b5146a6535fd70bf6279e1c",
-  "motion": true,
+  "md5": "b738dcff991ba98002948b269a0d1e69",
+  "motion": false,
   "weapon": false
  },
  "hero_res_barbarian_back": {
   "clean": [
    0,
-   1
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "0a3ab005128cbd21b878462d102d2c97",
-  "motion": true,
+  "md5": "f28bf72e958fc5ed0aa095fb333c006f",
+  "motion": false,
   "weapon": false
  },
  "hero_res_beastmaster": {
   "clean": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "36c559fc9bebbd608dff2b70146520d2",
-  "motion": true,
+  "md5": "ee5dc4a3d4a15fdbe6038ef39a1a8beb",
+  "motion": false,
   "weapon": false
  },
  "hero_res_beastmaster_back": {
   "clean": [
    0,
-   1
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
    0,
-   1
+   1,
+   2,
+   3
   ],
-  "md5": "886449e0e132b328fe3bca0cf994a7c4",
-  "motion": true,
+  "md5": "1ec9a89f7da755ec911df0f0b04e4a1c",
+  "motion": false,
   "weapon": false
  },
  "hero_res_bell_warden": {
@@ -3131,15 +3181,18 @@
   "clean": [
    0,
    1,
-   2
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
    0,
-   1
+   1,
+   2,
+   3
   ],
-  "md5": "d09d47f3533bbb7f41edbd8a166f9322",
-  "motion": true,
+  "md5": "ac4145dee561fc6b1af38bfadfdb6bc3",
+  "motion": false,
   "weapon": false
  },
  "hero_res_cleric_back": {
@@ -3216,15 +3269,19 @@
  "hero_res_demon_swordsman_back": {
   "clean": [
    0,
-   1
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
    0,
-   1
+   1,
+   2,
+   3
   ],
-  "md5": "ff136af7dca654923835f3e6ba27e3fe",
-  "motion": true,
+  "md5": "09d8de3a7781cca3878ba890a5526eae",
+  "motion": false,
   "weapon": false
  },
  "hero_res_dhampir": {
@@ -3281,40 +3338,56 @@
  },
  "hero_res_dragoon_back": {
   "clean": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "9c50fbd821d00e5e66785233e694a59e",
-  "motion": true,
+  "md5": "9c3388786fa0bee220de3425292adee0",
+  "motion": false,
   "weapon": false
  },
  "hero_res_dread_pirate": {
   "clean": [
    0,
-   2
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
    0,
-   2
+   1,
+   2,
+   3
   ],
-  "md5": "ea809c9726913dde760d5d4680bd062f",
-  "motion": true,
+  "md5": "327e882402c21178013f63207631293b",
+  "motion": false,
   "weapon": false
  },
  "hero_res_dread_pirate_back": {
   "clean": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "40baa0ef29814b43734f7d0fcfc6dd82",
-  "motion": true,
+  "md5": "c94c97c46ab146566f0dc176220e3628",
+  "motion": false,
   "weapon": false
  },
  "hero_res_druid": {
@@ -3338,15 +3411,17 @@
   "clean": [
    0,
    1,
-   2
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
    0,
-   1
+   1,
+   3
   ],
-  "md5": "b7513ff1d0be1e33c18c556ba247c6ea",
-  "motion": true,
+  "md5": "d9fe6fa29c42f6cab14fc57445b6ca8d",
+  "motion": false,
   "weapon": false
  },
  "hero_res_falconer": {
@@ -3456,14 +3531,20 @@
  },
  "hero_res_gunslinger": {
   "clean": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "865ffe2775f1b1d68165462f3fd99338",
-  "motion": true,
+  "md5": "dc8e9c784bbefd6675949870c4e0feb0",
+  "motion": false,
   "weapon": false
  },
  "hero_res_gunslinger_back": {
@@ -3727,14 +3808,19 @@
  "hero_res_kraken": {
   "clean": [
    0,
+   1,
+   2,
    3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "85174ebd819c7179c27ab5d70c98e4d2",
-  "motion": true,
+  "md5": "6e0ef0e92c973f5ee137ee9856b88f94",
+  "motion": false,
   "weapon": false
  },
  "hero_res_kraken_back": {
@@ -3770,14 +3856,19 @@
  },
  "hero_res_kunoichi_back": {
   "clean": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   3
   ],
-  "md5": "bd24f614d6733ff53b87f824b7252564",
-  "motion": true,
+  "md5": "f2d3f86c2a2afcb7dbd87e9bf0b3089f",
+  "motion": false,
   "weapon": false
  },
  "hero_res_lancer": {
@@ -3849,15 +3940,20 @@
  "hero_res_mercenary": {
   "clean": [
    0,
-   1
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "6b57381dbec6ddc7b77f3dd348bdd37f",
-  "motion": true,
-  "weapon": true
+  "md5": "d0952ac0451f79939abc007a834d5905",
+  "motion": false,
+  "weapon": false
  },
  "hero_res_mercenary_back": {
   "clean": [
@@ -3962,28 +4058,36 @@
   "clean": [
    0,
    1,
+   2,
    3
   ],
   "frames": 4,
   "keep": [
    0,
+   1,
+   2,
    3
   ],
-  "md5": "2e6a0047b61c131be7221c16c819c7e0",
-  "motion": true,
+  "md5": "beb7cb77c95d0183e28c94c898cc50d1",
+  "motion": false,
   "weapon": false
  },
  "hero_res_nightstalker": {
   "clean": [
    0,
-   1
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "09317f9b23338e1b224ae567adc996ec",
-  "motion": true,
+  "md5": "87e8057190ecef361a13c4677cfbd459",
+  "motion": false,
   "weapon": false
  },
  "hero_res_nightstalker_back": {
@@ -4024,14 +4128,18 @@
   "clean": [
    0,
    1,
-   2
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "3c259d617886ca08ff52a954113b46d5",
-  "motion": true,
+  "md5": "40d878c38ea47fc78d7f4df332b89e97",
+  "motion": false,
   "weapon": false
  },
  "hero_res_paladin": {
@@ -4197,28 +4305,36 @@
   "clean": [
    0,
    1,
-   2
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
    0,
    1,
-   2
+   2,
+   3
   ],
-  "md5": "f290085dcee111010d95a2bd18b6b842",
-  "motion": true,
+  "md5": "4e16e2508740388859de0094f9124387",
+  "motion": false,
   "weapon": false
  },
  "hero_res_reaper": {
   "clean": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "bdc67ddbd4ecf3b12c52890a9da17ba8",
-  "motion": true,
+  "md5": "4a1fd87da1f6ae86f23f8c5598093447",
+  "motion": false,
   "weapon": false
  },
  "hero_res_reaper_back": {
@@ -4240,29 +4356,36 @@
   "clean": [
    0,
    1,
-   2
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
    0,
-   1
+   1,
+   2,
+   3
   ],
-  "md5": "8c46579a0defb5e07991d2f558f6d84f",
-  "motion": true,
+  "md5": "6da6df8a90474b67a652ca559db3bf33",
+  "motion": false,
   "weapon": false
  },
  "hero_res_rifle_bot_back": {
   "clean": [
    0,
    1,
+   2,
    3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "e657870788f0603ead4cb97640dfe4fa",
-  "motion": true,
+  "md5": "61ccff33748646f563c06e8d8a53e164",
+  "motion": false,
   "weapon": false
  },
  "hero_res_sage": {
@@ -4305,14 +4428,18 @@
   "clean": [
    0,
    1,
-   2
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "5e9130146918024d9c3f260955def9f1",
-  "motion": true,
+  "md5": "97d26c76b0f89ae7559ea9893ad21b6a",
+  "motion": false,
   "weapon": false
  },
  "hero_res_samurai_back": {
@@ -4369,14 +4496,20 @@
  },
  "hero_res_satyr": {
   "clean": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "d3ae8d1923278359627b62ae81a59f0d",
-  "motion": true,
+  "md5": "68a35db8d266b3ef54b592a9ffb1d388",
+  "motion": false,
   "weapon": false
  },
  "hero_res_satyr_back": {
@@ -4413,14 +4546,18 @@
  "hero_res_sea_reaver_back": {
   "clean": [
    0,
-   1
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   3
   ],
-  "md5": "1bce577e066812b961cd7c6025d44f7c",
-  "motion": true,
+  "md5": "bb978ac79b4569f62b31e61bceab1f82",
+  "motion": false,
   "weapon": false
  },
  "hero_res_seraph": {
@@ -4461,27 +4598,39 @@
  },
  "hero_res_shambler": {
   "clean": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "908140cec2a1f8f64f95cce268324d19",
-  "motion": true,
+  "md5": "0efd8ea274bb0612749e9ceef54ddd0f",
+  "motion": false,
   "weapon": false
  },
  "hero_res_shambler_back": {
   "clean": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "92ff4c09dc9bfbde61db4edc1d170177",
-  "motion": true,
-  "weapon": true
+  "md5": "f162aab0442ab4d5333bfcd7f75e402d",
+  "motion": false,
+  "weapon": false
  },
  "hero_res_siege_bot": {
   "clean": [
@@ -4608,15 +4757,18 @@
   "clean": [
    0,
    1,
+   2,
    3
   ],
   "frames": 4,
   "keep": [
    0,
+   1,
+   2,
    3
   ],
-  "md5": "546fb30e2be9978f0a11bb8c1eb41f1b",
-  "motion": true,
+  "md5": "e6237453dd9a90a2353a700a142ce5e1",
+  "motion": false,
   "weapon": false
  },
  "hero_res_treant3_back": {
@@ -4737,15 +4889,18 @@
   "clean": [
    0,
    1,
-   2
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
    0,
-   1
+   1,
+   2,
+   3
   ],
-  "md5": "d7c388825723f26c5c8c2c29da34dc3f",
-  "motion": true,
+  "md5": "28cfa912acd175b42f3d64caa445f07b",
+  "motion": false,
   "weapon": false
  },
  "hero_res_war_drummer": {
@@ -4787,14 +4942,19 @@
  "hero_res_warlock": {
   "clean": [
    0,
-   1
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "cb0f4ec8068993fdb2e060f2b1cab249",
-  "motion": true,
+  "md5": "bfecabd56f40854e92f1a2318f1f3169",
+  "motion": false,
   "weapon": false
  },
  "hero_res_warlock_back": {
@@ -5096,14 +5256,18 @@
   "clean": [
    0,
    1,
+   2,
    3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "a86df7c24342f15a99aaa8ce922625ac",
-  "motion": true,
+  "md5": "282762d32eadf23cc3ce11adf048ca59",
+  "motion": false,
   "weapon": false
  },
  "hero_time_witch": {
@@ -5164,29 +5328,32 @@
   "clean": [
    0,
    1,
+   2,
    3
   ],
   "frames": 4,
   "keep": [
    0,
    1,
+   2,
    3
   ],
-  "md5": "030552d9a6c31f33df7271cf04316e03",
-  "motion": true,
+  "md5": "16d88429d7b91a8551924e01303b1042",
+  "motion": false,
   "weapon": false
  },
  "mythic_astrax_back": {
   "clean": [
-   0
+   0,
+   1
   ],
   "frames": 4,
   "keep": [
    0
   ],
-  "md5": "7d41c2953d2e1adc97e567e30f7e0271",
+  "md5": "afc9d44266f928533e0e6d811a7a7551",
   "motion": true,
-  "weapon": false
+  "weapon": true
  },
  "mythic_ilyra": {
   "clean": [
