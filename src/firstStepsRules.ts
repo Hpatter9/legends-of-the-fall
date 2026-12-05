@@ -14,6 +14,7 @@
 
 import { ARMIES, armyCleared, totalStars } from './sim/armies';
 import type { Meta } from './sim/meta';
+import { DECREE_STEP_LINE } from './decreeWords';
 
 /** What the save keeps (`Meta.firstSteps`): the steps done, whether the first run has ended, and whether the tutorial is over (skipped,
  *  or a save from before that never needed it). */
@@ -188,6 +189,18 @@ export const STEPS: readonly CoachStep[] = [
     part: 'run',
     title: 'Spells by your hand',
     line: 'Your king\'s spells are yours to cast: Auto fires the heroes\' ultimates, never a spell. A Free spell comes back every few seconds.',
+    target: 'spellAuto',
+    next: true,
+    due: (s) => fight(s),
+    doneOn: ['tap'],
+    passIf: deploy,
+  },
+  {
+    // (DECREE-EXPLAIN: the Decree's crown is the spell fan's last node: what it is, once a fight, and when to tap it)
+    id: 'decree',
+    part: 'run',
+    title: 'Your king\'s Decree',
+    line: DECREE_STEP_LINE,
     target: 'spellAuto',
     next: true,
     due: (s) => fight(s),

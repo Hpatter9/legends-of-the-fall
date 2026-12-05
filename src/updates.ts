@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.718.0',
+    date: '2026-12-04',
+    title: 'Decree explained, shop, run stats',
+    notes: ['The first time your king\'s Decree fills, a card says what it does and when to use it. Hold its crown in the spell fan to read it again.', 'The Castle page has a Shop plate beside Codex that opens Hester\'s Stall, with her coin when there\'s new stock.', 'A hero\'s stats in a run now count the whole run, with this wave\'s share beside each figure.', 'A hero\'s worn runes show on the same panel; take them off there while placing heroes.'],
+  },
+  {
     version: '0.717.0',
     date: '2026-12-04',
     title: 'Spell cooldowns at a glance',

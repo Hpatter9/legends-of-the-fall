@@ -24,6 +24,9 @@ import { TOWER_ROW } from './sim/spellSources';
 import { RIDERS, SPELLS, TREE_RANK_MAX, type SpellId } from './sim/spells';
 import { spellCard } from './sim/spellStats';
 import { iconEl } from './sweepIcons';
+import { DECREE_ART, openDecreeCard } from './decreeCard';
+import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
+import { DECREES } from './sim/decrees';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -97,6 +100,17 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     fill.style.width = `${p.need ? Math.round((100 * p.into) / p.need) : 100}%`;
     bar.append(fill);
     words.append(el('span', 'kgLevel', p.need ? `King level ${p.level} · ${p.into} / ${p.need} XP` : `King level ${p.level} · the crown's height`), bar);
+    // (DECREE-EXPLAIN: the ruler's Decree, its crown and name; a tap opens its card: what it does, how it fills, why to use it)
+    const dc = DECREES[decreeOfRuler(host.ruler())];
+    const chip = el('button', 'kgDecree');
+    chip.type = 'button';
+    const crown = el('img');
+    crown.src = DECREE_ART;
+    crown.alt = '';
+    chip.append(crown, el('span', '', `Decree · ${dc.name}`));
+    chip.setAttribute('aria-label', `Your Decree: ${dc.name}. What is it?`);
+    chip.addEventListener('click', () => openDecreeCard(dc.id));
+    words.append(chip);
     const pts = el('div', `kgPoints${free ? ' kgHas' : ''}`, `◆ ${free}`);
     pts.title = `${free} skill point${free === 1 ? '' : 's'} to spend`;
     pts.setAttribute('aria-label', pts.title);
@@ -237,7 +251,9 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     const s = school();
     well.replaceChildren();
     if (!picked) {
+      // (DECREE-EXPLAIN: with nothing picked, the well tells the ruler's Decree too: what it does and why to use it)
       menuNote(well, `Tap a spell or a passive in the tree. ${pointsFree(m, s.id) ? 'Your points are waiting.' : 'Each king level brings a point.'}`);
+      menuNote(well, `Decree · ${decreeLine(decreeOfRuler(host.ruler()))} ${DECREE_WHY}`).classList.add('kgDecreeNote');
       return;
     }
     const acts = el('div', 'kgActs');

@@ -23,7 +23,8 @@ import { battleSheet } from './render/awakenLook';
 import { GLOW, skillElement, type Element } from './render/fxRules';
 import { reviveIn } from './sim/lives';
 import { HeroLivePanel } from './heroLive';
-import { pickNow, pickable, statNumbers, type StatNumbers } from './heroLiveRules';
+import { pickNow, pickable, statNumbers, type RunSoFar, type StatNumbers } from './heroLiveRules';
+import type { Rune } from './sim/runes';
 import type { HeroStat } from './sim/fightStats';
 import { barNumbers, chipLine, chipOf, hudLayout, sheetOf, ultOf, whichCast, type ChipView, type Which } from './fightHudRules';
 
@@ -50,6 +51,9 @@ export interface FightHudOpts {
   /** HERO-LIVE-STATS: the hero's row of the fight's tally, and its XP into its level, for the stats panel. */
   statOf?: (id: number) => HeroStat | undefined;
   xpOf?: (u: Unit) => { into: number; need: number } | undefined;
+  /** RUN-TALLY: the run's tally before this wave for a hero (the panel counts the whole run), and the runes it wears (shown read only). */
+  runOf?: (u: Unit) => RunSoFar | undefined;
+  wornOf?: (u: Unit) => readonly Rune[] | undefined;
   /** ULT-BAR: a hero's ultimate has just filled, or Auto has fired it before it showed full (the page plays its cue). */
   onUltFlare?: (u: Unit) => void;
   /** HERO-LIVE-STATS: the hero picked for the stats panel changed (the page rings it on the board). */
@@ -163,7 +167,7 @@ export class FightHud {
     this.fxLayer = document.createElement('div');
     this.fxLayer.className = 'fhFx';
     document.body.append(this.sheet, this.fxLayer);
-    this.live = new HeroLivePanel({ statOf: opts.statOf, xp: opts.xpOf, equipmentStep: opts.equipmentStep, onClose: () => this.pick(null) });
+    this.live = new HeroLivePanel({ statOf: opts.statOf, xp: opts.xpOf, run: opts.runOf, wornOf: opts.wornOf, equipmentStep: opts.equipmentStep, onClose: () => this.pick(null) });
   }
 
   /* ---------------------------------------------------------- HERO-LIVE-STATS: the stats panel */

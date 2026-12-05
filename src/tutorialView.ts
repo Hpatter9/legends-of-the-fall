@@ -7,6 +7,9 @@ import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu } fro
 import { dueOnPage, resetTutorials, tutorialOf, tutorialSeen, TUTORIALS, markTutorialSeen, type Tutorial, type TutorialId, type TutorialPage } from './tutorialRules';
 import type { Meta } from './sim/meta';
 import { replayFirstSteps } from './firstStepsRules';
+import { openDecreeCard } from './decreeCard';
+import { DECREE_TUTORIAL, decreeOfRuler } from './decreeWords';
+import { settings } from './settings';
 
 let metaOf: (() => Meta) | null = null;
 let saveIt: () => void = () => undefined;
@@ -49,7 +52,7 @@ export function showTutorial(id: TutorialId, at: { index: number; count: number 
   if (lights) lit!.classList.add('tipLit');
   const menu = ornateMenu({
     id: 'tutorialCard',
-    eyebrow: t.at === 'deploy' || t.at === 'fight' ? 'Before the wave' : 'A word of advice',
+    eyebrow: t.at === 'deploy' || t.at === 'fight' ? 'Before the wave' : t.at === 'decreeFull' ? 'In the fight' : 'A word of advice',
     title: t.title,
     asked,
     onClose: () => {
@@ -110,14 +113,16 @@ export function openTutorialsPage(onClose?: () => void): void {
   const menu = ornateMenu({ id: 'tutorials', eyebrow: 'Settings', title: 'Tutorials', sub: 'Every explanation the game gives, to read again', kind: 'sheet', asked: true, onClose });
   const groups: [string, (t: Tutorial) => boolean][] = [
     ['On the deploy screen', (t) => t.at === 'deploy'],
-    ['As the fight begins', (t) => t.at === 'fight'],
-    ['Around the keep', (t) => t.at !== 'deploy' && t.at !== 'fight'],
+    ['In the fight', (t) => t.at === 'fight' || t.at === 'decreeFull'],
+    ['Around the keep', (t) => t.at !== 'deploy' && t.at !== 'fight' && t.at !== 'decreeFull'],
   ];
   for (const [name, pick] of groups) {
     const grid = menuSection(menu.body, name, 'tap one to read it', 2);
     for (const t of TUTORIALS.filter((t) => pick(t) && (!t.shopOnly || shopOn()))) {
       const seen = !m || tutorialSeen(m, t.id);
-      const b = menuChoice(grid, { title: t.title, lines: [t.when], onPick: () => showTutorial(t.id, { index: 0, count: 1 }, () => undefined, true) });
+      // (DECREE-EXPLAIN: the Decree's own card, naming the ruler's Decree)
+      const read = () => (t.id === DECREE_TUTORIAL ? openDecreeCard(decreeOfRuler(settings().ruler)) : showTutorial(t.id, { index: 0, count: 1 }, () => undefined, true));
+      const b = menuChoice(grid, { title: t.title, lines: [t.when], onPick: read });
       b.classList.add('tuRow');
       b.classList.toggle('unseen', !seen);
       if (t.art) {

@@ -5,11 +5,19 @@
 
 import { castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId } from './sim/decrees';
 import type { Battle } from './sim/battle';
+import { holdForDecree } from './decreeCard';
 
-/** Give a mana box its Decree bar and tap. `battle()` is the fight now; `cast()` is told when a Decree went off. */
-export function bindDecree(box: HTMLElement, battle: () => Battle | null | undefined, cast: () => void = () => {}): void {
+/** Give a mana box its Decree bar and tap. `battle()` is the fight now; `cast()` is told when a Decree went off. DECREE-EXPLAIN: a hold
+ *  on the box, while the fight has a Decree, calls `explain` (its card) and casts nothing. */
+export function bindDecree(box: HTMLElement, battle: () => Battle | null | undefined, cast: () => void = () => {}, explain?: () => void): void {
   if (!box.querySelector('.decreeBar')) box.insertAdjacentHTML('beforeend', '<s class="decreeBar" aria-hidden="true"><span></span></s>');
+  const held = explain
+    ? holdForDecree(box, () => {
+        if (battle()?.spells.decree) explain();
+      })
+    : () => false;
   box.addEventListener('click', () => {
+    if (held()) return;
     const b = battle();
     if (b && castDecree(b)) cast();
   });
@@ -26,7 +34,7 @@ export function refreshDecree(box: HTMLElement, b: Battle): void {
   const name = d ? DECREES[d.id as DecreeId].name : '';
   // (RELEASE-AUDIT: each written only when it changes: this runs every frame of a fight, and a write of the same words still makes the
   // browser look at the page's styles again)
-  const title = !d ? '' : d.used ? `${name}: cast this fight` : ready ? `${name}: tap to cast your Decree` : `${name}: the Decree fills from spare mana and the spells you cast`;
+  const title = !d ? '' : d.used ? `${name}: cast this fight` : ready ? `${name}: tap to cast your Decree (hold to read it)` : `${name}: the Decree fills from spare mana and the spells you cast (hold to read it)`;
   if (box.title !== title) box.title = title;
   setAttr(box, 'role', ready ? 'button' : 'group');
   setAttr(box, 'aria-label', ready ? `Cast ${name}` : 'Mana');
