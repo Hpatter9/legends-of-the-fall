@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.720.0',
+    date: '2026-12-05',
+    title: 'See your hero up close',
+    notes: ['Tap a hero in a fight or between waves: the hero lifts up, larger, over its stats while the rest of the screen darkens, its aura and runes still turning.', 'Close the stats (or tap the hero or the board) and it snaps back down to its tile.'],
+  },
+  {
     version: '0.719.0',
     date: '2026-12-05',
     title: 'Flip your summons',
