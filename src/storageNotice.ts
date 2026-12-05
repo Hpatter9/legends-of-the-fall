@@ -4,6 +4,7 @@
 // shows a gentler tip about Add to Home Screen, once on the device. Each is a standard ornate card. The rules are `storageRules.ts`.
 
 import { menuFoot, menuWell, ornateMenu } from './ornateMenu';
+import { storageStandIn } from './storageSafe';
 import { browsingOf, canHold, HOME_TIP_KEY, keepElsewhereLines, noticeFor, STORAGE_WORDS, type BrowserFlags } from './storageRules';
 
 /** What the page knows of where it runs. */
@@ -104,7 +105,8 @@ export function showHomeScreenTip(): Promise<void> {
 export async function tellStorage(store: Storage = localStorage): Promise<void> {
   askToKeep();
   const f = browserFlags();
-  const holds = canHold(store);
+  // (IPHONE-SAVES 2: a storage held in memory, the browser's out of reach, holds a write but keeps nothing)
+  const holds = canHold(store) && !storageStandIn();
   let tipSeen = false;
   try {
     tipSeen = store.getItem(HOME_TIP_KEY) !== null;
