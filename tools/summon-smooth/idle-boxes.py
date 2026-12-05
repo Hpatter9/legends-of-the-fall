@@ -21,6 +21,10 @@ for path in sorted(glob.glob(os.path.join(ROOT, 'src', 'art', '**', '*.png'), re
     # (the attack in-betweens share their sheets' names but are strips of their own, not sheets)
     if os.sep + 'attack-inbetweens' + os.sep in path:
         continue
+    # (FOE-HIRES-WIRE: the foe sheets painted at twice the density, under units/hires/, are the board's pictures only; the pages, and
+    # so these boxes, read the 1x sheet of the same name, in the old units the board also measures in)
+    if os.sep + os.path.join('units', 'hires') + os.sep in path:
+        continue
     found.setdefault(os.path.splitext(os.path.basename(path))[0], []).append(path)
 
 rows = {}
