@@ -39,8 +39,8 @@ Rules in `src/heroStatueRules.ts` (pure), the crowd's layout in `clumpField` (`s
   rule keeps unnamed. They stand farthest back.
 - **A tap on a statue** (or its plinth, a finger's size round it; of two, the one in front, `tapStatue`) opens a small standard ornate card
   (`hfStatue`): the hero's name, its class, how it joins and its shards as words and a bar, with **To the Recruit tab**, the button the
-  blobs' card already had for that path. A secret's card: the veiled figure, "???", its hint, "A secret, for now: it is met at the end of
-  a tale", and Close only.
+  blobs' card already had for that path. A secret's card: the veiled figure, "???", its hint (a tale's hero also "A secret, for now: it is met
+  at the end of a tale"), and Close only.
 - **The reveal, once:** the field keeps the statues it last showed in the browser's storage (`legends.heroStatues`, as the war table's
   ranks are kept). When it next opens with a hero joined that stood there as a statue (`revealsDue`), that hero's statue is laid at the
   front of the crowd, in the nearest row's middle, and the reveal plays (`revealAt`):

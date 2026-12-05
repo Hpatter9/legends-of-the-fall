@@ -38,6 +38,7 @@ import {
 } from './heroFieldRules';
 import { BURST, CLOSE_MS, CRACK_MS, GLIDE_MS, fragmentsOf, revealAt, revealsDue, STATUES_KEY, statueOrder, statueWords, type StatueWords } from './heroStatueRules';
 import { secretFigure } from './secretView';
+import { isMythic } from './sim/mythicRules';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
@@ -492,7 +493,8 @@ export class HeroField {
       lines.append(el('p', 'hfStatueProg', w.progress), bar);
     }
     well.append(lines);
-    if (w.secret) menuNote(menu.body, 'A secret, for now: it is met at the end of a tale.');
+    // (a tale's hero is met at the end of its tale; a mythic's own hint says enough)
+    if (w.secret && !isMythic(w.kind)) menuNote(menu.body, 'A secret, for now: it is met at the end of a tale.');
     menuFoot(menu, {
       back: { word: 'close' },
       ...(!w.secret && this.hooks.onRecruit ? { primary: { label: 'To the Recruit tab', onClick: () => { menu.close(); this.hooks.onRecruit!(); } } } : {}),
