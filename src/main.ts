@@ -68,7 +68,7 @@ import { awakenedOf } from './sim/awaken';
 import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, recordStars, saveMeta, type Meta } from './sim/meta';
 import { tellUnreadable, watchSaves } from './saveNotice';
 import { flushPlan } from './flushRules';
-import { tellStorage } from './storageNotice';
+import { browserFlags, tellStorage } from './storageNotice';
 import { chooseStarter } from './starter';
 import { ScenePlayer } from './render/sceneView';
 import { WAR_END_SCENE, warEndScene } from './sim/warEndScene';
@@ -6354,7 +6354,12 @@ new Game().start().catch((err) => {
 
 // (the app bundles every file itself, so its page skips the service worker; the web page keeps it)
 checkAppUpdate(__GAME_VERSION__);
-if (!inApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!inApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // (IPHONE-MEMORY: opened from the Home Screen, or as an installed app, the worker is told so and keeps the whole game for offline play;
+  // a browser tab keeps only what it has used, `sw.js`)
+  if (browserFlags().standalone) void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
+}
 
 /** IPHONE-SAVES 2: whether the storage already holds `run`, under its own key (an army's or the daily's under `RUN_KEY`, a mode with a
  *  slot of its own in that slot, as `saveSlot` writes it): only then is it written as the page is hidden (a run never begun, the board

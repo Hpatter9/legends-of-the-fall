@@ -75,3 +75,32 @@ test('the page asks the rules: the spell loader, the foe sheets, the Blender eff
   assert.match(moment, /const px = spellImageScale\(\);/);
   assert.equal((moment.match(/cell \* px, cell \* px/g) ?? []).length, 2, 'both drawings from the atlas scaled');
 });
+
+test('the service worker: a tab keeps the shell up front and the rest as used, up to a cap; installed, the whole game, kept across versions', () => {
+  const build = readFileSync('build.mjs', 'utf8');
+  const sw = build.slice(build.indexOf('const writeServiceWorker'));
+  // (the shell: the page, the code, the manifest, the icons and the fonts)
+  assert.match(sw, /const SHELL = \['\.', 'index\.html', 'game\.js', 'manifest\.webmanifest', 'icon-192\.png', 'icon-512\.png', 'icon-maskable-512\.png', \$\{FONTS/);
+  // (installed (the mark kept from an earlier version): the whole game at the install; else the shell)
+  assert.match(sw, /caches\.has\(MARK\)\.then\(\(installed\) => caches\.open\(CACHE\)\.then\(\(c\) => c\.addAll\(\(installed \? FILES : SHELL\)\.map\(fresh\)\)\)\)/);
+  // (the mark outlives a version: the old version's cache is cleared, never the mark)
+  assert.match(sw, /ks\.filter\(\(k\) => k !== CACHE && k !== MARK\)/);
+  // (the page's word that it is installed: the mark made and every missing file kept)
+  assert.match(sw, /e\.data\?\.kind !== 'installed'/);
+  assert.match(sw, /caches\.open\(MARK\)\.then\(keepAll\)/);
+  // (the cap, a tab's only: an installed game keeps everything; the shell is never given up)
+  assert.match(sw, /const RUNTIME_CAP = 1500;/);
+  assert.match(sw, /\(await caches\.has\(MARK\)\)\) return;/);
+  assert.match(sw, /keys\.filter\(\(k\) => !shell\.has\(bare\(k\.url\)\)\)/);
+  assert.equal((sw.match(/\.then\(trim\)/g) ?? []).length, 2, 'both runtime puts are trimmed');
+  // (the page tells the worker when it is opened from the Home Screen or as an installed app)
+  assert.match(readFileSync('src/main.ts', 'utf8'), /if \(browserFlags\(\)\.standalone\) void navigator\.serviceWorker\.ready\.then\(\(reg\) => reg\.active\?\.postMessage\(\{ kind: 'installed' \}\)\)/);
+});
+
+test('Safari’s one tip says how long the keep is kept, how to keep it for good, and where its save code is', async () => {
+  const { STORAGE_WORDS } = await import('../src/storageRules');
+  const lines = STORAGE_WORDS.homeScreen.lines.join(' ');
+  assert.match(lines, /Your keep is kept on this phone for seven days between visits unless the game is on your Home Screen\./);
+  assert.match(lines, /Share → Add to Home Screen/);
+  assert.match(lines, /save code in Settings → Save and data/);
+});
