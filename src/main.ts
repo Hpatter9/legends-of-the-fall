@@ -167,7 +167,7 @@ import { FightHud } from './fightHud';
 import { HoldPress, UnitInfoCard } from './unitInfo';
 import { heroFace } from './heroFace';
 import { infoOf, previewUnit } from './unitInfoRules';
-import { deployOf, deployShown, inspectPaused, nearestMark, PAUSE_SHADE, pastDrag, pickAfterCast, pickOnTap, pickable } from './heroLiveRules';
+import { deployOf, deployShown, inspectPaused, nearestMark, PAUSE_SHADE, pastDrag, pickAfterCast, pickOnTap, pickable, runLabel, type Tally } from './heroLiveRules';
 import { HeroLivePanel } from './heroLive';
 import { riseOf, shotOfHero, shotOfUnit, type RiseShot } from './riseRules';
 import { clearRises, showRises } from './risePlates';
@@ -295,6 +295,8 @@ import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sw
 import { coachOn, COVERED_TIPS, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
 import { bossFigure, foeFace } from './foeFace';
 import { GOOD_CASTS, GOOD_REACT } from './sim/autoCast';
+import { openDecreeCard } from './decreeCard';
+import { DECREE_TUTORIAL, decreeOfRuler } from './decreeWords';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
@@ -485,6 +487,8 @@ class Game {
   /** A drag just ended on the card it began on: the click that follows is not a tap. */
   /** The fight's numbers for each hero, tallied as the ticks come in. */
   private stats: FightStats = [];
+  /** RUN-TALLY: the run's tally by kind as the fight began (the recap's, which the fight's end adds this fight to), for the stats panel. */
+  private runBefore: Record<string, Partial<Tally>> = {};
   /** The Nemesis War's tally of the fight going (`nemesisLog.ts`), and what the last settled fight meant for the War. */
   private nemTally: NemesisTally = startNemesisTally();
   private nemNote: NemNote | undefined;
@@ -1781,6 +1785,8 @@ class Game {
     // (DUEL-SHOW: not in a duel: its crowd does the shouting)
     if (!this.b.duel) foeGrumbles(this.b.units.filter((u) => u.side === 'foe' && !UNITS[u.def].summon).length, (i) => this.anchorOfFoe(i));
     this.stats = startStats(this.b.units);
+    // (RUN-TALLY: a copy, so the panel reads the run before this fight however the recap changes as it ends)
+    this.runBefore = JSON.parse(JSON.stringify(recapOf(this.run).heroes)) as Record<string, Partial<Tally>>;
     this.nemTally = startNemesisTally();
     this.ultsFired = [];
     // (the music: the battle's one track, the same for every wave of an army or a daily, `battleMusic.ts`)
@@ -2089,6 +2095,8 @@ class Game {
       if (b.t > 0) this.waveTips = [];
       else if (!held && !this.intro && !this.ultm.queue.current && !this.eid.long && !this.taunts.busy && $('bossCard').hidden) return this.showWaveTips();
     }
+    // (DECREE-EXPLAIN: the first time a Decree fills in a fight the player plays, its card, the fight held: once a save, never over a show)
+    if (b.phase === 'fight' && !this.auto && !this.decreeCardUp && decreeReady(b) && !tutorialSeen(this.meta, DECREE_TUTORIAL) && !held && !this.intro && !this.ultm.queue.current && !this.eid.long && !this.taunts.busy && $('bossCard').hidden) return this.showDecreeCard(true);
     // (EIDOLONS: the call's cinematic moves on in real time; it may outlast the fight its strike ended)
     // (FREEZE-FIX: no show outlives the fight. The owner's freeze was a wave's end waiting, 10 to 20 s or for good, on shows with
     // nothing left to strike: once the fight is over the call and the moment playing are cut to a second of aftermath at most, and
@@ -3232,6 +3240,9 @@ class Game {
       ultArt: (u) => heroArtUrl(u.def, awakenedOf(this.meta, u.def)),
       // (HERO-LIVE-STATS: the picked hero's tally, and its XP into its lasting level, with what this fight has earned it so far)
       statOf: (id) => this.stats?.find((s) => s.id === id),
+      // (RUN-TALLY: the whole run so far, by the hero's kind, and the runes it wears, read only mid-fight)
+      runOf: (u) => ({ before: this.runBefore[u.def], label: this.runTallyLabel() }),
+      wornOf: (u) => (this.run.runes && !heroOf(this.run, u.tag ?? -1)?.guest ? this.run.runes.worn[u.def] : undefined),
       xpOf: (u) => {
         if (this.run.local) return undefined;
         const p = progressOf(this.meta.xp[u.def] ?? 0);
@@ -3244,6 +3255,11 @@ class Game {
       back: '‹ Back',
       equipmentStep: (kind) => awakenedOf(this.meta, kind),
       // (the Rune sockets card, from the panel's Runes heading: a tap on a worn stone opens the panel now)
+      // (RUN-TALLY: a worn rune taken off from the panel, back to the bag, as RUNE-FLOAT's drag-off does)
+      onTakeOff: (id) => {
+        const h = this.chosen !== null ? heroOf(this.run, Number(this.chosen)) : undefined;
+        if (h) this.runeFloat.takeOff(h.kind, id);
+      },
       onSockets: () => {
         const h = this.chosen !== null ? heroOf(this.run, Number(this.chosen)) : undefined;
         if (h) this.runeFloat.openSockets(h.kind);
@@ -3513,6 +3529,32 @@ class Game {
     if (why === 'player') this.showPauseCard(asked);
   }
 
+  /** DECREE-EXPLAIN: the Decree's card is up. */
+  private decreeCardUp = false;
+  /** DECREE-EXPLAIN: the Decree's card (`decreeCard.ts`), the fight held while it is up: raised the first time a Decree fills (`first`:
+   *  then marked seen in the save's tutorials), or asked for with a hold on its crown in the spell fan. */
+  private showDecreeCard(first: boolean): void {
+    if (this.decreeCardUp) return;
+    const b = this.b;
+    const id = (b.spells.decree?.id ?? decreeOfRuler(settings().ruler)) as DecreeId;
+    if (!DECREES[id]) return;
+    this.decreeCardUp = true;
+    const hold = b.phase === 'fight' && !this.paused;
+    if (hold) this.pauseFight('tips', false);
+    if (first) {
+      markTutorialSeen(this.meta, DECREE_TUTORIAL);
+      saveMeta(this.meta);
+    }
+    openDecreeCard(id, {
+      first,
+      where: 'fan',
+      onClose: () => {
+        this.decreeCardUp = false;
+        if (hold && this.paused === 'tips') this.resumeFight();
+      },
+    });
+  }
+
   /** Let the fight run on from exactly where it stood. */
   private resumeFight(): void {
     if (!this.paused) return;
@@ -3567,7 +3609,7 @@ class Game {
       meta: () => this.meta,
       save: () => saveMeta(this.meta),
       screen: () => this.coachScreen(),
-      hold: (on) => (on ? this.pauseFight('tips', false) : this.paused === 'tips' && !this.waveTips.length && !document.getElementById('tutorialCard') && this.resumeFight()),
+      hold: (on) => (on ? this.pauseFight('tips', false) : this.paused === 'tips' && !this.waveTips.length && !document.getElementById('tutorialCard') && !document.getElementById('decreeCard') && this.resumeFight()),
       tiles: () => this.coachBox(this.b.phase === 'deploy' ? this.deployBox() : null),
       spot: () => this.coachSpot(),
       pair: () => this.coachPair(),
@@ -4738,7 +4780,13 @@ class Game {
     const placed = this.b.units.find((x) => x.side === 'hero' && x.tag === h.id && x.owner === undefined);
     const boost = this.boostFor(h);
     const u = placed ?? addUnit({ ...this.b, units: [...this.b.units] }, h.kind, -1, -1, boost, h.id);
-    this.inspect.inspect(u, deployOf(this.b, u, { power: powerOf(h.kind, boost), worn: h.guest ? undefined : this.run.runes?.worn[h.kind], sockets: !!placed && !h.guest && !!this.run.runes && !this.auto, xp: (x) => this.inspectXp(x) }));
+    this.inspect.inspect(u, deployOf(this.b, u, { power: powerOf(h.kind, boost), worn: h.guest ? undefined : this.run.runes?.worn[h.kind], sockets: !!placed && !h.guest && !!this.run.runes && !this.auto, xp: (x) => this.inspectXp(x), soFar: { before: recapOf(this.run).heroes[h.kind], label: 'This run so far' } }));
+  }
+
+  /** RUN-TALLY: the run tally's heading: the wave being fought, or the fight where the run counts fights (the Calamity's maps). */
+  private runTallyLabel(): string {
+    const run = this.run;
+    return runLabel(run.mode?.kind === 'calamity' || run.rift?.expedition ? null : run.stage, recapOf(run).fights);
   }
 
   private inspectXp(u: Unit): { into: number; need: number } | undefined {
@@ -5406,6 +5454,7 @@ class Game {
         if (done) this.refreshSpells();
         return done;
       },
+      explainDecree: () => this.showDecreeCard(false),
       castAll: (id) => {
         const done = castSpell(this.b, id, 0, 0);
         if (done) coach.event('spell');

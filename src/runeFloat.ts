@@ -737,6 +737,18 @@ export class RuneFloat {
     menuFoot(menu, { back: { word: 'close' } });
   }
 
+  /** RUN-TALLY: take hero `kind`'s worn rune `id` off into the bag from the stats panel, as a drag off the hero does (the bag takes it
+   *  however full, as it does there); only while runes can change. */
+  takeOff(kind: string, id: number): boolean {
+    const s = this.hooks.runes();
+    if (!s || !this.hooks.canEdit() || !s.worn[kind]?.some((r) => r.id === id)) return false;
+    const before = this.wornKey(s);
+    if (dropRune(s, id, { bag: true }) !== 'off') return false;
+    play('tap');
+    this.after(before);
+    return true;
+  }
+
   /** A hero's three sockets, each worn rune with a tap to take it off into the bag. */
   openSockets(kind: string): void {
     const s = this.hooks.runes();

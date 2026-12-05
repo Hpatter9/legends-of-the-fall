@@ -126,3 +126,12 @@
 .kmBuildVeil .omChoice .omLine { font-size: 12px; line-height: 1.2; }
 .kmBuildVeil .omChoice:disabled { opacity: 0.55; filter: grayscale(0.6); }
 .kmBuildVeil .omChoice:disabled .crPlotPic { filter: grayscale(1) brightness(0.7); }
+
+/* CASTLE-SHOP (docs/notes/castle-shop.md): the Shop beside the Codex and Trophies, Hester's medal; her coin while her stock is new or a
+   trader visits (the Heroes tab's mark), the Gloaming Dealer's in violet. On the locked gate's bar, the same as a chip. */
+.crUtilities .crShop { position: relative; }
+/* (the plate is one target: a tap anywhere on it, between the medal and the word too, is the button's) */
+.crUtilities .crShop > *, .ctShop > * { pointer-events: none; }
+.crUtilities .crShop .pbBadge { right: -5px; top: -6px; }
+.crShop.dealer .pbBadge, .ctChip .badge.shop.dealer { filter: hue-rotate(215deg) saturate(1.3); }
+.ctChip .badge.shop { width: 18px; height: 18px; border: 0; border-radius: 0; box-shadow: none; background: url(ui/buttons/badge-shop.webp) center / contain no-repeat; }

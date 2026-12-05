@@ -15,7 +15,7 @@ import { heroFace } from './heroFace';
 import { COMBAT_ART } from './combatArtAssets';
 import atlasUrl from './art/fx/status/atlas.png';
 import atlas from './art/fx/status/atlas.json';
-import { leftWords, liveOf, shortNum, type LiveEffect, type LiveOpts, type LiveView, type StatNumbers } from './heroLiveRules';
+import { leftWords, liveOf, shortNum, type LiveEffect, type LiveOpts, type LiveRune, type LiveView, type StatNumbers } from './heroLiveRules';
 import type { HeroStat } from './sim/fightStats';
 import { iconHtml, iconText } from './sweepIcons';
 import { RUNE_ICON, RUNE_FRAME } from './gearUiArt';
@@ -45,6 +45,10 @@ export function effectIcon(e: LiveEffect, px: number): string {
   return src ? `<img class="fhlIco" src="${src}" width="${px}" height="${px}" alt="" draggable="false">` : `<i class="fhlIco dot" style="width:${px}px;height:${px}px"></i>`;
 }
 
+/** A rune's stone: its kind's icon in its level's frame. */
+const stoneOf = (r: LiveRune): string =>
+  `<span class="fhlStone"><img src="${RUNE_ICON[r.kind as RuneKind] ?? ''}" alt="" draggable="false"><img src="${RUNE_FRAME[r.lv] ?? ''}" alt="" draggable="false"></span>`;
+
 export interface LivePanelOpts extends LiveOpts {
   /** The hero's row of the fight's tally (`fightStats.ts`). */
   statOf?: (id: number) => HeroStat | undefined;
@@ -56,6 +60,8 @@ export interface LivePanelOpts extends LiveOpts {
   back?: string;
   /** DEPLOY-INSPECT: the Runes heading's "Sockets" was tapped (the hero's Rune sockets card). */
   onSockets?: () => void;
+  /** RUN-TALLY: a worn rune's "Take off" was tapped (between waves only: it goes back to the bag). */
+  onTakeOff?: (id: number) => void;
 }
 
 export class HeroLivePanel {
@@ -74,14 +80,16 @@ export class HeroLivePanel {
     this.el.innerHTML =
       '<div class="fhlHead"><button type="button" class="fhlPic" aria-label="Back to the skills"></button><div class="fhlWho"><b></b><small></small></div>' +
       '<div class="fhlUlt"><i></i><span></span></div><button type="button" class="fhlBack" aria-label="Back to the skills"></button></div>' +
-      '<div class="fhlBars"></div><div class="fhlFight"></div><div class="fhlFx"></div><p class="fhlTip" hidden></p><dl class="fhlStats"></dl><div class="fhlNotes"></div>' +
-      '<div class="fhlMoves" hidden></div><div class="fhlRunes" hidden></div>';
+      '<div class="fhlBars"></div><div class="fhlTally"><h5></h5><div class="fhlFight"></div></div><div class="fhlFx"></div><p class="fhlTip" hidden></p>' +
+      '<dl class="fhlStats"></dl><div class="fhlNotes"></div><div class="fhlMoves" hidden></div><div class="fhlRunes" hidden></div>';
     // (a tap anywhere on the panel is the panel's: it never reaches the rows or the board)
     this.el.addEventListener('click', (e) => {
       e.stopPropagation();
       const t = e.target as HTMLElement;
       if (t.closest('.fhlBack, .fhlPic')) return this.opts.onClose();
       if (t.closest('.fhlSockets')) return this.opts.onSockets?.();
+      const off = t.closest<HTMLElement>('[data-off]');
+      if (off) return this.opts.onTakeOff?.(Number(off.dataset.off));
       const fx = t.closest<HTMLElement>('[data-fx]');
       if (fx) {
         this.tip = this.tip === fx.dataset.fx ? null : fx.dataset.fx!;
@@ -93,7 +101,7 @@ export class HeroLivePanel {
     document.addEventListener(
       'pointerdown',
       (e) => {
-        if (this.tip && !(e.target as HTMLElement | null)?.closest?.('.fhlEff')) {
+        if (this.tip && !(e.target as HTMLElement | null)?.closest?.('.fhlEff, .fhlWornStone, .fhlTip .fhlOff')) {
           this.tip = null;
           this.writeTip();
         }
@@ -187,10 +195,23 @@ export class HeroLivePanel {
       (v.xp ? barH('xp', 'XP', v.xp.share, v.xp.text) : '');
     this.put('.fhlBars', bars, bars);
     const f = v.fight;
-    const cell = (label: string, n: number) => `<span><b>${shortNum(n)}</b><small>${label}</small></span>`;
-    // (DEPLOY-INSPECT: between waves there is no fight to tally)
-    const fight = f ? cell('Dealt', f.dealt) + cell('Taken', f.taken) + cell('Healed', f.healed) + cell('Kills', f.kills) + cell('Casts', f.casts) : '';
+    // (RUN-TALLY: the run's number, and the wave's small beside it while one is fought; DEPLOY-INSPECT: a run with nothing counted yet has
+    // no tally between waves)
+    const cell = (label: string, n: number, w?: number) => `<span><b>${shortNum(n)}${w !== undefined ? `<em>+${shortNum(w)}</em>` : ''}</b><small>${label}</small></span>`;
+    const fight = f
+      ? cell('Dealt', f.dealt, f.wave?.dealt) + cell('Taken', f.taken, f.wave?.taken) + cell('Healed', f.healed, f.wave?.healed) + cell('Kills', f.kills, f.wave?.kills) + cell('Casts', f.casts, f.wave?.casts)
+      : '';
     this.put('.fhlFight', fight, fight);
+    // (the runes worn sit on the tally's heading line, seen as the panel opens and in the place the heading alone had, so the panel mid-fight
+    // still never scrolls: a tap on a stone says what it gives; between waves its line has Take off, mid-fight it says when it comes off)
+    const list = (v.deploy ? v.deploy.runes : v.runes) ?? [];
+    const note = v.deploy ? (v.deploy.sockets ? 'Tap one to take it off' : '') : 'Off between waves';
+    const worn = list.length
+      ? `<span class="fhlWorn">${list.map((r) => `<button type="button" class="fhlWornStone${this.tip === `rune:${r.id}` ? ' on' : ''}" data-fx="rune:${r.id}" aria-label="${esc(r.name)}">${stoneOf(r)}</button>`).join('')}${note ? `<small>${note}</small>` : ''}</span>`
+      : '';
+    const head = f || worn ? `<span${f?.wave ? ' title="The whole run so far; in green, this wave\u2019s share"' : ''}>${esc(f?.label ?? 'Runes')}</span>${worn}` : '';
+    this.put('.fhlTally h5', `${head}|${this.tip}`, head);
+    this.el.querySelector<HTMLElement>('.fhlTally')!.hidden = !head;
     this.el.querySelector<HTMLElement>('.fhlFight')!.hidden = !f;
     const power = v.deploy?.power !== undefined ? `<dt>Power</dt><dd class="power">${v.deploy.power.toLocaleString('en-GB')}</dd>` : '';
     const stats = power + v.stats
@@ -222,6 +243,7 @@ export class HeroLivePanel {
     const runes = this.el.querySelector<HTMLElement>('.fhlRunes')!;
     moves.hidden = runes.hidden = !d;
     if (!d) return;
+    const stone = stoneOf;
     const mv = d.moves
       .map(
         (m) =>
@@ -235,7 +257,7 @@ export class HeroLivePanel {
       ? d.runes
           .map(
             (r) =>
-              `<div class="fhlRune"><span class="fhlStone"><img src="${RUNE_ICON[r.kind as RuneKind] ?? ''}" alt="" draggable="false"><img src="${RUNE_FRAME[r.lv] ?? ''}" alt="" draggable="false"></span><b>${esc(r.name)}</b><small>${esc(r.text)}</small></div>`,
+              `<div class="fhlRune${d.sockets ? ' off' : ''}">${stone(r)}<b>${esc(r.name)}</b><small>${esc(r.text)}</small>${d.sockets ? `<button type="button" class="fhlOff" data-off="${r.id}" aria-label="${esc(`Take ${r.name} off, back to the bag`)}">Take off</button>` : ''}</div>`,
           )
           .join('')
       : '<span class="fhlNone">No runes worn: drag one from above the bench onto a hero</span>';
@@ -245,6 +267,19 @@ export class HeroLivePanel {
 
   private writeTip(): void {
     const p = this.el.querySelector<HTMLElement>('.fhlTip')!;
+    // (RUN-TALLY: a worn rune's stone says what it gives, and when it can come off)
+    const d = this.last?.deploy;
+    const r = this.tip?.startsWith('rune:') ? ((d ? d.runes : this.last?.runes) ?? []).find((x) => `rune:${x.id}` === this.tip) : undefined;
+    if (r) {
+      const html =
+        `${esc(r.name)}: ${esc(r.text)}.` +
+        (!d ? ' Take it off between waves.' : d.sockets ? ` <button type="button" class="fhlOff" data-off="${r.id}" aria-label="${esc(`Take ${r.name} off, back to the bag`)}">Take off</button>` : '');
+      if (p.innerHTML !== html) p.innerHTML = html;
+      p.hidden = false;
+      for (const b of this.el.querySelectorAll<HTMLElement>('.fhlWornStone')) b.classList.toggle('on', b.dataset.fx === this.tip);
+      return;
+    }
+    for (const b of this.el.querySelectorAll<HTMLElement>('.fhlWornStone.on')) b.classList.remove('on');
     const e = this.last?.effects.find((x) => x.key === this.tip);
     if (!e) {
       if (!p.hidden) p.hidden = true;

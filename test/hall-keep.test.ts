@@ -38,7 +38,8 @@ test('an old save sees the Hall of Heroes standing beside the keep, and a tap on
   assert.match(readFileSync('src/keepMapView.ts', 'utf8'), /hit\.kind === 'hall'\) return this\.hooks\.hall\(\)/);
   assert.match(readFileSync('src/castle.ts', 'utf8'), /hall: \(\) => \{ hideQuip\(\); this\.onHall\?\.\(\); \}/);
   const home = readFileSync('src/home.ts', 'utf8');
-  assert.match(home, /\(\) => this\.openHall\(\),\n\s+\);/, 'the Castle is given the Hall');
+  // (CASTLE-SHOP: the Shop's hook follows the Hall's as the Castle's last)
+  assert.match(home, /\(\) => this\.openHall\(\),\n(\s+\/\/[^\n]*\n)?\s+\(\) => this\.openShop\(\),\n\s+\);/, 'the Castle is given the Hall, then the Shop');
   assert.match(home, /openHall\(this\.meta, \(\) => saveMeta\(this\.meta\)/, 'its page, saving a claimed set');
 });
 

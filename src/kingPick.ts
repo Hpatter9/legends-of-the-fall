@@ -13,6 +13,7 @@ import { saveMeta, type Meta } from './sim/meta';
 import { SCHOOLS, STARTING_SCHOOLS } from './sim/schools';
 import { SPELLS } from './sim/spells';
 import backdropUrl from './art/release/starter-backdrop.webp';
+import { DECREES } from './sim/decrees';
 
 /** How each starting king's magic plays, in a line. */
 export const KING_LINES: Readonly<Record<string, string>> = {
@@ -75,7 +76,8 @@ export function pickKing(meta: Meta): Promise<string> {
   const cards = STARTING_SCHOOLS.map((id) => {
     const r = RULERS.find((x) => x.id === id)!;
     const s = SCHOOLS[id];
-    const card = menuChoice(list, { title: `${r.name}, ${r.role}`, lines: [KING_LINES[id] ?? s.name] });
+    // (DECREE-EXPLAIN: each king's Decree, the once-a-fight call, by name)
+    const card = menuChoice(list, { title: `${r.name}, ${r.role}`, lines: [KING_LINES[id] ?? s.name, `Decree: ${DECREES[s.decree].name}, once a fight`] });
     card.classList.add('kpKing');
     card.dataset.king = id;
     card.setAttribute('aria-pressed', 'false');

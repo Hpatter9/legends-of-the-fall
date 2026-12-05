@@ -13,6 +13,8 @@ export interface KindTotals {
   taken: number;
   healed: number;
   kills: number;
+  /** RUN-TALLY: skills and ultimates cast (counted since RUN-TALLY: a run begun before it counts its casts from the wave it was in). */
+  casts?: number;
   /** The highest grade the kind was fielded at (its look in the recap). */
   grade: number;
 }
@@ -85,6 +87,7 @@ export function noteFightStats(run: Run, stats: FightStats, ms: number, won: boo
     t.taken += s.taken;
     t.healed += s.healed;
     t.kills += s.kills;
+    if (s.casts) t.casts = (t.casts ?? 0) + s.casts;
     t.grade = Math.max(t.grade, grades[s.kind] ?? 1);
   }
 }

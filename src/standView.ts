@@ -80,6 +80,8 @@ import { EidolonCall } from './eidolonCall';
 import { addHorn, standHornGain } from './sim/warHorn';
 import { BOSS_EVERY } from './sim/stand';
 import { iconEl } from './sweepIcons';
+import { openDecreeCard } from './decreeCard';
+import type { DecreeId } from './sim/decrees';
 
 /** What the page lends the Last Stand: the canvas, the save, the way home. */
 export interface StandHost {
@@ -171,6 +173,8 @@ export class StandView {
   private nudge = 0;
   /** The run is paused (the pause button): nothing steps until it is resumed. */
   private paused = false;
+  /** DECREE-EXPLAIN: the Decree's card is up: nothing steps until it is closed. */
+  private decreeOpen = false;
   /** What the player has hold of: the hero selected (roster id), the spell armed, a finger's gesture. */
   private picked: number | null = null;
   private spell: SpellId | null = null;
@@ -281,7 +285,13 @@ export class StandView {
     const spells = el('div', 'stSpells');
     const mana = el('div', 'stMana');
     mana.innerHTML = '<i><span></span></i><b></b>';
-    bindDecree(mana, () => this.s?.b, () => this.refreshSpells());
+    // (DECREE-EXPLAIN: a hold on the mana box opens the Decree's card, the wave held while it is up)
+    bindDecree(mana, () => this.s?.b, () => this.refreshSpells(), () => {
+      const id = this.s?.b.spells.decree?.id as DecreeId | undefined;
+      if (!id || this.decreeOpen) return;
+      this.decreeOpen = true;
+      openDecreeCard(id, { where: 'box', onClose: () => (this.decreeOpen = false) });
+    });
     const cards = el('div', 'stCards');
     spells.append(mana, cards);
     const heroes = el('div', 'stHeroes');
@@ -1249,7 +1259,7 @@ export class StandView {
     const t0 = performance.now();
     // (a skill's sheet open on the hero rows holds the fight too: BATTLE-HUD)
     const live = s.phase === 'wave' || s.phase === 'break' || s.phase === 'retreat';
-    const fighting = live && !this.hold && !this.paused && !this.hud.holding && !this.info.isOpen && !this.eid.sheetOpen;
+    const fighting = live && !this.hold && !this.paused && !this.decreeOpen && !this.hud.holding && !this.info.isOpen && !this.eid.sheetOpen;
     // (EIDOLONS: the call's cinematic moves on in real time, the fight held under it but for the strike's one tick)
     // (FREEZE-FIX: a fault in a show's own frame drops that show, and the frame, and the fight, go on)
     try {

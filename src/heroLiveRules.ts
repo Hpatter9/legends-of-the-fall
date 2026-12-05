@@ -303,8 +303,11 @@ export interface LiveView {
   pool: LiveBar & { tag: 'MP' | 'SP'; label: string };
   shield?: LiveBar;
   ult: { name?: string; meter: number; ready: boolean; locked: boolean; text: string };
-  /** This fight's tally; none in a deploy (DEPLOY-INSPECT: there is no fight yet). */
-  fight?: { dealt: number; taken: number; healed: number; kills: number; casts: number };
+  /** The tally; none in a deploy (DEPLOY-INSPECT: there is no fight yet). RUN-TALLY: the whole run so far, with the wave being fought
+   *  beside it (`wave`) and its heading (`label`, "This run · wave 6"); a fight with no run to count is its own tally ("This fight"). */
+  fight?: Tally & { label: string; wave?: Tally };
+  /** RUN-TALLY: the runes the hero wears, shown mid-fight read only (they come off between waves). */
+  runes?: LiveRune[];
   stats: LiveStat[];
   effects: LiveEffect[];
   /** Anything else worth knowing, a line each: a life raising it, the run's lives, a duel, an Avenger's grudge, a shape's time. */
@@ -314,10 +317,48 @@ export interface LiveView {
   deploy?: { power?: number; moves: LiveMove[]; runes: LiveRune[]; sockets?: boolean };
 }
 
-/** What the page can add: the hero's XP into its level (from the save), and the XP this fight has earned it so far. */
+/** The numbers a tally counts. */
+export interface Tally {
+  dealt: number;
+  taken: number;
+  healed: number;
+  kills: number;
+  casts: number;
+}
+
+/** RUN-TALLY: what the run had counted for a hero before the wave being fought (by its kind, from the run's recap), and the heading. */
+export interface RunSoFar {
+  before?: Partial<Tally>;
+  label: string;
+}
+
+/** What the page can add: the hero's XP into its level (from the save), and the XP this fight has earned it so far; the run's tally before
+ *  this wave (RUN-TALLY), and the runes it wears. */
 export interface LiveOpts {
   xp?: (u: Unit) => { into: number; need: number; fight?: number } | undefined;
+  run?: (u: Unit) => RunSoFar | undefined;
+  wornOf?: (u: Unit) => readonly Rune[] | undefined;
 }
+
+/** RUN-TALLY: the tally the panel shows: the run's before this wave added to this wave's, with this wave's beside it; with no run, the
+ *  fight's alone. Reads only: the recap and the fight's rows are left as they are. */
+export function tallyOf(wave: Tally, run?: RunSoFar): Tally & { label: string; wave?: Tally } {
+  if (!run) return { ...wave, label: 'This fight' };
+  const b = run.before ?? {};
+  return {
+    dealt: wave.dealt + Math.round(b.dealt ?? 0),
+    taken: wave.taken + Math.round(b.taken ?? 0),
+    healed: wave.healed + Math.round(b.healed ?? 0),
+    kills: wave.kills + (b.kills ?? 0),
+    casts: wave.casts + (b.casts ?? 0),
+    label: run.label,
+    wave,
+  };
+}
+
+/** RUN-TALLY: the tally's heading: "This run · wave 6" (an army's, the daily's, the Trial's), "This run · fight 4" where the run counts
+ *  fights rather than waves (the Calamity's maps). */
+export const runLabel = (wave: number | null, fights: number): string => (wave !== null ? `This run · wave ${wave}` : `This run · fight ${fights + 1}`);
 
 /* ------------------------------------------------------------------ DEPLOY-INSPECT: a hero looked at between waves */
 
@@ -344,6 +385,8 @@ export interface LiveMove {
 
 /** A rune the hero wears: its name with its level ("Ember rune II") and what it gives. */
 export interface LiveRune {
+  /** The rune's id in the run (RUN-TALLY: the panel's Take off names it). */
+  id: number;
   kind: string;
   lv: number;
   name: string;
@@ -380,7 +423,7 @@ export function movesOf(b: Battle, u: Unit): LiveMove[] {
 }
 
 /** The runes a hero wears, as the panel names them. */
-export const runesOf = (worn: readonly Rune[] | undefined): LiveRune[] => (worn ?? []).map((r) => ({ kind: r.kind, lv: r.lv, name: runeName(r), text: runeText(r) }));
+export const runesOf = (worn: readonly Rune[] | undefined): LiveRune[] => (worn ?? []).map((r) => ({ id: r.id, kind: r.kind, lv: r.lv, name: runeName(r), text: runeText(r) }));
 
 /** What the page adds to the deploy view: the hero's power (as its card reads it) and the runes it wears. */
 export interface DeployOpts extends LiveOpts {
@@ -388,6 +431,8 @@ export interface DeployOpts extends LiveOpts {
   worn?: readonly Rune[];
   /** Whether its Rune sockets card can be opened from the panel (a hero on the field, while runes can change). */
   sockets?: boolean;
+  /** RUN-TALLY: the run's tally before the wave about to be fought. */
+  soFar?: RunSoFar;
 }
 
 /** DEPLOY-INSPECT: the panel for hero `u` on the deploy screen, the same panel as mid-fight read with no fight: no tally, no marks up or
@@ -395,9 +440,12 @@ export interface DeployOpts extends LiveOpts {
 export function deployOf(b: Battle, u: Unit, opts: DeployOpts = {}): LiveView {
   const v = liveOf(b, u, undefined, undefined, { xp: opts.xp });
   const locked = !ultimateOf(u);
+  // (RUN-TALLY: between waves, the run's tally so far, once it has counted something; no wave beside it, as none is being fought)
+  const had = opts.soFar?.before;
+  const ran = had && Object.values(had).some((n) => (n ?? 0) > 0);
   return {
     ...v,
-    fight: undefined,
+    fight: ran ? { ...tallyOf({ dealt: 0, taken: 0, healed: 0, kills: 0, casts: 0 }, opts.soFar), wave: undefined } : undefined,
     ult: { ...v.ult, meter: 0, ready: false, text: locked ? `Opens at level ${ULT_LEVEL}` : 'Fills in the fight' },
     // (what a fight says, the XP it has earned so far, is left out, and the run's lives, which the hearts at the top already count: the
     // rest, a bond or a shape, stands)
@@ -420,7 +468,7 @@ export function liveOf(b: Battle, u: Unit, stat?: HeroStat, base?: StatNumbers, 
   const notes: string[] = [];
   const back = reviveIn(b, u);
   if (!u.alive) notes.push(back !== null ? `Fallen: a life raises it in ${Math.max(1, Math.ceil(back / 1000))}s` : 'Fallen');
-  if (b.lives) notes.push(`Lives left to the run: ${b.lives.left}`);
+  // (the run's lives are the hearts at the top of the screen: RUN-TALLY gave this line's place to the tally's heading)
   if (u.lifeRises) notes.push(`Raised by a life ${u.lifeRises} ${u.lifeRises === 1 ? 'time' : 'times'} this fight`);
   if (b.duel && b.duel.hero === u.id) {
     const foe = b.units.find((x) => x.id === b.duel!.nem);
@@ -457,7 +505,8 @@ export function liveOf(b: Battle, u: Unit, stat?: HeroStat, base?: StatNumbers, 
       locked: v.locked,
       text: v.locked ? 'Opens at level 30' : v.ready ? 'Ready' : v.queued ? 'Coming' : `${Math.floor(v.meter * 100)}%`,
     },
-    fight: { dealt: Math.round(stat?.dealt ?? u.dealt ?? 0), taken: Math.round(stat?.taken ?? 0), healed: Math.round(stat?.healed ?? u.healed ?? 0), kills: stat?.kills ?? u.kills ?? 0, casts: stat?.casts ?? 0 },
+    fight: tallyOf({ dealt: Math.round(stat?.dealt ?? u.dealt ?? 0), taken: Math.round(stat?.taken ?? 0), healed: Math.round(stat?.healed ?? u.healed ?? 0), kills: stat?.kills ?? u.kills ?? 0, casts: stat?.casts ?? 0 }, opts.run?.(u)),
+    ...(opts.wornOf ? { runes: runesOf(opts.wornOf(u)) } : {}),
     stats: statLines(statNumbers(b, u), base),
     effects: shielded ? effectsOf(b, u).filter((e) => e.key !== 'shield') : effectsOf(b, u),
     notes,

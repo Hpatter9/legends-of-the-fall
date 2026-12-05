@@ -263,6 +263,8 @@ export class Home {
       (kind) => this.openSheet(kind),
       // (HERO-FIELD 2: the Hall of Heroes stands beside the keep; a tap opens its page)
       () => this.openHall(),
+      // (CASTLE-SHOP: the Castle page's Shop: Hester's Stall on its first tab)
+      () => this.openShop(),
     );
     const pages = $('hmPages');
     const bar = $('hmTabs');
@@ -828,6 +830,8 @@ export class Home {
     this.tavern.update(m);
     this.drawCastle();
     this.castle.update(m);
+    // (CASTLE-SHOP: the Castle page's Shop wears Hester's news as the Heroes tab does)
+    this.castle.setShopNews(shop);
     this.hall.update(m);
     this.library.update(m);
     this.hooks.onScene?.();
@@ -1104,7 +1108,8 @@ export class Home {
     bar.hidden = up;
     this.castle.setCodexWaiting(codexWaiting(m).length > 0);
     // (MENU-GLITCH: the chips are built again only when what they show has changed, so a refresh replaces none of their icons)
-    const key = `${got}|${m.achievements.length > seenCount() || unclaimed(m).length > 0}|${gotOf(m, 'bestiary') + gotOf(m, 'heroes')}|${codexWaiting(m).length > 0}|${up}|${up ? '' : progressLine(m, MODE_NEED.castle)}`;
+    const shop = hesterNews(m, todayKey());
+    const key = `${got}|${m.achievements.length > seenCount() || unclaimed(m).length > 0}|${gotOf(m, 'bestiary') + gotOf(m, 'heroes')}|${codexWaiting(m).length > 0}|${up}|${up ? '' : progressLine(m, MODE_NEED.castle)}|${shop.fresh}|${shop.visitor}`;
     if (bar.dataset.key === key) return;
     bar.dataset.key = key;
     bar.replaceChildren();
@@ -1120,7 +1125,12 @@ export class Home {
     cdx.addEventListener('click', () => this.openCodex());
     // (UX-FIXES: Achievements is the trophy in the top bar and Reset tips is in Settings: one door each)
     void ach;
-    row.append(cdx);
+    // (CASTLE-SHOP: before the gate opens the shop is still a tap away here, Hester's medal and her coin while she has news)
+    const stall = el('button', 'ctChip ctShop');
+    stall.append(medal('hester'), el('b', '', 'Shop'), el('small', '', 'Hester’s Stall'));
+    if (shop.fresh || shop.visitor) stall.append(el('i', `badge shop${shop.visitor ? ` ${shop.visitor}` : ''}`));
+    stall.addEventListener('click', () => this.openShop());
+    row.append(stall, cdx);
     bar.append(row, el('div', 'ctHelp', 'drag to look round · tap + to build · tap a building to upgrade it'));
     // (the buildings open at `MODE_NEED.castle` army stars: until then the courtyard is a locked gate, with the stars still to win)
     this.castle.root.hidden = !up;
@@ -1578,6 +1588,11 @@ export class Home {
   }
 
   /** The codex page; a Claim takes a milestone's crowns and stone, saves, and draws the page again. */
+  /** CASTLE-SHOP: Hester's Stall from the Castle page (its header's Shop, or the locked gate's chip), on its first tab. */
+  openShop(): void {
+    openStall(this.meta, () => this.refresh());
+  }
+
   openCodex(): void {
     const draw = (b: HTMLElement) =>
       drawCodex(b, this.meta, (id) => {

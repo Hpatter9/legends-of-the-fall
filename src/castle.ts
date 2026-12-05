@@ -234,6 +234,8 @@ export class CastleScene {
   private yardSub = el('p', 'crSub');
   private rank = el('progress', 'crRank');
   private codexButton: HTMLButtonElement | null = null;
+  /** CASTLE-SHOP: Hester's Stall, from the Castle page too (the tavern's way in stays). */
+  private shopButton: HTMLButtonElement | null = null;
   /** KEEP-MAP: the castle from above, in place of the old throne hall (the owner's call, 2026-12-02). */
   readonly map: KeepMapView;
 
@@ -260,6 +262,8 @@ export class CastleScene {
     private onHero?: (kind: string) => void,
     /** HERO-FIELD 2: the Hall of Heroes, standing beside the keep in every castle, was tapped: its page. */
     private onHall?: () => void,
+    /** CASTLE-SHOP: the header's Shop was tapped: Hester's Stall. */
+    private onShop?: () => void,
   ) {
     this.map = new KeepMapView({
       plot: (p) => { hideQuip(); this.onPlot?.(p); },
@@ -284,7 +288,10 @@ export class CastleScene {
     const codex = plateButton({ label: 'Codex', icon: 'stall-books', cls: 'crCodex', onClick: () => this.onCodex?.() });
     this.codexButton = codex;
     const trophies = plateButton({ label: 'Trophies', icon: 'tav-trophies', cls: 'crTrophies', onClick: () => this.meta && this.trophyModal.open(this.meta) });
-    utilities.append(codex, trophies);
+    // (CASTLE-SHOP, the owner's ask: the shop on the Castle page, Hester's medal, wearing her coin while her stock is new or a trader visits)
+    const shop = plateButton({ label: 'Shop', icon: 'hester', cls: 'crShop', onClick: () => this.onShop?.() });
+    this.shopButton = shop;
+    utilities.append(shop, codex, trophies);
     head.append(medal('tab-castle', 'crCrest'), words, utilities);
     this.nav.append(head);
     this.mapPanel.append(this.map.root);
@@ -300,6 +307,17 @@ export class CastleScene {
   /** A building, as a tap on it on the map would open it (the tools' way in). */
   pick(id: SiteId): void {
     this.onPick(id);
+  }
+
+  /** CASTLE-SHOP: Hester's news on the Shop (the Heroes tab's mark): her coin while the day's stock is unseen or a trader visits, the
+   *  trader's colour on it, and the words for a reader. */
+  setShopNews(news: { fresh: boolean; visitor: 'dealer' | 'caravan' | null }): void {
+    const b = this.shopButton;
+    if (!b) return;
+    setBadge(b, news.fresh || news.visitor ? { kind: 'shop' } : null);
+    b.classList.toggle('dealer', news.visitor === 'dealer');
+    b.classList.toggle('caravan', news.visitor === 'caravan');
+    b.setAttribute('aria-label', `Shop: Hester’s Stall${news.visitor ? `; ${news.visitor === 'dealer' ? 'the Gloaming Dealer' : 'Rustam Saffar’s caravan'} is there` : news.fresh ? '; new stock' : ''}`);
   }
 
   setCodexWaiting(waiting: boolean): void {
