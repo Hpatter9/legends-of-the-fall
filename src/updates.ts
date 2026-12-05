@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.724.0',
+    date: '2026-12-05',
+    title: 'Sharper foes and bosses',
+    notes: ['21 foes are repainted at twice the detail: orcs, skeletons, werewolves, satyrs, the Imp and eight army bosses.', 'The three golems and Vaelkhar too. Every foe stands at the same size on the field, only much sharper.'],
+  },
+  {
     version: '0.723.0',
     date: '2026-12-05',
     title: 'New art: calmer idles, truer backs, statues',
