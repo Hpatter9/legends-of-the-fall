@@ -75,7 +75,7 @@ test('a reveal is due for each hero shown as a statue last time that has joined 
   assert.deepEqual(revealsDue(shownNow, new Set([a, c])), []);
   // (the page writes what it shows as a reveal begins, so leaving half way never plays it twice)
   const field = readFileSync('src/heroField.ts', 'utf8');
-  assert.match(field, /Object\.assign\(this\.reveal, \{ statue: \{ \.\.\.st\.spot \}, dist: hero\.spot\.x - st\.spot\.x \}\);\n\s*writeStatues\(\[\.\.\.this\.due, \.\.\.this\.lockedKinds\]\);/);
+  assert.match(field, /Object\.assign\(rv, \{ statue: \{ \.\.\.st\.spot \}, dist:[^\n]*\);\n\s*writeStatues\(\[\.\.\.this\.due, \.\.\.this\.lockedKinds\]\);/);
   assert.match(field, /if \(!shown\) writeStatues\(this\.lockedKinds\);/);
   assert.match(readFileSync('src/heroStatueRules.ts', 'utf8'), /STATUES_KEY = 'legends\.heroStatues'/);
 });

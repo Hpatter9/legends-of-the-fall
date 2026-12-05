@@ -1,113 +1,99 @@
-# The Hero Field in one row, and the locked heroes as statues (HERO-ROW)
+# The locked heroes as stone statues (HERO-ROW)
 
-The owner: "I want the unlocked heroes in one row as long as possible."
+The owner chose stone statues for the heroes still locked on the Hero Field, in place of HERO-FIELD 2's shaded blobs.
 
-HERO-FIELD 2 stood the owned heroes in two or three rows (`ROWS_MIN`, `ROWS_MAX`), the strongest in the front row's middle, figures 62 px
-at most. Now (`clumpField` in `src/heroFieldRules.ts`):
+## What happened to the one long row
 
-- **One row** along the front of the plain, however many are owned, in the field's order (`fieldOrder`, strongest first): **the strongest
-  at the left end** and the rest to the right, so the row reads left to right and the page opens on the strongest (the camera's home is
-  the first hero, clamped to the field's left edge). A row shorter than the screen stands in its middle. Each hero keeps its small seeded
-  nudge out of line.
-- **The field is as long as the row needs:** a slot a hero, plus a tenth of a screen at each end. All 70 owned make a field of about 6,400
-  px (16 screens); the painting repeats along it as before (`paintingTiles`).
-- **Size:** each figure is as tall as the height allows, from 62 (`FIG_MIN`, the old largest) to 112 px
-  (`FIG_MAX`); at all three phones that is 112, nearly twice the old 62. A slot is 0.8 of a figure (90 px), so about four heroes stand on a
-  393 screen. Their names and levels are a size larger too (12.5 and 10.5 px, from 10 and 8.5; the plate 26 px tall and up to 96 wide).
-- **The pinch:** kept, as it still shows a hero up close, but its top is now 2 (from 2.4): with the larger figures, 2.4 made a hero 270 px
-  tall and cut its neighbours off; at 2 a hero is about 220 px, still whole with its name. The pan is unchanged.
-- **The locked heroes** are stone statues past the row's end (part 2, below). In part 1 the shaded crowd stayed as it was, wholly behind
-  the row; part 2 took it away.
-- **Taps:** a hero's tap still opens its page; inside two heroes' reach at once, the one standing lower is taken (there are no rows to
-  rank by).
+HERO-ROW began as the owner's "I want the unlocked heroes in one row as long as possible": one row along the field, strongest at its left
+end, the figures at 112 px. The owner then ruled it out: "I don't want the heroes to stand in one long row if they're all owned. Go back
+to how it was." So the owned heroes stand exactly as HERO-FIELD 2 has them on main: two or three rows, the strongest in the front row's
+middle, the same field width, camera, zoom (to 2.4), figure sizes, names and plates. Laid side by side with main's rules for every
+roster from 0 to 70 owned at four screen sizes and three seeds (852 layouts), the owned heroes' places, the field's width and its height
+are identical. Only the crowd behind them changed.
 
-## Part 2: the locked heroes as stone statues
+## The statues
 
-The owner's pick for the locked heroes (in place of the shaded crowd): stone statues. Rules in `src/heroStatueRules.ts` (pure), the
-layout in `clumpField` (`statues`), the drawing, card and reveal in `src/heroField.ts`.
+Rules in `src/heroStatueRules.ts` (pure), the crowd's layout in `clumpField` (`statues`), the drawing, card and reveal in
+`src/heroField.ts`.
 
-- **Where:** one statue a locked hero, past the end of the owned row in the same line, a slot each, standing square (no nudge). The field
-  is as long as the whole line: the row and the statues, every hero in the game (so its length no longer changes as heroes join; about
-  6,400 px at the three phones).
+- **Where:** in the distant crowd behind the rows, where the blobs stood: wholly behind the back row's heads, across the field's whole
+  width, rows climbing the plain, each row behind smaller and hazier (`StatueSpot.far`). As many to a row as stand shoulder to shoulder
+  without hiding one another (`STATUE_GAP`); the next row a little over, so each peeks between the two in front.
 - **The order** (`statueOrder`), nearest to joining first: the heroes begun by shards, the most shards first (all need the same count at a
-  time, `needOf`), equals in the game's own order; then those not begun; then the secret heroes, in the game's order.
+  time, `needOf`), equals in the game's own order; then those not begun; then the secret heroes. They fill the nearest row first, each row
+  from its middle outwards, the middle being where the strongest owned stand: so the heroes nearest to joining stand nearest, in the
+  middle.
 - **The look:** the hero's first idle frame (its base look), cropped to the figure and turned to weathered grey stone (`toStone`: its
-  own light and shade kept as the stone's, the colour taken away, a fixed grain), a little smaller than a hero (`STATUE_SCALE` 0.78) on a
-  plinth (`PLINTH_H` 0.27 of it tall, 0.92 wide), so the statue on its plinth stands about a hero's height. The plinth is a block of the same
-  stone with a lit cap. All three are stand-ins drawn in code; [hero-row-art-prompts.md](hero-row-art-prompts.md) asks for a painted plinth,
-  a stone texture and the veiled statue (rows in `docs/art-needed.md`, `art/hero-row`).
-- **The plinth's words:** "Shards 23/50" and a thin gold bar of the shards held, carved on its face; the hero's name under it, as the owned
-  heroes' names (in stone's grey). **I showed the name** (your lean): it reads better, and the statue is the hero's own outline in any case,
-  so "???" would hide nothing for a hero joined by shards. A statue about to crack says "Joined!".
+  own light and shade kept as the stone's, the colour taken away, a fixed grain), on a plinth of the same stone with a lit cap
+  (`PLINTH_H` 0.27 of the statue tall, `PLINTH_W` 0.92 wide); a near statue on its plinth is `CROWD_NEAR` (0.72) of a hero, as the
+  nearest blobs were. All three are stand-ins drawn in code; [hero-row-art-prompts.md](hero-row-art-prompts.md) asks for a painted
+  plinth, a stone texture and the veiled statue (rows in `docs/art-needed.md`, `art/hero-row`).
+- **Progress on the plinth:** "Shards 23/50" carved on its face over a thin gold bar of the shards held. In the crowd at the field's
+  whole height a plinth is too small for its words to read, so it carries its bar alone; its words appear as it is pinched nearer (a plinth
+  52 px wide on the screen or more), and its card has them all. A statue about to crack says "Joined!". There is no name plate under a
+  statue: the crowd is too close for one; the name is on its card.
 - **The secret heroes keep their secret.** The ten met at the end of a tale and the four mythics are the owner's SECRET-HEROES: every
-  screen shows them only as one dark figure, "???" and a vague hint, never their name, outline, class or progress. So their statues are not
-  their own: each is the same veiled stone figure (a hooded, draped shape with a carved "?", `veiledStone`), named "???", its plinth "A
-  tavern tale" (a tale's hero) or "An old legend" (a mythic), with no bar. Their milestones are their tales, which the rule keeps unnamed,
-  so "Clear the Orc Warband"-style words are not possible for them; no hero joins by any other milestone now.
-- **A tap on a statue** (or its plinth, a finger's size round it, `tapStatue`) opens a small standard ornate card (`hfStatue`): the hero's
-  name, its class, how it joins ("Its shards come from summoning stones at the Recruit tab...") and its shards as words and a bar, with
-  **To the Recruit tab**, the button the shaded crowd's card already had for that path; a secret's card: the veiled figure, "???", its
-  hint, "A secret, for now: it is met at the end of a tale", and Close only.
+  screen shows them only as one dark figure, "???" and a vague hint, never their name, outline, class or progress. So their statues are
+  not their own: each is the same veiled stone figure (a hooded, draped shape with a carved "?", `veiledStone`), named "???" on its
+  card, its plinth "A tavern tale" (a tale's hero) or "An old legend" (a mythic), with no bar. Their milestones are their tales, which the
+  rule keeps unnamed. They stand farthest back.
+- **A tap on a statue** (or its plinth, a finger's size round it; of two, the one in front, `tapStatue`) opens a small standard ornate card
+  (`hfStatue`): the hero's name, its class, how it joins and its shards as words and a bar, with **To the Recruit tab**, the button the
+  blobs' card already had for that path. A secret's card: the veiled figure, "???", its hint, "A secret, for now: it is met at the end of
+  a tale", and Close only.
 - **The reveal, once:** the field keeps the statues it last showed in the browser's storage (`legends.heroStatues`, as the war table's
   ranks are kept). When it next opens with a hero joined that stood there as a statue (`revealsDue`), that hero's statue is laid at the
-  front of the statues and the reveal plays (`revealAt`): the camera glides to it (0.7 s); it shudders and cracks, light leaking through the
-  seams, and bursts (1.3 s): a flash, stone fragments flying out and falling (a fixed scatter a hero, `fragmentsOf`), dust rolling out, the
-  hero standing on the plinth in colour; it steps down off the plinth (0.5 s) and walks into its gap in the row, its walk cycle playing and
-  the camera following (150 world px a second, at most 3.2 s); then the statues close up behind it (0.6 s). Several due play one after
-  another. What is shown is written as each reveal begins, so leaving half way never plays it twice; a finger on the field skips to the
-  end. On a first look (nothing stored) it notes what it shows and plays nothing. **Reduced motion:** the statue fades out and the hero
-  fades in at its place (0.9 s), the camera at it.
-- **Performance:** only the statues on the screen are drawn (`boxOnScreen` of `statueBox`), each stone made once (a few a frame, a bitmap
-  once ready) and each plinth's face once a size. `perf.mjs --owned N` (393 at two device pixels, the processor slowed four times):
+  front of the crowd, in the nearest row's middle, and the reveal plays (`revealAt`):
+  1. the camera glides to the statue and leans in on it (0.7 s, to a zoom of 1.9);
+  2. it shudders and cracks, light leaking through the seams, and bursts (1.3 s): a flash, stone fragments flying out and falling (a
+     fixed scatter a hero, `fragmentsOf`), dust rolling out, the hero standing on the plinth in colour;
+  3. it steps down off the plinth (0.5 s);
+  4. it walks down the plain into its place in the rows, its walk cycle playing, growing from the statue's size to its own as it comes
+     nearer, the camera following and easing back out (150 world px a second, at most 3.2 s);
+  5. the crowd closes up behind it (0.6 s).
 
-  | Owned | Heroes drawn (most) | Statues drawn (most, in that walk) | Frame mean / p95 at rest | Frame mean / p95 panning | Draw mean | Field canvases |
-  | --- | --- | --- | --- | --- | --- | --- |
-  | 6 (before: crowd) | 6 | – | 16.7 / 16.8 ms | 17.3 / 16.7 ms | 1.1 ms | 7.7 MB |
-  | 6 | 6 | 2 | 16.7 / 16.7 ms | 17.7 / 16.8 ms | 0.7 ms | 24.4 MB |
-  | 32 | 6 | 0 | 16.7 / 16.8 ms | 18.3 / 16.8 ms | 0.8 ms | 24.3 MB |
-  | 70 | 6 | 0 | 16.7 / 16.7 ms | 17.5 / 16.8 ms | 0.6 ms | 24.3 MB |
+  Several due play one after another. What is shown is written as each reveal begins, so leaving half way never plays it twice; a
+  finger on the field skips to the end. On a first look (nothing stored) the field notes what it shows and plays nothing. **Reduced
+  motion:** the statue fades out and the hero fades in at its place (0.9 s), the camera on it.
 
-  (The perf tool pans back and forth near the opening, so few statues are in its walk; a screen holds at most five.) The canvases are the
-  long field's plain, the same size at any roster now the line is every hero.
+## Performance
 
-## Performance (part 1)
+Only the statues on the screen are drawn (`boxOnScreen` of `statueBox`), each stone made once (a few a frame, a bitmap once ready) and each
+plinth's face once a size; the field's width follows main's rule (as wide as the rows need). `node tools/hero-field/perf.mjs --owned N`
+(now with `--owned`, and `statuesMost`, the most statues one frame drew), 393x852 at two device pixels, the processor slowed four times,
+6 s at rest and 6 s panning:
 
-Only the heroes on the screen are drawn (`onScreen`, each from its own strip, `stripOf`), and that holds with the longer row: at most 5 a
-frame at rest and 6 while panning, against 25 or 26 with the rows. `node tools/hero-field/perf.mjs --owned N` (new: it owns N heroes, 999
-all, and reports `drawnMost`, the most heroes one frame drew), 393x852 at two device pixels, the processor slowed four times, 6 s each:
-
-| | Owned | Field | Heroes drawn (most) | Frame mean / p95 at rest | Frame mean / p95 panning | Long tasks panning | Draw mean | Field canvases |
+| Owned | Build | Field | Heroes / statues drawn (most) | Frame mean / p95 at rest | Panning | Long tasks panning | Draw mean | Field canvases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Before (rows) | 32 | 756 px | 26 | 16.7 / 16.7 ms | 18.7 / 33.3 ms | 3 | 1.7 ms | 11.1 MB |
-| After (one row) | 32 | 2,959 px | 6 | 16.8 / 16.8 ms | 18.2 / 33.3 ms | 1 | 0.8 ms | 24.4 MB |
-| Before (rows) | 70 | 1,522 px | 26 | 16.8 / 16.8 ms | 21.8 / 33.4 ms | 7 | 2.6 ms | 17.5 MB |
-| After (one row) | 70 | 6,379 px | 6 | 16.7 / 16.8 ms | 17.9 / 16.8 ms | 1 | 0.7 ms | 24.3 MB |
+| 6 | main (blobs) | 393 px | 6 / – | 16.7 / 16.8 ms | 17.4 / 16.8 ms | 1 | 1.2 ms | 7.7 MB |
+| 6 | statues | 393 px | 6 / 64 | 16.7 / 16.8 ms | 18.0 / 16.8 ms | 1 | 1.7 ms | 9.6 MB |
+| 32 | main (blobs) | 756 px | 26 / – | 16.8 / 16.7 ms | 17.7 / 16.8 ms | 3 | 1.6 ms | 11.1 MB |
+| 32 | statues | 756 px | 26 / 25 | 16.7 / 16.7 ms | 18.6 / 16.8 ms | 3 | 2.3 ms | 12.1 MB |
+| 70 | main | 1,522 px | 26 / – | 16.8 / 16.7 ms | 19.6 / 33.4 ms | 7 | 2.3 ms | 17.5 MB |
+| 70 | statues | 1,522 px | 26 / 0 | 16.7 / 16.8 ms | 19.1 / 33.3 ms | 4 | 2.1 ms | 17.5 MB |
 
-The drawing costs half what it did. The field's canvases hold more (24 MB, from 11 to 17): the plain's picture is as long as the field,
-held to its pixel cap (`PLAIN_PX`), so it no longer grows past the 32-owned size.
+A crowd of 64 statues on one screen costs about half a millisecond a frame more to draw than 64 blobs, and its stones and plinths about
+2 MB; the frames hold.
 
 ## Checks
 
-- `test/hero-statues.test.ts` (new, part 2): the statues' order (most shards first, then not begun, the secrets last); the plinth and the
-  card's words ("Shards 3/14", the class, how it joins; "Joined!"); a secret's "???", a few words of its hint, no class and no count; the
-  reveals due and played once (none on a first look, written as a reveal begins); the reveal's beats and its fade; the fixed fragments.
-- `test/hero-field.test.ts`: the statues past the row's end in its line, a slot apart, about a hero's height on their plinths, over no
-  hero; a tap on a statue or its plinth; one row in order, the strongest at the left end and on the opening view, figures between 62 and 112 and
-  larger than before, a short line in the middle, the row longer (not taller) with more owned, names clear of every hero and name, every
-  hero tappable, the wider plates. `npm test -- hero-statues hero-field heroes-still calm-idles ui-standard secret hero-sheet`: 54 pass.
-  `npm run typecheck`, `npm run web`.
-- `node tools/hero-field/shots.mjs`: 56/56 at 393, 360 and 412 (its checks now ask for one row, the statues past its end, a statue's card,
-  60 owned for many screens, and the zoom to 2).
-- `node tools/hero-row/statues.mjs` (new, part 2; `CLIP=1` films the reveal at 393): at the three phones, the statues past the row's end
-  in their order, the secrets last as "???", the plinths' shards, a statue's card (name, class, shards, To the Recruit tab) and a secret's
-  ("???", Close only); a reveal that plays as the field opens, cracks, steps down, walks in and is done, the hero in the row with the camera on
-  it and its statue gone, written as shown as it begins and not played again when the field is opened again; with motion reduced, a fade; no
-  page error. All pass.
-- `node tools/hero-row/shots.mjs` (new; `ROOT=<main's build> TAG=before` for the before, `CLIP=1` for the clip): 6 owned and all 70, at
-  the three phones: one row, the strongest at its left end and on the opening view, the statues past its end, figures no smaller than 62, a
-  tap on a hero opens its page, no page error.
-- Shots in `docs/samples/hero-row/`, each at 393, 360 and 412: `small-before` / `small-after` (6 owned), `all-before` / `all-after` (all
-  70, the opening view) and `all-far-before` / `all-far-after` (panned to the far end; the "after" shots with part 2's statues); part 2's
-  `row-end` (the row's end and the first statues), `card` (a statue's card), `secret` (a secret's card), `crack` (a statue cracking, mid
-  way), `step` (the hero stepping down) and `joined` (the hero in its place). On `claude/hero-row-clips`: the pan clips at 393
-  (`pan-before-393.mp4`, `pan-after-393.mp4`, 9 s each) and the reveal at 393 (`reveal-393.mp4`, 8 s).
+- `test/hero-statues.test.ts` (new): the statues' order (most shards first, then not begun, the secrets last); the plinth and the card's
+  words ("Shards 3/14", the class, how it joins; "Joined!"); a secret's "???", a few words of its hint, no class and no count; the reveals
+  due and played once (none on a first look, written as a reveal begins); the reveal's beats and its fade; the fixed fragments.
+- `test/hero-field.test.ts` (main's, the blobs' tests turned to the statues): one statue for each locked hero, every statue's plinth above
+  the back row's heads and over no hero, each smaller than a hero with its head on the field, the crowd across the width, the far rows
+  higher and smaller, none of a row hiding another; the nearest to joining in the nearest row's middle; a tap on a statue or its plinth,
+  the one in front of two; the statue's card. `npm test -- hero-statues hero-field heroes-still calm-idles ui-standard secret hero-sheet`
+  pass. `npm run typecheck`, `npm run web`.
+- `node tools/hero-field/shots.mjs`: 56/56 at 393, 360 and 412 (its crowd checks now ask for statues, and a tap on one opens its card).
+- `node tools/hero-row/shots.mjs` (`ROOT=<main's build> TAG=before` for the before): a few owned (6), most (52) and all, at the three
+  phones: two or three rows, a statue for each locked hero, every statue behind, a tap on a hero opens its page, no page error.
+- `node tools/hero-row/statues.mjs` (`CLIP=1` films the reveal at 393): at the three phones, the statues behind the rows in their order,
+  nearest to joining in the nearest row, the secrets last as "???", the plinths' shards, a statue's card (name, class, shards, To the
+  Recruit tab) and a secret's ("???", Close only); a reveal that plays as the field opens, cracks, steps down, walks in and is done, the hero
+  in the rows with the camera on it and its statue gone, written as shown as it begins and not played again when the field is opened
+  again; with motion reduced, a fade; no page error.
+- Shots in `docs/samples/hero-row/`, each at 393, 360 and 412: `few-before` / `few-after`, `most-before` / `most-after`, `all-before` /
+  `all-after` (the opening view); `crowd` (pinched in on the nearest statues, their words showing), `card` (a statue's card), `secret` (a
+  secret's card), `crack` (a statue cracking, the camera leaning in), `step` (the hero stepping down) and `joined` (the hero in its place).
+  The reveal at 393 (`reveal-393.mp4`, 8 s) is on `claude/hero-row-clips`.

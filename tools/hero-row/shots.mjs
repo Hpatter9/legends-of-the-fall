@@ -1,11 +1,9 @@
-// HERO-ROW (docs/notes/hero-row.md): the Hero Field with a small roster (6 owned) and a big one (every hero owned), at 393x852, 360x780 and
-// 412x915: the opening view, and the big roster panned to the row's far end; then a short clip at 393 of a finger panning the big row
-// (CLIP=1). Checks: one row, the strongest at its left end and on the opening view, the locked heroes' statues past its end (part 2),
-// a tap on a hero opens its page, and no page error. Run after `npm run web` (ROOT=<main's build> TAG=before takes
-// the before shots; its checks are skipped).
+// HERO-ROW (docs/notes/hero-row.md): the Hero Field with a few heroes owned (6), most (52) and all (every hero), at 393x852, 360x780 and
+// 412x915: the opening view. Checks: the owned in two or three rows (HERO-FIELD 2, as main has them), one statue for each locked hero, every
+// statue behind every hero, the field opening on the strongest, a tap on a hero opening its page, and no page error. Run after
+// `npm run web` (ROOT=<main's build> TAG=before takes the before shots; its checks are skipped).
 //   node tools/hero-row/shots.mjs [DIR]
-import { mkdirSync, renameSync, rmSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
 import { serve, openGame, toField, closeAll, playwright, chromiumPath, midSave, heroKinds } from '../hero-field/lib.mjs';
 const dir = process.argv[2] || 'docs/samples/hero-row';
 const TAG = process.env.TAG ?? 'after';
@@ -17,37 +15,31 @@ const browser = await playwright.chromium.launch({ executablePath: chromiumPath(
 const all = heroKinds();
 let bad = 0;
 const check = (name, ok, detail = '') => { if (!CHECK) return; console.log(ok ? 'ok  ' : 'FAIL', name, ok ? '' : detail); if (!ok) bad++; };
-/** A save owning `n` heroes (the mid-game save's first, then the game's order), each a level apart. */
+/** A save owning `n` heroes (the mid-game save's first, then the game's order), each a level apart, a few begun by shards. */
 const saveOf = (n) => {
   const s = midSave();
   s.unlocked = [...s.unlocked, ...all.filter((k) => !s.unlocked.includes(k))].slice(0, n);
   s.party = s.unlocked.slice(0, 5);
   s.xp = Object.fromEntries(s.unlocked.map((k, i) => [k, 30 * (n + 4 - i) * (n + 5 - i)]));
+  s.unlock = Object.fromEntries(all.filter((k) => !s.unlocked.includes(k)).slice(0, 4).map((k, i) => [k, 8 - 2 * i]));
   return s;
 };
 const layOf = () => {
   const f = window.__game.home.tavern;
-  const ys = f.heroes.map((h) => h.spot.y);
-  const end = Math.max(...f.heroes.map((h) => h.spot.x));
-  const behind = f.statues.every((st) => st.spot.x > end);
-  const cam = f.camNow();
-  const first = f.heroes[0];
-  const sx = (first.spot.x - cam.x) * cam.s + f.vw / 2;
-  return { owned: f.heroes.length, one: Math.max(...ys) - Math.min(...ys) <= 4, fig: first.spot.fig, w: f.w, vw: f.vw, behind, firstOnView: sx > 0 && sx < f.vw, leftmost: f.heroes.every((h) => h.spot.x >= first.spot.x) };
+  const top = Math.min(...f.heroes.map((h) => h.spot.y - h.spot.fig));
+  const behind = (f.statues ?? []).every((st) => st.spot.y < top);
+  return { owned: f.heroes.length, statues: (f.statues ?? []).length, locked: f.locked, rows: new Set(f.heroes.map((h) => h.spot.row)).size, behind, w: f.w, vw: f.vw };
 };
 try {
-  for (const n of [6, all.length]) {
-    const tag = n === 6 ? 'small' : 'all';
+  for (const [tag, n] of [['few', 6], ['most', 52], ['all', all.length]]) {
     for (const [width, height] of [[393, 852], [360, 780], [412, 915]]) {
       const { context, page, errors } = await openGame(browser, port, { width, height, scale: 2, save: saveOf(n) });
       await toField(page);
-      await page.waitForTimeout(800);
+      await page.waitForTimeout(900);
       await page.screenshot({ path: `${dir}/${tag}-${TAG}-${width}.jpg`, type: 'jpeg', quality: 82 });
       if (CHECK) {
         const lay = await page.evaluate(layOf);
-        check(`${tag} ${width}: one row of ${n}, the strongest at its left end and on the opening view, the statues past its end`, lay.owned === n && lay.one && lay.leftmost && lay.firstOnView && lay.behind, JSON.stringify(lay));
-        check(`${tag} ${width}: figures no smaller than before (62)`, lay.fig >= 62, String(lay.fig));
-        // (a tap on the strongest hero opens its page)
+        check(`${tag} ${width}: ${n} owned in two or three rows (one row for one), a statue for each locked hero, every statue behind`, lay.owned === Math.min(n, all.length) && (lay.rows >= 2 || n < 2) && lay.rows <= 3 && lay.statues === all.length - lay.owned && lay.behind, JSON.stringify(lay));
         const at = await page.evaluate(() => { const f = window.__game.home.tavern; const h = f.heroes[0]; const p = f.heroOnScreen(h.kind); const b = f.canvas.getBoundingClientRect(); return [b.x + p[0], b.y + p[1] - h.spot.fig * 0.45]; });
         await page.mouse.click(at[0], at[1]);
         await page.waitForTimeout(500);
@@ -55,45 +47,9 @@ try {
         await page.evaluate(() => window.__game.home.closeSheet?.());
         await closeAll(page);
       }
-      if (n > 6) {
-        await page.evaluate(() => window.__game.home.tavern.view('right'));
-        await page.waitForTimeout(700);
-        await page.screenshot({ path: `${dir}/all-far-${TAG}-${width}.jpg`, type: 'jpeg', quality: 82 });
-      }
       check(`${tag} ${width}: no page errors`, !errors.length, errors.join('; '));
       await context.close();
     }
-  }
-  // (a short clip at 393: a finger panning the big row three screens along, and back)
-  if (process.env.CLIP) {
-    const vdir = `${dir}/.video`;
-    mkdirSync(vdir, { recursive: true });
-    const { context, page } = await openGame(browser, port, { width: 393, height: 852, video: vdir, save: saveOf(all.length) });
-    await toField(page);
-    const cdp = await context.newCDPSession(page);
-    const box = await page.locator('.hfCanvas').boundingBox();
-    const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x: box.x + x, y: box.y + y, id })) });
-    const pan = async (a, b, ms) => {
-      await touch('touchStart', [a]);
-      const k = Math.round(ms / 16);
-      for (let i = 1; i <= k; i++) {
-        await touch('touchMove', [[a[0] + ((b[0] - a[0]) * i) / k, a[1]]]);
-        await page.waitForTimeout(16);
-      }
-      await touch('touchEnd', []);
-    };
-    const y = box.height * 0.8;
-    await page.waitForTimeout(1500);
-    for (let i = 0; i < 3; i++) await pan([box.width * 0.85, y], [box.width * 0.15, y], 900);
-    await page.waitForTimeout(600);
-    for (let i = 0; i < 3; i++) await pan([box.width * 0.15, y], [box.width * 0.85, y], 700);
-    await page.waitForTimeout(800);
-    const video = page.video();
-    await context.close();
-    const raw = `${vdir}/raw.webm`;
-    renameSync(await video.path(), raw);
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-sseof', '-9', '-i', raw, '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '26', `${dir}/pan-${TAG}-393.mp4`]);
-    rmSync(vdir, { recursive: true, force: true });
   }
 } finally {
   await browser.close();

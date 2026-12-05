@@ -3,17 +3,18 @@
 // pose ... ethereal background animated ... clicking them would bring up the card."
 //
 // One canvas, a screen or more wide (`heroFieldRules.ts`): the owner's painted spirit plain with drifting motes, breathing light
-// shafts, glowing runes and mist; every hero in the game on it. HERO-ROW (docs/notes/hero-row.md): the owned stand in one row along its
-// front, the strongest at its left end, each playing its battle sheet's idle with its name and level under its feet (no plate behind the
-// words); HERO-ROW part 2: each hero still locked is a stone statue on a plinth, standing on past the row's end in the same line, nearest
-// to joining first, its plinth saying how far on it is; and the field is as long as the line needs, panned sideways. A tap on an owned hero
-// opens its sheet, its gold chevron opens its next step, a tap on a statue opens its small card. When a hero joins, the next time the field
-// is opened its statue cracks and the hero steps down and walks into its place in the row, once. The row of buttons is gone. Looks only:
-// it reads the meta and changes nothing (what it last showed is kept in the browser's storage, `STATUES_KEY`).
+// shafts, glowing runes and mist; every hero in the game on it. HERO-FIELD 2 (docs/notes/hero-field-2.md): the owned stand in two or
+// three rows along its front, each playing its battle sheet's idle with its name and level under its feet (no plate behind the words);
+// HERO-ROW (docs/notes/hero-row.md): each hero still locked is a stone statue on a plinth, in a distant crowd behind them all (where the
+// shaded blobs stood), nearest to joining in front and in the middle, its plinth showing how far on it is; the field is as wide as the rows
+// need, panned sideways. A tap on an owned hero opens its sheet, its gold chevron opens its next step, a tap on a statue opens its small
+// card. When a hero joins, the next time the field is opened its statue cracks and the hero steps down and walks to its place in the rows,
+// once (what was last shown is kept in the browser's storage, `STATUES_KEY`). The row of buttons
+// is gone. Looks only: it reads the meta and changes nothing.
 //
 // Cheap on a phone (COOL-RUN): only heroes on the screen are drawn and move; the plain is drawn once and copied; the loop runs at 30 frames
 // a second at rest and 60 only while a finger moves the field (30 on the saver), not at all while the page is hidden; a statue's stone and
-// plinth and a plate are made once, a few a frame, as they first come into view, and only the statues on the screen are drawn. With reduced motion nothing moves: the field is drawn once a change.
+// plinth and a plate are made once, a few a frame, as they first come into view. With reduced motion nothing moves: the field is drawn once a change.
 
 import { MAX_RANK, heroRank, takenRank, type Meta } from './sim/meta';
 import { ALL_HEROES, UNITS } from './sim/units';
@@ -33,7 +34,7 @@ import { saverOn } from './settings';
 import { menuFoot, menuNote, menuWell, ornateMenu } from './ornateMenu';
 import {
   boxOnScreen, seeded, chevronAt, clampCam, clumpField, paintingTiles, PLAIN_PX, PLINTH_H, PLINTH_W, plateWidth, fieldFps, fieldOrder, fieldRes, homeCam,
-  onScreen, SKY_SHARE, statueBox, tapChevron, tapHero, tapStatue, type Cam, type Spot,
+  onScreen, SKY_SHARE, statueBox, tapChevron, tapHero, tapStatue, type Cam, type Spot, type StatueSpot,
 } from './heroFieldRules';
 import { BURST, CLOSE_MS, CRACK_MS, GLIDE_MS, fragmentsOf, revealAt, revealsDue, STATUES_KEY, statueOrder, statueWords, type StatueWords } from './heroStatueRules';
 import { secretFigure } from './secretView';
@@ -57,8 +58,7 @@ export interface FieldHooks {
 }
 
 /** An owned hero's name and level under its feet, at the screen's size (CSS px). */
-/** A plate's height (px on the screen): HERO-ROW's larger name and level, the one row having the room. */
-const PLATE_H = 26;
+const PLATE_H = 20;
 /** The title's room (CSS px, as heroField.css lays it). */
 const HEAD_PX = 40;
 /** How many statues' stones, plinths or plates are made in one frame at most, so a first look never stops the page. */
@@ -79,22 +79,25 @@ interface Hero {
   sheet: string;
 }
 
-/** HERO-ROW part 2: a locked hero's statue: its place (`spot`, the plinth's foot), what it says, and, while the line closes up after a
- *  reveal, where it stood before (`from`). */
+/** HERO-ROW: a locked hero's statue: its place in the crowd (`spot`, the plinth's foot), what it says, and, while the crowd closes up
+ *  after a reveal, where it stood before (`from`). */
 interface Statue {
   kind: string;
-  spot: Spot;
+  spot: StatueSpot;
   words: StatueWords;
-  from?: number;
+  from?: [number, number];
 }
 
 /** A reveal playing: the hero joined, the statue it stood as, when it began (the field's clock), the camera's x as it began, and the walk's
  *  length. */
 interface Reveal {
   kind: string;
-  statue: Spot;
+  statue: StatueSpot;
   start: number;
+  /** The camera as the reveal began: it leans in on the statue (`REVEAL_ZOOM`) for the crack and eases back out as the hero walks down. */
   camX: number;
+  camY: number;
+  camS: number;
   dist: number;
   closed: boolean;
 }
@@ -115,6 +118,8 @@ function writeStatues(kinds: readonly string[]): void {
     // (no storage: a reveal may not play, or play again; nothing else is lost)
   }
 }
+/** How near the camera leans in on a statue for its crack (the zoom; the field's own is 1 to 2.4). */
+const REVEAL_ZOOM = 1.9;
 const ease = (k: number) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
 
 export class HeroField {
@@ -135,6 +140,7 @@ export class HeroField {
   private due: string[] = [];
   private reveal: Reveal | null = null;
   private closeAt = 0;
+
   /** Where the page opens across the field: the strongest heroes' place. */
   private homeX = 0;
   private w = 0;
@@ -167,6 +173,7 @@ export class HeroField {
    *  each plinth's face at its size on the screen. */
   private stones = new Map<string, { pic: Pic; box: { x: number; y: number; w: number; h: number } } | null>();
   private plinths = new Map<string, Pic>();
+
   /** Each owned hero's idle frames cut once into a strip of their own, cropped to the figure (`stripOf`): drawn from in place of its whole
    *  battle sheet, as a phone's graphics card holds a strip of a few hundred kilobytes far more readily than a dozen sheets of megabytes
    *  each (with the whole party on the screen it was swapping the sheets in and out every frame). Keyed by the sheet. */
@@ -175,7 +182,7 @@ export class HeroField {
   private asked = new Set<string>();
   private motes: { x: number; y: number; r: number; sp: number; ph: number }[] = [];
   private runes: { x: number; y: number; k: number; ph: number }[] = [];
-  /** For the tools: frames drawn, heroes and statues drawn in the last frame. */
+  /** For the tools: frames drawn, heroes drawn in the last frame. */
   frames = 0;
   drawn = 0;
   statuesDrawn = 0;
@@ -216,10 +223,10 @@ export class HeroField {
     const owned = new Set(ALL_HEROES.filter((k) => meta.unlocked.includes(k)));
     this.count.textContent = `${owned.size} of ${ALL_HEROES.length} heroes`;
     const order = fieldOrder(ALL_HEROES, owned, (k) => kindPower(meta, k)).filter((k) => owned.has(k));
-    this.heroes = order.map((kind) => ({ kind, owned: true, spot: { x: 0, y: 0, fig: 0, slot: 0 }, ready: markReady(meta, kind), sheet: UNITS[kind].sheet }));
+    this.heroes = order.map((kind) => ({ kind, owned: true, spot: { x: 0, y: 0, fig: 0, row: 0, slot: 0 }, ready: markReady(meta, kind), sheet: UNITS[kind].sheet }));
     this.lockedKinds = statueOrder(meta, ALL_HEROES);
-    // (HERO-ROW part 2: the heroes joined since the statues were last shown are revealed, once, the next time the field is seen; on a first
-    //  look there is nothing to reveal, and what is shown is noted)
+    // (HERO-ROW: the heroes joined since the statues were last shown are revealed, once, the next time the field is seen; on a first look
+    //  there is nothing to reveal, and what is shown is noted)
     const shown = readStatues();
     const due = revealsDue(shown, owned).filter((k) => k !== this.reveal?.kind && !this.due.includes(k));
     if (!shown) writeStatues(this.lockedKinds);
@@ -228,13 +235,13 @@ export class HeroField {
     this.plates.clear();
     this.plinths.clear();
     const n = this.lockedKinds.length;
-    this.canvas.setAttribute('aria-label', `The Hero Field: ${owned.size} of ${ALL_HEROES.length} heroes. Tap a hero for its card.${n ? ` ${n} stone ${n === 1 ? 'statue stands' : 'statues stand'} past the end of the row for the heroes still to unlock: tap one for how it joins.` : ''}`);
+    this.canvas.setAttribute('aria-label', `The Hero Field: ${owned.size} of ${ALL_HEROES.length} heroes. Tap a hero for its card.${n ? ` ${n} stone ${n === 1 ? 'statue stands' : 'statues stand'} behind them for the heroes still to unlock: tap one for how it joins.` : ''}`);
     this.lay();
     this.kick();
     if (this.active) this.nextReveal();
   }
 
-  /** The owned heroes not standing in the row now: one being revealed until it has walked in, and those still to be revealed. */
+  /** The owned heroes not standing in the rows now: one being revealed until it has walked in, and those still to be revealed (a statue still). */
   private awayFromRow(): Set<string> {
     const r = this.reveal;
     const at = r ? revealAt(this.now - r.start, r.dist, this.reduced) : null;
@@ -253,15 +260,18 @@ export class HeroField {
     return [...r, ...this.due, ...this.lockedKinds];
   }
 
+
+
   /** The field's size and the heroes' places, for the page's size now. */
   private lay(): void {
     if (!this.vw || !this.meta) return;
-    // (HERO-ROW: the owned in one row, then a statue for each hero still locked in the same line (and for each still to be revealed), the
-    //  field as long as the line needs; the title over the sky by its size in heroField.css: measured, it reads 0 on a page not yet laid out)
+    // (HERO-FIELD 2: the owned in two or three rows, the statues a distant crowd behind them (HERO-ROW), the field as wide as the rows need; the title over the
+    //  sky by its size in heroField.css: measured, it reads 0 on a page not yet laid out)
+    // (a statue for each hero still locked, and in front of them for each still to be revealed, so it is there to crack)
     const kinds = this.statueKinds();
     const lay = clumpField(this.heroes.length, kinds.length, this.vw, this.vh, Math.max(this.vh * SKY_SHARE, HEAD_PX + 34), this.meta.seed ?? 1);
     ({ w: this.w, h: this.h } = lay);
-    const was = new Map(this.statues.map((st) => [st.kind, st.spot.x]));
+    const was = new Map(this.statues.map((st) => [st.kind, [st.spot.x, st.spot.y] as [number, number]]));
     this.statues = kinds.map((kind, i) => ({ kind, spot: lay.statues[i], words: statueWords(this.meta!, kind), ...(was.has(kind) ? { from: was.get(kind) } : {}) }));
     this.heroes.forEach((hero, i) => {
       hero.spot = lay.owned[i];
@@ -272,7 +282,7 @@ export class HeroField {
         hero.sheet = look;
       }
     });
-    // (it opens on the strongest heroes, at the row's left end)
+    // (it opens on the strongest heroes, in the front row's middle)
     this.homeX = lay.owned[0]?.x ?? lay.w / 2;
     this.cam = this.cam ? clampCam(this.cam, this.vw, this.vh, this.w, this.h) : homeCam(this.vw, this.vh, this.w, this.h, this.homeX);
     this.dirty = true;
@@ -436,10 +446,11 @@ export class HeroField {
     const s = this.cam!.s;
     const chev = this.heroes.find((h) => h.ready && tapChevron(p, s, h.spot));
     if (chev) return this.hooks.onRise(chev.kind);
+    // (an owned hero first: they stand in front of the statues)
     const away = this.awayFromRow();
-    const inRow = this.heroes.filter((h) => !away.has(h.kind));
-    const i = tapHero(p, s, inRow.map((h) => h.spot));
-    if (i >= 0) return this.hooks.onPick(inRow[i].kind);
+    const inRows = this.heroes.filter((h) => !away.has(h.kind));
+    const i = tapHero(p, s, inRows.map((h) => h.spot));
+    if (i >= 0) return this.hooks.onPick(inRows[i].kind);
     const j = tapStatue(p, s, this.statues.map((st) => st.spot));
     if (j >= 0 && this.statues[j].kind !== this.reveal?.kind && !this.due.includes(this.statues[j].kind)) this.openStatue(this.statues[j].words);
   }
@@ -496,7 +507,8 @@ export class HeroField {
     if (this.reveal || !this.due.length || !this.cam || !this.vw) return;
     const kind = this.due.shift()!;
     // (its statue laid in front of the others: the reveal is set first, so the layout stands it there)
-    this.reveal = { kind, statue: { x: 0, y: 0, fig: 0, slot: 0 }, start: this.now, camX: this.cam.x, dist: 0, closed: false };
+    const rv: Reveal = { kind, statue: { x: 0, y: 0, fig: 0, slot: 0, row: 0, far: 0 }, start: this.now, camX: this.cam.x, camY: this.cam.y, camS: this.cam.s, dist: 0, closed: false };
+    this.reveal = rv;
     this.lay();
     const st = this.statues.find((x) => x.kind === kind);
     const hero = this.heroes.find((h) => h.kind === kind);
@@ -504,7 +516,9 @@ export class HeroField {
       this.reveal = null;
       return this.nextReveal();
     }
-    Object.assign(this.reveal, { statue: { ...st.spot }, dist: hero.spot.x - st.spot.x });
+    // (the walk's length down the plain to its place, signed by which way it walks across)
+    const [dx, dy] = [hero.spot.x - st.spot.x, hero.spot.y - st.spot.y];
+    Object.assign(rv, { statue: { ...st.spot }, dist: (dx < 0 ? -1 : 1) * Math.hypot(dx, dy) });
     writeStatues([...this.due, ...this.lockedKinds]);
     this.kick();
   }
@@ -534,12 +548,18 @@ export class HeroField {
     const at = revealAt(this.now - r.start, r.dist, this.reduced);
     const hero = this.heroes.find((h) => h.kind === r.kind);
     const sp = r.statue;
-    let x = this.cam.x;
-    if (at.phase === 'glide') x = r.camX + (sp.x - r.camX) * ease(at.k);
-    else if (at.phase === 'crack' || at.phase === 'step' || at.phase === 'fade') x = sp.x;
-    else if (at.phase === 'walk' && hero) x = this.walkX(r, at.k, hero.spot);
-    else if (hero) x = hero.spot.x;
-    this.cam = clampCam({ ...this.cam, x }, this.vw, this.vh, this.w, this.h);
+    // (the camera glides to the statue and leans in on it, holds through the crack and the step down, then follows the hero down the plain
+    //  as it eases back out to the field's whole height; with motion reduced it simply looks at the hero's place)
+    const z = REVEAL_ZOOM;
+    const sy = sp.y - sp.fig * 0.6;
+    let [x, y, s] = [this.cam.x, this.cam.y, this.cam.s];
+    if (at.phase === 'glide') [x, y, s] = [r.camX + (sp.x - r.camX) * ease(at.k), r.camY + (sy - r.camY) * ease(at.k), r.camS + (z - r.camS) * ease(at.k)];
+    else if (at.phase === 'crack' || at.phase === 'step') [x, y, s] = [sp.x, sy, z];
+    else if (at.phase === 'walk' && hero) {
+      const [wx, wy, wf] = this.walkAt(r, at.k, hero.spot);
+      [x, y, s] = [wx, wy - wf * 0.5, z + (r.camS - z) * ease(at.k)];
+    } else if (hero) [x, y, s] = [hero.spot.x, at.phase === 'fade' ? this.h / 2 : hero.spot.y, at.phase === 'fade' ? this.cam.s : r.camS];
+    this.cam = clampCam({ x, y, s }, this.vw, this.vh, this.w, this.h);
     if ((at.phase === 'close' || at.phase === 'done') && !r.closed) {
       r.closed = true;
       this.lay();
@@ -554,10 +574,13 @@ export class HeroField {
     this.dirty = true;
   }
 
-  /** Where the walking hero is across: from the foot of its plinth (a step down to one side) to its place in the row. */
-  private walkX(r: Reveal, k: number, to: Spot): number {
-    const off = r.statue.x + Math.sign(r.dist) * r.statue.slot * 0.3;
-    return off + (to.x - off) * k;
+  /** Where the walking hero is, and how tall: from the foot of its plinth in the crowd (a step down to one side) down the plain to its place
+   *  in the rows, growing from the statue's size to its own as it comes nearer. */
+  private walkAt(r: Reveal, k: number, to: Spot): [number, number, number] {
+    const x0 = r.statue.x + (Math.sign(r.dist) || 1) * r.statue.slot * 0.3;
+    const y0 = r.statue.y;
+    const f0 = r.statue.fig * (1 + PLINTH_H);
+    return [x0 + (to.x - x0) * k, y0 + (to.y - y0) * k, f0 + (to.fig - f0) * k];
   }
 
   /* ------------------------------------------------------------ drawing */
@@ -595,44 +618,61 @@ export class HeroField {
     this.drawMotes(t, vx0, vy0, vwW, vhW);
     let made = 0;
     let n = 0;
-    // (HERO-ROW part 2: the statues on the screen, each the hero's stone on its plinth (the plinths are laid with the plates, at the screen's
-    //  own size); the line closing up after a reveal slides them along)
+    // (HERO-ROW: the statues, behind the owned, back to front, each the hero's stone on its plinth; the farther back, the fainter, as if
+    //  through the plain's haze; only those on the screen. The crowd closing up after a reveal slides them to their new places)
     const r = this.reveal;
     const at = r ? revealAt(this.now - r.start, r.dist, this.reduced) : null;
-    const slide = this.statues.some((st) => st.from !== undefined) ? ease(Math.min(1, (this.now - this.closeAt) / CLOSE_MS)) : 1;
-    const shown: { st: Statue; sp: Spot; alpha: number }[] = [];
+    const slide = this.statues.some((st) => st.from) ? ease(Math.min(1, (this.now - this.closeAt) / CLOSE_MS)) : 1;
+    const order = this.statues.map((st) => ({ st, sp: st.from && slide < 1 ? { ...st.spot, x: st.from[0] + (st.spot.x - st.from[0]) * slide, y: st.from[1] + (st.spot.y - st.from[1]) * slide } : st.spot }));
+    order.sort((a, b) => a.sp.y - b.sp.y || a.sp.x - b.sp.x);
     this.statuesDrawn = 0;
-    for (const st of this.statues) {
-      const sp = st.from !== undefined && slide < 1 ? { ...st.spot, x: st.from + (st.spot.x - st.from) * slide } : st.spot;
+    for (const { st, sp } of order) {
       if (!boxOnScreen(statueBox(sp), cam, this.vw, this.vh)) continue;
       // (the statue being revealed: whole until it bursts, then only its plinth, crumbling as the hero walks off)
       let alpha = 1;
       let plinth = 1;
       if (r && st.kind === r.kind && at) {
         if (at.phase === 'fade') [alpha, plinth] = [1 - at.k, 1 - at.k];
-        else if (at.phase === 'crack' && at.k >= BURST) alpha = 0;
-        else if (at.phase === 'step') alpha = 0;
+        else if ((at.phase === 'crack' && at.k >= BURST) || at.phase === 'step') alpha = 0;
         else if (at.phase === 'walk' || at.phase === 'close' || at.phase === 'done') [alpha, plinth] = [0, at.phase === 'walk' ? 1 - at.k : 0];
       }
-      shown.push({ st, sp, alpha: plinth });
-      if (alpha <= 0) continue;
-      let stone = this.stones.get(st.kind);
-      if (stone === undefined && made < MAKE_PER_FRAME) {
-        stone = this.makeStone(st.kind);
-        made++;
-      }
-      if (!stone) {
-        this.dirty = true;
-        continue;
-      }
+      const haze = 1 - 0.45 * sp.far;
       const feet = sp.y - sp.fig * PLINTH_H;
-      // (a crack's shudder before it bursts)
-      const shake = r && st.kind === r.kind && at?.phase === 'crack' ? Math.sin(this.now / 18) * at.k * 1.6 : 0;
-      g.globalAlpha = alpha;
-      const sc = sp.fig / stone.box.h;
-      g.drawImage(stone.pic, sp.x - (stone.box.w * sc) / 2 + shake, feet - sp.fig, stone.box.w * sc, sp.fig);
-      this.statuesDrawn++;
-      if (r && st.kind === r.kind && at?.phase === 'crack') this.drawCracks(g, st.kind, sp, feet, at.k / BURST);
+      g.globalAlpha = 0.6 * haze * plinth;
+      g.drawImage(this.sprites().shadow, sp.x - sp.fig * 0.45, sp.y - sp.fig * 0.06, sp.fig * 0.9, sp.fig * 0.14);
+      // (the plinth, at the screen's own size so its words and bar stay crisp, then back to the world)
+      if (plinth > 0) {
+        const pw = Math.max(8, Math.round((sp.fig * PLINTH_W * cam.s) / 2) * 2);
+        const ph = Math.max(4, Math.round(sp.fig * PLINTH_H * cam.s));
+        const pk = `${st.kind}@${pw}x${ph}`;
+        let face = this.plinths.get(pk);
+        if (!face && made < MAKE_PER_FRAME) {
+          face = bake(this.plinths, pk, this.plinthOf(st.words, pw, ph));
+          made++;
+        }
+        if (face) {
+          g.globalAlpha = haze * plinth;
+          g.setTransform(res, 0, 0, res, 0, 0);
+          g.drawImage(face, Math.round((sp.x - cam.x) * cam.s + this.vw / 2 - pw / 2), Math.round((sp.y - cam.y) * cam.s + this.vh / 2 - ph), pw, ph);
+          g.setTransform(k, 0, 0, k, ox, oy);
+        } else this.dirty = true;
+      }
+      if (alpha > 0) {
+        let stone = this.stones.get(st.kind);
+        if (stone === undefined && made < MAKE_PER_FRAME) {
+          stone = this.makeStone(st.kind);
+          made++;
+        }
+        if (stone) {
+          // (a crack's shudder before it bursts)
+          const shake = r && st.kind === r.kind && at?.phase === 'crack' ? Math.sin(this.now / 18) * at.k * sp.fig * 0.02 : 0;
+          g.globalAlpha = alpha * haze;
+          const sc = sp.fig / stone.box.h;
+          g.drawImage(stone.pic, sp.x - (stone.box.w * sc) / 2 + shake, feet - sp.fig, stone.box.w * sc, sp.fig);
+          this.statuesDrawn++;
+          if (r && st.kind === r.kind && at?.phase === 'crack') this.drawCracks(g, st.kind, sp, feet, at.k / BURST);
+        } else this.dirty = true;
+      }
       g.globalAlpha = 1;
     }
     g.imageSmoothingEnabled = false;
@@ -702,32 +742,6 @@ export class HeroField {
         const chev = this.chevron(r);
         g.drawImage(chev, (cx - cam.x) * cam.s + this.vw / 2 - r - 4, (cy - cam.y) * cam.s + this.vh / 2 + bob - r - 4, 2 * r + 8, 2 * r + 8);
       }
-    }
-    // (HERO-ROW part 2: each statue's plinth, its words and bar on its face, and its name under it, at the screen's own size)
-    for (const { st, sp, alpha } of shown) {
-      if (alpha <= 0) continue;
-      const pw = Math.max(24, Math.round((sp.fig * PLINTH_W * cam.s) / 4) * 4);
-      const ph = Math.max(12, Math.round(sp.fig * PLINTH_H * cam.s));
-      const sx = (sp.x - cam.x) * cam.s + this.vw / 2;
-      const sy = (sp.y - cam.y) * cam.s + this.vh / 2;
-      const pk = `${st.kind}@${pw}x${ph}`;
-      let face = this.plinths.get(pk);
-      if (!face && made < MAKE_PER_FRAME) {
-        face = bake(this.plinths, pk, this.plinthOf(st.words, pw, ph));
-        made++;
-      }
-      const nw = plateWidth(sp.slot, cam.s);
-      const nk = `statue:${st.kind}@${nw}`;
-      let plate = this.plates.get(nk);
-      if (!plate && made < MAKE_PER_FRAME) {
-        plate = bake(this.plates, nk, this.statuePlate(st.words.name, nw));
-        made++;
-      }
-      g.globalAlpha = alpha;
-      if (face) g.drawImage(face, Math.round(sx - pw / 2), Math.round(sy - ph), pw, ph);
-      if (plate) g.drawImage(plate, Math.round(sx - nw / 2), Math.round(sy + 1), nw, PLATE_H);
-      g.globalAlpha = 1;
-      if (!face || !plate) this.dirty = true;
     }
     // (sheets not loaded yet (a look at a new rank), asked for once as they come into view)
     const ask = want.filter((s) => !this.asked.has(s));
@@ -1072,9 +1086,20 @@ export class HeroField {
       g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.1)';
       g.fillRect(W * 0.04 + rnd() * W * 0.92, lip + rnd() * (H - lip), 1, 1);
     }
-    // (its words, carved: dark with a lit edge under them, sized to the face; and the bar under them)
+    // (its words, carved: dark with a lit edge under them, sized to the face; and the bar under them. A plinth too small for its words to
+    //  read (the crowd's, at a distance) carries its bar alone; its words come as it is pinched nearer, and its card has them all)
     const bar = w.need > 0;
     const textH = H - lip;
+    if (W < 52 || textH < 11) {
+      if (bar) {
+        const bh = Math.max(1.5, textH * 0.3);
+        g.fillStyle = 'rgba(20,18,16,.7)';
+        g.fillRect(W * 0.14, lip + (textH - bh) / 2, W * 0.72, bh);
+        g.fillStyle = '#e3b85a';
+        g.fillRect(W * 0.14, lip + (textH - bh) / 2, (W * 0.72 * Math.min(w.now, w.need)) / w.need, bh);
+      }
+      return c;
+    }
     let size = Math.min(13, Math.max(9, textH * (bar ? 0.55 : 0.62)));
     g.font = `700 ${size}px Georgia, serif`;
     while (size > 7 && g.measureText(w.plinth).width > W * 0.86) g.font = `700 ${(size -= 0.5)}px Georgia, serif`;
@@ -1095,29 +1120,6 @@ export class HeroField {
       g.fillStyle = '#e3b85a';
       g.fillRect(bx, by, (bw * Math.min(w.now, w.need)) / w.need, bh);
     }
-    return c;
-  }
-
-  /** A statue's name under its plinth (a secret's "???"): the owned plates' outlined words, in stone's grey. */
-  private statuePlate(name: string, W: number): HTMLCanvasElement {
-    const c = canvasOf(Math.round(W * this.res), Math.round(PLATE_H * this.res));
-    const g = c.getContext('2d')!;
-    g.setTransform(this.res, 0, 0, this.res, 0, 0);
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.lineJoin = 'round';
-    let size = 12;
-    g.font = `700 ${size}px Georgia, serif`;
-    while (size > 9 && g.measureText(name).width > W - 6) g.font = `700 ${(size -= 0.5)}px Georgia, serif`;
-    g.shadowColor = 'rgba(0,0,0,.75)';
-    g.shadowBlur = 3;
-    g.strokeStyle = 'rgba(8,10,22,.92)';
-    g.lineWidth = 2.6;
-    const text = fitText(g, name, W - 6);
-    g.strokeText(text, W / 2, 8);
-    g.shadowBlur = 0;
-    g.fillStyle = '#cfcbc0';
-    g.fillText(text, W / 2, 8);
     return c;
   }
 
@@ -1159,22 +1161,22 @@ export class HeroField {
     if (!hero) return;
     const sp = r.statue;
     const feet = sp.y - sp.fig * PLINTH_H;
-    const fig = hero.spot.fig;
-    const dir = Math.sign(r.dist) || -1;
+    // (on its plinth it is the statue's size; it grows to its own as it walks down the plain to the rows)
+    let fig = sp.fig;
+    const dir = Math.sign(r.dist) || 1;
     const since = this.now - r.start - GLIDE_MS - BURST * CRACK_MS;
     let x = sp.x;
     let y = feet;
     let alpha = 1;
     let row = 'idle';
     if (at.phase === 'glide' || (at.phase === 'crack' && at.k < BURST)) return;
-    if (at.phase === 'fade') [x, y, alpha] = [hero.spot.x, hero.spot.y, at.k];
+    if (at.phase === 'fade') [x, y, alpha, fig] = [hero.spot.x, hero.spot.y, at.k, hero.spot.fig];
     else if (at.phase === 'crack') alpha = Math.min(1, (at.k - BURST) / (1 - BURST) * 1.5);
     else if (at.phase === 'step') {
       x = sp.x + dir * sp.slot * 0.3 * at.k;
       y = feet + (sp.y - feet) * at.k - Math.sin(Math.PI * at.k) * fig * 0.14;
     } else if (at.phase === 'walk') {
-      x = this.walkX(r, at.k, hero.spot);
-      y = sp.y + (hero.spot.y - sp.y) * at.k;
+      [x, y, fig] = this.walkAt(r, at.k, hero.spot);
       row = 'walk';
     } else return;
     // (the burst: stone flying out and falling, dust rolling out, a flash, for a second and a half after it bursts)
@@ -1264,22 +1266,22 @@ export class HeroField {
       g.fillStyle = fill;
       g.fillText(text, x, y);
     };
-    let size = 12.5;
+    let size = 10;
     const name = heroName(kind);
     g.font = `700 ${size}px Georgia, serif`;
-    while (size > 9 && g.measureText(name).width > PLATE_W - 6) g.font = `700 ${(size -= 0.5)}px Georgia, serif`;
-    outlined(fitText(g, name, PLATE_W - 6), PLATE_W / 2, 8, '#ffefc8');
+    while (size > 7.5 && g.measureText(name).width > PLATE_W - 6) g.font = `700 ${(size -= 0.5)}px Georgia, serif`;
+    outlined(fitText(g, name, PLATE_W - 6), PLATE_W / 2, 6.5, '#ffefc8');
     const lv = `Lv ${levelOfKind(m, kind)}`;
     const rank = Math.min(takenRank(m, kind), MAX_RANK);
-    g.font = '600 10.5px Georgia, serif';
+    g.font = '600 8.5px Georgia, serif';
     const lw = g.measureText(lv).width;
-    const sw = rank * 8;
+    const sw = rank * 7;
     const x0 = PLATE_W / 2 - (lw + (rank ? 3 + sw : 0)) / 2;
     g.textAlign = 'left';
-    outlined(lv, x0, 19.5, '#d8e8ff');
+    outlined(lv, x0, 15.5, '#d8e8ff');
     for (let i = 0; i < rank; i++) {
-      star(g, x0 + lw + 7 + i * 8, 19, 4.5, 'rgba(8,10,22,.9)');
-      star(g, x0 + lw + 7 + i * 8, 19, 3.6, '#ffd36a');
+      star(g, x0 + lw + 6.5 + i * 7, 15, 4, 'rgba(8,10,22,.9)');
+      star(g, x0 + lw + 6.5 + i * 7, 15, 3.2, '#ffd36a');
     }
     return c;
   }
