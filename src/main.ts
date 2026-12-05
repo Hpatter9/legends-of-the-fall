@@ -168,6 +168,7 @@ import { HoldPress, UnitInfoCard } from './unitInfo';
 import { heroFace } from './heroFace';
 import { infoOf, previewUnit } from './unitInfoRules';
 import { deployOf, deployShown, inspectPaused, nearestMark, PAUSE_SHADE, pastDrag, pickAfterCast, pickOnTap, pickable, runLabel, type Tally } from './heroLiveRules';
+import { bobAt, closeLift, hoverAt, liftAt, liftPose, openLift, tapClosesLift, veilAt, type Lift } from './heroLiftRules';
 import { HeroLivePanel } from './heroLive';
 import { riseOf, shotOfHero, shotOfUnit, type RiseShot } from './riseRules';
 import { clearRises, showRises } from './risePlates';
@@ -2009,18 +2010,114 @@ class Game {
   }
 
   /** The paused board's shade: a dark layer over the board and every fighter, the picked hero lifted over it (lit, its ring and chevron
-   *  bright). Looks only; laid each frame while paused, after the fighters have taken their depths. */
-  private pauseShade = new Graphics().rect(-6000, -6000, 12000, 12000).fill({ color: 0x05070a, alpha: PAUSE_SHADE });
+   *  bright). Looks only; laid each frame while paused, after the fighters have taken their depths. HERO-LIFT: the veil under a lifted
+   *  hero too, between waves as in a fight, darker as the hero rises (`veilAt`). */
+  private pauseShade = new Graphics().rect(-6000, -6000, 12000, 12000).fill({ color: 0x05070a, alpha: 1 });
   private shadePause(): void {
     const sh = this.pauseShade;
-    if (!this.inspectShown) {
+    const lifting = this.lift !== null && this.liftShown;
+    if (!this.inspectShown && !lifting) {
       if (sh.parent) sh.parent.removeChild(sh);
       return;
     }
     if (sh.parent !== this.boardView.root) this.boardView.root.addChild(sh);
     sh.zIndex = 1e7;
+    sh.alpha = this.inspectShown ? PAUSE_SHADE : 0;
+    sh.visible = true;
     const s = this.hud.picked !== null ? this.sprites.get(this.hud.picked) : undefined;
     if (s) s.root.zIndex = 1e7 + 1;
+  }
+
+  /** HERO-LIFT (`heroLiftRules.ts`): the hero being inspected, lifted out of the board (its sprite's id), or none. */
+  private lift: Lift | null = null;
+  /** Whether the lift was laid this frame (its sprite there and seen). */
+  private liftShown = false;
+  /** The scale the lifted hero was last laid at, over its board size. */
+  private liftK = 1;
+  /** The stats panel's top (client px), read now and then while a hero is lifted, not every frame. */
+  private liftRoom: { at: number; top: number; id: number } | null = null;
+
+  /** HERO-LIFT: who should be lifted now: the hero the stats panel shows in a fight, or the hero chosen between waves; none on the march,
+   *  while a hero is dragged, or under a show. */
+  private liftWanted(inspected: string | null): number | null {
+    const b = this.b;
+    if (this.chain.active || this.drag?.moved) return null;
+    if (b.phase === 'fight') return this.inspectShown && this.hud.picked !== null ? this.hud.picked : null;
+    if (b.phase !== 'deploy' || inspected === null) return null;
+    for (const [id, s] of this.sprites) if (s.unit.side === 'hero' && s.unit.alive && String(s.unit.tag) === inspected && !this.walking.has(id)) return id;
+    return null;
+  }
+
+  /** HERO-LIFT: open, move to another or close the lift as the one wanted changes; a closing one snaps back before it is let go. */
+  private stepLift(want: number | null): void {
+    const now = performance.now();
+    const reduced = reducedMotion();
+    const l = this.lift;
+    if (want !== null && (!l || l.id !== want || l.out !== null)) {
+      // (another hero picked straight from one lifted: the first is dropped back at once, the new one rises)
+      if (l && l.id !== want) this.dropLift();
+      if (!this.lift || this.lift.out !== null || this.lift.id !== want) this.lift = openLift(want, now);
+    } else if (want === null && l && l.out === null) this.lift = closeLift(l, now, reduced);
+    if (this.lift && this.lift.out !== null && liftAt(this.lift, now, reduced).done) this.dropLift();
+    document.body.classList.toggle('heroLift', !!this.lift && this.lift.out === null);
+    for (const [id, s] of this.sprites) s.lifted = this.lift?.id === id;
+  }
+
+  /** Let the lifted hero go: its sprite is drawn on its tile again from the next frame (its own `update` puts it back). */
+  private dropLift(): void {
+    const s = this.lift ? this.sprites.get(this.lift.id) : undefined;
+    if (s) s.lifted = false;
+    this.lift = null;
+    this.liftRoom = null;
+  }
+
+  /** HERO-LIFT: close the lift from a tap on the board (the veil, the lifted hero or any other): the stats panel closes with it. */
+  private closeLifted(): void {
+    if (this.b.phase === 'fight') this.hud.pick(null);
+    else {
+      this.chosen = null;
+      this.lightChosen();
+    }
+  }
+
+  /** HERO-LIFT: lay the lifted hero for this frame, after the camera: its sprite drawn from its tile to its hover over the stats panel,
+   *  bigger, bobbing, above the veil. Looks only: the unit is never moved, and the sprite's own `update` puts it back each frame. */
+  private layLift(): void {
+    this.liftShown = false;
+    this.liftK = 1;
+    const l = this.lift;
+    const s = l ? this.sprites.get(l.id) : undefined;
+    if (!l || !s || !s.root.visible) return;
+    const now = performance.now();
+    const reduced = reducedMotion();
+    const at = liftAt(l, now, reduced);
+    const veil = veilAt(at.e, at.alpha, reduced, this.inspectShown ? PAUSE_SHADE : 0);
+    this.pauseShade.alpha = veil;
+    if (this.pauseShade.parent) this.pauseShade.visible = veil > 0.005;
+    this.liftShown = true;
+    if (at.e <= 0 && at.alpha >= 1) return;
+    // (the panel's top, read a few times a second while lifted: the deploy's panel is laid a frame after the tap)
+    if (!this.liftRoom || this.liftRoom.id !== l.id || now - this.liftRoom.at > 400) {
+      const el = this.b.phase === 'fight' ? document.querySelector<HTMLElement>('#fightHud .fhLive') : this.inspect?.el;
+      const r = el && el.offsetHeight > 0 ? el.getBoundingClientRect() : $('panel').getBoundingClientRect();
+      this.liftRoom = { at: now, top: r.top, id: l.id };
+    }
+    const c = this.app.canvas.getBoundingClientRect();
+    const k = c.width / this.app.screen.width;
+    const root = s.root;
+    const parent = root.parent ?? this.boardView.root;
+    const feet = parent.toGlobal({ x: root.x, y: root.y });
+    const tile = { x: c.left + feet.x * k, y: c.top + feet.y * k };
+    const head = parent.toGlobal({ x: root.x, y: root.y - s.tall });
+    const tallPx = Math.max(8, (feet.y - head.y) * k);
+    const hover = hoverAt({ w: innerWidth, panelTop: this.liftRoom.top }, tallPx);
+    const pose = liftPose(tile, hover, at.e, at.e > 0 ? bobAt(now - l.at, reduced) : 0);
+    const p = parent.toLocal({ x: (pose.x - c.left) / k, y: (pose.y - c.top) / k });
+    root.position.set(p.x, p.y);
+    root.scale.set(root.scale.x * pose.scale);
+    this.liftK = pose.scale;
+    root.zIndex = 1e7 + 2;
+    if (reduced) root.alpha *= at.alpha;
   }
 
   /** A king's spell was cast: the stats panel closes and the fight goes on. */
@@ -2278,6 +2375,8 @@ class Game {
         s.update(b.board, t, b.phase !== 'deploy', isWon, this.endWait);
       }
     }
+    // (HERO-LIFT: the hero inspected rises out of the board; laid after the camera, below)
+    this.stepLift(this.liftWanted(inspected));
     this.shadePause();
     // (MARCH-STAYS: stepped whether or not a march is on: once it is over the party stands, idling, where it arrived)
     this.chain.step(dt);
@@ -2365,6 +2464,7 @@ class Game {
     }
     this.easeSafe(dt);
     this.place();
+    this.guard('the lifted hero', () => this.layLift());
     // (MARCH-STUTTER: whether this frame was a still one, for the work that waits for the screen to be at rest: `handOverRules.ts`)
     const k = this.scale * this.zoom;
     const last = this.lastCam;
@@ -3378,6 +3478,11 @@ class Game {
     registerCamCover(HORN_CORNER);
     const canvas = this.app.canvas;
     canvas.addEventListener('pointerdown', (e) => {
+      // (HERO-LIFT: while a hero is lifted, a tap on the board, the veil or the hero, only puts it back and closes its stats)
+      if (tapClosesLift(!!this.lift && this.lift.out === null)) {
+        e.preventDefault();
+        return this.closeLifted();
+      }
       // (two fingers on the board pinch it: any drag the first began is let go where it was, FIGHT-FIXES)
       this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (this.touches.size === 2) return this.startPinch();
@@ -5322,7 +5427,8 @@ class Game {
       const worn = h && !h.guest ? runes.worn[h.kind] : undefined;
       const sp = this.sprites.get(u.id);
       if (!worn?.length || !sp || !sp.root.visible) continue;
-      out.push({ id: u.id, root: sp.root, size: sp.root.scale.x || 1, worn });
+      // (HERO-LIFT: a lifted hero's ring is laid at its board size, and grows with the lifted root)
+      out.push({ id: u.id, root: sp.root, size: (sp.root.scale.x || 1) / (sp.lifted ? this.liftK : 1), worn });
     }
     return out;
   }

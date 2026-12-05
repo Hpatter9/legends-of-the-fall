@@ -175,6 +175,9 @@ export class UnitSprite {
   mergeLit: 0 | 1 | 2 = 0;
   /** HERO-LIVE-STATS: this hero is the one the stats panel shows (the page sets it): a gold ring under its feet, turning slowly. Looks only. */
   picked = false;
+  /** HERO-LIFT (`heroLiftRules.ts`): lifted out of the board to be inspected (the page sets it, and lifts the root itself): no ring,
+   *  chevron or bar over it then, only the hero, its aura, its runes and its glow. Looks only. */
+  lifted = false;
   private pickRing = new Graphics();
   /** ULT-BAR: this hero's ultimate is full (the page sets it): a gold glow at its feet, matching its row's lit gauge. Looks only. */
   ultFull = false;
@@ -585,8 +588,8 @@ export class UnitSprite {
     this.shadow.alpha = def.flies ? 0.5 : 1;
     // (in a launch's arc the shadow stays on the ground)
     this.shadow.y = arcLift;
-    this.pickRing.visible = this.picked;
-    this.pickMark.visible = this.picked && u.alive;
+    this.pickRing.visible = this.picked && !this.lifted;
+    this.pickMark.visible = this.picked && u.alive && !this.lifted;
     // (ULT-BAR: a full ultimate glows gold at the hero's feet, breathing with its row's pulse; steady for reduced motion)
     this.ultGlow.visible = this.ultFull && u.alive;
     if (this.ultGlow.visible) {
@@ -662,6 +665,7 @@ export class UnitSprite {
     this.root.visible = this.root.alpha > 0;
     if (this.stage) this.drawStaged(this.stage);
     this.drawBar(u.alive, t);
+    this.bar.visible = !this.lifted;
     if (this.plate) this.plate.visible = u.alive;
     this.drawClock(fighting ? t : -1);
     this.drawRevive(fighting);
