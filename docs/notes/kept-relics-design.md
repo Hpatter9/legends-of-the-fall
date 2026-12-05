@@ -129,16 +129,28 @@ Gear's weight today was measured two ways:
   | Hero level 60 | Mythic, item level 20 | +118% |
 
 - **Fights won** (`tools/gear-balance.mjs --kits-only --new-seven`): random teams at stage 13 against the field bands, with a whole kit of
-  each rarity, as the plain health-and-attack lift that wins as often. That run takes over twenty minutes and was still going as this was written; its numbers will be added here before phase 2's tuning.
+  each rarity, as the plain health-and-attack lift that wins as often. Without gear, 13% of the teams won.
 
-Gear is the biggest lever in the game after hero level: it roughly doubles a late party. Three relics should **not** try to give all of
-it back. They are three choices, not twenty-one pieces. The aim:
+  | Kit on every hero | First army (item level 1) | Third (7) | Fifth (13) | Seventh (19) |
+  |---|---|---|---|---|
+  | Common | +6% | +6% | +6% | +7% |
+  | Rare | +7% | +9% | +11% | +11% |
+  | Epic | +19% | +19% | +25% | +29% |
+  | Legendary | +23% | +27% | +27% | +30% |
+  | Mythic | +27% | +35% | +36% | +40% |
+
+  In fights won, a whole kit is worth about +6% (Common) to +40% (Mythic). That is much less than its Power number says, because Power
+  counts every stat at full weight.
+
+Gear is a big lever: its Power roughly doubles a late party, and in fights won a late kit is worth about +30% to +40% health and attack.
+Three well-chosen relics can give back most of what a kit wins. A loose three gives back less. They are three choices, not
+twenty-one pieces. The aim:
 
 | Loadout | Its lift (as health and attack) | Against gear today |
 |---|---|---|
-| Three Commons at rank I | about +10% | about half a Rare kit |
-| Three Rares at rank III, fitted to the party | about +20% to +30% | about a Rare or Epic kit |
-| Three rank-V relics in a real combo | about +35% to +50% | about half a Mythic kit |
+| Three Commons at rank I | about +10% | about a Rare kit in fights won |
+| Three Rares at rank III, fitted to the party | about +20% to +30% | about an Epic or Legendary kit in fights won |
+| Three rank-V relics in a real combo | about +35% to +50% | about a Mythic kit in fights won |
 
 The rest of gear's weight is taken out of the **foes**: when gear goes (phase 4), the armies' strengths and tiers are retuned with the
 balance tools (`npm run balance -- --no-tables --deep`, the tier tables), so each tier's clear rate stays where it is today. A party with
