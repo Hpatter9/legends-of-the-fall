@@ -77,7 +77,8 @@ async function take(run) {
   if (PROFILE) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); }
 
   const now = () => page.evaluate(() => performance.now());
-  const settled = () => page.evaluate(() => { const t = document.getElementById('resultSummary').textContent; return !document.querySelector('.tarotReveal') && !!t && !/…$|turned|wait/.test(t); });
+  // (SUMMON-FLIP: and the cards' stage let go: the result line is the last draw's until then)
+  const settled = () => page.evaluate(() => { const t = document.getElementById('resultSummary').textContent; return !document.querySelector('.tarotReveal') && !document.getElementById('gacha').classList.contains('flipStage') && !!t && !/…$|turned|wait/.test(t); });
   const allUp = () => page.evaluate(() => { const c = [...document.querySelectorAll('#reveal .tarotResult:not(.joined)')]; return (c.length > 0 && c.every((x) => x.classList.contains('up'))) || !!document.querySelector('.tarotReveal'); });
   const between = (a, b) => page.evaluate(([a, b]) => ({ frames: window.__sm.frames.filter((f) => f.at > a && f.at <= b).map((f) => f.ms), tasks: window.__sm.tasks.filter((t) => t.at >= a && t.at <= b).map((t) => Math.round(t.ms)) }), [a, b]);
 
