@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.717.0',
+    date: '2026-12-04',
+    title: 'Spell cooldowns at a glance',
+    notes: ['Small spell circles now sit by the spell book in a fight: a gold ring shows each cooldown, blue means short of mana, and a lit circle is ready.', 'Tap the book or any circle and they grow out into the full spell fan, as before. The Decree\'s circle fills as its meter does.'],
+  },
+  {
     version: '0.716.0',
     date: '2026-12-04',
     title: 'Runes stay off the end screen',

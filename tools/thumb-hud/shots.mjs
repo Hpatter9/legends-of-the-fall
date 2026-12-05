@@ -136,7 +136,7 @@ for (const [w, h] of SIZES) {
       // (tap the button again: it shuts)
       await page.locator('#spellBtn').click();
       await wait(page, 300);
-      check(await page.evaluate(() => !document.body.classList.contains('spellFanOpen') && document.querySelector('.sfNodes').hidden), `spells-${w}: a second tap shuts it`);
+      check(await page.evaluate(() => !document.body.classList.contains('spellFanOpen') && (document.querySelector('.sfNodes').hidden || document.querySelector('.sfNodes').classList.contains('peek'))), `spells-${w}: a second tap shuts it (SPELL-PEEK: its nodes back to rest round the book)`);
       // (tap it, tap Meteor: it waits for its tile; a finger over the board shows where)
       await page.locator('#spellBtn').click();
       await wait(page, 450);

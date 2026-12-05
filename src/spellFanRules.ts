@@ -57,6 +57,42 @@ export function fanLayout(n: number, cx: number, cy: number, w: number, h: numbe
   return { nodes, radius, auto: { x: ax, y: ay, w: AUTO_W, h: AUTO_H } };
 }
 
+/** SPELL-PEEK (docs/notes/spell-peek.md): the owner's ask, "a way to know where my spell cooldown is without clicking". While the fan is shut
+ *  each node rests as a small circle just outside the book, in an arc on the board's side (`PEEK_FROM` round to `PEEK_TO`, degrees as
+ *  `ARC_FROM`), each `PEEK` across with `PEEK_GAP` between them, at the least radius that holds them, never closer than `PEEK_RADIUS`. */
+export const PEEK = 22;
+export const PEEK_GAP = 3;
+export const PEEK_RADIUS = 44;
+export const PEEK_FROM = 90;
+export const PEEK_TO = 0;
+/** A peek circle's size as a share of a node's (the node itself is drawn shrunk to it). */
+export const PEEK_SCALE = PEEK / NODE;
+
+/** The peek circles' centres for `n` nodes round a button at (cx, cy): from `PEEK_FROM` round to `PEEK_TO` (a lone one half way),
+ *  mirrored for a button on the `right`, kept on the screen. */
+export function peekLayout(n: number, cx: number, cy: number, w: number, h: number, side: 'left' | 'right' = 'left'): FanNode[] {
+  const span = PEEK_FROM - PEEK_TO;
+  const step = n > 1 ? span / (n - 1) : 0;
+  const need = n > 1 ? (PEEK + PEEK_GAP) / (2 * Math.sin((step * Math.PI) / 360)) : 0;
+  const radius = Math.max(PEEK_RADIUS, need);
+  const flip = side === 'right' ? -1 : 1;
+  const half = PEEK / 2;
+  const out: FanNode[] = [];
+  for (let i = 0; i < n; i++) {
+    const angle = n > 1 ? PEEK_FROM - step * i : (PEEK_FROM + PEEK_TO) / 2;
+    const a = (angle * Math.PI) / 180;
+    out.push({ x: clamp(cx + flip * radius * Math.cos(a), half + EDGE, w - half - EDGE), y: clamp(cy - radius * Math.sin(a), half + EDGE, h - half - EDGE), angle });
+  }
+  return out;
+}
+
+/** SPELL-PEEK: what a resting circle shows: `cool` (its cooldown running: dimmed, the ring sweeping), `mana` (ready but the mana is short:
+ *  a blue tint) or `ready` (lit). A cooldown still running is told before the mana. */
+export type PeekState = 'cool' | 'mana' | 'ready';
+export function peekState(cooling: boolean, affordable: boolean): PeekState {
+  return cooling ? 'cool' : affordable ? 'ready' : 'mana';
+}
+
 /** The node a finger at (x, y) is on: the nearest whose centre is within `hit`, or -1. */
 export function nodeUnder(nodes: readonly { x: number; y: number }[], x: number, y: number, hit = NODE_HIT): number {
   let best = -1;
