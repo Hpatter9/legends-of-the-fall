@@ -2316,3 +2316,14 @@ dialog.heroArtViewer { border: var(--ornate-border-double); box-shadow: var(--or
 .tpHead small { margin-left: auto; font-size: var(--om-small); color: #b8af9a; white-space: nowrap; }
 .tpRoman { display: inline-block; min-width: 26px; padding: 0 4px; border: 1px solid #6b5c40; border-radius: 3px; text-align: center; font: 400 var(--om-small)/1.4 var(--body); color: #f2dc9f; background: #1a1d15; }
 .tpRule { margin: 6px 0 0 !important; }
+
+/* IPHONE-SAVES: the save code's box in its cards (saveCodeView.ts): the code in small type, wrapping anywhere, inside the card's width */
+.om .saveCodeBox {
+  display: block; box-sizing: border-box; width: 100%; max-height: 132px; margin: 8px 0 4px; padding: 8px 10px; resize: none;
+  border: 1px solid #6b5c40; border-radius: 4px; background: #14160f; color: #e6dcc4;
+  font: 400 12px/1.35 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; overflow-wrap: anywhere;
+}
+.om .saveCodeBox:focus { outline: 2px solid #c9a85a; outline-offset: 1px; }
+.om .saveCodeSaid { color: #f0b27a; }
+/* (the box a code is pasted into at 16px: iPhone Safari zooms the page into any smaller field it focuses) */
+.om .saveCodeBox:not([readonly]) { font-size: 16px; }

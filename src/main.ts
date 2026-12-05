@@ -64,6 +64,7 @@ import { isBoss } from './sim/foes';
 import { awakenedOf } from './sim/awaken';
 import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, recordStars, saveMeta, type Meta } from './sim/meta';
 import { tellUnreadable, watchSaves } from './saveNotice';
+import { tellStorage } from './storageNotice';
 import { chooseStarter } from './starter';
 import { ScenePlayer } from './render/sceneView';
 import { WAR_END_SCENE, warEndScene } from './sim/warEndScene';
@@ -566,6 +567,9 @@ class Game {
     // (KING-FIRST 9: an old save is credited its known spells' first passives' casts, once)
     settleCasts(this.meta);
     if (unreadable !== null) await tellUnreadable(keepUnreadable(unreadable));
+    // (IPHONE-SAVES: the browser asked to keep the storage for good, and the player told where their progress may not be kept: an app's own
+    // browser on an iPhone, storage that will not hold a write, or Safari not opened from the home screen; before a new save's first choice)
+    await tellStorage();
     // (DUCHESS-TAPS: a tap on her by the panel counts on this meta)
     this.goat.metaOf = () => this.meta;
     await loadAwakenedSheets(Object.keys(this.meta.awakened ?? {}));
