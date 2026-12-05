@@ -99,7 +99,29 @@ settled.
 The "cards" window for the ten-draw is longer now: it runs from the draw to the last card turned, which now waits for Flip all's press.
 The figures:
 
-MEASURE_TABLE
+Each figure is the median of three runs. Main is 0.718.0 (`694f6e951`).
+
+| Window | Measure | Main | This branch |
+| --- | --- | --- | --- |
+| Ten-draw, the cards | worst frame | 350 ms | 333 ms |
+| | 95th percentile | 83 ms | 33 ms |
+| | frames over 33 ms | 7 | 5 |
+| | longest task | 169 ms | 173 ms |
+| Ten-draw, the reveals | worst frame | 117 ms | 200 ms |
+| | 95th percentile | 17 ms | 17 ms |
+| | frames over 33 ms | 9 | 7 |
+| | longest task | 105 ms | 144 ms |
+| Single draw, the card | worst frame | 133 ms | 117 ms |
+| | frames over 33 ms | 4 | 2 |
+| | longest task | 119 ms | 110 ms |
+| Single draw, the reveal | worst frame | 117 ms | 100 ms |
+| | frames over 33 ms | 2 | 1 |
+| | longest task | 91 ms | 92 ms |
+| Pressing to all turned | | 263–500 ms ("Reveal all": only the shard cards, some already turned by themselves) | 857–888 ms ("Flip all": all ten, 90 ms apart) |
+
+A ten-flip stays as smooth as main's turns. The 95th percentile and the frames over 33 ms are lower: the turns now come by the
+stagger alone, never on top of the old timed turns. The reveals' worst frame and longest task vary from run to run, on both builds,
+between about 100 and 320 ms. The one long frame at about 17 s into the ten-draw, in both builds, is a reveal's own start.
 
 Stale already, and not changed: `tools/summon-result-checks.mjs` tests the card layout SUMMON-SHOW replaced (`.summonCaption`,
 `.resultReward`).
