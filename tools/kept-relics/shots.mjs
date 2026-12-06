@@ -99,6 +99,7 @@ async function walk(w, h, video) {
   await page.touchscreen.tap(loupe.x, loupe.y);
   await wait(page, 180);
   if (!video) await shot(page, 'set', w);
+  check(await page.evaluate(() => !!document.querySelector('.rfMoment')), `${tag}: the socket flashes as the relic is set (RELIC-FX's set)`);
   await wait(page, video ? 900 : 500);
   const after = await page.evaluate(() => [...document.querySelectorAll('#ptRelics .krSocket')].map((s) => s.querySelector('.krIcon')?.dataset.relic ?? null).join());
   check(after === 'scoutLedger,runeLoupe,phoenixFeather', `${tag}: the Loupe is set in socket 2 (${after})`);
@@ -132,7 +133,7 @@ async function walk(w, h, video) {
   await page.evaluate(() => document.querySelector('#krRevealCard .omPrimary')?.click());
   await wait(page, video ? 2200 : 1100);
   if (!video) await shot(page, 'reveal', w);
-  check(!!(await boxOf(page, '#krRevealCard .krStage .krCracks')), `${tag}: a relic unlocked cracks from its silhouette`);
+  check(!!(await boxOf(page, '#krRevealCard .krStage.krUnlock.lit .krIcon:not(.krLocked)')), `${tag}: a relic unlocked cracks from its silhouette to its colours (RELIC-FX's unlock)`);
   await page.evaluate(() => document.querySelector('#krRevealCard .omPrimary')?.click());
   await wait(page, 600);
   await closeMenus(page);
@@ -186,9 +187,14 @@ async function walk(w, h, video) {
   const medals = await boxOf(page, '#relicMedals');
   check(onScreen(medals, w, h) && (await page.evaluate(() => document.querySelectorAll('#relicMedals .krMedal').length)) === 3, `${tag}: the three medallions are under the king's disc on the deploy (${medals && `${Math.round(medals.x)},${Math.round(medals.y)}`})`);
   check(await page.evaluate(() => (window.__game.run.keptRelics ?? []).map((r) => r.id).join() === 'scoutLedger,runeLoupe,phoenixFeather'), `${tag}: the run carries the three set`);
+  check((await page.evaluate(() => document.querySelectorAll('#relicMedals .rfFrame').length)) === 3, `${tag}: each medallion wears its rarity's living frame`);
   await page.evaluate(() => window.__game.begin?.() ?? document.getElementById('fight')?.click());
   await wait(page, 450);
+  // (the Phoenix Feather acts: its medallion's trigger)
+  await page.evaluate(() => window.__game.medals.pulse('phoenixFeather'));
+  await wait(page, 120);
   if (!video) await shot(page, 'fight', w);
+  check(await page.evaluate(() => !!document.querySelector('.rfMoment')), `${tag}: a medallion pulses when its relic acts (RELIC-FX's trigger)`);
   check(await page.evaluate(() => window.__game.b.phase === 'fight'), `${tag}: the fight has begun`);
   if (video) await wait(page, 6000);
   check(!(await sideways(page)), `${tag}: no sideways scroll`);

@@ -3,11 +3,15 @@
 // the battle and never changes it. Placed once a frame from the disc's feet, moved only when the disc has moved.
 
 import { relicIcon } from './relicLook';
+import { relicMoment, type RelicMomentKind } from './relicFx';
 import { medalSpot, RARITY_COLOUR } from './relicLookRules';
 import { KEPT, type KeptId, type KeptLoadout } from './sim/keptRelics';
 
 /** How long a pulse plays (it is laid again by a relic acting again). */
 export const PULSE_MS = 700;
+/** The Uniques' own moments when they act. */
+const UNIQUE_MOMENT: Partial<Record<KeptId, RelicMomentKind>> = { karnokHourglass: 'rewind', lichPhylactery: 'shade', firstCrown: 'decree' };
+
 export class RelicMedals {
   readonly root: HTMLElement;
   private key = '';
@@ -52,10 +56,12 @@ export class RelicMedals {
     this.root.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translateX(-50%)`;
   }
 
-  /** A relic acted: its medallion pulses. */
+  /** A relic acted: its medallion pulses (RELIC-FX's trigger; the three Uniques their own moments: the Hourglass's ripple, the shade's
+   *  wisp, the Crown's double flare). */
   pulse(id: KeptId): void {
     const m = this.root.querySelector<HTMLElement>(`.krMedal[data-relic="${id}"]`);
-    if (!m) return;
+    if (!m || this.root.hidden) return;
+    void relicMoment(UNIQUE_MOMENT[id] ?? 'trigger', m, { rarity: KEPT[id].rarity });
     m.classList.remove('krPulse');
     // (a reflow, so the pulse plays again if it is already playing)
     void m.offsetWidth;

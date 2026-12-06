@@ -5,6 +5,7 @@
 
 import { menuFoot, menuNote, ornateMenu } from './ornateMenu';
 import { relicIcon } from './relicLook';
+import { relicMoment } from './relicFx';
 import { rankWord, RARITY_COLOUR } from './relicLookRules';
 import { comboWith } from './relicComboRules';
 import { play } from './render/sound';
@@ -70,6 +71,9 @@ export function drawRelicRow(c: CouncilCtx, dropped?: number): void {
     return b;
   });
   row.replaceChildren(name, ...sockets);
+  // (RELIC-FX: a relic just set flashes its socket)
+  const id = dropped !== undefined ? socketsOf(c.meta)[dropped] : null;
+  if (id) requestAnimationFrame(() => void relicMoment('set', sockets[dropped!], { rarity: KEPT[id].rarity }));
 }
 
 /** The picker for one socket: the relics held, a page at a time. */

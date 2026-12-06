@@ -1,8 +1,8 @@
 // KEPT-RELICS (docs/notes/kept-relics-2.md): a relic's icon on the page, the one function every page draws a relic with (`relicIcon`). The
-// look is `relicLookRules.ts`; the stand-ins are the gear's grade frames, the folded relics' paintings, a letter and a CSS shimmer. The animated
-// look (`src/render/relicFx*.ts`, made apart) is swapped in here.
+// look is `relicLookRules.ts`: the relic's picture (the folded relics' paintings, else its letter, until its own painting lands) in RELIC-FX's
+// living frame for its rarity (`relicFrame`, rendered in Blender: `docs/notes/relic-fx.md`), the rank's pips and the combo mark.
 
-import { paintGradeFrame } from './gearIcons';
+import { relicFrame } from './relicFx';
 import { lookOf } from './relicLookRules';
 import type { KeptId } from './sim/keptRelics';
 import { warmIcon } from './menuArt';
@@ -16,6 +16,8 @@ export interface RelicIconOpts {
   combo?: boolean;
   /** An extra class (a reveal, a pulse). */
   cls?: string;
+  /** Hold its frame on its still picture (a locked relic's always is). */
+  still?: boolean;
 }
 
 /** A relic's icon at a rank (0: locked, a dim silhouette). */
@@ -23,11 +25,12 @@ export function relicIcon(id: KeptId, rank: number, opts: RelicIconOpts = {}): H
   const px = opts.px ?? 64;
   const look = lookOf(id, rank);
   const box = document.createElement('span');
-  box.className = `eqIcon krIcon kr-${look.rarity}${look.locked ? ' krLocked' : ''}${look.shimmer ? ` ${look.shimmer}` : ''}${opts.cls ? ` ${opts.cls}` : ''}`;
+  box.className = `krIcon kr-${look.rarity}${look.locked ? ' krLocked' : ''}${opts.cls ? ` ${opts.cls}` : ''}`;
   box.dataset.relic = id;
   box.style.width = box.style.height = `${px}px`;
   box.style.setProperty('--krCol', look.colour);
   const art = document.createElement('i');
+  art.className = 'krArt';
   if (look.art) {
     warmIcon(look.art);
     art.style.backgroundImage = `url(${look.art})`;
@@ -35,12 +38,13 @@ export function relicIcon(id: KeptId, rank: number, opts: RelicIconOpts = {}): H
     art.style.backgroundPosition = 'center';
     art.style.backgroundRepeat = 'no-repeat';
   } else {
-    art.className = 'krGlyph';
+    art.classList.add('krGlyph');
     art.textContent = look.locked ? '?' : look.glyph;
     art.style.fontSize = `${Math.round(px * 0.46)}px`;
   }
-  paintGradeFrame(box, look.grade, px, art);
-  if (!look.locked && look.shimmer) box.append(Object.assign(document.createElement('i'), { className: 'krSheen' }));
+  box.append(art);
+  // (RELIC-FX: the rarity's living frame, its window over the picture)
+  relicFrame(box, look.rarity, { still: look.locked || !!opts.still });
   if (opts.pips && look.pips.length) {
     const row = document.createElement('span');
     row.className = 'krPips';

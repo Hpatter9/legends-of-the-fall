@@ -77,5 +77,5 @@ test('where the relics are wired in: the War Council, the fight, the Sanctum, th
   // (reduced motion and the battery saver stop every loop)
   const css = readFileSync('src/keptRelics.css', 'utf8');
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
-  assert.match(css, /html\.lowPower \.krIcon \.krSheen::after/);
+  assert.match(css, /html\.lowPower \.krIcon \.krCombo/);
 });

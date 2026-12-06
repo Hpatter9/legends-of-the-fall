@@ -6,6 +6,7 @@
 
 import { menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { relicIcon } from './relicLook';
+import { relicMoment } from './relicFx';
 import { rankDiff, rankWord, RARITY_COLOUR, whereFound } from './relicLookRules';
 import { play } from './render/sound';
 import { markSeen, rankOf, reliquaryOf, setRelic, shardsNeed, socketsOf, unseen } from './sim/keptCollection';
@@ -157,22 +158,10 @@ function revealOne(id: KeptId, from: number, rank: number): Promise<void> {
     const menu = ornateMenu({ id: 'krRevealCard', eyebrow: from ? 'A relic grows' : d.rarity === 'unique' ? 'A Unique relic' : 'A relic is yours', title: d.name, sub: `${RARITY_NAME[d.rarity]} · ${rankWord(id, rank)}`, onClose: done });
     const box = el('div', 'krReveal');
     box.style.setProperty('--krCol', RARITY_COLOUR[d.rarity]);
-    const stage = el('div', 'krStage');
-    stage.append(relicIcon(id, rank, { px: 112, pips: true }));
-    if (!from) {
-      stage.append(el('i', 'krCracks'));
-      const shards = el('i', 'krShards');
-      // (the silhouette's pieces fly out as it cracks; fixed angles, no draw)
-      for (let i = 0; i < 8; i++) {
-        const s = el('i');
-        const a = (i / 8) * Math.PI * 2 + 0.3;
-        s.style.setProperty('--dx', `${Math.round(Math.cos(a) * 70)}px`);
-        s.style.setProperty('--dy', `${Math.round(Math.sin(a) * 70)}px`);
-        s.style.setProperty('--r', `${(i % 2 ? 1 : -1) * (90 + i * 25)}deg`);
-        shards.append(s);
-      }
-      stage.append(shards);
-    }
+    const stage = el('div', `krStage${from ? '' : ' krUnlock'}`);
+    // (an unlock starts as its silhouette: RELIC-FX's crack floods it with light, and at the flood it is the relic in its colours)
+    let icon = relicIcon(id, from ? rank : 0, { px: 112, pips: !!from });
+    stage.append(icon);
     box.append(stage, el('div', 'krWord', from ? `${rankWord(id, from)} → ${rankWord(id, rank)}` : d.rarity === 'unique' ? 'Unique!' : 'Unlocked!'));
     if (from) {
       // (HERO-RISE's plate: what the rank-up raised)
@@ -183,6 +172,19 @@ function revealOne(id: KeptId, from: number, rank: number): Promise<void> {
     } else box.append(el('p', 'krRule', keptRule(id, rank)));
     if (reducedMotion()) box.classList.add('still');
     menu.body.append(box);
+    requestAnimationFrame(() => {
+      if (from) void relicMoment('rankUp', icon, { rarity: d.rarity, rank });
+      else
+        void relicMoment('unlock', icon, {
+          rarity: d.rarity,
+          onReveal: () => {
+            const lit = relicIcon(id, rank, { px: 112, pips: true });
+            icon.replaceWith(lit);
+            icon = lit;
+            stage.classList.add('lit');
+          },
+        });
+    });
     menuFoot(menu, { primary: { label: 'Splendid', onClick: () => menu.close() } });
   });
 }
