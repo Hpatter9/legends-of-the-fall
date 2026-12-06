@@ -6,6 +6,9 @@ import { buyChest, peekShopChest } from '../src/sim/chestShop';
 import { loadMeta, newMeta, pickStarter, saveMeta, type Meta } from '../src/sim/meta';
 import { levelOf, MAX_LEVEL, xpFor } from '../src/sim/levels';
 import { canUseTome, readTomes, rollTomes, TOME_DROPS, TOMES, tomesOf, tomeTotal, useTome, type TomeChest } from '../src/sim/tomes';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 const fresh = (seed: number): Meta => {
   const m = newMeta(seed);

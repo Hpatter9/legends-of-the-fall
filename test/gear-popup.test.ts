@@ -7,6 +7,9 @@ import { startedMeta, type Meta } from '../src/sim/meta';
 import { equipItem, grantEquipment, unequipItem, EQUIP_BASES } from '../src/sim/equipment';
 import { heroFigures, kindPower } from '../src/sim/power';
 import { gearDiff, gearWords, heroGearShot, shotOfBoost, touched, type GearShot } from '../src/gearRules';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 const meta = (): Meta => startedMeta(7);
 const shot = (over: Partial<GearShot> = {}): GearShot => ({ power: 7240, hp: 1000, atk: 120, def: 5, crit: 0.05, dodge: 0, atkSpeed: 0, moveSpeed: 0, range: 0, regen: 0, charge: 0, resist: 0, ...over });

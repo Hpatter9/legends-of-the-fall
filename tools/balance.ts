@@ -50,7 +50,7 @@ import { ARMIES, armyById, settleWave } from '../src/sim/armies';
 import { TIERS } from '../src/sim/tiers';
 import { eidolonAt, maybeSpells, playArmy, savedAt, climbMeta } from './autoplay';
 import { fullCouncil, growWar, harshen } from './nemesis/warBot';
-import { WAR_BOT } from './autoplay';
+import { BOT_KEPT, WAR_BOT } from './autoplay';
 import { DUEL_ARMY, DUEL_BOSS, DUEL_LENGTH, DUEL_MASTERED, DUEL_ROLE, DUEL_SHARE, duelOutcome, startDuel } from '../src/sim/duel';
 import { giveMastery } from './skills/mastery';
 import { weaknessTable } from './armyWeaknessTable';
@@ -60,7 +60,9 @@ import { roleOf, type PartyRole } from '../src/sim/suggest';
 import { armyRun, recruit } from '../src/sim/run';
 import { snapOf, type Nemesis } from '../src/sim/nemesis';
 import { calamityTable } from './tower-balance';
-import { equipAll } from '../src/sim/equipment';
+import { EQUIP_BASES, EQUIP_BASE_IDS, EQUIP_SLOTS, GEAR, equipAll, equipItem, grantEquipment, type Rarity } from '../src/sim/equipment';
+import type { KeptLoadout } from '../src/sim/keptRelics';
+import type { Army } from '../src/sim/armies';
 import { FIELD_BOOST, GRADE_TABLE } from '../src/sim/runGear';
 // (RUN-GEAR: `--normal 1:0,1:0,1:0.33,2:0` tries another Normal column of the finds' grade table, steps 1 to 4 as grade:chance-up)
 if (process.argv.includes('--normal'))
@@ -603,6 +605,67 @@ function deepLevels(): void {
 }
 
 /**
+ * 5k. KEPT-RELICS 4 (`--kept`, docs/notes/kept-relics-4.md): the gear's weight against the relics'. For each army and tier, at the hero level the
+ * tier is for (`--kept-levels`: Normal at the army's own level, then Hard, Elite, Legendary and Mythic), the recruits' party with a maxed castle:
+ * "gear" wears a whole kit of the grade a player of that level has (`kitAt`) with the gear on, as the game was; "relics" has the gear off and
+ * carries three sensible relics for that level (`relicsAt`); "bare" neither. `--attempts` runs a cell; clear % per cell.
+ */
+const KEPT_TIER_LEVELS = process.argv.includes('--kept-levels') ? flag('--kept-levels')!.split(',').map(Number) : [0, 45, 65, 90, 100];
+/** A player's kit at a hero level: none early, Rare at 10, Epic at 20, Legendary at 35, Mythic at 55, item levels by the armies reached. */
+export function kitAt(level: number): { rarity: Rarity; level: number } | null {
+  if (level < 10) return null;
+  if (level < 20) return { rarity: 2, level: 5 };
+  if (level < 35) return { rarity: 3, level: 10 };
+  if (level < 55) return { rarity: 4, level: 15 };
+  return { rarity: 5, level: 20 };
+}
+/** Three sensible relics at a hero level: the starters early, plain numbers and the weakness's ledger in the middle, the Ember and the Codex late. */
+export function relicsAt(level: number): KeptLoadout {
+  if (level < 20) return [{ id: 'squireSignet', rank: 1 }, { id: 'barracksQuilt', rank: 1 }, { id: 'scribeInkwell', rank: 1 }];
+  if (level < 45) return [{ id: 'squireSignet', rank: 3 }, { id: 'barracksQuilt', rank: 3 }, { id: 'scoutLedger', rank: 3 }];
+  if (level < 70) return [{ id: 'greatEmber', rank: 2 }, { id: 'squireSignet', rank: 4 }, { id: 'weakCodex', rank: 3 }];
+  return [{ id: 'greatEmber', rank: 4 }, { id: 'phoenixFeather', rank: 3 }, { id: 'weakCodex', rank: 5 }];
+}
+function dressKit(meta: Meta, party: readonly string[], level: number): void {
+  const kit = kitAt(level);
+  if (!kit) return;
+  for (const k of party)
+    for (const slot of EQUIP_SLOTS) {
+      const base = EQUIP_BASE_IDS.find((id) => EQUIP_BASES[id].slot === slot && !EQUIP_BASES[id].legend)!;
+      const it = grantEquipment(meta, { base, rarity: kit.rarity, level: kit.level });
+      equipItem(meta, k, it.id);
+    }
+}
+function keptTable(): void {
+  const maxed = newCastle();
+  for (const id of Object.keys(BUILDINGS) as BuildingId[]) maxed[id] = maxLevel(id);
+  const party = PARTIES.recruits;
+  console.log(`\n5k. GEAR AGAINST RELICS  (${party.map((k) => UNITS[k].name).join(', ')}; a maxed castle; ${ATTEMPTS} attempts a cell; clear %: gear (the gear on, a kit by level) / relics (the gear off, three relics by level) / bare)\n`);
+  console.log([pad('  army', 22), ...TIERS.map((t, i) => rpad(`${t.name} @${KEPT_TIER_LEVELS[i] || 'own'}`, 24))].join(''));
+  const cell = (army: Army, t: number, L: number, mode: 'gear' | 'relics' | 'bare'): number => {
+    GEAR.on = mode === 'gear';
+    BOT_KEPT.load = mode === 'relics' ? relicsAt(L) : undefined;
+    let clears = 0;
+    for (let a = 0; a < ATTEMPTS; a++) {
+      const meta = savedAt(L, party, a + 1);
+      if (mode === 'gear') dressKit(meta, party, L);
+      if (playArmy(meta, army.id, mixSeed(a + 1, 0xbee7, ARMIES.indexOf(army) * 10 + t), party, maxed, true, t).cleared) clears++;
+    }
+    return pct(clears, ATTEMPTS);
+  };
+  for (const army of ARMIES.filter((a) => !ONLY || ONLY.includes(a.id))) {
+    const cells = TIERS.map((_, t) => {
+      const L = KEPT_TIER_LEVELS[t] || army.level;
+      const [g, r, b] = (['gear', 'relics', 'bare'] as const).map((mode) => cell(army, t, L, mode));
+      return rpad(`${f1(g).trim()} / ${f1(r).trim()} / ${f1(b).trim()}`, 24);
+    });
+    console.log([pad(`  ${army.name}`, 22), ...cells].join(''));
+  }
+  GEAR.on = false;
+  BOT_KEPT.load = undefined;
+}
+
+/**
  * 5g. THE NEMESIS WAR (`--nemesis typical` or `harsh`, docs/notes/nemesis-1.md): the recruits' party at each army's own level on Normal (and
  * `--nemesis-hard L`: Hard at level L), with gear dressed and, with `--talents`, every talent row its level opens; the mean tries to clear
  * each army (at most `MAX_TRIES`, a fresh save each time) with no War, and with a Council grown by real fights (`tools/nemesis/warBot.ts`:
@@ -844,6 +907,7 @@ if (process.argv.includes('--climb')) realClimb();
 if (process.argv.includes('--maxed')) maxedCastle();
 if (process.argv.includes('--tiers')) tiers();
 if (process.argv.includes('--deep')) deepLevels();
+if (process.argv.includes('--kept')) keptTable();
 // (phase 4: the War's bot takes the duels it is offered, in the Council it grows and the runs it measures; `--duels off` as phase 3 did)
 if (process.argv.includes('--nemesis')) {
   WAR_BOT.duels = flag('--duels') !== 'off';
