@@ -1,5 +1,5 @@
 // KING-FIRST 4 (docs/design/king-first.md section 9; docs/notes/king-first-4.md): the first thing a new save does is choose its king. A full
-// sheet of the standard ornate menu: the three starting kings, each a gilded choice with their court's painting, their school, a line on how
+// sheet of the standard ornate menu: the three starting kings, each a gilded choice with their face, their school, a line on how
 // their magic plays and their first two spells. The king chosen becomes the save's one king and the page's ruler; the rest are won by play.
 
 import { useKingFrames } from './kingFrames';
@@ -14,6 +14,14 @@ import { SCHOOLS, STARTING_SCHOOLS } from './sim/schools';
 import { SPELLS } from './sim/spells';
 import backdropUrl from './art/release/starter-backdrop.webp';
 import { DECREES } from './sim/decrees';
+// (KING-FACES: each starting king's face in the frame, cut from the ruler's painting by `tools/king-faces/cut.py`; bundled, so offline)
+import ironStagBust from './art/rulers/iron_stag-bust.webp';
+import ashEmpressBust from './art/rulers/ash_empress-bust.webp';
+import sunViperBust from './art/rulers/sun_viper-bust.webp';
+
+/** KING-FACES: each starting king's face, for the pick's arched frame (the owner: "It should show the king's face, not the painted castle
+ *  art"). A king without one shows its court's painting, as before. */
+export const KING_BUSTS: Readonly<Record<string, string>> = { iron_stag: ironStagBust, ash_empress: ashEmpressBust, sun_viper: sunViperBust };
 
 /** How each starting king's magic plays, in a line. */
 export const KING_LINES: Readonly<Record<string, string>> = {
@@ -28,7 +36,7 @@ const CSS = `
 #kingPick .kpKings { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 #kingPick .kpKing { display: grid; grid-template-columns: 76px minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 3px; align-items: center; padding: 8px 10px; text-align: left; cursor: pointer; }
 #kingPick .kpKing > .kpFrame { grid-row: 1 / 4; position: relative; width: 76px; aspect-ratio: 320 / 345; }
-#kingPick .kpFrame > img { position: absolute; left: 11%; top: 20%; width: 78%; height: 77%; object-fit: cover; border-radius: 50% 50% 0 0 / 34% 34% 0 0; }
+#kingPick .kpFrame > img { position: absolute; left: 11%; top: 20%; width: 78%; height: 77%; object-fit: cover; object-position: 50% 30%; border-radius: 50% 50% 0 0 / 34% 34% 0 0; }
 #kingPick .kpFrame::after { content: ''; position: absolute; inset: 0; background: var(--kg-arch) center / 100% 100% no-repeat; pointer-events: none; }
 #kingPick .kpKing > b { font-size: 17px; }
 #kingPick .kpKing > span { font: 400 12px/1.3 var(--body); color: #c4ba9f; }
@@ -82,7 +90,7 @@ export function pickKing(meta: Meta): Promise<string> {
     card.dataset.king = id;
     card.setAttribute('aria-pressed', 'false');
     const img = el('img');
-    img.src = terraceArtUrl(id);
+    img.src = KING_BUSTS[id] ?? terraceArtUrl(id);
     img.alt = '';
     img.decoding = 'async';
     // (KING-FIRST art: the king card's arched window and crown round the picture)
