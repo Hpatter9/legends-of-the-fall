@@ -57,9 +57,57 @@ Safari's per tab; and any device reporting 4 GB or less through `navigator.devic
 
 Every other device loads exactly what it did.
 
+**What the phone stores** (the director's second part): a first visit in a browser tab asked the service worker to store the whole game,
+about 350 MB, before the player had played a wave. Safari caps a site's storage and, under pressure, can clear all of a site's data, the
+save with it (the origin, `hpatter9.github.io`, is shared with the owner's other Pages sites). Now, in `build.mjs`'s `sw.js`:
+
+- **A browser tab that is not installed** keeps only the shell up front: the page, the code, the manifest, the icons and the fonts
+  (`SHELL`). Everything else is kept as the game fetches it, up to `RUNTIME_CAP` (1500 files), the oldest given up first; the shell is
+  never given up.
+- **Installed** (opened from the Home Screen, or an installed app, in standalone mode), the page tells the worker so (`main.ts`, with
+  `browserFlags().standalone`). The worker makes a small mark (`legends-installed`, a cache of its own that outlives each version) and
+  keeps every file of the game, fetching what is missing in batches. Every later version sees the mark at its install and keeps the whole
+  game there, as before, so an installed game plays offline across updates. On an iPhone a Home Screen web app has its own storage,
+  apart from Safari's: its first opening tells the worker, which keeps everything then.
+- **The Android app** registers no service worker at all (its files are in the app; `inApp()`), so it is unchanged.
+- **Safari's one tip** (IPHONE-SAVES) now says it: "Your keep is kept on this phone for seven days between visits unless the game is on
+  your Home Screen.", then Share → Add to Home Screen, then where the save code is (Settings → Save and data). Still one card, once on the
+  device.
+
 ## The numbers
 
-(filled in below)
+Memory, `node tools/iphone-memory/measure.mjs`, iPhone 14 profile at 3 device pixels, a mid-game save, 0.728 (before) and this branch
+(after). The renderer and GPU are the processes' resident memory; textures are what the board holds on the graphics card; malloc is from
+Chromium's dump (the effects' bitmaps are in it).
+
+| checkpoint | renderer | GPU process | textures | malloc | decoded-image cache |
+| --- | --- | --- | --- | --- | --- |
+| home | 1197 → 1158 MB | 123 → 123 MB | 0 → 0 MB | 356 → 293 MB | 444 → 463 MB |
+| first deploy | 1219 → 1136 | 348 → 273 | 109 → 51 | 408 → 322 | 448 → 472 |
+| mid-fight | 1305 → 1193 | 461 → 324 | 219 → 91 | 450 → 373 | 454 → 474 |
+| after five waves | 1497 → 1309 | 500 → 385 | 246 → 174 | 464 → 362 | 456 → 477 |
+| after every tab | 1397 → 1317 | 492 → 379 | 246 → 174 | 479 → 402 | 478 → 498 |
+
+On the graphics card, a fight now holds less than half what it did (mid-fight 219 → 91 MB), and the GPU process about 115 to 140 MB
+less; the bitmaps the effects keep decoded are about 60 to 100 MB less. The renderer as Chromium counts it is still 1.1 to 1.3 GB, far over
+the director's 600 to 700 MB: most of what is left is Chromium's decoded-image cache (about 460 to 500 MB, which Chromium fills to its own
+budget and drops under pressure, and which Safari does not hold the same way) and the boot's loading of every picture. The figures that
+carry over to an iPhone most directly (textures, bitmaps, canvases, the JS heap) come to roughly 350 to 450 MB in a fight now, against
+roughly 500 to 600 MB before.
+
+Storage after a first visit, `node tools/iphone-memory/storage.mjs` (the iPhone profile with the service worker on, played to the first
+deploy; `navigator.storage.estimate()` and every cache read):
+
+| | 0.728 | this branch |
+| --- | --- | --- |
+| a browser tab, first visit | 371 MB (the whole game: 3076 files, 352 MB, kept up front) | 70 MB (186 files, 53 MB; the save 13 KB) |
+| installed, the whole game kept | 371 MB | 373 MB (3086 files, 354 MB) |
+| loaded again offline: a browser tab | starts | does not start |
+| loaded again offline: installed | starts | starts |
+
+A browser tab no longer plays offline after a first visit: the first visit's own loads come before the new worker has taken the page,
+so few are kept, and the rest of the game was never stored. That is the trade the director asked for (the whole game offline when
+installed; the owner plays installed on planes).
 
 ## Not done, and why
 
@@ -72,4 +120,16 @@ Every other device loads exactly what it did.
 
 ## Checked
 
-(filled in below)
+- `npm run typecheck`, `npm run web`.
+- `npm test -- iphone-memory iphone-saves spell-fx ult-epic ult-moment blender-fx wave-delay foe-hires`. The new
+  `test/iphone-memory.test.ts` checks the rule, what is loaded each way, the halved budget, every half atlas exactly half its full one
+  and listed for the service worker, the page asking the rules, the service worker's shell, mark, cap and message, and the tip's words.
+  `spell-fx.test.ts` read the atlas's address in `spellArt.ts`; the address is now the rules' (`spellAtlasUrl`), and the test reads it
+  there, the full and the half.
+- **No new long frames.** `node tools/march-stutter/measure.mjs` as an iPhone (`UA=iphone`, a new option of both stall tools, which
+  marks Safari's tip seen), 0.727 against this branch, 4 hand-overs at 412 × 915 x3, CPU x6: frames over 100 ms 4 and 4; worst 345 and
+  330 ms; long animation frames 46 (3774 ms) and 43 (3636 ms); no page errors.
+- `tools/wave-delay/delays.mjs` could not be used: on 0.727, 0.728 and this branch alike, and with or without the iPhone's user agent,
+  its fights never start ("the battle's clock moved 0 s"), so it measures pages standing still. That is a fault of the tool's own on
+  current builds, not of this change, and needs a look of its own.
+- `node tools/iphone-memory/spells.mjs`: the spells at the phone's size, full and half (`docs/samples/iphone-memory/`).
