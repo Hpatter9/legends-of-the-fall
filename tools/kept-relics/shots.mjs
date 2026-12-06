@@ -12,7 +12,7 @@
 //   building-<w>      the Reliquary's card on the Castle map (the Armoury's plot)
 //   fight-<w>         a fight with the three medallions under the king's disc, one pulsing
 // Checks: each is on the screen; the War Council, the picker and the Reliquary never scroll; the medallions sit under the disc, inside the
-// screen; no sideways scroll; no page error. CLIP=1 also films the 393 walk-through (set, reveal, altar, a fight's pulses) as an mp4.
+// screen; no sideways scroll; no page error. CLIP=1 also films the 393 walk-through (set, reveal, altar, a fight's pulses) as an mp4; CLIP_ONLY=1 films it alone.
 //
 //   npm run web && node tools/kept-relics/shots.mjs
 import { execFileSync } from 'node:child_process';
@@ -74,8 +74,12 @@ const sideways = (page) => page.evaluate(() => document.documentElement.scrollWi
 const closeMenus = (page) => page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose')) || v.remove()));
 const openCouncil = (page) => page.evaluate(() => { const g = window.__game; document.getElementById('home').hidden = true; g.party.open('start', () => {}, { army: 'orcs', tier: 0 }); });
 
+/** When the clip's walk-through began, after the page loaded (seconds into the recording): the clip is cut from there. */
+let clipFrom = 0;
 async function walk(w, h, video) {
+  const t0 = Date.now();
   const { ctx, page } = await open(w, h, video);
+  if (video) clipFrom = Math.max(0, (Date.now() - t0) / 1000 - 0.5);
   const tag = video ? 'clip' : w;
   // ---- the War Council
   await openCouncil(page);
@@ -90,7 +94,8 @@ async function walk(w, h, video) {
   // ---- a socket's picker
   const s0 = await boxOf(page, '#ptRelics .krSocket[data-socket="1"]');
   await page.touchscreen.tap(s0.x, s0.y);
-  await wait(page, 700);
+  // (the drawer slides up: a tap waits till it stands)
+  await wait(page, video ? 1400 : 700);
   if (!video) await shot(page, 'picker', w);
   check(!!(await boxOf(page, '#krPicker .krGrid')), `${tag}: a tap on a socket opens its picker`);
   check(!(await scrolls(page, '#krPicker .omBody')), `${tag}: the picker does not scroll`);
@@ -201,13 +206,13 @@ async function walk(w, h, video) {
   await ctx.close();
 }
 
-for (const [w, h] of SIZES) await walk(w, h, false);
-if (CLIP) {
+if (!process.env.CLIP_ONLY) for (const [w, h] of SIZES) await walk(w, h, false);
+if (CLIP || process.env.CLIP_ONLY) {
   rmSync(`${OUT}/raw`, { recursive: true, force: true });
   await walk(393, 852, true);
   const raw = readdirSync(`${OUT}/raw`).filter((f) => f.endsWith('.webm'));
   if (raw.length) {
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${OUT}/raw/${raw[0]}`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', `${OUT}/kept-relics-393.mp4`]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(clipFrom), '-i', `${OUT}/raw/${raw[0]}`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', `${OUT}/kept-relics-393.mp4`]);
     console.log(`${OUT}/kept-relics-393.mp4`);
   }
   rmSync(`${OUT}/raw`, { recursive: true, force: true });

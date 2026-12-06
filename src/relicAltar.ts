@@ -40,7 +40,8 @@ export function openAltar(m: Meta, onChange: () => void, last: readonly AltarPul
       const card = el('div', `krPull kr-${KEPT[p.id].rarity}`);
       card.style.setProperty('--d', `${(times[i] ?? 0) / 1000}s`);
       card.style.setProperty('--krCol', RARITY_COLOUR[KEPT[p.id].rarity]);
-      card.append(relicIcon(p.id, rankOf(m, p.id), { px: 40 }), el('span', '', `×${p.n}`));
+      // (the relic its shards are of, in its colours, held yet or not)
+      card.append(relicIcon(p.id, Math.max(1, rankOf(m, p.id)), { px: 40 }), el('span', '', `×${p.n}`));
       if (p.to > p.from) card.append(el('small', '', p.from ? 'Rank up' : 'New!'));
       card.title = KEPT[p.id].name;
       row.append(card);
