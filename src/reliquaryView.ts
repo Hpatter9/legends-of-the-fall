@@ -88,7 +88,7 @@ function cellOf(m: Meta, id: KeptId, open: () => void): HTMLButtonElement {
   const cell = el('button', `krCell${rank ? '' : ' locked'}`);
   cell.type = 'button';
   cell.dataset.relic = id;
-  cell.append(relicIcon(id, rank, { px: 48, pips: rank > 0 }), el('b', '', rank ? KEPT[id].name : KEPT[id].rarity === 'unique' ? KEPT[id].name : '???'));
+  cell.append(relicIcon(id, rank, { px: 44, pips: rank > 0 }), el('b', '', rank ? KEPT[id].name : KEPT[id].rarity === 'unique' ? KEPT[id].name : '???'));
   const need = shardsNeed(id, rank);
   if (KEPT[id].rarity === 'unique' && !rank) cell.append(el('small', '', 'A feat'));
   else if (need !== undefined) {
@@ -110,13 +110,14 @@ export function relicCard(m: Meta, id: KeptId, back: () => void, onChange?: () =
   play('tap');
   const rank = rankOf(m, id);
   const d = KEPT[id];
-  const menu = ornateMenu({ id: 'krCard', kind: 'drawer', eyebrow: `${RARITY_NAME[d.rarity]} relic`, title: d.name, sub: rank ? rankWord(id, rank) : 'Not yet held', asked: true, onClose: undefined });
+  const menu = ornateMenu({ id: 'krCard', kind: 'sheet', eyebrow: `${RARITY_NAME[d.rarity]} relic`, title: d.name, sub: rank ? rankWord(id, rank) : 'Not yet held', asked: true, onClose: undefined });
   menu.root.addEventListener('click', (e) => e.target === menu.root && menu.close());
   const card = el('div', 'krCard');
   const text = el('div', 'krCardText');
   text.append(el('p', 'krLore', `“${d.lore}”`), el('p', 'krRule', keptRule(id, Math.max(1, rank))));
   if (rank > 0 && rank < ranksOf(id)) text.append(el('p', 'krNext', `${rankWord(id, rank + 1)}: ${rankDiff(id, rank, rank + 1).join(', ')}`));
-  card.append(relicIcon(id, rank, { px: 84, pips: rank > 0 }), text);
+  // (its frame stands out beyond the icon: room round it, so the words beside it are never under it)
+  card.append(relicIcon(id, rank, { px: 72, pips: rank > 0, room: true }), text);
   menu.body.append(card);
   const need = shardsNeed(id, rank);
   const well = menuWell(menu.body);
@@ -160,7 +161,7 @@ function revealOne(id: KeptId, from: number, rank: number): Promise<void> {
     box.style.setProperty('--krCol', RARITY_COLOUR[d.rarity]);
     const stage = el('div', `krStage${from ? '' : ' krUnlock'}`);
     // (an unlock starts as its silhouette: RELIC-FX's crack floods it with light, and at the flood it is the relic in its colours)
-    let icon = relicIcon(id, from ? rank : 0, { px: 112, pips: !!from });
+    let icon = relicIcon(id, from ? rank : 0, { px: 104, pips: !!from, room: true });
     stage.append(icon);
     box.append(stage, el('div', 'krWord', from ? `${rankWord(id, from)} → ${rankWord(id, rank)}` : d.rarity === 'unique' ? 'Unique!' : 'Unlocked!'));
     if (from) {
@@ -178,7 +179,7 @@ function revealOne(id: KeptId, from: number, rank: number): Promise<void> {
         void relicMoment('unlock', icon, {
           rarity: d.rarity,
           onReveal: () => {
-            const lit = relicIcon(id, rank, { px: 112, pips: true });
+            const lit = relicIcon(id, rank, { px: 104, pips: true, room: true });
             icon.replaceWith(lit);
             icon = lit;
             stage.classList.add('lit');

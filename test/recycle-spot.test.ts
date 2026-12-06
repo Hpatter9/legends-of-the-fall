@@ -47,3 +47,9 @@ test('the page: the zone is out of the bench, the drop asks the rules, and every
   assert.ok(main.includes('if (!recycleAsks(h.grade)) return this.recycleHero(h.id, card);'));
   assert.ok(!/if \(h\.grade < 2\) return this\.recycleHero/.test(main));
 });
+
+test('hidden is hidden in the deploy phase too: no medallion shows with no hero held', () => {
+  const sheet = readFileSync('src/recycleSpot.css', 'utf8');
+  // (the deploy phase's rule names the zone as `body[data-phase='deploy'] #recycleZone`; a bare `#recycleZone[hidden]` lost to it)
+  assert.match(sheet, /body\[data-phase='deploy'\] #recycleZone\[hidden\], #recycleZone\[hidden\] \{ display: none; \}/);
+});

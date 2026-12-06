@@ -631,7 +631,7 @@ export function effectText(id: BuildingId, level: number): string {
 export const BLURB: Record<BuildingId, string> = {
   treasury: 'Gold in the vault: every run starts richer. Nobody tell the goat where the key is.',
   barracks: 'Beds and a training yard: your heroes are tougher. The beds are, reportedly, a bit short.',
-  armoury: 'Smiths and weapon racks: your heroes hit harder. The smiths ask that you stop returning them bent.',
+  armoury: KEPT_RELICS.on ? 'The keep\'s relics behind glass, and the old weapon racks: your heroes hit harder, and its keepers find more relic shards.' : 'Smiths and weapon racks: your heroes hit harder. The smiths ask that you stop returning them bent.',
   mageTower: 'The king\'s own spires: mana comes quicker and new spells are taught. Mind the pigeons.',
   stable: 'Horses and a farrier: your heroes cover the ground quicker. The horses have opinions on pay.',
   library: 'Shelves of old campaigns: every hero learns more from every fight. Duchess has eaten the index.',

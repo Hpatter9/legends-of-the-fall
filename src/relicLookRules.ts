@@ -12,8 +12,33 @@ export const RARITY_GRADE: Readonly<Record<KeptRarity, number>> = { common: 1, r
 /** Each rarity's colour (the stand-in's letter and glow, the picker's edge). */
 export const RARITY_COLOUR: Readonly<Record<KeptRarity, string>> = { common: '#cfc6b4', rare: '#5aa0ff', epic: '#b06bff', legendary: '#ffbf3a', unique: '#ff5a6e' };
 
-/** The painted art a relic shows: the run relic's painting it was folded from, or none yet (its letter stands in). */
-export const relicArt = (id: KeptId): string | null => (KEPT[id].art ? `relics/${KEPT[id].art}.webp` : null);
+/** Until each relic's own painting lands, the nearest painted run relic stands in (`src/art/relics/`). One map: a painting that lands
+ *  replaces its line here and nothing else. A relic with no line shows its letter. The three folded in wear their own (`KeptDef.art`). */
+export const STAND_IN: Readonly<Partial<Record<KeptId, string>>> = {
+  squireSignet: 'oathRing',
+  barracksQuilt: 'winterCloak',
+  scribeInkwell: 'scholarScroll',
+  scoutLedger: 'dawnChart',
+  mourningBell: 'mossBell',
+  runeLoupe: 'spyglass',
+  astroLens: 'voidLens',
+  graveBell: 'ashTooth',
+  heraldHorn: 'thunderHorn',
+  lastLantern: 'emberBrand',
+  bloodWhetstone: 'whetstone',
+  kinshipCord: 'maneThread',
+  spellCrown: 'jewelCrown',
+  weakCodex: 'bookOfNames',
+  marrowChalice: 'holyChalice',
+  karnokHourglass: 'hourglass',
+  lichPhylactery: 'wyrmVial',
+};
+
+/** The painted art a relic shows: its own (the run relic it was folded from), else its stand-in, else none (its letter stands in). */
+export const relicArt = (id: KeptId): string | null => {
+  const art = KEPT[id].art ?? STAND_IN[id];
+  return art ? `relics/${art}.webp` : null;
+};
 
 /** The rank's pips: filled up to the rank, of five (a Unique has none). */
 export function rankPips(id: KeptId, rank: number): boolean[] {

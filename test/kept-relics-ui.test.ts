@@ -3,8 +3,8 @@
 // `tools/kept-relics/shots.mjs`.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { lookOf, medalSpot, MEDAL_EDGE, MEDAL_PX, rankDiff, rankPips, rankWord, RARITY_GRADE, whereFound } from '../src/relicLookRules';
+import { existsSync, readFileSync } from 'node:fs';
+import { lookOf, medalSpot, MEDAL_EDGE, MEDAL_PX, rankDiff, rankPips, rankWord, RARITY_GRADE, STAND_IN, whereFound } from '../src/relicLookRules';
 import { comboWith } from '../src/relicComboRules';
 import { KEPT, KEPT_IDS } from '../src/sim/keptRelics';
 
@@ -78,4 +78,15 @@ test('where the relics are wired in: the War Council, the fight, the Sanctum, th
   const css = readFileSync('src/keptRelics.css', 'utf8');
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css, /html\.lowPower \.krIcon \.krCombo/);
+});
+
+test('until its own painting lands, each relic wears the nearest painted run relic, kept in one map', () => {
+  for (const id of KEPT_IDS) {
+    const art = lookOf(id, 1).art;
+    assert.ok(art, `${id} has a picture`);
+    assert.ok(existsSync(`src/art/${art}`), `${id}: ${art} is a painting the game has`);
+  }
+  assert.equal(STAND_IN.karnokHourglass, 'hourglass');
+  // (the three folded in wear their own, not a stand-in)
+  for (const id of ['greatEmber', 'phoenixFeather', 'firstCrown'] as const) assert.equal(STAND_IN[id], undefined);
 });

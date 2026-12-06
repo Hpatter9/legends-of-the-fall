@@ -8,7 +8,8 @@ body[data-phase='deploy'] #recycleZone, #recycleZone {
   box-shadow: 0 0 0 2px #1b0c06, 0 4px 12px #000c, inset 0 0 12px #000a; touch-action: none; pointer-events: none;
   transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
 }
-#recycleZone[hidden] { display: none; }
+/* (hidden means hidden: the deploy phase's rule above names the zone more strongly than a bare [hidden] would, and showed it with no hero held) */
+body[data-phase='deploy'] #recycleZone[hidden], #recycleZone[hidden] { display: none; }
 body[data-phase='deploy'] #recycleZone .deployIcon, #recycleZone .deployIcon { width: 30px; height: 30px; }
 body[data-phase='deploy'] #recycleZone b, #recycleZone b { font: 700 12px/1.1 var(--body); letter-spacing: 0.04em; text-transform: uppercase; color: #ffe7b0; }
 body[data-phase='deploy'] #recycleZone span, #recycleZone span { font: 700 12px/1.1 var(--body); color: #ffd36a; }

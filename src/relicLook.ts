@@ -3,6 +3,7 @@
 // living frame for its rarity (`relicFrame`, rendered in Blender: `docs/notes/relic-fx.md`), the rank's pips and the combo mark.
 
 import { relicFrame } from './relicFx';
+import { FRAME_INSET } from './relicFxRules';
 import { lookOf } from './relicLookRules';
 import type { KeptId } from './sim/keptRelics';
 import { warmIcon } from './menuArt';
@@ -18,6 +19,8 @@ export interface RelicIconOpts {
   cls?: string;
   /** Hold its frame on its still picture (a locked relic's always is). */
   still?: boolean;
+  /** Keep room round it for its frame, which stands out beyond the icon's box (`FRAME_INSET`): where text or a tag sits close by. */
+  room?: boolean;
 }
 
 /** A relic's icon at a rank (0: locked, a dim silhouette). */
@@ -29,14 +32,16 @@ export function relicIcon(id: KeptId, rank: number, opts: RelicIconOpts = {}): H
   box.dataset.relic = id;
   box.style.width = box.style.height = `${px}px`;
   box.style.setProperty('--krCol', look.colour);
+  if (opts.room) box.style.margin = `${Math.ceil(px * FRAME_INSET)}px`;
   const art = document.createElement('i');
   art.className = 'krArt';
   if (look.art) {
+    // (the painting on its own layer, so a locked relic shows its silhouette on the window's colour)
     warmIcon(look.art);
-    art.style.backgroundImage = `url(${look.art})`;
-    art.style.backgroundSize = 'contain';
-    art.style.backgroundPosition = 'center';
-    art.style.backgroundRepeat = 'no-repeat';
+    const pic = document.createElement('i');
+    pic.className = 'krPic';
+    pic.style.backgroundImage = `url(${look.art})`;
+    art.append(pic);
   } else {
     art.classList.add('krGlyph');
     art.textContent = look.locked ? '?' : look.glyph;

@@ -128,6 +128,9 @@ async function walk(w, h, video) {
   await wait(page, 700);
   if (!video) await shot(page, 'card', w);
   check(!!(await boxOf(page, '#krCard .krRule')), `${tag}: a relic's card opens with its rule`);
+  check(!(await scrolls(page, '#krCard .omBody')), `${tag}: the card does not scroll: its sockets are in sight`);
+  check(await page.evaluate(() => { const i = document.querySelector('#krCard .krCard > .krIcon .rfFrame')?.getBoundingClientRect(); const t = document.querySelector('#krCard .krCardText')?.getBoundingClientRect(); return !!i && !!t && i.right <= t.left + 1; }), `${tag}: the card's frame stands clear of its words`);
+  check(!(await page.evaluate(() => getComputedStyle(document.getElementById('recycleZone')).display !== 'none')), `${tag}: no recycle medallion with no hero held`);
   await closeMenus(page);
   // ---- a reveal: shards unlock the Astrologer's Lens (cracks to colour), then rank the Loupe up (the rise plate)
   await page.evaluate(() => { const g = window.__game; const r = g.meta.reliquary; r.ranks.astroLens = 1; delete r.shards.astroLens; r.ranks.runeLoupe = 3; g.home.openReliquary(); });
@@ -135,10 +138,13 @@ async function walk(w, h, video) {
   await wait(page, video ? 2200 : 1100);
   if (!video) await shot(page, 'rankup', w);
   check(!!(await boxOf(page, '#krRevealCard .rsPlate')), `${tag}: a rank-up shows HERO-RISE's plate`);
+  const clearWord = () => page.evaluate(() => { const f = document.querySelector('#krRevealCard .krStage .rfFrame').getBoundingClientRect(); const wd = document.querySelector('#krRevealCard .krWord').getBoundingClientRect(); return f.bottom <= wd.top + 1; });
+  check(await clearWord(), `${tag}: "Rank II → Rank III" has its own line under the frame`);
   await page.evaluate(() => document.querySelector('#krRevealCard .omPrimary')?.click());
   await wait(page, video ? 2200 : 1100);
   if (!video) await shot(page, 'reveal', w);
   check(!!(await boxOf(page, '#krRevealCard .krStage.krUnlock.lit .krIcon:not(.krLocked)')), `${tag}: a relic unlocked cracks from its silhouette to its colours (RELIC-FX's unlock)`);
+  check(await clearWord(), `${tag}: "Unlocked!" has its own line under the frame`);
   await page.evaluate(() => document.querySelector('#krRevealCard .omPrimary')?.click());
   await wait(page, 600);
   await closeMenus(page);
@@ -168,12 +174,14 @@ async function walk(w, h, video) {
     await wait(page, 900);
     await shot(page, 'stall', w);
     check((await page.evaluate(() => document.querySelectorAll('#stall .hsWare .krIcon').length)) >= 4, `${w}: Hester's Relic shelf shows its bundles`);
+    check(await page.evaluate(() => [...document.querySelectorAll('#stall .hsWare')].filter((c) => c.querySelector('.krIcon')).every((c) => { const f = c.querySelector('.rfFrame').getBoundingClientRect(); const n = c.querySelector('.hsWareName').getBoundingClientRect(); return f.bottom <= n.top + 1; })), `${w}: each bundle's name shows in full, clear of its frame`);
     await page.evaluate(() => document.getElementById('stall')?.remove());
     // ---- the Reliquary's card on the Castle map
     await page.evaluate(() => window.__game.home.drawBuildingCard?.('armoury'));
     await wait(page, 800);
     await shot(page, 'building', w);
     check(await page.evaluate(() => /Reliquary/.test(document.querySelector('.omVeil .omTitle')?.textContent ?? '') && !!document.querySelector('.omVeil .krOpen')), `${w}: the Armoury's card is the Reliquary's, with Open the Reliquary`);
+    check(await page.evaluate(() => { const b = document.querySelector('.omVeil .krOpen').getBoundingClientRect(); const body = document.querySelector('.omVeil .omBody').getBoundingClientRect(); return b.top >= body.top && b.bottom <= body.bottom; }), `${w}: Open the Reliquary is in sight without a scroll`);
     await closeMenus(page);
     await page.evaluate(() => { document.getElementById('home').hidden = true; });
   }

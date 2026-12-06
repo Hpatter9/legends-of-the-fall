@@ -1319,6 +1319,13 @@ export class Home {
     const top = maxLevel(id);
     const menu = this.castleCard(id, b.name, this.cardSub(id, level, top));
     this.cardArt(menu.body, id, level);
+    // (KEPT-RELICS: the Reliquary keeps the collection: a tap away, under its picture, so it is in sight without a scroll)
+    if (id === 'armoury' && KEPT_RELICS.on) {
+      const go = el('button', 'krOpen', 'Open the Reliquary');
+      go.type = 'button';
+      go.addEventListener('click', () => (menu.close(), this.openReliquary()));
+      menu.body.append(go);
+    }
     menuNote(menu.body, BLURB[id]);
     const gives = menuWell(menu.body);
     gives.classList.add('crGives');
@@ -1336,13 +1343,7 @@ export class Home {
     if (strip) this.cardSection(menu.body, 'Rooms', strip);
     // (DEPTH-BUILD: the Barracks' Sparring Yard: two heroes spar while you are away, for bond points)
     if (id === 'barracks' && roomOpen(m.castle, 'sparringYard')) this.cardSection(menu.body, 'Sparring Yard', this.sparringYard());
-    // (KEPT-RELICS: the Reliquary keeps the collection: a tap away from its card)
-    if (id === 'armoury' && KEPT_RELICS.on) {
-      const go = el('button', 'krOpen', 'Open the Reliquary');
-      go.type = 'button';
-      go.addEventListener('click', () => (menu.close(), this.openReliquary()));
-      this.cardSection(menu.body, 'The relics', go);
-    }
+
     this.buildButton(menu, id, cost, cost === null ? 0 : buildMs(id, level + 1), cost !== null && m.crowns >= cost, () => startBuild(m, id, Date.now()));
   }
 

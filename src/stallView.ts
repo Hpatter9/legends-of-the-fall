@@ -188,7 +188,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       return box;
     }
     if (w.type === 'book') return bookIcon(bookById(w.book)!, px);
-    if (w.type === 'relic') return relicIcon(w.relic, rankOf(m, w.relic), { px });
+    if (w.type === 'relic') return relicIcon(w.relic, rankOf(m, w.relic), { px: Math.round(px * 0.72), room: true });
     if (w.type === 'gear') {
       const i = itemIcon({ id: 0, ...w.item }, EQUIP_BASES[w.item.base].slot, 'big');
       i.style.width = i.style.height = `${px}px`;
