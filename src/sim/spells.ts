@@ -15,6 +15,7 @@ import { passiveCan, passiveCast, tickPassives } from './spellPassiveFx';
 import { displace, moveMany } from './toolkit/move';
 import { relicFoeSlow, relicMana, relicSpeed } from './relicFight';
 import { perkSpeed, perkSpell, spellCost, spellHook, spellPower } from './traitPerks';
+import { keptCast, keptDecreeMult } from './keptFight';
 
 export type SpellId =
   | 'heal' | 'meteor' | 'haste' | 'shield' | 'chain' | 'frost' | 'rally' | 'quake' | 'smite' | 'resurrect' | 'poison'
@@ -345,6 +346,8 @@ export interface DecreeState {
   id: string;
   fill: number;
   used: boolean;
+  /** KEPT-RELICS: this is the Crown of the First King's second Decree. */
+  second?: boolean;
 }
 /** The Decree's meter: its top, and what feeds it (the spill one for one, three quarters of the mana spent on spells, and a trickle a second). */
 export const DECREE_FULL = 8;
@@ -353,7 +356,8 @@ export const DECREE_PER_SEC = 0.1;
 /** Add to the meter (to its top); nothing when no Decree is armed or it was cast. */
 export function feedDecree(b: Battle, n: number): void {
   const d = b.spells.decree;
-  if (d && !d.used && n > 0) d.fill = Math.min(DECREE_FULL, Math.round((d.fill + n) * 1000) / 1000);
+  // (KEPT-RELICS: the Herald's Horn fills it faster)
+  if (d && !d.used && n > 0) d.fill = Math.min(DECREE_FULL, Math.round((d.fill + n * (b.kr ? keptDecreeMult(b) : 1)) * 1000) / 1000);
 }
 
 /** Mana gain for one tick; what will not fit in the bar goes to the spill, and the spill tops the bar up when there is room. With a Decree armed
@@ -660,6 +664,8 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   s.events.push({ kind: 'spell', id, u, v });
   // (kept in the fight's log with the heroes' ultimates, so a recorded fight replays whole: `orders.ts`)
   if (echo === undefined) (b.log ??= []).push({ t: b.t, kind: 'spell', id, u, v });
+  // (KEPT-RELICS: the Spellwoven Crown's stack)
+  if (echo === undefined && b.kr) keptCast(b, s.events);
   const ev = s.events;
   const fx = (to: Unit) => ev.push({ kind: 'spellfx', id, to: to.id });
   // (KING-FIRST 9: a passive plays the spell its own way; the rest (the mana back, the perks' echo) follows as ever)

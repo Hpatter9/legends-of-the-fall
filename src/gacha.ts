@@ -20,6 +20,8 @@ import { cardFlourish, loadSummonFx } from './summonFx';
 import { modesHidden } from './sim/hiddenModes';
 import { toolsOn } from './toolHooks';
 import { sweepImg } from './sweepIcons';
+import { openAltar } from './relicAltar';
+import { KEPT_RELICS } from './sim/keptRelics';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -57,6 +59,16 @@ export class Gacha {
     });
     // (the cards are sized to the screen: again if it changes while they hold the stage)
     window.addEventListener('resize', () => this.fitStage());
+    // (KEPT-RELICS: the Relic Altar, beside the heroes' altar: its own card, its own odds and pity, `relicAltar.ts`)
+    if (KEPT_RELICS.on) {
+      const altar = document.createElement('button');
+      altar.id = 'relicAltarBtn';
+      altar.type = 'button';
+      altar.className = 'krAltarBtn';
+      altar.textContent = 'Relic Altar · stones for relic shards';
+      altar.addEventListener('click', () => openAltar(this.meta, () => this.refresh()));
+      $('pity').after(altar);
+    }
   }
 
   open(): void {

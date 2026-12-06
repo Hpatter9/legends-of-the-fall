@@ -35,6 +35,10 @@ import { AmbientLayer } from './render/ambientLayer';
 import { heroGearShot } from './gearRules';
 import { watchGear, type GearAnchor } from './gearPlates';
 import { SCENE_LIFE } from './render/ambientScenes';
+import { relicIcon } from './relicLook';
+import { rankWord } from './relicLookRules';
+import { rankOf } from './sim/keptCollection';
+import { KEPT, KEPT_RELICS, keptRule, RARITY_NAME } from './sim/keptRelics';
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -50,12 +54,14 @@ const img = (src: string, cls = '', alt = ''): HTMLImageElement => {
 };
 
 type AnyTab = StallTab | Trader;
-const TAB_NAMES: Record<AnyTab, string> = { books: 'Books', gear: 'Gear', tomes: 'Tomes', chests: 'Chests', sell: 'Sell', repair: 'Repair', enchant: 'Enchant', caravan: TRADER_NAMES.caravan.tab, gloaming: TRADER_NAMES.gloaming.tab };
+const TAB_NAMES: Record<AnyTab, string> = { books: 'Books', gear: 'Gear', relics: 'Relics', tomes: 'Tomes', chests: 'Chests', sell: 'Sell', repair: 'Repair', enchant: 'Enchant', caravan: TRADER_NAMES.caravan.tab, gloaming: TRADER_NAMES.gloaming.tab };
 const TAB_ICON: Record<AnyTab, () => string> = {
   caravan: () => shopArt('caravan-master'),
   gloaming: () => shopArt('gloaming-dealer'),
   books: () => shopArt('book-manual-common'),
   gear: () => 'gear/gear-64.webp',
+  // (KEPT-RELICS: the Relic shelf)
+  relics: () => 'relics/phoenix.webp',
   tomes: () => TOME_ICON.small,
   chests: () => shopArt('coin-purse'),
   sell: () => shopArt('sell'),
@@ -68,7 +74,8 @@ const STALL_MEDAL: Partial<Record<AnyTab, PbIcon>> = { books: 'stall-books', gea
 /** Repair all asks first above this many crowns. */
 const ASK_OVER = 500;
 
-const STALL_TAB_LIST: readonly StallTab[] = ['books', 'gear', 'tomes', 'chests', 'sell', 'repair', 'enchant'];
+// (KEPT-RELICS: the Relic shelf beside the gear, while the relics are on)
+const STALL_TAB_LIST = (): readonly StallTab[] => (KEPT_RELICS.on ? ['books', 'gear', 'relics', 'tomes', 'chests', 'sell', 'repair', 'enchant'] : ['books', 'gear', 'tomes', 'chests', 'sell', 'repair', 'enchant']);
 const KIND_PLURAL: Record<BookDef['kind'], string> = { manual: 'Manuals', grimoire: 'Grimoires', hymnal: 'Hymnals', bestiary: 'Bestiaries', universal: 'Universal books' };
 
 type SellFilter = 'all' | 'common' | 'rare' | 'epic' | 'books';
@@ -138,7 +145,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     // (the tabs)
     const tabs = el('div', 'hsTabs');
     tabs.setAttribute('role', 'tablist');
-    const here: AnyTab[] = [...STALL_TAB_LIST, ...(caravanHere(m, day) ? (['caravan'] as const) : []), ...(gloamingHere(m, day) ? (['gloaming'] as const) : [])];
+    const here: AnyTab[] = [...STALL_TAB_LIST(), ...(caravanHere(m, day) ? (['caravan'] as const) : []), ...(gloamingHere(m, day) ? (['gloaming'] as const) : [])];
     tabs.style.gridTemplateColumns = `repeat(${here.length}, 1fr)`;
     tabs.classList.toggle('many', here.length > 6);
     for (const t of here) {
@@ -163,7 +170,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     }
     const body = el('div', 'hsBody');
     if (tab === 'caravan' || tab === 'gloaming') traderTab(body, tab, day);
-    else if (tab === 'books' || tab === 'gear' || tab === 'tomes') shelfTab(body, day);
+    else if (tab === 'books' || tab === 'gear' || tab === 'tomes' || tab === 'relics') shelfTab(body, day);
     else if (tab === 'chests') body.append(...chestShopCards(m, changed, draw));
     else if (tab === 'sell') sellTab(body, day);
     else if (tab === 'enchant') enchantTab(body, day);
@@ -181,6 +188,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       return box;
     }
     if (w.type === 'book') return bookIcon(bookById(w.book)!, px);
+    if (w.type === 'relic') return relicIcon(w.relic, rankOf(m, w.relic), { px: Math.round(px * 0.72), room: true });
     if (w.type === 'gear') {
       const i = itemIcon({ id: 0, ...w.item }, EQUIP_BASES[w.item.base].slot, 'big');
       i.style.width = i.style.height = `${px}px`;
@@ -191,11 +199,11 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     box.style.width = box.style.height = `${px}px`;
     return box;
   };
-  const wareName = (w: Ware | TradeWare): string => (w.type === 'ore' ? oreWareName(w) : w.type === 'book' ? bookById(w.book)!.title : w.type === 'gear' ? itemName(w.item) : w.type === 'remedy' ? REMEDIES[w.remedy].name : TOMES[w.size].name);
+  const wareName = (w: Ware | TradeWare): string => (w.type === 'relic' ? `${KEPT[w.relic].name} ×${w.n}` : w.type === 'ore' ? oreWareName(w) : w.type === 'book' ? bookById(w.book)!.title : w.type === 'gear' ? itemName(w.item) : w.type === 'remedy' ? REMEDIES[w.remedy].name : TOMES[w.size].name);
 
   const shelfTab = (body: HTMLElement, day: number): void => {
     const st = stockOf(m, day);
-    const wares = tab === 'books' ? st.books : tab === 'gear' ? st.gear : st.tomes;
+    const wares = tab === 'books' ? st.books : tab === 'gear' ? st.gear : tab === 'relics' ? st.relics : st.tomes;
     const grid = el('div', 'hsShelf');
     for (const w of wares) {
       const left = copiesLeft(m, w, day);
@@ -218,6 +226,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       const held = BOOKS.filter((b) => copiesOf(m, b.id) > 0);
       body.append(el('p', 'hsNote', held.length ? `In your bag: ${held.map((b) => `${b.title}${copiesOf(m, b.id) > 1 ? ` ×${copiesOf(m, b.id)}` : ''}`).join(', ')}. A hero reads one from its page, under its skills.` : 'Books teach a hero a new skill. A hero reads one from its page, under its skills; each fight it fights in is a fight of study. Rare books are found in chests.'));
     } else if (tab === 'gear') body.append(el('p', 'hsNote', 'Fresh stock every morning, at the level your armies have reached. Gear wears a little with every wave it is fought in: mend it on the Repair tab.'));
+    else if (tab === 'relics') body.append(el('p', 'hsNote', 'Relic shards: enough unlock a relic, more rank it up. The king carries three, set in the War Council.'));
     else body.append(el('p', 'hsNote', 'A tome is read to a hero from its page, for XP.'));
   };
 
@@ -253,6 +262,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       const b = bookById(w.book)!;
       kindLine = `${RARITY_WORDS[b.rarity]} ${KIND_NAMES[b.kind]}`;
     } else if (w.type === 'gear') kindLine = `${RARITY_NAMES[w.item.rarity]} ${EQUIP_BASES[w.item.base].slot} · Lv ${w.item.level}`;
+    else if (w.type === 'relic') kindLine = `${RARITY_NAME[KEPT[w.relic].rarity]} relic · ${w.n} shards`;
     const menu = ornateMenu({ id: 'stallSheet', kind: 'drawer', eyebrow: trader ? 'A trader’s ware' : 'Hester’s Stall', title: wareName(w), sub: kindLine || undefined });
     const close = (): void => menu.close();
     menu.root.addEventListener('click', (e) => e.target === menu.root && close());
@@ -275,6 +285,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       sheet.append(el('p', 'hsLine', hasAbility(it.rarity) ? `${stats.abilities[0]?.name}: ${describeAbility(base.ability, stats.abilities[0]?.s ?? 1)}` : `Epic and up: ${base.ability.name}`));
       sheet.append(el('p', 'hsLine', `Durability ${maxDurability(it)}: it loses a point for each wave it is worn in.`));
     } else if (w.type === 'tome') sheet.append(el('p', 'hsLine', `${TOMES[w.size].xp.toLocaleString('en-GB')} XP for one hero, read from its page.`));
+    else if (w.type === 'relic') sheet.append(el('p', 'hsLine', `${keptRule(w.relic, Math.max(1, rankOf(m, w.relic)))} ${rankOf(m, w.relic) ? `You hold it at ${rankWord(w.relic, rankOf(m, w.relic))}.` : 'You have not unlocked it yet.'}`));
     else if (w.type === 'remedy') sheet.append(el('p', 'hsLine', `A remedy: ${REMEDIES[w.remedy].text}, used between waves from the run's pack. You own ${m.satchel?.[w.remedy] ?? 0}; a run takes up to five (one Elixir), chosen in the War Council’s supplies (the Supplies tab on its right edge).`));
     const why = trader ? whyNotBuyFrom(m, trader, w as TradeWare, todayKey()) : whyNotBuy(m, w as Ware, todayKey());
     if (why) menuNote(sheet, why).classList.add('hsWhy');

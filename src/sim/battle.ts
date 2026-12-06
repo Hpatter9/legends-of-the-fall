@@ -52,6 +52,8 @@ import { fxHurt, fxKill, fxRevive, fxStart, hidden } from './equipFx';
 import { powerFell, powerSpare, powersOn } from './setPowers';
 import { mergeEffects, type RelicHooks } from './relics';
 import { relicBlow, relicFall, relicHurt, relicRose, relicStart } from './relicFight';
+import { featuredOf, isShade, keptDamage, keptFell, keptSpare, keptStart, keptSummon, keptTick, keptTraits, type KeptState } from './keptFight';
+import type { KeptId, KeptLoadout } from './keptRelics';
 import { landCombo, startCombo, tickCombo, type ComboState } from './combos';
 import { startDuoCombos, type DuoState } from './duoCombos';
 import type { EquipStats } from './equipment';
@@ -278,6 +280,9 @@ export interface Unit {
   life?: number;
   /** The summons and shapes a run's hero brings from its last wave, put on the field as the fight begins (`startKept`, `carry.ts`). */
   kept?: Kept;
+  /** KEPT-RELICS: a shade of the Phylactery until this time (it cannot be hurt; Infinity with Undead 4), and whether it has been one. */
+  shadeUntil?: number;
+  shadeDone?: boolean;
   /** A hero of the Last Stand: the tile it guards, how far (in tiles) it may stray from it, and whether it is a tank that goes for the foes heading for the king (`standAi.ts`). */
   post?: { u: number; v: number; leash: number; tank: boolean };
   /** Electrified arrows active until then (Archer + Lightning Mage duo). */
@@ -396,6 +401,8 @@ export type BattleEvent =
   | { kind: 'wisp'; by: number; u: number; v: number; ms: number }
   /** A relic's rule has fired on this hero (RELICS-2: the Phoenix's rise, the Warden's Medal, the Harness): the page shows its icon over it. */
   | { kind: 'relic'; to: number; id: string }
+  /** KEPT-RELICS: one of the king's relics acted (`keptFight.ts`): the page pulses its medallion by the king's disc (`to`: on that hero). */
+  | { kind: 'kept'; id: KeptId; to?: number }
   /** A hero is promoted (merged up to `grade`): the page plays it (`promote` in the page's fx). */
   | { kind: 'promote'; to: number; grade: number }
   /** A boss changes form (`bossPhases.ts`): the fight is held for `ms` while the page plays it. */
@@ -513,6 +520,11 @@ export interface Battle {
   trial?: TrialFight;
   /** How long a fallen hero lies before a life raises it, when not `REVIVE_MS` (Support III's Rallying Cry). */
   reviveMs?: number;
+  /** KEPT-RELICS: the share of its health a hero a life raises rises with, when not `REVIVE_HP` (the Mourning Bell). */
+  reviveHp?: number;
+  /** KEPT-RELICS: the king's relics this fight carries (`Stage.keptRelics`), and what they count (`keptFight.ts`); absent with none. */
+  keptRelics?: KeptLoadout;
+  kr?: KeptState;
   /** Time still to hold the fight for a boss changing form (ms); nothing moves while it runs down. */
   pause?: number;
   /** Every hero's healing is multiplied by this (a calamity ascension). */
@@ -661,6 +673,8 @@ export interface Stage {
   move?: number;
   /** The relics' hooks (`relics.ts`), read when the fight starts. */
   relics?: { team: TraitEffects; first?: number; revive?: boolean; set?: SetHooks; hooks?: RelicHooks };
+  /** KEPT-RELICS: the king's relics a run carries (`keptRelics.ts`); none when unset, so a fight made outside a run has none. */
+  keptRelics?: KeptLoadout;
   /** The land the fight is on (`areaFor` in run.ts); the highlands when unset. */
   area?: Area;
   /** The board's size in tiles, for a board made from the seed (a calamity's fights are on a bigger one); the usual `W` x `D` when unset. */
@@ -763,6 +777,7 @@ export function startBattle(seed: number, band: string | readonly string[] = 'sk
   if (stage.foes?.speed && stage.foes.speed !== 1) b.foeSpeed = stage.foes.speed;
   if (stage.relics) b.relics = stage.relics;
   if (stage.featured) b.featured = stage.featured;
+  if (stage.keptRelics?.length) b.keptRelics = stage.keptRelics;
   if (stage.rift) { b.rift = { ...stage.rift }; b.riftBoss = stage.riftBoss; }
   if (stage.heal && stage.heal !== 1) b.heroHeal = stage.heal;
   if (stage.foeHeal && stage.foeHeal !== 1) b.foeHeal = stage.foeHeal;
@@ -904,6 +919,8 @@ export function addUnit(b: Battle, defId: string, u: number, v: number, boost: B
   if (def.side === 'hero' && boost.kept) unit.kept = boost.kept;
   // (a hero with a kit starts with its pool: stamina full, mana a part, or what it carried from the run's last wave)
   if (def.side === 'hero' && !def.summon && heroKitOf(unit)) startPool(unit, boost.charge);
+  // (KEPT-RELICS: the Gravecaller's Bell: what the heroes call up is stronger)
+  if (def.side === 'hero' && def.summon && b.kr) keptSummon(b, unit);
   b.units.push(unit);
   return unit;
 }
@@ -1024,7 +1041,9 @@ function startKits(b: Battle): void {
 /** Fix the placed heroes' trait bonuses: attack and health now, the rest read by the hooks as the fight goes. */
 function applyTraits(b: Battle): void {
   // (TRAIT-PERKS: the daily's featured trait counts one hero more, in place of its old doubled bonus; with the perks off, as it was)
-  let fx = mergeEffects(traitEffects(kindsOf(b.units), b.featured), b.relics?.team ?? {});
+  // (KEPT-RELICS: the Kinship Cord's traits count one hero more too, `keptTraits`)
+  keptTraits(b);
+  let fx = mergeEffects(traitEffects(kindsOf(b.units), featuredOf(b)), b.relics?.team ?? {});
   if (b.featured && !TRAIT_PERKS.on) for (const e of legacyFeatured(b.featured, kindsOf(b.units))) fx = mergeEffects(fx, e);
   b.traits = fx;
   // (a war drum: the foes stand a while before they act)
@@ -1044,6 +1063,8 @@ function applyTraits(b: Battle): void {
   }
   // (RELICS-2: the relics' start-of-fight rules: the king's first mana, the prices on the heroes and foes, the back row's cloak)
   relicStart(b);
+  // (KEPT-RELICS: the king's relics' start: their numbers on the heroes, the first mana, the lives' rules; nothing without relics)
+  if (b.keptRelics) keptStart(b, b.spells.events);
 }
 
 /** The kind's stats as this fighter uses them: a team's reach bonus lengthens its shots from height. */
@@ -1101,6 +1122,7 @@ function stepOnce(b: Battle): BattleEvent[] {
   if (b.rites?.id !== undefined) tickRites(b, out);
   // (TEN-LIVES: a fallen hero whose five seconds are up rises, a life spent)
   if (b.lives) tickLives(b, out);
+  if (b.kr) keptTick(b, out);
   if (b.bonds) tickBonds(b);
   if (b.warnings) tickWeakness(b, out);
   if (b.warnings) tickSignatures(b, out);
@@ -1245,6 +1267,8 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   if (!to.alive) return false;
   // (TEN-LIVES: a hero a life has just raised is safe for a moment)
   if (to.safeUntil !== undefined && to.safeUntil > b.t) return false;
+  // (KEPT-RELICS: a shade of the Phylactery cannot be hurt)
+  if (to.shadeUntil !== undefined && isShade(to, b.t)) return false;
   // (a burrower underground is struck by nothing but its own ailments, RPG-SPELLS)
   if (to.under && src !== 'dot') return false;
   // (EIDOLON-RIDERS: a blinded fighter's blows and skills miss the other side, `blindMiss`; its burns and poisons still bite)
@@ -1264,6 +1288,8 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   // (ARMY-WEAKNESS: the army's foes take more from a class it is weak to, less from one it resists; never in a duel, `armyWeakness.ts`)
   const match = b.foeArmy && by !== to ? fightMatch(b, creditOf(b, by), to) : undefined;
   if (match) dmg = Math.max(1, Math.round(dmg * matchMult(match)));
+  // (KEPT-RELICS: the king's relics' share of a blow: the weakness's, the Lantern's, the Whetstone's, the Crown's, a shade's)
+  if (b.kr) dmg = keptDamage(b, by, creditOf(b, by), to, dmg, match);
   // (WEEKLY-TRIAL: the week's rules: a class's harder blows, and a blow turned back on its striker, `trialRules.ts`; none outside the trial)
   let back = 0;
   if (b.trial && by !== to) ({ dmg, back } = trialHurt(b.trial, by, creditOf(b, by), to, dmg, src, splash));
@@ -1434,6 +1460,8 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   if (killed && to.nem && nemSpare(to, out)) killed = false;
   // (TRAIT-PERKS: Death's Door, the Death Poem, the Resurrection)
   if (killed && b.perk && perkSpare(b, to, out)) killed = false;
+  // (KEPT-RELICS: the Phoenix Feather, Karnok's Hourglass, the Phylactery's shade)
+  if (killed && b.kr && to.side === 'hero' && keptSpare(b, to, out)) killed = false;
   if (!killed && to.eq) fxHurt(b, to, out);
   if (killed) {
     // (DEPTH-BUILD: the Chapel's Last Rites marks the first hero to fall in the wave to rise)
@@ -1451,6 +1479,7 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
     if (to.nem?.avengers) endAvengers(b, to);
     // (RELICS-2: the run's tally, the Harness's haste and the Warden's Medal)
     relicFall(b, to, out, credit ? by : undefined);
+    if (b.kr) keptFell(b, to, out);
     if (powersOn(b)) powerFell(b, to, out);
     // (a hero's shape ends as it falls, so a hero raised again rises in its own: SUMMON-TIMERS)
     if (realHero(to) && shapesOf(to, b.t).length) endShapes(to);

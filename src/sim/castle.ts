@@ -18,7 +18,8 @@ export interface Building {
 export const BUILDINGS: Record<BuildingId, Building> = {
   treasury: { id: 'treasury', name: 'Treasury', perLevel: '+10 starting gold', costs: [50, 100, 180, 300, 500] },
   barracks: { id: 'barracks', name: 'Barracks', perLevel: '+6% hp for every hero', costs: [60, 120, 200, 320, 520, 850, 1400] },
-  armoury: { id: 'armoury', name: 'Armoury', perLevel: '+5% attack for every hero; repairs 4% cheaper', costs: [60, 120, 200, 320, 520, 850, 1400] },
+  // (KEPT-RELICS: the Armoury is the Reliquary now, on the same plot: its attack kept, and a little more of the relics by level, `reliquaryShards`)
+  armoury: { id: 'armoury', name: 'Reliquary', perLevel: '+5% attack for every hero; repairs 4% cheaper; more relic shards at levels 2, 4 and 6', costs: [60, 120, 200, 320, 520, 850, 1400] },
   stable: { id: 'stable', name: 'Stable', perLevel: '+4% move speed for every hero', costs: [60, 120, 200, 320, 520] },
   library: { id: 'library', name: 'Library', perLevel: '+6% XP from every fight; study goes faster, and more heroes can study at once', costs: [60, 120, 200, 320, 520] },
   // (KING-FIRST 1: seven levels; each opens a row of the king's school, levels 1 to 4 also speed the mana, 5 to 7 add to the mana a fight starts with)

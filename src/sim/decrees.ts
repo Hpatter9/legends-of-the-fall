@@ -13,6 +13,7 @@
 import { defOf, type Battle, type Unit } from './battle';
 import { burnFor, chillFor, cleanse, curseFor, freezeFor, poisonFor, shockFor, unfear } from './ailments';
 import { CHAIN_POWER, DECREE_FULL, HEX_MS, HEX_MULT, HASTE_MS, KING, kingStrike, LANCE_POWER, METEOR_POWER, SLOW_MS, type SpellId } from './spells';
+import { crownsDecree } from './keptFight';
 
 export type DecreeId = 'standFast' | 'redSky' | 'longWinter' | 'tempest' | 'rosePrice' | 'stopClock' | 'highNoon' | 'gildedToll';
 
@@ -48,7 +49,8 @@ export const TOLL_HEAL = 0.15;
 
 /** Put the ruler's Decree on a fight (the page, as the fight is set up). Unknown ids are ignored. */
 export function armDecree(b: Battle, id: string): void {
-  if (id in DECREES) b.spells.decree = { id, fill: 0, used: false };
+  // (KEPT-RELICS: the Crown of the First King: the first comes full, and a second follows it, `castDecree`)
+  if (id in DECREES) b.spells.decree = { id, fill: b.keptRelics && crownsDecree(b) ? DECREE_FULL : 0, used: false };
 }
 
 export const decreeReady = (b: Battle) => b.phase === 'fight' && !!b.spells.decree && !b.spells.decree.used && b.spells.decree.fill >= DECREE_FULL;
@@ -62,6 +64,11 @@ export function castDecree(b: Battle): boolean {
   if (!decreeReady(b) || b.duel) return false;
   const s = b.spells.decree!;
   s.used = true;
+  // (KEPT-RELICS: the Crown of the First King: the meter starts again for a second, once)
+  if (b.keptRelics && crownsDecree(b) && !s.second) {
+    b.spells.decree = { id: s.id, fill: 0, used: false, second: true };
+    b.spells.events.push({ kind: 'kept', id: 'firstCrown' });
+  }
   const dc = DECREES[s.id as DecreeId];
   const ev = b.spells.events;
   ev.push({ kind: 'decree', id: dc.id, look: dc.look });

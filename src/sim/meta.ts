@@ -55,6 +55,7 @@ import { readQuests, type QuestState } from './quests';
 import { readEidolons, type EidolonMeta } from './warHorn';
 import { readFormations, readTactics } from './tacticPick';
 import { readHallSets, readRest } from './hall';
+import { readReliquary, type Reliquary } from './keptCollection';
 
 export { DUPLICATE_SHARDS, LUCKY_ODDS, LUCKY_RANK_SHARDS };
 /** Shards each rank needs in all: rank 1 at 1, rank 2 at 3, rank 3 at 6, rank 4 at 10. */
@@ -263,6 +264,9 @@ export interface Meta {
   eidolons?: EidolonMeta;
   /** Hester's Stall (`stall.ts`): the day's sales by ware, the crowns ever spent there (standing), the day it was last looked at, and the
    *  pieces sold today (to buy back). Saves from before have none: standing 1, nothing bought. */
+  /** KEPT-RELICS: the king's relic collection (`keptCollection.ts`): each relic's rank and shards, the three set, the altar's pulls. Made
+   *  with the three starting Commons the first time it is read (`reliquaryOf`), so an older save has none until then. */
+  reliquary?: Reliquary;
   stall?: {
     day: number; sold: Record<string, number>; spent: number; seen?: number; soldToday?: { item: Equipment; price: number }[];
     /** The visiting traders (`traders.ts`): Calamity guardians felled, the day the Gloaming Dealer stands at the stall, a Dealer due on the page's next look, and each trader's sales for the visit (the caravan's week, the Dealer's guardian count). */
@@ -674,6 +678,9 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       delete (m as { codexPaid?: unknown }).codexPaid;
       // (saves from before the combos have none seen)
       m.combosSeen = readCombosSeen(m.combosSeen);
+      // (KEPT-RELICS: the relic collection, read with care; a save from before has none, and is given the three starting Commons when first read)
+      m.reliquary = readReliquary(m.reliquary);
+      if (!m.reliquary) delete m.reliquary;
       // (saves from before the first-time reveals count every hero they own as seen)
       m.heroesSeen = readHeroesSeen(m.heroesSeen, m.unlocked);
       // (saves from before the auto tickets have none: a full day's worth)
