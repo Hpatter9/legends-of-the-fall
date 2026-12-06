@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.729.0',
+    date: '2026-12-05',
+    title: 'No more accidental recycling',
+    notes: ['The recycle spot is now a round medallion in the board\'s top left corner, shown only while a hero is held, clear of the bench.', 'Letting go near a match always merges, and every recycle asks first.'],
+  },
+  {
     version: '0.728.0',
     date: '2026-12-05',
     title: 'Saves kept when you switch away',

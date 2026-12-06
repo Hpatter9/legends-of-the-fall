@@ -866,9 +866,11 @@
   <div id="fightHud"></div>
   <div id="traits"></div><div id="traitLine"><div id="traitHint"></div><div id="runeRow"><button id="mergeAll" hidden>Auto merge</button><button id="satchelBtn" type="button" hidden aria-label="Satchel: relics, remedies and every hero’s runes" title="Satchel: relics, remedies and every hero’s runes"></button></div></div>
   <div id="relics" hidden></div>
-  <div id="benchWrap"><div id="benchView"><div id="bench"></div></div><div id="recycleZone" hidden><img class="deployIcon" src="ui/combat-icon-recycle.png" alt="" draggable="false"><b>Recycle</b><span id="recycleGold"></span></div></div>
+  <div id="benchWrap"><div id="benchView"><div id="bench"></div></div></div>
   <div id="buttons"><div id="hireHint" hidden role="status">Hire to start: your five are the pool you hire from. Tap Hire below to put two on the board.</div><button id="summon">Hire</button><button id="auto" title="Place the heroes for me">Auto</button><button id="homeBtn">Home</button><button id="fight" class="primary" disabled>Fight!</button></div>
 </div>
+<!-- RECYCLE-SPOT: the recycle zone, a medallion in the board's top-left corner while a bench hero is held (docs/notes/recycle-spot.md) -->
+<div id="recycleZone" hidden><img class="deployIcon" src="ui/combat-icon-recycle.png" alt="" draggable="false"><b>Recycle</b><span id="recycleGold"></span></div>
 <div id="result" hidden>
   <div id="banner"></div>
   <div id="jrHead" hidden></div>
