@@ -331,7 +331,7 @@ export const STEPS: readonly CoachStep[] = [
     part: 'camp',
     title: 'Your heroes',
     // (TUTORIAL-REFRESH: the Heroes tab is the Hero Field; the roster and its Upgrade all are gone)
-    line: 'Heroes keep their levels after a run. In the Heroes tab, tap one on the field for its gear, skills and rank.',
+    line: 'Heroes keep their levels after a run. In the Heroes tab, tap one on the field for its skills and rank.',
     target: 'tabHeroes',
     loose: true,
     due: home,

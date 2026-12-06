@@ -11,6 +11,7 @@ import { heroName } from './sim/heroNames';
 import { layPlates } from './riseRules';
 import { gearDiff, type GearShot } from './gearRules';
 import { iconHtml } from './sweepIcons';
+import { GEAR } from './sim/equipment';
 
 /** Where a plate goes: the anchor's centre across, the top it sits above, where it may hang under instead, and the band it keeps to. */
 export type GearAnchor = { x: number; y: number; under?: number; lo?: number; hi?: number } | null;
@@ -46,6 +47,8 @@ export function clearGear(): void {
 
 /** The heroes' shots before a change; `show` after it puts up a plate for each hero whose numbers moved. `shot` reads a hero (by kind). */
 export function watchGear(kinds: readonly string[], shot: (kind: string) => GearShot): { show: (at: (kind: string) => GearAnchor) => void } {
+  // (KEPT-RELICS 4: no gear, no plate)
+  if (!GEAR.on) return { show: () => undefined };
   const before = new Map(kinds.map((k) => [k, shot(k)]));
   return {
     show: (at) => {

@@ -257,7 +257,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     // (the id is the old tavern's, kept: saves record it)
     lines: [
       'Your heroes stand on this plain in rows: drag to look along them, pinch to look closer.',
-      'Tap a hero for its sheet, to upgrade it, gear it and spend its talents; a gold chevron means an upgrade is ready.',
+      'Tap a hero for its sheet, to upgrade it and spend its talents; a gold chevron means an upgrade is ready.',
       'The shadowed crowd behind them are heroes still to unlock: tap it to learn how.',
     ],
     art: 'ui/buttons/tab-heroes.webp',

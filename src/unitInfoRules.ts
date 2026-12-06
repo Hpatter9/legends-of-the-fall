@@ -17,7 +17,7 @@ import { FOE_LORE } from './sim/codexLore';
 import { HERO_NAMES, heroName } from './sim/heroNames';
 import { TRAITS, traitsOf } from './sim/traits';
 import { CLASS_NAMES, CLASS_OF } from './sim/starter';
-import { EQUIP_SLOTS, itemName, RARITY_NAMES, SLOT_NAMES, wornIn } from './sim/equipment';
+import { GEAR, EQUIP_SLOTS, itemName, RARITY_NAMES, SLOT_NAMES, wornIn } from './sim/equipment';
 import { gearText, SLOTS, type Gear, type Slot as GearSlot } from './sim/gear';
 import type { Meta } from './sim/meta';
 import { heroRank } from './sim/awaken';
@@ -207,7 +207,8 @@ export function phaseLines(pk: PhaseKit, at = PHASE_AT): string[] {
 /** What the hero wears: the castle's equipment (permanent) and the run's own gear. */
 export function gearLines(u: Unit, opts: InfoOpts): string[] {
   const out: string[] = [];
-  if (opts.meta)
+  // (KEPT-RELICS 4: no castle gear with the gear gone; the king's relics are on the medallions by his disc)
+  if (opts.meta && GEAR.on)
     for (const slot of EQUIP_SLOTS) {
       const it = wornIn(opts.meta, u.def, slot);
       if (it) out.push(`${SLOT_NAMES[slot]}: ${itemName(it)} (${RARITY_NAMES[it.rarity]}, level ${it.level})`);
