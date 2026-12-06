@@ -13,6 +13,8 @@ import { EQUIP_BASES, EQUIP_BASE_IDS, EQUIP_SLOTS, grantEquipment, type Equipmen
 import type { Meta } from './meta';
 import { mixSeed, Rng } from './rng';
 import { gearPrice, stallLevel, standingOf } from './stall';
+import { addShards, traderRelic, type ShardGain } from './keptCollection';
+import type { KeptId } from './keptRelics';
 
 const CARAVAN_SALT = 0xca7a1;
 const GLOAMING_SALT = 0x910a1;
@@ -37,7 +39,9 @@ export const ORE_BUNDLE = { n: 6, price: 1500 } as const;
 export type TradeWare =
   | { key: string; type: 'book'; book: string; price: number; copies: 1; standing: 1 | 2 | 3 }
   | { key: string; type: 'gear'; item: NewEquipment; price: number; copies: 1; standing: 1 | 2 | 3 }
-  | { key: string; type: 'ore'; trait: string; n: number; price: number; copies: 1; standing: 1 | 2 | 3 };
+  | { key: string; type: 'ore'; trait: string; n: number; price: number; copies: 1; standing: 1 | 2 | 3 }
+  // (KEPT-RELICS: a bundle of relic shards: the caravan's Epic, the Dealer's Legendary, `traderRelic`)
+  | { key: string; type: 'relic'; relic: KeptId; n: number; price: number; copies: 1; standing: 1 | 2 | 3 };
 
 // ---- the calendar (the page's day key is yyyymmdd; the sim only turns it into a weekday and a week) ----
 
@@ -107,7 +111,8 @@ export function caravanStock(m: Meta, day: number): TradeWare[] {
   const pool = classes.length ? classes : ORE_TRAITS;
   const trait = pool[rng.int(0, pool.length - 1)];
   const ore: TradeWare = { key: `ore:${trait}`, type: 'ore', trait, n: ORE_BUNDLE.n, price: Math.round((ORE_BUNDLE.price * (1 + 0.25 * shopArmyIndex(m))) / 10) * 10, copies: 1, standing: 1 };
-  return [book, ...gear, ore];
+  const relic = traderRelic(m.seed, 'caravan', weekOf(day));
+  return [book, ...gear, ore, ...(relic ? [{ key: 'relic', type: 'relic' as const, relic: relic.id, n: relic.n, price: relic.price, copies: 1 as const, standing: 1 as const }] : [])];
 }
 
 /** The Dealer's wares, drawn from the guardians felled so far (so each fall brings a new draw): one universal Rare book and one
@@ -116,7 +121,8 @@ export function gloamingStock(m: Meta): TradeWare[] {
   const rng = new Rng(mixSeed(m.seed, GLOAMING_SALT, m.stall?.guardians ?? 0));
   const book = bookWare(m, rareBook(m, rng, true), 1);
   const [slot] = slotsPick(rng, 1);
-  return [book, gearWare(m, slot, 4, rng, GLOAMING_GEAR_MARKUP, 1)];
+  const relic = traderRelic(m.seed, 'gloaming', m.stall?.guardians ?? 0);
+  return [book, gearWare(m, slot, 4, rng, GLOAMING_GEAR_MARKUP, 1), ...(relic ? [{ key: 'relic', type: 'relic' as const, relic: relic.id, n: relic.n, price: relic.price, copies: 1 as const, standing: 1 as const }] : [])];
 }
 
 export const stockOfTrader = (m: Meta, trader: Trader, day: number): TradeWare[] => (trader === 'caravan' ? caravanStock(m, day) : gloamingStock(m));
@@ -142,7 +148,7 @@ export function whyNotBuyFrom(m: Meta, trader: Trader, w: TradeWare, day: number
 }
 
 /** What buying gave. */
-export type TradeBought = { type: 'gear'; item: Equipment } | { type: 'book'; book: string } | { type: 'ore'; trait: string; n: number };
+export type TradeBought = { type: 'gear'; item: Equipment } | { type: 'book'; book: string } | { type: 'ore'; trait: string; n: number } | { type: 'relic'; gain: ShardGain };
 
 /** Buy a trader's ware. The crowns are paid (they do not count towards Hester's standing: they are not spent at her stall). Null, and
  *  nothing changes, when it cannot be bought. */
@@ -163,6 +169,7 @@ export function buyFromTrader(m: Meta, trader: Trader, key: string, day: number)
     grantBook(m, w.book);
     return { type: 'book', book: w.book };
   }
+  if (w.type === 'relic') return { type: 'relic', gain: addShards(m, w.relic, w.n) };
   grantOres(m, [{ trait: w.trait, n: w.n }]);
   return { type: 'ore', trait: w.trait, n: w.n };
 }

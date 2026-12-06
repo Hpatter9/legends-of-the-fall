@@ -1,0 +1,67 @@
+// KEPT-RELICS (docs/notes/kept-relics-2.md): the king's three relics in a fight, as small medallions under the king's disc. Each pulses when
+// its relic acts (the fight's `{ kind: 'kept' }` events: the Phoenix's rise, a Whetstone's kill, the Hourglass's turn...). Looks only: it reads
+// the battle and never changes it. Placed once a frame from the disc's feet, moved only when the disc has moved.
+
+import { relicIcon } from './relicLook';
+import { RARITY_COLOUR } from './relicLookRules';
+import { KEPT, type KeptId, type KeptLoadout } from './sim/keptRelics';
+
+/** How long a pulse plays (it is laid again by a relic acting again). */
+export const PULSE_MS = 700;
+/** How far under the disc's feet the medallions hang (CSS px). */
+export const MEDAL_DROP = 6;
+
+export class RelicMedals {
+  readonly root: HTMLElement;
+  private key = '';
+  private at = { x: -1, y: -1 };
+  private timers = new Map<string, number>();
+
+  constructor() {
+    this.root = document.createElement('div');
+    this.root.id = 'relicMedals';
+    this.root.hidden = true;
+    this.root.setAttribute('aria-hidden', 'true');
+    document.body.append(this.root);
+  }
+
+  /** The relics the fight carries (none hides the medallions). */
+  set(load: KeptLoadout | undefined): void {
+    const key = load?.map((r) => `${r.id}:${r.rank}`).join(',') ?? '';
+    if (key === this.key) return;
+    this.key = key;
+    this.root.replaceChildren(
+      ...(load ?? []).map((r) => {
+        const m = document.createElement('span');
+        m.className = 'krMedal';
+        m.dataset.relic = r.id;
+        m.dataset.name = KEPT[r.id].name;
+        m.style.setProperty('--krCol', RARITY_COLOUR[KEPT[r.id].rarity]);
+        m.append(relicIcon(r.id, r.rank, { px: 24 }));
+        return m;
+      }),
+    );
+  }
+
+  /** Show them at a point of the page (the disc's feet), or hide them (null). */
+  place(p: { x: number; y: number } | null): void {
+    const show = !!p && !!this.key;
+    if (this.root.hidden === show) this.root.hidden = !show;
+    if (!p || !show) return;
+    if (Math.abs(p.x - this.at.x) < 0.5 && Math.abs(p.y - this.at.y) < 0.5) return;
+    this.at = { x: p.x, y: p.y };
+    this.root.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y + MEDAL_DROP)}px) translateX(-50%)`;
+  }
+
+  /** A relic acted: its medallion pulses. */
+  pulse(id: KeptId): void {
+    const m = this.root.querySelector<HTMLElement>(`.krMedal[data-relic="${id}"]`);
+    if (!m) return;
+    m.classList.remove('krPulse');
+    // (a reflow, so the pulse plays again if it is already playing)
+    void m.offsetWidth;
+    m.classList.add('krPulse');
+    window.clearTimeout(this.timers.get(id));
+    this.timers.set(id, window.setTimeout(() => m.classList.remove('krPulse'), PULSE_MS));
+  }
+}

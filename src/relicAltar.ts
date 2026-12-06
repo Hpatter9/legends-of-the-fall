@@ -1,0 +1,63 @@
+// KEPT-RELICS (docs/notes/kept-relics-2.md): the Relic Altar, beside the heroes' altar in the Summoning Sanctum, so the heroes' own odds are
+// untouched. A card of the standard ornate menu: a stone for two shards of a relic (Common 55%, Rare 30%, Epic 12%, Legendary 3%), every
+// thirtieth pull a Legendary's (its own pity, counted on the card). A pull's bundles land and turn one after another, on SUMMON-SMOOTH's
+// stagger (`flipAllTimes`); then each relic it unlocked or ranked up plays its reveal (`revealRelics`).
+
+import { menuFoot, menuNote, menuWell, ornateMenu } from './ornateMenu';
+import { relicIcon } from './relicLook';
+import { RARITY_COLOUR } from './relicLookRules';
+import { play } from './render/sound';
+import { flipAllTimes } from './render/summonRules';
+import { revealRelics } from './reliquaryView';
+import { ALTAR_COST, ALTAR_ODDS, ALTAR_PITY, ALTAR_SHARDS, altarPull, pityIn, rankOf, type AltarPull } from './sim/keptCollection';
+import { KEPT, KEPT_RELICS } from './sim/keptRelics';
+import type { Meta } from './sim/meta';
+
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+};
+
+/** The altar's odds in words. */
+export const altarOdds = (): string => `${ALTAR_SHARDS} shards a stone · Common ${ALTAR_ODDS.common}%, Rare ${ALTAR_ODDS.rare}%, Epic ${ALTAR_ODDS.epic}%, Legendary ${ALTAR_ODDS.legendary}% · every ${ALTAR_PITY}th pull a Legendary's`;
+
+/** Open the Relic Altar. `onChange` runs after a pull (the page's stones). */
+export function openAltar(m: Meta, onChange: () => void, last: readonly AltarPull[] = []): void {
+  if (!KEPT_RELICS.on) return;
+  const menu = ornateMenu({ id: 'krAltar', eyebrow: 'The Summoning Sanctum', title: 'The Relic Altar', sub: 'Stones for relic shards', asked: true });
+  const head = el('div', 'krAltarHead');
+  const words = el('div');
+  words.append(el('p', 'krRule', `${m.stones ?? 0} stone${(m.stones ?? 0) === 1 ? '' : 's'} held`), el('p', 'krLore', `A Legendary's shards in ${pityIn(m)} pull${pityIn(m) === 1 ? '' : 's'} at most`));
+  head.append(el('i', 'krAltarArt'), words);
+  menu.body.append(head);
+  if (last.length) {
+    // (the bundles land one after another, the heroes' altar's stagger)
+    const times = flipAllTimes(last.length);
+    const row = el('div', 'krPulls');
+    last.forEach((p, i) => {
+      const card = el('div', `krPull kr-${KEPT[p.id].rarity}`);
+      card.style.setProperty('--d', `${(times[i] ?? 0) / 1000}s`);
+      card.style.setProperty('--krCol', RARITY_COLOUR[KEPT[p.id].rarity]);
+      card.append(relicIcon(p.id, rankOf(m, p.id), { px: 40 }), el('span', '', `×${p.n}`));
+      if (p.to > p.from) card.append(el('small', '', p.from ? 'Rank up' : 'New!'));
+      card.title = KEPT[p.id].name;
+      row.append(card);
+    });
+    menu.body.append(row);
+  }
+  menuNote(menuWell(menu.body), altarOdds());
+  const pull = (n: number): void => {
+    const got = altarPull(m, n);
+    if (!got.length) return;
+    play(got.some((g) => KEPT[g.id].rarity === 'legendary') ? 'star' : 'summon');
+    onChange();
+    openAltar(m, onChange, got);
+  };
+  const stones = m.stones ?? 0;
+  menuFoot(menu, {
+    back: { word: 'close', onClick: () => (menu.close(), void revealRelics(m)) },
+    primary: { label: stones >= ALTAR_COST * 10 ? `Pull ×10 · ${ALTAR_COST * 10} stones` : `Pull · ${ALTAR_COST} stone`, disabled: stones < ALTAR_COST, onClick: () => pull(stones >= ALTAR_COST * 10 ? 10 : 1) },
+  });
+}

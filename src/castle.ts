@@ -93,14 +93,15 @@ export const CHAMBERS: ChamberDef[] = [
   },
   {
     id: 'armoury',
-    name: 'Royal Armoury',
+    // (KEPT-RELICS: the Armoury is the Reliquary now; its attack is kept)
+    name: 'The Reliquary',
     relicName: 'Sunforge Aegis',
     edificeUrl: forgeUrl,
     icon: shieldUrl,
     glow: '#ff8533',
     statName: 'Hero Attack Power',
     perLevelShort: '+5% ATK / Lv',
-    lore: 'Masterwork steel tempered in dragonfire. Permanently raises all hero attack power.',
+    lore: 'The keep\'s relics behind dragonfire glass. Raises all hero attack power, and its keepers find more relic shards.',
   },
   {
     id: 'barracks',

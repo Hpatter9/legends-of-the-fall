@@ -1,0 +1,120 @@
+/* KEPT-RELICS (docs/notes/kept-relics-2.md): the king's relics on the page. Their icon (`relicLook.ts`), the War Council's sockets and
+   picker (`relicCouncil.ts`), the fight's medallions by the king's disc (`relicMedals.ts`), the Reliquary page and a relic's reveal
+   (`reliquaryView.ts`), and the Relic Altar (`relicAltar.ts`). Every loop stops for reduced motion and the battery saver (`html.lowPower`). */
+
+/* ---- the icon: the gear's grade frame, the art or its letter, a sheen by rarity, the rank's pips ---- */
+.krIcon { position: relative; display: inline-block; flex: none; isolation: isolate; }
+.krIcon .krGlyph { display: grid; place-items: center; font: 400 1em/1 var(--display, serif); color: var(--krCol); text-shadow: 0 0 6px color-mix(in srgb, var(--krCol) 70%, transparent), 0 1px 0 #000; font-style: normal; }
+.krIcon.krLocked .eqArt { filter: grayscale(1) brightness(0.28) contrast(1.2); }
+.krIcon.krLocked .krGlyph { color: #8b8270; text-shadow: none; }
+.krIcon.krLocked .eqFrame, .krIcon.krLocked .eqGlow { filter: grayscale(0.8) brightness(0.55); }
+.krIcon .krSheen { position: absolute; inset: 8%; border-radius: 10%; pointer-events: none; overflow: hidden; z-index: 3; }
+.krIcon .krSheen::after { content: ''; position: absolute; inset: -40% -60%; background: linear-gradient(105deg, transparent 40%, color-mix(in srgb, var(--krCol) 45%, #fff 30%) 50%, transparent 60%); transform: translateX(-70%); animation: krSheen 4.2s ease-in-out infinite; mix-blend-mode: screen; opacity: 0.7; }
+.krShim-epic .krSheen::after { animation-duration: 3.4s; }
+.krShim-legendary .krSheen::after { animation-duration: 2.8s; opacity: 0.9; }
+.krShim-unique .krSheen::after { animation-duration: 2.4s; opacity: 1; background: linear-gradient(105deg, transparent 38%, #ffd6de 47%, #fff6d8 52%, transparent 62%); }
+.krShim-legendary, .krShim-unique { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--krCol) 55%, transparent)); }
+@keyframes krSheen { 0%, 55% { transform: translateX(-70%); } 85%, 100% { transform: translateX(70%); } }
+.krIcon .krPips { position: absolute; left: 50%; bottom: -3px; transform: translateX(-50%); display: flex; gap: 2px; z-index: 4; }
+.krIcon .krPips i { width: 5px; height: 5px; border-radius: 50%; background: #2b2619; box-shadow: inset 0 0 0 1px #6f5f3d; }
+.krIcon .krPips i.on { background: radial-gradient(circle at 35% 35%, #fff1bf, #e0aa3e 60%, #8a5d16); box-shadow: 0 0 3px #f5c45a; }
+/* the gold "combo" mark: it plays off the party now set */
+.krIcon .krCombo { position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; z-index: 5; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6cf, #f1c14d 45%, #9a6512 100%); box-shadow: 0 0 0 1px #3b2a0c, 0 0 6px #ffcf5a; animation: krCombo 2.2s ease-in-out infinite; }
+.krIcon .krCombo::before { content: ''; position: absolute; inset: 4px; background: #3b2a0c; clip-path: polygon(50% 0, 62% 38%, 100% 38%, 69% 60%, 80% 100%, 50% 75%, 20% 100%, 31% 60%, 0 38%, 38% 38%); }
+@keyframes krCombo { 0%, 100% { box-shadow: 0 0 0 1px #3b2a0c, 0 0 4px #ffcf5a; transform: scale(1); } 50% { box-shadow: 0 0 0 1px #3b2a0c, 0 0 11px #ffe08a; transform: scale(1.12); } }
+
+/* ---- the War Council: the Relics strip beside the Bonds ---- */
+#party.pl .plBondRow { display: flex; gap: 6px; min-width: 0; }
+#party.pl .plBondRow #ptBonds { flex: 1 1 0; min-width: 0; }
+#party.pl #ptRelics { flex: none; display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 4px 0 8px; border: 1px solid #75664a; border-radius: 3px; background: linear-gradient(#2a2318ee, #17130cee); }
+#party.pl #ptRelics .krRowName { flex: none; padding: 0; min-height: 0; height: 30px; border: 0; background: none; box-shadow: none; font: 400 13px/1 var(--display); color: var(--ornate-brass, #dbc18b); }
+#party.pl #ptRelics .krSocket { position: relative; flex: none; width: 30px; height: 30px; min-height: 0; padding: 0; margin: 0; border: 1px dashed #6b5d40; border-radius: 50%; background: radial-gradient(circle, #0c0a07 0%, #1d1810 70%); box-shadow: inset 0 0 6px #000; display: grid; place-items: center; }
+#party.pl #ptRelics .krSocket.full { border: 0; background: none; box-shadow: none; }
+#party.pl #ptRelics .krSocket:empty::after { content: '+'; color: #8f7d55; font: 400 15px/1 var(--display); }
+#party.pl #ptRelics .krSocket .krIcon { pointer-events: none; }
+#party.pl #ptRelics .krSocket .krPips { display: none; }
+/* a relic set: it drops in from above and the socket flashes */
+.krSocket.krDrop .krIcon { animation: krDrop 0.42s cubic-bezier(0.25, 1.6, 0.5, 1) both; }
+.krSocket.krDrop::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; background: radial-gradient(circle, #fff6d8 0%, #ffcf5a88 35%, transparent 70%); animation: krFlash 0.55s ease-out both; pointer-events: none; z-index: 6; }
+@keyframes krDrop { 0% { transform: translateY(-26px) scale(1.5); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes krFlash { 0% { transform: scale(0.3); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+
+/* ---- the picker drawer and the Reliquary page: a grid that pages, never scrolls ---- */
+.krPicker .omBody, .krPage .omBody { overflow: hidden; }
+.krGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 6px; }
+.krCell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 6px 2px 4px; border: 1px solid #4f4532; border-radius: 4px; background: linear-gradient(#1d1a12cc, #12100bcc); color: #e6d9b8; font: 400 11.5px/1.15 var(--body); text-align: center; }
+.krCell b { display: block; max-width: 100%; font: 400 12px/1.15 var(--display); color: #eadcb5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.krCell small { color: #a89a78; font-size: 11px; }
+.krCell.on { border-color: #f2dc9f; box-shadow: 0 0 0 1px #f2dc9f55, 0 0 10px #f5c45a55; }
+.krCell.locked b { color: #8a8170; }
+.krCell .krSetMark { position: absolute; top: 3px; left: 4px; font: 400 10px/1 var(--display); color: #f1c14d; }
+.krCell .krBar { width: 84%; height: 5px; border-radius: 3px; background: #2b2619; overflow: hidden; box-shadow: inset 0 0 0 1px #4b412b; }
+.krCell .krBar i { display: block; height: 100%; background: linear-gradient(90deg, #8a5d16, #f1c14d); }
+.krRarity { margin: 2px 0 6px; font: 400 12px/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+.krPager { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; }
+.krPager button { width: 44px; height: 36px; min-height: 0; padding: 0; }
+.krPager span { display: flex; gap: 6px; }
+.krPager span i { width: 7px; height: 7px; border-radius: 50%; background: #4a412d; }
+.krPager span i.on { background: #f1c14d; box-shadow: 0 0 4px #f5c45a; }
+.krTally { font: 400 12px/1.2 var(--body); color: #c8b98f; text-align: center; margin: 0 0 6px; }
+
+/* ---- a relic's card ---- */
+.krCard { display: flex; gap: 12px; align-items: flex-start; }
+.krCard .krCardText { min-width: 0; flex: 1; }
+.krCard .krLore { margin: 0 0 6px; font: italic 400 13px/1.3 var(--body); color: #cbbd97; }
+.krCard .krRule { margin: 0 0 6px; font: 400 13.5px/1.35 var(--body); color: #efe4c6; }
+.krCard .krNext { margin: 0; font: 400 12.5px/1.3 var(--body); color: #9fd27a; }
+.krSockets { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+.krSockets button { flex: 1; min-height: 44px; }
+
+/* ---- the reveal: the silhouette cracks to colour; a rank-up's plate ---- */
+.krReveal { display: grid; place-items: center; gap: 10px; padding: 8px 0 4px; }
+.krReveal .krStage { position: relative; width: 128px; height: 128px; display: grid; place-items: center; }
+.krReveal .krStage .krIcon { animation: krColour 1.6s ease-out both; }
+.krReveal .krStage::before { content: ''; position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--krCol, #f1c14d) 70%, #fff) 0%, color-mix(in srgb, var(--krCol, #f1c14d) 40%, transparent) 30%, transparent 70%); opacity: 0; animation: krBurst 1.6s ease-out both; pointer-events: none; }
+.krReveal .krStage .krCracks { position: absolute; inset: 0; pointer-events: none; z-index: 7; background:
+  linear-gradient(62deg, transparent 47%, #fff8d0 48%, transparent 50%) 0 0 / 100% 100%,
+  linear-gradient(-38deg, transparent 46%, #fff8d0 47%, transparent 49%) 0 0 / 100% 100%,
+  linear-gradient(12deg, transparent 49%, #fff8d0 50%, transparent 51.5%) 0 0 / 100% 100%;
+  clip-path: circle(48% at 50% 50%); opacity: 0; animation: krCrack 1.6s ease-out both; filter: drop-shadow(0 0 4px #ffd76a); }
+.krReveal .krStage .krShards { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+.krReveal .krStage .krShards i { position: absolute; left: 50%; top: 50%; width: 10px; height: 14px; background: #2a2418; clip-path: polygon(50% 0, 100% 40%, 70% 100%, 0 70%); opacity: 0; animation: krFly 1.6s ease-out both; animation-delay: 0.62s; transform: translate(-50%, -50%); }
+@keyframes krColour { 0%, 35% { filter: grayscale(1) brightness(0.25); transform: scale(0.94); } 45% { filter: grayscale(1) brightness(0.4); transform: scale(0.97) rotate(-2deg); } 55% { filter: none brightness(2.2); transform: scale(1.12); } 100% { filter: none; transform: scale(1); } }
+@keyframes krCrack { 0%, 15% { opacity: 0; } 25% { opacity: 1; clip-path: circle(12% at 50% 50%); } 42% { opacity: 1; clip-path: circle(48% at 50% 50%); } 55%, 100% { opacity: 0; } }
+@keyframes krBurst { 0%, 40% { opacity: 0; transform: scale(0.4); } 55% { opacity: 1; transform: scale(1); } 100% { opacity: 0.35; transform: scale(1.15); } }
+@keyframes krFly { 0% { opacity: 1; transform: translate(-50%, -50%); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)); } }
+.krReveal .krWord { font: 400 22px/1 var(--display); color: var(--krCol, #f1c14d); text-shadow: 0 0 10px color-mix(in srgb, var(--krCol, #f1c14d) 60%, transparent), 0 2px 0 #000; animation: krWord 1.6s ease-out both; }
+@keyframes krWord { 0%, 50% { opacity: 0; transform: translateY(8px) scale(0.9); } 70% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
+/* a rank-up: HERO-RISE's plate (the numbers that went up) under the icon */
+.krReveal .rsPlate.krRise { position: relative; left: auto; top: auto; transform: none; animation: krWord 1.6s ease-out both; }
+.krReveal .rsPlate.krRise::before { display: none; }
+
+/* ---- the fight: the three medallions by the king's disc, each pulsing as its relic acts ---- */
+#relicMedals { position: fixed; left: 0; top: 0; z-index: 2; display: flex; gap: 3px; pointer-events: none; transform: translate(-50%, 0); will-change: transform; }
+#relicMedals[hidden] { display: none; }
+#relicMedals .krMedal { position: relative; width: 24px; height: 24px; border-radius: 50%; }
+#relicMedals .krMedal .krIcon { width: 24px; height: 24px; }
+#relicMedals .krMedal .krSheen, #relicMedals .krMedal .krPips { display: none; }
+#relicMedals .krMedal.krPulse::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--krCol, #f1c14d); box-shadow: 0 0 10px var(--krCol, #f1c14d); animation: krPulse 0.7s ease-out both; }
+#relicMedals .krMedal.krPulse .krIcon { animation: krPop 0.7s ease-out both; }
+@keyframes krPulse { 0% { opacity: 1; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes krPop { 0% { transform: scale(1); } 30% { transform: scale(1.35); filter: brightness(1.8); } 100% { transform: scale(1); } }
+#relicMedals .krMedal.tapped::before { content: attr(data-name); position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 3px 6px; border: 1px solid #75664a; border-radius: 3px; background: #15120ce8; color: #eadcb5; font: 400 11px/1.2 var(--body); }
+
+/* ---- the Relic Altar: a pull's cards land and turn, one after another ---- */
+.krAltarHead { display: flex; gap: 10px; align-items: center; }
+.krAltarHead .krAltarArt { width: 64px; height: 64px; flex: none; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fff2c0 0%, #b07bff 28%, #3a2560 60%, #120c1c 100%); box-shadow: 0 0 16px #b07bff88, inset 0 0 10px #000; animation: krAltar 3.2s ease-in-out infinite; }
+@keyframes krAltar { 0%, 100% { box-shadow: 0 0 12px #b07bff66, inset 0 0 10px #000; } 50% { box-shadow: 0 0 22px #e0b8ff, inset 0 0 10px #000; } }
+.krPulls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; perspective: 600px; }
+.krPull { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border: 1px solid #4f4532; border-radius: 4px; background: #15120c; font: 400 10.5px/1.1 var(--body); color: #d6c9a6; opacity: 0; transform: translateY(-30px) rotateY(180deg); animation: krLand 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both; animation-delay: var(--d, 0s); }
+.krPull.kr-legendary { border-color: #ffbf3a; box-shadow: 0 0 10px #ffbf3a88; }
+.krPull.kr-epic { border-color: #b06bff; }
+.krPull small { color: #9fd27a; }
+@keyframes krLand { 0% { opacity: 0; transform: translateY(-30px) rotateY(180deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .krIcon .krSheen::after, .krIcon .krCombo, .krSocket.krDrop .krIcon, .krSocket.krDrop::before, .krReveal .krStage .krIcon, .krReveal .krStage::before, .krReveal .krStage .krCracks, .krReveal .krStage .krShards i, .krReveal .krWord, #relicMedals .krMedal.krPulse::after, #relicMedals .krMedal.krPulse .krIcon, .krAltarHead .krAltarArt, .krPull, .krReveal .rsPlate.krRise { animation: none !important; }
+  .krPull { opacity: 1; transform: none; }
+  .krReveal .krStage .krCracks, .krReveal .krStage .krShards i { opacity: 0; }
+}
+html.lowPower .krIcon .krSheen::after, html.lowPower .krIcon .krCombo, html.lowPower .krAltarHead .krAltarArt { animation: none; }
