@@ -191,10 +191,10 @@ async function walk(w, h, video) {
   await page.evaluate(() => window.__game.begin?.() ?? document.getElementById('fight')?.click());
   await wait(page, 450);
   // (the Phoenix Feather acts: its medallion's trigger)
-  await page.evaluate(() => window.__game.medals.pulse('phoenixFeather'));
-  await wait(page, 120);
+  const pulsed = await page.evaluate(() => { window.__game.medals.pulse('phoenixFeather'); return document.querySelectorAll('.rfMoment').length; });
+  await wait(page, 60);
   if (!video) await shot(page, 'fight', w);
-  check(await page.evaluate(() => !!document.querySelector('.rfMoment')), `${tag}: a medallion pulses when its relic acts (RELIC-FX's trigger)`);
+  check(pulsed > 0, `${tag}: a medallion pulses when its relic acts (RELIC-FX's trigger, ${pulsed} layer(s))`);
   check(await page.evaluate(() => window.__game.b.phase === 'fight'), `${tag}: the fight has begun`);
   if (video) await wait(page, 6000);
   check(!(await sideways(page)), `${tag}: no sideways scroll`);
