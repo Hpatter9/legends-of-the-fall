@@ -11,6 +11,8 @@ import { attackTween } from './motionRules';
 import { attackInbetweenUrls } from './attackInbetweenArt';
 import { FOE_HIRES, FOE_HIRES_DENSITY, hiresCel } from './foeHiresData';
 import { FOE_HIRES_URLS } from './foeHiresArt';
+import { hiresFoes } from '../memoryRules';
+import { memoryLow } from './memory';
 import layout from '../art/units/sheets.json';
 import { MYTHIC_URLS } from './mythicArt';
 import { RESONANCE_URLS } from './resonanceArt';
@@ -450,7 +452,8 @@ function loadSheet(id: string): Promise<void> {
     // resolution of two, so every frame, size and box keeps the old sheet's units and the foe stands as large as before, sharper. The page's
     // own picture (`images`: the codex, the cards, the party line) stays the old sheet. A painting that will not load leaves the old sheet)
     const hires = FOE_HIRES[id];
-    const hiresUrl = hires ? FOE_HIRES_URLS[id] : undefined;
+    // (IPHONE-MEMORY: not on a device short of memory: the 1x sheet, a quarter of the memory)
+    const hiresUrl = hires && hiresFoes(memoryLow()) ? FOE_HIRES_URLS[id] : undefined;
     const [img, basicDrawing, alternateDrawing, big] = await Promise.all([loadImage(URLS[id]), primary, alternate, hiresUrl ? loadImage(hiresUrl).catch(() => undefined) : undefined]);
     // (COSMETICS: Duchess's battle sheet in the costume she wears, `redressDuchess` when it changes)
     const base = big ? new Texture({ source: new ImageSource({ resource: big, resolution: FOE_HIRES_DENSITY }) }) : Texture.from(id === DUCHESS_SHEET ? await dressBattle(img) : img);
