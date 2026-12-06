@@ -313,6 +313,7 @@ import { RelicMedals } from './relicMedals';
 import { revealRelics } from './reliquaryView';
 import { unseen } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
+import { showGearGone } from './gearGoneCard';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
@@ -631,6 +632,13 @@ class Game {
       toastStones(this.meta.stoneGift);
       delete this.meta.stoneGift;
       saveMeta(this.meta);
+    }
+    // (KEPT-RELICS 4: a save that had gear was paid back for it as it loaded: its card, once)
+    if (this.meta.gearGone) {
+      const g = this.meta.gearGone;
+      delete this.meta.gearGone;
+      saveMeta(this.meta);
+      showGearGone(this.meta, g, () => this.home.openReliquary(), () => saveMeta(this.meta));
     }
     // (RELEASE-TRIM: a save that played the Assault, now withdrawn, was paid back as it loaded: it says so once, and the stored battle of a
     // storming left under way is dropped from the browser, `assaultGone.ts`)
