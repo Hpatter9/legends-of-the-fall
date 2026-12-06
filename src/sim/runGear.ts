@@ -56,7 +56,9 @@ import { BREAK_GOLD, FLOOR_SOURCE, RUNE_SALT, WAVE_SOURCE, addRune, allRunes, au
 import { mixSeed, Rng } from './rng';
 import { armyIndex } from './armies';
 import { AUTO_WEAR, wearState, type Fought, type WearNote } from './wear';
-import { maxDurability, itemName } from './equipment';
+import { GEAR, maxDurability, itemName } from './equipment';
+import { addShards, ARMY_RELIC, chestRelics } from './keptCollection';
+import { KEPT_RELICS, type KeptId } from './keptRelics';
 import { keptRuneMult } from './keptFight';
 
 /** The side stream a find's base, grade and level come from: `mixSeed(run.seed, FIELD_SALT, stage, source, id)`. */
@@ -511,7 +513,12 @@ export interface FoundHome {
   soldFor: number;
   /** An auto-replay run's finds that did not come home (the half rate). */
   missed: number;
+  /** KEPT-RELICS 4: with the gear gone, the bosses' trophies as relic shards of the army's own relic (`TROPHY_SHARDS` a trophy). */
+  relics?: { id: KeptId; n: number; rank: number };
 }
+
+/** KEPT-RELICS 4: what a boss's trophy is worth with the gear gone: shards of its army's own relic. */
+export const TROPHY_SHARDS = 2;
 
 /** The best first: grade, then item level, then the older id. */
 const bestFirst = (a: { rarity: number; level: number; id?: number }, b: { rarity: number; level: number; id?: number }) => b.rarity - a.rarity || b.level - a.level || (a.id ?? 0) - (b.id ?? 0);
@@ -533,6 +540,17 @@ export function settleFinds(meta: Meta, run: Run, auto = false): FoundHome | nul
   if (run.findsHome) return null;
   run.findsHome = true;
   const out: FoundHome = { pieces: [], worn: {}, cart: 0, sold: 0, soldFor: 0, missed: 0 };
+  // (KEPT-RELICS 4: no piece comes home with the gear gone; every boss's trophy is its army's relic's shards instead, and a run that is no
+  // army's draws a relic from its seed)
+  if (!GEAR.on) {
+    const n = (run.trophies?.length ?? 0) * TROPHY_SHARDS;
+    const army = run.mode?.kind === 'army' || run.mode?.kind === 'muster' ? run.mode.army : undefined;
+    const id = (army && ARMY_RELIC[army]) || chestRelics(mixSeed(run.seed, TROPHY_SALT, 2), 'bronze')?.id;
+    if (n > 0 && id && KEPT_RELICS.on) out.relics = { id, n, rank: addShards(meta, id, n).to };
+    run.foundHome = out;
+    unpackSatchel(meta, run);
+    return out;
+  }
   const real = isReal(run);
   // (SEVEN-SLOT GEAR batch 4: a rune run's runes are gone; only its bosses' trophies may come home)
   const pieces = run.runes ? keptTrophies(meta, run) : real ? [...(run.pack ?? [])] : carriedHome(run);

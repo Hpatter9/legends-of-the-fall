@@ -7,7 +7,7 @@
 // Pure rules: no Pixi, no DOM, no randomness.
 
 import { EQUIP_BASES, LEGEND_LIST } from './equipBases';
-import { grantEquipment, type Equipment } from './equipment';
+import { GEAR, grantEquipment, type Equipment } from './equipment';
 import { RENOWN_STEPS, renownStep } from './legendRenown';
 import type { Meta } from './meta';
 import { standingOf } from './stall';
@@ -84,6 +84,8 @@ export const ownsLegend = (m: Meta, id: string): boolean => m.legends?.[id] !== 
  *  Returns the pieces given. */
 export function claimLegends(m: Meta): Equipment[] {
   const out: Equipment[] = [];
+  // (KEPT-RELICS 4: with the gear gone no Legend is found; their verses stay in the codex as story)
+  if (!GEAR.on) return out;
   for (const id of legendsEarned(m)) {
     if (ownsLegend(m, id)) continue;
     const made = grantEquipment(m, { base: id, rarity: LEGEND_GRADE, level: LEGEND_LEVEL });
