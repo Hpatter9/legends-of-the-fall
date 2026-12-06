@@ -653,10 +653,14 @@ function keptTable(): void {
     }
     return pct(clears, ATTEMPTS);
   };
+  // (`--kept-tiers 3,4` measures only those tiers, `--kept-modes relics` only those modes: a retune's second look)
+  const onlyTiers = process.argv.includes('--kept-tiers') ? flag('--kept-tiers')!.split(',').map(Number) : null;
+  const modes = (process.argv.includes('--kept-modes') ? flag('--kept-modes')!.split(',') : ['gear', 'relics', 'bare']) as ('gear' | 'relics' | 'bare')[];
   for (const army of ARMIES.filter((a) => !ONLY || ONLY.includes(a.id))) {
     const cells = TIERS.map((_, t) => {
+      if (onlyTiers && !onlyTiers.includes(t)) return rpad('-', 24);
       const L = KEPT_TIER_LEVELS[t] || army.level;
-      const [g, r, b] = (['gear', 'relics', 'bare'] as const).map((mode) => cell(army, t, L, mode));
+      const [g, r, b] = (['gear', 'relics', 'bare'] as const).map((mode) => (modes.includes(mode) ? cell(army, t, L, mode) : NaN));
       return rpad(`${f1(g).trim()} / ${f1(r).trim()} / ${f1(b).trim()}`, 24);
     });
     console.log([pad(`  ${army.name}`, 22), ...cells].join(''));
