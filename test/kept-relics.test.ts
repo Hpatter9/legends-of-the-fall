@@ -123,7 +123,7 @@ test('the Mourning Bell: a hero a life raises rises at 60% to 80% health (not 50
 });
 
 test("the Rune-Setter's Loupe: every worn rune gives +10% to +30% more", () => {
-  const worn = [{ id: 1, kind: 'ember' as const, lv: 3 }];
+  const worn = [{ id: 1, kind: 'ember' as const, lv: 3 as const }];
   const plain = runeStats(worn)!;
   const loupe = runeStats(worn, keptRuneMult(one('runeLoupe', 5)))!;
   assert.ok(Math.abs(loupe.atk / plain.atk - 1.3) < 1e-9);
