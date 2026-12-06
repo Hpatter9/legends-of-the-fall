@@ -24,6 +24,8 @@ import { CHEST_STONES, DAILY_CHEST_STONES } from './unlockRules';
 import { rollScroll, scrollWords } from './spellSources';
 import type { SpellId } from './spells';
 import { addTomes, grantTomes, rollTomes, TOME_SIZES, tomeWords, type TomeCounts, type TomeSize } from './tomes';
+import { addShards, chestRelics, firstClearRelic, rankAfter, type Bundle } from './keptCollection';
+import { KEPT, type KeptId } from './keptRelics';
 
 // ---- the conditions -----------------------------------------------------------------------------------------------------
 
@@ -175,7 +177,7 @@ export function rollGear(rng: Rng, at: number, armyIdx: number): GearDrop[] {
 }
 
 export interface LootItem {
-  type: 'crowns' | 'stones' | 'gear' | 'tomes' | 'spell' | 'ores' | 'book';
+  type: 'crowns' | 'stones' | 'gear' | 'tomes' | 'spell' | 'ores' | 'book' | 'relic';
   /** A line for the reveal: "320 crowns", "3 summoning stones". */
   text: string;
   /** The equipment's base it is about. */
@@ -188,6 +190,9 @@ export interface LootItem {
   trait?: string;
   /** The skill book it is (`bookData.ts`). */
   book?: string;
+  /** KEPT-RELICS: the relic whose shards these are (`n` of them), and the rank they took it to (0 locked). */
+  relic?: KeptId;
+  rank?: number;
   /** The spell a scroll teaches (`spellSources.ts`). */
   spell?: SpellId;
   /** A piece of equipment this reward is (for its icon and frame). */
@@ -333,12 +338,24 @@ function lootOf(m: Meta, c: StashChest, apply: boolean): Loot {
     if (apply) grantBook(m, book);
     items.push(bookItem(book));
   }
+  // (KEPT-RELICS: a bundle of relic shards, from its own side stream of the chest's seed; and an army's first clear on a tier, its own relic's)
+  const bundles: Bundle[] = [];
+  const bundle = chestRelics(c.seed, daily ? 'daily' : chestKind(c.at), c.bonus ?? 0, m.castle?.armoury ?? 0);
+  if (bundle) bundles.push(bundle);
+  if (!daily && c.first) bundles.push(...firstClearRelic(c.seed, c.army, c.tier, LEGEND_TIER));
+  for (const x of bundles) items.push(relicLoot(m, x, apply));
   // (equipment: last, as it was drawn last; granted once, when the chest is opened)
   for (const g of roll.gear) {
     if (apply) grantEquipment(m, g.item);
     items.push(gearItem(g));
   }
   return { at: c.at, kind: daily ? 'daily' : chestKind(c.at), army: c.army, items };
+}
+
+/** KEPT-RELICS: a bundle of relic shards as a chest's line (given to the save when `apply`; a Legendary's is the chest's prize). */
+export function relicLoot(m: Meta, x: Bundle, apply: boolean): LootItem {
+  const rank = apply ? addShards(m, x.id, x.n).to : rankAfter(m, x.id, x.n);
+  return { type: 'relic', text: `${x.n} ${KEPT[x.id].name} shards`, n: x.n, relic: x.id, rank, ...(KEPT[x.id].rarity === 'legendary' ? { prize: true } : {}) };
 }
 
 /** RELEASE-TRIM (`docs/notes/release-trim.md`): what the Assault paid, moved where every player reaches, at the rate it came at. An army's
@@ -373,11 +390,13 @@ export interface LootSummary {
   /** Skill books found (SHOP-BOOKS-GEAR). */
   books: LootItem[];
   gear: LootItem[];
+  /** KEPT-RELICS: relic shards found, a line a bundle. */
+  relics: LootItem[];
   /** Rift ores, the same kinds added together. */
   ores: OreDrop[];
 }
 export function sumLoot(loots: readonly Loot[]): LootSummary {
-  const out: LootSummary = { chests: loots.length, crowns: 0, stones: 0, tomes: {}, spells: [], books: [], gear: [], ores: [] };
+  const out: LootSummary = { chests: loots.length, crowns: 0, stones: 0, tomes: {}, spells: [], books: [], gear: [], relics: [], ores: [] };
   const ores: OreDrop[] = [];
   for (const l of loots)
     for (const it of l.items) {
@@ -387,6 +406,7 @@ export function sumLoot(loots: readonly Loot[]): LootSummary {
       else if (it.type === 'spell') out.spells.push(it);
       else if (it.type === 'book') out.books.push(it);
       else if (it.type === 'gear') out.gear.push(it);
+      else if (it.type === 'relic') out.relics.push(it);
       else if (it.type === 'ores' && it.trait) ores.push({ trait: it.trait, n: it.n ?? 0 });
     }
   out.ores = sumOres(ores);

@@ -94,7 +94,7 @@ function raise(b: Battle, u: Unit, out: BattleEvent[]): boolean {
   u.u = at.u;
   u.v = at.v;
   u.alive = true;
-  u.hp = Math.max(1, Math.round(u.maxHp * REVIVE_HP));
+  u.hp = Math.max(1, Math.round(u.maxHp * (b.reviveHp ?? REVIVE_HP)));
   u.diedAt = undefined;
   u.step = u.swing = u.cast = undefined;
   u.hurtAt = undefined;

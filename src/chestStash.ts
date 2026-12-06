@@ -25,6 +25,7 @@ import { sweepUrl, type SweepIcon } from './sweepIconRules';
 
 import { openScreen } from './screens';
 import { iconEl } from './sweepIcons';
+import { relicIcon } from './relicLook';
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -131,6 +132,8 @@ function lootIcon(it: LootItem): HTMLElement {
   if (it.type === 'ores') return icon(ORE_ICON[it.trait ?? ''] ?? '', 'lootIco');
   if (it.type === 'spell' && it.spell) return spellIcon(it.spell);
   if (it.type === 'book' && it.book && bookById(it.book)) return bookIcon(bookById(it.book)!, 48);
+  // (KEPT-RELICS: a bundle of relic shards: the relic's own icon at the rank they took it to)
+  if (it.type === 'relic' && it.relic) return relicIcon(it.relic, it.rank ?? 0, { px: 48 });
   if (it.type === 'gear' && it.equip) return itemIcon({ ...it.equip, id: 0 }, EQUIP_BASES[it.equip.base].slot, 'small');
   if (it.type === 'gear') return icon(gearIcon(it.ref ?? 'weapon', 1), 'lootIco');
   const face = portrait(UNITS[it.ref ?? ''].sheet, 48);
@@ -247,8 +250,8 @@ export function showChestSummary(loots: readonly Loot[], then: () => void): void
   for (const d of sum.ores) tile(ORE_ICON[d.trait], d.n, ORES[d.trait].name);
   const gearHead = el('div', 'allGearHead', `${sum.spells.length ? `Spells learnt: ${sum.spells.length} · ` : ''}${sum.books.length ? `Books found: ${sum.books.length} · ` : ''}${sum.gear.length ? `Gear won: ${sum.gear.length}, the best first` : 'No gear this time'}`);
   const list = el('div', 'chestLoot allGear');
-  for (const it of [...sum.spells, ...sum.books]) {
-    const card = el('div', 'lootCard spell prize');
+  for (const it of [...sum.spells, ...sum.books, ...sum.relics]) {
+    const card = el('div', `lootCard spell${it.type !== 'relic' || it.prize ? ' prize' : ''}`);
     card.append(lootIcon(it), el('span', '', it.text));
     list.append(card);
   }

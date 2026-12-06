@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.732.0',
+    date: '2026-12-05',
+    title: 'Relics',
+    notes: ['The king now carries three relics into every fight. Set them in the War Council; 20 to collect, from Common to Unique, each with its own animated frame.', 'Relic shards come from chests, first clears, Hester\'s new Relics shelf, the caravans and the new Relic Altar. More shards rank a relic up to V.', 'The Armoury is now the Reliquary: it keeps its attack bonus and finds more relic shards as it grows.', 'Fixed: the recycle circle no longer shows on the War Council when no hero is held.'],
+  },
+  {
     version: '0.731.0',
     date: '2026-12-05',
     title: 'The kings\' faces',

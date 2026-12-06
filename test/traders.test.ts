@@ -50,7 +50,8 @@ test('the caravan sells one Rare book, two Epic pieces of different slots and a 
   const st = caravanStock(m, 20261102);
   assert.deepEqual(st, caravanStock(m, 20261108));
   assert.notDeepEqual(st, caravanStock(m, 20261109));
-  assert.deepEqual(st.map((w) => w.type), ['book', 'gear', 'gear', 'ore']);
+  // (KEPT-RELICS: and an Epic relic's bundle, last, so the rest is as it was)
+  assert.deepEqual(st.map((w) => w.type), ['book', 'gear', 'gear', 'ore', 'relic']);
   for (const w of st) assert.equal(w.copies, 1);
   const [book, g1, g2, ore] = st;
   assert.ok(book.type === 'book' && bookById(book.book)!.rarity === 'rare' && book.standing === 2);

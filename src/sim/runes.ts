@@ -273,12 +273,13 @@ export function takeOffRune(state: RuneState, kind: string, id: number): boolean
 // ---- strength ----
 
 /** What a hero's worn runes give in a fight, as equipment stats (Arcana's skill power as a talent's `pow`), or undefined when none. */
-export function runeStats(worn: readonly Rune[] | undefined): EquipStats | undefined {
+export function runeStats(worn: readonly Rune[] | undefined, mult = 1): EquipStats | undefined {
   if (!worn?.length) return undefined;
   const out = emptyStats();
   let pow = 0;
   for (const r of worn) {
-    const k = RUNE_LEVEL[r.lv] * RUNE_SCALE.k;
+    // (KEPT-RELICS: the Rune-Setter's Loupe: `mult`, 1 without it)
+    const k = RUNE_LEVEL[r.lv] * RUNE_SCALE.k * mult;
     for (const [stat, v] of Object.entries(RUNE_STATS[r.kind]) as [string, number][]) {
       if (stat === 'pow') pow += v * k;
       else (out as unknown as Record<string, number>)[stat] += v * k;

@@ -307,6 +307,12 @@ import { heraldPortrait } from './heraldArt';
 import { GOOD_CASTS, GOOD_REACT } from './sim/autoCast';
 import { openDecreeCard } from './decreeCard';
 import { DECREE_TUTORIAL, decreeOfRuler } from './decreeWords';
+import { keptMode, settleKept } from './sim/keptFeats';
+import { loadoutOf } from './sim/keptCollection';
+import { RelicMedals } from './relicMedals';
+import { revealRelics } from './reliquaryView';
+import { unseen } from './sim/keptCollection';
+import { KEPT_RELICS } from './sim/keptRelics';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
@@ -475,6 +481,8 @@ class Game {
   private info!: UnitInfoCard;
   /** RUNE-FLOAT (docs/notes/rune-float.md): the runes floating over the bench bar, and the runes circling the heroes who wear them. */
   private runeFloat!: RuneFloat;
+  /** KEPT-RELICS: the king's three relics as medallions under his disc, pulsing as each acts (`relicMedals.ts`). */
+  private medals = new RelicMedals();
   private runeOrbit = new RuneOrbit();
   /** The heroes the held rune can go on (their tiles lit), and the one under the finger. */
   private runeLit: { kinds: readonly string[]; hot?: { kind: string; ok: boolean } } | null = null;
@@ -1507,6 +1515,29 @@ class Game {
       // (then its first-time reveal, as every hero has the first time it is seen)
       await queueReveal(this.meta, kind);
     }
+    // (KEPT-RELICS: a Unique's feat done (Karnok beaten, the Undead Legion on Legendary, all nine armies), and every relic won or ranked up
+    // since (a chest's shards, a first clear's): each plays its reveal, once)
+    if (KEPT_RELICS.on) {
+      settleKept(this.meta);
+      if (unseen(this.meta).length) {
+        await revealRelics(this.meta);
+        saveMeta(this.meta);
+      }
+    }
+  }
+
+  /** KEPT-RELICS: the medallions under the king's disc: shown with the disc while the fight (or its deploy) carries relics. */
+  private placeMedals(b: Battle): void {
+    const on = !!b.keptRelics && (b.phase === 'deploy' || b.phase === 'fight') && this.kingField.root.visible && this.kingField.root.alpha > 0.5 && !this.homeUp;
+    this.medals.set(on ? b.keptRelics : undefined);
+    if (!on) return this.medals.place(null);
+    const feet = this.kingField.feet();
+    const parent = this.kingField.root.parent ?? this.kingField.root;
+    const g = parent.toGlobal(feet);
+    // (the canvas's kept box, so no layout is read each frame: MARCH-STUTTER)
+    const c = this.canvasBox();
+    const k = c.width / this.app.screen.width;
+    this.medals.place({ x: c.left + g.x * k, y: c.top + g.y * k });
   }
 
   /** LIVING-FIELDS: lay the land's traps and hazards or not, whatever the set's switch says (`sim/fieldTraps.ts`; for previews and the
@@ -2291,6 +2322,8 @@ class Game {
       r.alpha = reducedMotion() ? want : r.alpha + (want - r.alpha) * Math.min(1, Math.min(dt, 250) / 220);
       if (Math.abs(r.alpha - want) < 0.01) r.alpha = want;
     }
+    // (KEPT-RELICS: the relics' medallions under the king's disc, through the deploy and the fight)
+    this.guard('the relics\' medallions', () => this.placeMedals(b));
     // (RUNE-FLOAT: the runes a hero wears circle it, through the deploy and the fight)
     this.guard('the runes\' orbits', () => this.orbitRunes());
     // (RUNE-FLOAT 2: the runes' row over the board drawn in this frame, never in one of its own)
@@ -2413,6 +2446,7 @@ class Game {
         this.ultsFired.push(...ultsIn(events, b.units));
         this.guard('the effects', () => this.fx.show(b, events));
         this.kingField.events(events, b);
+        for (const e of events) if (e.kind === 'kept') this.medals.pulse(e.id);
         // (RUNE-FLOAT: where the last foe fell, for a dropped rune to pop out of)
         this.noteFoesDown(b);
         this.noteHeat(b, events);
@@ -4350,6 +4384,11 @@ class Game {
       if (named) run.nemesis = named;
       // (a trophy on a name plate is drawn from the gear atlas: it starts loading now)
       if (named?.members.some((x) => x.trophies?.length)) warmGearTextures();
+    }
+    // (KEPT-RELICS: the king's relics, as they are set now, with their ranks: the run carries them, so its fights replay)
+    if (keptMode(run) && !run.keptRelics) {
+      const load = loadoutOf(this.meta);
+      if (load) run.keptRelics = load;
     }
     // (and of the mentors' perks)
     if (run.mode?.kind === 'army' && !run.legacy) {

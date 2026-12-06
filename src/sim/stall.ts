@@ -17,6 +17,8 @@ import { readTrade } from './traders';
 import { repairAll, repairItem } from './wear';
 import { ENCHANT_STANDING, REFORGE_STANDING, enchantItem, reforgeItem } from './enchant';
 import { REMEDY_LIST, grantRemedy, type RemedyId } from './remedies';
+import { addShards, relicShelf, type ShardGain } from './keptCollection';
+import type { KeptId } from './keptRelics';
 
 const STALL_SALT = 0x57a11;
 const LINE_SALT = 0x57a12;
@@ -54,13 +56,17 @@ export type Ware =
   | { key: string; type: 'gear'; item: NewEquipment; price: number; copies: number; standing: 1 | 2 | 3 }
   | { key: string; type: 'tome'; size: TomeSize; price: number; copies: number; standing: 1 | 2 | 3 }
   // (SEVEN-SLOT GEAR batch 6: the remedies, on the tomes' shelf: `remedies.ts`)
-  | { key: string; type: 'remedy'; remedy: RemedyId; price: number; copies: number; standing: 1 | 2 | 3 };
+  | { key: string; type: 'remedy'; remedy: RemedyId; price: number; copies: number; standing: 1 | 2 | 3 }
+  // (KEPT-RELICS: the Relic shelf's bundles: `relicShelf` in `keptCollection.ts`)
+  | { key: string; type: 'relic'; relic: KeptId; n: number; price: number; copies: number; standing: 1 | 2 | 3 };
 
 /** A day's shelves. */
 export interface Stock {
   books: Ware[];
   gear: Ware[];
   tomes: Ware[];
+  /** KEPT-RELICS: the Relic shelf (its own side stream of the day, so the other shelves are as they were). */
+  relics: Ware[];
 }
 
 /** What a book costs on the shelf: its base price, a quarter more for each army on (crowns come in far faster late), to 10. */
@@ -103,7 +109,8 @@ export function stockOf(m: Meta, day: number): Stock {
   });
   const tomes: Ware[] = (Object.entries(TOME_WARES) as [TomeSize, (typeof TOME_WARES)[TomeSize]][]).map(([size, t]) => ({ key: `tome:${size}`, type: 'tome', size, price: t.price, copies: t.copies, standing: t.standing }));
   for (const r of REMEDY_LIST) tomes.push({ key: `remedy:${r.id}`, type: 'remedy', remedy: r.id, price: r.price, copies: r.stock, standing: r.standing });
-  return { books, gear, tomes };
+  const relics: Ware[] = relicShelf(m.seed, day, m.castle?.armoury ?? 0).map((x) => ({ key: x.key, type: 'relic', relic: x.id, n: x.n, price: x.price, copies: 1, standing: x.standing }));
+  return { books, gear, tomes, relics };
 }
 
 /** Copies of a ware bought on `day`. */
@@ -136,13 +143,13 @@ export function spend(m: Meta, n: number, day: number): void {
 }
 
 /** What buying gave: the piece made, the book or tomes. */
-export type Bought = { type: 'gear'; item: Equipment } | { type: 'book'; book: string } | { type: 'tome'; size: TomeSize } | { type: 'remedy'; remedy: RemedyId };
+export type Bought = { type: 'gear'; item: Equipment } | { type: 'book'; book: string } | { type: 'tome'; size: TomeSize } | { type: 'remedy'; remedy: RemedyId } | { type: 'relic'; gain: ShardGain };
 
 /** Buy a ware on `day` (by its key on the day's shelves): the crowns are paid and count for standing. Null (nothing changes) when it
  *  cannot be bought. */
 export function buyWare(m: Meta, key: string, day: number): Bought | null {
   const st = stockOf(m, day);
-  const w = [...st.books, ...st.gear, ...st.tomes].find((x) => x.key === key);
+  const w = [...st.books, ...st.gear, ...st.tomes, ...st.relics].find((x) => x.key === key);
   if (!w || whyNotBuy(m, w, day)) return null;
   m.crowns -= w.price;
   const s = today(m, day);
@@ -157,6 +164,7 @@ export function buyWare(m: Meta, key: string, day: number): Bought | null {
     grantRemedy(m, w.remedy);
     return { type: 'remedy', remedy: w.remedy };
   }
+  if (w.type === 'relic') return { type: 'relic', gain: addShards(m, w.relic, w.n) };
   grantTomes(m, { [w.size]: 1 });
   return { type: 'tome', size: w.size };
 }
@@ -276,8 +284,9 @@ export function sellBook(m: Meta, id: string): number {
 
 // ---- Hester's lines ----
 
-export type StallTab = 'books' | 'gear' | 'tomes' | 'chests' | 'sell' | 'repair' | 'enchant';
-export const STALL_TABS: readonly StallTab[] = ['books', 'gear', 'tomes', 'chests', 'sell', 'repair', 'enchant'];
+export type StallTab = 'books' | 'gear' | 'relics' | 'tomes' | 'chests' | 'sell' | 'repair' | 'enchant';
+// (KEPT-RELICS: the Relic shelf, beside the gear until gear goes; last in the list's order so the lines drawn by a tab's place are as they were)
+export const STALL_TABS: readonly StallTab[] = ['books', 'gear', 'tomes', 'chests', 'sell', 'repair', 'enchant', 'relics'];
 const LINES: Readonly<Record<StallTab | 'open', readonly string[]>> = {
   open: ['Morning, Your Majesty. Don’t touch the ones that hum.', 'Everything’s genuine. Mostly.', 'Back again? I’ll put the kettle on.', 'Fresh off the cart, Your Majesty. Mind the step.'],
   books: ['Every one of these was somebody’s whole life. Mind the margins.', 'Read it twice. Fight with it once.', 'A book a day keeps the goblins away. Nearly.'],
@@ -287,6 +296,7 @@ const LINES: Readonly<Record<StallTab | 'open', readonly string[]>> = {
   sell: ['Let’s see what the cat dragged in.', 'I’ll give you a fair price. Fair for me.', 'Bring me your dents and dings.'],
   repair: ['Who’ve you been hitting with this?', 'Good as new. Better, actually. Don’t tell the smith.', 'Leave it with me. And step back from the anvil.'],
   enchant: ['Three glyphs, no more. A fourth and it starts talking back.', 'It’ll wear faster, mind. Power always costs.', 'Pick one. I don’t do refunds, I do glyphs.'],
+  relics: ['Relics, Your Majesty. Every one of them was somebody’s last hope.', 'A shard today, a crown tomorrow. Well, a relic. You know what I mean.', 'They hum when a king walks past. That’s how I know they’re real.'],
 };
 /** What Hester says when the stall opens (`tab` undefined) or on a tab: drawn from a side stream of the day, so a reload says the same. */
 export function hesterLine(m: Meta, day: number, tab?: StallTab): string {

@@ -44,6 +44,9 @@ import { stallRepairAll } from './sim/stall';
 import { play } from './render/sound';
 import { todayKey } from './modes';
 import { iconEl, iconText } from './sweepIcons';
+import { drawRelicRow, type CouncilCtx } from './relicCouncil';
+import { openReliquary } from './reliquaryView';
+import { openAltar } from './relicAltar';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -99,6 +102,15 @@ export class Party {
   /** PARTY-LINE: the party standing on the bar. */
   private line = new PartyLine();
   private ground = '';
+  /** KEPT-RELICS: what the relic strip and its picker read (the heroes set, the army ahead) and where the Relics name goes. */
+  private get relicCtx(): CouncilCtx {
+    return {
+      meta: this.meta,
+      kinds: () => this.picked,
+      army: () => this.campaign?.army,
+      openReliquary: () => openReliquary(this.meta, { onChange: () => drawRelicRow(this.relicCtx), openAltar: () => openAltar(this.meta, () => drawRelicRow(this.relicCtx)) }),
+    };
+  }
 
   constructor(
     private meta: Meta,
@@ -584,6 +596,8 @@ export class Party {
     const key = traitLinks(this.picked).length ? ` · ${LINK_KEY}` : '';
     $('ptStatus').textContent = (full ? `${slots} of ${slots} ready` : `${slots - this.picked.length} more ${slots - this.picked.length === 1 ? 'hero' : 'heroes'} needed`) + key;
     this.drawWear();
+    // (KEPT-RELICS: the king's three relics beside the Bonds, `relicCouncil.ts`)
+    drawRelicRow(this.relicCtx);
     $('plExtras').hidden = [...$('plExtras').children].every((c) => (c as HTMLElement).hidden);
     $<HTMLButtonElement>('ptGo').disabled = !full;
 

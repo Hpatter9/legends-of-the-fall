@@ -8,7 +8,8 @@
 import { ARMIES, armyCleared } from './armies';
 import { grantEquipment, rollEquipment, type Quality } from './equipment';
 import type { Loot, LootItem } from './armyStars';
-import { bookItem, gearItem, stoneItems, tomeItems } from './armyStars';
+import { bookItem, gearItem, relicLoot, stoneItems, tomeItems } from './armyStars';
+import { chestRelics } from './keptCollection';
 import { chestBook, grantBook } from './books';
 import { grantTomes, rollTomes } from './tomes';
 import type { Meta } from './meta';
@@ -96,6 +97,9 @@ function shopLoot(m: Meta, kind: ShopKind, apply: boolean): Loot {
     if (apply) grantBook(m, book);
     items.push(bookItem(book));
   }
+  // (KEPT-RELICS: a bundle of relic shards, from its own side stream: the rest rolls as before)
+  const bundle = chestRelics(mixSeed(m.seed, SHOP_SALT, m.shopBuys ?? 0), c.kind, 0, m.castle?.armoury ?? 0);
+  if (bundle) items.push(relicLoot(m, bundle, apply));
   if (c.gearChance >= 1 || rng.chance(c.gearChance)) {
     const item = rollEquipment(rng, { quality: c.quality, armyIndex: shopArmyIndex(m), milestone: c.at >= 10 });
     if (apply) grantEquipment(m, item);
