@@ -8,23 +8,30 @@ files of its own: no sim, nothing of the other builder's.
 ## What is built
 
 - **Five animated rarity frames, rendered in Blender** (`tools/blender-fx/relics/relics.py`). Each is one seamless loop of 16 pictures,
-  144 px a cell, round a window of 90 px where the relic's own picture sits:
-  - **Common:** bronze, with a warm glint sweeping across it now and then. The loop rests 3.6 s on its first picture between glints.
-  - **Rare:** blue steel, its inner rim breathing, with motes rising slowly round it.
-  - **Epic:** violet, with a ring of runes marching round a track just outside it. The runes brighten as they pass its top.
-  - **Legendary:** gold, with a ghostly gold-white flame licking up round it. This is WAR-TABLE-RANKS' ghost flame (`ranks/flame.py`),
-    warmed.
+  144 px a cell, round a window of 90 px where the relic's own picture sits. The four square ones are ornate reliquary frames in the
+  menus' brass (the director's second pass): a bevelled 20 px band between a beaded outer rim and a stepped inner lip, a plate and rivet at
+  each corner, a pointed crest at the top's middle holding a set gem in the rarity's colour, and a shadow inside the window so the relic
+  sits recessed. Each steps up in richness:
+  - **Common:** plain worn bronze (a patina darkening its hollows) and an amber. A warm glint sweeps across it now and then, and the amber
+    catches it. The loop rests 3.6 s on its first picture between glints.
+  - **Rare:** silver and a sapphire, filigree scrolls curling out from its corners. Its inner rim breathes blue, with motes rising slowly
+    round it.
+  - **Epic:** dark iron and an amethyst, with the filigree. Runes carved in a groove round the band glow amethyst as they march round it,
+    a wave of light running with them.
+  - **Legendary:** gold and a ruby, with three small rubies at the other sides' middles, and the filigree. A ghostly gold-white flame
+    licks up from the whole rim: one band of flame all round it, taller over the top, read on a circle so it has no seam, and climbing
+    through two noises a whole climb apart so the loop has none either (WAR-TABLE-RANKS' way, `ranks/flame.py`).
   - **Unique:** a new frame, round, an eclipse. It is an obsidian ring with pale edges, the spectrum's corona turning behind it, and
     three sparks orbiting it on a tilted path (over the ring on the near side, behind it on the far).
 - **Seven moment strips, rendered the same way, each played once:**
-  - **pulse:** a ring of light swelling out from the frame.
+  - **pulse:** a ring of light swelling out from the square frames' rim.
   - **ring:** the same, round, for the Unique.
   - **burst:** a star of light and thrown sparks.
   - **crack:** glowing cracks running across the window, then a flood of light.
   - **ripple:** sand-gold rings drawing inward, as time running back.
   - **wisp:** a pale green shade rising and curling away.
   - **flare:** two crowns of gold light, one after the other.
-- **The atlases.** `tools/blender-fx/relics/pack.py` packs the strips into `src/art/fx/relic/frames.webp` (296 KB),
+- **The atlases.** `tools/blender-fx/relics/pack.py` packs the strips into `src/art/fx/relic/frames.webp` (352 KB),
   `moments.webp` (200 KB) and `relic.json`. They are imported by the code, so the build writes them beside game.js and the service worker
   lists them (PLAY-SIZE's `artFiles`). They play offline with nothing added to `build.mjs`.
 - **The rules,** `src/relicFxRules.ts` (pure). They hold:
@@ -64,11 +71,11 @@ files of its own: no sim, nothing of the other builder's.
 
   | Case | Frames a second | Long tasks | Worst gap |
   | --- | --- | --- | --- |
-  | Thirteen frames still | 59.8 | 0 | 40 ms |
-  | All thirteen looping | 59.9 | 0 | 31 ms |
-  | Looping, with a moment fired every 400 ms | 59.9 | 0 | 33 ms |
+  | Thirteen frames still | 59.8 | 0 | 33 ms |
+  | All thirteen looping | 59.7 | 0 | 47 ms |
+  | Looping, with a moment fired every 400 ms | 59.6 | 0 | 40 ms |
 
-  The worst gaps are the headless runner's own; the still page has the same. This is the headless browser's software drawing, not a
+  The worst gaps are the headless runner's own; the still page has much the same. This is the headless browser's software drawing, not a
   phone's GPU, but the frames add no script work at all: their cost is a small repaint of each frame's box at each step.
 
 ## The preview and its shots
