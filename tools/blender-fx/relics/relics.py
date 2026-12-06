@@ -8,10 +8,12 @@ twice that, see-through, to <out>/<name>/NNN.png. A frame is a rounded square ri
 WINDOW of the cell); everything that moves stays inside the cell.
 
 The five frames, each one seamless loop of LOOP frames:
-  common      bronze, a glint sweeping across it now and then
-  rare        blue steel, its inner rim breathing, motes rising slowly round it
-  epic        violet, a ring of runes turning round it
-  legendary   gold, a ghostly gold-white flame licking up round it (WAR-TABLE-RANKS' ghost flame, warmed)
+  common      worn bronze and an amber, a glint sweeping across it now and then
+  rare        silver and a sapphire, its inner rim breathing blue, motes rising slowly round it
+  epic        dark iron and an amethyst, runes carved round the band glowing as they march
+  legendary   gold, a ruby and three small ones, a ghostly gold-white flame licking up from the whole rim (WAR-TABLE-RANKS' ghost flame)
+  Each is an ornate reliquary frame in the menus' brass: a bevelled band between a beaded rim and a stepped lip, filigree at its corners,
+  a set gem at the top's middle, a shadow inside the window so the relic sits recessed.
   unique      obsidian, a living prismatic eclipse halo behind it and three sparks orbiting it
 
 The moments, each played once:
@@ -196,48 +198,6 @@ def render(sc, name, frames, pose):
 
 # ------------------------------------------------------------------ the frames
 
-def common():
-    sc = reset()
-    g = None
-    m, nt = None, None
-    # (the glint's place along x + y: off the frame most of the loop, crossing it over a quarter of it)
-    m = metal_mat(RARITY['common'], 0.38, glint=0.0, emit=0.06)
-    glint = [n for n in m.node_tree.nodes if n.type == 'MATH' and n.operation == 'SUBTRACT'][0]
-    ring_mesh('frame', OUTER, INNER).data.materials.append(m)
-    def pose(t, i):
-        # (sweeps from the bottom left (-1.6) to the top right (1.6) between a fifth and a half of the loop; else off the frame)
-        k = (t - 0.2) / 0.3
-        glint.inputs[1].default_value = -1.3 + 2.6 * k if 0 <= k <= 1 else 9.0
-    render(sc, 'common', LOOP, pose)
-
-
-def rare():
-    sc = reset()
-    ring_mesh('frame', OUTER, INNER).data.materials.append(metal_mat(RARITY['rare'], 0.3, emit=0.12))
-    # (the inner rim's breath: a thin glowing ring just inside the frame)
-    rim, a, em = flat_glow(RARITY['rare'], 3.0)
-    ring_mesh('rim', INNER + 0.012, INNER - 0.012, z=0.08, depth=0.004, bevel=0.002, corner=0.03).data.materials.append(rim)
-    halo, ha, hem = flat_glow(RARITY['rare'], 1.2, 0.35)
-    ring_mesh('halo', OUTER + 0.07, OUTER - 0.01, z=-0.02, depth=0.002, bevel=0.0, corner=0.16).data.materials.append(halo)
-    motes = []
-    for k in range(7):
-        mm, ma, _ = flat_glow(lin((0.7, 0.88, 1.0)), 4.0)
-        motes.append((ball(0.014 + 0.006 * (k % 3), mm, (0, 0, 0.12)), ma, k))
-    def pose(t, i):
-        b = 0.5 - 0.5 * math.cos(2 * math.pi * t)
-        em.inputs['Strength'].default_value = 1.2 + 3.0 * b
-        ha.outputs[0].default_value = 0.15 + 0.35 * b
-        for ob, ma, k in motes:
-            # (each rises once a loop, at its own place round the frame and its own phase)
-            p = (t + k / 7) % 1
-            side = k % 4
-            s = -0.55 + 1.1 * ((k * 0.37) % 1)
-            x, y = [(s, OUTER + 0.03), (OUTER + 0.03, s), (s, -OUTER - 0.03), (-OUTER - 0.03, s)][side]
-            ob.location = (x + 0.04 * math.sin(2 * math.pi * (p + k * 0.3)), y + 0.16 * p - 0.06, 0.12)
-            ma.outputs[0].default_value = math.sin(math.pi * p) ** 1.5
-    render(sc, 'rare', LOOP, pose)
-
-
 def track(h, r, t):
     """A point and its heading a share `t` (0 to 1) of the way round a rounded square of half-width `h` and corner radius `r`,
     anticlockwise from the middle of its right side."""
@@ -269,37 +229,6 @@ def track(h, r, t):
             return (ox + r * math.cos(a), oy + r * math.sin(a), a + math.pi / 2)
         d -= ln
     return (h, 0, math.pi / 2)
-
-
-def epic():
-    sc = reset()
-    ring_mesh('frame', OUTER, INNER).data.materials.append(metal_mat(RARITY['epic'], 0.3, emit=0.16))
-    # (runes march round a track just outside the frame: each a short bar with a tick across it, glowing violet)
-    n = 16
-    h, r = OUTER + 0.07, 0.2
-    runes = []
-    for k in range(n):
-        gm, ga, _ = flat_glow(lin((0.86, 0.66, 1.0)), 2.0)
-        parts = []
-        for (w, hh, off) in ((0.016, 0.06, 0.0), (0.042, 0.012, 0.012 * (1 if k % 2 else -1) + (0.01 if k % 3 == 0 else 0))):
-            bpy.ops.mesh.primitive_plane_add(size=1)
-            p = bpy.context.object
-            p.scale = (w, hh, 1)
-            p.data.materials.append(gm)
-            parts.append((p, off))
-        runes.append((parts, ga, k))
-    # (the track itself: a faint violet line)
-    tm, _, _ = flat_glow(RARITY['epic'], 1.0, 0.4)
-    ring_mesh('track', h + 0.006, h - 0.006, z=0.04, depth=0.002, bevel=0.0, corner=r).data.materials.append(tm)
-    def pose(t, i):
-        # (one rune's step a loop: the ring looks to turn for ever; the runes brighten as they pass the top)
-        for parts, ga, k in runes:
-            x, y, head = track(h, r, (k + t) / n)
-            for p, off in parts:
-                p.location = (x + off * math.cos(head), y + off * math.sin(head), 0.1)
-                p.rotation_euler = (0, 0, head)
-            ga.outputs[0].default_value = 0.55 + 0.45 * max(0.0, y / h)
-    render(sc, 'epic', LOOP, pose)
 
 
 def flame_mat(seed, strength, colour):
@@ -334,30 +263,6 @@ def flame_mat(seed, strength, colour):
     col = ramp(nt, heat, [(0.3, (c[0] * 0.6, c[1] * 0.5, c[2] * 0.3, 1)), (0.7, (c[0], c[1], c[2], 1)), (1.0, (1.0, 0.97, 0.88, 1))])
     glow(nt, col.outputs['Color'], mth(nt, 'MULTIPLY', alpha, strength), 1.05)
     return m, phase
-
-
-def legendary():
-    sc = reset()
-    ring_mesh('frame', OUTER, INNER).data.materials.append(metal_mat(RARITY['legendary'], 0.26, emit=0.12))
-    phases = []
-    # (the flames stand round the frame, rising up the screen: tall over its top edge, low along its sides, a lick at its foot)
-    spots = [(-0.36, OUTER - 0.03, 0.3, 0.22), (-0.12, OUTER - 0.02, 0.36, 0.24), (0.12, OUTER - 0.02, 0.34, 0.24), (0.36, OUTER - 0.03, 0.3, 0.22),
-             (-OUTER + 0.01, 0.2, 0.3, 0.15), (OUTER - 0.01, 0.18, 0.3, 0.15), (-OUTER + 0.01, -0.2, 0.26, 0.14), (OUTER - 0.01, -0.22, 0.26, 0.14)]
-    for k, (x, y, tall, wide) in enumerate(spots):
-        bpy.ops.mesh.primitive_plane_add(size=1)
-        f = bpy.context.object
-        f.scale = (wide, tall, 1)
-        f.location = (x, y + tall / 2 - 0.06, 0.05 if y > 0.4 else 0.12)
-        m, ph = flame_mat(1.7 + k * 2.31, 1.0, lin((1.0, 0.78, 0.36)))
-        f.data.materials.append(m)
-        phases.append(ph)
-    # (the flames sit behind the frame's top edge: a soft gold glow behind it all)
-    hm, _, _ = flat_glow(RARITY['legendary'], 0.9, 0.28)
-    ring_mesh('halo', OUTER + 0.06, OUTER - 0.02, z=-0.03, depth=0.002, bevel=0.0, corner=0.17).data.materials.append(hm)
-    def pose(t, i):
-        for ph in phases:
-            ph.outputs[0].default_value = t
-    render(sc, 'legendary', LOOP, pose)
 
 
 def prism_mat(phase_node=None, strength=3.0, width=1.0):
@@ -427,7 +332,7 @@ def unique():
 def pulse():
     sc = reset()
     gm, ga, gem = flat_glow(lin((1.0, 0.95, 0.8)), 4.0)
-    ob = ring_mesh('pulse', OUTER + 0.02, OUTER - 0.03, z=0.1, depth=0.002, bevel=0.0, corner=0.13)
+    ob = ring_mesh('pulse', 0.61, 0.56, z=0.1, depth=0.002, bevel=0.0, corner=0.13)
     ob.data.materials.append(gm)
     fm, fa, fem = flat_glow(lin((1.0, 0.86, 0.55)), 1.0)
     bpy.ops.mesh.primitive_plane_add(size=INNER * 2)
@@ -630,6 +535,353 @@ def flare():
             band.location = (0, 0.3 + 0.02 * s, 0.1 + 0.01 * k)
             ga.outputs[0].default_value = math.sin(math.pi * p) if 0 < p < 1 else 0.0
     render(sc, 'flare', 16, pose)
+
+
+
+# ------------------------------------------------------------------ the ornate frames (Common to Legendary)
+# Reliquary frames in the ornate menus' brass: a bevelled band between a beaded outer rim and a stepped inner lip, filigree scrolls and a
+# plate at each corner, a set gem at the top's middle in the rarity's colour, and a shadow inside the window so the relic sits recessed.
+# Each rarity steps up: worn bronze; silver and sapphire; dark iron and amethyst with runes carved in it; gold and ruby in a ghost flame.
+
+# (the square frames are wider than the round Unique's ring: their band is 20 px, their corners and crest reach a little further)
+SQ = 0.59
+MID = (SQ + INNER) / 2
+
+METALS = {
+    # (base colour, roughness, wear: how much the patina's noise darkens and roughens it, self-light)
+    'common': (lin((0.70, 0.45, 0.24)), 0.42, 0.75, 0.05),
+    'rare': (lin((0.86, 0.88, 0.92)), 0.22, 0.25, 0.05),
+    'epic': (lin((0.46, 0.42, 0.52)), 0.28, 0.35, 0.07),
+    'legendary': (lin((1.0, 0.78, 0.38)), 0.2, 0.2, 0.08),
+}
+GEMS = {
+    'common': lin((0.95, 0.62, 0.25)),   # an amber
+    'rare': lin((0.25, 0.5, 1.0)),       # a sapphire
+    'epic': lin((0.68, 0.32, 1.0)),      # an amethyst
+    'legendary': lin((1.0, 0.16, 0.2)),  # a ruby
+}
+
+
+def ornate_metal(rarity, glint=False):
+    """The frame's metal: Principled, worn by a patina noise (darker and rougher in its hollows), a bump of fine hammer marks, a little
+    self-light; with `glint`, a bright band crossing it diagonally at a Value's place (returned)."""
+    base, rough, wear, emit = METALS[rarity]
+    m, nt = mat('ornate')
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    p = nt.nodes.new('ShaderNodeBsdfPrincipled')
+    p.inputs['Metallic'].default_value = 1.0
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 9.0
+    nz.inputs['Detail'].default_value = 6
+    nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
+    dark = tuple(c * 0.45 for c in base)
+    col = ramp(nt, nz.outputs['Fac'], [(0.35, dark + (1,)), (0.35 + 0.4 * (1 - wear) + 0.01, base + (1,))])
+    nt.links.new(col.outputs['Color'], p.inputs['Base Color'])
+    rr = ramp(nt, nz.outputs['Fac'], [(0.3, (min(1, rough + 0.35 * wear),) * 3 + (1,)), (0.7, (rough,) * 3 + (1,))])
+    nt.links.new(rr.outputs['Color'], p.inputs['Roughness'])
+    fine = nt.nodes.new('ShaderNodeTexNoise')
+    fine.inputs['Scale'].default_value = 60.0
+    nt.links.new(tc.outputs['Object'], fine.inputs['Vector'])
+    bump = nt.nodes.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = 0.15 + 0.25 * wear
+    nt.links.new(fine.outputs['Fac'], bump.inputs['Height'])
+    nt.links.new(bump.outputs['Normal'], p.inputs['Normal'])
+    add = nt.nodes.new('ShaderNodeAddShader')
+    em = nt.nodes.new('ShaderNodeEmission')
+    em.inputs['Color'].default_value = base + (1,)
+    g = None
+    if glint:
+        sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+        nt.links.new(tc.outputs['Object'], sep.inputs[0])
+        g = value(nt, 9.0)
+        d = mth(nt, 'ABSOLUTE', mth(nt, 'SUBTRACT', mth(nt, 'ADD', sep.outputs['X'], sep.outputs['Y'], False), g, False), None, False)
+        band = mth(nt, 'POWER', mth(nt, 'SUBTRACT', 1.0, mth(nt, 'DIVIDE', d, 0.07, False)), 2.0)
+        nt.links.new(mth(nt, 'ADD', mth(nt, 'MULTIPLY', band, 1.5, False), emit, False).outputs[0], em.inputs['Strength'])
+        em.inputs['Color'].default_value = (1.0, 0.82, 0.55, 1)
+    else:
+        em.inputs['Strength'].default_value = emit
+    nt.links.new(p.outputs[0], add.inputs[0])
+    nt.links.new(em.outputs[0], add.inputs[1])
+    nt.links.new(add.outputs[0], out.inputs['Surface'])
+    return m, g
+
+
+def inner_shadow(strength=0.8, reach=0.075):
+    """A shadow over the window's edge, darkest at the lip and gone `reach` in, so the relic's picture sits recessed in the frame."""
+    m, nt = mat('shade')
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['Object'], sep.inputs[0])
+    # (its distance in from the lip: the window's half-width less the larger of |x| and |y|)
+    edge = mth(nt, 'MAXIMUM', mth(nt, 'ABSOLUTE', sep.outputs['X'], None, False), mth(nt, 'ABSOLUTE', sep.outputs['Y'], None, False), False)
+    d = mth(nt, 'SUBTRACT', INNER, edge, False)
+    a = mth(nt, 'MULTIPLY', mth(nt, 'POWER', mth(nt, 'SUBTRACT', 1.0, mth(nt, 'DIVIDE', d, reach, False)), 2.0), strength)
+    glow(nt, (0.0, 0.0, 0.0, 1), a, 0.0)
+    bpy.ops.mesh.primitive_plane_add(size=INNER * 2)
+    pl = bpy.context.object
+    pl.location = (0, 0, 0.02)
+    pl.data.materials.append(m)
+    return pl
+
+
+def scroll_curve(name, pts, m, depth=0.009):
+    cu = bpy.data.curves.new(name, 'CURVE')
+    cu.dimensions = '3D'
+    cu.bevel_depth = depth
+    cu.bevel_resolution = 3
+    sp = cu.splines.new('POLY')
+    sp.points.add(len(pts) - 1)
+    for k, (x, y) in enumerate(pts):
+        sp.points[k].co = (x, y, 0.105, 1)
+    ob = bpy.data.objects.new(name, cu)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.data.materials.append(m)
+    return ob
+
+
+def filigree(m, rich):
+    """At each corner a raised plate (a diamond with a rivet) and, for `rich` frames, a scroll running out along each edge from it: a vine
+    curling in on itself, lying on the band."""
+    c = SQ - 0.05
+    for q in range(4):
+        rot = math.pi / 2 * q
+        cs, sn = math.cos(rot), math.sin(rot)
+        R = lambda x, y: (x * cs - y * sn, x * sn + y * cs)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=4, radius=0.075, depth=0.03, location=(*R(c, c), 0.085))
+        pl = bpy.context.object
+        pl.rotation_euler = (0, 0, rot + math.pi / 4)
+        bv = pl.modifiers.new('bevel', 'BEVEL')
+        bv.width = 0.012
+        bv.segments = 3
+        pl.data.materials.append(m)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.022, location=(*R(c, c), 0.1), segments=12, ring_count=8)
+        bpy.context.object.data.materials.append(m)
+        if not rich:
+            continue
+        for flip in (False, True):
+            pts = []
+            # (a vine along the band's middle from the plate, waving, then a curl at its end)
+            L = 0.15
+            for k in range(13):
+                u = k / 12
+                pts.append((c - 0.06 - L * u, MID + 0.022 * math.sin(math.pi * 2 * u)))
+            ex, ey = pts[-1]
+            cx, cy = ex, ey - 0.022
+            for k in range(1, 15):
+                a = math.pi / 2 + 1.7 * math.pi * k / 14
+                r = 0.022 * (1 - 0.6 * k / 14)
+                pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+            if flip:
+                pts = [(y, x) for x, y in pts]
+            scroll_curve('scroll', [R(x, y) for x, y in pts], m)
+
+
+def gem(rarity, x, y, r, setting_m, z=0.1):
+    """A set gem: a faceted stone in the rarity's colour, lit from within, in a ring of the frame's metal."""
+    g = GEMS[rarity]
+    m, nt = mat('gem')
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    p = nt.nodes.new('ShaderNodeBsdfPrincipled')
+    p.inputs['Base Color'].default_value = g + (1,)
+    p.inputs['Roughness'].default_value = 0.05
+    p.inputs['Coat Weight'].default_value = 1.0
+    add = nt.nodes.new('ShaderNodeAddShader')
+    em = nt.nodes.new('ShaderNodeEmission')
+    em.inputs['Color'].default_value = g + (1,)
+    em.inputs['Strength'].default_value = 0.55
+    nt.links.new(p.outputs[0], add.inputs[0])
+    nt.links.new(em.outputs[0], add.inputs[1])
+    nt.links.new(add.outputs[0], out.inputs['Surface'])
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=r, location=(x, y, z))
+    st = bpy.context.object
+    st.scale = (1, 1, 0.6)
+    st.data.materials.append(m)
+    bpy.ops.mesh.primitive_torus_add(major_radius=r * 1.05, minor_radius=r * 0.22, location=(x, y, z - 0.005))
+    bpy.context.object.data.materials.append(setting_m)
+    # (a fleck of light on the stone's upper left)
+    hm, _, _ = flat_glow((1.0, 1.0, 1.0), 1.0, 0.85)
+    ball(r * 0.18, hm, (x - r * 0.35, y + r * 0.35, z + r))
+    return em
+
+
+def ornate_body(rarity, glint=False, rich=True, side_gems=False):
+    """The frame without its life: the band, its rims, the corners, the gem, the inner shadow. Returns the metal's glint Value (or None)
+    and the top gem's light."""
+    m, g = ornate_metal(rarity, glint)
+    band = ring_mesh('band', SQ - 0.012, INNER + 0.012, depth=0.06, bevel=0.03, corner=0.1)
+    band.data.materials.append(m)
+    # (the beaded outer rim and the stepped inner lip, standing proud of the band)
+    ring_mesh('rimOut', SQ, SQ - 0.026, z=0.0, depth=0.085, bevel=0.012, corner=0.12).data.materials.append(m)
+    ring_mesh('rimIn', INNER + 0.022, INNER, z=0.0, depth=0.075, bevel=0.01, corner=0.03).data.materials.append(m)
+    filigree(m, rich)
+    # (the crest: a pointed plate at the top's middle, standing a little above the frame, holding the gem)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=4, radius=0.08, depth=0.03, location=(0, MID + 0.025, 0.09))
+    cr = bpy.context.object
+    cr.scale = (0.95, 1.2, 1)
+    bv = cr.modifiers.new('bevel', 'BEVEL')
+    bv.width = 0.014
+    bv.segments = 3
+    cr.data.materials.append(m)
+    em = gem(rarity, 0, MID + 0.025, 0.052, m, z=0.125)
+    if side_gems:
+        for x, y in ((0, -MID), (MID, 0), (-MID, 0)):
+            gem(rarity, x, y, 0.03, m, z=0.1)
+    inner_shadow()
+    return g, em, m
+
+
+def common():
+    sc = reset()
+    g, gem_em, _ = ornate_body('common', glint=True, rich=False)
+    def pose(t, i):
+        # (the glint sweeps from the bottom left to the top right between a fifth and a half of the loop; else it is off the frame)
+        k = (t - 0.2) / 0.3
+        g.outputs[0].default_value = -1.3 + 2.6 * k if 0 <= k <= 1 else 9.0
+        gem_em.inputs['Strength'].default_value = 0.45 + (0.5 if 0.3 <= t <= 0.45 else 0.0)
+    render(sc, 'common', LOOP, pose)
+
+
+def rare():
+    sc = reset()
+    _, gem_em, _ = ornate_body('rare')
+    # (the inner rim's breath: a thin blue glow along the lip, and a soft halo behind the frame)
+    rim, a, em = flat_glow(RARITY['rare'], 3.0)
+    ring_mesh('breath', INNER + 0.008, INNER - 0.006, z=0.08, depth=0.004, bevel=0.002, corner=0.03).data.materials.append(rim)
+    halo, ha, hem = flat_glow(RARITY['rare'], 1.0, 0.35)
+    ring_mesh('halo', SQ + 0.06, SQ - 0.01, z=-0.02, depth=0.002, bevel=0.0, corner=0.16).data.materials.append(halo)
+    motes = []
+    for k in range(7):
+        mm, ma, _ = flat_glow(lin((0.7, 0.88, 1.0)), 4.0)
+        motes.append((ball(0.012 + 0.005 * (k % 3), mm, (0, 0, 0.14)), ma, k))
+    def pose(t, i):
+        b = 0.5 - 0.5 * math.cos(2 * math.pi * t)
+        a.outputs[0].default_value = 0.35 + 0.65 * b
+        ha.outputs[0].default_value = 0.1 + 0.35 * b
+        gem_em.inputs['Strength'].default_value = 0.4 + 0.6 * b
+        for ob, ma, k in motes:
+            # (each rises once a loop, at its own place round the frame and its own phase)
+            p = (t + k / 7) % 1
+            side = k % 4
+            s = -0.5 + 1.0 * ((k * 0.37) % 1)
+            x, y = [(s, SQ + 0.03), (SQ + 0.03, s), (s, -SQ - 0.03), (-SQ - 0.03, s)][side]
+            ob.location = (x + 0.04 * math.sin(2 * math.pi * (p + k * 0.3)), y + 0.14 * p - 0.05, 0.14)
+            ma.outputs[0].default_value = math.sin(math.pi * p) ** 1.5
+    render(sc, 'rare', LOOP, pose)
+
+
+def epic():
+    sc = reset()
+    _, gem_em, m = ornate_body('epic')
+    # (a groove carved round the band's middle, and runes cut in it that glow amethyst as they march round, one step a loop; they pass
+    # under the corner plates and the gem)
+    groove, _, _ = flat_glow((0.02, 0.01, 0.03), 1.0, 0.85)
+    ring_mesh('groove', MID + 0.03, MID - 0.03, z=0.06, depth=0.002, bevel=0.0, corner=0.1).data.materials.append(groove)
+    n = 18
+    r = 0.11
+    runes = []
+    for k in range(n):
+        gm, ga, _ = flat_glow(lin((0.86, 0.6, 1.0)), 2.0)
+        parts = []
+        for (w, hh, off) in ((0.013, 0.05, 0.0), (0.034, 0.011, 0.01 * (1 if k % 2 else -1) + (0.008 if k % 3 == 0 else 0))):
+            bpy.ops.mesh.primitive_plane_add(size=1)
+            pp = bpy.context.object
+            pp.scale = (w, hh, 1)
+            pp.data.materials.append(gm)
+            parts.append((pp, off))
+        runes.append((parts, ga, k))
+    def pose(t, i):
+        gem_em.inputs['Strength'].default_value = 0.5 + 0.3 * math.sin(2 * math.pi * t)
+        for parts, ga, k in runes:
+            x, y, head = track(MID, r, (k + t) / n)
+            for pp, off in parts:
+                pp.location = (x + off * math.cos(head), y + off * math.sin(head), 0.07)
+                pp.rotation_euler = (0, 0, head)
+            # (a slow wave of light runs round with them)
+            ga.outputs[0].default_value = 0.45 + 0.55 * (0.5 + 0.5 * math.cos(2 * math.pi * ((k + t) / n * 2 - t)))
+    render(sc, 'epic', LOOP, pose)
+
+
+def rim_flame_mat(colour, seed=0.0):
+    """A ghost flame standing out from a rim: a band whose u runs round the rim (0 to 1) and v out from it (0 at the rim). Its noise is read
+    on a circle (cos and sin of u), so it has no seam round the rim, and climbed by the phase through two noises a whole climb apart,
+    cross-faded, so the loop has no seam either. Taller over the top (the object's y), white at the heart, `colour` at its licks."""
+    m, nt = mat('rimflame')
+    phase = value(nt)
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    uvs = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['UV'], uvs.inputs[0])
+    ob = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['Object'], ob.inputs[0])
+    u, v = uvs.outputs['X'], uvs.outputs['Y']
+    ang = mth(nt, 'MULTIPLY', u, 2 * math.pi, False)
+    cx = mth(nt, 'ADD', mth(nt, 'MULTIPLY', mth(nt, 'COSINE', ang, None, False), 9.0, False), seed, False)
+    sy = mth(nt, 'MULTIPLY', mth(nt, 'SINE', ang, None, False), 9.0, False)
+    def noise_at(shift):
+        c = nt.nodes.new('ShaderNodeCombineXYZ')
+        nt.links.new(cx.outputs[0], c.inputs['X'])
+        nt.links.new(sy.outputs[0], c.inputs['Y'])
+        nt.links.new(mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', v, mth(nt, 'SUBTRACT', phase, shift, False), False), 1.0, False).outputs[0], c.inputs['Z'])
+        n = nt.nodes.new('ShaderNodeTexNoise')
+        n.inputs['Scale'].default_value = 1.3
+        n.inputs['Detail'].default_value = 4
+        nt.links.new(c.outputs[0], n.inputs['Vector'])
+        return n.outputs['Fac']
+    n0, n1 = noise_at(0.0), noise_at(1.0)
+    noise = mth(nt, 'ADD', mth(nt, 'MULTIPLY', n0, mth(nt, 'SUBTRACT', 1.0, phase)), mth(nt, 'MULTIPLY', n1, phase))
+    # (taller over the top: v counted shorter where the object's y is high)
+    reach = mth(nt, 'ADD', 0.85, mth(nt, 'MULTIPLY', ob.outputs['Y'], 0.7, False), False)
+    vv = mth(nt, 'DIVIDE', v, mth(nt, 'MAXIMUM', reach, 0.3, False), False)
+    heat = mth(nt, 'ADD', mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', 1.0, vv, False), 1.2, False), mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', noise, 0.5, False), 2.4, False), False)
+    alpha = mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', heat, 0.5), 3.2)
+    c = colour
+    col = ramp(nt, heat, [(0.5, (c[0], c[1] * 0.75, c[2] * 0.5, 1)), (0.8, (c[0], c[1], c[2], 1)), (1.1, (1.0, 0.97, 0.88, 1))])
+    glow(nt, col.outputs['Color'], mth(nt, 'MULTIPLY', alpha, 0.9), 1.05)
+    return m, phase
+
+
+def rim_band(name, h, r, out, seg=192):
+    """A band standing out from a rounded square (half-width `h`, corner radius `r`) by `out`, its UVs: u round it, v out from it."""
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new()
+    ring = []
+    for k in range(seg + 1):
+        x, y, head = track(h, r, k / seg)
+        nx, ny = math.cos(head - math.pi / 2), math.sin(head - math.pi / 2)
+        ring.append(((x, y), (x + nx * out, y + ny * out), k / seg))
+    for k in range(seg):
+        (a0, a1, u0), (b0, b1, u1) = ring[k], ring[k + 1]
+        vs = [bm.verts.new((*a0, 0)), bm.verts.new((*a1, 0)), bm.verts.new((*b1, 0)), bm.verts.new((*b0, 0))]
+        f = bm.faces.new(vs)
+        for loop, t in zip(f.loops, ((u0, 0), (u0, 1), (u1, 1), (u1, 0))):
+            loop[uv].uv = t
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def legendary():
+    sc = reset()
+    _, gem_em, _ = ornate_body('legendary', side_gems=True)
+    # (the ghost flame licks up from the whole rim: one band of flame all round it, behind the frame, its foot hidden under the rim; it
+    # reaches the cell's edge over the top and stays low at the foot. Two bands, offset, so the tongues overlap)
+    phases = []
+    for k, (off, z) in enumerate(((0.0, -0.03), (0.37, -0.035))):
+        band = rim_band(f'flame{k}', SQ - 0.05, 0.1, 0.19)
+        band.location = (0, 0, z)
+        fm, ph = rim_flame_mat(lin((1.0, 0.8, 0.4)), seed=11.0 * k)
+        band.data.materials.append(fm)
+        phases.append((ph, off))
+    hm, ha, _ = flat_glow(RARITY['legendary'], 0.9, 0.18)
+    ring_mesh('halo', SQ + 0.04, SQ - 0.02, z=-0.06, depth=0.002, bevel=0.0, corner=0.17).data.materials.append(hm)
+    def pose(t, i):
+        for ph, off in phases:
+            ph.outputs[0].default_value = (t + off) % 1
+        gem_em.inputs['Strength'].default_value = 0.55 + 0.25 * math.sin(2 * math.pi * t)
+    render(sc, 'legendary', LOOP, pose)
 
 
 BUILDERS = {'common': common, 'rare': rare, 'epic': epic, 'legendary': legendary, 'unique': unique,
