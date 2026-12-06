@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.731.0',
+    date: '2026-12-05',
+    title: 'The kings\' faces',
+    notes: ['Choosing your king at the start now shows each king\'s painted face, crown and all, in place of the castle paintings.'],
+  },
+  {
     version: '0.730.0',
     date: '2026-12-05',
     title: 'Lighter on iPhone',
