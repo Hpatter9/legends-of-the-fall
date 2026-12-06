@@ -175,6 +175,7 @@ import { deployOf, deployShown, inspectPaused, nearestMark, PAUSE_SHADE, pastDra
 import { BossEntranceView, warmBanner, type EntranceCard } from './bossEntrance';
 import { ENTRANCE, asideAt, barsAt, bossAlpha, braceAt, camAt, cardAt, darkAt, entranceKey, entranceMode, entryTile, faceTo, flexAt, hasMet, mayBegin, panMs, shakeAt, timeline, walkAt, walkPoint, withMet, type Pt, type Timeline } from './bossEntranceRules';
 import { bossWords } from './bossWords';
+import { dropOutcome, recycleAsks, zoneHot, zoneSpot, type Zone } from './recycleSpotRules';
 import { bobAt, closeLift, hoverAt, liftAt, liftPose, openLift, tapClosesLift, veilAt, type Lift } from './heroLiftRules';
 import { HeroLivePanel } from './heroLive';
 import { riseOf, shotOfHero, shotOfUnit, type RiseShot } from './riseRules';
@@ -4843,7 +4844,12 @@ class Game {
     // (a card dragged off the bench in the deploy phase shows the recycle area; over it the card is let go to sell it)
     if (!d.fromBoard && this.b.phase === 'deploy') {
       $('recycleGold').textContent = `+${recycleValue(this.run)}`;
-      $('recycleZone').hidden = false;
+      // (RECYCLE-SPOT: in the board's top-left corner under the top bar, far from the bench and its matches)
+      const z = zoneSpot(Math.round($('top').getBoundingClientRect().bottom));
+      const el = $('recycleZone');
+      el.style.left = `${z.cx - z.r}px`;
+      el.style.top = `${z.cy - z.r}px`;
+      el.hidden = false;
       $('bench').querySelector(`[data-id="${d.id}"]`)?.classList.add('dragging');
     }
     // (THUMB-HUD: the hero is held lifted over the finger, a little larger, so neither the finger nor the hand hides it)
@@ -4861,7 +4867,7 @@ class Game {
       c.classList.toggle('mergeCan', canMerge(this.run, Number(d.id), Number(c.dataset.id)));
       c.classList.toggle('mergeHot', onto !== null && c.dataset.id === String(onto));
     }
-    const sell = !d.fromBoard && onto === null && overRecycle(e.clientX, e.clientY);
+    const sell = zoneHot({ mergeOnto: onto, fromBoard: !!d.fromBoard, finger: { x: e.clientX, y: e.clientY }, zone: recycleZoneNow() });
     $('recycleZone').classList.toggle('hot', sell);
     pushTrail((d.trail ??= []), { x: e.clientX, y: e.clientY, t: e.timeStamp });
     this.markReturn(d.id, onto === null && !sell && overReturn(e.clientX, e.clientY));
@@ -4905,8 +4911,10 @@ class Game {
       // dropped: on a tile of the heroes' rows, or back on the bench
       const tile = this.tileAtScreen(e.clientX, e.clientY - HOLD_LIFT);
       const onto = this.mergeTargetAt(d.id, e.clientX, e.clientY, d.snap ?? null);
-      if (onto !== null) this.mergeHeroes(Number(d.id), onto);
-      else if (!d.fromBoard && overRecycle(e.clientX, e.clientY)) this.recycleDropped(d.id);
+      // (RECYCLE-SPOT: a match in reach always merges; only a bench hero let go inside the zone's drawn circle recycles, and that asks)
+      const out = dropOutcome({ mergeOnto: onto, fromBoard: !!d.fromBoard, finger: { x: e.clientX, y: e.clientY }, zone: recycleZoneNow() });
+      if (out === 'merge') this.mergeHeroes(Number(d.id), onto!);
+      else if (out === 'recycle') this.recycleDropped(d.id);
       // (BENCH-TITLES: a hero on the board let go anywhere over the bench's wide area, or flicked down toward it, goes back)
       else if (this.onBoard(d.id) && (overReturn(e.clientX, e.clientY) || (d.fromBoard && flickToBench([...(d.trail ?? []), { x: e.clientX, y: e.clientY, t: e.timeStamp }], panelBox())))) this.takeBack(d.id);
       else if (tile && this.twinDrop(d.id, tile, e.clientX, e.clientY)) {
@@ -5320,12 +5328,12 @@ class Game {
     heroSays(h.kind, 'placed', () => this.anchorOfKind(h.kind));
   }
 
-  /** A card was let go over the recycle area: a hero of grade 2 or more asks first. */
+  /** A card was let go over the recycle area: it always asks first (RECYCLE-SPOT: a one-star hero went at once before). */
   private recycleDropped(id: string): void {
     const h = heroOf(this.run, Number(id));
     const card = $('bench').querySelector<HTMLElement>(`[data-id="${id}"]`);
     if (!h || !card || this.run.roster.length <= 1 || this.run.rift?.starter === h.id) return;
-    if (h.grade < 2) return this.recycleHero(h.id, card);
+    if (!recycleAsks(h.grade)) return this.recycleHero(h.id, card);
     const value = recycleValue(this.run);
     // (ART-SWEEP: the rank's stars and the price drawn as their pictures)
     $('askText').replaceChildren(document.createTextNode('Recycle the '), ...iconNodes('★'.repeat(h.grade)), ` ${UNITS[h.kind].name} for `, coinText(value), '?');
@@ -6322,11 +6330,12 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-function overRecycle(x: number, y: number): boolean {
+/** RECYCLE-SPOT: the recycle zone as drawn (a circle), while it shows. */
+function recycleZoneNow(): Zone | null {
   const z = $('recycleZone');
-  if (z.hidden) return false;
+  if (z.hidden) return null;
   const r = z.getBoundingClientRect();
-  return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  return r.width ? { cx: r.left + r.width / 2, cy: r.top + r.height / 2, r: Math.min(r.width, r.height) / 2 } : null;
 }
 
 /** The bottom panel's box (BENCH-TITLES: the bench's drop area is built on it, `benchDrop.ts`). */
