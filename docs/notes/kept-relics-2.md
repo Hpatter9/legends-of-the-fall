@@ -112,6 +112,32 @@ Every loop of this branch's own (the combo mark, the altar's glow) stops for red
 RELIC-FX's frames hold their still picture for reduced motion, and step at half rate on the saver. Its moments show their brightest picture,
 faded in and out. This branch's one-off moments (the drop, the cards landing) are still for reduced motion.
 
+## After the director's review
+
+1. **A frame stands clear of what is beside it.** RELIC-FX's frame stands out beyond the icon's box. Where words or a tag sit close by,
+   the icon keeps room for it (`relicIcon`'s `room`). This applies to:
+   - a relic's card, which is now a sheet, so its sockets are in sight without a scroll;
+   - the reveals ("Unlocked!" and "Rank II → Rank III" each on a line of their own under the frame);
+   - Hester's bundles (each name in full, above its tag);
+   - the altar's pulls.
+2. **A locked relic is goods, not a black square.** Its painting shows as a silhouette in its rarity's frame, the frame dimmed and held
+   still. On Hester's shelf, in the Reliquary, in the picker's empties.
+3. **Painted stand-ins.** Until the seventeen paintings land, each relic wears the nearest painted run relic (`STAND_IN` in
+   `relicLookRules.ts`, one map, a line a painting replaces). The letter is only a fallback; no relic uses it now.
+4. **The Reliquary's building card.** "Open the Reliquary" stands under its picture, in sight without a scroll, and its line is the
+   relics' own.
+5. **The Reliquary's names** are on two lines at a smaller size. Its third page is a little tighter, so it never scrolls at 360x780.
+6. **The recycle medallion** showed on the War Council with no hero held. This was RECYCLE-SPOT's own (0.729), not this branch's: its
+   deploy-phase rule named the zone more strongly than the bare `#recycleZone[hidden]`, so hidden was not hidden. It is hidden now
+   (`recycleSpot.css`, and a test in `test/recycle-spot.test.ts`).
+
+The shots tool checks each of these at the three sizes:
+- the card does not scroll and its frame stands clear of its words;
+- every bundle's name is clear of its frame;
+- the reveals' words are under their frames;
+- the building's button is in sight;
+- no recycle medallion shows with no hero held.
+
 ## What is left for later phases
 
 - **Gear out (phase 4).** Gear is untouched, so a party has both. When gear goes:
