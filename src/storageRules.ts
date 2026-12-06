@@ -117,8 +117,10 @@ export const STORAGE_WORDS = {
     eyebrow: 'A tip for iPhone',
     title: 'Keep your keep',
     lines: [
-      'Safari clears a web game’s progress if it isn’t opened for seven days.',
+      // (IPHONE-MEMORY: the director's line, in the one card)
+      'Your keep is kept on this phone for seven days between visits unless the game is on your Home Screen.',
       'Tap Share → Add to Home Screen and play from there: your progress is kept for good, and the game opens full screen.',
+      'To carry your keep to another browser or phone, copy its save code in Settings → Save and data.',
     ],
   },
 } as const;

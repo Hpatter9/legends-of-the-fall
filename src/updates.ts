@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.730.0',
+    date: '2026-12-05',
+    title: 'Lighter on iPhone',
+    notes: ['iPhones and phones short of memory load lighter spell and foe art, so the game is far less likely to be reloaded in the background.', 'In a browser tab the game now downloads only what it needs as you play. Installed on the Home Screen, it still keeps everything for offline play.'],
+  },
+  {
     version: '0.729.0',
     date: '2026-12-05',
     title: 'No more accidental recycling',

@@ -20,7 +20,7 @@ import { heroName } from './sim/heroNames';
 import { GLOW, skillElement } from './render/fxRules';
 import type { Fx } from './render/fx';
 import { duck, hushMoment, playAll } from './render/sound';
-import { spellImage } from './render/spellArt';
+import { spellImage, spellImageScale } from './render/spellArt';
 import { spellPart } from './render/spellLooks';
 import { settings, saverOn } from './settings';
 import { whichCast } from './fightHudRules';
@@ -634,17 +634,19 @@ export class UltMoments {
     const t = this.reduced ? 0 : this.slashT;
     g.globalCompositeOperation = 'source-over';
     g.clearRect(0, 0, w, h);
+    // (IPHONE-MEMORY: the half-size atlas on a device short of memory: its pixels are the atlas's own scaled by `px`)
+    const px = spellImageScale();
     const cell = lines.cell;
     const f = Math.floor(t / 80) % lines.frames;
     const tile = h;
     const off = ((t * 0.9) % tile) - tile;
     g.globalAlpha = 0.85;
-    for (let x = off; x < w; x += tile) g.drawImage(img, (lines.col + f) * cell, lines.row * cell, cell, cell, x, 0, tile, h);
+    for (let x = off; x < w; x += tile) g.drawImage(img, (lines.col + f) * cell * px, lines.row * cell * px, cell * px, cell * px, x, 0, tile, h);
     const edge = spellPart(KIT.edge);
     if (edge) {
       const fe = Math.floor(t / 90) % edge.frames;
       const eh = 54;
-      for (const y of [-eh / 2, h - eh / 2]) for (let x = off * 1.4 % eh - eh; x < w; x += eh * 2) g.drawImage(img, (edge.col + fe) * cell, edge.row * cell, cell, cell, x, y, eh * 2, eh);
+      for (const y of [-eh / 2, h - eh / 2]) for (let x = off * 1.4 % eh - eh; x < w; x += eh * 2) g.drawImage(img, (edge.col + fe) * cell * px, edge.row * cell * px, cell * px, cell * px, x, y, eh * 2, eh);
     }
     // (tinted to the element: the painting is white and gold)
     g.globalAlpha = 0.45;

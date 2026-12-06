@@ -26,6 +26,8 @@ const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const PORT = Number(process.env.PORT ?? 8751);
 const root = process.env.ROOT ?? 'out/web';
+// (IPHONE-MEMORY: UA=iphone plays as an iPhone's Safari says it is, so the game takes its paths for a device short of memory)
+const IPHONE_UA = process.env.UA === 'iphone' ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1' } : {};
 const CPU = Number(opt('--cpu', '6'));
 const WAVES = Number(opt('--waves', '4'));
 const [W, H] = opt('--size', '412x915').split('x').map(Number);
@@ -54,7 +56,7 @@ const OWNED = ['knight', 'cleric', 'wizard', 'archer', 'samurai', 'paladin', 'kr
 const TUTORIALS = ['pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'ultimates', 'autoPlace', 'tavern', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'weeklyTrial', 'shop'];
 const xpAt = (level) => Math.round(30 * (level - 1) * level * (level > 20 ? 4 : 1));
 
-const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DPR, hasTouch: true, isMobile: true, serviceWorkers: 'block', ...(FILM ? { recordVideo: { dir: `${OUT}/.video`, size: { width: W, height: H } } } : {}) });
+const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DPR, hasTouch: true, isMobile: true, serviceWorkers: 'block', ...IPHONE_UA, ...(FILM ? { recordVideo: { dir: `${OUT}/.video`, size: { width: W, height: H } } } : {}) });
 const page = await ctx.newPage();
 const errs = [];
 page.on('pageerror', (e) => errs.push(String(e.message)));
@@ -64,6 +66,8 @@ await page.addInitScript(([owned, xp, speed, tutorials]) => {
   localStorage.clear();
   localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 99999, unlocked: owned, party: owned.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: true, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 30, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood'], ultAuto: true, spellAuto: true, ultSeen: Object.fromEntries(owned.map((k) => [k, 1])), tutorials, featuresTold: ['autoMerge', 'autoRunes', 'autoPlace'] }));
   localStorage.setItem('lotf-tips-off', '1');
+  // (IPHONE-SAVES' one-time Add to Home Screen tip, which an iPhone's user agent (UA=iphone) brings up, marked seen)
+  localStorage.setItem('legends.homeTip', '1');
   localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed, quips: false }));
 }, [OWNED, xpAt(32), SPEED, TUTORIALS]);
 // (the browser's long tasks, from the page's first moment)

@@ -307,6 +307,13 @@ for (const f of readdirSync('src/art/fx/spells').filter((f) => f.endsWith('.webp
   copyFileSync(`src/art/fx/spells/${f}`, `${out}/fx/spells/${f}`);
   SPELL_ART_FILES.push(`fx/spells/${f}`);
 }
+// (IPHONE-MEMORY: each atlas's half-size copy, which a device short of memory loads in its place (tools/iphone-memory/half.py); listed for
+// the service worker too, so it plays offline)
+mkdirSync(`${out}/fx/spells/half`, { recursive: true });
+for (const f of readdirSync('src/art/fx/spells/half').filter((f) => f.endsWith('.webp'))) {
+  copyFileSync(`src/art/fx/spells/half/${f}`, `${out}/fx/spells/half/${f}`);
+  SPELL_ART_FILES.push(`fx/spells/half/${f}`);
+}
 // (BLENDER-FX: the Blender-rendered effect sheets (tools/blender-fx/build.py: hard pixel atlases and small soft glow atlases) load by URL
 // behind the game, so game.js stays small; the service worker keeps them for offline play)
 const BLENDER_FX_FILES = [];
@@ -458,8 +465,40 @@ const writeServiceWorker = () => writeFileSync(
   `const CACHE = 'legends-${version}';
 const FILES = ['.', 'index.html', 'game.js', 'bg1.png', 'bg2.png', 'bg3.png', 'bg4.png', 'bg5.png', ${AREA_BGS.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}, ${UI_FILES.map((f) => `'${f}'`).join(', ')}, ${AUDIO_FILES.map((f) => `'${f}'`).join(', ')}, ${HERO_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${AWAKENED_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${SPELL_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${BLENDER_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${SUMMON_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${GEAR_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${EIDOLON_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${VISTA_FILES.map((f) => `'${f}'`).join(', ')}, ${FOE_FACE_FILES.map((f) => `'${f}'`).join(', ')}, ${HOLD_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${ART_FILES.map((f) => `'${f}'`).join(', ')}];
 const OWN = new Set(FILES.map((f) => new URL(f, self.registration.scope).href));
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))); self.skipWaiting(); });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))); self.clients.claim(); });
+// (IPHONE-MEMORY: a browser tab that is not installed keeps only the shell up front, and the rest as the game fetches it, up to RUNTIME_CAP
+// files; the whole game is kept for offline play once the page has said it is installed (opened from the Home Screen, or an installed
+// app), which is remembered by the MARK cache, so every later version is kept whole at its install. A Safari tab asked to store 350 MB on
+// a first visit risked the site's data, the save with it, being cleared for space)
+const MARK = 'legends-installed';
+const SHELL = ['.', 'index.html', 'game.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}];
+const RUNTIME_CAP = 1500;
+const fresh = (f) => new Request(f, { cache: 'reload' });
+/** Every file of the version not yet in its cache, fetched in batches (a failed batch is left to be fetched as it is used). */
+const keepAll = async () => {
+  const c = await caches.open(CACHE);
+  const missing = [];
+  for (const f of FILES) if (!(await c.match(f, { ignoreSearch: true }))) missing.push(f);
+  for (let i = 0; i < missing.length; i += 40) await c.addAll(missing.slice(i, i + 40).map(fresh)).catch(() => {});
+};
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.has(MARK).then((installed) => caches.open(CACHE).then((c) => c.addAll((installed ? FILES : SHELL).map(fresh)))));
+  self.skipWaiting();
+});
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== MARK).map((k) => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('message', (e) => {
+  if (e.data?.kind !== 'installed') return;
+  e.waitUntil(caches.open(MARK).then(keepAll));
+});
+/** In a tab not installed, the runtime cache is held to RUNTIME_CAP files, the oldest put in given up first (looked at every 50 puts). */
+let puts = 0;
+const trim = async () => {
+  if (++puts % 50 || (await caches.has(MARK))) return;
+  const c = await caches.open(CACHE);
+  const keys = await c.keys();
+  const shell = new Set(SHELL.map((f) => new URL(f, self.registration.scope).href));
+  const spare = keys.filter((k) => !shell.has(bare(k.url)));
+  for (const k of spare.slice(0, Math.max(0, keys.length - RUNTIME_CAP))) await c.delete(k);
+};
 // (a page asked for with ?seed= or ?band= is the same page)
 const fromCache = (req) => caches.match(req, { ignoreSearch: true });
 const bare = (url) => { const u = new URL(url); u.search = ''; return u.href; };
@@ -468,14 +507,14 @@ self.addEventListener('fetch', (e) => {
   if (e.request.mode === 'navigate' || OWN.has(bare(e.request.url))) {
     // (this version's own file: its copy in this version's cache; a copy missing (the phone cleared it) is fetched and kept)
     e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((r) => {
-      if (r.ok && r.type === 'basic' && !e.request.headers.has('range')) c.put(bare(e.request.url), r.clone());
+      if (r.ok && r.type === 'basic' && !e.request.headers.has('range')) c.put(bare(e.request.url), r.clone()).then(trim).catch(() => {});
       return r;
     }).catch(() => fromCache(e.request)))));
     return;
   }
   // (anything else: network first, but a connection that hangs, like a plane's, gives up after a few seconds and the saved copy is used)
   const net = fetch(e.request).then((r) => {
-    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)).then(trim).catch(() => {}); }
     return r;
   });
   const slow = new Promise((ok) => setTimeout(ok, 4000)).then(fromCache);
