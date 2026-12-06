@@ -3,14 +3,11 @@
 // the battle and never changes it. Placed once a frame from the disc's feet, moved only when the disc has moved.
 
 import { relicIcon } from './relicLook';
-import { RARITY_COLOUR } from './relicLookRules';
+import { medalSpot, RARITY_COLOUR } from './relicLookRules';
 import { KEPT, type KeptId, type KeptLoadout } from './sim/keptRelics';
 
 /** How long a pulse plays (it is laid again by a relic acting again). */
 export const PULSE_MS = 700;
-/** How far under the disc's feet the medallions hang (CSS px). */
-export const MEDAL_DROP = 6;
-
 export class RelicMedals {
   readonly root: HTMLElement;
   private key = '';
@@ -48,9 +45,11 @@ export class RelicMedals {
     const show = !!p && !!this.key;
     if (this.root.hidden === show) this.root.hidden = !show;
     if (!p || !show) return;
-    if (Math.abs(p.x - this.at.x) < 0.5 && Math.abs(p.y - this.at.y) < 0.5) return;
-    this.at = { x: p.x, y: p.y };
-    this.root.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y + MEDAL_DROP)}px) translateX(-50%)`;
+    // (kept inside the screen: the disc may stand at its edge as the camera follows the fight)
+    const at = medalSpot(p, this.key.split(',').length, innerWidth, innerHeight);
+    if (Math.abs(at.x - this.at.x) < 0.5 && Math.abs(at.y - this.at.y) < 0.5) return;
+    this.at = at;
+    this.root.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translateX(-50%)`;
   }
 
   /** A relic acted: its medallion pulses. */

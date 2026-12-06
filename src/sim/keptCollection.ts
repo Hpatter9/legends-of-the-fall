@@ -125,6 +125,20 @@ export function addShards(m: Meta, id: KeptId, n: number): ShardGain {
   return out;
 }
 
+/** The rank `n` more shards would take a relic to, nothing changed (a chest's peek shows what its open will). */
+export function rankAfter(m: Meta, id: KeptId, n: number): number {
+  // (read only: a save with no collection yet is not given one by a peek)
+  const r = m.reliquary ?? fresh();
+  let rank = r.ranks[id] ?? 0;
+  if (KEPT[id].rarity === 'unique') return rank;
+  let have = (r.shards[id] ?? 0) + n;
+  for (let need = shardsNeed(id, rank); need !== undefined && have >= need; need = shardsNeed(id, rank)) {
+    have -= need;
+    rank++;
+  }
+  return rank;
+}
+
 /** Give a Unique whole (its feat). False when it was already held. */
 export function grantUnique(m: Meta, id: KeptId): boolean {
   const r = reliquaryOf(m);

@@ -24,7 +24,7 @@ import { CHEST_STONES, DAILY_CHEST_STONES } from './unlockRules';
 import { rollScroll, scrollWords } from './spellSources';
 import type { SpellId } from './spells';
 import { addTomes, grantTomes, rollTomes, TOME_SIZES, tomeWords, type TomeCounts, type TomeSize } from './tomes';
-import { addShards, chestRelics, firstClearRelic, type Bundle } from './keptCollection';
+import { addShards, chestRelics, firstClearRelic, rankAfter, type Bundle } from './keptCollection';
 import { KEPT, type KeptId } from './keptRelics';
 
 // ---- the conditions -----------------------------------------------------------------------------------------------------
@@ -354,8 +354,8 @@ function lootOf(m: Meta, c: StashChest, apply: boolean): Loot {
 
 /** KEPT-RELICS: a bundle of relic shards as a chest's line (given to the save when `apply`; a Legendary's is the chest's prize). */
 export function relicLoot(m: Meta, x: Bundle, apply: boolean): LootItem {
-  const got = apply ? addShards(m, x.id, x.n) : undefined;
-  return { type: 'relic', text: `${x.n} ${KEPT[x.id].name} shards`, n: x.n, relic: x.id, ...(got ? { rank: got.to } : {}), ...(KEPT[x.id].rarity === 'legendary' ? { prize: true } : {}) };
+  const rank = apply ? addShards(m, x.id, x.n).to : rankAfter(m, x.id, x.n);
+  return { type: 'relic', text: `${x.n} ${KEPT[x.id].name} shards`, n: x.n, relic: x.id, rank, ...(KEPT[x.id].rarity === 'legendary' ? { prize: true } : {}) };
 }
 
 /** RELEASE-TRIM (`docs/notes/release-trim.md`): what the Assault paid, moved where every player reaches, at the rate it came at. An army's

@@ -15,7 +15,7 @@
 .krShim-unique .krSheen::after { animation-duration: 2.4s; opacity: 1; background: linear-gradient(105deg, transparent 38%, #ffd6de 47%, #fff6d8 52%, transparent 62%); }
 .krShim-legendary, .krShim-unique { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--krCol) 55%, transparent)); }
 @keyframes krSheen { 0%, 55% { transform: translateX(-70%); } 85%, 100% { transform: translateX(70%); } }
-.krIcon .krPips { position: absolute; left: 50%; bottom: -3px; transform: translateX(-50%); display: flex; gap: 2px; z-index: 4; }
+.krIcon .krPips { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); display: flex; gap: 2px; z-index: 4; }
 .krIcon .krPips i { width: 5px; height: 5px; border-radius: 50%; background: #2b2619; box-shadow: inset 0 0 0 1px #6f5f3d; }
 .krIcon .krPips i.on { background: radial-gradient(circle at 35% 35%, #fff1bf, #e0aa3e 60%, #8a5d16); box-shadow: 0 0 3px #f5c45a; }
 /* the gold "combo" mark: it plays off the party now set */
@@ -41,17 +41,17 @@
 
 /* ---- the picker drawer and the Reliquary page: a grid that pages, never scrolls ---- */
 .krPicker .omBody, .krPage .omBody { overflow: hidden; }
-.krGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 6px; }
-.krCell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 6px 2px 4px; border: 1px solid #4f4532; border-radius: 4px; background: linear-gradient(#1d1a12cc, #12100bcc); color: #e6d9b8; font: 400 11.5px/1.15 var(--body); text-align: center; }
-.krCell b { display: block; max-width: 100%; font: 400 12px/1.15 var(--display); color: #eadcb5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.krCell small { color: #a89a78; font-size: 11px; }
+.krGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 5px; }
+.krCell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; min-height: 0; margin: 0; padding: 5px 2px 4px; border: 1px solid #4f4532; border-radius: 4px; background: linear-gradient(#1d1a12cc, #12100bcc); color: #e6d9b8; font: 400 11.5px/1.15 var(--body); text-align: center; }
+.krCell b { display: block; max-width: 100%; margin-top: 4px; font: 400 11px/1.15 var(--display); color: #eadcb5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.krCell small { color: #a89a78; font-size: 10.5px; line-height: 1.1; }
 .krCell.on { border-color: #f2dc9f; box-shadow: 0 0 0 1px #f2dc9f55, 0 0 10px #f5c45a55; }
 .krCell.locked b { color: #8a8170; }
 .krCell .krSetMark { position: absolute; top: 3px; left: 4px; font: 400 10px/1 var(--display); color: #f1c14d; }
 .krCell .krBar { width: 84%; height: 5px; border-radius: 3px; background: #2b2619; overflow: hidden; box-shadow: inset 0 0 0 1px #4b412b; }
 .krCell .krBar i { display: block; height: 100%; background: linear-gradient(90deg, #8a5d16, #f1c14d); }
-.krRarity { margin: 2px 0 6px; font: 400 12px/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
-.krPager { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; }
+.krRarity { margin: 0 0 4px; font: 400 12px/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+.krPager { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
 .krPager button { width: 44px; height: 36px; min-height: 0; padding: 0; }
 .krPager span { display: flex; gap: 6px; }
 .krPager span i { width: 7px; height: 7px; border-radius: 50%; background: #4a412d; }

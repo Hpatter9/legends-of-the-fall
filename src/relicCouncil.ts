@@ -19,8 +19,8 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
-/** The picker's page: nine relics (three by three), so the drawer never scrolls. */
-export const PICK_PER_PAGE = 9;
+/** The picker's page: eight relics (four by two), so the drawer never scrolls. */
+export const PICK_PER_PAGE = 8;
 
 /** The relics a save holds, in the rarities' order (the best first), then the collection's order. */
 export function heldRelics(m: Meta): KeptId[] {
@@ -91,7 +91,7 @@ export function openPicker(c: CouncilCtx, slot: number, page = 0): void {
     const cell = el('button', `krCell${id === now ? ' on' : ''}`);
     cell.type = 'button';
     cell.style.setProperty('--krCol', RARITY_COLOUR[KEPT[id].rarity]);
-    cell.append(relicIcon(id, rank, { px: 52, pips: true, combo: comboWith(id, { kinds: c.kinds(), army: c.army(), set }) }), el('b', '', KEPT[id].name), el('small', '', rankWord(id, rank)));
+    cell.append(relicIcon(id, rank, { px: 48, pips: true, combo: comboWith(id, { kinds: c.kinds(), army: c.army(), set }) }), el('b', '', KEPT[id].name), el('small', '', rankWord(id, rank)));
     if (at >= 0) cell.append(el('span', 'krSetMark', `${at + 1}`));
     cell.setAttribute('aria-label', `${KEPT[id].name}, ${rankWord(id, rank)}: ${keptRule(id, rank)}`);
     cell.title = keptRule(id, rank);
@@ -117,7 +117,7 @@ export function openPicker(c: CouncilCtx, slot: number, page = 0): void {
     pager.append(prev, dots, next);
     menu.body.append(pager);
   }
-  menuNote(menu.body, `${held.length} of ${KEPT_IDS.length} relics held · the gold star: a combo with this party`);
+  menuNote(menu.body, `${held.length} of ${KEPT_IDS.length} held · a gold star: a combo with this party`);
   menuFoot(menu, {
     back: { word: 'close' },
     primary: now

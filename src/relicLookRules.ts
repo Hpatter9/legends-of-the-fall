@@ -76,3 +76,21 @@ export function whereFound(id: KeptId): string {
 }
 /** Each army's own relic, by the army's name (for its card). */
 const ARMY_RELIC_NAMES: Readonly<Record<string, KeptId>> = { 'the Orc Warband': 'bloodWhetstone', 'the Undead Legion': 'graveBell', 'the Beast Packs': 'kinshipCord', 'the Wildwood': 'lastLantern', 'the Labyrinth': 'runeLoupe', 'the Ogre Clans': 'heraldHorn', 'the Infernal Host': 'weakCodex', 'the Yokai Night Parade': 'astroLens', 'the Golem Forge': 'spellCrown' };
+
+// ---- the fight's medallions (`relicMedals.ts`)
+
+/** How far under the disc's feet the medallions hang (CSS px). */
+export const MEDAL_DROP = 6;
+
+/** A medallion's width and the gap between two (CSS px), and the margin kept from the screen's edges. */
+export const MEDAL_PX = 24;
+export const MEDAL_GAP = 3;
+export const MEDAL_EDGE = 6;
+
+/** Where the row of `n` medallions is centred: under the disc's feet, kept wholly inside the screen. */
+export function medalSpot(feet: { x: number; y: number }, n: number, w: number, h: number): { x: number; y: number } {
+  const half = (n * MEDAL_PX + (n - 1) * MEDAL_GAP) / 2;
+  const x = Math.max(half + MEDAL_EDGE, Math.min(w - half - MEDAL_EDGE, feet.x));
+  const y = Math.max(MEDAL_EDGE, Math.min(h - MEDAL_PX - MEDAL_EDGE, feet.y + MEDAL_DROP));
+  return { x, y };
+}

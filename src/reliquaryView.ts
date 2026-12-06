@@ -20,9 +20,10 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
-/** The Reliquary's pages: the Commons and Rares, then the Epics, Legendaries and Uniques (12 at most a page, three across). */
+/** The Reliquary's pages, four across so none is more than three rows: the Commons, the Rares, then the Epics, Legendaries and Uniques. */
 export const RELIQUARY_PAGES: readonly (readonly KeptId[])[] = [
-  KEPT_IDS.filter((id) => KEPT[id].rarity === 'common' || KEPT[id].rarity === 'rare'),
+  KEPT_IDS.filter((id) => KEPT[id].rarity === 'common'),
+  KEPT_IDS.filter((id) => KEPT[id].rarity === 'rare'),
   KEPT_IDS.filter((id) => KEPT[id].rarity === 'epic' || KEPT[id].rarity === 'legendary' || KEPT[id].rarity === 'unique'),
 ];
 
@@ -46,9 +47,9 @@ export function openReliquary(m: Meta, o: ReliquaryOpts = {}): void {
   const pages = RELIQUARY_PAGES.length;
   const p = Math.max(0, Math.min(pages - 1, o.page ?? 0));
   const held = KEPT_IDS.filter((id) => (r.ranks[id] ?? 0) > 0).length;
-  const menu = ornateMenu({ id: 'krReliquary', kind: 'sheet', eyebrow: 'The Last Keep', title: 'The Reliquary', sub: 'The king carries three, set in the War Council', asked: true });
+  const menu = ornateMenu({ id: 'krReliquary', kind: 'sheet', eyebrow: 'The Last Keep', title: 'The Reliquary', asked: true });
   menu.root.classList.add('krPage');
-  menu.body.append(el('p', 'krTally', `${held} of ${KEPT_IDS.length} relics held`));
+  menu.body.append(el('p', 'krTally', `${held} of ${KEPT_IDS.length} relics held · the king carries three, set in the War Council`));
   let rarity = '';
   let grid: HTMLElement | null = null;
   for (const id of RELIQUARY_PAGES[p]) {
@@ -86,7 +87,7 @@ function cellOf(m: Meta, id: KeptId, open: () => void): HTMLButtonElement {
   const cell = el('button', `krCell${rank ? '' : ' locked'}`);
   cell.type = 'button';
   cell.dataset.relic = id;
-  cell.append(relicIcon(id, rank, { px: 56, pips: rank > 0 }), el('b', '', rank ? KEPT[id].name : KEPT[id].rarity === 'unique' ? KEPT[id].name : '???'));
+  cell.append(relicIcon(id, rank, { px: 48, pips: rank > 0 }), el('b', '', rank ? KEPT[id].name : KEPT[id].rarity === 'unique' ? KEPT[id].name : '???'));
   const need = shardsNeed(id, rank);
   if (KEPT[id].rarity === 'unique' && !rank) cell.append(el('small', '', 'A feat'));
   else if (need !== undefined) {
