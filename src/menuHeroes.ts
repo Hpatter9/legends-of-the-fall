@@ -330,6 +330,8 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
     const tabs = el('div', 'heroTabs');
     tabs.setAttribute('role', 'tablist');
     tabs.setAttribute('aria-label', 'Hero details');
+    // (as many columns as tabs: three with the gear gone)
+    tabs.style.gridTemplateColumns = `repeat(${detailTabs().length}, minmax(0, 1fr))`;
     const DETAIL_TABS = detailTabs().map((t) => t.id);
     const panels = DETAIL_TABS.map((id) => {
       const panel = el('section', 'heroTabPanel');
