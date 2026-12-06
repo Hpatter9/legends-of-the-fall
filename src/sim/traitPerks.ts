@@ -25,6 +25,7 @@ import { layTerrain, realHero } from './kits/effects';
 import { countTraits, kindsOf, traitsOf, TRAIT_PERKS } from './traits';
 import { isBoss } from './foes';
 import { UNITS } from './units';
+import { featuredOf, keptSpellMult } from './keptFight';
 
 /** The switch (`traits.ts`): off, the traits are as they were before the perks; `only` keeps one trait's perks. */
 export { TRAIT_PERKS };
@@ -391,7 +392,7 @@ function thickestFile(b: Battle): number | undefined {
 /* ------------------------------------------------------------------ the fight's start and each wave's */
 
 /** The tiers the placed heroes wake (the daily's featured trait counts one more), or none. */
-export function perkTiers(kinds: Iterable<string>, featured?: string): Record<string, number> {
+export function perkTiers(kinds: Iterable<string>, featured?: string | readonly string[]): Record<string, number> {
   const tier: Record<string, number> = {};
   for (const c of countTraits(kinds, featured)) if (c.active && (!TRAIT_PERKS.only || TRAIT_PERKS.only === c.trait.id)) tier[c.trait.id] = c.tier;
   return tier;
@@ -401,7 +402,7 @@ export function perkTiers(kinds: Iterable<string>, featured?: string): Record<st
 export function startPerks(b: Battle): void {
   delete b.perk;
   if (!TRAIT_PERKS.on) return;
-  const tier = perkTiers(kindsOf(b.units), b.featured);
+  const tier = perkTiers(kindsOf(b.units), featuredOf(b));
   if (!Object.keys(tier).length) return;
   const hs = allHeroes(b);
   if (!hs.length) return;
@@ -436,7 +437,7 @@ export function startPerks(b: Battle): void {
 /** The Last Stand's party changed (a hero joined or fell for good): the tiers again, keeping what the rules have counted. */
 export function syncPerks(b: Battle): void {
   if (!TRAIT_PERKS.on || b.phase !== 'fight') return;
-  const tier = perkTiers(kindsOf(b.units.filter((u) => u.alive)), b.featured);
+  const tier = perkTiers(kindsOf(b.units.filter((u) => u.alive)), featuredOf(b));
   if (!b.perk) return startPerks(b);
   b.perk.tier = tier;
 }
@@ -1263,7 +1264,8 @@ export const spellHook: { cast?: (b: Battle, id: string, u: number, v: number, s
 /** What a king's spell costs after Mystic I. */
 export const spellCost = (b: Battle, cost: number): number => (b.perk && perkAt(b, 'mystic', 0) ? Math.round(cost * PERK.LEY_COST) : cost);
 /** What a king's spell is worth after Arcanist I. */
-export const spellPower = (b: Battle): number => (b.perk && perkAt(b, 'arcanist', 0) ? PERK.RUNIC : 1);
+// (KEPT-RELICS: and the Astrologer's Lens, 1 without it)
+export const spellPower = (b: Battle): number => (b.perk && perkAt(b, 'arcanist', 0) ? PERK.RUNIC : 1) * keptSpellMult(b);
 
 /** The spells an echo does not repeat: those that call, raise or move (their second would be a second army, not an echo). */
 const NO_ECHO = new Set(['wolves', 'mirage', 'raisedead', 'resurrect', 'blink']);

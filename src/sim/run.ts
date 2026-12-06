@@ -48,6 +48,8 @@ import { CAL_PROF_PER, depthProficiency, SPIRE_PROF_PER, TIER_PROFICIENCY } from
 import type { RoadState } from './midEvents';
 import { TWISTS } from './twists';
 import { HEROES, UNITS } from './units';
+import { KEPT_RELICS, type KeptLoadout } from './keptRelics';
+import { keptLives } from './keptFight';
 
 /** The top grade (rank): 1+1 make 2, 2+2 make 3, 3+3 make 4 (MERGE-TWO; it was three of a kind up to 3). */
 export const MAX_GRADE = 4;
@@ -165,6 +167,8 @@ export interface Run {
   ritesUsed?: boolean;
   /** DEPTH-BUILD: the bonds' snapshot as the run began (`bonds.ts`: each pair's level, -1 rivals); none is no bonds. */
   bonds?: Record<string, number>;
+  /** KEPT-RELICS: the king's relics this run carries, with their ranks, as they were set when it began (`keptRelics.ts`). */
+  keptRelics?: KeptLoadout;
   /** The Nemesis War (`nemesis.ts`): the nemeses this army run meets, frozen as it began, and the waves they stand in; none is none. */
   nemesis?: RunNemesis;
   /** The Nemesis War, phase 4 (`duel.ts`): the run's one challenge, once a nemesis has made it: whom, and what became of it. */
@@ -445,7 +449,8 @@ export const isCastHero = (run: Run, h: Owned): boolean => run.mode?.kind === 'q
  *  is not a run of this kind). */
 export const hasLives = (run: Run): boolean => !run.tower;
 /** The lives a run starts with: `LIVES`, less a cursed march's price. */
-export const livesMax = (run: Run): number => Math.max(0, LIVES - heartsLost(run.orders) * HEART_LIVES);
+// (KEPT-RELICS: and the Marrow Chalice's)
+export const livesMax = (run: Run): number => Math.max(0, LIVES + keptLives(run.keptRelics) - heartsLost(run.orders) * HEART_LIVES);
 /** The lives a run has spent: its own count, and `HEART_LIVES` for each heart an older save's run had burnt. */
 export const livesSpent = (run: Run): number => (run.lives ?? 0) + (run.retries ?? 0) * HEART_LIVES;
 /** The lives left in the run (none in a run without them). */
@@ -621,6 +626,8 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
     ...(towerMana(run.castle) ? { manaStart: towerMana(run.castle) } : {}),
     move: moveRate(run.castle) * (run.buff?.speed ?? 1),
     relics,
+    // (KEPT-RELICS: the king's relics the run carries, `keptFight.ts`)
+    ...(KEPT_RELICS.on && run.keptRelics?.length ? { keptRelics: run.keptRelics } : {}),
     ...(theme ? { twist: themeFx(theme), featured: theme.trait } : {}),
     ...(trial?.twist ? { twist: trial.twist } : {}),
     // (a road event's twist for this fight, laid over a themed daily's own: MID-EVENTS)

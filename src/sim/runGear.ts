@@ -57,6 +57,7 @@ import { mixSeed, Rng } from './rng';
 import { armyIndex } from './armies';
 import { AUTO_WEAR, wearState, type Fought, type WearNote } from './wear';
 import { maxDurability, itemName } from './equipment';
+import { keptRuneMult } from './keptFight';
 
 /** The side stream a find's base, grade and level come from: `mixSeed(run.seed, FIELD_SALT, stage, source, id)`. */
 export const FIELD_SALT = 0xf1e1d;
@@ -383,7 +384,7 @@ export function bareKitStats(run: Run, kind: string): EquipStats | undefined {
 
 /** A kind's stats with its worn runes added on top of `kit` (its lasting kit, or nothing in a run whose heroes start bare), capped. */
 function withRunes(kit: EquipStats | undefined, run: Run, kind: string): EquipStats | undefined {
-  const r = runeStats(run.runes?.worn[kind]);
+  const r = runeStats(run.runes?.worn[kind], keptRuneMult(run.keptRelics));
   if (!r) return kit;
   if (!kit) return capStats(r);
   const total = addStats({ ...kit, abilities: [...kit.abilities] }, { ...r, abilities: r.abilities.filter((a) => !kit.abilities.some((x) => x.id === a.id)) });

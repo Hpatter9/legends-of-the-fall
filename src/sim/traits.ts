@@ -339,12 +339,14 @@ export interface TraitCount {
 
 /** The traits of the placed hero kinds (duplicates count once), those with any hero placed, the active ones first. `featured` is the
  *  daily's featured trait, which counts one hero more than it has (TRAIT-PERKS: in place of its old doubled bonus). */
-export function countTraits(kinds: Iterable<string>, featured?: string): TraitCount[] {
+export function countTraits(kinds: Iterable<string>, featured?: string | readonly string[]): TraitCount[] {
   const seen = new Set(kinds);
+  // (KEPT-RELICS: the Kinship Cord's traits count one hero more each, beside the daily's: `featuredOf` in `keptFight.ts`)
+  const more = (id: string): number => (typeof featured === 'string' ? Number(id === featured) : featured ? featured.filter((f) => f === id).length : 0);
   const out: TraitCount[] = [];
   for (const trait of [...Object.values(TRAITS), ...Object.values(COMING_TRAITS)]) {
     const had = [...seen].filter((k) => traitsOf(k).includes(trait.id)).length;
-    const count = had && trait.id === featured ? had + 1 : had;
+    const count = had ? had + more(trait.id) : had;
     if (!count) continue;
     let tier = -1;
     trait.tiers.forEach((t, i) => {
@@ -357,7 +359,7 @@ export function countTraits(kinds: Iterable<string>, featured?: string): TraitCo
 }
 
 /** The team bonus of the placed hero kinds: every active trait's reached tier, combined. */
-export function traitEffects(kinds: Iterable<string>, featured?: string): TraitEffects {
+export function traitEffects(kinds: Iterable<string>, featured?: string | readonly string[]): TraitEffects {
   const fx: TraitEffects = {};
   const mult = (k: 'atk' | 'hp' | 'speed' | 'charge' | 'mana', v: number) => (fx[k] = (fx[k] ?? 1) * v);
   const add = (k: 'guard' | 'dodge' | 'crit' | 'reach' | 'leech', v: number) => (fx[k] = (fx[k] ?? 0) + v);
@@ -373,7 +375,7 @@ export function traitEffects(kinds: Iterable<string>, featured?: string): TraitE
 }
 
 /** The effects of each trait's reached tier. */
-const reachedEffects = (kinds: Iterable<string>, featured?: string): TraitEffects[] =>
+const reachedEffects = (kinds: Iterable<string>, featured?: string | readonly string[]): TraitEffects[] =>
   countTraits(kinds, featured).filter((c) => c.active).map((c) => c.trait.tiers[c.tier].effects);
 
 /** The old bonuses (`LEGACY_TIERS`), with the daily's featured trait's counted twice as it was. */
