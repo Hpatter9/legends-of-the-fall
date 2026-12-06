@@ -10,7 +10,7 @@
 .krIcon.krLocked .krArt { filter: grayscale(1) brightness(0.28) contrast(1.2); }
 .krIcon.krLocked .krGlyph { color: #8b8270; text-shadow: none; }
 .krIcon.krLocked .rfFrame { filter: grayscale(0.85) brightness(0.5); }
-.krIcon .krPips { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); display: flex; gap: 2px; z-index: 4; }
+.krIcon .krPips { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); display: flex; gap: 2px; z-index: 4; }
 .krIcon .krPips i { width: 5px; height: 5px; border-radius: 50%; background: #2b2619; box-shadow: inset 0 0 0 1px #6f5f3d; }
 .krIcon .krPips i.on { background: radial-gradient(circle at 35% 35%, #fff1bf, #e0aa3e 60%, #8a5d16); box-shadow: 0 0 3px #f5c45a; }
 /* the gold "combo" mark: it plays off the party now set */
@@ -36,7 +36,7 @@
 .krPicker .omBody, .krPage .omBody { overflow: hidden; }
 .krGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 5px; }
 .krCell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; min-height: 0; margin: 0; padding: 5px 2px 4px; border: 1px solid #4f4532; border-radius: 4px; background: linear-gradient(#1d1a12cc, #12100bcc); color: #e6d9b8; font: 400 11.5px/1.15 var(--body); text-align: center; }
-.krCell b { display: block; max-width: 100%; margin-top: 4px; font: 400 11px/1.15 var(--display); color: #eadcb5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.krCell b { display: block; max-width: 100%; margin-top: 7px; font: 400 11px/1.15 var(--display); color: #eadcb5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .krCell small { color: #a89a78; font-size: 10.5px; line-height: 1.1; }
 .krCell.on { border-color: #f2dc9f; box-shadow: 0 0 0 1px #f2dc9f55, 0 0 10px #f5c45a55; }
 .krCell.locked b { color: #8a8170; }

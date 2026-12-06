@@ -84,25 +84,33 @@ and every source, the War Council's sockets, the Reliquary and the Relic Altar.
 
 ## The page
 
-Every relic is drawn by one function, `relicIcon(id, rank, opts)` (`src/relicLook.ts`), from its look as data (`src/relicLookRules.ts`).
-The second builder's animated look is swapped in there. Until then a relic stands in as:
-- the gear's grade frame for its rarity (a Unique the Mythic's);
-- the Boons' painting for the three folded in, or its letter;
-- a CSS sheen by rarity;
-- the rank's pips.
+Every relic is drawn by one function, `relicIcon(id, rank, opts)` (`src/relicLook.ts`), from its look as data (`src/relicLookRules.ts`):
+- its picture, which is the Boons' painting for the three folded in and its letter on its rarity's colour until its own painting lands;
+- **RELIC-FX's living frame** for its rarity (`relicFrame`, rendered in Blender, merged from `claude/relic-fx`: `docs/notes/relic-fx.md`),
+  held still while it is locked;
+- the rank's pips;
+- the combo mark.
+
+RELIC-FX's moments (`relicMoment`) play at each beat:
+- `set` on a socket filled;
+- `trigger` on a medallion when its relic acts;
+- `rewind`, `shade` and `decree` when the Hourglass, the Phylactery and the Crown act;
+- `rankUp` on a rank-up's reveal;
+- `unlock` on an unlock's reveal (its silhouette swapped for its colours as the light floods).
 
 | Where | What |
 |---|---|
 | **The War Council** (`relicCouncil.ts`) | "Relics" and three sockets share the Bonds' line, so the page is no taller. A socket opens the **picker**, a drawer of the standard ornate menu, eight relics a page, never scrolling. Each relic has its rank and rule, and a **gold combo mark** (`relicComboRules.ts`) when it plays off the heroes set, the army ahead or the other relics. A relic set **drops into its socket with a flash**. "Relics" opens the Reliquary. |
 | **The Reliquary** (`reliquaryView.ts`) | A sheet of the standard menu in three pages (the Commons; the Rares; the Epics, Legendaries and Uniques), four across, never scrolling. A locked relic is a dark silhouette with its shards so far; a held one has its rank's pips and the socket it is in. A tap opens its **card**: lore, rule, the next rank's gain, shards, where it is found, and Set in a socket. Its foot opens the Relic Altar. It opens from the War Council and from the **Reliquary's card on the Castle map** ("Open the Reliquary"). |
-| **A relic won** | **An unlock** cracks its silhouette open: cracks of light, the pieces flying out, a burst, and the relic in its colours. **A rank-up** shows HERO-RISE's plate (`rsPlate`) with what went up ("Attack +8% → +10%"). They play after a run's result (`revealEarned`, which also gives a Unique whose feat is done) and as the Reliquary opens. |
+| **A relic won** | **An unlock** cracks its silhouette open (RELIC-FX's `unlock`): at the flood of light it is the relic in its colours. **A rank-up** plays RELIC-FX's `rankUp` burst, larger by rank, over HERO-RISE's plate (`rsPlate`) with what went up ("Attack +8% → +10%"). They play after a run's result (`revealEarned`, which also gives a Unique whose feat is done) and as the Reliquary opens. |
 | **The Relic Altar** (`relicAltar.ts`) | A card of the standard menu from the Summoning Sanctum (a button under the pity line) and the Reliquary: stones held, pulls to the pity, the odds. A pull's bundles land and turn one after another on SUMMON-SMOOTH's stagger (`flipAllTimes`). Closing it plays the reveals. |
 | **The fight** (`relicMedals.ts`) | Three medallions hang under the king's disc through the deploy and the fight, kept inside the screen (`medalSpot`). Each **pulses** when its relic acts: the Signet and the Inkwell at the start, a Whetstone kill, the Phoenix's rise, the Hourglass's turn, a shade, a Spellwoven stack, the Crown's second Decree. They are placed once a frame from the canvas's kept box, and moved only when the disc moves. |
 | **Hester's Stall** | A **Relics** tab beside Gear, with Hester's own lines. |
 | **The chests** | A chest's bundle shows as the relic's icon at the rank it reached. Open all lists the bundles with the spells and books. |
 
-Every loop (the sheen, the combo mark, the altar's glow) stops for reduced motion and the battery saver (`html.lowPower`). The one-off
-moments (the drop, the crack, the pulse, the cards landing) are still for reduced motion.
+Every loop of this branch's own (the combo mark, the altar's glow) stops for reduced motion and the battery saver (`html.lowPower`).
+RELIC-FX's frames hold their still picture for reduced motion, and step at half rate on the saver. Its moments show their brightest picture,
+faded in and out. This branch's one-off moments (the drop, the cards landing) are still for reduced motion.
 
 ## What is left for later phases
 
@@ -115,7 +123,7 @@ moments (the drop, the crack, the pulse, the cards landing) are still for reduce
   - The run relics are renamed Boons.
   - The three folded in (Ember of the Great Hall, Phoenix Feather, Crown of the First King) leave the Boon pool. They are in both for now:
     a run relic lasts one run, a kept one is a collection's.
-  - The Unique frame and the seventeen new paintings land from the art prompts.
+  - The seventeen new paintings land from the art prompts (`docs/notes/relic-fx-art-prompts.md`, in `docs/art-needed.md`).
 - **Hester's Stall page** is still on the UI standard's list of dialogs drawn before the standard. This branch only adds a tab to it; its
   ware sheet is already the standard drawer.
 
@@ -131,4 +139,10 @@ moments (the drop, the crack, the pulse, the cards landing) are still for reduce
 - `node tools/kept-relics/shots.mjs` at 393x852, 360x780 and 412x915: the War Council, the picker and a relic set, the Reliquary's three
   pages, a card, a reveal and a rank-up, the altar after ten pulls, Hester's Relic shelf, the Reliquary's building card, and a fight with
   its medallions. It checks that none of these screens scrolls, the medallions are on the screen, there is no sideways scroll and no page
-  error. `CLIP=1` films the walk-through at 393. The shots and the clip are in `docs/samples/kept-relics/`.
+  error. It also checks that RELIC-FX's moments play on a socket set, a medallion's trigger and an unlock. `CLIP=1` films the walk-through
+  at 393, cut from after the load. The shots and the clip are in `docs/samples/kept-relics/`.
+- What ran:
+  - the full `npm test`: 3943 pass, none failing (before RELIC-FX's ornate pass);
+  - after the merge: `npm test -- relic-fx kept-relics painted-buttons`, 48 pass;
+  - `npm run typecheck` and `npm run web` are clean;
+  - the shots tool: all 106 checks pass at the three sizes.
