@@ -173,7 +173,7 @@ import { heroFace } from './heroFace';
 import { infoOf, previewUnit } from './unitInfoRules';
 import { deployOf, deployShown, inspectPaused, nearestMark, PAUSE_SHADE, pastDrag, pickAfterCast, pickOnTap, pickable, runLabel, type Tally } from './heroLiveRules';
 import { BossEntranceView, warmBanner, type EntranceCard } from './bossEntrance';
-import { ENTRANCE, asideAt, barsAt, bossAlpha, braceAt, camAt, cardAt, darkAt, entranceKey, entranceMode, entryTile, faceTo, flexAt, hasMet, mayBegin, panMs, shakeAt, timeline, walkAt, walkPoint, withMet, type Pt, type Timeline } from './bossEntranceRules';
+import { ENTRANCE, asideAt, barsAt, bossAlpha, braceAt, camAt, cardAt, darkAt, entranceKey, entranceMode, entryTile, finalBossOf, faceTo, flexAt, hasMet, mayBegin, panMs, shakeAt, timeline, walkAt, walkPoint, withMet, type Pt, type Timeline } from './bossEntranceRules';
 import { bossWords } from './bossWords';
 import { dropOutcome, recycleAsks, zoneHot, zoneSpot, type Zone } from './recycleSpotRules';
 import { bobAt, closeLift, hoverAt, liftAt, liftPose, openLift, tapClosesLift, veilAt, type Lift } from './heroLiftRules';
@@ -1665,13 +1665,18 @@ class Game {
 
   /** BOSS-ENTRANCE (`bossEntranceRules.ts`): a boss's wave brings its entrance, once the march has handed over and the screen is quiet:
    *  the full one (the walk out of the far rim, the flex, the shake, the title card) the first time a save meets the boss, the short one
-   *  (the card and a shake) after, as Settings' "Boss entrances" says. An army's story film for its first boss still plays first, and the
+   *  (the card and a shake) after, as Settings' "Boss entrances" says; the boss of a run's last wave walks in with the full one every time
+   *  (OWNER-LIST A). An army's story film for its first boss still plays first, and the
    *  short version follows it. None under auto-replay. Looks only: the battle is never touched, and the deploy waits under it. */
   private startIntro(sceneJustPlayed = false): void {
     const key = `${this.run.seed}:${this.run.stage}`;
     // (a boss, or the named elite of an elite node, gets the entrance)
     const elite = this.run.tower?.cur?.fight?.elite ? ELITE_BY_ID[this.run.tower.cur.fight.elite] : undefined;
-    const boss = this.b.units.find((u) => u.side === 'foe' && (isBoss(u.def) || (elite && u.def === elite.def)));
+    // (OWNER-LIST A: the boss of the run's last wave, whatever its kind (a pack's alpha, a bone captain), walks in every time)
+    const finalDef = finalBossOf(waveArmyOf(this.run)?.waves, this.run.stage);
+    const boss =
+      (finalDef ? this.b.units.find((u) => u.side === 'foe' && u.def === finalDef) : undefined) ??
+      this.b.units.find((u) => u.side === 'foe' && (isBoss(u.def) || (elite && u.def === elite.def)));
     if (!boss || this.introduced.has(key) || this.auto) return;
     this.introduced.add(key);
     // (QUEST-BATTLES: a quest battle's boss is a name and title of its own, on a boss's look)
@@ -1693,7 +1698,7 @@ class Game {
       markSeen(this.meta, `boss:${firstOf}`);
     }
     const ek = entranceKey({ def: boss.def, quest: named ? qb!.id : undefined, elite: elite?.id, nemesis: boss.nem?.id });
-    const mode = entranceMode(settings().bossEntrance, hasMet(this.meta.entrances, ek), sceneJustPlayed);
+    const mode = entranceMode(settings().bossEntrance, hasMet(this.meta.entrances, ek), sceneJustPlayed, !!finalDef && boss.def === finalDef);
     if (mode === 'none') {
       saveMeta(this.meta);
       // (entrances off: with cinematics on, the film villain's entrance of before (CINE-001))

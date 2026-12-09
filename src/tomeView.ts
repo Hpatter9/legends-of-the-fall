@@ -33,7 +33,7 @@ export function tomeControl(m: Meta, kind: string, after: () => void): HTMLEleme
     const img = el('img');
     img.src = TOME_ICON[size];
     img.alt = '';
-    chip.append(img, `×${n}`);
+    chip.append(img, el('span', 'countMark', `×${n}`));
     chip.title = `${TOMES[size].name}: ${n}`;
     held.append(chip);
   }

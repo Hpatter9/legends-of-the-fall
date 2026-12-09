@@ -48,7 +48,7 @@ export function drawChestStash(host: HTMLElement, m: Meta, onChange: () => void)
   const kind: ChestKind = c.daily !== undefined ? 'daily' : chestKind(c.at);
   const b = el('button', `csChest ${kind}`);
   b.setAttribute('aria-label', `${CHEST_NAME[kind]}${c.daily !== undefined ? '' : ` from the ${army?.name ?? 'army'}`}${c.first ? ` (first ${tierOf(c.tier).name} clear)` : ''}${m.stash.length > 1 ? `, ${m.stash.length} chests waiting` : ''}: tap to open`);
-  b.append(chestPicture(kind, 1).root, iconEl('small', '', c.daily !== undefined ? 'Daily' : c.first ? `${tierOf(c.tier).name}` : `${c.at}★`));
+  b.append(chestPicture(kind, 1).root, iconEl('small', 'countMark', c.daily !== undefined ? 'Daily' : c.first ? `${tierOf(c.tier).name}` : `${c.at}★`));
   b.addEventListener('click', () => {
     const loot = openChest(m, i);
     if (!loot) return;
@@ -56,7 +56,8 @@ export function drawChestStash(host: HTMLElement, m: Meta, onChange: () => void)
     showChest(loot, onChange);
   });
   host.append(b);
-  if (m.stash.length > 1) host.append(el('i', 'csCount', `×${m.stash.length}`));
+  // (OWNER-LIST A: the count in the standard's readable mark, cream on a dark pill with a gold rim, on the chest's shoulder)
+  if (m.stash.length > 1) host.append(el('i', 'csCount countMark pill', `×${m.stash.length}`));
   // (several chests waiting: one tap opens them all, with one summary of what they held)
   if (m.stash.length > 1) {
     const all = el('button', 'csAll', 'Open all');
