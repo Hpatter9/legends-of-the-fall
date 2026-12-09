@@ -21,7 +21,6 @@ import { mixSeed, Rng } from './rng';
 import { isMythic } from './mythicRules';
 import { PULL_HEROES } from './unlockRules';
 import { newRunes } from './runes';
-import { shopArmyIndex } from './chestShop';
 import { weekOf } from './traders';
 import { DAILY_ANSWER } from './modes';
 import { ARMY_WEAKNESS, classOf, matchMult, matchOf } from './armyWeakness';
@@ -194,9 +193,7 @@ export function startTrial(m: Meta, day: number): Run | null {
   const t = (m.trial ??= {});
   if (t.cur?.week !== week) t.cur = { week, best: 0, paid: [], days: [] };
   t.cur.days.push(day);
-  const run = trialRun(m, week);
-  run.findAt = shopArmyIndex(m);
-  return run;
+  return trialRun(m, week);
 }
 
 /** The trial run going for this week, if one is (so the Trial card resumes it). */

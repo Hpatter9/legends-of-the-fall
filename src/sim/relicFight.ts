@@ -111,12 +111,14 @@ export function relicBlow(b: Battle, me: Unit, to: Unit, crit: number, highShot:
   return m;
 }
 
-/** How much of a blow a hero takes: less from a boss (the Scorched Scale), less for the last one standing (the Warden's Medal). */
+/** How much of a blow a hero takes: less from a boss (the Scorched Scale), above half health (the Fire Warden's Bucket), less for the last one
+ *  standing (the Warden's Medal). */
 export function relicTaken(b: Battle, to: Unit, by: Unit): number {
   const h = to.side === 'hero' ? b.relics?.hooks : undefined;
   if (!h) return 1;
   let m = 1;
   if (h.bossGuard && isBoss(by.def)) m *= 1 - h.bossGuard;
+  if (h.fullGuard && to.hp > to.maxHp * FULL) m *= 1 - h.fullGuard;
   if (h.lastStand && b.lastStood === to.id) m *= 1 - h.lastStand.guard;
   if (h.stillGuard && to.relicU0 === to.u && to.relicV0 === to.v) m *= 1 - h.stillGuard;
   return m;

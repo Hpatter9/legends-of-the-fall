@@ -6,9 +6,6 @@ import { buyChest, peekShopChest } from '../src/sim/chestShop';
 import { loadMeta, newMeta, pickStarter, saveMeta, type Meta } from '../src/sim/meta';
 import { levelOf, MAX_LEVEL, xpFor } from '../src/sim/levels';
 import { canUseTome, readTomes, rollTomes, TOME_DROPS, TOMES, tomesOf, tomeTotal, useTome, type TomeChest } from '../src/sim/tomes';
-import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
-// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
-GEAR_SWITCH.on = true;
 
 const fresh = (seed: number): Meta => {
   const m = newMeta(seed);
@@ -62,7 +59,7 @@ test('tome drops are deterministic for a chest, and a bigger chest holds more XP
   assert.equal((rollTomes(5, 'daily', 2).small ?? 0) - (rollTomes(5, 'daily', 0).small ?? 0), 2);
 });
 
-test('a chest still pays its crowns, stones and gear as before, and its tomes on top', () => {
+test('a chest still pays its crowns and stones as before, and its tomes on top', () => {
   const m = filled(11);
   const before = clone(m);
   for (let i = 0; i < m.stash.length; i++) {
@@ -71,7 +68,6 @@ test('a chest still pays its crowns, stones and gear as before, and its tomes on
     if (c.daily === undefined) {
       const roll = rollChest(c.seed, ARMIES.find((a) => a.id === c.army)!, c.at, c.tier);
       assert.equal(loot.items.find((it) => it.type === 'crowns')!.n, roll.crowns);
-      assert.equal(loot.items.filter((it) => it.type === 'gear').length, roll.gear.length);
     }
     assert.ok(loot.items.some((it) => it.type === 'stones'));
     assert.ok(loot.items.some((it) => it.type === 'tomes'), 'every chest holds a tome');
@@ -83,7 +79,7 @@ test('a chest still pays its crowns, stones and gear as before, and its tomes on
   for (const size of ['small', 'medium', 'large'] as const) assert.equal(tomesOf(m, size), got[size] ?? 0);
 });
 
-test('a shop chest holds tomes too, the same on a peek and a buy, and its gear is unchanged by them', () => {
+test('a shop chest holds tomes too, the same on a peek and a buy', () => {
   for (const kind of ['bronze', 'silver', 'gold'] as const) {
     const m = fresh(3);
     m.crowns = 100000;
@@ -111,11 +107,10 @@ test('Open all gives exactly what opening the chests one by one on the cart give
     assert.equal(c.crowns, a.crowns);
     assert.equal(c.stones, a.stones);
     assert.deepEqual(c.tomes, a.tomes);
-    assert.equal(c.equipment!.length, a.equipment!.length);
   }
 });
 
-test('the Open all summary adds up the chests and puts the best gear first', () => {
+test('the Open all summary adds up the chests', () => {
   const m = filled(7);
   const crowns = m.crowns;
   const stones = m.stones ?? 0;
@@ -125,11 +120,6 @@ test('the Open all summary adds up the chests and puts the best gear first', () 
   assert.equal(sum.crowns, m.crowns - crowns);
   assert.equal(sum.stones, (m.stones ?? 0) - stones);
   assert.deepEqual(sum.tomes, m.tomes);
-  assert.equal(sum.gear.length, m.equipment!.length);
-  for (let i = 1; i < sum.gear.length; i++) {
-    const [p, q] = [sum.gear[i - 1], sum.gear[i]];
-    assert.ok(p.rarity! > q.rarity! || (p.rarity === q.rarity && p.equip!.level >= q.equip!.level));
-  }
   assert.deepEqual(openAll(m), []);
 });
 

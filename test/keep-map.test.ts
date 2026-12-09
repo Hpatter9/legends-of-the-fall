@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { loadMeta, newMeta } from '../src/sim/meta';
 import { siteTop, type SiteId } from '../src/sim/castle';
 import {
-  MAP_SITES, PLOT_IDS, SIDES, innerOf, lookOf, keepLookOf, outerOf, placeSite, plotOf, plotOpen, readKeep, settleKeep, sitesToPlace, siteStands,
+  KEEP_STAGES, MAP_SITES, PLOT_IDS, castleRank, castleTopRank, SIDES, innerOf, lookOf, keepLookOf, outerOf, placeSite, plotOf, plotOpen, readKeep, settleKeep, sitesToPlace, siteStands,
   wallRings, type KeepMap, type PlotId,
 } from '../src/sim/keepMap';
 import {
@@ -101,8 +101,23 @@ test('KEEP-MAP 3: a building shows one look a level, and the keep six stages by 
   assert.deepEqual([0, 1, 2, 3, 9].map((l) => lookOf(l, 3)), [0, 0, 1, 2, 2]);
   for (const id of MAP_SITES) assert.equal(lookOf(siteTop(id), siteTop(id)), siteTop(id) - 1);
   const most = MAP_SITES.reduce((n, id) => n + siteTop(id), 0);
-  assert.equal(most, 49, 'forty-nine looks in all, one a level');
-  assert.deepEqual([0, 8, 9, 16, 17, 24, 25, 32, 33, 40, 41, 48, 49].map((r) => keepLookOf(r, most)), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5]);
+  assert.equal(most, 46, 'forty-six looks in all, one a level (the Smithy\'s three went with the gear, KEPT-RELICS 5)');
+  assert.equal(castleTopRank(), most);
+  assert.deepEqual([0, 7, 8, 15, 16, 22, 23, 30, 31, 38, 39, 45, 46].map((r) => keepLookOf(r, most)), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5]);
+});
+
+test('KEPT-RELICS 5: a castle built to its top reaches the keep\'s top stage, the Smithy counted nowhere', () => {
+  assert.ok(!MAP_SITES.includes('smithy'));
+  const m = newMeta(4);
+  for (const id of MAP_SITES) {
+    if (id === 'chapel') m.castle.chapel = siteTop('chapel');
+    else m.castle[id] = siteTop(id);
+  }
+  assert.equal(castleRank(m), castleTopRank());
+  assert.equal(keepLookOf(castleRank(m), castleTopRank()), KEEP_STAGES - 1);
+  // (an old Smithy's levels add nothing)
+  m.castle.smithy = 3;
+  assert.equal(castleRank(m), castleTopRank());
 });
 
 /** Every map a player can make: each side empty, its near plot built, or both. */

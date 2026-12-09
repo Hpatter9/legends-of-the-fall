@@ -7,7 +7,6 @@
 import type { WaveGain } from './waveGains';
 import type { RunRecap } from './runRecap';
 import type { StandSummary } from './stand';
-import { itemName, type Equipment } from './equipment';
 import { ORES } from './awakenMats';
 
 /** The most different things a run keeps in its spoils (a long climb would grow the save without end; two of a thing are one line). */
@@ -35,7 +34,7 @@ export interface SpoilMoney {
 /** A piece of gear on the page, with where it went. */
 export interface SpoilGear {
   gain: WaveGain;
-  /** "Worn by Kenji", "In the run's pack", "To the armoury". */
+  /** "Worn by Kenji", "In the run's pack". */
   where: string;
 }
 
@@ -47,10 +46,8 @@ export interface Spoils {
   empty: boolean;
 }
 
-/** Where the gear went: run gear worn by a hero of the company (`wornBy`: gear name to the hero's name) or still in the pack; lasting
- *  equipment to the armoury. */
+/** Where the gear went: run gear worn by a hero of the company (`wornBy`: gear name to the hero's name) or still in the pack. */
 export function gearWhere(g: WaveGain, wornBy: Readonly<Record<string, string>>): string {
-  if (g.kind === 'equip') return 'To the armoury';
   const who = wornBy[g.name];
   return who ? `Worn by ${who}` : "In the run's pack";
 }
@@ -65,9 +62,9 @@ export function spoilsOf(gains: readonly WaveGain[], crowns: number, wornBy: Rea
   const stones = gains.filter((g) => g.kind === 'stone').reduce((n, g) => n + g.n, 0);
   if (stones > 0) money.push({ id: 'stones', label: 'Summoning stones', n: stones });
   const gear = gains
-    .filter((g) => g.kind === 'equip' || g.kind === 'gear')
+    .filter((g) => g.kind === 'gear')
     .map((g, i) => ({ g, i }))
-    .sort((a, b) => (b.g.kind === 'equip' ? 1 : 0) - (a.g.kind === 'equip' ? 1 : 0) || (b.g.rarity ?? 1) - (a.g.rarity ?? 1) || a.i - b.i)
+    .sort((a, b) => (b.g.rarity ?? 1) - (a.g.rarity ?? 1) || a.i - b.i)
     .map(({ g }) => ({ gain: g, where: gearWhere(g, wornBy) }));
   const items = gains
     .filter((g) => ITEM_ORDER.includes(g.kind) && g.n > 0)
@@ -77,21 +74,14 @@ export function spoilsOf(gains: readonly WaveGain[], crowns: number, wornBy: Rea
   return { money, gear, items, empty: !money.length && !gear.length && !items.length };
 }
 
-/** The Last Stand's end as gains for the spoils page: its chests, its equipment (each name matched to the newest piece of that name in
- *  `equipment`, for its rarity and icon), its rift ores and its relics. */
-export function standSpoilGains(sum: Pick<StandSummary, 'bronze' | 'silver' | 'gold' | 'gear' | 'ores' | 'relics' | 'heldRelics'>, equipment: readonly Equipment[]): WaveGain[] {
+/** The Last Stand's end as gains for the spoils page: its chests, its relic shards, its rift ores and its relics. */
+export function standSpoilGains(sum: Pick<StandSummary, 'bronze' | 'silver' | 'gold' | 'shards' | 'ores' | 'relics' | 'heldRelics'>): WaveGain[] {
   const out: WaveGain[] = [];
   const chests: [keyof typeof sum & ('bronze' | 'silver' | 'gold'), string][] = [['gold', 'Gold chest'], ['silver', 'Silver chest'], ['bronze', 'Bronze chest']];
   for (const [k, name] of chests) if (sum[k] > 0) out.push({ kind: 'chest', id: k, name, n: sum[k] });
-  const used = new Set<number>();
-  for (const name of sum.gear) {
-    const e = [...equipment].reverse().find((x) => !used.has(x.id) && itemName(x) === name);
-    if (e) used.add(e.id);
-    const had = out.find((g) => g.kind === 'equip' && g.name === name);
-    if (had) had.n++;
-    else out.push({ kind: 'equip', id: e ? `${e.base}:${e.rarity}` : name, name, n: 1, ...(e ? { rarity: e.rarity } : {}) });
-  }
+  // (KEPT-RELICS 4: the bundles of relic shards where a piece of equipment was, a line each)
+  for (const name of sum.shards ?? []) out.push({ kind: 'relic', id: 'shards', name, n: 1 });
   for (const d of sum.ores ?? []) if (d.n > 0) out.push({ kind: 'ore', id: d.trait, name: ORES[d.trait]?.name ?? d.trait, n: d.n });
-  if (sum.relics > 0) out.push({ kind: 'relic', id: 'stand', name: sum.heldRelics ? `Relics (${sum.heldRelics} for holding the line)` : 'Relics', n: sum.relics });
+  if (sum.relics > 0) out.push({ kind: 'relic', id: 'stand', name: sum.heldRelics ? `Boons (${sum.heldRelics} for holding the line)` : 'Boons', n: sum.relics });
   return out;
 }

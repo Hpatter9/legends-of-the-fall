@@ -8,7 +8,7 @@
 import { BAG_MAX, RUNE_COLOUR, autoRunes, dropRune, mergeAll, mergesReady, runeName, runeTargets, runeText, runeTotals, socketsOf, twinIds, type Rune, type RuneState } from './sim/runes';
 import { heroName } from './sim/heroNames';
 import { play } from './render/sound';
-import { REMEDY_LIST, packSatchel, remedyBlock, remedyBonus, useRemedy, type RemedyId } from './sim/remedies';
+import { REMEDY_LIST, packSatchel, remedyBlock, useRemedy, type RemedyId } from './sim/remedies';
 import { hpShare } from './sim/health';
 import { MERGE_SPARK, REMEDY_ICON, RUNE_FRAME, RUNE_ICON } from './gearUiArt';
 import type { Run } from './sim/run';
@@ -182,7 +182,6 @@ export function drawRemedies(card: HTMLElement, run: Run, meta: Meta | undefined
   const box = el('div', 'rmPocket');
   card.append(box);
   let sel: RemedyId | undefined;
-  const bonus = (k: string) => remedyBonus(meta, k);
   const draw = () => {
     box.replaceChildren(el('small', 'rnHead', 'Remedies'));
     const have = REMEDY_LIST.filter((r) => (run.satchel?.[r.id] ?? 0) > 0);
@@ -202,7 +201,7 @@ export function drawRemedies(card: HTMLElement, run: Run, meta: Meta | undefined
       b.disabled = !canUse;
       b.addEventListener('click', () => {
         if (r.all) {
-          if (useRemedy(run, r.id, undefined, bonus)) {
+          if (useRemedy(run, r.id)) {
             play('heal');
             changed();
           }
@@ -227,7 +226,7 @@ export function drawRemedies(card: HTMLElement, run: Run, meta: Meta | undefined
       b.append(el('span', '', `${heroName(h.kind)} · ${Math.round(share * 100)}%`), bar);
       b.disabled = !canUse || !sel || !!remedyBlock(run, sel, h.id);
       b.addEventListener('click', () => {
-        if (sel && useRemedy(run, sel, h.id, bonus)) {
+        if (sel && useRemedy(run, sel, h.id)) {
           play('heal');
           changed();
         }

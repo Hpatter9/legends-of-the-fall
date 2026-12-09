@@ -1,10 +1,9 @@
 // What clearing a whole Calamity pays, on top of the maps' crowns and the gold chests (the owner's ask: something big for finishing):
-// a heap of crowns, summoning stones, a Legendary or Mythic piece of gear, a Rift Cache (`awakenMats.ts`), and a title for the
-// ascension cleared (the badge shows on the victory screen and in the Calamity's menu). More at every ascension level.
+// a heap of crowns, summoning stones, a Legendary relic's shards (KEPT-RELICS 4: once a Legendary or Mythic piece of gear), a Rift Cache
+// (`awakenMats.ts`), and a title for the ascension cleared (the badge shows on the victory screen and in the Calamity's menu). More at every ascension level.
 // Pure rules: no Pixi, no DOM; the draws come from side streams of the run's seed.
 
 import { ascCrowns, ASC_MAX } from './ascension';
-import { GEAR, itemName, grantEquipment, rollEquipment, type Rarity } from './equipment';
 import { addShards } from './keptCollection';
 import { KEPT, KEPT_IDS, type KeptId } from './keptRelics';
 import { mixSeed, Rng } from './rng';
@@ -36,9 +35,9 @@ export interface ClearReward {
   crowns: number;
   /** Summoning stones given. */
   stones: number;
-  /** The gear piece's name and rarity name (with the gear on). */
+  /** The gear piece's name and rarity, on a clear paid before KEPT-RELICS 4. */
   gear?: { name: string; rarity: number; base: string; level: number };
-  /** KEPT-RELICS 4: with the gear off, a Legendary relic's shards in the piece's place. */
+  /** KEPT-RELICS 4: a Legendary relic's shards in the piece's place. */
   relic?: { id: KeptId; n: number; rank: number };
   title: string;
   /** The title is new to this save. */
@@ -52,28 +51,21 @@ export interface ClearReward {
 export const CLEAR_RELIC_SHARDS = 4;
 
 /** Pay the finishing reward into the meta, once. `seed` is the run's. */
-export function payClear(m: Meta, seed: number, level: number, armyIdx = 0): ClearReward {
+export function payClear(m: Meta, seed: number, level: number): ClearReward {
   const crowns = clearCrowns(level);
   m.crowns += crowns;
   const stones = clearStones(level);
   m.stones = (m.stones ?? 0) + stones;
-  // (the gear: Legendary, or Mythic from the sixth level, at the level of a milestone chest; from its own stream)
+  // (KEPT-RELICS 4: a Legendary relic's shards in the place of the piece of gear, from the stream the piece was drawn from)
   const grng = new Rng(mixSeed(seed, 0xca1e, level));
-  const rarity: Rarity = level >= 6 ? 5 : 4;
-  // (KEPT-RELICS 4: with the gear off, a Legendary relic's shards in the piece's place, from the same stream)
-  let item: ReturnType<typeof grantEquipment> | undefined;
-  let relic: ClearReward['relic'];
-  if (GEAR.on) item = grantEquipment(m, { ...rollEquipment(grng, { quality: 'gold', armyIndex: armyIdx, milestone: 2 }), rarity });
-  else {
-    const pool = KEPT_IDS.filter((id) => KEPT[id].rarity === 'legendary');
-    const id = pool[grng.int(0, pool.length - 1)];
-    const n = level >= 6 ? CLEAR_RELIC_SHARDS * 2 : CLEAR_RELIC_SHARDS;
-    relic = { id, n, rank: addShards(m, id, n).to };
-  }
+  const pool = KEPT_IDS.filter((id) => KEPT[id].rarity === 'legendary');
+  const id = pool[grng.int(0, pool.length - 1)];
+  const n = level >= 6 ? CLEAR_RELIC_SHARDS * 2 : CLEAR_RELIC_SHARDS;
+  const relic: ClearReward['relic'] = { id, n, rank: addShards(m, id, n).to };
   const title = titleOf(level);
   const had = m.calTitles?.includes(level) ?? false;
   if (!had) (m.calTitles ??= []).push(level);
   // (a Rift Cache, opened later on a hero's awakening panel: the player chooses the class)
   m.caches = (m.caches ?? 0) + CLEAR_CACHES;
-  return { cache: CLEAR_CACHES, crowns, stones, ...(item ? { gear: { name: itemName(item), rarity, base: item.base, level: item.level } } : {}), ...(relic ? { relic } : {}), title, newTitle: !had, level };
+  return { cache: CLEAR_CACHES, crowns, stones, relic, title, newTitle: !had, level };
 }

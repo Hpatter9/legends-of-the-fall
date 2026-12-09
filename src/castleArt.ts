@@ -30,8 +30,9 @@ export interface Plot {
   w: number;
 }
 
-/** The ten plots: the two corner bastions, then three rows of three down to the gate, the last row's middle left open (the Assault's
- *  Drill Yard stood there; it went with the Assault, RELEASE-TRIM). Read top to bottom, so the nearer (lower) buildings are drawn over the farther. */
+/** The nine plots: the two corner bastions, then three rows of three down to the gate, the last row's middle left open (the Assault's
+ *  Drill Yard stood there; it went with the Assault, RELEASE-TRIM) and its left too (the Smithy's, gone with the gear, KEPT-RELICS 5).
+ *  Read top to bottom, so the nearer (lower) buildings are drawn over the farther. */
 export const PLOTS: readonly Plot[] = [
   { id: 'watchtower', x: 0.15, y: 0.2, w: 0.22 },
   { id: 'mageTower', x: 0.85, y: 0.2, w: 0.22 },
@@ -41,7 +42,6 @@ export const PLOTS: readonly Plot[] = [
   { id: 'library', x: 0.18, y: 0.54, w: 0.24 },
   { id: 'barracks', x: 0.5, y: 0.54, w: 0.24 },
   { id: 'armoury', x: 0.82, y: 0.54, w: 0.24 },
-  { id: 'smithy', x: 0.18, y: 0.71, w: 0.24 },
   { id: 'stable', x: 0.82, y: 0.71, w: 0.24 },
 ];
 

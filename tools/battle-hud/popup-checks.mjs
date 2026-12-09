@@ -77,15 +77,11 @@ export async function checkBattlePopups(page, { prefix, w }) {
   await page.locator('#events .evcard header button').click();
   await page.evaluate(() => {
     const g = window.__game;
-    PopupReview.openMarchOrders(g.meta, 'orcs', 0, 4242, g.meta.party, PopupReview.defaultPicks(g.meta, 'orcs', g.meta.party), (pick) => { window.reviewMarchPick = pick; });
+    PopupReview.openMarchOrders(g.meta, 'orcs', 0, 4242, PopupReview.defaultPicks(g.meta, 'orcs'), (pick) => { window.reviewMarchPick = pick; });
   });
   await shot('march', '#marchOrders .om');
   await page.locator('#marchOrders .omPrimary').click();
   check('Set orders returns picks and closes', await page.evaluate(() => !!window.reviewMarchPick && !document.getElementById('marchOrders')));
-  await page.evaluate(() => PopupReview.showAnvil(3, 45, false, () => {}));
-  await shot('anvil', '#marchOrders .om');
-  check('unaffordable mend remains disabled', await page.locator('#marchOrders .omPrimary').isDisabled());
-  await page.locator('#marchOrders .omBack').click();
 
   await page.evaluate(() => {
     const g = window.__game;
