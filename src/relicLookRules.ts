@@ -102,20 +102,22 @@ export function whereFound(id: KeptId): string {
 /** Each army's own relic, by the army's name (for its card). */
 const ARMY_RELIC_NAMES: Readonly<Record<string, KeptId>> = { 'the Orc Warband': 'bloodWhetstone', 'the Undead Legion': 'graveBell', 'the Beast Packs': 'kinshipCord', 'the Wildwood': 'lastLantern', 'the Labyrinth': 'runeLoupe', 'the Ogre Clans': 'heraldHorn', 'the Infernal Host': 'weakCodex', 'the Yokai Night Parade': 'astroLens', 'the Golem Forge': 'spellCrown' };
 
-// ---- the fight's medallions (`relicMedals.ts`)
+// ---- the fight's flourish (`relicFlourish.ts`)
 
-/** How far under the disc's feet the medallions hang (CSS px). */
-export const MEDAL_DROP = 6;
+/** How long a relic's flourish stays on the screen (it pops, holds, then fades: `krFlourish` in keptRelics.css). */
+export const FLOURISH_MS = 1400;
+/** How far over the disc's feet a flourish pops up, its size, and the margin kept from the screen's edges (CSS px). */
+export const FLOURISH_RISE = 64;
+export const FLOURISH_PX = 30;
+export const FLOURISH_EDGE = 8;
+/** How far apart two flourishes at once stand (the second to the right, the third to the left...). */
+export const FLOURISH_STEP = 38;
 
-/** A medallion's width and the gap between two (CSS px), and the margin kept from the screen's edges. */
-export const MEDAL_PX = 24;
-export const MEDAL_GAP = 3;
-export const MEDAL_EDGE = 6;
-
-/** Where the row of `n` medallions is centred: under the disc's feet, kept wholly inside the screen. */
-export function medalSpot(feet: { x: number; y: number }, n: number, w: number, h: number): { x: number; y: number } {
-  const half = (n * MEDAL_PX + (n - 1) * MEDAL_GAP) / 2;
-  const x = Math.max(half + MEDAL_EDGE, Math.min(w - half - MEDAL_EDGE, feet.x));
-  const y = Math.max(MEDAL_EDGE, Math.min(h - MEDAL_PX - MEDAL_EDGE, feet.y + MEDAL_DROP));
+/** Where a flourish is centred: over the king's disc, the `nth` of those already up stepped aside, kept wholly inside the screen. */
+export function flourishSpot(feet: { x: number; y: number }, nth: number, w: number, h: number): { x: number; y: number } {
+  const side = nth === 0 ? 0 : (nth % 2 ? 1 : -1) * Math.ceil(nth / 2) * FLOURISH_STEP;
+  const half = FLOURISH_PX / 2 + FLOURISH_EDGE;
+  const x = Math.max(half, Math.min(w - half, feet.x + side));
+  const y = Math.max(half, Math.min(h - half, feet.y - FLOURISH_RISE));
   return { x, y };
 }
