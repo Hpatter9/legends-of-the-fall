@@ -11,6 +11,7 @@ import { EPIC_MANIFEST } from './epicManifest';
 import type { StingId } from './epicMusic';
 import type { Cue } from './soundRules';
 import loudness from '../../tools/epic-music/loudness.json';
+import { redoOf } from './musicRedo';
 
 /** The music files by their manifest id: the loops and the two stings. */
 export type MusicFile = keyof typeof EPIC_MANIFEST;
@@ -18,14 +19,21 @@ export type MusicFile = keyof typeof EPIC_MANIFEST;
 /** Each file's measured loudness (`tools/epic-music/loudness.json`, kept by `tools/epic-music/level.mjs --check`): integrated
  *  LUFS, and the same as a phone's speaker plays it (`phone`: the bass under 250 Hz gone). */
 export const FILE_LOUDNESS = loudness.files as Record<MusicFile, { lufs: number; tp: number; phone: number }>;
+/** A file's measures as it plays: MUSIC-REDO's new file for the id once it has landed (its own measures), else the old file's. */
+const measuresOf = (id: MusicFile): { lufs: number; tp: number; phone: number } => redoOf(id) ?? FILE_LOUDNESS[id];
 
 /** How loud a file sounds as the game is played (LUFS): half way between its plain loudness (headphones, a good speaker) and its
  *  loudness on a phone's own speaker. Every file is mastered to the one -18 LUFS, but a track whose weight is in the bass (the boss
  *  track, the heralds) came out 2 to 5 LU quieter on a phone than one that is bright (the camp, the opening): docs/notes/sound-pass.md. */
 export function playbackLufs(id: MusicFile): number {
-  const m = FILE_LOUDNESS[id];
-  return (m.lufs + m.phone) / 2;
+  const m = measuresOf(id);
+  // (MUSIC-REDO: a track almost all bass, quieter on a phone than any of the old ones, is never counted more than PLAIN_SPAN under its
+  //  plain loudness, so its trim does not make it loud on headphones; no older file reaches the cap)
+  return Math.max((m.lufs + m.phone) / 2, m.lufs - PLAIN_SPAN);
 }
+
+/** How far a track's playback loudness may sit under its plain loudness (LU): the most a bass-heavy track is lifted for a phone. */
+export const PLAIN_SPAN = 2.5;
 
 /** The playback loudness every loop is trimmed to (LUFS, in the file), about the files' middle so no trim is large. */
 export const PLAYBACK_REF = -19.5;
@@ -58,7 +66,7 @@ export const STING_LUFS: Record<StingId, number> = { victory: -23.5, defeat: -25
 
 /** A sting's trim: what puts it at its `STING_LUFS` through the music bus. */
 export function stingGain(id: StingId): number {
-  return 10 ** ((STING_LUFS[id] - FILE_LOUDNESS[id].lufs) / 20) / MUSIC_LEVEL;
+  return 10 ** ((STING_LUFS[id] - measuresOf(id).lufs) / 20) / MUSIC_LEVEL;
 }
 
 /** Each music file's trim (a gain on its own fade, on top of `MUSIC_LEVEL`). A track played from the synth fallback takes none. */

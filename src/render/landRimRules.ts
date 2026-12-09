@@ -619,6 +619,8 @@ export const LAND_WASH: Partial<Record<Area, LandWash>> = {
   shrine: { colour: 0xc8a0ff, alpha: 0.05, mode: 'glow' },
 };
 export const WASH_MAX = 0.1;
+/** OWNER-LIST C: how far (world px) the sky's wash reaches above the board's far row, for the trees, rocks and set pieces standing there. */
+export const WASH_ABOVE = 140;
 export const washFor = (area: Area, weather: string): LandWash | null => (weather === 'night' || weather === 'fog' ? null : LAND_WASH[area] ?? null);
 
 /** The share of a wet land's lowest tiles with a puddle standing on them (looks only: to the rules it is plain ground), and whether a
@@ -637,3 +639,37 @@ export function darkTint(area: Area): number {
 }
 /** How far past the board's own tiles the dark layer reaches (tiles): the walls beyond are darkened by `darkTint` instead. */
 export const DARK_MARGIN = 1;
+
+/** OWNER-LIST C ("weird shade blocks"): where a board lies on the screen, for a layer laid over all of it (the dark of a dark land, the
+ *  sky's wash). `project` is the board's own projection (`at`, through its frame), the board's four corners `margin` tiles out are
+ *  taken at the height `top` and at the ground (`foot` px lower still): the box round all eight, and the outline round them (the board's
+ *  floor and its near sides). Every corner is taken, not two named ones: a section lying a quarter turn round puts other corners at
+ *  its left and right, and a box from two fixed corners shrank to a strip as wide as the board's length less its width, a block of
+ *  shade over one stripe of the board. Pure. */
+export function boardOutline(b: { w: number; d: number }, project: (u: number, v: number, h: number) => [number, number], margin: number, top: number, foot = 0): { x0: number; y0: number; x1: number; y1: number; shape: [number, number][] } {
+  const pts: [number, number][] = [];
+  for (const [u, v] of [[-margin, -margin], [b.w + margin, -margin], [b.w + margin, b.d + margin], [-margin, b.d + margin]] as const) {
+    pts.push(project(u, v, top));
+    const [x, y] = project(u, v, 0);
+    pts.push([x, y + foot]);
+  }
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys), shape: hull(pts) };
+}
+
+/** The convex hull of some points, round the edge in order (Andrew's monotone chain). */
+function hull(pts: [number, number][]): [number, number][] {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list: [number, number][]) => {
+    const out: [number, number][] = [];
+    for (const q of list) {
+      while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], q) <= 0) out.pop();
+      out.push(q);
+    }
+    out.pop();
+    return out;
+  };
+  return [...half(p), ...half([...p].reverse())];
+}

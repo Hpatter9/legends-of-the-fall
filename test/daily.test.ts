@@ -157,8 +157,7 @@ test('the bonus stars: no heart spent and a quick clear, and they add to the che
   assert.ok(sum(2) > sum(1) && sum(1) > sum(0));
 });
 
-test('the daily chest holds crowns, summoning stones (more with bonus stars) and now and then gear, and gives no shard directly', () => {
-  let gear = 0;
+test('the daily chest holds crowns and summoning stones (more with bonus stars), and gives no shard directly', () => {
   for (let n = 0; n < 120; n++) {
     const m = startedMeta(100 + n);
     const owned = [...m.unlocked];
@@ -180,10 +179,7 @@ test('the daily chest holds crowns, summoning stones (more with bonus stars) and
     assert.deepEqual(m.unlocked, owned);
     assert.deepEqual(m.unlock ?? {}, before.unlock);
     assert.deepEqual(m.shards, before.shards);
-    gear += loot.items.filter((i) => i.type === 'gear').length;
-    assert.equal(m.equipment?.length ?? 0, loot.items.filter((i) => i.type === 'gear').length, 'gear is granted when it is opened');
   }
-  assert.ok(gear > 20 && gear < 100, `a chance of gear, not always (${gear} of 120)`);
 });
 
 test('a daily chest rolls the same from its seed, and its seed is the save and the date', () => {

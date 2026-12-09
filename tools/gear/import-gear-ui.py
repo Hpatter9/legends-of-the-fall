@@ -1,6 +1,6 @@
 """Bring the owner's painted gear pieces that are not equipment into the game (SEVEN-SLOT GEAR batch 7, docs/notes/gear-build.md):
-the eight rune stones and the five rune frames (art-source/gear/runes/), the merge spark's six-frame strip (runes/merge-spark.png), the
-fourteen set emblems (emblems/), the three glyph stones (glyphs/) and the five remedies (remedies/), all painted at 256 x 256.
+the eight rune stones and the five rune frames (art-source/gear/runes/), the merge spark's six-frame strip (runes/merge-spark.png) and the
+five remedies (remedies/), all painted at 256 x 256. (The set emblems and glyph stones in art-source/gear/ went with the gear, KEPT-RELICS 5.)
 
 Usage (from anywhere; paths are the repo's):
     python3 tools/gear/import-gear-ui.py
@@ -18,7 +18,7 @@ SRC = ROOT / 'art-source' / 'gear'
 OUT = ROOT / 'src' / 'art' / 'gear' / 'ui'
 SIZE = 96
 QUALITY = 82
-FOLDERS = ('runes', 'emblems', 'glyphs', 'remedies')
+FOLDERS = ('runes', 'remedies')
 
 
 def main():

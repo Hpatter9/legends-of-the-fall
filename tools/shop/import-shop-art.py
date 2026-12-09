@@ -26,14 +26,7 @@ PICKS = [
     ('books-shop/ui/shelf.png', 'shelf', 800),
     ('books-shop/ui/shelf-rare.png', 'shelf-rare', 800),
     *[(f'books-shop/ui/standing-{n}.png', f'standing-{n}', 96) for n in (1, 2, 3)],
-    ('gear/wear/badge-worn.png', 'badge-worn', 48),
-    ('gear/wear/badge-broken.png', 'badge-broken', 48),
-    ('gear/wear/badge-field.png', 'badge-field', 48),
-    ('gear/wear/wear-broken.png', 'wear-broken', 128),
-    ('gear/wear/repair.png', 'repair', 96),
-    ('gear/wear/repair-all.png', 'repair-all', 96),
-    ('gear/wear/sell.png', 'sell', 96),
-    ('gear/wear/buy-back.png', 'buy-back', 96),
+    # (the wear badges, Repair, Sell and Buy back went with the gear, KEPT-RELICS 5)
 ]
 
 OUT.mkdir(parents=True, exist_ok=True)

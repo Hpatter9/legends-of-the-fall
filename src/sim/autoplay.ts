@@ -8,7 +8,7 @@ import { mythicFits, oneMythic } from './mythicRules';
 // same run and the same board always give the same formation.
 
 import { autoRunes } from './runes';
-import { autoRemedy, packSatchel, remedyBonus } from './remedies';
+import { autoRemedy, packSatchel } from './remedies';
 import { hpShare } from './health';
 import { legacyBoost } from './legacy';
 import { journeyBoost } from './calJourney';
@@ -23,7 +23,7 @@ import { boostOf, equip, isBossRun, sitsOut, squadLimit, summon, type Owned, typ
 import { localBoost } from './climb';
 import { guestBoost } from './guest';
 import { autoMerge } from './merge';
-import { botKitStats, equipBestReal, isReal } from './runGear';
+import { botKitStats, isReal } from './runGear';
 import { UNITS } from './units';
 import { formationSpots, type Formation } from './formations';
 
@@ -34,14 +34,14 @@ export function strengthOf(meta: Meta, h: Owned, run?: Run): number {
   return def.hp * def.atk * (boost.hp ?? 1) * (boost.atk ?? 1);
 }
 
-/** The bot's boost for a hero of a run that brings the lasting kit: its grade, rank and level and its awakening, as ever, and in a real-gear
- *  run (RUN-GEAR) the equipment its kind fights in: the lasting pieces with the run's finds in their slots, fresh (`botKitStats`). */
+/** The bot's boost for a hero of a run that brings the lasting kit: its grade, rank and level and its awakening, as ever, and in a rune run
+ *  the runes its kind wears (`botKitStats`). */
 export function botBoost(meta: Meta, h: Owned, run?: Run): Boost {
   // (WEEKLY-TRIAL: a lent hero fights at the loan's level and rank, `lentStanding`)
   const lent = lentStanding(run, h.kind);
   const awake = awakenStats(meta, h.kind);
   // (DEPTH-BUILD: a mentor's legacy perk from the run's snapshot, `legacy.ts`)
-  const boost = journeyBoost(run?.tower?.journey, h.id, legacyBoost(run?.legacy, h.kind, boostOf(h, lent?.rank ?? heroRank(meta, h.kind), lent?.level ?? levelOfKind(meta, h.kind), run && isReal(run) ? botKitStats(meta, run, h.kind, awake) : awake)));
+  const boost = journeyBoost(run?.tower?.journey, h.id, legacyBoost(run?.legacy, h.kind, boostOf(h, lent?.rank ?? heroRank(meta, h.kind), lent?.level ?? levelOfKind(meta, h.kind), run && isReal(run) ? botKitStats(run, h.kind, awake) : awake)));
   // (SEVEN-SLOT GEAR batch 6: a hero risen at half after a won wave starts the next so, as the page's does)
   const share = run && !run.tower ? hpShare(run, h.id) : 1;
   return share < 1 ? { ...boost, carry: share } : boost;
@@ -113,14 +113,13 @@ export function autoEvent(run: Run): void {
 }
 
 /** Gives the squad the gear in the pack: each piece to the squad hero whose piece in that slot is weakest (or missing), if it is better. A
- *  real-gear run (RUN-GEAR) dresses the squad's kinds from its pack with Equip best, the strongest first (`equipBestReal`). */
+ *  rune run's Auto runes dress the squad's kinds, the strongest first. */
 export function dressSquad(run: Run, meta?: Meta): void {
   if (isReal(run)) {
     const squad = run.squad.map((id) => run.roster.find((h) => h.id === id)).filter((h): h is Owned => !!h && !h.guest);
     if (meta) squad.sort((a, b) => strengthOf(meta, b, run) - strengthOf(meta, a, run) || a.id - b.id);
     // (SEVEN-SLOT GEAR batch 4: a rune run's Auto runes, before every wave)
     if (run.runes) autoRunes(run.runes, squad.map((h) => h.kind));
-    else equipBestReal(run, meta, squad.map((h) => h.kind));
     return;
   }
   for (let again = true; again; ) {
@@ -134,7 +133,7 @@ export function dressSquad(run: Run, meta?: Meta): void {
 }
 
 /** Gear owned by the run, worn or in the pack (a merge only moves it, so the difference over a run is what it found). */
-export const gearCount = (run: Run): number => (run.items?.length ?? 0) + (run.pack?.length ?? 0) + run.roster.reduce((n, h) => n + Object.keys(h.gear ?? {}).length, 0);
+export const gearCount = (run: Run): number => (run.items?.length ?? 0) + run.roster.reduce((n, h) => n + Object.keys(h.gear ?? {}).length, 0);
 
 /** Everything between two fights: the event, the summons while the gold lasts, the squad of the strongest, and its gear. Gear is optional so the balance report can leave it out. */
 export function autoRound(run: Run, meta: Meta, gear = true): void {
@@ -147,7 +146,7 @@ export function autoRound(run: Run, meta: Meta, gear = true): void {
   // (SEVEN-SLOT GEAR batch 6: with the switch on, Auto heals the wounded from the satchel: `remedies.ts`)
   if (meta.autoRemedies && !run.over) {
     packSatchel(meta, run);
-    autoRemedy(run, isBossRun(run), (k) => remedyBonus(meta, k));
+    autoRemedy(run, isBossRun(run));
   }
 }
 

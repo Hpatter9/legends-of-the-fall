@@ -37,7 +37,7 @@ import { questLines } from './sim/jrpgRecap';
 import { fightResult, questSnap, questsMoved, runResult } from './jrpgResults';
 import { noteSpoils } from './sim/runSpoils';
 import { showRecap } from './recapView';
-import { foundList, foundRow } from './foundRow';
+import { foundRow } from './foundRow';
 import { campArtReady } from './camp';
 import { comebackTips, type ComebackGo } from './sim/comeback';
 import { ARMIES, armyById, armyIndex, armyXpShare, bossOf, armyUnlocked, landsOf, settleWave, waveFoes, type ArmyPay } from './sim/armies';
@@ -61,7 +61,6 @@ import { assaultGoneLine } from './sim/assaultGone';
 import { toolHook, toolsOn } from './toolHooks';
 import { settleStudy, studyWords } from './sim/books';
 import { fightUse, levelUpWords, settleSkillUse, useOf, useShare } from './sim/skillLevels';
-import { settleWear, wearWords } from './sim/wear';
 import { ELITE_BY_ID } from './sim/elites';
 import { isBoss } from './sim/foes';
 import { awakenedOf } from './sim/awaken';
@@ -89,7 +88,7 @@ import { SCENES, SCENE_ORDER, type Moment, type Scene } from './sim/sceneScripts
 import { previewFrames } from './render/sceneClock';
 import { siteLevel, xpRate } from './sim/castle';
 import { heroStats } from './sim/talents';
-import { isReal, runKitStats, settleFinds, spareFinds, settleRunWear, slotTaken } from './sim/runGear';
+import { runKitStats, settleFinds } from './sim/runGear';
 import { powerOf, powerText } from './sim/power';
 import { benchXp, fightXp, gainXp, levelOfKind, progressOf, type LevelUp } from './sim/levels';
 import { levelBadge } from './levelBadge';
@@ -130,9 +129,7 @@ import { chestPicture } from './chestStash';
 import { clearNotices, noteNotice, toastAchievements, toastLines, toastSpells, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
 import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand } from './sim/march';
-import { defaultPicks, marchChoice, ordersOf, showAnvil } from './marchCard';
-import { markedHero } from './sim/march';
-import { repairAll, repairAllCost } from './sim/wear';
+import { defaultPicks, marchChoice, ordersOf } from './marchCard';
 import { journeyBoost, landAt } from './sim/calJourney';
 import { bondLines, bondSnapshot, pairWords, placedPairs } from './sim/bonds';
 import { nemesisLines, type NemNote } from './sim/nemesis';
@@ -160,6 +157,7 @@ import { roomOpen } from './sim/rooms';
 import { readyQuests, ultsIn } from './sim/quests';
 import { castOf, castWords, mayFight, notReady, notReadyWords, questBattleById, questBossOf } from './sim/questBattles';
 import { battleOfQuest, canFightBattle, noteBattleHow, markTold as markStoryTold, questBattleOfRun, startQuestBattle, storyDue } from './sim/questRun';
+import { NEMESIS } from './sim/nemesis';
 import { startMuster } from './sim/muster';
 import { questById } from './sim/questData';
 import { grantContent } from './sim/contentHeroes';
@@ -173,7 +171,7 @@ import { heroFace } from './heroFace';
 import { infoOf, previewUnit } from './unitInfoRules';
 import { deployOf, deployShown, inspectPaused, nearestMark, PAUSE_SHADE, pastDrag, pickAfterCast, pickOnTap, pickable, runLabel, type Tally } from './heroLiveRules';
 import { BossEntranceView, warmBanner, type EntranceCard } from './bossEntrance';
-import { ENTRANCE, asideAt, barsAt, bossAlpha, braceAt, camAt, cardAt, darkAt, entranceKey, entranceMode, entryTile, faceTo, flexAt, hasMet, mayBegin, panMs, shakeAt, timeline, walkAt, walkPoint, withMet, type Pt, type Timeline } from './bossEntranceRules';
+import { ENTRANCE, asideAt, barsAt, bossAlpha, braceAt, camAt, cardAt, darkAt, entranceKey, entranceMode, entryTile, finalBossOf, faceTo, flexAt, hasMet, mayBegin, panMs, shakeAt, timeline, walkAt, walkPoint, withMet, type Pt, type Timeline } from './bossEntranceRules';
 import { bossWords } from './bossWords';
 import { dropOutcome, recycleAsks, zoneHot, zoneSpot, type Zone } from './recycleSpotRules';
 import { bobAt, closeLift, hoverAt, liftAt, liftPose, openLift, tapClosesLift, veilAt, type Lift } from './heroLiftRules';
@@ -188,10 +186,10 @@ import { momentSpeed, noteSeen, seenOf } from './ultShowRules';
 import { anyUltimate, ultFull } from './sim/heroKits';
 import { armiesFocusAfterClear } from './screenRules';
 import { startAwake } from './render/awake';
-import { canAfford, castSpell, SPELLS, type SpellId } from './sim/spells';
+import { canAfford, castSpell, rankOf as spellRank, SPELLS, type SpellId } from './sim/spells';
 import { autoHolds, holdLines, type AutoHold } from './sim/autoHold';
 import { bindSpellbook } from './spellbook';
-import { snapSpell } from './sim/spellAim';
+import { harmsFoes, snapSpell } from './sim/spellAim';
 import { fitSchool, schoolOf } from './sim/schools';
 import { armDecree, castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId } from './sim/decrees';
 import { lockVista, setBackdrop, setVistaRest, panBackdrop } from './render/backdrop';
@@ -309,10 +307,11 @@ import { openDecreeCard } from './decreeCard';
 import { DECREE_TUTORIAL, decreeOfRuler } from './decreeWords';
 import { keptMode, settleKept } from './sim/keptFeats';
 import { loadoutOf } from './sim/keptCollection';
-import { RelicMedals } from './relicMedals';
+import { RelicFlourish } from './relicFlourish';
 import { revealRelics } from './reliquaryView';
 import { unseen } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
+import { showGearGone } from './gearGoneCard';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
@@ -351,8 +350,6 @@ const PASS_FADE_MS = 450;
 /** POPUP-GUARD: the longest the short card waits for its lines to be read before it goes on by itself (a tap on it goes on at once). */
 const CARD_READ_MAX_MS = 5000;
 
-/** The spells that hurt foes (their 3x3 shows red). */
-const HURTING = new Set<SpellId>(['meteor', 'smite', 'chain', 'poison', 'frost']);
 /** COMBAT-KING: the War Horn's size in a fight and the tactic button's (eidolons.css, paintedButtons.css), to stand Advance over the horn. */
 const HORN_PX = 56;
 const TACTIC_PX = 48;
@@ -425,7 +422,7 @@ class Game {
   private run!: Run;
   private meta!: Meta;
   private gacha!: Gacha;
-  private events = Object.assign(new Events((kind) => awakenedOf(this.meta, kind)), { metaOf: () => this.meta as Meta | undefined, boostOf: (h: Owned) => this.boostFor(h) as Boost | undefined });
+  private events = Object.assign(new Events((kind) => awakenedOf(this.meta, kind)), { metaOf: () => this.meta as Meta | undefined });
   private towerView!: TowerView;
   /** The Last Stand (`standView.ts`): while it is up the ordinary board is hidden and this page's own frame does nothing. */
   private stand!: StandView;
@@ -481,8 +478,8 @@ class Game {
   private info!: UnitInfoCard;
   /** RUNE-FLOAT (docs/notes/rune-float.md): the runes floating over the bench bar, and the runes circling the heroes who wear them. */
   private runeFloat!: RuneFloat;
-  /** KEPT-RELICS: the king's three relics as medallions under his disc, pulsing as each acts (`relicMedals.ts`). */
-  private medals = new RelicMedals();
+  /** KEPT-RELICS: the king's relics, unseen in a fight but for a flourish by his disc as each acts (`relicFlourish.ts`). */
+  private flourish = new RelicFlourish();
   private runeOrbit = new RuneOrbit();
   /** The heroes the held rune can go on (their tiles lit), and the one under the finger. */
   private runeLit: { kinds: readonly string[]; hot?: { kind: string; ok: boolean } } | null = null;
@@ -632,6 +629,13 @@ class Game {
       delete this.meta.stoneGift;
       saveMeta(this.meta);
     }
+    // (KEPT-RELICS 4: a save that had gear was paid back for it as it loaded: its card, once)
+    if (this.meta.gearGone) {
+      const g = this.meta.gearGone;
+      delete this.meta.gearGone;
+      saveMeta(this.meta);
+      showGearGone(this.meta, g, () => this.home.openReliquary(), () => saveMeta(this.meta));
+    }
     // (RELEASE-TRIM: a save that played the Assault, now withdrawn, was paid back as it loaded: it says so once, and the stored battle of a
     // storming left under way is dropped from the browser, `assaultGone.ts`)
     if (this.meta.assaultGone) {
@@ -698,11 +702,11 @@ class Game {
         //  hero. An auto replay marches plain)
         const marching = !auto && marchChoice(this.meta, id, tier);
         this.party.open('start', () => {
-          const picks = defaultPicks(this.meta, id, this.meta.party);
+          const picks = defaultPicks(this.meta, id);
           const next = armyRun(runSeed, id, this.meta.party, this.meta.castle, tier);
           if (seed && isScenario(scenario) && next.mode?.kind === 'army') next.mode.scenario = scenario;
           if (marching) {
-            const orders = ordersOf(picks, next.seed, this.meta.party);
+            const orders = ordersOf(picks, next.seed);
             if (orders) next.orders = orders;
             // (DEPTH-BUILD: Far Sight's road: the run is fought on that land of the army's)
             const army = armyById(id);
@@ -790,8 +794,9 @@ class Game {
         const id = bondScenesDue(this.meta, (x) => seenScene(this.meta, x))[0];
         const sc = id ? SCENES[id] : undefined;
         if (sc) void this.queueScene(sc.moment);
-        // (the Nemesis War, phase 3: an Avenger's Vengeance plays its scene, once a pair)
-        const pair = this.meta.war?.vengeance?.[0];
+        // (the Nemesis War, phase 3: an Avenger's Vengeance plays its scene, once a pair. OWNER-LIST B: neither it nor the War's end while
+        // the War is off, `NEMESIS`: they wait in the save for its return)
+        const pair = NEMESIS.on ? this.meta.war?.vengeance?.[0] : undefined;
         if (pair) {
           this.meta.war!.vengeance = this.meta.war!.vengeance!.slice(1);
           if (!this.meta.war!.vengeance.length) delete this.meta.war!.vengeance;
@@ -799,7 +804,7 @@ class Game {
           void this.queueScene({ kind: 'vengeance', pair });
         }
         // (the Assault, phase 5: the War is over, and its end plays once, the next time the camp opens)
-        if (this.meta.war?.end) void this.queueScene({ kind: 'warEnd' });
+        if (NEMESIS.on && this.meta.war?.end) void this.queueScene({ kind: 'warEnd' });
       },
       onBuilt: (site) => {
         // (a Mage Tower level teaches its spells the moment it stands)
@@ -1058,7 +1063,6 @@ class Game {
     toolHook('__toastLines', toastLines);
     // (POPUP-GUARD: two cards the game raises, for the check to raise at will: `tools/popup-guard/check.mjs`; the game never calls it from here)
     toolHook('__popups', {
-      anvil: () => showAnvil(2, 40, true, () => undefined),
       piece: () => {
         const p = pieceInfo(CHAINS[0].parts[0].piece.id);
         if (p) showPieceCard(p);
@@ -1253,7 +1257,8 @@ class Game {
   /** The Nemesis War, phase 3: the cut-ins of the nemeses this wave brings that the run has not met yet (none under auto-replay). */
   private queueTaunts(): void {
     this.taunts.clear();
-    const rn = this.run.nemesis;
+    // (OWNER-LIST B: no nemesis stands in a wave while the War is off, `NEMESIS`)
+    const rn = NEMESIS.on ? this.run.nemesis : undefined;
     if (rn?.members.some((x) => x.trophies?.length)) warmGearTextures();
     if (!rn || this.auto || this.b.phase !== 'deploy') return;
     const shown = this.taunted.get(this.run.seed) ?? new Set<number>();
@@ -1526,18 +1531,18 @@ class Game {
     }
   }
 
-  /** KEPT-RELICS: the medallions under the king's disc: shown with the disc while the fight (or its deploy) carries relics. */
-  private placeMedals(b: Battle): void {
+  /** KEPT-RELICS: where a relic's flourish pops up: by the king's disc, while the fight (or its deploy) carries relics and the disc shows. */
+  private placeFlourish(b: Battle): void {
     const on = !!b.keptRelics && (b.phase === 'deploy' || b.phase === 'fight') && this.kingField.root.visible && this.kingField.root.alpha > 0.5 && !this.homeUp;
-    this.medals.set(on ? b.keptRelics : undefined);
-    if (!on) return this.medals.place(null);
+    this.flourish.set(on ? b.keptRelics : undefined);
+    if (!on) return this.flourish.place(null);
     const feet = this.kingField.feet();
     const parent = this.kingField.root.parent ?? this.kingField.root;
     const g = parent.toGlobal(feet);
     // (the canvas's kept box, so no layout is read each frame: MARCH-STUTTER)
     const c = this.canvasBox();
     const k = c.width / this.app.screen.width;
-    this.medals.place({ x: c.left + g.x * k, y: c.top + g.y * k });
+    this.flourish.place({ x: c.left + g.x * k, y: c.top + g.y * k });
   }
 
   /** LIVING-FIELDS: lay the land's traps and hazards or not, whatever the set's switch says (`sim/fieldTraps.ts`; for previews and the
@@ -1665,13 +1670,18 @@ class Game {
 
   /** BOSS-ENTRANCE (`bossEntranceRules.ts`): a boss's wave brings its entrance, once the march has handed over and the screen is quiet:
    *  the full one (the walk out of the far rim, the flex, the shake, the title card) the first time a save meets the boss, the short one
-   *  (the card and a shake) after, as Settings' "Boss entrances" says. An army's story film for its first boss still plays first, and the
+   *  (the card and a shake) after, as Settings' "Boss entrances" says; the boss of a run's last wave walks in with the full one every time
+   *  (OWNER-LIST A). An army's story film for its first boss still plays first, and the
    *  short version follows it. None under auto-replay. Looks only: the battle is never touched, and the deploy waits under it. */
   private startIntro(sceneJustPlayed = false): void {
     const key = `${this.run.seed}:${this.run.stage}`;
     // (a boss, or the named elite of an elite node, gets the entrance)
     const elite = this.run.tower?.cur?.fight?.elite ? ELITE_BY_ID[this.run.tower.cur.fight.elite] : undefined;
-    const boss = this.b.units.find((u) => u.side === 'foe' && (isBoss(u.def) || (elite && u.def === elite.def)));
+    // (OWNER-LIST A: the boss of the run's last wave, whatever its kind (a pack's alpha, a bone captain), walks in every time)
+    const finalDef = finalBossOf(waveArmyOf(this.run)?.waves, this.run.stage);
+    const boss =
+      (finalDef ? this.b.units.find((u) => u.side === 'foe' && u.def === finalDef) : undefined) ??
+      this.b.units.find((u) => u.side === 'foe' && (isBoss(u.def) || (elite && u.def === elite.def)));
     if (!boss || this.introduced.has(key) || this.auto) return;
     this.introduced.add(key);
     // (QUEST-BATTLES: a quest battle's boss is a name and title of its own, on a boss's look)
@@ -1693,7 +1703,7 @@ class Game {
       markSeen(this.meta, `boss:${firstOf}`);
     }
     const ek = entranceKey({ def: boss.def, quest: named ? qb!.id : undefined, elite: elite?.id, nemesis: boss.nem?.id });
-    const mode = entranceMode(settings().bossEntrance, hasMet(this.meta.entrances, ek), sceneJustPlayed);
+    const mode = entranceMode(settings().bossEntrance, hasMet(this.meta.entrances, ek), sceneJustPlayed, !!finalDef && boss.def === finalDef);
     if (mode === 'none') {
       saveMeta(this.meta);
       // (entrances off: with cinematics on, the film villain's entrance of before (CINE-001))
@@ -2322,8 +2332,8 @@ class Game {
       r.alpha = reducedMotion() ? want : r.alpha + (want - r.alpha) * Math.min(1, Math.min(dt, 250) / 220);
       if (Math.abs(r.alpha - want) < 0.01) r.alpha = want;
     }
-    // (KEPT-RELICS: the relics' medallions under the king's disc, through the deploy and the fight)
-    this.guard('the relics\' medallions', () => this.placeMedals(b));
+    // (KEPT-RELICS: where a relic's flourish pops up by the king's disc, through the deploy and the fight)
+    this.guard('the relics\' flourish', () => this.placeFlourish(b));
     // (RUNE-FLOAT: the runes a hero wears circle it, through the deploy and the fight)
     this.guard('the runes\' orbits', () => this.orbitRunes());
     // (RUNE-FLOAT 2: the runes' row over the board drawn in this frame, never in one of its own)
@@ -2446,7 +2456,7 @@ class Game {
         this.ultsFired.push(...ultsIn(events, b.units));
         this.guard('the effects', () => this.fx.show(b, events));
         this.kingField.events(events, b);
-        for (const e of events) if (e.kind === 'kept') this.medals.pulse(e.id);
+        for (const e of events) if (e.kind === 'kept') this.flourish.pulse(e.id);
         // (RUNE-FLOAT: where the last foe fell, for a dropped rune to pop out of)
         this.noteFoesDown(b);
         this.noteHeat(b, events);
@@ -4209,10 +4219,6 @@ class Game {
     for (const [label, n] of [['Crowns', a.totals.crowns], ['XP', a.totals.xp], ['Chests', a.totals.chests], ['Gear found', a.totals.gear], ...(a.totals.ores ? [['Rift ores', a.totals.ores] as const] : []), ...(a.totals.drops ? [['Rare drops', a.totals.drops] as const] : [])] as const) {
       rows.append(Object.assign(document.createElement('span'), { textContent: label }), Object.assign(document.createElement('b'), { textContent: String(n) }));
     }
-    // (RUN-GEAR-2: the real pieces the runs brought home, best first, each in its grade frame; the same icons as the Found row)
-    card.querySelector('.asumFinds')?.remove();
-    const finds = foundList(a.totals.finds ?? []);
-    if (finds) rows.after(finds);
     $('asumOk').textContent = why === 'stopped' ? 'Back to the board' : a.kind && a.kind !== 'army' ? 'Home' : 'To the armies';
     card.dataset.why = why;
     card.dataset.kind = a.kind && a.kind !== 'army' ? 'other' : 'army';
@@ -4785,8 +4791,8 @@ class Game {
     const advice = !won && !this.auto ? { tips: comebackTips(this.meta, { army: army?.id, tier: army ? tierOfRun(run) : 0, party: this.meta.party }), onGo: (go: ComebackGo) => void this.revealEarned().then(() => (this.afterResult(), this.home.goTo(go))) } : undefined;
     // (JRPG-RECAP: the run's results screen at the top: each hero's XP over the run, the MVP, the gold and crowns counted up)
     const results = runResult(this.meta, recapOf(run), head, { cleared: recapOf(run).cleared, hearts: heartsBurned(recapOf(run)) }, run);
-    // (RUN-GEAR: the pieces the run brought home, and Sell the Commons)
-    const found = foundRow(this.meta, run.foundHome, todayKey(), () => saveMeta(this.meta));
+    // (KEPT-RELICS 4: the bosses' trophies, home as relic shards)
+    const found = foundRow(run.foundHome);
     // (SPELL-SLOTS: a slot the run's stars opened is told here, so the recap's news has its line)
     this.tellSpellSlots();
     showRecap($('recap'), recapOf(run), { ...head, joke, results, found, notices: toldNotices(), equipmentStep: (kind) => awakenedOf(this.meta, kind) }, () => void this.revealEarned().then(() => this.afterResult()), advice);
@@ -5880,19 +5886,7 @@ class Game {
       this.pay = army ? settleWave(this.meta, army.id, stage, won, rating.stars, tierOfRun(run)) : null;
       // (DEPTH-BUILD: the march orders' crowns, applied once to what the wave paid)
       if (this.pay) marchCrowns(this.meta, this.pay, run.orders);
-      const midWon = won && !!army && army.waves[stage - 1]?.boss === 'mid' && !this.auto;
-      // (and the Smithy's Field Anvil there: mend the party's worn gear at the stall's price)
-      const anvil = () => {
-        if (!midWon || !roomOpen(run.castle, 'fieldAnvil')) return;
-        const kinds = run.roster.map((h) => h.kind);
-        const { items, cost } = repairAllCost(this.meta, kinds);
-        if (items.length) showAnvil(items.length, cost, this.meta.crowns >= cost, () => {
-          repairAll(this.meta, kinds);
-          saveMeta(this.meta);
-        });
-      };
-      // (KING-FIRST: the Spell Lectern was retired: `lectern.ts`)
-      anvil();
+      // (KING-FIRST: the Spell Lectern was retired: `lectern.ts`; KEPT-RELICS 5: the Smithy's Field Anvil with the gear)
       // (a daily pays by wave and its boss a chest; a practice run pays nothing)
       this.dailyPay = daily ? settleDaily(this.meta, run, { won, stage }) : null;
       // (WEEKLY-TRIAL: the week's reward tiers this wave reached for the first time; its card comes at the run's end)
@@ -5920,7 +5914,7 @@ class Game {
       if (run.tower) run.tower.crowns += this.crownGain;
       if (run.tower && run.over) settleTower(this.meta, run);
       // (RUN-GEAR: a run that has ended brings its finds home, once: worn for real, to the stash, the cart or sold)
-      if (run.over) settleFinds(this.meta, run, !!this.auto);
+      if (run.over) settleFinds(this.meta, run);
       if (won && !army && !daily && !quest && run.mode?.kind !== 'calamity') recordStars(this.meta, stage, rating.stars);
       // (QUESTS: the quests this fight completes are told after the achievements' toasts)
       const readyBefore = readyQuests(this.meta);
@@ -5931,7 +5925,7 @@ class Game {
       const settled: Parameters<typeof settleRun>[2] = { won, stage, stars: rating.stars, battle: b, stats: this.stats, ults: this.ultsFired, nemesis: this.nemTally, day: todayKey() };
       const earned = settleRun(this.meta, run, settled);
       // (NEMESIS-DEPTH, idea 6: an auto-replay never spares: one kneeling is slain at once)
-      if (this.auto && this.meta.war?.kneel) slayKneeler(this.meta);
+      if (NEMESIS.on && this.auto && this.meta.war?.kneel) slayKneeler(this.meta);
       // (DEPTH-BUILD: a clue found or a Hunter's mark won, as toasts)
       toastLines([...weakLines(settled.weak), ...bondLines(settled.bonds, (k) => UNITS[k]?.name ?? k), ...(settled.trialShards ? [trialShardsLine(heroName(settled.trialShards.kind), settled.trialShards.n)] : [])]);
       // (the Nemesis War's lines go on the wave card below)
@@ -5989,9 +5983,6 @@ class Game {
       for (const w of skillUps) noteNotice(w);
       // (HERO-RISE: a plate over each hero who gained a level or a skill's level, where it stands on the board at the wave's end)
       if (riseBefore.size) this.showKindsRisen(riseBefore);
-      // (RUN-GEAR: the found pieces wear as the lasting kit does, and a lasting piece a find sits in for does not)
-      const fought = placed.map((u) => ({ kind: u.def, fell: !u.alive }));
-      const wore = [...(run.local ? [] : wearWords(settleWear(this.meta, fought, !!this.auto, (kind, slot) => slotTaken(run, kind, slot) || markedHero(run, kind)), heroName)), ...wearWords(settleRunWear(run, fought, !!this.auto), heroName)];
       // (WAVE-RECAP: the wave's line for the end recap's strip, and anything it found; the short card takes its moments from the same)
       // (a calamity's fights are counted one by one, its stage standing still; WAVE-RECAP-2)
       noteWave(run, { wave: run.mode?.kind === 'calamity' ? recapOf(run).fights : stage, won, stars: won ? rating.stars : 0, ms: b.t, mvp: mvpOf(this.stats)?.kind, ...(this.heartsBurned ? { hearts: this.heartsBurned } : {}) }, [...(this.dropGain?.words ?? []), ...(run.found ?? [])]);
@@ -6017,7 +6008,7 @@ class Game {
       // (NEMESIS-DEPTH, idea 4: and the hunt's quarry standing in the next wave)
       const ahead = next && nextSnap ? duelAhead(next, nextSnap) : won && !run.over && !this.auto ? huntAhead(run) ?? informantAhead(this.meta, run) : undefined;
       noteSpoils(recapOf(run), waveGains);
-      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ...(title ? { title } : {}), ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? []), ...farSightLine(run, fixed, stage)], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(wore.length ? { wear: wore } : {}), ...(!this.auto && isReal(run) && spareFinds(run).length ? { waiting: spareFinds(run).length } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
+      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ...(title ? { title } : {}), ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? []), ...farSightLine(run, fixed, stage)], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
       if (!this.auto) {
         const fought = b.units.filter((u) => u.side === 'hero' && !UNITS[u.def].summon).map((u) => u.def);
         endingQuip(fought, won, (k) => this.anchorOfKind(k));
@@ -6038,7 +6029,6 @@ class Game {
           gear: over ? gearCount(run) : 0,
           ores: this.oreGain?.drops.reduce((n, d) => n + d.n, 0) ?? 0,
           drops: this.dropGain?.words.length ?? 0,
-          finds: over ? run.foundHome?.pieces : undefined,
         });
         this.autoWait = 900;
       } else {
@@ -6325,9 +6315,10 @@ class Game {
     const b = this.b;
     this.boardView.clearMarks();
     if (b.phase === 'fight' && this.spell && this.hover) {
-      // the spell's 3x3 around the tile under the finger
-      for (let du = -1; du <= 1; du++)
-        for (let dv = -1; dv <= 1; dv++) if (tileAt(b.board, this.hover[0] + du, this.hover[1] + dv)) this.boardView.mark(this.hover[0] + du, this.hover[1] + dv, HURTING.has(this.spell) ? 'bad' : 'chosen');
+      // the tiles the spell will reach round the tile under the finger, its true shape (OWNER-LIST C: `spellTiles`, as the cast and its
+      // effects read it: a 3x3, a diamond, a cone, a column...), red where it harms foes
+      const harm = harmsFoes(this.spell) ? 'bad' : 'chosen';
+      for (const t of spellTiles(b.board, this.spell, this.hover[0], this.hover[1], spellRank(b, this.spell))) this.boardView.mark(t.u, t.v, harm);
     }
     if (b.phase !== 'deploy') return;
     // (RUNE-FLOAT: a rune held lights the heroes that can take it, the one under the finger gold or red)

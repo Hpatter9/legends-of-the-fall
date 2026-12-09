@@ -5,9 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { armyRun, recruit, type Run } from '../src/sim/run';
 import { startedMeta, loadMeta, saveMeta } from '../src/sim/meta';
-import { equipItem, grantEquipment } from '../src/sim/equipment';
 import { hpShare, setShare } from '../src/sim/health';
-import { ELIXIR_MAX, REMEDIES, SATCHEL_MAX, autoRemedy, grantRemedy, packSatchel, remedyBonus, satchelFor, sellRemedy, unpackSatchel, useRemedy } from '../src/sim/remedies';
+import { ELIXIR_MAX, REMEDIES, SATCHEL_MAX, autoRemedy, grantRemedy, packSatchel, satchelFor, sellRemedy, unpackSatchel, useRemedy } from '../src/sim/remedies';
 import { buyWare, stockOf } from '../src/sim/stall';
 import { settleFinds } from '../src/sim/runGear';
 
@@ -89,20 +88,6 @@ test('Auto\'s rule: the cheapest that brings a hero under half to three quarters
   assert.deepEqual(autoRemedy(run, true), ['phoenix']);
   // (off by default)
   assert.equal(startedMeta(2).autoRemedies, undefined);
-});
-
-test('the Alchemist\'s Sash and the Pilgrim\'s Cord make remedies heal more on their wearer', () => {
-  const m = startedMeta(3);
-  const sash = grantEquipment(m, { base: 'alchemistSash', rarity: 1, level: 1 });
-  equipItem(m, 'knight', sash.id);
-  assert.equal(remedyBonus(m, 'knight'), 0.25);
-  assert.equal(remedyBonus(m, 'archer'), 0);
-  const run = run3();
-  run.satchel = { bandage: 1 };
-  const knight = run.roster.find((h) => h.kind === 'knight')!;
-  setShare(run, knight.id, 0.2);
-  useRemedy(run, 'bandage', knight.id, (k) => remedyBonus(m, k));
-  assert.ok(Math.abs(hpShare(run, knight.id) - (0.2 + 0.3 * 1.25)) < 1e-9);
 });
 
 test('the stall sells them by standing, a daily stock; they sell back for a fifth', () => {

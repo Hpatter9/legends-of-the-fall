@@ -24,7 +24,7 @@
 
 import { mixSeed, Rng } from './rng';
 import { gearText, makeGear, MAX_TIER, SLOTS, type Gear } from './gear';
-import { canTemper, findPrice, findsAsGear, findSlotGear, isReal, loseFound, SMALL_UPGRADE, SOURCE, stow, tempered, upgradeFound, UPGRADE_LEVELS } from './runGear';
+import { canTemper, findPrice, findsAsGear, findSlotGear, isReal, loseFound, SOURCE, stow, tempered, upgradeFound } from './runGear';
 import { GREAT_RELIC_IDS, pickRelic, RELIC_IDS, relicText, theRelic, TheRelic } from './relics';
 import { TWISTS } from './twists';
 import { HEROES, UNITS } from './units';
@@ -188,9 +188,9 @@ const unowned = (run: Run, ids: readonly string[]) => ids.filter((id) => !run.re
 /** Every piece of gear the run holds: the pack's first, then what the heroes wear. */
 // (RUN-GEAR: in a real-gear run, the pieces it has found: never the lasting kit)
 const allGear = (run: Run): Gear[] => (isReal(run) ? findsAsGear(run) : [...(run.items ?? []), ...run.roster.flatMap((h) => SLOTS.flatMap((s) => (h.gear?.[s] ? [h.gear[s]!] : [])))]);
-/** What a temper's words say it does: a tier (or item levels) up, or the lesser boon (attack, or a little level). */
-const upWords = (g: Gear): string => (g.piece ? `${UPGRADE_LEVELS} item levels up` : 'a tier up');
-const smallWords = (g: Gear, atk: number): string => (g.piece ? `+${SMALL_UPGRADE} item levels` : `+${Math.round(atk * 100)}% attack`);
+/** What a temper's words say it does: a tier up, or the lesser boon (attack). */
+const upWords = (_g: Gear): string => 'a tier up';
+const smallWords = (_g: Gear, atk: number): string => `+${Math.round(atk * 100)}% attack`;
 /** The squad's heroes, or the roster's when none is chosen. */
 const fielded = (run: Run) => {
   const s = run.roster.filter((h) => run.squad.includes(h.id));
@@ -499,7 +499,7 @@ export function applyRoad(run: Run, a: RoadAct, cost = 0): string {
     const h = run.roster.find((x) => x.id === a.bump!.hero);
     if (h) h.bump = { hp: Math.max(-0.5, (h.bump?.hp ?? 0) + a.bump.hp), atk: (h.bump?.atk ?? 0) + a.bump.atk };
   }
-  if (a.temper && isReal(run)) upgradeFound(run, a.temper.gear, a.temper.up ? UPGRADE_LEVELS : SMALL_UPGRADE);
+  if (a.temper && isReal(run)) upgradeFound(run, a.temper.gear);
   else if (a.temper) {
     const t = a.temper;
     changeGear(run, t.gear, (g) => (t.up && g.tier < MAX_TIER ? makeGear(g.id, g.slot, g.tier + 1) : { ...g, atk: Number((g.atk + (t.atk ?? 0)).toFixed(2)) }));

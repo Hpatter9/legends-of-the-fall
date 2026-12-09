@@ -6,9 +6,6 @@ import { siteLevel, siteName, siteTop, type Castle, type SiteId } from './castle
 import { BONDS } from './bonds';
 
 export type RoomId =
-  | 'fieldAnvil'
-  | 'patchwork'
-  | 'mastersMark'
   | 'readingRoom'
   | 'archive'
   | 'scriptorium'
@@ -39,9 +36,7 @@ export interface Room {
 const R = (id: RoomId, building: SiteId, level: number, name: string, line: string, icon: string): Room => ({ id, building, level, name, line, icon });
 
 export const ROOMS: readonly Room[] = [
-  R('fieldAnvil', 'smithy', 1, 'Field Anvil', 'Mend worn gear at the mid-boss camp, between waves, at the stall\'s price.', 'anvil'),
-  R('patchwork', 'smithy', 2, 'Patchwork', 'A broken piece keeps half its strength until it is mended.', 'thread'),
-  R('mastersMark', 'smithy', 3, 'Master\'s Mark', 'Choose one hero each run whose gear does not wear.', 'mark'),
+  // (KEPT-RELICS 5: the Smithy's Field Anvil, Patchwork and Master's Mark went with the gear and the Smithy)
   R('readingRoom', 'library', 2, 'Reading Room', 'Each student can queue a second book; it starts when the first is learnt.', 'books'),
   R('archive', 'library', 4, 'Archive', 'Every boss weakness clue you find is written in full at once.', 'scroll'),
   R('scriptorium', 'library', 5, 'Scriptorium', 'Read a book to a hero of another calling, at three quarters of its strength.', 'quill'),
@@ -73,7 +68,7 @@ export const roomOpen = (castle: Castle | undefined, id: RoomId, chapelFlag = fa
   return siteLevel(castle, r.building, chapelFlag) >= r.level;
 };
 
-/** The rooms a level just raised has opened (for the toast: "The Smithy's Field Anvil is open"). */
+/** The rooms a level just raised has opened (for the toast: "The Library's Archive is open"). */
 export const roomsOpenedAt = (building: SiteId, level: number): Room[] => ROOMS.filter((r) => r.building === building && r.level === level && roomShown(r));
 export const roomToast = (r: Room): string => `The ${siteName(r.building)}'s ${r.name} is open`;
 

@@ -20,7 +20,7 @@ import { isScenario, planScenario, scenarioForArmy, type ScenarioId } from './sc
 import { hazardLevel } from './fieldTraps';
 import { BOSS_BANDS, FIELD_BANDS } from './foes';
 import { armyById, armyIndex, armyWaveBand, landOf, waveBoost, waveFoes, type Army } from './armies';
-import { readRunNemesis, type RunNemesis } from './nemesis';
+import { NEMESIS, readRunNemesis, type RunNemesis } from './nemesis';
 import { readRunDuel, type RunDuel } from './duel';
 import { dailyArmy } from './daily';
 import { mergedRule, trialArmy, trialHost, trialSquadOk, TRIAL_SWARM_HP } from './trialRules';
@@ -33,10 +33,9 @@ import { rankMult } from './meta';
 import { lastingBoost } from './levels';
 import { starGold } from './stars';
 import { mixSeed, Rng } from './rng';
-import { drawEvent, eventAfter, type EventCard } from './events';
+import { drawEvent, eventAfter, RUN_EVENTS, type EventCard } from './events';
 import { gearBoost, type Gear, type Slot } from './gear';
-import type { EquipSlot, EquipStats, Equipment } from './equipment';
-import { migrateRunWorn } from './gearMigrate';
+import type { EquipStats } from './equipment';
 import { newRunes, readRunes, waveGivesRune, type RuneState } from './runes';
 import { settleWounds } from './wounds';
 import type { RemedyId } from './remedies';
@@ -187,29 +186,22 @@ export interface Run {
   relicNote?: string;
   /** Gear in the pack, not worn by anyone (a run on the old rules, before RUN-GEAR). */
   items?: Gear[];
-  /** RUN-GEAR (`runGear.ts`): a run started since then finds real pieces of equipment, not simple gear. Absent in an older save, which
-   *  finishes on the old rules. */
+  /** RUN-GEAR (`runGear.ts`): a run started since then is on the new rules (it finds runes since SEVEN-SLOT GEAR batch 4). Absent in an
+   *  older save, which finishes on the old rules with its simple gear. (Such a run's lasting pieces, `pack` and `worn`, are gone with the
+   *  gear, KEPT-RELICS 5: an old save's are no longer read.) */
   real?: true;
-  /** RUN-GEAR: every real piece the run has found (ids of the run's own, `nextGear`), worn or not. */
-  pack?: Equipment[];
-  /** RUN-GEAR: the found pieces each hero kind wears this run, by slot (pack ids). In a run that brings the lasting kit they take the
-   *  place of the kind's lasting pieces in those slots, and stay worn for real when the run ends. */
-  worn?: Record<string, Partial<Record<EquipSlot, number>>>;
-  /** RUN-GEAR: the pack ids a boss dropped (an auto-replay run always brings these home). */
-  bossFinds?: number[];
   /** SEVEN-SLOT GEAR batch 4: a run started since runes finds runes, not pieces (`runes.ts`): the bag, what each hero kind wears, the next
    *  id. Absent in a run from before, which finishes on its finds. */
   runes?: RuneState;
-  /** The lasting pieces a rune run's bosses left as trophies, each coming home a quarter of the time (always on a first clear of a tier). */
-  trophies?: Equipment[];
+  /** The trophies a rune run's bosses left (KEPT-RELICS 4: each worth relic shards at the run's end, `settleFinds`). Only the count is read:
+   *  a run saved before KEPT-RELICS 5 kept a piece for each. */
+  trophies?: unknown[];
   /** SEVEN-SLOT GEAR batch 6 (`wounds.ts`): the heroes standing again at part of their hp after a won wave, by roster id (missing: whole). */
   wounds?: Record<string, number>;
   /** The heroes risen at half after the last wave, for the wave card. */
   risen?: number[];
   /** The remedies taken into this run, by id (`remedies.ts`); unused ones go home at its end. Missing: not yet packed. */
   satchel?: Partial<Record<RemedyId, number>>;
-  /** RUN-GEAR: the army index the finds' item levels follow when the run has no army of its own (the furthest cleared). */
-  findAt?: number;
   /** RUN-GEAR: the finds have been brought home (`settleFinds`), and what came, for the result card's Found row. */
   findsHome?: boolean;
   foundHome?: FoundHome;
@@ -499,7 +491,7 @@ export const gradeBoost = (grade: number, rank = 0, level = 1): Boost => {
   // (the rank also gives score steps: `statPower.ts`, read by `addUnit`)
   return { hp: k * lv.hp, atk: k * lv.atk, grade, level, ...(rank > 0 ? { rank } : {}) };
 };
-/** A roster hero's whole boost: grade and rank, its gear, its training bumps, and the kind's permanent equipment (`equip`, from `equipStats(meta, kind)`; none when it wears nothing). */
+/** A roster hero's whole boost: grade and rank, its gear, its training bumps, and what the kind brings beyond its stats (`equip`: its talents, awakening, books and runes; none when it has none). */
 export function boostOf(h: Owned, rank = 0, level = 1, equip?: EquipStats): Boost {
   const base = gradeBoost(h.grade, rank, level);
   const g = gearBoost(h.gear);
@@ -593,8 +585,9 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
   // (WEEKLY-TRIAL: the week's rules, laid as one: its twist, its healing, its blows, and a horde's thin foes, `trialRules.ts`)
   const trial = run.mode?.kind === 'trial' ? mergedRule(run.mode.week) : undefined;
   const thin = (theme?.swarm || trial?.swarm) && army && !army.waves[run.stage - 1]?.boss ? (trial?.swarm ? TRIAL_SWARM_HP : SWARM_HP) : 1;
-  // (the Nemesis War: an army run's nemeses take their places in the wave's band, from the run's snapshot)
-  const named = !node && army && (run.mode?.kind === 'army' || run.mode?.kind === 'muster') ? armyWaveBand(army, run.stage, tierOfRun(run), run.nemesis) : undefined;
+  // (the Nemesis War: an army run's nemeses take their places in the wave's band, from the run's snapshot. OWNER-LIST B: not while the
+  // War is off: a run saved with its nemeses planned meets plain foes, its snapshot kept as it is)
+  const named = !node && army && (run.mode?.kind === 'army' || run.mode?.kind === 'muster') ? armyWaveBand(army, run.stage, tierOfRun(run), NEMESIS.on ? run.nemesis : undefined) : undefined;
   return startBattle(boardSeedOf(run, run.stage), node ? node.band : named ? named.band : army ? waveFoes(army, run.stage, tierOfRun(run)) : bandFor(run.stage), {
     ...base,
     ...marchBoss,
@@ -688,8 +681,8 @@ export function finish(run: Run, won: boolean, stars = 0): void {
       run.stage++;
       // (DEPTH-BUILD: a forced march skips its waves; their gold is not paid)
       while (skipsWave(run.orders, run.stage) && army && run.stage < army.waves.length) run.stage++;
-      // (the endless tower has no events, nor a quest battle: its story is its own)
-      run.event = run.mode?.kind !== 'tower' && run.mode?.kind !== 'quest' && eventAfter(run.stage - 1, boss) ? drawEvent(run, run.stage - 1) : undefined;
+      // (the endless tower has no events, nor a quest battle: its story is its own. OWNER-LIST B: no run has them while they are off, `RUN_EVENTS`)
+      run.event = RUN_EVENTS.on && run.mode?.kind !== 'tower' && run.mode?.kind !== 'quest' && eventAfter(run.stage - 1, boss) ? drawEvent(run, run.stage - 1) : undefined;
       // (DEPTH-BUILD: the Empty Stalls curse: no passing cart stops for a cursed march)
       if (shopShut(run.orders) && run.event?.kind === 'merchant') run.event = undefined;
     }
@@ -763,8 +756,7 @@ export function loadSlot(kind: SlotKind, store: Pick<Storage, 'getItem'> = local
  * any relic gets one line on its next prep screen. A run already in the new catalogue is left as it is.
  */
 export function catalogueRun(r: Run): Run {
-  // (SEVEN-SLOT GEAR: the finds a run from before wears move to the new slots, and a rune run's runes are read safely)
-  migrateRunWorn(r);
+  // (SEVEN-SLOT GEAR batch 4: a rune run's runes are read safely)
   if (r.runes) r.runes = readRunes(r.runes) ?? newRunes();
   // (REMOVE-DYNASTY: a run saved under the Legend Oath marches on free of it, its slain back in the squad's reach)
   for (const k of ['oath', 'slain', 'oathFalls', 'oathWave']) delete (r as unknown as Record<string, unknown>)[k];

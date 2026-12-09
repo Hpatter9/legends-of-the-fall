@@ -219,7 +219,7 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
         // (earned chests wait in the stash on the Battle tab: the card only marks the milestone as earned)
         const pic = el('div', `asChest ${ch.kind} ${ch.state}${s === MILESTONES[MILESTONES.length - 1] ? ' end' : ''}`);
         pic.setAttribute('aria-label', `${CHEST_NAME[ch.kind]}, ${ch.state === 'earned' ? (ch.waiting ? 'earned, in your stash' : 'earned') : `at ${ch.at} stars`}`);
-        pic.append(chestPicture(ch.kind, 1).root, iconEl('small', '', ch.state === 'earned' ? '✓' : `${ch.at}★`));
+        pic.append(chestPicture(ch.kind, 1).root, iconEl('small', 'countMark', ch.state === 'earned' ? '✓' : `${ch.at}★`));
         col.append(pic);
       }
       track.append(col);

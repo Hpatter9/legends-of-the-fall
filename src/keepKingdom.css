@@ -101,25 +101,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid #efd39a; outline-
 .heroDetail .hint { font-size: 13px; line-height: 1.4; }
 .heroDetail .hpower { padding: 8px; margin: 0; border-color: #6e6243; background: #151a13; }
 .heroDetail .hpower b { font: 700 24px var(--body); color: var(--kk-gold); }
-.heroDetail .eqPanel { padding: 0; gap: 12px; border: 0; background: none; }
-.heroDetail .eqPanel h4 { font: 700 18px var(--display); color: var(--kk-gold); }
-.heroDetail .eqSlots { gap: 7px; }
-.heroDetail .eqSlot { gap: 6px; padding: 7px 3px; border-color: #7d6c49; background: linear-gradient(#36382a, #1b2119); }
-.eqSlotLabel { font-size: 13px; color: var(--kk-gold); }
-.heroDetail .eqSlot small { font-size: 12px; color: var(--kk-text); }
-.eqSlotLevel { font-size: 12px; color: var(--kk-muted); }
+
 .heroDetail .eqIcon { border-width: 1px; border-radius: 3px; background: #151b12; box-shadow: inset 0 0 14px #0005; }
 .heroDetail .eqIcon.big { width: 64px; height: 64px; }
-.heroDetail .eqAuto { gap: 7px; }
-.heroDetail .eqAuto > .primary { grid-column: 1 / -1; }
-.heroDetail .eqAuto > .eqTake { grid-column: auto; }
-.heroDetail .eqPanel button { min-height: 44px; font-size: 15px; }
+
 .heroDetail .eqSum, .heroDetail .eqDim { font-size: 13px; line-height: 1.4; color: var(--kk-muted); }
-.heroDetail .eqRow, .heroDetail .eqSet { padding: 10px; border-width: 1px; border-radius: 4px; background: #181e16; }
-.heroDetail .eqHead b { font-size: 16px; }
-.heroDetail .eqHead small, .heroDetail .eqSetHead small, .heroDetail .eqTier, .heroDetail .eqSetPieces, .heroDetail .eqSetHint { font-size: 13px; }
-.heroDetail .eqStat, .heroDetail .eqAffix, .heroDetail .eqSuit, .heroDetail .eqSetHead b { font-size: 14px; }
-.heroDetail .eqList { max-height: none; overflow: visible; }
+
 /* HEROES-FILTER: the roster's painted Sort and Filter buttons, the line that says what is chosen with its Clear, and the empty list */
 .heroDetail > button.primary { margin-top: 4px; min-height: 44px; }
 @media (max-width: 375px) {
@@ -247,10 +234,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid #efd39a; outline-
 .heroDetail .awHead small, .heroDetail .awGives, .heroDetail .awNote, .heroDetail .tSum, .heroDetail .tSub { font: 14px/1.4 var(--body); }
 .heroDetail .awStep p.awPassive { font: 14px/1.45 var(--body); color: #d3bce5; }
 .heroDetail .awPanel button, .heroDetail .tPanel button:not(.tNode) { min-height: 44px; font-size: 14px; }
-.heroDetail .eqSlot { padding: 14px 3px 10px; gap: 9px; border-color: #b09960; box-shadow: inset 0 0 0 2px #101910, 0 3px 8px #0005; background: radial-gradient(ellipse at 50% 40%, #43513a, #141e16 80%); }
+
 .heroDetail .eqIcon.big { width: 60px; height: 60px; box-shadow: inset 0 0 14px #0008, 0 0 12px #d8c17312; }
-.heroDetail .eqPanel .eqSlotLabel { font: 700 14px var(--display); }
-.heroDetail .eqSum { border: 1px solid #615b40; background: #151f16; padding: 10px; border-radius: 3px; }
+
 .dossierAbility { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: start; gap: 12px; }
 .dossierAbility > img { width: 42px; height: 42px; padding: 5px; image-rendering: pixelated; background: radial-gradient(var(--card-colour), var(--card-dark)); border: 1px solid #b49c65; border-radius: 3px; }
 .dossierAbilityLabel { display: inline-block; font-size: 11px; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; color: #b7d1b2; }
@@ -272,7 +258,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid #efd39a; outline-
   .dossierAbility { gap: 9px; padding: 12px; grid-template-columns: 36px minmax(0, 1fr); }
   .dossierAbility > img { width: 36px; height: 36px; }
 }
-
 
 /* Slow magical currents stay inside the brass surround and behind the hero's details. */
 .dossierAtmosphere {

@@ -3,9 +3,7 @@ import { heraldPortrait } from './heraldArt';
 // grid of cards; a tap opens the detail sheet, with the sprite on its idle. Unmet foes and unowned heroes are dark silhouettes.
 // Only reads the meta and the codex rules (`sim/codex.ts`); the Claim buttons call back to the home screen, which pays and saves.
 
-import { LEGEND_LIST } from './sim/equipBases';
-import { SLOT_NAMES } from './sim/equipment';
-import { nextVerseAt, versesOpen } from './sim/legends';
+import { codexLegends } from './sim/legends';
 import { ESCORT_CLUE, WEAKNESS, knownClues } from './sim/weakness';
 import { roomOpen } from './sim/rooms';
 import { hasSkill, KITS, type Kit } from './sim/abilities';
@@ -30,7 +28,6 @@ import { LAYOUT_LIST, TERRAIN_INFO } from './sim/terrainInfo';
 import { portrait, sprite, figureOf } from './render/sheets';
 import { COMBOS, COMBO_NAME } from './sim/combos';
 import { slotBrief } from './fightHudRules';
-import { legendShown } from './sim/hiddenModes';
 import { iconEl } from './sweepIcons';
 import { foeFace } from './foeFace';
 import { IDLE_MS } from './render/calmIdleRules';
@@ -305,20 +302,13 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
     grid.classList.toggle('scList', listed);
     grid.classList.toggle('cxGrid', !listed);
     if (tabNow === 'legends') {
-      // (SEVEN-SLOT GEAR: the named legends, with the verses their renown has opened; one not yet found shows where it waits)
-      for (const l of LEGEND_LIST) {
-        const id = m.legends?.[l.id];
-        // (FIRST-HOUR 2: a legend that waits in a hidden mode is not listed until the mode is back; one already found stays)
-        if (!legendShown(l.id, id !== undefined)) continue;
-        const piece = id === undefined ? undefined : m.equipment?.find((x) => x.id === id);
-        const row = el('div', `scRow${id === undefined ? ' locked' : ''}`);
+      // (the named legends, as story: KEPT-RELICS 5, the owner's wish that their verses stay in the codex with the gear gone; each with its
+      // name and every verse, `codexLegends`)
+      for (const l of codexLegends(m)) {
+        const row = el('div', 'scRow');
         const text = el('div');
-        if (id === undefined) text.append(el('b', '', `${l.name} (${SLOT_NAMES[l.slot].toLowerCase()})`), el('small', '', `Waits in: ${l.legend!.source}`));
-        else {
-          const renown = piece?.renown ?? 0;
-          text.append(el('b', '', `${l.name} · ${l.legend!.powerName}`), el('small', '', `${l.legend!.text}. Renown ${Math.floor(renown)}${nextVerseAt(renown) !== null ? ` (the next verse at ${nextVerseAt(renown)})` : ''}`));
-          for (const verse of l.legend!.verses.slice(0, versesOpen(renown))) text.append(el('small', 'cxVerse', verse));
-        }
+        text.append(el('b', '', l.name));
+        for (const verse of l.verses) text.append(el('small', 'cxVerse', verse));
         row.append(text);
         grid.append(row);
       }

@@ -1,19 +1,19 @@
 // The named legends (SEVEN-SLOT GEAR batch 2, docs/notes/gear-runes-design.md section 3): 21 fixed pieces, three a slot, each with its
-// own name, story and power. A legend is always Legendary, never rolled, bought, combined or sold, and a save holds one copy of each
-// (`legends.ts` says where each is found and how its renown grows). Its main stats scale like any new base's; `flat` is added as it is;
-// its power is run by `setPowers.ts`. The words are drafts the owner approved; any can be renamed. Pure data: no Pixi, no DOM.
+// own name, story and power. With the gear gone (KEPT-RELICS 4 and 5) none is found, but a save's legends are still read and paid back
+// once (`legends.ts`, `gearGone.ts`), and every legend's story stays in the codex (`codexView.ts`). The words are drafts the owner
+// approved; any can be renamed. Pure data: no Pixi, no DOM.
 
 import type { EquipBase, EquipSlot, Main } from './equipBases';
 
 export interface LegendDef {
-  /** The power's id (`setPowers.ts`) and its name. */
+  /** The power's id and its name. */
   power: string;
   powerName: string;
   /** What the power does, at strength 1 (the numbers scale with renown). */
   text: string;
   /** Stats added as they are, not scaled by grade or level. */
   flat?: Main;
-  /** The story: the first verse, then those that open at 25, 100 and 300 waves of renown. */
+  /** The story: four verses (once opened by the waves a legend fought; all shown in the codex now). */
   verses: readonly [string, string, string, string];
   /** Where it is found, in words. */
   source: string;

@@ -9,7 +9,6 @@ import type { OathId, TravellerId } from './sim/calJourney';
 import { ornateMenu, menuWell, menuFoot } from './ornateMenu';
 import { TRAVELLERS, TRAVEL, meetTraveller, travellerAt, travellerBack, travellerReturns, OATHS, OATH_MAX, SCAR, oathOffer, swearOath, takeScar, BOONS, PROVISIONS, buyProvision, provisionsOf, actLine, boonNow, chooseBoon, chooseLand, landAt } from './sim/calJourney';
 import { foundRow } from './foundRow';
-import { todayKey } from './modes';
 import { SanctuaryView } from './sanctuaryView';
 import { worldPicture } from './sanctuaryArt';
 import { expeditionOf, shiftDestinations, WORLDS } from './sim/sanctuary';
@@ -91,21 +90,21 @@ export interface TowerHooks {
 /** Each kind of node: its icon, and what it is, in a line. */
 export const NODE_INFO: Record<NodeKind, { icon: string; text: string }> = {
   fight: { icon: swords, text: 'A band of foes. Win to go on; gold for the win.' },
-  elite: { icon: skull, text: 'A named mini-boss with an escort. Pays a choice of three relics.' },
+  elite: { icon: skull, text: 'A named mini-boss with an escort. Pays a choice of three Boons.' },
   campfire: { icon: fire, text: 'Rest to heal the party, or train a hero for XP.' },
-  shop: { icon: coin, text: 'Spend gold on relics, gear, healing, or a new hero.' },
-  treasure: { icon: sweepUrl('chest-bronze'), text: 'A chest: gold, and a relic or gear.' },
+  shop: { icon: coin, text: 'Spend gold on Boons, gear, healing, or a new hero.' },
+  treasure: { icon: sweepUrl('chest-bronze'), text: 'A chest: gold, and a Boon or gear.' },
   mystery: { icon: question, text: 'Something strange. A choice, with a price or a prize.' },
-  boss: { icon: crown, text: 'The act boss. A wall; drops gear and a relic and heals half.' },
+  boss: { icon: crown, text: 'The act boss. A wall; drops gear and a Boon and heals half.' },
   recruit: { icon: recruitIcon, text: 'Heroes for hire. Pay gold, and one joins the party.' },
 };
 
 /** What the Calamity's spots are, in a line (the map is cleared in any order: it has spots, not floors). */
 const CAL_INFO: Partial<Record<NodeKind, string>> = {
-  boss: "The map's boss. Its fall opens the next map. Drops gear and a relic.",
+  boss: "The map's boss. Its fall opens the next map. Drops gear and a Boon.",
   campfire: "The map's one campfire: rest, or train a hero.",
   recruit: "The map's one recruit spot: one free hero out of three.",
-  shop: 'Heroes, relics, gear and healing. Come back with more gold.',
+  shop: 'Heroes, Boons, gear and healing. Come back with more gold.',
 };
 const calInfo = (kind: NodeKind): string => CAL_INFO[kind] ?? NODE_INFO[kind].text;
 
@@ -311,7 +310,7 @@ export class TowerView {
     for (const id of run.relics ?? []) {
       relics.append(relicButton(run, id, () => relicPopup(run, id, this.root)));
     }
-    if (!run.relics?.length) relics.append(el('span', 'hint', 'No relics yet. Elites, bosses, chests and shops have them.'));
+    if (!run.relics?.length) relics.append(el('span', 'hint', 'No Boons yet. Elites, bosses, chests and shops have them.'));
     head.append(relics);
     return head;
   }
@@ -365,7 +364,7 @@ export class TowerView {
     card.append(this.partyBars());
     const relics = el('div', 'rtRelics');
     for (const id of this.run.relics ?? []) relics.append(relicButton(this.run, id, () => relicPopup(this.run, id, this.root)));
-    if (!this.run.relics?.length) relics.append(el('p', 'rtLead', 'Relics are found in worlds, shops and guardian battles.'));
+    if (!this.run.relics?.length) relics.append(el('p', 'rtLead', 'Boons are found in worlds, shops and guardian battles.'));
     card.append(relics, this.abandonRow());
     const back = el('button', '', '‹ Back');
     back.addEventListener('click', () => { this.card?.remove(); this.card = null; });
@@ -1081,7 +1080,7 @@ export class TowerView {
   /** The relics an elite paid: choose one (the offer is kept in the run, so leaving and coming back finds it). */
   private offerCard(): void {
     const run = this.run;
-    const card = this.cardShell('Choose a relic', 'elite');
+    const card = this.cardShell('Choose a Boon', 'elite');
     const lastElite = run.tower!.lastElite;
     relicChoice(run, card, lastElite ? ELITE_BY_ID[lastElite]?.name : undefined, () => {
       saveSlot(run);
@@ -1114,7 +1113,7 @@ export class TowerView {
     card.append(el('p', 'rtLead', 'A peddler lays out a blanket of wares under a lantern.'), this.goldLine(), this.partyBars());
     // (what a shop sells, by kind: heroes, relics, gear and healing)
     const list = el('div', 'rtShop');
-    const groups: [string, ShopItem['kind'][]][] = [['Heroes for hire', ['hero']], ['Relics', ['relic']], ['Gear', ['gear']], ['Healing', ['heal', 'elixir']]];
+    const groups: [string, ShopItem['kind'][]][] = [['Heroes for hire', ['hero']], ['Boons', ['relic']], ['Gear', ['gear']], ['Healing', ['heal', 'elixir']]];
     for (const [name, kinds] of groups) {
       const rows = stock.map((it, i) => ({ it, i })).filter((x) => kinds.includes(x.it.kind));
       if (!rows.length) continue;
@@ -1429,7 +1428,7 @@ export class TowerView {
     stat(cal ? (expeditionOf(run) ? 'Crossings made' : 'Spots cleared') : 'Floors climbed', String(s.floors));
     if (cal && s.ascension) stat('Ascension', String(s.ascension));
     stat(cal ? (expeditionOf(run) ? 'Regions cleared' : 'Maps cleared') : 'Acts', cal ? `${s.maps} of ${run.tower?.maps ?? CAL_MAPS}` : String(s.act));
-    stat('Relics', String(s.relics));
+    stat('Boons', String(s.relics));
     stat('Heroes', String(s.heroes));
     stat('Crowns earned', String(s.crowns));
     card.append(stats);
@@ -1445,14 +1444,14 @@ export class TowerView {
       if (!n) continue;
       const one = el('div', 'rtReward');
       const pic = chestPicture(chestKind(name === 'bronze' ? 3 : name === 'silver' ? 5 : 10), 2);
-      one.append(pic.root, el('b', '', `×${n}`));
+      one.append(pic.root, el('b', 'countMark', `×${n}`));
       rewards.append(one);
     }
     card.append(rewards);
     const line = chestLine(s);
     card.append(el('p', 'rtLead', line ? `${line} added to your stash.` : cal ? `Clear every ${unit} for a chest.` : 'No chests yet: climb further to earn them.'));
-    // (RUN-GEAR: the gear found is kept now, to the stash: the Found row)
-    const found = foundRow(this.hooks.meta(), run.foundHome, todayKey());
+    // (KEPT-RELICS 4: the bosses' trophies, home as relic shards: the Found row)
+    const found = foundRow(run.foundHome);
     if (found) card.append(found);
     const go = el('button', 'primary', 'Back to camp');
     go.addEventListener('click', () => {

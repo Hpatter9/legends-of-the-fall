@@ -4,6 +4,7 @@
 // fallback for a browser that cannot decode the files, and as the tests' stand-in.
 
 import { EPIC_MANIFEST, type EpicEntry } from './epicManifest';
+import { redoOf } from './musicRedo';
 import { EPIC_INFO, type Baked } from './musicBake';
 import { SCENE_TRACKS, type Track } from './musicScore';
 import type { Scene } from './audioRules';
@@ -24,10 +25,11 @@ export const SYNTH_OF: Record<MusicId, Track> = {
 };
 
 type FileId = keyof typeof EPIC_MANIFEST;
-/** The manifest entry for a track (`town` is the camp's file), or null for one with no file. */
-export function epicOf(id: MusicId): (typeof EPIC_MANIFEST)[FileId] | null {
+/** The manifest entry for a track (`town` is the camp's file), or null for one with no file. MUSIC-REDO: a new file that has landed
+ *  for the id (`musicRedo.ts`) plays in its place; until then the old one. */
+export function epicOf(id: MusicId): EpicEntry | null {
   const key = (id === 'town' ? 'camp' : id) as FileId;
-  return EPIC_MANIFEST[key] ?? null;
+  return redoOf(key) ?? EPIC_MANIFEST[key] ?? null;
 }
 
 /** The folder the files are served from, next to the page (the service worker caches each of them). */
@@ -68,7 +70,7 @@ export async function loadEpic(id: MusicId): Promise<Baked> {
 
 /** A sting's file, decoded. */
 export function loadSting(id: StingId): Promise<AudioBuffer> {
-  return decode(EPIC_MANIFEST[id].file);
+  return decode((redoOf(id) ?? EPIC_MANIFEST[id]).file);
 }
 
 /* ------------------------------------------------------------------ which track for which mood */
