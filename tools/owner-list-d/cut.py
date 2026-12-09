@@ -25,6 +25,31 @@ FACES = {k: ((float(a), float(b), float(c)), (float(d), float(e), float(f))) for
     r"^\s+(\w+): \{ art: \[([\d.]+), ([\d.]+), ([\d.]+)\], awakened: \[([\d.]+), ([\d.]+), ([\d.]+)\] \}", rules, re.M)}
 
 
+# Tiles whose face the HUD-FACES box frames badly here (checked on the contact sheet, `sheet.py`): a big creature's or a full scene's box is
+# so wide that the bust's crop takes in nearly the whole painting and the face ends up small or at its edge, and a few boxes sit off the
+# face. Each is the face's centre (a creature's head) as shares of the painting's width and height, and the crop's width as a share of the
+# painting's width, measured on the painting with a grid laid over it. The face stands a little above the crop's middle.
+OVERRIDE = {
+    'werewolf': (0.80, 0.24, 0.42), 'karasu': (0.79, 0.33, 0.40), 'yamabushi': (0.72, 0.175, 0.38), 'barbarian': (0.57, 0.17, 0.45),
+    'juggernaut': (0.50, 0.28, 0.50), 'bellWarden': (0.43, 0.15, 0.38), 'kraken': (0.39, 0.146, 0.45), 'lancer': (0.37, 0.22, 0.38),
+    'samuraiCommander': (0.50, 0.19, 0.40), 'rifleBot': (0.44, 0.26, 0.50), 'siegeBot': (0.43, 0.26, 0.45), 'reaper': (0.58, 0.24, 0.45),
+    'priestess': (0.47, 0.215, 0.40), 'demonSwordsman': (0.62, 0.17, 0.45),
+    # (the mythics' paintings are whole scenes, the figure small in them; Astrax a dragon, Orrun a walking tree: their heads)
+    'ilyra': (0.45, 0.17, 0.32), 'awakened-ilyra': (0.50, 0.157, 0.32), 'vael': (0.50, 0.18, 0.32), 'awakened-vael': (0.50, 0.185, 0.32),
+    'nyxara': (0.48, 0.155, 0.30), 'awakened-nyxara': (0.51, 0.23, 0.30), 'astrax': (0.66, 0.15, 0.28), 'awakened-astrax': (0.66, 0.19, 0.28),
+    'orrun': (0.70, 0.15, 0.32), 'awakened-orrun': (0.68, 0.22, 0.32),
+}
+
+
+def framed(o, w, h):
+    """An override's crop: `o` = (face x, face y, crop width) as shares; the face 40% down the crop; kept inside the picture."""
+    bw = min(o[2] * w, w, h * ASPECT)
+    bh = bw / ASPECT
+    x = min(max(0, o[0] * w - bw / 2), w - bw)
+    y = min(max(0, o[1] * h - bh * 0.4), h - bh)
+    return round(x), round(y), round(x + bw), round(y + bh)
+
+
 def bust(box, w, h):
     """`bustRect` in `heroFaceRules.ts` at `ASPECT`: a little over twice the face across, its top a little above the face (so the face
     sits in the upper part, the shoulders under it), kept inside the picture."""
@@ -45,7 +70,8 @@ for kind, (art, awake) in sorted(FACES.items()):
             left_out.append(src)
             continue
         img = Image.open(path).convert('RGBA')
-        tile = img.crop(bust(box, img.width, img.height)).resize((W, H), Image.LANCZOS)
+        rect = framed(OVERRIDE[name], img.width, img.height) if name in OVERRIDE else bust(box, img.width, img.height)
+        tile = img.crop(rect).resize((W, H), Image.LANCZOS)
         # (on the tiles' own dark green, where a painting is cut out round its figure)
         back = Image.new('RGBA', tile.size, (22, 28, 20, 255))
         back.alpha_composite(tile)

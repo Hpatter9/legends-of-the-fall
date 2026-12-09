@@ -12,7 +12,16 @@ the awakened form's (`awakened-<kind>.webp`) once the hero has awakened (`awaken
   found in each painting (`HUD_FACES` in `src/heroFaceRules.ts`), framed as `bustRect` frames a bust: a little over twice the face across,
   its top a little above the face so the face sits in the upper part and the shoulders show under it, as wide as the tile's picture room is
   (136 x 104 px; the room is 1.2 to 1.35 wide to tall at the three phones), on the tiles' own dark green where a painting is cut out round
-  its figure. 140 tiles (70 heroes, two forms each), 612 KB in all, about 4.5 KB each, in `src/art/party-faces/`.
+  its figure. 140 tiles (70 heroes, two forms each), 609 KB in all, about 4.5 KB each, in `src/art/party-faces/`.
+- **Faces checked by eye, and overrides** (the director's review of the first cut found the werewolf's tile showing the back of its head,
+  the karasu's only ribbons, the yamabushi's wings and the barbarian's face cut low): `python3 tools/owner-list-d/sheet.py` lays every
+  tile, plain beside awakened, with its name under it, in `docs/samples/owner-list-d/all-tiles.webp`. Read against it, the HUD-FACES boxes
+  frame a hero's face well for a small round portrait, but where a box is big (a creature, a whole scene) the bust's crop took in nearly the
+  whole painting and the face came out small or at its edge, and a few boxes sit off the face. `cut.py`'s `OVERRIDE` gives 24 tiles their
+  own framing (the face's centre, or a creature's head, and the crop's width, as shares of the painting, measured with a grid laid over it;
+  the face 40% down the crop): the werewolf, karasu (the crow's head), yamabushi (the tengu's face), barbarian, juggernaut, bell warden,
+  kraken, lancer, samurai commander, rifle bot, siege bot, reaper, priestess and demon swordsman; and both forms of the four mythics, whose
+  paintings are whole scenes (Ilyra, Vael and Nyxara's faces, Astrax the dragon's head, Orrun the stag-headed tree's head).
 - **Every hero has a painting**, so no tile falls back to its sprite today: `cut.py` lists any it leaves out ("none"), and
   `partyFaceRules.ts` (`partyFaceUrl`, `NO_PARTY_FACE`) gives the sprite to a kind with no painting or face box, so a new hero without art
   yet keeps its sprite by itself.
@@ -41,4 +50,4 @@ the awakened form's (`awakened-<kind>.webp`) once the hero has awakened (`awaken
 - `node tools/party-line/shots.mjs <build> docs/samples/owner-list-d --tag=before|after` (main's build for the before): "no problems" both
   times (nothing over another, nothing scrolling, no page error) at 393x852, 360x780 and 412x915. Shots in `docs/samples/owner-list-d/`:
   `before-full` / `after-full` (a party of five chosen against the Golem Forge, the marks showing) and `before-empty` / `after-empty`, at
-  the three sizes.
+  the three sizes; `all-tiles.webp`, every tile with its name.
