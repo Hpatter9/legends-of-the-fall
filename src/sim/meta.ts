@@ -21,7 +21,8 @@ import { ALL_HEROES, HEROES } from './units';
 import { readStarter, starterPacks, type Starter } from './starter';
 import { MAX_STARS, starCrowns } from './stars';
 import { BOSS_IDS } from './foes';
-import { readCart, readEquipment, readEquipped, type CartPiece, type EquipSlot, type Equipment } from './equipment';
+import { GEAR, readCart, readEquipment, readEquipped, type CartPiece, type EquipSlot, type Equipment } from './equipment';
+import { settleGearGone, type GearGone } from './gearGone';
 import { GEAR_V, migrateGear, type GearNote } from './gearMigrate';
 import { claimLegends, readLegends } from './legends';
 import { readRemedies, type RemedyId } from './remedies';
@@ -264,6 +265,9 @@ export interface Meta {
   eidolons?: EidolonMeta;
   /** Hester's Stall (`stall.ts`): the day's sales by ware, the crowns ever spent there (standing), the day it was last looked at, and the
    *  pieces sold today (to buy back). Saves from before have none: standing 1, nothing bought. */
+  /** KEPT-RELICS 4: the gear's pay-back is done (`gearGone.ts`), and what it paid, kept until the page has shown its card. */
+  gearPaid?: boolean;
+  gearGone?: GearGone;
   /** KEPT-RELICS: the king's relic collection (`keptCollection.ts`): each relic's rank and shards, the three set, the altar's pulls. Made
    *  with the three starting Commons the first time it is read (`reliquaryOf`), so an older save has none until then. */
   reliquary?: Reliquary;
@@ -682,6 +686,14 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       // (KEPT-RELICS: the relic collection, read with care; a save from before has none, and is given the three starting Commons when first read)
       m.reliquary = readReliquary(m.reliquary);
       if (!m.reliquary) delete m.reliquary;
+      // (KEPT-RELICS 4: a save with gear is paid back for it once, its gear fields kept as they were: `gearGone.ts`)
+      m.gearPaid = m.gearPaid === true || undefined;
+      if (!m.gearPaid) delete m.gearPaid;
+      if (m.gearGone && !(Number(m.gearGone.crowns) >= 0)) delete m.gearGone;
+      if (!GEAR.on) {
+        const gone = settleGearGone(m);
+        if (gone) m.gearGone = gone;
+      }
       // (saves from before the first-time reveals count every hero they own as seen)
       m.heroesSeen = readHeroesSeen(m.heroesSeen, m.unlocked);
       // (saves from before the auto tickets have none: a full day's worth)

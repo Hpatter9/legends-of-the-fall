@@ -6,7 +6,7 @@
 
 import { ARMIES, armyById, armyCleared, armyUnlocked, type Army } from './armies';
 import { BUILDING_IDS, BUILDINGS, nextCost } from './castle';
-import { bestFor } from './equipment';
+import { GEAR, bestFor } from './equipment';
 import { levelOfKind } from './levels';
 import { stonesOf, type Meta } from './meta';
 import { shopPrice } from './chestShop';
@@ -91,7 +91,8 @@ export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTi
   if (rise) out.push({ id: 'rank', text: `${nameOf(rise)} has a rank-up waiting. It is free strength; take it.`, button: 'Rank up', go: { to: 'heroes', hero: rise, tab: 'progression' } });
   const thinker = party.find((k) => TREES[k] && pointsFree(m, k) > 0 && TREES[k].nodes.some((n) => canLearn(m, k, n.id)));
   if (thinker) out.push({ id: 'talents', text: `${nameOf(thinker)} has ${pointsFree(m, thinker)} talent ${pointsFree(m, thinker) === 1 ? 'point' : 'points'} unspent. Points in the pocket stop no axes.`, button: 'Talents', go: { to: 'heroes', hero: thinker, tab: 'progression' } });
-  const dresser = party.find((k) => Object.keys(bestFor(m, k).slots).length > 0);
+  // (KEPT-RELICS 4: no gear advice with the gear gone)
+  const dresser = GEAR.on ? party.find((k) => Object.keys(bestFor(m, k).slots).length > 0) : undefined;
   if (dresser) out.push({ id: 'gear', text: `${nameOf(dresser)} could wear better gear than they fell in. It is sitting in the bag.`, button: 'Gear', go: { to: 'heroes', hero: dresser, tab: 'equipment' } });
 
   // (things bought with what the save holds: chests on the cart, a castle upgrade, a summon)

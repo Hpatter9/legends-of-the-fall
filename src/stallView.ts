@@ -16,7 +16,7 @@ import { ORES } from './sim/awakenMats';
 import { showWhenPainted } from './paintReady';
 import { BOOKS, KIND_NAMES, RARITY_WORDS, bookById, type BookDef } from './sim/bookData';
 import { bookSource, canRead, copiesOf, knowsBook, studyLength, suitedTo } from './sim/books';
-import { EQUIP_BASES, RARITY_NAMES, STASH_MAX, describeAbility, hasAbility, itemName, itemStats, sellPrice, spareEquipment, statLines, wearerOf, type Equipment } from './sim/equipment';
+import { GEAR, EQUIP_BASES, RARITY_NAMES, STASH_MAX, describeAbility, hasAbility, itemName, itemStats, sellPrice, spareEquipment, statLines, wearerOf, type Equipment } from './sim/equipment';
 import { heroName } from './sim/heroNames';
 import { saveMeta, type Meta } from './sim/meta';
 import {
@@ -75,7 +75,8 @@ const STALL_MEDAL: Partial<Record<AnyTab, PbIcon>> = { books: 'stall-books', gea
 const ASK_OVER = 500;
 
 // (KEPT-RELICS: the Relic shelf beside the gear, while the relics are on)
-const STALL_TAB_LIST = (): readonly StallTab[] => (KEPT_RELICS.on ? ['books', 'gear', 'relics', 'tomes', 'chests', 'sell', 'repair', 'enchant'] : ['books', 'gear', 'tomes', 'chests', 'sell', 'repair', 'enchant']);
+// (KEPT-RELICS 4: with the gear gone its Gear, Sell, Repair and Enchant tabs go)
+const STALL_TAB_LIST = (): readonly StallTab[] => (!GEAR.on ? ['books', 'relics', 'tomes', 'chests'] : KEPT_RELICS.on ? ['books', 'gear', 'relics', 'tomes', 'chests', 'sell', 'repair', 'enchant'] : ['books', 'gear', 'tomes', 'chests', 'sell', 'repair', 'enchant']);
 const KIND_PLURAL: Record<BookDef['kind'], string> = { manual: 'Manuals', grimoire: 'Grimoires', hymnal: 'Hymnals', bestiary: 'Bestiaries', universal: 'Universal books' };
 
 type SellFilter = 'all' | 'common' | 'rare' | 'epic' | 'books';
@@ -89,7 +90,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
   root.setAttribute('aria-label', 'Hester’s Stall');
   const day0 = todayKey();
   // (a trader who is not here today cannot be the first tab)
-  let tab: AnyTab = (first === 'caravan' && !caravanHere(m, day0)) || (first === 'gloaming' && !gloamingHere(m, day0)) ? 'books' : first;
+  let tab: AnyTab = (first === 'caravan' && !caravanHere(m, day0)) || (first === 'gloaming' && !gloamingHere(m, day0)) || (first !== 'caravan' && first !== 'gloaming' && !STALL_TAB_LIST().includes(first)) ? 'books' : first;
   let filter: SellFilter = 'all';
   let said = tab === 'caravan' || tab === 'gloaming' ? traderLine(m, tab, day0) : hesterLine(m, day0, tab === 'books' ? undefined : tab);
   let sure = '';

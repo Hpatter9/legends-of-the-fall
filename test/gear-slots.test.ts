@@ -27,6 +27,9 @@ import { GEAR_V, migrateGear, migrateRunWorn, takeGearNote } from '../src/sim/ge
 import { place, startBattle, strikeDef } from '../src/sim/battle';
 import { UNITS } from '../src/sim/units';
 import type { Run } from '../src/sim/run';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 const give = (m: Meta, ...items: NewEquipment[]) => items.map((i) => grantEquipment(m, i));
 const memory = () => {

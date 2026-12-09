@@ -14,7 +14,7 @@ import { chestBook, grantBook } from './books';
 import { dailyStarsMax } from './dailyThemes';
 import { chestOres, grantOres, ORES, sumOres, type OreDrop } from './awakenMats';
 import { ARMIES, armyById, armyIndex, recordOf, type Army, type ArmyRecord } from './armies';
-import { grantEquipment, itemName, RARITY_NAMES, rollEquipment, type NewEquipment } from './equipment';
+import { GEAR, grantEquipment, itemName, RARITY_NAMES, rollEquipment, type NewEquipment } from './equipment';
 import { type Meta, type StashChest } from './meta';
 import { mixSeed, Rng } from './rng';
 import { armyOfRun, partyFalls, tierOfRun, type Run } from './run';
@@ -233,7 +233,8 @@ export function rollChest(seed: number, a: Army, at: number, tier = 0): { crowns
     recruits.push({ kind: rng.pick(ALL_HEROES), prize: true });
   }
   if (step >= 4) recruits.push({ kind: rng.pick(ALL_HEROES), prize: true });
-  return { crowns, shards, recruits, gear: rollGear(rng, at, idx) };
+  // (KEPT-RELICS 4: no gear with the gear off; it was drawn last, so nothing else of the chest moves)
+  return { crowns, shards, recruits, gear: GEAR.on ? rollGear(rng, at, idx) : [] };
 }
 
 // ---- the daily chest ----------------------------------------------------------------------------------------------------
@@ -260,7 +261,7 @@ export function rollDailyChest(seed: number, bonus: number): ReturnType<typeof r
   const shards = Array.from({ length: 3 + bonus }, () => rng.pick(ALL_HEROES));
   const recruits = rng.chance(DAILY_HERO_CHANCE) ? [{ kind: rng.pick(ALL_HEROES), prize: false }] : [];
   // (the equipment takes the stream last, as in every chest)
-  const gear: GearDrop[] = rng.chance(DAILY_GEAR_CHANCE + DAILY_GEAR_STAR * bonus) ? [{ item: rollEquipment(rng, { quality: bonus >= 2 ? 'silver' : 'bronze', armyIndex: DAILY_GEAR_ARMY, milestone: bonus >= 1 }) }] : [];
+  const gear: GearDrop[] = GEAR.on && rng.chance(DAILY_GEAR_CHANCE + DAILY_GEAR_STAR * bonus) ? [{ item: rollEquipment(rng, { quality: bonus >= 2 ? 'silver' : 'bronze', armyIndex: DAILY_GEAR_ARMY, milestone: bonus >= 1 }) }] : [];
   return { crowns, shards, recruits, gear };
 }
 

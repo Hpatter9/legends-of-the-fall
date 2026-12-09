@@ -15,7 +15,7 @@ import { CLASSIC_AREAS } from './board';
 import { spireArea } from './lands';
 import { armyById, armyIndex, armyUnlocked, ARMIES } from './armies';
 import { BOSS_BANDS, FIELD_BANDS, FOE_BANDS } from './foes';
-import { grantEquipment, itemName, rollEquipment } from './equipment';
+import { GEAR, grantEquipment, itemName, rollEquipment } from './equipment';
 import { gearText, type Gear } from './gear';
 import { findGear, findPrice, floorRunes, foundLine, keepsFind, lastRuneLet, noteDrop, SOURCE, stow } from './runGear';
 import { FALLEN, healParty } from './health';
@@ -1119,6 +1119,8 @@ export function settleTower(m: Meta, run: Run): TowerSummary | null {
   const quality = floors >= 39 ? 'gold' : floors >= 13 ? 'silver' : 'bronze';
   for (let i = 0; i < 1 + Math.floor(t.bosses / 2); i++) {
     if (!rng.chance(gearChance(floors))) continue;
+    // (KEPT-RELICS 4: no piece with the gear off)
+    if (!GEAR.on) continue;
     const item = grantEquipment(m, rollEquipment(rng, { quality, armyIndex: armyIndex(army.id), milestone: floors >= 39 }));
     gear.push(itemName(item));
   }

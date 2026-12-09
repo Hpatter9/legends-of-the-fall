@@ -15,6 +15,9 @@ import { firedCount } from '../src/sim/equipFx';
 import { existsSync, readFileSync } from 'node:fs';
 import { BASE_SCORE, LEGEND_LIST, OLD_BASES } from '../src/sim/equipBases';
 import { readyBattle } from './helpers';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 const sword = (rarity: 1 | 2 | 3 | 4 | 5 = 1, level = 1): NewEquipment => ({ base: 'ironSword', rarity, level });
 const stats = (p: Partial<EquipStats>): EquipStats => ({ ...emptyStats(), ...p });

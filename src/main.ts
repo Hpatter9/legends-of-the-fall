@@ -310,10 +310,11 @@ import { openDecreeCard } from './decreeCard';
 import { DECREE_TUTORIAL, decreeOfRuler } from './decreeWords';
 import { keptMode, settleKept } from './sim/keptFeats';
 import { loadoutOf } from './sim/keptCollection';
-import { RelicMedals } from './relicMedals';
+import { RelicFlourish } from './relicFlourish';
 import { revealRelics } from './reliquaryView';
 import { unseen } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
+import { showGearGone } from './gearGoneCard';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
@@ -482,8 +483,8 @@ class Game {
   private info!: UnitInfoCard;
   /** RUNE-FLOAT (docs/notes/rune-float.md): the runes floating over the bench bar, and the runes circling the heroes who wear them. */
   private runeFloat!: RuneFloat;
-  /** KEPT-RELICS: the king's three relics as medallions under his disc, pulsing as each acts (`relicMedals.ts`). */
-  private medals = new RelicMedals();
+  /** KEPT-RELICS: the king's relics, unseen in a fight but for a flourish by his disc as each acts (`relicFlourish.ts`). */
+  private flourish = new RelicFlourish();
   private runeOrbit = new RuneOrbit();
   /** The heroes the held rune can go on (their tiles lit), and the one under the finger. */
   private runeLit: { kinds: readonly string[]; hot?: { kind: string; ok: boolean } } | null = null;
@@ -632,6 +633,13 @@ class Game {
       toastStones(this.meta.stoneGift);
       delete this.meta.stoneGift;
       saveMeta(this.meta);
+    }
+    // (KEPT-RELICS 4: a save that had gear was paid back for it as it loaded: its card, once)
+    if (this.meta.gearGone) {
+      const g = this.meta.gearGone;
+      delete this.meta.gearGone;
+      saveMeta(this.meta);
+      showGearGone(this.meta, g, () => this.home.openReliquary(), () => saveMeta(this.meta));
     }
     // (RELEASE-TRIM: a save that played the Assault, now withdrawn, was paid back as it loaded: it says so once, and the stored battle of a
     // storming left under way is dropped from the browser, `assaultGone.ts`)
@@ -1529,18 +1537,18 @@ class Game {
     }
   }
 
-  /** KEPT-RELICS: the medallions under the king's disc: shown with the disc while the fight (or its deploy) carries relics. */
-  private placeMedals(b: Battle): void {
+  /** KEPT-RELICS: where a relic's flourish pops up: by the king's disc, while the fight (or its deploy) carries relics and the disc shows. */
+  private placeFlourish(b: Battle): void {
     const on = !!b.keptRelics && (b.phase === 'deploy' || b.phase === 'fight') && this.kingField.root.visible && this.kingField.root.alpha > 0.5 && !this.homeUp;
-    this.medals.set(on ? b.keptRelics : undefined);
-    if (!on) return this.medals.place(null);
+    this.flourish.set(on ? b.keptRelics : undefined);
+    if (!on) return this.flourish.place(null);
     const feet = this.kingField.feet();
     const parent = this.kingField.root.parent ?? this.kingField.root;
     const g = parent.toGlobal(feet);
     // (the canvas's kept box, so no layout is read each frame: MARCH-STUTTER)
     const c = this.canvasBox();
     const k = c.width / this.app.screen.width;
-    this.medals.place({ x: c.left + g.x * k, y: c.top + g.y * k });
+    this.flourish.place({ x: c.left + g.x * k, y: c.top + g.y * k });
   }
 
   /** LIVING-FIELDS: lay the land's traps and hazards or not, whatever the set's switch says (`sim/fieldTraps.ts`; for previews and the
@@ -2330,8 +2338,8 @@ class Game {
       r.alpha = reducedMotion() ? want : r.alpha + (want - r.alpha) * Math.min(1, Math.min(dt, 250) / 220);
       if (Math.abs(r.alpha - want) < 0.01) r.alpha = want;
     }
-    // (KEPT-RELICS: the relics' medallions under the king's disc, through the deploy and the fight)
-    this.guard('the relics\' medallions', () => this.placeMedals(b));
+    // (KEPT-RELICS: where a relic's flourish pops up by the king's disc, through the deploy and the fight)
+    this.guard('the relics\' flourish', () => this.placeFlourish(b));
     // (RUNE-FLOAT: the runes a hero wears circle it, through the deploy and the fight)
     this.guard('the runes\' orbits', () => this.orbitRunes());
     // (RUNE-FLOAT 2: the runes' row over the board drawn in this frame, never in one of its own)
@@ -2454,7 +2462,7 @@ class Game {
         this.ultsFired.push(...ultsIn(events, b.units));
         this.guard('the effects', () => this.fx.show(b, events));
         this.kingField.events(events, b);
-        for (const e of events) if (e.kind === 'kept') this.medals.pulse(e.id);
+        for (const e of events) if (e.kind === 'kept') this.flourish.pulse(e.id);
         // (RUNE-FLOAT: where the last foe fell, for a dropped rune to pop out of)
         this.noteFoesDown(b);
         this.noteHeat(b, events);

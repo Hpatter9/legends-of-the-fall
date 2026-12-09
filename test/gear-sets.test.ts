@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { loadMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { ABILITIES, EQUIP_BASES, bestFor, combineAll, combineGroup, combineGroups, combineItems, equipAll, equipBest, equipItem, equipStats, grantEquipment, itemStats, spareEquipment, wornIn, type NewEquipment } from '../src/sim/equipment';
 import { GEAR_SETS, SET_OF_BASE, activeTiers, setBonus, setCounts, setPowers } from '../src/sim/gearSets';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 const give = (m: Meta, ...items: NewEquipment[]) => items.map((i) => grantEquipment(m, i));
 const store = () => {

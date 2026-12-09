@@ -14,6 +14,8 @@ import { play } from './render/sound';
 import { dungeonName } from './calMap';
 import { sumOres } from './sim/awakenMats';
 import { cacheChip, classWord, oreChip } from './oreView';
+import { relicIcon as keptIcon } from './relicLook';
+import { KEPT } from './sim/keptRelics';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -120,13 +122,22 @@ export function victoryCard(card: HTMLElement, s: TowerSummary, onDone: () => vo
   const rewards: (HTMLElement | null)[] = [];
   // the rift ores the run's bosses and mini-bosses dropped, and the clear's Rift Cache (`awakenMats.ts`)
   rewards.push(group('Rift ores', [...(s.ores ?? []).map((d) => oreChip(d)), ...(c.cache ? [cacheChip(c.cache)] : [])]));
-  // the gear
-  const gearItem: Equipment = { id: 0, base: c.gear.base, rarity: c.gear.rarity as Equipment['rarity'], level: c.gear.level };
-  const gear = el('div', `ccGear r${c.gear.rarity}`);
-  const gw = el('span');
-  gw.append(el('b', '', c.gear.name), el('small', '', `${RARITY_NAMES[c.gear.rarity]} · Lv ${c.gear.level}`));
-  gear.append(itemIcon(gearItem, EQUIP_BASES[c.gear.base]?.slot ?? 'weapon'), gw);
-  rewards.push(group('A piece of gear', [gear]));
+  // the gear (an old clear's), or KEPT-RELICS 4's Legendary relic shards in its place
+  if (c.gear) {
+    const gearItem: Equipment = { id: 0, base: c.gear.base, rarity: c.gear.rarity as Equipment['rarity'], level: c.gear.level };
+    const gear = el('div', `ccGear r${c.gear.rarity}`);
+    const gw = el('span');
+    gw.append(el('b', '', c.gear.name), el('small', '', `${RARITY_NAMES[c.gear.rarity]} · Lv ${c.gear.level}`));
+    gear.append(itemIcon(gearItem, EQUIP_BASES[c.gear.base]?.slot ?? 'weapon'), gw);
+    rewards.push(group('A piece of gear', [gear]));
+  }
+  if (c.relic) {
+    const relic = el('div', 'ccGear r4');
+    const rw = el('span');
+    rw.append(el('b', '', KEPT[c.relic.id].name), el('small', '', `${c.relic.n} Legendary relic shards`));
+    relic.append(keptIcon(c.relic.id, Math.max(1, c.relic.rank), { px: 40, room: true }), rw);
+    rewards.push(group('Relic shards', [relic]));
+  }
   // the stones
   const stones = el('div', 'ccShard');
   stones.append(icon(ICONS.stones, 'lootIco'), el('b', '', 'Summoning stones'), el('em', '', `+${c.stones}`));

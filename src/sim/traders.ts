@@ -9,7 +9,7 @@ import { BOOKS, bookById } from './bookData';
 import { grantBook, readersOf } from './books';
 import { oreOf, ORES, ORE_TRAITS, grantOres } from './awakenMats';
 import { shopArmyIndex } from './chestShop';
-import { EQUIP_BASES, EQUIP_BASE_IDS, EQUIP_SLOTS, grantEquipment, type Equipment, type NewEquipment } from './equipment';
+import { GEAR, EQUIP_BASES, EQUIP_BASE_IDS, EQUIP_SLOTS, grantEquipment, type Equipment, type NewEquipment } from './equipment';
 import type { Meta } from './meta';
 import { mixSeed, Rng } from './rng';
 import { gearPrice, stallLevel, standingOf } from './stall';
@@ -112,7 +112,8 @@ export function caravanStock(m: Meta, day: number): TradeWare[] {
   const trait = pool[rng.int(0, pool.length - 1)];
   const ore: TradeWare = { key: `ore:${trait}`, type: 'ore', trait, n: ORE_BUNDLE.n, price: Math.round((ORE_BUNDLE.price * (1 + 0.25 * shopArmyIndex(m))) / 10) * 10, copies: 1, standing: 1 };
   const relic = traderRelic(m.seed, 'caravan', weekOf(day));
-  return [book, ...gear, ore, ...(relic ? [{ key: 'relic', type: 'relic' as const, relic: relic.id, n: relic.n, price: relic.price, copies: 1 as const, standing: 1 as const }] : [])];
+  // (KEPT-RELICS 4: his Epic pieces still drawn, so the rest of his week is as it was, but not on his cart with the gear gone)
+  return [book, ...(GEAR.on ? gear : []), ore, ...(relic ? [{ key: 'relic', type: 'relic' as const, relic: relic.id, n: relic.n, price: relic.price, copies: 1 as const, standing: 1 as const }] : [])];
 }
 
 /** The Dealer's wares, drawn from the guardians felled so far (so each fall brings a new draw): one universal Rare book and one
@@ -122,7 +123,8 @@ export function gloamingStock(m: Meta): TradeWare[] {
   const book = bookWare(m, rareBook(m, rng, true), 1);
   const [slot] = slotsPick(rng, 1);
   const relic = traderRelic(m.seed, 'gloaming', m.stall?.guardians ?? 0);
-  return [book, gearWare(m, slot, 4, rng, GLOAMING_GEAR_MARKUP, 1), ...(relic ? [{ key: 'relic', type: 'relic' as const, relic: relic.id, n: relic.n, price: relic.price, copies: 1 as const, standing: 1 as const }] : [])];
+  const piece = gearWare(m, slot, 4, rng, GLOAMING_GEAR_MARKUP, 1);
+  return [book, ...(GEAR.on ? [piece] : []), ...(relic ? [{ key: 'relic', type: 'relic' as const, relic: relic.id, n: relic.n, price: relic.price, copies: 1 as const, standing: 1 as const }] : [])];
 }
 
 export const stockOfTrader = (m: Meta, trader: Trader, day: number): TradeWare[] => (trader === 'caravan' ? caravanStock(m, day) : gloamingStock(m));

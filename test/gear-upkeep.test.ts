@@ -9,6 +9,9 @@ import { SEASON_CAP, durabilityOf, repairCost, season, seasonNeed, settleWear } 
 import { GLYPHS, clearGlyphs, enchantItem, enchantOffers, glyphPrice, patchBlock, patchCost, patchItem, reforgeCost, reforgeItem, scarCap } from '../src/sim/enchant';
 import { GEAR_PRICE } from '../src/sim/stall';
 import { SHOP } from '../src/sim/chestShop';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 const memory = () => {
   const box: Record<string, string> = {};

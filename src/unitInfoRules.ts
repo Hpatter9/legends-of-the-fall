@@ -17,7 +17,9 @@ import { FOE_LORE } from './sim/codexLore';
 import { HERO_NAMES, heroName } from './sim/heroNames';
 import { TRAITS, traitsOf } from './sim/traits';
 import { CLASS_NAMES, CLASS_OF } from './sim/starter';
-import { EQUIP_SLOTS, itemName, RARITY_NAMES, SLOT_NAMES, wornIn } from './sim/equipment';
+import { GEAR, EQUIP_SLOTS, itemName, RARITY_NAMES, SLOT_NAMES, wornIn } from './sim/equipment';
+import { KEPT, RARITY_NAME } from './sim/keptRelics';
+import { rankWord } from './relicLookRules';
 import { gearText, SLOTS, type Gear, type Slot as GearSlot } from './sim/gear';
 import type { Meta } from './sim/meta';
 import { heroRank } from './sim/awaken';
@@ -207,7 +209,8 @@ export function phaseLines(pk: PhaseKit, at = PHASE_AT): string[] {
 /** What the hero wears: the castle's equipment (permanent) and the run's own gear. */
 export function gearLines(u: Unit, opts: InfoOpts): string[] {
   const out: string[] = [];
-  if (opts.meta)
+  // (KEPT-RELICS 4: no castle gear with the gear gone; the king's relics are listed by `relicLines`, not shown on the field)
+  if (opts.meta && GEAR.on)
     for (const slot of EQUIP_SLOTS) {
       const it = wornIn(opts.meta, u.def, slot);
       if (it) out.push(`${SLOT_NAMES[slot]}: ${itemName(it)} (${RARITY_NAMES[it.rarity]}, level ${it.level})`);
@@ -219,6 +222,11 @@ export function gearLines(u: Unit, opts: InfoOpts): string[] {
   for (const r of opts.runes ?? []) out.push(`${runeName(r)} (this run): ${runeText(r)}`);
   for (const a of u.eq?.abilities ?? []) out.push(`Ability: ${a.name}`);
   return out;
+}
+
+/** KEPT-RELICS 4: the king's relics the fight carries, one line each (not shown on the field: only a flourish by his disc as one acts). */
+export function relicLines(b: Battle): string[] {
+  return (b.keptRelics ?? []).map((r) => `King's relic: ${KEPT[r.id].name} (${RARITY_NAME[KEPT[r.id].rarity]}${KEPT[r.id].rarity === 'unique' ? '' : `, ${rankWord(r.id, r.rank)}`})`);
 }
 
 /** A hero's moves through the fight HUD's sheets: skills 1, 2 and 3 (skill 3 locked below level 20) and the ultimate, then its passive. */
@@ -274,7 +282,7 @@ export function infoOf(b: Battle, u: Unit, opts: InfoOpts = {}): UnitInfo {
       stats,
       scores: heroCardScores(u.def, u.level ?? 1, u.grade ?? 1, u.awaken ?? 0, opts.meta ? heroRank(opts.meta, u.def) : undefined, u.eq?.scores),
       traits: traitsOf(u.def).map((t) => ({ name: TRAITS[t].name, text: TRAITS[t].tiers.map((x) => `${x.need}: ${x.text}`).join(' · ') })),
-      gear: gearLines(u, opts),
+      gear: [...gearLines(u, opts), ...relicLines(b)],
       moves: heroMoves(b, u, !!opts.autoUlt, opts.meta),
     };
   }

@@ -4,6 +4,7 @@
 // Pure rules: no DOM, no randomness.
 
 import { BUILDING_IDS, ROOM_BUILDING_IDS, chapelLevel, siteLevel, type Castle, type SiteId, type Works } from './castle';
+import { GEAR } from './equipment';
 
 export type Side = 'N' | 'NE' | 'SE' | 'SW' | 'NW';
 export const SIDES: readonly Side[] = ['N', 'NE', 'SE', 'SW', 'NW'];
@@ -147,7 +148,8 @@ export const openPlots = (k: KeepMap): PlotId[] => PLOT_IDS.filter((p) => plotOp
 /** The sites a plot's card offers: every site with no plot yet, the Chapel first while it is unbuilt (it opens the spellbook). */
 export function sitesToPlace(m: KeepMeta): SiteId[] {
   const k = m.keep ?? { plots: {} };
-  const free = MAP_SITES.filter((id) => !plotOf(k, id) && !siteStands(m, id));
+  // (KEPT-RELICS 4: with the gear gone the Smithy, which only cared for gear, is never raised)
+  const free = MAP_SITES.filter((id) => !plotOf(k, id) && !siteStands(m, id) && (GEAR.on || id !== 'smithy'));
   return free.sort((a, b) => (a === 'chapel' ? -1 : b === 'chapel' ? 1 : 0));
 }
 

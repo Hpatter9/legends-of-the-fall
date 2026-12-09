@@ -6,6 +6,9 @@ import { PATCH_SHARE, equipStats, maxDurability, type Equipment } from '../src/s
 import { markedHero } from '../src/sim/march';
 import { newCastle } from '../src/sim/castle';
 import { EQUIP_BASES } from '../src/sim/equipBases';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 function dressed() {
   const m = startedMeta(1);

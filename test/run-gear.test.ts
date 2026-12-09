@@ -35,6 +35,9 @@ import {
   UPGRADE_LEVELS,
   wearFound,
 } from '../src/sim/runGear';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 /** A run as one saved before runes finds it (SEVEN-SLOT GEAR batch 4): real pieces, not runes. The RUN-GEAR rules below are those such a
  *  run finishes on; a run started now finds runes (`test/runes.test.ts`). */

@@ -258,8 +258,15 @@ export function wornIn(m: Meta, kind: string, slot: EquipSlot): Equipment | unde
 /** The share of its numbers a broken piece keeps with the Smithy's Patchwork. */
 export const PATCH_SHARE = 0.5;
 
+/** KEPT-RELICS 4 (docs/notes/kept-relics-4.md, the owner: "Let's get rid of the hero equipment from the game"): the gear's switch. Off, no
+ *  piece adds anything to a hero, none is found or sold, and the screens that dealt in it are gone; the king's relics take its place
+ *  (`keptRelics.ts`). A save's gear is kept as it was, untouched, and was paid back once (`gearGone.ts`). The tools and the tests that
+ *  measure gear turn it on. */
+export const GEAR = { on: false };
+
 /** What a hero kind's equipment adds in a fight; undefined when it wears nothing (so the fight is exactly as before). */
 export function equipStats(m: Meta, kind: string): EquipStats | undefined {
+  if (!GEAR.on) return undefined;
   // (a broken piece gives nothing at all until mended: `wear.ts`)
   const worn = EQUIP_SLOTS.map((slot) => wornIn(m, kind, slot)).filter((x): x is Equipment => !!x && !brokenPiece(x));
   // (DEPTH-BUILD: the Smithy's Patchwork: a broken piece keeps half its numbers, no ability and no set count, until mended)

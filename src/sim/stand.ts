@@ -41,7 +41,9 @@ import { heroStats } from './talents';
 import { awakenedOf } from './awaken';
 import { chestsFor, gearChance, settleTower } from './tower';
 import type { Run } from './run';
-import { grantEquipment, rollEquipment, itemName } from './equipment';
+import { GEAR, grantEquipment, rollEquipment, itemName } from './equipment';
+import { addShards, chestRelics } from './keptCollection';
+import { KEPT } from './keptRelics';
 import { UNITS } from './units';
 import { ailmentsOf } from './ailments';
 import { depthProficiency, STAND_PROF_PER } from './stats';
@@ -1174,6 +1176,12 @@ export function settleStand(m: Meta, run: StandRun, armies: readonly string[] = 
   const quality = cleared >= 39 ? 'gold' : cleared >= 13 ? 'silver' : 'bronze';
   for (let i = 0; i < 1 + Math.floor(bosses / 2); i++) {
     if (!rng.chance(gearChance(cleared))) continue;
+    // (KEPT-RELICS 4: with the gear off, the piece's chance is relic shards: a bundle as a chest of its quality holds)
+    if (!GEAR.on) {
+      const b = chestRelics(rng.int(0, 2 ** 30), quality === 'gold' ? 'gold' : quality === 'silver' ? 'silver' : 'bronze');
+      if (b) gear.push(`${b.n} ${KEPT[b.id].name} shards${addShards(m, b.id, b.n).to > (m.reliquary?.seen?.[b.id] ?? 0) ? ' (new rank)' : ''}`);
+      continue;
+    }
     gear.push(itemName(grantEquipment(m, rollEquipment(rng, { quality, armyIndex: armyIndex(army.id), milestone: cleared >= 39 }))));
   }
   const newBest = run.best > (m.stand ?? 0);

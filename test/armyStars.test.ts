@@ -10,6 +10,9 @@ import { armyRun, noteFight, startStage, tierOfRun, type Run } from '../src/sim/
 import { fight, stepBattle, startBattle } from '../src/sim/battle';
 import { speedOf } from '../src/sim/spells';
 import { readyBattle } from './helpers';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 const store = () => {
   const data: Record<string, string> = {};

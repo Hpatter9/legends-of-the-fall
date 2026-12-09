@@ -1,5 +1,5 @@
 /* KEPT-RELICS (docs/notes/kept-relics-2.md): the king's relics on the page. Their icon (`relicLook.ts`), the War Council's sockets and
-   picker (`relicCouncil.ts`), the fight's medallions by the king's disc (`relicMedals.ts`), the Reliquary page and a relic's reveal
+   picker (`relicCouncil.ts`), the fight's flourish by the king's disc (`relicFlourish.ts`), the Reliquary page and a relic's reveal
    (`reliquaryView.ts`), and the Relic Altar (`relicAltar.ts`). Every loop stops for reduced motion and the battery saver (`html.lowPower`). */
 
 /* ---- the icon: the gear's grade frame, the art or its letter, a sheen by rarity, the rank's pips ---- */
@@ -76,15 +76,12 @@
 .krReveal .rsPlate.krRise { position: relative; left: auto; top: auto; transform: none; animation: krWord 1.6s ease-out both; }
 .krReveal .rsPlate.krRise::before { display: none; }
 
-/* ---- the fight: the three medallions by the king's disc, each pulsing as its relic acts ---- */
-#relicMedals { position: fixed; left: 0; top: 0; z-index: 2; display: flex; gap: 3px; pointer-events: none; transform: translate(-50%, 0); will-change: transform; }
-#relicMedals[hidden] { display: none; }
-#relicMedals .krMedal { position: relative; width: 24px; height: 24px; border-radius: 50%; }
-#relicMedals .krMedal .krIcon { width: 24px; height: 24px; }
-#relicMedals .krMedal .krPips { display: none; }
-#relicMedals .krMedal.krPulse .krIcon { animation: krPop 0.7s ease-out both; }
-@keyframes krPop { 0% { transform: scale(1); } 30% { transform: scale(1.35); filter: brightness(1.8); } 100% { transform: scale(1); } }
-#relicMedals .krMedal.tapped::before { content: attr(data-name); position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 3px 6px; border: 1px solid #75664a; border-radius: 3px; background: #15120ce8; color: #eadcb5; font: 400 11px/1.2 var(--body); }
+/* ---- the fight: a relic acting pops up by the king's disc, then fades (the relics are not shown otherwise) ---- */
+#relicFlourish { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; }
+#relicFlourish .krFlourish { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; animation: krFlourish 1.4s ease-out both; }
+#relicFlourish .krFlourish .krIcon { width: 30px; height: 30px; filter: drop-shadow(0 0 6px var(--krCol, #ffd76a)); }
+#relicFlourish .krFlourish .krPips { display: none; }
+@keyframes krFlourish { 0% { opacity: 0; transform: translateY(14px) scale(0.4); } 18% { opacity: 1; transform: translateY(0) scale(1.25); filter: brightness(1.8); } 34% { transform: scale(1); filter: none; } 70% { opacity: 1; transform: translateY(-6px); } 100% { opacity: 0; transform: translateY(-14px); } }
 
 /* ---- the Relic Altar: a pull's cards land and turn, one after another ---- */
 .krAltarHead { display: flex; gap: 10px; align-items: center; }
@@ -98,7 +95,7 @@
 @keyframes krLand { 0% { opacity: 0; transform: translateY(-30px) rotateY(180deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .krIcon .krCombo, .krSocket.krDrop .krIcon, .krReveal .krWord, #relicMedals .krMedal.krPulse .krIcon, .krAltarHead .krAltarArt, .krPull, .krReveal .rsPlate.krRise { animation: none !important; }
+  .krIcon .krCombo, .krSocket.krDrop .krIcon, .krReveal .krWord, #relicFlourish .krFlourish, .krAltarHead .krAltarArt, .krPull, .krReveal .rsPlate.krRise { animation: none !important; }
   .krPull { opacity: 1; transform: none; }
 }
 html.lowPower .krIcon .krCombo, html.lowPower .krAltarHead .krAltarArt { animation: none; }
@@ -110,3 +107,14 @@ html.lowPower .krIcon .krCombo, html.lowPower .krAltarHead .krAltarArt { animati
 #krReliquary .krRarity { margin: 0 0 2px; font-size: 11px; }
 #krReliquary .krTally { margin: 0 0 2px; font-size: 11.5px; }
 #krReliquary .krPager { margin-top: 4px; }
+/* ---- KEPT-RELICS 4: the gear's pay-back card ---- */
+.ggLines { display: grid; gap: 4px; font: 400 13px/1.3 var(--body); color: #e6d9b8; }
+.ggLines .ggTotal { font: 400 16px/1.2 var(--display); color: #f1c14d; }
+.ggShards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 8px; }
+.ggShards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ggShard { display: flex; align-items: center; gap: 22px; min-width: 0; padding-left: 10px; }
+.ggShard .ggPic { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+.ggShard .ggPic .countMark.pill { position: absolute; right: -10px; bottom: -4px; z-index: 2; font-size: 13px; padding: 2px 5px 1px; min-width: 0; }
+.ggShard .ggName { display: grid; gap: 2px; min-width: 0; }
+.ggShard .ggName b { font: 400 15px/1.15 var(--display); color: #f1e2b8; }
+.ggShard .ggName small { font: 400 13px/1.2 var(--body); color: #e6c066; }

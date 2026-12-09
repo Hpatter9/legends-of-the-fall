@@ -9,6 +9,8 @@ import type { Meta } from './sim/meta';
 import type { FoundHome } from './sim/runGear';
 import { bulkCommons, sellPiece } from './sim/stall';
 import { heroName } from './sim/heroNames';
+import { relicIcon } from './relicLook';
+import { KEPT } from './sim/keptRelics';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -28,6 +30,17 @@ export function foundCommons(meta: Meta, home: FoundHome): Equipment[] {
 
 /** The Found row, or null when the run found nothing. `day` is today (the Sold today shelf's); `changed` runs after a sale. */
 export function foundRow(meta: Meta, home: FoundHome | undefined, day: number, changed: () => void = () => {}): HTMLElement | null {
+  // (KEPT-RELICS 4: with the gear gone, the bosses' trophies come home as their army's relic's shards)
+  if (home?.relics && !home.pieces.length) {
+    const box = el('section', 'rcFound');
+    box.setAttribute('aria-label', 'Found');
+    box.append(el('h3', '', 'Found'));
+    const row = el('div', 'rcFoundRow');
+    const r = home.relics;
+    row.append(relicIcon(r.id, Math.max(1, r.rank), { px: 40, room: true }));
+    box.append(row, el('p', 'rcFoundLine', `The bosses' trophies: ${r.n} ${KEPT[r.id].name} shards`));
+    return box;
+  }
   if (!home || (!home.pieces.length && !home.cart && !home.sold)) return null;
   const box = el('section', 'rcFound');
   box.setAttribute('aria-label', 'Found');
