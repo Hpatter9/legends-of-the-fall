@@ -2,7 +2,7 @@
 // its first two meetings (not Vengeance, a duel or the Muster), a Recruit weighs 1, a stranger is placed first and at twice the chance, the
 // death-spiral guard, and a new warchief's tenure before his Muster (three captains slain).
 
-import { test } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEPLOY_ROWS, standable, tileAt } from '../src/sim/board';
 import { place, startBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
@@ -11,7 +11,7 @@ import { decorate, payTimes, planRun } from '../src/sim/revenge';
 import { duelOffer, DUELLIST_MARK, refuseDuel, settleDuelRun } from '../src/sim/duel';
 
 import { startedMeta, type Meta } from '../src/sim/meta';
-import { GUARD, LIEUTENANT, newWar, planNemeses, readWar, remembers, snapOf, study, STRANGER_CHANCE, type NemSnap, type Nemesis, type War } from '../src/sim/nemesis';
+import { GUARD, LIEUTENANT, newWar, planNemeses, readWar, remembers, snapOf, study, STRANGER_CHANCE, type NemSnap, type Nemesis, type War, NEMESIS } from '../src/sim/nemesis';
 import { blankLog, startNemesisTally, tallyNemesis, type NemesisTally } from '../src/sim/nemesisLog';
 import { EPITHETS, keepMoment, MOMENT_KINDS, momentLine, momentsOf, MOMENTS_MAX, type NemMoment } from '../src/sim/nemesisMoments';
 import { MOMENT_TAUNTS, VOICES } from '../src/sim/nemesisLines';
@@ -28,6 +28,10 @@ import { armyById } from '../src/sim/armies';
 import { heroName } from '../src/sim/heroNames';
 import { CHEAT_DEATH, EVENT_WEIGHT, eventOpen, eventWeight, FATE_MEETINGS, happen, noteWar, swear, takeTurn } from '../src/sim/council';
 import { CHIEF_TENURE, MUSTER_NEED, musterLine, musterOpen, startMuster, tenureLeft, warchiefOf } from '../src/sim/muster';
+
+// (the Nemesis War is off in the game (OWNER-LIST B, `NEMESIS`); this file keeps the War's own rules, run with it on, for its return)
+before(() => void (NEMESIS.on = true));
+after(() => void (NEMESIS.on = false));
 
 CHEAT_DEATH.on = true;
 

@@ -14,7 +14,9 @@
 //   out      the card and the bars slide away, the HUD comes back
 //
 // Every later meeting is the short version (about 1.5 s: the card and the shake, the camera on the boss, no walk); Settings, "Boss
-// entrances", can make every one short, or turn them off. A tap skips to the end. Reduced motion: no pan (the camera cuts), no walk (the
+// entrances", can make every one short, or turn them off. OWNER-LIST A (docs/notes/owner-list-a.md; the owner: "Final boss of a run always
+// walks in with the boss intro."): the boss of a run's last wave (an army's, a Daily's, a Trial's, a quest's or a muster's) walks in with
+// the full entrance every time, met before or not, unless Settings says Short (the short one) or Off (none). A tap skips to the end. Reduced motion: no pan (the camera cuts), no walk (the
 // boss fades in on its tile), no shake, and the card fades in.
 //
 // Pure: no DOM, no Pixi, no clock of its own. The battle is never touched: the boss walks as a staged pose of its sprite.
@@ -28,13 +30,23 @@ export const ENTRANCE_SETTINGS: readonly EntranceSetting[] = ['full', 'short', '
 /** What plays: the full entrance, the short one, or nothing. */
 export type EntranceMode = 'full' | 'short' | 'none';
 
-/** What plays for a boss: the setting, whether this save has met it before, and whether a film has just introduced it (a story film for an
- *  army's first boss: the short version follows it, never the walk again). */
-export function entranceMode(setting: EntranceSetting | undefined, seen: boolean, filmJustPlayed = false): EntranceMode {
+/** What plays for a boss: the setting, whether this save has met it before, whether a film has just introduced it (a story film for an
+ *  army's first boss: the short version follows it, never the walk again), and whether it is the boss of the run's last wave (OWNER-LIST
+ *  A: it walks in with the full entrance every time, seen or not). */
+export function entranceMode(setting: EntranceSetting | undefined, seen: boolean, filmJustPlayed = false, finalBoss = false): EntranceMode {
   const s = setting ?? 'full';
   if (s === 'off') return 'none';
-  if (s === 'short' || seen || filmJustPlayed) return 'short';
-  return 'full';
+  if (s === 'short' || filmJustPlayed) return 'short';
+  if (finalBoss) return 'full';
+  return seen ? 'short' : 'full';
+}
+
+/** A run's last wave as the waves say it (`waveArmyOf(run).waves`): the fighter id of its boss (a boss wave's first foe) when `stage` is the
+ *  run's last wave and that wave holds its final boss; else null (an endless run, a mid-boss, a wave before the last). */
+export function finalBossOf(waves: readonly { foes: readonly string[]; boss?: 'mid' | 'final' }[] | undefined, stage: number): string | null {
+  if (!waves?.length || stage !== waves.length) return null;
+  const w = waves[stage - 1];
+  return w.boss === 'final' && w.foes.length ? w.foes[0] : null;
 }
 
 /** The key a boss is kept under: its fighter id; a quest battle's own boss by its battle; an elite by its id; a nemesis by its own id. */

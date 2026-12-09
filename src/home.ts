@@ -91,6 +91,7 @@ import { councilLine, councilPlate, openKneelCard, openNemesisBoard, openPlotCar
 import { freshPlot } from './sim/politics';
 import { councilTurn } from './sim/council';
 import { musterOpen, warchiefOf } from './sim/muster';
+import { NEMESIS } from './sim/nemesis';
 import { iconEl, iconText } from './sweepIcons';
 import { openReliquary } from './reliquaryView';
 import { openAltar } from './relicAltar';
@@ -376,6 +377,8 @@ export class Home {
    *  kneeling, whose fate waits on the player. */
   private offerPlot(): void {
     const m = this.meta;
+    // (OWNER-LIST B: the War off, `NEMESIS`: no kneeling or plot is shown; a save's own wait for the War's return)
+    if (!NEMESIS.on) return;
     if (!$('home') || $('home').hidden || document.querySelector('.omCard:not([hidden]), #nemesisBoard')) return;
     // (idea 6: one kneeling comes first)
     if (m.war?.kneel) return openKneelCard(m, () => saveMeta(m));
@@ -387,6 +390,7 @@ export class Home {
 
   /** The Dark Council's board (the Nemesis War): its Hunt opens an army, its Muster calls the page's. */
   openCouncil(tab?: 'council' | 'news' | 'fallen' | 'spoils'): void {
+    if (!NEMESIS.on) return;
     const m = this.meta;
     openNemesisBoard(m, { hunt: (army) => this.openArmies(army), ...(this.hooks.onMuster ? { muster: () => this.go(this.hooks.onMuster!) } : {}), musterSaved: !!this.hooks.musterSaved?.(), day: todayKey(), save: () => (saveMeta(m), this.refresh()) }, tab);
     // (PAUSE-TIPS: the Council's own explanations, the first time it is opened with them due)
@@ -1063,7 +1067,8 @@ export class Home {
     }
     // (the Nemesis War’s Dark Council, over the Daily and the Weekly Trial once the War is open: the warchief's face once there is one (the mightiest member's
     // until then), the seats filled on its plate, and the Muster's mark when it is open)
-    const war = m.war;
+    // (OWNER-LIST B: not while the War is off, `NEMESIS`: no Council on the camp, a save's War or none)
+    const war = NEMESIS.on ? m.war : undefined;
     this.camp.councilSlot.hidden = !war;
     const top = war ? warchiefOf(war) ?? war.members.slice().sort((a, b) => b.might - a.might || a.id - b.id)[0] : undefined;
     const muster = musterOpen(war);

@@ -1445,7 +1445,7 @@ export class TowerView {
       if (!n) continue;
       const one = el('div', 'rtReward');
       const pic = chestPicture(chestKind(name === 'bronze' ? 3 : name === 'silver' ? 5 : 10), 2);
-      one.append(pic.root, el('b', '', `×${n}`));
+      one.append(pic.root, el('b', 'countMark', `×${n}`));
       rewards.append(one);
     }
     card.append(rewards);

@@ -20,7 +20,7 @@
 import { addUnit, type Battle, type Boost } from './battle';
 import { canStep, standable, tileAt, type At, type Board } from './board';
 import { challenges } from './nemesisTemper';
-import { FATE_MEETINGS, MIGHT_MAX, type NemSnap, type RunNemesis } from './nemesis';
+import { FATE_MEETINGS, MIGHT_MAX, NEMESIS, type NemSnap, type RunNemesis } from './nemesis';
 import { walkFrom } from './path';
 import { mixSeed } from './rng';
 import type { Run } from './run';
@@ -121,6 +121,8 @@ export function challengeOf(s: NemSnap, squad: readonly { id: number; kind: stri
  * with the squad, or is Vain. Only in an army run, and only once a run (a challenge refused is that run's one). Reads only the run.
  */
 export function duelOffer(run: Run): DuelOffer | undefined {
+  // (OWNER-LIST B: the War off, `NEMESIS`)
+  if (!NEMESIS.on) return undefined;
   if (run.mode?.kind !== 'army' || run.duel || run.over || !run.nemesis) return undefined;
   const squad = contenders(run);
   if (!squad.length) return undefined;

@@ -1,0 +1,27 @@
+/* OWNER-LIST A (docs/notes/owner-list-a.md). The owner: "The x3 or any x number on the chests are too dark and can't be read." Every count
+   that sits on a chest or a reward's picture is one mark: bright cream-gold, a dark outline all round and a shadow under it, large enough
+   to read at 360 wide, on whatever lies behind it (a painted camp, a parchment page, a chest's own gold). Where it lies over a picture it
+   is a pill: a dark, near-opaque plate with a gold rim. The selectors are as specific as the old rules they replace, so they win. */
+.countMark {
+  font: 700 14px/1 var(--display); font-style: normal; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; white-space: nowrap;
+  color: #ffe9b0;
+  text-shadow: 1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000, 0 2px 3px #000;
+}
+.countMark.pill {
+  padding: 3px 6px 2px; border-radius: 10px; box-sizing: border-box; min-width: 26px; text-align: center;
+  background: linear-gradient(#3b2a10f2, #160f06f2); border: 1px solid #e6c066; box-shadow: 0 1px 3px #000d, inset 0 1px 0 #fff3;
+}
+
+/* the camp's chest stash: how many chests wait, on the best one's shoulder (was dark ink on dark, 11 px) */
+.csCount.countMark, .hm-battle .cpStash .csCount.countMark { position: absolute; right: -8px; top: -8px; z-index: 3; align-self: auto; font-size: 14px; padding: 3px 6px 2px; color: #ffe9b0; background: linear-gradient(#3b2a10f2, #160f06f2); }
+/* the star milestone under a chest (the stash's, and the war table's Tiers & rewards: 10 px dim before) */
+.csChest small.countMark, .asChest small.countMark, .wtPage .asChest small.countMark { font-size: 13px; font-weight: 700; color: #ffe9b0; }
+.asChest.earned small.countMark { color: #c8f0a4; }
+/* a Calamity's or a Last Stand's chests on its end card */
+.rtReward b.countMark { font-size: 16px; color: #ffe9b0; }
+/* the Relic Altar's bundles */
+.krPull span.countMark { font-size: 14px; }
+/* the tomes held */
+.tomeChip .countMark { font-size: 13px; }
+/* Hester's relic shelf: the bundle's count on its picture's shoulder */
+.hsWare .hsCount.countMark { position: absolute; top: 2px; right: 8px; z-index: 2; font-size: 14px; }
