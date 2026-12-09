@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { addUnit, startBattle, type BattleEvent } from '../src/sim/battle';
 import { castSpell, SPELL_IDS } from '../src/sim/spells';
 import { EPIC_MANIFEST } from '../src/render/epicManifest';
-import { AMBIENCE_LEVEL, FILE_LOUDNESS, MUSIC_LEVEL, PLAYBACK_REF, SFX_LEVEL, SHOW_CUES, STING_LUFS, TRACK_GAIN, UI_CUES, UI_LEVEL, busOf, playbackLufs, trackGain, type MusicFile } from '../src/render/audioMix';
+import { AMBIENCE_LEVEL, FILE_LOUDNESS, MUSIC_LEVEL, PLAYBACK_REF, SFX_LEVEL, SHOW_CUES, STING_LUFS, TRACK_GAIN, UI_CUES, UI_LEVEL, busOf, playbackLufs, trackGain, type MusicFile, PLAIN_SPAN } from '../src/render/audioMix';
+import { redoOf } from '../src/render/musicRedo';
 import { CUES, type Cue } from '../src/render/soundRules';
 import { CAST_GAIN, SPELL_TRIM, spellParts } from '../src/render/spellSfx';
 import { EPIC_INFO, type Baked } from '../src/render/musicBake';
@@ -46,9 +47,10 @@ test('every loop is trimmed to the one playback loudness (its plain and its phon
   const db = (g: number) => 20 * Math.log10(g);
   for (const [id, e] of Object.entries(EPIC_MANIFEST)) {
     const f = id as MusicFile;
-    const m = FILE_LOUDNESS[f];
+    // (MUSIC-REDO: the measures of the file that plays: a landed track's own, else the old file's)
+    const m = redoOf(id) ?? FILE_LOUDNESS[f];
     assert.ok(Number.isFinite(m.phone) && m.phone <= m.lufs + 0.5, `${id}: its phone loudness is measured`);
-    assert.ok(Math.abs(playbackLufs(f) - (m.lufs + m.phone) / 2) < 1e-9);
+    assert.ok(Math.abs(playbackLufs(f) - Math.max((m.lufs + m.phone) / 2, m.lufs - PLAIN_SPAN)) < 1e-9);
     if (e.loop) {
       assert.ok(Math.abs(playbackLufs(f) + db(TRACK_GAIN[f]) - PLAYBACK_REF) < 1e-9, `${id} plays at the one playback loudness`);
       assert.ok(Math.abs(db(TRACK_GAIN[f])) <= 2, `${id}'s trim is small: ${db(TRACK_GAIN[f]).toFixed(2)} dB`);
@@ -56,7 +58,7 @@ test('every loop is trimmed to the one playback loudness (its plain and its phon
   }
   // (the stings at their own loudness through the music bus)
   for (const id of ['victory', 'defeat'] as const) {
-    assert.ok(Math.abs(FILE_LOUDNESS[id].lufs + db(MUSIC_LEVEL * TRACK_GAIN[id]) - STING_LUFS[id]) < 1e-9, id);
+    assert.ok(Math.abs((redoOf(id) ?? FILE_LOUDNESS[id]).lufs + db(MUSIC_LEVEL * TRACK_GAIN[id]) - STING_LUFS[id]) < 1e-9, id);
   }
   assert.ok(STING_LUFS.victory > STING_LUFS.defeat, 'the fanfare over the fall\'s sting');
   assert.ok(AMBIENCE_LEVEL > 0 && AMBIENCE_LEVEL <= 1);

@@ -252,6 +252,15 @@ for (const f of readdirSync('src/audio').filter((f) => f.endsWith('.opus'))) {
   copyFileSync(`src/audio/${f}`, `${out}/audio/${f}`);
   AUDIO_FILES.push(`audio/${f}`);
 }
+// (MUSIC-REDO: the new score's tracks as they land, taken in by tools/music-redo/ingest.mjs into src/audio/redo/, served as
+// audio/redo/<name>.opus and cached with the rest; `src/render/redoManifest.ts` says which old tracks each plays for)
+if (existsSync('src/audio/redo')) {
+  mkdirSync(`${out}/audio/redo`, { recursive: true });
+  for (const f of readdirSync('src/audio/redo').filter((f) => f.endsWith('.opus'))) {
+    copyFileSync(`src/audio/redo/${f}`, `${out}/audio/redo/${f}`);
+    AUDIO_FILES.push(`audio/redo/${f}`);
+  }
+}
 // (the king's spells' sounds: rendered offline by tools/spell-sfx/ into src/sfx/*.opus, served as sfx/<name>.opus and cached with the
 // music; `spellBank.ts` loads them, and the old synthesised cues stand in if a browser cannot decode them)
 mkdirSync(`${out}/sfx`, { recursive: true });
