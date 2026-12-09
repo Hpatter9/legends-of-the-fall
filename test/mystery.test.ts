@@ -73,7 +73,8 @@ test('the events join the draw: a long climb meets them all, and the old kinds a
 
 test('legendary relics are kept out of the ordinary draws and each does something', () => {
   // (RELICS-2, the owner's approved redesign: six Storied relics, each with a price or a rule of its own; the keep's own relics are 24)
-  assert.equal(GREAT_RELIC_IDS.length, 6);
+  // (KEPT-RELICS 5: the Crown of the First King folded into the king's kept relics, so five Storied Boons drop)
+  assert.equal(GREAT_RELIC_IDS.length, 5);
   for (const id of GREAT_RELIC_IDS) {
     assert.ok(!RELIC_IDS.includes(id));
     assert.equal(RELICS[id].rarity, 'storied');
