@@ -39,7 +39,12 @@ export interface PlannedTrack {
 export const PLAN = plan as unknown as { motif: string; common: string; exclude: string; tracks: PlannedTrack[] };
 
 /** A plan track's full Suno style: its own words with the shared ones filled in. */
-export const styleOf = (t: PlannedTrack): string => t.style.replace('{common}', PLAN.common).replace('{motif}', PLAN.motif);
+export const styleOf = (t: PlannedTrack): string =>
+  t.style
+    .replace('{common}', PLAN.common)
+    // (the motif opening a sentence takes a capital)
+    .replace(/(^|\. )\{motif\}/, (_, p: string) => p + PLAN.motif[0].toUpperCase() + PLAN.motif.slice(1))
+    .replace('{motif}', PLAN.motif);
 
 /** The landed file that plays for an old id (`town` is the camp's), from `manifest` (the shipped one by default); null while the old
  *  file still plays. */

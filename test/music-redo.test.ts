@@ -30,7 +30,7 @@ test('each prompt fits Suno\'s style box, shares the score\'s sound and motif, n
   for (const t of PLAN.tracks) {
     const s = styleOf(t);
     assert.ok(s.length <= 1000, `${t.id}: ${s.length} characters`);
-    assert.ok(s.includes(PLAN.common) && s.includes(PLAN.motif), `${t.id}: the shared sound and motif`);
+    assert.ok(s.includes(PLAN.common) && s.toLowerCase().includes(PLAN.motif.toLowerCase()), `${t.id}: the shared sound and motif`);
     assert.match(s, /\d+ BPM/, `${t.id}: its tempo`);
     assert.match(s, /\b(minor|major|Dorian|Phrygian)\b/, `${t.id}: its key or mode`);
     assert.match(s, /\binstrumental\b/i, `${t.id}: instrumental`);

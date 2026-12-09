@@ -8,7 +8,12 @@ const root = new URL('../../', import.meta.url).pathname;
 const plan = JSON.parse(readFileSync(`${root}src/render/musicPlan.json`, 'utf8'));
 const man = readFileSync(`${root}src/render/redoManifest.ts`, 'utf8');
 const landed = JSON.parse(/REDO_MANIFEST: Record<string, RedoEntry> = (\{[\s\S]*?\});\s*$/m.exec(man)?.[1] ?? '{}');
-const style = (t) => t.style.replace('{common}', plan.common).replace('{motif}', plan.motif);
+const style = (t) =>
+  t.style
+    .replace('{common}', plan.common)
+    // (the motif opening a sentence takes a capital, as `styleOf` in src/render/musicRedo.ts)
+    .replace(/(^|\. )\{motif\}/, (_, p) => p + plan.motif[0].toUpperCase() + plan.motif.slice(1))
+    .replace('{motif}', plan.motif);
 const len = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const status = (t) => (landed[t.id] ? 'Landed' : 'Needed');
 const over = plan.tracks.filter((t) => style(t).length > 1000);

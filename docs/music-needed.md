@@ -93,7 +93,7 @@ Hold the Line (Battle)
 **Style** (Instrumental on)
 
 ```text
-dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Heroic battle theme, relentless and driving. the Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) stated boldly by unison horns and trombones over galloping low string ostinato and taiko and timpani; choir stabs on the off-beats. 132 BPM, D minor, high and steady energy from start to finish with no breakdown and no quiet middle, no big ending, ends at full energy ready to loop, no fade out
+dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Heroic battle theme, relentless and driving. The Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) stated boldly by unison horns and trombones over galloping low string ostinato and taiko and timpani; choir stabs on the off-beats. 132 BPM, D minor, high and steady energy from start to finish with no breakdown and no quiet middle, no big ending, ends at full energy ready to loop, no fade out
 ```
 
 **Exclude styles**
@@ -117,7 +117,7 @@ The Warlord Comes (Boss)
 **Style** (Instrumental on)
 
 ```text
-dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Boss battle theme, heavier and darker than the battle theme. the Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) in C minor, slowed and huge on low brass and full choir, over pounding war drums, hammering string ostinato, anvil hits and pipe organ. 140 BPM, C minor, very high relentless energy, menacing, no quiet section, no ending, ends at full force ready to loop, no fade out
+dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Boss battle theme, heavier and darker than the battle theme. The Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) in C minor, slowed and huge on low brass and full choir, over pounding war drums, hammering string ostinato, anvil hits and pipe organ. 140 BPM, C minor, very high relentless energy, menacing, no quiet section, no ending, ends at full force ready to loop, no fade out
 ```
 
 **Exclude styles**
@@ -141,7 +141,7 @@ War Council (Deploy)
 **Style** (Instrumental on)
 
 ```text
-dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Tactical war-council underscore, tense and focused. the Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) on muted horns and low clarinet over pizzicato strings and a soft ticking snare, a low pedal drone, occasional distant war drum. 100 BPM, D Dorian, medium-low energy that never builds to a climax, steady throughout, ends as it began ready to loop, no fade out
+dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Tactical war-council underscore, tense and focused. The Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) on muted horns and low clarinet over pizzicato strings and a soft ticking snare, a low pedal drone, occasional distant war drum. 100 BPM, D Dorian, medium-low energy that never builds to a climax, steady throughout, ends as it began ready to loop, no fade out
 ```
 
 **Exclude styles**
@@ -213,7 +213,7 @@ Banners Raised (Triumph)
 **Style** (Instrumental on)
 
 ```text
-dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Triumphant hall theme, proud and noble. the Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) in D major, broad and singing on strings and horns, choir in warm aahs, ringing bells, steady processional drum. 96 BPM, D major, medium energy, warm and glowing, steady throughout, no big ending, ends ready to loop, no fade out
+dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Triumphant hall theme, proud and noble. The Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) in D major, broad and singing on strings and horns, choir in warm aahs, ringing bells, steady processional drum. 96 BPM, D major, medium energy, warm and glowing, steady throughout, no big ending, ends ready to loop, no fade out
 ```
 
 **Exclude styles**
@@ -237,7 +237,7 @@ The Calamity's Shadow (Dark Map)
 **Style** (Instrumental on)
 
 ```text
-dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Dark exploration theme over a cursed map. the Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) in B minor on distant low brass and whispering choir, over a deep drone, slow col legno strings, eerie bowed metal, a heartbeat drum. 72 BPM, B minor, low-medium energy, ominous and steady, no climax, ends as it began ready to loop, no fade out
+dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Dark exploration theme over a cursed map. The Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) in B minor on distant low brass and whispering choir, over a deep drone, slow col legno strings, eerie bowed metal, a heartbeat drum. 72 BPM, B minor, low-medium energy, ominous and steady, no climax, ends as it began ready to loop, no fade out
 ```
 
 **Exclude styles**
@@ -285,7 +285,7 @@ Embers of the Fallen (Solemn)
 **Style** (Instrumental on)
 
 ```text
-dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Solemn elegy, reverent and tender. the Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) slowly on solo cello and soft choir, string pads, low organ, a distant bell. 66 BPM, D minor, low energy, intimate, steady throughout, ends ready to loop, no fade out
+dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Solemn elegy, reverent and tender. The Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) slowly on solo cello and soft choir, string pads, low organ, a distant bell. 66 BPM, D minor, low energy, intimate, steady throughout, ends ready to loop, no fade out
 ```
 
 **Exclude styles**
@@ -309,7 +309,7 @@ Mischief in the Keep (Wry)
 **Style** (Instrumental on)
 
 ```text
-dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel, lighter. Playful mischievous fantasy scherzo, sneaky and wry. the Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) turned playful on staccato bassoon and pizzicato strings, harpsichord, clarinet trills, light tambourine. 112 BPM, G minor, medium energy, bouncy and steady throughout, ends ready to loop, no fade out
+dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel, lighter. Playful mischievous fantasy scherzo, sneaky and wry. The Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) turned playful on staccato bassoon and pizzicato strings, harpsichord, clarinet trills, light tambourine. 112 BPM, G minor, medium energy, bouncy and steady throughout, ends ready to loop, no fade out
 ```
 
 **Exclude styles**
@@ -333,7 +333,7 @@ Something Stirs (Suspense)
 **Style** (Instrumental on)
 
 ```text
-dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Suspense theme, mysterious and coiled. the Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) fragmented on tremolo strings and muted horn, low pulsing drum, glassy harp harmonics, whispered choir swells. 90 BPM, E Phrygian, medium energy, tense and steady, no climax, ends ready to loop, no fade out
+dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Suspense theme, mysterious and coiled. The Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) fragmented on tremolo strings and muted horn, low pulsing drum, glassy harp harmonics, whispered choir swells. 90 BPM, E Phrygian, medium energy, tense and steady, no climax, ends ready to loop, no fade out
 ```
 
 **Exclude styles**
@@ -357,7 +357,7 @@ When the Last Banner Falls (War's End)
 **Style** (Instrumental on)
 
 ```text
-dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Finale theme, bittersweet and grand. the Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) in full, slow and majestic, on full orchestra and choir, then tender on solo horn, then rising again. 76 BPM, D major with D minor shadows, medium-high energy, steady in its last half, ends on the theme ready to loop, no fade out
+dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Finale theme, bittersweet and grand. The Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) in full, slow and majestic, on full orchestra and choir, then tender on solo horn, then rising again. 76 BPM, D major with D minor shadows, medium-high energy, steady in its last half, ends on the theme ready to loop, no fade out
 ```
 
 **Exclude styles**
@@ -381,7 +381,7 @@ Herald of Ash (First Herald)
 **Style** (Instrumental on)
 
 ```text
-dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Villain arrival theme of fire and ash. the Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) twisted into a menacing call on low brass, roaring choir, pounding drums, low strings, crackling percussion. 104 BPM, A minor, high and steady menacing energy, ends ready to loop, no fade out
+dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Villain arrival theme of fire and ash. The Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) twisted into a menacing call on low brass, roaring choir, pounding drums, low strings, crackling percussion. 104 BPM, A minor, high and steady menacing energy, ends ready to loop, no fade out
 ```
 
 **Exclude styles**
@@ -405,7 +405,7 @@ Thorns and Shadow (Heralds II and III)
 **Style** (Instrumental on)
 
 ```text
-dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Uncanny villain theme, creeping and cruel. the Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) on bass clarinet and col legno strings, then horns, dissonant choir clusters, bowed cymbal, low taiko. 96 BPM, F minor, medium-high energy, steady and sinister, ends ready to loop, no fade out
+dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Uncanny villain theme, creeping and cruel. The Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) on bass clarinet and col legno strings, then horns, dissonant choir clusters, bowed cymbal, low taiko. 96 BPM, F minor, medium-high energy, steady and sinister, ends ready to loop, no fade out
 ```
 
 **Exclude styles**
@@ -429,7 +429,7 @@ Iron and Ruin (Heralds IV and V)
 **Style** (Instrumental on)
 
 ```text
-dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Brutal villain theme of iron and ruin. the Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) hammered on low brass and male choir, anvils, huge war drums, driving low strings. 120 BPM, C minor, high heavy energy, steady and crushing, ends ready to loop, no fade out
+dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Brutal villain theme of iron and ruin. The Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) hammered on low brass and male choir, anvils, huge war drums, driving low strings. 120 BPM, C minor, high heavy energy, steady and crushing, ends ready to loop, no fade out
 ```
 
 **Exclude styles**
@@ -453,7 +453,7 @@ The Last Herald (Karnok)
 **Style** (Instrumental on)
 
 ```text
-dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Apocalyptic final villain theme, regal and terrifying. the Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) inverted and enormous on pipe organ, full choir and low brass, ticking clock-like percussion, swirling strings. 88 BPM, B-flat minor, very high steady energy, ends ready to loop, no fade out
+dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel. Apocalyptic final villain theme, regal and terrifying. The Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A) inverted and enormous on pipe organ, full choir and low brass, ticking clock-like percussion, swirling strings. 88 BPM, B-flat minor, very high steady energy, ends ready to loop, no fade out
 ```
 
 **Exclude styles**
