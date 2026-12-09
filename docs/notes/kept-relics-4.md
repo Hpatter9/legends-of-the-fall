@@ -108,4 +108,41 @@ Turning the gear off therefore leaves those tables as they were. The question is
 **Legendary's `answer` goes from 3.63 to 3.8 and Mythic's from 3.59 to 3.85** (`tiers.ts`), so a late player's relics clear them about as
 often as the kit did. Normal, Hard and Elite, and every army's own numbers, are unchanged.
 
-AFTER-TABLE
+### After the retune (12 attempts a cell)
+
+Measured again on 0.734 (Nemesis and the run events off, which moved a few cells), like for like:
+- **gear** with the old answers (3.63, 3.59): the game as it was;
+- **relics** with the new answers (3.8, 3.85): the game as it is now.
+
+| Army | Legendary: gear (old) / relics (new) | Mythic: gear (old) / relics (new) |
+|---|---|---|
+| Orc Warband | 100 / 92 | 75 / 83 |
+| Undead Legion | 75 / 75 | 58 / 58 |
+| Beast Packs | 92 / 92 | 50 / 58 |
+| The Wildwood | 83 / 75 | 42 / 25 |
+| The Labyrinth | 33 / 58 | 0 / 0 |
+| Ogre Clans | 92 / 58 | 0 / 8 |
+| Infernal Host | 58 / 58 | 0 / 0 |
+| Yokai Night Parade | 0 / 0 | 0 / 0 |
+| Golem Forge | 0 / 0 | 0 / 0 |
+| **All nine, summed** | **533 / 508** | **225 / 233** |
+
+Before the retune the relics cleared 592 against the kit's 533 (Legendary) and 333 against 267 (Mythic). Now:
+- **Legendary:** 25 points under across nine armies, about 3 a cell, well inside a cell's noise.
+- **Mythic:** 8 points over.
+
+So a late player's three relics clear Legendary and Mythic about as often as the kit did. Normal, Hard and Elite were already even and
+are unchanged.
+
+## The relics in a fight (the owner: "Relics don't need to stay visible during the match")
+
+- **Not shown:** the three medallions under the king's disc are gone from the fight screen.
+- **When one acts** (a `{ kind: 'kept' }` event), its icon pops up over the disc (`relicFlourish.ts`):
+  - it plays RELIC-FX's `trigger` moment; the Uniques keep their own (the Hourglass's rewind, the Phylactery's shade, the Crown's decree);
+  - it follows the disc as the camera moves, then fades (`FLOURISH_MS`, 1.4 s);
+  - two or more at once stand side by side (`flourishSpot`, kept inside the screen);
+  - with reduced motion it shows still for the same time.
+- **The info card:** a hero's info card lists the three the fight carries ("King's relic: Scout's Ledger (Common, Rank II)",
+  `relicLines` in `unitInfoRules.ts`).
+- **Checks:** `tools/kept-relics/shots.mjs` checks that no relic shows on the deploy, that one acting pops up on the screen by the disc,
+  and that it is gone after; `fight-<w>.jpg` here.
