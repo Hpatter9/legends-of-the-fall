@@ -10,7 +10,6 @@ import { SIDE_BASE, sideSpots, START_ID } from '../src/sim/calLand';
 import { startStage } from '../src/sim/run';
 import { clearCrowns, clearDraws, clearStones, payClear, titleOf, CLEAR_TITLES, CLEAR_RELIC_SHARDS, bestTitle } from '../src/sim/calReward';
 import { ASC_MAX } from '../src/sim/ascension';
-import { GEAR, RARITY_NAMES } from '../src/sim/equipment';
 import { loadSlot, saveSlot, type Run } from '../src/sim/run';
 
 // Graph reward/backtracking compatibility for saves made before portal expeditions.
@@ -164,8 +163,7 @@ test('no floor in the calamity: the map is spots, and a spot in a later map is a
   assert.equal(START_ID, -1);
 });
 
-test('the finishing reward: crowns, stones, a Legendary or better piece of gear (with the gear on), a title; more at every ascension', () => {
-  GEAR.on = true;
+test('the finishing reward: crowns, stones, a title; more at every ascension', () => {
   const m = startedMeta(3);
   const before = m.crowns;
   const a = payClear(m, 99, 0);
@@ -173,7 +171,6 @@ test('the finishing reward: crowns, stones, a Legendary or better piece of gear 
   assert.equal(a.crowns, clearCrowns(0));
   assert.equal(a.stones, clearStones(0));
   assert.equal(m.stones, a.stones, 'the stones go into the meta');
-  assert.ok(a.gear!.rarity >= 4, RARITY_NAMES[a.gear!.rarity]);
   assert.equal(a.title, CLEAR_TITLES[0]);
   assert.equal(a.newTitle, true);
   assert.deepEqual(m.calTitles, [0]);
@@ -183,7 +180,6 @@ test('the finishing reward: crowns, stones, a Legendary or better piece of gear 
   // (more at higher ascensions)
   assert.ok(clearCrowns(5) > clearCrowns(0) && clearCrowns(10) > clearCrowns(5));
   assert.ok(clearDraws(10) > clearDraws(0));
-  assert.equal(payClear(startedMeta(3), 1, 6).gear!.rarity, 5, 'Mythic from level 6');
   assert.equal(CLEAR_TITLES.length, ASC_MAX + 1);
   assert.notEqual(titleOf(3), titleOf(4));
   assert.equal(bestTitle({}), undefined);
@@ -198,7 +194,6 @@ test('the finishing reward: crowns, stones, a Legendary or better piece of gear 
   assert.ok(clearStones(10) > clearStones(0));
   assert.deepEqual(fresh.unlock ?? {}, {});
   assert.deepEqual(fresh.shards, {});
-  GEAR.on = false;
 });
 
 test('a calamity cleared whole settles the reward into the summary, once; a loss pays none of it', () => {

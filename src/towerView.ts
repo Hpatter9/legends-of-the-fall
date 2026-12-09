@@ -9,7 +9,6 @@ import type { OathId, TravellerId } from './sim/calJourney';
 import { ornateMenu, menuWell, menuFoot } from './ornateMenu';
 import { TRAVELLERS, TRAVEL, meetTraveller, travellerAt, travellerBack, travellerReturns, OATHS, OATH_MAX, SCAR, oathOffer, swearOath, takeScar, BOONS, PROVISIONS, buyProvision, provisionsOf, actLine, boonNow, chooseBoon, chooseLand, landAt } from './sim/calJourney';
 import { foundRow } from './foundRow';
-import { todayKey } from './modes';
 import { SanctuaryView } from './sanctuaryView';
 import { worldPicture } from './sanctuaryArt';
 import { expeditionOf, shiftDestinations, WORLDS } from './sim/sanctuary';
@@ -1451,8 +1450,8 @@ export class TowerView {
     card.append(rewards);
     const line = chestLine(s);
     card.append(el('p', 'rtLead', line ? `${line} added to your stash.` : cal ? `Clear every ${unit} for a chest.` : 'No chests yet: climb further to earn them.'));
-    // (RUN-GEAR: the gear found is kept now, to the stash: the Found row)
-    const found = foundRow(this.hooks.meta(), run.foundHome, todayKey());
+    // (KEPT-RELICS 4: the bosses' trophies, home as relic shards: the Found row)
+    const found = foundRow(run.foundHome);
     if (found) card.append(found);
     const go = el('button', 'primary', 'Back to camp');
     go.addEventListener('click', () => {

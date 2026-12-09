@@ -37,7 +37,7 @@ import { questLines } from './sim/jrpgRecap';
 import { fightResult, questSnap, questsMoved, runResult } from './jrpgResults';
 import { noteSpoils } from './sim/runSpoils';
 import { showRecap } from './recapView';
-import { foundList, foundRow } from './foundRow';
+import { foundRow } from './foundRow';
 import { campArtReady } from './camp';
 import { comebackTips, type ComebackGo } from './sim/comeback';
 import { ARMIES, armyById, armyIndex, armyXpShare, bossOf, armyUnlocked, landsOf, settleWave, waveFoes, type ArmyPay } from './sim/armies';
@@ -61,7 +61,6 @@ import { assaultGoneLine } from './sim/assaultGone';
 import { toolHook, toolsOn } from './toolHooks';
 import { settleStudy, studyWords } from './sim/books';
 import { fightUse, levelUpWords, settleSkillUse, useOf, useShare } from './sim/skillLevels';
-import { settleWear, wearWords } from './sim/wear';
 import { ELITE_BY_ID } from './sim/elites';
 import { isBoss } from './sim/foes';
 import { awakenedOf } from './sim/awaken';
@@ -89,7 +88,7 @@ import { SCENES, SCENE_ORDER, type Moment, type Scene } from './sim/sceneScripts
 import { previewFrames } from './render/sceneClock';
 import { siteLevel, xpRate } from './sim/castle';
 import { heroStats } from './sim/talents';
-import { isReal, runKitStats, settleFinds, spareFinds, settleRunWear, slotTaken } from './sim/runGear';
+import { runKitStats, settleFinds } from './sim/runGear';
 import { powerOf, powerText } from './sim/power';
 import { benchXp, fightXp, gainXp, levelOfKind, progressOf, type LevelUp } from './sim/levels';
 import { levelBadge } from './levelBadge';
@@ -130,9 +129,7 @@ import { chestPicture } from './chestStash';
 import { clearNotices, noteNotice, toastAchievements, toastLines, toastSpells, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
 import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand } from './sim/march';
-import { defaultPicks, marchChoice, ordersOf, showAnvil } from './marchCard';
-import { markedHero } from './sim/march';
-import { repairAll, repairAllCost } from './sim/wear';
+import { defaultPicks, marchChoice, ordersOf } from './marchCard';
 import { journeyBoost, landAt } from './sim/calJourney';
 import { bondLines, bondSnapshot, pairWords, placedPairs } from './sim/bonds';
 import { nemesisLines, type NemNote } from './sim/nemesis';
@@ -427,7 +424,7 @@ class Game {
   private run!: Run;
   private meta!: Meta;
   private gacha!: Gacha;
-  private events = Object.assign(new Events((kind) => awakenedOf(this.meta, kind)), { metaOf: () => this.meta as Meta | undefined, boostOf: (h: Owned) => this.boostFor(h) as Boost | undefined });
+  private events = Object.assign(new Events((kind) => awakenedOf(this.meta, kind)), { metaOf: () => this.meta as Meta | undefined });
   private towerView!: TowerView;
   /** The Last Stand (`standView.ts`): while it is up the ordinary board is hidden and this page's own frame does nothing. */
   private stand!: StandView;
@@ -707,11 +704,11 @@ class Game {
         //  hero. An auto replay marches plain)
         const marching = !auto && marchChoice(this.meta, id, tier);
         this.party.open('start', () => {
-          const picks = defaultPicks(this.meta, id, this.meta.party);
+          const picks = defaultPicks(this.meta, id);
           const next = armyRun(runSeed, id, this.meta.party, this.meta.castle, tier);
           if (seed && isScenario(scenario) && next.mode?.kind === 'army') next.mode.scenario = scenario;
           if (marching) {
-            const orders = ordersOf(picks, next.seed, this.meta.party);
+            const orders = ordersOf(picks, next.seed);
             if (orders) next.orders = orders;
             // (DEPTH-BUILD: Far Sight's road: the run is fought on that land of the army's)
             const army = armyById(id);
@@ -1068,7 +1065,6 @@ class Game {
     toolHook('__toastLines', toastLines);
     // (POPUP-GUARD: two cards the game raises, for the check to raise at will: `tools/popup-guard/check.mjs`; the game never calls it from here)
     toolHook('__popups', {
-      anvil: () => showAnvil(2, 40, true, () => undefined),
       piece: () => {
         const p = pieceInfo(CHAINS[0].parts[0].piece.id);
         if (p) showPieceCard(p);
@@ -4225,10 +4221,6 @@ class Game {
     for (const [label, n] of [['Crowns', a.totals.crowns], ['XP', a.totals.xp], ['Chests', a.totals.chests], ['Gear found', a.totals.gear], ...(a.totals.ores ? [['Rift ores', a.totals.ores] as const] : []), ...(a.totals.drops ? [['Rare drops', a.totals.drops] as const] : [])] as const) {
       rows.append(Object.assign(document.createElement('span'), { textContent: label }), Object.assign(document.createElement('b'), { textContent: String(n) }));
     }
-    // (RUN-GEAR-2: the real pieces the runs brought home, best first, each in its grade frame; the same icons as the Found row)
-    card.querySelector('.asumFinds')?.remove();
-    const finds = foundList(a.totals.finds ?? []);
-    if (finds) rows.after(finds);
     $('asumOk').textContent = why === 'stopped' ? 'Back to the board' : a.kind && a.kind !== 'army' ? 'Home' : 'To the armies';
     card.dataset.why = why;
     card.dataset.kind = a.kind && a.kind !== 'army' ? 'other' : 'army';
@@ -4801,8 +4793,8 @@ class Game {
     const advice = !won && !this.auto ? { tips: comebackTips(this.meta, { army: army?.id, tier: army ? tierOfRun(run) : 0, party: this.meta.party }), onGo: (go: ComebackGo) => void this.revealEarned().then(() => (this.afterResult(), this.home.goTo(go))) } : undefined;
     // (JRPG-RECAP: the run's results screen at the top: each hero's XP over the run, the MVP, the gold and crowns counted up)
     const results = runResult(this.meta, recapOf(run), head, { cleared: recapOf(run).cleared, hearts: heartsBurned(recapOf(run)) }, run);
-    // (RUN-GEAR: the pieces the run brought home, and Sell the Commons)
-    const found = foundRow(this.meta, run.foundHome, todayKey(), () => saveMeta(this.meta));
+    // (KEPT-RELICS 4: the bosses' trophies, home as relic shards)
+    const found = foundRow(run.foundHome);
     // (SPELL-SLOTS: a slot the run's stars opened is told here, so the recap's news has its line)
     this.tellSpellSlots();
     showRecap($('recap'), recapOf(run), { ...head, joke, results, found, notices: toldNotices(), equipmentStep: (kind) => awakenedOf(this.meta, kind) }, () => void this.revealEarned().then(() => this.afterResult()), advice);
@@ -5896,19 +5888,7 @@ class Game {
       this.pay = army ? settleWave(this.meta, army.id, stage, won, rating.stars, tierOfRun(run)) : null;
       // (DEPTH-BUILD: the march orders' crowns, applied once to what the wave paid)
       if (this.pay) marchCrowns(this.meta, this.pay, run.orders);
-      const midWon = won && !!army && army.waves[stage - 1]?.boss === 'mid' && !this.auto;
-      // (and the Smithy's Field Anvil there: mend the party's worn gear at the stall's price)
-      const anvil = () => {
-        if (!midWon || !roomOpen(run.castle, 'fieldAnvil')) return;
-        const kinds = run.roster.map((h) => h.kind);
-        const { items, cost } = repairAllCost(this.meta, kinds);
-        if (items.length) showAnvil(items.length, cost, this.meta.crowns >= cost, () => {
-          repairAll(this.meta, kinds);
-          saveMeta(this.meta);
-        });
-      };
-      // (KING-FIRST: the Spell Lectern was retired: `lectern.ts`)
-      anvil();
+      // (KING-FIRST: the Spell Lectern was retired: `lectern.ts`; KEPT-RELICS 5: the Smithy's Field Anvil with the gear)
       // (a daily pays by wave and its boss a chest; a practice run pays nothing)
       this.dailyPay = daily ? settleDaily(this.meta, run, { won, stage }) : null;
       // (WEEKLY-TRIAL: the week's reward tiers this wave reached for the first time; its card comes at the run's end)
@@ -5936,7 +5916,7 @@ class Game {
       if (run.tower) run.tower.crowns += this.crownGain;
       if (run.tower && run.over) settleTower(this.meta, run);
       // (RUN-GEAR: a run that has ended brings its finds home, once: worn for real, to the stash, the cart or sold)
-      if (run.over) settleFinds(this.meta, run, !!this.auto);
+      if (run.over) settleFinds(this.meta, run);
       if (won && !army && !daily && !quest && run.mode?.kind !== 'calamity') recordStars(this.meta, stage, rating.stars);
       // (QUESTS: the quests this fight completes are told after the achievements' toasts)
       const readyBefore = readyQuests(this.meta);
@@ -6005,9 +5985,6 @@ class Game {
       for (const w of skillUps) noteNotice(w);
       // (HERO-RISE: a plate over each hero who gained a level or a skill's level, where it stands on the board at the wave's end)
       if (riseBefore.size) this.showKindsRisen(riseBefore);
-      // (RUN-GEAR: the found pieces wear as the lasting kit does, and a lasting piece a find sits in for does not)
-      const fought = placed.map((u) => ({ kind: u.def, fell: !u.alive }));
-      const wore = [...(run.local ? [] : wearWords(settleWear(this.meta, fought, !!this.auto, (kind, slot) => slotTaken(run, kind, slot) || markedHero(run, kind)), heroName)), ...wearWords(settleRunWear(run, fought, !!this.auto), heroName)];
       // (WAVE-RECAP: the wave's line for the end recap's strip, and anything it found; the short card takes its moments from the same)
       // (a calamity's fights are counted one by one, its stage standing still; WAVE-RECAP-2)
       noteWave(run, { wave: run.mode?.kind === 'calamity' ? recapOf(run).fights : stage, won, stars: won ? rating.stars : 0, ms: b.t, mvp: mvpOf(this.stats)?.kind, ...(this.heartsBurned ? { hearts: this.heartsBurned } : {}) }, [...(this.dropGain?.words ?? []), ...(run.found ?? [])]);
@@ -6033,7 +6010,7 @@ class Game {
       // (NEMESIS-DEPTH, idea 4: and the hunt's quarry standing in the next wave)
       const ahead = next && nextSnap ? duelAhead(next, nextSnap) : won && !run.over && !this.auto ? huntAhead(run) ?? informantAhead(this.meta, run) : undefined;
       noteSpoils(recapOf(run), waveGains);
-      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ...(title ? { title } : {}), ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? []), ...farSightLine(run, fixed, stage)], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(wore.length ? { wear: wore } : {}), ...(!this.auto && isReal(run) && spareFinds(run).length ? { waiting: spareFinds(run).length } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
+      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ...(title ? { title } : {}), ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? []), ...farSightLine(run, fixed, stage)], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
       if (!this.auto) {
         const fought = b.units.filter((u) => u.side === 'hero' && !UNITS[u.def].summon).map((u) => u.def);
         endingQuip(fought, won, (k) => this.anchorOfKind(k));
@@ -6054,7 +6031,6 @@ class Game {
           gear: over ? gearCount(run) : 0,
           ores: this.oreGain?.drops.reduce((n, d) => n + d.n, 0) ?? 0,
           drops: this.dropGain?.words.length ?? 0,
-          finds: over ? run.foundHome?.pieces : undefined,
         });
         this.autoWait = 900;
       } else {

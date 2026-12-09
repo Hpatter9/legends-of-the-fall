@@ -7,8 +7,8 @@
 // Blender-rendered castle replaces them piece by piece (`keepMapArt` in later phases).
 
 import type { Meta } from './sim/meta';
-import { siteLevel, siteName, siteTop, worksLeft, clockText, chapelLevel, BUILDING_IDS, ROOM_BUILDING_IDS, type SiteId } from './sim/castle';
-import { PLOT_IDS, keepLookOf, lookOf, plotOpen, sitesToPlace, wallRings, type KeepMap, type PlotId, type WallRings } from './sim/keepMap';
+import { siteLevel, siteName, siteTop, worksLeft, clockText, chapelLevel, type SiteId } from './sim/castle';
+import { PLOT_IDS, castleRank, castleTopRank, keepLookOf, lookOf, plotOpen, sitesToPlace, wallRings, type KeepMap, type PlotId, type WallRings } from './sim/keepMap';
 import { GLIDE_MS, PLOT_MARK_R, camFor, glideAt, markPulse, plotLook } from './keepBuildRules';
 import {
   C, HALL_AT, HALL_BOX, HALL_FOOT, ART_LEVELS, GROUND_TILE, KEEP_BOX, PIECE_TILE, WORLD, artLevel, groundTiles, outskirtsShown, clampCam, gateOf, hitAt, homeCam, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
@@ -1493,8 +1493,7 @@ export class KeepMapView {
    *  grows, a banner on its face, and the ruler at its door. */
   private keep(): void {
     const m = this.meta!;
-    const rank = [...BUILDING_IDS, ...ROOM_BUILDING_IDS].reduce((s, id) => s + siteLevel(m.castle, id), 0) + chapelLevel(m);
-    const look = keepLookOf(rank, [...BUILDING_IDS, ...ROOM_BUILDING_IDS, 'chapel' as const].reduce((n, id) => n + siteTop(id), 0));
+    const look = keepLookOf(castleRank(m), castleTopRank());
     const g = this.g;
     const x = C[0];
     const foot = KEEP_BOX.y + KEEP_BOX.h - 8;

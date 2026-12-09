@@ -44,10 +44,10 @@ test('a dialog is built with the standard ornate menu (the menus from before it 
 });
 
 // (KING-FIRST: the Spell Lectern was retired, test/lectern.test.ts; the other two stay standard menus)
-test('the March orders and the Field Anvil are standard menus', () => {
+test('the March orders are a standard menu (the Field Anvil went with the gear, KEPT-RELICS 5)', () => {
   const src = readFileSync('src/marchCard.ts', 'utf8');
   assert.match(src, /from '\.\/ornateMenu'/);
-  for (const fn of ['openMarchOrders', 'showAnvil']) {
+  for (const fn of ['openMarchOrders']) {
     const body = src.slice(src.indexOf(`export function ${fn}`));
     assert.match(body.slice(0, body.indexOf('\n}\n')), /ornateMenu\(/, `${fn} builds its card with ornateMenu`);
   }
@@ -91,15 +91,12 @@ test('the standard has a bottom drawer, its veil is light, and a ware at the sta
 
 test('March orders: a plain march with nothing open gives no orders; the picks become the run orders', () => {
   const m = newMeta(7);
-  const party = ['knight', 'cleric', 'archer'];
-  const plain = defaultPicks(m, 'orcs', party);
+  const plain = defaultPicks(m, 'orcs');
   assert.equal(plain.chosen, 'plain');
-  assert.equal(ordersOf(plain, 99, party), undefined, 'nothing open: a plain march');
+  assert.equal(ordersOf(plain, 99), undefined, 'nothing open: a plain march');
   assert.equal(marchLine(plain), 'Plain march');
   // (a Cursed march carries the run's own curse, from its seed)
-  assert.deepEqual(ordersOf({ chosen: 'cursed' }, 1234, party), { mod: 'cursed', curse: curseFor(1234) });
-  // (the Vigil, the road, the spare and the mark go with the march)
-  assert.deepEqual(ordersOf({ chosen: 'scouted', vigil: 'swift', road: 'snow', spare: 'meteor', marked: 'cleric' }, 5, party), { mod: 'scouted', vigil: 'swift', route: 'snow', spare: 'meteor', marked: 'cleric' });
-  // (a marked hero taken out of the party since falls to the party's first)
-  assert.equal(ordersOf({ chosen: 'plain', marked: 'wizard' }, 5, party)?.marked, 'knight');
+  assert.deepEqual(ordersOf({ chosen: 'cursed' }, 1234), { mod: 'cursed', curse: curseFor(1234) });
+  // (the Vigil, the road and the spare go with the march)
+  assert.deepEqual(ordersOf({ chosen: 'scouted', vigil: 'swift', road: 'snow', spare: 'meteor' }, 5), { mod: 'scouted', vigil: 'swift', route: 'snow', spare: 'meteor' });
 });

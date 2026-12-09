@@ -78,7 +78,6 @@ test('a boss wave of an endless run lists the gear it settled', () => {
   // a boss wave drops two, the boss's and the floor's, both listed)
   assert.equal(g.filter((x) => x.kind === 'gear').reduce((n, x) => n + x.n, 0), 2);
   assert.equal(run.dropped?.length, 2);
-  assert.equal(run.pack, undefined);
   assert.deepEqual(otherFinds(run.found ?? [], g), []);
 });
 

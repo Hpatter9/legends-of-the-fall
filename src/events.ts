@@ -7,16 +7,8 @@ import { gearText, SLOTS, type Gear } from './sim/gear';
 import { relicName, RELICS } from './sim/relics';
 import { setOf } from './sim/relicSets';
 import { openRelicCard } from './relicCard';
-import { equip, heroOf, unequip, type Owned, type Run } from './sim/run';
-import type { Boost } from './sim/battle';
-import { shotOfBoost } from './gearRules';
-import { watchGear, type GearAnchor } from './gearPlates';
-import { equipBestRun, FIELD_BOOST, foundIn, isReal, spareFinds, takeOffFound, wearFound } from './sim/runGear';
-import { EQUIP_BASES, EQUIP_SLOTS, SLOT_NAMES, spareEquipment, STASH_MAX, wornIn, type EquipSlot, type Equipment } from './sim/equipment';
-import { pieceGear } from './sim/gear';
+import { equip, unequip, type Run } from './sim/run';
 import { saveMeta, type Meta } from './sim/meta';
-import { itemIcon } from './equipView';
-import { shopArt } from './bookArt';
 import { UNITS } from './sim/units';
 import { battleSheet } from './render/awakenLook';
 import { gearIcon, iconImg, relicIcon } from './render/items';
@@ -67,21 +59,8 @@ export class Events {
   private only?: readonly number[];
   private onChange: () => void = () => {};
 
-  /** RUN-GEAR: the save, for a real-gear run's lasting kit and the stash's count (the page sets it). */
+  /** The save, for the satchel's remedies (the page sets it). */
   metaOf: () => Meta | undefined = () => undefined;
-  /** GEAR-POPUP: the boost a run's hero fights with (the page's own, with the run's gear), for the plate over a hero whose gear changed. */
-  boostOf: (h: Owned) => Boost | undefined = () => undefined;
-
-  /** GEAR-POPUP: the heroes `ids` before a change of their gear; `show` after it puts a plate over each one's picture in the hero row. */
-  private gearWatch(ids: readonly number[]) {
-    const heroes = ids.map((id) => heroOf(this.run, id)).filter((h): h is Owned => !!h && !h.guest);
-    const byKind = new Map(heroes.map((h) => [h.kind, h]));
-    return watchGear([...byKind.keys()], (kind) => shotOfBoost(kind, this.boostOf(byKind.get(kind)!) ?? {}));
-  }
-  private gearAt = (kind: string): GearAnchor => {
-    const r = this.root.querySelector<HTMLElement>(`.pick[data-kind="${kind}"]`)?.getBoundingClientRect();
-    return r && r.width ? { x: r.left + r.width / 2, y: r.top + 2 } : null;
-  };
 
   constructor(private equipmentStep: (kind: string) => number = () => 0) {
     this.root.id = 'events';
@@ -265,20 +244,7 @@ export class Events {
     }
     card.append(heroes);
     const hero = this.listed().find((h) => h.id === this.hero);
-    // (one tap dresses the whole squad from the pack: the best pieces on the strongest heroes)
-    const best = el('button', 'primary equipBest', 'Equip best');
-    best.disabled = !this.canEquip || !this.listed().length;
-    best.title = this.canEquip ? 'Give the heroes on the field the best gear in the pack' : 'Gear changes before a fight';
-    best.addEventListener('click', () => {
-      const w = this.gearWatch(this.listed().map((h) => h.id));
-      if (equipBestRun(run, this.listed().map((h) => h.id), this.metaOf())) {
-        this.changed();
-        w.show(this.gearAt);
-      }
-    });
-    card.append(best);
-    // (RUN-GEAR: a real-gear run's pack holds real pieces, worn by the kinds)
-    if (isReal(run)) return this.drawFinds(card, hero);
+    // (a run from before the runes: its simple gear, a hero's three slots and the loose pieces)
     if (hero) {
       card.append(el('p', 'note', `${UNITS[hero.kind].name}${hero.bump ? ` (trained: ${hero.bump.atk ? `+${Math.round(hero.bump.atk * 100)}% attack ` : ''}${hero.bump.hp ? `+${Math.round(hero.bump.hp * 100)}% hp` : ''})` : ''}`));
       const slots = el('div', 'slots');
@@ -288,11 +254,7 @@ export class Events {
         b.append(g ? iconImg(gearIcon(s, g.tier), g.name) : el('i', '', s === 'weapon' ? 'W' : s === 'armour' ? 'A' : 'C'), el('small', '', g ? `${g.name} ${gearText(g)}` : `no ${s}`));
         b.disabled = !g || !this.canEquip;
         b.addEventListener('click', () => {
-          const w = this.gearWatch([hero.id]);
-          if (unequip(run, hero.id, s)) {
-            this.changed();
-            w.show(this.gearAt);
-          }
+          if (unequip(run, hero.id, s)) this.changed();
         });
         slots.append(b);
       }
@@ -306,70 +268,6 @@ export class Events {
     card.append(items);
   }
 
-  /** A real-gear run's half of the pack (RUN-GEAR): the chosen hero's three slots (a found piece, or its lasting piece in a run that brings
-   *  the lasting kit) and the found pieces no one wears, each in its grade frame with the fresh-from-the-field mark. */
-  private drawFinds(card: HTMLElement, hero: Owned | undefined): void {
-    const run = this.run;
-    const meta = this.metaOf();
-    const boost = run.local ? FIELD_BOOST.bare : FIELD_BOOST.army;
-    if (hero && !hero.guest) {
-      card.append(el('p', 'note', `${UNITS[hero.kind].name}${run.local ? '' : ': a find put on takes the place of the lasting piece, and stays on when the run ends'}`));
-      const slots = el('div', 'slots');
-      for (const s of EQUIP_SLOTS) {
-        const found = foundIn(run, hero.kind, s);
-        const home = !found && !run.local && meta ? wornIn(meta, hero.kind, s) : undefined;
-        const b = el('button', found || home ? 'slot full' : 'slot');
-        b.append(this.pieceIcon(found ?? home, s, !!found), el('small', '', found ? `${pieceGear(found).name} ${gearText(pieceGear(found))}` : home ? `${pieceGear(home).name} (lasting)` : `no ${SLOT_NAMES[s].toLowerCase()}`));
-        b.disabled = !found || !this.canEquip;
-        b.addEventListener('click', () => {
-          const w = this.gearWatch([hero.id]);
-          if (takeOffFound(run, hero.kind, s)) {
-            this.changed();
-            w.show(this.gearAt);
-          }
-        });
-        slots.append(b);
-      }
-      card.append(slots);
-    } else if (hero?.guest) card.append(el('p', 'note', 'A guest fights in its own kit.'));
-    const stash = meta ? ` · stash ${spareEquipment(meta).length} / ${STASH_MAX}` : '';
-    card.append(el('p', 'note', `${this.canEquip ? 'Found this run (tap one to give it to the hero above; tap a worn find to take it off)' : 'Found this run (gear changes before a fight)'}. Fresh from the field: x${boost} this run; everything found is kept${stash}.`));
-    const items = el('div', 'list');
-    for (const it of spareFinds(run)) items.append(this.findRow(it, hero, boost));
-    if (!items.children.length) items.append(el('p', 'note', 'Nothing in the pack. Bosses always drop gear.'));
-    card.append(items);
-  }
-
-  /** A real piece's icon in its grade frame, with the fresh-from-the-field badge on a find. */
-  private pieceIcon(it: Equipment | undefined, slot: EquipSlot, fresh: boolean): HTMLElement {
-    const icon = itemIcon(it, slot, 'small');
-    if (it && fresh) {
-      const badge = el('img', 'eqBadge field');
-      badge.src = shopArt('badge-field');
-      badge.alt = 'Fresh from the field';
-      icon.append(badge);
-    }
-    return icon;
-  }
-
-  private findRow(it: Equipment, hero: Owned | undefined, boost: number): HTMLButtonElement {
-    const b = el('button', 'row item');
-    const words = el('span');
-    const g = pieceGear(it);
-    words.append(el('b', '', g.name), el('small', '', `${SLOT_NAMES[EQUIP_BASES[it.base].slot]}: ${gearText(g)}`), el('small', 'fresh', `Fresh from the field: x${boost} this run`));
-    b.append(this.pieceIcon(it, EQUIP_BASES[it.base].slot, true), words);
-    b.disabled = !this.canEquip || !hero || !!hero.guest;
-    b.addEventListener('click', () => {
-      if (!hero) return;
-      const w = this.gearWatch([hero.id]);
-      if (wearFound(this.run, hero.kind, it.id)) {
-        this.changed();
-        w.show(this.gearAt);
-      }
-    });
-    return b;
-  }
-
   private itemRow(g: Gear): HTMLButtonElement {
     const b = el('button', 'row item');
     const words = el('span');
@@ -377,11 +275,7 @@ export class Events {
     b.append(iconImg(gearIcon(g.slot, g.tier), g.name), words);
     b.disabled = !this.canEquip || !this.hero;
     b.addEventListener('click', () => {
-      const w = this.gearWatch([this.hero]);
-      if (equip(this.run, this.hero, g.id)) {
-        this.changed();
-        w.show(this.gearAt);
-      }
+      if (equip(this.run, this.hero, g.id)) this.changed();
     });
     return b;
   }

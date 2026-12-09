@@ -16,5 +16,5 @@ export function readyBattle(seed: number, band?: string | readonly string[], sta
   return b;
 }
 
-/** What a run has found, by id: its pieces (a run from before runes) and its runes, worn or in the bag (SEVEN-SLOT GEAR batch 4). */
-export const foundOf = (run: Run): number[] => [...(run.pack ?? []).map((x) => x.id), ...(run.runes ? allRunes(run.runes).map((r) => r.id) : [])];
+/** What a run has found, by id: its runes, worn or in the bag (SEVEN-SLOT GEAR batch 4). */
+export const foundOf = (run: Run): number[] => (run.runes ? allRunes(run.runes).map((r) => r.id) : []);

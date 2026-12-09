@@ -49,7 +49,6 @@ export const TERRACE_LANDMARKS: readonly { id: SiteId; x: number; y: number; w: 
   { id: 'treasury', x: 260, y: 550, w: 75 },
   { id: 'armoury', x: 393, y: 561, w: 70 },
   { id: 'barracks', x: 171, y: 580, w: 85 },
-  { id: 'smithy', x: 83, y: 600, w: 72 },
   { id: 'stable', x: 263, y: 613, w: 82 },
 ];
 
