@@ -3,14 +3,14 @@
 // lost to the Council's own turns), the three lieutenants kept, determinism by the turn counter, the War Trophies and the Spoils, the
 // Warchief's Muster's gate and its fight, and the save.
 
-import { test } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEPLOY_ROWS, standable, tileAt } from '../src/sim/board';
 import { hurt, place, startBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
 import { armyRun, startStage, waveArmyOf } from '../src/sim/run';
 import { startedMeta, type Meta } from '../src/sim/meta';
 import { mixSeed, Rng } from '../src/sim/rng';
-import { newWar, readWar, SEATS, type Nemesis, type War } from '../src/sim/nemesis';
+import { newWar, readWar, SEATS, type Nemesis, type War, NEMESIS } from '../src/sim/nemesis';
 import { startNemesisTally, tallyNemesis, type NemesisTally } from '../src/sim/nemesisLog';
 import { nemHurt, nemMove } from '../src/sim/nemesisTraits';
 import { buyScout, buyShard, CHEAT, CHEAT_DEATH, COUNCIL_SALT, FATE_MEETINGS, FEUD_SLAYS, councilTurn, drawEvent, endOfRun, EVENT_WEIGHT, eventOpen, happen, LOYALTY, MIN_LIEUTENANTS, noteWar, RUN_TURNS, SHARD_PRICE, SHARD_WEEK, shardHeroes, swear, swornTo, takeTurn, TROPHY_DAY, type CouncilEvent } from '../src/sim/council';
@@ -18,6 +18,10 @@ import { MUSTER_NEED, musterArmy, musterOpen, musterPlan, startMuster, warchiefO
 import { CHIEF_PHASE, phaseKitOf } from '../src/sim/bossPhases';
 import { ARMIES } from '../src/sim/armies';
 import { settleRun } from '../src/sim/modes';
+
+// (the Nemesis War is off in the game (OWNER-LIST B, `NEMESIS`); this file keeps the War's own rules, run with it on, for its return)
+before(() => void (NEMESIS.on = true));
+after(() => void (NEMESIS.on = false));
 
 // (a slaying here is a slaying: cheating death is switched off, and switched on for its own test)
 CHEAT_DEATH.on = false;

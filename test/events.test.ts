@@ -1,11 +1,15 @@
-import { test } from 'node:test';
+import { test, before, after } from 'node:test';
 import { foundOf } from './helpers';
 import assert from 'node:assert/strict';
-import { chooseOption, drawEvent, eventAfter, leaveEvent, EVENT_KINDS, CURSE_FOES, SHRINE_HP } from '../src/sim/events';
+import { chooseOption, drawEvent, eventAfter, leaveEvent, EVENT_KINDS, CURSE_FOES, SHRINE_HP, RUN_EVENTS } from '../src/sim/events';
 import { merge } from '../src/sim/merge';
 import { equip, finish, loadRun, newRun, saveRun, startStage, boostOf } from '../src/sim/run';
 import { makeGear } from '../src/sim/gear';
 import { place } from '../src/sim/battle';
+
+// (the events between a run's waves are off in the game (OWNER-LIST B, `RUN_EVENTS`); this file keeps their rules (and the fights recorded with them), run with them on, for their return)
+before(() => void (RUN_EVENTS.on = true));
+after(() => void (RUN_EVENTS.on = false));
 
 /** A run with an event of the wanted kind (the stage is searched for one). */
 function runWith(kind: string, seed = 7) {

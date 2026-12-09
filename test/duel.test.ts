@@ -5,13 +5,13 @@
 // doubled and every hero healed a fifth, a warchief humiliated instead, a loss that wounds the champion and makes the nemesis mightier, a
 // timeout that is an escape, and the save.
 
-import { test } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { fight, hurt, playOut, stepBattle, type Battle } from '../src/sim/battle';
 import { castSpell } from '../src/sim/spells';
 import { armyRun, finish, keepCharges, loadRun, noteFight, recruit, saveRun, type Run } from '../src/sim/run';
 import { startedMeta, type Meta } from '../src/sim/meta';
-import { newWar, nemStats, MOCKING_ATK, snapOf, type Nemesis, type War } from '../src/sim/nemesis';
+import { newWar, nemStats, MOCKING_ATK, snapOf, type Nemesis, type War, NEMESIS } from '../src/sim/nemesis';
 import { startNemesisTally, tallyNemesis, type NemesisTally } from '../src/sim/nemesisLog';
 import { VAIN_DUEL } from '../src/sim/nemesisTraits';
 import { CHEAT_DEATH, noteWar, TROPHIES } from '../src/sim/council';
@@ -167,6 +167,10 @@ test('the duel’s fight: the two alone in the middle ring, sixty seconds, the n
 
 /** The wave's own fight, for comparing the nemesis's strength. */
 import { startStage } from '../src/sim/run';
+
+// (the Nemesis War is off in the game (OWNER-LIST B, `NEMESIS`); this file keeps the War's own rules, run with it on, for its return)
+before(() => void (NEMESIS.on = true));
+after(() => void (NEMESIS.on = false));
 const startDuelWave = (run: Run) => startStage(run);
 
 test('a duel replays exactly, on the War’s side stream; the wave’s own fight is untouched by it', () => {

@@ -14,7 +14,7 @@ import { armyById } from './armies';
 import { news } from './council';
 import { heroName } from './heroNames';
 import type { Meta } from './meta';
-import { FALLEN_MAX, FATE_MEETINGS, fullName, MIGHT_MAX, remember, SEATS, type FallenNemesis, type Nemesis, type War } from './nemesis';
+import { FALLEN_MAX, FATE_MEETINGS, NEMESIS, fullName, MIGHT_MAX, remember, SEATS, type FallenNemesis, type Nemesis, type War } from './nemesis';
 import { mixSeed, Rng } from './rng';
 import { UNITS } from './units';
 
@@ -103,6 +103,8 @@ export function brotherSlain(war: War, id: number): void {
  * else it slips away). Returns the wave card's line, if any.
  */
 export function endInformant(m: Meta, army: string, seed: number): string | undefined {
+  // (OWNER-LIST B: the War off, `NEMESIS`)
+  if (!NEMESIS.on) return undefined;
   const war = m.war;
   const inf = war?.informant;
   if (!war || !inf || inf.n.army !== army) return undefined;
@@ -136,7 +138,7 @@ export function endInformant(m: Meta, army: string, seed: number): string | unde
 /** The wave card's line from the Informant: the nemeses in the next wave of its army's run ("Your Informant: Hask stands in the next wave"). */
 export function informantAhead(m: Pick<Meta, 'war'>, run: { mode?: { kind: string; army?: string }; stage: number; nemesis?: { members: { id: number; name: string }[]; waves: Record<string, number[]> } }): string | undefined {
   const inf = m.war?.informant;
-  if (!inf || run.mode?.kind !== 'army' || run.mode.army !== inf.n.army) return undefined;
+  if (!NEMESIS.on || !inf || run.mode?.kind !== 'army' || run.mode.army !== inf.n.army) return undefined;
   const ids = run.nemesis?.waves[String(run.stage)] ?? [];
   const names = ids.map((id) => run.nemesis!.members.find((x) => x.id === id)?.name).filter(Boolean);
   return `Your Informant: ${names.length ? `${names.join(' and ')} ${names.length === 1 ? 'stands' : 'stand'} in the next wave` : 'no nemesis stands in the next wave'}`;
