@@ -10,7 +10,6 @@ import { heroClassLabel } from './sim/heroNames';
 import { SHOP, type ShopKind } from './sim/chestShop';
 import { TOME_DROPS, TOME_SIZES, type TomeSize } from './sim/tomes';
 import { CHEST_BOOK_ODDS } from './sim/books';
-import { QUALITY_WEIGHTS, RARITY_NAMES } from './sim/equipment';
 
 /** One outcome of a stone, with its chance (0 to 1). */
 export interface StoneOutcome {
@@ -81,18 +80,16 @@ export interface ChestLine {
   chance: number;
 }
 
-/** A chest of the chest shop, its contents and their chances, and its gear's rarity weights (as chances). */
+/** A chest of the chest shop, its contents and their chances. */
 export interface ChestOdds {
   kind: ShopKind;
   name: string;
   lines: ChestLine[];
-  /** The chance of each rarity, given a piece of gear (Common to Mythic). */
-  rarity: { name: string; chance: number }[];
 }
 
 const TOME_WORD: Record<TomeSize, string> = { small: 'small XP tome', medium: 'medium XP tome', large: 'large XP tome' };
 
-/** The chest shop's three chests, from `SHOP`, `TOME_DROPS`, `CHEST_BOOK_ODDS` and `QUALITY_WEIGHTS`. */
+/** The chest shop's three chests, from `SHOP`, `TOME_DROPS` and `CHEST_BOOK_ODDS`. */
 export function chestOdds(): ChestOdds[] {
   return SHOP.map((c) => {
     const lines: ChestLine[] = [{ what: `${c.stones} summoning stone${c.stones === 1 ? '' : 's'}`, chance: 1 }];
@@ -103,11 +100,7 @@ export function chestOdds(): ChestOdds[] {
     }
     const book = CHEST_BOOK_ODDS[c.kind] ?? 0;
     if (book > 0) lines.push({ what: 'a Rare skill book', chance: book });
-    lines.push({ what: 'a piece of gear', chance: c.gearChance });
-    const w = QUALITY_WEIGHTS[c.quality];
-    const total = Object.values(w).reduce((a, b) => a + b, 0);
-    const rarity = [1, 2, 3, 4, 5].map((r) => ({ name: RARITY_NAMES[r], chance: (w as Record<number, number>)[r] / total }));
-    return { kind: c.kind, name: c.name, lines, rarity };
+    return { kind: c.kind, name: c.name, lines };
   });
 }
 

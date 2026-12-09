@@ -8,7 +8,6 @@
 
 import type { Battle } from './battle';
 import { duelHeal } from './duel';
-import { powerOf } from './setPowers';
 import { UNITS } from './units';
 import type { Run } from './run';
 
@@ -34,7 +33,6 @@ export function settleWounds(run: Run, b: Battle): void {
   if (b.phase !== 'won') return;
   for (const u of b.units) {
     if (u.side !== 'hero' || u.tag === undefined || u.alive || UNITS[u.def]?.summon || u.owner !== undefined) continue;
-    if (powerOf(u, 'ringReturning')) continue;
     (run.wounds ??= {})[String(u.tag)] = REVIVE_SHARE;
     (run.risen ??= []).push(u.tag);
   }

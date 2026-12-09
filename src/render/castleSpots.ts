@@ -4,8 +4,7 @@
 // own pixels (the art's own pixels: the scene is drawn whole-number times bigger); `y` is a building's foot line, which the scene sorts by.
 
 import { buildLand, type Land } from './castleLand';
-// (the Armoury's repair cut and the Library's study, docs/notes/shop-books-gear.md)
-import { ARMOURY_REPAIR_CUT } from '../sim/wear';
+// (the Library's study, docs/notes/shop-books-gear.md)
 import { STUDY_CUT, studentCap } from '../sim/books';
 import { BUILDING_IDS, BUILDINGS, GOLD_PER_LEVEL, HP_PER_LEVEL, ATK_PER_LEVEL, MANA_PER_LEVEL, MOVE_PER_LEVEL, XP_PER_LEVEL, maxLevel, isRoomBuilding, siteName, siteTop, type BuildingId, type SiteId } from '../sim/castle';
 import { roomsOpenedAt, roomToast } from '../sim/rooms';
@@ -618,7 +617,7 @@ export function effectText(id: BuildingId, level: number): string {
       return `+${Math.round(HP_PER_LEVEL * level * 100)}% hp for every hero`;
     case 'armoury':
       // (KEPT-RELICS: the Reliquary's relic shards from level 2)
-      return `+${Math.round(ATK_PER_LEVEL * level * 100)}% attack for every hero${level > 0 ? `; repairs ${Math.round(ARMOURY_REPAIR_CUT * Math.min(7, level) * 100)}% cheaper` : ''}${KEPT_RELICS.on && reliquaryShards(level) ? `; +${reliquaryShards(level)} relic shard${reliquaryShards(level) > 1 ? 's' : ''} in every chest` : ''}`;
+      return `+${Math.round(ATK_PER_LEVEL * level * 100)}% attack for every hero${KEPT_RELICS.on && reliquaryShards(level) ? `; +${reliquaryShards(level)} relic shard${reliquaryShards(level) > 1 ? 's' : ''} in every chest` : ''}`;
     case 'stable':
       return `heroes walk ${Math.round(MOVE_PER_LEVEL * level * 100)}% faster`;
     case 'library':

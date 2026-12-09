@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'art-source/castle'
 BUILDINGS = [('smithy.png', 'smithy'), ('watchtower-grand.png', 'watchtower_grand'), ('hall-of-legends.png', 'hall_of_legends')]
 # (the icons the rooms in src/sim/rooms.ts use; forge, shield and star are spares and stay in art-source)
-ICONS = ['anvil', 'thread', 'mark', 'books', 'scroll', 'quill', 'candle', 'cross', 'eye', 'moon', 'compass', 'crossed-swords', 'plinth', 'lectern']
+ICONS = ['books', 'scroll', 'quill', 'candle', 'cross', 'eye', 'moon', 'compass', 'crossed-swords', 'plinth', 'lectern']
 
 for f, name in BUILDINGS:
     im = Image.open(SRC / f).convert('RGBA')

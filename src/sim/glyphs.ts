@@ -1,8 +1,8 @@
-// The enchanting glyphs (SEVEN-SLOT GEAR batch 3, docs/notes/gear-runes-design.md section 5): a small extra line a piece can take, up to
-// three, chosen at Hester's Enchant tab (`enchant.ts` has the prices and the rules). Each is about a third of a Rare piece's main stat,
-// and each slot has its own list, so a boot takes a Swiftfoot glyph and a weapon a Keen one. Pure data: no Pixi, no DOM.
+// The enchanting glyphs (SEVEN-SLOT GEAR batch 3, docs/notes/gear-runes-design.md section 5): a small extra line a piece could take, up to
+// three, chosen at Hester's Enchant tab. With the gear gone (KEPT-RELICS 4 and 5) the list is kept so a save's glyphs are read as it loads
+// (`readEquipment`) and paid back once (`enchant.ts` has the prices, `gearGone.ts` pays). Pure data: no Pixi, no DOM.
 
-import type { EquipSlot, Main } from './equipBases';
+import type { Main } from './equipBases';
 
 export interface Glyph {
   id: string;
@@ -29,14 +29,3 @@ export const GLYPH_LIST: readonly Glyph[] = [
   G('nimble', 'Nimble', { dodge: 0.012 }, '+1.2% dodge'),
 ];
 export const GLYPHS: Readonly<Record<string, Glyph>> = Object.fromEntries(GLYPH_LIST.map((g) => [g.id, g]));
-
-/** The glyphs each slot takes. */
-export const SLOT_GLYPHS: Readonly<Record<EquipSlot, readonly string[]>> = {
-  main: ['keen', 'mighty', 'quick', 'focused'],
-  off: ['guarded', 'warded', 'focused', 'stout', 'mighty'],
-  torso: ['stout', 'guarded', 'warded', 'mending', 'nimble'],
-  head: ['warded', 'focused', 'keen', 'stout'],
-  feet: ['swiftfoot', 'nimble', 'guarded', 'quick'],
-  belt: ['stout', 'mending', 'mighty', 'warded'],
-  acc: ['keen', 'mighty', 'focused', 'nimble', 'mending', 'quick'],
-};

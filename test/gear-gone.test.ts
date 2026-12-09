@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadMeta, startedMeta } from '../src/sim/meta';
-import { GEAR, equipStats, sellPrice, type Equipment } from '../src/sim/equipment';
+import { sellPrice, type Equipment } from '../src/sim/equipment';
+import { heroStats } from '../src/sim/talents';
 import { gearGoneLines, gearRefund, glyphsPaid, LEGEND_SHARDS, SELL_SHARE, settleGearGone, TOP_SHARDS, freePlot } from '../src/sim/gearGone';
 import { ROOM_BUILDINGS } from '../src/sim/castle';
 import { KEPT } from '../src/sim/keptRelics';
@@ -15,13 +16,13 @@ import { reliquaryOf } from '../src/sim/keptCollection';
 const piece = (id: number, rarity: Equipment['rarity'], extra: Partial<Equipment> = {}): Equipment => ({ id, base: 'ironSword', rarity, level: 5, ...extra });
 const store = (raw: object) => ({ getItem: () => JSON.stringify(raw) });
 
-test('with the gear off, a worn piece adds nothing, and no chest holds one', () => {
-  assert.equal(GEAR.on, false);
+test('with the gear gone, a worn piece adds nothing, and no chest holds one', () => {
   const m = startedMeta(2);
+  const bare = heroStats(m, 'knight');
   m.equipment = [piece(1, 3)];
   m.equipped = { knight: { main: 1 } };
-  assert.equal(equipStats(m, 'knight'), undefined);
-  assert.deepEqual(rollChest(77, armyById('orcs')!, 10, 0).gear, []);
+  assert.deepEqual(heroStats(m, 'knight'), bare);
+  assert.equal('gear' in rollChest(77, armyById('orcs')!, 10, 0), false);
 });
 
 test('the pay-back: half again the sell price, the glyphs, the mending, the Smithy, and Legendary shards for the best pieces and Legends', () => {

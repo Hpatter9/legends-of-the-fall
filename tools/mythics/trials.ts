@@ -1,7 +1,6 @@
 import { autoSpend } from '../../src/sim/talentAuto';
 import { giveMastery } from '../skills/mastery';
 import { BUILDINGS, maxLevel, type BuildingId } from '../../src/sim/castle';
-import { EQUIP_LIST, EQUIP_SLOTS, equipItem, grantEquipment, callingOf } from '../../src/sim/equipment';
 // Bounded reachability sample for the five new trials, without Mythic recruits.
 import { writeFileSync } from 'node:fs';
 import { maybeSpells, savedAt } from '../autoplay';
@@ -22,10 +21,6 @@ for (const level of [75,90]) for (const trial of MYTHIC_BATTLES) {
     for (const id of Object.keys(BUILDINGS) as BuildingId[]) meta.castle[id]=maxLevel(id);
     for (const kind of party) {
       meta.shards[kind]=1e9; (meta.ranked ??= {})[kind]=5;
-      for (const slot of EQUIP_SLOTS) {
-        const base=EQUIP_LIST.find(b=>b.slot===slot && (!b.calling || b.calling===callingOf(kind)));
-        if(base) { const item=grantEquipment(meta,{base:base.id,rarity:4,level:20}); equipItem(meta,kind,item.id); }
-      }
     }
     for (const kind of party) autoSpend(meta,kind); giveMastery(meta,party,level);
     meta.quests={active:[],offers:[],done:[],won:[trial.id]};
@@ -39,7 +34,7 @@ for (const level of [75,90]) for (const trial of MYTHIC_BATTLES) {
     if(run.cleared) wins++;
     ended.push(run.stage);
   }
-  results.push({build:'rank 5, max castle, seven Legendary level-20 items; Auto talents and level-5 skills; Auto Steel-school king spells; no Mythics',trial:trial.id,level,wins,tries:3,ended});
+  results.push({build:'rank 5, max castle (no gear: KEPT-RELICS 5); Auto talents and level-5 skills; Auto Steel-school king spells; no Mythics',trial:trial.id,level,wins,tries:3,ended});
 }
 writeFileSync('docs/samples/mythics/trials.json',JSON.stringify(results,null,2)+'\n');
 console.log(JSON.stringify(results));

@@ -8,9 +8,6 @@ import { CAL_STONES_PER_DRAW, CHEST_STONES, CONTENT_KINDS, DAILY_CHEST_STONES, i
 import { buyChest, canBuy, peekShopChest, PRICE_GROW, readShop, SHOP, shopChest, shopPrice, stockLeft } from '../src/sim/chestShop';
 import { clearStones } from '../src/sim/calReward';
 import { ALL_HEROES } from '../src/sim/units';
-import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
-// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
-GEAR_SWITCH.on = true;
 
 const store = () => {
   const data: Record<string, string> = {};
@@ -156,33 +153,26 @@ test('the chest shop: prices, contents, a daily stock, and prices that rise with
   const m = fresh(11);
   m.crowns = 100000;
   assert.equal(shopPrice(m, 'bronze'), 600, 'the base price while the starter is all you own');
-  // (a bronze chest: its stones, and gear now and then)
-  let gear = 0;
+  // (a bronze chest: its stones)
   for (let i = 0; i < 3; i++) {
-    const before = { crowns: m.crowns, stones: stonesOf(m), gear: m.equipment?.length ?? 0 };
+    const before = { crowns: m.crowns, stones: stonesOf(m) };
     const loot = buyChest(m, 'bronze', DAY)!;
     assert.equal(m.crowns, before.crowns - 600);
     assert.equal(stonesOf(m) - before.stones, 1);
     assert.equal(loot.kind, 'bronze');
     assert.equal(loot.items.find((i) => i.type === 'stones')!.n, 1);
-    const got = loot.items.filter((i) => i.type === 'gear').length;
-    assert.equal(m.equipment?.length ?? 0, before.gear + got);
-    gear += got;
   }
   assert.equal(stockLeft(m, 'bronze', DAY), 0);
   assert.equal(canBuy(m, 'bronze', DAY), false, 'sold out for the day');
   assert.equal(buyChest(m, 'bronze', DAY), null);
   assert.equal(m.crowns, 100000 - 1800);
   assert.equal(stockLeft(m, 'bronze', DAY + 1), 3, 'it restocks the next day');
-  // (SEVEN-SLOT GEAR's economy: a silver chest holds gear 60% of the time, a gold one always)
+  // (the silver and gold chests: their stones)
   for (const kind of ['silver', 'gold'] as const) {
     const loot = buyChest(m, kind, DAY)!;
-    assert.equal(loot.items.filter((i) => i.type === 'gear').length, kind === 'gold' ? 1 : loot.items.filter((i) => i.type === 'gear').length, kind);
-    assert.ok(loot.items.filter((i) => i.type === 'gear').length <= 1, kind);
     assert.equal(loot.items.find((i) => i.type === 'stones')!.n, shopChest(kind).stones);
     assert.equal(m.crowns, 100000 - 1800 - (kind === 'silver' ? 2400 : 11400));
   }
-  assert.ok(gear >= 0);
   // (a poor player buys nothing, and a look at the shop changes nothing)
   const poor = fresh(12);
   poor.crowns = 599;

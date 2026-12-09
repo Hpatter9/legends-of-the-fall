@@ -7,8 +7,6 @@ import { bookIcon } from './bookArt';
 import { bookById } from './sim/bookData';
 import { ORE_ICON } from './oreView';
 import { ORES } from './sim/awakenMats';
-import { itemIcon } from './equipView';
-import { EQUIP_BASES, stashFull } from './sim/equipment';
 import { bestChest, chestKind, openAll, openChest, sumLoot, type ChestKind, type Loot, type LootItem } from './sim/armyStars';
 import { TOME_SIZES } from './sim/tomes';
 import { TOME_ICON } from './tomeArt';
@@ -16,9 +14,6 @@ import { spellIcon } from './spellIcons';
 import { armyById } from './sim/armies';
 import { saveMeta, type Meta } from './sim/meta';
 import { tierOf } from './sim/tiers';
-import { UNITS } from './sim/units';
-import { portrait } from './render/sheets';
-import { gearIcon } from './render/items';
 import { play } from './render/sound';
 import { ICONS, icon } from './menuArt';
 import { sweepUrl, type SweepIcon } from './sweepIconRules';
@@ -36,10 +31,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 /** Fill `host` with the stash: nothing when it is empty. A tap on a chest opens it; `onChange` runs after the meta changes (and the opening is closed). */
 export function drawChestStash(host: HTMLElement, m: Meta, onChange: () => void): void {
   host.replaceChildren();
-  // (RUN-GEAR-2: the cart wears a red "full" tag once the stash is full, so pieces from runs wait on it; it shows with no chests too)
-  const full = stashFull(m);
-  host.classList.toggle('empty', m.stash.length === 0 && !full);
-  if (full) host.append(el('i', 'csFull', 'Full'));
+  host.classList.toggle('empty', m.stash.length === 0);
   if (!m.stash.length) return;
   // (one chest stands for the whole pile: the best one waiting, with how many there are beside it; a tap opens that best one)
   const i = bestChest(m.stash);
@@ -125,7 +117,7 @@ function raysCanvas(kind: ChestKind): HTMLCanvasElement {
   return c;
 }
 
-/** The reward line's picture: a hero's face, a piece of gear's icon, or the crown. */
+/** The reward line's picture: the crown, the stones, a tome, an ore, a spell, a book or a relic. */
 function lootIcon(it: LootItem): HTMLElement {
   if (it.type === 'crowns') return icon(ICONS.crowns, 'lootIco');
   if (it.type === 'stones') return icon(ICONS.stones, 'lootIco');
@@ -135,11 +127,7 @@ function lootIcon(it: LootItem): HTMLElement {
   if (it.type === 'book' && it.book && bookById(it.book)) return bookIcon(bookById(it.book)!, 48);
   // (KEPT-RELICS: a bundle of relic shards: the relic's own icon at the rank they took it to)
   if (it.type === 'relic' && it.relic) return relicIcon(it.relic, it.rank ?? 0, { px: 48 });
-  if (it.type === 'gear' && it.equip) return itemIcon({ ...it.equip, id: 0 }, EQUIP_BASES[it.equip.base].slot, 'small');
-  if (it.type === 'gear') return icon(gearIcon(it.ref ?? 'weapon', 1), 'lootIco');
-  const face = portrait(UNITS[it.ref ?? ''].sheet, 48);
-  face.className = 'lootFace';
-  return face;
+  return el('span', 'lootIco');
 }
 
 /** The chest-opening moment: the chest shakes, its lid bursts off in a flood of light, and the rewards fly out into a row of cards. `then` runs when it is closed. */
@@ -188,7 +176,7 @@ export function showChest(loot: Loot, then: () => void): void {
   });
   loot.items.forEach((it, i) => {
     at(1500 + i * 520, () => {
-      const card = el('div', `lootCard ${it.type}${it.prize ? ' prize' : ''}${it.rarity ? ` r${it.rarity}` : ''}`);
+      const card = el('div', `lootCard ${it.type}${it.prize ? ' prize' : ''}`);
       card.append(lootIcon(it), el('span', '', it.text));
       list.append(card);
       play(it.prize ? 'merge' : 'summon');
@@ -206,7 +194,7 @@ export function showChest(loot: Loot, then: () => void): void {
     pic.root.classList.add('burst');
     list.replaceChildren(
       ...loot.items.map((it) => {
-        const card = el('div', `lootCard ${it.type}${it.prize ? ' prize' : ''}${it.rarity ? ` r${it.rarity}` : ''}`);
+        const card = el('div', `lootCard ${it.type}${it.prize ? ' prize' : ''}`);
         card.style.animation = 'none';
         card.append(lootIcon(it), el('span', '', it.text));
         return card;
@@ -223,7 +211,7 @@ const KIND_ORDER: readonly ChestKind[] = ['bronze', 'daily', 'silver', 'gold', '
 
 /**
  * Open all's moment: one chest (the best of the pile) bursts once, then one summary of everything the chests held: the totals of
- * crowns, stones and each size of tome, then the gear, the best first. No chest-by-chest animation; a tap hurries it along, and with
+ * crowns, stones and each size of tome, then the spells, books and relic shards. No chest-by-chest animation; a tap hurries it along, and with
  * reduced motion everything is simply there. `then` runs when it is closed.
  */
 export function showChestSummary(loots: readonly Loot[], then: () => void): void {
@@ -249,15 +237,11 @@ export function showChestSummary(loots: readonly Loot[], then: () => void): void
   tile(ICONS.stones, sum.stones, sum.stones === 1 ? 'stone' : 'stones');
   for (const size of TOME_SIZES) if (sum.tomes[size]) tile(TOME_ICON[size], sum.tomes[size]!, `${size} tome${sum.tomes[size] === 1 ? '' : 's'}`);
   for (const d of sum.ores) tile(ORE_ICON[d.trait], d.n, ORES[d.trait].name);
-  const gearHead = el('div', 'allGearHead', `${sum.spells.length ? `Spells learnt: ${sum.spells.length} · ` : ''}${sum.books.length ? `Books found: ${sum.books.length} · ` : ''}${sum.gear.length ? `Gear won: ${sum.gear.length}, the best first` : 'No gear this time'}`);
+  const found = [sum.spells.length ? `Spells learnt: ${sum.spells.length}` : '', sum.books.length ? `Books found: ${sum.books.length}` : '', sum.relics.length ? `Relic shards: ${sum.relics.length} bundle${sum.relics.length === 1 ? '' : 's'}` : ''].filter(Boolean);
+  const gearHead = el('div', 'allGearHead', found.length ? found.join(' · ') : 'No spells, books or relics this time');
   const list = el('div', 'chestLoot allGear');
   for (const it of [...sum.spells, ...sum.books, ...sum.relics]) {
     const card = el('div', `lootCard spell${it.type !== 'relic' || it.prize ? ' prize' : ''}`);
-    card.append(lootIcon(it), el('span', '', it.text));
-    list.append(card);
-  }
-  for (const it of sum.gear) {
-    const card = el('div', `lootCard gear${it.prize ? ' prize' : ''}${it.rarity ? ` r${it.rarity}` : ''}`);
     card.append(lootIcon(it), el('span', '', it.text));
     list.append(card);
   }
@@ -281,7 +265,7 @@ export function showChestSummary(loots: readonly Loot[], then: () => void): void
   timers.push(window.setTimeout(() => {
     play('star');
     reveal();
-    timers.push(window.setTimeout(() => play(sum.gear.some((g) => g.prize) || sum.tomes.large || sum.spells.length ? 'merge' : 'summon'), 300));
+    timers.push(window.setTimeout(() => play(sum.relics.some((g) => g.prize) || sum.tomes.large || sum.spells.length ? 'merge' : 'summon'), 300));
   }, 700));
   root.addEventListener('click', (e) => {
     if (e.target !== go && !root.classList.contains('shown')) reveal();

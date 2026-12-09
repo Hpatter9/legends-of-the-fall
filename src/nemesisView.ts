@@ -461,7 +461,7 @@ function drawSpoils(m: Meta, pane: HTMLElement, hooks: BoardHooks, redraw: () =>
     b.prepend(face(n, 40));
     if (RANK_BADGE[n.rank]) b.prepend(icon(RANK_BADGE[n.rank], 'nmRankBadge'));
   }
-  menuNote(pane, 'A relic choice for your next army run, and the warchiefs’ name plates, come to the Spoils later in the War.');
+  menuNote(pane, 'A Boon choice for your next army run, and the warchiefs’ name plates, come to the Spoils later in the War.');
 }
 
 /** A nemesis's card: what is known of it, its place on the Council, what it remembers of you, and what slaying it pays. */

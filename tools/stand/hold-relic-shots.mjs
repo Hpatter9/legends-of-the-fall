@@ -79,7 +79,7 @@ try {
     assert.equal(await toChoice(page, 5), 'choice');
     await page.waitForTimeout(500);
     const said = await page.evaluate(() => document.querySelector('.stChoiceHold small').textContent);
-    assert.match(said, /\+\d+ gold and a relic/);
+    assert.match(said, /\+\d+ gold and a Boon/);
     await shot(page, 'choice-393x852');
     // (hold, and fight the bonus wave out quickly; the relic's plate shows as it is won)
     await page.evaluate(() => document.querySelector('.stChoiceHold').click());

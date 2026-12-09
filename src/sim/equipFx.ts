@@ -1,9 +1,10 @@
-// What a hero's worn equipment does in a fight beyond its stats: the signature abilities of the Epic and better pieces
-// (`equipBases.ts` lists them, `equipment.ts` says which are active and how strong). They run on the sim's own hooks:
+// What a hero's signature abilities do in a fight beyond its stats: the abilities its talents, its awakening and its runes switch on
+// (`Boost.equip.abilities`; most are listed in the old gear catalogue, `equipBases.ts`, which the lasting gear once switched on too, until
+// KEPT-RELICS took it away). They run on the sim's own hooks:
 // after a blow lands (`fxBlow`), when a blow is taken (`fxStruck`), on a kill (`fxKill`), at the start (`fxStart`), every
 // tick (`fxTick`), when the wearer is low (`fxHurt`) and when it would fall (`fxRevive`). They use the sim's own statuses
 // (burning and bleeding, stun, slow, haste, shields, the war banner, taunt) and its skill stream for chances, and only
-// ever touch fights with equipment on a hero, so every other fight plays out as before. Pure rules: no Pixi, no DOM.
+// ever touch fights with such an ability on a hero, so every other fight plays out as before. Pure rules: no Pixi, no DOM.
 
 import { apart, atkOf, defenceOf, hurt, wayTo, type Battle, type BattleEvent, type Unit } from './battle';
 import { BANNER_MULT, foesOf, gain, mendUnit, roll } from './abilities';
@@ -11,7 +12,6 @@ import { ABILITIES, type Ability, type Kind } from './equipBases';
 import { TALENT_ABILITIES } from './talents';
 import { MANA_MAX } from './spells';
 import { AILMENT_SWITCH, chillFor, cleanse, dotOf, setDot, stunFor } from './ailments';
-import { powerBlow, powerKill, powerStart, powerStruck, powerTick } from './setPowers';
 
 const DIRS = [
   [1, 0],
@@ -181,8 +181,6 @@ export function fxBlow(b: Battle, by: Unit, to: Unit, crit: boolean, dmg: number
     else if (a.trig === 'nth' && counted(by, a.id) % (a.n ?? 1) === 0) fire(b, by, a, s, to, dmg, out, true);
     else if (a.trig === 'crit' && crit && lucky(b, p)) fire(b, by, a, s, to, dmg, out, true);
   }
-  // (SEVEN-SLOT GEAR: the full sets' and legends' powers, `setPowers.ts`)
-  powerBlow(b, by, to, crit, dmg, out);
 }
 
 /** When a blow is about to land on `me` (`dmg` after guards): the `struck` abilities. `melee` is false for splash and the like. */
@@ -193,14 +191,12 @@ export function fxStruck(b: Battle, attacker: Unit, me: Unit, dmg: number, blow:
     const go = a.n ? counted(me, a.id) % a.n === 0 : lucky(b, nums(a, s).p);
     if (go) fire(b, me, a, s, attacker, dmg, out, true);
   }
-  powerStruck(b, attacker, me, out);
 }
 
 /** A kill: the killer's `kill` abilities (`victim` stands where it fell). */
 export function fxKill(b: Battle, by: Unit, victim: Unit, out: BattleEvent[]): void {
   if (!by.eq) return;
   for (const { a, s } of abilitiesOf(by)) if (a.trig === 'kill' && lucky(b, nums(a, s).p)) fire(b, by, a, s, victim, 0, out, true);
-  powerKill(b, by, victim, out);
 }
 
 /** The start of the fight: the `start` abilities. */
@@ -208,7 +204,6 @@ export function fxStart(b: Battle, u: Unit): void {
   if (!u.eq) return;
   const out: BattleEvent[] = [];
   for (const { a, s } of abilitiesOf(u)) if (a.trig === 'start') fire(b, u, a, s, undefined, 0, out, false);
-  powerStart(b, u);
 }
 
 /** Each tick: the wearer's regen, and the `tick` abilities (every `n` seconds). */
@@ -216,7 +211,6 @@ export function fxTick(b: Battle, u: Unit, out: BattleEvent[]): void {
   if (!u.eq) return;
   if (u.eq.regen && b.t % 1000 === 0) mendUnit(u, u.maxHp * u.eq.regen, out);
   for (const { a, s } of abilitiesOf(u)) if (a.trig === 'tick' && b.t % ((a.n ?? 1) * 1000) === 0) fire(b, u, a, s, undefined, 0, out, !!a.show);
-  powerTick(b, u, out);
 }
 
 /** After the wearer took damage and still stands: the `low` abilities, once each. */

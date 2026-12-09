@@ -19,7 +19,7 @@ export const BUILDINGS: Record<BuildingId, Building> = {
   treasury: { id: 'treasury', name: 'Treasury', perLevel: '+10 starting gold', costs: [50, 100, 180, 300, 500] },
   barracks: { id: 'barracks', name: 'Barracks', perLevel: '+6% hp for every hero', costs: [60, 120, 200, 320, 520, 850, 1400] },
   // (KEPT-RELICS: the Armoury is the Reliquary now, on the same plot: its attack kept, and a little more of the relics by level, `reliquaryShards`)
-  armoury: { id: 'armoury', name: 'Reliquary', perLevel: '+5% attack for every hero; repairs 4% cheaper; more relic shards at levels 2, 4 and 6', costs: [60, 120, 200, 320, 520, 850, 1400] },
+  armoury: { id: 'armoury', name: 'Reliquary', perLevel: '+5% attack for every hero; more relic shards at levels 2, 4 and 6', costs: [60, 120, 200, 320, 520, 850, 1400] },
   stable: { id: 'stable', name: 'Stable', perLevel: '+4% move speed for every hero', costs: [60, 120, 200, 320, 520] },
   library: { id: 'library', name: 'Library', perLevel: '+6% XP from every fight; study goes faster, and more heroes can study at once', costs: [60, 120, 200, 320, 520] },
   // (KING-FIRST 1: seven levels; each opens a row of the king's school, levels 1 to 4 also speed the mana, 5 to 7 add to the mana a fight starts with)
@@ -33,12 +33,14 @@ export type Castle = Record<BuildingId, number> & Partial<Record<RoomBuildingId 
 
 /* -------------------------------------------------------------- the room buildings (DEPTH-BUILD, docs/notes/depth-build.md) */
 
-/** The buildings that add no number of their own, only rooms (`rooms.ts`): the Smithy, the Watchtower and the Hall of Legends. (The
- *  Assault's Drill Yard went with the Assault, RELEASE-TRIM: a save that built it is paid back, `assaultGone.ts`.) */
+/** The buildings that add no number of their own, only rooms (`rooms.ts`): the Watchtower and the Hall of Legends. (The Assault's Drill
+ *  Yard went with the Assault, RELEASE-TRIM: a save that built it is paid back, `assaultGone.ts`. The Smithy went with the gear, KEPT-RELICS
+ *  4 and 5: it stays among the room buildings only so a save's Smithy and its works are read, to be taken down and paid back once,
+ *  `gearGone.ts`; it is never offered, drawn or counted in the castle's rank.) */
 export type RoomBuildingId = 'smithy' | 'watchtower' | 'hall';
-export const ROOM_BUILDING_IDS: RoomBuildingId[] = ['smithy', 'watchtower', 'hall'];
+export const ROOM_BUILDING_IDS: RoomBuildingId[] = ['watchtower', 'hall'];
 export const ROOM_BUILDINGS: Record<RoomBuildingId, { id: RoomBuildingId; name: string; blurb: string; costs: readonly number[] }> = {
-  smithy: { id: 'smithy', name: 'Smithy', blurb: 'A forge for the road: mending at the camp, patched gear, one hero whose gear never wears.', costs: [150, 400, 900] },
+  smithy: { id: 'smithy', name: 'Smithy', blurb: 'A forge for the road, gone with the gear.', costs: [150, 400, 900] },
   watchtower: { id: 'watchtower', name: 'Watchtower', blurb: 'Scouts and lookouts: opens march orders before a run, and in time the roads an army takes.', costs: [120, 350, 800] },
   hall: { id: 'hall', name: 'Hall of Legends', blurb: 'Where retired heroes stand and teach: one mentor seat a level, one for each calling.', costs: [600, 1200, 2000, 3000] },
 };
@@ -47,7 +49,7 @@ export const CHAPEL_COSTS: readonly number[] = [200, 450, 1000];
 
 /** Anything the builders can raise a level of. */
 export type SiteId = BuildingId | RoomBuildingId | 'chapel';
-export const isRoomBuilding = (id: string): id is RoomBuildingId => (ROOM_BUILDING_IDS as string[]).includes(id);
+export const isRoomBuilding = (id: string): id is RoomBuildingId => id === 'smithy' || (ROOM_BUILDING_IDS as string[]).includes(id);
 /** The costs of every level of a site. */
 export const siteCosts = (id: SiteId): readonly number[] => (id === 'chapel' ? CHAPEL_COSTS : isRoomBuilding(id) ? ROOM_BUILDINGS[id].costs : BUILDINGS[id].costs);
 export const siteName = (id: SiteId): string => (id === 'chapel' ? 'Chapel' : isRoomBuilding(id) ? ROOM_BUILDINGS[id].name : BUILDINGS[id].name);
@@ -185,9 +187,10 @@ export function readCastle(raw: unknown): Castle {
       const n = Math.floor(Number((raw as Record<string, unknown>)[id]));
       c[id] = Number.isFinite(n) ? Math.max(0, Math.min(maxLevel(id), n)) : 0;
     }
-  // (the room buildings and the Chapel's level: kept only when built, so a castle from before reads exactly as it did)
+  // (the room buildings and the Chapel's level: kept only when built, so a castle from before reads exactly as it did; a Smithy too, to be
+  //  paid back once, `gearGone.ts`)
   if (raw && typeof raw === 'object')
-    for (const id of [...ROOM_BUILDING_IDS, 'chapel'] as const) {
+    for (const id of [...ROOM_BUILDING_IDS, 'smithy', 'chapel'] as const) {
       const n = Math.floor(Number((raw as Record<string, unknown>)[id]));
       if (Number.isFinite(n) && n > 0) c[id] = Math.min(siteTop(id), n);
     }

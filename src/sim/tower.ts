@@ -13,9 +13,8 @@ import type { RunRecap } from './runRecap';
 import type { Battle, Boost, Stage } from './battle';
 import { CLASSIC_AREAS } from './board';
 import { spireArea } from './lands';
-import { armyById, armyIndex, armyUnlocked, ARMIES } from './armies';
+import { armyById, armyUnlocked, ARMIES } from './armies';
 import { BOSS_BANDS, FIELD_BANDS, FOE_BANDS } from './foes';
-import { GEAR, grantEquipment, itemName, rollEquipment } from './equipment';
 import { gearText, type Gear } from './gear';
 import { findGear, findPrice, floorRunes, foundLine, keepsFind, lastRuneLet, noteDrop, SOURCE, stow } from './runGear';
 import { FALLEN, healParty } from './health';
@@ -140,8 +139,6 @@ export interface TowerSummary {
   bronze: number;
   silver: number;
   gold: number;
-  /** The equipment dropped, by name. */
-  gear: string[];
   relics: number;
   heroes: number;
   newBest: boolean;
@@ -959,7 +956,7 @@ export function finishTower(run: Run, b: Battle, won: boolean, stars = 0): void 
     if (offer.length) {
       t.offer = offer;
       t.lastElite = t.cur?.fight?.elite;
-      run.found.push(`a choice of ${offer.length >= OFFER_SIZE ? 'three' : offer.length} relics, on the map`);
+      run.found.push(`a choice of ${offer.length >= OFFER_SIZE ? 'three' : offer.length} Boons, on the map`);
     } else found(findGear(run, rng, gearId(run), floor, 1, SOURCE.elite), SOURCE.elite);
   } else if (kind === 'boss') {
     // (a boss drops gear, and a relic if one is left)
@@ -1085,16 +1082,15 @@ export function openTreasure(run: Run): string[] | null {
 
 /* ------------------------------------------------------------------ the end of a run */
 
-/** What a run that reached `floors` floors pays besides crowns: chests (a bronze every 8 floors, a silver for each act boss, a gold for every third) and a chance of equipment. */
+/** What a run that reached `floors` floors pays besides crowns: chests (a bronze every 8 floors, a silver for each act boss, a gold for every third). */
 export function chestsFor(floors: number, bosses: number): { bronze: number; silver: number; gold: number } {
   return { bronze: Math.floor(floors / 8), silver: bosses, gold: Math.floor(bosses / 3) };
 }
-/** The chance of a piece of equipment from a run of `floors` floors. */
+/** The chance of a bundle of relic shards from a run of `floors` floors (the Last Stand's end, `stand.ts`: once a piece of equipment). */
 export const gearChance = (floors: number): number => (floors < 3 ? 0 : Math.min(0.9, 0.12 + 0.025 * floors));
 
 /**
- * Pay a lost tower run: its chests go into the stash and its equipment into the inventory, rolled from the run's seed,
- * once. Returns the summary (also kept on the run), or null while the run is still going.
+ * Pay a lost tower run: its chests go into the stash, once. Returns the summary (also kept on the run), or null while the run is still going.
  */
 export function settleTower(m: Meta, run: Run): TowerSummary | null {
   const t = run.tower;
@@ -1114,17 +1110,8 @@ export function settleTower(m: Meta, run: Run): TowerSummary | null {
   give(3, c.bronze);
   give(5, c.silver);
   give(10, c.gold);
-  const gear: string[] = [];
-  const rng = new Rng(mixSeed(run.seed, 0xe9a1));
-  const quality = floors >= 39 ? 'gold' : floors >= 13 ? 'silver' : 'bronze';
-  for (let i = 0; i < 1 + Math.floor(t.bosses / 2); i++) {
-    if (!rng.chance(gearChance(floors))) continue;
-    // (KEPT-RELICS 4: no piece with the gear off)
-    if (!GEAR.on) continue;
-    const item = grantEquipment(m, rollEquipment(rng, { quality, armyIndex: armyIndex(army.id), milestone: floors >= 39 }));
-    gear.push(itemName(item));
-  }
-  t.summary = { floors, act: t.act, crowns: t.crowns, ...c, gear, relics: run.relics?.length ?? 0, heroes: run.roster.length, newBest: floors > t.prevBest, abandoned: t.abandoned };
+  // (KEPT-RELICS 4: no piece of equipment, which was drawn last from its own stream)
+  t.summary = { floors, act: t.act, crowns: t.crowns, ...c, relics: run.relics?.length ?? 0, heroes: run.roster.length, newBest: floors > t.prevBest, abandoned: t.abandoned };
   return t.summary;
 }
 
@@ -1148,12 +1135,12 @@ function settleCalamity(m: Meta, run: Run): TowerSummary {
   m.calamity = { ...best, best: Math.max(best.best, maps), clears: best.clears + (run.cleared ? 1 : 0) };
   if (run.cleared) m.calamity.asc = Math.max(cleared, level);
   else if (best.asc !== undefined) m.calamity.asc = best.asc;
-  // (a calamity cleared whole pays the finish: crowns, shards, a Legendary piece of gear, a title, and a Rift Cache)
-  const clear = run.cleared ? payClear(m, run.seed, level, armyIndex(army.id)) : undefined;
+  // (a calamity cleared whole pays the finish: crowns, stones, a Legendary relic's shards, a title, and a Rift Cache)
+  const clear = run.cleared ? payClear(m, run.seed, level) : undefined;
   // (the rift ores its bosses and mini-bosses dropped, a loss's too)
   const ores = sumOres(t.ores ?? []);
   grantOres(m, ores);
-  t.summary = { floors: t.spots ?? Math.max(0, run.stage - 1), act: Math.min(t.act, t.maps ?? t.act), crowns: t.crowns + bonus + (clear?.crowns ?? 0), ...c, gear: [], relics: run.relics?.length ?? 0, heroes: run.roster.length, newBest: maps > best.best, maps, cleared: !!run.cleared, abandoned: t.abandoned, ...(level ? { ascension: level } : {}), ...(clear ? { clear } : {}), recaps: t.recaps ?? [], ...(ores.length ? { ores } : {}) };
+  t.summary = { floors: t.spots ?? Math.max(0, run.stage - 1), act: Math.min(t.act, t.maps ?? t.act), crowns: t.crowns + bonus + (clear?.crowns ?? 0), ...c, relics: run.relics?.length ?? 0, heroes: run.roster.length, newBest: maps > best.best, maps, cleared: !!run.cleared, abandoned: t.abandoned, ...(level ? { ascension: level } : {}), ...(clear ? { clear } : {}), recaps: t.recaps ?? [], ...(ores.length ? { ores } : {}) };
   return t.summary;
 }
 

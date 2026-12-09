@@ -3,7 +3,7 @@
 // (`shots.mjs`). The same shape as the fixture in test/remove-dynasty.test.ts.
 import { startedMeta } from '../../src/sim/meta';
 import { xpFor } from '../../src/sim/levels';
-import { EQUIP_BASE_IDS, equipItem, grantEquipment } from '../../src/sim/equipment';
+import { EQUIP_BASES, EQUIP_BASE_IDS, grantEquipment } from '../../src/sim/equipment';
 import { ALL_HEROES } from '../../src/sim/units';
 
 export function oldSave(): Record<string, unknown> {
@@ -16,7 +16,7 @@ export function oldSave(): Record<string, unknown> {
   m.xp.samurai = xpFor(65);
   m.crowns = 4200;
   const sword = grantEquipment(m, { base: EQUIP_BASE_IDS[0], rarity: 3, level: 10 });
-  equipItem(m, 'knight', sword.id);
+  m.equipped = { knight: { [EQUIP_BASES[sword.base].slot]: sword.id } };
   const raw = JSON.parse(JSON.stringify(m)) as Record<string, unknown>;
   raw.dynasty = {
     v: 1, start: 20260801, told: 3, regulars: ['samurai'], scenes: ['knight+samurai'],

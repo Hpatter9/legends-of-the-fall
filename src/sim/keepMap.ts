@@ -3,8 +3,7 @@
 // and an outer one a side (the south side is the gate's and has none). A side's outer plot opens once its inner plot has a building.
 // Pure rules: no DOM, no randomness.
 
-import { BUILDING_IDS, ROOM_BUILDING_IDS, chapelLevel, siteLevel, type Castle, type SiteId, type Works } from './castle';
-import { GEAR } from './equipment';
+import { BUILDING_IDS, ROOM_BUILDING_IDS, chapelLevel, siteLevel, siteTop, type Castle, type SiteId, type Works } from './castle';
 
 export type Side = 'N' | 'NE' | 'SE' | 'SW' | 'NW';
 export const SIDES: readonly Side[] = ['N', 'NE', 'SE', 'SW', 'NW'];
@@ -18,8 +17,11 @@ export const ringOf = (p: PlotId): 1 | 2 => (p.endsWith('2') ? 2 : 1);
 export const innerOf = (s: Side): PlotId => `${s}1` as PlotId;
 export const outerOf = (s: Side): PlotId => `${s}2` as PlotId;
 
-/** Every site that can stand on the map (ten, one a plot). */
+/** Every site that can stand on the map (nine, one a plot; the Smithy went with the gear, KEPT-RELICS 4 and 5). */
 export const MAP_SITES: readonly SiteId[] = [...BUILDING_IDS, 'chapel', ...ROOM_BUILDING_IDS];
+/** The sites a saved map is read with: the Smithy too, so a save's is read where it stood, to be taken down and its plot freed once
+ *  (`gearGone.ts` `freePlot`). */
+const READ_SITES: readonly SiteId[] = [...MAP_SITES, 'smithy'];
 
 /** The map's record in the save: which site stands on which plot. */
 export interface KeepMap {
@@ -89,7 +91,7 @@ export function readKeep(raw: unknown): KeepMap {
   if (!plots || typeof plots !== 'object') return k;
   for (const p of PLOT_IDS) {
     const id = (plots as Record<string, unknown>)[p];
-    if (typeof id === 'string' && (MAP_SITES as readonly string[]).includes(id) && !plotOf(k, id as SiteId)) k.plots[p] = id as SiteId;
+    if (typeof id === 'string' && (READ_SITES as readonly string[]).includes(id) && !plotOf(k, id as SiteId)) k.plots[p] = id as SiteId;
   }
   for (const p of PLOT_IDS) if (ringOf(p) === 2 && k.plots[p] && !k.plots[innerOf(sideOf(p))]) delete k.plots[p];
   return k;
@@ -148,10 +150,15 @@ export const openPlots = (k: KeepMap): PlotId[] => PLOT_IDS.filter((p) => plotOp
 /** The sites a plot's card offers: every site with no plot yet, the Chapel first while it is unbuilt (it opens the spellbook). */
 export function sitesToPlace(m: KeepMeta): SiteId[] {
   const k = m.keep ?? { plots: {} };
-  // (KEPT-RELICS 4: with the gear gone the Smithy, which only cared for gear, is never raised)
-  const free = MAP_SITES.filter((id) => !plotOf(k, id) && !siteStands(m, id) && (GEAR.on || id !== 'smithy'));
+  const free = MAP_SITES.filter((id) => !plotOf(k, id) && !siteStands(m, id));
   return free.sort((a, b) => (a === 'chapel' ? -1 : b === 'chapel' ? 1 : 0));
 }
+
+/** The castle's rank: every site's level added, the Chapel's too (KEEP-MAP 3). */
+export const castleRank = (m: KeepMeta): number => MAP_SITES.reduce((n, id) => n + (id === 'chapel' ? chapelLevel(m) : siteLevel(m.castle, id)), 0);
+/** The most the castle's rank can be: every site that can stand at its top. The Smithy is not one (it went with the gear, KEPT-RELICS 5),
+ *  so a castle built to its top reaches the keep's top stage. */
+export const castleTopRank = (): number => MAP_SITES.reduce((n, id) => n + siteTop(id), 0);
 
 /** KEEP-MAP 3: the keep's stage (0 to 5) by the castle's rank (every site's level added) as a share of the most it can be: a tower-house;
  *  a tower with turrets and a hall; a donjon of four towers; a gothic chapel wing; spires and heraldry; the great citadel at the top. */

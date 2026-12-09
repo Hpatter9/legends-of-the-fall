@@ -2,7 +2,6 @@ import { isMythic } from '../src/sim/mythicRules';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addUnit, atkOf, startBattle } from '../src/sim/battle';
-import { itemStats } from '../src/sim/equipment';
 import { lastingBoost } from '../src/sim/levels';
 import { powerOf } from '../src/sim/power';
 import { gradeBoost } from '../src/sim/run';
@@ -122,10 +121,6 @@ test("talents' health and attack nodes give score points, and gear gives its bas
   assert.equal(steel.stats, undefined);
   assert.deepEqual(knight.find((n) => n.id === 'knight:1b')!.scores, { str: 2 }, 'the Knight strikes with STR');
   assert.deepEqual(TREES.archer.nodes.filter((n) => n.tier === 1 && n.scores?.dex).length, 1, 'the Archer strikes with DEX');
-  assert.equal(itemStats({ base: 'plateCuirass', rarity: 1, level: 1 }).scores, undefined);
-  assert.deepEqual(itemStats({ base: 'plateCuirass', rarity: 2, level: 1 }).scores, { con: 1 });
-  assert.deepEqual(itemStats({ base: 'plateCuirass', rarity: 4, level: 1 }).scores, { con: 2 });
-  assert.deepEqual(itemStats({ base: 'healerLyre', rarity: 5, level: 1 }).scores, { cha: 2 });
   // (and a fight reads them: CON +2 is one more point of modifier, +5% of body health; the Knight's CON 17 is +3 at level 1)
   const extra = statMults('knight', { level: 1, equip: { scores: { con: 2 } } });
   assert.ok(Math.abs(extra.hp - 1.2 / 1.15) < 1e-9);

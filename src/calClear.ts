@@ -2,10 +2,8 @@
 // and the victory screen of a Calamity cleared whole (the finishing reward: crowns, summoning stones, a Legendary piece of gear, a title).
 // Both fill a card the tower view has made. They only read the run and the summary; nothing here changes the game.
 
-import { itemIcon } from './equipView';
 import { chestPicture } from './chestStash';
 import { CAL_MAPS } from './sim/calamity';
-import { EQUIP_BASES, RARITY_NAMES, type Equipment } from './sim/equipment';
 import { RELICS } from './sim/relics';
 import type { MapRecap, TowerSummary } from './sim/tower';
 import { ICONS, icon } from './menuArt';
@@ -59,7 +57,7 @@ export function mapRecapCard(card: HTMLElement, r: MapRecap, onDone: () => void,
   card.append(stats);
   const parts = [
     group('Rift ores', sumOres(r.ores ?? []).map((d) => oreChip(d, `for the ${classWord(d.trait)} heroes`))),
-    group('Relics found', r.relics.filter((id) => RELICS[id]).map((id) => chip(iconImg(relicIcon(id), RELICS[id].name), RELICS[id].name))),
+    group('Boons found', r.relics.filter((id) => RELICS[id]).map((id) => chip(iconImg(relicIcon(id), RELICS[id].name), RELICS[id].name))),
     group('Gear found', r.gear.map((g) => el('span', 'ccLine', g))),
     group('Heroes who joined', r.heroes.map((h) => el('span', 'ccLine', h))),
     group('Events met', r.events.map((e) => el('span', 'ccLine', e))),
@@ -122,15 +120,7 @@ export function victoryCard(card: HTMLElement, s: TowerSummary, onDone: () => vo
   const rewards: (HTMLElement | null)[] = [];
   // the rift ores the run's bosses and mini-bosses dropped, and the clear's Rift Cache (`awakenMats.ts`)
   rewards.push(group('Rift ores', [...(s.ores ?? []).map((d) => oreChip(d)), ...(c.cache ? [cacheChip(c.cache)] : [])]));
-  // the gear (an old clear's), or KEPT-RELICS 4's Legendary relic shards in its place
-  if (c.gear) {
-    const gearItem: Equipment = { id: 0, base: c.gear.base, rarity: c.gear.rarity as Equipment['rarity'], level: c.gear.level };
-    const gear = el('div', `ccGear r${c.gear.rarity}`);
-    const gw = el('span');
-    gw.append(el('b', '', c.gear.name), el('small', '', `${RARITY_NAMES[c.gear.rarity]} · Lv ${c.gear.level}`));
-    gear.append(itemIcon(gearItem, EQUIP_BASES[c.gear.base]?.slot ?? 'weapon'), gw);
-    rewards.push(group('A piece of gear', [gear]));
-  }
+  // KEPT-RELICS 4's Legendary relic shards, in the place of the piece of gear
   if (c.relic) {
     const relic = el('div', 'ccGear r4');
     const rw = el('span');
@@ -151,7 +141,7 @@ export function victoryCard(card: HTMLElement, s: TowerSummary, onDone: () => vo
   // what the run itself held
   const total = (s.recaps ?? []).reduce((n, r) => ({ spots: n.spots + r.spots, relics: n.relics + r.relics.length, events: n.events + r.events.length }), { spots: 0, relics: 0, events: 0 });
   const stats = el('div', 'ccStats');
-  stats.append(row('Spots cleared', String(s.floors || total.spots)), row('Relics', String(s.relics)), row('Heroes', String(s.heroes)), row('Events met', String(total.events)));
+  stats.append(row('Spots cleared', String(s.floors || total.spots)), row('Boons', String(s.relics)), row('Heroes', String(s.heroes)), row('Events met', String(total.events)));
   rewards.push(group('The run', [stats]));
   card.append(...rewards.filter((x): x is HTMLElement => !!x));
   const go = el('button', 'primary', 'Back to camp');

@@ -12,7 +12,7 @@ import { SYSTEM_FINDERS } from './systemTips';
 export type TipId = 'home' | 'deploy' | 'fight' | 'mana' | 'skill' | 'ult' | 'summon' | 'crowns' | SystemTipId;
 
 /** The tips for the newer systems: each shows once, the first time its element is on the page and open to the player. */
-export type SystemTipId = 'calamity' | 'tower' | 'talents' | 'castle' | 'spellbook' | 'stash' | 'equipment' | 'recycle' | 'retry' | 'autoReplay' | 'runes';
+export type SystemTipId = 'calamity' | 'tower' | 'talents' | 'castle' | 'spellbook' | 'stash' | 'recycle' | 'retry' | 'autoReplay' | 'runes';
 
 /** Where a tip's bubble is shown: on the home screen, or in the game (not under the recruit page or a result). */
 interface TipDef {
@@ -38,7 +38,6 @@ export const TIPS: Readonly<Record<TipId, TipDef>> = {
   castle: { text: 'Each build takes real time, and the builders do one at a time. It carries on while the game is closed.', page: 'home' },
   spellbook: { text: 'Your spells: up to four as stars open slots, three of your ruler\'s school and one of any. Spare mana fills your Decree.', page: 'home' },
   stash: { text: 'Chests from army stars wait on the cart. Tap one to open it.', page: 'home' },
-  equipment: { text: 'Equip best puts the strongest spare gear on this hero. Chests drop more.', page: 'any' },
   recycle: { text: 'Drag a spare hero off the bench and a Recycle spot appears: drop it there to turn it back into gold.', page: 'game', during: 'deploy' },
   retry: { text: 'Lives: the party shares ten, and a fallen hero rises after 5 seconds for one. With none left, the fallen stay down.', page: 'game' },
   // (FIRST-HOUR: the first rune came with no word; RUNE-FLOAT: it floats over the bar)

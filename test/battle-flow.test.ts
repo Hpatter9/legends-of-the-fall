@@ -1,8 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HEROES } from '../src/sim/units';
-import { makeGear } from '../src/sim/gear';
-import { equipBestRun } from '../src/sim/runGear';
 import { mvpKind, newRecap, noteFightStats, notePayout, recapOf } from '../src/sim/runRecap';
 import { merge } from '../src/sim/merge';
 import { LIVES } from '../src/sim/lives';
@@ -98,47 +96,6 @@ test('lives spent are saved with the run, and a run without the field has them a
   const old = JSON.parse(JSON.stringify(newRun(13))) as Run;
   delete old.lives;
   assert.equal(livesLeft(old), LIVES);
-});
-
-test('the pack\'s best gear goes on the fielded heroes, strongest first, and the rest stays in the pack', () => {
-  // (a run on the old rules, saved before RUN-GEAR; a real-gear run's Equip best is in test/run-gear.test.ts)
-  const r = newRun(21);
-  delete r.real;
-  const [a, b] = r.roster;
-  r.squad = [a.id, b.id];
-  const low = makeGear(1, 'weapon', 1);
-  const mid = makeGear(2, 'weapon', 2);
-  const high = makeGear(3, 'weapon', 3);
-  const armour = makeGear(4, 'armour', 2);
-  a.gear = { weapon: low };
-  r.items = [mid, high, armour];
-  const changed = equipBestRun(r, [a.id, b.id]);
-  assert.equal(changed, 3);
-  const weapons = [a, b].map((h) => h.gear?.weapon?.id).sort();
-  assert.deepEqual(weapons, [2, 3]);
-  // (the worn low piece went back to the pack)
-  assert.deepEqual(r.items!.map((g) => g.id), [1]);
-  const armoured = [a, b].filter((h) => h.gear?.armour?.id === 4);
-  assert.equal(armoured.length, 1);
-  // (a second go changes nothing)
-  assert.equal(equipBestRun(r, [a.id, b.id]), 0);
-});
-
-test('equipping the best leaves heroes not named alone, and no piece is on two heroes', () => {
-  const r = newRun(22);
-  delete r.real;
-  r.gold = 1000;
-  summon(r);
-  const [a, b, c] = r.roster;
-  const mine = makeGear(1, 'charm', 3);
-  c.gear = { charm: mine };
-  r.items = [makeGear(2, 'charm', 1), makeGear(3, 'charm', 2)];
-  equipBestRun(r, [a.id, b.id]);
-  assert.equal(c.gear?.charm?.id, 1);
-  const worn = [a, b, c].flatMap((h) => Object.values(h.gear ?? {}).map((g) => g.id));
-  const all = [...worn, ...(r.items ?? []).map((g) => g.id)];
-  assert.equal(new Set(all).size, all.length);
-  assert.equal(all.length, 3);
 });
 
 test('the run\'s recap adds up the waves: time, wins, per-kind figures with the highest grade, XP, levels, crowns and chests', () => {

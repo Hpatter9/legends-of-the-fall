@@ -16,11 +16,10 @@ export type CurseId = 'noShop' | 'healHalf' | 'secondForm';
 export interface Orders {
   mod?: MarchMod;
   curse?: CurseId;
-  /** (Later batches: the route, the Chapel's Vigil and the Smithy's marked hero.) */
+  /** (Later batches: the route and the Chapel's Vigil. The Smithy's marked hero went with the gear, KEPT-RELICS 5.) */
   route?: string;
   /** The Chapel's Vigil (`chapelRooms.ts`): how a hero rises when a life raises it (TEN-LIVES; a heart, before). */
   vigil?: VigilId;
-  marked?: string;
   /** The Mage Tower's Spell Lectern (`lectern.ts`): the spare spell carried, and whether it has been swapped in. */
   spare?: string;
   spareUsed?: boolean;
@@ -141,7 +140,7 @@ export function readOrders(raw: unknown): Orders | undefined {
   const out: Orders = {};
   if (mod) out.mod = mod;
   if (mod === 'cursed') out.curse = CURSE_IDS.includes(o.curse as CurseId) ? o.curse : 'healHalf';
-  for (const k of ['route', 'marked', 'spare'] as const) if (typeof o[k] === 'string') out[k] = o[k];
+  for (const k of ['route', 'spare'] as const) if (typeof o[k] === 'string') out[k] = o[k];
   if (o.spareUsed === true) out.spareUsed = true;
   if (isVigil(o.vigil)) out.vigil = o.vigil;
   return Object.keys(out).length ? out : undefined;
@@ -175,6 +174,3 @@ export function routesOf(lands: readonly Area[], castle: Castle | undefined): Ar
 export const routeLand = (o: Orders | undefined, lands: readonly Area[]): Area | undefined => (o?.route && (lands as readonly string[]).includes(o.route) ? (o.route as Area) : undefined);
 /** Far Sight: the short card after each wave names the next wave's foes. */
 export const farSight = (castle: Castle | undefined): boolean => roomOpen(castle, 'farSight');
-
-/** The Smithy's Master's Mark: the hero the run marked, whose gear does not wear (only with the room). */
-export const markedHero = (run: { orders?: Orders; castle?: Castle }, kind: string): boolean => !!run.orders?.marked && run.orders.marked === kind && roomOpen(run.castle, 'mastersMark');

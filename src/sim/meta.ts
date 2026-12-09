@@ -21,10 +21,10 @@ import { ALL_HEROES, HEROES } from './units';
 import { readStarter, starterPacks, type Starter } from './starter';
 import { MAX_STARS, starCrowns } from './stars';
 import { BOSS_IDS } from './foes';
-import { GEAR, readCart, readEquipment, readEquipped, type CartPiece, type EquipSlot, type Equipment } from './equipment';
+import { readCart, readEquipment, readEquipped, type CartPiece, type EquipSlot, type Equipment } from './equipment';
 import { settleGearGone, type GearGone } from './gearGone';
 import { GEAR_V, migrateGear, type GearNote } from './gearMigrate';
-import { claimLegends, readLegends } from './legends';
+import { readLegends } from './legends';
 import { readRemedies, type RemedyId } from './remedies';
 import { migrateArmies, readSeen, seenFor, type ArmyRecord } from './armies';
 import { readStash } from './armyStars';
@@ -143,7 +143,8 @@ export interface Meta {
   achievements: string[];
   /** The achievements whose crowns have been claimed (an older save's earned ones were paid at once, so they count as claimed). */
   claimed?: string[];
-  /** The permanent equipment owned, worn or spare (`equipment.ts`; missing is none). */
+  /** The permanent equipment owned, worn or spare (`equipment.ts`; missing is none). KEPT-RELICS 4 and 5: the gear is gone, and this and
+   *  the gear's fields below are kept as a save had them, read as it loads and paid back once (`gearGone.ts`). */
   equipment?: Equipment[];
   /** The item ids each hero kind wears, by slot (an item is on one kind at most). */
   equipped?: Record<string, Partial<Record<EquipSlot, number>>>;
@@ -155,18 +156,17 @@ export interface Meta {
   gearNote?: GearNote;
   /** The named legends given, by legend id to the piece's id (`legends.ts`: one copy each, for good). Missing is none. */
   legends?: Record<string, number>;
-  /** The legends given since the page last said so (`takeLegendNews`). */
+  /** The legends given that the page had not yet told of. */
   legendsNew?: string[];
   /** Waves each hero kind has fought (halves under auto-replay; the Pilgrim's Cord's source). Missing is none counted. */
   wavesFought?: Record<string, number>;
-  /** The glyphs taken or cleared on each piece, by piece id (`enchant.ts`: its offers' stream moves on with each). Missing is none. */
+  /** The glyphs taken or cleared on each piece, by piece id (its offers' stream moved on with each). Missing is none. */
   enchants?: Record<number, number>;
   /** SEVEN-SLOT GEAR batch 6 (`remedies.ts`): the remedies owned, the satchel last chosen for a run, and whether Auto may use them (off). */
   satchel?: Partial<Record<RemedyId, number>>;
   satchelPick?: Partial<Record<RemedyId, number>>;
   autoRemedies?: boolean;
-  /** RUN-GEAR: pieces brought home to a full stash (`STASH_MAX`), waiting on the camp's cart (at most `CART_MAX`) until room is made
-   *  (`runGear.ts` `unloadCart`). They have no id until they move in. Missing is none. */
+  /** RUN-GEAR: pieces brought home to a full stash, waiting on the camp's cart until room was made. They have no id. Missing is none. */
   cart?: CartPiece[];
   /** The rank the player has taken for each hero kind (`rankUp.ts`): shards earn a rank, a tap on "Rank up" takes it. Missing means every earned rank counts (the tests' and tools' saves); a save from before is read with the ranks it had. */
   ranked?: Record<string, number>;
@@ -272,7 +272,7 @@ export interface Meta {
    *  with the three starting Commons the first time it is read (`reliquaryOf`), so an older save has none until then. */
   reliquary?: Reliquary;
   stall?: {
-    day: number; sold: Record<string, number>; spent: number; seen?: number; soldToday?: { item: Equipment; price: number }[];
+    day: number; sold: Record<string, number>; spent: number; seen?: number;
     /** The visiting traders (`traders.ts`): Calamity guardians felled, the day the Gloaming Dealer stands at the stall, a Dealer due on the page's next look, and each trader's sales for the visit (the caravan's week, the Dealer's guardian count). */
     guardians?: number; gloaming?: number; dealerDue?: boolean; trade?: { caravan?: { visit: number; sold: Record<string, number> }; gloaming?: { visit: number; sold: Record<string, number> } };
   };
@@ -690,10 +690,8 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       m.gearPaid = m.gearPaid === true || undefined;
       if (!m.gearPaid) delete m.gearPaid;
       if (m.gearGone && !(Number(m.gearGone.crowns) >= 0)) delete m.gearGone;
-      if (!GEAR.on) {
-        const gone = settleGearGone(m);
-        if (gone) m.gearGone = gone;
-      }
+      const gearGone = settleGearGone(m);
+      if (gearGone) m.gearGone = gearGone;
       // (saves from before the first-time reveals count every hero they own as seen)
       m.heroesSeen = readHeroesSeen(m.heroesSeen, m.unlocked);
       // (saves from before the auto tickets have none: a full day's worth)
@@ -752,8 +750,6 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       if (!needsStarter(m)) grantContent(m);
       // (spells are no longer bought: those bought before are kept, and any whose tower level or milestone a save has already reached are learnt now)
       grantSpells(m);
-      // (a legend whose source a save from before has already met is found now)
-      claimLegends(m);
       return m;
     }
   } catch {

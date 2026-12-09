@@ -1,12 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ALL_HEROES, UNITS } from '../src/sim/units';
-import { ABILITIES, derivedOf, profileOf, scoresOf } from '../src/sim/stats';
+import { derivedOf, profileOf } from '../src/sim/stats';
 import {
-  figureRows, foeCardScores, gearScores, heroCardScores, nextImprovement, saveCells, scoreCompare, scoreRises, scoreTiles, scoreWhy, signed, statPanelOf,
+  figureRows, foeCardScores, heroCardScores, nextImprovement, saveCells, scoreRises, scoreTiles, scoreWhy, signed, statPanelOf,
 } from '../src/sim/statLines';
 import { LIVE } from '../src/sim/statLines';
-import { itemStats } from '../src/sim/equipment';
 import { heroGrowth } from '../src/sim/jrpgRecap';
 import { FOES } from '../src/sim/foes';
 
@@ -89,50 +88,11 @@ test('the unit card: a hero and a foe have six scores and their rolls', () => {
   assert.deepEqual(heroCardScores('knight', 8, 1, 2)!.tiles.map((t) => t.score), Object.values(derivedOf(profileOf('knight')!, { level: 8, rank: 6 }).scores));
 });
 
-test('the gear compare says what a point does, and when it does not move the modifier', () => {
-  const p = profileOf('knight')!;
-  const strong = p.blow;
-  const base = scoresOf(p, at)[strong];
-  const lines = scoreCompare('knight', at, { [strong]: 1 });
-  assert.equal(lines.length, 1);
-  if (base % 2 === 0) assert.match(lines[0], /still$/);
-  else assert.match(lines[0], /blows \+5%/);
-  assert.equal(scoreCompare('knight', at, {}).length, 0);
-  assert.deepEqual(scoreCompare('nobody', at, { str: 1 }), []);
-  const two = scoreCompare('knight', at, { [strong]: 2 });
-  assert.match(two[0], /\+\d → \+\d/);
-});
-
-test('the compare adds the swap to the points the hero already wears', () => {
-  const w = { ...at, extra: { str: 1 } };
-  const p = profileOf('knight')!;
-  const lines = scoreCompare('knight', w, { str: 2 });
-  const from = scoresOf(p, w).str;
-  assert.match(lines[0], new RegExp(`^STR ${from} → ${from + 2}`));
-});
-
-test('a piece with no score points shows nothing, and one with some is read', () => {
-  assert.equal(gearScores({}), undefined);
-  assert.equal(gearScores(undefined), undefined);
-  assert.deepEqual(gearScores({ scores: { str: 1 } }), { str: 1 });
-});
-
 test('the figures show only what is live (STATS batch 6: everything is)', () => {
   const keys = statPanelOf('knight', at)!.figures.map((f) => f.key);
   assert.deepEqual(keys, ['ac', 'hit', 'dc', 'crit', 'init', 'prof', 'pool', 'ult']);
   assert.ok(Object.values(LIVE).every(Boolean));
   assert.match(heroCardScores('knight', 8, 1, 0)!.rolls, /Init [+−]\d/);
-});
-
-test('a real piece of gear has score points, and the compare reads them for the hero', () => {
-  const sword = itemStats({ id: 1, base: 'ironSword', rarity: 4, level: 5 } as never, 'knight');
-  const pts = gearScores(sword)!;
-  assert.ok(pts && ABILITIES.some((a) => (pts[a] ?? 0) > 0));
-  // the hero's scores with the piece on are what the panel shows
-  const withGear = statPanelOf('knight', { ...at, extra: pts })!;
-  const bare = statPanelOf('knight', at)!;
-  assert.ok(withGear.tiles.some((t, i) => t.score > bare.tiles[i].score));
-  assert.ok(scoreCompare('knight', { ...at, extra: pts }, pts).length >= 1);
 });
 
 test('figures are eight (three rows of the grid, STATS batch 6), tiles are six', () => {

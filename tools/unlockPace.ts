@@ -275,7 +275,7 @@ function simulate(seed: number): Report {
       m.stash.push({ army: ARMIES[Math.min(ARMIES.length - 1, Math.floor(day / 12))].id, at: 10, tier: 0, seed: mixSeed(seed, 0xca1c, day), tower: true, half: true });
       // (the finishing reward: crowns, shards, a title; `calReward.ts`)
       const calBefore = m.stones ?? 0;
-      payClear(m, mixSeed(seed, 0xca1d, day), asc, Math.min(ARMIES.length - 1, Math.floor(day / 12)));
+      payClear(m, mixSeed(seed, 0xca1d, day), asc);
       note('Calamity clear', (m.stones ?? 0) - calBefore);
       // (the ores: six bosses and three mini-bosses of their maps' kinds; the clear's Rift Cache came with payClear)
       const rs = mixSeed(seed, 0x0e51, day);

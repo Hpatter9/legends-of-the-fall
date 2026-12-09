@@ -24,7 +24,7 @@ test('an old save sees the Hall of Heroes standing beside the keep, and a tap on
   // (nothing in the save says so: the Hall is not a plot's building, so it stands for every castle)
   assert.ok(!JSON.stringify(m.keep).includes('heroes'), 'the save holds nothing for it');
   assert.equal(PLOT_IDS.length, 10, 'the ten plots are all the player’s');
-  assert.equal(MAP_SITES.length, PLOT_IDS.length, 'one plot for every building that can be raised');
+  assert.equal(MAP_SITES.length, PLOT_IDS.length - 1, 'one plot for every building that can be raised, and one to spare since the Smithy went with the gear (KEPT-RELICS 5)');
   // (its picture is in the castle's kit, by day and at dusk, and is shipped)
   for (const n of ['heroes-hall', 'heroes-hall-dusk']) {
     assert.ok(KEEP_ART[n], `${n} packed`);

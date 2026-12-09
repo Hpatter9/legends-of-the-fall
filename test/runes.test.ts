@@ -1,6 +1,6 @@
 // SEVEN-SLOT GEAR batch 4: runes, the run's only gear (`runes.ts`, and their place in `runGear.ts` and `run.ts`). The sources draw as
 // before, runes merge two into one, a hero wears three, the bag holds eight, Auto hands them out, a run from before
-// finishes on its finds, and at the run's end only a boss's trophy may come home.
+// finishes on its finds, and at the run's end the bosses' trophies come home as relic shards (KEPT-RELICS 4).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,6 @@ import { armyRun, catalogueRun, newRun, finish, type Run } from '../src/sim/run'
 import type { Gear } from '../src/sim/gear';
 import { startedMeta } from '../src/sim/meta';
 import { FIND_KEEP, waveRune, findGear, findsAsGear, keepsFind, runKitStats, bareKitStats, settleFinds, stow, SOURCE, TROPHY_SHARDS, upgradeFound } from '../src/sim/runGear';
-import { equipStats, GEAR as GEAR_SWITCH } from '../src/sim/equipment';
 import { ARMY_RELIC } from '../src/sim/keptCollection';
 import {
   BAG_MAX, FLOURISH_S, RUNE_KINDS, RUNE_LEVEL, RUNE_SCALE, RUNE_SIGNATURE, RUNE_STATS, SIGNATURE_S, SOCKETS, addRune, allRunes as allRunesOfState, areTwins, autoRunes, canMerge, mergeAll, mergeRunes, mergesReady, newRunes, readRunes, rollRune, runeStats, setRune, takeOffRune, twinIds, waveGivesRune, type Rune,
@@ -26,8 +25,8 @@ test('a new run finds runes; a find draws from its source\'s stream exactly what
   const b = new Rng(77);
   const g = findGear(run, a, 1, 4, 0, SOURCE.merchant);
   const p = findGear(old, b, 1, 4, 0, SOURCE.merchant);
-  assert.ok(g.rune && !g.piece, 'a rune');
-  assert.ok(p.piece && !p.rune, 'a run from before still finds a piece');
+  assert.ok(g.rune, 'a rune');
+  assert.ok(!p.rune && p.hp + p.atk > 0, 'a run from before still finds a (simple) piece');
   assert.equal(g.slot, p.slot, 'the same slot drawn');
   assert.equal(a.next(), b.next(), 'and the stream is where it was');
   // (a better source gives a level II; the same seed the same rune)
@@ -65,7 +64,6 @@ test('a won wave adds the wave rune on the first and every eighth wave, and the 
   assert.equal(run.dropped?.length, 2, 'a boss wave: its own rune and the floor\'s second');
   assert.ok(run.runes!.bag.some((r) => r.lv === 2));
   assert.equal(run.trophies?.length, 1);
-  assert.equal(run.pack, undefined, 'no pieces found');
   // (the rule still names an army's last wave, so its draw is made as ever: NO-LAST-RUNES lets the rune go in `finish`)
   assert.ok(waveGivesRune(15, 15) && waveGivesRune(10, 10) && !waveGivesRune(14, 15) && !waveGivesRune(12, 15) && waveGivesRune(8, 15) && !waveGivesRune(5, 0));
   assert.ok(waveGivesRune(1, 15) && waveGivesRune(1, 0) && waveGivesRune(1, 1) && !waveGivesRune(2, 15) && !waveGivesRune(3, 15));
@@ -162,9 +160,9 @@ test('runes give their numbers in the fight, on top of the kit, by level', () =>
   const m = startedMeta(3);
   const run = newRun(3);
   run.runes!.worn.knight = [rune(1, 'ember', 2)];
-  const kit = runKitStats(m, run, 'knight', equipStats)!;
+  const kit = runKitStats(m, run, 'knight', () => undefined)!;
   assert.ok(Math.abs(kit.atk - RUNE_STATS.ember.atk! * 2 * k) < 1e-9);
-  assert.equal(runKitStats(m, run, 'archer', equipStats), undefined, 'a hero with none is as it was');
+  assert.equal(runKitStats(m, run, 'archer', () => undefined), undefined, 'a hero with none is as it was');
   const bare: Run = { ...run, local: true };
   assert.ok(Math.abs(bareKitStats(bare, 'knight')!.atk - RUNE_STATS.ember.atk! * 2 * k) < 1e-9);
 });
@@ -185,39 +183,10 @@ test('Auto runes merges, then hands the best out by role, three a hero; a rune s
 test('the rune-carver raises a rune a level; a run\'s runes read back safely', () => {
   const run = newRun(4);
   run.runes!.bag.push(rune(1, 'ember', 1));
-  assert.ok(upgradeFound(run, 1, 3));
+  assert.ok(upgradeFound(run, 1));
   assert.equal(run.runes!.bag[0].lv, 2);
   assert.equal(findsAsGear(run).length, 1);
   assert.deepEqual(readRunes({ bag: [rune(1, 'ember', 2), rune(1, 'gale', 1), { id: 2, kind: 'nope', lv: 1 }], worn: { knight: [rune(3, 'nope' as 'ember', 1), rune(4, 'hawk', 9 as 1)] }, next: 2 }), { bag: [rune(1, 'ember', 2)], worn: {}, next: 2 });
-});
-
-test('the run\'s end: runes are gone; a boss\'s trophy comes home a quarter of the time, always on a first clear', () => {
-  // (the gear's own rule: KEPT-RELICS 4 turned the gear off in the game, so this test turns it on for itself)
-  GEAR_SWITCH.on = true;
-  try {
-  const m = startedMeta(8);
-  const before = m.equipment?.length ?? 0;
-  let home = 0;
-  for (let seed = 1; seed <= 80; seed++) {
-    const run = newRun(seed);
-    run.stage = 10;
-    finish(run, true);
-    run.over = true;
-    home += settleFinds(m, run)!.pieces.length;
-  }
-  assert.ok(home > 8 && home < 35, `${home} of 80`);
-  assert.equal((m.equipment?.length ?? 0) - before, home, 'nothing else came home');
-  // (a first clear of an army's tier: always)
-  const n = startedMeta(9);
-  const run = newRun(1);
-  run.mode = { kind: 'army', army: 'orcs', tier: 0 } as Run['mode'];
-  stow(run, { id: 40, slot: 'charm', tier: 2, name: 'x', hp: 0, atk: 0, rune: rune(40, 'hawk', 2) }, SOURCE.boss);
-  run.cleared = run.over = true;
-  n.armies.orcs = { best: 10, won: 10, clears: 1, stars: {} };
-  assert.equal(settleFinds(n, run)!.pieces.length, 1);
-  } finally {
-    GEAR_SWITCH.on = false;
-  }
 });
 
 test('KEPT-RELICS 4: with the gear gone a boss\'s trophy comes home as its army\'s relic\'s shards, every one, and no piece', () => {
@@ -229,7 +198,6 @@ test('KEPT-RELICS 4: with the gear gone a boss\'s trophy comes home as its army\
   stow(run, { id: 41, slot: 'charm', tier: 2, name: 'y', hp: 0, atk: 0, rune: rune(41, 'hawk', 2) }, SOURCE.boss);
   run.cleared = run.over = true;
   const home = settleFinds(m, run)!;
-  assert.equal(home.pieces.length, 0);
   assert.equal(m.equipment?.length ?? 0, before);
   assert.equal(home.relics?.id, ARMY_RELIC.orcs);
   assert.equal(home.relics?.n, 2 * TROPHY_SHARDS);

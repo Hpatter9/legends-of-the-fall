@@ -966,7 +966,7 @@ export const LOADING_TIPS: readonly string[] = [
   'Tip: castle builds take real time, one at a time, and carry on while the game is closed. Duchess supervises.',
   'Tip: a fallen hero rises after 5 seconds for one of the party\'s ten lives. No lives left, no second chance.',
   'Tip: the Last Stand never ends. Foes come from every side, and a boss arrives every fifth wave.',
-  'Tip: between Last Stand waves you can spend gold to level heroes, heal the king or buy relics. The king pays up, grumbling.',
+  'Tip: between Last Stand waves you can spend gold to level heroes, heal the king or buy Boons. The king pays up, grumbling.',
   'Tip: in the Last Stand, a wave that drags on makes its foes angrier. Finish them before they lose their patience.',
   'Tip: tall grass hides a fighter from shots, and some blows on them simply miss. Ideal for hiding, or for goats.',
   'Tip: a blow beside a powder barrel sets it off, and everyone within a tile is hurt. Mind where the wizard stands.',
