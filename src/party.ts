@@ -8,6 +8,7 @@
 // (PARTY-LINE 2, docs/notes/party-line-2.md: the Satchel and the Plan, the pack's drawer, are gone from this page and from the game: a run
 // carries the best remedies owned, `satchelFor`, and marches on the default orders, `defaultPicks`.)
 
+import { offerPageTutorials } from './tutorialView';
 import { facedNow } from './armyMatchView';
 import { armyTags, pickedFor, RESIST_WORDS, WEAK_WORDS } from './armyWeaknessRules';
 import { mythicFits, MYTHIC_LIMIT_WORDS } from './sim/mythicRules';
@@ -176,6 +177,8 @@ export class Party {
     $('party').hidden = false;
     this.warmFaces();
     this.draw(true);
+    // (KEPT-RELICS 5: the Relics tutorial, the first War Council after the guided first run)
+    offerPageTutorials('warCouncil');
   }
 
   /** OWNER-LIST D: fetch and decode every owned hero's painted tile (each once; a hero just joined or awakened adds its own). */

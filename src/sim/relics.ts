@@ -192,13 +192,18 @@ export const RELICS: Record<string, Relic> = {
   bookOfNames: c('bookOfNames', 'The Book of Names', 'Every defender who fell for the keep, in order. There is room at the end.', '+4% attack for every hero who has fallen this run (to 60%)', {}, { rarity: 'storied', great: true, grow: { stat: 'atk', base: 0, per: 0.04, mark: 'fallen', max: 0.6 } }),
   unfinishedChronicle: c('unfinishedChronicle', 'The Unfinished Chronicle', "The keep's history, the last chapter left blank.", 'every chapter and set counts one more relic than you hold, once you hold one of it', {}, { rarity: 'storied', great: true }),
 };
+/** KEPT-RELICS 5: the three run Boons folded into the king's kept relics (the Phoenix Feather, the Ember of the Great Hall, the Crown of the
+ *  First King: `keptRelics.ts`'s phoenixFeather, greatEmber and firstCrown). They no longer drop anywhere; a run that already holds one
+ *  keeps it, and it works as before. */
+export const FOLDED_BOONS: readonly string[] = ['phoenix', 'emberRuby', 'sunCrown'];
+const dropsNow = (id: string): boolean => !FOLDED_BOONS.includes(id);
 /** The keep's own relics (the six Chapters): what events, the merchant, the market and the Pale Lady draw from. */
-export const RELIC_IDS = Object.keys(RELICS).filter((id) => !RELICS[id].great);
+export const RELIC_IDS = Object.keys(RELICS).filter((id) => !RELICS[id].great && dropsNow(id));
 /** The Storied relics. */
-export const GREAT_RELIC_IDS = Object.keys(RELICS).filter((id) => RELICS[id].great);
+export const GREAT_RELIC_IDS = Object.keys(RELICS).filter((id) => RELICS[id].great && dropsNow(id));
 // the Calamity's set relics (`relicSets.ts`) are found in the tower and the Last Stand too: their shops, chests, bosses and elites
 Object.assign(RELICS, SET_RELICS);
-export const ALL_RELIC_IDS = Object.keys(RELICS).filter((id) => !RELICS[id].great);
+export const ALL_RELIC_IDS = Object.keys(RELICS).filter((id) => !RELICS[id].great && dropsNow(id));
 
 /** A relic held and burnt out: the Phoenix Feather after its rises. */
 export const burntOut = (id: string, ctx: RelicCtx = {}): boolean => id === 'phoenix' && (ctx.marks?.rises ?? 0) >= PHOENIX_RISES;
