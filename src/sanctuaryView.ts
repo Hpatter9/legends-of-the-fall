@@ -38,7 +38,7 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 /** The room's clock: the page's own, unless a check holds it still to take frames (`window.__hubTime`, `tools/calamity/hub-shots.mjs`). */
 const clock = (): number => { const t = (window as { __hubTime?: number }).__hubTime; return typeof t === 'number' ? t : performance.now(); };
 interface Hooks { enter(id: number): void; altar(): void; company(): void; pack(): void; home(): void; shift(): void; oath(id: OathId): void }
-const REWARDS = { fight:'Gold · starter growth', elite:'Relic choice · gold', boss:'Region unlocked · evolution', recruit:'Choose a free companion', shop:'Trade gold for supplies', campfire:'Recover · train · reforge', treasure:'Gold · relic or equipment', mystery:'A choice with a price or prize' };
+const REWARDS = { fight:'Gold · starter growth', elite:'Boon choice · gold', boss:'Region unlocked · evolution', recruit:'Choose a free companion', shop:'Trade gold for supplies', campfire:'Recover · train · reforge', treasure:'Gold · relic or equipment', mystery:'A choice with a price or prize' };
 /** Each world's light: its rift's glow, its card's edge and the motes that drift out of it. */
 export const WORLD_GLOW: Record<RiftWorld, string> = { ashen: '#ff8a4c', rootbound: '#7ee08c', caravan: '#f3c56b', prism: '#bb8cff', hollow: '#9fd6ff', frost: '#c8f4ff' };
 const LIGHT_HUE = { violet: '#c78bff', green: '#5cf0b8' } as const;

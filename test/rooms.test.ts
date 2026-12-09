@@ -56,17 +56,19 @@ test('a save from before loads with the Chapel at level 1 and the new buildings 
   const m2 = loadMeta(1, store({ ...m0, castle: { ...castle, chapel: 2, smithy: 9 }, chapel: false }));
   assert.equal(m2.chapel, true);
   assert.equal(m2.castle.chapel, 2);
-  assert.equal(m2.castle.smithy, siteTop('smithy'), 'a too-high level is the top');
+  assert.equal(readCastle({ ...castle, smithy: 9 }).smithy, siteTop('smithy'), 'a too-high level is the top');
+  // (KEPT-RELICS 4: and with the gear gone the load pays the Smithy back and takes it down)
+  assert.equal(m2.castle.smithy, 0);
 });
 
 test('the builders raise a room building and the Chapel level by level', () => {
   const m: WorksMeta = { crowns: 10_000, castle: newCastle() };
-  assert.equal(startSite(m, 'smithy', 0), true);
-  assert.equal(startSite(m, 'watchtower', 0), false, 'one job at a time');
+  assert.equal(startSite(m, 'watchtower', 0), true);
+  assert.equal(startSite(m, 'hall', 0), false, 'one job at a time');
   assert.deepEqual(readWorks(m.works), m.works, 'a room building\'s works survive a save');
-  assert.equal(settleWorks(m, buildMs('smithy', 1)), 'smithy');
-  assert.equal(m.castle.smithy, 1);
-  assert.equal(roomOpen(m.castle, 'fieldAnvil'), true);
+  assert.equal(settleWorks(m, buildMs('watchtower', 1)), 'watchtower');
+  assert.equal(m.castle.watchtower, 1);
+  assert.equal(roomOpen(m.castle, 'lookout'), true);
   // (the Chapel: level 1 is the old purchase and sets the flag; then levels 2 and 3)
   for (let lv = 1; lv <= CHAPEL_COSTS.length; lv++) {
     const before = m.crowns;
@@ -82,7 +84,9 @@ test('the builders raise a room building and the Chapel level by level', () => {
 
 test('a raised level names the rooms it opened', () => {
   assert.deepEqual(roomsOpenedAt('library', 2).map((r) => r.id), ['readingRoom']);
-  assert.equal(roomToast(roomsOpenedAt('smithy', 1)[0]), "The Smithy's Field Anvil is open");
+  assert.equal(roomToast(roomsOpenedAt('library', 4)[0]), "The Library's Archive is open");
+  // (KEPT-RELICS 5: the Smithy's rooms went with the gear)
+  assert.deepEqual(roomsOpenedAt('smithy', 1), []);
 });
 
 test('every room has its own icon picture in src/art/rooms, and every picture there is a room\'s icon (INT-330)', () => {

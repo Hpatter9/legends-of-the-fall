@@ -223,17 +223,13 @@ body[data-move] #result.passing > :is(#stars, #armyStars, #oreDrop, #waveNotes) 
 .rcFound h3 { margin: 0 0 6px; color: #dfc691; font: 700 12px var(--body); letter-spacing: .14em; text-transform: uppercase; }
 .rcFoundRow { display: flex; flex-wrap: wrap; gap: 6px; }
 .rcFoundRow button { padding: 0; border: 0; background: none; min-width: 44px; min-height: 44px; }
-.rcFoundRow .rcFoundMore { width: 44px; height: 44px; border: 1px solid #9c8454; border-radius: 5px; background: #111e18; color: #f2d494; font: 700 14px var(--body); }
+
 .rcFoundLine, .rcFoundNote { margin: 6px 0 0; color: #e0d6bc; font: 400 12px/1.35 var(--body); }
-.rcFoundNote { color: #edb29f; }
-.rcFoundSell { margin-top: 8px; min-height: 40px; padding: 0 14px; border: 1px solid #bca164; border-radius: 4px; background: #5b5030; color: #ffedb6; font: 700 13px var(--body); }
+
 /* RUN-GEAR-2: the auto-replay recap's finds, the camp cart's red "full" tag, the equipment panel's stash count */
 .asumFinds { margin: 8px 0 0; text-align: center; }
 .asumFinds small { display: block; color: var(--dim); font-size: 11px; margin-bottom: 4px; }
 .asumFinds .rcFoundRow { justify-content: center; }
-.asumFinds .rcFoundPiece { display: inline-flex; min-width: 40px; min-height: 40px; }
-.asumFinds .rcFoundMore { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid #9c8454; border-radius: 5px; background: #111e18; color: #f2d494; font: 700 13px var(--body); }
-.csFull { align-self: stretch; text-align: center; padding: 1px 3px; font: bold 11px var(--display); font-style: normal; text-transform: uppercase; color: #fff; background: #b3261e; border: 1px solid #5b0f0b; }
 
 /* Compact road vignettes: preserve whole figures and keep choices in the existing scrollable card. */
 #events .evcard.evIllustrated { box-sizing: border-box; }

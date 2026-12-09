@@ -19,6 +19,8 @@ import { FATE_MEETINGS, NEMESIS } from './sim/nemesis';
 import { slotsAtStars } from './sim/spellSlots';
 import { pointsEarned } from './sim/talents';
 import { hornHeld } from './sim/warHorn';
+import { KEPT_RELICS } from './sim/keptRelics';
+import { runPartOn } from './firstStepsRules';
 
 /** The two moments of a wave a tutorial can hold: its deploy screen opening, or its fight beginning (the fight held). */
 export type TutorialMoment = 'deploy' | 'fight';
@@ -27,7 +29,8 @@ export type TutorialMoment = 'deploy' | 'fight';
 /** (WEEKLY-TRIAL: 'trial', the Weekly Trial's card the first time it opens) */
 /** (HERO-FIELD 2: 'castle', the Castle tab, where the Hall of Heroes stands beside the keep) */
 /** (TUTORIAL-REFRESH: 'quests', the quest board, opened from its bundle by the keep on the war table) */
-export type TutorialPage = 'tavern' | 'recruit' | 'council' | 'armies' | 'shop' | 'trial' | 'castle' | 'quests';
+/** (KEPT-RELICS 5: 'warCouncil', the War Council (`party.ts`), where the king's three relics are set) */
+export type TutorialPage = 'tavern' | 'recruit' | 'council' | 'armies' | 'shop' | 'trial' | 'castle' | 'quests' | 'warCouncil';
 /** (DECREE-EXPLAIN: 'decreeFull', a moment in a fight: the king's Decree full for the first time. The page raises its card itself
  *  (`decreeCard.ts`, naming the ruler's own Decree); this entry keeps it once a save and lists it on the Tutorials page) */
 export type TutorialEvent = 'decreeFull';
@@ -264,7 +267,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     // (the id is the old tavern's, kept: saves record it)
     lines: [
       'Your heroes stand on this plain in rows: drag to look along them, pinch to look closer.',
-      'Tap a hero for its sheet, to upgrade it, gear it and spend its talents; a gold chevron means an upgrade is ready.',
+      'Tap a hero for its sheet, to upgrade it and spend its talents; a gold chevron means an upgrade is ready.',
       'The shadowed crowd behind them are heroes still to unlock: tap it to learn how.',
     ],
     art: 'ui/buttons/tab-heroes.webp',
@@ -285,6 +288,21 @@ export const TUTORIALS: readonly Tutorial[] = [
     at: 'quests',
     open: () => true,
     when: 'The quest board first opened',
+    newer: true,
+  },
+  {
+    // (KEPT-RELICS 5: the king's relics, told the first War Council after the guided first run; `newer`, so a save from before sees it once)
+    id: 'relics',
+    title: 'Relics',
+    lines: [
+      'The king carries three relics into every battle, for the whole party: set them in the three sockets here.',
+      'More relics are won from chests, army stars, first clears and the Relic Altar; their shards rank a relic up, I to V.',
+      'Open the Reliquary in the Castle to see every relic, its story and what its next rank gives.',
+    ],
+    art: 'relics/phoenix.webp',
+    at: 'warCouncil',
+    open: (m) => KEPT_RELICS.on && !runPartOn(m.firstSteps),
+    when: 'The War Council opened after the first run',
     newer: true,
   },
   {

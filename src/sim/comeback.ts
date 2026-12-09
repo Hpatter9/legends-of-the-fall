@@ -6,7 +6,6 @@
 
 import { ARMIES, armyById, armyCleared, armyUnlocked, type Army } from './armies';
 import { BUILDING_IDS, BUILDINGS, nextCost } from './castle';
-import { bestFor } from './equipment';
 import { levelOfKind } from './levels';
 import { stonesOf, type Meta } from './meta';
 import { shopPrice } from './chestShop';
@@ -20,7 +19,7 @@ import { UNITS } from './units';
 
 /** Where a pointer's button goes: a tab of the home screen, a hero's sheet (on a tab), or the armies (on a card). */
 export type ComebackGo =
-  | { to: 'heroes'; hero?: string; tab?: 'progression' | 'equipment' }
+  | { to: 'heroes'; hero?: string; tab?: 'progression' }
   | { to: 'armies'; army?: string }
   | { to: 'recruit' }
   | { to: 'castle' }
@@ -29,7 +28,7 @@ export type ComebackGo =
 
 export interface ComebackTip {
   /** What kind of pointer it is (one of each at most). */
-  id: 'train' | 'easier' | 'rank' | 'talents' | 'gear' | 'chests' | 'castle' | 'summon' | 'synergy' | 'front' | 'ground' | 'again';
+  id: 'train' | 'easier' | 'rank' | 'talents' | 'chests' | 'castle' | 'summon' | 'synergy' | 'front' | 'ground' | 'again';
   text: string;
   /** The button's words and where it goes (none for the plain advice). */
   button?: string;
@@ -86,13 +85,11 @@ export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTi
     }
   }
 
-  // (strength the save has earned but not taken: a rank or an awakening, talent points, better gear in the bag)
+  // (strength the save has earned but not taken: a rank or an awakening, talent points)
   const rise = party.find((k) => readyToRise(m, k));
   if (rise) out.push({ id: 'rank', text: `${nameOf(rise)} has a rank-up waiting. It is free strength; take it.`, button: 'Rank up', go: { to: 'heroes', hero: rise, tab: 'progression' } });
   const thinker = party.find((k) => TREES[k] && pointsFree(m, k) > 0 && TREES[k].nodes.some((n) => canLearn(m, k, n.id)));
   if (thinker) out.push({ id: 'talents', text: `${nameOf(thinker)} has ${pointsFree(m, thinker)} talent ${pointsFree(m, thinker) === 1 ? 'point' : 'points'} unspent. Points in the pocket stop no axes.`, button: 'Talents', go: { to: 'heroes', hero: thinker, tab: 'progression' } });
-  const dresser = party.find((k) => Object.keys(bestFor(m, k).slots).length > 0);
-  if (dresser) out.push({ id: 'gear', text: `${nameOf(dresser)} could wear better gear than they fell in. It is sitting in the bag.`, button: 'Gear', go: { to: 'heroes', hero: dresser, tab: 'equipment' } });
 
   // (things bought with what the save holds: chests on the cart, a castle upgrade, a summon)
   if (m.stash.length) out.push({ id: 'chests', text: `${m.stash.length} unopened ${m.stash.length === 1 ? 'chest is' : 'chests are'} on the cart. They will not open themselves.`, button: 'Chests', go: { to: 'chests' } });

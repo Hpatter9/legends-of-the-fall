@@ -14,7 +14,6 @@ import { COMING_DEEP_KITS, CALLING_NAMES } from '../src/sim/talentsDeep';
 import { COMING_TREES, TAL_KEYS, TALENT_ABILITIES } from '../src/sim/talents';
 import { COMING_PASSIVES, PASSIVES } from '../src/sim/awaken';
 import { ABILITIES } from '../src/sim/equipBases';
-import { EQUIP_ICONS } from '../src/equipArt';
 import { twentyHeroKits as comingHeroKits, twentyKits as comingKits } from '../src/sim/kits/coming';
 import { ALL_HEROES, COMING_HEROES, UNITS } from '../src/sim/units';
 
@@ -100,7 +99,7 @@ test('each tree is sixteen nodes in seven tiers, with icons, words and modifiers
     for (const n of t.nodes) {
       assert.ok(n.id.startsWith(`${k}:`) && n.name.length > 2 && n.text.length > 5, n.id);
       assert.ok(!own.has(n.name), `${n.id}: "${n.name}" is not one of the hero's skills`);
-      assert.ok(existsSync(`src/art/equip/${n.icon}.png`) && EQUIP_ICONS[n.icon], `${n.id} icon ${n.icon}`);
+      assert.ok(existsSync(`src/art/equip/${n.icon}.png`), `${n.id} icon ${n.icon}`);
       assert.ok(!/\b(armor|color|center|defense|favor)\b/i.test(`${n.name} ${n.text}`), `British spelling: ${n.id}`);
       if (n.tier === 1) assert.ok((n.stats || n.scores) && !n.tal && !n.abilities, `${n.id} is a stat node`);
       else assert.ok(n.tal || n.abilities || n.stats, `${n.id} does something`);

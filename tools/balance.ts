@@ -50,7 +50,7 @@ import { ARMIES, armyById, settleWave } from '../src/sim/armies';
 import { TIERS } from '../src/sim/tiers';
 import { eidolonAt, maybeSpells, playArmy, savedAt, climbMeta } from './autoplay';
 import { fullCouncil, growWar, harshen } from './nemesis/warBot';
-import { WAR_BOT } from './autoplay';
+import { BOT_KEPT, WAR_BOT } from './autoplay';
 import { DUEL_ARMY, DUEL_BOSS, DUEL_LENGTH, DUEL_MASTERED, DUEL_ROLE, DUEL_SHARE, duelOutcome, startDuel } from '../src/sim/duel';
 import { giveMastery } from './skills/mastery';
 import { weaknessTable } from './armyWeaknessTable';
@@ -60,20 +60,8 @@ import { roleOf, type PartyRole } from '../src/sim/suggest';
 import { armyRun, recruit } from '../src/sim/run';
 import { snapOf, type Nemesis } from '../src/sim/nemesis';
 import { calamityTable } from './tower-balance';
-import { equipAll } from '../src/sim/equipment';
-import { FIELD_BOOST, GRADE_TABLE } from '../src/sim/runGear';
-// (RUN-GEAR: `--normal 1:0,1:0,1:0.33,2:0` tries another Normal column of the finds' grade table, steps 1 to 4 as grade:chance-up)
-if (process.argv.includes('--normal'))
-  process.argv[process.argv.indexOf('--normal') + 1].split(',').forEach((cell, i) => {
-    const [g, up] = cell.split(':').map(Number);
-    GRADE_TABLE[i + 1][0] = [g, up || 0];
-  });
-// (RUN-GEAR: `--field 1.5,3` tries another fresh-from-the-field boost for army runs and bare runs; a tuning run, nothing is written)
-if (process.argv.includes('--field')) {
-  const [a, b] = process.argv[process.argv.indexOf('--field') + 1].split(',').map(Number);
-  if (a > 0) FIELD_BOOST.army = a;
-  if (b > 0) FIELD_BOOST.bare = b;
-}
+import type { KeptLoadout } from '../src/sim/keptRelics';
+import type { Army } from '../src/sim/armies';
 import { standTable } from './stand-balance';
 import { ratingOf } from '../src/sim/stars';
 import { mixSeed, Rng } from '../src/sim/rng';
@@ -454,8 +442,8 @@ function spendCrowns(meta: Meta): void {
 
 function realClimb(): void {
   console.log(`\n5c. THE REALISTIC CLIMB  (${SAVES} fresh saves; recruits, a castle grown from the crowns each try pays (${CASTLE_SHARE * 100}% of what it has), gear, levels carried; at most ${MAX_TRIES} tries an army)\n`);
-  console.log([pad('army', 20), rpad('cleared %', 11), rpad('tries (mean)', 14), rpad('median', 8), rpad('90th', 6), rpad('party level', 13), rpad('castle lvls', 13), rpad('heroes owned', 14), rpad('pieces', 8), rpad('Legendary %', 12)].join(''));
-  const stats = ARMIES.map(() => ({ tries: [] as number[], clear: 0, lv: 0, castle: 0, owned: 0, seen: 0, pieces: 0, legend: 0 }));
+  console.log([pad('army', 20), rpad('cleared %', 11), rpad('tries (mean)', 14), rpad('median', 8), rpad('90th', 6), rpad('party level', 13), rpad('castle lvls', 13), rpad('heroes owned', 14)].join(''));
+  const stats = ARMIES.map(() => ({ tries: [] as number[], clear: 0, lv: 0, castle: 0, owned: 0, seen: 0 }));
   for (let save = 1; save <= SAVES; save++) {
     const meta = climbMeta(save);
     // (CLIMB_ARMIES=4 stops after the first four armies, the early climb's yardstick: the rest are not reached in 25 tries anyway)
@@ -466,16 +454,11 @@ function realClimb(): void {
       const st = stats[i];
       while (tries < MAX_TRIES && !cleared) {
         spendCrowns(meta);
-        // (RUN-GEAR: the pieces its runs found and brought home are put on at camp, Equip all, before each try)
-        equipAll(meta);
         const party = bestParty(meta);
         if (tries === 0) {
           st.lv += party.reduce((n, k) => n + levelOfKind(meta, k), 0) / party.length;
           st.castle += Object.values(meta.castle).reduce((n, v) => n + v, 0);
           st.owned += meta.unlocked.length;
-          // (RUN-GEAR: the pieces the save's runs have brought home so far, and whether any is Legendary)
-          st.pieces += meta.equipment?.length ?? 0;
-          if ((meta.equipment ?? []).some((x) => x.rarity >= 4)) st.legend++;
           st.seen++;
         }
         const r = playArmy(meta, army.id, mixSeed(save, 0xc11c, i * 100 + tries), party, { ...meta.castle }, true);
@@ -502,8 +485,6 @@ function realClimb(): void {
         rpad((st.lv / n).toFixed(1), 13),
         rpad((st.castle / n).toFixed(1), 13),
         rpad((st.owned / n).toFixed(1), 14),
-        rpad((st.pieces / n).toFixed(1), 8),
-        rpad(f1(pct(st.legend, n)).trim(), 12),
       ].join(''),
     );
   });
@@ -600,6 +581,50 @@ function deepLevels(): void {
       console.log([pad(`  ${army.name}`, 22), ...cells].join(''));
     }
   }
+}
+
+/**
+ * 5k. KEPT-RELICS 4 (`--kept`, docs/notes/kept-relics-4.md): the relics' weight. For each army and tier, at the hero level the tier is for
+ * (`--kept-levels`: Normal at the army's own level, then Hard, Elite, Legendary and Mythic), the recruits' party with a maxed castle: "relics"
+ * carries three sensible relics for that level (`relicsAt`); "bare" none. `--attempts` runs a cell; clear % per cell. (Its "gear" column, a
+ * whole kit with the gear on, went with the gear's rules, KEPT-RELICS 5: kept-relics-4.md has what it measured.)
+ */
+const KEPT_TIER_LEVELS = process.argv.includes('--kept-levels') ? flag('--kept-levels')!.split(',').map(Number) : [0, 45, 65, 90, 100];
+/** Three sensible relics at a hero level: the starters early, plain numbers and the weakness's ledger in the middle, the Ember and the Codex late. */
+export function relicsAt(level: number): KeptLoadout {
+  if (level < 20) return [{ id: 'squireSignet', rank: 1 }, { id: 'barracksQuilt', rank: 1 }, { id: 'scribeInkwell', rank: 1 }];
+  if (level < 45) return [{ id: 'squireSignet', rank: 3 }, { id: 'barracksQuilt', rank: 3 }, { id: 'scoutLedger', rank: 3 }];
+  if (level < 70) return [{ id: 'greatEmber', rank: 2 }, { id: 'squireSignet', rank: 4 }, { id: 'weakCodex', rank: 3 }];
+  return [{ id: 'greatEmber', rank: 4 }, { id: 'phoenixFeather', rank: 3 }, { id: 'weakCodex', rank: 5 }];
+}
+function keptTable(): void {
+  const maxed = newCastle();
+  for (const id of Object.keys(BUILDINGS) as BuildingId[]) maxed[id] = maxLevel(id);
+  const party = PARTIES.recruits;
+  console.log(`\n5k. RELICS  (${party.map((k) => UNITS[k].name).join(', ')}; a maxed castle; ${ATTEMPTS} attempts a cell; clear %: relics (three relics by level) / bare)\n`);
+  console.log([pad('  army', 22), ...TIERS.map((t, i) => rpad(`${t.name} @${KEPT_TIER_LEVELS[i] || 'own'}`, 24))].join(''));
+  const cell = (army: Army, t: number, L: number, mode: 'relics' | 'bare'): number => {
+    BOT_KEPT.load = mode === 'relics' ? relicsAt(L) : undefined;
+    let clears = 0;
+    for (let a = 0; a < ATTEMPTS; a++) {
+      const meta = savedAt(L, party, a + 1);
+      if (playArmy(meta, army.id, mixSeed(a + 1, 0xbee7, ARMIES.indexOf(army) * 10 + t), party, maxed, true, t).cleared) clears++;
+    }
+    return pct(clears, ATTEMPTS);
+  };
+  // (`--kept-tiers 3,4` measures only those tiers, `--kept-modes relics` only those modes: a retune's second look)
+  const onlyTiers = process.argv.includes('--kept-tiers') ? flag('--kept-tiers')!.split(',').map(Number) : null;
+  const modes = (process.argv.includes('--kept-modes') ? flag('--kept-modes')!.split(',') : ['relics', 'bare']) as ('relics' | 'bare')[];
+  for (const army of ARMIES.filter((a) => !ONLY || ONLY.includes(a.id))) {
+    const cells = TIERS.map((_, t) => {
+      if (onlyTiers && !onlyTiers.includes(t)) return rpad('-', 24);
+      const L = KEPT_TIER_LEVELS[t] || army.level;
+      const [r, b] = (['relics', 'bare'] as const).map((mode) => (modes.includes(mode) ? cell(army, t, L, mode) : NaN));
+      return rpad(`${f1(r).trim()} / ${f1(b).trim()}`, 24);
+    });
+    console.log([pad(`  ${army.name}`, 22), ...cells].join(''));
+  }
+  BOT_KEPT.load = undefined;
 }
 
 /**
@@ -844,6 +869,7 @@ if (process.argv.includes('--climb')) realClimb();
 if (process.argv.includes('--maxed')) maxedCastle();
 if (process.argv.includes('--tiers')) tiers();
 if (process.argv.includes('--deep')) deepLevels();
+if (process.argv.includes('--kept')) keptTable();
 // (phase 4: the War's bot takes the duels it is offered, in the Council it grows and the runs it measures; `--duels off` as phase 3 did)
 if (process.argv.includes('--nemesis')) {
   WAR_BOT.duels = flag('--duels') !== 'off';

@@ -328,7 +328,7 @@ test('holding the line pays a relic the run lacks, from its own side stream, wor
   const many = new Set([1, 2, 3, 4, 5, 6, 7, 8].map((seed) => holdRelic({ seed, relics: [] }, 5)));
   assert.ok(many.size > 2, 'seeds draw different relics');
   assert.deepEqual(holdPurse(run, 5), { gold: holdGold(5), relic: true });
-  assert.equal(purseLine(holdPurse(run, 5)), `+${holdGold(5)} gold and a relic`);
+  assert.equal(purseLine(holdPurse(run, 5)), `+${holdGold(5)} gold and a Boon`);
   // (the hold, won: the purse and the relic, owned, counted, and announced)
   const { s, notes, before } = holdFrom(12, 100);
   const held = notes.find((n) => n.kind === 'held');
