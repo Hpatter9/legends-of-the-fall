@@ -183,6 +183,7 @@ export function relicCss(m: RelicFxManifest, frameUrl: string, momentUrl: string
   const mr = Object.keys(m.moments.strips).length;
   const out: string[] = [
     `.rfFrame{position:absolute;inset:${round(-FRAME_INSET * 100)}%;pointer-events:none;background:url(${frameUrl}) no-repeat;background-size:${m.frames.cols * 100}% ${fr * 100}%;z-index:1}`,
+    `.rfBase{position:absolute;inset:${round(-FRAME_INSET * 100)}%;pointer-events:none;background:center/contain no-repeat;z-index:1}`,
     `.rfMoment{position:fixed;pointer-events:none;z-index:60;background:url(${momentUrl}) no-repeat;background-size:${m.moments.cols * 100}% ${mr * 100}%;background-position-x:0%;opacity:0}`,
     `.rfMoment.go{opacity:1}`,
   ];

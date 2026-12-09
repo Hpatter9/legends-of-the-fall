@@ -37,7 +37,7 @@ test('every registered in-between strip is two cels of its sheet, for a row the 
   for (const f of readdirSync(DIR).filter((f) => f.endsWith('.png'))) assert.ok(used.has(f), `${f} registered`);
 });
 
-test('REAR-ART 2: the rear strips that passed are in, the one sent back is not', () => {
+test('REAR-ART 2: every rear strip is in, the last (the awakened Demon Swordsman\'s attack) on its third try', () => {
   for (const s of ['hero_res_arc_blade_back', 'awakened_arcBlade_back', 'mythic_astrax_back', 'hero_samurai_archer_back', 'awakened_knight_back', 'hero_res_reaper_back']) {
     assert.deepEqual(registered.get(s), ['attack', 'attack2'], s);
   }
@@ -46,6 +46,6 @@ test('REAR-ART 2: the rear strips that passed are in, the one sent back is not',
   for (const s of ['hero_res_dhampir_back', 'hero_res_vampire_lord_back', 'hero_res_werewolf_awakened_back']) {
     assert.deepEqual(registered.get(s), ['attack', 'attack2'], s);
   }
-  // (the awakened Demon Swordsman's attack strip went back to be drawn again, twice: its alternate is in, its attack is not)
-  assert.deepEqual(registered.get('awakened_demonSwordsman_back'), ['attack2']);
+  // (the awakened Demon Swordsman's attack strip went back to be drawn again, twice; its third try landed with ART-WIRE-6b)
+  assert.deepEqual(registered.get('awakened_demonSwordsman_back'), ['attack', 'attack2']);
 });
