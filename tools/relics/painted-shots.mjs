@@ -30,7 +30,7 @@ try {
       g.run.relics = ids;
       g.run.relicMarks = { won: 6, rises: 2, fallen: 3 };
       g.run.gold = 240;
-      g.run.relicNote = "The keep's relics have been catalogued anew: each now has its own story and rule. Tap one to read it.";
+      g.run.relicNote = "The keep's Boons have been catalogued anew: each now has its own story and rule. Tap one to read it.";
       g.newBattle();
       g.endIntro?.();
       g.autoArrange();

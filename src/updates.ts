@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.737.0',
+    date: '2026-12-09',
+    title: 'Boons',
+    notes: ['The relics found within a run are now called Boons, so "relic" means only the king\'s collection.', 'Two new Burning Boons, the Hall\'s Bellows and the Fire Warden\'s Bucket, take the place of the two that became relics.', 'A short Relics tutorial greets the War Council, and the Codex keeps the old Legends\' verses as story.'],
+  },
+  {
     version: '0.736.0',
     date: '2026-12-08',
     title: 'Spells take shape',

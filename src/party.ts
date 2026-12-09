@@ -8,6 +8,7 @@
 // (PARTY-LINE 2, docs/notes/party-line-2.md: the Satchel and the Plan, the pack's drawer, are gone from this page and from the game: a run
 // carries the best remedies owned, `satchelFor`, and marches on the default orders, `defaultPicks`.)
 
+import { offerPageTutorials } from './tutorialView';
 import { facedNow } from './armyMatchView';
 import { armyTags, pickedFor, RESIST_WORDS, WEAK_WORDS } from './armyWeaknessRules';
 import { mythicFits, MYTHIC_LIMIT_WORDS } from './sim/mythicRules';
@@ -42,10 +43,7 @@ import { classOf } from './sim/armyWeakness';
 import { stars } from './menuHeroes';
 import { takenRank } from './sim/meta';
 
-import { partyWear, repairAllCost } from './sim/wear';
-import { stallRepairAll } from './sim/stall';
 import { play } from './render/sound';
-import { todayKey } from './modes';
 import { iconEl, iconText } from './sweepIcons';
 import { drawRelicRow, type CouncilCtx } from './relicCouncil';
 import { openReliquary } from './reliquaryView';
@@ -176,6 +174,8 @@ export class Party {
     $('party').hidden = false;
     this.warmFaces();
     this.draw(true);
+    // (KEPT-RELICS 5: the Relics tutorial, the first War Council after the guided first run)
+    offerPageTutorials('warCouncil');
   }
 
   /** OWNER-LIST D: fetch and decode every owned hero's painted tile (each once; a hero just joined or awakened adds its own). */
@@ -435,30 +435,6 @@ export class Party {
     menuFoot(menu, { back: { word: 'close' } });
   }
 
-  /** SHOP-BOOKS-GEAR: an amber strip while the company wears worn or broken gear, with one tap to mend it all (at the stall's price,
-   *  counting for standing). Start is never blocked. */
-  private drawWear(): void {
-    let strip = document.getElementById('ptWear') as HTMLButtonElement | null;
-    if (!strip) {
-      strip = el('button', 'ptWear');
-      strip.id = 'ptWear';
-      $('plExtras').append(strip);
-    }
-    const w = partyWear(this.meta, this.picked);
-    const { cost } = repairAllCost(this.meta, this.picked);
-    strip.hidden = !w.worn && !w.broken;
-    if (strip.hidden) return;
-    const parts = [w.worn ? `${w.worn} worn` : '', w.broken ? `${w.broken} broken` : ''].filter(Boolean).join(', ');
-    strip.textContent = `${parts} · Repair all · ${cost}`;
-    strip.disabled = this.meta.crowns < cost;
-    strip.onclick = () => {
-      if (!stallRepairAll(this.meta, todayKey(), this.picked)) return;
-      saveMeta(this.meta);
-      play('coin');
-      this.draw();
-    };
-  }
-
   /** The page's ground: the army ahead's land, its painting where one is painted (`paintedArt.ts`), else its own layers blurred and
    *  darkened; it changes by itself the day the painting lands. */
   private drawGround(): void {
@@ -610,7 +586,6 @@ export class Party {
     // (the key to the line's links, once any is drawn: PARTY-LINE 2)
     const key = traitLinks(this.picked).length ? ` · ${LINK_KEY}` : '';
     $('ptStatus').textContent = (full ? `${slots} of ${slots} ready` : `${slots - this.picked.length} more ${slots - this.picked.length === 1 ? 'hero' : 'heroes'} needed`) + key;
-    this.drawWear();
     // (KEPT-RELICS: the king's three relics beside the Bonds, `relicCouncil.ts`)
     drawRelicRow(this.relicCtx);
     $('plExtras').hidden = [...$('plExtras').children].every((c) => (c as HTMLElement).hidden);

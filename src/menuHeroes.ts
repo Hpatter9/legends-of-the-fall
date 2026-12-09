@@ -19,7 +19,6 @@ import { drawAwaken, gems, playAwakenShow } from './awakenView';
 import { CLASS_NAMES, CLASS_OF } from './sim/starter';
 import { levelOfKind, progressOf, xpOf } from './sim/levels';
 import { compactXp, levelBadge } from './levelBadge';
-import { drawEquipment } from './equipView';
 import { drawSkillBook } from './skillBookView';
 import { fightLoadout, kitWithLoadout } from './sim/books';
 import { drawTalents } from './talentView';
@@ -46,16 +45,14 @@ import { LEGACY, PERKS, apprenticeCount, apprenticeXp, callingOf, perkFor, perkL
 import { saveMeta } from './sim/meta';
 import { slotBrief } from './fightHudRules';
 import { iconEl, sweepImg } from './sweepIcons';
-import { GEAR } from './sim/equipment';
 
-// (KEPT-RELICS 4: with the gear gone the Equipment tab goes: Overview, Progression and Skills)
+// (KEPT-RELICS 4: with the gear gone the Equipment tab went: Overview, Progression and Skills)
 const ALL_TABS: readonly { id: string; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'progression', label: 'Progression' },
-  { id: 'equipment', label: 'Equipment' },
   { id: 'skills', label: 'Skills' },
 ];
-const detailTabs = () => ALL_TABS.filter((t) => GEAR.on || t.id !== 'equipment');
+const detailTabs = () => ALL_TABS;
 
 /** The hero sheet's legacy block (DEPTH-BUILD, `sim/legacy.ts`): who mentors this hero and what it gives; for a hero of level 60 or
  *  more, the perk it would give and how many it would reach, and Retire with a confirm step; for a mentor, that it is in the Hall. */
@@ -374,10 +371,8 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
     select(Math.max(0, DETAIL_TABS.indexOf(state.tab)));
     const panelOf = (id: string) => panels[DETAIL_TABS.indexOf(id)];
     const [overview, progression, skills] = [panelOf('overview'), panelOf('progression'), panelOf('skills')];
-    const equipment = panelOf('equipment') as HTMLElement | undefined;
     overview.append(detailHeading('Battle readiness', 'The strength behind the legend.'));
     progression.append(detailHeading('Path of ascension', 'From a new recruit to a legend of the Keep.'));
-    equipment?.append(detailHeading('The armoury', 'Steel, craft and a little good fortune.'));
     skills.append(detailHeading('Arts of war', 'Every hero has a way to turn the tide.'));
     if (open) skills.append(drawSkillBook(meta, kind, () => redraw()));
     box.append(tabs, ...panels);
@@ -514,8 +509,6 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
       if (state.talents) requestAnimationFrame(() => tree.scrollIntoView({ block: 'start' }));
       state.talents = false;
     }
-    if (equipment) equipment.append(drawEquipment(meta, kind, repower));
-    equipment?.append(el('p', 'hint', 'Equipment is kept for good, and wears a little with each wave it is fought in: mend it here or at Hester’s Stall. Gear found in a run lasts that run only.'));
   }
   if (show && show.what !== 'cache') playAwakenShow(pic, show.what === 'awaken' ? show.n : 1, show.what === 'rank' ? `Rank ${show.n}` : undefined, show.what === 'awaken' ? kind : undefined);
   const done = el('button', 'heroFootBack', '‹ Back');

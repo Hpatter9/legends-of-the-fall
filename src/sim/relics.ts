@@ -73,6 +73,8 @@ export interface RelicHooks {
   fullCharge?: number;
   /** A hero above half health deals this much more. */
   fullAtk?: number;
+  /** A hero above half health takes this much less damage (the Fire Warden's Bucket). */
+  fullGuard?: number;
   /** Heroes deal `v` more for the first `ms` of a fight. */
   earlyAtk?: { ms: number; v: number };
   /** Shooters deal this much more. */
@@ -168,6 +170,9 @@ export const RELICS: Record<string, Relic> = {
   phoenix: c('phoenix', 'Phoenix Feather', 'From the bird that nested in the chimney during the Burning, and refused to leave after.', `once a fight, the first hero to fall rises at a third of its health; after ${PHOENIX_RISES} rises it burns out to Phoenix Ash (+5% attack)`, { revive: true }, { rarity: 'rare' }),
   warDrum: c('warDrum', 'The Siege Drum', 'Beaten on the walls all night, so the town would know the keep still stood.', 'the foes wait a third of a second at the start of a fight, and the heroes deal 35% more in its first 15 seconds', { first: 300, hooks: { earlyAtk: { ms: 15000, v: 0.35 } } }),
   emberRuby: c('emberRuby', 'Ember of the Great Hall', 'The last coal of the hall\'s hearth. It has not gone out, and it is not polite.', '+16% attack for every hero', { atk: 1.16, hooks: { startHp: 0.08 } }, { price: 'heroes start each fight 8% of their health down' }),
+  // (KEPT-RELICS 5: the Bellows and the Bucket take the places of the Phoenix Feather and the Ember, folded into the king's kept relics)
+  bellows: c('bellows', "The Hall's Bellows", 'They kept the great hearth roaring through the Burning, and the hall roaring with it.', "+6% attack, and heroes' skills charge 8% faster", { atk: 1.06, charge: 1.08 }),
+  fireBucket: c('fireBucket', "The Fire Warden's Bucket", 'Passed hand to hand up the stair all night. It never once reached the fire full.', 'heroes above half health take 8% less damage', { hooks: { fullGuard: 0.08 } }, { rarity: 'rare' }),
   dragonScale: c('dragonScale', 'Scorched Scale', 'Shed by Vaelkhar on the one night he came to the keep as a guest.', 'heroes take 4% less damage, and 7% less from bosses', { guard: 0.04, hooks: { bossGuard: 0.031 } }),
   // ---- Chapter IV: The Night Watch
   featherCharm: c('featherCharm', "The Watchman's Charm", 'Every watchman wore one. The ones who forgot are in the annals.', "heroes slip 6% of blows, and 21% in each fight's first 8 seconds", { dodge: 0.06, hooks: { earlyDodge: { ms: 8000, v: 0.15 } } }),
@@ -190,15 +195,20 @@ export const RELICS: Record<string, Relic> = {
   stormRing: c('stormRing', "Voltara's Wedding Ring", 'She married the storm. The storm kept the house.', 'heroes act and walk 18% faster, and +12% crit chance', { speed: 1.18, crit: 0.12, hooks: { struck: 0.15 } }, { rarity: 'storied', great: true, price: 'one hero starts each fight struck, 15% of its health down' }),
   voidLens: c('voidLens', "The Calamity's Eye", 'A splinter of the tear the Calamity came through. Look into it, and it looks back.', "+12% attack, and skills charge and the king's mana fill 40% faster", { atk: 1.12, charge: 1.4, mana: 1.4, hooks: { foeHp: 0.06 } }, { rarity: 'storied', great: true, price: 'every foe has 6% more hp' }),
   bookOfNames: c('bookOfNames', 'The Book of Names', 'Every defender who fell for the keep, in order. There is room at the end.', '+4% attack for every hero who has fallen this run (to 60%)', {}, { rarity: 'storied', great: true, grow: { stat: 'atk', base: 0, per: 0.04, mark: 'fallen', max: 0.6 } }),
-  unfinishedChronicle: c('unfinishedChronicle', 'The Unfinished Chronicle', "The keep's history, the last chapter left blank.", 'every chapter and set counts one more relic than you hold, once you hold one of it', {}, { rarity: 'storied', great: true }),
+  unfinishedChronicle: c('unfinishedChronicle', 'The Unfinished Chronicle', "The keep's history, the last chapter left blank.", 'every chapter and set counts one more Boon than you hold, once you hold one of it', {}, { rarity: 'storied', great: true }),
 };
+/** KEPT-RELICS 5: the three run Boons folded into the king's kept relics (the Phoenix Feather, the Ember of the Great Hall, the Crown of the
+ *  First King: `keptRelics.ts`'s phoenixFeather, greatEmber and firstCrown). They no longer drop anywhere; a run that already holds one
+ *  keeps it, and it works as before. */
+export const FOLDED_BOONS: readonly string[] = ['phoenix', 'emberRuby', 'sunCrown'];
+const dropsNow = (id: string): boolean => !FOLDED_BOONS.includes(id);
 /** The keep's own relics (the six Chapters): what events, the merchant, the market and the Pale Lady draw from. */
-export const RELIC_IDS = Object.keys(RELICS).filter((id) => !RELICS[id].great);
+export const RELIC_IDS = Object.keys(RELICS).filter((id) => !RELICS[id].great && dropsNow(id));
 /** The Storied relics. */
-export const GREAT_RELIC_IDS = Object.keys(RELICS).filter((id) => RELICS[id].great);
+export const GREAT_RELIC_IDS = Object.keys(RELICS).filter((id) => RELICS[id].great && dropsNow(id));
 // the Calamity's set relics (`relicSets.ts`) are found in the tower and the Last Stand too: their shops, chests, bosses and elites
 Object.assign(RELICS, SET_RELICS);
-export const ALL_RELIC_IDS = Object.keys(RELICS).filter((id) => !RELICS[id].great);
+export const ALL_RELIC_IDS = Object.keys(RELICS).filter((id) => !RELICS[id].great && dropsNow(id));
 
 /** A relic held and burnt out: the Phoenix Feather after its rises. */
 export const burntOut = (id: string, ctx: RelicCtx = {}): boolean => id === 'phoenix' && (ctx.marks?.rises ?? 0) >= PHOENIX_RISES;
@@ -322,7 +332,7 @@ export const RELIC_REFUND = 70;
 /** The relics' catalogue a save was written with: 2 since RELICS-2, 3 since the Eidolons' reliquaries (RELICS-3); absent before. */
 export const RELIC_BOOK = 3;
 /** The line the next prep screen shows once, after a run's relics are converted. */
-export const RELIC_NOTE = "The keep's relics have been catalogued anew: each now has its own story and rule. Tap one to read it.";
+export const RELIC_NOTE = "The keep's Boons have been catalogued anew: each now has its own story and rule. Tap one to read it.";
 
 /**
  * Old relic ids as the new catalogue has them: merged ones renamed, a pair that merges into one kept once, unknown ones dropped. `refund` is

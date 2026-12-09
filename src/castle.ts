@@ -6,11 +6,6 @@ import { saveMeta } from './sim/meta';
 import {
   MANA_LEVELS,
   towerMana,
-  BUILDING_IDS,
-  ROOM_BUILDING_IDS,
-  chapelLevel,
-  maxLevel,
-  siteLevel,
   siteTop,
   type SiteId,
 } from './sim/castle';
@@ -20,7 +15,7 @@ import { play } from './render/sound';
 import type { PlotId } from './render/castleSpots';
 import { KeepMapView } from './keepMapView';
 import { shutWords } from './keepBuildRules';
-import type { PlotId as MapPlot } from './sim/keepMap';
+import { castleRank, castleTopRank, type PlotId as MapPlot } from './sim/keepMap';
 import { goatSays } from './quips';
 import { showQuip, hideQuip } from './quipView';
 import { rollDailyTreat } from './render/duchessRules';
@@ -48,7 +43,6 @@ import stableUrl from './art/castle/stable.png';
 import manorUrl from './art/castle/manor.png';
 import chapelUrl from './art/castle/chapel.png';
 // (DEPTH-BUILD: the three room buildings' own pictures, halved to the castle pictures' size by tools/castle/import-room-art.py: docs/notes/int-330.md)
-import smithyUrl from './art/castle/smithy.png';
 import { roomIcon } from './roomIcons';
 import watchtowerUrl from './art/castle/watchtower.png';
 import watchtowerGrandUrl from './art/castle/watchtower_grand.png';
@@ -158,17 +152,6 @@ export const CHAMBERS: ChamberDef[] = [
     statName: 'Rooms for the fallen',
     perLevelShort: 'Opens rooms',
     lore: 'The consecrated cathedral of the Keep. Its rooms keep watch over your fallen: Vigil, then Last Rites.',
-  },
-  {
-    id: 'smithy',
-    name: 'Smithy',
-    relicName: 'Road Anvil',
-    edificeUrl: smithyUrl,
-    icon: shieldUrl,
-    glow: '#f59e0b',
-    statName: 'Mending and wear',
-    perLevelShort: 'Opens rooms',
-    lore: 'A forge that travels with the army: gear mended at the camp, patched when it breaks.',
   },
   {
     id: 'watchtower',
@@ -340,8 +323,8 @@ export class CastleScene {
     this.map.court = this.heroKinds;
 
     // The castle's rank, under the page's title
-    const totalLevels = [...BUILDING_IDS, ...ROOM_BUILDING_IDS].reduce((sum, id) => sum + siteLevel(meta.castle, id), 0) + chapelLevel(meta);
-    const maxTotalLevels = [...BUILDING_IDS, ...ROOM_BUILDING_IDS, 'chapel' as const].reduce((sum, id) => sum + maxLevel(id), 0);
+    const totalLevels = castleRank(meta);
+    const maxTotalLevels = castleTopRank();
     const sub = `Castle rank ${totalLevels} of ${maxTotalLevels}`;
     if (this.yardSub.textContent !== sub) this.yardSub.textContent = sub;
 

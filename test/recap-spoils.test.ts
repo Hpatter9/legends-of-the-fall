@@ -26,7 +26,6 @@ test('the spoils page sorts into money (crowns, stones; never gold), gear (rares
     g('tome', 'small', 'Small tome', 2),
     g('gear', 'weapon:1', 'Iron Blade', 1, 1),
     g('stone', 'stone', 'Summoning stone', 3),
-    g('equip', 'sword:4', 'Dawnbreaker', 1, 4),
     g('gear', 'armour:3', 'Silver Plate', 1, 3),
     g('chest', 'gold', 'Gold chest'),
     g('joined', 'paladin', 'Karim'),
@@ -34,17 +33,17 @@ test('the spoils page sorts into money (crowns, stones; never gold), gear (rares
   const sp = spoilsOf(gains, 140, { 'Silver Plate': 'Kenji' });
   assert.deepEqual(sp.money.map((m) => [m.id, m.n]), [['crowns', 140], ['stones', 3]]);
   assert.ok(!sp.money.some((m) => /gold/i.test(m.label)), 'no run gold on the final recap (the owner)');
-  assert.deepEqual(sp.gear.map((x) => [x.gain.name, x.where]), [['Dawnbreaker', 'To the armoury'], ['Silver Plate', 'Worn by Kenji'], ['Iron Blade', "In the run's pack"]]);
+  assert.deepEqual(sp.gear.map((x) => [x.gain.name, x.where]), [['Silver Plate', 'Worn by Kenji'], ['Iron Blade', "In the run's pack"]]);
   assert.deepEqual(sp.items.map((x) => x.kind), ['joined', 'chest', 'tome']);
   assert.equal(sp.empty, false);
   assert.equal(spoilsOf([], 0).empty, true, 'a run that found nothing has an empty page (the view says so in a line)');
-  assert.equal(gearWhere(g('equip', 'x:2', 'X', 1, 2), {}), 'To the armoury');
+  assert.equal(gearWhere(g('gear', 'x:2', 'X', 1, 2), {}), "In the run's pack");
 });
 
-test("the Last Stand's end becomes spoils: chests, equipment matched for rarity, rift ores and relics", () => {
-  const equipment = [{ id: 1, base: 'sword', rarity: 2, level: 1 }, { id: 2, base: 'sword', rarity: 3, level: 1 }] as never[];
-  const out = standSpoilGains({ bronze: 2, silver: 0, gold: 1, gear: [], ores: [{ trait: 'nope', n: 2 }] as never, relics: 3, heldRelics: 1 }, equipment);
-  assert.deepEqual(out.map((x) => [x.kind, x.n]), [['chest', 1], ['chest', 2], ['ore', 2], ['relic', 3]]);
+test("the Last Stand's end becomes spoils: chests, relic shards, rift ores and relics", () => {
+  const out = standSpoilGains({ bronze: 2, silver: 0, gold: 1, shards: ['3 Scout\'s Ledger shards'], ores: [{ trait: 'nope', n: 2 }] as never, relics: 3, heldRelics: 1 });
+  assert.deepEqual(out.map((x) => [x.kind, x.n]), [['chest', 1], ['chest', 2], ['relic', 1], ['ore', 2], ['relic', 3]]);
+  assert.equal(out[2].name, '3 Scout\'s Ledger shards');
   assert.match(out.at(-1)!.name, /holding the line/);
 });
 

@@ -73,7 +73,6 @@ export function openOdds(m: Meta, onClose?: () => void): OrnateMenu {
   const chests = section(menu, 'Chest shop chests', 'bought with crowns');
   for (const c of chestOdds()) {
     table(chests, [c.name, 'Chance'], c.lines.map((l) => [l.what, pct(l.chance)]));
-    table(chests, ['Its gear, if any', 'Chance'], c.rarity.map((r) => [r.name, pct(r.chance)]), 'oddsRarity');
   }
   menuNote(chests, 'Everything sold for money in the Shop has fixed contents.');
 

@@ -15,6 +15,9 @@ import book_of_names from '../art/items/book_of_names.png';
 import unfinished_chronicle from '../art/items/unfinished_chronicle.png';
 import spyglass from '../art/items/spyglass.png';
 import ember_ruby from '../art/items/ember_ruby.png';
+// (KEPT-RELICS 5: the two new Burning Boons' tiles, copies of the Ember's and the Gate Boss's, behind their stand-in paintings)
+import bellows from '../art/items/bellows.png';
+import fire_bucket from '../art/items/fire_bucket.png';
 import dragon_scale from '../art/items/dragon_scale.png';
 import frost_sapphire from '../art/items/frost_sapphire.png';
 import winter_cloak from '../art/items/winter_cloak.png';
@@ -113,6 +116,8 @@ const RELIC_ICONS: Record<string, string> = {
   gildedIngot: gilded_ingot,
   jewelCrown: jewel_crown,
   goldBand: gold_band,
+  bellows,
+  fireBucket: fire_bucket,
 };
 const GEAR_ICONS: Record<string, readonly string[]> = {
   weapon: [weapon1, weapon2, weapon3],
@@ -122,7 +127,9 @@ const GEAR_ICONS: Record<string, readonly string[]> = {
 
 // (INT-341: the painted relic icons, src/art/relics/<id>.webp cut by tools/relics/import-relic-icons.py, loaded by URL and kept for offline play by
 // build.mjs; a relic without a painting keeps its old tile above)
-const PAINTED_RELICS = new Set<string>(['ashTooth', 'banner', 'beastHarness', 'bookOfNames', 'cinderCollar', 'copperTorc', 'dawnChart', 'doomHelm', 'dragonHeart', 'dragonScale', 'dragonSigil', 'emberBrand', 'emberRuby', 'featherCharm', 'frostSapphire', 'gildedIngot', 'glacierStep', 'graniteHeart', 'hawkEye', 'holyChalice', 'hourglass', 'ironShield', 'jewelCrown', 'luckyCoin', 'maneThread', 'mossBell', 'oathRing', 'phoenix', 'quarryGauntlet', 'rimePearl', 'saintMedal', 'scholarScroll', 'shadowCloak', 'spyglass', 'stormRing', 'sunCrown', 'swiftBoots', 'tempestRing', 'thunderHorn', 'unfinishedChronicle', 'viperFang', 'voidLens', 'voidShard', 'warDrum', 'whetstone', 'winterCloak', 'wolfFang', 'wyrmVial']);
+// (KEPT-RELICS 5: the Bellows and the Bucket are stand-ins, recoloured from the Hourglass and the Cup, until their paintings come:
+// docs/notes/kept-relics-5-art-prompts.md)
+const PAINTED_RELICS = new Set<string>(['ashTooth', 'banner', 'beastHarness', 'bellows', 'fireBucket', 'bookOfNames', 'cinderCollar', 'copperTorc', 'dawnChart', 'doomHelm', 'dragonHeart', 'dragonScale', 'dragonSigil', 'emberBrand', 'emberRuby', 'featherCharm', 'frostSapphire', 'gildedIngot', 'glacierStep', 'graniteHeart', 'hawkEye', 'holyChalice', 'hourglass', 'ironShield', 'jewelCrown', 'luckyCoin', 'maneThread', 'mossBell', 'oathRing', 'phoenix', 'quarryGauntlet', 'rimePearl', 'saintMedal', 'scholarScroll', 'shadowCloak', 'spyglass', 'stormRing', 'sunCrown', 'swiftBoots', 'tempestRing', 'thunderHorn', 'unfinishedChronicle', 'viperFang', 'voidLens', 'voidShard', 'warDrum', 'whetstone', 'winterCloak', 'wolfFang', 'wyrmVial']);
 const PAINTED_PREFIX = 'relics/';
 
 export const relicIcon = (id: string): string => (PAINTED_RELICS.has(id) ? `${PAINTED_PREFIX}${id}.webp` : RELIC_ICONS[id] ?? '');
