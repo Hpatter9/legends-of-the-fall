@@ -798,30 +798,6 @@ button.danger:active:not(:disabled) {
 }
 
 /* Equipment Picker & Comparison Rows */
-.eqRow {
-  border: 1px solid #6b5c40;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #272b21 0%, #181b13 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 5px rgba(0, 0, 0, 0.4);
-  padding: 8px 10px;
-  margin-bottom: 6px;
-}
-
-.eqRow.worn {
-  border-color: #d4b876;
-  background: linear-gradient(180deg, #373322 0%, #201f15 100%);
-  box-shadow: inset 0 0 0 1px #8c7340, 0 0 10px rgba(212, 184, 118, 0.25);
-}
-
-.eqTag {
-  background: linear-gradient(180deg, #d4b876 0%, #9c8044 100%);
-  color: #1a170e;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 3px;
-  text-transform: uppercase;
-  font-size: 10px;
-}
 
 /* --------------------------------------------------------------------------
    9. NEW ARMY UNLOCKED CELEBRATION MODAL (.unlock)
@@ -1878,12 +1854,6 @@ body #spellbook h2 {
 .trait.picked { outline: 2px solid var(--ornate-brass-hi); outline-offset: 1px; }
 
 /* Hester's Stall: its rows (sell, repair, enchant) as the sheet's rows */
-.hsRow {
-  border: 1px solid #6b5c40;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #292d22 0%, #1a1d15 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 5px rgba(0, 0, 0, 0.4);
-}
 
 /* the Calamity's cards (campfire, shop, treasure): the choices as the sheet's rows with a brass heading, the traveller's choices too,
    the heroes to train in small wells, the small print at 11 px */
@@ -2207,7 +2177,7 @@ body #spellbook h2 {
 .om .tomeName, .om .tomeXp, .om .tomeBtnName, .om .tomeHint, .om .tomeRow small { font-size: var(--om-small); }
 /* a ware's sheet at Hester's Stall: the art centred, the price on the primary button */
 .om .hsSheetArt { display: flex; justify-content: center; }
-.om .hsStat:last-child { border-bottom: 0; }
+
 .omPrimary.hsBuy { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 /* the tome sheet's hero row on the slate */
 #tomeSheet .tomeRow { border-color: #4a3e29; box-shadow: var(--ornate-well); }
@@ -2283,7 +2253,6 @@ dialog.heroArtViewer { border: var(--ornate-border-double); box-shadow: var(--or
 .ruGives .ruGift { font-size: var(--om-text); color: #ffe39a; }
 .ruStats.omWell { padding: 4px 12px; }
 .ruEarned.omNote { font-size: var(--om-small); color: #b8af9a; }
-
 
 /* STORE-CREDITS: the Credits page (`credits.ts`, a standard sheet over Settings): each group one well of entries, each entry its work,
    its maker, what it includes, then its licence's tag (in brass where credit is required, dashed grey where unconfirmed) and the link. */
