@@ -24,3 +24,19 @@
 - `npm test -- war-table` — 10/10 passed.
 - `npm test -- store-credits` — 6/6 passed.
 - Live upright phone browser verification (`393×852`, `http://127.0.0.1:8766`) — passed with 0 page/console errors across War Table (new painted Keep), Hero Equipment (painted cutout alcove), Spells (unified battle-slot sockets & full "Quartermaster" label), Deploy (raw scrollbar removed), and Combat HUD (sapphire-and-brass mana pills & smooth body typography).
+
+---
+
+## Pass 2 — Painted Battlefield Terrain, Liquid Tiles & 13 Foe Portraits
+
+### Batch D1 — Battlefield Terrain Props & Liquid/Ice/Lava Tiles
+- Replaced the 6 legacy pixel-pack terrain props (`src/art/terrain/barrel.png`, `wall1.png`, `wall2.png`, `wall3.png`, `crystal.png`, `planks.png`) and 3 liquid/ice tiles (`src/art/areas/common/water.png`, `ice.png`, `lava.png`) with hand-painted dark-gothic assets (`2×` crisp prop cutouts + `128×128` seamless painted tile surfaces).
+- Updated [`src/render/boardView.ts`](../../src/render/boardView.ts) to scale the `2×` fallback props at `0.5×` (preserving exact world footprints) and keep smooth sampling enabled on painted bridge planks.
+
+### Batch C1a — 13 Missing Painted Foe Portraits (`src/art/foe-faces/`)
+- Painted and sliced 13 `192×192` WebP foe portraits (`boneVolley`, `forestBoss2`, `gorgon1`, `gorgon2`, `gorgon3`, `minotaur2`, `minotaur3`, `orcArcher`, `orcBrute`, `satyr2`, `satyr3`, `wolfBlack`, `wolfRed`) and registered them in [`src/foeFaceRules.ts`](../../src/foeFaceRules.ts) (`PAINTED_FOES`), raising painted foe portrait coverage from `26/47` (`55%`) to `39/47` (`83%`). `build.mjs` automatically copies and caches all `src/art/foe-faces/*.webp` files for offline play.
+
+### Remaining Queue (paused at image-generation rolling quota; ~24m cooldown)
+- **Batch C1b (8 remaining foe faces):** `demon`, `ironGolem`, `crystalGolem`, `magmaGolem`, `yokaiWitch`, `yokaiCrow`, `yokaiSeer`, `yokaiMonk` (2 more 2×2 sheets → `47/47` / 100% painted foe portrait coverage).
+- **Batch D2 (legacy pixel UI icons):** `src/art/rogue/` (9), `src/art/twists/` (14), and `src/art/talent/` (36).
+- **Batch C2 (remaining `1×` foe battle sprite sheets):** 25 sheets (starting with `gorgon_1-3`, `minotaur_1-3`, `kitsune`/`yokai_*`, `golem_crystal/forge/sapphire`).

@@ -929,3 +929,9 @@ sources are under `art-source/`, cut by `tools/art-wire-small/cut.py` (the traps
 ## War Table Keep miniatures (`src/art/war-table/keep-0.webp` to `keep-5.webp`)
 
 Six progressive hand-painted gothic stone keep miniatures for the War Table (`art/consistency-pass-1`, `docs/notes/art-consistency-pass-1.md`): original art made for this game.
+
+## Art Consistency Pass 2 — Battlefield terrain props, liquid tiles & foe faces
+
+Original hand-painted dark-gothic fantasy assets made for this game (`art/consistency-pass-1`, `docs/notes/art-consistency-pass-1.md`):
+- `src/art/terrain/` (`barrel.png`, `wall1.png`, `wall2.png`, `wall3.png`, `crystal.png`, `planks.png`) and `src/art/areas/common/` (`water.png`, `ice.png`, `lava.png`) replacing the legacy pixel-pack terrain props and liquid tiles;
+- 13 painted foe portraits in `src/art/foe-faces/` (`boneVolley`, `forestBoss2`, `gorgon1`, `gorgon2`, `gorgon3`, `minotaur2`, `minotaur3`, `orcArcher`, `orcBrute`, `satyr2`, `satyr3`, `wolfBlack`, `wolfRed`).
