@@ -15,6 +15,9 @@ import { UNITS } from '../src/sim/units';
 import { dateKey } from '../src/sim/dailySeed';
 import { playDaily } from '../tools/autoplay';
 import { movedStones } from '../src/sim/hiddenModes';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 const store = () => {
   const s: Record<string, string> = {};

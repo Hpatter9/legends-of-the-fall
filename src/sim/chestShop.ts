@@ -6,7 +6,7 @@
 // in the game than early, so a price would hold nothing back; the stock does. Pure rules: no Pixi, no DOM. See `docs/notes/summon-stones.md`.
 
 import { ARMIES, armyCleared } from './armies';
-import { grantEquipment, rollEquipment, type Quality } from './equipment';
+import { GEAR, grantEquipment, rollEquipment, type Quality } from './equipment';
 import type { Loot, LootItem } from './armyStars';
 import { bookItem, gearItem, relicLoot, stoneItems, tomeItems } from './armyStars';
 import { chestRelics } from './keptCollection';
@@ -100,7 +100,7 @@ function shopLoot(m: Meta, kind: ShopKind, apply: boolean): Loot {
   // (KEPT-RELICS: a bundle of relic shards, from its own side stream: the rest rolls as before)
   const bundle = chestRelics(mixSeed(m.seed, SHOP_SALT, m.shopBuys ?? 0), c.kind, 0, m.castle?.armoury ?? 0);
   if (bundle) items.push(relicLoot(m, bundle, apply));
-  if (c.gearChance >= 1 || rng.chance(c.gearChance)) {
+  if (GEAR.on && (c.gearChance >= 1 || rng.chance(c.gearChance))) {
     const item = rollEquipment(rng, { quality: c.quality, armyIndex: shopArmyIndex(m), milestone: c.at >= 10 });
     if (apply) grantEquipment(m, item);
     items.push(gearItem({ item }));

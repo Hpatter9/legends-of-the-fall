@@ -5,7 +5,7 @@
 // and gives nothing at all until mended. Nothing is ever destroyed by wear. Kept as `Equipment.wear` (points lost; missing is a full
 // piece), so old saves are whole and the numbers can be retuned without touching saves. Pure rules: no Pixi, no DOM, no randomness.
 
-import { DUR, EQUIP_BASES, EQUIP_SLOTS, QUIET_SLOTS, itemName, maxDurability, wearerOf, wornIn, type EquipSlot, type Equipment } from './equipment';
+import { GEAR, DUR, EQUIP_BASES, EQUIP_SLOTS, QUIET_SLOTS, itemName, maxDurability, wearerOf, wornIn, type EquipSlot, type Equipment } from './equipment';
 import type { Meta } from './meta';
 
 /** Crowns a point of repair costs by grade, at item level 1 (index 0 is unused): SEVEN-SLOT GEAR's economy, 1.6 times the old 0.2 to 0.55
@@ -56,6 +56,8 @@ export interface WearNote {
 /** A wave has been settled: every piece worn by a hero that fought in it loses a point (half under auto-replay), and a hero that fell
  *  loses one more on its armour. Returns the pieces that crossed into worn or broken. */
 export function settleWear(m: Meta, fought: readonly Fought[], auto = false, skip?: (kind: string, slot: EquipSlot) => boolean): WearNote[] {
+  // (KEPT-RELICS 4: no gear, no wear: a save's kept pieces stay as they were)
+  if (!GEAR.on) return [];
   const out: WearNote[] = [];
   const share = auto ? AUTO_WEAR : 1;
   const seen = new Set<string>();
@@ -151,6 +153,7 @@ export function repairAll(m: Meta, kinds?: readonly string[]): number {
 
 /** The worn and broken pieces these hero kinds wear (for the party's strip). */
 export function partyWear(m: Meta, kinds: readonly string[]): { worn: number; broken: number } {
+  if (!GEAR.on) return { worn: 0, broken: 0 };
   let worn = 0;
   let broken = 0;
   for (const k of kinds)

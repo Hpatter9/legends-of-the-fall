@@ -56,7 +56,9 @@ test('a save from before loads with the Chapel at level 1 and the new buildings 
   const m2 = loadMeta(1, store({ ...m0, castle: { ...castle, chapel: 2, smithy: 9 }, chapel: false }));
   assert.equal(m2.chapel, true);
   assert.equal(m2.castle.chapel, 2);
-  assert.equal(m2.castle.smithy, siteTop('smithy'), 'a too-high level is the top');
+  assert.equal(readCastle({ ...castle, smithy: 9 }).smithy, siteTop('smithy'), 'a too-high level is the top');
+  // (KEPT-RELICS 4: and with the gear gone the load pays the Smithy back and takes it down)
+  assert.equal(m2.castle.smithy, 0);
 });
 
 test('the builders raise a room building and the Chapel level by level', () => {

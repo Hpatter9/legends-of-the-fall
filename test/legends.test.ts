@@ -10,6 +10,9 @@ import { LEGEND_SOURCES, claimLegends, dailyStreak, legendsEarned, nextVerseAt, 
 import { legendStrength, renownStep } from '../src/sim/legendRenown';
 import { settleWear } from '../src/sim/wear';
 import { sellPiece } from '../src/sim/stall';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 const memory = () => {
   const box: Record<string, string> = {};

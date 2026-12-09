@@ -7,6 +7,9 @@ import { bestFor, combineItems, equipItem, equipStats, grantEquipment, readEquip
 import { loadMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { durabilityOf, maxDurability, needingRepair, partyWear, repairAll, repairAllCost, repairCost, repairItem, settleWear, wearState, wearWords } from '../src/sim/wear';
 import { waveNotes } from '../src/sim/waveCard';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 const kit = (): Meta => {
   const m = startedMeta(9);

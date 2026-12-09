@@ -46,8 +46,16 @@ import { LEGACY, PERKS, apprenticeCount, apprenticeXp, callingOf, perkFor, perkL
 import { saveMeta } from './sim/meta';
 import { slotBrief } from './fightHudRules';
 import { iconEl, sweepImg } from './sweepIcons';
+import { GEAR } from './sim/equipment';
 
-const DETAIL_TABS = ['overview', 'progression', 'equipment', 'skills'];
+// (KEPT-RELICS 4: with the gear gone the Equipment tab goes: Overview, Progression and Skills)
+const ALL_TABS: readonly { id: string; label: string }[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'progression', label: 'Progression' },
+  { id: 'equipment', label: 'Equipment' },
+  { id: 'skills', label: 'Skills' },
+];
+const detailTabs = () => ALL_TABS.filter((t) => GEAR.on || t.id !== 'equipment');
 
 /** The hero sheet's legacy block (DEPTH-BUILD, `sim/legacy.ts`): who mentors this hero and what it gives; for a hero of level 60 or
  *  more, the perk it would give and how many it would reach, and Retire with a confirm step; for a mentor, that it is in the Hall. */
@@ -322,6 +330,9 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
     const tabs = el('div', 'heroTabs');
     tabs.setAttribute('role', 'tablist');
     tabs.setAttribute('aria-label', 'Hero details');
+    // (as many columns as tabs: three with the gear gone)
+    tabs.style.gridTemplateColumns = `repeat(${detailTabs().length}, minmax(0, 1fr))`;
+    const DETAIL_TABS = detailTabs().map((t) => t.id);
     const panels = DETAIL_TABS.map((id) => {
       const panel = el('section', 'heroTabPanel');
       panel.id = `hero-${id}`;
@@ -330,7 +341,7 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
       panel.tabIndex = 0;
       return panel;
     });
-    const buttons = ['Overview', 'Progression', 'Equipment', 'Skills'].map((label, i) => {
+    const buttons = detailTabs().map((t) => t.label).map((label, i) => {
       const id = DETAIL_TABS[i];
       const button = el('button', '', label);
       button.type = 'button';
@@ -361,10 +372,12 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
       });
     }
     select(Math.max(0, DETAIL_TABS.indexOf(state.tab)));
-    const [overview, progression, equipment, skills] = panels;
+    const panelOf = (id: string) => panels[DETAIL_TABS.indexOf(id)];
+    const [overview, progression, skills] = [panelOf('overview'), panelOf('progression'), panelOf('skills')];
+    const equipment = panelOf('equipment') as HTMLElement | undefined;
     overview.append(detailHeading('Battle readiness', 'The strength behind the legend.'));
     progression.append(detailHeading('Path of ascension', 'From a new recruit to a legend of the Keep.'));
-    equipment.append(detailHeading('The armoury', 'Steel, craft and a little good fortune.'));
+    equipment?.append(detailHeading('The armoury', 'Steel, craft and a little good fortune.'));
     skills.append(detailHeading('Arts of war', 'Every hero has a way to turn the tide.'));
     if (open) skills.append(drawSkillBook(meta, kind, () => redraw()));
     box.append(tabs, ...panels);
@@ -501,8 +514,8 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
       if (state.talents) requestAnimationFrame(() => tree.scrollIntoView({ block: 'start' }));
       state.talents = false;
     }
-    equipment.append(drawEquipment(meta, kind, repower));
-    equipment.append(el('p', 'hint', 'Equipment is kept for good, and wears a little with each wave it is fought in: mend it here or at Hester’s Stall. Gear found in a run lasts that run only.'));
+    if (equipment) equipment.append(drawEquipment(meta, kind, repower));
+    equipment?.append(el('p', 'hint', 'Equipment is kept for good, and wears a little with each wave it is fought in: mend it here or at Hester’s Stall. Gear found in a run lasts that run only.'));
   }
   if (show && show.what !== 'cache') playAwakenShow(pic, show.what === 'awaken' ? show.n : 1, show.what === 'rank' ? `Rank ${show.n}` : undefined, show.what === 'awaken' ? kind : undefined);
   const done = el('button', 'heroFootBack', '‹ Back');

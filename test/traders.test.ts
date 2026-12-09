@@ -14,6 +14,9 @@ import { EQUIP_BASES } from '../src/sim/equipment';
 import {
   buyFromTrader, caravanDay, caravanHere, caravanIn, caravanStock, gloamingHere, gloamingStock, noteGuardians, readTrade, traderLine, weekOf, weekdayOf, whyNotBuyFrom,
 } from '../src/sim/traders';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 const meta = (seed = 21): Meta => {
   const m = startedMeta(seed);

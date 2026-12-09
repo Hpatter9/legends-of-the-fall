@@ -91,7 +91,9 @@ test("the build list (once a plot's card) offers every building not yet raised, 
   const offer = sitesToPlace(m);
   assert.equal(offer[0], 'chapel');
   assert.ok(!offer.includes('treasury'));
-  assert.equal(offer.length, 9);
+  // (KEPT-RELICS 4: no Smithy with the gear gone)
+  assert.ok(!offer.includes('smithy'));
+  assert.equal(offer.length, 8);
 });
 
 test('KEEP-MAP 3: a building shows one look a level, and the keep six stages by the castle rank', () => {

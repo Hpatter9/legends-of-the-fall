@@ -10,6 +10,9 @@ import { LEGEND_LIST } from '../src/sim/equipBases';
 import { powerFired, powersOn } from '../src/sim/setPowers';
 import { setDot } from '../src/sim/ailments';
 import { startedMeta } from '../src/sim/meta';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 const TEAM = ['knight', 'archer', 'wizard', 'cleric', 'samurai'];
 /** A fight of the five at level 10 against a band, `wearer` wearing one power; returns the fight, played out. */

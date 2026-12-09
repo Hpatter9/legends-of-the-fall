@@ -10,6 +10,9 @@ import { heroFigures } from '../src/sim/power';
 import { fightFigures } from '../src/sim/rankStep';
 import { heroStats } from '../src/sim/talents';
 import { UNITS } from '../src/sim/units';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 // The hero sheet's Overview shows Health, Attack and Armour (TACTICS-OVERVIEW): they must be the fight's own, gear and runes included.
 const geared = () => {

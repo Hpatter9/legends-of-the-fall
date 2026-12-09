@@ -10,8 +10,8 @@
 //   altar-<w>         the Relic Altar after ten pulls
 //   stall-<w>         Hester's Relic shelf
 //   building-<w>      the Reliquary's card on the Castle map (the Armoury's plot)
-//   fight-<w>         a fight with the three medallions under the king's disc, one pulsing
-// Checks: each is on the screen; the War Council, the picker and the Reliquary never scroll; the medallions sit under the disc, inside the
+//   fight-<w>         a fight: no relic shown, one acting popping up by the king's disc (KEPT-RELICS 4)
+// Checks: each is on the screen; the War Council, the picker and the Reliquary never scroll; a relic's flourish pops up by the disc, inside the
 // screen; no sideways scroll; no page error. CLIP=1 also films the 393 walk-through (set, reveal, altar, a fight's pulses) as an mp4; CLIP_ONLY=1 films it alone.
 //
 //   npm run web && node tools/kept-relics/shots.mjs
@@ -185,7 +185,7 @@ async function walk(w, h, video) {
     await closeMenus(page);
     await page.evaluate(() => { document.getElementById('home').hidden = true; });
   }
-  // ---- a fight: the medallions under the king's disc
+  // ---- a fight: no relic shown; one acting pops up by the king's disc
   await page.evaluate(async () => {
     const g = window.__game;
     const r = JSON.parse(JSON.stringify(g.run));
@@ -197,17 +197,19 @@ async function walk(w, h, video) {
     g.autoArrange(true);
   });
   await wait(page, 1500);
-  const medals = await boxOf(page, '#relicMedals');
-  check(onScreen(medals, w, h) && (await page.evaluate(() => document.querySelectorAll('#relicMedals .krMedal').length)) === 3, `${tag}: the three medallions are under the king's disc on the deploy (${medals && `${Math.round(medals.x)},${Math.round(medals.y)}`})`);
+  // (KEPT-RELICS 4: the relics are not shown on the field; one acting pops up by the king's disc, then fades)
+  check((await page.evaluate(() => document.querySelectorAll('#relicFlourish .krFlourish, .krMedal').length)) === 0, `${tag}: no relic shows on the deploy`);
   check(await page.evaluate(() => (window.__game.run.keptRelics ?? []).map((r) => r.id).join() === 'scoutLedger,runeLoupe,phoenixFeather'), `${tag}: the run carries the three set`);
-  check((await page.evaluate(() => document.querySelectorAll('#relicMedals .rfFrame').length)) === 3, `${tag}: each medallion wears its rarity's living frame`);
   await page.evaluate(() => window.__game.begin?.() ?? document.getElementById('fight')?.click());
   await wait(page, 450);
-  // (the Phoenix Feather acts: its medallion's trigger)
-  const pulsed = await page.evaluate(() => { window.__game.medals.pulse('phoenixFeather'); return document.querySelectorAll('.rfMoment').length; });
-  await wait(page, 60);
+  // (the Phoenix Feather acts: its flourish by the disc, RELIC-FX's trigger)
+  const pulsed = await page.evaluate(() => { window.__game.flourish.pulse('phoenixFeather'); return document.querySelectorAll('.rfMoment').length; });
+  await wait(page, 260);
   if (!video) await shot(page, 'fight', w);
-  check(pulsed > 0, `${tag}: a medallion pulses when its relic acts (RELIC-FX's trigger, ${pulsed} layer(s))`);
+  const pop = await boxOf(page, '#relicFlourish .krFlourish');
+  check(pulsed > 0 && onScreen(pop, w, h), `${tag}: a relic acting pops up by the king's disc (RELIC-FX's trigger, ${pulsed} layer(s))`);
+  await wait(page, 1500);
+  check((await page.evaluate(() => document.querySelectorAll('#relicFlourish .krFlourish').length)) === 0, `${tag}: the flourish fades and is gone`);
   check(await page.evaluate(() => window.__game.b.phase === 'fight'), `${tag}: the fight has begun`);
   if (video) await wait(page, 6000);
   check(!(await sideways(page)), `${tag}: no sideways scroll`);

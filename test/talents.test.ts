@@ -25,6 +25,9 @@ import {
 import { EQUIP_ICONS } from '../src/equipArt';
 import { dotOf } from '../src/sim/ailments';
 import { HALL } from '../src/sim/hall';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 // (HALL-OF-HEROES: the Hall lends every hero a share of the ranks owned, `hall.ts`; these tests are of the talents and the awakening
 //  alone, so it is off here. What the Hall does is held by its own test, `hall`.)
