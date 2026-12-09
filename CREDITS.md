@@ -925,3 +925,7 @@ sources are under `art-source/`, cut by `tools/art-wire-small/cut.py` (the traps
   set pieces (`src/art/land-identity/lands.webp`) (`land-identity-art-prompts.md`);
 - the stone golem (`src/art/units/golem_stone.png`; `licence-replace-art-prompts.md`), repainted whole on the same grid: the sheet it
   replaces kept batareya's poses, whose licence was never confirmed, and is gone.
+
+## War Table Keep miniatures (`src/art/war-table/keep-0.webp` to `keep-5.webp`)
+
+Six progressive hand-painted gothic stone keep miniatures for the War Table (`art/consistency-pass-1`, `docs/notes/art-consistency-pass-1.md`): original art made for this game.

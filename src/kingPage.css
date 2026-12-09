@@ -13,8 +13,8 @@
 .kgPoints.kgHas { color: #ffe7b0; border-color: #ffd98a; box-shadow: 0 0 10px #ffd98a66; }
 .kgSlots.omSection { margin: 0; }
 .kgSlots .omGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.kgSlot { position: relative; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; border: 1px solid #9b8050; border-radius: 8px; background: #132519; color: #f1e2be; font: 12px/1.2 var(--body); }
-.kgSlot .spIcon { transform: scale(0.72); margin: -9px; }
+.kgSlot { position: relative; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 5px 4px; border: 1px solid #9b8050; border-radius: 8px; background: #132519; color: #f1e2be; font: 12px/1.2 var(--body); }
+.kgSlot .spIcon { transform: scale(0.68); margin: -10px; border-radius: 50%; background-color: #16120c; box-shadow: inset 0 0 0 2px #c8a256, 0 2px 5px #000a; }
 .kgSlot b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .kgSlot.kgAim { border-color: #ffd98a; box-shadow: 0 0 0 2px #ffd98a88; }
 .kgEmpty { font-size: 26px; color: #9d8e6c; line-height: 46px; }
@@ -34,9 +34,9 @@
 .kgNode.kgOpen { border-color: #ffd98a; box-shadow: 0 0 8px #ffd98a66; }
 .kgNode.kgLearnt, .kgPassive.kgLearnt, .kgKey.kgLearnt { border-color: #d6b26a; background: #1d3326; }
 .kgPicked { outline: 2px solid #fff3c8; outline-offset: 1px; }
-.kgPassive { width: 64px; border-radius: 50%; aspect-ratio: 1; justify-content: center; font: 700 11px/1 var(--body); color: #ffd98a; }
+.kgPassive { width: 68px; border-radius: 50%; aspect-ratio: 1; justify-content: center; font: 700 11px/1 var(--body); color: #ffd98a; }
 .kgPassive.kgShut { opacity: 0.5; }
-.kgPassive .kgNodeName, .kgKey .kgNodeName { font-size: 9px; font-weight: 400; color: #f1e2be; padding: 0 3px; }
+.kgPassive .kgNodeName, .kgKey .kgNodeName { font-size: 9px; font-weight: 400; color: #f1e2be; padding: 0 3px; max-width: 78px; }
 .kgKey { width: 72px; justify-content: center; font-size: 18px; color: #ffd98a; }
 .kgWell.omWell { margin: 0; padding: 8px 10px; min-height: 128px; }
 .kgWellTitle { margin: 0 0 2px; font: 600 14px/1.2 var(--title, serif); color: #ffe7b0; }
