@@ -25,7 +25,8 @@ import { keptForGood, sellPrice, stashCount, stashFull } from './sim/equipment';
 import { todayKey } from './modes';
 import { icon } from './menuArt';
 import { play } from './render/sound';
-import { portrait } from './render/sheets';
+import { awakenedOf } from './sim/awaken';
+import { heroArtwork } from './heroArtwork';
 import { takeGearNote } from './sim/gearMigrate';
 import { GLYPHS, patchBlock, patchCost, patchItem } from './sim/enchant';
 import { SEASON_CAP, seasonNeed } from './sim/wear';
@@ -262,7 +263,7 @@ export function drawEquipment(meta: Meta, kind: string, changed: () => void = ()
       saveMeta(meta);
     }
     const slots = el('div', 'eqSlots eqDoll');
-    const face = portrait(UNITS[kind].sheet, 96);
+    const face = heroArtwork(kind, false, awakenedOf(meta, kind));
     face.classList.add('eqDollHero');
     const backing = el('div', 'eqDollPortrait');
     backing.style.backgroundImage = `url(${DOLL_BACKING})`;

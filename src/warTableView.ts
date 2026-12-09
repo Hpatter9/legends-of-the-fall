@@ -455,7 +455,7 @@ export class WarTableView {
     const items: { y: number; d: () => void }[] = [];
     const keepbase = this.piece('keepbase');
     const stage = this.keepStage(m);
-    const keepPic = this.pic(`ui/keep-map/keep-${stage}.webp`);
+    const keepPic = this.piece(`keep-${stage}`) ?? this.pic(`ui/keep-map/keep-${stage}.webp`);
     const candles: [number, number, number][] = [[80, 420, 0], [TABLE.w - 80, 1250, 2.1], [90, 1900, 4.2]];
     const cn = this.piece('candle');
     /** The pieces standing within `seen`'s reach, each with its depth, to be drawn back to front. */

@@ -99,7 +99,7 @@ button.eqSure { border-color: #e3a43c; color: #ffd98a; }
 .eqDoll { grid-template-areas: "acc head ." "main hero off" "belt torso feet"; align-items: start; }
 .eqDoll .at-head { grid-area: head; } .eqDoll .at-torso { grid-area: torso; } .eqDoll .at-main { grid-area: main; } .eqDoll .at-off { grid-area: off; }
 .eqDoll .at-feet { grid-area: feet; } .eqDoll .at-belt { grid-area: belt; } .eqDoll .at-acc { grid-area: acc; }
-.eqDoll .eqDollHero { grid-area: hero; justify-self: center; align-self: center; width: 88px; height: 88px; image-rendering: pixelated; opacity: 0.9; pointer-events: none; }
+.eqDoll .eqDollHero { grid-area: hero; justify-self: center; align-self: center; width: 84px; height: 122px; object-fit: contain; object-position: bottom center; image-rendering: auto; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.65)); pointer-events: none; }
 .eqDoll .eqDollPortrait { grid-area: hero; justify-self: center; align-self: center; display: flex; align-items: center; justify-content: center; width: min(96px, 100%); height: 136px; background-size: 100% 100%; background-position: center; pointer-events: none; }
 .eqIcon.painted.empty .eqEmptyArt { opacity: 0.5; }
 .eqIcon.ph { position: relative; overflow: hidden; }
