@@ -1,6 +1,6 @@
 """MUSIC-REDO: one uploaded track made ready for the game (docs/notes/music-redo.md). Called by ingest.mjs beside it:
 
-    python3 tools/music-redo/loop.py <source file> <out.wav> loop|once      (prints a JSON line: what it found)
+    python3 tools/music-redo/loop.py <source file> <out.wav> loop|once [max seconds]      (prints a JSON line: what it found)
 
 loop: finds a seamless loop in the song and writes the file the page loops a window of (`epicMusic.ts` `loopWindow`):
   - the song's tempo, from its onsets' autocorrelation, so the loop can be a whole number of bars;
@@ -11,7 +11,9 @@ loop: finds a seamless loop in the song and writes the file the page loops a win
   - the file: 0.1 s of silence (the page plays from `LOOP_START`), the song from its start to B, its last XFADE seconds crossfaded
     (equal power) into the music just before A, then a further 1.2 s of the music from A, so the page's window [A, B] joins itself
     cleanly however a decoder trims the file's ends. The intro before A plays once.
-once: a sting: the silence before and after it trimmed (under -55 dBFS), a short fade only if it is cut before it rings out.
+once: a sting: the silence before and after it trimmed (under -55 dBFS), a short fade only if it is cut before it rings out; one longer
+  than [max seconds] (a whole piece offered as a sting) is cut there, at its quietest moment in the last few seconds before it, with a
+  1.5 s fade.
 
 Reads any file ffmpeg reads (WAV, MP3, FLAC, M4A); writes 48 kHz stereo 32-bit float WAV.
 """
@@ -126,13 +128,22 @@ def render_loop(x, a, b):
     return np.concatenate([np.zeros((int(LEAD * SR), 2), np.float32), head, tail])
 
 
-def render_once(x):
+def render_once(x, most=None):
     mono = np.abs(x).max(axis=1)
     on = np.where(mono > 10 ** (-55 / 20))[0]
     if not len(on):
         raise SystemExit('the file is silent')
     s, e = max(0, on[0] - int(0.02 * SR)), min(len(x), on[-1] + int(0.05 * SR))
     y = x[s:e].copy()
+    if most and len(y) > most * SR:
+        # (too long for a sting: cut at the quietest half second in the four before the limit, faded out over 1.5 s)
+        env = np.convolve(np.abs(y).max(axis=1), np.ones(int(0.5 * SR)) / (0.5 * SR), 'same')
+        lo, hi = int((most - 4) * SR), int(most * SR)
+        cut = lo + int(np.argmin(env[lo:hi]))
+        f = int(1.5 * SR)
+        y = y[:cut].copy()
+        y[-f:] *= np.linspace(1, 0, f)[:, None]
+        return y
     # (a sting cut before it rings out: a short fade so it does not click)
     if e < len(x) and mono[e - 1] > 10 ** (-40 / 20):
         f = int(0.06 * SR)
@@ -144,7 +155,7 @@ def main():
     src, out, kind = sys.argv[1], sys.argv[2], sys.argv[3]
     x = decode(src)
     if kind == 'once':
-        y = render_once(x)
+        y = render_once(x, float(sys.argv[4]) if len(sys.argv) > 4 else None)
         write(out, y)
         print(json.dumps({'kind': 'once', 'seconds': round(len(y) / SR, 4), 'start': 0}))
         return

@@ -19,3 +19,5 @@ tools/awaken/painted/
 
 # ART-SWEEP: the full screens tools/art-sweep/shots.mjs writes; the crops beside them are kept
 docs/samples/art-sweep/raw/
+# MUSIC-REDO: the candidates' downloaded sources (large; `node tools/music-redo/fetch.mjs` fetches them again)
+music-source/candidates-src/

@@ -1,29 +1,44 @@
-# MUSIC-REDO: the score made again, in Suno
+# MUSIC-REDO: the score made again from licensed music
 
-The owner: "I'm not feeling it." The whole score is to be redone. The owner makes the tracks in Suno, on a paid plan so the game may use
-them, the way ChatGPT paints the art. This branch makes that easy and readies the game to take the files. **No music the player hears
-changes here:** until a new track lands, the old one plays.
+The owner: "I'm not feeling it." The whole score is to be redone. The first plan had the owner make the tracks in Suno; the owner has
+dropped that. The new source is **human-composed music under licences fit for a commercial game on Google Play**: CC0 first, then CC-BY
+or OGA-BY (credited on the Credits page and in CREDITS.md), never NC or ND, and, to be safe, never share-alike or GPL. This branch holds
+the track list, the candidates for each track, the pipeline that makes any source into what the game plays, the listening page to choose
+by, and the wiring that swaps a track in by name. **No music the player hears changes here:** until a chosen track lands, the old one plays.
 
 ## What there is
 
 - **The plan:** `src/render/musicPlan.json`. It holds the new score, 17 tracks in place of today's 21.
-  - **Shared parts.** The whole score's sound (`common`), its shared motif (`motif`, a five-note call described in words) and what to
-    keep out (`exclude`).
-  - **Each track:** its name, title, priority, loop or once, target length, where it plays, its mood, its Suno style, and the old ids
-    it replaces.
+  - **The score's one sound** (`sound`), and for each track its name, title, priority, loop or once, length, where it plays, its mood,
+    a short **brief** to judge candidates by (instruments, tempo, key or mode, energy), and the old ids it replaces.
   - **Merges:**
     - `camp` also takes the old `tavern` theme, which nothing reaches now.
     - `calmap` also takes the old tower map's, which an old save alone can open.
     - The six Calamity heralds share four tracks: II with III, IV with V.
-  - **One source.** The docs, the ingest and the game all read this one file.
-- **For the owner:** `docs/music-needed.md`, written from the plan by `node tools/music-redo/doc.mjs`. It holds:
-  - how to make and upload (Custom, Instrumental on, two takes, WAV, `music-source/<file name>` on a `music/<name>` branch, a PR
-    "Music: <name>", nothing else changed);
-  - the list (priority, file name, length, loop or once, status, the old tracks it plays for);
-  - every prompt in full (title, style, exclude styles);
-  - today's music, track by track: where it plays, its mood, loop or once, and its new track.
-
-  Every style fits Suno's 1000-character box (661 to 819).
+  - **One source.** The docs, the ingest, the listening page and the game all read this one file.
+- **The candidates:** `music-source/sources.json`, up to three for each track (51 in all). Where they were sought:
+  - **OpenGameArt:** 30 searches (orchestral, dark fantasy, epic, boss, battle, gothic, choir, victory, defeat, lament...), 1,456 music
+    pages read with their licences (`tools/music-redo/oga.py`, kept for the next search);
+  - **Kevin MacLeod's incompetech:** his whole catalogue's listing (1,443 pieces, all CC-BY 4.0), sifted by instruments and feel;
+  - **not searched:** FreePD (closed: its site says so), Free Music Archive (its search builds its results in the browser, so a script
+    reads none), itch.io (a Cloudflare check refuses scripted visits) and Pixabay (refuses scripted visits). Any of them can still be
+    searched by hand, and a find added to `sources.json`.
+  - **Two composers carry the set,** so it sounds like one game: **Alexandr Zhelanov** (20 candidates; OpenGameArt; CC-BY 3.0 and 4.0,
+    one OGA-BY 3.0; dark-fantasy orchestral, Diablo-like) and **Kevin MacLeod** (13; incompetech; CC-BY 4.0). Where a CC0 piece fits, it
+    is the third candidate (18 CC0 in all: RandomMind, Umplix, yd, Emma_MA, Juhani Junkala, Cethiel, Sorth, TAD, Eldritch Grim,
+    CleytonKauffman).
+  - **Each candidate** names its title, composer, page, file, licence, licence URL, the credit to give it, and why it fits the brief.
+  - `node tools/music-redo/fetch.mjs [ids]` downloads them into `music-source/candidates-src/` (kept out of git), reading each
+    OpenGameArt page's licence again first and skipping any that no longer says CC0, CC-BY or OGA-BY; a zip's largest audio file is taken.
+  - `node tools/music-redo/candidates.mjs [ids]` makes each into what the game would play: its loop from at most its first 200 s (or its
+    sting, cut to half again its length at most), levelled to -18 LUFS, at 32 kbps (an audition copy), into `music-source/candidates/`, with
+    what was found in `music-source/candidates.json` (the loop, the tempo, how well the loop's ends match, the seam's step, the loudness).
+- **For the owner and the director:** `docs/music-needed.md`, written by `node tools/music-redo/doc.mjs`. It holds:
+  - how to choose (fetch, make the candidates, listen, pick one per track, then land it with its credit);
+  - the list (priority, name, length, loop or once, status: its number of candidates, Landed, or a Gap);
+  - for each track its place, mood and brief, and its candidates with their composer, licence (linked), why, and how the game would play them;
+  - today's music, track by track: where it plays, its mood, loop or once, and its new track;
+  - landing a track.
 - **The ingest:** `node tools/music-redo/ingest.mjs [ids] [--src DIR] [--kbps N] [--dry]` takes each `music-source/<id>.<wav|mp3|flac|m4a|ogg>`:
   1. **Looping or trimming.** `tools/music-redo/loop.py` handles each kind of track.
      - **A loop.**
@@ -46,15 +61,11 @@ changes here:** until a new track lands, the old one plays.
      `tools/music-redo/ingested.json`: the tempo, the loop, how well its ends match, and the seam's step.
 
   `--dry` does it all into `/tmp/music-redo` and changes nothing.
-- **The listening page:** `npm run web && node tools/music-redo/listen.mjs`, then open `/listen-music.html`. For every track it offers:
-  - **Play,** from its start, as the game plays it;
-  - **Seam:** the loop's last six seconds running into its start again, through the same Web Audio loop window the game uses;
-  - **the end alone and the start alone;**
-  - **Old,** the track it replaces;
-  - what the ingest found.
-
-  A track not landed is listed as needed. `--shot <file>` takes a picture of it (`docs/samples/music-redo/listen-standins.webp`, from
-  the stand-in test).
+- **The listening page:** `npm run web && node tools/music-redo/listen.mjs`, then open `/listen-music.html`. For every track: its brief, the
+  old track it replaces, the new one once landed, and each candidate (its title linked to its page, its composer and licence, why it was
+  picked), each with **Play** (from its start, as the game would), **Seam** (the loop's last six seconds running into its start again,
+  through the same Web Audio loop window the game uses), **End** and **Start**, and the figures `candidates.mjs` found. `--shot <file>`
+  takes a picture of it (`docs/samples/music-redo/listen-candidates.webp`).
 - **The wiring:** `src/render/musicRedo.ts` (pure).
   - `redoOf(id)` gives the landed file that plays for an old id (`town` is the camp's), or null.
   - `epicOf` and `loadSting` in `epicMusic.ts` ask it first. So do `playbackLufs` and `stingGain` in `audioMix.ts`, which take the
@@ -92,11 +103,12 @@ changes here:** until a new track lands, the old one plays.
 
 ## Landing a track (for builders)
 
-1. **Ingest:** `node tools/music-redo/ingest.mjs <id>`.
+1. **Copy the pick:** its source, `music-source/candidates-src/<candidate>.<ext>`, to `music-source/<track>.<ext>`; then **ingest:** `node tools/music-redo/ingest.mjs <track>`.
 2. **Listen:** `npm run web` and `node tools/music-redo/listen.mjs` to hear the seam.
 3. **Re-run, if needed:** if the loop's ends do not match well (the page marks a match under 0.8 or a seam step over 0.05), run the
    ingest again on a different take, or on the take extended.
-4. **Test:** `npm test -- music`.
-5. **Commit:** `src/audio/redo/`, `src/render/redoManifest.ts`, `tools/music-redo/ingested.json` and `docs/music-needed.md`.
-6. **Once every track has landed:** the old files in `src/audio/` (and their rows in `tools/epic-music/loudness.json`, `epicManifest.ts`)
+4. **Credit it:** a CC-BY or OGA-BY track's credit (`sources.json`'s `credit`) in `CREDITS.md` and `src/data/credits.ts` (`PLAYER_CREDITS`; `test/store-credits.test.ts` checks the page names every creator), in the same change.
+5. **Test:** `npm test -- music credits`.
+6. **Commit:** `music-source/<track>.<ext>`, `src/audio/redo/`, `src/render/redoManifest.ts`, `tools/music-redo/ingested.json` and `docs/music-needed.md`.
+7. **Once every track has landed:** the old files in `src/audio/` (and their rows in `tools/epic-music/loudness.json`, `epicManifest.ts`)
    can go, with the synth fallback's mapping (`SYNTH_OF`) kept for a browser that cannot decode Opus.

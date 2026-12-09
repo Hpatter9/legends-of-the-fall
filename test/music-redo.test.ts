@@ -1,12 +1,13 @@
-// MUSIC-REDO (docs/notes/music-redo.md; the owner: "I'm not feeling it", the score to be made again in Suno): the new tracks replace
+// MUSIC-REDO (docs/notes/music-redo.md; the owner: "I'm not feeling it", the score made again from licensed music): the new tracks replace
 // the old ones by name as each lands (`musicRedo.ts`, `redoManifest.ts` written by `tools/music-redo/ingest.mjs`), and until one lands
-// the old one plays. The plan covers every old track once, its prompts fit Suno, and what lands is levelled as the old music is.
+// the old one plays. The plan covers every old track once, every candidate's licence is fit for a commercial game, and what lands is
+// levelled as the old music is.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { EPIC_MANIFEST } from '../src/render/epicManifest';
 import { epicOf } from '../src/render/epicMusic';
-import { PLAN, redoOf, styleOf, type RedoEntry } from '../src/render/musicRedo';
+import { PLAN, redoOf, type RedoEntry } from '../src/render/musicRedo';
 import { REDO_MANIFEST } from '../src/render/redoManifest';
 
 const OLD = Object.keys(EPIC_MANIFEST);
@@ -26,28 +27,46 @@ test('the plan: between 15 and 25 tracks, each old track replaced by exactly one
   }
 });
 
-test('each prompt fits Suno\'s style box, shares the score\'s sound and motif, names its tempo, and a loop asks for no fade-out', () => {
+test('each track has a mood brief to judge candidates by: its instruments, tempo, key and energy', () => {
+  assert.ok(PLAN.sound.length > 20);
   for (const t of PLAN.tracks) {
-    const s = styleOf(t);
-    assert.ok(s.length <= 1000, `${t.id}: ${s.length} characters`);
-    assert.ok(s.includes(PLAN.common) && s.toLowerCase().includes(PLAN.motif.toLowerCase()), `${t.id}: the shared sound and motif`);
-    assert.match(s, /\d+ BPM/, `${t.id}: its tempo`);
-    assert.match(s, /\b(minor|major|Dorian|Phrygian)\b/, `${t.id}: its key or mode`);
-    assert.match(s, /\binstrumental\b/i, `${t.id}: instrumental`);
-    if (t.loop) assert.match(s, /no fade out/, `${t.id}: no fade-out, so it loops`);
+    assert.ok(t.brief.length > 60 && t.brief.length < 400, `${t.id}: a short brief`);
+    if (t.loop) assert.match(t.brief, /\d+ (to \d+ )?BPM/, `${t.id}: its tempo`);
+    else assert.match(t.brief, /\d+ to \d+ seconds/, `${t.id}: its length`);
+    assert.match(t.brief, /energy|seconds/, `${t.id}: its energy`);
   }
-  assert.match(PLAN.exclude, /lyrics/);
 });
 
-test('docs/music-needed.md lists every track by its file name and status, with its prompt', () => {
-  const doc = readFileSync('docs/music-needed.md', 'utf8');
-  for (const t of PLAN.tracks) {
-    assert.ok(doc.includes(`\`${t.id}.wav\``), `${t.id}.wav listed`);
-    assert.ok(doc.includes(styleOf(t)), `${t.id}: its prompt in full`);
-    assert.ok(doc.includes(`| ${REDO_MANIFEST[t.id] ? 'Landed' : 'Needed'} |`), `${t.id}: its status`);
+test('every candidate is human-composed music under a licence fit for a commercial game (CC0, CC-BY, OGA-BY; never NC, ND, SA or GPL)', () => {
+  const { candidates } = JSON.parse(readFileSync('music-source/sources.json', 'utf8')) as { candidates: { id: string; track: string; title: string; composer: string; url: string; file: string; licence: string; licenceUrl: string; credit: string }[] };
+  const ids = new Set(PLAN.tracks.map((t) => t.id));
+  const seen = new Set<string>();
+  for (const c of candidates) {
+    assert.ok(ids.has(c.track), `${c.id}: a track of the plan`);
+    assert.ok(!seen.has(c.id), `${c.id}: once`);
+    seen.add(c.id);
+    assert.ok(['CC0', 'CC-BY 3.0', 'CC-BY 4.0', 'OGA-BY 3.0'].includes(c.licence), `${c.id}: ${c.licence}`);
+    assert.doesNotMatch(c.licence, /NC|ND|SA|GPL/);
+    assert.match(c.licenceUrl, /^https:\/\//);
+    assert.match(c.url, /^https:\/\/(opengameart\.org|incompetech\.com)\//);
+    assert.ok(c.title && c.composer && c.file, `${c.id}: its title, composer and file`);
+    // (a CC-BY or OGA-BY track's credit names its title, its composer and its licence)
+    if (c.licence !== 'CC0') assert.ok(c.credit.includes(c.title) && c.credit.includes(c.composer) && c.credit.includes(c.licence), `${c.id}: its credit`);
   }
-  assert.match(doc, /music-source\/<file name>/);
-  assert.match(doc, /Music: <name>/);
+  for (const t of PLAN.tracks) assert.ok(candidates.filter((c) => c.track === t.id).length <= 3, `${t.id}: at most three candidates`);
+});
+
+test('docs/music-needed.md lists every track by its name, status, brief and candidates', () => {
+  const doc = readFileSync('docs/music-needed.md', 'utf8');
+  const { candidates } = JSON.parse(readFileSync('music-source/sources.json', 'utf8')) as { candidates: { id: string; track: string }[] };
+  for (const t of PLAN.tracks) {
+    assert.ok(doc.includes(`\`${t.id}\``), `${t.id} listed`);
+    assert.ok(doc.includes(t.brief), `${t.id}: its brief`);
+    const n = candidates.filter((c) => c.track === t.id).length;
+    assert.ok(doc.includes(`| ${REDO_MANIFEST[t.id] ? 'Landed' : n ? `${n} candidates` : 'Gap'} |`), `${t.id}: its status`);
+  }
+  for (const c of candidates) assert.ok(doc.includes(`\`${c.id}\``), `${c.id} listed`);
+  assert.doesNotMatch(doc, /Suno/);
 });
 
 test('until a track lands its old file plays; once it lands it plays for every old id it replaces', () => {

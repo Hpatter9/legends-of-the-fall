@@ -2,7 +2,7 @@
 
     python3 tools/music-redo/standin.py <dir>
 
-Writes <dir>/camp.wav, a "song" made of test tones as Suno's come back: a soft four-bar intro, then an eight-bar progression
+Writes <dir>/camp.wav, a "song" made of test tones, shaped as a real piece often is: a soft four-bar intro, then an eight-bar progression
 (D minor, B-flat, F, A; a pulse and a tick on every beat) played four times with a little drift in its voicing, then a four-bar
 ending that fades out; and <dir>/victory.wav, a "sting": half a second of silence, a rising arpeggio and a held chord ringing out,
 then a second of silence. 120 BPM, 48 kHz stereo.

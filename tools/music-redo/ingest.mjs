@@ -1,4 +1,4 @@
-// MUSIC-REDO (docs/notes/music-redo.md): takes the owner's new tracks from music-source/ into the game.
+// MUSIC-REDO (docs/notes/music-redo.md): takes the new score's chosen tracks from music-source/ into the game.
 //
 //   node tools/music-redo/ingest.mjs [id ...] [--src DIR] [--kbps N] [--dry]
 //

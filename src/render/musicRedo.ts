@@ -23,7 +23,8 @@ export interface RedoEntry {
   phone: number;
 }
 
-/** A track of the plan. */
+/** A track of the plan: its name, title, priority, loop or once, length, the old ids it replaces, where it plays, its mood and its
+ *  brief (what a candidate is judged against: instruments, tempo, key, energy). */
 export interface PlannedTrack {
   id: string;
   title: string;
@@ -33,18 +34,11 @@ export interface PlannedTrack {
   replaces: string[];
   where: string;
   mood: string;
-  style: string;
+  brief: string;
 }
 
-export const PLAN = plan as unknown as { motif: string; common: string; exclude: string; tracks: PlannedTrack[] };
-
-/** A plan track's full Suno style: its own words with the shared ones filled in. */
-export const styleOf = (t: PlannedTrack): string =>
-  t.style
-    .replace('{common}', PLAN.common)
-    // (the motif opening a sentence takes a capital)
-    .replace(/(^|\. )\{motif\}/, (_, p: string) => p + PLAN.motif[0].toUpperCase() + PLAN.motif.slice(1))
-    .replace('{motif}', PLAN.motif);
+/** The plan: the score's one sound, and its tracks. */
+export const PLAN = plan as unknown as { sound: string; tracks: PlannedTrack[] };
 
 /** The landed file that plays for an old id (`town` is the camp's), from `manifest` (the shipped one by default); null while the old
  *  file still plays. */

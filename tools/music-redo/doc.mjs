@@ -1,23 +1,19 @@
-// MUSIC-REDO: writes docs/music-needed.md from the plan (`src/render/musicPlan.json`) and what has landed
-// (`src/render/redoManifest.ts`): `node tools/music-redo/doc.mjs`. `ingest.mjs` runs it after taking tracks in, so a landed track's
-// status changes by itself. Fails if a track's Suno style runs past Suno's 1000 characters.
+// MUSIC-REDO: writes docs/music-needed.md from the plan (`src/render/musicPlan.json`), the candidates (`music-source/sources.json`, and what
+// `candidates.mjs` found in each: `music-source/candidates.json`) and what has landed (`src/render/redoManifest.ts`):
+// `node tools/music-redo/doc.mjs`. `ingest.mjs` runs it after taking tracks in, so a landed track's status changes by itself.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const plan = JSON.parse(readFileSync(`${root}src/render/musicPlan.json`, 'utf8'));
 const man = readFileSync(`${root}src/render/redoManifest.ts`, 'utf8');
 const landed = JSON.parse(/REDO_MANIFEST: Record<string, RedoEntry> = (\{[\s\S]*?\});\s*$/m.exec(man)?.[1] ?? '{}');
-const style = (t) =>
-  t.style
-    .replace('{common}', plan.common)
-    // (the motif opening a sentence takes a capital, as `styleOf` in src/render/musicRedo.ts)
-    .replace(/(^|\. )\{motif\}/, (_, p) => p + plan.motif[0].toUpperCase() + plan.motif.slice(1))
-    .replace('{motif}', plan.motif);
-const len = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-const status = (t) => (landed[t.id] ? 'Landed' : 'Needed');
-const over = plan.tracks.filter((t) => style(t).length > 1000);
-if (over.length) throw new Error(`Suno's style box holds 1000 characters: ${over.map((t) => `${t.id} (${style(t).length})`).join(', ')}`);
+const { candidates } = JSON.parse(readFileSync(`${root}music-source/sources.json`, 'utf8'));
+const found = existsSync(`${root}music-source/candidates.json`) ? JSON.parse(readFileSync(`${root}music-source/candidates.json`, 'utf8')) : {};
+const len = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+const of = (t) => candidates.filter((c) => c.track === t.id);
+const status = (t) => (landed[t.id] ? 'Landed' : of(t).length ? `${of(t).length} candidates` : 'Gap');
+const loopWord = (f) => (!f ? 'not yet made' : f.loop ? `loop ${len(f.seconds - f.start)} (ends match ${f.match})` : `sting ${f.seconds.toFixed(1)} s`);
 
 // (today's music, as the game plays it: the old ids, where each plays, its mood, and which new track takes it over)
 const OLD = [
@@ -45,32 +41,27 @@ const OLD = [
 ];
 
 const out = [];
-out.push(`# Music needed (for the owner, made in Suno)
+out.push(`# Music needed
 
-This file is written by \`node tools/music-redo/doc.mjs\` from \`src/render/musicPlan.json\`: edit the plan, not this file. The owner is
-redoing the whole score ("I'm not feeling it") and makes the new tracks in Suno, on a paid plan (so the game may use them), the way
-ChatGPT paints the art (\`docs/art-needed.md\`). Each track below replaces one or more of the old ones by name as it lands; until a
-track lands, the old one keeps playing. The builders' note is \`docs/notes/music-redo.md\`.
+This file is written by \`node tools/music-redo/doc.mjs\` from \`src/render/musicPlan.json\` and \`music-source/sources.json\`: edit those,
+not this file. The owner is redoing the whole score ("I'm not feeling it") with **human-composed music under licences fit for a commercial
+game on Google Play**: CC0 first, then CC-BY (credited on the Credits page and in CREDITS.md), never NC or ND (and, to be safe, never
+share-alike or GPL). Each track below replaces one or more of the old ones by name as it lands; until a track lands, the old one keeps
+playing. The builders' note is \`docs/notes/music-redo.md\`.
 
-## How to make and upload (for the owner)
+## How to choose (for the owner and the director)
 
-1. In Suno, choose **Custom**, turn **Instrumental** on, and paste the track's **Style** into the style box and its **Exclude** into
-   the exclude-styles box (under the advanced options). Give it the track's **Title**. Leave the lyrics empty.
-2. Make **two takes**, listen to both, and keep the better one. A take longer than the target is fine: the game cuts its own loop out of
-   it. A take shorter than the target can be lengthened with Suno's **Extend**. If one fades out at its end, that is fine too: the loop is
-   cut before the fade.
-3. **Download it as WAV** (or MP3 if WAV is not offered).
-4. Name the file exactly as the table says (\`camp.wav\`, \`battle.wav\`...) and upload it to \`music-source/<file name>\` in the
-   repository \`hpatter9/legends-of-the-fall\`, on a branch \`music/<name>\` (for example \`music/camp\`), and open a pull request
-   **"Music: <name>"**. Several tracks may go on one branch. **Change nothing else.**
-5. A builder then runs \`node tools/music-redo/ingest.mjs\`: the loop is found and its seam smoothed, the track is levelled to the
-   game's loudness, encoded small for phones and offline play, and wired in. It can be heard on a listening page before it ships.
+1. \`node tools/music-redo/fetch.mjs\` downloads every candidate (its page's licence checked again), \`node tools/music-redo/candidates.mjs\`
+   makes each into what the game would play (the loop it would loop, or the sting), and \`npm run web && node tools/music-redo/listen.mjs\`
+   serves the listening page: each track's candidates beside the old track, each with Play, Seam (the loop's end running into its start
+   again) and its licence.
+2. Pick one per track (or none: a gap). Prefer one or two composers across the set, so the score sounds like one game.
+3. A builder lands the pick: copies its source to \`music-source/<track>.<ext>\`, runs \`node tools/music-redo/ingest.mjs <track>\`, and, for a
+   CC-BY or OGA-BY pick, adds its credit to \`CREDITS.md\` and the in-game Credits page (\`src/data/credits.ts\`) in the same change.
 
-## The whole score
+## The score's sound
 
-One game, one sound: **${plan.common}**. Every track is built on one shared figure, so they all feel related:
-**${plan.motif}**. Each prompt names its own instruments, tempo, key or mode, and energy. Loops have no fade-out and end as steady as
-they begin, so they can loop.
+${plan.sound}.
 
 ## The list
 
@@ -78,37 +69,25 @@ Priority 1: heard all the time; 2: heard often; 3: heard now and then.
 
 | Priority | Track | File name | Length | Loop or once | Status | Plays for (old tracks) |
 | --- | --- | --- | --- | --- | --- | --- |
-${plan.tracks.map((t) => `| ${t.priority} | **${t.title}** | \`${t.id}.wav\` | ${len(t.seconds)} | ${t.loop ? 'Loop' : 'Once'} | ${status(t)} | ${t.replaces.map((r) => `\`${r}\``).join(', ')} |`).join('\n')}
+${plan.tracks.map((t) => `| ${t.priority} | **${t.title}** | \`${t.id}\` | ${len(t.seconds)} | ${t.loop ? 'Loop' : 'Once'} | ${status(t)} | ${t.replaces.map((r) => `\`${r}\``).join(', ')} |`).join('\n')}
 
 ${plan.tracks.length} tracks replace the ${OLD.length} the game has today (the heralds go from six to four: two pairs share one, and the
 old tavern and tower themes are no longer needed on their own).
 
-## The prompts (copy these)
+## The tracks and their candidates
 `);
 for (const t of plan.tracks) {
-  out.push(`### ${t.title} (\`${t.id}.wav\`, priority ${t.priority})
+  const cs = of(t);
+  out.push(`### ${t.title} (\`${t.id}\`, priority ${t.priority})
 
 - **Plays:** ${t.where}
 - **Mood:** ${t.mood}
-- **Length:** about ${len(t.seconds)} or more. **${t.loop ? 'Loops' : 'Plays once'}.**${t.loop ? ' No fade-out: it must end as steady as it began.' : ' It rings out on its last chord.'}
+- **Brief:** ${t.brief}
+- **Length:** ${t.loop ? `loops (any length from about ${len(t.seconds / 2)}: the game cuts its own loop)` : `plays once, about ${len(t.seconds)}`}.
 
-**Title**
-
-\`\`\`text
-${t.title}
-\`\`\`
-
-**Style** (Instrumental on)
-
-\`\`\`text
-${style(t)}
-\`\`\`
-
-**Exclude styles**
-
-\`\`\`text
-${plan.exclude}
-\`\`\`
+${cs.length ? `| | Candidate | Composer | Licence | Why | As the game would play it |
+| --- | --- | --- | --- | --- | --- |
+${cs.map((c) => `| \`${c.id}\` | [${c.title}](${c.url}) | ${c.composer} | [${c.licence}](${c.licenceUrl}) | ${c.why} | ${loopWord(found[c.id])} |`).join('\n')}` : '**A gap:** no candidate yet.'}
 `);
 }
 out.push(`## Today's music (what each new track replaces)
@@ -124,11 +103,12 @@ part of this list.
 
 ## Landing a track (for builders)
 
-1. \`node tools/music-redo/ingest.mjs <id>\` (or no ids for every file in \`music-source/\`); \`--dry\` tries it without changing the game.
-2. \`npm run web\`, then \`node tools/music-redo/listen.mjs\`: hear the seam of each loop (the last seconds into the first again) against
-   the old track.
-3. Run the music's tests (\`npm test -- music\`), commit \`src/audio/redo/\`, \`src/render/redoManifest.ts\`, \`tools/music-redo/ingested.json\`
-   and this file (its status), and move nothing else. The source files stay in \`music-source/\`.
+1. Copy the chosen candidate's source (\`music-source/candidates-src/<candidate>.<ext>\`, fetched by \`fetch.mjs\`) to \`music-source/<track>.<ext>\`.
+2. \`node tools/music-redo/ingest.mjs <track>\` (\`--dry\` tries it without changing the game).
+3. \`npm run web\`, then \`node tools/music-redo/listen.mjs\`: hear the landed loop's seam against the old track.
+4. A CC-BY or OGA-BY track: its credit in \`CREDITS.md\` and \`src/data/credits.ts\` (\`PLAYER_CREDITS\`), as \`sources.json\`'s \`credit\` gives it.
+5. Run the music's tests (\`npm test -- music\`) and commit \`music-source/<track>.<ext>\`, \`src/audio/redo/\`, \`src/render/redoManifest.ts\`,
+   \`tools/music-redo/ingested.json\` and this file.
 `);
 writeFileSync(`${root}docs/music-needed.md`, out.join('\n'));
-console.log(`docs/music-needed.md: ${plan.tracks.length} tracks, ${Object.keys(landed).length} landed`);
+console.log(`docs/music-needed.md: ${plan.tracks.length} tracks, ${candidates.length} candidates, ${Object.keys(landed).length} landed`);
