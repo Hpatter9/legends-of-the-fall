@@ -74,7 +74,7 @@ const DEFS: Readonly<Partial<Record<SpellId, readonly StatDef[]>>> = {
   bonewall: [count('Wide', 1 + 2 * WALL_HALF, 'tiles'), wallMs('bonewall')],
   pikeWall: [blow(PIKE_POWER), wallMs('pikeWall')],
   shatter: [blow(sc('shatter', SHATTER_POWER)), count('On the chilled', SHATTER_BRITTLE, '×')],
-  gale: [count('Thrown', GALE_TILES, 'tiles')],
+  gale: [count('Thrown', Math.round(sc('gale', GALE_TILES)), 'tiles')],
   thunderclap: [blow(THUNDER_POWER), ms('Stun', THUNDER_STUN_MS)],
   snare: [ms('Hold', sc('snare', SNARE_MS))],
   charm: [ms('Charm', CHARM_MS)],

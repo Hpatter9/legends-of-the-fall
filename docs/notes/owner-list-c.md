@@ -72,6 +72,63 @@ board in play, never over it.
 
 ## 2. The spells' shapes
 
-SPELLS-TABLE
+Before the change, every spell cast on a tile reached the 3x3 round it, or picked its foe from that 3x3, apart from a few: the columns
+(Light Lance, Spear Throw, Ball Lightning, Bone Spear), the rows (Sunbeam, Briar Lash, Comet, Glacier), the walls (three tiles wide), the
+Meteor Shower's cross of five 3x3s, the Gravity Well's 5x5 pull and the spells that go everywhere. And the aim's preview drew a 3x3 for
+every spell, the columns and rows included, which is most of why "they all seem to be 3x3".
+
+### The table
+
+`src/sim/spellShapes.ts` holds each spell's reach (`REACH`), its share and why. A spell not in it keeps the 3x3. Up the board is towards
+the foes (the heroes stand on its near rows).
+
+**The fairness rule:** a spell reaching more tiles than a 3x3 strikes, heals or holds each softer, one reaching fewer harder, by the square
+root of nine over its tiles (`fairScale`: a 5x5 at 0.6, a diamond of thirteen at 0.83, a cross of five at 1.34, a lance of four at 1.5),
+so a cast is worth about what it was. Where a measure showed the rule off for a spell, its share was set by the measure (marked).
+
+| Spell (school) | Was | Now | Tiles | Share | Why |
+| --- | --- | --- | --- | --- | --- |
+| Meteor (Fire) | 3x3 | a diamond five tiles across | 13 | 0.83 of its blast | a rock from the sky blasts a round crater, wider than a square, softer at its edge |
+| Poison Cloud (Thorns) | 3x3 | a 5x5 | 25 | 0.6 of each bite | a cloud drifts wide and thin: more foes breathe it, each bite lighter |
+| Frost Nova (Ice) | 3x3 | the ring of eight round the tapped tile | 8 | 1 | a nova bursts outward from where it is cast: tap a hero, and the foes round it freeze |
+| Hex (Thorns) | 3x3 | a cone of nine opening up the board | 9 | 1 | a curse spoken up the board spreads as it goes |
+| Shatter (Ice) | 3x3 | a cross of five | 5 | 1.34 of its blow | a heavy blow at one point, cracking out along the four ways |
+| Gale (Storm) | 3x3 | a bar five tiles across | 5 | 1.34 of the throw (2 tiles to 3) | a gust is a front of wind: a line of fewer foes, thrown further |
+| Thorn Snare (Thorns) | 3x3 | a lance four tiles up the board | 4 | 1.5 of its hold (2s to 3s) | thorns run along the ground up one column |
+| Inferno (Fire) | 3x3 | a 5x5 | 25 | 0.7 of its blow (measured; the rule says 0.6) | the whole ground round the tile erupts |
+| Cinders (Fire, Basic) | 3x3 | a cone of nine opening up the board | 9 | 1 | sparks blown up the board, spreading as they fly |
+| Hail (Ice, Basic) | 3x3 | a 5x5 | 25 | 0.6 of its blow | a hailstorm falls wide: light stones on many foes |
+| Static (Storm, Basic) | 3x3 | a cross five tiles each way | 9 | 1 | static runs along the lines of the ground |
+| Wilt (Thorns) | 3x3 | a diamond five tiles across | 13 | 0.83 of its blow | a blight spreads round the tile, thinning as it goes |
+| Falling Star (Stars, Basic) | 3x3 | a cross of five | 5 | 1.34 of its blow | a small star lands hard on a point and splashes to the four tiles beside it |
+| Squall (Storm) | 3x3 | a 5x5 | 25 | 0.6 of its heal a second (8% to 4.8%) | rain falls wide: more heroes under it, each mended more gently |
+| Smite (Sun) | the sturdiest foe in a 3x3 | the one tile | 1 | 1.15 of its bolt | a bolt from above strikes the tile it is aimed at, no longer choosing |
+| Light Lance, Spear Throw, Ball Lightning, Bone Spear | the column | the column | | 1 | (their shape named, so the preview and the card show it) |
+| Sunbeam, Briar Lash, Comet, Glacier | the row | the row | | 1 | (the same) |
+
+The rest keep the 3x3, by design: the blessings on heroes (Heal, Haste, Shield, Renewal, Cleanse and the other schools' heals and shields:
+a 3x3 is the clump a party stands in), and the strikes that pick the sturdiest foe in a 3x3 (Deep Freeze, Charm, Venom Fang, Drain Life,
+Ember, Viper Strike, Ice Shard, Thorn Dart, Moonbeam, Grave Bolt, Death Mark, Chain Lightning's first foe), where the 3x3 is where they
+look, not what they strike.
+
+### What reads the shape
+
+- **The cast** (`spells.ts`): `foesIn(b, u, v, id)` for each reshaped spell; a meteor's, Inferno's and a Falling Star's fall and the poison
+  cloud carry their `reach` to where they land and bite (`settleFalls`); each share is applied where the spell's number is.
+- **The passives** (`spellPassiveFx.ts`): a passive working on "the spell's area" works on its reach (`passiveReach`); one with an area of
+  its own keeps it (Meteor's split meteors and crater, Inferno's spreading rings, Cinders' drift). Smite's passives keep the 3x3 they choose
+  or sweep in, and say so ("Smite the Many: every foe in the 3x3 round the tile"). The passive lines that named "the 3x3" now name the
+  shape (Frozen Ground's ring, Tailwind's and Whirlwind's bar, Hidden Trap's lance, Pillar of Fire's and Drifting Hail's 5x5, Smoke's
+  cone, Static's cross, Homing Star's and Stardust's cross).
+- **The aim** (`spellAim.ts`): the soft snap counts what the shape would catch. The balance bot (`autoCast.ts`) aims each shape the same
+  way, looking up to three tiles from each foe for a shape reaching further than a 3x3; for a 3x3 spell it is as it was.
+- **The preview** (`main.ts` `markTiles`): the tiles `spellTiles` gives at the spell's rank, its true shape: the 3x3, the diamond, the
+  cone, the lance, the column, the row (before, a 3x3 for every spell). Red for a spell that harms foes (`harmsFoes`: before, only five
+  spells showed red), gold for a blessing.
+- **The effects** (`render/fxPlace.ts`): the lit tiles of a cast and a meteor's warning (`area` events carry the shape) are the shape.
+- **The card** (`spellStats.ts`): a Reach line first ("Reach · A diamond five tiles across"; `reachLine`), and the numbers by the share
+  (Meteor's blow 91, Poison's bite 8, Snare's hold 3s, Gale's throw 3 tiles...), so the card says what the cast does
+  (`test/king-first-10.test.ts` casts each against it).
+- **The words** (`SPELLS[id].text`): each reshaped spell's line names its shape.
 
 SPELLS-MEASURE

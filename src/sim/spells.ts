@@ -147,7 +147,7 @@ export const SPELLS: Record<SpellId, Spell> = {
   firewall: sp('firewall', 'Wall of Fire', 'A wall of fire three tiles wide burns the foes that stand in it or cross it for 6s', 4, 12000, 3),
   icewall: sp('icewall', 'Ice Wall', 'A wall of ice three tiles wide bars the foes\' way for 6s and chills those beside it', 3, 12000, 2),
   shatter: sp('shatter', 'Shatter', 'Foes in a cross of five tiles take a heavy blow, twice as heavy on a frozen or chilled foe', 4, 10000, 3),
-  gale: sp('gale', 'Gale', 'A gust throws the foes in a bar five tiles across two tiles back from your heroes', 3, 10000, 2),
+  gale: sp('gale', 'Gale', 'A gust throws the foes in a bar five tiles across three tiles back from your heroes', 3, 10000, 2),
   thunderclap: sp('thunderclap', 'Thunderclap', 'Thunder strikes every foe beside a hero and stuns it for 1s', 4, 12000, 3, 'all'),
   snare: sp('snare', 'Thorn Snare', 'Thorns run four tiles up the board from the tapped tile and hold the foes on them still for 3s', 3, 12000, 2),
   charm: sp('charm', 'Charm', 'The sturdiest foe in a 3x3 (never a boss) fights for you for 4s', 4, 14000, 3),
@@ -1100,7 +1100,8 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       const by = b.units.filter((x) => x.alive && x.side === 'hero' && x.id !== 0).sort((x, y) => apart(x, { u, v }) - apart(y, { u, v }) || x.id - y.id)[0];
       const fs = foesIn(b, u, v, id);
       for (const x of fs) fx(x);
-      if (by) moveMany(b, by, fs, top ? 3 : GALE_TILES, 'shove', ev);
+      // (OWNER-LIST C: a bar of five throws its fewer foes further, by its shape's share: `spellShapes.ts`)
+      if (by) moveMany(b, by, fs, Math.round((top ? 3 : GALE_TILES) * reachScale(id)), 'shove', ev);
       break;
     }
     case 'thunderclap':
