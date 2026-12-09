@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.735.0',
+    date: '2026-12-08',
+    title: 'Gear makes way for relics',
+    notes: ['Hero gear is gone: no Equipment tab, gear shelf, repairs or Smithy. Your gear is paid back once, in crowns and Legendary relic shards.', 'Chests, bosses and the Calamity now give relic shards where they gave gear.', 'Relics no longer sit on the battle screen: one pops up by the king when it acts.', 'Legendary and Mythic armies are a little stronger, to match the relics.'],
+  },
+  {
     version: '0.734.0',
     date: '2026-12-08',
     title: 'Final bosses, clearer chests',
