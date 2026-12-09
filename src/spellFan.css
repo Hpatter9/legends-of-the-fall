@@ -16,8 +16,9 @@ body.inDuel #spellFan, body.inDuel .sfNodes { visibility: hidden; }
   background: conic-gradient(#6fd2ff calc(var(--mana, 0) * 360deg), rgb(12 18 30 / 0.85) 0);
   -webkit-mask: radial-gradient(circle, transparent 25px, #000 25.5px, #000 29.5px, transparent 30px);
   mask: radial-gradient(circle, transparent 25px, #000 25.5px, #000 29.5px, transparent 30px); }
-#spellBtn .sfMana { position: absolute; right: -4px; bottom: -3px; min-width: 18px; padding: 0 3px; box-sizing: border-box; border-radius: 9px;
-  font: 400 12px/16px 'Pixelify Sans', var(--body); color: #fff; text-align: center; background: linear-gradient(#4a8fe0, #23539c); border: 1px solid #0b1424; }
+#spellBtn .sfMana { position: absolute; right: -4px; bottom: -3px; min-width: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px;
+  font: 700 11px/16px var(--body); color: #f7ebcf; text-align: center; text-shadow: 0 1px 1px #000;
+  background: linear-gradient(180deg, #2b548a, #142a4a); border: 1px solid #d6b26a; box-shadow: 0 1px 3px #000a; }
 /* (a spell is ready: the medallion lit and a gold ring breathing round it) */
 #spellBtn.ready::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; background: url(ui/buttons/ready-ring.webp) center / contain no-repeat;
   filter: drop-shadow(0 0 6px #ffd56b); animation: sfReady 1.3s ease-in-out infinite; pointer-events: none; }
@@ -52,8 +53,9 @@ body.inDuel #spellFan, body.inDuel .sfNodes { visibility: hidden; }
 /* (the cooldown: a dark wedge over the orb that shrinks as it comes back) */
 .sfNode .sfCool { position: absolute; inset: 4px; border-radius: 50%; pointer-events: none;
   background: conic-gradient(rgb(6 8 14 / 0.72) calc(var(--cd, 0) * 360deg), transparent 0); }
-.sfNode .sfCost { position: absolute; right: -3px; bottom: -3px; min-width: 15px; padding: 0 2px; font: 400 12px/14px 'Pixelify Sans', var(--body); font-style: normal;
-  color: #fff; text-align: center; background: linear-gradient(#4a8fe0, #23539c); border: 1px solid #0b1424; border-radius: 3px; }
+.sfNode .sfCost { position: absolute; right: -3px; bottom: -3px; min-width: 16px; padding: 0 3px; font: 700 11px/14px var(--body); font-style: normal;
+  color: #f7ebcf; text-align: center; text-shadow: 0 1px 1px #000;
+  background: linear-gradient(180deg, #2b548a, #142a4a); border: 1px solid #d6b26a; border-radius: 6px; box-shadow: 0 1px 2px #000a; }
 .sfNode .sfName { position: absolute; left: 50%; bottom: calc(100% + 3px); translate: -50% 0; display: none; padding: 1px 5px; border-radius: 3px; white-space: nowrap;
   font: 400 12px/14px var(--body); color: #fff1c8; background: rgb(12 9 5 / 0.9); border: 1px solid #a28a58; }
 .sfNode.hot .sfName, .sfNode.armed .sfName { display: block; }

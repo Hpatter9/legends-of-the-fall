@@ -3,7 +3,7 @@
 // is drawn from it smoothly at three times its size, so it stays sharp on a phone. Until it has loaded (or if it never does) the canvas
 // shows the sprite portrait it was given.
 
-import { foeFaceOf, foeFaceUrl } from './foeFaceRules';
+import { foeFaceOf, foeFaceUrl, foePaintingOf } from './foeFaceRules';
 import { figArt } from './render/paintedArt';
 
 const pictures = new Map<string, HTMLImageElement>();
@@ -50,7 +50,8 @@ export function foeFace(def: string, size: number, fallback: HTMLCanvasElement):
  * of the painted foe drawn from its sheet), as an upright cutout. Null when it has none: the card keeps the sprite's whole figure.
  */
 export function bossFigure(def: string, cls: string): HTMLImageElement | null {
-  const id = foeFaceOf(def);
+  // (a face-only foe has no cine painting: the card keeps the sprite's whole figure)
+  const id = foePaintingOf(def);
   const art = id ? figArt(`foe:${id}`) : null;
   if (!art) return null;
   const img = document.createElement('img');

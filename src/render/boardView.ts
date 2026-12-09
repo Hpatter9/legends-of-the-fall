@@ -1024,6 +1024,8 @@ export class BoardView {
           for (const p of sceneryPictures(t.scene, b.area, t.deco, !!t.ring, across, far)) addPic(tile, p, x, y, live);
           if (t.scene === 'ruin' && !t.ring && art && t.deco % 3 !== 0) {
             const r = new Sprite(art.walls[t.deco % art.walls.length]);
+            // (REVIEW-874: the painted walls are drawn at twice the size, as the ruined-wall tiles below are)
+            r.scale.set(0.5);
             r.anchor.set(0.5, 0.85);
             r.position.set(x, y + 4);
             tile.addChild(r);
@@ -1053,7 +1055,7 @@ export class BoardView {
           // (a ruined wall: a piece of ruin, the three kinds by the tile's own number; the land's own once the painted sheet has it, `trapArt.ts`)
           const own = trapTexture(propCell('wall', b.area, t.deco));
           const r = new Sprite(own ? own.tex : art.walls[t.deco % art.walls.length]);
-          if (own) r.scale.set(TRAP_ART_SCALE);
+          r.scale.set(own ? TRAP_ART_SCALE : 0.5);
           r.anchor.set(own ? own.ax : 0.5, own ? own.ay : 0.85);
           r.position.set(x, own ? y : y + 4);
           tile.addChild(r);
@@ -1061,7 +1063,7 @@ export class BoardView {
           const own = trapTexture(propCell('barrel', b.area));
           const r = new Sprite(own ? own.tex : art.barrel);
           r.anchor.set(own ? own.ax : 0.5, own ? own.ay : 0.85);
-          r.scale.set(own ? TRAP_ART_SCALE : 2);
+          r.scale.set(own ? TRAP_ART_SCALE : 0.5);
           r.position.set(x, own ? y : y + 2);
           tile.addChild(r);
           barrels.set(v * b.w + u, r);
@@ -1069,7 +1071,7 @@ export class BoardView {
           // (the shrine's crystal, a little behind the tile's middle)
           const own = trapTexture(propCell('shrine', b.area));
           const r = new Sprite(own ? own.tex : art.crystal);
-          if (own) r.scale.set(TRAP_ART_SCALE);
+          r.scale.set(own ? TRAP_ART_SCALE : 0.5);
           r.anchor.set(own ? own.ax : 0.5, own ? own.ay : 0.82);
           r.position.set(x, own ? y : y + 3);
           tile.addChild(r);
@@ -1895,8 +1897,6 @@ export class BoardView {
       g.imageSmoothingEnabled = true;
       g.setTransform(a, b, -a, b, TW / 2, 0);
       const lie = t.bridge ? art.planks : t.ground === 'deep' ? (LAVA_LANDS.includes(area) ? art.lava : art.water) : t.ground === 'coals' ? art.lava : t.ground && t.ground !== 'tall' && t.ground !== 'shrine' ? art[t.ground] : null;
-      // (planks are pixel art: not smoothed)
-      if (t.bridge) g.imageSmoothingEnabled = false;
       g.drawImage(lie ?? (stony ? set.high : set.tops[(t.deco + u + v) % set.tops.length]), 0, 0, SRC, SRC);
       g.setTransform(1, 0, 0, 1, 0, 0);
     } else {

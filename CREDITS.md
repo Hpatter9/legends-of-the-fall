@@ -54,9 +54,9 @@ the raw files), copied one sprite at a time from the private assets repository (
 - **Rift ore icons** (`src/art/ui/ore/`, the awakening materials): thirteen 32x32 icons from the **Free Mining Pixel 32x32 Icons** pack by Craftpix (craftpix.net, free licence), each recoloured to its class's aura colour by `tools/awaken/ore-icons.py`.
 - **Item icons** (`src/art/items/`): single 16x16 tiles cut from the **DawnLike** tileset by DragonDePlatino (Items: Armor, Amulet, Boot, Hat, LongWep, Ring, Shield), for relics and gear.
   The ten relics of the elite relic sets (Ember Ruby, Dragon Scale, Frost Sapphire, Winter Cloak, Holy Chalice, Saint's Medal, Shadow Cloak, Viper Fang, Wolf Fang, Beast Harness) reuse tiles of the same tileset already cut for the equipment (`src/art/equip/`), copied one a file (CC-BY 4.0).
-- **Calamity map icons** (the old tower's map art) (`src/art/rogue/`): single 16x16 tiles cut from the **DawnLike** tileset by DragonDePlatino (Effect0, Money, GUI1, Potion, LongWep; crossed swords is the sword tile and its mirror), by `tools/rogue-icons.py` (CC-BY 4.0).
+- (Before the art consistency pass, now painted: see its section below.) **Calamity map icons** (the old tower's map art) (`src/art/rogue/`): single 16x16 tiles cut from the **DawnLike** tileset by DragonDePlatino (Effect0, Money, GUI1, Potion, LongWep; crossed swords is the sword tile and its mirror), by `tools/rogue-icons.py` (CC-BY 4.0).
 - **Calamity map backdrop** (the old tower's map art) (`src/art/tower/`, cut by `tools/tower-art.py`): the brick (`brick.png`, tinted warm and cold for `brick2.png` and `brick3.png`), the barred window, the small window and the wall torch frames (`window.png`, `slit.png`, `torch.png`, glow disc dropped) from the Craftpix **Free 2D Top-Down Pixel Dungeon Asset Pack** (`walls_floor.png`, `fire_animation.png`); the cloud strips (`cloud_*.png`) from the Craftpix **Free Clouds Pixel Art Asset Pack** (white, gray and black, Shape2); and the far peaks (`peaks.png`) from the Craftpix **Free Mountain Peak Pixel Art Backgrounds** (background 3, Plan 2). The banners are the castle banner already in `src/art/castle/`.
-- **Floor twist icons** (`src/art/twists/`) and the four legendary relics' icons (`src/art/items/sun_crown.png`, `dragon_heart.png`, `storm_ring.png`, `void_lens.png`): single 16x16 tiles cut from the same **DawnLike** tileset by DragonDePlatino (Effect0, Potion, Rock, Money, Boot, ShortWep, Hat, Shield, Amulet, Ring), by `tools/twist-icons.py` (CC-BY 4.0).
+- (The **floor twist icons**, `src/art/twists/`, were these tiles before the art consistency pass, now painted: see its section below.) The four legendary relics' icons (`src/art/items/sun_crown.png`, `dragon_heart.png`, `storm_ring.png`, `void_lens.png`): single 16x16 tiles cut from the same **DawnLike** tileset by DragonDePlatino (Effect0, Potion, Rock, Money, Boot, ShortWep, Hat, Shield, Amulet, Ring), by `tools/twist-icons.py` (CC-BY 4.0).
 - **The Calamity relic sets' icons** (`src/art/items/`: Thunder Horn, Cloud Treads, Thunder Pendant, Tempest Ring, Granite Heart, Moss Amulet, Stone Gauntlet, Earthen Bell, Blood Vial, Bloodstone Ring, Reaver Helm, Ruby Locket, Star Chart, Comet Shard, Moon Lantern, Astral Circlet, Coin Hoard, Gilded Ingot, Jewelled Crown, Gold Band, Rift Shard, Void Sigil, Doom Helm, Last Light): single 16x16 tiles cut from the same **DawnLike** tileset by DragonDePlatino (Items: Music, Boot, Amulet, Ring, Glove, Potion, Hat, Book, Money), by `tools/relic-icons.py` (CC-BY 4.0).
 - **Placeholder relic icons** (RELICS-2: `src/art/items/founders_ledger.png`, `book_of_names.png`, `unfinished_chronicle.png`, for The Founder's Ledger, The Book of Names and The Unfinished Chronicle until the painted relic icons come): single 16x16 tiles cut from the same **DawnLike** tileset by DragonDePlatino (Items: Book), by `tools/relics/relic-icons-2.py` (CC-BY 4.0).
 - **Equipment icons** (`src/art/equip/`): 16x16 tiles cut one tile each from the same **DawnLike** tileset by DragonDePlatino (Items: LongWep, ShortWep, Ammo, Wand, Book, Scroll, Armor, Amulet, Ring, Boot, Glove, Hat, Music, Potion, Rock, Tool), by `tools/equip-icons.py`, for the hero equipment (CC-BY 4.0).
@@ -491,7 +491,7 @@ No new art: the five-hero combos' gathering and strike, a tier skill's ring and 
 
 ## Talent icons
 
-- The **talent glyphs** (`src/art/talent/*.png`, 37 icons at 32x32: heart, sword, armour, eye, boot, cross, pickaxe and the rest) are generated with PixelLab (`tools/pixellab/talents/gen.py`, `/create-image-pixflux` with the game's warm palette as the colour reference, as `tools/ui/genicons.py` does), used as they came. See `docs/notes/hero-progress.md`.
+- (Before the art consistency pass, now painted: see its section below.) The **talent glyphs** (`src/art/talent/*.png`, 37 icons at 32x32: heart, sword, armour, eye, boot, cross, pickaxe and the rest) are generated with PixelLab (`tools/pixellab/talents/gen.py`, `/create-image-pixflux` with the game's warm palette as the colour reference, as `tools/ui/genicons.py` does), used as they came. See `docs/notes/hero-progress.md`.
 
 - **The Last Stand's king** (`src/art/units/stand_king.png`): layered from the Himeko Sutori character pack in `chronos-assets` (plain male body, Plate 06 Lordly armour and its top layer, the Crown helm, a Broad Sword), cut by `tools/compose-class-heroes.cjs stand_king` as the class heroes once were.
 
@@ -958,3 +958,19 @@ never repainted:
   `tools/art-wire-heroes/lay-idles.py`;
 - the awakened Demon Swordsman's rear attack in-betweens (PR #871, `art-source/hero-attack-inbetweens/`; `rear-art-prompts.md`), packed by
   `tools/attack-redraw/pack-hero-inbetweens.py`.
+
+## War Table Keep miniatures (`src/art/war-table/keep-0.webp` to `keep-5.webp`)
+
+Six progressive hand-painted gothic stone keep miniatures for the War Table (`art/consistency-pass-1`, `docs/notes/art-consistency-pass-1.md`): original art made for this game.
+
+## Art Consistency Pass 2 — Battlefield terrain props, liquid tiles & foe faces
+
+Original hand-painted dark-gothic fantasy assets made for this game (`art/consistency-pass-1`, `docs/notes/art-consistency-pass-1.md`):
+- `src/art/terrain/` (`barrel.png`, `wall1.png`, `wall2.png`, `wall3.png`, `crystal.png`, `planks.png`) and `src/art/areas/common/` (`water.png`, `ice.png`, `lava.png`) replacing the legacy pixel-pack terrain props and liquid tiles;
+- 13 painted foe portraits in `src/art/foe-faces/` (`boneVolley`, `forestBoss2`, `gorgon1`, `gorgon2`, `gorgon3`, `minotaur2`, `minotaur3`, `orcArcher`, `orcBrute`, `satyr2`, `satyr3`, `wolfBlack`, `wolfRed`).
+
+## Art Consistency Pass 3 — Final 8 foe faces & 59 painted UI icons
+
+Original hand-painted dark-gothic fantasy assets made for this game (`art/consistency-pass-1`, `docs/notes/art-consistency-pass-1.md`):
+- Final 8 painted foe portraits in `src/art/foe-faces/` (`crystalGolem`, `demon`, `ironGolem`, `magmaGolem`, `yokaiCrow`, `yokaiMonk`, `yokaiSeer`, `yokaiWitch`), completing 100% painted foe-portrait coverage across all 47 foe sheets;
+- 9 painted dungeon/room icons in `src/art/rogue/`, 14 painted floor-twist icons in `src/art/twists/`, and 36 painted hero talent icons in `src/art/talent/` replacing legacy 16×16 and 32×32 pixel packs (saved as WebP).

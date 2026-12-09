@@ -5,20 +5,20 @@
 import { TWISTS, type Tone } from './sim/twists';
 import { playAll } from './render/sound';
 import { twistCues } from './render/audioRules';
-import fog from './art/twists/fog.png';
-import holy from './art/twists/holy.png';
-import lava from './art/twists/lava.png';
-import gale from './art/twists/gale.png';
-import bloodmoon from './art/twists/bloodmoon.png';
-import narrow from './art/twists/narrow.png';
-import treasure from './art/twists/treasure.png';
-import haste from './art/twists/haste.png';
-import frost from './art/twists/frost.png';
-import mana from './art/twists/mana.png';
-import cursed from './art/twists/cursed.png';
-import ambush from './art/twists/ambush.png';
-import glory from './art/twists/glory.png';
-import fortified from './art/twists/fortified.png';
+import fog from './art/twists/fog.webp';
+import holy from './art/twists/holy.webp';
+import lava from './art/twists/lava.webp';
+import gale from './art/twists/gale.webp';
+import bloodmoon from './art/twists/bloodmoon.webp';
+import narrow from './art/twists/narrow.webp';
+import treasure from './art/twists/treasure.webp';
+import haste from './art/twists/haste.webp';
+import frost from './art/twists/frost.webp';
+import mana from './art/twists/mana.webp';
+import cursed from './art/twists/cursed.webp';
+import ambush from './art/twists/ambush.webp';
+import glory from './art/twists/glory.webp';
+import fortified from './art/twists/fortified.webp';
 
 const ICONS: Record<string, string> = {
   fog,

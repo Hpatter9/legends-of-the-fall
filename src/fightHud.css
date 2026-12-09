@@ -32,7 +32,7 @@ body[data-phase='fight'] #panel { padding-top: 6px; padding-bottom: calc(env(saf
 .fhBar { grid-column: 2; position: relative; display: block; height: 12px; box-sizing: border-box; background: #0a1710; border: 1px solid rgb(var(--black-rgb) / 0.9);
   box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.7); overflow: hidden; }
 .fhBar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; }
-.fhBar b { position: relative; display: block; font: 400 12px/10px 'Pixelify Sans', var(--body); text-align: center; white-space: nowrap; overflow: hidden; }
+.fhBar b { position: relative; display: block; font: 400 12px/10px var(--body); text-align: center; white-space: nowrap; overflow: hidden; }
 .fhBar.hp i { background: linear-gradient(#8ef07a, #3fa836); }
 .fhBar.mana i { background: linear-gradient(var(--b5, #9fd4ff), var(--b2, #2a6ad1)); }
 .fhBar.stamina i { background: linear-gradient(#ffe27a, #d79a1e); }
@@ -45,8 +45,8 @@ body[data-phase='fight'] #panel { padding-top: 6px; padding-bottom: calc(env(saf
 .fhChip:not(:has(.fhIcon)) { grid-template-columns: minmax(0, 1fr); }
 .fhIcon { display: block; flex: none; background-repeat: no-repeat; image-rendering: pixelated; }
 .fhSk { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.fhSk b { font: 400 12px/12px 'Pixelify Sans', var(--body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fhSk em { font: 400 12px/12px 'Pixelify Sans', var(--body); font-style: normal; color: var(--b5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fhSk b { font: 400 12px/12px var(--body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fhSk em { font: 400 12px/12px var(--body); font-style: normal; color: var(--b5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fhCd { position: absolute; top: 0; right: 0; bottom: 0; width: calc(var(--cd, 0) * 100%); background: rgb(var(--black-rgb) / 0.62); border-left: 1px solid rgb(255 255 255 / 0.5); pointer-events: none; transition: width 0.1s linear; }
 .fhPay { position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--pay, 0) * 100%); background: var(--el, #fff); opacity: 0.9; pointer-events: none; }
 .fhChip.short { filter: grayscale(0.85) brightness(0.8); }
@@ -91,7 +91,7 @@ body[data-phase='fight'] #panel { padding-top: 6px; padding-bottom: calc(env(saf
 .pairs .fhChip { display: block; height: 12px; padding: 0 2px; border-left-width: 2px; border-top-width: 0; border-bottom-width: 0; }
 .pairs .fhSk { display: block; }
 .pairs .fhSk b { display: none; }
-.pairs .fhSk em { display: block; font: 400 12px/12px 'Pixelify Sans', var(--body); text-align: right; }
+.pairs .fhSk em { display: block; font: 400 12px/12px var(--body); text-align: right; }
 .pairs .fhPay { height: 1px; }
 .pairs .fhBar b { letter-spacing: -0.5px; }
 
@@ -130,7 +130,7 @@ body[data-phase='fight'] #hudSpells { display: flex; }
   background: rgb(var(--black-rgb) / 0.62); border: 1px solid #a28a58; border-radius: 4px; }
 #hudSpells #mana::before { font: 400 12px/12px var(--body); letter-spacing: 0.05em; text-align: center; }
 #hudSpells #mana i { flex: none; width: 100%; height: 6px; border-width: 1px; }
-#hudSpells #mana b { min-width: 0; text-align: center; font: 400 12px/12px 'Pixelify Sans', var(--body); }
+#hudSpells #mana b { min-width: 0; text-align: center; font: 400 12px/12px var(--body); }
 #hudSpells #spellCards { display: flex; gap: 3px; }
 body[data-phase='fight'] #hudSpells #spellCards .spell { position: relative; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; overflow: visible;
   border: 2px solid var(--gold, #f5c542); display: grid; place-items: center; background: radial-gradient(var(--s6), var(--s1)); box-shadow: 0 2px 5px #0009; }
@@ -178,7 +178,7 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.armed { border-color: #ff
   border-top: 1px solid color-mix(in srgb, var(--cast) 60%, #fff); border-bottom: 1px solid color-mix(in srgb, var(--cast) 60%, #000);
   clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); animation: fhCutIn 1.4s ease-out 1 forwards; }
 .fhCutIn canvas { width: 22px; height: 22px; image-rendering: pixelated; flex: none; }
-.fhCutIn small { font: 400 11px/11px 'Pixelify Sans', var(--body); opacity: 0.85; flex: none; }
+.fhCutIn small { font: 400 11px/11px var(--body); opacity: 0.85; flex: none; }
 .fhCutIn b { font: 400 13px/13px var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .fhCutIn.ult b { color: #fff4c0; }
 
@@ -186,12 +186,12 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.armed { border-color: #ff
 .fhSheet { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; padding: 0 10px calc(var(--fs-dock, 8px) + 6px); background: rgb(var(--black-rgb) / 0.35); }
 .fhSheet[hidden] { display: none; }
 .fsCard { width: min(372px, 100%); max-height: calc(100% - var(--fs-dock, 8px) - 100px); overflow-y: auto; box-sizing: border-box; padding: 8px 10px 10px; color: var(--text, #f0e6d2);
-  font: 400 12px/16px 'Pixelify Sans', var(--body); border: 6px solid; border-image: url(ui/panel.png) 6 fill / 12px stretch; background: var(--s3);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--el) 50%, transparent); image-rendering: pixelated; touch-action: pan-y; }
+  font: 400 12px/16px var(--body); border: 2px solid #9d8147; border-radius: 6px; background: linear-gradient(180deg, #1b2126, #111518);
+  box-shadow: inset 0 0 0 1px rgb(246 219 145 / 0.2), 0 0 18px color-mix(in srgb, var(--el) 50%, transparent); image-rendering: auto; touch-action: pan-y; }
 .fsHead { display: flex; align-items: center; gap: 8px; }
 .fsHead > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .fsHead b { font: 400 14px/14px var(--body); color: var(--el); text-shadow: var(--outline); }
-.fsHead small { font: 400 12px/12px 'Pixelify Sans', var(--body); color: var(--text-dim, #b8ad94); }
+.fsHead small { font: 400 12px/12px var(--body); color: var(--text-dim, #b8ad94); }
 .fsClose { min-height: 32px; width: 32px; padding: 0; font-size: 16px; }
 .fsTabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: 6px; }
 .fsTabs button { min-height: 28px; padding: 2px 4px; font: 400 12px/12px var(--body); }
@@ -426,7 +426,7 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.armed { border-color: #ff
 .fhlBar { position: relative; height: 15px; box-sizing: border-box; border: 1px solid #9d8147; border-radius: 2px; background: #0a1710; box-shadow: inset 0 1px 2px #000c; overflow: hidden; }
 .fhlBar i { position: absolute; left: 0; top: 0; bottom: 0; transition: width 0.2s linear; }
 .fhlBar span { position: absolute; z-index: 1; left: 4px; top: 0; font: 400 12px/13px var(--body); color: #fff8; }
-.fhlBar b { position: relative; display: block; padding-left: 26px; font: 400 12px/13px 'Pixelify Sans', var(--body); text-align: center; white-space: nowrap; text-shadow: 0 1px 1px #000, 1px 0 1px #000, -1px 0 1px #000; }
+.fhlBar b { position: relative; display: block; padding-left: 26px; font: 400 12px/13px var(--body); text-align: center; white-space: nowrap; text-shadow: 0 1px 1px #000, 1px 0 1px #000, -1px 0 1px #000; }
 .fhlBar.hp i { background: linear-gradient(#8ef07a, #3fa836); }
 .fhlBar.mana i { background: linear-gradient(var(--b5, #9fd4ff), var(--b2, #2a6ad1)); }
 .fhlBar.stamina i { background: linear-gradient(#ffe27a, #d79a1e); }
@@ -435,11 +435,11 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.armed { border-color: #ff
 .fhlBar.xp i { background: linear-gradient(#e4c4ff, #8a5ad0); }
 .fhlFight { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
 .fhlFight span { display: flex; flex-direction: column; align-items: center; padding: 1px 0; border-radius: 3px; background: rgb(0 0 0 / 0.35); box-shadow: inset 0 0 0 1px #a28a5844; }
-.fhlFight b { font: 400 13px/14px 'Pixelify Sans', var(--body); color: #fff3d0; }
+.fhlFight b { font: 400 13px/14px var(--body); color: #fff3d0; }
 .fhlFight small { font-size: 12px; line-height: 12px; color: #c9b88e; }
 .fhlStats { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 1px 5px; margin: 0; padding: 3px 5px; border-radius: 3px; background: rgb(0 0 0 / 0.28); }
 .fhlStats dt { color: #c9b88e; white-space: nowrap; }
-.fhlStats dd { margin: 0; color: #f6ecd2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Pixelify Sans', var(--body); }
+.fhlStats dd { margin: 0; color: #f6ecd2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--body); }
 .fhlStats dd em { font-style: normal; margin-left: 3px; font-size: 11px; }
 .fhlStats dd.up { color: #9cf08a; }
 .fhlStats dd.down { color: #ff9a8a; }
@@ -447,7 +447,7 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.armed { border-color: #ff
 .fhlEff { display: inline-flex; align-items: center; gap: 3px; min-height: 22px; padding: 0 6px 0 2px; border-radius: 11px; cursor: pointer; color: #f6ecd2; font: 400 12px/14px var(--body);
   background: rgb(8 14 11 / 0.8); border: 1px solid #8fd06a; }
 .fhlEff.bad { border-color: #e2765e; }
-.fhlEff em { font-style: normal; color: #d8c8a0; font-family: 'Pixelify Sans', var(--body); }
+.fhlEff em { font-style: normal; color: #d8c8a0; font-family: var(--body); }
 .fhlEff.on { background: #3a3014; border-color: #ffe08a; }
 .fhlIco { display: block; flex: none; background-repeat: no-repeat; object-fit: contain; }
 .fhlIco.dot { border-radius: 50%; background: #c9a95c; }
@@ -504,7 +504,7 @@ body.deployInspect #deployLive { height: var(--inspect-h, 230px); min-height: 18
 .fhlWornStone::before { content: ''; position: absolute; inset: -8px -3px; }
 .fhlWornStone .fhlStone { display: block; width: 18px; height: 18px; }
 .fhlWornStone.on { filter: drop-shadow(0 0 3px #ffd36a); }
-.fhlFight b em { margin-left: 2px; font: 400 12px/14px 'Pixelify Sans', var(--body); font-style: normal; color: #9cf08a; }
+.fhlFight b em { margin-left: 2px; font: 400 12px/14px var(--body); font-style: normal; color: #9cf08a; }
 .fhlRune.off { grid-template-columns: 26px minmax(0, 1fr) auto; }
 .fhlOff { grid-column: 3; grid-row: 1 / span 2; min-height: 30px; padding: 0 9px; border: 1px solid #c9a95c; border-radius: 4px; color: #ffe7b0; font: 400 12px/1 var(--body);
   cursor: pointer; background: linear-gradient(#4a3424, #26170f); box-shadow: inset 0 0 0 1px #140b06; }
@@ -525,7 +525,7 @@ body.deployInspect #deployLive { height: var(--inspect-h, 230px); min-height: 18
 .rsPlate.under::before { bottom: auto; top: -5px; transform: translateX(-50%) rotate(225deg); }
 .rsName { font: 400 13px/15px var(--body); color: #ffe7b0; overflow: hidden; text-overflow: ellipsis; }
 .rsName em { font-style: normal; color: #ffd36a; }
-.rsStats { color: #9cf08a; font-family: 'Pixelify Sans', var(--body); overflow: hidden; text-overflow: ellipsis; }
+.rsStats { color: #9cf08a; font-family: var(--body); overflow: hidden; text-overflow: ellipsis; }
 .rsEarned { display: flex; align-items: center; gap: 4px; color: #ffe08a; white-space: normal; }
 .rsEarned img { flex: none; object-fit: contain; }
 .rsEarned.skill { color: #bfe6ff; }

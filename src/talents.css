@@ -15,7 +15,7 @@
 .tLine.lit { stroke: var(--gold-hi); } .tLine.ruled { stroke: var(--s3); stroke-dasharray: 3 3; }
 .tRow { position: absolute; left: 0; font-size: 12px; line-height: 14px; color: var(--dim); letter-spacing: 0.5px; text-transform: uppercase; }
 .tNode { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 72px; height: 72px; min-height: 0; padding: 0; background: var(--s1); border: 2px solid var(--s8); box-shadow: inset 0 0 0 2px var(--s0); }
-.tNode img { width: 64px; height: 64px; image-rendering: pixelated; display: block; pointer-events: none; }
+.tNode img { width: 64px; height: 64px; image-rendering: auto; display: block; pointer-events: none; }
 .tNode .tCost { position: absolute; right: -2px; bottom: -2px; min-width: 14px; padding: 0 3px; font: 700 11px/14px var(--display); font-style: normal; text-align: center; color: var(--s1); background: var(--e5); box-shadow: 0 1px 0 var(--black); }
 .tNode.available { border-color: var(--gold-hi); box-shadow: inset 0 0 0 2px var(--s0), 0 0 0 2px var(--s8); }
 .tNode.pop { animation: tPop 0.4s steps(4) 1; }
@@ -35,11 +35,11 @@
 .tPanel button { min-height: 36px; font-size: 13px; }
 .tPanel .tNode { min-height: 0; }
 /* the box a tap on a tile opens: over the page, the node's picture, cost and words, then Learn or Back */
-.tBig { grid-row: 1 / 3; width: 64px; height: 64px; image-rendering: pixelated; padding: 4px; box-sizing: content-box; background: radial-gradient(var(--e2), var(--s3)); border: 2px solid var(--gold-hi); }
+.tBig { grid-row: 1 / 3; width: 64px; height: 64px; image-rendering: auto; padding: 4px; box-sizing: content-box; background: radial-gradient(var(--e2), var(--s3)); border: 2px solid var(--gold-hi); }
 /* TALENT-AUTO: the Auto button over the tree, and the list of what it would learn (in its box, and in the Upgrades list's Auto all) */
 .tPlan { display: flex; flex-direction: column; gap: 4px; max-height: 45vh; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; counter-reset: tPlan; }
 .tPlan li { display: grid; grid-template-columns: 18px 32px 1fr auto; align-items: center; gap: 8px; padding: 2px 6px 2px 4px; background: rgb(var(--black-rgb) / 0.3); border: 1px solid var(--s6); counter-increment: tPlan; }
 .tPlan li::before { content: counter(tPlan); font: 700 11px var(--body); color: var(--dim); text-align: right; }
-.tPlan img { width: 32px; height: 32px; image-rendering: pixelated; }
+.tPlan img { width: 32px; height: 32px; image-rendering: auto; }
 .tPlan b { min-width: 0; font: 400 12px/1.3 var(--body); color: var(--white); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tPlan small { font: 400 11px var(--body); color: var(--dim); white-space: nowrap; }
