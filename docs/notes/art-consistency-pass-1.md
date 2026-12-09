@@ -40,3 +40,14 @@
 - **Batch C1b (8 remaining foe faces):** `demon`, `ironGolem`, `crystalGolem`, `magmaGolem`, `yokaiWitch`, `yokaiCrow`, `yokaiSeer`, `yokaiMonk` (2 more 2×2 sheets → `47/47` / 100% painted foe portrait coverage).
 - **Batch D2 (legacy pixel UI icons):** `src/art/rogue/` (9), `src/art/twists/` (14), and `src/art/talent/` (36).
 - **Batch C2 (remaining `1×` foe battle sprite sheets):** 25 sheets (starting with `gorgon_1-3`, `minotaur_1-3`, `kitsune`/`yokai_*`, `golem_crystal/forge/sapphire`).
+
+---
+
+## Pass 3 — 100% Painted Foe Portraits & 59 Painted UI Icons
+
+### Batch C1b — Final 8 Painted Foe Portraits (`src/art/foe-faces/`)
+- Painted and sliced the final 8 `192×192` WebP foe portraits (`crystalGolem`, `demon`, `ironGolem`, `magmaGolem`, `yokaiCrow`, `yokaiMonk`, `yokaiSeer`, `yokaiWitch`) and registered them in [`src/foeFaceRules.ts`](../../src/foeFaceRules.ts) (`PAINTED_FOES`), reaching **47/47 (100%)** painted foe portrait coverage across every foe in the game.
+
+### Batch D2 — Replaced Legacy 16×16 / 32×32 Pixel Icons (`rogue/`, `twists/`, `talent/`)
+- Replaced all **9** `src/art/rogue/*.png`, all **14** `src/art/twists/*.png`, and all **36** `src/art/talent/*.png` icons with `64×64` transparent hand-painted dark-gothic icons.
+- Updated [`src/talents.css`](../../src/talents.css), [`src/twists.css`](../../src/twists.css), and [`src/rogue.css`](../../src/rogue.css) to use `image-rendering: auto` on those icons so the painted detail renders smoothly.
