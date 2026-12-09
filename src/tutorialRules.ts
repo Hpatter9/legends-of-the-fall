@@ -15,7 +15,7 @@ import { SKILL2_LEVEL } from './sim/heroKits';
 import { levelOfKind } from './sim/levels';
 import type { Meta } from './sim/meta';
 import { chapelOpen, modeOpen } from './sim/modeUnlock';
-import { FATE_MEETINGS } from './sim/nemesis';
+import { FATE_MEETINGS, NEMESIS } from './sim/nemesis';
 import { slotsAtStars } from './sim/spellSlots';
 import { pointsEarned } from './sim/talents';
 import { hornHeld } from './sim/warHorn';
@@ -51,7 +51,12 @@ export interface Tutorial {
   newer?: boolean;
   /** IAP: only in a build with a Shop (left off the Tutorials page elsewhere). */
   shopOnly?: boolean;
+  /** OWNER-LIST B: one of the Nemesis War's (`NEMESIS`): neither told nor listed while the War is off. */
+  war?: boolean;
 }
+
+/** OWNER-LIST B: whether a tutorial is the game's now (a War's one is not while the War is off). */
+export const tutorialShown = (t: Pick<Tutorial, 'war'>): boolean => !t.war || NEMESIS.on;
 
 const owned = (m: Meta): readonly string[] => m.unlocked ?? [];
 const anyLevel = (m: Meta, n: number): boolean => owned(m).some((k) => levelOfKind(m, k) >= n);
@@ -159,6 +164,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'nemesis',
+    war: true,
     title: 'The Nemesis War',
     lines: ['The foe remembers you now. A captain who beats your heroes, or escapes them, earns a name and climbs the Dark Council.', 'Meet them again and they will be stronger, and they will know you.'],
     art: 'ui/buttons/council.webp',
@@ -196,6 +202,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'duels',
+    war: true,
     title: 'Duels',
     lines: ['A nemesis you have met twice may call one of your heroes out.', 'Accept and the two fight alone in a ring for a minute: win and the nemesis falls for good and its wave breaks; lose and it fights the wave stronger.'],
     art: 'ui/buttons/sword.webp',
@@ -291,6 +298,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'council',
+    war: true,
     title: 'The Dark Council',
     lines: ['Every nemesis you have made sits on the Council, under its warchief.', 'Between your runs they scheme, rise and fall. Tap one to read what it remembers of you.'],
     art: 'ui/buttons/council.webp',
@@ -300,6 +308,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'hunts',
+    war: true,
     title: 'Hunts',
     lines: ['Two War Trophies buy a hunt: mark a nemesis on the Council as your quarry.', 'It waits in its army\'s next run. Slay it for a bounty; meet it and let it live, and the hunt fails.'],
     art: 'ui/buttons/trophies.webp',
@@ -309,6 +318,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'spare',
+    war: true,
     title: 'Spare or slay',
     lines: ['A beaten nemesis may kneel before you.', 'Slay it and it falls for good. Spare it and it serves as your Informant for five runs, telling the secrets of its old masters.'],
     art: 'ui/buttons/council.webp',
@@ -399,14 +409,14 @@ export const tutorialSeen = (m: Meta, id: TutorialId): boolean => !!m.tutorials?
 
 /** The tutorials due at a moment of a wave (its deploy screen, or its fight's start), in order (open, unseen), at most `WAVE_CAP`. */
 export function dueAt(m: Meta, moment: TutorialMoment): TutorialId[] {
-  return TUTORIALS.filter((t) => t.at === moment && !tutorialSeen(m, t.id) && t.open(m))
+  return TUTORIALS.filter((t) => t.at === moment && tutorialShown(t) && !tutorialSeen(m, t.id) && t.open(m))
     .slice(0, WAVE_CAP)
     .map((t) => t.id);
 }
 
 /** The tutorials due as a page opens (open, unseen), in order. */
 export function dueOnPage(m: Meta, page: TutorialPage): TutorialId[] {
-  return TUTORIALS.filter((t) => t.at === page && !tutorialSeen(m, t.id) && t.open(m)).map((t) => t.id);
+  return TUTORIALS.filter((t) => t.at === page && tutorialShown(t) && !tutorialSeen(m, t.id) && t.open(m)).map((t) => t.id);
 }
 
 export function markTutorialSeen(m: Meta, id: TutorialId): void {

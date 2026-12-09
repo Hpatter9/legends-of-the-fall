@@ -51,6 +51,12 @@
 #party.pl .plTile.resting { opacity: 0.55; }
 #party.pl .plFace { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: radial-gradient(ellipse at 50% 78%, #677c4555, transparent 62%); }
 #party.pl .plFace canvas { display: block; flex: none; image-rendering: pixelated; }
+/* OWNER-LIST D: the hero's painted face and shoulders filling the face's room (the sprite under it until it has decoded) */
+#party.pl .plFace.art { align-items: stretch; background: #161c14; border-radius: 2px; }
+#party.pl .plArtBox { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+#party.pl .plArt { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; transition: opacity 0.15s; }
+#party.pl .plArt.waiting { opacity: 0; }
+#party.pl .plTile.resting .plArt { filter: grayscale(0.6); }
 #party.pl .plStars { flex: none; display: flex; justify-content: center; height: 8px; max-width: 100%; overflow: hidden; white-space: nowrap; font-size: 8px; line-height: 8px; color: #f0cf72; }
 #party.pl .plStars .swIco { width: 8px; height: 8px; }
 #party.pl .plTileFoot { flex: none; height: 15px; display: flex; align-items: center; justify-content: center; gap: 3px; max-width: 100%; }

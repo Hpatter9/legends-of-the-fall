@@ -1,7 +1,7 @@
 // The Nemesis War, phase 1 (docs/notes/nemesis-1.md; the design is docs/design/legends-expansion.md, section 2): foes named by their deeds,
 // read from a fight's log; traits from what actually happened; the caps; Normal's half Might; the run's snapshot and the fight's hooks; the save.
 
-import { test } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEPLOY_ROWS, standable, tileAt } from '../src/sim/board';
 import { hurt, place, startBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
@@ -9,11 +9,15 @@ import { armyRun, startStage } from '../src/sim/run';
 import { gate } from '../src/sim/ailments';
 import { loadMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { mixSeed, Rng } from '../src/sim/rng';
-import { BIRTH, foeClass, MIGHT_MAX, NEMESIS_SALT, nemesisBand, RANK_STATS, nemStats, newWar, noteNemesis, openWar, planNemeses, readWar, SEATS, traitsEarned, type Nemesis, type War } from '../src/sim/nemesis';
+import { BIRTH, foeClass, MIGHT_MAX, NEMESIS_SALT, nemesisBand, RANK_STATS, nemStats, newWar, noteNemesis, openWar, planNemeses, readWar, SEATS, traitsEarned, type Nemesis, type War, NEMESIS } from '../src/sim/nemesis';
 import { blankLog, startNemesisTally, tallyNemesis, type FoeLog, type NemesisTally } from '../src/sim/nemesisLog';
 import { addTrait, canAdd, immunityTraits, MAX_IMMUNE, MAX_TRAITS, nemHurt, TRAITS } from '../src/sim/nemesisTraits';
 import { NEMESIS_NAMES } from '../src/sim/nemesisNames';
 import { ARMIES } from '../src/sim/armies';
+
+// (the Nemesis War is off in the game (OWNER-LIST B, `NEMESIS`); this file keeps the War's own rules, run with it on, for its return)
+before(() => void (NEMESIS.on = true));
+after(() => void (NEMESIS.on = false));
 
 /** A started save with the War open (the Undead Legion cleared on Normal). */
 function warMeta(seed = 3): Meta {

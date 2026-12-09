@@ -18,7 +18,7 @@ import type { EquipSlot } from './equipment';
 import { fieldedHero } from './fightStats';
 import { heroName } from './heroNames';
 import type { Meta } from './meta';
-import { fullName, GRUDGE_STEPS, planNemeses, RECLAIMED_MAX, remember, TROPHIES_MAX, type NemNote, type NemSnap, type NemTrophy, type Nemesis, type NewsKind, type RunNemesis, type War } from './nemesis';
+import { NEMESIS, fullName, GRUDGE_STEPS, planNemeses, RECLAIMED_MAX, remember, TROPHIES_MAX, type NemNote, type NemSnap, type NemTrophy, type Nemesis, type NewsKind, type RunNemesis, type War } from './nemesis';
 import type { NemesisTally } from './nemesisLog';
 import { mixSeed, Rng } from './rng';
 import type { Run } from './run';
@@ -114,6 +114,8 @@ export function decorate(m: Meta, s: NemSnap, n: Nemesis): NemSnap {
  * who is away licking its wounds sits this run out (one of its runs counted off; the last brings it back). Undefined when none stands.
  */
 export function planRun(m: Meta, run: Run): RunNemesis | undefined {
+  // (OWNER-LIST B: the War off, `NEMESIS`)
+  if (!NEMESIS.on) return undefined;
   const war = m.war;
   if (!war || run.mode?.kind !== 'army') return undefined;
   const army = run.mode.army;

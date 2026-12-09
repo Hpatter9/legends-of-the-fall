@@ -96,7 +96,7 @@
 // (KING-FIRST 6, hand casting, docs/notes/king-first-6.md, re-recorded `stand` and `daily` alone: `HALL_EASE` 1.3 to 0.95 and the armies'
 // strengths (the daily fights an army's foes at its strength), constants retuned for the good hand-casting player, as KING-SPELLS batch 6 did.
 // No other scenario moved.)
-import { test } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { identityHashes } from '../tools/spells/identity';
 import recorded from './fixtures/spells-identity.json';
@@ -109,6 +109,11 @@ import { LAND_TERRAIN } from '../src/sim/landTerrain';
 import { TRAIT_PERKS } from '../src/sim/traits';
 import { ARMY_WEAKNESS } from '../src/sim/armyWeakness';
 import { RUNE_FLOOR } from '../src/sim/runGear';
+import { RUN_EVENTS } from '../src/sim/events';
+
+// (the events between a run's waves are off in the game (OWNER-LIST B, `RUN_EVENTS`); this file keeps their rules (and the fights recorded with them), run with them on, for their return)
+before(() => void (RUN_EVENTS.on = true));
+after(() => void (RUN_EVENTS.on = false));
 
 // (LIVING-FIELDS: these fights were recorded before the land's traps and hazards, `fieldTraps.ts`; the set's one switch is off here, so every
 // fight is laid as it was and plays as recorded)

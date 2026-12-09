@@ -202,6 +202,11 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
   };
   const wareName = (w: Ware | TradeWare): string => (w.type === 'relic' ? `${KEPT[w.relic].name} ×${w.n}` : w.type === 'ore' ? oreWareName(w) : w.type === 'book' ? bookById(w.book)!.title : w.type === 'gear' ? itemName(w.item) : w.type === 'remedy' ? REMEDIES[w.remedy].name : TOMES[w.size].name);
 
+  // (OWNER-LIST A: a relic bundle's count is a readable mark on its picture's shoulder, cream on a dark pill; the name under it is the
+  // relic's alone (the card's spoken label keeps the count))
+  const wareWords = (w: Ware | TradeWare): HTMLElement[] =>
+    w.type === 'relic' ? [el('b', 'hsWareName', KEPT[w.relic].name), el('i', 'hsCount countMark pill', `×${w.n}`)] : [el('b', 'hsWareName', wareName(w))];
+
   const shelfTab = (body: HTMLElement, day: number): void => {
     const st = stockOf(m, day);
     const wares = tab === 'books' ? st.books : tab === 'gear' ? st.gear : tab === 'relics' ? st.relics : st.tomes;
@@ -211,7 +216,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       const locked = standingOf(m) < w.standing;
       const card = el('button', `hsWare${left <= 0 ? ' out' : ''}${locked ? ' locked' : ''}`);
       card.setAttribute('aria-label', `${wareName(w)}, ${w.price} crowns${left <= 0 ? ', sold out' : locked ? `, standing ${w.standing}` : `, ${left} left`}`);
-      card.append(wareArt(w, 72), el('b', 'hsWareName', wareName(w)));
+      card.append(wareArt(w, 72), ...wareWords(w));
       const tag = el('span', 'hsTag');
       tag.style.backgroundImage = `url(${shopArt('price-tag')})`;
       tag.append(el('span', '', String(w.price)));
@@ -239,7 +244,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       const locked = standingOf(m) < w.standing;
       const card = el('button', `hsWare${left <= 0 ? ' out' : ''}${locked ? ' locked' : ''}`);
       card.setAttribute('aria-label', `${wareName(w)}, ${w.price} crowns${left <= 0 ? ', sold out' : locked ? `, Hester's standing ${w.standing}` : ''}`);
-      card.append(wareArt(w, 72), el('b', 'hsWareName', wareName(w)));
+      card.append(wareArt(w, 72), ...wareWords(w));
       const tag = el('span', 'hsTag');
       tag.style.backgroundImage = `url(${shopArt('price-tag')})`;
       tag.append(el('span', '', String(w.price)));

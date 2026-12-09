@@ -20,7 +20,7 @@ import { isScenario, planScenario, scenarioForArmy, type ScenarioId } from './sc
 import { hazardLevel } from './fieldTraps';
 import { BOSS_BANDS, FIELD_BANDS } from './foes';
 import { armyById, armyIndex, armyWaveBand, landOf, waveBoost, waveFoes, type Army } from './armies';
-import { readRunNemesis, type RunNemesis } from './nemesis';
+import { NEMESIS, readRunNemesis, type RunNemesis } from './nemesis';
 import { readRunDuel, type RunDuel } from './duel';
 import { dailyArmy } from './daily';
 import { mergedRule, trialArmy, trialHost, trialSquadOk, TRIAL_SWARM_HP } from './trialRules';
@@ -33,7 +33,7 @@ import { rankMult } from './meta';
 import { lastingBoost } from './levels';
 import { starGold } from './stars';
 import { mixSeed, Rng } from './rng';
-import { drawEvent, eventAfter, type EventCard } from './events';
+import { drawEvent, eventAfter, RUN_EVENTS, type EventCard } from './events';
 import { gearBoost, type Gear, type Slot } from './gear';
 import type { EquipSlot, EquipStats, Equipment } from './equipment';
 import { migrateRunWorn } from './gearMigrate';
@@ -593,8 +593,9 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
   // (WEEKLY-TRIAL: the week's rules, laid as one: its twist, its healing, its blows, and a horde's thin foes, `trialRules.ts`)
   const trial = run.mode?.kind === 'trial' ? mergedRule(run.mode.week) : undefined;
   const thin = (theme?.swarm || trial?.swarm) && army && !army.waves[run.stage - 1]?.boss ? (trial?.swarm ? TRIAL_SWARM_HP : SWARM_HP) : 1;
-  // (the Nemesis War: an army run's nemeses take their places in the wave's band, from the run's snapshot)
-  const named = !node && army && (run.mode?.kind === 'army' || run.mode?.kind === 'muster') ? armyWaveBand(army, run.stage, tierOfRun(run), run.nemesis) : undefined;
+  // (the Nemesis War: an army run's nemeses take their places in the wave's band, from the run's snapshot. OWNER-LIST B: not while the
+  // War is off: a run saved with its nemeses planned meets plain foes, its snapshot kept as it is)
+  const named = !node && army && (run.mode?.kind === 'army' || run.mode?.kind === 'muster') ? armyWaveBand(army, run.stage, tierOfRun(run), NEMESIS.on ? run.nemesis : undefined) : undefined;
   return startBattle(boardSeedOf(run, run.stage), node ? node.band : named ? named.band : army ? waveFoes(army, run.stage, tierOfRun(run)) : bandFor(run.stage), {
     ...base,
     ...marchBoss,
@@ -688,8 +689,8 @@ export function finish(run: Run, won: boolean, stars = 0): void {
       run.stage++;
       // (DEPTH-BUILD: a forced march skips its waves; their gold is not paid)
       while (skipsWave(run.orders, run.stage) && army && run.stage < army.waves.length) run.stage++;
-      // (the endless tower has no events, nor a quest battle: its story is its own)
-      run.event = run.mode?.kind !== 'tower' && run.mode?.kind !== 'quest' && eventAfter(run.stage - 1, boss) ? drawEvent(run, run.stage - 1) : undefined;
+      // (the endless tower has no events, nor a quest battle: its story is its own. OWNER-LIST B: no run has them while they are off, `RUN_EVENTS`)
+      run.event = RUN_EVENTS.on && run.mode?.kind !== 'tower' && run.mode?.kind !== 'quest' && eventAfter(run.stage - 1, boss) ? drawEvent(run, run.stage - 1) : undefined;
       // (DEPTH-BUILD: the Empty Stalls curse: no passing cart stops for a cursed march)
       if (shopShut(run.orders) && run.event?.kind === 'merchant') run.event = undefined;
     }

@@ -27,6 +27,18 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.734.0',
+    date: '2026-12-08',
+    title: 'Final bosses, clearer chests',
+    notes: ['A run\'s final boss now walks in with its full entrance every time (Settings can make it short or turn it off).', 'The ×3 counts on chests and rewards are bright and outlined, easy to read.', 'The Nemesis War is switched off for now. Its progress stays in your save.', 'The events between waves are switched off for now while they are reworked.'],
+  },
+  {
+    version: '0.733.0',
+    date: '2026-12-08',
+    title: 'Painted faces in the War Council',
+    notes: ['The War Council\'s hero picker shows each hero\'s painted face, and their awakened painting once they awaken.'],
+  },
+  {
     version: '0.732.0',
     date: '2026-12-05',
     title: 'Relics',
