@@ -1,0 +1,127 @@
+{
+  "about": "MUSIC-REDO (docs/notes/music-redo.md): the new score's track list, the one source for docs/music-needed.md (tools/music-redo/doc.mjs), the ingest (tools/music-redo/ingest.mjs) and the game (src/render/musicRedo.ts). Each track replaces the old ids in `replaces` once its file lands. `seconds` is the target length to ask Suno for (a loop is cut to a seamless loop from what comes back).",
+  "motif": "the Last Keep motif: a slow five-note call, first on low horns or wordless choir: the home note, up a minor third, down a step, back home, then a fall of a fourth to the low fifth, like a bell tolling across a besieged keep (in D minor: D, F, E, D, low A)",
+  "common": "dark gothic fantasy orchestral game score, instrumental, cinematic, rich low strings, French horns, timpani, deep wordless choir (ooh and aah only, no words), cathedral reverb, hand-made orchestral feel",
+  "exclude": "vocals with words, lyrics, rap, pop beat, EDM, synth bass, electric guitar, trap hi-hats, applause, fade out, silence at the end",
+  "tracks": [
+    {
+      "id": "camp", "title": "The Last Keep (Home)", "priority": 1, "loop": true, "seconds": 150,
+      "replaces": ["camp", "tavern"],
+      "where": "The home screen and every tab of it: the camp, the Castle map, Heroes, the War Room, the summoning, the hall, the shop. The music a player hears most.",
+      "mood": "Warm but wary: a fire in the hall while the siege waits outside. Hopeful, a little melancholy, never sleepy.",
+      "style": "{common}. Home theme of a besieged castle at dusk, warm and wistful. Built on {motif}, first on solo cello over harp, then horns and soft choir answer. Celesta and harp glints, gentle frame drum. 84 BPM, D minor with a lift to F major in the middle, medium-low energy, steady pulse throughout, the same energy at the end as the start, no fade out, ends mid-phrase ready to loop"
+    },
+    {
+      "id": "battle", "title": "Hold the Line (Battle)", "priority": 1, "loop": true, "seconds": 150,
+      "replaces": ["battle"],
+      "where": "Every fight: every wave of an army run, the Daily, the Weekly Trial, a quest, the Last Stand, a Calamity spot. It plays on unbroken from wave to wave and through the breaks between them.",
+      "mood": "Driving, heroic, under pressure: the party holding the line. Exciting but never shrill: it sits under the fight's own sounds for minutes at a time.",
+      "style": "{common}. Heroic battle theme, relentless and driving. {motif} stated boldly by unison horns and trombones over galloping low string ostinato and taiko and timpani; choir stabs on the off-beats. 132 BPM, D minor, high and steady energy from start to finish with no breakdown and no quiet middle, no big ending, ends at full energy ready to loop, no fade out"
+    },
+    {
+      "id": "boss", "title": "The Warlord Comes (Boss)", "priority": 1, "loop": true, "seconds": 120,
+      "replaces": ["boss"],
+      "where": "A boss's wave in any battle (it takes over from the battle track for that wave, then gives way back to it); a boss's entrance lands on it.",
+      "mood": "The same fight, heavier and darker: dread, weight and fury.",
+      "style": "{common}. Boss battle theme, heavier and darker than the battle theme. {motif} in C minor, slowed and huge on low brass and full choir, over pounding war drums, hammering string ostinato, anvil hits and pipe organ. 140 BPM, C minor, very high relentless energy, menacing, no quiet section, no ending, ends at full force ready to loop, no fade out"
+    },
+    {
+      "id": "deploy", "title": "War Council (Deploy)", "priority": 1, "loop": true, "seconds": 120,
+      "replaces": ["deploy"],
+      "where": "The board before a battle: placing heroes, merging, choosing spells, before the first wave. The War Council's moments before marching.",
+      "mood": "Tense planning: maps on the table, the enemy near. Focused and quietly building, not yet fighting.",
+      "style": "{common}. Tactical war-council underscore, tense and focused. {motif} on muted horns and low clarinet over pizzicato strings and a soft ticking snare, a low pedal drone, occasional distant war drum. 100 BPM, D Dorian, medium-low energy that never builds to a climax, steady throughout, ends as it began ready to loop, no fade out"
+    },
+    {
+      "id": "victory", "title": "The Field Is Ours (Victory)", "priority": 1, "loop": false, "seconds": 12,
+      "replaces": ["victory"],
+      "where": "Once, the moment a battle is won (it leads into the Triumph loop under the results).",
+      "mood": "A short burst of glory.",
+      "style": "{common}. Short victory fanfare, triumphant brass and full choir, cymbal swell, timpani roll, {motif} in D major as a rising fanfare, ending on a bright held major chord that rings out. 110 BPM, D major, high energy, about 12 seconds long"
+    },
+    {
+      "id": "defeat", "title": "The Keep Falls (Defeat)", "priority": 1, "loop": false, "seconds": 12,
+      "replaces": ["defeat"],
+      "where": "Once, when a battle is lost for good.",
+      "mood": "Loss, but not despair: a sombre bow, a promise to return.",
+      "style": "{common}. Short defeat sting, sorrowful solo horn and low strings play {motif} slowly and broken, a soft choir sigh, a last low tolling bell, ending on a dark held minor chord. 60 BPM, D minor, low energy, about 12 seconds long"
+    },
+    {
+      "id": "triumph", "title": "Banners Raised (Triumph)", "priority": 1, "loop": true, "seconds": 90,
+      "replaces": ["triumph"],
+      "where": "Under the results after a won battle; the victory and clear story scenes, an oath, a hero earned.",
+      "mood": "Pride and relief: banners up, the keep stands. Celebratory but calm enough to sit under a results screen.",
+      "style": "{common}. Triumphant hall theme, proud and noble. {motif} in D major, broad and singing on strings and horns, choir in warm aahs, ringing bells, steady processional drum. 96 BPM, D major, medium energy, warm and glowing, steady throughout, no big ending, ends ready to loop, no fade out"
+    },
+    {
+      "id": "calmap", "title": "The Calamity's Shadow (Dark Map)", "priority": 2, "loop": true, "seconds": 120,
+      "replaces": ["calmap", "tower"],
+      "where": "The Calamity's map between its fights, the Last Hold's table, and the old tower map.",
+      "mood": "Ominous and vast: a cursed land with something watching. Slow dread, exploration.",
+      "style": "{common}. Dark exploration theme over a cursed map. {motif} in B minor on distant low brass and whispering choir, over a deep drone, slow col legno strings, eerie bowed metal, a heartbeat drum. 72 BPM, B minor, low-medium energy, ominous and steady, no climax, ends as it began ready to loop, no fade out"
+    },
+    {
+      "id": "opening", "title": "Prologue of the Last Keep (Opening)", "priority": 2, "loop": true, "seconds": 90,
+      "replaces": ["opening"],
+      "where": "The opening story film (the start of a new save).",
+      "mood": "Legend and scale: the story begins. Mysterious, then heroic.",
+      "style": "{common}. Epic prologue theme, the legend of a last fortress. Opens with {motif} on solo boy-soprano-like wordless voice and harp, grows with strings, horns and choir to a noble heroic swell. 80 BPM, D minor to F major, medium energy rising, steady in its second half, ends on the theme ready to loop, no fade out"
+    },
+    {
+      "id": "solemn", "title": "Embers of the Fallen (Solemn)", "priority": 2, "loop": true, "seconds": 90,
+      "replaces": ["solemn"],
+      "where": "The quiet story scenes: a hero's awakening, the act scenes between chapters, losses and remembrance.",
+      "mood": "Reverent and sad, with a glow of hope.",
+      "style": "{common}. Solemn elegy, reverent and tender. {motif} slowly on solo cello and soft choir, string pads, low organ, a distant bell. 66 BPM, D minor, low energy, intimate, steady throughout, ends ready to loop, no fade out"
+    },
+    {
+      "id": "comic", "title": "Mischief in the Keep (Wry)", "priority": 2, "loop": true, "seconds": 75,
+      "replaces": ["comic"],
+      "where": "The lighter story scenes: the first loss's wry talk, the Duchess joining, the castle scenes.",
+      "mood": "Wry and playful, dark fantasy with a grin: a sneaking, tongue-in-cheek march.",
+      "style": "{common}, lighter. Playful mischievous fantasy scherzo, sneaky and wry. {motif} turned playful on staccato bassoon and pizzicato strings, harpsichord, clarinet trills, light tambourine. 112 BPM, G minor, medium energy, bouncy and steady throughout, ends ready to loop, no fade out"
+    },
+    {
+      "id": "spire", "title": "Something Stirs (Suspense)", "priority": 2, "loop": true, "seconds": 75,
+      "replaces": ["spire"],
+      "where": "Suspense scenes: an elite's first meeting, the Daily's boss of the day, the spire scenes.",
+      "mood": "Suspense and mystery: a threat sensed before it is seen.",
+      "style": "{common}. Suspense theme, mysterious and coiled. {motif} fragmented on tremolo strings and muted horn, low pulsing drum, glassy harp harmonics, whispered choir swells. 90 BPM, E Phrygian, medium energy, tense and steady, no climax, ends ready to loop, no fade out"
+    },
+    {
+      "id": "warend", "title": "When the Last Banner Falls (War's End)", "priority": 2, "loop": true, "seconds": 120,
+      "replaces": ["warend"],
+      "where": "The Nemesis War's end: the scene after the Last Hold falls and the Council's end card.",
+      "mood": "The main theme told as an ending: bittersweet, earned, grand.",
+      "style": "{common}. Finale theme, bittersweet and grand. {motif} in full, slow and majestic, on full orchestra and choir, then tender on solo horn, then rising again. 76 BPM, D major with D minor shadows, medium-high energy, steady in its last half, ends on the theme ready to loop, no fade out"
+    },
+    {
+      "id": "gorvak", "title": "Herald of Ash (First Herald)", "priority": 3, "loop": true, "seconds": 75,
+      "replaces": ["gorvak"],
+      "where": "The Calamity opening, its first herald Gorvak the Ashen, and the villains' arrival scenes.",
+      "mood": "A villain arrives: fire, threat, a swagger of menace.",
+      "style": "{common}. Villain arrival theme of fire and ash. {motif} twisted into a menacing call on low brass, roaring choir, pounding drums, low strings, crackling percussion. 104 BPM, A minor, high and steady menacing energy, ends ready to loop, no fade out"
+    },
+    {
+      "id": "herald2", "title": "Thorns and Shadow (Heralds II and III)", "priority": 3, "loop": true, "seconds": 75,
+      "replaces": ["herald2", "herald3"],
+      "where": "The Calamity's second and third heralds: the Thorn Warden and Malphas.",
+      "mood": "Uncanny, creeping, cruel: thorns and shadow magic.",
+      "style": "{common}. Uncanny villain theme, creeping and cruel. {motif} on bass clarinet and col legno strings, then horns, dissonant choir clusters, bowed cymbal, low taiko. 96 BPM, F minor, medium-high energy, steady and sinister, ends ready to loop, no fade out"
+    },
+    {
+      "id": "herald4", "title": "Iron and Ruin (Heralds IV and V)", "priority": 3, "loop": true, "seconds": 75,
+      "replaces": ["herald4", "herald5"],
+      "where": "The Calamity's fourth and fifth heralds: Hrungar and Vorgrath.",
+      "mood": "Brutal weight: iron, giants, ruin.",
+      "style": "{common}. Brutal villain theme of iron and ruin. {motif} hammered on low brass and male choir, anvils, huge war drums, driving low strings. 120 BPM, C minor, high heavy energy, steady and crushing, ends ready to loop, no fade out"
+    },
+    {
+      "id": "herald6", "title": "The Last Herald (Karnok)", "priority": 3, "loop": true, "seconds": 90,
+      "replaces": ["herald6"],
+      "where": "The Calamity's last herald, Karnok, before its final fight.",
+      "mood": "The final threat: apocalyptic, regal, time itself against the keep.",
+      "style": "{common}. Apocalyptic final villain theme, regal and terrifying. {motif} inverted and enormous on pipe organ, full choir and low brass, ticking clock-like percussion, swirling strings. 88 BPM, B-flat minor, very high steady energy, ends ready to loop, no fade out"
+    }
+  ]
+}
