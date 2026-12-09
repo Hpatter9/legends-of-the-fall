@@ -7,6 +7,9 @@
 .krIcon .krArt { position: absolute; inset: 4%; display: grid; place-items: center; border-radius: 12%; background-color: color-mix(in srgb, var(--krCol) 14%, #0d0b08); box-shadow: inset 0 0 8px #000; font-style: normal; }
 .krIcon.kr-unique .krArt { border-radius: 50%; }
 .krIcon .krPic { position: absolute; inset: 6%; background: center / contain no-repeat; }
+/* ART-WIRE-6b: a painted relic's own glow, behind its painting: 160 px to the painting's 128, so it stands 11% of the icon out beyond the picture */
+.krIcon .krGlow { position: absolute; inset: -5%; background: center / contain no-repeat; pointer-events: none; animation: krGlow 2.8s ease-in-out infinite; }
+@keyframes krGlow { 0%, 100% { opacity: 0.55; transform: scale(0.98); } 50% { opacity: 1; transform: scale(1.03); } }
 .krIcon .krGlyph { display: grid; place-items: center; font: 400 1em/1 var(--display, serif); color: var(--krCol); text-shadow: 0 0 6px color-mix(in srgb, var(--krCol) 70%, transparent), 0 1px 0 #000; font-style: normal; }
 .krIcon.krLocked .krPic { filter: brightness(0) drop-shadow(0 0 1px color-mix(in srgb, var(--krCol) 60%, transparent)); opacity: 0.85; }
 .krIcon.krLocked .krArt { background-color: color-mix(in srgb, var(--krCol) 22%, #15120c); }
@@ -85,8 +88,8 @@
 
 /* ---- the Relic Altar: a pull's cards land and turn, one after another ---- */
 .krAltarHead { display: flex; gap: 10px; align-items: center; }
-.krAltarHead .krAltarArt { width: 64px; height: 64px; flex: none; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fff2c0 0%, #b07bff 28%, #3a2560 60%, #120c1c 100%); box-shadow: 0 0 16px #b07bff88, inset 0 0 10px #000; animation: krAltar 3.2s ease-in-out infinite; }
-@keyframes krAltar { 0%, 100% { box-shadow: 0 0 12px #b07bff66, inset 0 0 10px #000; } 50% { box-shadow: 0 0 22px #e0b8ff, inset 0 0 10px #000; } }
+.krAltarHead .krAltarArt { width: 72px; height: 72px; flex: none; background: center bottom / contain no-repeat; filter: drop-shadow(0 0 8px #ffcf6a88); animation: krAltar 3.2s ease-in-out infinite; }
+@keyframes krAltar { 0%, 100% { filter: drop-shadow(0 0 6px #ffcf6a66); } 50% { filter: drop-shadow(0 0 14px #ffe3a0); } }
 .krPulls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; perspective: 600px; }
 .krPull { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border: 1px solid #4f4532; border-radius: 4px; background: #15120c; font: 400 10.5px/1.1 var(--body); color: #d6c9a6; opacity: 0; transform: translateY(-30px) rotateY(180deg); animation: krLand 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both; animation-delay: var(--d, 0s); }
 .krPull.kr-legendary { border-color: #ffbf3a; box-shadow: 0 0 10px #ffbf3a88; }
@@ -95,10 +98,12 @@
 @keyframes krLand { 0% { opacity: 0; transform: translateY(-30px) rotateY(180deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
+  .krIcon .krGlow { animation: none !important; opacity: 0.8; }
   .krIcon .krCombo, .krSocket.krDrop .krIcon, .krReveal .krWord, #relicFlourish .krFlourish, .krAltarHead .krAltarArt, .krPull, .krReveal .rsPlate.krRise { animation: none !important; }
   .krPull { opacity: 1; transform: none; }
 }
 html.lowPower .krIcon .krCombo, html.lowPower .krAltarHead .krAltarArt { animation: none; }
+html.lowPower .krIcon .krGlow { animation: none; opacity: 0.8; }
 /* the Reliquary's card on the Castle map: its way in, under the picture */
 .omBody > .krOpen { display: block; width: 100%; min-height: 44px; margin: 6px 0 2px; }
 /* (the Reliquary's third page holds three rarities: its cells a little tighter, so it never scrolls at 360x780) */
