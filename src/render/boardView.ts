@@ -1024,6 +1024,8 @@ export class BoardView {
           for (const p of sceneryPictures(t.scene, b.area, t.deco, !!t.ring, across, far)) addPic(tile, p, x, y, live);
           if (t.scene === 'ruin' && !t.ring && art && t.deco % 3 !== 0) {
             const r = new Sprite(art.walls[t.deco % art.walls.length]);
+            // (REVIEW-874: the painted walls are drawn at twice the size, as the ruined-wall tiles below are)
+            r.scale.set(0.5);
             r.anchor.set(0.5, 0.85);
             r.position.set(x, y + 4);
             tile.addChild(r);
