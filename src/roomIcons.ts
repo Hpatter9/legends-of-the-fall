@@ -1,7 +1,4 @@
 // The room icons (src/art/rooms/, cut by tools/castle/import-room-art.py): `Room.icon` in src/sim/rooms.ts names one; bundled into game.js as data URLs.
-import anvilUrl from './art/rooms/anvil.webp';
-import threadUrl from './art/rooms/thread.webp';
-import markUrl from './art/rooms/mark.webp';
 import booksUrl from './art/rooms/books.webp';
 import scrollUrl from './art/rooms/scroll.webp';
 import quillUrl from './art/rooms/quill.webp';
@@ -14,9 +11,6 @@ import crossedSwordsUrl from './art/rooms/crossed-swords.webp';
 import plinthUrl from './art/rooms/plinth.webp';
 
 const ICONS: Record<string, string> = {
-  'anvil': anvilUrl,
-  'thread': threadUrl,
-  'mark': markUrl,
   'books': booksUrl,
   'scroll': scrollUrl,
   'quill': quillUrl,

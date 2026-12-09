@@ -1,11 +1,10 @@
-// SEVEN-SLOT GEAR batch 6: wounds (`wounds.ts`, `health.ts`). After a won wave the fallen stand again at half (the Ring of Returning's
-// wearer whole), those standing are whole; a lost wave leaves everyone whole; the next fight starts each hero at its share; the spire keeps
-// its own.
+// SEVEN-SLOT GEAR batch 6: wounds (`wounds.ts`, `health.ts`). After a won wave the fallen stand again at half, those standing are whole;
+// a lost wave leaves everyone whole; the next fight starts each hero at its share; the spire keeps its own. (The Ring of Returning, whose
+// wearer came back whole, went with the gear: KEPT-RELICS 5.)
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { armyRun, finish, noteFight, recruit, startStage, type Run } from '../src/sim/run';
-import { emptyStats } from '../src/sim/equipment';
 import { hpShare, setShare } from '../src/sim/health';
 import { isOldRisenLine, REVIVE_SHARE, RISEN_HEAD, risenLine } from '../src/sim/wounds';
 import { waveNotes } from '../src/sim/waveCard';
@@ -19,8 +18,8 @@ function run2(): Run {
   return run;
 }
 /** A settled fight: the given roster ids fell, the phase as given (the units are made by hand: only their tags and life matter). */
-function fought(run: Run, fell: number[], phase: 'won' | 'lost', ring: number[] = []): Battle {
-  const units = run.roster.map((h) => ({ side: 'hero', tag: h.id, def: h.kind, alive: !fell.includes(h.id), ...(ring.includes(h.id) ? { eq: { ...emptyStats(), powers: [{ id: 'ringReturning', name: 'r', s: 1 }] } } : {}) }));
+function fought(run: Run, fell: number[], phase: 'won' | 'lost'): Battle {
+  const units = run.roster.map((h) => ({ side: 'hero', tag: h.id, def: h.kind, alive: !fell.includes(h.id) }));
   return { phase, units, t: 0 } as unknown as Battle;
 }
 
@@ -47,16 +46,13 @@ test('after a won wave the fallen stand again at half and the standing are whole
   assert.equal(hpShare(run, b.id), 0.5);
 });
 
-test('a lost wave leaves everyone whole (the heart is the price); the Ring of Returning brings its wearer back whole', () => {
+test('a lost wave leaves everyone whole (the heart is the price)', () => {
   const run = run2();
   const [a, b] = run.roster;
   noteFight(run, fought(run, [a.id], 'won'));
   noteFight(run, fought(run, [a.id, b.id], 'lost'));
   assert.equal(hpShare(run, a.id), 1);
   assert.equal(run.wounds, undefined);
-  noteFight(run, fought(run, [a.id, b.id], 'won', [b.id]));
-  assert.equal(hpShare(run, a.id), 0.5);
-  assert.equal(hpShare(run, b.id), 1, 'the ring');
 });
 
 test('the next fight starts a wounded hero at its share; the spire keeps its own wounds; a run from before has none', () => {

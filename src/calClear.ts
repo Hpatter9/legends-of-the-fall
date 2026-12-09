@@ -2,10 +2,8 @@
 // and the victory screen of a Calamity cleared whole (the finishing reward: crowns, summoning stones, a Legendary piece of gear, a title).
 // Both fill a card the tower view has made. They only read the run and the summary; nothing here changes the game.
 
-import { itemIcon } from './equipView';
 import { chestPicture } from './chestStash';
 import { CAL_MAPS } from './sim/calamity';
-import { EQUIP_BASES, RARITY_NAMES, type Equipment } from './sim/equipment';
 import { RELICS } from './sim/relics';
 import type { MapRecap, TowerSummary } from './sim/tower';
 import { ICONS, icon } from './menuArt';
@@ -122,15 +120,7 @@ export function victoryCard(card: HTMLElement, s: TowerSummary, onDone: () => vo
   const rewards: (HTMLElement | null)[] = [];
   // the rift ores the run's bosses and mini-bosses dropped, and the clear's Rift Cache (`awakenMats.ts`)
   rewards.push(group('Rift ores', [...(s.ores ?? []).map((d) => oreChip(d)), ...(c.cache ? [cacheChip(c.cache)] : [])]));
-  // the gear (an old clear's), or KEPT-RELICS 4's Legendary relic shards in its place
-  if (c.gear) {
-    const gearItem: Equipment = { id: 0, base: c.gear.base, rarity: c.gear.rarity as Equipment['rarity'], level: c.gear.level };
-    const gear = el('div', `ccGear r${c.gear.rarity}`);
-    const gw = el('span');
-    gw.append(el('b', '', c.gear.name), el('small', '', `${RARITY_NAMES[c.gear.rarity]} · Lv ${c.gear.level}`));
-    gear.append(itemIcon(gearItem, EQUIP_BASES[c.gear.base]?.slot ?? 'weapon'), gw);
-    rewards.push(group('A piece of gear', [gear]));
-  }
+  // KEPT-RELICS 4's Legendary relic shards, in the place of the piece of gear
   if (c.relic) {
     const relic = el('div', 'ccGear r4');
     const rw = el('span');

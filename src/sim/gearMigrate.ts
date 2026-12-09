@@ -9,14 +9,13 @@
 //    (now its four-piece tier).
 // 4. Hester's welcome: every owned piece is mended, once.
 //
-// A run saved before finishes as it is: what its heroes wear of its finds moves to the new slots the same way (`migrateRunWorn`).
+// (KEPT-RELICS 5: the gear is gone, but an old save is still moved over as it loads, before its gear is paid back once, `gearGone.ts`.)
 // Pure rules: no Pixi, no DOM, no randomness.
 
 import { EQUIP_BASES, OLD_BASES } from './equipBases';
 import { EQUIP_SLOTS, grantEquipment, type EquipSlot, type Equipment } from './equipment';
 import { setCounts } from './gearSets';
 import type { Meta } from './meta';
-import type { Run } from './run';
 
 /** The gear version a save is on once moved over. */
 export const GEAR_V = 2;
@@ -91,35 +90,4 @@ export function migrateGear(m: Meta): boolean {
   m.gearV = GEAR_V;
   if (note.moved || note.gifted || note.mended) m.gearNote = note;
   return true;
-}
-
-/** A run saved before seven slots: what its heroes wear of its finds (`run.worn`) moves to the new slots (where two land in one, the
- *  weapon goes back to the pack). A run already in the new shape is left as it is. */
-export function migrateRunWorn(run: Run): void {
-  if (!run.worn) return;
-  const byId = new Map((run.pack ?? []).map((x) => [x.id, x]));
-  for (const [kind, raw] of Object.entries(run.worn)) {
-    const { slots } = moveSlots(raw, (id) => byId.get(id));
-    if (Object.keys(slots).length) run.worn[kind] = slots;
-    else delete run.worn[kind];
-  }
-}
-
-/** The hero sheet's lines for a kind from the move (and clears them, so each shows once): "Moved to your stash: Grimoire". */
-export function takeGearNote(m: Meta, kind: string, nameOf: (id: number) => string): string[] {
-  const n = m.gearNote;
-  if (!n) return [];
-  const out: string[] = [];
-  const moved = n.moved?.[kind];
-  if (moved?.length) out.push(`Moved to your stash: ${moved.map(nameOf).join(', ')}`);
-  const gifted = n.gifted?.[kind];
-  if (gifted?.length) out.push(`A gift to keep your set whole: ${gifted.map(nameOf).join(', ')}`);
-  if (n.mended) out.push('Hester’s welcome: everything mended');
-  delete n.moved?.[kind];
-  delete n.gifted?.[kind];
-  delete n.mended;
-  if (n.moved && !Object.keys(n.moved).length) delete n.moved;
-  if (n.gifted && !Object.keys(n.gifted).length) delete n.gifted;
-  if (!n.moved && !n.gifted && !n.mended) delete m.gearNote;
-  return out;
 }

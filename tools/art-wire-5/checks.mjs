@@ -53,8 +53,6 @@ try {
     await run('taunt', 3);
     assert.equal(await page.locator('.tcFoe .tcScars').count(), 1);
     await shot(`taunt-${width}`);
-    await run('gear');
-    await shot(`gear-${width}`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     console.log('shots', tag, width);
   }

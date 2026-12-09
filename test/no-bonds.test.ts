@@ -73,7 +73,7 @@ test('the Barracks\' Sparring Yard is gone: not among its rooms, never open, no 
   assert.deepEqual(roomsOpenedAt('barracks', 3), []);
   c.chapel = 3;
   assert.equal(roomOpen(c, 'lastRites'), true);
-  assert.ok(roomsOf('smithy').length >= 3);
+  assert.ok(roomsOf('library').length >= 3);
   // (the card asks the same question)
   assert.match(readFileSync('src/home.ts', 'utf8'), /if \(id === 'barracks' && roomOpen\(m\.castle, 'sparringYard'\)\)/);
 });

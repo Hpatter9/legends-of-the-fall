@@ -25,7 +25,7 @@ import { isTank, KING_DEF, leashOf } from './standAi';
 import { newHelpBook, planHelp, type HelpBook } from './standHelp';
 import { CLASS_OF } from './starter';
 import { BOSS_BANDS, FIELD_BANDS, FOE_BANDS, isBoss } from './foes';
-import { armyById, ARMIES, armyIndex, armyUnlocked } from './armies';
+import { armyById, ARMIES, armyUnlocked } from './armies';
 import { mixSeed, Rng } from './rng';
 import { RELIC_IDS, convertRelics, fightRelics, mergeEffects, pickRelic, pricedFor, RELIC_BOOK, RELIC_NOTE, relicEffects, relicPriceOf, RELICS, type RelicMarks } from './relics';
 import { relicFoe, relicStart } from './relicFight';
@@ -41,7 +41,6 @@ import { heroStats } from './talents';
 import { awakenedOf } from './awaken';
 import { chestsFor, gearChance, settleTower } from './tower';
 import type { Run } from './run';
-import { GEAR, grantEquipment, rollEquipment, itemName } from './equipment';
 import { addShards, chestRelics } from './keptCollection';
 import { KEPT } from './keptRelics';
 import { UNITS } from './units';
@@ -192,7 +191,8 @@ export interface StandSummary {
   bronze: number;
   silver: number;
   gold: number;
-  gear: string[];
+  /** KEPT-RELICS 4: the relic shards the run's end paid, a line a bundle ("3 Scout's Ledger shards"), where a piece of equipment was. */
+  shards: string[];
   kills: number;
   heroes: number;
   relics: number;
@@ -1163,7 +1163,7 @@ export function settleStand(m: Meta, run: StandRun, armies: readonly string[] = 
   const open = armies.filter((id) => armyById(id) && armyUnlocked(m, id));
   const army = armyById(open[Math.min(open.length - 1, Math.floor(cleared / 13))] ?? ARMIES[0].id)!;
   let n = 0;
-  // (QUESTS-3: stones only in the chests of a new best; a climb that does not pass the record pays crowns and gear)
+  // (QUESTS-3: stones only in the chests of a new best; a climb that does not pass the record pays crowns and relic shards)
   const dry = !(run.best > (m.stand ?? 0));
   const give = (at: number, count: number) => {
     for (let i = 0; i < count; i++) m.stash.push({ army: army.id, at, tier: 0, seed: mixSeed(run.seed, 0x70e7, ++n), tower: true, ...(dry ? { dry: true } : {}) } satisfies StashChest);
@@ -1171,18 +1171,14 @@ export function settleStand(m: Meta, run: StandRun, armies: readonly string[] = 
   give(3, c.bronze);
   give(5, c.silver);
   give(10, c.gold);
-  const gear: string[] = [];
+  const shards: string[] = [];
   const rng = new Rng(mixSeed(run.seed, 0xe9a1));
   const quality = cleared >= 39 ? 'gold' : cleared >= 13 ? 'silver' : 'bronze';
   for (let i = 0; i < 1 + Math.floor(bosses / 2); i++) {
     if (!rng.chance(gearChance(cleared))) continue;
-    // (KEPT-RELICS 4: with the gear off, the piece's chance is relic shards: a bundle as a chest of its quality holds)
-    if (!GEAR.on) {
-      const b = chestRelics(rng.int(0, 2 ** 30), quality === 'gold' ? 'gold' : quality === 'silver' ? 'silver' : 'bronze');
-      if (b) gear.push(`${b.n} ${KEPT[b.id].name} shards${addShards(m, b.id, b.n).to > (m.reliquary?.seen?.[b.id] ?? 0) ? ' (new rank)' : ''}`);
-      continue;
-    }
-    gear.push(itemName(grantEquipment(m, rollEquipment(rng, { quality, armyIndex: armyIndex(army.id), milestone: cleared >= 39 }))));
+    // (KEPT-RELICS 4: what was a piece's chance is relic shards: a bundle as a chest of its quality holds)
+    const b = chestRelics(rng.int(0, 2 ** 30), quality);
+    if (b) shards.push(`${b.n} ${KEPT[b.id].name} shards${addShards(m, b.id, b.n).to > (m.reliquary?.seen?.[b.id] ?? 0) ? ' (new rank)' : ''}`);
   }
   const newBest = run.best > (m.stand ?? 0);
   // (a record past a tenth wave the save had not reached pays a couple of rift ores, from a side stream)
@@ -1192,7 +1188,7 @@ export function settleStand(m: Meta, run: StandRun, armies: readonly string[] = 
   // (the room the king fell in, and the furthest act of the retreat a run has reached: STAND-RETREAT)
   const room = hallNow(run);
   if (run.act !== undefined) m.standAct = Math.max(m.standAct ?? 0, run.act);
-  run.summary = { best: run.best, cleared, crowns, ...c, gear, kills: run.kills, heroes: run.heroes.length, relics: run.relics.length, ...(run.heldRelics?.length ? { heldRelics: run.heldRelics.length } : {}), ...(run.holds ? { holds: run.holds } : {}), newBest, ...(ores.length ? { ores } : {}), room, ...(run.act !== undefined ? { act: run.act } : {}), ...(run.retreat?.hold ? { held: true } : {}) };
+  run.summary = { best: run.best, cleared, crowns, ...c, shards, kills: run.kills, heroes: run.heroes.length, relics: run.relics.length, ...(run.heldRelics?.length ? { heldRelics: run.heldRelics.length } : {}), ...(run.holds ? { holds: run.holds } : {}), newBest, ...(ores.length ? { ores } : {}), room, ...(run.act !== undefined ? { act: run.act } : {}), ...(run.retreat?.hold ? { held: true } : {}) };
   return run.summary;
 }
 
@@ -1252,7 +1248,7 @@ export function migrateOldClimb(m: Meta, store: Pick<Storage, 'getItem' | 'remov
       run.over = true;
       if (run.tower) {
         const sum = settleTower(m, run);
-        note = `The old tower climb has been closed: its ${floors} floors paid ${sum ? `${sum.bronze + sum.silver + sum.gold} chests and ${sum.gear.length} pieces of equipment` : 'nothing more'}. The Tower is now the Last Stand.`;
+        note = `The old tower climb has been closed: its ${floors} floors paid ${sum ? `${sum.bronze + sum.silver + sum.gold} chests` : 'nothing more'}. The Tower is now the Last Stand.`;
       }
     } catch {
       /* (a record that cannot be settled pays nothing) */

@@ -20,7 +20,7 @@
 
 import type { Rng } from './rng';
 import { gearText, SLOTS, type Gear } from './gear';
-import { canTemper, findGear, findsAsGear, findSlotGear, isReal, loseFound, SMALL_UPGRADE, SOURCE, stow, tempered, upgradeFound, UPGRADE_LEVELS } from './runGear';
+import { canTemper, findGear, findsAsGear, findSlotGear, isReal, loseFound, SOURCE, stow, tempered } from './runGear';
 import { GREAT_RELIC_IDS, RELIC_IDS, relicText, theRelic, TheRelic } from './relics';
 import { hpShare, healParty, hurtParty } from './health';
 import { HEROES, UNITS } from './units';
@@ -150,7 +150,7 @@ export function drawMystery(run: Run, stage: number, kind: EventKind, rng: Rng):
       }
       const melt = 15 * g.tier + stage;
       const options: EventOption[] = [];
-      if (canTemper(g) || (g.piece && g.piece.rarity < 3)) {
+      if (canTemper(g)) {
         const up = forged(g);
         options.push(act(`Reforge the ${g.name}`, `it becomes a ${up.name} (${gearText(up)})`, 22 * (g.tier + 1) + 2 * stage, { k: 'forge', gear: g.id, melt: false, n: 0 }));
       }
@@ -340,8 +340,8 @@ export function drawMystery(run: Run, stage: number, kind: EventKind, rng: Rng):
   }
 }
 
-/** What the forge makes of a piece: a simple piece a tier up; a found piece a grade up while below Epic, else three item levels. */
-const forged = (g: Gear): Gear => (g.piece && g.piece.rarity < 3 ? { ...g, piece: { ...g.piece, rarity: (g.piece.rarity + 1) as 2 | 3 } } : tempered(g));
+/** What the forge makes of a piece: a simple piece a tier up, a rune a level up. */
+const forged = (g: Gear): Gear => tempered(g);
 
 /** Take a hero out of the run for good: its gear goes back to the pack, the squad is topped up from the bench if it would run empty. */
 function loseHero(run: Run, id: number): void {
@@ -429,9 +429,7 @@ export function applyMystery(run: Run, a: MysteryAct): string {
         return `The ${g.name} is melted down: +${a.n} gold.`;
       }
       const up = forged(g);
-      // (RUN-GEAR: the forge raises a found piece a grade, up to Epic, else three item levels)
-      if (g.piece) upgradeFound(run, g.id, UPGRADE_LEVELS, g.piece.rarity < 3);
-      else swapGear(run, a.gear, up);
+      swapGear(run, a.gear, up);
       return `The ${g.name} is reforged as a ${up.name} (${gearText(up)}).`;
     }
     case 'newGear':
@@ -502,15 +500,6 @@ export function applyMystery(run: Run, a: MysteryAct): string {
       }
       const g = allGear(run).find((x) => x.id === a.gearId);
       if (!g) return 'The forge coals die down. Nothing happens.';
-      // (RUN-GEAR: a found piece is honed by item levels, or lost to the spoon)
-      if (g.piece) {
-        if (a.buySafe || a.win) {
-          upgradeFound(run, g.id, a.buySafe ? SMALL_UPGRADE : UPGRADE_LEVELS);
-          return a.buySafe ? `The whetstone bites into the edge: the ${g.name} is safely sharpened (+${SMALL_UPGRADE} item levels).` : `CLANG! The goblin hits the anvil with a manic cackle! White sparks shower the room: the ${g.name} is upgraded (+${UPGRADE_LEVELS} item levels)!`;
-        }
-        loseFound(run, g.id);
-        return 'KAPOW! A cloud of greasy smoke billows up. Your weapon has turned into a bent, greasy "Rusted Spoon", and the goblin keeps it. "No refunds, chum!"';
-      }
       if (a.buySafe) {
         g.atk = Number(((g.atk || 0) + a.boost).toFixed(2));
         g.name = `${g.name} (Honed)`;
