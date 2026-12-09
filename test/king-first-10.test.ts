@@ -137,15 +137,18 @@ test('Static Charge: the hero\'s next three blows shock; Folly: every third blow
 
 test('Hidden Trap springs on the first foe to step in, holding every foe on it, and only once; Overdrive is twice as fast, then slowed', () => {
   const b = arena('snare', 2);
-  // (a foe already standing on it when it is laid does not spring it, but is held when another does)
+  // (a foe already standing on it when it is laid does not spring it, but is held when another does; OWNER-LIST C: it lies on the
+  // snare's lance, the tapped tile and the three up the column from it)
   const g = foeAt(b, 2, 6);
-  g.v = 2;
+  [g.u, g.v] = [3, 1];
   castSpell(b, 'snare', 3, 2);
   const f = foeAt(b, 3, 4);
+  // (both kept from walking off on their own, so only the step in counts: the lance is one column, and they would go round)
+  g.rootUntil = f.rootUntil = 1e9;
   assert.equal(f.stunUntil, undefined);
   stepBattle(b);
   assert.equal(g.stunUntil, undefined, 'not by standing');
-  f.v = 3;
+  [f.u, f.v] = [3, 2];
   stepBattle(b);
   assert.ok(f.stunUntil && f.stunUntil > b.t, 'held');
   assert.ok(g.stunUntil && g.stunUntil > b.t, 'every foe on it held');
@@ -235,7 +238,8 @@ test('the card\'s numbers are the fight\'s: each blow, heal, shield, time and co
   assert.equal(h.hasteUntil! - hb.t, lineOf('haste', 2, 'Lasts')!.value);
   for (const [id, label] of [['shieldBash', 'Stun'], ['snare', 'Hold'], ['absoluteZero', 'Freeze'], ['frost', 'Freeze'], ['deepfreeze', 'Freeze']] as [SpellId, string][]) {
     const { b, f } = quiet(id, 2);
-    castSpell(b, id, 3, 6);
+    // (OWNER-LIST C: Frost Nova's ring is round the tile it is cast on, not on it: cast beside the foe)
+    castSpell(b, id, 3, id === 'frost' ? 7 : 6);
     assert.equal(f.stunUntil! - b.t, lineOf(id, 2, label)!.value, `${SPELLS[id].name}: the ${label.toLowerCase()}`);
   }
 });

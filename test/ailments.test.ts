@@ -292,7 +292,8 @@ test('the king\'s spells: a meteor burns what it strikes, Chain Lightning shocks
   assert.ok(hasAil(f, 'burn'));
   b.spells.mana = MANA_MAX;
   b.spells.ready.frost = 0;
-  castSpell(b, 'frost', 3, 2);
+  // (OWNER-LIST C: Frost Nova's ring is round the tile it is cast on: cast beside the foe)
+  castSpell(b, 'frost', 3, 3);
   assert.ok(isFrozen(b, f));
   b.spells.mana = MANA_MAX;
   castSpell(b, 'hex', 3, 2);
