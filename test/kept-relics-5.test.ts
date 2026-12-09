@@ -6,6 +6,9 @@ import { readFileSync } from 'node:fs';
 import { ALL_RELIC_IDS, FOLDED_BOONS, GREAT_RELIC_IDS, RELIC_IDS, RELICS, relicEffects } from '../src/sim/relics';
 import { newMeta } from '../src/sim/meta';
 import { dueOnPage, settleTutorials, tutorialOf } from '../src/tutorialRules';
+import { SETS } from '../src/sim/relicSets';
+import { relicTaken } from '../src/sim/relicFight';
+import type { Battle, Unit } from '../src/sim/battle';
 
 test('the Phoenix Feather, the Ember of the Great Hall and the Crown of the First King leave every Boon pool, and still work where held', () => {
   assert.deepEqual([...FOLDED_BOONS].sort(), ['emberRuby', 'phoenix', 'sunCrown']);
@@ -38,4 +41,19 @@ test('the Relics tutorial: told on the War Council once the guided first run is 
   assert.ok(!old.tutorials?.includes('relics'));
   // (the War Council offers it as it opens)
   assert.match(readFileSync('src/party.ts', 'utf8'), /offerPageTutorials\('warCouncil'\)/);
+});
+
+test("the Burning's two new Boons: the Hall's Bellows (plain numbers) and the Fire Warden's Bucket (less taken above half health)", () => {
+  assert.deepEqual(SETS.fire.relics, ['bellows', 'warDrum', 'fireBucket', 'dragonScale']);
+  for (const id of SETS.fire.relics) assert.ok(RELIC_IDS.includes(id), `${id} drops`);
+  const fx = relicEffects(['bellows']);
+  assert.equal(fx.atk, 1.06);
+  assert.equal(fx.charge, 1.08);
+  assert.equal(RELICS.fireBucket.rarity, 'rare');
+  const b = { relics: { hooks: relicEffects(['fireBucket']).hooks } } as unknown as Battle;
+  const foe = { def: 'orc', side: 'foe' } as unknown as Unit;
+  const hero = (hp: number) => ({ side: 'hero', hp, maxHp: 100 }) as unknown as Unit;
+  assert.equal(relicTaken(b, hero(80), foe), 0.92);
+  assert.equal(relicTaken(b, hero(40), foe), 1, 'at half health or under, nothing');
+  assert.equal(relicTaken({ relics: { hooks: {} } } as unknown as Battle, hero(80), foe), 1, 'without the Bucket, nothing');
 });

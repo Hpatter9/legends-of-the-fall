@@ -96,7 +96,8 @@ export const SETS: Record<string, RelicSet> = {
   fire: {
     id: 'fire', name: 'The Burning', colour: 'var(--e6)', chapter: 3,
     story: 'The night the Infernal Host reached the inner hall, and the hall was the thing that burned.',
-    relics: ['phoenix', 'warDrum', 'emberRuby', 'dragonScale'],
+    // (KEPT-RELICS 5: the Bellows and the Bucket in place of the Phoenix Feather and the Ember, folded into the king's kept relics)
+    relics: ['bellows', 'warDrum', 'fireBucket', 'dragonScale'],
     two: { text: '+2% crit chance', fx: { crit: 0.02 } },
     three: { text: "heroes' blows set foes burning", hooks: { burn: 0.03 } },
   },

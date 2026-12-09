@@ -122,7 +122,9 @@ const GEAR_ICONS: Record<string, readonly string[]> = {
 
 // (INT-341: the painted relic icons, src/art/relics/<id>.webp cut by tools/relics/import-relic-icons.py, loaded by URL and kept for offline play by
 // build.mjs; a relic without a painting keeps its old tile above)
-const PAINTED_RELICS = new Set<string>(['ashTooth', 'banner', 'beastHarness', 'bookOfNames', 'cinderCollar', 'copperTorc', 'dawnChart', 'doomHelm', 'dragonHeart', 'dragonScale', 'dragonSigil', 'emberBrand', 'emberRuby', 'featherCharm', 'frostSapphire', 'gildedIngot', 'glacierStep', 'graniteHeart', 'hawkEye', 'holyChalice', 'hourglass', 'ironShield', 'jewelCrown', 'luckyCoin', 'maneThread', 'mossBell', 'oathRing', 'phoenix', 'quarryGauntlet', 'rimePearl', 'saintMedal', 'scholarScroll', 'shadowCloak', 'spyglass', 'stormRing', 'sunCrown', 'swiftBoots', 'tempestRing', 'thunderHorn', 'unfinishedChronicle', 'viperFang', 'voidLens', 'voidShard', 'warDrum', 'whetstone', 'winterCloak', 'wolfFang', 'wyrmVial']);
+// (KEPT-RELICS 5: the Bellows and the Bucket are stand-ins, recoloured from the Hourglass and the Cup, until their paintings come:
+// docs/notes/kept-relics-5-art-prompts.md)
+const PAINTED_RELICS = new Set<string>(['ashTooth', 'banner', 'beastHarness', 'bellows', 'fireBucket', 'bookOfNames', 'cinderCollar', 'copperTorc', 'dawnChart', 'doomHelm', 'dragonHeart', 'dragonScale', 'dragonSigil', 'emberBrand', 'emberRuby', 'featherCharm', 'frostSapphire', 'gildedIngot', 'glacierStep', 'graniteHeart', 'hawkEye', 'holyChalice', 'hourglass', 'ironShield', 'jewelCrown', 'luckyCoin', 'maneThread', 'mossBell', 'oathRing', 'phoenix', 'quarryGauntlet', 'rimePearl', 'saintMedal', 'scholarScroll', 'shadowCloak', 'spyglass', 'stormRing', 'sunCrown', 'swiftBoots', 'tempestRing', 'thunderHorn', 'unfinishedChronicle', 'viperFang', 'voidLens', 'voidShard', 'warDrum', 'whetstone', 'winterCloak', 'wolfFang', 'wyrmVial']);
 const PAINTED_PREFIX = 'relics/';
 
 export const relicIcon = (id: string): string => (PAINTED_RELICS.has(id) ? `${PAINTED_PREFIX}${id}.webp` : RELIC_ICONS[id] ?? '');
