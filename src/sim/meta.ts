@@ -35,7 +35,7 @@ import { readCaches, readOres } from './awakenMats';
 import { readCodex, readCodexClaimed, type CodexRecord } from './codex';
 import { readWeak, type WeakRecord } from './weakness';
 import { readBonds } from './bonds';
-import { openWar, readGrudges, readWar, type Grudges, type War } from './nemesis';
+import { NEMESIS, openWar, readGrudges, readWar, type Grudges, type War } from './nemesis';
 import { readMentors } from './legacy';
 import type { Calling } from './weakness';
 import { readCombosSeen } from './combos';
@@ -666,7 +666,8 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       // (the Nemesis War: read as saved; a save already past the Undead Legion's first Normal clear opens it now, its Council empty)
       m.war = readWar(m.war);
       if (!m.war) delete m.war;
-      openWar(m);
+      // (OWNER-LIST B: the War off, `NEMESIS`: it does not open, and a save's War is kept as it is)
+      if (NEMESIS.on) openWar(m);
       m.grudges = readGrudges(m.grudges);
       if (!m.grudges) delete m.grudges;
       // (REMOVE-DYNASTY: the Dynasties are gone, the seasons, bearers, heirs, the Oath and its fallen with them; a save's record of them

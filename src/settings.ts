@@ -21,6 +21,7 @@ import { closePicker, openPicker } from './settingsPicker';
 import { appUpdate, STORE } from './appUpdate';
 import { openCredits } from './credits';
 import { EARLIER, UPDATES, releaseOf, updatesUnseen } from './updates';
+import { NEMESIS } from './sim/nemesis';
 import { CUT_MODES, type CutMode } from './tauntCutRules';
 import { SLIDER_STEP, curvedVolume } from './render/audioRules';
 import { iconText } from './sweepIcons';
@@ -292,7 +293,8 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
         toggleRow('Cinematics', 'Short scenes at big moments. Off, none play by themselves; the Scenes list in the codex still plays them', 'cinematics', s.cinematics),
         toggleRow('Full ultimate scenes', 'On, the fight pauses as an ultimate fires: the hero slashes across the screen, its name shows and the board dims round the caster. Off, a quick banner while the fight runs on. With Auto on, always the quick banner', 'ultFull', s.ultFull),
         toggleRow('Shorter ultimates', 'On, a hero\'s ultimate never plays its long showcase (the hero seen doing what the ultimate says, about six seconds at x1). Off, every ultimate fired by hand plays its showcase', 'ultShort', s.ultShort),
-        cutRow(s.nemesisCut),
+        // (OWNER-LIST B: the Nemesis War's cut-ins, not while the War is off)
+        ...(NEMESIS.on ? [cutRow(s.nemesisCut)] : []),
         entranceRow(s.bossEntrance),
         toggleRow('Pause while aiming', 'On, the fight stops while you aim a spell. Off, it runs at a quarter of its pace until the spell lands or is put back', 'aimPause', s.aimPause === true),
         toggleRow('King on the field', 'On, your king stands on a dais behind your heroes and casts as each spell goes off. Off, the field is the heroes\' alone', 'kingField', s.kingField !== false),

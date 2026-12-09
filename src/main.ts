@@ -160,6 +160,7 @@ import { roomOpen } from './sim/rooms';
 import { readyQuests, ultsIn } from './sim/quests';
 import { castOf, castWords, mayFight, notReady, notReadyWords, questBattleById, questBossOf } from './sim/questBattles';
 import { battleOfQuest, canFightBattle, noteBattleHow, markTold as markStoryTold, questBattleOfRun, startQuestBattle, storyDue } from './sim/questRun';
+import { NEMESIS } from './sim/nemesis';
 import { startMuster } from './sim/muster';
 import { questById } from './sim/questData';
 import { grantContent } from './sim/contentHeroes';
@@ -790,8 +791,9 @@ class Game {
         const id = bondScenesDue(this.meta, (x) => seenScene(this.meta, x))[0];
         const sc = id ? SCENES[id] : undefined;
         if (sc) void this.queueScene(sc.moment);
-        // (the Nemesis War, phase 3: an Avenger's Vengeance plays its scene, once a pair)
-        const pair = this.meta.war?.vengeance?.[0];
+        // (the Nemesis War, phase 3: an Avenger's Vengeance plays its scene, once a pair. OWNER-LIST B: neither it nor the War's end while
+        // the War is off, `NEMESIS`: they wait in the save for its return)
+        const pair = NEMESIS.on ? this.meta.war?.vengeance?.[0] : undefined;
         if (pair) {
           this.meta.war!.vengeance = this.meta.war!.vengeance!.slice(1);
           if (!this.meta.war!.vengeance.length) delete this.meta.war!.vengeance;
@@ -799,7 +801,7 @@ class Game {
           void this.queueScene({ kind: 'vengeance', pair });
         }
         // (the Assault, phase 5: the War is over, and its end plays once, the next time the camp opens)
-        if (this.meta.war?.end) void this.queueScene({ kind: 'warEnd' });
+        if (NEMESIS.on && this.meta.war?.end) void this.queueScene({ kind: 'warEnd' });
       },
       onBuilt: (site) => {
         // (a Mage Tower level teaches its spells the moment it stands)
@@ -1253,7 +1255,8 @@ class Game {
   /** The Nemesis War, phase 3: the cut-ins of the nemeses this wave brings that the run has not met yet (none under auto-replay). */
   private queueTaunts(): void {
     this.taunts.clear();
-    const rn = this.run.nemesis;
+    // (OWNER-LIST B: no nemesis stands in a wave while the War is off, `NEMESIS`)
+    const rn = NEMESIS.on ? this.run.nemesis : undefined;
     if (rn?.members.some((x) => x.trophies?.length)) warmGearTextures();
     if (!rn || this.auto || this.b.phase !== 'deploy') return;
     const shown = this.taunted.get(this.run.seed) ?? new Set<number>();
@@ -5931,7 +5934,7 @@ class Game {
       const settled: Parameters<typeof settleRun>[2] = { won, stage, stars: rating.stars, battle: b, stats: this.stats, ults: this.ultsFired, nemesis: this.nemTally, day: todayKey() };
       const earned = settleRun(this.meta, run, settled);
       // (NEMESIS-DEPTH, idea 6: an auto-replay never spares: one kneeling is slain at once)
-      if (this.auto && this.meta.war?.kneel) slayKneeler(this.meta);
+      if (NEMESIS.on && this.auto && this.meta.war?.kneel) slayKneeler(this.meta);
       // (DEPTH-BUILD: a clue found or a Hunter's mark won, as toasts)
       toastLines([...weakLines(settled.weak), ...bondLines(settled.bonds, (k) => UNITS[k]?.name ?? k), ...(settled.trialShards ? [trialShardsLine(heroName(settled.trialShards.kind), settled.trialShards.n)] : [])]);
       // (the Nemesis War's lines go on the wave card below)

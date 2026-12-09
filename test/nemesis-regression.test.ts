@@ -6,7 +6,7 @@
 // output: eleven more heroes in the roster move the pools and means the fights are sized against.) (HEROES-JOIN, docs/notes/heroes-join.md, re-pinned them from the test's
 // own output: nine more heroes in the roster move every hero's pools, which the fights are sized against.)
 
-import { test } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { fight, playOut } from '../src/sim/battle';
 import { armyRun, finish, noteFight, startStage } from '../src/sim/run';
@@ -16,6 +16,15 @@ import { FIELD_HAZARDS } from '../src/sim/fieldTraps';
 import { LAND_TERRAIN } from '../src/sim/landTerrain';
 import { TRAIT_PERKS } from '../src/sim/traits';
 import { ARMY_WEAKNESS } from '../src/sim/armyWeakness';
+import { NEMESIS } from '../src/sim/nemesis';
+import { RUN_EVENTS } from '../src/sim/events';
+
+// (the Nemesis War is off in the game (OWNER-LIST B, `NEMESIS`); this file keeps the War's own rules, run with it on, for its return)
+before(() => void (NEMESIS.on = true));
+after(() => void (NEMESIS.on = false));
+// (and its recorded runs were played with the events between waves, also off in the game now, `RUN_EVENTS`)
+before(() => void (RUN_EVENTS.on = true));
+after(() => void (RUN_EVENTS.on = false));
 
 // (LIVING-FIELDS: these fights were recorded before the land's traps and hazards, `fieldTraps.ts`; the set's one switch is off here, so every
 // fight is laid as it was and plays as recorded)

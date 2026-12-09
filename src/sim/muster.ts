@@ -10,7 +10,7 @@
 
 import { armyById, landOf, recordOf, type Army, type Wave } from './armies';
 import type { Meta } from './meta';
-import { snapOf, type Nemesis, type RunNemesis, type War } from './nemesis';
+import { NEMESIS, snapOf, type Nemesis, type RunNemesis, type War } from './nemesis';
 import { ARMY_START_GOLD, newRun, reward, type Run } from './run';
 import { TIERS } from './tiers';
 import { decorate } from './revenge';
@@ -27,7 +27,7 @@ export const MUSTER_CAPTAINS = 2;
 /** The warchief, if the seat is filled. */
 export const warchiefOf = (war: War | undefined): Nemesis | undefined => war?.members.find((n) => n.rank === 'warchief');
 /** Whether the Muster is open: a warchief sits, and two captains have fallen to the heroes since the last one. */
-export const musterOpen = (war: War | undefined): boolean => !!warchiefOf(war) && (war?.musterSince ?? 0) >= MUSTER_NEED && tenureLeft(war) <= 0;
+export const musterOpen = (war: War | undefined): boolean => NEMESIS.on && !!warchiefOf(war) && (war?.musterSince ?? 0) >= MUSTER_NEED && tenureLeft(war) <= 0;
 /** The war turns before a new warchief's Muster can open (none for one crowned before NEMESIS-DEPTH kept the turn). */
 export const tenureLeft = (war: War | undefined): number => (war?.crowned === undefined ? 0 : Math.max(0, war.crowned + CHIEF_TENURE - war.turn));
 /** How far the Muster is from opening, in words, for the board ("Slay 1 more captain to call the Warchief out"). */

@@ -4,7 +4,7 @@
 // trophies brought home, fleeing (decided by a hash of the moment, never `b.rng`; it walks off and is escaped, not slain), Craven and Vain,
 // every taunt template filled from a real memory, the cut-in's lengths and reduced motion, and the save.
 
-import { test } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DEPLOY_ROWS, standable, tileAt } from '../src/sim/board';
@@ -12,7 +12,7 @@ import { fight, hurt, place, startBattle, stepBattle, type Battle, type BattleEv
 import { BONDS, bondKey, levelOf } from '../src/sim/bonds';
 import { armyRun } from '../src/sim/run';
 import { loadMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
-import { newWar, readGrudges, readWar, SEATS, TROPHY_ATK, nemStats, nemesisBand, type NemSnap, type Nemesis, type War } from '../src/sim/nemesis';
+import { newWar, readGrudges, readWar, SEATS, TROPHY_ATK, nemStats, nemesisBand, type NemSnap, type Nemesis, type War, NEMESIS } from '../src/sim/nemesis';
 import { startNemesisTally, tallyNemesis, type NemesisTally } from '../src/sim/nemesisLog';
 import { CRAVEN_AT, FLEE, fleeOdds, nemFlees, nemHurt, secondWeakPool, weakWords, type UnitNem } from '../src/sim/nemesisTraits';
 import { CHEAT_DEATH, noteWar, swear } from '../src/sim/council';
@@ -24,6 +24,10 @@ import { ALL_HEROES, UNITS } from '../src/sim/units';
 import { SCENES } from '../src/sim/sceneScripts';
 import { dueScene } from '../src/sim/sceneRules';
 import { vengeanceSceneId } from '../src/sim/vengeanceScenes';
+
+// (the Nemesis War is off in the game (OWNER-LIST B, `NEMESIS`); this file keeps the War's own rules, run with it on, for its return)
+before(() => void (NEMESIS.on = true));
+after(() => void (NEMESIS.on = false));
 
 /** A started save with the War open and a party picked. */
 function warMeta(seed = 3): Meta {

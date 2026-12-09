@@ -11,6 +11,7 @@ import { FAMILY_NAMES } from './sceneFamilies';
 import { modeOpen } from './modeUnlock';
 import { UNITS } from './units';
 import { BONDS } from './bonds';
+import { NEMESIS } from './nemesis';
 
 /** The scenes seen, from what was saved: only known ids, each once. A save with no list that has picked its heroes has seen the opening. */
 export function readScenes(raw: unknown, picked: boolean): string[] {
@@ -184,6 +185,8 @@ export function sceneList(m: Meta): SceneRow[] {
     if (!seen && sceneOfHiddenMode(id)) continue;
     // (NO-BONDS: a bond's or a Vengeance's scene not yet seen is not listed while the bonds are off, as none can come; one seen stays)
     if (!seen && s.family === 'bond' && !BONDS.on) continue;
+    // (OWNER-LIST B: nor the War's end while the Nemesis War is off, `NEMESIS`)
+    if (!seen && s.moment.kind === 'warEnd' && !NEMESIS.on) continue;
     if (seen) rows.push({ id, title: s.title, text: s.blurb, seen });
     else if (!s.family) rows.push({ id, title: '???', text: momentText(s.moment), seen });
     else {
