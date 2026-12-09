@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { ARMIES, armyCleared, settleWave } from '../src/sim/armies';
 import { AUTO_COUNTS, AUTO_TICKETS, afterFight, canAutoReplay, maxSpeed, readTickets, spendTicket, startAuto, stopAuto, ticketsLeft, tierCleared } from '../src/sim/autoReplay';
@@ -11,6 +11,11 @@ import type { EventCard } from '../src/sim/events';
 import { armyRun, finish, newRun, isBossRun, noteFight, startStage, SQUAD } from '../src/sim/run';
 import { ratingOf } from '../src/sim/stars';
 import { HEROES } from '../src/sim/units';
+import { RUN_EVENTS } from '../src/sim/events';
+
+// (the events between a run's waves are off in the game (OWNER-LIST B, `RUN_EVENTS`); this file keeps their rules (and the fights recorded with them), run with them on, for their return)
+before(() => void (RUN_EVENTS.on = true));
+after(() => void (RUN_EVENTS.on = false));
 
 const FRONT = D - DEPLOY_ROWS;
 const heroes = (...kinds: string[]) => kinds.map((kind, i) => ({ id: i + 1, kind }));

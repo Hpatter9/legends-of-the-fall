@@ -152,7 +152,8 @@ describe('the stun record the effects read', () => {
       const f = b.units.find((u) => u.side === 'foe')!;
       if (cast) {
         b.spells.mana = 10;
-        assert.ok(castSpell(b, 'frost', f.u, f.v));
+        // (OWNER-LIST C: Frost Nova's ring is round the tile it is cast on: cast beside the foe)
+        assert.ok(castSpell(b, 'frost', f.u, f.v > 0 ? f.v - 1 : f.v + 1));
         assert.equal(f.stunUntil, b.t + FREEZE_MS);
       }
       for (let i = 0; i < 100; i++) stepBattle(b);

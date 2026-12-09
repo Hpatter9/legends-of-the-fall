@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { EPIC_MANIFEST } from '../src/render/epicManifest';
 import { MUSIC_LEVEL, MUSIC_TARGET, playbackLufs, trackGain, type MusicFile } from '../src/render/audioMix';
 import { FIGHT_LEVEL, VICTORY_BED } from '../src/render/battleMusic';
+import { redoOf } from '../src/render/musicRedo';
 
 // The music's loudness (the owner: "level their volumes"; docs/notes/battle-music-2.md). Every file is mastered to one target by
 // `tools/epic-music/level.mjs` (`npm run music` levels each render too), metered to EBU R128 with ffmpeg, and the measures kept in
@@ -41,7 +42,8 @@ test('at the speakers every loop plays at -25 LUFS, a battle\'s about as loud (1
   const FIGHT = -23.5;
   const gain = (id: string) => db(MUSIC_LEVEL * trackGain(id));
   const playback = (id: string) => playbackLufs(id as MusicFile) + gain(id);
-  const plain = (id: string) => table.files[id].lufs + gain(id);
+  // (MUSIC-REDO: a landed track's own measures, as the page's trims use them; else the old file's)
+  const plain = (id: string) => (redoOf(id)?.lufs ?? table.files[id].lufs) + gain(id);
   for (const [id, e] of Object.entries(EPIC_MANIFEST)) {
     if (!e.loop) continue;
     assert.ok(Math.abs(playback(id) - MUSIC_TARGET) < 1e-6, `${id}: ${playback(id).toFixed(1)} at the speakers`);

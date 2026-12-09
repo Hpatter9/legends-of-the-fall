@@ -9,8 +9,7 @@
 import type { Meta } from './sim/meta';
 import { ARMIES, armyCleared, armyStars, armyUnlocked } from './sim/armies';
 import { ARMY_STARS } from './sim/tiers';
-import { BUILDING_IDS, ROOM_BUILDING_IDS, chapelLevel, maxLevel, siteLevel } from './sim/castle';
-import { keepLookOf } from './sim/keepMap';
+import { castleRank, castleTopRank, keepLookOf } from './sim/keepMap';
 import { FrameGate } from './coolRules';
 import { saverOn } from './settings';
 import { loadImage } from './render/loadImage';
@@ -1148,11 +1147,8 @@ export class WarTableView {
 
   /** The keep's stage, as the Castle's map shows it (KEEP-MAP 3). */
   private keepStage(m: Meta): number {
-    const sites = [...BUILDING_IDS, ...ROOM_BUILDING_IDS] as const;
-    const rank = sites.reduce((n, id) => n + siteLevel(m.castle, id), 0) + chapelLevel(m);
-    const most = [...sites, 'chapel' as const].reduce((n, id) => n + maxLevel(id), 0);
     // (a keep the map has no render for falls back to the first)
-    const s = keepLookOf(rank, most);
+    const s = keepLookOf(castleRank(m), castleTopRank());
     return KEEP_ART[`keep-${s}`] ? s : 0;
   }
 }

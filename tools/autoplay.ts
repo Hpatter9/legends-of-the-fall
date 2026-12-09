@@ -45,6 +45,7 @@ import { armDecree } from '../src/sim/decrees';
 import { TOWER_SPELLS } from '../src/sim/spellSources';
 import { giveMastery, MASTERY_AUTO } from './skills/mastery';
 import { GOOD_CASTS, GOOD_REACT } from '../src/sim/autoCast';
+import type { KeptLoadout } from '../src/sim/keptRelics';
 
 export { strengthOf };
 
@@ -129,6 +130,9 @@ export function frontSpots(b: Battle): [number, number][] {
   return spots.sort((a, c) => a[1] - c[1] || Math.abs(a[0] - mid) - Math.abs(c[0] - mid) || a[0] - c[0]);
 }
 
+/** KEPT-RELICS 4: the relics the bot's army runs carry (`tools/balance.ts --kept` sets them); none by default, so every table is as it was. */
+export const BOT_KEPT: { load?: KeptLoadout } = {};
+
 /** The Nemesis War in the bot's runs: off, a save's War is met but never changed (the balance tool's frozen Council); on, each wave is
  *  settled for the War as the page settles it (`tools/nemesis/warBot.ts` grows a Council this way). */
 export const WAR_BOT = { settle: false, duels: false, spare: false };
@@ -144,6 +148,8 @@ export const duelLog: { army: string; kind: string; why: string; rank: string; o
 export function playArmy(meta: Meta, armyId: string, seed: number, party: readonly string[], castle: Castle = newCastle(), gear = false, tier = 0, boostFor?: (h: Owned) => Boost): { won: number; cleared: boolean; stars: number } {
   const army = armyById(armyId)!;
   const run: Run = armyRun(seed, armyId, party, castle, tier);
+  // (KEPT-RELICS 4: the king's relics the bot's runs carry, as the page's `startRun` snapshots them; none unless a tool sets them)
+  if (BOT_KEPT.load) run.keptRelics = BOT_KEPT.load;
   // (the Nemesis War: a save with a War meets its army's nemeses, frozen as the run starts; `WAR_BOT.settle` also names and promotes them)
   if (meta.war) run.nemesis = planRun(meta, run);
   const won = playWaves(meta, run, castle, gear, boostFor);

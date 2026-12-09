@@ -8,9 +8,8 @@ import { CAL_MAPS } from '../src/sim/calamity';
 import { buy, mapFor, calamityMap, choices, clearNode, enterNode, finishTower, hire, leaveOpen, moveTo, openTreasure, settleTower, sideChoices, spotFloor } from '../src/sim/tower';
 import { SIDE_BASE, sideSpots, START_ID } from '../src/sim/calLand';
 import { startStage } from '../src/sim/run';
-import { clearCrowns, clearDraws, clearStones, payClear, titleOf, CLEAR_TITLES, bestTitle } from '../src/sim/calReward';
+import { clearCrowns, clearDraws, clearStones, payClear, titleOf, CLEAR_TITLES, CLEAR_RELIC_SHARDS, bestTitle } from '../src/sim/calReward';
 import { ASC_MAX } from '../src/sim/ascension';
-import { RARITY_NAMES } from '../src/sim/equipment';
 import { loadSlot, saveSlot, type Run } from '../src/sim/run';
 
 // Graph reward/backtracking compatibility for saves made before portal expeditions.
@@ -164,7 +163,7 @@ test('no floor in the calamity: the map is spots, and a spot in a later map is a
   assert.equal(START_ID, -1);
 });
 
-test('the finishing reward: crowns, stones, a Legendary or better piece of gear, a title; more at every ascension', () => {
+test('the finishing reward: crowns, stones, a title; more at every ascension', () => {
   const m = startedMeta(3);
   const before = m.crowns;
   const a = payClear(m, 99, 0);
@@ -172,7 +171,6 @@ test('the finishing reward: crowns, stones, a Legendary or better piece of gear,
   assert.equal(a.crowns, clearCrowns(0));
   assert.equal(a.stones, clearStones(0));
   assert.equal(m.stones, a.stones, 'the stones go into the meta');
-  assert.ok(a.gear.rarity >= 4, RARITY_NAMES[a.gear.rarity]);
   assert.equal(a.title, CLEAR_TITLES[0]);
   assert.equal(a.newTitle, true);
   assert.deepEqual(m.calTitles, [0]);
@@ -182,7 +180,6 @@ test('the finishing reward: crowns, stones, a Legendary or better piece of gear,
   // (more at higher ascensions)
   assert.ok(clearCrowns(5) > clearCrowns(0) && clearCrowns(10) > clearCrowns(5));
   assert.ok(clearDraws(10) > clearDraws(0));
-  assert.equal(payClear(startedMeta(3), 1, 6).gear.rarity, 5, 'Mythic from level 6');
   assert.equal(CLEAR_TITLES.length, ASC_MAX + 1);
   assert.notEqual(titleOf(3), titleOf(4));
   assert.equal(bestTitle({}), undefined);
@@ -217,4 +214,13 @@ test('a calamity cleared whole settles the reward into the summary, once; a loss
   lost.tower!.bosses = 2;
   assert.equal(settleTower(startedMeta(2), lost)!.clear, undefined);
   assert.equal(calamityMap(1, 1, 6).filter((n) => n.kind === 'campfire').length, 1);
+});
+
+test('KEPT-RELICS 4: with the gear gone, a clear pays a Legendary relic\'s shards in the piece\'s place (twice as many from level 6)', () => {
+  const m = startedMeta(3);
+  const a = payClear(m, 99, 0);
+  assert.equal(a.gear, undefined);
+  assert.ok(a.relic && a.relic.n === CLEAR_RELIC_SHARDS);
+  assert.equal((m.equipment ?? []).length, 0, 'no piece is made');
+  assert.equal(payClear(startedMeta(3), 1, 6).relic!.n, CLEAR_RELIC_SHARDS * 2);
 });

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { loadMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { levelOfKind, xpFor } from '../src/sim/levels';
-import { EQUIP_BASE_IDS, grantEquipment, equipItem, itemStats } from '../src/sim/equipment';
+import { EQUIP_BASES, EQUIP_BASE_IDS, grantEquipment } from '../src/sim/equipment';
 import { retired } from '../src/sim/legacy';
 import { readEidolons } from '../src/sim/warHorn';
 import { armyRun, canJoin, loadRun, recruit, saveRun, setSquad, startStage, type Run } from '../src/sim/run';
@@ -27,7 +27,7 @@ function oldSave(): { raw: Record<string, unknown>; m: Meta; sword: number } {
   m.xp.samurai = xpFor(65);
   m.shards = { ...(m.shards ?? {}), knight: 40 };
   const sword = grantEquipment(m, { base: EQUIP_BASE_IDS.find((id) => id.length > 0)!, rarity: 3, level: 10 });
-  equipItem(m, 'knight', sword.id);
+  m.equipped = { knight: { [EQUIP_BASES[sword.base].slot]: sword.id } };
   const raw = JSON.parse(JSON.stringify(m)) as Record<string, unknown>;
   // (the Dynasties' record, as phases 5 to 7 saved it)
   raw.dynasty = {
@@ -75,12 +75,12 @@ test('an old save with the Dynasties loads cleanly: the dynasty is dropped and e
   assert.equal(levelOfKind(back, 'samurai'), 65);
   assert.deepEqual(back.xp, m.xp);
   assert.equal(back.shards?.knight, 40);
-  // (its gear is still worn, an ordinary piece now: no heirloom's mark, so no +6%)
+  // (its gear is still worn, as the save keeps it (KEPT-RELICS: to be paid back once), an ordinary piece now: no heirloom's mark)
   assert.equal(back.equipped?.knight?.[Object.keys(back.equipped!.knight!)[0] as never], sword);
   const it = back.equipment!.find((x) => x.id === sword);
   assert.ok(it, 'the sword is kept');
   assert.equal('heirloom' in it!, false);
-  assert.deepEqual(itemStats(it!, 'knight'), itemStats(m.equipment!.find((x) => x.id === sword)!, 'knight'));
+  assert.deepEqual(it, m.equipment!.find((x) => x.id === sword));
   // (the mentor seated as an elder is let go from the Hall, with no wait on its seat: the samurai fights in the party)
   assert.equal(back.mentors?.martial, undefined);
   assert.equal(retired(back, 'samurai'), false);

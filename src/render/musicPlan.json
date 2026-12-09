@@ -1,0 +1,231 @@
+{
+  "about": "MUSIC-REDO (docs/notes/music-redo.md): the score's new track list, the one source for docs/music-needed.md (tools/music-redo/doc.mjs), the ingest (tools/music-redo/ingest.mjs) and the game (src/render/musicRedo.ts). Each track replaces the old ids in `replaces` once its file lands. `brief` is the mood each candidate is judged against; `seconds` its length (a loop is cut to a seamless loop from whatever length the source is).",
+  "tracks": [
+    {
+      "id": "camp",
+      "title": "The Last Keep (Home)",
+      "priority": 1,
+      "loop": true,
+      "seconds": 150,
+      "replaces": [
+        "camp",
+        "tavern"
+      ],
+      "where": "The home screen and every tab of it: the camp, the Castle map, Heroes, the War Room, the summoning, the hall, the shop. The music a player hears most.",
+      "mood": "Warm but wary: a fire in the hall while the siege waits outside. Hopeful, a little melancholy, never sleepy.",
+      "brief": "Warm, wistful home theme for a besieged castle at dusk: solo cello or strings over harp, horns and soft choir answering, gentle drum. Around 80 to 90 BPM, minor with a lift to major, medium-low energy, steady pulse."
+    },
+    {
+      "id": "battle",
+      "title": "Hold the Line (Battle)",
+      "priority": 1,
+      "loop": true,
+      "seconds": 150,
+      "replaces": [
+        "battle"
+      ],
+      "where": "Every fight: every wave of an army run, the Daily, the Weekly Trial, a quest, the Last Stand, a Calamity spot. It plays on unbroken from wave to wave and through the breaks between them.",
+      "mood": "Driving, heroic, under pressure: the party holding the line. Exciting but never shrill: it sits under the fight's own sounds for minutes at a time.",
+      "brief": "Heroic, relentless battle music under pressure: unison horns and trombones over a galloping low-string ostinato, taiko and timpani, choir stabs. Around 120 to 140 BPM, minor, high and even energy with no quiet middle (it plays for minutes under the fight)."
+    },
+    {
+      "id": "boss",
+      "title": "The Warlord Comes (Boss)",
+      "priority": 1,
+      "loop": true,
+      "seconds": 120,
+      "replaces": [
+        "boss"
+      ],
+      "where": "A boss's wave in any battle (it takes over from the battle track for that wave, then gives way back to it); a boss's entrance lands on it.",
+      "mood": "The same fight, heavier and darker: dread, weight and fury.",
+      "brief": "The battle music heavier and darker: huge low brass, full choir, pounding war drums, hammering strings, perhaps organ and anvils. Around 130 to 150 BPM, minor, very high and relentless energy, menacing."
+    },
+    {
+      "id": "deploy",
+      "title": "War Council (Deploy)",
+      "priority": 1,
+      "loop": true,
+      "seconds": 120,
+      "replaces": [
+        "deploy"
+      ],
+      "where": "The board before a battle: placing heroes, merging, choosing spells, before the first wave. The War Council's moments before marching.",
+      "mood": "Tense planning: maps on the table, the enemy near. Focused and quietly building, not yet fighting.",
+      "brief": "Tense war-council underscore: muted horns, low winds, pizzicato strings, a ticking snare and a low drone, a distant war drum. Around 90 to 110 BPM, minor or Dorian, medium-low energy that never climaxes."
+    },
+    {
+      "id": "victory",
+      "title": "The Field Is Ours (Victory)",
+      "priority": 1,
+      "loop": false,
+      "seconds": 12,
+      "replaces": [
+        "victory"
+      ],
+      "where": "Once, the moment a battle is won (it leads into the Triumph loop under the results).",
+      "mood": "A short burst of glory.",
+      "brief": "A short burst of glory as a battle is won: brass and choir, cymbal swell, timpani roll, ending on a bright held major chord that rings out. 8 to 15 seconds."
+    },
+    {
+      "id": "defeat",
+      "title": "The Keep Falls (Defeat)",
+      "priority": 1,
+      "loop": false,
+      "seconds": 12,
+      "replaces": [
+        "defeat"
+      ],
+      "where": "Once, when a battle is lost for good.",
+      "mood": "Loss, but not despair: a sombre bow, a promise to return.",
+      "brief": "A sombre bow as a battle is lost: a sorrowful horn and low strings, a choir sigh, a last tolling bell, ending on a dark held minor chord. 8 to 15 seconds."
+    },
+    {
+      "id": "triumph",
+      "title": "Banners Raised (Triumph)",
+      "priority": 1,
+      "loop": true,
+      "seconds": 90,
+      "replaces": [
+        "triumph"
+      ],
+      "where": "Under the results after a won battle; the victory and clear story scenes, an oath, a hero earned.",
+      "mood": "Pride and relief: banners up, the keep stands. Celebratory but calm enough to sit under a results screen.",
+      "brief": "Proud, warm hall theme under the results of a win: broad strings and horns, warm choir, bells, a steady processional drum. Around 90 to 100 BPM, major, medium energy, calm enough to sit under a screen of words."
+    },
+    {
+      "id": "calmap",
+      "title": "The Calamity's Shadow (Dark Map)",
+      "priority": 2,
+      "loop": true,
+      "seconds": 120,
+      "replaces": [
+        "calmap",
+        "tower"
+      ],
+      "where": "The Calamity's map between its fights, the Last Hold's table, and the old tower map.",
+      "mood": "Ominous and vast: a cursed land with something watching. Slow dread, exploration.",
+      "brief": "Ominous exploration over a cursed map: distant low brass, whispering choir, a deep drone, slow strings, eerie bowed metal, a heartbeat drum. Around 60 to 80 BPM, minor, low-medium energy, no climax."
+    },
+    {
+      "id": "opening",
+      "title": "Prologue of the Last Keep (Opening)",
+      "priority": 2,
+      "loop": true,
+      "seconds": 90,
+      "replaces": [
+        "opening"
+      ],
+      "where": "The opening story film (the start of a new save).",
+      "mood": "Legend and scale: the story begins. Mysterious, then heroic.",
+      "brief": "The legend begins: a mysterious opening (solo voice or harp) growing with strings, horns and choir to a noble, heroic swell. Around 70 to 90 BPM, minor to major, rising energy."
+    },
+    {
+      "id": "solemn",
+      "title": "Embers of the Fallen (Solemn)",
+      "priority": 2,
+      "loop": true,
+      "seconds": 90,
+      "replaces": [
+        "solemn"
+      ],
+      "where": "The quiet story scenes: a hero's awakening, the act scenes between chapters, losses and remembrance.",
+      "mood": "Reverent and sad, with a glow of hope.",
+      "brief": "Reverent elegy for awakenings and remembrance: solo cello, soft choir, string pads, low organ, a distant bell. Around 60 to 70 BPM, minor, low and intimate energy."
+    },
+    {
+      "id": "comic",
+      "title": "Mischief in the Keep (Wry)",
+      "priority": 2,
+      "loop": true,
+      "seconds": 75,
+      "replaces": [
+        "comic"
+      ],
+      "where": "The lighter story scenes: the first loss's wry talk, the Duchess joining, the castle scenes.",
+      "mood": "Wry and playful, dark fantasy with a grin: a sneaking, tongue-in-cheek march.",
+      "brief": "Wry, playful dark-fantasy scherzo: staccato bassoon, pizzicato strings, harpsichord or lute, clarinet trills, light tambourine. Around 100 to 120 BPM, minor, bouncy medium energy."
+    },
+    {
+      "id": "spire",
+      "title": "Something Stirs (Suspense)",
+      "priority": 2,
+      "loop": true,
+      "seconds": 75,
+      "replaces": [
+        "spire"
+      ],
+      "where": "Suspense scenes: an elite's first meeting, the Daily's boss of the day, the spire scenes.",
+      "mood": "Suspense and mystery: a threat sensed before it is seen.",
+      "brief": "Suspense, a threat sensed before it is seen: tremolo strings, muted horn, a low pulsing drum, glassy harp, whispered choir swells. Around 80 to 100 BPM, Phrygian or minor, tense medium energy, no climax."
+    },
+    {
+      "id": "warend",
+      "title": "When the Last Banner Falls (War's End)",
+      "priority": 2,
+      "loop": true,
+      "seconds": 120,
+      "replaces": [
+        "warend"
+      ],
+      "where": "The Nemesis War's end: the scene after the Last Hold falls and the Council's end card.",
+      "mood": "The main theme told as an ending: bittersweet, earned, grand.",
+      "brief": "The war ends: bittersweet and grand, the full orchestra and choir, then tender on a solo horn, rising again. Around 70 to 80 BPM, major with minor shadows, medium-high energy."
+    },
+    {
+      "id": "gorvak",
+      "title": "Herald of Ash (First Herald)",
+      "priority": 3,
+      "loop": true,
+      "seconds": 75,
+      "replaces": [
+        "gorvak"
+      ],
+      "where": "The Calamity opening, its first herald Gorvak the Ashen, and the villains' arrival scenes.",
+      "mood": "A villain arrives: fire, threat, a swagger of menace.",
+      "brief": "A villain arrives in fire and ash: menacing low brass, roaring choir, pounding drums, low strings. Around 100 BPM, minor, high menacing energy."
+    },
+    {
+      "id": "herald2",
+      "title": "Thorns and Shadow (Heralds II and III)",
+      "priority": 3,
+      "loop": true,
+      "seconds": 75,
+      "replaces": [
+        "herald2",
+        "herald3"
+      ],
+      "where": "The Calamity's second and third heralds: the Thorn Warden and Malphas.",
+      "mood": "Uncanny, creeping, cruel: thorns and shadow magic.",
+      "brief": "Uncanny, creeping cruelty, thorns and shadow: bass clarinet, col legno strings, horns, dissonant choir, bowed cymbal, low taiko. Around 90 to 100 BPM, minor, medium-high sinister energy."
+    },
+    {
+      "id": "herald4",
+      "title": "Iron and Ruin (Heralds IV and V)",
+      "priority": 3,
+      "loop": true,
+      "seconds": 75,
+      "replaces": [
+        "herald4",
+        "herald5"
+      ],
+      "where": "The Calamity's fourth and fifth heralds: Hrungar and Vorgrath.",
+      "mood": "Brutal weight: iron, giants, ruin.",
+      "brief": "Brutal weight of iron and ruin: hammered low brass, male choir, anvils, huge war drums, driving low strings. Around 110 to 130 BPM, minor, heavy high energy."
+    },
+    {
+      "id": "herald6",
+      "title": "The Last Herald (Karnok)",
+      "priority": 3,
+      "loop": true,
+      "seconds": 90,
+      "replaces": [
+        "herald6"
+      ],
+      "where": "The Calamity's last herald, Karnok, before its final fight.",
+      "mood": "The final threat: apocalyptic, regal, time itself against the keep.",
+      "brief": "The last herald, apocalyptic and regal: pipe organ, full choir, low brass, ticking percussion, swirling strings. Around 80 to 90 BPM, minor, very high energy."
+    }
+  ],
+  "sound": "dark gothic fantasy, orchestral with choir: rich low strings, horns and brass, timpani and war drums, wordless choir, cathedral reverb; human-composed and instrumental"
+}

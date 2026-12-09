@@ -4,9 +4,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { lookOf, medalSpot, MEDAL_EDGE, MEDAL_PX, rankDiff, rankPips, rankWord, RARITY_GRADE, STAND_IN, whereFound } from '../src/relicLookRules';
+import { flourishSpot, FLOURISH_EDGE, FLOURISH_PX, FLOURISH_RISE, FLOURISH_STEP, lookOf, rankDiff, rankPips, rankWord, RARITY_GRADE, STAND_IN, whereFound } from '../src/relicLookRules';
 import { comboWith } from '../src/relicComboRules';
 import { KEPT, KEPT_IDS } from '../src/sim/keptRelics';
+import { relicLines } from '../src/unitInfoRules';
+import type { Battle } from '../src/sim/battle';
 
 test('every relic has a look: its rarity\'s grade frame, its painting or its letter, pips by rank, a silhouette while locked', () => {
   for (const id of KEPT_IDS) {
@@ -46,15 +48,28 @@ test('the gold combo mark: a relic that plays off the party, the army ahead or t
   assert.equal(comboWith('squireSignet', { kinds: ['knight', 'cleric'], set: [] }), false, 'a plain number combos with nothing');
 });
 
-test("the fight's medallions sit under the king's disc, kept wholly inside the screen", () => {
-  const mid = medalSpot({ x: 200, y: 400 }, 3, 393, 852);
-  assert.equal(mid.x, 200);
-  const left = medalSpot({ x: -60, y: 400 }, 3, 393, 852);
-  const half = (3 * MEDAL_PX + 2 * 3) / 2;
-  assert.equal(left.x, half + MEDAL_EDGE);
-  const right = medalSpot({ x: 999, y: 2000 }, 3, 393, 852);
-  assert.equal(right.x, 393 - half - MEDAL_EDGE);
-  assert.ok(right.y + MEDAL_PX <= 852);
+test("a relic acting pops up over the king's disc, a second beside the first, kept wholly inside the screen", () => {
+  const one = flourishSpot({ x: 200, y: 400 }, 0, 393, 852);
+  assert.deepEqual(one, { x: 200, y: 400 - FLOURISH_RISE });
+  assert.equal(flourishSpot({ x: 200, y: 400 }, 1, 393, 852).x, 200 + FLOURISH_STEP);
+  assert.equal(flourishSpot({ x: 200, y: 400 }, 2, 393, 852).x, 200 - FLOURISH_STEP);
+  const half = FLOURISH_PX / 2 + FLOURISH_EDGE;
+  assert.equal(flourishSpot({ x: -60, y: 400 }, 0, 393, 852).x, half);
+  const corner = flourishSpot({ x: 999, y: 10 }, 0, 393, 852);
+  assert.equal(corner.x, 393 - half);
+  assert.equal(corner.y, half);
+});
+
+test("the relics are not shown on the field; a hero's info card lists the three the fight carries", () => {
+  const b = { keptRelics: [{ id: 'scoutLedger', rank: 2 }, { id: 'firstCrown', rank: 1 }] } as unknown as Battle;
+  const lines = relicLines(b);
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /^King's relic: .+ \(Common, Rank II\)$/);
+  assert.match(lines[1], /^King's relic: .+ \(Unique\)$/);
+  assert.deepEqual(relicLines({} as Battle), []);
+  const css = readFileSync('src/keptRelics.css', 'utf8');
+  assert.doesNotMatch(css, /krMedal/, 'no medallions left on the fight screen');
+  assert.match(css, /@keyframes krFlourish/);
 });
 
 test('where the relics are wired in: the War Council, the fight, the Sanctum, the Reliquary building, the chests, the stylesheet', () => {
@@ -62,7 +77,7 @@ test('where the relics are wired in: the War Council, the fight, the Sanctum, th
   assert.match(party, /drawRelicRow\(this\.relicCtx\);/);
   const main = readFileSync('src/main.ts', 'utf8');
   assert.match(main, /if \(keptMode\(run\) && !run\.keptRelics\) \{\s*const load = loadoutOf\(this\.meta\);/);
-  assert.match(main, /if \(e\.kind === 'kept'\) this\.medals\.pulse\(e\.id\)/);
+  assert.match(main, /if \(e\.kind === 'kept'\) this\.flourish\.pulse\(e\.id\)/);
   assert.match(main, /settleKept\(this\.meta\);/);
   assert.match(readFileSync('src/gacha.ts', 'utf8'), /openAltar\(this\.meta, \(\) => this\.refresh\(\)\)/);
   assert.match(readFileSync('src/home.ts', 'utf8'), /if \(id === 'armoury' && KEPT_RELICS\.on\)/);

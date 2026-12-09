@@ -4,7 +4,6 @@ import { newMeta, pickStarter, pullOnce, type Meta } from '../src/sim/meta';
 import { drawPool, pityDue, toCollect } from '../src/sim/unlock';
 import { LUCKY_ODDS, PULL_HEROES, pityAt } from '../src/sim/unlockRules';
 import { SHOP } from '../src/sim/chestShop';
-import { QUALITY_WEIGHTS } from '../src/sim/equipment';
 import { chestOdds, heroRows, pct, stoneOdds } from '../src/summonOdds';
 
 const fresh = (seed: number): Meta => {
@@ -81,15 +80,12 @@ test('with every hero owned, the lucky summon is ten rank shards, spread as a sh
   near(sum(o.outcomes.map((x) => x.chance)), 1);
 });
 
-test('the chest shop odds are the shop and equipment tables, and each rarity table sums to 100%', () => {
+test('the chest shop odds are the shop\'s tables, with no piece of gear (KEPT-RELICS 5)', () => {
   const c = chestOdds();
   assert.equal(c.length, SHOP.length);
   c.forEach((x, i) => {
     assert.equal(x.kind, SHOP[i].kind);
-    near(sum(x.rarity.map((r) => r.chance)), 1);
-    const w = QUALITY_WEIGHTS[SHOP[i].quality] as Record<number, number>;
-    near(x.rarity[3].chance, w[4] / sum(Object.values(w)));
-    assert.equal(x.lines.find((l) => l.what === 'a piece of gear')!.chance, SHOP[i].gearChance);
+    assert.ok(!x.lines.some((l) => /gear/.test(l.what)), 'no piece of gear');
     assert.ok(x.lines[0].what.startsWith(`${SHOP[i].stones} summoning stone`));
   });
 });

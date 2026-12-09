@@ -39,7 +39,7 @@ export function elitePortrait(e: Elite, want = 48): HTMLCanvasElement {
 export function eliteInfo(e: Elite, place: string): HTMLElement {
   const box = el('span', 'elInfo');
   const words = el('span', 'elWords');
-  words.append(el('b', '', e.name), el('small', '', `${place} · Elite: ${e.trait}`), el('small', 'elPay', `Pays a choice of ${OFFER_SIZE} relics and double gold`));
+  words.append(el('b', '', e.name), el('small', '', `${place} · Elite: ${e.trait}`), el('small', 'elPay', `Pays a choice of ${OFFER_SIZE} Boons and double gold`));
   box.append(elitePortrait(e, 40), words);
   return box;
 }
@@ -51,7 +51,7 @@ export function eliteInfo(e: Elite, place: string): HTMLElement {
 export function detourInfo(e: Elite, place: string): HTMLElement {
   const box = el('span', 'elInfo detour');
   const words = el('span', 'elWords');
-  words.append(el('b', '', e.name), el('small', '', `${place} · Detour fight, optional`), el('small', 'elPay', 'Pays double gold and gear'), el('small', 'elCost', 'No relic, and no healing after'));
+  words.append(el('b', '', e.name), el('small', '', `${place} · Detour fight, optional`), el('small', 'elPay', 'Pays double gold and gear'), el('small', 'elCost', 'No Boon, and no healing after'));
   const face = elitePortrait(e, 40);
   // (the crop window is set by the stylesheet; the face keeps the inline size of its whole-number scale, which the window overrides)
   face.style.removeProperty('width');
@@ -110,7 +110,7 @@ export function relicPopup(run: Run, id: string, _root: HTMLElement): void {
  */
 export function relicChoice(run: Run, card: HTMLElement, elite: string | undefined, done: () => void): void {
   const offer = run.tower!.offer!;
-  card.append(el('p', 'rtLead', `${elite ?? 'The elite'} falls and leaves a hoard. Take one relic:`));
+  card.append(el('p', 'rtLead', `${elite ?? 'The elite'} falls and leaves a hoard. Take one Boon:`));
   const list = el('div', 'rtShop');
   const detail = el('div', 'elDetail');
   let picked = '';
@@ -137,7 +137,7 @@ export function relicChoice(run: Run, card: HTMLElement, elite: string | undefin
         const after = [...(run.relics ?? []), id];
         const held = { ...run, relics: after } as Run;
         detail.append(setLines(held, set));
-      } else detail.append(el('p', 'rtLead', 'No set: a relic that stands alone.'));
+      } else detail.append(el('p', 'rtLead', 'No set: a Boon that stands alone.'));
     });
     rows.set(id, row);
     list.append(row);

@@ -34,7 +34,7 @@ import { mapFor, newTower } from './tower';
 import { noteFoes } from './codex';
 import { noteWeakness, type WeakNote } from './weakness';
 import { noteBonds, type BondNote } from './bonds';
-import { openWar, type NemNote } from './nemesis';
+import { NEMESIS, openWar, type NemNote } from './nemesis';
 import { endOfRun, noteWar, turnLines } from './council';
 import type { NemesisTally } from './nemesisLog';
 import { noteCombos } from './combos';
@@ -43,7 +43,6 @@ import { noteQuests, offerAfterFight, questFightOf, type FightExtra } from './qu
 import { noteBattleWon } from './questRun';
 import { payTrialShards } from './mythicEcho';
 import { noteChains } from './eidolonChains';
-import { shopArmyIndex } from './chestShop';
 
 /** The stage the endless tower opens at (reached in any run), or once the first army has been beaten. */
 export const TOWER_UNLOCK = 10;
@@ -71,7 +70,7 @@ export function dailyRun(date: number, practice = false, scale = 1): Run {
     area: dailyArea(date),
     mode: { kind: 'daily', date, practice, ...(scale > 1 ? { scale } : {}), ...(theme ? { theme: theme.id } : {}) },
     stars: 0,
-    // (RUN-GEAR: it finds real pieces; the page sets `findAt` to the save's furthest army for their item levels; SEVEN-SLOT GEAR: runes)
+    // (SEVEN-SLOT GEAR batch 4: it finds runes)
     real: true,
     runes: newRunes(),
   };
@@ -108,8 +107,6 @@ export function startDaily(m: Meta, date: number): Run {
   const practice = entry.plays > 0;
   entry.plays++;
   const run = dailyRun(date, practice, dailyScale(m, date));
-  // (RUN-GEAR: its finds' item levels follow the save's furthest army)
-  run.findAt = shopArmyIndex(m);
   return run;
 }
 
@@ -213,7 +210,7 @@ export function settleDaily(m: Meta, run: Run, fight: { won: boolean; stage: num
  * it stands, and the first act's map (`tower.ts`).
  */
 export function towerRun(seed: number, m: Meta): Run {
-  const run: Run = { seed, gold: START_GOLD + bonusGold(m.castle), stage: 1, summons: 0, roster: [], nextId: 1, squad: [], over: false, best: 1, pool: [...m.party], castle: { ...m.castle }, local: true, real: true, runes: newRunes(), findAt: shopArmyIndex(m) };
+  const run: Run = { seed, gold: START_GOLD + bonusGold(m.castle), stage: 1, summons: 0, roster: [], nextId: 1, squad: [], over: false, best: 1, pool: [...m.party], castle: { ...m.castle }, local: true, real: true, runes: newRunes() };
   for (const kind of m.party) run.squad.push(recruit(run, kind, SUMMON_BASE).id);
   run.mode = { kind: 'tower' };
   run.tower = newTower(seed, ARMIES.filter((a) => armyUnlocked(m, a.id)).map((a) => a.id), m.tower);
@@ -224,7 +221,7 @@ export function towerRun(seed: number, m: Meta): Run {
 export function calamityRun(seed: number, m: Meta, hero: string, ascension = 0): Run {
   const level = Math.max(0, Math.min(Math.floor(ascension) || 0, ascUnlocked(m)));
   const kind = m.unlocked.includes(hero) ? hero : m.party[0];
-  const run: Run = { seed, gold: Math.max(0, CAL_START_GOLD - ascRules(level).startGold) + bonusGold(m.castle), stage: 1, summons: 0, roster: [], nextId: 1, squad: [], over: false, best: 1, pool: [...m.unlocked], castle: { ...m.castle }, local: true, real: true, runes: newRunes(), findAt: shopArmyIndex(m) };
+  const run: Run = { seed, gold: Math.max(0, CAL_START_GOLD - ascRules(level).startGold) + bonusGold(m.castle), stage: 1, summons: 0, roster: [], nextId: 1, squad: [], over: false, best: 1, pool: [...m.unlocked], castle: { ...m.castle }, local: true, real: true, runes: newRunes() };
   run.squad.push(recruit(run, kind, 0).id);
   run.mode = level ? { kind: 'calamity', ascension: level } : { kind: 'calamity' };
   const t = newTower(seed, ARMIES.filter((a) => armyUnlocked(m, a.id)).map((a) => a.id), m.tower);
@@ -268,8 +265,9 @@ export function settleRun(m: Meta, run: Run, fight: { won: boolean; stage: numbe
   // (the Nemesis War: the nemeses met are slain or promoted, and the foes who slew, maimed or escaped are named; the War opens on the
   // Undead Legion's first Normal clear, `nemesis.ts`)
   // (phase 2: and what it means for the Dark Council, `council.ts`; an army run that has ended gives the Council its turn)
-  if (fight.battle && !quest) fight.war = noteWar(m, run, fight.battle, fight.nemesis, fight.won, fight.stage, fight.day);
-  else openWar(m);
+  // (OWNER-LIST B: the War off, `NEMESIS`: nothing is noted, and the War does not open)
+  if (NEMESIS.on && fight.battle && !quest) fight.war = noteWar(m, run, fight.battle, fight.nemesis, fight.won, fight.stage, fight.day);
+  else if (NEMESIS.on) openWar(m);
   // (NEMESIS-DEPTH, idea 4: a hunt planned into the run whose quarry lives has failed)
   const hunted = run.over ? endHunt(m, run) : undefined;
   if (hunted && fight.war) fight.war.council = [...(fight.war.council ?? []), hunted];

@@ -3,7 +3,6 @@ import { meta as warMeta } from '../nemesis/saves3';
 import { openNemesisBoard, openNemesisCard } from '../../src/nemesisView';
 import { NEMESIS_TRAIT_ICON } from '../../src/nemesisTraitArt';
 import { NEWS_ICON } from '../../src/councilArt';
-import { drawEquipment } from '../../src/equipView';
 import { TauntCuts } from '../../src/tauntCut';
 import { loadSheets } from '../../src/render/sheets';
 import { newsWord } from '../../src/sim/council';
@@ -20,7 +19,6 @@ let cuts: TauntCuts | null = null;
 const clean = () => {
   cuts?.clear();
   document.querySelectorAll('.omVeil').forEach((e) => e.dispatchEvent(new Event('omclose')));
-  document.querySelector('#awGear')?.remove();
 };
 (window as any).__artWire5 = {
   ready: loadSheets(),
@@ -36,14 +34,5 @@ const clean = () => {
     const n = war.war!.members[1];
     cuts.add([{ id: n.id, base: n.base, name: n.name, rank: n.rank, might: n.might, scars, trigger: 'meet', line: 'Your blood will water my banner.', first: true, vain: false }], 'full');
     cuts.frame(16, false);
-  },
-  gear() {
-    clean();
-    const box = document.createElement('div');
-    box.id = 'awGear';
-    Object.assign(box.style, { position: 'fixed', inset: '0', zIndex: '99999', overflow: 'auto', background: '#14110f', padding: '12px' });
-    box.append(drawEquipment(war, 'knight'));
-    document.body.append(box);
-    (box.querySelector('.eqSlot.at-main') as HTMLElement).click();
   },
 };

@@ -4,7 +4,7 @@
 
 import { shopOn } from './iapView';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
-import { dueOnPage, resetTutorials, tutorialOf, tutorialSeen, TUTORIALS, markTutorialSeen, type Tutorial, type TutorialId, type TutorialPage } from './tutorialRules';
+import { dueOnPage, tutorialShown, resetTutorials, tutorialOf, tutorialSeen, TUTORIALS, markTutorialSeen, type Tutorial, type TutorialId, type TutorialPage } from './tutorialRules';
 import type { Meta } from './sim/meta';
 import { replayFirstSteps } from './firstStepsRules';
 import { openDecreeCard } from './decreeCard';
@@ -118,7 +118,8 @@ export function openTutorialsPage(onClose?: () => void): void {
   ];
   for (const [name, pick] of groups) {
     const grid = menuSection(menu.body, name, 'tap one to read it', 2);
-    for (const t of TUTORIALS.filter((t) => pick(t) && (!t.shopOnly || shopOn()))) {
+    // (OWNER-LIST B: the Nemesis War's are not listed while the War is off, `tutorialShown`)
+    for (const t of TUTORIALS.filter((t) => pick(t) && tutorialShown(t) && (!t.shopOnly || shopOn()))) {
       const seen = !m || tutorialSeen(m, t.id);
       // (DECREE-EXPLAIN: the Decree's own card, naming the ruler's Decree)
       const read = () => (t.id === DECREE_TUTORIAL ? openDecreeCard(decreeOfRuler(settings().ruler)) : showTutorial(t.id, { index: 0, count: 1 }, () => undefined, true));

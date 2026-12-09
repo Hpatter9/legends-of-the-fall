@@ -33,10 +33,6 @@ export interface WaveMoments {
   study?: readonly { text: string; learned: boolean }[];
   /** The skills that reached a new level by use this wave (the skills overhaul's batch 5, `skillLevels.ts`: "Shield Rush reached Level 3!"); missing is none. */
   skills?: readonly string[];
-  /** Gear that turned worn or broke this wave (`wear.ts`: "Kenji's Runed Blade broke"); missing is none. */
-  wear?: readonly string[];
-  /** RUN-GEAR-2: finds waiting in the run's pack that no hero wears (`spareFinds`); missing or 0 is none. */
-  waiting?: number;
   /** The quests the wave moved, in words (JRPG-RECAP: "Quest complete: ...", "Quest: Hunt the wolves 3/5"; missing is none). */
   quests?: readonly string[];
   /** The Nemesis War's lines (`nemesis.ts`, `nemesisLines`: a foe named, a nemesis slain or grown, a secret learned); missing is none. */
@@ -45,7 +41,7 @@ export interface WaveMoments {
 
 /** One line on the card, with its kind (the line's mark and colour). */
 export interface WaveNote {
-  kind: 'level' | 'ult' | 'drop' | 'found' | 'risen' | 'fell' | 'heart' | 'horn' | 'quest' | 'learned' | 'skill' | 'study' | 'wear' | 'guest' | 'pack' | 'nemesis';
+  kind: 'level' | 'ult' | 'drop' | 'found' | 'risen' | 'fell' | 'heart' | 'horn' | 'quest' | 'learned' | 'skill' | 'study' | 'guest' | 'nemesis';
   text: string;
   /** A short heading set before the line (the risen row's "Back on their feet"). */
   head?: string;
@@ -91,8 +87,6 @@ export function waveNotes(m: WaveMoments): WaveNote[] {
   if (m.farewell) out.push({ kind: 'guest', text: m.farewell });
   if (m.fell.length) out.push({ kind: 'fell', text: `Fell: ${names(m.fell)}` });
   if (m.hearts > 0) out.push({ kind: 'heart', text: `${m.hearts > 1 ? `${m.hearts} lives` : 'A life'} spent · ${m.heartsLeft} left` });
-  for (const w of m.wear ?? []) out.push({ kind: 'wear', text: w });
-  if (m.waiting) out.push({ kind: 'pack', text: m.waiting > 1 ? `${m.waiting} finds wait in the satchel` : 'A find waits in the satchel' });
   for (const s of m.study ?? []) if (!s.learned) out.push({ kind: 'study', text: s.text });
   return out;
 }

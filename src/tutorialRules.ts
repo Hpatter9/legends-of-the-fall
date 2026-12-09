@@ -15,10 +15,12 @@ import { SKILL2_LEVEL } from './sim/heroKits';
 import { levelOfKind } from './sim/levels';
 import type { Meta } from './sim/meta';
 import { chapelOpen, modeOpen } from './sim/modeUnlock';
-import { FATE_MEETINGS } from './sim/nemesis';
+import { FATE_MEETINGS, NEMESIS } from './sim/nemesis';
 import { slotsAtStars } from './sim/spellSlots';
 import { pointsEarned } from './sim/talents';
 import { hornHeld } from './sim/warHorn';
+import { KEPT_RELICS } from './sim/keptRelics';
+import { runPartOn } from './firstStepsRules';
 
 /** The two moments of a wave a tutorial can hold: its deploy screen opening, or its fight beginning (the fight held). */
 export type TutorialMoment = 'deploy' | 'fight';
@@ -27,7 +29,8 @@ export type TutorialMoment = 'deploy' | 'fight';
 /** (WEEKLY-TRIAL: 'trial', the Weekly Trial's card the first time it opens) */
 /** (HERO-FIELD 2: 'castle', the Castle tab, where the Hall of Heroes stands beside the keep) */
 /** (TUTORIAL-REFRESH: 'quests', the quest board, opened from its bundle by the keep on the war table) */
-export type TutorialPage = 'tavern' | 'recruit' | 'council' | 'armies' | 'shop' | 'trial' | 'castle' | 'quests';
+/** (KEPT-RELICS 5: 'warCouncil', the War Council (`party.ts`), where the king's three relics are set) */
+export type TutorialPage = 'tavern' | 'recruit' | 'council' | 'armies' | 'shop' | 'trial' | 'castle' | 'quests' | 'warCouncil';
 /** (DECREE-EXPLAIN: 'decreeFull', a moment in a fight: the king's Decree full for the first time. The page raises its card itself
  *  (`decreeCard.ts`, naming the ruler's own Decree); this entry keeps it once a save and lists it on the Tutorials page) */
 export type TutorialEvent = 'decreeFull';
@@ -51,7 +54,12 @@ export interface Tutorial {
   newer?: boolean;
   /** IAP: only in a build with a Shop (left off the Tutorials page elsewhere). */
   shopOnly?: boolean;
+  /** OWNER-LIST B: one of the Nemesis War's (`NEMESIS`): neither told nor listed while the War is off. */
+  war?: boolean;
 }
+
+/** OWNER-LIST B: whether a tutorial is the game's now (a War's one is not while the War is off). */
+export const tutorialShown = (t: Pick<Tutorial, 'war'>): boolean => !t.war || NEMESIS.on;
 
 const owned = (m: Meta): readonly string[] => m.unlocked ?? [];
 const anyLevel = (m: Meta, n: number): boolean => owned(m).some((k) => levelOfKind(m, k) >= n);
@@ -159,6 +167,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'nemesis',
+    war: true,
     title: 'The Nemesis War',
     lines: ['The foe remembers you now. A captain who beats your heroes, or escapes them, earns a name and climbs the Dark Council.', 'Meet them again and they will be stronger, and they will know you.'],
     art: 'ui/buttons/council.webp',
@@ -196,6 +205,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'duels',
+    war: true,
     title: 'Duels',
     lines: ['A nemesis you have met twice may call one of your heroes out.', 'Accept and the two fight alone in a ring for a minute: win and the nemesis falls for good and its wave breaks; lose and it fights the wave stronger.'],
     art: 'ui/buttons/sword.webp',
@@ -257,7 +267,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     // (the id is the old tavern's, kept: saves record it)
     lines: [
       'Your heroes stand on this plain in rows: drag to look along them, pinch to look closer.',
-      'Tap a hero for its sheet, to upgrade it, gear it and spend its talents; a gold chevron means an upgrade is ready.',
+      'Tap a hero for its sheet, to upgrade it and spend its talents; a gold chevron means an upgrade is ready.',
       'The shadowed crowd behind them are heroes still to unlock: tap it to learn how.',
     ],
     art: 'ui/buttons/tab-heroes.webp',
@@ -281,6 +291,21 @@ export const TUTORIALS: readonly Tutorial[] = [
     newer: true,
   },
   {
+    // (KEPT-RELICS 5: the king's relics, told the first War Council after the guided first run; `newer`, so a save from before sees it once)
+    id: 'relics',
+    title: 'Relics',
+    lines: [
+      'The king carries three relics into every battle, for the whole party: set them in the three sockets here.',
+      'More relics are won from chests, army stars, first clears and the Relic Altar; their shards rank a relic up, I to V.',
+      'Open the Reliquary in the Castle to see every relic, its story and what its next rank gives.',
+    ],
+    art: 'relics/phoenix.webp',
+    at: 'warCouncil',
+    open: (m) => KEPT_RELICS.on && !runPartOn(m.firstSteps),
+    when: 'The War Council opened after the first run',
+    newer: true,
+  },
+  {
     id: 'summoning',
     title: 'Summoning',
     lines: ['Summoning stones call heroes: each stone gives a shard of one.', 'Enough shards and a new hero joins you, or one you have ranks up.', 'Stones come from chests, quests and army stars.'],
@@ -291,6 +316,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'council',
+    war: true,
     title: 'The Dark Council',
     lines: ['Every nemesis you have made sits on the Council, under its warchief.', 'Between your runs they scheme, rise and fall. Tap one to read what it remembers of you.'],
     art: 'ui/buttons/council.webp',
@@ -300,6 +326,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'hunts',
+    war: true,
     title: 'Hunts',
     lines: ['Two War Trophies buy a hunt: mark a nemesis on the Council as your quarry.', 'It waits in its army\'s next run. Slay it for a bounty; meet it and let it live, and the hunt fails.'],
     art: 'ui/buttons/trophies.webp',
@@ -309,6 +336,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'spare',
+    war: true,
     title: 'Spare or slay',
     lines: ['A beaten nemesis may kneel before you.', 'Slay it and it falls for good. Spare it and it serves as your Informant for five runs, telling the secrets of its old masters.'],
     art: 'ui/buttons/council.webp',
@@ -399,14 +427,14 @@ export const tutorialSeen = (m: Meta, id: TutorialId): boolean => !!m.tutorials?
 
 /** The tutorials due at a moment of a wave (its deploy screen, or its fight's start), in order (open, unseen), at most `WAVE_CAP`. */
 export function dueAt(m: Meta, moment: TutorialMoment): TutorialId[] {
-  return TUTORIALS.filter((t) => t.at === moment && !tutorialSeen(m, t.id) && t.open(m))
+  return TUTORIALS.filter((t) => t.at === moment && tutorialShown(t) && !tutorialSeen(m, t.id) && t.open(m))
     .slice(0, WAVE_CAP)
     .map((t) => t.id);
 }
 
 /** The tutorials due as a page opens (open, unseen), in order. */
 export function dueOnPage(m: Meta, page: TutorialPage): TutorialId[] {
-  return TUTORIALS.filter((t) => t.at === page && !tutorialSeen(m, t.id) && t.open(m)).map((t) => t.id);
+  return TUTORIALS.filter((t) => t.at === page && tutorialShown(t) && !tutorialSeen(m, t.id) && t.open(m)).map((t) => t.id);
 }
 
 export function markTutorialSeen(m: Meta, id: TutorialId): void {

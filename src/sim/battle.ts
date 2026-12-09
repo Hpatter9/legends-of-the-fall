@@ -1,3 +1,4 @@
+import type { Reach } from './spellShapes';
 import { LAND_TERRAIN, layLandTerrain } from './landTerrain';
 import { passiveHooks, type UnitPv } from './passiveHooks';
 import { isMythic } from './mythicRules';
@@ -49,7 +50,6 @@ import { kindsOf, legacyFeatured, traitsOf, traitEffects, TRAIT_PERKS, type Trai
 import { fightMatch, matchMult, type Match } from './armyWeakness';
 import { perkBlow, perkCrit, perkDamage, perkDeath, perkFoot, perkGuard, perkSpare, perkStruck, startPerks, tickPerks, type PerkEvent, type PerkState, type PerkUnit } from './traitPerks';
 import { fxHurt, fxKill, fxRevive, fxStart, hidden } from './equipFx';
-import { powerFell, powerSpare, powersOn } from './setPowers';
 import { mergeEffects, type RelicHooks } from './relics';
 import { relicBlow, relicFall, relicHurt, relicRose, relicStart } from './relicFight';
 import { featuredOf, isShade, keptDamage, keptFell, keptSpare, keptStart, keptSummon, keptTick, keptTraits, type KeptState } from './keptFight';
@@ -365,7 +365,7 @@ export type BattleEvent =
   | { kind: 'blink'; by: number; from: At; to: At }
   /** The line has met the foe (or the player called the charge): the held heroes go (`tactics.ts`). */
   | { kind: 'lineMet'; how: 'met' | 'charge' }
-  | { kind: 'area'; by: number; id: 'volley' | 'meteor'; u: number; v: number; ms: number; r?: number }
+  | { kind: 'area'; by: number; id: 'volley' | 'meteor'; u: number; v: number; ms: number; r?: number; /** OWNER-LIST C: a king's spell's own shape (`spellShapes.ts`; the 3x3 when unset) */ reach?: Reach }
   | { kind: 'arc'; from: number; to: number; ail?: 'shock' }
   | { kind: 'zone'; u: number; v: number; ms: number; what?: 'spikes' | 'smoulder' }
   | { kind: 'trap'; u: number; v: number; ms: number }
@@ -1452,8 +1452,6 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   }
   // (a rising feather: the wearer comes back once a fight)
   if (killed && to.eq && fxRevive(to, out)) killed = false;
-  // (SEVEN-SLOT GEAR: the Ferryman's Coat, or an ally's Dawnbringer, `setPowers.ts`)
-  if (killed && powersOn(b) && powerSpare(b, to, out)) killed = false;
   // (a deathless pirate: the same, from its own passive)
   if (killed && undying(to, out)) killed = false;
   // (a nemesis that is a Survivor stands again once a fight)
@@ -1480,7 +1478,6 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
     // (RELICS-2: the run's tally, the Harness's haste and the Warden's Medal)
     relicFall(b, to, out, credit ? by : undefined);
     if (b.kr) keptFell(b, to, out);
-    if (powersOn(b)) powerFell(b, to, out);
     // (a hero's shape ends as it falls, so a hero raised again rises in its own: SUMMON-TIMERS)
     if (realHero(to) && shapesOf(to, b.t).length) endShapes(to);
   }

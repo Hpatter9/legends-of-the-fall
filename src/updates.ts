@@ -27,6 +27,42 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.738.0',
+    date: '2026-12-09',
+    title: 'A new score',
+    notes: ['New music for battles, bosses, victory and defeat, the Calamity\'s map, the story scenes and the heralds, from the tracks you chose.', 'Home, the War Council, the suspense scenes and two heralds keep their music.', 'The composers are named on the Credits page.'],
+  },
+  {
+    version: '0.737.0',
+    date: '2026-12-09',
+    title: 'Boons',
+    notes: ['The relics found within a run are now called Boons, so "relic" means only the king\'s collection.', 'Two new Burning Boons, the Hall\'s Bellows and the Fire Warden\'s Bucket, take the place of the two that became relics.', 'A short Relics tutorial greets the War Council, and the Codex keeps the old Legends\' verses as story.'],
+  },
+  {
+    version: '0.736.0',
+    date: '2026-12-08',
+    title: 'Spells take shape',
+    notes: ['The king\'s spells each strike their own shape: diamonds, crosses, cones, rings, lances, wide squares or one tile. Fewer tiles hit harder.', 'The aim shows each spell\'s true shape, and its card names its reach.', 'Fixed: the odd blocks of shade or glow over part of the board in some lands.'],
+  },
+  {
+    version: '0.735.0',
+    date: '2026-12-08',
+    title: 'Gear makes way for relics',
+    notes: ['Hero gear is gone: no Equipment tab, gear shelf, repairs or Smithy. Your gear is paid back once, in crowns and Legendary relic shards.', 'Chests, bosses and the Calamity now give relic shards where they gave gear.', 'Relics no longer sit on the battle screen: one pops up by the king when it acts.', 'Legendary and Mythic armies are a little stronger, to match the relics.'],
+  },
+  {
+    version: '0.734.0',
+    date: '2026-12-08',
+    title: 'Final bosses, clearer chests',
+    notes: ['A run\'s final boss now walks in with its full entrance every time (Settings can make it short or turn it off).', 'The ×3 counts on chests and rewards are bright and outlined, easy to read.', 'The Nemesis War is switched off for now. Its progress stays in your save.', 'The events between waves are switched off for now while they are reworked.'],
+  },
+  {
+    version: '0.733.0',
+    date: '2026-12-08',
+    title: 'Painted faces in the War Council',
+    notes: ['The War Council\'s hero picker shows each hero\'s painted face, and their awakened painting once they awaken.'],
+  },
+  {
     version: '0.732.0',
     date: '2026-12-05',
     title: 'Relics',

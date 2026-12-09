@@ -5,7 +5,6 @@ import { comebackTips, meantLevel, partyLevel, type ComebackTip } from '../src/s
 import { startedMeta, type Meta } from '../src/sim/meta';
 import { armyById } from '../src/sim/armies';
 import { xpFor } from '../src/sim/levels';
-import { grantEquipment } from '../src/sim/equipment';
 import { roleOf } from '../src/sim/suggest';
 
 const ids = (tips: ComebackTip[]) => tips.map((t) => t.id);
@@ -48,16 +47,14 @@ test('a harder tier is meant for a higher level, and the advice is to drop a tie
   assert.match(tips[1].text, /Normal/);
 });
 
-test('earned strength not taken is pointed out: a rank, talent points, better gear', () => {
+test('earned strength not taken is pointed out: a rank and talent points', () => {
   const m = save(12);
   const [a] = m.party;
   m.shards[a] = 1;
-  grantEquipment(m, { base: 'ironSword', rarity: 3, level: 10 });
   const tips = comebackTips(m, { army: 'orcs', party: m.party }, 10);
   const rank = tips.find((t) => t.id === 'rank');
   assert.deepEqual(rank?.go, { to: 'heroes', hero: a, tab: 'progression' });
   assert.ok(ids(tips).includes('talents'), 'level 12 has talent points to spend');
-  assert.equal(tips.find((t) => t.id === 'gear')?.go?.to, 'heroes');
 });
 
 test('crowns, chests and the castle: each pointed at its screen', () => {

@@ -8,6 +8,7 @@
 // (PARTY-LINE 2, docs/notes/party-line-2.md: the Satchel and the Plan, the pack's drawer, are gone from this page and from the game: a run
 // carries the best remedies owned, `satchelFor`, and marches on the default orders, `defaultPicks`.)
 
+import { offerPageTutorials } from './tutorialView';
 import { facedNow } from './armyMatchView';
 import { armyTags, pickedFor, RESIST_WORDS, WEAK_WORDS } from './armyWeaknessRules';
 import { mythicFits, MYTHIC_LIMIT_WORDS } from './sim/mythicRules';
@@ -33,16 +34,16 @@ import { classSigil } from './classSigil';
 import { landArt } from './render/paintedArt';
 import { menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { PartyLine } from './partyLine';
+import { partyFaceUrl } from './partyFaceRules';
+import { partyFaceEl, warmPartyFaces } from './partyFaces';
+import { awakenedOf } from './sim/awaken';
 import { wholeScale } from './partyLineRules';
 import { bondsLine, clampPage, dragOffset, dragSettle, gridShape, LINK_KEY, markOf, pageCount, pageOf, pageWith, traitLinks } from './partyLineRules';
 import { classOf } from './sim/armyWeakness';
 import { stars } from './menuHeroes';
 import { takenRank } from './sim/meta';
 
-import { partyWear, repairAllCost } from './sim/wear';
-import { stallRepairAll } from './sim/stall';
 import { play } from './render/sound';
-import { todayKey } from './modes';
 import { iconEl, iconText } from './sweepIcons';
 import { drawRelicRow, type CouncilCtx } from './relicCouncil';
 import { openReliquary } from './reliquaryView';
@@ -144,6 +145,8 @@ export class Party {
       $('plRoles').append(b);
     }
     this.drag($('ptGrid'));
+    // (OWNER-LIST D: the owned heroes' painted tiles fetched and decoded now, well before the Council is opened)
+    this.warmFaces();
     // (the list's page size follows the room it has)
     window.addEventListener('resize', () => !$('party').hidden && this.draw());
   }
@@ -169,7 +172,15 @@ export class Party {
     $<HTMLInputElement>('ptSearch').value = '';
     iconText($('ptGo'), mode === 'start' ? '⚔ March to battle' : 'Save company');
     $('party').hidden = false;
+    this.warmFaces();
     this.draw(true);
+    // (KEPT-RELICS 5: the Relics tutorial, the first War Council after the guided first run)
+    offerPageTutorials('warCouncil');
+  }
+
+  /** OWNER-LIST D: fetch and decode every owned hero's painted tile (each once; a hero just joined or awakened adds its own). */
+  private warmFaces(): void {
+    warmPartyFaces(this.meta.unlocked.map((k) => partyFaceUrl(k, awakenedOf(this.meta, k))).filter((u): u is string => !!u));
   }
 
   /** Open the screen for a quest battle: the required cast already in, locked (a gold frame and a padlock), the other places filled from
@@ -424,30 +435,6 @@ export class Party {
     menuFoot(menu, { back: { word: 'close' } });
   }
 
-  /** SHOP-BOOKS-GEAR: an amber strip while the company wears worn or broken gear, with one tap to mend it all (at the stall's price,
-   *  counting for standing). Start is never blocked. */
-  private drawWear(): void {
-    let strip = document.getElementById('ptWear') as HTMLButtonElement | null;
-    if (!strip) {
-      strip = el('button', 'ptWear');
-      strip.id = 'ptWear';
-      $('plExtras').append(strip);
-    }
-    const w = partyWear(this.meta, this.picked);
-    const { cost } = repairAllCost(this.meta, this.picked);
-    strip.hidden = !w.worn && !w.broken;
-    if (strip.hidden) return;
-    const parts = [w.worn ? `${w.worn} worn` : '', w.broken ? `${w.broken} broken` : ''].filter(Boolean).join(', ');
-    strip.textContent = `${parts} · Repair all · ${cost}`;
-    strip.disabled = this.meta.crowns < cost;
-    strip.onclick = () => {
-      if (!stallRepairAll(this.meta, todayKey(), this.picked)) return;
-      saveMeta(this.meta);
-      play('coin');
-      this.draw();
-    };
-  }
-
   /** The page's ground: the army ahead's land, its painting where one is painted (`paintedArt.ts`), else its own layers blurred and
    *  darkened; it changes by itself the day the painting lands. */
   private drawGround(): void {
@@ -499,7 +486,7 @@ export class Party {
     match.append(part('Weak to', 'weak', t.weak, WEAK_WORDS), part('Resists', 'resist', t.resist, RESIST_WORDS));
   }
 
-  /** One hero's tile (PARTY-LINE 2: compact): its face, rank stars, level and class sigil, its mark against the army ahead, and whether it
+  /** One hero's tile (PARTY-LINE 2: compact; OWNER-LIST D: its face its painting): its face, rank stars, level and class sigil, its mark against the army ahead, and whether it
    *  is in. Its name, class and power are the hint line's when it is tapped (`detailLine`); a hold opens its card. */
   private tile(kind: string): HTMLButtonElement {
     const m = this.meta;
@@ -512,8 +499,12 @@ export class Party {
     r.setAttribute('role', 'listitem');
     r.setAttribute('aria-pressed', String(on));
     r.setAttribute('aria-label', `${heroName(kind)}${on ? ', in the party' : ''}: tap to ${on ? 'take out' : 'add'}, hold for the hero's card`);
-    const face = el('span', 'plFace');
-    face.append(this.figureOf(lookSheet(kind, heroRank(m, kind), 1)));
+    // (OWNER-LIST D: the hero's painting cut to its face and shoulders, its awakened form's once awakened; the sprite stands in until the
+    //  picture has decoded, and for a hero with no painting)
+    const url = partyFaceUrl(kind, awakenedOf(m, kind));
+    const face = el('span', `plFace${url ? ' art' : ''}`);
+    const sprite = this.figureOf(lookSheet(kind, heroRank(m, kind), 1));
+    face.append(url ? partyFaceEl(url, sprite) : sprite);
     const foot = el('span', 'plTileFoot');
     const c = classOf(kind);
     if (c) foot.append(classSigil(c, 14));
@@ -595,7 +586,6 @@ export class Party {
     // (the key to the line's links, once any is drawn: PARTY-LINE 2)
     const key = traitLinks(this.picked).length ? ` · ${LINK_KEY}` : '';
     $('ptStatus').textContent = (full ? `${slots} of ${slots} ready` : `${slots - this.picked.length} more ${slots - this.picked.length === 1 ? 'hero' : 'heroes'} needed`) + key;
-    this.drawWear();
     // (KEPT-RELICS: the king's three relics beside the Bonds, `relicCouncil.ts`)
     drawRelicRow(this.relicCtx);
     $('plExtras').hidden = [...$('plExtras').children].every((c) => (c as HTMLElement).hidden);
