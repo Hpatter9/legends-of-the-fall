@@ -943,3 +943,19 @@ sources are under `art-source/`, cut by `tools/art-wire-small/cut.py` (the traps
   set pieces (`src/art/land-identity/lands.webp`) (`land-identity-art-prompts.md`);
 - the stone golem (`src/art/units/golem_stone.png`; `licence-replace-art-prompts.md`), repainted whole on the same grid: the sheet it
   replaces kept batareya's poses, whose licence was never confirmed, and is gone.
+
+## War Table Keep miniatures (`src/art/war-table/keep-0.webp` to `keep-5.webp`)
+
+Six progressive hand-painted gothic stone keep miniatures for the War Table (`art/consistency-pass-1`, `docs/notes/art-consistency-pass-1.md`): original art made for this game.
+
+## Art Consistency Pass 2 — Battlefield terrain props, liquid tiles & foe faces
+
+Original hand-painted dark-gothic fantasy assets made for this game (`art/consistency-pass-1`, `docs/notes/art-consistency-pass-1.md`):
+- `src/art/terrain/` (`barrel.png`, `wall1.png`, `wall2.png`, `wall3.png`, `crystal.png`, `planks.png`) and `src/art/areas/common/` (`water.png`, `ice.png`, `lava.png`) replacing the legacy pixel-pack terrain props and liquid tiles;
+- 13 painted foe portraits in `src/art/foe-faces/` (`boneVolley`, `forestBoss2`, `gorgon1`, `gorgon2`, `gorgon3`, `minotaur2`, `minotaur3`, `orcArcher`, `orcBrute`, `satyr2`, `satyr3`, `wolfBlack`, `wolfRed`).
+
+## Art Consistency Pass 3 — Final 8 foe faces & 59 painted UI icons
+
+Original hand-painted dark-gothic fantasy assets made for this game (`art/consistency-pass-1`, `docs/notes/art-consistency-pass-1.md`):
+- Final 8 painted foe portraits in `src/art/foe-faces/` (`crystalGolem`, `demon`, `ironGolem`, `magmaGolem`, `yokaiCrow`, `yokaiMonk`, `yokaiSeer`, `yokaiWitch`), completing 100% painted foe-portrait coverage across all 47 foe sheets;
+- 9 painted dungeon/room icons in `src/art/rogue/`, 14 painted floor-twist icons in `src/art/twists/`, and 36 painted hero talent icons in `src/art/talent/` replacing legacy 16×16 and 32×32 pixel packs.
