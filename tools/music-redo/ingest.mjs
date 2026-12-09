@@ -30,6 +30,10 @@ const DEST = DRY ? `${SCRATCH}/redo` : `${root}src/audio/redo`;
 const MANIFEST = `${root}src/render/redoManifest.ts`;
 const REPORT = `${root}tools/music-redo/ingested.json`;
 const plan = JSON.parse(readFileSync(`${root}src/render/musicPlan.json`, 'utf8'));
+const { candidates } = JSON.parse(readFileSync(`${root}music-source/sources.json`, 'utf8'));
+/** Which candidate each track's source in music-source/ is (`music-source/picks.json`: track to candidate id). */
+const picks = existsSync(`${root}music-source/picks.json`) ? JSON.parse(readFileSync(`${root}music-source/picks.json`, 'utf8')).picks : {};
+const MAX_SONG = 200;
 const byId = Object.fromEntries(plan.tracks.map((t) => [t.id, t]));
 mkdirSync(SCRATCH, { recursive: true });
 mkdirSync(DEST, { recursive: true });
@@ -63,8 +67,16 @@ for (const f of files) {
     console.log(`${f}: not a track of the plan (the names are in docs/music-needed.md): skipped`);
     continue;
   }
+  // (the candidate it came from (music-source/picks.json), and how it plays: a piece too short to loop plays whole and repeats; a piece
+  //  its composer made as a seamless loop plays whole as made)
+  const pick = picks[id] ? candidates.find((c) => c.id === picks[id]) : null;
+  const how = !t.loop ? 'once' : pick?.play === 'whole' || pick?.play === 'native' ? pick.play : 'loop';
+  // (made as the candidate was made for the listening page (`candidates.mjs`), so what lands is what was chosen: a loop from at most
+  //  the source's first MAX_SONG seconds, a sting cut to half again its length at most)
+  const head = `${SCRATCH}/${id}-head.wav`;
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', `${SRC}/${f}`, ...(how === 'loop' ? ['-t', String(MAX_SONG)] : []), '-ar', '48000', '-ac', '2', '-c:a', 'pcm_f32le', head]);
   const wav = `${SCRATCH}/${id}.wav`;
-  const found = JSON.parse(execFileSync('python3', [`${root}tools/music-redo/loop.py`, `${SRC}/${f}`, wav, t.loop ? 'loop' : 'once'], { encoding: 'utf8' }).trim().split('\n').pop());
+  const found = JSON.parse(execFileSync('python3', [`${root}tools/music-redo/loop.py`, head, wav, how, ...(how === 'once' ? [String(Math.round(t.seconds * 1.5))] : [])], { encoding: 'utf8' }).trim().split('\n').pop());
   const dest = `${DEST}/${id}.opus`;
   // (levelled as the old music is; a track whose encoded peaks still stand over -1 dBTP (Opus overshoots a bright, peaky master) has its
   //  own peaks held down first, by as much as they stood over and a little more, and is levelled again: its loudness is unchanged)
@@ -80,9 +92,9 @@ for (const f of files) {
   const phone = meterPhone(dest);
   const e = { file: `redo/${id}.opus`, loop: t.loop, seconds: found.seconds, start: found.start, bytes: statSync(dest).size, replaces: t.replaces, lufs: +lv.after.lufs.toFixed(1), tp: +lv.after.tp.toFixed(1), phone: +phone.toFixed(1) };
   entries[id] = e;
-  report[id] = { source: f, ...found, kbps: KBPS, gain: lv.gain, limited: lv.limited, at: new Date().toISOString().slice(0, 10) };
+  report[id] = { source: f, ...(pick ? { candidate: pick.id, title: pick.title, composer: pick.composer, licence: pick.licence } : {}), ...found, kbps: KBPS, gain: lv.gain, limited: lv.limited, at: new Date().toISOString().slice(0, 10) };
   done++;
-  console.log(`${id.padEnd(9)} ${t.loop ? `loop ${found.start}s to ${found.seconds}s of ${found.song}s, ${found.bpm} BPM, match ${found.match}, seam ${found.seam}` : `once, ${found.seconds}s`}  ${e.lufs} LUFS ${e.tp} dBTP  ${(e.bytes / 1024).toFixed(0)} KB  -> plays for ${t.replaces.join(', ')}`);
+  console.log(`${id.padEnd(9)} ${how === 'loop' ? `loop ${found.start}s to ${found.seconds}s of ${found.song}s, ${found.bpm} BPM, match ${found.match}, seam ${found.seam}` : how === 'whole' || how === 'native' ? `${how}, ${found.seconds}s, repeating, seam ${found.seam}` : `once, ${found.seconds}s`}  ${e.lufs} LUFS ${e.tp} dBTP  ${(e.bytes / 1024).toFixed(0)} KB  -> plays for ${t.replaces.join(', ')}`);
 }
 if (!DRY && done) {
   writeManifest(entries);

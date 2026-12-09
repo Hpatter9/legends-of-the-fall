@@ -78,6 +78,48 @@ by, and the wiring that swaps a track in by name. **No music the player hears ch
     - every place keeps its music, and every scene its score.
   - The shipped manifest is empty.
 
+## The owner's picks, landed (2026-12-09)
+
+The owner auditioned the candidates and chose 13; for 4 tracks they kept today's music. Each pick's id and title were checked against
+`sources.json` (all 13 agree), its source copied to `music-source/<track>.<ext>` (kept out of git, being large: `music-source/picks.json`
+says which candidate each is, and `fetch.mjs` gets it again), and taken in by `ingest.mjs`, made exactly as its audition copy was (a loop
+from at most the first 200 s) but at 40 kbps.
+
+| Track | Pick | Composer | Licence | As it plays |
+| --- | --- | --- | --- | --- |
+| battle | You won the battle but not the war | Alexandr Zhelanov | CC-BY 4.0 | loop 5.6 to 53.6 s (48 s), ends match 0.85 |
+| boss | Boss Battle Music | Juhani Junkala | CC0 | whole, 123.4 s, as its composer made it to loop |
+| victory | Medieval: Victory Theme | RandomMind | CC0 | sting, 15.2 s |
+| defeat | Medieval: Defeat Theme | RandomMind | CC0 | sting, 14.1 s |
+| triumph | Heroes Theme | Alexandr Zhelanov | CC-BY 3.0 | loop 43.4 to 104.8 s (61 s), ends match 0.93 |
+| calmap (and tower) | Dark Castle - Part I | Umplix | CC0 | loop 3.1 to 95.5 s (92 s), ends match 0.88 |
+| opening | Unexplored (short version) | TAD | CC0 | whole, 27 s, repeating |
+| solemn | Fantasy: Lament for a Warrior's Soul | RandomMind | CC0 | loop 3.1 to 136.0 s (133 s), ends match 0.68 |
+| comic | Medieval: Minstrel Dance | RandomMind | CC0 | whole, 56.3 s, as its composer made it to loop |
+| warend | Return | Alexandr Zhelanov | CC-BY 3.0 | loop 49.2 to 127.2 s (78 s), ends match 0.63 |
+| gorvak | Confrontation (without voice) | Alexandr Zhelanov | CC-BY 4.0 | loop 99.7 to 199.8 s (100 s), ends match 0.56 |
+| herald4 (and herald5) | Epic Trial | Eldritch Grim | CC0 | loop 12.1 to 47.8 s (36 s), ends match 0.52 |
+| herald6 | A Darkness Opus | Alexandr Zhelanov | OGA-BY 3.0 | loop 55.9 to 196.7 s (141 s) of its first 200 s, ends match 0.67 |
+
+- **Kept as they are:** camp (and tavern), deploy, spire, herald2 and herald3 play their old tracks.
+- **Battle:** the source is 56 s in all, so no longer clean loop is in it: the 48 s loop stands.
+- **Opening:** too short to find a loop in (39 s). It now plays **whole and repeats**: the silence round it trimmed (27 s left), its
+  last second crossfaded into its first (`loop.py`'s `whole`), so after the first time it runs on without a gap or a jump (the seam's
+  step 0.002). Holding it (playing it once, then silence until the scene ends) would leave most of the opening film unscored.
+- **Boss and comic:** both were made by their composers as seamless loops ("Seamlessly Looping", "Loop_Minstrel_Dance"); the files'
+  ends join their starts with a jump smaller than an ordinary step inside the music (0.10 against a typical 0.25 for the boss, 0.04
+  against 0.07 for the dance) and with the same loudness either side. They play **whole as made** (`loop.py`'s `native`) rather than
+  the shorter windows the loop finder cut for the auditions (which scored 0.55 and 0.32).
+- **Levels:** all at -18 LUFS, peaks -1.3 dBTP and under. The heralds IV and V track is almost all bass: on a phone it measures 5.8 LU
+  under its plain loudness, and the page's trim, made from the two together, put it 2.9 LU over the target on headphones. The mix now
+  counts a track no more than 2.5 LU under its plain loudness (`PLAIN_SPAN` in `audioMix.ts`), which no older file reaches.
+- **Credits:** in `CREDITS.md` (the new score's own list under the music) and on the Credits page (`src/data/credits.ts`): Alexandr
+  Zhelanov (CC-BY 4.0, CC-BY 3.0, and OGA-BY 3.0 for A Darkness Opus, each credited and linked), Juhani Junkala, RandomMind, Umplix,
+  TAD and Eldritch Grim (CC0, named anyway).
+- **Tests changed with the requirement:** `epic-music`, `music-loudness` and `audio-mix` read the measures and the file of what plays
+  (the landed track's, else the old one's), as the page does.
+- **Old files:** the replaced tracks' old files still ship (about 3.7 MB, beside the new score's 6 MB); they can go once nothing points at them.
+
 ## Tested end to end
 
 - **Stand-ins** (`python3 tools/music-redo/standin.py <dir>`), test tones that are never shipped:

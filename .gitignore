@@ -21,3 +21,8 @@ tools/awaken/painted/
 docs/samples/art-sweep/raw/
 # MUSIC-REDO: the candidates' downloaded sources (large; `node tools/music-redo/fetch.mjs` fetches them again)
 music-source/candidates-src/
+# (and the chosen tracks' sources, copied from there by name, music-source/<track>.<ext>: music-source/picks.json says which candidate each is)
+music-source/*.wav
+music-source/*.mp3
+music-source/*.ogg
+music-source/*.flac

@@ -1,0 +1,24 @@
+{
+ "about": "MUSIC-REDO: the owner's picks after auditioning the candidates (2026-12-09): each track's source in music-source/<track>.<ext> is this candidate (music-source/sources.json). A track not listed keeps its old music: camp (and tavern), deploy, spire, herald2 and herald3.",
+ "picks": {
+  "battle": "battle-1",
+  "boss": "boss-3",
+  "victory": "victory-2",
+  "defeat": "defeat-1",
+  "triumph": "triumph-2",
+  "calmap": "calmap-3",
+  "opening": "opening-3",
+  "solemn": "solemn-3",
+  "comic": "comic-3",
+  "warend": "warend-1",
+  "gorvak": "gorvak-2",
+  "herald4": "herald4-3",
+  "herald6": "herald6-3"
+ },
+ "kept": [
+  "camp",
+  "deploy",
+  "spire",
+  "herald2"
+ ]
+}

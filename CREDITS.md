@@ -90,6 +90,24 @@ isometric column drawing (`src/render/boardView.ts`), `loadImage` and the battle
     - Calamity heralds (`herald2.opus` to `herald6.opus`): **Boss Battle #7 [Metal]** and **Boss Battle 10 [Metal]** by **nene** (OpenGameArt.org, CC0); **The Dark Amulet**, **Wasteland Showdown**, and **Tactical Pursuit** by **Matthew Pablo** (matthewpablo.com / OpenGameArt.org, CC-BY 3.0).
     - Opening (`opening.opus`): **Spooky Waltz (Music Box)** by **Aureolus_Omicron** (OpenGameArt.org, CC0 Public Domain).
     - Story scenes: **Medieval Victory Theme** (`triumph.opus`, CC0); **Emotional Piano Loop** by **Extenz** (`solemn.opus`, CC0); **Soliloquy** by **Matthew Pablo** (`spire.opus`, CC-BY 3.0); **Enchanted Festival** by **Matthew Pablo** (`comic.opus`, CC-BY 3.0).
+  - **The new score** (MUSIC-REDO, `docs/notes/music-redo.md`: `src/audio/redo/*.opus`, each playing in place of the older track or
+    tracks it names; `music-source/sources.json` and `picks.json` name every source, its page and its licence, read on the page itself):
+    - Battle (`battle`): **You won the battle but not the war** by **Alexandr Zhelanov** (OpenGameArt.org, CC-BY 4.0).
+    - Boss (`boss`): **Boss Battle Music** by **Juhani Junkala** (SubspaceAudio, OpenGameArt.org, CC0 Public Domain).
+    - Stings: Victory (`victory`) **Medieval: Victory Theme** and Defeat (`defeat`) **Medieval: Defeat Theme**, both by **RandomMind**
+      (OpenGameArt.org, CC0 Public Domain).
+    - Triumph (`triumph`): **Heroes Theme** by **Alexandr Zhelanov** (OpenGameArt.org, CC-BY 3.0).
+    - The Calamity's map and the tower map (`calmap`): **Dark Castle - Part I** by **Umplix** (OpenGameArt.org, CC0 Public Domain).
+    - Opening (`opening`): **Unexplored** (short version) by **TAD** (OpenGameArt.org, CC0 Public Domain).
+    - Story scenes: **Fantasy: Lament for a Warrior's Soul** (`solemn`) and **Medieval: Minstrel Dance** (`comic`) by **RandomMind**
+      (OpenGameArt.org, CC0 Public Domain).
+    - The War's end (`warend`): **Return** by **Alexandr Zhelanov** (OpenGameArt.org, CC-BY 3.0).
+    - Gorvak (`gorvak`): **Confrontation** (its take without voice) by **Alexandr Zhelanov** (OpenGameArt.org, CC-BY 4.0).
+    - Heralds IV and V (`herald4`): **Epic Trial** by **Eldritch Grim** (OpenGameArt.org, CC0 Public Domain).
+    - Karnok (`herald6`): **A Darkness Opus** by **Alexandr Zhelanov** (OpenGameArt.org, OGA-BY 3.0).
+    - Each is cut to a seamless loop (or played whole as its composer made it to loop), levelled to -18 LUFS and encoded to Opus by
+      `tools/music-redo/`; the older tracks above still play where no new one has replaced them (the camp, the deployment, the spire's
+      scenes and the second and third heralds).
   - Each track is resampled to 24 kHz, seamlessly crossfaded, and encoded to Opus with a 1.5 s wrap tail. The older synthesised loops (`src/render/musicScore.ts`, rendered in the page by `src/render/musicBake.ts`) remain as a fallback if a browser cannot decode the files.
 - **The sound effects** (CC0-SOUNDS, `docs/notes/cc0-sounds.md`): 73 cues play recordings (`src/sfx/cues/*.opus`, 154 files, about 340
   KB), cut, levelled and encoded by `tools/cc0-sounds/` (whose `sources.mjs` names the file and options of every take). Every source is

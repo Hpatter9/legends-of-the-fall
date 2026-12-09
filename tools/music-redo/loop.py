@@ -1,6 +1,6 @@
 """MUSIC-REDO: one uploaded track made ready for the game (docs/notes/music-redo.md). Called by ingest.mjs beside it:
 
-    python3 tools/music-redo/loop.py <source file> <out.wav> loop|once [max seconds]      (prints a JSON line: what it found)
+    python3 tools/music-redo/loop.py <source file> <out.wav> loop|whole|native|once [max seconds]      (prints a JSON line: what it found)
 
 loop: finds a seamless loop in the song and writes the file the page loops a window of (`epicMusic.ts` `loopWindow`):
   - the song's tempo, from its onsets' autocorrelation, so the loop can be a whole number of bars;
@@ -11,6 +11,11 @@ loop: finds a seamless loop in the song and writes the file the page loops a win
   - the file: 0.1 s of silence (the page plays from `LOOP_START`), the song from its start to B, its last XFADE seconds crossfaded
     (equal power) into the music just before A, then a further 1.2 s of the music from A, so the page's window [A, B] joins itself
     cleanly however a decoder trims the file's ends. The intro before A plays once.
+whole: a piece too short to find a loop in, played as written and then again: the silence round it trimmed, its last WHOLE_XF seconds
+  crossfaded (equal power) into its first, so the page loops [WHOLE_XF, its end]: it is heard whole the first time, and repeats without
+  a gap or a jump after.
+native: a piece its composer made as a seamless loop: played whole as made, its end running straight into its start (no crossfade),
+  the page looping [0, its end].
 once: a sting: the silence before and after it trimmed (under -55 dBFS), a short fade only if it is cut before it rings out; one longer
   than [max seconds] (a whole piece offered as a sting) is cut there, at its quietest moment in the last few seconds before it, with a
   1.5 s fade.
@@ -128,6 +133,33 @@ def render_loop(x, a, b):
     return np.concatenate([np.zeros((int(LEAD * SR), 2), np.float32), head, tail])
 
 
+WHOLE_XF = 1.0
+
+
+def trim(x, floor=-50):
+    peak = np.abs(x).max(axis=1)
+    on = np.where(peak > 10 ** (floor / 20))[0]
+    if not len(on):
+        raise SystemExit('the file is silent')
+    return x[on[0]:on[-1] + 1]
+
+
+def render_whole(x):
+    x = trim(x)
+    xf = int(WHOLE_XF * SR)
+    t = np.linspace(0, np.pi / 2, xf)[:, None]
+    head = x.copy()
+    head[-xf:] = x[-xf:] * np.cos(t) + x[:xf] * np.sin(t)
+    tail = x[xf:xf + int(TAIL * SR)]
+    y = np.concatenate([np.zeros((int(LEAD * SR), 2), np.float32), head, tail])
+    return y, xf, len(x)
+
+
+def render_native(x):
+    y = np.concatenate([np.zeros((int(LEAD * SR), 2), np.float32), x, x[:int(TAIL * SR)]])
+    return y, 0, len(x)
+
+
 def render_once(x, most=None):
     mono = np.abs(x).max(axis=1)
     on = np.where(mono > 10 ** (-55 / 20))[0]
@@ -158,6 +190,12 @@ def main():
         y = render_once(x, float(sys.argv[4]) if len(sys.argv) > 4 else None)
         write(out, y)
         print(json.dumps({'kind': 'once', 'seconds': round(len(y) / SR, 4), 'start': 0}))
+        return
+    if kind in ('whole', 'native'):
+        y, a, b = render_whole(x) if kind == 'whole' else render_native(x)
+        write(out, y)
+        seam = float(np.abs(y[int(LEAD * SR) + b - 1] - y[int(LEAD * SR) + a]).max())
+        print(json.dumps({'kind': kind, 'start': round(a / SR, 4), 'seconds': round(b / SR, 4), 'song': round(len(x) / SR, 2), 'seam': round(seam, 4)}))
         return
     a, b, beat, sim, corr = find_loop(x)
     y = render_loop(x, a, b)

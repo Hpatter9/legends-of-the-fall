@@ -27,8 +27,13 @@ const measuresOf = (id: MusicFile): { lufs: number; tp: number; phone: number } 
  *  track, the heralds) came out 2 to 5 LU quieter on a phone than one that is bright (the camp, the opening): docs/notes/sound-pass.md. */
 export function playbackLufs(id: MusicFile): number {
   const m = measuresOf(id);
-  return (m.lufs + m.phone) / 2;
+  // (MUSIC-REDO: a track almost all bass, quieter on a phone than any of the old ones, is never counted more than PLAIN_SPAN under its
+  //  plain loudness, so its trim does not make it loud on headphones; no older file reaches the cap)
+  return Math.max((m.lufs + m.phone) / 2, m.lufs - PLAIN_SPAN);
 }
+
+/** How far a track's playback loudness may sit under its plain loudness (LU): the most a bass-heavy track is lifted for a phone. */
+export const PLAIN_SPAN = 2.5;
 
 /** The playback loudness every loop is trimmed to (LUFS, in the file), about the files' middle so no trim is large. */
 export const PLAYBACK_REF = -19.5;

@@ -1,5 +1,5 @@
 {
- "about": "MUSIC-REDO candidates (docs/notes/music-redo.md): up to three per track of src/render/musicPlan.json, human-composed, licensed CC0, CC-BY 3.0/4.0 or OGA-BY 3.0 (never NC, ND, SA or GPL). `node tools/music-redo/fetch.mjs` downloads each `file` into music-source/candidates-src/ (re-reading its page's licence), `node tools/music-redo/candidates.mjs` makes each a candidate loop for the listening page. `lead`: the candidate to try first for its track (on its brief and how cleanly it loops: none has been heard by ear yet); `notes`: what to know about a track's candidates, and its gaps.",
+ "about": "MUSIC-REDO candidates (docs/notes/music-redo.md): up to three per track of src/render/musicPlan.json, human-composed, licensed CC0, CC-BY 3.0/4.0 or OGA-BY 3.0 (never NC, ND, SA or GPL). `node tools/music-redo/fetch.mjs` downloads each `file` into music-source/candidates-src/ (re-reading its page's licence), `node tools/music-redo/candidates.mjs` makes each a candidate loop for the listening page. `lead`: the candidate to try first for its track (on its brief and how cleanly it loops: none has been heard by ear yet); `notes`: what to know about a track's candidates, and its gaps. `play: whole`: a piece too short to find a loop in, played whole and repeated (`loop.py`'s whole). `play: native`: a piece its composer made as a seamless loop, played whole as made.",
  "candidates": [
   {
    "track": "camp",
@@ -119,7 +119,8 @@
    "site": "OpenGameArt",
    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
    "why": "an epic boss battle in the God of War manner, seamlessly looping, CC0",
-   "credit": "\"Boss Battle Music\" by Juhani Junkala (SubspaceAudio, OpenGameArt.org), CC0 (no credit required)"
+   "credit": "\"Boss Battle Music\" by Juhani Junkala (SubspaceAudio, OpenGameArt.org), CC0 (no credit required)",
+   "play": "native"
   },
   {
    "track": "deploy",
@@ -359,7 +360,8 @@
    "site": "OpenGameArt",
    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
    "why": "an orchestral title theme, CC0",
-   "credit": "\"Unexplored (short ver.) [Orchestra Music]\" by TAD (OpenGameArt.org), CC0 (no credit required)"
+   "credit": "\"Unexplored (short ver.) [Orchestra Music]\" by TAD (OpenGameArt.org), CC0 (no credit required)",
+   "play": "whole"
   },
   {
    "track": "solemn",
@@ -439,7 +441,8 @@
    "site": "OpenGameArt",
    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
    "why": "a medieval minstrel dance, looped, CC0",
-   "credit": "\"Medieval: Minstrel Dance\" by RandomMind (OpenGameArt.org), CC0 (no credit required)"
+   "credit": "\"Medieval: Minstrel Dance\" by RandomMind (OpenGameArt.org), CC0 (no credit required)",
+   "play": "native"
   },
   {
    "track": "spire",

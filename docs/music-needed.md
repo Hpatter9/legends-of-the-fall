@@ -27,22 +27,22 @@ Priority 1: heard all the time; 2: heard often; 3: heard now and then.
 | Priority | Track | File name | Length | Loop or once | Status | Plays for (old tracks) |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **The Last Keep (Home)** | `camp` | 2:30 | Loop | 3 candidates | `camp`, `tavern` |
-| 1 | **Hold the Line (Battle)** | `battle` | 2:30 | Loop | 3 candidates | `battle` |
-| 1 | **The Warlord Comes (Boss)** | `boss` | 2:00 | Loop | 3 candidates | `boss` |
+| 1 | **Hold the Line (Battle)** | `battle` | 2:30 | Loop | Landed | `battle` |
+| 1 | **The Warlord Comes (Boss)** | `boss` | 2:00 | Loop | Landed | `boss` |
 | 1 | **War Council (Deploy)** | `deploy` | 2:00 | Loop | 3 candidates, likely a gap | `deploy` |
-| 1 | **The Field Is Ours (Victory)** | `victory` | 0:12 | Once | 3 candidates | `victory` |
-| 1 | **The Keep Falls (Defeat)** | `defeat` | 0:12 | Once | 3 candidates | `defeat` |
-| 1 | **Banners Raised (Triumph)** | `triumph` | 1:30 | Loop | 3 candidates | `triumph` |
-| 2 | **The Calamity's Shadow (Dark Map)** | `calmap` | 2:00 | Loop | 3 candidates | `calmap`, `tower` |
-| 2 | **Prologue of the Last Keep (Opening)** | `opening` | 1:30 | Loop | 3 candidates | `opening` |
-| 2 | **Embers of the Fallen (Solemn)** | `solemn` | 1:30 | Loop | 3 candidates | `solemn` |
-| 2 | **Mischief in the Keep (Wry)** | `comic` | 1:15 | Loop | 3 candidates | `comic` |
+| 1 | **The Field Is Ours (Victory)** | `victory` | 0:12 | Once | Landed | `victory` |
+| 1 | **The Keep Falls (Defeat)** | `defeat` | 0:12 | Once | Landed | `defeat` |
+| 1 | **Banners Raised (Triumph)** | `triumph` | 1:30 | Loop | Landed | `triumph` |
+| 2 | **The Calamity's Shadow (Dark Map)** | `calmap` | 2:00 | Loop | Landed | `calmap`, `tower` |
+| 2 | **Prologue of the Last Keep (Opening)** | `opening` | 1:30 | Loop | Landed | `opening` |
+| 2 | **Embers of the Fallen (Solemn)** | `solemn` | 1:30 | Loop | Landed | `solemn` |
+| 2 | **Mischief in the Keep (Wry)** | `comic` | 1:15 | Loop | Landed | `comic` |
 | 2 | **Something Stirs (Suspense)** | `spire` | 1:15 | Loop | 3 candidates | `spire` |
-| 2 | **When the Last Banner Falls (War's End)** | `warend` | 2:00 | Loop | 3 candidates | `warend` |
-| 3 | **Herald of Ash (First Herald)** | `gorvak` | 1:15 | Loop | 3 candidates | `gorvak` |
+| 2 | **When the Last Banner Falls (War's End)** | `warend` | 2:00 | Loop | Landed | `warend` |
+| 3 | **Herald of Ash (First Herald)** | `gorvak` | 1:15 | Loop | Landed | `gorvak` |
 | 3 | **Thorns and Shadow (Heralds II and III)** | `herald2` | 1:15 | Loop | 3 candidates | `herald2`, `herald3` |
-| 3 | **Iron and Ruin (Heralds IV and V)** | `herald4` | 1:15 | Loop | 3 candidates | `herald4`, `herald5` |
-| 3 | **The Last Herald (Karnok)** | `herald6` | 1:30 | Loop | 3 candidates | `herald6` |
+| 3 | **Iron and Ruin (Heralds IV and V)** | `herald4` | 1:15 | Loop | Landed | `herald4`, `herald5` |
+| 3 | **The Last Herald (Karnok)** | `herald6` | 1:30 | Loop | Landed | `herald6` |
 
 17 tracks replace the 21 the game has today (the heralds go from six to four: two pairs share one, and the
 old tavern and tower themes are no longer needed on their own).
