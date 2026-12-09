@@ -1,3 +1,4 @@
+import type { Reach } from './spellShapes';
 import { LAND_TERRAIN, layLandTerrain } from './landTerrain';
 import { passiveHooks, type UnitPv } from './passiveHooks';
 import { isMythic } from './mythicRules';
@@ -365,7 +366,7 @@ export type BattleEvent =
   | { kind: 'blink'; by: number; from: At; to: At }
   /** The line has met the foe (or the player called the charge): the held heroes go (`tactics.ts`). */
   | { kind: 'lineMet'; how: 'met' | 'charge' }
-  | { kind: 'area'; by: number; id: 'volley' | 'meteor'; u: number; v: number; ms: number; r?: number }
+  | { kind: 'area'; by: number; id: 'volley' | 'meteor'; u: number; v: number; ms: number; r?: number; /** OWNER-LIST C: a king's spell's own shape (`spellShapes.ts`; the 3x3 when unset) */ reach?: Reach }
   | { kind: 'arc'; from: number; to: number; ail?: 'shock' }
   | { kind: 'zone'; u: number; v: number; ms: number; what?: 'spikes' | 'smoulder' }
   | { kind: 'trap'; u: number; v: number; ms: number }

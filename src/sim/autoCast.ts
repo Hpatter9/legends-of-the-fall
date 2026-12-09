@@ -25,6 +25,7 @@ import { CHARGE_MAX } from './abilities';
 import { hasAil, isFrozen } from './ailments';
 import { ELITE_FOES } from './eliteFoes';
 import { autoDecree } from './decrees';
+import { inReach, reachOf } from './spellShapes';
 
 /** The least time between two spells cast on their own (ms): a beat for the eye, and no burst of three at once. */
 export const AUTO_GAP_MS = 1500;
@@ -66,6 +67,10 @@ export interface AutoPick {
 }
 
 const at3 = (x: { u: number; v: number }, u: number, v: number) => Math.abs(x.u - u) <= 1 && Math.abs(x.v - v) <= 1;
+/** In the spell's own reach round (u, v) (OWNER-LIST C, `spellShapes.ts`: a 3x3 for most). */
+const inIt = (id: SpellId, x: { u: number; v: number }, u: number, v: number) => inReach(reachOf(id), x, u, v);
+/** How far from a fighter a centre that catches it may lie: one for a 3x3, three for a shape reaching further (a cone, a lance, a 5x5). */
+const spread = (id: SpellId) => (reachOf(id) === 'square3' ? 1 : 3);
 const heroesOf = (b: Battle) => b.units.filter((x) => x.alive && x.side === 'hero' && x.id !== 0);
 const foesOf = (b: Battle) => b.units.filter((x) => x.alive && x.side === 'foe' && !x.under);
 const isBig = (x: Unit) => (x.size ?? 1) > 1;
@@ -76,13 +81,14 @@ const share = (x: Unit) => x.hp / x.maxHp;
 const isKing = (b: Battle, x: Unit) => b.stand?.king === x.id;
 const hurtLine = (b: Battle, x: Unit) => (isKing(b, x) ? KING_HURT : HURT);
 const engaged = (x: Unit, foes: readonly Unit[]) => foes.some((f) => apart(f, x) <= ENGAGED);
-/** The tiles a 3x3 could be centred on to catch these fighters: each one's own tile and the eight round it, on the board, in a fixed order. */
-function centres(b: Battle, xs: readonly Unit[]): { u: number; v: number }[] {
+/** The tiles a 3x3 could be centred on to catch these fighters: each one's own tile and the eight round it, on the board, in a fixed order;
+ *  with a wider `r`, every tile within `r` of each (OWNER-LIST C: a shape reaching further than a 3x3). */
+function centres(b: Battle, xs: readonly Unit[], r = 1): { u: number; v: number }[] {
   const seen = new Set<number>();
   const out: { u: number; v: number }[] = [];
   for (const x of xs)
-    for (let dv = -1; dv <= 1; dv++)
-      for (let du = -1; du <= 1; du++) {
+    for (let dv = -r; dv <= r; dv++)
+      for (let du = -r; du <= r; du++) {
         const u = x.u + du;
         const v = x.v + dv;
         if (!tileAt(b.board, u, v) || seen.has(v * b.board.w + u)) continue;
@@ -116,8 +122,8 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
   // (an area of foes is worth it with enough of them in it, with the boss in it, or with every foe left that is worth a blow)
   const crowd = (n: number, withBoss: boolean, withElite = false) => (withBoss ? n + CROWD : n >= AREA_CROWD || (withElite && n >= 1) ? n : 0);
   const area = (filter: (f: Unit) => boolean = () => true) =>
-    best(centres(b, worthy), (p) => {
-      const hit = worthy.filter((f) => at3(f, p.u, p.v) && filter(f));
+    best(centres(b, worthy, spread(id)), (p) => {
+      const hit = worthy.filter((f) => inIt(id, f, p.u, p.v) && filter(f));
       return crowd(hit.length, hit.some(isBig), hit.some(isElite));
     });
   const inFight = heroes.filter((h) => engaged(h, foes));
@@ -137,8 +143,8 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
     case 'renewal': {
       if (!worthy.length) return;
       const per = (x: Unit) => Math.min(x.maxHp - x.hp, x.maxHp * (id === 'heal' ? HEAL_SHARE : id === 'hearthfire' ? HEARTH_SHARE : RENEWAL_SHARE * (RENEWAL_MS / 1000))) / x.maxHp;
-      const top = best(centres(b, heroes.filter((x) => share(x) < 1)), (p) => {
-        const near = heroes.filter((x) => at3(x, p.u, p.v));
+      const top = best(centres(b, heroes.filter((x) => share(x) < 1), spread(id)), (p) => {
+        const near = heroes.filter((x) => inIt(id, x, p.u, p.v));
         const gain = near.reduce((n, x) => n + per(x), 0);
         const urgent = near.some((x) => share(x) < hurtLine(b, x));
         return urgent || gain >= HEAL_WORTH ? gain + (urgent ? 1 : 0) : 0;
@@ -275,8 +281,8 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
     case 'shatter':
     case 'firewall': {
       // (on the thickest pack at the heroes; Shatter likes its foes frozen or chilled, counted twice)
-      const top = best(centres(b, worthy), (p) => {
-        const hit = worthy.filter((f) => at3(f, p.u, p.v) && engaged(f, heroes));
+      const top = best(centres(b, worthy, spread(id)), (p) => {
+        const hit = worthy.filter((f) => inIt(id, f, p.u, p.v) && engaged(f, heroes));
         const n = crowd(hit.length, hit.some(isBig), hit.some(isElite));
         return n && id === 'shatter' ? n + hit.filter((f) => isFrozen(b, f) || hasAil(f, 'chill', b.t)).length : n;
       });

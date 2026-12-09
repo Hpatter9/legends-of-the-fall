@@ -9,6 +9,7 @@
 import { tileAt, type At, type Board } from '../sim/board';
 import type { SpellId } from '../sim/spells';
 import { SPELLS } from '../sim/spells';
+import { reachOf, reachTilesOn, type Reach } from '../sim/spellShapes';
 
 /** Every tile within `r` of (u, v) on the board: a square (`'square'`, the grid's 3x3 counting) or a diamond (`'diamond'`, Manhattan reach). */
 export function tilesWithin(board: Board, u: number, v: number, r: number, shape: 'square' | 'diamond'): At[] {
@@ -50,7 +51,9 @@ export const AREA_REACH: Readonly<Record<string, { reach: number; help?: true; b
 
 /** The tiles an `area` event's mark covers: the sim's 3x3 (`landArea`: Chebyshev 1 + `r`) round its tile, or, for a move in `AREA_REACH`, its
  *  diamond. `skill` is the key of the skill cast that tick (or last). */
-export function areaTiles(board: Board, e: { u: number; v: number; r?: number }, skill?: string): { tiles: At[]; help: boolean; burns?: number } {
+export function areaTiles(board: Board, e: { u: number; v: number; r?: number; reach?: Reach }, skill?: string): { tiles: At[]; help: boolean; burns?: number } {
+  // (OWNER-LIST C: a king's spell landing in its own shape, `spellShapes.ts`)
+  if (e.reach) return { tiles: reachTilesOn(e.reach, e.u, e.v, board.w, board.d).filter((t) => tileAt(board, t.u, t.v)), help: false };
   const m = skill ? AREA_REACH[skill] : undefined;
   if (m) return { tiles: tilesWithin(board, e.u, e.v, m.reach, 'diamond'), help: !!m.help, ...(m.burns ? { burns: m.burns } : {}) };
   return { tiles: tilesWithin(board, e.u, e.v, 1 + (e.r ?? 0), 'square'), help: false };
@@ -66,7 +69,7 @@ export function areaSkill(tickCast: string | undefined, lastCast: string | undef
 
 /** The tiles a king's spell touches, aimed at (u, v), at rank `rank` (`rankOf`; 3 is the top): none for a spell that goes everywhere; the
  *  aimed column for the Lance; the aimed row for the Sunbeam (and a row either side at the top rank); the wall's row for the walls (one tile
- *  either side, two at the top rank, `rowTiles`); else the 3x3 (`inArea`). As `castSpell` reads them. */
+ *  either side, two at the top rank, `rowTiles`); else the spell's own reach (`spellShapes.ts`: the 3x3 for most). As `castSpell` reads them. */
 export function spellTiles(board: Board, id: SpellId, u: number, v: number, rank = 1): At[] {
   const top = rank >= 3;
   if (SPELLS[id]?.target === 'all') return [];
@@ -89,6 +92,9 @@ export function spellTiles(board: Board, id: SpellId, u: number, v: number, rank
     return out;
   }
   if (id === 'gravityWell') return tilesWithin(board, u, v, 2, 'square');
+  // (OWNER-LIST C: a spell's own shape, `spellShapes.ts`; the 3x3 for the rest)
+  const r = reachOf(id);
+  if (r !== 'square3') return reachTilesOn(r, u, v, board.w, board.d).filter((t) => tileAt(board, t.u, t.v));
   return tilesWithin(board, u, v, 1, 'square');
 }
 

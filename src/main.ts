@@ -189,10 +189,10 @@ import { momentSpeed, noteSeen, seenOf } from './ultShowRules';
 import { anyUltimate, ultFull } from './sim/heroKits';
 import { armiesFocusAfterClear } from './screenRules';
 import { startAwake } from './render/awake';
-import { canAfford, castSpell, SPELLS, type SpellId } from './sim/spells';
+import { canAfford, castSpell, rankOf as spellRank, SPELLS, type SpellId } from './sim/spells';
 import { autoHolds, holdLines, type AutoHold } from './sim/autoHold';
 import { bindSpellbook } from './spellbook';
-import { snapSpell } from './sim/spellAim';
+import { harmsFoes, snapSpell } from './sim/spellAim';
 import { fitSchool, schoolOf } from './sim/schools';
 import { armDecree, castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId } from './sim/decrees';
 import { lockVista, setBackdrop, setVistaRest, panBackdrop } from './render/backdrop';
@@ -353,8 +353,6 @@ const PASS_FADE_MS = 450;
 /** POPUP-GUARD: the longest the short card waits for its lines to be read before it goes on by itself (a tap on it goes on at once). */
 const CARD_READ_MAX_MS = 5000;
 
-/** The spells that hurt foes (their 3x3 shows red). */
-const HURTING = new Set<SpellId>(['meteor', 'smite', 'chain', 'poison', 'frost']);
 /** COMBAT-KING: the War Horn's size in a fight and the tactic button's (eidolons.css, paintedButtons.css), to stand Advance over the horn. */
 const HORN_PX = 56;
 const TACTIC_PX = 48;
@@ -6341,9 +6339,10 @@ class Game {
     const b = this.b;
     this.boardView.clearMarks();
     if (b.phase === 'fight' && this.spell && this.hover) {
-      // the spell's 3x3 around the tile under the finger
-      for (let du = -1; du <= 1; du++)
-        for (let dv = -1; dv <= 1; dv++) if (tileAt(b.board, this.hover[0] + du, this.hover[1] + dv)) this.boardView.mark(this.hover[0] + du, this.hover[1] + dv, HURTING.has(this.spell) ? 'bad' : 'chosen');
+      // the tiles the spell will reach round the tile under the finger, its true shape (OWNER-LIST C: `spellTiles`, as the cast and its
+      // effects read it: a 3x3, a diamond, a cone, a column...), red where it harms foes
+      const harm = harmsFoes(this.spell) ? 'bad' : 'chosen';
+      for (const t of spellTiles(b.board, this.spell, this.hover[0], this.hover[1], spellRank(b, this.spell))) this.boardView.mark(t.u, t.v, harm);
     }
     if (b.phase !== 'deploy') return;
     // (RUNE-FLOAT: a rune held lights the heroes that can take it, the one under the finger gold or red)

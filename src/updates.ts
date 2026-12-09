@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.736.0',
+    date: '2026-12-08',
+    title: 'Spells take shape',
+    notes: ['The king\'s spells each strike their own shape: diamonds, crosses, cones, rings, lances, wide squares or one tile. Fewer tiles hit harder.', 'The aim shows each spell\'s true shape, and its card names its reach.', 'Fixed: the odd blocks of shade or glow over part of the board in some lands.'],
+  },
+  {
     version: '0.735.0',
     date: '2026-12-08',
     title: 'Gear makes way for relics',

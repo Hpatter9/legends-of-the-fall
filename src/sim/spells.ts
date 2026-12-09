@@ -1,6 +1,6 @@
 // The king's spell cards, King God Castle style: the one thing the player does during a fight. Mana fills slowly over
 // the fight; a spell costs some and then has to cool down. Each spell also has a power rating (shown as pips in the spellbook; the power
-// budget it once counted against went with the Schools of the Crown: `schools.ts` holds the loadout's rules now). Most work on a 3x3 of tiles; Rally, Earthquake, Battle Cry and Bulwark need no tile. `castSpell` is the only way in; it
+// budget it once counted against went with the Schools of the Crown: `schools.ts` holds the loadout's rules now). Most work on a 3x3 of tiles, some on a shape of their own (OWNER-LIST C: `spellShapes.ts`); Rally, Earthquake, Battle Cry and Bulwark need no tile. `castSpell` is the only way in; it
 // checks the mana, the cooldown and the tile, and leaves its events for the next tick to hand to the renderer.
 //
 // Pure rules: no Pixi, no DOM, no randomness (a cast does the same every time).
@@ -16,6 +16,7 @@ import { displace, moveMany } from './toolkit/move';
 import { relicFoeSlow, relicMana, relicSpeed } from './relicFight';
 import { perkSpeed, perkSpell, spellCost, spellHook, spellPower } from './traitPerks';
 import { keptCast, keptDecreeMult } from './keptFight';
+import { inReach, reachOf, reachScale, type Reach } from './spellShapes';
 
 export type SpellId =
   | 'heal' | 'meteor' | 'haste' | 'shield' | 'chain' | 'frost' | 'rally' | 'quake' | 'smite' | 'resurrect' | 'poison'
@@ -122,19 +123,19 @@ export const BASIC_MANA = 1;
 
 export const SPELLS: Record<SpellId, Spell> = {
   heal: sp('heal', 'Heal', 'Heroes in a 3x3 regain 40% of their health', 3, 6000, 2),
-  meteor: sp('meteor', 'Meteor', 'A meteor blasts the foes in a 3x3', 5, 10000, 4),
+  meteor: sp('meteor', 'Meteor', 'A meteor blasts the foes in a diamond five tiles across', 5, 10000, 4),
   haste: sp('haste', 'Haste', 'Heroes in a 3x3 attack and move 50% faster for 5s', 3, 8000, 2),
   shield: sp('shield', 'Shield', 'Heroes in a 3x3 gain a shield worth 40% of their health for 6s', 3, 8000, 2),
-  smite: sp('smite', 'Smite', 'A bolt of light strikes the sturdiest foe in a 3x3 for great damage', 3, 8000, 3),
+  smite: sp('smite', 'Smite', 'A bolt of light strikes the foe on the tapped tile for great damage', 3, 8000, 3),
   chain: sp('chain', 'Chain Lightning', 'Lightning hits a foe in a 3x3, then leaps to three more, weaker each time', 4, 9000, 3),
-  poison: sp('poison', 'Poison Cloud', 'A cloud on a 3x3 poisons foes inside it for 6s', 4, 12000, 3),
-  frost: sp('frost', 'Frost Nova', 'Foes in a 3x3 freeze for 2s, then move and strike at half speed', 4, 12000, 3),
+  poison: sp('poison', 'Poison Cloud', 'A cloud on a 5x5 poisons foes inside it for 6s', 4, 12000, 3),
+  frost: sp('frost', 'Frost Nova', 'Foes in the ring round the tapped tile freeze for 2s, then move and strike at half speed', 4, 12000, 3),
   rally: sp('rally', 'Rally', 'Every hero attacks 25% harder for 8s', 4, 14000, 3, 'all'),
   quake: sp('quake', 'Earthquake', 'The ground shakes: every foe on low ground takes damage', 5, 14000, 4, 'all'),
   resurrect: sp('resurrect', 'Resurrect', 'A fallen hero in a 3x3 rises with half its health', 5, 20000, 5),
   cleanse: sp('cleanse', 'Cleanse', 'Heroes in a 3x3 shake off burns, bleeding, curses, slows, holds and charms, and regain 15% of their health', 2, 8000, 1),
   blink: sp('blink', 'Blink', 'Your most wounded hero leaps to the tapped tile and cannot be targeted for 1.5s', 3, 12000, 2),
-  hex: sp('hex', 'Hex', 'Foes in a 3x3 strike 30% weaker for 8s', 3, 10000, 2),
+  hex: sp('hex', 'Hex', 'Foes in a cone opening up the board from the tapped tile strike 30% weaker for 8s', 3, 10000, 2),
   lance: sp('lance', 'Light Lance', 'A beam of light runs down a whole column and hits every foe in it', 4, 9000, 3),
   renewal: sp('renewal', 'Renewal', 'Heroes in a 3x3 regain 8% of their health every second for 8s', 4, 14000, 3),
   deepfreeze: sp('deepfreeze', 'Deep Freeze', 'The sturdiest foe in a 3x3 is frozen for 4s and takes 30% more from every blow', 4, 12000, 3),
@@ -145,10 +146,10 @@ export const SPELLS: Record<SpellId, Spell> = {
   // (KING-SPELLS batch 4: the schools' new spells, docs/notes/king-spells-b4.md)
   firewall: sp('firewall', 'Wall of Fire', 'A wall of fire three tiles wide burns the foes that stand in it or cross it for 6s', 4, 12000, 3),
   icewall: sp('icewall', 'Ice Wall', 'A wall of ice three tiles wide bars the foes\' way for 6s and chills those beside it', 3, 12000, 2),
-  shatter: sp('shatter', 'Shatter', 'Foes in a 3x3 take a heavy blow, twice as heavy on a frozen or chilled foe', 4, 10000, 3),
-  gale: sp('gale', 'Gale', 'A gust throws the foes in a 3x3 two tiles back from your heroes', 3, 10000, 2),
+  shatter: sp('shatter', 'Shatter', 'Foes in a cross of five tiles take a heavy blow, twice as heavy on a frozen or chilled foe', 4, 10000, 3),
+  gale: sp('gale', 'Gale', 'A gust blown up the board in a cone from the tapped tile throws the foes in it two tiles back from your heroes', 3, 10000, 2),
   thunderclap: sp('thunderclap', 'Thunderclap', 'Thunder strikes every foe beside a hero and stuns it for 1s', 4, 12000, 3, 'all'),
-  snare: sp('snare', 'Thorn Snare', 'Thorns hold the foes in a 3x3 still for 2s', 3, 12000, 2),
+  snare: sp('snare', 'Thorn Snare', 'Thorns run four tiles up the board from the tapped tile and hold the foes on them still for 3s', 3, 12000, 2),
   charm: sp('charm', 'Charm', 'The sturdiest foe in a 3x3 (never a boss) fights for you for 4s', 4, 14000, 3),
   foresight: sp('foresight', 'Foresight', 'Heroes in a 3x3 slip from sight for 2s: no foe can single them out', 3, 12000, 2),
   sunbeam: sp('sunbeam', 'Sunbeam', 'A beam of sun runs along the tapped row and burns every foe in it', 4, 9000, 3),
@@ -165,10 +166,10 @@ export const SPELLS: Record<SpellId, Spell> = {
   unbroken: sp('unbroken', 'Unbroken', 'For 4s no hero can fall below 1 health', 8, 30000, 5, 'all'),
   ember: basic('ember', 'Ember', 'A firebolt strikes the sturdiest foe in a 3x3 and sets it burning. Free, and gives 1 mana back'),
   hearthfire: sp('hearthfire', 'Hearthfire', 'Heroes in a 3x3 regain 30% of their health', 3, 8000, 2),
-  cinders: basic('cinders', 'Cinders', 'Sparks fall on a 3x3 and set every foe in it burning. Free, and gives 1 mana back'),
+  cinders: basic('cinders', 'Cinders', 'Sparks blow up the board in a cone from the tapped tile and set every foe in it burning. Free, and gives 1 mana back'),
   flameLeap: sp('flameLeap', 'Flame Leap', 'Your hero nearest the tapped tile leaps onto it, and the foes beside it take a blow and burn', 3, 12000, 2),
   phoenix: sp('phoenix', 'Phoenix Ash', 'A fallen hero in a 3x3 rises from the ash with 40% of its health and a shield of 20%', 5, 20000, 5),
-  inferno: sp('inferno', 'Inferno', 'The ground of a 3x3 erupts a moment later: a heavy blow, three times as heavy on a burning foe', 5, 12000, 4),
+  inferno: sp('inferno', 'Inferno', 'The ground of a 5x5 erupts a moment later: a blow, three times as heavy on a burning foe', 5, 12000, 4),
   heatHaze: sp('heatHaze', 'Heat Haze', 'Heroes in a 3x3 shimmer in the heat: they take half damage for 3s', 4, 14000, 3),
   sunspark: basic('sunspark', 'Sunspark', 'A mote of light strikes the foe nearest the tapped tile, and your most wounded hero heals by half the harm. Free, and gives 1 mana back'),
   viperStrike: basic('viperStrike', 'Viper Strike', 'A fang of light bites the sturdiest foe in a 3x3 and poisons it twice. Free, and gives 1 mana back'),
@@ -177,13 +178,13 @@ export const SPELLS: Record<SpellId, Spell> = {
   // (KING-FIRST 5: the other five schools' new spells, docs/notes/king-first-5.md)
   iceShard: basic('iceShard', 'Ice Shard', 'A shard strikes the sturdiest foe in a 3x3 and chills it. Free, and gives 1 mana back'),
   frostArmour: sp('frostArmour', 'Frost Armour', 'Heroes in a 3x3 gain a shield worth 35% of their health for 6s', 3, 8000, 2),
-  hail: basic('hail', 'Hail', 'Hail strikes every foe in a 3x3 lightly and chills it. Free, and gives 1 mana back'),
+  hail: basic('hail', 'Hail', 'Hail strikes every foe in a 5x5 lightly and chills it. Free, and gives 1 mana back'),
   mendingFrost: sp('mendingFrost', 'Mending Frost', 'Heroes in a 3x3 regain 30% of their health', 4, 10000, 3),
   glacier: sp('glacier', 'Glacier', 'The tapped row turns to ice: every foe on it is chilled and slowed', 4, 14000, 3),
   absoluteZero: sp('absoluteZero', 'Absolute Zero', 'Every foe is frozen for 3s', 8, 30000, 5, 'all'),
   spark: basic('spark', 'Spark', 'A spark strikes the foe nearest the tapped tile and shocks it. Free, and gives 1 mana back'),
-  squall: sp('squall', 'Squall', 'Rain on a 3x3: heroes in it regain 8% of their health every second for 5s', 3, 10000, 2),
-  staticShock: basic('staticShock', 'Static', 'Every foe in a 3x3 is shocked. Free, and gives 1 mana back'),
+  squall: sp('squall', 'Squall', 'Rain on a 5x5: heroes in it regain 4.8% of their health every second for 5s', 3, 10000, 2),
+  staticShock: basic('staticShock', 'Static', 'Every foe in a cross five tiles each way is shocked. Free, and gives 1 mana back'),
   seaSpray: sp('seaSpray', 'Sea Spray', 'Every hero gains a shield worth 20% of its health and is hasted for 3s', 4, 14000, 3, 'all'),
   ballLightning: sp('ballLightning', 'Ball Lightning', 'A ball of lightning rolls down the tapped column, striking and shocking each foe it passes', 5, 12000, 4),
   eyeOfStorm: sp('eyeOfStorm', 'Eye of the Storm', 'Lightning strikes the six sturdiest foes and shocks them', 8, 30000, 5, 'all'),
@@ -191,10 +192,10 @@ export const SPELLS: Record<SpellId, Spell> = {
   rosewater: sp('rosewater', 'Rosewater', 'Heroes in a 3x3 regain 35% of their health', 3, 8000, 2),
   briarLash: basic('briarLash', 'Briar Lash', 'A lash along the tapped row strikes every foe in it lightly and chills it. Free, and gives 1 mana back'),
   thornMantle: sp('thornMantle', 'Thorn Mantle', 'Heroes in a 3x3 gain a shield worth 30% of their health for 6s', 4, 12000, 3),
-  wilt: sp('wilt', 'Wilt', 'Foes in a 3x3 lose their shields and take a blow', 4, 12000, 3),
+  wilt: sp('wilt', 'Wilt', 'Foes in a diamond five tiles across lose their shields and take a blow', 4, 12000, 3),
   gardensDue: sp('gardensDue', 'The Garden\'s Due', 'Every poisoned or hexed foe takes a heavy blow', 7, 24000, 5, 'all'),
   moonbeam: basic('moonbeam', 'Moonbeam', 'A beam strikes the sturdiest foe in a 3x3. Free, and gives 1 mana back'),
-  fallingStar: basic('fallingStar', 'Falling Star', 'A small star lands on a 3x3 a moment later. Free, and gives 1 mana back'),
+  fallingStar: basic('fallingStar', 'Falling Star', 'A small star lands on a cross of five tiles a moment later. Free, and gives 1 mana back'),
   gravityWell: sp('gravityWell', 'Gravity Well', 'Foes within two tiles of the tapped tile are pulled towards it', 4, 12000, 3),
   comet: sp('comet', 'Comet', 'A comet crosses the tapped row and strikes every foe in it', 5, 12000, 4),
   timeSlip: sp('timeSlip', 'Time Slip', 'Every hero\'s skill meter jumps by 30, and the king\'s other spells cool 3s sooner', 5, 20000, 4, 'all'),
@@ -225,9 +226,11 @@ export interface Fall {
   power?: number;
   /** KING-FIRST: an Inferno's eruption: three times as heavy on a burning foe, and (at the top rank) it sets the rest burning. */
   fire?: { burn: boolean };
+  /** OWNER-LIST C: the shape it lands on (`spellShapes.ts`; the 3x3 when unset, as a Meteor Shower's stars land). */
+  reach?: Reach;
 }
 
-/** A poison cloud over the 3x3 around a tile. */
+/** A poison cloud over the tiles round a tile (its `reach`: the 3x3 when unset). */
 export interface Cloud {
   u: number;
   v: number;
@@ -235,6 +238,8 @@ export interface Cloud {
   next: number;
   /** The rank's strength it bites with (1 when unset). */
   mult?: number;
+  /** OWNER-LIST C: the shape it hangs over (`spellShapes.ts`). */
+  reach?: Reach;
 }
 
 /** The spell state a battle carries. */
@@ -496,8 +501,8 @@ export const fallenFoesIn = (b: Battle, u: number, v: number) =>
     .filter((x) => !x.alive && x.side === 'foe' && (x.size ?? 1) <= 1 && !defOf(x).summon && inArea(x, u, v) && !b.spells.risen?.includes(x.id) && !unitAt(b, x.u, x.v))
     .sort((x, y) => apart(x, { u, v }) - apart(y, { u, v }) || x.id - y.id);
 
-/** The foes in the 3x3 around a tile, in id order. */
-const foesIn = (b: Battle, u: number, v: number) => b.units.filter((x) => x.alive && x.side === 'foe' && inArea(x, u, v));
+/** The foes in the 3x3 around a tile, in id order; or, given the spell, in its own reach (OWNER-LIST C: `spellShapes.ts`). */
+const foesIn = (b: Battle, u: number, v: number, id?: SpellId) => b.units.filter((x) => x.alive && x.side === 'foe' && (id ? inReach(reachOf(id), x, u, v) : inArea(x, u, v)));
 /** The fallen hero a Resurrect on this tile would lift: the nearest in the 3x3 whose tile is free. None in the Last Stand, where the fallen stay down. */
 export const fallenIn = (b: Battle, u: number, v: number) =>
   b.stand ? undefined : b.units
@@ -671,14 +676,17 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   // (KING-FIRST 9: a passive plays the spell its own way; the rest (the mana back, the perks' echo) follows as ever)
   if (!(pass && passiveCast(b, id, pass, u, v, { ev, pot, top, wallTiles })))
   switch (id) {
-    case 'meteor':
-      s.falls.push({ at: b.t + METEOR_MS, u, v, ...(pot !== 1 ? { mult: pot } : {}) });
-      ev.push({ kind: 'area', by: 0, id: 'meteor', u, v, ms: METEOR_MS });
+    case 'meteor': {
+      // (OWNER-LIST C: a diamond's crater, each foe struck by its share: `spellShapes.ts`)
+      const m = pot * reachScale(id);
+      s.falls.push({ at: b.t + METEOR_MS, u, v, reach: reachOf(id), ...(m !== 1 ? { mult: m } : {}) });
+      ev.push({ kind: 'area', by: 0, id: 'meteor', u, v, ms: METEOR_MS, reach: reachOf(id) });
       if (top) {
-        s.falls.push({ at: b.t + METEOR_MS + 600, u, v, power: METEOR_POWER / 2, mult: pot });
-        ev.push({ kind: 'area', by: 0, id: 'meteor', u, v, ms: METEOR_MS + 600 });
+        s.falls.push({ at: b.t + METEOR_MS + 600, u, v, power: METEOR_POWER / 2, mult: m, reach: reachOf(id) });
+        ev.push({ kind: 'area', by: 0, id: 'meteor', u, v, ms: METEOR_MS + 600, reach: reachOf(id) });
       }
       break;
+    }
     case 'heal':
     case 'haste':
     case 'shield':
@@ -708,10 +716,10 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       }
       break;
     case 'smite': {
-      const target = foesIn(b, u, v).sort((x, y) => y.hp - x.hp || x.id - y.id)[0];
+      const target = foesIn(b, u, v, id).sort((x, y) => y.hp - x.hp || x.id - y.id)[0];
       if (target) {
         fx(target);
-        kingStrike(b, target, SMITE_POWER * pot, true, ev);
+        kingStrike(b, target, SMITE_POWER * reachScale(id) * pot, true, ev);
         if (top && target.alive && freezeFor(b, target, 1000, true)) target.step = undefined;
       }
       break;
@@ -735,7 +743,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       break;
     }
     case 'frost':
-      for (const x of foesIn(b, u, v)) {
+      for (const x of foesIn(b, u, v, id)) {
         if (freezeFor(b, x, top ? 3000 : FREEZE_MS, true)) x.step = undefined;
         chillFor(b, x, SLOW_MS, true, true);
         fx(x);
@@ -748,7 +756,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       }
       break;
     case 'poison':
-      s.clouds.push({ u, v, until: b.t + POISON_MS + (top ? 3000 : 0), next: b.t + POISON_EVERY, ...(pot !== 1 ? { mult: pot } : {}) });
+      s.clouds.push({ u, v, until: b.t + POISON_MS + (top ? 3000 : 0), next: b.t + POISON_EVERY, reach: reachOf(id), ...(pot * reachScale(id) !== 1 ? { mult: pot * reachScale(id) } : {}) });
       break;
     case 'lance':
       for (const x of b.units.filter((y) => y.alive && y.side === 'foe' && y.u === u).sort((y, z) => y.v - z.v || y.id - z.id)) {
@@ -864,7 +872,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       }
       break;
     case 'cinders':
-      for (const x of foesIn(b, u, v)) {
+      for (const x of foesIn(b, u, v, id)) {
         fx(x);
         if (top) kingStrike(b, x, CINDER_POWER * pot, false, ev);
         if (x.alive) burnFor(b, KING, x);
@@ -896,8 +904,8 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       break;
     }
     case 'inferno':
-      s.falls.push({ at: b.t + INFERNO_MS, u, v, power: INFERNO_POWER, fire: { burn: top }, ...(pot !== 1 ? { mult: pot } : {}) });
-      ev.push({ kind: 'area', by: 0, id: 'meteor', u, v, ms: INFERNO_MS });
+      s.falls.push({ at: b.t + INFERNO_MS, u, v, power: INFERNO_POWER, fire: { burn: top }, reach: reachOf(id), ...(pot * reachScale(id) !== 1 ? { mult: pot * reachScale(id) } : {}) });
+      ev.push({ kind: 'area', by: 0, id: 'meteor', u, v, ms: INFERNO_MS, reach: reachOf(id) });
       break;
     case 'heatHaze':
       for (const x of b.units) {
@@ -940,19 +948,20 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     case 'moonbeam': case 'comet': case 'graveBolt': case 'boneSpear': case 'deathMark': {
       const k = STRIKES[id]!;
       const all = b.units.filter((y) => y.alive && y.side === 'foe');
-      const hit = k.shape === 'area' ? foesIn(b, u, v)
+      const hit = k.shape === 'area' ? foesIn(b, u, v, id)
         : k.shape === 'row' ? all.filter((y) => y.v === v).sort((y, z) => y.u - z.u || y.id - z.id)
         : k.shape === 'col' ? all.filter((y) => y.u === u).sort((y, z) => y.v - z.v || y.id - z.id)
         : k.shape === 'near' ? [nearestFoeIn(b, u, v)].filter((y): y is Unit => !!y).concat(top && id === 'spark' ? all.filter((y) => y !== nearestFoeIn(b, u, v) && apart(y, { u, v }) <= 3).sort((y, z) => apart(y, { u, v }) - apart(z, { u, v }) || y.id - z.id).slice(0, 1) : [])
         : foesIn(b, u, v).sort((y, z) => z.hp - y.hp || y.id - z.id).slice(0, 1);
       // (Moonbeam grows a little with each spell cast this fight: its rider)
       const casts = top && id === 'moonbeam' ? (b.log ?? []).filter((e) => e.kind === 'spell').length : 0;
-      const power = k.power * (top ? (STRIKE_TOP[id] ?? 1) : 1) * (1 + 0.1 * Math.min(10, casts));
+      // (OWNER-LIST C: an area's strike by its shape's share: `spellShapes.ts`)
+      const power = k.power * (top ? (STRIKE_TOP[id] ?? 1) : 1) * (1 + 0.1 * Math.min(10, casts)) * (k.shape === 'area' ? reachScale(id) : 1);
       for (const x of hit) {
         fx(x);
         if (id === 'wilt') x.shield = undefined;
         if (power > 0) kingStrike(b, x, power * pot, !!k.heavy, ev);
-        else if (top && id === 'staticShock') kingStrike(b, x, 20 * pot, false, ev);
+        else if (top && id === 'staticShock') kingStrike(b, x, 20 * reachScale(id) * pot, false, ev);
         if (!x.alive) continue;
         if (k.ail === 'chill') chillFor(b, x, SLOW_MS, true, true);
         else if (k.ail === 'shock') shockFor(b, KING, x);
@@ -997,8 +1006,8 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       break;
     case 'squall':
       for (const x of b.units) {
-        if (!x.alive || x.side !== 'hero' || !inArea(x, u, v)) continue;
-        x.hot = { amount: x.maxHp * SQUALL_SHARE * pot, every: 1000, next: b.t + 1000, until: b.t + (top ? 8000 : SQUALL_MS) + 1, by: x.id };
+        if (!x.alive || x.side !== 'hero' || !inReach(reachOf(id), x, u, v)) continue;
+        x.hot = { amount: x.maxHp * SQUALL_SHARE * reachScale(id) * pot, every: 1000, next: b.t + 1000, until: b.t + (top ? 8000 : SQUALL_MS) + 1, by: x.id };
         fx(x);
       }
       break;
@@ -1025,8 +1034,8 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       }
       break;
     case 'fallingStar':
-      s.falls.push({ at: b.t + METEOR_MS, u, v, power: STAR_POWER * (top ? 1.5 : 1), ...(pot !== 1 ? { mult: pot } : {}) });
-      ev.push({ kind: 'area', by: 0, id: 'meteor', u, v, ms: METEOR_MS });
+      s.falls.push({ at: b.t + METEOR_MS, u, v, power: STAR_POWER * (top ? 1.5 : 1), reach: reachOf(id), ...(pot * reachScale(id) !== 1 ? { mult: pot * reachScale(id) } : {}) });
+      ev.push({ kind: 'area', by: 0, id: 'meteor', u, v, ms: METEOR_MS, reach: reachOf(id) });
       break;
     case 'gravityWell': {
       const by = realHeroes(b).sort((x, y) => apart(x, { u, v }) - apart(y, { u, v }) || x.id - y.id)[0];
@@ -1080,18 +1089,19 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       }
       break;
     case 'shatter':
-      for (const x of foesIn(b, u, v)) {
+      for (const x of foesIn(b, u, v, id)) {
         const brittle = isFrozen(b, x) || isSlowed(b, x) || hasAil(x, 'chill', b.t);
         fx(x);
-        kingStrike(b, x, SHATTER_POWER * pot * (brittle ? (top ? 3 : SHATTER_BRITTLE) : 1), true, ev);
+        kingStrike(b, x, SHATTER_POWER * reachScale(id) * pot * (brittle ? (top ? 3 : SHATTER_BRITTLE) : 1), true, ev);
       }
       break;
     case 'gale': {
       // (thrown back from the hero nearest the gust, who lends the shove its strength against the foes' saves)
       const by = b.units.filter((x) => x.alive && x.side === 'hero' && x.id !== 0).sort((x, y) => apart(x, { u, v }) - apart(y, { u, v }) || x.id - y.id)[0];
-      const fs = foesIn(b, u, v);
+      const fs = foesIn(b, u, v, id);
       for (const x of fs) fx(x);
-      if (by) moveMany(b, by, fs, top ? 3 : GALE_TILES, 'shove', ev);
+      // (OWNER-LIST C: its cone throws by its shape's share, `spellShapes.ts`: one, a cone being nine tiles)
+      if (by) moveMany(b, by, fs, Math.round((top ? 3 : GALE_TILES) * reachScale(id)), 'shove', ev);
       break;
     }
     case 'thunderclap':
@@ -1102,8 +1112,9 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       }
       break;
     case 'snare':
-      for (const x of foesIn(b, u, v)) {
-        if (stunFor(b, x, top ? 3000 : SNARE_MS, true)) x.step = undefined;
+      // (OWNER-LIST C: a lance of thorns up one column, its hold half as long again: `spellShapes.ts`)
+      for (const x of foesIn(b, u, v, id)) {
+        if (stunFor(b, x, Math.round((top ? 3000 : SNARE_MS) * reachScale(id)), true)) x.step = undefined;
         fx(x);
       }
       break;
@@ -1199,7 +1210,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       }
       break;
     case 'hex':
-      for (const x of foesIn(b, u, v)) {
+      for (const x of foesIn(b, u, v, id)) {
         // (a second hex only lengthens the first: the attack is cut once)
         if (x.weakUntil === undefined) x.power = (x.power ?? 1) * HEX_MULT;
         x.weakUntil = b.t + HEX_MS;
@@ -1241,7 +1252,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
 // (TRAIT-PERKS: a perk's free cast of a king's spell: an echo, Conflux's second)
 spellHook.cast = (b, id, u, v, share) => void castSpell(b, id as SpellId, u, v, share);
 
-/** Every tick: meteors that have fallen strike the foes in their 3x3, poison clouds bite, and rallies wear off. */
+/** Every tick: meteors that have fallen strike the foes in their reach (a 3x3 unless the fall names another), poison clouds bite, and rallies wear off. */
 export function settleFalls(b: Battle, out: BattleEvent[]): void {
   const s = b.spells;
   // (KING-FIRST 9: the spell passives' work to come, only once one has been cast)
@@ -1251,7 +1262,7 @@ export function settleFalls(b: Battle, out: BattleEvent[]): void {
     const f = s.falls.shift()!;
     const might = kingMight(b);
     for (const x of b.units) {
-      if (!x.alive || x.side !== 'foe' || !inArea(x, f.u, f.v)) continue;
+      if (!x.alive || x.side !== 'foe' || !inReach(f.reach ?? 'square3', x, f.u, f.v)) continue;
       const blaze = f.fire && hasAil(x, 'burn', b.t) ? 3 : 1;
       hurt(b, KING, x, Math.max(1, Math.round((f.power ?? METEOR_POWER) * might * (f.mult ?? 1) * blaze) - defOf(x).def), true, false, out, 'skill');
       // (a meteor, not a shower's star, sets what it strikes burning: STATUS-FX; and an Inferno at its top rank)
@@ -1262,7 +1273,7 @@ export function settleFalls(b: Battle, out: BattleEvent[]): void {
     while (c.next <= b.t && c.next <= c.until) {
       c.next += POISON_EVERY;
       const might = kingMight(b);
-      for (const x of foesIn(b, c.u, c.v)) {
+      for (const x of b.units.filter((y) => y.alive && y.side === 'foe' && inReach(c.reach ?? 'square3', y, c.u, c.v))) {
         tagged(out, 'poison', () => hurt(b, KING, x, Math.round(POISON_DMG * might * (c.mult ?? 1)), false, false, out, 'dot'));
         // (and each bite leaves a stack of poison: STATUS-FX)
         poisonFor(b, KING, x);
