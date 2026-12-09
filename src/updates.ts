@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.738.0',
+    date: '2026-12-09',
+    title: 'A new score',
+    notes: ['New music for battles, bosses, victory and defeat, the Calamity\'s map, the story scenes and the heralds, from the tracks you chose.', 'Home, the War Council, the suspense scenes and two heralds keep their music.', 'The composers are named on the Credits page.'],
+  },
+  {
     version: '0.737.0',
     date: '2026-12-09',
     title: 'Boons',
