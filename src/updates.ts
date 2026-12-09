@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.740.0',
+    date: '2026-12-09',
+    title: 'A painted polish',
+    notes: ['The War Table\'s keep is painted, and grows through six stages with your castle.', 'Every talent, twist and road icon is painted afresh, and every foe now has a painted face.', 'Ruins along the undead and labyrinth roads are painted stone.', 'The fight\'s numbers, the spellbook\'s sockets and the spell costs are tidied into the game\'s own look.'],
+  },
+  {
     version: '0.739.0',
     date: '2026-12-09',
     title: 'Painted relics',
