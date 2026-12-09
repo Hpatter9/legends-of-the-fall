@@ -15,6 +15,9 @@ import book_of_names from '../art/items/book_of_names.png';
 import unfinished_chronicle from '../art/items/unfinished_chronicle.png';
 import spyglass from '../art/items/spyglass.png';
 import ember_ruby from '../art/items/ember_ruby.png';
+// (KEPT-RELICS 5: the two new Burning Boons' tiles, copies of the Ember's and the Gate Boss's, behind their stand-in paintings)
+import bellows from '../art/items/bellows.png';
+import fire_bucket from '../art/items/fire_bucket.png';
 import dragon_scale from '../art/items/dragon_scale.png';
 import frost_sapphire from '../art/items/frost_sapphire.png';
 import winter_cloak from '../art/items/winter_cloak.png';
@@ -113,6 +116,8 @@ const RELIC_ICONS: Record<string, string> = {
   gildedIngot: gilded_ingot,
   jewelCrown: jewel_crown,
   goldBand: gold_band,
+  bellows,
+  fireBucket: fire_bucket,
 };
 const GEAR_ICONS: Record<string, readonly string[]> = {
   weapon: [weapon1, weapon2, weapon3],

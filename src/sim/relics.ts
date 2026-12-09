@@ -195,7 +195,7 @@ export const RELICS: Record<string, Relic> = {
   stormRing: c('stormRing', "Voltara's Wedding Ring", 'She married the storm. The storm kept the house.', 'heroes act and walk 18% faster, and +12% crit chance', { speed: 1.18, crit: 0.12, hooks: { struck: 0.15 } }, { rarity: 'storied', great: true, price: 'one hero starts each fight struck, 15% of its health down' }),
   voidLens: c('voidLens', "The Calamity's Eye", 'A splinter of the tear the Calamity came through. Look into it, and it looks back.', "+12% attack, and skills charge and the king's mana fill 40% faster", { atk: 1.12, charge: 1.4, mana: 1.4, hooks: { foeHp: 0.06 } }, { rarity: 'storied', great: true, price: 'every foe has 6% more hp' }),
   bookOfNames: c('bookOfNames', 'The Book of Names', 'Every defender who fell for the keep, in order. There is room at the end.', '+4% attack for every hero who has fallen this run (to 60%)', {}, { rarity: 'storied', great: true, grow: { stat: 'atk', base: 0, per: 0.04, mark: 'fallen', max: 0.6 } }),
-  unfinishedChronicle: c('unfinishedChronicle', 'The Unfinished Chronicle', "The keep's history, the last chapter left blank.", 'every chapter and set counts one more relic than you hold, once you hold one of it', {}, { rarity: 'storied', great: true }),
+  unfinishedChronicle: c('unfinishedChronicle', 'The Unfinished Chronicle', "The keep's history, the last chapter left blank.", 'every chapter and set counts one more Boon than you hold, once you hold one of it', {}, { rarity: 'storied', great: true }),
 };
 /** KEPT-RELICS 5: the three run Boons folded into the king's kept relics (the Phoenix Feather, the Ember of the Great Hall, the Crown of the
  *  First King: `keptRelics.ts`'s phoenixFeather, greatEmber and firstCrown). They no longer drop anywhere; a run that already holds one
@@ -332,7 +332,7 @@ export const RELIC_REFUND = 70;
 /** The relics' catalogue a save was written with: 2 since RELICS-2, 3 since the Eidolons' reliquaries (RELICS-3); absent before. */
 export const RELIC_BOOK = 3;
 /** The line the next prep screen shows once, after a run's relics are converted. */
-export const RELIC_NOTE = "The keep's relics have been catalogued anew: each now has its own story and rule. Tap one to read it.";
+export const RELIC_NOTE = "The keep's Boons have been catalogued anew: each now has its own story and rule. Tap one to read it.";
 
 /**
  * Old relic ids as the new catalogue has them: merged ones renamed, a pair that merges into one kept once, unknown ones dropped. `refund` is

@@ -57,7 +57,7 @@ export function mapRecapCard(card: HTMLElement, r: MapRecap, onDone: () => void,
   card.append(stats);
   const parts = [
     group('Rift ores', sumOres(r.ores ?? []).map((d) => oreChip(d, `for the ${classWord(d.trait)} heroes`))),
-    group('Relics found', r.relics.filter((id) => RELICS[id]).map((id) => chip(iconImg(relicIcon(id), RELICS[id].name), RELICS[id].name))),
+    group('Boons found', r.relics.filter((id) => RELICS[id]).map((id) => chip(iconImg(relicIcon(id), RELICS[id].name), RELICS[id].name))),
     group('Gear found', r.gear.map((g) => el('span', 'ccLine', g))),
     group('Heroes who joined', r.heroes.map((h) => el('span', 'ccLine', h))),
     group('Events met', r.events.map((e) => el('span', 'ccLine', e))),
@@ -141,7 +141,7 @@ export function victoryCard(card: HTMLElement, s: TowerSummary, onDone: () => vo
   // what the run itself held
   const total = (s.recaps ?? []).reduce((n, r) => ({ spots: n.spots + r.spots, relics: n.relics + r.relics.length, events: n.events + r.events.length }), { spots: 0, relics: 0, events: 0 });
   const stats = el('div', 'ccStats');
-  stats.append(row('Spots cleared', String(s.floors || total.spots)), row('Relics', String(s.relics)), row('Heroes', String(s.heroes)), row('Events met', String(total.events)));
+  stats.append(row('Spots cleared', String(s.floors || total.spots)), row('Boons', String(s.relics)), row('Heroes', String(s.heroes)), row('Events met', String(total.events)));
   rewards.push(group('The run', [stats]));
   card.append(...rewards.filter((x): x is HTMLElement => !!x));
   const go = el('button', 'primary', 'Back to camp');

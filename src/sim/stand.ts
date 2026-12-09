@@ -735,8 +735,8 @@ export function holdPurse(run: Pick<StandRun, 'seed' | 'relics'>, n: number): { 
   return { gold: relic ? holdGold(n) : 2 * holdGold(n), relic };
 }
 
-/** What holding pays, as the choice card says it: "+64 gold and a relic" (or "+128 gold" when every relic is owned). */
-export const purseLine = (p: { gold: number; relic: boolean }): string => `+${p.gold} gold${p.relic ? ' and a relic' : ''}`;
+/** What holding pays, as the choice card says it: "+64 gold and a Boon" (or "+128 gold" when every Boon is owned). */
+export const purseLine = (p: { gold: number; relic: boolean }): string => `+${p.gold} gold${p.relic ? ' and a Boon' : ''}`;
 
 /** The bonus wave is cleared: its purse and relic, the wave's XP and breath, and the guard falls back. */
 function clearHold(s: Stand): void {

@@ -82,6 +82,6 @@ export function standSpoilGains(sum: Pick<StandSummary, 'bronze' | 'silver' | 'g
   // (KEPT-RELICS 4: the bundles of relic shards where a piece of equipment was, a line each)
   for (const name of sum.shards ?? []) out.push({ kind: 'relic', id: 'shards', name, n: 1 });
   for (const d of sum.ores ?? []) if (d.n > 0) out.push({ kind: 'ore', id: d.trait, name: ORES[d.trait]?.name ?? d.trait, n: d.n });
-  if (sum.relics > 0) out.push({ kind: 'relic', id: 'stand', name: sum.heldRelics ? `Relics (${sum.heldRelics} for holding the line)` : 'Relics', n: sum.relics });
+  if (sum.relics > 0) out.push({ kind: 'relic', id: 'stand', name: sum.heldRelics ? `Boons (${sum.heldRelics} for holding the line)` : 'Boons', n: sum.relics });
   return out;
 }

@@ -183,7 +183,7 @@ export function drawMystery(run: Run, stage: number, kind: EventKind, rng: Rng):
       const gold = 30 + 6 * stage;
       const real = rng.chance(0.4);
       return card('A suspicious chest', 'It sits in the middle of the road, much too neatly. It might be breathing.', [
-        act('Open it', 'a mimic! A hard fight, but its chest holds gold, a relic and a good piece of gear', 0, { k: 'mimic' }),
+        act('Open it', 'a mimic! A hard fight, but its chest holds gold, a Boon and a good piece of gear', 0, { k: 'mimic' }),
         act('Prod it with a spear', `a gamble: it might be a plain chest (${gold} gold and a ${gear.name}), or it bites and every hero loses ${pct(MIMIC_BITE)} hp`, 0, { k: 'prod', real, gold, gear, bite: MIMIC_BITE }),
         leave(),
       ]);

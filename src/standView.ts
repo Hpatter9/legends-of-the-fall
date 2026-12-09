@@ -1442,7 +1442,7 @@ export class StandView {
         this.refreshBar(true);
       } else if (n.kind === 'held') {
         play('coin');
-        this.showPlate(`+${n.gold} GOLD${n.relic ? ' AND A RELIC' : ''}`, 'THE LINE HELD', '');
+        this.showPlate(`+${n.gold} GOLD${n.relic ? ' AND A BOON' : ''}`, 'THE LINE HELD', '');
         if (n.relic) this.showGain(n.relic);
         this.refreshBar(true);
       } else if (n.kind === 'retreat') {
@@ -1573,7 +1573,7 @@ export class StandView {
     if (!r) return;
     const box = this.parts.gain;
     const words = el('div', 'stGainWords');
-    words.append(el('small', '', 'A RELIC FOR HOLDING'), el('b', '', r.name), el('span', '', r.text));
+    words.append(el('small', '', 'A BOON FOR HOLDING'), el('b', '', r.name), el('span', '', r.text));
     const pic = relicIcon(id) ? iconImg(relicIcon(id), r.name) : el('i', 'stGainBlank');
     box.replaceChildren(pic, words);
     box.hidden = false;

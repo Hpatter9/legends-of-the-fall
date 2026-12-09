@@ -198,7 +198,7 @@ export class Events {
       this.root.hidden = true;
       this.root.replaceChildren();
     });
-    head.append(el('h2', '', run.runes ? 'Satchel · relics, runes and remedies' : 'Satchel · relics and gear'), close);
+    head.append(el('h2', '', run.runes ? 'Satchel · Boons, runes and remedies' : 'Satchel · Boons and gear'), close);
     card.append(head);
     // relics
     const relics = el('div', 'list');
@@ -213,7 +213,7 @@ export class Events {
       row.addEventListener('click', () => openRelicCard(run, id));
       relics.append(row);
     }
-    if (!relics.children.length) relics.append(el('p', 'note', 'No relics yet: events, chests and merchants have them.'));
+    if (!relics.children.length) relics.append(el('p', 'note', 'No Boons yet: events, chests and merchants have them.'));
     card.append(relics);
     // the heroes, then the chosen one's slots
     const heroes = el('div', 'heroes');

@@ -956,7 +956,7 @@ export function finishTower(run: Run, b: Battle, won: boolean, stars = 0): void 
     if (offer.length) {
       t.offer = offer;
       t.lastElite = t.cur?.fight?.elite;
-      run.found.push(`a choice of ${offer.length >= OFFER_SIZE ? 'three' : offer.length} relics, on the map`);
+      run.found.push(`a choice of ${offer.length >= OFFER_SIZE ? 'three' : offer.length} Boons, on the map`);
     } else found(findGear(run, rng, gearId(run), floor, 1, SOURCE.elite), SOURCE.elite);
   } else if (kind === 'boss') {
     // (a boss drops gear, and a relic if one is left)

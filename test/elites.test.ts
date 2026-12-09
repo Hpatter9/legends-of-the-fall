@@ -186,9 +186,10 @@ test('set bonuses switch on at two and three pieces', () => {
     assert.deepEqual(setBonus([a, a, a]), none);
   }
   // the numbers, two sets at once
-  const fx = relicEffects(['phoenix', 'warDrum', 'ironShield', 'hourglass']);
+  // (KEPT-RELICS 5: the Burning's Bellows and Bucket in place of the Phoenix Feather and the Ember)
+  const fx = relicEffects(['bellows', 'warDrum', 'ironShield', 'hourglass']);
   assert.ok(Math.abs(fx.crit! - 0.02) < 1e-9 && Math.abs(fx.guard! - (0.1 + 0.02)) < 1e-9);
-  assert.equal(relicEffects(['phoenix', 'warDrum', 'emberRuby']).set!.burn, 0.03);
+  assert.equal(relicEffects(['bellows', 'warDrum', 'fireBucket']).set!.burn, 0.03);
   assert.equal(relicEffects(['ironShield', 'hourglass', 'frostSapphire']).set!.chill, 1000);
   assert.equal(relicEffects(['banner', 'scholarScroll', 'holyChalice']).set!.regen, 0.005);
   assert.ok(relicEffects(['featherCharm', 'hawkEye', 'shadowCloak']).set!.bleed! > 0);
@@ -214,8 +215,8 @@ test('Fire 3: a hero blow sets the foe burning; Frost 3: the first blow on a foe
     }
     return seen;
   };
-  assert.ok(burnt(battleWith(['phoenix', 'warDrum', 'emberRuby'])) > 0, 'foes burn');
-  assert.equal(burnt(battleWith(['phoenix', 'warDrum'])), 0, 'two pieces do not');
+  assert.ok(burnt(battleWith(['bellows', 'warDrum', 'fireBucket'])) > 0, 'foes burn');
+  assert.equal(burnt(battleWith(['bellows', 'warDrum'])), 0, 'two pieces do not');
 
   const frost = battleWith(['ironShield', 'hourglass', 'frostSapphire']);
   for (let i = 0; i < 600; i++) stepBattle(frost);
@@ -259,10 +260,10 @@ test('no set pieces, no change: a run plays out exactly as before', () => {
   assert.equal(startStage((() => { const r = newRun(9); r.relics = ['luckyCoin']; return r; })()).relics, undefined);
 });
 
-test('forty-eight relics in all, each with an effect, a name and an icon, and every set a theme with a two and a three bonus', () => {
+test('fifty relics in all (KEPT-RELICS 5 added the Bellows and the Bucket), each with an effect, a name and an icon, and every set a theme with a two and a three bonus', () => {
   const all = Object.keys(RELICS);
-  assert.equal(all.length, 48);
-  assert.equal(new Set(all.map((id) => RELICS[id].name)).size, 48, 'no two relics share a name');
+  assert.equal(all.length, 50);
+  assert.equal(new Set(all.map((id) => RELICS[id].name)).size, 50, 'no two relics share a name');
   const art = new Set(readdirSync('src/art/items').map((f) => f.replace(/\.png$/, '')));
   const snake = (id: string) => id.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
   for (const id of all) {
