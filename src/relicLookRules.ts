@@ -2,8 +2,8 @@
 // (`relicIcon` in `relicLook.ts`) from what this says, so the animated look a second builder is making (its frames, glows and particles,
 // `src/render/relicFx*.ts`) is swapped in at one place.
 //
-// Until each painting lands a relic stands in: the gear's grade frame for its rarity (a Unique the Mythic's), the run relic's painting for
-// the three folded in, otherwise its letter on the rarity's colour, and a plain shimmer by rarity.
+// Each relic wears its own painting and glow (ART-WIRE-6b), the three folded in their run relic's; a relic with none shows its letter on the
+// rarity's colour.
 
 import { KEPT, type KeptId, type KeptRarity } from './sim/keptRelics';
 
@@ -12,33 +12,25 @@ export const RARITY_GRADE: Readonly<Record<KeptRarity, number>> = { common: 1, r
 /** Each rarity's colour (the stand-in's letter and glow, the picker's edge). */
 export const RARITY_COLOUR: Readonly<Record<KeptRarity, string>> = { common: '#cfc6b4', rare: '#5aa0ff', epic: '#b06bff', legendary: '#ffbf3a', unique: '#ff5a6e' };
 
-/** Until each relic's own painting lands, the nearest painted run relic stands in (`src/art/relics/`). One map: a painting that lands
- *  replaces its line here and nothing else. A relic with no line shows its letter. The three folded in wear their own (`KeptDef.art`). */
-export const STAND_IN: Readonly<Partial<Record<KeptId, string>>> = {
-  squireSignet: 'oathRing',
-  barracksQuilt: 'winterCloak',
-  scribeInkwell: 'scholarScroll',
-  scoutLedger: 'dawnChart',
-  mourningBell: 'mossBell',
-  runeLoupe: 'spyglass',
-  astroLens: 'voidLens',
-  graveBell: 'ashTooth',
-  heraldHorn: 'thunderHorn',
-  lastLantern: 'emberBrand',
-  bloodWhetstone: 'whetstone',
-  kinshipCord: 'maneThread',
-  spellCrown: 'jewelCrown',
-  weakCodex: 'bookOfNames',
-  marrowChalice: 'holyChalice',
-  karnokHourglass: 'hourglass',
-  lichPhylactery: 'wyrmVial',
-};
+/** The relics painted for themselves (ART-WIRE-6b, `art-source/kept-relics/`, packed by `tools/art-wire-6b/pack.py` into `src/art/relics/<id>.webp`),
+ *  each with its glow (`<id>-glow.webp`), laid behind the painting and breathing. The three folded in wear their run relic's (`KeptDef.art`). */
+export const PAINTED: ReadonlySet<KeptId> = new Set<KeptId>([
+  'squireSignet', 'barracksQuilt', 'scribeInkwell', 'scoutLedger', 'mourningBell', 'runeLoupe', 'astroLens', 'graveBell', 'heraldHorn',
+  'lastLantern', 'bloodWhetstone', 'kinshipCord', 'spellCrown', 'weakCodex', 'marrowChalice', 'karnokHourglass', 'lichPhylactery',
+]);
 
-/** The painted art a relic shows: its own (the run relic it was folded from), else its stand-in, else none (its letter stands in). */
+/** A relic still waiting for its own painting borrows the nearest painted run relic's (`src/art/relics/`); none does now, but a relic added
+ *  later goes here until it is painted. A relic with neither shows its letter. */
+export const STAND_IN: Readonly<Partial<Record<KeptId, string>>> = {};
+
+/** The painted art a relic shows: its own, else the run relic it was folded from, else its stand-in, else none (its letter stands in). */
 export const relicArt = (id: KeptId): string | null => {
-  const art = KEPT[id].art ?? STAND_IN[id];
+  const art = PAINTED.has(id) ? id : KEPT[id].art ?? STAND_IN[id];
   return art ? `relics/${art}.webp` : null;
 };
+
+/** Its glow, painted with it (160 px to the painting's 128: 16 px of halo a side), or none. */
+export const relicGlow = (id: KeptId): string | null => (PAINTED.has(id) ? `relics/${id}-glow.webp` : null);
 
 /** The rank's pips: filled up to the rank, of five (a Unique has none). */
 export function rankPips(id: KeptId, rank: number): boolean[] {
@@ -58,6 +50,8 @@ export interface RelicLook {
   grade: number;
   colour: string;
   art: string | null;
+  /** Its glow, behind the painting (none on a relic without one). */
+  glow: string | null;
   glyph: string;
   pips: boolean[];
   shimmer: string | null;
@@ -66,7 +60,7 @@ export interface RelicLook {
 }
 export function lookOf(id: KeptId, rank: number): RelicLook {
   const d = KEPT[id];
-  return { rarity: d.rarity, grade: RARITY_GRADE[d.rarity], colour: RARITY_COLOUR[d.rarity], art: relicArt(id), glyph: d.glyph, pips: rankPips(id, rank), shimmer: rank > 0 ? shimmerOf(d.rarity) : null, locked: rank <= 0 };
+  return { rarity: d.rarity, grade: RARITY_GRADE[d.rarity], colour: RARITY_COLOUR[d.rarity], art: relicArt(id), glow: relicGlow(id), glyph: d.glyph, pips: rankPips(id, rank), shimmer: rank > 0 ? shimmerOf(d.rarity) : null, locked: rank <= 0 };
 }
 
 /** The numbers a rank-up raised, as the rise plate's lines ("Attack +6% → +8%"). */

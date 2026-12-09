@@ -943,3 +943,18 @@ sources are under `art-source/`, cut by `tools/art-wire-small/cut.py` (the traps
   set pieces (`src/art/land-identity/lands.webp`) (`land-identity-art-prompts.md`);
 - the stone golem (`src/art/units/golem_stone.png`; `licence-replace-art-prompts.md`), repainted whole on the same grid: the sheet it
   replaces kept batareya's poses, whose licence was never confirmed, and is gone.
+
+## ART-WIRE-6b: the kept relics and the relic pieces (`docs/notes/art-wire-6b.md`)
+
+The owner's art, original work made for this game with AI image generation from the prompts in the notes named, packed and cut only,
+never repainted:
+
+- the 17 kept relics' icons and their glow layers (PR #862, `art-source/kept-relics/`; `relic-fx-art-prompts.md`), packed to
+  `src/art/relics/<id>.webp` and `<id>-glow.webp` by `tools/art-wire-6b/pack.py`;
+- the Hall's Bellows and the Fire Warden's Bucket (PR #873, `art-source/relics/`; `kept-relics-5-art-prompts.md`), `src/art/relics/`;
+- the Reliquary, the Relic Altar and the Unique frame's painted base (PR #863, `art-source/relic-fx/`; `relic-fx-art-prompts.md`):
+  `src/art/castle-remake/reliquary.webp`, `src/art/fx/relic/relic-altar.webp` and `frame-unique.webp`;
+- Ayame's and Edmund's calm standing idles (PR #872, `art-source/calm-idles/`; `calm-idles-art-prompts.md`), laid into their sheets by
+  `tools/art-wire-heroes/lay-idles.py`;
+- the awakened Demon Swordsman's rear attack in-betweens (PR #871, `art-source/hero-attack-inbetweens/`; `rear-art-prompts.md`), packed by
+  `tools/attack-redraw/pack-hero-inbetweens.py`.

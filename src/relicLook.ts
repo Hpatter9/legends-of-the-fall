@@ -1,5 +1,5 @@
 // KEPT-RELICS (docs/notes/kept-relics-2.md): a relic's icon on the page, the one function every page draws a relic with (`relicIcon`). The
-// look is `relicLookRules.ts`: the relic's picture (the folded relics' paintings, else its letter, until its own painting lands) in RELIC-FX's
+// look is `relicLookRules.ts`: the relic's own painting with its glow breathing behind it (ART-WIRE-6b) in RELIC-FX's
 // living frame for its rarity (`relicFrame`, rendered in Blender: `docs/notes/relic-fx.md`), the rank's pips and the combo mark.
 
 import { relicFrame } from './relicFx';
@@ -38,6 +38,15 @@ export function relicIcon(id: KeptId, rank: number, opts: RelicIconOpts = {}): H
   if (look.art) {
     // (the painting on its own layer, so a locked relic shows its silhouette on the window's colour)
     warmIcon(look.art);
+    if (look.glow && !look.locked) {
+      // (ART-WIRE-6b: its painted glow behind it, breathing; still for reduced motion)
+      warmIcon(look.glow);
+      const glow = document.createElement('i');
+      glow.className = 'krGlow';
+      glow.style.backgroundImage = `url(${look.glow})`;
+      glow.style.animationDelay = `${-((id.length * 397) % 2800)}ms`;
+      art.append(glow);
+    }
     const pic = document.createElement('i');
     pic.className = 'krPic';
     pic.style.backgroundImage = `url(${look.art})`;

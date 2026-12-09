@@ -3864,14 +3864,18 @@
  "hero_res_kunoichi": {
   "clean": [
    0,
-   2
+   1,
+   2,
+   3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   3
   ],
-  "md5": "e191b4f79c463412a22ebab46936581a",
-  "motion": true,
+  "md5": "e0868c74a403821df5ffda3cc855353a",
+  "motion": false,
   "weapon": false
  },
  "hero_res_kunoichi_back": {
@@ -4847,14 +4851,18 @@
   "clean": [
    0,
    1,
+   2,
    3
   ],
   "frames": 4,
   "keep": [
-   0
+   0,
+   1,
+   2,
+   3
   ],
-  "md5": "d0ae681984630fe16e17181a53c6789e",
-  "motion": true,
+  "md5": "7433283a98fcab391f6329ed000e79ae",
+  "motion": false,
   "weapon": false
  },
  "hero_res_tyrant_back": {

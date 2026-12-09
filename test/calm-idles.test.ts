@@ -72,22 +72,33 @@ test('one idle tempo for the cast; a hero out of step with the next; motion redu
 });
 
 test('a calmed hero breathes about its feet, gently and slowly, each at its own phase; a steady one and reduced motion do not', () => {
-  const s = 'hero_res_kunoichi';
-  assert.ok(calmed(s), s);
-  let lo = 2, hi = 0;
-  for (let ms = 0; ms < BREATH_MS; ms += 50) {
-    const b = breath(s, ms, 'kunoichi', false);
-    lo = Math.min(lo, b.sy);
-    hi = Math.max(hi, b.sy);
-    // (taller as it narrows: the figure keeps its weight)
-    assert.ok((b.sy - 1) * (b.sx - 1) <= 0);
+  // (ART-WIRE-6b: Ayame's and Edmund's painted idles landed, the last two on the list, so none is calmed now; a sheet put on the list for
+  //  this test stands in for the next restless idle the audit flags)
+  assert.equal(calmed('hero_res_kunoichi'), false);
+  assert.equal(calmed('hero_res_tyrant'), false);
+  const s = 'test_restless_sheet';
+  const list = CALM_IDLE as Record<string, readonly number[]>;
+  list[s] = [0];
+  try {
+    assert.ok(calmed(s), s);
+    let lo = 2, hi = 0;
+    for (let ms = 0; ms < BREATH_MS; ms += 50) {
+      const b = breath(s, ms, 'kunoichi', false);
+      lo = Math.min(lo, b.sy);
+      hi = Math.max(hi, b.sy);
+      // (taller as it narrows: the figure keeps its weight)
+      assert.ok((b.sy - 1) * (b.sx - 1) <= 0);
+    }
+    assert.ok(hi - lo > BREATH_AMP && hi <= 1 + BREATH_AMP + 1e-9 && lo >= 1 - BREATH_AMP - 1e-9, `${lo}..${hi}`);
+    assert.ok(BREATH_AMP >= 0.01 && BREATH_AMP <= 0.02 && BREATH_MS >= 3000 && BREATH_MS <= 4000, 'about 1–2%, about 3–4 s');
+    assert.deepEqual(breath(s, 900, 'kunoichi', true), { sx: 1, sy: 1 });
+  } finally {
+    delete list[s];
   }
-  assert.ok(hi - lo > BREATH_AMP && hi <= 1 + BREATH_AMP + 1e-9 && lo >= 1 - BREATH_AMP - 1e-9, `${lo}..${hi}`);
-  assert.ok(BREATH_AMP >= 0.01 && BREATH_AMP <= 0.02 && BREATH_MS >= 3000 && BREATH_MS <= 4000, 'about 1–2%, about 3–4 s');
-  assert.deepEqual(breath(s, 900, 'kunoichi', true), { sx: 1, sy: 1 });
   // (a painted calm idle breathes in its own frames, not in code)
   assert.deepEqual(breath('hero_res_mercenary', 900, 'mercenary', false), { sx: 1, sy: 1 });
   assert.deepEqual(breath('hero_res_paladin', 900, 'paladin', false), { sx: 1, sy: 1 });
+  assert.deepEqual(breath('hero_res_kunoichi', 900, 'kunoichi', false), { sx: 1, sy: 1 });
   const phases = new Set(['knight', 'cleric', 'wizard', 'archer', 'samurai', 'mercenary', 'beastmaster'].map((k) => phaseOf(k).toFixed(2)));
   assert.ok(phases.size >= 6, 'staggered');
 });

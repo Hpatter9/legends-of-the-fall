@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.739.0',
+    date: '2026-12-09',
+    title: 'Painted relics',
+    notes: ['All seventeen kept relics now have their own painted icons, each with a soft glow that breathes behind it.', 'The Burning Boons\' bellows and fire bucket are painted.', 'The Reliquary, the Relic Altar and the Unique relics\' frame have their paintings.', 'Ayame and Edmund stand at ease between fights with new calm idles.', 'The awakened Demon Swordsman\'s attack from behind is painted, red blade and torn cape.'],
+  },
+  {
     version: '0.738.0',
     date: '2026-12-09',
     title: 'A new score',

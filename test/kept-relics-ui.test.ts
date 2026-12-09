@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { flourishSpot, FLOURISH_EDGE, FLOURISH_PX, FLOURISH_RISE, FLOURISH_STEP, lookOf, rankDiff, rankPips, rankWord, RARITY_GRADE, STAND_IN, whereFound } from '../src/relicLookRules';
+import { flourishSpot, FLOURISH_EDGE, FLOURISH_PX, FLOURISH_RISE, FLOURISH_STEP, lookOf, rankDiff, rankPips, rankWord, RARITY_GRADE, PAINTED, STAND_IN, whereFound } from '../src/relicLookRules';
 import { comboWith } from '../src/relicComboRules';
 import { KEPT, KEPT_IDS } from '../src/sim/keptRelics';
 import { relicLines } from '../src/unitInfoRules';
@@ -95,13 +95,23 @@ test('where the relics are wired in: the War Council, the fight, the Sanctum, th
   assert.match(css, /html\.lowPower \.krIcon \.krCombo/);
 });
 
-test('until its own painting lands, each relic wears the nearest painted run relic, kept in one map', () => {
+test('each relic wears its own painting and glow (ART-WIRE-6b), the three folded in their run relic\'s, no stand-in left', () => {
   for (const id of KEPT_IDS) {
-    const art = lookOf(id, 1).art;
-    assert.ok(art, `${id} has a picture`);
-    assert.ok(existsSync(`src/art/${art}`), `${id}: ${art} is a painting the game has`);
+    const l = lookOf(id, 1);
+    assert.ok(l.art, `${id} has a picture`);
+    assert.ok(existsSync(`src/art/${l.art}`), `${id}: ${l.art} is a painting the game has`);
+    if (PAINTED.has(id)) {
+      assert.equal(l.art, `relics/${id}.webp`);
+      assert.equal(l.glow, `relics/${id}-glow.webp`);
+      assert.ok(existsSync(`src/art/${l.glow}`), `${id}: its glow is packed`);
+    } else assert.equal(l.glow, null);
   }
-  assert.equal(STAND_IN.karnokHourglass, 'hourglass');
-  // (the three folded in wear their own, not a stand-in)
-  for (const id of ['greatEmber', 'phoenixFeather', 'firstCrown'] as const) assert.equal(STAND_IN[id], undefined);
+  assert.equal(PAINTED.size + 3, KEPT_IDS.length);
+  assert.deepEqual(Object.keys(STAND_IN), []);
+  for (const id of ['greatEmber', 'phoenixFeather', 'firstCrown'] as const) assert.ok(!PAINTED.has(id) && KEPT[id].art);
+  // (the glow breathes, and stands still for reduced motion and the saver)
+  const css = readFileSync('src/keptRelics.css', 'utf8');
+  assert.match(css, /\.krIcon \.krGlow \{[^}]*animation: krGlow/);
+  assert.match(css, /prefers-reduced-motion: reduce\) \{\s*\.krIcon \.krGlow \{ animation: none/);
+  assert.match(css, /html\.lowPower \.krIcon \.krGlow \{ animation: none/);
 });

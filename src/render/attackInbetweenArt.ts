@@ -24,6 +24,7 @@ import awakened_cleric_back from '../art/attack-inbetweens/awakened_cleric_back.
 import awakened_cleric_back_attack2 from '../art/attack-inbetweens/awakened_cleric_back_attack2.png';
 import awakened_demonSwordsman from '../art/attack-inbetweens/awakened_demonSwordsman.png';
 import awakened_demonSwordsman_attack2 from '../art/attack-inbetweens/awakened_demonSwordsman_attack2.png';
+import awakened_demonSwordsman_back from '../art/attack-inbetweens/awakened_demonSwordsman_back.png';
 import awakened_demonSwordsman_back_attack2 from '../art/attack-inbetweens/awakened_demonSwordsman_back_attack2.png';
 import awakened_dragoon from '../art/attack-inbetweens/awakened_dragoon.png';
 import awakened_dragoon_attack2 from '../art/attack-inbetweens/awakened_dragoon_attack2.png';
@@ -490,7 +491,7 @@ export const attackInbetweenUrls: Readonly<Record<string, Rows | undefined>> = {
   awakened_cleric: { attack: awakened_cleric, attack2: awakened_cleric_attack2 },
   awakened_cleric_back: { attack: awakened_cleric_back, attack2: awakened_cleric_back_attack2 },
   awakened_demonSwordsman: { attack: awakened_demonSwordsman, attack2: awakened_demonSwordsman_attack2 },
-  awakened_demonSwordsman_back: { attack2: awakened_demonSwordsman_back_attack2 },
+  awakened_demonSwordsman_back: { attack: awakened_demonSwordsman_back, attack2: awakened_demonSwordsman_back_attack2 },
   awakened_dragoon: { attack: awakened_dragoon, attack2: awakened_dragoon_attack2 },
   awakened_dragoon_back: { attack: awakened_dragoon_back, attack2: awakened_dragoon_back_attack2 },
   awakened_dreadPirate: { attack: awakened_dreadPirate, attack2: awakened_dreadPirate_attack2 },
