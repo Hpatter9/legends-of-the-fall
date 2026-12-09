@@ -86,7 +86,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   ],
   cinders: [
     ['Drifting Cinders', 'The sparks drift a tile towards the foes each second for 3s, setting alight what they touch'],
-    ['Smoke', 'No burn; foes in the 3x3 are choked by smoke: their blows miss half the time for 3s'],
+    ['Smoke', 'No burn; foes in the cone are choked by smoke: their blows miss half the time for 3s'],
     ['Scattered Seeds', 'A spark on each of three foes anywhere on the field'],
   ],
   firewall: [
@@ -105,7 +105,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Ash Cloud', 'Every fallen hero on the field rises with 15%'],
   ],
   inferno: [
-    ['Pillar of Fire', 'At once, on the sturdiest foe in the 3x3 alone, five times as heavy'],
+    ['Pillar of Fire', 'At once, on the sturdiest foe in the 5x5 alone, five times as heavy'],
     ['Spreading Inferno', 'The tile, then its eight neighbours, then the ring beyond, a moment apart, lighter each time'],
     ['Fuel', 'Strikes nothing itself; every burning foe on the field erupts'],
   ],
@@ -157,7 +157,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   ],
   smite: [
     ['Judgement', 'Heavier the more health the foe has lost'],
-    ['Smite the Many', 'Every foe in the 3x3, a third as heavy'],
+    ['Smite the Many', 'Every foe in the 3x3 round the tile, a third as heavy'],
     ["Martyr's Light", 'The foe is marked; when it falls, every hero heals 15%'],
   ],
   sunbeam: [
@@ -184,10 +184,10 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   frost: [
     ['Long Cold', 'No freeze; the slow lasts 10s, and the foes take 20% more meanwhile'],
     ['Frost Pulse', 'Frozen 1s, three times over 4s'],
-    ['Frozen Ground', 'The 3x3 stays frozen for 6s: a foe stepping in is frozen for 1s'],
+    ['Frozen Ground', 'The ring round the tile stays frozen for 6s: a foe stepping in is frozen for 1s'],
   ],
   hail: [
-    ['Drifting Hail', 'The hail follows the sturdiest foe in the 3x3 for 3s'],
+    ['Drifting Hail', 'The hail follows the sturdiest foe in the 5x5 for 3s'],
     ['Hailstone', 'One stone on the sturdiest foe, heavy, knocking it a tile back'],
     ['Hail Shield', 'Falls on your heroes instead: no harm, a shield of ice worth 10% each'],
   ],
@@ -238,9 +238,9 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Grounded', 'No leap; the first foe takes it all and is stunned 1s'],
   ],
   staticShock: [
-    ['Static Field', 'The 3x3 stays charged for 4s, shocking foes that enter'],
-    ['Discharge', 'No shock; foes in the 3x3 already shocked take a blow each'],
-    ['Static Ward', 'Charges your heroes in the 3x3: foes that strike them are shocked'],
+    ['Static Field', 'The cross stays charged for 4s, shocking foes that enter'],
+    ['Discharge', 'No shock; foes in the cross already shocked take a blow each'],
+    ['Static Ward', 'Charges your heroes in the cross: foes that strike them are shocked'],
   ],
   thunderclap: [
     ['Thunder Step', 'Only the foes beside the hero nearest the tile, stunned 2.5s'],
@@ -248,8 +248,8 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Delayed Thunder', '3s later, stunning 1.5s whatever stands beside a hero then'],
   ],
   gale: [
-    ['Tailwind', 'Carries your heroes in the 3x3 two tiles towards the foes, hasted'],
-    ['Whirlwind', 'The foes in the 3x3 spin in place, unable to act for 1.5s'],
+    ['Tailwind', 'Carries your heroes in the cone two tiles towards the foes, hasted'],
+    ['Whirlwind', 'The foes in the cone spin in place, unable to act for 1.5s'],
     ['Breaker', 'Strikes each foe and throws it three tiles; one thrown into a wall, an edge or another is stunned 2s'],
   ],
   seaSpray: [
@@ -300,7 +300,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   ],
   snare: [
     ['Root', 'Only the sturdiest foe, held 5s'],
-    ['Hidden Trap', 'Lies hidden on the 3x3 for 15s; the first foe to step in springs it, holding every foe on it 3s'],
+    ['Hidden Trap', 'Lies hidden on the lance of four tiles for 15s; the first foe to step in springs it, holding every foe on it 3s'],
     ['Constrict', 'Held 3s and squeezed: a blow each second'],
   ],
   thornMantle: [
@@ -341,8 +341,8 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   ],
   fallingStar: [
     ['Star Trail', 'Lands on the tile and two more in a line towards the foes'],
-    ['Homing Star', 'Lands on the sturdiest foe in the 3x3 wherever it moves, twice as heavy'],
-    ['Stardust', 'Lands on your heroes: no harm, and 15 to the meter of each in the 3x3'],
+    ['Homing Star', 'Lands on the sturdiest foe in the cross wherever it moves, twice as heavy'],
+    ['Stardust', 'Lands on your heroes: no harm, and 15 to the meter of each in the cross'],
   ],
   gravityWell: [
     ['Repulse', 'Strikes the foes and pushes them away from the tile instead'],
