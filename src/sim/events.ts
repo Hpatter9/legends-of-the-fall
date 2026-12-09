@@ -35,6 +35,14 @@ import { recruit, benchFull, noteHired, type Run } from './run';
 import { guestBlock, takeGuest } from './guest';
 import { heroName } from './heroNames';
 
+/** OWNER-LIST B (docs/notes/owner-list-b.md): the owner, "The in run events need a revamp, remove for now." The cards between a run's
+ *  waves (the shrine, the merchant, the chest, the cursed path, the training, and in an army run or the daily the road's cards and the
+ *  passing cart's market) are behind this switch, off: a won wave goes straight on to the next (`run.ts`). The code and a save's data are
+ *  kept: a card already drawn into a saved run (`Run.event`) is played as it was, and turning the switch on brings them back. The Calamity's
+ *  map keeps its mystery floors, which are its map's own nodes, not cards between waves. (`test/events.test.ts` and the events' other tests
+ *  keep the rules, run with the switch on.) */
+export const RUN_EVENTS = { on: false };
+
 export type EventKind =
   | 'shrine'
   | 'merchant'
