@@ -33,6 +33,9 @@ import { classSigil } from './classSigil';
 import { landArt } from './render/paintedArt';
 import { menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { PartyLine } from './partyLine';
+import { partyFaceUrl } from './partyFaceRules';
+import { partyFaceEl, warmPartyFaces } from './partyFaces';
+import { awakenedOf } from './sim/awaken';
 import { wholeScale } from './partyLineRules';
 import { bondsLine, clampPage, dragOffset, dragSettle, gridShape, LINK_KEY, markOf, pageCount, pageOf, pageWith, traitLinks } from './partyLineRules';
 import { classOf } from './sim/armyWeakness';
@@ -144,6 +147,8 @@ export class Party {
       $('plRoles').append(b);
     }
     this.drag($('ptGrid'));
+    // (OWNER-LIST D: the owned heroes' painted tiles fetched and decoded now, well before the Council is opened)
+    this.warmFaces();
     // (the list's page size follows the room it has)
     window.addEventListener('resize', () => !$('party').hidden && this.draw());
   }
@@ -169,7 +174,13 @@ export class Party {
     $<HTMLInputElement>('ptSearch').value = '';
     iconText($('ptGo'), mode === 'start' ? '⚔ March to battle' : 'Save company');
     $('party').hidden = false;
+    this.warmFaces();
     this.draw(true);
+  }
+
+  /** OWNER-LIST D: fetch and decode every owned hero's painted tile (each once; a hero just joined or awakened adds its own). */
+  private warmFaces(): void {
+    warmPartyFaces(this.meta.unlocked.map((k) => partyFaceUrl(k, awakenedOf(this.meta, k))).filter((u): u is string => !!u));
   }
 
   /** Open the screen for a quest battle: the required cast already in, locked (a gold frame and a padlock), the other places filled from
@@ -499,7 +510,7 @@ export class Party {
     match.append(part('Weak to', 'weak', t.weak, WEAK_WORDS), part('Resists', 'resist', t.resist, RESIST_WORDS));
   }
 
-  /** One hero's tile (PARTY-LINE 2: compact): its face, rank stars, level and class sigil, its mark against the army ahead, and whether it
+  /** One hero's tile (PARTY-LINE 2: compact; OWNER-LIST D: its face its painting): its face, rank stars, level and class sigil, its mark against the army ahead, and whether it
    *  is in. Its name, class and power are the hint line's when it is tapped (`detailLine`); a hold opens its card. */
   private tile(kind: string): HTMLButtonElement {
     const m = this.meta;
@@ -512,8 +523,12 @@ export class Party {
     r.setAttribute('role', 'listitem');
     r.setAttribute('aria-pressed', String(on));
     r.setAttribute('aria-label', `${heroName(kind)}${on ? ', in the party' : ''}: tap to ${on ? 'take out' : 'add'}, hold for the hero's card`);
-    const face = el('span', 'plFace');
-    face.append(this.figureOf(lookSheet(kind, heroRank(m, kind), 1)));
+    // (OWNER-LIST D: the hero's painting cut to its face and shoulders, its awakened form's once awakened; the sprite stands in until the
+    //  picture has decoded, and for a hero with no painting)
+    const url = partyFaceUrl(kind, awakenedOf(m, kind));
+    const face = el('span', `plFace${url ? ' art' : ''}`);
+    const sprite = this.figureOf(lookSheet(kind, heroRank(m, kind), 1));
+    face.append(url ? partyFaceEl(url, sprite) : sprite);
     const foot = el('span', 'plTileFoot');
     const c = classOf(kind);
     if (c) foot.append(classSigil(c, 14));

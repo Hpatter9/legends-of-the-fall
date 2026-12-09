@@ -288,6 +288,13 @@ for (const f of readdirSync('src/art/heroes').filter(f => f.endsWith('.webp'))) 
   copyFileSync(`src/art/heroes/${f}`, `${out}/heroes/${f}`);
   HERO_ART_FILES.push(`heroes/${f}`);
 }
+// (OWNER-LIST D: each hero's face-and-shoulders tile for the War Council's grid, cut by `tools/owner-list-d/cut.py`; loaded by URL as the
+// grid is drawn, so game.js stays small; kept for offline play with the hero art)
+mkdirSync(`${out}/party-faces`, { recursive: true });
+for (const f of readdirSync('src/art/party-faces').filter(f => f.endsWith('.webp'))) {
+  copyFileSync(`src/art/party-faces/${f}`, `${out}/party-faces/${f}`);
+  HERO_ART_FILES.push(`party-faces/${f}`);
+}
 // (the nine painted hold sheets, cut by `tools/assault/cut-sheets.py` into src/art/assault/<army>/: every land's floor, decals and set pieces
 // on the ordinary battlefields (LIVING-FIELDS, LAND-IDENTITY: `floorArt.ts`, `holdSprites.ts`); loaded by URL when a board of the land is
 // first shown, so game.js stays small; the service worker keeps them for offline play. They were the Assault's, and outlived it.)
