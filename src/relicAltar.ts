@@ -9,6 +9,7 @@ import { RARITY_COLOUR } from './relicLookRules';
 import { play } from './render/sound';
 import { flipAllTimes } from './render/summonRules';
 import { revealRelics } from './reliquaryView';
+import altarArt from './art/fx/relic/relic-altar.webp';
 import { ALTAR_COST, ALTAR_ODDS, ALTAR_PITY, ALTAR_SHARDS, altarPull, pityIn, rankOf, type AltarPull } from './sim/keptCollection';
 import { KEPT, KEPT_RELICS } from './sim/keptRelics';
 import type { Meta } from './sim/meta';
@@ -30,7 +31,10 @@ export function openAltar(m: Meta, onChange: () => void, last: readonly AltarPul
   const head = el('div', 'krAltarHead');
   const words = el('div');
   words.append(el('p', 'krRule', `${m.stones ?? 0} stone${(m.stones ?? 0) === 1 ? '' : 's'} held`), el('p', 'krLore', `A Legendary's shards in ${pityIn(m)} pull${pityIn(m) === 1 ? '' : 's'} at most`));
-  head.append(el('i', 'krAltarArt'), words);
+  // (ART-WIRE-6b: the Relic Altar's own painting, its light breathing)
+  const art = el('i', 'krAltarArt');
+  art.style.backgroundImage = `url(${altarArt})`;
+  head.append(art, words);
   menu.body.append(head);
   if (last.length) {
     // (the bundles land one after another, the heroes' altar's stagger)

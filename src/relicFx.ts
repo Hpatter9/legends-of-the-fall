@@ -10,6 +10,7 @@
 
 import framesUrl from './art/fx/relic/frames.webp';
 import momentsUrl from './art/fx/relic/moments.webp';
+import uniqueBaseUrl from './art/fx/relic/frame-unique.webp';
 import manifest from './art/fx/relic/relic.json';
 import { onSettings, saverOn } from './settings';
 import { momentPlan, relicCss, type MomentStrip, type RelicFxManifest, type RelicMomentKind, type RelicRarity } from './relicFxRules';
@@ -62,16 +63,33 @@ export function relicFrame(host: HTMLElement, rarity: RelicRarity, opts: { still
     host.append(el);
   }
   const frame = el;
+  // (ART-WIRE-6b: the Unique's painted obsidian ring, under its Blender frame; its window is the frame's, so it is laid in the frame's box)
+  const base = (r: RelicRarity): void => {
+    let b = host.querySelector<HTMLElement>(':scope > .rfBase');
+    if (r !== 'unique') return void b?.remove();
+    if (!b) {
+      b = document.createElement('i');
+      b.className = 'rfBase';
+      b.setAttribute('aria-hidden', 'true');
+      b.style.backgroundImage = `url(${uniqueBaseUrl})`;
+    }
+    host.insertBefore(b, frame);
+  };
   const set = (r: RelicRarity): void => {
     frame.className = `rfFrame rf-${r}${frame.classList.contains('rfStill') ? ' rfStill' : ''}`;
+    base(r);
   };
+  base(rarity);
   frame.className = `rfFrame rf-${rarity}`;
   frame.classList.toggle('rfStill', !!opts.still);
   return {
     el: frame,
     set,
     still: (on) => void frame.classList.toggle('rfStill', on),
-    remove: () => frame.remove(),
+    remove: () => {
+      frame.remove();
+      host.querySelector(':scope > .rfBase')?.remove();
+    },
   };
 }
 
