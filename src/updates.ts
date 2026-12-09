@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.733.0',
+    date: '2026-12-08',
+    title: 'Painted faces in the War Council',
+    notes: ['The War Council\'s hero picker shows each hero\'s painted face, and their awakened painting once they awaken.'],
+  },
+  {
     version: '0.732.0',
     date: '2026-12-05',
     title: 'Relics',
