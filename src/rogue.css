@@ -62,7 +62,7 @@ body.towerUp #version { z-index: 7; }
 .rtFrame, .rtPlate { position: absolute; display: block; clip-path: var(--shape); }
 .rtFrame { inset: 0; background: var(--edge); }
 .rtPlate { inset: 3px; background: linear-gradient(var(--fill), var(--s0)); }
-.rtNode .rtIco { position: relative; width: 32px; height: 32px; image-rendering: pixelated; filter: grayscale(0.5) brightness(0.7); }
+.rtNode .rtIco { position: relative; width: 32px; height: 32px; image-rendering: auto; filter: grayscale(0.5) brightness(0.7); }
 .rtNode.boss .rtIco { width: 40px; height: 40px; }
 .rtNode.treasure .rtIco { width: 36px; height: 36px; object-fit: cover; object-position: left center; }
 .rtNode.fight { --edge: var(--s11); --fill: var(--b0); }
