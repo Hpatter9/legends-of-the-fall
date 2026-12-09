@@ -93,9 +93,9 @@ so a cast is worth about what it was. Where a measure showed the rule off for a 
 | Frost Nova (Ice) | 3x3 | the ring of eight round the tapped tile | 8 | 1 | a nova bursts outward from where it is cast: tap a hero, and the foes round it freeze |
 | Hex (Thorns) | 3x3 | a cone of nine opening up the board | 9 | 1 | a curse spoken up the board spreads as it goes |
 | Shatter (Ice) | 3x3 | a cross of five | 5 | 1.34 of its blow | a heavy blow at one point, cracking out along the four ways |
-| Gale (Storm) | 3x3 | a bar five tiles across | 5 | 1.34 of the throw (2 tiles to 3) | a gust is a front of wind: a line of fewer foes, thrown further |
+| Gale (Storm) | 3x3 | a cone of nine opening up the board | 9 | 1 (thrown two tiles, as before) | a gust blown up the board from the tapped tile, spreading as it goes (first a bar of five across the board, measured 4 points under, and 6 under throwing three: a bar shoves too few) |
 | Thorn Snare (Thorns) | 3x3 | a lance four tiles up the board | 4 | 1.5 of its hold (2s to 3s) | thorns run along the ground up one column |
-| Inferno (Fire) | 3x3 | a 5x5 | 25 | 0.7 of its blow (measured; the rule says 0.6) | the whole ground round the tile erupts |
+| Inferno (Fire) | 3x3 | a 5x5 | 25 | 0.85 of its blow (set by the measure; the rule says 0.6) | the whole ground round the tile erupts; its worth is in the burning foes, bunched at its heart, so the wider ground adds few |
 | Cinders (Fire, Basic) | 3x3 | a cone of nine opening up the board | 9 | 1 | sparks blown up the board, spreading as they fly |
 | Hail (Ice, Basic) | 3x3 | a 5x5 | 25 | 0.6 of its blow | a hailstorm falls wide: light stones on many foes |
 | Static (Storm, Basic) | 3x3 | a cross five tiles each way | 9 | 1 | static runs along the lines of the ground |
@@ -118,7 +118,7 @@ look, not what they strike.
 - **The passives** (`spellPassiveFx.ts`): a passive working on "the spell's area" works on its reach (`passiveReach`); one with an area of
   its own keeps it (Meteor's split meteors and crater, Inferno's spreading rings, Cinders' drift). Smite's passives keep the 3x3 they choose
   or sweep in, and say so ("Smite the Many: every foe in the 3x3 round the tile"). The passive lines that named "the 3x3" now name the
-  shape (Frozen Ground's ring, Tailwind's and Whirlwind's bar, Hidden Trap's lance, Pillar of Fire's and Drifting Hail's 5x5, Smoke's
+  shape (Frozen Ground's ring, Tailwind's and Whirlwind's cone, Hidden Trap's lance, Pillar of Fire's and Drifting Hail's 5x5, Smoke's
   cone, Static's cross, Homing Star's and Stardust's cross).
 - **The aim** (`spellAim.ts`): the soft snap counts what the shape would catch. The balance bot (`autoCast.ts`) aims each shape the same
   way, looking up to three tiles from each foe for a shape reaching further than a 3x3; for a 3x3 spell it is as it was.
@@ -127,7 +127,7 @@ look, not what they strike.
   spells showed red), gold for a blessing.
 - **The effects** (`render/fxPlace.ts`): the lit tiles of a cast and a meteor's warning (`area` events carry the shape) are the shape.
 - **The card** (`spellStats.ts`): a Reach line first ("Reach · A diamond five tiles across"; `reachLine`), and the numbers by the share
-  (Meteor's blow 91, Poison's bite 8, Snare's hold 3s, Gale's throw 3 tiles...), so the card says what the cast does
+  (Meteor's blow 91, Poison's bite 8, Snare's hold 3s, Shatter's blow by 1.34...), so the card says what the cast does
   (`test/king-first-10.test.ts` casts each against it).
 - **The words** (`SPELLS[id].text`): each reshaped spell's line names its shape.
 

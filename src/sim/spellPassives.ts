@@ -248,8 +248,8 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Delayed Thunder', '3s later, stunning 1.5s whatever stands beside a hero then'],
   ],
   gale: [
-    ['Tailwind', 'Carries your heroes in the bar of five two tiles towards the foes, hasted'],
-    ['Whirlwind', 'The foes in the bar of five spin in place, unable to act for 1.5s'],
+    ['Tailwind', 'Carries your heroes in the cone two tiles towards the foes, hasted'],
+    ['Whirlwind', 'The foes in the cone spin in place, unable to act for 1.5s'],
     ['Breaker', 'Strikes each foe and throws it three tiles; one thrown into a wall, an edge or another is stunned 2s'],
   ],
   seaSpray: [

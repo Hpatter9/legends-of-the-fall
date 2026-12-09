@@ -1,10 +1,10 @@
 // OWNER-LIST C (docs/notes/owner-list-c.md): the owner's "The spells should have different areas of effect. They all seem to be 3x3". Each of
 // the king's spells cast on a tile reaches the tiles of its own shape round the tile it is cast on: a 3x3 still for most of the blessings
 // and the sturdiest-foe strikes (the 3x3 is where they look), and for the rest a shape that fits the spell: a diamond for a meteor's blast,
-// a 5x5 for a cloud, a storm of hail or an eruption, a ring round a hero for a nova, a cone breathed up the board, a cross, a bar of five
-// across the board, a lance four tiles up a column, the one tile, a whole column or row. A spell reaching more tiles than a 3x3 hits each
-// softer, one reaching fewer harder (`REACH[id].scale`, by the square root of the tiles: nine against its own count), so a cast is worth
-// about what it was. The cast (`spells.ts`), its passives (`spellPassiveFx.ts`), the aim's snap (`spellAim.ts`), the preview and the
+// a 5x5 for a cloud, a storm of hail or an eruption, a ring round a hero for a nova, a cone breathed up the board, a cross, a lance four
+// tiles up a column, the one tile, a whole column or row. A spell reaching more tiles than a 3x3 hits each softer, one reaching fewer
+// harder (`REACH[id].scale`, by the square root of the tiles: nine against its own count), so a cast is worth about what it was. The
+// cast (`spells.ts`), its passives (`spellPassiveFx.ts`), the aim's snap (`spellAim.ts`) and the bot (`autoCast.ts`), the preview and the
 // effects (`render/fxPlace.ts` `spellTiles`) and the spell's card (`spellStats.ts`) all read this one table.
 //
 // Pure rules: no Pixi, no DOM, no randomness.
@@ -29,8 +29,6 @@ export type Reach =
   | 'ring'
   /** The tile, then three and five tiles wider each row up the board (nine). */
   | 'cone'
-  /** The tile and two either side along its row (five). */
-  | 'bar'
   /** The tile and the three beyond it up its column (four). */
   | 'lance'
   /** The whole column, the whole row (the Lance's, the Sunbeam's). */
@@ -38,7 +36,7 @@ export type Reach =
   | 'row';
 
 /** The tiles each shape covers, for its count (the whole column and row count as a board's depth and width, eleven and eight). */
-export const REACH_TILES: Readonly<Record<Reach, number>> = { square3: 9, square5: 25, tile: 1, cross: 5, bigCross: 9, diamond: 13, ring: 8, cone: 9, bar: 5, lance: 4, column: 11, row: 8 };
+export const REACH_TILES: Readonly<Record<Reach, number>> = { square3: 9, square5: 25, tile: 1, cross: 5, bigCross: 9, diamond: 13, ring: 8, cone: 9, lance: 4, column: 11, row: 8 };
 
 /** The words a card says for each shape. */
 export const REACH_WORDS: Readonly<Record<Reach, string>> = {
@@ -50,7 +48,6 @@ export const REACH_WORDS: Readonly<Record<Reach, string>> = {
   diamond: 'a diamond five tiles across',
   ring: 'the ring of eight tiles round the tapped one',
   cone: 'a cone of nine tiles opening up the board',
-  bar: 'a bar five tiles across',
   lance: 'a lance four tiles up the board',
   column: 'the whole column',
   row: 'the whole row',
@@ -76,9 +73,9 @@ export const REACH: Readonly<Partial<Record<SpellId, SpellReach>>> = {
   frost: by('ring', 'a nova bursts outward from where it is cast: tap a hero, and the foes round it freeze', 1),
   hex: by('cone', 'a curse spoken up the board spreads as it goes, as a voice does'),
   shatter: by('cross', 'a heavy blow at one point, cracking out along the four ways from it'),
-  gale: by('bar', 'a gust is a front of wind across the board: a line of fewer foes, thrown further (its share lengthens the throw)'),
+  gale: by('cone', 'a gust blown up the board from the tapped tile, spreading as it goes, throwing back the foes in it', 1),
   snare: by('lance', 'thorns run along the ground up one column: fewer foes, held half as long again'),
-  inferno: by('square5', 'the whole ground round the tile erupts: wide, and lighter on each foe (0.7, over the rule\'s 0.6: the foes stand bunched, so the wider ground strikes fewer more than the rule expects; measured)', 0.7),
+  inferno: by('square5', 'the whole ground round the tile erupts: wide, and lighter on each foe (0.85, over the rule\'s 0.6: its worth is in the burning foes, bunched at its heart, so the wider ground adds few; set by the measure)', 0.85),
   cinders: by('cone', 'sparks blown up the board from the tapped tile, spreading as they fly'),
   hail: by('square5', 'a hailstorm falls wide over the field: light stones on many foes'),
   staticShock: by('bigCross', 'static runs along the lines of the ground, two tiles each way', 1),
@@ -118,7 +115,6 @@ export function inReach(r: Reach, x: { u: number; v: number }, u: number, v: num
     case 'ring': return a <= 1 && d <= 1 && a + d > 0;
     // (up the board is lower v: the row cast on is the cone's point, each row further up one tile wider either side)
     case 'cone': return dv <= 0 && dv >= -2 && a <= -dv;
-    case 'bar': return dv === 0 && a <= 2;
     case 'lance': return du === 0 && dv <= 0 && dv >= -3;
     case 'column': return du === 0;
     case 'row': return dv === 0;

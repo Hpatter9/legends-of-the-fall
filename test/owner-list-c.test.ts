@@ -58,7 +58,7 @@ test('an unturned board keeps the outline it had (the same box, the floor and th
 test('the dark and the sky take their boxes from the outline, not from two named corners', () => {
   const src = readFileSync('src/render/boardLife.ts', 'utf8');
   assert.match(src, /boardOutline\(b, at, M, top, 30\)/);
-  assert.match(src, /boardOutline\(b, at, 2, 6\)/);
+  assert.match(src, /boardOutline\(b, at, 2, Math\.max\(6, /);
   assert.doesNotMatch(src, /at\(-M, b\.d \+ M, 0\)/);
   assert.doesNotMatch(src, /at\(-2, b\.d \+ 1, 0\)/);
 });
