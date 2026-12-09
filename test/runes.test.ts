@@ -8,8 +8,9 @@ import { Rng } from '../src/sim/rng';
 import { armyRun, catalogueRun, newRun, finish, type Run } from '../src/sim/run';
 import type { Gear } from '../src/sim/gear';
 import { startedMeta } from '../src/sim/meta';
-import { FIND_KEEP, waveRune, findGear, findsAsGear, keepsFind, runKitStats, bareKitStats, settleFinds, stow, SOURCE, upgradeFound } from '../src/sim/runGear';
-import { equipStats } from '../src/sim/equipment';
+import { FIND_KEEP, waveRune, findGear, findsAsGear, keepsFind, runKitStats, bareKitStats, settleFinds, stow, SOURCE, TROPHY_SHARDS, upgradeFound } from '../src/sim/runGear';
+import { equipStats, GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+import { ARMY_RELIC } from '../src/sim/keptCollection';
 import {
   BAG_MAX, FLOURISH_S, RUNE_KINDS, RUNE_LEVEL, RUNE_SCALE, RUNE_SIGNATURE, RUNE_STATS, SIGNATURE_S, SOCKETS, addRune, allRunes as allRunesOfState, areTwins, autoRunes, canMerge, mergeAll, mergeRunes, mergesReady, newRunes, readRunes, rollRune, runeStats, setRune, takeOffRune, twinIds, waveGivesRune, type Rune,
 } from '../src/sim/runes';
@@ -191,6 +192,9 @@ test('the rune-carver raises a rune a level; a run\'s runes read back safely', (
 });
 
 test('the run\'s end: runes are gone; a boss\'s trophy comes home a quarter of the time, always on a first clear', () => {
+  // (the gear's own rule: KEPT-RELICS 4 turned the gear off in the game, so this test turns it on for itself)
+  GEAR_SWITCH.on = true;
+  try {
   const m = startedMeta(8);
   const before = m.equipment?.length ?? 0;
   let home = 0;
@@ -211,6 +215,24 @@ test('the run\'s end: runes are gone; a boss\'s trophy comes home a quarter of t
   run.cleared = run.over = true;
   n.armies.orcs = { best: 10, won: 10, clears: 1, stars: {} };
   assert.equal(settleFinds(n, run)!.pieces.length, 1);
+  } finally {
+    GEAR_SWITCH.on = false;
+  }
+});
+
+test('KEPT-RELICS 4: with the gear gone a boss\'s trophy comes home as its army\'s relic\'s shards, every one, and no piece', () => {
+  const m = startedMeta(9);
+  const before = m.equipment?.length ?? 0;
+  const run = newRun(1);
+  run.mode = { kind: 'army', army: 'orcs', tier: 0 } as Run['mode'];
+  stow(run, { id: 40, slot: 'charm', tier: 2, name: 'x', hp: 0, atk: 0, rune: rune(40, 'hawk', 2) }, SOURCE.boss);
+  stow(run, { id: 41, slot: 'charm', tier: 2, name: 'y', hp: 0, atk: 0, rune: rune(41, 'hawk', 2) }, SOURCE.boss);
+  run.cleared = run.over = true;
+  const home = settleFinds(m, run)!;
+  assert.equal(home.pieces.length, 0);
+  assert.equal(m.equipment?.length ?? 0, before);
+  assert.equal(home.relics?.id, ARMY_RELIC.orcs);
+  assert.equal(home.relics?.n, 2 * TROPHY_SHARDS);
 });
 
 test('FEWER-RUNES: a Calamity fight\'s find is kept one time in three, from the rune side stream; a boss\'s always; nothing else moves', () => {

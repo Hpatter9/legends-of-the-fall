@@ -8,6 +8,9 @@ import { CAL_STONES_PER_DRAW, CHEST_STONES, CONTENT_KINDS, DAILY_CHEST_STONES, i
 import { buyChest, canBuy, peekShopChest, PRICE_GROW, readShop, SHOP, shopChest, shopPrice, stockLeft } from '../src/sim/chestShop';
 import { clearStones } from '../src/sim/calReward';
 import { ALL_HEROES } from '../src/sim/units';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 const store = () => {
   const data: Record<string, string> = {};

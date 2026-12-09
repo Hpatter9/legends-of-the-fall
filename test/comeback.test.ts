@@ -7,6 +7,9 @@ import { armyById } from '../src/sim/armies';
 import { xpFor } from '../src/sim/levels';
 import { grantEquipment } from '../src/sim/equipment';
 import { roleOf } from '../src/sim/suggest';
+import { GEAR as GEAR_SWITCH } from '../src/sim/equipment';
+// (KEPT-RELICS 4: the gear is off in the game; this file measures the gear itself, so turns it on for its own run)
+GEAR_SWITCH.on = true;
 
 const ids = (tips: ComebackTip[]) => tips.map((t) => t.id);
 /** A save past the pick with every hero of the party at `level`, no crowns, nothing in the stash and every talent point spent (none earned at level 1). */
