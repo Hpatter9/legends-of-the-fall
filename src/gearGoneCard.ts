@@ -5,6 +5,7 @@ import { menuFoot, menuNote, menuWell, ornateMenu } from './ornateMenu';
 import { relicIcon } from './relicLook';
 import { gearGoneLines, type GearGone } from './sim/gearGone';
 import { rankOf } from './sim/keptCollection';
+import { KEPT, RARITY_NAME } from './sim/keptRelics';
 import type { Meta } from './sim/meta';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -24,10 +25,16 @@ export function showGearGone(m: Meta, g: GearGone, onReliquary: () => void, onCl
   well.append(el('b', 'ggTotal', total));
   for (const line of rest.filter((l) => !/ shards$/.test(l))) well.append(el('div', '', line));
   if (g.shards.length) {
-    const row = el('div', 'ggShards');
+    // (each relic a row: its icon with the count on its shoulder in the bright count mark, its name and rarity beside it)
+    const row = el('div', `ggShards${g.shards.length > 4 ? ' two' : ''}`);
     for (const s of g.shards) {
-      const cell = el('span', 'ggShard');
-      cell.append(relicIcon(s.id, Math.max(1, rankOf(m, s.id)), { px: 36, room: true }), el('small', '', `×${s.n}`));
+      const k = KEPT[s.id];
+      const cell = el('div', 'ggShard');
+      const pic = el('span', 'ggPic');
+      pic.append(relicIcon(s.id, Math.max(1, rankOf(m, s.id)), { px: 34, room: true }), el('b', 'countMark pill', `×${s.n}`));
+      const name = el('span', 'ggName');
+      name.append(el('b', '', k.name), el('small', '', `${RARITY_NAME[k.rarity]} shards ×${s.n}`));
+      cell.append(pic, name);
       row.append(cell);
     }
     menu.body.append(row);

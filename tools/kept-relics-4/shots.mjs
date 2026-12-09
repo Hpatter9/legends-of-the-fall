@@ -64,6 +64,8 @@ for (const [w, h] of SIZES) {
   const card = await page.evaluate(() => ({ up: !!document.getElementById('gearGoneCard'), text: document.querySelector('#gearGoneCard .ggTotal')?.textContent ?? '', shards: document.querySelectorAll('#gearGoneCard .ggShard').length, crowns: window.__game.meta.crowns, paid: window.__game.meta.gearPaid }));
   check(card.up && /crowns in all/.test(card.text), `${w}: the pay-back's card shows as the save loads (${card.text})`);
   check(card.shards >= 1, `${w}: the Legendary pieces paid relic shards (${card.shards} relic${card.shards === 1 ? '' : 's'})`);
+  const marks = await page.evaluate(() => [...document.querySelectorAll('#gearGoneCard .ggShard')].map((c) => ({ mark: c.querySelector('.countMark')?.textContent ?? '', size: parseFloat(getComputedStyle(c.querySelector('.countMark') ?? c).fontSize), name: c.querySelector('.ggName')?.textContent ?? '' })));
+  check(marks.length > 0 && marks.every((x) => /^×\d+$/.test(x.mark) && x.size >= 13 && /(Common|Rare|Epic|Legendary) shards ×\d+$/.test(x.name)), `${w}: each relic's count is the bright count mark, its name and rarity beside it (${marks.map((x) => `${x.name} ${x.mark}`).join('; ')})`);
   check(card.crowns > 1000 && card.paid === true, `${w}: the crowns are in the save (${card.crowns}) and it is marked paid`);
   check(!(await scrolls(page, '#gearGoneCard .omBody')), `${w}: the card does not scroll`);
   check(await page.evaluate(() => (window.__game.meta.equipment ?? []).length === 7), `${w}: the save's gear is kept as it was`);

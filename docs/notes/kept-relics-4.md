@@ -57,7 +57,8 @@ A save that had gear is paid back once as it loads (`settleGearGone`, after the 
 - **The card** (`gearGoneCard.ts`) is a card of the standard ornate menu, shown once as the save loads. It has:
   - "The gear is gone · Relics take its place";
   - the crowns in all and their parts, a line each;
-  - each relic's shards with its icon;
+  - each relic's shards a row: its icon with the count on its shoulder in 0.734's bright count mark (`.countMark.pill`), its name and
+    "<rarity> shards ×n" beside it (two columns past four relics);
   - Close, and the Reliquary.
 
 ## The armies, gear against relics
