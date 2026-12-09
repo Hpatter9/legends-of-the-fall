@@ -61,14 +61,31 @@ On an unturned board, the box and the outline are what they were (`test/owner-li
 
 Nine armies, five waves each (45 fights, the lands: autumn, crystal, desert, dungeon, forest, highlands, ruins, snow, swamp):
 
-SHADE-RESULTS
+| Build | 393 | 360 | 412 |
+| --- | --- | --- | --- |
+| Before (main at 0.732) | **8 of 45 fights short** | (not run) | (not run) |
+| After | 45 of 45 cover | 45 of 45 | 45 of 45 |
+
+The eight before: the dark over the crystal caverns (golems waves 3 and 5; on wave 3 a stripe 138 px wide over a board 393 wide) and
+the dungeon (undead waves 3 and 5; wave 5 a stripe of 139), and the wash over the desert (infernal wave 4) and the snows (ogres waves
+3, 4 and 5; wave 3 a box of 93 x 52). The other 37 lay unturned, or in lands with no layer.
+
+The sweep turned up a second, smaller fault: the wash stopped 150 to 220 px short of the board's top on the screen in four fights, on
+the fixed build as on main. Its box was reckoned at height 6, but a far row of hills stands higher, and the trees and set pieces on it
+higher still, so the top of the battlefield took no tint above the wash's faded edge. The wash now reaches the tallest tile and two more,
+as the dark does, and `WASH_ABOVE` (140 world px) over the far row.
+
+Shots: `docs/samples/owner-list-c/shade-<army>-<wave>-<w>.webp`, every fight of the sweep at the three sizes, and
+`before/shade-<army>-<wave>-393.webp` for the four armies that failed on main. (The fights are not the same moment, so the fighters
+differ; the dark or the tint lies in one even piece over the after's board, where the before's ends at a straight edge.)
 
 ### The other suspects
 
 The director named others: the rim's set pieces, board-life smoke and shadows, BoardView's retired and prewarmed section pictures, a
-column's baked shade, and the hires foe sheets' boxes. In the 45 fights × 3 sizes of the sweep, and in the FOE-HIRES fights, none
-showed a block. The bisection above lit the dark layer alone. The retired and prewarmed pictures only stand in for a section off the
-board in play, never over it.
+column's baked shade, and the hires foe sheets' boxes. The bisection lit the dark layer alone: hiding the mists, the glows, the blended and
+the see-through sprites left the band, and only the dark's sprite carried its edges. The sweep's tool checks only the dark and the wash;
+its 45 fights at 393 were also looked through by eye as a contact sheet, and the FOE-HIRES fights before them, and no other hard-edged
+block showed. The retired and prewarmed section pictures stand in for a section off the board, not over it.
 
 ## 2. The spells' shapes
 
@@ -131,4 +148,62 @@ look, not what they strike.
   (`test/king-first-10.test.ts` casts each against it).
 - **The words** (`SPELLS[id].text`): each reshaped spell's line names its shape.
 
-SPELLS-MEASURE
+### The measure
+
+Each reshaped spell cast alone by the good hand-casting bot (`BOT_LOADOUT=<spell> node tools/king-first/rates.mjs orcs 6 192`; the
+orcs at hero level 6, where one spell is worth a few points of clears: none at all clears 49%), on main (0.732) and on the branch, the
+same 192 seeds. A rate moves about ±3.5 points by chance at 192 tries; with the same seeds, less.
+
+| Spell | Main | Branch |
+| --- | --- | --- |
+| Meteor | 56% | 56% |
+| Poison Cloud | 55% | 56% |
+| Frost Nova | 77% | 77% |
+| Hex | 72% | 72% |
+| Shatter | 57% | 55% |
+| Gale | 55% | 56% (as a cone; 51% as a bar of five, 49% as a bar throwing three) |
+| Thorn Snare | 61% | 61% |
+| Inferno | 59% | 55% (at 0.85; 52% at the rule's 0.6, 53% at 0.7, 56% at full power) |
+| Cinders | 46% | 48% |
+| Hail | 77% | 79% |
+| Static | 47% | 47% |
+| Wilt | 47% | 47% |
+| Falling Star | 53% | 54% |
+| Squall | 72% | 72% |
+| Smite | 57% | 59% |
+| No spell | 49% | 49% |
+| The default bot's own loadout (the Iron Stag's) | 84% | 84% |
+
+Every reshaped spell is within the chance of a run of its old worth but Inferno, four points under at 0.85. Its full power at the 5x5
+gains only one more (56%), so what it gives up is the shape's aim (a 5x5 counted wide on bunched foes), not its strength. 0.85 keeps
+it softer on each foe than the 3x3 was, as the rule asks. The default bot's loadout and every pinned window (`test/armies.test.ts`)
+are unchanged.
+
+**The passives** (`node tools/king-first/passive-rate.mjs undead 21 20 <the fifteen>`, the good and the casual player): on main one was
+flagged, Gale's (a passive more than a try ahead of a sibling: Tailwind); on the branch none is. Every passive is within a try of
+its siblings.
+
+**`spells-identity` re-recorded only where the shape changes:** the one hash that moved is `spells`, the STATUS-FX scenario that casts
+the first 35 of the king's spells in seeded fights (meteor, poison, frost, smite, hex and the rest among them). Every other scenario
+(the fields, the bosses, the army foes, the lands, an army run, the daily, the tower, the stand, the Calamity, and every hero at level
+1, 10 and 30) plays exactly as recorded: none of them casts a reshaped spell. The same in the ailments' own record (`test/fixtures/ailment-logs.json`, the game with the new ailments off): its `spells` hash alone moved, and was re-recorded.
+
+### Tests
+
+- `test/owner-list-c.test.ts`: the shade fix (above).
+- `test/spells.test.ts`: Smite strikes the foe on its tile only, a little harder, and the sturdier foe beside it is spared; Frost Nova's
+  ring freezes round its tile and spares the tile; Poison's 5x5 bites a foe two tiles off, each bite by its share.
+- `test/king-first-10.test.ts`: Hidden Trap lies on Snare's lance; Frost Nova's card is cast beside the foe (the ring is round its
+  tile); every card's numbers are still the fight's.
+- `test/king-spells-b1.test.ts`, `test/spells-more.test.ts`: Smite's and a meteor's blows by their shares.
+- `test/ailments.test.ts`, `test/combat-fx.test.ts`: Frost Nova cast beside the foe it freezes (its ring).
+
+## Shots
+
+`docs/samples/owner-list-c/`:
+
+- `aim-<w>.webp`: the aim's preview of each reshaped spell (and Heal, the Lance and the Sunbeam beside them), the finger on a tile near
+  the board's middle: the true shape, red where it harms, gold where it blesses (`node tools/owner-list-c/aim.mjs`).
+- `card-<spell>-<w>.webp`: Meteor's, Inferno's, Frost Nova's and Hail's cards on the King page, the Reach line first, the passives
+  naming the shape, nothing scrolling (`node tools/owner-list-c/cards.mjs`, which checks each).
+- `shade-*` and `before/shade-*`: the sweep (above).
