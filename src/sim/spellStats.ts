@@ -19,6 +19,10 @@ import {
   type KingFx, type SpellId,
 } from './spells';
 import { GUARD_SHARE } from './abilities';
+import { reachOf, reachScale, REACH_WORDS } from './spellShapes';
+
+/** OWNER-LIST C: a reshaped spell's base by its shape's share (`spellShapes.ts`), as the cast scales it. */
+const sc = (id: SpellId, n: number): number => n * reachScale(id);
 
 /** What a stat is: a raw blow (grown by the rank), a share of health (grown), a share a second (grown), a time, a count, a share that stays. */
 export type StatKind = 'blow' | 'share' | 'perSec' | 'ms' | 'count' | 'flat';
@@ -45,12 +49,12 @@ const wallMs = (id: keyof typeof WALLS) => ms('Stands', WALLS[id].ms);
 /** The stats of each spell bar its cost and cooldown (every spell has those). A strike of `STRIKES` reads its own row. */
 const DEFS: Readonly<Partial<Record<SpellId, readonly StatDef[]>>> = {
   heal: [share('Heal', HEAL_SHARE)],
-  meteor: [blow(METEOR_POWER)],
+  meteor: [blow(sc('meteor', METEOR_POWER))],
   haste: [flat('Faster', HASTE_MULT - 1, true), ms('Lasts', HASTE_MS)],
   shield: [share('Shield', SHIELD_SHARE), ms('Lasts', SHIELD_MS)],
-  smite: [blow(SMITE_POWER)],
+  smite: [blow(sc('smite', SMITE_POWER))],
   chain: [blow(CHAIN_POWER), count('Foes', 1 + CHAIN_JUMPS)],
-  poison: [blow(POISON_DMG, 'Bite'), ms('Lasts', POISON_MS)],
+  poison: [blow(sc('poison', POISON_DMG), 'Bite'), ms('Lasts', POISON_MS)],
   frost: [ms('Freeze', FREEZE_MS), ms('Slow', SLOW_MS)],
   rally: [flat('Harder', RALLY_MULT - 1, true), ms('Lasts', RALLY_MS)],
   quake: [blow(QUAKE_POWER)],
@@ -69,10 +73,10 @@ const DEFS: Readonly<Partial<Record<SpellId, readonly StatDef[]>>> = {
   icewall: [count('Wide', 1 + 2 * WALL_HALF, 'tiles'), wallMs('icewall')],
   bonewall: [count('Wide', 1 + 2 * WALL_HALF, 'tiles'), wallMs('bonewall')],
   pikeWall: [blow(PIKE_POWER), wallMs('pikeWall')],
-  shatter: [blow(SHATTER_POWER), count('On the chilled', SHATTER_BRITTLE, '×')],
+  shatter: [blow(sc('shatter', SHATTER_POWER)), count('On the chilled', SHATTER_BRITTLE, '×')],
   gale: [count('Thrown', GALE_TILES, 'tiles')],
   thunderclap: [blow(THUNDER_POWER), ms('Stun', THUNDER_STUN_MS)],
-  snare: [ms('Hold', SNARE_MS)],
+  snare: [ms('Hold', sc('snare', SNARE_MS))],
   charm: [ms('Charm', CHARM_MS)],
   foresight: [ms('Unseen', FORESIGHT_MS)],
   sunbeam: [blow(SUNBEAM_POWER)],
@@ -88,7 +92,7 @@ const DEFS: Readonly<Partial<Record<SpellId, readonly StatDef[]>>> = {
   hearthfire: [share('Heal', HEARTH_SHARE)],
   flameLeap: [blow(LEAP_POWER)],
   phoenix: [flat('Rises with', PHOENIX_SHARE), share('Shield', PHOENIX_SHIELD)],
-  inferno: [blow(INFERNO_POWER), ms('Erupts', INFERNO_MS)],
+  inferno: [blow(sc('inferno', INFERNO_POWER)), ms('Erupts', INFERNO_MS)],
   heatHaze: [{ ...flat('Harm taken', GUARD_SHARE - 1), lowerBetter: true }, ms('Lasts', HAZE_MS)],
   sunspark: [blow(SPARK_POWER)],
   viperStrike: [blow(VIPER_POWER), count('Poison', VIPER_STACKS, '×')],
@@ -100,11 +104,11 @@ const DEFS: Readonly<Partial<Record<SpellId, readonly StatDef[]>>> = {
   rosewater: [share('Heal', ROSE_SHARE)],
   glacier: [ms('Slow', SLOW_MS)],
   absoluteZero: [ms('Freeze', ZERO_MS)],
-  squall: [perSec('Heal', SQUALL_SHARE), ms('Lasts', SQUALL_MS)],
+  squall: [perSec('Heal', sc('squall', SQUALL_SHARE)), ms('Lasts', SQUALL_MS)],
   seaSpray: [share('Shield', SPRAY_SHARE), ms('Haste', SPRAY_HASTE_MS)],
   eyeOfStorm: [blow(STORM_POWER), count('Foes', EYE_COUNT)],
   gardensDue: [blow(GARDEN_POWER)],
-  fallingStar: [blow(STAR_POWER)],
+  fallingStar: [blow(sc('fallingStar', STAR_POWER))],
   gravityWell: [count('Pulled', WELL_REACH, 'tiles')],
   timeSlip: [count('Meter', SLIP_CHARGE, undefined, true), ms('Cools sooner', SLIP_COOL_MS)],
   eclipse: [flat('Weaker', 1 - HEX_MULT), ms('Lasts', ECLIPSE_MS)],
@@ -115,7 +119,7 @@ const DEFS: Readonly<Partial<Record<SpellId, readonly StatDef[]>>> = {
 function strikeDefs(id: SpellId): StatDef[] {
   const k = STRIKES[id];
   if (!k) return [];
-  return [...(k.power > 0 ? [blow(k.power)] : []), ...(k.ail === 'chill' ? [ms('Slow', SLOW_MS)] : [])];
+  return [...(k.power > 0 ? [blow(k.shape === 'area' ? sc(id, k.power) : k.power)] : []), ...(k.ail === 'chill' ? [ms('Slow', SLOW_MS)] : [])];
 }
 /** Every stat a spell has, bar its cost and cooldown. */
 export const statDefs = (id: SpellId): readonly StatDef[] => DEFS[id] ?? strikeDefs(id);
@@ -181,10 +185,26 @@ export function spellCard(k: Pick<KingFx, 'ranks' | 'enh' | 'mods'>, id: SpellId
     }
     lines.push(l);
   };
+  // (OWNER-LIST C: the shape it reaches, first)
+  const reach = reachLine(id);
+  if (reach) lines.push({ label: 'Reach', now: reach, value: 0 });
   for (const d of statDefs(id)) line(d.label, statValue(d, now), statValue(d, up), (n) => statText(d, n), d.lowerBetter);
   const sp = SPELLS[id];
   if (sp.basic) lines.push({ label: 'Mana', now: `free, +${BASIC_MANA + k.mods.basicMana} back`, value: 0 });
   else lines.push({ label: 'Mana', now: String(sp.cost), value: sp.cost });
   line('Cooldown', coolAt(k, id, rank), coolAt(k, id, rank + 1), (n) => `${secs(n)}s`, true);
   return { lines, rank, max };
+}
+
+/** OWNER-LIST C: the card's words for where a spell reaches (`spellShapes.ts`), or none for a wall (its "Wide" line says it). */
+export function reachLine(id: SpellId): string | undefined {
+  const sp = SPELLS[id];
+  if (sp.target === 'all') return 'The whole field';
+  if (WALLS[id as keyof typeof WALLS]) return undefined;
+  if (id === 'blink' || id === 'flameLeap') return 'One tile';
+  if (id === 'shieldBash' || id === 'spark' || id === 'sunspark') return 'The foe nearest the tapped tile';
+  if (id === 'gravityWell') return 'A 5x5';
+  if (id === 'starfall') return 'Five 3x3s, in a cross';
+  const w = REACH_WORDS[reachOf(id)];
+  return w[0].toUpperCase() + w.slice(1);
 }

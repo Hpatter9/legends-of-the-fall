@@ -1,5 +1,6 @@
 // KING-SPELLS batch 1 (docs/notes/king-spells-b1.md): mana over the bar's top is kept, the damage spells grow with the foes, the soft snap aims
 // the 3x3, and Auto casts its area spells on two foes.
+import { reachScale } from '../src/sim/spellShapes';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bareBoard } from './bare';
@@ -65,7 +66,8 @@ test('a smite lands harder on boosted foes, by the might', () => {
   b.foeBoost = { hp: MIGHT_FROM * 4 };
   b.spells.mana = MANA_MAX;
   assert.ok(castSpell(b, 'smite', 3, 2));
-  assert.equal(foe.hp, 50000 - (SMITE_POWER * 2 - defOf(foe).def));
+  // (OWNER-LIST C: Smite strikes its one tile a little harder than it did the sturdiest of a 3x3: `spellShapes.ts`)
+  assert.equal(foe.hp, 50000 - (Math.round(SMITE_POWER * reachScale('smite') * 2) - defOf(foe).def));
 });
 
 test('the soft snap slides a harm spell one tile onto more foes, a heal onto the hurt, and leaves Blink exactly where it is put', () => {
