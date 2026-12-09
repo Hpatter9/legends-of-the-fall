@@ -736,7 +736,7 @@ function cutRow(value: CutMode): HTMLElement {
 
 /** BOSS-ENTRANCE: "Boss entrances: Full / Short / Off". */
 function entranceRow(value: EntranceSetting): HTMLElement {
-  const [r] = row('Boss entrances', 'Full: the first time you meet a boss it walks out onto the field, shows off and is named, about seven seconds. Short: its name and a shake only. A tap skips either');
+  const [r] = row('Boss entrances', 'Full: the first time you meet a boss, and every time you meet a run\'s final boss, it walks out onto the field, shows off and is named, about seven seconds. Short: its name and a shake only. A tap skips either');
   const pair = document.createElement('div');
   pair.className = 'pair wide';
   for (const n of ENTRANCE_SETTINGS) {
