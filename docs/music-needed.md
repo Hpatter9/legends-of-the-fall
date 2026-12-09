@@ -29,7 +29,7 @@ Priority 1: heard all the time; 2: heard often; 3: heard now and then.
 | 1 | **The Last Keep (Home)** | `camp` | 2:30 | Loop | 3 candidates | `camp`, `tavern` |
 | 1 | **Hold the Line (Battle)** | `battle` | 2:30 | Loop | 3 candidates | `battle` |
 | 1 | **The Warlord Comes (Boss)** | `boss` | 2:00 | Loop | 3 candidates | `boss` |
-| 1 | **War Council (Deploy)** | `deploy` | 2:00 | Loop | 3 candidates | `deploy` |
+| 1 | **War Council (Deploy)** | `deploy` | 2:00 | Loop | 3 candidates, likely a gap | `deploy` |
 | 1 | **The Field Is Ours (Victory)** | `victory` | 0:12 | Once | 3 candidates | `victory` |
 | 1 | **The Keep Falls (Defeat)** | `defeat` | 0:12 | Once | 3 candidates | `defeat` |
 | 1 | **Banners Raised (Triumph)** | `triumph` | 1:30 | Loop | 3 candidates | `triumph` |
@@ -58,9 +58,9 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `camp-1` | [Peaceful Place](https://opengameart.org/content/peaceful-place) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's peaceful medieval town theme | not yet made |
-| `camp-2` | [Campaign (More music inside)](https://opengameart.org/content/campaign-more-music-inside) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's castle theme from his RPG campaign set | not yet made |
-| `camp-3` | [Medieval: Exploration](https://opengameart.org/content/medieval-exploration) | RandomMind | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a calm medieval menu and exploration theme, CC0 | not yet made |
+| `camp-1` **lead** | [Peaceful Place](https://opengameart.org/content/peaceful-place) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's peaceful medieval town theme | loop 0:48 (ends match 0.69) |
+| `camp-2` | [Campaign (More music inside)](https://opengameart.org/content/campaign-more-music-inside) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's castle theme from his RPG campaign set | loop 0:29 (ends match 0.51) |
+| `camp-3` | [Medieval: Exploration](https://opengameart.org/content/medieval-exploration) | RandomMind | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a calm medieval menu and exploration theme, CC0 | loop 1:41 (ends match 0.336) |
 
 ### Hold the Line (Battle) (`battle`, priority 1)
 
@@ -71,9 +71,11 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `battle-1` | [You won the battle but not the war](https://opengameart.org/content/you-won-the-battle-but-not-the-war) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's battle loop theme | not yet made |
-| `battle-2` | [Darkness March](https://opengameart.org/content/darkness-march) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's epic dark orchestral march | not yet made |
-| `battle-3` | [Determined Pursuit (epic orchestra loop)](https://opengameart.org/content/determined-pursuit-epic-orchestra-loop) | Emma_MA | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | frantic strings, horns and drums, made as a loop, CC0 | not yet made |
+| `battle-1` **lead** | [You won the battle but not the war](https://opengameart.org/content/you-won-the-battle-but-not-the-war) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's battle loop theme | loop 0:48 (ends match 0.85) |
+| `battle-2` | [Darkness March](https://opengameart.org/content/darkness-march) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's epic dark orchestral march | loop 1:59 (ends match 0.507) |
+| `battle-3` | [Determined Pursuit (epic orchestra loop)](https://opengameart.org/content/determined-pursuit-epic-orchestra-loop) | Emma_MA | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | frantic strings, horns and drums, made as a loop, CC0 | loop 0:54 (ends match 1) |
+
+**Note:** The lead loops cleanly but is short (48 s) for music that plays for minutes; Determined Pursuit (CC0) loops perfectly (54 s) and is the alternative.
 
 ### The Warlord Comes (Boss) (`boss`, priority 1)
 
@@ -84,9 +86,9 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `boss-1` | [Uncatchable](https://opengameart.org/content/uncatchable) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's dark epic track | not yet made |
-| `boss-2` | [Clash Defiant](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600003) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's battle music: war horn, brass, choir | not yet made |
-| `boss-3` | [Boss Battle Music](https://opengameart.org/content/boss-battle-music) | Juhani Junkala (SubspaceAudio) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an epic boss battle in the God of War manner, seamlessly looping, CC0 | not yet made |
+| `boss-1` **lead** | [Uncatchable](https://opengameart.org/content/uncatchable) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's dark epic track | loop 1:33 (ends match 0.972) |
+| `boss-2` | [Clash Defiant](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600003) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's battle music: war horn, brass, choir | loop 2:00 (ends match 0.754) |
+| `boss-3` | [Boss Battle Music](https://opengameart.org/content/boss-battle-music) | Juhani Junkala (SubspaceAudio) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an epic boss battle in the God of War manner, seamlessly looping, CC0 | loop 1:49 (ends match 0.545) |
 
 ### War Council (Deploy) (`deploy`, priority 1)
 
@@ -97,9 +99,11 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `deploy-1` | [Dark Quest](https://opengameart.org/content/dark-quest) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's Diablo-style dark quest theme | not yet made |
-| `deploy-2` | [Crusade](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100884) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's dark, sombre travelling music for a game | not yet made |
-| `deploy-3` | [Medieval Standoff](https://opengameart.org/content/medieval-standoff) | Umplix | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a tense medieval standoff, CC0 | not yet made |
+| `deploy-1` | [Dark Quest](https://opengameart.org/content/dark-quest) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's Diablo-style dark quest theme | loop 1:59 (ends match 0.416) |
+| `deploy-2` **lead** | [Crusade](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100884) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's dark, sombre travelling music for a game | loop 2:39 (ends match 0.381) |
+| `deploy-3` | [Medieval Standoff](https://opengameart.org/content/medieval-standoff) | Umplix | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a tense medieval standoff, CC0 | loop 0:21 (ends match 0) |
+
+**Note:** A likely gap: none of the three loops cleanly by the measures (their ends match 0.42, 0.38 and 0: Medieval Standoff is a 24 s piece too short to find a loop in). Crusade is the lead on fit alone; if it does not hold up by ear, this is the track for an open model (ACE-Step or Stable Audio Open) or a further search.
 
 ### The Field Is Ours (Victory) (`victory`, priority 1)
 
@@ -110,9 +114,9 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `victory-1` | [fanfare](https://opengameart.org/content/fanfare-2) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's grand orchestral fanfare | not yet made |
-| `victory-2` | [Medieval: Victory Theme](https://opengameart.org/content/medieval-victory-theme) | RandomMind | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a medieval victory theme, CC0 | not yet made |
-| `victory-3` | [The Curtain Rises](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500011) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's short brass fanfare | not yet made |
+| `victory-1` **lead** | [fanfare](https://opengameart.org/content/fanfare-2) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's grand orchestral fanfare | sting 12.0 s |
+| `victory-2` | [Medieval: Victory Theme](https://opengameart.org/content/medieval-victory-theme) | RandomMind | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a medieval victory theme, CC0 | sting 15.2 s |
+| `victory-3` | [The Curtain Rises](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500011) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's short brass fanfare | sting 14.9 s |
 
 ### The Keep Falls (Defeat) (`defeat`, priority 1)
 
@@ -123,9 +127,9 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `defeat-1` | [Medieval: Defeat Theme](https://opengameart.org/content/medieval-defeat-theme) | RandomMind | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a medieval and fantasy defeat theme, CC0 | not yet made |
-| `defeat-2` | [Death of Kings](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100876) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's brass piece of remembrance (its opening, cut short) | not yet made |
-| `defeat-3` | [Credits/ Game Over (Short Loop)](https://opengameart.org/content/credits-game-over-short-loop) | Umplix | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a short game-over loop, CC0 | not yet made |
+| `defeat-1` | [Medieval: Defeat Theme](https://opengameart.org/content/medieval-defeat-theme) | RandomMind | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a medieval and fantasy defeat theme, CC0 | sting 14.1 s |
+| `defeat-2` **lead** | [Death of Kings](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100876) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's brass piece of remembrance (its opening, cut short) | sting 17.0 s |
+| `defeat-3` | [Credits/ Game Over (Short Loop)](https://opengameart.org/content/credits-game-over-short-loop) | Umplix | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a short game-over loop, CC0 | sting 16.9 s |
 
 ### Banners Raised (Triumph) (`triumph`, priority 1)
 
@@ -136,9 +140,9 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `triumph-1` | [For the king](https://opengameart.org/content/for-the-king) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's epic medieval theme | not yet made |
-| `triumph-2` | [Heroes Theme](https://opengameart.org/content/heroes-theme) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's orchestral heroic motif | not yet made |
-| `triumph-3` | [Forgotten Victory](https://opengameart.org/content/forgotten-victory) | yd | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a slow victory march, CC0 | not yet made |
+| `triumph-1` | [For the king](https://opengameart.org/content/for-the-king) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's epic medieval theme | loop 2:44 (ends match 0.83) |
+| `triumph-2` **lead** | [Heroes Theme](https://opengameart.org/content/heroes-theme) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's orchestral heroic motif | loop 1:01 (ends match 0.926) |
+| `triumph-3` | [Forgotten Victory](https://opengameart.org/content/forgotten-victory) | yd | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a slow victory march, CC0 | loop 2:58 (ends match 0.667) |
 
 ### The Calamity's Shadow (Dark Map) (`calmap`, priority 2)
 
@@ -149,9 +153,9 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `calmap-1` | [Mystery Manor](https://opengameart.org/content/mystery-manor) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's dark minimal theme | not yet made |
-| `calmap-2` | [Oppressive Gloom](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100885) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's moody dark death march, made to loop | not yet made |
-| `calmap-3` | [Dark Castle - Part I](https://opengameart.org/content/dark-castle-part-i) | Umplix | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an ominous dark castle theme, CC0 | not yet made |
+| `calmap-1` | [Mystery Manor](https://opengameart.org/content/mystery-manor) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's dark minimal theme | loop 0:32 (ends match 0.356) |
+| `calmap-2` **lead** | [Oppressive Gloom](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100885) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's moody dark death march, made to loop | loop 2:08 (ends match 0.653) |
+| `calmap-3` | [Dark Castle - Part I](https://opengameart.org/content/dark-castle-part-i) | Umplix | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an ominous dark castle theme, CC0 | loop 1:32 (ends match 0.881) |
 
 ### Prologue of the Last Keep (Opening) (`opening`, priority 2)
 
@@ -162,9 +166,11 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `opening-1` | [Rise of Spirit](https://opengameart.org/content/rise-of-spirit) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's epic trailer and menu theme | not yet made |
-| `opening-2` | [Inevitability](https://opengameart.org/content/inevitability) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's epic story track | not yet made |
-| `opening-3` | [Unexplored (short ver.) [Orchestra Music]](https://opengameart.org/content/unexplored-short-ver-orchestra-music) | TAD | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an orchestral title theme, CC0 | not yet made |
+| `opening-1` **lead** | [Rise of Spirit](https://opengameart.org/content/rise-of-spirit) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's epic trailer and menu theme | loop 1:05 (ends match 0.696) |
+| `opening-2` | [Inevitability](https://opengameart.org/content/inevitability) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's epic story track | loop 2:05 (ends match 0.628) |
+| `opening-3` | [Unexplored (short ver.) [Orchestra Music]](https://opengameart.org/content/unexplored-short-ver-orchestra-music) | TAD | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an orchestral title theme, CC0 | loop 0:22 (ends match 0) |
+
+**Note:** Unexplored (TAD) is a 39 s piece too short to find a loop in; it would play as written and repeat.
 
 ### Embers of the Fallen (Solemn) (`solemn`, priority 2)
 
@@ -175,9 +181,9 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `solemn-1` | [Rejected](https://opengameart.org/content/rejected) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's sad epic track | not yet made |
-| `solemn-2` | [Laments of the War](https://opengameart.org/content/laments-of-the-war) | Cethiel | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an orchestral lament of war, CC0 | not yet made |
-| `solemn-3` | [Fantasy: Lament for a Warrior's Soul](https://opengameart.org/content/fantasy-lament-for-a-warriors-soul) | RandomMind | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a sad fantasy lament for a fallen warrior, CC0 | not yet made |
+| `solemn-1` **lead** | [Rejected](https://opengameart.org/content/rejected) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's sad epic track | loop 1:13 (ends match 0.842) |
+| `solemn-2` | [Laments of the War](https://opengameart.org/content/laments-of-the-war) | Cethiel | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an orchestral lament of war, CC0 | loop 2:42 (ends match 0.615) |
+| `solemn-3` | [Fantasy: Lament for a Warrior's Soul](https://opengameart.org/content/fantasy-lament-for-a-warriors-soul) | RandomMind | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a sad fantasy lament for a fallen warrior, CC0 | loop 2:13 (ends match 0.675) |
 
 ### Mischief in the Keep (Wry) (`comic`, priority 2)
 
@@ -188,9 +194,9 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `comic-1` | [WTF! Ghost!](https://opengameart.org/content/wtf-ghost) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's tongue-in-cheek ghost theme | not yet made |
-| `comic-2` | [Pippin the Hunchback](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400005) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's bouncy, mysterious medieval jig | not yet made |
-| `comic-3` | [Medieval: Minstrel Dance](https://opengameart.org/content/medieval-minstrel-dance) | RandomMind | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a medieval minstrel dance, looped, CC0 | not yet made |
+| `comic-1` **lead** | [WTF! Ghost!](https://opengameart.org/content/wtf-ghost) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's tongue-in-cheek ghost theme | loop 0:45 (ends match 0.786) |
+| `comic-2` | [Pippin the Hunchback](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400005) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's bouncy, mysterious medieval jig | loop 1:55 (ends match 0.704) |
+| `comic-3` | [Medieval: Minstrel Dance](https://opengameart.org/content/medieval-minstrel-dance) | RandomMind | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a medieval minstrel dance, looped, CC0 | loop 0:28 (ends match 0.323) |
 
 ### Something Stirs (Suspense) (`spire`, priority 2)
 
@@ -201,9 +207,11 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `spire-1` | [Full of memories](https://opengameart.org/content/full-of-memories) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's thriller theme, nearly loopable | not yet made |
-| `spire-2` | [Interloper](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100401) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's dark, eerie suspense cue that builds | not yet made |
-| `spire-3` | [Kokopelli's Graveyard Theme](https://opengameart.org/content/kokopellis-graveyard-theme) | CleytonKauffman | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an ominous graveyard and haunted-church theme, CC0 | not yet made |
+| `spire-1` | [Full of memories](https://opengameart.org/content/full-of-memories) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's thriller theme, nearly loopable | loop 0:57 (ends match 0.281) |
+| `spire-2` **lead** | [Interloper](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100401) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's dark, eerie suspense cue that builds | loop 2:24 (ends match 0.522) |
+| `spire-3` | [Kokopelli's Graveyard Theme](https://opengameart.org/content/kokopellis-graveyard-theme) | CleytonKauffman | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an ominous graveyard and haunted-church theme, CC0 | loop 0:48 (ends match 0.617) |
+
+**Note:** Full of memories loops poorly (ends match 0.28).
 
 ### When the Last Banner Falls (War's End) (`warend`, priority 2)
 
@@ -214,9 +222,9 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `warend-1` | [Return](https://opengameart.org/content/return) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's epic film theme | not yet made |
-| `warend-2` | [Long Road Ahead](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100588) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod: the aftermath of a battle between good and evil, ending in triumph | not yet made |
-| `warend-3` | [Gladiator's Lament - Epic Tragic Music](https://opengameart.org/content/gladiators-lament-epic-tragic-music) | Sorth | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an epic, tragic lament, CC0 | not yet made |
+| `warend-1` | [Return](https://opengameart.org/content/return) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's epic film theme | loop 1:18 (ends match 0.634) |
+| `warend-2` **lead** | [Long Road Ahead](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100588) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod: the aftermath of a battle between good and evil, ending in triumph | loop 1:08 (ends match 0.666) |
+| `warend-3` | [Gladiator's Lament - Epic Tragic Music](https://opengameart.org/content/gladiators-lament-epic-tragic-music) | Sorth | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an epic, tragic lament, CC0 | loop 0:29 (ends match 0.966) |
 
 ### Herald of Ash (First Herald) (`gorvak`, priority 3)
 
@@ -227,9 +235,11 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `gorvak-1` | [Corruption](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600004) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's dark war-horn and choir battle loop | not yet made |
-| `gorvak-2` | [Confrontation](https://opengameart.org/content/confrontation-0) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's epic medieval confrontation (its version without voice) | not yet made |
-| `gorvak-3` | [Project Mass(Cinematic)](https://opengameart.org/content/project-masscinematic) | Umplix | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a cinematic villain's theme, CC0 | not yet made |
+| `gorvak-1` **lead** | [Corruption](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600004) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's dark war-horn and choir battle loop | loop 2:24 (ends match 0.722) |
+| `gorvak-2` | [Confrontation](https://opengameart.org/content/confrontation-0) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's epic medieval confrontation (its version without voice) | loop 1:40 (ends match 0.555) |
+| `gorvak-3` | [Project Mass(Cinematic)](https://opengameart.org/content/project-masscinematic) | Umplix | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a cinematic villain's theme, CC0 | loop 2:06 (ends match 0.636) |
+
+**Note:** Project Mass's seam steps hard (0.14): hear it before choosing it.
 
 ### Thorns and Shadow (Heralds II and III) (`herald2`, priority 3)
 
@@ -240,9 +250,9 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `herald2-1` | [Leshy](https://opengameart.org/content/leshy) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's Leshy, the living-tree spirit of Slavic folklore: the Thorn Warden | not yet made |
-| `herald2-2` | [Witch Hunt](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100444) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's dark, unnerving orchestral piece | not yet made |
-| `herald2-3` | [Mystery Forest](https://opengameart.org/content/mystery-forest) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's mysterious forest city | not yet made |
+| `herald2-1` **lead** | [Leshy](https://opengameart.org/content/leshy) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's Leshy, the living-tree spirit of Slavic folklore: the Thorn Warden | loop 1:30 (ends match 0.836) |
+| `herald2-2` | [Witch Hunt](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100444) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's dark, unnerving orchestral piece | loop 1:39 (ends match 0.566) |
+| `herald2-3` | [Mystery Forest](https://opengameart.org/content/mystery-forest) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's mysterious forest city | loop 3:02 (ends match 0.704) |
 
 ### Iron and Ruin (Heralds IV and V) (`herald4`, priority 3)
 
@@ -253,9 +263,9 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `herald4-1` | [Crusade - Heavy Industry](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1800022) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's heavy brass and anvils | not yet made |
-| `herald4-2` | [Volatile Reaction](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's blasting brass and pounding percussion | not yet made |
-| `herald4-3` | [Epic Trial](https://opengameart.org/content/epic-trial) | Eldritch Grim | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an epic, heavy trial theme, CC0 | not yet made |
+| `herald4-1` | [Crusade - Heavy Industry](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1800022) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's heavy brass and anvils | loop 1:52 (ends match 0.515) |
+| `herald4-2` **lead** | [Volatile Reaction](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's blasting brass and pounding percussion | loop 1:46 (ends match 0.862) |
+| `herald4-3` | [Epic Trial](https://opengameart.org/content/epic-trial) | Eldritch Grim | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an epic, heavy trial theme, CC0 | loop 0:36 (ends match 0.516) |
 
 ### The Last Herald (Karnok) (`herald6`, priority 3)
 
@@ -266,9 +276,9 @@ old tavern and tower themes are no longer needed on their own).
 
 | | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-| `herald6-1` | [Final Count](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100657) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's epic funeral march: choir, pipe organ, orchestra | not yet made |
-| `herald6-2` | [The Final Boss(Cutscene)](https://opengameart.org/content/the-final-bosscutscene) | Umplix | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a final boss's cutscene theme, CC0 | not yet made |
-| `herald6-3` | [A Darkness Opus](https://opengameart.org/content/a-darkness-opus) | Alexandr Zhelanov | [OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt) | Zhelanov's ten-minute Diablo-style dark opus | not yet made |
+| `herald6-1` **lead** | [Final Count](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100657) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's epic funeral march: choir, pipe organ, orchestra | loop 3:15 (ends match 0.531) |
+| `herald6-2` | [The Final Boss(Cutscene)](https://opengameart.org/content/the-final-bosscutscene) | Umplix | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a final boss's cutscene theme, CC0 | loop 1:44 (ends match 1) |
+| `herald6-3` | [A Darkness Opus](https://opengameart.org/content/a-darkness-opus) | Alexandr Zhelanov | [OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt) | Zhelanov's ten-minute Diablo-style dark opus | loop 2:21 (ends match 0.669) |
 
 ## Today's music (what each new track replaces)
 

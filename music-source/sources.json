@@ -1,5 +1,5 @@
 {
- "about": "MUSIC-REDO candidates (docs/notes/music-redo.md): up to three per track of src/render/musicPlan.json, human-composed, licensed CC0, CC-BY 3.0/4.0 or OGA-BY 3.0 (never NC, ND, SA or GPL). `node tools/music-redo/fetch.mjs` downloads each `file` into music-source/candidates-src/ (re-reading its page's licence), `node tools/music-redo/candidates.mjs` makes each a candidate loop for the listening page.",
+ "about": "MUSIC-REDO candidates (docs/notes/music-redo.md): up to three per track of src/render/musicPlan.json, human-composed, licensed CC0, CC-BY 3.0/4.0 or OGA-BY 3.0 (never NC, ND, SA or GPL). `node tools/music-redo/fetch.mjs` downloads each `file` into music-source/candidates-src/ (re-reading its page's licence), `node tools/music-redo/candidates.mjs` makes each a candidate loop for the listening page. `lead`: the candidate to try first for its track (on its brief and how cleanly it loops: none has been heard by ear yet); `notes`: what to know about a track's candidates, and its gaps.",
  "candidates": [
   {
    "track": "camp",
@@ -12,7 +12,8 @@
    "site": "OpenGameArt",
    "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
    "why": "Zhelanov's peaceful medieval town theme",
-   "credit": "\"Peaceful Place\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 3.0"
+   "credit": "\"Peaceful Place\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 3.0",
+   "lead": true
   },
   {
    "track": "camp",
@@ -51,7 +52,8 @@
    "site": "OpenGameArt",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
    "why": "Zhelanov's battle loop theme",
-   "credit": "\"You won the battle but not the war\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 4.0"
+   "credit": "\"You won the battle but not the war\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 4.0",
+   "lead": true
   },
   {
    "track": "battle",
@@ -90,7 +92,8 @@
    "site": "OpenGameArt",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
    "why": "Zhelanov's dark epic track",
-   "credit": "\"Uncatchable\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 4.0"
+   "credit": "\"Uncatchable\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 4.0",
+   "lead": true
   },
   {
    "track": "boss",
@@ -142,7 +145,8 @@
    "site": "incompetech",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
    "why": "MacLeod's dark, sombre travelling music for a game",
-   "credit": "\"Crusade\" by Kevin MacLeod (incompetech.com), CC-BY 4.0"
+   "credit": "\"Crusade\" by Kevin MacLeod (incompetech.com), CC-BY 4.0",
+   "lead": true
   },
   {
    "track": "deploy",
@@ -168,7 +172,8 @@
    "site": "OpenGameArt",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
    "why": "Zhelanov's grand orchestral fanfare",
-   "credit": "\"fanfare\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 4.0"
+   "credit": "\"fanfare\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 4.0",
+   "lead": true
   },
   {
    "track": "victory",
@@ -220,7 +225,8 @@
    "site": "incompetech",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
    "why": "MacLeod's brass piece of remembrance (its opening, cut short)",
-   "credit": "\"Death of Kings\" by Kevin MacLeod (incompetech.com), CC-BY 4.0"
+   "credit": "\"Death of Kings\" by Kevin MacLeod (incompetech.com), CC-BY 4.0",
+   "lead": true
   },
   {
    "track": "defeat",
@@ -259,7 +265,8 @@
    "site": "OpenGameArt",
    "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
    "why": "Zhelanov's orchestral heroic motif",
-   "credit": "\"Heroes Theme\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 3.0"
+   "credit": "\"Heroes Theme\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 3.0",
+   "lead": true
   },
   {
    "track": "triumph",
@@ -298,7 +305,8 @@
    "site": "incompetech",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
    "why": "MacLeod's moody dark death march, made to loop",
-   "credit": "\"Oppressive Gloom\" by Kevin MacLeod (incompetech.com), CC-BY 4.0"
+   "credit": "\"Oppressive Gloom\" by Kevin MacLeod (incompetech.com), CC-BY 4.0",
+   "lead": true
   },
   {
    "track": "calmap",
@@ -324,7 +332,8 @@
    "site": "OpenGameArt",
    "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
    "why": "Zhelanov's epic trailer and menu theme",
-   "credit": "\"Rise of Spirit\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 3.0"
+   "credit": "\"Rise of Spirit\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 3.0",
+   "lead": true
   },
   {
    "track": "opening",
@@ -363,7 +372,8 @@
    "site": "OpenGameArt",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
    "why": "Zhelanov's sad epic track",
-   "credit": "\"Rejected\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 4.0"
+   "credit": "\"Rejected\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 4.0",
+   "lead": true
   },
   {
    "track": "solemn",
@@ -402,7 +412,8 @@
    "site": "OpenGameArt",
    "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
    "why": "Zhelanov's tongue-in-cheek ghost theme",
-   "credit": "\"WTF! Ghost!\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 3.0"
+   "credit": "\"WTF! Ghost!\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 3.0",
+   "lead": true
   },
   {
    "track": "comic",
@@ -454,7 +465,8 @@
    "site": "incompetech",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
    "why": "MacLeod's dark, eerie suspense cue that builds",
-   "credit": "\"Interloper\" by Kevin MacLeod (incompetech.com), CC-BY 4.0"
+   "credit": "\"Interloper\" by Kevin MacLeod (incompetech.com), CC-BY 4.0",
+   "lead": true
   },
   {
    "track": "spire",
@@ -493,7 +505,8 @@
    "site": "incompetech",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
    "why": "MacLeod: the aftermath of a battle between good and evil, ending in triumph",
-   "credit": "\"Long Road Ahead\" by Kevin MacLeod (incompetech.com), CC-BY 4.0"
+   "credit": "\"Long Road Ahead\" by Kevin MacLeod (incompetech.com), CC-BY 4.0",
+   "lead": true
   },
   {
    "track": "warend",
@@ -519,7 +532,8 @@
    "site": "incompetech",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
    "why": "MacLeod's dark war-horn and choir battle loop",
-   "credit": "\"Corruption\" by Kevin MacLeod (incompetech.com), CC-BY 4.0"
+   "credit": "\"Corruption\" by Kevin MacLeod (incompetech.com), CC-BY 4.0",
+   "lead": true
   },
   {
    "track": "gorvak",
@@ -558,7 +572,8 @@
    "site": "OpenGameArt",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
    "why": "Zhelanov's Leshy, the living-tree spirit of Slavic folklore: the Thorn Warden",
-   "credit": "\"Leshy\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 4.0"
+   "credit": "\"Leshy\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 4.0",
+   "lead": true
   },
   {
    "track": "herald2",
@@ -610,7 +625,8 @@
    "site": "incompetech",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
    "why": "MacLeod's blasting brass and pounding percussion",
-   "credit": "\"Volatile Reaction\" by Kevin MacLeod (incompetech.com), CC-BY 4.0"
+   "credit": "\"Volatile Reaction\" by Kevin MacLeod (incompetech.com), CC-BY 4.0",
+   "lead": true
   },
   {
    "track": "herald4",
@@ -636,7 +652,8 @@
    "site": "incompetech",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
    "why": "MacLeod's epic funeral march: choir, pipe organ, orchestra",
-   "credit": "\"Final Count\" by Kevin MacLeod (incompetech.com), CC-BY 4.0"
+   "credit": "\"Final Count\" by Kevin MacLeod (incompetech.com), CC-BY 4.0",
+   "lead": true
   },
   {
    "track": "herald6",
@@ -664,5 +681,12 @@
    "why": "Zhelanov's ten-minute Diablo-style dark opus",
    "credit": "\"A Darkness Opus\" by Alexandr Zhelanov (OpenGameArt.org), OGA-BY 3.0"
   }
- ]
+ ],
+ "notes": {
+  "deploy": "A likely gap: none of the three loops cleanly by the measures (their ends match 0.42, 0.38 and 0: Medieval Standoff is a 24 s piece too short to find a loop in). Crusade is the lead on fit alone; if it does not hold up by ear, this is the track for an open model (ACE-Step or Stable Audio Open) or a further search.",
+  "battle": "The lead loops cleanly but is short (48 s) for music that plays for minutes; Determined Pursuit (CC0) loops perfectly (54 s) and is the alternative.",
+  "opening": "Unexplored (TAD) is a 39 s piece too short to find a loop in; it would play as written and repeat.",
+  "spire": "Full of memories loops poorly (ends match 0.28).",
+  "gorvak": "Project Mass's seam steps hard (0.14): hear it before choosing it."
+ }
 }

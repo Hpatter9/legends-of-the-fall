@@ -53,7 +53,12 @@ test('every candidate is human-composed music under a licence fit for a commerci
     // (a CC-BY or OGA-BY track's credit names its title, its composer and its licence)
     if (c.licence !== 'CC0') assert.ok(c.credit.includes(c.title) && c.credit.includes(c.composer) && c.credit.includes(c.licence), `${c.id}: its credit`);
   }
-  for (const t of PLAN.tracks) assert.ok(candidates.filter((c) => c.track === t.id).length <= 3, `${t.id}: at most three candidates`);
+  for (const t of PLAN.tracks) {
+    const cs = candidates.filter((c) => c.track === t.id) as { lead?: boolean }[];
+    assert.ok(cs.length <= 3, `${t.id}: at most three candidates`);
+    // (one to try first for each track that has any)
+    if (cs.length) assert.equal(cs.filter((c) => c.lead).length, 1, `${t.id}: one lead`);
+  }
 });
 
 test('docs/music-needed.md lists every track by its name, status, brief and candidates', () => {

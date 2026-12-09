@@ -21,11 +21,11 @@ const plan = JSON.parse(readFileSync('src/render/musicPlan.json', 'utf8'));
 const redo = JSON.parse(/REDO_MANIFEST: Record<string, RedoEntry> = (\{[\s\S]*?\});\s*$/m.exec(readFileSync('src/render/redoManifest.ts', 'utf8'))?.[1] ?? '{}');
 const old = Object.fromEntries([...readFileSync('src/render/epicManifest.ts', 'utf8').matchAll(/^\s+(\w+): \{ file: '([^']+)'/gm)].map((m) => [m[1], m[2]]));
 const report = existsSync('tools/music-redo/ingested.json') ? JSON.parse(readFileSync('tools/music-redo/ingested.json', 'utf8')) : {};
-const { candidates } = JSON.parse(readFileSync('music-source/sources.json', 'utf8'));
+const { candidates, notes = {} } = JSON.parse(readFileSync('music-source/sources.json', 'utf8'));
 const made = existsSync('music-source/candidates.json') ? JSON.parse(readFileSync('music-source/candidates.json', 'utf8')) : {};
 const data = {
   tracks: plan.tracks.map((t) => ({
-    id: t.id, title: t.title, loop: t.loop, replaces: t.replaces, brief: t.brief, entry: redo[t.id] ?? null, found: report[t.id] ?? null, old: old[t.replaces[0]] ?? null,
+    id: t.id, title: t.title, loop: t.loop, replaces: t.replaces, brief: t.brief, note: notes[t.id] ?? null, entry: redo[t.id] ?? null, found: report[t.id] ?? null, old: old[t.replaces[0]] ?? null,
     candidates: candidates.filter((c) => c.track === t.id).map((c) => ({ ...c, made: made[c.id] ? { ...made[c.id], file: `../candidates/${made[c.id].file}` } : null })),
   })),
 };
@@ -88,9 +88,9 @@ function buttons(row, file, e, label) {
   if (e && e.loop) {
     const win = [LEAD + e.start, LEAD + e.seconds];
     btn('Play', '', () => play(file, { from: LEAD, loop: win }, label + ', from its start'));
-    btn('Seam', 'seam', () => play(file, { from: win[1] - 6, loop: win, dur: 14 }, label + ': the loop\'s end into its start'));
-    btn('End', '', () => play(file, { from: win[1] - 6, dur: 6 }, label + ': the loop\'s last six seconds'));
-    btn('Start', '', () => play(file, { from: win[0], dur: 6 }, label + ': the loop\'s first six seconds'));
+    btn('Seam', 'seam', () => play(file, { from: win[1] - 6, loop: win, dur: 14 }, label + ': the loop\\'s end into its start'));
+    btn('End', '', () => play(file, { from: win[1] - 6, dur: 6 }, label + ': the loop\\'s last six seconds'));
+    btn('Start', '', () => play(file, { from: win[0], dur: 6 }, label + ': the loop\\'s first six seconds'));
   } else if (e) btn('Play', '', () => play(file, {}, label));
   else btn('Play', '', null);
 }
@@ -103,6 +103,7 @@ for (const t of DATA.tracks) {
   brief.className = 'brief';
   brief.textContent = t.brief;
   d.append(h, brief);
+  if (t.note) { const n = document.createElement('div'); n.className = 'brief warn'; n.textContent = 'Note: ' + t.note; d.append(n); }
   // (the old track, and the new one once landed)
   const now = document.createElement('div');
   if (t.old) { const b = document.createElement('button'); b.textContent = 'Old track'; b.onclick = () => play(t.old, { from: LEAD }, 'the old ' + t.replaces[0]); now.append(b); }
@@ -112,7 +113,7 @@ for (const t of DATA.tracks) {
     const box = document.createElement('div');
     box.className = 'cand';
     const head = document.createElement('div');
-    head.innerHTML = '<b><a href="' + c.url + '" target="_blank" rel="noopener">' + c.title + '</a></b> <small>' + c.id + ' · ' + c.composer + ' · <a href="' + c.licenceUrl + '" target="_blank" rel="noopener">' + c.licence + '</a> · ' + c.why + '</small>';
+    head.innerHTML = '<b><a href="' + c.url + '" target="_blank" rel="noopener">' + c.title + '</a></b>' + (c.lead ? ' <b class="good">★ lead</b>' : '') + ' <small>' + c.id + ' · ' + c.composer + ' · <a href="' + c.licenceUrl + '" target="_blank" rel="noopener">' + c.licence + '</a> · ' + c.why + '</small>';
     const f = document.createElement('div');
     f.className = 'facts';
     f.innerHTML = c.made ? facts(c.made, c.made) : '<span class="need">Not made yet: node tools/music-redo/fetch.mjs ' + c.id + ' &amp;&amp; node tools/music-redo/candidates.mjs ' + c.id + '</span>';
@@ -140,6 +141,7 @@ if (shot) {
   const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const page = await browser.newPage({ viewport: { width: 900, height: 900 } });
+  page.on('pageerror', (e) => console.log('PAGE ERROR', e.message));
   await page.goto(`http://localhost:${port}/listen-music.html`);
   await page.waitForTimeout(500);
   await page.screenshot({ path: shot, fullPage: true });

@@ -8,11 +8,11 @@ const root = new URL('../../', import.meta.url).pathname;
 const plan = JSON.parse(readFileSync(`${root}src/render/musicPlan.json`, 'utf8'));
 const man = readFileSync(`${root}src/render/redoManifest.ts`, 'utf8');
 const landed = JSON.parse(/REDO_MANIFEST: Record<string, RedoEntry> = (\{[\s\S]*?\});\s*$/m.exec(man)?.[1] ?? '{}');
-const { candidates } = JSON.parse(readFileSync(`${root}music-source/sources.json`, 'utf8'));
+const { candidates, notes = {} } = JSON.parse(readFileSync(`${root}music-source/sources.json`, 'utf8'));
 const found = existsSync(`${root}music-source/candidates.json`) ? JSON.parse(readFileSync(`${root}music-source/candidates.json`, 'utf8')) : {};
 const len = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const of = (t) => candidates.filter((c) => c.track === t.id);
-const status = (t) => (landed[t.id] ? 'Landed' : of(t).length ? `${of(t).length} candidates` : 'Gap');
+const status = (t) => (landed[t.id] ? 'Landed' : of(t).length ? `${of(t).length} candidates${/likely gap/i.test(notes[t.id] ?? '') ? ', likely a gap' : ''}` : 'Gap');
 const loopWord = (f) => (!f ? 'not yet made' : f.loop ? `loop ${len(f.seconds - f.start)} (ends match ${f.match})` : `sting ${f.seconds.toFixed(1)} s`);
 
 // (today's music, as the game plays it: the old ids, where each plays, its mood, and which new track takes it over)
@@ -87,7 +87,7 @@ for (const t of plan.tracks) {
 
 ${cs.length ? `| | Candidate | Composer | Licence | Why | As the game would play it |
 | --- | --- | --- | --- | --- | --- |
-${cs.map((c) => `| \`${c.id}\` | [${c.title}](${c.url}) | ${c.composer} | [${c.licence}](${c.licenceUrl}) | ${c.why} | ${loopWord(found[c.id])} |`).join('\n')}` : '**A gap:** no candidate yet.'}
+${cs.map((c) => `| \`${c.id}\`${c.lead ? ' **lead**' : ''} | [${c.title}](${c.url}) | ${c.composer} | [${c.licence}](${c.licenceUrl}) | ${c.why} | ${loopWord(found[c.id])} |`).join('\n')}` : '**A gap:** no candidate yet.'}${notes[t.id] ? `\n\n**Note:** ${notes[t.id]}` : ''}
 `);
 }
 out.push(`## Today's music (what each new track replaces)
