@@ -11,7 +11,7 @@ test('every talent has a glyph with a picture, and every glyph is used', () => {
     for (const n of t.nodes) {
       const g = glyphOf(n);
       assert.ok(GLYPHS[g], `${n.id}: ${g} is a known glyph`);
-      assert.ok(existsSync(`src/art/talent/${g}.png`), `${n.id}: ${g} has a picture`);
+      assert.ok(existsSync(`src/art/talent/${g}.webp`), `${n.id}: ${g} has a picture`);
       used.add(g);
     }
   for (const g of Object.keys(GLYPHS)) assert.ok(used.has(g), `glyph ${g} is used`);

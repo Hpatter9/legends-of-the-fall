@@ -1,12 +1,12 @@
 # Art Consistency Pass 1 — UI Unification & Painted War Table Keeps
 
 - **Branch:** `art/consistency-pass-1`
-- **Scope:** Batch A (zero-new-art UI, typography, slot framing, and Equipment alcove unification) and Batch B (six hand-painted 2D War Table Keep miniatures replacing the low-poly Blender keep-map renders on the War Table).
+- **Scope:** Batch A (zero-new-art UI, typography and slot framing; its Equipment alcove change went with the gear in 0.737) and Batch B (six hand-painted 2D War Table Keep miniatures replacing the low-poly Blender keep-map renders on the War Table).
 
 ## Changes
 
-### Batch A — UI, Typography & Equipment Alcove Unification
-- **Hero Equipment alcove ([`src/equipView.ts`](../../src/equipView.ts), [`src/equip.css`](../../src/equip.css)):** Replaced the pixel battle sprite (`portrait(UNITS[kind].sheet, 96)`) inside the gothic stone alcove with the hero's full-body painted cutout (`heroArtwork(kind, false, awakenedOf(meta, kind))`) styled with smooth scaling and a soft drop shadow.
+### Batch A — UI & Typography Unification
+- **Hero Equipment alcove:** dropped. The pass once put the hero's painted cutout in the Equipment panel's alcove (`equipView.ts`), but KEPT-RELICS 5 (0.737) deleted that panel with the rest of the gear, so the change did not survive the merge with main.
 - **Spells Battle Slots & Passive Labels ([`src/kingPage.css`](../../src/kingPage.css)):** Framed `.kgSlot .spIcon` inside a consistent dark gilded circular socket so unframed icons match orb-framed spells; widened `.kgPassive` to `68px` (`max-width: 78px` on `.kgNodeName`) so longer labels such as "Quartermaster" fit cleanly.
 - **Deploy & Combat HUD Polish ([`src/paintedDeployment.css`](../../src/paintedDeployment.css), [`src/spellFan.css`](../../src/spellFan.css), [`src/fightHud.css`](../../src/fightHud.css), [`src/unitInfo.css`](../../src/unitInfo.css), [`src/trophyWall.css`](../../src/trophyWall.css)):**
   - Hid the raw OS scrollbar on `#traits` while preserving horizontal touch scrolling.
@@ -23,7 +23,7 @@
 - `npm test -- ui-standard equip spell trophy` — 124/124 passed.
 - `npm test -- war-table` — 10/10 passed.
 - `npm test -- store-credits` — 6/6 passed.
-- Live upright phone browser verification (`393×852`, `http://127.0.0.1:8766`) — passed with 0 page/console errors across War Table (new painted Keep), Hero Equipment (painted cutout alcove), Spells (unified battle-slot sockets & full "Quartermaster" label), Deploy (raw scrollbar removed), and Combat HUD (sapphire-and-brass mana pills & smooth body typography).
+- Live upright phone browser verification (`393×852`, `http://127.0.0.1:8766`) — passed with 0 page/console errors across War Table (new painted Keep), Spells (unified battle-slot sockets & full "Quartermaster" label), Deploy (raw scrollbar removed), and Combat HUD (sapphire-and-brass mana pills & smooth body typography).
 
 ---
 
@@ -49,5 +49,5 @@
 - Painted and sliced the final 8 `192×192` WebP foe portraits (`crystalGolem`, `demon`, `ironGolem`, `magmaGolem`, `yokaiCrow`, `yokaiMonk`, `yokaiSeer`, `yokaiWitch`) and registered them in [`src/foeFaceRules.ts`](../../src/foeFaceRules.ts) (`PAINTED_FOES`), reaching **47/47 (100%)** painted foe portrait coverage across every foe in the game.
 
 ### Batch D2 — Replaced Legacy 16×16 / 32×32 Pixel Icons (`rogue/`, `twists/`, `talent/`)
-- Replaced all **9** `src/art/rogue/*.png`, all **14** `src/art/twists/*.png`, and all **36** `src/art/talent/*.png` icons with `64×64` transparent hand-painted dark-gothic icons.
+- Replaced all **9** `src/art/rogue/*.png`, all **14** `src/art/twists/*.png`, and all **36** `src/art/talent/*.png` icons with `64×64` transparent hand-painted dark-gothic icons, saved as WebP at quality 90 (REVIEW-874: inlined in `game.js`, the 59 come to 180 KB, not the PNGs' 474 KB).
 - Updated [`src/talents.css`](../../src/talents.css), [`src/twists.css`](../../src/twists.css), and [`src/rogue.css`](../../src/rogue.css) to use `image-rendering: auto` on those icons so the painted detail renders smoothly.
