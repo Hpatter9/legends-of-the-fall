@@ -34,7 +34,7 @@
 - Updated [`src/render/boardView.ts`](../../src/render/boardView.ts) to scale the `2×` fallback props at `0.5×` (preserving exact world footprints) and keep smooth sampling enabled on painted bridge planks.
 
 ### Batch C1a — 13 Missing Painted Foe Portraits (`src/art/foe-faces/`)
-- Painted and sliced 13 `192×192` WebP foe portraits (`boneVolley`, `forestBoss2`, `gorgon1`, `gorgon2`, `gorgon3`, `minotaur2`, `minotaur3`, `orcArcher`, `orcBrute`, `satyr2`, `satyr3`, `wolfBlack`, `wolfRed`) and registered them in [`src/foeFaceRules.ts`](../../src/foeFaceRules.ts) (`PAINTED_FOES`), raising painted foe portrait coverage from `26/47` (`55%`) to `39/47` (`83%`). `build.mjs` automatically copies and caches all `src/art/foe-faces/*.webp` files for offline play.
+- Painted and sliced 13 `192×192` WebP foe portraits (`boneVolley`, `forestBoss2`, `gorgon1`, `gorgon2`, `gorgon3`, `minotaur2`, `minotaur3`, `orcArcher`, `orcBrute`, `satyr2`, `satyr3`, `wolfBlack`, `wolfRed`) and registered them in [`src/foeFaceRules.ts`](../../src/foeFaceRules.ts) (`FACE_ONLY_FOES`: faces with no cine painting, kept apart from `PAINTED_FOES`, whose cine paintings the films and the boss intro card show), raising painted foe portrait coverage from `26/47` (`55%`) to `39/47` (`83%`). `build.mjs` automatically copies and caches all `src/art/foe-faces/*.webp` files for offline play.
 
 ### Remaining Queue (paused at image-generation rolling quota; ~24m cooldown)
 - **Batch C1b (8 remaining foe faces):** `demon`, `ironGolem`, `crystalGolem`, `magmaGolem`, `yokaiWitch`, `yokaiCrow`, `yokaiSeer`, `yokaiMonk` (2 more 2×2 sheets → `47/47` / 100% painted foe portrait coverage).
@@ -46,7 +46,7 @@
 ## Pass 3 — 100% Painted Foe Portraits & 59 Painted UI Icons
 
 ### Batch C1b — Final 8 Painted Foe Portraits (`src/art/foe-faces/`)
-- Painted and sliced the final 8 `192×192` WebP foe portraits (`crystalGolem`, `demon`, `ironGolem`, `magmaGolem`, `yokaiCrow`, `yokaiMonk`, `yokaiSeer`, `yokaiWitch`) and registered them in [`src/foeFaceRules.ts`](../../src/foeFaceRules.ts) (`PAINTED_FOES`), reaching **47/47 (100%)** painted foe portrait coverage across every foe in the game.
+- Painted and sliced the final 8 `192×192` WebP foe portraits (`crystalGolem`, `demon`, `ironGolem`, `magmaGolem`, `yokaiCrow`, `yokaiMonk`, `yokaiSeer`, `yokaiWitch`) and registered them in [`src/foeFaceRules.ts`](../../src/foeFaceRules.ts) (`FACE_ONLY_FOES`: faces with no cine painting, kept apart from `PAINTED_FOES`, whose cine paintings the films and the boss intro card show), reaching **47/47 (100%)** painted foe portrait coverage across every foe in the game.
 
 ### Batch D2 — Replaced Legacy 16×16 / 32×32 Pixel Icons (`rogue/`, `twists/`, `talent/`)
 - Replaced all **9** `src/art/rogue/*.png`, all **14** `src/art/twists/*.png`, and all **36** `src/art/talent/*.png` icons with `64×64` transparent hand-painted dark-gothic icons, saved as WebP at quality 90 (REVIEW-874: inlined in `game.js`, the 59 come to 180 KB, not the PNGs' 474 KB).
