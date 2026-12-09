@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { EPIC_MANIFEST } from '../src/render/epicManifest';
+import { redoOf } from '../src/render/musicRedo';
 import { EPIC_INFO, type Baked } from '../src/render/musicBake';
 import { SCORES, SCENE_TRACKS } from '../src/render/musicScore';
 import { OPEN_HZ } from '../src/render/audioRules';
@@ -34,8 +35,9 @@ test('every track the player can be asked for has a file or a synth fallback, an
     assert.ok(id in SCORES || id in EPIC_MANIFEST, id);
     assert.ok(SYNTH_OF[id] in SCORES, `${id} falls back to a score`);
   }
-  assert.equal(epicOf('town'), EPIC_MANIFEST.camp);
-  assert.equal(epicOf('boss'), EPIC_MANIFEST.boss);
+  // (MUSIC-REDO: a track of the new score plays in place of the old file it replaces once it has landed, else the old file)
+  assert.equal(epicOf('town'), redoOf('camp') ?? EPIC_MANIFEST.camp);
+  assert.equal(epicOf('boss'), redoOf('boss') ?? EPIC_MANIFEST.boss);
   // (the armies' own battle tracks and the Calamity's are gone, files and all: docs/notes/battle-music-2.md)
   for (const gone of ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'calbattle']) {
     assert.ok(!(gone in EPIC_MANIFEST) && !(gone in SYNTH_OF), gone);
