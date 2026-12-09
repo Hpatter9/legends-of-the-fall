@@ -7,9 +7,9 @@ import { UNITS } from './sim/units';
 
 /** The foes with a painting of their own, by their unit id. */
 export const PAINTED_FOES = [
-  'alphaWolf', 'boarKing', 'boneCaptain', 'clanOgre', 'demonLord', 'devilLeader', 'eliteGorrak', 'forestBoss1', 'forestBoss3', 'forgeTitan',
-  'gorgonQueen', 'groveSatyr1', 'hellImp', 'hornedOgre', 'lichKing', 'mazeMino1', 'minotaurChampion', 'nineTails', 'oniKing', 'orcChieftain',
-  'orcGrunt', 'orcWarlord', 'sapphireColossus', 'shamanKing', 'skeleton', 'stoneGolem', 'wolfWhite', 'yokaiFox',
+  'alphaWolf', 'boarKing', 'boneCaptain', 'boneVolley', 'clanOgre', 'demonLord', 'devilLeader', 'eliteGorrak', 'forestBoss1', 'forestBoss2', 'forestBoss3', 'forgeTitan',
+  'gorgon1', 'gorgon2', 'gorgon3', 'gorgonQueen', 'groveSatyr1', 'hellImp', 'hornedOgre', 'lichKing', 'mazeMino1', 'minotaur2', 'minotaur3', 'minotaurChampion', 'nineTails', 'oniKing',
+  'orcArcher', 'orcBrute', 'orcChieftain', 'orcGrunt', 'orcWarlord', 'sapphireColossus', 'satyr2', 'satyr3', 'shamanKing', 'skeleton', 'stoneGolem', 'wolfBlack', 'wolfRed', 'wolfWhite', 'yokaiFox',
 ] as const;
 
 /** Each painted sheet's face, by sheet. */
