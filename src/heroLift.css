@@ -3,7 +3,7 @@
    stats panel; the list is `HUD_DIMMED` in `heroLiftRules.ts`) */
 body.heroLift #top, body.heroLift #hudSpells, body.heroLift #autoBar, body.heroLift #bossBar, body.heroLift #twistBanner,
 body.heroLift #runeHover, body.heroLift #traits, body.heroLift #traitLine, body.heroLift #relics, body.heroLift #benchWrap,
-body.heroLift #buttons, body.heroLift #spellFan, body.heroLift .ehHorn {
+body.heroLift #buttons, body.heroLift #spellFan, body.heroLift .ehHorn, body.heroLift #ultDock {
   filter: brightness(0.34) saturate(0.7); transition: filter 0.25s ease-out;
 }
 body.heroLift #sky { filter: brightness(0.34); }
@@ -12,5 +12,5 @@ body.heroLift #stage::after { top: 150px; }
 @media (prefers-reduced-motion: reduce) {
   body.heroLift #top, body.heroLift #hudSpells, body.heroLift #autoBar, body.heroLift #bossBar, body.heroLift #twistBanner,
   body.heroLift #runeHover, body.heroLift #traits, body.heroLift #traitLine, body.heroLift #relics, body.heroLift #benchWrap,
-  body.heroLift #buttons, body.heroLift #spellFan, body.heroLift .ehHorn { transition-duration: 0.15s; }
+  body.heroLift #buttons, body.heroLift #spellFan, body.heroLift .ehHorn, body.heroLift #ultDock { transition-duration: 0.15s; }
 }

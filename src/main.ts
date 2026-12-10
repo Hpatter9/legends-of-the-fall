@@ -356,6 +356,9 @@ const CARD_READ_MAX_MS = 5000;
 /** COMBAT-KING: the War Horn's size in a fight and the tactic button's (eidolons.css, paintedButtons.css), to stand Advance over the horn. */
 const HORN_PX = 56;
 const TACTIC_PX = 48;
+/** ULT-MOVE: the gap between the pieces of the bottom-left column (the horn, Advance and the Auto ultimates switch), as between the horn
+ *  and Advance. */
+const COLUMN_GAP = 8;
 /** THUMB-HUD: a held hero is drawn this much larger than it stands, as if lifted. */
 const HELD_SCALE = 1.1;
 /** A spell dragged onto the board aims at the tile this far over the finger, so the finger does not hide it. */
@@ -3004,8 +3007,15 @@ class Game {
     const panelTop = $('panel').getBoundingClientRect().top;
     const horn = this.eid.horn.root;
     const hornUp = !horn.hidden && horn.getBoundingClientRect().height > 0;
-    dock.style.setProperty('--dock-bottom', `${Math.round(innerHeight - panelTop + 10 + (hornUp ? HORN_PX + 8 : 0))}px`);
+    const dockBottom = Math.round(innerHeight - panelTop + 10 + (hornUp ? HORN_PX + COLUMN_GAP : 0));
+    dock.style.setProperty('--dock-bottom', `${dockBottom}px`);
     dock.style.setProperty('--dock-left', `${8 + (HORN_PX - TACTIC_PX) / 2}px`);
+    // (ULT-MOVE: the Auto ultimates switch right above Advance, the same size and gap, centred over it; in Advance's place when it does
+    // not show)
+    const tacticBtn = $('tacticBtn');
+    const tacticUp = !tacticBtn.hidden && tacticBtn.getBoundingClientRect().height > 0;
+    this.ultDock?.style.setProperty('--ult-bottom', `${dockBottom + (tacticUp ? TACTIC_PX + COLUMN_GAP : 0)}px`);
+    this.ultDock?.style.setProperty('--ult-left', `${8 + (HORN_PX - TACTIC_PX) / 2}px`);
     // (the boss's bar has the top's width again: nothing hangs in its right corner now)
     bar.style.right = '12px';
     bar.style.top = `${rowBottom + 4}px`;
@@ -3035,7 +3045,7 @@ class Game {
     });
     // (the panel and the tactic button too: its fight rows and the button over them come in as the fight begins, and a quip
     // said at the deploy must clear them)
-    for (const id of ['top', 'twistBanner', 'hudSpells', 'bossBar', 'panel', 'tacticBtn', 'tacticDock']) watch.observe($(id));
+    for (const id of ['top', 'twistBanner', 'hudSpells', 'bossBar', 'panel', 'tacticBtn', 'tacticDock', 'ultDock']) watch.observe($(id));
     // (HUD-EVEN: the spell row's pieces come and go without the row changing size (a spell learnt, ULT's Auto showing once a hero has an
     // ultimate): lay it out again then)
     watchSpellRow($('hudSpells'), () => this.placeTopHud());
@@ -3473,6 +3483,8 @@ class Game {
   /** EIDOLONS: the War Horn in the fight and at the camp, and the Eidolon's call (`eidolonCall.ts`). */
   private eid!: EidolonCall;
   private tactics!: TacticsView;
+  /** ULT-MOVE: the box at the bottom left, over the tactic button, that holds the Auto ultimates switch in a fight. */
+  private ultDock!: HTMLDivElement;
   /** Whether the heroes' ultimates fire on their own: the player's Auto switch, and always under auto-replay. */
   /** ULT-EPIC 2: a show is holding the fight to x1 (the speed button says so). */
   private speedShown = false;
@@ -3603,8 +3615,13 @@ class Game {
       },
       awaken: (kind) => awakenedOf(this.meta, kind),
     });
-    // (the Auto switch stands at the right end of the spell row: the heroes' ultimates only, since KING-FIRST 6's hand casting)
-    $('hudSpells').append(this.hud.autosEl);
+    // (the Auto ultimates switch: ULT-MOVE (docs/notes/ult-move.md; the owner: "The auto ultimate button should be on the bottom left above
+    // tactics") stands it at the bottom left, on top of the column of the horn and the tactic button, in a box of its own the page sets
+    // (`placeTopHud`); before, it stood alone in the top row)
+    this.ultDock = document.createElement('div');
+    this.ultDock.id = 'ultDock';
+    this.ultDock.append(this.hud.autosEl);
+    document.body.append(this.ultDock);
     this.setUpFan();
     // (the party's tactic: the button under Auto in the fight, which cycles the tactic mid-fight, and the prep screen's Formation button;
     // docs/notes/tactics.md, docs/notes/tactics-overview.md)
