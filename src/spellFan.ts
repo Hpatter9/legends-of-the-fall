@@ -34,6 +34,8 @@ export interface SpellFanHost {
   castAll(id: SpellId): boolean;
   /** While a spell is dragged over the board: show the tiles it would hit with the finger at (x, y) (none when off the board). */
   aim(id: SpellId, x: number, y: number): void;
+  /** SPELL-AIM: a spell over the whole field is lit under the finger (null: none is): the board shows what it would strike. */
+  preview?(id: SpellId | null): void;
   /** Cast a spell on the tile under the finger at (x, y): whether it went off. */
   castAt(id: SpellId, x: number, y: number): boolean;
   /** Whether a finger at (x, y) is over the board (not the panel, nor the fan). */
@@ -327,6 +329,7 @@ export class SpellFan {
     const payable = id && canAfford(b, id) ? id : null;
     this.nodes.forEach((n, i) => n.classList.toggle('hot', this.ids[i] === (payable ?? p.picked)));
     const next = dragPick(p.picked, payable, !!payable && SPELLS[payable].target === 'all') as SpellId | null;
+    this.host.preview?.(payable && SPELLS[payable].target === 'all' && !p.picked ? payable : null);
     if (next && next !== p.picked) {
       p.picked = next;
       this.host.arm(next);
@@ -353,6 +356,7 @@ export class SpellFan {
     const p = this.press;
     if (!p || e.pointerId !== p.id) return;
     this.ghost.hidden = true;
+    this.host.preview?.(null);
     for (const n of this.nodes) n.classList.remove('hot');
     // (the press is read as it stood (a spell carried out onto the board counts no node under the finger) until what to do is settled)
     const over = (): void => {
