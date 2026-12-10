@@ -25,6 +25,9 @@ import { BAT_CROSS_MS, BAT_FLIT, batsFor, DRIP_EVERY, DRIPS, LAND_AIR, SOAR_MS, 
 import lifeUrl from '../art/living-fields/life.png';
 import LIFE from '../art/living-fields/life.json';
 
+/** SPELL-AIM: how much of a dark land's dark stays while a king's spell is aimed. */
+const AIM_DARK = 0.3;
+
 /** The painted creatures (`art-source/land-identity/life.png`, cut by `tools/living-fields/import-art.py life`): each kind's eight frames,
  *  four at rest and four fleeing. Empty until the sheet is painted: birds are the road's own pecking birds, a butterfly, a firefly and a
  *  fish are drawn here, and a rabbit or a frog is not shown at all. */
@@ -178,6 +181,8 @@ export class BoardLife {
   /** LAND-IDENTITY: the dark over a dark land, with a pool cut out round each light (one low-resolution picture, made when the board is
    *  built and again when a light goes out or falls). */
   private dark: Sprite | null = null;
+  /** SPELL-AIM: a king's spell is being aimed (the page sets it): the dark of a dark land lifts to `AIM_DARK` of itself. Looks only. */
+  aimLift = false;
   /** The bats: where each hangs, and where it is on a crossing. */
   private bats: { sp: Sprite; hx: number; hy: number; tx: number; ty: number; t: number; next: number; gone: boolean }[] = [];
   private fought = false;
@@ -600,6 +605,12 @@ export class BoardLife {
     this.markRoots(b, where);
     this.stepBats(dt, b);
     this.stepSky(dt);
+    // (SPELL-AIM: a king's spell being aimed lifts the dark, so the tiles it lights and the fighters it marks read in a dark land; eased, at
+    // once for reduced motion)
+    if (this.dark && !this.dark.destroyed) {
+      const want = this.aimLift ? AIM_DARK : 1;
+      this.dark.alpha = this.calm ? want : this.dark.alpha + (want - this.dark.alpha) * Math.min(1, dt / 140);
+    }
     const saver = !!saverOn();
     const calm = this.calm;
     this.clock += dt;

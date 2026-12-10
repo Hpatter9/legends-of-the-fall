@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.741.0',
+    date: '2026-12-09',
+    title: 'See where spells land',
+    notes: ['Aiming a king\'s spell lights the exact ground it will strike, bright on every land, following your finger tile by tile.', 'Every fighter it will hit is ringed, outlined and marked: red for foes it harms, green for heroes it heals, gold for those it bolsters.', 'When the spell lands, the struck ground and fighters flash so you see where it hit.', 'The Sunbeam and the walls no longer show their wider shape before you have earned it.'],
+  },
+  {
     version: '0.740.0',
     date: '2026-12-09',
     title: 'A painted polish',

@@ -1,6 +1,7 @@
 // The fighters drawn: an animated sprite from the unit's sheet, mirrored to face the way it's going, a shadow under it
 // and a health bar over its head. A step is drawn as a glide between the two tiles with a hop (higher for a climb).
 
+import { AIM_HOW_COLOUR, type AimHow } from '../spellAimRules';
 import { flairFrame, type FlairPose } from '../mergeFlairRules';
 import { markFrame, perkMark, perkTint, type PerkMark } from './perkLookRules';
 import { ColorMatrixFilter, Container, Graphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
@@ -93,6 +94,8 @@ function gradeFilter(grade: number): ColorMatrixFilter {
 
 /** EASY-MERGE: the gold of the outline round a merge target (the bench's merge gold). */
 const MERGE_RIM = 0xffcf4a;
+/** SPELL-AIM: how long a cast's flash on a fighter lasts (ms). */
+export const AIM_FLASH_MS = 650;
 
 /** A flat-colour filter for the rim copies of the sprite. */
 function flatFilter(color: number): ColorMatrixFilter {
@@ -184,6 +187,18 @@ export class UnitSprite {
   /** ULT-BAR: this hero's ultimate is full (the page sets it): a gold glow at its feet, matching its row's lit gauge. Looks only. */
   ultFull = false;
   private ultGlow = new Graphics();
+  /** SPELL-AIM (`spellAimRules.ts`): a king's spell being aimed would strike this fighter (the page sets it as the finger moves): a ring at
+   *  its feet and a touch of tint, red for a foe it harms, green for a hero it heals, gold for one it bolsters. Looks only. */
+  aim: AimHow | null = null;
+  private aimRing = new Graphics();
+  private aimDrawn: AimHow | null = null;
+  /** SPELL-AIM: the coloured edge round the body (copies of its frame, tinted and added behind it, a little out each way: no filter) and the
+   *  chevron bobbing over its head, so a foe half hidden behind another still reads. */
+  private aimRim = new Container();
+  private aimMark = new Graphics();
+  private aimMarkDrawn: AimHow | null = null;
+  /** SPELL-AIM: the spell has landed on it: the ring flares and fades, the tint with it (`flashAim`). */
+  private aimFlash: { how: AimHow; at: number } | null = null;
   /** HERO-LIVE-STATS: a gold chevron over the picked hero's bar: the ring under its feet is hidden when foes stand in front of it. */
   private pickMark = new Container();
   /** (ART-SWEEP: the old gold chevron, drawn until the owner's painted one has loaded) */
@@ -295,7 +310,16 @@ export class UnitSprite {
     this.mergeRim.visible = false;
     this.drawPickRing();
     this.drawUltGlow();
-    this.root.addChild(this.shadow, this.ultGlow, this.pickRing, ...(this.plainAura ? [this.plainAura.back] : []), ...(this.awakenAura ? [this.awakenAura.back] : []), this.pillar, this.guardAura.back, this.ail.back, this.mergeRim, this.rim, this.body, ...(this.awakenAura ? [this.awakenAura.front] : []), this.sparks, this.stars, this.bar, this.clock, this.badge, this.ail.front, ...(this.plate ? [this.plate] : []), this.perkMark, this.pickMark);
+    this.aimRing.visible = false;
+    for (let i = 0; i < 8; i++) {
+      const r = new Sprite();
+      r.anchor.set(0.5, 1);
+      r.blendMode = 'add';
+      this.aimRim.addChild(r);
+    }
+    this.aimRim.visible = false;
+    this.aimMark.visible = false;
+    this.root.addChild(this.shadow, this.aimRing, this.ultGlow, this.pickRing, ...(this.plainAura ? [this.plainAura.back] : []), ...(this.awakenAura ? [this.awakenAura.back] : []), this.pillar, this.guardAura.back, this.ail.back, this.mergeRim, this.aimRim, this.rim, this.body, ...(this.awakenAura ? [this.awakenAura.front] : []), this.sparks, this.stars, this.bar, this.clock, this.badge, this.ail.front, ...(this.plate ? [this.plate] : []), this.perkMark, this.pickMark, this.aimMark);
   }
 
   /** A nemesis's look (`sim/nemesis.ts`): its rank's rim round the body, a darker tone, and its name plate. Drawn once; nothing in it moves. */
@@ -626,6 +650,7 @@ export class UnitSprite {
       r.scale.copyFrom(this.body.scale);
     }
     this.drawMergeRim(bob - lift, rot);
+    this.drawAimRim(u.alive, bob - lift, rot);
     // a blink of white when struck
     if (u.hurtAt !== undefined && t - u.hurtAt < 90 && u.alive) this.flash = 1;
     // (its ailments: their parts and chips, and the tint of the latest that has one (burning orange, frozen ice blue...); a flash wins over it)
@@ -640,6 +665,7 @@ export class UnitSprite {
       if (tint !== undefined) this.body.tint = tint;
     }
     this.drawPerkMark(u.alive ? perkMark(u.pk) : undefined, t, bob - lift);
+    this.drawAim(u.alive, arcLift, Math.max(1, (u.size ?? 1) * 0.9) * (def.flies ? 0.8 : 1));
     // (the fallen go dark as they burn away, or grey as they turn to stone)
     if (!u.alive || rising < 1) {
       const kind = deathKind(def.name, u.side);
@@ -688,6 +714,76 @@ export class UnitSprite {
 
   /** HERO-LIVE-STATS: the picked hero's ring, drawn once: a gold ellipse in a darker rim with four brass marks at its points, flat on the
    *  ground under the feet. */
+  /** SPELL-AIM: the spell landed on this fighter: its mark flares for a beat (`AIM_FLASH_MS`). `now` is `performance.now()`. */
+  flashAim(how: AimHow, now: number): void {
+    this.aimFlash = { how, at: now };
+  }
+
+  /** SPELL-AIM: the ring at the feet and the tint of a fighter the spell being aimed would strike, breathing (steady for reduced motion), and
+   *  the cast's flash: the ring swelling and fading, the tint with it (held, then gone, for reduced motion). Drawn again only when its kind
+   *  changes; the rest is the ring's alpha and scale and the body's tint, nothing redrawn a frame. */
+  private drawAim(alive: boolean, y: number, size: number): void {
+    const now = performance.now();
+    const fl = this.aimFlash && now - this.aimFlash.at < AIM_FLASH_MS ? this.aimFlash : null;
+    if (!fl) this.aimFlash = null;
+    const how = alive ? (fl?.how ?? this.aim) : null;
+    this.aimRing.visible = !!how;
+    this.aimMark.visible = !!how;
+    if (!how) return;
+    if (how !== this.aimDrawn) {
+      // (as wide as the tile's diamond it stands on, thick and bright over a dark outline)
+      const g = this.aimRing;
+      const col = AIM_HOW_COLOUR[how];
+      g.clear();
+      g.ellipse(0, 0, 29, 13).fill({ color: col, alpha: 0.3 }).stroke({ color: 0x0c0406, width: 6.5, alpha: 0.75 });
+      g.ellipse(0, 0, 29, 13).stroke({ color: col, width: 3.6, alpha: 1 });
+      g.ellipse(0, 0, 22, 9.6).stroke({ color: 0xffffff, width: 1.2, alpha: 0.7 });
+      this.aimDrawn = how;
+    }
+    // (the chevron over the head, pointing down at it, bobbing; steady for reduced motion)
+    if (how !== this.aimMarkDrawn) {
+      const m = this.aimMark;
+      const col = AIM_HOW_COLOUR[how];
+      m.clear();
+      m.poly([-10, -9, 10, -9, 0, 4]).fill({ color: col }).stroke({ color: 0x0c0406, width: 2.4, alpha: 0.95 });
+      m.poly([-5, -7.4, 5, -7.4, 0, -1.4]).fill({ color: 0xffffff, alpha: 0.65 });
+      this.aimMarkDrawn = how;
+    }
+    const still = !!this.reduced?.matches;
+    const k = fl ? (now - fl.at) / AIM_FLASH_MS : 0;
+    this.aimRing.y = y;
+    this.aimRing.scale.set(size * (fl && !still ? 1 + 0.6 * k : 1));
+    this.aimRing.alpha = fl ? (still ? 1 : 1 - k * k) : still ? 1 : 0.72 + 0.28 * Math.sin(now / 190);
+    if (this.flash <= 0) this.body.tint = mixTint(this.body.tint as number, AIM_HOW_COLOUR[how], fl ? 0.6 * (still ? 1 : 1 - k) : 0.32);
+    // (over the health bar and anything else over the head)
+    this.aimMark.y = -this.tall - 24 + (still ? 0 : Math.sin(now / 170) * 3);
+    this.aimMark.alpha = this.aimRing.alpha;
+  }
+
+  /** SPELL-AIM: the coloured edge round the body of a fighter the aimed spell would strike: eight copies of its frame, tinted to the mark's
+   *  colour and added behind it, a little out each way, so the body is ringed in coloured light (its dark outline adds nothing; its colours
+   *  add the light). No filter. */
+  private drawAimRim(alive: boolean, y: number, rot: number): void {
+    const now = performance.now();
+    const fl = this.aimFlash && now - this.aimFlash.at < AIM_FLASH_MS ? this.aimFlash : null;
+    const how = alive ? (fl?.how ?? this.aim) : null;
+    this.aimRim.visible = !!how;
+    if (!how) return;
+    this.aimRim.x = this.body.x;
+    this.aimRim.y = y;
+    this.aimRim.rotation = rot;
+    const still = !!this.reduced?.matches;
+    this.aimRim.alpha = fl ? (still ? 1 : 1 - ((now - fl.at) / AIM_FLASH_MS) ** 2) : still ? 1 : 0.8 + 0.2 * Math.sin(now / 190);
+    const out = 2.6 / this.sizeNow;
+    const col = AIM_HOW_COLOUR[how];
+    (this.aimRim.children as Sprite[]).forEach((r, i) => {
+      r.texture = this.body.texture;
+      r.scale.copyFrom(this.body.scale);
+      r.tint = col;
+      r.position.set(Math.cos((i * Math.PI) / 4) * out, Math.sin((i * Math.PI) / 4) * out);
+    });
+  }
+
   private drawPickRing(): void {
     const g = this.pickRing;
     g.ellipse(0, 0, 17, 6.6).stroke({ color: 0x2a1a06, width: 3.6, alpha: 0.7 });

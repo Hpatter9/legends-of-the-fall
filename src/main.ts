@@ -186,10 +186,11 @@ import { momentSpeed, noteSeen, seenOf } from './ultShowRules';
 import { anyUltimate, ultFull } from './sim/heroKits';
 import { armiesFocusAfterClear } from './screenRules';
 import { startAwake } from './render/awake';
-import { canAfford, castSpell, rankOf as spellRank, SPELLS, type SpellId } from './sim/spells';
+import { canAfford, castSpell, SPELLS, type SpellId } from './sim/spells';
 import { autoHolds, holdLines, type AutoHold } from './sim/autoHold';
 import { bindSpellbook } from './spellbook';
-import { harmsFoes, snapSpell } from './sim/spellAim';
+import { snapSpell } from './sim/spellAim';
+import { aimPlan, type AimHow, type AimPlan } from './spellAimRules';
 import { fitSchool, schoolOf } from './sim/schools';
 import { armDecree, castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId } from './sim/decrees';
 import { lockVista, setBackdrop, setVistaRest, panBackdrop } from './render/backdrop';
@@ -347,6 +348,8 @@ const ORBS_ROW = 48;
 const PASS_AFTER_MARCH_MS = 1400;
 const PASS_NO_MARCH_MS = 3200;
 const PASS_FADE_MS = 450;
+/** SPELL-AIM: how often what an aimed spell would strike is reckoned again while the finger is still (ms): the fighters walk in and out. */
+const AIM_REFRESH_MS = 160;
 /** POPUP-GUARD: the longest the short card waits for its lines to be read before it goes on by itself (a tap on it goes on at once). */
 const CARD_READ_MAX_MS = 5000;
 
@@ -402,6 +405,13 @@ class Game {
   /** The units (of the finished fight) that are walking to the next section: their own sprites stay hidden meanwhile. */
   private walking = new Set<number>();
   private sprites = new Map<number, UnitSprite>();
+  /** SPELL-AIM (`spellAimRules.ts`): the fighters the spell being aimed would strike, and how (set by `markTiles`, as the finger moves and
+   *  every `AIM_REFRESH_MS` while it is held still, the foes walking in and out); when it was last reckoned; and a spell over the whole field
+   *  whose node is lit under a dragging finger (the fan's `preview`). */
+  private aimHits = new Map<number, AimHow>();
+  private aimAt = 0;
+  private previewAll: SpellId | null = null;
+  private aimKey = '';
   /** Duchess, watching the fight from just above the panel, at the board's edge. */
   private goat = new PageGoat(() => {
     const panel = document.getElementById('panel');
@@ -2542,6 +2552,8 @@ class Game {
         s.picked = b.phase === 'fight' ? this.hud.picked === id : inspected !== null && s.unit.side === 'hero' && String(s.unit.tag) === inspected;
         // (ULT-BAR: a full ultimate glows at the hero's feet, as its row is lit)
         s.ultFull = b.phase === 'fight' && s.unit.side === 'hero' && s.unit.alive && ultFull(s.unit);
+        // (SPELL-AIM: struck by the spell being aimed)
+        s.aim = this.aimHits.get(id) ?? null;
         s.update(b.board, t, b.phase !== 'deploy', isWon, this.endWait);
       }
     }
@@ -2565,6 +2577,13 @@ class Game {
     if (this.survey) this.standBack(dt);
     this.boardView.pump(quiet(this.stillFrames));
     this.boardView.step(dt);
+    // (SPELL-AIM: while a spell is aimed, its light breathes and what it would strike is reckoned again now and then, the fighters walking in
+    // and out of it; a cast's flash fades)
+    const aiming = b.phase === 'fight' && ((!!this.spell && !!this.hover) || !!this.previewAll);
+    if (aiming && performance.now() - this.aimAt > AIM_REFRESH_MS) this.refreshAim();
+    if (!aiming && this.aimHits.size) this.markTiles();
+    if (aiming || this.boardView.flashing) this.boardView.aimStep(performance.now(), reducedMotion());
+    this.life.aimLift = aiming || this.boardView.flashing;
     // (a Calamity zone's pillars and statues fade while a fighter stands behind them, `zoneLife.ts`)
     this.boardView.fadeOver([...this.sprites.values()], dt);
     this.life.step(dt, b, this.sprites);
@@ -4930,7 +4949,9 @@ class Game {
     if (this.b.phase === 'fight' && this.spell && !d.moved && (e.target as HTMLElement) === this.app.canvas) {
       const tile = this.tileAtScreen(e.clientX, e.clientY);
       const to = tile && snapSpell(this.b, this.spell, ...tile);
+      const plan = to && aimPlan(this.b, this.spell, ...to);
       if (to && castSpell(this.b, this.spell, ...to)) {
+        if (plan) this.flashCast(plan);
         coach.event('spell');
         this.afterCast();
         this.glanceAt(this.spell, ...to);
@@ -5742,14 +5763,16 @@ class Game {
       },
       explainDecree: () => this.showDecreeCard(false),
       castAll: (id) => {
+        const plan = aimPlan(this.b, id, 0, 0);
         const done = castSpell(this.b, id, 0, 0);
+        if (done) this.flashCast(plan);
         if (done) coach.event('spell');
         if (done) this.afterCast();
         return done;
       },
       aim: (id, x, y) => {
         const at = x < 0 ? null : this.spellTile(x, y);
-        // (the 3x3 shown is where the soft snap will put it: KING-SPELLS batch 1)
+        // (the tiles shown are where the soft snap will put it: KING-SPELLS batch 1; SPELL-AIM lights them and what they would strike)
         this.hover = at && snapSpell(this.b, id, ...at);
         this.markTiles();
         this.refreshSpells();
@@ -5757,7 +5780,9 @@ class Game {
       castAt: (id, x, y) => {
         const tile = this.spellTile(x, y);
         const to = tile && this.b.phase === 'fight' ? snapSpell(this.b, id, ...tile) : null;
+        const plan = to && aimPlan(this.b, id, ...to);
         if (!to || !castSpell(this.b, id, ...to)) return false;
+        if (plan) this.flashCast(plan);
         coach.event('spell');
         this.afterCast();
         this.glanceAt(id, ...to);
@@ -5766,6 +5791,12 @@ class Game {
         return true;
       },
       overBoard: (x, y) => !!this.spellTile(x, y),
+      // (SPELL-AIM: a spell over the whole field lit under a dragging finger: the board shows what it would strike)
+      preview: (id) => {
+        if (this.previewAll === id) return;
+        this.previewAll = id;
+        this.markTiles();
+      },
       reduced: () => reducedMotion(),
       changed: () => {
         this.refreshSpells();
@@ -5784,7 +5815,7 @@ class Game {
     return this.tileAtScreen(x, y - SPELL_LIFT);
   }
 
-  /** While a spell is chosen, the finger or pointer shows the 3x3 it would hit. */
+  /** While a spell is chosen, the finger or pointer shows the tiles it would strike and the fighters on them (SPELL-AIM). */
   private aim(e: PointerEvent): void {
     if (this.b.phase !== 'fight' || !this.spell) return;
     const at = this.tileAtScreen(e.clientX, e.clientY);
@@ -6311,15 +6342,42 @@ class Game {
     }
   }
 
+  /** SPELL-AIM: light a plan: its tiles on the board, and which fighters it would strike (each sprite reads `aimHits` as it is drawn). */
+  private showAim(plan: AimPlan): void {
+    // (the tiles drawn again only when they change: a refresh with the finger still only reckons the fighters again)
+    const key = `${plan.colour}:${+plan.whole}:${plan.tiles.map((p) => p.v * 64 + p.u).join(',')}`;
+    if (key !== this.aimKey) this.boardView.aimTiles(plan.tiles, plan.colour, plan.whole);
+    this.aimKey = key;
+    this.aimHits.clear();
+    for (const h of plan.hits) this.aimHits.set(h.id, h.how);
+    this.aimAt = performance.now();
+  }
+
+  /** SPELL-AIM: a spell has landed: its tiles and the fighters it struck flash for a beat (the plan reckoned as it was cast). */
+  private flashCast(plan: AimPlan): void {
+    const now = performance.now();
+    this.boardView.flashTiles(plan.tiles, plan.colour, plan.whole, now);
+    for (const h of plan.hits) this.sprites.get(h.id)?.flashAim(h.how, now);
+  }
+
+  /** SPELL-AIM: what the aimed spell would strike, reckoned again (the fighters walk in and out; the finger is still). */
+  private refreshAim(): void {
+    const b = this.b;
+    if (this.spell && this.hover) this.showAim(aimPlan(b, this.spell, this.hover[0], this.hover[1]));
+    else if (this.previewAll) this.showAim(aimPlan(b, this.previewAll, 0, 0));
+  }
+
   private markTiles(): void {
     const b = this.b;
     this.boardView.clearMarks();
+    this.aimKey = '';
     if (b.phase === 'fight' && this.spell && this.hover) {
-      // the tiles the spell will reach round the tile under the finger, its true shape (OWNER-LIST C: `spellTiles`, as the cast and its
-      // effects read it: a 3x3, a diamond, a cone, a column...), red where it harms foes
-      const harm = harmsFoes(this.spell) ? 'bad' : 'chosen';
-      for (const t of spellTiles(b.board, this.spell, this.hover[0], this.hover[1], spellRank(b, this.spell))) this.boardView.mark(t.u, t.v, harm);
-    }
+      // (SPELL-AIM: the tiles the spell will strike, lit in its school's colour, and the fighters it would strike, marked: `aimPlan`)
+      this.showAim(aimPlan(b, this.spell, this.hover[0], this.hover[1]));
+    } else if (b.phase === 'fight' && this.previewAll) {
+      // (a spell over the whole field, its node lit under the finger: the whole board softly, and every fighter it would strike)
+      this.showAim(aimPlan(b, this.previewAll, 0, 0));
+    } else this.aimHits.clear();
     if (b.phase !== 'deploy') return;
     // (RUNE-FLOAT: a rune held lights the heroes that can take it, the one under the finger gold or red)
     if (this.runeLit) {
