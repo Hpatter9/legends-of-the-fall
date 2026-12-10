@@ -1,0 +1,391 @@
+[
+ {
+  "n": 1,
+  "file": "01-camp-chest-393.jpg",
+  "note": "The camp after the first army is beaten: its first-clear chest waits on the stash.",
+  "said": ""
+ },
+ {
+  "n": 2,
+  "file": "02-chest-opened-393.jpg",
+  "note": "The first-clear chest opened: its lines.",
+  "said": "Bronze chest\n130 crowns\n1 summoning stone\n2 small XP tomes\n3 Barracks Quilt shards\n6 Blooded Whetstone shards\nCollect"
+ },
+ {
+  "n": 3,
+  "file": "03-camp-after-chest-393.jpg",
+  "note": "Back on the camp. Has the game said \"relic\" yet?",
+  "said": ""
+ },
+ {
+  "n": 4,
+  "file": "04-castle-shut-393.jpg",
+  "note": "The Castle tab while it is shut (the tutorial will point here for the Reliquary).",
+  "said": ""
+ },
+ {
+  "n": 5,
+  "file": "05-relics-tutorial-393.jpg",
+  "note": "The War Council opens: the Relics tutorial, the first word about relics.",
+  "said": "A WORD OF ADVICE\nRelics\nThe king carries three relics into every battle, for the whole party: set them in the three sockets here.\nMore relics are won from chests, army stars, first clears and the Relic Altar; their shards rank a relic up, I to V.\nOpen the Reliquary in the Castle to see every relic, its story and what its next rank gives.\nGot it"
+ },
+ {
+  "n": 6,
+  "file": "06-war-council-393.jpg",
+  "note": "The War Council: the relic sockets on the page.",
+  "said": ""
+ },
+ {
+  "n": 7,
+  "file": "07-socket-picker-393.jpg",
+  "note": "A socket tapped: the picker of relics held.",
+  "said": "THE KING’S RELICS\nSocket 3\nRoyal Scribe's Inkwell is set: tap another to swap it\nBlooded Whetstone\nRank I\nSquire's Signet\nRank I\n1\nBarracks Quilt\nRank II\n2\nRoyal Scribe's Inkwell\nRank I\n3\n4 of 20 held · a gold star: a combo with this party\nClose\nClear socket"
+ },
+ {
+  "n": 8,
+  "file": "08-socket-set-393.jpg",
+  "note": "A relic chosen into a socket.",
+  "said": ""
+ },
+ {
+  "n": 9,
+  "file": "09-reliquary-reveal-1-393.jpg",
+  "note": "Opening the Reliquary: the reveal of what the chest gave, held back until now.",
+  "said": "A RELIC GROWS\nBarracks Quilt\nCommon · Rank II\nRank I → Rank II\nBarracks Quilt\nHealth +8% → +10%\nSplendid"
+ },
+ {
+  "n": 10,
+  "file": "10-reliquary-reveal-2-393.jpg",
+  "note": "Opening the Reliquary: the reveal of what the chest gave, held back until now.",
+  "said": "A RELIC IS YOURS\nBlooded Whetstone\nRare · Rank I\nUnlocked!\n+2% attack for each foe felled this wave, up to +12%.\nSplendid"
+ },
+ {
+  "n": 11,
+  "file": "11-reliquary-p1-393.jpg",
+  "note": "The Reliquary, opened from the War Council's \"Relics\" (two taps from the camp).",
+  "said": "THE LAST KEEP\nThe Reliquary\n4 of 20 relics held · the king carries three, set in the War Council\nCOMMON\nSquire's Signet\n0 / 3\n1\nBarracks Quilt\n0 / 5\n2\nRoyal Scribe's Inkwell\n0 / 3\n???\n0 / 3\n???\n0 / 3\n‹\n›\nBack\nRelic Altar"
+ },
+ {
+  "n": 12,
+  "file": "12-relic-card-393.jpg",
+  "note": "A relic held: its card.",
+  "said": "COMMON RELIC\nSquire's Signet\nRank I\n“Every knight's first ring, and every king's.”\nEvery hero: +6% attack.\nRank II: Attack +6% → +8%\nShards: 0 of 3 to Rank II\nFound in chests, the Relic Altar, Hester’s Relic shelf.\nSet it in a socket\nSocket 1 ✓\nSocket 2: swap\nSocket 3: swap\nBack"
+ },
+ {
+  "n": 13,
+  "file": "13-relic-card-locked-393.jpg",
+  "note": "A relic not held: its card (where it is found).",
+  "said": "COMMON RELIC\nScout's Ledger\nNot yet held\n“Every army's weakness, written small.”\nHeroes of a class the army is weak to deal +8% more.\nShards: 0 of 3 to unlock it\nFound in chests, the Relic Altar, Hester’s Relic shelf.\nGather its shards to unlock it.\nBack"
+ },
+ {
+  "n": 14,
+  "file": "14-reliquary-p2-393.jpg",
+  "note": "The Reliquary, page 2.",
+  "said": "THE LAST KEEP\nThe Reliquary\n4 of 20 relics held · the king carries three, set in the War Council\nRARE\n???\n0 / 6\n???\n0 / 6\n???\n0 / 6\n???\n0 / 6\n???\n0 / 6\nBlooded Whetstone\n0 / 5\n3\n‹\n›\nBack\nRelic Altar"
+ },
+ {
+  "n": 15,
+  "file": "15-reliquary-p3-393.jpg",
+  "note": "The Reliquary, page 3: the Legendaries and Uniques.",
+  "said": "THE LAST KEEP\nThe Reliquary\n4 of 20 relics held · the king carries three, set in the War Council\nEPIC\n???\n0 / 10\n???\n0 / 10\n???\n0 / 10\n???\n0 / 10\nLEGENDARY\n???\n0 / 16\n???\n0 / 16\nUNIQUE\nKarnok's Hourglass\nA feat\nThe Lich King's Phylactery\nA feat\nCrown of the First King\nA feat\n‹\n›\nBack\nRelic Altar"
+ },
+ {
+  "n": 16,
+  "file": "16-unique-card-393.jpg",
+  "note": "A Unique not held: its feat.",
+  "said": "UNIQUE RELIC\nCrown of the First King\nNot yet held\n“Two voices spoke from the first throne.”\nThe Decree may be called twice a fight; the first comes full at the start.\nClear all nine armies.\nWon whole by its feat.\nBack"
+ },
+ {
+  "n": 17,
+  "file": "17-altar-393.jpg",
+  "note": "The Relic Altar, from the Reliquary's foot.",
+  "said": "THE SUMMONING SANCTUM\nThe Relic Altar\nStones for relic shards\n15 stones held\nA Legendary's shards in 30 pulls at most\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull ×10 · 10 stones"
+ },
+ {
+  "n": 18,
+  "file": "18-altar-pull-393.jpg",
+  "note": "Pull ×10 at the Altar: what it shows.",
+  "said": "THE SUMMONING SANCTUM\nThe Relic Altar\nStones for relic shards\n5 stones held\nA Legendary's shards in 20 pulls at most\n×2\n×2\n×2\n×2\n×2\nRank up\n×2\n×2\nNew!\n×2\n×2\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone"
+ },
+ {
+  "n": 19,
+  "file": "19-after-altar-393.jpg",
+  "note": "Where the Altar leaves you.",
+  "said": "THE SUMMONING SANCTUM\nThe Relic Altar\nStones for relic shards\n5 stones held\nA Legendary's shards in 20 pulls at most\n×2\n×2\n×2\n×2\n×2\nRank up\n×2\n×2\nNew!\n×2\n×2\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone"
+ },
+ {
+  "n": 20,
+  "file": "20-war-table-393.jpg",
+  "note": "Choose your battle: the war table.",
+  "said": ""
+ },
+ {
+  "n": 21,
+  "file": "21-army-page-393.jpg",
+  "note": "The next army's page: is a relic named among its rewards?",
+  "said": "THE WAR ROOM\nUndead Legion\n 0/11\nOverview\nTiers & rewards\nParty Strength\n11,668\nMatched\nChallenge estimate · review your party before marching\nWEAK TO\nWarden\nSupport\nRESISTS\nAssassin\nMarksman\nHoly wards and a rallying song undo what binds the dead; arrows rattle through their ribs, and poison finds no blood.\nSkeleton warriors, spearmen and archers, led by a lich.\n15 waves · led by the Lich King · best wave 0\nNormal · 0/3 stars · change it on Tiers & rewards\nSuggested challenge · Normal · Matched\nPrepare Battle\nBack"
+ },
+ {
+  "n": 22,
+  "file": "22-army-tiers-393.jpg",
+  "note": "Tiers & rewards: the first clears' relic shards?",
+  "said": "THE WAR ROOM\nUndead Legion\n 0/11\nOverview\nTiers & rewards\nFirst clear\n530\n· Replay\n80\nNormal\n0/3\nHard\nneeds 3\nElite\nneeds 6\nLegendary\nneeds 9\nMythic\nneeds 10\n3\n5\n10\n11\n0/11 stars · chests at 3, 5, 10, 11 stars\n Clear Undead Legion\n Clear without the whole party falling\n Clear in 6:30 of battle\nRift ores\nStarseed\nNightglass\nBack"
+ },
+ {
+  "n": 23,
+  "file": "23-council-march-393.jpg",
+  "note": "Prepare Battle: the War Council again, with the relics in their row.",
+  "said": ""
+ },
+ {
+  "n": 24,
+  "file": "24-deploy-393.jpg",
+  "note": "Marched: the deploy board. Anything about relics?",
+  "said": ""
+ },
+ {
+  "n": 25,
+  "file": "25-hero-card-393.jpg",
+  "note": "A hero held on the board: its card.",
+  "said": ""
+ },
+ {
+  "n": 26,
+  "file": "26-fight-flourish-393.jpg",
+  "note": "The fight starts: the relic flourish over the king (seen).",
+  "said": ""
+ },
+ {
+  "n": 27,
+  "file": "27-fight-mid-393.jpg",
+  "note": "Mid-fight: where are the carried three now?",
+  "said": ""
+ },
+ {
+  "n": 28,
+  "file": "28-recruit-393.jpg",
+  "note": "The Recruit tab: nothing says relic.",
+  "said": ""
+ },
+ {
+  "n": 29,
+  "file": "29-sanctum-393.jpg",
+  "note": "\"View heroes →\" opens the Sanctum: the Relic Altar button.",
+  "said": ""
+ },
+ {
+  "n": 30,
+  "file": "30-altar-from-sanctum-393.jpg",
+  "note": "The Relic Altar from the Sanctum (three taps from the Recruit tab).",
+  "said": "THE SUMMONING SANCTUM\nThe Relic Altar\nStones for relic shards\n14 stones held\nA Legendary's shards in 30 pulls at most\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull ×10 · 10 stones"
+ },
+ {
+  "n": 31,
+  "file": "31-stall-393.jpg",
+  "note": "Hester's stall, as it opens.",
+  "said": ""
+ },
+ {
+  "n": 32,
+  "file": "32-stall-relics-393.jpg",
+  "note": "Hester's Relics tab.",
+  "said": ""
+ },
+ {
+  "facts": {
+   "stars": "Recruit\nHeroes\nBattle\n!\nCastle\nSpells",
+   "reliquaryAtStart": null,
+   "afterChest": {
+    "ranks": {
+     "squireSignet": 1,
+     "barracksQuilt": 2,
+     "scribeInkwell": 1,
+     "bloodWhetstone": 1
+    },
+    "shards": {},
+    "set": [
+     "squireSignet",
+     "barracksQuilt",
+     "scribeInkwell"
+    ],
+    "pulls": 0,
+    "draws": 0,
+    "seen": {
+     "squireSignet": 1,
+     "barracksQuilt": 1,
+     "scribeInkwell": 1
+    }
+   },
+   "revealAfterChest": false,
+   "campSaysRelic": false,
+   "councilRelicRow": "Relics",
+   "relicRowBox": [
+    232,
+    547,
+    151,
+    34
+   ],
+   "socketPicked": true,
+   "socketsLive": [
+    "squireSignet",
+    "barracksQuilt",
+    "bloodWhetstone"
+   ],
+   "socketsSavedBefore": [
+    "squireSignet",
+    "barracksQuilt",
+    "scribeInkwell"
+   ],
+   "socketsSavedAfter": [
+    "squireSignet",
+    "barracksQuilt",
+    "scribeInkwell"
+   ],
+   "stonesBefore": 15,
+   "altarLive": {
+    "ranks": {
+     "squireSignet": 2,
+     "barracksQuilt": 2,
+     "scribeInkwell": 1,
+     "bloodWhetstone": 1,
+     "scoutLedger": 1
+    },
+    "shards": {
+     "bloodWhetstone": 2,
+     "astroLens": 2,
+     "squireSignet": 3,
+     "scribeInkwell": 2,
+     "scoutLedger": 1,
+     "lastLantern": 2,
+     "graveBell": 2
+    },
+    "set": [
+     "squireSignet",
+     "barracksQuilt",
+     "bloodWhetstone"
+    ],
+    "pulls": 10,
+    "draws": 0,
+    "seen": {
+     "squireSignet": 1,
+     "barracksQuilt": 2,
+     "scribeInkwell": 1,
+     "bloodWhetstone": 1
+    }
+   },
+   "stonesAfter": 5,
+   "stonesSaved": 15,
+   "altarSaved": {
+    "ranks": {
+     "squireSignet": 1,
+     "barracksQuilt": 2,
+     "scribeInkwell": 1,
+     "bloodWhetstone": 1
+    },
+    "shards": {},
+    "set": [
+     "squireSignet",
+     "barracksQuilt",
+     "scribeInkwell"
+    ],
+    "pulls": 0,
+    "draws": 0,
+    "seen": {
+     "squireSignet": 1,
+     "barracksQuilt": 1,
+     "scribeInkwell": 1
+    }
+   },
+   "socketsSavedAfterLeaving": [
+    "squireSignet",
+    "barracksQuilt",
+    "scribeInkwell"
+   ],
+   "afterReload": {
+    "set": [
+     "squireSignet",
+     "barracksQuilt",
+     "bloodWhetstone"
+    ],
+    "stones": 5,
+    "ranks": {
+     "squireSignet": 2,
+     "barracksQuilt": 2,
+     "scribeInkwell": 1,
+     "scoutLedger": 1,
+     "bloodWhetstone": 1
+    }
+   },
+   "placed": 1,
+   "deploySaysRelic": false,
+   "heroCardRelics": "Equipment\nKing's relic: Squire's Signet (Common, Rank II)\nKing's relic: Barracks Quilt (Common, Rank II)\nKing's relic: Blooded Whetstone (Rare, Rank I)\nSkills\nSkill 1\nShield Wall\n\nFoes near him turn on him, and he takes half damage for 4s\n\nClass\nUtility: a las",
+   "flourishSeen": true,
+   "flourishKinds": [
+    "squireSignet",
+    "barracksQuilt"
+   ],
+   "flourishBox": [
+    7,
+    233,
+    32,
+    32
+   ],
+   "fightSaysRelic": false,
+   "recruitSaysRelic": false
+  }
+ },
+ {
+  "n": 33,
+  "file": "33-castle-open-393.jpg",
+  "note": "The Castle open: is the Reliquary anywhere on the map?",
+  "said": ""
+ },
+ {
+  "n": 34,
+  "file": "34-castle-build-list-393.jpg",
+  "note": "An open plot tapped: the build list.",
+  "said": "THE KEEP\nAn open plot\nBuild on the north side, near the keep\nChapel\n200 crowns · 5:00\nSpellcraft & sacred rites\nTreasury\n50 crowns · 1:00\n+10 starting gold\nBarracks\n60 crowns · 1:00\n+6% hero health\nReliquary\n60 crowns · 1:00\n+5% hero attack\nMage Tower\n80 crowns · 1:00\n+12% mana recovery\nStable\n60 crowns · 1:00\n+4% movement speed\nClose\nPage 1 of 2 ›"
+ },
+ {
+  "facts": {
+   "plus": [
+    196.5,
+    417.8391251559985
+   ],
+   "buildSaysReliquary": true,
+   "reliquaryRow": "+10 starting gold\nBarracks\n60 crowns · 1:00\n+6% hero health\nReliquary\n60 crowns · 1:00\n+5% hero attack\nMage Tower\n80 crowns · 1:00\n+12% mana recovery\nStable\n60 crowns · 1:00\n+4% movement speed\nClose\nPage 1 of 2 ›"
+  }
+ },
+ {
+  "n": 35,
+  "file": "35-castle-built-393.jpg",
+  "note": "The Reliquary built: which one is it on the map?",
+  "said": ""
+ },
+ {
+  "n": 36,
+  "file": "36-castle-reliquary-card-393.jpg",
+  "note": "The Reliquary building tapped: its card.",
+  "said": "THE KEEP\nReliquary\nlevel 1 of 7\nOpen the Reliquary\nThe keep's relics behind glass, and the old weapon racks: your heroes hit harder, and its keepers find more relic shards.\nNow: +5% attack for every hero\nLevel 2: +10% attack for every hero; +1 relic shard in every chest\nEach level: +5% attack for every hero; more relic shards at levels 2, 4 and 6. Upgrades last for every run you start from now on.\nClose\nBuild ·\n120\n5:00"
+ },
+ {
+  "n": 37,
+  "file": "37-castle-reliquary-open-393.jpg",
+  "note": "\"Open the Reliquary\" from the building (three taps from the camp once built).",
+  "said": "THE LAST KEEP\nThe Reliquary\n3 of 20 relics held · the king carries three, set in the War Council\nCOMMON\nSquire's Signet\n0 / 3\n1\nBarracks Quilt\n0 / 3\n2\nRoyal Scribe's Inkwell\n0 / 3\n3\n???\n0 / 3\n???\n0 / 3\n‹\n›\nBack\nRelic Altar"
+ },
+ {
+  "facts": {
+   "builtSpot": [
+    128.857177734375,
+    544.9710624220008
+   ]
+  }
+ },
+ {
+  "n": 38,
+  "file": "38-spells-tab-393.jpg",
+  "note": "The king's portrait in the top bar opens the Spells tab, the king's page: no word of the relics the king carries.",
+  "said": ""
+ }
+]
