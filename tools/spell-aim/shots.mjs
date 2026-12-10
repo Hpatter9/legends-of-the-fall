@@ -60,7 +60,7 @@ const aimAt = (page, id, u, v) => page.evaluate(([id, u, v]) => {
   const b = g.b.board;
   const lit = g.boardView.aimLit.map((m) => { const p = m.toGlobal({ x: 0, y: 0 }); return [p.x + c.left, p.y + c.top]; });
   const hits = [...g.aimHits.keys()].map((i) => { const x = g.b.units.find((y) => y.id === i); return x ? { u: x.u, v: x.v } : null; }).filter(Boolean);
-  const litSet = new Set(g.boardView.aimLit.map((m) => g.boardView.marks.indexOf(m)));
+  const litSet = new Set(g.boardView.aimIdx);
   return { lit, hits: hits.length, offTile: hits.filter((h) => !litSet.has(h.v * b.w + h.u)).length, whole: u < 0, w: innerWidth, h: innerHeight, panel: document.getElementById('panel')?.getBoundingClientRect().top ?? innerHeight };
 }, [id, u, v]);
 

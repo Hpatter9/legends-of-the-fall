@@ -9,17 +9,25 @@ dark, and nothing marked the fighters. Now:
 ## While aiming
 
 - **The tiles it will strike** are lit in the spell's school's colour (`SCHOOL_COLOUR` in `kingCastRules.ts`, by `CAST_LOOKS[id].school`).
-  Each lit tile has a filled glow, an outer glow of the colour, a dark under-edge, the bright edge and a paler heart, so it reads on every
-  floor: grass, snow, water, stone, a cavern (`drawAimTile` in `render/boardView.ts`). The light breathes (steady for reduced motion).
+  Each lit tile has a strong fill (0.6, never below about 0.52 at the breath's low point), a wide outer glow of the colour, a dark outline
+  outside the edge (so it parts from any floor's colour), a thick bright edge (3.2 px, the colour lifted towards white), a paler heart and a
+  thin white inner line, so it reads on every floor: grass, snow, water, stone, a cavern (`drawAimTile` in `render/boardView.ts`). Each is
+  its own drawing laid last in its tile's container, so it sits over the tile's decals and props (grass tufts, rocks, crates) rather than
+  under them as the plain marks do. The light breathes gently, 0.86 to 1 (steady for reduced motion).
 - **The tiles are the sim's own:** `spellTiles` (`render/fxPlace.ts`) at the cast's own top rank (`spellGrade(b, id).top`, as `castSpell`
   reads it), which reads the shape from `sim/spellShapes.ts` (`REACH`). There is no copy of a shape anywhere else. (Before, the preview took
   the tree's rank for the top, so a spell at tree rank 3 or more without its Enhancement showed the Sunbeam's and the walls' wider top
   shape.)
 - **A spell over the whole field** (Rally, Earthquake, Absolute Zero...) casts as its node is let go. While a dragging finger lights its
-  node, the whole board is lit softly and every fighter it would touch is marked (the fan's new `preview` callback).
-- **Every fighter it would strike is marked:** a ring at its feet with a dark edge, and a touch of tint on its body: red for a foe it harms,
-  green for a hero it heals, gold for one it bolsters (a shield, a haste, a rally, a leap). The ring breathes (steady for reduced motion;
-  `UnitSprite.aim`, `drawAim` in `render/unitView.ts`).
+  node, the whole board is lit with a soft wash and every fighter it would touch carries the full ring, outline and chevron (the fan's new
+  `preview` callback).
+- **Every fighter it would strike is marked**, in red for a foe it harms, green for a hero it heals, gold for one it bolsters (a shield, a
+  haste, a rally, a leap), three ways (`UnitSprite.aim`, `drawAim` and `drawAimRim` in `render/unitView.ts`):
+  - a ring at its feet as wide as the tile's diamond, thick and bright, with a dark edge, a filled glow and a white inner line;
+  - an outline round the sprite itself: eight copies of its own frame, tinted the colour and drawn additively behind it, each nudged
+    2.6 px out in one of eight directions (no filter), plus a touch of tint on the body;
+  - a small chevron bobbing over its head (still for reduced motion), so a foe half hidden behind another still reads.
+  All of it breathes with the tiles (steady for reduced motion).
 - **It follows the finger tile by tile:** the plan is made again as the finger moves to a tile (the soft snap's tile, `snapSpell`, as
   before). Every 160 ms while the finger is still (`AIM_REFRESH_MS`), who is struck is reckoned again, since the foes walk in and out at the
   aim's quarter pace. Only the fighters are reckoned then; the tiles are drawn again only when they change.
@@ -29,8 +37,8 @@ dark, and nothing marked the fighters. Now:
 
 ## On the cast
 
-The struck tiles flash bright for 0.7 s (`flashTiles`, its own drawings beside each tile's mark, fading) and every fighter struck flares for
-0.65 s: the ring swells and fades and the tint with it (`flashAim`). For reduced motion both are held, then gone. The plan is made the
+The struck tiles flash bright for 0.7 s (`flashTiles`, its own drawings laid over each tile, fading) and every fighter struck flares for
+0.65 s: the ring swells and fades, and the outline, chevron and tint with it (`flashAim`). For reduced motion both are held, then gone. The plan is made the
 moment before the spell is cast, from the same state the cast reads, at each of the three ways to cast: a tap on the board, a release
 dragged out of the fan, and a spell over the whole field.
 
@@ -75,14 +83,18 @@ Every spell passes at both ranks.
 
 ## Smooth on a phone
 
-All of it is drawn with `Graphics` and a sprite's tint and alpha: no filter, no new picture handed to the graphics card. The aim's own
+All of it is drawn with `Graphics`, a sprite's tint and alpha, and the outline's eight sprites sharing the body's own frame: no filter, no
+new picture handed to the graphics card. The aim's own
 work, timed at a 4x slowed CPU (`node tools/spell-aim/shots.mjs --perf`, 200 runs each):
 
 | | A 5x5 (Poison Cloud) | The whole field (Rally) |
 | --- | --- | --- |
-| Who is struck, reckoned again (every 160 ms while still) | 0.03 ms | 0.06 to 0.08 ms |
-| A frame's breath of the light | 0.006 ms | 0.05 ms |
-| The finger moving to another tile (the tiles drawn again) | 0.9 ms | 3.3 to 3.4 ms (once, as the node lights: the whole field does not move with the finger) |
+| Who is struck, reckoned again (every 160 ms while still) | 0.01 to 0.03 ms | 0.05 to 0.07 ms |
+| A frame's breath of the light | 0.006 ms or less | 0.04 to 0.13 ms |
+| The finger moving to another tile (the tiles drawn again) | 1.1 to 1.7 ms | 5.1 to 5.5 ms (once, as the node lights: the whole field does not move with the finger) |
+
+(The bolder tiles are each their own drawing, so a move costs a little more than the first version's 0.9 and 3.4 ms; it happens only as
+the finger crosses into a new tile.)
 
 (At 393, light and dark lands.)
 
