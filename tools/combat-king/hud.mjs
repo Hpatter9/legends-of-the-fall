@@ -1,6 +1,6 @@
 // COMBAT-KING's HUD check and photographs (docs/notes/combat-king.md): the fight's corners as the owner asked for them. At each upright size:
-//   fight          the fight: the spell button at the bottom right, the War Horn at the bottom left with Advance right above it, the Auto
-//                  ultimates switch at the top left, no mana bar at the top
+//   fight          the fight: the spell button at the bottom right, the War Horn at the bottom left with Advance right above it and the
+//                  Auto ultimates switch above that (ULT-MOVE), no mana bar at the top
 //   fan            the spell button tapped: its nodes burst up and to the left, all on the screen, none over the hero rows or the horn;
 //                  the Decree (cast from the mana box until it went) is the last node
 //   cast           a node tapped, then the board: the spell is cast (the fan still casts from the right)
@@ -106,7 +106,8 @@ for (const [w, h] of SIZES) {
     check(!!f.spell && f.W - f.spell.r <= 10 && f.spell.b <= f.panel.t && f.panel.t - f.spell.b <= 14, `${w}: the spell button sits at the bottom right, on the hero rows' edge`);
     check(!!f.horn && f.horn.l <= 10 && f.horn.b <= f.panel.t && f.panel.t - f.horn.b <= 14, `${w}: the War Horn sits at the bottom left, on the hero rows' edge`);
     check(!!f.tactic && Math.abs((f.tactic.l + f.tactic.r) / 2 - (f.horn.l + f.horn.r) / 2) <= 6 && f.tactic.b <= f.horn.t && f.horn.t - f.tactic.b <= 12, `${w}: Advance stands on the left right above the Horn (${JSON.stringify(f.tactic)})`);
-    check(!!f.ult && f.ult.l <= 12 && f.ult.t < 200, `${w}: the Auto ultimates switch at the top left (${JSON.stringify(f.ult)})`);
+    // (ULT-MOVE: the Auto ultimates switch at the top of the column, right above Advance)
+    check(!!f.ult && Math.abs((f.ult.l + f.ult.r) / 2 - (f.tactic.l + f.tactic.r) / 2) <= 2 && f.ult.b <= f.tactic.t && f.tactic.t - f.ult.b <= 12, `${w}: the Auto ultimates switch at the bottom left, right above Advance (${JSON.stringify(f.ult)})`);
     check(!f.mana, `${w}: no mana bar at the top`);
     for (const [name, box] of [['spell', f.spell], ['horn', f.horn], ['tactic', f.tactic], ['ult', f.ult]]) {
       const others = Object.entries({ spell: f.spell, horn: f.horn, tactic: f.tactic, ult: f.ult, top: f.top, rows: f.rows, boss: f.boss, combo: f.combo }).filter(([k, b]) => k !== name && overlap(box, b)).map(([k]) => k);

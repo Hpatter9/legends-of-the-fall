@@ -17,7 +17,7 @@ Advance directly above it; the mana bar at the top gone; the Auto button for ult
 | Advance (the tactic button, `#tacticDock`) | top right, hanging under the spell row | **bottom left, directly above the Horn**, centred over it, 8 px between (`placeTopHud` sets `--dock-bottom`/`--dock-left` from the panel's top; with no Eidolon bound the horn does not show and Advance takes its place on the panel's edge). Its word after a tap opens to its right |
 | Mana bar (`#mana`) | top row | **gone**. The mana shows on the spell button (its blue ring and number) and on every node (its cost, and bronze and grey when it cannot be paid). Nothing else read the element: `refreshSpells` wrote it and `bindDecree` hung the Decree on it (the Last Stand has its own, `.stMana`, untouched) |
 | The Decree | cast by tapping the mana box once its meter was full | **the fan's last node**: a crown that fills as the meter does (a wedge over it, as a spell's cooldown), glows and swells when full, casts on a tap, and is gone once spent; the spell button wears a small crown while it is ready. None in a duel. Its name is the ruler's school's before the fight arms it (`SpellFanHost.decree`, `castDecree`) |
-| Auto ultimates (`.fhAutoUlt`) | top row, centred | **top left**, alone in the row |
+| Auto ultimates (`.fhAutoUlt`) | top row, centred | **top left**, alone in the row (since ULT-MOVE, the bottom left above Advance: `docs/notes/ult-move.md`) |
 | Skill banners (`.fhCutStack`) | from x 76 (beside the spell button) | from x 70 (beside the horn) |
 | The boss's bar | stopped short of the plaque at the top right | the top's width again |
 

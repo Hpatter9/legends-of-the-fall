@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.742.0',
+    date: '2026-12-10',
+    title: 'Ultimates at hand',
+    notes: ['The Auto ultimates switch now sits at the bottom left of the fight, right above the tactic button and the War Horn.'],
+  },
+  {
     version: '0.741.0',
     date: '2026-12-09',
     title: 'See where spells land',

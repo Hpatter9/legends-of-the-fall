@@ -1,6 +1,7 @@
 /* COMBAT-KING (docs/notes/combat-king.md): the fight's corners as the owner asked for them. The spell button, used most and by right-handed
    players most, at the bottom right (its fan bursts up and to the left); the War Horn at the bottom left with Advance (the tactic button)
-   directly above it; the Auto ultimates switch at the top left; no mana bar at the top (the mana shows on the spell button and its nodes). */
+   directly above it; the Auto ultimates switch at the top left (since ULT-MOVE, at the bottom left above Advance); no mana bar at the top
+   (the mana shows on the spell button and its nodes). */
 
 /* (the spell button: the panel's top edge at the right; its line while a spell is chosen opens to its left) */
 #spellFan { left: auto; right: 8px; }
@@ -14,9 +15,16 @@ body.spellFanOn[data-phase='fight']:not(.inDuel) .fhCutStack, body[data-phase='f
 body[data-phase='fight']:not([data-stand]) #tacticDock { right: auto; left: var(--dock-left, 12px); top: auto; bottom: var(--dock-bottom, 140px); }
 /* (its word after a tap opens to its right, clear of the horn under it) */
 body #tacticDock .fhTacticWord { right: auto; left: calc(100% + 8px); top: 50%; translate: 0 -50%; }
-/* (the top row: the Auto ultimates switch alone, at the left) */
+/* (the top row: left-aligned; it held the Auto ultimates switch alone until ULT-MOVE) */
 body #hudSpells { justify-content: flex-start; }
 body #hudSpells .fhAuto { margin-left: 0; }
+/* (ULT-MOVE, docs/notes/ult-move.md; the owner: "The auto ultimate button should be on the bottom left above tactics": the Auto
+   ultimates switch at the top of the bottom-left column, right above Advance, the same size (the Auto buttons' rule in
+   `paintedButtons.css`) and the same gap; the page sets where (`--ult-bottom`, `--ult-left`). Only in a fight, as Advance) */
+#ultDock { position: fixed; z-index: 3; left: var(--ult-left, 12px); bottom: var(--ult-bottom, 196px); display: none; }
+body[data-phase='fight']:not([data-stand]) #ultDock { display: block; }
+#ultDock .fhAutos { display: block; padding: 0; }
+#ultDock .fhAuto { display: block; margin: 0; }
 
 /* ---- the Decree: the fan's last node, a crown that fills as its meter does and casts on a tap once full ---- */
 .sfNode.sfDecree .sfCrown { position: relative; width: 28px; height: 28px; background: url(ui/ic-crown.png) center / contain no-repeat;
