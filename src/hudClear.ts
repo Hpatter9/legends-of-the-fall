@@ -6,8 +6,9 @@
 export const HORN_CORNER = '#panel > .ehFight';
 
 /** The fight's parts kept clear: the top bar, the spell row (orbs, Auto), the boss's bar, a twist's banner, the combo bar,
- *  the tactic button's plaque under the row at the right (HUD-EVEN), the War Horn over the hero rows, and the hero rows. */
-export const FIGHT_HUD = ['#top', '#hudSpells', '#bossBar', '#twistBanner', '#comboBar', '#tacticBtn', HORN_CORNER, '#fightHud'];
+ *  the tactic button's plaque under the row at the right (HUD-EVEN), the Auto ultimates switch over it (ULT-MOVE), the War Horn over the
+ *  hero rows, and the hero rows. */
+export const FIGHT_HUD = ['#top', '#hudSpells', '#bossBar', '#twistBanner', '#comboBar', '#tacticBtn', '#ultDock', HORN_CORNER, '#fightHud'];
 
 /** The boxes of those parts that show now (none hidden or empty). */
 export function hudBoxes(sels: readonly string[] = FIGHT_HUD): DOMRect[] {

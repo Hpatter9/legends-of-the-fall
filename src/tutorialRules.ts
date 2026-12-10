@@ -244,7 +244,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'ultimates',
     title: 'Ultimates',
-    lines: ['A hero at level 30 has its ultimate.', 'A gold ring fills round its portrait; when it flares and pulses ULT, tap it to fire, or let Auto, top left, fire them for you.'],
+    lines: ['A hero at level 30 has its ultimate.', 'A gold ring fills round its portrait; when it flares and pulses ULT, tap it to fire, or let Auto, bottom left above the tactic, fire them for you.'],
     art: 'ui/buttons/ultimate.webp',
     at: 'fight',
     open: (m) => anyLevel(m, ULT_LEVEL),

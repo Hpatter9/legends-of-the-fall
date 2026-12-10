@@ -123,7 +123,7 @@ export const LIFT_PARTS = {
 export const dims = (part: keyof typeof LIFT_PARTS): boolean => LIFT_PARTS[part] === 'dim';
 
 /** The page's HUD dimmed by the veil (`heroLift.css`, under `body.heroLift`): everything round the board but the stats panel. */
-export const HUD_DIMMED = ['#top', '#hudSpells', '#autoBar', '#bossBar', '#twistBanner', '#runeHover', '#traits', '#traitLine', '#relics', '#benchWrap', '#buttons', '#spellFan', '.ehHorn'] as const;
+export const HUD_DIMMED = ['#top', '#hudSpells', '#autoBar', '#bossBar', '#twistBanner', '#runeHover', '#traits', '#traitLine', '#relics', '#benchWrap', '#buttons', '#spellFan', '.ehHorn', '#ultDock'] as const;
 
 /** While a hero is lifted, a tap on the board (the veil, the lifted hero or any other) only closes it. */
 export const tapClosesLift = (lifted: boolean): boolean => lifted;
