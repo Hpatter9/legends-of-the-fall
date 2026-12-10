@@ -47,6 +47,29 @@ const ROAD_SKIRT = 5;
 /** A tile's mark; `merge` is a hero on the field with a match ready to merge (MERGE-TWO), `mergeHot` the match a held hero would merge
  *  into if let go now (EASY-MERGE). */
 type Mark = 'deploy' | 'hover' | 'bad' | 'chosen' | 'merge' | 'mergeHot' | 'twin' | null;
+/** SPELL-AIM: how long a cast's flash on its tiles lasts (ms). */
+export const AIM_TILE_FLASH_MS = 700;
+const mixColour = (a: number, b: number, k: number): number => {
+  const ch = (s: number) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+};
+/** SPELL-AIM: one tile of an aimed spell's light: its diamond filled in the colour, a dark under-edge and the colour's bright edge (the
+ *  board's floors run from snow to a cavern's black, so the edge carries it on any), and a paler heart; softer for a spell over the whole
+ *  field; brighter still for a cast's flash. */
+function drawAimTile(g: Graphics, colour: number, whole: boolean, flash = false): void {
+  const d = (k: number) => [0, (-TH / 2 + 1.5) * k, (TW / 2 - 2.5) * k, 0, 0, (TH / 2 - 1.5) * k, (-TW / 2 + 2.5) * k, 0];
+  if (whole) {
+    g.poly(d(1)).fill({ color: colour, alpha: flash ? 0.5 : 0.3 }).stroke({ color: 0x120a06, alpha: 0.45, width: 2.6 });
+    g.poly(d(1)).stroke({ color: colour, alpha: flash ? 1 : 0.85, width: 1.4 });
+    return;
+  }
+  // (an outer glow of the colour, then a dark under-edge and the bright edge over it: the tile stands out on grass, snow or stone)
+  g.poly(d(1.06)).stroke({ color: colour, alpha: 0.4, width: 7 });
+  g.poly(d(1)).fill({ color: colour, alpha: flash ? 0.75 : 0.56 }).stroke({ color: 0x120a06, alpha: 0.8, width: 4.2 });
+  g.poly(d(1)).stroke({ color: colour, alpha: 1, width: 2.6 });
+  g.poly(d(0.55)).fill({ color: mixColour(colour, 0xffffff, 0.5), alpha: flash ? 0.6 : 0.32 });
+  g.poly(d(0.86)).stroke({ color: 0xffffff, alpha: flash ? 0.8 : 0.45, width: 0.9 });
+}
 const MARK_COLOUR: Record<Exclude<Mark, null>, [number, number]> = {
   deploy: [0x4a9cff, 0.28],
   hover: [0xffe066, 0.5],
@@ -1600,7 +1623,67 @@ export class BoardView {
   private rows = new Map<number, Container>();
 
   clearMarks(): void {
-    for (const g of this.marks) g.clear();
+    for (const g of this.marks) {
+      g.clear();
+      g.alpha = 1;
+    }
+    this.aimLit = [];
+  }
+
+  /** SPELL-AIM (`spellAimRules.ts`): the tiles a king's spell being aimed will strike, lit in its school's colour: a filled glow, a dark
+   *  under-edge and a bright edge so it reads on any land's floor (snow, water, a dark cavern), a paler heart; a spell over the whole field
+   *  lights every tile more softly. Drawn into the tiles' own marks, so they sit where the deploy's marks do. `aimStep` breathes them. */
+  aimTiles(tiles: readonly { u: number; v: number }[], colour: number, whole: boolean): void {
+    const b = this.board;
+    for (const g of this.aimLit) if (!g.destroyed) g.alpha = 1;
+    this.aimLit = [];
+    if (!b) return;
+    for (const p of tiles) {
+      const g = this.marks[p.v * b.w + p.u];
+      if (!g || g.destroyed) continue;
+      g.clear();
+      drawAimTile(g, colour, whole);
+      this.aimLit.push(g);
+    }
+  }
+  private aimLit: Graphics[] = [];
+
+  /** SPELL-AIM: the cast's flash: the struck tiles lit bright for a beat (`AIM_TILE_FLASH_MS`), fading (held, then gone, for reduced motion).
+   *  Its own drawings beside each tile's mark, so the marks can be cleared as the spell is cast. */
+  flashTiles(tiles: readonly { u: number; v: number }[], colour: number, whole: boolean, now: number): void {
+    const b = this.board;
+    if (!b) return;
+    for (const p of tiles) {
+      const m = this.marks[p.v * b.w + p.u];
+      if (!m || m.destroyed || !m.parent) continue;
+      const g = new Graphics();
+      g.position.copyFrom(m.position);
+      drawAimTile(g, mixColour(colour, 0xffffff, 0.35), whole, true);
+      m.parent.addChild(g);
+      this.flashes.push({ g, at: now });
+    }
+  }
+  private flashes: { g: Graphics; at: number }[] = [];
+
+  /** SPELL-AIM: a frame of the aim's light (`now` is `performance.now()`): the lit tiles breathe (steady for reduced motion) and a cast's
+   *  flashes fade and go. Only alphas and scales: nothing is drawn again. */
+  aimStep(now: number, still: boolean): void {
+    const k = still ? 1 : 0.78 + 0.22 * Math.sin(now / 200);
+    for (const g of this.aimLit) if (!g.destroyed) g.alpha = k;
+    if (!this.flashes.length) return;
+    this.flashes = this.flashes.filter(({ g, at }) => {
+      const x = (now - at) / AIM_TILE_FLASH_MS;
+      if (x >= 1 || g.destroyed) {
+        if (!g.destroyed) g.destroy();
+        return false;
+      }
+      g.alpha = still ? 1 : 1 - x * x;
+      return true;
+    });
+  }
+  /** Whether a cast's flash is still on the board (the page steps `aimStep` while it is). */
+  get flashing(): boolean {
+    return this.flashes.length > 0;
   }
 
   /** The Nemesis War, phase 4: a duel's ring, the middle 5x5 its two keep to (`duelRing.ts`): a ring of standing stones round it (PR #464's
