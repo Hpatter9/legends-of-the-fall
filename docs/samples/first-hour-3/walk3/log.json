@@ -1894,5 +1894,77 @@
   "words": "946\n0\n5\n◆5\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nOrc Warband\nSiege encampment · Orc Warlord\nBattle Overlook\nCHOOSE YOUR BATTLE\nContinue\nwave 2/15\n10\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
   "at": "0:10",
   "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 238,
+  "file": "238-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "THE WAR ROOM\nArmies\nBack",
+  "at": "0:13",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 239,
+  "file": "239-the-war-table.jpg",
+  "label": "the war table",
+  "words": "",
+  "at": "0:14",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 240,
+  "file": "240-card-orc-warband.jpg",
+  "label": "card: Orc Warband",
+  "words": "THE WAR ROOM\nOrc Warband\n 6/11 · beaten\nOverview\nTiers & rewards\nParty Strength\n10,636\nOvermatched\nChallenge estimate · review your party before marching\nWEAK TO\nGuardian\n(Karim, Kwame)\nMarksman\nRESISTS\nBeast\nBrutes who charge in a mob: they break on a held shield and fall to arrows before they close; a match for any beast in a brawl.\nGrunts, archers and brutes behind a warlord.\n15 waves · led by the Orc Warlord · best wave 15\nElite · 0/3 stars · change it on Tiers & rewards\nSuggested challenge · Hard · Matched\nContinue · wave 2\nRestart from wave 1\nBack",
+  "at": "0:17",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 241,
+  "file": "241-run-4-wave-2-deploy.jpg",
+  "label": "run 4 wave 2: deploy",
+  "words": "Wave 2/15 · 3 of 5 placed",
+  "at": "0:20",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 242,
+  "file": "242-wave-2-15-ready-to-fight.jpg",
+  "label": "Wave 2/15: ready to fight",
+  "words": "Wave 2/15 · 3 of 5 placed",
+  "at": "0:22",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 243,
+  "file": "243-card-your-king-s-magic.jpg",
+  "label": "card: Your king's magic",
+  "words": "A WORD OF ADVICE\nYour king's magic\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\nSkip tutorial\nCast to go on",
+  "at": "0:25",
+  "hud": "Wave 2/15 · The line advances"
+ },
+ {
+  "n": 244,
+  "file": "244-coach-your-king-s-magic.jpg",
+  "label": "coach: Your king's magic",
+  "words": "A WORD OF ADVICE\nYour king's magic\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\nSkip tutorial\nCast to go on",
+  "at": "0:28",
+  "hud": "Wave 2/15 · The line advances"
+ },
+ {
+  "n": 245,
+  "file": "245-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "0:32",
+  "hud": "Wave 2/15 · The line advances"
+ },
+ {
+  "n": 246,
+  "file": "246-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "0:36",
+  "hud": "Wave 2/15 · The line advances"
  }
 ]
