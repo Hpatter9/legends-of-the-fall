@@ -7,7 +7,7 @@ import { serve, openGame, playwright, chromiumPath } from '../hero-field/lib.mjs
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { SAVE } from './save.mjs';
-const OUT = 'docs/samples/art-wire-7b';
+const OUT = process.env.OUT ?? 'docs/samples/art-wire-7b';
 mkdirSync(OUT, { recursive: true });
 const SIZES = { 393: 852, 360: 780, 412: 915 };
 const widths = process.argv.slice(2).filter((a) => /^\d+$/.test(a)).map(Number);
@@ -58,6 +58,20 @@ const SCREENS = {
     async go({ tap, gotIt }) { await tap(tab('Castle'), 2500); await gotIt(); await tap((p) => p.getByText('Shop', { exact: true }), 1800); await gotIt(); await tap('.hsTab:has-text("Gloaming")', 1500); },
   },
   achievements: { async go({ tap }) { await tap('#hmTrophy', 1800); } },
+  // (ART-WIRE-7c: a few earned, some claimed and some waiting to be, so the lit medals and the dim ones sit side by side)
+  achievementsEarned: {
+    save: { achievements: ['firstWin', 'flawless', 'perfect', 'stage10', 'level10', 'daily', 'duchessCrown'], claimed: ['firstWin', 'flawless', 'perfect', 'level10'] },
+    async go({ tap }) { await tap('#hmTrophy', 1800); },
+  },
+  // (ART-WIRE-7c: the map as far out as it goes, where the plates crowd closest)
+  castleFar: {
+    async go({ page, tap, gotIt }) {
+      await tap(tab('Castle'), 3500); await gotIt();
+      const vw = page.viewportSize().width;
+      for (let i = 0; i < 8; i++) { await page.mouse.move(vw / 2, 500); await page.mouse.wheel(0, 300); await page.waitForTimeout(120); }
+      await page.waitForTimeout(1500);
+    },
+  },
   sanctum: { async go({ page }) { await page.evaluate(() => window.__game.home.openBuilding('sanctum')); await page.waitForTimeout(1500); } },
   heroHall: { async go({ page }) { await page.evaluate(() => window.__game.home.openBuilding('heroHall')); await page.waitForTimeout(1500); } },
   shrine: { async go({ page }) { await page.evaluate(() => window.__game.home.openBuilding('shrine')); await page.waitForTimeout(1500); } },
@@ -97,7 +111,7 @@ for (const w of widths.length ? widths : [393, 360, 412]) {
   for (const [name, s] of Object.entries(SCREENS)) {
     if (only && !only.includes(name)) continue;
     if (s.dealer) process.env.DEALER = '1';
-    const save = s.dealer ? { ...SAVE, stall: { day: 0, sold: {}, spent: 0, dealerDue: true } } : SAVE;
+    const save = s.dealer ? { ...SAVE, stall: { day: 0, sold: {}, spent: 0, dealerDue: true } } : s.save ? { ...SAVE, ...s.save } : SAVE;
     const { page, errors, context } = s.fresh ? await openNew(browser, port, w, SIZES[w]) : await openGame(browser, port, { width: w, height: SIZES[w], save });
     if (!s.fresh) await page.waitForTimeout(5000);
     const tap = async (sel, wait = 900) => {

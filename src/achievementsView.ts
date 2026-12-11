@@ -42,11 +42,12 @@ function row(a: Achievement, m: Meta, claim: (ids: string[]) => void): HTMLEleme
   const text = document.createElement('div');
   const name = document.createElement('b');
   name.textContent = a.name;
-  // (RELEASE-ART: the painted medal, art-source/release/achievement-medal.png: lit once claimed, greyed until then)
+  // (RELEASE-ART: the painted medal; ART-WIRE-7: one of eight by theme, art-source/ui/achievement-medals.png)
   const medal = document.createElement('i');
-  medal.className = `achMedal${done && !ready ? ' lit' : ''}`;
-  // (ART-WIRE-7: each achievement wears its own theme's medal, `medalUrl`)
-  medal.style.backgroundImage = `url(${medalUrl(a.id)})`;
+  // (ART-WIRE-7: each achievement wears its own theme's medal, `medalUrl`; ART-WIRE-7c: in full colour once earned, claimed or waiting
+  //  to be, with its gleam; dim until then)
+  medal.className = `achMedal themed${done ? ' lit' : ''}`;
+  medal.style.setProperty('--medal', `url(${medalUrl(a.id)})`);
   medal.setAttribute('aria-hidden', 'true');
   const what = document.createElement('em');
   what.textContent = `${a.text} · ${a.crowns} crowns, ${stoneWord(stonesOfAchievement(a))}`;
