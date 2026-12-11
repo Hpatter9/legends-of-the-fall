@@ -1246,5 +1246,245 @@
   "words": " March with this warband",
   "at": "18:36",
   "hud": "Victory"
+ },
+ {
+  "n": 157,
+  "file": "157-war-council-before-the-march.jpg",
+  "label": "war council before the march",
+  "words": "",
+  "at": "18:36",
+  "hud": "Victory"
+ },
+ {
+  "n": 158,
+  "file": "158-card-rune-auto-unlocked.jpg",
+  "label": "card: Rune Auto unlocked",
+  "words": "BEFORE THE WAVE\nRune Auto unlocked\nAuto now sets the runes floating above the panel into your heroes as it places them, the best for each.\nDrag a rune by hand whenever you would rather choose.\nGot it",
+  "at": "18:42",
+  "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 159,
+  "file": "159-run-6-wave-1-deploy.jpg",
+  "label": "run 6 wave 1: deploy",
+  "words": "Wave 1/15 · Hire from your warband",
+  "at": "18:45",
+  "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 160,
+  "file": "160-wave-1-15-ready-to-fight.jpg",
+  "label": "Wave 1/15: ready to fight",
+  "words": "Wave 1/15 · 2 of 5 placed",
+  "at": "18:56",
+  "hud": "Wave 1/15 · 2 of 5 placed"
+ },
+ {
+  "n": 161,
+  "file": "161-run-6-wave-1-fighting.jpg",
+  "label": "run 6 wave 1: fighting",
+  "words": "Wave 1/15 · Fight!",
+  "at": "19:03",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 162,
+  "file": "162-run-6-wave-2-deploy.jpg",
+  "label": "run 6 wave 2: deploy",
+  "words": "Wave 2/15 · 2 of 5 placed",
+  "at": "19:24",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 163,
+  "file": "163-wave-2-15-ready-to-fight.jpg",
+  "label": "Wave 2/15: ready to fight",
+  "words": "Wave 2/15 · 3 of 5 placed",
+  "at": "19:30",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 164,
+  "file": "164-run-6-wave-2-fighting.jpg",
+  "label": "run 6 wave 2: fighting",
+  "words": "Wave 2/15 · Fight!",
+  "at": "19:36",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 165,
+  "file": "165-run-6-wave-3-deploy.jpg",
+  "label": "run 6 wave 3: deploy",
+  "words": "Wave 3/15 · 3 of 5 placed",
+  "at": "19:52",
+  "hud": "Wave 3/15 · 3 of 5 placed"
+ },
+ {
+  "n": 166,
+  "file": "166-wave-3-15-ready-to-fight.jpg",
+  "label": "Wave 3/15: ready to fight",
+  "words": "Wave 3/15 · 4 of 5 placed",
+  "at": "19:58",
+  "hud": "Wave 3/15 · 4 of 5 placed"
+ },
+ {
+  "n": 167,
+  "file": "167-run-6-wave-3-fighting.jpg",
+  "label": "run 6 wave 3: fighting",
+  "words": "Wave 3/15 · Fight!",
+  "at": "20:04",
+  "hud": "Wave 3/15 · Fight!"
+ },
+ {
+  "n": 168,
+  "file": "168-wave-4-15-ready-to-fight.jpg",
+  "label": "Wave 4/15: ready to fight",
+  "words": "Wave 4/15 · 4 of 5 placed",
+  "at": "20:27",
+  "hud": "Wave 4/15 · 4 of 5 placed"
+ },
+ {
+  "n": 169,
+  "file": "169-run-6-wave-5-deploy.jpg",
+  "label": "run 6 wave 5: deploy",
+  "words": "Wave 5/15 · 4 of 5 placed",
+  "at": "20:49",
+  "hud": "Wave 5/15 · 4 of 5 placed"
+ },
+ {
+  "n": 170,
+  "file": "170-wave-5-15-ready-to-fight.jpg",
+  "label": "Wave 5/15: ready to fight",
+  "words": "Wave 5/15 · 4 of 5 placed",
+  "at": "20:56",
+  "hud": "Wave 5/15 · 4 of 5 placed"
+ },
+ {
+  "n": 171,
+  "file": "171-wave-6-15-ready-to-fight.jpg",
+  "label": "Wave 6/15: ready to fight",
+  "words": "Wave 6/15 · 4 of 5 placed",
+  "at": "21:26",
+  "hud": "Wave 6/15 · 4 of 5 placed"
+ },
+ {
+  "n": 172,
+  "file": "172-wave-7-15-ready-to-fight.jpg",
+  "label": "Wave 7/15: ready to fight",
+  "words": "Wave 7/15 · 4 of 5 placed",
+  "at": "21:51",
+  "hud": "Wave 7/15 · 4 of 5 placed"
+ },
+ {
+  "n": 173,
+  "file": "173-wave-8-15-ready-to-fight.jpg",
+  "label": "Wave 8/15: ready to fight",
+  "words": "Wave 8/15 · Boss · 4 of 5 placed",
+  "at": "22:24",
+  "hud": "Wave 8/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 174,
+  "file": "174-wave-9-15-ready-to-fight.jpg",
+  "label": "Wave 9/15: ready to fight",
+  "words": "Wave 9/15 · 4 of 5 placed",
+  "at": "23:06",
+  "hud": "Wave 9/15 · 4 of 5 placed"
+ },
+ {
+  "n": 175,
+  "file": "175-run-6-wave-10-deploy.jpg",
+  "label": "run 6 wave 10: deploy",
+  "words": "Wave 10/15 · 4 of 5 placed",
+  "at": "23:33",
+  "hud": "Wave 10/15 · 4 of 5 placed"
+ },
+ {
+  "n": 176,
+  "file": "176-wave-10-15-ready-to-fight.jpg",
+  "label": "Wave 10/15: ready to fight",
+  "words": "Wave 10/15 · 4 of 5 placed",
+  "at": "23:40",
+  "hud": "Wave 10/15 · 4 of 5 placed"
+ },
+ {
+  "n": 177,
+  "file": "177-wave-11-15-ready-to-fight.jpg",
+  "label": "Wave 11/15: ready to fight",
+  "words": "Wave 11/15 · 4 of 5 placed",
+  "at": "24:04",
+  "hud": "Wave 11/15 · 4 of 5 placed"
+ },
+ {
+  "n": 178,
+  "file": "178-wave-12-15-ready-to-fight.jpg",
+  "label": "Wave 12/15: ready to fight",
+  "words": "Wave 12/15 · 4 of 5 placed",
+  "at": "24:32",
+  "hud": "Wave 12/15 · 4 of 5 placed"
+ },
+ {
+  "n": 179,
+  "file": "179-wave-13-15-ready-to-fight.jpg",
+  "label": "Wave 13/15: ready to fight",
+  "words": "Wave 13/15 · 4 of 5 placed",
+  "at": "25:08",
+  "hud": "Wave 13/15 · 4 of 5 placed"
+ },
+ {
+  "n": 180,
+  "file": "180-run-6-wave-14-deploy.jpg",
+  "label": "run 6 wave 14: deploy",
+  "words": "Wave 14/15 · 4 of 5 placed",
+  "at": "25:32",
+  "hud": "Wave 14/15 · 4 of 5 placed"
+ },
+ {
+  "n": 181,
+  "file": "181-wave-14-15-ready-to-fight.jpg",
+  "label": "Wave 14/15: ready to fight",
+  "words": "Wave 14/15 · 4 of 5 placed",
+  "at": "25:40",
+  "hud": "Wave 14/15 · 4 of 5 placed"
+ },
+ {
+  "n": 182,
+  "file": "182-run-6-wave-15-deploy.jpg",
+  "label": "run 6 wave 15: deploy",
+  "words": "Wave 15/15 · Boss · 4 of 5 placed",
+  "at": "26:09",
+  "hud": "Wave 15/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 183,
+  "file": "183-wave-15-15-ready-to-fight.jpg",
+  "label": "Wave 15/15: ready to fight",
+  "words": "Wave 15/15 · Boss · 4 of 5 placed",
+  "at": "26:16",
+  "hud": "Wave 15/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 184,
+  "file": "184-recap.jpg",
+  "label": "recap",
+  "words": "DEFEAT\nRun over\nWAVES CLEARED\n14\nTIME FOUGHT\n8:08\nGOLD SPENT\n1,196\nLIVES SPENT\n10\nSkip ▸▸\nThe Orc Warband held at wave 15 of 15\nA temporary setback. The heroes are soaking their bruises in vinegar.\nHow to come back stronger\nTrain your heroes: the Orc Warband on Elite is meant for level 45, and your party averages level 20.\nHeroes\nDrop back to Hard for a while. The XP still counts, and so does your dignity.\nArmies\nPaladin has 6 talent points unspent. Points in the pocket stop no axes.\nTalents\n4 unopened chests wait at the camp, bottom left of the Battle tab. They will not open themselves.\nChests\nTHE COMPANY\nLv 20\nSelam\nMVP\nLEVEL UP!\n+6,438 XP\nNext 3,295\nLV\n15\n→\n20\n+5\nHP\n789\n→\n849\n+60\nATK\n40\n→\n43\n+3\nSTR\n13\n→\n16\n+3\nimprovement · STR +3\nCHA\n12\n→\n13\n+1\nimprovement\nTo hit\n+4\n→\n+7\n+3\nproficiency\nSkill DC\n16\n→\n17\n+1\nproficiency\nLv 18\nLinnea\nLEVEL UP!\n+5,824 XP\nNext 147\nLV\n12\n→\n19\n+7\nHP\n715\n→\n795\n+80\nATK\n51\n→\n56\n+5\nCON\n13\n→\n15\n+2\nimprovement · CON +2\nLv 20\nKarim\nLEVEL UP!\n+4,804 XP\nNext 3,477\nLV\n16\n→\n20\n+4\nHP\n994\n→\n1,054\n+60\nATK\n41\n→\n43\n+2\nCON\n15\n→\n16\n+1\nimprovement · CON +3\nWIS\n12\n→\n13\n+1\nimprovement\nTo hit\n+7\n→\n+8\n+1\nproficiency\nSkill DC\n16\n→\n17\n+1\nproficiency\nLv 21\nSoraya\nLEVEL UP!\n+6,337 XP\nNext 4,221\nLV\n19\n→\n21\n+2\nHP\n769\n→\n793\n+24\nATK\n92\n→\n95\n+3\nCON\n15\n→\n16\n+1\nimprovement · CON +3\nCHA\n12\n→\n13\n+1\nimprovement\nTo hit\n+7\n→\n+8\n+1\nproficiency\nSkill DC\n16\n→\n17\n+1\nproficiency\nMVP OF THE FIGHT\nSelam, Lantern of Mercy\nKept the company standing · 21,330 damage · 33,088 healing · 20 felled\nSPOILS OF THE RUN\nMONEY\nCROWNS\n+0\nGEAR\nGale rune II\nRare · In the run's pack\nHawk rune I ×2\nCommon · In the run's pack\nGale rune I ×2\nCommon · In the run's pack\nWellspring rune I\nCommon · In the run's pack\nEmber rune I\nCommon · In the run's pack\nBulwark rune I\nCommon · In the run's pack\nCOMPANY PERFORMANCE\nSelam\nLantern of Mercy\nMVP\nDamage\n21,330\nHealing\n33,088\nKills\n20\nLinnea\nDamage\n24,437\nHealing\n27,294\nKills\n17\nKarim\nDamage\n25,083\nHealing\n9,885\nKills\n18\nSoraya\nDamage\n37,382\nHealing\n3,908\nKills\n26\nNews of the run\nGuiding Bolt reached Level 3!\nChains of Judgement reached Level 3!\nAura of Protection reached Level 3!\nDivine Smite reached Level 3!\nPrayer of Healing reached Level 3!\nCure Wounds reached Level 3!\nNew clue · the Orc Warlord's weakness (3 of 3): read it in the Codex\nContinue",
+  "at": "27:01",
+  "hud": "Defeat"
+ },
+ {
+  "n": 185,
+  "file": "185-coach-your-heroes.jpg",
+  "label": "coach: Your heroes",
+  "words": "AROUND THE KEEP\nYour heroes\nThe Hall of Heroes stands. Heroes keep their levels after a run: in the Heroes tab, tap one for its skills and rank.\nSkip tutorial\nOpen Heroes to go on",
+  "at": "27:03",
+  "hud": "Defeat"
+ },
+ {
+  "n": 186,
+  "file": "186-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "1636\n9\n6\n◆6\nArmies 1/9 ·  6\nThe Hero Field\n4 of 70 heroes\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "27:05",
+  "hud": "Defeat"
  }
 ]
