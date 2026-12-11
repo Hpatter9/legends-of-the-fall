@@ -1,0 +1,66 @@
+[
+ {
+  "n": 1,
+  "file": "001-camp-home.jpg",
+  "label": "camp home",
+  "words": "1638\n0\n7\n◆7\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:08",
+  "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 2,
+  "file": "002-battle-tab-choose-your-battle.jpg",
+  "label": "battle tab: choose your battle",
+  "words": "1638\n0\n7\n◆7\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:09",
+  "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 3,
+  "file": "003-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "THE WAR ROOM\nArmies\nBack",
+  "at": "0:12",
+  "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 4,
+  "file": "004-the-war-table.jpg",
+  "label": "the war table",
+  "words": "",
+  "at": "0:13",
+  "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 5,
+  "file": "005-card-undead-legion.jpg",
+  "label": "card: Undead Legion",
+  "words": "THE WAR ROOM\nUndead Legion\n 0/11\nOverview\nTiers & rewards\nParty Strength\n12,964\nComfortable\nChallenge estimate · review your party before marching\nWEAK TO\nWarden\n(Selam)\nSupport\n(Raiden, Linnea)\nRESISTS\nAssassin\nMarksman\nHoly wards and a rallying song undo what binds the dead; arrows rattle through their ribs, and poison finds no blood.\nSkeleton warriors, spearmen and archers, led by a lich.\n15 waves · led by the Lich King · best wave 0\nNormal · 0/3 stars · change it on Tiers & rewards\nSuggested challenge · Normal · Comfortable\nPrepare Battle\nBack",
+  "at": "0:16",
+  "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 6,
+  "file": "006-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": " March with this warband",
+  "at": "0:19",
+  "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 7,
+  "file": "007-the-war-council.jpg",
+  "label": "the war council",
+  "words": " March with this warband",
+  "at": "0:19",
+  "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 8,
+  "file": "008-war-council-before-the-march.jpg",
+  "label": "war council before the march",
+  "words": "",
+  "at": "0:20",
+  "hud": "Wave 1/15 · Hire from your warband"
+ }
+]
