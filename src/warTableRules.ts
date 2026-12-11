@@ -29,9 +29,11 @@ export function campAt(i: number): [number, number] {
 /** A camp's state: beaten (cleared), the next to fight (the first open and not yet cleared), met (open), or a mystery (not met yet:
  *  its name and details hidden). */
 export type CampState = 'beaten' | 'next' | 'met' | 'unmet';
-export function campStates(open: readonly boolean[], cleared: readonly boolean[]): CampState[] {
-  const next = open.findIndex((o, i) => o && !cleared[i]);
-  return open.map((o, i) => (!o ? 'unmet' : cleared[i] ? 'beaten' : i === next ? 'next' : 'met'));
+export function campStates(open: readonly boolean[], cleared: readonly boolean[], ready = -1): CampState[] {
+  // (NEXT-FIGHT: `ready`, the camp of the fight the party is most ready for, glows when it is open; else the first open camp not beaten)
+  const next = ready >= 0 && open[ready] ? ready : open.findIndex((o, i) => o && !cleared[i]);
+  // (the ready camp glows even if its army's Normal is beaten: its next tier is the fight)
+  return open.map((o, i) => (!o ? 'unmet' : i === next ? 'next' : cleared[i] ? 'beaten' : 'met'));
 }
 
 /** An ink road from the keep to a camp: a gentle curve (a quadratic's control point pushed off the straight line), the same each time. */

@@ -9,12 +9,14 @@ const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright'
 
 export const OUT = process.env.OUT ?? 'docs/samples/new-player-1';
 /** The phone's size, as SIZE=360x780 (393x852 when unset). */
+/** The page's port (8401 when unset): a save is kept per origin, so a walked profile opens on the port it was played on. */
+export const PORT = Number(process.env.PORT ?? 8401);
 export const [VW, VH] = (process.env.SIZE ?? '393x852').split('x').map(Number);
 mkdirSync(OUT, { recursive: true });
 
 export async function open({ fresh = false } = {}) {
   const profile = process.env.PROFILE ?? 'out/new-player-profile';
-  const server = serve('out/web', 8401);
+  const server = serve('out/web', PORT);
   const ctx = await chromium.launchPersistentContext(profile, {
     executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
     viewport: { width: VW, height: VH }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,
@@ -23,8 +25,8 @@ export async function open({ fresh = false } = {}) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(`PAGE ERROR ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && errors.push(`CONSOLE ${m.text()}`));
-  await page.goto('http://localhost:8401/');
-  if (fresh) { await page.evaluate(() => localStorage.clear()); await page.goto('http://localhost:8401/'); }
+  await page.goto(`http://localhost:${PORT}/`);
+  if (fresh) { await page.evaluate(() => localStorage.clear()); await page.goto(`http://localhost:${PORT}/`); }
   const p = {
     page, errors,
     wait: (ms) => page.waitForTimeout(ms),

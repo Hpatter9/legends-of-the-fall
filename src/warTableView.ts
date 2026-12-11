@@ -25,6 +25,7 @@ import {
   KEEP_AT, KEEP_W, MAP, PIECE_W, TABLE, baseRank, campAt, campStates, clampCam, flicker, frameCam, glintAt, homeCam, mapFps, mapRes, nextGlow,
   rankMoment, rankUps, roadOf, sheenAt, tapAt, zoomLimits, type BaseRank, type Cam, type CampState,
 } from './warTableRules';
+import { nextFight } from './nextFightRules';
 
 /** A candle's base across, world px. */
 const CANDLE_W = 46;
@@ -130,7 +131,8 @@ export class WarTableView {
   /** The meta read afresh: each camp's state, the keep's stage. */
   update(m: Meta): void {
     this.meta = m;
-    this.states = campStates(ARMIES.map((a) => armyUnlocked(m, a.id)), ARMIES.map((a) => armyCleared(m, a.id)));
+    const ready = nextFight(m);
+    this.states = campStates(ARMIES.map((a) => armyUnlocked(m, a.id)), ARMIES.map((a) => armyCleared(m, a.id)), ready ? ARMIES.indexOf(ready.army) : -1);
     // (WAR-TABLE-RANKS: each met army's base by its stars, and the bases risen since the table last showed them)
     this.ranks = ARMIES.map((a, i) => (this.states[i] === 'unmet' ? null : baseRank(armyStars(m, a).got, armyStars(m, a).max)));
     const now: Record<string, BaseRank> = {};

@@ -10,6 +10,7 @@ import { drawKingBadge } from './kingBadge';
 import { offerPageTutorials } from './tutorialView';
 import { campWarning } from './campAdviceRules';
 import { gateHeld, sanctumFirst } from './sim/firstSummon';
+import { nextFight } from './nextFightRules';
 import { castleShopMark, heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
@@ -976,7 +977,8 @@ export class Home {
     const info = this.hooks.runInfo?.() ?? null;
     // (the war table shows the army in the run, else the first army open that is not cleared yet, else the newest)
     const open = ARMIES.filter((a) => armyUnlocked(m, a.id));
-    const front = open.find((a) => !armyCleared(m, a.id)) ?? open[open.length - 1] ?? ARMIES[0];
+    // (NEXT-FIGHT: the fight the party is most ready for, of those open and unbeaten, none Overmatched; else as before)
+    const front = nextFight(m)?.army ?? open.find((a) => !armyCleared(m, a.id)) ?? open[open.length - 1] ?? ARMIES[0];
     const army = info?.army ? armyById(info.army) : undefined;
     const next = army ?? front;
     // (the party stands round the fire, the strongest in the middle)

@@ -189,6 +189,7 @@ import { CTX, ctxReload } from './contextRules';
 import { momentSpeed, noteSeen, seenOf } from './ultShowRules';
 import { anyUltimate, ultFull } from './sim/heroKits';
 import { armiesFocusAfterClear } from './screenRules';
+import { nextFight } from './nextFightRules';
 import { startAwake } from './render/awake';
 import { canAfford, castSpell, SPELLS, type SpellId } from './sim/spells';
 import { autoHolds, holdLines, type AutoHold } from './sim/autoHold';
@@ -4924,7 +4925,8 @@ class Game {
       this.home.open();
       return;
     }
-    const focus = armiesFocusAfterClear(army.id, next?.id, !!this.runStars?.chests.length);
+    // (NEXT-FIGHT: the war table opens on the fight the party is most ready for; with none, as before)
+    const focus = nextFight(this.meta)?.army.id ?? armiesFocusAfterClear(army.id, next?.id, !!this.runStars?.chests.length);
     // (the card's own button goes to the new army; Continue to the armies, on the one just cleared)
     const before = next ? ARMIES[armyIndex(next.id) - 1] : undefined;
     if (before && (await this.tellUnlock({ kind: 'nextArmy', after: before.id }))) return;

@@ -66,3 +66,6 @@
 }
 .coVeil .coCard .omFoot button.omBack.omDanger::before, .coVeil .coCard .omFoot button.omBack.omDanger::after { content: none; }
 @media (prefers-reduced-motion: reduce) { .coVeil .om.coCard { animation: none; } }
+
+/* NEXT-FIGHT: while a spell is aimed the card is its title and its "Cast to go on" alone, so it fits under the fight's own controls */
+.coVeil .coCard.coAim .coLine, .coVeil .coCard.coAim .omEyebrow { display: none; }

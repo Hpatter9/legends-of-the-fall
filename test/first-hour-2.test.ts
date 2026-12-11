@@ -387,7 +387,7 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
     const home = readFileSync('src/home.ts', 'utf8');
     assert.match(home, /else if \(tab === 'battle' && !sanctumFirst\(this\.meta\) && !gateHeld\(this\.meta\)\) offerPageTutorials\('camp'\);/);
     assert.match(home, /battle\.classList\.toggle\('hmQuiet', sanctumFirst\(m\) \|\| gateHeld\(m\)\);/);
-    assert.match(readFileSync('src/main.ts', 'utf8'), /if \(sanctumFirst\(this\.meta, true\)\) return;[\s\S]{0,200}if \(holdForGate\(this\.meta\)\) \{[\s\S]{0,120}return;\s*\}\s*const focus = armiesFocusAfterClear/);
+    assert.match(readFileSync('src/main.ts', 'utf8'), /if \(sanctumFirst\(this\.meta, true\)\) return;[\s\S]{0,200}if \(holdForGate\(this\.meta\)\) \{[\s\S]{0,120}return;\s*\}[\s\S]{0,160}const focus = nextFight\(this\.meta\)\?\.army\.id \?\? armiesFocusAfterClear/);
     const s: CoachScreen = { where: 'home', clear: true, tab: 'battle', sanctumFirst: true };
     assert.equal(stepOf('campBattle')!.due(s), false);
     assert.equal(stepOf('campDaily')!.due(s), false);
@@ -404,16 +404,16 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
     assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ #spellBtn\.arrive \{ animation: none; \} \}/);
   });
 
-  it('while a spell is aimed the card stays low, out of the board\'s middle and off the spell button', () => {
+  it('while a spell is aimed the card stays low, out of the board\'s middle and under the fight\'s own controls', () => {
     const view = { w: 393, h: 852 };
-    const size = { w: 360, h: 150 };
+    const size = { w: 360, h: 120 };
     const at = aimPlace(size, view, null);
-    assert.equal(at.y, 852 - 8 - 150);
-    const btn = { x: 320, y: 760, w: 64, h: 64 };
-    const up = aimPlace(size, view, btn);
-    const w = up.w ?? size.w;
-    assert.ok(up.x + w <= btn.x, 'beside the spell button, clear of it');
-    assert.ok(up.y >= view.h * 0.62 || up.y + size.h <= view.h * 0.3, 'never in the middle');
+    assert.equal(at.y, 852 - 8 - 120);
+    // (the spell button, its "tap a tile" line and Advance, low on the board: the card stands under them all, over the heroes' rows)
+    const controls = [{ x: 314, y: 619, w: 78, h: 78 }, { x: 160, y: 660, w: 150, h: 30 }, { x: 8, y: 640, w: 56, h: 56 }];
+    const low = aimPlace(size, view, controls);
+    for (const c of controls) assert.ok(low.y >= c.y + c.h, 'under each control, covering none');
+    assert.ok(low.y >= view.h * 0.62);
   });
   it('a lone summoned card says to tap it, and the line goes as it turns', () => {
     const src = readFileSync('src/gacha.ts', 'utf8');
@@ -424,17 +424,13 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
     assert.match(readFileSync('src/spellFan.ts', 'utf8'), /stale\(\): boolean \{\s*return this\.host\.spells\(\)\.join\(\) !== this\.ids\.join\(\);/);
     assert.match(readFileSync('src/main.ts', 'utf8'), /if \(!this\.fan\.open && !this\.fan\.pressing && this\.fan\.stale\(\)\) this\.buildSpells\(\);/);
   });
-  it('at 393x852 the aiming card narrows to stand low beside the spell button, the whole board clear (walk 3: foes at the top)', () => {
-    // (the card about 340x200; the spell button low on the right, as the walk measured it)
-    const at = aimPlace({ w: 340, h: 200 }, { w: 393, h: 852 }, { x: 314, y: 662, w: 78, h: 86 });
-    assert.equal(at.x, 8);
-    assert.equal(at.w, 298);
-    assert.ok(at.y >= 852 * 0.62, 'low, over the heroes\' rows');
-    // (a phone too narrow for it beside the button: the top, as before)
-    assert.equal(aimPlace({ w: 340, h: 200 }, { w: 300, h: 852 }, { x: 222, y: 662, w: 78, h: 86 }).y, 8);
-    assert.match(readFileSync('src/firstSteps.ts', 'utf8'), /width: narrow \}\);/);
-    const low = aimPlace({ w: 340, h: 200 }, { w: 393, h: 852 }, null);
-    assert.ok(low.y >= 852 * 0.62, 'with no button in the way it stays low');
+  it('with no room under the controls the aiming card goes to the top, never the board\'s middle; aiming, it is its title and its button', () => {
+    const at = aimPlace({ w: 340, h: 200 }, { w: 393, h: 852 }, [{ x: 314, y: 619, w: 78, h: 78 }, { x: 8, y: 640, w: 56, h: 56 }]);
+    assert.equal(at.y, 8);
+    const coach = readFileSync('src/firstSteps.ts', 'utf8');
+    assert.match(coach, /card\.classList\.toggle\('coAim', aiming\);/);
+    assert.match(coach, /\['#spellBtn', '#spellHint', '#tacticDock', '#ultDock'\]/);
+    assert.match(readFileSync('src/firstSteps.css', 'utf8'), /\.coVeil \.coCard\.coAim \.coLine/);
   });
   it('the summon page says the first heroes come whole while they do', () => {
     const m = guidedOver();
