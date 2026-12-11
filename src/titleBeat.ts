@@ -3,7 +3,8 @@
 // shown once, before the king pick, and only to a save that has no king yet (a test page with a seed skips it, as it skips the pick).
 
 import { menuFoot, menuNote, ornateMenu } from './ornateMenu';
-import backdropUrl from './art/release/starter-backdrop.webp';
+// (ART-WIRE-7: the opening backdrop painted for the title, the king pick and the starter pick, art-source/first-hour-2/opening-backdrop.png)
+import backdropUrl from './art/first-hour/opening-backdrop.webp';
 
 /** The card's words (the tests read them). */
 export const TITLE_BEAT = {

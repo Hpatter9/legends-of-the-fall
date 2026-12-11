@@ -14,6 +14,9 @@ import { gateOf, gateWords, settleNote, type GateFeature } from './sim/castleGat
 import { reliquaryOf } from './sim/keptCollection';
 import { KEPT, type KeptId } from './sim/keptRelics';
 import type { Meta } from './sim/meta';
+import type { SiteId } from './sim/castle';
+import { lookPicture } from './castle';
+import { isGateArt } from './castleArt';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -21,6 +24,17 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   if (text) e.textContent = text;
   return e;
 };
+
+/** ART-WIRE-7: a gate's building at the head of its card: its painting, greyed while it is not built yet. */
+function gatePic(site: SiteId, shut: boolean): HTMLElement {
+  const box = el('div', `gatePicBox${shut ? ' shut' : ''}`);
+  const pic = el('img', `gatePic${isGateArt(site) ? ' crCutout' : ''}`);
+  pic.src = lookPicture(site, 1);
+  pic.alt = '';
+  pic.draggable = false;
+  box.append(pic);
+  return box;
+}
 
 /** What a relic is, in the game's one sentence (told as the Reliquary is first built). */
 export const RELIC_SENTENCE =
@@ -33,6 +47,8 @@ export function openShutCard(m: Meta, f: GateFeature, toCastle: () => void): voi
   const menu = ornateMenu({ id: 'gateShut', eyebrow: w.eyebrow, title: w.title, sub: w.line });
   menu.root.dataset.gate = f;
   menu.root.addEventListener('click', (e) => e.target === menu.root && menu.close());
+  // (ART-WIRE-7: the building as it will stand, greyed until it does)
+  menu.body.append(gatePic(gateOf(f).site, true));
   menuNote(menuWell(menu.body), w.how);
   menuFoot(menu, { back: { word: 'close' }, primary: { label: 'To the Castle', onClick: () => (menu.close(), toCastle()) } });
 }
@@ -43,6 +59,7 @@ export function openOpenedCard(f: GateFeature, go: () => void, then: () => void 
   const g = gateOf(f);
   const menu = ornateMenu({ id: 'gateOpened', eyebrow: 'Built', title: `The ${g.name} stands`, sub: g.opens, onClose: then });
   menu.root.dataset.gate = f;
+  menu.body.append(gatePic(g.site, false));
   menuNote(menu.body, OPENED_LINE[f]);
   menuFoot(menu, { back: { word: 'close' }, primary: { label: GO_LABEL[f], onClick: () => (menu.close(), go()) } });
 }

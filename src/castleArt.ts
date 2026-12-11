@@ -23,6 +23,13 @@ export const castleArtUrl = (name: CastleArtName): string => `ui/castle/${name}.
 export const RELIQUARY_ART = 'ui/castle/reliquary.webp';
 export const buildingArt = (id: SiteId, standIn: string): string => (id === 'armoury' ? RELIQUARY_ART : (CASTLE_ART_NAMES as readonly string[]).includes(id) && isPainted(id as CastleArtName) ? castleArtUrl(id as CastleArtName) : standIn);
 
+/** ART-WIRE-7: the three gate buildings' paintings (CASTLE-GATES; art-source/castle-gates/gate-buildings.png, cut by
+ *  tools/art-wire-7/cut.py): the Summoning Sanctum, the Hall of Heroes and the Eidolon Shrine, each cut out on a clear ground (not a
+ *  scene, as the older buildings' are), served as ui/castle/<site>.webp. */
+export const GATE_ART: readonly SiteId[] = ['sanctum', 'heroHall', 'shrine'];
+export const isGateArt = (id: string): boolean => (GATE_ART as readonly string[]).includes(id);
+export const gateArtUrl = (id: SiteId): string => `ui/castle/${id}.webp`;
+
 /** A place on the courtyard: its plot's centre in shares of the painting (the building's foot stands on it), and how wide the building
  *  is drawn, as a share of the painting's width. The same points as the prompt's eleven plots. */
 export interface Plot {

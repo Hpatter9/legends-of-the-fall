@@ -15,7 +15,8 @@ PICKS = [
     ('books-shop/books/universal-rare.png', 'book-universal-rare', 160),
     ('books-shop/people/hester-vane.png', 'hester', 360),
     ('books-shop/people/caravan-master.png', 'caravan-master', 360),
-    ('books-shop/people/gloaming-dealer.png', 'gloaming-dealer', 360),
+    # (ART-WIRE-7: the Dealer painted afresh, art-source/shop/gloaming-dealer.png, in place of the flat stand-in)
+    ('shop/gloaming-dealer.png', 'gloaming-dealer', 360),
     ('books-shop/stall/shop-stall.png', 'stall', 200),
     ('books-shop/stall/hester-sign.png', 'hester-sign', 360),
     ('books-shop/study/studying.png', 'studying', 96),
