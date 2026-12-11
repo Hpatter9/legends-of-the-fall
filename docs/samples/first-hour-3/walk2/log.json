@@ -1638,5 +1638,37 @@
   "words": "A WORD OF ADVICE\nYour king's magic\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\nSkip tutorial\nCast to go on",
   "at": "28:17",
   "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 206,
+  "file": "206-camp-home.jpg",
+  "label": "camp home",
+  "words": "1558\n9\n6\n◆6\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nOrc Warband\nSiege encampment · Orc Warlord\nBattle Overlook\n⌂ Raise the Reliquary in the Castle\nCHOOSE YOUR BATTLE\nContinue\nwave 2/15\n41\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:05",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 207,
+  "file": "207-camp-raise-the-reliquary-in-the-castle.jpg",
+  "label": "camp: ⌂ Raise the Reliquary in the Castle",
+  "words": "1558\n9\n6\n◆6\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nOrc Warband\nSiege encampment · Orc Warlord\nBattle Overlook\n⌂ Raise the Reliquary in the Castle\nCHOOSE YOUR BATTLE\nContinue\nwave 2/15\n41\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:06",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 208,
+  "file": "208-castle-the-map-glided-to-the-relics-s-bu.jpg",
+  "label": "castle: the map glided to the relics's building",
+  "words": "",
+  "at": "0:09",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 209,
+  "file": "209-card-a-new-version-is-ready.jpg",
+  "label": "card: A new version is ready",
+  "words": "THE KEEP\nA new version is ready\nReload to play it now. Your progress is saved; if you play on, the new version comes with the next start.\nLater\nReload",
+  "at": "0:11",
+  "hud": "Wave 2/15 · 2 of 5 placed"
  }
 ]
