@@ -25,5 +25,26 @@
   "built": "sanctum",
   "call": "",
   "works": "heroHall"
+ },
+ {
+  "at": "10:09",
+  "run": 4,
+  "startHeroes": 4
+ },
+ {
+  "at": "10:15",
+  "run": 5,
+  "startHeroes": 4
+ },
+ {
+  "at": "18:34",
+  "run": 5,
+  "heroes": 4,
+  "stars": 6,
+  "crowns": 1163,
+  "stones": 9,
+  "built": "sanctum+heroHall",
+  "call": "⌂ Raise the Mage Tower in the Castle",
+  "works": ""
  }
 ]
