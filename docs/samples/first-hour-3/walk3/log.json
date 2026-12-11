@@ -566,5 +566,61 @@
   "words": "THE SUMMONING\nThe stone burns gold…\nA LUCKY SUMMON\nRaiden\nThunder of the Keep\nWar Drummer · Samurai · Support\nA taiko master: thunder-beats that shove foes and drive his friends forward\nJoins your company\nTAP TO CONTINUE",
   "at": "0:43",
   "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 72,
+  "file": "072-camp-home.jpg",
+  "label": "camp home",
+  "words": "517\n8\n3\n◆3\nArmies 1/9 ·  2\nSummoning Sanctum\n5 / 70 Heroes\nView heroes →\nShop\n%\nOdds\nUse 1 stone\n 8 held\nUse 10 stones\n 8 held\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:46",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 73,
+  "file": "073-recruit-before-a-stone-is-spent-5-heroes.jpg",
+  "label": "recruit: before a stone is spent (5 heroes)",
+  "words": "517\n8\n3\n◆3\nArmies 1/9 ·  2\nSummoning Sanctum\n5 / 70 Heroes\nView heroes →\nShop\n%\nOdds\nUse 1 stone\n 8 held\nUse 10 stones\n 8 held\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:47",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 74,
+  "file": "074-recruit-a-stone-spent.jpg",
+  "label": "recruit: a stone spent",
+  "words": "",
+  "at": "0:51",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 75,
+  "file": "075-reveal-tap-to-skip.jpg",
+  "label": "reveal: Tap to skip",
+  "words": "THE SUMMONING\nThe stone burns gold…\nA LUCKY SUMMON\nLinnea\nHalo of the Undying\nHigh Priestess · Holy · Support\nA resurrector: mends the worst hurt and watches the dying\nJoins your company\nTAP TO SKIP",
+  "at": "0:53",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 76,
+  "file": "076-reveal-tap-to-continue.jpg",
+  "label": "reveal: Tap to continue",
+  "words": "THE SUMMONING\nThe stone burns gold…\nA LUCKY SUMMON\nLinnea\nHalo of the Undying\nHigh Priestess · Holy · Support\nA resurrector: mends the worst hurt and watches the dying\nJoins your company\nTAP TO CONTINUE",
+  "at": "0:55",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 77,
+  "file": "077-camp-home.jpg",
+  "label": "camp home",
+  "words": "517\n7\n3\n◆3\nArmies 1/9 ·  2\nSummoning Sanctum\n6 / 70 Heroes\nView heroes →\nShop\n%\nOdds\nUse 1 stone\n 7 held\nUse 10 stones\n 7 held\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:58",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 78,
+  "file": "078-card-pause-the-fight.jpg",
+  "label": "card: Pause the fight",
+  "words": "A WORD OF ADVICE\nPause the fight\nIn a fight, the pause button beside the speed holds it where it stands.\nNothing moves until you tap Resume, and a fight pauses by itself if you leave the game.\n1 of 3\nGot it · next",
+  "at": "1:01",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
  }
 ]
