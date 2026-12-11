@@ -1046,5 +1046,45 @@
   "words": "",
   "at": "9:17",
   "hud": "Victory"
+ },
+ {
+  "n": 132,
+  "file": "132-card-orc-warband.jpg",
+  "label": "card: Orc Warband",
+  "words": "THE WAR ROOM\nOrc Warband\n 3/11 · beaten\nOverview\nTiers & rewards\nParty Strength\n8,023\nStretch\nChallenge estimate · review your party before marching\nWEAK TO\nGuardian\n(Karim, Kwame)\nMarksman\nRESISTS\nBeast\nBrutes who charge in a mob: they break on a held shield and fall to arrows before they close; a match for any beast in a brawl.\nGrunts, archers and brutes behind a warlord.\n15 waves · led by the Orc Warlord · best wave 15\nHard · 0/3 stars · change it on Tiers & rewards\nSuggested challenge · Hard · Stretch\nPrepare Battle · Hard\nBack",
+  "at": "9:20",
+  "hud": "Victory"
+ },
+ {
+  "n": 133,
+  "file": "133-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": " March with this warband",
+  "at": "9:22",
+  "hud": "Victory"
+ },
+ {
+  "n": 134,
+  "file": "134-the-war-council.jpg",
+  "label": "the war council",
+  "words": " March with this warband",
+  "at": "9:23",
+  "hud": "Victory"
+ },
+ {
+  "n": 135,
+  "file": "135-war-council-before-the-march.jpg",
+  "label": "war council before the march",
+  "words": "",
+  "at": "9:24",
+  "hud": "Victory"
+ },
+ {
+  "n": 136,
+  "file": "136-run-4-wave-1-deploy.jpg",
+  "label": "run 4 wave 1: deploy",
+  "words": "Wave 1/15 · Hire from your warband",
+  "at": "9:29",
+  "hud": "Wave 1/15 · Hire from your warband"
  }
 ]
