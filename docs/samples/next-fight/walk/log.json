@@ -62,5 +62,61 @@
   "words": "",
   "at": "0:20",
   "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 9,
+  "file": "009-run-8-wave-1-deploy.jpg",
+  "label": "run 8 wave 1: deploy",
+  "words": "Wave 1/15 · Hire from your warband",
+  "at": "0:31",
+  "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 10,
+  "file": "010-wave-1-15-ready-to-fight.jpg",
+  "label": "Wave 1/15: ready to fight",
+  "words": "Wave 1/15 · 2 of 5 placed",
+  "at": "0:44",
+  "hud": "Wave 1/15 · 2 of 5 placed"
+ },
+ {
+  "n": 11,
+  "file": "011-coach-your-king-s-magic.jpg",
+  "label": "coach: Your king's magic",
+  "words": "A WORD OF ADVICE\nYour king's magic\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\nSkip tutorial\nCast to go on",
+  "at": "0:47",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 12,
+  "file": "012-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "0:49",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 13,
+  "file": "013-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "0:52",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 14,
+  "file": "014-run-8-wave-1-fighting.jpg",
+  "label": "run 8 wave 1: fighting",
+  "words": "Wave 1/15 · Fight!",
+  "at": "0:57",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 15,
+  "file": "015-the-spell-fan-open.jpg",
+  "label": "the spell fan open",
+  "words": "[\"Ember, Free [sfNode]\",\"Hearthfire, 3 mana [sfNode]\",\"Decree: Red Sky [sfNode sfDecree dim]\"]",
+  "at": "0:59",
+  "hud": "Wave 1/15 · Fight!"
  }
 ]
