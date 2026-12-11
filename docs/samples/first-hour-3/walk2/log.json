@@ -566,5 +566,61 @@
   "words": "",
   "at": "0:22",
   "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 72,
+  "file": "072-card-orc-warband.jpg",
+  "label": "card: Orc Warband",
+  "words": "THE WAR ROOM\nOrc Warband\n 3/11 · beaten\nOverview\nTiers & rewards\nParty Strength\n4,240\nOvermatched\nChallenge estimate · review your party before marching\nWEAK TO\nGuardian\n(Karim)\nMarksman\nRESISTS\nBeast\nBrutes who charge in a mob: they break on a held shield and fall to arrows before they close; a match for any beast in a brawl.\nGrunts, archers and brutes behind a warlord.\n15 waves · led by the Orc Warlord · best wave 15\nHard · 0/3 stars · change it on Tiers & rewards\nSuggested challenge · Normal · Comfortable\nYou are likely to lose: the Orc Warband is far stronger than your party (Overmatched).\n· Try the Daily: ten waves, the same for every player\n· Level your heroes, or bring stronger ones from the Hero Field\nPrepare Battle · Hard\nBack",
+  "at": "0:25",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 73,
+  "file": "073-card-your-warband.jpg",
+  "label": "card: Your warband",
+  "words": "A WORD OF ADVICE\nYour warband\nChoose the heroes you can hire in this run. None of them starts on the field.\nIn battle, gold hires them one at a time from this band; two of a kind and grade merge into a stronger one.\nGot it",
+  "at": "0:27",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 74,
+  "file": "074-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": " March with this warband",
+  "at": "0:29",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 75,
+  "file": "075-the-war-council.jpg",
+  "label": "the war council",
+  "words": " March with this warband",
+  "at": "0:30",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 76,
+  "file": "076-war-council-auto-pick.jpg",
+  "label": "war council: auto-pick",
+  "words": "",
+  "at": "0:32",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 77,
+  "file": "077-war-council-a-fourth-hero-added-by-hand.jpg",
+  "label": "war council: a fourth hero added by hand",
+  "words": "",
+  "at": "0:34",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 78,
+  "file": "078-war-council-before-the-march.jpg",
+  "label": "war council before the march",
+  "words": "",
+  "at": "0:35",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
  }
 ]
