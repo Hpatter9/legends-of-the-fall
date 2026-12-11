@@ -1790,5 +1790,333 @@
   "words": "A WORD OF ADVICE\nYour king's magic\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\nSkip tutorial\nCast to go on",
   "at": "0:56",
   "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 225,
+  "file": "225-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "0:58",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 226,
+  "file": "226-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "1:01",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 227,
+  "file": "227-run-7-wave-2-fighting.jpg",
+  "label": "run 7 wave 2: fighting",
+  "words": "Wave 2/15 · Fight!",
+  "at": "1:06",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 228,
+  "file": "228-the-spell-fan-open.jpg",
+  "label": "the spell fan open",
+  "words": "[\"Ember, Free [sfNode]\",\"Hearthfire, 3 mana [sfNode]\",\"Decree: Red Sky [sfNode sfDecree dim]\"]",
+  "at": "1:10",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 229,
+  "file": "229-run-7-wave-3-deploy.jpg",
+  "label": "run 7 wave 3: deploy",
+  "words": "Wave 3/15 · 2 of 5 placed",
+  "at": "1:23",
+  "hud": "Wave 3/15 · 2 of 5 placed"
+ },
+ {
+  "n": 230,
+  "file": "230-wave-3-15-ready-to-fight.jpg",
+  "label": "Wave 3/15: ready to fight",
+  "words": "Wave 3/15 · 3 of 5 placed",
+  "at": "1:30",
+  "hud": "Wave 3/15 · 3 of 5 placed"
+ },
+ {
+  "n": 231,
+  "file": "231-run-7-wave-3-fighting.jpg",
+  "label": "run 7 wave 3: fighting",
+  "words": "Wave 3/15 · Fight!",
+  "at": "1:37",
+  "hud": "Wave 3/15 · Fight!"
+ },
+ {
+  "n": 232,
+  "file": "232-card-the-king-s-relics.jpg",
+  "label": "card: The king’s relics",
+  "words": "THE RELIQUARY STANDS\nThe king’s relics\nThree relics for the whole party, in every battle\nA relic is a treasure the king keeps for good and carries into every battle, three at a time, each giving the whole party a lasting edge, and each growing from Rank I to V as you gather its shards.\nSquire's Signet\nBarracks Quilt\nRoyal Scribe's Inkwell\nThe king carries these three from now on. More are won in chests, first clears, at Hester’s and at the Relic Altar.\nClose\nSee the Reliquary",
+  "at": "2:00",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 233,
+  "file": "233-card-blooded-whetstone.jpg",
+  "label": "card: Blooded Whetstone",
+  "words": "A RELIC IS YOURS\nBlooded Whetstone\nRare · Rank II\nUnlocked!\n+3% attack for each foe felled this wave, up to +15%.\nSplendid",
+  "at": "2:02",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 234,
+  "file": "234-card-the-reliquary.jpg",
+  "label": "card: The Reliquary",
+  "words": "THE LAST KEEP\nThe Reliquary\n4 of 20 relics held · the king carries three: tap a socket to set one\nSquire's Signet\nBarracks Quilt\nRoyal Scribe's Inkwell\nCOMMON\nSquire's Signet\n0 / 3\n1\nBarracks Quilt\n0 / 3\n2\nRoyal Scribe's Inkwell\n0 / 3\n3\n???\n0 / 3\n???\n0 / 3\n‹\n›\nBack\nRelic Altar",
+  "at": "2:05",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 235,
+  "file": "235-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n9 stones held\nA Legendary's shards in 30 pulls at most\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "2:07",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 236,
+  "file": "236-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n8 stones held\nA Legendary's shards in 29 pulls at most\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "2:10",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 237,
+  "file": "237-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n7 stones held\nA Legendary's shards in 28 pulls at most\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "2:12",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 238,
+  "file": "238-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n6 stones held\nA Legendary's shards in 27 pulls at most\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "2:15",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 239,
+  "file": "239-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n5 stones held\nA Legendary's shards in 26 pulls at most\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "2:17",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 240,
+  "file": "240-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n4 stones held\nA Legendary's shards in 25 pulls at most\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "2:20",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 241,
+  "file": "241-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n3 stones held\nA Legendary's shards in 24 pulls at most\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "2:23",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 242,
+  "file": "242-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n2 stones held\nA Legendary's shards in 23 pulls at most\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "2:25",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 243,
+  "file": "243-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n1 stone held\nA Legendary's shards in 22 pulls at most\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "2:28",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 244,
+  "file": "244-card-squire-s-signet.jpg",
+  "label": "card: Squire's Signet",
+  "words": "A RELIC GROWS\nSquire's Signet\nCommon · Rank II\nRank I → Rank II\nSquire's Signet\nAttack +6% → +8%\nSplendid",
+  "at": "2:30",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 245,
+  "file": "245-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n0 stones held\nA Legendary's shards in 21 pulls at most\n×2\nRank up\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "2:33",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 246,
+  "file": "246-wave-4-15-ready-to-fight.jpg",
+  "label": "Wave 4/15: ready to fight",
+  "words": "Wave 4/15 · 3 of 5 placed",
+  "at": "2:39",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 247,
+  "file": "247-run-7-wave-5-deploy.jpg",
+  "label": "run 7 wave 5: deploy",
+  "words": "Wave 5/15 · 3 of 5 placed",
+  "at": "3:04",
+  "hud": "Wave 5/15 · 3 of 5 placed"
+ },
+ {
+  "n": 248,
+  "file": "248-wave-5-15-ready-to-fight.jpg",
+  "label": "Wave 5/15: ready to fight",
+  "words": "Wave 5/15 · 3 of 5 placed",
+  "at": "3:09",
+  "hud": "Wave 5/15 · 3 of 5 placed"
+ },
+ {
+  "n": 249,
+  "file": "249-wave-6-15-ready-to-fight.jpg",
+  "label": "Wave 6/15: ready to fight",
+  "words": "Wave 6/15 · 3 of 5 placed",
+  "at": "3:40",
+  "hud": "Wave 6/15 · 3 of 5 placed"
+ },
+ {
+  "n": 250,
+  "file": "250-wave-7-15-ready-to-fight.jpg",
+  "label": "Wave 7/15: ready to fight",
+  "words": "Wave 7/15 · 4 of 5 placed",
+  "at": "4:18",
+  "hud": "Wave 7/15 · 4 of 5 placed"
+ },
+ {
+  "n": 251,
+  "file": "251-wave-8-15-ready-to-fight.jpg",
+  "label": "Wave 8/15: ready to fight",
+  "words": "Wave 8/15 · Boss · 4 of 5 placed",
+  "at": "4:51",
+  "hud": "Wave 8/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 252,
+  "file": "252-wave-9-15-ready-to-fight.jpg",
+  "label": "Wave 9/15: ready to fight",
+  "words": "Wave 9/15 · 4 of 5 placed",
+  "at": "5:38",
+  "hud": "Wave 9/15 · 4 of 5 placed"
+ },
+ {
+  "n": 253,
+  "file": "253-run-7-wave-10-deploy.jpg",
+  "label": "run 7 wave 10: deploy",
+  "words": "Wave 10/15 · 4 of 5 placed",
+  "at": "6:14",
+  "hud": "Wave 10/15 · 4 of 5 placed"
+ },
+ {
+  "n": 254,
+  "file": "254-wave-10-15-ready-to-fight.jpg",
+  "label": "Wave 10/15: ready to fight",
+  "words": "Wave 10/15 · 4 of 5 placed",
+  "at": "6:20",
+  "hud": "Wave 10/15 · 4 of 5 placed"
+ },
+ {
+  "n": 255,
+  "file": "255-wave-11-15-ready-to-fight.jpg",
+  "label": "Wave 11/15: ready to fight",
+  "words": "Wave 11/15 · 4 of 5 placed",
+  "at": "6:54",
+  "hud": "Wave 11/15 · 4 of 5 placed"
+ },
+ {
+  "n": 256,
+  "file": "256-wave-12-15-ready-to-fight.jpg",
+  "label": "Wave 12/15: ready to fight",
+  "words": "Wave 12/15 · 4 of 5 placed",
+  "at": "7:30",
+  "hud": "Wave 12/15 · 4 of 5 placed"
+ },
+ {
+  "n": 257,
+  "file": "257-wave-13-15-ready-to-fight.jpg",
+  "label": "Wave 13/15: ready to fight",
+  "words": "Wave 13/15 · 4 of 5 placed",
+  "at": "8:01",
+  "hud": "Wave 13/15 · 4 of 5 placed"
+ },
+ {
+  "n": 258,
+  "file": "258-run-7-wave-14-deploy.jpg",
+  "label": "run 7 wave 14: deploy",
+  "words": "Wave 14/15 · 4 of 5 placed",
+  "at": "8:37",
+  "hud": "Wave 14/15 · 4 of 5 placed"
+ },
+ {
+  "n": 259,
+  "file": "259-wave-14-15-ready-to-fight.jpg",
+  "label": "Wave 14/15: ready to fight",
+  "words": "Wave 14/15 · 4 of 5 placed",
+  "at": "8:45",
+  "hud": "Wave 14/15 · 4 of 5 placed"
+ },
+ {
+  "n": 260,
+  "file": "260-run-7-wave-15-deploy.jpg",
+  "label": "run 7 wave 15: deploy",
+  "words": "Wave 15/15 · Boss · 4 of 5 placed",
+  "at": "9:21",
+  "hud": "Wave 15/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 261,
+  "file": "261-wave-15-15-ready-to-fight.jpg",
+  "label": "Wave 15/15: ready to fight",
+  "words": "Wave 15/15 · Boss · 4 of 5 placed",
+  "at": "9:30",
+  "hud": "Wave 15/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 262,
+  "file": "262-next-run-recap.jpg",
+  "label": "next: Run recap",
+  "words": "Run recap",
+  "at": "10:04",
+  "hud": "Defeat"
+ },
+ {
+  "n": 263,
+  "file": "263-recap.jpg",
+  "label": "recap",
+  "words": "DEFEAT\nRun over\nWAVES CLEARED\n14\nTIME FOUGHT\n7:39\nGOLD SPENT\n1,190\nLIVES SPENT\n10\nSkip ▸▸\nThe Orc Warband held at wave 15 of 15\nDuchess sniffed the battlefield, sighed deeply, and returned to her thistles in disgust.\nHow to come back stronger\nTrain your heroes: the Orc Warband on Elite is meant for level 45, and your party averages level 21.\nHeroes\nDrop back to Hard for a while. The XP still counts, and so does your dignity.\nArmies\nPaladin has 7 talent points unspent. Points in the pocket stop no axes.\nTalents\n4 unopened chests wait at the camp, bottom left of the Battle tab. They will not open themselves.\nChests\nTHE COMPANY\nLv 21\nSelam\nMVP\nLEVEL UP!\n+5,774 XP\nNext 2,293\nLV\n20\n→\n21\n+1\nHP\n849\n→\n864\n+15\nATK\n43\n→\n44\n+1\nLv 23\nSoraya\nLEVEL UP!\n+9,283 XP\nNext 4,040\nLV\n21\n→\n23\n+2\nHP\n793\n→\n820\n+27\nATK\n95\n→\n98\n+3\nLv 21\nKarim\nLEVEL UP!\n+3,438 XP\nNext 4,339\nLV\n20\n→\n21\n+1\nHP\n1,054\n→\n1,072\n+18\nATK\n43\n→\n44\n+1\nLv 20\nLinnea\nLEVEL UP!\n+3,092 XP\nNext 2,505\nLV\n19\n→\n20\n+1\nHP\n795\n→\n807\n+12\nATK\n56\n→\n57\n+1\nCON\n15\n→\n16\n+1\nimprovement · CON +3\nINT\n12\n→\n13\n+1\nimprovement\nTo hit\n+8\n→\n+9\n+1\nproficiency\nSkill DC\n16\n→\n17\n+1\nproficiency\nMVP OF THE FIGHT\nSelam, Lantern of Mercy\nKept the company standing · 19,461 damage · 30,704 healing · 16 felled\nSPOILS OF THE RUN\nMONEY\nCROWNS\n+0\nGEAR\nWellspring rune II\nRare · In the run's pack\nArcana rune I ×3\nCommon · In the run's pack\nBulwark rune I ×2\nCommon · In the run's pack\nHawk rune I ×2\nCommon · In the run's pack\nWellspring rune I\nCommon · In the run's pack\nEmber rune I ×2\nCommon · In the run's pack\nFOUND\nThe bosses' trophies: 2 relic shards · Blooded Whetstone\nCOMPANY PERFORMANCE\nSelam\nLantern of Mercy\nMVP\nDamage\n19,461\nHealing\n30,704\nKills\n16\nSoraya\nDamage\n52,111\nHealing\n3,605\nKills\n44\nKarim\nDamage\n13,522\nHealing\n8,150\nKills\n9\nLinnea\nDamage\n12,742\nHealing\n11,418\nKills\n9\nNews of the run\nYour phone is working hard: running cooler for now, as the battery saver does\nPurging Scales reached Level 2!\nHealing Word reached Level 2!\nDeath Ward reached Level 2!\nBlazing Edict reached Level 4!\nContinue",
+  "at": "10:07",
+  "hud": "Defeat"
+ },
+ {
+  "n": 264,
+  "file": "264-coach-your-king-s-spells.jpg",
+  "label": "coach: Your king's spells",
+  "words": "AROUND THE KEEP\nYour king's spells\nThe Mage Tower stands. In the Spells tab, learn your king's spells and set them in the slots; cast them from the spell button in battle.\nSkip tutorial\nOpen Spells to go on",
+  "at": "10:09",
+  "hud": "Defeat"
+ },
+ {
+  "n": 265,
+  "file": "265-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "1568\n0\n6\n◆6\nArmies 1/9 ·  6\nAsh Empress · School of Fire\nKing level 6 · 298 / 401 XP\nDecree · Red Sky\n◆ 6\nBattle slots\ntap a slot, then a learnt spell\nEmber\nHearthfire\n+\nEmpty\nBASIC\n1/5\nEmber\nLv 5 · ⌂1\nCinders\n0/3\nKindling\n0/3\nBellows\nCORE\nLv 3 · ⌂1\nMeteor\nLv 8 · ⌂2\nWall of Fire\nLv 18 · ⌂5\nInferno\n0/3\nWildfire\n0/3\nQuick Flame\nTACTIC & WARD\n1/5\nHearthfire\nLv 11 · ⌂3\nFlame Leap\nLv 14 · ⌂4\nPhoenix Ash\nLv 22 · ⌂6\nHeat Haze\n0/3\nWarm Hearth\n0/3\nBanked Coals\nGRAND\nLv 26 · ⌂7\nMeteor Shower\n✶\nEndless Pyr",
+  "at": "10:11",
+  "hud": "Defeat"
  }
 ]

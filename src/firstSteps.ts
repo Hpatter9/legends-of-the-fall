@@ -250,7 +250,7 @@ class Coach {
       hand.style.removeProperty('--dy');
     }
     hand.hidden = aiming;
-    const at = aiming ? aimPlace(size, { w: W, h: H }, boxOf(target, 6)) : placeCoach(lit, keep, size, { w: W, h: H }, 40, 8, 0);
+    const at = aiming ? aimPlace(size, { w: W, h: H }, ((b) => (b ? boxOf(b, 6) : null))(q('#spellBtn'))) : placeCoach(lit, keep, size, { w: W, h: H }, 40, 8, 0);
     Object.assign(card.style, { left: `${at.x}px`, top: `${at.y}px` });
     card.dataset.side = at.side;
   }
