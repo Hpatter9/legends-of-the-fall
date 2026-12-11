@@ -59,6 +59,7 @@ import { readEidolons, type EidolonMeta } from './warHorn';
 import { readFormations, readTactics } from './tacticPick';
 import { readHallSets, readRest } from './hall';
 import { readReliquary, type Reliquary } from './keptCollection';
+import { firstPullHero } from './firstSummon';
 
 export { DUPLICATE_SHARDS, LUCKY_ODDS, LUCKY_RANK_SHARDS };
 /** Shards each rank needs in all: rank 1 at 1, rank 2 at 3, rank 3 at 6, rank 4 at 10. */
@@ -520,7 +521,8 @@ export interface PullOpts {
 export function pullOnce(m: Meta, opts: PullOpts = {}): Pull {
   const rng = Rng.from(m.seed, SALT, m.pulls);
   const luck = Rng.from(m.seed, LUCKY_SALT, m.pulls);
-  const lucky = opts.lucky ?? luck.int(1, LUCKY_ODDS) === 1;
+  // (FIRST-HOUR-3: a guided save's first pull is the lucky one, a whole hero; the side stream is read as ever, so later draws stay)
+  const lucky = opts.lucky ?? (firstPullHero(m) ? (luck.int(1, LUCKY_ODDS), true) : luck.int(1, LUCKY_ODDS) === 1);
   if (lucky) {
     m.pulls++;
     const left = toCollect(m);

@@ -122,3 +122,5 @@ body:has(> #hallOfHeroes) #hmSheet * { animation-play-state: paused !important; 
 @keyframes hmGateGlow { 0%, 100% { box-shadow: 0 0 6px #ffd98a44; } 50% { box-shadow: 0 0 14px #ffd98aaa; } }
 @media (prefers-reduced-motion: reduce) { .hm-battle .hmGateCall { animation: none; } }
 html.lowPower .hm-battle .hmGateCall { animation: none; }
+/* (FIRST-HOUR-3: while a new save's camp waits for the Sanctum, the battle button stays usable but quiet; the glow is the call's) */
+.hm-battle .hmBattle.hmQuiet { filter: saturate(0.55) brightness(0.82); box-shadow: inset 0 0 0 3px #142b24, 0 2px 5px #0008; }

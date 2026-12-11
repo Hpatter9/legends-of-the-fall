@@ -63,6 +63,8 @@ describe('PAUSE-TIPS: the unlock tutorials', () => {
       const m = fresh();
       beat(m, 4);
       m.armies[ARMIES[0].id].stars = { 0: 3, 1: 3, 2: 3 } as never;
+      // (FIRST-HOUR-3: the Castle's card left the fight for the camp too: stars enough for the spell slots' card keep more than two due)
+      for (const a of ARMIES.slice(1, 4)) m.armies[a.id].met = { 0: 7, 1: 7, 2: 7 } as never;
       // (FIRST-HOUR-2: the Pause, the Daily and the talents left the fight for the camp: the Castle and the Chapel opened, so more than two
       //  are still due at a fight)
       m.opened = [...(m.opened ?? []), 'castle'];
@@ -100,7 +102,8 @@ describe('PAUSE-TIPS: the unlock tutorials', () => {
     seeAll(m);
     resetTutorials(m);
     assert.equal(tutorialSeen(m, 'pause'), false);
-    assert.deepEqual(dueOnPage(m, 'camp'), ['pause', 'daily']);
+    // (FIRST-HOUR-3: and the Castle's card, told on the camp)
+    assert.deepEqual(dueOnPage(m, 'camp'), ['pause', 'daily', 'castle']);
     assert.equal(dueAt(m, 'deploy')[0], 'autoMerge');
   });
 

@@ -61,6 +61,8 @@ export interface CoachScreen {
   castleOpen?: boolean;
   /** FIRST-HOUR-3: the feature whose building the camp's call points to now ("Raise the …", `campGate`), if it shows one. */
   gateCall?: GateFeature;
+  /** FIRST-HOUR-3: a new save's camp waits for the Sanctum and its first summon (`sanctumFirst`): the War Room and the Daily wait too. */
+  sanctumFirst?: boolean;
   /** FIRST-HOUR-2: the features still shut (`shutFeatures`: CASTLE-GATES opens them by building); a step that needs one waits. */
   shut?: readonly GateFeature[];
 }
@@ -375,7 +377,7 @@ export const STEPS: readonly CoachStep[] = [
     line: 'Choose your battle on the war table: tap an army\'s camp for its tiers and what it is weak to. The quest board waits by the keep.',
     target: 'battle',
     loose: true,
-    due: onBattleTab,
+    due: (s) => onBattleTab(s) && !s.sanctumFirst,
     doneOn: ['tap'],
   },
   {
@@ -386,7 +388,7 @@ export const STEPS: readonly CoachStep[] = [
     target: 'daily',
     next: true,
     loose: true,
-    due: onBattleTab,
+    due: (s) => onBattleTab(s) && !s.sanctumFirst,
     doneOn: ['tap'],
   },
 ];
@@ -528,3 +530,34 @@ export function placeCoach(anchor: CoachBox, keep: readonly CoachBox[], size: { 
   const pool = fit.length ? fit : cands.map((c) => ({ ...c, y: Math.min(lowest, Math.max(highest, c.y)) }));
   return pool.reduce((a, b) => (cost(b) < cost(a) ? b : a));
 }
+
+/** FIRST-HOUR-3: where the spell's card goes while a spell waits for its tile: low on the screen, clear of the board's middle where the
+ *  player aims, and above the spell button (`button`) if the bottom would cover it. Centred across. */
+export function aimPlace(size: { w: number; h: number }, view: { w: number; h: number }, button: CoachBox | null, margin = 8): { x: number; y: number; side: 'above' | 'below' } {
+  const x = Math.max(margin, (view.w - size.w) / 2);
+  let y = view.h - margin - size.h;
+  if (button && meets({ x, y, w: size.w, h: size.h }, button)) y = Math.max(margin, button.y - margin - size.h);
+  // (never into the board's middle third: the top of the screen instead)
+  if (y < view.h * 0.62 && y + size.h > view.h * 0.3) y = margin;
+  return { x, y, side: 'above' };
+}
+
+/** FIRST-HOUR-3: on a step that waits for something done, the shut button says what does it ("Cast to go on"), in the quiet style; it
+ *  is the gold "Next" only on a step a tap of it finishes. */
+const GO_ON: Partial<Record<CoachTarget, string>> = {
+  hire: 'Hire to go on',
+  bench: 'Place a hero to go on',
+  pair: 'Merge to go on',
+  fight: 'Fight to go on',
+  skill: 'Tap a skill to go on',
+  spell: 'Cast to go on',
+  trophy: 'Claim to go on',
+  tabRecruit: 'Open Recruit to go on',
+  tabHeroes: 'Open Heroes to go on',
+  tabSpells: 'Open Spells to go on',
+  gateCall: 'Tap the call to go on',
+  battle: 'Choose a battle to go on',
+  continue: 'Continue to go on',
+  lone: 'Merge or recycle to go on',
+};
+export const goOnWord = (step: CoachStep): string => (step.next ? 'Next' : GO_ON[step.target] ?? 'Do it to go on');

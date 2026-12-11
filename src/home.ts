@@ -9,6 +9,7 @@ import { pointsFree } from './sim/kingTree';
 import { drawKingBadge } from './kingBadge';
 import { offerPageTutorials } from './tutorialView';
 import { campWarning } from './campAdviceRules';
+import { sanctumFirst } from './sim/firstSummon';
 import { castleShopMark, heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
@@ -514,7 +515,7 @@ export class Home {
 
   /** FIRST-STEPS: what the coach marks need of the home screen (`firstSteps.ts`): the tab, a run waiting, achievements to claim, stones
    *  held, the Castle open; and whether a sub-page or sheet is over it. */
-  coachInfo(): { tab: string; runOn: boolean; claimable: number; stones: number; castleOpen: boolean; gateCall?: GateFeature; covered: boolean } {
+  coachInfo(): { tab: string; runOn: boolean; claimable: number; stones: number; castleOpen: boolean; gateCall?: GateFeature; sanctumFirst: boolean; covered: boolean } {
     const m = this.meta;
     return {
       tab: this.tab,
@@ -524,6 +525,7 @@ export class Home {
       castleOpen: castleUp(m),
       // (FIRST-HOUR-3: the building the camp's call points to, while it shows)
       gateCall: this.tab === 'battle' ? campGate(m)?.feature : undefined,
+      sanctumFirst: sanctumFirst(m),
       covered: !$('hmSub').hidden || !$('hmSheet').hidden || !!this.castleMenu || !!this.logMenu,
     };
   }
@@ -545,7 +547,8 @@ export class Home {
     // (HERO-FIELD 2: the Hall of Heroes' explanation, where it now stands)
     else if (tab === 'castle') offerPageTutorials('castle');
     // (FIRST-HOUR-2: the Pause and the Daily, told at the camp rather than over a fight)
-    else if (tab === 'battle') offerPageTutorials('camp');
+    // (FIRST-HOUR-3: not while a new save's camp waits for the Sanctum and the first summon)
+    else if (tab === 'battle' && !sanctumFirst(this.meta)) offerPageTutorials('camp');
   }
 
   /** A quest giver's card (Gwen's from the Hero Field; any giver's from a quest's note on the war table, on that note's own quest). */
@@ -1010,6 +1013,8 @@ export class Home {
     const has = this.hooks.hasRun();
     const battle = el('button', 'hmBattle');
     battle.id = 'hmBattle';
+    // (FIRST-HOUR-3: while a new save's camp waits for the Sanctum, the battle button stays usable but quiet: the glow is the Sanctum's call)
+    battle.classList.toggle('hmQuiet', sanctumFirst(m));
     battle.append(el('span', '', 'Choose your battle'));
     battle.setAttribute('aria-label', ARMIES.some((a) => armyIsNew(m, a.id)) ? 'Battle! A new army marches. Choose an army' : 'Battle! Choose an army');
     // (UX-FIXES: the main Battle button carries no badge)

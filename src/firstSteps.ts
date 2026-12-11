@@ -5,7 +5,7 @@
 // (which step, what finishes it, skip and replay) are `firstStepsRules.ts`; the page tells this module the screen and the events.
 
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
-import { coachOn, currentStep, finishStep, placeCoach, settleScreen, skipFirstSteps, type CoachBox, type CoachEvent, type CoachScreen, type CoachStep, type CoachTarget } from './firstStepsRules';
+import { aimPlace, goOnWord, coachOn, currentStep, finishStep, placeCoach, settleScreen, skipFirstSteps, type CoachBox, type CoachEvent, type CoachScreen, type CoachStep, type CoachTarget } from './firstStepsRules';
 import type { Meta } from './sim/meta';
 import { hideQuip } from './quipView';
 
@@ -169,9 +169,13 @@ class Coach {
     // stays where it is but dimmed and shut, so the card keeps its shape and the line says what to do)
     const foot = menuFoot(menu, {
       back: { word: 'Skip tutorial', danger: true, onClick: () => this.askSkip() },
-      primary: { label: 'Next', onClick: () => this.event('next'), disabled: !step.next },
+      primary: { label: goOnWord(step), onClick: () => this.event('next'), disabled: !step.next },
     });
-    if (!step.next) foot.primary!.title = 'Do this step first';
+    // (FIRST-HOUR-3: shut, it says what does the step, quietly; gold only when a tap goes on)
+    if (!step.next) {
+      foot.primary!.title = 'Do this step first';
+      foot.primary!.classList.add('coWait');
+    }
     foot.back?.classList.add('coSkip');
     this.menu = menu;
     this.hooks!.shown?.(step.id);
@@ -195,15 +199,19 @@ class Coach {
     const layer = this.layer;
     const menu = this.menu;
     if (!layer || !menu) return;
-    const lit = boxOf(target, 4);
+    // (FIRST-HOUR-3: a spell picked and waiting for its tile: the ring frames the heroes (or the board), not the faded node, and the card
+    //  drops low, clear of the board's middle and of the spell button)
+    const aiming = step.target === 'spell' && !!document.querySelector('.sfNodes.aiming');
+    const aimAt = aiming ? (h.heroes() ?? h.board()) : null;
+    const lit = aimAt ?? boxOf(target, 4);
     const holes = [lit];
     const keep: CoachBox[] = [];
     let to: CoachBox | null = null;
     if (step.alsoBoard) {
       const board = h.board();
       if (board) holes.push(board);
-      // (a hero to a free tile, a pair to its twin, a spell onto the heroes)
-      to = step.target === 'pair' ? h.pair().to : step.target === 'spell' ? h.heroes() : h.spot();
+      // (a hero to a free tile, a pair to its twin, a spell onto the heroes; none while aiming: the ring is on them already)
+      to = aiming ? null : step.target === 'pair' ? h.pair().to : step.target === 'spell' ? h.heroes() : h.spot();
       // (the card keeps clear of the whole of the heroes' rows, not just the tile shown)
       const tiles = step.target === 'bench' ? h.tiles() : to;
       if (tiles) keep.push(tiles);
@@ -241,7 +249,8 @@ class Coach {
       hand.style.removeProperty('--dx');
       hand.style.removeProperty('--dy');
     }
-    const at = placeCoach(lit, keep, size, { w: W, h: H }, 40, 8, 0);
+    hand.hidden = aiming;
+    const at = aiming ? aimPlace(size, { w: W, h: H }, boxOf(target, 6)) : placeCoach(lit, keep, size, { w: W, h: H }, 40, 8, 0);
     Object.assign(card.style, { left: `${at.x}px`, top: `${at.y}px` });
     card.dataset.side = at.side;
   }

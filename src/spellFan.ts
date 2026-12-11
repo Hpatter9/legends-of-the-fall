@@ -89,6 +89,10 @@ export class SpellFan {
   private key = '';
   /** Whether the fan is open now. */
   open = false;
+  /** FIRST-HOUR-3: no king's spell yet (the Mage Tower not standing): the book is hidden and the Decree's crown stands in its place,
+   *  tapped to cast once full (`decreeOnly`). The first time spells come, the book comes back with a flourish (`hadNoSpells`). */
+  decreeOnly = false;
+  private hadNoSpells = false;
 
   constructor(private host: SpellFanHost) {
     this.root.id = 'spellFan';
@@ -152,12 +156,14 @@ export class SpellFan {
       n.title = `${dec.name}: your Decree, cast once a fight when its crown is full (hold to read it)`;
       n.setAttribute('aria-label', `Decree: ${dec.name}`);
       n.innerHTML = `<i class="sfCool" aria-hidden="true"></i><i class="sfCrown" aria-hidden="true"></i><em class="sfCost">Decree</em><b class="sfName">${dec.name}</b>`;
-      n.addEventListener('pointerdown', (e) => (this.open ? e.stopPropagation() : this.down(e, -1)));
+      n.addEventListener('pointerdown', (e) => (this.open || this.decreeOnly ? e.stopPropagation() : this.down(e, -1)));
       // (DECREE-EXPLAIN: a hold opens its card, and that press casts nothing; a tap casts it once full. SPELL-PEEK: at rest, a press on
       // its circle opens the fan as the book does)
       const held = holdForDecree(n, () => this.host.explainDecree());
       n.addEventListener('click', () => {
         if (held()) return;
+        // (FIRST-HOUR-3: alone in the book's place, a tap on the full crown casts it)
+        if (this.decreeOnly) return void this.host.castDecree();
         if (this.open && this.host.castDecree()) this.close();
       });
       this.nodesEl.append(n);
@@ -165,6 +171,19 @@ export class SpellFan {
     }
     const any = ids.length > 0 || !!dec;
     this.root.hidden = !any;
+    // (FIRST-HOUR-3: no spell to cast, no book; spells at last, the book arrives with a flourish, once)
+    this.decreeOnly = !ids.length && !!dec;
+    this.root.classList.toggle('decreeOnly', this.decreeOnly);
+    this.nodesEl.classList.toggle('decreeOnly', this.decreeOnly);
+    if (!ids.length) this.hadNoSpells = true;
+    else if (this.hadNoSpells) {
+      this.hadNoSpells = false;
+      if (!this.host.reduced()) {
+        this.button.classList.remove('arrive');
+        void this.button.offsetWidth;
+        this.button.classList.add('arrive');
+      }
+    }
     document.body.classList.toggle('spellFanOn', any);
     // (SPELL-PEEK: shut, the nodes rest as small circles round the book)
     this.peeks = [];
@@ -177,7 +196,7 @@ export class SpellFan {
 
   /** Open the fan: the nodes burst out of the button along their arc. */
   show(): void {
-    if (this.open || (!this.ids.length && !this.decreeNode)) return;
+    if (this.open || this.decreeOnly || (!this.ids.length && !this.decreeNode)) return;
     this.open = true;
     this.lay();
     const reduced = this.host.reduced();
@@ -438,7 +457,9 @@ export class SpellFan {
     };
     this.nodes.forEach((n, i) => place(n, nodes[i], rest[i]));
     const last = this.decreeNode && nodes[this.ids.length];
-    if (this.decreeNode && last) place(this.decreeNode, last, rest[this.ids.length]);
+    // (FIRST-HOUR-3: the Decree alone rests where the book would be)
+    if (this.decreeNode && this.decreeOnly) place(this.decreeNode, { ...nodes[0], x: cx, y: cy }, { ...rest[0], x: cx, y: cy });
+    else if (this.decreeNode && last) place(this.decreeNode, last, rest[this.ids.length]);
     this.laid = true;
     this.nodesEl.classList.add('laid');
     // (the spells' places only: the Decree's node is tapped, never dragged through)

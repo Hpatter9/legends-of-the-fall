@@ -158,10 +158,11 @@ export const TUTORIALS: readonly Tutorial[] = [
     title: 'The Castle opens',
     lines: ['The Castle tab is open: tap + on the map to raise buildings that strengthen every run, and tap a building to upgrade it.', 'A build takes real time and goes on while the game is closed; the builders do one at a time.'],
     art: 'ui/buttons/tab-castle.webp',
-    at: 'fight',
+    // (FIRST-HOUR-3: told on the camp, never on a deploy screen or over a fight)
+    at: 'camp',
     // (CASTLE-GATES: the Castle opens after the first battle)
     open: (m) => castleUp(m),
-    when: '6 army stars',
+    when: 'The guided first run over',
   },
   {
     // (FIRST-HOUR-2: the first rune is told by a card on the deploy screen after it drops, saying what a rune does; the old speech bubble

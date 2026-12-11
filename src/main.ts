@@ -6,6 +6,7 @@ import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './s
 import { pickKing } from './kingPick';
 import { titleBeat } from './titleBeat';
 import { featureOpen, shutFeatures, type GateFeature } from './featureGate';
+import { sanctumFirst, sanctumStones } from './sim/firstSummon';
 import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { countCasts, passivesOf, settleCasts } from './sim/spellPassives';
 import { DAILY_XP, gainKingXp, kingLevel, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
@@ -845,6 +846,8 @@ class Game {
         // (CASTLE-GATES: a building that opens a feature has its own card the first time it stands; FIRST-HOUR-3: one that stands while a
         //  fight runs waits for the next deploy screen or the camp, so no build's card stops a fight)
         const gate = gateOfSite(site);
+        // (FIRST-HOUR-3: the Sanctum on a new save puts the first summon in hand)
+        if (gate?.feature === 'summoning' && sanctumStones(this.meta)) saveMeta(this.meta);
         if (gate && siteLevel(this.meta.castle, site) === 1) {
           if (!this.homeUp && this.b?.phase === 'fight') return void this.gateWaiting.push(gate.feature);
           return this.home.gateBuilt(gate.feature);
@@ -4057,7 +4060,7 @@ class Game {
     if (this.homeUp) {
       const h = this.home.coachInfo();
       const gacha = !$('gacha').hidden;
-      return { where: 'home', clear: !over && !h.covered && !gacha, tab: h.tab, runOn: h.runOn, claimable: h.claimable, stones: h.stones, castleOpen: h.castleOpen, gateCall: h.gateCall, shut: shutFeatures(this.meta) };
+      return { where: 'home', clear: !over && !h.covered && !gacha, tab: h.tab, runOn: h.runOn, claimable: h.claimable, stones: h.stones, castleOpen: h.castleOpen, gateCall: h.gateCall, sanctumFirst: h.sanctumFirst, shut: shutFeatures(this.meta) };
     }
     const run = this.run;
     const armyRun = run.mode?.kind === 'army' && !this.auto && !this.standOn && !document.body.classList.contains('towerUp');
@@ -4913,6 +4916,8 @@ class Game {
     this.home.open();
     // (FIRST-HOUR 2, the director's call: a clear that opens the next army shows that army's card, not the cleared one's with Hard chosen,
     // which is a much harder step. Otherwise a chest this clear earned went to the stash and the army's own card opens, its chest ticked.)
+    // (FIRST-HOUR-3: a new save's camp shows the Sanctum's call first; the next army's card waits until the first summon is made)
+    if (sanctumFirst(this.meta, true)) return;
     const focus = armiesFocusAfterClear(army.id, next?.id, !!this.runStars?.chests.length);
     // (the card's own button goes to the new army; Continue to the armies, on the one just cleared)
     const before = next ? ARMIES[armyIndex(next.id) - 1] : undefined;

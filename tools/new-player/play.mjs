@@ -89,6 +89,8 @@ let picked = false;
 let adds = 0;
 const claims = {};
 const gates = {};
+let lastMetric = '';
+const metrics = [];
 // (FIRST-HOUR-3: a call to a building tried again on later visits, up to three times each)
 while (Date.now() - t0 < LIMIT) {
   const s = await page.evaluate(() => {
@@ -189,6 +191,19 @@ while (Date.now() - t0 < LIMIT) {
   }
   if (s.kind === 'home') {
     homeVisits++;
+    // (FIRST-HOUR-3's measures, read from the save, nothing changed: the heroes held, the stars and crowns, the buildings standing and the
+    //  one the camp calls for; a line each time any changes)
+    const metric = await page.evaluate(() => {
+      const m = window.__game?.meta;
+      if (!m) return null;
+      const bits = (n) => { let c = 0; for (let x = n; x; x >>= 1) c += x & 1; return c; };
+      const stars = Object.values(m.armies ?? {}).reduce((n, a) => n + Object.values(a.met ?? {}).reduce((k, v) => k + bits(v), 0), 0);
+      const built = ['sanctum', 'heroHall', 'mageTower', 'armoury', 'shrine'].filter((s) => (m.castle?.[s] ?? 0) > 0).join('+') || 'none';
+      const call = document.querySelector('#home .hmGateCall')?.textContent?.trim() ?? '';
+      return { heroes: m.unlocked.length, stars, crowns: m.crowns, stones: m.stones ?? 0, built, call, works: m.works?.id ?? '' };
+    });
+    const mk = JSON.stringify(metric);
+    if (metric && mk !== lastMetric) { lastMetric = mk; console.log(`METRIC ${clock()} run ${runs} ${mk}`); metrics.push({ at: clock(), run: runs, ...metric }); writeFileSync(`${OUT}/metrics.json`, JSON.stringify(metrics, null, 1)); }
     // (the camp, as a player who has just come back: take what is offered, look round, then march again from the war table)
     const look = await page.evaluate(() => {
       const vis = (e) => !!e && e.getBoundingClientRect().width > 0 && e.checkVisibility();
@@ -229,7 +244,13 @@ while (Date.now() - t0 < LIMIT) {
     if (look.council) await once(`council:${runs}`, 'the war council', look.words);
     if (look.council && !look.march && look.autoPick && !picked) { picked = true; await p.tap(...look.autoPick); await p.wait(1500); await shot('war council: auto-pick', ''); continue; }
     if (look.council && !look.march && picked && look.offTile && (adds++ < 3)) { await p.tap(...look.offTile); await p.wait(1200); await once(`added:${runs}`, 'war council: a fourth hero added by hand', ''); continue; }
-    if (look.march) { await once(`march:${runs}`, 'war council before the march', ''); await p.tap(...look.march); runs++; await p.wait(4000); continue; }
+    if (look.march) {
+      await once(`march:${runs}`, 'war council before the march', '');
+      const held = await page.evaluate(() => window.__game?.meta?.unlocked?.length ?? 0);
+      console.log(`METRIC ${clock()} run ${runs + 1} starts with ${held} heroes`);
+      metrics.push({ at: clock(), run: runs + 1, startHeroes: held });
+      await p.tap(...look.march); runs++; await p.wait(4000); continue;
+    }
     if (look.prep) { await once(`army:${runs}`, 'the army page', ''); await p.tap(...look.prep); await p.wait(2500); continue; }
     if (look.camp) { await once(`table:${runs}`, 'the war table', ''); await p.tap(...look.camp); await p.wait(2500); continue; }
     if (look.back && homeVisits % 3 === 0) { await p.tap(...look.back); await p.wait(1500); continue; }
