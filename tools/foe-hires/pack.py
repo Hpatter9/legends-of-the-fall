@@ -22,6 +22,8 @@ ACCEPTED = [
     'satyr_3', 'skeleton_spearman', 'skeleton_warrior', 'werewolf_black', 'werewolf_red',
     # (the second tries that passed: docs/notes/foe-hires-wire.md, "The second tries")
     'hk_orc_archer', 'nine_tails', 'satyr_1', 'skeleton_archer',
+    # (ART-WIRE-7: the White Werewolf's third try, on a clean background: docs/notes/art-wire-7b.md)
+    'werewolf_white',
 ]
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT):

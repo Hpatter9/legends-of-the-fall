@@ -13,7 +13,8 @@ import { countTraits } from './sim/traits';
 import { portrait } from './render/sheets';
 import { hideQuip } from './quipView';
 import { menuChoice, menuFoot, menuNote, menuSection, ornateMenu } from './ornateMenu';
-import backdropUrl from './art/release/starter-backdrop.webp';
+// (ART-WIRE-7: the opening backdrop painted for the title, the king pick and the starter pick, art-source/first-hour-2/opening-backdrop.png)
+import backdropUrl from './art/first-hour/opening-backdrop.webp';
 // (KING-FIRST 7: each starting group's painted crest, the owner's PR #767, cut by `tools/king-first/faces_crests.py`)
 import holyCrest from './art/king/crest-holy.webp';
 import frontierCrest from './art/king/crest-frontier.webp';

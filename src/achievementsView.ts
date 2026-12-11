@@ -1,6 +1,7 @@
 // The achievements page (from the home screen) and the toast that pops up when one is earned. Only reads the meta and
 // the achievement list; the rules are in `src/sim/achievements.ts`.
 
+import { medalUrl } from './achievementMedalRules';
 import { AWARD_JOKES } from './quipData';
 import { shownAchievements, claimable, stonesOfAchievement, unclaimed, type Achievement } from './sim/achievements';
 import type { Meta } from './sim/meta';
@@ -44,6 +45,8 @@ function row(a: Achievement, m: Meta, claim: (ids: string[]) => void): HTMLEleme
   // (RELEASE-ART: the painted medal, art-source/release/achievement-medal.png: lit once claimed, greyed until then)
   const medal = document.createElement('i');
   medal.className = `achMedal${done && !ready ? ' lit' : ''}`;
+  // (ART-WIRE-7: each achievement wears its own theme's medal, `medalUrl`)
+  medal.style.backgroundImage = `url(${medalUrl(a.id)})`;
   medal.setAttribute('aria-hidden', 'true');
   const what = document.createElement('em');
   what.textContent = `${a.text} · ${a.crowns} crowns, ${stoneWord(stonesOfAchievement(a))}`;

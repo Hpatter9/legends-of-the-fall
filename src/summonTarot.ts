@@ -14,6 +14,7 @@ import { CLASS_OF, type StarterClass } from './sim/starter';
 import { auraOf } from './render/auraStyles';
 import { portrait, sheetDecoded } from './render/sheets';
 import { revealCrop, revealSprite } from './render/revealSprite';
+import daisUrl from './art/first-hour/summon-dais.webp';
 import { heroArtwork } from './heroArtwork';
 import { duck, hushSummon, play as playSfx } from './render/sound';
 import { SKIP_GUARD_MS } from './render/summonRules';
@@ -275,7 +276,11 @@ export function firstReveal(meta: Meta, kind: string, opts: { lucky?: boolean; h
   const lead = el('p', 'trLead', opts.lucky ? 'The stone burns gold…' : 'The summoner calls an ally…');
   const hint = el('small', 'trHint', 'Tap to skip');
   if (fx) root.classList.add('bfx');
-  stage.append(charge, beam, halo, artwork, ...(fx ? [fx.el] : []), ring, impact, showcase.canvas, burst, sparks);
+  // (ART-WIRE-7: the painted summoning dais the new hero lands on, in place of the plain ring under its feet)
+  const dais = el('img', 'trDais') as HTMLImageElement;
+  dais.src = daisUrl;
+  dais.alt = '';
+  stage.append(charge, beam, halo, artwork, ...(fx ? [fx.el] : []), ring, impact, dais, showcase.canvas, burst, sparks);
   root.append(rays, actor, heading, lead, stage, plate, flash, hint);
   // (CLOSE-SCREENS: a moment, laid over whatever is up; it is the player's to dismiss)
   const leave = openScreen('tarot', () => undefined, { kind: 'moment' });
@@ -489,6 +494,10 @@ const css = `
 .tarotReveal .trImpact { width: 80%; height: 15%; bottom: -1%; border: 2px solid #ffe9b3; border-radius: 50%; opacity: 0; box-shadow: 0 0 22px #f5c66a80; }
 .tarotReveal .trBurst { opacity: 0; bottom: 1%; pointer-events: none; filter: drop-shadow(0 0 12px var(--cls)); }
 .tarotReveal .trRing { bottom: -5%; opacity: 0; transform: scaleY(.4) scaleX(1.4); transition: opacity .5s; }
+.tarotReveal .trDais { bottom: 2%; width: min(70%, 300px); height: auto; opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .6s cubic-bezier(.16,1,.3,1); filter: drop-shadow(0 6px 8px #000b); z-index: 1; }
+.tarotReveal:is([data-stage="3"], [data-stage="4"]) .trDais { opacity: 1; transform: none; }
+/* (the hero stands on the dais's top face, clear of the name plate below) */
+.tarotReveal .trStage > .trFigure { bottom: 11%; }
 .tarotReveal .trHalo { top: 20%; opacity: 0; transition: opacity .8s; filter: drop-shadow(0 0 25px var(--cls)); }
 .tarotReveal .trFigure { bottom: 0; left: 50%; image-rendering: pixelated; opacity: 0; translate: -50% 0; transform: translateY(20px); filter: drop-shadow(0 0 7px var(--cls)) drop-shadow(0 5px 3px #000); transition: opacity .3s, transform .5s cubic-bezier(.2,.9,.3,1.2); z-index: 2; }
 .tarotReveal .trSparks { inset: 0; opacity: 0; transition: opacity .5s; }
@@ -512,7 +521,7 @@ const css = `
 @keyframes trLand { 0%, 100% { transform: translateY(0); } 22% { transform: translateY(4px); } 55% { transform: translateY(-2px); } }
 .tarotReveal[data-stage="3"] .trImpact { animation: trShock .65s ease-out both; }
 @keyframes trShock { from { opacity: .9; transform: scale(.3); } to { opacity: 0; transform: scale(1.6); } }
-.tarotReveal:is([data-stage="3"], [data-stage="4"]) .trRing { opacity: .85; }
+.tarotReveal:is([data-stage="3"], [data-stage="4"]) .trRing { opacity: 0; }
 .tarotReveal:is([data-stage="3"], [data-stage="4"]) .trHalo { opacity: .35; }
 .tarotReveal:is([data-stage="3"], [data-stage="4"]) .trFigure { opacity: 1; transform: none; }
 .tarotReveal:is([data-stage="3"], [data-stage="4"]) .trSparks { opacity: .75; }

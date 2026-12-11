@@ -15,6 +15,7 @@ import { castleShopMark, heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { placeSite, plotOf, settleKeep, siteStands, type PlotId as MapPlot } from './sim/keepMap';
+import { isGateArt } from './castleArt';
 import { buildRows, buildVerb, greyed, listPerPage, pageRows, pagesOf, plotWords } from './keepBuildRules';
 import { siteBenefit } from './castleTab';
 import { ACT_HALLS, ROOM_NAMES } from './sim/standActs';
@@ -1253,6 +1254,8 @@ export class Home {
     const art = el('div', `crCardArt${level === 0 ? ' unbuilt' : ''}`);
     const pic = el('img', 'crCardPic');
     pic.src = lookPicture(id, Math.max(1, level));
+    // (ART-WIRE-7: a gate building's painting is cut out on a clear ground: shown whole, on the card's own dark, not cropped as a scene)
+    if (isGateArt(id)) pic.classList.add('crCutout');
     pic.alt = '';
     pic.draggable = false;
     const stars = el('div', 'crStars');

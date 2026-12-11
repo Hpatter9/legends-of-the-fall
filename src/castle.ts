@@ -60,7 +60,7 @@ import bootsUrl from './art/items/cloud_treads.png';
 import tomeUrl from './art/items/hourglass.png';
 import chaliceUrl from './art/items/holy_chalice.png';
 import { medal, plateButton, setBadge, type PbIcon } from './paintedButton';
-import { isPainted, buildingArt } from './castleArt';
+import { isPainted, buildingArt, gateArtUrl, isGateArt } from './castleArt';
 
 export interface ChamberDef {
   id: SiteId;
@@ -207,6 +207,8 @@ export function lookPicture(id: PlotId | SiteId, level: number): string {
   // (CASTLE-REMAKE: the owner's painting of the building once it lands, else the old sprite)
   // (CASTLE-GATES: a new building wears its stand-in's picture until its own lands: the Sanctum the Library's, the Shrine the Chapel's, the
   // Hall of Heroes the Hall of Legends')
+  // (ART-WIRE-7: the three have their own paintings now, `GATE_ART`)
+  if (isGateArt(id)) return gateArtUrl(id as SiteId);
   const as = id === 'heroHall' ? 'hall' : (ART_STAND_IN[id as SiteId] ?? id);
   const match = CHAMBERS.find((c) => c.id === as);
   return match ? buildingArt(match.id, match.edificeUrl) : crownUrl;

@@ -305,6 +305,18 @@ export const FOE_HIRES: Readonly<Record<string, { perRow: number; lines: Readonl
   },
   "w": 2700,
   "h": 750
+ },
+ "werewolf_white": {
+  "perRow": 11,
+  "lines": {
+   "walk": 0,
+   "attack": 1,
+   "idle": 2,
+   "hurt": 3,
+   "dead": 4
+  },
+  "w": 2508,
+  "h": 900
  }
 };
 
