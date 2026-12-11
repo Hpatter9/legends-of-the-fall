@@ -1446,5 +1446,109 @@
   "words": "BEFORE THE WAVE\nRune Auto unlocked\nAuto now sets the runes floating above the panel into your heroes as it places them, the best for each.\nDrag a rune by hand whenever you would rather choose.\nGot it",
   "at": "17:58",
   "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 182,
+  "file": "182-run-5-wave-1-deploy.jpg",
+  "label": "run 5 wave 1: deploy",
+  "words": "Wave 1/15 · Hire from your warband",
+  "at": "18:01",
+  "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 183,
+  "file": "183-wave-1-15-ready-to-fight.jpg",
+  "label": "Wave 1/15: ready to fight",
+  "words": "Wave 1/15 · 2 of 5 placed",
+  "at": "18:13",
+  "hud": "Wave 1/15 · 2 of 5 placed"
+ },
+ {
+  "n": 184,
+  "file": "184-run-5-wave-1-fighting.jpg",
+  "label": "run 5 wave 1: fighting",
+  "words": "Wave 1/15 · Fight!",
+  "at": "18:20",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 185,
+  "file": "185-run-5-wave-2-deploy.jpg",
+  "label": "run 5 wave 2: deploy",
+  "words": "Wave 2/15 · 2 of 5 placed",
+  "at": "18:36",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 186,
+  "file": "186-card-the-mage-tower-stands.jpg",
+  "label": "card: The Mage Tower stands",
+  "words": "BUILT\nThe Mage Tower stands\nThe king’s spells: learn them, and cast them in battle.\nThe king can learn spells and cast them in battle. The Spells tab is open.\nClose\nTo the spells",
+  "at": "18:39",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 187,
+  "file": "187-wave-2-15-ready-to-fight.jpg",
+  "label": "Wave 2/15: ready to fight",
+  "words": "Wave 2/15 · 3 of 5 placed",
+  "at": "18:47",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 188,
+  "file": "188-card-a-second-spell-slot.jpg",
+  "label": "card: A second spell slot",
+  "words": "BEFORE THE WAVE\nA second spell slot\nArmy stars open more of your king's spell slots: four in all.\nEach slot holds a spell for the fan of the spell button, low on the right. Your spells are cast by your hand alone.\nGot it",
+  "at": "18:50",
+  "hud": "Wave 2/15 · The line advances"
+ },
+ {
+  "n": 189,
+  "file": "189-card-your-king-s-magic.jpg",
+  "label": "card: Your king's magic",
+  "words": "A WORD OF ADVICE\nYour king's magic\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\nSkip tutorial\nCast to go on",
+  "at": "18:53",
+  "hud": "Wave 2/15 · The line advances"
+ },
+ {
+  "n": 190,
+  "file": "190-coach-your-king-s-magic.jpg",
+  "label": "coach: Your king's magic",
+  "words": "A WORD OF ADVICE\nYour king's magic\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\nSkip tutorial\nCast to go on",
+  "at": "18:56",
+  "hud": "Wave 2/15 · The line advances"
+ },
+ {
+  "n": 191,
+  "file": "191-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "18:59",
+  "hud": "Wave 2/15 · The line advances"
+ },
+ {
+  "n": 192,
+  "file": "192-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "19:02",
+  "hud": "Wave 2/15 · The line advances"
+ },
+ {
+  "n": 193,
+  "file": "193-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "19:04",
+  "hud": "Wave 2/15 · The line advances"
+ },
+ {
+  "n": 194,
+  "file": "194-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "19:07",
+  "hud": "Wave 2/15 · The line advances"
  }
 ]
