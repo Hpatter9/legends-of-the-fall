@@ -1390,5 +1390,61 @@
   "words": "991\n7\n5\n◆5\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
   "at": "17:42",
   "hud": "Victory"
+ },
+ {
+  "n": 175,
+  "file": "175-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "THE WAR ROOM\nArmies\nBack",
+  "at": "17:45",
+  "hud": "Victory"
+ },
+ {
+  "n": 176,
+  "file": "176-the-war-table.jpg",
+  "label": "the war table",
+  "words": "",
+  "at": "17:46",
+  "hud": "Victory"
+ },
+ {
+  "n": 177,
+  "file": "177-card-orc-warband.jpg",
+  "label": "card: Orc Warband",
+  "words": "THE WAR ROOM\nOrc Warband\n 6/11 · beaten\nOverview\nTiers & rewards\nParty Strength\n10,482\nOvermatched\nChallenge estimate · review your party before marching\nWEAK TO\nGuardian\n(Karim, Kwame)\nMarksman\nRESISTS\nBeast\nBrutes who charge in a mob: they break on a held shield and fall to arrows before they close; a match for any beast in a brawl.\nGrunts, archers and brutes behind a warlord.\n15 waves · led by the Orc Warlord · best wave 15\nElite · 0/3 stars · change it on Tiers & rewards\nSuggested challenge · Hard · Matched\nYou are likely to lose: the Orc Warband is far stronger than your party (Overmatched).\n· Try the Daily: ten waves, the same for every player\n· Level your heroes, or bring stronger ones from the Hero Field\nPrepare Battle · Elite\nBack",
+  "at": "17:49",
+  "hud": "Victory"
+ },
+ {
+  "n": 178,
+  "file": "178-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": " March with this warband",
+  "at": "17:51",
+  "hud": "Victory"
+ },
+ {
+  "n": 179,
+  "file": "179-the-war-council.jpg",
+  "label": "the war council",
+  "words": " March with this warband",
+  "at": "17:52",
+  "hud": "Victory"
+ },
+ {
+  "n": 180,
+  "file": "180-war-council-before-the-march.jpg",
+  "label": "war council before the march",
+  "words": "",
+  "at": "17:52",
+  "hud": "Victory"
+ },
+ {
+  "n": 181,
+  "file": "181-card-rune-auto-unlocked.jpg",
+  "label": "card: Rune Auto unlocked",
+  "words": "BEFORE THE WAVE\nRune Auto unlocked\nAuto now sets the runes floating above the panel into your heroes as it places them, the best for each.\nDrag a rune by hand whenever you would rather choose.\nGot it",
+  "at": "17:58",
+  "hud": "Wave 1/15 · Hire from your warband"
  }
 ]
