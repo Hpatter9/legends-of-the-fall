@@ -974,5 +974,77 @@
   "words": "578\n7\n4\n◆4\nArmies 1/9 ·  3\nNormal\n×2\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\n⌂ Raise the Hall of Heroes in the Castle\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
   "at": "8:59",
   "hud": "Victory"
+ },
+ {
+  "n": 123,
+  "file": "123-castle-the-map-glided-to-the-heroes-s-bu.jpg",
+  "label": "castle: the map glided to the heroes's building",
+  "words": "",
+  "at": "9:02",
+  "hud": "Victory"
+ },
+ {
+  "n": 124,
+  "file": "124-card-hall-of-heroes.jpg",
+  "label": "card: Hall of Heroes",
+  "words": "THE KEEP\nHall of Heroes\nnot built yet\nWhere your heroes gather between battles, and every hero owned lends the roster its strength.\nClose\nBuild ·\n50\n1:00",
+  "at": "9:04",
+  "hud": "Victory"
+ },
+ {
+  "n": 125,
+  "file": "125-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "528\n7\n4\n◆4\nArmies 1/9 ·  3\nThe Keep\n\nCastle rank 0 of 47\n\nShop\nCodex\nTrophies\n⚒ Hall of Heroes · Lv 1 · 1:00\n◎\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "9:06",
+  "hud": "Victory"
+ },
+ {
+  "n": 126,
+  "file": "126-coach-the-daily.jpg",
+  "label": "coach: The Daily",
+  "words": "AROUND THE KEEP\nThe Daily\nA new battle every day, the same for every player. Try it whenever you like.\nSkip tutorial\nNext",
+  "at": "9:09",
+  "hud": "Victory"
+ },
+ {
+  "n": 127,
+  "file": "127-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "528\n7\n4\n◆4\nArmies 1/9 ·  3\nNormal\n×2\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "9:11",
+  "hud": "Victory"
+ },
+ {
+  "n": 128,
+  "file": "128-battle-tab-choose-your-battle.jpg",
+  "label": "battle tab: choose your battle",
+  "words": "528\n7\n4\n◆4\nArmies 1/9 ·  3\nNormal\n×2\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "9:11",
+  "hud": "Victory"
+ },
+ {
+  "n": 129,
+  "file": "129-card-harder-tiers.jpg",
+  "label": "card: Harder tiers",
+  "words": "A WORD OF ADVICE\nHarder tiers\nThree stars on an army open its Hard tier; more stars open Elite, Legendary and Mythic.\nEach tier is for stronger heroes, and pays better.\nGot it",
+  "at": "9:15",
+  "hud": "Victory"
+ },
+ {
+  "n": 130,
+  "file": "130-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "THE WAR ROOM\nArmies\nBack",
+  "at": "9:17",
+  "hud": "Victory"
+ },
+ {
+  "n": 131,
+  "file": "131-the-war-table.jpg",
+  "label": "the war table",
+  "words": "",
+  "at": "9:17",
+  "hud": "Victory"
  }
 ]
