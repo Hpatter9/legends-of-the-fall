@@ -117,3 +117,12 @@ export const plateText = (name: string, level: number, top: number, works?: stri
 
 /** LOOSE-ENDS: the building card's button: "Build" for a building not yet standing, "Upgrade" for one that stands (it was "Build" on both). */
 export const buildVerb = (standing: boolean): { go: 'Build' | 'Upgrade'; going: 'Building' | 'Upgrading' } => (standing ? { go: 'Upgrade', going: 'Upgrading' } : { go: 'Build', going: 'Building' });
+
+/** ART-WIRE-7c: where a plate's middle is drawn across the view: under its building, but held whole inside the view (`edge` px clear of
+ *  each side), so a plate is never read cut at the screen's edge ("Chape" on one shot and "apel 1/3" on the next were read together as
+ *  "Chapepel"). It is held while any of it would show; once all of it would be past the edge it is left there, off the screen. */
+export function plateX(x: number, width: number, view: number, edge = 3): number {
+  const half = width / 2;
+  if (x + half < 0 || x - half > view) return x;
+  return Math.min(view - edge - half, Math.max(edge + half, x));
+}
