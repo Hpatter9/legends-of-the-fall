@@ -486,5 +486,85 @@
   "words": "517\n10\n3\n◆3\nArmies 1/9 ·  2\nSummoning Sanctum\n3 / 70 Heroes\nView heroes →\nShop\n%\nOdds\nUse 1 stone\n 10 held\nUse 10 stones\n 10 held\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
   "at": "0:22",
   "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 62,
+  "file": "062-recruit-a-stone-spent.jpg",
+  "label": "recruit: a stone spent",
+  "words": "",
+  "at": "0:26",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 63,
+  "file": "063-turn-the-card.jpg",
+  "label": "turn the card",
+  "words": "?\n★\nTap the card to turn it",
+  "at": "0:27",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 64,
+  "file": "064-reveal-tap-to-skip.jpg",
+  "label": "reveal: Tap to skip",
+  "words": "THE SUMMONING\nThe stone burns gold…\nA LUCKY SUMMON\nKwame\nShield of the Dawn\nKnight · Knightly · Guardian\nA wall of a man: draws the foes and bashes them back\nJoins your company\nTAP TO SKIP",
+  "at": "0:29",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 65,
+  "file": "065-reveal-tap-to-continue.jpg",
+  "label": "reveal: Tap to continue",
+  "words": "THE SUMMONING\nThe stone burns gold…\nA LUCKY SUMMON\nKwame\nShield of the Dawn\nKnight · Knightly · Guardian\nA wall of a man: draws the foes and bashes them back\nJoins your company\nTAP TO CONTINUE",
+  "at": "0:31",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 66,
+  "file": "066-card-continue.jpg",
+  "label": "card: Continue",
+  "words": "Continue",
+  "at": "0:33",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 67,
+  "file": "067-camp-home.jpg",
+  "label": "camp home",
+  "words": "517\n9\n3\n◆3\nArmies 1/9 ·  2\nSummoning Sanctum\n4 / 70 Heroes\nView heroes →\nShop\n%\nOdds\nUse 1 stone\n 9 held\nUse 10 stones\n 9 held\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:35",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 68,
+  "file": "068-recruit-before-a-stone-is-spent-4-heroes.jpg",
+  "label": "recruit: before a stone is spent (4 heroes)",
+  "words": "517\n9\n3\n◆3\nArmies 1/9 ·  2\nSummoning Sanctum\n4 / 70 Heroes\nView heroes →\nShop\n%\nOdds\nUse 1 stone\n 9 held\nUse 10 stones\n 9 held\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:35",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 69,
+  "file": "069-recruit-a-stone-spent.jpg",
+  "label": "recruit: a stone spent",
+  "words": "",
+  "at": "0:39",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 70,
+  "file": "070-reveal-tap-to-skip.jpg",
+  "label": "reveal: Tap to skip",
+  "words": "THE SUMMONING\nThe stone burns gold…\nA LUCKY SUMMON\nRaiden\nThunder of the Keep\nWar Drummer · Samurai · Support\nA taiko master: thunder-beats that shove foes and drive his friends forward\nJoins your company\nTAP TO SKIP",
+  "at": "0:41",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 71,
+  "file": "071-reveal-tap-to-continue.jpg",
+  "label": "reveal: Tap to continue",
+  "words": "THE SUMMONING\nThe stone burns gold…\nA LUCKY SUMMON\nRaiden\nThunder of the Keep\nWar Drummer · Samurai · Support\nA taiko master: thunder-beats that shove foes and drive his friends forward\nJoins your company\nTAP TO CONTINUE",
+  "at": "0:43",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
  }
 ]
