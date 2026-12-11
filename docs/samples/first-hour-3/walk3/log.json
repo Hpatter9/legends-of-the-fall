@@ -622,5 +622,109 @@
   "words": "A WORD OF ADVICE\nPause the fight\nIn a fight, the pause button beside the speed holds it where it stands.\nNothing moves until you tap Resume, and a fight pauses by itself if you leave the game.\n1 of 3\nGot it · next",
   "at": "1:01",
   "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 79,
+  "file": "079-card-the-daily-battle.jpg",
+  "label": "card: The daily battle",
+  "words": "A WORD OF ADVICE\nThe daily battle\nEach day the camp has a battle of ten waves that ends with the boss of the day.\nEvery player meets the same day. It is the Daily button on this tab.\n2 of 3\nGot it · next",
+  "at": "1:03",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 80,
+  "file": "080-card-the-castle-opens.jpg",
+  "label": "card: The Castle opens",
+  "words": "A WORD OF ADVICE\nThe Castle opens\nThe Castle tab is open: tap + on the map to raise buildings that strengthen every run, and tap a building to upgrade it.\nA build takes real time and goes on while the game is closed; the builders do one at a time.\n3 of 3\nGot it",
+  "at": "1:05",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 81,
+  "file": "081-coach-the-war-room.jpg",
+  "label": "coach: The War Room",
+  "words": "AROUND THE KEEP\nThe War Room\nChoose your battle on the war table: tap an army's camp for its tiers and what it is weak to. The quest board waits by the keep.\nSkip tutorial\nChoose a battle to go on",
+  "at": "1:07",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 82,
+  "file": "082-card-weaknesses.jpg",
+  "label": "card: Weaknesses",
+  "words": "A WORD OF ADVICE\nWeaknesses\nEvery army is weak to some classes of hero and resists others: tap its camp on the war table and see \"Weak to\" and \"Resists\".\nIts foes take 30% more harm from a hero it is weak to, and 10% less from one it resists.\nOn the deploy screen, ▲ marks a hero that hits a weakness and ▼ one that is resisted.\nGot it",
+  "at": "1:08",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 83,
+  "file": "083-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "THE WAR ROOM\nArmies\nBack",
+  "at": "1:10",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 84,
+  "file": "084-the-war-table.jpg",
+  "label": "the war table",
+  "words": "",
+  "at": "1:11",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 85,
+  "file": "085-card-orc-warband.jpg",
+  "label": "card: Orc Warband",
+  "words": "THE WAR ROOM\nOrc Warband\n 2/11 · beaten\nOverview\nTiers & rewards\nParty Strength\n4,437\nMatched\nChallenge estimate · review your party before marching\nWEAK TO\nGuardian\n(Karim, Kwame)\nMarksman\nRESISTS\nBeast\nBrutes who charge in a mob: they break on a held shield and fall to arrows before they close; a match for any beast in a brawl.\nGrunts, archers and brutes behind a warlord.\n15 waves · led by the Orc Warlord · best wave 15\nNormal · 2/3 stars · change it on Tiers & rewards\nSuggested challenge · Normal · Matched\nPrepare Battle · Normal\nAuto\nBack",
+  "at": "1:14",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 86,
+  "file": "086-card-your-warband.jpg",
+  "label": "card: Your warband",
+  "words": "A WORD OF ADVICE\nYour warband\nChoose the heroes you can hire in this run. None of them starts on the field.\nIn battle, gold hires them one at a time from this band; two of a kind and grade merge into a stronger one.\nGot it",
+  "at": "1:16",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 87,
+  "file": "087-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": " March with this warband",
+  "at": "1:18",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 88,
+  "file": "088-the-war-council.jpg",
+  "label": "the war council",
+  "words": " March with this warband",
+  "at": "1:19",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 89,
+  "file": "089-war-council-auto-pick.jpg",
+  "label": "war council: auto-pick",
+  "words": "",
+  "at": "1:21",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 90,
+  "file": "090-war-council-a-fourth-hero-added-by-hand.jpg",
+  "label": "war council: a fourth hero added by hand",
+  "words": "",
+  "at": "1:23",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 91,
+  "file": "091-war-council-before-the-march.jpg",
+  "label": "war council before the march",
+  "words": "",
+  "at": "1:25",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
  }
 ]
