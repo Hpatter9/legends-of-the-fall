@@ -21,11 +21,21 @@ import { sweepUrl, type SweepIcon } from './sweepIconRules';
 import { openScreen } from './screens';
 import { iconEl } from './sweepIcons';
 import { relicIcon } from './relicLook';
+import { revealRelics } from './reliquaryView';
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
   if (text) e.textContent = text;
   return e;
+};
+
+/** CASTLE-GATES: what a chest's Collect does next: the reveal of every relic it unlocked or ranked up, there and then (not held back until
+ *  the Reliquary is next opened), saved once seen, and then `then`. */
+export const thenReveal = (m: Meta, then: () => void) => (): void => {
+  void revealRelics(m).then(() => {
+    saveMeta(m);
+    then();
+  });
 };
 
 /** Fill `host` with the stash: nothing when it is empty. A tap on a chest opens it; `onChange` runs after the meta changes (and the opening is closed). */
@@ -45,7 +55,7 @@ export function drawChestStash(host: HTMLElement, m: Meta, onChange: () => void)
     const loot = openChest(m, i);
     if (!loot) return;
     saveMeta(m);
-    showChest(loot, onChange);
+    showChest(loot, thenReveal(m, onChange));
   });
   host.append(b);
   // (OWNER-LIST A: the count in the standard's readable mark, cream on a dark pill with a gold rim, on the chest's shoulder)
@@ -59,7 +69,7 @@ export function drawChestStash(host: HTMLElement, m: Meta, onChange: () => void)
       const loots = openAll(m);
       if (!loots.length) return;
       saveMeta(m);
-      showChestSummary(loots, onChange);
+      showChestSummary(loots, thenReveal(m, onChange));
     });
     host.append(all);
   }

@@ -1,0 +1,170 @@
+[
+ {
+  "n": 1,
+  "file": "01-camp-locked-393.jpg",
+  "note": "The camp after the first battle: Recruit, Heroes and Spells locked.",
+  "said": ""
+ },
+ {
+  "n": 2,
+  "file": "02-recruit-shut-393.jpg",
+  "note": "A tap on the locked Recruit tab: the shut card.",
+  "said": "NOT YET BUILT\nSummoning Sanctum\nSummon new heroes with stones.\nBuild the Summoning Sanctum in the Castle.\nClose\nTo the Castle"
+ },
+ {
+  "n": 3,
+  "file": "03-castle-sanctum-393.jpg",
+  "note": "To the Castle: the map glides to the Sanctum’s spot, its \"+\" glowing.",
+  "said": ""
+ },
+ {
+  "n": 4,
+  "file": "04-sanctum-card-393.jpg",
+  "note": "The Sanctum’s spot tapped: its card, Build · free.",
+  "said": "THE KEEP\nSummoning Sanctum\nnot built yet\nThe altar where summoning stones call new heroes to the keep.\nClose\nBuild · free"
+ },
+ {
+  "n": 5,
+  "file": "05-sanctum-built-393.jpg",
+  "note": "Built at once: \"The Summoning Sanctum stands\".",
+  "said": "BUILT\nThe Summoning Sanctum stands\nSummon new heroes with stones.\nSummoning stones call new heroes here. The Recruit tab is open.\nClose\nTo the Sanctum"
+ },
+ {
+  "n": 6,
+  "file": "06-recruit-open-393.jpg",
+  "note": "To the Sanctum: the Recruit page, open.",
+  "said": ""
+ },
+ {
+  "n": 7,
+  "file": "07-heroes-shut-393.jpg",
+  "note": "The locked Heroes tab: the Hall of Heroes’ card.",
+  "said": "NOT YET BUILT\nHall of Heroes\nYour heroes between battles: their ranks, skills and the Hall’s strength.\nBuild the Hall of Heroes in the Castle.\nClose\nTo the Castle"
+ },
+ {
+  "n": 8,
+  "file": "08-hall-card-393.jpg",
+  "note": "The Hall’s ground tapped: its card, 50 crowns.",
+  "said": "THE KEEP\nHall of Heroes\nnot built yet\nWhere your heroes gather between battles, and every hero owned lends the roster its strength.\nClose\nBuild ·\n50\n1:00"
+ },
+ {
+  "n": 9,
+  "file": "09-hall-built-393.jpg",
+  "note": "\"The Hall of Heroes stands\".",
+  "said": "BUILT\nThe Hall of Heroes stands\nYour heroes between battles: their ranks, skills and the Hall’s strength.\nYour heroes gather here between battles, their ranks and skills a tap away. The Heroes tab is open.\nClose\nTo the Hall"
+ },
+ {
+  "n": 10,
+  "file": "10-heroes-open-393.jpg",
+  "note": "To the Hall: the Heroes tab, open.",
+  "said": ""
+ },
+ {
+  "n": 11,
+  "file": "11-spells-shut-393.jpg",
+  "note": "The locked Spells tab: the Mage Tower’s card.",
+  "said": "NOT YET BUILT\nMage Tower\nThe king’s spells: learn them, and cast them in battle.\nBuild the Mage Tower in the Castle.\nClose\nTo the Castle"
+ },
+ {
+  "n": 12,
+  "file": "12-build-list-393.jpg",
+  "note": "An open plot: the Mage Tower ready, the Reliquary and the Shrine greyed with their stars, the old buildings at 6.",
+  "said": "THE KEEP\nAn open plot\nBuild on the north side, near the keep\nMage Tower\n80 crowns · 1:00\n+12% mana recovery\nReliquary\n60 crowns · 1:00\nOpens at 5 stars · 3/5\nEidolon Shrine\n400 crowns · 5:00\nOpens at 8 stars · 3/8\nChapel\n200 crowns · 5:00\nOpens at 6 stars · 3/6\nTreasury\n50 crowns · 1:00\nOpens at 6 stars · 3/6\nBarracks\n60 crowns · 1:00\nOpens at 6 stars · 3/6\nClose\nPage 1 of 2 ›"
+ },
+ {
+  "n": 13,
+  "file": "13-tower-built-393.jpg",
+  "note": "\"The Mage Tower stands\".",
+  "said": "BUILT\nThe Mage Tower stands\nThe king’s spells: learn them, and cast them in battle.\nThe king can learn spells and cast them in battle. The Spells tab is open.\nClose\nTo the spells"
+ },
+ {
+  "n": 14,
+  "file": "14-spells-open-393.jpg",
+  "note": "To the spells: the king’s page.",
+  "said": ""
+ },
+ {
+  "n": 15,
+  "file": "15-first-relic-393.jpg",
+  "note": "The Reliquary stands: the first relic’s card, the one sentence and the three.",
+  "said": "THE RELIQUARY STANDS\nThe king’s relics\nThree relics for the whole party, in every battle\nA relic is a treasure the king keeps for good and carries into every battle, three at a time, each giving the whole party a lasting edge, and each growing from Rank I to V as you gather its shards.\nSquire's Signet\nBarracks Quilt\nRoyal Scribe's Inkwell\nThe king carries these three from now on. More are won in chests, first clears, at Hester’s and at the Relic Altar.\nClose\nSee the Reliquary"
+ },
+ {
+  "n": 16,
+  "file": "16-banked-reveal-393.jpg",
+  "note": "The shards banked from the first clear, paid: their reveal.",
+  "said": "A RELIC IS YOURS\nBlooded Whetstone\nRare · Rank I\nUnlocked!\n+2% attack for each foe felled this wave, up to +12%.\nSplendid"
+ },
+ {
+  "n": 17,
+  "file": "17-reliquary-393.jpg",
+  "note": "See the Reliquary: the king’s three sockets at its head, the collection, the Relic Altar.",
+  "said": "THE LAST KEEP\nThe Reliquary\n4 of 20 relics held · the king carries three: tap a socket to set one\nSquire's Signet\nBarracks Quilt\nRoyal Scribe's Inkwell\nCOMMON\nSquire's Signet\n0 / 3\n1\nBarracks Quilt\n0 / 3\n2\nRoyal Scribe's Inkwell\n0 / 3\n3\n???\n0 / 3\n???\n0 / 3\n‹\n›\nBack\nRelic Altar"
+ },
+ {
+  "n": 18,
+  "file": "18-shrine-built-393.jpg",
+  "note": "\"The Eidolon Shrine stands\".",
+  "said": "BUILT\nThe Eidolon Shrine stands\nThe Eidolons, and the War Horn that calls them.\nThe Eidolons can be sought and bound here, and the War Horn that calls them kept.\nClose\nTo the Shrine"
+ },
+ {
+  "n": 19,
+  "file": "19-castle-all-393.jpg",
+  "note": "The castle with every gate standing (the Shrine in the Chapel’s look until its render lands).",
+  "said": ""
+ },
+ {
+  "n": 20,
+  "file": "20-old-save-note-393.jpg",
+  "note": "An old save: its buildings raised for what it used, told once.",
+  "said": "YOUR CASTLE\nEach feature has its building\nNothing you had is lost\nYour castle has grown: the Summoning Sanctum, the Hall of Heroes, the Mage Tower, the Reliquary and the Eidolon Shrine stand ready, so all you had is as it was. Each feature now lives in its building.\nSummoning Sanctum · Summon new heroes with stones.\nHall of Heroes · Your heroes between battles: their ranks, skills and the Hall’s strength.\nMage Tower · The king’s spells: learn them, and cast them in battle.\nReliquary · Relics: treasures the king carries into every battle.\nEidolon Shrine · The Eidolons, and the War Horn that calls them.\nClose\nTo the Castle"
+ },
+ {
+  "n": 21,
+  "file": "21-old-save-castle-393.jpg",
+  "note": "To the Castle: its buildings standing.",
+  "said": ""
+ },
+ {
+  "n": 22,
+  "file": "22-deploy-seal-393.jpg",
+  "note": "The deploy: the king’s seal hung under the top bar.",
+  "said": ""
+ },
+ {
+  "n": 23,
+  "file": "23-flourish-393.jpg",
+  "note": "The fight starts: each relic that acts pops up named, then flies into the seal.",
+  "said": ""
+ },
+ {
+  "n": 24,
+  "file": "24-seal-card-393.jpg",
+  "note": "The seal tapped: the three and what each has done this fight; the fight waits.",
+  "said": "THE KING CARRIES\nThe king’s relics\nWhat each has done this fight\nSquire's Signet · Rank II\nEvery hero: +8% attack.\nSince the start\nBarracks Quilt · Rank II\nEvery hero: +10% health.\nSince the start\nBlooded Whetstone · Rank I\n+2% attack for each foe felled this wave, up to +12%.\nNot yet\nSet them in the Reliquary, between runs.\nClose"
+ },
+ {
+  "n": 25,
+  "file": "25-camp-pointer-393.jpg",
+  "note": "The camp: the pointer to the next building, \"Raise the Mage Tower\", beside the overmatched warning.",
+  "said": ""
+ },
+ {
+  "n": 25,
+  "file": "",
+  "note": "pointer and warning",
+  "said": "{\"call\":\"⌂ Raise the Mage Tower in the Castle\",\"warn\":\"Undead Legion: Overmatched, you are likely to lose. First play the Orc Warband on Normal.\",\"fits\":true}"
+ },
+ {
+  "n": 26,
+  "file": "26-pointer-castle-393.jpg",
+  "note": "The pointer tapped: the Castle, gliding to a plot for the Mage Tower.",
+  "said": ""
+ },
+ {
+  "n": 27,
+  "file": "27-fight-no-spells-393.jpg",
+  "note": "A fight with the spells shut: the fan opens on the Decree alone; no seal (no Reliquary), no mana tip.",
+  "said": ""
+ }
+]

@@ -1,6 +1,6 @@
-// HERO-FIELD 2 (docs/notes/hero-field-2.md): the Hall of Heroes is a building of the castle. Every save has it standing beside the keep
-// from the first day (never built, never upgraded, its bonuses never lost), a fixed piece on its own ground that takes no plot, and a tap
-// on it opens the Hall's page.
+// HERO-FIELD 2 (docs/notes/hero-field-2.md): the Hall of Heroes is a building of the castle, a fixed piece on its own ground beside the
+// keep that takes no plot, and a tap on it opens the Hall's page. (CASTLE-GATES, the owner's call: it is raised now, and opens the Heroes
+// tab; an old save, which had it from the first day, finds it standing.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -21,10 +21,11 @@ function oldSave(): ReturnType<typeof loadMeta> {
 test('an old save sees the Hall of Heroes standing beside the keep, and a tap on it opens it', () => {
   const m = oldSave();
   settleKeep(m);
-  // (nothing in the save says so: the Hall is not a plot's building, so it stands for every castle)
-  assert.ok(!JSON.stringify(m.keep).includes('heroes'), 'the save holds nothing for it');
+  // (CASTLE-GATES: the old save had it, so it stands, raised on load; not on a plot: the map holds nothing for it)
+  assert.equal(m.castle.heroHall, 1, 'it stands for the old save');
+  assert.ok(!JSON.stringify(m.keep).includes('heroHall'), 'not a plot’s building');
   assert.equal(PLOT_IDS.length, 10, 'the ten plots are all the player’s');
-  assert.equal(MAP_SITES.length, PLOT_IDS.length - 1, 'one plot for every building that can be raised, and one to spare since the Smithy went with the gear (KEPT-RELICS 5)');
+  assert.equal(MAP_SITES.length, PLOT_IDS.length, 'one plot for every building that can be raised (the spare the Smithy left taken by the Eidolon Shrine, CASTLE-GATES)');
   // (its picture is in the castle's kit, by day and at dusk, and is shipped)
   for (const n of ['heroes-hall', 'heroes-hall-dusk']) {
     assert.ok(KEEP_ART[n], `${n} packed`);
@@ -38,8 +39,9 @@ test('an old save sees the Hall of Heroes standing beside the keep, and a tap on
   assert.match(readFileSync('src/keepMapView.ts', 'utf8'), /hit\.kind === 'hall'\) return this\.hooks\.hall\(\)/);
   assert.match(readFileSync('src/castle.ts', 'utf8'), /hall: \(\) => \{ hideQuip\(\); this\.onHall\?\.\(\); \}/);
   const home = readFileSync('src/home.ts', 'utf8');
-  // (CASTLE-SHOP: the Shop's hook follows the Hall's as the Castle's last)
-  assert.match(home, /\(\) => this\.openHall\(\),\n(\s+\/\/[^\n]*\n)?\s+\(\) => this\.openShop\(\),\n\s+\);/, 'the Castle is given the Hall, then the Shop');
+  // (CASTLE-SHOP: the Shop's hook follows the Hall's as the Castle's last; CASTLE-GATES: the Hall's tap opens its page once it stands)
+  assert.match(home, /\(\) => this\.tapFixed\('heroHall'\),\n(\s+\/\/[^\n]*\n)?\s+\(\) => this\.openShop\(\),\n\s+\);/, 'the Castle is given the Hall, then the Shop');
+  assert.match(home, /if \(featureOpen\(this\.meta, g\.feature\)\) return site === 'heroHall' \? this\.openHall\(\)/);
   assert.match(home, /openHall\(this\.meta, \(\) => saveMeta\(this\.meta\)/, 'its page, saving a claimed set');
 });
 

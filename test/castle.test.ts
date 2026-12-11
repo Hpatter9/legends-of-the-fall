@@ -83,7 +83,8 @@ test('old saves load with an empty castle; odd levels are clamped; a castle surv
   const s = store();
   s.setItem('legends.meta', JSON.stringify({ seed: 3, crowns: 50, unlocked: ['knight'], pulls: 2, dry: 1 }));
   const m = loadMeta(1, s);
-  assert.deepEqual(m.castle, newCastle());
+  // (CASTLE-GATES: it had summoned and owns a hero, so its Summoning Sanctum and its Hall of Heroes stand, raised for it on load; no more)
+  assert.deepEqual(m.castle, { ...newCastle(), sanctum: 1, heroHall: 1 });
   assert.equal(m.crowns, 50);
   assert.deepEqual(readCastle({ treasury: 99, barracks: -4, armoury: 'x', mageTower: 2.7 }), { ...newCastle(), treasury: 5, mageTower: 2 });
   m.crowns = 1000;

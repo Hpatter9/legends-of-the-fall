@@ -52,6 +52,17 @@
 /* (Next on the right; the way out, "Skip tutorial", is the standard's small red one on the left: the step's own thing, or its Next, is
    what the eye should go to) */
 .coCard .omPrimary { flex: 0 1 150px; }
-/* (TUTORIAL-REFRESH: Next shut on a step that waits for something done: dimmed, so the eye goes to the line and the lit thing) */
-.coCard .omFoot button.omPrimary:disabled { opacity: 0.6; }
+/* (FIRST-HOUR-2: "Next" is the loud button and "Skip tutorial" the quiet one. FIRST-HOUR-3: on a step that waits for something done, the
+   shut button reads as what to do ("Cast to go on") in a quiet style, no plate; it is the gold "Next" only when a tap of it goes on. Skip is a
+   small underlined word, still red as the owner asked, and still asked once more.) */
+.coVeil .coCard .omFoot button.omPrimary.coWait:disabled {
+  border: 1px dashed #b49a62; border-image: none; background: rgb(20 16 8 / 0.55); box-shadow: none;
+  color: #e9d6a6; font: italic 500 13px var(--body); opacity: 1; filter: none; min-height: 40px;
+}
+.coVeil .coCard .omFoot button.omPrimary.coWait:disabled::before, .coVeil .coCard .omFoot button.omPrimary.coWait:disabled::after { content: none; }
+.coVeil .coCard .omFoot button.omBack.omDanger {
+  border: 0; border-image: none; background: none; box-shadow: none; min-height: 44px; padding: 4px 6px;
+  font: 500 12px var(--body); color: #d27a6e; text-decoration: underline; text-underline-offset: 3px; opacity: 0.85;
+}
+.coVeil .coCard .omFoot button.omBack.omDanger::before, .coVeil .coCard .omFoot button.omBack.omDanger::after { content: none; }
 @media (prefers-reduced-motion: reduce) { .coVeil .om.coCard { animation: none; } }

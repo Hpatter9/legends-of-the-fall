@@ -9,6 +9,7 @@ import { BOOKS, BOOK_PRICE, type BookDef } from './bookData';
 import { grantBook, readersOf } from './books';
 import { shopArmyIndex } from './chestShop';
 import type { Meta } from './meta';
+import { featureOpen } from './castleGates';
 import { mixSeed, Rng } from './rng';
 import { grantTomes, type TomeSize } from './tomes';
 import { readTrade } from './traders';
@@ -79,7 +80,8 @@ export function stockOf(m: Meta, day: number): Stock {
   // (KEPT-RELICS 5: the gear shelf's four pieces were drawn last from this stream: nothing below draws from it)
   const tomes: Ware[] = (Object.entries(TOME_WARES) as [TomeSize, (typeof TOME_WARES)[TomeSize]][]).map(([size, t]) => ({ key: `tome:${size}`, type: 'tome', size, price: t.price, copies: t.copies, standing: t.standing }));
   for (const r of REMEDY_LIST) tomes.push({ key: `remedy:${r.id}`, type: 'remedy', remedy: r.id, price: r.price, copies: r.stock, standing: r.standing });
-  const relics: Ware[] = relicShelf(m.seed, day, m.castle?.armoury ?? 0).map((x) => ({ key: x.key, type: 'relic', relic: x.id, n: x.n, price: x.price, copies: 1, standing: x.standing }));
+  // (CASTLE-GATES: no Relic shelf before the Reliquary stands)
+  const relics: Ware[] = !featureOpen(m, 'relics') ? [] : relicShelf(m.seed, day, m.castle?.armoury ?? 0).map((x) => ({ key: x.key, type: 'relic', relic: x.id, n: x.n, price: x.price, copies: 1, standing: x.standing }));
   return { books, tomes, relics };
 }
 

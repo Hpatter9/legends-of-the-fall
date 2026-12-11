@@ -80,11 +80,30 @@
 .krReveal .rsPlate.krRise::before { display: none; }
 
 /* ---- the fight: a relic acting pops up by the king's disc, then fades (the relics are not shown otherwise) ---- */
-#relicFlourish { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; }
-#relicFlourish .krFlourish { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; animation: krFlourish 1.4s ease-out both; }
-#relicFlourish .krFlourish .krIcon { width: 30px; height: 30px; filter: drop-shadow(0 0 6px var(--krCol, #ffd76a)); }
+#relicFlourish { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 30; pointer-events: none; }
+/* (CASTLE-GATES: larger and named; it rises where it is laid, holds, then flies into the king's seal: `relicFlourish.ts`) */
+#relicFlourish .krFlourish { position: absolute; display: flex; flex-direction: column; align-items: center; width: 46px; margin: -23px 0 0 -23px; animation: krFlourish 1.1s ease-out both; }
+#relicFlourish .krFlourish .krIcon { width: 46px; height: 46px; filter: drop-shadow(0 0 8px var(--krCol, #ffd76a)) drop-shadow(0 2px 3px #000c); }
 #relicFlourish .krFlourish .krPips { display: none; }
-@keyframes krFlourish { 0% { opacity: 0; transform: translateY(14px) scale(0.4); } 18% { opacity: 1; transform: translateY(0) scale(1.25); filter: brightness(1.8); } 34% { transform: scale(1); filter: none; } 70% { opacity: 1; transform: translateY(-6px); } 100% { opacity: 0; transform: translateY(-14px); } }
+#relicFlourish .krFlourishName { margin-top: 3px; padding: 2px 8px; white-space: nowrap; border: 1px solid var(--krCol, #d6b26a); border-radius: 9px; background: #120f09e6; color: #ffe7b0; font: 700 12px/1.2 var(--body); text-shadow: 0 1px 1px #000; box-shadow: 0 2px 6px #000a; }
+#relicFlourish .krFlourish.krFly .krFlourishName { opacity: 0; transition: opacity 0.18s; }
+#relicFlourish .krFlourish.krFade { opacity: 0; transition: opacity 0.5s; }
+@keyframes krFlourish { 0% { opacity: 0; transform: translateY(16px) scale(0.4); } 20% { opacity: 1; transform: translateY(0) scale(1.22); filter: brightness(1.8); } 40% { transform: scale(1); filter: none; } 100% { opacity: 1; transform: translateY(-4px); } }
+
+/* ---- CASTLE-GATES: the king's seal, hung under the fight's top bar (`relicSeal.ts`) ---- */
+#top #relicSeal { position: absolute; right: 10px; top: calc(100% + 4px); z-index: 3; width: 44px; height: 44px; min-width: 44px; padding: 0; display: grid; place-items: center; border: 2px solid #d6b26a; border-radius: 50%; border-image: none; background: radial-gradient(#3a2b14, #140f08); box-shadow: 0 0 0 2px #0009, 0 3px 6px #000b; }
+#top #relicSeal[hidden] { display: none; }
+#top #relicSeal .krIcon { width: 30px; height: 30px; }
+#top #relicSeal .krIcon .krPips { display: none; }
+#relicSeal .krSealPip { position: absolute; right: -5px; bottom: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; border: 1px solid #d6b26a; background: #2b2213; color: #ffe7b0; font: 700 11px/16px var(--body); font-style: normal; text-align: center; }
+#relicSeal.krSealHit { animation: krSealHit 0.6s ease-out; }
+@keyframes krSealHit { 0% { box-shadow: 0 0 0 2px #0009, 0 0 0 #ffd98a; } 35% { box-shadow: 0 0 0 2px #0009, 0 0 18px 6px #ffd98acc; transform: scale(1.12); } 100% { box-shadow: 0 0 0 2px #0009, 0 3px 6px #000b; transform: none; } }
+body.heroLift #top #relicSeal { visibility: hidden; }
+.krSealList { display: flex; flex-direction: column; gap: 6px; }
+.krSealRow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 6px; border: 1px solid #4f4532; border-left: 3px solid var(--krCol, #d6b26a); border-radius: 6px; background: #15120c; }
+.krSealWords { display: flex; flex-direction: column; gap: 1px; min-width: 0; font-size: 12px; line-height: 1.25; color: #d6c9a6; }
+.krSealWords b { color: #ffe7b0; font-size: 13px; }
+.krSealDid { white-space: nowrap; font-size: 11px; }
 
 /* ---- the Relic Altar: a pull's cards land and turn, one after another ---- */
 .krAltarHead { display: flex; gap: 10px; align-items: center; }
@@ -99,7 +118,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .krIcon .krGlow { animation: none !important; opacity: 0.8; }
-  .krIcon .krCombo, .krSocket.krDrop .krIcon, .krReveal .krWord, #relicFlourish .krFlourish, .krAltarHead .krAltarArt, .krPull, .krReveal .rsPlate.krRise { animation: none !important; }
+  .krIcon .krCombo, .krSocket.krDrop .krIcon, .krReveal .krWord, #relicFlourish .krFlourish, #relicSeal.krSealHit, .krAltarHead .krAltarArt, .krPull, .krReveal .rsPlate.krRise { animation: none !important; }
   .krPull { opacity: 1; transform: none; }
 }
 html.lowPower .krIcon .krCombo, html.lowPower .krAltarHead .krAltarArt { animation: none; }
@@ -123,3 +142,26 @@ html.lowPower .krIcon .krGlow { animation: none; opacity: 0.8; }
 .ggShard .ggName { display: grid; gap: 2px; min-width: 0; }
 .ggShard .ggName b { font: 400 15px/1.15 var(--display); color: #f1e2b8; }
 .ggShard .ggName small { font: 400 13px/1.2 var(--body); color: #e6c066; }
+/* CASTLE-GATES: the Sanctum's line saying where the Relic Altar went (the Reliquary) */
+.krAltarNote { margin: 4px 12px; font: 12px/1.3 var(--body); color: #cdbd97; text-align: center; }
+/* CASTLE-GATES: an army's page names the relic its first clear pays */
+.asRelic { display: flex; align-items: center; gap: 5px; margin: 2px 0 0; font: 12px/1.25 var(--body); color: #e6d3a6; }
+.asRelic .krIcon { flex: none; }
+.asRelic .krIcon .krPips { display: none; }
+/* CASTLE-GATES: the Reliquary's head, the three sockets the king carries */
+#krReliquary .krHeadSockets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 4px; }
+#krReliquary .krHeadSockets .krSocket { position: relative; height: 58px; min-height: 0; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 1px solid #9b8050; border-radius: 8px; background: #132519; color: #f1e2be; font: 10.5px/1.1 var(--body); }
+#krReliquary .krHeadSockets .krSocket:not(.full) { border-style: dashed; color: #9d8e6c; }
+#krReliquary .krHeadSockets .krSocket:not(.full)::before { content: '+'; font: 22px/30px var(--display); }
+#krReliquary .krHeadSockets .krSocket small { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#krReliquary .krHeadSockets .krIcon { pointer-events: none; }
+#krReliquary .krHeadSockets .krIcon .krPips { display: none; }
+/* CASTLE-GATES: the first relic's card, as the Reliquary is first built (`gateCard.ts`) */
+#gateFirstRelic .gtSentence { margin: 0 0 8px; font: italic 14px/1.4 var(--body); color: #f1e2be; text-align: center; }
+#gateFirstRelic .gtRelics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+#gateFirstRelic .gtRelic { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; border: 1px solid #4f4532; border-top: 3px solid var(--krCol, #d6b26a); border-radius: 6px; background: #15120c; font: 11.5px/1.15 var(--body); color: #ffe7b0; text-align: center; }
+#gateFirstRelic .gtRelic .krPips { display: none; }
+/* CASTLE-GATES: an old save's note of the buildings raised for it */
+#gateSettled .gtSentence { margin: 0 0 6px; font: 13px/1.35 var(--body); color: #f1e2be; }
+#gateSettled .gtRaised { margin: 0; padding-left: 18px; font: 12.5px/1.35 var(--body); color: #d6c9a6; }
+#gateSettled .gtRaised b { color: #ffe7b0; }

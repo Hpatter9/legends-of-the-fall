@@ -14,7 +14,7 @@
 
 import { ARMIES, armyCleared, totalStars } from './sim/armies';
 import type { Meta } from './sim/meta';
-import { DECREE_STEP_LINE } from './decreeWords';
+import type { GateFeature } from './featureGate';
 
 /** What the save keeps (`Meta.firstSteps`): the steps done, whether the first run has ended, and whether the tutorial is over (skipped,
  *  or a save from before that never needed it). */
@@ -46,6 +46,10 @@ export interface CoachScreen {
   /** FIRST-STEPS 2: a hero on the bench that can neither be placed (one of its kind stands on the field at another grade) nor merged (no
    *  other of its kind and grade in the run). */
   lone?: boolean;
+  /** FIRST-HOUR-2: the cards already shown over this fight (coach marks by id, the Decree's card, the tutorials), and how many it may have
+   *  (`fightCardCap`: one in a save's first runs). A fight step waits for a fight with room. */
+  fightCards?: readonly string[];
+  fightCap?: number;
   /** The fight: how long it has run (ms), and whether a spell can be cast now (a spell aimed at a tile, affordable). */
   fightMs?: number;
   spellReady?: boolean;
@@ -55,6 +59,12 @@ export interface CoachScreen {
   claimable?: number;
   stones?: number;
   castleOpen?: boolean;
+  /** FIRST-HOUR-3: the feature whose building the camp's call points to now ("Raise the …", `campGate`), if it shows one. */
+  gateCall?: GateFeature;
+  /** FIRST-HOUR-3: a new save's camp waits for the Sanctum and its first summon (`sanctumFirst`): the War Room and the Daily wait too. */
+  sanctumFirst?: boolean;
+  /** FIRST-HOUR-2: the features still shut (`shutFeatures`: CASTLE-GATES opens them by building); a step that needs one waits. */
+  shut?: readonly GateFeature[];
 }
 
 /** What the page tells the coach. `tap` is a tap on the step's own lit thing. */
@@ -76,6 +86,8 @@ export type CoachTarget =
   | 'tabHeroes'
   | 'tabRecruit'
   | 'tabCastle'
+  | 'tabSpells'
+  | 'gateCall'
   | 'battle'
   | 'daily'
   | 'continue'
@@ -103,6 +115,8 @@ export interface CoachStep {
   loose?: boolean;
   /** Holds the fight while it is up (the first spell alone). */
   pause?: boolean;
+  /** FIRST-HOUR-2: the feature it teaches; the step waits, loose, for the first screen with that feature open (never a fixed wave). */
+  needs?: GateFeature;
 }
 
 const deploy = (s: CoachScreen) => s.where === 'deploy';
@@ -167,57 +181,26 @@ export const STEPS: readonly CoachStep[] = [
     passIf: fight,
   },
   // (the first fight: the king's spell, held for; that the spells are cast by hand; the heroes' skills)
+  // (FIRST-HOUR-2: the spell's mark needs the spells open: loose, whenever a fight first has a spell ready with them open, in the guided
+  //  run or any run after it; with the spells open from the start, that is the first fight, as before)
   {
     id: 'spell',
-    part: 'run',
+    part: 'any',
+    loose: true,
+    needs: 'spells',
     title: 'Your king\'s magic',
     // (KING-FIRST 4: the king chosen may carry no Heal: the line names no spell; a Basic is free, so one is always ready)
     // (TUTORIAL-REFRESH: the spell button has been low on the right since COMBAT-KING)
-    line: 'The fight waits for you. Tap the spell button low on the right, then a spell, then a tile (or drag out from it).',
+    line: 'The fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.',
     target: 'spell',
     alsoBoard: true,
     pause: true,
     due: (s) => fight(s) && !!s.spellReady && (s.fightMs ?? 0) >= 1500,
     doneOn: ['spell'],
-    // (a fight over before a spell was cast: the next steps go on)
-    passIf: deploy,
   },
-  {
-    // (KING-FIRST 6: the step that showed the Auto spells switch now says the spells are the player's own: there is no switch; the id is
-    // kept, as saves record it)
-    id: 'spellAuto',
-    part: 'run',
-    title: 'Spells by your hand',
-    line: 'Your king\'s spells are yours to cast: Auto fires the heroes\' ultimates, never a spell. A Free spell comes back every few seconds.',
-    target: 'spellAuto',
-    next: true,
-    due: (s) => fight(s),
-    doneOn: ['tap'],
-    passIf: deploy,
-  },
-  {
-    // (DECREE-EXPLAIN: the Decree's crown is the spell fan's last node: what it is, once a fight, and when to tap it)
-    id: 'decree',
-    part: 'run',
-    title: 'Your king\'s Decree',
-    line: DECREE_STEP_LINE,
-    target: 'spellAuto',
-    next: true,
-    due: (s) => fight(s),
-    doneOn: ['tap'],
-    passIf: deploy,
-  },
-  {
-    id: 'skills',
-    part: 'run',
-    title: 'Your heroes\' skills',
-    line: 'Each hero casts its skills on its own, paid from the bar under its face. Tap a skill to read it.',
-    target: 'skill',
-    next: true,
-    due: (s) => fight(s),
-    doneOn: ['skillInfo', 'tap'],
-    passIf: (s) => deploy(s),
-  },
+  // (FIRST-HOUR-2: the first fight has one card, the spell's. "Spells by your hand" and the Decree's mark are gone: the spell's line says a
+  //  Free spell comes back, and the Decree is told by its own card the first time it fills (`decreeCard.ts`). The heroes' skills wait for
+  //  the second fight, after Again. Their ids stay done in older saves, which is harmless.)
   // (between the waves: the lives, a hire with the winnings, the traits, Fight! again)
   {
     id: 'lives',
@@ -270,6 +253,18 @@ export const STEPS: readonly CoachStep[] = [
     passIf: fight,
   },
   {
+    id: 'skills',
+    part: 'run',
+    title: 'Your heroes\' skills',
+    line: 'Each hero casts its skills on its own, paid from the bar under its face. Tap a skill to read it.',
+    target: 'skill',
+    next: true,
+    // (FIRST-HOUR-2: in the second fight, its one card)
+    due: (s) => fight(s),
+    doneOn: ['skillInfo', 'tap'],
+    passIf: (s) => deploy(s),
+  },
+  {
     id: 'onward',
     part: 'run',
     title: 'The road ahead',
@@ -296,7 +291,8 @@ export const STEPS: readonly CoachStep[] = [
     id: 'lone',
     part: 'any',
     title: 'A lone copy',
-    line: 'A copy merges only with another of the same grade. Hire one more like it to merge them, or drag it to Recycle for gold.',
+    // (FIRST-HOUR-2: "Recycle" is not on the screen until a hero is dragged: the line says where it comes from)
+    line: 'A copy merges only with one of its grade. Hire its twin to merge them, or drag it off the bench onto the Recycle spot for gold.',
     target: 'lone',
     next: true,
     loose: true,
@@ -316,6 +312,19 @@ export const STEPS: readonly CoachStep[] = [
     due: (s) => onBattleTab(s) && !!s.runOn,
     doneOn: ['tap'],
   },
+  // (FIRST-HOUR-3, under CASTLE-GATES: the tour leads first to the Castle and the Summoning Sanctum, raised free from the camp's call, then
+  //  to the achievements' stones and Recruit for the first summon; each later tab is shown as its building goes up (`needs`), so no step points at a locked tab. The
+  //  Relics and the Eidolons have no tab: their building's own card says what it opens, `home.gateBuilt`.)
+  {
+    id: 'campCastle',
+    part: 'camp',
+    title: 'Raise the Sanctum',
+    line: 'The Castle is open, and its first building is free: the Summoning Sanctum, where stones call new heroes. Tap here to raise it.',
+    target: 'gateCall',
+    loose: true,
+    due: (s) => onBattleTab(s) && s.gateCall === 'summoning',
+    doneOn: ['tap'],
+  },
   {
     id: 'campTrophy',
     part: 'camp',
@@ -327,24 +336,37 @@ export const STEPS: readonly CoachStep[] = [
     doneOn: ['tap'],
   },
   {
+    id: 'campRecruit',
+    part: 'camp',
+    title: 'Your first summon',
+    line: 'The Sanctum stands. Tap Recruit and spend a stone: each gives a shard of a hero, and enough shards bring a new one.',
+    target: 'tabRecruit',
+    loose: true,
+    needs: 'summoning',
+    due: (s) => home(s) && (s.stones ?? 0) > 0,
+    doneOn: ['tap'],
+  },
+  {
     id: 'campHeroes',
     part: 'camp',
     title: 'Your heroes',
     // (TUTORIAL-REFRESH: the Heroes tab is the Hero Field; the roster and its Upgrade all are gone)
-    line: 'Heroes keep their levels after a run. In the Heroes tab, tap one on the field for its skills and rank.',
+    line: 'The Hall of Heroes stands. Heroes keep their levels after a run: in the Heroes tab, tap one for its skills and rank.',
     target: 'tabHeroes',
     loose: true,
+    needs: 'heroes',
     due: home,
     doneOn: ['tap'],
   },
   {
-    id: 'campRecruit',
+    id: 'campSpells',
     part: 'camp',
-    title: 'Summoning',
-    line: 'You hold summoning stones. Spend them in Recruit for new heroes.',
-    target: 'tabRecruit',
+    title: 'Your king\'s spells',
+    line: 'The Mage Tower stands. In the Spells tab, learn your king\'s spells and set them in the slots; cast them from the spell button in battle.',
+    target: 'tabSpells',
     loose: true,
-    due: (s) => home(s) && (s.stones ?? 0) > 0,
+    needs: 'spells',
+    due: home,
     doneOn: ['tap'],
   },
   {
@@ -355,7 +377,7 @@ export const STEPS: readonly CoachStep[] = [
     line: 'Choose your battle on the war table: tap an army\'s camp for its tiers and what it is weak to. The quest board waits by the keep.',
     target: 'battle',
     loose: true,
-    due: onBattleTab,
+    due: (s) => onBattleTab(s) && !s.sanctumFirst,
     doneOn: ['tap'],
   },
   {
@@ -366,17 +388,7 @@ export const STEPS: readonly CoachStep[] = [
     target: 'daily',
     next: true,
     loose: true,
-    due: onBattleTab,
-    doneOn: ['tap'],
-  },
-  {
-    id: 'campCastle',
-    part: 'camp',
-    title: 'The Castle',
-    line: 'The Castle is open. Tap it, then a glowing + on the map, to raise your first building.',
-    target: 'tabCastle',
-    loose: true,
-    due: (s) => home(s) && !!s.castleOpen,
+    due: (s) => onBattleTab(s) && !s.sanctumFirst,
     doneOn: ['tap'],
   },
 ];
@@ -398,6 +410,8 @@ export const runPartOn = (fs: FirstSteps | undefined): boolean => coachOn(fs) &&
 /** Whether a step is open to the save's tutorial now: its part's time has come and it is not done. */
 function open(fs: FirstSteps, st: CoachStep, s: CoachScreen): boolean {
   if (fs.done.includes(st.id)) return false;
+  // (FIRST-HOUR-2: its feature still shut: it waits)
+  if (st.needs && s.shut?.includes(st.needs)) return false;
   // (whenever it first comes: the guided run, or any run after it)
   if (st.part === 'any') return true;
   if (st.part === 'run') {
@@ -439,11 +453,18 @@ export function settleScreen(fs: FirstSteps | undefined, s: CoachScreen): boolea
  *  is not clear. */
 export function currentStep(fs: FirstSteps | undefined, s: CoachScreen): CoachStep | null {
   if (!coachOn(fs) || !s.clear) return null;
-  for (const st of STEPS) if (st.loose && open(fs, st, s) && st.due(s)) return st;
+  for (const st of STEPS) if (st.loose && open(fs, st, s) && st.due(s) && roomInFight(st, s)) return st;
   if (fs.ran || !s.armyRun || s.runOver) return null;
   const id = RUN_ORDER.find((x) => !fs.done.includes(x));
   const st = id ? stepOf(id)! : null;
-  return st && open(fs, st, s) && st.due(s) ? st : null;
+  return st && open(fs, st, s) && st.due(s) && roomInFight(st, s) ? st : null;
+}
+
+/** FIRST-HOUR-2: a step over a fight only while the fight has room for it: no other card shown over it yet, or itself the one shown. */
+export function roomInFight(st: CoachStep, s: CoachScreen): boolean {
+  if (s.where !== 'fight') return true;
+  const shown = s.fightCards ?? [];
+  return shown.includes(st.id) || shown.length < (s.fightCap ?? Infinity);
 }
 
 /** An event, or the screen, finishes the step on show. Returns whether it did (to save, and move on). */
@@ -509,3 +530,41 @@ export function placeCoach(anchor: CoachBox, keep: readonly CoachBox[], size: { 
   const pool = fit.length ? fit : cands.map((c) => ({ ...c, y: Math.min(lowest, Math.max(highest, c.y)) }));
   return pool.reduce((a, b) => (cost(b) < cost(a) ? b : a));
 }
+
+/** FIRST-HOUR-3: where the spell's card goes while a spell waits for its tile: low on the screen, clear of the board's middle where the
+ *  player aims, and above the spell button (`button`) if the bottom would cover it. Centred across. */
+export function aimPlace(size: { w: number; h: number }, view: { w: number; h: number }, button: CoachBox | null, margin = 8): { x: number; y: number; side: 'above' | 'below'; w?: number } {
+  const x = Math.max(margin, (view.w - size.w) / 2);
+  const y = view.h - margin - size.h;
+  if (!button || !meets({ x, y, w: size.w, h: size.h }, button)) return { x, y, side: 'above' };
+  // (the spell button in the way: the card narrows to stand low beside it, over the heroes' rows, the whole board clear for the aim;
+  // its height grows as its words wrap)
+  const w = Math.floor(button.x - 2 * margin);
+  if (w >= 220) {
+    const h = size.w > w ? Math.ceil((size.h * size.w) / w) : size.h;
+    const low = view.h - margin - h;
+    if (low >= view.h * 0.62) return { x: margin, y: low, side: 'above', w };
+  }
+  // (no room beside it: the top of the screen instead, out of the board's middle third)
+  return { x, y: margin, side: 'above' };
+}
+
+/** FIRST-HOUR-3: on a step that waits for something done, the shut button says what does it ("Cast to go on"), in the quiet style; it
+ *  is the gold "Next" only on a step a tap of it finishes. */
+const GO_ON: Partial<Record<CoachTarget, string>> = {
+  hire: 'Hire to go on',
+  bench: 'Place a hero to go on',
+  pair: 'Merge to go on',
+  fight: 'Fight to go on',
+  skill: 'Tap a skill to go on',
+  spell: 'Cast to go on',
+  trophy: 'Claim to go on',
+  tabRecruit: 'Open Recruit to go on',
+  tabHeroes: 'Open Heroes to go on',
+  tabSpells: 'Open Spells to go on',
+  gateCall: 'Tap the call to go on',
+  battle: 'Choose a battle to go on',
+  continue: 'Continue to go on',
+  lone: 'Merge or recycle to go on',
+};
+export const goOnWord = (step: CoachStep): string => (step.next ? 'Next' : GO_ON[step.target] ?? 'Do it to go on');

@@ -149,7 +149,7 @@ test('the rewards: a row for each thing a quest can pay, in the order it is paid
   assert.deepEqual(rows.map((r) => r.kind), ['crowns', 'stones', 'chest', 'ore', 'tome', 'tome', 'shards', 'book', 'keepsake']);
   assert.deepEqual(rows[0], { kind: 'crowns', n: 300, text: 'crowns' });
   assert.deepEqual(rows[1], { kind: 'stones', n: 2, text: 'summoning stones' });
-  assert.deepEqual(rows[2], { kind: 'chest', ref: 'silver', text: 'A silver chest, on the cart at the camp' });
+  assert.deepEqual(rows[2], { kind: 'chest', ref: 'silver', text: 'A silver chest, waiting at the camp' });
   assert.equal(rows[3].n, 4);
   assert.equal(rows[3].ref, 'blade');
   assert.deepEqual(rows[4], { kind: 'tome', n: 3, ref: 'small', text: 'small XP tomes' });

@@ -537,8 +537,9 @@ export function shortNum(n: number): string {
 /** Whether the fight is paused for the stats panel (the owner: "Fights pause when you click on a character mid battle so you can inspect
  *  your hero"): a hero picked mid-fight, and the spell fan not aiming (its own pace, or its "Pause while aiming", has the say then). Only
  *  the page's clock stops stepping the battle; nothing in the battle changes, and a show already playing runs on its own clock. */
-export function inspectPaused(phase: string, picked: number | null, aiming: boolean): boolean {
-  return phase === 'fight' && picked !== null && !aiming;
+export function inspectPaused(phase: string, picked: number | null, aiming: boolean, seal = false): boolean {
+  // (CASTLE-GATES: the king's seal's card, the relics the fight carries, holds it too)
+  return phase === 'fight' && (picked !== null || seal) && !aiming;
 }
 
 /** How dark the paused board's shade is (the director: about half): the picked hero stands lit above it. */

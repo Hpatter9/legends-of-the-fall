@@ -1,0 +1,56 @@
+[
+ {
+  "at": "0:08",
+  "run": 4,
+  "heroes": 6,
+  "stars": 6,
+  "crowns": 946,
+  "stones": 0,
+  "built": "sanctum+heroHall+mageTower+armoury",
+  "call": "",
+  "works": ""
+ },
+ {
+  "at": "9:52",
+  "run": 4,
+  "heroes": 6,
+  "stars": 6,
+  "crowns": 1494,
+  "stones": 0,
+  "built": "sanctum+heroHall+mageTower+armoury",
+  "call": "",
+  "works": ""
+ },
+ {
+  "at": "10:06",
+  "run": 5,
+  "startHeroes": 6
+ },
+ {
+  "at": "19:30",
+  "run": 5,
+  "heroes": 6,
+  "stars": 6,
+  "crowns": 1566,
+  "stones": 0,
+  "built": "sanctum+heroHall+mageTower+armoury",
+  "call": "",
+  "works": ""
+ },
+ {
+  "at": "19:42",
+  "run": 6,
+  "startHeroes": 6
+ },
+ {
+  "at": "31:07",
+  "run": 6,
+  "heroes": 6,
+  "stars": 6,
+  "crowns": 1638,
+  "stones": 0,
+  "built": "sanctum+heroHall+mageTower+armoury",
+  "call": "",
+  "works": ""
+ }
+]

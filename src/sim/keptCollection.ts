@@ -14,6 +14,7 @@
 
 import type { Meta } from './meta';
 import { mixSeed, Rng } from './rng';
+import { featureOpen } from './castleGates';
 import { KEPT, KEPT_IDS, KEPT_RELICS, isKeptId, RANK_MAX, ranksOf, SOCKETS, type KeptId, type KeptLoadout, type KeptRarity } from './keptRelics';
 
 /** The collection in a save. */
@@ -167,7 +168,8 @@ export function socketsOf(m: Meta): (KeptId | null)[] {
 
 /** What a run carries: the set relics, at their ranks. None with the switch off. */
 export function loadoutOf(m: Meta): KeptLoadout | undefined {
-  if (!KEPT_RELICS.on) return undefined;
+  // (CASTLE-GATES: the king carries none before the Reliquary stands)
+  if (!KEPT_RELICS.on || !featureOpen(m, 'relics')) return undefined;
   const r = reliquaryOf(m);
   const load = r.set.filter((id): id is KeptId => !!id && !!r.ranks[id]).map((id) => ({ id, rank: r.ranks[id]! }));
   return load.length ? load : undefined;
@@ -319,7 +321,8 @@ export const FEAT_RELIC: Readonly<Record<keyof Feats, KeptId>> = { karnok: 'karn
 
 /** Give each Unique whose feat is done and that is not yet held. Returns those given (the page reveals each). */
 export function settleFeats(m: Meta, feats: Feats): KeptId[] {
-  if (!KEPT_RELICS.on) return [];
+  // (CASTLE-GATES: a feat done before the Reliquary stands gives its Unique once it is built)
+  if (!KEPT_RELICS.on || !featureOpen(m, 'relics')) return [];
   const out: KeptId[] = [];
   for (const [k, id] of Object.entries(FEAT_RELIC) as [keyof Feats, KeptId][]) if (feats[k] && grantUnique(m, id)) out.push(id);
   return out;
@@ -337,3 +340,12 @@ export function markSeen(m: Meta, id: KeptId): void {
 
 /** The collection's tally: how many held, of how many. */
 export const heldCount = (m: Meta): number => KEPT_IDS.filter((id) => owned(m, id)).length;
+
+/** CASTLE-GATES: the relic shards a save earned before the Reliquary stood (a first clear's own relic, the bosses' trophies), paid as it is
+ *  first built. Returns what was paid (the page reveals each relic it unlocked or ranked up). */
+export function payOwed(m: Meta): ShardGain[] {
+  if (!featureOpen(m, 'relics') || !m.relicOwed?.length) return [];
+  const out = m.relicOwed.map((x) => addShards(m, x.id, x.n));
+  delete m.relicOwed;
+  return out;
+}

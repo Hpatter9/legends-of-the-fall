@@ -4,6 +4,9 @@ import './storageSafe';
 import { lecternLine } from './sim/lectern';
 import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
 import { pickKing } from './kingPick';
+import { titleBeat } from './titleBeat';
+import { featureOpen, shutFeatures, type GateFeature } from './featureGate';
+import { holdForGate, sanctumFirst, sanctumStones } from './sim/firstSummon';
 import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { countCasts, passivesOf, settleCasts } from './sim/spellPassives';
 import { DAILY_XP, gainKingXp, kingLevel, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
@@ -104,7 +107,7 @@ import { farewellOf, guestBoost, guestLevel, guestOf, guestOwned, splitGuestXp }
 import { sitOutWords, twinNote, twinWords } from './oneEachNote';
 import { afterFight, canAutoQuest, maxSpeed, spendTicket, startAuto, startAutoDaily, startAutoQuest, stopAuto, type AutoReplay } from './sim/autoReplay';
 import { Gacha } from './gacha';
-import { queueReveal } from './summonTarot';
+import { queueReveal, revealing } from './summonTarot';
 import { Events } from './events';
 import { TowerView } from './towerView';
 import { updateAltarHud } from './altarHud';
@@ -145,7 +148,8 @@ import { initPhoneBack } from './phoneBack';
 import { DuelShow } from './duelShow';
 import { noteWar } from './sim/council';
 import { menuChoice, menuFoot, menuNote, menuSection, ornateMenu, type OrnateMenu } from './ornateMenu';
-import { dueAt, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
+import { countRunBegun, easyStartFor, fightCardCap, mayStopFight } from './firstHourRules';
+import { dueAtDeploy, dueAtFight, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
 import { bindTutorials, showTutorial } from './tutorialView';
 import { warmGearTextures } from './render/gearTex';
 import { tauntFor, wavesTaunts } from './tauntCutRules';
@@ -309,6 +313,8 @@ import { DECREE_TUTORIAL, decreeOfRuler } from './decreeWords';
 import { keptMode, settleKept } from './sim/keptFeats';
 import { loadoutOf } from './sim/keptCollection';
 import { RelicFlourish } from './relicFlourish';
+import { RelicSeal } from './relicSeal';
+import { gateOfSite } from './sim/castleGates';
 import { revealRelics } from './reliquaryView';
 import { unseen } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
@@ -492,7 +498,9 @@ class Game {
   /** RUNE-FLOAT (docs/notes/rune-float.md): the runes floating over the bench bar, and the runes circling the heroes who wear them. */
   private runeFloat!: RuneFloat;
   /** KEPT-RELICS: the king's relics, unseen in a fight but for a flourish by his disc as each acts (`relicFlourish.ts`). */
-  private flourish = new RelicFlourish();
+  private flourish = new RelicFlourish(() => this.seal.rect(), (id) => this.seal.landed(id));
+  /** CASTLE-GATES: the king's seal under the top bar, on the deploy and in the fight: the relics the run carries, and what each has done. */
+  private seal = new RelicSeal();
   private runeOrbit = new RuneOrbit();
   /** The heroes the held rune can go on (their tiles lit), and the one under the finger. */
   private runeLit: { kinds: readonly string[]; hot?: { kind: string; ok: boolean } } | null = null;
@@ -598,7 +606,7 @@ class Game {
     await loadAwakenedSheets(Object.keys(this.meta.awakened ?? {}));
     // (PAUSE-TIPS: a save's first load with the tutorials marks what it already has open as seen, so a veteran is not flooded)
     settleTutorials(this.meta);
-    bindTutorials(() => this.meta, () => saveMeta(this.meta));
+    bindTutorials(() => this.meta, () => saveMeta(this.meta), revealing);
     // (FIRST-STEPS: a new save is guided through its first run and the camp; a save from before that has played past its first run is not.
     // The old bubbles it says better stay quiet while it is on, the rest wait until its run's steps are over, and none shows beside a mark)
     settleFirstSteps(this.meta);
@@ -614,7 +622,11 @@ class Game {
       if (seed) {
         chooseKing(this.meta, 'iron_stag');
         setSetting('ruler', 'iron_stag');
-      } else await pickKing(this.meta);
+      } else {
+        // (FIRST-HOUR-2: the game's name and a line of its story come first)
+        await titleBeat();
+        await pickKing(this.meta);
+      }
       saveMeta(this.meta);
     }
     if (needsStarter(this.meta)) {
@@ -669,6 +681,9 @@ class Game {
     let runRaw: string | null = null;
     this.run = (!seed && loadRun(localStorage, (raw) => (runRaw = raw))) || armyRun(seed || (Date.now() % 100000) + 1, ARMIES[0].id, this.meta.party, this.meta.castle);
     if (runRaw !== null) await tellUnreadable(keepUnreadable(runRaw, localStorage, RUN_UNREADABLE_KEY), 'run');
+    // (FIRST-HOUR-2 B: the board laid here is a new save's guided run, played without passing `startRun`: a run made fresh, not loaded, is
+    //  marked for the first runs' easier hiring as `startRun` marks one)
+    if (!seed && this.run.mode?.kind === 'army' && this.run.easyStart === undefined && this.run.summons === 0 && this.run.roster.length === 0 && easyStartFor(this.meta)) this.run.easyStart = true;
     // (IPHONE-SAVES 2: the keep, and a run at its deploy, written as the page is hidden or put away: iOS gives no beforeunload, and a
     // Safari tab in the background may be thrown away and loaded again from what was saved. `flushRules.ts`)
     const flush = (): void => {
@@ -741,7 +756,8 @@ class Game {
           if (loadRun()) saveRun(this.run);
           this.home.open();
         }),
-      onRecruit: () => this.gacha.open(),
+      // (CASTLE-GATES: summoning opens with the Summoning Sanctum)
+      onRecruit: () => (featureOpen(this.meta, 'summoning') ? this.gacha.open() : this.home.shutCard('summoning')),
       onSummon: (n, play) => this.gacha.summon(n, (got) => play(got)),
       onDaily: () => {
         if (dailyInProgress(loadRun(), todayKey())) return this.resume();
@@ -803,6 +819,7 @@ class Game {
       },
       // (DEPTH-BUILD: a bond scene due plays when the camp or the castle opens, one at a time)
       onOpened: () => {
+        this.flushGates();
         if (!this.scenesOn()) return;
         const id = bondScenesDue(this.meta, (x) => seenScene(this.meta, x))[0];
         const sc = id ? SCENES[id] : undefined;
@@ -825,6 +842,15 @@ class Game {
         if (learnt.length) {
           saveMeta(this.meta);
           toastSpells(learnt);
+        }
+        // (CASTLE-GATES: a building that opens a feature has its own card the first time it stands; FIRST-HOUR-3: one that stands while a
+        //  fight runs waits for the next deploy screen or the camp, so no build's card stops a fight)
+        const gate = gateOfSite(site);
+        // (FIRST-HOUR-3: the Sanctum on a new save puts the first summon in hand)
+        if (gate?.feature === 'summoning' && sanctumStones(this.meta)) saveMeta(this.meta);
+        if (gate && siteLevel(this.meta.castle, site) === 1) {
+          if (!this.homeUp && this.b?.phase === 'fight') return void this.gateWaiting.push(gate.feature);
+          return this.home.gateBuilt(gate.feature);
         }
         // (a popup, no cinematic: UI batch 1)
         showBuilt(site, siteLevel(this.meta.castle, site, site === 'chapel'));
@@ -855,7 +881,7 @@ class Game {
     });
     // (the map opening or closing changes the music)
     new MutationObserver(() => this.syncScene()).observe($('towerMap'), { attributes: true, attributeFilter: ['hidden'] });
-    this.party = new Party(this.meta, () => this.home.open());
+    this.party = new Party(this.meta, () => this.home.open(), (then) => this.home.openReliquary(then));
     bindSpellbook(this.meta, () => {
       saveMeta(this.meta);
       this.home.refresh();
@@ -1544,11 +1570,14 @@ class Game {
     }
   }
 
-  /** KEPT-RELICS: where a relic's flourish pops up: by the king's disc, while the fight (or its deploy) carries relics and the disc shows. */
+  /** KEPT-RELICS: where a relic's flourish pops up: by the king's disc, while the fight (or its deploy) carries relics. CASTLE-GATES: a
+   *  flourish rises whether the disc shows or not (over the board's middle when it does not), and the king's seal shows with it. */
   private placeFlourish(b: Battle): void {
-    const on = !!b.keptRelics && (b.phase === 'deploy' || b.phase === 'fight') && this.kingField.root.visible && this.kingField.root.alpha > 0.5 && !this.homeUp;
-    this.flourish.set(on ? b.keptRelics : undefined);
-    if (!on) return this.flourish.place(null);
+    const carries = !!b.keptRelics && (b.phase === 'deploy' || b.phase === 'fight') && !this.homeUp;
+    this.flourish.set(carries ? b.keptRelics : undefined);
+    this.seal.show(b, carries);
+    const disc = carries && this.kingField.root.visible && this.kingField.root.alpha > 0.5;
+    if (!disc) return this.flourish.place(null);
     const feet = this.kingField.feet();
     const parent = this.kingField.root.parent ?? this.kingField.root;
     const g = parent.toGlobal(feet);
@@ -1990,7 +2019,9 @@ class Game {
     this.refresh();
     reclearQuip();
     // (PAUSE-TIPS: what has opened since the last wave is explained before this one's first tick; an auto-replay explains nothing)
-    this.waveTips = this.auto ? [] : dueAt(this.meta, 'fight').slice(0, WAVE_CAP);
+    this.waveTips = this.auto ? [] : dueAtFight(this.meta).slice(0, WAVE_CAP);
+    // (FIRST-HOUR-2: the cards over this fight, counted afresh)
+    this.fightCards = [];
   }
 
   /** Where to point a speech bubble at a hero of this kind on the board: above the head of one of their sprites (page pixels), or null. */
@@ -2375,7 +2406,7 @@ class Game {
       else if (!held && !this.intro && !this.ultm.queue.current && !this.eid.long && !this.taunts.busy && $('bossCard').hidden) return this.showWaveTips();
     }
     // (DECREE-EXPLAIN: the first time a Decree fills in a fight the player plays, its card, the fight held: once a save, never over a show)
-    if (b.phase === 'fight' && !this.auto && !this.decreeCardUp && decreeReady(b) && !tutorialSeen(this.meta, DECREE_TUTORIAL) && !held && !this.intro && !this.ultm.queue.current && !this.eid.long && !this.taunts.busy && $('bossCard').hidden) return this.showDecreeCard(true);
+    if (b.phase === 'fight' && !this.auto && !this.decreeCardUp && decreeReady(b) && !tutorialSeen(this.meta, DECREE_TUTORIAL) && mayStopFight(this.meta, this.fightCards, 'decree') && !document.getElementById('coachCard') && !held && !this.intro && !this.ultm.queue.current && !this.eid.long && !this.taunts.busy && $('bossCard').hidden) return this.showDecreeCard(true);
     // (EIDOLONS: the call's cinematic moves on in real time; it may outlast the fight its strike ended)
     // (FREEZE-FIX: no show outlives the fight. The owner's freeze was a wave's end waiting, 10 to 20 s or for good, on shows with
     // nothing left to strike: once the fight is over the call and the moment playing are cut to a second of aftermath at most, and
@@ -2443,7 +2474,8 @@ class Game {
       // (THUMB-HUD: a little slower while the spell fan is open or a spell is aimed, eased in and out; the renderer's clock only)
       this.aimPace = aimRate(this.aimPace, this.fan.aiming || !!this.spell, Math.min(dt, 250), settings().aimPause === true);
       // (ULT-BAR's companion: a hero's stats open, the fight waits for the player; the page's clock only, as the aim's pause)
-      const inspecting = inspectPaused(b.phase, this.hud.picked, this.fan.aiming || !!this.spell);
+      // (CASTLE-GATES: the king's seal's card holds the fight the same way)
+      const inspecting = inspectPaused(b.phase, this.hud.picked, this.fan.aiming || !!this.spell, this.seal.isOpen);
       this.showInspectPause(inspecting);
       this.acc += inspecting ? 0 : Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current || this.eid.long) * this.ultm.queue.rate * this.fx.timeScale() * this.aimPace;
       // (EIDOLONS: the strike's one tick, let through on the cinematic's first blow)
@@ -2470,6 +2502,7 @@ class Game {
         this.guard('the effects', () => this.fx.show(b, events));
         this.kingField.events(events, b);
         for (const e of events) if (e.kind === 'kept') this.flourish.pulse(e.id);
+        this.seal.events(events);
         // (RUNE-FLOAT: where the last foe fell, for a dropped rune to pop out of)
         this.noteFoesDown(b);
         this.noteHeat(b, events);
@@ -3828,6 +3861,9 @@ class Game {
   private pauseCard: OrnateMenu | null = null;
   /** The tutorials due as this wave's fight begins (`dueAt`: at most `WAVE_CAP`), shown before its first tick. */
   private waveTips: TutorialId[] = [];
+  /** FIRST-HOUR-2: the cards shown over this fight so far (coach marks by id, 'decree', the tutorials' ids); in a save's first runs one at
+   *  most (`mayStopFight`). */
+  private fightCards: string[] = [];
 
   /** Hold the fight where it is: the renderer stops stepping the battle (the sim is never touched), the shows and effects stand still,
    *  the sound's clock stops, and the picture is drawn at a few frames a second. `asked`: the player's own tap (else the page hid). */
@@ -3852,6 +3888,7 @@ class Game {
     const id = (b.spells.decree?.id ?? decreeOfRuler(settings().ruler)) as DecreeId;
     if (!DECREES[id]) return;
     this.decreeCardUp = true;
+    if (first && b.phase === 'fight') this.fightCards.push('decree');
     const hold = b.phase === 'fight' && !this.paused;
     if (hold) this.pauseFight('tips', false);
     if (first) {
@@ -3940,6 +3977,9 @@ class Game {
         return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
       },
       skipped: () => tips.skipAll(),
+      shown: (id) => {
+        if (this.b.phase === 'fight' && !this.fightCards.includes(id)) this.fightCards.push(id);
+      },
     });
   }
 
@@ -4020,7 +4060,7 @@ class Game {
     if (this.homeUp) {
       const h = this.home.coachInfo();
       const gacha = !$('gacha').hidden;
-      return { where: 'home', clear: !over && !h.covered && !gacha, tab: h.tab, runOn: h.runOn, claimable: h.claimable, stones: h.stones, castleOpen: h.castleOpen };
+      return { where: 'home', clear: !over && !h.covered && !gacha, tab: h.tab, runOn: h.runOn, claimable: h.claimable, stones: h.stones, castleOpen: h.castleOpen, gateCall: h.gateCall, sanctumFirst: h.sanctumFirst, shut: shutFeatures(this.meta) };
     }
     const run = this.run;
     const armyRun = run.mode?.kind === 'army' && !this.auto && !this.standOn && !document.body.classList.contains('towerUp');
@@ -4041,12 +4081,21 @@ class Game {
       fits: b.phase === 'deploy' ? this.coachSpot() !== null : undefined,
       lone: b.phase === 'deploy' && this.coachLone() !== null,
       fightMs: b.t,
-      spellReady: b.phase === 'fight' && kingCastList(this.meta, settings().ruler).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
+      fightCards: this.fightCards,
+      fightCap: fightCardCap(this.meta),
+      shut: shutFeatures(this.meta),
+      spellReady: b.phase === 'fight' && featureOpen(this.meta, 'spells') && kingCastList(this.meta, settings().ruler).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
     };
   }
 
   /** The board whose deploy screen has had its tutorials (or had none due). */
   private deployTipsFor: Battle | null = null;
+  /** FIRST-HOUR-3: the gate buildings that stood while a fight ran, their cards waiting for the next deploy screen or the camp. */
+  private gateWaiting: GateFeature[] = [];
+  private flushGates(): void {
+    const f = this.gateWaiting.shift();
+    if (f) this.home.gateBuilt(f);
+  }
 
   /** The deploy screen's tutorials (at most `WAVE_CAP`), once nothing else is over the board: no card, film, event, march, taunt or
    *  challenge. Nothing runs on a deploy screen, so nothing is held; Fight! waits under the card. */
@@ -4054,7 +4103,15 @@ class Game {
     if (!$('home').hidden || !$('result').hidden || !$('bossCard').hidden || this.taunts.busy || this.duelWait || this.duelCard || this.chain.active) return;
     if (document.body.classList.contains('towerUp') || document.querySelector('.omVeil, .rvCard, .unlock, .earnedArrival, .chestShow, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden])')) return;
     this.deployTipsFor = this.b;
-    const ids = dueAt(this.meta, 'deploy').slice(0, WAVE_CAP);
+    // (FIRST-HOUR-3: a building's card held through a fight comes first, alone)
+    if (this.gateWaiting.length) return this.flushGates();
+    // (FIRST-HOUR-2: the first rune floating over the bar is told by its card here; the old bubble for it is counted seen)
+    if (!this.meta.runeMet && (this.run.runes?.bag.length ?? 0) > 0) {
+      this.meta.runeMet = true;
+      saveMeta(this.meta);
+      tips.cover(['runes']);
+    }
+    const ids = dueAtDeploy(this.meta);
     const next = (i: number): void => {
       if (i >= ids.length) return;
       showTutorial(ids[i], { index: i, count: ids.length }, () => {
@@ -4069,6 +4126,7 @@ class Game {
   /** The wave's tutorials, one after another (at most `WAVE_CAP`), the fight held until the last is closed. Each is seen once a save. */
   private showWaveTips(): void {
     const ids = this.waveTips.splice(0);
+    this.fightCards.push(...ids);
     this.pauseFight('tips', false);
     const next = (i: number): void => {
       if (i >= ids.length) return this.resumeFight();
@@ -4415,6 +4473,10 @@ class Game {
     // (POPUP-GUARD: a new run's notices start empty; its recap lists what its toasts said)
     if (this.noticeRun !== run.seed || !run.recap?.fights) clearNotices();
     this.noticeRun = run.seed;
+    // (FIRST-HOUR-2 B: a new army run in a save's first runs hires more easily; marked once, as it begins, before it is counted)
+    if (run.mode?.kind === 'army' && run.easyStart === undefined && run.summons === 0 && run.roster.length === 0 && easyStartFor(this.meta)) run.easyStart = true;
+    // (FIRST-HOUR-2: an army run begun is counted toward the first runs' end; one taken up again is not, by its seed)
+    if (run.mode?.kind === 'army' && countRunBegun(this.meta, run.seed)) saveMeta(this.meta);
     // (DEPTH-BUILD: an army run keeps a snapshot of the bonds as it starts, so its fights replay)
     if (run.mode?.kind === 'army' && !run.bonds) {
       const snap = bondSnapshot(this.meta);
@@ -4645,7 +4707,7 @@ class Game {
     }
     if (this.run.cleared && this.run.mode?.kind === 'daily') {
       this.closeResult();
-      return this.home.open(this.dailyPay?.counted ? 'Daily cleared! The daily chest is on the cart.' : 'Daily cleared in practice.');
+      return this.home.open(this.dailyPay?.counted ? 'Daily cleared! The daily chest waits at the camp, bottom left.' : 'Daily cleared in practice.');
     }
     // (the Warchief's Muster won: home, and the Dark Council's Fallen, where his Head now hangs)
     if (this.run.cleared && this.run.mode?.kind === 'muster') {
@@ -4854,6 +4916,14 @@ class Game {
     this.home.open();
     // (FIRST-HOUR 2, the director's call: a clear that opens the next army shows that army's card, not the cleared one's with Hard chosen,
     // which is a much harder step. Otherwise a chest this clear earned went to the stash and the army's own card opens, its chest ticked.)
+    // (FIRST-HOUR-3: a new save's camp shows the Sanctum's call first; the next army's card waits until the first summon is made)
+    if (sanctumFirst(this.meta, true)) return;
+    // (FIRST-HOUR-3: and, once per gate, while a building's call stands open with its price in hand, the camp, its call glowing)
+    if (holdForGate(this.meta)) {
+      saveMeta(this.meta);
+      this.home.open();
+      return;
+    }
     const focus = armiesFocusAfterClear(army.id, next?.id, !!this.runStars?.chests.length);
     // (the card's own button goes to the new army; Continue to the armies, on the one just cleared)
     const before = next ? ARMIES[armyIndex(next.id) - 1] : undefined;
@@ -5757,7 +5827,8 @@ class Game {
   private setUpFan(): void {
     this.fan = new SpellFan({
       battle: () => this.b,
-      spells: () => kingCastList(this.meta, settings().ruler),
+      // (CASTLE-GATES: no king's spells before the Mage Tower stands; the Decree, the ruler's own, stays)
+      spells: () => (featureOpen(this.meta, 'spells') ? kingCastList(this.meta, settings().ruler) : []),
       armed: () => this.spell,
       arm: (id) => {
         this.spell = id;
@@ -5849,8 +5920,10 @@ class Game {
     // node's cost and greying; the Decree it cast is the fan's last node)
     // (THUMB-HUD: the fan shuts when the fight ends)
     if (b.phase !== 'fight' && (this.fan.open || this.fan.pressing)) this.fan.close();
+    // (FIRST-HOUR-3: the spells came mid-run, as the Mage Tower stood: the Decree's lone crown gives way to the book, with its flourish)
+    if (!this.fan.open && !this.fan.pressing && this.fan.stale()) this.buildSpells();
     this.fan.refresh();
-    if (b.spells.mana >= 3) tips.offer('mana', this.fan.button);
+    if (b.spells.mana >= 3 && featureOpen(this.meta, 'spells')) tips.offer('mana', this.fan.button);
     const caster = b.phase === 'fight' ? b.units.find((u) => u.side === 'hero' && u.alive && u.ks?.at1 !== undefined) : undefined;
     if (caster) tips.offer('skill', () => this.spriteBox(caster.id));
     if (b.phase === 'fight' && !b.autoUlt && b.units.some((u) => u.alive && ultFull(u))) tips.offer('ult', $('fightHud'));
@@ -6120,7 +6193,7 @@ class Game {
     const combo = b.phase === 'deploy' ? comboOf(b.units.filter((u) => u.side === 'hero' && !UNITS[u.def].summon).map((u) => u.def)) : undefined;
     const deployCombo = combo ? ` · ${COMBO_NAME}: ${combo.name}` : '';
     $('status').textContent =
-      b.phase === 'deploy' ? (this.chosen ? `Place the ${this.defOf(this.chosen).name}` : this.questBlock() ? `${stage} · ${this.questBlock()}` : benchFull(run) ? `${stage} · bench full: merge or recycle a hero to hire` : n ? `${stage} · ${this.placedWords(n)}${deployCombo}` : run.roster.length ? `${stage} · drag heroes onto the blue tiles` : `${stage} · no heroes yet: hire two`) : b.phase === 'fight' ? (b.tactic && b.tactic.metAt === undefined ? `${stage} · ${b.tactic.kind === 'hold' ? 'Holding the line' : 'The line advances'}` : `${stage} · Fight!`) : b.phase === 'won' ? 'Victory' : 'Defeat';
+      b.phase === 'deploy' ? (this.chosen ? `Place the ${this.defOf(this.chosen).name}` : this.questBlock() ? `${stage} · ${this.questBlock()}` : benchFull(run) ? `${stage} · bench full: merge or recycle a hero to hire` : n ? `${stage} · ${this.placedWords(n)}${deployCombo}` : run.roster.length ? `${stage} · drag heroes onto the blue tiles` : `${stage} · Hire from your warband`) : b.phase === 'fight' ? (b.tactic && b.tactic.metAt === undefined ? `${stage} · ${b.tactic.kind === 'hold' ? 'Holding the line' : 'The line advances'}` : `${stage} · Fight!`) : b.phase === 'won' ? 'Victory' : 'Defeat';
     // (ART-SWEEP: the run's gold with the painted coin before it)
     setSum($('gold'), 'coin', run.gold, 'gold');
     this.drawLives(run);

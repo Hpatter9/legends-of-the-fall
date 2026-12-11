@@ -4,9 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { flourishSpot, FLOURISH_EDGE, FLOURISH_PX, FLOURISH_RISE, FLOURISH_STEP, lookOf, rankDiff, rankPips, rankWord, RARITY_GRADE, PAINTED, STAND_IN, whereFound } from '../src/relicLookRules';
+import { lookOf, rankDiff, rankPips, rankWord, RARITY_GRADE, PAINTED, STAND_IN, whereFound } from '../src/relicLookRules';
 import { comboWith } from '../src/relicComboRules';
 import { KEPT, KEPT_IDS } from '../src/sim/keptRelics';
+import { flourishSpot, FLOURISH_RISE, FLOURISH_SAFE, FLOURISH_STEP } from '../src/relicSealRules';
 import { relicLines } from '../src/unitInfoRules';
 import type { Battle } from '../src/sim/battle';
 
@@ -27,7 +28,9 @@ test('every relic has a look: its rarity\'s grade frame, its painting or its let
   assert.equal(rankWord('squireSignet', 4), 'Rank IV');
   assert.equal(rankWord('lichPhylactery', 1), 'Unique');
   assert.match(whereFound('weakCodex'), /Infernal Host/);
-  assert.match(whereFound('karnokHourglass'), /Karnok/);
+  // (CASTLE-GATES: while the Calamity is hidden its feat is "not yet", and the Dealer, who comes only with it, is never named)
+  assert.match(whereFound('karnokHourglass'), /^Not yet: .*Calamity/);
+  for (const id of KEPT_IDS) assert.doesNotMatch(whereFound(id), /Gloaming Dealer/, id);
 });
 
 test("a rank-up's plate says what went up", () => {
@@ -48,16 +51,21 @@ test('the gold combo mark: a relic that plays off the party, the army ahead or t
   assert.equal(comboWith('squireSignet', { kinds: ['knight', 'cleric'], set: [] }), false, 'a plain number combos with nothing');
 });
 
-test("a relic acting pops up over the king's disc, a second beside the first, kept wholly inside the screen", () => {
-  const one = flourishSpot({ x: 200, y: 400 }, 0, 393, 852);
+test("a relic acting pops up over the king's disc, a second beside the first; never pinned to an edge as the camera swings (CASTLE-GATES)", () => {
+  const one = flourishSpot({ x: 200, y: 400 }, 0, 393, 852, 90);
   assert.deepEqual(one, { x: 200, y: 400 - FLOURISH_RISE });
-  assert.equal(flourishSpot({ x: 200, y: 400 }, 1, 393, 852).x, 200 + FLOURISH_STEP);
-  assert.equal(flourishSpot({ x: 200, y: 400 }, 2, 393, 852).x, 200 - FLOURISH_STEP);
-  const half = FLOURISH_PX / 2 + FLOURISH_EDGE;
-  assert.equal(flourishSpot({ x: -60, y: 400 }, 0, 393, 852).x, half);
-  const corner = flourishSpot({ x: 999, y: 10 }, 0, 393, 852);
-  assert.equal(corner.x, 393 - half);
-  assert.equal(corner.y, half);
+  assert.equal(flourishSpot({ x: 200, y: 400 }, 1, 393, 852, 90).x, 200 + FLOURISH_STEP);
+  assert.equal(flourishSpot({ x: 200, y: 400 }, 2, 393, 852, 90).x, 200 - FLOURISH_STEP);
+  // (the disc off the screen, or too near an edge: over the board's middle, a third of the way down under the top bar)
+  const middle = { x: 393 / 2, y: 90 + (852 - 90) * 0.3 };
+  assert.deepEqual(flourishSpot({ x: -60, y: 400 }, 0, 393, 852, 90), middle);
+  assert.deepEqual(flourishSpot({ x: 999, y: 10 }, 0, 393, 852, 90), middle);
+  assert.deepEqual(flourishSpot({ x: 20, y: 400 }, 0, 393, 852, 90), middle, 'a disc hard by the left edge');
+  assert.deepEqual(flourishSpot(null, 0, 393, 852, 90), middle, 'no disc shown');
+  for (const nth of [0, 1, 2, 3]) {
+    const at = flourishSpot({ x: 380, y: 400 }, nth, 393, 852, 90);
+    assert.ok(at.x >= FLOURISH_SAFE.side && at.x <= 393 - FLOURISH_SAFE.side, `the ${nth}th stays clear of the sides`);
+  }
 });
 
 test("the relics are not shown on the field; a hero's info card lists the three the fight carries", () => {
@@ -75,11 +83,14 @@ test("the relics are not shown on the field; a hero's info card lists the three 
 test('where the relics are wired in: the War Council, the fight, the Sanctum, the Reliquary building, the chests, the stylesheet', () => {
   const party = readFileSync('src/party.ts', 'utf8');
   assert.match(party, /drawRelicRow\(this\.relicCtx\);/);
+  assert.match(party, /save: \(\) => saveMeta\(this\.meta\)/, 'a socket set in the War Council is saved at once');
   const main = readFileSync('src/main.ts', 'utf8');
   assert.match(main, /if \(keptMode\(run\) && !run\.keptRelics\) \{\s*const load = loadoutOf\(this\.meta\);/);
   assert.match(main, /if \(e\.kind === 'kept'\) this\.flourish\.pulse\(e\.id\)/);
   assert.match(main, /settleKept\(this\.meta\);/);
-  assert.match(readFileSync('src/gacha.ts', 'utf8'), /openAltar\(this\.meta, \(\) => this\.refresh\(\)\)/);
+  // (CASTLE-GATES: the Sanctum's Altar door is retired: a line says the Altar is in the Reliquary)
+  assert.doesNotMatch(readFileSync('src/gacha.ts', 'utf8'), /openAltar/);
+  assert.match(readFileSync('src/gacha.ts', 'utf8'), /the Relic Altar stands in the Reliquary/);
   assert.match(readFileSync('src/home.ts', 'utf8'), /if \(id === 'armoury' && KEPT_RELICS\.on\)/);
   assert.match(readFileSync('src/chestStash.ts', 'utf8'), /if \(it\.type === 'relic' && it\.relic\) return relicIcon/);
   assert.match(readFileSync('build.mjs', 'utf8'), /readFileSync\('src\/keptRelics\.css', 'utf8'\)/);

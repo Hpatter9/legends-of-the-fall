@@ -21,6 +21,6 @@ export function foundRow(home: FoundHome | undefined): HTMLElement | null {
   box.append(el('h3', '', 'Found'));
   const row = el('div', 'rcFoundRow');
   row.append(relicIcon(r.id, Math.max(1, r.rank), { px: 40, room: true }));
-  box.append(row, el('p', 'rcFoundLine', `The bosses' trophies: ${r.n} ${KEPT[r.id].name} shards`));
+  box.append(row, el('p', 'rcFoundLine', `The bosses' trophies: ${r.n} relic shards · ${KEPT[r.id].name}`));
   return box;
 }

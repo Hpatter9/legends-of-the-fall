@@ -30,8 +30,10 @@ test('the Relics tutorial: told on the War Council once the guided first run is 
   // (in the guided first run: not yet)
   m.firstSteps = { done: [] };
   assert.ok(!dueOnPage(m, 'warCouncil').includes('relics'));
-  // (the first run over, or the guide skipped)
+  // (the first run over, or the guide skipped; CASTLE-GATES: and the Reliquary standing)
   m.firstSteps = { done: [], ran: true };
+  assert.ok(!dueOnPage(m, 'warCouncil').includes('relics'), 'not before the Reliquary');
+  m.castle.armoury = 1;
   assert.ok(dueOnPage(m, 'warCouncil').includes('relics'));
   m.firstSteps = { done: [], off: true };
   assert.ok(dueOnPage(m, 'warCouncil').includes('relics'));

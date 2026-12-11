@@ -27,7 +27,8 @@ export const TIPS: Readonly<Record<TipId, TipDef>> = {
   deploy: { text: 'Drag your heroes onto the blue tiles. High ground hits harder; blows from behind hit hardest.', page: 'game', during: 'deploy' },
   fight: { text: 'Press Fight! Your heroes fight on their own.', page: 'game', during: 'deploy' },
   // (FIRST-HOUR: the king's spells decide the early fights (`tools/first-hour/pace.mjs`: about 2 tries to clear the first army with them, 6 without), so the tip says so and names the Auto switch)
-  mana: { text: 'Your king\'s magic wins fights. You begin with Heal, and more spell slots open as you win stars. The SPELL switch casts for you; or tap a spell, then a tile.', page: 'game', during: 'fight' },
+  // (FIRST-HOUR-2: there is no SPELL switch since KING-FIRST 6, and a king need not begin with Heal)
+  mana: { text: 'Your king\'s magic wins fights, and you begin with Heal: tap the spell button, then a spell, then a tile. More slots open as you win stars.', page: 'game', during: 'fight' },
   skill: { text: 'Heroes cast their skills on their own, paid from the blue mana or gold stamina bar under each portrait.', page: 'game', during: 'fight' },
   ult: { text: 'A glowing portrait means its ultimate is ready: tap it to fire. The Auto ultimates button fires them for you; your king\'s spells are cast by your hand alone.', page: 'game', during: 'fight' },
   summon: { text: 'Spend gold to Hire a hero. Drag a hero onto another of the same kind and grade to merge them into a stronger one (up to grade four), or tap one then the other. Beating the second army unlocks Auto merge.', page: 'game', during: 'deploy' },
@@ -37,7 +38,8 @@ export const TIPS: Readonly<Record<TipId, TipDef>> = {
   talents: { text: 'Spend talent points here to change how this hero fights. Each hero has its own tree.', page: 'any' },
   castle: { text: 'Each build takes real time, and the builders do one at a time. It carries on while the game is closed.', page: 'home' },
   spellbook: { text: 'Your spells: up to four as stars open slots, three of your ruler\'s school and one of any. Spare mana fills your Decree.', page: 'home' },
-  stash: { text: 'Chests from army stars wait on the cart. Tap one to open it.', page: 'home' },
+  // (FIRST-HOUR-2: "the cart" was named nowhere on the screen; the chests sit at the foot of the Battle tab)
+  stash: { text: 'Chests from army stars wait at the camp, bottom left of the Battle tab. Tap one to open it.', page: 'home' },
   recycle: { text: 'Drag a spare hero off the bench and a Recycle spot appears: drop it there to turn it back into gold.', page: 'game', during: 'deploy' },
   retry: { text: 'Lives: the party shares ten, and a fallen hero rises after 5 seconds for one. With none left, the fallen stay down.', page: 'game' },
   // (FIRST-HOUR: the first rune came with no word; RUNE-FLOAT: it floats over the bar)

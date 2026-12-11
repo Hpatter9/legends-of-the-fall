@@ -5,8 +5,7 @@ import { loadMeta, newMeta } from '../src/sim/meta';
 import { siteTop, type SiteId } from '../src/sim/castle';
 import {
   KEEP_STAGES, MAP_SITES, PLOT_IDS, castleRank, castleTopRank, SIDES, innerOf, lookOf, keepLookOf, outerOf, placeSite, plotOf, plotOpen, readKeep, settleKeep, sitesToPlace, siteStands,
-  wallRings, type KeepMap, type PlotId,
-} from '../src/sim/keepMap';
+  wallRings, type KeepMap, type PlotId, ART_STAND_IN } from '../src/sim/keepMap';
 import {
   KEEP_BOX, WORLD, clampCam, ART_LEVELS, FULL_FROM, artLevel, groundTiles, homeCam, hitAt, inBox, inPoly, keepPaths, mapFps, mapRes, plotBox, route, wallPieces, wallPolygon, walkersFor, zoomLimits,
   type Pt,
@@ -93,7 +92,9 @@ test("the build list (once a plot's card) offers every building not yet raised, 
   assert.ok(!offer.includes('treasury'));
   // (KEPT-RELICS 4: no Smithy with the gear gone)
   assert.ok(!offer.includes('smithy'));
-  assert.equal(offer.length, 8);
+  // (CASTLE-GATES: the Eidolon Shrine among them)
+  assert.equal(offer.length, 9);
+  assert.ok(offer.includes('shrine'));
 });
 
 test('KEEP-MAP 3: a building shows one look a level, and the keep six stages by the castle rank', () => {
@@ -101,9 +102,9 @@ test('KEEP-MAP 3: a building shows one look a level, and the keep six stages by 
   assert.deepEqual([0, 1, 2, 3, 9].map((l) => lookOf(l, 3)), [0, 0, 1, 2, 2]);
   for (const id of MAP_SITES) assert.equal(lookOf(siteTop(id), siteTop(id)), siteTop(id) - 1);
   const most = MAP_SITES.reduce((n, id) => n + siteTop(id), 0);
-  assert.equal(most, 46, 'forty-six looks in all, one a level (the Smithy\'s three went with the gear, KEPT-RELICS 5)');
+  assert.equal(most, 47, 'forty-seven looks in all, one a level (the Smithy\'s three went with the gear, KEPT-RELICS 5; the Eidolon Shrine\'s one came with CASTLE-GATES)');
   assert.equal(castleTopRank(), most);
-  assert.deepEqual([0, 7, 8, 15, 16, 22, 23, 30, 31, 38, 39, 45, 46].map((r) => keepLookOf(r, most)), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5]);
+  assert.deepEqual([0, 7, 8, 15, 16, 23, 24, 31, 32, 39, 40, 46, 47].map((r) => keepLookOf(r, most)), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5]);
 });
 
 test('KEPT-RELICS 5: a castle built to its top reaches the keep\'s top stage, the Smithy counted nowhere', () => {
@@ -221,7 +222,8 @@ import { CORNERS, WALK, OUTSKIRT_BELT, edgeDist, outskirtsShown } from '../src/k
 test('the rendered castle has every piece the map can show, by day and by night, and every file is there', () => {
   const sets = Object.keys(KEEP_ART).some((k) => k.endsWith('-dusk')) ? ['', '-dusk'] : [''];
   const need = ['ground', 'town', 'tower', 'gate', 'plot-empty', 'plot-works', ...[0, 1, 2, 3, 4, 5].map((k) => `keep-${k}`)];
-  for (const id of MAP_SITES) for (let k = 0; k < siteTop(id); k++) need.push(`b-${id}-${k}`);
+  // (CASTLE-GATES: a new building wears its stand-in's look until its own render lands)
+  for (const id of MAP_SITES) for (let k = 0; k < siteTop(id); k++) need.push(`b-${ART_STAND_IN[id] ?? id}-${k}`);
   for (let k = 0; k < 12; k++) need.push(`out-${k}`);
   for (const side of WALK) for (const r of [0, 1, 2]) need.push(`run-${side}-${r}`);
   for (const a of CORNERS) for (const r of [0, 1]) need.push(`spur-${a}-${r}${r + 1}`);
@@ -273,7 +275,10 @@ test("KEEP-MAP 4: a plot's list offers every building not yet raised, the tappab
   const rows = buildRows(m, open);
   assert.deepEqual(rows.map((r) => r.id).sort(), sitesToPlace(m).sort(), 'the buildings not yet raised, and only those');
   assert.ok(!rows.some((r) => r.id === 'treasury' || r.id === 'barracks'));
-  assert.equal(rows[0].id, 'chapel', 'the Chapel first while it is unbuilt');
+  // (CASTLE-GATES: the buildings that open a feature first, in the gates' own order (FIRST-HOUR-3: the next gate, the one the camp calls
+  //  for, heads the list), then the Chapel first of the rest while it is unbuilt)
+  assert.deepEqual(rows.slice(0, 3).map((r) => r.id), ['mageTower', 'armoury', 'shrine']);
+  assert.equal(rows[3].id, 'chapel', 'the Chapel first of the rest while it is unbuilt');
   assert.ok(rows.every((r) => r.state === 'ready' && r.reason === '' && r.cost > 0 && r.ms > 0));
   // (short of crowns: still tappable, to read its card, with what it lacks)
   m.crowns = 0;

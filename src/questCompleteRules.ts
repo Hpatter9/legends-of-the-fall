@@ -126,7 +126,7 @@ export function rewardRows(r: Reward, owned: readonly string[], secret: readonly
   const asStones = r.shards && secret.includes(r.shards.kind) ? r.shards.n : 0;
   const stones = (r.stones ?? 0) + asStones;
   if (stones) rows.push({ kind: 'stones', n: stones, text: stones === 1 ? 'summoning stone' : 'summoning stones' });
-  if (r.chest) rows.push({ kind: 'chest', ref: r.chest, text: `A ${r.chest} chest, on the cart at the camp` });
+  if (r.chest) rows.push({ kind: 'chest', ref: r.chest, text: `A ${r.chest} chest, waiting at the camp` });
   for (const o of r.ores ?? []) rows.push({ kind: 'ore', n: o.n, ref: o.trait, text: ORES[o.trait]?.name ?? 'ore' });
   for (const size of TOME_SIZES) {
     const n = r.tomes?.[size] ?? 0;

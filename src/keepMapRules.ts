@@ -31,6 +31,13 @@ export const KEEP_BOX: Box = { x: C[0] - 80, y: C[1] - 70, w: 160, h: 130 };
 export const HALL_AT: Pt = [745, 804];
 export const HALL_FOOT = HALL_AT[1] + 20;
 export const HALL_BOX: Box = { x: 702, y: 744, w: 88, h: 82 };
+/** CASTLE-GATES: the Summoning Sanctum, the Hall's twin west of the keep (its spot the Hall's mirrored across the keep's middle), so it too
+ *  takes no plot. Unbuilt, each of the two shows a "+" on its ground (`fixedLook`). */
+export const SANCTUM_AT: Pt = [2 * C[0] - HALL_AT[0], HALL_AT[1]];
+export const SANCTUM_FOOT = SANCTUM_AT[1] + 20;
+export const SANCTUM_BOX: Box = { x: 2 * C[0] - HALL_BOX.x - HALL_BOX.w, y: HALL_BOX.y, w: HALL_BOX.w, h: HALL_BOX.h };
+/** Where each fixed site stands, and the box a tap on it lands in. */
+export const FIXED_AT = { heroHall: { at: HALL_AT, box: HALL_BOX, foot: HALL_FOOT }, sanctum: { at: SANCTUM_AT, box: SANCTUM_BOX, foot: SANCTUM_FOOT } } as const;
 
 const rad = (a: number) => (a * Math.PI) / 180;
 /** A corner of ring `r` at angle `a`. */
@@ -126,7 +133,7 @@ export function outskirtsShown<T extends readonly [number, number, number]>(spot
   return spots.filter((s) => {
     if (inPoly([s[0], s[1]], poly)) return false;
     // (none on the Hall of Heroes' ground)
-    if (inBox([s[0], s[1]], HALL_BOX, 14)) return false;
+    if (inBox([s[0], s[1]], HALL_BOX, 14) || inBox([s[0], s[1]], SANCTUM_BOX, 14)) return false;
     const d = edgeDist([s[0], s[1]], poly);
     return d >= OUTSKIRT_BELT.near && d <= OUTSKIRT_BELT.far;
   });
@@ -246,12 +253,13 @@ export function route(g: Paths, from: number, to: number): number[] {
 
 /* -------------------------------------------------------------- taps */
 
-export type MapHit = { kind: 'plot'; plot: PlotId } | { kind: 'keep' } | { kind: 'hall' } | null;
+export type MapHit = { kind: 'plot'; plot: PlotId } | { kind: 'keep' } | { kind: 'hall' } | { kind: 'sanctum' } | null;
 /** What a tap at a world point lands on: a plot (built or not; a little slack round it), the keep or the Hall of Heroes. */
 export function hitAt(p: Pt, pad = 8): MapHit {
   if (inBox(p, { ...KEEP_BOX, y: KEEP_BOX.y - 40, h: KEEP_BOX.h + 40 }, pad)) return { kind: 'keep' };
   // (the Hall before the plots: their slack reaches a little into its ground, never the other way)
   if (inBox(p, HALL_BOX, pad / 2)) return { kind: 'hall' };
+  if (inBox(p, SANCTUM_BOX, pad / 2)) return { kind: 'sanctum' };
   // (a building stands up off its plot, so the plot's box reaches up a little)
   for (const plot of PLOT_IDS) {
     const b = plotBox(plot);
