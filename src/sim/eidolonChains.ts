@@ -18,6 +18,7 @@
 // Pure rules: no Pixi, no DOM, no randomness (nothing is drawn: a chain's offer follows its rules alone).
 
 import type { Meta } from './meta';
+import { featureOpen } from './castleGates';
 import { modesHidden } from './hiddenModes';
 import { chainPartReward } from './questPay';
 import { blankQuests, goalGain, needMet, payReward, type QuestFight } from './quests';
@@ -47,6 +48,8 @@ export function activeChain(m: Meta): ChainDef | undefined {
 /** The chain waiting to be begun at its giver: none while one is going; else the first not done, if it is written, the one before it is
  *  done and its opening holds. */
 export function offeredChain(m: Meta): ChainDef | undefined {
+  // (CASTLE-GATES: no Eidolon is sought before the Eidolon Shrine stands)
+  if (!featureOpen(m, 'eidolons')) return undefined;
   if (activeChain(m)) return undefined;
   const i = CHAINS.findIndex((c) => !chainDone(m, c));
   const c = CHAINS[i];

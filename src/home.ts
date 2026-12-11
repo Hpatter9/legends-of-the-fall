@@ -93,8 +93,11 @@ import { councilTurn } from './sim/council';
 import { musterOpen, warchiefOf } from './sim/muster';
 import { NEMESIS } from './sim/nemesis';
 import { iconEl, iconText } from './sweepIcons';
-import { openReliquary } from './reliquaryView';
+import { openReliquary, revealRelics } from './reliquaryView';
 import { openAltar } from './relicAltar';
+import { openFirstRelic, openOpenedCard, openShutCard } from './gateCard';
+import { castleUp, featureOpen, gateOf, gateOffered, gateOfSite, siteOffer, type GateFeature } from './sim/castleGates';
+import { payOwed } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -160,6 +163,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'spells', label: 'Spells' },
 ];
 const SEEN = 'lotf-achievements-seen';
+/** CASTLE-GATES: the tabs a building opens. */
+const TAB_GATE: Partial<Record<Tab, GateFeature>> = { recruit: 'summoning', heroes: 'heroes', spells: 'spells' };
 
 /** The page's storage, or null where it is blocked. */
 const storage = (): Storage | null => {
@@ -265,11 +270,13 @@ export class Home {
       // (KEEP-MAP 4: an open plot's "+", the buildings that can go on it; KEEP-MAP: a hero strolling the map)
       (plot) => this.openBuildList(plot),
       (kind) => this.openSheet(kind),
-      // (HERO-FIELD 2: the Hall of Heroes stands beside the keep; a tap opens its page)
-      () => this.openHall(),
+      // (HERO-FIELD 2: the Hall of Heroes stands beside the keep; a tap opens its page. CASTLE-GATES: or its build, while it is unbuilt)
+      () => this.tapFixed('heroHall'),
       // (CASTLE-SHOP: the Castle page's Shop: Hester's Stall on its first tab)
       () => this.openShop(),
     );
+    // (CASTLE-GATES: the Summoning Sanctum, the Hall's twin west of the keep)
+    this.castle.onSanctum = () => this.tapFixed('sanctum');
     const pages = $('hmPages');
     const bar = $('hmTabs');
     pages.append(this.track);
@@ -505,12 +512,15 @@ export class Home {
       runOn: this.hooks.hasRun(),
       claimable: unclaimed(m).length,
       stones: stonesOf(m),
-      castleOpen: modeOpen(m, 'castle'),
+      castleOpen: castleUp(m),
       covered: !$('hmSub').hidden || !$('hmSheet').hidden || !!this.castleMenu || !!this.logMenu,
     };
   }
 
   show(tab: Tab): void {
+    // (CASTLE-GATES: a tab whose building does not stand yet opens its shut card, never a dead end)
+    const gate = TAB_GATE[tab];
+    if (gate && !featureOpen(this.meta, gate)) return this.shutCard(gate);
     if (!$('hmSheet').hidden || this.castleMenu || this.logMenu) this.closeSheet();
     this.tab = tab;
     // (the tab bar stays under the armies: a tap on it leaves them)
@@ -833,6 +843,16 @@ export class Home {
     const slotFree = !shut && pointsFree(m, settings().ruler) > 0;
     spellsTab.classList.toggle('new', slotFree);
     spellsTab.setAttribute('aria-label', shut ? 'Spells (locked: build the Chapel in the Castle)' : slotFree ? 'Spells, a skill point to spend' : 'Spells');
+    // (CASTLE-GATES: a tab whose building does not stand yet wears the lock, and its marks are off)
+    for (const [tab, f] of Object.entries(TAB_GATE) as [Tab, GateFeature][]) {
+      const b = this.tabBtns.get(tab)!;
+      const shut = !featureOpen(m, f);
+      b.classList.toggle('locked', shut);
+      if (shut) {
+        b.classList.remove('new');
+        b.setAttribute('aria-label', `${TABS.find((t) => t.id === tab)!.label} (locked: build the ${gateOf(f).name} in the Castle)`);
+      }
+    }
     this.drawBattle();
     this.tavern.update(m);
     this.drawCastle();
@@ -853,7 +873,7 @@ export class Home {
 
   /** Which of the home screen's scenes move: the one whose tab shows, and none under a sheet or a page over it (`homeMotionRules.ts`). */
   private syncMotion(): void {
-    const go = homeMotion({ tab: this.tab, sheet: !$('hmSheet').hidden, covered: this.covered(), pulling: !$('gacha').hidden, card: this.cardOpen, castleOpen: modeOpen(this.meta, 'castle') });
+    const go = homeMotion({ tab: this.tab, sheet: !$('hmSheet').hidden, covered: this.covered(), pulling: !$('gacha').hidden, card: this.cardOpen, castleOpen: castleUp(this.meta) });
     const set = (m: Motion, scene: { start(): unknown; stop(): void }) => (m === 'move' ? void scene.start() : m === 'stop' ? scene.stop() : undefined);
     set(go.camp, this.camp);
     set(go.tavern, this.tavern);
@@ -1112,7 +1132,8 @@ export class Home {
     const bar = this.castleBar;
     const shownAch = shownAchievements(m);
     const got = shownAch.filter((a) => m.achievements.includes(a.id)).length;
-    const up = modeOpen(m, 'castle');
+    // (CASTLE-GATES: the Castle opens after the first battle)
+    const up = castleUp(m);
     bar.hidden = up;
     this.castle.setCodexWaiting(codexWaiting(m).length > 0);
     // (MENU-GLITCH: the chips are built again only when what they show has changed, so a refresh replaces none of their icons)
@@ -1221,7 +1242,7 @@ export class Home {
     const m = this.meta;
     this.closeSheet();
     this.placing = null;
-    const rows = buildRows(m, { open: chapelOpen(m), waits: chapelWaits(m) });
+    const rows = buildRows(m, { open: chapelOpen(m), waits: chapelWaits(m) }, (id) => siteOffer(m, id));
     // (as many rows a page as the screen holds; `draw` takes two off while a page would scroll, so none ever does)
     let per = listPerPage(window.innerHeight);
     const menu: OrnateMenu = ornateMenu({
@@ -1456,10 +1477,16 @@ export class Home {
     } else if (cost === null) {
       words.append('Full');
       disabled = true;
+    } else if (!siteStands(this.meta, site) && siteOffer(this.meta, site)) {
+      // (CASTLE-GATES: a building not offered yet says when it is)
+      words.append(siteOffer(this.meta, site)!);
+      disabled = true;
     } else {
       const time = el('span', 'crTime');
       time.append(medal('clock'), clockText(ms));
-      words.append('Build · ', medal('crowns'), String(cost), time);
+      // (CASTLE-GATES: the Sanctum, the first, is free and stands at once)
+      if (cost === 0) words.append('Build · free');
+      else words.append('Build · ', medal('crowns'), String(cost), time);
       disabled ||= on === 'elsewhere' || !affordable;
     }
     const { primary } = menuFoot(menu, {
@@ -1611,6 +1638,45 @@ export class Home {
   openReliquary(then?: () => void): void {
     const changed = (): void => (saveMeta(this.meta), this.refresh(), then?.());
     openReliquary(this.meta, { onChange: changed, openAltar: () => openAltar(this.meta, changed) });
+  }
+
+  /** CASTLE-GATES: a feature's page, opened from its building on the Castle map (or the opened card): its home. */
+  openGate(f: GateFeature): void {
+    if (!featureOpen(this.meta, f)) return this.shutCard(f);
+    if (f === 'summoning') return this.show('recruit');
+    if (f === 'heroes') return this.show('heroes');
+    if (f === 'spells') return this.show('spells');
+    if (f === 'relics') return this.openReliquary();
+    this.openQuests('eidolons');
+  }
+
+  /** CASTLE-GATES: a fixed site tapped on the map (the Hall of Heroes, the Sanctum): its page when it stands, else its card to build it
+   *  (or, before its stars, the shut card). */
+  private tapFixed(site: 'heroHall' | 'sanctum'): void {
+    const g = gateOfSite(site)!;
+    if (featureOpen(this.meta, g.feature)) return site === 'heroHall' ? this.openHall() : this.openGate(g.feature);
+    if (this.meta.works?.id === site || gateOffered(this.meta, g.feature)) return this.openBuilding(site);
+    this.shutCard(g.feature);
+  }
+
+  /** CASTLE-GATES: a shut feature's card (a locked tab or button): its building, and the way to the Castle, the map gliding to its plot. */
+  shutCard(f: GateFeature): void {
+    openShutCard(this.meta, f, () => {
+      this.show('castle');
+      this.castle.focusGate(gateOf(f).site);
+    });
+  }
+
+  /** CASTLE-GATES: a gate building's first level stands: its card (the Reliquary's, the first relic: the sentence, the three, the shards
+   *  owed paid and revealed). */
+  gateBuilt(f: GateFeature): void {
+    this.refresh();
+    if (f !== 'relics') return openOpenedCard(f, () => this.openGate(f));
+    const owed = payOwed(this.meta);
+    saveMeta(this.meta);
+    openFirstRelic(this.meta, () => this.openReliquary(), () => {
+      if (owed.length) void revealRelics(this.meta).then(() => (saveMeta(this.meta), this.refresh()));
+    });
   }
 
   openShop(): void {

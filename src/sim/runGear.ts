@@ -17,6 +17,7 @@ import { unpackSatchel } from './remedies';
 import { BREAK_GOLD, FLOOR_SOURCE, RUNE_SALT, WAVE_SOURCE, addRune, allRunes, autoRunes, rollRune, runeName, runeStats, takeOffRune, whereRune, type Rune } from './runes';
 import { mixSeed, Rng } from './rng';
 import { addShards, ARMY_RELIC, chestRelics } from './keptCollection';
+import { featureOpen } from './castleGates';
 import { KEPT_RELICS, type KeptId } from './keptRelics';
 import { keptRuneMult } from './keptFight';
 
@@ -208,7 +209,11 @@ export function settleFinds(meta: Meta, run: Run): FoundHome | null {
   const n = (run.trophies?.length ?? 0) * TROPHY_SHARDS;
   const army = run.mode?.kind === 'army' || run.mode?.kind === 'muster' ? run.mode.army : undefined;
   const id = (army && ARMY_RELIC[army]) || chestRelics(mixSeed(run.seed, TROPHY_SALT, 2), 'bronze')?.id;
-  if (n > 0 && id && KEPT_RELICS.on) out.relics = { id, n, rank: addShards(meta, id, n).to };
+  // (CASTLE-GATES: before the Reliquary stands the trophies are banked as the relic's shards, paid when it is built)
+  if (n > 0 && id && KEPT_RELICS.on) {
+    if (featureOpen(meta, 'relics')) out.relics = { id, n, rank: addShards(meta, id, n).to };
+    else (meta.relicOwed ??= []).push({ id, n });
+  }
   run.foundHome = out;
   unpackSatchel(meta, run);
   return out;

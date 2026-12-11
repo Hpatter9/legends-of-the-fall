@@ -15,7 +15,8 @@ import { play } from './render/sound';
 import type { PlotId } from './render/castleSpots';
 import { KeepMapView } from './keepMapView';
 import { shutWords } from './keepBuildRules';
-import { castleRank, castleTopRank, type PlotId as MapPlot } from './sim/keepMap';
+import { castleRank, castleTopRank, openPlots, siteStands, type PlotId as MapPlot } from './sim/keepMap';
+import { FIXED_AT } from './keepMapRules';
 import { goatSays } from './quips';
 import { showQuip, hideQuip } from './quipView';
 import { rollDailyTreat } from './render/duchessRules';
@@ -255,6 +256,7 @@ export class CastleScene {
       site: (id) => this.onPick(id),
       keep: () => this.openKeepCard(),
       hall: () => { hideQuip(); this.onHall?.(); },
+      sanctum: () => { hideQuip(); this.onSanctum?.(); },
       hero: (kind) => this.onHero?.(kind),
       duchess: (nest, x, y) => this.duchessTapped(nest, x, y),
     });
@@ -313,6 +315,18 @@ export class CastleScene {
     const h = this.scroll.clientHeight - this.nav.offsetHeight;
     if (h > 0) this.map.root.style.height = `${h}px`;
     this.map.fit();
+  }
+
+  /** CASTLE-GATES: the Summoning Sanctum's spot was tapped (set by the home screen). */
+  onSanctum?: () => void;
+
+  /** CASTLE-GATES: the map glides to a gate's building (a "To the Castle" from a shut card): its fixed spot, its plot if it stands, else
+   *  the first open plot it could go on. */
+  focusGate(site: SiteId): void {
+    if (site === 'sanctum' || site === 'heroHall') return this.map.glideToPoint(FIXED_AT[site].at);
+    if (this.meta && siteStands(this.meta, site)) return this.map.focusSite(site);
+    const free = this.meta ? openPlots(this.meta.keep ?? { plots: {} })[0] : undefined;
+    if (free) this.map.glidePlotTo(free, this.map.root.clientHeight / 2);
   }
 
   /** Update the castle with the current meta (levels, crowns, works, unlocked heroes). */

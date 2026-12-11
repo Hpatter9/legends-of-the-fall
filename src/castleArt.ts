@@ -21,7 +21,7 @@ export const castleArtUrl = (name: CastleArtName): string => `ui/castle/${name}.
 /** A building's picture on the courtyard and at the head of its card: its painting once it lands, else the stand-in given. */
 /** ART-WIRE-6b: the Armoury is the Reliquary now (KEPT-RELICS), and wears the Reliquary's own painting (`tools/art-wire-6b/pack.py`). */
 export const RELIQUARY_ART = 'ui/castle/reliquary.webp';
-export const buildingArt = (id: SiteId, standIn: string): string => (id === 'armoury' ? RELIQUARY_ART : isPainted(id) ? castleArtUrl(id) : standIn);
+export const buildingArt = (id: SiteId, standIn: string): string => (id === 'armoury' ? RELIQUARY_ART : (CASTLE_ART_NAMES as readonly string[]).includes(id) && isPainted(id as CastleArtName) ? castleArtUrl(id as CastleArtName) : standIn);
 
 /** A place on the courtyard: its plot's centre in shares of the painting (the building's foot stands on it), and how wide the building
  *  is drawn, as a share of the painting's width. The same points as the prompt's eleven plots. */

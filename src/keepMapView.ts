@@ -8,10 +8,11 @@
 
 import type { Meta } from './sim/meta';
 import { siteLevel, siteName, siteTop, worksLeft, clockText, chapelLevel, type SiteId } from './sim/castle';
-import { PLOT_IDS, castleRank, castleTopRank, keepLookOf, lookOf, plotOpen, sitesToPlace, wallRings, type KeepMap, type PlotId, type WallRings } from './sim/keepMap';
+import { ART_STAND_IN, PLOT_IDS, castleRank, castleTopRank, keepLookOf, lookOf, plotOpen, sitesToPlace, wallRings, type KeepMap, type PlotId, type WallRings } from './sim/keepMap';
 import { GLIDE_MS, PLOT_MARK_R, camFor, glideAt, markPulse, plotLook } from './keepBuildRules';
+import { gateOffered, gateOfSite } from './sim/castleGates';
 import {
-  C, HALL_AT, HALL_BOX, HALL_FOOT, ART_LEVELS, GROUND_TILE, KEEP_BOX, PIECE_TILE, WORLD, artLevel, groundTiles, outskirtsShown, clampCam, gateOf, hitAt, homeCam, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
+  C, FIXED_AT, HALL_AT, HALL_BOX, HALL_FOOT, SANCTUM_AT, SANCTUM_FOOT, ART_LEVELS, GROUND_TILE, KEEP_BOX, PIECE_TILE, WORLD, artLevel, groundTiles, outskirtsShown, clampCam, gateOf, hitAt, homeCam, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
   zoomLimits, type Cam, type Paths, type Pt, type WallPiece,
 } from './keepMapRules';
 import { FrameGate } from './coolRules';
@@ -81,8 +82,10 @@ export interface MapHooks {
   site(id: SiteId): void;
   /** The keep was tapped. */
   keep(): void;
-  /** HERO-FIELD 2: the Hall of Heroes was tapped (it stands in every castle): its page. */
+  /** HERO-FIELD 2: the Hall of Heroes was tapped: its page (CASTLE-GATES: or, unbuilt, its build). */
   hall(): void;
+  /** CASTLE-GATES: the Summoning Sanctum's spot was tapped: its page, or, unbuilt, its build. */
+  sanctum(): void;
   /** A hero was tapped. */
   hero(kind: string): void;
   /** Duchess was tapped (she hops; `nest` when she was nesting on her hay), at this point of the page. */
@@ -304,6 +307,11 @@ export class KeepMapView {
       this.draw();
     }
     if (open) this.hooks.site(id);
+  }
+
+  /** CASTLE-GATES: glide to a point of the world (a fixed site's spot), zoomed in a little. */
+  glideToPoint(at: readonly [number, number]): void {
+    this.startGlide(() => ({ x: at[0], y: at[1], s: Math.max(this.glide?.from.s ?? 0, 0.8) }));
   }
 
   /** KEEP-MAP 4: glide to a building's plot (a building just started), so its build is seen where it rises; at once with motion reduced.
@@ -754,6 +762,7 @@ export class KeepMapView {
     if (!hit) return;
     if (hit.kind === 'keep') return this.hooks.keep();
     if (hit.kind === 'hall') return this.hooks.hall();
+    if (hit.kind === 'sanctum') return this.hooks.sanctum();
     const id = this.plots.plots[hit.plot];
     if (id) return this.hooks.site(id);
     // (KEEP-MAP 4: an open plot lists what can go on it; a far plot still shut says why)
@@ -1128,6 +1137,7 @@ export class KeepMapView {
     items.push({ y: gt[1] + 2, d: () => this.gatehouse(gt[0], gt[1]) });
     items.push({ y: KEEP_BOX.y + KEEP_BOX.h, d: () => this.keep() });
     if (seen(HALL_AT[0], HALL_FOOT)) items.push({ y: HALL_FOOT, d: () => this.heroesHall() });
+    if (seen(SANCTUM_AT[0], SANCTUM_FOOT)) items.push({ y: SANCTUM_FOOT, d: () => this.sanctum() });
     for (const p of PLOT_IDS) {
       const b = plotBox(p);
       if (!seen(b.x + b.w / 2, b.y + b.h)) continue;
@@ -1473,6 +1483,8 @@ export class KeepMapView {
   /** HERO-FIELD 2: the Hall of Heroes, rendered with the castle's kit; a plain stand-in (a pale hall under a slate roof) until its
    *  picture has loaded. */
   private heroesHall(): void {
+    // (CASTLE-GATES: raised by the player now; unbuilt, its ground waits with a "+", drawn with the marks)
+    if (this.fixedShell('heroHall')) return;
     if (this.piece('heroes-hall', HALL_AT[0], HALL_AT[1])) return;
     const g = this.g;
     const { x, y, w } = HALL_BOX;
@@ -1487,6 +1499,40 @@ export class KeepMapView {
     g.fill();
     g.fillStyle = '#d9b25a';
     g.fillRect(x + w / 2 - 6, y + 50, 12, 20);
+  }
+
+  /** CASTLE-GATES: a fixed site (the Hall of Heroes, the Sanctum) not standing yet: its cleared ground (and scaffolding while it is going
+   *  up). True when that is what was drawn. */
+  private fixedShell(id: 'heroHall' | 'sanctum'): boolean {
+    const m = this.meta;
+    if (!m || siteLevel(m.castle, id) > 0) return false;
+    const { box } = FIXED_AT[id];
+    const g = this.g;
+    g.save();
+    g.fillStyle = 'rgba(120,98,64,.55)';
+    g.strokeStyle = 'rgba(255,226,150,.55)';
+    g.setLineDash([6, 5]);
+    g.lineWidth = 2;
+    g.beginPath();
+    g.ellipse(box.x + box.w / 2, box.y + box.h * 0.62, box.w * 0.5, box.h * 0.32, 0, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.restore();
+    if (m.works?.id === id) this.scaffold(box.x + box.w / 2, box.y + box.h - 6, box.w * 0.8, box.h * 0.8);
+    return true;
+  }
+
+  /** CASTLE-GATES: the Summoning Sanctum on its spot west of the keep: a stand-in in the Library's look (its own render to come: the art
+   *  prompts, `docs/notes/castle-gates-art-prompts.md`), or its ground while unbuilt. */
+  private sanctum(): void {
+    if (this.fixedShell('sanctum')) return;
+    const [x, y] = SANCTUM_AT;
+    if (this.piece('b-library-0', x, y)) return;
+    const im = art?.library;
+    if (!im) return;
+    const { box } = FIXED_AT.sanctum;
+    const fit = Math.min(box.w / im.width, (box.h * 1.6) / im.height);
+    this.g.drawImage(im, box.x + box.w / 2 - (im.width * fit) / 2, box.y + box.h - 6 - im.height * fit, im.width * fit, im.height * fit);
   }
 
   /** The keep (a stand-in until the rendered one): a stone donjon among its towers, taller and with more towers as the castle's rank
@@ -1579,7 +1625,9 @@ export class KeepMapView {
     const level = id === 'chapel' ? chapelLevel(m) : siteLevel(m.castle, id);
     const top = siteTop(id);
     const look = lookOf(Math.max(1, level), top);
-    const key: ArtKey = id === 'watchtower' && look >= top - 1 ? 'watchtowerGrand' : (id as ArtKey);
+    // (CASTLE-GATES: a new building wears its stand-in's look, `ART_STAND_IN`, until its own render lands)
+    const as = ART_STAND_IN[id] ?? id;
+    const key: ArtKey = id === 'watchtower' && look >= top - 1 ? 'watchtowerGrand' : (as as ArtKey);
     const im = art?.[key];
     const b = plotBox(p);
     const cx = b.x + b.w / 2;
@@ -1587,7 +1635,7 @@ export class KeepMapView {
     const works = m.works?.id === id;
     const [px, py] = [b.x + b.w / 2, b.y + b.h / 2];
     if (works && level === 0 && this.piece('plot-works', px, py)) return;
-    if (this.piece(`b-${id}-${look}`, px, py)) {
+    if (this.piece(`b-${as}-${look}`, px, py)) {
       if (works) this.scaffold(cx, foot, b.w * 0.8, b.h * 1.1);
       return;
     }
@@ -1813,10 +1861,21 @@ export class KeepMapView {
         g.fillText(siteName(id), px, py + 15);
       }
     }
-    // (HERO-FIELD 2: the Hall of Heroes' name on a plate at the front of its forecourt, at every zoom, so it is found)
-    const [hx, hy] = toScreen(HALL_AT[0], HALL_FOOT + 2);
+    // (CASTLE-GATES: a fixed site not built yet wears the open plot's "+" on its ground, gold while it can be raised, dim before its stars)
+    for (const id of ['heroHall', 'sanctum'] as const) {
+      if (siteLevel(m.castle, id) > 0 || m.works?.id === id) continue;
+      const { box } = FIXED_AT[id];
+      const [sx, sy] = toScreen(box.x + box.w / 2, box.y + box.h * 0.55);
+      if (sx < -40 || sx > this.vw + 40 || sy < -40 || sy > this.vh + 40) continue;
+      const g0 = gateOfSite(id);
+      if (g0 && gateOffered(m, g0.feature)) this.plusMark(sx, sy, markPulse(this.now, this.reduced, box.x / 97));
+      else this.lockMark(sx, sy);
+    }
+    // (HERO-FIELD 2: the Hall of Heroes' name on a plate at the front of its forecourt, at every zoom, so it is found; CASTLE-GATES: and
+    // the Sanctum's, its twin)
+    for (const [fx, fy, text] of [[HALL_AT[0], HALL_FOOT + 2, 'Hall of Heroes'], [SANCTUM_AT[0], SANCTUM_FOOT + 2, 'Summoning Sanctum']] as const) {
+    const [hx, hy] = toScreen(fx, fy);
     if (hx > -60 && hx < this.vw + 60 && hy > -40 && hy < this.vh + 40) {
-      const text = 'Hall of Heroes';
       g.font = 'bold 10px Georgia, serif';
       const tw = g.measureText(text).width + 12;
       g.fillStyle = 'rgba(28,26,22,.85)';
@@ -1828,6 +1887,7 @@ export class KeepMapView {
       g.stroke();
       g.fillStyle = '#f1d9a5';
       g.fillText(text, hx, hy + 0.5);
+    }
     }
   }
 }

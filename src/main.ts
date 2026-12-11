@@ -310,6 +310,7 @@ import { keptMode, settleKept } from './sim/keptFeats';
 import { loadoutOf } from './sim/keptCollection';
 import { RelicFlourish } from './relicFlourish';
 import { RelicSeal } from './relicSeal';
+import { featureOpen, gateOfSite } from './sim/castleGates';
 import { revealRelics } from './reliquaryView';
 import { unseen } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
@@ -744,7 +745,8 @@ class Game {
           if (loadRun()) saveRun(this.run);
           this.home.open();
         }),
-      onRecruit: () => this.gacha.open(),
+      // (CASTLE-GATES: summoning opens with the Summoning Sanctum)
+      onRecruit: () => (featureOpen(this.meta, 'summoning') ? this.gacha.open() : this.home.shutCard('summoning')),
       onSummon: (n, play) => this.gacha.summon(n, (got) => play(got)),
       onDaily: () => {
         if (dailyInProgress(loadRun(), todayKey())) return this.resume();
@@ -829,6 +831,9 @@ class Game {
           saveMeta(this.meta);
           toastSpells(learnt);
         }
+        // (CASTLE-GATES: a building that opens a feature has its own card the first time it stands)
+        const gate = gateOfSite(site);
+        if (gate && siteLevel(this.meta.castle, site) === 1) return this.home.gateBuilt(gate.feature);
         // (a popup, no cinematic: UI batch 1)
         showBuilt(site, siteLevel(this.meta.castle, site, site === 'chapel'));
       },
@@ -5765,7 +5770,8 @@ class Game {
   private setUpFan(): void {
     this.fan = new SpellFan({
       battle: () => this.b,
-      spells: () => kingCastList(this.meta, settings().ruler),
+      // (CASTLE-GATES: no king's spells before the Mage Tower stands; the Decree, the ruler's own, stays)
+      spells: () => (featureOpen(this.meta, 'spells') ? kingCastList(this.meta, settings().ruler) : []),
       armed: () => this.spell,
       arm: (id) => {
         this.spell = id;

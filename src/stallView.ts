@@ -30,6 +30,7 @@ import { AmbientLayer } from './render/ambientLayer';
 import { SCENE_LIFE } from './render/ambientScenes';
 import { relicIcon } from './relicLook';
 import { revealRelics } from './reliquaryView';
+import { featureOpen } from './sim/castleGates';
 import { rankWord } from './relicLookRules';
 import { rankOf } from './sim/keptCollection';
 import { KEPT, keptRule, RARITY_NAME } from './sim/keptRelics';
@@ -73,6 +74,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
   const day0 = todayKey();
   // (a trader who is not here today cannot be the first tab)
   let tab: AnyTab = (first === 'caravan' && !caravanHere(m, day0)) || (first === 'gloaming' && !gloamingHere(m, day0)) || (first !== 'caravan' && first !== 'gloaming' && !STALL_TABS.includes(first)) ? 'books' : first;
+  if (tab === 'relics' && !featureOpen(m, 'relics')) tab = 'books';
   let said = tab === 'caravan' || tab === 'gloaming' ? traderLine(m, tab, day0) : hesterLine(m, day0, tab === 'books' ? undefined : tab);
   const standingWas = standingOf(m);
   markSeen(m, todayKey());
@@ -128,7 +130,8 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     // (the tabs)
     const tabs = el('div', 'hsTabs');
     tabs.setAttribute('role', 'tablist');
-    const here: AnyTab[] = [...STALL_TABS, ...(caravanHere(m, day) ? (['caravan'] as const) : []), ...(gloamingHere(m, day) ? (['gloaming'] as const) : [])];
+    // (CASTLE-GATES: the Relics shelf only once the Reliquary stands)
+    const here: AnyTab[] = [...STALL_TABS.filter((t) => t !== 'relics' || featureOpen(m, 'relics')), ...(caravanHere(m, day) ? (['caravan'] as const) : []), ...(gloamingHere(m, day) ? (['gloaming'] as const) : [])];
     tabs.style.gridTemplateColumns = `repeat(${here.length}, 1fr)`;
     tabs.classList.toggle('many', here.length > 6);
     for (const t of here) {

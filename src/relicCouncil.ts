@@ -14,6 +14,7 @@ import { play } from './render/sound';
 import { rankOf, setRelic, socketsOf, unseen } from './sim/keptCollection';
 import { KEPT, KEPT_IDS, KEPT_RELICS, keptRule, RARITIES, type KeptId } from './sim/keptRelics';
 import type { Meta } from './sim/meta';
+import { featureOpen } from './sim/castleGates';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -80,7 +81,8 @@ export function drawRelicRow(c: CouncilCtx, dropped?: number): void {
   const bonds = document.getElementById('ptBonds');
   if (!bonds) return;
   let row = document.getElementById('ptRelics');
-  if (!KEPT_RELICS.on) {
+  // (CASTLE-GATES: no sockets before the Reliquary stands)
+  if (!KEPT_RELICS.on || !featureOpen(c.meta, 'relics')) {
     row?.remove();
     return;
   }

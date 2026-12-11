@@ -53,11 +53,14 @@ export const markPulse = (ms: number, reduced: boolean, phase = 0): number => (r
 
 /** Every building not yet raised (the Chapel first while it is unbuilt), the ones that can be tapped before the greyed ones. Each can go
  *  on any open plot: the list is the tapped plot's. */
-export function buildRows(m: BuildMeta, chapel: ChapelGate): BuildRow[] {
+export function buildRows(m: BuildMeta, chapel: ChapelGate, offer: (id: SiteId) => string | null = () => null): BuildRow[] {
   const rows = sitesToPlace(m).map((id): BuildRow => {
     const cost = siteCosts(id)[0];
     const ms = buildMs(id, 1);
     const at = (state: BuildState, reason = ''): BuildRow => ({ id, cost, ms, state, reason });
+    // (CASTLE-GATES: a building offered by its stars, `siteOffer`)
+    const why = offer(id);
+    if (why) return at('locked', why);
     if (id === 'chapel' && !chapel.open) return at('locked', chapel.waits);
     if (m.works) return at('busy', `The builders are at the ${siteName(m.works.id)}`);
     return at(m.crowns >= cost ? 'ready' : 'poor', m.crowns >= cost ? '' : `${cost - m.crowns} crowns short`);

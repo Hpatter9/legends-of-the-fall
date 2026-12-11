@@ -24,6 +24,7 @@ import { rollScroll, scrollWords } from './spellSources';
 import type { SpellId } from './spells';
 import { addTomes, grantTomes, rollTomes, TOME_SIZES, tomeWords, type TomeCounts, type TomeSize } from './tomes';
 import { addShards, chestRelics, firstClearRelic, rankAfter, type Bundle } from './keptCollection';
+import { featureOpen } from './castleGates';
 import { KEPT, type KeptId } from './keptRelics';
 
 // ---- the conditions -----------------------------------------------------------------------------------------------------
@@ -308,8 +309,24 @@ function lootOf(m: Meta, c: StashChest, apply: boolean): Loot {
   const bundle = chestRelics(c.seed, daily ? 'daily' : chestKind(c.at), c.bonus ?? 0, m.castle?.armoury ?? 0);
   if (bundle) bundles.push(bundle);
   if (!daily && c.first) bundles.push(...firstClearRelic(c.seed, c.army, c.tier, LEGEND_TIER));
-  for (const x of bundles) items.push(relicLoot(m, x, apply));
+  // (CASTLE-GATES: before the Reliquary stands the chest's bundle is crowns, and a first clear's own relic is banked for the Reliquary)
+  if (bundle) items.push(...relicOrCrowns(m, bundle, apply));
+  for (const x of bundles.slice(bundle ? 1 : 0)) {
+    if (featureOpen(m, 'relics')) items.push(relicLoot(m, x, apply));
+    else if (apply) (m.relicOwed ??= []).push({ id: x.id, n: x.n });
+  }
   return { at: c.at, kind: daily ? 'daily' : chestKind(c.at), army: c.army, items };
+}
+
+/** CASTLE-GATES: what a bundle of relic shards pays before the Reliquary stands: crowns, so the chest is never short, and its line never
+ *  names a relic. */
+export const RELIC_SWAP_CROWNS = 15;
+/** A chest's relic bundle: its shards once the Reliquary stands, else crowns (`RELIC_SWAP_CROWNS` a shard). */
+export function relicOrCrowns(m: Meta, x: Bundle, apply: boolean): LootItem[] {
+  if (featureOpen(m, 'relics')) return [relicLoot(m, x, apply)];
+  const crowns = x.n * RELIC_SWAP_CROWNS;
+  if (apply) m.crowns += crowns;
+  return [{ type: 'crowns', text: `${crowns} crowns more`, n: crowns }];
 }
 
 /** KEPT-RELICS: a bundle of relic shards as a chest's line (given to the save when `apply`; a Legendary's is the chest's prize). */

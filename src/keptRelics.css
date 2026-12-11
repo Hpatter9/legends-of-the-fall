@@ -156,3 +156,8 @@ html.lowPower .krIcon .krGlow { animation: none; opacity: 0.8; }
 #krReliquary .krHeadSockets .krSocket small { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #krReliquary .krHeadSockets .krIcon { pointer-events: none; }
 #krReliquary .krHeadSockets .krIcon .krPips { display: none; }
+/* CASTLE-GATES: the first relic's card, as the Reliquary is first built (`gateCard.ts`) */
+#gateFirstRelic .gtSentence { margin: 0 0 8px; font: italic 14px/1.4 var(--body); color: #f1e2be; text-align: center; }
+#gateFirstRelic .gtRelics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+#gateFirstRelic .gtRelic { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; border: 1px solid #4f4532; border-top: 3px solid var(--krCol, #d6b26a); border-radius: 6px; background: #15120c; font: 11.5px/1.15 var(--body); color: #ffe7b0; text-align: center; }
+#gateFirstRelic .gtRelic .krPips { display: none; }

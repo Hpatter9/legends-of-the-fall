@@ -37,19 +37,27 @@ export type Castle = Record<BuildingId, number> & Partial<Record<RoomBuildingId 
  *  Yard went with the Assault, RELEASE-TRIM: a save that built it is paid back, `assaultGone.ts`. The Smithy went with the gear, KEPT-RELICS
  *  4 and 5: it stays among the room buildings only so a save's Smithy and its works are read, to be taken down and paid back once,
  *  `gearGone.ts`; it is never offered, drawn or counted in the castle's rank.) */
-export type RoomBuildingId = 'smithy' | 'watchtower' | 'hall';
+export type RoomBuildingId = 'smithy' | 'watchtower' | 'hall' | GateBuildingId;
 export const ROOM_BUILDING_IDS: RoomBuildingId[] = ['watchtower', 'hall'];
+/** CASTLE-GATES (docs/notes/castle-gates.md): the buildings that open a feature (`castleGates.ts`): the Summoning Sanctum and the Hall of
+ *  Heroes on their own spots beside the keep, and the Eidolon Shrine on a plot. One level each: standing is what counts. (The Mage Tower and
+ *  the Reliquary, the other two gates, are buildings of their own.) */
+export type GateBuildingId = 'sanctum' | 'heroHall' | 'shrine';
+export const GATE_BUILDING_IDS: readonly GateBuildingId[] = ['sanctum', 'heroHall', 'shrine'];
 export const ROOM_BUILDINGS: Record<RoomBuildingId, { id: RoomBuildingId; name: string; blurb: string; costs: readonly number[] }> = {
   smithy: { id: 'smithy', name: 'Smithy', blurb: 'A forge for the road, gone with the gear.', costs: [150, 400, 900] },
   watchtower: { id: 'watchtower', name: 'Watchtower', blurb: 'Scouts and lookouts: opens march orders before a run, and in time the roads an army takes.', costs: [120, 350, 800] },
   hall: { id: 'hall', name: 'Hall of Legends', blurb: 'Where retired heroes stand and teach: one mentor seat a level, one for each calling.', costs: [600, 1200, 2000, 3000] },
+  sanctum: { id: 'sanctum', name: 'Summoning Sanctum', blurb: 'The altar where summoning stones call new heroes to the keep.', costs: [0] },
+  heroHall: { id: 'heroHall', name: 'Hall of Heroes', blurb: 'Where your heroes gather between battles, and every hero owned lends the roster its strength.', costs: [50] },
+  shrine: { id: 'shrine', name: 'Eidolon Shrine', blurb: 'Where the Eidolons are bound, and the War Horn that calls them is kept.', costs: [400] },
 };
 /** The Chapel's levels: level 1 is the old one purchase (`CHAPEL_COST`), then Vigil and Last Rites. */
 export const CHAPEL_COSTS: readonly number[] = [200, 450, 1000];
 
 /** Anything the builders can raise a level of. */
 export type SiteId = BuildingId | RoomBuildingId | 'chapel';
-export const isRoomBuilding = (id: string): id is RoomBuildingId => id === 'smithy' || (ROOM_BUILDING_IDS as string[]).includes(id);
+export const isRoomBuilding = (id: string): id is RoomBuildingId => id === 'smithy' || (ROOM_BUILDING_IDS as string[]).includes(id) || (GATE_BUILDING_IDS as readonly string[]).includes(id);
 /** The costs of every level of a site. */
 export const siteCosts = (id: SiteId): readonly number[] => (id === 'chapel' ? CHAPEL_COSTS : isRoomBuilding(id) ? ROOM_BUILDINGS[id].costs : BUILDINGS[id].costs);
 export const siteName = (id: SiteId): string => (id === 'chapel' ? 'Chapel' : isRoomBuilding(id) ? ROOM_BUILDINGS[id].name : BUILDINGS[id].name);
@@ -98,7 +106,11 @@ export const BUILD_MS: readonly number[] = [60_000, 5 * 60_000, 20 * 60_000, 60 
 /** The Chapel takes as long as a second level. */
 export const CHAPEL_MS = BUILD_MS[1];
 /** (The Chapel's levels take one step longer than a building's: its first is `CHAPEL_MS`, as before; a room building's take the usual table.) */
-export const buildMs = (id: BuildSite, level: number): number => (id === 'chapel' ? BUILD_MS[Math.min(BUILD_MS.length - 1, Math.max(1, level))] : BUILD_MS[Math.min(BUILD_MS.length, Math.max(1, level)) - 1]);
+export const buildMs = (id: BuildSite, level: number): number =>
+  id in GATE_MS ? GATE_MS[id as GateBuildingId] : id === 'chapel' ? BUILD_MS[Math.min(BUILD_MS.length - 1, Math.max(1, level))] : BUILD_MS[Math.min(BUILD_MS.length, Math.max(1, level)) - 1];
+/** CASTLE-GATES: how long each gate building takes to raise: the Sanctum at once (the first, free, after the first run), the rest a few
+ *  minutes, longer as they come later. (The Mage Tower's and the Reliquary's first levels take the usual minute.) */
+export const GATE_MS: Readonly<Record<GateBuildingId, number>> = { sanctum: 0, heroHall: 60_000, shrine: 5 * 60_000 };
 
 /** The slice of the Meta the builders read and change. */
 export interface WorksMeta extends ChapelMeta {
@@ -190,7 +202,7 @@ export function readCastle(raw: unknown): Castle {
   // (the room buildings and the Chapel's level: kept only when built, so a castle from before reads exactly as it did; a Smithy too, to be
   //  paid back once, `gearGone.ts`)
   if (raw && typeof raw === 'object')
-    for (const id of [...ROOM_BUILDING_IDS, 'smithy', 'chapel'] as const) {
+    for (const id of [...ROOM_BUILDING_IDS, ...GATE_BUILDING_IDS, 'smithy', 'chapel'] as const) {
       const n = Math.floor(Number((raw as Record<string, unknown>)[id]));
       if (Number.isFinite(n) && n > 0) c[id] = Math.min(siteTop(id), n);
     }
