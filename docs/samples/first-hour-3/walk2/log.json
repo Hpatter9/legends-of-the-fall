@@ -1486,5 +1486,117 @@
   "words": "1636\n9\n6\n◆6\nArmies 1/9 ·  6\nThe Hero Field\n4 of 70 heroes\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
   "at": "27:05",
   "hud": "Defeat"
+ },
+ {
+  "n": 187,
+  "file": "187-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "1636\n9\n6\n◆6\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\n⌂ Raise the Mage Tower in the Castle\nCHOOSE YOUR BATTLE\nThe Orc Warband stopped you at wave 15/15. Heroes keep their levels: go again.\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "27:08",
+  "hud": "Defeat"
+ },
+ {
+  "n": 188,
+  "file": "188-camp-raise-the-mage-tower-in-the-castle.jpg",
+  "label": "camp: ⌂ Raise the Mage Tower in the Castle",
+  "words": "1636\n9\n6\n◆6\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\n⌂ Raise the Mage Tower in the Castle\nCHOOSE YOUR BATTLE\nThe Orc Warband stopped you at wave 15/15. Heroes keep their levels: go again.\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "27:08",
+  "hud": "Defeat"
+ },
+ {
+  "n": 189,
+  "file": "189-castle-the-map-glided-to-the-spells-s-bu.jpg",
+  "label": "castle: the map glided to the spells's building",
+  "words": "",
+  "at": "27:11",
+  "hud": "Defeat"
+ },
+ {
+  "n": 190,
+  "file": "190-card-an-open-plot.jpg",
+  "label": "card: An open plot",
+  "words": "THE KEEP\nAn open plot\nBuild on the north side, near the keep\nMage Tower\n80 crowns · 1:00\n+12% mana recovery\nReliquary\n60 crowns · 1:00\n+5% hero attack\nTreasury\n50 crowns · 1:00\n+10 starting gold\nBarracks\n60 crowns · 1:00\n+6% hero health\nStable\n60 crowns · 1:00\n+4% movement speed\nLibrary\n60 crowns · 1:00\n+6% battle XP\nClose\nPage 1 of 2 ›",
+  "at": "27:13",
+  "hud": "Defeat"
+ },
+ {
+  "n": 191,
+  "file": "191-card-mage-tower.jpg",
+  "label": "card: Mage Tower",
+  "words": "THE KEEP\nMage Tower\nnot built yet\nThe king's own spires: mana comes quicker and new spells are taught. Mind the pigeons.\nNow: nothing yet\nLevel 1: mana fills 12% faster\nEach level: opens more of your king's spells; levels 1 to 4 fill the mana 12% faster, levels 5 to 7 start each fight with 1 more mana. Upgrades last for every run you start from now on.\nIt will stand on the north side, near the keep.\nClose\nBuild ·\n80\n1:00",
+  "at": "27:15",
+  "hud": "Defeat"
+ },
+ {
+  "n": 192,
+  "file": "192-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "1556\n9\n6\n◆6\nArmies 1/9 ·  6\nThe Keep\n\nCastle rank 0 of 47\n\nShop\nCodex\nTrophies\n⚒ Mage Tower · Lv 1 · 1:00\n◎\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "27:17",
+  "hud": "Defeat"
+ },
+ {
+  "n": 193,
+  "file": "193-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "1556\n9\n6\n◆6\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "27:20",
+  "hud": "Defeat"
+ },
+ {
+  "n": 194,
+  "file": "194-battle-tab-choose-your-battle.jpg",
+  "label": "battle tab: choose your battle",
+  "words": "1556\n9\n6\n◆6\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "27:20",
+  "hud": "Defeat"
+ },
+ {
+  "n": 195,
+  "file": "195-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "THE WAR ROOM\nArmies\nBack",
+  "at": "27:23",
+  "hud": "Defeat"
+ },
+ {
+  "n": 196,
+  "file": "196-the-war-table.jpg",
+  "label": "the war table",
+  "words": "",
+  "at": "27:24",
+  "hud": "Defeat"
+ },
+ {
+  "n": 197,
+  "file": "197-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": " March with this warband",
+  "at": "27:28",
+  "hud": "Defeat"
+ },
+ {
+  "n": 198,
+  "file": "198-the-war-council.jpg",
+  "label": "the war council",
+  "words": " March with this warband",
+  "at": "27:29",
+  "hud": "Defeat"
+ },
+ {
+  "n": 199,
+  "file": "199-war-council-before-the-march.jpg",
+  "label": "war council before the march",
+  "words": "",
+  "at": "27:30",
+  "hud": "Defeat"
+ },
+ {
+  "n": 200,
+  "file": "200-run-7-wave-1-deploy.jpg",
+  "label": "run 7 wave 1: deploy",
+  "words": "Wave 1/15 · Hire from your warband",
+  "at": "27:35",
+  "hud": "Wave 1/15 · Hire from your warband"
  }
 ]
