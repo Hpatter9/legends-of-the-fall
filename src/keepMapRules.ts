@@ -268,6 +268,14 @@ export function hitAt(p: Pt, pad = 8): MapHit {
   return null;
 }
 
+/** LOOSE-ENDS: what a tap on the map opens, when a strolling hero and a map piece are both under the finger. A standing building, the
+ *  Hall and the keep win (a hero walking past its door must not take the tap meant for it); a hero wins over an open or empty plot. */
+export function tapWinner(hit: MapHit, built: boolean, hero: boolean): 'piece' | 'hero' | null {
+  if (hit && (hit.kind !== 'plot' || built)) return 'piece';
+  if (hero) return 'hero';
+  return hit ? 'piece' : null;
+}
+
 /* -------------------------------------------------------------- the camera */
 
 /** The camera: the world point at the middle of the view, and how many CSS px a world px is. */

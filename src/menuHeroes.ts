@@ -413,15 +413,18 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
       for (const [v, rate] of speeds) v.textContent = rate();
       for (const [v, n] of leadVals) v.textContent = figText(n());
     };
-    const scores = drawStatsPanel(kind, { level: x.level, rank: full, grade: 1 }, lead, heroStats(meta, kind)?.scores);
-    // (TACTICS-OVERVIEW: the Overview leads with the power, then health, attack and armour at the head of the ability scores, AC, to hit
-    // and saves, up front as they were before UX-FIXES folded them away; only the range and the speeds fold under "Details")
-    let head: HTMLElement = el('div', 'hstats three');
-    if (scores) head = scores;
-    else head.append(...lead);
-    const fold = el('details', 'dossierFold');
-    fold.append(el('summary', '', 'Details: range and speeds'), stat);
-    overview.append(power, head, fold);
+    // (LOOSE-ENDS: the Overview shows what the fight uses up front: the power, health, attack and armour, then the range and the speeds;
+    // the tabletop sheet (the six ability scores, AC, to hit, skill DC, proficiency, initiative and saves) folds under "Details", as the
+    // director asked: a new player met a dozen numbers on a hero's first page, two of them armour)
+    const head = el('div', 'hstats three');
+    head.append(...lead);
+    const scores = drawStatsPanel(kind, { level: x.level, rank: full, grade: 1 }, [], heroStats(meta, kind)?.scores);
+    overview.append(power, head, stat);
+    if (scores) {
+      const fold = el('details', 'dossierFold');
+      fold.append(el('summary', '', 'Details: ability scores, AC and saves'), scores);
+      overview.append(fold);
+    }
     const profile = el('div', 'dossierProfile');
     profile.append(detailHeading('Combat profile', def.role));
     const traits = el('div', 'dossierTraits');

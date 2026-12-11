@@ -14,8 +14,8 @@ import { AREA_NAMES } from './menuArt';
 import dailyChestUrl from './art/release/daily-chest.webp';
 import { dailyTheme } from './sim/dailyThemes';
 import { themeBlock } from './themeView';
-import { iconEl } from './sweepIcons';
 import { foeFace } from './foeFace';
+import { menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -30,22 +30,24 @@ export function dayName(date: number): string {
   return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
-/** Show the start card for a date: `go` starts the run (a replay of a played date is practice), `back` closes the card. */
+/** Show the start card for a date: `go` starts the run (a replay of a played date is practice), `back` closes the card. LOOSE-ENDS: the
+ *  standard ornate card (a sheet over the camp, as the Weekly Trial's is), Close and Fight!; the run starts only on Fight!. */
 export function showDailyStart(m: Meta, date: number, go: (auto?: number) => void, back: () => void): void {
   const played = (m.daily[String(date)]?.plays ?? 0) > 0;
   const boss = UNITS[dailyBoss(date)];
   // (a themed day: its block under the heading, and a smaller boss: DAILY-BUILDS)
   const theme = dailyTheme(date);
-  const root = el('div', `dayCard${theme ? ' themed' : ''}`);
-  root.setAttribute('role', 'dialog');
-  root.setAttribute('aria-label', `Daily challenge: ${boss.name}`);
-  const head = el('div', 'dayHead');
-  head.append(el('span', 'dayTitle', 'Daily challenge'), el('span', 'dayDate', dayName(date)));
+  // (a tap on Fight! leaves by its own way: the card's onClose is only for leaving without one)
+  let leaving = false;
+  const menu = ornateMenu({ id: 'dailyCard', eyebrow: 'The Daily challenge', title: boss.name, sub: `${dayName(date)} · the boss of the day`, kind: 'sheet', asked: true, onClose: () => (leaving ? undefined : back()) });
+  menu.card.classList.add('dayMenu');
+  if (theme) menu.card.classList.add('themed');
   // (FOE-HIRES: the boss's painted face where it has one)
-  const face = foeFace(boss.id, theme ? 72 : 144, portrait(boss.sheet, theme ? 96 : 144));
+  const face = foeFace(boss.id, theme ? 72 : 120, portrait(boss.sheet, theme ? 96 : 120));
   face.classList.add('dayFace');
-  const name = el('div', 'dayBoss');
-  name.append(el('small', '', 'Boss of the day'), el('span', '', boss.name));
+  if (theme) menu.body.append(themeBlock(theme));
+  const run = menuSection(menu.body, 'The run', undefined, 2).parentElement!;
+  const rw = menuWell(run);
   const facts = el('ul', 'dayFacts');
   for (const [k, v] of [
     ['Land', AREA_NAMES[dailyArea(date)]],
@@ -57,34 +59,35 @@ export function showDailyStart(m: Meta, date: number, go: (auto?: number) => voi
     li.append(el('span', '', k), el('b', '', v));
     facts.append(li);
   }
-  const prize = el('div', 'dayPrize');
+  const bossRow = el('div', 'dayBossRow');
+  bossRow.append(face, facts);
+  rw.append(bossRow);
+  const prize = menuSection(menu.body, 'The chest', undefined, 2).parentElement!;
+  const pw = menuWell(prize);
+  const box = el('div', 'dayPrize');
   // (RELEASE-ART: the daily chest painted for the card, art-source/release/daily-chest.png; the chest that opens is still the pack's)
   const chest = el('img', 'dayChest dayChestArt');
   chest.src = dailyChestUrl;
   chest.alt = '';
-  prize.append(chest, el('span', '', played ? 'Practice: no reward this time' : theme ? 'Clear it for a daily chest. The party never all down at once, a quick win, and the goal each add a bonus star.' : 'Clear it for a daily chest: crowns, summoning stones, maybe gear. A win with the party never all down at once, or a quick one, adds a bonus star to it.'));
-  const status = iconEl('div', 'dayStatus', `Today: ${dailyStatus(m, date)}`);
-  const row = el('div', 'dayBtns');
-  const fight = el('button', 'primary', played ? 'Practice' : 'Fight!');
-  const leave = el('button', '', '‹ Back');
-  fight.addEventListener('click', () => {
-    root.remove();
-    go();
-  });
-  leave.addEventListener('click', () => {
-    root.remove();
-    back();
-  });
-  row.append(fight, leave);
+  box.append(chest, el('span', '', dailyPrizeWords(played, !!theme)));
+  pw.append(box);
+  menuNote(menu.body, `Today: ${dailyStatus(m, date)}`).classList.add('dayStatus');
   // (a daily already cleared today can be repeated as practice on its own, within the day's auto tickets)
   if (canAutoDaily(m, date)) {
-    row.append(autoButton(m, 'Daily challenge (practice, no reward)', (n) => (root.remove(), go(n)), ''));
+    const row = el('div', 'dayBtns');
+    row.append(autoButton(m, 'Daily challenge (practice, no reward)', (n) => ((leaving = true), menu.close(), go(n)), ''));
+    menu.body.append(row);
   }
-  if (theme) {
-    // (the boss beside its name, to leave room for the theme)
-    const bossRow = el('div', 'dayBossRow');
-    bossRow.append(face, name);
-    root.append(head, themeBlock(theme), bossRow, facts, prize, status, row);
-  } else root.append(head, face, name, facts, prize, status, row);
-  document.body.append(root);
+  menuFoot(menu, {
+    back: { word: 'close' },
+    primary: { label: played ? 'Practice' : 'Fight!', onClick: () => ((leaving = true), menu.close(), go()) },
+  });
+}
+
+/** The chest's words on the Daily's card (LOOSE-ENDS: no gear in a chest since KEPT-RELICS 4; relic shards took its place). */
+export function dailyPrizeWords(played: boolean, themed: boolean): string {
+  if (played) return 'Practice: no reward this time';
+  return themed
+    ? 'Clear it for a daily chest. The party never all down at once, a quick win, and the goal each add a bonus star.'
+    : 'Clear it for a daily chest: crowns, summoning stones, and now and then relic shards. A win with the party never all down at once, or a quick one, adds a bonus star to it.';
 }

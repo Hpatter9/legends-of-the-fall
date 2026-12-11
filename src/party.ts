@@ -415,10 +415,10 @@ export class Party {
     $('ptSheetBox').replaceChildren();
   }
 
-  /** The Bonds of battle's card (a standard card): every trait the party touches, what it gives now or would give. */
+  /** The Trait perks' card (a standard card): every trait the party touches, what it gives now or would give. */
   private openBonds(): void {
     const counts = countTraits(this.picked);
-    const menu = ornateMenu({ id: 'ptBondsCard', eyebrow: 'The War Council', title: 'Bonds of battle', sub: 'Heroes who share a trait wake its bond: the more of them, the stronger.', asked: true });
+    const menu = ornateMenu({ id: 'ptBondsCard', eyebrow: 'The War Council', title: 'Trait perks', sub: 'Heroes who share a trait wake its perk: two, three and four of a trait each open a stronger tier.', asked: true });
     const grid = menuSection(menu.body, 'Your company', bondsLine(counts), 2);
     const sec = grid.parentElement!;
     grid.remove();

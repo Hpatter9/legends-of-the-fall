@@ -117,7 +117,7 @@ import { Home } from './home';
 import { Party } from './party';
 import { dailyBonus, dailyCleared, dailyInProgress, modeNote, settleDaily, settleRun, startDaily, type DailyPay } from './sim/modes';
 import { TRIAL_TIERS, dropLoanXp, isLent, lentStanding, markTrialSeen, settleTrial, startTrial, trialCleared, trialInProgress, trialWeekOf } from './sim/trial';
-import { mergedRule, trialWeek, TRIAL_WAVES } from './sim/trialRules';
+import { mergedRule, theArmy, trialWeek, TRIAL_WAVES } from './sim/trialRules';
 import { openTrialCard, showTrialBanner, showTrialRewards } from './trialView';
 import { trialDayKey } from './trialClock';
 import { offerPageTutorials as offerTrialTutorial } from './tutorialView';
@@ -4259,7 +4259,7 @@ class Game {
       why === 'done'
         ? `${a.totals.runs} of ${a.count} runs of the ${army.name} cleared`
         : why === 'loss'
-          ? `The ${army.name} held at wave ${a.lostAt}. ${a.totals.runs} of ${a.count} runs cleared first`
+          ? `${theArmy(army.name)} held at wave ${a.lostAt}. ${a.totals.runs} of ${a.count} runs cleared first`
           : why === 'tickets'
             ? `No auto runs left today. ${a.totals.runs} of ${a.count} runs cleared`
             : `You stopped it. ${a.totals.runs} of ${a.count} runs cleared`;
@@ -4834,7 +4834,7 @@ class Game {
         : { title: `Daily over · wave ${run.best}/${DAILY_WAVES}`, tone: 'lost' as const, line: `The ${this.dailyBossOf(run)} was not reached: ${dailyCleared(run)} waves cleared` }
       : won
       ? { title: 'Army defeated!', tone: 'won' as const, line: `${army?.name ?? 'The run'} cleared in ${run.recap?.fights ?? 0} fights` }
-      : { title: 'Run over', tone: 'lost' as const, line: army ? `The ${army.name} held at wave ${run.best} of ${army.waves.length}` : `Fell at stage ${run.best} · ${run.roster.length} heroes owned · ${run.summons} hires` };
+      : { title: 'Run over', tone: 'lost' as const, line: army ? `${theArmy(army.name)} held at wave ${run.best} of ${army.waves.length}` : `Fell at stage ${run.best} · ${run.roster.length} heroes owned · ${run.summons} hires` };
     const joke = Rng.from(run.seed, won ? 0x7e1 : 0x7e2).pick(won ? RECAP_WIN : RECAP_LOSS);
     // (a real defeat, no heart left: a few pointers on how to come back stronger, each with its way there once the recap is left)
     const advice = !won && !this.auto ? { tips: comebackTips(this.meta, { army: army?.id, tier: army ? tierOfRun(run) : 0, party: this.meta.party }), onGo: (go: ComebackGo) => void this.revealEarned().then(() => (this.afterResult(), this.home.goTo(go))) } : undefined;
@@ -4855,7 +4855,7 @@ class Game {
     const r = this.run;
     const army = armyOfRun(r);
     this.closeResult();
-    this.home.open(r.mode?.kind === 'muster' ? (r.cleared ? 'The Warchief has fallen: the Dark Council reshuffles.' : 'The Warchief’s Muster holds. Call it again from the Dark Council.') : r.mode?.kind === 'daily' ? `Daily over at wave ${r.best}/${DAILY_WAVES}. Tomorrow's boss waits.` : army ? `The ${army.name} stopped you at wave ${r.best}/${army.waves.length}. Heroes keep their levels: go again.` : `The run ended at stage ${r.best}: +${this.crownGain} crowns earned`);
+    this.home.open(r.mode?.kind === 'muster' ? (r.cleared ? 'The Warchief has fallen: the Dark Council reshuffles.' : 'The Warchief’s Muster holds. Call it again from the Dark Council.') : r.mode?.kind === 'daily' ? `Daily over at wave ${r.best}/${DAILY_WAVES}. Tomorrow's boss waits.` : army ? `${theArmy(army.name)} stopped you at wave ${r.best}/${army.waves.length}. Heroes keep their levels: go again.` : `The run ended at stage ${r.best}: +${this.crownGain} crowns earned`);
   }
 
   /** An army's last boss has fallen: if that opens the next army, its end card comes first (UNLOCK-ONCE: unless the army's last-stand
@@ -6202,7 +6202,7 @@ class Game {
           : run.tower
             ? `The ${cal ? 'calamity' : 'climb'} ends ${cal ? '' : `on floor ${run.stage}, `}${cal ? 'map' : 'act'} ${run.tower.act} · ${cal ? `${run.tower.spots ?? 0} spots cleared` : `${run.stage - 1} floors cleared`} · +${this.crownGain} crowns`
             : army
-            ? `The ${army.name} holds at wave ${run.best} of ${army.waves.length}. It starts again from wave 1; your heroes keep their levels.`
+            ? `${theArmy(army.name)} holds at wave ${run.best} of ${army.waves.length}. It starts again from wave 1; your heroes keep their levels.`
             : `The run ends at stage ${run.best} · ${run.roster.length} heroes owned · ${run.summons} summons · +${this.crownGain} crowns${modeNote(run)}`);
       // (a short card's pay line drops the finds, which have lines of their own, and the dry aside)
       if (card && b.phase === 'won') moneyText($('summary'), qrun ? `+${this.gain} gold · ${clock(b.t)}` : `+${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}`);

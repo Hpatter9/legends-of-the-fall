@@ -22,7 +22,7 @@ import { questsWaiting } from './sim/quests';
 import { BUNDLE_W, bundleGlow, layBundle, onBundle, type Laid } from './warTableQuestRules';
 import { QUEST_ART } from './heroFieldArtData';
 import {
-  KEEP_AT, KEEP_W, MAP, PIECE_W, TABLE, baseRank, campAt, campStates, clampCam, flicker, glintAt, homeCam, mapFps, mapRes, nextGlow,
+  KEEP_AT, KEEP_W, MAP, PIECE_W, TABLE, baseRank, campAt, campStates, clampCam, flicker, frameCam, glintAt, homeCam, mapFps, mapRes, nextGlow,
   rankMoment, rankUps, roadOf, sheenAt, tapAt, zoomLimits, type BaseRank, type Cam, type CampState,
 } from './warTableRules';
 
@@ -158,6 +158,12 @@ export class WarTableView {
   }
 
   /** The army whose camp the camera opens on: the one asked for, else one whose base has just risen, else the one to fight next. */
+  /** LOOSE-ENDS: the opening view: on the army asked for, or (a visit of its own) framed on the armies beaten and the next (`frameCam`). */
+  private openCam(): Cam {
+    if (this.hooks.centre && ARMIES.some((a) => a.id === this.hooks.centre)) return homeCam(this.vw, this.vh, this.focus());
+    return frameCam(this.vw, this.vh, this.focus(), this.camps.filter((_, i) => this.states[i] === 'beaten'));
+  }
+
   private focus(): [number, number] | null {
     const asked = ARMIES.findIndex((a) => a.id === this.hooks.centre);
     if (asked >= 0) return this.camps[asked];
@@ -169,7 +175,7 @@ export class WarTableView {
   /** The tools' look: the whole table, or back to the opening view. */
   view(how: 'whole' | 'home' | { x: number; y: number; s: number }): void {
     if (!this.vw) return;
-    this.cam = how === 'whole' ? clampCam({ x: TABLE.w / 2, y: TABLE.h / 2, s: 0 }, this.vw, this.vh) : how === 'home' ? homeCam(this.vw, this.vh, this.focus()) : clampCam(how, this.vw, this.vh);
+    this.cam = how === 'whole' ? clampCam({ x: TABLE.w / 2, y: TABLE.h / 2, s: 0 }, this.vw, this.vh) : how === 'home' ? this.openCam() : clampCam(how, this.vw, this.vh);
     this.draw();
   }
 
@@ -224,7 +230,7 @@ export class WarTableView {
       this.canvas.style.width = `${vw}px`;
       this.canvas.style.height = `${vh}px`;
     }
-    this.cam = this.cam ? clampCam(this.cam, vw, vh) : homeCam(vw, vh, this.focus());
+    this.cam = this.cam ? clampCam(this.cam, vw, vh) : this.openCam();
     this.draw();
   }
 

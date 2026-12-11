@@ -44,7 +44,7 @@ export interface Giver {
 }
 
 export const GIVERS: Record<GiverId, Giver> = {
-  gwen: { id: 'gwen', name: 'Gwen Tallow', title: 'Keeper of the tavern', slot: 'gwen' },
+  gwen: { id: 'gwen', name: 'Gwen Tallow', title: 'Keeper of the keep’s hall', slot: 'gwen' },
   notice: { id: 'notice', name: 'A notice', title: 'Pinned to the quest board', slot: 'notice' },
   pedlar: { id: 'pedlar', name: 'A pedlar', title: 'Passing on the road', slot: 'passerby' },
   pilgrim: { id: 'pilgrim', name: 'A pilgrim', title: 'Passing on the road', slot: 'passerby' },

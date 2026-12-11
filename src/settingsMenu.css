@@ -4,7 +4,7 @@
   border: 1px solid #696048; border-radius: 5px; background: linear-gradient(#303329f5, #20241cf5); color: var(--kk-text); box-shadow: none; }
 #settingsBody button.setMenu:active:not(:disabled) { padding: 9px 12px; background: #414333; }
 #settingsBody .setChevron { font-size: 22px; line-height: 1; color: var(--kk-gold); }
-#settingsBody .setBack { align-self: flex-start; min-width: 96px; }
+#settings header .setBack { flex: none; min-width: 96px; }
 #settingsBody .newDot { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 9px; font-size: 10px; font-weight: 700; line-height: 15px; vertical-align: 2px;
   color: #1c1a12; background: var(--kk-gold); }
 /* the gears carry a small dot while there are updates the player has not looked at */

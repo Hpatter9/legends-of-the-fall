@@ -109,3 +109,10 @@ export function glideAt(from: GlideCam, to: GlideCam, t: number): GlideCam {
   const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
   return { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, s: from.s + (to.s - from.s) * e };
 }
+
+/** LOOSE-ENDS: a building's plate on the map, at every zoom, as the Hall of Heroes' is: its name and level ("Library 1/5"), or its name
+ *  and the time left while it is being built ("Library ⚒ 4:12"). */
+export const plateText = (name: string, level: number, top: number, works?: string): string => (works ? `${name} ⚒ ${works}` : `${name} ${level}/${top}`);
+
+/** LOOSE-ENDS: the building card's button: "Build" for a building not yet standing, "Upgrade" for one that stands (it was "Build" on both). */
+export const buildVerb = (standing: boolean): { go: 'Build' | 'Upgrade'; going: 'Building' | 'Upgrading' } => (standing ? { go: 'Upgrade', going: 'Upgrading' } : { go: 'Build', going: 'Building' });

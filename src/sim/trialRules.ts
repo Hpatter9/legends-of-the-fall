@@ -19,6 +19,9 @@ import { mixSeed } from './rng';
 import { UNITS } from './units';
 import type { TwistFx } from './twists';
 
+/** An army's name with "The" in front, once: "The Orc Warband", and "The Labyrinth", not "The The Labyrinth" (LOOSE-ENDS). */
+export const theArmy = (name: string): string => (/^the /i.test(name) ? name : `The ${name}`);
+
 /** What a rule does in the fight (the part `Battle.trial` carries). */
 export interface TrialFx {
   /** Heroes of these classes deal this much harm (x) to the foes. */
