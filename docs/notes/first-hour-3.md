@@ -180,7 +180,7 @@ What it says:
 
 ### Walk 3: a fresh save at 393x852 with round 3
 
-`docs/samples/first-hour-3/walk3/` (shots 001–3xx, `log.json`, `metrics.json`; the run log names each run's army, tier and result). The
+`docs/samples/first-hour-3/walk3/` (shots 001–341, `log.json`, `metrics.json`; the run log names each run's army, tier and result). The
 first king, The Holy, by touch, in legs on one save. The tool was mended on the way:
 - it spends stones while the heroes come whole, and only once the Sanctum stands;
 - it casts on a foe in view;
