@@ -89,3 +89,25 @@ casts, were removed). What it reached, by shot:
 6. **A do-it card's gold Next does nothing** (FIRST-HOUR-2's "Next loud"): on the spell's mark it reads as the way on but is shut until
    the cast. A different word there ("Cast to go on") would say it.
 7. **The 412x915 build-list tap** (above): not seen on 393 or 360; to try on a phone.
+
+## Round 2: the diary's fixes
+
+1. **The Sanctum comes first** (`src/sim/firstSummon.ts`, `sanctumFirst`). On a guided save, from the guided run's result until the Sanctum
+   stands and the first summon is made, the camp holds back the Pause and Daily cards (`campBattle`, `campDaily` and the camp's page
+   tutorials wait), the next army's War Room card (`armyWon` returns before `armiesFocusAfterClear`) and the War Council's nudge. The big
+   battle button stays usable but is quieted (`.hmBattle.hmQuiet`); the glowing mark is the coach's "Raise the Sanctum" on the camp's call.
+   **The first summon:** the guided run and its first deeds pay 10 stones (walk 2: 0 stones at the result, 10 once the achievements were
+   claimed), so it was affordable; but a stone is one shard, and a first stone's shard would not have brought a hero. So the Sanctum's
+   building tops a guided save's stones up to one if it has none (`sanctumStones`), and a guided save's first pull is the lucky roll, a
+   whole new hero (`firstPullHero`, read by `pullOnce`; the luck stream still takes its draw, so later pulls come out as before). Four
+   heroes before run 2.
+2. **"The Castle opens" is a camp card** (`tutorialRules.ts`: `at: 'camp'`), never on a deploy.
+3. **No spell, no spell button** (`spellFan.ts`, `decreeOnly`): with no spell to cast the book is hidden and the Decree keeps its own
+   button where the book stood; the first spell (the Mage Tower) brings the book in with a flourish (`#spellBtn.arrive`, none with motion
+   reduced).
+4. **The card steps aside while a spell is aimed** (`aimPlace` in `firstStepsRules.ts`): low and centred above the spell button, never in
+   the board's middle third; its ring frames the heroes on the board (or the board), not the empty square, and the hand is hidden.
+5. **A do-it step's shut Next says what to do** (`goOnWord`: "Cast to go on", "Hire to go on", "Tap the call to go on"…) in a quiet dashed
+   style (`.coWait`), gold only once it can be pressed.
+6. **A lone summoned card says "Tap the card to turn it"** (`gacha.ts`, `.tarotTap`): walk 2 sat on the first summon's single face-down
+   card, which has no "Flip all" under it and nothing saying what to do; the line goes as the card turns.

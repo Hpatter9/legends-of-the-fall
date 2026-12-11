@@ -308,6 +308,7 @@ export class Gacha {
           return;
         }
         res.classList.add('up');
+        box.querySelector('.tarotTap')?.remove();
         // (SUMMON-FLIP: the turn's sound, a chime for a new ally or a lucky draw; SUMMON-SHOW: the card's own flourish as it turns, none
         // with motion reduced, where the turn is an instant swap)
         play('rustle');
@@ -327,6 +328,13 @@ export class Gacha {
       this.revealCards.push(turn);
     }
     if (totals) box.append(totals);
+    // (FIRST-HOUR-3: a lone card has no "Flip all" under it, so a line says what to do; it goes as the card turns)
+    if (got.length === 1) {
+      const tap = document.createElement('p');
+      tap.className = 'tarotTap';
+      tap.textContent = 'Tap the card to turn it';
+      box.append(tap);
+    }
     this.refresh();
   }
 

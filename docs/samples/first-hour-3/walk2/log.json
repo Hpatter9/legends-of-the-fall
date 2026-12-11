@@ -366,5 +366,205 @@
   "words": "Run recap",
   "at": "9:24",
   "hud": "Victory"
+ },
+ {
+  "n": 47,
+  "file": "047-recap.jpg",
+  "label": "recap",
+  "words": "VICTORY\nArmy defeated!\nWAVES CLEARED\n15\nTIME FOUGHT\n6:17\nGOLD SPENT\n1,196\nLIVES SPENT\n9\nSkip ▸▸\nOrc Warband cleared in 15 fights\nDuchess watched the whole fight from a comfortable mound. She looked mildly amused.\nTHE COMPANY\nLv 6\nSelam\nMVP\nLEVEL UP!\n+1,197 XP\nNext 63\nLV\n1\n→\n6\n+5\nHP\n220\n→\n462\n+242\nATK\n13\n→\n25\n+12\nWIS\n17\n→\n19\n+2\nimprovement · WIS +4\nLv 8\nSoraya\nLEVEL UP!\n+1,991 XP\nNext 169\nLV\n1\n→\n8\n+7\nHP\n202\n→\n513\n+311\nATK\n28\n→\n63\n+35\nDEX\n15\n→\n16\n+1\nimprovement · DEX +3\nWIS\n17\n→\n20\n+3\nimprovement · WIS +5\nLv 6\nKarim\nLEVEL UP!\n+1,011 XP\nNext 249\nLV\n1\n→\n6\n+5\nHP\n273\n→\n573\n+300\nATK\n13\n→\n25\n+12\nCHA\n17\n→\n19\n+2\nimprovement · CHA +4\nMVP OF THE FIGHT\nSelam, Lantern of Mercy\nKept the company standing · 7,085 damage · 8,283 healing · 18 felled\nSPOILS OF THE RUN\nMONEY\nCROWNS\n+0\nGEAR\nEmber rune II\nRare · In the run's pack\nWellspring rune I ×3\nCommon · In the run's pack\nBulwark rune I\nCommon · In the run's pack\nEmber rune I ×3\nCommon · In the run's pack\nHawk rune I ×2\nCommon · In the run's pack\nGale rune I\nCommon · In the run's pack\nArcana rune I\nCommon · In the run's pack\nITEMS\nBronze chest ×2\nCOMPANY PERFORMANCE\nSelam\nLantern of Mercy\nMVP\nDamage\n7,085\nHealing\n8,283\nKills\n18\nSoraya\nDamage\n13,896\nHealing\n203\nKills\n33\nKarim\nDamage\n7,854\nHealing\n2,963\nKills\n18\nNews of the run\nYour phone is working hard: running cooler for now, as the battery saver does\nAchievement: First Blood · claim 5 crowns and 2 stones\nAchievement: Not a Scratch · claim 10 crowns and 2 stones\nAchievement: Three Stars · claim 15 crowns and 2 stones\nAchievement: Three-Star Hero · claim 15 crowns and 2 stones\nNew clue · the Orc Chieftain's weakness (1 of 3): read it in the Codex\nAchievement: Ten Waves · claim 10 crowns and 2 stones\nNew clue · the Orc Warlord's weakness (1 of 3): read it in the Codex\nHunter's mark · Orc Warlord · Normal · +40 crowns\nGuiding Bolt reached Level 2!\nChains of Judgement reached Level 2!\nContinue",
+  "at": "9:27",
+  "hud": "Victory"
+ },
+ {
+  "n": 48,
+  "file": "048-coach-raise-the-sanctum.jpg",
+  "label": "coach: Raise the Sanctum",
+  "words": "AROUND THE KEEP\nRaise the Sanctum\nThe Castle is open, and its first building is free: the Summoning Sanctum, where stones call new heroes. Tap here to raise it.\nSkip tutorial\nTap the call to go on",
+  "at": "9:30",
+  "hud": "Victory"
+ },
+ {
+  "n": 49,
+  "file": "049-coach-achievements.jpg",
+  "label": "coach: Achievements",
+  "words": "AROUND THE KEEP\nAchievements\nDeeds done pay crowns and summoning stones. Tap to claim them.\nSkip tutorial\nClaim to go on",
+  "at": "9:31",
+  "hud": "Victory"
+ },
+ {
+  "n": 50,
+  "file": "050-camp-achievements.jpg",
+  "label": "camp Achievements",
+  "words": "Achievements\nBack\n\n5 of 20 achievements. Each one pays crowns and summoning stones once: tap Claim to take them.\n\nClaim all · +55 crowns, +10 stones\nFirst Blood\nWin a wave. · 5 crowns, 2 stones\nDuchess ate the victory rosette before the glue was dry.\nClaim +5 · 2 stones\nNot a Scratch\nWin a wave with no hero lost. · 10 crowns, 2 stones\nNot a single bruise recorded. Even the armourers feel slightly cheated.\nClaim +10 · 2 stones\nThree Stars\nWin a wave with three stars. · 15 crowns, 2 stones\nThe sta",
+  "at": "9:33",
+  "hud": "Victory"
+ },
+ {
+  "n": 51,
+  "file": "051-camp-achievements.jpg",
+  "label": "camp Achievements",
+  "words": "560\n10\n3\n◆3\nArmies 1/9 ·  3\nThe Keep\n\nCastle rank 0 of 47\n\nShop\nCodex\nTrophies\n◎\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "9:39",
+  "hud": "Victory"
+ },
+ {
+  "n": 52,
+  "file": "052-camp-achievements.jpg",
+  "label": "camp Achievements",
+  "words": "560\n10\n3\n◆3\nArmies 1/9 ·  3\nNormal\n×2\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nNext army · Lv 8 ·\n0/11\n⌂ Raise the Summoning Sanctum in the Castle\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "9:43",
+  "hud": "Victory"
+ },
+ {
+  "n": 53,
+  "file": "053-camp-raise-the-summoning-sanctum-in-the-.jpg",
+  "label": "camp: ⌂ Raise the Summoning Sanctum in the Castle",
+  "words": "560\n10\n3\n◆3\nArmies 1/9 ·  3\nNormal\n×2\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nNext army · Lv 8 ·\n0/11\n⌂ Raise the Summoning Sanctum in the Castle\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "9:44",
+  "hud": "Victory"
+ },
+ {
+  "n": 54,
+  "file": "054-castle-the-map-glided-to-the-summoning-s.jpg",
+  "label": "castle: the map glided to the summoning's building",
+  "words": "",
+  "at": "9:46",
+  "hud": "Victory"
+ },
+ {
+  "n": 55,
+  "file": "055-card-summoning-sanctum.jpg",
+  "label": "card: Summoning Sanctum",
+  "words": "THE KEEP\nSummoning Sanctum\nnot built yet\nThe altar where summoning stones call new heroes to the keep.\nClose\nBuild · free",
+  "at": "9:49",
+  "hud": "Victory"
+ },
+ {
+  "n": 56,
+  "file": "056-card-the-summoning-sanctum-stands.jpg",
+  "label": "card: The Summoning Sanctum stands",
+  "words": "BUILT\nThe Summoning Sanctum stands\nSummon new heroes with stones.\nSummoning stones call new heroes here. The Recruit tab is open.\nClose\nTo the Sanctum",
+  "at": "9:51",
+  "hud": "Victory"
+ },
+ {
+  "n": 57,
+  "file": "057-card-summoning.jpg",
+  "label": "card: Summoning",
+  "words": "A WORD OF ADVICE\nSummoning\nSummoning stones call heroes: each stone gives a shard of one.\nEnough shards and a new hero joins you, or one you have ranks up.\nStones come from chests, quests and army stars.\nGot it",
+  "at": "9:53",
+  "hud": "Victory"
+ },
+ {
+  "n": 58,
+  "file": "058-coach-your-first-summon.jpg",
+  "label": "coach: Your first summon",
+  "words": "AROUND THE KEEP\nYour first summon\nThe Sanctum stands. Tap Recruit and spend a stone: each gives a shard of a hero, and enough shards bring a new one.\nSkip tutorial\nOpen Recruit to go on",
+  "at": "9:55",
+  "hud": "Victory"
+ },
+ {
+  "n": 59,
+  "file": "059-camp-achievements.jpg",
+  "label": "camp Achievements",
+  "words": "560\n10\n3\n◆3\nArmies 1/9 ·  3\nSummoning Sanctum\n3 / 70 Heroes\nView heroes →\nShop\n%\nOdds\nUse 1 stone\n 10 held\nUse 10 stones\n 10 held\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "9:56",
+  "hud": "Victory"
+ },
+ {
+  "n": 60,
+  "file": "060-recruit-before-a-stone-is-spent.jpg",
+  "label": "recruit: before a stone is spent",
+  "words": "560\n10\n3\n◆3\nArmies 1/9 ·  3\nSummoning Sanctum\n3 / 70 Heroes\nView heroes →\nShop\n%\nOdds\nUse 1 stone\n 10 held\nUse 10 stones\n 10 held\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "9:57",
+  "hud": "Victory"
+ },
+ {
+  "n": 61,
+  "file": "061-recruit-a-stone-spent.jpg",
+  "label": "recruit: a stone spent",
+  "words": "",
+  "at": "10:01",
+  "hud": "Victory"
+ },
+ {
+  "n": 62,
+  "file": "062-reveal-tap-to-skip.jpg",
+  "label": "reveal: Tap to skip",
+  "words": "THE SUMMONING\nThe summoner calls an ally…\nA NEW ALLY ANSWERS\nLinnea\nHalo of the Undying\nHigh Priestess · Holy · Support\nA resurrector: mends the worst hurt and watches the dying\nJoins your company\nTAP TO SKIP",
+  "at": "0:05",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 63,
+  "file": "063-reveal-tap-to-continue.jpg",
+  "label": "reveal: Tap to continue",
+  "words": "THE SUMMONING\nThe summoner calls an ally…\nA NEW ALLY ANSWERS\nLinnea\nHalo of the Undying\nHigh Priestess · Holy · Support\nA resurrector: mends the worst hurt and watches the dying\nJoins your company\nTAP TO CONTINUE",
+  "at": "0:08",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 64,
+  "file": "064-card-pause-the-fight.jpg",
+  "label": "card: Pause the fight",
+  "words": "A WORD OF ADVICE\nPause the fight\nIn a fight, the pause button beside the speed holds it where it stands.\nNothing moves until you tap Resume, and a fight pauses by itself if you leave the game.\n1 of 3\nGot it · next",
+  "at": "0:10",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 65,
+  "file": "065-card-the-daily-battle.jpg",
+  "label": "card: The daily battle",
+  "words": "A WORD OF ADVICE\nThe daily battle\nEach day the camp has a battle of ten waves that ends with the boss of the day.\nEvery player meets the same day. It is the Daily button on this tab.\n2 of 3\nGot it · next",
+  "at": "0:12",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 66,
+  "file": "066-card-the-castle-opens.jpg",
+  "label": "card: The Castle opens",
+  "words": "A WORD OF ADVICE\nThe Castle opens\nThe Castle tab is open: tap + on the map to raise buildings that strengthen every run, and tap a building to upgrade it.\nA build takes real time and goes on while the game is closed; the builders do one at a time.\n3 of 3\nGot it",
+  "at": "0:14",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 67,
+  "file": "067-coach-the-war-room.jpg",
+  "label": "coach: The War Room",
+  "words": "AROUND THE KEEP\nThe War Room\nChoose your battle on the war table: tap an army's camp for its tiers and what it is weak to. The quest board waits by the keep.\nSkip tutorial\nChoose a battle to go on",
+  "at": "0:16",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 68,
+  "file": "068-card-harder-tiers.jpg",
+  "label": "card: Harder tiers",
+  "words": "A WORD OF ADVICE\nHarder tiers\nThree stars on an army open its Hard tier; more stars open Elite, Legendary and Mythic.\nEach tier is for stronger heroes, and pays better.\n1 of 2\nGot it · next",
+  "at": "0:17",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 69,
+  "file": "069-card-weaknesses.jpg",
+  "label": "card: Weaknesses",
+  "words": "A WORD OF ADVICE\nWeaknesses\nEvery army is weak to some classes of hero and resists others: tap its camp on the war table and see \"Weak to\" and \"Resists\".\nIts foes take 30% more harm from a hero it is weak to, and 10% less from one it resists.\nOn the deploy screen, ▲ marks a hero that hits a weakness and ▼ one that is resisted.\n2 of 2\nGot it",
+  "at": "0:19",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 70,
+  "file": "070-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "THE WAR ROOM\nArmies\nBack",
+  "at": "0:21",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 71,
+  "file": "071-the-war-table.jpg",
+  "label": "the war table",
+  "words": "",
+  "at": "0:22",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
  }
 ]

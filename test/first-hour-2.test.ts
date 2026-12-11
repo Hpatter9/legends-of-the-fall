@@ -408,4 +408,9 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
     assert.ok(up.y + size.h <= btn.y, 'above the spell button');
     assert.ok(up.y >= view.h * 0.62 || up.y + size.h <= view.h * 0.3, 'never in the middle');
   });
+  it('a lone summoned card says to tap it, and the line goes as it turns', () => {
+    const src = readFileSync('src/gacha.ts', 'utf8');
+    assert.match(src, /got\.length === 1\)[\s\S]{0,120}tarotTap[\s\S]{0,80}Tap the card to turn it/);
+    assert.match(src, /classList\.add\('up'\);\s*box\.querySelector\('\.tarotTap'\)\?\.remove\(\)/);
+  });
 });

@@ -133,6 +133,8 @@ while (Date.now() - t0 < LIMIT) {
     if (ev.length) return { kind: 'tap', at: mid(ev[0]), title: 'event', words: txt(document.getElementById('events')), phase, status };
     const rc = [...document.querySelectorAll('#recap button')].filter(vis);
     if (rc.length) return { kind: 'tap', at: mid(rc.at(-1)), title: 'recap', words: txt(document.getElementById('recap')), phase, status };
+    const down = [...document.querySelectorAll('#reveal .tarotResult:not(.up) .tarotTurn')].filter(vis);
+    if (down.length) return { kind: 'tap', at: mid(down[0]), title: 'turn the card', words: txt(document.getElementById('reveal')).slice(0, 300), phase, status };
     const tapOn = [...document.querySelectorAll('body *')].find((e) => e.childElementCount === 0 && /^tap to (continue|skip|flip)/i.test(e.textContent.trim()) && vis(e));
     if (tapOn) return { kind: 'tap', at: [innerWidth / 2, innerHeight / 2], title: `reveal: ${tapOn.textContent.trim()}`, words: txt(tapOn.closest('[id]')).slice(0, 400), phase, status };
     const lone = [...document.querySelectorAll('button')].filter((b) => vis(b) && !b.disabled && /^(Continue|Got it|Close|OK|Collect|Take|Onward)$/.test(b.textContent.trim()) && !b.closest('#home'));
