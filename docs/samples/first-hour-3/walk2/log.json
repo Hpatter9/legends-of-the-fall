@@ -2118,5 +2118,53 @@
   "words": "1568\n0\n6\n◆6\nArmies 1/9 ·  6\nAsh Empress · School of Fire\nKing level 6 · 298 / 401 XP\nDecree · Red Sky\n◆ 6\nBattle slots\ntap a slot, then a learnt spell\nEmber\nHearthfire\n+\nEmpty\nBASIC\n1/5\nEmber\nLv 5 · ⌂1\nCinders\n0/3\nKindling\n0/3\nBellows\nCORE\nLv 3 · ⌂1\nMeteor\nLv 8 · ⌂2\nWall of Fire\nLv 18 · ⌂5\nInferno\n0/3\nWildfire\n0/3\nQuick Flame\nTACTIC & WARD\n1/5\nHearthfire\nLv 11 · ⌂3\nFlame Leap\nLv 14 · ⌂4\nPhoenix Ash\nLv 22 · ⌂6\nHeat Haze\n0/3\nWarm Hearth\n0/3\nBanked Coals\nGRAND\nLv 26 · ⌂7\nMeteor Shower\n✶\nEndless Pyr",
   "at": "10:11",
   "hud": "Defeat"
+ },
+ {
+  "n": 266,
+  "file": "266-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "1568\n0\n6\n◆6\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nThe Orc Warband stopped you at wave 15/15. Heroes keep their levels: go again.\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "10:14",
+  "hud": "Defeat"
+ },
+ {
+  "n": 267,
+  "file": "267-card-relics.jpg",
+  "label": "card: Relics",
+  "words": "A WORD OF ADVICE\nRelics\nThe king carries three relics into every battle, for the whole party: they are set in the three sockets here, or in the Reliquary.\nMore relics are won from chests, army stars, first clears and the Relic Altar; their shards rank a relic up, I to V.\nTap Relics here to open the Reliquary: every relic, its story and what its next rank gives.\nGot it",
+  "at": "10:21",
+  "hud": "Defeat"
+ },
+ {
+  "n": 268,
+  "file": "268-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": " March with this warband",
+  "at": "10:23",
+  "hud": "Defeat"
+ },
+ {
+  "n": 269,
+  "file": "269-the-war-council.jpg",
+  "label": "the war council",
+  "words": " March with this warband",
+  "at": "10:24",
+  "hud": "Defeat"
+ },
+ {
+  "n": 270,
+  "file": "270-war-council-before-the-march.jpg",
+  "label": "war council before the march",
+  "words": "",
+  "at": "10:24",
+  "hud": "Defeat"
+ },
+ {
+  "n": 271,
+  "file": "271-run-8-wave-1-deploy.jpg",
+  "label": "run 8 wave 1: deploy",
+  "words": "Wave 1/15 · Hire from your warband",
+  "at": "10:30",
+  "hud": "Wave 1/15 · Hire from your warband"
  }
 ]
