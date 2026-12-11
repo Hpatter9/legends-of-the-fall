@@ -47,7 +47,7 @@ CASTLE-GATES (`claude/castle-gates`) has which buildings exist, their unlocks, t
 - **The Odds:** "Each hero" now reads "55 of the 70 heroes; the other 15 join on a milestone" (`fromStonesWords`). The roster is the same
   `ALL_HEROES` the Hero Field and the Sanctum count.
 - **The Reliquary's card cut at the foot:** a building's painting is now sized by the phone's height as well as its width (`max-height:
-  26dvh`, `castleRemake.css`), so the longest card shows its last line above Close and Upgrade.
+  26dvh`, 20dvh on a phone under 820 px tall, `castleRemake.css`), so the longest card shows its last line above Close and Upgrade.
 - **The Spells tree cut at the right:**
   - The tree's bands still pan, but the tree now has an arrow at each edge with more of it past (`panHints`, `src/treePanRules.ts`) over
     a fade.
@@ -142,7 +142,11 @@ Updated to match the asked changes:
 - `heroes-tab-mark` (the shop's mark is the Castle tab's, `castleShopMark`);
 - `party-line` ("part-way");
 - `castle-shop` (Recruit's Shop is a plain link);
-- `ui-standard` (`dailyView.ts` off the list of the cards from before the standard).
+- `ui-standard` (`dailyView.ts` off the list of the cards from before the standard);
+- `hide-modes` (the achievements shown are one fewer: Boon Hoarder).
+
+What ran: `npm run typecheck`, `npm run web`, the related tests, then the full `npm test`: 3905 tests, all passing after the
+`hide-modes` count was brought in line.
 
 ## Shots
 

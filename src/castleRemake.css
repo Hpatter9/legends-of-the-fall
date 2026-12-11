@@ -138,3 +138,4 @@
 /* LOOSE-ENDS: the building's painting sized by the phone's height as well as its width, so the longest card (the Reliquary's, with its
    Open the Reliquary button) shows its words to their last line above Close and Upgrade on an upright phone */
 .crCardArt img.crCardPic { max-height: 26dvh; width: auto; max-width: min(100%, 310px); }
+@media (max-height: 820px) { .crCardArt img.crCardPic { max-height: 20dvh; } }
