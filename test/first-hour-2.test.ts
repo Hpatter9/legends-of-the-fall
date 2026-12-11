@@ -413,4 +413,8 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
     assert.match(src, /got\.length === 1\)[\s\S]{0,120}tarotTap[\s\S]{0,80}Tap the card to turn it/);
     assert.match(src, /classList\.add\('up'\);\s*box\.querySelector\('\.tarotTap'\)\?\.remove\(\)/);
   });
+  it('spells that come mid-run (the Mage Tower raised) rebuild the fan, so the book replaces the lone crown', () => {
+    assert.match(readFileSync('src/spellFan.ts', 'utf8'), /stale\(\): boolean \{\s*return this\.host\.spells\(\)\.join\(\) !== this\.ids\.join\(\);/);
+    assert.match(readFileSync('src/main.ts', 'utf8'), /if \(!this\.fan\.open && !this\.fan\.pressing && this\.fan\.stale\(\)\) this\.buildSpells\(\);/);
+  });
 });

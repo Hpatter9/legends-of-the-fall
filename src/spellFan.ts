@@ -118,6 +118,12 @@ export class SpellFan {
     window.addEventListener('resize', () => (this.laid = false));
   }
 
+  /** FIRST-HOUR-3: whether the spells on offer are not those the nodes were built for (the Mage Tower raised mid-run, a spell learnt):
+   *  the page then builds the fan again while it is shut. */
+  stale(): boolean {
+    return this.host.spells().join() !== this.ids.join();
+  }
+
   /** Build the nodes for the spells equipped now (a new fight, or the spellbook changed); the fan shuts. */
   build(): void {
     const ids = [...this.host.spells()];

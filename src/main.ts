@@ -5914,6 +5914,8 @@ class Game {
     // node's cost and greying; the Decree it cast is the fan's last node)
     // (THUMB-HUD: the fan shuts when the fight ends)
     if (b.phase !== 'fight' && (this.fan.open || this.fan.pressing)) this.fan.close();
+    // (FIRST-HOUR-3: the spells came mid-run, as the Mage Tower stood: the Decree's lone crown gives way to the book, with its flourish)
+    if (!this.fan.open && !this.fan.pressing && this.fan.stale()) this.buildSpells();
     this.fan.refresh();
     if (b.spells.mana >= 3 && featureOpen(this.meta, 'spells')) tips.offer('mana', this.fan.button);
     const caster = b.phase === 'fight' ? b.units.find((u) => u.side === 'hero' && u.alive && u.ks?.at1 !== undefined) : undefined;
