@@ -49,3 +49,8 @@
 #gacha.flipStage #reveal.tarotStage .tarotInfo .tarotName { min-height: 0; margin-top: 4px; font-size: clamp(11px, calc(var(--card-w, 70px) * 0.13), 18px); }
 #gacha.flipStage #reveal.tarotStage .tarotInfo .tarotName.htStack small { display: none; }
 #gacha.flipStage #reveal.tarotSingle .tarotInfo .tarotName { font-size: 20px; }
+
+/* FIRST-HOUR-3: the lone card's line, under it, breathing gently */
+#gacha #reveal .tarotTap { flex: 0 0 100%; margin: 14px 0 0; font: italic 600 15px var(--body); color: #f3dfa6; text-align: center; text-shadow: 0 1px 3px #000; animation: tarotTapBreathe 2.4s ease-in-out infinite; }
+@keyframes tarotTapBreathe { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #gacha #reveal .tarotTap { animation: none; } }

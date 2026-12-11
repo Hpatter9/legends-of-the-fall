@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.744.0',
+    date: '2026-12-11',
+    title: 'The castle opens the way',
+    notes: ['The Castle now opens after your first run, and its buildings open the game: the Sanctum for summoning, the Hall for heroes, the Mage Tower for spells.', 'Relics begin when the Reliquary is built, their new home. A seal in the fight shows the king\'s three and what each has done.', 'A new keep\'s first heroes come whole until it holds six, and first hires come easier. Your own keep keeps everything it has.', 'The War Council now says it plainly: you choose the warband you can hire from in the run.', 'Fewer cards stop a fight, and the camp warns you before you march on an army you are likely to lose to.'],
+  },
+  {
     version: '0.743.0',
     date: '2026-12-10',
     title: 'Loose ends tied',

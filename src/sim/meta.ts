@@ -11,6 +11,8 @@ import { guardedSave } from './saveGuard';
 import { settleAssaultGone, type AssaultGone } from './assaultGone';
 import { newCastle, readCastle, readChapel, readWorks, type Castle, type Works } from './castle';
 import { readKeep, settleKeep, type KeepMap } from './keepMap';
+import { openAllGates, settleGates, type GateFeature } from './castleGates';
+import type { KeptId } from './keptRelics';
 import { newLoadout, readLoadout, STARTER_SPELLS, type Loadout } from './spells';
 import { spellSlots } from './spellSlots';
 import { DAILY_WAVES } from './daily';
@@ -57,6 +59,7 @@ import { readEidolons, type EidolonMeta } from './warHorn';
 import { readFormations, readTactics } from './tacticPick';
 import { readHallSets, readRest } from './hall';
 import { readReliquary, type Reliquary } from './keptCollection';
+import { firstPullHero } from './firstSummon';
 
 export { DUPLICATE_SHARDS, LUCKY_ODDS, LUCKY_RANK_SHARDS };
 /** Shards each rank needs in all: rank 1 at 1, rank 2 at 3, rank 3 at 6, rank 4 at 10. */
@@ -249,7 +252,15 @@ export interface Meta {
   entrances?: string[];
   /** FIRST-STEPS: the guided first run and the camp's tour (`firstStepsRules.ts`): the steps done, the first run ended (`ran`), and
    *  `off` once skipped (or on a save from before that had played past its first run, `settleFirstSteps`). Optional: no version bump. */
-  firstSteps?: { done: string[]; ran?: boolean; off?: boolean };
+  /** (FIRST-HOUR-3: `held`, the gate buildings whose call has held the next army's card once; `hold`, the one holding it now) */
+  firstSteps?: { done: string[]; ran?: boolean; off?: boolean; held?: string[]; hold?: string };
+  /** FIRST-HOUR-2 (`firstHourRules.ts`): army runs begun on this save, counted from a new save (0); a save from before has none and is
+   *  past its first runs. While it is under `FIRST_RUNS`, at most one card stops a fight. */
+  runsBegun?: number;
+  /** FIRST-HOUR-2: the seed of the last run counted in `runsBegun`, so a run taken up again is not counted twice. */
+  runCounted?: number;
+  /** FIRST-HOUR-2: a rune has floated over the bar on this save (its card, `runeFirst`, is told on the next deploy). */
+  runeMet?: boolean;
   /** SPELL-SLOTS: how many spell slots' opening has been told (`spellSlots.ts`): one on a new save (the slot it starts with). A save
    *  from before the slots has no such key, and is told none of the slots it already holds. */
   slotsTold?: number;
@@ -267,10 +278,18 @@ export interface Meta {
    *  pieces sold today (to buy back). Saves from before have none: standing 1, nothing bought. */
   /** KEPT-RELICS 4: the gear's pay-back is done (`gearGone.ts`), and what it paid, kept until the page has shown its card. */
   gearPaid?: boolean;
+  /** CASTLE-GATES: the save has been settled for the gates (an old save's buildings raised for what it used, `castleGates.ts`), and the
+   *  buildings so raised, kept until the page has told of them once. */
+  gatesSettled?: boolean;
+  /** CASTLE-GATES: the tools' and tests' started save only (`openAllGates`): every feature open with no building raised. */
+  gatesOpen?: boolean;
+  gatesNote?: GateFeature[];
   gearGone?: GearGone;
   /** KEPT-RELICS: the king's relic collection (`keptCollection.ts`): each relic's rank and shards, the three set, the altar's pulls. Made
    *  with the three starting Commons the first time it is read (`reliquaryOf`), so an older save has none until then. */
   reliquary?: Reliquary;
+  /** CASTLE-GATES: relic shards earned before the Reliquary stood (a first clear's own relic, the bosses' trophies), paid as it is built. */
+  relicOwed?: { id: KeptId; n: number }[];
   stall?: {
     day: number; sold: Record<string, number>; spent: number; seen?: number;
     /** The visiting traders (`traders.ts`): Calamity guardians felled, the day the Gloaming Dealer stands at the stall, a Dealer due on the page's next look, and each trader's sales for the visit (the caravan's week, the Dealer's guardian count). */
@@ -350,7 +369,7 @@ export interface Pull {
 /** A brand-new save: no hero yet, only the two starter packs to pick from (`pickStarter`). */
 // (KING-FIRST 6: no Auto spells: FIRST-HOUR 2's "a new save starts with Auto spells on" went with hand casting; the free Basics and four
 // mana at the start give a new player something to cast at once, and the first steps teach it)
-export const newMeta = (seed: number): Meta => ({ slotsTold: 1, king: { xp: 0, told: 1, owned: [], quests: true }, lecternGone: true, seed, crowns: 0, stones: 0, unlocked: [], party: [], starter: { packs: starterPacks(), pick: null }, pulls: 0, sinceNew: 0, shards: {}, stars: {}, xp: {}, castle: newCastle(), chapel: false, spellbook: newLoadout(), bestStage: 1, tower: 0, daily: {}, bosses: [], armies: {}, armySeen: [], heroesSeen: [], opened: [], achievements: [], claimed: [], stash: [], ranked: {}, gearV: GEAR_V });
+export const newMeta = (seed: number): Meta => ({ runsBegun: 0, slotsTold: 1, king: { xp: 0, told: 1, owned: [], quests: true }, lecternGone: true, seed, crowns: 0, stones: 0, unlocked: [], party: [], starter: { packs: starterPacks(), pick: null }, pulls: 0, sinceNew: 0, shards: {}, stars: {}, xp: {}, castle: newCastle(), chapel: false, spellbook: newLoadout(), bestStage: 1, tower: 0, daily: {}, bosses: [], armies: {}, armySeen: [], heroesSeen: [], opened: [], achievements: [], claimed: [], stash: [], ranked: {}, gearV: GEAR_V, gatesSettled: true });
 
 /** A save past the pick with the old starting five unlocked and in the party: what the saves from before the pick have, and what the tests and tools play with. */
 export function startedMeta(seed: number): Meta {
@@ -362,6 +381,8 @@ export function startedMeta(seed: number): Meta {
   m.heroesSeen = [...HEROES];
   // (SPELL-SLOTS: a save from before the slots: the starting three in the slots and all four slots open, as every table was measured)
   m.spellbook = { ...readLoadout(undefined), slots: 4 };
+  // (CASTLE-GATES: as an old save is settled, every feature open: its five buildings standing)
+  openAllGates(m);
   return m;
 }
 
@@ -501,7 +522,8 @@ export interface PullOpts {
 export function pullOnce(m: Meta, opts: PullOpts = {}): Pull {
   const rng = Rng.from(m.seed, SALT, m.pulls);
   const luck = Rng.from(m.seed, LUCKY_SALT, m.pulls);
-  const lucky = opts.lucky ?? luck.int(1, LUCKY_ODDS) === 1;
+  // (FIRST-HOUR-3: a guided save's first pull is the lucky one, a whole hero; the side stream is read as ever, so later draws stay)
+  const lucky = opts.lucky ?? (firstPullHero(m) ? (luck.int(1, LUCKY_ODDS), true) : luck.int(1, LUCKY_ODDS) === 1);
   if (lucky) {
     m.pulls++;
     const left = toCollect(m);
@@ -750,6 +772,12 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       if (!needsStarter(m)) grantContent(m);
       // (spells are no longer bought: those bought before are kept, and any whose tower level or milestone a save has already reached are learnt now)
       grantSpells(m);
+      // (CASTLE-GATES: a save from before the gates has each feature it used given its building, laid on the map; told once)
+      const raised = settleGates(m as Meta);
+      if (raised.length) {
+        m.gatesNote = [...(m.gatesNote ?? []), ...raised];
+        settleKeep(m);
+      }
       return m;
     }
   } catch {

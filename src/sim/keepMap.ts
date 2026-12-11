@@ -18,7 +18,7 @@ export const innerOf = (s: Side): PlotId => `${s}1` as PlotId;
 export const outerOf = (s: Side): PlotId => `${s}2` as PlotId;
 
 /** Every site that can stand on the map (nine, one a plot; the Smithy went with the gear, KEPT-RELICS 4 and 5). */
-export const MAP_SITES: readonly SiteId[] = [...BUILDING_IDS, 'chapel', ...ROOM_BUILDING_IDS];
+export const MAP_SITES: readonly SiteId[] = [...BUILDING_IDS, 'chapel', ...ROOM_BUILDING_IDS, 'shrine'];
 /** The sites a saved map is read with: the Smithy too, so a save's is read where it stood, to be taken down and its plot freed once
  *  (`gearGone.ts` `freePlot`). */
 const READ_SITES: readonly SiteId[] = [...MAP_SITES, 'smithy'];
@@ -41,7 +41,17 @@ export const PREFER: Readonly<Record<SiteId, PlotId>> = {
   stable: 'SE2',
   smithy: 'SW2',
   hall: 'NW2',
+  // (CASTLE-GATES: the Eidolon Shrine on the last free plot; the Sanctum and the Hall of Heroes stand on their own spots beside the keep,
+  // never on a plot: `FIXED_SITES`, these two named only so the table is whole)
+  shrine: 'SW2',
+  sanctum: 'SW2',
+  heroHall: 'SW2',
 };
+/** CASTLE-GATES: the look a new building wears until its own render lands (its prompt: `docs/notes/castle-gates-art-prompts.md`): the
+ *  Eidolon Shrine the Chapel's, the Summoning Sanctum the Library's. */
+export const ART_STAND_IN: Partial<Readonly<Record<SiteId, SiteId>>> = { shrine: 'chapel', sanctum: 'library' };
+/** CASTLE-GATES: the sites that stand on a fixed spot beside the keep, not on a plot. */
+export const FIXED_SITES: readonly SiteId[] = ['sanctum', 'heroHall'];
 /** The order of the plots tried after a site's own: the inner ring round from the north, then the outer. */
 export const FALLBACK: readonly PlotId[] = PLOT_IDS;
 

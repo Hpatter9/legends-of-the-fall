@@ -6,8 +6,9 @@
 
 import { menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { relicIcon } from './relicLook';
+import { drawSockets, type CouncilCtx } from './relicCouncil';
 import { relicMoment } from './relicFx';
-import { rankDiff, rankWord, RARITY_COLOUR, whereFound } from './relicLookRules';
+import { featShut, rankDiff, rankWord, RARITY_COLOUR, whereFound } from './relicLookRules';
 import { play } from './render/sound';
 import { markSeen, rankOf, reliquaryOf, setRelic, shardsNeed, socketsOf, unseen } from './sim/keptCollection';
 import { KEPT, KEPT_IDS, keptRule, RARITY_NAME, ranksOf, type KeptId } from './sim/keptRelics';
@@ -40,7 +41,7 @@ export interface ReliquaryOpts {
 export function openReliquary(m: Meta, o: ReliquaryOpts = {}): void {
   const due = unseen(m);
   if (due.length) {
-    void revealRelics(m).then(() => openReliquary(m, o));
+    void revealRelics(m).then(() => (o.onChange?.(), openReliquary(m, o)));
     return;
   }
   play('tap');
@@ -50,7 +51,19 @@ export function openReliquary(m: Meta, o: ReliquaryOpts = {}): void {
   const held = KEPT_IDS.filter((id) => (r.ranks[id] ?? 0) > 0).length;
   const menu = ornateMenu({ id: 'krReliquary', kind: 'sheet', eyebrow: 'The Last Keep', title: 'The Reliquary', asked: true });
   menu.root.classList.add('krPage');
-  menu.body.append(el('p', 'krTally', `${held} of ${KEPT_IDS.length} relics held · the king carries three, set in the War Council`));
+  menu.body.append(el('p', 'krTally', `${held} of ${KEPT_IDS.length} relics held · the king carries three: tap a socket to set one`));
+  // (CASTLE-GATES: the Reliquary is the relics' home: the three the king carries at its head, a tap on one opening the picker)
+  const head = el('div', 'krHeadSockets');
+  head.id = 'krSockets';
+  const ctx: CouncilCtx = {
+    meta: m,
+    kinds: () => m.party,
+    army: () => undefined,
+    save: () => o.onChange?.(),
+    redraw: (slot) => drawSockets(head, ctx, slot),
+  };
+  drawSockets(head, ctx);
+  menu.body.append(head);
   let rarity = '';
   let grid: HTMLElement | null = null;
   for (const id of RELIQUARY_PAGES[p]) {
@@ -90,7 +103,7 @@ function cellOf(m: Meta, id: KeptId, open: () => void): HTMLButtonElement {
   cell.dataset.relic = id;
   cell.append(relicIcon(id, rank, { px: 44, pips: rank > 0 }), el('b', '', rank ? KEPT[id].name : KEPT[id].rarity === 'unique' ? KEPT[id].name : '???'));
   const need = shardsNeed(id, rank);
-  if (KEPT[id].rarity === 'unique' && !rank) cell.append(el('small', '', 'A feat'));
+  if (KEPT[id].rarity === 'unique' && !rank) cell.append(el('small', '', featShut(id) ? 'Not yet' : 'A feat'));
   else if (need !== undefined) {
     const have = r.shards[id] ?? 0;
     const bar = el('span', 'krBar');
@@ -139,7 +152,7 @@ export function relicCard(m: Meta, id: KeptId, back: () => void, onChange?: () =
       });
       sec.append(b);
     });
-  } else menuNote(menu.body, d.rarity === 'unique' ? 'Won whole by its feat.' : 'Gather its shards to unlock it.');
+  } else menuNote(menu.body, d.rarity === 'unique' ? (featShut(id) ? 'Won whole by its feat, once the Calamity opens.' : 'Won whole by its feat.') : 'Gather its shards to unlock it.');
   menuFoot(menu, { back: { word: 'back', onClick: () => (menu.close(), back()) } });
 }
 

@@ -15,6 +15,7 @@ import type { EquipStats } from './equipment';
 import { heroRank, type Meta } from './meta';
 import { traitsOf, TRAITS, membersOf, type Trait } from './traits';
 import { ALL_HEROES } from './units';
+import { featureOpen } from './castleGates';
 import { PULL_HEROES } from './unlockRules';
 
 /** The switch (the tools and the recorded fights turn it off); `force` is a measure's own Hall, in place of the save's (`--hall-table`). */
@@ -52,6 +53,8 @@ export function hallBonus(m: Meta): HallBonus {
   const out: HallBonus = { hp: 0, atk: 0, crit: 0, charge: 0 };
   if (!HALL.on) return out;
   if (HALL.force) return { ...HALL.force };
+  // (CASTLE-GATES: the Hall lends nothing before the Hall of Heroes stands)
+  if (!featureOpen(m, 'heroes')) return out;
   for (const k of new Set(m.unlocked)) {
     const l = lentBy(m, k);
     if (l) out[l.stat] += l.share;

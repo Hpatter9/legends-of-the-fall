@@ -18,6 +18,10 @@ export function siteBenefit(id: SiteId, level: number): string {
     case 'smithy': return 'Camp repairs & gear care';
     case 'watchtower': return 'March orders & scouting';
     case 'hall': return `${level} mentor ${level === 1 ? 'seat' : 'seats'}`;
+    // (CASTLE-GATES: the buildings that open a feature)
+    case 'sanctum': return level ? 'Summoning opened' : 'Opens summoning';
+    case 'heroHall': return level ? 'The Heroes tab opened' : 'Opens the Heroes tab';
+    case 'shrine': return level ? 'The Eidolons opened' : 'Opens the Eidolons';
   }
 }
 export function sitePresentation(meta: Meta, id: SiteId, now: number) {

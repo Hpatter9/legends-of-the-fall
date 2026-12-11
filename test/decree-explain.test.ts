@@ -46,7 +46,8 @@ test('the first-time card is kept once a save, never due at a wave\'s deploy or 
 
 test('the fight raises it the first time the Decree is full, held, never in an auto-replay or over a show; a hold opens it and casts nothing', () => {
   const main = readFileSync('src/main.ts', 'utf8');
-  assert.match(main, /b\.phase === 'fight' && !this\.auto && !this\.decreeCardUp && decreeReady\(b\) && !tutorialSeen\(this\.meta, DECREE_TUTORIAL\) && !held && !this\.intro && !this\.ultm\.queue\.current && !this\.eid\.long && !this\.taunts\.busy && \$\('bossCard'\)\.hidden\) return this\.showDecreeCard\(true\)/);
+  // (FIRST-HOUR-2: and only over a fight with room for a card: in a save's first runs, one card a fight, `mayStopFight`)
+  assert.match(main, /b\.phase === 'fight' && !this\.auto && !this\.decreeCardUp && decreeReady\(b\) && !tutorialSeen\(this\.meta, DECREE_TUTORIAL\) && mayStopFight\(this\.meta, this\.fightCards, 'decree'\) && !document\.getElementById\('coachCard'\) && !held && !this\.intro && !this\.ultm\.queue\.current && !this\.eid\.long && !this\.taunts\.busy && \$\('bossCard'\)\.hidden\) return this\.showDecreeCard\(true\)/);
   assert.match(main, /if \(hold\) this\.pauseFight\('tips', false\);/);
   assert.match(main, /explainDecree: \(\) => this\.showDecreeCard\(false\)/);
   const fan = readFileSync('src/spellFan.ts', 'utf8');
@@ -72,9 +73,10 @@ test('out of the fight: the ruler\'s page, the King page and the king\'s choice 
   assert.match(readFileSync('build.mjs', 'utf8'), /src\/decree\.css/);
 });
 
-test('the guided run tells the Decree after the spells by hand, with Next', () => {
-  const st = stepOf('decree')!;
-  assert.equal(st.line, DECREE_STEP_LINE);
-  assert.equal(st.next, true);
-  assert.equal(RUN_ORDER.indexOf('decree'), RUN_ORDER.indexOf('spellAuto') + 1);
+test('the guided run leaves the Decree to its own card: no coach mark says it twice (FIRST-HOUR-2)', () => {
+  // (DECREE-EXPLAIN had a coach mark after "Spells by your hand"; the new-player review met the Decree twice in its first fights, so the
+  //  mark is gone and the card raised the first time a Decree fills tells it, in a fight with room for it)
+  assert.equal(stepOf('decree'), undefined);
+  assert.ok(!RUN_ORDER.includes('decree') && !RUN_ORDER.includes('spellAuto'));
+  assert.ok(DECREE_STEP_LINE.length > 0, 'the line stays for the Tutorials page');
 });

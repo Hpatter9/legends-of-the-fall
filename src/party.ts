@@ -28,7 +28,8 @@ import { drawHeroSheet } from './menuHeroes';
 import { armyChallenge } from './sim/armyChallenge';
 import { armyById, landsOf } from './sim/armies';
 import { kindPower, partyPower, powerText } from './sim/power';
-import { ROLE_NAMES, roleOf, suggestParty, type PartyRole } from './sim/suggest';
+import { weakClassName } from './classWordsRules';
+import { fillParty, ROLE_NAMES, roleOf, suggestParty, type PartyRole } from './sim/suggest';
 import { CLASS_OF } from './sim/starter';
 import { classSigil } from './classSigil';
 import { landArt } from './render/paintedArt';
@@ -46,8 +47,6 @@ import { takenRank } from './sim/meta';
 import { play } from './render/sound';
 import { iconEl, iconText } from './sweepIcons';
 import { drawRelicRow, type CouncilCtx } from './relicCouncil';
-import { openReliquary } from './reliquaryView';
-import { openAltar } from './relicAltar';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -103,19 +102,24 @@ export class Party {
   /** PARTY-LINE: the party standing on the bar. */
   private line = new PartyLine();
   private ground = '';
-  /** KEPT-RELICS: what the relic strip and its picker read (the heroes set, the army ahead) and where the Relics name goes. */
+  /** KEPT-RELICS: what the relic strip and its picker read (the heroes set, the army ahead), the Reliquary its "Relics" opens, and the
+   *  save made at once when a socket changes (CASTLE-GATES). */
   private get relicCtx(): CouncilCtx {
     return {
       meta: this.meta,
       kinds: () => this.picked,
       army: () => this.campaign?.army,
-      openReliquary: () => openReliquary(this.meta, { onChange: () => drawRelicRow(this.relicCtx), openAltar: () => openAltar(this.meta, () => drawRelicRow(this.relicCtx)) }),
+      openReliquary: () => this.onReliquary(() => drawRelicRow(this.relicCtx)),
+      save: () => saveMeta(this.meta),
+      redraw: (slot) => drawRelicRow(this.relicCtx, slot),
     };
   }
 
   constructor(
     private meta: Meta,
     private onBack: () => void,
+    /** CASTLE-GATES: open the Reliquary over the Council (`then`: after a change there, the strip redrawn). */
+    private onReliquary: (then: () => void) => void = () => {},
   ) {
     $('party').insertBefore(this.line.root, $('party').querySelector(':scope > footer'));
     $('ptNoResults').append(plateButton({ label: 'Clear', icon: 'g-cross', cls: 'rosClear', onClick: () => this.clearFilters() }));
@@ -170,7 +174,7 @@ export class Party {
     this.role = 'all';
     this.page = 0;
     $<HTMLInputElement>('ptSearch').value = '';
-    iconText($('ptGo'), mode === 'start' ? '⚔ March to battle' : 'Save company');
+    iconText($('ptGo'), mode === 'start' ? '⚔ March with this warband' : 'Save company');
     $('party').hidden = false;
     this.warmFaces();
     this.draw(true);
@@ -260,6 +264,9 @@ export class Party {
     this.picked = q
       ? [...q.cast, ...suggestParty(this.meta.unlocked.filter((k) => !q.cast.includes(k) && q.fits(k)), this.slots - q.cast.length, (k) => kindPower(this.meta, k))]
       : suggestParty(this.meta.unlocked.filter((k) => !retired(this.meta, k)), this.slots, (k) => kindPower(this.meta, k), faced);
+    // (FIRST-HOUR-2: every open slot filled that can be, so March is not left shut)
+    const free = this.meta.unlocked.filter((k) => !retired(this.meta, k) && (!q || q.fits(k)));
+    this.picked = fillParty(this.picked, free, this.slots, (k) => kindPower(this.meta, k));
     const forArmy = pickedFor(faced, this.picked, heroName);
     this.note = forArmy ?? `Auto-pick: ${this.picked.map(heroName).join(', ')}`;
     this.draw();
@@ -278,7 +285,7 @@ export class Party {
     }
     // (DEPTH-BUILD: a hero mentoring in the Hall of Legends does not march; recall it from the Hall first)
     if (!this.picked.includes(kind) && retired(this.meta, kind)) {
-      this.note = `${heroName(kind)} is in the Hall of Legends: recall them there first.`;
+      this.note = `${heroName(kind)} is mentoring in the Mentors’ Lodge: recall them there first.`;
       return this.draw();
     }
     if (!this.picked.includes(kind) && !mythicFits(this.picked, kind)) {
@@ -540,7 +547,10 @@ export class Party {
   private detailLine(kind: string): string {
     const cls = CLASS_OF[kind];
     const mark = markOf(this.army, kind);
-    const parts = [heroName(kind), retired(this.meta, kind) ? 'In the Hall of Legends' : cls ? CARD_CLASS_NAMES[cls] : ROLE_NAMES[roleOf(kind)], `Power ${powerText(kindPower(this.meta, kind))}`];
+    // (FIRST-HOUR-2: the class trait an army is weak to beside the card's class: "Aisling · Marksman (Shooter)")
+    const weakCls = weakClassName(kind);
+    const job = cls ? CARD_CLASS_NAMES[cls] : ROLE_NAMES[roleOf(kind)];
+    const parts = [heroName(kind), retired(this.meta, kind) ? 'In the Mentors’ Lodge' : weakCls && weakCls !== job ? `${weakCls} (${job})` : job, `Power ${powerText(kindPower(this.meta, kind))}`];
     if (mark) parts.push(mark === 'weak' ? '▲ the army is weak to them' : '▼ the army resists them');
     return parts.join(' · ');
   }
@@ -585,7 +595,8 @@ export class Party {
     hint.classList.toggle('full', !!this.note);
     // (the key to the line's links, once any is drawn: PARTY-LINE 2)
     const key = traitLinks(this.picked).length ? ` · ${LINK_KEY}` : '';
-    $('ptStatus').textContent = (full ? `${slots} of ${slots} ready` : `${slots - this.picked.length} more ${slots - this.picked.length === 1 ? 'hero' : 'heroes'} needed`) + key;
+    // (FIRST-HOUR-2 A: the band a run hires from, not a party on the field)
+    $('ptStatus').textContent = (full ? `Warband of ${slots}: hired in battle` : `Choose ${slots - this.picked.length} more for the warband`) + key;
     // (KEPT-RELICS: the king's three relics beside the Bonds, `relicCouncil.ts`)
     drawRelicRow(this.relicCtx);
     $('plExtras').hidden = [...$('plExtras').children].every((c) => (c as HTMLElement).hidden);

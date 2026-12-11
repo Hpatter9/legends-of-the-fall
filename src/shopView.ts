@@ -3,7 +3,7 @@
 // `src/sim/chestShop.ts`; this only reads and changes the meta through them.
 
 import { glyphWord } from './paintedButton';
-import { chestPicture, showChest } from './chestStash';
+import { chestPicture, showChest, thenReveal } from './chestStash';
 import { ICONS, icon } from './menuArt';
 import { todayKey } from './modes';
 import { buyChest, canBuy, shopPrice, SHOP, stockLeft, type ShopChest } from './sim/chestShop';
@@ -82,7 +82,7 @@ export function chestShopCards(m: Meta, changed: () => void, redraw: () => void)
       play('summon');
       changed();
       redraw();
-      showChest(loot, () => changed());
+      showChest(loot, thenReveal(m, changed));
     });
     card.append(buy);
     list.append(card);

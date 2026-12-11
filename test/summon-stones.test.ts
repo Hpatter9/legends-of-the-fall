@@ -151,6 +151,8 @@ test('crowns buy no pull; chests give stones (every chest source), and a stone i
 test('the chest shop: prices, contents, a daily stock, and prices that rise with the heroes owned', () => {
   assert.deepEqual(SHOP.map((c) => [c.kind, c.price, c.stock, c.stones]), [['bronze', 600, 3, 1], ['silver', 2400, 1, 3], ['gold', 9000, 1, 6]]);
   const m = fresh(11);
+  // (CASTLE-GATES: the Reliquary standing, so a chest's relic bundle is shards, not the crowns it pays before)
+  m.castle.armoury = 1;
   m.crowns = 100000;
   assert.equal(shopPrice(m, 'bronze'), 600, 'the base price while the starter is all you own');
   // (a bronze chest: its stones)

@@ -29,6 +29,8 @@ import { menuFoot, menuNote, ornateMenu } from './ornateMenu';
 import { AmbientLayer } from './render/ambientLayer';
 import { SCENE_LIFE } from './render/ambientScenes';
 import { relicIcon } from './relicLook';
+import { revealRelics } from './reliquaryView';
+import { featureOpen } from './sim/castleGates';
 import { rankWord } from './relicLookRules';
 import { rankOf } from './sim/keptCollection';
 import { KEPT, keptRule, RARITY_NAME } from './sim/keptRelics';
@@ -72,6 +74,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
   const day0 = todayKey();
   // (a trader who is not here today cannot be the first tab)
   let tab: AnyTab = (first === 'caravan' && !caravanHere(m, day0)) || (first === 'gloaming' && !gloamingHere(m, day0)) || (first !== 'caravan' && first !== 'gloaming' && !STALL_TABS.includes(first)) ? 'books' : first;
+  if (tab === 'relics' && !featureOpen(m, 'relics')) tab = 'books';
   let said = tab === 'caravan' || tab === 'gloaming' ? traderLine(m, tab, day0) : hesterLine(m, day0, tab === 'books' ? undefined : tab);
   const standingWas = standingOf(m);
   markSeen(m, todayKey());
@@ -88,6 +91,8 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     else if (line) said = line;
     changed();
     draw();
+    // (CASTLE-GATES: relic shards bought play their reveal there and then, a relic unlocked or ranked up)
+    void revealRelics(m).then(() => changed());
   };
 
   const draw = (): void => {
@@ -125,7 +130,8 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     // (the tabs)
     const tabs = el('div', 'hsTabs');
     tabs.setAttribute('role', 'tablist');
-    const here: AnyTab[] = [...STALL_TABS, ...(caravanHere(m, day) ? (['caravan'] as const) : []), ...(gloamingHere(m, day) ? (['gloaming'] as const) : [])];
+    // (CASTLE-GATES: the Relics shelf only once the Reliquary stands)
+    const here: AnyTab[] = [...STALL_TABS.filter((t) => t !== 'relics' || featureOpen(m, 'relics')), ...(caravanHere(m, day) ? (['caravan'] as const) : []), ...(gloamingHere(m, day) ? (['gloaming'] as const) : [])];
     tabs.style.gridTemplateColumns = `repeat(${here.length}, 1fr)`;
     tabs.classList.toggle('many', here.length > 6);
     for (const t of here) {
@@ -200,7 +206,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     if (tab === 'books') {
       const held = BOOKS.filter((b) => copiesOf(m, b.id) > 0);
       body.append(el('p', 'hsNote', held.length ? `In your bag: ${held.map((b) => `${b.title}${copiesOf(m, b.id) > 1 ? ` ×${copiesOf(m, b.id)}` : ''}`).join(', ')}. A hero reads one from its page, under its skills.` : 'Books teach a hero a new skill. A hero reads one from its page, under its skills; each fight it fights in is a fight of study. Rare books are found in chests.'));
-    } else if (tab === 'relics') body.append(el('p', 'hsNote', 'Relic shards: enough unlock a relic, more rank it up. The king carries three, set in the War Council.'));
+    } else if (tab === 'relics') body.append(el('p', 'hsNote', 'Relic shards: enough unlock a relic, more rank it up. The king carries three, set in the Reliquary.'));
     else body.append(el('p', 'hsNote', 'A tome is read to a hero from its page, for XP.'));
   };
 

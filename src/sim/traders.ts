@@ -11,6 +11,7 @@ import { oreOf, ORES, ORE_TRAITS, grantOres } from './awakenMats';
 import { shopArmyIndex } from './chestShop';
 import type { Meta } from './meta';
 import { mixSeed, Rng } from './rng';
+import { featureOpen } from './castleGates';
 import { standingOf } from './stall';
 import { addShards, traderRelic, type ShardGain } from './keptCollection';
 import type { KeptId } from './keptRelics';
@@ -96,7 +97,8 @@ export function caravanStock(m: Meta, day: number): TradeWare[] {
   const pool = classes.length ? classes : ORE_TRAITS;
   const trait = pool[rng.int(0, pool.length - 1)];
   const ore: TradeWare = { key: `ore:${trait}`, type: 'ore', trait, n: ORE_BUNDLE.n, price: Math.round((ORE_BUNDLE.price * (1 + 0.25 * shopArmyIndex(m))) / 10) * 10, copies: 1, standing: 1 };
-  const relic = traderRelic(m.seed, 'caravan', weekOf(day));
+  // (CASTLE-GATES: no relic before the Reliquary stands)
+  const relic = featureOpen(m, 'relics') ? traderRelic(m.seed, 'caravan', weekOf(day)) : null;
   return [book, ore, ...(relic ? [{ key: 'relic', type: 'relic' as const, relic: relic.id, n: relic.n, price: relic.price, copies: 1 as const, standing: 1 as const }] : [])];
 }
 
@@ -105,7 +107,7 @@ export function caravanStock(m: Meta, day: number): TradeWare[] {
 export function gloamingStock(m: Meta): TradeWare[] {
   const rng = new Rng(mixSeed(m.seed, GLOAMING_SALT, m.stall?.guardians ?? 0));
   const book = bookWare(m, rareBook(m, rng, true), 1);
-  const relic = traderRelic(m.seed, 'gloaming', m.stall?.guardians ?? 0);
+  const relic = featureOpen(m, 'relics') ? traderRelic(m.seed, 'gloaming', m.stall?.guardians ?? 0) : null;
   return [book, ...(relic ? [{ key: 'relic', type: 'relic' as const, relic: relic.id, n: relic.n, price: relic.price, copies: 1 as const, standing: 1 as const }] : [])];
 }
 

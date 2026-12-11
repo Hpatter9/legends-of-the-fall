@@ -118,7 +118,7 @@ export function gearGoneLines(g: GearGone): string[] {
   if (g.glyphs) out.push(`Glyphs set on them: ${g.glyphs.toLocaleString('en-GB')} crowns, what they cost`);
   if (g.repairs) out.push(`Mending they still needed: ${g.repairs.toLocaleString('en-GB')} crowns`);
   if (g.smithy) out.push(`The Smithy: ${g.smithy.toLocaleString('en-GB')} crowns, every level it cost; its plot is free to build on`);
-  for (const s of g.shards) out.push(`${s.n} ${KEPT[s.id].name} shards`);
+  for (const s of g.shards) out.push(`${s.n} relic shards · ${KEPT[s.id].name}`);
   return out;
 }
 

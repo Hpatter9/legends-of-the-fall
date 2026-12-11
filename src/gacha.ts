@@ -15,12 +15,12 @@ import { secretFigure } from './secretView';
 import { portrait, sheetDecoded } from './render/sheets';
 import { heroCard, pullInfo, queueReveal, revealUnseen, tarotBack, tarotFace, warmReveal } from './summonTarot';
 import { deckOf, drawOrder, flipAllTimes, HERO_ONWARD_MS, shardTotals, spreadFit, stageHeld } from './render/summonRules';
+import { wholeLine } from './sim/firstSummon';
 import { play } from './render/sound';
 import { cardFlourish, loadSummonFx } from './summonFx';
 import { modesHidden } from './sim/hiddenModes';
 import { toolsOn } from './toolHooks';
 import { sweepImg } from './sweepIcons';
-import { openAltar } from './relicAltar';
 import { KEPT_RELICS } from './sim/keptRelics';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -59,15 +59,14 @@ export class Gacha {
     });
     // (the cards are sized to the screen: again if it changes while they hold the stage)
     window.addEventListener('resize', () => this.fitStage());
-    // (KEPT-RELICS: the Relic Altar, beside the heroes' altar: its own card, its own odds and pity, `relicAltar.ts`)
+    // (KEPT-RELICS: the Relic Altar stood here, beside the heroes' altar. CASTLE-GATES: its door is the Reliquary now, with the relics it
+    // feeds; here a plain line says where it went)
     if (KEPT_RELICS.on) {
-      const altar = document.createElement('button');
-      altar.id = 'relicAltarBtn';
-      altar.type = 'button';
-      altar.className = 'krAltarBtn';
-      altar.textContent = 'Relic Altar · stones for relic shards';
-      altar.addEventListener('click', () => openAltar(this.meta, () => this.refresh()));
-      $('pity').after(altar);
+      const note = document.createElement('p');
+      note.id = 'relicAltarNote';
+      note.className = 'krAltarNote';
+      note.textContent = 'Stones for relic shards: the Relic Altar stands in the Reliquary, in the Castle.';
+      $('pity').after(note);
     }
   }
 
@@ -114,7 +113,8 @@ export class Gacha {
       b.replaceChildren(`Use ${stoneCost(n)} stone${n === 1 ? '' : 's'}`, price);
       b.disabled = this.busy || stonesOf(m) < stoneCost(n);
     }
-    $('pity').textContent = pityLine(m);
+    // (FIRST-HOUR-3: while a new save's pulls come whole, the page says so, so the later switch to shards is no surprise)
+    $('pity').textContent = wholeLine(m) ?? pityLine(m);
     this.nearRow();
     // (SUMMON-SMOOTH: the collection is a portrait for every hero there is, drawn from every hero's sheet; it was drawn afresh at
     // each refresh, so at the start and the end of every draw, with its panel shut and no one to see it: most of the two seconds a
@@ -310,6 +310,7 @@ export class Gacha {
           return;
         }
         res.classList.add('up');
+        box.querySelector('.tarotTap')?.remove();
         // (SUMMON-FLIP: the turn's sound, a chime for a new ally or a lucky draw; SUMMON-SHOW: the card's own flourish as it turns, none
         // with motion reduced, where the turn is an instant swap)
         play('rustle');
@@ -329,6 +330,13 @@ export class Gacha {
       this.revealCards.push(turn);
     }
     if (totals) box.append(totals);
+    // (FIRST-HOUR-3: a lone card has no "Flip all" under it, so a line says what to do; it goes as the card turns)
+    if (got.length === 1) {
+      const tap = document.createElement('p');
+      tap.className = 'tarotTap';
+      tap.textContent = 'Tap the card to turn it';
+      box.append(tap);
+    }
     this.refresh();
   }
 

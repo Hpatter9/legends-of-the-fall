@@ -6,6 +6,7 @@ import { WarTableView } from './warTableView';
 import { matchBlock } from './armyMatchView';
 import { trophyPicture } from './trophyArt';
 import { armyChallenge, suggestedArmyTier } from './sim/armyChallenge';
+import { overmatchAdvice } from './campAdviceRules';
 import { powerText } from './sim/power';
 import { glyphWord } from './paintedButton';
 import { armyOreRow } from './oreView';
@@ -15,6 +16,10 @@ import { AUTO_COUNTS, AUTO_TICKETS, canAutoReplay, ticketsLeft } from './sim/aut
 import { todayKey } from './modes';
 import { armyRules, chestKind, chestsOf, type StarResult } from './sim/armyStars';
 import { ARMY_STARS, MILESTONES, TIERS, tierRange } from './sim/tiers';
+import { armyRelicWords } from './relicLookRules';
+import { relicIcon } from './relicLook';
+import { KEPT_RELICS } from './sim/keptRelics';
+import { LEGEND_TIER } from './sim/armyStars';
 import { UNITS } from './sim/units';
 import type { Meta } from './sim/meta';
 import { AREA_NAMES, ICONS, icon } from './menuArt';
@@ -180,7 +185,7 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const bosses = bossesOf(a);
     info.append(el('p', 'asBlurb', a.blurb), el('p', 'asMeta', `${a.waves.length} waves · led by ${open ? `the ${boss.name}` : 'a hidden boss'}${bosses.length > 2 ? ` · ${bosses.length} bosses` : ''}${open ? ` · best wave ${Math.min(rec.best, a.waves.length)}` : ` · ${landsOf(a).map((l) => AREA_NAMES[l]).join(' and ')}`}`));
     // (ARMY-WEAKNESS: the classes the army is weak to and resists, with their sigils, `armyMatchView.ts`)
-    const match = matchBlock(a.id);
+    const match = matchBlock(a.id, true, m.unlocked);
     if (match) info.append(match);
     // the tier picks
     const picks = el('div', 'asTiers');
@@ -200,7 +205,9 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     // (WAR-TABLE: the tiers, the star track, the conditions and the rewards are the "Tiers & rewards" page: `.wtT`)
     picks.classList.add('wtT');
     info.append(picks);
-    if (open && m.party.length) {
+    // (FIRST-HOUR-2: an Overmatched pick says so below; a suggestion that is the same Overmatched pick says nothing more)
+    const pickRisk = open && !!overmatchAdvice(m, a, tier);
+    if (open && m.party.length && !(pickRisk && suggestedArmyTier(m, a) === tier)) {
       const suggested = suggestedArmyTier(m, a);
       const suggest = el('button', 'wrSuggest', `Suggested challenge · ${TIERS[suggested].name} · ${armyChallenge(m, a, suggested).label}`);
       suggest.addEventListener('click', () => { picked[a.id] = tier = suggested; draw(); });
@@ -244,6 +251,13 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const hero = open && !tierDone && clearHeroWaits(m, a);
     pay.append(...iconNodes(tierDone ? 'Cleared ✓ · ' : 'First clear '), tierDone ? '' : crowns(firstClearTotal(a, tier)), ...(hero ? [' · ', el('b', 'asHero', 'a new hero joins')] : []), tierDone ? 'Replay ' : ' · Replay ', crowns(replayTotal(a, tier)));
     info.append(pay);
+    // (CASTLE-GATES: the relic a first clear pays, the army's own (and a Legendary's on Legendary), so a player chasing a relic knows where)
+    const relic = open && !tierDone && KEPT_RELICS.on ? armyRelicWords(a.id, tier, LEGEND_TIER) : null;
+    if (relic) {
+      const line = el('p', 'asRelic wtT');
+      line.append(relicIcon(relic.id, 1, { px: 20 }), el('span', '', relic.line));
+      info.append(line);
+    }
     // (the rift ores it drops, so a player knows where to look for a class's: `awakenMats.ts`)
     const ores = open ? armyOreRow(a.id) : null;
     if (ores) info.append(Object.assign(ores, { className: `${ores.className} wtT` }));
@@ -257,7 +271,23 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     // (also with a run of this army going, on any tier: Auto then starts afresh, after a second tap to say the run in progress is lost)
     const farm = open && canAutoReplay(m, a.id, tier);
     const auto = farm && autoPick.on;
-    const go = el('button', open ? 'primary asFight' : 'asFight', !open ? 'Locked' : running ? `Continue · wave ${running.stage}` : rec.best > 0 || done ? `Prepare Battle · ${t.name}` : 'Prepare Battle');
+    // (FIRST-HOUR-2: an Overmatched fight says so plainly, with what to do instead, and Prepare Battle steps down to the second button)
+    const risk = open && !running && !hooks.running ? overmatchAdvice(m, a, tier) : null;
+    if (risk) {
+      const box = el('div', 'asRisk');
+      box.setAttribute('role', 'note');
+      box.append(el('b', '', risk.warn));
+      for (const tip of risk.tips.slice(0, 2)) {
+        const row = el('p', '', `· ${tip.text}`);
+        if (tip.kind === 'tier' && tip.army === a.id && tip.tier !== undefined) {
+          const pick = tip.tier;
+          row.addEventListener('click', () => { picked[a.id] = tier = pick; draw(); });
+        }
+        box.append(row);
+      }
+      info.append(box);
+    }
+    const go = el('button', open && !risk ? 'primary asFight' : risk ? 'asFight asFightRisk' : 'asFight', !open ? 'Locked' : running ? `Continue · wave ${running.stage}` : rec.best > 0 || done ? `Prepare Battle · ${t.name}` : 'Prepare Battle');
     // (starting another army while a run is going would lose it: a second tap says yes)
     // (auto runs are limited to AUTO_TICKETS a day: the count asked for is cut to what is left)
     const left = farm ? ticketsLeft(m, todayKey()) : 0;
@@ -303,6 +333,9 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     info.insertBefore(tierName, picks);
     const suggest = info.querySelector('.wrSuggest');
     if (suggest) info.insertBefore(suggest, picks);
+    // (the warning is read before the button it warns of)
+    const warnBox = info.querySelector('.asRisk');
+    if (warnBox) info.insertBefore(warnBox, picks);
     info.insertBefore(action, picks);
     if (running) {
       const again = el('button', 'small armyAgain', 'Restart from wave 1');

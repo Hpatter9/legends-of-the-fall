@@ -18,7 +18,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 /** Show the pay-back's card. `onReliquary` opens the Reliquary; `onClose` runs once it is gone. */
 export function showGearGone(m: Meta, g: GearGone, onReliquary: () => void, onClose: () => void): void {
   const menu = ornateMenu({ id: 'gearGoneCard', eyebrow: 'The Last Keep', title: 'The gear is gone', sub: 'Relics take its place', onClose });
-  menuNote(menu.body, 'The king now carries three relics for the whole party, set in the War Council. Your gear has been paid back:');
+  menuNote(menu.body, 'The king now carries three relics for the whole party, set in the Reliquary. Your gear has been paid back:');
   const well = menuWell(menu.body);
   well.classList.add('ggLines');
   const [total, ...rest] = gearGoneLines(g);

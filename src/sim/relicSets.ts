@@ -128,32 +128,32 @@ export const SETS: Record<string, RelicSet> = {
 const echo = (name: string): SetTier => ({ echo: true, text: `the bound echo: while ${name} answers the War Horn, it fills 25% faster, and ${name}'s rider lasts half as long again` });
 Object.assign(SETS, {
   askel: {
-    id: 'askel', name: "Askel's Reliquary", colour: 'var(--e6)', eidolon: 'askel', relics: ['cinderCollar', 'ashTooth', 'emberBrand'],
+    id: 'askel', name: "Askel's Hoard", colour: 'var(--e6)', eidolon: 'askel', relics: ['cinderCollar', 'ashTooth', 'emberBrand'],
     story: 'Three things the Cinderhound left where he lay.',
     two: { text: '+3% attack', fx: { atk: 1.03 } }, three: echo('Askel'),
   },
   nivra: {
-    id: 'nivra', name: "Nivra's Reliquary", colour: 'var(--b4)', eidolon: 'nivra', relics: ['rimePearl', 'wyrmVial', 'glacierStep'],
+    id: 'nivra', name: "Nivra's Hoard", colour: 'var(--b4)', eidolon: 'nivra', relics: ['rimePearl', 'wyrmVial', 'glacierStep'],
     story: 'What the Rime Wyrm shed, coughed up and walked away from.',
     two: { text: 'heroes take 3% less damage', fx: { guard: 0.03 } }, three: echo('Nivra'),
   },
   aurelan: {
-    id: 'aurelan', name: "Aurelan's Reliquary", colour: 'var(--e9)', eidolon: 'aurelan', relics: ['maneThread', 'dawnChart', 'oathRing'],
+    id: 'aurelan', name: "Aurelan's Hoard", colour: 'var(--e9)', eidolon: 'aurelan', relics: ['maneThread', 'dawnChart', 'oathRing'],
     story: 'The Lion of Dawn kept nothing, and the keep kept all of it.',
     two: { text: '+3% hp', fx: { hp: 1.03 } }, three: echo('Aurelan'),
   },
   voltara: {
-    id: 'voltara', name: "Voltara's Reliquary", colour: 'var(--b2)', eidolon: 'voltara', relics: ['thunderHorn', 'copperTorc', 'tempestRing'],
+    id: 'voltara', name: "Voltara's Hoard", colour: 'var(--b2)', eidolon: 'voltara', relics: ['thunderHorn', 'copperTorc', 'tempestRing'],
     story: 'Struck by the Copper Goddess, and still humming.',
     two: { text: 'heroes act and walk 3% faster', fx: { speed: 1.03 } }, three: echo('Voltara'),
   },
   gorm: {
-    id: 'gorm', name: "Gorm's Reliquary", colour: 'var(--g2)', eidolon: 'gorm', relics: ['graniteHeart', 'quarryGauntlet', 'mossBell'],
+    id: 'gorm', name: "Gorm's Hoard", colour: 'var(--g2)', eidolon: 'gorm', relics: ['graniteHeart', 'quarryGauntlet', 'mossBell'],
     story: 'The Quarry Titan built the keep and forgot to say so.',
     two: { text: '+3% hp', fx: { hp: 1.03 } }, three: echo('Gorm'),
   },
   vaelkhar: {
-    id: 'vaelkhar', name: "Vaelkhar's Reliquary", colour: 'var(--p2)', eidolon: 'vaelkhar', relics: ['voidShard', 'dragonSigil', 'doomHelm'],
+    id: 'vaelkhar', name: "Vaelkhar's Hoard", colour: 'var(--p2)', eidolon: 'vaelkhar', relics: ['voidShard', 'dragonSigil', 'doomHelm'],
     story: 'The Dragon King came as a guest and left his things.',
     two: { text: 'the foes wait a third of a second at the start', fx: { first: 300 } }, three: echo('Vaelkhar'),
   },

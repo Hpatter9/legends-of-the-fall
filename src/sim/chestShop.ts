@@ -7,7 +7,7 @@
 
 import { ARMIES, armyCleared } from './armies';
 import type { Loot, LootItem } from './armyStars';
-import { bookItem, relicLoot, stoneItems, tomeItems } from './armyStars';
+import { bookItem, relicOrCrowns, stoneItems, tomeItems } from './armyStars';
 import { chestRelics } from './keptCollection';
 import { chestBook, grantBook } from './books';
 import { grantTomes, rollTomes } from './tomes';
@@ -94,7 +94,8 @@ function shopLoot(m: Meta, kind: ShopKind, apply: boolean): Loot {
   }
   // (KEPT-RELICS: a bundle of relic shards, from its own side stream: the rest rolls as before)
   const bundle = chestRelics(mixSeed(m.seed, SHOP_SALT, m.shopBuys ?? 0), c.kind, 0, m.castle?.armoury ?? 0);
-  if (bundle) items.push(relicLoot(m, bundle, apply));
+  // (CASTLE-GATES: crowns in its place before the Reliquary stands)
+  if (bundle) items.push(...relicOrCrowns(m, bundle, apply));
   // (KEPT-RELICS 4: no piece of equipment, which was drawn last)
   return { at: c.at, kind, army: 'shop', items };
 }

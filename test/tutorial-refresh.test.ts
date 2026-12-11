@@ -100,9 +100,10 @@ describe('TUTORIAL-REFRESH: the tutorials as the game stands', () => {
 
 describe('TUTORIAL-REFRESH: the coach card\'s foot', () => {
   const view = readFileSync('src/firstSteps.ts', 'utf8');
-  it('"Next" is on every mark, shut where the step waits for something done; "Skip tutorial" is the standard\'s small red way out', () => {
+  // (FIRST-HOUR-3, the director: on a step that waits for something done, the shut button reads as what to do, "Cast to go on", not "Next")
+  it('a button on every mark: "Next" where a tap goes on, what to do where the step waits; "Skip tutorial" is the small red way out', () => {
     assert.match(view, /back: \{ word: 'Skip tutorial', danger: true/);
-    assert.match(view, /primary: \{ label: 'Next', onClick: [^}]*, disabled: !step\.next \}/);
+    assert.match(view, /primary: \{ label: goOnWord\(step\), onClick: [^}]*, disabled: !step\.next \}/);
     // (the confirm's Skip is on the oxblood plate too)
     assert.match(view, /label: 'Skip',\s*danger: true/);
   });

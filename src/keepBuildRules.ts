@@ -3,6 +3,7 @@
 // the list offers and in what state, how the list pages (it never scrolls), and the map's glides.
 
 import { buildMs, siteCosts, siteName, type SiteId } from './sim/castle';
+import { GATE_ORDER, gateOfSite } from './sim/castleGates';
 import { innerOf, plotOpen, ringOf, sideOf, sitesToPlace, type KeepMap, type KeepMeta, type PlotId } from './sim/keepMap';
 
 /** A row of the list: ready to build, short of crowns (it opens all the same, to show its card), or greyed with its reason. */
@@ -53,17 +54,23 @@ export const markPulse = (ms: number, reduced: boolean, phase = 0): number => (r
 
 /** Every building not yet raised (the Chapel first while it is unbuilt), the ones that can be tapped before the greyed ones. Each can go
  *  on any open plot: the list is the tapped plot's. */
-export function buildRows(m: BuildMeta, chapel: ChapelGate): BuildRow[] {
+export function buildRows(m: BuildMeta, chapel: ChapelGate, offer: (id: SiteId) => string | null = () => null): BuildRow[] {
   const rows = sitesToPlace(m).map((id): BuildRow => {
     const cost = siteCosts(id)[0];
     const ms = buildMs(id, 1);
     const at = (state: BuildState, reason = ''): BuildRow => ({ id, cost, ms, state, reason });
+    // (CASTLE-GATES: a building offered by its stars, `siteOffer`)
+    const why = offer(id);
+    if (why) return at('locked', why);
     if (id === 'chapel' && !chapel.open) return at('locked', chapel.waits);
     if (m.works) return at('busy', `The builders are at the ${siteName(m.works.id)}`);
     return at(m.crowns >= cost ? 'ready' : 'poor', m.crowns >= cost ? '' : `${cost - m.crowns} crowns short`);
   });
-  // (a stable sort: the tappable rows first, each part in the list's own order)
-  return rows.map((r, i) => [r, i] as const).sort((a, b) => Number(greyed(a[0].state)) - Number(greyed(b[0].state)) || a[1] - b[1]).map(([r]) => r);
+  // (a stable sort: the tappable rows first, each part in the list's own order; CASTLE-GATES: a building that opens a feature before the
+  // rest, so the next gate is the first thing a new castle offers; FIRST-HOUR-3: the gates in their own order, so the building the camp's
+  // call names (the next one, `campGate`) heads the list, not the Reliquary before the Mage Tower)
+  const gate = (r: BuildRow): number => { const g = gateOfSite(r.id); return g ? GATE_ORDER.indexOf(g.feature) : GATE_ORDER.length; };
+  return rows.map((r, i) => [r, i] as const).sort((a, b) => Number(greyed(a[0].state)) - Number(greyed(b[0].state)) || gate(a[0]) - gate(b[0]) || a[1] - b[1]).map(([r]) => r);
 }
 
 /** Where a new building will stand, in words for its card ("on the north-east side, near the keep"). */

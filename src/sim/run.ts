@@ -33,6 +33,7 @@ import { rankMult } from './meta';
 import { lastingBoost } from './levels';
 import { starGold } from './stars';
 import { mixSeed, Rng } from './rng';
+import { freshHire, hireStep } from './firstHires';
 import { drawEvent, eventAfter, RUN_EVENTS, type EventCard } from './events';
 import { gearBoost, type Gear, type Slot } from './gear';
 import type { EquipStats } from './equipment';
@@ -148,6 +149,9 @@ export interface Run {
   /** QUEST-POSSIBLE: outside help hired this run: the passing cart's sellsword and guest, and a deserters' captain paid his wages (not the
    *  party's own heroes bought with Hire, `summons`). Optional: a run saved before it has hired none. A quest's "no sellsword hired" reads it. */
   hired?: number;
+  /** FIRST-HOUR-2 B: a brand-new save's first runs: no copy hired before the band is all held, and the Hire's price rising more slowly
+   *  (`firstHires.ts`). Set by the page as such a run begins; any other run has none. */
+  easyStart?: boolean;
   roster: Owned[];
   nextId: number;
   /** Heroes chosen to fight (roster ids), at most `SQUAD`. */
@@ -365,12 +369,15 @@ export const recruit = (run: Run, kind: string, paid = SUMMON_BASE): Owned => ad
 
 const draw = (run: Run): string => {
   const pool = run.pool?.length ? run.pool : HEROES;
+  // (FIRST-HOUR-2 B: a new save's first runs draw a kind not yet held, on its own stream; else as ever)
+  const fresh = freshHire(run, pool);
+  if (fresh) return fresh;
   return pool[new Rng(mixSeed(run.seed, 0x5033, run.nextId)).int(0, pool.length - 1)];
 };
 /** Count a hand hired from outside the party (QUEST-POSSIBLE): a sellsword, a guest, a deserters' captain. */
 export const noteHired = (run: Run): void => void (run.hired = (run.hired ?? 0) + 1);
 
-export const summonCost = (run: Run) => SUMMON_BASE + SUMMON_STEP * run.summons;
+export const summonCost = (run: Run) => SUMMON_BASE + hireStep(run, SUMMON_STEP) * run.summons;
 
 /** The hero the next Hire would bring: its kind, and its grade (now and then a summon arrives a grade up, from its own side stream so the draws stay as they were). */
 const nextHire = (run: Run): { kind: string; grade: number } => ({

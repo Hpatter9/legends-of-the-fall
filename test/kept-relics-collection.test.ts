@@ -43,6 +43,9 @@ test('every save starts with the three starting Commons, unlocked and set, the f
     assert.equal(KEPT[id].rarity, 'common');
     assert.equal(rankOf(m, id), 1);
   }
+  // (CASTLE-GATES: the king carries them only once the Reliquary stands)
+  assert.equal(loadoutOf(m), undefined, 'none carried before the Reliquary');
+  m.castle.armoury = 1;
   assert.deepEqual(loadoutOf(m), STARTER_RELICS.map((id) => ({ id, rank: 1 })));
   assert.deepEqual(unseen(m), [], 'the starters need no reveal');
   // (with the switch off a run carries none)

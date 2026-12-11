@@ -7,7 +7,8 @@
 import { UNITS } from './sim/units';
 import { heroClassLabel } from './sim/heroNames';
 import { pickStarter, saveMeta, type Meta } from './sim/meta';
-import { CLASS_NAMES, CLASS_OF, packNamed } from './sim/starter';
+import { packNamed } from './sim/starter';
+import { roleAndClass } from './classWordsRules';
 import { countTraits } from './sim/traits';
 import { portrait } from './render/sheets';
 import { hideQuip } from './quipView';
@@ -143,7 +144,8 @@ export function chooseStarter(meta: Meta): Promise<void> {
       const row = el('div', 'stHero');
       const text = el('div');
       const name = el('b', '', heroClassLabel(kind));
-      name.append(el('em', '', CLASS_NAMES[CLASS_OF[kind]]));
+      // (FIRST-HOUR-2: the role and the class trait together, "Front-liner · Guardian": the class is what an army is weak to)
+      name.append(el('em', '', roleAndClass(kind)));
       text.append(name, el('span', '', def.role));
       row.append(portrait(def.sheet, 52), text);
       row.title = `${heroClassLabel(kind)}: ${def.role}`;
