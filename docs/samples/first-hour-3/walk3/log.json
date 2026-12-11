@@ -1537,18 +1537,58 @@
  },
  {
   "n": 193,
-  "file": "193-the-first-spell-aimed.jpg",
-  "label": "the first spell aimed",
-  "words": "",
-  "at": "19:04",
-  "hud": "Wave 2/15 · The line advances"
+  "file": "193-camp-home.jpg",
+  "label": "camp home",
+  "words": "1006\n7\n5\n◆5\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nOrc Warband\nSiege encampment · Orc Warlord\nBattle Overlook\n⌂ Raise the Reliquary in the Castle\nCHOOSE YOUR BATTLE\nContinue\nwave 2/15\n10\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:06",
+  "hud": "Wave 2/15 · 3 of 5 placed"
  },
  {
   "n": 194,
-  "file": "194-the-first-spell-cast.jpg",
-  "label": "the first spell cast",
+  "file": "194-camp-raise-the-reliquary-in-the-castle.jpg",
+  "label": "camp: ⌂ Raise the Reliquary in the Castle",
+  "words": "1006\n7\n5\n◆5\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nOrc Warband\nSiege encampment · Orc Warlord\nBattle Overlook\n⌂ Raise the Reliquary in the Castle\nCHOOSE YOUR BATTLE\nContinue\nwave 2/15\n10\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:07",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 195,
+  "file": "195-castle-the-map-glided-to-the-relics-s-bu.jpg",
+  "label": "castle: the map glided to the relics's building",
   "words": "",
-  "at": "19:07",
-  "hud": "Wave 2/15 · The line advances"
+  "at": "0:09",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 196,
+  "file": "196-card-an-open-plot.jpg",
+  "label": "card: An open plot",
+  "words": "THE KEEP\nAn open plot\nBuild on the north-east side, near the keep\nReliquary\n60 crowns · 1:00\n+5% hero attack\nTreasury\n50 crowns · 1:00\n+10 starting gold\nBarracks\n60 crowns · 1:00\n+6% hero health\nStable\n60 crowns · 1:00\n+4% movement speed\nLibrary\n60 crowns · 1:00\n+6% battle XP\nWatchtower\n120 crowns · 1:00\nMarch orders & scouting\nClose\nPage 1 of 2 ›",
+  "at": "0:12",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 197,
+  "file": "197-card-reliquary.jpg",
+  "label": "card: Reliquary",
+  "words": "THE KEEP\nReliquary\nnot built yet\nOpen the Reliquary\nThe keep's relics behind glass, and the old weapon racks: your heroes hit harder, and its keepers find more relic shards.\nNow: nothing yet\nLevel 1: +5% attack for every hero\nEach level: +5% attack for every hero; more relic shards at levels 2, 4 and 6. Upgrades last for every run you start from now on.\nIt will stand on the north-east side, near the keep.\nClose\nBuild ·\n60\n1:00",
+  "at": "0:14",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 198,
+  "file": "198-camp-home.jpg",
+  "label": "camp home",
+  "words": "946\n7\n5\n◆5\nArmies 1/9 ·  6\nThe Keep\n\nCastle rank 1 of 47\n\nShop\nCodex\nTrophies\n⚒ Reliquary · Lv 1 · 1:00\n◎\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:16",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 199,
+  "file": "199-camp-home.jpg",
+  "label": "camp home",
+  "words": "946\n7\n5\n◆5\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nOrc Warband\nSiege encampment · Orc Warlord\nBattle Overlook\nCHOOSE YOUR BATTLE\nContinue\nwave 2/15\n10\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:18",
+  "hud": "Wave 2/15 · 3 of 5 placed"
  }
 ]

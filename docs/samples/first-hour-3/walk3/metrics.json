@@ -1,111 +1,24 @@
 [
  {
-  "at": "0:07",
-  "run": 2,
-  "heroes": 3,
-  "stars": 2,
-  "crowns": 517,
-  "stones": 10,
-  "built": "none",
-  "call": "⌂ Raise the Summoning Sanctum in the Castle",
-  "works": ""
- },
- {
-  "at": "0:21",
-  "run": 2,
-  "heroes": 3,
-  "stars": 2,
-  "crowns": 517,
-  "stones": 10,
-  "built": "sanctum",
-  "call": "",
-  "works": ""
- },
- {
-  "at": "0:34",
-  "run": 2,
-  "heroes": 4,
-  "stars": 2,
-  "crowns": 517,
-  "stones": 9,
-  "built": "sanctum",
-  "call": "",
-  "works": ""
- },
- {
-  "at": "0:46",
-  "run": 2,
-  "heroes": 5,
-  "stars": 2,
-  "crowns": 517,
-  "stones": 8,
-  "built": "sanctum",
-  "call": "",
-  "works": ""
- },
- {
-  "at": "0:57",
-  "run": 2,
-  "heroes": 6,
-  "stars": 2,
-  "crowns": 517,
-  "stones": 7,
-  "built": "sanctum",
-  "call": "",
-  "works": ""
- },
- {
-  "at": "1:25",
-  "run": 3,
-  "startHeroes": 6
- },
- {
-  "at": "8:58",
-  "run": 3,
-  "heroes": 6,
-  "stars": 3,
-  "crowns": 578,
-  "stones": 7,
-  "built": "sanctum",
-  "call": "⌂ Raise the Hall of Heroes in the Castle",
-  "works": ""
- },
- {
-  "at": "9:06",
-  "run": 3,
-  "heroes": 6,
-  "stars": 3,
-  "crowns": 528,
-  "stones": 7,
-  "built": "sanctum",
-  "call": "",
-  "works": "heroHall"
- },
- {
-  "at": "9:24",
-  "run": 4,
-  "startHeroes": 6
- },
- {
-  "at": "17:26",
+  "at": "0:05",
   "run": 4,
   "heroes": 6,
   "stars": 6,
-  "crowns": 1071,
+  "crowns": 1006,
   "stones": 7,
-  "built": "sanctum+heroHall",
-  "call": "⌂ Raise the Mage Tower in the Castle",
+  "built": "sanctum+heroHall+mageTower",
+  "call": "⌂ Raise the Reliquary in the Castle",
   "works": ""
  },
  {
-  "at": "17:38",
+  "at": "0:15",
   "run": 4,
   "heroes": 6,
   "stars": 6,
-  "crowns": 991,
+  "crowns": 946,
   "stones": 7,
-  "built": "sanctum+heroHall",
+  "built": "sanctum+heroHall+mageTower",
   "call": "",
-  "works": "mageTower"
+  "works": "armoury"
  }
 ]
