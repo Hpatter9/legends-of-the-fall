@@ -926,5 +926,53 @@
   "words": "811\n9\n4\n◆4\nArmies 1/9 ·  3\nNormal\n×2\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
   "at": "9:58",
   "hud": "Wave 15/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 117,
+  "file": "117-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "THE WAR ROOM\nArmies\nBack",
+  "at": "10:02",
+  "hud": "Wave 15/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 118,
+  "file": "118-the-war-table.jpg",
+  "label": "the war table",
+  "words": "",
+  "at": "10:02",
+  "hud": "Wave 15/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 119,
+  "file": "119-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": " March with this warband",
+  "at": "10:07",
+  "hud": "Wave 15/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 120,
+  "file": "120-the-war-council.jpg",
+  "label": "the war council",
+  "words": " March with this warband",
+  "at": "10:08",
+  "hud": "Wave 15/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 121,
+  "file": "121-war-council-before-the-march.jpg",
+  "label": "war council before the march",
+  "words": "",
+  "at": "10:09",
+  "hud": "Wave 15/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 122,
+  "file": "122-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": " March with this warband",
+  "at": "10:13",
+  "hud": "Wave 15/15 · Boss · 4 of 5 placed"
  }
 ]
