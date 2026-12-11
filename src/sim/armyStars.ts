@@ -315,7 +315,7 @@ function lootOf(m: Meta, c: StashChest, apply: boolean): Loot {
 /** KEPT-RELICS: a bundle of relic shards as a chest's line (given to the save when `apply`; a Legendary's is the chest's prize). */
 export function relicLoot(m: Meta, x: Bundle, apply: boolean): LootItem {
   const rank = apply ? addShards(m, x.id, x.n).to : rankAfter(m, x.id, x.n);
-  return { type: 'relic', text: `${x.n} ${KEPT[x.id].name} shards`, n: x.n, relic: x.id, rank, ...(KEPT[x.id].rarity === 'legendary' ? { prize: true } : {}) };
+  return { type: 'relic', text: `${x.n} relic shards · ${KEPT[x.id].name}`, n: x.n, relic: x.id, rank, ...(KEPT[x.id].rarity === 'legendary' ? { prize: true } : {}) };
 }
 
 /** RELEASE-TRIM (`docs/notes/release-trim.md`): what the Assault paid, moved where every player reaches, at the rate it came at. An army's

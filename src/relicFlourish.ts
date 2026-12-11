@@ -1,11 +1,16 @@
 // KEPT-RELICS (docs/notes/kept-relics-4.md): the king's relics in a fight are not shown (the owner: "Relics don't need to stay visible during
-// the match"); when one acts (the fight's `{ kind: 'kept' }` events: the Phoenix's rise, a Whetstone's kill, the Hourglass's turn...) its icon
-// pops up by the king's disc with RELIC-FX's trigger moment, then fades (the three Uniques their own moments: the Hourglass's ripple, the
-// shade's wisp, the Crown's double flare). Looks only: it reads the battle and never changes it. The fight's info card still lists the three.
+// the match"); when one acts (the fight's `{ kind: 'kept' }` events: the Phoenix's rise, a Whetstone's kill, the Hourglass's turn...) it pops
+// up with RELIC-FX's trigger moment (the three Uniques their own: the Hourglass's ripple, the shade's wisp, the Crown's double flare).
+// RELICS-HOME (docs/notes/relics-home.md): larger and named, it rises once where it is laid (by the king's disc when the disc stands well
+// inside the screen, else over the board's middle: never pinned to an edge as the camera swings) and then flies into the king's seal in the
+// top bar, so the player learns where the relics are kept. With reduced motion it fades where it rose. Looks only: it reads the battle and
+// never changes it.
 
 import { relicIcon } from './relicLook';
 import { relicMoment, type RelicMomentKind } from './relicFx';
-import { flourishSpot, FLOURISH_MS, RARITY_COLOUR } from './relicLookRules';
+import { RARITY_COLOUR } from './relicLookRules';
+import { flourishSpot, FLOURISH_FLY_MS, FLOURISH_HOLD_MS, FLOURISH_MS, FLOURISH_PX } from './relicSealRules';
+import { reducedMotion } from './reviveView';
 import { KEPT, type KeptId, type KeptLoadout } from './sim/keptRelics';
 
 /** The Uniques' own moments when they act. */
@@ -17,7 +22,11 @@ export class RelicFlourish {
   private feet: { x: number; y: number } | null = null;
   private live = new Map<KeptId, HTMLElement>();
 
-  constructor() {
+  /** `seal`: where the king's seal stands now (null while it is not shown); `landed`: a flourish reached it. */
+  constructor(
+    private seal: () => DOMRect | null = () => null,
+    private landed: (id: KeptId) => void = () => {},
+  ) {
     this.root = document.createElement('div');
     this.root.id = 'relicFlourish';
     this.root.setAttribute('aria-hidden', 'true');
@@ -30,39 +39,55 @@ export class RelicFlourish {
     this.load = new Map((load ?? []).map((r) => [r.id, r.rank]));
   }
 
-  /** Where the king's disc stands on the page (its feet), or null while it is not shown. */
+  /** Where the king's disc stands on the page (its feet), or null while it is not shown. Read as a flourish rises; one already up stays
+   *  where it rose (it no longer follows the disc, so a camera swinging away cannot drag it to an edge). */
   place(p: { x: number; y: number } | null): void {
     this.feet = p;
-    // (a flourish up follows the disc as the camera moves)
-    if (p) for (const e of this.live.values()) this.lay(e, p);
   }
 
-  private lay(e: HTMLElement, feet: { x: number; y: number }): void {
-    const at = flourishSpot(feet, Number(e.dataset.nth), innerWidth, innerHeight);
-    const x = `${Math.round(at.x)}px`;
-    const y = `${Math.round(at.y)}px`;
-    if (e.style.left !== x) e.style.left = x;
-    if (e.style.top !== y) e.style.top = y;
-  }
-
-  /** A relic acted: its icon pops up by the disc with its moment, then fades. */
+  /** A relic acted: its icon and name pop up, hold, then fly into the seal (or fade, with reduced motion or no seal shown). */
   pulse(id: KeptId): void {
     const rank = this.load.get(id);
-    if (rank === undefined || !this.feet) return;
+    if (rank === undefined) return;
     this.live.get(id)?.remove();
+    const top = document.getElementById('top')?.getBoundingClientRect().bottom ?? 0;
+    const at = flourishSpot(this.feet, this.live.size, innerWidth, innerHeight, top);
     const e = document.createElement('span');
     e.className = 'krFlourish';
     e.dataset.relic = id;
-    e.dataset.nth = String(this.live.size);
-    this.lay(e, this.feet);
+    e.style.left = `${Math.round(at.x)}px`;
+    e.style.top = `${Math.round(at.y)}px`;
     e.style.setProperty('--krCol', RARITY_COLOUR[KEPT[id].rarity]);
-    e.append(relicIcon(id, rank, { px: 30 }));
+    const name = document.createElement('b');
+    name.className = 'krFlourishName';
+    name.textContent = KEPT[id].name;
+    e.append(relicIcon(id, rank, { px: FLOURISH_PX }), name);
     this.root.append(e);
     this.live.set(id, e);
     void relicMoment(UNIQUE_MOMENT[id] ?? 'trigger', e, { rarity: KEPT[id].rarity });
-    window.setTimeout(() => {
+    const end = (): void => {
       e.remove();
       if (this.live.get(id) === e) this.live.delete(id);
-    }, FLOURISH_MS);
+    };
+    window.setTimeout(() => {
+      const to = this.seal();
+      if (!e.isConnected) return;
+      if (!to || reducedMotion() || typeof e.animate !== 'function') {
+        e.classList.add('krFade');
+        window.setTimeout(end, FLOURISH_FLY_MS);
+        return;
+      }
+      // (the flight: from where it rose to the seal's middle, shrinking into it)
+      const dx = to.left + to.width / 2 - at.x;
+      const dy = to.top + to.height / 2 - at.y;
+      e.classList.add('krFly');
+      const fly = e.animate([{ transform: 'translate(0, 0) scale(1)', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(0.32)`, opacity: 0.85 }], { duration: FLOURISH_FLY_MS, easing: 'cubic-bezier(0.5, 0, 0.75, 0.4)', fill: 'forwards' });
+      fly.onfinish = () => {
+        end();
+        this.landed(id);
+      };
+    }, FLOURISH_HOLD_MS);
+    // (a belt: whatever happens to the flight, the flourish is gone in time)
+    window.setTimeout(end, FLOURISH_MS + 400);
   }
 }

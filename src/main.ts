@@ -309,6 +309,7 @@ import { DECREE_TUTORIAL, decreeOfRuler } from './decreeWords';
 import { keptMode, settleKept } from './sim/keptFeats';
 import { loadoutOf } from './sim/keptCollection';
 import { RelicFlourish } from './relicFlourish';
+import { RelicSeal } from './relicSeal';
 import { revealRelics } from './reliquaryView';
 import { unseen } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
@@ -492,7 +493,9 @@ class Game {
   /** RUNE-FLOAT (docs/notes/rune-float.md): the runes floating over the bench bar, and the runes circling the heroes who wear them. */
   private runeFloat!: RuneFloat;
   /** KEPT-RELICS: the king's relics, unseen in a fight but for a flourish by his disc as each acts (`relicFlourish.ts`). */
-  private flourish = new RelicFlourish();
+  private flourish = new RelicFlourish(() => this.seal.rect(), (id) => this.seal.landed(id));
+  /** RELICS-HOME: the king's seal under the top bar, on the deploy and in the fight: the relics the run carries, and what each has done. */
+  private seal = new RelicSeal();
   private runeOrbit = new RuneOrbit();
   /** The heroes the held rune can go on (their tiles lit), and the one under the finger. */
   private runeLit: { kinds: readonly string[]; hot?: { kind: string; ok: boolean } } | null = null;
@@ -855,7 +858,7 @@ class Game {
     });
     // (the map opening or closing changes the music)
     new MutationObserver(() => this.syncScene()).observe($('towerMap'), { attributes: true, attributeFilter: ['hidden'] });
-    this.party = new Party(this.meta, () => this.home.open());
+    this.party = new Party(this.meta, () => this.home.open(), () => this.home.openKing());
     bindSpellbook(this.meta, () => {
       saveMeta(this.meta);
       this.home.refresh();
@@ -1544,11 +1547,14 @@ class Game {
     }
   }
 
-  /** KEPT-RELICS: where a relic's flourish pops up: by the king's disc, while the fight (or its deploy) carries relics and the disc shows. */
+  /** KEPT-RELICS: where a relic's flourish pops up: by the king's disc, while the fight (or its deploy) carries relics. RELICS-HOME: a
+   *  flourish rises whether the disc shows or not (over the board's middle when it does not), and the king's seal shows with it. */
   private placeFlourish(b: Battle): void {
-    const on = !!b.keptRelics && (b.phase === 'deploy' || b.phase === 'fight') && this.kingField.root.visible && this.kingField.root.alpha > 0.5 && !this.homeUp;
-    this.flourish.set(on ? b.keptRelics : undefined);
-    if (!on) return this.flourish.place(null);
+    const carries = !!b.keptRelics && (b.phase === 'deploy' || b.phase === 'fight') && !this.homeUp;
+    this.flourish.set(carries ? b.keptRelics : undefined);
+    this.seal.show(b, carries);
+    const disc = carries && this.kingField.root.visible && this.kingField.root.alpha > 0.5;
+    if (!disc) return this.flourish.place(null);
     const feet = this.kingField.feet();
     const parent = this.kingField.root.parent ?? this.kingField.root;
     const g = parent.toGlobal(feet);
@@ -2443,7 +2449,8 @@ class Game {
       // (THUMB-HUD: a little slower while the spell fan is open or a spell is aimed, eased in and out; the renderer's clock only)
       this.aimPace = aimRate(this.aimPace, this.fan.aiming || !!this.spell, Math.min(dt, 250), settings().aimPause === true);
       // (ULT-BAR's companion: a hero's stats open, the fight waits for the player; the page's clock only, as the aim's pause)
-      const inspecting = inspectPaused(b.phase, this.hud.picked, this.fan.aiming || !!this.spell);
+      // (RELICS-HOME: the king's seal's card holds the fight the same way)
+      const inspecting = inspectPaused(b.phase, this.hud.picked, this.fan.aiming || !!this.spell, this.seal.isOpen);
       this.showInspectPause(inspecting);
       this.acc += inspecting ? 0 : Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current || this.eid.long) * this.ultm.queue.rate * this.fx.timeScale() * this.aimPace;
       // (EIDOLONS: the strike's one tick, let through on the cinematic's first blow)
@@ -2470,6 +2477,7 @@ class Game {
         this.guard('the effects', () => this.fx.show(b, events));
         this.kingField.events(events, b);
         for (const e of events) if (e.kind === 'kept') this.flourish.pulse(e.id);
+        this.seal.events(events);
         // (RUNE-FLOAT: where the last foe fell, for a dropped rune to pop out of)
         this.noteFoesDown(b);
         this.noteHeat(b, events);

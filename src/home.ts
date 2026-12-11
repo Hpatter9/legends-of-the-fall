@@ -95,6 +95,7 @@ import { NEMESIS } from './sim/nemesis';
 import { iconEl, iconText } from './sweepIcons';
 import { openReliquary } from './reliquaryView';
 import { openAltar } from './relicAltar';
+import { relicNews } from './relicCouncil';
 import { KEPT_RELICS } from './sim/keptRelics';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -157,7 +158,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'heroes', label: 'Heroes' },
   { id: 'battle', label: 'Battle' },
   { id: 'castle', label: 'Castle' },
-  { id: 'spells', label: 'Spells' },
+  // (RELICS-HOME: the king's page: the king's spells and the relics the king carries)
+  { id: 'spells', label: 'King' },
 ];
 const SEEN = 'lotf-achievements-seen';
 
@@ -196,7 +198,10 @@ export class Home {
   private tavern: HeroField;
   private castle: CastleScene;
   private hall: SummoningHall;
-  private library = new Library(() => this.show('castle'));
+  private library = new Library(() => this.show('castle'), {
+    openReliquary: () => this.openReliquary(),
+    openAltar: () => this.openRelicAltar(),
+  });
   private castleBar = el('div', 'ctBar');
   private castleShut = el('div', 'ctShut');
   private cardOpen = false;
@@ -831,8 +836,10 @@ export class Home {
     spellsTab.classList.toggle('locked', shut);
     // (KING-FIRST 3b: the tab wears its mark while the king has a skill point to spend)
     const slotFree = !shut && pointsFree(m, settings().ruler) > 0;
-    spellsTab.classList.toggle('new', slotFree);
-    spellsTab.setAttribute('aria-label', shut ? 'Spells (locked: build the Chapel in the Castle)' : slotFree ? 'Spells, a skill point to spend' : 'Spells');
+    // (RELICS-HOME: and while a relic's news waits to be seen)
+    const news = relicNews(m);
+    spellsTab.classList.toggle('new', slotFree || news);
+    spellsTab.setAttribute('aria-label', shut ? 'King (locked: build the Chapel in the Castle)' : slotFree ? 'King, a skill point to spend' : news ? 'King, a relic is new' : 'King');
     this.drawBattle();
     this.tavern.update(m);
     this.drawCastle();
@@ -1606,8 +1613,20 @@ export class Home {
   /** The codex page; a Claim takes a milestone's crowns and stone, saves, and draws the page again. */
   /** CASTLE-SHOP: Hester's Stall from the Castle page (its header's Shop, or the locked gate's chip), on its first tab. */
   /** KEPT-RELICS: the Reliquary page (from its building's card), with the Relic Altar a tap away. */
+  /** The Reliquary (the King's page's, or the Reliquary building's: the same page); a change is saved at once and the page redrawn. */
   openReliquary(): void {
-    openReliquary(this.meta, { onChange: () => (saveMeta(this.meta), this.refresh()), openAltar: () => openAltar(this.meta, () => (saveMeta(this.meta), this.refresh())) });
+    openReliquary(this.meta, { onChange: () => (saveMeta(this.meta), this.refresh()), openAltar: () => this.openRelicAltar() });
+  }
+
+  /** RELICS-HOME: the Relic Altar, whose door is the King's page now (and the Reliquary's foot). */
+  openRelicAltar(): void {
+    openAltar(this.meta, () => (saveMeta(this.meta), this.refresh()));
+  }
+
+  /** RELICS-HOME: the King's page, where the relics are set (the War Council's relic card and the first relic's reveal lead here). */
+  openKing(): void {
+    this.open();
+    this.show('spells');
   }
 
   openShop(): void {

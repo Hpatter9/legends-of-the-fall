@@ -29,6 +29,7 @@ import { menuFoot, menuNote, ornateMenu } from './ornateMenu';
 import { AmbientLayer } from './render/ambientLayer';
 import { SCENE_LIFE } from './render/ambientScenes';
 import { relicIcon } from './relicLook';
+import { revealRelics } from './reliquaryView';
 import { rankWord } from './relicLookRules';
 import { rankOf } from './sim/keptCollection';
 import { KEPT, keptRule, RARITY_NAME } from './sim/keptRelics';
@@ -88,6 +89,8 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     else if (line) said = line;
     changed();
     draw();
+    // (RELICS-HOME: relic shards bought play their reveal there and then, a relic unlocked or ranked up)
+    void revealRelics(m).then(() => changed());
   };
 
   const draw = (): void => {
@@ -200,7 +203,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     if (tab === 'books') {
       const held = BOOKS.filter((b) => copiesOf(m, b.id) > 0);
       body.append(el('p', 'hsNote', held.length ? `In your bag: ${held.map((b) => `${b.title}${copiesOf(m, b.id) > 1 ? ` ×${copiesOf(m, b.id)}` : ''}`).join(', ')}. A hero reads one from its page, under its skills.` : 'Books teach a hero a new skill. A hero reads one from its page, under its skills; each fight it fights in is a fight of study. Rare books are found in chests.'));
-    } else if (tab === 'relics') body.append(el('p', 'hsNote', 'Relic shards: enough unlock a relic, more rank it up. The king carries three, set in the War Council.'));
+    } else if (tab === 'relics') body.append(el('p', 'hsNote', 'Relic shards: enough unlock a relic, more rank it up. The king carries three, set on the King’s page.'));
     else body.append(el('p', 'hsNote', 'A tome is read to a hero from its page, for XP.'));
   };
 
