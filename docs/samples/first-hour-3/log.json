@@ -2998,5 +2998,61 @@
   "words": "2509\n11\n7\n◆7\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\n⌂ Raise the Hall of Heroes in the Castle\nCHOOSE YOUR BATTLE\nThe Orc Warband stopped you at wave 15/15. Heroes keep their levels: go again.\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells\nVersion 0.743.0 · dc386ec84\nDuchess\nMehh?! (Was that for me?)",
   "at": "25:12",
   "hud": "Defeat"
+ },
+ {
+  "n": 376,
+  "file": "376-camp-home.jpg",
+  "label": "camp home",
+  "words": "2509\n11\n7\n◆7\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nBattle Overlook\n⌂ Raise the Hall of Heroes in the Castle\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:06",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 377,
+  "file": "377-camp-raise-the-hall-of-heroes-in-the-cas.jpg",
+  "label": "camp: ⌂ Raise the Hall of Heroes in the Castle",
+  "words": "2509\n11\n7\n◆7\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nBattle Overlook\n⌂ Raise the Hall of Heroes in the Castle\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:07",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 378,
+  "file": "378-castle-the-map-glided-to-the-heroes-s-bu.jpg",
+  "label": "castle: the map glided to the heroes's building",
+  "words": "",
+  "at": "0:10",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 379,
+  "file": "379-card-hall-of-heroes.jpg",
+  "label": "card: Hall of Heroes",
+  "words": "THE KEEP\nHall of Heroes\nnot built yet\nWhere your heroes gather between battles, and every hero owned lends the roster its strength.\nClose\nBuild ·\n50\n1:00",
+  "at": "0:12",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 380,
+  "file": "380-camp-home.jpg",
+  "label": "camp home",
+  "words": "2459\n11\n7\n◆7\nArmies 1/9 ·  6\nThe Keep\n\nCastle rank 0 of 47\n\nShop\nCodex\nTrophies\n⚒ Hall of Heroes · Lv 1 · 1:00\n◎\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:14",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 381,
+  "file": "381-camp-home.jpg",
+  "label": "camp home",
+  "words": "2459\n11\n7\n◆7\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:17",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 382,
+  "file": "382-battle-tab-choose-your-battle.jpg",
+  "label": "battle tab: choose your battle",
+  "words": "2459\n11\n7\n◆7\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:17",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
  }
 ]
