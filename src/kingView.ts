@@ -41,6 +41,8 @@ export interface KingHost {
   ruler(): string | undefined;
   /** The week's key, for the free respec (the Weekly Trial's clock). */
   week(): string;
+  /** RELICS-HOME: draw the relics' row into its box (under the Battle slots); `dropped`, a socket a relic was just set in. */
+  drawRelics?(box: HTMLElement, dropped?: number): void;
 }
 
 /** The four bands of the tree: the places of the school's ten in each, and the passives (by index) beside them. */
@@ -53,12 +55,15 @@ export const BANDS: readonly { name: string; places: readonly number[]; passives
 
 type Pick = { spell: SpellId } | { passive: string } | { key: string } | null;
 
-export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } {
+export function kingView(host: KingHost): { root: HTMLElement; redraw(): void; redrawRelics(dropped?: number): void } {
   useKingFrames();
   const root = el('div', 'kgPage');
   const plate = el('div', 'kgPlate');
   const slotsGrid = menuSection(root, 'Battle slots', 'tap a slot, then a learnt spell');
   slotsGrid.parentElement!.classList.add('kgSlots');
+  // (RELICS-HOME: the relics the king carries, under the spells the king takes)
+  const relicBox = el('div', 'kgRelicBox');
+  root.append(relicBox);
   const treeSec = el('div', 'kgTreeWrap');
   const tree = el('div', 'kgTree');
   treeSec.append(tree);
@@ -381,11 +386,12 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     const m = host.meta();
     drawPlate(m);
     drawSlots(m);
+    host.drawRelics?.(relicBox);
     drawTree(m);
     drawWell(m);
     drawFoot(m);
     drawNode(m);
   }
 
-  return { root, redraw };
+  return { root, redraw, redrawRelics: (dropped?: number) => host.drawRelics?.(relicBox, dropped) };
 }

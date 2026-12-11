@@ -123,3 +123,21 @@
 .kgStatNext { color: #9fe08a; }
 .kgStatNext img { width: 10px; height: 10px; vertical-align: -1px; }
 .kgStatHead { flex-basis: 100%; font-size: 11px; color: #c9b083; font-style: italic; }
+
+/* RELICS-HOME (docs/notes/relics-home.md): the relics the king carries, under the Battle slots: three sockets, then the Reliquary (its dot
+   while a relic's news is unseen) and the Relic Altar stacked beside them. One short row, so the page still fits with no scroll. */
+.kgRelicBox:empty { display: none; }
+.kgRelicBox .kgRelics.omSection { margin: 0; }
+.kgRelics .omGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(96px, 1.25fr); gap: 6px; }
+.kgRelics .krSocket { position: relative; min-height: 0; height: 66px; padding: 3px 2px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid #9b8050; border-radius: 8px; background: #132519; color: #f1e2be; font: 11px/1.15 var(--body); }
+.kgRelics .krSocket:not(.full) { border-style: dashed; color: #9d8e6c; }
+.kgRelics .krSocket:not(.full)::before { content: '+'; font: 24px/36px var(--display); color: #9d8e6c; }
+.kgRelics .krSocket small { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; }
+.kgRelics .krSocket .krIcon { pointer-events: none; }
+.kgRelicWays { display: flex; flex-direction: column; gap: 5px; }
+.kgRelicWay { position: relative; flex: 1; min-height: 0; padding: 0 6px; border: 1px solid #9b8050; border-radius: 8px; background: linear-gradient(#2a3a2b, #18261c); color: #ffe7b0; font: 600 12px/1 var(--body); }
+.kgRelicWay.krNews::after { content: ''; position: absolute; right: -4px; top: -4px; width: 11px; height: 11px; border-radius: 50%; background: #e8505b; border: 1px solid #fff; box-shadow: 0 0 6px #e8505b; }
+@media (max-height: 800px) {
+  .kgRelics .krSocket { height: 58px; }
+  .kgRelics .krSocket small { display: none; }
+}

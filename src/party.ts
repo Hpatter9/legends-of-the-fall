@@ -46,8 +46,6 @@ import { takenRank } from './sim/meta';
 import { play } from './render/sound';
 import { iconEl, iconText } from './sweepIcons';
 import { drawRelicRow, type CouncilCtx } from './relicCouncil';
-import { openReliquary } from './reliquaryView';
-import { openAltar } from './relicAltar';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -103,19 +101,16 @@ export class Party {
   /** PARTY-LINE: the party standing on the bar. */
   private line = new PartyLine();
   private ground = '';
-  /** KEPT-RELICS: what the relic strip and its picker read (the heroes set, the army ahead) and where the Relics name goes. */
-  private get relicCtx(): CouncilCtx {
-    return {
-      meta: this.meta,
-      kinds: () => this.picked,
-      army: () => this.campaign?.army,
-      openReliquary: () => openReliquary(this.meta, { onChange: () => drawRelicRow(this.relicCtx), openAltar: () => openAltar(this.meta, () => drawRelicRow(this.relicCtx)) }),
-    };
+  /** KEPT-RELICS: what the relic strip reads (the heroes set, the army ahead, for the combo marks). RELICS-HOME: it is read-only here. */
+  private get relicCtx(): Pick<CouncilCtx, 'meta' | 'kinds' | 'army'> {
+    return { meta: this.meta, kinds: () => this.picked, army: () => this.campaign?.army };
   }
 
   constructor(
     private meta: Meta,
     private onBack: () => void,
+    /** RELICS-HOME: the War Council's relic card's way to the King's page, where the relics are set (the Council closes first). */
+    private onKing: () => void = () => {},
   ) {
     $('party').insertBefore(this.line.root, $('party').querySelector(':scope > footer'));
     $('ptNoResults').append(plateButton({ label: 'Clear', icon: 'g-cross', cls: 'rosClear', onClick: () => this.clearFilters() }));
@@ -587,7 +582,7 @@ export class Party {
     const key = traitLinks(this.picked).length ? ` · ${LINK_KEY}` : '';
     $('ptStatus').textContent = (full ? `${slots} of ${slots} ready` : `${slots - this.picked.length} more ${slots - this.picked.length === 1 ? 'hero' : 'heroes'} needed`) + key;
     // (KEPT-RELICS: the king's three relics beside the Bonds, `relicCouncil.ts`)
-    drawRelicRow(this.relicCtx);
+    drawRelicRow(this.relicCtx, () => this.close(this.onKing));
     $('plExtras').hidden = [...$('plExtras').children].every((c) => (c as HTMLElement).hidden);
     $<HTMLButtonElement>('ptGo').disabled = !full;
 

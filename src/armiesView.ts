@@ -15,6 +15,10 @@ import { AUTO_COUNTS, AUTO_TICKETS, canAutoReplay, ticketsLeft } from './sim/aut
 import { todayKey } from './modes';
 import { armyRules, chestKind, chestsOf, type StarResult } from './sim/armyStars';
 import { ARMY_STARS, MILESTONES, TIERS, tierRange } from './sim/tiers';
+import { armyRelicWords } from './relicLookRules';
+import { relicIcon } from './relicLook';
+import { KEPT_RELICS } from './sim/keptRelics';
+import { LEGEND_TIER } from './sim/armyStars';
 import { UNITS } from './sim/units';
 import type { Meta } from './sim/meta';
 import { AREA_NAMES, ICONS, icon } from './menuArt';
@@ -244,6 +248,13 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const hero = open && !tierDone && clearHeroWaits(m, a);
     pay.append(...iconNodes(tierDone ? 'Cleared ✓ · ' : 'First clear '), tierDone ? '' : crowns(firstClearTotal(a, tier)), ...(hero ? [' · ', el('b', 'asHero', 'a new hero joins')] : []), tierDone ? 'Replay ' : ' · Replay ', crowns(replayTotal(a, tier)));
     info.append(pay);
+    // (RELICS-HOME: the relic a first clear pays, the army's own (and a Legendary's on Legendary), so a player chasing a relic knows where)
+    const relic = open && !tierDone && KEPT_RELICS.on ? armyRelicWords(a.id, tier, LEGEND_TIER) : null;
+    if (relic) {
+      const line = el('p', 'asRelic wtT');
+      line.append(relicIcon(relic.id, 1, { px: 20 }), el('span', '', relic.line));
+      info.append(line);
+    }
     // (the rift ores it drops, so a player knows where to look for a class's: `awakenMats.ts`)
     const ores = open ? armyOreRow(a.id) : null;
     if (ores) info.append(Object.assign(ores, { className: `${ores.className} wtT` }));

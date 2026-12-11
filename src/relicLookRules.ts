@@ -6,6 +6,8 @@
 // rarity's colour.
 
 import { KEPT, type KeptId, type KeptRarity } from './sim/keptRelics';
+import { modesHidden } from './sim/hiddenModes';
+import { ARMY_RELIC, FIRST_CLEAR_SHARDS, LEGEND_CLEAR_SHARDS } from './sim/keptCollection';
 
 /** The gear grade frame each rarity borrows (`paintGradeFrame`): Common to Legendary their own, a Unique the Mythic's until its own lands. */
 export const RARITY_GRADE: Readonly<Record<KeptRarity, number>> = { common: 1, rare: 2, epic: 3, legendary: 4, unique: 5 };
@@ -84,11 +86,12 @@ const rankValueAt = (id: KeptId, key: string, r: number): number => {
 /** Where a relic is found, in words (its card's last line). */
 export function whereFound(id: KeptId): string {
   const d = KEPT[id];
-  if (d.feat) return d.feat;
+  // (RELICS-HOME: a feat or a trader the hidden Calamity holds is not named while it is hidden: the Hourglass's feat says "not yet")
+  if (d.feat) return featShut(id) ? CALAMITY_SHUT : d.feat;
   const parts = ['chests', 'the Relic Altar'];
   if (d.rarity === 'common' || d.rarity === 'rare') parts.push('Hester’s Relic shelf');
   if (d.rarity === 'epic') parts.push('Hester’s shelf (standing 2)', 'Rustam’s caravan');
-  if (d.rarity === 'legendary') parts.push('Hester’s shelf (standing 3)', 'the Gloaming Dealer', 'an army’s Legendary first clear');
+  if (d.rarity === 'legendary') parts.push('Hester’s shelf (standing 3)', ...(modesHidden() ? [] : ['the Gloaming Dealer']), 'an army’s Legendary first clear');
   const army = Object.entries(ARMY_RELIC_NAMES).find(([, r]) => r === id)?.[0];
   if (army) parts.unshift(`the first clears of ${army}`);
   return `Found in ${parts.join(', ')}.`;
@@ -96,22 +99,15 @@ export function whereFound(id: KeptId): string {
 /** Each army's own relic, by the army's name (for its card). */
 const ARMY_RELIC_NAMES: Readonly<Record<string, KeptId>> = { 'the Orc Warband': 'bloodWhetstone', 'the Undead Legion': 'graveBell', 'the Beast Packs': 'kinshipCord', 'the Wildwood': 'lastLantern', 'the Labyrinth': 'runeLoupe', 'the Ogre Clans': 'heraldHorn', 'the Infernal Host': 'weakCodex', 'the Yokai Night Parade': 'astroLens', 'the Golem Forge': 'spellCrown' };
 
-// ---- the fight's flourish (`relicFlourish.ts`)
+/** RELICS-HOME: the Uniques whose feat waits on a hidden mode (Karnok's Hourglass: the Calamity), so cannot be done yet. */
+export const featShut = (id: KeptId): boolean => id === 'karnokHourglass' && modesHidden();
+/** What such a Unique's card and cell say in place of its feat. */
+export const CALAMITY_SHUT = 'Not yet: its feat waits on the Calamity, which is closed for now.';
 
-/** How long a relic's flourish stays on the screen (it pops, holds, then fades: `krFlourish` in keptRelics.css). */
-export const FLOURISH_MS = 1400;
-/** How far over the disc's feet a flourish pops up, its size, and the margin kept from the screen's edges (CSS px). */
-export const FLOURISH_RISE = 64;
-export const FLOURISH_PX = 30;
-export const FLOURISH_EDGE = 8;
-/** How far apart two flourishes at once stand (the second to the right, the third to the left...). */
-export const FLOURISH_STEP = 38;
-
-/** Where a flourish is centred: over the king's disc, the `nth` of those already up stepped aside, kept wholly inside the screen. */
-export function flourishSpot(feet: { x: number; y: number }, nth: number, w: number, h: number): { x: number; y: number } {
-  const side = nth === 0 ? 0 : (nth % 2 ? 1 : -1) * Math.ceil(nth / 2) * FLOURISH_STEP;
-  const half = FLOURISH_PX / 2 + FLOURISH_EDGE;
-  const x = Math.max(half, Math.min(w - half, feet.x + side));
-  const y = Math.max(half, Math.min(h - half, feet.y - FLOURISH_RISE));
-  return { x, y };
+/** RELICS-HOME: what an army's first clear on a tier pays in relics, for its page (Tiers & rewards): its own relic's shards, and on
+ *  Legendary a Legendary relic's too. Null for an army with no relic of its own. */
+export function armyRelicWords(army: string, tier: number, legendTier: number): { id: KeptId; line: string } | null {
+  const id = ARMY_RELIC[army];
+  if (!id) return null;
+  return { id, line: `Relic: ${FIRST_CLEAR_SHARDS} ${KEPT[id].name} shards${tier === legendTier ? ` + ${LEGEND_CLEAR_SHARDS} of a Legendary` : ''}` };
 }

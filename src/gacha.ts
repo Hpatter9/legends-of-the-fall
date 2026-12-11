@@ -20,7 +20,6 @@ import { cardFlourish, loadSummonFx } from './summonFx';
 import { modesHidden } from './sim/hiddenModes';
 import { toolsOn } from './toolHooks';
 import { sweepImg } from './sweepIcons';
-import { openAltar } from './relicAltar';
 import { KEPT_RELICS } from './sim/keptRelics';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -59,15 +58,14 @@ export class Gacha {
     });
     // (the cards are sized to the screen: again if it changes while they hold the stage)
     window.addEventListener('resize', () => this.fitStage());
-    // (KEPT-RELICS: the Relic Altar, beside the heroes' altar: its own card, its own odds and pity, `relicAltar.ts`)
+    // (KEPT-RELICS: the Relic Altar stood here, beside the heroes' altar. RELICS-HOME: its door is the King's page now, with the relics it
+    // feeds; here a plain line says where it went)
     if (KEPT_RELICS.on) {
-      const altar = document.createElement('button');
-      altar.id = 'relicAltarBtn';
-      altar.type = 'button';
-      altar.className = 'krAltarBtn';
-      altar.textContent = 'Relic Altar · stones for relic shards';
-      altar.addEventListener('click', () => openAltar(this.meta, () => this.refresh()));
-      $('pity').after(altar);
+      const note = document.createElement('p');
+      note.id = 'relicAltarNote';
+      note.className = 'krAltarNote';
+      note.textContent = 'Stones for relic shards: the Relic Altar is on the King’s page.';
+      $('pity').after(note);
     }
   }
 
