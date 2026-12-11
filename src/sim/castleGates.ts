@@ -88,7 +88,8 @@ export function usedFeatures(m: Meta): GateFeature[] {
   // (the Hall of Heroes stood in every castle before the gates: any save past its first battle had it)
   if ((m.unlocked?.length ?? 0) > 0 && (firstRunOver(m) || totalStars(m) > 0)) out.push('heroes');
   const trees = m.king?.trees ?? {};
-  if (Object.values(trees).some((t) => t && Object.keys(t.nodes ?? {}).length > 0) || (m.king?.bonus ?? 0) > 0) out.push('spells');
+  // (the king's spells were every save's from its first battle: one with any king XP, or a spell learnt, had them)
+  if (Object.values(trees).some((t) => t && Object.keys(t.nodes ?? {}).length > 0) || (m.king?.bonus ?? 0) > 0 || (firstRunOver(m) && (m.king?.xp ?? 0) > 0)) out.push('spells');
   if (m.reliquary) out.push('relics');
   if ((m.eidolons?.bound?.length ?? 0) > 0 || Object.keys(m.quests?.chains ?? {}).length > 0) out.push('eidolons');
   return out;

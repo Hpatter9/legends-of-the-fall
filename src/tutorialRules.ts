@@ -14,7 +14,8 @@ import { autoMergeOpen, autoPlaceOpen, autoRunesOpen } from './sim/featureUnlock
 import { SKILL2_LEVEL } from './sim/heroKits';
 import { levelOfKind } from './sim/levels';
 import type { Meta } from './sim/meta';
-import { chapelOpen, modeOpen } from './sim/modeUnlock';
+import { castleUp, featureOpen } from './sim/castleGates';
+import { chapelOpen } from './sim/modeUnlock';
 import { FATE_MEETINGS, NEMESIS } from './sim/nemesis';
 import { slotsAtStars } from './sim/spellSlots';
 import { pointsEarned } from './sim/talents';
@@ -125,7 +126,8 @@ export const TUTORIALS: readonly Tutorial[] = [
     lines: ['Army stars open more of your king\'s spell slots: four in all.', 'Each slot holds a spell for the fan of the spell button, low on the right. Your spells are cast by your hand alone.'],
     art: 'ui/buttons/spells.webp',
     at: 'fight',
-    open: (m) => slotsAtStars(totalStars(m)) >= 2,
+    // (CASTLE-GATES: and the Mage Tower standing)
+    open: (m) => featureOpen(m, 'spells') && slotsAtStars(totalStars(m)) >= 2,
     when: '3 army stars',
   },
   {
@@ -152,7 +154,8 @@ export const TUTORIALS: readonly Tutorial[] = [
     lines: ['The Castle tab is open: tap + on the map to raise buildings that strengthen every run, and tap a building to upgrade it.', 'A build takes real time and goes on while the game is closed; the builders do one at a time.'],
     art: 'ui/buttons/tab-castle.webp',
     at: 'fight',
-    open: (m) => modeOpen(m, 'castle'),
+    // (CASTLE-GATES: the Castle opens after the first battle)
+    open: (m) => castleUp(m),
     when: '6 army stars',
   },
   {
@@ -291,18 +294,19 @@ export const TUTORIALS: readonly Tutorial[] = [
     newer: true,
   },
   {
-    // (KEPT-RELICS 5: the king's relics, told the first War Council after the guided first run; `newer`, so a save from before sees it once)
+    // (KEPT-RELICS 5: the king's relics, told the first War Council after the guided first run; `newer`, so a save from before sees it once.
+    // CASTLE-GATES: once the Reliquary stands, and its words point there, not to a Castle that may be shut)
     id: 'relics',
     title: 'Relics',
     lines: [
-      'The king carries three relics into every battle, for the whole party: set them in the three sockets here.',
+      'The king carries three relics into every battle, for the whole party: they are set in the three sockets here, or in the Reliquary.',
       'More relics are won from chests, army stars, first clears and the Relic Altar; their shards rank a relic up, I to V.',
-      'Open the Reliquary in the Castle to see every relic, its story and what its next rank gives.',
+      'Tap Relics here to open the Reliquary: every relic, its story and what its next rank gives.',
     ],
     art: 'relics/phoenix.webp',
     at: 'warCouncil',
-    open: (m) => KEPT_RELICS.on && !runPartOn(m.firstSteps),
-    when: 'The War Council opened after the first run',
+    open: (m) => KEPT_RELICS.on && featureOpen(m, 'relics') && !runPartOn(m.firstSteps),
+    when: 'The War Council opened once the Reliquary stands',
     newer: true,
   },
   {
@@ -366,7 +370,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     ],
     art: 'ui/buttons/all-heroes.webp',
     at: 'castle',
-    open: (m) => HALL.on && modeOpen(m, 'castle') && HALL_STATS.some((s) => hallBonus(m)[s] > 0),
+    open: (m) => HALL.on && featureOpen(m, 'heroes') && HALL_STATS.some((s) => hallBonus(m)[s] > 0),
     when: 'A hero ranks up, the Castle open',
     newer: true,
   },

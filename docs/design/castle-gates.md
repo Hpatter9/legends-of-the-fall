@@ -44,11 +44,11 @@ Each building is offered once its stars are won, then bought with crowns. Its pl
 |---|---|---|---|---|---|
 | 1 | Summoning Sanctum | the guided first run's end | free | none | The camp's Castle tab glows; the first card says "Raise the Sanctum: summon your first new hero". It is built where it stands, and the first summoning stones are already in hand. |
 | 2 | Hall of Heroes | 1 star (the first army's first wave won) | 50 crowns | 1 min | Heroes keep their levels; see them on the field. |
-| 3 | Mage Tower | 3 stars (the first army beaten) | 120 crowns | 2 min | The king's first spell; spell points begin to count. |
-| 4 | Reliquary | 5 stars | 200 crowns | 3 min | The first relic (see below). |
+| 3 | Mage Tower | 3 stars (the first army beaten) | 80 crowns (its first level's price as before) | 1 min | The king's first spell; the spell fan appears in the fight. |
+| 4 | Reliquary | 5 stars | 60 crowns (as before) | 1 min | The first relic (see below). |
 | 5 | Eidolon Shrine | 8 stars | 400 crowns | 5 min | The first Eidolon's chain begins; the War Horn after its first binding. |
 
-The costs are a first guess, set so each falls a run or two after its stars. I will check them against `npm run unlock-pace` and say what I found.
+As built, the stars do the pacing: the Mage Tower and the Reliquary keep their first levels' old prices (80 and 60), since raising them would move every level's balance, and the Hall (50) and the Shrine (400) are new. The order is the stars' order.
 
 This is the owner's guessed order, which I recommend unchanged:
 

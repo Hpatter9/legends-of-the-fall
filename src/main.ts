@@ -4054,7 +4054,8 @@ class Game {
       fits: b.phase === 'deploy' ? this.coachSpot() !== null : undefined,
       lone: b.phase === 'deploy' && this.coachLone() !== null,
       fightMs: b.t,
-      spellReady: b.phase === 'fight' && kingCastList(this.meta, settings().ruler).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
+      spellReady: b.phase === 'fight' && featureOpen(this.meta, 'spells') && kingCastList(this.meta, settings().ruler).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
+      spellsShut: !featureOpen(this.meta, 'spells'),
     };
   }
 

@@ -49,6 +49,8 @@ export interface CoachScreen {
   /** The fight: how long it has run (ms), and whether a spell can be cast now (a spell aimed at a tile, affordable). */
   fightMs?: number;
   spellReady?: boolean;
+  /** CASTLE-GATES: the king's spells are shut (no Mage Tower yet): the spell steps pass over (`featureOpen(meta, 'spells')`). */
+  spellsShut?: boolean;
   /** The home screen: which tab, whether a run waits to be continued, achievements to claim, stones held, the Castle open. */
   tab?: string;
   runOn?: boolean;
@@ -179,8 +181,8 @@ export const STEPS: readonly CoachStep[] = [
     pause: true,
     due: (s) => fight(s) && !!s.spellReady && (s.fightMs ?? 0) >= 1500,
     doneOn: ['spell'],
-    // (a fight over before a spell was cast: the next steps go on)
-    passIf: deploy,
+    // (a fight over before a spell was cast: the next steps go on; CASTLE-GATES: none to cast yet)
+    passIf: (s) => deploy(s) || !!s.spellsShut,
   },
   {
     // (KING-FIRST 6: the step that showed the Auto spells switch now says the spells are the player's own: there is no switch; the id is
@@ -193,7 +195,7 @@ export const STEPS: readonly CoachStep[] = [
     next: true,
     due: (s) => fight(s),
     doneOn: ['tap'],
-    passIf: deploy,
+    passIf: (s) => deploy(s) || !!s.spellsShut,
   },
   {
     // (DECREE-EXPLAIN: the Decree's crown is the spell fan's last node: what it is, once a fight, and when to tap it)
