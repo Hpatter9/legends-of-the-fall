@@ -14,6 +14,7 @@ import {
   settleScreen,
   skipFirstSteps,
   STEPS,
+  stepOf,
   type CoachEvent,
   type CoachScreen,
   type FirstSteps,
@@ -92,7 +93,9 @@ describe('FIRST-STEPS: the guided first run', () => {
     assert.ok(fs.done.includes('hire2') && fs.done.includes('place2'));
   });
 
-  it('the first fight: the spell holds the fight and waits for a cast; then the Auto switch, the Decree and the skills, each with Next', () => {
+  // (FIRST-HOUR-2: the first fight has one card, the spell's; the skills wait for the second fight, after Again; "Spells by your hand" and the
+  //  Decree's mark are gone, the Decree told by its own card the first time it fills)
+  it('the first fight: the spell holds the fight and waits for a cast, and is its one card', () => {
     const fs: FirstSteps = { done: ['hire', 'place', 'hire2', 'place2', 'fight'] };
     // (not before the fight has run a moment, nor while no spell can be cast)
     assert.equal(at(fs, fight({ fightMs: 200 })), null);
@@ -100,28 +103,22 @@ describe('FIRST-STEPS: the guided first run', () => {
     const spell = currentStep(fs, fight())!;
     assert.equal(spell.id, 'spell');
     assert.equal(spell.pause, true);
+    assert.match(spell.line, /Free spell comes back/);
     assert.equal(finishStep(fs, spell, 'next'), false, 'no Next: it waits for the cast');
     doIt(fs, fight(), 'spell');
-    assert.equal(at(fs, fight()), 'spellAuto');
-    assert.equal(currentStep(fs, fight())!.pause, undefined, 'only the spell holds the fight');
-    doIt(fs, fight(), 'next');
-    // (DECREE-EXPLAIN: then the king's Decree, with Next)
-    assert.equal(at(fs, fight()), 'decree');
-    assert.equal(currentStep(fs, fight())!.next, true);
-    doIt(fs, fight(), 'next');
-    assert.equal(at(fs, fight()), 'skills');
-    doIt(fs, fight(), 'skillInfo');
-    assert.equal(at(fs, fight()), null);
+    assert.equal(at(fs, fight({ fightCards: ['spell'], fightCap: 1 })), null, 'nothing more over the first fight');
+    assert.equal(at(fs, deploy({ placed: 2 })), 'lives');
+    for (const id of ['spellAuto', 'decree']) assert.equal(stepOf(id), undefined, id);
   });
 
-  it('a fight that ends before its steps were shown lets them go at the next deploy, which goes on to the lives', () => {
+  it('a fight that ends before its spell was cast lets it go at the next deploy, which goes on to the lives', () => {
     const fs: FirstSteps = { done: ['hire', 'place', 'hire2', 'place2', 'fight'] };
     assert.equal(at(fs, deploy({ placed: 2 })), 'lives');
-    for (const id of ['spell', 'spellAuto', 'decree', 'skills']) assert.ok(fs.done.includes(id), id);
+    assert.ok(fs.done.includes('spell'));
   });
 
-  it('the second deploy: the lives, a hire with the winnings, the drag, the traits, Fight!, the road ahead', () => {
-    const fs: FirstSteps = { done: ['hire', 'place', 'hire2', 'place2', 'fight', 'spell', 'spellAuto', 'decree', 'skills'] };
+  it('the second deploy: the lives, a hire with the winnings, the drag, the traits, Fight!; the skills in the second fight; the road ahead', () => {
+    const fs: FirstSteps = { done: ['hire', 'place', 'hire2', 'place2', 'fight', 'spell'] };
     const s = deploy({ placed: 2 });
     assert.equal(at(fs, s), 'lives');
     doIt(fs, s, 'next');
@@ -133,7 +130,12 @@ describe('FIRST-STEPS: the guided first run', () => {
     doIt(fs, deploy({ placed: 3 }), 'next');
     assert.equal(at(fs, deploy({ placed: 3 })), 'fight2');
     doIt(fs, deploy({ placed: 3 }), 'fight');
-    assert.equal(at(fs, fight()), null, 'the second fight runs unheld');
+    const skills = currentStep(fs, fight())!;
+    assert.equal(skills.id, 'skills');
+    assert.equal(skills.pause, undefined, 'the second fight runs unheld');
+    // (a fight that already had its one card (the Decree's, here) keeps the skills for the next)
+    assert.equal(at(fs, fight({ fightCards: ['decree'], fightCap: 1 })), null);
+    doIt(fs, fight(), 'skillInfo');
     assert.equal(at(fs, deploy({ placed: 3 })), 'onward');
     doIt(fs, deploy({ placed: 3 }), 'next');
     assert.equal(runPartOn(fs), false);
@@ -141,7 +143,7 @@ describe('FIRST-STEPS: the guided first run', () => {
   });
 
   it('a hero no tile will take (one of its kind stands at another grade) is passed over, not waited for', () => {
-    const fs: FirstSteps = { done: ['hire', 'place', 'hire2', 'place2', 'fight', 'spell', 'spellAuto', 'decree', 'skills', 'lives', 'hire3'] };
+    const fs: FirstSteps = { done: ['hire', 'place', 'hire2', 'place2', 'fight', 'spell', 'lives', 'hire3'] };
     assert.equal(at(fs, deploy({ placed: 1, bench: 1, fits: false })), 'traits');
     assert.ok(fs.done.includes('place3'));
     // (the first drag too: it waits rather than asking for what cannot be done)
@@ -323,7 +325,7 @@ describe('FIRST-STEPS 2: a lone copy (neither placed nor merged)', () => {
   const lone = (o: Partial<CoachScreen> = {}): CoachScreen => deploy({ placed: 2, bench: 1, fits: false, lone: true, ...o });
 
   it('is told the first time it happens in the guided run, before the next step in order', () => {
-    const fs: FirstSteps = { done: ['hire', 'place', 'hire2', 'place2', 'fight', 'spell', 'spellAuto', 'decree', 'skills', 'lives', 'hire3'] };
+    const fs: FirstSteps = { done: ['hire', 'place', 'hire2', 'place2', 'fight', 'spell', 'lives', 'hire3'] };
     assert.equal(at(fs, lone()), 'lone');
     // (the drag it cannot do is passed over, not waited for)
     assert.ok(fs.done.includes('place3'));

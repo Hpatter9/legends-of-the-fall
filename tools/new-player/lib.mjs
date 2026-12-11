@@ -8,6 +8,8 @@ import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 
 export const OUT = process.env.OUT ?? 'docs/samples/new-player-1';
+/** The phone's size, as SIZE=360x780 (393x852 when unset). */
+export const [VW, VH] = (process.env.SIZE ?? '393x852').split('x').map(Number);
 mkdirSync(OUT, { recursive: true });
 
 export async function open({ fresh = false } = {}) {
@@ -15,7 +17,7 @@ export async function open({ fresh = false } = {}) {
   const server = serve('out/web', 8401);
   const ctx = await chromium.launchPersistentContext(profile, {
     executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-    viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,
+    viewport: { width: VW, height: VH }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,
   });
   const page = ctx.pages()[0] ?? (await ctx.newPage());
   const errors = [];

@@ -8,6 +8,7 @@ import { sweepUrl } from './sweepIconRules';
 import { pointsFree } from './sim/kingTree';
 import { drawKingBadge } from './kingBadge';
 import { offerPageTutorials } from './tutorialView';
+import { campWarning } from './campAdviceRules';
 import { heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
@@ -523,6 +524,8 @@ export class Home {
     else if (tab === 'recruit') offerPageTutorials('recruit');
     // (HERO-FIELD 2: the Hall of Heroes' explanation, where it now stands)
     else if (tab === 'castle') offerPageTutorials('castle');
+    // (FIRST-HOUR-2: the Pause and the Daily, told at the camp rather than over a fight)
+    else if (tab === 'battle') offerPageTutorials('camp');
   }
 
   /** A quest giver's card (Gwen's from the Hero Field; any giver's from a quest's note on the war table, on that note's own quest). */
@@ -952,7 +955,10 @@ export class Home {
     // Keep the new-army announcement quiet on later launches; Continue still shows the wave.
     const progress = armyStars(m, next);
     // (the owner's call: with a run going there is no wave line over the bar: Continue already says the wave; only a new army is named)
-    if (!info && announceArmy(next.id, storage())) fr.append(iconEl('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
+    // (FIRST-HOUR-2: an army ahead the party is Overmatched for says so plainly, with what to do first, in place of its banner)
+    const warn = !info && !armyCleared(m, next.id) ? campWarning(m, next) : null;
+    if (warn) fr.append(Object.assign(iconEl('div', 'hmBanner hmWarn', warn), { role: 'note' }));
+    else if (!info && announceArmy(next.id, storage())) fr.append(iconEl('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
     const go = el('div', 'hmGo');
     const has = this.hooks.hasRun();
     const battle = el('button', 'hmBattle');

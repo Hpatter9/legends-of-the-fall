@@ -250,6 +250,13 @@ export interface Meta {
   /** FIRST-STEPS: the guided first run and the camp's tour (`firstStepsRules.ts`): the steps done, the first run ended (`ran`), and
    *  `off` once skipped (or on a save from before that had played past its first run, `settleFirstSteps`). Optional: no version bump. */
   firstSteps?: { done: string[]; ran?: boolean; off?: boolean };
+  /** FIRST-HOUR-2 (`firstHourRules.ts`): army runs begun on this save, counted from a new save (0); a save from before has none and is
+   *  past its first runs. While it is under `FIRST_RUNS`, at most one card stops a fight. */
+  runsBegun?: number;
+  /** FIRST-HOUR-2: the seed of the last run counted in `runsBegun`, so a run taken up again is not counted twice. */
+  runCounted?: number;
+  /** FIRST-HOUR-2: a rune has floated over the bar on this save (its card, `runeFirst`, is told on the next deploy). */
+  runeMet?: boolean;
   /** SPELL-SLOTS: how many spell slots' opening has been told (`spellSlots.ts`): one on a new save (the slot it starts with). A save
    *  from before the slots has no such key, and is told none of the slots it already holds. */
   slotsTold?: number;
@@ -350,7 +357,7 @@ export interface Pull {
 /** A brand-new save: no hero yet, only the two starter packs to pick from (`pickStarter`). */
 // (KING-FIRST 6: no Auto spells: FIRST-HOUR 2's "a new save starts with Auto spells on" went with hand casting; the free Basics and four
 // mana at the start give a new player something to cast at once, and the first steps teach it)
-export const newMeta = (seed: number): Meta => ({ slotsTold: 1, king: { xp: 0, told: 1, owned: [], quests: true }, lecternGone: true, seed, crowns: 0, stones: 0, unlocked: [], party: [], starter: { packs: starterPacks(), pick: null }, pulls: 0, sinceNew: 0, shards: {}, stars: {}, xp: {}, castle: newCastle(), chapel: false, spellbook: newLoadout(), bestStage: 1, tower: 0, daily: {}, bosses: [], armies: {}, armySeen: [], heroesSeen: [], opened: [], achievements: [], claimed: [], stash: [], ranked: {}, gearV: GEAR_V });
+export const newMeta = (seed: number): Meta => ({ runsBegun: 0, slotsTold: 1, king: { xp: 0, told: 1, owned: [], quests: true }, lecternGone: true, seed, crowns: 0, stones: 0, unlocked: [], party: [], starter: { packs: starterPacks(), pick: null }, pulls: 0, sinceNew: 0, shards: {}, stars: {}, xp: {}, castle: newCastle(), chapel: false, spellbook: newLoadout(), bestStage: 1, tower: 0, daily: {}, bosses: [], armies: {}, armySeen: [], heroesSeen: [], opened: [], achievements: [], claimed: [], stash: [], ranked: {}, gearV: GEAR_V });
 
 /** A save past the pick with the old starting five unlocked and in the party: what the saves from before the pick have, and what the tests and tools play with. */
 export function startedMeta(seed: number): Meta {

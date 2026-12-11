@@ -13,11 +13,15 @@ import { settings } from './settings';
 
 let metaOf: (() => Meta) | null = null;
 let saveIt: () => void = () => undefined;
+/** FIRST-HOUR-2: whether a hero's reveal is showing or waiting (the page passes the reveal's own `revealing`; this module stays free of
+ *  the reveal's drawing, for the modules the tests load). */
+let revealing: () => boolean = () => false;
 
-/** The page tells the cards where the save is, once it is loaded. */
-export function bindTutorials(meta: () => Meta, save: () => void): void {
+/** The page tells the cards where the save is, once it is loaded, and how to know a hero's reveal is up. */
+export function bindTutorials(meta: () => Meta, save: () => void, reveal?: () => boolean): void {
   metaOf = meta;
   saveIt = save;
+  if (reveal) revealing = reveal;
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -85,6 +89,11 @@ let pageBusy = false;
 export function offerPageTutorials(page: TutorialPage): void {
   const m = metaOf?.();
   if (!m || pageBusy) return;
+  // (FIRST-HOUR-2: never over a hero's reveal, showing or waiting: asked again once it is closed)
+  if (revealing()) {
+    setTimeout(() => offerPageTutorials(page), 1000);
+    return;
+  }
   const ids = dueOnPage(m, page);
   if (!ids.length) return;
   pageBusy = true;
@@ -93,16 +102,19 @@ export function offerPageTutorials(page: TutorialPage): void {
       pageBusy = false;
       return;
     }
-    // (after the page's own drawing, so the card is the one on top)
-    setTimeout(
-      () =>
-        showTutorial(ids[i], { index: i, count: ids.length }, () => {
-          markTutorialSeen(m, ids[i]);
-          saveIt();
-          next(i + 1);
-        }),
-      i ? 0 : 250,
-    );
+    // (after the page's own drawing, so the card is the one on top; a hero's reveal begun meanwhile goes first)
+    const show = (): void => {
+      if (revealing()) {
+        setTimeout(show, 1000);
+        return;
+      }
+      showTutorial(ids[i], { index: i, count: ids.length }, () => {
+        markTutorialSeen(m, ids[i]);
+        saveIt();
+        next(i + 1);
+      });
+    };
+    setTimeout(show, i ? 0 : 250);
   };
   next(0);
 }

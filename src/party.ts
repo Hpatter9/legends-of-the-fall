@@ -28,7 +28,8 @@ import { drawHeroSheet } from './menuHeroes';
 import { armyChallenge } from './sim/armyChallenge';
 import { armyById, landsOf } from './sim/armies';
 import { kindPower, partyPower, powerText } from './sim/power';
-import { ROLE_NAMES, roleOf, suggestParty, type PartyRole } from './sim/suggest';
+import { weakClassName } from './classWordsRules';
+import { fillParty, ROLE_NAMES, roleOf, suggestParty, type PartyRole } from './sim/suggest';
 import { CLASS_OF } from './sim/starter';
 import { classSigil } from './classSigil';
 import { landArt } from './render/paintedArt';
@@ -260,6 +261,9 @@ export class Party {
     this.picked = q
       ? [...q.cast, ...suggestParty(this.meta.unlocked.filter((k) => !q.cast.includes(k) && q.fits(k)), this.slots - q.cast.length, (k) => kindPower(this.meta, k))]
       : suggestParty(this.meta.unlocked.filter((k) => !retired(this.meta, k)), this.slots, (k) => kindPower(this.meta, k), faced);
+    // (FIRST-HOUR-2: every open slot filled that can be, so March is not left shut)
+    const free = this.meta.unlocked.filter((k) => !retired(this.meta, k) && (!q || q.fits(k)));
+    this.picked = fillParty(this.picked, free, this.slots, (k) => kindPower(this.meta, k));
     const forArmy = pickedFor(faced, this.picked, heroName);
     this.note = forArmy ?? `Auto-pick: ${this.picked.map(heroName).join(', ')}`;
     this.draw();
@@ -540,7 +544,10 @@ export class Party {
   private detailLine(kind: string): string {
     const cls = CLASS_OF[kind];
     const mark = markOf(this.army, kind);
-    const parts = [heroName(kind), retired(this.meta, kind) ? 'In the Hall of Legends' : cls ? CARD_CLASS_NAMES[cls] : ROLE_NAMES[roleOf(kind)], `Power ${powerText(kindPower(this.meta, kind))}`];
+    // (FIRST-HOUR-2: the class trait an army is weak to beside the card's class: "Aisling · Marksman (Shooter)")
+    const weakCls = weakClassName(kind);
+    const job = cls ? CARD_CLASS_NAMES[cls] : ROLE_NAMES[roleOf(kind)];
+    const parts = [heroName(kind), retired(this.meta, kind) ? 'In the Hall of Legends' : weakCls && weakCls !== job ? `${weakCls} (${job})` : job, `Power ${powerText(kindPower(this.meta, kind))}`];
     if (mark) parts.push(mark === 'weak' ? '▲ the army is weak to them' : '▼ the army resists them');
     return parts.join(' · ');
   }

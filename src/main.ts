@@ -4,6 +4,7 @@ import './storageSafe';
 import { lecternLine } from './sim/lectern';
 import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
 import { pickKing } from './kingPick';
+import { titleBeat } from './titleBeat';
 import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { countCasts, passivesOf, settleCasts } from './sim/spellPassives';
 import { DAILY_XP, gainKingXp, kingLevel, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
@@ -104,7 +105,7 @@ import { farewellOf, guestBoost, guestLevel, guestOf, guestOwned, splitGuestXp }
 import { sitOutWords, twinNote, twinWords } from './oneEachNote';
 import { afterFight, canAutoQuest, maxSpeed, spendTicket, startAuto, startAutoDaily, startAutoQuest, stopAuto, type AutoReplay } from './sim/autoReplay';
 import { Gacha } from './gacha';
-import { queueReveal } from './summonTarot';
+import { queueReveal, revealing } from './summonTarot';
 import { Events } from './events';
 import { TowerView } from './towerView';
 import { updateAltarHud } from './altarHud';
@@ -145,7 +146,8 @@ import { initPhoneBack } from './phoneBack';
 import { DuelShow } from './duelShow';
 import { noteWar } from './sim/council';
 import { menuChoice, menuFoot, menuNote, menuSection, ornateMenu, type OrnateMenu } from './ornateMenu';
-import { dueAt, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
+import { countRunBegun, fightCardCap, mayStopFight } from './firstHourRules';
+import { dueAtDeploy, dueAtFight, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
 import { bindTutorials, showTutorial } from './tutorialView';
 import { warmGearTextures } from './render/gearTex';
 import { tauntFor, wavesTaunts } from './tauntCutRules';
@@ -598,7 +600,7 @@ class Game {
     await loadAwakenedSheets(Object.keys(this.meta.awakened ?? {}));
     // (PAUSE-TIPS: a save's first load with the tutorials marks what it already has open as seen, so a veteran is not flooded)
     settleTutorials(this.meta);
-    bindTutorials(() => this.meta, () => saveMeta(this.meta));
+    bindTutorials(() => this.meta, () => saveMeta(this.meta), revealing);
     // (FIRST-STEPS: a new save is guided through its first run and the camp; a save from before that has played past its first run is not.
     // The old bubbles it says better stay quiet while it is on, the rest wait until its run's steps are over, and none shows beside a mark)
     settleFirstSteps(this.meta);
@@ -614,7 +616,11 @@ class Game {
       if (seed) {
         chooseKing(this.meta, 'iron_stag');
         setSetting('ruler', 'iron_stag');
-      } else await pickKing(this.meta);
+      } else {
+        // (FIRST-HOUR-2: the game's name and a line of its story come first)
+        await titleBeat();
+        await pickKing(this.meta);
+      }
       saveMeta(this.meta);
     }
     if (needsStarter(this.meta)) {
@@ -1990,7 +1996,9 @@ class Game {
     this.refresh();
     reclearQuip();
     // (PAUSE-TIPS: what has opened since the last wave is explained before this one's first tick; an auto-replay explains nothing)
-    this.waveTips = this.auto ? [] : dueAt(this.meta, 'fight').slice(0, WAVE_CAP);
+    this.waveTips = this.auto ? [] : dueAtFight(this.meta).slice(0, WAVE_CAP);
+    // (FIRST-HOUR-2: the cards over this fight, counted afresh)
+    this.fightCards = [];
   }
 
   /** Where to point a speech bubble at a hero of this kind on the board: above the head of one of their sprites (page pixels), or null. */
@@ -2375,7 +2383,7 @@ class Game {
       else if (!held && !this.intro && !this.ultm.queue.current && !this.eid.long && !this.taunts.busy && $('bossCard').hidden) return this.showWaveTips();
     }
     // (DECREE-EXPLAIN: the first time a Decree fills in a fight the player plays, its card, the fight held: once a save, never over a show)
-    if (b.phase === 'fight' && !this.auto && !this.decreeCardUp && decreeReady(b) && !tutorialSeen(this.meta, DECREE_TUTORIAL) && !held && !this.intro && !this.ultm.queue.current && !this.eid.long && !this.taunts.busy && $('bossCard').hidden) return this.showDecreeCard(true);
+    if (b.phase === 'fight' && !this.auto && !this.decreeCardUp && decreeReady(b) && !tutorialSeen(this.meta, DECREE_TUTORIAL) && mayStopFight(this.meta, this.fightCards, 'decree') && !document.getElementById('coachCard') && !held && !this.intro && !this.ultm.queue.current && !this.eid.long && !this.taunts.busy && $('bossCard').hidden) return this.showDecreeCard(true);
     // (EIDOLONS: the call's cinematic moves on in real time; it may outlast the fight its strike ended)
     // (FREEZE-FIX: no show outlives the fight. The owner's freeze was a wave's end waiting, 10 to 20 s or for good, on shows with
     // nothing left to strike: once the fight is over the call and the moment playing are cut to a second of aftermath at most, and
@@ -3828,6 +3836,9 @@ class Game {
   private pauseCard: OrnateMenu | null = null;
   /** The tutorials due as this wave's fight begins (`dueAt`: at most `WAVE_CAP`), shown before its first tick. */
   private waveTips: TutorialId[] = [];
+  /** FIRST-HOUR-2: the cards shown over this fight so far (coach marks by id, 'decree', the tutorials' ids); in a save's first runs one at
+   *  most (`mayStopFight`). */
+  private fightCards: string[] = [];
 
   /** Hold the fight where it is: the renderer stops stepping the battle (the sim is never touched), the shows and effects stand still,
    *  the sound's clock stops, and the picture is drawn at a few frames a second. `asked`: the player's own tap (else the page hid). */
@@ -3852,6 +3863,7 @@ class Game {
     const id = (b.spells.decree?.id ?? decreeOfRuler(settings().ruler)) as DecreeId;
     if (!DECREES[id]) return;
     this.decreeCardUp = true;
+    if (first && b.phase === 'fight') this.fightCards.push('decree');
     const hold = b.phase === 'fight' && !this.paused;
     if (hold) this.pauseFight('tips', false);
     if (first) {
@@ -3940,6 +3952,9 @@ class Game {
         return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
       },
       skipped: () => tips.skipAll(),
+      shown: (id) => {
+        if (this.b.phase === 'fight' && !this.fightCards.includes(id)) this.fightCards.push(id);
+      },
     });
   }
 
@@ -4041,6 +4056,8 @@ class Game {
       fits: b.phase === 'deploy' ? this.coachSpot() !== null : undefined,
       lone: b.phase === 'deploy' && this.coachLone() !== null,
       fightMs: b.t,
+      fightCards: this.fightCards,
+      fightCap: fightCardCap(this.meta),
       spellReady: b.phase === 'fight' && kingCastList(this.meta, settings().ruler).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
     };
   }
@@ -4054,7 +4071,13 @@ class Game {
     if (!$('home').hidden || !$('result').hidden || !$('bossCard').hidden || this.taunts.busy || this.duelWait || this.duelCard || this.chain.active) return;
     if (document.body.classList.contains('towerUp') || document.querySelector('.omVeil, .rvCard, .unlock, .earnedArrival, .chestShow, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden])')) return;
     this.deployTipsFor = this.b;
-    const ids = dueAt(this.meta, 'deploy').slice(0, WAVE_CAP);
+    // (FIRST-HOUR-2: the first rune floating over the bar is told by its card here; the old bubble for it is counted seen)
+    if (!this.meta.runeMet && (this.run.runes?.bag.length ?? 0) > 0) {
+      this.meta.runeMet = true;
+      saveMeta(this.meta);
+      tips.cover(['runes']);
+    }
+    const ids = dueAtDeploy(this.meta);
     const next = (i: number): void => {
       if (i >= ids.length) return;
       showTutorial(ids[i], { index: i, count: ids.length }, () => {
@@ -4069,6 +4092,7 @@ class Game {
   /** The wave's tutorials, one after another (at most `WAVE_CAP`), the fight held until the last is closed. Each is seen once a save. */
   private showWaveTips(): void {
     const ids = this.waveTips.splice(0);
+    this.fightCards.push(...ids);
     this.pauseFight('tips', false);
     const next = (i: number): void => {
       if (i >= ids.length) return this.resumeFight();
@@ -4415,6 +4439,8 @@ class Game {
     // (POPUP-GUARD: a new run's notices start empty; its recap lists what its toasts said)
     if (this.noticeRun !== run.seed || !run.recap?.fights) clearNotices();
     this.noticeRun = run.seed;
+    // (FIRST-HOUR-2: an army run begun is counted toward the first runs' end; one taken up again is not, by its seed)
+    if (run.mode?.kind === 'army' && countRunBegun(this.meta, run.seed)) saveMeta(this.meta);
     // (DEPTH-BUILD: an army run keeps a snapshot of the bonds as it starts, so its fights replay)
     if (run.mode?.kind === 'army' && !run.bonds) {
       const snap = bondSnapshot(this.meta);
@@ -4645,7 +4671,7 @@ class Game {
     }
     if (this.run.cleared && this.run.mode?.kind === 'daily') {
       this.closeResult();
-      return this.home.open(this.dailyPay?.counted ? 'Daily cleared! The daily chest is on the cart.' : 'Daily cleared in practice.');
+      return this.home.open(this.dailyPay?.counted ? 'Daily cleared! The daily chest waits at the camp, bottom left.' : 'Daily cleared in practice.');
     }
     // (the Warchief's Muster won: home, and the Dark Council's Fallen, where his Head now hangs)
     if (this.run.cleared && this.run.mode?.kind === 'muster') {

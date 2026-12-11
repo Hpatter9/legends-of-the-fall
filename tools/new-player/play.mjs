@@ -48,9 +48,15 @@ if (RESUME) {
   await p.wait(5000);
 } else {
 await p.wait(4500);
-// ---- the king pick, then the starter band
-await shot('first screen: choose your king', await page.evaluate(() => document.querySelector('#kingPick')?.innerText ?? ''));
 const mid = (sel, i = 0) => page.evaluate(([s, i]) => { const e = document.querySelectorAll(s)[i]; if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 40)]; }, [sel, i]);
+// ---- the title card (FIRST-HOUR-2), the king pick, then the starter band
+if (await page.$('#titleBeat')) {
+  await shot('title card', await page.evaluate(() => document.querySelector('#titleBeat')?.innerText ?? ''));
+  await p.tap(...(await mid('#titleBeat .omPrimary')));
+  await page.waitForFunction(() => !!document.querySelector('#kingPick .kpKing'), null, { timeout: 30000 });
+  await p.wait(800);
+}
+await shot('first screen: choose your king', await page.evaluate(() => document.querySelector('#kingPick')?.innerText ?? ''));
 await p.tap(...(await mid('#kingPick .kpKing', KING)));
 await p.wait(500);
 await shot('a king chosen');
