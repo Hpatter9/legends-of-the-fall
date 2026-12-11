@@ -86,7 +86,7 @@ export function whyNotRetire(m: LegacyMeta, kind: string, now: number): string |
   if (!c || !m.unlocked.includes(kind)) return 'Not yours';
   if (retired(m, kind)) return 'In the Hall already';
   if (levelOfKind(m as Meta, kind) < LEGACY.RETIRE_LEVEL) return `Level ${LEGACY.RETIRE_LEVEL} or more to retire`;
-  if (seats(m) <= 0) return 'Build the Hall of Legends first';
+  if (seats(m) <= 0) return 'Build the Mentors’ Lodge first';
   if (mentorsOf(m)[c]) return `The ${c} seat is taken`;
   if ((m.recalled?.[c] ?? 0) > now) return `The ${c} seat is empty for a while yet`;
   if (seated(m) >= seats(m)) return 'Every seat of the Hall is taken: build it up for more';

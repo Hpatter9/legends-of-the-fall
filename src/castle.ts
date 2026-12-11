@@ -167,7 +167,7 @@ export const CHAMBERS: ChamberDef[] = [
   },
   {
     id: 'hall',
-    name: 'Hall of Legends',
+    name: 'Mentors’ Lodge',
     relicName: 'Mentor\'s Laurel',
     edificeUrl: hallUrl,
     icon: crownUrl,

@@ -39,6 +39,9 @@ export const gateOfSite = (site: SiteId): Gate | undefined => GATES.find((g) => 
 /** The slice of the save the gates read. */
 export interface GateMeta {
   castle: Castle;
+  /** For the tools and the tests' started save only: every feature open without a building raised, so no building's own bonus (the Mage
+   *  Tower's mana and spells, the Reliquary's attack) moves a measured table. A save in play never has it. */
+  gatesOpen?: boolean;
   works?: Works;
   firstSteps?: Meta['firstSteps'];
   armies: Meta['armies'];
@@ -47,10 +50,11 @@ export interface GateMeta {
 }
 
 /** THE RULE: a feature is open while its building stands (level 1 or more). */
-export const featureOpen = (m: Pick<GateMeta, 'castle'>, f: GateFeature): boolean => siteLevel(m.castle, gateOf(f).site) > 0;
+export const featureOpen = (m: Pick<GateMeta, 'castle' | 'gatesOpen'>, f: GateFeature): boolean => !!m.gatesOpen || siteLevel(m.castle, gateOf(f).site) > 0;
 
 /** Whether the guided first run is over (or the save never had one): the Castle opens then, and the Sanctum with it. */
-export const firstRunOver = (m: Pick<GateMeta, 'firstSteps'>): boolean => !m.firstSteps || !!m.firstSteps.ran || !!m.firstSteps.off;
+export const firstRunOver = (m: Pick<GateMeta, 'firstSteps' | 'armies'>): boolean =>
+  m.firstSteps ? !!m.firstSteps.ran || !!m.firstSteps.off : Object.keys(m.armies ?? {}).length > 0;
 
 /** CASTLE-GATES: the Castle is open once the guided first run is over (its first building, the Sanctum, waits there), not at 6 stars. */
 export const castleUp = (m: GateMeta): boolean => firstRunOver(m) || modeOpen(m as Meta, 'castle');
@@ -86,10 +90,10 @@ export function usedFeatures(m: Meta): GateFeature[] {
   const out: GateFeature[] = [];
   if ((m.pulls ?? 0) > 0 || (m.unlocked?.length ?? 0) > 6 || Object.keys(m.shards ?? {}).length > 0) out.push('summoning');
   // (the Hall of Heroes stood in every castle before the gates: any save past its first battle had it)
-  if ((m.unlocked?.length ?? 0) > 0 && (firstRunOver(m) || totalStars(m) > 0)) out.push('heroes');
+  if ((m.unlocked?.length ?? 0) > 0 && (!m.firstSteps || firstRunOver(m) || totalStars(m) > 0)) out.push('heroes');
   const trees = m.king?.trees ?? {};
   // (the king's spells were every save's from its first battle: one with any king XP, or a spell learnt, had them)
-  if (Object.values(trees).some((t) => t && Object.keys(t.nodes ?? {}).length > 0) || (m.king?.bonus ?? 0) > 0 || (firstRunOver(m) && (m.king?.xp ?? 0) > 0)) out.push('spells');
+  if (Object.values(trees).some((t) => t && Object.keys(t.nodes ?? {}).length > 0) || (m.king?.bonus ?? 0) > 0 || ((!m.firstSteps || firstRunOver(m)) && (m.king?.xp ?? 0) > 0)) out.push('spells');
   if (m.reliquary) out.push('relics');
   if ((m.eidolons?.bound?.length ?? 0) > 0 || Object.keys(m.quests?.chains ?? {}).length > 0) out.push('eidolons');
   return out;
@@ -127,8 +131,8 @@ export function siteOffer(m: GateMeta, id: SiteId): string | null {
   return modeOpen(m as Meta, 'castle') ? null : `Opens at ${MODE_NEED.castle} stars · ${Math.min(have, MODE_NEED.castle)}/${MODE_NEED.castle}`;
 }
 
-/** For the tools and the tests' started save (`startedMeta`, a save as every table was measured): every gate building standing, so each
- *  feature is open as it was before the gates. A save in play never calls it. */
-export function openAllGates(m: Pick<GateMeta, 'castle'>): void {
-  for (const g of GATES) (m.castle as Record<string, number>)[g.site] = Math.max(1, (m.castle as Record<string, number>)[g.site] ?? 0);
+/** For the tools and the tests' started save (`startedMeta`, a save as every table was measured): every feature open, as it was before the
+ *  gates, with no building raised (`gatesOpen`), so nothing a building gives moves. A save in play never calls it. */
+export function openAllGates(m: Pick<GateMeta, 'castle' | 'gatesOpen'>): void {
+  m.gatesOpen = true;
 }

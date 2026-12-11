@@ -163,6 +163,10 @@ test('relics before the Reliquary: a chest pays crowns in their place and never 
 
 test('the other gates in the sim: the Hall lends nothing before it stands; no Eidolon is sought before the Shrine', () => {
   const m = startedMeta(2);
+  delete m.gatesOpen;
+  openAllGates(m);
+  delete m.gatesOpen;
+  for (const g of GATES) (m.castle as Record<string, number>)[g.site] = 1;
   m.armies.orcs = { ...recordOf(m, 'orcs'), clears: 1, won: 10, best: 10 };
   for (const k of m.unlocked) m.shards[k] = 6;
   const lent = hallBonus(m);
@@ -174,12 +178,10 @@ test('the other gates in the sim: the Hall lends nothing before it stands; no Ei
   assert.equal(offeredChain(m), undefined, 'none without it');
 });
 
-test('the king’s spells in a fight: none before the Mage Tower (the Decree stays); the guided run’s spell steps pass over', () => {
+test('the king’s spells in a fight: none before the Mage Tower (the Decree stays), and no spell step calls for one', () => {
   const main = readFileSync('src/main.ts', 'utf8');
   assert.match(main, /spells: \(\) => \(featureOpen\(this\.meta, 'spells'\) \? kingCastList\(this\.meta, settings\(\)\.ruler\) : \[\]\)/);
-  assert.match(main, /spellsShut: !featureOpen\(this\.meta, 'spells'\)/);
-  const steps = readFileSync('src/firstStepsRules.ts', 'utf8');
-  assert.equal((steps.match(/passIf: \(s\) => deploy\(s\) \|\| !!s\.spellsShut/g) ?? []).length, 2, 'the two spell steps');
+  assert.match(main, /spellReady: b\.phase === 'fight' && featureOpen\(this\.meta, 'spells'\)/);
 });
 
 test('an old save loses nothing: each feature it used has its building raised at level 1, laid on the map, told once', () => {

@@ -272,6 +272,8 @@ export interface Meta {
   /** CASTLE-GATES: the save has been settled for the gates (an old save's buildings raised for what it used, `castleGates.ts`), and the
    *  buildings so raised, kept until the page has told of them once. */
   gatesSettled?: boolean;
+  /** CASTLE-GATES: the tools' and tests' started save only (`openAllGates`): every feature open with no building raised. */
+  gatesOpen?: boolean;
   gatesNote?: GateFeature[];
   gearGone?: GearGone;
   /** KEPT-RELICS: the king's relic collection (`keptCollection.ts`): each relic's rank and shards, the three set, the altar's pulls. Made

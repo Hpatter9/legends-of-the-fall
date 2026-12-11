@@ -43,8 +43,8 @@ building stands (level 1 or more). Every screen, tutorial and coach card asks it
 - **Spells:**
   - the Spells tab (locked; the king's portrait leads there too);
   - the spell fan carries no spells, but the Decree, the ruler's own, stays;
-  - the guided first run's two spell steps pass over (`spellsShut` on the coach's screen, `firstStepsRules.ts`; the only change made in
-    FIRST-HOUR-2's file);
+  - the guided first run's spell step is never due (no spell is ready to cast); FIRST-HOUR-2 owns the coach cards and skips the spell
+    steps with `featureOpen` (this branch leaves `firstStepsRules.ts` as it was);
   - the second-slot tutorial waits.
 - **Relics:**
   - no relic is carried (`loadoutOf`) and no Unique is given;
@@ -126,7 +126,7 @@ ChatGPT.
 
 - `npm run typecheck` and `npm run web`.
 - `npm test -- castle-gates`: 10 tests (the rule, the order and the stars, the build list, the map, the shut card, relics before the
-  Reliquary, the Hall and the chains, the spells and the coach steps, an old save's settle, the seal and the army's relic).
+  Reliquary, the Hall and the chains, the spells, an old save's settle, the seal and the army's relic).
 - Coverage updated to the owner's change:
   - `kept-relics-ui`: the flourish never pins to an edge, the Altar's door, the Dealer;
   - `keep-map`: ten buildings, 47 looks, the Shrine's stand-in, the gates first in the list;
@@ -140,6 +140,10 @@ ChatGPT.
 
 - **A tap that didn't work in the emulator:** at 412x915, an emulated touch on a row of the plot's build list did not open its card (a
   click did); 393 and 360 were fine. This may be the emulator. It should be tried on a phone. The tool clicks if a tap fails.
+- **The Hall of Legends is the Mentors' Lodge now** in the player's words (its id stays `hall`), so the Hall of Heroes stands alone
+  (LOOSE-ENDS' suggestion).
+- **The tools' started save** (`startedMeta`) opens every gate by a flag (`gatesOpen`), not by raising buildings, so the Mage Tower's and
+  the Reliquary's own bonuses never move a measured table.
 - **Who else touches these files:** FIRST-HOUR-2 owns the camp tour's coach cards. Its Recruit, Heroes and Castle steps point at tabs that
   are now locked (a tap opens the shut card). It may want the tour to point at the Castle's Sanctum first.
 - **What to measure next:** the star gates were chosen by the owner's order, not yet measured. `npm run unlock-pace` should be run with

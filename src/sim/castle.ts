@@ -47,7 +47,7 @@ export const GATE_BUILDING_IDS: readonly GateBuildingId[] = ['sanctum', 'heroHal
 export const ROOM_BUILDINGS: Record<RoomBuildingId, { id: RoomBuildingId; name: string; blurb: string; costs: readonly number[] }> = {
   smithy: { id: 'smithy', name: 'Smithy', blurb: 'A forge for the road, gone with the gear.', costs: [150, 400, 900] },
   watchtower: { id: 'watchtower', name: 'Watchtower', blurb: 'Scouts and lookouts: opens march orders before a run, and in time the roads an army takes.', costs: [120, 350, 800] },
-  hall: { id: 'hall', name: 'Hall of Legends', blurb: 'Where retired heroes stand and teach: one mentor seat a level, one for each calling.', costs: [600, 1200, 2000, 3000] },
+  hall: { id: 'hall', name: 'Mentors’ Lodge', blurb: 'Where retired heroes stand and teach: one mentor seat a level, one for each calling.', costs: [600, 1200, 2000, 3000] },
   sanctum: { id: 'sanctum', name: 'Summoning Sanctum', blurb: 'The altar where summoning stones call new heroes to the keep.', costs: [0] },
   heroHall: { id: 'heroHall', name: 'Hall of Heroes', blurb: 'Where your heroes gather between battles, and every hero owned lends the roster its strength.', costs: [50] },
   shrine: { id: 'shrine', name: 'Eidolon Shrine', blurb: 'Where the Eidolons are bound, and the War Horn that calls them is kept.', costs: [400] },

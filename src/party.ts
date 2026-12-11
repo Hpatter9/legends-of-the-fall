@@ -281,7 +281,7 @@ export class Party {
     }
     // (DEPTH-BUILD: a hero mentoring in the Hall of Legends does not march; recall it from the Hall first)
     if (!this.picked.includes(kind) && retired(this.meta, kind)) {
-      this.note = `${heroName(kind)} is in the Hall of Legends: recall them there first.`;
+      this.note = `${heroName(kind)} is mentoring in the Mentors’ Lodge: recall them there first.`;
       return this.draw();
     }
     if (!this.picked.includes(kind) && !mythicFits(this.picked, kind)) {
@@ -543,7 +543,7 @@ export class Party {
   private detailLine(kind: string): string {
     const cls = CLASS_OF[kind];
     const mark = markOf(this.army, kind);
-    const parts = [heroName(kind), retired(this.meta, kind) ? 'In the Hall of Legends' : cls ? CARD_CLASS_NAMES[cls] : ROLE_NAMES[roleOf(kind)], `Power ${powerText(kindPower(this.meta, kind))}`];
+    const parts = [heroName(kind), retired(this.meta, kind) ? 'In the Mentors’ Lodge' : cls ? CARD_CLASS_NAMES[cls] : ROLE_NAMES[roleOf(kind)], `Power ${powerText(kindPower(this.meta, kind))}`];
     if (mark) parts.push(mark === 'weak' ? '▲ the army is weak to them' : '▼ the army resists them');
     return parts.join(' · ');
   }
