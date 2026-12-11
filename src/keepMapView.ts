@@ -10,7 +10,7 @@ import type { Meta } from './sim/meta';
 import { gateArtUrl, isGateArt } from './castleArt';
 import { siteLevel, siteName, siteTop, worksLeft, clockText, chapelLevel, type SiteId } from './sim/castle';
 import { ART_STAND_IN, PLOT_IDS, castleRank, castleTopRank, keepLookOf, lookOf, plotOpen, sitesToPlace, wallRings, type KeepMap, type PlotId, type WallRings } from './sim/keepMap';
-import { GLIDE_MS, PLOT_MARK_R, camFor, glideAt, markPulse, plateText, plotLook } from './keepBuildRules';
+import { GLIDE_MS, PLOT_MARK_R, camFor, glideAt, markPulse, plateText, plateX, plotLook } from './keepBuildRules';
 import { gateOffered, gateOfSite } from './sim/castleGates';
 import {
   C, FIXED_AT, HALL_AT, HALL_BOX, HALL_FOOT, SANCTUM_AT, SANCTUM_FOOT, ART_LEVELS, GROUND_TILE, KEEP_BOX, PIECE_TILE, WORLD, artLevel, groundTiles, outskirtsShown, clampCam, gateOf, hitAt, homeCam, tapWinner, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
@@ -1869,11 +1869,13 @@ export class KeepMapView {
       }
       const level = id === 'chapel' ? chapelLevel(m) : siteLevel(m.castle, id);
       const works = m.works?.id === id;
-      const [px, py] = toScreen(b.x + b.w / 2, b.y + b.h + 2);
+      const [bx, py] = toScreen(b.x + b.w / 2, b.y + b.h + 2);
       // (LOOSE-ENDS: every building's name on its plate at every zoom, `plateText`, as the Hall of Heroes' is)
       const text = plateText(siteName(id), level, siteTop(id), works ? clockText(worksLeft(m, Date.now())) : undefined);
       g.font = 'bold 10px Georgia, serif';
       const tw = g.measureText(text).width + 10;
+      // (ART-WIRE-7c: held whole inside the view while its building is on the screen, `plateX`)
+      const px = plateX(bx, tw, this.vw);
       g.fillStyle = 'rgba(28,26,22,.85)';
       g.strokeStyle = works ? '#9cc8ff' : '#dbc18b';
       g.lineWidth = 1;
@@ -1897,10 +1899,11 @@ export class KeepMapView {
     // (HERO-FIELD 2: the Hall of Heroes' name on a plate at the front of its forecourt, at every zoom, so it is found; CASTLE-GATES: and
     // the Sanctum's, its twin)
     for (const [fx, fy, text] of [[HALL_AT[0], HALL_FOOT + 2, 'Hall of Heroes'], [SANCTUM_AT[0], SANCTUM_FOOT + 2, 'Summoning Sanctum']] as const) {
-    const [hx, hy] = toScreen(fx, fy);
-    if (hx > -60 && hx < this.vw + 60 && hy > -40 && hy < this.vh + 40) {
+    const [cx, hy] = toScreen(fx, fy);
+    if (cx > -60 && cx < this.vw + 60 && hy > -40 && hy < this.vh + 40) {
       g.font = 'bold 10px Georgia, serif';
       const tw = g.measureText(text).width + 12;
+      const hx = plateX(cx, tw, this.vw);
       g.fillStyle = 'rgba(28,26,22,.85)';
       g.strokeStyle = '#dbc18b';
       g.lineWidth = 1;

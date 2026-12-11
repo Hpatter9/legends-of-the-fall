@@ -153,3 +153,14 @@ test('the dead words are gone from the pages that showed them', () => {
   assert.doesNotMatch(read('src/index.html'), /✦ Bonds</);
   assert.doesNotMatch(read('src/party.ts'), /'Bonds of battle'/);
 });
+
+// ART-WIRE-7c: a plate is never drawn cut at the screen's edge: held whole inside the view while any of it would show.
+test('a building\'s plate is held whole inside the view, and left off the screen once all of it would be', async () => {
+  const { plateX } = await import('../src/keepBuildRules');
+  assert.equal(plateX(200, 60, 393), 200);
+  assert.equal(plateX(380, 60, 393), 393 - 3 - 30);
+  assert.equal(plateX(10, 60, 393), 3 + 30);
+  assert.equal(plateX(-20, 60, 393), 33, 'its building just off the left: the plate still whole on the screen');
+  assert.equal(plateX(-40, 60, 393), -40, 'all of it past the edge: left there');
+  assert.equal(plateX(430, 60, 393), 430);
+});
