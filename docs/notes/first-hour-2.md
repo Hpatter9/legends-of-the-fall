@@ -1,7 +1,8 @@
 # FIRST-HOUR-2: the first hour, quieter and plainer
 
-The fixes from the new-player review (`docs/notes/new-player-review-1.md`) that needed no design call. Two calls stay with the owner and
-are not touched here: the hire economy and party size of the first run, and whether the War Council's pick starts on the field.
+The fixes from the new-player review (`docs/notes/new-player-review-1.md`) that needed no design call (1 to 9), then the owner's two answers
+(A: the War Council's pick stays a band to hire from, and says so; B: the first runs' party is easier to fill) and a part ready for
+CASTLE-GATES (C: each coach card waits for its feature to be open).
 
 ## 1. One card a fight in the first runs
 
@@ -100,6 +101,55 @@ The camera: the wide first shot is not a setting. The follow camera frames both 
 `docs/notes/first-hour-2-art-prompts.md` (the opening backdrop and the summon dais), with rows in `docs/art-needed.md`. Nothing painted
 in code.
 
+## A. The warband: the War Council's words
+
+The owner keeps the pick as it is ("i like having to hire heroes and merge, not always having everyone out there is a choice"): the heroes
+chosen are the band a run hires from, not a party that starts on the field. The words now say so:
+
+| Where | Was | Now |
+|---|---|---|
+| The War Council's head (`index.html`) | THE LAST KEEP / War Council | CHOOSE YOUR WARBAND / War Council |
+| Its power | Party Power | Warband Power |
+| Its button (`party.ts`) | ⚔ March to battle | ⚔ March with this warband |
+| Its foot line | 5 of 5 ready / 2 more heroes needed | Warband of 5: hired in battle / Choose 2 more for the warband |
+| Auto-pick's hint | Draft a party with... | Draft a warband with... |
+| Its first-visit card (new, `warband`) | none | **Your warband**: "Choose the heroes you can hire in this run. None of them starts on the field." "In battle, gold hires them one at a time from this band; two of a kind and grade merge into a stronger one." |
+| The deploy's first line (`main.ts`) | no heroes yet: hire two | Hire from your warband |
+
+## B. The first runs fill their party more easily
+
+`src/sim/firstHires.ts`, behind its switch (`FIRST_HIRES`) and side stream (`HIRE_SALT`). A run marked `Run.easyStart` (a new save's first
+runs, `easyStartFor`: the guided run, laid as the camp's board on the first load, and the runs begun while `firstRuns` holds) hires so:
+
+- never a copy while a hero of the band is not yet held: the draw is from the band's kinds the run lacks (`freshHire`), on its own stream;
+  once every kind is held, the ordinary draw, so copies come to merge. One of a kind stands on the field, so a band of three fields three:
+  a new save owns three heroes, and its first run can field no more than three whatever it hires;
+- the Hire's price rises by `EASY_STEP` (2) a hire, not `SUMMON_STEP` (5): 30, 32, 34... against 30, 35, 40...
+
+A run without the mark (every later run, the recorded fights, the tools and tests) hires exactly as before; a test writes the old draw out
+and holds it to it.
+
+Measured with the play tool on a fresh save (393x852, the first king, The Holy, one run each; `docs/samples/first-hour-2/393/` before,
+`docs/samples/first-hour-2/hires/` after). Heroes on the field at each wave's Fight!:
+
+| Wave | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10–15 | The run |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Before | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2–3 | 3 | 3 | lost at wave 15, all 10 lives spent |
+| After | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | the Orc Warband beaten, 2 lives spent |
+
+The band's three stand from wave 2, not wave 9 (three is the most a new save can field). One play each, so the run's end is a sample, not a
+rate; the party size by wave is the rule's own doing.
+
+## C. Coach cards wait for their feature (ready for CASTLE-GATES)
+
+CASTLE-GATES (on its own branch) opens the summoning, the Heroes tab, the spells, the relics and the Eidolons by building. `src/featureGate.ts`
+holds a stand-in `featureOpen` (every feature open, the game as it is) and `shutFeatures`; when CASTLE-GATES lands it becomes theirs
+(`sim/castleGates.ts`) and nothing else changes. A coach step names the feature it teaches (`CoachStep.needs`); the page tells the coach
+which are shut (`CoachScreen.shut`), and a step whose feature is shut waits. The spell's mark is now loose and needs the spells: it comes
+the first time a fight has a spell ready with the spells open, in the guided run (the first fight, as before, while they are open) or any
+run after (once the Mage Tower stands), never on a fixed wave, and it no longer goes for good when a fight ends without a cast. The mana
+tip asks `featureOpen(meta, 'spells')` too. (CASTLE-GATES' own edit of `firstStepsRules.ts`, `spellsShut`, is covered by this and can go.)
+
 ## Tests
 
 New: `test/first-hour-2.test.ts` (the first runs and the card cap, the coach's room in a fight, the tutorials moved, the rune card, the
@@ -109,7 +159,8 @@ advice with the estimate unchanged, Prepare Battle as the second button).
 Changed, because the director's brief changed what they checked: `first-steps` (the guided run's order without `spellAuto` and
 `decree`, skills in wave 2), `pause-tips` (Pause and Daily on the camp, talents on the Hero Field), `decree-explain` (the Decree card's
 condition now also asks for room in the fight; the coach no longer repeats it), `first-hour` (the mana tip names the spell button),
-`quest-complete` (the chest waits at the camp).
+`quest-complete` (the chest waits at the camp). For C, `first-steps`: the spell's mark is no longer let go when a fight ends without a
+cast (it waits for a later fight with the spells open), and a test of the gate was added.
 
 ## What the play tool saw
 
@@ -134,9 +185,9 @@ with three heroes on the field, the hire economy the owner is deciding, so the s
 `node tools/first-hour-2/shots.mjs` (saves in `saves.ts` beside it) takes each changed screen at 393, 360 and 412, as
 `docs/samples/first-hour-2/<scene>-<width>.jpg`: `title`, `starter` (roles and classes), `coach` (Next loud, Skip quiet), `camp` (the
 Overmatched line), `army` (the risk box over the second button, the class chips naming the heroes owned), `council` and `council-auto`
-(Auto-pick filling the five), `camp-pause` and `camp-daily`, `rune` (the first rune's card at a deploy).
+(Auto-pick filling the five), `warband-card` and `warband` (A's words), `camp-pause` and `camp-daily`, `rune` (the first rune's card at a deploy).
 
 ## Checks run
 
-`npm run typecheck` (clean), `npm run web`, the related tests (215 pass) and the full `npm test` (3907 of 3907 pass); the shots above,
+`npm run typecheck` (clean), `npm run web`, the related tests and the full `npm test` (3914 of 3914 pass with A, B and C); the shots above,
 looked at at each size. The mana tip keeps "you begin with Heal" (`spell-slots` checks it).

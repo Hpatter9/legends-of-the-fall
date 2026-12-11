@@ -110,7 +110,7 @@ while (Date.now() - t0 < LIMIT) {
     if (veil) {
       const title = veil.querySelector('.omTitle')?.textContent?.trim() ?? veil.id;
       const choice = [...veil.querySelectorAll('.omChoice, .omPick, .bnPick, .rlPick, [data-pick]')].filter(vis);
-      const go = [...veil.querySelectorAll('button')].filter((b) => vis(b) && !b.disabled && /Prepare Battle|March to battle|^Continue ·/.test(b.textContent.trim()));
+      const go = [...veil.querySelectorAll('button')].filter((b) => vis(b) && !b.disabled && /Prepare Battle|March to battle|March with this warband|^Continue ·/.test(b.textContent.trim()));
       const prim = go.length ? go : [...veil.querySelectorAll('.omPrimary')].filter((b) => vis(b) && !b.disabled);
       const back = [...veil.querySelectorAll('.omBack')].filter(vis);
       return { kind: 'card', title, id: veil.id, words: txt(veil), choice: choice.length ? mid(choice[0]) : null, primary: prim.length ? mid(prim.at(-1)) : null, back: back.length ? mid(back[0]) : null, phase, status, homeOpen };
@@ -127,7 +127,7 @@ while (Date.now() - t0 < LIMIT) {
     if (lone.length && phase !== 'fight') return { kind: 'tap', at: mid(lone.at(-1)), title: `card: ${lone.at(-1).textContent.trim()}`, words: txt(lone.at(-1).closest('section, article, [id], div')).slice(0, 600), phase, status };
     const nx = document.getElementById('next');
     if (vis(nx) && !nx.disabled) return { kind: 'tap', at: mid(nx), title: `next: ${nx.textContent.trim()}`, words: txt(nx), phase, status };
-    const councilUp = [...document.querySelectorAll('button')].some((b) => /March to battle/.test(b.textContent) && b.getBoundingClientRect().width > 0 && b.checkVisibility());
+    const councilUp = [...document.querySelectorAll('button')].some((b) => /March (to battle|with this warband)/.test(b.textContent) && b.getBoundingClientRect().width > 0 && b.checkVisibility());
     if (homeOpen || councilUp) {
       const cont = document.querySelector('#home .hmCont');
       const tabs = homeOpen ? [...document.querySelectorAll('#hmTabs .hmTab')].map((b) => ({ name: b.textContent.trim(), at: mid(b), on: b.classList.contains('on') })) : [];
@@ -179,7 +179,7 @@ while (Date.now() - t0 < LIMIT) {
       const table = document.querySelector('.wtRoot');
       const army = document.getElementById('armyPage');
       const prep = btns.find((b) => b.classList.contains('asFight'));
-      const marchAny = [...document.querySelectorAll('button')].find((b) => vis(b) && /March to battle/.test(b.textContent));
+      const marchAny = [...document.querySelectorAll('button')].find((b) => vis(b) && /March (to battle|with this warband)/.test(b.textContent));
       const march = marchAny && !marchAny.disabled ? marchAny : null;
       const autoPick = marchAny ? btns.find((b) => /Auto-pick/.test(b.textContent)) : null;
       const offTile = marchAny ? [...document.querySelectorAll('.plTile:not(.on)')].find((b) => vis(b) && !b.disabled) : null;

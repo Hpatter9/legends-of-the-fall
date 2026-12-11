@@ -314,6 +314,21 @@ export const TUTORIALS: readonly Tutorial[] = [
     newer: true,
   },
   {
+    // (FIRST-HOUR-2 A: the War Council's pick is the band a run hires from, not a party that starts on the field: the owner, "i like having
+    //  to hire heroes and merge, not always having everyone out there is a choice". Told the first time the War Council opens.)
+    id: 'warband',
+    title: 'Your warband',
+    lines: [
+      'Choose the heroes you can hire in this run. None of them starts on the field.',
+      'In battle, gold hires them one at a time from this band; two of a kind and grade merge into a stronger one.',
+    ],
+    art: 'ui/buttons/hire.webp',
+    at: 'warCouncil',
+    open: () => true,
+    when: 'The War Council opened',
+    newer: true,
+  },
+  {
     // (KEPT-RELICS 5: the king's relics, told the first War Council after the guided first run; `newer`, so a save from before sees it once)
     id: 'relics',
     title: 'Relics',

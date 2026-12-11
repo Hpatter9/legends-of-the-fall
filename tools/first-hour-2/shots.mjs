@@ -102,6 +102,21 @@ for (const [w, h] of sizes) {
     await shoot(page, 'camp-daily', w);
     await ctx.close();
   }
+  if (want('warband')) {
+    const { ctx, page } = await open(w, h, S.meta(false, false, true));
+    await page.waitForFunction(() => window.__game?.home, null, { timeout: 120000 });
+    await page.waitForTimeout(1500);
+    await clearReveals(page, w, h);
+    await page.evaluate(() => window.__game.home.openArmies('orcs'));
+    await page.waitForTimeout(1500);
+    await tapSel(page, '.asFight');
+    await page.waitForSelector('#tutorialCard', { timeout: 15000 }).catch(() => console.log('  (no warband card)'));
+    await shoot(page, 'warband-card', w);
+    await tapSel(page, '#tutorialCard .omPrimary');
+    await page.waitForTimeout(1200);
+    await shoot(page, 'warband', w);
+    await ctx.close();
+  }
   if (want('rune')) {
     const { ctx, page } = await open(w, h, S.meta(true), S.run());
     await page.waitForFunction(() => window.__game?.home, null, { timeout: 120000 });

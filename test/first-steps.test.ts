@@ -111,10 +111,25 @@ describe('FIRST-STEPS: the guided first run', () => {
     for (const id of ['spellAuto', 'decree']) assert.equal(stepOf(id), undefined, id);
   });
 
-  it('a fight that ends before its spell was cast lets it go at the next deploy, which goes on to the lives', () => {
+  // (FIRST-HOUR-2, with CASTLE-GATES: the spell's mark waits, loose, for a fight with the spells open and a spell ready; it no longer
+  //  goes at the next deploy, so a save whose spells open late still meets it)
+  it('a fight that ends before its spell was cast keeps it for a later fight; the deploy goes on to the lives', () => {
     const fs: FirstSteps = { done: ['hire', 'place', 'hire2', 'place2', 'fight'] };
     assert.equal(at(fs, deploy({ placed: 2 })), 'lives');
-    assert.ok(fs.done.includes('spell'));
+    assert.equal(fs.done.includes('spell'), false);
+    assert.equal(at(fs, fight()), 'spell');
+  });
+
+  it('with the spells shut the spell\'s mark waits, never on a fixed wave, and the run goes on without it', () => {
+    const fs: FirstSteps = { done: ['hire', 'place', 'hire2', 'place2', 'fight'] };
+    assert.equal(stepOf('spell')!.needs, 'spells');
+    assert.equal(RUN_ORDER.includes('spell'), false);
+    assert.equal(at(fs, fight({ shut: ['spells'] })), null);
+    assert.equal(at(fs, deploy({ placed: 2, shut: ['spells'] })), 'lives');
+    // (a later run, the Mage Tower built: the first fight with a spell ready)
+    const later: FirstSteps = { done: [...RUN_ORDER], ran: true };
+    assert.equal(at(later, fight({ armyRun: false, shut: ['spells'] })), null);
+    assert.equal(at(later, fight({ armyRun: false })), 'spell');
   });
 
   it('the second deploy: the lives, a hire with the winnings, the drag, the traits, Fight!; the skills in the second fight; the road ahead', () => {
@@ -354,7 +369,7 @@ describe('FIRST-STEPS 2: a lone copy (neither placed nor merged)', () => {
   });
 
   it('nothing on a hero that can be placed or merged, nor off the deploy, nor while something else is up', () => {
-    const fs: FirstSteps = { done: [...RUN_ORDER], ran: true };
+    const fs: FirstSteps = { done: [...RUN_ORDER, 'spell'], ran: true };
     assert.equal(at(fs, deploy({ placed: 2, bench: 1 })), null);
     assert.equal(at(fs, fight({ lone: true })), null);
     assert.equal(at(fs, lone({ clear: false })), null);

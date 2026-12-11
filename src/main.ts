@@ -5,6 +5,7 @@ import { lecternLine } from './sim/lectern';
 import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
 import { pickKing } from './kingPick';
 import { titleBeat } from './titleBeat';
+import { featureOpen, shutFeatures } from './featureGate';
 import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { countCasts, passivesOf, settleCasts } from './sim/spellPassives';
 import { DAILY_XP, gainKingXp, kingLevel, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
@@ -146,7 +147,7 @@ import { initPhoneBack } from './phoneBack';
 import { DuelShow } from './duelShow';
 import { noteWar } from './sim/council';
 import { menuChoice, menuFoot, menuNote, menuSection, ornateMenu, type OrnateMenu } from './ornateMenu';
-import { countRunBegun, fightCardCap, mayStopFight } from './firstHourRules';
+import { countRunBegun, easyStartFor, fightCardCap, mayStopFight } from './firstHourRules';
 import { dueAtDeploy, dueAtFight, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
 import { bindTutorials, showTutorial } from './tutorialView';
 import { warmGearTextures } from './render/gearTex';
@@ -675,6 +676,9 @@ class Game {
     let runRaw: string | null = null;
     this.run = (!seed && loadRun(localStorage, (raw) => (runRaw = raw))) || armyRun(seed || (Date.now() % 100000) + 1, ARMIES[0].id, this.meta.party, this.meta.castle);
     if (runRaw !== null) await tellUnreadable(keepUnreadable(runRaw, localStorage, RUN_UNREADABLE_KEY), 'run');
+    // (FIRST-HOUR-2 B: the board laid here is a new save's guided run, played without passing `startRun`: a run made fresh, not loaded, is
+    //  marked for the first runs' easier hiring as `startRun` marks one)
+    if (!seed && this.run.mode?.kind === 'army' && this.run.easyStart === undefined && this.run.summons === 0 && this.run.roster.length === 0 && easyStartFor(this.meta)) this.run.easyStart = true;
     // (IPHONE-SAVES 2: the keep, and a run at its deploy, written as the page is hidden or put away: iOS gives no beforeunload, and a
     // Safari tab in the background may be thrown away and loaded again from what was saved. `flushRules.ts`)
     const flush = (): void => {
@@ -4058,6 +4062,7 @@ class Game {
       fightMs: b.t,
       fightCards: this.fightCards,
       fightCap: fightCardCap(this.meta),
+      shut: shutFeatures(this.meta),
       spellReady: b.phase === 'fight' && kingCastList(this.meta, settings().ruler).some((id) => SPELLS[id].target !== 'all' && canAfford(b, id)),
     };
   }
@@ -4439,6 +4444,8 @@ class Game {
     // (POPUP-GUARD: a new run's notices start empty; its recap lists what its toasts said)
     if (this.noticeRun !== run.seed || !run.recap?.fights) clearNotices();
     this.noticeRun = run.seed;
+    // (FIRST-HOUR-2 B: a new army run in a save's first runs hires more easily; marked once, as it begins, before it is counted)
+    if (run.mode?.kind === 'army' && run.easyStart === undefined && run.summons === 0 && run.roster.length === 0 && easyStartFor(this.meta)) run.easyStart = true;
     // (FIRST-HOUR-2: an army run begun is counted toward the first runs' end; one taken up again is not, by its seed)
     if (run.mode?.kind === 'army' && countRunBegun(this.meta, run.seed)) saveMeta(this.meta);
     // (DEPTH-BUILD: an army run keeps a snapshot of the bonds as it starts, so its fights replay)
@@ -5876,7 +5883,7 @@ class Game {
     // (THUMB-HUD: the fan shuts when the fight ends)
     if (b.phase !== 'fight' && (this.fan.open || this.fan.pressing)) this.fan.close();
     this.fan.refresh();
-    if (b.spells.mana >= 3) tips.offer('mana', this.fan.button);
+    if (b.spells.mana >= 3 && featureOpen(this.meta, 'spells')) tips.offer('mana', this.fan.button);
     const caster = b.phase === 'fight' ? b.units.find((u) => u.side === 'hero' && u.alive && u.ks?.at1 !== undefined) : undefined;
     if (caster) tips.offer('skill', () => this.spriteBox(caster.id));
     if (b.phase === 'fight' && !b.autoUlt && b.units.some((u) => u.alive && ultFull(u))) tips.offer('ult', $('fightHud'));
@@ -6146,7 +6153,7 @@ class Game {
     const combo = b.phase === 'deploy' ? comboOf(b.units.filter((u) => u.side === 'hero' && !UNITS[u.def].summon).map((u) => u.def)) : undefined;
     const deployCombo = combo ? ` · ${COMBO_NAME}: ${combo.name}` : '';
     $('status').textContent =
-      b.phase === 'deploy' ? (this.chosen ? `Place the ${this.defOf(this.chosen).name}` : this.questBlock() ? `${stage} · ${this.questBlock()}` : benchFull(run) ? `${stage} · bench full: merge or recycle a hero to hire` : n ? `${stage} · ${this.placedWords(n)}${deployCombo}` : run.roster.length ? `${stage} · drag heroes onto the blue tiles` : `${stage} · no heroes yet: hire two`) : b.phase === 'fight' ? (b.tactic && b.tactic.metAt === undefined ? `${stage} · ${b.tactic.kind === 'hold' ? 'Holding the line' : 'The line advances'}` : `${stage} · Fight!`) : b.phase === 'won' ? 'Victory' : 'Defeat';
+      b.phase === 'deploy' ? (this.chosen ? `Place the ${this.defOf(this.chosen).name}` : this.questBlock() ? `${stage} · ${this.questBlock()}` : benchFull(run) ? `${stage} · bench full: merge or recycle a hero to hire` : n ? `${stage} · ${this.placedWords(n)}${deployCombo}` : run.roster.length ? `${stage} · drag heroes onto the blue tiles` : `${stage} · Hire from your warband`) : b.phase === 'fight' ? (b.tactic && b.tactic.metAt === undefined ? `${stage} · ${b.tactic.kind === 'hold' ? 'Holding the line' : 'The line advances'}` : `${stage} · Fight!`) : b.phase === 'won' ? 'Victory' : 'Defeat';
     // (ART-SWEEP: the run's gold with the painted coin before it)
     setSum($('gold'), 'coin', run.gold, 'gold');
     this.drawLives(run);

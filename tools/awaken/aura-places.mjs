@@ -106,7 +106,7 @@ for (const size of sizes) {
     await page.locator('button.asFight.primary').first().click();
     await page.waitForTimeout(1500);
     // (the war council comes first: march with the party as it is)
-    await page.getByRole('button', { name: /March to battle/ }).click().catch(() => {});
+    await page.getByRole('button', { name: /March (to battle|with this warband)/ }).click().catch(() => {});
     await page.waitForTimeout(2500);
     for (let i = 0; i < 4; i++) {
       await page.evaluate(() => { window.__game.run.gold = 500; document.getElementById('summon').click(); });

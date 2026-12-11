@@ -6,6 +6,7 @@
 
 import type { Meta } from './sim/meta';
 import { runPartOn } from './firstStepsRules';
+import { FIRST_HIRES } from './sim/firstHires';
 
 /** The army runs a new save plays with one card a fight at most. */
 export const FIRST_RUNS = 3;
@@ -32,3 +33,6 @@ export function countRunBegun(m: Meta, seed: number): boolean {
   m.runCounted = seed;
   return true;
 }
+
+/** FIRST-HOUR-2 B: whether an army run beginning now is marked for the first runs' easier hiring (`Run.easyStart`, `sim/firstHires.ts`). */
+export const easyStartFor = (m: Meta): boolean => FIRST_HIRES && firstRuns(m);

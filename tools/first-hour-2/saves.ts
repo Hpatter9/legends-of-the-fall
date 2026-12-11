@@ -12,7 +12,7 @@ import { newRunes } from '../../src/sim/runes';
 
 const BAND = ['paladin', 'inquisitor', 'cleric'];
 
-export function meta(runeCard = false, campCards = false) {
+export function meta(runeCard = false, campCards = false, warbandCard = false) {
   const m = startedMeta(7);
   chooseKing(m, 'iron_stag');
   m.unlocked = [...BAND, 'ranger'];
@@ -27,7 +27,7 @@ export function meta(runeCard = false, campCards = false) {
   m.featuresTold = ['autoMerge', 'autoPlace', 'autoRunes'];
   m.firstSteps = { done: [...RUN_ORDER], ran: true, off: true };
   m.runsBegun = 1;
-  m.tutorials = TUTORIALS.map((t) => t.id).filter((id) => (!runeCard || id !== 'runeFirst') && (!campCards || (id !== 'pause' && id !== 'daily')));
+  m.tutorials = TUTORIALS.map((t) => t.id).filter((id) => (!runeCard || id !== 'runeFirst') && (!campCards || (id !== 'pause' && id !== 'daily')) && (!warbandCard || id !== 'warband'));
   return m;
 }
 

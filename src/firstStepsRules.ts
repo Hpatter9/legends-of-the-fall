@@ -14,6 +14,7 @@
 
 import { ARMIES, armyCleared, totalStars } from './sim/armies';
 import type { Meta } from './sim/meta';
+import type { GateFeature } from './featureGate';
 
 /** What the save keeps (`Meta.firstSteps`): the steps done, whether the first run has ended, and whether the tutorial is over (skipped,
  *  or a save from before that never needed it). */
@@ -58,6 +59,8 @@ export interface CoachScreen {
   claimable?: number;
   stones?: number;
   castleOpen?: boolean;
+  /** FIRST-HOUR-2: the features still shut (`shutFeatures`: CASTLE-GATES opens them by building); a step that needs one waits. */
+  shut?: readonly GateFeature[];
 }
 
 /** What the page tells the coach. `tap` is a tap on the step's own lit thing. */
@@ -106,6 +109,8 @@ export interface CoachStep {
   loose?: boolean;
   /** Holds the fight while it is up (the first spell alone). */
   pause?: boolean;
+  /** FIRST-HOUR-2: the feature it teaches; the step waits, loose, for the first screen with that feature open (never a fixed wave). */
+  needs?: GateFeature;
 }
 
 const deploy = (s: CoachScreen) => s.where === 'deploy';
@@ -170,9 +175,13 @@ export const STEPS: readonly CoachStep[] = [
     passIf: fight,
   },
   // (the first fight: the king's spell, held for; that the spells are cast by hand; the heroes' skills)
+  // (FIRST-HOUR-2: the spell's mark needs the spells open: loose, whenever a fight first has a spell ready with them open, in the guided
+  //  run or any run after it; with the spells open from the start, that is the first fight, as before)
   {
     id: 'spell',
-    part: 'run',
+    part: 'any',
+    loose: true,
+    needs: 'spells',
     title: 'Your king\'s magic',
     // (KING-FIRST 4: the king chosen may carry no Heal: the line names no spell; a Basic is free, so one is always ready)
     // (TUTORIAL-REFRESH: the spell button has been low on the right since COMBAT-KING)
@@ -182,8 +191,6 @@ export const STEPS: readonly CoachStep[] = [
     pause: true,
     due: (s) => fight(s) && !!s.spellReady && (s.fightMs ?? 0) >= 1500,
     doneOn: ['spell'],
-    // (a fight over before a spell was cast: the next steps go on)
-    passIf: deploy,
   },
   // (FIRST-HOUR-2: the first fight has one card, the spell's. "Spells by your hand" and the Decree's mark are gone: the spell's line says a
   //  Free spell comes back, and the Decree is told by its own card the first time it fills (`decreeCard.ts`). The heroes' skills wait for
@@ -381,6 +388,8 @@ export const runPartOn = (fs: FirstSteps | undefined): boolean => coachOn(fs) &&
 /** Whether a step is open to the save's tutorial now: its part's time has come and it is not done. */
 function open(fs: FirstSteps, st: CoachStep, s: CoachScreen): boolean {
   if (fs.done.includes(st.id)) return false;
+  // (FIRST-HOUR-2: its feature still shut: it waits)
+  if (st.needs && s.shut?.includes(st.needs)) return false;
   // (whenever it first comes: the guided run, or any run after it)
   if (st.part === 'any') return true;
   if (st.part === 'run') {

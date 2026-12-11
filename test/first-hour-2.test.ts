@@ -17,6 +17,11 @@ import { ownedOfClass, roleAndClass, weakClassName } from '../src/classWordsRule
 import { ARMY_MATCH, classOf } from '../src/sim/armyWeakness';
 import { TITLE_BEAT } from '../src/titleBeat';
 import { TIPS } from '../src/tips';
+import { armyRun, summon, summonCost, SUMMON_BASE, SUMMON_STEP } from '../src/sim/run';
+import { EASY_STEP, easyHires, freshHire } from '../src/sim/firstHires';
+import { mixSeed, Rng } from '../src/sim/rng';
+import { easyStartFor } from '../src/firstHourRules';
+import { featureOpen, GATE_FEATURES, shutFeatures } from '../src/featureGate';
 
 const beat = (m: Meta, n: number): void => {
   for (const a of ARMIES.slice(0, n)) m.armies[a.id] = { best: 15, won: 15, clears: 1, stars: {} };
@@ -201,5 +206,89 @@ describe('FIRST-HOUR-2: Auto-pick and the Overmatched army', () => {
   it('on the army page an Overmatched fight keeps Prepare Battle as the second button', () => {
     const view = readFileSync('src/armiesView.ts', 'utf8');
     assert.match(view, /open && !risk \? 'primary asFight' : risk \? 'asFight asFightRisk' : 'asFight'/);
+  });
+});
+
+describe('FIRST-HOUR-2 B: a new save\'s first runs hire more easily', () => {
+  const band = ['paladin', 'inquisitor', 'cleric', 'ranger', 'knight'];
+  const hires = (easy: boolean, n: number, seed = 41) => {
+    const r = armyRun(seed, ARMIES[0].id, band);
+    if (easy) r.easyStart = true;
+    r.gold = 10_000;
+    const kinds: string[] = [];
+    const costs: number[] = [];
+    for (let i = 0; i < n; i++) {
+      costs.push(summonCost(r));
+      kinds.push(summon(r)!.kind);
+    }
+    return { kinds, costs };
+  };
+
+  it('no copy is hired before every hero of the band is held; then the ordinary draw', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const { kinds } = hires(true, 8, seed);
+      assert.deepEqual([...new Set(kinds.slice(0, 5))].sort(), [...band].sort(), `seed ${seed}: ${kinds}`);
+    }
+    // (a band of three: three different, then copies to merge)
+    const r = armyRun(5, ARMIES[0].id, band.slice(0, 3));
+    r.easyStart = true;
+    r.gold = 10_000;
+    const got = [0, 1, 2].map(() => summon(r)!.kind);
+    assert.equal(new Set(got).size, 3);
+    assert.equal(freshHire(r, band.slice(0, 3)), null);
+  });
+
+  it('the Hire\'s price rises by EASY_STEP, not SUMMON_STEP', () => {
+    assert.ok(EASY_STEP < SUMMON_STEP);
+    assert.deepEqual(hires(true, 4).costs, [SUMMON_BASE, SUMMON_BASE + EASY_STEP, SUMMON_BASE + 2 * EASY_STEP, SUMMON_BASE + 3 * EASY_STEP]);
+    assert.deepEqual(hires(false, 4).costs, [SUMMON_BASE, SUMMON_BASE + SUMMON_STEP, SUMMON_BASE + 2 * SUMMON_STEP, SUMMON_BASE + 3 * SUMMON_STEP]);
+  });
+
+  it('a run without the mark hires exactly as before (later runs, recorded fights, the tools)', () => {
+    // (the ordinary draw, written out: the pool on its own stream)
+    const r = armyRun(77, ARMIES[0].id, band);
+    r.gold = 10_000;
+    for (let i = 0; i < 9; i++) {
+      const want = band[new Rng(mixSeed(r.seed, 0x5033, r.nextId)).int(0, band.length - 1)];
+      assert.equal(summon(r)!.kind, want);
+    }
+    assert.equal(easyHires({}), false);
+  });
+
+  it('the page marks a run only in a save\'s first runs, as it begins', () => {
+    const m = newMeta(3);
+    settleTutorials(m);
+    assert.equal(easyStartFor(m), true);
+    m.runsBegun = FIRST_RUNS;
+    m.firstSteps = { done: [...RUN_ORDER], ran: true };
+    assert.equal(easyStartFor(m), false);
+    const main = readFileSync('src/main.ts', 'utf8');
+    assert.match(main, /run\.easyStart === undefined && run\.summons === 0 && run\.roster\.length === 0 && easyStartFor\(this\.meta\)\) run\.easyStart = true;/);
+    // (and the guided run, the board laid behind the camp on the first load, made fresh there, not loaded)
+    assert.match(main, /if \(!seed && this\.run\.mode\?\.kind === 'army' && this\.run\.easyStart === undefined && this\.run\.summons === 0 && this\.run\.roster\.length === 0 && easyStartFor\(this\.meta\)\) this\.run\.easyStart = true;/);
+  });
+});
+
+describe('FIRST-HOUR-2 A and C: the warband\'s words; cards wait for their feature', () => {
+  it('the War Council says it chooses the band a run hires from, and the deploy points at Hire', () => {
+    const html = readFileSync('src/index.html', 'utf8');
+    assert.match(html, /<small>CHOOSE YOUR WARBAND<\/small><h2>War Council<\/h2>/);
+    assert.match(html, /<small>Warband Power<\/small>/);
+    const party = readFileSync('src/party.ts', 'utf8');
+    assert.match(party, /'⚔ March with this warband'/);
+    assert.match(party, /Warband of \$\{slots\}: hired in battle/);
+    const card = TUTORIALS.find((t) => t.id === 'warband')!;
+    assert.equal(card.at, 'warCouncil');
+    assert.match(card.lines.join(' '), /None of them starts on the field/);
+    assert.match(readFileSync('src/main.ts', 'utf8'), /· Hire from your warband`/);
+  });
+
+  it('every feature is open until CASTLE-GATES says otherwise; the coach and the mana tip ask it', () => {
+    const m = newMeta(1);
+    assert.deepEqual(shutFeatures(m), []);
+    assert.ok(GATE_FEATURES.every((f) => featureOpen(m, f)));
+    const main = readFileSync('src/main.ts', 'utf8');
+    assert.match(main, /shut: shutFeatures\(this\.meta\)/);
+    assert.match(main, /featureOpen\(this\.meta, 'spells'\)\) tips\.offer\('mana'/);
   });
 });

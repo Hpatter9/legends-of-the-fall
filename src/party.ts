@@ -171,7 +171,7 @@ export class Party {
     this.role = 'all';
     this.page = 0;
     $<HTMLInputElement>('ptSearch').value = '';
-    iconText($('ptGo'), mode === 'start' ? '⚔ March to battle' : 'Save company');
+    iconText($('ptGo'), mode === 'start' ? '⚔ March with this warband' : 'Save company');
     $('party').hidden = false;
     this.warmFaces();
     this.draw(true);
@@ -592,7 +592,8 @@ export class Party {
     hint.classList.toggle('full', !!this.note);
     // (the key to the line's links, once any is drawn: PARTY-LINE 2)
     const key = traitLinks(this.picked).length ? ` · ${LINK_KEY}` : '';
-    $('ptStatus').textContent = (full ? `${slots} of ${slots} ready` : `${slots - this.picked.length} more ${slots - this.picked.length === 1 ? 'hero' : 'heroes'} needed`) + key;
+    // (FIRST-HOUR-2 A: the band a run hires from, not a party on the field)
+    $('ptStatus').textContent = (full ? `Warband of ${slots}: hired in battle` : `Choose ${slots - this.picked.length} more for the warband`) + key;
     // (KEPT-RELICS: the king's three relics beside the Bonds, `relicCouncil.ts`)
     drawRelicRow(this.relicCtx);
     $('plExtras').hidden = [...$('plExtras').children].every((c) => (c as HTMLElement).hidden);
