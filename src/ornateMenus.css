@@ -1309,6 +1309,18 @@ body #spellbook h2 {
 
 .brow.ach .achMedal { flex: none; width: 36px; height: 36px; background: url(ui/release/achievement-medal.webp) center / contain no-repeat; filter: grayscale(1) brightness(0.55); opacity: 0.8; }
 .brow.ach .achMedal.lit { filter: drop-shadow(0 0 4px rgba(242, 220, 159, 0.5)); opacity: 1; }
+/* ART-WIRE-7c: each row's own painted medal (`--medal`, `medalUrl`), large enough for its emblem to read: an earned one in full colour
+   with a soft gleam passing over it now and then; one still to earn dim and muted, but its emblem still plain */
+.brow.ach .achMedal.themed { position: relative; width: 46px; height: 46px; background-image: var(--medal); filter: grayscale(0.75) brightness(0.6) contrast(1.05); opacity: 0.85; }
+.brow.ach .achMedal.themed.lit { filter: drop-shadow(0 0 5px rgba(242, 220, 159, 0.55)) drop-shadow(0 2px 2px #000a); opacity: 1; }
+.brow.ach .achMedal.themed.lit::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 248, 224, 0.75) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat;
+  -webkit-mask: var(--medal) center / contain no-repeat; mask: var(--medal) center / contain no-repeat;
+  animation: achGleam 4.2s ease-in-out infinite;
+}
+@keyframes achGleam { 0%, 55% { background-position: 160% 0; } 85%, 100% { background-position: -60% 0; } }
+@media (prefers-reduced-motion: reduce) { .brow.ach .achMedal.themed.lit::after { animation: none; background: none; } }
 .brow.ach > div { flex: 1; min-width: 0; }
 
 .brow.ach .achJoke {
