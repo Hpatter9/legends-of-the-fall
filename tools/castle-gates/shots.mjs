@@ -64,7 +64,7 @@ async function pickRow(page, site) {
   return !!(await page.locator('button.omPrimary:has-text("Build")').filter({ visible: true }).count());
 }
 const tab = (page, name, settle = 1200) => tap(page, `#hmTabs .hmTab:has(img[src*="tab-${name}"])`, settle);
-async function open(w, h, meta) {
+async function open(w, h, meta, watchTabs = false) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
@@ -77,6 +77,8 @@ async function open(w, h, meta) {
   }, meta);
   await page.goto(`http://localhost:${PORT}/`);
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 60000 });
+  // (the tabs locked at the first moment the home screen stands: an old save with every feature must have none)
+  if (watchTabs) page.firstTabs = await page.evaluate(() => [...document.querySelectorAll('#hmTabs .hmTab.locked')].map((b) => b.textContent).join(','));
   await page.addStyleTag({ content: QUIET });
   await wait(page, 1500);
   return { ctx, page };
@@ -205,9 +207,10 @@ for (const [w, h] of SIZES) {
   }
   // ---- 6. an old save: its buildings raised for what it used, told once
   {
-    const old = { ...save(4, { treasury: 2, barracks: 1 }), pulls: 9, gatesSettled: undefined, reliquary: { ranks: { squireSignet: 1, barracksQuilt: 1, scribeInkwell: 1 }, shards: {}, set: ['squireSignet', 'barracksQuilt', 'scribeInkwell'], pulls: 0, draws: 0, seen: { squireSignet: 1, barracksQuilt: 1, scribeInkwell: 1 } } };
+    const old = { ...save(4, { treasury: 2, barracks: 1 }), pulls: 9, gatesSettled: undefined, king: { xp: 900 }, eidolons: { horn: 0, bound: ['askel'], chosen: 'askel' }, reliquary: { ranks: { squireSignet: 1, barracksQuilt: 1, scribeInkwell: 1 }, shards: {}, set: ['squireSignet', 'barracksQuilt', 'scribeInkwell'], pulls: 0, draws: 0, seen: { squireSignet: 1, barracksQuilt: 1, scribeInkwell: 1 } } };
     delete old.gatesSettled;
-    const { ctx, page } = await open(w, h, old);
+    const { ctx, page } = await open(w, h, old, true);
+    check(page.firstTabs === '', `${w}: an old save with every feature sees no locked tab, from the first moment on load (${page.firstTabs})`);
     await page.waitForSelector('#gateSettled', { timeout: 5000 }).catch(() => {});
     await shot(page, w, 20, 'old-save-note', 'An old save: its buildings raised for what it used, told once.', '#gateSettled');
     check(await page.evaluate(() => !!document.querySelector('#gateSettled')), `${w}: the old save's note`);
