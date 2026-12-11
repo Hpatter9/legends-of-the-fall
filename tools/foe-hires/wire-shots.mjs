@@ -16,7 +16,7 @@ const root = process.env.ROOT ?? 'out/web';
 const args = process.argv.slice(2);
 /** Each scene: the army, its wave, and (Vaelkhar's) the foe made his for the picture (looks only: a tool's swap, not a fight's). */
 const SCENES = {
-  orcs: ['orcs', 6], undead: ['undead', 4], beasts: ['beasts', 4], wildwood: ['wildwood', 1], infernal: ['infernal', 3], golems: ['golems', 3],
+  orcs: ['orcs', 6], undead: ['undead', 4], beasts: ['beasts', 4], whiteWolf: ['beasts', 2], wildwood: ['wildwood', 1], infernal: ['infernal', 3], golems: ['golems', 3],
   chieftain: ['orcs', 8], warlord: ['orcs', 15], boneCaptain: ['undead', 8], alpha: ['beasts', 8], boarKing: ['beasts', 15],
   gorgonQueen: ['labyrinth', 8], minotaurChampion: ['labyrinth', 15], devilLeader: ['infernal', 8], nineTails: ['yokai', 8], vaelkhar: ['golems', 3, 'vaelkharKing'],
 };
@@ -58,6 +58,10 @@ async function open(w, h) {
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
   await page.waitForTimeout(1500);
   await page.evaluate(() => document.getElementById('tipSkip')?.click());
+  // (ART-WIRE-7: since CASTLE-GATES an old save's first load shows its one-time card, "Each feature has its building", over the camp; it
+  //  is closed here, as a player would, before the fight is started)
+  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+  await page.waitForTimeout(400);
   await page.addStyleTag({ content: '#tip, .tip, #tipBox, .duchess, .say, [class*=bubble], [class*=Bubble], #quip, #bossCard, .notice, .toast { display: none !important; }' });
   return { ctx, page };
 }

@@ -42,6 +42,9 @@ test('every cel of every row lies inside its picture, on the old grid at twice t
   }
 });
 
-test('the sheets sent back to be painted again keep their old sheets', () => {
-  for (const id of ['werewolf_white']) assert.ok(!FOE_HIRES[id], id);
+// (ART-WIRE-7: the White Werewolf, the last sheet sent back, came back a third time on a clean background, passed tools/foe-hires/check.py
+// and the director's eye, and is wired in: no sheet waits on a repaint now)
+test('the White Werewolf\'s third try is wired in: every foe sheet painted again is on the board', () => {
+  assert.ok(FOE_HIRES.werewolf_white, 'werewolf_white');
+  assert.equal(Object.keys(FOE_HIRES).length, 26);
 });

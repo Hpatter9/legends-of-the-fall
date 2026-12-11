@@ -25,6 +25,7 @@ import hk_orc_archer from '../art/units/hires/hk_orc_archer.png';
 import nine_tails from '../art/units/hires/nine_tails.png';
 import satyr_1 from '../art/units/hires/satyr_1.png';
 import skeleton_archer from '../art/units/hires/skeleton_archer.png';
+import werewolf_white from '../art/units/hires/werewolf_white.png';
 
 export const FOE_HIRES_URLS: Readonly<Record<string, string>> = {
   alpha_werewolf,
@@ -52,4 +53,5 @@ export const FOE_HIRES_URLS: Readonly<Record<string, string>> = {
   nine_tails,
   satyr_1,
   skeleton_archer,
+  werewolf_white,
 };

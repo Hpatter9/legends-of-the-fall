@@ -7,6 +7,7 @@
 // Blender-rendered castle replaces them piece by piece (`keepMapArt` in later phases).
 
 import type { Meta } from './sim/meta';
+import { gateArtUrl, isGateArt } from './castleArt';
 import { siteLevel, siteName, siteTop, worksLeft, clockText, chapelLevel, type SiteId } from './sim/castle';
 import { ART_STAND_IN, PLOT_IDS, castleRank, castleTopRank, keepLookOf, lookOf, plotOpen, sitesToPlace, wallRings, type KeepMap, type PlotId, type WallRings } from './sim/keepMap';
 import { GLIDE_MS, PLOT_MARK_R, camFor, glideAt, markPulse, plateText, plotLook } from './keepBuildRules';
@@ -124,7 +125,12 @@ function scatter(seed: number) {
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 }
 
+/** ART-WIRE-7: whether the three gate buildings stand on the map as their paintings (true) or in their stand-in renders (false). */
+export const GATE_ON_MAP = { on: true };
+
 export class KeepMapView {
+  /** ART-WIRE-7: the gate buildings' paintings, loaded as first drawn. */
+  private gateIms: Partial<Record<SiteId, HTMLImageElement>> = {};
   readonly root = document.createElement('div');
   private canvas = document.createElement('canvas');
   private g = this.canvas.getContext('2d')!;
@@ -1487,6 +1493,7 @@ export class KeepMapView {
   private heroesHall(): void {
     // (CASTLE-GATES: raised by the player now; unbuilt, its ground waits with a "+", drawn with the marks)
     if (this.fixedShell('heroHall')) return;
+    if (this.gatePainting('heroHall', FIXED_AT.heroHall.box)) return;
     if (this.piece('heroes-hall', HALL_AT[0], HALL_AT[1])) return;
     const g = this.g;
     const { x, y, w } = HALL_BOX;
@@ -1501,6 +1508,21 @@ export class KeepMapView {
     g.fill();
     g.fillStyle = '#d9b25a';
     g.fillRect(x + w / 2 - 6, y + 50, 12, 20);
+  }
+
+  /** ART-WIRE-7: a gate building's painting (`GATE_ART`: the Sanctum, the Hall of Heroes, the Shrine) standing on its box's foot, in place
+   *  of its stand-in render, while `GATE_ON_MAP` is on. False (draw the stand-in) when off, not one of the three, or not loaded yet. */
+  private gatePainting(id: SiteId, box: { x: number; y: number; w: number; h: number }): boolean {
+    if (!GATE_ON_MAP.on || !isGateArt(id)) return false;
+    const im = (this.gateIms[id] ??= Object.assign(new Image(), { src: gateArtUrl(id), decoding: 'async' as const }));
+    if (!im.complete || !im.naturalWidth) {
+      im.onload ??= () => this.draw();
+      return false;
+    }
+    const fit = Math.min((box.w * 1.15) / im.naturalWidth, (box.h * 1.9) / im.naturalHeight);
+    const [w, h] = [im.naturalWidth * fit, im.naturalHeight * fit];
+    this.g.drawImage(im, box.x + box.w / 2 - w / 2, box.y + box.h - 4 - h, w, h);
+    return true;
   }
 
   /** CASTLE-GATES: a fixed site (the Hall of Heroes, the Sanctum) not standing yet: its cleared ground (and scaffolding while it is going
@@ -1528,6 +1550,7 @@ export class KeepMapView {
    *  prompts, `docs/notes/castle-gates-art-prompts.md`), or its ground while unbuilt. */
   private sanctum(): void {
     if (this.fixedShell('sanctum')) return;
+    if (this.gatePainting('sanctum', FIXED_AT.sanctum.box)) return;
     const [x, y] = SANCTUM_AT;
     if (this.piece('b-library-0', x, y)) return;
     const im = art?.library;
@@ -1637,6 +1660,11 @@ export class KeepMapView {
     const works = m.works?.id === id;
     const [px, py] = [b.x + b.w / 2, b.y + b.h / 2];
     if (works && level === 0 && this.piece('plot-works', px, py)) return;
+    // (ART-WIRE-7: the Eidolon Shrine's own painting, standing on its plot, once it has a level)
+    if (level > 0 && this.gatePainting(id, b)) {
+      if (works) this.scaffold(cx, foot, b.w * 0.8, b.h * 1.1);
+      return;
+    }
     if (this.piece(`b-${as}-${look}`, px, py)) {
       if (works) this.scaffold(cx, foot, b.w * 0.8, b.h * 1.1);
       return;

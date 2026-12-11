@@ -12,7 +12,8 @@ import { chooseKing } from './sim/kingsOwned';
 import { saveMeta, type Meta } from './sim/meta';
 import { SCHOOLS, STARTING_SCHOOLS } from './sim/schools';
 import { SPELLS } from './sim/spells';
-import backdropUrl from './art/release/starter-backdrop.webp';
+// (ART-WIRE-7: the opening backdrop painted for the title, the king pick and the starter pick, art-source/first-hour-2/opening-backdrop.png)
+import backdropUrl from './art/first-hour/opening-backdrop.webp';
 import { DECREES } from './sim/decrees';
 // (KING-FACES: each starting king's face in the frame, cut from the ruler's painting by `tools/king-faces/cut.py`; bundled, so offline)
 import ironStagBust from './art/rulers/iron_stag-bust.webp';

@@ -139,3 +139,8 @@
    Open the Reliquary button) shows its words to their last line above Close and Upgrade on an upright phone */
 .crCardArt img.crCardPic { max-height: 26dvh; width: auto; max-width: min(100%, 310px); }
 @media (max-height: 820px) { .crCardArt img.crCardPic { max-height: 20dvh; } }
+/* ART-WIRE-7: a gate building's painting is cut out on a clear ground (not a scene): shown whole on the card's dark, never cropped */
+.crCardArt img.crCardPic.crCutout { object-fit: contain; aspect-ratio: auto; filter: drop-shadow(0 6px 6px #000c); }
+.gatePicBox { display: flex; justify-content: center; margin: 2px 0 8px; }
+.gatePicBox .gatePic { max-width: min(78%, 260px); max-height: 22dvh; object-fit: contain; filter: drop-shadow(0 6px 6px #000c); }
+.gatePicBox.shut .gatePic { filter: grayscale(0.85) brightness(0.6) drop-shadow(0 6px 6px #000c); }
