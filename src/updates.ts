@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.746.0',
+    date: '2026-12-11',
+    title: 'New paintings',
+    notes: ['A painted keep under a burning sky now stands behind the title and the choosing of your king.', 'The Summoning Sanctum, the Hall of Heroes and the Eidolon Shrine have their paintings, on their cards and on the Castle map.', 'The Gloaming Dealer is painted at last, and each achievement wears one of eight medals.', 'A summoned hero steps out on a green and gold dais.', 'The White Werewolf is painted sharp, like the rest of its pack.'],
+  },
+  {
     version: '0.745.0',
     date: '2026-12-11',
     title: 'The fight you are ready for',
