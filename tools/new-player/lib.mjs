@@ -1,0 +1,60 @@
+// NEW-PLAYER-REVIEW (docs/notes/new-player-review-1.md): a phone at 393x852 holding one save across runs (a browser profile kept in
+// PROFILE), for playing the game a phase at a time the way a player does: real taps and drags on what is on the screen, no game hooks.
+// Each phase script opens the page, plays, shoots docs/samples/new-player-1/<nn>-<name>.jpg and closes.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { serve } from '../calmap/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
+const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
+
+export const OUT = process.env.OUT ?? 'docs/samples/new-player-1';
+mkdirSync(OUT, { recursive: true });
+
+export async function open({ fresh = false } = {}) {
+  const profile = process.env.PROFILE ?? 'out/new-player-profile';
+  const server = serve('out/web', 8401);
+  const ctx = await chromium.launchPersistentContext(profile, {
+    executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+    viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,
+  });
+  const page = ctx.pages()[0] ?? (await ctx.newPage());
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(`PAGE ERROR ${e.message}`));
+  page.on('console', (m) => m.type() === 'error' && errors.push(`CONSOLE ${m.text()}`));
+  await page.goto('http://localhost:8401/');
+  if (fresh) { await page.evaluate(() => localStorage.clear()); await page.goto('http://localhost:8401/'); }
+  const p = {
+    page, errors,
+    wait: (ms) => page.waitForTimeout(ms),
+    shot: async (name) => { await page.screenshot({ path: `${OUT}/${name}.jpg`, type: 'jpeg', quality: 80 }); },
+    tap: (x, y) => page.touchscreen.tap(x, y),
+    async tapText(t, n = 0) {
+      const el = page.getByText(t, { exact: false }).filter({ visible: true }).nth(n);
+      const b = await el.boundingBox({ timeout: 2000 }).catch(() => null);
+      if (!b) { console.log(`  (no "${t}" on screen)`); return false; }
+      await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+      console.log(`  tapped "${t}" at ${Math.round(b.x + b.width / 2)},${Math.round(b.y + b.height / 2)}`);
+      return true;
+    },
+    /** A finger's drag: touch events through the browser's own input, as a phone sends them. */
+    async drag(x0, y0, x1, y1, steps = 16) {
+      const cdp = await ctx.newCDPSession(page);
+      const at = (x, y) => [{ x, y, id: 1, radiusX: 4, radiusY: 4, force: 1 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(x0, y0) });
+      await page.waitForTimeout(120);
+      for (let i = 1; i <= steps; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(x0 + ((x1 - x0) * i) / steps, y0 + ((y1 - y0) * i) / steps) }); await page.waitForTimeout(24); }
+      await page.waitForTimeout(80);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await cdp.detach();
+    },
+    /** The words on the screen, each with its centre. */
+    texts: () => page.evaluate(() => {
+      const out = [];
+      const walk = (n) => { for (const c of n.childNodes) { if (c.nodeType === 3) { const t = c.textContent.trim(); const e = c.parentElement; if (t && e) { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); if (r.width && r.height && s.visibility !== 'hidden' && +s.opacity !== 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && e.checkVisibility?.()) out.push(`${Math.round(r.x + r.width / 2)},${Math.round(r.y + r.height / 2)} ${t}`); } } else if (c.nodeType === 1) walk(c); } };
+      walk(document.body);
+      return out.join('\n');
+    }),
+    async close() { if (errors.length) console.log(errors.join('\n')); await ctx.close(); server.close(); },
+  };
+  return p;
+}
