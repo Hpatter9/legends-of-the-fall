@@ -199,25 +199,43 @@ describe('FIRST-STEPS: the guided first run', () => {
     assert.equal(fs.ran, true);
     assert.equal(runPartOn(fs), false);
     assert.equal(at(fs, deploy()), null, 'a later run is not guided');
-    // (each the first time it matters: achievements to claim come first)
-    const s = home({ claimable: 2, stones: 0 });
+    // (FIRST-HOUR-3, under CASTLE-GATES: the Castle's free Sanctum first, from the camp's call; nothing points at a locked tab)
+    const shut = ['summoning', 'heroes', 'spells', 'relics', 'eidolons'] as const;
+    const s = home({ claimable: 2, stones: 0, castleOpen: true, gateCall: 'summoning', shut });
+    assert.equal(at(fs, s), 'campCastle');
+    assert.equal(stepOf('campCastle')!.target, 'gateCall');
+    doIt(fs, s, 'tap');
+    // (achievements pay stones)
     assert.equal(at(fs, s), 'campTrophy');
     doIt(fs, s, 'tap');
-    assert.equal(at(fs, s), 'campHeroes');
-    doIt(fs, s, 'tap');
-    // (no stones: Recruit waits; the War Room is next on the Battle tab, and not on another tab)
-    assert.equal(at(fs, home({ tab: 'heroes' })), null);
-    assert.equal(at(fs, s), 'campBattle');
-    doIt(fs, s, 'tap');
-    assert.equal(at(fs, s), 'campDaily');
-    doIt(fs, s, 'next');
-    assert.equal(at(fs, s), null);
-    // (stones come: Recruit; the Castle opens: the Castle)
-    assert.equal(at(fs, home({ stones: 3 })), 'campRecruit');
-    doIt(fs, home({ stones: 3 }), 'tap');
-    assert.equal(at(fs, home({ castleOpen: true })), 'campCastle');
-    doIt(fs, home({ castleOpen: true }), 'tap');
-    assert.equal(at(fs, home({ castleOpen: true, stones: 3, claimable: 3 })), null);
+    // (stones held, the Sanctum still going up: Recruit waits for it; the War Room and the Daily meanwhile, on the Battle tab only)
+    const waiting = home({ stones: 3, castleOpen: true, shut });
+    assert.equal(at(fs, home({ tab: 'heroes', stones: 3, shut })), null);
+    assert.equal(at(fs, waiting), 'campBattle');
+    doIt(fs, waiting, 'tap');
+    assert.equal(at(fs, waiting), 'campDaily');
+    doIt(fs, waiting, 'next');
+    assert.equal(at(fs, waiting), null);
+    // (the Sanctum stands: Recruit and the first summon)
+    const sanctum = home({ stones: 3, castleOpen: true, shut: shut.filter((f) => f !== 'summoning') });
+    assert.equal(at(fs, sanctum), 'campRecruit');
+    doIt(fs, sanctum, 'tap');
+    assert.equal(at(fs, sanctum), null, 'the Heroes tab is still shut');
+    // (each later tab as its building goes up)
+    const hall = home({ shut: ['spells', 'relics', 'eidolons'] });
+    assert.equal(at(fs, hall), 'campHeroes');
+    doIt(fs, hall, 'tap');
+    assert.equal(at(fs, hall), null);
+    const tower = home({ shut: ['relics', 'eidolons'] });
+    assert.equal(at(fs, tower), 'campSpells');
+    doIt(fs, tower, 'tap');
+    assert.equal(at(fs, home({ stones: 3, claimable: 3 })), null);
+  });
+
+  it('no camp step points at a tab whose building is not standing', () => {
+    const tabOf: Record<string, string> = { tabRecruit: 'summoning', tabHeroes: 'heroes', tabSpells: 'spells' };
+    for (const st of STEPS) if (st.target in tabOf) assert.equal(st.needs, tabOf[st.target], st.id);
+    assert.equal(STEPS.some((st) => st.target === 'tabCastle'), false);
   });
 
   it('the camp waits while a run is under way', () => {

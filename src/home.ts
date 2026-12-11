@@ -514,7 +514,7 @@ export class Home {
 
   /** FIRST-STEPS: what the coach marks need of the home screen (`firstSteps.ts`): the tab, a run waiting, achievements to claim, stones
    *  held, the Castle open; and whether a sub-page or sheet is over it. */
-  coachInfo(): { tab: string; runOn: boolean; claimable: number; stones: number; castleOpen: boolean; covered: boolean } {
+  coachInfo(): { tab: string; runOn: boolean; claimable: number; stones: number; castleOpen: boolean; gateCall?: GateFeature; covered: boolean } {
     const m = this.meta;
     return {
       tab: this.tab,
@@ -522,6 +522,8 @@ export class Home {
       claimable: unclaimed(m).length,
       stones: stonesOf(m),
       castleOpen: castleUp(m),
+      // (FIRST-HOUR-3: the building the camp's call points to, while it shows)
+      gateCall: this.tab === 'battle' ? campGate(m)?.feature : undefined,
       covered: !$('hmSub').hidden || !$('hmSheet').hidden || !!this.castleMenu || !!this.logMenu,
     };
   }

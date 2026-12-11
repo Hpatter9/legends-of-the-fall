@@ -50,6 +50,7 @@ if (RESUME) {
 await p.wait(4500);
 const mid = (sel, i = 0) => page.evaluate(([s, i]) => { const e = document.querySelectorAll(s)[i]; if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 40)]; }, [sel, i]);
 // ---- the title card (FIRST-HOUR-2), the king pick, then the starter band
+await page.waitForSelector('#titleBeat .omPrimary, #kingPick .kpKing', { timeout: 120000 });
 if (await page.$('#titleBeat')) {
   await shot('title card', await page.evaluate(() => document.querySelector('#titleBeat')?.innerText ?? ''));
   await p.tap(...(await mid('#titleBeat .omPrimary')));
@@ -87,6 +88,7 @@ let summoned = false;
 let picked = false;
 let adds = 0;
 const claims = {};
+const gates = {};
 while (Date.now() - t0 < LIMIT) {
   const s = await page.evaluate(() => {
     const vis = (e) => !!e && e.getBoundingClientRect().width > 0 && (e.checkVisibility ? e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : e.offsetParent !== null);
@@ -109,7 +111,14 @@ while (Date.now() - t0 < LIMIT) {
     const veil = veils.at(-1);
     if (veil) {
       const title = veil.querySelector('.omTitle')?.textContent?.trim() ?? veil.id;
-      const choice = [...veil.querySelectorAll('.omChoice, .omPick, .bnPick, .rlPick, [data-pick]')].filter(vis);
+      const choice = [...veil.querySelectorAll('.omChoice, .omPick, .bnPick, .rlPick, [data-pick]')].filter((e) => vis(e) && !e.disabled);
+      // (FIRST-HOUR-3: a plot's build list: the first building that can be raised, tapped on its upper part (at 412x915 an emulated touch on
+      //  a row's middle gives no click: docs/notes/first-hour-3.md))
+      if (veil.id === 'castleBuild') {
+        const row = choice[0];
+        const r = row?.getBoundingClientRect();
+        return { kind: 'card', title, id: veil.id, words: txt(veil), choice: r ? [Math.round(r.left + r.width / 2), Math.round(r.top + 14)] : null, primary: null, back: [...veil.querySelectorAll('.omBack')].filter(vis).map(mid)[0] ?? null, phase, status, homeOpen };
+      }
       const go = [...veil.querySelectorAll('button')].filter((b) => vis(b) && !b.disabled && /Prepare Battle|March to battle|March with this warband|^Continue ·/.test(b.textContent.trim()));
       const prim = go.length ? go : [...veil.querySelectorAll('.omPrimary')].filter((b) => vis(b) && !b.disabled);
       const back = [...veil.querySelectorAll('.omBack')].filter(vis);
@@ -186,14 +195,26 @@ while (Date.now() - t0 < LIMIT) {
       const choose = btns.find((b) => /Choose your battle/i.test(b.textContent));
       const summon = btns.find((b) => /^Use 1 stone/.test(b.textContent.trim()));
       const back = btns.find((b) => /‹ Back|^Back$/.test(b.textContent.trim()) || b.id === 'hmSubBack');
+      // (CASTLE-GATES: the camp's call to raise the next building, and the Castle's map)
+      const gate = [...document.querySelectorAll('#home .hmGateCall')].find(vis);
+      const map = [...document.querySelectorAll('.kmWrap')].find(vis);
       let camp = null;
       if (vis(table) && table.table) { const r = table.querySelector('.wtCanvas')?.getBoundingClientRect(); for (let i = 0; i < 12 && r && !camp; i++) { const c = table.table.campOnScreen(i); if (c && c[0] > 30 && c[0] < r.width - 30 && c[1] > 120 && c[1] < r.height - 120) camp = [r.left + c[0], r.top + c[1] - 30]; } }
-      return { claim: claim ? [mid(claim), claim.textContent.trim()] : null, march: march ? mid(march) : null, council: !!marchAny, autoPick: autoPick ? mid(autoPick) : null, offTile: offTile ? mid(offTile) : null, prep: vis(army) && prep ? mid(prep) : null, camp, choose: choose ? mid(choose) : null, summon: summon ? mid(summon) : null, back: back ? mid(back) : null, title: document.querySelector('#hmSub h2, #hmSub .hmSubTitle, .omTitle')?.textContent?.trim() ?? '', words: marchAny ? (marchAny.closest('[id]')?.innerText ?? '').slice(0, 500) : (document.getElementById('hmSub')?.hidden === false ? document.getElementById('hmSub').innerText : document.getElementById('home').innerText).slice(0, 500) };
+      return { gate: gate ? [mid(gate), gate.dataset.gate, gate.textContent.trim()] : null, map: map ? mid(map) : null, claim: claim ? [mid(claim), claim.textContent.trim()] : null, march: march ? mid(march) : null, council: !!marchAny, autoPick: autoPick ? mid(autoPick) : null, offTile: offTile ? mid(offTile) : null, prep: vis(army) && prep ? mid(prep) : null, camp, choose: choose ? mid(choose) : null, summon: summon ? mid(summon) : null, back: back ? mid(back) : null, title: document.querySelector('#hmSub h2, #hmSub .hmSubTitle, .omTitle')?.textContent?.trim() ?? '', words: marchAny ? (marchAny.closest('[id]')?.innerText ?? '').slice(0, 500) : (document.getElementById('hmSub')?.hidden === false ? document.getElementById('hmSub').innerText : document.getElementById('home').innerText).slice(0, 500) };
     });
     await once(`home:${runs}:${look.title}:${look.words.slice(0, 40)}`, `camp ${look.title || 'home'}`, look.words);
     if (homeVisits % 5 === 1) console.log(`  camp: ${JSON.stringify({ claim: look.claim?.[1], march: !!look.march, prep: !!look.prep, camp: !!look.camp, choose: !!look.choose, back: !!look.back, summon: !!look.summon, tabs: s.tabs.map((t) => t.name + (t.on ? '*' : '')).join('|') })}`);
     if (look.summon && !summoned && s.tabs.some((t) => t.on && t.name.startsWith('Recruit'))) { summoned = true; await once('summon', 'recruit: before a stone is spent', look.words); await p.tap(...look.summon); await p.wait(3500); await shot('recruit: a stone spent', ''); continue; }
     if (look.claim && (claims[look.claim[1]] = (claims[look.claim[1]] ?? 0) + 1) <= 2) { await p.tap(...look.claim[0]); await p.wait(1500); continue; }
+    // (CASTLE-GATES: the next building the camp calls for, raised as a player would: the call, its spot or plot where the map glides)
+    if (look.gate && (gates[look.gate[1]] = (gates[look.gate[1]] ?? 0) + 1) <= 3) {
+      await once(`gate:${look.gate[1]}`, `camp: ${look.gate[2]}`, look.words);
+      await p.tap(...look.gate[0]);
+      await p.wait(2600);
+      const map = await page.evaluate(() => { const m = [...document.querySelectorAll('.kmWrap')].find((e) => e.getBoundingClientRect().width > 0); if (!m) return null; const r = m.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      if (map) { await shot(`castle: the map glided to the ${look.gate[1]}'s building`, ''); await p.tap(map[0], map[1]); await p.wait(1600); }
+      continue;
+    }
     if (runs > RUNS) break;
     if (look.council) await once(`council:${runs}`, 'the war council', look.words);
     if (look.council && !look.march && look.autoPick && !picked) { picked = true; await p.tap(...look.autoPick); await p.wait(1500); await shot('war council: auto-pick', ''); continue; }

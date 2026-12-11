@@ -59,6 +59,8 @@ export interface CoachScreen {
   claimable?: number;
   stones?: number;
   castleOpen?: boolean;
+  /** FIRST-HOUR-3: the feature whose building the camp's call points to now ("Raise the …", `campGate`), if it shows one. */
+  gateCall?: GateFeature;
   /** FIRST-HOUR-2: the features still shut (`shutFeatures`: CASTLE-GATES opens them by building); a step that needs one waits. */
   shut?: readonly GateFeature[];
 }
@@ -82,6 +84,8 @@ export type CoachTarget =
   | 'tabHeroes'
   | 'tabRecruit'
   | 'tabCastle'
+  | 'tabSpells'
+  | 'gateCall'
   | 'battle'
   | 'daily'
   | 'continue'
@@ -306,6 +310,19 @@ export const STEPS: readonly CoachStep[] = [
     due: (s) => onBattleTab(s) && !!s.runOn,
     doneOn: ['tap'],
   },
+  // (FIRST-HOUR-3, under CASTLE-GATES: the tour leads first to the Castle and the Summoning Sanctum, raised free from the camp's call, then
+  //  to the achievements' stones and Recruit for the first summon; each later tab is shown as its building goes up (`needs`), so no step points at a locked tab. The
+  //  Relics and the Eidolons have no tab: their building's own card says what it opens, `home.gateBuilt`.)
+  {
+    id: 'campCastle',
+    part: 'camp',
+    title: 'Raise the Sanctum',
+    line: 'The Castle is open, and its first building is free: the Summoning Sanctum, where stones call new heroes. Tap here to raise it.',
+    target: 'gateCall',
+    loose: true,
+    due: (s) => onBattleTab(s) && s.gateCall === 'summoning',
+    doneOn: ['tap'],
+  },
   {
     id: 'campTrophy',
     part: 'camp',
@@ -317,24 +334,37 @@ export const STEPS: readonly CoachStep[] = [
     doneOn: ['tap'],
   },
   {
+    id: 'campRecruit',
+    part: 'camp',
+    title: 'Your first summon',
+    line: 'The Sanctum stands. Tap Recruit and spend a stone: each gives a shard of a hero, and enough shards bring a new one.',
+    target: 'tabRecruit',
+    loose: true,
+    needs: 'summoning',
+    due: (s) => home(s) && (s.stones ?? 0) > 0,
+    doneOn: ['tap'],
+  },
+  {
     id: 'campHeroes',
     part: 'camp',
     title: 'Your heroes',
     // (TUTORIAL-REFRESH: the Heroes tab is the Hero Field; the roster and its Upgrade all are gone)
-    line: 'Heroes keep their levels after a run. In the Heroes tab, tap one on the field for its skills and rank.',
+    line: 'The Hall of Heroes stands. Heroes keep their levels after a run: in the Heroes tab, tap one for its skills and rank.',
     target: 'tabHeroes',
     loose: true,
+    needs: 'heroes',
     due: home,
     doneOn: ['tap'],
   },
   {
-    id: 'campRecruit',
+    id: 'campSpells',
     part: 'camp',
-    title: 'Summoning',
-    line: 'You hold summoning stones. Spend them in Recruit for new heroes.',
-    target: 'tabRecruit',
+    title: 'Your king\'s spells',
+    line: 'The Mage Tower stands. In the Spells tab, learn your king\'s spells and set them in the slots; cast them from the spell button in battle.',
+    target: 'tabSpells',
     loose: true,
-    due: (s) => home(s) && (s.stones ?? 0) > 0,
+    needs: 'spells',
+    due: home,
     doneOn: ['tap'],
   },
   {
@@ -357,16 +387,6 @@ export const STEPS: readonly CoachStep[] = [
     next: true,
     loose: true,
     due: onBattleTab,
-    doneOn: ['tap'],
-  },
-  {
-    id: 'campCastle',
-    part: 'camp',
-    title: 'The Castle',
-    line: 'The Castle is open. Tap it, then a glowing + on the map, to raise your first building.',
-    target: 'tabCastle',
-    loose: true,
-    due: (s) => home(s) && !!s.castleOpen,
     doneOn: ['tap'],
   },
 ];
