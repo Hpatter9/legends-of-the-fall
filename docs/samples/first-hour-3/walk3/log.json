@@ -374,5 +374,117 @@
   "words": "AROUND THE KEEP\nRaise the Sanctum\nThe Castle is open, and its first building is free: the Summoning Sanctum, where stones call new heroes. Tap here to raise it.\nSkip tutorial\nTap the call to go on",
   "at": "8:46",
   "hud": "Victory"
+ },
+ {
+  "n": 48,
+  "file": "048-coach-achievements.jpg",
+  "label": "coach: Achievements",
+  "words": "AROUND THE KEEP\nAchievements\nDeeds done pay crowns and summoning stones. Tap to claim them.\nSkip tutorial\nClaim to go on",
+  "at": "8:47",
+  "hud": "Victory"
+ },
+ {
+  "n": 49,
+  "file": "049-camp-achievements.jpg",
+  "label": "camp Achievements",
+  "words": "Achievements\nBack\n\n5 of 20 achievements. Each one pays crowns and summoning stones once: tap Claim to take them.\n\nClaim all · +55 crowns, +10 stones\nFirst Blood\nWin a wave. · 5 crowns, 2 stones\nDuchess ate the victory rosette before the glue was dry.\nClaim +5 · 2 stones\nNot a Scratch\nWin a wave with no hero lost. · 10 crowns, 2 stones\nNot a single bruise recorded. Even the armourers feel slightly cheated.\nClaim +10 · 2 stones\nThree Stars\nWin a wave with three stars. · 15 crowns, 2 stones\nThe sta",
+  "at": "8:49",
+  "hud": "Victory"
+ },
+ {
+  "n": 50,
+  "file": "050-camp-achievements.jpg",
+  "label": "camp Achievements",
+  "words": "517\n10\n3\n◆3\nArmies 1/9 ·  2\nThe Keep\n\nCastle rank 0 of 47\n\nShop\nCodex\nTrophies\n◎\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "8:55",
+  "hud": "Victory"
+ },
+ {
+  "n": 51,
+  "file": "051-card-summoning-sanctum.jpg",
+  "label": "card: Summoning Sanctum",
+  "words": "NOT YET BUILT\nSummoning Sanctum\nSummon new heroes with stones.\nBuild the Summoning Sanctum in the Castle.\nClose\nTo the Castle",
+  "at": "8:57",
+  "hud": "Victory"
+ },
+ {
+  "n": 52,
+  "file": "052-tip.jpg",
+  "label": "tip",
+  "words": "Got it",
+  "at": "0:06",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 53,
+  "file": "053-camp-home.jpg",
+  "label": "camp home",
+  "words": "517\n10\n3\n◆3\nArmies 1/9 ·  2\nNormal\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\n⌂ Raise the Summoning Sanctum in the Castle\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:08",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 54,
+  "file": "054-camp-raise-the-summoning-sanctum-in-the-.jpg",
+  "label": "camp: ⌂ Raise the Summoning Sanctum in the Castle",
+  "words": "517\n10\n3\n◆3\nArmies 1/9 ·  2\nNormal\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\n⌂ Raise the Summoning Sanctum in the Castle\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:09",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 55,
+  "file": "055-castle-the-map-glided-to-the-summoning-s.jpg",
+  "label": "castle: the map glided to the summoning's building",
+  "words": "",
+  "at": "0:11",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 56,
+  "file": "056-card-summoning-sanctum.jpg",
+  "label": "card: Summoning Sanctum",
+  "words": "THE KEEP\nSummoning Sanctum\nnot built yet\nThe altar where summoning stones call new heroes to the keep.\nClose\nBuild · free",
+  "at": "0:14",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 57,
+  "file": "057-card-the-summoning-sanctum-stands.jpg",
+  "label": "card: The Summoning Sanctum stands",
+  "words": "BUILT\nThe Summoning Sanctum stands\nSummon new heroes with stones.\nSummoning stones call new heroes here. The Recruit tab is open.\nClose\nTo the Sanctum",
+  "at": "0:16",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 58,
+  "file": "058-card-summoning.jpg",
+  "label": "card: Summoning",
+  "words": "A WORD OF ADVICE\nSummoning\nSummoning stones call heroes: each stone gives a shard of one.\nEnough shards and a new hero joins you, or one you have ranks up.\nStones come from chests, quests and army stars.\nGot it",
+  "at": "0:18",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 59,
+  "file": "059-coach-your-first-summon.jpg",
+  "label": "coach: Your first summon",
+  "words": "AROUND THE KEEP\nYour first summon\nThe Sanctum stands. Tap Recruit and spend a stone: each gives a shard of a hero, and enough shards bring a new one.\nSkip tutorial\nOpen Recruit to go on",
+  "at": "0:20",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 60,
+  "file": "060-camp-home.jpg",
+  "label": "camp home",
+  "words": "517\n10\n3\n◆3\nArmies 1/9 ·  2\nSummoning Sanctum\n3 / 70 Heroes\nView heroes →\nShop\n%\nOdds\nUse 1 stone\n 10 held\nUse 10 stones\n 10 held\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:22",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 61,
+  "file": "061-recruit-before-a-stone-is-spent-3-heroes.jpg",
+  "label": "recruit: before a stone is spent (3 heroes)",
+  "words": "517\n10\n3\n◆3\nArmies 1/9 ·  2\nSummoning Sanctum\n3 / 70 Heroes\nView heroes →\nShop\n%\nOdds\nUse 1 stone\n 10 held\nUse 10 stones\n 10 held\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:22",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
  }
 ]
