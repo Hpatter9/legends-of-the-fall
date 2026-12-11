@@ -252,3 +252,7 @@ export function tipsOf(def: UnitDef, kit: Kit | undefined): string[] {
 
 /** The kit a foe entry uses. */
 export const kitOfEntry = (e: FoeEntry): Kit | undefined => KITS[e.defs[0]];
+
+/** LOOSE-ENDS: the reward ladder shown under a codex tab's entries: a collection's tab shows its own (the Bestiary's under the Bestiary,
+ *  the Heroes' under the Heroes); the other tabs (Scenes, Terrain, Legends...) show none, so every tab opens on its own entries. */
+export const ladderOf = (tab: string): Collection | null => ((COLLECTIONS as readonly string[]).includes(tab) ? (tab as Collection) : null);

@@ -217,12 +217,13 @@ export function swipeTo(dx: number, dy: number, page: number, pages: number): nu
 /** The page a hero's row is on (to open the list where a hero is), or 0. */
 export const pageWith = <T>(rows: readonly T[], item: T, per: number): number => Math.max(0, Math.floor(Math.max(0, rows.indexOf(item)) / Math.max(1, per)));
 
-/** The Bonds of battle in one line: the bonds awake by name, then how many are still building ("Yokai, Frontier · 2 building"). */
+/** The Trait perks in one line: the perks awake by name, then how many traits are part-way to their first tier ("Yokai, Frontier · 2
+ *  part-way"). (LOOSE-ENDS: one name for the rule, "Trait perks", where the Council said "Bonds of battle" and "building".) */
 export function bondsLine(counts: readonly { trait: { name: string }; active: boolean }[]): string {
   const on = counts.filter((c) => c.active).map((c) => c.trait.name);
   const building = counts.length - on.length;
-  if (!counts.length) return 'None yet: heroes who share a trait wake a bond';
-  return `${on.length ? on.join(', ') : 'None awake'}${building ? ` · ${building} building` : ''}`;
+  if (!counts.length) return 'None yet: heroes who share a trait wake its perk';
+  return `${on.length ? on.join(', ') : 'None awake'}${building ? ` · ${building} part-way` : ''}`;
 }
 
 // --- PARTY-LINE 2: the links' words, the ready poses, the sliding grid ---
@@ -239,7 +240,7 @@ export function linkLabels(line: readonly string[], most = 3): { trait: string; 
 }
 
 /** The key under the bar, once any link is drawn. */
-export const LINK_KEY = 'Lines join heroes who share a trait';
+export const LINK_KEY = 'Lines join heroes who share a trait perk';
 
 /** A class's ready pose: how far into its attack row the wind-up is held (a share of the row), and the light it holds. */
 export interface Pose {
