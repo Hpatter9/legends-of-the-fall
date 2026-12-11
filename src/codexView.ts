@@ -10,7 +10,7 @@ import { hasSkill, KITS, type Kit } from './sim/abilities';
 import { HERO_KITS, SKILL2_LEVEL, SKILL3_LEVEL } from './sim/heroKits';
 import { codexLine } from './armyWeaknessRules';
 import { armyById } from './sim/armies';
-import { codexWaiting, COLLECTIONS, COLLECTION_NAMES, crownsClaimed, crownsTotal, crownsWaiting, shownEntries, gotOf, heroKnown, isMet, killsOf, milestoneClaimed, milestoneReached, milestonesOf, progressLine, stonesClaimed, stonesTotal, stonesWaiting, tipsOf, totalOf, whereMet, armiesOfEntry, type Collection, type FoeEntry } from './sim/codex';
+import { codexWaiting, COLLECTIONS, ladderOf, COLLECTION_NAMES, crownsClaimed, crownsTotal, crownsWaiting, shownEntries, gotOf, heroKnown, isMet, killsOf, milestoneClaimed, milestoneReached, milestonesOf, progressLine, stonesClaimed, stonesTotal, stonesWaiting, tipsOf, totalOf, whereMet, armiesOfEntry, type Collection, type FoeEntry } from './sim/codex';
 import { FOE_LORE, HERO_STORY } from './sim/codexLore';
 import { ALL_HEROES, UNITS } from './sim/units';
 import { heroName } from './sim/heroNames';
@@ -253,8 +253,11 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
   stopAll();
   root.querySelector('.cxOverlay')?.remove();
   const head = el('div', 'cxHead');
+  // (LOOSE-ENDS: each collection's reward ladder stands under its own tab's entries, not over every tab: `ladderOf`)
+  const ladders = new Map<Collection, HTMLElement>();
   for (const c of COLLECTIONS) {
     const block = el('div', 'cxProg');
+    ladders.set(c, block);
     const got = gotOf(m, c);
     const total = totalOf(c);
     block.append(el('b', '', progressLine(m, c)));
@@ -279,7 +282,6 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
       list.append(row);
     }
     block.append(list);
-    head.append(block);
   }
   // (one button takes everything that waits: the milestones)
   const waiting = codexWaiting(m);
@@ -296,8 +298,11 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
 
   const tabs = el('div', 'cxTabs');
   const grid = el('div', 'cxGrid');
+  const foot = el('div', 'cxFoot');
   const fill = () => {
     grid.replaceChildren();
+    const ladder = ladderOf(tabNow);
+    foot.replaceChildren(...(ladder ? [ladders.get(ladder)!] : []));
     const listed = tabNow === 'scenes' || tabNow === 'combos' || tabNow === 'terrain' || tabNow === 'legends';
     grid.classList.toggle('scList', listed);
     grid.classList.toggle('cxGrid', !listed);
@@ -409,7 +414,7 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
   }
   tabs.classList.toggle('many', buttons.size > 6);
   fill();
-  body.append(tabs, grid);
+  body.append(tabs, grid, foot);
 }
 
 /** Close any open sheet's timers (the page was left). */

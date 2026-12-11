@@ -6,7 +6,7 @@
 // `src/art/gear/`), set in a ring of its Eidolon's colour. Unbound Eidolons show as their card's silhouette with a "?".
 
 import { autoButton } from './autoAsk';
-import { glyphWord } from './paintedButton';
+import { menuFoot, ornateMenu } from './ornateMenu';
 import { canAutoQuest } from './sim/autoReplay';
 import { showWhenPainted } from './paintReady';
 import gearIndex from './art/gear/index.json';
@@ -295,20 +295,13 @@ export interface GalleryHooks {
  *  opens its card (a bound one may be chosen to answer the horn, and its binding watched again). */
 export function openPactGallery(m: Meta, hooks: GalleryHooks): void {
   closePactGallery();
-  const layer = el('div', 'ecnLayer gallery');
-  const box = el('div', 'ecnGallery');
-  box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-label', 'The Pact Gallery');
-  const head = el('div', 'ecnGHead');
-  const shut = el('button', 'ecnShut', '‹ Back');
-  shut.setAttribute('aria-label', 'Close the Pact Gallery');
-  shut.addEventListener('click', closePactGallery);
-  // (RELEASE-AUDIT-ART: the painted plate and back chevron, as the quest log's Back beside it)
-  glyphWord(shut);
-  head.append(el('h3', '', 'Pact Gallery'), shut);
   const listed = listedChains(m);
   const bound = listed.filter((c) => chainDone(m, c)).length;
-  box.append(head, el('p', 'ecnIntro', `${bound} of ${listed.length} Eidolons bound. The one chosen answers the War Horn when it is full.`));
+  // (LOOSE-ENDS: the standard ornate card, `#pactGallery`, as the Sanctum's other cards are; Close at its foot)
+  const menu = ornateMenu({ id: 'pactGallery', eyebrow: 'The Summoning Sanctum', title: 'Pact Gallery', sub: `${bound} of ${listed.length} Eidolons bound`, onClose: () => void (gallery = null) });
+  menu.card.classList.add('ecnGalleryMenu');
+  const box = menu.body;
+  box.append(el('p', 'ecnIntro', 'The one chosen fights beside you: it answers the War Horn when the horn is full in a fight.'));
   const grid = el('div', 'ecnAlcoves');
   for (const c of listedChains(m)) {
     const e = eidolonOf(c);
@@ -366,14 +359,12 @@ export function openPactGallery(m: Meta, hooks: GalleryHooks): void {
     }
     panel.scrollIntoView?.({ block: 'nearest' });
   };
-  layer.append(box);
-  layer.addEventListener('click', (ev) => ev.target === layer && closePactGallery());
-  document.body.append(layer);
-  gallery = layer;
+  menuFoot(menu, { back: { word: 'close' } });
+  gallery = menu.root;
   // (MENU-GLITCH: the gallery shows once its Eidolons' pictures are decoded, not with empty alcoves that fill in)
-  void showWhenPainted(layer);
+  void showWhenPainted(menu.root);
 }
 export function closePactGallery(): void {
-  gallery?.remove();
+  gallery?.dispatchEvent(new Event('omclose'));
   gallery = null;
 }

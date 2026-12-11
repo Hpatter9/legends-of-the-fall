@@ -641,7 +641,7 @@ export const CHAINS: readonly ChainDef[] = [
     eidolon: 'aurelan',
     order: 3,
     title: 'The Late Dawn',
-    giver: { name: 'Gwen Tallow', title: 'Keeper of the tavern' },
+    giver: { name: 'Gwen Tallow', title: 'Keeper of the keep’s hall' },
     opens: { kind: 'army', army: 'wildwood' },
     opensWords: 'the Wildwood cleared',
     // (EIDOLON-TRIAL: after the three pieces, the trial against Aurelan himself on the Dawn Hill, `eidolonTrials.ts`; then the binding)

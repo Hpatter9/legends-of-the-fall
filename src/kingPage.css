@@ -123,3 +123,10 @@
 .kgStatNext { color: #9fe08a; }
 .kgStatNext img { width: 10px; height: 10px; vertical-align: -1px; }
 .kgStatHead { flex-basis: 100%; font-size: 11px; color: #c9b083; font-style: italic; }
+/* LOOSE-ENDS: the tree's edge arrows, over a fade, where more of the tree lies past an edge (`panHints`) */
+.kgPan { position: absolute; top: 0; bottom: 0; width: 30px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; color: #ffd98a; font: 700 26px/1 var(--display); text-shadow: 0 1px 3px #000; cursor: pointer; z-index: 2; }
+.kgPan[hidden] { display: none; }
+.kgPanL { left: 0; border-radius: 8px 0 0 8px; background: linear-gradient(90deg, #0f140fee, #0f140f00); }
+.kgPanR { right: 0; border-radius: 0 8px 8px 0; background: linear-gradient(270deg, #0f140fee, #0f140f00); animation: kgPanNudge 1.6s ease-in-out infinite; }
+@keyframes kgPanNudge { 0%, 100% { padding-left: 0; } 50% { padding-left: 8px; } }
+@media (prefers-reduced-motion: reduce) { .kgPanR { animation: none; } }

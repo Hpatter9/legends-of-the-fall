@@ -39,5 +39,6 @@ test('the plate is one target (a tap between the medal and the word is the butto
   assert.match(css, /\.crUtilities \.crShop > \*, \.ctShop > \* \{ pointer-events: none; \}/);
   assert.match(css, /\.crUtilities \.crShop \{ position: relative; \}/);
   assert.match(readFileSync('src/tavern.ts', 'utf8'), /HESTER/);
-  assert.match(home, /onShop: \(\) => openStall\(this\.meta, \(\) => this\.refresh\(\), 'chests'\)/);
+  // (LOOSE-ENDS, the director's ask: one home for Hester; the Recruit's Shop is a plain link to the same page the Castle's Shop opens)
+  assert.match(home, /onShop: \(\) => this\.openShop\(\)/);
 });

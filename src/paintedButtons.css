@@ -384,11 +384,11 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim,
 }
 .hsTab.on { border-image: url(ui/buttons/tabplate-lit.webp) var(--tabplate-slice) / 10px 8px 5px 8px / 0 stretch; background: none; }
 .hsTabIco.pb { width: 32px; height: 32px; background-size: contain; background-position: center; border-radius: 0; }
-.hsHead .hsBack, #settingsBody .setBack {
+.hsHead .hsBack, #settings .setBack {
   border: 1px solid transparent; font: 700 15px var(--body); padding: 6px 14px; border-radius: 0; background: none; box-shadow: none;
   border-image: url(ui/buttons/plate-secondary.webp) var(--plate-secondary-slice) / var(--plate-secondary-width) / 0 stretch;
 }
-.hsHead .hsBack:active, #settingsBody .setBack:active { border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--plate-secondary-width) / 0 stretch; }
+.hsHead .hsBack:active, #settings .setBack:active { border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--plate-secondary-width) / 0 stretch; }
 
 /* --------------------------------------------------------------------------
    10. SETTINGS: its menu rows on the choice plates with the painted chevron, its On/Off toggles the painted switch, its pairs the choice

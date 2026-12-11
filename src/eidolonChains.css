@@ -213,3 +213,6 @@
 .ebLayer.still .ebCircle, .ebLayer.still .ebName, .ebLayer.still .ebSeal { scale: 1 !important; animation: none; }
 .ebLayer.still .ebFigArt, .ebLayer.still .ebEmbers i { animation: none; }
 .ebLayer.still .ebEmbers { display: none; }
+/* LOOSE-ENDS: the gallery as the standard ornate card (`#pactGallery`) */
+.ecnGalleryMenu .ecnIntro { margin: 0 0 8px; font: 500 13px/1.4 var(--body); color: #d9cba8; text-align: center; }
+.ecnGalleryMenu .ecnDetail { margin-top: 10px; color: #f3e7c9; }

@@ -9,9 +9,9 @@
 import type { Meta } from './sim/meta';
 import { siteLevel, siteName, siteTop, worksLeft, clockText, chapelLevel, type SiteId } from './sim/castle';
 import { PLOT_IDS, castleRank, castleTopRank, keepLookOf, lookOf, plotOpen, sitesToPlace, wallRings, type KeepMap, type PlotId, type WallRings } from './sim/keepMap';
-import { GLIDE_MS, PLOT_MARK_R, camFor, glideAt, markPulse, plotLook } from './keepBuildRules';
+import { GLIDE_MS, PLOT_MARK_R, camFor, glideAt, markPulse, plateText, plotLook } from './keepBuildRules';
 import {
-  C, HALL_AT, HALL_BOX, HALL_FOOT, ART_LEVELS, GROUND_TILE, KEEP_BOX, PIECE_TILE, WORLD, artLevel, groundTiles, outskirtsShown, clampCam, gateOf, hitAt, homeCam, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
+  C, HALL_AT, HALL_BOX, HALL_FOOT, ART_LEVELS, GROUND_TILE, KEEP_BOX, PIECE_TILE, WORLD, artLevel, groundTiles, outskirtsShown, clampCam, gateOf, hitAt, homeCam, tapWinner, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
   zoomLimits, type Cam, type Paths, type Pt, type WallPiece,
 } from './keepMapRules';
 import { FrameGate } from './coolRules';
@@ -729,7 +729,7 @@ export class KeepMapView {
     this.draw();
   }
 
-  /** A tap: a hero or Duchess under the finger first, then a building, a plot or the keep. */
+  /** A tap: Duchess under the finger first, then a building, the Hall or the keep, then a hero, then a plot (`tapWinner`). */
   private tap(x: number, y: number, clientX: number, clientY: number): void {
     const s = this.cam!.s;
     const near = (wx: number, wy: number) => Math.hypot((wx - this.cam!.x) * s + this.vw / 2 - x, (wy - this.cam!.y) * s + this.vh / 2 - y);
@@ -746,11 +746,13 @@ export class KeepMapView {
       const d = near(w.x, w.y - HERO_PX * 0.45);
       if (d < bd) [best, bd] = [w, d];
     }
-    if (best) {
+    // (LOOSE-ENDS: a standing building, the Hall or the keep under the finger wins over a hero strolling past it, `tapWinner`)
+    const hit = hitAt(this.toWorld(x, y), 10 / s);
+    const win = tapWinner(hit, !!(hit?.kind === 'plot' && this.plots.plots[hit.plot]), !!best);
+    if (win === 'hero' && best) {
       this.hooks.hero(best.kind);
       return;
     }
-    const hit = hitAt(this.toWorld(x, y), 10 / s);
     if (!hit) return;
     if (hit.kind === 'keep') return this.hooks.keep();
     if (hit.kind === 'hall') return this.hooks.hall();
@@ -1792,7 +1794,8 @@ export class KeepMapView {
       const level = id === 'chapel' ? chapelLevel(m) : siteLevel(m.castle, id);
       const works = m.works?.id === id;
       const [px, py] = toScreen(b.x + b.w / 2, b.y + b.h + 2);
-      const text = works ? `⚒ ${clockText(worksLeft(m, Date.now()))}` : `${level}/${siteTop(id)}`;
+      // (LOOSE-ENDS: every building's name on its plate at every zoom, `plateText`, as the Hall of Heroes' is)
+      const text = plateText(siteName(id), level, siteTop(id), works ? clockText(worksLeft(m, Date.now())) : undefined);
       g.font = 'bold 10px Georgia, serif';
       const tw = g.measureText(text).width + 10;
       g.fillStyle = 'rgba(28,26,22,.85)';
@@ -1804,14 +1807,6 @@ export class KeepMapView {
       g.stroke();
       g.fillStyle = works ? '#bfe0ff' : '#f1d9a5';
       g.fillText(text, px, py + 0.5);
-      if (cam.s >= 0.7) {
-        g.font = '11px Georgia, serif';
-        g.fillStyle = '#fff4dc';
-        g.strokeStyle = 'rgba(0,0,0,.7)';
-        g.lineWidth = 3;
-        g.strokeText(siteName(id), px, py + 15);
-        g.fillText(siteName(id), px, py + 15);
-      }
     }
     // (HERO-FIELD 2: the Hall of Heroes' name on a plate at the front of its forecourt, at every zoom, so it is found)
     const [hx, hy] = toScreen(HALL_AT[0], HALL_FOOT + 2);

@@ -27,6 +27,7 @@ import { iconEl } from './sweepIcons';
 import { DECREE_ART, openDecreeCard } from './decreeCard';
 import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
 import { DECREES } from './sim/decrees';
+import { panHints } from './treePanRules';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -61,7 +62,23 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
   slotsGrid.parentElement!.classList.add('kgSlots');
   const treeSec = el('div', 'kgTreeWrap');
   const tree = el('div', 'kgTree');
-  treeSec.append(tree);
+  // (LOOSE-ENDS: the tree is wider than the phone; an arrow at each edge with more of it past, a tap pans a band, `panHints`)
+  const panL = el('button', 'kgPan kgPanL', '‹');
+  const panR = el('button', 'kgPan kgPanR', '›');
+  panL.type = panR.type = 'button';
+  panL.setAttribute('aria-label', 'Earlier spells');
+  panR.setAttribute('aria-label', 'More spells');
+  const hints = () => {
+    const h = panHints(tree.scrollLeft, tree.scrollWidth, tree.clientWidth);
+    panL.hidden = !h.left;
+    panR.hidden = !h.right;
+  };
+  const band = () => (tree.querySelector<HTMLElement>('.kgBand')?.offsetWidth ?? tree.clientWidth / 2);
+  panL.addEventListener('click', () => tree.scrollBy({ left: -band(), behavior: 'smooth' }));
+  panR.addEventListener('click', () => tree.scrollBy({ left: band(), behavior: 'smooth' }));
+  tree.addEventListener('scroll', hints, { passive: true });
+  new ResizeObserver(hints).observe(tree);
+  treeSec.append(tree, panL, panR);
   const well = menuWell(root);
   well.classList.add('kgWell');
   const foot = el('div', 'kgFoot');
@@ -385,6 +402,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     drawWell(m);
     drawFoot(m);
     drawNode(m);
+    requestAnimationFrame(hints);
   }
 
   return { root, redraw };

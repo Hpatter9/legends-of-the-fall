@@ -3,7 +3,8 @@
 // `Meta.achievements`; `checkAchievements` returns what was new, for the toast. The crowns and stones wait until the player taps Claim on
 // the achievements page (`claimAchievement`); the ones already paid are kept in `Meta.claimed`.
 
-import { achievementShown } from './hiddenModes';
+import { achievementShown, modesHidden } from './hiddenModes';
+import { RUN_EVENTS } from './events';
 import type { Battle } from './battle';
 import { BOSS_IDS } from './foes';
 import type { Meta } from './meta';
@@ -175,13 +176,22 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   },
 ];
 
+/** LOOSE-ENDS: the achievements only a run's Boons can earn. Boons are found in the events between waves and in the Last Stand and the
+ *  Calamity; while the events are off (`RUN_EVENTS`) and both modes are hidden none can be found, so these are not shown or checked
+ *  (one already earned stays, as a hidden mode's do). */
+export const BOON_ACHIEVEMENTS: readonly string[] = ['relics5'];
+/** Whether a run can find Boons just now. */
+export const boonsFound = (): boolean => RUN_EVENTS.on || !modesHidden();
+/** Whether an achievement shows (and can be earned) for a save that holds `earned`: the hidden modes' rule, and the Boons' (LOOSE-ENDS). */
+const shown = (id: string, earned: readonly string[]): boolean => achievementShown(id, earned) && (boonsFound() || !BOON_ACHIEVEMENTS.includes(id) || earned.includes(id));
+
 export const achievementById = (id: string): Achievement | undefined => ACHIEVEMENTS.find((a) => a.id === id);
 
 /** Check every achievement not yet unlocked. Each one earned is kept in the meta, its crowns waiting to be claimed; returns those, for the toast. */
 export function checkAchievements(c: AchievementCtx): Achievement[] {
   const got: Achievement[] = [];
   for (const a of ACHIEVEMENTS) {
-    if (c.meta.achievements.includes(a.id) || !achievementShown(a.id, c.meta.achievements) || !a.earned(c)) continue;
+    if (c.meta.achievements.includes(a.id) || !shown(a.id, c.meta.achievements) || !a.earned(c)) continue;
     c.meta.achievements.push(a.id);
     got.push(a);
   }
@@ -193,7 +203,7 @@ export const claimable = (m: Meta, id: string): boolean => m.achievements.includ
 /** The achievements earned whose crowns are still waiting. */
 export const unclaimed = (m: Meta): Achievement[] => ACHIEVEMENTS.filter((a) => claimable(m, a.id));
 /** The achievements the page lists: every one but those only a hidden mode can earn (unless already earned). */
-export const shownAchievements = (m: Meta): readonly Achievement[] => ACHIEVEMENTS.filter((a) => achievementShown(a.id, m.achievements));
+export const shownAchievements = (m: Meta): readonly Achievement[] => ACHIEVEMENTS.filter((a) => shown(a.id, m.achievements));
 
 /** Take an earned achievement's crowns and stones. Returns the crowns paid (0 when it isn't earned, or was claimed already). */
 export function claimAchievement(m: Meta, id: string): number {

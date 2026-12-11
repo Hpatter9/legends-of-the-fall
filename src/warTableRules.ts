@@ -85,6 +85,35 @@ export function homeCam(vw: number, vh: number, focus: readonly [number, number]
   return clampCam({ x: fx * 0.7 + KEEP_AT[0] * 0.3, y: fy * 0.7 + KEEP_AT[1] * 0.3, s }, vw, vh);
 }
 
+/** LOOSE-ENDS: the keep's picture stands on its plinth's top, well above the plinth's foot (`KEEP_AT`), so a tap on its towers was out of
+ *  reach of the foot and did nothing. The box over the whole keep, plinth and towers, in world px about its foot: a tap inside it is the
+ *  keep's, whatever else is near (the camps stand well clear of it). */
+export const KEEP_TAP = { half: KEEP_W * 0.62, up: 265, down: 30 } as const;
+export const onKeep = (p: readonly [number, number]): boolean =>
+  Math.abs(p[0] - KEEP_AT[0]) <= KEEP_TAP.half && p[1] >= KEEP_AT[1] - KEEP_TAP.up && p[1] <= KEEP_AT[1] + KEEP_TAP.down;
+
+/** LOOSE-ENDS: the screen px the page's own title (top) and Back (bottom) take over the table, kept clear when a visit is framed. */
+export const FRAME_INSET = { top: 120, bottom: 90, side: 16 } as const;
+
+/** LOOSE-ENDS: where a visit opens when it is not asked for one army: framed on the armies beaten and the next one to fight (with the keep
+ *  between them), so a player sees where they have been and where they go; never closer than the home zoom, never further out than the
+ *  whole table. With nothing beaten it is the home view, on the next camp. Each point is a piece's foot; the frame reaches up a piece's
+ *  height above it. */
+export function frameCam(vw: number, vh: number, focus: readonly [number, number] | null, beaten: readonly (readonly [number, number])[]): Cam {
+  if (!beaten.length) return homeCam(vw, vh, focus);
+  const pts = [...beaten, ...(focus ? [focus] : []), KEEP_AT];
+  const x0 = Math.min(...pts.map((p) => p[0])) - PIECE_W * 0.6;
+  const x1 = Math.max(...pts.map((p) => p[0])) + PIECE_W * 0.6;
+  const y0 = Math.min(...pts.map((p) => p[1])) - PIECE_W * 1.3;
+  const y1 = Math.max(...pts.map((p) => p[1])) + PIECE_W * 0.35;
+  const w = vw - FRAME_INSET.side * 2;
+  const h = vh - FRAME_INSET.top - FRAME_INSET.bottom;
+  const s = Math.min(homeZoom(vw, vh), w / (x1 - x0), h / (y1 - y0));
+  // (the box's middle sits in the middle of the clear band, which is a little below the screen's middle)
+  const cy = (y0 + y1) / 2 - (FRAME_INSET.top - FRAME_INSET.bottom) / 2 / s;
+  return clampCam({ x: (x0 + x1) / 2, y: cy, s }, vw, vh);
+}
+
 /** What a tap at a world point finds: the nearest piece (a camp by its order, or the keep) within reach, a finger's size at least
  *  however far out the map is zoomed. A piece's reach is measured from its middle, a little above its foot. */
 export function tapAt(p: readonly [number, number], s: number, camps: readonly (readonly [number, number])[]): { kind: 'camp'; i: number } | { kind: 'keep' } | null {
@@ -97,7 +126,7 @@ export function tapAt(p: readonly [number, number], s: number, camps: readonly (
     if (d < bd) [best, bd] = [{ kind: 'camp', i }, d];
   });
   const dk = near(KEEP_AT[0], KEEP_AT[1]);
-  if (dk < Math.max(reach, KEEP_W * 0.42) && dk < bd) best = { kind: 'keep' };
+  if ((dk < Math.max(reach, KEEP_W * 0.42) && dk < bd) || onKeep(p)) best = { kind: 'keep' };
   return best;
 }
 
