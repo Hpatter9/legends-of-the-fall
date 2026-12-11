@@ -33,7 +33,7 @@ export type Castle = Record<BuildingId, number> & Partial<Record<RoomBuildingId 
 
 /* -------------------------------------------------------------- the room buildings (DEPTH-BUILD, docs/notes/depth-build.md) */
 
-/** The buildings that add no number of their own, only rooms (`rooms.ts`): the Watchtower and the Hall of Legends. (The Assault's Drill
+/** The buildings that add no number of their own, only rooms (`rooms.ts`): the Watchtower and the Mentors’ Lodge. (The Assault's Drill
  *  Yard went with the Assault, RELEASE-TRIM: a save that built it is paid back, `assaultGone.ts`. The Smithy went with the gear, KEPT-RELICS
  *  4 and 5: it stays among the room buildings only so a save's Smithy and its works are read, to be taken down and paid back once,
  *  `gearGone.ts`; it is never offered, drawn or counted in the castle's rank.) */
@@ -42,7 +42,7 @@ export const ROOM_BUILDING_IDS: RoomBuildingId[] = ['watchtower', 'hall'];
 export const ROOM_BUILDINGS: Record<RoomBuildingId, { id: RoomBuildingId; name: string; blurb: string; costs: readonly number[] }> = {
   smithy: { id: 'smithy', name: 'Smithy', blurb: 'A forge for the road, gone with the gear.', costs: [150, 400, 900] },
   watchtower: { id: 'watchtower', name: 'Watchtower', blurb: 'Scouts and lookouts: opens march orders before a run, and in time the roads an army takes.', costs: [120, 350, 800] },
-  hall: { id: 'hall', name: 'Hall of Legends', blurb: 'Where retired heroes stand and teach: one mentor seat a level, one for each calling.', costs: [600, 1200, 2000, 3000] },
+  hall: { id: 'hall', name: 'Mentors’ Lodge', blurb: 'Where retired heroes stand and teach: one mentor seat a level, one for each calling.', costs: [600, 1200, 2000, 3000] },
 };
 /** The Chapel's levels: level 1 is the old one purchase (`CHAPEL_COST`), then Vigil and Last Rites. */
 export const CHAPEL_COSTS: readonly number[] = [200, 450, 1000];

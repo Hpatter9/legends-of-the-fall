@@ -76,7 +76,7 @@ export type LegacyMeta = Pick<Meta, 'xp' | 'party' | 'unlocked' | 'castle' | 'eq
 export const mentorsOf = (m: LegacyMeta) => m.mentors ?? {};
 /** Whether a hero is in the Hall (retired, mentoring) and so out of the party. */
 export const retired = (m: LegacyMeta, kind: string): boolean => Object.values(mentorsOf(m)).some((x) => x?.kind === kind);
-/** The Hall's seats: one a level of the Hall of Legends. */
+/** The Hall's seats: one a level of the Mentors’ Lodge. */
 export const seats = (m: LegacyMeta): number => siteLevel(m.castle, 'hall');
 const seated = (m: LegacyMeta): number => Object.values(mentorsOf(m)).filter(Boolean).length;
 
@@ -84,12 +84,12 @@ const seated = (m: LegacyMeta): number => Object.values(mentorsOf(m)).filter(Boo
 export function whyNotRetire(m: LegacyMeta, kind: string, now: number): string | null {
   const c = callingOf(kind);
   if (!c || !m.unlocked.includes(kind)) return 'Not yours';
-  if (retired(m, kind)) return 'In the Hall already';
+  if (retired(m, kind)) return 'In the Lodge already';
   if (levelOfKind(m as Meta, kind) < LEGACY.RETIRE_LEVEL) return `Level ${LEGACY.RETIRE_LEVEL} or more to retire`;
-  if (seats(m) <= 0) return 'Build the Hall of Legends first';
+  if (seats(m) <= 0) return 'Build the Mentors’ Lodge first';
   if (mentorsOf(m)[c]) return `The ${c} seat is taken`;
   if ((m.recalled?.[c] ?? 0) > now) return `The ${c} seat is empty for a while yet`;
-  if (seated(m) >= seats(m)) return 'Every seat of the Hall is taken: build it up for more';
+  if (seated(m) >= seats(m)) return 'Every seat of the Lodge is taken: build it up for more';
   if (m.party.filter((k) => k !== kind && !retired(m, k)).length < 1) return 'The party needs someone to march';
   return null;
 }

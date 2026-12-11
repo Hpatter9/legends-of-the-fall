@@ -160,10 +160,10 @@ test('the list pages, never scrolls: page sizes, turning, and a swipe', () => {
   assert.equal(swipeTo(-80, 0, 3, 4), 3, 'no page past the last');
 });
 
-test('the Bonds of battle in one line', () => {
+test('the Trait perks in one line (LOOSE-ENDS: one name for the rule, "part-way" for "building")', () => {
   assert.match(bondsLine([]), /None yet/);
-  assert.equal(bondsLine([{ trait: { name: 'Yokai' }, active: true }, { trait: { name: 'Holy' }, active: false }]), 'Yokai · 1 building');
-  assert.equal(bondsLine([{ trait: { name: 'Holy' }, active: false }]), 'None awake · 1 building');
+  assert.equal(bondsLine([{ trait: { name: 'Yokai' }, active: true }, { trait: { name: 'Holy' }, active: false }]), 'Yokai · 1 part-way');
+  assert.equal(bondsLine([{ trait: { name: 'Holy' }, active: false }]), 'None awake · 1 part-way');
 });
 
 test('the page: no painted banner, a list that pages, the line on the bar, the standard pieces', () => {
