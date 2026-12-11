@@ -417,4 +417,11 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
     assert.match(readFileSync('src/spellFan.ts', 'utf8'), /stale\(\): boolean \{\s*return this\.host\.spells\(\)\.join\(\) !== this\.ids\.join\(\);/);
     assert.match(readFileSync('src/main.ts', 'utf8'), /if \(!this\.fan\.open && !this\.fan\.pressing && this\.fan\.stale\(\)\) this\.buildSpells\(\);/);
   });
+  it('at 393x852 the aiming card clears the spell button by going to the top, out of the board\'s middle', () => {
+    // (the card about 340x200; the spell button low on the right, as the walk measured it)
+    const at = aimPlace({ w: 340, h: 200 }, { w: 393, h: 852 }, { x: 314, y: 662, w: 78, h: 86 });
+    assert.equal(at.y, 8);
+    const low = aimPlace({ w: 340, h: 200 }, { w: 393, h: 852 }, null);
+    assert.ok(low.y >= 852 * 0.62, 'with no button in the way it stays low');
+  });
 });

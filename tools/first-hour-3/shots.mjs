@@ -28,7 +28,7 @@ const SCENES = [
 const srv = serve();
 const browser = await launch();
 let bad = 0;
-for (const [w, h] of sizes) {
+for (const [w, h] of process.env.FIGHT_ONLY ? [] : sizes) {
   for (const [name, meta, want] of SCENES) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
@@ -51,13 +51,14 @@ for (const [w, h] of sizes) {
     const ok = got === want && !locked;
     if (!ok) bad++;
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}-${w}: "${got}"${locked ? ' (points at a locked tab)' : ''}`);
-    await page.screenshot({ path: `${OUT}/tour-${name}-${w}.jpg`, type: 'jpeg', quality: 82 });
+    // (a fight's canvas can keep the headless screenshot waiting: noted, not fatal)
+    await page.screenshot({ path: `${OUT}/tour-${name}-${w}.jpg`, type: 'jpeg', quality: 82, timeout: 60000 }).catch(() => console.log(`(no shot: tour-${name}-${w})`));
     await ctx.close();
   }
 }
 // ---- in a fight: the Decree alone before the Mage Tower; the spell's mark while a spell is aimed (FIRST-HOUR-3)
 for (const [w, h] of sizes) {
-  for (const [name, castle, done] of [['decree-only', { sanctum: 1, heroHall: 1 }, ['campCastle', 'campTrophy', 'campRecruit', 'campHeroes', 'spell']], ['aiming', { sanctum: 1, heroHall: 1, mageTower: 1 }, ['campCastle', 'campTrophy', 'campRecruit', 'campHeroes', 'campSpells']]]) {
+  for (const [name, castle, done] of [['aiming', { sanctum: 1, heroHall: 1, mageTower: 1 }, ['campCastle', 'campTrophy', 'campRecruit', 'campHeroes', 'campSpells']], ['decree-only', { sanctum: 1, heroHall: 1 }, ['campCastle', 'campTrophy', 'campRecruit', 'campHeroes', 'spell']]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => { bad++; console.log('PAGE ERROR', e.message); });
@@ -92,7 +93,7 @@ for (const [w, h] of sizes) {
     } else {
       await page.waitForFunction(() => /magic/.test(document.querySelector('#coachCard .omTitle')?.textContent ?? ''), null, { timeout: 30000 }).catch(() => {});
       await page.waitForTimeout(800);
-      await page.screenshot({ path: `${OUT}/tour-spell-card-${w}.jpg`, type: 'jpeg', quality: 82 });
+      await page.screenshot({ path: `${OUT}/tour-spell-card-${w}.jpg`, type: 'jpeg', quality: 82, timeout: 60000 }).catch(() => console.log(`(no shot: tour-spell-card-${w})`));
       const tapAt = async (sel) => { const b = await page.locator(sel).filter({ visible: true }).first().boundingBox().catch(() => null); if (b) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); return !!b; };
       await tapAt('#spellBtn');
       await page.waitForTimeout(900);
@@ -103,7 +104,7 @@ for (const [w, h] of sizes) {
       if (!ok) bad++;
       console.log(`${ok ? 'ok  ' : 'FAIL'} aiming-${w}: ${JSON.stringify(at)}`);
     }
-    await page.screenshot({ path: `${OUT}/tour-${name}-${w}.jpg`, type: 'jpeg', quality: 82 });
+    await page.screenshot({ path: `${OUT}/tour-${name}-${w}.jpg`, type: 'jpeg', quality: 82, timeout: 120000 });
     await ctx.close();
   }
 }

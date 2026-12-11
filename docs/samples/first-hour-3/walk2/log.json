@@ -2374,5 +2374,37 @@
   "words": "",
   "at": "20:35",
   "hud": "Defeat"
+ },
+ {
+  "n": 298,
+  "file": "298-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": " March with this warband",
+  "at": "20:39",
+  "hud": "Defeat"
+ },
+ {
+  "n": 299,
+  "file": "299-the-war-council.jpg",
+  "label": "the war council",
+  "words": " March with this warband",
+  "at": "20:40",
+  "hud": "Defeat"
+ },
+ {
+  "n": 300,
+  "file": "300-war-council-before-the-march.jpg",
+  "label": "war council before the march",
+  "words": "",
+  "at": "20:41",
+  "hud": "Defeat"
+ },
+ {
+  "n": 301,
+  "file": "301-run-9-wave-1-deploy.jpg",
+  "label": "run 9 wave 1: deploy",
+  "words": "Wave 1/15 · Hire from your warband",
+  "at": "20:46",
+  "hud": "Wave 1/15 · Hire from your warband"
  }
 ]

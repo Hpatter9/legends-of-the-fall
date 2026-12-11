@@ -111,3 +111,52 @@ casts, were removed). What it reached, by shot:
    style (`.coWait`), gold only once it can be pressed.
 6. **A lone summoned card says "Tap the card to turn it"** (`gacha.ts`, `.tarotTap`): walk 2 sat on the first summon's single face-down
    card, which has no "Flip all" under it and nothing saying what to do; the line goes as the card turns.
+7. **Spells that come mid-run reach the fight** (`SpellFan.stale`, read by `refreshSpells`): walk 2 raised the Mage Tower between runs
+   while the camp was open and began the next run as it was being built; the tower stood during wave 1, the coach's "Your king's magic"
+   came, but the fan had been built with no spell, so it showed only the Decree's crown and "Cast to go on" could never be done (205; the
+   walk sat there half an hour). The fan is now built again, while shut, whenever the spells on offer are not those it holds, and the book
+   comes with its flourish (224).
+8. **The aiming card is placed against the spell button itself** (not the picked spell's node), so at 393 it goes to the top rather than
+   over the button's ✕ (225 shows it before this; `test/first-hour-2.test.ts` holds the 393 numbers).
+
+## Walk 2: a fresh save at 393x852 to the first spell
+
+`docs/samples/first-hour-3/walk2/` (shots 001–293, `log.json`, `metrics.json`): the first king, The Holy, played by touch, in three legs on
+one save (the tool was mended twice: it now turns a summoned card, and the fan above was fixed; the walk then went on from its save). Runs by
+their recaps (the tool's own run count slipped by one on its resume):
+
+| Run | Heroes at its start | Result | Stars after | Crowns after |
+|---|---|---|---|---|
+| 1 (guided) | 3 | won (047) | 3 | 505 (560 with the first deeds, and 10 stones) |
+| 2 | 4 | lost (107) | 3 | 811 |
+| 3 | 4 | won (153) | 6 | 1163 |
+| 4 | 4 | lost (184) | 6 | 1636 |
+| 5 | 4 | lost (263) | 6 | 1568 |
+| 6 | 4 | lost (293) | 6 | 1730 |
+
+Wins: 2 of 6 (the guided run and the Orc Warband's Hard). The walk is a simple bot; it lost the Undead Legion each time.
+
+**When each building could be built, and when it was:**
+
+| Building (gate, cost) | Buildable from | Stars, crowns then | Raised |
+|---|---|---|---|
+| Summoning Sanctum (0, free) | the guided run's result | 3, 505 | at once (053–056); first summon 058–061, four heroes |
+| Hall of Heroes (1, 50) | as the Sanctum stood | 3, 560 | after run 2 (3, 811) |
+| Mage Tower (3, 80) | as the Hall stood | 3, about 811 | after run 4 (6, 1636): see below |
+| Reliquary (5, 60) | run 3's win | 6, 1163 | after run 5's start (6, 1558) |
+| Eidolon Shrine (8, 400) | not reached | 6 after run 6 | — |
+
+What it says:
+
+- **The first three gates (0, 1, 3) all open at the guided run's 3 stars**, so they do not pace anything; the camp's one call at a time
+  does. Stars come in threes (a tier won), so a 1 behaves as a 3 and a 5 as a 6.
+- **The Mage Tower stood open for two runs unbuilt**, because after a win the next army's War Room card and the War Council lead straight to
+  the next march, and the call waits on the camp page under them; the walk raised it only once a loss left it on the camp. A real player
+  could do the same. Proposal: on a win in the first hours, while a gate's call stands open and affordable, hold the next army's card as
+  the Sanctum's is held (one time per gate), so the call is the first thing seen.
+- **Crowns are never the limit**: 1,730 in hand by run 6, against costs of 50 to 400.
+- **The Shrine at 8 is far for this player**: the walk sat at 6 stars for three runs, beaten by the Undead Legion with four heroes. Since
+  stars come in threes, 8 means a third tier won (9). Proposal: keep 8 (it is a late reward), or 6 if the Shrine should come with the
+  first Hard win; the gates 1 and 5 could read 3 and 6, as they behave.
+- **Four heroes, and no fifth.** The first summon gives four before run 2, as asked; but the stones that follow are one shard each, so the
+  band stayed at four through run 6 ("4 of 5 placed"). The losses to the Undead Legion look to come from that more than from the gates.
