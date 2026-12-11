@@ -411,7 +411,8 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
     assert.equal(at.y, 852 - 8 - 150);
     const btn = { x: 320, y: 760, w: 64, h: 64 };
     const up = aimPlace(size, view, btn);
-    assert.ok(up.y + size.h <= btn.y, 'above the spell button');
+    const w = up.w ?? size.w;
+    assert.ok(up.x + w <= btn.x, 'beside the spell button, clear of it');
     assert.ok(up.y >= view.h * 0.62 || up.y + size.h <= view.h * 0.3, 'never in the middle');
   });
   it('a lone summoned card says to tap it, and the line goes as it turns', () => {
@@ -423,10 +424,15 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
     assert.match(readFileSync('src/spellFan.ts', 'utf8'), /stale\(\): boolean \{\s*return this\.host\.spells\(\)\.join\(\) !== this\.ids\.join\(\);/);
     assert.match(readFileSync('src/main.ts', 'utf8'), /if \(!this\.fan\.open && !this\.fan\.pressing && this\.fan\.stale\(\)\) this\.buildSpells\(\);/);
   });
-  it('at 393x852 the aiming card clears the spell button by going to the top, out of the board\'s middle', () => {
+  it('at 393x852 the aiming card narrows to stand low beside the spell button, the whole board clear (walk 3: foes at the top)', () => {
     // (the card about 340x200; the spell button low on the right, as the walk measured it)
     const at = aimPlace({ w: 340, h: 200 }, { w: 393, h: 852 }, { x: 314, y: 662, w: 78, h: 86 });
-    assert.equal(at.y, 8);
+    assert.equal(at.x, 8);
+    assert.equal(at.w, 298);
+    assert.ok(at.y >= 852 * 0.62, 'low, over the heroes\' rows');
+    // (a phone too narrow for it beside the button: the top, as before)
+    assert.equal(aimPlace({ w: 340, h: 200 }, { w: 300, h: 852 }, { x: 222, y: 662, w: 78, h: 86 }).y, 8);
+    assert.match(readFileSync('src/firstSteps.ts', 'utf8'), /width: narrow \}\);/);
     const low = aimPlace({ w: 340, h: 200 }, { w: 393, h: 852 }, null);
     assert.ok(low.y >= 852 * 0.62, 'with no button in the way it stays low');
   });

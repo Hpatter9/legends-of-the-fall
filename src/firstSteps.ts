@@ -251,7 +251,9 @@ class Coach {
     }
     hand.hidden = aiming;
     const at = aiming ? aimPlace(size, { w: W, h: H }, ((b) => (b ? boxOf(b, 6) : null))(q('#spellBtn'))) : placeCoach(lit, keep, size, { w: W, h: H }, 40, 8, 0);
-    Object.assign(card.style, { left: `${at.x}px`, top: `${at.y}px` });
+    // (FIRST-HOUR-3: while aiming the card may narrow to stand beside the spell button)
+    const narrow = 'w' in at && at.w ? `${at.w}px` : '';
+    Object.assign(card.style, { left: `${at.x}px`, top: `${at.y}px`, width: narrow });
     card.dataset.side = at.side;
   }
 

@@ -533,13 +533,20 @@ export function placeCoach(anchor: CoachBox, keep: readonly CoachBox[], size: { 
 
 /** FIRST-HOUR-3: where the spell's card goes while a spell waits for its tile: low on the screen, clear of the board's middle where the
  *  player aims, and above the spell button (`button`) if the bottom would cover it. Centred across. */
-export function aimPlace(size: { w: number; h: number }, view: { w: number; h: number }, button: CoachBox | null, margin = 8): { x: number; y: number; side: 'above' | 'below' } {
+export function aimPlace(size: { w: number; h: number }, view: { w: number; h: number }, button: CoachBox | null, margin = 8): { x: number; y: number; side: 'above' | 'below'; w?: number } {
   const x = Math.max(margin, (view.w - size.w) / 2);
-  let y = view.h - margin - size.h;
-  if (button && meets({ x, y, w: size.w, h: size.h }, button)) y = Math.max(margin, button.y - margin - size.h);
-  // (never into the board's middle third: the top of the screen instead)
-  if (y < view.h * 0.62 && y + size.h > view.h * 0.3) y = margin;
-  return { x, y, side: 'above' };
+  const y = view.h - margin - size.h;
+  if (!button || !meets({ x, y, w: size.w, h: size.h }, button)) return { x, y, side: 'above' };
+  // (the spell button in the way: the card narrows to stand low beside it, over the heroes' rows, the whole board clear for the aim;
+  // its height grows as its words wrap)
+  const w = Math.floor(button.x - 2 * margin);
+  if (w >= 220) {
+    const h = size.w > w ? Math.ceil((size.h * size.w) / w) : size.h;
+    const low = view.h - margin - h;
+    if (low >= view.h * 0.62) return { x: margin, y: low, side: 'above', w };
+  }
+  // (no room beside it: the top of the screen instead, out of the board's middle third)
+  return { x, y: margin, side: 'above' };
 }
 
 /** FIRST-HOUR-3: on a step that waits for something done, the shut button says what does it ("Cast to go on"), in the quiet style; it
