@@ -38,7 +38,54 @@ moves, no animation runs and the viewport is not scaled, so the page gives no re
 gesture detection over the map's canvas (`touch-action: none`) under the drawer. It should still be tried on a real phone at that size;
 the play tool taps a row near its top.
 
+## Two fixes the walk asked for
+
+- **The build list leads with the building the camp calls for.** With the Mage Tower and the Reliquary both offered (6 stars), the camp
+  said "Raise the Mage Tower" but the plot's list put the Reliquary first, and the walk built it (shot 420). The gate buildings now come in
+  the gates' own order (`buildRows`, `GATE_ORDER`), so the next gate heads the list (`keep-map` and `first-hour-2` tests).
+- **No build's card stops a fight.** A gate building finished in real time during a fight and its card ("The Hall of Heroes stands", "The
+  king's relics") came up over the fight (shots 396, 436). Now a gate building that stands while a fight runs keeps its card for the next
+  deploy screen (first, alone) or the camp (`main.ts` `gateWaiting`).
+
 ## The play-through
 
-`tools/new-player/play.mjs` now follows the camp's "Raise the …" call to the Castle, taps the building's spot (or an open plot's "+" and
-the row) and Build, as a player would. The walk, its numbered shots and its diary: `docs/samples/first-hour-3/` and below.
+`tools/new-player/play.mjs` now follows the camp's "Raise the …" call to the Castle (from the Battle tab only), taps the building's spot or
+an open plot's "+" and the first row the list offers, then Build, and casts as the spell's mark says (button, spell, a tile above the card).
+A fresh save at 393x852, the first king and The Holy, played by touch: 542 shots numbered 001 to 615 in `docs/samples/first-hour-3/` (with `log.json`),
+in four legs on one save (the tool stopped and was mended three times; the shots go on in number, and 508 to 598, the stuck legs' repeated
+casts, were removed). What it reached, by shot:
+
+| Shot | Moment |
+|---|---|
+| 001–005 | the title card, the king, the band |
+| 006–046 | the guided run: hire, place, merge, the waves; the Orc Warband won at wave 15 (049) |
+| 050–053 | the camp after it: the Pause and Daily cards, then the Undead Legion's War Room card and "Your warband" |
+| 091 | "Raise the Sanctum", the coach's mark on the camp's call (after run 2: see the diary) |
+| 260–263 | the call, the map glided to the Sanctum's spot, its card, "The Summoning Sanctum stands" |
+| 265–268 | "Your first summon", Recruit, a stone spent; 271–273 the new hero's reveal; 284–285 the War Council with four |
+| 377–379, 396–398 | the Hall of Heroes raised; its card (over a fight, now fixed), the talents and Hero Field cards |
+| 414 | "Your heroes" on the Heroes tab, once the Hall stands |
+| 417–420 | "Raise the Mage Tower": the plot's list, the Reliquary first (now fixed), the Reliquary raised |
+| 436–444 | the Reliquary stands: the king's relics, the first relic, the Relic Altar (6 stars) |
+| 466–468, 484 | the Mage Tower raised; "The Mage Tower stands" |
+| 485–486 | the second spell slot; "Your king's magic" in the first fight with the spells open |
+| 606–608 | the first spell: the fan, aimed, cast; 610 the fan with Ember and Hearthfire |
+
+## Diary: what still jars
+
+1. **The first nudge after the guided run is not the Sanctum.** After the Orc Warband was won, the camp showed the Pause and Daily cards,
+   then the next army's War Room card ("Undead Legion", 052) and the War Council: the way on was to march, and the Sanctum's mark only came
+   after run 2 (091). The camp's own call ("Raise the Summoning Sanctum") was on the screen, under the cards. The next army's card should
+   wait until the Sanctum stands, or the Sanctum's mark come before it.
+2. **The Castle's tutorial card comes on a deploy screen** ("The Castle opens", 063, run 2's first deploy), because FIRST-HOUR-2 tells a
+   fight's tutorials on the deploy in the first runs. It reads oddly mid-run; it belongs to the camp (the Castle tab, or the camp's call).
+3. **Three heroes for a long time.** Until the first summon the band is the starter's three, so every deploy says "3 of 5 placed"
+   (run 1 to run 6 here). The walk (a simple bot) won 2 of its first 9 runs, losing the Undead Legion and the Orc Warband's Hard tier.
+4. **Hours without spells.** With the Mage Tower at 3 stars, the first fights have only a dim Decree in the fan (066, 107: an empty fan),
+   a lone button that does nothing yet. Hiding the fan until a spell or the Decree can be cast would read better.
+5. **The spell's mark once a spell is picked.** The card moves up over the board's middle, where a player would tap a foe (505–507), and
+   its ring then frames an empty square at the lower right. The card should drop to the bottom (or step aside) while a spell is aimed, and
+   its ring follow the board.
+6. **A do-it card's gold Next does nothing** (FIRST-HOUR-2's "Next loud"): on the spell's mark it reads as the way on but is shut until
+   the cast. A different word there ("Cast to go on") would say it.
+7. **The 412x915 build-list tap** (above): not seen on 393 or 360; to try on a phone.

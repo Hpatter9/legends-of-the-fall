@@ -3054,5 +3054,1917 @@
   "words": "2459\n11\n7\n◆7\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
   "at": "0:17",
   "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 383,
+  "file": "383-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "THE WAR ROOM\nArmies\nBack",
+  "at": "0:20",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 384,
+  "file": "384-the-war-table.jpg",
+  "label": "the war table",
+  "words": "",
+  "at": "0:21",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 385,
+  "file": "385-card-orc-warband.jpg",
+  "label": "card: Orc Warband",
+  "words": "THE WAR ROOM\nOrc Warband\n 6/11 · beaten\nOverview\nTiers & rewards\nParty Strength\n10,930\nStretch\nChallenge estimate · review your party before marching\nWEAK TO\nGuardian\n(Karim)\nMarksman\nRESISTS\nBeast\nBrutes who charge in a mob: they break on a held shield and fall to arrows before they close; a match for any beast in a brawl.\nGrunts, archers and brutes behind a warlord.\n15 waves · led by the Orc Warlord · best wave 15\nElite · 0/3 stars · change it on Tiers & rewards\nSuggested challenge · Elite · Stretch\nPrepare Battle · Elite\nBack",
+  "at": "0:24",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 386,
+  "file": "386-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": " March with this warband",
+  "at": "0:26",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 387,
+  "file": "387-the-war-council.jpg",
+  "label": "the war council",
+  "words": " March with this warband",
+  "at": "0:27",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 388,
+  "file": "388-war-council-before-the-march.jpg",
+  "label": "war council before the march",
+  "words": "",
+  "at": "0:28",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 389,
+  "file": "389-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": " March with this warband",
+  "at": "0:32",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 390,
+  "file": "390-the-war-council.jpg",
+  "label": "the war council",
+  "words": " March with this warband",
+  "at": "0:33",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 391,
+  "file": "391-war-council-before-the-march.jpg",
+  "label": "war council before the march",
+  "words": "",
+  "at": "0:34",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 392,
+  "file": "392-run-12-wave-1-deploy.jpg",
+  "label": "run 12 wave 1: deploy",
+  "words": "Wave 1/15 · Hire from your warband",
+  "at": "0:55",
+  "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 393,
+  "file": "393-wave-1-15-ready-to-fight.jpg",
+  "label": "Wave 1/15: ready to fight",
+  "words": "Wave 1/15 · 1 of 5 placed",
+  "at": "1:04",
+  "hud": "Wave 1/15 · 1 of 5 placed"
+ },
+ {
+  "n": 394,
+  "file": "394-run-12-wave-1-fighting.jpg",
+  "label": "run 12 wave 1: fighting",
+  "words": "Wave 1/15 · Fight!",
+  "at": "1:10",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 395,
+  "file": "395-the-spell-fan-open.jpg",
+  "label": "the spell fan open",
+  "words": "[\"Decree: Red Sky [sfNode sfDecree dim]\"]",
+  "at": "1:13",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 396,
+  "file": "396-card-the-hall-of-heroes-stands.jpg",
+  "label": "card: The Hall of Heroes stands",
+  "words": "BUILT\nThe Hall of Heroes stands\nYour heroes between battles: their ranks, skills and the Hall’s strength.\nYour heroes gather here between battles, their ranks and skills a tap away. The Heroes tab is open.\nClose\nTo the Hall",
+  "at": "1:15",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 397,
+  "file": "397-card-talent-points.jpg",
+  "label": "card: Talent points",
+  "words": "A WORD OF ADVICE\nTalent points\nA hero earns a talent point every few levels.\nTap a hero here on the Hero Field and spend its points on its Progression page, to change how it fights.\n1 of 2\nGot it · next",
+  "at": "1:18",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 398,
+  "file": "398-card-the-hero-field.jpg",
+  "label": "card: The Hero Field",
+  "words": "A WORD OF ADVICE\nThe Hero Field\nYour heroes stand on this plain in rows: drag to look along them, pinch to look closer.\nTap a hero for its sheet, to upgrade it and spend its talents; a gold chevron means an upgrade is ready.\nThe shadowed crowd behind them are heroes still to unlock: tap it to learn how.\n2 of 2\nGot it",
+  "at": "1:21",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 399,
+  "file": "399-run-12-wave-2-deploy.jpg",
+  "label": "run 12 wave 2: deploy",
+  "words": "Wave 2/15 · 1 of 5 placed",
+  "at": "2:02",
+  "hud": "Wave 2/15 · 1 of 5 placed"
+ },
+ {
+  "n": 400,
+  "file": "400-wave-2-15-ready-to-fight.jpg",
+  "label": "Wave 2/15: ready to fight",
+  "words": "Wave 2/15 · 1 of 5 placed",
+  "at": "2:03",
+  "hud": "Wave 2/15 · 1 of 5 placed"
+ },
+ {
+  "n": 401,
+  "file": "401-run-12-wave-2-fighting.jpg",
+  "label": "run 12 wave 2: fighting",
+  "words": "Wave 2/15 · Fight!",
+  "at": "2:09",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 402,
+  "file": "402-run-12-wave-3-deploy.jpg",
+  "label": "run 12 wave 3: deploy",
+  "words": "Wave 3/15 · 1 of 5 placed",
+  "at": "2:40",
+  "hud": "Wave 3/15 · 1 of 5 placed"
+ },
+ {
+  "n": 403,
+  "file": "403-wave-3-15-ready-to-fight.jpg",
+  "label": "Wave 3/15: ready to fight",
+  "words": "Wave 3/15 · 2 of 5 placed",
+  "at": "2:52",
+  "hud": "Wave 3/15 · 2 of 5 placed"
+ },
+ {
+  "n": 404,
+  "file": "404-run-12-wave-3-fighting.jpg",
+  "label": "run 12 wave 3: fighting",
+  "words": "Wave 3/15 · Fight!",
+  "at": "2:59",
+  "hud": "Wave 3/15 · Fight!"
+ },
+ {
+  "n": 405,
+  "file": "405-wave-4-15-ready-to-fight.jpg",
+  "label": "Wave 4/15: ready to fight",
+  "words": "Wave 4/15 · 2 of 5 placed",
+  "at": "3:24",
+  "hud": "Wave 4/15 · 2 of 5 placed"
+ },
+ {
+  "n": 406,
+  "file": "406-run-12-wave-5-deploy.jpg",
+  "label": "run 12 wave 5: deploy",
+  "words": "Wave 5/15 · 2 of 5 placed",
+  "at": "3:49",
+  "hud": "Wave 5/15 · 2 of 5 placed"
+ },
+ {
+  "n": 407,
+  "file": "407-wave-5-15-ready-to-fight.jpg",
+  "label": "Wave 5/15: ready to fight",
+  "words": "Wave 5/15 · 2 of 5 placed",
+  "at": "3:56",
+  "hud": "Wave 5/15 · 2 of 5 placed"
+ },
+ {
+  "n": 408,
+  "file": "408-wave-6-15-ready-to-fight.jpg",
+  "label": "Wave 6/15: ready to fight",
+  "words": "Wave 6/15 · 2 of 5 placed",
+  "at": "4:27",
+  "hud": "Wave 6/15 · 2 of 5 placed"
+ },
+ {
+  "n": 409,
+  "file": "409-wave-7-15-ready-to-fight.jpg",
+  "label": "Wave 7/15: ready to fight",
+  "words": "Wave 7/15 · 2 of 5 placed",
+  "at": "4:58",
+  "hud": "Wave 7/15 · 2 of 5 placed"
+ },
+ {
+  "n": 410,
+  "file": "410-place-the-paladin-ready-to-fight.jpg",
+  "label": "Place the Paladin: ready to fight",
+  "words": "Place the Paladin",
+  "at": "5:44",
+  "hud": "Place the Paladin"
+ },
+ {
+  "n": 411,
+  "file": "411-run-12-wave-10-deploy.jpg",
+  "label": "run 12 wave 10: deploy",
+  "words": "Wave 10/15 · 2 of 5 placed",
+  "at": "7:05",
+  "hud": "Wave 10/15 · 2 of 5 placed"
+ },
+ {
+  "n": 412,
+  "file": "412-next-run-recap.jpg",
+  "label": "next: Run recap",
+  "words": "Run recap",
+  "at": "8:12",
+  "hud": "Defeat"
+ },
+ {
+  "n": 413,
+  "file": "413-recap.jpg",
+  "label": "recap",
+  "words": "DEFEAT\nRun over\nWAVES CLEARED\n10\nTIME FOUGHT\n6:02\nGOLD SPENT\n780\nLIVES SPENT\n10\nSkip ▸▸\nThe Orc Warband held at wave 11 of 15\nA temporary setback. The heroes are soaking their bruises in vinegar.\nHow to come back stronger\nTrain your heroes: the Orc Warband on Elite is meant for level 45, and your party averages level 25.\nHeroes\nDrop back to Hard for a while. The XP still counts, and so does your dignity.\nArmies\nPaladin has 8 talent points unspent. Points in the pocket stop no axes.\nTalents\n4 unopened chests wait at the camp, bottom left of the Battle tab. They will not open themselves.\nChests\nTHE COMPANY\nLv 22\nCyra\nMVP\nLEVEL UP!\n+6,528 XP\nNext 3,250\nLV\n21\n→\n22\n+1\nHP\n738\n→\n750\n+12\nATK\n95\n→\n97\n+2\nLv 25\nKarim\nLEVEL UP!\n+5,040 XP\nNext 5,630\nLV\n24\n→\n25\n+1\nHP\n1,126\n→\n1,185\n+59\nATK\n46\n→\n48\n+2\nMVP OF THE FIGHT\nCyra, Keeper of the Astrolabe\nCut through the ranks · 33,157 damage · 24 felled\nSPOILS OF THE RUN\nMONEY\nCROWNS\n+0\nGEAR\nBulwark rune II\nRare · In the run's pack\nEmber rune I\nCommon · In the run's pack\nHawk rune I ×3\nCommon · In the run's pack\nArcana rune I ×2\nCommon · In the run's pack\nWellspring rune I\nCommon · In the run's pack\nCOMPANY PERFORMANCE\nCyra\nKeeper of the Astrolabe\nMVP\nDamage\n33,157\nHealing\n0\nKills\n24\nKarim\nDamage\n19,184\nHealing\n6,928\nKills\n24\nNews of the run\nYour phone is working hard: running cooler for now, as the battery saver does\nDivine Smite reached Level 4!\nContinue",
+  "at": "8:14",
+  "hud": "Defeat"
+ },
+ {
+  "n": 414,
+  "file": "414-coach-your-heroes.jpg",
+  "label": "coach: Your heroes",
+  "words": "AROUND THE KEEP\nYour heroes\nThe Hall of Heroes stands. Heroes keep their levels after a run: in the Heroes tab, tap one for its skills and rank.\nSkip tutorial\nNext",
+  "at": "8:17",
+  "hud": "Defeat"
+ },
+ {
+  "n": 415,
+  "file": "415-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "2503\n11\n8\n◆8\nArmies 1/9 ·  6\nThe Hero Field\n4 of 70 heroes\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "8:18",
+  "hud": "Defeat"
+ },
+ {
+  "n": 416,
+  "file": "416-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "2503\n11\n8\n◆8\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\n⌂ Raise the Mage Tower in the Castle\nCHOOSE YOUR BATTLE\nThe Orc Warband stopped you at wave 11/15. Heroes keep their levels: go again.\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "8:21",
+  "hud": "Defeat"
+ },
+ {
+  "n": 417,
+  "file": "417-camp-raise-the-mage-tower-in-the-castle.jpg",
+  "label": "camp: ⌂ Raise the Mage Tower in the Castle",
+  "words": "2503\n11\n8\n◆8\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\n⌂ Raise the Mage Tower in the Castle\nCHOOSE YOUR BATTLE\nThe Orc Warband stopped you at wave 11/15. Heroes keep their levels: go again.\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "8:22",
+  "hud": "Defeat"
+ },
+ {
+  "n": 418,
+  "file": "418-castle-the-map-glided-to-the-spells-s-bu.jpg",
+  "label": "castle: the map glided to the spells's building",
+  "words": "",
+  "at": "8:24",
+  "hud": "Defeat"
+ },
+ {
+  "n": 419,
+  "file": "419-card-an-open-plot.jpg",
+  "label": "card: An open plot",
+  "words": "THE KEEP\nAn open plot\nBuild on the north side, near the keep\nReliquary\n60 crowns · 1:00\n+5% hero attack\nMage Tower\n80 crowns · 1:00\n+12% mana recovery\nTreasury\n50 crowns · 1:00\n+10 starting gold\nBarracks\n60 crowns · 1:00\n+6% hero health\nStable\n60 crowns · 1:00\n+4% movement speed\nLibrary\n60 crowns · 1:00\n+6% battle XP\nClose\nPage 1 of 2 ›",
+  "at": "8:27",
+  "hud": "Defeat"
+ },
+ {
+  "n": 420,
+  "file": "420-card-reliquary.jpg",
+  "label": "card: Reliquary",
+  "words": "THE KEEP\nReliquary\nnot built yet\nOpen the Reliquary\nThe keep's relics behind glass, and the old weapon racks: your heroes hit harder, and its keepers find more relic shards.\nNow: nothing yet\nLevel 1: +5% attack for every hero\nEach level: +5% attack for every hero; more relic shards at levels 2, 4 and 6. Upgrades last for every run you start from now on.\nIt will stand on the north side, near the keep.\nClose\nBuild ·\n60\n1:00",
+  "at": "8:28",
+  "hud": "Defeat"
+ },
+ {
+  "n": 421,
+  "file": "421-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "2443\n11\n8\n◆8\nArmies 1/9 ·  6\nThe Keep\n\nCastle rank 0 of 47\n\nShop\nCodex\nTrophies\n⚒ Reliquary · Lv 1 · 59s\n◎\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "8:30",
+  "hud": "Defeat"
+ },
+ {
+  "n": 422,
+  "file": "422-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "2443\n11\n8\n◆8\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "8:33",
+  "hud": "Defeat"
+ },
+ {
+  "n": 423,
+  "file": "423-battle-tab-choose-your-battle.jpg",
+  "label": "battle tab: choose your battle",
+  "words": "2443\n11\n8\n◆8\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "8:34",
+  "hud": "Defeat"
+ },
+ {
+  "n": 424,
+  "file": "424-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "THE WAR ROOM\nArmies\nBack",
+  "at": "8:37",
+  "hud": "Defeat"
+ },
+ {
+  "n": 425,
+  "file": "425-the-war-table.jpg",
+  "label": "the war table",
+  "words": "",
+  "at": "8:37",
+  "hud": "Defeat"
+ },
+ {
+  "n": 426,
+  "file": "426-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": " March with this warband",
+  "at": "8:42",
+  "hud": "Defeat"
+ },
+ {
+  "n": 427,
+  "file": "427-the-war-council.jpg",
+  "label": "the war council",
+  "words": " March with this warband",
+  "at": "8:42",
+  "hud": "Defeat"
+ },
+ {
+  "n": 428,
+  "file": "428-war-council-before-the-march.jpg",
+  "label": "war council before the march",
+  "words": "",
+  "at": "8:43",
+  "hud": "Defeat"
+ },
+ {
+  "n": 429,
+  "file": "429-run-13-wave-1-deploy.jpg",
+  "label": "run 13 wave 1: deploy",
+  "words": "Wave 1/15 · Hire from your warband",
+  "at": "8:48",
+  "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 430,
+  "file": "430-wave-1-15-ready-to-fight.jpg",
+  "label": "Wave 1/15: ready to fight",
+  "words": "Wave 1/15 · 1 of 5 placed",
+  "at": "8:56",
+  "hud": "Wave 1/15 · 1 of 5 placed"
+ },
+ {
+  "n": 431,
+  "file": "431-run-13-wave-1-fighting.jpg",
+  "label": "run 13 wave 1: fighting",
+  "words": "Wave 1/15 · Fight!",
+  "at": "9:02",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 432,
+  "file": "432-the-spell-fan-open.jpg",
+  "label": "the spell fan open",
+  "words": "[\"Decree: Red Sky [sfNode sfDecree dim]\"]",
+  "at": "9:04",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 433,
+  "file": "433-run-13-wave-2-deploy.jpg",
+  "label": "run 13 wave 2: deploy",
+  "words": "Wave 2/15 · 1 of 5 placed",
+  "at": "9:25",
+  "hud": "Wave 2/15 · 1 of 5 placed"
+ },
+ {
+  "n": 434,
+  "file": "434-wave-2-15-ready-to-fight.jpg",
+  "label": "Wave 2/15: ready to fight",
+  "words": "Wave 2/15 · 1 of 5 placed",
+  "at": "9:27",
+  "hud": "Wave 2/15 · 1 of 5 placed"
+ },
+ {
+  "n": 435,
+  "file": "435-run-13-wave-2-fighting.jpg",
+  "label": "run 13 wave 2: fighting",
+  "words": "Wave 2/15 · Fight!",
+  "at": "9:34",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 436,
+  "file": "436-card-the-king-s-relics.jpg",
+  "label": "card: The king’s relics",
+  "words": "THE RELIQUARY STANDS\nThe king’s relics\nThree relics for the whole party, in every battle\nA relic is a treasure the king keeps for good and carries into every battle, three at a time, each giving the whole party a lasting edge, and each growing from Rank I to V as you gather its shards.\nSquire's Signet\nBarracks Quilt\nRoyal Scribe's Inkwell\nThe king carries these three from now on. More are won in chests, first clears, at Hester’s and at the Relic Altar.\nClose\nSee the Reliquary",
+  "at": "9:35",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 437,
+  "file": "437-card-blooded-whetstone.jpg",
+  "label": "card: Blooded Whetstone",
+  "words": "A RELIC IS YOURS\nBlooded Whetstone\nRare · Rank III\nUnlocked!\n+3% attack for each foe felled this wave, up to +18%.\nSplendid",
+  "at": "9:37",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 438,
+  "file": "438-card-the-reliquary.jpg",
+  "label": "card: The Reliquary",
+  "words": "THE LAST KEEP\nThe Reliquary\n4 of 20 relics held · the king carries three: tap a socket to set one\nSquire's Signet\nBarracks Quilt\nRoyal Scribe's Inkwell\nCOMMON\nSquire's Signet\n0 / 3\n1\nBarracks Quilt\n0 / 3\n2\nRoyal Scribe's Inkwell\n0 / 3\n3\n???\n0 / 3\n???\n0 / 3\n‹\n›\nBack\nRelic Altar",
+  "at": "9:40",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 439,
+  "file": "439-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n11 stones held\nA Legendary's shards in 30 pulls at most\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull ×10 · 10 stones",
+  "at": "9:43",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 440,
+  "file": "440-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n1 stone held\nA Legendary's shards in 20 pulls at most\n×2\n×2\n×2\nRank up\n×2\n×2\nRank up\n×2\n×2\n×2\n×2\nRank up\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "9:46",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 441,
+  "file": "441-card-barracks-quilt.jpg",
+  "label": "card: Barracks Quilt",
+  "words": "A RELIC GROWS\nBarracks Quilt\nCommon · Rank III\nRank I → Rank III\nBarracks Quilt\nHealth +8% → +12%\nSplendid",
+  "at": "9:48",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 442,
+  "file": "442-card-royal-scribe-s-inkwell.jpg",
+  "label": "card: Royal Scribe's Inkwell",
+  "words": "A RELIC GROWS\nRoyal Scribe's Inkwell\nCommon · Rank II\nRank I → Rank II\nRoyal Scribe's Inkwell\nMana +1 → +1.5\nSplendid",
+  "at": "9:51",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 443,
+  "file": "443-card-squire-s-signet.jpg",
+  "label": "card: Squire's Signet",
+  "words": "A RELIC GROWS\nSquire's Signet\nCommon · Rank II\nRank I → Rank II\nSquire's Signet\nAttack +6% → +8%\nSplendid",
+  "at": "9:55",
+  "hud": "Victory"
+ },
+ {
+  "n": 444,
+  "file": "444-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n0 stones held\nA Legendary's shards in 19 pulls at most\n×2\nRank up\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "9:57",
+  "hud": "Victory"
+ },
+ {
+  "n": 445,
+  "file": "445-run-13-wave-3-deploy.jpg",
+  "label": "run 13 wave 3: deploy",
+  "words": "Wave 3/15 · 1 of 5 placed",
+  "at": "9:59",
+  "hud": "Wave 3/15 · 1 of 5 placed"
+ },
+ {
+  "n": 446,
+  "file": "446-wave-3-15-ready-to-fight.jpg",
+  "label": "Wave 3/15: ready to fight",
+  "words": "Wave 3/15 · 3 of 5 placed",
+  "at": "10:10",
+  "hud": "Wave 3/15 · 3 of 5 placed"
+ },
+ {
+  "n": 447,
+  "file": "447-run-13-wave-3-fighting.jpg",
+  "label": "run 13 wave 3: fighting",
+  "words": "Wave 3/15 · Fight!",
+  "at": "10:16",
+  "hud": "Wave 3/15 · Fight!"
+ },
+ {
+  "n": 448,
+  "file": "448-wave-4-15-ready-to-fight.jpg",
+  "label": "Wave 4/15: ready to fight",
+  "words": "Wave 4/15 · 3 of 5 placed",
+  "at": "10:40",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 449,
+  "file": "449-run-13-wave-5-deploy.jpg",
+  "label": "run 13 wave 5: deploy",
+  "words": "Wave 5/15 · 3 of 5 placed",
+  "at": "11:02",
+  "hud": "Wave 5/15 · 3 of 5 placed"
+ },
+ {
+  "n": 450,
+  "file": "450-wave-5-15-ready-to-fight.jpg",
+  "label": "Wave 5/15: ready to fight",
+  "words": "Wave 5/15 · 4 of 5 placed",
+  "at": "11:09",
+  "hud": "Wave 5/15 · 4 of 5 placed"
+ },
+ {
+  "n": 451,
+  "file": "451-wave-6-15-ready-to-fight.jpg",
+  "label": "Wave 6/15: ready to fight",
+  "words": "Wave 6/15 · 4 of 5 placed",
+  "at": "11:40",
+  "hud": "Wave 6/15 · 4 of 5 placed"
+ },
+ {
+  "n": 452,
+  "file": "452-wave-7-15-ready-to-fight.jpg",
+  "label": "Wave 7/15: ready to fight",
+  "words": "Wave 7/15 · 4 of 5 placed",
+  "at": "12:09",
+  "hud": "Wave 7/15 · 4 of 5 placed"
+ },
+ {
+  "n": 453,
+  "file": "453-wave-8-15-ready-to-fight.jpg",
+  "label": "Wave 8/15: ready to fight",
+  "words": "Wave 8/15 · Boss · 4 of 5 placed",
+  "at": "12:37",
+  "hud": "Wave 8/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 454,
+  "file": "454-wave-9-15-ready-to-fight.jpg",
+  "label": "Wave 9/15: ready to fight",
+  "words": "Wave 9/15 · 4 of 5 placed",
+  "at": "13:14",
+  "hud": "Wave 9/15 · 4 of 5 placed"
+ },
+ {
+  "n": 455,
+  "file": "455-run-13-wave-10-deploy.jpg",
+  "label": "run 13 wave 10: deploy",
+  "words": "Wave 10/15 · 4 of 5 placed",
+  "at": "13:40",
+  "hud": "Wave 10/15 · 4 of 5 placed"
+ },
+ {
+  "n": 456,
+  "file": "456-wave-10-15-ready-to-fight.jpg",
+  "label": "Wave 10/15: ready to fight",
+  "words": "Wave 10/15 · 4 of 5 placed",
+  "at": "13:43",
+  "hud": "Wave 10/15 · 4 of 5 placed"
+ },
+ {
+  "n": 457,
+  "file": "457-wave-11-15-ready-to-fight.jpg",
+  "label": "Wave 11/15: ready to fight",
+  "words": "Wave 11/15 · 4 of 5 placed",
+  "at": "14:12",
+  "hud": "Wave 11/15 · 4 of 5 placed"
+ },
+ {
+  "n": 458,
+  "file": "458-wave-12-15-ready-to-fight.jpg",
+  "label": "Wave 12/15: ready to fight",
+  "words": "Wave 12/15 · 4 of 5 placed",
+  "at": "14:46",
+  "hud": "Wave 12/15 · 4 of 5 placed"
+ },
+ {
+  "n": 459,
+  "file": "459-wave-13-15-ready-to-fight.jpg",
+  "label": "Wave 13/15: ready to fight",
+  "words": "Wave 13/15 · 4 of 5 placed",
+  "at": "15:12",
+  "hud": "Wave 13/15 · 4 of 5 placed"
+ },
+ {
+  "n": 460,
+  "file": "460-run-13-wave-14-deploy.jpg",
+  "label": "run 13 wave 14: deploy",
+  "words": "Wave 14/15 · 4 of 5 placed",
+  "at": "15:43",
+  "hud": "Wave 14/15 · 4 of 5 placed"
+ },
+ {
+  "n": 461,
+  "file": "461-wave-14-15-ready-to-fight.jpg",
+  "label": "Wave 14/15: ready to fight",
+  "words": "Wave 14/15 · 4 of 5 placed",
+  "at": "15:51",
+  "hud": "Wave 14/15 · 4 of 5 placed"
+ },
+ {
+  "n": 462,
+  "file": "462-run-13-wave-15-deploy.jpg",
+  "label": "run 13 wave 15: deploy",
+  "words": "Wave 15/15 · Boss · 4 of 5 placed",
+  "at": "16:15",
+  "hud": "Wave 15/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 463,
+  "file": "463-wave-15-15-ready-to-fight.jpg",
+  "label": "Wave 15/15: ready to fight",
+  "words": "Wave 15/15 · Boss · 4 of 5 placed",
+  "at": "16:25",
+  "hud": "Wave 15/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 464,
+  "file": "464-recap.jpg",
+  "label": "recap",
+  "words": "DEFEAT\nRun over\nWAVES CLEARED\n14\nTIME FOUGHT\n7:20\nGOLD SPENT\n1,190\nLIVES SPENT\n10\nSkip ▸▸\nThe Orc Warband held at wave 15 of 15\nThe party was routed, though everyone kept an exceptionally high standard of posture.\nHow to come back stronger\nTrain your heroes: the Orc Warband on Elite is meant for level 45, and your party averages level 26.\nHeroes\nDrop back to Hard for a while. The XP still counts, and so does your dignity.\nArmies\nPaladin has 8 talent points unspent. Points in the pocket stop no axes.\nTalents\n4 unopened chests wait at the camp, bottom left of the Battle tab. They will not open themselves.\nChests\nTHE COMPANY\nLv 27\nSelam\nMVP\nLEVEL UP!\n+6,646 XP\nNext 6,435\nLV\n25\n→\n27\n+2\nHP\n955\n→\n984\n+29\nATK\n48\n→\n50\n+2\nLv 29\nSoraya\nLEVEL UP!\n+6,400 XP\nNext 4,123\nLV\n28\n→\n29\n+1\nHP\n917\n→\n930\n+13\nATK\n109\n→\n110\n+1\nLv 25\nKarim\n+5,192 XP\nNext 1\nLv 23\nCyra\nLEVEL UP!\n+3,867 XP\nNext 4,622\nLV\n22\n→\n23\n+1\nHP\n750\n→\n763\n+13\nATK\n97\n→\n98\n+1\nMVP OF THE FIGHT\nSelam, Lantern of Mercy\nKept the company standing · 23,286 damage · 36,850 healing · 24 felled\nSPOILS OF THE RUN\nMONEY\nCROWNS\n+0\nGEAR\nGale rune II\nRare · In the run's pack\nHawk rune I\nCommon · In the run's pack\nWellspring rune I ×2\nCommon · In the run's pack\nGale rune I\nCommon · In the run's pack\nBulwark rune I ×2\nCommon · In the run's pack\nArcana rune I ×2\nCommon · In the run's pack\nEmber rune I ×2\nCommon · In the run's pack\nFOUND\nThe bosses' trophies: 2 relic shards · Blooded Whetstone\nCOMPANY PERFORMANCE\nSelam\nLantern of Mercy\nMVP\nDamage\n23,286\nHealing\n36,850\nKills\n24\nSoraya\nDamage\n43,178\nHealing\n3,472\nKills\n29\nKarim\nDamage\n14,664\nHealing\n8,690\nKills\n13\nCyra\nDamage\n24,523\nHealing\n0\nKills\n13\nNews of the run\nChains of Judgement reached Level 4!\nRetrograde Orbit reached Level 2!\nStar Dart reached Level 2!\nContinue",
+  "at": "18:51",
+  "hud": "Defeat"
+ },
+ {
+  "n": 465,
+  "file": "465-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "2515\n0\n8\n◆8\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\n⌂ Raise the Mage Tower in the Castle\nCHOOSE YOUR BATTLE\nThe Orc Warband stopped you at wave 15/15. Heroes keep their levels: go again.\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "18:54",
+  "hud": "Defeat"
+ },
+ {
+  "n": 466,
+  "file": "466-castle-the-map-glided-to-the-spells-s-bu.jpg",
+  "label": "castle: the map glided to the spells's building",
+  "words": "",
+  "at": "18:57",
+  "hud": "Defeat"
+ },
+ {
+  "n": 467,
+  "file": "467-card-an-open-plot.jpg",
+  "label": "card: An open plot",
+  "words": "THE KEEP\nAn open plot\nBuild on the north-east side, near the keep\nMage Tower\n80 crowns · 1:00\n+12% mana recovery\nTreasury\n50 crowns · 1:00\n+10 starting gold\nBarracks\n60 crowns · 1:00\n+6% hero health\nStable\n60 crowns · 1:00\n+4% movement speed\nLibrary\n60 crowns · 1:00\n+6% battle XP\nWatchtower\n120 crowns · 1:00\nMarch orders & scouting\nClose\nPage 1 of 2 ›",
+  "at": "18:59",
+  "hud": "Defeat"
+ },
+ {
+  "n": 468,
+  "file": "468-card-mage-tower.jpg",
+  "label": "card: Mage Tower",
+  "words": "THE KEEP\nMage Tower\nnot built yet\nThe king's own spires: mana comes quicker and new spells are taught. Mind the pigeons.\nNow: nothing yet\nLevel 1: mana fills 12% faster\nEach level: opens more of your king's spells; levels 1 to 4 fill the mana 12% faster, levels 5 to 7 start each fight with 1 more mana. Upgrades last for every run you start from now on.\nIt will stand on the north-east side, near the keep.\nClose\nBuild ·\n80\n1:00",
+  "at": "19:00",
+  "hud": "Defeat"
+ },
+ {
+  "n": 469,
+  "file": "469-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "2435\n0\n8\n◆8\nArmies 1/9 ·  6\nThe Keep\n\nCastle rank 1 of 47\n\nShop\nCodex\nTrophies\n⚒ Mage Tower · Lv 1 · 59s\n◎\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "19:02",
+  "hud": "Defeat"
+ },
+ {
+  "n": 470,
+  "file": "470-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "2435\n0\n8\n◆8\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "19:05",
+  "hud": "Defeat"
+ },
+ {
+  "n": 471,
+  "file": "471-battle-tab-choose-your-battle.jpg",
+  "label": "battle tab: choose your battle",
+  "words": "2435\n0\n8\n◆8\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "19:06",
+  "hud": "Defeat"
+ },
+ {
+  "n": 472,
+  "file": "472-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "THE WAR ROOM\nArmies\nBack",
+  "at": "19:09",
+  "hud": "Defeat"
+ },
+ {
+  "n": 473,
+  "file": "473-the-war-table.jpg",
+  "label": "the war table",
+  "words": "",
+  "at": "19:10",
+  "hud": "Defeat"
+ },
+ {
+  "n": 474,
+  "file": "474-card-relics.jpg",
+  "label": "card: Relics",
+  "words": "A WORD OF ADVICE\nRelics\nThe king carries three relics into every battle, for the whole party: they are set in the three sockets here, or in the Reliquary.\nMore relics are won from chests, army stars, first clears and the Relic Altar; their shards rank a relic up, I to V.\nTap Relics here to open the Reliquary: every relic, its story and what its next rank gives.\nGot it",
+  "at": "19:14",
+  "hud": "Defeat"
+ },
+ {
+  "n": 475,
+  "file": "475-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": " March with this warband",
+  "at": "19:16",
+  "hud": "Defeat"
+ },
+ {
+  "n": 476,
+  "file": "476-the-war-council.jpg",
+  "label": "the war council",
+  "words": " March with this warband",
+  "at": "19:17",
+  "hud": "Defeat"
+ },
+ {
+  "n": 477,
+  "file": "477-war-council-before-the-march.jpg",
+  "label": "war council before the march",
+  "words": "",
+  "at": "19:17",
+  "hud": "Defeat"
+ },
+ {
+  "n": 478,
+  "file": "478-run-14-wave-1-deploy.jpg",
+  "label": "run 14 wave 1: deploy",
+  "words": "Wave 1/15 · Hire from your warband",
+  "at": "19:23",
+  "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 479,
+  "file": "479-wave-1-15-ready-to-fight.jpg",
+  "label": "Wave 1/15: ready to fight",
+  "words": "Wave 1/15 · 2 of 5 placed",
+  "at": "19:33",
+  "hud": "Wave 1/15 · 2 of 5 placed"
+ },
+ {
+  "n": 480,
+  "file": "480-run-14-wave-1-fighting.jpg",
+  "label": "run 14 wave 1: fighting",
+  "words": "Wave 1/15 · Fight!",
+  "at": "19:40",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 481,
+  "file": "481-the-spell-fan-open.jpg",
+  "label": "the spell fan open",
+  "words": "[\"Decree: Red Sky [sfNode sfDecree dim]\"]",
+  "at": "19:42",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 482,
+  "file": "482-run-14-wave-2-deploy.jpg",
+  "label": "run 14 wave 2: deploy",
+  "words": "Wave 2/15 · 2 of 5 placed",
+  "at": "19:55",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 483,
+  "file": "483-wave-2-15-ready-to-fight.jpg",
+  "label": "Wave 2/15: ready to fight",
+  "words": "Wave 2/15 · 3 of 5 placed",
+  "at": "20:02",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 484,
+  "file": "484-card-the-mage-tower-stands.jpg",
+  "label": "card: The Mage Tower stands",
+  "words": "BUILT\nThe Mage Tower stands\nThe king’s spells: learn them, and cast them in battle.\nThe king can learn spells and cast them in battle. The Spells tab is open.\nClose\nTo the spells",
+  "at": "20:05",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 485,
+  "file": "485-card-a-second-spell-slot.jpg",
+  "label": "card: A second spell slot",
+  "words": "BEFORE THE WAVE\nA second spell slot\nArmy stars open more of your king's spell slots: four in all.\nEach slot holds a spell for the fan of the spell button, low on the right. Your spells are cast by your hand alone.\nGot it",
+  "at": "20:09",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 486,
+  "file": "486-coach-your-king-s-magic.jpg",
+  "label": "coach: Your king's magic",
+  "words": "A WORD OF ADVICE\nYour king's magic\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\nSkip tutorial\nNext",
+  "at": "20:12",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 487,
+  "file": "487-where-the-walk-ended.jpg",
+  "label": "where the walk ended",
+  "words": "Wave 2/15 · Fight!\n1\n0:01\nII\n×2\n3\nSoraya\n1063/1063\n35/125 MP\nChains\n32 MP\nBlazing\n32 MP\nPurging\n27 MP\nSelam\n1120/1120\n10/125 MP\nBolt\n29 MP\nPrayer\n41 MP\nWord\n41 MP\nCyra\n1203/1203\n26/125 MP\nGravity\n32 MP\nOrbit\n30 MP\nStar\n13 MP\n6\nVersion 0.743.0 · dc386ec84\nDecree\nADVANCE\nA foe\nThe heroes have a dedicated healer. We have an orc who rubs dry mud on compound fractures.\nA WORD OF ADVICE\nYour king's magic\n\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\n\nSkip tutorial\nNext",
+  "at": "40:01",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 488,
+  "file": "488-camp-home.jpg",
+  "label": "camp home",
+  "words": "2437\n0\n8\n◆8\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nOrc Warband\nSiege encampment · Orc Warlord\nBattle Overlook\nCHOOSE YOUR BATTLE\nContinue\nwave 2/15\n1\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:05",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 489,
+  "file": "489-battle-tab-choose-your-battle.jpg",
+  "label": "battle tab: choose your battle",
+  "words": "2437\n0\n8\n◆8\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nOrc Warband\nSiege encampment · Orc Warlord\nBattle Overlook\nCHOOSE YOUR BATTLE\nContinue\nwave 2/15\n1\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:06",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 490,
+  "file": "490-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "THE WAR ROOM\nArmies\nBack",
+  "at": "0:09",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 491,
+  "file": "491-the-war-table.jpg",
+  "label": "the war table",
+  "words": "",
+  "at": "0:10",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 492,
+  "file": "492-card-orc-warband.jpg",
+  "label": "card: Orc Warband",
+  "words": "THE WAR ROOM\nOrc Warband\n 6/11 · beaten\nOverview\nTiers & rewards\nParty Strength\n11,313\nStretch\nChallenge estimate · review your party before marching\nWEAK TO\nGuardian\n(Karim)\nMarksman\nRESISTS\nBeast\nBrutes who charge in a mob: they break on a held shield and fall to arrows before they close; a match for any beast in a brawl.\nGrunts, archers and brutes behind a warlord.\n15 waves · led by the Orc Warlord · best wave 15\nElite · 0/3 stars · change it on Tiers & rewards\nSuggested challenge · Elite · Stretch\nContinue · wave 2\nRestart from wave 1\nBack",
+  "at": "0:13",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 493,
+  "file": "493-run-14-wave-2-deploy.jpg",
+  "label": "run 14 wave 2: deploy",
+  "words": "Wave 2/15 · 3 of 5 placed",
+  "at": "0:16",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 494,
+  "file": "494-wave-2-15-ready-to-fight.jpg",
+  "label": "Wave 2/15: ready to fight",
+  "words": "Wave 2/15 · 3 of 5 placed",
+  "at": "0:18",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 495,
+  "file": "495-coach-your-king-s-magic.jpg",
+  "label": "coach: Your king's magic",
+  "words": "A WORD OF ADVICE\nYour king's magic\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\nSkip tutorial\nNext",
+  "at": "0:22",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 496,
+  "file": "496-where-the-walk-ended.jpg",
+  "label": "where the walk ended",
+  "words": "Wave 2/15 · Fight!\n1\n0:01\nII\n×2\n3\nSoraya\n1063/1063\n34/125 MP\nChains\n32 MP\nBlazing\n32 MP\nPurging\n27 MP\nSelam\n1120/1120\n10/125 MP\nBolt\n29 MP\nPrayer\n41 MP\nWord\n41 MP\nCyra\n1203/1203\n26/125 MP\nGravity\n32 MP\nOrbit\n30 MP\nStar\n13 MP\n6\nVersion 0.743.0 · dc386ec84\nADVANCE\nA foe\nNobody warned me about being kicked in the face by a celestial paladin.\nA WORD OF ADVICE\nYour king's magic\n\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\n\nSkip tutorial\nNext",
+  "at": "8:01",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 497,
+  "file": "497-camp-home.jpg",
+  "label": "camp home",
+  "words": "2437\n0\n8\n◆8\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nOrc Warband\nSiege encampment · Orc Warlord\nBattle Overlook\nCHOOSE YOUR BATTLE\nContinue\nwave 2/15\n1\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:06",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 498,
+  "file": "498-battle-tab-choose-your-battle.jpg",
+  "label": "battle tab: choose your battle",
+  "words": "2437\n0\n8\n◆8\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nOrc Warband\nSiege encampment · Orc Warlord\nBattle Overlook\nCHOOSE YOUR BATTLE\nContinue\nwave 2/15\n1\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:07",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 499,
+  "file": "499-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "THE WAR ROOM\nArmies\nBack",
+  "at": "0:10",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 500,
+  "file": "500-the-war-table.jpg",
+  "label": "the war table",
+  "words": "",
+  "at": "0:11",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 501,
+  "file": "501-card-orc-warband.jpg",
+  "label": "card: Orc Warband",
+  "words": "THE WAR ROOM\nOrc Warband\n 6/11 · beaten\nOverview\nTiers & rewards\nParty Strength\n11,313\nStretch\nChallenge estimate · review your party before marching\nWEAK TO\nGuardian\n(Karim)\nMarksman\nRESISTS\nBeast\nBrutes who charge in a mob: they break on a held shield and fall to arrows before they close; a match for any beast in a brawl.\nGrunts, archers and brutes behind a warlord.\n15 waves · led by the Orc Warlord · best wave 15\nElite · 0/3 stars · change it on Tiers & rewards\nSuggested challenge · Elite · Stretch\nContinue · wave 2\nRestart from wave 1\nBack",
+  "at": "0:14",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 502,
+  "file": "502-run-14-wave-2-deploy.jpg",
+  "label": "run 14 wave 2: deploy",
+  "words": "Wave 2/15 · 3 of 5 placed",
+  "at": "0:17",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 503,
+  "file": "503-wave-2-15-ready-to-fight.jpg",
+  "label": "Wave 2/15: ready to fight",
+  "words": "Wave 2/15 · 3 of 5 placed",
+  "at": "0:19",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 504,
+  "file": "504-card-your-king-s-magic.jpg",
+  "label": "card: Your king's magic",
+  "words": "A WORD OF ADVICE\nYour king's magic\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\nSkip tutorial\nNext",
+  "at": "0:23",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 505,
+  "file": "505-coach-your-king-s-magic.jpg",
+  "label": "coach: Your king's magic",
+  "words": "A WORD OF ADVICE\nYour king's magic\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\nSkip tutorial\nNext",
+  "at": "0:25",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 506,
+  "file": "506-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "0:29",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 507,
+  "file": "507-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "0:31",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 508,
+  "file": "508-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "0:35",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 509,
+  "file": "509-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "0:37",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 510,
+  "file": "510-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "0:40",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 511,
+  "file": "511-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "0:43",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 512,
+  "file": "512-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "0:46",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 513,
+  "file": "513-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "0:49",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 514,
+  "file": "514-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "0:52",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 515,
+  "file": "515-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "0:55",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 516,
+  "file": "516-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "0:58",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 517,
+  "file": "517-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "1:00",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 518,
+  "file": "518-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "1:04",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 519,
+  "file": "519-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "1:06",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 520,
+  "file": "520-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "1:09",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 521,
+  "file": "521-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "1:12",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 522,
+  "file": "522-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "1:15",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 523,
+  "file": "523-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "1:18",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 524,
+  "file": "524-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "1:21",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 525,
+  "file": "525-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "1:24",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 526,
+  "file": "526-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "1:27",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 527,
+  "file": "527-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "1:30",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 528,
+  "file": "528-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "1:33",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 529,
+  "file": "529-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "1:36",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 530,
+  "file": "530-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "1:39",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 531,
+  "file": "531-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "1:42",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 532,
+  "file": "532-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "1:45",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 533,
+  "file": "533-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "1:48",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 534,
+  "file": "534-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "1:51",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 535,
+  "file": "535-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "1:53",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 536,
+  "file": "536-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "1:56",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 537,
+  "file": "537-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "1:59",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 538,
+  "file": "538-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "2:02",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 539,
+  "file": "539-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "2:05",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 540,
+  "file": "540-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "2:08",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 541,
+  "file": "541-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "2:11",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 542,
+  "file": "542-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "2:14",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 543,
+  "file": "543-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "2:17",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 544,
+  "file": "544-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "2:20",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 545,
+  "file": "545-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "2:23",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 546,
+  "file": "546-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "2:26",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 547,
+  "file": "547-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "2:29",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 548,
+  "file": "548-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "2:32",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 549,
+  "file": "549-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "2:35",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 550,
+  "file": "550-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "2:38",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 551,
+  "file": "551-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "2:41",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 552,
+  "file": "552-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "2:45",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 553,
+  "file": "553-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "2:47",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 554,
+  "file": "554-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "2:51",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 555,
+  "file": "555-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "2:53",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 556,
+  "file": "556-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "2:57",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 557,
+  "file": "557-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "3:00",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 558,
+  "file": "558-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "3:03",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 559,
+  "file": "559-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "3:06",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 560,
+  "file": "560-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "3:09",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 561,
+  "file": "561-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "3:12",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 562,
+  "file": "562-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "3:15",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 563,
+  "file": "563-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "3:18",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 564,
+  "file": "564-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "3:21",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 565,
+  "file": "565-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "3:24",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 566,
+  "file": "566-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "3:27",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 567,
+  "file": "567-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "3:30",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 568,
+  "file": "568-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "3:33",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 569,
+  "file": "569-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "3:36",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 570,
+  "file": "570-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "3:39",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 571,
+  "file": "571-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "3:42",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 572,
+  "file": "572-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "3:46",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 573,
+  "file": "573-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "3:48",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 574,
+  "file": "574-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "3:52",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 575,
+  "file": "575-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "3:55",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 576,
+  "file": "576-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "3:58",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 577,
+  "file": "577-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "4:01",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 578,
+  "file": "578-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "4:04",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 579,
+  "file": "579-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "4:07",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 580,
+  "file": "580-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "4:11",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 581,
+  "file": "581-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "4:13",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 582,
+  "file": "582-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "4:17",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 583,
+  "file": "583-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "4:20",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 584,
+  "file": "584-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "4:23",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 585,
+  "file": "585-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "4:26",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 586,
+  "file": "586-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "4:29",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 587,
+  "file": "587-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "4:31",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 588,
+  "file": "588-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "4:35",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 589,
+  "file": "589-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "4:38",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 590,
+  "file": "590-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "4:41",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 591,
+  "file": "591-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "4:44",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 592,
+  "file": "592-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "4:47",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 593,
+  "file": "593-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "4:50",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 594,
+  "file": "594-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "4:53",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 595,
+  "file": "595-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "4:56",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 596,
+  "file": "596-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "5:00",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 597,
+  "file": "597-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "5:03",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 598,
+  "file": "598-where-the-walk-ended.jpg",
+  "label": "where the walk ended",
+  "words": "Wave 2/15 · Fight!\n1\n0:01\nII\n×2\n3\nSoraya\n1063/1063\n35/125 MP\nChains\n32 MP\nBlazing\n32 MP\nPurging\n27 MP\nSelam\n1120/1120\n10/125 MP\nBolt\n29 MP\nPrayer\n41 MP\nWord\n41 MP\nCyra\n1203/1203\n26/125 MP\nGravity\n32 MP\nOrbit\n30 MP\nStar\n13 MP\n6\nVersion 0.743.0 · 5ad358cd5\nFree\n3\nDecree\nADVANCE\nA foe\nNobody warned me about being kicked in the face by a celestial paladin.\nA WORD OF ADVICE\nYour king's magic\n\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\n\nSkip tutorial\nNext",
+  "at": "5:04",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 599,
+  "file": "599-camp-home.jpg",
+  "label": "camp home",
+  "words": "2437\n0\n8\n◆8\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nOrc Warband\nSiege encampment · Orc Warlord\nBattle Overlook\nCHOOSE YOUR BATTLE\nContinue\nwave 2/15\n1\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:06",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 600,
+  "file": "600-battle-tab-choose-your-battle.jpg",
+  "label": "battle tab: choose your battle",
+  "words": "2437\n0\n8\n◆8\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nOrc Warband\nSiege encampment · Orc Warlord\nBattle Overlook\nCHOOSE YOUR BATTLE\nContinue\nwave 2/15\n1\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:07",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 601,
+  "file": "601-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "THE WAR ROOM\nArmies\nBack",
+  "at": "0:10",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 602,
+  "file": "602-the-war-table.jpg",
+  "label": "the war table",
+  "words": "",
+  "at": "0:11",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 603,
+  "file": "603-card-orc-warband.jpg",
+  "label": "card: Orc Warband",
+  "words": "THE WAR ROOM\nOrc Warband\n 6/11 · beaten\nOverview\nTiers & rewards\nParty Strength\n11,313\nStretch\nChallenge estimate · review your party before marching\nWEAK TO\nGuardian\n(Karim)\nMarksman\nRESISTS\nBeast\nBrutes who charge in a mob: they break on a held shield and fall to arrows before they close; a match for any beast in a brawl.\nGrunts, archers and brutes behind a warlord.\n15 waves · led by the Orc Warlord · best wave 15\nElite · 0/3 stars · change it on Tiers & rewards\nSuggested challenge · Elite · Stretch\nContinue · wave 2\nRestart from wave 1\nBack",
+  "at": "0:14",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 604,
+  "file": "604-run-14-wave-2-deploy.jpg",
+  "label": "run 14 wave 2: deploy",
+  "words": "Wave 2/15 · 3 of 5 placed",
+  "at": "0:17",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 605,
+  "file": "605-wave-2-15-ready-to-fight.jpg",
+  "label": "Wave 2/15: ready to fight",
+  "words": "Wave 2/15 · 3 of 5 placed",
+  "at": "0:19",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 606,
+  "file": "606-coach-your-king-s-magic.jpg",
+  "label": "coach: Your king's magic",
+  "words": "A WORD OF ADVICE\nYour king's magic\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\nSkip tutorial\nNext",
+  "at": "0:23",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 607,
+  "file": "607-the-first-spell-aimed.jpg",
+  "label": "the first spell aimed",
+  "words": "",
+  "at": "0:26",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 608,
+  "file": "608-the-first-spell-cast.jpg",
+  "label": "the first spell cast",
+  "words": "",
+  "at": "0:30",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 609,
+  "file": "609-run-14-wave-2-fighting.jpg",
+  "label": "run 14 wave 2: fighting",
+  "words": "Wave 2/15 · Fight!",
+  "at": "0:35",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 610,
+  "file": "610-the-spell-fan-open.jpg",
+  "label": "the spell fan open",
+  "words": "[\"Ember, Free [sfNode]\",\"Hearthfire, 3 mana [sfNode]\",\"Decree: Red Sky [sfNode sfDecree dim]\"]",
+  "at": "0:38",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 611,
+  "file": "611-run-14-wave-3-deploy.jpg",
+  "label": "run 14 wave 3: deploy",
+  "words": "Wave 3/15 · 3 of 5 placed",
+  "at": "0:51",
+  "hud": "Wave 3/15 · 3 of 5 placed"
+ },
+ {
+  "n": 612,
+  "file": "612-wave-3-15-ready-to-fight.jpg",
+  "label": "Wave 3/15: ready to fight",
+  "words": "Wave 3/15 · 3 of 5 placed",
+  "at": "0:55",
+  "hud": "Wave 3/15 · 3 of 5 placed"
+ },
+ {
+  "n": 613,
+  "file": "613-run-14-wave-3-fighting.jpg",
+  "label": "run 14 wave 3: fighting",
+  "words": "Wave 3/15 · Fight!",
+  "at": "1:01",
+  "hud": "Wave 3/15 · Fight!"
+ },
+ {
+  "n": 614,
+  "file": "614-place-the-astrologer-ready-to-fight.jpg",
+  "label": "Place the Astrologer: ready to fight",
+  "words": "Place the Astrologer",
+  "at": "1:23",
+  "hud": "Place the Astrologer"
+ },
+ {
+  "n": 615,
+  "file": "615-run-14-wave-5-deploy.jpg",
+  "label": "run 14 wave 5: deploy",
+  "words": "Wave 5/15 · 3 of 5 placed",
+  "at": "1:41",
+  "hud": "Wave 5/15 · 3 of 5 placed"
+ },
+ {
+  "n": 616,
+  "file": "616-wave-5-15-ready-to-fight.jpg",
+  "label": "Wave 5/15: ready to fight",
+  "words": "Wave 5/15 · 4 of 5 placed",
+  "at": "1:50",
+  "hud": "Wave 5/15 · 4 of 5 placed"
+ },
+ {
+  "n": 617,
+  "file": "617-wave-6-15-ready-to-fight.jpg",
+  "label": "Wave 6/15: ready to fight",
+  "words": "Wave 6/15 · 4 of 5 placed",
+  "at": "2:21",
+  "hud": "Wave 6/15 · 4 of 5 placed"
+ },
+ {
+  "n": 618,
+  "file": "618-wave-7-15-ready-to-fight.jpg",
+  "label": "Wave 7/15: ready to fight",
+  "words": "Wave 7/15 · 4 of 5 placed",
+  "at": "2:47",
+  "hud": "Wave 7/15 · 4 of 5 placed"
+ },
+ {
+  "n": 619,
+  "file": "619-wave-8-15-ready-to-fight.jpg",
+  "label": "Wave 8/15: ready to fight",
+  "words": "Wave 8/15 · Boss · 4 of 5 placed",
+  "at": "3:20",
+  "hud": "Wave 8/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 620,
+  "file": "620-wave-9-15-ready-to-fight.jpg",
+  "label": "Wave 9/15: ready to fight",
+  "words": "Wave 9/15 · 4 of 5 placed",
+  "at": "3:53",
+  "hud": "Wave 9/15 · 4 of 5 placed"
+ },
+ {
+  "n": 621,
+  "file": "621-where-the-walk-ended.jpg",
+  "label": "where the walk ended",
+  "words": "Wave 9/15 · Fight!\n76\n0:08\nII\n×2\n3\nSoraya\n1027/1063\n36/125 MP\nChains\n32 MP\nBlazing\n32 MP\nPurging\n27 MP\nSelam\n2142/2157\n44/130 MP\nBolt\n29 MP\nPrayer\n41 MP\nWord\n41 MP\nCyra\n1613/1613\n33/130 MP\nGravity\n32 MP\nOrbit\n30 MP\nStar\n13 MP\nKarim\n1896/1896\n17/125 MP\nSmite\n32 MP\nAura\n43 MP\nBond\n30 MP\n10\nVersion 0.743.0 · 5ad358cd5\nCyra\nGravity Well\nKarim\nAura of Protection\nADVANCE\nDuchess\nMEEEHHH!",
+  "at": "4:01",
+  "hud": "Wave 9/15 · Fight!"
  }
 ]

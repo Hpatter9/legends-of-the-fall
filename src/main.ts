@@ -5,7 +5,7 @@ import { lecternLine } from './sim/lectern';
 import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
 import { pickKing } from './kingPick';
 import { titleBeat } from './titleBeat';
-import { featureOpen, shutFeatures } from './featureGate';
+import { featureOpen, shutFeatures, type GateFeature } from './featureGate';
 import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { countCasts, passivesOf, settleCasts } from './sim/spellPassives';
 import { DAILY_XP, gainKingXp, kingLevel, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
@@ -818,6 +818,7 @@ class Game {
       },
       // (DEPTH-BUILD: a bond scene due plays when the camp or the castle opens, one at a time)
       onOpened: () => {
+        this.flushGates();
         if (!this.scenesOn()) return;
         const id = bondScenesDue(this.meta, (x) => seenScene(this.meta, x))[0];
         const sc = id ? SCENES[id] : undefined;
@@ -841,9 +842,13 @@ class Game {
           saveMeta(this.meta);
           toastSpells(learnt);
         }
-        // (CASTLE-GATES: a building that opens a feature has its own card the first time it stands)
+        // (CASTLE-GATES: a building that opens a feature has its own card the first time it stands; FIRST-HOUR-3: one that stands while a
+        //  fight runs waits for the next deploy screen or the camp, so no build's card stops a fight)
         const gate = gateOfSite(site);
-        if (gate && siteLevel(this.meta.castle, site) === 1) return this.home.gateBuilt(gate.feature);
+        if (gate && siteLevel(this.meta.castle, site) === 1) {
+          if (!this.homeUp && this.b?.phase === 'fight') return void this.gateWaiting.push(gate.feature);
+          return this.home.gateBuilt(gate.feature);
+        }
         // (a popup, no cinematic: UI batch 1)
         showBuilt(site, siteLevel(this.meta.castle, site, site === 'chapel'));
       },
@@ -4082,6 +4087,12 @@ class Game {
 
   /** The board whose deploy screen has had its tutorials (or had none due). */
   private deployTipsFor: Battle | null = null;
+  /** FIRST-HOUR-3: the gate buildings that stood while a fight ran, their cards waiting for the next deploy screen or the camp. */
+  private gateWaiting: GateFeature[] = [];
+  private flushGates(): void {
+    const f = this.gateWaiting.shift();
+    if (f) this.home.gateBuilt(f);
+  }
 
   /** The deploy screen's tutorials (at most `WAVE_CAP`), once nothing else is over the board: no card, film, event, march, taunt or
    *  challenge. Nothing runs on a deploy screen, so nothing is held; Fight! waits under the card. */
@@ -4089,6 +4100,8 @@ class Game {
     if (!$('home').hidden || !$('result').hidden || !$('bossCard').hidden || this.taunts.busy || this.duelWait || this.duelCard || this.chain.active) return;
     if (document.body.classList.contains('towerUp') || document.querySelector('.omVeil, .rvCard, .unlock, .earnedArrival, .chestShow, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden])')) return;
     this.deployTipsFor = this.b;
+    // (FIRST-HOUR-3: a building's card held through a fight comes first, alone)
+    if (this.gateWaiting.length) return this.flushGates();
     // (FIRST-HOUR-2: the first rune floating over the bar is told by its card here; the old bubble for it is counted seen)
     if (!this.meta.runeMet && (this.run.runes?.bag.length ?? 0) > 0) {
       this.meta.runeMet = true;

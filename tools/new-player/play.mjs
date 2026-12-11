@@ -157,6 +157,15 @@ while (Date.now() - t0 < LIMIT) {
 
   if (s.kind === 'coach') {
     await once(`coach:${s.title}`, `coach: ${s.title}`, s.words);
+    // (the spell's mark, as its line says: the spell button, then a spell, then a tile)
+    if (/king.s magic/i.test(s.title) && !s.next) {
+      const at = (sel) => page.evaluate((sel) => { const e = [...document.querySelectorAll(sel)].find((x) => x.getBoundingClientRect().width > 0); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
+      const btn = await at('#spellBtn');
+      if (btn) { await p.tap(...btn); await p.wait(900); }
+      const node = await at('.sfNode:not(.sfDecree):not(.dim)');
+      if (node) { await p.tap(...node); await p.wait(600); await shot('the first spell aimed', ''); await p.tap(197, 190); await p.wait(1500); await shot('the first spell cast', ''); }
+      continue;
+    }
     if (s.next) await p.tap(...s.next);
     else if (s.to && s.from) await drag(s.from[0], s.from[1], s.to[0], s.to[1]);
     else if (s.from) await p.tap(...s.from);

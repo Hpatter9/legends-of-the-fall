@@ -22,6 +22,8 @@ import { EASY_STEP, easyHires, freshHire } from '../src/sim/firstHires';
 import { mixSeed, Rng } from '../src/sim/rng';
 import { easyStartFor } from '../src/firstHourRules';
 import { featureOpen, GATE_FEATURES, shutFeatures } from '../src/featureGate';
+import { campGate, gateOffered, siteOffer } from '../src/sim/castleGates';
+import { buildRows, greyed } from '../src/keepBuildRules';
 
 const beat = (m: Meta, n: number): void => {
   for (const a of ARMIES.slice(0, n)) m.armies[a.id] = { best: 15, won: 15, clears: 1, stars: {} };
@@ -292,5 +294,29 @@ describe('FIRST-HOUR-2 A and C: the warband\'s words; cards wait for their featu
     const main = readFileSync('src/main.ts', 'utf8');
     assert.match(main, /shut: shutFeatures\(this\.meta\)/);
     assert.match(main, /featureOpen\(this\.meta, 'spells'\)\) tips\.offer\('mana'/);
+  });
+});
+
+describe('FIRST-HOUR-3: the build list leads with the building the camp calls for', () => {
+  it('with the Mage Tower and the Reliquary both offered, the Mage Tower (the next gate) comes first', () => {
+    const m = newMeta(5);
+    m.crowns = 5000;
+    m.firstSteps = { done: [...RUN_ORDER], ran: true };
+    // (six stars: the Mage Tower's three and the Reliquary's five)
+    m.armies[ARMIES[0].id] = { best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7 } } as Meta['armies'][string];
+    m.armies[ARMIES[1].id] = { best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7 } } as Meta['armies'][string];
+    m.castle.sanctum = 1;
+    m.castle.heroHall = 1;
+    assert.ok(gateOffered(m, 'spells') && gateOffered(m, 'relics'));
+    assert.equal(campGate(m)?.feature, 'spells');
+    const rows = buildRows(m, { open: true, waits: '' }, (id) => siteOffer(m, id)).filter((r) => !greyed(r.state));
+    assert.deepEqual(rows.slice(0, 2).map((r) => r.id), ['mageTower', 'armoury']);
+  });
+
+  it('a gate building that stands while a fight runs keeps its card for the next deploy screen or the camp', () => {
+    const main = readFileSync('src/main.ts', 'utf8');
+    assert.match(main, /if \(!this\.homeUp && this\.b\?\.phase === 'fight'\) return void this\.gateWaiting\.push\(gate\.feature\);/);
+    assert.match(main, /if \(this\.gateWaiting\.length\) return this\.flushGates\(\);/);
+    assert.match(main, /onOpened: \(\) => \{\n\s*this\.flushGates\(\);/);
   });
 });
