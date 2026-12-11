@@ -12,7 +12,7 @@ the owner's painting, cut, resized and converted only, never repainted. No versi
 | #884 | `ui/achievement-medals.png` (1024x512, 4x2) | `src/art/ui/release/achievement-medal-<theme>.webp`, eight, 128 px tall (`tools/art-wire-7/cut.py`) | The Achievements page: each row wears its own theme's medal (`src/achievementMedalRules.ts`), greyed until earned as before |
 | #883 `art/castle-gates` | `castle-gates/gate-buildings.png` (1536x512, three) | `src/art/castle-remake/{sanctum,heroHall,shrine}.webp`, 480 px (`cut.py`) | Each building's card, its gate card ("Not yet built", greyed) and its "stands" card; and on the Castle map (below) |
 | #882 `art/first-hour-2` | `first-hour-2/opening-backdrop.png` (1024x2048) | `src/art/first-hour/opening-backdrop.webp`, 720x1440 (`cut.py`) | Behind the title card, the king pick and the starter pick, in place of the pixel gate (`starter-backdrop.webp`, removed) |
-| #882 | `first-hour-2/summon-dais.png` (512x192) | `src/art/first-hour/summon-dais.webp` (`cut.py`) | Under the new hero on the summoning's reveal; the plain ring it replaces no longer shows |
+| #882 | `first-hour-2/summon-dais.png` (512x192) | `src/art/first-hour/summon-dais.webp` (`cut.py`) | Under the new hero on the summoning's reveal; the hero now stands a little higher, on its top face, clear of the name plate; the plain ring it replaces no longer shows |
 | #869 `art/foe-hires-army` | `foe-hires/werewolf_white.png` (2508x900) | `src/art/units/hires/werewolf_white.png` (`tools/foe-hires/pack.py`, now in `ACCEPTED`) | The White Werewolf on the board at twice the density |
 
 ## The White Werewolf: check.py passes it
@@ -80,7 +80,7 @@ What ran:
 - `npm run typecheck` and `npm run web`.
 - The related tests (foe-hires, achievements, castle-gates, keep-map, castle, store-credits, summon, starter, title, king pick,
   first-hour, the stall, the traders, art).
-- The full `npm test`.
+- The full `npm test`: 3958 tests, all passing.
 
 ## Shots
 

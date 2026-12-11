@@ -42,6 +42,12 @@ const SCREENS = {
       await page.evaluate(() => (window.__forceLucky = true));
       await tap(tab('Recruit'), 1800); await gotIt();
       await tap((p) => p.getByText('Use 1 stone'), 1000);
+      // (a draw's card is turned first; then the new hero's reveal plays)
+      for (let i = 0; i < 6 && !(await page.locator('.tarotReveal').count()); i++) {
+        const card = page.locator('.tarotTurn, [class*="tarotTurn"]').filter({ visible: true }).first();
+        if (await card.count()) { const b = await card.boundingBox(); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); }
+        await page.waitForTimeout(1500);
+      }
       // (through the reveal's stages to the hero standing on the dais)
       await page.waitForFunction(() => document.querySelector('.tarotReveal')?.dataset.stage === '4', null, { timeout: 30000 }).catch(() => {});
       await page.waitForTimeout(1200);
