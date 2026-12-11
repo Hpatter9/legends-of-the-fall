@@ -207,7 +207,7 @@ while (Date.now() - t0 < LIMIT) {
     if (look.summon && !summoned && s.tabs.some((t) => t.on && t.name.startsWith('Recruit'))) { summoned = true; await once('summon', 'recruit: before a stone is spent', look.words); await p.tap(...look.summon); await p.wait(3500); await shot('recruit: a stone spent', ''); continue; }
     if (look.claim && (claims[look.claim[1]] = (claims[look.claim[1]] ?? 0) + 1) <= 2) { await p.tap(...look.claim[0]); await p.wait(1500); continue; }
     // (CASTLE-GATES: the next building the camp calls for, raised as a player would: the call, its spot or plot where the map glides)
-    if (look.gate && (gates[look.gate[1]] = (gates[look.gate[1]] ?? 0) + 1) <= 3) {
+    if (look.gate && !look.council && !look.prep && !s.sub && (gates[look.gate[1]] = (gates[look.gate[1]] ?? 0) + 1) <= 3) {
       await once(`gate:${look.gate[1]}`, `camp: ${look.gate[2]}`, look.words);
       await p.tap(...look.gate[0]);
       await p.wait(2600);
