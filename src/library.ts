@@ -3,7 +3,6 @@
 import { drawKingBadge } from './kingBadge';
 import { kingProgress } from './sim/king';
 import { kingView } from './kingView';
-import { drawKingRelics } from './relicCouncil';
 import { saveMeta } from './sim/meta';
 import { trialDayKey } from './trialClock';
 import { trialWeekOf } from './sim/trial';
@@ -53,19 +52,10 @@ export class Library {
     },
     ruler: () => settings().ruler,
     week: () => String(trialWeekOf(trialDayKey())),
-    // (RELICS-HOME: the relics' home, the three sockets under the Battle slots, and the Reliquary and the Relic Altar beside them)
-    drawRelics: (box, dropped) => drawKingRelics(box, {
-      meta: this.meta!,
-      kinds: () => this.meta!.party,
-      army: () => undefined,
-      openReliquary: () => this.relics.openReliquary(),
-      save: () => saveMeta(this.meta!),
-      redraw: (slot) => this.king.redrawRelics(slot),
-    }, () => this.relics.openAltar(), dropped),
   });
   private running = false;
 
-  constructor(onCastle: () => void = () => {}, private relics: { openReliquary(): void; openAltar(): void } = { openReliquary: () => {}, openAltar: () => {} }) {
+  constructor(onCastle: () => void = () => {}) {
     const painting = el('img', 'lbPainting');
     painting.src = 'ui/spells-study.png';
     painting.alt = 'A glowing spellbook in a candlelit study, beneath a moonlit stained-glass window';

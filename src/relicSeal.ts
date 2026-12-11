@@ -1,4 +1,4 @@
-// RELICS-HOME (docs/notes/relics-home.md): the king's seal, one small medallion hung under the fight's top bar on the deploy and in the
+// CASTLE-GATES (docs/notes/castle-gates.md): the king's seal, one small medallion hung under the fight's top bar on the deploy and in the
 // fight, for the relics the run carries (they stay hidden in the fight: the owner's call). Each relic's flourish flies into it and it
 // glows; a tap opens its card (the standard ornate menu): the three, their ranks and rules, and what each has done this fight. While the
 // card is up the fight waits, as it does for a hero's live stats (`inspectPaused`). Looks only: it reads the battle and never changes it.
@@ -102,7 +102,7 @@ export class RelicSeal {
       list.append(row);
     }
     menu.body.append(list);
-    menuNote(menu.body, 'Set them on the King’s page, between runs.');
+    menuNote(menu.body, 'Set them in the Reliquary, between runs.');
     menuFoot(menu, { back: { word: 'close' } });
   }
 

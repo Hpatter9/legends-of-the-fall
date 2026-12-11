@@ -58,13 +58,13 @@ export class Gacha {
     });
     // (the cards are sized to the screen: again if it changes while they hold the stage)
     window.addEventListener('resize', () => this.fitStage());
-    // (KEPT-RELICS: the Relic Altar stood here, beside the heroes' altar. RELICS-HOME: its door is the King's page now, with the relics it
+    // (KEPT-RELICS: the Relic Altar stood here, beside the heroes' altar. CASTLE-GATES: its door is the Reliquary now, with the relics it
     // feeds; here a plain line says where it went)
     if (KEPT_RELICS.on) {
       const note = document.createElement('p');
       note.id = 'relicAltarNote';
       note.className = 'krAltarNote';
-      note.textContent = 'Stones for relic shards: the Relic Altar is on the King’s page.';
+      note.textContent = 'Stones for relic shards: the Relic Altar stands in the Reliquary, in the Castle.';
       $('pity').after(note);
     }
   }

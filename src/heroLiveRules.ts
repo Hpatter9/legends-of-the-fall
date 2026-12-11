@@ -538,7 +538,7 @@ export function shortNum(n: number): string {
  *  your hero"): a hero picked mid-fight, and the spell fan not aiming (its own pace, or its "Pause while aiming", has the say then). Only
  *  the page's clock stops stepping the battle; nothing in the battle changes, and a show already playing runs on its own clock. */
 export function inspectPaused(phase: string, picked: number | null, aiming: boolean, seal = false): boolean {
-  // (RELICS-HOME: the king's seal's card, the relics the fight carries, holds it too)
+  // (CASTLE-GATES: the king's seal's card, the relics the fight carries, holds it too)
   return phase === 'fight' && (picked !== null || seal) && !aiming;
 }
 

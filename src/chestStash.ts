@@ -29,7 +29,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
-/** RELICS-HOME: what a chest's Collect does next: the reveal of every relic it unlocked or ranked up, there and then (not held back until
+/** CASTLE-GATES: what a chest's Collect does next: the reveal of every relic it unlocked or ranked up, there and then (not held back until
  *  the Reliquary is next opened), saved once seen, and then `then`. */
 export const thenReveal = (m: Meta, then: () => void) => (): void => {
   void revealRelics(m).then(() => {

@@ -1,8 +1,8 @@
 // KEPT-RELICS (docs/notes/kept-relics-2.md): the Relic Altar, apart from the heroes' altar, so the heroes' own odds are untouched. A card of
 // the standard ornate menu: a stone for two shards of a relic (Common 55%, Rare 30%, Epic 12%, Legendary 3%), every thirtieth pull a
 // Legendary's (its own pity, counted on the card). A pull's bundles land and turn one after another, on SUMMON-SMOOTH's stagger
-// (`flipAllTimes`); then each relic it unlocked or ranked up plays its reveal (`revealRelics`). RELICS-HOME: its door is the King's page
-// and the Reliquary's foot (the Sanctum only says where it went); a pull is saved at once and its reveals play as it lands.
+// (`flipAllTimes`); then each relic it unlocked or ranked up plays its reveal (`revealRelics`). CASTLE-GATES: its door is the Reliquary
+// (the Sanctum only says where it went); a pull is saved at once and its reveals play as it lands.
 
 import { menuFoot, menuNote, menuWell, ornateMenu } from './ornateMenu';
 import { relicIcon } from './relicLook';
@@ -22,7 +22,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
-/** RELICS-HOME: how long after the last bundle lands its relics' reveals begin (the bundles' landing is 0.5 s). */
+/** CASTLE-GATES: how long after the last bundle lands its relics' reveals begin (the bundles' landing is 0.5 s). */
 export const ALTAR_REVEAL_AFTER_MS = 700;
 
 /** The altar's odds in words. */
@@ -31,7 +31,7 @@ export const altarOdds = (): string => `${ALTAR_SHARDS} shards a stone · Common
 /** Open the Relic Altar. `onChange` runs after a pull (the page's stones). */
 export function openAltar(m: Meta, onChange: () => void, last: readonly AltarPull[] = []): void {
   if (!KEPT_RELICS.on) return;
-  const menu = ornateMenu({ id: 'krAltar', eyebrow: 'The king’s relics', title: 'The Relic Altar', sub: 'Stones for relic shards', asked: true });
+  const menu = ornateMenu({ id: 'krAltar', eyebrow: 'The Reliquary', title: 'The Relic Altar', sub: 'Stones for relic shards', asked: true });
   const head = el('div', 'krAltarHead');
   const words = el('div');
   words.append(el('p', 'krRule', `${m.stones ?? 0} stone${(m.stones ?? 0) === 1 ? '' : 's'} held`), el('p', 'krLore', `A Legendary's shards in ${pityIn(m)} pull${pityIn(m) === 1 ? '' : 's'} at most`));
@@ -61,7 +61,7 @@ export function openAltar(m: Meta, onChange: () => void, last: readonly AltarPul
     const got = altarPull(m, n);
     if (!got.length) return;
     play(got.some((g) => KEPT[g.id].rarity === 'legendary') ? 'star' : 'summon');
-    // (RELICS-HOME: the pull is kept at once (`onChange` saves), and its reveals play as the last bundle has landed, not on Close)
+    // (CASTLE-GATES: the pull is kept at once (`onChange` saves), and its reveals play as the last bundle has landed, not on Close)
     onChange();
     openAltar(m, onChange, got);
     const landed = Math.max(0, ...flipAllTimes(got.length)) + ALTAR_REVEAL_AFTER_MS;

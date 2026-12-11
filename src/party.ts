@@ -101,16 +101,24 @@ export class Party {
   /** PARTY-LINE: the party standing on the bar. */
   private line = new PartyLine();
   private ground = '';
-  /** KEPT-RELICS: what the relic strip reads (the heroes set, the army ahead, for the combo marks). RELICS-HOME: it is read-only here. */
-  private get relicCtx(): Pick<CouncilCtx, 'meta' | 'kinds' | 'army'> {
-    return { meta: this.meta, kinds: () => this.picked, army: () => this.campaign?.army };
+  /** KEPT-RELICS: what the relic strip and its picker read (the heroes set, the army ahead), the Reliquary its "Relics" opens, and the
+   *  save made at once when a socket changes (CASTLE-GATES). */
+  private get relicCtx(): CouncilCtx {
+    return {
+      meta: this.meta,
+      kinds: () => this.picked,
+      army: () => this.campaign?.army,
+      openReliquary: () => this.onReliquary(() => drawRelicRow(this.relicCtx)),
+      save: () => saveMeta(this.meta),
+      redraw: (slot) => drawRelicRow(this.relicCtx, slot),
+    };
   }
 
   constructor(
     private meta: Meta,
     private onBack: () => void,
-    /** RELICS-HOME: the War Council's relic card's way to the King's page, where the relics are set (the Council closes first). */
-    private onKing: () => void = () => {},
+    /** CASTLE-GATES: open the Reliquary over the Council (`then`: after a change there, the strip redrawn). */
+    private onReliquary: (then: () => void) => void = () => {},
   ) {
     $('party').insertBefore(this.line.root, $('party').querySelector(':scope > footer'));
     $('ptNoResults').append(plateButton({ label: 'Clear', icon: 'g-cross', cls: 'rosClear', onClick: () => this.clearFilters() }));
@@ -582,7 +590,7 @@ export class Party {
     const key = traitLinks(this.picked).length ? ` · ${LINK_KEY}` : '';
     $('ptStatus').textContent = (full ? `${slots} of ${slots} ready` : `${slots - this.picked.length} more ${slots - this.picked.length === 1 ? 'hero' : 'heroes'} needed`) + key;
     // (KEPT-RELICS: the king's three relics beside the Bonds, `relicCouncil.ts`)
-    drawRelicRow(this.relicCtx, () => this.close(this.onKing));
+    drawRelicRow(this.relicCtx);
     $('plExtras').hidden = [...$('plExtras').children].every((c) => (c as HTMLElement).hidden);
     $<HTMLButtonElement>('ptGo').disabled = !full;
 

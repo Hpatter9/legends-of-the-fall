@@ -248,7 +248,7 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const hero = open && !tierDone && clearHeroWaits(m, a);
     pay.append(...iconNodes(tierDone ? 'Cleared ✓ · ' : 'First clear '), tierDone ? '' : crowns(firstClearTotal(a, tier)), ...(hero ? [' · ', el('b', 'asHero', 'a new hero joins')] : []), tierDone ? 'Replay ' : ' · Replay ', crowns(replayTotal(a, tier)));
     info.append(pay);
-    // (RELICS-HOME: the relic a first clear pays, the army's own (and a Legendary's on Legendary), so a player chasing a relic knows where)
+    // (CASTLE-GATES: the relic a first clear pays, the army's own (and a Legendary's on Legendary), so a player chasing a relic knows where)
     const relic = open && !tierDone && KEPT_RELICS.on ? armyRelicWords(a.id, tier, LEGEND_TIER) : null;
     if (relic) {
       const line = el('p', 'asRelic wtT');

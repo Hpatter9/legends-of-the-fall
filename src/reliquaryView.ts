@@ -6,6 +6,7 @@
 
 import { menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { relicIcon } from './relicLook';
+import { drawSockets, type CouncilCtx } from './relicCouncil';
 import { relicMoment } from './relicFx';
 import { featShut, rankDiff, rankWord, RARITY_COLOUR, whereFound } from './relicLookRules';
 import { play } from './render/sound';
@@ -50,7 +51,19 @@ export function openReliquary(m: Meta, o: ReliquaryOpts = {}): void {
   const held = KEPT_IDS.filter((id) => (r.ranks[id] ?? 0) > 0).length;
   const menu = ornateMenu({ id: 'krReliquary', kind: 'sheet', eyebrow: 'The Last Keep', title: 'The Reliquary', asked: true });
   menu.root.classList.add('krPage');
-  menu.body.append(el('p', 'krTally', `${held} of ${KEPT_IDS.length} relics held · the king carries three, set on the King’s page`));
+  menu.body.append(el('p', 'krTally', `${held} of ${KEPT_IDS.length} relics held · the king carries three: tap a socket to set one`));
+  // (CASTLE-GATES: the Reliquary is the relics' home: the three the king carries at its head, a tap on one opening the picker)
+  const head = el('div', 'krHeadSockets');
+  head.id = 'krSockets';
+  const ctx: CouncilCtx = {
+    meta: m,
+    kinds: () => m.party,
+    army: () => undefined,
+    save: () => o.onChange?.(),
+    redraw: (slot) => drawSockets(head, ctx, slot),
+  };
+  drawSockets(head, ctx);
+  menu.body.append(head);
   let rarity = '';
   let grid: HTMLElement | null = null;
   for (const id of RELIQUARY_PAGES[p]) {

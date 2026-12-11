@@ -1,7 +1,7 @@
 // KEPT-RELICS (docs/notes/kept-relics-4.md): the king's relics in a fight are not shown (the owner: "Relics don't need to stay visible during
 // the match"); when one acts (the fight's `{ kind: 'kept' }` events: the Phoenix's rise, a Whetstone's kill, the Hourglass's turn...) it pops
 // up with RELIC-FX's trigger moment (the three Uniques their own: the Hourglass's ripple, the shade's wisp, the Crown's double flare).
-// RELICS-HOME (docs/notes/relics-home.md): larger and named, it rises once where it is laid (by the king's disc when the disc stands well
+// CASTLE-GATES (docs/notes/castle-gates.md): larger and named, it rises once where it is laid (by the king's disc when the disc stands well
 // inside the screen, else over the board's middle: never pinned to an edge as the camera swings) and then flies into the king's seal in the
 // top bar, so the player learns where the relics are kept. With reduced motion it fades where it rose. Looks only: it reads the battle and
 // never changes it.

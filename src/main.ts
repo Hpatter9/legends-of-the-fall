@@ -494,7 +494,7 @@ class Game {
   private runeFloat!: RuneFloat;
   /** KEPT-RELICS: the king's relics, unseen in a fight but for a flourish by his disc as each acts (`relicFlourish.ts`). */
   private flourish = new RelicFlourish(() => this.seal.rect(), (id) => this.seal.landed(id));
-  /** RELICS-HOME: the king's seal under the top bar, on the deploy and in the fight: the relics the run carries, and what each has done. */
+  /** CASTLE-GATES: the king's seal under the top bar, on the deploy and in the fight: the relics the run carries, and what each has done. */
   private seal = new RelicSeal();
   private runeOrbit = new RuneOrbit();
   /** The heroes the held rune can go on (their tiles lit), and the one under the finger. */
@@ -858,7 +858,7 @@ class Game {
     });
     // (the map opening or closing changes the music)
     new MutationObserver(() => this.syncScene()).observe($('towerMap'), { attributes: true, attributeFilter: ['hidden'] });
-    this.party = new Party(this.meta, () => this.home.open(), () => this.home.openKing());
+    this.party = new Party(this.meta, () => this.home.open(), (then) => this.home.openReliquary(then));
     bindSpellbook(this.meta, () => {
       saveMeta(this.meta);
       this.home.refresh();
@@ -1547,7 +1547,7 @@ class Game {
     }
   }
 
-  /** KEPT-RELICS: where a relic's flourish pops up: by the king's disc, while the fight (or its deploy) carries relics. RELICS-HOME: a
+  /** KEPT-RELICS: where a relic's flourish pops up: by the king's disc, while the fight (or its deploy) carries relics. CASTLE-GATES: a
    *  flourish rises whether the disc shows or not (over the board's middle when it does not), and the king's seal shows with it. */
   private placeFlourish(b: Battle): void {
     const carries = !!b.keptRelics && (b.phase === 'deploy' || b.phase === 'fight') && !this.homeUp;
@@ -2449,7 +2449,7 @@ class Game {
       // (THUMB-HUD: a little slower while the spell fan is open or a spell is aimed, eased in and out; the renderer's clock only)
       this.aimPace = aimRate(this.aimPace, this.fan.aiming || !!this.spell, Math.min(dt, 250), settings().aimPause === true);
       // (ULT-BAR's companion: a hero's stats open, the fight waits for the player; the page's clock only, as the aim's pause)
-      // (RELICS-HOME: the king's seal's card holds the fight the same way)
+      // (CASTLE-GATES: the king's seal's card holds the fight the same way)
       const inspecting = inspectPaused(b.phase, this.hud.picked, this.fan.aiming || !!this.spell, this.seal.isOpen);
       this.showInspectPause(inspecting);
       this.acc += inspecting ? 0 : Math.min(dt, 250) * momentSpeed(this.speed, !!this.ultm.queue.current || this.eid.long) * this.ultm.queue.rate * this.fx.timeScale() * this.aimPace;

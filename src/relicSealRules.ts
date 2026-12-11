@@ -1,4 +1,4 @@
-// RELICS-HOME (docs/notes/relics-home.md): the king's seal in a run, as rules (pure: no DOM). The relics stay hidden in the fight (the
+// CASTLE-GATES (docs/notes/castle-gates.md): the king's seal in a run, as rules (pure: no DOM). The relics stay hidden in the fight (the
 // owner's call); one seal in the top bar stands for them, on the deploy and in the fight. A tap shows the three the fight carries and what
 // each has done this fight, read from the fight's own `{ kind: 'kept' }` events. Each relic that acts pops up named, by the king's disc
 // when the disc is well inside the screen (else over the board's middle, never pinned to an edge), then flies into the seal.

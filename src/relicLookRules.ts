@@ -86,7 +86,7 @@ const rankValueAt = (id: KeptId, key: string, r: number): number => {
 /** Where a relic is found, in words (its card's last line). */
 export function whereFound(id: KeptId): string {
   const d = KEPT[id];
-  // (RELICS-HOME: a feat or a trader the hidden Calamity holds is not named while it is hidden: the Hourglass's feat says "not yet")
+  // (CASTLE-GATES: a feat or a trader the hidden Calamity holds is not named while it is hidden: the Hourglass's feat says "not yet")
   if (d.feat) return featShut(id) ? CALAMITY_SHUT : d.feat;
   const parts = ['chests', 'the Relic Altar'];
   if (d.rarity === 'common' || d.rarity === 'rare') parts.push('Hester’s Relic shelf');
@@ -99,12 +99,12 @@ export function whereFound(id: KeptId): string {
 /** Each army's own relic, by the army's name (for its card). */
 const ARMY_RELIC_NAMES: Readonly<Record<string, KeptId>> = { 'the Orc Warband': 'bloodWhetstone', 'the Undead Legion': 'graveBell', 'the Beast Packs': 'kinshipCord', 'the Wildwood': 'lastLantern', 'the Labyrinth': 'runeLoupe', 'the Ogre Clans': 'heraldHorn', 'the Infernal Host': 'weakCodex', 'the Yokai Night Parade': 'astroLens', 'the Golem Forge': 'spellCrown' };
 
-/** RELICS-HOME: the Uniques whose feat waits on a hidden mode (Karnok's Hourglass: the Calamity), so cannot be done yet. */
+/** CASTLE-GATES: the Uniques whose feat waits on a hidden mode (Karnok's Hourglass: the Calamity), so cannot be done yet. */
 export const featShut = (id: KeptId): boolean => id === 'karnokHourglass' && modesHidden();
 /** What such a Unique's card and cell say in place of its feat. */
 export const CALAMITY_SHUT = 'Not yet: its feat waits on the Calamity, which is closed for now.';
 
-/** RELICS-HOME: what an army's first clear on a tier pays in relics, for its page (Tiers & rewards): its own relic's shards, and on
+/** CASTLE-GATES: what an army's first clear on a tier pays in relics, for its page (Tiers & rewards): its own relic's shards, and on
  *  Legendary a Legendary relic's too. Null for an army with no relic of its own. */
 export function armyRelicWords(army: string, tier: number, legendTier: number): { id: KeptId; line: string } | null {
   const id = ARMY_RELIC[army];
