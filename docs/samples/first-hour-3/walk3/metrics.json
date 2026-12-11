@@ -53,5 +53,21 @@
   "built": "sanctum",
   "call": "",
   "works": ""
+ },
+ {
+  "at": "1:25",
+  "run": 3,
+  "startHeroes": 6
+ },
+ {
+  "at": "8:58",
+  "run": 3,
+  "heroes": 6,
+  "stars": 3,
+  "crowns": 578,
+  "stones": 7,
+  "built": "sanctum",
+  "call": "⌂ Raise the Hall of Heroes in the Castle",
+  "works": ""
  }
 ]

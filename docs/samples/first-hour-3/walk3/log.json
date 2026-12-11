@@ -734,5 +734,245 @@
   "words": "Wave 1/15 · Hire from your warband",
   "at": "1:46",
   "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 93,
+  "file": "093-card-trait-perks.jpg",
+  "label": "card: Trait perks",
+  "words": "BEFORE THE WAVE\nTrait perks\nHeroes who share a trait fight better together.\nTwo, three and four of a trait on the board each open a stronger tier.\nTap a trait chip above the bench to read its perks.\nGot it",
+  "at": "1:49",
+  "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 94,
+  "file": "094-wave-1-15-ready-to-fight.jpg",
+  "label": "Wave 1/15: ready to fight",
+  "words": "Wave 1/15 · 2 of 5 placed",
+  "at": "2:03",
+  "hud": "Wave 1/15 · 2 of 5 placed"
+ },
+ {
+  "n": 95,
+  "file": "095-run-3-wave-1-fighting.jpg",
+  "label": "run 3 wave 1: fighting",
+  "words": "Wave 1/15 · Fight!",
+  "at": "2:09",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 96,
+  "file": "096-run-3-wave-2-deploy.jpg",
+  "label": "run 3 wave 2: deploy",
+  "words": "Wave 2/15 · 2 of 5 placed",
+  "at": "2:20",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 97,
+  "file": "097-wave-2-15-ready-to-fight.jpg",
+  "label": "Wave 2/15: ready to fight",
+  "words": "Wave 2/15 · 3 of 5 placed",
+  "at": "2:26",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 98,
+  "file": "098-run-3-wave-2-fighting.jpg",
+  "label": "run 3 wave 2: fighting",
+  "words": "Wave 2/15 · The line advances",
+  "at": "2:33",
+  "hud": "Wave 2/15 · The line advances"
+ },
+ {
+  "n": 99,
+  "file": "099-run-3-wave-3-deploy.jpg",
+  "label": "run 3 wave 3: deploy",
+  "words": "Wave 3/15 · 3 of 5 placed",
+  "at": "2:45",
+  "hud": "Wave 3/15 · 3 of 5 placed"
+ },
+ {
+  "n": 100,
+  "file": "100-wave-3-15-ready-to-fight.jpg",
+  "label": "Wave 3/15: ready to fight",
+  "words": "Wave 3/15 · 4 of 5 placed",
+  "at": "2:51",
+  "hud": "Wave 3/15 · 4 of 5 placed"
+ },
+ {
+  "n": 101,
+  "file": "101-run-3-wave-3-fighting.jpg",
+  "label": "run 3 wave 3: fighting",
+  "words": "Wave 3/15 · The line advances",
+  "at": "2:58",
+  "hud": "Wave 3/15 · The line advances"
+ },
+ {
+  "n": 102,
+  "file": "102-wave-4-15-ready-to-fight.jpg",
+  "label": "Wave 4/15: ready to fight",
+  "words": "Wave 4/15 · 5 of 5 placed",
+  "at": "3:18",
+  "hud": "Wave 4/15 · 5 of 5 placed"
+ },
+ {
+  "n": 103,
+  "file": "103-run-3-wave-5-deploy.jpg",
+  "label": "run 3 wave 5: deploy",
+  "words": "Wave 5/15 · 5 of 5 placed",
+  "at": "3:36",
+  "hud": "Wave 5/15 · 5 of 5 placed"
+ },
+ {
+  "n": 104,
+  "file": "104-wave-5-15-ready-to-fight.jpg",
+  "label": "Wave 5/15: ready to fight",
+  "words": "Wave 5/15 · 5 of 5 placed",
+  "at": "3:45",
+  "hud": "Wave 5/15 · 5 of 5 placed"
+ },
+ {
+  "n": 105,
+  "file": "105-wave-6-15-ready-to-fight.jpg",
+  "label": "Wave 6/15: ready to fight",
+  "words": "Wave 6/15 · 5 of 5 placed",
+  "at": "4:13",
+  "hud": "Wave 6/15 · 5 of 5 placed"
+ },
+ {
+  "n": 106,
+  "file": "106-wave-7-15-ready-to-fight.jpg",
+  "label": "Wave 7/15: ready to fight",
+  "words": "Wave 7/15 · 5 of 5 placed",
+  "at": "4:34",
+  "hud": "Wave 7/15 · 5 of 5 placed"
+ },
+ {
+  "n": 107,
+  "file": "107-wave-8-15-ready-to-fight.jpg",
+  "label": "Wave 8/15: ready to fight",
+  "words": "Wave 8/15 · Boss · 5 of 5 placed",
+  "at": "5:00",
+  "hud": "Wave 8/15 · Boss · 5 of 5 placed"
+ },
+ {
+  "n": 108,
+  "file": "108-card-a-second-skill.jpg",
+  "label": "card: A second skill",
+  "words": "BEFORE THE WAVE\nA second skill\nA hero at level 10 opens a second skill, and at level 20 a third.\nThey cast on their own in the fight; their levels grow the more they are used.\nGot it",
+  "at": "5:28",
+  "hud": "Wave 9/15 · 5 of 5 placed"
+ },
+ {
+  "n": 109,
+  "file": "109-wave-9-15-ready-to-fight.jpg",
+  "label": "Wave 9/15: ready to fight",
+  "words": "Wave 9/15 · 5 of 5 placed",
+  "at": "5:36",
+  "hud": "Wave 9/15 · 5 of 5 placed"
+ },
+ {
+  "n": 110,
+  "file": "110-run-3-wave-10-deploy.jpg",
+  "label": "run 3 wave 10: deploy",
+  "words": "Wave 10/15 · 5 of 5 placed",
+  "at": "5:57",
+  "hud": "Wave 10/15 · 5 of 5 placed"
+ },
+ {
+  "n": 111,
+  "file": "111-wave-10-15-ready-to-fight.jpg",
+  "label": "Wave 10/15: ready to fight",
+  "words": "Wave 10/15 · 5 of 5 placed",
+  "at": "6:03",
+  "hud": "Wave 10/15 · 5 of 5 placed"
+ },
+ {
+  "n": 112,
+  "file": "112-wave-11-15-ready-to-fight.jpg",
+  "label": "Wave 11/15: ready to fight",
+  "words": "Wave 11/15 · 5 of 5 placed",
+  "at": "6:34",
+  "hud": "Wave 11/15 · 5 of 5 placed"
+ },
+ {
+  "n": 113,
+  "file": "113-wave-12-15-ready-to-fight.jpg",
+  "label": "Wave 12/15: ready to fight",
+  "words": "Wave 12/15 · 5 of 5 placed",
+  "at": "7:02",
+  "hud": "Wave 12/15 · 5 of 5 placed"
+ },
+ {
+  "n": 114,
+  "file": "114-wave-13-15-ready-to-fight.jpg",
+  "label": "Wave 13/15: ready to fight",
+  "words": "Wave 13/15 · 5 of 5 placed",
+  "at": "7:24",
+  "hud": "Wave 13/15 · 5 of 5 placed"
+ },
+ {
+  "n": 115,
+  "file": "115-run-3-wave-14-deploy.jpg",
+  "label": "run 3 wave 14: deploy",
+  "words": "Wave 14/15 · 5 of 5 placed",
+  "at": "7:46",
+  "hud": "Wave 14/15 · 5 of 5 placed"
+ },
+ {
+  "n": 116,
+  "file": "116-wave-14-15-ready-to-fight.jpg",
+  "label": "Wave 14/15: ready to fight",
+  "words": "Wave 14/15 · 5 of 5 placed",
+  "at": "7:55",
+  "hud": "Wave 14/15 · 5 of 5 placed"
+ },
+ {
+  "n": 117,
+  "file": "117-run-3-wave-15-deploy.jpg",
+  "label": "run 3 wave 15: deploy",
+  "words": "Wave 15/15 · Boss · 5 of 5 placed",
+  "at": "8:19",
+  "hud": "Wave 15/15 · Boss · 5 of 5 placed"
+ },
+ {
+  "n": 118,
+  "file": "118-wave-15-15-ready-to-fight.jpg",
+  "label": "Wave 15/15: ready to fight",
+  "words": "Wave 15/15 · Boss · 5 of 5 placed",
+  "at": "8:25",
+  "hud": "Wave 15/15 · Boss · 5 of 5 placed"
+ },
+ {
+  "n": 119,
+  "file": "119-next-run-recap.jpg",
+  "label": "next: Run recap",
+  "words": "Run recap",
+  "at": "8:53",
+  "hud": "Victory"
+ },
+ {
+  "n": 120,
+  "file": "120-recap.jpg",
+  "label": "recap",
+  "words": "VICTORY\nArmy defeated!\nWAVES CLEARED\n15\nTIME FOUGHT\n5:29\nGOLD SPENT\n1,272\nLIVES SPENT\n5\nSkip ▸▸\nOrc Warband cleared in 15 fights\nThe heroes stood proud upon the ridge, pretending their knees were not shaking violently.\nTHE COMPANY\nLv 11\nSelam\nMVP\nLEVEL UP!\n+1,206 XP\nNext 499\nLV\n9\n→\n11\n+2\nHP\n607\n→\n704\n+97\nATK\n32\n→\n36\n+4\nTo hit\n+3\n→\n+4\n+1\nproficiency\nSkill DC\n15\n→\n16\n+1\nproficiency\nNew skill: Prayer of Healing!\nLv 9\nSoraya\nLEVEL UP!\n+1,400 XP\nNext 39\nLV\n7\n→\n10\n+3\nHP\n469\n→\n602\n+133\nATK\n58\n→\n73\n+15\nDEX\n15\n→\n16\n+1\nimprovement · DEX +3\nWIS\n19\n→\n20\n+1\nimprovement · WIS +5\nTo hit\n+4\n→\n+6\n+2\nproficiency\nSkill DC\n14\n→\n16\n+2\nproficiency\nNew skill: Blazing Edict!\nLv 7\nKarim\nLEVEL UP!\n+606 XP\nNext 30\nLV\n6\n→\n8\n+2\nHP\n573\n→\n693\n+120\nATK\n25\n→\n29\n+4\nSTR\n15\n→\n16\n+1\nimprovement · STR +3\nCHA\n19\n→\n20\n+1\nimprovement · CHA +5\nLv 4\nRaiden\nLEVEL UP!\n+500 XP\nNext 100\nLV\n1\n→\n5\n+4\nHP\n247\n→\n464\n+217\nATK\n19\n→\n33\n+14\nCHA\n17\n→\n19\n+2\nimprovement · CHA +4\nLv 4\nKwame\nLEVEL UP!\n+537 XP\nNext 63\nLV\n1\n→\n5\n+4\nHP\n300\n→\n564\n+264\nATK\n11\n→\n19\n+8\nCON\n17\n→\n19\n+2\nimprovement · CON +4\nMVP OF THE FIGHT\nSelam, Lantern of Mercy\nCut through the ranks · 9,565 damage · 7,759 healing · 22 felled\nSPOILS OF THE RUN\nMONEY\nCROWNS\n+0\nGEAR\nWellspring rune II\nRare · In the run's pack\nWellspring rune I ×2\nCommon · In the run's pack\nArcana rune I\nCommon · In the run's pack\nHawk rune I ×3\nCommon · In the run's pack\nBulwark rune I ×2\nCommon · In the run's pack\nEmber rune I ×2\nCommon · In the run's pack\nGale rune I\nCommon · In the run's pack\nITEMS\nBronze chest\nCOMPANY PERFORMANCE\nSelam\nLantern of Mercy\nMVP\nDamage\n9,565\nHealing\n7,759\nKills\n22\nSoraya\nDamage\n11,280\nHealing\n69\nKills\n22\nKarim\nDamage\n3,284\nHealing\n1,519\nKills\n11\nRaiden\nDamage\n3,418\nHealing\n0\nKills\n7\nKwame\nDamage\n2,167\nHealing\n0\nKills\n7\nNews of the run\nYour phone is working hard: running cooler for now, as the battery saver does\nAchievement: Veteran · claim 20 crowns and 2 stones\nShield Wall reached Level 2!\nThunder Beat reached Level 2!\nContinue",
+  "at": "8:56",
+  "hud": "Victory"
+ },
+ {
+  "n": 121,
+  "file": "121-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "578\n7\n4\n◆4\nArmies 1/9 ·  3\nNormal\n×2\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\n⌂ Raise the Hall of Heroes in the Castle\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "8:59",
+  "hud": "Victory"
+ },
+ {
+  "n": 122,
+  "file": "122-camp-raise-the-hall-of-heroes-in-the-cas.jpg",
+  "label": "camp: ⌂ Raise the Hall of Heroes in the Castle",
+  "words": "578\n7\n4\n◆4\nArmies 1/9 ·  3\nNormal\n×2\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\n⌂ Raise the Hall of Heroes in the Castle\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "8:59",
+  "hud": "Victory"
  }
 ]
