@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { modesHidden, HIDDEN_MODE_ACHIEVEMENTS, achievementShown, modeShown, questNeedsHiddenMode, questShown } from '../src/sim/hiddenModes';
 import { QUESTS } from '../src/sim/questData';
 import { canOffer, objectivesOf, refreshOffers } from '../src/sim/quests';
-import { ACHIEVEMENTS, checkAchievements, shownAchievements, type AchievementCtx } from '../src/sim/achievements';
+import { ACHIEVEMENTS, checkAchievements, shownAchievements, type AchievementCtx, BOON_ACHIEVEMENTS } from '../src/sim/achievements';
 import { newRun } from '../src/sim/run';
 import { startedMeta } from '../src/sim/meta';
 import { dueScene } from '../src/sim/sceneRules';
@@ -52,7 +52,8 @@ test('the Last Stand achievements are not shown or earned, unless a save already
   const got = checkAchievements(c).map((a) => a.id);
   for (const id of HIDDEN_MODE_ACHIEVEMENTS) assert.ok(!got.includes(id), id);
   assert.ok(!shownAchievements(m).some((a) => HIDDEN_MODE_ACHIEVEMENTS.includes(a.id)));
-  assert.equal(shownAchievements(m).length, ACHIEVEMENTS.length - HIDDEN_MODE_ACHIEVEMENTS.length);
+  // (LOOSE-ENDS: and, with the events off too, the Boon achievements, which no run can earn: `BOON_ACHIEVEMENTS`)
+  assert.equal(shownAchievements(m).length, ACHIEVEMENTS.length - HIDDEN_MODE_ACHIEVEMENTS.length - BOON_ACHIEVEMENTS.length);
   assert.ok(achievementShown('tower1', ['tower1']));
 });
 

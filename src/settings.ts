@@ -244,6 +244,7 @@ export function closeSettings(): void {
   $('settings').hidden = true;
   // (CLOSE-SCREENS: closed, not kept under the page: each opening draws it afresh)
   $('settingsBody').replaceChildren();
+  document.querySelector('#settings header .setBack')?.remove();
 }
 
 /** Shows a submenu (or the top list, for null) and scrolls back to the top. */
@@ -254,7 +255,7 @@ function go(to: Page | null): void {
   draw();
   $('settings').scrollTop = 0;
   // (focus the back button in a submenu, or the row that was open on the way back, for keyboards and screen readers)
-  const focus = to ? document.querySelector<HTMLElement>('#settingsBody .setBack') : null;
+  const focus = to ? document.querySelector<HTMLElement>('#settings .setBack') : null;
   focus?.focus();
 }
 
@@ -268,11 +269,16 @@ function draw(): void {
   const shown = settingsPages(STORE);
   const at = shown.find((p) => p.id === page);
   if (title) title.textContent = at ? at.title : 'Settings';
+  // (LOOSE-ENDS: a submenu's "‹ Back" stands in the header, where the top list's stands, so every Settings screen has its one way back
+  // in the same place)
+  const header = document.querySelector<HTMLElement>('#settings header');
+  header?.querySelector('.setBack')?.remove();
   if (!at) {
     body.replaceChildren(...shown.map(menuRow));
     return;
   }
-  body.replaceChildren(backRow(), ...pageRows(at.id, s));
+  header?.append(backRow());
+  body.replaceChildren(...pageRows(at.id, s));
 }
 
 function pageRows(id: Page, s: Settings): HTMLElement[] {
@@ -470,7 +476,7 @@ function aboutRows(): HTMLElement[] {
   const [name] = row('Legends of the Last Keep', `Version ${__GAME_VERSION__}`);
   const [credits] = row(
     'Credits',
-    'Art from free pixel-art packs (most from Craftpix, some from DawnLike and others) and some made for the game. Music from OpenGameArt composers and others. Most sound effects are made in the game, with a few recorded hits. Every source, and the licence it is under, is named on the Credits page.',
+    'Most of the art is painted for the game; the battlefields and some small pieces come from free pixel-art packs (most from Craftpix). The music is written for the game, and the sound effects are made in it or recorded. Every source, and the licence it is under, is named on the Credits page.',
   );
   // (STORE-CREDITS: the line points to the page, and opens it)
   const open = document.createElement('button');
@@ -893,7 +899,7 @@ function saveCodeRow(which: 'copy' | 'load'): HTMLElement {
 
 /** Start over: wipe every save and reload to a fresh game. Two taps, the second within a few seconds, so it can't happen by a slip. */
 function startOverRow(): HTMLElement {
-  const [r] = row('Start over', 'Wipes all progress: heroes, crowns, castle, armies and gear. Settings stay.');
+  const [r] = row('Start over', 'Wipes all progress: heroes, crowns, castle, armies and relics. Settings stay.');
   const b = document.createElement('button');
   b.className = 'danger';
   b.textContent = 'Start over';

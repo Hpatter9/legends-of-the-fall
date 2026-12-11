@@ -8,11 +8,11 @@ import { sweepUrl } from './sweepIconRules';
 import { pointsFree } from './sim/kingTree';
 import { drawKingBadge } from './kingBadge';
 import { offerPageTutorials } from './tutorialView';
-import { heroesTabMark } from './heroesTabMark';
+import { castleShopMark, heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { placeSite, plotOf, settleKeep, siteStands, type PlotId as MapPlot } from './sim/keepMap';
-import { buildRows, greyed, listPerPage, pageRows, pagesOf, plotWords } from './keepBuildRules';
+import { buildRows, buildVerb, greyed, listPerPage, pageRows, pagesOf, plotWords } from './keepBuildRules';
 import { siteBenefit } from './castleTab';
 import { ACT_HALLS, ROOM_NAMES } from './sim/standActs';
 import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
@@ -230,8 +230,8 @@ export class Home {
     // (the tavern leads to the Heroes tab, the chapel to the Spells tab and the signpost to the battle screen; the six upgrades open their cards)
     this.hall = new SummoningHall({
       onSummon: (n) => this.summon(n),
-      // (the Chest shop button stays as a shortcut: it opens Hester's Stall on its Chests tab, SHOP-BOOKS-GEAR)
-      onShop: () => openStall(this.meta, () => this.refresh(), 'chests'),
+      // (LOOSE-ENDS: the Shop button is a plain link to Hester's Stall, the same page the Castle's Shop opens, on the same first tab)
+      onShop: () => this.openShop(),
       onCollection: () => {
         this.hall.stop();
         this.hooks.onRecruit();
@@ -283,7 +283,8 @@ export class Home {
       // (QUESTS: the gold "!" while a quest waits to be taken or handed in; HERO-FIELD: on the Battle tab, the way to the war table's notes)
       if (t.id === 'battle') b.append(el('i', 'qbadge', '!'));
       // (CLIFF-ROAM: Hester's coin on the Heroes tab, the way to the tavern, while her stock is new or a trader visits)
-      if (t.id === 'heroes') b.append(el('i', 'sbadge'));
+      // (LOOSE-ENDS: Hester's coin is the Castle tab's, where her stall is, `castleShopMark`)
+      if (t.id === 'castle') b.append(el('i', 'sbadge'));
       b.addEventListener('click', () => this.show(t.id));
       bar.append(b);
       this.tabBtns.set(t.id, b);
@@ -818,10 +819,14 @@ export class Home {
     const heroBadge = heroesTab.querySelector('i.badge');
     if (heroBadge) heroBadge.textContent = mark?.kind === 'upgrade' ? String(mark.count) : '';
     heroesTab.classList.toggle('quest', mark?.kind === 'quest');
-    heroesTab.classList.toggle('shop', mark?.kind === 'shop');
-    heroesTab.classList.toggle('dealer', mark?.kind === 'shop' && mark.visitor === 'dealer');
-    heroesTab.classList.toggle('caravan', mark?.kind === 'shop' && mark.visitor === 'caravan');
-    heroesTab.setAttribute('aria-label', `Heroes${readyN ? `, ${readyN} ready to upgrade` : ''}${shop.visitor ? `; ${shop.visitor === 'dealer' ? 'the Gloaming Dealer' : 'Rustam Saffar’s caravan'} is at Hester’s stall` : shop.fresh ? '; new stock at Hester’s stall' : ''}`);
+    heroesTab.setAttribute('aria-label', `Heroes${readyN ? `, ${readyN} ready to upgrade` : ''}`);
+    // (LOOSE-ENDS: Hester's news on the Castle tab, where her stall is: one home for her, `castleShopMark`)
+    const shopMark = castleShopMark({ freshStock: shop.fresh, visitor: shop.visitor });
+    const castleTab = this.tabBtns.get('castle')!;
+    castleTab.classList.toggle('shop', !!shopMark);
+    castleTab.classList.toggle('dealer', shopMark?.visitor === 'dealer');
+    castleTab.classList.toggle('caravan', shopMark?.visitor === 'caravan');
+    castleTab.setAttribute('aria-label', `Castle${shop.visitor ? `; ${shop.visitor === 'dealer' ? 'the Gloaming Dealer' : 'Rustam Saffar’s caravan'} is at Hester’s stall` : shop.fresh ? '; new stock at Hester’s stall' : ''}`);
     this.tabBtns.get('battle')!.classList.remove('new');
     this.tabBtns.get('battle')!.classList.toggle('quest', questsWaiting(m));
     // (UX-FIXES: the Spells tab is dimmed with a lock until the Chapel is built; a tap says why on its page)
@@ -1450,8 +1455,10 @@ export class Home {
     const unplaced = !siteStands(this.meta, site) && !plotOf(keep, site);
     const plot = unplaced && this.placing?.site === site ? this.placing.plot : null;
     if (plot) menuNote(menu.body, `It will stand ${plotWords(plot)}.`).dataset.plot = plot;
+    // (LOOSE-ENDS: "Upgrade" on a building that stands, "Build" on one still to raise, `buildVerb`)
+    const verb = buildVerb(siteStands(this.meta, site));
     if (on === 'here') {
-      words.append('Building · ', el('span', 'worksLeft', clockText(worksLeft(this.meta, Date.now()))));
+      words.append(`${verb.going} · `, el('span', 'worksLeft', clockText(worksLeft(this.meta, Date.now()))));
       disabled = true;
     } else if (cost === null) {
       words.append('Full');
@@ -1459,13 +1466,13 @@ export class Home {
     } else {
       const time = el('span', 'crTime');
       time.append(medal('clock'), clockText(ms));
-      words.append('Build · ', medal('crowns'), String(cost), time);
+      words.append(`${verb.go} · `, medal('crowns'), String(cost), time);
       disabled ||= on === 'elsewhere' || !affordable;
     }
     const { primary } = menuFoot(menu, {
       back: { word: 'close' },
       primary: {
-        label: 'Build',
+        label: verb.go,
         disabled,
         onClick: () => {
           if (!start()) return;

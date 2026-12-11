@@ -47,7 +47,7 @@ export function openHall(m: Meta, save: () => void, onClose?: () => void): void 
     // (the four stats: what each holds now, its cap, and who lends it)
     const stats = section('What your Hall lends');
     stats.classList.add('hallStats');
-    stats.append(el('p', 'hallIntro', 'Every hero you own lends all your heroes a little of its class’s strength for each rank it has. Rank them all: the Hall counts in every fight but the Calamity’s.'));
+    stats.append(el('p', 'hallIntro', 'Every hero you own lends all your heroes a little of its class’s strength for each rank it has. Rank them all: the Hall counts in every fight but a duel.'));
     if (titles.length) stats.append(el('p', 'hallTitles', `Your titles: ${titles.join(' · ')}`));
     for (const r of statRows(m)) {
       const row = el('div', `hallStat${r.full ? ' full' : ''}`);

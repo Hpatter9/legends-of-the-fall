@@ -187,7 +187,7 @@ if (want(7)) {
   await page.waitForTimeout(600);
   await page.evaluate(() => window.__game.home.hooks.onDaily());
   await page.waitForTimeout(600);
-  await page.evaluate(() => document.querySelector('.dayCard button.primary')?.click());
+  await page.evaluate(() => document.querySelector('#dailyCard button.primary')?.click());
   await page.waitForTimeout(1200);
   await fightNow(page);
   await page.waitForTimeout(1200);

@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.743.0',
+    date: '2026-12-10',
+    title: 'Loose ends tied',
+    notes: ['Every Castle building is named on the map, and a tap on a building no longer lands on a hero strolling past.', 'The War Room opens on your beaten armies and the next one, and its keep answers a tap anywhere on it.', 'The Daily opens on its own card first: the run starts only when you press Fight!', 'A hero\'s page leads with the fight\'s stats, and Hester\'s mark sits on the Castle tab, where her shop is.', 'Old words for things that are gone are swept out, and the Weekly Trial no longer says The The.'],
+  },
+  {
     version: '0.742.0',
     date: '2026-12-10',
     title: 'Ultimates at hand',

@@ -35,7 +35,10 @@
 .cxLore.locked { text-align: center; padding: 8px 0; }
 .cxH { margin: 4px 0 0; font: 700 13px var(--display); color: var(--gold-hi); }
 .cxList { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.3; }
-#hmSub.codex .cxHead, #hmSub.codex .cxTabs, #hmSub.codex .cxGrid { flex: none; }
+#hmSub.codex .cxHead, #hmSub.codex .cxTabs, #hmSub.codex .cxGrid, #hmSub.codex .cxFoot { flex: none; }
+/* LOOSE-ENDS: a collection's reward ladder under its own tab's entries */
+.cxFoot { margin-top: 10px; }
+.cxFoot:empty { display: none; }
 .ctBar .ctChips { flex-wrap: wrap; }
 
 .cxChip { flex: none; width: 20px; height: 20px; border: 2px solid var(--s8); box-sizing: border-box; }

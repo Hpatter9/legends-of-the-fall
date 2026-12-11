@@ -9,7 +9,7 @@ import { classOf } from './sim/armyWeakness';
 import { LIVES } from './sim/lives';
 import type { Meta } from './sim/meta';
 import { trialBlock, trialFive, trialLoans, trialRecord, trialTitle, trialTriesLeft, trialWeekOf, TRIAL_TIERS, type TrialTier } from './sim/trial';
-import { mergedRule, trialHost, trialRulesOf, TRIAL_MID, TRIAL_WAVES } from './sim/trialRules';
+import { mergedRule, theArmy, trialHost, trialRulesOf, TRIAL_MID, TRIAL_WAVES } from './sim/trialRules';
 import { TRAITS } from './sim/traits';
 import { UNITS } from './sim/units';
 import { timeLeftWords, trialMsLeft } from './trialClock';
@@ -75,7 +75,7 @@ export function openTrialCard(m: Meta, day: number, hooks: TrialHooks): void {
   // (the army, its waves, and its weaknesses as the War Room shows them)
   const as = menuSection(menu.body, 'The army', `${TRIAL_WAVES} waves, a mid-boss at ${TRIAL_MID}`, 2).parentElement!;
   const aw = menuWell(as);
-  aw.append(el('p', 'trArmy', `The ${host.name}, ending in the ${UNITS[bossOf(host)]?.name ?? 'warlord'}. ${LIVES} lives for the party.`));
+  aw.append(el('p', 'trArmy', `${theArmy(host.name)}, ending in the ${UNITS[bossOf(host)]?.name ?? 'warlord'}. ${LIVES} lives for the party.`));
   const block = matchBlock(host.id, false);
   if (block) aw.append(block);
 

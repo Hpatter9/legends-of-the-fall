@@ -4,8 +4,9 @@
 
 import { menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import type { Meta } from './sim/meta';
+import { ALL_HEROES } from './sim/units';
 import { toCollect } from './sim/unlock';
-import { chestOdds, heroRows, luckyWords, ODDS_LEAD, pct, shardWords, stoneOdds } from './summonOdds';
+import { chestOdds, fromStonesWords, heroRows, luckyWords, ODDS_LEAD, pct, shardWords, stoneOdds } from './summonOdds';
 import { iconEl, iconText } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -61,7 +62,7 @@ export function openOdds(m: Meta, onClose?: () => void): OrnateMenu {
   menuNote(stone, shardWords(o));
 
   const rows = heroRows(m, o);
-  const heroes = section(menu, 'Each hero', `${rows.length} heroes`);
+  const heroes = section(menu, 'Each hero', fromStonesWords(rows.length, ALL_HEROES.length));
   table(
     heroes,
     ['Hero', 'Shard', all ? 'Lucky: 10' : 'Whole hero'],

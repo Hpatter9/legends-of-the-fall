@@ -51,8 +51,8 @@ try {
     assert.ok(await page.locator('#party').isVisible());
     await page.locator('#ptBack').click();
     await page.locator('#hmDaily').click();
-    assert.ok(await page.locator('.dayCard').isVisible());
-    await page.locator('.dayCard').getByRole('button', { name: 'Back', exact: true }).click();
+    assert.ok(await page.locator('#dailyCard').isVisible());
+    await page.locator('#dailyCard').getByRole('button', { name: 'Close' }).click();
     await page.evaluate(() => {
       const g = window.__game;
       g.meta.opened = [...new Set([...(g.meta.opened ?? []), 'tower', 'calamity'])];

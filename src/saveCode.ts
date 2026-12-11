@@ -140,7 +140,7 @@ export function packSummary(pack: SavePack): string {
 export const CODE_WORDS = {
   copyTitle: 'Your save code',
   copyLines: [
-    'This code is your whole keep: heroes, crowns, castle, armies and gear. Paste it into Load save code in another browser or on another phone to carry on there.',
+    'This code is your whole keep: heroes, crowns, castle, armies and relics. Paste it into Load save code in another browser or on another phone to carry on there.',
     'Anyone with the code can play your keep, so share it only with yourself.',
   ],
   copy: 'Copy save code',

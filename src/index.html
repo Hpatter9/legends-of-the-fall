@@ -472,9 +472,9 @@
   .tvNav .tvRoom1 { min-height: 36px; padding: 0 10px; font: inherit; color: var(--s11); background: none; border: 0; }
   .tvNav .tvRoom1.on { color: var(--gold-hi); }
   .tvNav .tvDot { color: var(--s8); }
-  /* CLIFF-ROAM: Hester's stall is in the tavern's hearth hall. While her stock is new or a trader visits, a small gilded coin sits on the
-     Heroes tab (the way to the tavern) and a dot on the Hearth's name; the caravan's is warm gold, the Gloaming Dealer's dusk violet.
-     Steady: no pulse. */
+  /* CLIFF-ROAM: while Hester's stock is new or a trader visits, a small gilded coin sits on the tab of her stall (LOOSE-ENDS: the Castle
+     tab, its Shop; it was the Heroes tab's while she kept the tavern's hearth); the caravan's is warm gold, the Gloaming Dealer's dusk
+     violet. Steady: no pulse. */
   .hmTab i.sbadge { position: absolute; top: 24px; right: 24%; display: none; width: 12px; height: 12px; box-sizing: border-box; border: 1px solid #f5e4ba; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1c4, #d8b062 45%, #7a5a22); box-shadow: 0 0 0 1px #3a2c12, 0 0 6px #e9c77a99; pointer-events: none; }
   .hmTab.shop i.sbadge { display: block; }
   .hmTab.dealer i.sbadge, .tvNav .tvRoom1.shop.dealer .tvShopDot { border-color: #e3d2ff; background: radial-gradient(circle at 35% 30%, #f1e6ff, #9b7ad6 45%, #3c2a62); box-shadow: 0 0 0 1px #20152f, 0 0 6px #b79ae699; }
@@ -930,7 +930,7 @@
     <div class="plTools"><div id="plRoles" role="group" aria-label="Show heroes by role"></div><label class="ptSearch"><span class="srOnly">Search heroes</span><input id="ptSearch" type="search" placeholder="Find…" autocomplete="off"></label></div>
     <div id="ptGrid" class="omWell" role="list" aria-label="Heroes: tap to add or remove, hold for the hero's card"></div><p id="ptNoResults" hidden><span>No hero answers that call.</span></p>
     <div id="plPager"><button id="plPrev" type="button" aria-label="Previous page">‹</button><span id="plDots"></span><button id="plNext" type="button" aria-label="Next page">›</button></div>
-    <button id="ptBonds" type="button"><span>✦ Bonds</span><b id="ptBondCount"></b><i aria-hidden="true">›</i></button>
+    <button id="ptBonds" type="button"><span>✦ Trait perks</span><b id="ptBondCount"></b><i aria-hidden="true">›</i></button>
     <p id="ptHint" aria-live="polite"></p>
     <div id="plExtras"></div>
   </div>

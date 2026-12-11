@@ -8,7 +8,7 @@ export function heroArtwork(kind: string, full = false, awakened = 0): HTMLImage
   const image = document.createElement('img');
   image.className = `heroAnimeArt${awakened ? ' heroAwakenedArt' : ''}`;
   image.src = awakened ? `heroes/awakened-${kind}.webp` : `heroes/${kind}${full ? '' : '-portrait'}.webp`;
-  image.alt = `${heroTitle(kind)} — ${awakened ? 'awakened character with legendary gear' : 'painted character artwork'}`;
+  image.alt = `${heroTitle(kind)} — ${awakened ? 'awakened character artwork' : 'painted character artwork'}`;
   image.decoding = 'async';
   image.draggable = false;
   return image;

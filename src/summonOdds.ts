@@ -104,6 +104,11 @@ export function chestOdds(): ChestOdds[] {
   });
 }
 
+/** LOOSE-ENDS: the "Each hero" heading's count, set against the whole roster the other counts use ("18 of 70 heroes"): "55 of the 70
+ *  heroes come from stones; the other 15 join on a milestone". */
+export const fromStonesWords = (fromStones: number, all: number): string =>
+  fromStones >= all ? `all ${all} heroes` : `${fromStones} of the ${all} heroes; the other ${all - fromStones} join on a milestone`;
+
 /** The sheet's opening words. */
 export const ODDS_LEAD = `Each summoning stone gives one of the outcomes below. The chances are for your next stone, worked out from your own collection.`;
 export const luckyWords = (all: boolean): string =>

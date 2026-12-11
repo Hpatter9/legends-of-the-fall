@@ -1,7 +1,7 @@
 // Defeated Boss Trophy Wall: a decorative wooden plaque & trophy rack in the Tavern & Castle Hall
 // showcasing caricatures/tokens of defeated Calamity and Spire bosses with humorous defeat blurbs.
 
-import { glyphWord } from './paintedButton';
+import { menuFoot, menuNote, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { modesHidden, trophyShown } from './sim/hiddenModes';
 import type { Meta } from './sim/meta';
 import { play } from './render/sound';
@@ -322,99 +322,63 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
-/** The Defeated Boss Trophy Wall overlay modal. */
+/** The Defeated Boss Trophy Wall. LOOSE-ENDS: the standard ornate card (`ornateMenu`, `#trophyWall`), with its plaques in a well and Close
+ *  at its foot; a plaque's account is a standard card of its own (`#trophyDetail`). `root` stays an empty, hidden holder the pages that
+ *  host the wall still append (FIGHT-FIXES: it must never stand over them). */
 export class TrophyWallModal {
   readonly root = el('div', 'twOverlay');
-  private card = el('div', 'twCard');
   private grid = el('div', 'twGrid');
   private filter = 'all';
   private meta: Meta | null = null;
-  private activeDetail: HTMLElement | null = null;
+  private menu: OrnateMenu | null = null;
 
   constructor() {
     this.root.hidden = true;
-    this.build();
-    this.root.addEventListener('click', (e) => {
-      if (e.target === this.root) this.close();
-    });
-    window.addEventListener('keydown', (e) => {
-      if (!this.root.hidden && e.key === 'Escape') this.close();
-    });
-  }
-
-  private build(): void {
-    this.root.replaceChildren();
-    this.card.replaceChildren();
-
-    // Plaque Header with wood/brass trim
-    const header = el('div', 'twHeader');
-    const titleBox = el('div', 'twTitleBox');
-    const crest = el('span', 'twCrest');
-    crest.append(trophyPicture('forgeTitan', true));
-    const title = el('h2', 'twTitle', 'DEFEATED BOSS TROPHY WALL');
-    // (FIRST-HOUR 2: while the modes are hidden the wall is the armies' bosses: the heralds' plaques and the modes' names wait with them)
-    const sub = el('p', 'twSub', modesHidden() ? 'Caricatures & spoils of the armies’ fallen bosses' : 'Caricatures & spoils of the Calamity Heralds and Spire Champions');
-    titleBox.append(crest, title, sub);
-
-    const closeBtn = el('button', 'twCloseBtn', '‹ Back');
-
-    glyphWord(closeBtn);
-    closeBtn.title = 'Close Trophy Wall (Esc)';
-    closeBtn.addEventListener('click', () => this.close());
-    header.append(titleBox, closeBtn);
-
-    // Filter Chips
-    const filters = el('div', 'twFilters');
-    const chips: [string, string][] = modesHidden()
-      ? []
-      : [
-          ['all', 'All Trophies'],
-          ['calamity', 'Calamity Heralds (6)'],
-          ['spire', 'Spire Champions (12)'],
-        ];
-
-    for (const [id, label] of chips) {
-      const btn = el('button', `twFilterChip ${this.filter === id ? 'active' : ''}`, label);
-      btn.addEventListener('click', () => {
-        play('tap');
-        this.filter = id;
-        for (const c of filters.children) c.classList.remove('active');
-        btn.classList.add('active');
-        this.renderGrid();
-      });
-      filters.append(btn);
-    }
-
-    // Scrollable Wooden Rack Shelf Area
-    const rackFrame = el('div', 'twRackFrame');
-    this.grid.className = 'twGrid';
-    rackFrame.append(this.grid);
-
-    // Footer with Stats and Legend
-    const footer = el('div', 'twFooter');
-    const hint = el('span', 'twHint', 'Tap a mounted trophy to read its defeat account.');
-    footer.append(hint);
-
-    this.card.append(header, filters, rackFrame, footer);
-    this.root.append(this.card);
   }
 
   public open(meta: Meta): void {
     play('tap');
     this.meta = meta;
-    this.root.hidden = false;
+    const menu = ornateMenu({
+      id: 'trophyWall',
+      eyebrow: 'The Keep',
+      title: 'Trophy wall',
+      // (FIRST-HOUR 2: while the modes are hidden the wall is the armies' bosses: the heralds' plaques and the modes' names wait with them)
+      sub: modesHidden() ? 'The armies’ fallen bosses, mounted' : 'The Calamity Heralds and Spire Champions, mounted',
+      onClose: () => {
+        this.menu = null;
+        document.getElementById('trophyDetail')?.dispatchEvent(new Event('omclose'));
+      },
+    });
+    this.menu = menu;
+    menu.card.classList.add('twMenu');
+    // (the filter chips, only while the modes are shown: the heralds and the champions)
+    if (!modesHidden()) {
+      const filters = el('div', 'twFilters');
+      for (const [id, label] of [['all', 'All Trophies'], ['calamity', 'Calamity Heralds (6)'], ['spire', 'Spire Champions (12)']] as const) {
+        const btn = el('button', `twFilterChip ${this.filter === id ? 'active' : ''}`, label);
+        btn.addEventListener('click', () => {
+          play('tap');
+          this.filter = id;
+          for (const c of filters.children) c.classList.remove('active');
+          btn.classList.add('active');
+          this.renderGrid();
+        });
+        filters.append(btn);
+      }
+      menu.body.append(filters);
+    }
+    const well = menuWell(menu.body);
+    well.classList.add('twRackFrame');
+    this.grid.className = 'twGrid';
+    well.append(this.grid);
+    menuNote(menu.body, 'Tap a mounted trophy to read its defeat account.');
+    menuFoot(menu, { back: { word: 'close' } });
     this.renderGrid();
-    document.body.style.overflow = 'hidden';
   }
 
   public close(): void {
-    play('tap');
-    this.root.hidden = true;
-    if (this.activeDetail) {
-      this.activeDetail.remove();
-      this.activeDetail = null;
-    }
-    document.body.style.overflow = '';
+    this.menu?.close();
   }
 
   private renderGrid(): void {
@@ -474,54 +438,21 @@ export class TrophyWallModal {
   }
 
   private showDetail(trophy: BossTrophy, unlocked: boolean): void {
-    if (this.activeDetail) this.activeDetail.remove();
-
-    const detailOverlay = el('div', 'twDetailOverlay');
-    const box = el('div', 'twDetailBox');
-    box.style.borderTopColor = trophy.accentColor;
-
-    const closeBtn = el('button', 'twDetailClose', 'Close');
-
-    glyphWord(closeBtn);
-    closeBtn.addEventListener('click', () => {
-      play('tap');
-      detailOverlay.remove();
-      this.activeDetail = null;
-    });
-
+    const menu = ornateMenu({ id: 'trophyDetail', eyebrow: 'Trophy wall', title: unlocked ? trophy.name : 'Unconquered Adversary', sub: trophy.title, asked: true });
+    menu.card.classList.add('twMenu', 'twDetailMenu');
     const top = el('div', 'twDetailTop');
     const badge = el('div', 'twDetailBadge');
     badge.append(trophyPicture(trophy.id, unlocked));
     badge.style.borderColor = trophy.accentColor;
-
-    const titles = el('div', 'twDetailTitles');
-    const h3 = el('h3', 'twDetailName', unlocked ? trophy.name : 'Unconquered Adversary');
-    const h4 = el('span', 'twDetailTitle', trophy.title);
     const tag = el('span', `twStamp ${unlocked ? 'mounted' : 'loose'}`, unlocked ? trophy.defeatTag : 'YET TO BE BAGGED');
-    titles.append(h3, h4, tag);
-    top.append(badge, titles);
-
-    const body = el('div', 'twDetailBody');
+    top.append(badge, tag);
+    menu.body.append(top);
+    const well = menuWell(menu.body);
     if (unlocked) {
-      const quote = el('blockquote', 'twQuote', `"${trophy.blurb}"`);
-      const loreTitle = el('div', 'twLoreHead', 'AFTERMATH & INCIDENT REPORT:');
-      const lore = el('p', 'twLoreText', trophy.humorousLore);
-      body.append(quote, loreTitle, lore);
+      well.append(el('blockquote', 'twQuote', `"${trophy.blurb}"`), el('div', 'twLoreHead', 'Aftermath & incident report'), el('p', 'twLoreText', trophy.humorousLore));
     } else {
-      const lockedMsg = el('p', 'twLockedMsg', modesHidden() ? 'This dread boss continues to roam unchallenged! Beat it in its army (its mid-boss or last wave) to hang its trophy here.' : 'This dread boss continues to roam unchallenged! Conquer them in the Spire or the Calamity maps to secure their trophy and preserve the humiliating details for posterity.');
-      body.append(lockedMsg);
+      well.append(el('p', 'twLockedMsg', modesHidden() ? 'This dread boss continues to roam unchallenged! Beat it in its army (its mid-boss or last wave) to hang its trophy here.' : 'This dread boss continues to roam unchallenged! Conquer them in the Spire or the Calamity maps to secure their trophy and preserve the humiliating details for posterity.'));
     }
-
-    box.append(closeBtn, top, body);
-    detailOverlay.append(box);
-    detailOverlay.addEventListener('click', (e) => {
-      if (e.target === detailOverlay) {
-        detailOverlay.remove();
-        this.activeDetail = null;
-      }
-    });
-
-    this.card.append(detailOverlay);
-    this.activeDetail = detailOverlay;
+    menuFoot(menu, { back: { word: 'close' } });
   }
 }

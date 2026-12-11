@@ -102,7 +102,8 @@ export function armyOreRow(army: string): HTMLElement | null {
   const kinds = ARMY_ORES[army];
   if (!kinds?.length) return null;
   const row = el('div', 'asOres');
-  row.append(el('small', '', 'Rift ores'));
+  // (LOOSE-ENDS: what the ores are for, on the army's card where they are first met)
+  row.append(el('small', '', 'Rift ores, for awakening'));
   for (const t of kinds) {
     const k = el('span');
     k.style.setProperty('--ore', oreHex(t));

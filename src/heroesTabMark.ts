@@ -14,15 +14,22 @@ export interface HeroesNews {
   visitor: 'dealer' | 'caravan' | null;
 }
 
-/** The one mark the tab shows: the red count for upgrades, the gold "!" for a quest, Hester's coin (in the visitor's colour) for her stall. */
-export type HeroesMark = { kind: 'upgrade'; count: number } | { kind: 'quest' } | { kind: 'shop'; visitor: 'dealer' | 'caravan' | null };
+/** The one mark the tab shows: the red count for upgrades, the gold "!" for a quest. (LOOSE-ENDS: Hester's coin left the Heroes tab: her
+ *  stall is the Castle's Shop, so her news is the Castle tab's, `castleShopMark`; `freshStock` and `visitor` are read there.) */
+export type HeroesMark = { kind: 'upgrade'; count: number } | { kind: 'quest' };
 
 /** The most pressing thing to do inside, or null when there is nothing (no mark at all). Upgrades come first (they make the heroes
- *  stronger now), then a quest, then the stall (a trader's visit over plain new stock). */
+ *  stronger now), then a quest. */
 export function heroesTabMark(n: HeroesNews): HeroesMark | null {
   if (n.ready > 0) return { kind: 'upgrade', count: Math.min(n.ready, 99) };
   if (n.quest) return { kind: 'quest' };
-  if (n.visitor) return { kind: 'shop', visitor: n.visitor };
-  if (n.freshStock) return { kind: 'shop', visitor: null };
+  return null;
+}
+
+/** LOOSE-ENDS: Hester's coin on the Castle tab, where her stall is (its Shop): in the visitor's colour when a trader visits, plain for the
+ *  day's unseen stock, none when there is no news. */
+export function castleShopMark(n: Pick<HeroesNews, 'freshStock' | 'visitor'>): { visitor: 'dealer' | 'caravan' | null } | null {
+  if (n.visitor) return { visitor: n.visitor };
+  if (n.freshStock) return { visitor: null };
   return null;
 }
