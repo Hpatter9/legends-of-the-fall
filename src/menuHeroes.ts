@@ -66,7 +66,7 @@ function legacyBlock(box: HTMLElement, meta: Meta, kind: string, redraw: () => v
     wrap.append(el('p', 'legacyLine', `Mentored by the ${UNITS[p.mentor]?.name ?? p.mentor}${xp} · ${p.perk.name}: ${perkLine(p.perk, p.value)}${p.bonded ? ' (double, for a bonded partner)' : ''}`));
   }
   if (retired(meta, kind)) {
-    wrap.append(el('p', 'legacyLine', 'In the Mentors’ Lodge, mentoring. Recall them from the Lodge\'s card in the castle.'));
+    wrap.append(el('p', 'legacyLine', 'In the Hall of Legends, mentoring. Recall them from the Hall\'s card in the castle.'));
   } else if (levelOfKind(meta, kind) >= LEGACY.RETIRE_LEVEL) {
     const perk = PERKS[kind];
     wrap.append(detailHeading('Retire to the Hall', `${calling === 'arcane' ? 'An' : 'A'} ${calling} mentor for ${apprenticeCount(calling)} ${calling} heroes`));

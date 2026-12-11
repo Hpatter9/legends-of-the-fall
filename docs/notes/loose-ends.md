@@ -1,8 +1,9 @@
 # LOOSE-ENDS: the fixes from NEW-PLAYER-REVIEW 2
 
 The director's list, built from the review of everything outside the fight (`docs/notes/new-player-review-2.md` on `claude/new-player-2`).
-Another builder has the relics (the king's relic page, the Altar's doors, the relic cards' mentions of the Dealer and the Hourglass), so
-none of that is touched here. No version bump.
+Another builder has the relics (the king's relic page, the Altar's doors, the relic cards' mentions of the Dealer and the Hourglass), and
+CASTLE-GATES (`claude/castle-gates`) has which buildings exist, their unlocks, the Castle's star gate, the bottom tabs, the Recruit's
+"View heroes" page and the Relic Altar's doors; none of that is touched here. No version bump.
 
 ## 1. Dead words and leftovers
 
@@ -58,13 +59,9 @@ none of that is touched here. No version bump.
   built) at every zoom, as the Hall of Heroes' does (`plateText`). The name used to show only zoomed in.
 - **Upgrade, not Build:** a standing building's card says "Upgrade · 120 · 5:00" ("Upgrading · …" while the works go on); one still to raise
   says "Build" (`buildVerb`).
-- **The Hall of Legends is now the Mentors' Lodge.** Other names considered:
-  - the Hall of Mentors (still a hall);
-  - the Elders' Hall (still a hall);
-  - the Retired Guard (not a building's name).
-  - "Lodge" keeps "hall" out of it, and says what it is: where retired heroes stand and teach.
-  - Every string that named it changed: the castle's list and card, the War Council's notes, the hero sheet's line, and legacy's reasons.
-    The old release notes keep the old name.
+- **The Hall of Legends: not renamed.** The director's later word: CASTLE-GATES (`claude/castle-gates`, another builder) decides the
+  heroes' building, so the rename waits for it. The name proposed, for that builder: the Mentors' Lodge ("Lodge" keeps "hall" out of it,
+  and says what it is: where retired heroes stand and teach).
 - **"Trait perks" everywhere:**
   - The War Council's row is "✦ Trait perks", and its card is titled "Trait perks".
   - The line reads "Samurai · 7 part-way", not "7 building".

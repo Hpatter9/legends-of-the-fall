@@ -1357,7 +1357,7 @@ export class Home {
     this.buildButton(menu, id, cost, cost === null ? 0 : buildMs(id, level + 1), cost !== null && m.crowns >= cost, () => startBuild(m, id, Date.now()));
   }
 
-  /** The card of a building that gives rooms rather than numbers (the Smithy, the Watchtower, the Mentors’ Lodge, the Chapel past level 1). */
+  /** The card of a building that gives rooms rather than numbers (the Smithy, the Watchtower, the Hall of Legends, the Chapel past level 1). */
   private drawRoomsCard(id: SiteId): void {
     const m = this.meta;
     const level = siteLevel(m.castle, id, chapelBuilt(m));
@@ -1368,7 +1368,7 @@ export class Home {
     menuNote(menu.body, blurb);
     const strip = roomsStrip(id, level);
     if (strip) this.cardSection(menu.body, 'Rooms', strip);
-    // (DEPTH-BUILD: the Mentors’ Lodge' four plinths, one a calling: its mentor and perk, or what an empty one needs; Recall from here)
+    // (DEPTH-BUILD: the Hall of Legends' four plinths, one a calling: its mentor and perk, or what an empty one needs; Recall from here)
     if (id === 'hall') this.cardSection(menu.body, 'The plinths', this.hallPlinths(level), 'one mentor a calling');
     const cost = siteNextCost(m.castle, id, chapelBuilt(m));
     const next = roomsOf(id).filter((r) => r.level === level + 1);
@@ -1437,7 +1437,7 @@ export class Home {
           }
         });
         row.append(words, back);
-      } else row.append(el('small', '', shut ? `The ${c} seat is empty for a while yet (recalled).` : level > 0 ? `Retire ${c === 'arcane' ? 'an' : 'a'} ${c} hero of level 60 or more (from the hero's sheet).` : `Build the Lodge to seat ${c === 'arcane' ? 'an' : 'a'} ${c} mentor.`));
+      } else row.append(el('small', '', shut ? `The ${c} seat is empty for a while yet (recalled).` : level > 0 ? `Retire ${c === 'arcane' ? 'an' : 'a'} ${c} hero of level 60 or more (from the hero's sheet).` : `Build the Hall to seat ${c === 'arcane' ? 'an' : 'a'} ${c} mentor.`));
       wrap.append(row);
     }
     return wrap;

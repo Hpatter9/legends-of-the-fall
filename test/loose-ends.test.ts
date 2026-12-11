@@ -149,8 +149,6 @@ test('the dead words are gone from the pages that showed them', () => {
   assert.doesNotMatch(read('src/settings.ts'), /Art from free pixel-art packs \(most from Craftpix, some from DawnLike/);
   assert.doesNotMatch(read('src/hallView.ts'), /but the Calamity/);
   assert.doesNotMatch(dailyPrizeWords(false, false), /gear/);
-  // (the plot option renamed, so it is never taken for the Hall of Heroes)
-  for (const f of ['src/sim/castle.ts', 'src/castle.ts', 'src/party.ts', 'src/home.ts', 'src/sim/legacy.ts', 'src/menuHeroes.ts']) assert.doesNotMatch(read(f), /Hall of Legends/, f);
   // (one name for the trait rule on the War Council)
   assert.doesNotMatch(read('src/index.html'), /✦ Bonds</);
   assert.doesNotMatch(read('src/party.ts'), /'Bonds of battle'/);

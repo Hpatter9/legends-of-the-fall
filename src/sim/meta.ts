@@ -196,7 +196,7 @@ export interface Meta {
   war?: War;
   /** The Nemesis War, phase 3: each hero's Grudges, by the nemeses that slew it (`revenge.ts`). */
   grudges?: Grudges;
-  /** DEPTH-BUILD: the Mentors’ Lodge' mentors by calling, and when each recalled calling's seat opens again (`legacy.ts`). */
+  /** DEPTH-BUILD: the Hall of Legends' mentors by calling, and when each recalled calling's seat opens again (`legacy.ts`). */
   mentors?: Partial<Record<Calling, { kind: string; since: number }>>;
   recalled?: Partial<Record<Calling, number>>;
   codexClaimed?: string[];
