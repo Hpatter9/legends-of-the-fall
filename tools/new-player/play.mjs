@@ -46,7 +46,12 @@ if (RESUME) {
   n = readdirSync(OUT).filter((f) => /^\d{3}-/.test(f)).length;
   try { log.push(...JSON.parse((await import('node:fs')).readFileSync(`${OUT}/log.json`, 'utf8'))); } catch {}
   // (a resumed walk plays the build just made: the service worker and its caches go, or it would serve the build it first cached)
-  await page.evaluate(async () => { for (const r of (await navigator.serviceWorker?.getRegistrations?.()) ?? []) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); });
+  await page.evaluate(async (drop) => {
+    for (const r of (await navigator.serviceWorker?.getRegistrations?.()) ?? []) await r.unregister();
+    for (const k of await caches.keys()) await caches.delete(k);
+    // (DROP_RUN=1: the run in progress put away, even the one the page writes as it is hidden, so the walk starts from the camp)
+    if (drop) { localStorage.removeItem('legends.run'); addEventListener('pagehide', () => localStorage.removeItem('legends.run')); }
+  }, !!process.env.DROP_RUN);
   // (FORGET=spell,...: coach steps to show again, taken out of the save before the reload, for shots of a step already seen)
   await page.reload();
   await p.wait(5000);
