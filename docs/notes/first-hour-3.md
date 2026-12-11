@@ -177,3 +177,41 @@ What it says:
    shards.", `wholeLine`). **The stones are there:** the guided run's first deeds pay 10 stones (walk 2: 0 at the result, 10 once the
    achievements were claimed), enough for the second and third pulls before run 2, so the Hall and the Mage Tower pay none.
    `npm run unlock-pace` (which models saves without the guided run) prints the same before and after.
+
+### Walk 3: a fresh save at 393x852 with round 3
+
+`docs/samples/first-hour-3/walk3/` (shots 001–3xx, `log.json`, `metrics.json`; the run log names each run's army, tier and result). The
+first king, The Holy, by touch, in legs on one save. The tool was mended on the way:
+- it spends stones while the heroes come whole, and only once the Sanctum stands;
+- it casts on a foe in view;
+- a resumed walk clears the service worker so it plays the new build. Runs 1–4 played the round-3 rules on a build cached before the
+  aiming card's last placement. That changes only where the coach card stands while a spell is aimed.
+
+| Run | Heroes at its start | Army, tier | Result |
+|---|---|---|---|
+| 1 (guided) | 3 | Orc Warband, Normal | won (2 stars) |
+| 2 | 6 | Orc Warband, Normal | won (3 stars) |
+| 3 | 6 | Orc Warband, Hard | won at the first try (6 stars) |
+| 4 | 6 | Orc Warband, Elite | lost at wave 15 of 15, the Orc Warlord: 14 waves cleared, ten lives spent |
+| 5 | 6 | Orc Warband, Elite | lost at wave 15 of 15, the same |
+
+- **Heroes:** 6 before run 2. The first deeds' 10 stones gave three pulls at the camp after the Sanctum, each a whole hero. 7 stones
+  were left; they were spent once the Reliquary stood.
+- **The gates as they came:**
+  - The Sanctum came after run 1 (2 stars, 517 crowns).
+  - The Hall of Heroes came after run 2's win (3 stars, 578 crowns). The win held the next army's card, the call glowed (121), and the
+    Hall was raised at once.
+  - The Mage Tower came after run 3's win (6 stars, 1,071 crowns), again held and raised at once.
+  - The Reliquary came next, at 6 stars, raised before run 4.
+  - The Eidolon Shrine (9) was not reached in five runs.
+  - No building stood buildable and unbuilt across a run.
+- **The guided run can pay 2 stars, not 3** (walk 2 had 3). At 2, the Hall waits for the next win. With the hold, that win leads straight
+  to it.
+- **The first spell** came in run 4, wave 2:
+  - the card stood low beside the spell button, the board clear (245);
+  - Ember was cast on an orc (246).
+- **What beats the bot:** the Orc Warband's Elite boss, the Orc Warlord at wave 15 (the "Orc Warlord wall" of KING-FIRST's starter
+  groups). With five placed, the bot clears waves 1–14 and spends its ten lives on him.
+  - After the Hard win, the camp's "enemy below" and the war table's next camp were the Orc Warband again (its Elite). The bot follows
+    that, where a player might try the Undead Legion's Normal.
+  - So the losses are the Warlord's wall met by the path the camp points to; with five heroes the first two tiers fell at the first try.
