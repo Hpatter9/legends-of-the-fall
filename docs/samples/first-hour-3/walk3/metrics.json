@@ -1,24 +1,13 @@
 [
  {
-  "at": "0:05",
-  "run": 4,
-  "heroes": 6,
-  "stars": 6,
-  "crowns": 1006,
-  "stones": 7,
-  "built": "sanctum+heroHall+mageTower",
-  "call": "⌂ Raise the Reliquary in the Castle",
-  "works": ""
- },
- {
-  "at": "0:15",
+  "at": "0:28",
   "run": 4,
   "heroes": 6,
   "stars": 6,
   "crowns": 946,
-  "stones": 7,
-  "built": "sanctum+heroHall+mageTower",
+  "stones": 0,
+  "built": "sanctum+heroHall+mageTower+armoury",
   "call": "",
-  "works": "armoury"
+  "works": ""
  }
 ]

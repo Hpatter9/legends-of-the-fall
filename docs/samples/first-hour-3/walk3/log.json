@@ -1657,18 +1657,122 @@
  },
  {
   "n": 208,
-  "file": "208-the-first-spell-aimed.jpg",
-  "label": "the first spell aimed",
-  "words": "",
-  "at": "0:41",
-  "hud": "Wave 2/15 · The line advances"
+  "file": "208-card-the-king-s-relics.jpg",
+  "label": "card: The king’s relics",
+  "words": "THE RELIQUARY STANDS\nThe king’s relics\nThree relics for the whole party, in every battle\nA relic is a treasure the king keeps for good and carries into every battle, three at a time, each giving the whole party a lasting edge, and each growing from Rank I to V as you gather its shards.\nSquire's Signet\nBarracks Quilt\nRoyal Scribe's Inkwell\nThe king carries these three from now on. More are won in chests, first clears, at Hester’s and at the Relic Altar.\nClose\nSee the Reliquary",
+  "at": "0:06",
+  "hud": "Wave 2/15 · 3 of 5 placed"
  },
  {
   "n": 209,
-  "file": "209-the-first-spell-cast.jpg",
-  "label": "the first spell cast",
+  "file": "209-card-blooded-whetstone.jpg",
+  "label": "card: Blooded Whetstone",
+  "words": "A RELIC IS YOURS\nBlooded Whetstone\nRare · Rank II\nUnlocked!\n+3% attack for each foe felled this wave, up to +15%.\nSplendid",
+  "at": "0:08",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 210,
+  "file": "210-card-the-reliquary.jpg",
+  "label": "card: The Reliquary",
+  "words": "THE LAST KEEP\nThe Reliquary\n4 of 20 relics held · the king carries three: tap a socket to set one\nSquire's Signet\nBarracks Quilt\nRoyal Scribe's Inkwell\nCOMMON\nSquire's Signet\n0 / 3\n1\nBarracks Quilt\n0 / 3\n2\nRoyal Scribe's Inkwell\n0 / 3\n3\n???\n0 / 3\n???\n0 / 3\n‹\n›\nBack\nRelic Altar",
+  "at": "0:10",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 211,
+  "file": "211-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n7 stones held\nA Legendary's shards in 30 pulls at most\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "0:12",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 212,
+  "file": "212-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n6 stones held\nA Legendary's shards in 29 pulls at most\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "0:14",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 213,
+  "file": "213-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n5 stones held\nA Legendary's shards in 28 pulls at most\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "0:17",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 214,
+  "file": "214-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n4 stones held\nA Legendary's shards in 27 pulls at most\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "0:19",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 215,
+  "file": "215-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n3 stones held\nA Legendary's shards in 26 pulls at most\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "0:21",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 216,
+  "file": "216-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n2 stones held\nA Legendary's shards in 25 pulls at most\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "0:23",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 217,
+  "file": "217-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n1 stone held\nA Legendary's shards in 24 pulls at most\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "0:25",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 218,
+  "file": "218-card-the-relic-altar.jpg",
+  "label": "card: The Relic Altar",
+  "words": "THE RELIQUARY\nThe Relic Altar\nStones for relic shards\n0 stones held\nA Legendary's shards in 23 pulls at most\n×2\n2 shards a stone · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's\nClose\nPull · 1 stone",
+  "at": "0:27",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 219,
+  "file": "219-camp-home.jpg",
+  "label": "camp home",
+  "words": "946\n0\n5\n◆5\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nOrc Warband\nSiege encampment · Orc Warlord\nBattle Overlook\nCHOOSE YOUR BATTLE\nContinue\nwave 2/15\n10\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:29",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 220,
+  "file": "220-battle-tab-choose-your-battle.jpg",
+  "label": "battle tab: choose your battle",
+  "words": "946\n0\n5\n◆5\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nOrc Warband\nSiege encampment · Orc Warlord\nBattle Overlook\nCHOOSE YOUR BATTLE\nContinue\nwave 2/15\n10\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "0:29",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 221,
+  "file": "221-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "THE WAR ROOM\nArmies\nBack",
+  "at": "0:32",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 222,
+  "file": "222-the-war-table.jpg",
+  "label": "the war table",
   "words": "",
-  "at": "0:44",
-  "hud": "Wave 2/15 · The line advances"
+  "at": "0:33",
+  "hud": "Wave 2/15 · 3 of 5 placed"
  }
 ]

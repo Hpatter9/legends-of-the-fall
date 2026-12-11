@@ -168,7 +168,7 @@ while (Date.now() - t0 < LIMIT) {
       const btn = await at('#spellBtn');
       if (btn) { await p.tap(...btn); await p.wait(900); }
       const node = await at('.sfNode:not(.sfDecree):not(.dim)');
-      if (node) { await p.tap(...node); await p.wait(600); await shot('the first spell aimed', ''); await p.tap(197, 470); await p.wait(1500); await shot('the first spell cast', ''); }
+      if (node) { await p.tap(...node); await p.wait(600); await shot('the first spell aimed', ''); const foe = await page.evaluate(() => { const g = window.__game; const card = document.querySelector('#coachCard .om')?.getBoundingClientRect(); for (const u of g?.b?.units ?? []) { if (u.side === 'hero' || !u.alive) continue; const b = g.spriteBox(u.id); if (!b) continue; const x = b.x + b.w / 2, y = b.y + b.h / 2; if (y < 120 || y > innerHeight - 330 || (card && y > card.top - 10 && y < card.bottom + 10)) continue; return [x, y]; } return null; }); await p.tap(...(foe ?? [197, 470])); await p.wait(1500); await shot('the first spell cast', ''); }
       continue;
     }
     if (s.next) await p.tap(...s.next);
