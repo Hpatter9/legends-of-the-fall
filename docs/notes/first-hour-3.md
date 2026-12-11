@@ -160,3 +160,20 @@ What it says:
   first Hard win; the gates 1 and 5 could read 3 and 6, as they behave.
 - **Four heroes, and no fifth.** The first summon gives four before run 2, as asked; but the stones that follow are one shard each, so the
   band stayed at four through run 6 ("4 of 5 placed"). The losses to the Undead Legion look to come from that more than from the gates.
+
+## Round 3: the director's last calls
+
+1. **The gates as they behave: 0 / 3 / 3 / 6 / 9 stars** (Sanctum, Hall of Heroes, Mage Tower, Reliquary, Eidolon Shrine; `GATES` in
+   `src/sim/castleGates.ts`). The build list's and the camp's words read the numbers from there; the design note
+   (`docs/design/castle-gates.md`), `docs/notes/castle-gates.md` and `test/castle-gates.test.ts` follow.
+2. **A building never stands buildable and unbuilt for two runs** (`gateHold`, `holdForGate`, `gateHeld` in `src/sim/firstSummon.ts`). On
+   a guided save, when an army is beaten while the camp calls for a gate building (offered, not built, the builders free) and its price is
+   in hand, the next army's War Room card and the Council wait, once per gate (`firstSteps.held`), as the Sanctum's do: the camp stays up,
+   the call glows the louder (`.hmGateCall.hmLoud`), the battle button is quiet but usable, and the coach's battle and Daily steps and the
+   camp's page tutorials wait, until that building is raised or no longer called (`firstSteps.hold`). A loss already leaves the camp up.
+3. **The first heroes come whole** (`WHOLE_UNTIL`, 6): on a guided save, until it owns six heroes, every pull is the lucky one, a whole new
+   hero (`firstPullHero`); the luck stream takes its draw as ever, so the pulls after are those they would have been. The summon page says
+   so in its line under the cards ("Your first heroes come whole: each stone brings a new hero until you have 6. After that, stones bring
+   shards.", `wholeLine`). **The stones are there:** the guided run's first deeds pay 10 stones (walk 2: 0 at the result, 10 once the
+   achievements were claimed), enough for the second and third pulls before run 2, so the Hall and the Mage Tower pay none.
+   `npm run unlock-pace` (which models saves without the guided run) prints the same before and after.
