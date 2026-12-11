@@ -726,5 +726,13 @@
   "words": "",
   "at": "1:25",
   "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 92,
+  "file": "092-run-3-wave-1-deploy.jpg",
+  "label": "run 3 wave 1: deploy",
+  "words": "Wave 1/15 · Hire from your warband",
+  "at": "1:46",
+  "hud": "Wave 1/15 · Hire from your warband"
  }
 ]
