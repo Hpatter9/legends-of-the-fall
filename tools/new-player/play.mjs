@@ -83,6 +83,7 @@ const tries = {};
 const merges = {};
 let fightShots = 0;
 let homeVisits = 0;
+let pullsMade = 0;
 let marchedAgain = false;
 let summoned = false;
 let picked = false;
@@ -186,6 +187,7 @@ while (Date.now() - t0 < LIMIT) {
     continue;
   }
   if (s.kind === 'tap') {
+    if (s.title === 'recap') { const r = await page.evaluate(() => { const r = window.__game?.run; return r ? { best: r.best, mode: r.mode?.army ?? r.mode?.kind, tier: r.mode?.tier ?? 0 } : null; }); console.log(`RESULT run ${runs} ${s.words.split('\n')[0]} ${JSON.stringify(r)}`); }
     await once(`${s.title}:${s.words.slice(0, 60)}`, s.title, s.words);
     await p.tap(...s.at);
     await p.wait(1300);
@@ -231,7 +233,10 @@ while (Date.now() - t0 < LIMIT) {
     });
     await once(`home:${runs}:${look.title}:${look.words.slice(0, 40)}`, `camp ${look.title || 'home'}`, look.words);
     if (homeVisits % 5 === 1) console.log(`  camp: ${JSON.stringify({ claim: look.claim?.[1], march: !!look.march, prep: !!look.prep, camp: !!look.camp, choose: !!look.choose, back: !!look.back, summon: !!look.summon, tabs: s.tabs.map((t) => t.name + (t.on ? '*' : '')).join('|') })}`);
-    if (look.summon && !summoned && s.tabs.some((t) => t.on && t.name.startsWith('Recruit'))) { summoned = true; await once('summon', 'recruit: before a stone is spent', look.words); await p.tap(...look.summon); await p.wait(3500); await shot('recruit: a stone spent', ''); continue; }
+    // (a player with stones and the Recruit tab's badge spends them while the heroes come whole: FIRST-HOUR-3 round 3, until six)
+    const wantPull = metric && metric.stones > 0 && metric.heroes < 6 && pullsMade < 12;
+    if (look.summon && (!summoned || wantPull) && s.tabs.some((t) => t.on && t.name.startsWith('Recruit'))) { summoned = true; pullsMade++; await once(`summon:${metric?.heroes}`, `recruit: before a stone is spent (${metric?.heroes} heroes)`, look.words); await p.tap(...look.summon); await p.wait(3500); await shot('recruit: a stone spent', ''); continue; }
+    if (wantPull && !look.council && !look.prep && !s.sub && !look.claim) { const rec = s.tabs.find((t) => t.name.startsWith('Recruit')); if (rec && !rec.on) { await p.tap(...rec.at); await p.wait(1500); continue; } }
     if (look.claim && (claims[look.claim[1]] = (claims[look.claim[1]] ?? 0) + 1) <= 2) { await p.tap(...look.claim[0]); await p.wait(1500); continue; }
     // (CASTLE-GATES: the next building the camp calls for, raised as a player would: the call, its spot or plot where the map glides)
     if (look.gate && !look.council && !look.prep && !s.sub && s.tabs.some((t) => t.on && t.name.startsWith('Battle')) && (gates[look.gate[1]] = (gates[look.gate[1]] ?? 0) + 1) <= 3) {
@@ -251,7 +256,10 @@ while (Date.now() - t0 < LIMIT) {
       const held = await page.evaluate(() => window.__game?.meta?.unlocked?.length ?? 0);
       console.log(`METRIC ${clock()} run ${runs + 1} starts with ${held} heroes`);
       metrics.push({ at: clock(), run: runs + 1, startHeroes: held });
-      await p.tap(...look.march); runs++; await p.wait(4000); continue;
+      await p.tap(...look.march); runs++; await p.wait(4000);
+      const mode = await page.evaluate(() => { const r = window.__game?.run; return r ? { mode: r.mode, party: r.party?.length ?? null } : null; });
+      console.log(`RUN ${runs} ${JSON.stringify(mode)}`);
+      continue;
     }
     if (look.prep) { await once(`army:${runs}`, 'the army page', ''); await p.tap(...look.prep); await p.wait(2500); continue; }
     if (look.camp) { await once(`table:${runs}`, 'the war table', ''); await p.tap(...look.camp); await p.wait(2500); continue; }

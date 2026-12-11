@@ -6,7 +6,7 @@ import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './s
 import { pickKing } from './kingPick';
 import { titleBeat } from './titleBeat';
 import { featureOpen, shutFeatures, type GateFeature } from './featureGate';
-import { sanctumFirst, sanctumStones } from './sim/firstSummon';
+import { holdForGate, sanctumFirst, sanctumStones } from './sim/firstSummon';
 import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { countCasts, passivesOf, settleCasts } from './sim/spellPassives';
 import { DAILY_XP, gainKingXp, kingLevel, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
@@ -4918,6 +4918,12 @@ class Game {
     // which is a much harder step. Otherwise a chest this clear earned went to the stash and the army's own card opens, its chest ticked.)
     // (FIRST-HOUR-3: a new save's camp shows the Sanctum's call first; the next army's card waits until the first summon is made)
     if (sanctumFirst(this.meta, true)) return;
+    // (FIRST-HOUR-3: and, once per gate, while a building's call stands open with its price in hand, the camp, its call glowing)
+    if (holdForGate(this.meta)) {
+      saveMeta(this.meta);
+      this.home.open();
+      return;
+    }
     const focus = armiesFocusAfterClear(army.id, next?.id, !!this.runStars?.chests.length);
     // (the card's own button goes to the new army; Continue to the armies, on the one just cleared)
     const before = next ? ARMIES[armyIndex(next.id) - 1] : undefined;

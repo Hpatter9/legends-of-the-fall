@@ -15,6 +15,7 @@ import { secretFigure } from './secretView';
 import { portrait, sheetDecoded } from './render/sheets';
 import { heroCard, pullInfo, queueReveal, revealUnseen, tarotBack, tarotFace, warmReveal } from './summonTarot';
 import { deckOf, drawOrder, flipAllTimes, HERO_ONWARD_MS, shardTotals, spreadFit, stageHeld } from './render/summonRules';
+import { wholeLine } from './sim/firstSummon';
 import { play } from './render/sound';
 import { cardFlourish, loadSummonFx } from './summonFx';
 import { modesHidden } from './sim/hiddenModes';
@@ -112,7 +113,8 @@ export class Gacha {
       b.replaceChildren(`Use ${stoneCost(n)} stone${n === 1 ? '' : 's'}`, price);
       b.disabled = this.busy || stonesOf(m) < stoneCost(n);
     }
-    $('pity').textContent = pityLine(m);
+    // (FIRST-HOUR-3: while a new save's pulls come whole, the page says so, so the later switch to shards is no surprise)
+    $('pity').textContent = wholeLine(m) ?? pityLine(m);
     this.nearRow();
     // (SUMMON-SMOOTH: the collection is a portrait for every hero there is, drawn from every hero's sheet; it was drawn afresh at
     // each refresh, so at the start and the end of every draw, with its panel shut and no one to see it: most of the two seconds a

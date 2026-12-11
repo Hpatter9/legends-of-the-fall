@@ -8,7 +8,8 @@ import { readFileSync } from 'node:fs';
 import { ARMIES } from '../src/sim/armies';
 import { armyTarget } from '../src/sim/armyChallenge';
 import { newMeta, useStones, type Meta } from '../src/sim/meta';
-import { firstPullHero, sanctumFirst, sanctumStones } from '../src/sim/firstSummon';
+import { firstPullHero, gateHeld, gateHold, holdForGate, sanctumFirst, sanctumStones, wholeLine, WHOLE_UNTIL } from '../src/sim/firstSummon';
+import { GATES } from '../src/sim/castleGates';
 import { countRunBegun, fightCardCap, firstRuns, FIRST_RUNS, mayStopFight } from '../src/firstHourRules';
 import { dueAt, dueAtDeploy, dueAtFight, dueOnPage, markTutorialSeen, settleTutorials, TUTORIALS } from '../src/tutorialRules';
 import { aimPlace, currentStep, goOnWord, roomInFight, RUN_ORDER, stepOf, type CoachScreen } from '../src/firstStepsRules';
@@ -368,8 +369,13 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
     const got = useStones(m, 1)!;
     assert.equal(got[0].isNew, true);
     assert.equal(m.unlocked.length, 4, 'four heroes before run 2');
-    // (the second pull is an ordinary one again)
-    assert.equal(firstPullHero(m), false);
+    // (the director, FIRST-HOUR-3 round 3: every pull comes whole until six heroes are owned, then pulls are ordinary again)
+    assert.equal(firstPullHero(m), true);
+    m.stones = 5;
+    for (let i = 0; i < 2; i++) assert.equal(useStones(m, 1)![0].isNew, true, 'whole while under six');
+    assert.equal(m.unlocked.length, 6);
+    assert.equal(firstPullHero(m), false, 'six owned: shards as for everyone');
+    assert.equal(wholeLine(m), null);
     // (a save without the guided run pulls as before)
     const old = guidedOver();
     delete old.firstSteps;
@@ -379,9 +385,9 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
 
   it('the camp holds its cards, the next army\'s page and the coach\'s War Room and Daily while the Sanctum comes first', () => {
     const home = readFileSync('src/home.ts', 'utf8');
-    assert.match(home, /else if \(tab === 'battle' && !sanctumFirst\(this\.meta\)\) offerPageTutorials\('camp'\);/);
-    assert.match(home, /battle\.classList\.toggle\('hmQuiet', sanctumFirst\(m\)\);/);
-    assert.match(readFileSync('src/main.ts', 'utf8'), /if \(sanctumFirst\(this\.meta, true\)\) return;\n\s*const focus = armiesFocusAfterClear/);
+    assert.match(home, /else if \(tab === 'battle' && !sanctumFirst\(this\.meta\) && !gateHeld\(this\.meta\)\) offerPageTutorials\('camp'\);/);
+    assert.match(home, /battle\.classList\.toggle\('hmQuiet', sanctumFirst\(m\) \|\| gateHeld\(m\)\);/);
+    assert.match(readFileSync('src/main.ts', 'utf8'), /if \(sanctumFirst\(this\.meta, true\)\) return;[\s\S]{0,200}if \(holdForGate\(this\.meta\)\) \{[\s\S]{0,120}return;\s*\}\s*const focus = armiesFocusAfterClear/);
     const s: CoachScreen = { where: 'home', clear: true, tab: 'battle', sanctumFirst: true };
     assert.equal(stepOf('campBattle')!.due(s), false);
     assert.equal(stepOf('campDaily')!.due(s), false);
@@ -423,5 +429,35 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
     assert.equal(at.y, 8);
     const low = aimPlace({ w: 340, h: 200 }, { w: 393, h: 852 }, null);
     assert.ok(low.y >= 852 * 0.62, 'with no button in the way it stays low');
+  });
+  it('the summon page says the first heroes come whole while they do', () => {
+    const m = guidedOver();
+    assert.match(wholeLine(m)!, new RegExp(`come whole.*until you have ${WHOLE_UNTIL}.*shards`));
+    assert.match(readFileSync('src/gacha.ts', 'utf8'), /\$\('pity'\)\.textContent = wholeLine\(m\) \?\? pityLine\(m\);/);
+  });
+
+  it('a win holds the next army\'s card once per gate while a building\'s call is open and its price in hand', () => {
+    const m = guidedOver();
+    m.castle.sanctum = 1;
+    m.pulls = 1;
+    const armies = m.armies as Record<string, { met?: Record<number, number> }>;
+    armies.orcs = { ...(armies.orcs ?? {}), met: { 0: 7 } } as never;
+    m.crowns = 10;
+    assert.equal(gateHold(m), null, 'the Hall\'s price not in hand');
+    m.crowns = 500;
+    assert.equal(gateHold(m), 'heroes');
+    assert.equal(holdForGate(m), true);
+    assert.equal(gateHeld(m), true, 'the camp holds: battle quiet, the call loud');
+    assert.equal(holdForGate(m), false, 'once per gate');
+    m.castle.heroHall = 1;
+    assert.equal(gateHeld(m), false, 'built: the hold is over');
+    assert.equal(gateHold(m), 'spells', 'the next gate may hold once in turn');
+    const old = guidedOver();
+    delete old.firstSteps;
+    old.castle.sanctum = 1;
+    old.crowns = 500;
+    (old.armies as Record<string, unknown>).orcs = { ...(armies.orcs as object) };
+    assert.equal(gateHold(old), null, 'a save without the guided run is as before');
+    assert.deepEqual(GATES.map((g) => g.stars), [0, 3, 3, 6, 9]);
   });
 });

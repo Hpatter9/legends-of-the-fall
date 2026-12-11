@@ -65,20 +65,26 @@ test('the Castle opens after the first battle; the gates are offered by their st
   assert.equal(gateOffered(m, 'summoning'), true);
   assert.deepEqual([siteCosts('sanctum')[0], buildMs('sanctum', 1)], [0, 0], 'the first is free and stands at once');
   assert.equal(gateOffered(m, 'heroes'), false);
-  assert.match(siteOffer(m, 'heroHall')!, /^Opens at 1 stars? · 0\/1$/);
+  assert.match(siteOffer(m, 'heroHall')!, /^Opens at 3 stars · 0\/3$/);
   assert.match(siteOffer(m, 'treasury')!, /^Opens at 6 stars · 0\/6$/, 'an old building waits for the castle’s old stars');
   stars(m, 3);
   assert.equal(gateOffered(m, 'heroes'), true);
   assert.equal(gateOffered(m, 'spells'), true, 'the Mage Tower at three stars');
   assert.equal(gateOffered(m, 'relics'), false);
   stars(m, 5);
+  assert.equal(gateOffered(m, 'relics'), false, 'stars come in threes: the Reliquary at six');
+  stars(m, 6);
   assert.equal(gateOffered(m, 'relics'), true);
   assert.equal(gateOffered(m, 'eidolons'), false);
   stars(m, 8);
+  assert.equal(gateOffered(m, 'eidolons'), false);
+  stars(m, 9);
   assert.equal(gateOffered(m, 'eidolons'), true);
   assert.equal(siteOffer(m, 'treasury'), null);
-  // (each later one asks more stars than the one before; the Mage Tower and the Reliquary keep their own first prices)
-  for (let i = 1; i < GATES.length; i++) assert.ok(GATES[i].stars > GATES[i - 1].stars, `${GATES[i].name} after ${GATES[i - 1].name}`);
+  // (FIRST-HOUR-3: the gates as stars come, in threes: 0 / 3 / 3 / 6 / 9; none asks fewer than the one before; the Mage Tower and the
+  // Reliquary keep their own first prices)
+  assert.deepEqual(GATES.map((g) => g.stars), [0, 3, 3, 6, 9]);
+  for (let i = 1; i < GATES.length; i++) assert.ok(GATES[i].stars >= GATES[i - 1].stars, `${GATES[i].name} after ${GATES[i - 1].name}`);
   assert.deepEqual(GATES.map((g) => siteCosts(g.site)[0]), [0, 50, 80, 60, 400]);
 });
 
@@ -236,8 +242,8 @@ test('the camp points to the next building that can be raised, and not while the
   const m = fresh();
   assert.deepEqual(campGate(m), { feature: 'summoning', line: 'Raise the Summoning Sanctum in the Castle' });
   m.castle.sanctum = 1;
-  assert.equal(campGate(m), null, 'the Hall waits for its star');
-  stars(m, 1);
+  assert.equal(campGate(m), null, 'the Hall waits for its stars');
+  stars(m, 3);
   assert.equal(campGate(m)!.feature, 'heroes');
   m.works = { id: 'heroHall', level: 1, doneAt: 9e12 };
   assert.equal(campGate(m), null, 'the builders busy');

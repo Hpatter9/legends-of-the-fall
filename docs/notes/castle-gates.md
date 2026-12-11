@@ -18,10 +18,10 @@ building stands (level 1 or more). Every screen, tutorial and coach card asks it
 | Feature | Building | Offered at | Cost | Build |
 |---|---|---|---|---|
 | summoning (the Recruit tab, summoning) | Summoning Sanctum (new: a fixed spot west of the keep, mirroring the Hall of Heroes) | after the first battle | free | at once |
-| heroes (the Heroes tab, the Hall's bonus) | Hall of Heroes (now raised, on its spot east of the keep) | 1 star | 50 | 1 min |
+| heroes (the Heroes tab, the Hall's bonus) | Hall of Heroes (now raised, on its spot east of the keep) | 3 stars (FIRST-HOUR-3; was 1) | 50 | 1 min |
 | spells (the Spells tab, the spell fan's spells) | Mage Tower | 3 stars | 80 | 1 min |
-| relics | Reliquary | 5 stars | 60 | 1 min |
-| eidolons (the chains; so the binding and the War Horn) | Eidolon Shrine (new: on the last free plot) | 8 stars | 400 | 5 min |
+| relics | Reliquary | 6 stars (FIRST-HOUR-3; was 5) | 60 | 1 min |
+| eidolons (the chains; so the binding and the War Horn) | Eidolon Shrine (new: on the last free plot) | 9 stars (FIRST-HOUR-3; was 8) | 400 | 5 min |
 
 - **The Castle opens after the first battle**, not at 6 stars (`castleUp`). The older buildings (Treasury, Barracks, Stable, Library,
   Chapel, Watchtower, Hall of Legends) are still offered at 6 stars (`siteOffer`). The plot's list shows the gate buildings first, and

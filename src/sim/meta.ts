@@ -252,7 +252,8 @@ export interface Meta {
   entrances?: string[];
   /** FIRST-STEPS: the guided first run and the camp's tour (`firstStepsRules.ts`): the steps done, the first run ended (`ran`), and
    *  `off` once skipped (or on a save from before that had played past its first run, `settleFirstSteps`). Optional: no version bump. */
-  firstSteps?: { done: string[]; ran?: boolean; off?: boolean };
+  /** (FIRST-HOUR-3: `held`, the gate buildings whose call has held the next army's card once; `hold`, the one holding it now) */
+  firstSteps?: { done: string[]; ran?: boolean; off?: boolean; held?: string[]; hold?: string };
   /** FIRST-HOUR-2 (`firstHourRules.ts`): army runs begun on this save, counted from a new save (0); a save from before has none and is
    *  past its first runs. While it is under `FIRST_RUNS`, at most one card stops a fight. */
   runsBegun?: number;

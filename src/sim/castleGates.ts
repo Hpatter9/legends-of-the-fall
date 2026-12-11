@@ -26,10 +26,10 @@ export interface Gate {
  *  Tower, the Reliquary and the Eidolon Shrine, each offered by the stars and bought with crowns. */
 export const GATES: readonly Gate[] = [
   { feature: 'summoning', site: 'sanctum', name: 'Summoning Sanctum', opens: 'Summon new heroes with stones.', stars: 0 },
-  { feature: 'heroes', site: 'heroHall', name: 'Hall of Heroes', opens: 'Your heroes between battles: their ranks, skills and the Hall’s strength.', stars: 1 },
+  { feature: 'heroes', site: 'heroHall', name: 'Hall of Heroes', opens: 'Your heroes between battles: their ranks, skills and the Hall’s strength.', stars: 3 },
   { feature: 'spells', site: 'mageTower', name: 'Mage Tower', opens: 'The king’s spells: learn them, and cast them in battle.', stars: 3 },
-  { feature: 'relics', site: 'armoury', name: 'Reliquary', opens: 'Relics: treasures the king carries into every battle.', stars: 5 },
-  { feature: 'eidolons', site: 'shrine', name: 'Eidolon Shrine', opens: 'The Eidolons, and the War Horn that calls them.', stars: 8 },
+  { feature: 'relics', site: 'armoury', name: 'Reliquary', opens: 'Relics: treasures the king carries into every battle.', stars: 6 },
+  { feature: 'eidolons', site: 'shrine', name: 'Eidolon Shrine', opens: 'The Eidolons, and the War Horn that calls them.', stars: 9 },
 ];
 export const GATE_ORDER: readonly GateFeature[] = GATES.map((g) => g.feature);
 export const gateOf = (f: GateFeature): Gate => GATES.find((g) => g.feature === f)!;
