@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.745.0',
+    date: '2026-12-11',
+    title: 'The fight you are ready for',
+    notes: ['After a win, the camp, the war table and the army\'s page point at the fight your warband is most ready for, not just the same army\'s next tier.', 'While you aim a spell, the guide\'s card shrinks and steps clear of the board and its buttons.'],
+  },
+  {
     version: '0.744.0',
     date: '2026-12-11',
     title: 'The castle opens the way',

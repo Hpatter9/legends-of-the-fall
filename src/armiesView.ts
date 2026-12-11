@@ -12,6 +12,7 @@ import { glyphWord } from './paintedButton';
 import { armyOreRow } from './oreView';
 import { progressLine } from './sim/modeUnlock';
 import { ARMIES, armyBefore, armyCleared, armyNeed, armyStars, armyUnlocked, bossOf, bossesOf, firstClearTotal, landsOf, recordOf, replayTotal, tierOpen, tierStars, type Army } from './sim/armies';
+import { nextFight } from './nextFightRules';
 import { AUTO_COUNTS, AUTO_TICKETS, canAutoReplay, ticketsLeft } from './sim/autoReplay';
 import { todayKey } from './modes';
 import { armyRules, chestKind, chestsOf, type StarResult } from './sim/armyStars';
@@ -172,7 +173,9 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
   const running = hooks.running?.army === a.id ? hooks.running : null;
   const stars = armyStars(m, a);
   const tiers = TIERS.map((_, t) => ({ open: open && tierOpen(m, a, t), got: tierStars(rec, t) }));
-  let tier = picked[a.id] ?? tiers.findIndex((t) => t.open && t.got < TIERS[tiers.indexOf(t)].stars);
+  // (NEXT-FIGHT: unpicked, the page opens on the fight the party is most ready for when it is this army's; else its first tier not starred)
+  const ready = nextFight(m);
+  let tier = picked[a.id] ?? (ready?.army.id === a.id ? ready.tier : tiers.findIndex((t) => t.open && t.got < TIERS[tiers.indexOf(t)].stars));
   if (tier < 0 || !tiers[tier]?.open) tier = Math.max(0, tiers.map((t) => t.open).lastIndexOf(true));
   const draw = (): void => {
     info.replaceChildren();

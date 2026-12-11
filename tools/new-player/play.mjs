@@ -46,9 +46,16 @@ if (RESUME) {
   n = readdirSync(OUT).filter((f) => /^\d{3}-/.test(f)).length;
   try { log.push(...JSON.parse((await import('node:fs')).readFileSync(`${OUT}/log.json`, 'utf8'))); } catch {}
   // (a resumed walk plays the build just made: the service worker and its caches go, or it would serve the build it first cached)
-  await page.evaluate(async () => { for (const r of (await navigator.serviceWorker?.getRegistrations?.()) ?? []) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); });
+  await page.evaluate(async (drop) => {
+    for (const r of (await navigator.serviceWorker?.getRegistrations?.()) ?? []) await r.unregister();
+    for (const k of await caches.keys()) await caches.delete(k);
+    // (DROP_RUN=1: the run in progress put away, even the one the page writes as it is hidden, so the walk starts from the camp)
+    if (drop) { localStorage.removeItem('legends.run'); addEventListener('pagehide', () => localStorage.removeItem('legends.run')); }
+  }, !!process.env.DROP_RUN);
+  // (FORGET=spell,...: coach steps to show again, taken out of the save before the reload, for shots of a step already seen)
   await page.reload();
   await p.wait(5000);
+  if (process.env.FORGET) await page.evaluate((ids) => { const m = window.__game.meta; m.firstSteps.done = m.firstSteps.done.filter((d) => !ids.includes(d)); }, process.env.FORGET.split(','));
 } else {
 await p.wait(4500);
 const mid = (sel, i = 0) => page.evaluate(([s, i]) => { const e = document.querySelectorAll(s)[i]; if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 40)]; }, [sel, i]);
@@ -231,7 +238,7 @@ while (Date.now() - t0 < LIMIT) {
       const gate = [...document.querySelectorAll('#home .hmGateCall')].find(vis);
       const map = [...document.querySelectorAll('.kmWrap')].find(vis);
       let camp = null;
-      if (vis(table) && table.table) { const r = table.querySelector('.wtCanvas')?.getBoundingClientRect(); for (let i = 0; i < 12 && r && !camp; i++) { const c = table.table.campOnScreen(i); if (c && c[0] > 30 && c[0] < r.width - 30 && c[1] > 120 && c[1] < r.height - 120) camp = [r.left + c[0], r.top + c[1] - 30]; } }
+      if (vis(table) && table.table) { const r = table.querySelector('.wtCanvas')?.getBoundingClientRect(); const glow = table.table.states?.indexOf('next') ?? -1; for (const i of [...(glow >= 0 ? [glow] : []), ...Array.from({ length: 12 }, (_, k) => k)]) { if (!r || camp) break; const c = table.table.campOnScreen(i); if (c && c[0] > 30 && c[0] < r.width - 30 && c[1] > 120 && c[1] < r.height - 120) camp = [r.left + c[0], r.top + c[1] - 30]; } }
       return { gate: gate ? [mid(gate), gate.dataset.gate, gate.textContent.trim()] : null, map: map ? mid(map) : null, claim: claim ? [mid(claim), claim.textContent.trim()] : null, march: march ? mid(march) : null, council: !!marchAny, autoPick: autoPick ? mid(autoPick) : null, offTile: offTile ? mid(offTile) : null, prep: vis(army) && prep ? mid(prep) : null, camp, choose: choose ? mid(choose) : null, summon: summon ? mid(summon) : null, back: back ? mid(back) : null, title: document.querySelector('#hmSub h2, #hmSub .hmSubTitle, .omTitle')?.textContent?.trim() ?? '', words: marchAny ? (marchAny.closest('[id]')?.innerText ?? '').slice(0, 500) : (document.getElementById('hmSub')?.hidden === false ? document.getElementById('hmSub').innerText : document.getElementById('home').innerText).slice(0, 500) };
     });
     await once(`home:${runs}:${look.title}:${look.words.slice(0, 40)}`, `camp ${look.title || 'home'}`, look.words);

@@ -220,6 +220,8 @@ class Coach {
     const W = innerWidth;
     const H = innerHeight;
     const card = menu.card;
+    // (NEXT-FIGHT: aiming, the card is its title and "Cast to go on" alone, the line already done, so it fits under the fight's controls)
+    card.classList.toggle('coAim', aiming);
     const size = { w: card.offsetWidth, h: card.offsetHeight };
     const sig = [W, H, size.w, size.h, ...holes.flatMap((b) => [b.x, b.y, b.w, b.h].map(Math.round)), ...(to ? [to.x, to.y].map(Math.round) : [])].join(',');
     if (sig === this.sig) return;
@@ -250,10 +252,8 @@ class Coach {
       hand.style.removeProperty('--dy');
     }
     hand.hidden = aiming;
-    const at = aiming ? aimPlace(size, { w: W, h: H }, ((b) => (b ? boxOf(b, 6) : null))(q('#spellBtn'))) : placeCoach(lit, keep, size, { w: W, h: H }, 40, 8, 0);
-    // (FIRST-HOUR-3: while aiming the card may narrow to stand beside the spell button)
-    const narrow = 'w' in at && at.w ? `${at.w}px` : '';
-    Object.assign(card.style, { left: `${at.x}px`, top: `${at.y}px`, width: narrow });
+    const at = aiming ? aimPlace(size, { w: W, h: H }, ['#spellBtn', '#spellHint', '#tacticDock', '#ultDock'].flatMap((sel) => { const e = q(sel); return e && e.offsetParent ? [boxOf(e, 6)] : []; })) : placeCoach(lit, keep, size, { w: W, h: H }, 40, 8, 0);
+    Object.assign(card.style, { left: `${at.x}px`, top: `${at.y}px` });
     card.dataset.side = at.side;
   }
 
