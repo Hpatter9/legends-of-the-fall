@@ -45,6 +45,9 @@ if (RESUME) {
   const { readdirSync } = await import('node:fs');
   n = readdirSync(OUT).filter((f) => /^\d{3}-/.test(f)).length;
   try { log.push(...JSON.parse((await import('node:fs')).readFileSync(`${OUT}/log.json`, 'utf8'))); } catch {}
+  // (a resumed walk plays the build just made: the service worker and its caches go, or it would serve the build it first cached)
+  await page.evaluate(async () => { for (const r of (await navigator.serviceWorker?.getRegistrations?.()) ?? []) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); });
+  await page.reload();
   await p.wait(5000);
 } else {
 await p.wait(4500);
