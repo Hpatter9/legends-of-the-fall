@@ -1598,5 +1598,45 @@
   "words": "Wave 1/15 · Hire from your warband",
   "at": "27:35",
   "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 201,
+  "file": "201-wave-1-15-ready-to-fight.jpg",
+  "label": "Wave 1/15: ready to fight",
+  "words": "Wave 1/15 · 1 of 5 placed",
+  "at": "27:45",
+  "hud": "Wave 1/15 · 1 of 5 placed"
+ },
+ {
+  "n": 202,
+  "file": "202-run-7-wave-1-fighting.jpg",
+  "label": "run 7 wave 1: fighting",
+  "words": "Wave 1/15 · Fight!",
+  "at": "27:51",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 203,
+  "file": "203-run-7-wave-2-deploy.jpg",
+  "label": "run 7 wave 2: deploy",
+  "words": "Wave 2/15 · 1 of 5 placed",
+  "at": "28:08",
+  "hud": "Wave 2/15 · 1 of 5 placed"
+ },
+ {
+  "n": 204,
+  "file": "204-wave-2-15-ready-to-fight.jpg",
+  "label": "Wave 2/15: ready to fight",
+  "words": "Wave 2/15 · 2 of 5 placed",
+  "at": "28:14",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 205,
+  "file": "205-coach-your-king-s-magic.jpg",
+  "label": "coach: Your king's magic",
+  "words": "A WORD OF ADVICE\nYour king's magic\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\nSkip tutorial\nCast to go on",
+  "at": "28:17",
+  "hud": "Wave 2/15 · Fight!"
  }
 ]
