@@ -52,6 +52,16 @@
 /* (Next on the right; the way out, "Skip tutorial", is the standard's small red one on the left: the step's own thing, or its Next, is
    what the eye should go to) */
 .coCard .omPrimary { flex: 0 1 150px; }
-/* (TUTORIAL-REFRESH: Next shut on a step that waits for something done: dimmed, so the eye goes to the line and the lit thing) */
-.coCard .omFoot button.omPrimary:disabled { opacity: 0.6; }
+/* (FIRST-HOUR-2: "Next" is the loud button and "Skip tutorial" the quiet one. The review read the gold-framed red Skip beside a grey,
+   shut Next as "this button is broken; skip is the way on". Next keeps the gold plate even while the step waits for something done (it
+   a tap does nothing until it is done); Skip is a small underlined word, still red as the owner asked, and still asked once more.) */
+.coVeil .coCard .omFoot button.omPrimary:disabled {
+  border-image: url(ui/buttons/plate-primary.webp) var(--plate-primary-slice) / var(--plate-primary-width) / 0 stretch;
+  color: #fff3d2; opacity: 0.88; filter: saturate(0.8);
+}
+.coVeil .coCard .omFoot button.omBack.omDanger {
+  border: 0; border-image: none; background: none; box-shadow: none; min-height: 44px; padding: 4px 6px;
+  font: 500 12px var(--body); color: #d27a6e; text-decoration: underline; text-underline-offset: 3px; opacity: 0.85;
+}
+.coVeil .coCard .omFoot button.omBack.omDanger::before, .coVeil .coCard .omFoot button.omBack.omDanger::after { content: none; }
 @media (prefers-reduced-motion: reduce) { .coVeil .om.coCard { animation: none; } }

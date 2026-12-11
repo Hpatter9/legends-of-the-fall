@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { castleUp, featureOpen, gateOf, gateOffered, GATE_ORDER, GATES, gateWords, nextGate, openAllGates, settleGates, settleNote, siteOffer, usedFeatures } from '../src/sim/castleGates';
+import { campGate, castleUp, featureOpen, gateOf, gateOffered, GATE_ORDER, GATES, gateWords, nextGate, openAllGates, settleGates, settleNote, siteOffer, usedFeatures } from '../src/sim/castleGates';
 import { loadMeta, newMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { buildMs, siteCosts, startSite, settleWorks } from '../src/sim/castle';
 import { FIXED_SITES, MAP_SITES, PLOT_IDS, settleKeep, sitesToPlace } from '../src/sim/keepMap';
@@ -230,4 +230,19 @@ test('the army’s page names its relic; the seal counts each relic’s acts; th
   assert.equal(inspectPaused('fight', null, false, true), true, 'the seal’s card holds the fight');
   assert.equal(inspectPaused('fight', null, true, true), false, 'aiming has its own pace');
   assert.equal(inspectPaused('deploy', null, false, true), false);
+});
+
+test('the camp points to the next building that can be raised, and not while the builders are busy or before its stars', () => {
+  const m = fresh();
+  assert.deepEqual(campGate(m), { feature: 'summoning', line: 'Raise the Summoning Sanctum in the Castle' });
+  m.castle.sanctum = 1;
+  assert.equal(campGate(m), null, 'the Hall waits for its star');
+  stars(m, 1);
+  assert.equal(campGate(m)!.feature, 'heroes');
+  m.works = { id: 'heroHall', level: 1, doneAt: 9e12 };
+  assert.equal(campGate(m), null, 'the builders busy');
+  delete m.works;
+  for (const g of GATES) (m.castle as Record<string, number>)[g.site] = 1;
+  assert.equal(campGate(m), null, 'every gate stands');
+  assert.match(readFileSync('src/home.ts', 'utf8'), /const gate = campGate\(m\);/);
 });

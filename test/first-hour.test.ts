@@ -59,7 +59,9 @@ test('the hire hint counts the party picked, and the first-run tips name what is
   assert.match(hireHintWords(3), /your three are the pool/);
   assert.match(hireHintWords(5), /your five are the pool/);
   assert.match(hireHintWords(0), /your heroes are the pool/);
-  assert.match(TIPS.mana.text, /SPELL/);
+  // (FIRST-HOUR-2: the SPELL switch went with KING-FIRST 6; the tip names the spell button the player taps)
+  assert.match(TIPS.mana.text, /spell button/);
+  assert.doesNotMatch(TIPS.mana.text, /SPELL switch/);
   assert.match(TIPS.recycle.text, /Recycle spot appears/);
   // (RUNE-FLOAT: the rune floats over the bar now; the bench it was in is gone)
   assert.match(TIPS.runes.text, /floats over the bar/);

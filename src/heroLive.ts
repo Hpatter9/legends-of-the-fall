@@ -7,6 +7,7 @@
 // It reads the battle only (`heroLiveRules.ts`), and is written a few times a second, each part only when its words have changed: the
 // fight's speed is never touched.
 
+import { weakClassName } from './classWordsRules';
 import { meterLook } from './ultBarRules';
 import type { Battle, Unit } from './sim/battle';
 import { portrait } from './render/sheets';
@@ -172,7 +173,9 @@ export class HeroLivePanel {
     if (this.parts.who !== who) {
       this.parts.who = who;
       this.el.querySelector('.fhlWho b')!.textContent = v.name;
-      iconText(this.el.querySelector<HTMLElement>('.fhlWho small')!, `Lv ${v.level}${v.rank ? ` · Rank ${v.rank}` : ''}${stars ? ` · ${stars}` : ''}${v.awaken ? ` · Awakened ${v.awaken}` : ''}`);
+      // (FIRST-HOUR-2: its class, the word an army is weak to or resists)
+      const cls = weakClassName(v.kind);
+      iconText(this.el.querySelector<HTMLElement>('.fhlWho small')!, `Lv ${v.level}${cls ? ` · ${cls}` : ''}${v.rank ? ` · Rank ${v.rank}` : ''}${stars ? ` · ${stars}` : ''}${v.awaken ? ` · Awakened ${v.awaken}` : ''}`);
     }
     const ult = this.el.querySelector<HTMLElement>('.fhlUlt')!;
     const uk = `${v.ult.text}|${Math.round(v.ult.meter * 100)}`;

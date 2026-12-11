@@ -250,6 +250,42 @@ for (const [w, h] of SIZES) {
     check(await page.evaluate(() => document.body.classList.contains('inspectPaused') && document.querySelectorAll('#krSealCard .krSealRow').length === 3), `${w}: the seal's card, the fight paused`);
     await ctx.close();
   }
+  // ---- 8. the camp's pointer beside FIRST-HOUR-2's warning: an army ahead the party is overmatched for, and the Mage Tower to raise
+  {
+    const low = save(3, { sanctum: 1, heroHall: 1 }, { xp: Object.fromEntries(PARTY.map((k) => [k, 0])) });
+    const { ctx, page } = await open(w, h, low);
+    await tab(page, 'battle');
+    await shot(page, w, 25, 'camp-pointer', 'The camp: the pointer to the next building, "Raise the Mage Tower", beside the overmatched warning.');
+    const both = await page.evaluate(() => ({ call: document.querySelector('.hmGateCall')?.textContent ?? '', warn: document.querySelector('.hmWarn')?.textContent ?? '', fits: (() => { const f = document.querySelector('.hm-battle .hmFront'); return !!f && f.scrollHeight <= f.clientHeight + 2; })() }));
+    check(/Raise the Mage Tower/.test(both.call), `${w}: the camp points to the Mage Tower (${both.call})`);
+    check(both.fits, `${w}: the camp's bar holds the pointer${both.warn ? ' and the warning' : ''} with no overflow`);
+    if (w === 393) log.push({ n: 25, file: '', note: 'pointer and warning', said: JSON.stringify(both) });
+    await tap(page, '.hmGateCall', 1800);
+    await shot(page, w, 26, 'pointer-castle', 'The pointer tapped: the Castle, gliding to a plot for the Mage Tower.');
+    await ctx.close();
+  }
+  // ---- 9. a fight with the spells shut: the fan holds the Decree alone; no mana tip, no spell card
+  {
+    const { ctx, page } = await open(w, h, save(1, { sanctum: 1, heroHall: 1 }));
+    await page.evaluate(async () => {
+      const g = window.__game;
+      const r = JSON.parse(JSON.stringify(g.run));
+      Object.assign(r, { seed: 99, mode: { kind: 'army', army: 'orcs' }, stage: 2, over: false, cleared: false, gold: 0, event: undefined, roster: ['knight', 'cleric', 'archer', 'wizard', 'samurai'].map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
+      document.getElementById('home').hidden = true;
+      g.startRun(r);
+      await new Promise((res) => setTimeout(res, 800));
+      g.autoArrange(true);
+      g.refresh?.();
+    });
+    await wait(page, 1200);
+    await tap(page, '#fight', 4500);
+    await tap(page, '#spellFan > button, #spellFan .sfButton', 900);
+    await shot(page, w, 27, 'fight-no-spells', 'A fight with the spells shut: the fan opens on the Decree alone; no seal (no Reliquary), no mana tip.');
+    const fan = await page.evaluate(() => ({ spells: document.querySelectorAll('#spellFan .sfNode:not(.sfDecree)').length, nodes: [...document.querySelectorAll('#spellFan .sfNode')].map((n) => n.textContent?.trim()), seal: !document.getElementById('relicSeal')?.hidden, tip: !!document.querySelector('#tipBox:not([hidden]), .tip:not([hidden])') }));
+    check(fan.nodes.every((t) => /Decree/.test(t ?? '')), `${w}: no spell in the fan, the Decree alone (${JSON.stringify(fan.nodes)})`);
+    check(!fan.seal, `${w}: no seal before the Reliquary`);
+    await ctx.close();
+  }
 }
 writeFileSync(`${OUT}/steps.json`, JSON.stringify(log, null, 1));
 await browser.close();

@@ -142,5 +142,29 @@
   "file": "24-seal-card-393.jpg",
   "note": "The seal tapped: the three and what each has done this fight; the fight waits.",
   "said": "THE KING CARRIES\nThe king’s relics\nWhat each has done this fight\nSquire's Signet · Rank II\nEvery hero: +8% attack.\nSince the start\nBarracks Quilt · Rank II\nEvery hero: +10% health.\nSince the start\nBlooded Whetstone · Rank I\n+2% attack for each foe felled this wave, up to +12%.\nNot yet\nSet them in the Reliquary, between runs.\nClose"
+ },
+ {
+  "n": 25,
+  "file": "25-camp-pointer-393.jpg",
+  "note": "The camp: the pointer to the next building, \"Raise the Mage Tower\", beside the overmatched warning.",
+  "said": ""
+ },
+ {
+  "n": 25,
+  "file": "",
+  "note": "pointer and warning",
+  "said": "{\"call\":\"⌂ Raise the Mage Tower in the Castle\",\"warn\":\"Undead Legion: Overmatched, you are likely to lose. First play the Orc Warband on Normal.\",\"fits\":true}"
+ },
+ {
+  "n": 26,
+  "file": "26-pointer-castle-393.jpg",
+  "note": "The pointer tapped: the Castle, gliding to a plot for the Mage Tower.",
+  "said": ""
+ },
+ {
+  "n": 27,
+  "file": "27-fight-no-spells-393.jpg",
+  "note": "A fight with the spells shut: the fan opens on the Decree alone; no seal (no Reliquary), no mana tip.",
+  "said": ""
  }
 ]

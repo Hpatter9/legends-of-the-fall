@@ -51,7 +51,11 @@ describe('PAUSE-TIPS: the unlock tutorials', () => {
       assert.equal(at(id).at, 'deploy', id);
       assert.ok(at(id).point, id);
     }
-    for (const id of ['pause', 'warHorn', 'ultimates', 'duels', 'nemesis', 'secondSkill']) assert.equal(at(id).at, 'fight', id);
+    for (const id of ['warHorn', 'ultimates', 'duels', 'nemesis', 'secondSkill']) assert.equal(at(id).at, 'fight', id);
+    // (FIRST-HOUR-2: the Pause and the Daily are told at the camp, the talent points on the Hero Field where they are spent)
+    assert.equal(at('pause').at, 'camp');
+    assert.equal(at('daily').at, 'camp');
+    assert.equal(at('talents').at, 'tavern');
   });
 
   for (const moment of ['deploy', 'fight'] as const)
@@ -59,6 +63,11 @@ describe('PAUSE-TIPS: the unlock tutorials', () => {
       const m = fresh();
       beat(m, 4);
       m.armies[ARMIES[0].id].stars = { 0: 3, 1: 3, 2: 3 } as never;
+      // (FIRST-HOUR-2: the Pause, the Daily and the talents left the fight for the camp: the Castle and the Chapel opened, so more than two
+      //  are still due at a fight)
+      m.opened = [...(m.opened ?? []), 'castle'];
+      // (CASTLE-GATES: every feature open, so the second spell slot's card is due too)
+      m.gatesOpen = true;
       const all = TUTORIALS.filter((t) => t.at === moment && t.open(m)).map((t) => t.id);
       assert.ok(all.length > WAVE_CAP, `${moment}: ${all}`);
       assert.equal(WAVE_CAP, 2);
@@ -91,7 +100,7 @@ describe('PAUSE-TIPS: the unlock tutorials', () => {
     seeAll(m);
     resetTutorials(m);
     assert.equal(tutorialSeen(m, 'pause'), false);
-    assert.equal(dueAt(m, 'fight')[0], 'pause');
+    assert.deepEqual(dueOnPage(m, 'camp'), ['pause', 'daily']);
     assert.equal(dueAt(m, 'deploy')[0], 'autoMerge');
   });
 
@@ -106,7 +115,7 @@ describe('PAUSE-TIPS: the unlock tutorials', () => {
     assert.ok(!tutorialSeen(m, 'pause'));
     assert.ok(!tutorialSeen(m, 'traitPerks'));
     assert.deepEqual(dueAt(m, 'deploy'), ['traitPerks']);
-    assert.deepEqual(dueAt(m, 'fight'), ['pause']);
+    assert.deepEqual(dueOnPage(m, 'camp'), ['pause']);
     // (what opens later is still explained in its turn)
     assert.ok(!tutorialSeen(m, 'ultimates'));
     // (settled once: a second load changes nothing)

@@ -22,6 +22,7 @@ import { pointsEarned } from './sim/talents';
 import { hornHeld } from './sim/warHorn';
 import { KEPT_RELICS } from './sim/keptRelics';
 import { runPartOn } from './firstStepsRules';
+import { firstRuns } from './firstHourRules';
 
 /** The two moments of a wave a tutorial can hold: its deploy screen opening, or its fight beginning (the fight held). */
 export type TutorialMoment = 'deploy' | 'fight';
@@ -31,7 +32,8 @@ export type TutorialMoment = 'deploy' | 'fight';
 /** (HERO-FIELD 2: 'castle', the Castle tab, where the Hall of Heroes stands beside the keep) */
 /** (TUTORIAL-REFRESH: 'quests', the quest board, opened from its bundle by the keep on the war table) */
 /** (KEPT-RELICS 5: 'warCouncil', the War Council (`party.ts`), where the king's three relics are set) */
-export type TutorialPage = 'tavern' | 'recruit' | 'council' | 'armies' | 'shop' | 'trial' | 'castle' | 'quests' | 'warCouncil';
+/** (FIRST-HOUR-2: 'camp', the camp's Battle tab, where the Daily is and where a run is begun: the Pause and the Daily are told there) */
+export type TutorialPage = 'tavern' | 'recruit' | 'council' | 'armies' | 'shop' | 'trial' | 'castle' | 'quests' | 'warCouncil' | 'camp';
 /** (DECREE-EXPLAIN: 'decreeFull', a moment in a fight: the king's Decree full for the first time. The page raises its card itself
  *  (`decreeCard.ts`, naming the ruler's own Decree); this entry keeps it once a save and lists it on the Tutorials page) */
 export type TutorialEvent = 'decreeFull';
@@ -69,11 +71,12 @@ const firstArmy = (m: Meta): boolean => armyCleared(m, ARMIES[0].id);
 /** Every tutorial, in the order they are told when several are due at once. */
 export const TUTORIALS: readonly Tutorial[] = [
   {
+    // (FIRST-HOUR-2: told at the camp, not over a fight)
     id: 'pause',
     title: 'Pause the fight',
-    lines: ['The pause button beside the speed holds the fight where it stands.', 'Nothing moves until you tap Resume, and the fight pauses by itself if you leave the game.'],
+    lines: ['In a fight, the pause button beside the speed holds it where it stands.', 'Nothing moves until you tap Resume, and a fight pauses by itself if you leave the game.'],
     art: 'ui/buttons/pause.webp',
-    at: 'fight',
+    at: 'camp',
     open: firstArmy,
     when: 'Your first army beaten',
     newer: true,
@@ -131,12 +134,14 @@ export const TUTORIALS: readonly Tutorial[] = [
     when: '3 army stars',
   },
   {
+    // (FIRST-HOUR-2: told at the camp, beside the Daily's own button; the guided camp tour's "The Daily" says it already, so it is told only
+    //  to a save whose tour did not)
     id: 'daily',
     title: 'The daily battle',
-    lines: ['Each day the camp has a battle of ten waves that ends with the boss of the day.', 'Every player meets the same day. Find it on the Battle tab.'],
+    lines: ['Each day the camp has a battle of ten waves that ends with the boss of the day.', 'Every player meets the same day. It is the Daily button on this tab.'],
     art: 'ui/buttons/daily.webp',
-    at: 'fight',
-    open: firstArmy,
+    at: 'camp',
+    open: (m) => firstArmy(m) && !m.firstSteps?.done.includes('campDaily'),
     when: 'Your first army beaten',
   },
   {
@@ -157,6 +162,23 @@ export const TUTORIALS: readonly Tutorial[] = [
     // (CASTLE-GATES: the Castle opens after the first battle)
     open: (m) => castleUp(m),
     when: '6 army stars',
+  },
+  {
+    // (FIRST-HOUR-2: the first rune is told by a card on the deploy screen after it drops, saying what a rune does; the old speech bubble
+    //  said only how to drag it, two waves late. `Meta.runeMet` is set by the page as a rune first floats over the bar)
+    id: 'runeFirst',
+    title: 'A rune',
+    lines: [
+      'A rune floats over the bar: a foe dropped it. Drag it onto a hero to set it.',
+      'Each colour gives that hero a power: ember burns, gale hastens, wellspring mends.',
+      'Drag two runes of a level together to make a stronger one.',
+    ],
+    art: 'ui/rune-bench/rune-auto.webp',
+    at: 'deploy',
+    point: '#runeBand',
+    open: (m) => !!m.runeMet,
+    when: 'Your first rune',
+    newer: true,
   },
   {
     id: 'autoRunes',
@@ -191,9 +213,10 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'talents',
     title: 'Talent points',
-    lines: ['A hero earns a talent point every few levels.', 'Tap the hero on the Hero Field and spend them on its Progression page, to change how it fights.'],
+    lines: ['A hero earns a talent point every few levels.', 'Tap a hero here on the Hero Field and spend its points on its Progression page, to change how it fights.'],
     art: 'ui/buttons/upgrades.webp',
-    at: 'fight',
+    // (FIRST-HOUR-2: told on the Hero Field, where the points are spent, not over a fight)
+    at: 'tavern',
     open: (m) => owned(m).some((k) => pointsEarned(m, k) > 0),
     when: 'A hero at level 3',
   },
@@ -291,6 +314,21 @@ export const TUTORIALS: readonly Tutorial[] = [
     at: 'quests',
     open: () => true,
     when: 'The quest board first opened',
+    newer: true,
+  },
+  {
+    // (FIRST-HOUR-2 A: the War Council's pick is the band a run hires from, not a party that starts on the field: the owner, "i like having
+    //  to hire heroes and merge, not always having everyone out there is a choice". Told the first time the War Council opens.)
+    id: 'warband',
+    title: 'Your warband',
+    lines: [
+      'Choose the heroes you can hire in this run. None of them starts on the field.',
+      'In battle, gold hires them one at a time from this band; two of a kind and grade merge into a stronger one.',
+    ],
+    art: 'ui/buttons/hire.webp',
+    at: 'warCouncil',
+    open: () => true,
+    when: 'The War Council opened',
     newer: true,
   },
   {
@@ -434,6 +472,19 @@ export function dueAt(m: Meta, moment: TutorialMoment): TutorialId[] {
   return TUTORIALS.filter((t) => t.at === moment && tutorialShown(t) && !tutorialSeen(m, t.id) && t.open(m))
     .slice(0, WAVE_CAP)
     .map((t) => t.id);
+}
+
+/** FIRST-HOUR-2: the tutorials told as a deploy screen opens: its own, and in a save's first runs those meant for the fight's start too
+ *  (no card stops a fight for them there), at most `WAVE_CAP`. */
+export function dueAtDeploy(m: Meta): TutorialId[] {
+  const own = dueAt(m, 'deploy');
+  if (!firstRuns(m)) return own;
+  return [...own, ...dueAt(m, 'fight')].slice(0, WAVE_CAP);
+}
+
+/** FIRST-HOUR-2: the tutorials that hold a fight's start: none in a save's first runs (they are told on the deploy screen). */
+export function dueAtFight(m: Meta): TutorialId[] {
+  return firstRuns(m) ? [] : dueAt(m, 'fight');
 }
 
 /** The tutorials due as a page opens (open, unseen), in order. */

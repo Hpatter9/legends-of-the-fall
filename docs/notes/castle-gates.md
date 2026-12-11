@@ -56,6 +56,12 @@ building stands (level 1 or more). Every screen, tutorial and coach card asks it
   - the Relics tutorial waits.
 - **Eidolons:** no chain is offered (`offeredChain`), so nothing is bound and no horn is given.
 
+## The camp points the way
+
+The camp's bar shows a glowing plate for the next building that can be raised now: "Raise the Summoning Sanctum in the Castle"
+(`campGate`). It sits beside FIRST-HOUR-2's overmatched warning, and a tap glides the Castle's map to the building's spot or plot. It is
+not shown while the builders are busy, before the building's stars, or once every gate stands.
+
 ## A shut feature is never a dead end
 
 - **A locked tab** wears the lock look, and a tap opens the shut card (`gateCard.ts` `openShutCard`, the standard ornate menu):
@@ -122,19 +128,32 @@ On the map, the Sanctum wears the Library's render, the Shrine the Chapel's, and
 in `docs/notes/castle-gates-art-prompts.md` and the row in `docs/art-needed.md`. The map's pieces are a Blender job for a builder, not
 ChatGPT.
 
+## Merged
+
+- **main 0.743.0 (LOOSE-ENDS):** its plates, `tapWinner` and build verb, with the Sanctum's tap and the gate plots kept.
+- **FIRST-HOUR-2 (`claude/first-hour-2` at c2904a85a):**
+  - its coach steps name the feature they teach and read `CoachScreen.shut` (`shutFeatures`);
+  - `src/featureGate.ts` now re-exports this rule's `featureOpen`, in place of its stand-in;
+  - its mana tip, the one card a fight, and its overmatched banner work with the spells shut (the shots' steps 25 to 27).
+
 ## Checks
 
 - `npm run typecheck` and `npm run web`.
-- `npm test -- castle-gates`: 10 tests (the rule, the order and the stars, the build list, the map, the shut card, relics before the
-  Reliquary, the Hall and the chains, the spells, an old save's settle, the seal and the army's relic).
+- `npm test -- castle-gates`: 11 tests (the rule, the order and the stars, the build list, the map, the shut card, relics before the
+  Reliquary, the Hall and the chains, the spells, an old save's settle, the seal and the army's relic, the camp's pointer).
 - Coverage updated to the owner's change:
   - `kept-relics-ui`: the flourish never pins to an edge, the Altar's door, the Dealer;
   - `keep-map`: ten buildings, 47 looks, the Shrine's stand-in, the gates first in the list;
   - `hall-keep`: the Hall raised for an old save;
   - `castle`: an old save's Sanctum and Hall;
   - `kept-relics-collection`: no relic carried before the Reliquary.
-- `node tools/castle-gates/shots.mjs`: a new save through each unlock, an old save's settle, and the seal in a fight at 393x852, 360x780
-  and 412x915 (`docs/samples/castle-gates/`, 24 steps at each size, words in `steps.json`). Every check passed, with no page error.
+- `node tools/castle-gates/shots.mjs` (`docs/samples/castle-gates/`, 27 steps at each size, words in `steps.json`), at 393x852, 360x780
+  and 412x915. Every check passed, with no page error. It covers:
+  - a new save through each unlock;
+  - an old save's settle, with no tab locked at any moment on load;
+  - the seal in a fight;
+  - the camp's pointer beside the overmatched warning;
+  - a fight with the spells shut.
 
 ## Open questions and notes
 

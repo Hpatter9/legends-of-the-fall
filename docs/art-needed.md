@@ -21,6 +21,8 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Foe sheet sharpened, sent back again: White Werewolf** (FOE-HIRES) | 1 sheet | [foe-hires, "Army foes"](notes/foe-hires-art-prompts.md#army-foes-artfoe-hires-army) | `art/foe-hires-army` | Painted twice and sent back (FOE-HIRES-WIRE): the second try's walk holds its height, but cels 7 to 11 are painted in another, paler and narrower look with soft half see-through edges, so the walk changes look as it loops. The prompt below ends with the fix. Until it lands, the werewolf keeps its old sheet |
+| 1 | **The opening backdrop** (FIRST-HOUR-2) | 1 painting | [first-hour-2, "The title and king-pick backdrop"](notes/first-hour-2-art-prompts.md#the-title-and-king-pick-backdrop-artfirst-hour-2) | `art/first-hour-2` | Behind the title card, the king pick and the starter pick: the first screens a player sees. Until it lands, the pixel-art gate stands in |
+| 2 | **The summoning's dais** (FIRST-HOUR-2) | 1 picture | [first-hour-2, "The summoning's dais"](notes/first-hour-2-art-prompts.md#the-summonings-dais-artfirst-hour-2) | `art/first-hour-2` | Under the new hero's sprite on the summoning's reveal. Until it lands, a grey pixel ring stands in |
 | 1 | **The Gloaming Dealer** (LOOSE-ENDS) | 1 | [loose-ends, "The Gloaming Dealer"](notes/loose-ends-art-prompts.md#the-gloaming-dealer-artloose-ends) | `art/loose-ends` | His picture at Hester's stall is a flat code-drawn stand-in beside her painting |
 | 2 | **Achievement medals** (LOOSE-ENDS) | 1 sheet | [loose-ends, "Achievement medals"](notes/loose-ends-art-prompts.md#achievement-medals-artloose-ends) | `art/loose-ends` | Eight themed medals, so the Achievements page's 21 rows are not one grey medal over and over |
 | 2 | **Castle gates: the Summoning Sanctum, the Hall of Heroes and the Eidolon Shrine** (CASTLE-GATES) | 1 sheet | [castle-gates](notes/castle-gates-art-prompts.md#the-prompt-one-sheet-three-buildings) | `art/castle-gates` | The three new buildings that open a feature: their cards' paintings (the map's pieces are built in Blender). Until then the Sanctum wears the Library's look, the Shrine the Chapel's |
@@ -31,6 +33,22 @@ Every earlier request has landed (PRs #782 to #799) and is being wired in; the r
 
 Every open request's prompts, in full, in the list's order. Each fenced block is one image: paste it to ChatGPT as it is, with the reference
 files it names attached. (The builders' notes keep the same prompts with their reasoning.)
+
+### The opening backdrop and the summoning's dais (`art/first-hour-2`)
+
+FIRST-HOUR-2 ([first-hour-2-art-prompts.md](notes/first-hour-2-art-prompts.md)): two paintings for the first screens a player sees.
+
+#### The title and king-pick backdrop
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/first-hour-2. Paint the backdrop for the game's opening screens: the last keep at dusk, seen from below its great gate, upright for a phone. A tall gothic gatehouse of dark weathered stone fills the lower two thirds, its portcullis half raised and warm firelight spilling from inside, torn green-and-gold banners of the keep hanging from the walls; above it a burning sunset sky of deep red, violet and gold, the smoke of a distant besieging army rising on the horizon. Keep the middle of the picture, from a quarter down to the foot, darker and quieter, so ornate cards laid over it read clearly. Save it as art-source/first-hour-2/opening-backdrop.png: one RGB PNG, exactly 1024 x 2048 px, painted edge to edge (no transparency). REFERENCES: src/art/release/starter-backdrop.webp (the place and the framing it replaces) and src/art/rulers/ash_empress-bust.webp (the painted style and palette of the cards that sit over it). STYLE: dark gothic fantasy, hand-painted, gilded brass and gold trim, rich colour, clean silhouettes. No text, no letters, no logos, no watermark. Original work.
+```
+
+#### The summoning's dais
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/first-hour-2. Paint a small round summoning dais seen from the front and a little above, for a hero to stand on in front of their portrait: a low disc of dark green-veined marble rimmed in gilded brass, a ring of faint glowing emerald runes carved round its top face, soft green light rising from the runes, a few motes drifting up. Its top face is flat and plain in the middle where the hero's feet stand. Save it as art-source/first-hour-2/summon-dais.png: one RGBA PNG, exactly 512 x 192 px, the dais filling about 480 x 160 px and centred, a fully transparent background round it. REFERENCES: docs/samples/new-player-1/56-summoning-reveal-art.webp and 58-summoning-new-ally.webp (the reveal it stands in, and the ring it replaces) and src/art/altar/sanctuary.webp (the Summoning Sanctum's green, gold and marble). STYLE: dark gothic fantasy, hand-painted, gilded brass and gold trim, rich colour, clean silhouette. No text, no letters, no logos, no watermark. Original work.
+```
 
 ### Foe sheets sharpened: army foes (`art/foe-hires-army`)
 

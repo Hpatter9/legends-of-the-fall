@@ -91,8 +91,8 @@ export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTi
   const thinker = party.find((k) => TREES[k] && pointsFree(m, k) > 0 && TREES[k].nodes.some((n) => canLearn(m, k, n.id)));
   if (thinker) out.push({ id: 'talents', text: `${nameOf(thinker)} has ${pointsFree(m, thinker)} talent ${pointsFree(m, thinker) === 1 ? 'point' : 'points'} unspent. Points in the pocket stop no axes.`, button: 'Talents', go: { to: 'heroes', hero: thinker, tab: 'progression' } });
 
-  // (things bought with what the save holds: chests on the cart, a castle upgrade, a summon)
-  if (m.stash.length) out.push({ id: 'chests', text: `${m.stash.length} unopened ${m.stash.length === 1 ? 'chest is' : 'chests are'} on the cart. They will not open themselves.`, button: 'Chests', go: { to: 'chests' } });
+  // (things bought with what the save holds: chests at the camp, a castle upgrade, a summon)
+  if (m.stash.length) out.push({ id: 'chests', text: `${m.stash.length} unopened ${m.stash.length === 1 ? 'chest waits' : 'chests wait'} at the camp, bottom left of the Battle tab. They will not open themselves.`, button: 'Chests', go: { to: 'chests' } });
   if (modeOpen(m, 'castle') && !m.works) {
     const build = BUILDING_IDS.filter((id) => {
       const c = nextCost(m.castle, id);

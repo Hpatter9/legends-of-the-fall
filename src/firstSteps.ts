@@ -30,6 +30,8 @@ export interface CoachHooks {
   heroes: () => CoachBox | null;
   /** Skipped: the old tips go quiet too. */
   skipped: () => void;
+  /** FIRST-HOUR-2: a mark has come up (the page counts the cards over a fight). */
+  shown?: (id: string) => void;
 }
 
 const reduced = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -168,7 +170,9 @@ class Coach {
       primary: { label: 'Next', onClick: () => this.event('next'), disabled: !step.next },
     });
     if (!step.next) foot.primary!.title = 'Do this step first';
+    foot.back?.classList.add('coSkip');
     this.menu = menu;
+    this.hooks!.shown?.(step.id);
     if (step.pause && !this.held) {
       this.held = true;
       this.hooks!.hold(true);

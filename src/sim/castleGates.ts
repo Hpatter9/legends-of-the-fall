@@ -136,3 +136,11 @@ export function siteOffer(m: GateMeta, id: SiteId): string | null {
 export function openAllGates(m: Pick<GateMeta, 'castle' | 'gatesOpen'>): void {
   m.gatesOpen = true;
 }
+
+/** CASTLE-GATES: the camp's pointer: the next gate building that can be raised now (offered, not standing, not going up), and its line;
+ *  none while the builders are busy or every gate stands. */
+export function campGate(m: GateMeta): { feature: GateFeature; line: string } | null {
+  const g = nextGate(m);
+  if (!g || m.works || !gateOffered(m, g.feature)) return null;
+  return { feature: g.feature, line: `Raise the ${g.name} in the Castle` };
+}
