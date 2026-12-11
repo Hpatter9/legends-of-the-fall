@@ -10,7 +10,7 @@ import { menuFoot, menuNote, menuWell, ornateMenu } from './ornateMenu';
 import { relicIcon } from './relicLook';
 import { RARITY_COLOUR } from './relicLookRules';
 import { play } from './render/sound';
-import { gateOf, gateWords, type GateFeature } from './sim/castleGates';
+import { gateOf, gateWords, settleNote, type GateFeature } from './sim/castleGates';
 import { reliquaryOf } from './sim/keptCollection';
 import { KEPT, type KeptId } from './sim/keptRelics';
 import type { Meta } from './sim/meta';
@@ -73,4 +73,18 @@ export function openFirstRelic(m: Meta, see: () => void, then: () => void = () =
   menu.body.append(row);
   menuNote(menu.body, 'The king carries these three from now on. More are won in chests, first clears, at Hester’s and at the Relic Altar.');
   menuFoot(menu, { back: { word: 'close' }, primary: { label: 'See the Reliquary', onClick: () => (menu.close(), see()) } });
+}
+
+/** An old save's one-time note: the buildings raised for the features it already used, so it lost nothing. */
+export function openSettledCard(raised: readonly GateFeature[], toCastle: () => void): void {
+  const menu = ornateMenu({ id: 'gateSettled', eyebrow: 'Your castle', title: 'Each feature has its building', sub: 'Nothing you had is lost' });
+  menu.body.append(el('p', 'gtSentence', settleNote(raised)));
+  const list = el('ul', 'gtRaised');
+  for (const f of raised) {
+    const li = el('li');
+    li.append(el('b', '', gateOf(f).name), document.createTextNode(` · ${gateOf(f).opens}`));
+    list.append(li);
+  }
+  menu.body.append(list);
+  menuFoot(menu, { back: { word: 'close' }, primary: { label: 'To the Castle', onClick: () => (menu.close(), toCastle()) } });
 }

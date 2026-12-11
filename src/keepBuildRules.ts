@@ -3,6 +3,7 @@
 // the list offers and in what state, how the list pages (it never scrolls), and the map's glides.
 
 import { buildMs, siteCosts, siteName, type SiteId } from './sim/castle';
+import { gateOfSite } from './sim/castleGates';
 import { innerOf, plotOpen, ringOf, sideOf, sitesToPlace, type KeepMap, type KeepMeta, type PlotId } from './sim/keepMap';
 
 /** A row of the list: ready to build, short of crowns (it opens all the same, to show its card), or greyed with its reason. */
@@ -65,8 +66,10 @@ export function buildRows(m: BuildMeta, chapel: ChapelGate, offer: (id: SiteId) 
     if (m.works) return at('busy', `The builders are at the ${siteName(m.works.id)}`);
     return at(m.crowns >= cost ? 'ready' : 'poor', m.crowns >= cost ? '' : `${cost - m.crowns} crowns short`);
   });
-  // (a stable sort: the tappable rows first, each part in the list's own order)
-  return rows.map((r, i) => [r, i] as const).sort((a, b) => Number(greyed(a[0].state)) - Number(greyed(b[0].state)) || a[1] - b[1]).map(([r]) => r);
+  // (a stable sort: the tappable rows first, each part in the list's own order; CASTLE-GATES: a building that opens a feature before the
+  // rest, so the next gate is the first thing a new castle offers)
+  const gate = (r: BuildRow): number => (gateOfSite(r.id) ? 0 : 1);
+  return rows.map((r, i) => [r, i] as const).sort((a, b) => Number(greyed(a[0].state)) - Number(greyed(b[0].state)) || gate(a[0]) - gate(b[0]) || a[1] - b[1]).map(([r]) => r);
 }
 
 /** Where a new building will stand, in words for its card ("on the north-east side, near the keep"). */

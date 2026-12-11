@@ -95,7 +95,7 @@ import { NEMESIS } from './sim/nemesis';
 import { iconEl, iconText } from './sweepIcons';
 import { openReliquary, revealRelics } from './reliquaryView';
 import { openAltar } from './relicAltar';
-import { openFirstRelic, openOpenedCard, openShutCard } from './gateCard';
+import { openFirstRelic, openOpenedCard, openSettledCard, openShutCard } from './gateCard';
 import { castleUp, featureOpen, gateOf, gateOffered, gateOfSite, siteOffer, type GateFeature } from './sim/castleGates';
 import { payOwed } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
@@ -366,6 +366,13 @@ export class Home {
     this.closeSheet();
     this.show('battle');
     this.primeScenes();
+    // (CASTLE-GATES: an old save's buildings raised for what it used, told once)
+    const raised = this.meta.gatesNote;
+    if (raised?.length) {
+      delete this.meta.gatesNote;
+      saveMeta(this.meta);
+      openSettledCard(raised, () => (this.show('castle'), this.castle.focusGate(gateOf(raised[0]).site)));
+    }
     tips.offer('home', $('hmBattle'));
     // (a run has just ended: the crowns are there to spend)
     if (note) tips.offer('crowns', $('hmTabs'));

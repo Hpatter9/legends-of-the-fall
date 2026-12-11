@@ -275,7 +275,9 @@ test("KEEP-MAP 4: a plot's list offers every building not yet raised, the tappab
   const rows = buildRows(m, open);
   assert.deepEqual(rows.map((r) => r.id).sort(), sitesToPlace(m).sort(), 'the buildings not yet raised, and only those');
   assert.ok(!rows.some((r) => r.id === 'treasury' || r.id === 'barracks'));
-  assert.equal(rows[0].id, 'chapel', 'the Chapel first while it is unbuilt');
+  // (CASTLE-GATES: the buildings that open a feature first, then the Chapel first of the rest while it is unbuilt)
+  assert.deepEqual(rows.slice(0, 3).map((r) => r.id), ['armoury', 'mageTower', 'shrine']);
+  assert.equal(rows[3].id, 'chapel', 'the Chapel first of the rest while it is unbuilt');
   assert.ok(rows.every((r) => r.state === 'ready' && r.reason === '' && r.cost > 0 && r.ms > 0));
   // (short of crowns: still tappable, to read its card, with what it lacks)
   m.crowns = 0;

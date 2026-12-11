@@ -21,6 +21,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Foe sheet sharpened, sent back again: White Werewolf** (FOE-HIRES) | 1 sheet | [foe-hires, "Army foes"](notes/foe-hires-art-prompts.md#army-foes-artfoe-hires-army) | `art/foe-hires-army` | Painted twice and sent back (FOE-HIRES-WIRE): the second try's walk holds its height, but cels 7 to 11 are painted in another, paler and narrower look with soft half see-through edges, so the walk changes look as it loops. The prompt below ends with the fix. Until it lands, the werewolf keeps its old sheet |
+| 2 | **Castle gates: the Summoning Sanctum, the Hall of Heroes and the Eidolon Shrine** (CASTLE-GATES) | 1 sheet | [castle-gates](notes/castle-gates-art-prompts.md#the-prompt-one-sheet-three-buildings) | `art/castle-gates` | The three new buildings that open a feature: their cards' paintings (the map's pieces are built in Blender). Until then the Sanctum wears the Library's look, the Shrine the Chapel's |
 
 Every earlier request has landed (PRs #782 to #799) and is being wired in; the rows above are the open requests. The kings' floating discs are made in Blender (the owner's call), not painted.
 
@@ -151,6 +152,14 @@ Wired by ART-WIRE-SMALL (`notes/art-wire-small.md`): the tutorial's pointing han
 traps, life and set pieces (LAND-IDENTITY; its sheet 3's last row, the small creatures' frames, came back as specks and is not used),
 the nemesis temperaments, the ground fire loop, Ilyra's guardian (frames 3 and 4 are cut by their cell's edge and are left out), the
 stone golem and the Sort, Filter and pack-tab buttons.
+### Castle gates: three buildings (`art/castle-gates`)
+
+CASTLE-GATES (`docs/notes/castle-gates-art-prompts.md`): the cards' paintings of the three buildings that open a feature. Until they land the cards show the Library's, the Hall of Legends' and the Chapel's.
+
+```text
+Repo hpatter9/legends-of-the-fall, branch art/castle-gates. Paint ONE sheet of three castle buildings for Legends of the Last Keep, a dark gothic fantasy auto-battler played as an upright phone web app. Save it as art-source/castle-gates/gate-buildings.png: one RGBA PNG, exactly 1536 x 512 px, a fully transparent background, three cells of 512 x 512 px side by side, touching, with no gutter; each building stands centred in its cell, its foot on a line 470 px down the cell, about 400 px wide at most, drawn in the same three-quarter view from slightly above as the other buildings. Cell 1, the SUMMONING SANCTUM: a tall gothic temple of pale stone with a great rose window of green and gold stained glass, a stair up to bronze doors, braziers of green flame either side, a gilded dome or spire; it is where summoning stones call new heroes. Cell 2, the HALL OF HEROES: a broad hall of warm stone with tall arched windows, banners of many colours hanging along its front (one for each hero), heroic statues either side of its doors, a slate roof with gilded ridges. Cell 3, the EIDOLON SHRINE: a circular shrine of dark stone ringed by six tall standing stones, each crowned with a small flame of its own colour (orange fire, pale blue ice, brown-green stone, violet lightning, gold light, deep purple shadow), a great war horn hung on a carved stand at its heart, faint mist at its foot. REFERENCES (open these files in the repository and match them): the other buildings' paintings in src/art/castle/ (the Chapel, the Library, the Hall of Legends, the Treasury: their view, size on the canvas, light from the upper left, gilded trim and line), the Summoning Sanctum's hall as the Recruit page paints it (docs/samples/castle-gates/06-recruit-open-393.jpg) for the Sanctum's green and gold, and src/art/keep-map/heroes-hall.webp for the Hall of Heroes as it stands on the Castle map now. STYLE: dark gothic fantasy, hand-painted, gilded brass and gold trim, rich colour, clean silhouettes on the clear background, no ground plane beyond a little stone at each building's foot, no people, no text, no logos, no watermark. Original work.
+```
+
 ## Adding a request (for builders)
 
 When a change needs art that the packs and `src/art/` don't have:

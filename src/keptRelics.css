@@ -161,3 +161,7 @@ html.lowPower .krIcon .krGlow { animation: none; opacity: 0.8; }
 #gateFirstRelic .gtRelics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 #gateFirstRelic .gtRelic { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; border: 1px solid #4f4532; border-top: 3px solid var(--krCol, #d6b26a); border-radius: 6px; background: #15120c; font: 11.5px/1.15 var(--body); color: #ffe7b0; text-align: center; }
 #gateFirstRelic .gtRelic .krPips { display: none; }
+/* CASTLE-GATES: an old save's note of the buildings raised for it */
+#gateSettled .gtSentence { margin: 0 0 6px; font: 13px/1.35 var(--body); color: #f1e2be; }
+#gateSettled .gtRaised { margin: 0; padding-left: 18px; font: 12.5px/1.35 var(--body); color: #d6c9a6; }
+#gateSettled .gtRaised b { color: #ffe7b0; }

@@ -15,7 +15,7 @@ import { play } from './render/sound';
 import type { PlotId } from './render/castleSpots';
 import { KeepMapView } from './keepMapView';
 import { shutWords } from './keepBuildRules';
-import { castleRank, castleTopRank, openPlots, siteStands, type PlotId as MapPlot } from './sim/keepMap';
+import { ART_STAND_IN, castleRank, castleTopRank, openPlots, siteStands, type PlotId as MapPlot } from './sim/keepMap';
 import { FIXED_AT } from './keepMapRules';
 import { goatSays } from './quips';
 import { showQuip, hideQuip } from './quipView';
@@ -205,7 +205,10 @@ export function lookPicture(id: PlotId | SiteId, level: number): string {
   // (the Watchtower stands grander at its top level, 3)
   if (id === 'watchtower' && level >= siteTop('watchtower') && !isPainted('watchtower')) return watchtowerGrandUrl;
   // (CASTLE-REMAKE: the owner's painting of the building once it lands, else the old sprite)
-  const match = CHAMBERS.find((c) => c.id === id);
+  // (CASTLE-GATES: a new building wears its stand-in's picture until its own lands: the Sanctum the Library's, the Shrine the Chapel's, the
+  // Hall of Heroes the Hall of Legends')
+  const as = id === 'heroHall' ? 'hall' : (ART_STAND_IN[id as SiteId] ?? id);
+  const match = CHAMBERS.find((c) => c.id === as);
   return match ? buildingArt(match.id, match.edificeUrl) : crownUrl;
 }
 
