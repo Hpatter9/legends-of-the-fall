@@ -2166,5 +2166,29 @@
   "words": "Wave 1/15 · Hire from your warband",
   "at": "10:30",
   "hud": "Wave 1/15 · Hire from your warband"
+ },
+ {
+  "n": 272,
+  "file": "272-wave-1-15-ready-to-fight.jpg",
+  "label": "Wave 1/15: ready to fight",
+  "words": "Wave 1/15 · 2 of 5 placed",
+  "at": "10:41",
+  "hud": "Wave 1/15 · 2 of 5 placed"
+ },
+ {
+  "n": 273,
+  "file": "273-run-8-wave-1-fighting.jpg",
+  "label": "run 8 wave 1: fighting",
+  "words": "Wave 1/15 · Fight!",
+  "at": "10:48",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 274,
+  "file": "274-the-spell-fan-open.jpg",
+  "label": "the spell fan open",
+  "words": "[\"Ember, Free [sfNode]\",\"Hearthfire, 3 mana [sfNode]\",\"Decree: Red Sky [sfNode sfDecree dim]\"]",
+  "at": "10:51",
+  "hud": "Wave 1/15 · Fight!"
  }
 ]
