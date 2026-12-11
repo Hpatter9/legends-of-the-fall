@@ -2694,5 +2694,37 @@
   "words": "Wave 14/15 · 4 of 5 placed",
   "at": "29:22",
   "hud": "Wave 14/15 · 4 of 5 placed"
+ },
+ {
+  "n": 338,
+  "file": "338-run-6-wave-15-deploy.jpg",
+  "label": "run 6 wave 15: deploy",
+  "words": "Wave 15/15 · Boss · 4 of 5 placed",
+  "at": "30:12",
+  "hud": "Wave 15/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 339,
+  "file": "339-place-the-war-drummer-ready-to-fight.jpg",
+  "label": "Place the War Drummer: ready to fight",
+  "words": "Place the War Drummer",
+  "at": "30:28",
+  "hud": "Place the War Drummer"
+ },
+ {
+  "n": 340,
+  "file": "340-recap.jpg",
+  "label": "recap",
+  "words": "DEFEAT\nRun over\nWAVES CLEARED\n14\nTIME FOUGHT\n6:59\nGOLD SPENT\n1,190\nLIVES SPENT\n10\nSkip ▸▸\nThe Orc Warband held at wave 15 of 15\nDefeat tastes remarkably like damp grass and bruised pride. Onward to the next attempt.\nHow to come back stronger\nTrain your heroes: the Orc Warband on Elite is meant for level 45, and your party averages level 21.\nHeroes\nDrop back to Hard for a while. The XP still counts, and so does your dignity.\nArmies\nPaladin has 6 talent points unspent. Points in the pocket stop no axes.\nTalents\n4 unopened chests wait at the camp, bottom left of the Battle tab. They will not open themselves.\nChests\nTHE COMPANY\nLv 22\nSoraya\nMVP\nLEVEL UP!\n+7,452 XP\nNext 670\nLV\n21\n→\n22\n+1\nHP\n793\n→\n806\n+13\nATK\n95\n→\n97\n+2\nLv 22\nSelam\nLEVEL UP!\n+3,623 XP\nNext 4,397\nLV\n21\n→\n22\n+1\nHP\n864\n→\n878\n+14\nATK\n44\n→\n45\n+1\nLv 20\nKwame\nLEVEL UP!\n+5,041 XP\nNext 783\nLV\n19\n→\n21\n+2\nHP\n1,142\n→\n1,178\n+36\nATK\n36\n→\n37\n+1\nWIS\n15\n→\n16\n+1\nimprovement · WIS +3\nCHA\n12\n→\n13\n+1\nimprovement\nTo hit\n+7\n→\n+8\n+1\nproficiency\nSkill DC\n15\n→\n16\n+1\nproficiency\nLv 21\nRaiden\nLEVEL UP!\n+4,452 XP\nNext 3,110\nLV\n20\n→\n21\n+1\nHP\n953\n→\n970\n+17\nATK\n63\n→\n64\n+1\nMVP OF THE FIGHT\nSoraya, Scales of the Sun\nCut through the ranks · 45,513 damage · 3,013 healing · 34 felled\nSPOILS OF THE RUN\nMONEY\nCROWNS\n+0\nGEAR\nWellspring rune I ×4\nCommon · In the run's pack\nArcana rune I\nCommon · In the run's pack\nBulwark rune I ×2\nCommon · In the run's pack\nGale rune I\nCommon · In the run's pack\nEmber rune I\nCommon · In the run's pack\nHawk rune I\nCommon · In the run's pack\nFOUND\nThe bosses' trophies: 2 relic shards · Blooded Whetstone\nCOMPANY PERFORMANCE\nSoraya\nScales of the Sun\nMVP\nDamage\n45,513\nHealing\n3,013\nKills\n34\nSelam\nDamage\n10,142\nHealing\n19,915\nKills\n6\nKwame\nDamage\n20,096\nHealing\n1,470\nKills\n16\nRaiden\nDamage\n20,544\nHealing\n0\nKills\n23\nNews of the run\nShield Rush reached Level 3!\nPurging Scales reached Level 2!\nShield Wall reached Level 4!\nBlazing Edict reached Level 4!\nContinue",
+  "at": "31:03",
+  "hud": "Defeat"
+ },
+ {
+  "n": 341,
+  "file": "341-card-blooded-whetstone.jpg",
+  "label": "card: Blooded Whetstone",
+  "words": "A RELIC GROWS\nBlooded Whetstone\nRare · Rank III\nRank II → Rank III\nBlooded Whetstone\nA foe +3% → +3%\nMost +15% → +18%\nSplendid",
+  "at": "31:06",
+  "hud": "Defeat"
  }
 ]

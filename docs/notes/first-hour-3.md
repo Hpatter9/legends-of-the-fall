@@ -194,7 +194,9 @@ first king, The Holy, by touch, in legs on one save. The tool was mended on the 
 | 3 | 6 | Orc Warband, Hard | won at the first try (6 stars) |
 | 4 | 6 | Orc Warband, Elite | lost at wave 15 of 15, the Orc Warlord: 14 waves cleared, ten lives spent |
 | 5 | 6 | Orc Warband, Elite | lost at wave 15 of 15, the same |
+| 6 | 6 | Orc Warband, Elite | lost at wave 15 of 15, the same |
 
+- **Wins:** 3 of 6; the Orc Warband fell at the first try at Normal and at Hard, and not in three tries at Elite.
 - **Heroes:** 6 before run 2. The first deeds' 10 stones gave three pulls at the camp after the Sanctum, each a whole hero. 7 stones
   were left; they were spent once the Reliquary stood.
 - **The gates as they came:**
@@ -203,7 +205,7 @@ first king, The Holy, by touch, in legs on one save. The tool was mended on the 
     Hall was raised at once.
   - The Mage Tower came after run 3's win (6 stars, 1,071 crowns), again held and raised at once.
   - The Reliquary came next, at 6 stars, raised before run 4.
-  - The Eidolon Shrine (9) was not reached in five runs.
+  - The Eidolon Shrine (9) was not reached in six runs.
   - No building stood buildable and unbuilt across a run.
 - **The guided run can pay 2 stars, not 3** (walk 2 had 3). At 2, the Hall waits for the next win. With the hold, that win leads straight
   to it.

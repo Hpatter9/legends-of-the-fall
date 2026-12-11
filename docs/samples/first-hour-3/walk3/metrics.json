@@ -36,5 +36,21 @@
   "built": "sanctum+heroHall+mageTower+armoury",
   "call": "",
   "works": ""
+ },
+ {
+  "at": "19:42",
+  "run": 6,
+  "startHeroes": 6
+ },
+ {
+  "at": "31:07",
+  "run": 6,
+  "heroes": 6,
+  "stars": 6,
+  "crowns": 1638,
+  "stones": 0,
+  "built": "sanctum+heroHall+mageTower+armoury",
+  "call": "",
+  "works": ""
  }
 ]
