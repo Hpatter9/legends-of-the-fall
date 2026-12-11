@@ -1966,5 +1966,141 @@
   "words": "",
   "at": "0:36",
   "hud": "Wave 2/15 · The line advances"
+ },
+ {
+  "n": 247,
+  "file": "247-run-4-wave-2-fighting.jpg",
+  "label": "run 4 wave 2: fighting",
+  "words": "Wave 2/15 · The line advances",
+  "at": "0:41",
+  "hud": "Wave 2/15 · The line advances"
+ },
+ {
+  "n": 248,
+  "file": "248-the-spell-fan-open.jpg",
+  "label": "the spell fan open",
+  "words": "[\"Ember, Free [sfNode]\",\"Hearthfire, 3 mana [sfNode]\",\"Decree: Red Sky [sfNode sfDecree dim]\"]",
+  "at": "0:44",
+  "hud": "Wave 2/15 · The line advances"
+ },
+ {
+  "n": 249,
+  "file": "249-run-4-wave-2-fighting.jpg",
+  "label": "run 4 wave 2: fighting",
+  "words": "Wave 2/15 · Fight!",
+  "at": "0:51",
+  "hud": "Victory"
+ },
+ {
+  "n": 250,
+  "file": "250-run-4-wave-3-deploy.jpg",
+  "label": "run 4 wave 3: deploy",
+  "words": "Wave 3/15 · 3 of 5 placed",
+  "at": "0:59",
+  "hud": "Wave 3/15 · 3 of 5 placed"
+ },
+ {
+  "n": 251,
+  "file": "251-wave-3-15-ready-to-fight.jpg",
+  "label": "Wave 3/15: ready to fight",
+  "words": "Wave 3/15 · 4 of 5 placed",
+  "at": "1:06",
+  "hud": "Wave 3/15 · 4 of 5 placed"
+ },
+ {
+  "n": 252,
+  "file": "252-run-4-wave-3-fighting.jpg",
+  "label": "run 4 wave 3: fighting",
+  "words": "Wave 3/15 · The line advances",
+  "at": "1:13",
+  "hud": "Wave 3/15 · The line advances"
+ },
+ {
+  "n": 253,
+  "file": "253-run-4-wave-3-fighting.jpg",
+  "label": "run 4 wave 3: fighting",
+  "words": "Wave 3/15 · Fight!",
+  "at": "1:22",
+  "hud": "Wave 3/15 · Fight!"
+ },
+ {
+  "n": 254,
+  "file": "254-wave-4-15-ready-to-fight.jpg",
+  "label": "Wave 4/15: ready to fight",
+  "words": "Wave 4/15 · 5 of 5 placed",
+  "at": "1:42",
+  "hud": "Wave 4/15 · 5 of 5 placed"
+ },
+ {
+  "n": 255,
+  "file": "255-run-4-wave-5-deploy.jpg",
+  "label": "run 4 wave 5: deploy",
+  "words": "Wave 5/15 · 5 of 5 placed",
+  "at": "2:07",
+  "hud": "Wave 5/15 · 5 of 5 placed"
+ },
+ {
+  "n": 256,
+  "file": "256-wave-5-15-ready-to-fight.jpg",
+  "label": "Wave 5/15: ready to fight",
+  "words": "Wave 5/15 · 5 of 5 placed",
+  "at": "2:17",
+  "hud": "Wave 5/15 · 5 of 5 placed"
+ },
+ {
+  "n": 257,
+  "file": "257-wave-6-15-ready-to-fight.jpg",
+  "label": "Wave 6/15: ready to fight",
+  "words": "Wave 6/15 · 5 of 5 placed",
+  "at": "2:51",
+  "hud": "Wave 6/15 · 5 of 5 placed"
+ },
+ {
+  "n": 258,
+  "file": "258-wave-7-15-ready-to-fight.jpg",
+  "label": "Wave 7/15: ready to fight",
+  "words": "Wave 7/15 · 5 of 5 placed",
+  "at": "3:24",
+  "hud": "Wave 7/15 · 5 of 5 placed"
+ },
+ {
+  "n": 259,
+  "file": "259-wave-8-15-ready-to-fight.jpg",
+  "label": "Wave 8/15: ready to fight",
+  "words": "Wave 8/15 · Boss · 5 of 5 placed",
+  "at": "4:03",
+  "hud": "Wave 8/15 · Boss · 5 of 5 placed"
+ },
+ {
+  "n": 260,
+  "file": "260-wave-9-15-ready-to-fight.jpg",
+  "label": "Wave 9/15: ready to fight",
+  "words": "Wave 9/15 · 5 of 5 placed",
+  "at": "4:45",
+  "hud": "Wave 9/15 · 5 of 5 placed"
+ },
+ {
+  "n": 261,
+  "file": "261-run-4-wave-10-deploy.jpg",
+  "label": "run 4 wave 10: deploy",
+  "words": "Wave 10/15 · 5 of 5 placed",
+  "at": "5:17",
+  "hud": "Wave 10/15 · 5 of 5 placed"
+ },
+ {
+  "n": 262,
+  "file": "262-wave-10-15-ready-to-fight.jpg",
+  "label": "Wave 10/15: ready to fight",
+  "words": "Wave 10/15 · 5 of 5 placed",
+  "at": "5:24",
+  "hud": "Wave 10/15 · 5 of 5 placed"
+ },
+ {
+  "n": 263,
+  "file": "263-wave-11-15-ready-to-fight.jpg",
+  "label": "Wave 11/15: ready to fight",
+  "words": "Wave 11/15 · 5 of 5 placed",
+  "at": "5:58",
+  "hud": "Wave 11/15 · 5 of 5 placed"
  }
 ]
