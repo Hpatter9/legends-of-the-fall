@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.747.0',
+    date: '2026-12-11',
+    title: 'Medals that shine',
+    notes: ['An earned achievement\'s medal shows large and in full colour, with a soft gleam.', 'The Castle map\'s building names stay whole at the screen\'s edge.'],
+  },
+  {
     version: '0.746.0',
     date: '2026-12-11',
     title: 'New paintings',
