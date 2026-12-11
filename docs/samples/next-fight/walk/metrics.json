@@ -9,5 +9,21 @@
   "built": "sanctum+heroHall+mageTower+armoury",
   "call": "",
   "works": ""
+ },
+ {
+  "at": "0:20",
+  "run": 8,
+  "startHeroes": 6
+ },
+ {
+  "at": "9:07",
+  "run": 8,
+  "heroes": 6,
+  "stars": 9,
+  "crowns": 2380,
+  "stones": 0,
+  "built": "sanctum+heroHall+mageTower+armoury",
+  "call": "⌂ Raise the Eidolon Shrine in the Castle",
+  "works": ""
  }
 ]

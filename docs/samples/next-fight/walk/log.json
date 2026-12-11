@@ -118,5 +118,229 @@
   "words": "[\"Ember, Free [sfNode]\",\"Hearthfire, 3 mana [sfNode]\",\"Decree: Red Sky [sfNode sfDecree dim]\"]",
   "at": "0:59",
   "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 16,
+  "file": "016-run-8-wave-2-deploy.jpg",
+  "label": "run 8 wave 2: deploy",
+  "words": "Wave 2/15 · 2 of 5 placed",
+  "at": "1:13",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 17,
+  "file": "017-wave-2-15-ready-to-fight.jpg",
+  "label": "Wave 2/15: ready to fight",
+  "words": "Wave 2/15 · 3 of 5 placed",
+  "at": "1:20",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 18,
+  "file": "018-run-8-wave-2-fighting.jpg",
+  "label": "run 8 wave 2: fighting",
+  "words": "Wave 2/15 · Fight!",
+  "at": "1:27",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 19,
+  "file": "019-run-8-wave-3-deploy.jpg",
+  "label": "run 8 wave 3: deploy",
+  "words": "Wave 3/15 · 3 of 5 placed",
+  "at": "1:43",
+  "hud": "Wave 3/15 · 3 of 5 placed"
+ },
+ {
+  "n": 20,
+  "file": "020-wave-3-15-ready-to-fight.jpg",
+  "label": "Wave 3/15: ready to fight",
+  "words": "Wave 3/15 · 3 of 5 placed",
+  "at": "1:48",
+  "hud": "Wave 3/15 · 3 of 5 placed"
+ },
+ {
+  "n": 21,
+  "file": "021-run-8-wave-3-fighting.jpg",
+  "label": "run 8 wave 3: fighting",
+  "words": "Wave 3/15 · Fight!",
+  "at": "1:55",
+  "hud": "Wave 3/15 · Fight!"
+ },
+ {
+  "n": 22,
+  "file": "022-wave-4-15-ready-to-fight.jpg",
+  "label": "Wave 4/15: ready to fight",
+  "words": "Wave 4/15 · 3 of 5 placed",
+  "at": "2:12",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 23,
+  "file": "023-run-8-wave-5-deploy.jpg",
+  "label": "run 8 wave 5: deploy",
+  "words": "Wave 5/15 · 3 of 5 placed",
+  "at": "2:35",
+  "hud": "Wave 5/15 · 3 of 5 placed"
+ },
+ {
+  "n": 24,
+  "file": "024-wave-5-15-ready-to-fight.jpg",
+  "label": "Wave 5/15: ready to fight",
+  "words": "Wave 5/15 · 3 of 5 placed",
+  "at": "2:38",
+  "hud": "Wave 5/15 · 3 of 5 placed"
+ },
+ {
+  "n": 25,
+  "file": "025-wave-6-15-ready-to-fight.jpg",
+  "label": "Wave 6/15: ready to fight",
+  "words": "Wave 6/15 · 4 of 5 placed",
+  "at": "3:09",
+  "hud": "Wave 6/15 · 4 of 5 placed"
+ },
+ {
+  "n": 26,
+  "file": "026-wave-7-15-ready-to-fight.jpg",
+  "label": "Wave 7/15: ready to fight",
+  "words": "Wave 7/15 · 4 of 5 placed",
+  "at": "3:42",
+  "hud": "Wave 7/15 · 4 of 5 placed"
+ },
+ {
+  "n": 27,
+  "file": "027-wave-8-15-ready-to-fight.jpg",
+  "label": "Wave 8/15: ready to fight",
+  "words": "Wave 8/15 · Boss · 4 of 5 placed",
+  "at": "4:13",
+  "hud": "Wave 8/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 28,
+  "file": "028-wave-9-15-ready-to-fight.jpg",
+  "label": "Wave 9/15: ready to fight",
+  "words": "Wave 9/15 · 4 of 5 placed",
+  "at": "4:59",
+  "hud": "Wave 9/15 · 4 of 5 placed"
+ },
+ {
+  "n": 29,
+  "file": "029-run-8-wave-10-deploy.jpg",
+  "label": "run 8 wave 10: deploy",
+  "words": "Wave 10/15 · 4 of 5 placed",
+  "at": "5:25",
+  "hud": "Wave 10/15 · 4 of 5 placed"
+ },
+ {
+  "n": 30,
+  "file": "030-wave-10-15-ready-to-fight.jpg",
+  "label": "Wave 10/15: ready to fight",
+  "words": "Wave 10/15 · 4 of 5 placed",
+  "at": "5:28",
+  "hud": "Wave 10/15 · 4 of 5 placed"
+ },
+ {
+  "n": 31,
+  "file": "031-wave-11-15-ready-to-fight.jpg",
+  "label": "Wave 11/15: ready to fight",
+  "words": "Wave 11/15 · 4 of 5 placed",
+  "at": "6:02",
+  "hud": "Wave 11/15 · 4 of 5 placed"
+ },
+ {
+  "n": 32,
+  "file": "032-wave-12-15-ready-to-fight.jpg",
+  "label": "Wave 12/15: ready to fight",
+  "words": "Wave 12/15 · 4 of 5 placed",
+  "at": "6:39",
+  "hud": "Wave 12/15 · 4 of 5 placed"
+ },
+ {
+  "n": 33,
+  "file": "033-wave-13-15-ready-to-fight.jpg",
+  "label": "Wave 13/15: ready to fight",
+  "words": "Wave 13/15 · 4 of 5 placed",
+  "at": "7:07",
+  "hud": "Wave 13/15 · 4 of 5 placed"
+ },
+ {
+  "n": 34,
+  "file": "034-run-8-wave-14-deploy.jpg",
+  "label": "run 8 wave 14: deploy",
+  "words": "Wave 14/15 · 4 of 5 placed",
+  "at": "7:33",
+  "hud": "Wave 14/15 · 4 of 5 placed"
+ },
+ {
+  "n": 35,
+  "file": "035-wave-14-15-ready-to-fight.jpg",
+  "label": "Wave 14/15: ready to fight",
+  "words": "Wave 14/15 · 4 of 5 placed",
+  "at": "7:40",
+  "hud": "Wave 14/15 · 4 of 5 placed"
+ },
+ {
+  "n": 36,
+  "file": "036-run-8-wave-15-deploy.jpg",
+  "label": "run 8 wave 15: deploy",
+  "words": "Wave 15/15 · Boss · 4 of 5 placed",
+  "at": "8:10",
+  "hud": "Wave 15/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 37,
+  "file": "037-wave-15-15-ready-to-fight.jpg",
+  "label": "Wave 15/15: ready to fight",
+  "words": "Wave 15/15 · Boss · 4 of 5 placed",
+  "at": "8:13",
+  "hud": "Wave 15/15 · Boss · 4 of 5 placed"
+ },
+ {
+  "n": 38,
+  "file": "038-tip.jpg",
+  "label": "tip",
+  "words": "Got it",
+  "at": "8:40",
+  "hud": "Wave 15/15 · Boss · Fight!"
+ },
+ {
+  "n": 39,
+  "file": "039-card-continue.jpg",
+  "label": "card: Continue",
+  "words": "Continue",
+  "at": "8:59",
+  "hud": "Victory"
+ },
+ {
+  "n": 40,
+  "file": "040-next-run-recap.jpg",
+  "label": "next: Run recap",
+  "words": "Run recap",
+  "at": "9:02",
+  "hud": "Victory"
+ },
+ {
+  "n": 41,
+  "file": "041-recap.jpg",
+  "label": "recap",
+  "words": "VICTORY\nArmy defeated!\nWAVES CLEARED\n15\nTIME FOUGHT\n4:55\nGOLD SPENT\n1,190\nLIVES SPENT\n2\nSkip ▸▸\nUndead Legion cleared in 15 fights\nDuchess nibbled a corner of the victory ribbon. High praise indeed from the court goat.\nTHE COMPANY\nLv 23\nSoraya\nMVP\nLEVEL UP!\n+2,170 XP\nNext 4,387\nLV\n22\n→\n23\n+1\nHP\n806\n→\n820\n+14\nATK\n97\n→\n98\n+1\nLv 21\nRaiden\n+2,391 XP\nNext 194\nLv 22\nSelam\n+1,941 XP\nNext 2,430\nLv 20\nKarim\n+996 XP\nNext 3,174\nMVP OF THE FIGHT\nSoraya, Scales of the Sun\nCut through the ranks · 29,538 damage · 1,301 healing · 28 felled\nSPOILS OF THE RUN\nMONEY\nCROWNS\n+0\nGEAR\nHawk rune I ×2\nCommon · In the run's pack\nArcana rune I ×3\nCommon · In the run's pack\nWellspring rune I\nCommon · In the run's pack\nEmber rune I ×2\nCommon · In the run's pack\nGale rune I\nCommon · In the run's pack\nBulwark rune I\nCommon · In the run's pack\nITEMS\nBronze chest ×2\nFOUND\nThe bosses' trophies: 4 relic shards · Gravecaller's Bell\nCOMPANY PERFORMANCE\nSoraya\nScales of the Sun\nMVP\nDamage\n29,538\nHealing\n1,301\nKills\n28\nRaiden\nDamage\n24,532\nHealing\n0\nKills\n27\nSelam\nDamage\n10,966\nHealing\n12,855\nKills\n11\nKarim\nDamage\n6,492\nHealing\n3,359\nKills\n5\nNews of the run\nYour phone is working hard: running cooler for now, as the battery saver does\nBlazing Edict reached Level 4!\nNew clue · the Bone Captain's weakness (1 of 3): read it in the Codex\nHunter's mark · Bone Captain · Normal · +40 crowns\nThe Gilded Necromancer sends a summons · answer it on the quest board\nNew clue · the Lich King's weakness (1 of 3): read it in the Codex\nHunter's mark · Lich King · Normal · +40 crowns\nDrum Strike reached Level 2!\nContinue",
+  "at": "9:05",
+  "hud": "Victory"
+ },
+ {
+  "n": 42,
+  "file": "042-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "2380\n0\n7\n◆8\nArmies 2/9 ·  9\nHard\n×6\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\n⌂ Raise the Eidolon Shrine in the Castle\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "9:07",
+  "hud": "Victory"
+ },
+ {
+  "n": 43,
+  "file": "043-camp-raise-the-eidolon-shrine-in-the-cas.jpg",
+  "label": "camp: ⌂ Raise the Eidolon Shrine in the Castle",
+  "words": "2380\n0\n7\n◆8\nArmies 2/9 ·  9\nHard\n×6\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\n⌂ Raise the Eidolon Shrine in the Castle\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "9:08",
+  "hud": "Victory"
  }
 ]
