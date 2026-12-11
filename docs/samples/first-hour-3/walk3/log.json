@@ -1318,5 +1318,77 @@
   "words": "AROUND THE KEEP\nYour heroes\nThe Hall of Heroes stands. Heroes keep their levels after a run: in the Heroes tab, tap one for its skills and rank.\nSkip tutorial\nOpen Heroes to go on",
   "at": "17:25",
   "hud": "Victory"
+ },
+ {
+  "n": 166,
+  "file": "166-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "1071\n7\n5\n◆5\nArmies 1/9 ·  6\nThe Hero Field\n6 of 70 heroes\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "17:26",
+  "hud": "Victory"
+ },
+ {
+  "n": 167,
+  "file": "167-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "1071\n7\n5\n◆5\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\n⌂ Raise the Mage Tower in the Castle\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "17:29",
+  "hud": "Victory"
+ },
+ {
+  "n": 168,
+  "file": "168-camp-raise-the-mage-tower-in-the-castle.jpg",
+  "label": "camp: ⌂ Raise the Mage Tower in the Castle",
+  "words": "1071\n7\n5\n◆5\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\n⌂ Raise the Mage Tower in the Castle\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "17:30",
+  "hud": "Victory"
+ },
+ {
+  "n": 169,
+  "file": "169-castle-the-map-glided-to-the-spells-s-bu.jpg",
+  "label": "castle: the map glided to the spells's building",
+  "words": "",
+  "at": "17:33",
+  "hud": "Victory"
+ },
+ {
+  "n": 170,
+  "file": "170-card-an-open-plot.jpg",
+  "label": "card: An open plot",
+  "words": "THE KEEP\nAn open plot\nBuild on the north side, near the keep\nMage Tower\n80 crowns · 1:00\n+12% mana recovery\nReliquary\n60 crowns · 1:00\n+5% hero attack\nTreasury\n50 crowns · 1:00\n+10 starting gold\nBarracks\n60 crowns · 1:00\n+6% hero health\nStable\n60 crowns · 1:00\n+4% movement speed\nLibrary\n60 crowns · 1:00\n+6% battle XP\nClose\nPage 1 of 2 ›",
+  "at": "17:35",
+  "hud": "Victory"
+ },
+ {
+  "n": 171,
+  "file": "171-card-mage-tower.jpg",
+  "label": "card: Mage Tower",
+  "words": "THE KEEP\nMage Tower\nnot built yet\nThe king's own spires: mana comes quicker and new spells are taught. Mind the pigeons.\nNow: nothing yet\nLevel 1: mana fills 12% faster\nEach level: opens more of your king's spells; levels 1 to 4 fill the mana 12% faster, levels 5 to 7 start each fight with 1 more mana. Upgrades last for every run you start from now on.\nIt will stand on the north side, near the keep.\nClose\nBuild ·\n80\n1:00",
+  "at": "17:37",
+  "hud": "Victory"
+ },
+ {
+  "n": 172,
+  "file": "172-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "991\n7\n5\n◆5\nArmies 1/9 ·  6\nThe Keep\n\nCastle rank 0 of 47\n\nShop\nCodex\nTrophies\n⚒ Mage Tower · Lv 1 · 1:00\n◎\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "17:39",
+  "hud": "Victory"
+ },
+ {
+  "n": 173,
+  "file": "173-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": "991\n7\n5\n◆5\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "17:41",
+  "hud": "Victory"
+ },
+ {
+  "n": 174,
+  "file": "174-battle-tab-choose-your-battle.jpg",
+  "label": "battle tab: choose your battle",
+  "words": "991\n7\n5\n◆5\nArmies 1/9 ·  6\nHard\n×4\nOpen all\nDaily\nTrial\nTHE ENEMY BELOW\nUndead Legion\nNecropolis graveyard · Lich King\nBattle Overlook\nCHOOSE YOUR BATTLE\nRecruit\nHeroes\nBattle\n!\nCastle\nSpells",
+  "at": "17:42",
+  "hud": "Victory"
  }
 ]
