@@ -145,8 +145,6 @@ export interface HomeHooks {
   onWatchScene?(id: string): void;
   /** A build was raised (the page puts up its popup): the building, or `chapel`. */
   onBuilt?(site: BuildSite): void;
-  /** The top bar was drawn (EIDOLONS: the War Horn's chip beside the stones follows the save). */
-  onTopBar?(): void;
   /** Begin or carry on a quest battle (batch 2 of the quests: the log's Fight, a giver's card, the Done tab's Replay). */
   onQuestBattle?(battle: string, auto?: number): void;
   /** The quest battle saved part-way, if one is (its Fight reads Continue). */
@@ -168,6 +166,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'spells', label: 'Spells' },
 ];
 const SEEN = 'lotf-achievements-seen';
+/** CASTLE-GATES: each gate building's card's way to its page. */
+const GATE_OPEN: Readonly<Record<GateFeature, string>> = { summoning: 'Open the Sanctum', heroes: 'Open the Hall', spells: 'Open the king’s spells', relics: 'Open the Reliquary', eidolons: 'Open the Pact Gallery' };
 /** CASTLE-GATES: the tabs a building opens. */
 const TAB_GATE: Partial<Record<Tab, GateFeature>> = { recruit: 'summoning', heroes: 'heroes', spells: 'spells' };
 
@@ -819,7 +819,6 @@ export class Home {
       lookStarter(m);
       $('hmShop').classList.toggle('new', starterOnOffer(m));
     }
-    this.hooks.onTopBar?.();
     // (KING-FIRST 8: the king's badge: the ruler's face, the king's level, a glowing pip while a skill point waits; a tap opens the King page)
     drawKingBadge($('hmKing'), m, settings().ruler);
     const stars = ARMIES.reduce((n, a) => n + armyStars(m, a).got, 0);
@@ -1397,13 +1396,9 @@ export class Home {
     const top = maxLevel(id);
     const menu = this.castleCard(id, b.name, this.cardSub(id, level, top));
     this.cardArt(menu.body, id, level);
-    // (KEPT-RELICS: the Reliquary keeps the collection: a tap away, under its picture, so it is in sight without a scroll)
-    if (id === 'armoury' && KEPT_RELICS.on) {
-      const go = el('button', 'krOpen', 'Open the Reliquary');
-      go.type = 'button';
-      go.addEventListener('click', () => (menu.close(), this.openReliquary()));
-      menu.body.append(go);
-    }
+    // (KEPT-RELICS: the Reliquary keeps the collection: a tap away, under its picture, so it is in sight without a scroll; CASTLE-GATES:
+    // every building that opens a feature, its page)
+    this.gateOpenButton(menu, id);
     menuNote(menu.body, BLURB[id]);
     const gives = menuWell(menu.body);
     gives.classList.add('crGives');
@@ -1433,6 +1428,7 @@ export class Home {
     const menu = this.castleCard(id, siteName(id), this.cardSub(id, level, top));
     this.cardArt(menu.body, id, level);
     const blurb = id === 'chapel' ? 'A place to study the ruler\'s spells; its higher levels watch over a hero that a life raises.' : ROOM_BUILDINGS[id as keyof typeof ROOM_BUILDINGS].blurb;
+    this.gateOpenButton(menu, id);
     menuNote(menu.body, blurb);
     const strip = roomsStrip(id, level);
     if (strip) this.cardSection(menu.body, 'Rooms', strip);
@@ -1694,6 +1690,17 @@ export class Home {
     openReliquary(this.meta, { onChange: changed, openAltar: () => openAltar(this.meta, changed) });
   }
 
+  /** CASTLE-GATES: a standing building that opens a feature: its card's way to the feature's page, under its picture (the Reliquary's
+   *  collection, the Mage Tower's spells, the Eidolon Shrine's Pact Gallery, where the War Horn's choice lives: HORN-QUIET). */
+  private gateOpenButton(menu: OrnateMenu, id: SiteId): void {
+    const g = gateOfSite(id);
+    if (!g || !featureOpen(this.meta, g.feature) || (g.feature === 'relics' && !KEPT_RELICS.on)) return;
+    const go = el('button', 'krOpen', GATE_OPEN[g.feature]);
+    go.type = 'button';
+    go.addEventListener('click', () => (menu.close(), this.openGate(g.feature)));
+    menu.body.append(go);
+  }
+
   /** CASTLE-GATES: a feature's page, opened from its building on the Castle map (or the opened card): its home. */
   openGate(f: GateFeature): void {
     if (!featureOpen(this.meta, f)) return this.shutCard(f);
@@ -1701,7 +1708,8 @@ export class Home {
     if (f === 'heroes') return this.show('heroes');
     if (f === 'spells') return this.show('spells');
     if (f === 'relics') return this.openReliquary();
-    this.openQuests('eidolons');
+    // (HORN-QUIET: the Shrine's page is the Pact Gallery: the Eidolons, who answers the War Horn, and how full the horn is)
+    this.openGallery();
   }
 
   /** CASTLE-GATES: a fixed site tapped on the map (the Hall of Heroes, the Sanctum): its page when it stands, else its card to build it

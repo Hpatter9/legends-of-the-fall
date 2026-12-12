@@ -160,7 +160,8 @@ export function revealCard(r: Reveal, m: Meta): EndCard | null {
         line: `It fills as you fight: every boss wave won, every foe slain. Blow it when it is full and your Eidolon answers, once a fight.${
           hornFull(m) ? ' It is full now: blow it in your next fight.' : ''
         }`,
-        where: 'In battle, at the left of the spell orbs; at the camp, beside the stones.',
+        // (HORN-QUIET: it shows in a fight only when it can be blown; its choice and its fill are the Pact Gallery's)
+        where: 'In battle, it rises low on the left once it is full; choose who answers it in the Pact Gallery, in the Eidolon Shrine.',
         art: { kind: 'horn' },
       };
   }

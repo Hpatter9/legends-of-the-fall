@@ -57,7 +57,7 @@ for (const [w, h] of SIZES) {
   await page.evaluate(() => document.querySelector('#party .omBack, #party [data-back], #ptBack')?.click());
   await page.evaluate(() => window.__game.home.open());
   await page.waitForTimeout(600);
-  await page.evaluate(() => window.__game.eid.openCamp());
+  await page.evaluate(() => window.__game.home.openGallery()); // (HORN-QUIET: the horn's card is gone; the Pact Gallery holds its choice)
   await page.waitForTimeout(800);
   await check('horn');
   await ctx.close();
