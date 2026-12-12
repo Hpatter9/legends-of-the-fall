@@ -88,7 +88,7 @@ export const KEPT: Readonly<Record<KeptId, KeptDef>> = {
   lichPhylactery: { id: 'lichPhylactery', name: "The Lich King's Phylactery", rarity: 'unique', lore: 'He kept his death in a jar. Now you keep it.', plays: 'Undead', n: { ms: [8000, 8000], atk: [0.6, 0.6] }, feat: 'Clear the Undead Legion on Legendary.', glyph: 'L' },
   firstCrown: { id: 'firstCrown', name: 'Crown of the First King', rarity: 'unique', lore: 'Two voices spoke from the first throne.', plays: 'the Decree', n: {}, feat: 'Clear all nine armies.', glyph: 'C', art: 'sunCrown' },
   // (LONG-ROAD 3: the named Legendary of the old gear, a relic now, won only at the Long Road's sixth waystone)
-  gravesong: { id: 'gravesong', name: 'Gravesong', rarity: 'unique', lore: 'A scythe that hums the names of everyone it has cut. It is a long song.', plays: 'fast killers, Assassins', n: { heal: [0.06, 0.06], per: [0.02, 0.02], max: [0.2, 0.2] }, feat: "Reach the Long Road's sixth waystone (stage 60).", glyph: 'G' },
+  gravesong: { id: 'gravesong', name: 'Gravesong', rarity: 'unique', lore: 'A scythe that hums the names of everyone it has cut. It is a long song.', plays: 'fast killers, Assassins', n: { heal: [0.08, 0.08], all: [0.04, 0.04], per: [0.03, 0.03], max: [0.3, 0.3] }, feat: "Reach the Long Road's sixth waystone (stage 60).", glyph: 'G' },
 };
 
 export const KEPT_IDS = Object.keys(KEPT) as KeptId[];
@@ -183,6 +183,6 @@ export function keptRule(id: KeptId, rank = 1): string {
     case 'firstCrown':
       return 'The Decree may be called twice a fight; the first comes full at the start.';
     case 'gravesong':
-      return `A hero who fells a foe heals ${pct(v('heal'))} of its health and gains +${pct(v('per'))} attack for the fight, up to +${pct(v('max'))}.`;
+      return `A hero who fells a foe heals ${pct(v('heal'))} of its health (every other hero standing ${pct(v('all'))}) and gains +${pct(v('per'))} attack for the fight, up to +${pct(v('max'))}.`;
   }
 }

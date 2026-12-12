@@ -189,29 +189,31 @@ test('the Blooded Whetstone: +2% to +4% attack for each foe felled this fight, u
   assert.equal(blow(b, x), Math.round(base * 1.12));
 });
 
-test('LONG-ROAD 3, Gravesong: a hero who fells a foe heals 6% of its health and gains +2% attack for the fight, up to +20%, its own', () => {
+test('LONG-ROAD 3, Gravesong: a hero who fells a foe heals 8% of its health (the others standing 4%) and gains +3% attack for the fight, up to +30%, its own', () => {
   const b = begun(one('gravesong'));
   const [x, y] = heroes(b);
   const base = blow(b, x);
   const other = blow(b, y);
   x.hp = Math.round(x.maxHp / 2);
+  y.hp = Math.round(y.maxHp / 2);
   const out: BattleEvent[] = [];
   hurt(b, x, foes(b)[1], 1e9, false, false, out);
-  // (the killer healed 6% and pulsed the seal on it)
-  assert.equal(x.hp, Math.round(x.maxHp / 2) + Math.round(x.maxHp * 0.06));
+  // (the killer healed 8%, the others standing 4%, and the seal pulsed on the killer)
+  assert.equal(x.hp, Math.round(x.maxHp / 2) + Math.round(x.maxHp * 0.08));
+  assert.equal(y.hp, Math.round(y.maxHp / 2) + Math.round(y.maxHp * 0.04));
   assert.ok(out.some((e) => e.kind === 'heal' && e.to === x.id));
   assert.ok(out.some((e) => e.kind === 'kept' && e.id === 'gravesong' && e.to === x.id));
-  // (its own attack: +2% a kill; another hero's untouched)
-  assert.equal(blow(b, x), Math.round(base * 1.02));
+  // (its own attack: +3% a kill; another hero's untouched)
+  assert.equal(blow(b, x), Math.round(base * 1.03));
   assert.equal(blow(b, y), other);
-  // (up to +20%: ten kills)
+  // (up to +30%: ten kills)
   b.kr!.song![x.id] = 40;
-  assert.equal(blow(b, x), Math.round(base * 1.2));
+  assert.equal(blow(b, x), Math.round(base * 1.3));
   // (a full hero is not overhealed; a summon's kill is its owner's)
   x.hp = x.maxHp;
   hurt(b, x, foes(b)[1], 1e9, false, false, []);
   assert.equal(x.hp, x.maxHp);
-  assert.equal(keptRule('gravesong'), 'A hero who fells a foe heals 6% of its health and gains +2% attack for the fight, up to +20%.');
+  assert.equal(keptRule('gravesong'), 'A hero who fells a foe heals 8% of its health (every other hero standing 4%) and gains +3% attack for the fight, up to +30%.');
   // (without it no stack is kept)
   const bare = begun(one('squireSignet'));
   hurt(bare, heroes(bare)[0], foes(bare)[1], 1e9, false, false, []);

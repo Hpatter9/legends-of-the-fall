@@ -81,7 +81,7 @@ for (const [w, h] of sizes) {
   await page.locator('#krReliquary .krGrid > *').last().click();
   await page.waitForTimeout(800);
   const card = await page.evaluate(() => document.querySelector('.omVeil:last-of-type')?.textContent ?? '');
-  if (!/Gravesong/.test(card) || !/fells a foe heals 6%/.test(card)) problems.push(`${w}: Gravesong's card reads "${card.slice(0, 120)}"`);
+  if (!/Gravesong/.test(card) || !/fells a foe heals 8%/.test(card)) problems.push(`${w}: Gravesong's card reads "${card.slice(0, 120)}"`);
   await page.screenshot({ path: `${OUT}/card-${w}.jpg`, quality: 85 });
   problems.push(...errors.map((e) => `${w}: ${e}`));
   await context.close();
