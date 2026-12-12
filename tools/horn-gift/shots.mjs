@@ -135,7 +135,7 @@ for (const [w, h] of SIZES) {
   // ---- after: the horn at the camp, and full in the next fight
   await tab(page, 'Battle');
   await page.waitForTimeout(1200);
-  check(await visible(page, '.ehCamp'), `${w}: the horn at the camp after the binding`);
+  check(!(await visible(page, '.ehHorn')), `${w}: HORN-QUIET: no horn on the camp, even once it is held`);
   await shot(page, 'after-camp');
   await wave(page, 15, false);
   check(await visible(page, '.ehFight'), `${w}: the horn in the fight`);

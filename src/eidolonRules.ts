@@ -180,6 +180,18 @@ export const CHOREO: Readonly<Record<string, readonly BeatSpots[]>> = {
   vaelkhar: ['foes', [[0.15, 0.25], [0.5, 0.25], [0.85, 0.25]], [[0.5, 0.3]]],
 };
 
+/** HORN-QUIET (docs/notes/horn-quiet.md), the owner: "The horn doesnt need to be visible all the time, even on the main menus". The fight's
+ *  horn shows only while it can be blown: the horn held (HORN-GIFT), full with an Eidolon to answer, this fight armed with it, and not yet
+ *  called. Hidden while it fills and after it is spent; never on a menu. */
+export const hornShown = (o: { held: boolean; ready: boolean; armed: boolean; spent: boolean }): boolean => o.held && o.ready && o.armed && !o.spent;
+/** HORN-QUIET: the Pact Gallery's line for the horn (its home now): how full it is, and how it fills. */
+export const hornStateLine = (fill: number, boss: number, foe: number): string =>
+  `${fill >= HORN_FULL ? 'The War Horn is full: it rises in your next fight, ready to blow.' : `The War Horn is ${hornWords(fill)}.`} Each boss wave won adds ${boss}, each foe slain ${foe}.`;
+
+/** How long the horn's rise lasts as it appears, and its fade once blown (`ehRise`, `ehGone` in eidolons.css). */
+export const HORN_RISE_MS = 520;
+export const HORN_GONE_MS = 420;
+
 /** The horn's look for a fill: the share revealed from mouthpiece to bell (0 to 1), whether it is full, and how strong the code glow along
  *  it is (it grows with the fill, steady when full). */
 export function hornLook(fill: number): { share: number; full: boolean; glow: number } {
