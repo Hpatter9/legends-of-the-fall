@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.755.0',
+    date: '2026-12-12',
+    title: 'The Long Road',
+    notes: ['A new endless mode: the Long Road, opened from the signpost on the Battle Overlook once you hold 15 army stars.', 'Ten stages against each army in turn, a boss every fifth, and it grows harder without end.', 'Every tenth stage is a waystone: it pays a reward once, refills your lives, and becomes a place to start from.', 'Lose, and restart from your last waystone with fresh gold to hire a new warband, or start from the beginning.', 'Tries are free. Your best stage shows on the Overlook.'],
+  },
+  {
     version: '0.754.0',
     date: '2026-12-12',
     title: 'Auras made new',
