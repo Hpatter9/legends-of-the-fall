@@ -7,11 +7,12 @@ import { saveMeta } from './sim/meta';
 import { modeShown } from './sim/hiddenModes';
 import { tok } from './render/tok';
 import type { Meta } from './sim/meta';
-import { menuAuraStep, heroRig, lookKey } from './render/awakenRig';
+import { menuAuraStep, heroRig, heroSheet, lookKey } from './render/awakenRig';
 import { drawAura, drawAuraGlow } from './render/auraCanvas';
 import { auraParts, type AuraPart } from './render/auraStyles';
 import type { Army } from './sim/armies';
 import { sheetInfo } from './render/sheets';
+import { rearView } from './render/heroFacing';
 import { canvasOf, ROWS, shrinkRig, type Small } from './render/smallRig';
 import { loadImage } from './render/loadImage';
 import { onSettings, settings, saverOn } from './settings';
@@ -34,23 +35,26 @@ import {
 } from './render/duchessRules';
 import type { Camp } from './render/campSpots';
 import { CAMP_PAINT, scoutCamp, overlookLayout, overlookCrew, overlookRanks, STAND_TOWER } from './render/overlookLayout';
-import { cliffIn, onLedge, pickSpot, ROAM, type Pt } from './render/cliffRoam';
+import { duchessGround, FLICK_REACH, litSide, RING, ringSpots, shadowOf, type RingSpot } from './render/fireRing';
+import { CAMPFIRE, CAMPFIRE_SHADE } from './render/campfireData';
 import { TowerLife } from './render/standTowerLife';
 import { UNITS } from './sim/units';
 import { AREA_NAMES } from './menuArt';
 import overlookUrl from './art/camp/overlook.png';
-import campfireUrl from './art/castle/campfire.png';
+import fireBaseUrl from './art/camp/campfire-base.webp';
+import fireFlameUrl from './art/camp/campfire-flame.webp';
+import fireShadeUrl from './art/camp/campfire-shade.webp';
 import warCampUrl from './art/camp/camp-war.png';
 import wildCampUrl from './art/camp/camp-wild.png';
 import arcaneCampUrl from './art/camp/camp-arcane.png';
 import bannerUrl from './art/castle/banner.png';
-import { flameRise, flicker, hotSpots, motionPlan, type MotionPlan } from './render/ambient';
+import { emberAt, flicker, hotSpots, motionPlan, puffAt, type MotionPlan } from './render/ambient';
 import { LifePainter } from './render/ambientPaint';
 import { SCENE_LIFE } from './render/ambientScenes';
-import { FrameGate, loopFps } from './coolRules';
+import { FrameGate, sceneFps } from './coolRules';
 import { idleFrameAt } from './render/calmIdleRules';
 
-const ART: Record<string, string> = { overlook: overlookUrl, campfire: campfireUrl, war: warCampUrl, wild: wildCampUrl, arcane: arcaneCampUrl, banner: bannerUrl };
+const ART: Record<string, string> = { overlook: overlookUrl, fireBase: fireBaseUrl, fireFlame: fireFlameUrl, fireShade: fireShadeUrl, war: warCampUrl, wild: wildCampUrl, arcane: arcaneCampUrl, banner: bannerUrl };
 type Art = Record<string, HTMLImageElement>;
 let art: Art | null = null;
 let artLoading: Promise<Art> | null = null;
@@ -78,43 +82,53 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 };
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-/** CLIFF-ROAM: a hero idles where they stand, walks to a new spot on the ledge, or now and then swings their weapon. */
-type Mood = 'idle' | 'walk' | 'flourish';
+/** OVERLOOK-FIRE: a shrunk hero sheet drawn `k` times its size, frame by frame (smoothed, then its edge cut hard again, so it stays
+ *  pixel art), for a hero nearer or farther round the fire. Its size as it is when `k` is about 1. */
+function sizeSmall(small: Small, k: number): Small {
+  if (Math.abs(k - 1) < 0.02) return small;
+  const fw = Math.round(small.fw * k);
+  const fh = Math.round(small.fh * k);
+  const cols = Math.round(small.c.width / small.fw);
+  const rows = Math.round(small.c.height / small.fh);
+  const c = canvasOf(fw * cols, fh * rows);
+  const g = c.getContext('2d', { willReadFrequently: true })!;
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
+  for (let r = 0; r < rows; r++) for (let i = 0; i < cols; i++) g.drawImage(small.c, i * small.fw, r * small.fh, small.fw, small.fh, i * fw, r * fh, fw, fh);
+  const px = g.getImageData(0, 0, c.width, c.height);
+  for (let p = 3; p < px.data.length; p += 4) px.data[p] = px.data[p] >= 110 ? 255 : 0;
+  g.putImageData(px, 0, 0);
+  return { ...small, c, fw, fh, figure: Math.round(small.figure * k) };
+}
+
+/** OVERLOOK-FIRE: a hero stands at their place round the fire, idling, now and then saying something or swinging their weapon (the
+ *  wandering of CLIFF-ROAM ended when the party gathered round the fire). */
+type Mood = 'idle' | 'flourish';
 
 interface Actor {
   kind: string;
-  /** Where the hero stood as the camp opened (and stays, with motion reduced). */
-  spot: { x: number; y: number; face: 1 | -1 };
-  /** The layout it was placed for: a new one (the page resized) carries it to the same place on the new ledge. */
-  in: Camp;
+  /** Its place round the fire (`fireRing.ts`): where its feet are, which way it faces, whether we see its face or its back, its size. */
+  spot: RingSpot;
   small: Small;
-  /** The sheet's figure height the shrink was cut for (a new form re-cuts it). */
+  /** The look the shrink was cut from (a new form re-cuts it), and the view and size it was cut for. */
   cut: string;
-  /** Where its feet are now (scene pixels; `y` is also what it sorts by), and where it is walking to. */
+  form: string;
+  /** Where its feet are (scene pixels; `y` is also what it sorts by). */
   x: number;
   y: number;
   face: 1 | -1;
   mood: Mood;
   at: number;
   clock: number;
-  tx: number;
-  ty: number;
   clip: string;
+  /** Its frames as a soft shadow, and as the firelight on its fire-facing side, made once a frame of its sheet is first shown. */
+  shades: Map<string, { c: HTMLCanvasElement; foot: number }>;
+  rims: Map<string, HTMLCanvasElement>;
   emote: { name: string; until: number } | null;
   phase: number;
   /** Its awakened step, and the parts of its class's aura (none below the first step). */
   step: number;
   aura: readonly AuraPart[];
-}
-
-interface Spark {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  age: number;
-  life: number;
-  sway: number;
 }
 
 /** The army being scouted: the active run's army, otherwise the next unbeaten army. */
@@ -151,20 +165,27 @@ export class CampScene {
   private canvas = el('canvas', 'cpRoom');
   private ctx = this.canvas.getContext('2d')!;
   private camp: Camp | null = null;
-  /** CLIFF-ROAM: the ledge the heroes wander, in scene pixels (`cliffRoam.ts`). */
-  private ledge: Pt[] = [];
   /** Css pixels per scene pixel: a whole number of device pixels each (`k`) over the device pixel ratio, so it stays crisp. */
   private unit = 1;
   /** The page's width as `fit` last measured it (MENU-GLITCH: `at` reads this, not the layout, so a redraw forces no reflow). */
   private boxW = 0;
   private back: HTMLCanvasElement | null = null;
-  private glow: HTMLCanvasElement | null = null;
-  private flame: { base: HTMLCanvasElement; layer: HTMLCanvasElement; w: number; h: number } | null = null;
+  /** OVERLOOK-FIRE: the dusk over the ledge with the fire's pool of light lifted out of it, the pool's warm light on the ground, and
+   *  the glow in the air round the flame (made as the scene is laid out; a frame only draws them, the light ones flickering). */
+  private dusk: HTMLCanvasElement | null = null;
+  private pool: HTMLCanvasElement | null = null;
+  private halo: HTMLCanvasElement | null = null;
+  /** A soft puff of the fire's smoke (drawn at each puff's size), and a spark's warm glow. */
+  private puff: HTMLCanvasElement | null = null;
+  private spark: HTMLCanvasElement | null = null;
+  /** How bright the fire was at the last frame drawn (the shots tool picks two moments by it). */
+  flickNow = 1;
+  /** A frame's work canvas for the heroes' shadows and rims (one, reused). */
+  private work = canvasOf(1, 1);
   private actors = new Map<string, Actor>();
   private party: string[] = [];
   private meta: Meta | null = null;
   private next: CampArmy | null = null;
-  private sparks: Spark[] = [];
   private raf = 0;
   private last = 0;
   private now = 0;
@@ -225,61 +246,61 @@ export class CampScene {
     }
   }
 
-  /** Make an actor for each party member (once the pictures are ready) and re-cut a sheet that has changed form. */
+  /** Make an actor for each party member (once the pictures are ready) at its place round the fire, and re-cut a sheet that has
+   *  changed form, view or size. OVERLOOK-FIRE: the places are the ring's for the party's size (`fireRing.ts`), the leader's first. */
   private dress(meta: Meta): void {
     const camp = this.camp!;
+    const spots = ringSpots(this.party.length, camp.w, camp.h);
     this.party.forEach((kind, i) => {
       const sheet = lookKey(meta, kind);
       const rig = heroRig(meta, kind);
-      const spot = camp.heroes[i];
+      const spot = spots[i];
       if (!rig || !spot) return;
       const step = menuAuraStep(meta, kind);
       const aura = auraParts(kind, step, this.saver);
+      const form = `${sheet}|${spot.view}|${spot.scale.toFixed(3)}`;
       const a = this.actors.get(kind);
       if (a) {
         a.step = step;
         a.aura = aura;
-        // (CLIFF-ROAM: a hero keeps wandering from wherever they are when the party's order changes; a new layout (the page resized)
-        //  carries them to the same place on the new ledge, kept on the rock)
-        if (a.in !== camp && this.reduced) {
-          // (with motion reduced they keep to their spots, so a new layout puts them on the new ones)
-          [a.x, a.y, a.tx, a.ty, a.mood] = [spot.x, spot.y, spot.x, spot.y, 'idle'];
-          a.in = camp;
-        } else if (a.in !== camp) {
-          const sx = camp.w / a.in.w;
-          const sy = camp.h / a.in.h;
-          [a.x, a.y] = onLedge([a.x * sx, a.y * sy], this.ledge);
-          [a.tx, a.ty] = onLedge([a.tx * sx, a.ty * sy], this.ledge);
-          a.in = camp;
-        }
-        a.spot = spot;
-        if (a.cut !== sheet) {
-          a.small = shrinkRig(rig, 46);
-          a.cut = sheet;
+        // (a hero takes its place round the fire for the party as it is now: a new order, size or layout puts them on the new spots)
+        [a.spot, a.x, a.y, a.face] = [spot, spot.x, spot.y, spot.face];
+        if (a.form !== form) {
+          a.small = this.cutHero(meta, kind, rig, spot);
+          [a.cut, a.form] = [sheet, form];
+          a.shades.clear();
+          a.rims.clear();
         }
         return;
       }
       this.actors.set(kind, {
         kind,
         spot,
-        in: camp,
-        small: shrinkRig(rig, 46),
+        small: this.cutHero(meta, kind, rig, spot),
         cut: sheet,
+        form,
         x: spot.x,
         y: spot.y,
         face: spot.face,
         mood: 'idle',
-        at: this.now + rand(500, 3500) + i * 400,
+        at: this.now + rand(2500, 6000) + i * 400,
         clock: rand(0, 4000),
-        tx: spot.x,
-        ty: spot.y,
         clip: 'idle',
         emote: null,
         phase: rand(0, 6),
         step,
         aura,
+        shades: new Map(),
+        rims: new Map(),
       });
     });
+  }
+
+  /** A hero's sheet shrunk to the camp's size, from behind when it stands in front of the fire (its view from behind where it has one;
+   *  its own side view where not), and drawn a little bigger or smaller by its depth in the ring. */
+  private cutHero(meta: Meta, kind: string, rig: NonNullable<ReturnType<typeof heroRig>>, spot: RingSpot): Small {
+    const rear = spot.view === 'back' ? sheetInfo(rearView(heroSheet(meta, kind))) : null;
+    return sizeSmall(shrinkRig(rear ?? rig, 46), spot.scale);
   }
 
   /** Start drawing (the tab is showing). */
@@ -335,7 +356,6 @@ export class CampScene {
     }
     const camp = overlookLayout(w, h);
     this.camp = camp;
-    this.ledge = cliffIn(w, h);
     this.ranks = overlookRanks(w, h);
     this.canvas.width = w;
     this.canvas.height = h;
@@ -344,8 +364,7 @@ export class CampScene {
     this.canvas.style.left = `${(bw - w * this.unit) / 2}px`;
     this.ctx.imageSmoothingEnabled = false;
     this.paintBack(art, camp);
-    this.glow = this.paintGlow(camp);
-    this.flame = this.cutFlame(art);
+    this.paintLight(camp);
     if (this.meta) {
       this.dress(this.meta);
       if (this.next) this.prepareArmy();
@@ -534,80 +553,88 @@ export class CampScene {
     }
   }
 
-  /** The firelight: warm orange over the ground and the faces, drawn additively (it flickers as it is drawn: ALIVE). */
-  private paintGlow(camp: Camp): HTMLCanvasElement {
-    const c = canvasOf(camp.w, camp.h);
-    const g = c.getContext('2d')!;
-    const lamp = (x: number, y: number, r: number, al: number, squash = 1) => {
-      g.save();
-      g.translate(x, y);
-      g.scale(1, squash);
-      const rg = g.createRadialGradient(0, 0, 0, 0, 0, r);
-      rg.addColorStop(0, `rgba(255, 170, 70, ${al})`);
-      rg.addColorStop(0.5, `rgba(255, 130, 40, ${al * 0.4})`);
-      rg.addColorStop(1, 'rgba(255, 110, 30, 0)');
-      g.fillStyle = rg;
-      g.fillRect(-r, -r, r * 2, r * 2);
-      g.restore();
+  /** OVERLOOK-FIRE: the fire's light, made once for the layout. The dusk is a cool dark over the ledge (fading in below the valley),
+   *  with the fire's reach cut out of it, so the ground round the fire stands lit out of the gloom (LAND-IDENTITY's dark layer with
+   *  its pools of light); the pool is the warm light thrown on the ground round the fire, and the halo the glow in the air round the
+   *  flame, both drawn additively and flickering (ALIVE). */
+  private paintLight(camp: Camp): void {
+    const f = camp.fire;
+    const reach = Math.round(Math.max(170, camp.w * 0.48));
+    const dusk = canvasOf(camp.w, camp.h);
+    const d = dusk.getContext('2d')!;
+    const top = Math.round(camp.h * 0.56);
+    const fall = d.createLinearGradient(0, top, 0, camp.h);
+    fall.addColorStop(0, 'rgba(10, 12, 32, 0)');
+    fall.addColorStop(0.35, 'rgba(10, 12, 32, 0.34)');
+    fall.addColorStop(1, 'rgba(8, 9, 24, 0.5)');
+    d.fillStyle = fall;
+    d.fillRect(0, top, camp.w, camp.h - top);
+    const hole = (r: number, squash: number, al: number) => {
+      d.save();
+      d.globalCompositeOperation = 'destination-out';
+      d.translate(f.x, f.y - 6);
+      d.scale(1, squash);
+      const rg = d.createRadialGradient(0, 0, 0, 0, 0, r);
+      rg.addColorStop(0, `rgba(0, 0, 0, ${al})`);
+      rg.addColorStop(0.55, `rgba(0, 0, 0, ${al * 0.6})`);
+      rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      d.fillStyle = rg;
+      d.fillRect(-r, -r, r * 2, r * 2);
+      d.restore();
     };
-    lamp(camp.fire.x, camp.fire.y - 14, 190, 0.34, 0.6);
-    lamp(camp.fire.x, camp.fire.y - 30, 56, 0.34);
-    for (const p of camp.props) if (p.sprite === 'torch') lamp(p.x, p.y - 62, 34, 0.3);
-    return c;
-  }
-
-  /** The campfire's picture split in two: the logs and stones, and the flame cut out of it (for the flame to wave by itself). */
-  private cutFlame(a: Art): { base: HTMLCanvasElement; layer: HTMLCanvasElement; w: number; h: number } {
-    const im = a.campfire;
-    const src = canvasOf(im.width, im.height);
-    const sg = src.getContext('2d', { willReadFrequently: true })!;
-    sg.drawImage(im, 0, 0);
-    const data = sg.getImageData(0, 0, im.width, im.height);
-    const flame = sg.createImageData(im.width, im.height);
-    const base = sg.createImageData(im.width, im.height);
-    for (let y = 0; y < im.height; y++)
-      for (let x = 0; x < im.width; x++) {
-        const k = (y * im.width + x) * 4;
-        const [r, g, b, al] = [data.data[k], data.data[k + 1], data.data[k + 2], data.data[k + 3]];
-        const hot = al > 0 && r > 185 && r - b > 110 && g > 70;
-        if (!hot) {
-          for (let j = 0; j < 4; j++) base.data[k + j] = data.data[k + j];
-        } else {
-          for (let j = 0; j < 4; j++) flame.data[k + j] = data.data[k + j];
-          // (the logs keep a dark ember where the flame was low among the sticks, and nothing above)
-          if (y > im.height * 0.5) {
-            base.data[k] = 120;
-            base.data[k + 1] = 44;
-            base.data[k + 2] = 16;
-            base.data[k + 3] = 255;
-          }
-        }
-      }
-    const layer = canvasOf(im.width, im.height);
-    layer.getContext('2d')!.putImageData(flame, 0, 0);
-    const bc = canvasOf(im.width, im.height);
-    bc.getContext('2d')!.putImageData(base, 0, 0);
-    return { base: bc, layer, w: im.width, h: im.height };
+    hole(reach, 0.62, 1);
+    this.dusk = dusk;
+    const pool = canvasOf(reach * 2, reach * 2);
+    const p = pool.getContext('2d')!;
+    const pr = p.createRadialGradient(reach, reach, 0, reach, reach, reach);
+    pr.addColorStop(0, 'rgba(255, 180, 84, 0.85)');
+    pr.addColorStop(0.45, 'rgba(255, 150, 58, 0.55)');
+    pr.addColorStop(0.75, 'rgba(255, 120, 40, 0.2)');
+    pr.addColorStop(1, 'rgba(255, 100, 30, 0)');
+    p.fillStyle = pr;
+    p.fillRect(0, 0, reach * 2, reach * 2);
+    this.pool = pool;
+    const hr = 64;
+    const halo = canvasOf(hr * 2, hr * 2);
+    const hg = halo.getContext('2d')!;
+    const hh = hg.createRadialGradient(hr, hr, 0, hr, hr, hr);
+    hh.addColorStop(0, 'rgba(255, 190, 90, 0.5)');
+    hh.addColorStop(0.4, 'rgba(255, 130, 40, 0.18)');
+    hh.addColorStop(1, 'rgba(255, 110, 30, 0)');
+    hg.fillStyle = hh;
+    hg.fillRect(0, 0, hr * 2, hr * 2);
+    this.halo = halo;
+    const puff = canvasOf(32, 32);
+    const pg = puff.getContext('2d')!;
+    const pp = pg.createRadialGradient(16, 16, 0, 16, 16, 16);
+    pp.addColorStop(0, 'rgba(128, 138, 160, 1)');
+    pp.addColorStop(0.5, 'rgba(112, 122, 146, 0.5)');
+    pp.addColorStop(1, 'rgba(100, 110, 136, 0)');
+    pg.fillStyle = pp;
+    pg.fillRect(0, 0, 32, 32);
+    this.puff = puff;
+    // (a spark's glow, and the warm light on the smoke's foot)
+    const spark = canvasOf(16, 16);
+    const sg = spark.getContext('2d')!;
+    const sp = sg.createRadialGradient(8, 8, 0, 8, 8, 8);
+    sp.addColorStop(0, 'rgba(255, 200, 110, 1)');
+    sp.addColorStop(0.4, 'rgba(255, 130, 40, 0.45)');
+    sp.addColorStop(1, 'rgba(255, 100, 30, 0)');
+    sg.fillStyle = sp;
+    sg.fillRect(0, 0, 16, 16);
+    this.spark = spark;
   }
 
   // ---- behaviour ----
 
-  /** CLIFF-ROAM: an idle hero, when their time comes, turns, says something, swings, or (most often) strolls to a new spot on the
-   *  ledge, picked by `cliffRoam.ts` so the walk never leaves the rock (or ends on top of another hero). */
+  /** An idle hero, when their time comes, says something or (now and then) swings their weapon; mostly they just stand and watch the
+   *  fire. OVERLOOK-FIRE: they no longer stroll or turn away, so the ring round the fire holds. */
   private think(a: Actor, now: number): void {
     if (a.mood !== 'idle' || now < a.at) return;
     const roll = Math.random();
-    a.at = now + rand(2500, 7000);
-    if (roll < 0.5) {
-      const others = [...this.actors.values()].filter((o) => o !== a).flatMap((o): Pt[] => [[o.x, o.y], [o.tx, o.ty]]);
-      const to = pickSpot([a.x, a.y], this.ledge, others, Math.random);
-      if (!to) return;
-      [a.tx, a.ty] = to;
-      a.face = a.tx > a.x ? 1 : -1;
-      a.mood = 'walk';
-      a.clock = 0;
-    } else if (roll < 0.66) a.face = a.face === 1 ? -1 : 1;
-    else if (roll < 0.9) a.emote = { name: EMOTE_NAMES[Math.floor(Math.random() * EMOTE_NAMES.length)], until: now + rand(1800, 3000) };
+    a.at = now + rand(3000, 8000);
+    if (roll < 0.55) return;
+    if (roll < 0.88) a.emote = { name: EMOTE_NAMES[Math.floor(Math.random() * EMOTE_NAMES.length)], until: now + rand(1800, 3000) };
     else {
       a.mood = 'flourish';
       a.clip = 'attack';
@@ -617,34 +644,18 @@ export class CampScene {
 
   private step(a: Actor, dt: number, now: number): void {
     a.clock += dt;
-    if (a.mood === 'walk') {
-      const dx = a.tx - a.x;
-      const dy = a.ty - a.y;
-      const far = Math.hypot(dx, dy);
-      const move = ROAM.speed * (dt / 1000);
-      if (far <= move) {
-        a.x = a.tx;
-        a.y = a.ty;
-        // (arrived: a pause to idle before the next thing)
-        a.mood = 'idle';
-        a.at = now + rand(2000, 6500);
-      } else {
-        a.x += (dx / far) * move;
-        a.y += (dy / far) * move;
-      }
-    } else if (a.mood === 'flourish') {
-      if (a.clock >= (a.small.counts.attack ?? 1) * 110) {
-        a.mood = 'idle';
-        a.at = now + rand(2500, 7000);
-      }
+    if (a.mood === 'flourish' && a.clock >= (a.small.counts.attack ?? 1) * 110) {
+      a.mood = 'idle';
+      a.clip = 'idle';
+      a.at = now + rand(3000, 8000);
     }
     if (a.emote && now >= a.emote.until) a.emote = null;
   }
 
   private frame(t: number): void {
     this.raf = requestAnimationFrame((n) => this.frame(n));
-    // (COOL-RUN: 60 frames a second at the most, never the screen's 120; 30 on the battery saver: `coolRules.ts`)
-    if (!this.gate.pass(t, loopFps(this.saver))) return;
+    // (COOL-RUN: never the screen's rate; OVERLOOK-FIRE: nothing walks here, so 30 frames a second, 20 on the battery saver: `coolRules.ts`)
+    if (!this.gate.pass(t, sceneFps(this.saver))) return;
     const dt = Math.min(100, t - this.last);
     this.last = t;
     this.now += dt;
@@ -655,15 +666,13 @@ export class CampScene {
       }
     }
     this.stepGoat(dt);
-    this.burn(dt);
     if (this.camp) this.towerLife.step(dt, this.camp.w, this.camp.h, !this.towerSlot.classList.contains('shut'), this.reduced);
     this.draw();
   }
 
-  /** Where Duchess's ground is: a strip across the front of the camp (her feet's line, and the ends), kept clear of the buttons. */
+  /** Where Duchess's ground is: OVERLOOK-FIRE, a strip on the left of the ledge beside the ring, where the old fire was (`fireRing.ts`). */
   private goatGround(camp: Camp): { y: number; min: number; max: number } {
-    const y = Math.round(camp.h * 0.7);
-    return { y, min: Math.round(camp.w * 0.27), max: Math.round(camp.w * 0.36) };
+    return duchessGround(camp.w, camp.h);
   }
 
   private stepGoat(dt: number): void {
@@ -683,7 +692,7 @@ export class CampScene {
       this.goat.x = hayX;
       this.goat.at = this.now + 12000;
     }
-    // (heroes' feet along her strip: she may go and nibble one; CLIFF-ROAM: only those standing near her line, not far up or down the ledge)
+    // (heroes' feet along her strip: she may go and nibble one; only those standing near her line, not across the fire)
     const friends = [...this.actors.values()].filter((a) => Math.abs(a.y - ground.y) < 22).map((a) => a.x);
     stepGoat(this.goat, dt, this.now, { min: ground.min, max: ground.max, friends }, Math.random, this.reduced);
     // (a nibble starts: now and then she says so)
@@ -701,21 +710,6 @@ export class CampScene {
     goatSays(kind, { x: box.left + goat.x * this.unit, y: box.top + (g.y - 34) * this.unit });
   }
 
-  /** Sparks lift off the fire and drift up and out, cooling from yellow to orange to dark. */
-  private burn(dt: number): void {
-    if (this.reduced || !this.camp) return;
-    const f = this.camp.fire;
-    if (this.sparks.length < 40 && Math.random() < dt / 60) {
-      this.sparks.push({ x: f.x + rand(-9, 9), y: f.y - 24, vx: rand(-5, 5), vy: -rand(18, 46), age: 0, life: rand(1000, 2600), sway: rand(0, 6) });
-    }
-    for (const s of this.sparks) {
-      s.age += dt;
-      s.y += s.vy * (dt / 1000);
-      s.x += (s.vx + Math.sin(s.age / 260 + s.sway) * 8) * (dt / 1000);
-    }
-    this.sparks = this.sparks.filter((s) => s.age < s.life);
-  }
-
   // ---- drawing ----
 
   private draw(): void {
@@ -728,83 +722,229 @@ export class CampScene {
     g.drawImage(this.back, 0, 0);
     const plan = this.plan();
     const t = this.now / 1000;
+    // (OVERLOOK-FIRE: how bright the fire is now, around 1: the pool, the halo, the rims and the shadows all follow it; steady when still.
+    //  The pool's size and the shadows' length swing wider than the light itself (`FLICK_REACH`), so the flicker is seen on the ground)
+    const flick = plan.run ? flicker(t, 3, 'fire') : 1;
+    const reach = 1 + (flick - 1) * FLICK_REACH;
+    this.flickNow = flick;
     this.life.regions(g, t, plan);
     this.army(g, camp);
     this.mist(g, camp);
     this.life.smoke(g, t, plan);
     this.towerLife.draw(g, camp.w, camp.h, this.now, !this.towerSlot.classList.contains('shut'), this.reduced);
+    // (the fire's warm pool of light on the ground, growing and shrinking a little as the flame stands taller and sinks)
+    if (this.pool) {
+      const r = (this.pool.width / 2) * (1 + (reach - 1) * 0.35);
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = Math.min(1, 0.95 * reach);
+      g.drawImage(this.pool, camp.fire.x - r, camp.fire.y - 6 - r * 0.6, r * 2, r * 2 * 0.6);
+      g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 1;
+    }
+    // (the shadows the fire's stones throw on it, rendered with the fire, then each hero's long soft shadow, away from the fire)
+    g.globalAlpha = Math.min(1, 0.55 * (2 - reach));
+    g.drawImage(a.fireShade, Math.round(camp.fire.x - CAMPFIRE_SHADE.groundX), Math.round(camp.fire.y - CAMPFIRE_SHADE.groundY));
+    g.globalAlpha = 1;
+    for (const actor of this.actors.values()) this.shadow(g, actor, camp, reach, t, plan.run);
     const list: { depth: number; paint: (c: CanvasRenderingContext2D) => void }[] = [];
-    list.push({ depth: camp.fire.y, paint: (c) => this.fire(c, camp) });
-    // (CLIFF-ROAM: a wandering hero sorts by where their feet are now, so whichever of two heroes, the fire and Duchess stands nearer is drawn in front)
-    for (const actor of this.actors.values()) list.push({ depth: actor.y, paint: (c) => this.hero(c, actor) });
+    list.push({ depth: camp.fire.y, paint: (c) => this.fire(c, camp, t, plan.run) });
+    // (the heroes, the fire and Duchess sorted by where their feet are, so the ones behind the fire are drawn before it)
+    for (const actor of this.actors.values()) list.push({ depth: actor.y, paint: (c) => this.hero(c, actor, camp, flick) });
     if (this.goat && this.goatArt) list.push({ depth: this.goatGround(camp).y, paint: (c) => this.duchess(c, camp) });
     list.sort((p, q) => p.depth - q.depth);
     for (const e of list) e.paint(g);
-    g.globalCompositeOperation = 'lighter';
-    if (this.glow) {
-      // (ALIVE: the firelight breathes and gutters with the flame)
-      g.globalAlpha = 0.8 * (plan.run ? flicker(t, 1, 'fire') : 1);
-      g.drawImage(this.glow, 0, 0);
+    // (the dusk over the ledge and all on it, the fire's reach lifted out of it)
+    if (this.dusk) g.drawImage(this.dusk, 0, 0);
+    if (this.halo) {
+      // (the glow in the air over the flame, kept off the fire itself so its colours stay deep)
+      const r = this.halo.width / 2;
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = 0.4 * flick;
+      g.drawImage(this.halo, camp.fire.x - r, camp.fire.y - 70 - r);
     }
     g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
+    this.fireAir(g, camp, t, plan);
     this.life.lights(g, t, plan);
     g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
-    this.sparksDraw(g);
     // (the emote bubbles stay clear of the dusk)
     for (const actor of this.actors.values()) if (actor.emote) this.bubble(g, actor);
   }
 
-  /** The campfire: its logs, then its flame licking side to side and standing taller and shorter (ALIVE; still under reduced motion). */
-  private fire(g: CanvasRenderingContext2D, camp: Camp): void {
-    const f = this.flame;
-    if (!f) return;
-    const x = Math.round(camp.fire.x - f.w / 2);
-    const y = Math.round(camp.fire.y - f.h);
-    g.drawImage(f.base, x, y);
-    const t = this.reduced ? 0 : this.now;
-    const rise = this.reduced ? 1 : flameRise(t / 1000, 3);
-    for (let row = 0; row < f.h; row++) {
-      const lean = (f.h - row) / f.h;
-      const dx = this.reduced ? 0 : Math.round((Math.sin(t / 700 + row * 0.2) * 1.5 + Math.sin(t / 130 + row * 0.6) * 0.8) * lean);
-      const top = Math.round(f.h - (f.h - row) * rise);
-      g.drawImage(f.layer, 0, row, f.w, 1, x + dx, y + top, f.w, Math.max(1, Math.round(rise)));
-    }
+  /** OVERLOOK-FIRE: the campfire rendered in Blender (`tools/blender-fx/campfire/`): its stones and logs, then its flame's frame (a
+   *  seamless loop of 16 at 12 a second; the first held still with motion reduced), the ring's middle on the fire's spot. */
+  private fire(g: CanvasRenderingContext2D, camp: Camp, t: number, run: boolean): void {
+    const a = art;
+    if (!a) return;
+    const x = Math.round(camp.fire.x - CAMPFIRE.groundX);
+    const y = Math.round(camp.fire.y - CAMPFIRE.groundY);
+    g.drawImage(a.fireBase, x, y);
+    const i = run ? ((Math.floor(t * 12) % CAMPFIRE.frames) + CAMPFIRE.frames) % CAMPFIRE.frames : 0;
+    g.drawImage(a.fireFlame, i * CAMPFIRE.w, 0, CAMPFIRE.w, CAMPFIRE.h, x, y, CAMPFIRE.w, CAMPFIRE.h);
   }
 
-  private sparksDraw(g: CanvasRenderingContext2D): void {
-    for (const s of this.sparks) {
-      const k = s.age / s.life;
-      g.fillStyle = k < 0.3 ? '#fff0a0' : k < 0.65 ? '#ffa030' : '#c0501c';
-      g.fillRect(Math.round(s.x), Math.round(s.y), 1, 1);
-      if (k < 0.2) g.fillRect(Math.round(s.x), Math.round(s.y) - 1, 1, 1);
+  /** The fire's smoke, drifting up and off with the wind, and its embers rising lazily a few at a time, fading out (ALIVE's own puffs
+   *  and embers, `ambient.ts`: each a sum of its index and the clock; none with motion reduced, half on the battery saver). */
+  private fireAir(g: CanvasRenderingContext2D, camp: Camp, t: number, plan: MotionPlan): void {
+    if (!plan.run || !plan.particles || !this.puff || !this.spark) return;
+    // (a thin grey-blue column of smoke from just over the flame's tips, rising past the leader's head and on, spreading and thinning,
+    //  leaning off to the right with the wind; lit warm by the fire at its foot)
+    const top: readonly [number, number] = [(camp.fire.x + 3) / camp.w, (camp.fire.y - 62) / camp.h];
+    const smoke = Math.ceil(26 * plan.particles);
+    const spread = 0.05;
+    for (let i = 0; i < smoke; i++) {
+      const p = puffAt(i, t, top, { rise: 0.42, life: 9, spread, drift: 0.13, seed: 911 });
+      if (p.a <= 0.01) continue;
+      const r = p.size * camp.w;
+      const x = p.x * camp.w - r;
+      const y = p.y * camp.h - r;
+      g.globalAlpha = Math.min(1, p.a * 0.75);
+      g.drawImage(this.puff, x, y, r * 2, r * 2);
+      // (how far up it is, 0 to 1, from how much it has spread: `puffAt` grows it with its age)
+      const k = (p.size / spread - 0.35) / 1.1;
+      if (k < 0.3) {
+        g.globalCompositeOperation = 'lighter';
+        g.globalAlpha = p.a * 0.5 * (1 - k / 0.3);
+        g.drawImage(this.spark, x, y, r * 2, r * 2);
+        g.globalCompositeOperation = 'source-over';
+      }
     }
+    // (embers: a handful of bright sparks drifting up on wandering paths well over the flame, slowly, fading as they go)
+    g.globalCompositeOperation = 'lighter';
+    const base: readonly [number, number] = [camp.fire.x / camp.w, (camp.fire.y - 30) / camp.h];
+    const embers = Math.ceil(12 * plan.particles);
+    for (let i = 0; i < embers; i++) {
+      const e = emberAt(i, t, base, { spread: 0.05, rise: 0.3, life: 5.5, drift: 0.04, seed: 577 });
+      if (e.a <= 0.02) continue;
+      // (a slow wander across on top of `emberAt`'s own sway)
+      const x = Math.round(e.x * camp.w + Math.sin(t * 0.8 + i * 2.3) * 5 * (base[1] - e.y) * 6);
+      const y = Math.round(e.y * camp.h);
+      const b = Math.min(1, e.a * 1.6);
+      g.globalAlpha = b;
+      g.drawImage(this.spark, x - 7, y - 7, 15, 15);
+      g.fillStyle = b > 0.6 ? '#fff8d8' : b > 0.3 ? '#ffc050' : '#f07030';
+      g.fillRect(x, y, 2, 2);
+      if (b > 0.5) g.fillRect(x, y - 1, 2, 1);
+    }
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
   }
 
   /** What row and frame a hero shows now. */
   private pose(a: Actor): { row: number; i: number; lift: number } {
     if (this.reduced) return { row: 0, i: 0, lift: 0 };
-    const walking = a.mood === 'walk';
-    const name = a.mood === 'flourish' ? 'attack' : walking ? 'walk' : 'idle';
+    const name = a.mood === 'flourish' ? 'attack' : 'idle';
     const n = a.small.counts[name] ?? 1;
-    const per = a.mood === 'flourish' ? 110 : walking ? 100 : 150;
     // (CALM-IDLES: standing, a hero keeps the cast's one idle tempo, a restless idle its steady frames; `cut` is the look, sheet@step)
-    const i = name === 'idle' ? idleFrameAt(a.cut.split('@')[0], n, a.clock, a.kind, false) : Math.floor((a.clock + a.phase * 977) / per) % n;
+    const i = name === 'idle' ? idleFrameAt(a.cut.split('@')[0], n, a.clock, a.kind, false) : Math.floor(a.clock / 110) % n;
     const lift = name === 'idle' && n === 1 && Math.sin((this.now + a.phase * 1300) / 520) > 0.35 ? 1 : 0;
     return { row: ROWS.indexOf(name), i: a.mood === 'flourish' ? Math.min(i, n - 1) : i, lift };
   }
 
-  private hero(g: CanvasRenderingContext2D, a: Actor): void {
+  /** The hero's frame drawn into the work canvas the way it shows (mirrored when it faces against its sheet), its feet at the bottom middle. */
+  private frameOf(a: Actor, row: number, i: number): HTMLCanvasElement {
+    const { small } = a;
+    const w = this.work;
+    if (w.width !== small.fw || w.height !== small.fh) [w.width, w.height] = [small.fw, small.fh];
+    const g = w.getContext('2d')!;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, w.width, w.height);
+    if ((a.face === 1) !== small.facesRight) g.setTransform(-1, 0, 0, 1, small.fw, 0);
+    g.drawImage(small.c, i * small.fw, row * small.fh, small.fw, small.fh, 0, 0, small.fw, small.fh);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    return w;
+  }
+
+  /** A frame as a soft shadow: its shape in black, a little blurred (a few soft offset copies, as a 2D canvas's blur filter is not on
+   *  every phone), dark at the feet and fading towards the head. Made once a frame and kept. */
+  private shadeOf(a: Actor, row: number, i: number): { c: HTMLCanvasElement; foot: number } {
+    const key = `${row}:${i}:${a.face}`;
+    const kept = a.shades.get(key);
+    if (kept) return kept;
+    const src = this.frameOf(a, row, i);
+    const pad = 2;
+    // (where the feet are across the frame: the middle of its lowest rows, so the shadow starts under them)
+    const low = src.getContext('2d')!.getImageData(0, Math.max(0, src.height - 6), src.width, Math.min(6, src.height)).data;
+    let sum = 0;
+    let n = 0;
+    for (let p = 3; p < low.length; p += 4) if (low[p]) [sum, n] = [sum + ((p - 3) / 4) % src.width, n + 1];
+    const foot = (n ? sum / n : src.width / 2) + pad;
+    const c = canvasOf(src.width + pad * 2, src.height + pad * 2);
+    const g = c.getContext('2d')!;
+    for (const [dx, dy, al] of [[0, 0, 1], [-1, 0, 0.5], [1, 0, 0.5], [0, -1, 0.5], [0, 1, 0.5], [-2, 0, 0.25], [2, 0, 0.25], [0, -2, 0.2]] as const) {
+      g.globalAlpha = al;
+      g.drawImage(src, pad + dx, pad + dy);
+    }
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-in';
+    const fade = g.createLinearGradient(0, c.height, 0, 0);
+    fade.addColorStop(0, 'rgba(6, 4, 10, 1)');
+    fade.addColorStop(0.6, 'rgba(6, 4, 10, 0.85)');
+    fade.addColorStop(1, 'rgba(6, 4, 10, 0.45)');
+    g.fillStyle = fade;
+    g.fillRect(0, 0, c.width, c.height);
+    const made = { c, foot };
+    a.shades.set(key, made);
+    return made;
+  }
+
+  /** A frame as the firelight on it: its shape in the fire's orange, bright on the side towards the fire and gone by the far side (all
+   *  over, for a hero facing the fire across it). Drawn additively over the hero. Made once a frame and kept. */
+  private rimOf(a: Actor, row: number, i: number, side: 1 | -1 | 0): HTMLCanvasElement {
+    const key = `${row}:${i}:${a.face}:${side}`;
+    let c = a.rims.get(key);
+    if (c) return c;
+    const src = this.frameOf(a, row, i);
+    c = canvasOf(src.width, src.height);
+    const g = c.getContext('2d')!;
+    g.drawImage(src, 0, 0);
+    g.globalCompositeOperation = 'source-in';
+    const w = c.width;
+    const mid = w / 2;
+    const across = side === 0 ? null : g.createLinearGradient(side === 1 ? mid + 12 : mid - 12, 0, side === 1 ? mid - 6 : mid + 6, 0);
+    if (across) {
+      across.addColorStop(0, 'rgba(255, 150, 60, 0.7)');
+      across.addColorStop(1, 'rgba(255, 120, 40, 0)');
+    }
+    g.fillStyle = across ?? 'rgba(255, 140, 55, 0.28)';
+    g.fillRect(0, 0, w, c.height);
+    a.rims.set(key, c);
+    return c;
+  }
+
+  /** A hero's shadow on the ground, thrown away from the fire: the frame's shape laid flat along the shadow's way, as long as the fire
+   *  throws it, swaying a little with the flame (`fireRing.ts` `shadowOf`; still with motion reduced). */
+  private shadow(g: CanvasRenderingContext2D, a: Actor, camp: Camp, flick: number, t: number, run: boolean): void {
+    const { row, i } = this.pose(a);
+    const { c: sh, foot } = this.shadeOf(a, row, i);
+    const sway = run ? (flick - 1) * 0.25 + Math.sin(t * 0.7 + a.phase) * 0.03 : 0;
+    const s = shadowOf(a, camp.fire, flick, sway);
+    // (along the shadow, the frame's height; across it, its width, squashed onto the ground)
+    const len = (s.long * a.small.figure) / a.small.fh;
+    // (across: square to the shadow's way on the ground, so a shadow falling towards us or away keeps the figure's width and one
+    //  falling to the side is squashed to the ground's depth; never mirrored, as the shadow is seen from the fire's side)
+    const sgn = s.dy >= 0 ? 1 : -1;
+    const px = sgn * s.dy;
+    const py = -sgn * s.dx * RING.depth;
+    // (from the feet as drawn: the frame is laid with its middle on the hero's spot, so its feet are `foot` less half its width over)
+    const fx = Math.round(a.x) - Math.round(a.small.fw / 2) + foot - 2;
+    g.save();
+    g.globalAlpha = 0.9;
+    g.setTransform(px, py, -s.dx * len, -s.dy * len, fx, Math.round(a.y));
+    g.drawImage(sh, -foot, -sh.height + 2);
+    g.restore();
+  }
+
+  private hero(g: CanvasRenderingContext2D, a: Actor, camp: Camp, flick: number): void {
     const { small } = a;
     const { row, i, lift } = this.pose(a);
     const fx = Math.round(a.x);
     const fy = Math.round(a.y);
     g.fillStyle = 'rgba(8, 3, 1, 0.4)';
-    const sw = Math.max(8, Math.round(small.figure * 0.28));
+    const sw = Math.max(8, Math.round(small.figure * 0.24));
     g.fillRect(fx - sw, fy - 1, sw * 2, 2);
-    g.fillRect(fx - sw + 3, fy - 2, sw * 2 - 6, 1);
-    g.fillRect(fx - sw + 3, fy + 1, sw * 2 - 6, 1);
     const dy = fy - lift - small.fh;
     // (an awakened hero stands in its class's aura: the glow and the parts behind it, then the parts in front)
     if (a.step) {
@@ -817,6 +957,13 @@ export class CampScene {
       g.drawImage(small.c, i * small.fw, row * small.fh, small.fw, small.fh, -Math.round(small.fw / 2), dy, small.fw, small.fh);
       g.setTransform(1, 0, 0, 1, 0, 0);
     } else g.drawImage(small.c, i * small.fw, row * small.fh, small.fw, small.fh, fx - Math.round(small.fw / 2), dy, small.fw, small.fh);
+    // (OVERLOOK-FIRE: the firelight on the side towards the fire, flickering with it)
+    const lit = litSide(a, camp.fire);
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = Math.min(1, 0.8 * lit.power * flick);
+    g.drawImage(this.rimOf(a, row, i, lit.side), fx - Math.round(small.fw / 2), dy);
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
     if (a.step) drawAura(g, a.aura, fx, fy, small.figure, this.now, 'front', a.face, this.reduced);
   }
 

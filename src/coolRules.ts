@@ -79,6 +79,11 @@ export class FrameGate {
 /** The frames a second a page's own painted loop (the camp, the tavern, the hall, the castle...) draws at. */
 export const loopFps = (saver: boolean): number => (saver ? FPS.saver : FPS.full);
 
+/** OVERLOOK-FIRE: a painted menu scene where nothing walks (the Battle Overlook, its party standing round the fire): its fire, smoke,
+ *  embers and idles read the same at 30 frames a second as at 60, so it draws 30 (20 on the battery saver). */
+export const SCENE_FPS = { rest: 30, saver: 20 } as const;
+export const sceneFps = (saver: boolean): number => (saver ? SCENE_FPS.saver : SCENE_FPS.rest);
+
 // ---- the automatic cool mode ----
 
 /** A second of the board's frames, as the cool watch is told it. */
