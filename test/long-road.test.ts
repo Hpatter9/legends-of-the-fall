@@ -33,7 +33,7 @@ import {
   WAYSTONES,
   walkOn,
 } from '../src/sim/road';
-import { lossChoices, plateLine, roadStarts, waystoneRows } from '../src/roadRules';
+import { lossChoices, plateLine, roadStarts } from '../src/roadRules';
 import { oweRoad, nextNotice, readNotices, writeNotices } from '../src/noticeRules';
 
 const PARTY = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];
@@ -273,8 +273,12 @@ test('the road page and the loss card: carry on, restart from the waystone with 
   assert.match(starts[1].title, /Start from stage 21/);
   assert.match(starts[1].line, /1,845 gold/);
   assert.deepEqual(lossChoices(m).map((s) => s.id), ['waystone', 'beginning']);
-  const rows = waystoneRows(m);
-  assert.equal(rows.length, 4);
-  assert.deepEqual(rows.map((r) => r.state), ['claimed', 'next', 'ahead', 'ahead']);
-  assert.match(rows[1].line, /12 stones/);
+  // (LONG-ROAD 2: the waystones are on the map now, not a list; a lit waystone picked on it is the one the choice starts from, and one
+  //  not yet claimed is never a place to start)
+  const picked = roadStarts(m, null, 1).find((s) => s.id === 'waystone')!;
+  assert.equal(picked.from, 1);
+  assert.match(picked.title, /Start from stage 11/);
+  assert.match(picked.line, /655 gold/);
+  assert.equal(roadStarts(m, null, 3).find((s) => s.id === 'waystone')!.from, 2);
+  assert.equal(roadStarts(m, null, 0).find((s) => s.id === 'waystone')!.from, 2);
 });

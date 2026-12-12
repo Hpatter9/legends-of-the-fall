@@ -3,7 +3,7 @@
 
 import { totalStars } from './sim/armies';
 import type { Meta } from './sim/meta';
-import { lapOf, lastWaystone, legArmy, roadBudget, roadOf, roadOpen, ROAD_NEED, STRETCH, waystoneReward, waystoneStage, type WaystonePay, type WaystoneReward } from './sim/road';
+import { lastWaystone, roadBudget, roadOf, roadOpen, ROAD_NEED, STRETCH, waystoneStage, type WaystonePay, type WaystoneReward } from './sim/road';
 
 /** The road's name. */
 export const ROAD_NAME = 'The Long Road';
@@ -27,33 +27,6 @@ export function rewardWords(r: WaystoneReward): string {
   return parts.join(' · ') + (r.mark ? ` · ${r.mark}` : '');
 }
 
-/** One waystone's row on the road page: its stage, its army's stretch, and its reward (claimed, the next, or ahead). */
-export interface WaystoneRow {
-  n: number;
-  stage: number;
-  title: string;
-  line: string;
-  state: 'claimed' | 'next' | 'ahead';
-}
-
-/** The waystones the road page lists: the last claimed, the next, and two after it (four, so it never runs long). */
-export function waystoneRows(m: Meta): WaystoneRow[] {
-  const paid = lastWaystone(m);
-  const first = Math.max(1, paid);
-  const rows: WaystoneRow[] = [];
-  for (let n = first; n <= paid + 3; n++) {
-    const state = n <= paid ? 'claimed' : n === paid + 1 ? 'next' : 'ahead';
-    rows.push({
-      n,
-      stage: waystoneStage(n),
-      title: `Waystone ${n} · stage ${waystoneStage(n)}`,
-      line: `${legArmy(n).name}'s last boss${lapOf(n) > 1 ? `, lap ${lapOf(n)}` : ''} · ${state === 'claimed' ? 'claimed' : rewardWords(waystoneReward(n))}`,
-      state,
-    });
-  }
-  return rows;
-}
-
 /** The ways onto the road: carry on a saved run, start again from the furthest waystone (with its gold), or from the beginning. */
 export interface RoadStart {
   id: 'continue' | 'waystone' | 'beginning';
@@ -61,10 +34,12 @@ export interface RoadStart {
   line: string;
   from: number;
 }
-export function roadStarts(m: Meta, going: number | null): RoadStart[] {
+export function roadStarts(m: Meta, going: number | null, stone?: number | null): RoadStart[] {
   const out: RoadStart[] = [];
   if (going) out.push({ id: 'continue', title: `Continue · stage ${going}`, line: 'Your warband waits where you left it', from: -1 });
-  const w = lastWaystone(m);
+  // (LONG-ROAD 2: the waystone picked on the map, when it is lit; else the furthest claimed)
+  const paid = lastWaystone(m);
+  const w = stone && stone >= 1 && stone <= paid ? stone : paid;
   if (w > 0) out.push({ id: 'waystone', title: `Start from stage ${waystoneStage(w) + 1}`, line: `A fresh warband · ${roadBudget(w).toLocaleString('en-GB')} gold to hire with`, from: w });
   out.push({ id: 'beginning', title: 'Start from the beginning', line: `Stage 1 · ${roadBudget(0)} gold · try out new heroes (no extra rewards)`, from: 0 });
   return out;

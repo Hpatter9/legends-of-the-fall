@@ -44,6 +44,9 @@ const kingArtDirs = ['src/art/king-field'].filter((d) => existsSync(d));
 const KING_ART = {};
 for (const d of kingArtDirs)
   for (const f of readdirSync(d).filter((f) => /\.(webp|png)$/.test(f))) KING_ART[f.replace(/\.(webp|png)$/, '')] ??= `${d}/${f}`;
+// (LONG-ROAD 2: the owner's paintings for the road's map, cut by tools/long-road/pack.py into src/art/long-road/<name>.webp; each found is
+//  served as ui/long-road/<name>.webp and cached, and the map draws it in place of its stand-in (`roadMapRules.ts` `artUrl`))
+const ROAD_ART = existsSync('src/art/long-road') ? readdirSync('src/art/long-road').filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)) : [];
 const options = {
   entryPoints: ['src/main.ts'],
   outfile: `${out}/game.js`,
@@ -61,7 +64,7 @@ const options = {
   loader: { '.png': 'dataurl', '.webp': 'dataurl' },
   assetNames: '[dir]/[name]-[hash]',
   metafile: true,
-  define: { __GAME_VERSION__: JSON.stringify(version), __TACTIC_ART__: JSON.stringify(TACTIC_ART), __KING_ART__: JSON.stringify(Object.fromEntries(Object.entries(KING_ART).map(([k, p]) => [k, `ui/king-field/${p.split('/').pop()}`]))), __STORE__: JSON.stringify(storeArg), __RC_KEY__: JSON.stringify(storeArg === 'play' ? process.env.REVENUECAT_ANDROID_KEY ?? '' : ''), ...(boardArg ? { __BOARD__: JSON.stringify(boardArg) } : {}) },
+  define: { __GAME_VERSION__: JSON.stringify(version), __TACTIC_ART__: JSON.stringify(TACTIC_ART), __KING_ART__: JSON.stringify(Object.fromEntries(Object.entries(KING_ART).map(([k, p]) => [k, `ui/king-field/${p.split('/').pop()}`]))), __STORE__: JSON.stringify(storeArg), __ROAD_ART__: JSON.stringify(ROAD_ART), __RC_KEY__: JSON.stringify(storeArg === 'play' ? process.env.REVENUECAT_ANDROID_KEY ?? '' : ''), ...(boardArg ? { __BOARD__: JSON.stringify(boardArg) } : {}) },
 };
 
 // (PLAY-SIZE, docs/notes/play-size.md: game.js held every picture the code imports as base64, 208 MB of script that the page, and the
@@ -218,6 +221,11 @@ if (existsSync('src/art/war-table'))
     copyFileSync(`src/art/war-table/${f}`, `${out}/ui/war-table/${f}`);
     UI_FILES.push(`ui/war-table/${f}`);
   }
+if (ROAD_ART.length) mkdirSync(`${out}/ui/long-road`, { recursive: true });
+for (const f of ROAD_ART) {
+  copyFileSync(`src/art/long-road/${f}.webp`, `${out}/ui/long-road/${f}.webp`);
+  UI_FILES.push(`ui/long-road/${f}.webp`);
+}
 if (TACTIC_ART.length) mkdirSync(`${out}/ui/tactics`, { recursive: true });
 // (HERO-FIELD: the painted tavern's guests and room (src/art/tavern/guests/, src/art/ui/tavern-hearth.png) are no longer shipped or
 //  cached: the Hero Field took the tavern's place and nothing draws them. The paintings stay in the repository)
