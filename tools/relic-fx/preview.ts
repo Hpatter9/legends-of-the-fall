@@ -90,14 +90,10 @@ const play = (kind: RelicMomentKind, at: HTMLElement, rarity: RelicRarity, rank?
 };
 const MOMENTS: [string, () => Promise<void>][] = [
   ['Set', () => play('set', pics[1], 'rare')],
-  ['Trigger', () => play('trigger', medals[3], 'legendary')],
   ['Rank I', () => play('rankUp', pics[0], 'common', 1)],
   ['Rank III', () => play('rankUp', pics[2], 'epic', 3)],
   ['Rank V', () => play('rankUp', pics[3], 'legendary', 5)],
   ['Unlock', () => play('unlock', pics[2], 'epic')],
-  ['Rewind', () => play('rewind', pics[4], 'unique')],
-  ['Shade', () => play('shade', pics[5], 'unique')],
-  ['Decree', () => play('decree', pics[6], 'unique')],
 ];
 for (const [label, fn] of MOMENTS) {
   const b = document.createElement('button');
