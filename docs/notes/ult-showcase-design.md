@@ -39,7 +39,7 @@ deterministic sim, its tests and the balance are untouched.
 ## The x1 rule
 
 An ultimate's full moment (the opening, the showcase, and the live part of a delayed or lingering one under the dim) and an Eidolon's full
-call always run at x1, whatever the fight's speed (`momentSpeed`, in the main fight and the Last Stand). The short versions keep the speed.
+call always run at x1, whatever the fight's speed (`momentSpeed`, in the main fight). The short versions keep the speed.
 The same rule is there for any future special attack: it only has to say it is playing.
 
 ## When the long version plays, the settings, and what is saved
@@ -194,7 +194,7 @@ Captures for batches 2 to 5 are strips (`docs/samples/ult-showcase-batch<N>.jpg`
 - `src/ultMoment.ts`: picks the long version, counts the use, stages through the opening and the showcase, the camera's follow, and hides
   the ordinary effects meanwhile (`Fx.hush`).
 - `src/render/unitView.ts`: `UnitSprite.stage`. `src/render/fx.ts`: `showBeat`, on the moment's own layer.
-- `src/main.ts`, `src/standView.ts`: the x1 rule, the save's count. `src/eidolonCall.ts`: `long`.
+- `src/main.ts`: the x1 rule, the save's count. `src/eidolonCall.ts`: `long`.
 - `src/settings.ts`: Shorter ultimates, Showcase again. `src/sim/meta.ts`: `ultSeen`.
 
 ## The owner's answers

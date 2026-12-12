@@ -21,7 +21,7 @@
    (`--dock-top`, `--dock-right`, set by the page as the row moves). Only in a fight.
    `test/tactic-size.test.ts` and `tools/tactic-size/shots.mjs` pin the size to the Auto buttons'.) */
 #tacticDock { position: fixed; z-index: 3; right: var(--dock-right, max(8px, env(safe-area-inset-right, 0px))); top: var(--dock-top, 180px); display: none; }
-body[data-phase='fight']:not([data-stand]) #tacticDock { display: block; }
+body[data-phase='fight'] #tacticDock { display: block; }
 #tacticDock #tacticBtn.fhTactic { position: relative; display: block; overflow: visible; background: url(ui/buttons/orb-bronze.webp) center / contain no-repeat; color: #f4e1b8; }
 #tacticBtn[hidden] { display: none; }
 /* (the painted medallion is the whole orb, as the Auto buttons' are; the bronze ring stands behind only the drawn stand-in icon) */

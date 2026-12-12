@@ -18,7 +18,6 @@ import { SQUAD } from '../src/sim/run';
 import { CONTENT_KINDS } from '../src/sim/unlockRules';
 import { TALE_HEROES } from '../src/sim/secretHeroes';
 import { MYTHIC_KINDS, isMythic } from '../src/sim/mythicRules';
-import { ACT_HALLS } from '../src/sim/standActs';
 import { HERO_TRAITS, membersOf, TRAITS } from '../src/sim/traits';
 import { FOES } from '../src/sim/foes';
 import { ALL_HEROES, UNITS } from '../src/sim/units';
@@ -61,8 +60,6 @@ function problems(goal: Goal): string[] {
     } else if (g.most !== undefined && g.most < 5) out.push('a five-hero combo with fewer than five fielded');
   }
   if (g.kind === 'calGuardian' && g.map !== undefined && !(g.map >= 1 && g.map <= CAL_MAPS)) out.push(`Calamity map ${g.map} is out of 1 to ${CAL_MAPS}`);
-  if (g.kind === 'standRoom' && !(g.n >= 1 && g.n <= ACT_HALLS.length)) out.push(`Last Stand act ${g.n} is out of 1 to ${ACT_HALLS.length}`);
-  if (g.kind === 'holdLine' && g.n < 1) out.push('holds the line no times');
   if (g.kind === 'battle' && !questBattleById(g.battle)) out.push(`quest battle ${g.battle} does not exist`);
   if (g.army && !ARMIES.some((a) => a.id === g.army)) out.push(`army ${g.army} does not exist`);
   if (g.army && g.stage !== undefined) {

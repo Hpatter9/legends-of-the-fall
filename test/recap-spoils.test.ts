@@ -1,12 +1,12 @@
 // RECAP-SPOILS (docs/notes/hud-faces.md): the final recap's spoils (a run's gains summed, sorted into money, gear and items, no run gold),
-// the Last Stand's end as spoils, and the recap's heroes: only fielded heroes, never a summon (its work counts for its caller).
+// and the recap's heroes: only fielded heroes, never a summon (its work counts for its caller).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bareBoard } from './bare';
 import { addUnit, startBattle } from '../src/sim/battle';
 import { fieldedHero, mvpOf, recapKind, startStats, tally } from '../src/sim/fightStats';
 import { mvpKind, newRecap, noteFightStats } from '../src/sim/runRecap';
-import { noteSpoils, spoilsOf, standSpoilGains, gearWhere, SPOILS_KEPT } from '../src/sim/runSpoils';
+import { noteSpoils, spoilsOf, gearWhere, SPOILS_KEPT } from '../src/sim/runSpoils';
 import type { WaveGain } from '../src/sim/waveGains';
 import type { Run } from '../src/sim/run';
 
@@ -38,13 +38,6 @@ test('the spoils page sorts into money (crowns, stones; never gold), gear (rares
   assert.equal(sp.empty, false);
   assert.equal(spoilsOf([], 0).empty, true, 'a run that found nothing has an empty page (the view says so in a line)');
   assert.equal(gearWhere(g('gear', 'x:2', 'X', 1, 2), {}), "In the run's pack");
-});
-
-test("the Last Stand's end becomes spoils: chests, relic shards, rift ores and relics", () => {
-  const out = standSpoilGains({ bronze: 2, silver: 0, gold: 1, shards: ['3 Scout\'s Ledger shards'], ores: [{ trait: 'nope', n: 2 }] as never, relics: 3, heldRelics: 1 });
-  assert.deepEqual(out.map((x) => [x.kind, x.n]), [['chest', 1], ['chest', 2], ['relic', 1], ['ore', 2], ['relic', 3]]);
-  assert.equal(out[2].name, '3 Scout\'s Ledger shards');
-  assert.match(out.at(-1)!.name, /holding the line/);
 });
 
 test('the recap holds only fielded heroes: a summon has no row and is never the MVP; what it does counts for its caller', () => {

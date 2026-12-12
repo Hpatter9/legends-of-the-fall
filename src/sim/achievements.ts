@@ -48,7 +48,7 @@ const bestLevel = (m: Meta) => Math.max(1, ...ALL_HEROES.map((k) => levelOfKind(
 
 /** The summoning stones an achievement pays beside its crowns (the owner's ask: "a stone or two"). A save that claimed one before is not paid again. */
 export const ACHIEVEMENT_STONES = 2;
-/** The stones the big milestones pay instead: the thirtieth wave, level 50, every boss, wave 20 of the Last Stand, every hero; and level 100, the longest of all. */
+/** The stones the big milestones pay instead: level 50, every boss, every hero; and level 100, the longest of all. */
 export const BIG_STONES = 3;
 export const CENTURION_STONES = 5;
 export const stonesOfAchievement = (a: Achievement): number => a.stones ?? ACHIEVEMENT_STONES;
@@ -64,8 +64,6 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   },
   { id: 'perfect', name: 'Three Stars', text: 'Win a wave with three stars.', crowns: 15, earned: (c) => c.won && c.stars === 3 },
   { id: 'stage10', name: 'Ten Waves', text: 'Win wave 10.', crowns: 10, earned: (c) => c.won && c.stage >= 10 },
-  { id: 'stage20', name: 'Twenty Waves', text: 'Win wave 20.', crowns: 20, earned: (c) => c.won && c.stage >= 20 },
-  { id: 'stage30', name: 'Thirty Waves', text: 'Win wave 30.', crowns: 40, stones: BIG_STONES, earned: (c) => c.won && c.stage >= 30 },
   {
     id: 'yokaiOnly',
     name: 'Yokai Only',
@@ -132,16 +130,6 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     crowns: 10,
     earned: (c) => dailiesCleared(c.meta) >= 1,
   },
-  { id: 'tower1', name: 'Hold the Keep', text: 'Clear a wave of the Last Stand.', crowns: 10, earned: (c) => c.meta.tower >= 1 || (c.meta.stand ?? 0) >= 2 },
-  {
-    id: 'tower20',
-    name: 'Last Stand',
-    text: 'Reach wave 20 of the Last Stand.',
-    crowns: 40,
-    stones: BIG_STONES,
-    earned: (c) => Math.max(c.meta.tower, c.meta.stand ?? 0) >= 20,
-    meter: (m) => ({ now: Math.min(20, Math.max(m.tower, m.stand ?? 0)), need: 20 }),
-  },
   {
     id: 'recruiter',
     name: 'Recruiter',
@@ -176,9 +164,9 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   },
 ];
 
-/** LOOSE-ENDS: the achievements only a run's Boons can earn. Boons are found in the events between waves and in the Last Stand and the
- *  Calamity; while the events are off (`RUN_EVENTS`) and both modes are hidden none can be found, so these are not shown or checked
- *  (one already earned stays, as a hidden mode's do). */
+/** LOOSE-ENDS: the achievements only a run's Boons can earn. Boons are found in the events between waves and in the Calamity; while the
+ *  events are off (`RUN_EVENTS`) and the Calamity is hidden none can be found, so these are not shown or checked (one already earned
+ *  stays, as a hidden mode's do). */
 export const BOON_ACHIEVEMENTS: readonly string[] = ['relics5'];
 /** Whether a run can find Boons just now. */
 export const boonsFound = (): boolean => RUN_EVENTS.on || !modesHidden();

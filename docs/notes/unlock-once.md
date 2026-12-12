@@ -28,7 +28,7 @@ How it works:
   Ascension card's key carries its level (`ascension:3`), so two levels opened in one session each have theirs.
 - The army card's own button goes to the new army; Continue opens the armies on the one just cleared, as the banner did.
 
-Not touched: the Castle and the Last Stand opening at their stars have no announcement (the camp's place unlocks); the Battle
+Not touched: the Castle opening at its stars has no announcement (the camp's place unlocks); the Battle
 button's "new army" badge and the Armies screen's NEW tag are markers, not announcements.
 
 Checks: `npm run typecheck`, `npm test -- unlock-tell scene-reveal army-drops armies awaken cal` and `npm run web`; in the page at

@@ -1,4 +1,4 @@
-// Original army UI smoke plus the large-field renderer's real bake path (a rendering fixture, not a Stand playthrough).
+// Original army UI smoke plus the large-field renderer's real bake path (a rendering fixture, not a playthrough).
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { openBrowser } from './browser.mjs';

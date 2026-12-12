@@ -53,7 +53,7 @@ slots learnt, three at most).
   412x915. Built from the ornate menu's section and well; no dialog of its own.
 - **The slots**: tap a slot then a learnt spell (or a spell then a slot) to put it there; a spell already slotted swaps.
 - **The fight carries the tree**: the orbs are the king's slots (`kingCastList`), and the fight gets `kingFxOf` (ranks to 5, Enhancements,
-  passives) and the passives' starting mana: on army runs, the Daily, the Trial and the Last Stand (`main.ts`, `standView.ts`). The
+  passives) and the passives' starting mana: on army runs, the Daily and the Trial (`main.ts`). The
   ruler's Decree is as before.
 - **An old save is converted on load** (`convertOld` with the page's ruler), once.
 - **The tab's mark** shows while the king has a skill point to spend (it showed an empty slot before). The slot-opening notices are no

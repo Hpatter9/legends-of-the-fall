@@ -56,7 +56,7 @@ export const RES = {
   IDLE_MS: 2000,
   /** Once skill 3 is open (level 20): a skill not cast for this long goes before the others when it can be paid, and is never held
    *  (SKILLS-10, docs/notes/skills-10.md: skill 3 is the kit's big skill, and without this its cost could keep a hero's skill 1 from ever coming
-   *  round). The others are not held back for it: in the Last Stand's long waves that cost a level-100 party more than it gave. A guard waits
+   *  round). The others are not held back for it: in long waves that cost a level-100 party more than it gave. A guard waits
    *  for its trigger as always. */
   STALE_MS: 12000,
   /** A mana healer keeps its heal's cost in reserve while an ally is under this share of its health. */
@@ -93,9 +93,6 @@ export const ULT_FILL = {
   TAKEN: 64,
   PER_SEC: 1.6,
   START: 60,
-  /** The Last Stand's heroes fill at this share of the pace (`Unit.ultPace`): its waves follow on from each other in one long battle, so the meter
-   *  carries from wave to wave and fills a little slower, about once a wave, keeping the Stand's pace (`stand.test.ts`) where its own tuning put it. */
-  STAND: 0.5,
 };
 
 /** One of a hero's skills: the skill, its class, what it costs, how much of the caster's attack it carries (`tune`, the balance knob), its
@@ -526,11 +523,11 @@ export function skillShown(u: Unit, key: string): string {
 /** What a healer's revive costs: its skill 2's cost and `REVIVE.EXTRA` more (the tier 3 discount does not apply). */
 export const reviveCost = (hk: HeroKit): number => hk.s2.cost + REVIVE.EXTRA;
 
-/** Whether a healer's revive face is ready now: it has one and skill 2 is open, it is not the Last Stand, the wave's two skill revives
+/** Whether a healer's revive face is ready now: it has one and skill 2 is open, the wave's two skill revives
  *  are not spent, its own 30 s have come round, it can pay, and a friend lies fallen who has not been raised this wave. */
 export function reviveReady(b: Battle, me: Unit): boolean {
   const hk = heroKitOf(me);
-  if (!hk?.s2.revive || !me.alive || !skill2Open(me) || b.stand) return false;
+  if (!hk?.s2.revive || !me.alive || !skill2Open(me)) return false;
   if ((b.revives ?? 0) >= REVIVE.PER_WAVE) return false;
   const at = me.ks?.atRev;
   if (at !== undefined && b.t - at < REVIVE.GAP_MS) return false;

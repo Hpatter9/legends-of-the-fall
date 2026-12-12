@@ -75,7 +75,7 @@ import { chooseStarter } from './starter';
 import { ScenePlayer } from './render/sceneView';
 import { WAR_END_SCENE, warEndScene } from './sim/warEndScene';
 import { direct } from './sim/cineDirector';
-import { actScene, ACT_LOOKS, arrivalScene } from './sim/cineMoments';
+import { arrivalScene } from './sim/cineMoments';
 import { WARCHIEF_FORM, warchiefForm } from './sim/sceneFamilies';
 import { firstBossArmy } from './sim/firstBossScenes';
 import { revealCard, revealOf, type RevealGo } from './sim/sceneReveal';
@@ -83,8 +83,6 @@ import type { Reveal } from './sim/sceneKit';
 import { ascOpenedBy, tellsByCard, unlockOfReveal } from './sim/unlockTell';
 import { ascOf } from './sim/ascension';
 import { showEndCard } from './revealCard';
-import { ACT_HALLS, ACT_NUMERALS, ROOM_NAMES } from './sim/standActs';
-import { roomLine } from './standRetreatLines';
 import { cardDue, cardKey, dueScene, lossMoments, markCard, markSeen, seenScene } from './sim/sceneRules';
 import { onAwakened } from './awakenView';
 import { SCENES, SCENE_ORDER, type Moment, type Scene } from './sim/sceneScripts';
@@ -111,10 +109,9 @@ import { queueReveal, revealing } from './summonTarot';
 import { Events } from './events';
 import { TowerView } from './towerView';
 import { updateAltarHud } from './altarHud';
-import { StandView } from './standView';
-import { loadStand, migrateOldClimb, standContinueLine } from './sim/stand';
+import { settleStandSlot, standGoneLine } from './sim/standGone';
 import { showTwistBanner } from './twistView';
-import { abandonTower, finishTower, mapProgress, migrateTower, settleTower } from './sim/tower';
+import { abandonTower, finishTower, mapProgress, migrateOldClimb, migrateTower, settleTower } from './sim/tower';
 import { hpShare } from './sim/health';
 import { Home } from './home';
 import { Party } from './party';
@@ -449,9 +446,6 @@ class Game {
   private gacha!: Gacha;
   private events = Object.assign(new Events((kind) => awakenedOf(this.meta, kind)), { metaOf: () => this.meta as Meta | undefined });
   private towerView!: TowerView;
-  /** The Last Stand (`standView.ts`): while it is up the ordinary board is hidden and this page's own frame does nothing. */
-  private stand!: StandView;
-  private standOn = false;
   /** The fight just settled was a tower boss (for the banner). */
   private bossDown = false;
   private home!: Home;
@@ -677,9 +671,18 @@ class Game {
         // (no store to drop: a private window)
       }
     }
-    // (a spire climb saved by an older version is closed and paid: the Tower is the Last Stand now)
+    // (a spire climb saved by an older version is closed and paid)
     const closed = migrateOldClimb(this.meta, localStorage);
     if (closed) saveMeta(this.meta);
+    // (STAND-GONE: a run left in the Last Stand's slot is paid as its end paid and the slot emptied; what the save was settled with is said
+    // once, if anything was paid: `standGone.ts`)
+    const standGone = settleStandSlot(this.meta, localStorage, this.meta.standGone);
+    if (standGone) {
+      const g = standGone;
+      if (g.crowns || g.stones || g.badges || g.waves) toastLines([standGoneLine(g)]);
+      delete this.meta.standGone;
+      saveMeta(this.meta);
+    }
     // (a fresh page with no saved run shows the first army's board behind the home screen)
     // (GUARDED-SAVES: a damaged run save is kept aside and the player told, as the meta's is; the Keep goes on without that run)
     let runRaw: string | null = null;
@@ -691,7 +694,7 @@ class Game {
     // (IPHONE-SAVES 2: the keep, and a run at its deploy, written as the page is hidden or put away: iOS gives no beforeunload, and a
     // Safari tab in the background may be thrown away and loaded again from what was saved. `flushRules.ts`)
     const flush = (): void => {
-      const plan = flushPlan({ started: true, phase: this.b?.phase ?? 'deploy', runSaved: runSavedHere(this.run), stand: this.standOn });
+      const plan = flushPlan({ started: true, phase: this.b?.phase ?? 'deploy', runSaved: runSavedHere(this.run) });
       if (plan.meta) saveMeta(this.meta);
       if (plan.run) saveRun(this.run);
     };
@@ -789,13 +792,8 @@ class Game {
         });
         offerTrialTutorial('trial');
       },
-      onTower: () => this.openStand(),
       onCalamity: () => this.openMode('calamity'),
       slotInfo: (kind) => {
-        if (kind === 'tower') {
-          const st = loadStand();
-          return st ? `${standContinueLine(st)} · continue` : null;
-        }
         const r = loadSlot(kind);
         if (!r) return null;
         return kind === 'calamity' ? `${r.rift?.expedition ? 'Region' : 'Map'} ${r.tower?.act ?? 1}/${r.tower?.maps ?? CAL_MAPS} · continue` : `Floor ${r.stage} · continue`;
@@ -875,15 +873,6 @@ class Game {
       onHome: () => this.home.open(),
       onAbandon: () => this.abandon(),
     });
-    this.stand = new StandView({
-      app: this.app,
-      meta: () => this.meta,
-      hideBoard: (hidden) => this.hideBoard(hidden),
-      onHome: () => this.home.open(),
-      moment: (m) => this.playDue(m),
-      film: (scene, party) => (this.scenesOn() ? this.scenes.play(scene, { party: [...party] }).then(() => true) : Promise.resolve(false)),
-      questsDone: (ids) => toastQuests(ids),
-    });
     // (the map opening or closing changes the music)
     new MutationObserver(() => this.syncScene()).observe($('towerMap'), { attributes: true, attributeFilter: ['hidden'] });
     this.party = new Party(this.meta, () => this.home.open(), (then) => this.home.openReliquary(then));
@@ -915,13 +904,11 @@ class Game {
       if (this.heldReveals.length) setTimeout(() => this.flushReveals(), 400);
       this.notices.pump();
     };
-    // (FREEZE-FIX: a page loaded again after its graphics context was lost goes straight back to where the player was: the run's wave,
-    // or the Last Stand)
+    // (FREEZE-FIX: a page loaded again after its graphics context was lost goes straight back to where the player was: the run's wave)
     const resume = sessionStorage.getItem(CTX_RESUME);
     sessionStorage.removeItem(CTX_RESUME);
     if (firstSession) saveRun(this.run);
     else if (!seed && !(resume === 'run' && loadRun())) this.home.open(closed ?? undefined);
-    if (resume === 'stand') this.openStand();
     // (a fault in one frame's drawing or sound is logged and the next frame goes on: Pixi's ticker stops for good when a
     // listener throws, which froze fights mid-way)
     this.app.ticker.add((tk) => {
@@ -996,9 +983,9 @@ class Game {
       const last = Number(sessionStorage.getItem(CTX_RELOADED) ?? NaN);
       if (!ctxReload(performance.now() - lostAt, this.b.phase, Number.isFinite(last) ? Date.now() - last : null)) return;
       console.warn('the graphics context was not given back: the page is loaded again');
-      // (the run as it was saved when this wave began comes back; the Last Stand carries on from its own save)
+      // (the run as it was saved when this wave began comes back)
       sessionStorage.setItem(CTX_RELOADED, String(Date.now()));
-      sessionStorage.setItem(CTX_RESUME, this.standOn ? 'stand' : this.homeUp ? 'home' : 'run');
+      sessionStorage.setItem(CTX_RESUME, this.homeUp ? 'home' : 'run');
       location.reload();
     }, 1000);
     // (COOL-RUN: the board is drawn at 60 frames a second at the most, never the screen's 120; 30 on the battery saver, 12 paused or
@@ -1087,12 +1074,11 @@ class Game {
     toolHook('__screens', openScreens);
     // (PHONE-BACK: the phone's Back and Escape close the topmost thing open, else go to the Battle tab, else open the place's own leave or
     // pause control; they never leave the game, `phoneBack.ts`)
-    // (POPUP-GUARD: a run is going anywhere but on the home screen: a deploy, a fight, a result, the Last Stand)
+    // (POPUP-GUARD: a run is going anywhere but on the home screen: a deploy, a fight, a result)
     guardRuns(() => !this.home.isOpen);
     initPhoneBack({
       place: () => {
         if (this.home.isOpen) return { place: 'home', tab: this.home.currentTab };
-        if (this.standOn) return { place: 'other' };
         if (this.b.phase === 'deploy') return { place: 'deploy' };
         if (this.b.phase === 'fight') return { place: 'fight' };
         return { place: 'other' };
@@ -1382,7 +1368,6 @@ class Game {
       if (isBossRun(run)) out.push({ kind: 'calBoss', map: run.rift ? landAt(run.tower.journey, run.tower.act) : run.tower.act });
       if ((run.mode as { ascension?: number }).ascension === 1) out.push({ kind: 'ascension' });
     }
-    if (mode === 'tower' && [10, 25, 50].includes(run.stage)) out.push({ kind: 'spire', floor: run.stage });
     // (an army's first march on the keep, CINE-001: on its first wave, once a save; an army already cleared before this scene existed is not introduced)
     if (run.mode?.kind === 'army' && run.stage === 1 && !seenScene(this.meta, `clear:${run.mode.army}`)) out.push({ kind: 'armyIntro', army: run.mode.army });
     if (mode === 'army' && tierOfRun(run) >= TIERS.length - 1) out.push({ kind: 'mythic' });
@@ -1536,8 +1521,7 @@ class Game {
   }
 
   /** A film made on the spot, by a preview key (CINE-001; for the Scenes previews and the screenshots): `quest:<battle>` and
-   *  `questAfter:<battle>` (its story before and after, with its first cast), `chain:<id>` (an Eidolon chain's prologue), `arrive:<boss>` (a boss's entrance), `act:<n>` (the
-   *  Last Stand's act card of act n, 1 to 3, with a line of the ruler's). */
+   *  `questAfter:<battle>` (its story before and after, with its first cast), `chain:<id>` (an Eidolon chain's prologue), `arrive:<boss>` (a boss's entrance). */
   private filmOf(key: string): Scene | null {
     const [kind, arg = ''] = key.split(':');
     if (kind === 'quest' || kind === 'questAfter') {
@@ -1548,12 +1532,6 @@ class Game {
     }
     if (kind === 'chain') return chainById(arg)?.prologue ?? null;
     if (kind === 'arrive' && UNITS[arg]) return arrivalScene(arg, UNITS[arg].name, titleOf(arg), 'volcano');
-    if (kind === 'act') {
-      const act = Math.max(1, Math.min(3, Number(arg) || 1));
-      const hall = ACT_HALLS[act];
-      const words = roomLine(7, hall, this.meta.party);
-      return actScene(ACT_NUMERALS[act], ROOM_NAMES[hall].title, ACT_LOOKS[hall], words.line, words.duchess, Math.min(2, this.meta.party.length), act === 3);
-    }
     return null;
   }
 
@@ -2084,7 +2062,7 @@ class Game {
 
   /** The frames a second the board is drawn at now (`coolRules.ts`). */
   private stageRate(): number {
-    const still = this.b.phase !== 'fight' && !this.standOn && openScreens().length > 0 && !document.body.hasAttribute('data-move');
+    const still = this.b.phase !== 'fight' && openScreens().length > 0 && !document.body.hasAttribute('data-move');
     return stageFps({ hidden: document.hidden, paused: !!this.paused, still, saver: saverOn() });
   }
 
@@ -2103,25 +2081,6 @@ class Game {
     if (now - c.from < 1000) return;
     coolFrames(c.frames, c.worst);
     c.from = 0;
-  }
-
-  /** The Last Stand takes the canvas (the board of the ordinary fights is hidden and not drawn) or gives it back. */
-  private hideBoard(hidden: boolean): void {
-    this.standOn = hidden;
-    if (hidden) this.towerView.dismiss();
-    document.body.toggleAttribute('data-stand', hidden);
-    this.world.visible = !hidden;
-    this.weather.root.visible = !hidden;
-    this.ghost.visible = false;
-    this.app.stage.renderable = true;
-    if (hidden) this.app.ticker.start();
-  }
-
-  /** The Tower's place at the camp is the Last Stand: a saved run carries on, else a new one begins with the party. */
-  private openStand(): void {
-    if (!modeShown('tower')) return;
-    if (!modeOpen(this.meta, 'tower') && !loadStand()) return;
-    void this.stand.open();
   }
 
   /** WAVE-DELAY (`loopRules.ts`): the loop as the watch sees it: when a frame last began, the frames or drawings at fault in a row,
@@ -2194,7 +2153,7 @@ class Game {
     }
     diagEvent(b.phase, `the picture could not be cured: the page was loaded again (${found})`);
     sessionStorage.setItem(CTX_RELOADED, String(Date.now()));
-    sessionStorage.setItem(CTX_RESUME, this.standOn ? 'stand' : 'run');
+    sessionStorage.setItem(CTX_RESUME, 'run');
     location.reload();
   }
 
@@ -2368,8 +2327,7 @@ class Game {
     const b = this.b;
     tips.update();
     // (ALTAR-CLEAR: the altar's chip in a Calamity fight; it only reads the battle)
-    updateAltarHud(this.standOn || this.homeUp ? undefined : b);
-    if (this.standOn) return;
+    updateAltarHud(this.homeUp ? undefined : b);
     if (this.homeUp && b.phase !== 'fight') {
       diagRest();
       // (MARCH-STUTTER: the board is left: the sheets kept on the graphics card for it may be taken back now)
@@ -2381,7 +2339,7 @@ class Game {
     diagFrame(b.phase);
     // (KING-FIRST 8: the king behind the rows, through the deploy and the fight; not in a duel or on the march)
     // (KING-DISC: through the march too, its disc gliding after the marching party)
-    this.guard('the king on the field', () => this.kingField.frame(dt, b, settings().ruler, kingShown({ phase: b.phase, duel: !!b.duel, stand: this.standOn, home: this.homeUp, marching: this.chain.active, on: settings().kingField !== false }), reducedMotion(), this.chain.partyFeet()));
+    this.guard('the king on the field', () => this.kingField.frame(dt, b, settings().ruler, kingShown({ phase: b.phase, duel: !!b.duel, home: this.homeUp, marching: this.chain.active, on: settings().kingField !== false }), reducedMotion(), this.chain.partyFeet()));
     // (EIDOLON-EPIC: the king on his disc steps out of an Eidolon's call: he fades as it begins and comes back once it is over, so nothing
     // of his stands in a strike's frame)
     {
@@ -3881,7 +3839,7 @@ class Game {
   /** Hold the fight where it is: the renderer stops stepping the battle (the sim is never touched), the shows and effects stand still,
    *  the sound's clock stops, and the picture is drawn at a few frames a second. `asked`: the player's own tap (else the page hid). */
   private pauseFight(why: 'player' | 'tips', asked: boolean): void {
-    if (this.b.phase !== 'fight' || this.standOn || this.homeUp) return;
+    if (this.b.phase !== 'fight' || this.homeUp) return;
     if (this.paused) return;
     this.paused = why;
     holdSound(true);
@@ -4076,7 +4034,7 @@ class Game {
       return { where: 'home', clear: !over && !h.covered && !gacha && !this.notices.due, tab: h.tab, runOn: h.runOn, claimable: h.claimable, stones: h.stones, castleOpen: h.castleOpen, gateCall: h.gateCall, sanctumFirst: h.sanctumFirst, shut: shutFeatures(this.meta) };
     }
     const run = this.run;
-    const armyRun = run.mode?.kind === 'army' && !this.auto && !this.standOn && !document.body.classList.contains('towerUp');
+    const armyRun = run.mode?.kind === 'army' && !this.auto && !document.body.classList.contains('towerUp');
     const held = this.sceneHold > 0 || this.hud.holding || this.eid.sheetOpen || this.duelShow.holding || !!this.ultm.queue.current || this.eid.long;
     const busy = !$('result').hidden || !$('bossCard').hidden || this.taunts.busy || !!this.duelWait || !!this.duelCard || this.chain.active || !!this.intro || this.paused === 'player' || this.waveTips.length > 0;
     const where = b.phase === 'deploy' ? 'deploy' : b.phase === 'fight' ? 'fight' : 'other';
@@ -6140,7 +6098,7 @@ class Game {
       // (and may teach a spell: QUIET-NOTICES, its card waits for the main menus)
       const taught = grantSpells(this.meta);
       if (taught.length) this.notices.owe((q) => oweSpells(q, taught));
-      // (the fight's cinematics, one after another: an army's last stand, a hero earned has its own reveal; the Calamity's end plays before its victory card)
+      // (the fight's cinematics, one after another: an army's first clear, a hero earned has its own reveal; the Calamity's end plays before its victory card)
       if (army && this.pay?.firstClear) void this.queueScene({ kind: 'armyClear', army: army.id });
       // (the stars this fight won may have opened the Calamity: its reveal, the portal, plays once, the moment it opens)
       if (modeShown('calamity') && modeOpen(this.meta, 'calamity')) void this.queueScene({ kind: 'calOpen' });

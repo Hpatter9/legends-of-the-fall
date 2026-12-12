@@ -12,7 +12,6 @@ a() {
 b() {
   CLIMB_ARMIES=4 node tools/balance.mjs --no-tables --climb --saves 120 > "$out/climb.txt" 2>&1
   node tools/dailyRate.mjs --days 120 > "$out/daily.txt" 2>&1
-  node tools/stand-balance.mjs --levels 1,10,30,100 --attempts 40 > "$out/stand.txt" 2>&1
   node tools/boss-big/run.mjs calamity --seeds 100 > "$out/calamity.txt" 2>&1
 }
 case $lane in a) a ;; b) b ;; *) a & b; wait ;; esac

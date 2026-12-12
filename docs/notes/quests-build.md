@@ -34,8 +34,8 @@ real-day time limits from ★3 with a cooldown on failure; 3 quests plus 1 campa
 - **Shop** (`chestShop.ts`): bronze 1, silver 3, gold 6 stones (prices, stock and gear unchanged).
 - **Daily chest**: 1 stone and one a bonus star (`DAILY_CHEST_STONES`, was 2). **Calamity**: 1 stone a draw (`CAL_STONES_PER_DRAW`, was 3), and the
   gold chests of a clear hold half their stones, rounded up (`StashChest.half`).
-- **Last Stand (and the old climb)**: chests of a run that does not pass the record are `dry` (`StashChest.dry`, no stones; crowns, tomes and gear as
-  before). A new best (`run.best > m.stand`; the old climb: `floors > prevBest`) holds stones as before. Both flags are read safely and are optional,
+- **The old climb**: chests of a run that does not pass the record are `dry` (`StashChest.dry`, no stones; crowns, tomes and gear as
+  before). A new best (`floors > prevBest`) holds stones as before. Both flags are read safely and are optional,
   so old saves load as they were.
 - **Quest pay** (`questPay.ts`): `questPay(stars, length)`, `rewardOf(q)` and `shareOf`. The stones are the design's table; a one- or two-star quest
   pays none (a two-star chain's total is 1), and its chest is `dry`. Crowns are the table's (150, 300, 600, 1,000, 1,600 for a Short; times 1.5, 2, 3)
@@ -119,7 +119,7 @@ and `length`, and a test keeps them within one of `starEstimate`. `starEstimate`
 ~165 new quests in all, with 26 new quest battles using protect, survive, race, spare and mutators:
 
 - `proving.ts`, `wanted.ts` (Q6): the Proving Grounds (Oswy Carne, a new giver) and the wanted posters.
-- `roadnew.ts`, `modes.ts` (Q6/Q7): the passersby (with the Pilgrim's Escort, a Cart in the River and the Long Way Round), the Last Stand, the Calamity
+- `roadnew.ts`, `modes.ts` (Q6/Q7): the passersby (with the Pilgrim's Escort, a Cart in the River and the Long Way Round), the Calamity
   (What Waits Under, a 5-part campaign) and the daily.
 - `heroesnew.ts` (Q7): the patrons (Edmund's 5-part campaign), Duchess (the Grand Goat Tour) and spoils.
 - `royalnew.ts`, `campaigns1.ts`, `campaigns2.ts` (Q8): the Crown's six stories (a campaign of 5 to 8 parts or a chain) and the twelve long campaigns by
@@ -131,8 +131,7 @@ and `length`, and a test keeps them within one of `starEstimate`. `starEstimate`
   allows offers of battles whose cast the save owns.
 
 **Approximations the writers had to make (the sim has no exact rider):** "no ranged hero" is a `without` list; Ravi's "only ultimate" is `most: 2` + `ultsIn`;
-the Last Stand's `oneRun` cannot tell runs apart (stand fights carry no run id); "no spell in the Last Stand" and the daily's bonus stars are approximated
-by other riders; a few ★2 quests carry a time limit (the design table has them; the owner's rule says time limits start at ★3: decide).
+the daily's bonus stars are approximated by other riders; a few ★2 quests carry a time limit (the design table has them; the owner's rule says time limits start at ★3: decide).
 **Untuned:** every new battle's `ease` is copied from the nearest existing battle and has not been measured (the probe party is behind the game).
 `race` and `survive` run on each wave's own clock.
 

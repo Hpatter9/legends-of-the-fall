@@ -52,7 +52,7 @@ turns it into the window: play from `LOOP_START`, loop `[LOOP_START + start, LOO
 
 | Track | Plays | Key, mode, bpm | Lead and palette | Drums | Breakdown (C) |
 |---|---|---|---|---|---|
-| `battle` | the daily, the Last Stand, spire floors, field fights | D minor, 156 | bright synth lead + violins; electric guitar takes A2; horn counter-line, brass stabs on the hook's rhythm, palm-muted guitars | rock kit, punchier kick and snare, gallop in A2 | trumpet and horns over synth arpeggios |
+| `battle` | the daily, spire floors, field fights | D minor, 156 | bright synth lead + violins; electric guitar takes A2; horn counter-line, brass stabs on the hook's rhythm, palm-muted guitars | rock kit, punchier kick and snare, gallop in A2 | trumpet and horns over synth arpeggios |
 | `orcs` | the Orc Warband | C minor, 146 | trumpets with horns an octave down, tuba under the bass, open power chords | war drums under the kit, war-drum fills | war drums and taiko, the horn and tuba call the hook, choir shouts |
 | `undead` | the Undead Legion | B minor, 150 | pipe organ (reeds) on the tune; choir "ooh" counter-line and pads; harpsichord runs | rock kit | the choir sings the hook over the organ's pedal; bells, a gong |
 | `beasts` | the Beast Horde | E minor, 160 | horns, a trumpet in A2, a flute in B; pizzicato | hand drums, frame drum, shaker, taiko fills | drums alone with the horns |
@@ -132,7 +132,7 @@ golems: 0.58, boss: 0.6, calbattle: 0.54, camp: 1.19, triumph: 0.9, victory: 1.5
 - `src/render/epicMusic.ts`: `ARMY_TRACKS` (the nine), `MusicId` has them (`battle2` and `battle3` are gone, their files deleted),
   `SYNTH_OF` falls each back to the synthesised battle, `loopWindow`.
 - `src/render/battleMusic.ts`: `trackOfRun` gives an army run its army's own track at every tier (`armyTrack`), a one-wave boss army
-  `boss`, the daily, the Last Stand (`standTrack`), spire floors and field fights the general `battle`, any boss fight alone `boss`, the
+  `boss`, the daily, spire floors and field fights the general `battle`, any boss fight alone `boss`, the
   Calamity `calbattle` (or `boss`). It still reads only what holds for the whole battle, so the track never changes wave to wave.
   `BATTLE_TRACKS` and `depthLevel` are gone: the seed and the depth no longer pick.
 - `build.mjs` already copies every `src/audio/*.opus` into `out/web/audio/` and lists it in the service worker (offline).
@@ -140,7 +140,7 @@ golems: 0.58, boss: 0.6, calbattle: 0.54, camp: 1.19, triumph: 0.9, victory: 1.5
 ## Tests (changed for the owner's new requirement)
 
 - `test/battle-music.test.ts`: "battles differ from run to run: an army by its seed (the top tiers the hardest track), the daily
-  by its day" is now "each army plays its own track ... at every tier; the daily and the Last Stand the general one" (every army has
+  by its day" is now "each army plays its own track ... at every tier; the daily the general one" (every army has
   its own track and file, no two share one, the seed no longer picks); the single-fight test's spire floors by depth now all take
   the general track; the music-state test uses `orcs` for the old `battle2`.
 - `test/epic-music.test.ts`: the track list has the army tracks and not `battle2`/`battle3`; the total-size bound is raised (below);
@@ -190,7 +190,7 @@ Three examples to listen to before merging (sent separately): **the theme demo**
 | Golem Foundry | `golems` | square-wave synth, synth arpeggios, anvils |
 | any boss alone | `boss` | the hook in fragments, the flat second, guitar, organ and choir |
 | the Calamity | `calbattle` | everything at once, the fastest |
-| daily, Last Stand, spire, field | `battle` | the plainest version: synth lead and violins, then the guitar |
+| daily, spire, field | `battle` | the plainest version: synth lead and violins, then the guitar |
 
 Questions for you: is the hook catchy enough (if not, it is one line in `theme.mjs` and every track follows)? Is any army's flavour
 wrong for it? Is 7.7 MB of music acceptable, or should the battle tracks drop to a lower bitrate?

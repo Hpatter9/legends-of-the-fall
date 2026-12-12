@@ -445,8 +445,7 @@ export function recycle(run: Run, heroId: number): number | null {
 /** Whether a hero is the last of its kind among a quest battle's required cast (it cannot be recycled). */
 export const isCastHero = (run: Run, h: Owned): boolean => run.mode?.kind === 'quest' && run.mode.cast.includes(h.kind) && run.roster.filter((x) => x.kind === h.kind).length <= 1;
 
-/** TEN-LIVES: whether a run has lives at all: every run but the tower's and the Calamity's, which fail their own way (the Last Stand
- *  is not a run of this kind). */
+/** TEN-LIVES: whether a run has lives at all: every run but the tower's and the Calamity's, which fail their own way. */
 export const hasLives = (run: Run): boolean => !run.tower;
 /** The lives a run starts with: `LIVES`, less a cursed march's price. */
 // (KEPT-RELICS: and the Marrow Chalice's)

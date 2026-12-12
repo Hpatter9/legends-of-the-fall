@@ -8,14 +8,14 @@ own; schools, ranks and Decrees follow in later batches.
 
 - `fillMana` (`src/sim/spells.ts`): what will not fit in the bar goes to `SpellState.spill`, up to `SPILL_MAX` (10). As soon as a cast makes
   room, the spill pours back into the bar at the next tick. A king who waits for the right moment loses nothing.
-- The bar reads "10/10 +4" while spill waits (`manaText`, on the main fight screen and in the Last Stand).
+- The bar reads "10/10 +4" while spill waits (`manaText`, on the main fight screen).
 - A fight that never fills the bar has no spill and plays exactly as before (`spill` stays unset).
 - Batch 2 sends the spill to the ruler's Decree meter instead.
 
 ## 2. Damage spells grow with the foes
 
 - `kingMight(b)`: `max(1, (foeBoost.hp / 1.4) ^ 0.5)`. `Battle.foeBoost.hp` is the health boost the fight's foes were made with (the army, the
-  tier, the wave, the mode; the Last Stand sets it wave by wave). 1.4 is about the first army's, so the first armies play as before.
+  tier, the wave, the mode). 1.4 is about the first army's, so the first armies play as before.
 - It multiplies Meteor, Meteor Shower, Smite, Chain Lightning, Earthquake, Light Lance (through `strike`) and Poison Cloud's bites, before the
   foe's defence comes off. Heal, Shield, Bulwark and Renewal were shares of health already.
 - The boost by cell (the bot's fights): Orc Warband 1: 1.38 (might 1); Beast Packs 15: 2.8 (1.4); the Labyrinth 35: 8.0 (2.4); the Infernal
@@ -31,8 +31,8 @@ own; schools, ranks and Decrees follow in later batches.
 
 ## 4. Bigger orbs, and the hint off the board
 
-- The spell orbs, the mana box and the Auto switch are **48 px** (they were 40), on the main fight screen and in the Last Stand
-  (`src/fightHud.css`); the Last Stand's countdown and notes moved down 8 px to match.
+- The spell orbs, the mana box and the Auto switch are **48 px** (they were 40), on the main fight screen
+  (`src/fightHud.css`).
 - The hint is one short line ("Meteor: tap a tile · tap the orb to cancel") above the orbs, over the top bar's status line, so it no longer
   covers the board. The spell's full words stay on the orb's title and in the spellbook.
 
@@ -42,7 +42,7 @@ own; schools, ranks and Decrees follow in later batches.
   catches strictly more. That means foes for a harm spell, health missing for Heal and Renewal, heroes for a buff or Shield, a fallen hero for
   Resurrect, and the fullest column (sideways only) for Light Lance. Between equals it keeps the tile, then prefers a straight step to a diagonal.
   Blink, the wolves and the spells that need no tile are not moved.
-- The page snaps the preview and the cast the same way (`main.ts`, `standView.ts`), so what the player sees is what lands. The cast is an
+- The page snaps the preview and the cast the same way (`main.ts`), so what the player sees is what lands. The cast is an
   ordinary `castSpell` on the snapped tile, so the fight's log replays it.
 
 ## What it does (the casting bot, `node tools/king-spells-design/run.mjs 8`, Heal, Meteor, Haste)
@@ -63,4 +63,4 @@ The difficulty is re-measured to the owner's pace in the last batch, once the sc
   without a boost, growing with it), a boosted Smite, the snap (harm, heal, ties, Blink, Rally, Lance), and Auto's crowd of two.
 - `test/spells-identity.test.ts`: `spells` re-recorded, the only scenario that casts damage spells on boosted foes (said in its header).
 - Shots at 393x852, 360x780 and 412x915: `docs/samples/king-spells-b1-aim-armed-*.png` (the hint), `king-spells-b1-aim-spill-*.png` ("10/10
-  +1"), `king-spells-b1-auto-cast-393.png` (Auto's first cast), `king-spells-b1-stand-393.png` (the Last Stand's larger orbs).
+  +1") and `king-spells-b1-auto-cast-393.png` (Auto's first cast).

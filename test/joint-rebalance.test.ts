@@ -5,12 +5,12 @@ import { armyRun, foeProfOf, startStage } from '../src/sim/run';
 import { calamityRun, towerRun } from '../src/sim/modes';
 import { startedMeta } from '../src/sim/meta';
 import { blowStatsOf } from '../src/sim/blow';
-import { CAL_PROF_PER, depthProficiency, DEPTH_PROF_MAX, foeStatsOf, JOINT, SPIRE_PROF_PER, STAND_PROF_PER, TIER_PROFICIENCY } from '../src/sim/stats';
+import { CAL_PROF_PER, depthProficiency, DEPTH_PROF_MAX, foeStatsOf, JOINT, SPIRE_PROF_PER, TIER_PROFICIENCY } from '../src/sim/stats';
 import { UNITS } from '../src/sim/units';
 
 // The joint rebalance (docs/notes/joint-rebalance.md; the D&D stats design's batch 7 with the skills overhaul's batch 8): the rules batches 4
-// to 6 held back are on, each a switch (`JOINT`), and the foes fight at their army tier's proficiency, or their depth's in the spire, the
-// Calamity and the Last Stand. A fresh party's first wave is eased a little.
+// to 6 held back are on, each a switch (`JOINT`), and the foes fight at their army tier's proficiency, or their depth's in the spire and the
+// Calamity. A fresh party's first wave is eased a little.
 
 test('every held-back rule is on in the game', () => {
   assert.deepEqual(Object.values(JOINT), Object.values(JOINT).map(() => true));
@@ -31,8 +31,6 @@ test("the foes' proficiency: an army's by its tier (Normal +2 to Mythic +6), the
   assert.equal(depthProficiency(1, 2), 2);
   assert.equal(depthProficiency(2, 2), 2);
   assert.equal(depthProficiency(3, 2), 3);
-  assert.equal(depthProficiency(1, STAND_PROF_PER), 2);
-  assert.equal(depthProficiency(1 + STAND_PROF_PER, STAND_PROF_PER), 3);
   assert.equal(depthProficiency(999, 1), DEPTH_PROF_MAX);
   const spire = towerRun(5, startedMeta(5));
   assert.equal(foeProfOf(spire), depthProficiency(spire.tower!.act, SPIRE_PROF_PER));

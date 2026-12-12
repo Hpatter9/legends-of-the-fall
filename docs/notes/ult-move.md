@@ -23,8 +23,8 @@ box of its own, `#ultDock` (made in `Game.wire`), at the top of the bottom-left 
   8 px gap as between Advance and the horn (`COLUMN_GAP`). If the tactic button does not show, the switch takes its place; if the horn
   does not show either (no Eidolon bound), the column starts on the panel's edge, as Advance already did. The page lays it out again when
   the tactic button or the dock changes size (`watchTopHud`).
-- **When:** only in a fight, as Advance (`body[data-phase='fight']:not([data-stand])`, `combatKing.css`). It never showed on the deploy
-  screen and still does not. The Last Stand's own switch, in its orb row, is unchanged.
+- **When:** only in a fight, as Advance (`body[data-phase='fight']`, `combatKing.css`). It never showed on the deploy
+  screen and still does not.
 - **Behaviour:** unchanged. The same element moves, so its tap, its lit and unlit pictures (`auto-ult.webp`, `auto-ult-lit.webp`), its
   "ULT" label and its hiding until a hero has an ultimate (FIRST-HOUR 2) all stay as they were.
 - **The lists that knew it by the top row** now name `#ultDock` too: the parts a toast keeps clear of (`FIGHT_HUD`, `hudClear.ts`), the

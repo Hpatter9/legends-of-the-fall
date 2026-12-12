@@ -177,8 +177,6 @@ and the trials'.
 
 ## Compromises
 
-- **The Last Stand** has no entrance. Its boss waves bring no boss fighter: they are bigger waves of the armies' ordinary foes
-  (`stand.ts`), with its own banner and sting.
 - **No bow.** The wave's foes step aside rather than bow: no foe sheet has a bow, and their hurt rows read as a flinch.
 - **Plain attack for most flexes.** Of the armies' 19 bosses, only the Lich King and the Oni King have a skill cast row (`attack2`) on
   their sheets; the other 17 flex with their attack row, their only move, which is also the strongest they have. None has a roar of its

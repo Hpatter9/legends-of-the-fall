@@ -7,8 +7,6 @@
 /** The pictures' sizes in scene pixels (src/art/camp/ from tools/camp/prep.py; the rest are the castle's own). */
 export const SIZES: Record<string, [number, number]> = {
   gate: [137, 127],
-  tower: [79, 134],
-  tower_locked: [79, 134],
   board: [46, 78],
   tent1: [103, 66],
   tent2: [105, 67],
@@ -100,8 +98,9 @@ export interface Camp {
   /** The cart on the left; its bed is the chest stash's mount. */
   cart: { x: number; y: number };
   stash: Rect;
-  /** The places: the Tower on the left, the Daily board on the right, the Calamity's portal in the road inside the gate. `x` is a place's centre, `foot` the foot line of its picture, `plate` its name plate and `box` the tap box (picture and plate together). */
-  places: { tower: Place; daily: Place; calamity: Place; road?: Place };
+  /** The places: the Daily board on the right, the Calamity's portal in the road inside the gate (and the Long Road's signpost on the
+   *  Overlook). `x` is a place's centre, `foot` the foot line of its picture, `plate` its name plate and `box` the tap box (picture and plate together). */
+  places: { daily: Place; calamity: Place; road?: Place };
   /** The first row of scene pixels the Battle! button covers. */
   buttonTop: number;
 }
@@ -163,7 +162,6 @@ export function campLayout(w: number, h: number): Camp {
     cart,
     stash: { x: cart.x - 78, y: cart.y - 84, w: 156, h: 66 },
     places: {
-      tower: place(side, gateY + 36, SIZES.tower[1]),
       daily: place(w - side, gateY + 36, SIZES.board[1]),
       calamity: place(cx, gateY + 42, PLACE.portal),
     },

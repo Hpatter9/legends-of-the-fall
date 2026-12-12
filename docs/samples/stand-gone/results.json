@@ -1,0 +1,59 @@
+[
+  {
+    "width": 393,
+    "cardsOpen": [],
+    "toast": "The Last Stand has been retired: 1088 crowns and 3 summoning stones paid for 11 waves of an unfinished run (1 chest to your stash); 2 achievements retired with it",
+    "slotLeft": null,
+    "meta": {
+      "crowns": 10238,
+      "stones": 28,
+      "achievements": [
+        "firstWin"
+      ],
+      "chests": 1
+    },
+    "camp": {
+      "tower": false,
+      "pageW": 393
+    },
+    "errors": []
+  },
+  {
+    "width": 360,
+    "cardsOpen": [],
+    "toast": "The Last Stand has been retired: 1088 crowns and 3 summoning stones paid for 11 waves of an unfinished run (1 chest to your stash); 2 achievements retired with it",
+    "slotLeft": null,
+    "meta": {
+      "crowns": 10238,
+      "stones": 28,
+      "achievements": [
+        "firstWin"
+      ],
+      "chests": 1
+    },
+    "camp": {
+      "tower": false,
+      "pageW": 360
+    },
+    "errors": []
+  },
+  {
+    "width": 412,
+    "cardsOpen": [],
+    "toast": "The Last Stand has been retired: 1088 crowns and 3 summoning stones paid for 11 waves of an unfinished run (1 chest to your stash); 2 achievements retired with it",
+    "slotLeft": null,
+    "meta": {
+      "crowns": 10238,
+      "stones": 28,
+      "achievements": [
+        "firstWin"
+      ],
+      "chests": 1
+    },
+    "camp": {
+      "tower": false,
+      "pageW": 412
+    },
+    "errors": []
+  }
+]

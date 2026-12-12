@@ -130,17 +130,6 @@ export async function checkBattleReports(page, { prefix, w }) {
   await page.locator('#asumOk').click();
   check('replay summary closes', await page.locator('#autoSum').isHidden());
 
-  await page.evaluate(() => { const g = window.__game; g.meta.opened = [...new Set([...g.meta.opened, 'castle', 'tower'])]; g.home.go(() => g.openStand()); });
-  await page.locator('.stPick').waitFor({ state: 'visible' });
-  await page.getByRole('button', { name: 'Auto fill', exact: true }).click();
-  await page.locator('.stPick .primary').click();
-  await page.locator('.stStart').click();
-  await page.evaluate(() => { const s = window.__game.stand.state; s.king.hp = 0; s.king.alive = false; s.b.phase = 'lost'; });
-  await page.locator('.stEnd').waitFor({ state: 'visible', timeout: 30000 });
-  await page.locator('.stEnd .jrTitle').click();
-  await shot('last-stand-end-fixture', '#stand .stEndCard', 'combat-crimson.png');
-  await page.getByRole('button', { name: 'Home', exact: true }).last().click();
-  check('Last Stand end returns Home', await page.locator('#stand').isHidden());
   const asset = await page.request.get(new URL('ui/combat-crimson.png', page.url()).href);
   check('crimson asset loads', asset.ok());
   if (w === 393) {

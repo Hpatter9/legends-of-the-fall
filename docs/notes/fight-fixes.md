@@ -50,8 +50,7 @@ What locked it: a drag panned the board but only paused the fight camera's follo
 the fighters; and there was no zoom at all in a normal fight (no pinch, no wheel).
 
 - New `src/render/fightCam.ts` (pure, tested in `test/fight-cam.test.ts`): `zoomLimits` (out to a little past the whole board, in to about
-  four screen px an art px), `pinchZoom`, `wheelZoom` and `zoomAbout` (a zoom about the fingers that also pans as they move), the same ideas as
-  the Last Stand's `standCam.ts`.
+  four screen px an art px), `pinchZoom`, `wheelZoom` and `zoomAbout` (a zoom about the fingers that also pans as they move).
 - `src/main.ts`: a second finger on the board starts a pinch (a hero being dragged in the deploy stays where it was); a mouse wheel zooms about
   the pointer. A pan, pinch or wheel in a fight sets `manualCam`: the follow (`follow`), the effects' pushes (`leanIn`) and the boss's form
   change push (`pushOnPhase`) leave the camera alone, and a resize keeps it (clamped over the board). The boss card or a destination reveal in

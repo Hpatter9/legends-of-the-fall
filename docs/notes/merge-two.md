@@ -91,8 +91,7 @@ x2.4 as at x4.1, and they stood out at tier 3 too, so it is how their kits grow 
 does not help them. Fixing them is a kit change, outside this branch. Hero parity at grade 1 (levels 1 and 30, the owner's 6 points) is
 untouched: `gradeMult(1)` is 1.
 
-Untouched by construction: **the Last Stand** (its heroes are grade 1 and never merge; its scenario hash in `test/ailments-identical.test.ts`
-is the one recorded on main) and **the Calamity** (no merging; its hash is unchanged too). The tier-3 skills now come into the armies
+Untouched by construction: **the Calamity** (no merging; its scenario hash in `test/ailments-identical.test.ts` is unchanged). The tier-3 skills now come into the armies
 routinely (rank 3 was 2% of the last wave's heroes, now about half): the smaller stat steps pay for them.
 
 ## Tests

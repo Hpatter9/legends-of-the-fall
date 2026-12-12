@@ -1,5 +1,5 @@
-// Frame strips of a seated ruler for docs/notes/starter-king.md (the thrones held still): the castle's throne and the Last Stand's dais,
-// four crops STEP ms apart (default 350, the old seated cycle's frame length), for a few rulers. LABEL names the strip (before / after).
+// Frame strips of a seated ruler for docs/notes/starter-king.md (the throne held still): the castle's throne, four crops STEP ms apart
+// (default 350, the old seated cycle's frame length), for a few rulers. LABEL names the strip (before / after).
 //   npm run web && PORT=8263 LABEL=after node tools/rulers/seat-strip.mjs     (crops go to out/seat-strip/<label>-*.png)
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -42,26 +42,7 @@ for (const ruler of rulers) {
     await page.screenshot({ path: `out/seat-strip/${label}-castle-${ruler}-${i}.png`, clip: box });
     await page.waitForTimeout(Number(process.env.STEP ?? 350));
   }
-  await page.evaluate(() => window.__game.home.go(() => void window.__game.stand.open()));
-  await page.getByRole('button', { name: 'To the keep', exact: true }).click();
-  await page.waitForFunction(() => !!window.__game.stand.hall.king);
-  if (await page.locator('#tipSkip').isVisible()) await page.locator('#tipSkip').click();
-  await page.waitForTimeout(1500);
-  const kb = await page.evaluate(() => {
-    const k = window.__game.stand.hall.king;
-    const b = k.getBounds();
-    const cv = k.parent ? document.querySelector('canvas') : null;
-    // (Pixi bounds are in the stage's pixels; the stage fills the page at the device's resolution)
-    const res = window.__game.stand.app?.renderer?.resolution ?? 1;
-    return { x: b.x / res, y: b.y / res, w: b.width / res, h: b.height / res };
-  });
-  const pad = 14;
-  const clip = { x: Math.max(0, kb.x - pad), y: Math.max(0, kb.y - pad), width: kb.w + pad * 2, height: kb.h + pad * 2 };
-  for (let i = 0; i < 4; i++) {
-    await page.screenshot({ path: `out/seat-strip/${label}-stand-${ruler}-${i}.png`, clip });
-    await page.waitForTimeout(Number(process.env.STEP ?? 350));
-  }
-  console.log(ruler, 'castle', JSON.stringify(box), 'stand', JSON.stringify(clip));
+  console.log(ruler, 'castle', JSON.stringify(box));
   await ctx.close();
 }
 await browser.close();

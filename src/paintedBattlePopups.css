@@ -3,7 +3,6 @@
 .fhSheet .fsCard,
 #tacticSheet .tacCard,
 #events .evcard,
-#stand .stSheetCard,
 :is(#marchOrders, #relicCard) .om {
   box-sizing: border-box;
   border: 6px solid transparent;
@@ -34,7 +33,6 @@
 .fhSheet .fsCard button,
 #tacticSheet .tacCard button,
 #events .evcard :is(button, .opt, .pick),
-#stand .stSheetCard button,
 :is(#marchOrders, #relicCard) .om button {
   border: 2px solid transparent;
   border-image: url(ui/combat-skill.png) 28 fill / 6px / 0 stretch;
@@ -54,7 +52,6 @@
 .fhSheet .fsCard button:focus-visible,
 #tacticSheet .tacCard button:focus-visible,
 #events .evcard button:focus-visible,
-#stand .stSheetCard button:focus-visible,
 :is(#marchOrders, #relicCard) .om button:focus-visible {
   outline: 2px solid #ffe4a5; outline-offset: 2px;
 }
@@ -81,16 +78,6 @@
 #events .evcard .opt em { color: #f3d391; }
 #events .evcard button:disabled { opacity: .5; }
 
-#stand .stSheet { padding: 14px 10px; }
-#stand .stSheetCard { margin-top: env(safe-area-inset-top); max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px); padding: 30px 12px 12px; overflow: hidden; }
-#stand .stSheetCard h2 { color: #f1d29a; }
-#stand .stSheetList { min-height: 0; max-height: none; flex: 1 1 auto; gap: 8px; padding: 2px; }
-#stand .stSheetRow { flex-shrink: 0; border: 1px solid #9c8051; background: #07110c99; padding: 9px; font: 400 14px/1.3 var(--body); }
-#stand .stSheetHead { align-items: center; }
-#stand .stSheetHead span { color: #f0d6a6; }
-#stand .stSheetHead em { white-space: nowrap; flex-shrink: 0; }
-#stand .stSheetPic { flex: none; image-rendering: auto; }
-#stand .stResume { flex-shrink: 0; width: 100%; }
 :is(#marchOrders, #relicCard) .omTitle { color: #f1d29a; }
 :is(#marchOrders, #relicCard) .omWell { background: #07110c99; border-color: #9c8051; }
 :is(#marchOrders, #relicCard) .omFoot { background: #0c1810; }

@@ -36,8 +36,8 @@ heroes where they stand on the next deploy's board (going home lets them go).
 | Talents | the Upgrades list's "Auto all talents" | the hero's talent row |
 | A rank or an awakening | a hero page's Rank up / Awaken card (the dossier, the camp's chevron, the awaken panel) | the middle of the page, where the card stood |
 
-Not covered: a level gained from an XP tome on the hero page, the Last Stand's bought levels and the Calamity's own levels (runs with levels of
-their own; `run.local` is skipped at the wave's end), and talents picked one by one in the tree. Each could take a plate the same way if the owner wants.
+Not covered: a level gained from an XP tome on the hero page, the Calamity's own levels (a run with levels of
+its own; `run.local` is skipped at the wave's end), and talents picked one by one in the tree. Each could take a plate the same way if the owner wants.
 
 ## How
 

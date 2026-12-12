@@ -1,7 +1,7 @@
 // The Nemesis War (`docs/notes/nemesis-1.md`) adds hooks to the fight (`Unit.nem`, the damage-taken step, the ailments' immunities) and a
 // nemesis may take a foe's place in an army's wave. A fight with no nemesis in it must play out exactly as it did before: these twelve army
-// waves were played on the code as it stood before the War's hooks landed (main 0.376.0), and their outcomes are pinned here, as
-// `stand-regression.test.ts` pins the ordinary fights for the Last Stand. (BATTLE-FEEL, docs/notes/battle-feel.md, re-pinned three of the eight from
+// waves were played on the code as it stood before the War's hooks landed (main 0.376.0), and their outcomes are pinned here.
+// (BATTLE-FEEL, docs/notes/battle-feel.md, re-pinned three of the eight from
 // the test's own output: a melee hero now walks for the foe it can strike soonest, and changes places with a still shooter of its own in a gap.) (HEROES-JOIN 2, docs/notes/heroes-join-2.md, re-pinned them again from the test's own
 // output: eleven more heroes in the roster move the pools and means the fights are sized against.) (HEROES-JOIN, docs/notes/heroes-join.md, re-pinned them from the test's
 // own output: nine more heroes in the roster move every hero's pools, which the fights are sized against.)

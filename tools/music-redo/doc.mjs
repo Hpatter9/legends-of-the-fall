@@ -20,7 +20,7 @@ const OLD = [
   ['camp', 'The home screen and all its tabs (camp, Castle map, Heroes, War Room, summoning, hall, shop)', 'Warm, wistful gothic town theme', 'Loop', 'camp'],
   ['tavern', 'Nowhere now (the tavern became a camp tab; its place still names it)', 'Lighter town theme', 'Loop', 'camp'],
   ['deploy', 'The board before and between fights (placing, merging, spells)', 'Tense planning', 'Loop', 'deploy'],
-  ['battle', 'Every fight, unbroken wave to wave: armies, the Daily, the Trial, quests, the Last Stand, Calamity spots', 'Heroic, driving: the main theme', 'Loop (4-bar intro once)', 'battle'],
+  ['battle', 'Every fight, unbroken wave to wave: armies, the Daily, the Trial, quests, Calamity spots', 'Heroic, driving: the main theme', 'Loop (4-bar intro once)', 'battle'],
   ['boss', 'A boss\'s wave (crossfades in, back to `battle` after); a boss entrance\'s impact', 'The main theme, heavier and faster', 'Loop (intro once)', 'boss'],
   ['victory', 'Once, as a battle is won (leads into `triumph`)', 'Fanfare', 'Once', 'victory'],
   ['defeat', 'Once, as a battle is lost for good', 'Sombre sting', 'Once', 'defeat'],

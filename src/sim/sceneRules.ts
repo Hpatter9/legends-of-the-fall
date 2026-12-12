@@ -125,8 +125,6 @@ export function momentText(mo: Moment): string {
       return 'Duchess joins a fight.';
     case 'castle':
       return 'A building of the castle is raised.';
-    case 'spire':
-      return `The Last Stand, at wave ${mo.floor}.`;
     case 'bossForm':
       return 'A boss changes form.';
     case 'mythic':
@@ -165,8 +163,8 @@ export interface SceneRow {
   more?: number;
 }
 
-/** The moments only the Last Stand or the Calamity bring about. */
-const MODE_MOMENTS: ReadonlySet<string> = new Set(['calOpen', 'calBoss', 'calVictory', 'calAct', 'spire', 'elite', 'ascension']);
+/** The moments only the Calamity brings about. */
+const MODE_MOMENTS: ReadonlySet<string> = new Set(['calOpen', 'calBoss', 'calVictory', 'calAct', 'elite', 'ascension']);
 
 /** Whether scene `id` can only be played by a mode that is hidden just now. */
 export const sceneOfHiddenMode = (id: string): boolean => {

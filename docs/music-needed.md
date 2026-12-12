@@ -64,7 +64,7 @@ old tavern and tower themes are no longer needed on their own).
 
 ### Hold the Line (Battle) (`battle`, priority 1)
 
-- **Plays:** Every fight: every wave of an army run, the Daily, the Weekly Trial, a quest, the Last Stand, a Calamity spot. It plays on unbroken from wave to wave and through the breaks between them.
+- **Plays:** Every fight: every wave of an army run, the Daily, the Weekly Trial, a quest, a Calamity spot. It plays on unbroken from wave to wave and through the breaks between them.
 - **Mood:** Driving, heroic, under pressure: the party holding the line. Exciting but never shrill: it sits under the fight's own sounds for minutes at a time.
 - **Brief:** Heroic, relentless battle music under pressure: unison horns and trombones over a galloping low-string ostinato, taiko and timpani, choir stabs. Around 120 to 140 BPM, minor, high and even energy with no quiet middle (it plays for minutes under the fight).
 - **Length:** loops (any length from about 1:15: the game cuts its own loop).
@@ -287,7 +287,7 @@ old tavern and tower themes are no longer needed on their own).
 | `camp` | The home screen and all its tabs (camp, Castle map, Heroes, War Room, summoning, hall, shop) | Warm, wistful gothic town theme | Loop | `camp` |
 | `tavern` | Nowhere now (the tavern became a camp tab; its place still names it) | Lighter town theme | Loop | `camp` |
 | `deploy` | The board before and between fights (placing, merging, spells) | Tense planning | Loop | `deploy` |
-| `battle` | Every fight, unbroken wave to wave: armies, the Daily, the Trial, quests, the Last Stand, Calamity spots | Heroic, driving: the main theme | Loop (4-bar intro once) | `battle` |
+| `battle` | Every fight, unbroken wave to wave: armies, the Daily, the Trial, quests, Calamity spots | Heroic, driving: the main theme | Loop (4-bar intro once) | `battle` |
 | `boss` | A boss's wave (crossfades in, back to `battle` after); a boss entrance's impact | The main theme, heavier and faster | Loop (intro once) | `boss` |
 | `victory` | Once, as a battle is won (leads into `triumph`) | Fanfare | Once | `victory` |
 | `defeat` | Once, as a battle is lost for good | Sombre sting | Once | `defeat` |

@@ -214,7 +214,7 @@ build before the guarded drawing too.
 | `BoardView.columns` (the column cache's `destroy`) | a painted column | only when nothing holds it; every holder destroys its sprites before it lets go (`retire`, `dropOld`, the build, the bakes). `build(keepOld)` with a board still built would let go with the tiles up, but its one caller demotes first. A rim's near columns ride on the board's own leases; `demote` now takes the rim down first |
 | `BoardLife.light` | the dark layer | yes: the sprite and its picture go together |
 | `blenderFxArt.drop` | an effect's atlas | yes by its own rule: every frame is pointed at an empty picture first (read only; not my file) |
-| `standView`, `standHall`, `fieldView`, `sceneView`, `assaultScene` | their own stages | not on the fight's stage |
+| `fieldView`, `sceneView`, `assaultScene` | their own stages | not on the fight's stage |
 
 No second fault of the kind was found.
 

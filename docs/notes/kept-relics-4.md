@@ -22,7 +22,6 @@ With the gear off:
 | Hester's shelves (`stallView.ts`) | The Gear, Sell, Repair and Enchant tabs go. She has Books, Relics, Tomes and Chests. A way in that asked for a tab she no longer has opens on Books. |
 | Rustam's caravan and the Gloaming Dealer (`traders.ts`) | Their pieces are still drawn, so the rest of their stock is as it was, but are not on their carts. |
 | A Calamity clear (`payClear`) | A Legendary relic's shards in the piece's place (`CLEAR_RELIC_SHARDS`, 4; 8 from level 6, where the piece was Mythic), from the same stream. The clear's screen shows them. |
-| The Last Stand's end | A piece's chance is a bundle of relic shards, as a chest of its quality holds. |
 | The tower's end (an old climb) | No piece. |
 | A boss's trophy (`settleFinds`) | `TROPHY_SHARDS` (2) shards of its army's relic (`ARMY_RELIC`), every trophy; a run that is no army's draws its relic from its seed. The run's end shows them under Found. |
 | The named Legends (`claimLegends`) | None found. Their verses stay in the codex as story. |

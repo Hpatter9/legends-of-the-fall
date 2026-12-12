@@ -2,7 +2,7 @@
 // level, grade and awakening, its health and stats as the fight would use them, its traits and what it wears, and each of its moves (skill
 // 1, skill 2 locked below level 10, skill 3 below level 20, the ultimate locked below level 30), read through the fight HUD's own skill-sheet rules (`sheetOf`), so
 // a re-costed or renamed skill shows as it now is. A foe's or a boss's stats, its family, its kit, its second form (`PHASE2`) and the
-// codex's tips (`tipsOf`); the summons, the Last Stand's king and Duchess get small cards of their own. Pure: it only reads the battle,
+// codex's tips (`tipsOf`); the summons, the ruler and Duchess get small cards of their own. Pure: it only reads the battle,
 // the unit and the data tables, and never changes either (a bench hero not on the board is read from a unit made on a scratch copy of
 // the battle, `previewUnit`); no DOM, no Pixi, so the tests read it.
 
@@ -281,7 +281,7 @@ export function infoOf(b: Battle, u: Unit, opts: InfoOpts = {}): UnitInfo {
     };
   }
   if (u.def === 'standKing')
-    return { ...base, kind: 'king', name: def.name, sub: def.role, moves: kitMoves(kit), note: 'His health is the run’s: if the King falls, the Last Stand is over.' };
+    return { ...base, kind: 'king', name: def.name, sub: def.role, moves: kitMoves(kit), note: 'The ruler of the keep.' };
   if (u.def === 'duchess')
     return { ...base, kind: 'duchess', name: def.name, title: 'Her Grace the court goat', sub: def.role, moves: kitMoves(kit), note: 'She fights for herself, and may wander where she likes.' };
   if (u.side === 'hero') {

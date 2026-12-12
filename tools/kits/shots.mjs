@@ -2,7 +2,6 @@
 // and a few signature kits in action; page errors are checked throughout. Run after `npm run web`: node tools/kits/shots.mjs [only]
 // Writes docs/samples/hero-kits-*.png.
 import { serve, launch, boot as plainBoot, calamityFight } from '../battle-ui/lib.mjs';
-import { boot as standBoot, enter as standEnter } from '../stand/lib.mjs';
 import { mkdirSync } from 'node:fs';
 import * as esbuild from 'esbuild';
 
@@ -147,24 +146,6 @@ if (!only || only === 'calamity')
     check(`the Calamity's fight has the hero bar (${w})`, bar.tiles >= 1 && bar.h > 0 && !bar.overflow, JSON.stringify(bar));
     await page.screenshot({ path: out('calamity', w) });
     check(`no page errors (calamity ${w})`, errors.length === 0, errors.join('|'));
-    await ctx.close();
-  }
-
-// the Last Stand: eight heroes in two rows
-if (!only || only === 'stand')
-  for (const [w, h] of SIZES) {
-    const { ctx, page, errors } = await standBoot(br, w, h, 30);
-    await standEnter(page);
-    await page.evaluate(() => document.querySelector('.stStart')?.click());
-    await page.waitForTimeout(4000);
-    const bar = await page.evaluate(() => {
-      const r = document.querySelector('.stHeroes')?.getBoundingClientRect();
-      const tiles = [...document.querySelectorAll('.stHeroes .hb')].map((t) => t.getBoundingClientRect());
-      return { shown: !!r && r.height > 0, h: r?.height, tiles: tiles.length, right: Math.max(...tiles.map((t) => t.right)), rows: new Set(tiles.map((t) => Math.round(t.top))).size, overflow: document.documentElement.scrollWidth > innerWidth };
-    });
-    check(`the Last Stand bar: eight heroes in two rows (${w})`, bar.shown && bar.tiles === 8 && bar.rows === 2 && bar.right <= w && !bar.overflow && bar.h < 110, JSON.stringify(bar));
-    await page.screenshot({ path: out('stand', w) });
-    check(`no page errors (stand ${w})`, errors.length === 0, errors.join('|'));
     await ctx.close();
   }
 

@@ -24,14 +24,12 @@ import {
   handIn,
   heroesOwnedFor,
   needMet,
-  noteQuests,
   offerAfterFight,
   payReward,
   questFightOf,
   readQuests,
   refreshOffers,
   slotOf,
-  standFight,
   timesDone,
   ultsIn,
   type QuestFight,
@@ -42,7 +40,7 @@ import { NEW_QUESTS } from '../src/sim/questData/newQuests';
 import { GWEN_REMARKS } from '../src/sim/questData/gwen';
 import { setModesHidden } from '../src/sim/hiddenModes';
 
-// (the Last Stand and the Calamity are hidden in the game for now; this file tests their own rules, which stay, so it shows them: docs/notes/hide-modes.md)
+// (the Calamity is hidden in the game for now; this file tests its own rules, which stay, so it shows it: docs/notes/hide-modes.md)
 setModesHidden(false);
 
 const DAY = 20261030;
@@ -60,13 +58,14 @@ const after = (n: number): number => {
 
 /* ------------------------------------------------------------------ the data */
 
-test('a hundred unique quests and thirty repeatable ones, each with its own id, words, goal and pay', () => {
+test('ninety-two unique quests and twenty-eight repeatable ones, each with its own id, words, goal and pay', () => {
   // (batch 2 added eleven more uniques, one for each quest battle: the hundred of batch 1b are the rest)
   // (QUESTS-3: the new quests of Q6 to Q8 are counted by their own tests, `quest-new.test.ts`; these are the originals)
+  // (STAND-GONE: the Last Stand's quests went with it: eight of the hundred, one of the eleven battles and two of the thirty repeatables)
   const original = uniques.filter((q) => !NEW_QUESTS.includes(q));
-  assert.equal(original.filter((q) => q.goal.kind !== 'battle').length, 100);
-  assert.equal(original.filter((q) => q.goal.kind === 'battle').length, 11);
-  assert.equal(repeats.length, 30);
+  assert.equal(original.filter((q) => q.goal.kind !== 'battle').length, 92);
+  assert.equal(original.filter((q) => q.goal.kind === 'battle').length, 10);
+  assert.equal(repeats.length, 28);
   assert.equal(new Set(QUESTS.map((q) => q.id)).size, QUESTS.length);
   for (const q of QUESTS) {
     assert.ok(q.title && q.text && q.offer.length && q.done.length && q.going, q.id);
@@ -138,7 +137,8 @@ test('the goals are spread: no goal kind with its riders unchanged is used by mo
   // (the quest battles share one shape, `battle`: there are many of them now, one a battle)
   for (const [s, n] of count) assert.ok(n <= 16 || s === 'battle+battle', `${s}: ${n}`);
   const kinds = new Set(uniques.map((q) => q.goal.kind));
-  assert.ok(kinds.size >= 15, `${kinds.size} goal kinds`);
+  // (every goal kind there is: STAND-GONE took the Last Stand's three)
+  assert.ok(kinds.size >= 14, `${kinds.size} goal kinds`);
   // (the moods are spread too: none above a third)
   const moods = new Map<string, number>();
   for (const q of uniques) moods.set(q.mood ?? 'none', (moods.get(q.mood ?? 'none') ?? 0) + 1);
@@ -406,7 +406,7 @@ test('the goal kinds: kills by kind or army, an army cleared, tallies, ultimates
   assert.equal(goalGain({ kind: 'tally', n: 1e4, stat: 'taken', by: { traits: ['guardian'] } }, { ...plain, won: false, stats }), 500, 'won or lost, whole numbers');
   assert.equal(goalGain({ kind: 'tally', n: 1e4, stat: 'dealt' }, { ...plain, stats }), 120);
   assert.equal(goalGain({ kind: 'tally', n: 1e4, stat: 'kills', by: { heroes: ['knight'] }, flawless: true }, { ...plain, stats, flawless: false }), 0);
-  assert.equal(goalGain({ kind: 'tally', n: 1e4, stat: 'healed' }, plain), 0, 'no tallies (the Last Stand, an old page): nothing');
+  assert.equal(goalGain({ kind: 'tally', n: 1e4, stat: 'healed' }, plain), 0, 'no tallies (an old page): nothing');
   assert.equal(goalGain({ kind: 'ults', n: 5, by: { heroes: ['wizard'] } }, { ...plain, won: false, ults: ['wizard', 'knight', 'wizard'] }), 2);
   assert.equal(goalGain({ kind: 'ults', n: 5, mode: 'calamity' }, { ...plain, ults: ['wizard'], mode: 'army' }), 0);
   assert.equal(goalGain({ kind: 'spells', n: 6, spells: ['meteor', 'poison'] }, { ...plain, spells: ['meteor', 'heal', 'poison', 'meteor'] }), 3);
@@ -421,7 +421,7 @@ test('the goal kinds: kills by kind or army, an army cleared, tallies, ultimates
   assert.equal(goalGain({ kind: 'mvp', n: 3, by: { traits: ['blade'] } }, { ...plain, mvp: 'samurai', won: false }), 0, 'the MVP of a win');
 });
 
-test('the goal kinds: Calamity guardians and clears; the Last Stand\'s waves, rooms and holds (a best, not a sum)', () => {
+test('the goal kinds: Calamity guardians and clears', () => {
   const g = { ...plain, mode: 'calamity' as const, boss: true };
   assert.equal(goalGain({ kind: 'calGuardian', n: 1, map: 2 }, { ...g, map: 3 }), 1);
   assert.equal(goalGain({ kind: 'calGuardian', n: 1, map: 2 }, { ...g, map: 1 }), 0);
@@ -429,22 +429,6 @@ test('the goal kinds: Calamity guardians and clears; the Last Stand\'s waves, ro
   assert.equal(goalGain({ kind: 'calGuardian', n: 1, map: 6, lowHp: true }, { ...g, map: 6, lowHp: true }), 1);
   assert.equal(goalGain({ kind: 'calClear', n: 1 }, { ...g, cleared: true }), 1);
   assert.equal(goalGain({ kind: 'calClear', n: 1 }, { ...g, cleared: false }), 0);
-  const end = standFight(14, { best: 15, act: 2, held: 1 });
-  assert.equal(goalGain({ kind: 'standWave', n: 20 }, end), 15);
-  assert.equal(goalGain({ kind: 'standRoom', n: 3 }, end), 3, 'the chapel is the third room');
-  assert.equal(goalGain({ kind: 'standRoom', n: 3, held: true }, standFight(14, { best: 15, act: 2, held: 0 })), 0);
-  assert.equal(goalGain({ kind: 'holdLine', n: 2 }, end), 1);
-  assert.equal(goalGain({ kind: 'wavesWon', n: 10 }, end), 14, "the Last Stand's waves still count as waves won");
-  assert.equal(goalGain({ kind: 'wavesWon', n: 10, mode: 'army' }, end), 0);
-  // (a best: a shorter run after a longer one takes nothing away and adds nothing)
-  const m = startedMeta(30);
-  m.quests = { active: [{ id: 'royalLongNight', progress: 0, took: DAY }, { id: 'hideoHoldTheLine', progress: 0, took: DAY }], offers: [], done: [] };
-  noteQuests(m, standFight(12, { best: 13, act: 2, held: 1 }));
-  noteQuests(m, standFight(8, { best: 9, act: 1, held: 1 }));
-  assert.equal(m.quests.active[0].progress, 13);
-  assert.equal(m.quests.active[1].progress, 2, 'holds add up across runs');
-  assert.deepEqual(noteQuests(m, standFight(25, { best: 26, act: 3, held: 0 })), ['royalLongNight']);
-  assert.equal(m.quests.active[0].progress, 20);
 });
 
 /** A finished fight with the given heroes, every foe felled on a win. */

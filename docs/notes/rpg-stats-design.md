@@ -600,9 +600,9 @@ compared):
 | What | Tool |
 | --- | --- |
 | Parity at levels 1, 10, 20, 30 | `node tools/kits/tune.mjs`; `test/hero-balance.test.ts` (every hero within 6 points of the roster average) |
-| Parity at 60 and 100 | `npm run stand-balance -- --levels 60,100 --attempts 60`, and a new `--hero-level 60/100` sweep |
+| Parity at 60 and 100 | a new `--hero-level 60/100` sweep |
 | Each grade | `npm run balance -- --heroes-only --hero-grade 2/3/4 --hero-stage S` |
-| The armies, the daily, the Calamity, the Last Stand, the spire | the cells the skills overhaul lists (curve, `daily-rate`, `--calamity`, `stand-balance`, merge-two's spire cells) |
+| The armies, the daily, the Calamity, the spire | the cells the skills overhaul lists (curve, `daily-rate`, `--calamity`, merge-two's spire cells) |
 | Fight length, sim speed | the sweeps' mean fight time; time per fight |
 | Each hero's power by level | `powerOf` at levels 1 to 100 (new `tools/stats/budget.mjs`) |
 
@@ -616,8 +616,8 @@ switch for the balance tools, so every sweep can be run with and without the sco
 - **Level 1 unchanged in its numbers:** each hero's health, attack, Armour, blow time and step time at level 1, rank 1 equal today's (a
   test).
 - **The mean hero's power at each level within 1% of now** (the curve trim, section 5).
-- **The modes where they are now:** each army's tries within a step, the daily 66 to 75%, the Calamity's map shares, the Last Stand's
-  waves at each level, the spire's median floor. **Fight length within 10%**, and the sim no more than 5% slower a fight.
+- **The modes where they are now:** each army's tries within a step, the daily 66 to 75%, the Calamity's map shares, the spire's
+  median floor. **Fight length within 10%**, and the sim no more than 5% slower a fight.
 
 ### What moves, and what answers it
 

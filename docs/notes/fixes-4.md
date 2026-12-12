@@ -13,8 +13,7 @@ aura's reach, a kit's flood. So every mark was drawn over the fighters standing 
 its props, an empty `ground` container (`BoardView.groundAt(u, v)`). The board is drawn a diagonal row at a time (`depthIn`: a row's
 tiles at `depth`, whoever stands on them at `depth + 5`, the next row's tiles at `depth + 10`), so anything in a tile's ground lies on
 its top, under its props and under every fighter, and the nearer rows' columns still cover it. `Fx.groundOf(u, v)` gives the layer:
-the tile's ground, else `Fx.ground` where the page shows it (the Last Stand's baked hall puts it at z-index -4.5e5, over the floor
-and the posts' marks, under the fighters), else the effects' own layer.
+the tile's ground, else `Fx.ground` where the page shows it, else the effects' own layer.
 
 Laid on the ground now (`groundMarks.ts`):
 - **A boss's signature windup**: each tile a dark red tint with the red fill growing from its middle as before, now a faint line

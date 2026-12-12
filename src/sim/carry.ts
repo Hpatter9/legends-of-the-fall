@@ -1,7 +1,7 @@
 // SUMMON-TIMERS (the owner's "the hero summons should be on a timer so they last more than one round; same with the shapeshift";
 // docs/notes/summon-timers.md, section 6 of docs/notes/skills-overhaul-design.md): a hero's summons and shapes last a timer of fighting time,
 // not the wave. The timer runs while a fight runs and waits between waves; what is left of it (and a summon's health) is kept on the run's
-// hero (`Owned.summons`, `Owned.form`) and put back as the next wave's fight begins. The Last Stand, whose waves are one fight, runs on.
+// hero (`Owned.summons`, `Owned.form`) and put back as the next wave's fight begins.
 //
 // What ends one: its timer; a summon falling; its hero falling (a shape at once; a summon fights on to the wave's end but is not kept);
 // its hero not fielded in the next wave (benched, recycled or merged away); the run's end. The Illusionist's decoys stay short and end

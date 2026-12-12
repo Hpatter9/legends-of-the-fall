@@ -13,7 +13,7 @@ though so it's clear what mode you're in."
 
 - **`orderTactic(b, to)`**: the mid-fight change. Like every tap (the ultimates, the War Horn, the old Charge!) it is queued and applied at
   the start of the next tick (`applyOrders` calls `applyTactic`), and kept in the fight's log as `{ kind: 'tactic', to }`, so a fight
-  replays (`replayLog`). It is refused before the fight (there `setTactic` picks), in the Last Stand (which takes no tactic), and to the
+  replays (`replayLog`). It is refused before the fight (there `setTactic` picks) and to the
   tactic already playing. `fightTactic(b)` is the tactic as the player sees it: a change waiting for the next tick, else the one playing.
   `TACTIC_CYCLE` and `nextTactic`: Advance together, Hold the line, Charge, and back.
 - **What a change does**, read from where the heroes stand at that tick:
@@ -35,7 +35,7 @@ though so it's clear what mode you're in."
 - **The button** (`#tacticBtn`): in the spell row, directly under the Auto switch at its right end, 52 x 52 px. (Since COMBAT-HUD it sits at
   the right just above the hero rows, its word to its left: [combat-hud.md](combat-hud.md).) It shows "TACTIC" and the
   tactic's icon (a pennant for Advance, a shield for Hold, crossed blades for Charge; Charge's is red, Hold's blue). Each tap sends
-  `orderTactic` for the next tactic in the cycle. It is in every fight but the Last Stand.
+  `orderTactic` for the next tactic in the cycle. It is in every fight.
 - **The word** (`#tacticWord`): under the button after each tap, the mode's short name ("Advance", "Hold", "Charge") in light text on a
   dark plate. It rises in, stays readable for about a second, then fades (1.6 s in all). With reduced motion it shows still and goes, with no
   movement or fade. It never takes a tap, and it is a polite live region for screen readers.
@@ -59,7 +59,7 @@ though so it's clear what mode you're in."
 
 ### Tests
 
-`test/tactic-cycle.test.ts` (new, 7): the cycle's order; a change refused before the fight, in the Last Stand and to the same tactic; a
+`test/tactic-cycle.test.ts` (new, 7): the cycle's order; a change refused before the fight and to the same tactic; a
 change waits for the next tick but shows at once, then holds the party; Charge mid-fight lets a held party go with the edge, which ends on
 Advance and is not given twice; Charge after the line met gives no edge; Hold set mid-fight counts its cap from the change; a fight with
 changes is deterministic, replays from its log, and differs from one without.

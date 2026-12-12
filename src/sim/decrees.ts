@@ -136,19 +136,17 @@ export function castDecree(b: Battle): boolean {
       }
       break;
     case 'gildedToll':
-      // (the Last Stand's fallen stay down, as with Resurrect)
-      if (!b.stand)
-        for (const x of b.units.filter((y) => !y.alive && y.side === 'hero' && !defOf(y).summon && y.owner === undefined && !b.units.some((o) => o.alive && o.u === y.u && o.v === y.v))) {
-          x.alive = true;
-          x.hp = Math.max(1, Math.round(x.maxHp * TOLL_RISE));
-          x.diedAt = undefined;
-          x.busyUntil = b.t + 500;
-          x.charge = 0;
-          x.charge2 = undefined;
-          cleanse(b, x);
-          ev.push({ kind: 'heal', to: x.id, amount: x.hp });
-          fx(x);
-        }
+      for (const x of b.units.filter((y) => !y.alive && y.side === 'hero' && !defOf(y).summon && y.owner === undefined && !b.units.some((o) => o.alive && o.u === y.u && o.v === y.v))) {
+        x.alive = true;
+        x.hp = Math.max(1, Math.round(x.maxHp * TOLL_RISE));
+        x.diedAt = undefined;
+        x.busyUntil = b.t + 500;
+        x.charge = 0;
+        x.charge2 = undefined;
+        cleanse(b, x);
+        ev.push({ kind: 'heal', to: x.id, amount: x.hp });
+        fx(x);
+      }
       for (const x of heroes(b)) {
         mend(x, TOLL_HEAL);
         fx(x);
@@ -172,7 +170,7 @@ export function autoDecree(b: Battle): boolean {
   const hs = heroes(b);
   let go: boolean;
   if (dc.aim === 'foes') go = fs.some((x) => (x.size ?? 1) > 1 && x.hp < x.maxHp * 0.5) || fs.filter((x) => x.hp > x.maxHp * 0.25).length >= Math.min(3, Math.max(2, fs.length));
-  else if (dc.id === 'gildedToll') go = !b.stand && b.units.some((x) => !x.alive && x.side === 'hero' && !defOf(x).summon && x.owner === undefined);
+  else if (dc.id === 'gildedToll') go = b.units.some((x) => !x.alive && x.side === 'hero' && !defOf(x).summon && x.owner === undefined);
   else go = hs.filter((x) => x.hp < x.maxHp * 0.5).length >= Math.min(3, hs.length);
   return go && castDecree(b);
 }

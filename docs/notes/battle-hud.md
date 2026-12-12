@@ -1,8 +1,8 @@
 ## BATTLE-HUD: the fight's hero rows and spell orbs, and ULT-CUTIN: an ultimate's moment
 
 The owner picked from the three mock-ups (branch `claude/battle-hud`, behind `?hud=a|b|c`): **layout B's hero rows with layout C's spell
-orbs**. This is now the fight screen in every fight (army waves, the daily, the spire, the Calamity and the Last Stand); the old hero bar
-(`heroBar.ts`, its CSS in `battleUi.css`, `battleCommand.css` and `stand.css`) is gone, and so are the mock-ups and their `?hud=` flag. The deploy
+orbs**. This is now the fight screen in every fight (army waves, the daily, the spire and the Calamity); the old hero bar
+(`heroBar.ts`, its CSS in `battleUi.css` and `battleCommand.css`) is gone, and so are the mock-ups and their `?hud=` flag. The deploy
 screen is unchanged. On top of it, the owner's ask for an ultimate that "really feels special": the fight pauses for a slash cut-in of the hero's
 art and the ultimate's name, the board dims round the caster, and a setting shortens it.
 
@@ -26,8 +26,8 @@ art and the ultimate's name, the board dims round the caster, and a setting shor
   improves lists its tiers, the reached ones lit and the current one marked "now"; the other: "Tier 3 and up: costs 15% less"). The ultimate's
   sheet gives its meter, how it fires (TAP, or "Auto is on") and its cast time, or "Opens at level 30". **The fight is held while a
   sheet is open** ("Fight paused · tap outside to resume", kept in view at the sheet's foot): `hud.holding`, read beside `sceneHold` in
-  `main.ts` and beside `hold`/`paused` in `standView.ts`.
-- **A party over five** (the Last Stand's eight, a Calamity's ten): two columns of compact rows filling downwards, each with the portrait, name,
+  `main.ts`.
+- **A party over five** (a Calamity's ten): two columns of compact rows filling downwards, each with the portrait, name,
   both bars and numbers, and the two skills as small chips (icon and cost, "Lv10" while locked; their names are on the sheet). Ten heroes take
   the same height as five full rows.
 - **Sizes**: rows are 38 px (three 12 px lines: the name and the two bars), text 12 px throughout.
@@ -39,8 +39,7 @@ art and the ultimate's name, the board dims round the caster, and a setting shor
   armed spell's hint shows under the row. `main.ts`'s `layout()` puts the row under the top bar (or the twist banner) and the boss's bar and the
   combo bar under it (`ORBS_ROW`); the board's fit is reckoned as before.
 - Drag-to-cast works from the orbs as from the cards; letting go back over the orbs' row cancels (`spellTile`).
-- The Last Stand: its spells and the Auto switch moved the same way into `.stOrbs` under its top bar (its countdown and notes sit lower to make
-  room); the Stand's spells stay tap-to-arm. Each row keeps its hero's colour along its foot.
+- Each row keeps its hero's colour along its foot.
 
 ### Board room (the visible board: top bar's bottom to the panel's top, an army fight with five)
 
@@ -51,7 +50,7 @@ art and the ultimate's name, the board dims round the caster, and a setting shor
 | 412x915 | 622 | | 613 (-9) |
 
 The orbs moving off the bottom freed the spell cards' room; the rows were tightened to 38 px (B's were 42) to win back most of B's cost. A
-Calamity fight with ten gains room (628 to 640 at 393x852), and the Last Stand's bottom bar is about as tall as before. The camera's fit scale
+Calamity fight with ten gains room (628 to 640 at 393x852). The camera's fit scale
 is unchanged (it is set from the deploy screen's panel).
 
 ### ULT-CUTIN: an ultimate's moment (`src/ultMoment.ts`, rules in `src/ultMomentRules.ts`)
@@ -68,8 +67,8 @@ is unchanged (it is set from the deploy screen's panel).
   called up) resumes at once after the opening so the lingering part runs live, the dim fading. Of the 45 at level 30, 17 linger, 22 are
   instant and 6 delayed (`test/ult-moment.test.ts` fires each one). A whole moment is about 2.5 s.
 - **Several at once queue** (`UltQueue`), each its own moment; a long frame never skips an opening. **A tap skips** the moment playing (to its
-  fade). The times are real time (the page's frame time), so x2 and x3 change nothing. It runs in army fights, the daily, the spire, the Calamity
-  and the Last Stand (`standView.ts`), and stands still while a scene or a sheet holds the fight.
+  fade). The times are real time (the page's frame time), so x2 and x3 change nothing. It runs in army fights, the daily, the spire and the Calamity,
+  and stands still while a scene or a sheet holds the fight.
 - **Short (Settings, Gameplay, "Full ultimate scenes" off; `ultFull` in `legends.settings`, default on)**: no pause and no dim; the hero rows'
   cut-in banner shows the hero's painted face and the ultimate's name while the fight runs on.
 - **No flashing, reduced motion**: every animation is one-shot (no-flicker test holds); the dim eases in and out. With reduced motion the slash
@@ -79,18 +78,18 @@ is unchanged (it is set from the deploy screen's panel).
 
 - New: `src/fightHud.ts`, `src/fightHud.css` (added to `build.mjs` after `battleCommand.css`), `src/fightHudRules.ts`, `src/ultMoment.ts`,
   `src/ultMomentRules.ts`, `test/fight-hud.test.ts`, `test/ult-moment.test.ts`, `tools/battle-hud/shots.mjs`. Changed: `src/main.ts` (the HUD,
-  the orbs' placement, the drag cancel, the holds), `src/standView.ts`, `src/index.html`, `src/settings.ts` (`ultFull`), the three CSS files the
+  the orbs' placement, the drag cancel, the holds), `src/index.html`, `src/settings.ts` (`ultFull`), the CSS files the
   old bar's rules left. Removed: `src/heroBar.ts`. (`tools/kits/shots.mjs` and `tools/herobar-lock/shots.mjs` drove the old bar and are left as
   they were, for their history.)
 - Screenshots: `node tools/battle-hud/shots.mjs` writes `docs/samples/battle-hud-final-<scene>-<width>.png` (deploy, fight, sheet, ult, cast,
-  spells, daily, calamity, stand, kits at 393, 360 and 412 wide); `node tools/battle-hud/shots.mjs ult-cutin slash name dim linger short`
+  spells, daily, calamity, kits at 393, 360 and 412 wide); `node tools/battle-hud/shots.mjs ult-cutin slash name dim linger short`
   writes `docs/samples/ult-cutin-*.png`.
 
 ## Auto plays the short banner (AUTO-SHORT-ULT)
 
 The owner: with Auto on, ultimates take the short banner, not the full moment. `fullScene(setting, auto)` (`src/ultMomentRules.ts`) is true
 only with "Full ultimate scenes" on and Auto off; Auto is the fight's Auto switch (`meta.ultAuto`) or an auto-replay (`main.ts`
-`ultAutoOn`), and the Last Stand's Auto switch in `standView.ts`. Both fight loops and the hero rows' banner ask it each tick, so flipping
+`ultAutoOn`). The fight loop and the hero rows' banner ask it each tick, so flipping
 Auto mid-fight changes the next ultimate. The setting's line says so. Test: `test/ult-moment.test.ts`.
 
 ## Cast banners at the edge (SKILL-BANNER-EDGE)

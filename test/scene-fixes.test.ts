@@ -9,11 +9,11 @@ import { grantContent } from '../src/sim/contentHeroes';
 import { MODE_NEED } from '../src/sim/modeUnlock';
 import { setModesHidden } from '../src/sim/hiddenModes';
 
-// (the Last Stand and the Calamity are hidden in the game for now; this file tests their own rules, which stay, so it shows them: docs/notes/hide-modes.md)
+// (the Calamity is hidden in the game for now; this file tests its own rules, which stay, so it shows it: docs/notes/hide-modes.md)
 setModesHidden(false);
 
 // The cinematic fixes (docs/notes/scenes-fixes.md): the first-loss scene only on a final defeat, boss scenes and cards once a save, the king
-// always the player (never Duchess), the Calamity's scenes after it opens, and the Last Stand and the Calamity told without towers.
+// always the player (never Duchess), the Calamity's scenes after it opens, and the Calamity told without towers.
 
 const picked = (seed = 31) => {
   const m = newMeta(seed);
@@ -35,7 +35,7 @@ test('the first-loss scene comes with a real defeat, and every lost fight is one
 test('every boss and herald scene plays once a save: seen, it is not due again (new runs, retries and days alike)', () => {
   const m = picked();
   m.opened = ['calamity'];
-  const bossy = new Set<Moment['kind']>(['calOpen', 'calBoss', 'calVictory', 'bossForm', 'dailyBoss', 'elite', 'mythic', 'ascension', 'armyClear', 'spire']);
+  const bossy = new Set<Moment['kind']>(['calOpen', 'calBoss', 'calVictory', 'bossForm', 'dailyBoss', 'elite', 'mythic', 'ascension', 'armyClear']);
   let n = 0;
   for (const id of SCENE_ORDER) {
     const mo = SCENES[id].moment;
@@ -87,7 +87,7 @@ test('the king is the player: a shot about the king shows the king, never Duches
     }
     for (const t of linesOf(id)) assert.ok(!/sovereign goat|goat.*\b(is|was) the king\b|duchess.*\b(is|was) the king\b/i.test(t), `${id}: ${t}`);
   }
-  // (the opening's shot of the king giving his orders shows the king, drawn from the Last Stand's king; the goat shares only the shot where she is named as Her Grace)
+  // (the opening's shot of the king giving his orders shows the king, drawn as the king's own unit; the goat shares only the shot where she is named as Her Grace)
   const shot = SCENES.opening.shots.find((s) => s.lines?.some((l) => /from the rear/.test(l.text)))!;
   // (a wide two-shot of the ruler and the three: the ruler is on stage, left of the heroes, and the goat does not come on in it)
   assert.ok(SCENES.opening.cast.king.x < SCENES.opening.cast.front.x && (shot.cam.x ?? 0) > SCENES.opening.cast.king.x);
@@ -111,21 +111,18 @@ test('the Calamity’s scenes wait for it to open; the opening has no Calamity i
   assert.ok(MODE_NEED.calamity > 0);
 });
 
-test('the Last Stand and the Calamity are told without towers: a breach, a throne room, a portal and the void', () => {
+test('the Calamity is told without towers: a portal and the void', () => {
   const towerish = /\b(tower|towers|floor|floors|storey|storeys|stair|stairs|staircase|climb|climbed|spire|spiral|landing|landings)\b/i;
-  const told = [...SCENE_ORDER.filter((id) => SCENES[id].calamity || id.startsWith('spire:') || id.startsWith('earned:'))];
+  const told = [...SCENE_ORDER.filter((id) => SCENES[id].calamity || id.startsWith('earned:'))];
   for (const id of told) for (const t of linesOf(id)) assert.ok(!towerish.test(t), `${id}: ${t}`);
-  assert.deepEqual(['spire:10', 'spire:25', 'spire:50'].map((id) => SCENES[id].title), ['Wave 10: The Breach Widens', 'Wave 25: The Throne Room', 'Wave 50: The Last Stand']);
-  for (const id of ['spire:10', 'spire:25', 'spire:50']) assert.ok(Object.values(SCENES[id].cast).some((c) => c.role === 'unit:standKing'), `${id}: the king is there`);
+  // (STAND-GONE: the old endless mode's wave scenes went with it)
+  assert.ok(!SCENE_ORDER.some((id) => id.startsWith('spire:')));
   assert.ok(linesOf('calamityOpens').some((t) => /portal/.test(t)) && linesOf('calamityOpens').some((t) => /void/.test(t)));
   assert.ok(linesOf('calamityEnds').some((t) => /portal/.test(t)));
 });
 
-test('no hero joins at the Last Stand’s waves now (an old save’s tower floors neither): the Dread Pirate and the Tyrant come by tales', () => {
-  const m = picked(43);
+test('no hero joins at an old save’s tower floors: the Dread Pirate and the Tyrant come by tales', () => {
   // (SECRET-HEROES and HERO-TALES-2: wave 20 brought the Dread Pirate and wave 40 the Tyrant; A Sellsword in Chains and The Second Throne do now)
-  m.stand = 40;
-  assert.deepEqual(grantContent(m), []);
   const old = picked(44);
   old.tower = 40;
   assert.deepEqual(grantContent(old), []);

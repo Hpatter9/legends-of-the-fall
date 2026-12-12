@@ -4,7 +4,7 @@
 // pearlescent glow filling along the row; full, the row brightens, a sheen crosses it and the portrait says TAP, and a tap on the row fires it
 // (`orderUltimate`, the sim's own command). A tap on a chip opens that skill's sheet (and its Skill 1, Skill 2 and Ultimate tabs; a long press on
 // a row opens the ultimate's), and the page holds the fight while it is open (`holding`). A cast lights the row in the skill's element and a
-// cut-in banner (portrait, name, skill) slides in at the screen's left edge above the rows. A party over five (the Last Stand's eight, a Calamity's ten) takes two columns of
+// cut-in banner (portrait, name, skill) slides in at the screen's left edge above the rows. A party over five (a Calamity's ten) takes two columns of
 // compact rows. The Auto switch (`autoEl`) is placed by the page, by the king's spells.
 //
 // It only reads the battle and calls the sim's command; every name, cost and gap comes from the kit data (`fightHudRules.ts`). Nothing blinks:
@@ -40,7 +40,7 @@ export interface FightHudOpts {
   useOf?: (kind: string, key: string) => number;
   /** A tap was refused (a locked or unfilled ultimate). */
   onRefused?: (u: Unit) => void;
-  /** Any tap on a hero's row (before its ultimate is ordered or refused): the Last Stand pans its camera to the hero. */
+  /** Any tap on a hero's row (before its ultimate is ordered or refused). */
   onTap?: (u: Unit) => void;
   /** The top of the page's bottom panel: the skill's sheet and the cast banners sit just above it. */
   dockTop?: () => number;

@@ -35,9 +35,10 @@ export const isBeast = (def: string): boolean => BEAST.test(def);
 const isGreatFoe = (def: string): boolean => isBoss(def) || !!ELITE_FOES[def];
 
 /**
- * The fight begins (or, in the Last Stand's one long fight, a wave): the king's first mana, the heroes' start-of-fight prices (the Ember,
- * the Wedding Ring), the back row's cloak, and the foes already on the field made stronger by a price. `wave`: the Last Stand's wave start,
- * where the back row's hp is not given again (the heroes keep their health from wave to wave) and the foes are made as they come in.
+ * The fight begins: the king's first mana, the heroes' start-of-fight prices (the Ember,
+ * the Wedding Ring), the back row's cloak, and the foes already on the field made stronger by a price. `wave`: a wave's start within one
+ * long fight, where the back row's hp is not given again (the heroes keep their health from wave to wave) and the foes are made as they come in
+ * (no fight passes it now).
  */
 export function relicStart(b: Battle, wave = false): void {
   const h = b.relics?.hooks;
@@ -80,7 +81,7 @@ export function relicStart(b: Battle, wave = false): void {
   if (h.bossFirst && b.relics?.first && foes.some((f) => isBoss(f.def))) for (const f of foes) f.busyUntil += h.bossFirst;
 }
 
-/** A foe on the field (at the fight's start, or as it comes into the Last Stand) made as the relics' prices ask: more hp, a boss's attack, the champion. */
+/** A foe on the field (at the fight's start) made as the relics' prices ask: more hp, a boss's attack, the champion. */
 export function relicFoe(b: Battle, f: Unit, champion = false): void {
   const h = b.relics?.hooks;
   if (!h) return;

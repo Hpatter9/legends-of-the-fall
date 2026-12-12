@@ -2,8 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ARMIES } from '../src/sim/armies';
 import { armyRun, newRun, waveArmyOf, type Run } from '../src/sim/run';
-import { BATTLE_TRACK, BOSS_IN_S, BOSS_OUT_S, BOSS_TRACK, CROSSFADE_S, FIGHT_LEVEL, VICTORY_BED, VICTORY_LOOP, atPlace, crossfadeOf, endAt, endOfFight, musicOf, standTrack, trackOfRun, type MusicState } from '../src/render/battleMusic';
-import { standRoomTrack } from '../src/render/standMusic';
+import { BATTLE_TRACK, BOSS_IN_S, BOSS_OUT_S, BOSS_TRACK, CROSSFADE_S, FIGHT_LEVEL, VICTORY_BED, VICTORY_LOOP, atPlace, crossfadeOf, endAt, endOfFight, musicOf, trackOfRun, type MusicState } from '../src/render/battleMusic';
 import { TRACK_OF_PLACE } from '../src/render/epicMusic';
 import { EPIC_MANIFEST } from '../src/render/epicManifest';
 import { FakeContext, installFakeAudio } from './audioFake';
@@ -43,15 +42,6 @@ test('every battle plays the one battle track, wave after wave, and the boss tra
     const waves = waveArmyOf(d)!.waves;
     assert.ok(waves.some((w) => w.boss), 'the daily has its boss wave');
     for (let w = 1; w <= waves.length; w++) assert.equal(trackOfRun({ ...d, stage: w }), waves[w - 1].boss ? BOSS_TRACK : BATTLE_TRACK, `daily ${date} wave ${w}`);
-  }
-  // (the Last Stand: the battle track, a boss wave the boss track, whatever the seed)
-  for (const seed of [77, -5]) {
-    assert.equal(standTrack(seed), BATTLE_TRACK);
-    assert.equal(standTrack(seed, true), BOSS_TRACK);
-  }
-  for (const hall of ['courtyard', 'library', 'chapel', 'hall'] as const) {
-    assert.equal(standRoomTrack(3, hall), BATTLE_TRACK, hall);
-    assert.equal(standRoomTrack(3, hall, true), BOSS_TRACK, `${hall}, a boss wave`);
   }
   // (only the two tracks are battle music, and both have their files)
   assert.ok(EPIC_MANIFEST.battle.loop && EPIC_MANIFEST.boss.loop && BATTLE_TRACK === 'battle' && BOSS_TRACK === 'boss');

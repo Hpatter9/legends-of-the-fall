@@ -3586,9 +3586,6 @@
   "Tip: the Barracks add health and the Armoury adds attack for every hero. The builders argue about the roofs.",
   "Tip: castle builds take real time, one at a time, and carry on while the game is closed. Duchess supervises.",
   "Tip: a fallen hero rises after 5 seconds for one of the party's ten lives. No lives left, no second chance.",
-  "Tip: the Last Stand never ends. Foes come from every side, and a boss arrives every fifth wave.",
-  "Tip: between Last Stand waves you can spend gold to level heroes, heal the king or buy Boons. The king pays up, grumbling.",
-  "Tip: in the Last Stand, a wave that drags on makes its foes angrier. Finish them before they lose their patience.",
   "Tip: tall grass hides a fighter from shots, and some blows on them simply miss. Ideal for hiding, or for goats.",
   "Tip: a blow beside a powder barrel sets it off, and everyone within a tile is hurt. Mind where the wizard stands.",
   "Tip: healing shrines mend whoever stands on them, friend or foe. Do not leave the shrine to the other side.",
@@ -3601,7 +3598,7 @@
   "Tip: every hero learns an ultimate at level 30. It is worth the wait, and the grumbling.",
   "Tip: the Library adds extra XP from every fight. The books stay unread, but the XP is real.",
   "Tip: Crowns buy chests, and chests hold summoning stones. Duchess has checked the stones. They are not edible.",
-  "Tip: stars from clearing armies open the Castle, the Last Stand and the Calamity. Duchess has eaten two of hers.",
+  "Tip: stars from clearing armies open the Castle and the Calamity. Duchess has eaten two of hers.",
   "Tip: three spells of your ruler's school, one of any: cast them where it hurts.",
   "Tip: in the Calamity you climb the maps with one hero, hiring more at camps and shops. Each map ends in a boss.",
   "Tip: tap Duchess and she will answer. She has opinions, and none of them are in words."
@@ -3712,8 +3709,6 @@
   "flawless": "Not a single bruise recorded. Even the armourers feel slightly cheated.",
   "perfect": "The stars align in perfection. They have formally requested apple slices.",
   "stage10": "Ten stages cleared! The enemy has begun circulating a petition about working hours.",
-  "stage20": "Stage twenty! The enemy warband has asked the guild to step in.",
-  "stage30": "Thirty stages! The enemy has resorted to hiring casual labourers.",
   "yokaiOnly": "Strictly spirit folk in the ranks. A total coincidence, we assure the church.",
   "threeStar": "Four heroes, merged two by two. Not witchcraft, merely aggressive recruitment.",
   "relics5": "Your pockets rattle like an ironmonger's cart. The heroes beg you to walk quietly.",
@@ -3726,8 +3721,6 @@
   "stars50": "Fifty stars gathered. Dusting and polishing not covered by royal decree.",
   "daily1000": "Five daily bosses felled. The enemy now checks the almanac to avoid you.",
   "daily": "Same time tomorrow? The enemy warlord has already marked it in his diary.",
-  "tower1": "Up the spiral stairs. Watch your footing, and mind the trailing goat droppings.",
-  "tower20": "Twenty floors ascended! The lift remains perpetually out of order.",
   "recruiter": "A full roster assembled. Duchess was neither consulted nor given veto power.",
   "duchessFavour": "Her Grace has asked to be paid in cabbages. The treasurer is weighing it."
  },
@@ -9225,144 +9218,6 @@
       {
        "who": "duchess",
        "text": "Mehh."
-      }
-     ]
-    }
-   ]
-  },
-  "spire:10": {
-   "title": "Wave 10: The Breach Widens",
-   "blurb": "Ten waves in, the outer wall gives way, and the guard falls back towards the king.",
-   "cast": {
-    "hero": "hero",
-    "mate": "party:1",
-    "king": "unit:standKing"
-   },
-   "shots": [
-    {
-     "caption": "Wave 10",
-     "lines": [
-      {
-       "who": "narrator",
-       "text": "Ten waves in, the outer wall gave a long groan and then a short, decisive crumble."
-      }
-     ]
-    },
-    {
-     "caption": null,
-     "lines": [
-      {
-       "who": "hero",
-       "text": "The breach is getting wider. I preferred it as a crack."
-      },
-      {
-       "who": "mate",
-       "text": "Fall back to the inner yard. Bring the king, and the biscuits."
-      },
-      {
-       "who": "king",
-       "text": "I shall walk, thank you. Briskly. With dignity. Mostly briskly."
-      }
-     ]
-    },
-    {
-     "caption": null,
-     "lines": [
-      {
-       "who": "narrator",
-       "text": "Behind them, the last of the outer wall finished falling down."
-      }
-     ]
-    }
-   ]
-  },
-  "spire:25": {
-   "title": "Wave 25: The Throne Room",
-   "blurb": "Twenty-five waves, and the guard makes its stand round the king at his throne.",
-   "cast": {
-    "hero": "hero",
-    "mate": "party:1",
-    "king": "unit:standKing"
-   },
-   "shots": [
-    {
-     "caption": "Wave 25",
-     "lines": [
-      {
-       "who": "narrator",
-       "text": "Twenty-five waves. The guard has fallen back to the throne room, and the doors are thin."
-      }
-     ]
-    },
-    {
-     "caption": null,
-     "lines": [
-      {
-       "who": "hero",
-       "text": "Nobody gets past this rug. It is an heirloom."
-      },
-      {
-       "who": "mate",
-       "text": "Majesty, do sit on the throne. It is the one spot we can defend."
-      },
-      {
-       "who": "king",
-       "text": "I have been sitting on it all along. You simply never noticed."
-      }
-     ]
-    },
-    {
-     "caption": null,
-     "lines": [
-      {
-       "who": "narrator",
-       "text": "Beyond the doors, something began to drum."
-      }
-     ]
-    }
-   ]
-  },
-  "spire:50": {
-   "title": "Wave 50: The Last Stand",
-   "blurb": "Fifty waves round the throne, and the bards are already arguing over the song.",
-   "cast": {
-    "hero": "hero",
-    "mate": "party:1",
-    "king": "unit:standKing"
-   },
-   "shots": [
-    {
-     "caption": "Wave 50",
-     "lines": [
-      {
-       "who": "narrator",
-       "text": "Fifty waves round the throne. Out in the land, the bards have begun the song already."
-      }
-     ]
-    },
-    {
-     "caption": null,
-     "lines": [
-      {
-       "who": "hero",
-       "text": "They say no guard ever held a throne room this long."
-      },
-      {
-       "who": "mate",
-       "text": "They also say we are nine feet tall. Let them."
-      },
-      {
-       "who": "king",
-       "text": "Whatever comes through that door, the Last Keep stands while you do."
-      }
-     ]
-    },
-    {
-     "caption": null,
-     "lines": [
-      {
-       "who": "narrator",
-       "text": "Far off in the land, a bard hit a wrong note and started the verse again."
       }
      ]
     }
@@ -17300,78 +17155,6 @@
     }
    ]
   }
- },
- "king": {
-  "waveStart": [
-   "Hold the line, my brave subjects! My throne is remarkably draughty!",
-   "Another wave arrives! Do try not to let them touch the velvet drapery!",
-   "Stand firm! Remember, your king is watching with supportive concern!",
-   "Here they come again! Strike them firmly and maintain proper decorum!",
-   "Protect the centre! I have proclamations to draft!",
-   "Banish these ruffians! They have not even paid the bridge toll!"
-  ],
-  "bossWave": [
-   "Good heavens, that one is enormous! Drop everything and hit it!",
-   "A chieftain approaches! Show him why our taxes are so high!",
-   "Look at the size of that club! Mages, kindly apply heavy fire!",
-   "He looks dreadfully bad-tempered! Keep him from the royal person!",
-   "By the crown, that is a monstrous brute! Heroes, earn your pensions!",
-   "A warlord in the field! Someone fetch my heavy sceptre and a meteor!"
-  ],
-  "hurt": [
-   "Ow! That clipped my crown! Mind the royal jewels, you barbarian!",
-   "Insolence! You have struck an anointed sovereign!",
-   "Ouch! That will leave a most undignified bruise on my regal shins!",
-   "Guards! A villain has laid hands on the royal person!",
-   "I say! That was entirely uncalled for!",
-   "Confound it! My ermine trim has been singed!"
-  ],
-  "lowHp": [
-   "The crown is slipping! Protect your monarch, you scoundrels!",
-   "I am feeling distinctly light-headed! Fetch a cleric and a cordial!",
-   "If I perish, the tax records are hidden behind the pantry shelf!",
-   "My kingdom for a healing potion! Or a moderately large wooden shield!",
-   "Hold them off! The royal knees are beginning to buckle!",
-   "The dynasty is flashing before my eyes! Rally, heroes, rally!"
-  ],
-  "waveCleared": [
-   "Splendid work! Consider your weekly rations marginally increased!",
-   "A magnificent repulse! My heart has almost returned to normal rhythm!",
-   "Huzzah! The scoundrels have been scattered like autumn leaves!",
-   "Exemplary violence, heroes! The crown expresses its sincere gratitude!",
-   "The perimeter holds! Sweep the debris and prepare for the next lot!",
-   "Well struck! Now, where did I place my royal cup of chamomile?"
-  ],
-  "fallen": [
-   "The crown has fallen... Tell the historian I went down swinging...",
-   "Darkness descends... Who will feed Duchess her afternoon thistles...",
-   "Alas, the keep is breached... My reign was glorious, if noisy...",
-   "The throne topples... Remember me as a king who liked fireworks...",
-   "Defeated on the carpet... This was not in the coronation oath...",
-   "Everything goes black... Mind the step on your way to the dungeon..."
-  ]
- },
- "last_stand_foes": {
-  "waveStart": [
-   "They put the king right in the middle! First one to nick the crown gets lunch!",
-   "Surround them from all sides! The contract said nothing about fair play!",
-   "Charge the centre! The little crowned fellow looks like he can't run!",
-   "Swarm the hill! There are more of us than they have arrows!",
-   "Cut through the bodyguards! The sovereign has the fancy purse!",
-   "Attack from north and south! Let's get this done before the rain starts!",
-   "All together now! Don't let the wizard start waving his stick!",
-   "Forward, you lot! Management is watching from behind the treeline!"
-  ],
-  "bossWave": [
-   "Make way for the boss! He hasn't had his porridge and he's furious!",
-   "The warlord has arrived! Clear a path or he'll step on your head!",
-   "Here comes the big lad! Flatten the king and tear down the tent!",
-   "The chieftain is in the field! Look busy and follow his swing!",
-   "Heavy support is here! Bash down the tin knights and seize the monarch!",
-   "The boss says double rations if we bring him the royal signet ring!",
-   "Tremble, keep-dwellers! The master of the warband comes for your sovereign!",
-   "Clear the flanks! When the boss charges, he doesn't know how to steer!"
-  ]
  },
  "duchess_fights": {
   "joins": [

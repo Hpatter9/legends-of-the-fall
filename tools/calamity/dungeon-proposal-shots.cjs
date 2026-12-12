@@ -3,7 +3,7 @@
 const { chromium } = require((() => { for (const p of [process.env.PLAYWRIGHT_DIR, '/opt/codex/cua_node/lib/node_modules/playwright', '/opt/node-tools/node_modules/playwright']) { try { if (p) return require.resolve(p); } catch {} } return 'playwright'; })());
 const { readFileSync } = require('node:fs');
 const root = require('node:path').resolve(__dirname, '../..');
-const assets = ['calmap-dungeon/encounters','stand/floor1','stand/walltop','units/hero_soldier','tower/torch'];
+const assets = ['calmap-dungeon/encounters','halls/floor1','halls/walltop','units/hero_soldier','tower/torch'];
 let html = readFileSync(root + '/docs/samples/calamity-dungeon/proposal.html', 'utf8');
 // (the encounter symbols ship as WebP since CAL-SANCTUARY's integration; the proposal names the old PNG)
 const { existsSync } = require('node:fs');

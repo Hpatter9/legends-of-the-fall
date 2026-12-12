@@ -52,10 +52,7 @@ test('aiming eases the fight to a quarter of its pace; "Pause while aiming" hold
 
 // (AUTO-PLAY-CASTS, the owner's rule changed: "in auto play, ultimates and spells are automatic". A fight the player plays still never hands
 // the spells to Auto; an auto-replay casts them on its own: test/auto-play-casts.test.ts)
-test('a hand fight never hands the spells to Auto: no SPELL switch, no Auto spells but under an auto-replay, none in the Last Stand, none beside the fan', () => {
-  const stand = readFileSync('src/standView.ts', 'utf8');
-  assert.match(stand, /b\.autoSpells = undefined;/);
-  assert.doesNotMatch(stand, /autoSpells (\?\?)?= (?!undefined)/);
+test('a hand fight never hands the spells to Auto: no SPELL switch, no Auto spells but under an auto-replay, none beside the fan', () => {
   const main = readFileSync('src/main.ts', 'utf8');
   // (the page's one place: out of an auto-replay the spells are taken away, and only under one are they handed over)
   assert.match(main, /if \(!this\.auto\) \{\n\s*b\.autoSpells = undefined;/);

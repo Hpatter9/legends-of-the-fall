@@ -50,8 +50,8 @@ test('it sheds its trail only as it moves, now and then, a few at most; none for
 });
 
 test('the king is shown through the march now, its disc following the party', () => {
-  assert.equal(kingShown({ phase: 'won', duel: false, stand: false, home: false, marching: true, on: true }), true);
-  assert.equal(kingShown({ phase: 'won', duel: false, stand: false, home: false, marching: true, on: false }), false);
+  assert.equal(kingShown({ phase: 'won', duel: false, home: false, marching: true, on: true }), true);
+  assert.equal(kingShown({ phase: 'won', duel: false, home: false, marching: true, on: false }), false);
 });
 
 test('every ruler has its disc and its trail, and its painted sheets, cut as strips of square frames (a west idle only while its twin is not fuller)', () => {

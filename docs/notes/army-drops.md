@@ -24,7 +24,7 @@ The owner's ask: "I want shards and tomes to be able to drop from armies too. It
 
   For the model's player (13 army runs a day, ten of them auto) that is a shard drop about every six days and a tome about every
   fifteen. Chests come many times as often, so this is "much, much rarer".
-- **Armies only.** The daily, the spire, the Last Stand and the Calamity have none (the default; the ask named the armies). Replays
+- **Armies only.** The daily, the spire and the Calamity have none (the default; the ask named the armies). Replays
   of cleared armies, by hand or by auto-replay, roll at the same rates.
 - **Its own side stream:** `new Rng(mixSeed(run.seed, DROP_SALT, wave))`, five draws in the same order whatever drops. The fight's
   stream (`b.rng`) and every other reward's stream are untouched, so fights and the scenario and ailment hashes play the same.

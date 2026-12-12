@@ -107,7 +107,6 @@ Not yet started over (the next steps, in the order I would take them):
 | The ailments' body parts (burn, poison, freeze and the rest: eleven) and their chips | `ailmentLayer.ts`, `statusStyles.ts` | painted atlas `src/art/fx/status/atlas.png`, 1,007,371 bytes |
 | Stand marks on a fighter (time stop, hunter's mark, bane, rage, siege) and the moves' ground loops (War Banner, Rally Cry) | `fx.ts` `paintStand`, `movePaints.ts` | painted spell atlases |
 | The halo and sparkles of a foe or summon of a higher grade; a summon's ring; the Nemesis rim | `unitView.ts` | code-drawn |
-| The Last Stand's rings | `standView.ts` | code-drawn |
 
 Drawn on no fighter at all today (a gap, not an aura to replace): a taunt, the cleanse's ward, an aura's buff on a fighter
 (`auraGuard`, `auraAtk`), and a charm beyond its small heart.
@@ -212,7 +211,7 @@ behind the body. The three `Graphics` they were drawn on are removed from the fi
 
 **Left as they are:** the Nemesis rim and the grade rim. Each is the fighter's own body drawn again in one flat colour a pixel
 out each way, an outline that follows its pose frame by frame; a rendered sheet cannot give a fighter's outline, and it lies
-behind the body already. The Last Stand's rings were skipped (the mode is hidden).
+behind the body already.
 
 | | Before this group | After |
 | --- | --- | --- |

@@ -65,7 +65,7 @@ export interface RelicHooks {
   startMana?: number;
   /** When one hero is left standing, it heals `heal` of its health and takes `guard` less damage (once a fight). */
   lastStand?: { heal: number; guard: number };
-  /** Heroes placed on the back row (in the Last Stand, the inner ring by the king) have this much more hp. */
+  /** Heroes placed on the back row have this much more hp. */
   backHp?: number;
   /** The king's mana fills twice as fast for this many ms at a fight's start. */
   earlyMana?: number;
@@ -165,7 +165,7 @@ export const RELICS: Record<string, Relic> = {
   ironShield: c('ironShield', 'The Gate Boss', 'The iron boss of the old gate, prised off when the gate went.', 'heroes take 10% less damage', { guard: 0.1, speed: 0.96 }, { price: 'they act and walk 4% slower' }),
   hourglass: c('hourglass', 'The Stopped Hourglass', 'Its sand stopped in the Long Winter and has not moved since.', "heroes act and walk 11% faster, and the king's mana fills 20% faster, twice as fast in each fight's first 10 seconds", { speed: 1.11, mana: 1.2, hooks: { earlyMana: 10000 } }, { rarity: 'rare' }),
   frostSapphire: c('frostSapphire', 'Rime Sapphire', 'Nobody knows who froze it. Everybody knows not to lick it.', 'a hero above half health deals 15% more and charges its skills 20% faster', { hooks: { fullCharge: 0.2, fullAtk: 0.15 } }),
-  winterCloak: c('winterCloak', "The Sentry's Cloak", 'Worn by eleven sentries over one winter. Only the cloak came back warm.', '+5% hp; +12% for heroes on the back row (in the Last Stand, the shooters and healers by the king, farthest from the foes)', { hp: 1.05, hooks: { backHp: 0.067 } }),
+  winterCloak: c('winterCloak', "The Sentry's Cloak", 'Worn by eleven sentries over one winter. Only the cloak came back warm.', '+5% hp; +12% for heroes on the back row', { hp: 1.05, hooks: { backHp: 0.067 } }),
   // ---- Chapter III: The Burning
   phoenix: c('phoenix', 'Phoenix Feather', 'From the bird that nested in the chimney during the Burning, and refused to leave after.', `once a fight, the first hero to fall rises at a third of its health; after ${PHOENIX_RISES} rises it burns out to Phoenix Ash (+5% attack)`, { revive: true }, { rarity: 'rare' }),
   warDrum: c('warDrum', 'The Siege Drum', 'Beaten on the walls all night, so the town would know the keep still stood.', 'the foes wait a third of a second at the start of a fight, and the heroes deal 35% more in its first 15 seconds', { first: 300, hooks: { earlyAtk: { ms: 15000, v: 0.35 } } }),
@@ -206,7 +206,7 @@ const dropsNow = (id: string): boolean => !FOLDED_BOONS.includes(id);
 export const RELIC_IDS = Object.keys(RELICS).filter((id) => !RELICS[id].great && dropsNow(id));
 /** The Storied relics. */
 export const GREAT_RELIC_IDS = Object.keys(RELICS).filter((id) => RELICS[id].great && dropsNow(id));
-// the Calamity's set relics (`relicSets.ts`) are found in the tower and the Last Stand too: their shops, chests, bosses and elites
+// the Calamity's set relics (`relicSets.ts`) are found in the tower too: its shops, chests, bosses and elites
 Object.assign(RELICS, SET_RELICS);
 export const ALL_RELIC_IDS = Object.keys(RELICS).filter((id) => !RELICS[id].great && dropsNow(id));
 

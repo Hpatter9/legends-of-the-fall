@@ -69,7 +69,7 @@ A land without its painting stands on a cliff drawn from its own art. The camera
 - **Which tiles:** the neighbour is read in the world (+U, +V, through the section's turn). So the cliff is right on a turned road section, a ragged edge and the near side of a chasm.
 - **Its look:** the land's own painted face (its hold sheet's tall face), sheared to the tile's side, in the land's earth. It darkens and fades into the depth over `CLIFF_DROP` (300 world px).
 - **Cost:** two pictures a land, made once; a sprite a face, behind everything.
-- **Also on:** the road's baked sections and the Last Stand's field.
+- **Also on:** the road's baked sections.
 - **Not on:** the mire, whose near water runs into the mist instead.
 - **The far edges** stay the rim's (`landRimRules.ts`).
 
