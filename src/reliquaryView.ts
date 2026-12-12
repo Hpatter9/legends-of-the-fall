@@ -26,7 +26,9 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 export const RELIQUARY_PAGES: readonly (readonly KeptId[])[] = [
   KEPT_IDS.filter((id) => KEPT[id].rarity === 'common'),
   KEPT_IDS.filter((id) => KEPT[id].rarity === 'rare'),
-  KEPT_IDS.filter((id) => KEPT[id].rarity === 'epic' || KEPT[id].rarity === 'legendary' || KEPT[id].rarity === 'unique'),
+  KEPT_IDS.filter((id) => KEPT[id].rarity === 'epic' || KEPT[id].rarity === 'legendary'),
+  // (LONG-ROAD 3: the Uniques a page of their own, with Gravesong the fourth: the third page held ten and ran past a 360 px phone)
+  KEPT_IDS.filter((id) => KEPT[id].rarity === 'unique'),
 ];
 
 export interface ReliquaryOpts {
