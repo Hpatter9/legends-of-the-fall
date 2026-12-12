@@ -35,8 +35,23 @@
 #plRoles { flex: 1; min-width: 0; display: flex; gap: 3px; }
 #party.pl .plRole { flex: 1 1 0; min-width: 0; min-height: 34px; padding: 0 2px; border: 1px solid #6d5d3e; border-radius: 3px; background: linear-gradient(#232a20, #141912); color: #cfc5a8; font: 400 12px/1 var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; }
 #party.pl .plRole.on { border-color: #e0c27a; background: linear-gradient(#5a6a3c, #2a3a22); color: #fff0c2; box-shadow: inset 0 0 8px #e8d27a44; }
+/* COUNCIL-SORT: "Sort by" between the chips and the search: its word over the sort in use, a thumb's height */
+#party.pl .plSort { flex: none; width: 48px; min-height: 34px; padding: 1px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 1px solid #b89a5c; border-radius: 3px; background: linear-gradient(#2c2a1c, #17150d); color: #f3e2b0; box-shadow: none; }
+#party.pl .plSort small { font: 400 9px/1 var(--body); color: #c9b98c; letter-spacing: .4px; text-transform: uppercase; }
+#party.pl .plSort b { font: 600 12px/1.05 var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 #party.pl .ptSearch { flex: none; width: 88px; display: block; margin: 0; }
 #party.pl .ptSearch input { width: 100%; height: 34px; box-sizing: border-box; padding: 0 8px; font-size: 13px; }
+/* COUNCIL-SORT: on a narrow phone the search rests as its magnifier, so the chips, the sort and the search share the row; tapped, or holding a
+   word, it widens (the chips give way while it does) */
+@media (max-width: 400px) {
+  #party.pl .ptSearch { width: 40px; transition: width .18s ease-out; }
+  #party.pl #ptSearch { padding-left: 32px; padding-right: 2px; background-position: 7px center; }
+  #party.pl #ptSearch::placeholder { color: transparent; }
+  #party.pl .ptSearch:focus-within, #party.pl .ptSearch:has(#ptSearch:not(:placeholder-shown)) { width: 120px; }
+  #party.pl #ptSearch:focus::placeholder { color: #a8af98; }
+}
+@media (max-width: 370px) { #party.pl .plRole { font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { #party.pl .ptSearch { transition: none; } }
 
 /* the list: one page of rows, never a scroll (the page size is the room it has, `perPage`) */
 #party.pl #ptGrid.omWell { flex: 1 1 0; min-height: 0; overflow: hidden; display: block; padding: 0; touch-action: none; }
