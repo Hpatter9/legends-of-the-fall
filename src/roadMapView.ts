@@ -355,7 +355,8 @@ export class RoadMapView {
     const line = roadLine(this.legs);
     const walkedT = this.best;
     const split = line.findIndex((_, i) => -0.8 + i * 0.25 > walkedT - 0.5);
-    const cut = split < 0 ? line.length : Math.max(1, split);
+    // (nothing walked yet: no dark ink at all)
+    const cut = walkedT <= 0 ? 0 : split < 0 ? line.length : Math.max(1, split);
     const path = (pts: [number, number][]) => {
       g.beginPath();
       pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
@@ -369,7 +370,7 @@ export class RoadMapView {
     g.lineWidth = 34;
     g.stroke();
     if (cut < line.length) {
-      path(line.slice(cut - 1));
+      path(line.slice(Math.max(0, cut - 1)));
       g.strokeStyle = 'rgba(70,46,22,0.62)';
       g.lineWidth = 6;
       g.setLineDash([18, 14]);
