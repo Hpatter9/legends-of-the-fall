@@ -17,13 +17,12 @@ The five frames, each one seamless loop of LOOP frames:
   unique      obsidian, a living prismatic eclipse halo behind it and three sparks orbiting it
 
 The moments, each played once:
-  pulse       a ring of light swelling out from the frame (a socket's set-flash, a medallion's trigger)
+  pulse       a ring of light swelling out from the frame (a socket's set-flash, a rank-up's under a high rank)
   ring        the same round the Unique's round frame
   burst       a star of light and thrown sparks (a rank-up; the game scales it by the rank)
   crack       glowing cracks running across the window (an unlock: the silhouette cracks to colour)
-  ripple      rings of sand-gold drawing inward, as time running back (Karnok's Hourglass)
-  wisp        a pale green shade rising and curling away (the Lich King's Phylactery)
-  flare       two crowns of gold light, one after the other (the Crown of the First King's second Decree)
+  (RELIC-PULSE: the fight's moments, a medallion's trigger and the Uniques' ripple, wisp and flare, went with the fight's flourish; a
+  relic acting in a fight pulses the king's seal by the stylesheet alone, docs/notes/relic-pulse.md)
 """
 import math, os, sys
 
@@ -435,109 +434,6 @@ def crack():
         fa.outputs[0].default_value = max(0.0, min(1.0, (t - 0.62) * 5)) * max(0.0, 1 - (t - 0.8) * 5) if t > 0.62 else 0.0
     render(sc, 'crack', 12, pose)
 
-
-def ripple():
-    sc = reset()
-    rings = []
-    for k in range(4):
-        gm, ga, gem = flat_glow(lin((1.0, 0.82, 0.5)), 3.2)
-        ob = disc_mesh(f'r{k}', 0.0, 1.0, 0.1 + 0.001 * k, seg=96)
-        ob.data.materials.append(gm)
-        rings.append((ob, ga, k))
-    # (each ring is a thin annulus: the disc's mesh scaled, its hole cut by a second, dark-free trick: two discs; simpler, an annulus mesh)
-    for ob, ga, k in rings:
-        bpy.data.objects.remove(ob, do_unlink=True)
-    rings = []
-    for k in range(4):
-        gm, ga, gem = flat_glow(lin((1.0, 0.82, 0.5)), 3.2)
-        ob = disc_mesh(f'r{k}', 0.94, 1.0, 0.1 + 0.001 * k, seg=96)
-        ob.data.materials.append(gm)
-        rings.append((ob, ga, k))
-    sand = []
-    for k in range(10):
-        sm, sa, _ = flat_glow(lin((1.0, 0.88, 0.6)), 4.0)
-        sand.append((ball(0.012, sm, (0, 0, 0.15)), sa, 2 * math.pi * k / 10))
-    def pose(t, i):
-        # (rings drawing inward from beyond the frame to its middle, one after another: time running back)
-        for ob, ga, k in rings:
-            p = min(1.0, max(0.0, t * 1.6 - k * 0.2))
-            r = 0.72 * (1 - p) + 0.04
-            ob.scale = (r, r, 1)
-            ga.outputs[0].default_value = math.sin(math.pi * p) ** 0.8 if 0 < p < 1 else 0.0
-        for ob, sa, a in sand:
-            # (grains spiralling in, backwards round)
-            r = 0.7 * (1 - t)
-            ob.location = (r * math.cos(a - 3 * t), r * math.sin(a - 3 * t), 0.15)
-            sa.outputs[0].default_value = math.sin(math.pi * t)
-    render(sc, 'ripple', 14, pose)
-
-
-def wisp():
-    sc = reset()
-    phases = []
-    sheets = []
-    for k, (x, w, tall) in enumerate(((0.0, 0.5, 1.0), (-0.2, 0.32, 0.7), (0.21, 0.3, 0.66))):
-        bpy.ops.mesh.primitive_plane_add(size=1)
-        f = bpy.context.object
-        f.scale = (w, tall, 1)
-        m, ph = flame_mat(4.1 + k * 3.3, 1.0, lin((0.55, 1.0, 0.72)))
-        f.data.materials.append(m)
-        phases.append(ph)
-        sheets.append((f, x, tall, k))
-    eye_m, eye_a, _ = flat_glow(lin((0.8, 1.0, 0.85)), 2.0)
-    eyes = [ball(0.024, eye_m, (0, 0, 0.2)), ball(0.024, eye_m, (0, 0, 0.2))]
-    def pose(t, i):
-        for ph in phases:
-            ph.outputs[0].default_value = t
-        # (the shade grows from the frame's foot, rises, curls and thins away)
-        rise = 0.3 * t
-        fade = math.sin(math.pi * min(1.0, t * 1.15)) if t < 0.87 else 0.0
-        grow = (0.5 + 0.5 * min(1.0, t * 3)) * (0.3 + 0.7 * fade)
-        for f, x, tall, k in sheets:
-            sway = 0.06 * math.sin(2 * math.pi * (t + k * 0.3))
-            h = tall * grow + 0.01
-            f.scale = (f.scale[0], h, 1)
-            f.location = (x + sway, -0.42 + h / 2 + rise, 0.1 + 0.01 * k)
-        eye_a.outputs[0].default_value = fade
-        for j, e in enumerate(eyes):
-            e.location = (-0.07 + 0.14 * j + 0.06 * math.sin(2 * math.pi * t), -0.42 + 0.62 * grow + rise, 0.2)
-    render(sc, 'wisp', 14, pose)
-
-
-def flare():
-    sc = reset()
-    flares = []
-    for k in range(2):
-        gm, ga, gem = flat_glow(lin((1.0, 0.85, 0.42)), 5.0)
-        spikes = []
-        # (a crown of light: five spikes rising from an arc, the middle tallest)
-        for j in range(5):
-            bpy.ops.mesh.primitive_plane_add(size=1)
-            p = bpy.context.object
-            p.data.materials.append(gm)
-            spikes.append((p, j))
-        bpy.ops.mesh.primitive_plane_add(size=1)
-        band = bpy.context.object
-        band.data.materials.append(gm)
-        flares.append((spikes, band, ga, k))
-    def pose(t, i):
-        for spikes, band, ga, k in flares:
-            # (the first flares in the strip's first half, the second, larger, in its second)
-            p = min(1.0, max(0.0, (t - 0.45 * k) / 0.55))
-            e = 1 - (1 - p) ** 3
-            s = (0.8 + 0.3 * k) * (0.4 + 0.6 * e)
-            for p_, j in spikes:
-                hgt = (0.22 + 0.16 * (2 - abs(j - 2)) / 2) * s
-                p_.scale = (0.05 * s, hgt, 1)
-                p_.rotation_euler = (0, 0, math.radians((j - 2) * -9))
-                p_.location = ((j - 2) * 0.17 * s, 0.3 + 0.05 * s + hgt / 2, 0.1 + 0.01 * k)
-            band.scale = (0.78 * s, 0.07 * s, 1)
-            band.location = (0, 0.3 + 0.02 * s, 0.1 + 0.01 * k)
-            ga.outputs[0].default_value = math.sin(math.pi * p) if 0 < p < 1 else 0.0
-    render(sc, 'flare', 16, pose)
-
-
-
 # ------------------------------------------------------------------ the ornate frames (Common to Legendary)
 # Reliquary frames in the ornate menus' brass: a bevelled band between a beaded outer rim and a stepped inner lip, filigree scrolls and a
 # plate at each corner, a set gem at the top's middle in the rarity's colour, and a shadow inside the window so the relic sits recessed.
@@ -885,7 +781,7 @@ def legendary():
 
 
 BUILDERS = {'common': common, 'rare': rare, 'epic': epic, 'legendary': legendary, 'unique': unique,
-            'pulse': pulse, 'ring': ring, 'burst': burst, 'crack': crack, 'ripple': ripple, 'wisp': wisp, 'flare': flare}
+            'pulse': pulse, 'ring': ring, 'burst': burst, 'crack': crack}
 for name, fn in BUILDERS.items():
     if not ONLY or name in ONLY:
         fn()

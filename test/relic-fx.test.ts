@@ -93,8 +93,11 @@ test('every moment has layers and ends; an unlock reveals the colours under its 
   assert.equal(momentPlan('set').revealAt, null);
   // (the Unique's round frame takes the round pulse; every other the square one)
   assert.equal(momentPlan('set', { rarity: 'unique' }).layers[0].strip, 'ring');
-  assert.equal(momentPlan('trigger', { rarity: 'rare' }).layers[0].strip, 'pulse');
-  assert.ok(momentPlan('decree', { rarity: 'unique' }).layers.every((l) => l.strip !== 'pulse'));
+  assert.equal(momentPlan('set', { rarity: 'rare' }).layers[0].strip, 'pulse');
+  // (RELIC-PULSE: no moment plays in a fight any more: the fight's trigger and the Uniques' ripple, wisp and flare are gone, and the atlas
+  // holds only the four strips still played)
+  assert.deepEqual([...MOMENT_KINDS], ['set', 'rankUp', 'unlock']);
+  assert.deepEqual(Object.keys(manifest.moments.strips), ['pulse', 'ring', 'burst', 'crack']);
 });
 
 test('a rank-up\'s burst grows with the rank, I to V', () => {

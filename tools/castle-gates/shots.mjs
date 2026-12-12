@@ -218,7 +218,7 @@ for (const [w, h] of SIZES) {
     await shot(page, w, 21, 'old-save-castle', 'To the Castle: its buildings standing.');
     await ctx.close();
   }
-  // ---- 7. the king's seal in a fight, and its card; the named flourish
+  // ---- 7. the king's seal in a fight, and its card
   {
     const { ctx, page } = await open(w, h, save(5, { sanctum: 1, heroHall: 1, mageTower: 1, armoury: 1 }, { reliquary: { ranks: { squireSignet: 2, barracksQuilt: 2, bloodWhetstone: 1 }, shards: {}, set: ['squireSignet', 'barracksQuilt', 'bloodWhetstone'], pulls: 0, draws: 0, seen: { squireSignet: 2, barracksQuilt: 2, bloodWhetstone: 1 } } }));
     await page.evaluate(async () => {
@@ -235,15 +235,10 @@ for (const [w, h] of SIZES) {
     await shot(page, w, 22, 'deploy-seal', 'The deploy: the king’s seal hung under the top bar.');
     check(await page.evaluate(() => { const s = document.getElementById('relicSeal'); return !!s && !s.hidden && s.getBoundingClientRect().width > 30; }), `${w}: the seal shows`);
     await tap(page, '#fight', 0);
-    let caught = false;
-    for (let t = 0; t < 40 && !caught; t++) {
-      caught = await page.evaluate(() => !!document.querySelector('#relicFlourish .krFlourish'));
-      if (!caught) await wait(page, 60);
-    }
-    await wait(page, 350);
-    await shot(page, w, 23, 'flourish', 'The fight starts: each relic that acts pops up named, then flies into the seal.');
-    const box = await page.evaluate(() => { const e = document.querySelector('#relicFlourish .krFlourish'); const r = e?.getBoundingClientRect(); return r ? [r.left, r.right, innerWidth] : null; });
-    check(caught && !!box && box[0] > 20 && box[1] < box[2] - 20, `${w}: the flourish rose clear of the edges (${JSON.stringify(box)})`);
+    await wait(page, 2400);
+    // (RELIC-PULSE: a relic acting shows nothing on the board, only the seal's pulse and count: `tools/relic-pulse/shots.mjs`)
+    await shot(page, w, 23, 'fight-seal', 'The fight under way: nothing over the fighters when a relic acts; the seal counts its triggers.');
+    check(await page.evaluate(() => !document.querySelector('#relicFlourish, .krFlourish, .rfMoment')), `${w}: nothing of the relics on the board`);
     await wait(page, 1800);
     await tap(page, '#relicSeal', 900);
     await shot(page, w, 24, 'seal-card', 'The seal tapped: the three and what each has done this fight; the fight waits.', '#krSealCard');

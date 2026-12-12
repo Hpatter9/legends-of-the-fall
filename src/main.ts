@@ -313,7 +313,6 @@ import { openDecreeCard } from './decreeCard';
 import { DECREE_TUTORIAL, decreeOfRuler } from './decreeWords';
 import { keptMode, settleKept } from './sim/keptFeats';
 import { loadoutOf } from './sim/keptCollection';
-import { RelicFlourish } from './relicFlourish';
 import { RelicSeal } from './relicSeal';
 import { gateOfSite } from './sim/castleGates';
 import { revealRelics } from './reliquaryView';
@@ -498,8 +497,6 @@ class Game {
   private info!: UnitInfoCard;
   /** RUNE-FLOAT (docs/notes/rune-float.md): the runes floating over the bench bar, and the runes circling the heroes who wear them. */
   private runeFloat!: RuneFloat;
-  /** KEPT-RELICS: the king's relics, unseen in a fight but for a flourish by his disc as each acts (`relicFlourish.ts`). */
-  private flourish = new RelicFlourish(() => this.seal.rect(), (id) => this.seal.landed(id));
   /** CASTLE-GATES: the king's seal under the top bar, on the deploy and in the fight: the relics the run carries, and what each has done. */
   private seal = new RelicSeal();
   private runeOrbit = new RuneOrbit();
@@ -1571,21 +1568,11 @@ class Game {
     }
   }
 
-  /** KEPT-RELICS: where a relic's flourish pops up: by the king's disc, while the fight (or its deploy) carries relics. CASTLE-GATES: a
-   *  flourish rises whether the disc shows or not (over the board's middle when it does not), and the king's seal shows with it. */
-  private placeFlourish(b: Battle): void {
+  /** CASTLE-GATES: the king's seal shows while the fight (or its deploy) carries relics. (RELIC-PULSE: a relic acting shows nothing on
+   *  the board, only the seal's pulse and count: `relicSeal.ts`.) */
+  private showSeal(b: Battle): void {
     const carries = !!b.keptRelics && (b.phase === 'deploy' || b.phase === 'fight') && !this.homeUp;
-    this.flourish.set(carries ? b.keptRelics : undefined);
     this.seal.show(b, carries);
-    const disc = carries && this.kingField.root.visible && this.kingField.root.alpha > 0.5;
-    if (!disc) return this.flourish.place(null);
-    const feet = this.kingField.feet();
-    const parent = this.kingField.root.parent ?? this.kingField.root;
-    const g = parent.toGlobal(feet);
-    // (the canvas's kept box, so no layout is read each frame: MARCH-STUTTER)
-    const c = this.canvasBox();
-    const k = c.width / this.app.screen.width;
-    this.flourish.place({ x: c.left + g.x * k, y: c.top + g.y * k });
   }
 
   /** LIVING-FIELDS: lay the land's traps and hazards or not, whatever the set's switch says (`sim/fieldTraps.ts`; for previews and the
@@ -2377,8 +2364,8 @@ class Game {
       r.alpha = reducedMotion() ? want : r.alpha + (want - r.alpha) * Math.min(1, Math.min(dt, 250) / 220);
       if (Math.abs(r.alpha - want) < 0.01) r.alpha = want;
     }
-    // (KEPT-RELICS: where a relic's flourish pops up by the king's disc, through the deploy and the fight)
-    this.guard('the relics\' flourish', () => this.placeFlourish(b));
+    // (CASTLE-GATES: the king's seal, through the deploy and the fight)
+    this.guard('the king\'s seal', () => this.showSeal(b));
     // (RUNE-FLOAT: the runes a hero wears circle it, through the deploy and the fight)
     this.guard('the runes\' orbits', () => this.orbitRunes());
     // (RUNE-FLOAT 2: the runes' row over the board drawn in this frame, never in one of its own)
@@ -2502,7 +2489,6 @@ class Game {
         this.ultsFired.push(...ultsIn(events, b.units));
         this.guard('the effects', () => this.fx.show(b, events));
         this.kingField.events(events, b);
-        for (const e of events) if (e.kind === 'kept') this.flourish.pulse(e.id);
         this.seal.events(events);
         // (RUNE-FLOAT: where the last foe fell, for a dropped rune to pop out of)
         this.noteFoesDown(b);

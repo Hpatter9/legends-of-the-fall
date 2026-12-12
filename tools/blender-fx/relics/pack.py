@@ -14,7 +14,7 @@ SRC = sys.argv[1]
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'src/art/fx/relic'
 CELL = 144
 FRAMES = ['common', 'rare', 'epic', 'legendary', 'unique']
-MOMENTS = ['pulse', 'ring', 'burst', 'crack', 'ripple', 'wisp', 'flare']
+MOMENTS = ['pulse', 'ring', 'burst', 'crack']
 
 
 def shrink(src):
