@@ -17,7 +17,7 @@ import { boardPlaces, claimPaper, openBoard, paperKind, questAt, readPaper, type
 import { trackedQuest, trackQuest } from './sim/quests';
 import { rewardOf } from './sim/questPay';
 import { giverKeyOf, giverName, giverWords, rewardText } from './questCard';
-import { artState, layBoard, markOf, nailOf, paintedPin, paperText, readSize, scrapCell, stampsToLand, wordsBox, type PaperArt, type PaperBox, type PaperText } from './questBoardRules';
+import { EMPTY_LINE, artState, layBoard, markOf, nailOf, paintedPin, paperText, readSize, scrapCell, stampsToLand, wordsBox, type PaperArt, type PaperBox, type PaperText } from './questBoardRules';
 import { QB_ART } from './questBoardArtData';
 import { ruleLines, questPlace, type Destination } from './sim/questGoto';
 import { battleOfQuest, canFightBattle } from './sim/questRun';
@@ -194,14 +194,14 @@ function place(e: HTMLElement, box: PaperBox): void {
   e.style.setProperty('--tilt', `${box.deg}deg`);
 }
 
-/** An empty place: a paper torn down this visit leaves its nail and a scrap of itself (`torn`, its kind); a place with nothing waiting
- *  shows nothing. */
+/** An empty place: a paper torn down this visit leaves its nail and a scrap of itself (`torn`, its kind); QUEST-DAILY: and every empty
+ *  place has its quiet line burnt into the planks, "New quests tomorrow" (`EMPTY_LINE`): it fills at the next day's restock. */
 function emptyPlace(box: PaperBox, torn: PaperKind | undefined): HTMLElement {
   const e = el('div', `qbEmpty${torn ? ' torn' : ''}`);
   place(e, box);
   e.style.setProperty('--tilt', '0deg');
   if (torn) e.append(el('i', `qbScrap s${scrapCell(torn)}`), nailAt(0.5, 0.06));
-  e.setAttribute('aria-hidden', 'true');
+  e.append(el('span', 'qbTomorrow', EMPTY_LINE));
   return e;
 }
 
@@ -487,6 +487,7 @@ function subLine(m: Meta): string {
   const up = places.filter((p) => p.state !== 'empty').length;
   const unread = places.filter((p) => p.state === 'unread').length;
   const complete = places.filter((p) => p.state === 'complete').length;
-  if (!up) return 'Nothing pinned up yet: come back when there is work';
-  return [`${up} paper${up === 1 ? '' : 's'} up`, unread ? `${unread} unread` : '', complete ? `${complete} complete` : ''].filter(Boolean).join(' · ');
+  if (!up) return `Nothing pinned up yet · ${EMPTY_LINE.toLowerCase()}`;
+  const empty = places.length - up;
+  return [`${up} paper${up === 1 ? '' : 's'} up`, unread ? `${unread} unread` : '', complete ? `${complete} complete` : '', empty ? EMPTY_LINE.toLowerCase() : ''].filter(Boolean).join(' · ');
 }

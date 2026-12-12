@@ -265,3 +265,11 @@
   .qbArt.was, .qbSeal.cracking { display: none; }
   .qbBoard { transition: none; }
 }
+/* QUEST-DAILY: an empty place's quiet line, burnt into the planks: no card, the board's own look (dark ink in the wood, a pale edge
+   below it as the grain catches the light) */
+.qbTomorrow {
+  position: absolute; left: 6%; right: 6%; top: 50%; transform: translateY(-50%);
+  text-align: center; font: italic 700 13px/1.25 var(--display); letter-spacing: 0.02em;
+  color: rgba(26, 15, 6, 0.95); text-shadow: 0 1px 0 rgba(255, 222, 170, 0.5), 0 0 6px rgba(255, 210, 150, 0.25);
+}
+.qbEmpty.torn .qbTomorrow { top: 66%; }
