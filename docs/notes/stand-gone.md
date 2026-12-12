@@ -50,7 +50,7 @@ boss waves and three daily clears), now written into the tales themselves rather
 Four achievements: Hold the Keep (`tower1`), Last Stand (`tower20`), Twenty Waves (`stage20`) and Thirty Waves (`stage30`): no run a
 player can start reaches wave 20.
 
-Gravesong, the Legendary whose only source was the Last Stand's wave 40, has no source left: it is listed only for a save that found it.
+Gravesong, the Legendary whose only source was the Last Stand's wave 40, has no source left: it is listed only for a save that found it. (LONG-ROAD 2 gave it a source again: the Long Road's sixth waystone, `docs/notes/long-road-2.md`.)
 
 The Last Stand's share of the moved summoning stones (`GONE_SHARE`, 0.4) is the Long Road's now (LONG-ROAD, 0.755.0): its waystones pay
 it, and with the road off it is paid in the daily and Legendary first-clear chests as before, so the pace of collecting heroes is

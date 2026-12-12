@@ -3,7 +3,8 @@
 
 import { totalStars } from './sim/armies';
 import type { Meta } from './sim/meta';
-import { lapOf, lastWaystone, legArmy, roadBudget, roadOf, roadOpen, ROAD_NEED, STRETCH, waystoneReward, waystoneStage, type WaystonePay, type WaystoneReward } from './sim/road';
+import { prizeName, prizeWords, type Prize } from './sim/roadPrizes';
+import { lastWaystone, roadBudget, roadOf, roadOpen, ROAD_NEED, STRETCH, waystoneStage, type WaystonePay, type WaystoneReward } from './sim/road';
 
 /** The road's name. */
 export const ROAD_NAME = 'The Long Road';
@@ -24,34 +25,8 @@ export function rewardWords(r: WaystoneReward): string {
   const parts = [`${r.stones} stones`, `${r.crowns.toLocaleString('en-GB')} crowns`];
   if (r.shards) parts.push(`${r.shards} hero shard${r.shards === 1 ? '' : 's'}`);
   if (r.tomes) parts.push(`${r.tomes} tome${r.tomes === 1 ? '' : 's'}`);
+  for (const p of r.prizes ?? []) parts.push(prizeWords(p));
   return parts.join(' · ') + (r.mark ? ` · ${r.mark}` : '');
-}
-
-/** One waystone's row on the road page: its stage, its army's stretch, and its reward (claimed, the next, or ahead). */
-export interface WaystoneRow {
-  n: number;
-  stage: number;
-  title: string;
-  line: string;
-  state: 'claimed' | 'next' | 'ahead';
-}
-
-/** The waystones the road page lists: the last claimed, the next, and two after it (four, so it never runs long). */
-export function waystoneRows(m: Meta): WaystoneRow[] {
-  const paid = lastWaystone(m);
-  const first = Math.max(1, paid);
-  const rows: WaystoneRow[] = [];
-  for (let n = first; n <= paid + 3; n++) {
-    const state = n <= paid ? 'claimed' : n === paid + 1 ? 'next' : 'ahead';
-    rows.push({
-      n,
-      stage: waystoneStage(n),
-      title: `Waystone ${n} · stage ${waystoneStage(n)}`,
-      line: `${legArmy(n).name}'s last boss${lapOf(n) > 1 ? `, lap ${lapOf(n)}` : ''} · ${state === 'claimed' ? 'claimed' : rewardWords(waystoneReward(n))}`,
-      state,
-    });
-  }
-  return rows;
 }
 
 /** The ways onto the road: carry on a saved run, start again from the furthest waystone (with its gold), or from the beginning. */
@@ -61,10 +36,12 @@ export interface RoadStart {
   line: string;
   from: number;
 }
-export function roadStarts(m: Meta, going: number | null): RoadStart[] {
+export function roadStarts(m: Meta, going: number | null, stone?: number | null): RoadStart[] {
   const out: RoadStart[] = [];
   if (going) out.push({ id: 'continue', title: `Continue · stage ${going}`, line: 'Your warband waits where you left it', from: -1 });
-  const w = lastWaystone(m);
+  // (LONG-ROAD 2: the waystone picked on the map, when it is lit; else the furthest claimed)
+  const paid = lastWaystone(m);
+  const w = stone && stone >= 1 && stone <= paid ? stone : paid;
   if (w > 0) out.push({ id: 'waystone', title: `Start from stage ${waystoneStage(w) + 1}`, line: `A fresh warband · ${roadBudget(w).toLocaleString('en-GB')} gold to hire with`, from: w });
   out.push({ id: 'beginning', title: 'Start from the beginning', line: `Stage 1 · ${roadBudget(0)} gold · try out new heroes (no extra rewards)`, from: 0 });
   return out;
@@ -79,7 +56,14 @@ export function roadSub(m: Meta): string {
 
 /** The lines of a waystone's card: what it paid (or that it was paid before), and that the road can be begun from here. */
 export function waystoneLines(p: WaystonePay): string[] {
-  const lines = [p.paid ? `Reward: ${rewardWords(p.reward)}` : 'Already claimed: a waystone pays once.'];
+  // (LONG-ROAD 2: a prize the save held already is not given again: the card says so, and the rest is paid)
+  const same = (a: Prize, b: Prize) => a.kind === b.kind && a.id === b.id;
+  const held = (p.reward.prizes ?? []).filter((x) => !p.given?.some((g) => same(g, x)));
+  const paidNow: WaystoneReward = { ...p.reward, prizes: (p.reward.prizes ?? []).filter((x) => !held.includes(x)) };
+  const lines = [p.paid ? `Reward: ${rewardWords(paidNow)}` : 'Already claimed: a waystone pays once.'];
+  if (p.paid) for (const h of held) lines.push(`${prizeName(h)} is yours already, so the rest is paid.`);
+  const late = (p.given ?? []).filter((g) => !(p.reward.prizes ?? []).some((x) => same(g, x)));
+  if (late.length) lines.push(`Owed from an earlier waystone: ${late.map(prizeWords).join(' · ')}`);
   lines.push(`You can start from stage ${waystoneStage(p.n) + 1} any time.`);
   lines.push('Your lives are refilled to ten.');
   return lines;

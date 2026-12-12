@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LEGEND_LIST } from '../src/sim/equipBases';
-import { HIDDEN_MODE_LEGENDS, SOURCELESS_LEGENDS, setModesHidden } from '../src/sim/hiddenModes';
+import { HIDDEN_MODE_LEGENDS, sourcelessLegends, setModesHidden } from '../src/sim/hiddenModes';
+import { LONG_ROAD } from '../src/sim/roadSave';
 import { codexLegends, readLegends } from '../src/sim/legends';
 import { startedMeta } from '../src/sim/meta';
 
@@ -20,8 +21,9 @@ test('21 legends, each with its name and a story of four verses', () => {
 test('the codex tells every legend shown with all its verses, a fresh save as much as one that found them', () => {
   const m = startedMeta(1);
   const told = codexLegends(m);
-  // (STAND-GONE: and none with no source left, Gravesong of the old endless mode)
-  assert.deepEqual(told.map((l) => l.id), LEGEND_LIST.filter((l) => !HIDDEN_MODE_LEGENDS.includes(l.id) && !SOURCELESS_LEGENDS.includes(l.id)).map((l) => l.id), 'every legend but the hidden mode\'s and the sourceless');
+  // (STAND-GONE: and none with no source left; LONG-ROAD 2: Gravesong has one again, the Long Road's sixth waystone, so it is told)
+  assert.deepEqual(told.map((l) => l.id), LEGEND_LIST.filter((l) => !HIDDEN_MODE_LEGENDS.includes(l.id) && !sourcelessLegends().includes(l.id)).map((l) => l.id), 'every legend but the hidden mode\'s and the sourceless');
+  assert.ok(told.some((l) => l.id === 'gravesong'));
   for (const l of told) assert.deepEqual(l.verses, LEGEND_LIST.find((x) => x.id === l.id)!.legend!.verses, `${l.id}: every verse`);
   assert.ok(told.every((l) => l.name && !/[·(]/.test(l.name)), 'its name alone, no slot or power');
   // (a legend a save was given while the gear was kept stays told, even one with no source left)
@@ -30,7 +32,13 @@ test('the codex tells every legend shown with all its verses, a fresh save as mu
   assert.ok(codexLegends(found).some((l) => l.id === 'gravesong'));
   // (with the Calamity back every legend with a source is told)
   setModesHidden(false);
-  assert.deepEqual(SOURCELESS_LEGENDS, ['gravesong']);
-  assert.equal(codexLegends(m).length, 21 - SOURCELESS_LEGENDS.length);
+  assert.deepEqual(sourcelessLegends(), []);
+  assert.equal(codexLegends(m).length, 21);
+  // (with the road off Gravesong has no source again: told only to a save that found it)
+  LONG_ROAD.on = false;
+  assert.deepEqual(sourcelessLegends(), ['gravesong']);
+  assert.equal(codexLegends(m).length, 20);
+  assert.ok(codexLegends(found).some((l) => l.id === 'gravesong'));
+  LONG_ROAD.on = true;
   setModesHidden(true);
 });

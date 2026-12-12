@@ -19,3 +19,5 @@ declare const __STORE__: string | undefined;
  *  build, and in the tests). Never committed: the workflow passes it from a GitHub secret. */
 declare const __RC_KEY__: string | undefined;
 declare const __KING_ART__: Record<string, string>;
+/** LONG-ROAD 2: the road map's paintings landed (names under `ui/long-road/`, `roadMapRules.ts` `ROAD_ART`). */
+declare const __ROAD_ART__: string[] | undefined;
