@@ -3,7 +3,7 @@
 // usual effect when a placed hero of their side lies fallen and the revive is ready. The fallen hero nearest the healer rises at 30%
 // of its health, cleansed, its pool back to its fight-start amount and its ultimate meter empty, and cannot be targeted while it gets
 // up. Each healer's revive comes round every 30 s; a hero is raised once a wave at most (by a revive or by Mass Resurrection); at most
-// two skill revives a wave; none in the Last Stand, where the fallen stay down. No randomness: the target is chosen in a fixed order.
+// two skill revives a wave. No randomness: the target is chosen in a fixed order.
 
 import type { Battle, BattleEvent, Unit } from '../battle';
 import { CHARGE_MAX, type Skill } from '../abilities';
@@ -46,9 +46,8 @@ function face(name: string, text: string): ReviveFace {
 export const risenAlready = (b: Battle, u: Unit): boolean => !!b.risen?.includes(u.id);
 
 /** The fallen placed heroes of `me`'s side that may still be raised this wave, nearest `me` first (ties: the one that fell first, then the
- *  lower id). None in the Last Stand. */
+ *  lower id). */
 export function fallenFor(b: Battle, me: Unit): Unit[] {
-  if (b.stand) return [];
   const d = (x: Unit) => Math.abs(x.u - me.u) + Math.abs(x.v - me.v);
   return b.units
     .filter((x) => !x.alive && x.side === me.side && realHero(x) && !risenAlready(b, x))

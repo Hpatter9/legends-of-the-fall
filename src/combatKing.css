@@ -12,7 +12,7 @@ body #panel > .ehFight { left: 8px; right: auto; }
 body.spellFanOn[data-phase='fight']:not(.inDuel) .fhCutStack, body[data-phase='fight']:not(.inDuel) .fhCutStack { left: 70px; }
 /* (Advance: on the left, right above the horn; the page sets how high (`--dock-bottom`), over the horn when it shows, on the panel's edge
    when it does not) */
-body[data-phase='fight']:not([data-stand]) #tacticDock { right: auto; left: var(--dock-left, 12px); top: auto; bottom: var(--dock-bottom, 140px); }
+body[data-phase='fight'] #tacticDock { right: auto; left: var(--dock-left, 12px); top: auto; bottom: var(--dock-bottom, 140px); }
 /* (its word after a tap opens to its right, clear of the horn under it) */
 body #tacticDock .fhTacticWord { right: auto; left: calc(100% + 8px); top: 50%; translate: 0 -50%; }
 /* (the top row: left-aligned; it held the Auto ultimates switch alone until ULT-MOVE) */
@@ -22,7 +22,7 @@ body #hudSpells .fhAuto { margin-left: 0; }
    ultimates switch at the top of the bottom-left column, right above Advance, the same size (the Auto buttons' rule in
    `paintedButtons.css`) and the same gap; the page sets where (`--ult-bottom`, `--ult-left`). Only in a fight, as Advance) */
 #ultDock { position: fixed; z-index: 3; left: var(--ult-left, 12px); bottom: var(--ult-bottom, 196px); display: none; }
-body[data-phase='fight']:not([data-stand]) #ultDock { display: block; }
+body[data-phase='fight'] #ultDock { display: block; }
 #ultDock .fhAutos { display: block; padding: 0; }
 #ultDock .fhAuto { display: block; margin: 0; }
 
@@ -43,5 +43,5 @@ body[data-phase='fight']:not([data-stand]) #ultDock { display: block; }
 
 /* HORN-QUIET: the War Horn comes and goes in a fight (only while it can be blown): Advance and the Auto ultimates switch glide up over it as
    it rises and back down as it goes, rather than jumping (`placeTopHud` sets where); at once for reduced motion */
-body[data-phase='fight']:not([data-stand]) #tacticDock, #ultDock { transition: bottom 0.32s ease-out; }
-@media (prefers-reduced-motion: reduce) { body[data-phase='fight']:not([data-stand]) #tacticDock, #ultDock { transition: none; } }
+body[data-phase='fight'] #tacticDock, #ultDock { transition: bottom 0.32s ease-out; }
+@media (prefers-reduced-motion: reduce) { body[data-phase='fight'] #tacticDock, #ultDock { transition: none; } }

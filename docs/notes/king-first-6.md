@@ -6,7 +6,7 @@ button and fan (THUMB-HUD, `docs/notes/thumb-hud.md`). The owner's rule: no auto
 ## What changed
 
 - **No Auto spells.** The fight HUD's SPELL switch (BATTLE-POLISH) is gone, and with it the switch beside the fan. The page never sets
-  `Battle.autoSpells`: not in a fight, the Last Stand (`standView.ts`) or an auto-replay, which casts no spell and no Decree (the Decree is
+  `Battle.autoSpells`: not in a fight or an auto-replay, which casts no spell and no Decree (the Decree is
   cast only through `autoCast`). An auto-replayed wave still earns a third of the king's XP (`waveXp`, phase 3). The ULT button's tooltip
   says it never casts the king's spells, and so does the ultimate's tip.
   - `Meta.spellAuto` is no longer read; an old save keeps the key, and a new save has none (FIRST-HOUR 2's "a new save starts with Auto
@@ -64,7 +64,7 @@ Those were with the Orc Warband as it stood (`start` 0.62). The design's target 
 
 ## The retune (the director's calls)
 
-The armies and the Last Stand were tuned for the instant bot, a better caster than any hand, and the good player met every wall harder. So:
+The armies were tuned for the instant bot, a better caster than any hand, and the good player met every wall harder. So:
 
 1. **The first army for the casual player.** The Orc Warband's `start` 0.62 to 0.47 (0.55: 3.0 to 3.7 tries with Steel; 0.5: 2.6 to 3.1).
    The casual bot from a new save, mean tries to the first clear, 20 saves a group:
@@ -76,11 +76,8 @@ The armies and the Last Stand were tuned for the instant bot, a better caster th
    | Sun Viper | 2.3 | 2.1 | 2.4 |
 
 2. **The pinned windows, redrawn with the good player, every bound kept.** The Undead Legion's `start` 2.19 to 1.95, so the second army
-   falls to a level-22 party as it did (42% of 96 tries; 35 to 39% for the instant bot; 21% for the good one at 2.19); the Last Stand's
-   `HALL_EASE` 1.3 to 0.95 (medians 3, 9, 15 at levels 1, 10, 30 over 15 runs, the instant bot's at 1.3; the good one's 3, 7, 12 there),
-   its retreat test re-staged from seed 2 to seed 1 (11 of seeds 1 to 14 reach the fourth room, 9 before) and its two identity hashes
-   re-recorded; the nemesis regression re-pinned, its Undead case at level 20 (it fell in the first wave from 16 to 19).
-   `node tools/king-first/rates.mjs`, `stand-seeds.mjs` and `nem-levels.mjs` redraw them.
+   falls to a level-22 party as it did (42% of 96 tries; 35 to 39% for the instant bot; 21% for the good one at 2.19); the nemesis regression re-pinned, its Undead case at level 20 (it fell in the first wave from 16 to 19).
+   `node tools/king-first/rates.mjs` and `nem-levels.mjs` redraw them.
 3. **The Labyrinth's first wave, at its cause.** Every army's ramp opens on three foes against the two heroes a run starts with, and the
    others open on their lighter troops; the Labyrinth's pattern began with its two great minotaurs and a gorgon, about 8,400 health. A bare
    party (no castle, no gear) barely grows with its level there (the Paladin 1,370 health at level 30, 1,685 at 65), so it lost that wave at
@@ -135,9 +132,9 @@ or the Yokai's Normal past its own. At 32 saves a cell one save is 3%: these cel
   test), `first-hour` (no Auto spells setting on a new save; an old one's is kept and never read), `quest-auto-hold` (nothing held for a quest
   with no spells), `king-first-1` (the tower's start counted from `MANA_START`), `settings` (`aimPause` in the defaults).
 - Redrawn with the good player, every bound kept (the retune, above): `army-pace` (the first four armies' strengths), `armies` (the
-  Labyrinth's two-foe opening; every other army opens on three, and every second wave has three), `stand-retreat` (seed 1),
+  Labyrinth's two-foe opening; every other army opens on three, and every second wave has three),
   `nemesis-regression` (every case, the Undead's at level 20, the Labyrinth's whole run again), `spells-identity` and `ailments-identical`
-  (the `stand` and `daily` hashes).
+  (the `daily` hash).
 - The full `npm test`: 3552 tests, 3552 pass.
 - `tools/thumb-hud/shots.mjs` at 393 x 852, 360 x 780 and 412 x 915: no Auto spells switch anywhere, the quarter pace, the tap and drag
   casts (its save holds the Steel king's slots, Shield Bash, Pike Wall and Shield, since its checks read the mana falling), no page errors.

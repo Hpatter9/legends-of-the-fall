@@ -94,34 +94,6 @@ export const CAMPAIGNS2_BATTLES: readonly QuestBattle[] = [
       ]),
   },
   {
-    id: 'siegeMorning',
-    title: 'The Same Morning',
-    blurb: 'Kwame stands the morning the siege keeps replaying, on the same wall, against foes with practice.',
-    land: 'ruins',
-    like: { army: 'labyrinth', wave: 14 },
-    ease: 2.93,
-    cast: [{ heroes: ['knight'] }],
-    rules: { survive: 100, hasten: 0.2 },
-    waves: [
-      { foes: ['skeleton', 'spearman', 'skeleton'] },
-      { foes: ['spearman', 'boneVolley', 'skeleton', 'spearman'] },
-      { foes: ['boneCaptain', 'skeleton', 'boneVolley', 'spearman'], boss: 'final' },
-    ],
-    boss: { name: 'The Bugler', title: 'Who Blows the Same Morning' },
-    before: () =>
-      story('siegeMorning', 'The Same Morning', 'ruins', { fenwick: giver('herald', 'Master Fenwick'), kwame: hero('knight', 232), bugler: foe('boneCaptain', 430, 1.3, { name: 'The Bugler', hidden: true }) }, [
-        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), caption: 'The north wall, at first light', lines: [say('fenwick', 'The bugle. The ladder. The stone. It is all exactly as the chronicle has it, which is troubling.')] },
-        { cam: close('kwame'), ...shoot('close', 'kwame', 'pushIn'), lines: [say('kwame', 'Then I know where to stand. A wall is a wall, Majesty, whichever morning it is.')] },
-        { cam: wide(430, 205), ...shoot('low', 'bugler', 'pushIn', 'smash'), acts: [{ who: 'bugler', enter: 430, from: 'right' }], cue: 'slam', title: card('The Bugler', 'Who Blows the Same Morning'), lines: [say('bugler', 'Again. From the top.', 'shout')] },
-        { cam: close('kwame'), ...shoot('extreme', 'kwame', 'still'), lines: [say('kwame', 'Gladly.', 'whisper')] },
-      ]),
-    after: () =>
-      story('siegeMorningAfter', 'The Same Morning', 'ruins', { fenwick: giver('herald', 'Master Fenwick'), kwame: hero('knight', 256) }, [
-        { cam: close('kwame'), ...shoot('close', 'kwame', 'pushIn'), lines: [say('kwame', 'He blew a different note at the end. A flat one.')] },
-        { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), lines: [say('fenwick', 'The chronicle will have to be amended. I am delighted. I am appalled. I am writing it down.')] },
-      ]),
-  },
-  {
     id: 'ninthVigil',
     title: 'The Vigil Under the Keep',
     blurb: 'Kenji keeps the stair of the nine thrones against the Ninth\'s heralds. Nothing heals down there.',

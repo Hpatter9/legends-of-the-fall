@@ -5,9 +5,7 @@
 
 import { UNITS } from './sim/units';
 import { Rng, mixSeed } from './sim/rng';
-import { DUCHESS_LINES, type KingKind, type QuipKind } from './quipData';
-import { rulerOf, rulerWords } from './rulerRules';
-import { rulerSpeech } from './rulerSpeech';
+import { DUCHESS_LINES, type QuipKind } from './quipData';
 import { settings } from './settings';
 import { QuipBox } from './render/quipRules';
 import { showBanter, showQuip, type Anchor } from './quipView';
@@ -79,22 +77,6 @@ export function endingQuip(heroes: readonly string[], won: boolean, at: (hero: s
     const a = first.at();
     if (a) showQuip(a, first.text, { who: first.who });
   }
-}
-
-/** The king speaks in the Last Stand (a wave starting, a boss wave, a hit on him, his health low, a wave cleared, his fall), over `at()`. */
-export function kingSays(kind: KingKind, at: () => Anchor | null): void {
-  const text = box.king(kind, now());
-  if (text && fightBubbleRng.next() >= FIGHT_BUBBLE_CHANCE) return;
-  const a = text && at();
-  if (text && a) showQuip(a, rulerWords(rulerSpeech(settings().ruler, kind, text), settings().ruler), { who: rulerOf(settings().ruler).name });
-}
-
-/** A foe at the edge of the field grumbles as a Last Stand wave comes in (one a wave, likelier on a boss wave), over `at()`. */
-export function standFoeGrumbles(boss: boolean, at: () => Anchor | null): void {
-  const text = box.standFoe(boss, now());
-  if (text && fightBubbleRng.next() >= FIGHT_BUBBLE_CHANCE) return;
-  const a = text && at();
-  if (text && a) showQuip(a, text, { who: 'A foe' });
 }
 
 export type GoatKind = keyof Pick<typeof DUCHESS_LINES, 'tap' | 'nibble' | 'bigHit' | 'boss' | 'wipe' | 'won'>;

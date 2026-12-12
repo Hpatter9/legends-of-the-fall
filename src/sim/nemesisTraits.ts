@@ -334,11 +334,11 @@ export function fleeOdds(n: Pick<UnitNem, 'rank' | 'traits' | 'weak' | 'temper' 
 
 /**
  * Whether a nemesis is fleeing now: asked once a fight, the first time it acts under its share of health, by a hash of the moment. Only a
- * fighter with `nem` is ever asked, so a fight with no nemesis plays as before. A fight of the Last Stand or a duel never asks.
+ * fighter with `nem` is ever asked, so a fight with no nemesis plays as before. A duel never asks.
  */
 export function nemFlees(b: Battle, u: Unit): boolean {
   const n = u.nem;
-  if (!n || b.stand) return false;
+  if (!n) return false;
   if (n.fleeing !== undefined) return true;
   if (n.fleeAsked) return false;
   const o = fleeOdds(n);

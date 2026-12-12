@@ -124,7 +124,7 @@ export const STRIKE = {
   FIELD: 1,
   /** An elite (the tower's and Calamity's named elites) or a mid-boss. */
   ELITE: 0.65,
-  /** A last boss (an army's, the daily's boss of the day, a Last Stand boss wave's, a quest battle's). */
+  /** A last boss (an army's, the daily's boss of the day, a quest battle's). */
   BOSS: 0.45,
   /** A Calamity guardian. */
   GUARDIAN: 0.4,
@@ -141,7 +141,7 @@ export const EFFECT = {
   WEAK_MS: 10000,
   WEAK_MULT: 0.55,
   /** Aurelan: every foe left blinded (every `BLIND_EVERY`th blow or skill it aims at a hero misses: 1, every one) a while; every hero healed this share of its health, up
-   *  to full (the director's reading of "halfway": up to half its max HP, not half of what it is missing); the Last Stand's ruler too. */
+   *  to full (the director's reading of "halfway": up to half its max HP, not half of what it is missing). */
   BLIND_MS: 7000,
   BLIND_EVERY: 1,
   HEAL: 0.5,
@@ -298,8 +298,8 @@ function rend(b: Battle, to: Unit, dmg: number, out: BattleEvent[]): void {
   out.push({ kind: 'hit', by: EIDOLON_BY, to: to.id, dmg, heavy: true, splash: false, killed, src: 'skill', eidolon: true });
 }
 
-/** The heroes the riders help: placed heroes and their summons alike, never the Last Stand's ruler (he has his own line). */
-const heroesOf = (b: Battle, alive = true) => b.units.filter((x) => x.side === 'hero' && x.alive === alive && x.id !== b.stand?.king && x.def !== 'decoy');
+/** The heroes the riders help: placed heroes and their summons alike, never a decoy. */
+const heroesOf = (b: Battle, alive = true) => b.units.filter((x) => x.side === 'hero' && x.alive === alive && x.def !== 'decoy');
 
 /** EIDOLON-RIDERS: the effect left after the last hit, on the foes it struck that still stand, or on the heroes. Each is one of the game's
  *  own statuses (`ailments.ts`, the shield and the aura's guard), so the board shows it as it shows them, and its resists, saves and boss
@@ -327,8 +327,7 @@ function effect(b: Battle, e: Eidolon, struck: readonly Unit[], out: BattleEvent
       break;
     case 'aurelan': {
       for (const f of left) blindFor(b, f, ms(EFFECT.BLIND_MS), undefined, EFFECT.BLIND_EVERY);
-      const king = b.stand ? b.units.filter((x) => x.id === b.stand!.king && x.alive) : [];
-      for (const h of [...heroes, ...king]) {
+      for (const h of heroes) {
         const amount = Math.min(h.maxHp - h.hp, Math.round(h.maxHp * EFFECT.HEAL));
         if (amount <= 0) continue;
         h.hp += amount;

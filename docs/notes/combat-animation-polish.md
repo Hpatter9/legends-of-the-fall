@@ -6,7 +6,6 @@ The owner approved the effects concept and asked for implementation in the conne
 - Melee impacts throw a small directional fan of sparks, with a warmer, larger fan for heavy hits. Counts follow the particle density and pool cap.
 - Dashes leave four fading copies of the fighter's current pose, or two in battery saver. Reduced motion suppresses these copies. They share loaded textures and expire through the existing effect lifecycle, including clearing between battles.
 - Standard spell wind-ups gain converging elemental motes timed to the existing release. Skills with a bespoke signature retain their own choreography.
-- Last Stand level-ups gain a warm light pillar and delayed expanding ground wave alongside the existing burst and label.
 
 No simulation, save keys, sound, asset credits or externally loaded resources changed. Existing pack textures stay bundled for offline use. Camera shake, flashes and hit-stop retain their existing settings. This pass adds no new simulation rules.
 

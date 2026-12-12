@@ -209,7 +209,7 @@ export class TowerView {
     else if (this.calamity && run.tower?.journey?.cross && !run.over) this.crossCard();
   }
 
-  /** The map gives way to another screen (the home screen, a fight, the Last Stand): saved as its own Home button saves it, and shut.
+  /** The map gives way to another screen (the home screen, a fight): saved as its own Home button saves it, and shut.
    *  Left open it stayed over everything after it (z-index 5, over the home screen and the board), so the old map covered the new one. */
   dismiss(): void {
     if (this.root.hidden) return;

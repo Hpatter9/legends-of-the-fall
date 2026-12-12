@@ -1,15 +1,13 @@
 // Checks the new lines in the real page, on an upright phone (393x852), with no page errors, and takes docs/samples/new-lines-*.png:
-// the loading tip, a fight where the heroes talk, a heart reviving the party (and a hero's word about it), the Last Stand (the king at a
-// wave's start and a foe's grumble), the awakening scene and Gorvak's. Run `npm run web` first; then `node tools/new-lines/shots.mjs`.
+// the loading tip, a fight where the heroes talk, a heart reviving the party (and a hero's word about it), the awakening scene and
+// Gorvak's. Run `npm run web` first; then `node tools/new-lines/shots.mjs`.
 import { readFileSync, mkdirSync } from 'node:fs';
-import { serve, boot } from '../battle-ui/lib.mjs';
-import { launch, boot as bootStand, enter } from '../stand/lib.mjs';
+import { serve, boot, launch } from '../battle-ui/lib.mjs';
 
 const lines = JSON.parse(readFileSync('docs/lines/new-lines.json', 'utf8'));
 const kindOf = (text) => {
   for (const [h, q] of Object.entries(lines.hero_quips)) for (const [k, v] of Object.entries(q)) if (v.includes(text)) return `${h}.${k}`;
   for (const [k, v] of Object.entries(lines.king)) if (v.includes(text)) return `king.${k}`;
-  for (const [k, v] of Object.entries(lines.last_stand_foes)) if (v.includes(text)) return `standFoe.${k}`;
   if (lines.foe_grumbles.includes(text)) return 'foe grumble';
   for (const [t, ps] of Object.entries(lines.banter)) for (const p of ps) if (p.includes(text)) return `banter.${t}`;
   return '?';
@@ -104,34 +102,6 @@ const talk = async (seed, hurt) => {
   if (!heard.some((h) => kindOf(h).endsWith('.revived'))) fail('no revived line was heard');
   if (errors.length) fail(`revive errors ${errors}`);
   await ctx.close();
-}
-
-// ---- the Last Stand: the king at a wave's start, a foe from an edge
-{
-  let king = null;
-  let foe = null;
-  for (let seed = 1; seed < 14 && !(king && foe); seed++) {
-    const { ctx, page, errors } = await bootStand(browser, 393, 852, 20);
-    await page.evaluate((s) => { const m = JSON.parse(localStorage.getItem('legends.meta')); m.seed = s; localStorage.setItem('legends.meta', JSON.stringify(m)); }, seed);
-    await page.reload();
-    await page.waitForTimeout(2200);
-    await page.evaluate(() => document.getElementById('tipSkip')?.click());
-    await enter(page);
-    await page.evaluate(() => document.querySelector('.stStart').click());
-    for (let i = 0; i < 60 && !(king && foe); i++) {
-      await page.waitForTimeout(250);
-      const t = await bubble(page);
-      if (!t) continue;
-      const k = kindOf(t);
-      if (k.startsWith('king.') && !king) { king = [seed, k, t]; await shot(page, 'stand-king'); }
-      if (k.startsWith('standFoe.') && !foe) { foe = [seed, k, t]; await shot(page, 'stand-foe'); }
-    }
-    if (errors.length) fail(`stand errors ${errors}`);
-    await ctx.close();
-  }
-  console.log('stand: king', JSON.stringify(king), '; foe', JSON.stringify(foe));
-  if (!king) fail('the king never spoke');
-  if (!foe) fail('no foe grumbled');
 }
 
 // ---- the awakening and Gorvak's scenes

@@ -3,7 +3,7 @@
 // at the end of the wave only and dont cost hearts"; docs/notes/trait-perks.md). Every trait has three tiers, at 2, 3 and 4 different heroes
 // of it (`TRAITS`, `traits.ts`, holds their names and words); this is what each tier does in a fight.
 //
-// The fight calls a few hooks: the wave's start (`startPerks` from `fight`, `perkWave` from the Last Stand's waves), each tick (`tickPerks`), a blow about to land (`perkGuard`), its damage (`perkDamage`), what it did (`perkStruck`), a fall
+// The fight calls a few hooks: the wave's start (`startPerks` from `fight`, which calls `perkWave`), each tick (`tickPerks`), a blow about to land (`perkGuard`), its damage (`perkDamage`), what it did (`perkStruck`), a fall
 // held off (`perkSpare`), a death (`perkDeath`), a blow that landed (`perkBlow`), a crit (`perkCrit`), a skill cast (`perkCast`, `perkUlt`),
 // a king's spell (`perkSpell`, `spellCost`, `spellPower`), speed (`perkSpeed`) and the ground (`perkFoot`). A fight with no perk awake has
 // no `Battle.perk`, and each hook is one check. What the perks raise (skeletons, turrets, thralls, images, the standard) are summon kinds,
@@ -434,20 +434,7 @@ export function startPerks(b: Battle): void {
   perkWave(b, b.spells.events);
 }
 
-/** The Last Stand's party changed (a hero joined or fell for good): the tiers again, keeping what the rules have counted. */
-export function syncPerks(b: Battle): void {
-  if (!TRAIT_PERKS.on || b.phase !== 'fight') return;
-  const tier = perkTiers(kindsOf(b.units.filter((u) => u.alive)), featuredOf(b));
-  if (!b.perk) return startPerks(b);
-  b.perk.tier = tier;
-}
-
-/** The Last Stand's wave has begun: its foes come on over its first seconds, so its wave-start perks wait `ms` for them. */
-export function perkWaveSoon(b: Battle, ms: number): void {
-  b.perk?.later.push({ at: b.t + ms, k: 'wave' });
-}
-
-/** A wave begins (the fight's start, each of the Last Stand's waves): the once-a-wave rules come round, and what
+/** A wave begins (the fight's start): the once-a-wave rules come round, and what
  *  the perks raise and lay at a wave's start is raised and laid. */
 export function perkWave(b: Battle, out: BattleEvent[]): void {
   const s = b.perk;

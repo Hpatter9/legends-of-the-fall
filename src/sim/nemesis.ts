@@ -619,7 +619,7 @@ function grow(n: Nemesis, run: Run, rng: Rng, f: FoeLog | undefined): boolean {
 
 /**
  * Settle a fight for the War (called where `noteBonds` is): the nemeses met are slain (and pay) or promoted by their deeds; the foes who
- * slew, maimed or escaped are named. Only an army run's waves and the Calamity's fights count (never the daily, the Last Stand or a quest),
+ * slew, maimed or escaped are named. Only an army run's waves and the Calamity's fights count (never the daily or a quest),
  * and only once the War is open; the War opens on the Undead Legion's first Normal clear. Returns what happened, for the page.
  */
 export function noteNemesis(m: Meta, run: Run, b: Battle, tally: NemesisTally | undefined, won: boolean, wave: number): NemNote {

@@ -69,7 +69,7 @@ reach and reads high; the cells a player meets (the half column, then the top wi
 | Without the road (`--no-road`) | 3,114 | — | 12 / 36 / 70 / 149 / 256 / 316 |
 | With the road | 3,138 | 222 (7%) | 12 / 28 / 63 / 141 / 238 / 301 |
 
-The road's waystones pay 222 stones where the Last Stand's moved stones paid about 205; the year is 0.8% richer, as slice 1's was.
+The road's waystones pay 222 stones where the old endless mode's (the Last Stand's, STAND-GONE) moved stones paid about 205; the year is 0.8% richer, as slice 1's was.
 
 ## Checks
 

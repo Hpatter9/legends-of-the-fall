@@ -41,9 +41,8 @@ export const CROWD = 3;
 /** The harm spells on an area (Meteor, Poison Cloud, Frost Nova, Hex, Chain Lightning, Light Lance, Earthquake) are cast on two foes worth
  *  hitting, or on one elite (KING-SPELLS batch 1: at three they waited for a crowd that seldom formed, and Meteor was never cast). */
 export const AREA_CROWD = 2;
-/** A hero below this share of its health is hurt badly enough for a heal on it alone (the king in the Last Stand a little sooner). */
+/** A hero below this share of its health is hurt badly enough for a heal on it alone. */
 export const HURT = 0.5;
-export const KING_HURT = 0.65;
 /** A heal (or Renewal) on several is worth it when it would give back this much health between them, in shares of one hero's whole. */
 export const HEAL_WORTH = 0.6;
 /** A hero this low and with a foe at its side is about to fall: Blink takes it away, a Shield covers it. */
@@ -78,8 +77,6 @@ const isElite = (x: Unit) => x.def in ELITE_FOES;
 /** A foe worth a spell: not nearly done, or a boss (always worth it). */
 const worth = (x: Unit) => isBig(x) || x.hp > x.maxHp * SPENT;
 const share = (x: Unit) => x.hp / x.maxHp;
-const isKing = (b: Battle, x: Unit) => b.stand?.king === x.id;
-const hurtLine = (b: Battle, x: Unit) => (isKing(b, x) ? KING_HURT : HURT);
 const engaged = (x: Unit, foes: readonly Unit[]) => foes.some((f) => apart(f, x) <= ENGAGED);
 /** The tiles a 3x3 could be centred on to catch these fighters: each one's own tile and the eight round it, on the board, in a fixed order;
  *  with a wider `r`, every tile within `r` of each (OWNER-LIST C: a shape reaching further than a 3x3). */
@@ -146,7 +143,7 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       const top = best(centres(b, heroes.filter((x) => share(x) < 1), spread(id)), (p) => {
         const near = heroes.filter((x) => inIt(id, x, p.u, p.v));
         const gain = near.reduce((n, x) => n + per(x), 0);
-        const urgent = near.some((x) => share(x) < hurtLine(b, x));
+        const urgent = near.some((x) => share(x) < HURT);
         return urgent || gain >= HEAL_WORTH ? gain + (urgent ? 1 : 0) : 0;
       });
       return top && { id, u: top.u, v: top.v };
@@ -175,7 +172,7 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
     }
     case 'dawn': {
       if (!worthy.length) return;
-      const down = b.stand ? 0 : b.units.filter((x) => !x.alive && x.side === 'hero' && !defOf(x).summon && x.owner === undefined).length;
+      const down = b.units.filter((x) => !x.alive && x.side === 'hero' && !defOf(x).summon && x.owner === undefined).length;
       return down >= 2 || (down >= 1 && heroes.filter((x) => share(x) < HURT).length >= 2) ? { id, u: 0, v: 0 } : undefined;
     }
     case 'flameLeap':
@@ -358,7 +355,7 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
     }
     case 'drain': {
       // (a help spell: when a hero is hurt and a foe worth the bite is at the heroes)
-      if (!heroes.some((h) => share(h) < hurtLine(b, h))) return;
+      if (!heroes.some((h) => share(h) < HURT)) return;
       const x = worthy.filter((f) => engaged(f, heroes)).sort((f, g) => g.hp - f.hp || f.id - g.id)[0];
       return x && { id, u: x.u, v: x.v };
     }

@@ -9,8 +9,7 @@ and at its moments. Looks only: nothing here changes a fight.
   (`kingSpot`, `KING_BACK`), off the board so it covers no tile; two standards (the camp's, `src/art/camp/standard.png`) stand at its corners.
   It is laid through the board's own frame, so a turned section of an army's road has the king behind its rows too, and at the height of the
   last row's ground. The king is a little taller than a hero (`KING_FIELD_H`).
-- **When.** Through the deploy and the fight of an ordinary battle (and the moment of a win); not in a duel's ring, the Last Stand (which has
-  its own king on the keep), the camp or the march between waves (`kingShown`). Settings, Gameplay, "King on the field" turns it off.
+- **When.** Through the deploy and the fight of an ordinary battle (and the moment of a win); not in a duel's ring, the camp or the march between waves (`kingShown`). Settings, Gameplay, "King on the field" turns it off.
 - **What it does.** The ruler's standing frames at ease; a spell cast (by hand from the fan, or the Decree) has the king play the ruler's
   *cast* frames for `POSE_MS` (`poseOf`, `kingFrame`). The ruler sheets' *command* frames are drawn seated on a throne, so the Decree plays
   the cast too. Reduced motion holds one frame of each.

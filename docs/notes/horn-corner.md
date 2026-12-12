@@ -19,7 +19,7 @@ The version is unchanged.
 - **The call's cinematic.** The great horn that swings up as the call begins (`.ecHorn`) now starts on the button: small, at the
   button's middle, and it swings up to rest just above the button (`.ecHorn.fromBtn`, `--hx`, `--hy`). With reduced motion it only fades
   in, there, as before. The Eidolon's pass, the circle and the strike are placed from the board and the foes, not from the horn, and are
-  unchanged. A horn in a top row (the Last Stand's) keeps the old place.
+  unchanged.
 - **The camera.** The horn's corner is registered as a cover (`registerCamCover(HORN_CORNER)`, `'#panel > .ehFight'`, `src/hudClear.ts`).
   A button in a corner trims the room's foot, and the tactic button on the other side had already trimmed it to the same line (its top is
   10 px above the horn's), so the horn costs the fight no room. A toast and a quip keep clear of it too (`FIGHT_HUD`).
@@ -38,7 +38,6 @@ The version is unchanged.
 | The result card | over the whole screen | covers the horn, as it covers the tactic button |
 | A duel | the spells and the horn are put away | no horn (unchanged) |
 | The Assault | has no War Horn (it does not build an `EidolonCall`) | nothing to move; its Auto lever is not touched |
-| The Last Stand (hidden) | its horn is still in its own orbs row (`.stOrbs`) | code untouched; say if it should move too when the mode returns |
 
 One thing was already there: a hero's skill banner slides in at the left edge just above the rows. The horn was not stacked above the
 banners (three of them would lift it 90 px up the board, over the fighters); the banners move beside it.
@@ -119,7 +118,7 @@ stand over the right-hand fighters and the camera would have to back the fight a
 | The deploy | the Formation button under the top bar, the rune bench's pull bar in the bench | the horn is not drawn outside a fight; the bench is not drawn in one |
 | A duel | the tactic button | the horn is put away |
 | The result card | over the whole screen | covers both |
-| The Last Stand (hidden), the Assault | as before | untouched |
+| The Assault | as before | untouched |
 
 ### Checks
 

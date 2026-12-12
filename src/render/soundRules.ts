@@ -45,8 +45,6 @@ export type Cue =
   // the cinematics' shot language (CINE-001, `cineShots.ts`): a voice's blips under its words, a smash cut's hit, a whoosh through a
   // flash or a snap zoom, a swell under a reveal
   | 'blipQuill' | 'blipHero' | 'blipBoss' | 'blipBeast' | 'blipKing' | 'blipGoat' | 'cineHit' | 'cineWhoosh' | 'cineSwell'
-  // the Last Stand: a boss wave is coming, and the king takes a hit
-  | 'standBoss' | 'kingHit'
   // the Assault's holds (HOLD-SOUND, `holdSound.ts`): a gate, a wall and a drum struck, the ram's head, a gate and a wall broken, a ladder
   // up and thrown down, the trebuchet let go, a keg's fuse, a weak point found, the great horn, a drum silenced, the wolves, the keep
   // falling, the host marching out, the Last Hold's dread and the War's end
@@ -90,8 +88,6 @@ export const CUES: Record<Cue, CueSpec> = {
   twistCurse: c(400, 900, 2, 2, 0.86),
   twistBlessing: c(400, 900, 2, 2, 0.82),
   eliteSting: c(0, 1400, 3, 3, 0.96),
-  standBoss: c(0, 1600, 3, 3, 1.24),
-  kingHit: c(350, 500, 2, 2, 1),
   sceneBoss: c(0, 3000, 2, 2, 0.77),
   sceneVictory: c(0, 3000, 2, 2, 0.95),
   // (the blips are faint on purpose: a texture under the words, never a beep)

@@ -22,14 +22,14 @@ banner is unchanged.
 - **Build-up**: the opening is longer, and the camera creeps in as the power gathers (a smoothstep from a little lean to the full 1.4x by
   four fifths of the opening), so the build is felt before the blow.
 - **Landing**: a longer freeze, then a slow-motion beat. Through it the effects (the fight's and the moment's own) run at 0.3 speed, and a
-  lingering or delayed ultimate's live battle does too (`UltQueue.rate`, used by `main.ts` and `standView.ts`).
+  lingering or delayed ultimate's live battle does too (`UltQueue.rate`, used by `main.ts`).
 - **Easing back**: the fade is longer and the follow camera takes the board back.
 - **Speed**: the fight runs at x1 through the whole moment, whatever speed is set (`momentSpeed`). The fight's own effects now step at x1
   through it too (they stepped at the set speed before), and the set speed comes back when the moment ends.
 - **A tap** still skips the moment, and drops the freeze and the slow beat.
 - **Reduced motion and shake off** (`calm`): no freeze, no slow beat, no lean, as before. **Battery saver**: unchanged (fewer bursts).
 - Files: `src/ultMomentRules.ts` (`SLOW_MS`, `SLOW_RATE`, `slowLeft`, `rate`, `openT`), `src/ultEpicRules.ts` (`HIT_STOP_MS`, `ZOOM`,
-  `ultLean`), `src/ultMoment.ts`, `src/main.ts`, `src/standView.ts`, `src/fightHud.css`. Tests: `test/ult-moment.test.ts` (the whole moment
+  `ultLean`), `src/ultMoment.ts`, `src/main.ts`, `src/fightHud.css`. Tests: `test/ult-moment.test.ts` (the whole moment
   is about 3 s, stepped frame by frame), `test/ult-epic.test.ts` (the slow beat, skipped by a tap, none when calm; the lean builds).
   `test/ult-show.test.ts` still passes: every showcase stays within 4 to 6 s with the longer opening and fade.
 - Shots: `ult-samurai-{before,after}-393.png`, `ult-wizard-{before,after}-393.png` (frames across the moment).
@@ -44,14 +44,14 @@ banner is unchanged.
   first time either button is flipped, the spells' setting is written down as it read, so the two are separate from then on.
 - **The unlock rules**: on main the one switch had no unlock rule (it showed in every fight). Auto ultimates still always shows. Auto
   spells shows only while the ruler has spells equipped (the same rule that shows the spell orbs). I asked the director to confirm this.
-- Every mode with the toggle: army runs, the daily and the Calamity (all through `main.ts`), and the Last Stand (`standView.ts`).
+- Every mode with the toggle: army runs, the daily and the Calamity (all through `main.ts`).
   Auto-replay turns both on for its fights, as it did the one. **The Assault** has no such toggle: its Auto button (`assaultScene.ts`)
   hands the platoons to the plan, a different thing, so it is unchanged.
 - **A full row**: with four spells and the War Horn on a 360-wide phone the row has no room for both buttons. The pair then wraps onto a line
   of its own under the orbs, and the boss's bar follows the row's real bottom (`placeTopHud`).
 - Art: a painted off and lit pair for Auto ultimates would match the spells' button. Its prompt is in
   [battle-polish-art-prompts.md](battle-polish-art-prompts.md). It landed and is used since UI-ART-WIRE ([ui-art-wire.md](ui-art-wire.md)).
-- Files: `src/fightHud.ts`, `src/main.ts`, `src/standView.ts`, `src/sim/autoCast.ts` (`spellAutoSaved`), `src/sim/meta.ts`,
+- Files: `src/fightHud.ts`, `src/main.ts`, `src/sim/autoCast.ts` (`spellAutoSaved`), `src/sim/meta.ts`,
   `src/paintedButtons.css`, `src/fightHud.css`, `src/tips.ts`. Test: `test/auto-cast.test.ts`.
 - Shots: `hud-{before,after}-{360,393,412}.png`, `hud-on-after-412.png` (both lit).
 
@@ -80,7 +80,7 @@ banner is unchanged.
     1.6 s. Before, a moved camera stayed the player's until the next wave. In a deploy a moved camera is still the player's until the
     fight starts (DEPLOY-ZOOM).
 - `main.ts` records each fighter's last blow and last ultimate from the tick's events (`noteHeat`). It buckets the fighters by tile so a
-  crowded field costs little, and feeds the rules each frame (`follow`). The Last Stand keeps its own camera (`standCam.ts`), unchanged.
+  crowded field costs little, and feeds the rules each frame (`follow`).
 - Checked in the game at 393x852: the view frames the clash. After a drag, the camera stayed put at 2.5 s, was let go by 4.5 s and was back
   on the fight by 6 s.
 

@@ -14,8 +14,7 @@ against its chords, and the page's own state logged in Chromium), not by ear. Pl
 | every wave of every army, at every tier | `battle` |
 | the daily, a quest, a field fight | `battle` |
 | a spire floor (a fight or an elite), a Calamity spot (a fight or an elite) | `battle` |
-| the Last Stand, every room | `battle` |
-| **a boss**: an army's, the daily's or a quest's boss wave; a spire boss floor; a Calamity boss spot; a Last Stand boss wave (and its "hold the line" wave) | `boss` |
+| **a boss**: an army's, the daily's or a quest's boss wave; a spire boss floor; a Calamity boss spot | `boss` |
 | a won battle | the victory fanfare, then the `triumph` bed under the results (as before) |
 
 **The boss takeover** (`src/render/battleMusic.ts`, pure and tested):
@@ -31,8 +30,6 @@ against its chords, and the page's own state logged in Chromium), not by ear. Pl
   `none` whatever was playing plays on (a boss wave fought again stays on the boss track). The army's last wave won is
   `victory`: the boss (or battle) track fades in 0.5 s and the fanfare rings, as before.
 - The boss track is decoded while the battle track plays (`startFight` warms it), so it comes in at once.
-- The Last Stand: `standTrack(seed, boss)` and `standRoomTrack(seed, hall, boss)`; `standView.ts` passes the wave's `boss` from
-  its wave and hold notes.
 
 ## The two tracks
 
@@ -127,7 +124,7 @@ rose from 0.22 to 0.251, +1.1 dB, to put the -18 LUFS files at -30).
 
 ## Files
 
-- `src/render/battleMusic.ts`: `BATTLE_TRACK`, `BOSS_TRACK`, `trackOfRun` (boss or battle), `standTrack(seed, boss)`,
+- `src/render/battleMusic.ts`: `BATTLE_TRACK`, `BOSS_TRACK`, `trackOfRun` (boss or battle),
   `crossfadeOf` with `BOSS_IN_S`, `BOSS_OUT_S`, `CROSSFADE_S`; `BattleEnd` gains `next`; `endAt` brings the battle track back
   after a boss wave. `armyTrack` and `GENERAL_TRACK` are gone.
 - `src/render/epicMusic.ts`: `ARMY_TRACKS` and `calbattle` gone from `MusicId` and `SYNTH_OF`.
@@ -135,7 +132,6 @@ rose from 0.22 to 0.251, +1.1 dB, to put the -18 LUFS files at -30).
   `TRACK_GAIN` is built from them for every manifest file.
 - `src/render/audioProcessors.ts`: `MusicPlayer.setTrack(track, level, fadeS)`; the new track fades in and the others out over it.
 - `src/render/sound.ts`: `syncMusic` passes `crossfadeOf`; `startFight` warms the boss track; the beds use `AMBIENCE_LEVEL`.
-- `src/render/standMusic.ts`, `src/standView.ts`: the Last Stand's boss waves take the boss track.
 - `src/audio/`: `battle.opus` and `boss.opus` re-rendered, every other file levelled, ten files deleted;
   `src/render/epicManifest.ts` rewritten by `manifest.mjs battle boss`.
 - `tools/epic-music/tracks/battle.mjs`, `boss.mjs` rewritten; the ten dropped tracks' sources deleted.
@@ -149,8 +145,7 @@ rose from 0.22 to 0.251, +1.1 dB, to put the -18 LUFS files at -30).
 
 - `test/battle-music.test.ts`: **changed for the owner's new requirement** (the old rules were pinned): "a battle keeps one
   track ... a boss wave does not change it" and "each army plays its own track" are now "every battle plays the one battle
-  track, wave after wave, and the boss track only for a boss's own wave" (every army at every tier, the daily on three days,
-  the Last Stand in every room); the single-fight test now expects the battle track for a Calamity fight and elite; `endOfFight`
+  track, wave after wave, and the boss track only for a boss's own wave" (every army at every tier, the daily on three days); the single-fight test now expects the battle track for a Calamity fight and elite; `endOfFight`
   gives `next` for a wave won with more to come. **New:** the crossfade timings (`crossfadeOf`); an army run played through
   (battle, the boss wave on the boss track, the battle track back after it, the victory at the end, and a boss wave fought
   again after a heart staying on the boss track); the player crossfading battle to boss over `BOSS_IN_S` (in and out) and back
@@ -166,7 +161,7 @@ rose from 0.22 to 0.251, +1.1 dB, to put the -18 LUFS files at -30).
 ## Checked
 
 `npm install`; `npm run typecheck`; `npm test -- battle-music epic-music audio-mix music-loudness music audio-engine
-battle-sound stand` (119 pass); the full `npm test` (1964 pass, 0 fail); `npm run web` (20 audio files in
+battle-sound` (119 pass); the full `npm test` (1964 pass, 0 fail); `npm run web` (20 audio files in
 `out/web/audio/` and in the service worker's list). `tools/audio-mix/measure.mjs --only music,fights` (the tables above).
 `tools/battle-music-2/probe.mjs` in Chromium at 393x852, the Orc Warband (bosses on waves 8 and 15):
 
@@ -181,8 +176,8 @@ battle-sound stand` (119 pass); the full `npm test` (1964 pass, 0 fail); `npm ru
  57s wave 15 won          sting=victory track=triumph sounding=[] (the boss track faded, the fanfare)
 ```
 
-The page also booted and started its music at 360x780 and 412x915. Not played in the browser: the spire, the Calamity, the
-daily and the Last Stand's boss waves (covered by the pure tests).
+The page also booted and started its music at 360x780 and 412x915. Not played in the browser: the spire, the Calamity and the
+daily (covered by the pure tests).
 
 ## For the owner
 

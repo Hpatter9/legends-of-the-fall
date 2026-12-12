@@ -45,7 +45,7 @@ and wears no class aura of its own (the fiery aura a tier 3 summon wore hid it).
 - `tools/summon-art/contact.py before|after` (the review sheets), `tools/summon-art/shots.mjs` (a fight with the five callers and their
   summons set out: `docs/samples/summon-art-fight-393.png`, `-360.png`, `-412.png`, close crops in `summon-art-fight-closeups.png`).
 
-Not changed: the Duchess and the Last Stand's king (summon-flagged but not called up), the foes' summons (imps, skeletons).
+Not changed: the Duchess (summon-flagged but not called up), the foes' summons (imps, skeletons).
 
 ## Questions for the owner
 

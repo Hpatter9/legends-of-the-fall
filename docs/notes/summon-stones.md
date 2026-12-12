@@ -21,12 +21,12 @@ equipment and summoning stones. Each summoning stone gives one shard, with a 1/1
 
 | Source | Stones |
 | --- | --- |
-| Army chest, first-clear chest, Last Stand chest, by size (`CHEST_STONES`) | bronze (3★) 1, silver (5★) 1, gold (10★) 3, Mythic (11★) 5 |
+| Army chest, first-clear chest, by size (`CHEST_STONES`) | bronze (3★) 1, silver (5★) 1, gold (10★) 3, Mythic (11★) 5 |
 | Daily chest (`DAILY_CHEST_STONES`) | 2, and one more for each bonus star (2 to 4) |
 | Calamity clear (`clearStones`) | `CAL_STONES_PER_DRAW` (3) for each of `2 + level/2` draws: 6 at level 0, 21 at level 10 |
 | The chest shop | see below |
 | Codex milestones (`CODEX_STONES`) | 1 each, beside the crowns: 8 in all |
-| Achievements (`ACHIEVEMENT_STONES`, `stonesOfAchievement`) | 2 each, beside the crowns; `BIG_STONES` (3) for Thirtieth Stage, Legend in the Making (level 50), Full Roster, Boss Slayer and Last Stand (wave 20); `CENTURION_STONES` (5) for Centurion (level 100): 50 in all |
+| Achievements (`ACHIEVEMENT_STONES`, `stonesOfAchievement`) | 2 each, beside the crowns; `BIG_STONES` (3) for Thirtieth Stage, Legend in the Making (level 50), Full Roster and Boss Slayer; `CENTURION_STONES` (5) for Centurion (level 100): 50 in all |
 | Old saves, once | 10 (`STONES_GIFT`) |
 
 **The codex and achievements** (the owner's call: "a stone or two") pay their stones when their crowns are claimed (`claimCodex`,
@@ -39,8 +39,7 @@ Claim button ("Claim +40 · 3 stones"), Claim all, the toast, and the codex's re
 the first time it was discovered (about 108, claimed with the codex's button, kept in `Meta.codexPaid`); that is gone, with
 `ENTRY_STONES`, `claimEntries` and `readCodexPaid`. Stones already taken stay, and an old save's `codexPaid` is dropped on load.
 Every chest's crowns and gear roll exactly as before (`rollChest`
-and `rollDailyChest` are untouched); only the hero shards they named became stones (`chestStones`). `stand.ts` is untouched: its
-chests are the same stash chests, so they pay stones through `lootOf`.
+and `rollDailyChest` are untouched); only the hero shards they named became stones (`chestStones`).
 
 ## The chest shop (`chestShop.ts`, `shopView.ts`)
 

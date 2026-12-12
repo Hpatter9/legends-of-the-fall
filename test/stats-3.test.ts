@@ -70,7 +70,7 @@ test('the recap lists the scores a level-up raised, only on the levels that chan
   assert.deepEqual(scoreRises('knight', 8, 8), []);
 });
 
-test('heroGrowth carries the score lines, and a Last Stand run none', () => {
+test('heroGrowth carries the score lines, and a run that rose no levels none', () => {
   const g = heroGrowth('knight', 0, 1e9);
   assert.ok(g.scores.length > 0);
   assert.deepEqual(heroGrowth('knight', 0, 1).scores, []);

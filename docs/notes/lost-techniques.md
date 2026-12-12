@@ -64,7 +64,7 @@ Every part needs a hero at level 30 (where the ultimates open) and the mode or a
 2. **Words of Unmaking** (the rift; the Calamity open): clear a Calamity with a Grimoire reader on the field; fell a Calamity guardian; **The
    Unwritten Library** (Ravi). (The Gloaming Dealer's chained page, the design's door into this chain, is not built: the Dealer is the caravan
    batch's. The chain is on the board from the start for now, and the Dealer can offer the same first part later.)
-3. **The Hymn of the Long Dawn** (the Last Stand open): heal 20,000 with Hymnal readers (`tally` `by`); reach act 3 (the chapel) of the Last Stand;
+3. **The Hymn of the Long Dawn**: heal 20,000 with Hymnal readers (`tally` `by`);
    **Matins at the Chapel** (Selam, or Linnea when Selam is not owned). The design had a Royal charge give it; the Royal slot is a weekly draw, so it
    is told by the lost page instead.
 4. **The Old Hunger** (the Beast Packs cleared): fell 40 beasts of the Beast Packs; win 5 Wildwood waves with a Bestiary reader; **The Den

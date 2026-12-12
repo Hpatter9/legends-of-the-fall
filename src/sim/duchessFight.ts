@@ -32,7 +32,7 @@ export type DuchessWish = 'roll' | 'always' | 'never';
 /** Whether a fight's seed brings her: one seed in `DUCHESS_ODDS`. */
 export const duchessRolls = (seed: number): boolean => (mixSeed(seed, DUCHESS_SALT) >>> 0) % DUCHESS_ODDS === 0;
 
-/** The modes she may join (proposal: every mode with a party; not the Last Stand, whose fights are the king's, `stand.ts`). A run with no mode is
+/** The modes she may join (proposal: every mode with a party). A run with no mode is
  *  the old free run, and she may join that too. */
 export function duchessModeOk(mode: RunMode | undefined): boolean {
   return mode?.kind !== undefined ? ['army', 'daily', 'tower', 'calamity', 'road'].includes(mode.kind) : true;

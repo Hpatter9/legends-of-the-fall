@@ -96,7 +96,7 @@ function inPage([HOLD, LONG, REAL, WORK, WORK_MS]) {
   window.__seen = (dt) => {
     const g = window.__game;
     const b = g?.b;
-    if (!b || b.phase !== 'fight' || g.homeUp || g.standOn || wd.hidden) return close();
+    if (!b || b.phase !== 'fight' || g.homeUp || wd.hidden) return close();
     wd.fightMs += dt;
     if (g.ultm.queue.current || g.eid?.long) wd.x1Ms += dt;
     if (!wd.cur || wd.cur.tick !== b.t) {

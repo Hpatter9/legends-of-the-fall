@@ -16,7 +16,7 @@ steps (`heroRank`, at most 6). Rank 0 lends nothing.
 
 - The first draft was a third higher (0.2%, 0.2%, 0.1%, 0.2%; caps 12%, 10%, 4%, 8%); the measure below took it down.
 - **Where it counts:** it is added to every hero's lasting stats (`heroStats`, after gear and talents), so it counts wherever those do: the
-  army runs, the daily, the Last Stand, the quests, and the hero's Power on the page. A run whose heroes start bare (the Calamity's) reads
+  army runs, the daily, the quests, and the hero's Power on the page. A run whose heroes start bare (the Calamity's) reads
   none of it.
 - **Duels:** a duel's champion fights **without** the Hall (`withoutHall`, at the page's and the tools' `startDuel`): with a day-180 Hall
   the duels rose past their band (below).

@@ -37,7 +37,7 @@ from the proposal. As built (`RELICS` holds the exact numbers and words):
 | The Gate Boss | 10% less damage (4% slower) |
 | The Stopped Hourglass (Rare) | 11% faster; the king's mana 20% faster, twice as fast in the first 10 s |
 | Rime Sapphire | a hero above half health deals 15% more and charges 20% faster |
-| The Sentry's Cloak | +5% hp; +12% for the back row (the last deploy row, `v = d - 1`; in the Last Stand, the inner ring by the king: the shooters and healers, `roleOfKind` 'inner', farthest from the foes, given in `boostFor`) |
+| The Sentry's Cloak | +5% hp; +12% for the back row (the last deploy row, `v = d - 1`) |
 | Phoenix Feather (Rare) | once a fight the first to fall rises at a third of its health; after 5 rises, Phoenix Ash (+5% attack) |
 | The Siege Drum | the foes wait a third of a second; +35% damage in the first 15 s |
 | Ember of the Great Hall | +16% attack (heroes start each fight 8% of their health down) |
@@ -69,22 +69,19 @@ Besides:
 - **Rarity**: a draw takes a Rare a third as often as a Common (`pickRelic`, on one number from the stream, as a plain pick takes, so no
   other draw moves); a Rare costs half as much again at a shop (`relicPriceOf`); the Storied six come only from the tower's black altar and
   the cursed crown, as the legendary four did.
-- **The Tax Ingot** (`pricedFor`): the event cards (`priced` in `sim/events.ts`), the cart's wares, the tower's shops and the Last Stand's
-  relic offers. **The Pawned Crown**: each win pays 10 gold less, never below nothing.
+- **The Tax Ingot** (`pricedFor`): the event cards (`priced` in `sim/events.ts`), the cart's wares and the tower's shops. **The Pawned Crown**: each win pays 10 gold less, never below nothing.
 - Offers name relics with `relicText` (the rule, then "but" and the price) and in sentences with `theRelic` ("the First Banner", never
   "the The First Banner").
 
 ## The fight's rules (`src/sim/relicFight.ts`)
 
 The relics' rules beyond plain numbers are `RelicHooks` on `b.relics.hooks`, each read by one small hook: `relicStart` (the fight's start,
-from `applyTraits`; in the Last Stand each wave's, from `beginWave`), `relicFoe` (a foe made stronger by a price; in the Stand as it comes
-in), `relicBlow` (in `swing`), `relicTaken` and `relicDodge` (in `onStrike`), `relicCharge` (the skill and pool charge), `relicSpeed`
+from `applyTraits`), `relicFoe` (a foe made stronger by a price), `relicBlow` (in `swing`), `relicTaken` and `relicDodge` (in `onStrike`), `relicCharge` (the skill and pool charge), `relicSpeed`
 (`speedOf`), `relicMana` (the king's mana tick), `relicRose` and `relicFall` (in `hurt`). A fight with no relic hooks plays as before.
 Voltara's Wedding Ring's struck hero is drawn from its own side stream (`mixSeed(b.seed, 0x5e1c, b.t)`); nothing else draws.
 
 The battle keeps a tally (`b.relicTally`: rises, heroes fallen, elites felled) that `noteFight` adds to the run's (`run.relicMarks`,
-`addRelicMarks`; a win counts as a wave won); the Last Stand adds it at each wave cleared or line held (`standMarks`) and gives the growing
-relics their new size at once (`refreshRelics`). A relic firing (the Phoenix's rise, the Warden's Medal, the Harness) is a `relic` event,
+`addRelicMarks`; a win counts as a wave won). A relic firing (the Phoenix's rise, the Warden's Medal, the Harness) is a `relic` event,
 and the page shows its icon and name over the hero for 1.4 s (`Fx.relicMark`); the relics are otherwise not on the fight's screen.
 
 Auto (`relicSuits` in `sim/autoplay.ts`) leaves the Ember of the Great Hall alone without a healer in the squad, and the Pawned Crown with
@@ -95,15 +92,15 @@ under 40 gold.
 Tap a relic on the prep screen (or in the Pack, or on the tower's map): a card over the screen with the icon, name and rarity, the lore line,
 the rule, the price in red, a growing relic's size now ("Now: +9% attack (at most +15%)", "Rises so far: 2 of 5"), and its chapter: the
 chapter's line of story, its four pieces (held ones lit, this one outlined) and its two bonuses (on or off). A tap anywhere closes it. The
-Pack lists the relics by chapter. The Last Stand's offers show each relic's own price and its price line.
+Pack lists the relics by chapter.
 
 ## Old saves
 
 `RELIC_RENAMES`: the Coin Hoard is now the Crown-Piece and the Gold Band the Tax Ingot. A run saved before (`relicBook` absent) is converted
-as it loads (`catalogueRun` for the ordinary run and the Calamity's and quest slots, in `loadStand` for the Last Stand): a relic merged into
-one already held is kept once and its price, `RELIC_REFUND` (70 gold), paid back; the tower's open offer, the Pale Lady's due and the
-Stand's offer and held relics are renamed too; `relicBook` is set to 2; and a run that held any relic gets `relicNote`, one line under the
-strip on its next prep screen (the Stand's break), gone once the fight begins. Every save is written with `relicBook: 2`, so a run of this
+as it loads (`catalogueRun` for the ordinary run and the Calamity's and quest slots): a relic merged into
+one already held is kept once and its price, `RELIC_REFUND` (70 gold), paid back; the tower's open offer and the Pale Lady's due
+are renamed too; `relicBook` is set to 2; and a run that held any relic gets `relicNote`, one line under the
+strip on its next prep screen, gone once the fight begins. Every save is written with `relicBook: 2`, so a run of this
 version is never converted twice. All new fields are optional; no save version moved.
 
 ## Art
@@ -138,8 +135,8 @@ instead (far noisier). The final pass, each relic's lift as a multiple of the ol
 | Watchman's Charm | 1.44 | 1.19 | 1.08 | 1.24 | | Book of Names (S) | 2.00 | 1.15 | 1.25 | 1.47 |
 
 The targets: a Common about 1, a Rare about 1.5, a Storied about 2 (each point about 3.5 points of noise at 200 fights). The owner then asked
-for a third pass (lift the Siege Drum, Rime Sapphire, Poisoner's Fang, Hourglass and Hawk's Eye; trim Scorched Scale and Vaelkhar's Heart;
-bring the level-60 Last Stand back towards main), measured on the relics it touched (mean of the three cells): the Siege Drum 0.05 → 0.88,
+for a third pass (lift the Siege Drum, Rime Sapphire, Poisoner's Fang, Hourglass and Hawk's Eye; trim Scorched Scale and Vaelkhar's Heart),
+measured on the relics it touched (mean of the three cells): the Siege Drum 0.05 → 0.88,
 Rime Sapphire 0.24 → 1.02, the Poisoner's Fang 0.54 → 1.09, the Stopped Hourglass 0.94 → 1.50, the Hawk's Eye 0.94 → 1.28, Scorched Scale
 1.78 → 1.06, Vaelkhar's Heart 2.84 → 2.30, the Phoenix Feather 2.27 → 1.67, the Gate Boss 1.37 → 1.04, the Sentry's Cloak 1.38 → 1.24.
 The growing relics' tops were trimmed for long runs (the Whetstone to 12%, the Ledger to 40%, the Hawk's Eye to 20%; their mid-run size, which
@@ -149,23 +146,20 @@ Before and after (current main against this branch, the same commands):
 
 | Sweep | Before | After |
 |---|---|---|
-| Last Stand, `npm run stand-balance -- --levels 10,30,60 --attempts 20` (median / mean wave), after the second pass | L10 9 / 9.0, L30 14 / 14.9, L60 19 / 17.9 | L10 9 / 9.0, L30 15 / 15.2, L60 20 / 20.0 |
-| Last Stand at level 60, `--levels 60 --attempts 40`, after the third pass | 19 / 17.9 | 19 / 18.3 |
 | Calamity, `npm run balance -- --no-tables --calamity --attempts 36` (mean maps; map 1/2/3 cleared) | 1.47; 94% / 50% / 3% | 1.44; 94% / 44% / 6% |
 
-The Calamity is as it was (measured after the second pass; the third only trimmed and lifted single relics). After the second pass the Last
-Stand's level-60 parties held about two waves longer; the third pass brought them back to within half a wave of main. (The old spire climb is gone; the tower's machinery is the
+The Calamity is as it was (measured after the second pass; the third only trimmed and lifted single relics). (The old spire climb is gone; the tower's machinery is the
 Calamity's, measured above.)
 
 ## Checks
 
 - `test/relics-2.test.ts` (new): the stories and chapters, growth, the tally, the Phoenix's burning out, the Unfinished Chronicle, prices,
-  the weighted draw, the conversion (ordinary run and Last Stand, once only), every fight hook, determinism, Auto's choice.
+  the weighted draw, the conversion (once only), every fight hook, determinism, Auto's choice.
 - Updated to the owner's approved numbers (the redesign changes these rules): `test/relics.test.ts`, `test/elites.test.ts` (the sets'
   numbers and pools), `test/mystery.test.ts` (six Storied relics), `test/midEvents.test.ts` (a Rare's price at the cart),
   `test/recap-reveal.test.ts` (the Banner's new name in a found line).
-- `test/ailments-identical.test.ts` and `test/spells-identity.test.ts` re-record `army`, `daily` and `stand` (the greedy player finds and buys the new relics).
+- `test/ailments-identical.test.ts` and `test/spells-identity.test.ts` re-record `army` and `daily` (the greedy player finds and buys the new relics).
 - `tools/relics/card-shots.mjs [root] [port]`: the strip with the conversion line, four cards (a chapter, a growing relic, a price, a
   Storied relic) at 393x852, 360x780 and 412x915 (each card fits the screen, no sideways scroll), the line gone and the strip hidden once the
   fight begins, and a relic's mark over a hero. Screenshots `docs/samples/relics-2-*.png`. `tools/relics/prep-shots.mjs` (part 1's check) now opens the card on a tap.
-- Run: `npm run typecheck` clean; the full `npm test` (1997 pass, 0 fail, at main 0.296.0); after the third pass and main 0.298.0, the affected tests (relics, elites, events, midEvents, mystery, stand, tower, recap, autoplay and the two fingerprint files, re-recorded again) pass; `npm run web`.
+- Run: `npm run typecheck` clean; the full `npm test` (1997 pass, 0 fail, at main 0.296.0); after the third pass and main 0.298.0, the affected tests (relics, elites, events, midEvents, mystery, tower, recap, autoplay and the two fingerprint files, re-recorded again) pass; `npm run web`.

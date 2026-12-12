@@ -71,10 +71,6 @@ for k in ['waveStart','bossWave','hurt','lowHp','waveCleared','fallen']:
   v=b['king'].get(k,[])
   if len(v)!=6: bad('king',k,len(v))
   for t in v: chk(t,70,'king.'+k)
-for k in ['waveStart','bossWave']:
-  v=b['last_stand_foes'].get(k,[])
-  if len(v)!=8: bad('lsfoes',k,len(v))
-  for t in v: chk(t,90,'lsfoes.'+k)
 # robots caps
 for h in ['rifleBot','siegeBot']:
   for k,v in b['hero_quips'].get(h,{}).items():

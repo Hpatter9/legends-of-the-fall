@@ -18,7 +18,7 @@ There is no `GEAR` switch any more. 213 files change: about 1,150 lines in and 7
 - **Fight and pieces:** the set and Legend powers (`setPowers.ts`), renown (`legendRenown.ts`), and wear and repairs. Equip, swap, combine, stash, cart, enchant, reforge and patch go too.
 - **Hester:** her gear, sell, repair and enchant shelves.
 - **The Smithy:** its rooms (the Field Anvil, Patchwork, the Master's Mark). It can no longer be built.
-- **Gear rewards:** gear in chests, the chest shop, the caravan, the Dealer, the tower, the Last Stand and a Calamity clear.
+- **Gear rewards:** gear in chests, the chest shop, the caravan, the Dealer, the tower and a Calamity clear.
 - **Run finds:** a run's finds coming home as pieces.
 - **Other:** the gear advice and the gear lines on the info card.
 - **Tools:** `gear-balance`, the gear shot tools and the economy day.
@@ -31,8 +31,7 @@ There is no `GEAR` switch any more. 213 files change: about 1,150 lines in and 7
 **The fights are unchanged.** Where a gear draw came before a draw that stays, the draw is still made and thrown away, so every seed plays as before:
 - the caravan's four (`CARAVAN_GEAR_DRAWS`);
 - Hester's shelves keep their old salts (`LINE_SLOT`);
-- an old run's one `dropGear` draw;
-- the Last Stand's chance before its relic bundle.
+- an old run's one `dropGear` draw.
 
 Every other gear roll was the last draw on its stream. The 0.735 code and this one were run side by side on the same inputs. They came out the same for:
 - the caravans, Hester's stock and lines;
@@ -49,7 +48,7 @@ Every other gear roll was the last draw on its stream. The 0.735 code and this o
 
 ## The recorded fights
 
-All four recorded-fight files still play exactly as recorded (five tests in all): `ailments-identical` and `spells-identity` (the two fixtures), and `nemesis-regression` and `stand-regression` (outcomes pinned inline). So **none needed re-recording**, and none was.
+All the recorded-fight files still play exactly as recorded: `ailments-identical` and `spells-identity` (the two fixtures), and `nemesis-regression` (outcomes pinned inline). So **none needed re-recording**, and none was.
 
 They also did not move with phase 4's retune of Legendary and Mythic. No recorded scenario fights at those tiers.
 
@@ -60,7 +59,6 @@ They also did not move with phase 4's retune of Legendary and Mythic. No recorde
 **The words.** The run's relics are **Boons** wherever the game says so:
 - a Boon's card ("Boon" over its name);
 - the Calamity's map, its chests, shops, elites and summary;
-- the Last Stand's hold ("A BOON FOR HOLDING", "+64 gold and a Boon");
 - the road's events, the satchel, the run's spoils and the Calamity's clear;
 - the Sanctuary's elite, the Boon Hoarder achievement and the quip;
 - the Unfinished Chronicle ("one more Boon") and the note on the strip.

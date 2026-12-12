@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ARMIES, bossesOf } from '../src/sim/armies';
-import { overlookCrew, overlookLayout, overlookRanks, SCOUT_CAMPS, scoutCamp, STAND_TOWER } from '../src/render/overlookLayout';
+import { overlookCrew, overlookLayout, overlookRanks, SCOUT_CAMPS, scoutCamp } from '../src/render/overlookLayout';
 
 test('the overlook shows each army’s field troops, leaving its bosses for the leader', () => {
   for (const army of ARMIES) {
@@ -19,12 +19,8 @@ test('the overlook shows each army’s field troops, leaving its bosses for the 
 test('portrait layouts keep mode controls, chests and party on separate ground', () => {
   for (const [w, h] of [[360, 535], [393, 607], [412, 670]]) {
     const c = overlookLayout(w, h);
-    const { daily, tower, calamity } = c.places;
-    // (OVERLOOK-STAND, the owner's ask: the Last Stand left the plaque row for the watchtower painted on the left; the Daily board has the row
-    //  to itself. Before, this checked the Daily plaque stood left of the Last Stand's on that row)
-    assert.ok(tower.box.x + tower.box.w < calamity.box.x, 'the tower and the Calamity at opposite sides');
-    assert.ok(tower.box.y + tower.box.h < h * 0.3 && tower.box.y + tower.box.h < daily.box.y - 100, 'the tower high on the left, far above the Daily board');
-    for (const p of [daily, tower, calamity]) {
+    const { daily, calamity } = c.places;
+    for (const p of [daily, calamity]) {
       assert.ok(p.box.x >= 0 && p.box.x + p.box.w <= w);
       assert.ok(p.box.y >= 0 && p.box.y + p.box.h <= h);
       assert.ok(p.box.w >= 44 && p.box.h >= 44);
@@ -61,17 +57,10 @@ test('every army has its own camp painting and a different arrangement of occupa
   assert.equal(scoutCamp('unknown'), SCOUT_CAMPS.orcs);
 });
 
-test('the Last Stand’s place covers the painted watchtower and its plate hangs under the tower’s foot (OVERLOOK-STAND)', () => {
+test('the Daily is a small icon low in the scene’s right corner', () => {
   for (const [w, h] of [[360, 535], [393, 607], [412, 670]]) {
-    const { tower, daily } = overlookLayout(w, h).places;
-    const t = STAND_TOWER;
-    // (the whole painted tower, side to side and top to foot, is inside the tap box)
-    assert.ok(tower.box.x <= w * t.left && tower.box.x + tower.box.w >= w * t.right, `tower across at ${w}`);
-    assert.ok(tower.box.y <= h * t.top && tower.plate.y >= h * t.base, `tower top to foot at ${w}`);
-    assert.ok(tower.box.w >= 96 && tower.box.h >= 96, 'a generous tap box');
-    // (the plate is the box's foot, clear of the Daily board; CLIFF-ROAM: the stall below it has gone to the tavern)
-    assert.equal(tower.plate.y + tower.plate.h, tower.box.y + tower.box.h);
-    // (UI batch 1: the Daily is a small icon at the right edge, a thumb wide, clear of the tower)
+    const { daily } = overlookLayout(w, h).places;
+    // (UI batch 1: the Daily is a small icon at the right edge, a thumb wide)
     assert.ok(daily.box.x + daily.box.w <= w && daily.box.x > w / 2 && daily.box.w >= 44 && daily.box.w <= 64, 'the Daily icon at the right edge');
     // (DAILY-LOW: down in the scene's bottom corner beside the enemy banner, not floating halfway up the cliff)
     const gap = h - (daily.box.y + daily.box.h);

@@ -33,15 +33,6 @@ export const ROAD_RETUNE: Readonly<Record<string, Retune>> = {
       "The air must be thick with it, mind: your king's flashy business, forty times, against foes on the hard road. If it ticks, I'm rich. If it doesn't, I'm a liar, but a rich one, because you'll still have paid me nothing.",
     ],
   },
-  lampOilKeep: {
-    stars: 3,
-    length: 'short',
-    goal: { kind: 'standWave', n: 20 },
-    text: 'Reach wave 20 of the Last Stand in one run',
-    offer: ["Lamp oil! Burns for twenty waves, or your money back. Nobody's ever asked for their money back, because nobody's ever got far enough to check. You could be the first. Then I'll know whether I owe anyone."],
-    going: "If it runs out before the end, you're to tell me privately.",
-    done: ['Twenty waves and still burning! I have never been so surprised by my own goods. Have a medium tome. I found it. Somewhere.'],
-  },
   bulkDiscount: {
     stars: 2,
     length: 'long',
@@ -318,15 +309,6 @@ export const ROAD_RETUNE: Readonly<Record<string, Retune>> = {
       'The boy and I have settled the ship. Now the rum. Whoever looks closest to death when the boss falls pays for the barrel, and nobody is to actually die. Three barrels, three bosses.',
       'I have an unfair advantage, being twice drowned. I intend to use it.',
     ],
-  },
-  hideoHoldTheLine: {
-    stars: 3,
-    length: 'long',
-    goal: { kind: 'holdLine', n: 10 },
-    within: 7,
-    text: 'Hold the line ten times at the Last Stand, within 7 days',
-    offer: ['This banner has been mended nine times, each time on a day we fell back. I am weary of mending. At the keep, when the choice comes to hold a room or go, hold it. Ten times, inside the week. Then I will stop sewing.'],
-    done: ['Ten times held. The banner is whole, for once. I have put the needle away. Take the stones; I have no use for luck, only for discipline.'],
   },
   eirikRedAxe: {
     stars: 2,

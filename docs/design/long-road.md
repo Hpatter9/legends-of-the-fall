@@ -6,8 +6,7 @@ this an endless winding pathway. That gets harder and harder with more and more 
 
 Already settled with the owner:
 
-- It takes the Last Stand's place as the game's one endless mode. The Last Stand is being removed on its own branch, so nothing here
-  builds on `stand.ts`.
+- It is the game's one endless mode, built on its own (`road.ts`), on nothing of the old one (STAND-GONE removed it).
 - One endless winding road on its own map. Each stop is a fight, and the road passes through the lands in turn.
 - More and stronger foes at every stage, a boss every 5th stage and a checkpoint every 10th.
 - A checkpoint pays its reward once, ever, and becomes a save spot.
@@ -23,9 +22,8 @@ Already settled with the owner:
 ## 1. What the player sees
 
 **Opening it.** The Long Road opens at **15 army stars** (the owner's call; every star over every army and tier counts, as for the
-castle and the Last Stand's old 12). That is about five armies' Normal, or a few armies with some Hard stars: a player with heroes about
-level 30 to 40, in their first week or two. It is reached from the Battle Overlook, where the Last Stand's watchtower
-was: a signpost and the start of a road painted down the cliff, with a plate under it reading "The Long Road · Best: stage 47". The
+castle and the old endless mode's 12). That is about five armies' Normal, or a few armies with some Hard stars: a player with heroes about
+level 30 to 40, in their first week or two. It is reached from the Battle Overlook: a signpost and the start of a road painted down the cliff, with a plate under it reading "The Long Road · Best: stage 47". The
 first time it opens, a short coach card explains: "An endless road through every land. Every tenth stage is a waystone: it pays once,
 and you can always start again from it."
 
@@ -214,9 +212,8 @@ It restarts from each waystone with its budget, allows a set number of tries a s
 
 A waystone pays once, ever. Starting again pays nothing more. Heroes still earn XP and the run still pays gold as it goes.
 
-**The budget.** The Last Stand's chests paid a daily player about 158 summoning stones a year (`hiddenModes.ts`, `MOVED_SHARE.tower`).
-While it is hidden those stones are paid into the daily, Legendary and Warband chests instead. The road takes over the Last Stand's
-share. Its first ten waystones pay 150 stones, about what a daily player reaches in the first year, so the year's pace of collecting
+**The budget.** The old endless mode's chests paid a daily player about 158 summoning stones a year (`hiddenModes.ts`, `GONE_SHARE`).
+Without the road those stones are paid into the daily, Legendary and Warband chests instead. The road takes over that share. Its first ten waystones pay 150 stones, about what a daily player reaches in the first year, so the year's pace of collecting
 heroes stays where `unlock-pace` has it: 10 heroes on day 12, 20 on day 70. Crowns are sized like an army's first clear for the matching
 army; the economy earns about 5.7 million crowns a year, so they are small beside it. The army drops give about 55 hero shards and 23
 tomes a year; the road adds about 15 shards and 6 tomes over its first twenty waystones.
@@ -251,8 +248,7 @@ a locked hero the player has begun, else a random locked one. The tomes are a ra
 
 **Ties.**
 
-- **Achievements:** "Twenty Waves" and "Thirty Waves" (`stage20`, `stage30`), hidden today with the endless modes, come back as "Reach
-  stage 20 / 30 on the Long Road". New ones are added at 50, 100 and 200.
+- **Achievements:** new ones for reaching stage 20, 30, 50, 100 and 200 on the Long Road.
 - **Quests:** a few papers for the quest board's pool: reach the next waystone; clear a stretch with three heroes the army is weak to; a
   stretch on its first try.
 - **The Daily:** stays its own thing.
@@ -288,7 +284,7 @@ a locked hero the player has begun, else a random locked one. The tomes are a ra
 - **What a waystone stores:** only its stage number, reached or not. A restart is a fresh start, and its budget comes from the formula,
   so nothing else is kept. (A "restart with the same five heroes" button could read the run's last party from the slot, if the owner
   wants it.)
-- Removing the Last Stand leaves `legends.stand` to its own branch's settle; the road does not read it.
+- The old endless mode's slot is settled on its own (`standGone.ts`); the road does not read it.
 
 ## 7. Building it, in slices
 
@@ -309,7 +305,7 @@ a locked hero the player has begun, else a random locked one. The tomes are a ra
 ## 8. Decided (the owner's answers)
 
 1. **The name:** The Long Road.
-2. **Where it opens:** the Battle Overlook, as a piece of its own (the Last Stand's watchtower goes with the Last Stand), with the best
+2. **Where it opens:** the Battle Overlook, as a piece of its own, with the best
    stage on its plate.
 3. **When it opens:** at **15 army stars** (not 3). It goes through the game's unlock notices, which follow QUIET-NOTICES (never during a
    run).
@@ -317,5 +313,5 @@ a locked hero the player has begun, else a random locked one. The tomes are a ra
 5. **XP on the road:** yes, at the army's own rate (`armyXpShare` for the stretch's army), so it is no faster than fighting the armies.
 6. **The same road for everyone:** one fixed seed, its own side streams.
 7. **Boons:** none in slice 1; a Boon pick after each mid-boss may be tried in slice 4.
-8. **The stones:** the Last Stand's former share is moved back from the daily, Legendary and Warband chests to the road, so the year's
+8. **The stones:** the old endless mode's share is moved back from the daily, Legendary and Warband chests to the road, so the year's
    total is unchanged (`npm run unlock-pace -- --road` checks it).

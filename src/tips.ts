@@ -12,7 +12,7 @@ import { SYSTEM_FINDERS } from './systemTips';
 export type TipId = 'home' | 'deploy' | 'fight' | 'mana' | 'skill' | 'ult' | 'summon' | 'crowns' | SystemTipId;
 
 /** The tips for the newer systems: each shows once, the first time its element is on the page and open to the player. */
-export type SystemTipId = 'calamity' | 'tower' | 'talents' | 'castle' | 'spellbook' | 'stash' | 'recycle' | 'retry' | 'autoReplay' | 'runes';
+export type SystemTipId = 'calamity' | 'talents' | 'castle' | 'spellbook' | 'stash' | 'recycle' | 'retry' | 'autoReplay' | 'runes';
 
 /** Where a tip's bubble is shown: on the home screen, or in the game (not under the recruit page or a result). */
 interface TipDef {
@@ -34,7 +34,6 @@ export const TIPS: Readonly<Record<TipId, TipDef>> = {
   summon: { text: 'Spend gold to Hire a hero. Drag a hero onto another of the same kind and grade to merge them into a stronger one (up to grade four), or tap one then the other. Beating the second army unlocks Auto merge.', page: 'game', during: 'deploy' },
   crowns: { text: 'Crowns buy chests in the Recruit tab, and chests hold summoning stones. Each stone gives a hero shard. Army stars open the Castle.', page: 'home' },
   calamity: { text: 'Calamity: start with one hero, recruit a team and evolve your altar across three regions. Your starter grows stronger.', page: 'home' },
-  tower: { text: 'Last Stand: guard your ruler on the keep as wave after wave comes in from every side. It never ends.', page: 'home' },
   talents: { text: 'Spend talent points here to change how this hero fights. Each hero has its own tree.', page: 'any' },
   castle: { text: 'Each build takes real time, and the builders do one at a time. It carries on while the game is closed.', page: 'home' },
   spellbook: { text: 'Your spells: up to four as stars open slots, three of your ruler\'s school and one of any. Spare mana fills your Decree.', page: 'home' },
@@ -158,8 +157,8 @@ class Tips {
     this.lastScan = now;
     if (!this.known().has('home')) return;
     for (const id of Object.keys(SYSTEM_FINDERS) as SystemTipId[]) {
-      // (the Last Stand's and the Calamity's tips wait while those modes are hidden)
-      if ((id === 'tower' || id === 'calamity') && !modeShown(id)) continue;
+      // (the Calamity's tip waits while it is hidden)
+      if (id === 'calamity' && !modeShown(id)) continue;
       if (this.known().has(id) || this.shown?.id === id || this.queue.some((q) => q.id === id)) continue;
       const found = SYSTEM_FINDERS[id]!();
       if (found) this.offer(id, found);

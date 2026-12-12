@@ -52,7 +52,6 @@ The Siege Bot and the Dread Pirate, the outliers before, are both nearer the mid
 
 | Mode | This batch | Main |
 | --- | --- | --- |
-| Last Stand (party of eight with the Archer and Ranger; 30 greedy runs; mean, median at L10, L20, L30, L60, L100) | 8.9 (9), 10.2 (10), 14.3 (14), 18.5 (19), 22.7 (22) | 8.9 (9), 10.3 (10), 14.5 (14), 18.6 (19), 23.2 (22) |
 | Calamity (150 greedy runs; mean maps cleared) | 1.47 (99/46/1/0/0/0) | 1.44 (99/43/1/0/0/0) |
 | Daily (60 days) | 80% cleared | 80% (the same) |
 | Armies on Normal (`tools/curve/run.mjs`, 24 saves) | undead L8 6.1, beasts L15 2.1, wildwood L22 3.1, labyrinth L35 17.7 | 6.1, 2.0, 3.3, 17.7 |
@@ -66,7 +65,7 @@ These scenarios changed:
 - `field1`, `field30`, `bosses`, `armyFoes`, `spells`, `heroes1`, `heroes10` and `heroes30`. Each has one of the eight; the level-1 ones
   have the Siege Bot, whose skill 1 (Bombard) now throws.
 
-These did not move: `lands`, `army`, `daily`, `tower`, `stand` and `calamity`.
+These did not move: `lands`, `army`, `daily`, `tower` and `calamity`.
 
 `ailment-logs.json` moved for `field1`, `field30`, `bosses`, `armyFoes` and `spells` only. Both test files say why.
 

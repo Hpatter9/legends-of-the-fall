@@ -14,7 +14,7 @@ import { FIXED_PACKS, FORMER_PACKS, STARTER_HEROES } from '../src/sim/starter';
 import { bindEidolon, boundOf, chosenOf, hornHeld } from '../src/sim/warHorn';
 import { castOf, CHAIN_BATTLES, QUEST_BATTLES, questBattleById } from '../src/sim/questBattles';
 import { canFightBattle, startQuestBattle } from '../src/sim/questRun';
-import { standFight, type QuestFight } from '../src/sim/quests';
+import { type QuestFight } from '../src/sim/quests';
 import { chainById, PIECES, readChainState } from '../src/sim/eidolonChainData';
 import { activeChain, beginChain, bindChain, chainDone, chainOfBattle, chainWantsBattle, currentPart, noteChains, offeredChain, partBlocked, piecesOf, readyToBind, summonerWaiting, trialDue } from '../src/sim/eidolonChains';
 import { lineLen, sceneSeconds } from '../src/sim/sceneKit';
@@ -178,10 +178,9 @@ test('the parts go in order, each finding its piece and paying a bronze chest; t
   // (a replay of the Glass Mere won is practice)
   const prac = startQuestBattle(m, 'glassMere', m.party)!;
   assert.ok(prac.mode?.kind === 'quest' && prac.mode.practice);
-  // (part 3: army waves won with no king's spell; a spell cast, the Last Stand or a lost wave counts nothing)
+  // (part 3: army waves won with no king's spell; a spell cast or a lost wave counts nothing)
   assert.deepEqual(noteChains(m, win('orcs', { spells: ['fireball'] })), []);
   assert.deepEqual(noteChains(m, win('orcs', { ults: ['knight'] })), [], 'Q9: nor an ultimate');
-  assert.deepEqual(noteChains(m, standFight(12, { best: 12 })), []);
   assert.deepEqual(noteChains(m, { ...win('orcs'), won: false }), []);
   assert.equal(currentPart(m)?.progress, 0);
   for (let i = 0; i < 4; i++) assert.deepEqual(noteChains(m, win('undead')), []);

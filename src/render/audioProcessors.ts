@@ -826,18 +826,6 @@ export const SOUNDS: Record<Cue, (s: Voices, t: number) => void> = {
     s.clang(t + 0.02, 440, 1.0, 0.14);
     s.hiss(t, 0.65, 320, 'bandpass', 0.18, 2600);
   },
-  standBoss: (s, t) => {
-    s.thump(t, 49, 1.2, 0.42, 22);
-    s.note(t, 73, 1.4, 0.24, 'sawtooth', 58);
-    s.note(t + 0.35, 110, 1.2, 0.22, 'sawtooth', 85);
-    s.clang(t + 0.35, 330, 1.2, 0.1);
-    s.hiss(t, 0.55, 280, 'lowpass', 0.18);
-  },
-  kingHit: (s, t) => {
-    s.thump(t, 90, 0.35, 0.42, 35);
-    s.clang(t + 0.01, 523, 0.45, 0.12);
-  },
-
   // the Assault's holds (HOLD-SOUND, docs/notes/hold-sound.md)
   // a gate struck: the thud of timber, its iron bands ringing a little
   gateHit: (s, t) => {

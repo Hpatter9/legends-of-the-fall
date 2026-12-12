@@ -11,7 +11,7 @@ The owner: "The party relic doesn't need to be in the battle screen during a wav
 - Reading a relic in prep: tap its icon (as before) and a line under the strip says its name and what it does; a relic of a set now
   also says where the set stands, "Ember Ruby: +6% attack for every hero (Fire set 3/4)" (`setOf`, `setCount` from `relicSets.ts`).
   Tap it again to close the line. The Pack (prep's Pack button) still lists every relic in full.
-- Nothing else moves: the tower's map header, the Last Stand's break and the event cards show relics as they did, and no rule changed.
+- Nothing else moves: the tower's map header and the event cards show relics as they did, and no rule changed.
 
 ## Checks
 

@@ -147,7 +147,7 @@ const MACHINE = new Set(['rifleBot', 'siegeBot', 'arcBlade', 'juggernaut']);
 const FROST = new Set(['crystalGolem', 'sapphireColossus', 'lichKing', 'wolfWhite', 'packWhite']);
 const HOLY = new Set(['paladin', 'cleric', 'priestess']);
 const TREE = new Set(['treant']);
-/** Not alive: nothing takes hold (a decoy, the Commander's standard, the Last Stand's king). */
+/** Not alive: nothing takes hold (a decoy, the Commander's standard, the ruler). */
 const THINGS = new Set(['decoy', 'standard', 'standKing']);
 
 export interface Resist {

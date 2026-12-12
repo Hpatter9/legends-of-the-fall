@@ -30,7 +30,6 @@ try {
     await page.locator('#tipSkip').evaluate((button) => button.click());
     assert.equal(await page.locator('.tipLit').count(), 0);
     assert.equal(await page.locator('#hmCalamity').isDisabled(), true);
-    assert.equal(await page.locator('#hmTower').isDisabled(), true);
     await page.screenshot({ path: `docs/samples/battle-overlook-locked-${width}.png` });
     const still = await page.locator('.cpRoom').evaluate((c) => c.toDataURL());
     await page.waitForTimeout(350);
@@ -60,7 +59,6 @@ try {
       g.home.refresh();
     });
     assert.equal(await page.locator('#hmCalamity').isDisabled(), false);
-    assert.equal(await page.locator('#hmTower').isDisabled(), false);
     await page.screenshot({ path: `docs/samples/battle-overlook-${width}.png` });
     await page.locator('#hmCalamity').click();
     await page.locator('#cutscene .csSkip').waitFor({ state: 'visible' });
@@ -72,9 +70,6 @@ try {
     await page.locator('.cvPick').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#cutscene .csSkip').isVisible(), false);
     await page.locator('.cvPick').getByRole('button', { name: 'Back', exact: true }).click();
-    await page.locator('#hmTower').click();
-    assert.ok(await page.locator('.stPickCard').isVisible());
-    await page.locator('.stPickCard').getByRole('button', { name: 'Back', exact: true }).click();
     // Load the current army through the real saved-run hook, rather than directly setting a scene.
     const campPixels = new Set();
     const campPanels = new Set();
@@ -145,7 +140,7 @@ try {
       return Math.abs(scene.bottom - bar.top) < 1;
     }), 'scene and command bar meet without an overlap or gap');
     assert.ok(await page.evaluate(() => {
-      const selectors = ['#hmBattle', '#hmDaily', '#hmTower', '#hmCalamity', '#hmCrowns img', '#hmStones img'];
+      const selectors = ['#hmBattle', '#hmDaily', '#hmCalamity', '#hmCrowns img', '#hmStones img'];
       const nodes = selectors.map((s) => document.querySelector(s));
       window.__game.home.refresh();
       return nodes.every((e, i) => e && e === document.querySelector(selectors[i]));

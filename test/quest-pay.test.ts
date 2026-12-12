@@ -1,23 +1,18 @@
-// The stone cut (QUESTS-3, Q2): quest pay set by stars, the shop's smaller chests, stones only in the chests of a new best Last Stand
-// wave, the daily chest's and the Calamity's smaller shares, and quest chests that hold no stones for the easy quests.
+// The stone cut (QUESTS-3, Q2): quest pay set by stars, the shop's smaller chests, the daily chest's and the Calamity's smaller shares,
+// and quest chests that hold no stones for the easy quests.
 import { test } from 'node:test';
 import { isMythicQuest } from '../src/sim/mythicQuests';
 import assert from 'node:assert/strict';
-import { ARMIES } from '../src/sim/armies';
 import { chestStones } from '../src/sim/armyStars';
 import { SHOP } from '../src/sim/chestShop';
-import { newMeta, startedMeta, type Meta } from '../src/sim/meta';
+import { startedMeta } from '../src/sim/meta';
 import { handIn } from '../src/sim/quests';
 import { GIVERS, QUESTS, questById } from '../src/sim/questData';
 import { CROWN_PAY, STONE_PAY, questPay, rewardOf, shareOf, totalQuestStones } from '../src/sim/questPay';
 import { LENGTHS, lengthOf, partsOf, starsOf, storyParts } from '../src/sim/questStars';
 import { CAL_STONES_PER_DRAW, DAILY_CHEST_STONES } from '../src/sim/unlockRules';
-import { newStandRun, settleStand } from '../src/sim/stand';
 import { clearStones } from '../src/sim/calReward';
 import { setStonesMoved, dayTurn, movedStones } from '../src/sim/hiddenModes';
-
-const armies = ARMIES.map((a) => a.id);
-const roster = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];
 
 test('the pay table: no stones under three stars; a Short, Long, Chain and Campaign pay as the design says', () => {
   for (const len of LENGTHS) {
@@ -96,28 +91,6 @@ test("the shop's chests hold 1, 3 and 6 stones; the daily chest 1 and a stone a 
   assert.equal(chestStones({ at: 10 }), 3);
   assert.equal(chestStones({ at: 10, half: true }), 2);
   assert.equal(chestStones({ at: 10, dry: true }), 0);
-});
-
-test('the Last Stand pays stones only in the chests of a new best wave: a re-climb pays crowns and gear', () => {
-  const climb = (m: Meta, best: number) => {
-    const run = newStandRun(9, roster, armies);
-    run.wave = best + 1;
-    run.best = best;
-    run.over = true;
-    settleStand(m, run);
-    return m.stash.filter((c) => c.tower);
-  };
-  const m = newMeta(1);
-  for (const id of armies) m.armies[id] = { waves: 15, best: 15, won: 15, clears: 1, stars: {} };
-  const first = climb(m, 20);
-  assert.ok(first.length > 0 && first.every((c) => !c.dry), 'a new best holds stones');
-  m.stash = [];
-  const again = climb(m, 20);
-  assert.ok(again.length > 0 && again.every((c) => c.dry), 'the same wave again pays none');
-  assert.ok(again.every((c) => chestStones(c) === 0));
-  m.stash = [];
-  const past = climb(m, 25);
-  assert.ok(past.every((c) => !c.dry), 'past the record, stones again');
 });
 
 test("an Eidolon chain pays the Campaign row of the table over its parts: its totals add up, the finale paying the most", async () => {

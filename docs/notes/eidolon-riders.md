@@ -10,7 +10,7 @@ left standing or on the heroes. Every number is a named constant (`EFFECT` in `s
 | Eidolon | The effect | Its numbers (`EFFECT`) | The statuses it uses |
 | --- | --- | --- | --- |
 | Askel | every foe left burns, and is weakened | burn 6 s, a tick every half second at 14% of the strongest hero's attack (`BURN_MS`, `BURN_SHARE`); attack cut to 55% for 10 s (`WEAK_MULT`, `WEAK_MS`) | burn (`burnFor`), weak (`weakFor`) |
-| Aurelan | every foe left is blinded; every hero healed half its health, up to full | blind 7 s, every attack missing (`BLIND_MS`, `BLIND_EVERY` 1); heal 50% of max HP (`HEAL`), the Last Stand's ruler too | the new blind (`blindFor`), a heal |
+| Aurelan | every foe left is blinded; every hero healed half its health, up to full | blind 7 s, every attack missing (`BLIND_MS`, `BLIND_EVERY` 1); heal 50% of max HP (`HEAL`) | the new blind (`blindFor`), a heal |
 | Nivra | every foe left is frozen | 5 s (`FREEZE_MS`); a boss for less, through the boss rules | freeze (`freezeFor`) |
 | Voltara | every foe left is stunned, then slowed | stun 2.5 s (`STUN_MS`), then slowed 6 s after it (`SLOW_MS`) | stun (`stunFor`), chill (`chillFor`: every slow in the game) |
 | Gorm | the heroes are guarded and shielded | 30% less damage taken for 10 s (`GUARD`, `GUARD_MS`); a shield of 30% of max HP for 10 s (`SHIELD`, `SHIELD_MS`) | an aura's guard (`auraGuard`), the shield (`Unit.shield`) |

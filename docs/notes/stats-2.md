@@ -28,7 +28,7 @@ rebalance, the skills overhaul's batch 8 with the stats' batch 7).
   level-100 body as they were; the trim is worked out from the profiles, so it stays exact when a profile or a share is tuned.
 - **Ranks, grades and awakening give score steps** (batch 1's `stepBonus`: +1 to the two best scores a rank above 1 and a grade above 1,
   +2 to the primary an awakened step). `gradeBoost` now carries the rank (`Boost.rank`), so every path that builds a hero's boost from it
-  (a run's heroes, guests, the Last Stand, the sweeps) has them. The spire's own heroes have no rank, as before.
+  (a run's heroes, guests, the sweeps) has them. The spire's own heroes have no rank, as before.
 - **The talents' stat nodes**: a tier-1 node that gave health now gives **CON +2**, one that gave attack the hero's **blow ability +2**
   ("Tempered Steel: CON +2"; ids and names kept, so saves keep their picks). The crit, dodge and charge nodes keep their shares for now:
   DEX's crit and Armour Class come in batch 4 and INT's cooldowns in batch 6, and turning them into scores before then would leave a
@@ -79,8 +79,8 @@ points (the Reaper −2.7, the Ninja Monk −1.5; the Samurai Commander +1.2, th
 ## The identity fixtures
 
 Re-recorded by the tests' own hashes (the headers say so): in `test/spells-identity.test.ts` field30, bosses, armyFoes, spells, lands,
-army, daily, tower, stand, heroes1, heroes10, heroes30 and the four moving `...Others` (heroes1 places grades 1 to 3, daily and tower
-merge); in `test/ailments-identical.test.ts` field30, bosses, armyFoes, spells, lands, army, daily, tower and stand. field1, field1Others and
+army, daily, tower, heroes1, heroes10, heroes30 and the four moving `...Others` (heroes1 places grades 1 to 3, daily and tower
+merge); in `test/ailments-identical.test.ts` field30, bosses, armyFoes, spells, lands, army, daily and tower. field1, field1Others and
 calamity (heroes at level 1, grade 1) kept their hashes in both.
 
 Older tests brought to the owner's new rules: a grade's, a rank's and a level's health and attack now carry their score shares

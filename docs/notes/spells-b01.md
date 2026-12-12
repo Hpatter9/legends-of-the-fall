@@ -42,7 +42,7 @@ randomness: every choice is a fixed order (a score, then distance, then id).
 | Pull | `move.ts` | `pull`: a drag towards the caster, re-aimed each tile, that stops beside the caster. A drag up a climb higher than the foe's own jump slams it. |
 | Knockback and launch | `move.ts` | `shove` and `launch` from a source (the caster or a blast's centre). |
 | Burrow | `burrow.ts` | `burrow`, `burrowTarget` (most foes beside it, back-line foes counted twice) and `erupt`. The caster is underground (`Unit.under`) for 800 ms + 100 ms a tile. While under it cannot act, cannot be targeted or struck, and its tile is free (`unitAt` skips it). A pending `erupt` brings it up under its target, or the nearest foe, or where it went down. The target is struck and launched, the foes beside it are struck and shoved a tile, and the caster takes the target's tile. |
-| Walls | `walls.ts` | `raiseWall` lays the six kinds (second table below) and `tickWalls` runs them. A wall is never laid where it would leave some fighter unable to walk to any foe (a flood fill per fighter), nor on the Last Stand's dais. The AI's lines are `chokeLine`, `laneLine`, `shieldLine` and `mostAtRisk`. `shotWall` is what a wall does to a shot. |
+| Walls | `walls.ts` | `raiseWall` lays the six kinds (second table below) and `tickWalls` runs them. A wall is never laid where it would leave some fighter unable to walk to any foe (a flood fill per fighter). The AI's lines are `chokeLine`, `laneLine`, `shieldLine` and `mostAtRisk`. `shotWall` is what a wall does to a shot. |
 | Auras | `auras.ts` | `raiseAura` (round the caster or on a tile; the same name from the same caster refreshes it) and `tickAuras`. For allies: `guard` (the strongest counts, `Unit.auraGuard`, taken off in `hurt`), `atk` (undone when it runs out), `heal`, `ward`, `mana` and `stamina`. For foes: `dmg`, `slow` and an ailment. An aura round a caster ends when the caster falls. `auraWorth` counts the allies and foes inside. |
 | Swap | `blink.ts` | `swapPlaces`, and `canSwap`, which is never true for a boss, a big fighter, the Standard or the king. |
 | The AI's choices | `score.ts` | `pullTarget` (the hardest-hitting back-line foe at 3+, never one already beside a hero, a boss last), `moveWorth`, `crowdWorth`, `moveIsWorth` (beats a plain hit by half), `bestThrow`, `rescueTarget` (under 35% with two foes beside it) and `shouldEscape`. |
@@ -81,8 +81,7 @@ More rules for moved fighters:
 | Wind | Only on the battle | Nobody | Turns the other side's shots back for half | — |
 
 `canStep` and `walkFrom` take an optional `side`, which opens a wall that lets that side through. Every walk in the fight's own AI
-passes its walker's side. Two places do not: the Last Stand's flow fields, which are built once a wave, and the long map's walk,
-which treat any raised wall as solid. The batch that first lays walls in the Last Stand should look at that.
+passes its walker's side. One place does not: the long map's walk, which treats any raised wall as solid.
 
 **Where it plugs into the fight (`battle.ts`):** each of these does nothing until a skill uses the toolkit.
 - `tickToolkit`, called when there are walls or auras.
@@ -126,7 +125,7 @@ screenshot tool. The game never calls it from there.
 `tools/spells/identity.ts` (run with `node tools/spells/identity.mjs`) folds seeded fights into one hash per scenario: every event of
 every tick, with all its keys, and every fighter's end state (tile, health, pool and ultimate meter). The scenarios are:
 - every mode from the STATUS-FX proof (`field1`, `field30`, `bosses`, `armyFoes`, `spells`, `lands`, `army`, `daily`, `tower`,
-  `stand`, `calamity`), played with the game as it ships, ailments on;
+  `calamity`), played with the game as it ships, ailments on;
 - a fight for each of the 45 heroes at level 1, 10 and 30 (`heroes1`, `heroes10`, `heroes30`).
 
 The fixture `test/fixtures/spells-identity.json` was recorded on main's code before batch 0 (commit 8d10c1b).

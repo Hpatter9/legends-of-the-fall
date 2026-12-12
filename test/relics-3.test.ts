@@ -44,7 +44,7 @@ test('six reliquaries of three, one for each Eidolon, every relic with lore and 
     const r = RELICS[id];
     assert.equal(r.rarity, 'eidolon', id);
     assert.ok(r.lore && r.text, `${id}: lore and a rule`);
-    assert.ok(!RELIC_IDS.includes(id) && !GREAT_RELIC_IDS.includes(id), `${id}: not in the ordinary pool (the road, the market, the Last Stand)`);
+    assert.ok(!RELIC_IDS.includes(id) && !GREAT_RELIC_IDS.includes(id), `${id}: not in the ordinary pool (the road, the market)`);
   }
   assert.equal(RELIC_IDS.length, 24);
 });

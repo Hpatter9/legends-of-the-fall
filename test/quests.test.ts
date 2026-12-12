@@ -20,7 +20,6 @@ import {
   readQuests,
   readyQuests,
   refreshOffers,
-  standFight,
   trackedQuest,
   trackQuest,
   slotOf,
@@ -159,7 +158,6 @@ test('the goals count what the fight did, with their riders', () => {
   const bones = questById('boneCollector')!.goal;
   assert.equal(goalGain(bones, { ...plain, won: false, kills: ['skeleton', 'spearman', 'boneArcher', 'orc', 'boneCaptain'] }), 3, 'lost fights count; the bosses do not');
   assert.equal(goalGain(questById('freshBread')!.goal, { ...plain, dailyCleared: true }), 1);
-  assert.equal(goalGain(questById('roundForTheHouse')!.goal, standFight(7)), 7, "the Last Stand's waves count");
 });
 
 test('settleRun counts an army wave for a quest taken, and the quest waits for its hand-in, which pays', () => {

@@ -87,35 +87,6 @@ export const LOST_BATTLES: readonly QuestBattle[] = [
       ]),
   },
   {
-    // (The Hymn of the Long Dawn, part 3: the dead keep Matins at a chapel whose sun is not up. No boss; the last wave simply goes on)
-    id: 'matinsChapel',
-    title: 'Matins at the Chapel',
-    blurb: 'The chapel at the dark before dawn: four waves of the Undead Legion, and a last one that is long and does not stop.',
-    land: 'temple',
-    like: { army: 'wildwood', wave: 12 },
-    ease: 2.4,
-    cast: [{ heroes: ['cleric', 'priestess'] }],
-    waves: [
-      { foes: ['skeleton', 'spearman', 'skeleton'] },
-      { foes: ['spearman', 'boneVolley', 'skeleton', 'spearman'] },
-      { foes: ['skeleton', 'boneVolley', 'spearman', 'skeleton', 'boneVolley'] },
-      { foes: ['boneCaptain', 'skeleton', 'spearman', 'boneVolley', 'skeleton', 'spearman'], boss: 'final' },
-    ],
-    boss: { name: 'The Sexton of the Dark', title: 'Who Rings Matins Early' },
-    before: (c) =>
-      story('matinsChapel', 'Matins at the Chapel', 'temple', { sing: hero(c[0] ?? 'cleric', 230), sexton: foe('boneCaptain', 450, 1.3, { name: 'The Sexton of the Dark', hidden: true }) }, [
-        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), weather: 'motes', rays: true, caption: 'The chapel, an hour before the sun', lines: [tell('The candles are lit. The pews are full. Nobody in them is breathing, and everybody is on time.')] },
-        { cam: close('sing'), ...shoot('close', 'sing', 'pushIn'), lines: [say('sing', 'I do not know the words. I know the shape of them, the way you know a stair in the dark.')] },
-        { cam: wide(450, 205), ...shoot('low', 'sexton', 'pushIn', 'smash'), acts: [{ who: 'sexton', enter: 450, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Sexton of the Dark', 'Who Rings Matins Early'), lines: [say('sexton', 'Matins is at dawn. It has been dawn for forty years. Do sit down.', 'shout')] },
-        { cam: close('sing'), ...shoot('close', 'sing', 'snapZoom'), lines: [say('sing', 'We will stand, thank you. And we will be singing.')] },
-      ]),
-    after: (c) =>
-      story('matinsChapelAfter', 'Matins at the Chapel', 'temple', { sing: hero(c[0] ?? 'cleric', 250) }, [
-        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), weather: 'motes', rays: true, lines: [tell('Light comes in at the east window and the north wall first, and lies along the pews, and the pews, one by one, are empty.')] },
-        { cam: close('sing'), ...shoot('close', 'sing', 'still', 'dissolve'), hold: 1.2, lines: [say('sing', 'We did not know the words. The wounded did.')] },
-      ]),
-  },
-  {
     // (The Old Hunger, part 3: the oldest of the packs lies under the snow, and will give the hide to no one who runs)
     id: 'snowDen',
     title: 'The Den Beneath the Snow',
