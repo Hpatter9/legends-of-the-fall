@@ -10,7 +10,7 @@ const server = serve('out/web', port);
 const HEROES = ['knight', 'samurai', 'archer', 'kunoichi', 'wizard', 'peasant', 'cleric', 'paladin', 'werewolf', 'priestess'];
 const rec = () => ({ waves: 15, best: 15, won: 15, clears: 1, stars: { 15: 3 }, hard: { 1: { won: 15, clears: 1 }, 2: { won: 15, clears: 1 } } });
 const ARMIES = Object.fromEntries(['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems'].map((a) => [a, rec()]));
-const FIRSTS = [['lostNineScroll', 'lost'], ['lostWordsCrossing', 'lost'], ['lostDawnWounds', 'lost'], ['lostHungerPacks', 'lost']];
+const FIRSTS = [['lostNineScroll', 'lost'], ['lostWordsCrossing', 'lost'], ['lostHungerPacks', 'lost']];
 const errors = [];
 const [w, h] = [393, 852];
 

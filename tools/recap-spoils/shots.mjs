@@ -1,6 +1,6 @@
 // RECAP-SPOILS review in the built game (docs/notes/hud-faces.md; a copy of tools/jrpg-recap/shots.mjs): an army run with a big haul in
 // its second wave, ending in the run's end recap (the painted faces, the MVP's art, the spoils page: no gold, money, gear, items; no
-// wave strip), a spire climb's last fight, and the Last Stand's eight with their spoils, at the three upright sizes.
+// wave strip) and a spire climb's last fight, at the three upright sizes.
 // Usage: node tools/recap-spoils/shots.mjs [width|all] [port]  (serves out/web; screenshots to docs/samples/recap-spoils-*.png)
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -27,7 +27,6 @@ const server = createServer((q, r) => {
 const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const results = [];
 const PARTY = ['knight', 'samurai', 'wizard', 'archer', 'cleric'];
-const EIGHT = ['knight', 'samurai', 'kunoichi', 'archer', 'wizard', 'paladin', 'cleric', 'ranger'];
 // (the lasting XP totals of levels.ts, for a save whose heroes sit just under a level)
 const plain = (n) => 30 * (n - 1) * n;
 const xpFor = (n) => (n <= 20 ? plain(n) : plain(20) + 4 * (plain(n) - plain(20)));
@@ -69,7 +68,7 @@ async function shot(page, w, checks, name, sel) {
   checks.push({ name, ...lay });
 }
 
-const rowsOf = (page) => page.evaluate(() => [...document.querySelectorAll('#jrBody .jrRow, .rcSheet .jrRow, .stEnd .jrRow')].map((r) => ({
+const rowsOf = (page) => page.evaluate(() => [...document.querySelectorAll('#jrBody .jrRow, .rcSheet .jrRow')].map((r) => ({
   name: r.querySelector('.jrName b')?.textContent, up: r.classList.contains('up'), lv: r.querySelector('.lvb')?.textContent, xp: r.querySelector('.jrXp')?.textContent,
   stats: [...r.querySelectorAll('.jrStat')].map((s) => s.textContent), learnt: [...r.querySelectorAll('.jrLearn')].map((s) => s.textContent),
 })));
@@ -210,43 +209,6 @@ try {
       await p.ctx.close();
     }
 
-    // ---- the Last Stand's end: eight heroes
-    const s = await newPage(w, h, baseMeta(EIGHT, Object.fromEntries(EIGHT.map((k) => [k, xpFor(20)]))));
-    results.push({ w, h, stand: true, checks, errors: s.errors });
-    await s.page.waitForFunction(() => document.getElementById('hmTower'), {}, { timeout: 60000 });
-    await s.page.evaluate(() => document.getElementById('hmTower').click());
-    await s.page.waitForTimeout(1500);
-    if (await s.page.evaluate(() => !!document.querySelector('.stPick:not([hidden])'))) {
-      await s.page.evaluate(() => [...document.querySelectorAll('.stPick button')].find((b) => b.textContent === 'Auto fill')?.click());
-      await s.page.evaluate(() => document.querySelector('.stPick .primary').click());
-      await s.page.waitForTimeout(800);
-    }
-    await s.page.waitForFunction(() => window.__game.stand?.state, null, { timeout: 120000 });
-    await s.page.evaluate(() => { const st = window.__game.stand; st.debugJump(6, 3); document.querySelector('.stStart').click(); });
-    await s.page.waitForTimeout(1500);
-    await s.page.evaluate(() => {
-      const s = window.__game.stand.state;
-      s.run.heroes.forEach((h, i) => { h.lv = 2 + (i * 3) % 9; h.xp = 40 + i * 9; h.kills = 3 + ((i * 7) % 11); });
-      s.king.hp = 1; for (const u of s.b.units) if (u.tag !== undefined) { u.alive = false; u.hp = 0; }
-    });
-    for (let i = 0; i < 60 && !(await s.page.evaluate(() => !document.querySelector('.stEnd').hidden)); i++) await s.page.waitForTimeout(1000);
-    await s.page.waitForTimeout(1300);
-    await shot(s.page, w, checks, 'stand8-mid', '.stEnd');
-    await s.page.waitForFunction(() => document.querySelector('.stEnd .jrBody')?.classList.contains('done'), null, { timeout: 20000 });
-    await shot(s.page, w, checks, 'stand8', '.stEnd');
-    const standRows = await rowsOf(s.page);
-    checks.push({ name: 'stand8-spoils', groups: await s.page.evaluate(() => [...document.querySelectorAll('.stEnd .jrGroupHead')].map((e) => e.textContent)), faces: await s.page.evaluate(() => document.querySelectorAll('.stEnd canvas.heroFace').length) });
-    await s.page.evaluate(() => document.querySelector('.stEnd .jrSpoilsPage')?.scrollIntoView({ block: 'start' }));
-    await s.page.waitForTimeout(300);
-    await shot(s.page, w, checks, 'stand8-spoils', '.stEnd');
-    checks.push({ name: 'stand8-rows', standRows });
-    assert.equal(standRows.length, 8);
-    assert.ok(await s.page.evaluate(() => document.querySelector('.stEnd .jrBody').classList.contains('compact')));
-    await s.page.evaluate(() => { const c = document.querySelector('.stEndCard'); c.scrollTop = 99999; });
-    await s.page.waitForTimeout(300);
-    await shot(s.page, w, checks, 'stand8-end', '.stEnd');
-    assert.deepEqual(s.errors, []);
-    await s.ctx.close();
   }
   // ---- reduced motion at 393: the run's end recap shows its end values at once, no count
   if (!only || only === '393') {

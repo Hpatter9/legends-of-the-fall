@@ -239,7 +239,7 @@ export function startFight(track: MusicId): void {
   if (track !== BOSS_TRACK) engine?.music.warm(BOSS_TRACK);
 }
 
-/** A battle is left without an end (the Last Stand is left mid-wave): the place's music comes back. */
+/** A battle is left without an end (left mid-wave): the place's music comes back. */
 export function endFight(): void {
   music = { ...music, battle: null, fighting: false, victory: false };
   syncMusic();

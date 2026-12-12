@@ -87,39 +87,9 @@ for (const [width,height] of [[393,852],[360,780],[412,915]]) {
   await page.locator('#hmGear').click();
   await openRulers(page);
   assert.equal(await page.locator('.rulerChoice[aria-pressed="true"]').getAttribute('aria-label'),'Gilded Necromancer, The Eccentric');
-  await openRulers(page);
-  await page.locator('.rulerChoice').first().click();
+  // (the Gilded Necromancer stays picked, for the offline reload's check)
   await closeRulers(page); await page.locator('#settingsClose').click();
-  await page.evaluate(()=>window.__game.home.go(()=>void window.__game.stand.open()));
-  await page.getByRole('button',{name:'To the keep',exact:true}).click();
-  await page.waitForFunction(()=>!!window.__game.stand.hall.king);
-  if (await page.locator('#tipSkip').isVisible()) await page.locator('#tipSkip').click();
-  for (let i=0;i<(width===393?9:1);i++) {
-    await page.evaluate(()=>document.getElementById('hmGear').click());
-    await openRulers(page);
-    await page.locator('.rulerChoice').nth(i).click();
-    await closeRulers(page); await page.locator('#settingsClose').click();
-    await page.waitForTimeout(100);
-    assert.equal(await page.locator('.stKing small').innerText(),names[i]);
-    await page.screenshot({path: `docs/samples/ruler-stand-${ids[i]}-${width}x${height}.png`});
-    for(const action of ['cast','hurt']) {
-      await page.evaluate(action=>window.__game.stand.hall.react(action),action);
-      await page.waitForFunction(()=>window.__game.stand.hall.emptyThrone.visible,null,{timeout:3000}).catch(()=>{});
-      assert.equal(await page.evaluate(()=>window.__game.stand.hall.rulerAction),action);
-      assert.equal(await page.evaluate(()=>window.__game.stand.hall.emptyThrone.visible),true);
-      if (i === 0 && action === 'cast') await page.screenshot({path: `docs/samples/ruler-stand-${ids[i]}-cast-${width}x${height}.png`});
-      await page.waitForFunction(()=>window.__game.stand.hall.rulerAction==='idle',null,{timeout:5000}).catch(()=>{});
-      assert.equal(await page.evaluate(()=>window.__game.stand.hall.rulerAction),'idle');
-    }
-  }
-  await page.evaluate(()=>{const s=window.__game.stand;s.s.king.hp=0;s.s.king.alive=false;s.hall.react('dead')});
-  await page.waitForFunction(()=>window.__game.stand.hall.emptyThrone.visible,null,{timeout:5000}).catch(()=>{});
-  await page.waitForTimeout(900);
-  assert.equal(await page.evaluate(()=>window.__game.stand.hall.rulerAction),'dead');
-  assert.equal(await page.evaluate(()=>window.__game.stand.hall.emptyThrone.visible),true);
-  await page.screenshot({path: `docs/samples/ruler-stand-fallen-${width}x${height}.png`});
   if (width === 393) {
-    await page.evaluate(()=>window.__game.stand.leave());
     await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
     await context.setOffline(true);
     await page.reload({waitUntil:'domcontentloaded'});
@@ -133,7 +103,7 @@ for (const [width,height] of [[393,852],[360,780],[412,915]]) {
     await context.setOffline(false);
     console.log('PASS offline reload and saved ruler');
   }
-  console.log('PASS selector, castle, cinematic and Last Stand actions',width,height);
+  console.log('PASS selector, castle and cinematic',width,height);
   await context.close();
 }
 assert.deepEqual(errors,[]);

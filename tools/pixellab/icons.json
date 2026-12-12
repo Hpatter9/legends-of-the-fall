@@ -227,7 +227,7 @@
       64
     ],
     "seed": 560,
-    "style": "src/art/stand/floor1.png",
+    "style": "src/art/halls/floor1.png",
     "transparent": false,
     "prompt": "a seamless top-down dungeon floor tile: worn dark flagstones with grey ash in the cracks and a faint orange ember glow, fills the whole tile edge to edge, no text"
   },
@@ -237,7 +237,7 @@
       64
     ],
     "seed": 561,
-    "style": "src/art/stand/walltop.png",
+    "style": "src/art/halls/walltop.png",
     "transparent": false,
     "prompt": "a seamless top-down tile of the top of a dungeon wall: black basalt blocks with a rim of dull red light, fills the whole tile edge to edge, no text"
   },

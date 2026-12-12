@@ -54,9 +54,6 @@ Nothing in the sim changed. The page casts through the sim's own `castSpell` (an
 - **The guided first run** points at the button (and, once the fan is open, at the first node it can pay for, and at the switch);
   its two lines say so (`firstStepsRules.ts`).
 
-Not changed: the Last Stand's own orb row (`#stand .stOrbs`, `standView.ts`) keeps its orbs at the top; the same button could take its
-place there once the owner has seen this one.
-
 No new art was needed: the button and nodes are the game's own painted pieces (the spellbook tab, the gold, lit and bronze orbs, the
 ready ring, the cross).
 

@@ -20,7 +20,6 @@ The rules are in `src/sim/spellSources.ts`.
   | Deep Freeze | clear the Ogre Clans |
   | Meteor Shower | clear the Infernal Host |
   | Earthquake | clear the Golem Forge |
-  | Bulwark | reach wave 15 of the Last Stand (old endless-tower floors count too) |
 
 - **Spell scrolls are the backstop.** A gold chest holds a scroll 30% of the time and a Mythic chest 60% of the time.
   The scroll teaches one spell the save does not know yet. Each chest draws it from its own side stream of its seed
@@ -33,7 +32,7 @@ The rules are in `src/sim/spellSources.ts`.
   already earn.
 - **The spellbook** still has the power meter, the three slots and a card for every spell:
   - The header counts the spells known ("7 of 21 spells known") instead of showing crowns.
-  - A card for a spell not yet known says where it comes from, with a bar for the tower level or the Last Stand wave.
+  - A card for a spell not yet known says where it comes from, with a bar for the tower level.
   - Those cards are sorted by tower level, then the milestones.
   - A hint under the slots explains the three sources.
 - The Mage Tower's card now says that each level teaches three spells.

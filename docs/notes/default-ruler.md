@@ -11,10 +11,9 @@ The owner: "Use the new king artwork we made. Default to the regal male one."
   `the_king` as `iron_stag`, quietly, keeping every other setting. The earlier "a saved Iron Stag that was never picked becomes The
   King" rule is gone: a saved Iron Stag stays the Iron Stag. `rulerPicked` is still written and read, harmlessly.
 - **Wording:** every place that names the player's ruler already goes through `rulerOf(...).name` and `rulerWords` (castle plaque,
-  Last Stand bar, cinematics, quest cards, quips). One left over said "The King" by name: the Last Stand's pause sheet
-  (`standView.ts`), now the ruler's name. Generic "the king" in tips and quips stays: the Iron Stag is a king, and `rulerWords`
+  cinematics, quest cards, quips). Generic "the king" in tips and quips stays: the Iron Stag is a king, and `rulerWords`
   still turns it to "queen" for a woman. The castle's "The King Decrees!" and "For the King!" already follow the ruler's sex.
-- **Places that show the ruler:** castle throne, Last Stand hall and its empty throne, cinematics, codex and quest cards all draw from
+- **Places that show the ruler:** castle throne, cinematics, codex and quest cards all draw from
   the chosen ruler already; with The King gone, the Iron Stag's throne cell is no longer borrowed for him (`rulerArt.ts`).
   The starter pick shows no ruler (nothing to change).
 - **Loading screen: left alone.** It is a painted still (`loading/last-keep.webp`) embedded into the cached page before any code or
@@ -24,8 +23,6 @@ The owner: "Use the new king artwork we made. Default to the regal male one."
 
 - `src/art/rulers/the_king.png`, `src/art/throne/king_throne.png` (only The King's atlas and the old castle used it; nothing loads it
   now), `tools/rulers/the-king.py`. `CREDITS.md` updated. `tools/rulers/check.mjs` and the seat scripts no longer list The King.
-- `tools/stand/mock/prep.py` and `shots2.mjs` (an old design mock) still name `king_throne.png`; they are not part of the build and were
-  left as a record.
 
 ## Kept: `stand_king` (the old Himeko sheet)
 

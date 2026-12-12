@@ -97,11 +97,11 @@ beside its shot (`data-stage`).
 ### The speed
 
 The fight's set speed is never written by a show. Each frame the page asks `momentSpeed(this.speed, a show is playing)`, which is 1 while
-an ultimate's moment or an Eidolon's full call plays and the set speed otherwise (`main.ts`, `standView.ts`). So there is nothing to put
+an ultimate's moment or an Eidolon's full call plays and the set speed otherwise (`main.ts`). So there is nothing to put
 back and no way to leave it wrong: when the show ends, is skipped by a tap, the fight ends or the screen is left (the queue is cleared),
 a sheet or a scene pauses it (it is still the show; it carries on afterwards), or a second ultimate starts during the first (they queue;
 x1 across both), the next frame reads the set speed again. The speed button now says so: it reads ×1, dimmed, for the show and the set
-speed the moment it is over (`#speed[data-show]`). The Last Stand keeps the same rule but its own button does not change its face.
+speed the moment it is over (`#speed[data-show]`).
 Measured in the real game with the speed set to ×2 (`tools/ult-epic/stages.mjs`): ×2 before, ×1 on every frame captured, ×2 after, and
 the show's real length within a frame of its stages (Issen 4.18 s, Meteor Swarm 5.81 s, Gorm 8.59 s).
 
@@ -151,7 +151,7 @@ wind-up and are not moved; a tap anywhere skips, as before. Checked at 393x852, 
   camera's aim under the band). `src/ultEpicRules.ts`: `liftedDim` takes a depth and a time (`STAGED_LIFT`, `STAGED_LIFT_MS`).
 - `src/render/fx.ts`: `ultImpact` takes a size; `ultAfter`. `src/render/audioRules.ts`: the `ult` duck, let go with a fight's others.
 - `src/eidolonRules.ts`: `fullOf`, `callMs`, `momentOf(first, setting, id, auto)`. `src/eidolonCall.ts`: `auto`, `data-act`.
-- `src/main.ts`, `src/standView.ts`: `auto` for the Eidolon's call; `main.ts`: the camera's aim, the speed button. `src/fightHud.css`,
+- `src/main.ts`: `auto` for the Eidolon's call, the camera's aim, the speed button. `src/fightHud.css`,
   `src/index.html`: the tint, the afterglow, the button.
 - Tests: `test/ult-stages.test.ts` (new: every ultimate's stages 4 to 6 s and in order; every use within the limits; the queue takes
   exactly its stages for every shape, calm too; the echoes; the speed in every case; nothing writes the speed; Auto short; every Eidolon
@@ -226,7 +226,6 @@ Issen, Holy Nova, Stampede, Meteor Swarm, Maelstrom and Call Lightning. Also: th
 - **Reduced motion**: no shake, no zoom, no freeze; the band and the lines stand still and fade in and out; the flash is a soft 0.3 fade.
   **Battery saver**: two bursts at most, and the particle density and cap as usual. **No flashing**: nothing that loops changes brightness
   (the lines' and edges' loops move their position only; `test/no-flicker.test.ts` passes); the flash and the name's glow are one-shots.
-- **The Last Stand** gets all of it but the zoom (its camera is its own, `standCam.ts`); its `Fx` stays `still`, so no shake there either.
 
 ### The painted kit (session `u-ultimate`), imported
 
@@ -280,7 +279,7 @@ without the kit).
   and set to their targets in `tools/audio-mix/targets.mjs`: the slash -22.4 LUFS momentary (gain 2.49), the impact -18.2 with its peak at
   -3.1 dBFS and nothing over the limiter (gain 1; the ultimate's own cue is -16), so the blow sits just under the cast.
 - `src/main.ts`: the moment's anchors through the world's own scale (`toClient`, so the light stays on the fighters while zoomed), `tile`,
-  `fx`, and the camera's lean (`ultm.focus`). `src/standView.ts`: `tile`, `fx`.
+  `fx`, and the camera's lean (`ultm.focus`).
 - `src/fightHud.css`: the moving band, the lines, the edges, the flash, reduced motion.
 - `tools/spell-fx/spell-parts.json` (the kit), `tools/spell-fx/spell-fixes.json` (the bursts' frames), `tools/spell-fx/import-spell-art.py` (its
   docstring); `art-source/spell-fx/u-ultimate/` (the owner's sheets), `src/art/fx/spells/u-ultimate.webp`, `index.json` (the session added).

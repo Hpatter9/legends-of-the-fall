@@ -1,6 +1,6 @@
 // BOSS-BIG (docs/notes/boss-big-attacks.md): the bosses' great attacks. The owner: "Bosses need to have bigger attacks and feel more
 // powerful. Like standard RPGs where they have huge attacks", with counterplay. Every army boss (mid and last, so the daily's bosses
-// too), the Calamity's six and the Last Stand's bosses have one or two signature attacks (`SIGNATURES`): a slam, a quake ring, a breath
+// too), and the Calamity's six have one or two signature attacks (`SIGNATURES`): a slam, a quake ring, a breath
 // down a line, a cross of beams, a rain of blasts, or a pull that drags the heroes in before the blast. Each is a real windup: the boss
 // gathers (`CAST_MS`) and the tiles it will strike are marked for `WARN_MS` (`Battle.warnings`, and a `bossSig` event the page draws),
 // then it lands on whoever still stands there. So there is time to answer: the heroes step off the marked tiles when they can
@@ -189,8 +189,8 @@ const idx = (b: Battle, a: At): number => a.v * b.board.w + a.u;
 const onBoard = (b: Battle, u: number, v: number): boolean => u >= 0 && v >= 0 && u < b.board.w && v < b.board.d && !!tileAt(b.board, u, v);
 const cheb = (a: At, c: At): number => Math.max(Math.abs(a.u - c.u), Math.abs(a.v - c.v));
 
-/** The fighters a boss's signature strikes and drags: its foes, alive, not underground; the Last Stand's king is not among them (he is
- *  the Stand's own life; the bosses' great blows are for the heroes who stand in their way). */
+/** The fighters a boss's signature strikes and drags: its foes, alive, not underground; the ruler is not among them (the bosses'
+ *  great blows are for the heroes who stand in their way). */
 const targetsOf = (b: Battle, me: Unit): Unit[] => b.units.filter((x) => x.alive && x.side !== me.side && !x.under && x.def !== 'standKing');
 
 /** The tiles a signature would strike if begun now (the boss where it stands, its foes where they stand). */
@@ -285,8 +285,7 @@ export function trySignature(b: Battle, me: Unit, out: BattleEvent[]): boolean {
   // (a pull drags the heroes near it in first, so the blast round it is marked where they now stand)
   if (s.shape.kind === 'pull') {
     const reach = s.shape.reach + (rage ? SIG.RAGE_REACH : 0);
-    // (a Last Stand hero holds its post: it is not dragged off it)
-    moveMany(b, me, heroes.filter((h) => apart(me, h) <= reach && apart(me, h) > 1 && !(b.stand && h.post)), s.shape.drag, 'drag', out);
+    moveMany(b, me, heroes.filter((h) => apart(me, h) <= reach && apart(me, h) > 1), s.shape.drag, 'drag', out);
   }
   const tiles = sigTiles(b, me, s, rage);
   if (!tiles.length) return false;
@@ -353,8 +352,7 @@ function rider(b: Battle, me: Unit, x: Unit, r: SigRider | undefined, out: Battl
   else if (r === 'stun') stunFor(b, x, SIG.STUN_MS, false, 'stun', me);
   else if (r === 'freeze') stunFor(b, x, SIG.FREEZE_MS, false, 'freeze', me);
   else if (r === 'chill') chillFor(b, x, SIG.CHILL_MS, false, false, me);
-  // (a Last Stand hero at its post is not thrown off it: the Stand's guard holds its ground)
-  else if (r === 'shove' && !(b.stand && x.post)) shove(b, me, x, 1, out);
+  else if (r === 'shove') shove(b, me, x, 1, out);
 }
 
 /** The tiles marked by the foes of `me` that are about to land (none: null). */
@@ -385,8 +383,6 @@ export function dodgeStep(b: Battle, me: Unit, danger: ReadonlySet<number>): num
     if (c === 0 || c > SIG.DODGE_COST || danger.has(i) || blocked.has(i)) continue;
     const t = b.board.tiles[i];
     if (t.ground === 'lava' || t.ground === 'coals') continue;
-    // (a Last Stand hero keeps within its leash of its post)
-    if (me.post && apart({ u: i % b.board.w, v: Math.floor(i / b.board.w) }, me.post) > me.post.leash) continue;
     if (goal < 0 || c < walk.cost[goal]) goal = i;
   }
   return goal >= 0 ? firstStep(walk, goal) ?? -1 : -1;

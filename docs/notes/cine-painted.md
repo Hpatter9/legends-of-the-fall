@@ -58,8 +58,8 @@ prologue (`chain_askel`, painted) and a kindred pair's tale (`bond_knight_peasan
 ## The audit
 
 `node tools/cine-painted/audit.mjs` plays every film a player can meet through the painted rules and lists, for each, its directed shots,
-its lines, its lands and which of its figures (panels and speakers' faces) are painted. The hidden Calamity's and the Last Stand's films
-(14) are left out. Quest battles' and Eidolon chains' stories are made on the spot by the page and are not in the table; their speakers
+its lines, its lands and which of its figures (panels and speakers' faces) are painted. The hidden Calamity's films
+are left out. Quest battles' and Eidolon chains' stories are made on the spot by the page and are not in the table; their speakers
 are the givers (painted faces), heroes (portraits) and Eidolons (figures), with their lands as below.
 
 **340 films.** Every figure is already painted in **296** of them (the heroes' portraits, the heralds, the Eidolons, the givers'

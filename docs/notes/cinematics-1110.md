@@ -1,7 +1,7 @@
 # CINE-1110: the next scenes from the backlog's Cinematics list
 
 Branch `claude/cinematics-1110`. The director's ask: build the next scenes on the Cinematics list with the existing scene player, skipping
-every Calamity scene (the Calamity and the Last Stand are hidden, `src/sim/hiddenModes.ts`; nothing is unhidden). Four were asked for. All
+every Calamity scene (the Calamity is hidden, `src/sim/hiddenModes.ts`; nothing is unhidden). Four were asked for. All
 four already existed in some form on main (the backlog's list predates them); the director's call: fill in the form cut-in, add the
 armies' first bosses, and leave the first clear and the first loss as they are.
 

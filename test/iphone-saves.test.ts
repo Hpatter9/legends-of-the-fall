@@ -124,11 +124,11 @@ test('the save code carries the whole keep there and back, deflated and plain, a
     // (loaded into another browser that has a keep of its own and an old run: the keep is the code's, the old keys not in the code gone)
     const to = memStore();
     to.setItem('legends.meta', JSON.stringify({ seed: 1, crowns: 5, unlocked: [] }));
-    to.setItem('legends.stand', '{"wave":3}');
+    to.setItem('legends.calamity', '{"wave":3}');
     to.setItem('legends.settings', '{"music":1}');
     assert.ok(applySave(to, SAVE_KEYS, pack));
     for (const k of SAVE_KEYS) assert.equal(to.getItem(k), from.getItem(k), k);
-    assert.equal(to.getItem('legends.stand'), null);
+    assert.equal(to.getItem('legends.calamity'), null);
     assert.equal(to.getItem('legends.settings'), '{"music":1}', 'settings untouched');
   }
 });

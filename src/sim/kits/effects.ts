@@ -531,5 +531,5 @@ function addWraith(b: Battle, me: Unit, foe: Unit, at: At, share: number): Unit 
   return w;
 }
 
-/** Whether a fighter is a hero the player placed (not a summon, a decoy, a wraith or the Last Stand's king). */
+/** Whether a fighter is a hero the player placed (not a summon, a decoy, a wraith or the ruler). */
 export const realHero = (u: Unit): boolean => u.side === 'hero' && u.owner === undefined && !defOf(u).summon;

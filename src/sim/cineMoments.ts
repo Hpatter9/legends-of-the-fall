@@ -1,10 +1,10 @@
 // Cinematics made on the spot (CINE-001): a boss's arrival as its fight begins (the movie villain's entrance, in place of the old
-// slam-down card when cinematics are on), and the Last Stand's act cards as the guard falls back into a new room. Both are short,
+// slam-down card when cinematics are on). It is short,
 // written in the shot language (`sceneKit.ts`) and cut by the director like every other scene. Neither is kept in the Scenes list:
 // the boss's arrival plays once a save (the boss card's own rule, `cardDue`), an act card each time a room is reached. Pure data.
 
 import type { Area } from './board';
-import { say, shoot, tell, wide, type Scene, type Shot } from './sceneKit';
+import { say, shoot, wide, type Scene, type Shot } from './sceneKit';
 
 /** What each boss says as it arrives (by its fighter's id); one with no line of its own growls the plain one. */
 export const ARRIVAL_LINES: Readonly<Record<string, string>> = {
@@ -49,46 +49,6 @@ export function arrivalScene(boss: string, name: string, title: string, area: Ar
     short: true,
     out: 'smash',
     cast: { boss: { role: `unit:${boss}`, x: 400, facing: 'left', hidden: true, scale: 1.4, name } },
-    shots,
-  };
-}
-
-/** The land each room of the Last Stand is filmed against (the castle's rooms have no backdrop of their own). */
-export const ACT_LOOKS: Readonly<Record<'courtyard' | 'library' | 'chapel' | 'hall', Area>> = { courtyard: 'warcamp', library: 'ruins', chapel: 'temple', hall: 'dungeon' };
-
-/** A Last Stand act card (CINE-001): the act and the room on a title card through black, the guard coming in, the ruler's line in
- *  close, Duchess's aside if she has one, and the heroes from below as they set their feet; a smash cut back into the fight. `line` is
- *  the ruler's (it may name a hero), `heroes` those still standing (the first two are filmed). */
-export function actScene(numeral: string, room: string, look: Area, line: string | null, duchess: string | null, heroes: number, last: boolean): Scene {
-  const two = heroes >= 2;
-  const shots: Shot[] = [
-    {
-      look,
-      cam: wide(300, 205),
-      ...shoot('wide', undefined, 'pan', 'smash'),
-      acts: [{ who: 'king', enter: 230, from: 120 }, ...(heroes >= 1 ? [{ who: 'a', enter: 290, from: 170 } as const] : []), ...(two ? [{ who: 'b', enter: 330, from: 200 } as const] : [])],
-      fx: ['darken'],
-      cue: 'steps',
-      title: { over: `Act ${numeral}`, name: room },
-      hold: 2.2,
-    },
-  ];
-  if (line) shots.push({ cam: wide(230, 205), ...shoot('close', 'king', 'pushIn'), lines: [{ ...say('king', line), secs: Math.min(5, 1.6 + line.length * 0.04) }] });
-  if (duchess) shots.push({ cam: wide(200, 205), ...shoot('medium', 'duchess', 'still'), acts: [{ who: 'duchess', enter: 200, from: 110 }], lines: [{ ...say('duchess', duchess), secs: 2 }] });
-  if (heroes >= 1) shots.push({ cam: wide(300, 205), ...shoot('low', two ? 'b' : 'a', 'pushIn'), acts: [{ who: 'a', pose: 'strike' }], ...(last ? { lines: [{ ...tell('The last room. There is no door behind this one.'), secs: 2.4 }] } : { hold: 1.2 }) });
-  return {
-    id: `act:${numeral}`,
-    title: `Act ${numeral}: ${room}`,
-    blurb: room,
-    moment: { kind: 'spire', floor: 0 },
-    short: true,
-    out: 'smash',
-    cast: {
-      king: { role: 'unit:standKing', x: 230, facing: 'right', hidden: true, scale: 1.2 },
-      a: { role: 'party:0', x: 290, facing: 'right', hidden: true },
-      b: { role: 'party:1', x: 330, facing: 'right', hidden: true },
-      duchess: { role: 'duchess', x: 200, facing: 'right', hidden: true },
-    },
     shots,
   };
 }

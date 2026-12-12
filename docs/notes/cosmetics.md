@@ -36,8 +36,7 @@ Nothing is waiting on art: every cosmetic in the catalogue is on sale.
   (`SHARED_SCHOOL` in `sim/schools.ts`): the Ember Sovereign leads Fire, as the Ash Empress does, and the Starlit Empress the Stars, as the
   Moon Oracle does. The same spells and the same Decree, so buying one gives no spell or Decree a free ruler does not. (`test/king-spells-b2.test.ts`.)
 - **Where they are seen**: everywhere the ruler is (the Crown Terrace, the cutscenes, the quest cards, the Crown's herald, the spellbook's
-  school). Their throne is the Last Stand's hall's, and **the Last Stand is hidden from players for now** (`hiddenModes.ts`), so the seated
-  ruler is seen there once it returns; the picture was taken by opening it directly.
+  school).
 - "Wear it now" after a purchase seats the ruler (and the spells re-fit to the school, as on any change of ruler).
 
 ## Duchess's costumes: whole dressed sheets
@@ -89,8 +88,7 @@ Nothing is waiting on art: every cosmetic in the catalogue is on sale.
   none always there; the Shop's products and the game read the same entitlements; a costume is sold only once it is fully dressed (none
   today: all three), Starfall is; nothing sold gives a stat; a costume with no dressed sheet is drawn in her plain sheets, and the cut-down overlays
   are gone; the fight never reads a costume. `test/iap.test.ts`: only Starfall of the cosmetics on sale.
-- `node tools/cosmetics/shots.mjs` (after `npm run web`): each ruler on the Crown Terrace (`<ruler>-terrace`) and seated on the Last Stand's
-  throne (`<ruler>-throne`), the castle's ruler picker, Duchess in each costume in the camp and in a fight she joins
+- `node tools/cosmetics/shots.mjs` (after `npm run web`): each ruler on the Crown Terrace (`<ruler>-terrace`), the castle's ruler picker, Duchess in each costume in the camp and in a fight she joins
   (`<costume>-camp`, `<costume>-fight`; `costumes-closeup.png` puts the six side by side), the Settings page and the costume picker (owned and not), a ten-summon in Starfall
   and in Classic, a new hero's Starfall arrival, the Shop's cosmetics at the three sizes, and a purchase of Starfall with "Wear it now"
   (Starfall on after it). Pictures in `docs/samples/cosmetics/`.

@@ -178,7 +178,7 @@ test('who plays: the party fills the party roles, the hero is the run\'s lead, f
   assert.equal(kindOf('duchess', players), null);
   const cast = castOf(SCENES.opening, players);
   assert.equal(cast.front.name, 'Knight');
-  // (the king is the player, drawn as the Last Stand's king; the first army's warlord is on the road)
+  // (the king is the player, drawn as the king's own unit; the first army's warlord is on the road)
   assert.deepEqual(cast.king, { kind: 'standKing', name: UNITS.standKing.name });
   assert.equal(cast.warlord.name, UNITS.orcWarlord.name);
   assert.equal(namesOf(cast).back, 'Archer');
@@ -317,11 +317,9 @@ test('a boss changing form: a short cut-in with a slow beat, whose words are the
   assert.equal(dueScene(m, { kind: 'bossForm', boss: 'orcGrunt' }), null);
 });
 
-test('the castle, the tower and the firsts each have their scene', () => {
+test('the castle and the firsts each have their scene', () => {
   const m = picked();
   for (const site of [...BUILDING_IDS, 'chapel']) assert.equal(dueScene(m, { kind: 'castle', site }), `castle:${site}`);
-  for (const floor of [10, 25, 50]) assert.equal(dueScene(m, { kind: 'spire', floor }), `spire:${floor}`);
-  assert.equal(dueScene(m, { kind: 'spire', floor: 11 }), null);
   const firsts: Moment['kind'][] = ['firstLoss', 'duchessJoins', 'mythic', 'elite', 'ascension', 'dailyBoss'];
   for (const kind of firsts) {
     const id = dueScene(m, { kind } as Moment);
@@ -407,7 +405,7 @@ import { COMBOS } from '../src/sim/combos';
 import { OATH_SETS } from '../src/sim/sceneFamilies';
 import { setModesHidden } from '../src/sim/hiddenModes';
 
-// (the Last Stand and the Calamity are hidden in the game for now; this file tests their own rules, which stay, so it shows them: docs/notes/hide-modes.md)
+// (the Calamity is hidden in the game for now; this file tests its own rules, which stay, so it shows it: docs/notes/hide-modes.md)
 setModesHidden(false);
 
 test('every set of five has its Last Oath: the fuller scene the first time, the short one after, with a line from each of the five', () => {

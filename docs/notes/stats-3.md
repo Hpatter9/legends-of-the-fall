@@ -18,8 +18,7 @@ copied formula, so the page stays true when batch 2 (scores drive power) lands.
   "Armour". A hero's rank is not on a unit, so the card counts an awakened hero as rank 4 plus its steps and any other as rank 1 (the sheet,
   which knows the meta, is exact).
 - **The level-up recap**: the scores a level raised (old → new, the gain, "improvement" or "epic boon", and the modifier when it moved), and on a
-  proficiency step "To hit +4 → +5" and "Skill DC 14 → 15". Only on levels that change them. The spire's run levels do the same; the Last
-  Stand's own levels are not hero levels and show none.
+  proficiency step "To hit +4 → +5" and "Skill DC 14 → 15". Only on levels that change them. The spire's run levels do the same.
 - **The gear compare**: `scoreCompare` writes "STR 19 → 20 (+4 → +5): blows +5%, to hit +1", or "STR 18 → 19, +4 still" when a point does not move
   the modifier. **It is dormant**: no piece of gear has score points until batch 2 puts a `scores` key on a piece's stats (`gearScores` reads
   that key), so the picker shows no new lines yet. The tests hold it.
@@ -41,7 +40,6 @@ copied formula, so the page stays true when batch 2 (scores drive power) lands.
 ## Open points
 
 - The foe card shows the Normal tier's proficiency (a battle does not carry its army's tier).
-- The Last Stand's recap shows no score lines.
 
 ## Checks
 

@@ -1,118 +1,9 @@
-// Quests for the game's modes (QUESTS-3, `docs/notes/quests-design.md` section 6): the Last Stand (six), the Calamity (six, one of them
+// Quests for the game's modes (QUESTS-3, `docs/notes/quests-design.md` section 6): the Calamity (six, one of them
 // the five-part campaign "What Waits Under") and the daily (four). The voices are the old givers': Gwen, the pedlar, the messenger and
 // the notice board for the keep's own business, and the voice in the rift for the Calamity. Pure data (`../questData.ts` has the shapes;
 // the campaign's last part opens the quest battle in `../questBattleData/roadnew.ts`).
 
 import type { QuestDef } from '../questData';
-
-const LAST_STAND: readonly QuestDef[] = [
-  {
-    id: 'courtyardWatch',
-    title: 'The Courtyard Watch',
-    giver: 'gwen',
-    needs: { kind: 'mode', mode: 'tower' },
-    text: 'Reach the library in the Last Stand',
-    offer: ['The night watch has been asking about the courtyard. Not whether it is safe. Whether it is *finished*. It has a roof now. Mostly.', 'Hold the yard and fall back to the library, and the watch will sleep sounder. So will I. Slightly.'],
-    going: 'The watch is on the stairs, with tea. They are waiting on a verdict.',
-    done: ['The library, and the courtyard behind you. The watch says it is the best retreat they have seen. They have seen two.', 'Your pay, and a pot of the watch\'s tea. It is stronger than it looks.'],
-    goal: { kind: 'standRoom', n: 2 },
-    reward: { crowns: 110 },
-    mood: 'warm',
-    stars: 1,
-    length: 'short',
-  },
-  {
-    id: 'holdTwice',
-    title: 'Hold Twice',
-    giver: 'messenger',
-    needs: { kind: 'mode', mode: 'tower' },
-    text: 'Hold the line twice in one Last Stand run, and reach the library',
-    offer: [
-      'The Crown\'s note says "hold the line". Another says "hold it twice". A third, in a different hand, says "do not hold it, do something sensible". I carry all three.',
-      'Hold twice in one night, and I can tell the Crown that the second note was the right one. Then I need not read the third.',
-    ],
-    going: 'Twice, in the one night. I am told the second hold is the heavier. I carry the notes; I do not carry the line.',
-    done: ['Twice! The line held, and held again. The second note has been framed. The third has been lost, with some ceremony.', 'Your fee, and the Crown\'s thanks, in its own hand this time.'],
-    goal: { kind: 'standRoom', n: 2, held: true },
-    goals: [{ kind: 'holdLine', n: 2 }],
-    steps: ['Reach the library', 'Hold the line twice'],
-    oneRun: true,
-    reward: { crowns: 300, ores: [{ trait: 'bulwark', n: 2 }] },
-    mood: 'petty',
-    stars: 3,
-    length: 'short',
-  },
-  {
-    id: 'noCandleWasted',
-    title: 'No Candle Wasted',
-    giver: 'gwen',
-    needs: { kind: 'mode', mode: 'tower' },
-    text: 'Reach the chapel in the Last Stand, having held the line once on the way',
-    offer: [
-      'The chapel candles are paid for out of my own purse, and every hall given up on the way is a candle left to gutter in the dark.',
-      'Reach the chapel with the line held at least once behind you, so that nothing is left burning for nobody. Fight like a person with a budget. I will not have my candles wasted on heroics.',
-    ],
-    going: 'The candles are lit and unspent. Keep the line, keep the budget. I have my eye on the sconces.',
-    done: ['The chapel reached, and the line held behind you! The candles are all still tall. I wept a little. Wax is expensive.', 'Your pay, and a stub from the very first candle. It has seen things.'],
-    goal: { kind: 'standRoom', n: 3, held: true },
-    reward: { crowns: 520, keepsake: 'A candle stub, saved from the chapel' },
-    mood: 'petty',
-    stars: 4,
-    length: 'short',
-  },
-  {
-    id: 'thirtyStillStanding',
-    title: 'Thirty and Still Standing',
-    giver: 'notice',
-    needs: { kind: 'mode', mode: 'tower' },
-    text: 'Reach wave 30 of the Last Stand in one run',
-    offer: ['WANTED: a stubborn king. Must be able to stand in the same hall for thirty waves, and look surprised at none of them. Apply in person. References not required; survivors preferred.'],
-    going: 'Thirty is a long way off. The notice has been pinned with a nail the size of a thumb.',
-    done: ['Thirty waves, and you are still on your feet. The notice has been taken down and framed. The nail is mounted beside it.'],
-    goal: { kind: 'standWave', n: 30 },
-    reward: { crowns: 700, tomes: { medium: 2 } },
-    mood: 'heroic',
-    stars: 4,
-    length: 'short',
-  },
-  {
-    id: 'throneRoomUnbent',
-    title: 'The Throne Room, Unbent',
-    giver: 'gwen',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'level', n: 50 }] },
-    text: 'Reach the throne room in the Last Stand, having held the line in every hall on the way',
-    offer: [
-      'Every king who reaches the throne room has bent somewhere on the way. A hall given up, a line left. I have never met one who arrived with the whole keep still under him.',
-      'Be the first. Hold the courtyard, the library and the chapel, then take the throne room with nothing lost behind you. I will put a plaque up. The plaque will be modest. It will also be gold.',
-    ],
-    going: 'Hall by hall, and nothing left behind you. The plaque is on order. The engraver has asked how to spell "unbent".',
-    done: ['Not one hall given up. The throne room is yours, whole, from the gate to the chair. I have never seen the keep so straight.', 'The plaque is up. It is modest. It is gold. Your pay.'],
-    goal: { kind: 'standRoom', n: 4, held: true },
-    goals: [{ kind: 'holdLine', n: 3 }],
-    steps: ['Reach the throne room', 'Hold the line in three halls'],
-    oneRun: true,
-    reward: { crowns: 1200, chest: 'gold', keepsake: 'A plaque, modest and gold' },
-    mood: 'heroic',
-    stars: 5,
-    length: 'short',
-  },
-  {
-    id: 'nightRota',
-    title: 'The Night Rota',
-    giver: 'notice',
-    needs: { kind: 'mode', mode: 'tower' },
-    text: 'Win 45 waves of the Last Stand within a week (three nights of fifteen)',
-    offer: ['NIGHT ROTA, new. Fifteen waves a night, three nights, inside the week. The watch has drawn lots and lost. Volunteers will be cheered. Possibly. Depending on the weather.'],
-    going: 'The rota is chalked on the door: fifteen, fifteen, fifteen. The chalk is running low, and so is the week.',
-    done: ['Three nights of fifteen, and the week not yet out! The watch has taken the rota down and put a tray of buns in its place.'],
-    goal: { kind: 'wavesWon', n: 45, mode: 'stand' },
-    within: 7,
-    reward: { crowns: 480, tomes: { small: 3 } },
-    mood: 'warm',
-    stars: 3,
-    length: 'long',
-  },
-];
 
 const CALAMITY: readonly QuestDef[] = [
   {
@@ -359,4 +250,4 @@ const DAILY: readonly QuestDef[] = [
   },
 ];
 
-export const MODES_QUESTS: readonly QuestDef[] = [...LAST_STAND, ...CALAMITY, ...DAILY];
+export const MODES_QUESTS: readonly QuestDef[] = [...CALAMITY, ...DAILY];

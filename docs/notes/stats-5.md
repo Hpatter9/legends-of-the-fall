@@ -72,7 +72,6 @@ level 30) moved, so level 1 is untouched:
 | A fresh party's first wave, 96 saves | none lost | 1 lost (save 8) |
 | Daily, 120 dates, fresh save (with hearts / none) | 83% / 64% | 83% / 63% |
 | Daily, 168 dates (the test's own play) | 139 | 140 |
-| Last Stand, 40 runs, median wave at 1 / 10 / 30 (mean) | 4 / 9 / 15 (3.7, 8.7, 15.9) | 4 / 9 / 15 (3.9, 8.6, 15.5) |
 | Calamity, 100 runs, mean maps (map 2 / map 3) | 1.90 (81% / 9%) | 1.89 (81% / 8%) |
 | Spire, 96 runs, mean floors, castle full / none | 87.6 / 82.0 | 89.3 / 82.7 |
 
@@ -100,8 +99,7 @@ Watch items for the joint rebalance: the Legendary Orcs at 55 (77% against 84%; 
   - the first wave won every time (`armies`): seeds 1 to 24 include save 8, which loses its first wave here. A fresh party loses the first
     wave rarely on both codes: save 8 over 300 fight seeds loses 3 here and 1 on batch 4 (all checks together, 4 of 396 against 1 of 396).
     Seeds 25 to 48 win all 24 on both. **A watch item.**
-- **Re-recorded:** every identity scenario (`spells-identity`, `ailments-identical`) and the Last Stand's pinned ordinary fights
-  (`stand-regression`): a save rolls in every fight with an ailment, a shove or a blast.
+- **Re-recorded:** every identity scenario (`spells-identity`, `ailments-identical`): a save rolls in every fight with an ailment, a shove or a blast.
 
 ## Determinism and saves
 

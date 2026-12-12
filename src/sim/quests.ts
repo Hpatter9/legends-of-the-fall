@@ -20,7 +20,7 @@ import { welcomeMythic } from './mythicProgression';
 //   once; a repeatable one (`repeat`) joins the pool again its cooldown after its hand-in.
 // - **A paper counts nothing until it has been read** (`readQuest`): the goals count only the fights after that moment, and a quest
 //   with days to do it in (`within`) runs them from then.
-// - **Goals** are counted by `noteQuests`, called with `checkAchievements` (`settleRun`) and at the Last Stand's end; losing never
+// - **Goals** are counted by `noteQuests`, called with `checkAchievements` (`settleRun`); losing never
 //   takes progress away. A done quest is stamped Complete on the board; its claim (`handIn`) pays and tears the paper down, leaving its
 //   place empty until the board is opened again.
 //
@@ -283,7 +283,7 @@ export function canOffer(m: Meta, q: QuestDef, date?: number): boolean {
   if (s && (s.active.some((a) => a.id === q.id) || s.offers.some((o) => o.id === q.id))) return false;
   if (!isRepeat(q) && s?.done.includes(q.id)) return false;
   if (q.after && !s?.done.includes(q.after)) return false;
-  // (the Last Stand and the Calamity are hidden for now: a quest that needs either is never offered)
+  // (the Calamity is hidden for now: a quest that needs it is never offered)
   if (!questShown(q)) return false;
   // (QUESTS-3: a quest that failed waits out its cooldown)
   const failed = s?.failed?.[q.id];
@@ -539,16 +539,16 @@ export interface QuestStat {
   kills: number;
 }
 
-/** A settled fight, as the goals read it (built by `questFightOf`, or by the Last Stand at its end). */
+/** A settled fight, as the goals read it (built by `questFightOf`). */
 export interface QuestFight {
   won: boolean;
   /** The army a run fought (army runs only). */
   army?: string;
-  /** Waves won in this settle (1 for a won fight; the Last Stand's waves cleared). */
+  /** Waves won in this settle (1 for a won fight). */
   waves: number;
   /** The fight was a boss wave. */
   boss: boolean;
-  /** The hero kinds that fought in it (none known for the Last Stand). */
+  /** The hero kinds that fought in it. */
   heroes: readonly string[];
   /** No hero fell. */
   flawless: boolean;
@@ -584,8 +584,6 @@ export interface QuestFight {
   cleared?: boolean;
   /** The map of the Calamity guardian felled in it (1 to 6), if one was. */
   map?: number;
-  /** The Last Stand's end: the best wave, the act reached (0 to 3) and how many times the line was held. */
-  stand?: { best: number; act: number; held: number };
   /** The quest battle this fight won (its last wave), if it did. */
   battle?: string;
   /** QUESTS-3: the run this fight was in (its seed), whether the run is over now, the party's falls (what burnt a heart before TEN-LIVES) and the outside help (sellswords, guests) hired in it so far. */
@@ -701,19 +699,6 @@ export function bestHero(m: Meta): string | undefined {
   return best;
 }
 
-/** The Last Stand's end, as the goals read it: its waves cleared count as waves won anywhere (its fights are not settled one by one), and its best wave, act and holds of the line. */
-export const standFight = (cleared: number, run?: { best: number; act?: number; held?: number }): QuestFight => ({
-  won: cleared > 0,
-  waves: cleared,
-  boss: false,
-  heroes: [],
-  flawless: false,
-  kills: [],
-  dailyCleared: false,
-  mode: 'stand',
-  ...(run ? { stand: { best: run.best, act: run.act ?? 0, held: run.held ?? 0 } } : {}),
-});
-
 /** Whether a fight meets a goal's riders. */
 export function condMet(c: Cond, f: QuestFight): boolean {
   const h = f.heroes;
@@ -777,12 +762,6 @@ export function goalGain(g: Goal, f: QuestFight): number {
       return f.won && f.mode === 'calamity' && f.map !== undefined && f.map >= (g.map ?? 0) && condMet(g, f) ? 1 : 0;
     case 'calClear':
       return f.won && f.cleared && f.mode === 'calamity' && condMet(g, f) ? 1 : 0;
-    case 'standWave':
-      return f.stand?.best ?? 0;
-    case 'standRoom':
-      return f.stand && (!g.held || f.stand.held > 0) ? f.stand.act + 1 : 0;
-    case 'holdLine':
-      return f.stand?.held ?? 0;
     case 'battle':
       return f.won && f.battle === g.battle ? 1 : 0;
   }

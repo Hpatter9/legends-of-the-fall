@@ -24,13 +24,12 @@ CASTLE-GATES (`claude/castle-gates`) has which buildings exist, their unlocks, t
   shows a cache that cannot be had.
 - **Boon Hoarder** ("Collect five Boons in one run"):
   - Neither shown nor checked while no run can find a Boon. Boons came from the events between waves (`RUN_EVENTS`, off) and from the
-    hidden Last Stand and Calamity.
-  - `BOON_ACHIEVEMENTS` and `boonsFound` in `sim/achievements.ts` follow the hidden modes' achievements: one already earned stays.
-- **The overlook's watchtower and citadel:** checked, and nothing changed.
-  - On main both modes are hidden from players (`hiddenModes.ts`, `hidden = true`).
-  - Their plates are not built and their slots are `display: none`, so there is nothing to tap.
-  - The watchtower's lights, embers and crows (`standTowerLife.ts`) are not drawn while its slot is shut.
-  - The canvas's label leaves both out (`modeShown('tower')`).
+    hidden Calamity.
+  - `BOON_ACHIEVEMENTS` and `boonsFound` in `sim/achievements.ts` follow the hidden mode's achievements: one already earned stays.
+- **The overlook's citadel:** checked, and nothing changed.
+  - On main the Calamity is hidden from players (`hiddenModes.ts`, `hidden = true`).
+  - Its plate is not built and its slot is `display: none`, so there is nothing to tap.
+  - The canvas's label leaves it out.
   - The painting stays as it is.
 
 ## 2. Bugs

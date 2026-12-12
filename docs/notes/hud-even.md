@@ -49,7 +49,7 @@ for the rule's sake (the shots make them by taking orbs off the page).
   sets its top from the spell row's real bottom (`placeTopHud`, `--dock-top`), so it moves down with the row under a twist's banner. It
   shares the Formation plaque's rules (`#formBtn, #tacticBtn` in `ornateMenus.css`, the painted plate in `paintedButtons.css`), and is
   made the same way: its icon, a small label ("Tactic"), the word in the display face ("Advance", "Hold", "Charge"). The old medallion's
-  rules (`#panel .fhTactic`) are gone. Only in a fight; hidden in the Last Stand as before (`canChangeTactic`).
+  rules (`#panel .fhTactic`) are gone. Only in a fight.
 - **The boss's bar** is under the spell row too. It now stops 6 px short of the plaque (`bar.style.right`), so the plaque does not move
   when a boss comes; without the plaque it runs to 12 px from the edge as before. A duel's bar is the same bar and does the same.
 - **Its word** after a tap rises just under the plaque, right-aligned with it (the boss's bar is at its left, the spell row above). The

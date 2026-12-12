@@ -4,7 +4,7 @@ The owner's ask, after two of a kind merging (MERGE-TWO, 0.224.0, `merge-two.md`
 Keep the start as it is (`GRADE_BOOST` [1, 1.3, 1.6, 2.4], the starting five on the second army checked at level 22, rank 4 x2.4) and
 make the late armies tougher through their own strength, so they take about as many tries as on main 0.218.0, before merge-two; keep the
 order (the Infernal Host falls just before the first army's 11 stars, the Yokai and the Golem Forge after them); answer the rank-4 outliers
-that TIER-PROMISES left (the Tyrant at level 1, the Juggernaut at level 30); and leave the early game, the daily, the Last Stand and hero
+that TIER-PROMISES left (the Tyrant at level 1, the Juggernaut at level 30); and leave the early game, the daily and hero
 parity at grade 1 as they are.
 
 ## What changed
@@ -107,7 +107,6 @@ Pirate +11.8), so it is how their kits grow with a grade's stats, not their tier
 | --- | --- | --- |
 | Daily, fresh save with hearts (`npm run daily-rate`, 60 runs) | 75% (60% without hearts) | 75% (60%) |
 | Daily, levelled save at 30 / 50 (`node tools/ult-charge/run.mjs 40 --only daily`, 80 dates) | 73%, 78% | 73%, 78% |
-| Last Stand medians at levels 1 / 10 / 20 / 40 / 60 / 80 (`npm run stand-balance`) | 3 / 9 / 11 / 15 / 20 / 22 | the same, every row |
 | Hero parity at grade 1, levels 1 and 30 (`test/hero-balance.test.ts`) | passes | passes (the late armies and tier 4 are not in it) |
 | The starting five against the second army at level 22 (`test/armies.test.ts`) | passes | passes (the first armies are untouched) |
 
@@ -177,8 +176,7 @@ So, for a player who uses hearts: the Infernal Host falls at about 55 in five or
 The hearts-on gate after the change sits about where the no-hearts gate stood before it, the order the owner signed off. A player who never
 uses a heart now finds the three late armies much harder (the Infernal Host 21 tries at 55, the Yokai and the Golems most of 25 at 65).
 
-Kept: the daily, the Last Stand and hero parity read neither an army's `start` nor its `tierLift` (the Last Stand takes only the armies'
-rosters), so they are as main has them; the start (`GRADE_BOOST`, the starting five against the second army at level 22) and the first four
+Kept: the daily and hero parity read neither an army's `start` nor its `tierLift`, so they are as main has them; the start (`GRADE_BOOST`, the starting five against the second army at level 22) and the first four
 armies are untouched (`test/armies.test.ts`, `test/army-pace.test.ts`).
 
 ## Tests

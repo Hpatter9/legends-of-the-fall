@@ -39,17 +39,14 @@ level, there is **no** head start for old saves, and skill levels do **not** app
   caster's talents only while it is cast (`Slot.mods` set as `Unit.castMods` around `powered`; `tal` adds them), so every engine that reads
   `tal(me, 'dur' | 'extra' | 'reach')` needed no change. A level gained takes effect from the next wave.
 - **The spire and the Calamity** build their heroes bare (`localBoost`: no `heroStats`), so their skills are Level 1; their fights still
-  earn use toward the lasting levels (the owner's answer, below). The Last Stand, the armies, the daily, quest battles and the endless stages
+  earn use toward the lasting levels (the owner's answer, below). The armies, the daily, quest battles and the endless stages
   read the levels; every mode counts.
 - **Counting:** `noteCast` (in `fire` and the revive) puts a cast's points on the fighter (`Unit.usePts`, by slot); `fightUse(b, kinds)` reads a
   settled wave's placed heroes (the save's own kinds, so a guest it does not have is left out); `settleSkillUse` adds them and returns each
   skill that rose a level. The page counts it in the wave's settle beside study and wear (`main.ts`: armies, the daily, quests, the endless
-  stages, the spire and the Calamity; `useShare`: half under auto-replay, nothing for a practice replay of a daily or a quest battle). The Last Stand is one long battle: each wave's casts and fielding fold into the run (`StandRun.use`, by
-  `foldUse` at each clear, held line and the king's fall; a hero fallen in an earlier wave counts no more), and the run's tally is counted in
-  full when it ends (`standView.ts`).
+  stages, the spire and the Calamity; `useShare`: half under auto-replay, nothing for a practice replay of a daily or a quest battle).
 - **Where it shows:**
-  - The wave card and the results screen: "Shield Wall reached Level 2!" (a `skill` line, after a learned book's line; the Last Stand's end
-    card lists the run's).
+  - The wave card and the results screen: "Shield Wall reached Level 2!" (a `skill` line, after a learned book's line).
   - The skill sheet in a fight and the unit card between waves: a **Level** row ("Level 3 · 812 of 1,500 to Level 4", "Level 5 · Mastered", and
     "· Level 1 here" in the spire and Calamity), and the five levels' list in place of the rank line, the one it fights at marked. The
     ultimate's sheet keeps the rank line.
@@ -77,8 +74,7 @@ bands, every hero's skills at the level shown (the ultimate unchanged).
   ahead: the Karasu Tengu (beyond +6 at every hero level), the Kunoichi and the Knight at 30; the Shambler, Warlock, Mercenary, Beastmaster,
   Lancer and High Priestess at the low levels.
 - Level 5 takes about 175 waves of a skill (the design's pace), so these are the long game's numbers: a new save meets none of it, and the
-  spire and Calamity are untouched. The design leaves the answer to batch 8 (the full rebalance, the armies' `start`, `DAILY_START`, the Stand's
-  waves), which should be measured with mastered skills in its late cells.
+  spire and Calamity are untouched. The design leaves the answer to batch 8 (the full rebalance, the armies' `start`, `DAILY_START`), which should be measured with mastered skills in its late cells.
 
 ## Tests
 
@@ -86,7 +82,7 @@ bands, every hero's skills at the level shown (the ultimate unchanged).
   nothing); a guest kind left out; auto-replay's half; the cap at 3,500 and each level told once; unknown keys and kinds not counted; a learned
   skill under its own key in either slot; each level's strength, cost and cooldown; the durations and Level 5 steps only while a skill is cast;
   Summon Beast's third wolf at Level 3 and dire wolf at 5; a Level 5 skill dealing more in the same seeded fights; the levels reaching the fight
-  from the save but not through the spire's and Calamity's boost; the Last Stand's tally per wave; a practice replay counting nothing and a spire or Calamity fight counting into the lasting points; every skill's Level 5 step matching the
+  from the save but not through the spire's and Calamity's boost; a practice replay counting nothing and a spire or Calamity fight counting into the lasting points; every skill's Level 5 step matching the
   probe; a save's nonsense dropped; a Level 1 boost leaving the fighter as before.
 - **A Level 1 fight is unchanged:** `test/spells-identity.test.ts` and `test/ailments-identical.test.ts` pass with no fixture re-recorded (the
   identity scenarios field heroes with no skill levels: the slots, costs and cooldowns are the very kit objects of batch 4).
@@ -96,7 +92,7 @@ bands, every hero's skills at the level shown (the ultimate unchanged).
 ## Checks
 
 `npm run typecheck`; `npm test -- skill-levels identity ailments-identical fight-hud unit-info wave-card jrpg books skill3 skill-rules
-summon-timers meta stand.test revive hero-kits`; `npm run web`; the full `npm test` (2,095 of 2,095); `node tools/skills/levelShots.mjs` (393x852: the
+summon-timers meta revive hero-kits`; `npm run web`; the full `npm test` (2,095 of 2,095); `node tools/skills/levelShots.mjs` (393x852: the
 hero sheet's Skills tab, a skill's sheet in a fight, the wave card's line; no page error).
 
 ## The owner's answers (1 November 2026)
@@ -106,12 +102,11 @@ hero sheet's Skills tab, a skill's sheet in a fight, the wave card's line; no pa
 3. Spire and Calamity fights **do** earn use toward the lasting levels (their heroes still fight at Level 1 there): built.
 4. Practice replays (a daily or quest battle that pays nothing) do **not** count: built (`useShare`).
 
-## The owner's later answer: the Last Stand and the Calamity count nothing
+## The owner's later answer: the Calamity counts nothing
 
-"Last Stand and Calamity actually shouldn't raise skill use. They're separate." `useShare` gives the Calamity 0, and the Last Stand's end card
-no longer settles its tally (`standView.ts`; `run.use` is still kept on the run, unused). The spire still counts in full.
+The Calamity is separate: `useShare` gives it 0. The spire still counts in full.
 
 ## The owner's final answer: army runs only
 
 "Skill use should only come from the army runs." `useShare` counts an army run (or a run with no mode) in full, half under auto-replay, and
-every other mode (the daily, quest battles, the spire, the Calamity, the Last Stand) not at all.
+every other mode (the daily, quest battles, the spire, the Calamity) not at all.

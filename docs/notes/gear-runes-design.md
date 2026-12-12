@@ -168,7 +168,7 @@ power grows one step (0.6, 0.75, 0.9). It never counts towards a set.
 | Torso | **Wyrmhide of Vaelkhar** | Cut from the great wyrm's own scales after its fall. It is warm to the touch. | +3 AC; fire and burning heal the wearer instead of hurting it. | Vaelkhar's heart, first time |
 | Torso | **Aegis of Saint Odile** | A nun held a bridge alone in this mail for a day and a night. | The wearer takes a third of every blow aimed at the weakest ally. | A Mythic Undead Legion clear |
 | Right hand | **Last Light** | A lantern-blade carried out of the first keep as it burned. It has never gone out. | Blows burn; each kill makes the wearer's next skill free. | The Infernal Host's first Legendary clear |
-| Right hand | **Gravesong** | A scythe that hums the names of everyone it has cut. It is a long song. | Kills heal 6% hp and add a stack of +2% attack (to 10) for the fight. | The Last Stand, wave 40 |
+| Right hand | **Gravesong** | A scythe that hums the names of everyone it has cut. It is a long song. | Kills heal 6% hp and add a stack of +2% attack (to 10) for the fight. | - |
 | Right hand | **The Widow's Bow** | Strung with her husband's hair after the wars took him. It never misses his killers. | Shots pierce; the first shot each fight at the strongest foe is a sure crit. | A 30-day daily streak |
 | Left hand | **Shield of a Hundred Names** | Every soldier who carried it carved a name. There is room for one more. | Every 4th blow taken is turned aside; each one turned gives a 5% shield. | The Ogres' first Hard clear |
 | Left hand | **The Unwritten Book** | Its pages are blank until a hero reads them in battle. | Every skill the wearer casts fills 10% of its ultimate. | A Library at level 7 (Hester finds it) |
@@ -288,7 +288,6 @@ drawing its one number from its own stream, so events, relics and foes play out 
 - **The road** (events, the merchant, the passing cart, the mystery rooms): what sold or gave a piece of gear now sells or gives runes.
   The merchant sells two runes (level I 25 gold, level II 60, plus 2 a stage), and the crossroads forge becomes the **rune-carver**: for
   gold, raise one rune a level, or recarve it to another kind of the same level.
-- **The Last Stand** has no runes, as it has no gear finds now.
 
 ### Wearing, removing and merging
 
@@ -371,7 +370,7 @@ Lasting items bought with crowns, carried into a run and used between waves (in 
   for the squad ones).
 - **The stall** gets a **Remedies** shelf: a daily stock (four Bandages, two Draughts, then the better ones by standing), priced as above.
   Remedies sell back for a fifth.
-- **The daily** gives one Bandage Roll for a clear; the Last Stand none (it has no waves to heal between).
+- **The daily** gives one Bandage Roll for a clear.
 - **The Alchemist's Sash** and **the Pilgrim's Cord** make remedies heal more on their wearer.
 - **Auto's use.** Auto-replay uses remedies only if **Auto may use remedies** is on (off by default; a switch on the party screen).
   Then before a wave it heals any hero under 50% with the cheapest remedy that brings it to at least 75%, saves the Phoenix Ash and the
@@ -466,7 +465,7 @@ heroes' kits first, each mode's own knobs next, global knobs last. The measureme
    daily-rate`, 79% / 63%) and the late armies' hearts are tuned without remedies first (a player who buys none must still keep pace),
    then checked with the bot's satchel.
 5. **Every mode re-measured**: the climb, the late armies' hearts (Infernal 4.3 to 5, Yokai 11 to 12, Golems 6.6 to 8), Mythic at 100,
-   the single tries, a fresh party's first wave (about 1 in 400), the daily, the Last Stand's medians (4 / 9 / 15 / about 25), the
+   the single tries, a fresh party's first wave (about 1 in 400), the daily, the
    Calamity (about 1.8 maps), the spire (82.7 / 89.3 floors), Voltara's trial; hero parity within 6 at levels 1, 10, 30 (no gear in the
    yardsticks, so unchanged).
 6. **The economy** (`tools/econ/day.mjs`, new): a modelled day of play at army 1, 3, 5 and 7, crowns in against prices, repair upkeep

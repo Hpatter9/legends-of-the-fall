@@ -158,7 +158,6 @@ half of its runes, are all kept; its maps are as they were (below).
 - **The Calamity** (`npm run balance -- --no-tables --calamity --attempts 30`): maps cleared, mean 1.67 before and 1.67 now (map 1 100%
   both; map 2 60% to 63%; map 3 7% to 3%; whole 7% to 3%, two runs to one).
 
-- **The Last Stand** has no runes: its identity hash (`stand`) did not move, so it plays exactly as before.
 
 **If the director would rather it a touch harder:** `RUNE_SCALE.k` is the one knob for every rune's numbers (1 now; 0.85 puts Ember I at
 +12%); `RUNE_EVERY` (4) and `FIND_KEEP.share` (one in three) set how many.

@@ -22,7 +22,7 @@ repaint.
 - **The states**: the grip resting and held, the three tiles, the two sockets, and the open and locked Auto. Each set lines up exactly
   (0 pixels of their alpha masks differ).
 - **New in the game**: the **socket** (a copper ring) and the **twin-ready socket** (a gold one) round each stone, and the **open rune Auto
-  medallion**. They replace the last stand-ins: the painted orbs of `paintedButtons.css` and the auto-place medallion. The newer grip, tray,
+  medallion**. They replace the remaining stand-ins: the painted orbs of `paintedButtons.css` and the auto-place medallion. The newer grip, tray,
   tiles and locked Auto replace the earlier pieces.
 - **Fit**: the tiles' painted corners are drawn at 9 to 10 px on the one-row bench's 40 px tiles (BATTLE-POLISH). The socket fills most of a
   tile and the frame shows round it. The pull bar is the newer grip, centred on the bench.

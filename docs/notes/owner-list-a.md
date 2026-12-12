@@ -33,7 +33,7 @@ wave of:
 - **A story film.** A boss whose story film has just introduced it (an army's first boss, met for the first time) still follows the film
   with the short card, never the walk again.
 - **Auto-replay** shows no entrances, as before.
-- **Mid-bosses** and the endless modes' bosses (the Last Stand, the Calamity's maps) keep the old rule.
+- **Mid-bosses** and the Calamity's maps' bosses keep the old rule.
 
 **The code:**
 
@@ -67,7 +67,7 @@ wave of:
 - **The Relic Altar:** each bundle's "×n" (10.5 px grey before).
 - **Hester's Relic shelf:** each bundle's count. It was part of the name under the picture; now it is a pill on the picture's shoulder, and
   the name is the relic's alone. The card's spoken label keeps the count.
-- **A Calamity's and a Last Stand's end card:** the "×n" beside each chest won.
+- **A Calamity's end card:** the "×n" beside each chest won.
 - **The tomes held** (the hero page's tome chips).
 
 **Already readable, left as they are:**

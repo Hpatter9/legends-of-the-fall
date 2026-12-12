@@ -25,7 +25,7 @@ Improvements to combat feel, victory fanfare celebrations, and trophy presentati
 2. **Localized Camera Micro-Thud (`src/render/fx.ts`)**:
    - Implemented `microThud(x, y, strength, dirX, dirY)` in `Fx`.
    - Generates snappy directional impulse offsets (`thudX`, `thudY`) that spring back rapidly over ~2-4 frames (~55ms) using a sinusoidal kick curve (`Math.sin(p * Math.PI)`).
-   - Applied directly to camera world positioning (`this.shakeX = ... + this.thudX`, `this.shakeY = ... + this.thudY`) in `src/main.ts` and `src/standView.ts`.
+   - Applied directly to camera world positioning (`this.shakeX = ... + this.thudX`, `this.shakeY = ... + this.thudY`) in `src/main.ts`.
    - **King's Meteor impact**: Directional downward micro-thud (`0, 1.2`) on landing, simulating the kinetic weight of celestial artillery crashing into the earth.
    - **Lethal backstabs & Critical hits**: Micro-thud aligned along the angle of the strike vector (`Math.cos(wayAngle)`, `Math.sin(wayAngle) * 0.6`), paired with a dark strike / gold burst visual cue and heavy impact audio cues (`cue: 'deathThud'`, `cue: 'crit'`).
 

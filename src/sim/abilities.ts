@@ -145,7 +145,7 @@ export interface Passive {
   /** Once a fight, when it would fall it rises with this share of its health. */
   undying?: number;
   /** A foe's way of moving and picking its prey (FOE-STYLES, `foeStyles.ts`): round to a hero's side, back off from a blade, after the
-   *  shooters, by its hurt friends, or a charge whose first blow lands hard. Read for foes only, and not in the Last Stand (its foes march). */
+   *  shooters, by its hurt friends, or a charge whose first blow lands hard. Read for foes only. */
   move?: FoeMove;
   /** Its blows deal this much more for each other ally of its own beside the target (up to three): a pack's bite. */
   gang?: number;

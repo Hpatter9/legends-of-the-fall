@@ -4,7 +4,7 @@ import { bareBoard } from './bare';
 import { fight, place, startBattle, stepBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
 import { DEPLOY_ROWS } from '../src/sim/board';
 import { replayLog } from '../src/sim/orders';
-import { ADVANCE_CAP, CHARGE, chargeBlow, chargeMove, canCharge, HOLD_CAP, heldBy, isOpener, orderCharge, OPENERS, setTactic, startTactic, TACTICS, type Tactic } from '../src/sim/tactics';
+import { ADVANCE_CAP, CHARGE, chargeBlow, chargeMove, canCharge, HOLD_CAP, heldBy, isOpener, orderCharge, OPENERS, setTactic, TACTICS, type Tactic } from '../src/sim/tactics';
 import { HERO_KITS } from '../src/sim/heroKits';
 
 // The party's tactics (docs/notes/tactics.md; the design is docs/notes/tactics-design.md): Advance together holds the strikers and the back
@@ -160,13 +160,6 @@ test('the same seed and tactic give the same fight', () => {
     play(c);
     assert.equal(ending(a), ending(c));
   }
-});
-
-test('the Last Stand takes no tactic', () => {
-  const b = field('hold');
-  b.stand = {} as Battle['stand'];
-  startTactic(b);
-  assert.equal(b.tactic, undefined);
 });
 
 test('the openers are real skills of the heroes; the escapes and the front-liners\' charges are not openers', () => {

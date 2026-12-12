@@ -24,9 +24,6 @@ const SAMPLES: Record<GoalKind, Goal> = {
   mvp: { kind: 'mvp', n: 1, by: {} },
   calGuardian: { kind: 'calGuardian', n: 1 },
   calClear: { kind: 'calClear', n: 1 },
-  standWave: { kind: 'standWave', n: 5 },
-  standRoom: { kind: 'standRoom', n: 2 },
-  holdLine: { kind: 'holdLine', n: 1 },
   battle: { kind: 'battle', n: 1, battle: 'kennelFires' },
 };
 
@@ -65,7 +62,6 @@ test('a goal goes where it says: its battle, mode, army and tier', () => {
   assert.deepEqual(destinationOf(m, { kind: 'battle', n: 1, battle: 'kennelFires' }), { to: 'battle', battle: 'kennelFires' });
   assert.deepEqual(destinationOf(m, { kind: 'clearDaily', n: 1 }), { to: 'daily' });
   assert.deepEqual(destinationOf(m, { kind: 'wavesWon', n: 3, mode: 'daily' }), { to: 'daily' });
-  assert.deepEqual(destinationOf(m, { kind: 'standWave', n: 5 }), { to: 'stand' });
   assert.deepEqual(destinationOf(m, { kind: 'calClear', n: 1 }), { to: 'calamity' });
   // (counted across fights: the next army, on Normal)
   assert.deepEqual(destinationOf(m, { kind: 'ults', n: 6 }), { to: 'army', army: ARMIES[0].id, tier: 0 });

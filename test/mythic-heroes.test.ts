@@ -11,7 +11,6 @@ import { canJoin, newRun, setSquad } from '../src/sim/run';
 import { guestKinds } from '../src/sim/guest';
 import { hireable } from '../src/sim/climb';
 import { suggestParty } from '../src/sim/suggest';
-import { newStandRun, pickEight } from '../src/sim/stand';
 import { MYTHIC_KINDS, isMythic, validMythicSquad } from '../src/sim/mythicRules';
 import { mythicBlow, mythicDamage, mythicHeroKits, rewriteFate, tickMythics } from '../src/sim/mythicCombat';
 import { MYTHIC_BATTLES, MYTHIC_QUESTS } from '../src/sim/mythicQuests';
@@ -31,7 +30,7 @@ import { HUD_FACES } from '../src/heroFaceRules';
 import { bareBoard } from './bare';
 import { setModesHidden } from '../src/sim/hiddenModes';
 
-// (the Last Stand and the Calamity are hidden in the game for now; this file tests their own rules, which stay, so it shows them: docs/notes/hide-modes.md)
+// (the Calamity is hidden in the game for now; this file tests its own rules, which stay, so it shows it: docs/notes/hide-modes.md)
 setModesHidden(false);
 
 const DAY = 20261107;
@@ -69,7 +68,7 @@ test('five Mythics are secret, fully equipped recruits outside random acquisitio
   }
 });
 
-test('manual parties, squad changes, Auto suggestions, guests and Last Stand keep one Mythic', () => {
+test('manual parties, squad changes, Auto suggestions and guests keep one Mythic', () => {
   const m = proven(); m.unlocked.push(...MYTHIC_KINDS);
   assert.ok(!setParty(m, ['vael','astrax','knight','archer','wizard']));
   assert.ok(setParty(m, ['vael','samurai','knight','archer','wizard']));
@@ -79,8 +78,6 @@ test('manual parties, squad changes, Auto suggestions, guests and Last Stand kee
   assert.ok(validMythicSquad(pickSquad(r,m).map(h => h.kind)));
   assert.ok(validMythicSquad(suggestParty(m.unlocked)));
   assert.ok(validMythicSquad(suggestParty(MYTHIC_KINDS)));
-  assert.ok(validMythicSquad(pickEight(m, MYTHIC_KINDS)));
-  assert.equal(newStandRun(7, MYTHIC_KINDS).heroes.length,1);
 });
 
 test('placement refuses tagged and untagged second Mythics and permits moving or replacing the first', () => {

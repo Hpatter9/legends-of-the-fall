@@ -19,7 +19,7 @@ Batch 1 of the owner-approved design in [quests-summons-design.md](quests-summon
   **Eidolons** tab has its place in `LOG_TABS` (`shown: false`) for the chains' batch.
 - **The tracked chip** on the Battle tab's command bar, top row at the right ("The Carter's Wheels 0/3", or "Done: hand it in"); the
   army's line moves left for it. The pinned quest, else the newest taken. A tap opens the log.
-- **A toast** when a fight (or a Last Stand's end) completes a quest: "Quest done: ... · return to the tavern", after the achievements'.
+- **A toast** when a fight completes a quest: "Quest done: ... · return to the tavern", after the achievements'.
 
 ## The rules (`src/sim/quests.ts`, data in `src/sim/questData.ts`)
 
@@ -36,8 +36,7 @@ Batch 1 of the owner-approved design in [quests-summons-design.md](quests-summon
   riders), `kills` (a foe family, counted won or lost: `skeletons` are the foes on a skeleton sheet, bosses aside), `clearDaily` (a
   counted daily cleared, not a practice replay). `questFightOf` builds the fight's facts from the achievements' context;
   `noteQuests` adds them, capped at the need. Called in `settleRun` beside `checkAchievements` (army, daily, spire and Calamity fights,
-  and the auto-replay's), and at the Last Stand's end (`standFight`: its waves cleared count as waves won). Losing never takes
-  progress away.
+  and the auto-replay's). Losing never takes progress away.
 - **Hand-in** (`handIn`): pays the reward (`payReward`: crowns, stones, a chest into the stash as a chest of the furthest army open,
   `tower: true` with a seed from `CHEST_SALT` and the quest's id; rift ores) and moves it to `done`.
 - **Saves:** `Meta.quests?` (`{ active: {id, progress, took}[], offers: {id, giver, day}[], done, tracked?, day? }`), read by
@@ -77,7 +76,7 @@ riders, settleRun and hand-in, losing, the fight's facts, tracking, saves and ol
 - The passersby have no walking figure yet (the camp's ledge is batch 8): their offers show on the log's Board tab, and they are
   handed in from the log.
 - "Not now" leaves an offer on the board until it expires; there is no way to drop a quest taken (the design names none).
-- The tracked chip sits in the command bar's top row, not on the scene's foot: there the Last Stand's and the Daily's plates are.
+- The tracked chip sits in the command bar's top row, not on the scene's foot: there the Daily's plate is.
 - The board shows its pack picture with its own three papers and one "!" for any offer, until the painted papers can be pinned per offer.
 
 ---
@@ -129,8 +128,7 @@ goat sheet, the board for the notices, and two gear icons for the things: a star
 Goal kinds now (`Goal` in `questData.ts`, counted by `goalGain`): `wavesWon`, `bossDown`, `kills` (a family, some kinds, an army's
 foes `ofArmy`, or any), `clearDaily`, `clearArmy`, `tally` (dealt, healed, taken or kills, by heroes who fit `by`), `ults`, `spells`
 (or only some), `duos`, `teamCombo` (a five-hero combo, or one in particular), `mvp`, `calGuardian` (a Calamity guardian, on map N
-or later), `calClear`, `standWave` and `standRoom` (bests: the furthest run counts, `BEST_GOALS`), `holdLine` (holds of the line won,
-summed).
+or later) and `calClear`.
 
 Riders (`Cond`, on any fight goal, any mix): `army`, `mode`, `tier` (an army run on that tier or harder), `stage`, `with` (one of),
 `all` (every one of these heroes: a pair who quarrel), `only` (every hero fielded fits: only the dead, only spellcasters, only yokai),
@@ -142,12 +140,10 @@ or less), `ultsIn` (N ultimates in the one fight), `spellsOnly` (the king cast s
 fight's length (`b.t`), a hero left on low health, the king's spells (the fight's own `b.log`), the duo combos (`b.duoCombos`'
 counts), the five-hero combo (`b.combo.fired`), the Calamity guardian's map (from the felled `calBossN`), a run cleared; and from the
 page (`settleRun`'s new optional `stats` and `ults`): the heroes' tallies (the result screen's `FightStats`) and their MVP, and the
-ultimates fired (`ultsIn` picks them from each tick's `skill` events, as the ultimate's moment does). The Last Stand's end passes its
-best wave, its act and its holds of the line (`standFight`); a new count, `StandRun.holds` (and `StandSummary.holds`), counts every
-bonus wave won, with a relic or not (`clearHold` in `stand.ts`).
+ultimates fired (`ultsIn` picks them from each tick's `skill` events, as the ultimate's moment does).
 
 **Needs** (when a quest may be offered) added: `level` (a hero at that level), `tier` (any army cleared on that tier or harder),
-`mode` (the Last Stand or the Calamity open), `duchess` (met), `spell` (known), `all` (several). `QuestDef.after` holds a story's next
+`mode` (the Calamity open), `duchess` (met), `spell` (known), `all` (several). `QuestDef.after` holds a story's next
 part until the part before is handed in. The owner's rule (`heroesOwnedFor`) now reads every rider and a patron's own hero: `with`,
 `only` and a goal's `by` need one owned hero who fits, `all` needs every one of them owned, a named five-hero combo all five, and a
 patron's quest its patron.
@@ -160,8 +156,8 @@ Maeve, Rook-7, Vesper, Edmund; the six starter heroes each have one, so both pac
 `spoils.ts` (7), `rift.ts` (6), `duchess.ts` (4), and `repeat.ts` (the 30 repeatables: Gwen 6, the board's standing bounties 8, the
 pedlar 3, the pilgrim 3, the hunter 4, the messenger 2, the rift 2, Duchess 2). Batch 1's six keep their ids and words.
 
-- **Goal kinds of the 100 uniques:** wavesWon 24, bossDown 17, tally 10, kills 7, mvp 7, clearArmy 7, spells 5, standRoom 4, ults 4,
-  calGuardian 4, clearDaily 3, holdLine 2, standWave 2, duos 2, teamCombo 1, calClear 1. Counted by shape (kind and riders, numbers
+- **Goal kinds of the 100 uniques:** wavesWon 24, bossDown 17, tally 10, kills 7, mvp 7, clearArmy 7, spells 5, ults 4,
+  calGuardian 4, clearDaily 3, duos 2, teamCombo 1, calClear 1. Counted by shape (kind and riders, numbers
   aside), the commonest is "an MVP of a kind" (7); a test keeps every shape at 12 or fewer.
 - **Moods:** funny 26, heroic 16, warm 14, petty 12, eerie 11, mysterious 11, sad 10.
 - **Stories in parts (14 links):** the carter, his daughter, his wheel for the wall; the dog's bones, then the Lich King; Sir Pounce
@@ -169,7 +165,7 @@ pedlar 3, the pilgrim 3, the hunter 4, the messenger 2, the rift 2, Duchess 2). 
   tracks, the white wolf, the last hunt; Tiago and Harrow's ship, then their rum; the ruler's banners, then the feast; the rift's
   "wait", "now" and the last door; Duchess's hat, then her second hat. Gwen remarks on 16 of hers when she has nothing on offer.
 - **Pace:** 13 need nothing, 8 the Orcs cleared; the rest open with armies cleared (1 to 6), a hero's level (30, for ultimates and
-  combos), a tier, the Last Stand (12 stars) or the Calamity (16 stars). A test checks every stage of a save, with either starter pack,
+  combos), a tier or the Calamity (16 stars). A test checks every stage of a save, with either starter pack,
   has at least five uniques open, one of Gwen's and a passerby's; late in the game over 80 are open at once, so the board keeps changing.
 - **Rewards:** crowns in 98 of the uniques (mean 350, 100 to 1,200 by difficulty), stones in 37, chests in 25 (bronze to gold), rift ores
   in 24, XP tomes in 11, a hero's shards in 9 (a fitting hero: the pilgrim's cleric, the hunter's ranger Inti, Tiago's Skerry, the
@@ -193,8 +189,7 @@ day 7 about 1,270, day 30 about 3,400, day 90 about 9,700, day 180 about 19,700.
 
 ## Quest battles for batch 2 (ideas, not built)
 
-- **Two Blades on the Bridge** (Kenji and Hideo): the design's worked example; Hideo's "Holder of the Bridge" (built here as holding the
-  line) is its prologue.
+- **Two Blades on the Bridge** (Kenji and Hideo): the design's worked example.
 - **Salt and Cannon** (Tiago and Harrow): a sea-cliff fight against drowned pirates; follows "Who Pays for the Rum".
 - **The Cellar Door** (Gwen): the thing knocking in her cellar, at last; a small room, two heroes, waves out of the dark.
 - **The Wrong Cat** (the notices): the burning cat's mother comes looking; win without felling her (a protect-and-calm fight).
@@ -226,4 +221,4 @@ now and the list scrolls (`.qlRow { flex: none }`).
   Duchess are in the tavern.
 - Keepsakes are words (in the Done tab and the hand-in); a shelf or the trophy wall could show them when there is art.
 - The goal kinds the design lists that wait: `visit` (a tap on a place), `duchess` (her lucky bleat: she joins one fight in a thousand,
-  too rare for a goal), and the spire's floors (the spire is the Last Stand now).
+  too rare for a goal).

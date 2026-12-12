@@ -101,7 +101,7 @@ if (process.argv.includes('--ores') && oresArg) oresArg.split(',').forEach((n, i
 /** Achievements and the codex pay about this many crowns in all over the first 150 days. */
 const EXTRA_CROWNS = 900;
 /** And the stones they pay beside those crowns: the same share of every achievement's and codex reward's stones as `EXTRA_CROWNS` is of their crowns. `--nobadges 1` leaves them out. */
-// (FIRST-HOUR 2: while the Last Stand and the Calamity are hidden (`hiddenModes.ts`) the model plays neither and counts nothing only they
+// (FIRST-HOUR 2: while the old climb and the Calamity are hidden (`hiddenModes.ts`) the model plays neither and counts nothing only they
 // give: no spire climb, no Calamity, none of their achievements or quests. `--with-modes 1` plays them as before, to compare.)
 const WITH_MODES = !modesHidden() || arg('--with-modes', 0) > 0;
 // (FIRST-HOUR 3: with the modes played their stones are the game's own again, and the stones moved while they are hidden go away: the

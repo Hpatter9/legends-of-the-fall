@@ -26,8 +26,8 @@ export const CUE_TARGET = {
   tap: -40, summon: -28, merge: -27, coin: -30, star: -30, levelUp: -26, coinRecycle: -30, coinClaim: -28, sparkle: -31,
   autoStart: -32, autoStop: -32, autoDone: -29, setChime2: -28, setChime3: -26,
   riseSummon: -27, stingSummon: -22, slam: -25,
-  // the stingers of the tower, the Stand and the scenes
-  victory: -24, defeat: -25, steps: -34, twistCurse: -27, twistBlessing: -27, eliteSting: -23, standBoss: -23, kingHit: -27,
+  // the stingers of the tower and the scenes
+  victory: -24, defeat: -25, steps: -34, twistCurse: -27, twistBlessing: -27, eliteSting: -23,
   sceneBoss: -22, sceneVictory: -22, skill: -30, spell: -30,
   // blows
   swingHeavy: -30, hitLight: -28, hitSword: -26, hitHeavy: -23, hitBone: -26, hitFist: -26, hitSpear: -26, crit: -20, block: -25, miss: -39,

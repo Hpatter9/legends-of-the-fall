@@ -102,8 +102,6 @@ body[data-move] #result #banner { background: #15251ac4; }
 #towerMap .rtCard.summary > .primary, #towerMap .rtCard.ccCard > .primary { position: sticky; bottom: 0; min-height: 48px; box-shadow: 0 -4px 12px #142017; }
 #towerMap .rtBest { color: #c9e1a5; }
 #towerMap .ccGroup h3 { color: #dbc18b; }
-/* Last Stand's castle-room HUD and reports are styled by stand.css (STAND-003).
-   Keep its crest, hero-colour stripes and pause/end sheets rather than layering older overrides. */
 @keyframes reportArrive { from { transform: translateY(5px); opacity: .4; } to { transform: none; opacity: 1; } }
 @media (max-width: 375px) {
   :is(#recap, .rcDetail) .rcHero { grid-template-columns: 58px minmax(0, 1fr); padding: 8px 6px; gap: 4px 7px; }
@@ -123,8 +121,6 @@ body[data-move] #result #banner { background: #15251ac4; }
 #bossBar i { border-color: #a88061; background: #201315; }
 #bossBar i span { background: linear-gradient(#e9ac8d, #a65343); }
 .reviveLine { border-color: #b69a64; background: #17251cf5; color: #efcf98; }
-/* The new Last Stand's edge arrows belong inside its viewport, including their tips. */
-#stand .stFinds { overflow: clip; }
 /* WAVE-RECAP: the short card after a wave. Its one-liners (a level, a find, a fall, a heart) in the report's colours. */
 #result #waveNotes { display: flex; flex-direction: column; gap: 4px; width: min(380px, 100%); }
 #result #waveNotes[hidden] { display: none; }

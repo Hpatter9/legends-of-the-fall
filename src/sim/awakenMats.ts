@@ -3,7 +3,7 @@
 // `awaken.ts`). Ores come from where they are found: each army drops its own two or three kinds (its boss waves and first
 // clears, more on a harder tier), each Calamity map its own kinds (its boss and mini-bosses, the richest source), and a
 // Calamity cleared whole pays a Rift Cache the player opens on any hero's awakening panel for that hero's class. Small
-// trickles: a first Mythic clear pays a Rift Cache, a Last Stand record past each tenth wave a couple of ores, and now and
+// trickles: a first Mythic clear pays a Rift Cache, and now and
 // then a gold or Mythic chest holds a few of its army's.
 //
 // Kept in `Meta.ores` (class trait -> count) and `Meta.caches` (Rift Caches waiting), both optional. Pure rules: no Pixi, no
@@ -143,7 +143,7 @@ export function armyOres(army: string, waveBoss: 'mid' | 'final' | undefined, ti
   return out;
 }
 
-/* ------------------------------------------------------------------ the trickles: chests and the Last Stand */
+/* ------------------------------------------------------------------ the trickles: chests */
 
 /** The chance a gold (10-star) or Mythic (11-star) chest holds a few of its army's ores, and how many. Other chests hold none. */
 export const CHEST_ORES: Readonly<Record<string, { chance: number; n: number }>> = { gold: { chance: 0.25, n: 2 }, mythic: { chance: 0.5, n: 3 } };
@@ -156,16 +156,6 @@ export function chestOres(seed: number, kind: string, army: string): OreDrop | n
   if (!rng.chance(c.chance)) return null;
   const kinds = ARMY_ORES[army] ?? ORE_TRAITS;
   return { trait: kinds[rng.int(0, kinds.length - 1)], n: c.n };
-}
-
-/** A Last Stand record pays these ores for each tenth wave it passes for the first time (any kind: the Stand fights every army). */
-export const STAND_ORES = 2;
-export const STAND_EVERY = 10;
-/** The ores a Last Stand run pays: for each tenth wave its best passes that the save's best had not. */
-export function standOres(seed: number, prevBest: number, best: number): OreDrop[] {
-  const out: OreDrop[] = [];
-  for (let w = (Math.floor(Math.max(0, prevBest) / STAND_EVERY) + 1) * STAND_EVERY; w <= best; w += STAND_EVERY) out.push({ trait: draw(mixSeed(seed, 0x0e5d, w), ORE_TRAITS), n: STAND_ORES });
-  return out;
 }
 
 /* ------------------------------------------------------------------ the meta: held ores, caches */

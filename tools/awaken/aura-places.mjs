@@ -1,8 +1,7 @@
 // AWAKEN-002 phase B: every place an awakened hero is drawn, with its class aura, on an upright phone. After `npm run web`:
 //   node tools/awaken/aura-places.mjs            (SIZES=393x852,360x780,412x915; REDUCED=1 or SAVER=1 for those checks)
 // Writes out/aura-places/<size>/<place>.png and prints a line a place; tools/awaken/aura-places-sheet.py lays them out.
-import { serve } from '../battle-ui/lib.mjs';
-import { launch } from '../stand/lib.mjs';
+import { serve, launch } from '../battle-ui/lib.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 const PORT = 8151;
 const s = serve('out/web', PORT);
@@ -156,22 +155,6 @@ for (const size of sizes) {
     await page.waitForTimeout(4000);
     await shot(page, 'calamity');
     console.log('calamity heroes', await page.evaluate(() => JSON.stringify(window.__game.b.units.filter((u) => u.side === 'hero').map((u) => [u.def, u.awaken ?? 0]))));
-    errorsAll += errors.length;
-    await ctx.close();
-  }
-  // --- the Last Stand
-  if (want('stand')) {
-    const { ctx, page, errors } = await open(w, h);
-    await page.evaluate(() => document.getElementById('hmTower')?.click());
-    await page.waitForTimeout(1200);
-    if (await page.evaluate(() => !!document.querySelector('.stPick:not([hidden])'))) {
-      await page.evaluate(() => [...document.querySelectorAll('.stPick button')].find((b) => b.textContent === 'Auto fill')?.click());
-      await page.evaluate(() => document.querySelector('.stPick .primary').click());
-      await page.waitForTimeout(800);
-    }
-    await page.evaluate(() => document.querySelector('.stStart')?.click());
-    await page.waitForTimeout(5000);
-    await shot(page, 'stand');
     errorsAll += errors.length;
     await ctx.close();
   }

@@ -1,5 +1,5 @@
-// The unit's info card on the page (UNIT-INFO, docs/notes/unit-info.md): a press-and-hold on a unit between waves (a deploy, the Last
-// Stand's break) opens a sheet over the bottom panel, in the fight's skill-sheet style, with what `unitInfoRules.ts` says about the unit.
+// The unit's info card on the page (UNIT-INFO, docs/notes/unit-info.md): a press-and-hold on a unit between waves (a
+// deploy) opens a sheet over the bottom panel, in the fight's skill-sheet style, with what `unitInfoRules.ts` says about the unit.
 // `HoldPress` is the press: a ring fills under the finger (it shows only after a moment, so a tap shows nothing), and a finger that moves
 // lets the press go as a drag, as before. The card only reads; it closes on a tap outside it or on its close button.
 

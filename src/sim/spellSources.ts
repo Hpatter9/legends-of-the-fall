@@ -1,5 +1,5 @@
 // Where the king's spells come from, now that crowns no longer buy them: the everyday ones are taught by the Mage Tower as
-// it rises, the grand ones are earned by a milestone of the game (an army cleared, a wave of the Last Stand), and any spell
+// it rises, the grand ones are earned by a milestone of the game (an army cleared), and any spell
 // not yet known can turn up as a scroll in a gold or Mythic chest, so an unlucky or slow player still has a way in.
 // `grantSpells` is called when a save loads, after a fight settles and when a build stands, and teaches every spell whose
 // source is met (a save that already owns one keeps it). Pure rules: no Pixi, no DOM.

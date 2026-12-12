@@ -81,7 +81,6 @@ Mythic Golem Forge at the first try.
 
 | Mode | This batch | Main |
 | --- | --- | --- |
-| Last Stand (party of eight with the Wizard; 30 greedy runs; mean, median at L10, L20, L30, L60, L100) | 8.9 (9), 10.6 (11), 14.9 (15), 18.9 (20), 22.8 (23) | 8.9 (9), 10.2 (10), 14.3 (14), 18.5 (19), 22.7 (22) |
 | Calamity (150 greedy runs; mean maps cleared) | 1.41 (99/40/1/0/0/0) | 1.47 (99/46/1/0/0/0) |
 | Daily (60 days) | 80% cleared | 80% (the same: the starting fives at level 1 have their old skill 1s, bar the Warlock's shove) |
 | Armies on Normal (`tools/curve/run.mjs`, 24 saves; tries) | undead L8 6.7, beasts L15 2.0, wildwood L22 2.8, labyrinth L35 18.4 | 6.1, 2.1, 3.1, 17.7 |
@@ -92,11 +91,11 @@ Mythic Golem Forge at the first try.
 main's code before the batch (commit 6050395), and they did not move.
 
 These scenarios changed:
-- `field1`, `field30`, `bosses`, `armyFoes`, `spells`, `lands`, `army`, `stand`, `heroes1`, `heroes10` and `heroes30`. Each has one of the six;
+- `field1`, `field30`, `bosses`, `armyFoes`, `spells`, `lands`, `army`, `heroes1`, `heroes10` and `heroes30`. Each has one of the six;
   the level-1 ones have the Warlock, whose Eldritch Blast (skill 1) now shoves.
 
 These did not move: `daily`, `tower` and `calamity`.
 
-`ailment-logs.json` moved for `field1`, `field30`, `bosses`, `armyFoes`, `spells`, `lands`, `army` and `stand`. Both test files say why.
+`ailment-logs.json` moved for `field1`, `field30`, `bosses`, `armyFoes`, `spells`, `lands` and `army`. Both test files say why.
 
 Tests: `test/mages.test.ts`.

@@ -6,10 +6,9 @@ The owner: "Let's use the character arts' faces in the battles for their images 
 
 Wherever a hero's picture sits beside its stats during a wave, the pixel sprite portrait gives way to the hero's painted art, cut to its face:
 
-- the fight HUD's hero rows (`fightHud.ts`): the ordinary fight's five, the Last Stand's eight and a Calamity fight's ten (the compact rows of two
+- the fight HUD's hero rows (`fightHud.ts`): the ordinary fight's five and a Calamity fight's ten (the compact rows of two
   columns), all through the same row builder;
-- the unit info card (press and hold a hero; `main.ts` and `standView.ts` `openInfo`);
-- the Last Stand's paused sheet (its round pictures beside the bars, Atk, Def and Kills).
+- the unit info card (press and hold a hero; `main.ts` `openInfo`).
 
 An awakened hero shows its awakened painting's face (`heroes/awakened-<kind>.webp`; in the HUD the same step its sprite took, `equipmentStep`
 or `u.awaken`); the rest show the plain art's half-length portrait (`heroes/<kind>-portrait.webp`). Summons (a unit with an `owner`), guests,
@@ -33,7 +32,7 @@ painting). The deploy tray's cards and the rim arrows show no stats and are unch
 - `test/hud-faces.test.ts`: every hero has a box in both paintings, each painting exists, every box lies inside its picture (sizes read from
   the WebP headers) with at least 48 pixels of painting to scale down, non-heroes have none, and `faceRect` clamps.
 - `tools/hud-faces/shots.mjs` (a copy of the battle-HUD shot tool with these scenes): `ROOT=out/web node tools/hud-faces/shots.mjs [prefix]`
-  writes `docs/samples/<prefix>-{fight,awake,info,calamity,stand,standsheet}-<w>.png` at 393, 360 and 412 wide and counts the faces drawn.
+  writes `docs/samples/<prefix>-{fight,awake,info,calamity}-<w>.png` at 393, 360 and 412 wide and counts the faces drawn.
   `hud-faces-before-*` are the same scenes before the change (393 wide).
 
 ## RECAP-SPOILS: the final recap's spoils page and the heroes' art
@@ -50,14 +49,12 @@ recap to have the individual wave best heroes and stars listed" and "Summons don
   a tap (or Skip) runs every count to its end; reduced motion shows the end at once. The old Spoils section (gold, crowns, chests counted;
   the fight's items) is replaced by it on every final screen, so nothing shows twice.
 - **Where it shows:** the run's end recap (army runs, the daily, endless: `runResult`), a run-ending fight's own results screen (a spire's or
-  Calamity's last fight, a quest battle: `fightResult`, the whole run's spoils) and the Last Stand's end card (its chests, equipment, rift
-  ores and relics moved from the card's fact rows onto the page; waves cleared, foes felled and heroes held stay). The card between waves
+  Calamity's last fight, a quest battle: `fightResult`, the whole run's spoils). The card between waves
   keeps its gold line and chips as they were.
 - **The run's gains**: `src/sim/runSpoils.ts` (pure, tested in `test/recap-spoils.test.ts`): `noteSpoils` adds each wave's `gainsSince`
   (`waveGains.ts`, unfiltered) to `RunRecap.spoils` (optional; an older save shows what it gains from then on; at most `SPOILS_KEPT`, 120
-  lines; hires are not spoils), `spoilsOf` sorts them into the groups, `gearWhere`, `standSpoilGains` (the Stand's summary as gains, its
-  equipment names matched to the newest pieces for rarity and icon). Hooked in `main.ts` where the wave card is built.
-- **The heroes' art:** the results rows, the run recap's Company performance rows and the Stand's eight show the painted face (`heroFace`,
+  lines; hires are not spoils), `spoilsOf` sorts them into the groups, `gearWhere`. Hooked in `main.ts` where the wave card is built.
+- **The heroes' art:** the results rows, the run recap's Company performance rows show the painted face (`heroFace`,
   112 or 96 pixels, the awakened form's once awakened, the sprite until it loads or for one without a painting). The MVP gets a bigger piece:
   head and shoulders from the painting in a 68 x 88 frame (`heroBust`, cut by `bustRect` round the face box: about twice the face across,
   from just above it; `mvpArt`), the sprite if it fails.
@@ -69,4 +66,4 @@ recap to have the individual wave best heroes and stars listed" and "Summons don
   (`mvpOf`, `mvpKind` skips an older save's summon rows too). What a summon does was and is credited to its caller (`tally`), so a summoner's
   MVP total counts its summons' damage. Guests are fielded heroes and still show. Eidolons strike as no unit (`by` 0) and count for no one.
 - Screenshots: `tools/recap-spoils/shots.mjs` → `docs/samples/recap-spoils-*.png` (the between-waves card and its big haul, the run recap
-  and its spoils page, a spire's last fight, the Stand's eight and their spoils).
+  and its spoils page, a spire's last fight).

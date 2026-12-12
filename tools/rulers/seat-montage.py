@@ -1,4 +1,4 @@
-# Joins tools/rulers/seat-strip.mjs's crops into one picture: for each ruler, the castle and Last Stand rows, before and after,
+# Joins tools/rulers/seat-strip.mjs's crops into one picture: for each ruler, the castle's rows, before and after,
 # four frames (before 350 ms apart, after 700 ms, so a breath shows). Run from the repo root: python3 tools/rulers/seat-montage.py iron_stag,sun_viper,storm_corsair docs/samples/x.png
 import sys, os
 from PIL import Image, ImageDraw
@@ -6,7 +6,7 @@ rulers = sys.argv[1].split(','); out = sys.argv[2]
 labels = [l for l in ('before', 'after') if os.path.exists(f'out/seat-strip/{l}-castle-{rulers[0]}-0.png')]
 rows = []
 for r in rulers:
-    for view in ('castle', 'stand'):
+    for view in ('castle',):
         for l in labels:
             ims = [Image.open(f'out/seat-strip/{l}-{view}-{r}-{i}.png').convert('RGB') for i in range(4)]
             h = 200

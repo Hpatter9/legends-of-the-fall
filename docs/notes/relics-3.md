@@ -2,7 +2,7 @@
 
 The owner approved `docs/notes/relics-redesign.md`; step 1 (the keep's chapters and Storied relics) is `relics-2.md`. This is step 2: the
 Calamity's old sets (Storm, Earth, Blood, Star, Rift) become **eighteen Eidolon relics in six reliquaries of three**, found only in the
-Calamity (its shops, chests, elites and bosses; the Last Stand and the road no longer offer them). Branch `claude/relics-3`.
+Calamity (its shops, chests, elites and bosses; the road no longer offers them). Branch `claude/relics-3`.
 
 ## The relics (`src/sim/relicSets.ts`, `SET_RELICS` and `SETS`)
 
@@ -51,8 +51,8 @@ All three of a reliquary (the Unfinished Chronicle counts one more) switch on `s
 
 `RELIC_BOOK` is 3. `RELIC_RENAMES` maps the old Calamity ids to the new (the plan's table); the two merged pairs (Moss Amulet and Earthen
 Bell, Blood Vial and Ruby Locket) keep one and pay 70 gold back. A run saved in the second catalogue is moved on; the prep screen's line
-shows only if a relic actually changed (a first conversion still shows it). Ordinary run, tower/Calamity slot and Last Stand save all go
-through `convertRelics`. The Last Stand keeps a converted Eidolon relic it held but is no longer offered new ones.
+shows only if a relic actually changed (a first conversion still shows it). Ordinary run and tower/Calamity slot both go
+through `convertRelics`.
 
 ## Icons
 
@@ -82,9 +82,3 @@ card at 393x852 (`docs/samples/relics-3-*.png`).
 2. Voltara's echo makes her rider half as large again, since it has no duration.
 3. The Void Shard's guardian bonus is not measured by the classic-army sweep.
 
-### The Last Stand's pace (at release)
-
-With the Eidolons' relics gone from the Last Stand's offers, its draws are the keep's own relics only, stronger on average than the old Calamity
-commons they shared the pool with: a level-30 party's median went from about 14 to 19. `WAVE_GROWTH_LATE` (`stand.ts`) goes from 0.26 to 0.32
-(waves 11 on only), which puts the medians at 4, 8 and 15 for levels 1, 10 and 30, inside the agreed targets. The `stand` hashes in
-`test/fixtures/ailment-logs.json` and `spells-identity.json` move with the new offers.

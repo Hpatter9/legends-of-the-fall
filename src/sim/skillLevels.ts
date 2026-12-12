@@ -61,8 +61,7 @@ export const REVIVE_POINTS = 30;
 export const AUTO_SHARE = 0.5;
 
 /** The share of a settled wave's use a run counts (the owner's answer): skill use comes from army runs only, half under auto-replay. Every
- *  other mode is a separate game and counts nothing: the daily, quest battles, the spire, the Calamity and the Last Stand (whose end card no
- *  longer settles its tally, `standView.ts`). A run with no mode is an ordinary army run. */
+ *  other mode is a separate game and counts nothing: the daily, quest battles, the spire and the Calamity. A run with no mode is an ordinary army run. */
 export function useShare(mode: { kind: string; practice?: boolean } | undefined, auto: boolean): number {
   if (mode && mode.kind !== 'army') return 0;
   return auto ? AUTO_SHARE : 1;

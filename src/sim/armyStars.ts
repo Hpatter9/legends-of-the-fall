@@ -245,7 +245,7 @@ export function peekChest(m: Meta, index: number): Loot | null {
  */
 export function chestStones(c: Pick<StashChest, 'at' | 'daily' | 'bonus' | 'dry' | 'half'>): number {
   if (c.dry) return 0;
-  // (FIRST-HOUR 3: while the Last Stand and the Calamity are hidden a daily chest holds their moved stones too, `movedStones`)
+  // (FIRST-HOUR 3: while the Calamity is hidden a daily chest holds their moved stones too, `movedStones`)
   const n = c.daily !== undefined ? DAILY_CHEST_STONES + (c.bonus ?? 0) + movedStones('daily') : CHEST_STONES[c.at] ?? 1;
   return c.half ? Math.ceil(n / 2) : n;
 }

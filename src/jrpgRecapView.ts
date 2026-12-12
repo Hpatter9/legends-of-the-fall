@@ -28,8 +28,6 @@ export interface JrHero {
   /** Ended the fight down. */
   fell?: boolean;
   mvp?: boolean;
-  /** Words in place of the XP figure (a Last Stand hero's kills: its levels have no XP total). */
-  note?: string;
 }
 
 /** A figure counted up: gold, crowns, chests. */
@@ -386,13 +384,8 @@ export function playResults(parts: { head: HTMLElement; body: HTMLElement }, d: 
       const g = r.h.growth;
       const s = growthAt(g, (t - r.start) / T.FILL);
       r.fill.style.width = `${(s.fill * 100).toFixed(1)}%`;
-      if (g.rule === 'stand') {
-        r.xp.textContent = r.h.note ?? '';
-        r.next.textContent = g.to > g.from ? `+${s.level - g.from} ${s.level - g.from === 1 ? 'level' : 'levels'}` : '';
-      } else {
-        r.xp.textContent = `+${compactXp(Math.max(0, s.xp - g.xpFrom))} XP`;
-        r.next.textContent = s.level >= g.to && g.top ? 'MAX' : `Next ${compactXp(xpToNext(s.xp, g.rule))}`;
-      }
+      r.xp.textContent = `+${compactXp(Math.max(0, s.xp - g.xpFrom))} XP`;
+      r.next.textContent = s.level >= g.to && g.top ? 'MAX' : `Next ${compactXp(xpToNext(s.xp, g.rule))}`;
       if (s.level !== r.shownLevel) {
         r.shownLevel = s.level;
         const b = levelBadge(s.level, 'jrLv bump');

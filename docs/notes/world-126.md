@@ -56,7 +56,7 @@ Median worst cold stalls fell 83.7%, exceeding the 50% cold target. Typical warm
 
 ## Compatibility and handoff — 2026-10-28
 
-Original 8×11 army Hire/Auto-arrange/Fight smoke reached simulation 1.0s without a scenario or page error. The real `bakeField` path baked a 24×24 rendering fixture into 1,213,440 pixels, released all temporary leases (88 active before/after), and left active sources valid. This is a renderer compatibility fixture, not a real Last Stand playthrough. Reproduce with `node tools/world-001/compatibility.mjs out/web`; results: `docs/samples/world-126-compatibility.json`. Full test output is retained in `docs/samples/world-126-tests.txt`.
+Original 8×11 army Hire/Auto-arrange/Fight smoke reached simulation 1.0s without a scenario or page error. The real `bakeField` path baked a 24×24 rendering fixture into 1,213,440 pixels, released all temporary leases (88 active before/after), and left active sources valid. This is a renderer compatibility fixture, not a real playthrough. Reproduce with `node tools/world-001/compatibility.mjs out/web`; results: `docs/samples/world-126-compatibility.json`. Full test output is retained in `docs/samples/world-126-tests.txt`.
 
 Checkpoint scope: column reuse/ownership plus tests, reproducible browser scripts, measurements and handoff only. New owner-requested 14×18 per-army maps are **not implemented** by this checkpoint. The nine-theme planning diagram is in `docs/samples/world-001-army-themes-proposal.png`; connected-section versus one-map interpretation and theme confirmation remain with the owner under AGENTS.md's visual-review rule. The temple destination must be on the central lake island.
 

@@ -4,7 +4,7 @@
 
 Phase 5 of `docs/design/assault-mode.md` (on `claude/assault-design`): whichever hold stands last is where the warchief makes his last
 stand with every Council member left, and its fall ends the Dark Council with a scene. The War's record and the codex note the ending.
-The new game-plus seed is left out (the owner is asked first), and the Last Stand and the Calamity stay hidden as they are, not folded in.
+The new game-plus seed is left out (the owner is asked first), and the Calamity stays hidden as it is, not folded in.
 
 The rules are in `src/sim/assault/lastHold.ts`; the tests in `test/assault-last-hold.test.ts`.
 
@@ -13,7 +13,7 @@ The rules are in `src/sim/assault/lastHold.ts`; the tests in `test/assault-last-
 - **Which hold.** `isLastHold(m, army)`: the army has a hold, it still stands, and every other army's hold is conquered. All nine armies
   have holds now, so the last of them is always one, whichever order the player takes them in.
 - **The whole Council defends it.** `assaultInput` gives it every member left but the warchief (`lastCouncil`): of any army, and those away
-  licking their wounds too (the last stand calls everyone home). The input says `last: true`.
+  licking their wounds too (the Last Hold calls everyone home). The input says `last: true`.
   - The mightiest take the posts' officers' places, as at any hold (`councilPlaces`: six lieutenants' posts, the gates' and the throne's
     captains).
   - The rest (with a full Council, the two weakest lieutenants) stand at the throne beside the lord, in the first of its rank and file's

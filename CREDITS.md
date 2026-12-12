@@ -168,7 +168,7 @@ All Craftpix, copied one sprite or layer at a time; no PixelLab. Ground tops and
 
 - The Paladin, Cleric, Druid, Barbarian, Ranger, Warlock, Illusionist and Gunslinger (three looks each, one per grade) are
   **generated with PixelLab** (see below). The Himeko Sutori layered sheets they replace are gone, so
-  `tools/compose-class-heroes.cjs` no longer makes the `cls_*` hero sheets (it now makes only the Last Stand's king).
+  `tools/compose-class-heroes.cjs` no longer makes the `cls_*` hero sheets (it now makes only the ruler's old sheet, `stand_king`).
 - The **Golem Forge** army's golems (`golem_iron/crystal/magma/sapphire/forge.png`; the stone golem is LICENCE-REPLACE's, under ART-WIRE-SMALL below): original art made for this game (ROUND2-WIRE, from `art-source/round2/`, the owner's PR #666), laid into the old sheets' grids by `tools/round2-wire/wire.py`. (They replace batareya's golem figures, which are gone.) The **Yokai Night Parade** troops and the Nine-Tailed Fox use the Kitsune, Karasu Tengu and Yamabushi Tengu sheets (Free Yokai Character Sprites, Craftpix) listed above.
 - The **foes remade for the art cleanup** (`forest_boss_1-3`, `boar_king`, `devil_leader`, `shaman_king`, `golem_*`, `satyr_1-3`) and the new **walk and hurt rows of the 16 remade heroes** are generated the same way (PixelLab: bases from Craftpix style references, `/animate-with-text-v3` clips, native pixels, hard alpha, lying last death frame by `lie.py`). Tools: `tools/pixellab/foes/` and `tools/pixellab/heroes/polish.py`; see `docs/notes/art-cleanup.md`.
 - The Druid's treant (`cls_treant.png`): original art made for this game (ROUND2-WIRE, from `art-source/round2/`, the owner's PR #666), laid into the old sheets' grids by `tools/round2-wire/wire.py`. (It replaces batareya's treant figure, which is gone.)
@@ -392,8 +392,8 @@ These owner-approved ascension effects are reused for combat tier-ups by ART-ASC
 - The portal (`portal.png`, also in the war camp) is the `rift-portal` effect of **PVFX Foundry** (Pixel VFX Studio, `pvfx-foundry-thirteen-spritesheets`), CC0 1.0: sixteen
   frames, the visible 64 pixels of each, in one row.
 
-- **The camp's places** (`src/art/camp/tower.png`, `tower_locked.png`, `board.png`, `tools/camp/places.py`): the Last Stand's place (once the Tower) is the Knights watchtower already used by the castle
-  (`src/art/castle/watchtower.png`), its locked picture that drained of colour with a chain and padlock drawn on it; the Daily board is the Fae ribbon signpost of the same
+- **The camp's places** (`src/art/camp/tower.png`, `board.png`, `tools/camp/places.py`): the tower is the Knights watchtower already used by the castle
+  (`src/art/castle/watchtower.png`); the Daily board is the Fae ribbon signpost of the same
   isometric kits (`hpatter9/little-town`), halved by a 2x2 box average.
 
 - **Stone and iron UI kit** (`src/art/ui/` frames, buttons, ribbons, chips, flag, `wood.png`, `page.png`; drawn by `tools/ui/styles.py`, which replaced `tools/ui/frames.py`'s brown and gold kit): the `wood.png` (bars) and `page.png` (menu pages, panel fill) textures are the centre tiles of two **DawnLike** brick sets by DragonDePlatino (`Objects/Floor.png`, CC-BY 4.0; palette by DawnBringer), their few colours moved by brightness rank onto the slate ramp, with no resampling. The frames are drawn natively by the script.
@@ -493,31 +493,15 @@ No new art: the five-hero combos' gathering and strike, a tier skill's ring and 
 
 - (Before the art consistency pass, now painted: see its section below.) The **talent glyphs** (`src/art/talent/*.png`, 37 icons at 32x32: heart, sword, armour, eye, boot, cross, pickaxe and the rest) are generated with PixelLab (`tools/pixellab/talents/gen.py`, `/create-image-pixflux` with the game's warm palette as the colour reference, as `tools/ui/genicons.py` does), used as they came. See `docs/notes/hero-progress.md`.
 
-- **The Last Stand's king** (`src/art/units/stand_king.png`): layered from the Himeko Sutori character pack in `chronos-assets` (plain male body, Plate 06 Lordly armour and its top layer, the Crown helm, a Broad Sword), cut by `tools/compose-class-heroes.cjs stand_king` as the class heroes once were.
+- **The ruler's old sheet** (`src/art/units/stand_king.png`, the `standKing` of the story scenes): layered from the Himeko Sutori character pack in `chronos-assets` (plain male body, Plate 06 Lordly armour and its top layer, the Crown helm, a Broad Sword), cut by `tools/compose-class-heroes.cjs stand_king` as the class heroes once were.
 
-## The Last Stand's castle (`src/art/stand/`, cut by `tools/stand/prep-art.py`; STAND-003)
+## The Calamity's hall pieces (`src/art/halls/`)
 
-- The floor's flagstones (`floor1.png`, `floor2.png`), the walls', pillars' and steps' dressed stone (`wallface.png`) and the walls' coping
-  (`walltop.png`): cells of `walls_floor.png` from the Craftpix **Free 2D Top-Down Pixel Dungeon Asset Pack**, under Craftpix's free licence
-  (use in the game; the raw files are not redistributed): https://craftpix.net/file-licenses/.
-- The rubble at the breaches (`rubble1.png`, `rubble2.png`): `Ruin_shadow1_3.png` and `Ruin_shadow1_4.png` of the Craftpix **Free Undead
-  Tileset Top-Down Pixel Art**, the same licence.
-- The door the guard falls back by (`door.png`, STAND-RETREAT): the arched wooden door's five frames, closed to open (the fourth row of
-  `doors_lever_chest_animation.png`), from the Craftpix **Free 2D Top-Down Pixel Dungeon Asset Pack**, the same licence.
-- The red carpet and the dais (`rug.png`) and the library's bookcases (`shelf1.png`, `shelf2.png`): cells of `Objects/Decor0.png` of the
-  **DawnLike** tileset by DragonDePlatino, on DawnBringer's palette, CC-BY 4.0, four times up.
-- The smoke at the breaches (`smoke.png`) and the dust burst's ring (`dust.png`, ten frames): `directional_smoke_burst_001` (large white,
-  frame 12) and `symmetrical_smoke_burst_001` (large brown) of the **Super Pixel Effects Gigapack (Free Version)** by unTied Games.
-- The dust kicked up as a wave comes in (`landdust.png`): the `landing-dust` effect of **PVFX Foundry** (Pixel VFX Studio,
-  `pvfx-foundry-thirteen-spritesheets`), CC0 1.0, its grid sheet as it is.
-- The stained-glass window, the gilt pilaster with its banner and the dark back wall behind the field (`window.png`, `pilaster.png`,
-  `backwall.png`) are cut from the castle's own throne room (`src/art/throne/throne_room.png`).
-  (The old enthroned king, `king_throne.png`, and The King's atlas were removed in DEFAULT-RULER: the chosen ruler sits there now.)
-- The banners, braziers, lamps, fountain, well, chests, crates, barrels and pots are the castle courtyard's Chronos kit pieces already in
-  `src/art/castle/` (see "Castle courtyard"), and the standards the war camp's (`src/art/camp/standard.png`); the courtyard's grass is
-  `src/art/ground/grass1.png` and `grass2.png`.
-- The brass of the Last Stand's bars, deploy tray, pause sheet and end card is the game's own `ui/` art (the battle crest, the ribbon, the
-  heroes' brass frame, the page). The pools of light, the glass's coloured light and the auras are drawn effects.
+- The floor's flagstones (`floor1.png`) and the walls' coping (`walltop.png`): cells of `walls_floor.png` from the Craftpix **Free 2D
+  Top-Down Pixel Dungeon Asset Pack**, under Craftpix's free licence (use in the game; the raw files are not redistributed):
+  https://craftpix.net/file-licenses/.
+- The gilt pilaster with its banner (`pilaster.png`) is cut from the castle's own throne room (`src/art/throne/throne_room.png`).
+- (The Calamity's map and battle zones use them.)
 
 ## Heart revive
 
@@ -567,8 +551,8 @@ The Grand Scenario prototype reuses the already credited camp gate and Knights w
   ChatGPT image generation (round 2, the owner's PR #666), the same atlas layout; their Crown Terrace figures and domains
   (`src/art/crown-terrace/ruler-{ember_sovereign,starlit_empress}.webp`, `{ember_sovereign,starlit_empress}.webp`) and their thrones (the
   third row of `thrones.png`) likewise (PR #685, `art-source/cosmetics/`), placed by `tools/cosmetics/rulers.py`.
-- `src/art/rulers/thrones.png`: original empty throne sprites generated with OpenAI image generation for the same eight rulers. The seat remains visible when a ruler stands to cast, recoils or falls in Last Stand. Source: `exec-4085424b-b2af-4831-8f90-7e91b12f2437.png` in the generation workspace; normalised to a four-by-two atlas.
-- These replace the player's earlier Himeko Sutori king and three-frame seated king in the live castle, Last Stand and cinematics. Earlier entries above retain the provenance of those historical assets. Enemy kings retain their existing artwork and credits.
+- `src/art/rulers/thrones.png`: original empty throne sprites generated with OpenAI image generation for the same eight rulers. The seat remains visible when a ruler stands to cast, recoils or falls. Source: `exec-4085424b-b2af-4831-8f90-7e91b12f2437.png` in the generation workspace; normalised to a four-by-two atlas.
+- These replace the player's earlier Himeko Sutori king and three-frame seated king in the live castle and cinematics. Earlier entries above retain the provenance of those historical assets. Enemy kings retain their existing artwork and credits.
 
 ## Calamity altar sanctuary artwork
 
@@ -605,11 +589,6 @@ Original generated illustrations for the approved Calamity portal-expedition dir
 - Cleric, Buccaneer, Fire Wizard, Illusionist, Time Witch, Peasant, Ranger, Queen Dragoon, Lightning Mage and Great Sage: original pixel artwork generated with OpenAI image generation in November 2026 for the owner-approved portrait-led sprite remake. Each has separate front/rear idle, eight-frame walk, attack, hurt, death and ability poses. Sources and the approved concept are retained in `art-source/hero-remakes/`; `tools/hero-remakes/pack.py` extracts complete figures and applies shared nearest-neighbour scaling and hard transparency. The new figures are drawn in their intended skin tones from the start. Their `src/art/units/*_{deep,brown,tan,olive}.png` files are exact compatibility copies of the new plain sheets, without further recolouring. Knight and Paladin retain their separately credited plain remakes. See `docs/notes/hero-sprite-remakes.md`.
 
 
-## Last Stand ornate room artwork (`src/art/stand/ornate/`)
-
-- Original castle environment artwork generated with OpenAI image generation at the owner's request to replace the earlier coarse room assets, following the approved Last Stand concept. Production source atlases are retained in `tools/stand/generated/ornate-{props,materials,garden}.png`.
-- The new pieces are carved heraldic columns, Gothic stained glass, wooden bookcases, braziers, a tiered fountain, rose-covered arcades, reading desks, carved rubble, a compass medallion, limestone and courtyard paving, ashlar masonry, embroidered velvet, lawn, rose planters, trailing ivy and heraldic banners. `tools/stand/cut-ornate.py` extracts and downsamples them; `src/art/stand/ornate/provenance.json` records their sources.
-- Last Stand uses the selected player's existing ruler atlas and throne from the Player rulers section above. These room assets do not replace any ruler, hero or enemy artwork. Earlier room-asset entries retain their historical provenance; the remaining well, lamps, stores, smoke and dust keep their existing credits.
 ## Illustrated loading screen
 
 `src/art/loading/last-keep.webp`: original fantasy illustration generated with OpenAI image generation from the owner-approved moonlit keep concept, revised with a crowned king and his archer, paladin and fire wizard guard. Typography, mist, embers, beacon light and loading indicator are live HTML/CSS.
@@ -638,7 +617,7 @@ Original generated illustrations for the approved Calamity portal-expedition dir
 
 - Spell and movement effects (`src/art/fx/spells/`): original painted effects made with AI image generation for this game, all seven sessions of the brief (131 sheets): sessions A (the movement toolkit) and C (healers and revives) with OpenAI image generation, whose unchanged generations are retained in `art-source/spell-fx/originals/`; sessions B, D, E, F and G (auras, casters, martial and monster moves, the other moves and spells) with another AI image-generation tool. The source sheets are in `art-source/spell-fx/<session>/`; `tools/spell-fx/import-spell-art.py` packs one atlas a session, `src/art/fx/spells/<session>.webp`, with the small frame fixes listed in `tools/spell-fx/spell-fixes.json` (`docs/notes/spell-art.md`, `docs/notes/spell-art-bde.md`).
 - The Vampires' session (`src/art/fx/spells/v-vampire.webp`, the eight sheets in `art-source/spell-fx/v-vampire/`, copied from `art-source/heroes-20/fx/`): original painted effects made on the owner's branch `feat/twenty-heroes-vampire`, cleaned of their box edges with OpenAI image generation (PR #344). Packed by the same importer; the Sanguine Lance sheet is left out until it has its sixth frames (docs/notes/twenty-heroes.md).
-- **The Calamity's battle zones** (`src/art/calzones/`, CAL-ZONES): the skull totem's six frames (`totem.png`, the first row of `Animation4.png`) and the crystal shards (`shards.png`, `Crystal_shadow1_3`, `Crystal_shadow2_3`) from the Craftpix **Free Undead Tileset Top-Down Pixel Art**; the crystal cluster (`crystal.png`, `Blue-green_crystal_light_shadow1`, turned grey so each world tints it), the gargoyle statue (`gargoyle.png`, `caveman_statue_light_shadow1`) and the summoning circle (`circle.png`, `magic_circle_dark_shadow`) from the Craftpix **Free Top-Down Pixel Art Cave Objects**; the hanging chain (`chain.png`) from the Craftpix **Free Underwater World 2D Game Objects**; the banner (`banner.png`, Banner 03) from the Craftpix **Free Medieval Field Work 2D Tileset for Platformer**; the coffins and candles (`decor.png`, Decor0 and Decor1, both frames) and the bats (`bats.png`, Avian0 and Avian1) from the **DawnLike** tileset by DragonDePlatino (CC-BY 4.0); the runes (`rune-crystal.png`, `rune-blood.png`, `rune-poison.png`, `rune-moon.png`, the slow rune sheets) from **5000 Pixel Effects**. The pillars are the Last Stand hall's pilaster and the braziers, statues, bones and rubble the army road's atlas, both credited above. Craftpix free licence: https://craftpix.net/file-licenses/
+- **The Calamity's battle zones** (`src/art/calzones/`, CAL-ZONES): the skull totem's six frames (`totem.png`, the first row of `Animation4.png`) and the crystal shards (`shards.png`, `Crystal_shadow1_3`, `Crystal_shadow2_3`) from the Craftpix **Free Undead Tileset Top-Down Pixel Art**; the crystal cluster (`crystal.png`, `Blue-green_crystal_light_shadow1`, turned grey so each world tints it), the gargoyle statue (`gargoyle.png`, `caveman_statue_light_shadow1`) and the summoning circle (`circle.png`, `magic_circle_dark_shadow`) from the Craftpix **Free Top-Down Pixel Art Cave Objects**; the hanging chain (`chain.png`) from the Craftpix **Free Underwater World 2D Game Objects**; the banner (`banner.png`, Banner 03) from the Craftpix **Free Medieval Field Work 2D Tileset for Platformer**; the coffins and candles (`decor.png`, Decor0 and Decor1, both frames) and the bats (`bats.png`, Avian0 and Avian1) from the **DawnLike** tileset by DragonDePlatino (CC-BY 4.0); the runes (`rune-crystal.png`, `rune-blood.png`, `rune-poison.png`, `rune-moon.png`, the slow rune sheets) from **5000 Pixel Effects**. The pillars are the hall pilaster (`src/art/halls/`) and the braziers, statues, bones and rubble the army road's atlas, both credited above. Craftpix free licence: https://craftpix.net/file-licenses/
 
 ## Ultimate showcases (`src/art/ult-show/`)
 

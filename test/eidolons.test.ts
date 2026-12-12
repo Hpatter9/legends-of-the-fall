@@ -10,7 +10,7 @@ import { ULT_LEVEL } from '../src/sim/abilities';
 import { armEidolon, canCallEidolon, STRIKE, struckAs } from '../src/sim/eidolons';
 import { EIDOLON_SHAPES } from '../src/sim/eidolonShapes';
 import { orderEidolon, replayLog } from '../src/sim/orders';
-import { addHorn, bindEidolon, blowHorn, chooseEidolon, chosenOf, HORN, HORN_FULL, hornGain, hornReady, readEidolons, standHornGain } from '../src/sim/warHorn';
+import { addHorn, bindEidolon, blowHorn, chooseEidolon, chosenOf, HORN, HORN_FULL, hornGain, hornReady, readEidolons } from '../src/sim/warHorn';
 import { hornFightOf } from '../src/sim/hornFill';
 import { armyRun, gradeBoost, startStage } from '../src/sim/run';
 import { dailyRun } from '../src/sim/modes';
@@ -165,10 +165,6 @@ test('the horn fills per mode: boss waves 100, ordinary foes 1, auto-replay half
   assert.equal(hornGain({ won: false, boss: 'boss', foes: 9 }), 0);
   assert.equal(hornGain({ won: true, boss: 'boss', foes: 9, counts: false }), 0);
   assert.equal(hornGain({ won: true, boss: 'boss', foes: 9, called: true }), 0);
-  // (the Last Stand: half, at most 300 a run, none with a call)
-  assert.equal(standHornGain(2, 60), 130);
-  assert.equal(standHornGain(8, 900), HORN.STAND_CAP);
-  assert.equal(standHornGain(2, 60, true), 0);
   // (read from a run: an army's boss wave, a wave of ordinary foes, the daily's practice)
   const run = armyRun(3, 'orcs');
   const last = run.stage;

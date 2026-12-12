@@ -22,8 +22,6 @@ test('every Decree\'s card names it, says what it does, that it is once a fight,
     assert.match(fan[2], /fills from the mana/);
     assert.match(fan[3], /crown in the spell fan glows gold/);
     assert.equal(fan[4], DECREE_WHY);
-    // (in the Last Stand it is the mana box)
-    assert.match(decreeLines(id, 'box')[3], /mana box glows gold/);
   }
   assert.match(DECREE_WHY, /boss/);
   assert.match(DECREE_WHY, /about to break you/);
@@ -52,11 +50,6 @@ test('the fight raises it the first time the Decree is full, held, never in an a
   assert.match(main, /explainDecree: \(\) => this\.showDecreeCard\(false\)/);
   const fan = readFileSync('src/spellFan.ts', 'utf8');
   assert.match(fan, /const held = holdForDecree\(n, \(\) => this\.host\.explainDecree\(\)\);\n\s*n\.addEventListener\('click', \(\) => \{\n\s*if \(held\(\)\) return;/);
-  // (the Last Stand's mana box too, the wave held while its card is up)
-  const stand = readFileSync('src/standView.ts', 'utf8');
-  assert.match(stand, /openDecreeCard\(id, \{ where: 'box'/);
-  assert.match(stand, /!this\.decreeOpen/);
-  assert.match(readFileSync('src/decreeHud.ts', 'utf8'), /if \(held\(\)\) return;/);
   // (the card is the standard ornate menu: "Got it" when raised, "Close" when asked)
   const card = readFileSync('src/decreeCard.ts', 'utf8');
   assert.match(card, /ornateMenu\(\{\n\s*id: 'decreeCard'/);

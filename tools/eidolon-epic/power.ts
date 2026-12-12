@@ -202,7 +202,7 @@ if (process.argv.includes('--riders')) {
   const WINDOW = 100;
   interface Worth { n: number; took: number; felled: number; lost: number; won: number; hp: number; ms: number }
   const none = (): Worth => ({ n: 0, took: 0, felled: 0, lost: 0, won: 0, hp: 0, ms: 0 });
-  const heroesOf = (b: Battle) => b.units.filter((u) => u.side === 'hero' && u.owner === undefined && u.id !== b.stand?.king && u.def !== 'decoy');
+  const heroesOf = (b: Battle) => b.units.filter((u) => u.side === 'hero' && u.owner === undefined && u.def !== 'decoy');
   const life = (b: Battle) => heroesOf(b).reduce((a, h) => a + (h.alive ? h.hp : 0), 0);
   /** One fight from the moment of the call: `id` called then (or none), the window, then played out. */
   const play = (armyIdx: number, wave: number, seed: number, lead: number, id: string | null, w: Worth): boolean => {
