@@ -13,7 +13,7 @@ import { formOf, UNITS } from '../sim/units';
 import { REVIVE_MS } from '../sim/lives';
 import { RANK_BADGE } from '../expansionArt';
 import { AwakenAura } from './awakenAura';
-import { auraOf, gradeParts, guardParts, levelParts, markParts } from './auraStyles';
+import { auraOf, gradeParts, guardParts, levelParts, markParts, STATUS_NEST, statusParts, type StatusAura } from './auraStyles';
 import { awakenedSheet, battleSheet, combatAuraStep } from './awakenLook';
 import { summonLook, summonMark, summonSheet } from './summonArt';
 import { attackTexture, facesRightOf, framesOf, figureOf, hasSheet, type Anim } from './sheets';
@@ -36,8 +36,6 @@ import { breathes, emitOffset, emitWorld, reachOffset, ultEmitOffset } from './e
 import { VFX } from './vfxArt';
 import { paintSprite } from './cinematicArt';
 import { deathKind, maxStatuses, statusesOf } from './fxRules';
-import { ROUND, STATUS_ROUND, wispAt, wispsOf } from './onFighterRules';
-import { bfxFrames } from './blenderFxArt';
 import { saverOn } from '../settings';
 import { badgeOf } from '../sim/levels';
 import { AURA_COLOURS, auraHalo, auraRings } from './levelLook';
@@ -154,10 +152,9 @@ export class UnitSprite {
   private guardAura = new AwakenAura(guardParts());
   private badge = new Sprite();
   private pillar = new Sprite();
-  /** The loops of the buffs on it (up to three, made as needed); `stars` only marks where they go in the drawing order. */
-  private overlays: Sprite[] = [];
-  /** (ON-FIGHTER: what of a status is drawn under the body: its pool, and its wisps while they pass behind) */
-  private unders: Sprite[] = [];
+  /** AURA-REFRESH: the status auras on it (`drawStatuses`), behind the body; each made the first time its status shows, then kept. */
+  private statusLayer = new Container();
+  private statusAuras = new Map<string, AwakenAura>();
   private stars = new Graphics();
   /** The Nemesis War: a nemesis's name plate over its health bar (its rank's colour, its name, its scars, a skull while its Dread hero is on the field). */
   private plate: Container | null = null;
@@ -319,7 +316,7 @@ export class UnitSprite {
     }
     this.aimRim.visible = false;
     this.aimMark.visible = false;
-    this.root.addChild(this.shadow, this.aimRing, this.ultGlow, this.pickRing, ...(this.plainAura ? [this.plainAura.back] : []), ...(this.awakenAura ? [this.awakenAura.back] : []), this.pillar, this.guardAura.back, this.ail.back, this.mergeRim, this.aimRim, this.rim, this.body, ...(this.awakenAura ? [this.awakenAura.front] : []), this.sparks, this.stars, this.bar, this.clock, this.badge, this.ail.front, ...(this.plate ? [this.plate] : []), this.perkMark, this.pickMark, this.aimMark);
+    this.root.addChild(this.shadow, this.aimRing, this.ultGlow, this.pickRing, ...(this.plainAura ? [this.plainAura.back] : []), ...(this.awakenAura ? [this.awakenAura.back] : []), this.pillar, this.guardAura.back, this.statusLayer, this.ail.back, this.mergeRim, this.aimRim, this.rim, this.body, ...(this.awakenAura ? [this.awakenAura.front] : []), this.sparks, this.stars, this.bar, this.clock, this.badge, this.ail.front, ...(this.plate ? [this.plate] : []), this.perkMark, this.pickMark, this.aimMark);
   }
 
   /** A nemesis's look (`sim/nemesis.ts`): its rank's rim round the body, a darker tone, and its name plate. Drawn once; nothing in it moves. */
@@ -675,7 +672,7 @@ export class UnitSprite {
       else if (kind === 'stone') this.body.tint = mixTint(0xffffff, 0x8e9488, k);
     }
     this.flash = Math.max(0, this.flash - 0.2);
-    this.drawStatuses(u, t);
+    this.drawStatuses(u, t, dx);
     this.kx *= 0.8;
     this.ky *= 0.8;
     if (Math.abs(this.kx) + Math.abs(this.ky) < 0.1) this.kx = this.ky = 0;
@@ -945,57 +942,30 @@ export class UnitSprite {
     return this.underFx;
   }
 
-  /** What stays on it while a buff lasts (ON-FIGHTER, `onFighterRules.ts`): a pool of the status's element at its feet, under it, and
-   *  a few wisps of smoke circling it, under it for the back half of each turn and over it, small and thin, for the front half; so the
-   *  fighter is seen through all of it. (It was one loop as tall as the fighter drawn over its body, and hid it.) Until the wisps' art
-   *  has loaded the status shows nothing here. Its ailments are `ailmentLayer.ts`'s. */
-  private drawStatuses(u: Unit, t: number): void {
+  /** What stays on it while a buff lasts, and while it is slowed (AURA-REFRESH, docs/notes/aura-refresh.md): a small aura of the
+   *  status at its feet, rendered with the class auras (`statusParts` in `auraStyles.ts`): a ring on the ground and a piece rising
+   *  behind the body, nothing in front of it. Up to three at once (two on battery saver), each a little smaller than the last so their
+   *  rings sit one inside the next; on battery saver without their extras, and for reduced motion only the ring, held still. (Before:
+   *  wisps of smoke circling the fighter, passing in front of it, over a pool.) Its ailments are `ailmentLayer.ts`'s. */
+  private drawStatuses(u: Unit, t: number, dir: number): void {
     const saver = saverOn();
-    const loops = statusesOf(u, t).slice(0, maxStatuses(saver));
-    const still = this.reduced?.matches ?? false;
-    const n = saver ? ROUND.SAVER : ROUND.N;
-    let under = 0;
-    let over = 0;
-    const take = (front: boolean): Sprite => {
-      const list = front ? this.overlays : this.unders;
-      const i = front ? over++ : under++;
-      if (i >= list.length) {
-        const sp = new Sprite();
-        sp.anchor.set(0.5);
-        // (over the body's place in the fighter for the front, under it for the back)
-        this.root.addChildAt(sp, this.root.getChildIndex(front ? this.stars : this.body));
-        list.push(sp);
+    const calm = this.reduced?.matches ?? false;
+    const on: StatusAura[] = statusesOf(u, t);
+    if (u.alive && u.slowUntil !== undefined && t < u.slowUntil) on.push('slow');
+    const shown = on.slice(0, maxStatuses(saver));
+    for (const a of this.statusAuras.values()) a.back.visible = false;
+    shown.forEach((k, i) => {
+      const id = `${k}${saver ? ':s' : ''}${calm ? ':c' : ''}`;
+      let a = this.statusAuras.get(id);
+      if (!a) {
+        a = new AwakenAura(statusParts(k, saver, calm));
+        this.statusAuras.set(id, a);
+        this.statusLayer.addChild(a.back);
       }
-      list[i].visible = true;
-      return list[i];
-    };
-    // (a pool for each status, one inside the next; the wisps are shared out among the statuses, so the smoke in front of the body
-    // is the same however many hold)
-    loops.forEach((key, k) => {
-      const pools = bfxFrames(`aura-pool-${STATUS_ROUND[key].el}`);
-      if (!pools.length) return;
-      const pool = take(false);
-      pool.texture = pools[still ? 0 : Math.floor(t / 200) % pools.length];
-      pool.scale.set((this.tall * ROUND.POOL * (1 - 0.22 * k)) / pool.texture.width);
-      pool.position.set(0, 0);
-      pool.alpha = ROUND.POOL_ALPHA;
-      pool.tint = STATUS_ROUND[key].tint ?? 0xffffff;
+      a.back.visible = true;
+      a.back.scale.set(STATUS_NEST ** i);
+      a.update(t, this.tall / this.sizeNow, dir, calm);
     });
-    wispsOf(loops.length, n).forEach((k, i) => {
-      const look = STATUS_ROUND[loops[k]];
-      const wisps = bfxFrames(`aura-wisp-${look.el}`);
-      if (!wisps.length) return;
-      const w = wispAt(still ? 0 : t, i, n);
-      const sp = take(w.front);
-      sp.texture = wisps[still ? 0 : (Math.floor(t / 80) + i * 3) % wisps.length];
-      const size = (this.tall * w.size) / sp.texture.width;
-      sp.scale.set(w.left ? -size : size, size);
-      sp.position.set(w.x * this.tall, -w.y * this.tall);
-      sp.alpha = w.alpha;
-      sp.tint = look.tint ?? 0xffffff;
-    });
-    for (let i = under; i < this.unders.length; i++) this.unders[i].visible = false;
-    for (let i = over; i < this.overlays.length; i++) this.overlays[i].visible = false;
   }
 
   /** A charmed fighter's heart beside its bar (the ailments' chips took the old badge's other icons, STATUS-FX; a haste keeps its wind loop). */

@@ -88,9 +88,17 @@ Already Blender (BLENDER-FX, ON-FIGHTER), left as they are:
 
 | What | Where | Clips |
 | --- | --- | --- |
-| Status wisps and pools (shield, haste, rally, banner, frenzy, regen); a boss's starting shield shows these all fight | `unitView.ts` `drawStatuses`, `onFighterRules.ts` | `aura-wisp-<el>`, `aura-pool-<el>` |
 | Spirit Guardians' spirits | `fx.ts` `bfxRound` | `aura-spirits` |
 | Vael's lasting black sun | `fx.ts`, `ULT_LASTS` | `aura-eclipse` |
+
+Started over in AURA-REFRESH (`docs/notes/aura-refresh.md`; the owner: "the haste aura needs to change ... any auras with that look
+need to change"):
+
+| What | Where | Before | Now |
+| --- | --- | --- | --- |
+| The buffs a fighter wears (haste, shield, rally, banner, frenzy, regen); a boss's starting shield shows one all fight | `unitView.ts` `drawStatuses`, `auraStyles.ts` `STATUS_AURAS` | wisps of smoke circling the fighter, over it for half of each turn, on a pool (`aura-wisp-<el>`, `aura-pool-<el>`, BLENDER-FX) | a small aura at the feet: a ring and a rising piece behind the body, in this atlas (`status-<buff>.*`) |
+| Haste's gold dust | `fx.ts` | painted particles at the feet | gone: haste's aura |
+| A slow's ice puffs | `fx.ts` | painted particles over the body | a slow's aura (`status-slow.*`) |
 
 Not yet started over (the next steps, in the order I would take them):
 
@@ -99,7 +107,6 @@ Not yet started over (the next steps, in the order I would take them):
 | The ailments' body parts (burn, poison, freeze and the rest: eleven) and their chips | `ailmentLayer.ts`, `statusStyles.ts` | painted atlas `src/art/fx/status/atlas.png`, 1,007,371 bytes |
 | Stand marks on a fighter (time stop, hunter's mark, bane, rage, siege) and the moves' ground loops (War Banner, Rally Cry) | `fx.ts` `paintStand`, `movePaints.ts` | painted spell atlases |
 | The halo and sparkles of a foe or summon of a higher grade; a summon's ring; the Nemesis rim | `unitView.ts` | code-drawn |
-| Haste's gold dust and slow's ice puffs | `fx.ts` | painted particles |
 | The Last Stand's rings | `standView.ts` | code-drawn |
 
 Drawn on no fighter at all today (a gap, not an aura to replace): a taunt, the cleanse's ward, an aura's buff on a fighter

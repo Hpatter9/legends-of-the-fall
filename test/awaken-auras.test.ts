@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { AURAS, AURA_KEYS, PLAIN_KEYS, auraKey, auraOf, auraParts, gradeParts, guardParts, levelParts, markParts, FALLBACK_AURA, FOE_AURA } from '../src/render/auraStyles';
+import { AURAS, AURA_KEYS, PLAIN_KEYS, STATUS_AURA_KEYS, auraKey, auraOf, auraParts, gradeParts, guardParts, levelParts, markParts, FALLBACK_AURA, FOE_AURA } from '../src/render/auraStyles';
 import { newPose, poseAura } from '../src/render/auraPlace';
 import { HERO_TRAITS, TRAITS } from '../src/sim/traits';
 import { ALL_HEROES } from '../src/sim/units';
@@ -20,7 +20,8 @@ test('the rendered aura strips are small soft-edged transparent cells and fit wi
   const width = png.readUInt32BE(16), height = png.readUInt32BE(20);
   assert.ok(width <= 4096 && height <= 4096, 'fits mobile texture limits');
   const occupied = new Set<string>();
-  assert.deepEqual(Object.keys(atlas.parts).sort(), [...AURA_KEYS, ...PLAIN_KEYS].sort());
+  // (AURA-REFRESH: and the status auras' strips)
+  assert.deepEqual(Object.keys(atlas.parts).sort(), [...AURA_KEYS, ...PLAIN_KEYS, ...STATUS_AURA_KEYS].sort());
   for (const [key, [x, y, frames]] of Object.entries(atlas.parts)) {
     assert.equal(frames, 8, `${key} has a complete animation loop`);
     assert.ok((x + frames) * atlas.cell <= width && (y + 1) * atlas.cell <= height, key);

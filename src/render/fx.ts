@@ -1670,7 +1670,7 @@ export class Fx {
       this.particles.spawn({ frames: PACK[key], x: x0 + jitter(4), y: y0 + jitter(4), scale: 0.6, life, delay: i * 50, vx: (x1 - x0) / life, vy: (y1 - y0) / life, add: true });
   }
 
-  /** Walks, flyers' gusts, hasted fighters' trail and the terrain's bits; looked at once per tick. */
+  /** Walks, flyers' gusts and the terrain's bits; looked at once per tick. */
   private scan(b: Battle): void {
     if (b.board !== this.lastBoard) {
       this.lastBoard = b.board;
@@ -1690,11 +1690,7 @@ export class Fx {
         this.seenSteps.add(u.step);
         this.walk(b, u, u.step);
       }
-      if (u.hasteUntil !== undefined && u.hasteUntil > b.t && this.particles.rate(0.5))
-        this.particles.spawn({ frames: VFX.dustGold, x: s.x + jitter(8), y: s.y - 2, scale: 0.6, life: 380, vy: -0.02, alpha: 0.8 });
-      // a slowed fighter gives off ice crystals while it lasts
-      if (u.slowUntil !== undefined && u.slowUntil > b.t && this.particles.rate(0.3))
-        this.particles.spawn({ frames: VFX.puffIce, x: s.x + jitter(12), y: s.y - s.tall * 0.5, scale: 0.5, life: 520, vy: -0.015, alpha: 0.9 });
+      // (AURA-REFRESH: a hasted fighter's gold dust and a slowed one's ice puffs are gone: each wears its status's aura now, `unitView.ts`)
       if (defOf(u).flies && b.t - (this.gusts.get(u.id) ?? -1e9) > 900) {
         this.gusts.set(u.id, b.t);
         this.gust(s);
