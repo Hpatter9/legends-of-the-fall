@@ -1450,7 +1450,7 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
     if (to.nem?.avengers) endAvengers(b, to);
     // (RELICS-2: the run's tally, the Harness's haste and the Warden's Medal)
     relicFall(b, to, out, credit ? by : undefined);
-    if (b.kr) keptFell(b, to, out);
+    if (b.kr) keptFell(b, to, out, credit ? by : undefined);
     // (a hero's shape ends as it falls, so a hero raised again rises in its own: SUMMON-TIMERS)
     if (realHero(to) && shapesOf(to, b.t).length) endShapes(to);
   }

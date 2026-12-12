@@ -40,10 +40,11 @@ const pings = (b: Battle, steps = 1): string[] => {
   return ids;
 };
 
-test('twenty relics: five Common, six Rare, four Epic, two Legendary, three Unique; each with lore and a rule at every rank', () => {
-  assert.equal(KEPT_IDS.length, 20);
+test('twenty-one relics: five Common, six Rare, four Epic, two Legendary, four Unique; each with lore and a rule at every rank', () => {
+  // (LONG-ROAD 3: Gravesong, the fourth Unique)
+  assert.equal(KEPT_IDS.length, 21);
   const by = (r: string) => KEPT_IDS.filter((id) => KEPT[id].rarity === r).length;
-  assert.deepEqual([by('common'), by('rare'), by('epic'), by('legendary'), by('unique')], [5, 6, 4, 2, 3]);
+  assert.deepEqual([by('common'), by('rare'), by('epic'), by('legendary'), by('unique')], [5, 6, 4, 2, 4]);
   for (const id of KEPT_IDS) {
     assert.ok(KEPT[id].lore && KEPT[id].name, id);
     for (let r = 1; r <= ranksOf(id); r++) assert.ok(keptRule(id, r).length > 10, `${id} ${r}`);
@@ -186,6 +187,35 @@ test('the Blooded Whetstone: +2% to +4% attack for each foe felled this fight, u
   assert.equal(blow(b, x), Math.round(base * 1.02));
   b.kr!.kills = 50;
   assert.equal(blow(b, x), Math.round(base * 1.12));
+});
+
+test('LONG-ROAD 3, Gravesong: a hero who fells a foe heals 6% of its health and gains +2% attack for the fight, up to +20%, its own', () => {
+  const b = begun(one('gravesong'));
+  const [x, y] = heroes(b);
+  const base = blow(b, x);
+  const other = blow(b, y);
+  x.hp = Math.round(x.maxHp / 2);
+  const out: BattleEvent[] = [];
+  hurt(b, x, foes(b)[1], 1e9, false, false, out);
+  // (the killer healed 6% and pulsed the seal on it)
+  assert.equal(x.hp, Math.round(x.maxHp / 2) + Math.round(x.maxHp * 0.06));
+  assert.ok(out.some((e) => e.kind === 'heal' && e.to === x.id));
+  assert.ok(out.some((e) => e.kind === 'kept' && e.id === 'gravesong' && e.to === x.id));
+  // (its own attack: +2% a kill; another hero's untouched)
+  assert.equal(blow(b, x), Math.round(base * 1.02));
+  assert.equal(blow(b, y), other);
+  // (up to +20%: ten kills)
+  b.kr!.song![x.id] = 40;
+  assert.equal(blow(b, x), Math.round(base * 1.2));
+  // (a full hero is not overhealed; a summon's kill is its owner's)
+  x.hp = x.maxHp;
+  hurt(b, x, foes(b)[1], 1e9, false, false, []);
+  assert.equal(x.hp, x.maxHp);
+  assert.equal(keptRule('gravesong'), 'A hero who fells a foe heals 6% of its health and gains +2% attack for the fight, up to +20%.');
+  // (without it no stack is kept)
+  const bare = begun(one('squireSignet'));
+  hurt(bare, heroes(bare)[0], foes(bare)[1], 1e9, false, false, []);
+  assert.equal(bare.kr!.song, undefined);
 });
 
 test('the Kinship Cord: the strongest trait counts one hero more (the two strongest from rank IV); its heroes +4% to +8% attack', () => {

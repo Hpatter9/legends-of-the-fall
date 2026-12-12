@@ -1,5 +1,5 @@
-// KEPT-RELICS (docs/notes/kept-relics-2.md): the three Uniques' feats, read from the save: Karnok the Calamity beaten (a Calamity cleared),
-// the Undead Legion cleared on Legendary, and all nine armies cleared. `settleKept` gives each Unique whose feat is done (the page reveals it).
+// KEPT-RELICS (docs/notes/kept-relics-2.md): the Uniques' feats, read from the save: Karnok the Calamity beaten (a Calamity cleared),
+// the Undead Legion cleared on Legendary, all nine armies cleared, and (LONG-ROAD 3) Gravesong's legend recorded. `settleKept` gives each Unique whose feat is done (the page reveals it).
 // Pure: no Pixi, no DOM.
 
 import type { Meta } from './meta';
@@ -15,6 +15,8 @@ export function featsOf(m: Meta): Feats {
     karnok: (m.calamity?.clears ?? 0) > 0,
     lichKing: tierCleared(m, 'undead', LEGEND_TIER),
     allArmies: ARMIES.every((a) => armyCleared(m, a.id)),
+    // (LONG-ROAD 3: the relic comes with the legend, whenever it was recorded: the road's sixth waystone, or the old gear's find)
+    gravesong: m.legends?.gravesong !== undefined,
   };
 }
 

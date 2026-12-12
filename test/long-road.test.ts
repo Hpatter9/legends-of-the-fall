@@ -290,13 +290,13 @@ test('LONG-ROAD 2: the prizes: the Hymn of the Long Dawn at waystone 4, Graveson
   const { rewardWords, waystoneLines } = await import('../src/roadRules');
   const { markLine } = await import('../src/roadMapRules');
   assert.deepEqual(waystoneReward(4).prizes, [{ kind: 'book', id: 'longDawn' }]);
-  assert.deepEqual(waystoneReward(6).prizes, [{ kind: 'legend', id: 'gravesong' }]);
+  assert.deepEqual(waystoneReward(6).prizes, [{ kind: 'relic', id: 'gravesong' }]);
   for (const n of [1, 2, 3, 5, 7, 10, 20, 21]) assert.equal(waystoneReward(n).prizes, undefined, `waystone ${n}`);
   // (the stones and crowns are the table's, untouched: unlock-pace unchanged)
   assert.equal(waystoneReward(4).stones, WAYSTONES[3].stones);
   assert.equal(waystoneReward(6).crowns, WAYSTONES[5].crowns);
   assert.match(rewardWords(waystoneReward(4)), /The Hymn of the Long Dawn \(book\)/);
-  assert.match(rewardWords(waystoneReward(6)), /Gravesong \(Legendary\)/);
+  assert.match(rewardWords(waystoneReward(6)), /Gravesong \(Unique relic\)/);
   assert.match(markLine({ kind: 'waystone', n: 6 }, 2, 27), /Gravesong/);
   // (each prize is a piece with no other source; the table names only known ones)
   for (const prizes of Object.values(ROAD_PRIZES)) assert.ok(prizes.length > 0);
@@ -313,11 +313,11 @@ test('LONG-ROAD 2: the prizes: the Hymn of the Long Dawn at waystone 4, Graveson
   assert.equal(copiesOf(m, 'longDawn'), 1);
   passWaystone(m, 5);
   const six = passWaystone(m, 6);
-  assert.deepEqual(six.given, [{ kind: 'legend', id: 'gravesong' }]);
+  assert.deepEqual(six.given, [{ kind: 'relic', id: 'gravesong' }]);
   assert.notEqual(m.legends?.gravesong, undefined);
   assert.ok(readLegends(m.legends)?.gravesong !== undefined, 'the record survives a load');
   assert.ok(codexLegends(m).some((l) => l.id === 'gravesong'));
-  assert.deepEqual([...(m.longRoad!.got ?? [])].sort(), ['book:longDawn', 'legend:gravesong']);
+  assert.deepEqual([...(m.longRoad!.got ?? [])].sort(), ['book:longDawn', 'relic:gravesong']);
   // (the record is kept by the save's reader, junk dropped)
   assert.deepEqual(readRoad({ best: 60, paid: 6, got: ['book:longDawn', 'legend:gravesong', 'legend:gravesong', 7, 'bad key!'] })!.got, ['book:longDawn', 'legend:gravesong']);
   // (the Hymn read and learned, then the copy gone: still never given again)
@@ -353,8 +353,8 @@ test('LONG-ROAD 2: a save that holds a prize already gets the waystone’s other
   const old = withStars(15);
   old.longRoad = { best: 64, paid: 6 };
   const seven = passWaystone(old, 7);
-  assert.deepEqual(seven.given, [{ kind: 'book', id: 'longDawn' }, { kind: 'legend', id: 'gravesong' }]);
-  assert.match(waystoneLines(seven).join(' '), /Owed from an earlier waystone: The Hymn of the Long Dawn \(book\) · Gravesong \(Legendary\)/);
+  assert.deepEqual(seven.given, [{ kind: 'book', id: 'longDawn' }, { kind: 'relic', id: 'gravesong' }]);
+  assert.match(waystoneLines(seven).join(' '), /Owed from an earlier waystone: The Hymn of the Long Dawn \(book\) · Gravesong \(Unique relic\)/);
   assert.equal(copiesOf(old, 'longDawn'), 1);
   // (and the same waystone passed again, already paid, gives nothing more)
   grantBook(old, 'longDawn', 0);

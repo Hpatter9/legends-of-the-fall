@@ -316,8 +316,10 @@ export interface Feats {
   lichKing: boolean;
   /** All nine armies cleared. */
   allArmies: boolean;
+  /** LONG-ROAD 3: Gravesong's legend recorded (won at the Long Road's sixth waystone, or found while the gear was kept). */
+  gravesong?: boolean;
 }
-export const FEAT_RELIC: Readonly<Record<keyof Feats, KeptId>> = { karnok: 'karnokHourglass', lichKing: 'lichPhylactery', allArmies: 'firstCrown' };
+export const FEAT_RELIC: Readonly<Record<keyof Feats, KeptId>> = { karnok: 'karnokHourglass', lichKing: 'lichPhylactery', allArmies: 'firstCrown', gravesong: 'gravesong' };
 
 /** Give each Unique whose feat is done and that is not yet held. Returns those given (the page reveals each). */
 export function settleFeats(m: Meta, feats: Feats): KeptId[] {
