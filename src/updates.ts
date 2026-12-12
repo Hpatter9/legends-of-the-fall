@@ -27,6 +27,30 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.753.0',
+    date: '2026-12-12',
+    title: 'Round the campfire',
+    notes: ['The Battle Overlook has a new campfire in the middle of the cliff, with your heroes standing round it.', 'The firelight flickers on the ground and on the heroes, and each casts a long shadow away from the fire.', 'Smoke drifts up and embers rise lazily above the flame.', 'The heroes keep their places round the fire; tap one for their card as before.', 'Spell names on the new spell tier card no longer break in the middle of a word.'],
+  },
+  {
+    version: '0.752.0',
+    date: '2026-12-12',
+    title: 'Quieter notices',
+    notes: ['A Mage Tower upgrade now shows one card, New spell tier unlocked, with its spells in a row, not a popup for each spell.', 'The spell card and a building\'s Built card never appear during a run: they wait for the main menu.', 'Back at the camp they come one at a time, and none is lost if you close the game mid-run.', 'Buildings still finish on time; only their card waits.'],
+  },
+  {
+    version: '0.751.0',
+    date: '2026-12-12',
+    title: 'Sort your warband',
+    notes: ['The War Council has a Sort button beside the role chips: Power, Level, Rank, Class or Name.', 'Best against this army puts the heroes the enemy is weak to first, and those it resists last.', 'The sort works with the role chips and the search, and the game remembers your choice.', 'On narrow phones the search rests as its magnifier and opens when tapped.'],
+  },
+  {
+    version: '0.750.0',
+    date: '2026-12-12',
+    title: 'Quests by the day',
+    notes: ['The quest board now restocks once a day, with the Daily: its empty places fill the first time a new day begins.', 'A place you empty by claiming a quest stays empty until tomorrow, and says so.', 'The parts of a king\'s quest still go up as soon as there is room.', 'The quest marks on the camp and the war table light only when a paper is really waiting.'],
+  },
+  {
     version: '0.749.0',
     date: '2026-12-12',
     title: 'The horn waits its turn',

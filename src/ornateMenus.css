@@ -2308,3 +2308,23 @@ dialog.heroArtViewer { border: var(--ornate-border-double); box-shadow: var(--or
 .om .saveCodeSaid { color: #f0b27a; }
 /* (the box a code is pasted into at 16px: iPhone Safari zooms the page into any smaller field it focuses) */
 .om .saveCodeBox:not([readonly]) { font-size: 16px; }
+
+/* QUIET-NOTICES: spells newly unlocked, one card (`spellTierCard.ts`): each tier's spells a wrapped row of emblems with their names. A tier
+   of every school is 8 or 16 spells at once, so the emblems shrink with the count and the card never scrolls. */
+.om.stCard { --st-ico: 64px; --st-scale: 1; }
+.om.stCard[data-size='mid'] { --st-ico: 48px; --st-scale: 0.75; }
+.om.stCard[data-size='small'] { --st-ico: 40px; --st-scale: 0.625; }
+.om.stCard > .omBody { align-self: stretch; }
+.om .stTier { align-self: stretch; width: 100%; flex: none; }
+.om .stTier + .stTier { margin-top: 10px; }
+.om .stRow { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--st-ico) + 22px), 1fr)); gap: 6px 4px; }
+.om .stSpell { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }
+.om .stIcon { width: var(--st-ico); height: var(--st-ico); display: grid; place-items: center; overflow: hidden; border-radius: 8px;
+  background: #141712; box-shadow: inset 0 0 0 1px #c9a85a55; }
+.om .stIcon .spIcon { flex: none; transform: scale(var(--st-scale)); transform-origin: center; }
+.om .stName { display: block; width: 100%; font-size: var(--om-small); line-height: 1.1; color: #f1e2be; white-space: normal; overflow: visible; text-overflow: clip;
+  overflow-wrap: normal; word-break: keep-all; hyphens: none; }
+/* QUIET-NOTICES 2: a name breaks only at a space ("Thundercla / p" at 360 across); one word too wide for its cell takes the type a step or
+   two smaller (`fitNames`), and the cell's column is a little wider than its emblem so most never need it */
+.om .stName.fit1 { font-size: calc(var(--om-small) * 0.88); letter-spacing: -0.01em; }
+.om .stName.fit2 { font-size: calc(var(--om-small) * 0.76); letter-spacing: -0.02em; }

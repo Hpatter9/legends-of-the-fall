@@ -1,13 +1,13 @@
-// Positions on the painted overlook, in the same scene pixels as the party rigs. The five hero spots are where the party stands as the
-// camp opens (and stays, with motion reduced); from there they wander the ledge (`cliffRoam.ts`).
+// Positions on the painted overlook, in the same scene pixels as the party rigs. The five hero spots are the party's ring round the
+// campfire in the ledge's middle (OVERLOOK-FIRE, `fireRing.ts`).
 // Relative positions keep the distant army and foreground feet on their own ground
 // when the portrait changes height. Mode buttons occupy a separate strip at the foot.
 import type { Camp, Place } from './campSpots';
 import type { Army } from '../sim/armies';
+import { fireAt, ringSpots } from './fireRing';
 
 export function overlookLayout(w: number, h: number): Camp {
   const cx = Math.round(w / 2);
-  const heroY = Math.min(h * 0.8, h - 132);
   const place = (x: number, y: number, width: number, height: number): Place => ({
     x: x + width / 2, foot: y,
     box: { x, y, w: width, h: height },
@@ -15,10 +15,10 @@ export function overlookLayout(w: number, h: number): Camp {
   });
   return {
     w, h, cx, gateY: Math.round(h * 0.22), wall: [], props: [],
-    fire: { x: Math.round(w * 0.09), y: Math.round(h * 0.81) },
-    heroes: [0.5, 0.34, 0.66, 0.2, 0.8].map((x, i) => ({
-      x: Math.round(w * x), y: Math.round(heroY - h * (i === 0 ? 0 : i < 3 ? 0.02 : 0.04)), face: x < 0.5 ? 1 : -1,
-    })),
+    // (OVERLOOK-FIRE: the campfire in the middle of the ledge, the party in a ring round it: `fireRing.ts`; the camp lays out a ring for
+    //  the party's own size, and this is the full five's)
+    fire: fireAt(w, h),
+    heroes: ringSpots(5, w, h).map(({ x, y, face }) => ({ x, y, face })),
     table: { x: cx, y: h - 120 },
     cart: { x: Math.round(w * 0.17), y: h - 65 },
     stash: { x: 8, y: h - 114, w: 58, h: 54 },
