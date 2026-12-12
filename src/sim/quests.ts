@@ -121,6 +121,9 @@ export interface QuestState {
   tracked?: string;
   /** The date the offers were last drawn. */
   day?: number;
+  /** QUEST-DAILY: the date the board was last restocked (`restockBoard` in `questBoard.ts`: its empty places filled from the pool, once a
+   *  day). A save from before has none: it restocks on its first opening, and is stamped then. */
+  stocked?: number;
   /** How many times each repeatable has been handed in (batch 1b; none before). */
   times?: Record<string, number>;
   /** The date each repeatable was last handed in or dropped: its cooldown runs from it. */
@@ -516,12 +519,13 @@ export function handIn(m: Meta, id: string, date?: number): boolean {
   return true;
 }
 
-/** Whether anything waits on the quest board (the Battle tab's gold "!"): a paper not yet read, one stamped Complete to claim, or an empty
- *  place a quest in the pool would fill as the board is opened. */
+/** Whether anything waits on the quest board (the Battle tab's gold "!", the war table's bundle): a paper not yet read, or one stamped
+ *  Complete to claim. QUEST-DAILY: never an empty place, which fills only at the day's restock; the page restocks as the day turns
+ *  (`restockBoard`), so a paper it pins is up, unread, before anything glows for it. */
 export function questsWaiting(m: Meta): boolean {
   const s = m.quests;
   if (!s) return false;
-  return s.active.some((a) => a.unread) || readyQuests(m).length > 0 || (s.offers.length > 0 && s.active.length < BOARD_SLOTS);
+  return s.active.some((a) => a.unread) || readyQuests(m).length > 0;
 }
 
 /* ------------------------------------------------------------------ counting the goals */
@@ -920,6 +924,8 @@ export function readQuests(raw: unknown): QuestState | undefined {
   boardOf(s);
   if (typeof r.tracked === 'string' && s.active.some((a) => a.id === r.tracked)) s.tracked = r.tracked;
   if (isDate(r.day)) s.day = r.day;
+  // (QUEST-DAILY: the day the board was last restocked, kept; missing in a save from before, which restocks on its first opening)
+  if (isDate(r.stocked)) s.stocked = r.stocked;
   const times = readCounts(r.times, (v) => Number.isInteger(v) && v > 0 && v < 1e6);
   if (times) s.times = times;
   const last = readCounts(r.last, isDate);

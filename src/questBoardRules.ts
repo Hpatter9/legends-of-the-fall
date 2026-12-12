@@ -128,3 +128,7 @@ export function paperText(q: QuestDef, a: QuestActive, date: number, said: { giv
 export function stampsToLand(complete: readonly string[], seen: readonly string[]): string[] {
   return complete.filter((id) => !seen.includes(id));
 }
+
+/** QUEST-DAILY: the line on an empty place of the board, and at the end of its sub line: a claimed paper's place fills at the next day's
+ *  restock (the Daily's own day, so it says "tomorrow" as the Daily's cards do; neither shows a countdown). */
+export const EMPTY_LINE = 'New quests tomorrow';

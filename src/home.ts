@@ -78,6 +78,7 @@ import { questCompleteView, snapOf } from './questCompleteRules';
 import { questById } from './sim/questData';
 import { drawQuestLog, type LogTab } from './questLog';
 import { openQuestBoard } from './questBoard';
+import { restockBoard } from './sim/questBoard';
 import type { Destination } from './sim/questGoto';
 import { beginChain, bindChain, offeredChain, readyToBind, summonerWaiting } from './sim/eidolonChains';
 import { hornHeld } from './sim/warHorn';
@@ -803,8 +804,13 @@ export class Home {
       if (!count) chip.replaceChildren(icon(pic), el('b', '', shown));
       else if (count.textContent !== shown) count.textContent = shown;
     };
-    // (QUEST-BOARD: the waiting pool brought up to date each day: what has come open joins it; the board pins from it as it is opened)
-    if (refreshOffers(m, todayKey())) saveMeta(m);
+    // (QUEST-BOARD: the waiting pool brought up to date each day: what has come open joins it. QUEST-DAILY: and the board's restock, once a
+    //  day, as the home screen is first drawn on a new day, so the papers it pins are up, unread, before the bundle or the "!" glows for
+    //  them; `restockBoard` does nothing more the same day but put up a king's quest)
+    const today = todayKey();
+    const stocked = m.quests?.stocked;
+    const offersMoved = refreshOffers(m, today);
+    if (restockBoard(m, today).length || offersMoved || m.quests?.stocked !== stocked) saveMeta(m);
     // (PAINTED-BUTTONS: the painted crown and stone medallions on the chips)
     chipCount('hmCrowns', pbUrl('crowns'), m.crowns);
     chipCount('hmStones', pbUrl('stones'), stonesOf(m));
@@ -1724,14 +1730,15 @@ export class Home {
   }
 
   /** CASTLE-GATES: a gate building's first level stands: its card (the Reliquary's, the first relic: the sentence, the three, the shards
-   *  owed paid and revealed). */
-  gateBuilt(f: GateFeature): void {
+   *  owed paid and revealed). `then` runs once its card (and any reveal) has gone: QUIET-NOTICES' next notice waits for it. */
+  gateBuilt(f: GateFeature, then: () => void = () => {}): void {
     this.refresh();
-    if (f !== 'relics') return openOpenedCard(f, () => this.openGate(f));
+    if (f !== 'relics') return openOpenedCard(f, () => this.openGate(f), then);
     const owed = payOwed(this.meta);
     saveMeta(this.meta);
     openFirstRelic(this.meta, () => this.openReliquary(), () => {
-      if (owed.length) void revealRelics(this.meta).then(() => (saveMeta(this.meta), this.refresh()));
+      if (owed.length) void revealRelics(this.meta).then(() => (saveMeta(this.meta), this.refresh())).finally(then);
+      else then();
     });
   }
 

@@ -1,5 +1,5 @@
 // A finished build's popup (UI batch 1, in place of the castle cinematic): a small card naming the building and what it gives; a tap
-// anywhere closes it. It is put up over whatever screen is showing and holds nothing up: no film, no waiting.
+// anywhere closes it. QUIET-NOTICES: it is owed, never put up in a run, and shown on the main menus (`noticeRules.ts`).
 // A standard ornate menu (`ornateMenu.ts`, docs/notes/ui-standard.md; INT-386): "Built" over the title, the building's picture and what it
 // gives in a slate well, Close in the footer.
 
@@ -9,10 +9,11 @@ import type { BuildSite } from './sim/castle';
 import { play } from './render/sound';
 import { menuFoot, menuWell, ornateMenu } from './ornateMenu';
 
-/** Put the popup up for a build just finished (`level` is the building's new level). A second one waiting replaces the first. */
-export function showBuilt(site: BuildSite, level: number): void {
+/** Put the popup up for a build just finished (`level` is the building's new level). A second one waiting replaces the first. `then` runs
+ *  once it has gone (QUIET-NOTICES: the next notice owed waits for it). */
+export function showBuilt(site: BuildSite, level: number, then?: () => void): void {
   const w = builtWords(site, level);
-  const menu = ornateMenu({ id: 'builtPop', eyebrow: 'Built', title: w.title, sub: w.level, label: `${w.title} ${w.level}` });
+  const menu = ornateMenu({ id: 'builtPop', eyebrow: 'Built', title: w.title, sub: w.level, label: `${w.title} ${w.level}`, onClose: then });
   const pic = document.createElement('img');
   pic.className = 'bpPic';
   pic.src = lookPicture(site, level);
