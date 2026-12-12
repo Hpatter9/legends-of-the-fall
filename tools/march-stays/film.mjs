@@ -105,7 +105,7 @@ await page.evaluate(() => {
   };
   // (a drawing that throws never reaches `look`: the loop's turns are counted beside the drawings, and a turn with no drawing is a
   // picture the player did not get: the canvas keeps nothing, so the backdrop shows through)
-  g.app.ticker.add(() => { if (g.homeUp || g.standOn) return; ms.all.ticks++; if (ms.on) ms.ticks++; });
+  g.app.ticker.add(() => { if (g.homeUp) return; ms.all.ticks++; if (ms.on) ms.ticks++; });
   ms.all = { ticks: 0, draws: 0 };
   ms.dead = [];
   /** Every sprite on the stage whose picture is dead (destroyed, or its source gone): shown, it makes the drawing throw; hidden, it

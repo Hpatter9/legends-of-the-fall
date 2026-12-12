@@ -8,11 +8,11 @@ The plan is the ornate Keep & Kingdom restyle (0.349.0, `src/ornateMenus.css` ov
 ## How it was checked
 
 `tools/ui-consistency/shots.mjs` plays the built game (`out/web`) in Chromium with one well-on save (25 heroes at level 32 to 36, every
-castle building up with its rooms, nine armies cleared, the Calamity and the Last Stand open, crowns and stones) and opens 70 screens: the
+castle building up with its rooms, nine armies cleared, the Calamity open, crowns and stones) and opens 70 screens: the
 five home tabs, the castle's rooms and building cards, the spellbook, the roster and the hero sheet's tabs, Upgrades, Quests, the Pact
 Gallery, Codex, Achievements, Settings, the army picker, the War Council, the march card, every tab of Hester's Stall, a summon of one and of
 ten, the deploy board with its trait chips, Formation sheet and pack (runes and remedies), the fight HUD, a won wave, a lost run and its
-recap, the daily card, the Calamity's pick, map, battle and campfire, the Last Stand's pick, the Battle overlook, the trophy wall, bonds and
+recap, the daily card, the Calamity's pick, map, battle and campfire, the Battle overlook, the trophy wall, bonds and
 retiring on the hero sheet. Each is shot at 393x852 (`docs/samples/ui-consistency/before-<screen>-393.png`) and measured: tap targets under
 44 px and text under 11 px in view (`before-audit.json`). Screens a batch changed are shot again at 393x852, 360x780 and 412x915
 (`after-<screen>-<width>.png`, with the matching `before-` shots at 360 and 412).
@@ -27,12 +27,11 @@ The style it is judged against: `ornateMenus.css`'s card (`--ornate-border-doubl
 
 | # | Where | What is off | Shot | Batch |
 |---|-------|-------------|------|-------|
-| 1 | Every screen while a run waits on its deploy board: all five home tabs, the hero sheet, roster, Quests, Codex, Achievements, building cards, the army picker, the Last Stand pick | The Formation button (0.365) floats over them all, top right: over the Summoning Sanctum's title, the tavern's Quests button (hidden under it), the roster's fifth portrait, the Codex's Claim bar, the first achievement, the Quests tabs, the dimmed backdrop of every card. It came after `#home` in the page at the same z-index (4). It was also a plain grey button. | `before-home-recruit-393.png`, `before-home-heroes-393.png`, `before-quests-393.png`, `before-card-hall-393.png` | 1 (fixed) |
+| 1 | Every screen while a run waits on its deploy board: all five home tabs, the hero sheet, roster, Quests, Codex, Achievements, building cards, the army picker | The Formation button (0.365) floats over them all, top right: over the Summoning Sanctum's title, the tavern's Quests button (hidden under it), the roster's fifth portrait, the Codex's Claim bar, the first achievement, the Quests tabs, the dimmed backdrop of every card. It came after `#home` in the page at the same z-index (4). It was also a plain grey button. | `before-home-recruit-393.png`, `before-home-heroes-393.png`, `before-quests-393.png`, `before-card-hall-393.png` | 1 (fixed) |
 | 2 | The "Unlocked" end card (a mode, building, hero or Pact opened after a film or a wave) and the new-army card | The old pixel ribbon, slate blue with orange edges, and a cream square frame: the one card of the flow not in the restyle | `before-result-393.png` | 1 (fixed) |
 | 3 | Castle building cards (Hall of Legends, Barracks, Smithy, Watchtower, Chapel and the levelled buildings) | A single thin rim where the other cards have the double brass one; the Barracks' Sparring Yard uses the browser's own drop-downs and its Spar button runs off the card ("Spa 5 bon poi"); the small print is 10 px | `before-card-hall-393.png`, `before-card-barracks-393.png`, `before-card-smithy-393.png` | 1 (fixed) |
 | 4 | The Formation sheet on the deploy board (0.365) | The old wood panel; the chosen shape is the old ember orange | `before-deploy-formations-393.png` | 1 (fixed) |
 | 5 | Hester's Stall header | Its Back is a 30 px glyph, twice every other page's | `before-stall-books-393.png` | 1 (fixed) |
-| 6 | The Last Stand's pick | The chosen eight are flat bright orange tiles | `before-stand-393.png` | 1 (fixed) |
 | 7 | Quests, Upgrades, the Pact Gallery, the trophy wall | Full pages closed by "×" / "✕", against the rule (pages "‹ Back"); headings in plain serif with no rule under them | `before-quests-393.png`, `before-upgrades-393.png`, `before-gallery-393.png`, `before-trophies-393.png` | 2 (fixed) |
 | 8 | Deploy board's trait chips | Flat coloured chips (orange, blue) in the old style, under the ornate HUD | `before-deploy-393.png` | 2 (fixed) |
 | 9 | Hester's Stall body (every tab) and Quests filters | A flat brown page with no wells; the filter pills (All, Common, Rare...; Easiest first, Short, Long...) are round default pills | `before-stall-sell-393.png`, `before-quests-tab2-393.png` | 2 (fixed) |
@@ -67,10 +66,9 @@ The style it is judged against: `ornateMenus.css`'s card (`--ornate-border-doubl
 - The building cards: the double brass rim, rooms and seats in slate wells, the Sparring Yard's two pickers drawn as the game's fields
   (44 px, brass arrow) with Spar on a row of its own; the small print 11 px.
 - Hester's Stall's Back the size of every other page's.
-- The Last Stand's chosen eight gilded.
 
 All CSS, at the end of `ornateMenus.css` (section 23), with its own tokens; no rules, no sim. Shots: `after-<screen>-<width>.png` for
-home-recruit, home-heroes, deploy, deploy-formations, card-hall, card-barracks, card-smithy, stall-books, stand and result.
+home-recruit, home-heroes, deploy, deploy-formations, card-hall, card-barracks, card-smithy, stall-books and result.
 
 ## Batch 2
 

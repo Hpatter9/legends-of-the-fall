@@ -174,7 +174,7 @@ the stroke never met the weapon. The director's order: move it to the landing.
   - the ON-FIGHTER flash: the stroke and the spark now begin together, so for the rule's 150 ms both are whole over the struck
     body where they were 400 ms apart. Both then go on by the rule as before. More is over the body in that first moment;
   - reduced motion: the stroke holds its one still frame for its length, as before, now at the landing;
-  - the Assault's field and the Last Stand's hall read `swing` for their own things and are untouched.
+  - the Assault's field reads `swing` for its own things and is untouched.
 - Proof, real fights this time: `SEE=land:knight,...` steps a fight until a blow by that hero lands and photographs it 50 ms
   later. Looks only, so the two builds' fights are the same to the frame. `docs/samples/blender-fx/emit-strokes-landing-3x.jpg`:
   the same fifteen heroes, before (main) and after, at three times the size.

@@ -1086,7 +1086,7 @@ export function openTreasure(run: Run): string[] | null {
 export function chestsFor(floors: number, bosses: number): { bronze: number; silver: number; gold: number } {
   return { bronze: Math.floor(floors / 8), silver: bosses, gold: Math.floor(bosses / 3) };
 }
-/** The chance of a bundle of relic shards from a run of `floors` floors (the Last Stand's end, `stand.ts`: once a piece of equipment). */
+/** The chance of a bundle of relic shards from a run of `floors` floors (once a piece of equipment). */
 export const gearChance = (floors: number): number => (floors < 3 ? 0 : Math.min(0.9, 0.12 + 0.025 * floors));
 
 /**
@@ -1172,4 +1172,35 @@ export function migrateTower(run: Run, armies: readonly string[], prevBest = 0):
   t.map = makeMap(run.seed, t.act);
   run.tower = t;
   run.event = undefined;
+}
+
+/**
+ * The old spire climb is gone. A climb still saved (in the Tower's slot, or in the ordinary one by a very old save) is dropped, and what it had
+ * earned is paid once as the old end of a run was (`settleTower`: its chests and equipment; its crowns were paid fight by fight). Returns a line
+ * for the page to show, or null when there was none. Anything unreadable is dropped with a plain note.
+ */
+export function migrateOldClimb(m: Meta, store: Pick<Storage, 'getItem' | 'removeItem'>): string | null {
+  let note: string | null = null;
+  for (const key of ['legends.tower', 'legends.run']) {
+    let run: Run | null = null;
+    try {
+      run = JSON.parse(store.getItem(key) ?? 'null') as Run | null;
+    } catch {
+      run = null;
+    }
+    if (!run || run.mode?.kind !== 'tower') continue;
+    store.removeItem(key);
+    const floors = Math.max(0, (run.stage ?? 1) - 1);
+    try {
+      run.over = true;
+      if (run.tower) {
+        const sum = settleTower(m, run);
+        note = `The old tower climb has been closed: its ${floors} floors paid ${sum ? `${sum.bronze + sum.silver + sum.gold} chests` : 'nothing more'}.`;
+      }
+    } catch {
+      /* (a record that cannot be settled pays nothing) */
+    }
+    note ??= 'The old tower climb has been closed.';
+  }
+  return note;
 }

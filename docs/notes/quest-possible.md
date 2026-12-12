@@ -54,7 +54,7 @@ objectives, and every Eidolon chain part, by rule against the game's own tables:
 - **One run:** a one-run count more than a run holds (waves, the army's bosses, clears, dailies).
 - **What the save may not have yet:** spells only the Chapel sells (10 stars) asked by a quest that may come sooner; ultimates (level
   30) asked by a quest that may come sooner.
-- **Hidden modes:** a quest or chain part that needs the Last Stand or the Calamity. These are not offered while the modes are hidden
+- **Hidden modes:** a quest or chain part that needs the Calamity. These are not offered while the mode is hidden
   (`questShown`, `chainListed`): "hidden" in the table.
 - **Tried against the sim:** a real Hard army run, its squad bought with Hire, its wave-8 boss felled and settled as the log reads it;
   every quest with the "no sellsword" rule must pass it.
@@ -111,14 +111,12 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `knockingCellar` Knocking in the Cellar | gwen | Fell 80 foes in the daily challenge, 3 days running | ok |  |
 | `lastOrders` Last Orders | gwen | Win 3 waves on Hard or harder, each in 25 seconds or less | ok |  |
 | `kenjisTab` Kenji's Tab | gwen | Kenji is the MVP of 10 wins, with three heroes or fewer on the field | ok |  |
-| `cellarDoor` Hold the Kitchen Door | gwen | Hold the line 3 times at the Last Stand, and reach the chapel having held on the way | hidden |  |
 | `brothersPatrol` My Brother's Patrol | gwen | Win 12 waves of the Wildwood with no hero falling | ok |  |
 | `slateBehindTheBar` The Slate Behind the Bar | gwen | Your heroes deal 90,000 damage, across fights | ok |  |
 | `smokeTheBees` Smoke Out the Bees | gwen | Cast Meteor, Meteor Shower or Poison Cloud 40 times, and fell 120 foes of the Beast Packs | ok |  |
 | `longTable` The Long Table | gwen | Set off the Holy Order's combo 3 times in one run on Hard or harder, no hero falling | ok |  |
 | `gwensLedger` Gwen's Ledger | gwen | Clear armies on Hard 3 times, no heart spent in any, within 7 days | ok |  |
 | `twosCompany` Two's Company, Three's a Siege | gwen | Beat the Boar King with two heroes or fewer, no ultimate fired | ok |  |
-| `nightWatchKeep` Night Watch at the Keep | gwen | Reach the library in a run of the Last Stand having held the line, and reach wave 18 | hidden |  |
 | `bardsWager` The Bard's Wager | gwen | Fire 30 ultimates in fights where the king casts no spell, within 7 days | ok |  |
 | `theLastLight` The Last Light in the Window | gwen | Win 3 boss waves on Elite or harder, no hero falling | ok |  |
 | `lostSirPounce` LOST: Sir Pounce | notice | Win 4 waves of the Beast Packs with a Beast or Wild hero on the field | ok |  |
@@ -128,15 +126,12 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `choirAuditions` Choir Auditions | notice | A Holy, Warden or Support hero is the MVP of 8 wins | ok |  |
 | `knifeInTheBoard` A Knife in the Board | notice | A Blade hero is the MVP of 8 wins on Hard or harder, with only Blades on the field and no spell cast, within 7 days | ok |  |
 | `backRent` Back Rent, the Labyrinth | notice | Beat the Gorgon Queen or the Minotaur Champion twice on Hard or harder, no hero falling | ok |  |
-| `midnightRecital` A Recital at Midnight | notice | Reach the chapel in the Last Stand having held the line, hold the line 3 times in all, and reach wave 20 | hidden |  |
 | `missingTaxman` Missing: The Tax Collector | notice | Beat 3 bosses of the Ogre Clans | ok |  |
 | `lostSpectacles` Lost: Spectacles, Wave Twelve | notice | Win wave 12 or later of the Labyrinth 10 times | ok |  |
 | `scarecrowNeeded` Scarecrow Needed | notice | Win 8 waves with two heroes or fewer on the field | ok |  |
-| `bellRinger` Wanted: A Bell-Ringer | notice | Reach the throne room in the Last Stand having held the line, reach wave 30, and hold the line 3 times | hidden |  |
 | `freshBread` Fresh Bread for the Front | pedlar | Clear a daily challenge | ok |  |
 | `pedlarsPans` Guaranteed Orc-Proof Pans | pedlar | Fell 200 foes of the Orc Warband, in any mode | ok |  |
 | `clockworkSnuffbox` The Clockwork Snuffbox | pedlar | The king casts 40 spells in army fights on Hard or harder | ok |  |
-| `lampOilKeep` Lamp Oil for the Keep | pedlar | Reach wave 20 of the Last Stand in one run | hidden |  |
 | `bulkDiscount` Bulk Discount | pedlar | Clear the day's challenge, 4 days running | ok |  |
 | `loadedDice` Loaded Dice | pedlar | A Trickster hero is the MVP of 8 wins | ok |  |
 | `pilgrimsRoad` The Pilgrim's Road | pilgrim | Win 10 waves of the Wildwood with a healer on the field | ok |  |
@@ -168,7 +163,6 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `itzelGreyPack` The Grey Pack | patron | Win 10 waves of the Wildwood with Itzel on the field and no hero falling | ok |  |
 | `tiagoSaltBetweenUs` Salt Between Us | patron | Win 12 waves with both Tiago and Harrow on the field | ok |  |
 | `harrowWhoPaysForRum` Who Pays for the Rum | patron | Beat 3 bosses with Tiago and Harrow on the field, no hero falling and one left on a quarter of their health or less | ok |  |
-| `hideoHoldTheLine` Holder of the Bridge | patron | Hold the line ten times at the Last Stand, within 7 days | hidden |  |
 | `eirikRedAxe` Forty for the Saga | patron | Eirik fells 400 foes, across fights | ok |  |
 | `zofiaSmallPrint` The Small Print | patron | Win 10 waves with only spellcasters on the field (Caster, Arcanist or Mystic heroes) | ok |  |
 | `hobbUnburied` Among My Own | patron | Win 10 waves with only Undead heroes on the field | ok |  |
@@ -178,11 +172,9 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `edmundVerdict` The Unbending Verdict | patron | Clear any army on Elite or harder in one run with Edmund on the field, no hero falling and no heart burnt | ok |  |
 | `royalBanners` By My Word: the Banners | ruler | Clear armies twice on Hard or harder | ok |  |
 | `royalFeast` By My Word: the Feast | ruler | Win 30 waves on Elite or harder | ok |  |
-| `royalLongNight` By My Word: the Long Night | ruler | Reach wave 30 of the Last Stand, and hold the line at an act's end 3 times, within 6 days | hidden |  |
 | `royalRift` By My Word: the Rift | ruler | Clear the Calamity twice with no hero falling at the end, and fell 3 guardians on the third map or later | hidden |  |
 | `royalTreasury` By My Word: the Leaky Treasury | ruler | The king casts 100 spells in Hard or harder army runs | ok |  |
 | `royalHeir` By My Word: the Heir | ruler | A Royal hero is the MVP of 8 wins on Hard or harder, and fell 2 bosses there with a Royal hero on the field | ok |  |
-| `royalThrone` By My Word: the Throne Room | ruler | Reach the throne room in a run of the Last Stand, having held the line on the way, and reach wave 25 | hidden |  |
 | `royalLastKeep` By My Word: the Last Keep | ruler | Win 2 boss waves on Legendary or harder, no hero falling | ok |  |
 | `warlordsMap` The Warlord's Map | spoils | Win wave 8 or later of the Undead Legion 3 times, with four heroes or fewer | ok |  |
 | `chieftainsTally` The Chieftain's Tally Stick | spoils | Clear the Orc Warband twice on Hard or harder | ok |  |
@@ -217,13 +209,11 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `repBountyParade` Bounty: Lanterns Out | repeat | Win 3 waves of the Yokai Night Parade | ok |  |
 | `repPedlarSamples` Free Samples | repeat | The king casts 6 spells | ok |  |
 | `repPedlarWhetstone` Sharpening, While You Wait | repeat | Your heroes deal 20,000 damage | ok |  |
-| `repPedlarOil` More Lamp Oil | repeat | Reach wave 8 of the Last Stand in one run | hidden |  |
 | `repPilgrimAlms` Alms for the Shrine | repeat | Your heroes heal 8,000 | ok |  |
 | `repPilgrimPrayers` Evening Prayers | repeat | Win 2 waves with the king casting no spells | ok |  |
 | `repPilgrimCandle` A Candle at the Shrine | repeat | Clear a daily challenge | ok |  |
 | `repHunterPelts` Pelts for Winter | repeat | Fell 50 foes on Hard or harder | ok |  |
 | `repHunterMeat` Winter Meat | repeat | Win a boss wave on Hard or harder | ok |  |
-| `repHunterWatch` Snow Watch | repeat | Hold the line once at the Last Stand | hidden |  |
 | `repHunterSnares` Night Snares | repeat | Win 2 waves in 40 seconds or less | ok |  |
 | `repMessengerDispatches` Dispatches, Again | repeat | Win 4 waves of any army | ok |  |
 | `repMessengerErrand` A Royal Errand | repeat | Fire 3 ultimates | ok |  |
@@ -290,7 +280,6 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `lostWordsGuardian` Words of Unmaking, II: What the Guardian Guards | lost | Fell a Calamity guardian | hidden |  |
 | `lostWordsLibrary` Words of Unmaking, III: The Unwritten Library | patron | Win the quest battle The Unwritten Library (Ravi must fight) | hidden |  |
 | `lostDawnWounds` The Hymn of the Long Dawn, I: Whoever Remembered | lost | Heal 20,000 across fights with Hymnal readers | hidden |  |
-| `lostDawnChapel` The Hymn of the Long Dawn, II: The Chapel | lost | Reach the chapel in the Last Stand | hidden |  |
 | `lostDawnMatins` The Hymn of the Long Dawn, III: Matins at the Chapel | lost | Win the quest battle Matins at the Chapel (Selam or Linnea must fight) | hidden |  |
 | `lostHungerPacks` The Old Hunger, I: A Hide, Scratched | lost | Fell 40 beasts of the Beast Packs | ok |  |
 | `lostHungerWood` The Old Hunger, II: Under the Wildwood | lost | Win 5 Wildwood waves with a monster hero on the field | ok |  |
@@ -363,7 +352,6 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `musterDead` The Winter Muster: the Barrow Road | campaign | Clear the Restless Dead on Hard or harder | ok |  |
 | `musterPack` The Winter Muster: the Frost Pack | campaign | Clear the Beast Pack on Hard or harder | ok |  |
 | `musterDaily` The Winter Muster: the Daily Drill | campaign | Clear the daily challenge 3 days running | ok |  |
-| `musterHold` The Winter Muster: the Keep in Snow | campaign | Reach wave 20 of the Last Stand in one run | hidden |  |
 | `musterStandard` The Winter Muster: the Standard | campaign | Win the quest battle The Standard in the Snow (Kwame must fight) | ok |  |
 | `embassyRoad` The Embassy: the Envoy on the Road | ruler | Win the quest battle The Envoy on the Road (Kwame must fight) | ok |  |
 | `embassyGuard` The Embassy: the Guard Who Turned | ruler | Win the quest battle The Bewitched Guard (Ayame must fight), sparing the envoy's guard | ok |  |
@@ -380,7 +368,6 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `keepMythicClear` The Last Keep Holds: the Mythic Road | campaign | Clear the Orc Warband on Mythic | ok |  |
 | `keepNoHeart` The Last Keep Holds: the Unspent Hearts | campaign | Win 15 waves in one Mythic run without a heart spent | ok |  |
 | `keepCalamity` The Last Keep Holds: the Third Ascension | campaign | Fell 3 Calamity guardians, on the third map or later, with no hero falling | hidden |  |
-| `keepThroneRoom` The Last Keep Holds: the Throne Room | campaign | Reach the throne room in a run of the Last Stand, having held the line on the way | hidden |  |
 | `keepOneRun` The Last Keep Holds: the Whole Road | campaign | Clear one army on Mythic in one run, without a heart spent | ok |  |
 | `keepBosses` The Last Keep Holds: the Four Walls | campaign | Win 4 boss waves on Mythic with no hero falling | ok |  |
 | `keepHolds` The Last Keep Holds: the Keep Holds | campaign | Clear the Stone Golems on Mythic in one run, without a heart spent | ok |  |
@@ -418,18 +405,11 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `tinkersToll` The Tinker's Toll | pedlar | Fell 60 foes of the Orc Warband, in any mode | ok |  |
 | `pilgrimsEscort` The Pilgrim's Escort | pilgrim | Win the quest battle The Pilgrim's Escort (keep the pilgrim alive through three waves) | ok |  |
 | `saltForThePass` Salt for the Pass | pedlar | Fell 3 Beast Packs bosses | ok |  |
-| `messengersRelay` The Messenger's Relay | messenger | Win a wave in an army, a wave of the daily and a wave of the Last Stand | hidden |  |
 | `huntersLastArrow` The Hunter's Last Arrow | hunter | Fell the Boar King on Hard with only Marksman heroes on the field | ok |  |
 | `cartInRiver` A Cart in the River | messenger | Win the quest battle A Cart in the River (hold the ford for 90 seconds while the cart is hauled out) | ok |  |
 | `longWayRound1` The Long Way Round: The Map | pilgrim | Win a wave in each of the Orc Warband, the Undead Legion, the Beast Packs, the Wildwood and the Labyrinth | ok |  |
 | `longWayRound2` The Long Way Round: The Guardian | pilgrim | Fell an army boss with no hero falling | ok |  |
 | `longWayRound3` The Long Way Round: The Flood | pilgrim | Win the quest battle The Flood on the Causeway (every wave won inside the time) | ok |  |
-| `courtyardWatch` The Courtyard Watch | gwen | Reach the library in the Last Stand | hidden |  |
-| `holdTwice` Hold Twice | messenger | Hold the line twice in one Last Stand run, and reach the library | hidden |  |
-| `noCandleWasted` No Candle Wasted | gwen | Reach the chapel in the Last Stand, having held the line once on the way | hidden |  |
-| `thirtyStillStanding` Thirty and Still Standing | notice | Reach wave 30 of the Last Stand in one run | hidden |  |
-| `throneRoomUnbent` The Throne Room, Unbent | gwen | Reach the throne room in the Last Stand, having held the line in every hall on the way | hidden |  |
-| `nightRota` The Night Rota | notice | Win 45 waves of the Last Stand within a week (three nights of fifteen) | hidden |  |
 | `riftIsDoor` A Rift Is a Door | gwen | Fell a Calamity guardian | hidden |  |
 | `throughCrossings` Through the Crossings | rift | Win 4 Calamity crossings with no hero falling in any of them | hidden |  |
 | `deepMaps` The Deep Maps | rift | Fell the fifth Calamity guardian (on the fifth map or later) | hidden |  |
@@ -470,12 +450,7 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `winterThaw` A Thaw That Lies | campaign | Win 2 boss waves on Elite or harder with no hero falling | ok |  |
 | `winterCourt` The Pale Huntsman's Court | campaign | Win the quest battle The Pale Huntsman's Court (Natsu or Inti must fight) | ok |  |
 | `winterSpring` Spring, Eventually | campaign | Clear the Beast Packs on Elite or harder with no hero falling | ok |  |
-| `siegeWall` The Wall Remembers | campaign | Reach wave 30 of the Last Stand | hidden |  |
-| `siegeBreach` The Breach, Again | campaign | Reach the Last Stand's throne room, having held the line on the way | hidden |  |
-| `siegeSappers` Sappers in the Cellar | campaign | Hold the line at an act's end 4 times | hidden |  |
 | `siegeMorning` The Same Morning | campaign | Win the quest battle The Same Morning (Kwame must fight) | hidden |  |
-| `siegeBanners` The Banners Return | campaign | Reach wave 35 of the Last Stand, and hold the line at an act's end twice | hidden |  |
-| `siegeEnd` The Siege's End | campaign | Reach wave 40 of the Last Stand, and reach the throne room having held the line | hidden |  |
 | `ninthSeal` The Unnumbered Seal | campaign | Win 10 waves on Mythic | ok |  |
 | `ninthCrown` A Crown Without a Number | campaign | Win 2 boss waves on Mythic | ok |  |
 | `ninthSilence` The Silence Before | campaign | Fell 200 foes on Mythic without casting a spell | ok |  |

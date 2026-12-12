@@ -126,8 +126,8 @@ export type Need =
   | { kind: 'level'; n: number }
   /** Any army cleared on this tier (1 Hard, 2 Elite, 3 Legendary, 4 Mythic) or a harder one. */
   | { kind: 'tier'; tier: number }
-  /** A mode open: the Last Stand (`tower`) or the Calamity. */
-  | { kind: 'mode'; mode: 'tower' | 'calamity' }
+  /** A mode open: the Calamity. */
+  | { kind: 'mode'; mode: 'calamity' }
   /** Duchess has been met (tapped, her bleat, or her haystack). */
   | { kind: 'duchess' }
   /** One of the king's spells known. */
@@ -148,7 +148,7 @@ export interface With {
 }
 
 /** The modes a fight can be in. */
-export type FightMode = 'army' | 'daily' | 'tower' | 'calamity' | 'stand';
+export type FightMode = 'army' | 'daily' | 'tower' | 'calamity';
 
 /**
  * The conditions a fight must meet to count for a goal (the riders; any mix). The owner's rule reads `with`, `all`, `only` and a
@@ -204,7 +204,7 @@ export interface Cond {
 /** The heroes' tallies a goal can add up across fights (`fightStats.ts`). */
 export type StatKey = 'dealt' | 'healed' | 'taken' | 'kills';
 
-/** What a quest asks. Each counts from what the game settles after a fight (`noteQuests`), or at the Last Stand's end. */
+/** What a quest asks. Each counts from what the game settles after a fight (`noteQuests`). */
 export type Goal =
   /** Win `n` waves, with the riders. */
   | ({ kind: 'wavesWon'; n: number } & Cond)
@@ -232,19 +232,13 @@ export type Goal =
   | ({ kind: 'calGuardian'; n: number; map?: number } & Cond)
   /** Clear a calamity whole `n` times. */
   | ({ kind: 'calClear'; n: number } & Cond)
-  /** Reach wave `n` of the Last Stand in one run (the best run counts). */
-  | { kind: 'standWave'; n: number }
-  /** Reach the Last Stand's act `n` (1 the courtyard, 2 the library, 3 the chapel, 4 the throne room) in one run, having held the line on the way if `held`. */
-  | { kind: 'standRoom'; n: number; held?: boolean }
-  /** Hold the line at an act's end `n` times (the bonus wave, won). */
-  | { kind: 'holdLine'; n: number }
   /** Win a quest battle (`questBattles.ts`; batch 2): its last wave won, once. Offered only while its required cast is owned. */
   | { kind: 'battle'; n: number; battle: string };
 
 export type GoalKind = Goal['kind'];
 
-/** The goals counted as a best reached (the progress is the furthest, not a sum). */
-export const BEST_GOALS: readonly GoalKind[] = ['standWave', 'standRoom'];
+/** The goals counted as a best reached (the progress is the furthest, not a sum): none now, every goal a sum. */
+export const BEST_GOALS: readonly GoalKind[] = [];
 
 export type FoeFamily = 'skeletons';
 
@@ -371,7 +365,7 @@ const BASE_QUESTS: readonly QuestDef[] = [
   ...KING_QUEST_DEFS,
 ];
 
-/** A quest as the page sees it: retuned, and, while the Last Stand and the Calamity are hidden, a hero chain that ran through them is pointed at army runs and the dailies (`questRetune/hiddenModes.ts`). */
+/** A quest as the page sees it: retuned, and, while the Calamity is hidden, a hero chain that ran through it is pointed at army runs and the dailies (`questRetune/hiddenModes.ts`). */
 function shownQuest(q: QuestDef): QuestDef {
   const r = retuned(q);
   const patch = modesHidden() ? HIDDEN_PATCH[q.id] : undefined;

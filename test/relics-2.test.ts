@@ -3,13 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fight, hurt, startBattle, place, stepBattle, type Battle, type Stage } from '../src/sim/battle';
-import { convertRelics, effectsOf, fightRelics, GREAT_RELIC_IDS, pickRelic, pricedFor, RELIC_BOOK, RELIC_IDS, RELIC_NOTE, relicEffects, relicName, relicPriceOf, RELICS, theRelic } from '../src/sim/relics';
+import { convertRelics, effectsOf, fightRelics, GREAT_RELIC_IDS, pickRelic, pricedFor, RELIC_IDS, RELIC_NOTE, relicEffects, relicName, relicPriceOf, RELICS, theRelic } from '../src/sim/relics';
 import { relicBlow, relicCharge, relicDodge, relicMana, relicSpeed, relicTaken, isBeast } from '../src/sim/relicFight';
 import { CHAPTER_IDS, setBonus, setCount, SETS } from '../src/sim/relicSets';
 import { finish, loadRun, newRun, noteFight, saveRun, startStage } from '../src/sim/run';
-import { loadStand, newStandRun, roleOfKind, saveStand, startStand, type Stand, type StandSetup } from '../src/sim/stand';
-import { gradeBoost } from '../src/sim/run';
-import { newCastle } from '../src/sim/castle';
 import { stockMarket } from '../src/sim/market';
 import { relicSuits } from '../src/sim/autoplay';
 import { UNITS } from '../src/sim/units';
@@ -137,18 +134,6 @@ test('old saves convert: merged relics kept once and paid back, a note once, ren
   // (a run with no relics is converted quietly)
   store['legends.run'] = JSON.stringify(newRun(7));
   assert.equal(loadRun(io)!.relicNote, undefined);
-  // (the Last Stand's save)
-  const stand = newStandRun(4, ['knight', 'archer', 'wizard', 'cleric', 'samurai']);
-  stand.relics = ['goldBand', 'gildedIngot'];
-  stand.offer = ['coinHoard', 'banner'];
-  store['legends.stand'] = JSON.stringify(stand);
-  const sb = loadStand(io)!;
-  assert.deepEqual(sb.relics, ['gildedIngot']);
-  assert.equal(sb.gold, stand.gold + 70);
-  assert.deepEqual(sb.offer, ['luckyCoin', 'banner']);
-  assert.equal(sb.relicNote, RELIC_NOTE);
-  saveStand(sb, io);
-  assert.equal(JSON.parse(store['legends.stand']).relicBook, RELIC_BOOK);
   assert.equal(theRelic('banner'), 'the First Banner');
   assert.equal(theRelic('phoenix'), 'the Phoenix Feather');
 });
@@ -254,18 +239,4 @@ test('Auto leaves a price it cannot pay well', () => {
   run.gold = 100;
   assert.equal(relicSuits(run, 'jewelCrown'), true);
   assert.equal(relicSuits(run, 'whetstone'), true);
-});
-
-test("the Sentry's Cloak in the Last Stand: the inner ring by the king (shooters and healers) counts as the back row, bought or loaded", () => {
-  const EIGHT = ['knight', 'paladin', 'samurai', 'kunoichi', 'archer', 'ranger', 'wizard', 'cleric'];
-  const setup: StandSetup = { boost: () => gradeBoost(1, 0, 20), castle: newCastle() };
-  const hpOf = (s: Stand, kind: string) => s.b.units.find((u) => u.side === 'hero' && u.def === kind)!.maxHp;
-  const plain = startStand(newStandRun(5, EIGHT), setup);
-  const run = newStandRun(5, EIGHT);
-  run.relics = ['winterCloak'];
-  const cloak = startStand(run, setup);
-  assert.equal(roleOfKind('archer'), 'inner');
-  assert.equal(roleOfKind('knight'), 'tank');
-  assert.ok(Math.abs(hpOf(cloak, 'archer') / hpOf(plain, 'archer') - 1.05 * 1.067) < 0.01, 'the inner ring: +12%');
-  assert.ok(Math.abs(hpOf(cloak, 'knight') / hpOf(plain, 'knight') - 1.05) < 0.01, 'the rest: +5%');
 });

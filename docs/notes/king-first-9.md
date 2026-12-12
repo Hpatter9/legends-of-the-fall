@@ -14,10 +14,10 @@ is `docs/design/spell-passives.md`, reviewed and accepted by the director with i
   a basic 40, 120, 240; a core spell 25, 75, 150; the school's grand spell 8, 24, 48. `passiveBlock` says what is still asked ("King level
   11 · 130/240 casts").
 - **The casts** (`KingRecord.casts`) are counted from each wave's log as it settles (`countCasts`, beside the king's XP in `main.ts`): every
-  cast by hand (a "third spell free" cast too); the Decree and a perk's echo are not casts. The Last Stand pays no king XP and counts none.
+  cast by hand (a "third spell free" cast too); the Decree and a perk's echo are not casts.
 - **Old saves** (`settleCasts`, once, `KingRecord.pcasts`): a save whose king has XP is credited the first passive's casts for every spell
   it knows in any king's tree (its level still applies); a new save starts from none.
-- **What a fight carries**: `passivesOf` (the chosen ones still open), as `KingFx.pass` beside the ranks (`main.ts`, `standView.ts`).
+- **What a fight carries**: `passivesOf` (the chosen ones still open), as `KingFx.pass` beside the ranks (`main.ts`).
 - The school passives and Key Passives are unchanged (none duplicates a spell passive); the skill points buy what they bought.
 
 ## In the fight (`src/sim/spellPassiveFx.ts`, `src/sim/passiveHooks.ts`)

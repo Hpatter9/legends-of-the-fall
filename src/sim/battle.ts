@@ -23,7 +23,6 @@ import { twistBoard, type TwistFx } from './twists';
 import { trialHurt, type TrialFight } from './trialRules';
 import { firstStep, walkFrom } from './path';
 import { mixSeed, Rng } from './rng';
-import { standDecide } from './standAi';
 import { duchessDue, joinDuchess, type DuchessWish } from './duchessFight';
 import { applyRules, endBy, joinGuest, ruleEnd, spareIds, type QuestRules } from './questRules';
 import { FOE_BANDS, isBoss } from './foes';
@@ -128,7 +127,7 @@ export interface Unit {
   charge: number;
   /** An ultimate's charge, 0 to `CHARGE_MAX` (only the heroes with an ultimate fill it). */
   charge2?: number;
-  /** How fast this hero's ultimate meter fills, as a multiple (absent is x1): the Last Stand's heroes take `ULT_FILL.STAND`. */
+  /** How fast this hero's ultimate meter fills, as a multiple (absent is x1; a relic's hook raises it). */
   ultPace?: number;
   /** The skill being cast, from when and for how long. */
   cast?: { at: number; ms: number; anim: 'attack' | 'attack2' | 'defend' };
@@ -283,8 +282,6 @@ export interface Unit {
   /** KEPT-RELICS: a shade of the Phylactery until this time (it cannot be hurt; Infinity with Undead 4), and whether it has been one. */
   shadeUntil?: number;
   shadeDone?: boolean;
-  /** A hero of the Last Stand: the tile it guards, how far (in tiles) it may stray from it, and whether it is a tank that goes for the foes heading for the king (`standAi.ts`). */
-  post?: { u: number; v: number; leash: number; tank: boolean };
   /** Electrified arrows active until then (Archer + Lightning Mage duo). */
   electrifiedUntil?: number;
   /** Trickster substitution log spent once per fight. */
@@ -303,20 +300,7 @@ export interface Unit {
   auraAtk?: { mult: number; until: number };
 }
 
-/** What the Last Stand adds to a battle (`stand.ts`, `standAi.ts`): the king's unit, where he stands, and the flow fields the foes walk by. Absent in every other fight. */
-export interface StandMode {
-  king: number;
-  at: At;
-  /** The cost to reach the king from every tile, for each jump a fighter has (made when first asked for). */
-  fields: Record<number, number[]>;
-  /** The wave is down to its last few foes (`HUNT_AT` in `stand.ts`): the heroes leave their posts to hunt them down, and walk back after. */
-  hunt?: boolean;
-  /** Idle heroes gone to help where the fighting is, once a wave's foes are all in (`standHelp.ts`): a helper's id to the foe it goes for. */
-  help?: Record<number, number>;
-  /** An act's last foes have broken off and run for the breaches (`stand.ts`, STAND-RETREAT): they strike nobody and make for the edge. */
-  flee?: boolean;
-}
-
+/** Something that lands a moment after it was started (a shot in flight, a salvo, a meteor, an echo, a leap...), settled by `settle` when its time comes. */
 export interface Pending {
   at: number;
   kind: 'release' | 'land' | 'rain' | 'meteor' | 'echo' | 'combo' | 'keg' | 'jump' | 'erupt';
@@ -498,7 +482,7 @@ export interface Battle {
   /** DEPTH-BUILD (`bonds.ts`): the bonded and rival pairs on the board, fixed as the fight starts, and the snapshot they came from. */
   bonds?: BondPair[];
   bondSnap?: Record<string, number>;
-  /** RELICS-2 (`relicFight.ts`): when this fight (or the Last Stand's wave) began, whether a hero has fallen in it, the Warden's Medal's last
+  /** RELICS-2 (`relicFight.ts`): when this fight began, whether a hero has fallen in it, the Warden's Medal's last
    *  hero standing, the Harness's haste (until when, one a fall), and the tally the run adds to its own (rises, heroes fallen, elites felled). */
   relicT0?: number;
   relicFell?: boolean;
@@ -536,8 +520,6 @@ export interface Battle {
   combo?: ComboState;
   /** Active duo-combos tracked this fight (`duoCombos.ts`). */
   duoCombos?: DuoState[];
-  /** Set only in the Last Stand: the heroes guard posts, the foes go for the king, and the fight ends with his fall. */
-  stand?: StandMode;
   /** How long a step takes, as a share of its usual time: the usual board is bigger than the old one, so a stride is quicker (`USUAL_WALK`); a Calamity's board has its own balance and keeps 1. */
   walk?: number;
   /** The tiles (by index) where a powder barrel still stands. */
@@ -640,7 +622,7 @@ export interface Boost {
   /** How much faster the foes act and walk (a harder army tier); only the foes' boost reads it. */
   speed?: number;
   /** The foes' proficiency in this fight (their to hit, AC, DC and saves; the joint rebalance, `blow.ts`): the army tier's, or the depth's in
-   *  the spire, the Calamity and the Last Stand. Only the foes' boost reads it; unset is the Normal tier's +2. */
+   *  the spire and the Calamity. Only the foes' boost reads it; unset is the Normal tier's +2. */
   prof?: number;
   /** Skill charge carried over from the run's last wave (and an ultimate's charge). */
   charge?: number;
@@ -1139,15 +1121,6 @@ function stepOnce(b: Battle): BattleEvent[] {
   b.rng = rng.state;
   tickCombo(b, out);
   for (const u of b.units) if (u.alive && u.phase && !u.phase.done && u.hp <= u.maxHp * u.phase.at) enterPhase(b, u, out);
-  // (the Last Stand goes on until the king falls)
-  if (b.stand) {
-    if (!b.units.some((x) => x.id === b.stand!.king && x.alive)) {
-      b.phase = 'lost';
-      b.pending = [];
-      out.push({ kind: 'end', won: false });
-    }
-    return out;
-  }
   // (the Nemesis War, phase 4: a duel ends with the champion's fall, the nemesis's, or its sixty seconds, `duelRing.ts`)
   if (b.duel) {
     if (duelEnd(b)) out.push({ kind: 'end', won: (b.phase as Phase) === 'won' });
@@ -1621,7 +1594,7 @@ export function flankValue(at: At, f: Unit): number {
  *  target's side or back that still holds it, while the target is busy with someone else (one fighting it turns to face it anyway); at most
  *  once in `KITE_MS`. The first step's index, or -1 to stand and strike. */
 export function flankStep(b: Battle, me: Unit, def: UnitDef, target: Unit, styled = false): number {
-  if (def.shot || !(styled || (REST.flank && quickHero(me))) || (b.stand && me.post)) return -1;
+  if (def.shot || !(styled || (REST.flank && quickHero(me)))) return -1;
   if (flankValue(me, target) > 0 || target.swing?.to === me.id) return -1;
   if (me.flankAt !== undefined && b.t - me.flankAt < KITE_MS) return -1;
   const blocked = new Set<number>();
@@ -1649,7 +1622,7 @@ export function flankStep(b: Battle, me: Unit, def: UnitDef, target: Unit, style
 /** A quick shooter's step back (kiting): with a melee foe beside it striking it, a free tile a step away out of every such foe's reach, from which it can
  *  still shoot a foe; at most once in `KITE_MS`. The tile's index, or -1 to stand and shoot. */
 export function kiteStep(b: Battle, me: Unit, def: UnitDef, foes: readonly Unit[], styled = false): number {
-  if (!(styled || (REST.kite && quickHero(me))) || (b.stand && me.post)) return -1;
+  if (!(styled || (REST.kite && quickHero(me)))) return -1;
   if (me.kiteAt !== undefined && b.t - me.kiteAt < KITE_MS) return -1;
   // (a brute beside it that is striking it: one busy with a friend is better left to that friend)
   const brutes = foes.filter((f) => !defOf(f).shot && apart(me, f) <= defOf(f).range && f.side !== me.side && f.swing?.to === me.id);
@@ -1692,8 +1665,6 @@ function decide(b: Battle, me: Unit, rng: Rng, out: BattleEvent[]): void {
   }
   // (and a boss lets its own go when one is due, `bossAttacks.ts`)
   if (me.side === 'foe' && trySignature(b, me, out)) return;
-  // (the Last Stand has its own mind for heroes and foes; every other fight goes on below as it always did)
-  if (b.stand && standDecide(b, me, rng, out)) return;
   const def = strikeDef(b, me);
   me.step = undefined;
   let foes = b.units.filter((x) => x.alive && x.side !== me.side && !hidden(b, x));
@@ -1837,9 +1808,9 @@ export const STILL_MS = 1000;
 export const UNJAM_MS = 4000;
 
 /** A melee hero that can get at no foe, its way blocked by a friend that strikes from afar (a shooter or a caster) and has stood still for
- *  `STILL_MS`, changes places with that friend (the toolkit's `swap`), at most once in `UNJAM_MS` for either. Not in the Last Stand or a duel, and never onto lava or coals. True when it did. */
+ *  `STILL_MS`, changes places with that friend (the toolkit's `swap`), at most once in `UNJAM_MS` for either. Not in a duel, and never onto lava or coals. True when it did. */
 export function unjam(b: Battle, me: Unit, def: UnitDef, f: Unit | undefined, out: BattleEvent[]): boolean {
-  if (!FEEL.on || !FEEL.swap || !f || f.side !== me.side || me.side !== 'hero' || def.shot || b.stand || b.duel) return false;
+  if (!FEEL.on || !FEEL.swap || !f || f.side !== me.side || me.side !== 'hero' || def.shot || b.duel) return false;
   if (!strikeDef(b, f).shot || f.busyUntil > b.t + WAIT_MS || (b.kits && kitStill(b, f))) return false;
   if (b.t - (f.movedAt ?? 0) < STILL_MS) return false;
   if ((me.swapAt !== undefined && b.t - me.swapAt < UNJAM_MS) || (f.swapAt !== undefined && b.t - f.swapAt < UNJAM_MS)) return false;
@@ -1899,7 +1870,7 @@ export function stepTo(b: Battle, me: Unit, i: number, out: BattleEvent[]): void
   // (a sure-footed fighter climbs at no extra cost)
   let cost = def.flies ? 1 : 1 + (sureFooted(me) ? 0 : Math.max(0, to.h - from.h) * CLIMB_COST) + (to.ground && !(b.perk && perkFoot(b, me, to.ground)) ? GROUND_COST[to.ground] : 0) + (to.trap && !(b.perk && perkFoot(b, me, 'snare')) ? TRAP_SLOW[to.trap] ?? 0 : 0);
   // (ice: a walker who steps onto it may slide one tile on, if that tile is free and no higher, and not lava; a hash of the moment says, so no stream moves)
-  if (to.ground === 'ice' && !def.flies && !(b.stand && me.post) && !b.duel && (mixSeed(b.seed, 0x1ce, b.t, me.id) >>> 0) / 4294967296 < ICE_SLIDE) {
+  if (to.ground === 'ice' && !def.flies && !b.duel && (mixSeed(b.seed, 0x1ce, b.t, me.id) >>> 0) / 4294967296 < ICE_SLIDE) {
     const on = { u: next.u + next.u - me.u, v: next.v + next.v - me.v };
     const t2 = tileAt(b.board, on.u, on.v);
     if (standable(t2) && !unitAt(b, on.u, on.v) && t2.h <= to.h && t2.ground !== 'lava') {

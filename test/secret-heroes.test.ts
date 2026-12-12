@@ -16,7 +16,7 @@ import { sceneList } from '../src/sim/sceneRules';
 import { rewardWords } from '../src/sim/rewardWords';
 import { GIVERS, QUESTS, questById, type QuestDef } from '../src/sim/questData';
 import { TALE_QUESTS } from '../src/sim/questData/tales';
-import { canOffer, handIn, heroesOwnedFor, noteQuests, offerTales, refreshOffers, standFight, type QuestFight } from '../src/sim/quests';
+import { canOffer, handIn, heroesOwnedFor, noteQuests, offerTales, refreshOffers, type QuestFight } from '../src/sim/quests';
 import { takeRead } from './questHelp';
 import { castOf, questBattleById, TALE_BATTLES } from '../src/sim/questBattles';
 import { guestKinds } from '../src/sim/guest';
@@ -27,7 +27,7 @@ import type { Scene } from '../src/sim/sceneKit';
 import { FOE_ENTRIES } from '../src/sim/codex';
 import { setModesHidden } from '../src/sim/hiddenModes';
 
-// (the Last Stand and the Calamity are hidden in the game for now; this file tests their own rules, which stay, so it shows them: docs/notes/hide-modes.md)
+// (the Calamity is hidden in the game for now; this file tests its own rules, which stay, so it shows it: docs/notes/hide-modes.md)
 setModesHidden(false);
 
 const DAY = 20261101;
@@ -158,15 +158,16 @@ test('a tale is offered when its story opens, part after part, and its hero join
   assert.equal(m.unlocked.filter((k) => k === 'werewolf').length, 1);
 });
 
-test('the Last Stand and the Golem Forge tales: their goals count, in order', () => {
+test('the Chains and the Golem Forge tales: their goals count, in order', () => {
   const m = startedMeta(22);
   clear(m, 'orcs', 'undead', 'beasts');
-  // (the Last Stand open)
-  m.opened = ['tower'];
   refreshOffers(m, DAY);
   assert.ok(m.quests!.offers.some((o) => o.id === 'taleChainsWorth'));
   takeRead(m, 'taleChainsWorth', DAY);
-  noteQuests(m, standFight(10, { best: 10, act: 1, held: 0 }));
+  // (its twenty waves are army waves: the daily's do not count)
+  noteQuests(m, { ...won(''), waves: 20, mode: 'daily' });
+  assert.ok(!handIn(m, 'taleChainsWorth', DAY));
+  noteQuests(m, { ...won(''), waves: 20, mode: 'army', army: 'orcs' });
   assert.ok(handIn(m, 'taleChainsWorth', DAY));
   offerTales(m, DAY);
   takeRead(m, 'taleChainsCrew', DAY);
@@ -230,7 +231,7 @@ const talesByGiver = (): QuestDef[][] => {
   for (const q of TALE_QUESTS) by.set(q.giver, [...(by.get(q.giver) ?? []), q]);
   return [...by.values()];
 };
-/** A save far enough on for every tale to open: every army cleared, the Last Stand and the Calamity open and the Calamity cleared at
+/** A save far enough on for every tale to open: every army cleared, the old climb and the Calamity open and the Calamity cleared at
  *  ascension 1, and every foe of the bestiary met. */
 const farOn = (seed: number): Meta => {
   const m = startedMeta(seed);

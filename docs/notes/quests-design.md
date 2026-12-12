@@ -124,7 +124,7 @@ from the army-pace days, for example the Orcs cleared at about level 6 and the L
 | ★★ | Task | 70 to 90% | the opening level | one real rider (a tier up, only one trait, at most 3 heroes) or a bigger count |
 | ★★★ | Trial | 45 to 70% | +5 levels | a hard rider (a boss flawless, no spells, quick), or two objectives at once |
 | ★★★★ | Ordeal | 25 to 45% | +10 levels, or a tier up | one-run goals, no hearts, a level cap, quest battles with rules |
-| ★★★★★ | Legend | 10 to 25% | +15 levels, the top tiers, deep Last Stand or Calamity | several hard objectives at once, campaign finales, Eidolon trials |
+| ★★★★★ | Legend | 10 to 25% | +15 levels, the top tiers, deep Calamity | several hard objectives at once, campaign finales, Eidolon trials |
 
 A quest with no single fight (a tally, a streak) is rated by its riders and by the fight it is most likely to be lost in. For example,
 "take 25,000 damage in one fight without a heal" is rated by that fight.
@@ -234,7 +234,7 @@ Each is a small check inside `stepBattle`'s end test, or a start setting. Every 
 same; a test proves an army run is identical, tick for tick, before and after.
 
 **"Take me there"** reads `questPlace(q, m)`, a pure function in `src/sim/`. It returns the place for the first unfinished objective:
-an army on a tier (for a goal open to any army, the best army cleared that meets the tier), the daily, the Last Stand, the Calamity, or
+an army on a tier (for a goal open to any army, the best army cleared that meets the tier), the daily, the Calamity, or
 a quest battle's party screen with the cast locked. It also returns the rule to show on the party screen ("No ultimates in this
 fight", "Level 30 or lower"), and Auto-pick respects it. A test checks that every quest has a place at every point of a save where it is
 open. The new rules are written so that each one points at one place.
@@ -357,7 +357,6 @@ when it may be offered.
 | The Tinker's Toll | Orcs | 60 Orc kills | ★ | S |
 | The Pilgrim's Escort | Wildwood | quest battle: protect the pilgrim through 3 waves | ★★★ | S |
 | Salt for the Pass | Beasts | 3 Beast Packs bosses within 3 days | ★★ | L |
-| The Messenger's Relay | 3 armies | win a wave in the army, the daily and the Last Stand, the same day | ★★ | L |
 | The Hunter's Last Arrow | Beasts on Hard | the Boar King on Hard with only Marksman heroes | ★★★★ | S |
 | A Cart in the River | Labyrinth | quest battle: survive 90 seconds while the cart is hauled out | ★★★ | S |
 | The Long Way Round | 5 armies | 3-part chain: a wave in each of 5 armies, a boss flawless, a quest battle (race the flood) | ★★★ | C (3) |
@@ -385,21 +384,10 @@ when it may be offered.
 | --- | --- | --- | --- | --- |
 | The Border Survey | 3 armies | campaign of 5: a boss in three lands, a one-run clear, a survive battle at the border fort | ★★★ | K (5) |
 | The Tax Road | 4 armies | chain of 3: no-hire waves, a race battle against bandits, Hard boss | ★★★ | C (3) |
-| The Winter Muster | Hard tier | campaign of 6: three Hard clears, a streak of 3 dailies, Last Stand wave 20, the finale (protect the standard) | ★★★★ | K (6) |
+| The Winter Muster | Hard tier | campaign of 6: three Hard clears, a streak of 3 dailies, the finale (protect the standard) | ★★★★ | K (6) |
 | The Embassy | 6 armies | chain of 4: escort the envoy (protect), a spare battle (the envoy's guard must live), two flawless bosses | ★★★★ | C (4) |
 | The Second Coronation | Elite tier | campaign of 7 across the whole game's armies on Elite; the finale is a race against the usurper | ★★★★★ | K (7) |
-| The Last Keep Holds | Mythic tier | campaign of 8: the Mythic armies, the Calamity at ascension 3 and the Last Stand's throne room, no hearts | ★★★★★ | K (8) |
-
-### The Last Stand (6)
-
-| Quest | Opens | Goal | ★ | Len |
-| --- | --- | --- | --- | --- |
-| The Courtyard Watch | Last Stand | reach the library | ★ | S |
-| Hold Twice | Last Stand | hold the line twice in one run | ★★★ | S |
-| No Candle Wasted | Last Stand | the chapel with no spell cast | ★★★★ | S |
-| Thirty and Still Standing | Last Stand | wave 30 | ★★★★ | S |
-| The Throne Room, Unbent | Last Stand | the throne room having held every line | ★★★★★ | S |
-| The Night Rota | Last Stand | wave 15 on 3 days within a week | ★★★ | L |
+| The Last Keep Holds | Mythic tier | campaign of 8: the Mythic armies and the Calamity at ascension 3, no hearts | ★★★★★ | K (8) |
 
 ### The Calamity (6)
 
@@ -456,7 +444,6 @@ These are twelve campaigns of 5 to 8 parts each (their parts count as quests in 
 | The Night Market | Kiku | Yokai | the parade's market, one stall a night (streak parts) | ★★★ → ★★★★★ | 6 |
 | The Unfinished Map of the Rift | Ivy Penhallow | Calamity | every crossing charted; finale: the sixth guardian, no hearts | ★★★★ → ★★★★★ | 6 |
 | The Long Winter | the frost-bitten hunter | Elite tier | a winter that will not end, told across the snow lands | ★★★★ → ★★★★★ | 7 |
-| The Siege That Never Ended | Master Fenwick | Last Stand wave 30 | the keep's oldest siege, replayed | ★★★★★ | 6 |
 | The Ninth King | the Crown | Mythic tier | the king before the first king | ★★★★★ | 8 |
 
 That is 12 + 10 + 8 + 12 + 6 + 6 + 6 + 4 + 4 + 5 = **73 quests**, plus **12 campaigns**: **85 new entries** in all, about 140 new parts

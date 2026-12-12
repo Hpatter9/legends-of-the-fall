@@ -1,6 +1,5 @@
-// While the Last Stand and the Calamity are hidden (`hiddenModes.ts`), the hero-giving chains that ran through them are pointed at army
-// runs and the dailies instead, so no hero becomes unearnable. Each entry replaces a part's needs, goal and words; its story, giver, ids,
-// pay and final quest battle stay. Applied by `questData.ts` only while `modesHidden()`; with the modes back, the original goals return.
+// While the Calamity is hidden (`hiddenModes.ts`), the hero-giving chains that ran through it are pointed at army runs instead, so no
+// hero becomes unearnable. Each entry replaces a part's needs, goal and words; its story, giver, ids, pay and final quest battle stay. Applied by `questData.ts` only while `modesHidden()`; with the Calamity back, the original goals return.
 // (A Mythic's chain stays hard: Legendary and Mythic tier army goals.) Words: British spelling, no line shared with another quest.
 
 import type { Goal, Need, QuestDef } from '../questData';
@@ -13,44 +12,6 @@ const tier = (t: number): Need => ({ kind: 'tier', tier: t });
 const army = (a: Goal): Goal => a;
 
 export const HIDDEN_PATCH: Readonly<Record<string, HiddenPatch>> = {
-  // ---- A Sellsword in Chains (Dread Pirate): the Last Stand's waves become waves won in the field
-  taleChainsWorth: {
-    needs: armies(3),
-    text: 'Win 20 army waves',
-    offer: [
-      'We fished a man out of the moat. Wet through, chained at the wrists, and swearing he is a captain.',
-      'He says he will fight for his keep, if we show him the keep is worth fighting for. Win twenty waves in the field and let him tally them from the grate.',
-    ],
-    going: 'He tallies through the grate on a bent spoon. He is very rude about the archers.',
-    goal: army({ kind: 'wavesWon', n: 20, mode: 'army' }),
-  },
-  taleChainsCrew: { needs: armies(3) },
-  taleChainsTide: { needs: armies(3) },
-
-  // ---- The Second Throne (Tyrant): sitting waves become boss waves and the dailies
-  taleThroneSummons: {
-    needs: armies(6),
-    text: 'Win 3 Hard or harder army boss waves',
-    offer: [
-      'Ahem. There is a second throne in the throne room. Nobody carried it in. It was simply there on Tuesday, with someone sitting on it, passing sentence on the foes as they are brought in.',
-      "Sentences such as 'guilty' and 'very guilty'. Bring the court three warlords on Hard or worse, so that it may sit in full session, would you?",
-    ],
-    going: "The occupant of the second throne has asked to be announced. I asked for a name. The answer was 'in due course'.",
-    done: ['Three warlords brought low, and the court is impressed. The occupant says the prosecution was competent but untidy, and has issued a summons to every foe still at large.'],
-    goal: army({ kind: 'bossDown', n: 3, mode: 'army', tier: 1 }),
-  },
-  taleThroneContempt: {
-    needs: armies(6),
-    text: 'Clear 3 daily challenges',
-    offer: [
-      'The occupant says the keep keeps skipping the day\'s business, which is contempt of court. Attend the daily docket instead.',
-      'Three sittings, and the matter is closed. It was said in a voice that closes most matters.',
-    ],
-    going: 'The docket is posted each morning. The occupant has not once been seen to blink at it.',
-    goal: army({ kind: 'clearDaily', n: 3 }),
-  },
-  taleThroneAppeal: { needs: armies(6) },
-
   // ---- Yesterday's Visitor (Time Witch): the deep guardians become army bosses on Hard or harder
   taleClockStopped: {
     needs: armies(5),

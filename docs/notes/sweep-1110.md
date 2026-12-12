@@ -2,7 +2,7 @@
 
 A playtest and bug sweep of everything shipped from 0.437.0 to 0.446.0, at the director's ask. Played in Playwright (headless Chromium,
 software WebGL) at 393 x 852, 360 x 780 and 412 x 915, on a save with fourteen heroes at level 32 and every army at ten stars, so the Assault
-is open at every hold. The Calamity and the Last Stand (`src/sim/hiddenModes.ts`) were left alone and stay hidden.
+is open at every hold. The Calamity (`src/sim/hiddenModes.ts`) was left alone and stays hidden.
 
 Pictures: `docs/samples/sweep-1110/`. The scripts are in `tools/sweep-1110/` (`camp.mjs`, `fight.mjs`, `assault.mjs`, `warend.mjs`,
 `warend-seen.mjs`, `offline.mjs`, `settings.mjs`, `buttons.mjs`; each writes to `out/sweep-1110/`). The earlier releases' own checks were run
@@ -36,8 +36,8 @@ again too: `tools/castle-tab-renewal/checks.mjs`, `tools/bench-marks/shots.mjs` 
   - No page errors, no 404s, no piece floating or sunk that could be seen.
   - The frame rate was much the same from hold to hold (software WebGL, so the numbers only compare holds with each other).
   - At the Heart of the Maze, the five bare heroes fell back at 1:40, and the result card showed and closed.
-- **The Last Hold** (every other hold fallen): the muster says "<lord> makes his last stand · the whole Council, N strong, defends · its
-  fall ends the War", at 360 and 412.
+- **The Last Hold** (every other hold fallen): the muster says the lord makes his final defence, the whole Council, N strong, defends, and its
+  fall ends the War, at 360 and 412.
 - **The War's end** (`War.end` written):
   - the scene plays at the camp once, after the army's intro, and is marked seen;
   - it does not play on the next visit;

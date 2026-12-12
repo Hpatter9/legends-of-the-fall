@@ -3,7 +3,7 @@
 // 1. a new save's opening: the "That is you" shot shows the king, and the goat comes on in a shot of her own.
 // 2. an army fight lost with hearts left plays no loss scene (a heart burns, the fight resumes); lost with none left, the first-loss scene comes.
 // 3. a boss's card and its form cut-in play once: a new run at the same boss brings neither; a herald's scene queued twice plays once.
-// 4. the rewritten Last Stand and Calamity scenes render (frames of each).
+// 4. the rewritten Calamity scenes render (frames of each).
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -140,7 +140,7 @@ const h2 = await herald();
 ok(`Gorvak's scene plays the first time (${h1}) and not again (${h2})`, h1 && !h2);
 
 // 4. the rewritten scenes
-for (const id of ['calamityOpens', 'spire:10', 'spire:25', 'spire:50', 'calamityEnds']) {
+for (const id of ['calamityOpens', 'calamityEnds']) {
   const fr = await page.evaluate((id) => window.__game.sceneFrames(id), id);
   await page.evaluate((id) => void window.__game.playScene(id), id);
   await page.waitForTimeout(1500);

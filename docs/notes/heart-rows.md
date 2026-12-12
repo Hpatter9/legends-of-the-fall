@@ -18,7 +18,7 @@ The owner: "For the hearts, I want to see two rows of five up top. And when one 
 - Three or fewer left (the low state): the full hearts glow amber now and then (2.4 s); with reduced motion the glow is steady.
 - The number that stood beside the heart is gone (the hearts are the count, and the bar has no room for both at 360 px); the words
   stay on the box's tooltip and label: "N of 10 lives left. A fallen hero rises after 5 seconds for one life." The march orders' badge
-  still sits after the hearts. Hidden where it always was (runs without lives: the Last Stand, the Calamity, the old tower).
+  still sits after the hearts. Hidden where it always was (runs without lives: the Calamity, the old tower).
 - The hearts are kept from draw to draw (so one can fade where it stands) and made afresh only when the run's all changes.
 
 The rules (rows, which hearts are full, which fade and when, the words) are pure, in `src/heartRowsRules.ts`, tested by

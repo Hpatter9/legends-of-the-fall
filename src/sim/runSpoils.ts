@@ -6,8 +6,6 @@
 
 import type { WaveGain } from './waveGains';
 import type { RunRecap } from './runRecap';
-import type { StandSummary } from './stand';
-import { ORES } from './awakenMats';
 
 /** The most different things a run keeps in its spoils (a long climb would grow the save without end; two of a thing are one line). */
 export const SPOILS_KEPT = 120;
@@ -72,16 +70,4 @@ export function spoilsOf(gains: readonly WaveGain[], crowns: number, wornBy: Rea
     .sort((a, b) => ITEM_ORDER.indexOf(a.g.kind) - ITEM_ORDER.indexOf(b.g.kind) || a.i - b.i)
     .map(({ g }) => g);
   return { money, gear, items, empty: !money.length && !gear.length && !items.length };
-}
-
-/** The Last Stand's end as gains for the spoils page: its chests, its relic shards, its rift ores and its relics. */
-export function standSpoilGains(sum: Pick<StandSummary, 'bronze' | 'silver' | 'gold' | 'shards' | 'ores' | 'relics' | 'heldRelics'>): WaveGain[] {
-  const out: WaveGain[] = [];
-  const chests: [keyof typeof sum & ('bronze' | 'silver' | 'gold'), string][] = [['gold', 'Gold chest'], ['silver', 'Silver chest'], ['bronze', 'Bronze chest']];
-  for (const [k, name] of chests) if (sum[k] > 0) out.push({ kind: 'chest', id: k, name, n: sum[k] });
-  // (KEPT-RELICS 4: the bundles of relic shards where a piece of equipment was, a line each)
-  for (const name of sum.shards ?? []) out.push({ kind: 'relic', id: 'shards', name, n: 1 });
-  for (const d of sum.ores ?? []) if (d.n > 0) out.push({ kind: 'ore', id: d.trait, name: ORES[d.trait]?.name ?? d.trait, n: d.n });
-  if (sum.relics > 0) out.push({ kind: 'relic', id: 'stand', name: sum.heldRelics ? `Boons (${sum.heldRelics} for holding the line)` : 'Boons', n: sum.relics });
-  return out;
 }

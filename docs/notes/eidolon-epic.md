@@ -82,7 +82,7 @@ fights won stay level.
   the new show plays instead of the sprite, the runs and the staged blow. It frames the creature's ground and the foes together
   (`epicFrame`) and holds the frame until the fight runs again. The freeze lands on the hit (`epicBeat`), with a soft flash of the
   element.
-- `ground` in the call's options (`main.ts`, `standView.ts`): a point of the ground, fractional and off the board too.
+- `ground` in the call's options (`main.ts`): a point of the ground, fractional and off the board too.
 
 **Askel, 6.8 s in full** (the painting's pass 0.4 to 1.7 s, then the show):
 

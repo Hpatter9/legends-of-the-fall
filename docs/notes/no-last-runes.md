@@ -34,7 +34,6 @@ wear it in. A boss's rune still leaves its trophy (`bossTrophy`, split out of `s
 - **`finishTower`**: the last fight is the last map's boss (`kind === 'boss' && t.maps && t.act >= t.maps`).
 - **The cursed path's prize**, promised by an event before the fight, is still paid on the last wave. It is a deal the player chose, not a
   drop. In practice it barely arises, as the events come between waves.
-- **The Last Stand** is endless and has no army of waves, so no fight there is known to be the last: it is unchanged.
 
 ## The draws
 

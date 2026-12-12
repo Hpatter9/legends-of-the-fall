@@ -1,5 +1,5 @@
 // (SPELLS-RETUNE, an owner-approved change of requirement, docs/notes/spells-retune.md: the greedy player of `tools/autoplay.ts` now casts the
-// king's spells as the page's Auto does, `botSpells`, and the armies, the daily, the Last Stand and the Calamity were retuned so the bars below
+// king's spells as the page's Auto does, `botSpells`, and the armies, the daily and the Calamity were retuned so the bars below
 // hold for that player; no bar was moved.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -174,7 +174,8 @@ test('the daily chest holds crowns and summoning stones (more with bonus stars),
     assert.equal(loot.kind, 'daily');
     assert.equal(openChest(m, 0), null, 'it opens once');
     assert.ok(m.crowns > crowns, 'crowns paid');
-    // (FIRST-HOUR 3, the owner's call: while the Last Stand and the Calamity are hidden the daily chest holds their moved stones too)
+    // (FIRST-HOUR 3, the owner's call: the daily chest holds the moved stones too: the Calamity's while it is hidden, the old endless mode's
+    //  while the Long Road is off)
     // (LONG-ROAD: a part share of the moved stones is paid a stone at a time, each chest by its date's turn, `dayTurn`)
     assert.equal(m.stones, DAILY_CHEST_STONES + bonus + movedStones('daily', dayTurn(20261021 + n)), 'a base of stones, one more for each bonus star, and the hidden modes\' moved stones');
     assert.deepEqual(m.unlocked, owned);

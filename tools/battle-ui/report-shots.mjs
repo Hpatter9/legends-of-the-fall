@@ -2,7 +2,6 @@
 import {launch,boot,calamityFight} from './command-lib.mjs';
 import {writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-if(process.argv[2]==='stand'){await import('./report-stand.mjs');process.exit(0);}
 const browser=await launch();
 const results=[];
 const only=process.argv[2];
@@ -122,19 +121,6 @@ try {
     await shot('calamity-victory-fixture','#towerMap');
     await page.evaluate(()=>{document.querySelector('.rtCard.ccCard').scrollTop=99999;});await shot('calamity-victory-end-fixture','#towerMap');
     await page.locator('.rtCard.ccCard > .primary').click();
-    // Last Stand: real entry, live controls and king-fall settlement on the temporary save.
-    await page.evaluate(()=>{const g=window.__game;g.meta.opened=['tower','castle'];g.openStand();});
-    await page.waitForTimeout(900);
-    if(await page.locator('.stPick').isVisible()){
-      await page.getByRole('button',{name:'Auto fill',exact:true}).click();await page.locator('.stPick .primary').click();
-    }
-    await page.locator('.stStart').waitFor({state:'visible'});await shot('stand-deploy','#stand');
-    await page.click('.stStart');await page.waitForTimeout(900);await shot('stand-live','#stand');
-    await page.evaluate(()=>{const s=window.__game.stand.state;s.king.hp=0;s.king.alive=false;s.b.phase='lost';});
-    await page.locator('.stEnd').waitFor({state:'visible',timeout:15000});await shot('stand-recap','#stand');
-    await page.emulateMedia({reducedMotion:'reduce'});await shot('stand-reduced','#stand');
-    await page.getByRole('button',{name:'Home',exact:true}).last().click();
-    assert.equal(await page.evaluate(()=>document.getElementById('stand').hidden),true);
     assert.deepEqual(errors,[]);
     record.completed=true;
     await ctx.close();

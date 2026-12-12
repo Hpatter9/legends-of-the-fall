@@ -51,7 +51,7 @@ Vain weaknesses that phase 1 left for later. Duels are phase 4; the heir's Blood
 - **Who flees.** A lieutenant or captain under 20% health may break off and run: a lieutenant 30%, a captain 15%, a warchief never
   (`FLEE`, `fleeOdds`). Elusive flees at 20% for certain; Craven flees at 30% for certain.
 - **How it is decided.** It is asked **once a fight**, the first time it acts under its share (`nemFlees`). The answer is a hash of the
-  fight's seed, the moment and the fighter (`FLEE_SALT`), never a draw from `b.rng`. The Last Stand never asks.
+  fight's seed, the moment and the fighter (`FLEE_SALT`), never a draw from `b.rng`.
 - **Running off** (`runOff`):
   - it calls "Flees!" and walks for its own back row (row 0) by the cheapest way round the others;
   - it leaves the board there, or once it has run for 8 s, with the summons' `fade`;
@@ -135,8 +135,7 @@ All of these are optional fields, read by `readWar` and `readGrudges`, which dro
   Nothing draws from `b.rng`.
 - **Every new hook is behind `Unit.nem`:** Grudge and Avenger in `nemHurt`; fleeing and the letting-go in `decide`; the Vengeful walk;
   Stitched in `nemSpare`; the Avengers' start in `fight`. The `Unit.avenge` cut in `cdOf` is set only by a nemesis's Avengers.
-- **The pinned fights hold:** `nemesis-regression` (63 army waves pinned before phase 1's hooks), `stand-regression` and
-  `ailments-identical`.
+- **The pinned fights hold:** `nemesis-regression` (63 army waves pinned before phase 1's hooks) and `ailments-identical`.
 
 ## Where phase 3 reads the design narrowly
 
@@ -272,7 +271,7 @@ npm run war-sim -- --seed 2
   - Phase 1's tests pass unchanged. One phase 2 test reads the News's newest line after a cheat, so a cheat's humiliation is told on that
     line. The same test's "a Might more, by the run's rule" now asserts the director's changed rule: a cheat gives no Might of its own. No
     test was loosened or removed.
-- **The pinned fights:** `nemesis-regression`, `stand-regression` and `ailments-identical` hold.
+- **The pinned fights:** `nemesis-regression` and `ailments-identical` hold.
 - **The fight HUD** (`node tools/combat-hud/probe.mjs`):
   - it gains a **taunt** case (`SCENES=taunt` runs it alone): a nemesis wearing a hero's trophy planned into the wave, its cut-in and the
     hero's answer measured over the deploy at 393x852, 360x780, 412x915, 360x640 and 393x852 with a 24 px top inset;

@@ -964,8 +964,6 @@
     "flawless": "Nobody fell over, not even on purpose.",
     "perfect": "The stars wish to be paid in apples.",
     "stage10": "Ten! The foes are short-staffed by now.",
-    "stage20": "The foes have asked for a union meeting.",
-    "stage30": "Thirty. The foes have started hiring temps.",
     "yokaiOnly": "No humans. Strictly a coincidence. A strict one.",
     "threeStar": "Three of a kind. It is not poker. It is a bit like poker.",
     "relics5": "Your pockets clink. Your heroes asked you to stop.",
@@ -978,8 +976,6 @@
     "stars50": "Stars, collected. Dusting, not included.",
     "daily1000": "Five dailies cleared. The foes have started setting an alarm for you.",
     "daily": "Same time tomorrow? The foes are free.",
-    "tower1": "Up the stairs, round and round. Mind the goat.",
-    "tower20": "Twenty floors. The lift is still not in.",
     "recruiter": "You have hired heroes. Duchess was not consulted."
   },
   "hero_story": {
@@ -4847,144 +4843,6 @@
             {
               "who": "duchess",
               "text": "Mehh."
-            }
-          ]
-        }
-      ]
-    },
-    "spire:10": {
-      "title": "Floor 10: It Was Shorter From Outside",
-      "blurb": "The endless tower, at floor 10.",
-      "cast": {
-        "hero": "hero",
-        "mate": "party:1",
-        "duchess": "duchess"
-      },
-      "shots": [
-        {
-          "caption": "Floor 10",
-          "lines": [
-            {
-              "who": "narrator",
-              "text": "The tower opens its tenth floor, and it is a good deal taller on the inside."
-            }
-          ]
-        },
-        {
-          "caption": null,
-          "lines": [
-            {
-              "who": "hero",
-              "text": "It was shorter from outside."
-            },
-            {
-              "who": "mate",
-              "text": "Everything is, from outside."
-            }
-          ]
-        },
-        {
-          "caption": null,
-          "lines": [
-            {
-              "who": "duchess",
-              "text": "Mehh."
-            },
-            {
-              "who": "narrator",
-              "text": "The goat had, as ever, been up this far before."
-            }
-          ]
-        }
-      ]
-    },
-    "spire:25": {
-      "title": "Floor 25: A Taller Hat",
-      "blurb": "The endless tower, at floor 25.",
-      "cast": {
-        "hero": "hero",
-        "mate": "party:1",
-        "duchess": "duchess"
-      },
-      "shots": [
-        {
-          "caption": "Floor 25",
-          "lines": [
-            {
-              "who": "narrator",
-              "text": "Twenty-five floors, and the tower has built itself a taller hat."
-            }
-          ]
-        },
-        {
-          "caption": null,
-          "lines": [
-            {
-              "who": "hero",
-              "text": "I thought we were nearly at the top."
-            },
-            {
-              "who": "mate",
-              "text": "The top has been moved. It sends its regrets."
-            }
-          ]
-        },
-        {
-          "caption": null,
-          "lines": [
-            {
-              "who": "duchess",
-              "text": "Mehh."
-            },
-            {
-              "who": "narrator",
-              "text": "The goat had, as ever, been up this far before."
-            }
-          ]
-        }
-      ]
-    },
-    "spire:50": {
-      "title": "Floor 50: The Stairs Wave",
-      "blurb": "The endless tower, at floor 50.",
-      "cast": {
-        "hero": "hero",
-        "mate": "party:1",
-        "duchess": "duchess"
-      },
-      "shots": [
-        {
-          "caption": "Floor 50",
-          "lines": [
-            {
-              "who": "narrator",
-              "text": "Fifty floors. The stairs have started to wave at people."
-            }
-          ]
-        },
-        {
-          "caption": null,
-          "lines": [
-            {
-              "who": "hero",
-              "text": "I do not think the stairs should be doing that."
-            },
-            {
-              "who": "mate",
-              "text": "It is only being friendly. I think."
-            }
-          ]
-        },
-        {
-          "caption": null,
-          "lines": [
-            {
-              "who": "duchess",
-              "text": "Mehh."
-            },
-            {
-              "who": "narrator",
-              "text": "The goat had, as ever, been up this far before."
             }
           ]
         }

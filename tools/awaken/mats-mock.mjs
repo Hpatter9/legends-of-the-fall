@@ -4,8 +4,7 @@
 //   node tools/awaken/mats-mock.mjs        (SIZES=393x852,360x780,412x915; pictures go to docs/samples/awaken-mats-mock-*.png)
 import * as esbuild from 'esbuild';
 import { mkdirSync, readFileSync } from 'node:fs';
-import { serve } from '../battle-ui/lib.mjs';
-import { launch } from '../stand/lib.mjs';
+import { serve, launch } from '../battle-ui/lib.mjs';
 
 const PORT = 8186;
 mkdirSync('out/shots', { recursive: true });

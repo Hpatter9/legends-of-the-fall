@@ -122,7 +122,7 @@ test('a waystone pays once, ever: the stones, crowns, shards and tomes, and the 
   assert.ok(third.paid && Number(m.longRoad?.paid) === 3);
   // (the table's first twenty; past it 40 stones and rising crowns)
   assert.equal(WAYSTONES.length, 20);
-  // (the stones the first sixteen pay, about what a daily player reaches in a year, are about the Last Stand's moved stones it takes back)
+  // (the stones the first sixteen pay, about what a daily player reaches in a year, are about the old endless mode's moved stones it takes back)
   assert.equal(WAYSTONES.slice(0, 10).reduce((n, r) => n + r.stones, 0), 117);
   assert.equal(WAYSTONES.slice(0, 16).reduce((n, r) => n + r.stones, 0), 206);
   assert.equal(WAYSTONES.reduce((n, r) => n + r.stones, 0), 283);

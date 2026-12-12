@@ -1,5 +1,5 @@
 // The healers' revive and their reworked kits (RPG-SPELLS batch 2, docs/notes/spells-b2.md, docs/notes/rpg-spells-design.md section 2):
-// the revive face on skill 2 (from level 10, 30% health, 30 s, once per ally per wave, two a wave, none in the Last Stand, never a summon,
+// the revive face on skill 2 (from level 10, 30% health, 30 s, once per ally per wave, two a wave, never a summon,
 // the nearest fallen first, no ultimate meter from it), Mass Resurrection and its Wall of Light, Spirit Guardians, Healing Mist and the
 // Wall of Thorns.
 import { test } from 'node:test';
@@ -133,7 +133,7 @@ test('a friend is raised once a wave at most; and two skill revives a wave, all 
   assert.equal(b.revives, REVIVE.PER_WAVE);
 });
 
-test('no revive in the Last Stand, and never a summon, a decoy or the king', () => {
+test('never a revive for a summon or a decoy', () => {
   const b = arena();
   const me = spawn(b, 'cleric', 3, 9, 10);
   const wolf = spawn(b, 'wolf', 3, 8);
@@ -146,8 +146,6 @@ test('no revive in the Last Stand, and never a summon, a decoy or the king', () 
   const x = spawn(b, 'knight', 2, 8);
   fell(b, x);
   assert.ok(reviveReady(b, me));
-  b.stand = { king: 999, at: { u: 0, v: 0 }, fields: {} };
-  assert.ok(!reviveReady(b, me), 'the fallen stay down in the Last Stand');
 });
 
 test("a revive is the healer's first choice when a friend lies fallen, and fills none of its ultimate's meter", () => {

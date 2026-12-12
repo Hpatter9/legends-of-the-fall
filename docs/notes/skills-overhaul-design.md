@@ -73,7 +73,7 @@ Contents:
   a book teaches a skill that can sit in either slot, and learned skills earn mastery ranks 1 to 3 by casts (rank 2 at 30, rank 3 at 100).
 - **Summons and shapes end with the wave.** Treants and wolves have no timer but are gone when the wave ends (each army wave is a new
   fight); a wraith lasts 8 s, the standard 10 s, the decoys 3 to 5 s. The Werewolf's form holds for the rest of the wave, Wild Shape 6 s,
-  Alter Self 5 s, Full Moon and Metamorphosis 7 s. Only the Last Stand, whose waves are one long fight, lets them run on.
+  Alter Self 5 s, Full Moon and Metamorphosis 7 s.
 - **The fight HUD** (`src/fightHud.ts`, `src/fightHudRules.ts`, `src/fightHud.css`; [battle-hud.md](battle-hud.md)): one row a hero with
   two wide skill chips; a party over five takes two columns of compact rows, each with two small chips stacked. The skill sheet has
   Skill 1, Skill 2 and Ultimate tabs and lists the tier lines. The unit info card ([unit-info.md](unit-info.md)) reads the same sheet.
@@ -344,7 +344,7 @@ Every skill a hero has (its own three, a learned one in a slot, and the ultimate
 - **Fielding the hero:** every wave the hero fights in (placed when the wave settles, won or lost) gives each of its **open** skills 2
   points, cast or not. A guard that rarely fires still grows, and so does a skill held back by a teammate's (the owner's "usage of the
   character").
-- **Auto-replay** counts half, as the books design's wear does; every other mode counts in full: the armies, the daily, the Last Stand,
+- **Auto-replay** counts half, as the books design's wear does; every other mode counts in full: the armies, the daily,
   the spire, the Calamity, quest battles.
 - It is counted when the wave settles, from the fight's `skill` events and its placed heroes, in the same step as XP and study. The
   renderer never writes it.
@@ -408,7 +408,7 @@ The books design's mastery (ranks 1 to 3 at 30 and 100 casts, for learned skills
 ### The rules
 
 - **A summon or a shape has a timer of fighting time.** It runs while a fight runs and **pauses between waves** (the deploy phase, the
-  wave card, events and the market). In the Last Stand, whose waves are one long fight, it simply runs on.
+  wave card, events and the market).
 - **It carries from wave to wave** with what is left of its timer and its health (a share), kept on the run's hero (`Owned.summons`,
   `Owned.form`). At the next wave's start, before the first tick, a summon stands on the free tile beside its caller nearest the foes (the
   `callSummon` tile rule), and a shape is put back on its hero (look, stats, rules).
@@ -471,7 +471,7 @@ With three chips:
   "Standard". Short names (Iaido, Volley) stay whole. A test checks every chip name is at most 8 letters and unique in its kit.
 - The row's height (38 px), the ultimate's pearl, the portrait's TAP and the cast banner are as now.
 
-### Compact rows (a party over five: the Last Stand's eight, a Calamity's ten)
+### Compact rows (a party over five: a Calamity's ten)
 
 Two columns of rows, as now (about 187 px each at 393). The chips' column widens from 40 to **44 px** and holds **three chips stacked,
 each 12 px high** with 1 px between (36 of the row's 38 px): the element edge and the cost number (12 px text, the game's smallest), the
@@ -485,7 +485,7 @@ The name and bars keep about 107 px.
   revive face as now. The tier lines are replaced by the **Skill level** list (section 5).
 - **The unit card** ([unit-info.md](unit-info.md)) reads the same sheets: Skill 3 is listed, locked below level 20 ("Opens at level 20").
 - **The hero sheet and the codex** list three skills and the ultimate; the "Tier 2, 3, 4" lines go.
-- Every screen is checked at 393x852, 360x780 and 412x915, with the Last Stand's eight and a Calamity's ten for the compact rows.
+- Every screen is checked at 393x852, 360x780 and 412x915, with a Calamity's ten for the compact rows.
 
 ---
 
@@ -502,7 +502,6 @@ On main, with the game's own seeded tools, recorded in the build's note:
 | The armies | `SAVES=32 node tools/curve/run.mjs cell ...`, `node tools/merge-two/run.mjs` cells and `tools/army-pace` |
 | The daily | `npm run daily-rate` |
 | The Calamity | `node tools/balance.mjs --no-tables --calamity --attempts 150` |
-| The Last Stand | `npm run stand-balance -- --levels 1,10,20,30,60,100 --attempts 60` |
 | The spire | merge-two's `spire:none` and `spire:max` cells |
 | Fight length, sim speed | the sweep's mean fight time; time per fight |
 | Pool income | `tools/skills/income.mjs` (new): each hero's SP or MP a second at levels 10, 20 and 30 |
@@ -516,7 +515,7 @@ hero level: about Level 1 at hero level 1 to 10, 2 at 20 to 30, 3 at 60, 4 at 10
   Level 1, and again at level 30 with every skill at Level 5. Parity is about the kits; skill levels lift every hero alike.
 - **Each grade:** a party of grade 2, 3 and 4 wins within 2 points of what it wins now at the same stages (`GRADE_BOOST` answers it).
 - **The modes** where they are now: each army's tries at its level within a step; the daily in 66 to 75%; the Calamity's map shares; the
-  Last Stand's mean wave at each level; the spire's median floor and first boss.
+  spire's median floor and first boss.
 - **Fight length within 10%** of now, and the sim no more than 5% slower a fight.
 
 ### How the balance moves, and what answers it
@@ -576,7 +575,7 @@ fight. Each later batch re-records the scenarios it moves and says which in the 
 | Classes and cooldowns | `src/sim/skillRules.ts` (the classes, the ranges, the breath, kit demand), `test/skill-rules.test.ts`, `tools/skills/income.mjs` | `heroKits.ts` (`Slot.cls`, `Slot.cd`, `HeroKit.slots`, `castHero` for N slots, `holding` made general, `RES.BREATH_MS`, the pool gaps gone), `kits/table.ts` (every slot's class, cost, cooldown), `kits/when.ts` |
 | No tier skills | | `tierSkills.ts` (removed), `abilities.ts` (`began` no longer runs riders), `battle.ts` (`addUnit` no `applyTierMods`), `heroKits.ts` (`costOf` no discount), `run.ts` (`GRADE_BOOST`), `calamity.ts` (`CAL_TIER`), `render/fx.ts` (the banner's words), `menuHeroes.ts`, `codexView.ts`, `tools/balance.ts` (`--tier-cap` goes), `tools/rank4` |
 | The third skills | `src/sim/kits/third.ts` (the 45 casts), `test/skill3.test.ts` | `kits/table.ts` (`TUNE3`, slot 3), `heroKits.ts` (`SKILL3_LEVEL`, `skill3Open`, `SKILL3_PACE`), the FX and sound tables keyed by skill (`signatures.ts`, `skillFx.ts`, `soundRules.ts`), `spellIcons.ts` |
-| Skill levels | `src/sim/skillLevels.ts` (points, levels, the table, the head start), `test/skill-levels.test.ts` | `meta.ts` (`skillUse`), the settle functions (`modes.ts`, the Stand's, the Calamity's, the daily's, auto-replay, quest battles), `run.ts` (`boostOf`: `skillLv`), `battle.ts` (slots built with their level, `castMods`), `recapView.ts`, the books' `books.ts` when built |
+| Skill levels | `src/sim/skillLevels.ts` (points, levels, the table, the head start), `test/skill-levels.test.ts` | `meta.ts` (`skillUse`), the settle functions (`modes.ts`, the Calamity's, the daily's, auto-replay, quest battles), `run.ts` (`boostOf`: `skillLv`), `battle.ts` (slots built with their level, `castMods`), `recapView.ts`, the books' `books.ts` when built |
 | Timers and carry | `src/sim/carry.ts` (save and restore summons and shapes between waves), `test/summon-timers.test.ts` | `abilities.ts` (`callSummon` timers), `kits/blades.ts` (`shift`, `boundSoul`), `kits/casters.ts` (`treeform`), `kits/monsters.ts` (`alterSelf`), `kits/callers.ts`, `ultimates.ts`, `run.ts` (`Owned.summons`, `Owned.form`), `battle.ts` (placing them at a wave's start) |
 | The page | | `fightHud.ts`, `fightHudRules.ts` (`chipOf` for 3, `sheetOf` with Skill 3, Class and Level), `fightHud.css`, `unitInfoRules.ts`, `menuHeroes.ts`, `codexView.ts`, `recapView.ts` |
 | Records | `docs/notes/skills-*.md` (a note a batch) | `updates.ts` (the director's entry), `docs/TASKS.md` |
@@ -603,8 +602,7 @@ Each batch is a branch of its own, measured and noted before the next; each runs
    wave card and recap lines, the tools' `--skill-level` and `--mastery auto`. *Tests: counting by mode, auto half, levels, the head
    start, a Level 1 fight hashes as batch 4.*
 6. **Summon and shape timers and the carry** (or adopt another worker's build): the timers, `Owned.summons` and `Owned.form`, placing at a
-   wave's start, the ends. *Tests: a wolf carried into wave 2 with its health and time; benched callers' summons dismissed; the Stand runs
-   on.*
+   wave's start, the ends. *Tests: a wolf carried into wave 2 with its health and time; benched callers' summons dismissed.*
 7. **The page:** three chips, the compact strip, chip names, the sheet's tabs and rows, the unit card, hero sheet, codex. *Shots at three
    sizes, fives and eights and tens.*
 8. **The full rebalance:** every mode measured together against batch 0; the global knobs last.

@@ -24,7 +24,7 @@ can differ (half an XP a hero at most). Every mode that pays lasting XP through 
 path), the daily, the quests. The bench XP (`benchXp`, a tenth of the fighters' mean) is unchanged, as the mean is. The spire and the
 Calamity, which pay their own heroes their run XP hero by hero (`fightXpByHero` in `climb.ts`), split the kills the same way (the owner's
 answer: keep half, and share in the spire and the Calamity too); their `CLIMB_XP` / `CALAMITY_XP` rates and the Library apply on top as
-before. The Last Stand keeps its own sharing (`stand.ts`).
+before.
 
 ## Measured (`node tools/xp-split/split.mjs`)
 

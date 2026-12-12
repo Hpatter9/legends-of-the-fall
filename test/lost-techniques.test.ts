@@ -23,7 +23,7 @@ import { bareBoard } from './bare';
 import { emptyStats } from '../src/sim/equipment';
 import { setModesHidden } from '../src/sim/hiddenModes';
 
-// (the Last Stand and the Calamity are hidden in the game for now; this file tests their own rules, which stay, so it shows them: docs/notes/hide-modes.md)
+// (the Calamity is hidden in the game for now; this file tests its own rules, which stay, so it shows it: docs/notes/hide-modes.md)
 setModesHidden(false);
 
 const DAY = 20260301;
@@ -152,7 +152,8 @@ test('the chains: three parts each, in order, the last a quest battle that pays 
     const key = q.id.replace(/^lost([A-Z][a-z]+).*/, '$1');
     chains.set(key, [...(chains.get(key) ?? []), q]);
   }
-  assert.equal(chains.size, 4);
+  // (STAND-GONE: the Long Dawn's chain, whose battle was the Last Stand's chapel, went with it; its book is paid by no chain now)
+  assert.equal(chains.size, 3);
   for (const [key, parts] of chains) {
     assert.equal(parts.length, 3, key);
     parts.forEach((q, i) => assert.equal(q.after, i ? parts[i - 1].id : undefined, `${q.id} follows the part before`));
@@ -161,14 +162,14 @@ test('the chains: three parts each, in order, the last a quest battle that pays 
     assert.ok(last.reward.book && bookById(last.reward.book)?.rarity === 'legendary', `${key} pays its book`);
     assert.ok(parts.slice(0, 2).every((q) => q.goal.kind !== 'battle' && !q.reward.book), key);
   }
-  assert.deepEqual([...LOST_QUESTS.filter((q) => q.reward.book).map((q) => q.reward.book)].sort(), [...LOST_IDS].sort());
+  assert.deepEqual([...LOST_QUESTS.filter((q) => q.reward.book).map((q) => q.reward.book)].sort(), LOST_IDS.filter((id) => id !== 'longDawn').sort());
   for (const q of LOST_QUESTS) assert.match(JSON.stringify(q.needs), /"n":30/, `${q.id} opens at level 30`);
 });
 
 const clearAll = (m: Meta): void => {
   for (const a of ARMIES) m.armies[a.id] = { waves: 15, best: 15, won: 15, clears: 1, stars: {} };
 };
-/** A save whose best hero is at level 30, with the Last Stand and the Calamity open. */
+/** A save whose best hero is at level 30, with the old climb and the Calamity open. */
 function levelled(m: Meta): void {
   m.xp = { ...m.xp, knight: 900_000_000 };
   m.opened = [...new Set([...(m.opened ?? []), 'tower', 'calamity'])];
@@ -215,8 +216,8 @@ test('a chain that needs a calling is not offered without one, and the last batt
   assert.equal(castOf(m, questBattleById('unwrittenLibrary')!)?.[0], 'wizard');
 });
 
-test('the four battles: a required hero, real foes, a boss with a name, a story before and after', () => {
-  assert.equal(LOST_BATTLES.length, 4);
+test('the three battles: a required hero, real foes, a boss with a name, a story before and after', () => {
+  assert.equal(LOST_BATTLES.length, 3);
   for (const qb of LOST_BATTLES) {
     assert.ok(questBattleById(qb.id) === qb, qb.id);
     assert.ok(LOST_QUESTS.some((q) => q.goal.kind === 'battle' && q.goal.battle === qb.id), `${qb.id} is opened by a chain's last part`);
@@ -232,8 +233,9 @@ test('the four battles: a required hero, real foes, a boss with a name, a story 
       assert.doesNotMatch(JSON.stringify(sc.shots), /\b(color|armor|honor|favor|neighbor)\b/i, `${sc.id}: British spelling`);
     }
   }
-  assert.deepEqual(castOf({ unlocked: ['cleric', 'priestess'] }, questBattleById('matinsChapel')!), ['cleric']);
-  assert.deepEqual(castOf({ unlocked: ['priestess'] }, questBattleById('matinsChapel')!), ['priestess']);
+  // (a slot of two: the first owned of them; the Long Dawn's chapel was the lost battle with one, `sweptFloor` has one too)
+  assert.deepEqual(castOf({ unlocked: ['cleric', 'priestess'] }, questBattleById('sweptFloor')!), ['cleric']);
+  assert.deepEqual(castOf({ unlocked: ['priestess'] }, questBattleById('sweptFloor')!), ['priestess']);
 });
 
 test('in a fight the reader casts its lost technique on its own (the AI knows when)', () => {

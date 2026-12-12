@@ -170,7 +170,7 @@ export const UNITS: Record<string, UnitDef> = {
   guestBosun: { id: 'guestBosun', name: 'The Bosun', side: 'hero', sheet: 'guest_bosun', scale: 0.4, hp: 280, atk: 8, def: 3, range: 1, moveMs: 700, atkMs: 1200, jump: 2, summon: true, role: 'A drunk bosun: keep him alive' },
   guestEnvoy: { id: 'guestEnvoy', name: 'The Envoy', side: 'hero', sheet: 'guest_envoy', scale: 0.4, hp: 240, atk: 4, def: 3, range: 1, moveMs: 800, atkMs: 1400, jump: 2, summon: true, role: 'An envoy of the Crown: keep them alive' },
   guestPrisoner: { id: 'guestPrisoner', name: 'The Prisoner', side: 'hero', sheet: 'guest_prisoner', scale: 0.4, hp: 200, atk: 4, def: 2, range: 1, moveMs: 800, atkMs: 1400, jump: 2, summon: true, role: 'A prisoner set free: keep them alive' },
-  // The Last Stand's ruler defends the central dais in melee; their hp remains the run's objective.
+  // The ruler, who fights in melee beside the heroes in the story's scenes.
   standKing: { id: 'standKing', name: 'The King', side: 'hero', sheet: 'stand_king', scale: 0.8, hp: 1000, atk: 24, def: 4, range: 1, moveMs: 1000, atkMs: 1500, jump: 1, summon: true, role: 'The ruler, defending the central dais' },
   boneArcher: { id: 'boneArcher', name: 'Skeleton Archer', side: 'foe', sheet: 'skeleton_archer', scale: 0.79, hp: 195, atk: 23, def: 3, range: 4, moveMs: 700, atkMs: 1400, jump: 2, shot: 'bone', role: 'Bone arrows, backs off' },
 };

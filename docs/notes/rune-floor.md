@@ -25,7 +25,6 @@ It applies wherever runes already drop, which is every run that has a rune bag:
   a wave is that wave won.
 - **The Calamity:** its fights (plain, elite, detours and each map's boss) settle through `finishTower`. A plain fight that found nothing, or
   whose find was not kept, now drops one; a map's boss two. The last map's boss drops none.
-- **The Last Stand:** has no runes at all (a `StandRun` has no bag), so it is unchanged.
 
 ## The draws
 
@@ -96,7 +95,7 @@ retune: weaker level I runes, the floor only from wave 2, or foes answering.
   (each checked by its level).
 - **The full suite:** on a merge of origin/main (0.713), `ef4cfbb5` (combat-zoom) and this branch, `npm test` passes 3802 of 3802.
 
-- `npm test -- rune-floor runes rune-float runes-page no-last-runes run armies daily trial stand calam muster quest autoplay hero-balance
+- `npm test -- rune-floor runes rune-float runes-page no-last-runes run armies daily trial calam muster quest autoplay hero-balance
   joint-rebalance ailments-identical nemesis-regression`: 463 pass, none failing. `npm run typecheck` and `npm run web` are clean.
 
 ## Shots

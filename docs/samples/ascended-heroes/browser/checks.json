@@ -15,7 +15,6 @@
     "promotion": true,
     "baseAndAwakenedAuras": true,
     "reducedMotion": true,
-    "lastStand": true,
     "offline": true,
     "errors": []
   },
@@ -35,7 +34,6 @@
     "promotion": true,
     "baseAndAwakenedAuras": true,
     "reducedMotion": true,
-    "lastStand": true,
     "offline": false,
     "errors": []
   },
@@ -55,7 +53,6 @@
     "promotion": true,
     "baseAndAwakenedAuras": true,
     "reducedMotion": true,
-    "lastStand": true,
     "offline": false,
     "errors": []
   },

@@ -3,8 +3,8 @@
 **Withdrawn before release (RELEASE-TRIM, [release-trim.md](release-trim.md)):** the Assault and everything here that only it used are gone from the game; this note is kept as the record of what was built. The nine hold sheets (`src/art/assault/`) stay, as every battlefield's floor and set pieces.
 
 Branch `claude/hold-sound`, from main 0.452.0. The ask: make sure the Assault's nine holds, the new scenes, the battle changes and the new
-menus all have fitting sound; audit what plays, fill the gaps with the game's own engine, and list what needs a call. The Calamity and the
-Last Stand are hidden (`src/sim/hiddenModes.ts`) and were skipped.
+menus all have fitting sound; audit what plays, fill the gaps with the game's own engine, and list what needs a call. The Calamity is
+hidden (`src/sim/hiddenModes.ts`) and was skipped.
 
 I cannot hear sound. Every level below was set by measuring the page's own output (`tools/audio-mix/measure.mjs`, LUFS), and every hook was
 checked in Chromium by what the engine says it is doing (`__audioDebug()`) and which cues fired (`__sfxLog`). How the new cues and beds

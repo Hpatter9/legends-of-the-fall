@@ -120,7 +120,7 @@ function inPage([STALL, LONG, HELD, SLOW]) {
     const p = g.eid?.p;
     return {
       phase: b?.phase, t: b?.t, pause: b?.pause, area: b?.board?.area, acc: Math.round(g.acc), speed: g.speed, ticker: g.app?.ticker?.started,
-      homeUp: g.homeUp, standOn: g.standOn, auto: !!g.auto, sceneHold: g.sceneHold, hudHolding: g.hud?.holding, eidSheet: g.eid?.sheetOpen, eidHolds: g.eid?.holds,
+      homeUp: g.homeUp, auto: !!g.auto, sceneHold: g.sceneHold, hudHolding: g.hud?.holding, eidSheet: g.eid?.sheetOpen, eidHolds: g.eid?.holds,
       duelHolding: g.duelShow?.holding, revive: g.revive ? { started: g.revive.started } : null, intro: !!g.intro, endWait: Math.round(g.endWait ?? 0),
       queue: q ? { phase: q.phase, left: Math.round(q.left), stopLeft: Math.round(q.stopLeft), since: q.since, stage: q.stageName, clock: Math.round(q.clock), waiting: q.waiting, holds: q.holdsBattle, current: q.current ? { unit: q.current.unit, kind: q.current.kind, name: q.current.name, shape: q.current.shape, show: q.current.show, stages: q.current.stages } : null } : null,
       eidolon: p ? { id: p.e.id, t: Math.round(p.t), releasing: p.releasing, struckDone: p.struckDone, shot: p.shot, stopLeft: Math.round(p.stopLeft), beats: p.beats, resume: p.m.RESUME } : null,
@@ -158,7 +158,7 @@ function inPage([STALL, LONG, HELD, SLOW]) {
       }
       wd.clock += 33;
       const b = g.b;
-      const fighting = !!b && b.phase === 'fight' && !g.homeUp && !g.standOn;
+      const fighting = !!b && b.phase === 'fight' && !g.homeUp;
       // (the fight's clock, and everything that may rightly hold it for a while: a show's or a call's own clock)
       const q = g.ultm?.queue;
       const sign = `${b?.t}|${q?.seq}|${Math.round(q?.clock ?? 0)}|${Math.round(g.eid?.p?.t ?? -1)}|${g.eid?.p?.stopLeft ?? 0}`;
@@ -188,7 +188,7 @@ function inPage([STALL, LONG, HELD, SLOW]) {
     wd.frames++;
     const g = window.__game;
     const b = g?.b;
-    const fighting = !!b && b.phase === 'fight' && !g.homeUp && !g.standOn;
+    const fighting = !!b && b.phase === 'fight' && !g.homeUp;
     if (fighting && !wd.hidden && now > wd.quiet) {
       wd.fightFrames = (wd.fightFrames ?? 0) + 1;
       wd.fightMs = (wd.fightMs ?? 0) + Math.min(gap, 5000);

@@ -29,9 +29,6 @@ export const HORN = {
   FOE: 1,
   /** An auto-replay's share. */
   AUTO: 0.5,
-  /** The Last Stand's share (its boss waves come every fifth wave and its foes in hundreds), and the most one run adds. */
-  STAND: 0.5,
-  STAND_CAP: 300,
 };
 
 /** The save's Eidolons: the horn's fill, those bound, the one chosen to answer, how often it has been blown, the Eidolons whose first call
@@ -99,13 +96,6 @@ export function hornGain(f: HornFight): number {
   if (!f.won || f.counts === false || f.called) return 0;
   const boss = f.boss === 'elite' ? HORN.ELITE : f.boss ? HORN.BOSS : 0;
   return (boss + Math.max(0, f.foes) * HORN.FOE) * (f.auto ? HORN.AUTO : 1);
-}
-
-/** The Last Stand's gain for a run (one long fight): its boss waves won and the foes slain, at the Stand's share, at most `STAND_CAP`; none
- *  when an Eidolon was called in it. */
-export function standHornGain(bossWaves: number, foes: number, called = false): number {
-  if (called) return 0;
-  return Math.min(HORN.STAND_CAP, (Math.max(0, bossWaves) * HORN.BOSS + Math.max(0, foes) * HORN.FOE) * HORN.STAND);
 }
 
 /** The ordinary foes a fight's heroes have slain so far: fallen foes that are not bosses or elites (their adds count). */

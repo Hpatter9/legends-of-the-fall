@@ -24,7 +24,6 @@ function onShow(e: HTMLElement | null): HTMLElement | null {
 /** Where each system's tip points, found afresh each time it is asked. */
 export const SYSTEM_FINDERS: Partial<Record<TipId, () => HTMLElement | null>> = {
   calamity: () => onShow(q('#hmCalamity')),
-  tower: () => onShow(q('#hmTower')),
   talents: () => onShow(byText('#hmSheet button, #ptSheet button', 'Open talents')),
   castle: () => onShow(q('.bcard .buildBtn')),
   spellbook: () => onShow(q('.lbHead')),

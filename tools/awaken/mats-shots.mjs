@@ -4,8 +4,7 @@
 // victory screen, an army's card (what it drops), an army's first clear (its result screen), and a gold chest holding ores.
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
-import { serve } from '../battle-ui/lib.mjs';
-import { launch } from '../stand/lib.mjs';
+import { serve, launch } from '../battle-ui/lib.mjs';
 
 const PORT = Number(process.env.PORT ?? 8186);
 mkdirSync('out/shots', { recursive: true });

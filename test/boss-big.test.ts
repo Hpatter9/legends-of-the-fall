@@ -43,7 +43,7 @@ function untilLand(b: Battle, n: number): BattleEvent[] {
   return [];
 }
 
-test('every boss has one or two signatures of its own: each army boss, the Calamity guardians and the Last Stand bosses', () => {
+test("every boss has one or two signatures of its own: each army boss, the Calamity guardians and the boss bands' bosses", () => {
   const all = new Set([...BOSS_IDS, ...CAL_BOSSES, ...ARMIES.flatMap((a) => bossesOf(a).map((x) => x.id)), ...BOSS_BANDS.map((n) => FOE_BANDS[n][0])]);
   const keys: string[] = [];
   for (const id of all) {

@@ -105,8 +105,7 @@ sigil when it is full.* She now stands in the Sanctum's **Pact Gallery** (a row 
 
 ### 5. Filling the sigil
 
-Every boss wave won adds to the sigil: an army's mid-boss or last boss, the daily's two bosses, a Calamity guardian, a Last Stand
-boss wave (at half). The wave recap shows it: "+100 sigil · 640/1000". About ten boss waves fill it: five army runs, or a few days of
+Every boss wave won adds to the sigil: an army's mid-boss or last boss, the daily's two bosses, a Calamity guardian. The wave recap shows it: "+100 sigil · 640/1000". About ten boss waves fill it: five army runs, or a few days of
 play. Full, the ring burns gold and the recap says: *The sigil is full. A great summon will answer your call.* It waits, full, for as
 long as the player likes; boss waves won meanwhile add nothing.
 
@@ -202,7 +201,7 @@ All offers are drawn by the simulation's rules from a side stream of the save's 
 
 ### Goals the game can track
 
-Every goal is something the game already settles after a fight or a run (`settleRun` in `modes.ts`, `settleStand`, the Calamity's
+Every goal is something the game already settles after a fight or a run (`settleRun` in `modes.ts`, the Calamity's
 settle, `settleDaily`) or a tap on a place. Progress is counted in one pure function, `noteQuests(m, ctx)`, called beside
 `checkAchievements` with the same context (`AchievementCtx`: the finished `Battle`, won or lost, the stage, the stars, the run, the
 meta) plus the fight's `FightStats` tally and the mode.
@@ -222,7 +221,6 @@ meta) plus the fight's `FightStats` tally and the mode.
 | `combo` | set off N duo combos | `duoCombo` events (`noteCombos`) |
 | `mvp` | hero X is the MVP of N wins | `mvpOf` |
 | `clearDaily` | clear N dailies (first plays only) | `settleDaily` |
-| `standWave`, `standRoom`, `holdLine` | reach wave N of the Last Stand, reach a room (act), hold the line at an act's end | `settleStand`, `Meta.standAct`, `holdTheLine` |
 | `calGuardian`, `calClear` | fell the Calamity's region guardian N, clear it whole (optionally on an ascension) | the Calamity's settle, `ascCleared` |
 | `battle` | win quest battle X | the quest battle's settle |
 | `visit` | take something to someone (the Summoner, the keeper, the ruler) | a tap on that place, from the quest card |
@@ -434,11 +432,11 @@ last boss on Normal (a party around level 22 to 28). Boss: **Hrimvald, the Winte
 - **It fills across fights** by the rules in [balance](#balance-numbers): chiefly **+100 for each boss wave won** (about ten boss
   waves fill it). Lost fights add nothing. A fight in which a summon was called adds nothing to the sigil.
 - **Full, it waits** for as long as the player likes. Gains while full are lost (the recap says "full").
-- **The player calls it, by hand, in any fight of any mode** (army, daily, Last Stand, Calamity, quest battles). Calling empties it to
+- **The player calls it, by hand, in any fight of any mode** (army, daily, Calamity, quest battles). Calling empties it to
   0. **Auto never calls it**: the page's Auto, the bot (`autoplay.ts`), the auto-replay and the balance tools never touch it. A player
   may still tap it by hand while Auto is on.
-- **At most one call a fight** (the Last Stand's whole run is one fight, so one call a run). A call can only be made while the fight
-  is on (not in deploy, not between waves, not in the Last Stand's retreat or choice).
+- **At most one call a fight.** A call can only be made while the fight
+  is on (not in deploy, not between waves).
 
 ### Which summon answers
 
@@ -452,15 +450,15 @@ Called, a summon strikes **the whole board** at once:
 
 | Struck | Takes |
 | --- | --- |
-| Every ordinary foe (field foes, a summoner's adds, the Last Stand's foes in the room) | its whole health: it falls |
+| Every ordinary foe (field foes, a summoner's adds) | its whole health: it falls |
 | An elite (the armies' tier elites, the Calamity's elites and mini-bosses) and every mid-boss | **65%** of its full health |
-| A final boss (an army's last, the daily's boss of the day, a Last Stand boss wave's boss, a quest battle's boss) | **45%** of its full health |
+| A final boss (an army's last, the daily's boss of the day, a quest battle's boss) | **45%** of its full health |
 | A Calamity guardian | **40%** of its full health |
 
 - A boss already under its share falls. A boss pushed past its phase line (`bossPhases.ts`) enters its phase as usual.
 - It cannot be dodged or blocked and ignores shields and defence (it is a set share, not a blow), so it is as strong at level 1 in the
   Calamity as at level 100 in an army's Mythic tier.
-- Foes still to come (the Last Stand's queue, a wave's later spawns) are not touched.
+- Foes still to come (a wave's later spawns) are not touched.
 - Then the summon's **rider**, different for each (see [the six](#the-six-great-summons)): burning ground, a freeze, ultimates
   charged, the fallen raised, stone skin, a drain. The rider is what makes the choice matter.
 
@@ -540,14 +538,14 @@ Parade 65, the Golem Forge 74; Hard is about level 45, Elite about 60, `difficul
 | # | Name | Element | Opens | Giver | Parts | Expected to be bound | Its trial |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **Ossery, the Ember Matron** | fire | the Orc Warband cleared | the Summoner | 3 | around the Undead Legion (levels 5 to 12), the first week | none |
-| 2 | **Hrimvald, the Winter Stag** | ice | the Beast Packs cleared | a passing hunter | 4 | around the Wildwood (levels 20 to 28) | as the Wildwood's last boss on Normal |
-| 3 | **Solenne, the Last Lantern** | light | the Wildwood cleared | Gwen Tallow | 5 | the Labyrinth to the Ogre Clans (levels 35 to 45) | as the Ogre Clans' last boss on Normal |
-| 4 | **Caeldra, the Storm Heron** | lightning | the Labyrinth cleared | the ruler (a Royal charge) | 5 | the Infernal Host (levels 50 to 60) | as the Infernal Host's last boss on Normal |
-| 5 | **Grundmor, the Sleeping Hill** | earth | the Infernal Host cleared | Duchess | 5 | the Golem Forge and the Hard tiers (levels 65 to 75) | as the Golem Forge's last boss on Normal |
+| 2 | **Hrimvald, the Winter Stag** | ice | the Beast Packs cleared | a passing hunter | 3 | around the Wildwood (levels 20 to 28) | as the Wildwood's last boss on Normal |
+| 3 | **Solenne, the Last Lantern** | light | the Wildwood cleared | Gwen Tallow | 4 | the Labyrinth to the Ogre Clans (levels 35 to 45) | as the Ogre Clans' last boss on Normal |
+| 4 | **Caeldra, the Storm Heron** | lightning | the Labyrinth cleared | the ruler (a Royal charge) | 4 | the Infernal Host (levels 50 to 60) | as the Infernal Host's last boss on Normal |
+| 5 | **Grundmor, the Sleeping Hill** | earth | the Infernal Host cleared | Duchess | 4 | the Golem Forge and the Hard tiers (levels 65 to 75) | as the Golem Forge's last boss on Normal |
 | 6 | **Velmoth, the Hollow Moon Moth** | dark | the Calamity cleared once | a rift voice | 5 | the Elite tiers (levels 80 to 95) | as the Golem Forge's last boss on Elite |
 
-A part that needs a mode not yet open (the Last Stand opens at 12 army stars, the Calamity at 16) says so: "Opens with the Last
-Stand (12 army stars)". The chains can be worked on side by side; each one's parts go in order. Every summon strikes with the same
+A part that needs a mode not yet open (the Calamity opens at 16 army stars) says so: "Opens with the
+Calamity (16 army stars)". The chains can be worked on side by side; each one's parts go in order. Every summon strikes with the same
 strength ([the attack](#the-attack-the-same-strength-for-all-six-each-its-own-rider)): the later ones are not stronger, only harder to
 win, and their riders are the more powerful ones.
 
@@ -579,14 +577,13 @@ blue-white eyes; snow falls only round it.
 *Attack*: **The Long Frost**. It stamps once and a wave of ice rolls out across the whole board.
 *Rider*: every foe left is frozen for 5 s (a boss is slowed by half for 6 s instead).
 
-*Chain* (a frost-bitten hunter passing the camp; prologue "Tracks in the Snow"; 4 parts):
+*Chain* (a frost-bitten hunter passing the camp; prologue "Tracks in the Snow"; 3 parts):
 
 | Part | Goal | Beat | Piece |
 | --- | --- | --- | --- |
 | 1 | Win 5 waves of the Beast Packs with Vuk on the field | Vuk keeps finding antler-marks on trees taller than towers | the Antler Shard |
 | 2 | Quest battle **The Frozen Meadow** ([above](#worked-examples)) | the Rime Alpha wore a bell of clear ice | the Rime Bell |
-| 3 | Reach wave 10 of the Last Stand | in the library's window the frost draws a stag's head, and stays | the Frost Window |
-| 4 | **Trial: The Winter Stag** ([worked example 5](#worked-examples)): Vuk must fight | it kneels in the snow | the Stag's Consent |
+| 3 | **Trial: The Winter Stag** ([worked example 5](#worked-examples)): Vuk must fight | it kneels in the snow | the Stag's Consent |
 
 Binding line: a long low call, like ice breaking on a lake. (It does not speak. Vuk: "It says it's glad. I think.")
 
@@ -596,18 +593,16 @@ Binding line: a long low call, like ice breaking on a lake. (It does not speak. 
 the colours of chapel windows across the ground; a quiet, mournful face. Kind, solemn.
 
 *Attack*: **Dawnward**. She lifts the lantern and the night of the board breaks: a sunrise sweeps across from her, searing every foe.
-*Rider*: every fallen hero rises at 60% health; every hero is healed to full, cleansed of ailments and shielded for 3 s. (The Last
-Stand's king is healed 30% too.)
+*Rider*: every fallen hero rises at 60% health; every hero is healed to full, cleansed of ailments and shielded for 3 s.
 
-*Chain* (Gwen Tallow; the lantern over the bar that never goes out; prologue "The Lamp Over the Bar"; 5 parts):
+*Chain* (Gwen Tallow; the lantern over the bar that never goes out; prologue "The Lamp Over the Bar"; 4 parts):
 
 | Part | Goal | Beat | Piece |
 | --- | --- | --- | --- |
 | 1 | Beat the Lich King on Hard with Selam, Linnea or Karim on the field (stand-ins Kwame, Minh) | the lich's crown held a wick that would not char | the Wick |
 | 2 | Heal 20,000 health in fights, in any mode | Gwen: "My lamp's brighter. You've been doing good work, haven't you?" | the Oil of Mercy |
 | 3 | Quest battle **Vigil at the Chapel**: Karim (stand-ins Kwame, Minh) and Selam or Linnea (stand-ins Natsu, Ravi) hold the chapel against four waves of the dead | the dead came for the chapel's last glass; it held | the Glass |
-| 4 | Reach the chapel in the Last Stand (act III) | the chapel's candle lights itself as the king walks in | the Flame |
-| 5 | **Trial: The Last Lantern**: Selam or Linnea must fight (stand-ins Natsu, Ravi) | she lowers the lantern and weeps light | the Lantern's Vow |
+| 4 | **Trial: The Last Lantern**: Selam or Linnea must fight (stand-ins Natsu, Ravi) | she lowers the lantern and weeps light | the Lantern's Vow |
 
 *Her trial* (the chapel at night; as the Ogre Clans' last boss on Normal): she sets **lanterns** on three tiles that heal her and her
 lantern-bearers while they burn (the heroes must put them out: a lantern is a small foe); **Mercy's Wall**, a shield on herself every
@@ -624,15 +619,14 @@ rain; small storms crackle in its wake.
 *Attack*: **Heronstrike**. It folds its wings and dives; hundreds of bolts fall across the board as it passes.
 *Rider*: every hero's ultimate meter gains half its fill (those below level 30 gain skill charge instead), and the king gains 5 mana.
 
-*Chain* (the ruler's Royal charge; prologue "By Royal Word"; 5 parts):
+*Chain* (the ruler's Royal charge; prologue "By Royal Word"; 4 parts):
 
 | Part | Goal | Beat | Piece |
 | --- | --- | --- | --- |
 | 1 | Beat the Shaman King (the Ogre Clans' mid-boss) with Kazan or Kurogane on the field (stand-ins Ayame, Natsu) | the tengu know of a heron that fishes in clouds | the Heron's Eye |
 | 2 | Quest battle **The Bell Tower in the Storm**: Malia (stand-ins Kenji, Ravi) and Minjun (stand-ins Natsu, Ayame) climb a tower in the rain against the Golem Forge's iron golems | the tower's bell is a lump of stormglass | the Stormglass |
-| 3 | Reach wave 20 of the Last Stand | the library holds the old pact, copied out by a careful hand | the Rain-Oath |
-| 4 | Fell the Calamity's first guardian | a feather of blue fire, caught in the rift's wind | the Thunder Quill |
-| 5 | **Trial: The Storm Heron**: Malia must fight (stand-ins Kenji, Ravi) | it lands on the tower's top and bows its head | the Storm's Word |
+| 3 | Fell the Calamity's first guardian | a feather of blue fire, caught in the rift's wind | the Thunder Quill |
+| 4 | **Trial: The Storm Heron**: Malia must fight (stand-ins Kenji, Ravi) | it lands on the tower's top and bows its head | the Storm's Word |
 
 *Its trial* (the bell tower's roof, a high platform with drops: `height.md`; as the Infernal Host's last boss on Normal): **Chain
 Bolt** jumps through the back row; **Dive**, a line attack down a whole column (it leaves its post and lands at the far end);
@@ -649,18 +643,16 @@ moss for brows, eyes of amber, roots for a beard; the keep's crest carved into i
 
 *Attack*: **The Keep Stands**. It rises out of the ground behind the heroes and brings its fist down on the far side of the board;
 the quake runs through every foe.
-*Rider*: the heroes take half damage for 10 s ("stone skin"); a boss is stunned for 2 s. (In the Last Stand, the room's broken walls
-mend.)
+*Rider*: the heroes take half damage for 10 s ("stone skin"); a boss is stunned for 2 s.
 
-*Chain* (Duchess; she keeps digging in the courtyard; prologue "The Goat Who Dug"; 5 parts):
+*Chain* (Duchess; she keeps digging in the courtyard; prologue "The Goat Who Dug"; 4 parts):
 
 | Part | Goal | Beat | Piece |
 | --- | --- | --- | --- |
 | 1 | Beat the Minotaur Champion on Hard with Kwame or Minh on the field | under the Labyrinth's floor, the maze's stones remember an older wall | the Hill's Knuckle |
 | 2 | Quest battle **Under the Courtyard** ([above](#worked-examples)) | a fist of stone with the keep's crest | the Hill's Heart |
-| 3 | Reach the throne room in the Last Stand (act IV) | under the throne, a word carved into the foundation stone | the Waking Word |
-| 4 | Fell the Calamity's second guardian | the rift's floor is the same stone as the keep's | the Rift Stone |
-| 5 | **Trial: The Sleeping Hill**: Kwame or Minh must fight; Duchess fights too | it settles back into the ground, one eye open | the Hill's Leave |
+| 3 | Fell the Calamity's second guardian | the rift's floor is the same stone as the keep's | the Rift Stone |
+| 4 | **Trial: The Sleeping Hill**: Kwame or Minh must fight; Duchess fights too | it settles back into the ground, one eye open | the Hill's Leave |
 
 *Its trial* (the keep's courtyard, the hill rising under it; as the Golem Forge's last boss on Normal): **Rise**, the board's middle
 lifts a level (a terrain change, as the layouts' heights), splitting the party; **Wall of Old Stone**, a line of wall tiles that the
@@ -713,7 +705,6 @@ Fourteen, across the givers. "Needs" is when it may be offered.
 | **The Pilgrim's Road** | a pilgrim (passerby) | Wildwood cleared | Win 3 waves of the Wildwood with a healer on the field | 200 crowns, ores |
 | **Word from the Capital** | a royal messenger (passerby) | castle open | Set off 3 duo combos | 180 crowns, 2 stones |
 | **By My Word: the Banners** | the ruler (Royal charge) | 3 armies cleared | Clear any army on Hard | 600 crowns, a gold chest |
-| **By My Word: the Long Night** | the ruler (Royal charge) | Last Stand open | Reach wave 20 of the Last Stand | 500 crowns, 5 stones, +100 sigil |
 | **The Warlord's Map** (spoils) | after an army's last boss | that boss beaten | Clear the next army's wave 8 | 250 crowns, a silver chest |
 | **What the Rift Wants** | a rift voice (Calamity) | Calamity open | Win a Calamity crossing with an elite | 300 crowns, ores |
 | **Duchess's Hat Emergency** | Duchess | her haystack found once | Win 5 fights with Duchess on the field | a new Duchess hat (a fourth cosmetic) |
@@ -749,7 +740,6 @@ daily's chest plus; nothing pays like a first army clear, so quests add to the m
 | An army's boss wave won (mid-boss or last boss, any tier), by hand | **100** | 2 a run (the Wildwood 3): a run is 200 to 300 |
 | The same, in an auto-replay | **25** | auto runs are 10 a day (`AUTO_TICKETS`); at 100 each they would fill it twice a day |
 | The daily's two boss waves (the mid-boss and the boss of the day), first play of the date | **100** each | a practice replay adds nothing |
-| A Last Stand boss wave (every 5th wave) | **50** each, at most **200** a run | a strong Stand reaches wave 30 or more: 6+ boss waves |
 | A Calamity guardian | **100** each (3 a run) | |
 | A Calamity elite or mini-boss | **25** | |
 | A quest battle's boss | **100** | first win only |
@@ -767,7 +757,7 @@ every day and a half; a lighter player (one run, the daily) every three or four 
 | --- | --- | --- |
 | Ordinary foes | 100% (they fall) | `GREAT.FIELD` |
 | Elites and mid-bosses | 65% | `GREAT.ELITE` |
-| Final bosses (army, daily, Last Stand, quest battle) | 45% | `GREAT.BOSS` |
+| Final bosses (army, daily, quest battle) | 45% | `GREAT.BOSS` |
 | Calamity guardians | 40% | `GREAT.GUARDIAN` |
 
 ### By mode
@@ -776,11 +766,10 @@ every day and a half; a lighter player (one run, the daily) every three or four 
 | --- | --- | --- |
 | **Army** | as above, once a fight | the main stage; a summon can carry a party through a wall boss once, and the next try is without it |
 | **Daily** | as above; the day's record counts it | the owner's "any mode"; the daily is one try a day, so a call there is a real choice |
-| **Last Stand** | once a run (one long fight); the room's foes fall, the queue does not | the queue keeps coming, so it buys breathing room, not a win |
 | **Calamity** | as above, guardians at 40% | the guardians are the run's walls (16% of greedy-bot runs clear it whole); 40% keeps ascension meaningful |
 | **Quest battles** | as above | |
 | **Trials** (a great being) | the being takes 25%; its adds fall | a bound summon helps but cannot carry the test of the next |
-| **The spire** | the old tower now opens as the Last Stand (`onTower` opens `openStand`); if a spire mode returns, it is as an army | |
+| **The spire** | no longer a mode of its own; if a spire mode returns, it is as an army | |
 
 ### The trials
 
@@ -861,7 +850,7 @@ All text 12 px or more, no bold under 12 px, as the menus are now; nothing sidew
 
 | Part | New files | Hooks in shared files |
 | --- | --- | --- |
-| Quest rules | `src/sim/quests.ts` (offers, take, `noteQuests`, hand in, chains), `src/sim/questData.ts` (quests, chains, lines), `test/quests.test.ts` | one call each in `settleRun` (`modes.ts`), `settleStand` (`stand.ts`), the Calamity's settle, `settleDaily`; `meta.ts` (two optional fields, `loadMeta` reads them) |
+| Quest rules | `src/sim/quests.ts` (offers, take, `noteQuests`, hand in, chains), `src/sim/questData.ts` (quests, chains, lines), `test/quests.test.ts` | one call each in `settleRun` (`modes.ts`), the Calamity's settle, `settleDaily`; `meta.ts` (two optional fields, `loadMeta` reads them) |
 | Quest battles | `src/sim/questBattles.ts` (`questArmy`, `questRun`), `test/quest-battles.test.ts` | `run.ts` (`RunMode` kind `quest`, `waveArmyOf`); `party.ts` (locked slots); `main.ts` (start, the run slot, Fight! check); `benchDrop.ts` (no bench once begun) |
 | The tavern | `src/questLog.ts`, `src/questCard.ts`, `src/quests.css`; keeper and board art | `home.ts` (the Heroes tab opens the tavern; the badge; the chip on the Battle tab); `tavern.ts` (the keeper, the board, the "!" patrons, the Quests button); `render/tavernSpots.ts` (the keeper's and the board's spots) |
 | Passersby, ruler, Duchess, rift | `src/passerby.ts` | `camp.ts` (a walking figure), `castle.ts` (the throne's tap), `render/duchessRules.ts` ("!"), `calamityView.ts` / `sanctuaryView.ts` (the rift voice) |

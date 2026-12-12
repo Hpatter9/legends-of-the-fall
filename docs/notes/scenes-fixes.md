@@ -1,7 +1,7 @@
 # Cinematic fixes (SCENES-002)
 
 Five asks from the owner about the cinematics (`docs/notes/cinematics.md`), done on `claude/scenes-fixes`. Seen scenes are still kept in
-`Meta.scenes`, and every scene id is unchanged (the Last Stand's are still `spire:10`, `spire:25`, `spire:50`), so a save's seen list
+`Meta.scenes`, and every scene id is unchanged, so a save's seen list
 still matches. One optional field is new: `Meta.bossCards`.
 
 ## 1. The losing scene only on a real defeat
@@ -29,13 +29,12 @@ Geometry") used to be queued as soon as a fight was lost, before a heart revived
   none; junk is dropped). The boss bar still names the boss during the fight.
 
 Scenes due only once: the heralds (`calBoss` 1 to 6), the Calamity's reveal and end, the daily's boss, the first elite, Mythic,
-Ascension 1, the armies' last stands, the Last Stand's milestones and the forms. The test walks every one of them.
+Ascension 1, the armies' last-stand scenes and the forms. The test walks every one of them.
 
 ## 3. The king is always the player
 
 "Duchess isn't the king." The player is the king of the Last Keep. Duchess is the court goat, "Her Grace", and never the king. The scene
-kit can show the king: the Last Stand's king is a fighter (`unit:standKing`, its sheet `stand_king.png`), so it stands in the scenes
-that talk about him.
+kit can show the king, so he stands in the scenes that talk about him.
 
 | Where | Before | After |
 | --- | --- | --- |
@@ -45,7 +44,7 @@ that talk about him.
 | Duchess in a fight | "Does she fight for the crown, or ..." | "Does she fight for your side, or ..." (the hero still answers "That is Her Grace the Duchess.") |
 | A win's result line | "High praise indeed from a sovereign goat." | "High praise indeed from the court goat." |
 
-The other words were checked (the quips, the tips, the results, the codex lore, the king's Last Stand lines, the foes' lines): the rest call the
+The other words were checked (the quips, the tips, the results, the codex lore, the foes' lines): the rest call the
 player the king (the heroes' "majesty") and Duchess a goat. `docs/lines/new-lines.json` was brought in step (`test/new-lines.test.ts`).
 
 ## 4. The Calamity's scenes wait for the Calamity
@@ -63,22 +62,7 @@ mode: "Every army in the land is marching on the Last Keep. Some brought packed 
 - `Scene.calamity` marks a scene of the Calamity's story; `dueScene` skips one while the Calamity is shut. Marked: Gorvak, the reveal, the
   five other heralds, the Calamity's end and Ascension 1. (They come only in a Calamity run anyway; the mark keeps it so.)
 
-## 5. No towers: a breach, a throne room, a portal and the void
-
-### The Last Stand's milestones (waves 10, 25 and 50)
-
-The old tower's floors (`spire:*`, "the endless spire", storeys, spiral steps) are now the Last Stand's own story: the castle's walls are
-breached, and the guard falls back to keep the king at his throne. Each is three shots (the narrator over a backdrop, the two heroes, the
-king). Duchess is no longer in them; the king is. `STANDS` in `sceneFamilies.ts`; the Scenes list calls the family "The Last Stand's
-milestones".
-
-| Wave | Title | Backdrop | The narrator | The king |
-| --- | --- | --- | --- | --- |
-| 10 | Wave 10: The Breach Widens | warcamp | "Ten waves in, the outer wall gave a long groan and then a short, decisive crumble." | "I shall walk, thank you. Briskly. With dignity. Mostly briskly." |
-| 25 | Wave 25: The Throne Room | dungeon | "Twenty-five waves. The guard has fallen back to the throne room, and the doors are thin." | "I have been sitting on it all along. You simply never noticed." |
-| 50 | Wave 50: The Last Stand | shrine | "Fifty waves round the throne. Out in the land, the bards have begun the song already." | "Whatever comes through that door, the Last Keep stands while you do." |
-
-Before, floor 10: "The spire reveals its tenth landing. The interior is alarmingly larger than the exterior."
+## 5. No towers: a portal and the void
 
 ### The Calamity: a portal ripped open
 
@@ -98,30 +82,20 @@ the invasion; Karnok holds its gate at the void's heart. The shots and the jokes
 | The Calamity's end | "The red sky cleared to a pleasant blue. A finch piped up." | "Back home, the portal sighed and sealed shut. A finch piped up." (blurb: "the portal seals itself") |
 | Ascension 1 | "The Calamity handles defeat poorly. It took its grievances away to brood upon them." | "The portal has torn open again. The Calamity handles defeat very poorly." |
 
-### The heroes earned at the Last Stand
-
-The Dread Pirate and the Tyrant were earned by "20 / 40 floors of the endless tower" (`Meta.tower`), which no longer grows: the Last
-Stand records `Meta.stand`. They now join at **wave 20 and 40 of the Last Stand** (`contentHeroes.ts`: the higher of `stand` and an old
-save's `tower`, as the `tower20` achievement already counts), and their reveals say so: "Twenty waves held at the Last Stand. A corsair
-crew came ashore to see who was holding." / "Forty waves round one throne. Then a second throne arrived, with a tyrant on it."
-(`docs/notes/hero-shards.md`'s table still names the old floors.)
-
 ## Tests and checks
 
 - `test/scene-fixes.test.ts`: the loss moments by outcome; every boss and herald scene due once and still seen after a reload; the boss
   card once for each boss, kept and read back; no king line in a shot on the goat and nothing calling her a sovereign, and the opening's
-  "That is you" shot on the king; the Calamity's scenes shut until it opens and the opening free of it; no tower words in the Last Stand,
-  Calamity or earned scenes; the Dread Pirate and the Tyrant by Last Stand wave.
+  "That is you" shot on the king; the Calamity's scenes shut until it opens and the opening free of it; no tower words in the
+  Calamity scenes.
 - `test/cinematics.test.ts`: the forms are once-a-save cut-ins; the Calamity is opened where its scenes are expected; the opening casts the
-  king and the warlord. `test/hero-shards.test.ts`: the Tyrant's new line.
+  king and the warlord.
 - `tools/cinematics/fixes.mjs` walks the four checks in the real page at 393x852 (screenshots `docs/samples/scenes-fixes-*.png`).
 
-Checks run: `npm run typecheck`; `npm test -- scene cinematic new-lines quips stand heart hero-shards achievements meta codex content save unlock
+Checks run: `npm run typecheck`; `npm test -- scene cinematic new-lines quips heart hero-shards achievements meta codex content save unlock
 modes` (182 passed, none failed); `npm run web`; `node tools/cinematics/fixes.mjs` (all five checks passed, no page errors). Not run: the full
 suite, and the 360x780 and 412x915 sizes.
 
 ## Left as it was
 
-- No throne room backdrop exists among the areas, so wave 25 uses the dark `dungeon` backdrop (a cave). The castle tab paints its own throne room,
-  but that is not a scene backdrop.
 - In the Calamity's end, the fallen Karnok still lies on the stage in the "back home" shot (as before this change).

@@ -91,7 +91,6 @@ with `atlas.json` (`{"cell": 32, "parts": {"<class>.<step>.<part>": [column, row
 | Place | File | How |
 | --- | --- | --- |
 | Fights (normal runs, armies, daily, the spire) | `render/unitView.ts` | Pixi `AwakenAura`, behind and in front of the body |
-| Last Stand | `render/unitView.ts` (through `sim/stand.ts`'s `awaken`) | the same; no Last Stand file changed |
 | Cinematics (the awakening scene and the rest) | `render/sceneView.ts` | Pixi `AwakenAura` on the actor, when its look is 1 or 2 |
 | Camp (the Battle tab) | `camp.ts` | `drawAura` round each party hero |
 | Tavern | `tavern.ts` | `drawAura` round each hero in the rooms |

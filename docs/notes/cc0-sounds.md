@@ -2,8 +2,8 @@
 
 The owner: **"make a pass over all sound effects using a free source like CC0"**. Branch `claude/cc0-sounds`.
 
-Every one of the game's 123 sound cues (`CUES` in `soundRules.ts`) was synthesised. **73 now play recordings** (154 files,
-**338 KB** added), all **CC0 1.0** (public domain). The other **50 keep their synth**, each for a reason given below. The king's
+Every one of the game's 121 sound cues (`CUES` in `soundRules.ts`) was synthesised. **72 now play recordings** (152 files,
+**335 KB** added), all **CC0 1.0** (public domain). The other **49 keep their synth**, each for a reason given below. The king's
 spells' 44 rendered files (`src/sfx/*.opus`) are unchanged (see "The king's spells" below). The music is out of scope and untouched.
 
 ## Where the recordings come from
@@ -74,7 +74,6 @@ node tools/cc0-sounds/fight.mjs [port] [--synth]        # a real fight in Chromi
 | runeSlide | 2 | rubberduck, 80 CC0 RPG SFX | 0.22 / 0.35 s | 2.5 KB |
 | slam | 2 | rubberduck, 100 CC0 metal and wood | 0.22 / 0.38 s | 2.6 KB |
 | steps | 2 | Kenney, RPG Audio | 0.54 / 0.55 s | 4.6 KB |
-| kingHit | 2 | 150 Combat SFX (Kenney Impact Sounds / RPG Audio / Sci-fi; lentikula); qubodup, Impact | 0.36 / 0.45 s | 3.4 KB |
 | cineHit | 1 | 150 Combat SFX (Kenney Impact Sounds / RPG Audio / Sci-fi; lentikula) | 0.90 s | 3.3 KB |
 | cineWhoosh | 2 | pyranostudios, Air whoosh; IgnasD, Wind | 0.50 / 0.50 s | 4.4 KB |
 | swingLight | 3 | artisticdude, Swishes sound pack | 0.10 / 0.10 / 0.09 s | 1.7 KB |
@@ -165,7 +164,6 @@ node tools/cc0-sounds/fight.mjs [port] [--synth]        # a real fight in Chromi
 | twistCurse | a tuned stinger |
 | twistBlessing | a tuned stinger |
 | eliteSting | a tuned stinger |
-| standBoss | a tuned stinger |
 | sceneBoss | a scene's tuned stinger |
 | sceneVictory | a scene's tuned fanfare |
 | cineSwell | a tuned swell under a reveal |

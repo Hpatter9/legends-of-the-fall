@@ -170,7 +170,7 @@ test("the Uniques come whole from their feats: Karnok beaten, the Undead Legion 
   assert.deepEqual(settleFeats(m, { karnok: true, lichKing: true, allArmies: true }), ['lichPhylactery', 'firstCrown']);
 });
 
-test('the modes that take the party carry the relics; the Last Stand, the tower and the Calamity have their Boons', () => {
+test('the modes that take the party carry the relics; the tower and the Calamity have their Boons', () => {
   for (const kind of ['army', 'daily', 'trial', 'quest', 'muster']) assert.ok(keptMode({ mode: { kind } as never }), kind);
   for (const kind of ['tower', 'calamity']) assert.equal(keptMode({ mode: { kind } as never }), false, kind);
 });

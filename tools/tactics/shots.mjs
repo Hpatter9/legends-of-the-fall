@@ -6,7 +6,7 @@
 // Writes docs/samples/tactics-overview/tactics-<scene>-<w>.png and prints the button's box and the word.
 //
 // Scenes: deploy, fight (mid-fight, one hero's ultimate full), sheet (a skill's sheet open, the fight paused), ult (the ultimate's sheet), cast (a
-// cast moment frozen part way), spells (a king's spell armed on its orb), daily, calamity (ten heroes), stand (the Last Stand's eight), kits (a
+// cast moment frozen part way), spells (a king's spell armed on its orb), daily, calamity (ten heroes), kits (a
 // party of MP casters, a blood-cost hero, a monster hero and a summoner). Each at 393x852, 360x780 and 412x915 (`SIZES=393` for one size).
 // Writes docs/samples/<prefix>-<scene>-<w>.png (prefix `battle-hud-final`) and prints the board's room (the panel's top, the top bar's bottom).
 import { createRequire } from 'node:module';
@@ -37,8 +37,8 @@ let errors = 0;
 const PARTY = ['knight', 'cleric', 'wizard', 'archer', 'samurai'];
 // (MP casters (the Lightning Mage, the Warlock), a blood-cost hero (the Barbarian), a monster hero (the Werewolf) and a summoner (the Beastmaster))
 const KITS = ['barbarian', 'lightningMage', 'warlock', 'werewolf', 'beastmaster'];
-const STAND = ['knight', 'samurai', 'kunoichi', 'archer', 'wizard', 'paladin', 'cleric', 'ranger'];
-const ALL = [...new Set([...PARTY, ...KITS, ...STAND])];
+// (three more heroes owned, for a fuller roster)
+const ALL = [...new Set([...PARTY, ...KITS, 'kunoichi', 'paladin', 'ranger'])];
 
 async function open(w, h, extra = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true });

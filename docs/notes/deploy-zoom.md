@@ -24,8 +24,6 @@ defeating the 4th army."
 - **Fight!** `begin` keeps the deploy's view through its `layout()` (unless motion is reduced), so the fight camera (`follow`) eases out
   from the close view to its own framing instead of jumping.
 - The Rift arenas used to frame the board's middle in the deploy; they now frame their placement rows like every other board.
-- **The Last Stand** has no placement rows (its heroes guard posts round the king and are swapped in the tray), and its own camera
-  (`standView.ts`, `standCam.ts`) already opens on the king; it is unchanged.
 
 ## Auto merge and Auto place, earned
 
@@ -40,8 +38,7 @@ defeating the 4th army."
   unlocked · merge every pair ready with one tap" and "Auto place unlocked · set your heroes out with one tap". `Meta.featuresTold`
   (optional; read safely in `loadMeta`) keeps which have been told. A save from before that has already beaten the armies is told once too.
 - The deploy tip (`tips.ts` `summon`) now says merging is by hand and Auto merge comes with the second army.
-- **Unchanged:** the sim's `autoDeploy` and `autoMerge`, the auto-replay (which uses `autoArrange` for cleared armies only), the Last
-  Stand's own Auto-place in its tray, and the hero bar's in-fight AUTO switch for ultimates.
+- **Unchanged:** the sim's `autoDeploy` and `autoMerge`, the auto-replay (which uses `autoArrange` for cleared armies only) and the hero bar's in-fight AUTO switch for ultimates.
 - **Balance:** the tools (`tools/balance.ts`, `tools/autoplay.ts`, `autoRound`) still model a player who taps Auto merge and Auto from the
   start. Before the second army a real player now merges by hand: the same merges, only done by hand, so the numbers stand.
 

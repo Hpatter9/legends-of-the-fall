@@ -39,7 +39,7 @@ was also measured before the bench settled and never again: at 393 it stopped at
   (`clampCam`).
 - **The pinch** zooms about the safe rect's middle, the same point `place` uses, so a pinch's anchor stays under the fingers.
 - **Unchanged**: the board's base scale is still fitted to the old `area`, so the board is the size it was. A pan or a pinch is still the
-  player's for 4 s after the last touch (`manualHeld`, untouched). The Last Stand's own camera is left alone, as asked.
+  player's for 4 s after the last touch (`manualHeld`, untouched).
 - **A visible change at the deploy**: its room is now the real one between the top bar and the bench (on main it stopped 55 px short at 393, see
   above). So the placement rows are framed a little lower, centred in what is truly seen. `deploy-before-393.png`, `deploy-after-393.png`.
 

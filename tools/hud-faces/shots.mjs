@@ -1,8 +1,7 @@
 // HUD-FACES screenshots (docs/notes/hud-faces.md; a copy of tools/battle-hud/shots.mjs with the scenes the faces show in). After `npm run web`:
 //   ROOT=out/web node tools/hud-faces/shots.mjs [prefix] [scene ...]
 // Scenes: fight (mid-wave, the hero rows), awake (the same with two heroes awakened), info (a hero's info card), calamity (ten heroes in two
-// columns), stand (the Last Stand's eight), standsheet (the Last Stand paused: its sheet of rows). Each at 393x852, 360x780 and 412x915
-// (`SIZES=393` for one size). Writes docs/samples/<prefix>-<scene>-<w>.png (prefix `hud-faces-after`) and counts the painted faces.
+// columns). Each at 393x852, 360x780 and 412x915 (`SIZES=393` for one size). Writes docs/samples/<prefix>-<scene>-<w>.png (prefix `hud-faces-after`) and counts the painted faces.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -15,7 +14,7 @@ const args = process.argv.slice(2);
 const ULT_SCENES = ['slash', 'name', 'dim', 'linger', 'short'];
 const prefix = args[0] && ![...SCENES(), ...ULT_SCENES].includes(args[0]) ? args.shift() : 'hud-faces-after';
 const want = args.length ? args : SCENES();
-function SCENES() { return ['fight', 'awake', 'info', 'calamity', 'stand', 'standsheet']; }
+function SCENES() { return ['fight', 'awake', 'info', 'calamity']; }
 const SIZES = (process.env.SIZES ?? '393,360,412').split(',').map((w) => ({ 393: [393, 852], 360: [360, 780], 412: [412, 915] })[w]);
 const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/json', ogg: 'audio/ogg', opus: 'audio/ogg', css: 'text/css' };
 const srv = createServer((q, r) => {
@@ -31,8 +30,8 @@ let errors = 0;
 const PARTY = ['knight', 'cleric', 'wizard', 'archer', 'samurai'];
 // (MP casters (the Lightning Mage, the Warlock), a blood-cost hero (the Barbarian), a monster hero (the Werewolf) and a summoner (the Beastmaster))
 const KITS = ['barbarian', 'lightningMage', 'warlock', 'werewolf', 'beastmaster'];
-const STAND = ['knight', 'samurai', 'kunoichi', 'archer', 'wizard', 'paladin', 'cleric', 'ranger'];
-const ALL = [...new Set([...PARTY, ...KITS, ...STAND])];
+// (three more heroes owned, for a fuller roster)
+const ALL = [...new Set([...PARTY, ...KITS, 'kunoichi', 'paladin', 'ranger'])];
 
 async function open(w, h, extra = {}) {
   // (the awake scene: the second and fourth heroes of the party awakened)
@@ -85,20 +84,18 @@ async function fight(page) {
 }
 
 /** Hold the fight and set the meters: the second hero's full (TAP), the rest part way; the pools part way; one skill cooling. */
-async function stage(page, viewKey = null) {
-  await page.evaluate((viewKey) => {
+async function stage(page) {
+  await page.evaluate(() => {
     const g = window.__game;
-    const v = viewKey ? g[viewKey] : g;
-    const b = viewKey ? v.state.b : g.b;
-    if (viewKey) v.paused = true;
-    else g.sceneHold = 1;
+    const b = g.b;
+    g.sceneHold = 1;
     const hs = b.units.filter((u) => u.side === 'hero' && u.owner === undefined && u.def !== 'king');
     const fills = [70, 100, 35, 85, 15];
     hs.forEach((u, i) => { u.charge2 = fills[i % 5]; u.charge = [80, 30, 55, 100, 12][i % 5]; u.hp = Math.round(u.maxHp * [0.9, 0.62, 0.4, 0.75, 0.25][i % 5]); });
     if (hs[3]) { hs[3].ks ??= {}; hs[3].ks.at1 = b.t - 1200; }
     if (b.spells) b.spells.mana = 7;
-    (viewKey ? v.hud : g.hud)?.refresh(b);
-  }, viewKey);
+    g.hud?.refresh(b);
+  });
   await page.waitForTimeout(500);
 }
 
@@ -226,32 +223,6 @@ for (const [w, h] of SIZES) {
         console.log('  calamity placed', await page.evaluate(() => window.__game.b.units.filter((u) => u.side === 'hero').length));
         await fight(page);
         await stage(page);
-      } else if (scene === 'stand' || scene === 'standsheet') {
-        await page.evaluate((party) => {
-          const m = JSON.parse(localStorage.getItem('legends.meta'));
-          m.unlocked = [...new Set([...m.unlocked, ...party])];
-          localStorage.setItem('legends.meta', JSON.stringify(m));
-          localStorage.removeItem('legends.stand');
-        }, STAND);
-        await page.reload();
-        await page.waitForFunction(() => document.getElementById('hmTower'), {}, { timeout: 240000 });
-        await page.waitForTimeout(1200);
-        await page.evaluate(() => document.getElementById('tipSkip')?.click());
-        await page.evaluate(() => document.getElementById('hmTower').click());
-        await page.waitForTimeout(1200);
-        if (await page.evaluate(() => !!document.querySelector('.stPick:not([hidden])'))) {
-          await page.evaluate(() => [...document.querySelectorAll('.stPick button')].find((b) => b.textContent === 'Auto fill')?.click());
-          await page.evaluate(() => document.querySelector('.stPick .primary').click());
-          await page.waitForTimeout(800);
-        }
-        await page.evaluate(() => { const st = window.__game.stand; st.debugJump(3, 32); });
-        await page.evaluate(() => document.querySelector('.stStart').click());
-        await page.waitForTimeout(6000);
-        await stage(page, 'stand');
-        if (scene === 'standsheet') {
-          await page.evaluate(() => window.__game.stand.setPaused(true));
-          await page.waitForTimeout(500);
-        }
       }
       await page.waitForTimeout(400);
       await page.waitForTimeout(1200);

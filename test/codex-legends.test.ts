@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LEGEND_LIST } from '../src/sim/equipBases';
-import { HIDDEN_MODE_LEGENDS, setModesHidden } from '../src/sim/hiddenModes';
+import { HIDDEN_MODE_LEGENDS, SOURCELESS_LEGENDS, setModesHidden } from '../src/sim/hiddenModes';
 import { codexLegends, readLegends } from '../src/sim/legends';
 import { startedMeta } from '../src/sim/meta';
 
@@ -20,15 +20,17 @@ test('21 legends, each with its name and a story of four verses', () => {
 test('the codex tells every legend shown with all its verses, a fresh save as much as one that found them', () => {
   const m = startedMeta(1);
   const told = codexLegends(m);
-  assert.deepEqual(told.map((l) => l.id), LEGEND_LIST.filter((l) => !HIDDEN_MODE_LEGENDS.includes(l.id)).map((l) => l.id), 'every legend but the hidden modes\'');
+  // (STAND-GONE: and none with no source left, Gravesong of the old endless mode)
+  assert.deepEqual(told.map((l) => l.id), LEGEND_LIST.filter((l) => !HIDDEN_MODE_LEGENDS.includes(l.id) && !SOURCELESS_LEGENDS.includes(l.id)).map((l) => l.id), 'every legend but the hidden mode\'s and the sourceless');
   for (const l of told) assert.deepEqual(l.verses, LEGEND_LIST.find((x) => x.id === l.id)!.legend!.verses, `${l.id}: every verse`);
   assert.ok(told.every((l) => l.name && !/[·(]/.test(l.name)), 'its name alone, no slot or power');
-  // (a hidden mode's legend a save was given while the gear was kept stays told)
+  // (a legend a save was given while the gear was kept stays told, even one with no source left)
   const found = startedMeta(2);
   found.legends = readLegends({ gravesong: 12 });
   assert.ok(codexLegends(found).some((l) => l.id === 'gravesong'));
-  // (with the modes back every legend is told)
+  // (with the Calamity back every legend with a source is told)
   setModesHidden(false);
-  assert.equal(codexLegends(m).length, 21);
+  assert.deepEqual(SOURCELESS_LEGENDS, ['gravesong']);
+  assert.equal(codexLegends(m).length, 21 - SOURCELESS_LEGENDS.length);
   setModesHidden(true);
 });

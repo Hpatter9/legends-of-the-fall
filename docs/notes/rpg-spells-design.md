@@ -21,8 +21,7 @@
 - **Painted effects first** (section 6): every move gets its own ChatGPT-painted strips (cast, travel, impact, the lingering wall or
   aura): **131 painted sheets** in seven painting sessions, the 62 for the toolkit and the signature moves first. Pack strips and the
   present atlas are only placeholders until the paintings land.
-- **A full rebalance** (section 7), in batches, each measured at levels 1, 10 and 30, and on the armies, the daily, the Calamity and
-  the Last Stand.
+- **A full rebalance** (section 7), in batches, each measured at levels 1, 10 and 30, and on the armies, the daily and the Calamity.
 - **Kept from v1:** the fixed skill keys as batch 0 (section 8), the revive design, the tier 2/3/4 names (renamed again where skill 1
   changed).
 
@@ -47,9 +46,8 @@ on the hero bar shows an ankh while the revive face is ready and someone is down
 | Cooldown | **30 s** for each healer (its own clock), ready at the start of a fight |
 | Once per ally per wave | A hero raised once in a wave (by a skill or by Mass Resurrection) stays down if it falls again |
 | Team cap | At most **2 skill revives a wave**; Mass Resurrection is outside the cap, but the once-per-ally rule still holds |
-| Never | Summons, wraiths, the Standard, the Duchess, the Last Stand's king; nobody once the fight is lost |
+| Never | Summons, wraiths, the Standard, the Duchess; nobody once the fight is lost |
 | The meter | Health given back by a revive does not fill the healer's ultimate meter |
-| The Last Stand | **None**, as now: neither the revive face nor Mass Resurrection raises anyone there |
 | Mass Resurrection | Up to **three** fallen rise at **40%**, every ally is healed and cleansed, and a Wall of Light (section 3.6) rises between the foes and the risen for 5 s |
 
 Unchanged: things that stop a death (the Phoenix Feather, a rising feather, the talents' "rises at 30%", Deathless, Death Ward, Rage)
@@ -76,7 +74,7 @@ One function, `displace(b, by, f, path, how)`, moves a fighter along tiles. `how
 | Solid (a boulder, a ruined wall, a raised wall of section 3.6), or the board's **edge** | **Stops; slam:** 0.4x attack, +0.1x for each tile it did not get to travel, and **stunned 0.8 s** | The flight ends on the last free tile before it, with the slam |
 | A climb higher than 1 level (shove) / higher than its own `jump` (drag) | Stops; slam (a cliff is a wall) | Flies over anything up to 2 levels above where it took off; higher counts as solid |
 | A drop of 2 levels or more (a ledge, a pit) | Moves on and **falls:** `FALL_DMG` (10) for each level dropped (as Wind Gust does now) | Fall damage from the take-off height to the landing |
-| Deep water (`ground: 'deep'`) | Stops at the bank (a fighter on foot cannot stand there); no slam | Lands on the last standable tile before it |
+| Deep water (`ground: 'deep'`) | Stops at the bank (a fighter on foot cannot stand there); no slam | Lands on the final standable tile before it |
 | Lava | Moves on; set **burning** at once (`burnFor`, 3 s), and the lava's flares go on as now | Lands; burning at once |
 | Ice | Slides **one tile further** (always: the walkers' 50% slide is for walking, a push always slides) | Lands and slides one tile |
 | A powder barrel | Stops; the barrel **goes off** (the barrel blast that exists now) and the fighter takes the slam | Ends before it; the barrel goes off |
@@ -92,7 +90,7 @@ One function, `displace(b, by, f, path, how)`, moves a fighter along tiles. `how
 - **Fliers** (the Karasu, the Reaper, the Dragoon, flying foes) are moved like the rest, but take no fall damage and are never slammed
   by a climb or drop.
 - **Who can be moved.** `Kit.passive.steady` (Reinforced Chassis, Living Rampart, Stand Firm, Iron Throne...) is never moved, as now.
-  The Standard, decoys and the Last Stand's king are never moved. **Bosses** (`ailBoss`: a boss kind, a Calamity boss, a band's leader
+  The Standard and decoys are never moved. **Bosses** (`ailBoss`: a boss kind, a Calamity boss, a band's leader
   drawn bigger): shoves and drags are **half as far** (rounded down, at least 1); a **launch becomes a one-tile shove**; they are never
   swapped or teleported; the stun of a slam or a landing follows the boss rules (half as long, diminishing returns, immune after the
   fourth). Fighters drawn bigger than one tile (`size > 1`) are treated as bosses.
@@ -196,8 +194,7 @@ the Kraken's flood and the Gorgon's statues). A wall tile goes back to what it w
 - **Where:** only on free standable tiles with no fighter, barrel or wall. The **side-aware walls** (light) need `canStep` and
   `sightClear` to know the walker's side; `b.walls` holds `{i, kind, side, until, by}`, and `walkFrom` and the shot checks read it.
 - **Never seal anyone in:** before a wall is laid, a flood fill checks that every fighter on both sides can still reach at least one
-  foe by walking (the way `boardOk` checks a board). Any tile that would break that is left out. A wall never covers a deploy tile in
-  the Last Stand's dais.
+  foe by walking (the way `boardOk` checks a board). Any tile that would break that is left out.
 - **The AI chooses the line:**
   - **Choke** (Wall of Stone, Wall of Thorns, Wall of Light): take the hero most at risk (a back-line hero whose nearest foe is within
     3, else the lowest health share). Take the crowd's centre (the mean tile of the foes within 5 of it). Lay the line of 3 (or 4)
@@ -228,8 +225,7 @@ table, `b.auras`, ticked in `kitTick`.
 ### 3.8 Swap places
 
 `swap(b, me, x, y)`: two fighters change tiles at once, ignoring the ground between. Both must be on standable tiles each could stand
-on (a fighter on foot never lands on deep water: a flier swapped there keeps flying). Never a boss, a `size > 1` fighter, the Standard
-or the Last Stand's king. A swap of a foe needs that foe within the skill's reach and in sight.
+on (a fighter on foot never lands on deep water: a flier swapped there keeps flying). Never a boss, a `size > 1` fighter or the Standard. A swap of a foe needs that foe within the skill's reach and in sight.
 
 - **The AI:** rescue: the friend in most trouble (under 35% health with two or more foes beside it) with the caster (Transposition),
   or with the healthiest friend within 5.
@@ -593,7 +589,7 @@ Rendered by `tools/spell-fx`'s sister, `tools/spell-sfx/` (which today renders t
 **The bar** (the owner's): every hero within 6 points of the roster average at level 1 (stage 5) and level 30 (stage 39)
 (`test/hero-balance.test.ts`, `test/hero-balance-ultimates.test.ts`), aiming for 4 in each batch to leave room. Level 10 (stage 24) is
 measured too (the revive and skill 2 open there). The armies on Normal clear in 2 to 3.5 tries at their level; the Calamity's map
-shares stay near 90/81/56/45/40/20; the daily near 73% / 55%; the Last Stand at its STAND-003 targets.
+shares stay near 90/81/56/45/40/20; the daily near 73% / 55%.
 
 **What is measured, every batch** (each tool is the game's own, seeded):
 
@@ -603,7 +599,6 @@ shares stay near 90/81/56/45/40/20; the daily near 73% / 55%; the Last Stand at 
 | The armies | `SAVES=32 node tools/curve/run.mjs cell ...` |
 | The daily | `node tools/dailyRate.mjs --days 60` |
 | The Calamity | `node tools/balance.mjs --no-tables --calamity --attempts 150` |
-| The Last Stand | `node tools/stand-balance.mjs --levels 1,10,20,30,60,100 --attempts 60` |
 | Fight length and speed | the sweep's mean fight time; the sim's time per fight (walls and auras must not slow it by more than 5%) |
 
 **What to tune first**, in this order, and never by loosening a test:
@@ -625,7 +620,7 @@ shares stay near 90/81/56/45/40/20; the daily near 73% / 55%; the Last Stand at 
 | 6 | **Casters** | Fire Wizard, Lightning Mage, Warlock, Great Sage, Time Witch, Illusionist (6) |
 | 7 | **Monsters**, with Mass Polymorph | Kitsune, Karasu, Yamabushi, Werewolf, Minotaur, Satyr, Gorgon, Shambler, Mummy, Kraken Mate (10) |
 | 8 | **The paintings and sounds:** import each session's sheets as the art PRs land (any time after batch 1), the ~87 sound files, `FILES`, phone checks at 393x852, 360x780 and 412x915, reduced motion and battery saver | all |
-| 9 | **The full rebalance:** everything measured together; the global knobs (step 4 above) if the roster moved; the Last Stand and the daily re-checked | all |
+| 9 | **The full rebalance:** everything measured together; the global knobs (step 4 above) if the roster moved; the daily re-checked | all |
 
 Each hero batch renames and reworks its heroes' skills, ultimates and tier names, along with the texts that quote them (the talents, the
 codex, the hero card, the tips), adds tests (each reworked move does what its row says; the AI casts it in the case it is for: a pull

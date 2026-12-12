@@ -93,7 +93,7 @@ const bite = (b: Battle, x: Unit, share: number, out: BattleEvent[]) => hurt(b, 
 const TIMED: readonly Piece[] = ['geyser', 'rockfall', 'grasp', 'blades', 'lightning'];
 const isTimed = (p: Piece): p is Extract<Piece, HazardKind> => TIMED.includes(p);
 
-/** Whether a board is one of the ordinary battlefields this set is laid on: not the Last Stand's keep (too big),
+/** Whether a board is one of the ordinary battlefields this set is laid on:
  *  not a Calamity zone (its own things, `Board.props`), not a rift's court. */
 export const fieldOk = (b: Board): boolean => b.w * b.d <= 400 && !b.props?.length && !b.riftWorld;
 

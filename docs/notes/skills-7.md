@@ -8,7 +8,7 @@ Design: [skills-overhaul-design.md](skills-overhaul-design.md) section 7. Page o
   393, 71 at 360, 82 at 412). A chip is the element edge, a 14 px icon, the skill's **chip name** over its cost ("24 SP"), the cooldown sweep and
   the pay line. The cooldown's seconds and a blood cost left the chip (the sheet has both). A locked chip says "Lv 20". The painted faces
   (HUD-FACES), the ultimate's pearl, the TAP plate and the cast banner are as they were.
-- **Compact rows (the Last Stand's eight, a Calamity's ten):** the chips column is 44 px and holds three stacked chips, 12 px high with 1 px
+- **Compact rows (a Calamity's ten):** the chips column is 44 px and holds three stacked chips, 12 px high with 1 px
   between: the element edge and the cost number, the sweep across it, red while the pool cannot pay. No icon in compact. Locked says "L20".
 - **Chip names** (`CHIP_NAMES`, `chipName` in `fightHudRules.ts`): one word, at most 8 letters, unique within a hero's kit ("Wall", "Rush",
   "Hold", "Standard", "Dance"). A one-word skill that is short keeps its name; anything else not in the table falls back to its first word cut to 8
@@ -22,5 +22,5 @@ Design: [skills-overhaul-design.md](skills-overhaul-design.md) section 7. Page o
 ## Checks
 
 `npm run typecheck`; `npm test -- fight-hud unit-info hud-faces`; `npm run web`. Screenshots in `docs/samples/skills-7-*.png` at 393x852,
-360x780 and 412x915 with a five (`fight`, `sheet`), the Last Stand's eight (`stand`) and a Calamity's ten (`calamity`), from
+360x780 and 412x915 with a five (`fight`, `sheet`) and a Calamity's ten (`calamity`), from
 `tools/battle-hud/shots.mjs`.
