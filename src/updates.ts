@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.750.0',
+    date: '2026-12-12',
+    title: 'Quests by the day',
+    notes: ['The quest board now restocks once a day, with the Daily: its empty places fill the first time a new day begins.', 'A place you empty by claiming a quest stays empty until tomorrow, and says so.', 'The parts of a king\'s quest still go up as soon as there is room.', 'The quest marks on the camp and the war table light only when a paper is really waiting.'],
+  },
+  {
     version: '0.749.0',
     date: '2026-12-12',
     title: 'The horn waits its turn',
