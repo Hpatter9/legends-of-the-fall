@@ -164,7 +164,7 @@ export type StatusAura = 'haste' | 'shield' | 'rally' | 'banner' | 'frenzy' | 'r
 
 /** Each status aura's colour (the rendered strips' own; for the notes and the tests). */
 export const STATUS_AURA_COLOUR: Readonly<Record<StatusAura, number>> = {
-  haste: 0x9cf2ff, shield: 0x7cc0ff, rally: 0xff7428, banner: 0xffd24a, frenzy: 0xff2440, regen: 0x58f080, slow: 0xc4dcff,
+  haste: 0x2ccfff, shield: 0x7cc0ff, rally: 0xff7428, banner: 0xffd24a, frenzy: 0xff2440, regen: 0x58f080, slow: 0xc4dcff,
 };
 
 /** A status aura's ground ring, as a share of the fighter's height: under a class aura's light ring (1.15) and strong one (1.35). */
