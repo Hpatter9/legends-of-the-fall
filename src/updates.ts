@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.749.0',
+    date: '2026-12-12',
+    title: 'The horn waits its turn',
+    notes: ['The War Horn no longer sits on the camp and the other menu pages.', 'In a fight it stays hidden until it is full: then it rises in with a chime, ready to blow, and goes again once blown.', 'See how full it is and choose who answers it in the Pact Gallery, opened from the Eidolon Shrine in the Castle.', 'The Shrine, Reliquary and Mage Tower each have an open button on their Castle card.'],
+  },
+  {
     version: '0.748.0',
     date: '2026-12-12',
     title: 'A quieter relic',

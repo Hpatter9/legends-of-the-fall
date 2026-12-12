@@ -12,7 +12,8 @@ import { showWhenPainted } from './paintReady';
 import gearIndex from './art/gear/index.json';
 import { cardUrl, figureUrl } from './eidolonCall';
 import { eidolonById, type Eidolon } from './sim/eidolons';
-import { chooseEidolon, chosenOf } from './sim/warHorn';
+import { chooseEidolon, chosenOf, HORN, HORN_FULL, hornFull, hornHeld, hornOf } from './sim/warHorn';
+import { hornStateLine } from './eidolonRules';
 import type { Meta } from './sim/meta';
 import { CHAINS, chainById, type ChainDef, type PieceDef } from './sim/eidolonChainData';
 import { activeChain, chainDone, listedChains, chainState, currentPart, offeredChain, partBlocked, partLocked, piecesOf, readyToBind, stepsOf, trialDue, trialOf, type PieceFound } from './sim/eidolonChains';
@@ -291,6 +292,18 @@ export interface GalleryHooks {
   watch?(chain: string): void;
 }
 
+/** HORN-QUIET: the War Horn's state in the Pact Gallery, its home now it shows on no menu: its painting at its fill, how full it is, and
+ *  how it fills (`hornState` words). */
+function hornLine(m: Meta): HTMLElement {
+  const row = el('div', 'ecnHorn');
+  row.dataset.state = hornFull(m) ? 'full' : 'filling';
+  row.style.setProperty('--fill', String(Math.min(1, hornOf(m) / HORN_FULL)));
+  const art = el('span', 'ecnHornArt');
+  art.append(img(`eidolons/horn-empty.webp`, 'ecnHornEmpty'), img(`eidolons/horn-light.webp`, 'ecnHornLit'));
+  row.append(art, el('span', 'ecnHornWords', hornStateLine(hornOf(m), HORN.BOSS, HORN.FOE)));
+  return row;
+}
+
 /** The Pact Gallery: six alcoves, the bound Eidolons in theirs with their card and line, the rest as silhouettes with "?". A tap on one
  *  opens its card (a bound one may be chosen to answer the horn, and its binding watched again). */
 export function openPactGallery(m: Meta, hooks: GalleryHooks): void {
@@ -298,10 +311,12 @@ export function openPactGallery(m: Meta, hooks: GalleryHooks): void {
   const listed = listedChains(m);
   const bound = listed.filter((c) => chainDone(m, c)).length;
   // (LOOSE-ENDS: the standard ornate card, `#pactGallery`, as the Sanctum's other cards are; Close at its foot)
-  const menu = ornateMenu({ id: 'pactGallery', eyebrow: 'The Summoning Sanctum', title: 'Pact Gallery', sub: `${bound} of ${listed.length} Eidolons bound`, onClose: () => void (gallery = null) });
+  // (HORN-QUIET: the Eidolon Shrine's page, and the War Horn's home now it is on no menu: how full it is, how it fills, who answers it)
+  const menu = ornateMenu({ id: 'pactGallery', eyebrow: 'The Eidolon Shrine', title: 'Pact Gallery', sub: `${bound} of ${listed.length} Eidolons bound`, onClose: () => void (gallery = null) });
   menu.card.classList.add('ecnGalleryMenu');
   const box = menu.body;
   box.append(el('p', 'ecnIntro', 'The one chosen fights beside you: it answers the War Horn when the horn is full in a fight.'));
+  if (hornHeld(m)) box.append(hornLine(m));
   const grid = el('div', 'ecnAlcoves');
   for (const c of listedChains(m)) {
     const e = eidolonOf(c);

@@ -40,3 +40,8 @@ body[data-phase='fight']:not([data-stand]) #ultDock { display: block; }
 #spellBtn.decree::before { content: ''; position: absolute; z-index: 2; left: -4px; top: -4px; width: 22px; height: 22px;
   background: url(ui/ic-crown.png) center / contain no-repeat; filter: drop-shadow(0 0 4px #ffd56b) drop-shadow(0 1px 1px #000); }
 @media (prefers-reduced-motion: reduce) { .sfNode.sfDecree.full .sfCrown { animation: none; } }
+
+/* HORN-QUIET: the War Horn comes and goes in a fight (only while it can be blown): Advance and the Auto ultimates switch glide up over it as
+   it rises and back down as it goes, rather than jumping (`placeTopHud` sets where); at once for reduced motion */
+body[data-phase='fight']:not([data-stand]) #tacticDock, #ultDock { transition: bottom 0.32s ease-out; }
+@media (prefers-reduced-motion: reduce) { body[data-phase='fight']:not([data-stand]) #tacticDock, #ultDock { transition: none; } }

@@ -112,7 +112,9 @@ test('where the relics are wired in: the War Council, the fight, the Sanctum, th
   // (CASTLE-GATES: the Sanctum's Altar door is retired: a line says the Altar is in the Reliquary)
   assert.doesNotMatch(readFileSync('src/gacha.ts', 'utf8'), /openAltar/);
   assert.match(readFileSync('src/gacha.ts', 'utf8'), /the Relic Altar stands in the Reliquary/);
-  assert.match(readFileSync('src/home.ts', 'utf8'), /if \(id === 'armoury' && KEPT_RELICS\.on\)/);
+  // (the Reliquary building's card opens the Reliquary: every gate building's card opens its page, HORN-QUIET)
+  assert.match(readFileSync('src/home.ts', 'utf8'), /relics: 'Open the Reliquary'/);
+  assert.match(readFileSync('src/home.ts', 'utf8'), /\(g\.feature === 'relics' && !KEPT_RELICS\.on\)/);
   assert.match(readFileSync('src/chestStash.ts', 'utf8'), /if \(it\.type === 'relic' && it\.relic\) return relicIcon/);
   assert.match(readFileSync('build.mjs', 'utf8'), /readFileSync\('src\/keptRelics\.css', 'utf8'\)/);
   // (every relic menu is the standard ornate menu: none sets its own dialog)

@@ -107,7 +107,7 @@ if (HORN) {
   await page.evaluate(() => window.__game.home.refresh());
   await page.waitForTimeout(400);
   await shot(page, 'camp-chip');
-  await page.evaluate(() => document.querySelector('.ehCamp').click());
+  await page.evaluate(() => window.__game.home.openGallery()); // (HORN-QUIET: the Pact Gallery holds the horn's choice now)
   await page.waitForTimeout(500);
   await shot(page, 'camp-none');
   await page.evaluate(() => document.querySelector('.ehSheet .primary').click());
@@ -122,7 +122,7 @@ if (HORN) {
   const b = await open({ horn: 1000, bound: ['askel', 'nivra', 'aurelan', 'voltara', 'gorm', 'vaelkhar'], chosen: 'askel' }, false);
   await b.page.evaluate(() => window.__game.home.refresh());
   await b.page.waitForTimeout(400);
-  await b.page.evaluate(() => document.querySelector('.ehCamp').click());
+  await b.page.evaluate(() => window.__game.home.openGallery());
   await b.page.waitForTimeout(600);
   await shot(b.page, 'camp-bound');
   await b.page.evaluate(() => document.querySelector('.ehSheet .ehBox > button.primary').click());
