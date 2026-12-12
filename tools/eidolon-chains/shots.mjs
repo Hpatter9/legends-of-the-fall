@@ -199,7 +199,7 @@ for (const [w, h] of SIZES) {
   await page.evaluate(() => { window.__game.meta.eidolons.horn = 1000; window.__game.home.refresh(); });
   await tab(page, 'Battle');
   await page.waitForTimeout(1200);
-  await page.evaluate(() => document.querySelector('.ehCamp').click());
+  await page.evaluate(() => window.__game.home.openGallery()); // (HORN-QUIET: the horn's card went with the camp horn; its choice is the Pact Gallery's)
   await page.waitForTimeout(600);
   await shot(page, 'horn-card');
   await page.evaluate(() => document.querySelector('.ehSheet .ehRow button:not(.primary)').click());
