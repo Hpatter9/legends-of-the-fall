@@ -98,7 +98,10 @@ time it shows on that fighter, then kept and shown or hidden. A fight makes noth
 The 7.5 ms mean was one long frame (that page's p95 was the lowest of all). The two are the same within the machine's noise. The drawing
 is in software here (no graphics card), so its numbers are only for comparing.
 
-WAVE-DELAY: see "The wave-delay run" below.
+**The wave-delay tool** (`tools/wave-delay/delays.mjs`) was run before and after: on the real clock (`--real --cpu 4 --waves 4`, main
+only, 27 minutes) and on its stepped clock with each frame's work timed (`--work --waves 3`, both). In this container it measures
+nothing on either build: the battle's clock never moved (0 s of fight in every run, the same on main), so it drew no fight frames to
+time. The targeted measure above stands in for it.
 
 ## Shots
 
@@ -116,4 +119,20 @@ falls; the Knight in the middle of the board wears each status in turn.
 
 ## Checks run
 
-See the report at the end of the branch's work (below).
+- `npx tsc --noEmit`: clean.
+- `npm run web`: builds.
+- `npm test -- on-fighter awaken-auras area-auras combat-fx eidolon-smooth tex status cool`: 65 of 65 pass. `on-fighter` holds the
+  new rule: every buff and the slow has a ring and a rising piece in the atlas, none in front of the body, rings smaller than a class
+  aura's, each its own colour, haste the quickest and slow the slowest, saver drops the extras, reduced motion keeps only the ring,
+  the unit view draws by it and the dust and puffs are gone. (Its three tests of the old wisps went with them.) `awaken-auras` now
+  expects the status strips in the atlas.
+- `node tools/aura-refresh/shots.mjs` at 393 x 852, 360 x 780 and 412 x 915, before (main's build) and after, with the strips and the
+  ailments: no page errors.
+- `node tools/aura-refresh/shots.mjs --perf` (three pages each build) and the wave-delay runs, as above.
+
+## Left
+
+- The ailments (above), and the rest of `auras-blender.md`'s "Not yet started over".
+- The old wisp and pool clips (`aura-wisp-<el>`, `aura-pool-<el>`) are still packed in the effects atlas, unread: taking them out means
+  packing that atlas again, for a few small cells.
+- Not photographed: reduced motion and battery saver (their rules are tested), and a fighter with three statuses at once.
