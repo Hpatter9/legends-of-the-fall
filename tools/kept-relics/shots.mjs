@@ -197,19 +197,17 @@ async function walk(w, h, video) {
     g.autoArrange(true);
   });
   await wait(page, 1500);
-  // (KEPT-RELICS 4: the relics are not shown on the field; one acting pops up by the king's disc, then fades)
-  check((await page.evaluate(() => document.querySelectorAll('#relicFlourish .krFlourish, .krMedal').length)) === 0, `${tag}: no relic shows on the deploy`);
+  // (KEPT-RELICS 4: the relics are not shown on the field; RELIC-PULSE: one acting pulses the king's seal and its count rises)
+  check((await page.evaluate(() => document.querySelectorAll('#relicFlourish, .krFlourish, .krMedal').length)) === 0, `${tag}: no relic shows on the deploy`);
   check(await page.evaluate(() => (window.__game.run.keptRelics ?? []).map((r) => r.id).join() === 'scoutLedger,runeLoupe,phoenixFeather'), `${tag}: the run carries the three set`);
   await page.evaluate(() => window.__game.begin?.() ?? document.getElementById('fight')?.click());
   await wait(page, 450);
-  // (the Phoenix Feather acts: its flourish by the disc, RELIC-FX's trigger)
-  const pulsed = await page.evaluate(() => { window.__game.flourish.pulse('phoenixFeather'); return document.querySelectorAll('.rfMoment').length; });
-  await wait(page, 260);
+  // (the Phoenix Feather acts: the seal pulses, the badge rises, nothing on the board)
+  const pulsed = await page.evaluate(() => { const g = window.__game; const before = Number(document.querySelector('#relicSeal .krSealPip')?.textContent ?? 0); g.seal.events([{ kind: 'kept', id: 'phoenixFeather' }]); return { before, after: Number(document.querySelector('#relicSeal .krSealPip')?.textContent ?? 0), pulse: document.getElementById('relicSeal')?.classList.contains('krSealPulse') }; });
+  await wait(page, 160);
   if (!video) await shot(page, 'fight', w);
-  const pop = await boxOf(page, '#relicFlourish .krFlourish');
-  check(pulsed > 0 && onScreen(pop, w, h), `${tag}: a relic acting pops up by the king's disc (RELIC-FX's trigger, ${pulsed} layer(s))`);
-  await wait(page, 1500);
-  check((await page.evaluate(() => document.querySelectorAll('#relicFlourish .krFlourish').length)) === 0, `${tag}: the flourish fades and is gone`);
+  check(pulsed.pulse && pulsed.after === pulsed.before + 1, `${tag}: a relic acting pulses the seal and its count rises (${JSON.stringify(pulsed)})`);
+  check((await page.evaluate(() => document.querySelectorAll('#relicFlourish, .krFlourish, .rfMoment').length)) === 0, `${tag}: nothing of it on the board`);
   check(await page.evaluate(() => window.__game.b.phase === 'fight'), `${tag}: the fight has begun`);
   if (video) await wait(page, 6000);
   check(!(await sideways(page)), `${tag}: no sideways scroll`);

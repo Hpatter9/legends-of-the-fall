@@ -11,7 +11,7 @@ export type RelicRarity = 'common' | 'rare' | 'epic' | 'legendary' | 'unique';
 export const RARITIES: readonly RelicRarity[] = ['common', 'rare', 'epic', 'legendary', 'unique'];
 
 /** The strips of the moments' atlas. */
-export type MomentStrip = 'pulse' | 'ring' | 'burst' | 'crack' | 'ripple' | 'wisp' | 'flare';
+export type MomentStrip = 'pulse' | 'ring' | 'burst' | 'crack';
 
 /** The atlases' manifest, as `pack.py` writes it: each strip's row and its number of frames. */
 export interface RelicFxManifest {
@@ -58,23 +58,16 @@ export function loopOf(rarity: RelicRarity, frames: number, saver: boolean): { m
   return { ms, run, total: run + (saver ? l.rest * 2 : l.rest) };
 }
 
-/** The moments the other builder (and the game) asks for. */
+/** The moments the game asks for (RELIC-PULSE: a relic acting in a fight no longer has one: the king's seal pulses by the stylesheet,
+ *  `relicSeal.ts`; the fight's trigger and the Uniques' ripple, wisp and flare went with the fight's flourish). */
 export type RelicMomentKind =
   /** a relic set in a socket */
   | 'set'
-  /** a medallion's relic firing in a fight */
-  | 'trigger'
   /** a relic ranked up (I to V: `rank`) */
   | 'rankUp'
   /** a relic unlocked: the silhouette cracks to colour (the reveal at `revealAt`) */
-  | 'unlock'
-  /** Karnok's Hourglass: the rewind's ripple */
-  | 'rewind'
-  /** The Lich King's Phylactery: the shade's wisp */
-  | 'shade'
-  /** The Crown of the First King: the second Decree's flare */
-  | 'decree';
-export const MOMENT_KINDS: readonly RelicMomentKind[] = ['set', 'trigger', 'rankUp', 'unlock', 'rewind', 'shade', 'decree'];
+  | 'unlock';
+export const MOMENT_KINDS: readonly RelicMomentKind[] = ['set', 'rankUp', 'unlock'];
 
 /** One layer of a moment: a strip played once, from `delay` ms, a picture each `ms`, at `scale` times the frame's size. */
 export interface MomentLayer {
@@ -95,7 +88,7 @@ export interface MomentPlan {
 }
 
 /** Each strip's brightest picture: the one a reduced-motion moment shows. */
-export const PEAK: Record<MomentStrip, number> = { pulse: 0, ring: 0, burst: 3, crack: 9, ripple: 6, wisp: 6, flare: 12 };
+export const PEAK: Record<MomentStrip, number> = { pulse: 0, ring: 0, burst: 3, crack: 9 };
 /** How long a reduced-motion moment's still picture shows (faded in and out). */
 export const STILL_MS = 600;
 
@@ -122,10 +115,6 @@ export function momentPlan(
     case 'set':
       layers = [{ strip: pulse, delay: 0, ms: 55, scale: 1 }];
       break;
-    case 'trigger':
-      // (quick and sharp, as it fires mid-fight; the frame's own size, so it never covers the next medallion)
-      layers = [{ strip: pulse, delay: 0, ms: 38, scale: 1.05 }];
-      break;
     case 'rankUp':
       layers = rankLayers(o.rank ?? 1, pulse);
       break;
@@ -137,18 +126,6 @@ export function momentPlan(
       // (the colours come in under the crack's flood of light)
       revealAt = 70 * 9;
       break;
-    case 'rewind':
-      layers = [{ strip: 'ripple', delay: 0, ms: 60, scale: 1.25 }];
-      break;
-    case 'shade':
-      layers = [{ strip: 'wisp', delay: 0, ms: 70, scale: 1.35 }];
-      break;
-    case 'decree':
-      layers = [
-        { strip: 'flare', delay: 0, ms: 55, scale: 1.3 },
-        { strip: pulse, delay: 55 * 10, ms: 45, scale: 1.1 },
-      ];
-      break;
   }
   const reduced = !!o.reduced;
   const total = reduced
@@ -158,7 +135,7 @@ export function momentPlan(
 }
 
 /** Each moment strip's length as `pack.py` packs it (the manifest's, kept here so the rules need no file; the test checks they agree). */
-export const DEFAULT_FRAMES: Record<MomentStrip, number> = { pulse: 10, ring: 10, burst: 14, crack: 12, ripple: 14, wisp: 14, flare: 16 };
+export const DEFAULT_FRAMES: Record<MomentStrip, number> = { pulse: 10, ring: 10, burst: 14, crack: 12 };
 
 /** Where picture `k` of a row of `cols` lies, as a background position along the row (CSS %). */
 export const colAt = (k: number, cols: number): number => (cols > 1 ? (k / (cols - 1)) * 100 : 0);

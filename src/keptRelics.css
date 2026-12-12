@@ -1,5 +1,5 @@
 /* KEPT-RELICS (docs/notes/kept-relics-2.md): the king's relics on the page. Their icon (`relicLook.ts`), the War Council's sockets and
-   picker (`relicCouncil.ts`), the fight's flourish by the king's disc (`relicFlourish.ts`), the Reliquary page and a relic's reveal
+   picker (`relicCouncil.ts`), the king's seal over the fight (`relicSeal.ts`), the Reliquary page and a relic's reveal
    (`reliquaryView.ts`), and the Relic Altar (`relicAltar.ts`). Every loop stops for reduced motion and the battery saver (`html.lowPower`). */
 
 /* ---- the icon: the gear's grade frame, the art or its letter, a sheen by rarity, the rank's pips ---- */
@@ -79,25 +79,18 @@
 .krReveal .rsPlate.krRise { position: relative; left: auto; top: auto; transform: none; animation: krWord 1.6s ease-out both; }
 .krReveal .rsPlate.krRise::before { display: none; }
 
-/* ---- the fight: a relic acting pops up by the king's disc, then fades (the relics are not shown otherwise) ---- */
-#relicFlourish { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 30; pointer-events: none; }
-/* (CASTLE-GATES: larger and named; it rises where it is laid, holds, then flies into the king's seal: `relicFlourish.ts`) */
-#relicFlourish .krFlourish { position: absolute; display: flex; flex-direction: column; align-items: center; width: 46px; margin: -23px 0 0 -23px; animation: krFlourish 1.1s ease-out both; }
-#relicFlourish .krFlourish .krIcon { width: 46px; height: 46px; filter: drop-shadow(0 0 8px var(--krCol, #ffd76a)) drop-shadow(0 2px 3px #000c); }
-#relicFlourish .krFlourish .krPips { display: none; }
-#relicFlourish .krFlourishName { margin-top: 3px; padding: 2px 8px; white-space: nowrap; border: 1px solid var(--krCol, #d6b26a); border-radius: 9px; background: #120f09e6; color: #ffe7b0; font: 700 12px/1.2 var(--body); text-shadow: 0 1px 1px #000; box-shadow: 0 2px 6px #000a; }
-#relicFlourish .krFlourish.krFly .krFlourishName { opacity: 0; transition: opacity 0.18s; }
-#relicFlourish .krFlourish.krFade { opacity: 0; transition: opacity 0.5s; }
-@keyframes krFlourish { 0% { opacity: 0; transform: translateY(16px) scale(0.4); } 20% { opacity: 1; transform: translateY(0) scale(1.22); filter: brightness(1.8); } 40% { transform: scale(1); filter: none; } 100% { opacity: 1; transform: translateY(-4px); } }
-
 /* ---- CASTLE-GATES: the king's seal, hung under the fight's top bar (`relicSeal.ts`) ---- */
 #top #relicSeal { position: absolute; right: 10px; top: calc(100% + 4px); z-index: 3; width: 44px; height: 44px; min-width: 44px; padding: 0; display: grid; place-items: center; border: 2px solid #d6b26a; border-radius: 50%; border-image: none; background: radial-gradient(#3a2b14, #140f08); box-shadow: 0 0 0 2px #0009, 0 3px 6px #000b; }
 #top #relicSeal[hidden] { display: none; }
 #top #relicSeal .krIcon { width: 30px; height: 30px; }
 #top #relicSeal .krIcon .krPips { display: none; }
 #relicSeal .krSealPip { position: absolute; right: -5px; bottom: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; border: 1px solid #d6b26a; background: #2b2213; color: #ffe7b0; font: 700 11px/16px var(--body); font-style: normal; text-align: center; }
-#relicSeal.krSealHit { animation: krSealHit 0.6s ease-out; }
-@keyframes krSealHit { 0% { box-shadow: 0 0 0 2px #0009, 0 0 0 #ffd98a; } 35% { box-shadow: 0 0 0 2px #0009, 0 0 18px 6px #ffd98acc; transform: scale(1.12); } 100% { box-shadow: 0 0 0 2px #0009, 0 3px 6px #000b; transform: none; } }
+/* (RELIC-PULSE: a relic's trigger pulses the seal once, a quick glow and swell in its rarity's colour (`--krCol`), and the badge, the
+   triggers this fight, rises; `PULSE_MS` in relicSealRules.ts. Nothing shows on the board.) */
+#relicSeal.krSealPulse { animation: krSealPulse 0.42s ease-out; }
+#relicSeal.krSealPulse .krSealPip { animation: krSealPip 0.42s ease-out; }
+@keyframes krSealPulse { 0% { transform: none; box-shadow: 0 0 0 2px #0009, 0 0 0 0 var(--krCol, #ffd98a); } 35% { transform: scale(1.16); box-shadow: 0 0 0 2px #0009, 0 0 16px 5px var(--krCol, #ffd98a); filter: brightness(1.35); } 100% { transform: none; box-shadow: 0 0 0 2px #0009, 0 3px 6px #000b; filter: none; } }
+@keyframes krSealPip { 0% { transform: none; } 35% { transform: scale(1.3); background: #4a3a18; } 100% { transform: none; } }
 body.heroLift #top #relicSeal { visibility: hidden; }
 .krSealList { display: flex; flex-direction: column; gap: 6px; }
 .krSealRow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 6px; border: 1px solid #4f4532; border-left: 3px solid var(--krCol, #d6b26a); border-radius: 6px; background: #15120c; }
@@ -118,7 +111,7 @@ body.heroLift #top #relicSeal { visibility: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .krIcon .krGlow { animation: none !important; opacity: 0.8; }
-  .krIcon .krCombo, .krSocket.krDrop .krIcon, .krReveal .krWord, #relicFlourish .krFlourish, #relicSeal.krSealHit, .krAltarHead .krAltarArt, .krPull, .krReveal .rsPlate.krRise { animation: none !important; }
+  .krIcon .krCombo, .krSocket.krDrop .krIcon, .krReveal .krWord, #relicSeal.krSealPulse, #relicSeal.krSealPulse .krSealPip, .krAltarHead .krAltarArt, .krPull, .krReveal .rsPlate.krRise { animation: none !important; }
   .krPull { opacity: 1; transform: none; }
 }
 html.lowPower .krIcon .krCombo, html.lowPower .krAltarHead .krAltarArt { animation: none; }

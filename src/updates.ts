@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.748.0',
+    date: '2026-12-12',
+    title: 'A quieter relic',
+    notes: ['A relic that fires in a fight no longer pops up over your fighters\' heads.', 'The king\'s seal at the top right pulses once instead, and its number counts each time a relic has fired this fight.', 'Tap the seal to see what each relic has done; relics that work from the start are marked so and never count.'],
+  },
+  {
     version: '0.747.0',
     date: '2026-12-11',
     title: 'Medals that shine',

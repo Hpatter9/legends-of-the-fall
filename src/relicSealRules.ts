@@ -1,7 +1,10 @@
 // CASTLE-GATES (docs/notes/castle-gates.md): the king's seal in a run, as rules (pure: no DOM). The relics stay hidden in the fight (the
 // owner's call); one seal in the top bar stands for them, on the deploy and in the fight. A tap shows the three the fight carries and what
-// each has done this fight, read from the fight's own `{ kind: 'kept' }` events. Each relic that acts pops up named, by the king's disc
-// when the disc is well inside the screen (else over the board's middle, never pinned to an edge), then flies into the seal.
+// each has done this fight, read from the fight's own `{ kind: 'kept' }` events.
+// RELIC-PULSE (docs/notes/relic-pulse.md): nothing shows on the board when a relic acts (the owner: "it doesn't need to appear over the
+// units heads. Just have it pulse once up top and the number count goes up"). The seal pulses once a tick that holds a relic's trigger, and
+// its badge counts every trigger this fight, the three together (`procsIn`); a relic that acts once as the fight starts, its numbers set
+// for the whole fight ("Since the start"), is no trigger and neither pulses nor counts.
 
 import type { BattleEvent } from './sim/battle';
 import { KEPT, type KeptId } from './sim/keptRelics';
@@ -27,37 +30,28 @@ export function sealLine(id: KeptId, n: number, fighting: boolean): string {
   return n === 1 ? 'Once' : `×${n}`;
 }
 
-/** The seal's words for a screen reader and its title: "The king's relics: Squire's Signet, Barracks Quilt, Blooded Whetstone". */
-export const sealLabel = (ids: readonly KeptId[]): string => (ids.length ? `The king's relics: ${ids.map((id) => KEPT[id].name).join(', ')}` : "The king's relics");
+/** The seal's words for a screen reader and its title: "The king's relics: Squire's Signet, Barracks Quilt, Blooded Whetstone · 4 acted
+ *  this fight" (the badge's number is the triggers; the three carried are named here and on the card). */
+export const sealLabel = (ids: readonly KeptId[], procs = 0): string =>
+  `${ids.length ? `The king's relics: ${ids.map((id) => KEPT[id].name).join(', ')}` : "The king's relics"} · ${procs === 1 ? '1 acted' : `${procs} acted`} this fight`;
 
-// ---- the flourish
+// ---- the pulse
 
-/** How long a flourish pops and holds where it rose before it flies to the seal, and how long the flight takes. */
-export const FLOURISH_HOLD_MS = 1100;
-export const FLOURISH_FLY_MS = 520;
-/** How long a flourish lives in all (with reduced motion it fades where it rose in the same time). */
-export const FLOURISH_MS = FLOURISH_HOLD_MS + FLOURISH_FLY_MS;
-/** How far over the disc's feet a flourish pops up, and its icon's size (CSS px). */
-export const FLOURISH_RISE = 70;
-export const FLOURISH_PX = 46;
-/** How far from the screen's sides, and from the top bar and the panel below the board, a flourish keeps (its name's width under it). */
-export const FLOURISH_SAFE = { side: 70, top: 40, bottom: 120 } as const;
-/** How far apart two flourishes at once stand (the second to the right, the third to the left...). */
-export const FLOURISH_STEP = 64;
-
-/**
- * Where a flourish is centred. Over the king's disc when the disc's spot stands inside the safe area (the screen less `FLOURISH_SAFE`
- * from each side, under the top bar that ends at `top`); otherwise (the disc off the screen, or the camera swinging away as a fight
- * begins) over the board's middle, a third of the way down: never pinned to an edge. The `nth` of those up at once is stepped aside.
- */
-export function flourishSpot(feet: { x: number; y: number } | null, nth: number, w: number, h: number, top = 0): { x: number; y: number } {
-  const minX = FLOURISH_SAFE.side;
-  const maxX = w - FLOURISH_SAFE.side;
-  const minY = top + FLOURISH_SAFE.top;
-  const maxY = h - FLOURISH_SAFE.bottom;
-  const over = feet ? { x: feet.x, y: feet.y - FLOURISH_RISE } : null;
-  const inside = !!over && over.x >= minX && over.x <= maxX && over.y >= minY && over.y <= maxY;
-  const at = inside ? over! : { x: w / 2, y: top + (h - top) * 0.3 };
-  const side = nth === 0 ? 0 : (nth % 2 ? 1 : -1) * Math.ceil(nth / 2) * FLOURISH_STEP;
-  return { x: Math.max(minX, Math.min(maxX, at.x + side)), y: at.y };
+/** A tick's relic triggers: how many (the badge rises by them), and the first that fired (the pulse wears its rarity's colour). A relic
+ *  that acts as the fight starts (`AT_START`: its numbers set for the whole fight) is not counted. Many in one tick are one pulse. */
+export function procsIn(events: readonly BattleEvent[]): { n: number; first: KeptId | null } {
+  let n = 0;
+  let first: KeptId | null = null;
+  for (const e of events) {
+    if (e.kind !== 'kept' || AT_START.has(e.id)) continue;
+    n++;
+    first ??= e.id;
+  }
+  return { n, first };
 }
+
+/** The badge's number: every trigger this fight, the three together (the start relics' acts are not triggers). */
+export const procTotal = (t: SealTally): number => (Object.entries(t) as [KeptId, number][]).reduce((n, [id, k]) => n + (AT_START.has(id) ? 0 : k), 0);
+
+/** How long the seal's pulse lasts (`krSealPulse` in keptRelics.css): a quick glow and swell, done before the next tick's could matter. */
+export const PULSE_MS = 420;

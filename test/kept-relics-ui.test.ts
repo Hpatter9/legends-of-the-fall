@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { lookOf, rankDiff, rankPips, rankWord, RARITY_GRADE, PAINTED, STAND_IN, whereFound } from '../src/relicLookRules';
 import { comboWith } from '../src/relicComboRules';
 import { KEPT, KEPT_IDS } from '../src/sim/keptRelics';
-import { flourishSpot, FLOURISH_RISE, FLOURISH_SAFE, FLOURISH_STEP } from '../src/relicSealRules';
+import { AT_START, procsIn, procTotal, sealLabel, sealLine, tallyKept, type SealTally } from '../src/relicSealRules';
 import { relicLines } from '../src/unitInfoRules';
 import type { Battle } from '../src/sim/battle';
 
@@ -51,21 +51,42 @@ test('the gold combo mark: a relic that plays off the party, the army ahead or t
   assert.equal(comboWith('squireSignet', { kinds: ['knight', 'cleric'], set: [] }), false, 'a plain number combos with nothing');
 });
 
-test("a relic acting pops up over the king's disc, a second beside the first; never pinned to an edge as the camera swings (CASTLE-GATES)", () => {
-  const one = flourishSpot({ x: 200, y: 400 }, 0, 393, 852, 90);
-  assert.deepEqual(one, { x: 200, y: 400 - FLOURISH_RISE });
-  assert.equal(flourishSpot({ x: 200, y: 400 }, 1, 393, 852, 90).x, 200 + FLOURISH_STEP);
-  assert.equal(flourishSpot({ x: 200, y: 400 }, 2, 393, 852, 90).x, 200 - FLOURISH_STEP);
-  // (the disc off the screen, or too near an edge: over the board's middle, a third of the way down under the top bar)
-  const middle = { x: 393 / 2, y: 90 + (852 - 90) * 0.3 };
-  assert.deepEqual(flourishSpot({ x: -60, y: 400 }, 0, 393, 852, 90), middle);
-  assert.deepEqual(flourishSpot({ x: 999, y: 10 }, 0, 393, 852, 90), middle);
-  assert.deepEqual(flourishSpot({ x: 20, y: 400 }, 0, 393, 852, 90), middle, 'a disc hard by the left edge');
-  assert.deepEqual(flourishSpot(null, 0, 393, 852, 90), middle, 'no disc shown');
-  for (const nth of [0, 1, 2, 3]) {
-    const at = flourishSpot({ x: 380, y: 400 }, nth, 393, 852, 90);
-    assert.ok(at.x >= FLOURISH_SAFE.side && at.x <= 393 - FLOURISH_SAFE.side, `the ${nth}th stays clear of the sides`);
-  }
+test("RELIC-PULSE: a relic's trigger pulses the seal once a tick and counts; a start relic neither pulses nor counts", () => {
+  const kept = (id: string) => ({ kind: 'kept', id }) as never;
+  // (the fight's first tick: the Signet and the Quilt set their numbers, no trigger)
+  const t: SealTally = {};
+  const start = [kept('squireSignet'), kept('barracksQuilt')];
+  tallyKept(t, start);
+  assert.deepEqual(procsIn(start), { n: 0, first: null }, 'the start relics are no trigger: no pulse');
+  assert.equal(procTotal(t), 0, 'and they do not count');
+  for (const id of AT_START) assert.deepEqual(procsIn([kept(id)]).n, 0, id);
+  // (two Whetstone kills and a Phoenix's rise in one tick: one pulse, the count up by three, in the colour of the first)
+  const tick = [kept('bloodWhetstone'), kept('phoenixFeather'), kept('bloodWhetstone')];
+  tallyKept(t, tick);
+  assert.deepEqual(procsIn(tick), { n: 3, first: 'bloodWhetstone' });
+  assert.equal(procTotal(t), 3);
+  // (the card's per-relic counts stay right, the start relics' "Since the start" too)
+  assert.equal(sealLine('bloodWhetstone', t.bloodWhetstone!, true), '×2');
+  assert.equal(sealLine('phoenixFeather', t.phoenixFeather!, true), 'Once');
+  assert.equal(sealLine('squireSignet', t.squireSignet!, true), 'Since the start');
+  // (the badge is the triggers; the three carried are named in its label and on the card)
+  assert.equal(sealLabel(['squireSignet', 'barracksQuilt', 'bloodWhetstone'], 3), "The king's relics: Squire's Signet, Barracks Quilt, Blooded Whetstone · 3 acted this fight");
+  assert.match(sealLabel([], 1), /· 1 acted this fight$/);
+  // (nothing on the board: the flourish is gone, the fight only tells the seal)
+  const main = readFileSync('src/main.ts', 'utf8');
+  assert.doesNotMatch(main, /RelicFlourish|flourish\.pulse/);
+  assert.match(main, /this\.seal\.events\(events\);/);
+  assert.ok(!existsSync('src/relicFlourish.ts'));
+  const seal = readFileSync('src/relicSeal.ts', 'utf8');
+  assert.match(seal, /const \{ n, first \} = procsIn\(events\);/);
+  assert.match(seal, /classList\.add\('krSealPulse'\)/);
+  // (the pulse is the stylesheet's, in the relic's colour, and none with reduced motion)
+  const css = readFileSync('src/keptRelics.css', 'utf8');
+  assert.match(css, /#relicSeal\.krSealPulse \{ animation: krSealPulse/);
+  assert.match(css, /@keyframes krSealPulse \{[^}]*var\(--krCol/);
+  const still = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.match(still, /^@media[^@]*#relicSeal\.krSealPulse, #relicSeal\.krSealPulse \.krSealPip,[^}]*animation: none !important/, 'still for reduced motion');
+  assert.doesNotMatch(css, /krFlourish|#relicFlourish/);
 });
 
 test("the relics are not shown on the field; a hero's info card lists the three the fight carries", () => {
@@ -77,7 +98,7 @@ test("the relics are not shown on the field; a hero's info card lists the three 
   assert.deepEqual(relicLines({} as Battle), []);
   const css = readFileSync('src/keptRelics.css', 'utf8');
   assert.doesNotMatch(css, /krMedal/, 'no medallions left on the fight screen');
-  assert.match(css, /@keyframes krFlourish/);
+  assert.match(css, /@keyframes krSealPulse/);
 });
 
 test('where the relics are wired in: the War Council, the fight, the Sanctum, the Reliquary building, the chests, the stylesheet', () => {
@@ -86,7 +107,7 @@ test('where the relics are wired in: the War Council, the fight, the Sanctum, th
   assert.match(party, /save: \(\) => saveMeta\(this\.meta\)/, 'a socket set in the War Council is saved at once');
   const main = readFileSync('src/main.ts', 'utf8');
   assert.match(main, /if \(keptMode\(run\) && !run\.keptRelics\) \{\s*const load = loadoutOf\(this\.meta\);/);
-  assert.match(main, /if \(e\.kind === 'kept'\) this\.flourish\.pulse\(e\.id\)/);
+  assert.match(main, /this\.seal\.events\(events\);/);
   assert.match(main, /settleKept\(this\.meta\);/);
   // (CASTLE-GATES: the Sanctum's Altar door is retired: a line says the Altar is in the Reliquary)
   assert.doesNotMatch(readFileSync('src/gacha.ts', 'utf8'), /openAltar/);

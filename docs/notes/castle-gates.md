@@ -88,8 +88,8 @@ not shown while the builders are busy, before the building's stars, or once ever
 - **In the run, the king's seal** (`relicSeal.ts`, `relicSealRules.ts`) hangs under the top bar on the deploy and in the fight:
   - a tap shows the three, their rules and what each has done this fight ("Since the start", "×4", "Not yet");
   - the fight waits while the card is up (`inspectPaused`).
-- **The flourish** is larger and named. It rises by the king's disc when the disc is well inside the screen, else over the board's middle,
-  never pinned to an edge (`flourishSpot`). It then flies into the seal, which glows.
+- **The flourish** (since replaced: RELIC-PULSE, `docs/notes/relic-pulse.md`, shows nothing on the board; the seal pulses and counts the
+  triggers) was larger and named, rising by the king's disc and flying into the seal.
 - **The fixes:**
   - reveals play where a relic is won (the chest, Hester's, the Altar's pull as it lands), not when the Reliquary is next opened;
   - a socket or a pull is saved at once;
