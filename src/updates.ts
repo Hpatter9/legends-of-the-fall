@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.754.0',
+    date: '2026-12-12',
+    title: 'Auras made new',
+    notes: ['Haste has a new aura: a cyan ring at the feet with wind sweeping round it and speed lines streaming behind.', 'Shield, rally, banner, frenzy, regen and slow have new auras in the same style, each its own colour and shape.', 'They sit behind the fighter, at the feet, inside a hero\'s own class aura; nothing passes in front of the body.', 'The old circling wisps, haste\'s gold dust and the slow\'s ice puffs are gone.'],
+  },
+  {
     version: '0.753.0',
     date: '2026-12-12',
     title: 'Round the campfire',
