@@ -807,14 +807,6 @@ class Game {
       // (the Nemesis War: the Warchief's Muster, from the Dark Council's board; a Muster saved part-way carries on)
       onMuster: () => this.openMuster(),
       musterSaved: () => !!loadSlot('muster'),
-      // (EIDOLONS: the War Horn's chip, put in once and kept to the save. HORN-SPOT (docs/notes/horn-spot.md), the owner: "Move the horn
-      // off of the top bar and into the top left of the screen under the bar. So the top bar stays compact": it lies over the pages' top
-      // left corner, under the bar, on every tab)
-      onTopBar: () => {
-        if (!this.eid) return;
-        if (this.eid.camp.root.parentElement !== $('hmPages')) $('hmPages').append(this.eid.camp.root);
-        this.eid.refreshCamp();
-      },
       // (DEPTH-BUILD: a bond scene due plays when the camp or the castle opens, one at a time)
       onOpened: () => {
         this.flushGates();
@@ -3697,8 +3689,8 @@ class Game {
         if (at && settings().quips) showQuip(at, text, { who: heroName(hero.def), hold: 3200 });
       },
       stage: () => this.app.canvas,
-      // (EIDOLON-CHAINS: the horn's card at the camp opens the Pact Gallery)
-      gallery: () => this.home.openGallery(),
+      // (HORN-QUIET: the horn came or went: Advance and the Auto switch are laid over it, or back in its place)
+      hornLaid: () => this.placeTopHud(),
     });
     // (HORN-CORNER: the War Horn rides on the panel's top edge at the right: the board's bottom-right corner in a fight, out of the spell
     // row, which then keeps to one line; the camera frames the fight clear of it)
