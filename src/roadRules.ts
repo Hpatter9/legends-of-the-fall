@@ -3,6 +3,7 @@
 
 import { totalStars } from './sim/armies';
 import type { Meta } from './sim/meta';
+import { prizeName, prizeWords, type Prize } from './sim/roadPrizes';
 import { lastWaystone, roadBudget, roadOf, roadOpen, ROAD_NEED, STRETCH, waystoneStage, type WaystonePay, type WaystoneReward } from './sim/road';
 
 /** The road's name. */
@@ -24,6 +25,7 @@ export function rewardWords(r: WaystoneReward): string {
   const parts = [`${r.stones} stones`, `${r.crowns.toLocaleString('en-GB')} crowns`];
   if (r.shards) parts.push(`${r.shards} hero shard${r.shards === 1 ? '' : 's'}`);
   if (r.tomes) parts.push(`${r.tomes} tome${r.tomes === 1 ? '' : 's'}`);
+  for (const p of r.prizes ?? []) parts.push(prizeWords(p));
   return parts.join(' · ') + (r.mark ? ` · ${r.mark}` : '');
 }
 
@@ -54,7 +56,14 @@ export function roadSub(m: Meta): string {
 
 /** The lines of a waystone's card: what it paid (or that it was paid before), and that the road can be begun from here. */
 export function waystoneLines(p: WaystonePay): string[] {
-  const lines = [p.paid ? `Reward: ${rewardWords(p.reward)}` : 'Already claimed: a waystone pays once.'];
+  // (LONG-ROAD 2: a prize the save held already is not given again: the card says so, and the rest is paid)
+  const same = (a: Prize, b: Prize) => a.kind === b.kind && a.id === b.id;
+  const held = (p.reward.prizes ?? []).filter((x) => !p.given?.some((g) => same(g, x)));
+  const paidNow: WaystoneReward = { ...p.reward, prizes: (p.reward.prizes ?? []).filter((x) => !held.includes(x)) };
+  const lines = [p.paid ? `Reward: ${rewardWords(paidNow)}` : 'Already claimed: a waystone pays once.'];
+  if (p.paid) for (const h of held) lines.push(`${prizeName(h)} is yours already, so the rest is paid.`);
+  const late = (p.given ?? []).filter((g) => !(p.reward.prizes ?? []).some((x) => same(g, x)));
+  if (late.length) lines.push(`Owed from an earlier waystone: ${late.map(prizeWords).join(' · ')}`);
   lines.push(`You can start from stage ${waystoneStage(p.n) + 1} any time.`);
   lines.push('Your lives are refilled to ten.');
   return lines;

@@ -282,3 +282,81 @@ test('the road page and the loss card: carry on, restart from the waystone with 
   assert.equal(roadStarts(m, null, 3).find((s) => s.id === 'waystone')!.from, 2);
   assert.equal(roadStarts(m, null, 0).find((s) => s.id === 'waystone')!.from, 2);
 });
+
+test('LONG-ROAD 2: the prizes: the Hymn of the Long Dawn at waystone 4, Gravesong at 6, each once, ever, on its row and its card', async () => {
+  const { copiesOf } = await import('../src/sim/books');
+  const { codexLegends, readLegends } = await import('../src/sim/legends');
+  const { prizesAt, ROAD_PRIZES } = await import('../src/sim/roadPrizes');
+  const { rewardWords, waystoneLines } = await import('../src/roadRules');
+  const { markLine } = await import('../src/roadMapRules');
+  assert.deepEqual(waystoneReward(4).prizes, [{ kind: 'book', id: 'longDawn' }]);
+  assert.deepEqual(waystoneReward(6).prizes, [{ kind: 'legend', id: 'gravesong' }]);
+  for (const n of [1, 2, 3, 5, 7, 10, 20, 21]) assert.equal(waystoneReward(n).prizes, undefined, `waystone ${n}`);
+  // (the stones and crowns are the table's, untouched: unlock-pace unchanged)
+  assert.equal(waystoneReward(4).stones, WAYSTONES[3].stones);
+  assert.equal(waystoneReward(6).crowns, WAYSTONES[5].crowns);
+  assert.match(rewardWords(waystoneReward(4)), /The Hymn of the Long Dawn \(book\)/);
+  assert.match(rewardWords(waystoneReward(6)), /Gravesong \(Legendary\)/);
+  assert.match(markLine({ kind: 'waystone', n: 6 }, 2, 27), /Gravesong/);
+  // (each prize is a piece with no other source; the table names only known ones)
+  for (const prizes of Object.values(ROAD_PRIZES)) assert.ok(prizes.length > 0);
+  assert.equal(prizesAt(9).length, 0);
+
+  // a fresh save walks to waystone 6: the Hymn at 4, Gravesong at 6, nothing twice
+  const m = withStars(15);
+  for (let n = 1; n <= 3; n++) assert.equal(passWaystone(m, n).given, undefined);
+  const four = passWaystone(m, 4);
+  assert.deepEqual(four.given, [{ kind: 'book', id: 'longDawn' }]);
+  assert.equal(copiesOf(m, 'longDawn'), 1);
+  assert.match(waystoneLines(four)[0], /The Hymn of the Long Dawn/);
+  assert.equal(passWaystone(m, 4).given, undefined, 'passed again: not given again');
+  assert.equal(copiesOf(m, 'longDawn'), 1);
+  passWaystone(m, 5);
+  const six = passWaystone(m, 6);
+  assert.deepEqual(six.given, [{ kind: 'legend', id: 'gravesong' }]);
+  assert.notEqual(m.legends?.gravesong, undefined);
+  assert.ok(readLegends(m.legends)?.gravesong !== undefined, 'the record survives a load');
+  assert.ok(codexLegends(m).some((l) => l.id === 'gravesong'));
+  assert.deepEqual([...(m.longRoad!.got ?? [])].sort(), ['book:longDawn', 'legend:gravesong']);
+  // (the record is kept by the save's reader, junk dropped)
+  assert.deepEqual(readRoad({ best: 60, paid: 6, got: ['book:longDawn', 'legend:gravesong', 'legend:gravesong', 7, 'bad key!'] })!.got, ['book:longDawn', 'legend:gravesong']);
+  // (the Hymn read and learned, then the copy gone: still never given again)
+  delete m.books;
+  m.learned = { cleric: ['longDawn'] };
+  passWaystone(m, 7);
+  assert.equal(copiesOf(m, 'longDawn'), 0);
+});
+
+test('LONG-ROAD 2: a save that holds a prize already gets the waystone’s other rewards only, and an old save is owed its prizes', async () => {
+  const { copiesOf, grantBook } = await import('../src/sim/books');
+  const { waystoneLines } = await import('../src/roadRules');
+  // holds the Hymn (a hero reading it): waystone 4 pays its stones and crowns, not a second Hymn
+  const m = withStars(15);
+  m.study = { cleric: { book: 'longDawn', done: 2 } };
+  for (let n = 1; n <= 3; n++) passWaystone(m, n);
+  const [stones, crowns] = [m.stones ?? 0, m.crowns];
+  const four = passWaystone(m, 4);
+  assert.equal(four.paid, true);
+  assert.equal(four.given, undefined);
+  assert.equal(copiesOf(m, 'longDawn'), 0);
+  assert.equal((m.stones ?? 0) - stones, WAYSTONES[3].stones);
+  assert.equal(m.crowns - crowns, WAYSTONES[3].crowns);
+  const lines = waystoneLines(four);
+  assert.doesNotMatch(lines[0], /Hymn/);
+  assert.ok(lines.some((l) => /The Hymn of the Long Dawn is yours already, so the rest is paid/.test(l)));
+  // found Gravesong while the gear was kept: not given again
+  const g = withStars(15);
+  g.legends = { gravesong: 12 };
+  for (let n = 1; n <= 6; n++) passWaystone(g, n);
+  assert.equal(g.legends.gravesong, 12);
+  // a save from 0.755.0 past both waystones before they held prizes: owed them at the next waystone reached
+  const old = withStars(15);
+  old.longRoad = { best: 64, paid: 6 };
+  const seven = passWaystone(old, 7);
+  assert.deepEqual(seven.given, [{ kind: 'book', id: 'longDawn' }, { kind: 'legend', id: 'gravesong' }]);
+  assert.match(waystoneLines(seven).join(' '), /Owed from an earlier waystone: The Hymn of the Long Dawn \(book\) · Gravesong \(Legendary\)/);
+  assert.equal(copiesOf(old, 'longDawn'), 1);
+  // (and the same waystone passed again, already paid, gives nothing more)
+  grantBook(old, 'longDawn', 0);
+  assert.equal(passWaystone(old, 7).given, undefined);
+});

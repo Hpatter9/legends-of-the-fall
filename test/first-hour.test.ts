@@ -98,7 +98,8 @@ test('after a clear the armies screen opens on the army it opened', async () => 
 });
 
 test('what only a hidden mode gives is not offered while it is hidden, and comes back with it', async () => {
-  const { achievementShown, HIDDEN_MODE_LEGENDS, legendShown, SOURCELESS_LEGENDS, trophyShown } = await import('../src/sim/hiddenModes');
+  const { achievementShown, HIDDEN_MODE_LEGENDS, legendShown, sourcelessLegends, trophyShown } = await import('../src/sim/hiddenModes');
+  const SOURCELESS_LEGENDS = sourcelessLegends();
   const { ACHIEVEMENTS } = await import('../src/sim/achievements');
   const { allMilestones, gotOf, shownEntries, totalOf, entryOfHiddenMode } = await import('../src/sim/codex');
   const { CHAINS } = await import('../src/sim/eidolonChainData');
@@ -135,8 +136,10 @@ test('what only a hidden mode gives is not offered while it is hidden, and comes
     assert.equal(legendShown(id, true), true);
   }
   for (const l of LEGEND_LIST.filter((x) => !HIDDEN_MODE_LEGENDS.includes(x.id) && !SOURCELESS_LEGENDS.includes(x.id))) assert.doesNotMatch(l.legend!.source, /spire|Calamity|Vaelkhar/, l.id);
-  // (STAND-GONE: Gravesong has no source left: listed only for a save that found it, whatever is hidden)
+  // (STAND-GONE: a legend with no source left is listed only for a save that found it, whatever is hidden; LONG-ROAD 2 gave Gravesong one
+  //  again, the Long Road's sixth waystone, so it is listed)
   for (const id of SOURCELESS_LEGENDS) assert.equal(legendShown(id, false), false, id);
+  assert.equal(legendShown('gravesong', false), true);
   // the two quests whose first step is in a mode are never offered to a save that could not have done it
   for (const id of ['musterStandard', 'keepOneRun']) assert.equal(canOffer(m, questById(id)!), false, id);
   // and all of it is back when the modes are
@@ -145,7 +148,8 @@ test('what only a hidden mode gives is not offered while it is hidden, and comes
   assert.ok(FOE_ENTRIES.some((e) => e.class === 'elite') && !FOE_ENTRIES.some(entryOfHiddenMode));
   assert.equal(trophyShown('calamity', false), true);
   assert.equal(listedChains(m).length, CHAINS.length);
-  assert.equal(legendShown('gravesong', false), false, 'Gravesong has no source to come back with');
+  // (LONG-ROAD 2: Gravesong has a source again, the Long Road's sixth waystone, so it is listed whatever is hidden)
+  assert.equal(legendShown('gravesong', false), true, 'Gravesong is the Long Road\'s');
   assert.equal(legendShown('helmSevenWinters', false), true);
   setModesHidden(true);
 });

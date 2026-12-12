@@ -39,6 +39,34 @@ medallion. `python3 tools/long-road/pack.py` cuts `art-source/long-road/scroll.p
 `src/art/long-road/<name>.webp`; the build lists what is there (`__ROAD_ART__`), serves and caches it (`ui/long-road/`, in the service
 worker's files), and the map draws each in place of its stand-in (`ROAD_ART`, `artUrl`). No code changes when they land.
 
+## The prizes: the Hymn of the Long Dawn and Gravesong (`src/sim/roadPrizes.ts`)
+
+Two pieces lost their only source as modes left the game: the Hymn of the Long Dawn (`longDawn`, the Legendary hymnal a removed quest
+chain ended in) and Gravesong (the named Legendary of the Last Stand's wave 40, STAND-GONE). The owner wants both earnable again, so
+they are Long Road waystone prizes, once each:
+
+| Waystone | Stage | Prize | About when (reach table, half-built castle) |
+| --- | --- | --- | --- |
+| 4 | 40 | The Hymn of the Long Dawn: a copy in the bag, read by a Hymnal reader to learn its lost technique | level 30 to 40, day 4 to 26 |
+| 6 | 60 | Gravesong: found, its four verses in the codex's Legends | level 40 to 60, day 26 to 69 |
+
+- **One table, easy to extend.** `ROAD_PRIZES` (waystone to prizes) sits apart from the stones and crowns (`WAYSTONES`); a prize is a kind
+  and an id, and each kind says how it is held, given and named (`KINDS`: `book`, `legend`). Another orphaned piece is one row; another
+  kind of prize (a kept relic's shards, say) one entry in `KINDS`. `waystoneReward(n)` carries the waystone's prizes, so its row on the map
+  (the line under it and "Prize: ..." lettered under the stone until given) and its card both show them (`rewardWords`).
+- **Once, ever.** A prize given is noted in the save (`RoadMeta.got`, read safely by `readRoad`) and never given again, however often the
+  waystone is passed. A save that **holds it already** (the Hymn as a copy, being read, waiting to be read or learned by any hero;
+  Gravesong found while the gear was kept) gets the waystone's other rewards only, and the card says "... is yours already, so the rest is
+  paid".
+- **A save from 0.755.0** that passed waystone 4 or 6 before they held prizes is owed them: `givePrizes` gives every prize up to the
+  waystone reached, so the next waystone it reaches (or the same one passed again) gives them, its card saying "Owed from an earlier
+  waystone".
+- **Gravesong with the gear gone.** The gear and its powers are gone (KEPT-RELICS 4 and 5), so a legend now is a record that it was found
+  (`Meta.legends`), and its prize is its entry and four verses in the codex's Legends tab; its "Kills heal" power runs nowhere. Its codex
+  source reads "The Long Road's sixth waystone (stage 60)", and it is no longer one of the legends with no source (`sourcelessLegends()`
+  is empty while the road is on).
+- **The year is unchanged:** the prizes add no stones or crowns, so `npm run unlock-pace` is as below.
+
 ## The late growth and the reach
 
 The curve's growth past stretch 5 is eased from x1.1 to **x1.08** a stretch (`ROAD_CURVE.late`); nothing before stage 51 changes.
@@ -76,7 +104,10 @@ The road's waystones pay 222 stones where the old endless mode's (the Last Stand
 - `npm run typecheck`, `npm run web`.
 - `npm test` (the full suite), with `test/long-road-map.test.ts` (new, 8 tests: the stretches shown, the road climbing inside the
   scroll and its bands, the bands' armies, lands and pieces clear of the road, the marks and waystone states, the camera's limits and the
-  home view, taps at any zoom, the line under the map, the paintings' drop-in and the build's serving of them) and `test/long-road.test.ts`.
+  home view, taps at any zoom, the line under the map, the paintings' drop-in and the build's serving of them) and `test/long-road.test.ts`
+  (two new: the prizes at waystones 4 and 6, once ever, on the row and the card, the save's record; a save holding one, and a 0.755.0 save
+  owed them). `test/codex-legends.test.ts` and `test/first-hour.test.ts` now expect Gravesong listed (it has a source again) and unlisted
+  only with the road off.
 - `node tools/long-road/map.mjs` (after `npm run web`) at 393x852, 360x780 and 412x915 into `docs/samples/long-road-2/`: the map with
   nothing walked, two waystones claimed, seven claimed with a run under way at stage 74, pinched in, a waystone picked and a boss tapped.
   It fails unless a pan moves the map, a pinch zooms it, the page does not scroll, the map's frames at rest stay under its cap, waystone

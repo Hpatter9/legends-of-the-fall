@@ -5,7 +5,8 @@
 //   map-far-<w>       seven claimed, best stage 79, a run under way at stage 74: "You" on it, the road below and ahead;
 //   map-zoom-<w>      the mid save pinched in (two fingers) on a stretch's army and its boss;
 //   map-pick-<w>      waystone 1 tapped: ringed, its line under the map, the choice "Start from stage 11";
-//   map-boss-<w>      a mid-boss's dagger tapped: its line.
+//   map-boss-<w>      a mid-boss's dagger tapped: its line;
+//   map-prize-<w>     waystone 4 tapped: its prize, the Hymn of the Long Dawn, in its line and lettered under it.
 // It also starts the road from the waystone picked and checks the run is on stretch 2 with waystone 1's gold, that a pan moves the map,
 // that the page never scrolls, and that the map draws at rest (the waystones breathe) only as fast as its frame cap.
 // Run after `npm run web`:  node tools/long-road/map.mjs   (fails on a page error or a check that does not hold)
@@ -146,6 +147,12 @@ for (const [w, h] of sizes) {
     const bl = await page.locator('#roadPage .roadMapLine').textContent();
     if (!/Stage 15 · .*mid-boss/.test(bl ?? '')) problems.push(`${w}: stage 15's line is "${bl}"`);
     await page.screenshot({ path: `${OUT}/map-boss-${w}.jpg`, quality: 85 });
+    // a prize waystone tapped (LONG-ROAD 2: the Hymn of the Long Dawn at waystone 4)
+    await lookAt(page, 40);
+    await tapStage(page, 40);
+    const pl = await page.locator('#roadPage .roadMapLine').textContent();
+    if (!/Waystone 4 · stage 40 .*The Hymn of the Long Dawn \(book\)/.test(pl ?? '')) problems.push(`${w}: waystone 4's line is "${pl}"`);
+    await page.screenshot({ path: `${OUT}/map-prize-${w}.jpg`, quality: 85 });
     // the frame cap at rest: about 30 a second (the waystones breathe), never the screen's own rate
     const f0 = await page.evaluate(() => window.__roadMap.frames);
     await page.waitForTimeout(2000);

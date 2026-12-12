@@ -8,6 +8,7 @@
 
 import type { Meta } from './sim/meta';
 import { lastWaystone, roadOf, STRETCH, waystoneStage } from './sim/road';
+import { prizeKey, prizeName, prizesAt } from './sim/roadPrizes';
 import { FrameGate } from './coolRules';
 import { saverOn } from './settings';
 import { loadImage } from './render/loadImage';
@@ -53,6 +54,8 @@ export class RoadMapView {
   private paid = 0;
   private best = 0;
   private going: number | null = null;
+  /** LONG-ROAD 2: the prizes given already (`roadPrizes.ts`). */
+  private got: string[] = [];
   /** The waystone picked to start from (lit), drawn ringed. */
   picked: number | null = null;
   /** Frames drawn (for the tools). */
@@ -72,6 +75,7 @@ export class RoadMapView {
     const r = roadOf(m);
     this.paid = lastWaystone(m);
     this.best = r.best;
+    this.got = r.got ?? [];
     this.going = going;
     this.legs = shownLegs(this.paid, this.best, going);
     this.canvas.setAttribute('aria-label', `The Long Road's map. ${this.paid ? `${this.paid} waystone${this.paid === 1 ? '' : 's'} lit` : 'No waystone lit yet'}${this.best ? `, best stage ${this.best}` : ''}. Tap a lit waystone to start from it.`);
@@ -463,6 +467,15 @@ export class RoadMapView {
     g.strokeText(label, x, y + 36);
     g.fillStyle = lit ? '#6a3a08' : '#3a2410';
     g.fillText(label, x, y + 36);
+    // (LONG-ROAD 2: a prize still to win, lettered in gold under the stage)
+    const prizes = prizesAt(n).filter((p) => !this.got.includes(prizeKey(p)));
+    if (prizes.length) {
+      g.font = 'italic 700 22px Georgia, serif';
+      const words = `Prize: ${prizes.map(prizeName).join(', ')}`;
+      g.strokeText(words, x, y + 62);
+      g.fillStyle = '#8a5a08';
+      g.fillText(words, x, y + 62);
+    }
     if (this.picked === n && lit) {
       g.beginPath();
       g.arc(x, y - STONE_W * 0.45, STONE_W * 0.62, 0, Math.PI * 2);
