@@ -16,7 +16,16 @@ export const MEDAL_OF: Readonly<Record<string, MedalTheme>> = {
   bosses: 'boss',
   daily: 'daily', daily1000: 'daily',
   duchessFavour: 'goat', duchessCrown: 'goat', duchessTactician: 'goat', duchessHaystack: 'goat',
+  // (LONG-ROAD 3: the road's own medal once painted, `roadMedalUrl`; the wave's theme until then)
+  road20: 'wave', road30: 'wave', road50: 'wave', road100: 'wave', road200: 'wave',
 };
 
+/** LONG-ROAD 3: the Long Road's five achievements wear the road's own medal, a milestone on the road in ART-WIRE-7c's frame
+ *  (`docs/notes/long-road-art-prompts.md`), dropped in by file name as it lands (`tools/long-road/pack.py`, `__ROAD_ART__`); the wave's medal
+ *  stands in until then. */
+export const ROAD_ACHIEVEMENTS: readonly string[] = ['road20', 'road30', 'road50', 'road100', 'road200'];
+const roadMedalLanded = (): boolean => typeof __ROAD_ART__ !== 'undefined' && __ROAD_ART__.includes('achievement-medal');
+export const roadMedalUrl = (landed = roadMedalLanded()): string => (landed ? 'ui/long-road/achievement-medal.webp' : 'ui/release/achievement-medal-wave.webp');
+
 /** An achievement's medal picture (an unknown one wears the swords). */
-export const medalUrl = (id: string): string => `ui/release/achievement-medal-${MEDAL_OF[id] ?? 'battle'}.webp`;
+export const medalUrl = (id: string): string => (ROAD_ACHIEVEMENTS.includes(id) ? roadMedalUrl() : `ui/release/achievement-medal-${MEDAL_OF[id] ?? 'battle'}.webp`);

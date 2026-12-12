@@ -3,7 +3,10 @@
 // gold budget (a fresh warband), and after `--tries` lost tries of one stretch the save stops there. Its reach is the furthest stage won. The
 // heroes do not level as they go (the level is the cell's), the bot hires, merges and casts as the balance tools' does.
 //
-//   node tools/long-road/reach.mjs [--levels 10,20,30,40,60] [--castles none,half,maxed] [--saves 6] [--tries 4] [--talents] [--max 300]
+//   node tools/long-road/reach.mjs [--levels 10,20,30,40,60] [--castles none,half,maxed] [--saves 6] [--tries 4] [--talents] [--max 300] [--stops]
+//
+// LONG-ROAD 3: `--stops` adds, over every save of every cell, each stretch's count of saves that reached it, the mean tries it took, and the
+// saves that stopped there, so a lap's first stretch (10, 19, 28: its escorts and speed) can be seen against the stretches round it.
 import '../joint/off';
 import '../trait-perks/env';
 import '../tactics/off';
@@ -29,6 +32,9 @@ const SAVES = Number(flag('--saves') ?? 6);
 const TRIES = Number(flag('--tries') ?? 4);
 const MAX = Number(flag('--max') ?? 300);
 const TALENTS = process.argv.includes('--talents');
+const STOPS = process.argv.includes('--stops');
+/** `--stops`: by stretch, saves that reached it, their tries in it, and those that stopped there. */
+const byLeg = new Map<number, { reached: number; tries: number; stopped: number }>();
 if (flag('--start')) ROAD_CURVE.start = Number(flag('--start'));
 if (flag('--early')) ROAD_CURVE.early = Number(flag('--early'));
 if (flag('--late')) ROAD_CURVE.late = Number(flag('--late'));
@@ -103,9 +109,22 @@ for (const L of LEVELS) {
       const meta = savedAt(L, PARTY, save);
       meta.castle = { ...castle };
       if (TALENTS) for (const k of PARTY) for (const t of [1, 2, 3, 4, 5, 6, 7] as const) for (const node of tierNodes(k, t)) learn(meta, k, node.id);
-      bests.push(walk(meta, castle, save * 1000 + L).best);
+      const w = walk(meta, castle, save * 1000 + L);
+      bests.push(w.best);
+      w.tries.forEach((n, i) => {
+        const e = byLeg.get(i + 1) ?? { reached: 0, tries: 0, stopped: 0 };
+        e.reached++;
+        e.tries += n;
+        if (i === w.tries.length - 1 && w.best < (i + 1) * STRETCH) e.stopped++;
+        byLeg.set(i + 1, e);
+      });
     }
     return `${median(bests)} (${Math.min(...bests)} to ${Math.max(...bests)})`;
   });
   console.log([String(L).padEnd(8), ...cells.map((c) => c.padStart(30))].join(''));
+}
+if (STOPS) {
+  console.log('\nstretch (lap)   reached   mean tries   stopped there');
+  for (const [leg, e] of [...byLeg].sort((a, b) => a[0] - b[0]))
+    console.log(`${String(leg).padStart(4)} (${Math.floor((leg - 1) / 9) + 1})${String(e.reached).padStart(12)}${(e.tries / e.reached).toFixed(2).padStart(13)}${String(e.stopped).padStart(16)}`);
 }

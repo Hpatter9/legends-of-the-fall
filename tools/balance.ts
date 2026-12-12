@@ -59,7 +59,7 @@ import { roleOf, type PartyRole } from '../src/sim/suggest';
 import { armyRun, recruit } from '../src/sim/run';
 import { snapOf, type Nemesis } from '../src/sim/nemesis';
 import { calamityTable } from './tower-balance';
-import type { KeptLoadout } from '../src/sim/keptRelics';
+import type { KeptId, KeptLoadout } from '../src/sim/keptRelics';
 import type { Army } from '../src/sim/armies';
 import { ratingOf } from '../src/sim/stars';
 import { mixSeed, Rng } from '../src/sim/rng';
@@ -590,6 +590,9 @@ function deepLevels(): void {
 const KEPT_TIER_LEVELS = process.argv.includes('--kept-levels') ? flag('--kept-levels')!.split(',').map(Number) : [0, 45, 65, 90, 100];
 /** Three sensible relics at a hero level: the starters early, plain numbers and the weakness's ledger in the middle, the Ember and the Codex late. */
 export function relicsAt(level: number): KeptLoadout {
+  // (LONG-ROAD 3: `--kept-set "greatEmber:4,weakCodex:5,gravesong:1"` carries that set at every level, to weigh one relic against another)
+  const set = process.argv.includes('--kept-set') ? flag('--kept-set')! : '';
+  if (set) return set.split(',').map((x) => ({ id: x.split(':')[0] as KeptId, rank: Number(x.split(':')[1] ?? 1) }));
   if (level < 20) return [{ id: 'squireSignet', rank: 1 }, { id: 'barracksQuilt', rank: 1 }, { id: 'scribeInkwell', rank: 1 }];
   if (level < 45) return [{ id: 'squireSignet', rank: 3 }, { id: 'barracksQuilt', rank: 3 }, { id: 'scoutLedger', rank: 3 }];
   if (level < 70) return [{ id: 'greatEmber', rank: 2 }, { id: 'squireSignet', rank: 4 }, { id: 'weakCodex', rank: 3 }];
