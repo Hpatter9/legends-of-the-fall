@@ -5,6 +5,13 @@ its signpost on the Battle Overlook (slice 1 uses the castle's small pixel signp
 the road map of slice 2 (a parchment scroll with a winding road, its waystones, its stage pins), the waystone's card and the road's
 medals and titles. Until they land, slice 1's road page is the standard ornate sheet and nothing is drawn in code.
 
+**Slice 2 (`docs/notes/long-road-2.md`) draws the road map with stand-ins** until the scroll, waystone and pins land: the war table's map
+washed back to faint parchment, a plain standing stone drawn in ink, the war table's dagger at each boss, ink pins, and the camp's
+"continue" medallion for the player's place. When the paintings are on `art/long-road`, run `python3 tools/long-road/pack.py`: it cuts
+`scroll.png`, `waystone.png` (unlit left, lit right) and `pins.png` (stage, boss, you) into `src/art/long-road/<name>.webp`, and the
+build serves, caches and draws each in place of its stand-in by its file name (`roadMapRules.ts` `ROAD_ART`, `artUrl`). Nothing else
+changes.
+
 For `hpatter9/legends-of-the-fall`, branch `art/long-road`, files under `art-source/long-road/`. Style: the game's own, dark gothic
 fantasy, hand-painted, gilded brass and gold trim, rich colour, clean silhouettes, no text, no logos, no watermark, original work.
 References in the repository: the war table's parchment map and pieces (`art-source/war-table/map.png`, `table.png`, `army-*.png`), the

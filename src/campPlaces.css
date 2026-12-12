@@ -160,7 +160,7 @@
    the choices leave, a line under it saying what a tapped mark is; nothing scrolls (the map pans and pinches itself) */
 .roadPage .om { height: 92%; }
 .roadPage .omBody { overflow: hidden; touch-action: none; gap: 8px; }
-.roadMap { position: relative; flex: 1 1 auto; min-height: 200px; overflow: hidden; touch-action: none; border-radius: 6px; background: #2a1d12;
+.roadMap { position: relative; flex: 1 1 auto; min-height: 150px; overflow: hidden; touch-action: none; border-radius: 6px; background: #2a1d12;
   box-shadow: inset 0 0 0 1px #0a0c08, 0 0 0 2px #6b5530, 0 4px 14px rgba(0, 0, 0, 0.55); user-select: none; -webkit-user-select: none; }
 .roadMapCanvas { position: absolute; inset: 0; display: block; touch-action: none; cursor: grab; }
 .roadMapCanvas:active { cursor: grabbing; }
