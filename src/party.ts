@@ -13,7 +13,9 @@ import { facedNow } from './armyMatchView';
 import { armyTags, pickedFor, RESIST_WORDS, WEAK_WORDS } from './armyWeaknessRules';
 import { mythicFits, MYTHIC_LIMIT_WORDS } from './sim/mythicRules';
 import { glyphWord, plateButton } from './paintedButton';
-import { rosterRows, viewRows, CARD_CLASS_NAMES, type RosterView } from './heroFilterRules';
+import { rosterRows, CARD_CLASS_NAMES } from './heroFilterRules';
+import { councilRows, sortOf, sortsFor, SORT_WORDS, type CouncilSort } from './councilSortRules';
+import { setSetting, settings } from './settings';
 import { retired } from './sim/legacy';
 import { heroRank, partySlots, saveMeta, setParty, type Meta } from './sim/meta';
 import { heroName } from './sim/heroNames';
@@ -33,7 +35,7 @@ import { fillParty, ROLE_NAMES, roleOf, suggestParty, type PartyRole } from './s
 import { CLASS_OF } from './sim/starter';
 import { classSigil } from './classSigil';
 import { landArt } from './render/paintedArt';
-import { menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
+import { menuFoot, menuNote, menuPick, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { PartyLine } from './partyLine';
 import { partyFaceUrl } from './partyFaceRules';
 import { partyFaceEl, warmPartyFaces } from './partyFaces';
@@ -84,6 +86,8 @@ export class Party {
   private note = '';
   private search = '';
   private role: PartyRole | 'all' = 'all';
+  /** COUNCIL-SORT: the list's order (kept in the settings, `councilSort`). */
+  private sort: CouncilSort = 'power';
   private page = 0;
   private per = 8;
   /** The grid's tile now (CSS px), for its figure's size. */
@@ -148,6 +152,12 @@ export class Party {
       });
       $('plRoles').append(b);
     }
+    // (COUNCIL-SORT: "Sort by", between the role chips and the search: the sort in use, a tap opening the menu of sorts)
+    const sortBtn = el('button', 'plSort');
+    sortBtn.id = 'plSort';
+    sortBtn.type = 'button';
+    sortBtn.addEventListener('click', () => this.openSort());
+    $('plRoles').after(sortBtn);
     this.drag($('ptGrid'));
     // (OWNER-LIST D: the owned heroes' painted tiles fetched and decoded now, well before the Council is opened)
     this.warmFaces();
@@ -165,6 +175,7 @@ export class Party {
     this.backTo = back ?? null;
     this.campaign = campaign ?? null;
     this.quest = null;
+    this.sort = sortOf(settings().councilSort, this.army);
     document.getElementById('party')?.classList.remove('questParty');
     this.picked = [...this.meta.party];
     this.note = '';
@@ -215,8 +226,8 @@ export class Party {
   /** The heroes the list shows: the save's own (a hero not yet owned is the Heroes tab's business), of the role chosen and matching the
    *  search, strongest first (the roster's rules: `viewRows`). */
   private shown(): string[] {
-    const v: RosterView = { sort: 'power', roles: this.role === 'all' ? undefined : [this.role] };
-    return viewRows(this.rows(), v, this.search)
+    // (COUNCIL-SORT: filtered by the role and the search, then in the sort chosen: strongest first unless another is)
+    return councilRows(this.rows(), this.sort, this.role === 'all' ? undefined : this.role, this.search, this.army)
       .map((r) => r.kind)
       .filter((k) => this.meta.unlocked.includes(k));
   }
@@ -555,12 +566,34 @@ export class Party {
     return parts.join(' · ');
   }
 
+  /** COUNCIL-SORT: the sorts, a standard card: a pick re-lays the list from its first page, and is kept for the next visit. */
+  private openSort(): void {
+    const menu = ornateMenu({ id: 'ptSortCard', eyebrow: 'The War Council', title: 'Sort by', asked: true });
+    const grid = menuSection(menu.body, undefined, undefined, 2);
+    const current = sortOf(this.sort, this.army);
+    menuPick(grid, sortsFor(this.army), current, (s) => ({ title: SORT_WORDS[s].name, lines: [SORT_WORDS[s].line] }), (s) => {
+      this.sort = s;
+      setSetting('councilSort', s);
+      this.page = 0;
+      menu.close();
+      this.draw();
+    });
+    menuFoot(menu, { back: { word: 'close' } });
+  }
+
   private draw(fresh = false): void {
     const slots = this.slots;
     const full = this.picked.length === slots;
     this.drawGround();
     this.drawHead();
     for (const b of $('plRoles').children) (b as HTMLElement).classList.toggle('on', (b as HTMLElement).dataset.role === this.role);
+    const sort = sortOf(this.sort, this.army);
+    const sortBtn = $('plSort');
+    if (sortBtn.dataset.sort !== sort) {
+      sortBtn.dataset.sort = sort;
+      sortBtn.replaceChildren(el('small', '', 'Sort'), el('b', '', SORT_WORDS[sort].short));
+      sortBtn.setAttribute('aria-label', `Sort by: ${SORT_WORDS[sort].name}`);
+    }
 
     // the grid: three or four across, as many rows as fit, a page at a time on a strip that slides sideways; never a scroll
     const grid = $('ptGrid');

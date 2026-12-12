@@ -40,6 +40,8 @@ export interface Settings {
   rulerPicked?: boolean;
   /** Cosmetic court companions, independent of the battle party. Missing means use the strongest owned heroes. */
   courtHeroes?: string[];
+  /** COUNCIL-SORT: the War Council's sort (`councilSortRules.ts`); missing or unknown is Power, checked as it is read (`sortOf`). */
+  councilSort?: string;
   /** KEEP-MAP: the castle's map stays in daylight (else it follows the device's clock: dusk from 18:00, night until 06:00). */
   keepDay?: boolean;
   /** Music volume, 0 to 100, heard on the perceptual curve (`sliderGain` in `render/audioRules.ts`). */
@@ -119,6 +121,7 @@ export function parseSettings(raw: string | null): Settings {
     ruler: rulerOf(saved.ruler).id,
     ...(saved.rulerPicked === true ? { rulerPicked: true } : {}),
     ...(saved.keepDay === true ? { keepDay: true } : {}),
+    ...(typeof saved.councilSort === 'string' && /^[a-z]{1,16}$/.test(saved.councilSort) ? { councilSort: saved.councilSort } : {}),
     ...(Array.isArray(saved.courtHeroes) ? { courtHeroes: [...new Set(saved.courtHeroes.filter((k): k is string => typeof k === 'string' && k.length > 0))].slice(0,4) } : {}),
     music: volume(saved.music, DEFAULTS.music),
     effects: volume(saved.effects, DEFAULTS.effects),

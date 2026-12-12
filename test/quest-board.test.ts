@@ -138,7 +138,7 @@ test("a paper counts nothing until it is read; from then every fight counts", ()
   });
 });
 
-test("done: stamped Complete; its claim pays and tears it down, and the place stays empty until the board is opened again", () => {
+test("done: stamped Complete; its claim pays and tears it down, and the place stays empty until the next day's restock (QUEST-DAILY)", () => {
   withQuests(pool, () => {
     const m = fresh();
     openBoard(m, DAY, pool);
@@ -157,9 +157,11 @@ test("done: stamped Complete; its claim pays and tears it down, and the place st
     // (the board still open: the place stays empty, whatever the day's refresh does)
     refreshOffers(m, DAY, pool);
     assert.equal(boardOf(m.quests!)[2], null);
-    // (left and opened again: the pool's next paper goes up in that very place)
+    // (QUEST-DAILY: left and opened again the same day: still empty; the next day, the pool's next paper goes up in that very place)
     const next = m.quests!.offers[0].id;
-    assert.deepEqual(openBoard(m, DAY, pool), [2]);
+    assert.deepEqual(openBoard(m, DAY, pool), []);
+    assert.equal(boardOf(m.quests!)[2], null);
+    assert.deepEqual(openBoard(m, DAY + 1, pool), [2]);
     assert.equal(boardOf(m.quests!)[2], next);
   });
 });
@@ -175,7 +177,9 @@ test("a chain's next part joins the pool only when its part before is claimed, a
     m.quests!.active.find((a) => a.id === "chainA")!.progress = 2;
     const waiting = m.quests!.offers.map((o) => o.id);
     assert.ok(claimPaper(m, "chainA", DAY));
-    assert.deepEqual(openBoard(m, DAY, pool), [at]);
+    // (QUEST-DAILY: the place waits for the next day's restock)
+    assert.deepEqual(openBoard(m, DAY, pool), []);
+    assert.deepEqual(openBoard(m, DAY + 1, pool), [at]);
     const pool2 = m.quests!.offers.map((o) => o.id);
     assert.equal(
       boardOf(m.quests!)[at],
@@ -276,11 +280,11 @@ test("an old save: its quests under way stay up (six at most) and count as read;
   );
 });
 
-test('the "!": a paper unread, one stamped, or an empty place the pool would fill', () => {
+test('the "!": a paper unread or one stamped; QUEST-DAILY: never an empty place (it fills only at the day\'s restock)', () => {
   withQuests(pool, () => {
     const m = fresh();
     refreshOffers(m, DAY, pool);
-    assert.ok(questsWaiting(m), "places to fill");
+    assert.ok(!questsWaiting(m), "places to fill, but nothing pinned yet: nothing glows for papers that are not there");
     openBoard(m, DAY, pool);
     for (const a of m.quests!.active) readQuest(m, a.id, DAY);
     assert.ok(!questsWaiting(m), "all read, none done, the board full");
