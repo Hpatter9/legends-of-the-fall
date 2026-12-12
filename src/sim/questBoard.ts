@@ -3,12 +3,17 @@
 // shows, and which kind of paper a quest is written on. Pure: no Pixi, no DOM, no clock (the page passes the date in).
 //
 // - **Six places**, every paper up at once and under way.
-// - **Opened**, the board pins a paper from the head of the waiting pool into each empty place, in order (`openBoard`). A paper torn down
-//   leaves its place empty while the board stays open: only leaving and coming back fills it.
+// - **Restocked once a day** (QUEST-DAILY, the owner's "the quests should restock once a day only"): the first time the board is opened
+//   on a new day (or the home screen is seen that day), every empty place, in order, takes the paper at the waiting pool's head
+//   (`restockBoard`, `openBoard`). A paper claimed leaves its place empty until the next day's restock. The day is the Daily's own
+//   (`todayKey`, the device's local midnight), passed in by the page, so the Daily and the board turn over together. The one exception is
+//   a king's quest (KING-FIRST 7, `pinsAtOnce`): its parts go up as soon as a place is free, any day, so winning a king is never held a
+//   day a part.
 // - **A paper counts nothing until read**; a done one is stamped Complete; its claim pays and tears it down.
 // - **No reroll, swap or drop**: nothing takes a paper down but its claim.
 
 import type { Meta } from './meta';
+import { KING_QUESTS } from './kingsOwned';
 import { QUESTS, questById, GIVERS, type QuestDef } from './questData';
 import { BOARD_SLOTS, activeDef, boardOf, blankQuests, handIn, isDone, objectivesOf, readQuest, refreshOffers, slotOf, takeQuest, type QuestActive } from './quests';
 
@@ -25,24 +30,47 @@ export interface BoardPlace {
   id?: string;
 }
 
+/** QUEST-DAILY: whether the board is due its restock on `date` (it has not been restocked that day: a new day, or a save never stocked). */
+export const restockDue = (m: Meta, date: number): boolean => m.quests?.stocked !== date;
+
+/** QUEST-DAILY: the quests that go up as soon as a place is free, any day, not waiting for the restock: a king's quest's parts (KING-FIRST 7,
+ *  `KING_QUESTS`), the story by which a king is won, three parts in a row. Nothing in the tutorial waits on a quest, and the Eidolon chains
+ *  are not on the board. */
+export const pinsAtOnce = (q: Pick<QuestDef, 'id'>): boolean => KING_QUEST_IDS.has(q.id);
+const KING_QUEST_IDS: ReadonlySet<string> = new Set(Object.values(KING_QUESTS).flat());
+
 /**
- * The board opened (the page calls it each time the board is entered, never while it is open): the pool brought up to date, then every
- * empty place, in order, takes the paper at the pool's head. Returns the places filled (for their papers to be pinned up as the board
- * shows). The same save opened twice in a row fills nothing the second time. `pool`: the quests to draw on (the tests' own).
+ * The board's restock (QUEST-DAILY): the pool brought up to date, then, once a day, every empty place, in order, takes the paper at the pool's
+ * head, and the board is stamped with the day. On a day already restocked only a king's quest goes up (`pinsAtOnce`), into the first empty
+ * place. Returns the places filled. The page calls it as the board is opened and as the home screen is drawn on a new day; the same day
+ * twice fills nothing the second time. `pool`: the quests to draw on (the tests' own).
  */
-export function openBoard(m: Meta, date: number, pool: readonly QuestDef[] = QUESTS): number[] {
+export function restockBoard(m: Meta, date: number, pool: readonly QuestDef[] = QUESTS): number[] {
   const s = (m.quests ??= blankQuests());
   refreshOffers(m, date, pool);
   const filled: number[] = [];
   const b = boardOf(s);
-  for (let at = 0; at < BOARD_SLOTS; at++) {
-    if (b[at] !== null) continue;
-    const head = s.offers[0];
-    if (!head || !takeQuest(m, head.id, date, at)) break;
+  if (restockDue(m, date)) {
+    for (let at = 0; at < BOARD_SLOTS; at++) {
+      if (b[at] !== null) continue;
+      const head = s.offers[0];
+      if (!head || !takeQuest(m, head.id, date, at)) break;
+      filled.push(at);
+    }
+    s.stocked = date;
+    return filled;
+  }
+  for (const o of [...s.offers]) {
+    const at = b.indexOf(null);
+    if (at < 0) break;
+    if (!pinsAtOnce(o) || !takeQuest(m, o.id, date, at)) continue;
     filled.push(at);
   }
   return filled;
 }
+
+/** The board opened (the page calls it each time the board is entered, never while it is open): its restock, once a day (`restockBoard`). */
+export const openBoard = (m: Meta, date: number, pool: readonly QuestDef[] = QUESTS): number[] => restockBoard(m, date, pool);
 
 /** The board's six places as they stand. */
 export function boardPlaces(m: Meta): BoardPlace[] {
@@ -61,7 +89,7 @@ export const placeOfQuest = (m: Meta, id: string): number => (m.quests ? boardOf
 /** Read a paper (the page calls it as the paper is opened): from now on its goals count. */
 export const readPaper = (m: Meta, id: string, date: number): boolean => readQuest(m, id, date);
 
-/** Claim a paper stamped Complete: the reward is paid and the paper torn down, its place left empty until the board is opened again.
+/** Claim a paper stamped Complete: the reward is paid and the paper torn down, its place left empty until the next day's restock.
  *  False (nothing changes) when it is not stamped. */
 export const claimPaper = (m: Meta, id: string, date: number): boolean => handIn(m, id, date);
 
