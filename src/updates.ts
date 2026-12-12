@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.753.0',
+    date: '2026-12-12',
+    title: 'Round the campfire',
+    notes: ['The Battle Overlook has a new campfire in the middle of the cliff, with your heroes standing round it.', 'The firelight flickers on the ground and on the heroes, and each casts a long shadow away from the fire.', 'Smoke drifts up and embers rise lazily above the flame.', 'The heroes keep their places round the fire; tap one for their card as before.', 'Spell names on the new spell tier card no longer break in the middle of a word.'],
+  },
+  {
     version: '0.752.0',
     date: '2026-12-12',
     title: 'Quieter notices',
