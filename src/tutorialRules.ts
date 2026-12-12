@@ -19,7 +19,7 @@ import { chapelOpen } from './sim/modeUnlock';
 import { FATE_MEETINGS, NEMESIS } from './sim/nemesis';
 import { slotsAtStars } from './sim/spellSlots';
 import { pointsEarned } from './sim/talents';
-import { hornHeld } from './sim/warHorn';
+import { hornHeld, hornReady } from './sim/warHorn';
 import { KEPT_RELICS } from './sim/keptRelics';
 import { runPartOn } from './firstStepsRules';
 import { firstRuns } from './firstHourRules';
@@ -243,14 +243,15 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'warHorn',
     title: 'The War Horn',
+    // (HORN-QUIET: told the first fight it shows: it appears only when full, so the card waits for that)
     lines: [
-      'An Eidolon is bound to you, and the War Horn sits low on the left of the fight.',
-      'It fills as the fight goes on. When it glows, tap it: the fight holds and your Eidolons float out round it; tap one to call it, or tap away to keep the horn.',
+      'The War Horn is full: it has risen low on the left of the fight. It shows only when it can be blown.',
+      'Tap it: the fight holds and your Eidolons float out round it; tap one to call it, or tap away to keep the horn. Choose who answers it in the Pact Gallery.',
     ],
     art: 'ui/buttons/horn-lit.webp',
     at: 'fight',
-    open: hornHeld,
-    when: 'Your first Eidolon bound',
+    open: (m) => hornHeld(m) && hornReady(m),
+    when: 'The War Horn full in a fight',
   },
   {
     // (TUTORIAL-REFRESH: each Eidolon's mark on the fight, 0.694's riders, and the Blinded ailment; `newer`, so a save that already holds
