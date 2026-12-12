@@ -4,6 +4,7 @@
 // Pure rules: no Pixi, no DOM.
 
 import type { Goal, Need, QuestDef } from './questData';
+import { LONG_ROAD } from './roadSave';
 
 /** The one switch (true: both modes hidden). Flip the default to false to show both modes again; a test of the modes' own rules
  *  turns it off for its own file with `setModesHidden(false)` (each test file runs in its own process). */
@@ -86,8 +87,24 @@ export const MOVED_SHARE: Readonly<Record<HideableMode, number>> = { tower: 0.4,
 let moving = true;
 export const setStonesMoved = (on: boolean): void => void (moving = on);
 
-/** The share of the hidden modes' stones that is hidden just now: 1 with both hidden, 0 with both shown. */
-export const hiddenStoneShare = (): number => (moving ? (modeShown('tower') ? 0 : MOVED_SHARE.tower) + (modeShown('calamity') ? 0 : MOVED_SHARE.calamity) : 0);
+/** The share of the hidden modes' stones that is hidden just now: 1 with both hidden, 0 with both shown. LONG-ROAD: the Long Road took the
+ *  Last Stand's place as the endless mode, and its waystones pay the stones the Last Stand's chests did, so while it is on that share is
+ *  no longer moved (the year's total is the same: `npm run unlock-pace -- --road`). */
+export const hiddenStoneShare = (): number => (moving ? (modeShown('tower') || LONG_ROAD.on ? 0 : MOVED_SHARE.tower) + (modeShown('calamity') ? 0 : MOVED_SHARE.calamity) : 0);
 
-/** The stones added to a daily chest, a Legendary first-clear chest or a Warband's chest just now. */
-export const movedStones = (to: MovedTo): number => Math.round(MOVED_STONES[to] * hiddenStoneShare());
+/**
+ * The stones added to a daily chest, a Legendary first-clear chest or a Warband's chest just now. While the share is a whole number of stones
+ * (both modes hidden, or none) every chest holds it, as it always did. LONG-ROAD: a part share (the Calamity's alone, the Long Road paying
+ * the Last Stand's) is paid a whole stone at a time, each chest in turn holding its part of it by `key` (a daily chest's date, an army's
+ * place, a chest's seed), so the year holds the share itself and not a rounding of it (a daily chest's 0.6 of a stone rounded was a whole
+ * one, and the Last Stand's share never left).
+ */
+export function movedStones(to: MovedTo, key = 0): number {
+  const n = MOVED_STONES[to] * hiddenStoneShare();
+  if (Math.abs(n - Math.round(n)) < 1e-9) return Math.round(n);
+  const k = Math.abs(Math.floor(key)) % 1000003;
+  return Math.floor(n * (k + 1) + 1e-9) - Math.floor(n * k + 1e-9);
+}
+
+/** A daily chest's date (yyyymmdd) as a running day count, for its turn of a part share (`movedStones`); gaps at a month's end do not matter. */
+export const dayTurn = (date: number): number => Math.floor(date / 10000) * 372 + (Math.floor(date / 100) % 100 - 1) * 31 + (date % 100 - 1);
