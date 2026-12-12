@@ -17,6 +17,7 @@ import { newLoadout, readLoadout, STARTER_SPELLS, type Loadout } from './spells'
 import { spellSlots } from './spellSlots';
 import { DAILY_WAVES } from './daily';
 import { readTrial, type TrialMeta } from './trialSave';
+import { readRoad, type RoadMeta } from './roadSave';
 import { dailyStarsMax } from './dailyThemes';
 import { Rng } from './rng';
 import { ALL_HEROES, HEROES } from './units';
@@ -132,6 +133,8 @@ export interface Meta {
   daily: Record<string, DailyEntry>;
   /** WEEKLY-TRIAL (`trial.ts`): this week's trial record, the Trial Laurels and the week the camp's pip was cleared for. Missing in a save from before. */
   trial?: TrialMeta;
+  /** LONG-ROAD (`road.ts`): the Long Road's furthest stage won and the waystones paid. Missing in a save that has not walked it. */
+  longRoad?: RoadMeta;
   /** The bosses beaten (`foes.ts`, by id). */
   bosses: string[];
   /** Each army's record: furthest wave, wins, clears and stars (`armies.ts`; missing is none). */
@@ -618,6 +621,8 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       m.daily = readDaily(m.daily);
       m.trial = readTrial(m.trial);
       if (!m.trial) delete m.trial;
+      m.longRoad = readRoad(m.longRoad);
+      if (!m.longRoad) delete m.longRoad;
       // (the party's tactics: saves from before have none)
       const tactics = readTactics(m.tactics);
       if (tactics) m.tactics = tactics;

@@ -34,7 +34,7 @@ import {
   type Goat,
 } from './render/duchessRules';
 import type { Camp } from './render/campSpots';
-import { CAMP_PAINT, scoutCamp, overlookLayout, overlookCrew, overlookRanks, STAND_TOWER } from './render/overlookLayout';
+import { CAMP_PAINT, scoutCamp, overlookLayout, overlookCrew, overlookRanks, ROAD_PLATE, STAND_TOWER } from './render/overlookLayout';
 import { duchessGround, FLICK_REACH, litSide, RING, ringSpots, shadowOf, type RingSpot } from './render/fireRing';
 import { CAMPFIRE, CAMPFIRE_SHADE } from './render/campfireData';
 import { TowerLife } from './render/standTowerLife';
@@ -155,6 +155,8 @@ export class CampScene {
   /** ALIVE: the painting's own life: its clouds, lake, river and falls, its pines and banners, its lights and birds (`ambientPaint.ts`). */
   private life = new LifePainter(SCENE_LIFE.overlook, true);
   readonly calamitySlot = el('div', 'cpSlot cpPortalSlot');
+  /** LONG-ROAD: the Long Road's signpost, a piece of its own on the Overlook's left (`home.ts` fills it). */
+  readonly roadSlot = el('div', 'cpSlot cpRoadSlot');
   private heading = el('div', 'cpHeading');
   private armyRigs = new Map<string, Small>();
   private bossRig: Small | null = null;
@@ -211,7 +213,7 @@ export class CampScene {
     this.canvas.setAttribute('role', 'img');
     this.canvas.setAttribute('aria-label', 'Your company on a cliff overlooking the enemy army.');
     // (CLIFF-ROAM: Hester's Stall, and the front ground drawn over it, left the ledge for the tavern; one canvas holds the whole scene again)
-    this.root.append(this.canvas, this.stashMount, this.dailySlot, this.trialSlot, this.councilSlot, this.towerSlot, this.calamitySlot, this.plate, this.heading);
+    this.root.append(this.canvas, this.stashMount, this.dailySlot, this.trialSlot, this.councilSlot, this.towerSlot, this.calamitySlot, this.roadSlot, this.plate, this.heading);
     this.ctx.imageSmoothingEnabled = false;
     onSettings(() => (this.saver = saverOn()));
     window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', (e) => (this.reduced = e.matches));
@@ -401,6 +403,8 @@ export class CampScene {
     box(this.councilSlot, { ...d, y: d.y - 2 * (d.h + 14) });
     box(this.towerSlot, camp.places.tower.box);
     box(this.calamitySlot, camp.places.calamity.box);
+    if (camp.places.road) box(this.roadSlot, camp.places.road.box);
+    this.roadSlot.style.setProperty('--plateH', `${ROAD_PLATE}px`);
     for (const e of [this.dailySlot, this.trialSlot, this.towerSlot, this.calamitySlot]) e.style.setProperty('--plateH', `${e === this.towerSlot ? camp.places.tower.plate.h : 44}px`);
     this.layPlate();
   }

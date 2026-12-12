@@ -146,7 +146,7 @@ export function menuChoice(parent: HTMLElement, c: ChoiceOptions): HTMLButtonEle
   b.disabled = !!c.disabled;
   if (c.art !== undefined) b.append(releaseIcon(c.art, 'omIco'));
   // (ART-SWEEP: an icon may be a painted picture's address, or a glyph drawn as its painted picture)
-  else if (c.icon && /\.(webp|png)$/.test(c.icon)) {
+  else if (c.icon && (/\.(webp|png)$/.test(c.icon) || c.icon.startsWith('data:image/'))) {
     const im = Object.assign(document.createElement('img'), { src: c.icon, alt: '', className: 'omIco omIcoPic' });
     b.append(im);
   } else if (c.icon) b.append(iconEl('span', 'omIco', c.icon));

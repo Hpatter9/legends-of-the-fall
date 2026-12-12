@@ -128,7 +128,7 @@ import { dailyCrowns, DAILY_WAVES } from './sim/daily';
 import { showDailyStart } from './dailyView';
 import { showBuilt } from './builtCard';
 import { Notices } from './notices';
-import { oweBuilt, oweGate, oweSpells } from './noticeRules';
+import { oweBuilt, oweGate, oweRoad, oweSpells } from './noticeRules';
 import { showSpellTier } from './spellTierCard';
 import { showThemeBanner } from './themeView';
 import { chestPicture } from './chestStash';
@@ -166,6 +166,9 @@ import { castOf, castWords, mayFight, notReady, notReadyWords, questBattleById, 
 import { battleOfQuest, canFightBattle, noteBattleHow, markTold as markStoryTold, questBattleOfRun, startQuestBattle, storyDue } from './sim/questRun';
 import { NEMESIS } from './sim/nemesis';
 import { startMuster } from './sim/muster';
+import { noteRoadStage, passWaystone, roadNoticeDue, roadOpen, roadStageOf, startRoad, walkOn, type WaystonePay } from './sim/road';
+import { openRoadPage, showRoadLoss, showRoadOpen, showWaystone } from './roadView';
+import type { RoadStart } from './roadRules';
 import { questById } from './sim/questData';
 import { grantContent } from './sim/contentHeroes';
 import { secretsOf } from './sim/secretHeroes';
@@ -810,10 +813,21 @@ class Game {
       // (the Nemesis War: the Warchief's Muster, from the Dark Council's board; a Muster saved part-way carries on)
       onMuster: () => this.openMuster(),
       musterSaved: () => !!loadSlot('muster'),
+      // (LONG-ROAD: the road's page, from its signpost on the Overlook; and the road stage a run saved on it stands on)
+      onRoad: () => this.openRoad(),
+      roadSaved: () => {
+        const r = loadSlot('road');
+        return r ? roadStageOf(r) : null;
+      },
       // (DEPTH-BUILD: a bond scene due plays when the camp or the castle opens, one at a time)
       onOpened: () => {
         // (QUIET-NOTICES: what was owed in a run shows now, a beat after the camp settles)
         this.notices.pump();
+        // (LONG-ROAD: the road opened at 15 army stars is owed here, once, so it is told on the main menus and never in a run)
+        if (roadNoticeDue(this.meta)) {
+          saveMeta(this.meta);
+          this.notices.owe(oweRoad);
+        }
         if (!this.scenesOn()) return;
         const id = bondScenesDue(this.meta, (x) => seenScene(this.meta, x))[0];
         const sc = id ? SCENES[id] : undefined;
@@ -2059,6 +2073,8 @@ class Game {
     show: (n, done) => {
       if (n.kind === 'spells') return showSpellTier(n, () => this.home.openGate('spells'), done);
       if (n.kind === 'gate') return this.home.gateBuilt(n.feature, done);
+      // (LONG-ROAD: the road has opened; "See the road" opens its page)
+      if (n.kind === 'road') return void showRoadOpen(() => this.openRoad(), done);
       showBuilt(n.site, n.level, done);
     },
   });
@@ -4367,6 +4383,52 @@ class Game {
     });
   }
 
+  /** LONG-ROAD: the road's page: carry on the run saved on it, or set out from the furthest waystone or the beginning (`roadView.ts`). */
+  private openRoad(): void {
+    if (!roadOpen(this.meta)) return this.home.open();
+    const saved = loadSlot('road');
+    openRoadPage(this.meta, saved ? roadStageOf(saved) : null, { start: (s) => this.setOutOnRoad(s), onClose: () => undefined });
+  }
+
+  /** Set out on the road: carry on the run saved, or a fresh warband from a waystone (its gold budget) or from the beginning, the party
+   *  picked first. */
+  private setOutOnRoad(s: RoadStart): void {
+    if (s.id === 'continue') {
+      const saved = loadSlot('road');
+      if (!saved) return this.openRoad();
+      this.run = saved;
+      this.syncPool();
+      this.placed.clear();
+      return this.newBattle();
+    }
+    this.party.open('start', () => this.startRun(startRoad(this.meta.party, this.meta.castle, clockSeed(), s.from)));
+  }
+
+  /** LONG-ROAD: a road run has ended: a waystone reached (its card: walk on with the warband, or home with the run saved walked on), or the
+   *  run stopped (the loss card: restart from the waystone with a fresh warband, from the beginning, or home). */
+  private roadEnd(): void {
+    const run = this.run;
+    if (run.mode?.kind !== 'road') return this.goHome();
+    this.closeResult();
+    if (run.cleared && this.roadPay) {
+      const pay: WaystonePay = this.roadPay;
+      showWaystone(pay, {
+        walkOn: () => {
+          const next = loadSlot('road') ?? walkOn(run);
+          this.run = next;
+          this.syncPool();
+          this.placed.clear();
+          saveRun(next);
+          this.newBattle();
+        },
+        home: () => this.home.open(`Waystone ${pay.n} reached: your warband waits at stage ${roadStageOf(loadSlot('road') ?? run)}.`),
+      });
+      return;
+    }
+    dropSlot('road');
+    showRoadLoss(this.meta, roadStageOf(run), { start: (s) => this.setOutOnRoad(s), home: () => this.goHome() });
+  }
+
   /** A new try of a quest battle with the party picked: its own seed and slot (an army run saved is not touched), then its story, the first time. */
   private beginQuestTry(id: string, picked: readonly string[], auto?: number): void {
     const run = startQuestBattle(this.meta, id, picked);
@@ -4454,6 +4516,9 @@ class Game {
     this.home.open(qb ? `${qb.title} waits on the quest board. Losing costs nothing.` : undefined);
     this.home.openQuests(qb && chainOfBattle(qb.id) ? 'eidolons' : 'board', qb ? this.meta.quests?.active.find((a) => battleOfQuest(a.id)?.id === qb.id)?.id : undefined);
   }
+
+  /** LONG-ROAD: what the waystone the last wave reached paid (its card shows it), or null. */
+  private roadPay: WaystonePay | null = null;
 
   private startRun(run: Run): void {
     // (RUNE-FLOAT-END: nothing of the last run's drops is carried into a new one)
@@ -4702,6 +4767,8 @@ class Game {
       this.home.open('The Warchief has fallen: the Dark Council reshuffles.');
       return this.home.openCouncil('fallen');
     }
+    // (LONG-ROAD: a stretch's end: its waystone's card, or the loss card's two ways back)
+    if (this.run.over && this.run.mode?.kind === 'road') return this.roadEnd();
     if (this.run.cleared && !this.run.tower) return void this.armyWon();
     // (the tower: a lost run shows its summary, a won floor goes back to the map)
     if (this.run.tower) {
@@ -4861,6 +4928,10 @@ class Game {
       ? won
         ? { title: 'The Warchief falls!', tone: 'won' as const, line: `The Dark Council’s Muster is broken in ${run.recap?.fights ?? 0} fights` }
         : { title: 'The Muster holds', tone: 'lost' as const, line: `The Warchief’s Council stopped you at wave ${run.best} of 3. Losing costs nothing: call the Muster again.` }
+      : run.mode?.kind === 'road'
+      ? won
+        ? { title: `Waystone ${run.mode.leg} reached!`, tone: 'won' as const, line: `The Long Road, stage ${roadStageOf(run)}: the stone lights` }
+        : { title: 'The road holds you', tone: 'lost' as const, line: `The Long Road stopped you at stage ${roadStageOf(run)}` }
       : run.mode?.kind === 'trial'
       ? won
         ? { title: 'Trial cleared!', tone: 'won' as const, line: `${mergedRule(run.mode.week).name}: all ${TRIAL_WAVES} waves in ${run.recap?.fights ?? 0} fights` }
@@ -4892,7 +4963,7 @@ class Game {
     const r = this.run;
     const army = armyOfRun(r);
     this.closeResult();
-    this.home.open(r.mode?.kind === 'muster' ? (r.cleared ? 'The Warchief has fallen: the Dark Council reshuffles.' : 'The Warchief’s Muster holds. Call it again from the Dark Council.') : r.mode?.kind === 'daily' ? `Daily over at wave ${r.best}/${DAILY_WAVES}. Tomorrow's boss waits.` : army ? `${theArmy(army.name)} stopped you at wave ${r.best}/${army.waves.length}. Heroes keep their levels: go again.` : `The run ended at stage ${r.best}: +${this.crownGain} crowns earned`);
+    this.home.open(r.mode?.kind === 'road' ? `The Long Road stopped you at stage ${roadStageOf(r)}. Set out again from its signpost.` : r.mode?.kind === 'muster' ? (r.cleared ? 'The Warchief has fallen: the Dark Council reshuffles.' : 'The Warchief’s Muster holds. Call it again from the Dark Council.') : r.mode?.kind === 'daily' ? `Daily over at wave ${r.best}/${DAILY_WAVES}. Tomorrow's boss waits.` : army ? `${theArmy(army.name)} stopped you at wave ${r.best}/${army.waves.length}. Heroes keep their levels: go again.` : `The run ended at stage ${r.best}: +${this.crownGain} crowns earned`);
   }
 
   /** An army's last boss has fallen: if that opens the next army, its end card comes first (UNLOCK-ONCE: unless the army's last-stand
@@ -5980,6 +6051,17 @@ class Game {
       this.bossDown = !!run.tower && run.tower.cur?.kind === 'boss' && won;
       if (run.tower) finishTower(run, b, won, rating.stars);
       else finish(run, won, rating.stars);
+      // (LONG-ROAD: a stage won is the road's best; the stretch's last boss is a waystone: it pays once, ever, and the run is saved walked
+      // on to the next stretch with its warband, so leaving for the camp carries on from there)
+      this.roadPay = null;
+      if (run.mode?.kind === 'road') {
+        if (won) noteRoadStage(this.meta, roadStageOf(run) - (run.cleared ? 0 : 1));
+        if (run.cleared) {
+          this.roadPay = passWaystone(this.meta, run.mode.leg);
+          saveMeta(this.meta);
+          saveRun(walkOn(JSON.parse(JSON.stringify(run)) as Run));
+        }
+      }
       // (RUNE-FLOAT: a rune the wave dropped pops out of the foe whose fall gave it, hangs, floats up and fades)
       this.guard('the rune drop', () => this.popRunes(runesBefore));
       // (a Calamity hero whose level earned it a tier gets the moment a merge's promotion does: the chime, and the flash when it next stands on the board)
@@ -6020,12 +6102,13 @@ class Game {
       if (summons) toastLines([`The ${rulerOf(summons).name} sends a summons · answer it on the quest board`]);
       // (a quest battle pays no crowns by the wave: its quest pays, QUEST-BATTLES)
       const quest = run.mode?.kind === 'quest';
-      this.crownGain = this.pay ? this.pay.crowns : this.dailyPay ? this.dailyPay.crowns : trialPay ? trialPay.crowns : quest ? 0 : earn(this.meta, stage, won, rating.stars);
+      // (LONG-ROAD: the road pays crowns at its waystones, not by the wave)
+      this.crownGain = this.pay ? this.pay.crowns : this.dailyPay ? this.dailyPay.crowns : trialPay ? trialPay.crowns : quest || run.mode?.kind === 'road' ? 0 : earn(this.meta, stage, won, rating.stars);
       if (run.tower) run.tower.crowns += this.crownGain;
       if (run.tower && run.over) settleTower(this.meta, run);
       // (RUN-GEAR: a run that has ended brings its finds home, once: worn for real, to the stash, the cart or sold)
       if (run.over) settleFinds(this.meta, run);
-      if (won && !army && !daily && !quest && run.mode?.kind !== 'calamity') recordStars(this.meta, stage, rating.stars);
+      if (won && !army && !daily && !quest && run.mode?.kind !== 'calamity' && run.mode?.kind !== 'road') recordStars(this.meta, stage, rating.stars);
       // (QUESTS: the quests this fight completes are told after the achievements' toasts)
       const readyBefore = readyQuests(this.meta);
       const questsBefore = questSnap(this.meta);
@@ -6067,7 +6150,7 @@ class Game {
       // (a run that levels its own heroes taught them in `finishTower`; the lasting XP is not touched)
       const own = run.local ? climbXpView(run) : null;
       // (a quest battle replayed for practice pays nothing, XP neither)
-      const gains = own ? own.gains : run.mode?.kind === 'quest' && run.mode.practice ? {} : fightXp(b, xpRate(this.meta.castle) * tierOf(tierOfRun(run)).xp * (army ? armyXpShare(army, tierOfRun(run)) * marchPay(run.orders).xp : 1));
+      const gains = own ? own.gains : run.mode?.kind === 'quest' && run.mode.practice ? {} : fightXp(b, xpRate(this.meta.castle) * tierOf(tierOfRun(run)).xp * (army ? armyXpShare(army, tierOfRun(run)) * marchPay(run.orders).xp : run.mode?.kind === 'road' && fixed ? armyXpShare(fixed) : 1));
       // (the heroes of the run that sat out the fight earn a small share, to power-level the low ones)
       const bench = own ? {} : benchXp(gains, run.roster.filter((h) => !h.guest).map((h) => h.kind));
       // (JRPG-RECAP: each kind's XP before this fight paid, for the run's end screen)
@@ -6178,7 +6261,8 @@ class Game {
     const army = armyOfRun(run);
     const fixed = waveArmyOf(run);
     const kind = run.tower?.cur?.kind;
-    const stage = `${fixed ? `Wave ${run.stage}/${fixed.waves.length}` : run.rift?.expedition ? `Region ${run.tower!.act} · Crossing ${run.tower!.row + 1}/${run.tower!.rows![run.tower!.act - 1]}` : run.mode?.kind === 'calamity' ? `Map ${run.tower!.act} · ${mapProgress(run.tower!).done} of ${mapProgress(run.tower!).total} cleared` : run.tower ? `Floor ${run.stage}` : `Stage ${run.stage}`}${kind === 'elite' ? ' · Elite' : isBossRun(run) ? ' · Boss' : ''}`;
+    // (LONG-ROAD: the road counts its own stages, and the stage of its stretch)
+    const stage = `${run.mode?.kind === 'road' ? `Stage ${roadStageOf(run)} · ${run.stage}/${fixed?.waves.length ?? 10}` : fixed ? `Wave ${run.stage}/${fixed.waves.length}` : run.rift?.expedition ? `Region ${run.tower!.act} · Crossing ${run.tower!.row + 1}/${run.tower!.rows![run.tower!.act - 1]}` : run.mode?.kind === 'calamity' ? `Map ${run.tower!.act} · ${mapProgress(run.tower!).done} of ${mapProgress(run.tower!).total} cleared` : run.tower ? `Floor ${run.stage}` : `Stage ${run.stage}`}${kind === 'elite' ? ' · Elite' : isBossRun(run) ? ' · Boss' : ''}`;
     // (the five of a combo placed: the deploy line says so, so a player finds the combos by trying)
     const combo = b.phase === 'deploy' ? comboOf(b.units.filter((u) => u.side === 'hero' && !UNITS[u.def].summon).map((u) => u.def)) : undefined;
     const deployCombo = combo ? ` · ${COMBO_NAME}: ${combo.name}` : '';
