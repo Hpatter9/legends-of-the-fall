@@ -5,8 +5,8 @@
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import type { Meta } from './sim/meta';
 import { lossChoices, ROAD_NAME, roadStarts, roadSub, waystoneLines, type RoadStart } from './roadRules';
-import { lastWaystone, roadOf, waystoneStage, type WaystonePay } from './sim/road';
-import { markLine } from './roadMapRules';
+import { lastWaystone, roadMarks, roadOf, waystoneStage, type WaystonePay } from './sim/road';
+import { markLine, markPictures } from './roadMapRules';
 import { RoadMapView } from './roadMapView';
 import { toolHook } from './toolHooks';
 import { heroTitle } from './sim/heroNames';
@@ -35,6 +35,15 @@ export function openRoadPage(m: Meta, going: number | null, hooks: { start(s: Ro
     },
   });
   menu.root.classList.add('roadPage');
+  // (LONG-ROAD 3: the medals and titles won, as their paintings once they land; the sub names them all in words)
+  const marks = roadMarks(m);
+  const pics = markPictures([...marks.titles, ...marks.medals], typeof __ROAD_ART__ !== 'undefined' ? __ROAD_ART__ : []);
+  if (pics.length) {
+    const row = document.createElement('div');
+    row.className = 'roadMarks';
+    for (const p of pics) row.append(Object.assign(document.createElement('img'), { src: p.url, alt: p.mark, title: p.mark }));
+    menu.body.append(row);
+  }
   const paid = lastWaystone(m);
   const line = document.createElement('p');
   line.className = 'roadMapLine';

@@ -143,3 +143,5 @@
 .roadPage .omChoice .omIco { grid-row: 1 / span 2; width: 30px; height: 30px; margin: 0; object-fit: contain; }
 .roadPage .omChoice b { font-size: 14.5px; }
 .roadPage .omChoice .omLine { grid-column: 2; }
+.roadMarks { display: flex; justify-content: center; gap: 8px; margin: -4px 0 0; }
+.roadMarks img { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 2px 3px #000a); }

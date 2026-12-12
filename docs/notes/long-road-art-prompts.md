@@ -77,6 +77,31 @@ the glow) reach it; the road goes on beyond it into far hills and the next land'
 (src/art/camp/overlook.png; attach it). Output art-source/long-road/waystone-reached.png, 1024 x 576, opaque. Hand-painted, no text.
 ```
 
+## 7. The road's achievement medal (slice 3)
+
+The Long Road's five achievements (stages 20, 30, 50, 100 and 200) wear the wave's medal until their own lands; `tools/long-road/pack.py`
+cuts it to `src/art/long-road/achievement-medal.webp` and the Achievements page wears it (`roadMedalUrl`).
+
+```text
+Paint one round achievement medal for the Long Road in Legends of the Last Keep, matching the eight achievement medals exactly
+(art-source/ui/achievement-medals.png; attach it): the same gilded frame, the same size within its cell, the same lighting, finish and
+dark enamel field. Its emblem: a carved milestone standing beside a winding road that runs away to a small gold sun on the horizon.
+Output art-source/long-road/achievement-medal.png, 256 x 256, transparent background outside the medal. Painted, crisp edges, no text.
+```
+
+## 8. Gravesong's glow (slice 3)
+
+Gravesong is a kept relic now (a Unique, won at the sixth waystone). Its painting is its old legend art, fitted by
+`tools/long-road/gravesong-relic.py`; its glow is made from the painting's shape until this lands, and the same tool uses this in its place.
+
+```text
+Paint the glow layer for the kept relic Gravesong in Legends of the Last Keep, as every kept relic has one (art-source/kept-relics/, for
+example lichPhylactery.png and lichPhylactery-glow.png; attach them both, and art-source/gear/legends/gravesong.png, the relic's own
+painting: a gilded scythe with green gems and a ghostly green mist). The glow alone, no scythe: a soft ghost-green halo in the exact shape
+and place of the scythe in gravesong.png, brightest at the blade's edge and the gems, with a few faint green wisps of song curling off the
+blade. Output art-source/kept-relics/gravesong-glow.png, 256 x 256, aligned pixel for pixel with gravesong.png, transparent background.
+```
+
 ## Once they land
 
 The signpost replaces the stand-in in `home.ts` (`signpostUrl`) and `roadView.ts` (`START_ICON.waystone`), cut to the size the slot draws

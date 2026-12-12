@@ -129,3 +129,13 @@ test('the paintings drop in by file name; until then the war table’s pieces st
   const pack = readFileSync('tools/long-road/pack.py', 'utf8');
   for (const a of ROAD_ART) assert.ok(pack.includes(`'${a}'`), `pack.py writes ${a}`);
 });
+
+test('LONG-ROAD 3: the marks\' medals drop in by file name, each mark won shown once its painting lands', async () => {
+  const { markPictures, MARK_ART } = await import('../src/roadMapRules');
+  const { WAYSTONES } = await import('../src/sim/road');
+  for (const r of WAYSTONES) if (r.mark) assert.ok(MARK_ART[r.mark], r.mark);
+  assert.deepEqual(markPictures(['Roadwarden', 'Wayfarer'], []), []);
+  assert.deepEqual(markPictures(['Roadwarden', 'Wayfarer', 'Long Road: waystone 30'], ['medal-wayfarer']), [{ mark: 'Wayfarer', url: 'ui/long-road/medal-wayfarer.webp' }]);
+  const pack = readFileSync('tools/long-road/pack.py', 'utf8');
+  for (const f of Object.values(MARK_ART)) assert.ok(pack.includes(`'${f}'`), f);
+});
