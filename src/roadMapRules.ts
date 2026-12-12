@@ -197,7 +197,7 @@ export const ROAD_ART = ['scroll', 'waystone-unlit', 'waystone-lit', 'pin-stage'
 export type RoadArt = (typeof ROAD_ART)[number];
 /** What stands in for a painting not yet landed: a war-table piece (`ui/war-table/<name>.webp`), or nothing (drawn in ink). */
 export const ROAD_STAND_IN: Readonly<Record<RoadArt, string | null>> = {
-  scroll: 'map', 'waystone-unlit': 'seal', 'waystone-lit': 'seal', 'pin-stage': null, 'pin-boss': 'dagger', 'pin-you': null,
+  scroll: 'map', 'waystone-unlit': null, 'waystone-lit': null, 'pin-stage': null, 'pin-boss': 'dagger', 'pin-you': null,
 };
 /** The picture a part of the map is drawn with: the painting when it has landed (`have`, the build's list), else its stand-in. */
 export function artUrl(name: RoadArt, have: readonly string[]): string | null {

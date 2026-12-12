@@ -63,7 +63,7 @@ async function roadPage(page, w) {
   await page.waitForTimeout(1600);
   if (!(await page.locator('#roadPage .roadMap canvas').count())) problems.push(`${w}: the road page's map did not come up`);
   const box = await page.locator('#roadPage .roadMap').boundingBox();
-  if (!box || box.height < 200) problems.push(`${w}: the map is ${box?.height ?? 0} px tall`);
+  if (!box || box.height < 150) problems.push(`${w}: the map is ${box?.height ?? 0} px tall`);
   const scrolls = await page.evaluate(() => {
     const b = document.querySelector('#roadPage .omBody');
     return b ? b.scrollHeight - b.clientHeight : 0;

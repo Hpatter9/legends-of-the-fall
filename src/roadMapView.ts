@@ -150,7 +150,11 @@ export class RoadMapView {
   }
   private down(e: PointerEvent): void {
     if (!this.cam) return;
-    this.canvas.setPointerCapture?.(e.pointerId);
+    try {
+      this.canvas.setPointerCapture?.(e.pointerId);
+    } catch {
+      // (a pointer the browser no longer holds: the gesture goes on without the capture)
+    }
     this.pointers.set(e.pointerId, { x: this.local(e)[0], y: this.local(e)[1] });
     this.restart();
   }
@@ -295,6 +299,12 @@ export class RoadMapView {
         g.restore();
       } else g.drawImage(im, sx, im.height * cut, sw, sh, 0, y, ROAD_MAP.w, th);
     }
+    // (the stand-in map is the war table's, its own roads and camps painted on it: washed back to a faint parchment, so only the road
+    //  and the lands laid here read)
+    if (!this.painted('scroll')) {
+      g.fillStyle = 'rgba(224,204,158,0.7)';
+      g.fillRect(0, Math.max(0, top), ROAD_MAP.w, foot - top);
+    }
     // (the scroll's own torn edges, dark at its sides)
     for (const [x0, x1] of [[0, 60], [ROAD_MAP.w, ROAD_MAP.w - 60]]) {
       const gr = g.createLinearGradient(x0, 0, x1, 0);
@@ -311,8 +321,8 @@ export class RoadMapView {
     const ink = LAND_INK[b.land];
     const gr = g.createLinearGradient(0, b.y0, 0, b.y1);
     gr.addColorStop(0, `${ink}00`);
-    gr.addColorStop(0.18, `${ink}38`);
-    gr.addColorStop(0.82, `${ink}38`);
+    gr.addColorStop(0.18, `${ink}5c`);
+    gr.addColorStop(0.82, `${ink}5c`);
     gr.addColorStop(1, `${ink}00`);
     g.fillStyle = gr;
     g.fillRect(0, b.y0, ROAD_MAP.w, b.y1 - b.y0);
@@ -428,29 +438,19 @@ export class RoadMapView {
     const glow = stoneGlow(this.now, state, this.reduced);
     if (glow > 0) {
       const r = STONE_W * (state === 'lit' ? 1.05 : 0.85) * glow;
-      const gr = g.createRadialGradient(x, y - 20, 4, x, y - 20, r);
+      const gr = g.createRadialGradient(x, y - 45, 4, x, y - 45, r);
       gr.addColorStop(0, state === 'lit' ? 'rgba(255,214,120,0.85)' : 'rgba(255,214,120,0.45)');
       gr.addColorStop(0.45, state === 'lit' ? 'rgba(255,170,60,0.32)' : 'rgba(255,170,60,0.16)');
       gr.addColorStop(1, 'rgba(255,150,40,0)');
       g.fillStyle = gr;
-      g.fillRect(x - r, y - 20 - r, r * 2, r * 2);
+      g.fillRect(x - r, y - 45 - r, r * 2, r * 2);
     }
     const lit = state === 'lit';
     const own = this.painted(lit ? 'waystone-lit' : 'waystone-unlit');
-    const im = this.art(lit ? 'waystone-lit' : 'waystone-unlit');
+    const im = own ? this.art(lit ? 'waystone-lit' : 'waystone-unlit') : null;
     g.save();
     if (im && own) g.drawImage(im, x - STONE_W * 0.45, y - STONE_W * 1.1, STONE_W * 0.9, STONE_W * 1.2);
-    else if (im) {
-      // (the war table's wax seal stands in: lit bright, dark and dull until it is claimed)
-      g.globalAlpha = lit ? 1 : state === 'next' ? 0.75 : 0.5;
-      g.drawImage(im, x - STONE_W / 2, y - STONE_W / 2 - 18, STONE_W, STONE_W);
-      if (!lit) {
-        g.globalAlpha = state === 'next' ? 0.25 : 0.45;
-        g.globalCompositeOperation = 'source-atop';
-        g.fillStyle = '#1a120a';
-        g.fillRect(x - STONE_W / 2, y - STONE_W / 2 - 18, STONE_W, STONE_W);
-      }
-    }
+    else this.drawStandingStone(x, y, state);
     g.restore();
     // (its number lettered under it, and a gold ring round the one picked to start from)
     g.save();
@@ -459,14 +459,59 @@ export class RoadMapView {
     g.lineWidth = 6;
     g.strokeStyle = 'rgba(233,220,188,0.9)';
     const label = `${waystoneStage(n)}`;
-    g.strokeText(label, x, y + STONE_W / 2 + 14);
+    g.strokeText(label, x, y + 36);
     g.fillStyle = lit ? '#6a3a08' : '#3a2410';
-    g.fillText(label, x, y + STONE_W / 2 + 14);
+    g.fillText(label, x, y + 36);
     if (this.picked === n && lit) {
       g.beginPath();
-      g.arc(x, y - 18, STONE_W * 0.62, 0, Math.PI * 2);
+      g.arc(x, y - STONE_W * 0.45, STONE_W * 0.62, 0, Math.PI * 2);
       g.lineWidth = 6;
       g.strokeStyle = '#f3c75a';
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  /** The waystone's stand-in until its painting lands: a plain carved standing stone, grey and cold, its runes glowing gold once lit. */
+  private drawStandingStone(x: number, y: number, state: ReturnType<typeof stoneState>): void {
+    const g = this.g;
+    const w = STONE_W * 0.42;
+    const h = STONE_W * 0.95;
+    g.fillStyle = 'rgba(40,24,10,0.3)';
+    g.beginPath();
+    g.ellipse(x + 6, y + 2, w * 0.8, w * 0.26, 0, 0, Math.PI * 2);
+    g.fill();
+    g.beginPath();
+    g.moveTo(x - w / 2, y);
+    g.lineTo(x - w * 0.4, y - h * 0.82);
+    g.quadraticCurveTo(x, y - h * 1.08, x + w * 0.4, y - h * 0.82);
+    g.lineTo(x + w / 2, y);
+    g.closePath();
+    const gr = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+    const lit = state === 'lit';
+    gr.addColorStop(0, lit ? '#8d8270' : '#5e5a54');
+    gr.addColorStop(0.55, lit ? '#b5a88c' : '#7a766e');
+    gr.addColorStop(1, lit ? '#6a5e4c' : '#46433f');
+    g.fillStyle = gr;
+    g.fill();
+    g.lineWidth = 4;
+    g.strokeStyle = '#2a1d12';
+    g.stroke();
+    // (its runic band: three marks, gold and glowing once lit, cut dark until then)
+    g.save();
+    g.lineWidth = 5;
+    g.lineCap = 'round';
+    g.strokeStyle = lit ? '#ffd36a' : state === 'next' ? '#a8956a' : '#34302b';
+    if (lit && !this.reduced) {
+      g.shadowColor = '#ffb030';
+      g.shadowBlur = 14;
+    }
+    for (let i = 0; i < 3; i++) {
+      const ry = y - h * (0.28 + i * 0.18);
+      g.beginPath();
+      g.moveTo(x - w * 0.18, ry + 6);
+      g.lineTo(x, ry - 6);
+      g.lineTo(x + w * 0.18, ry + 6);
       g.stroke();
     }
     g.restore();

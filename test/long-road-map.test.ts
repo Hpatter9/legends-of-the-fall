@@ -117,7 +117,7 @@ test('the line under the map says what a mark is: a lit waystone where it starts
 });
 
 test('the paintings drop in by file name; until then the war table’s pieces stand in, and the build serves and caches what landed', () => {
-  assert.equal(artUrl('waystone-lit', []), 'ui/war-table/seal.webp');
+  assert.equal(artUrl('waystone-lit', []), null);
   assert.equal(artUrl('pin-boss', []), 'ui/war-table/dagger.webp');
   assert.equal(artUrl('scroll', []), 'ui/war-table/map.webp');
   assert.equal(artUrl('pin-stage', []), null);
