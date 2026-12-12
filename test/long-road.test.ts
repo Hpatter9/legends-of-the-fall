@@ -360,3 +360,31 @@ test('LONG-ROAD 2: a save that holds a prize already gets the waystone’s other
   grantBook(old, 'longDawn', 0);
   assert.equal(passWaystone(old, 7).given, undefined);
 });
+
+test('LONG-ROAD 3: the road\'s achievements wear the road\'s medal once painted, the wave\'s until then', async () => {
+  const { medalUrl, roadMedalUrl, ROAD_ACHIEVEMENTS } = await import('../src/achievementMedalRules');
+  const { ROAD_MARKS } = await import('../src/sim/achievements');
+  assert.deepEqual(ROAD_ACHIEVEMENTS, ROAD_MARKS.map(([n]) => `road${n}`));
+  for (const id of ROAD_ACHIEVEMENTS) assert.equal(medalUrl(id), 'ui/release/achievement-medal-wave.webp');
+  assert.equal(roadMedalUrl(true), 'ui/long-road/achievement-medal.webp');
+  assert.ok(readFileSync('tools/long-road/pack.py', 'utf8').includes("'achievement-medal'"));
+});
+
+test('LONG-ROAD 3: the waystones\' medals and titles are won as they are paid, once, and shown on the road page and with the Hall\'s titles', async () => {
+  const { roadMarks } = await import('../src/sim/road');
+  const { roadSub, rewardWords } = await import('../src/roadRules');
+  const { titlesOf } = await import('../src/hallRules');
+  const m = withStars(15);
+  assert.deepEqual(roadMarks(m), { medals: [], titles: [] });
+  for (let n = 1; n <= 10; n++) passWaystone(m, n);
+  assert.deepEqual(roadMarks(m), { medals: ['Wayfarer'], titles: ['Roadwarden'] });
+  passWaystone(m, 10);
+  assert.deepEqual(roadMarks(m), { medals: ['Wayfarer'], titles: ['Roadwarden'] }, 'once');
+  assert.match(roadSub(m), /Title: Roadwarden · Medal: Wayfarer/);
+  assert.ok(titlesOf(m).includes('Roadwarden'));
+  assert.match(rewardWords(waystoneReward(5)), /the medal Wayfarer$/);
+  assert.match(rewardWords(waystoneReward(20)), /the title Walker of the Long Road$/);
+  assert.equal(waystoneReward(30).markKind, 'title');
+  for (let n = 11; n <= 30; n++) passWaystone(m, n);
+  assert.deepEqual(roadMarks(m), { medals: ['Wayfarer', 'Far-strider'], titles: ['Roadwarden', 'Walker of the Long Road', 'Long Road: waystone 30'] });
+});
