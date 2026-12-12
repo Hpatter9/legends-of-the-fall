@@ -122,8 +122,10 @@ test('the pack is gone from the War Council: no drawer, no tab, no packed line; 
   const m = newMeta(3);
   m.satchel = { bandage: 9, elixir: 2 };
   assert.deepEqual(satchelFor(m), { elixir: 1, bandage: SATCHEL_MAX - 1 });
-  // (the list is still drawn from the roster's rules; PARTY-LINE's role chips and search in place of the roster's Sort and Filter)
-  assert.match(party, /viewRows\(this\.rows\(\), v, this\.search\)/);
+  // (the list is still drawn from the roster's rules; PARTY-LINE's role chips and search in place of the roster's Filter, and COUNCIL-SORT's
+  // "Sort by" (`councilRows`, which filters with `viewRows` and sorts with `sortRows`) in place of its Sort)
+  assert.match(party, /councilRows\(this\.rows\(\), this\.sort, this\.role === 'all' \? undefined : this\.role, this\.search, this\.army\)/);
+  assert.match(readFileSync('src/councilSortRules.ts', 'utf8'), /sortCouncil\(viewRows\(rows, v, search\)/);
   assert.doesNotMatch(party, /ptFilters/);
 });
 
