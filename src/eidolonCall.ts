@@ -1,11 +1,13 @@
 // The Eidolon's call on the page (EIDOLONS batch 4, docs/notes/eidolons.md; the rules and timings are `eidolonRules.ts`, the sim's call is
 // `sim/eidolons.ts`, the horn's fill `sim/warHorn.ts`). Three parts:
 //
-// - **The War Horn**, in the fight in the board's bottom-right corner (HORN-CORNER) and at the camp beside the stones: the horn's painting (`horn-empty`) with its lit
+// - **The War Horn**, in the fight in the board's bottom corner (HORN-CORNER): the horn's painting (`horn-empty`) with its lit
 //   painting (`horn-light`) revealed from the mouthpiece to the bell as it fills, and a glow along it that grows with it. A gain streams motes
 //   of light into it (a boss wave's is a rush). Full, it turns to its ready painting with a warm aura of drifting runes and a sheen crossing
 //   it, steady (nothing blinks). A tap when full blows it (a confirm the first time). Before the first Eidolon is bound the horn is not the
-//   player's yet (HORN-GIFT, `hornHeld`): both widgets are hidden, in the fight, the Last Stand and at the camp.
+//   player's yet (HORN-GIFT, `hornHeld`). HORN-QUIET (docs/notes/horn-quiet.md): it is on no menu, and in a fight it shows only while it
+//   can be blown (`hornShown`): it rises in with its chime as the fight is armed with it, and fades once blown. Which Eidolon answers it,
+//   and how full it is, are the Pact Gallery's (the Eidolon Shrine's page).
 // - **The call's cinematic**, built on the ultimate's moment (the dim, the hit-stop, the shake, the element's painted bursts, the flash) at
 //   a larger scale: the horn swings up and is blown, a summoning circle draws itself across the board, the sky tears open in the Eidolon's
 //   colour, its painted figure rises large between letterbox bars, breathing, with motes drifting off it, its name and title stamp in, then
@@ -23,10 +25,10 @@
 import type { Battle, BattleEvent } from './sim/battle';
 import type { Meta } from './sim/meta';
 import { heartGift } from './sim/vaelkharHeart';
-import { armEidolon, canCallEidolon, eidolonById, eidolonFullName, EIDOLONS, type Eidolon } from './sim/eidolons';
+import { armEidolon, canCallEidolon, eidolonById, eidolonFullName, type Eidolon } from './sim/eidolons';
 import { orderEidolon } from './sim/orders';
-import { blowHorn, boundOf, chooseEidolon, chosenOf, HORN, hornHeld, hornOf, hornReady, noteSeen, seenCall } from './sim/warHorn';
-import { beatTimes, buildAt, CALL_OVER_MS, strikeOverdue, BOARD_ZOOM, canSkip, CHOREO, EYES, hornLook, hornWords, lineOf, LOOKS, momentOf, motesFor, NO_EIDOLON, reactionOf, shotAt, skipTarget, SNAP_MS, SNAP_ZOOM, SUMMONER_HINT, type MomentTimes, type Shot } from './eidolonRules';
+import { blowHorn, boundOf, chosenOf, hornHeld, hornOf, hornReady, noteSeen, seenCall } from './sim/warHorn';
+import { beatTimes, buildAt, hornShown, HORN_GONE_MS, HORN_RISE_MS, CALL_OVER_MS, strikeOverdue, BOARD_ZOOM, canSkip, CHOREO, EYES, hornLook, hornWords, lineOf, LOOKS, momentOf, motesFor, NO_EIDOLON, reactionOf, shotAt, skipTarget, SNAP_MS, SNAP_ZOOM, type MomentTimes, type Shot } from './eidolonRules';
 import { breathReach, exitPoint, hitAt, markTime, marksOf, maxRuns, PASS, passPose, passShare, runFrom, SOURCES, spriteFrame, spritePlace, SPRITES as MONS, wakeRate, type AttackSource, type EidolonSprite, type Mark, type PassSpec, type Sprite } from './eidolonPass';
 import askelSprite from './art/eidolons/sprites/askel.png';
 import askelBreath from './art/eidolons/sprites/askel-breath.png';
@@ -94,8 +96,8 @@ export interface EidolonCallOpts {
   safe?: () => { x0: number; y0: number; x1: number; y1: number };
   /** ULT-EPIC 2: whether Auto is on (the ultimates fire by themselves): a call is then the short one, after an Eidolon's first. */
   auto?: () => boolean;
-  /** EIDOLON-CHAINS: open the Pact Gallery (from the horn's card at the camp). */
-  gallery?: () => void;
+  /** HORN-QUIET: the fight's horn has come or gone (the page lays what stands over it again). */
+  hornLaid?: () => void;
 }
 
 const URL_OF = (name: string) => `eidolons/${name}.webp`;
@@ -290,8 +292,6 @@ interface StageRun {
 export class EidolonCall {
   /** The horn in the fight (the page places it: the board's bottom-right corner, HORN-CORNER; the Last Stand's in its orbs row). */
   readonly horn = new HornView('ehFight', 'The War Horn');
-  /** The horn at the camp, beside the stones. */
-  readonly camp = new HornView('ehCamp', 'The War Horn');
   private layer: HTMLElement;
   private sheet: HTMLElement;
   private b: Battle | null = null;
@@ -315,8 +315,8 @@ export class EidolonCall {
     });
     document.body.append(this.layer, this.sheet);
     this.horn.root.addEventListener('click', () => this.tapFight());
-    this.camp.root.addEventListener('click', () => this.openCamp());
-    // (HORN-GIFT: hidden from the start until the save holds the horn)
+    // (HORN-GIFT, HORN-QUIET: hidden from the start, until a fight can blow it)
+    this.horn.root.hidden = true;
     this.refresh(null);
     if (typeof matchMedia === 'function') matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', (e) => (this.reduced = e.matches));
   }
@@ -423,8 +423,43 @@ export class EidolonCall {
     const m = this.opts.meta();
     const spent = !!b?.eidolon && b.eidolon.called !== undefined;
     this.horn.set(hornOf(m), hornReady(m), spent);
-    this.horn.root.hidden = !hornHeld(m);
-    this.refreshCamp();
+    // (HORN-QUIET: shown only while it can be blown: it rises in with its chime, and once blown it fades and goes)
+    const show = hornShown({ held: hornHeld(m), ready: hornReady(m), armed: !!b?.eidolon, spent });
+    this.showHorn(show, spent);
+  }
+
+  /** HORN-QUIET: the fight's horn appearing (a short rise and its chime; a plain fade with reduced motion) or going (a fade once blown;
+   *  at once otherwise). The page lays Advance and the Auto switch over it as it shows, and back as it goes (`placeTopHud`). */
+  private hornTimer = 0;
+  private showHorn(show: boolean, spent: boolean): void {
+    const r = this.horn.root;
+    const up = !r.hidden && !r.classList.contains('ehGone');
+    if (show === up) return;
+    clearTimeout(this.hornTimer);
+    if (show) {
+      r.classList.remove('ehGone');
+      r.hidden = false;
+      r.classList.remove('ehRise');
+      void r.offsetWidth;
+      r.classList.add('ehRise');
+      play('holyChime');
+      requestAnimationFrame(() => this.opts.hornLaid?.());
+      this.hornTimer = window.setTimeout(() => r.classList.remove('ehRise'), HORN_RISE_MS);
+      return;
+    }
+    r.classList.remove('ehRise');
+    if (!spent) {
+      r.hidden = true;
+      this.opts.hornLaid?.();
+      return;
+    }
+    // (blown: it fades where it stood, so the call that starts from it starts from its place)
+    r.classList.add('ehGone');
+    this.hornTimer = window.setTimeout(() => {
+      r.hidden = true;
+      r.classList.remove('ehGone');
+      this.opts.hornLaid?.();
+    }, HORN_GONE_MS);
   }
 
   /** The fight's horn tapped. */
@@ -1990,69 +2025,9 @@ export class EidolonCall {
     if (p && this.b) this.opts.cheer?.(this.b, reactionOf(p.e.element, p.calls));
   }
 
-  /* ------------------------------------------------------------------ the camp */
-
-  /** The camp horn's look follows the save (the home screen's top bar asks). */
-  refreshCamp(): void {
-    const m = this.opts.meta();
-    this.camp.set(hornOf(m), hornReady(m));
-    // (HORN-GIFT: no horn at the camp until the first binding gives it)
-    this.camp.root.hidden = !hornHeld(m);
-    // (HORN-SPOT: the pages give the horn its corner under the top bar while it shows)
-    document.body.classList.toggle('hornSpot', hornHeld(m));
-  }
-
-  /** The horn's card at the camp: its fill, how it fills, and the Eidolons bound (a tap chooses the one that answers). */
-  openCamp(): void {
-    const m = this.opts.meta();
-    const box = el('div', 'ehBox camp');
-    const head = el('div', 'ehHead');
-    const big = new HornView('ehBig', 'The War Horn');
-    big.set(hornOf(m), hornReady(m));
-    const words = el('div', 'ehHeadWords');
-    words.append(el('b', '', 'The War Horn'), el('span', '', hornWords(hornOf(m))));
-    head.append(big.root, words);
-    box.append(head);
-    box.append(el('p', 'ehAsk', `Boss waves won add ${HORN.BOSS}, each foe slain ${HORN.FOE}; an auto-replay adds half. Full, it waits; blow it in any fight to call an Eidolon to strike the whole field. Once a fight.`));
-    const bound = boundOf(m);
-    if (!bound.length) {
-      box.append(el('p', 'ehNone', NO_EIDOLON), el('p', 'ehAsk', SUMMONER_HINT));
-    } else {
-      box.append(el('p', 'ehAsk', 'The Eidolon that answers it (tap to choose; the horn keeps its fill):'));
-      const list = el('div', 'ehList');
-      for (const e of EIDOLONS.filter((x) => bound.includes(x.id))) {
-        const c = this.cardOf(e, chosenOf(m) === e.id);
-        c.addEventListener('click', () => {
-          if (chooseEidolon(m, e.id)) this.opts.save();
-          this.openCamp();
-        });
-        list.append(c);
-      }
-      box.append(list);
-    }
-    const row = el('div', 'ehRow');
-    // (EIDOLON-CHAINS: the Pact Gallery, the six alcoves, from the horn's card)
-    if (this.opts.gallery) {
-      const gal = el('button', '', 'Pact Gallery');
-      gal.addEventListener('click', () => {
-        this.closeSheet();
-        this.opts.gallery!();
-      });
-      row.append(gal);
-    }
-    const close = el('button', 'primary', 'Close');
-    close.addEventListener('click', () => this.closeSheet());
-    row.append(close);
-    box.append(row);
-    this.showSheet(box);
-    this.sheetOpen = false;
-  }
-
-  /** A gain on the horn after a fight: the motes stream in (at the camp's horn and the fight's). */
-  gained(amount: number): void {
+  /** A gain on the horn after a fight: the save's horn fills (HORN-QUIET: no horn shows it; the Pact Gallery tells how full it is). */
+  gained(_amount: number): void {
     this.refresh(this.b);
-    this.horn.gain(amount);
-    this.camp.gain(amount);
   }
 
   /** For the screenshots: the cinematic's layer. */
