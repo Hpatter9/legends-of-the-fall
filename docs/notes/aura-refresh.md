@@ -84,8 +84,9 @@ time it shows on that fighter, then kept and shown or hidden. A fight makes noth
   The other strips are the same renders packed again. With the new colours in the shared palette of 256, a pixel of the old strips
   moved by 17 of 255 on average (48 at most), which is not to be seen.
 - **No masks, no filters,** nothing new each frame.
-- **Sprites:** a fighter with haste and one other buff was a pool each and five wisps (7 sprites); it is now 4 + 2 = 6 (4 + 1 with
-  reduced motion... 2).
+- **Sprites:** a fighter with haste and one other buff was a pool for each and five wisps shared between them: 7 sprites. It is now
+  haste's 4 (its ring, its sweep and two speed lines) and the other's 2: 6 sprites. On battery saver it is 4 (was 5); for reduced
+  motion it is the two rings.
 - **Measured** (`node tools/aura-refresh/shots.mjs --perf`): a held fight at 393 x 852 with every fighter on the board (8) wearing haste
   and a second buff, against the same fight with none, the CPU slowed four times; each frame's work for 8 seconds, three pages each:
 

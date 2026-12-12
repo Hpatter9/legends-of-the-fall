@@ -34,7 +34,7 @@ COLOURS = dict(guardian=0xffd24a, bulwark=0xf0b860, blade=0xe0304a, marksman=0xd
                # (the plain strips: white, and given their colour by the game: a level's rings, a summon's ring, a higher grade's glow)
                plain=0xffffff,
                # (AURA-REFRESH: the buffs a fighter wears, `STATUS_STYLE` in auraStyles.ts: each its own colour)
-               **{'status-haste': 0x9cf2ff, 'status-shield': 0x7cc0ff, 'status-rally': 0xff7428, 'status-banner': 0xffd24a,
+               **{'status-haste': 0x2ccfff, 'status-shield': 0x7cc0ff, 'status-rally': 0xff7428, 'status-banner': 0xffd24a,
                   'status-frenzy': 0xff2440, 'status-regen': 0x58f080, 'status-slow': 0xc4dcff})
 
 
