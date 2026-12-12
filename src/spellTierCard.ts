@@ -16,6 +16,18 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
+/** QUIET-NOTICES 2: a name breaks only at its spaces (the stylesheet); a name whose longest word is still wider than its cell takes the type
+ *  a step smaller, then another (`fit1`, `fit2`), so no word is ever split or spills into its neighbour. */
+export function fitNames(card: HTMLElement): void {
+  for (const n of card.querySelectorAll<HTMLElement>('.stName')) {
+    n.classList.remove('fit1', 'fit2');
+    if (n.scrollWidth <= n.clientWidth + 0.5) continue;
+    n.classList.add('fit1');
+    if (n.scrollWidth <= n.clientWidth + 0.5) continue;
+    n.classList.replace('fit1', 'fit2');
+  }
+}
+
 /** Put the card up. `go` opens the Spells page; `then` runs once the card has gone, however it went. */
 export function showSpellTier(n: Extract<Notice, { kind: 'spells' }>, go: () => void, then: () => void = () => {}): void {
   const w = spellsWords(n);
@@ -39,5 +51,8 @@ export function showSpellTier(n: Extract<Notice, { kind: 'spells' }>, go: () => 
     menu.body.append(sec);
   }
   menuFoot(menu, { back: { word: 'close' }, primary: { label: 'To the spells', onClick: () => (menu.close(), go()) } });
+  fitNames(menu.card);
+  // (and again once the game's type has loaded, should it not have yet: the widths are the font's)
+  void document.fonts?.ready.then(() => fitNames(menu.card));
   play('levelUp');
 }
