@@ -16,7 +16,7 @@ import {
   type Box,
 } from '../src/render/fireRing';
 import { overlookLayout } from '../src/render/overlookLayout';
-import { CAMPFIRE } from '../src/render/campfireData';
+import { CAMPFIRE, CAMPFIRE_SHADE } from '../src/render/campfireData';
 import { SCENE_FPS, sceneFps } from '../src/coolRules';
 
 // (the scenes the overlook is drawn at: the three phones' own, 393x852, 360x780 and 412x915, with and without the line under the scene
@@ -35,8 +35,9 @@ test('the fire stands in the middle of the screen across, on the ledge, clear of
   for (const [w, h] of SCENES) {
     const f = fireAt(w, h);
     assert.ok(Math.abs(f.x - w / 2) <= 1, `centred at ${w}x${h}`);
-    // (on the ledge's flat rock: below the valley and the enemy's camp, which end at 0.64 of the scene)
-    assert.ok(fireBox(w, h).y > h * 0.62, `on the ledge at ${w}x${h}`);
+    // (its stones on the ledge's flat rock: below the valley and the enemy's camp, which end at 0.64 of the scene; the flame may rise
+    //  over the rock's far rim into the air before the valley)
+    assert.ok(f.y - CAMPFIRE.ringW * 0.3 > h * 0.64, `on the ledge at ${w}x${h}`);
     const { plate, buttons } = keepClear(w, h);
     assert.ok(!overlaps(fireBox(w, h), plate) && !overlaps(fireBox(w, h), buttons), `clear at ${w}x${h}`);
     // (the overlook's layout carries the same fire)
@@ -143,14 +144,14 @@ test('the scene draws 30 frames a second, 20 on the battery saver, and the camp 
   assert.ok(!/pickSpot|cliffRoam|campfire\.png/.test(camp));
   // (still with motion reduced: the flame's first frame, no smoke or embers, the light steady)
   assert.match(camp, /const flick = plan\.run \? flicker\(t, 3, 'fire'\) : 1;/);
-  assert.match(camp, /const i = run \? Math\.floor\(t \* 12\) % CAMPFIRE\.frames : 0;/);
-  assert.match(camp, /if \(!plan\.run \|\| !plan\.particles \|\| !this\.puff\) return;/);
+  assert.match(camp, /const i = run \? \(\(Math\.floor\(t \* 12\) % CAMPFIRE\.frames\) \+ CAMPFIRE\.frames\) % CAMPFIRE\.frames : 0;/);
+  assert.match(camp, /if \(!plan\.run \|\| !plan\.particles \|\| !this\.puff \|\| !this\.spark\) return;/);
   // (the ring's rules are plain sums: no clock, no chance, no page)
   const ring = readFileSync('src/render/fireRing.ts', 'utf8');
   assert.ok(!/Math\.random|Date\.now|document\.|window\.|from 'pixi/.test(ring));
 });
 
-test('the campfire’s pictures match their data (16 frames of the flame side by side, the stones and logs one)', () => {
+test('the campfire’s pictures match their data (16 frames of the flame side by side, the stones and logs one, their shadows one)', () => {
   /** A lossless WebP's size, from its VP8L header. */
   const size = (path: string): [number, number] => {
     const b = readFileSync(path);
@@ -160,5 +161,6 @@ test('the campfire’s pictures match their data (16 frames of the flame side by
   };
   assert.deepEqual(size('src/art/camp/campfire-base.webp'), [CAMPFIRE.w, CAMPFIRE.h]);
   assert.deepEqual(size('src/art/camp/campfire-flame.webp'), [CAMPFIRE.w * CAMPFIRE.frames, CAMPFIRE.h]);
+  assert.deepEqual(size('src/art/camp/campfire-shade.webp'), [CAMPFIRE_SHADE.w, CAMPFIRE_SHADE.h]);
   assert.ok(CAMPFIRE.groundX > 0 && CAMPFIRE.groundX < CAMPFIRE.w && CAMPFIRE.groundY > CAMPFIRE.h / 2 && CAMPFIRE.groundY < CAMPFIRE.h);
 });
