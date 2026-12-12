@@ -7,7 +7,7 @@
 import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
 import { AURA_CELL, AURA_PIXEL, auraImage, auraStrip, loadAuraImage } from './auraArt';
 import { newPose, poseAura } from './auraPlace';
-import { AURA_KEYS, PLAIN_KEYS, auraParts, type AuraPart } from './auraStyles';
+import { AURA_KEYS, PLAIN_KEYS, STATUS_AURA_KEYS, auraParts, type AuraPart } from './auraStyles';
 import { keepReady } from './texReady';
 
 const STRIPS = new Map<string, Texture[]>();
@@ -25,7 +25,7 @@ export async function loadAuraArt(): Promise<void> {
   keepReady('aura-atlas', base.source);
   // (parts that share a strip share its frames)
   const rows = new Map<string, Texture[]>();
-  for (const key of [...AURA_KEYS, ...PLAIN_KEYS]) {
+  for (const key of [...AURA_KEYS, ...PLAIN_KEYS, ...STATUS_AURA_KEYS]) {
     const s = auraStrip(key);
     if (!s) continue;
     const at = `${s[0]}:${s[1]}`;
