@@ -46,7 +46,9 @@ test("Askel's binding gives the War Horn, full, so it can be blown in the next f
   assert.equal(card.art.kind, 'horn');
   assert.match(card.line, /boss wave/);
   assert.match(card.line, /full now: blow it in your next fight/);
-  assert.match(card.where, /In battle.*spell orbs.*camp/);
+  // (HORN-QUIET: it rises in battle once full, and is on no menu: its choice lives in the Pact Gallery, the Eidolon Shrine's page)
+  assert.match(card.where, /^In battle, it rises low on the left once it is full; .*Pact Gallery, in the Eidolon Shrine\.$/);
+  assert.doesNotMatch(card.where, /camp|stones/);
   assert.equal(card.go, undefined, 'Continue only');
   // (blown, it fills again from the fights as before)
   assert.ok(blowHorn(m));

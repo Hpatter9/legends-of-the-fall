@@ -1,5 +1,7 @@
 # HORN-SPOT: the War Horn off the camp's top bar
 
+**Retired by HORN-QUIET** (`docs/notes/horn-quiet.md`): the horn is on no menu now, so its corner, `hornSpot.css` and `tools/horn-spot/` are gone.
+
 The owner, with a screenshot of the camp's Battle tab on the Android app at 0.716: "Move the horn off of the top bar and into the top
 left of the screen under the bar. So the top bar stays compact."
 

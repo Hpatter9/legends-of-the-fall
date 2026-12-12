@@ -54,10 +54,8 @@
 body[data-phase='fight'] #panel > .ehFight { display: flex; }
 #panel > .ehFight .ehArt { width: 52px; }
 #panel > .ehFight .ehWords { right: auto; left: 50%; translate: -50% 0; bottom: -4px; }
-.ehFight .ehWords, .ehCamp .ehWords { position: absolute; right: -3px; bottom: -2px; padding: 1px 3px; border-radius: 4px; background: #0d0b08d9; font-size: 10px; }
+.ehFight .ehWords { position: absolute; right: -3px; bottom: -2px; padding: 1px 3px; border-radius: 4px; background: #0d0b08d9; font-size: 10px; }
 /* at the camp: beside the stones */
-.ehCamp { width: 46px; height: 36px; justify-content: center; flex-direction: row; }
-.ehCamp .ehArt { width: 34px; }
 .ehBig { width: 76px; pointer-events: none; }
 
 .ehNote { position: fixed; z-index: 60; max-width: 240px; padding: 7px 10px; border-radius: 6px; background: #14110cf2; border: 1px solid #b08f4f;
@@ -404,3 +402,25 @@ body[data-phase='fight'] #panel > .ehFight { display: flex; }
 .ecNight { inset: 0; background: radial-gradient(ellipse at 50% 30%, rgba(30, 6, 60, 0.85), rgba(6, 0, 16, 0.97)); opacity: 0; }
 /* (EIDOLON-EPIC 3: Vaelkhar's dark over the whole screen, its holes round his targets; drawn small, shown smoothly) */
 .ecDark { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+
+/* HORN-QUIET (docs/notes/horn-quiet.md): the fight's horn shows only while it can be blown. It rises in with a short flourish as the fight is
+   armed with it (`ehRise`), and fades where it stood once blown (`ehGone`); a plain fade for reduced motion. */
+#panel > .ehFight.ehRise { animation: ehRise 0.52s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+#panel > .ehFight.ehRise .ehAura { animation: ehRiseGlow 0.52s ease-out both; }
+#panel > .ehFight.ehGone { animation: ehGone 0.42s ease-in both; pointer-events: none; }
+@keyframes ehRise { 0% { opacity: 0; transform: translateY(22px) scale(0.6); } 55% { opacity: 1; transform: translateY(-4px) scale(1.12); } 100% { opacity: 1; transform: none; } }
+@keyframes ehRiseGlow { 0% { opacity: 0; } 40% { opacity: 1; filter: brightness(1.8); } 100% { filter: none; } }
+@keyframes ehGone { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(10px) scale(0.85); } }
+@keyframes ehFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ehFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #panel > .ehFight.ehRise { animation: ehFade 0.3s ease both; }
+  #panel > .ehFight.ehRise .ehAura { animation: none; }
+  #panel > .ehFight.ehGone { animation: ehFadeOut 0.3s ease both; }
+}
+/* (HORN-QUIET: the War Horn's line in the Pact Gallery, its home: its painting lit to its fill, how full, how it fills) */
+.ecnHorn { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 4px 8px; border: 1px solid #6a5634; border-radius: 6px; background: #15120c; font: 12px/1.3 var(--body); color: #e6d3a6; }
+.ecnHorn[data-state='full'] { border-color: #ffd98a; box-shadow: 0 0 8px #ffd98a55; }
+.ecnHornArt { position: relative; flex: none; width: 40px; height: 40px; }
+.ecnHornArt img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ecnHornLit { clip-path: inset(0 calc((1 - var(--fill, 0)) * 100%) 0 0); }
