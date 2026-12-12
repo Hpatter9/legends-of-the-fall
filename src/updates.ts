@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.751.0',
+    date: '2026-12-12',
+    title: 'Sort your warband',
+    notes: ['The War Council has a Sort button beside the role chips: Power, Level, Rank, Class or Name.', 'Best against this army puts the heroes the enemy is weak to first, and those it resists last.', 'The sort works with the role chips and the search, and the game remembers your choice.', 'On narrow phones the search rests as its magnifier and opens when tapped.'],
+  },
+  {
     version: '0.750.0',
     date: '2026-12-12',
     title: 'Quests by the day',
