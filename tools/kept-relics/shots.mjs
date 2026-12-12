@@ -3,7 +3,8 @@
 //   picker-<w>        a socket's picker: the relics held, their ranks, the combo marks
 //   set-<w>           a relic just set: it drops into its socket with a flash
 //   reliquary-<w>     the Reliquary, its first page (the Commons)
-//   reliquary2-<w>    its second page (the Rares), reliquary3-<w> its third (Epics, Legendaries and the Uniques)
+//   reliquary2-<w>    its second page (the Rares), reliquary3-<w> its third (Epics and Legendaries; LONG-ROAD 3 gave the four
+//                     Uniques a fourth page of their own)
 //   card-<w>          a relic's card
 //   reveal-<w>        a relic just unlocked: its silhouette cracks to colour
 //   rankup-<w>        a relic ranked up: HERO-RISE's plate
