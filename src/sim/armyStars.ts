@@ -7,7 +7,7 @@
 // later the army. Pure rules: no Pixi, no DOM.
 
 import { marchPay } from './march';
-import { movedStones } from './hiddenModes';
+import { dayTurn, movedStones } from './hiddenModes';
 import { grantClearHero } from './clearHero';
 import { bookById } from './bookData';
 import { chestBook, grantBook } from './books';
@@ -245,8 +245,8 @@ export function peekChest(m: Meta, index: number): Loot | null {
  */
 export function chestStones(c: Pick<StashChest, 'at' | 'daily' | 'bonus' | 'dry' | 'half'>): number {
   if (c.dry) return 0;
-  // (FIRST-HOUR 3: while the Calamity is hidden a daily chest holds their moved stones too, `movedStones`)
-  const n = c.daily !== undefined ? DAILY_CHEST_STONES + (c.bonus ?? 0) + movedStones('daily') : CHEST_STONES[c.at] ?? 1;
+  // (FIRST-HOUR 3: a daily chest holds the moved stones too (the Calamity's while it is hidden, the old endless mode's while the Long Road is off), `movedStones`)
+  const n = c.daily !== undefined ? DAILY_CHEST_STONES + (c.bonus ?? 0) + movedStones('daily', dayTurn(c.daily)) : CHEST_STONES[c.at] ?? 1;
   return c.half ? Math.ceil(n / 2) : n;
 }
 
@@ -278,7 +278,7 @@ function lootOf(m: Meta, c: StashChest, apply: boolean): Loot {
   if (apply) m.crowns += crowns;
   // (a Conquest chest, a hold's first fall's won before the Assault was withdrawn or a Warband's: half again its stones and the hidden modes'
   //  moved stones; and an army's Legendary first-clear chest the stones a hold's first fall paid, RELEASE-TRIM: `legendFirstStones`)
-  const stones = c.conquest ? Math.ceil(chestStones(c) * CONQUEST_SHARE) + movedStones(c.half ? 'warband' : 'legend') : chestStones(c) + legendFirstStones(c);
+  const stones = c.conquest ? Math.ceil(chestStones(c) * CONQUEST_SHARE) + movedStones(c.half ? 'warband' : 'legend', c.half ? c.seed : armyIndex(c.army)) : chestStones(c) + legendFirstStones(c);
   if (apply) m.stones = (m.stones ?? 0) + stones;
   items.push(...stoneItems(stones, 0));
   // (XP tomes: on top of the rest, from a side stream of the chest's seed, so the crowns roll as they always did)
@@ -343,8 +343,8 @@ export function relicLoot(m: Meta, x: Bundle, apply: boolean): LootItem {
 export const LEGEND_TIER = 3;
 /** The stars an army has with its Legendary clear: its tenth (Normal, Hard and Elite three each, Legendary one). */
 export const TENTH_STAR = 10;
-export const legendFirstStones = (c: Pick<StashChest, 'first' | 'tier' | 'at' | 'dry' | 'half' | 'daily' | 'bonus'>): number =>
-  c.first && c.tier === LEGEND_TIER && c.daily === undefined ? Math.ceil(chestStones(c) * CONQUEST_SHARE) - chestStones(c) + movedStones('legend') : 0;
+export const legendFirstStones = (c: Pick<StashChest, 'first' | 'tier' | 'at' | 'dry' | 'half' | 'daily' | 'bonus'> & { army?: string }): number =>
+  c.first && c.tier === LEGEND_TIER && c.daily === undefined ? Math.ceil(chestStones(c) * CONQUEST_SHARE) - chestStones(c) + movedStones('legend', c.army ? armyIndex(c.army) : 0) : 0;
 
 /** The Conquest chest pays this many times a gold chest's crowns and stones (the Assault, docs/notes/assault-1.md). */
 export const CONQUEST_SHARE = 1.5;

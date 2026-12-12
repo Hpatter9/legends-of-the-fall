@@ -37,6 +37,7 @@ import { MAP_CROWNS } from '../src/sim/tower';
 import { BUILDINGS } from '../src/sim/castle';
 import { crownsTotal, FOE_ENTRIES, shownEntries, stonesTotal } from '../src/sim/codex';
 import { achievementShown, modesHidden, questShown, setModesHidden, setStonesMoved } from '../src/sim/hiddenModes';
+import { LONG_ROAD, passWaystone, ROAD_NEED } from '../src/sim/road';
 import { grantClearHero } from '../src/sim/clearHero';
 import { QUESTS } from '../src/sim/questData';
 import { claimSets, HALL, hallBonus, HALL_STATS, type HallBonus } from '../src/sim/hall';
@@ -86,6 +87,27 @@ const HARDER: [number, number, number][] = [
   [0, 1, 12], [1, 1, 24], [2, 1, 34], [3, 1, 46], [4, 1, 58], [5, 1, 70], [6, 1, 84], [7, 1, 98], [8, 1, 118],
   [0, 2, 40], [1, 2, 62], [2, 2, 80], [3, 2, 96], [4, 2, 112], [5, 2, 130], [6, 2, 150], [7, 2, 170], [8, 2, 190],
 ];
+/**
+ * LONG-ROAD (`docs/notes/long-road-1.md`): the Long Road opens at 15 army stars (three a tier cleared, by the days above), and is walked as
+ * far as the measured reach allows on each day: `tools/long-road/reach.mjs` (level 40 with no castle stage 49, level 60 with a half-built
+ * castle 84, level 80 104, level 100 with a full castle 149), on the days `npm run level-pace` puts those levels (26, 69, 130, 191). Each
+ * waystone reached pays once (`passWaystone`). With the road on, the old endless mode's moved stones are not paid (`hiddenStoneShare`); `--no-road`
+ * turns the road off, to compare the year (`--road`, the default, says so).
+ */
+const ROAD_ON = LONG_ROAD.on && !process.argv.includes('--no-road');
+if (!ROAD_ON) LONG_ROAD.on = false;
+const ROAD_REACH: readonly [number, number][] = [[26, 49], [69, 84], [130, 104], [191, 149], [365, 160]];
+/** The army stars the model's player holds on a day. */
+const starsOn = (day: number): number => 3 * (NORMAL_DAY.filter((d) => d <= day).length + HARDER.filter(([, , d]) => d <= day).length);
+/** The furthest road stage walked by a day (0 before it opens). */
+function roadReach(day: number): number {
+  const open = Array.from({ length: DAYS }, (_, i) => i + 1).find((d) => starsOn(d) >= ROAD_NEED) ?? Infinity;
+  if (day < open) return 0;
+  const pts: [number, number][] = [[open, Math.min(45, ROAD_REACH[0][1])], ...ROAD_REACH.filter(([d]) => d > open)];
+  for (let i = 1; i < pts.length; i++) if (day <= pts[i][0]) return pts[i - 1][1] + ((pts[i][1] - pts[i - 1][1]) * (day - pts[i - 1][0])) / (pts[i][0] - pts[i - 1][0]);
+  return pts[pts.length - 1][1];
+}
+
 /** A calamity is cleared at this day, then a level higher after each gap of days; one is tried a week. */
 const CALAMITY_DAY = 70;
 const ASCENSION_GAP = 28;
@@ -206,6 +228,18 @@ function simulate(seed: number): Report {
       const was = m.stones ?? 0;
       for (const t of TRIAL_TIERS) if (reach >= t.waves) (today += t.crowns), (m.stones = (m.stones ?? 0) + (t.stones ?? 0));
       note('Weekly Trial', (m.stones ?? 0) - was);
+    }
+    // (LONG-ROAD: the waystones the day's walk reaches, each paid once)
+    if (ROAD_ON) {
+      const was = m.stones ?? 0;
+      const reached = Math.floor(roadReach(day) / 10);
+      for (let n = (m.longRoad?.paid ?? 0) + 1; n <= reached; n++) {
+        // (its crowns go with the day's, which the model counts and spends as one)
+        const paid = passWaystone(m, n);
+        m.crowns -= paid.reward.crowns;
+        today += paid.reward.crowns;
+      }
+      note('Long Road waystones', (m.stones ?? 0) - was);
     }
     // the armies' first clears and their chests
     ARMIES.forEach((a, i) => {
@@ -395,7 +429,7 @@ if (arg('--nohall', 0) > 0) HALL.on = false;
 const reports = Array.from({ length: SEEDS }, (_, i) => simulate(i * 7919 + 13));
 const mean = (xs: number[]) => xs.reduce((n, x) => n + x, 0) / xs.length;
 const med = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
-console.log(`Unlock pace for a daily player (${SEEDS} seeds, ${DAYS} days; ${Math.round(PULL_SHARE * 100)}% of crowns to pulls after the castle; ${WITH_MODES ? FOE_ENTRIES.length : shownEntries().length} bestiary entries, ${BADGES.length} achievements${WITH_MODES ? '' : '; the hidden modes not played'})`);
+console.log(`Unlock pace for a daily player (${SEEDS} seeds, ${DAYS} days; ${Math.round(PULL_SHARE * 100)}% of crowns to pulls after the castle; ${WITH_MODES ? FOE_ENTRIES.length : shownEntries().length} bestiary entries, ${BADGES.length} achievements${WITH_MODES ? '' : '; the hidden modes not played'}; the Long Road ${ROAD_ON ? 'walked (its waystones paid, the Last Stand\'s moved stones not)' : 'off (`--no-road`)'})`);
 console.log(`Crowns earned: ${Math.round(mean(reports.map((r) => r.crowns)))} in ${DAYS} days; stones used: ${Math.round(mean(reports.map((r) => r.pulls)))} (${EXTRA_STONES} of them from achievements and the codex's milestones)`);
 console.log(`Army drops in ${DAYS} days (mean): ${Math.round(mean(reports.map((r) => r.drops.shards)))} shard drops, ${Math.round(mean(reports.map((r) => r.drops.tomes)))} tomes${NO_DROPS ? ' (--nodrops: none)' : ''}`);
 console.log('\nstones by source, a year (mean per save)');

@@ -12,7 +12,7 @@ import { CROWN_PAY, STONE_PAY, questPay, rewardOf, shareOf, totalQuestStones } f
 import { LENGTHS, lengthOf, partsOf, starsOf, storyParts } from '../src/sim/questStars';
 import { CAL_STONES_PER_DRAW, DAILY_CHEST_STONES } from '../src/sim/unlockRules';
 import { clearStones } from '../src/sim/calReward';
-import { setStonesMoved } from '../src/sim/hiddenModes';
+import { setStonesMoved, dayTurn, movedStones } from '../src/sim/hiddenModes';
 
 test('the pay table: no stones under three stars; a Short, Long, Chain and Campaign pay as the design says', () => {
   for (const len of LENGTHS) {
@@ -84,7 +84,8 @@ test("the shop's chests hold 1, 3 and 6 stones; the daily chest 1 and a stone a 
   setStonesMoved(false);
   assert.equal(chestStones({ at: 3, daily: 20261101, bonus: 2 }), 3);
   setStonesMoved(true);
-  assert.equal(chestStones({ at: 3, daily: 20261101, bonus: 2 }), 4);
+  // (LONG-ROAD: with the road on only the Calamity's part is moved, a stone at a time by the chest's date: `movedStones`)
+  assert.equal(chestStones({ at: 3, daily: 20261101, bonus: 2 }), 3 + movedStones('daily', dayTurn(20261101)));
   assert.equal(CAL_STONES_PER_DRAW, 1);
   assert.equal(clearStones(0), 2);
   assert.equal(chestStones({ at: 10 }), 3);

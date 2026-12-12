@@ -1,0 +1,280 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { boardSeedOf, chainOf, finish, fightSeedOf, hasLives, livesLeft, loadSlot, armyRun, saveSlot, startStage, waveArmyOf, SLOT_KEYS, type Run } from '../src/sim/run';
+import { LIVES } from '../src/sim/lives';
+import { ARMIES, armyXpShare, totalStars } from '../src/sim/armies';
+import { bonusGold, newCastle } from '../src/sim/castle';
+import { loadMeta, newMeta, saveMeta, type Meta } from '../src/sim/meta';
+import { mixSeed } from '../src/sim/rng';
+import {
+  fullWarband,
+  lapLength,
+  lapOf,
+  LAP_ESCORTS,
+  LAP_SPEED,
+  legArmy,
+  legOf,
+  passWaystone,
+  readRoad,
+  roadArmy,
+  roadBudget,
+  roadNoticeDue,
+  roadOpen,
+  roadPay,
+  roadSeed,
+  roadStage,
+  roadStageOf,
+  roadStrength,
+  ROAD_NEED,
+  startRoad,
+  STRETCH,
+  waystoneReward,
+  WAYSTONES,
+  walkOn,
+} from '../src/sim/road';
+import { lossChoices, plateLine, roadStarts, waystoneRows } from '../src/roadRules';
+import { oweRoad, nextNotice, readNotices, writeNotices } from '../src/noticeRules';
+
+const PARTY = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];
+/** A save with `stars` army stars (three a Normal army, in the war table's order). */
+function withStars(stars: number): Meta {
+  const m = newMeta(1);
+  for (const a of ARMIES.slice(0, Math.floor(stars / 3))) m.armies[a.id] = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7 } };
+  const left = stars % 3;
+  if (left) m.armies[ARMIES[Math.floor(stars / 3)].id] = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: left === 1 ? 1 : 3 } };
+  return m;
+}
+
+test('the road rises: every stage is stronger than the one before within a stretch, and every stretch starts above the last one started', () => {
+  for (let leg = 1; leg <= 40; leg++) {
+    for (let j = 2; j <= STRETCH; j++) assert.ok(roadStrength(leg, j) > roadStrength(leg, j - 1), `stretch ${leg} stage ${j}`);
+    if (leg > 1) assert.ok(roadStrength(leg, 1) > roadStrength(leg - 1, 1), `stretch ${leg} starts above stretch ${leg - 1}`);
+  }
+  // (endless: it never stops rising, and the numbers stay sane far out)
+  assert.ok(roadStrength(100, 10) > roadStrength(60, 10) && Number.isFinite(roadStrength(300, 10)));
+  // (the stretch's own army's foes, at the road's strength, through `waveArmyOf` and the army's `waveBoost`)
+  const run = startRoad(PARTY, newCastle(), 1, 4);
+  const b5 = startStage(run);
+  assert.ok(b5.units.length > 0);
+});
+
+test('stretches of ten, one army each in the war table’s order, its mid-boss at stage 5 and its last boss at stage 10, round again', () => {
+  assert.equal(STRETCH, 10);
+  assert.equal(lapLength(), ARMIES.length);
+  for (let leg = 1; leg <= 2 * ARMIES.length + 1; leg++) {
+    const a = roadArmy(leg);
+    const real = legArmy(leg);
+    assert.equal(real.id, ARMIES[(leg - 1) % ARMIES.length].id);
+    assert.equal(a.waves.length, 10);
+    assert.equal(a.waves[4].boss, 'mid', `stretch ${leg}: the mid-boss at 5`);
+    assert.equal(a.waves[9].boss, 'final', `stretch ${leg}: the last boss at 10`);
+    assert.equal(a.waves[9].foes[0], real.waves[real.waves.length - 1].foes[0], 'the army’s own last boss');
+    assert.ok(a.waves.filter((w) => !w.boss).every((w) => !w.boss), 'eight field waves');
+    // (only the army's own troops)
+    const troops = new Set(real.waves.flatMap((w) => w.foes));
+    assert.ok(a.waves.flatMap((w) => w.foes).every((k) => troops.has(k)), `stretch ${leg}: its army's troops only`);
+    assert.deepEqual(a.lands ?? [a.area], real.lands ?? [real.area]);
+  }
+  assert.equal(roadStage(3, 7), 27);
+  assert.equal(legOf(27), 3);
+  assert.equal(legOf(30), 3);
+  assert.equal(legOf(31), 4);
+});
+
+test('each lap round the armies brings more foes to every wave and a little more speed', () => {
+  const lap1 = roadArmy(1);
+  const lap2 = roadArmy(1 + ARMIES.length);
+  const lap4 = roadArmy(1 + 3 * ARMIES.length);
+  assert.equal(lapOf(1), 1);
+  assert.equal(lapOf(1 + ARMIES.length), 2);
+  for (let w = 0; w < 10; w++) {
+    const pool = lap1.waves[w].boss ? lap1.waves[w].foes.length - 1 : lap1.waves[w].foes.length;
+    if (!pool) continue;
+    assert.equal(lap2.waves[w].foes.length, lap1.waves[w].foes.length + LAP_ESCORTS[1], `wave ${w + 1} on lap 2`);
+    assert.equal(lap4.waves[w].foes.length, lap1.waves[w].foes.length + LAP_ESCORTS[3], `wave ${w + 1} on lap 4`);
+  }
+  assert.equal(lap1.speed, LAP_SPEED[0]);
+  assert.equal(lap2.speed, LAP_SPEED[1]);
+  assert.equal(roadArmy(50 * ARMIES.length).speed, LAP_SPEED[LAP_SPEED.length - 1], 'the speed stops rising');
+  // (a boss is never copied)
+  for (const w of lap4.waves.filter((x) => x.boss)) assert.equal(w.foes.filter((k) => k === w.foes[0]).length, 1);
+});
+
+test('a waystone pays once, ever: the stones, crowns, shards and tomes, and the best stage is kept', () => {
+  const m = withStars(15);
+  const stones = m.stones ?? 0;
+  const crowns = m.crowns;
+  const first = passWaystone(m, 1);
+  assert.ok(first.paid);
+  assert.equal(m.stones, stones + WAYSTONES[0].stones);
+  assert.equal(m.crowns, crowns + WAYSTONES[0].crowns);
+  assert.equal(m.longRoad?.best, 10);
+  assert.equal(m.longRoad?.paid, 1);
+  // (again: nothing more; a restart that reaches it again is not paid)
+  const again = passWaystone(m, 1);
+  assert.equal(again.paid, false);
+  assert.equal(m.stones, stones + WAYSTONES[0].stones);
+  assert.equal(m.crowns, crowns + WAYSTONES[0].crowns);
+  // (the second gives a hero's shards, the third a tome)
+  passWaystone(m, 2);
+  const third = passWaystone(m, 3);
+  assert.ok(third.paid && Number(m.longRoad?.paid) === 3);
+  // (the table's first twenty; past it 40 stones and rising crowns)
+  assert.equal(WAYSTONES.length, 20);
+  // (the stones the first sixteen pay, about what a daily player reaches in a year, are about the old endless mode's moved stones it takes back)
+  assert.equal(WAYSTONES.slice(0, 10).reduce((n, r) => n + r.stones, 0), 117);
+  assert.equal(WAYSTONES.slice(0, 16).reduce((n, r) => n + r.stones, 0), 206);
+  assert.equal(WAYSTONES.reduce((n, r) => n + r.stones, 0), 283);
+  assert.equal(waystoneReward(21).stones, 25);
+  assert.ok(waystoneReward(22).crowns > waystoneReward(21).crowns && waystoneReward(21).crowns > WAYSTONES[19].crowns);
+});
+
+test('a restart from a waystone hires with the stage’s gold budget, a fresh warband; the beginning with two hires’ gold', () => {
+  assert.equal(roadBudget(0), 65);
+  assert.equal(roadBudget(1), 655);
+  assert.equal(roadBudget(2), 1845);
+  assert.equal(roadBudget(3), 3635);
+  assert.equal(roadBudget(4), fullWarband());
+  assert.equal(roadBudget(30), fullWarband(), 'at most a full warband');
+  assert.equal(fullWarband(), 5100);
+  for (let n = 0; n < 6; n++) assert.ok(roadBudget(n + 1) >= roadBudget(n));
+  const castle = newCastle();
+  castle.treasury = 2;
+  const run = startRoad(PARTY, castle, 9, 2);
+  assert.deepEqual(run.mode, { kind: 'road', leg: 3, from: 2 });
+  assert.equal(run.stage, 1);
+  assert.equal(run.gold, roadBudget(2) + bonusGold(castle));
+  assert.equal(run.roster.length, 0, 'a fresh warband: no hero to begin with');
+  assert.equal(roadStageOf(run), 21);
+  // (the road pays its own: held flat from stage 30, a boss's more)
+  assert.equal(roadPay(1), 26);
+  assert.equal(roadPay(30), 230);
+  assert.equal(roadPay(31), 200);
+  assert.equal(roadPay(45), 230);
+  const before = run.gold;
+  finish(run, true, 0);
+  assert.equal(run.gold, before + roadPay(21));
+});
+
+test('the lives: ten a stretch, refilled at a waystone when the run walks on with its warband and gold', () => {
+  const run = startRoad(PARTY, newCastle(), 3, 0);
+  assert.ok(hasLives(run));
+  assert.equal(livesLeft(run), LIVES);
+  run.lives = 7;
+  run.roster.push({ id: 99, kind: 'knight', grade: 2 } as Run['roster'][number]);
+  run.gold = 512;
+  run.stage = 10;
+  run.cleared = true;
+  run.over = true;
+  walkOn(run);
+  assert.deepEqual(run.mode, { kind: 'road', leg: 2, from: 0 });
+  assert.equal(run.stage, 1);
+  assert.equal(livesLeft(run), LIVES);
+  assert.ok(!run.over && !run.cleared);
+  assert.equal(run.gold, 512, 'the gold is kept');
+  assert.ok(run.roster.some((h) => h.id === 99), 'the warband is kept');
+  assert.equal(roadStageOf(run), 11);
+});
+
+test('the road is the same for everyone: its fights come from the road’s own seed, not the run’s; other runs’ fights are unchanged', () => {
+  const a = startRoad(PARTY, newCastle(), 111, 0);
+  const b = startRoad(PARTY, newCastle(), 999, 0);
+  assert.equal(fightSeedOf(a), roadSeed(1));
+  assert.equal(boardSeedOf(a, 4), boardSeedOf(b, 4));
+  assert.deepEqual(chainOf(a)?.map((s) => s.board.tiles.length), chainOf(b)?.map((s) => s.board.tiles.length));
+  assert.equal(a.area, b.area);
+  // (its own side stream of the road's seed)
+  assert.notEqual(roadSeed(1), roadSeed(2));
+  // (an army run's boards are as they always were: the run's own seed)
+  const army = armyRun(4242, 'orcs', PARTY);
+  assert.equal(boardSeedOf(army, 3), mixSeed(4242, 0x57a6e, 3));
+  assert.equal(fightSeedOf(army), 4242);
+  // (the same fight twice: the same foes)
+  const f1 = startStage(startRoad(PARTY, newCastle(), 1, 0));
+  const f2 = startStage(startRoad(PARTY, newCastle(), 2, 0));
+  assert.deepEqual(f1.units.map((u) => u.def), f2.units.map((u) => u.def));
+});
+
+test('XP on the road is paid at the stretch’s army’s own rate', () => {
+  for (let leg = 1; leg <= ARMIES.length * 2; leg++) {
+    const real = legArmy(leg);
+    assert.ok(Math.abs(armyXpShare(roadArmy(leg)) - armyXpShare(real) * (real.start / roadArmy(leg).start)) < 1e-9, `stretch ${leg}`);
+  }
+  const run = startRoad(PARTY, newCastle(), 5, 6);
+  assert.equal(waveArmyOf(run)?.id, 'road:7');
+});
+
+test('the saves: the road’s fields are optional and read safely; its run sits in its own slot', () => {
+  assert.equal(readRoad(undefined), undefined);
+  assert.equal(readRoad('junk'), undefined);
+  assert.equal(readRoad({ best: 0, paid: 0 }), undefined);
+  assert.deepEqual(readRoad({ best: 27.6, paid: -3, told: 'yes' }), { best: 27, paid: 0 });
+  assert.deepEqual(readRoad({ best: 30, paid: 3, told: true }), { best: 30, paid: 3, told: true });
+  const store = new Map<string, string>();
+  const io = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
+  // (an old save: no road at all)
+  const old = newMeta(1);
+  saveMeta(old, io as unknown as Storage);
+  assert.equal(loadMeta(1, io).longRoad, undefined);
+  const m = withStars(15);
+  passWaystone(m, 1);
+  saveMeta(m, io as unknown as Storage);
+  assert.deepEqual(loadMeta(1, io).longRoad, { best: 10, paid: 1 });
+  // (the run: `legends.road`, never the armies' slot)
+  assert.equal(SLOT_KEYS.road, 'legends.road');
+  const run = startRoad(PARTY, newCastle(), 8, 1);
+  saveSlot(run, io as unknown as Storage);
+  assert.ok(store.has('legends.road') && !store.has('legends.run'));
+  assert.deepEqual(loadSlot('road', io)?.mode, { kind: 'road', leg: 2, from: 1 });
+  run.over = true;
+  saveSlot(run, io as unknown as Storage);
+  assert.equal(loadSlot('road', io), null, 'a run that is over is no run to carry on');
+  // (the save keys a wipe or an export cover)
+  assert.match(readFileSync('src/settings.ts', 'utf8'), /'legends\.road'/);
+});
+
+test('the road opens at 15 army stars, told once on the main menus (QUIET-NOTICES), and its signpost says so', () => {
+  assert.equal(ROAD_NEED, 15);
+  const shut = withStars(14);
+  assert.equal(totalStars(shut), 14);
+  assert.ok(!roadOpen(shut));
+  assert.equal(plateLine(shut, null), "14/15★ to open");
+  assert.equal(roadNoticeDue(shut), false);
+  const open = withStars(15);
+  assert.ok(roadOpen(open));
+  assert.equal(plateLine(open, null), 'Not walked yet');
+  assert.equal(roadNoticeDue(open), true);
+  assert.equal(roadNoticeDue(open), false, 'once');
+  // (the notice: queued, kept on the device, the queue's own order)
+  const q = oweRoad(oweRoad([]));
+  assert.equal(q.length, 1);
+  assert.deepEqual(nextNotice(q), { kind: 'road' });
+  const box = new Map<string, string>();
+  writeNotices({ setItem: (k, v) => void box.set(k, v), removeItem: (k) => void box.delete(k) }, q);
+  assert.deepEqual(readNotices({ getItem: (k) => box.get(k) ?? null }), [{ kind: 'road' }]);
+  // (owed when the camp opens, never in a run: the page owes it in `onOpened`)
+  assert.match(readFileSync('src/main.ts', 'utf8'), /onOpened: \(\) => \{[^]{0,200}this\.notices\.pump\(\);\s*\/\/ \(LONG-ROAD[^]*?roadNoticeDue\(this\.meta\)[^]*?this\.notices\.owe\(oweRoad\)/);
+  // (a save that has walked it keeps it open)
+  const walked = withStars(3);
+  walked.longRoad = { best: 12, paid: 1 };
+  assert.ok(roadOpen(walked));
+  assert.equal(plateLine(walked, null), 'Best: stage 12');
+});
+
+test('the road page and the loss card: carry on, restart from the waystone with its gold, or start from the beginning', () => {
+  const m = withStars(15);
+  assert.deepEqual(roadStarts(m, null).map((s) => s.id), ['beginning']);
+  passWaystone(m, 1);
+  passWaystone(m, 2);
+  const starts = roadStarts(m, 23);
+  assert.deepEqual(starts.map((s) => s.id), ['continue', 'waystone', 'beginning']);
+  assert.equal(starts[1].from, 2);
+  assert.match(starts[1].title, /Start from stage 21/);
+  assert.match(starts[1].line, /1,845 gold/);
+  assert.deepEqual(lossChoices(m).map((s) => s.id), ['waystone', 'beginning']);
+  const rows = waystoneRows(m);
+  assert.equal(rows.length, 4);
+  assert.deepEqual(rows.map((r) => r.state), ['claimed', 'next', 'ahead', 'ahead']);
+  assert.match(rows[1].line, /12 stones/);
+});

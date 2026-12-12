@@ -98,8 +98,9 @@ export interface Camp {
   /** The cart on the left; its bed is the chest stash's mount. */
   cart: { x: number; y: number };
   stash: Rect;
-  /** The places: the Daily board on the right, the Calamity's portal in the road inside the gate. `x` is a place's centre, `foot` the foot line of its picture, `plate` its name plate and `box` the tap box (picture and plate together). */
-  places: { daily: Place; calamity: Place };
+  /** The places: the Daily board on the right, the Calamity's portal in the road inside the gate (and the Long Road's signpost on the
+   *  Overlook). `x` is a place's centre, `foot` the foot line of its picture, `plate` its name plate and `box` the tap box (picture and plate together). */
+  places: { daily: Place; calamity: Place; road?: Place };
   /** The first row of scene pixels the Battle! button covers. */
   buttonTop: number;
 }

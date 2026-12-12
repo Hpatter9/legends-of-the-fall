@@ -216,6 +216,10 @@ test('the Castle opens at 6 stars; the Chapel, and the spellbook with it, still 
 
 test('the old endless mode\'s and the hidden Calamity\'s stones are moved to the daily and the Legendary first clear; the Calamity\'s go back as it is shown: the total never doubles', async () => {
   const { CALAMITY_SHARE, GONE_SHARE, MOVED_STONES, hiddenStoneShare, movedStones, setStonesMoved } = await import('../src/sim/hiddenModes');
+  // (LONG-ROAD: with the Long Road on, the old endless mode's part is no longer moved (the road's waystones pay it); these checks are the
+  //  modes' own, with the road off, and the road's part is checked at the end)
+  const { LONG_ROAD } = await import('../src/sim/roadSave');
+  LONG_ROAD.on = false;
   const { chestStones, CONQUEST_SHARE, FIRST_CLEAR_CHEST, openChest } = await import('../src/sim/armyStars');
   const { CHEST_STONES, DAILY_CHEST_STONES } = await import('../src/sim/unlockRules');
   // (RELEASE-TRIM: the Conquest chest's share moved to an army's Legendary first-clear chest; the regrouped Warband's is in the daily
@@ -240,14 +244,15 @@ test('the old endless mode\'s and the hidden Calamity\'s stones are moved to the
   assert.equal(open({ at: FIRST_CLEAR_CHEST[4], tier: 4, conquest: true, half: true }), again + MOVED_STONES.warband, 'a Warband\'s chest');
   assert.equal(open({ at: 10, tier: 3 }), gold, 'an army\'s own star chest is untouched');
   assert.equal(open({ at: FIRST_CLEAR_CHEST[2], tier: 2, first: true }), CHEST_STONES[FIRST_CLEAR_CHEST[2]], 'and so is another tier\'s first clear');
-  // the Calamity shown again: only the old endless mode's part is added (STAND-GONE: that mode is gone, so its part stays for good)
+  // the Calamity shown again, the road off: only the old endless mode's part is moved, a whole stone at a time, each chest in turn
   setModesHidden(false);
   assert.equal(hiddenStoneShare(), GONE_SHARE);
-  const kept = (k: 'daily' | 'legend' | 'warband') => Math.round(MOVED_STONES[k] * GONE_SHARE);
-  for (const k of ['daily', 'legend', 'warband'] as const) assert.equal(movedStones(k), kept(k), k);
-  assert.equal(chestStones({ at: 3, daily: 20261110, bonus: 1 }), DAILY_CHEST_STONES + 1 + kept('daily'));
-  assert.equal(open({ at: FIRST_CLEAR_CHEST[3], tier: 3, first: true }), first + kept('legend'));
-  assert.equal(open({ at: FIRST_CLEAR_CHEST[4], tier: 4, conquest: true, half: true }), again + kept('warband'));
+  let gone = 0;
+  for (let k = 0; k < 1000; k++) gone += movedStones('daily', k);
+  assert.equal(gone, Math.round(1000 * MOVED_STONES.daily * GONE_SHARE));
+  let goneLegends = 0;
+  for (let k = 0; k < 10; k++) goneLegends += movedStones('legend', k);
+  assert.equal(goneLegends, Math.round(10 * MOVED_STONES.legend * GONE_SHARE));
   setModesHidden(true);
   // each part is its own: the parts of the two add up to the whole, so the Calamity back takes only its part away
   for (const k of ['daily', 'legend', 'warband'] as const) assert.equal(Math.round(MOVED_STONES[k] * GONE_SHARE) + Math.round(MOVED_STONES[k] * CALAMITY_SHARE), MOVED_STONES[k], k);
@@ -256,4 +261,15 @@ test('the old endless mode\'s and the hidden Calamity\'s stones are moved to the
   assert.equal(movedStones('daily'), 0);
   setStonesMoved(true);
   assert.equal(movedStones('daily'), MOVED_STONES.daily);
+  // (LONG-ROAD: the road on, both modes hidden: only the Calamity's part is moved, a whole stone at a time, each chest in turn, so a run
+  //  of chests holds the share itself)
+  LONG_ROAD.on = true;
+  assert.equal(hiddenStoneShare(), CALAMITY_SHARE);
+  let days = 0;
+  for (let k = 0; k < 1000; k++) days += movedStones('daily', k);
+  assert.equal(days, Math.round(1000 * MOVED_STONES.daily * CALAMITY_SHARE));
+  let legends = 0;
+  for (let k = 0; k < 10; k++) legends += movedStones('legend', k);
+  assert.equal(legends, Math.round(10 * MOVED_STONES.legend * CALAMITY_SHARE));
+  for (let k = 0; k < 50; k++) assert.ok([0, 1].includes(movedStones('daily', k)), 'a stone or none');
 });
