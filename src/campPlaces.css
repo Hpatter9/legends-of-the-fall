@@ -144,3 +144,14 @@
 .hm-battle .cpDailySlot .cpPlace i.dailyDone { top: -7px; right: -7px; z-index: 2; }
 /* UX-FIXES: "Open all" fits inside the stash box (it ran 7 px off the left edge at every phone size) and is a full-size tap target */
 .hm-battle .cpStash .csAll { width: 100%; min-width: 0; min-height: 44px; margin: 4px 0 0; padding: 2px 4px; }
+/* LONG-ROAD: the Long Road's signpost, a piece of its own on the Overlook's left (the castle's pixel signpost stands in until its painting
+   lands: docs/notes/long-road-art-prompts.md); its plate under it is the same ribbon as the watchtower's. Shut until 15 army stars: grey and dim. */
+.hm-battle .cpRoadSlot { position: absolute; z-index: 1; }
+.hm-battle .cpRoadSlot[hidden] { display: none; }
+.hm-battle .cpRoadSlot .cpRoadSign { position: absolute; left: 50%; bottom: calc(var(--plateH, 38px) - 2px); width: 37px; height: 74px; transform: translateX(-50%); image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 2px 2px #000a); }
+.hm-battle .cpSlot.cpRoadSlot .cpTag { height: var(--plateH, 38px); border: 0; border-image: none; border-radius: 3px; background: linear-gradient(90deg, #1d0f0a00, #22120ce8 12%, #22120ce8 88%, #1d0f0a00); box-shadow: none; padding: 3px; }
+.hm-battle .cpSlot.cpRoadSlot .cpTag b { color: #f6d39a; font-size: 12px; }
+.hm-battle .cpSlot.cpRoadSlot .cpTag small { color: #dcc3a4; }
+.hm-battle .cpRoadSlot .cpPlace:hover:not(:disabled) .cpTag b { color: #ffe6b8; }
+.hm-battle .cpRoadSlot.shut .cpRoadSign { filter: grayscale(1) brightness(0.5); }
+.hm-battle .cpRoadSlot.shut .cpTag b { color: #b9b1a6; }

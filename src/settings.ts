@@ -877,7 +877,7 @@ function resetTipsRow(): HTMLElement {
 /** The saves "Start over" wipes: the meta (heroes, crowns, castle, armies, gear, chests), every run in progress (the
  *  ordinary one, the spire's, the Calamity's and a quest battle's own slots), the tips, the Calamity map's hint, the tavern's camera and what
  *  the achievements page has shown. The settings (volume, speed and the rest) and the sound switch are kept. */
-export const SAVE_KEYS = ['legends.meta', 'legends.run', 'legends.tower', 'legends.stand', 'legends.calamity', 'legends.questRun', 'legends.muster', 'legends.tips', 'lotf-achievements-seen', 'lotf-cal-hint', 'lotf.tavern.cam', 'lotf-army-shown'];
+export const SAVE_KEYS = ['legends.meta', 'legends.run', 'legends.tower', 'legends.stand', 'legends.calamity', 'legends.questRun', 'legends.muster', 'legends.road', 'legends.tips', 'lotf-achievements-seen', 'lotf-cal-hint', 'lotf.tavern.cam', 'lotf-army-shown'];
 
 /** IPHONE-SAVES: the save code's two rows, each opening its standard card (`saveCodeView.ts`): copy this keep's code, or load one in its
  *  place (the ruler chosen travels with it, set here if it is one of the game's). */

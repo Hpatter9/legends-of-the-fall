@@ -26,6 +26,7 @@ import { dailyArmy } from './daily';
 import { mergedRule, trialArmy, trialHost, trialSquadOk, TRIAL_SWARM_HP } from './trialRules';
 import { questArmy, questBattleById } from './questBattles';
 import { musterArmy } from './muster';
+import { roadArmy, roadFoeArmy, roadPay, roadSeed, roadStage, roadTrapTier, type RoadMode } from './road';
 import { SWARM_HP, themeById, themeFx, themeGoalMet, type DailyTheme } from './dailyThemes';
 import { kindsOf } from './traits';
 import { bonusGold, foeAnswer, heroBoost, manaRate, moveRate, newCastle, towerMana, type Castle } from './castle';
@@ -251,7 +252,7 @@ export interface Run {
 }
 
 /** A run that is not an ordinary one: an army's campaign (its stages are the army's waves), today's daily challenge (`practice` for a replay that does not count), or the endless tower. */
-export type RunMode = { kind: 'army'; army: string; tier?: number; scenario?: ScenarioId | 'classic'} | MusterMode | { kind: 'daily'; date: number; practice: boolean; scale?: number; theme?: string } | TrialMode | { kind: 'tower' } | { kind: 'calamity'; ascension?: number } | QuestMode;
+export type RunMode = { kind: 'army'; army: string; tier?: number; scenario?: ScenarioId | 'classic'} | MusterMode | { kind: 'daily'; date: number; practice: boolean; scale?: number; theme?: string } | TrialMode | { kind: 'tower' } | { kind: 'calamity'; ascension?: number } | QuestMode | RoadMode;
 /** WEEKLY-TRIAL (`trial.ts`): the week's trial, by the game's week number; `scale` answers the entrants' lasting power as the daily's does. */
 export type TrialMode = { kind: 'trial'; week: number; scale?: number; loan?: TrialLoan };
 /** WEEKLY-TRIAL: the heroes a trial lends when its rules shut out the save's own (`trialLoans`): their kinds (a hire or a merge of one of them
@@ -349,7 +350,7 @@ export const relicCtx = (run: { relicMarks?: RelicMarks; gold?: number }): Relic
 export const armyOfRun = (run: Run): Army | undefined => (run.mode?.kind === 'army' ? armyById(run.mode.army) : undefined);
 /** The fixed run of waves a run is fighting: an army's, or a date's daily (`daily.ts`, an army in shape that is in no list and keeps no army record). */
 export const waveArmyOf = (run: Run): Army | undefined =>
-  run.mode?.kind === 'daily' ? dailyArmy(run.mode.date, runTheme(run)) : run.mode?.kind === 'trial' ? trialArmy(run.mode.week) : run.mode?.kind === 'quest' ? questArmy(run.mode.quest) : run.mode?.kind === 'muster' ? musterArmy(run.mode.army, run.mode.base) : armyOfRun(run);
+  run.mode?.kind === 'daily' ? dailyArmy(run.mode.date, runTheme(run)) : run.mode?.kind === 'trial' ? trialArmy(run.mode.week) : run.mode?.kind === 'quest' ? questArmy(run.mode.quest) : run.mode?.kind === 'muster' ? musterArmy(run.mode.army, run.mode.base) : run.mode?.kind === 'road' ? roadArmy(run.mode.leg) : armyOfRun(run);
 /** A themed daily run's theme (DAILY-BUILDS: named in its mode when it began), or null for any other run, a daily before the themes among them. */
 export const runTheme = (run: Run): DailyTheme | null => (run.mode?.kind === 'daily' ? themeById(run.mode.theme) : null);
 /** Whether stage n of the run (its current one by default) has a boss. */
@@ -546,7 +547,10 @@ export function stageBoost(stage: number): Stage {
 export const reward = (stage: number) => 20 + 6 * stage + (isBossStage(stage) ? 30 : 0);
 
 /** The fight board a wave is fought on: the seed of its own, as it has always been. */
-export const boardSeedOf = (run: Run, stage: number): number => mixSeed(run.seed, 0x57a6e, stage);
+export const boardSeedOf = (run: Run, stage: number): number => mixSeed(fightSeedOf(run), 0x57a6e, stage);
+/** The seed a run's fights, boards and long map are drawn from: the run's own, or (LONG-ROAD) the road's own for its stretch, the same for every
+ *  player; the run's hires stay on the run's own seed. */
+export const fightSeedOf = (run: Run): number => (run.mode?.kind === 'road' ? roadSeed(run.mode.leg) : run.seed);
 
 const chains = new Map<string, Section[]>();
 /** An army run's long map: one section for each wave, joined edge to edge (`chain.ts`). Worked out from the run's seed alone, so a saved run rebuilds it; null for any other run. */
@@ -554,14 +558,15 @@ export function chainOf(run: Run): Section[] | null {
   const army = waveArmyOf(run);
   if (!army) return null;
   // (a run with no land of its own fights every wave on the one land its seed picks from its army's: `landOf`)
-  const area = run.area ?? landOf(army, run.seed);
+  const area = run.area ?? landOf(army, fightSeedOf(run));
   const scenario = run.mode?.kind === 'army' ? (run.mode.scenario === 'classic' ? undefined : (run.mode.scenario ?? scenarioForArmy(army.id))) : undefined;
-  const key = `${run.seed}:${army.id}:${area}:${scenario ?? 'standard'}`;
+  const seed = fightSeedOf(run);
+  const key = `${seed}:${army.id}:${area}:${scenario ?? 'standard'}`;
   let c = chains.get(key);
   if (!c) {
     c = scenario
-      ? planScenario(run.seed, scenario, army.waves.length, (n) => !!army.waves[n - 1].boss, area).sections
-      : buildChain(run.seed, army.waves.length, area, (n) => boardSeedOf(run, n), (n) => !!army.waves[n - 1].boss);
+      ? planScenario(seed, scenario, army.waves.length, (n) => !!army.waves[n - 1].boss, area).sections
+      : buildChain(seed, army.waves.length, area, (n) => boardSeedOf(run, n), (n) => !!army.waves[n - 1].boss);
     if (chains.size > 32) chains.clear();
     chains.set(key, c);
   }
@@ -605,6 +610,8 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
     ...(run.mode?.kind === 'army' && run.bonds ? { bonds: run.bonds } : {}),
     // (ARMY-WEAKNESS: an army run's waves keep its army's weaknesses and resistances, `armyWeakness.ts`)
     ...(army && run.mode?.kind === 'army' && !node ? { foeArmy: army.id } : {}),
+    // (LONG-ROAD: a stretch keeps its army's weaknesses and resistances)
+    ...(run.mode?.kind === 'road' ? { foeArmy: roadFoeArmy(run.mode.leg) } : {}),
     // (WEEKLY-TRIAL: the week's army keeps its weaknesses in the trial too, and the rules' blows)
     ...(run.mode?.kind === 'trial' ? { foeArmy: trialHost(run.mode.week).id, ...(trial?.fx ? { trial: { fx: trial.fx } } : {}) } : {}),
     ...(named?.place.length ? { nemesis: named.place } : {}),
@@ -618,7 +625,8 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
     // (LIVING-FIELDS: the land's traps and hazards, sparse on the first waves, more later and on the harder tiers: `fieldTraps.ts`)
     // (none on a boss's wave: a boss feels only a third of a trap, which would tilt its fight against the heroes; an army's boss arena has
     //  its own strikes already, `hazards.ts`)
-    hazards: isBossRun(run) ? 0 : hazardLevel(run.stage, tierOfRun(run)),
+    // (LONG-ROAD: a stretch's traps by its stage and its lap, the first lap as Normal's, then Hard's...)
+    hazards: isBossRun(run) ? 0 : hazardLevel(run.stage, run.mode?.kind === 'road' ? roadTrapTier(run.mode.leg) : tierOfRun(run)),
     foes: { hp: base.foes!.hp! * foes * (ans?.hp ?? 1) * thin * march.foeHp, atk: base.foes!.atk! * foes * (ans?.atk ?? 1), speed: base.foes!.speed, prof: foeProfOf(run) },
     heroes: { hp: castle.hp! * (hp ?? 1) * (run.buff?.hp ?? 1), atk: castle.atk! * (atk ?? 1) * (run.buff?.atk ?? 1) },
     mana: manaRate(run.castle) * (mana ?? 1),
@@ -650,7 +658,8 @@ export function finish(run: Run, won: boolean, stars = 0): void {
     const army = waveArmyOf(run);
     const bonus = (relicEffects(run.relics, relicCtx(run)).gold ?? 0) + (run.buff?.gold ?? 0);
     // (a price relic's gold, the Pawned Crown's, may take more than a win pays: never below nothing)
-    const pay = Math.max(0, reward(run.stage) + starGold(stars) + bonus);
+    // (LONG-ROAD: the road pays by its own stage, held flat from stage 30)
+    const pay = Math.max(0, (run.mode?.kind === 'road' ? roadPay(roadStage(run.mode.leg, run.stage)) : reward(run.stage)) + starGold(stars) + bonus);
     run.gold += pay;
     noteGold(run, 'earned', pay);
     // a prize for a cursed path, and a sure piece of gear from a boss (one tier up, from its own stream)
@@ -744,10 +753,10 @@ const KEY = 'legends.run';
 /** The ordinary run's key (the armies', the daily's, the trial's...): a mode with a slot of its own (`SLOT_KEYS`) is saved there instead. */
 export const RUN_KEY = KEY;
 /** The tower, the calamity and a quest battle each keep their own save, so a climb (or a quest battle) survives the armies' runs and a reload (`saveSlot`). */
-export const SLOT_KEYS = { tower: 'legends.tower', calamity: 'legends.calamity', quest: 'legends.questRun', muster: 'legends.muster' } as const;
+export const SLOT_KEYS = { tower: 'legends.tower', calamity: 'legends.calamity', quest: 'legends.questRun', muster: 'legends.muster', road: 'legends.road' } as const;
 export type SlotKind = keyof typeof SLOT_KEYS;
 /** Save a run where it belongs: a tower or calamity run in its own slot, any other in the ordinary one. */
-export const saveSlot = (run: Run, store: Pick<Storage, 'setItem'> = localStorage): boolean => ((run.relicBook = RELIC_BOOK), guardedSave(store, run.mode?.kind === 'tower' || run.mode?.kind === 'calamity' || run.mode?.kind === 'quest' || run.mode?.kind === 'muster' ? SLOT_KEYS[run.mode.kind] : KEY, JSON.stringify(run)));
+export const saveSlot = (run: Run, store: Pick<Storage, 'setItem'> = localStorage): boolean => ((run.relicBook = RELIC_BOOK), guardedSave(store, run.mode?.kind === 'tower' || run.mode?.kind === 'calamity' || run.mode?.kind === 'quest' || run.mode?.kind === 'muster' || run.mode?.kind === 'road' ? SLOT_KEYS[run.mode.kind] : KEY, JSON.stringify(run)));
 /** The run saved in a mode's slot, if it is still going (a lost or cleared one is no run to carry on). */
 export function loadSlot(kind: SlotKind, store: Pick<Storage, 'getItem'> = localStorage): Run | null {
   try {
