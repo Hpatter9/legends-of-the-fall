@@ -324,11 +324,12 @@ describe('FIRST-HOUR-3: the build list leads with the building the camp calls fo
     assert.deepEqual(rows.slice(0, 2).map((r) => r.id), ['mageTower', 'armoury']);
   });
 
-  it('a gate building that stands while a fight runs keeps its card for the next deploy screen or the camp', () => {
+  // (QUIET-NOTICES, the owner: no such card in a run at all, not even on the next deploy screen: it waits for the main menus)
+  it('a gate building that stands while a run is on keeps its card for the camp', () => {
     const main = readFileSync('src/main.ts', 'utf8');
-    assert.match(main, /if \(!this\.homeUp && this\.b\?\.phase === 'fight'\) return void this\.gateWaiting\.push\(gate\.feature\);/);
-    assert.match(main, /if \(this\.gateWaiting\.length\) return this\.flushGates\(\);/);
-    assert.match(main, /onOpened: \(\) => \{\n\s*this\.flushGates\(\);/);
+    assert.match(main, /if \(gate && siteLevel\(this\.meta\.castle, site\) === 1\) oweGate\(q, gate\.feature\);/);
+    assert.match(main, /onOpened: \(\) => \{\n(\s*\/\/.*\n)*\s*this\.notices\.pump\(\);/);
+    assert.ok(!/gateWaiting|flushGates/.test(main));
   });
 });
 

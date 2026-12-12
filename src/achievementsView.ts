@@ -5,7 +5,6 @@ import { medalUrl } from './achievementMedalRules';
 import { AWARD_JOKES } from './quipData';
 import { shownAchievements, claimable, stonesOfAchievement, unclaimed, type Achievement } from './sim/achievements';
 import type { Meta } from './sim/meta';
-import { SPELLS, type SpellId } from './sim/spells';
 import { fightToastTop, toastFloor } from './hudClear';
 import { reclearQuip } from './quipView';
 import { readMs } from './popupGuardRules';
@@ -79,12 +78,6 @@ function row(a: Achievement, m: Meta, claim: (ids: string[]) => void): HTMLEleme
 /** Pop up a toast for each achievement just earned, one after another. */
 export function toastAchievements(list: readonly Achievement[]): void {
   for (const a of list) toast(`Achievement: ${a.name} · claim ${a.crowns} crowns and ${stoneWord(stonesOfAchievement(a))}`);
-}
-
-/** A toast for each spell a milestone or the Mage Tower has just taught (`grantSpells`), after `after` toasts already queued. */
-export function toastSpells(ids: readonly SpellId[], after = 0): void {
-  void after;
-  for (const id of ids) toast(`Spell learnt: ${SPELLS[id].name} · equip it in the spellbook`);
 }
 
 /** The one-time toast for a save from before the summoning stones: the stones it was given so it is not set back. */

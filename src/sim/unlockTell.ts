@@ -21,7 +21,7 @@ export type UnlockKind =
   | 'eidolon' // an Eidolon bound at the end of its chain
   | 'horn' // the War Horn, handed over at the first binding
   | 'hero' // a hero joining (by shards, or earned by a milestone)
-  | 'spell' // a spell learnt (a milestone, the Mage Tower)
+  | 'spell' // a spell unlocked (the Mage Tower's tiers, a milestone)
   | 'helper' // a deploy helper earned (Auto merge, Auto place)
   | 'skill' // a hero's second skill, at its level
   | 'ultimate'; // a hero's ultimate, at its level
@@ -32,9 +32,10 @@ export type UnlockKind =
  *  - `heroReveal`: the hero's first-time reveal ("Joins your company": `earnedArrival.ts`, `summonTarot.ts`);
  *  - `burst`: the burst on the hero's picture ("Fully awakened", `awakenView.ts`);
  *  - `toast`: a toast line (`achievementsView.ts`);
+ *  - `notice`: QUIET-NOTICES' one card for every spell unlocked together, by the tower's tier, shown on the main menus (`spellTierCard.ts`);
  *  - `recap`: a line on the fight's results ("New skill", "Ultimate unlocked", `jrpgRecap.ts`);
  *  - `tutorial`: the unlock tutorial's card as the next wave's fight begins ("Auto merge unlocked", PAUSE-TIPS, `tutorialRules.ts`). */
-export type Announcer = 'card' | 'binding' | 'heroReveal' | 'burst' | 'toast' | 'recap' | 'tutorial';
+export type Announcer = 'card' | 'binding' | 'heroReveal' | 'burst' | 'toast' | 'notice' | 'recap' | 'tutorial';
 
 export const UNLOCK_TELLS: Readonly<Record<UnlockKind, Announcer>> = {
   army: 'card',
@@ -47,7 +48,7 @@ export const UNLOCK_TELLS: Readonly<Record<UnlockKind, Announcer>> = {
   fullAwaken: 'burst',
   eidolon: 'binding',
   hero: 'heroReveal',
-  spell: 'toast',
+  spell: 'notice',
   helper: 'tutorial',
   skill: 'recap',
   ultimate: 'recap',
