@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.752.0',
+    date: '2026-12-12',
+    title: 'Quieter notices',
+    notes: ['A Mage Tower upgrade now shows one card, New spell tier unlocked, with its spells in a row, not a popup for each spell.', 'The spell card and a building\'s Built card never appear during a run: they wait for the main menu.', 'Back at the camp they come one at a time, and none is lost if you close the game mid-run.', 'Buildings still finish on time; only their card waits.'],
+  },
+  {
     version: '0.751.0',
     date: '2026-12-12',
     title: 'Sort your warband',

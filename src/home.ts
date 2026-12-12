@@ -1730,14 +1730,15 @@ export class Home {
   }
 
   /** CASTLE-GATES: a gate building's first level stands: its card (the Reliquary's, the first relic: the sentence, the three, the shards
-   *  owed paid and revealed). */
-  gateBuilt(f: GateFeature): void {
+   *  owed paid and revealed). `then` runs once its card (and any reveal) has gone: QUIET-NOTICES' next notice waits for it. */
+  gateBuilt(f: GateFeature, then: () => void = () => {}): void {
     this.refresh();
-    if (f !== 'relics') return openOpenedCard(f, () => this.openGate(f));
+    if (f !== 'relics') return openOpenedCard(f, () => this.openGate(f), then);
     const owed = payOwed(this.meta);
     saveMeta(this.meta);
     openFirstRelic(this.meta, () => this.openReliquary(), () => {
-      if (owed.length) void revealRelics(this.meta).then(() => (saveMeta(this.meta), this.refresh()));
+      if (owed.length) void revealRelics(this.meta).then(() => (saveMeta(this.meta), this.refresh())).finally(then);
+      else then();
     });
   }
 

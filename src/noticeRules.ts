@@ -1,0 +1,142 @@
+// QUIET-NOTICES (the owner: "when new spells are unlocked by upgrading the spell tower, it shouldn't have a popup for each spell, maybe just
+// one saying new tier unlocked or something. also i dont want those popups or the construction popup to happen during a run, only when
+// getting back to the main menu"; docs/notes/quiet-notices.md). The notices owed to the player for things that came about on their own:
+// spells learnt (one card for all of them, by the Mage Tower's tier), a building finished, a gate building's first stand. Each is owed
+// here first, kept in a small queue on the device (`legends.notices`, so a notice owed when the app is closed mid-run is not lost), and
+// shown only on the main menus, one at a time, a beat after the page settles, never over a card, a film or the coach. Pure: no Pixi, no
+// DOM; the storage is handed in.
+
+import type { BuildSite } from './sim/castle';
+import type { GateFeature } from './sim/castleGates';
+import type { SpellId } from './sim/spells';
+import { TOWER_SPELLS } from './sim/spellSources';
+
+/** The spells one tier of the Mage Tower taught (`tier` 0: spells taught some other way, a milestone). */
+export interface SpellTier {
+  tier: number;
+  spells: SpellId[];
+}
+
+/** A notice owed. */
+export type Notice =
+  | { kind: 'spells'; tiers: SpellTier[] }
+  | { kind: 'built'; site: BuildSite; level: number }
+  | { kind: 'gate'; feature: GateFeature };
+
+/** Where the notices are kept on the device. */
+export const NOTICE_KEY = 'legends.notices';
+/** The beat after the main menus settle (or a notice closes) before the next one shows (ms). */
+export const NOTICE_BEAT_MS = 650;
+/** How often a notice waiting on the main menus looks again for a clear moment (ms). */
+export const NOTICE_POLL_MS = 400;
+
+/** What the page is doing, as the hold rule needs it. */
+export interface NoticeScreen {
+  /** The main menus (the camp, the Castle and their pages) are showing: no run's screen (its march, deploy, fight or result). */
+  menus: boolean;
+  /** A card, sheet, film, reveal or Settings is up. */
+  cardUp: boolean;
+  /** The coach's card or pointer is up. */
+  coachUp: boolean;
+}
+
+/** QUIET-NOTICES' rule: a notice shows only on the main menus with nothing over them. In a run (from its march to its last card closing)
+ *  it is held. */
+export const mayShowNotice = (s: NoticeScreen): boolean => s.menus && !s.cardUp && !s.coachUp;
+
+/** The Mage Tower tier that teaches a spell (0 when no tier does). */
+export const tierOf = (id: SpellId): number => TOWER_SPELLS[id] ?? 0;
+
+/** Spells learnt, sorted into their tiers (lowest first; each tier's spells in the order given). */
+export function tiersOf(ids: readonly SpellId[]): SpellTier[] {
+  const out: SpellTier[] = [];
+  for (const id of ids) {
+    const t = tierOf(id);
+    let row = out.find((r) => r.tier === t);
+    if (!row) out.push((row = { tier: t, spells: [] }));
+    if (!row.spells.includes(id)) row.spells.push(id);
+  }
+  return out.sort((a, b) => a.tier - b.tier);
+}
+
+/** Owe spells learnt: they join the one spells notice already owed (its tiers merged), or start one. Never a notice a spell.
+ *  Returns the queue (changed in place). */
+export function oweSpells(q: Notice[], ids: readonly SpellId[]): Notice[] {
+  if (!ids.length) return q;
+  const have = q.find((n): n is Extract<Notice, { kind: 'spells' }> => n.kind === 'spells');
+  if (!have) {
+    q.push({ kind: 'spells', tiers: tiersOf(ids) });
+    return q;
+  }
+  have.tiers = tiersOf([...have.tiers.flatMap((t) => t.spells), ...ids]);
+  return q;
+}
+
+/** Owe a building finished: a later level of the same building replaces the earlier one owed (one card says where it stands now).
+ *  A Mage Tower level that taught spells is told by the spells' card, which names the tier, so it owes no card of its own. */
+export function oweBuilt(q: Notice[], site: BuildSite, level: number, taught = false): Notice[] {
+  if (site === 'mageTower' && taught) return q;
+  const have = q.find((n): n is Extract<Notice, { kind: 'built' }> => n.kind === 'built' && n.site === site);
+  if (have) have.level = Math.max(have.level, level);
+  else q.push({ kind: 'built', site, level });
+  return q;
+}
+
+/** Owe a gate building's first stand (its own card, `gateCard.ts`), once. */
+export function oweGate(q: Notice[], feature: GateFeature): Notice[] {
+  if (!q.some((n) => n.kind === 'gate' && n.feature === feature)) q.push({ kind: 'gate', feature });
+  return q;
+}
+
+/** The order they are shown in: a gate's card first (what a building opened), then the spells, then the buildings finished. */
+const RANK: Readonly<Record<Notice['kind'], number>> = { gate: 0, spells: 1, built: 2 };
+/** The next notice to show, or undefined. */
+export const nextNotice = (q: readonly Notice[]): Notice | undefined => [...q].sort((a, b) => RANK[a.kind] - RANK[b.kind])[0];
+
+/** The same notice (for taking one shown off the queue). */
+export const sameNotice = (a: Notice, b: Notice): boolean =>
+  a.kind === b.kind && (a.kind === 'spells' || (a.kind === 'built' ? a.site === (b as typeof a).site : a.feature === (b as Extract<Notice, { kind: 'gate' }>).feature));
+
+/** The queue less one notice. */
+export const dropNotice = (q: readonly Notice[], n: Notice): Notice[] => q.filter((x) => !sameNotice(x, n));
+
+/** The words of the spells' card: its title, and a tier's label. */
+export function spellsWords(n: Extract<Notice, { kind: 'spells' }>): { title: string; sub: string; count: number } {
+  const count = n.tiers.reduce((s, t) => s + t.spells.length, 0);
+  const tiers = n.tiers.filter((t) => t.tier > 0);
+  const title = tiers.length > 1 ? 'New spell tiers unlocked' : tiers.length ? 'New spell tier unlocked' : count === 1 ? 'New spell learnt' : 'New spells learnt';
+  const sub = `${count} new spell${count === 1 ? '' : 's'} to learn on the Spells page`;
+  return { title, sub, count };
+}
+/** A tier's label on the card ("Tier 3 · Mage Tower level 3"; "Other spells" for those no tier taught). */
+export const tierLabel = (t: SpellTier): string => (t.tier > 0 ? `Tier ${t.tier} · Mage Tower level ${t.tier}` : 'Other spells');
+
+/** Read the queue kept on the device (empty when missing or not sane). */
+export function readNotices(store: Pick<Storage, 'getItem'> | undefined): Notice[] {
+  try {
+    const raw = store?.getItem(NOTICE_KEY);
+    if (!raw) return [];
+    const v: unknown = JSON.parse(raw);
+    return Array.isArray(v) ? v.filter(saneNotice) : [];
+  } catch {
+    return [];
+  }
+}
+/** Keep the queue on the device (removed when empty). */
+export function writeNotices(store: Pick<Storage, 'setItem' | 'removeItem'> | undefined, q: readonly Notice[]): void {
+  try {
+    if (q.length) store?.setItem(NOTICE_KEY, JSON.stringify(q));
+    else store?.removeItem(NOTICE_KEY);
+  } catch {
+    // (a full or blocked storage: the notices still show this session)
+  }
+}
+
+function saneNotice(v: unknown): v is Notice {
+  if (!v || typeof v !== 'object') return false;
+  const n = v as Record<string, unknown>;
+  if (n.kind === 'spells') return Array.isArray(n.tiers) && n.tiers.every((t) => t && typeof t.tier === 'number' && Array.isArray(t.spells) && t.spells.every((s: unknown) => typeof s === 'string'));
+  if (n.kind === 'built') return typeof n.site === 'string' && typeof n.level === 'number';
+  if (n.kind === 'gate') return typeof n.feature === 'string';
+  return false;
+}
