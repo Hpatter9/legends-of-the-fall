@@ -61,13 +61,14 @@ export const trophyShown = (origin: string, earned: boolean): boolean => !hidden
 /** The named Legendary pieces whose only source is in a hidden mode (FIRST-HOUR 2): the spire's act guardians, the Calamity, Vaelkhar's
  *  heart (his chain opens with the Calamity cleared) and a quest that needs a mode (`lostWordsLibrary`). */
 export const HIDDEN_MODE_LEGENDS: readonly string[] = ['helmSevenWinters', 'ferrymansCoat', 'wyrmhideVaelkhar', 'unwrittenBook', 'sevenLeagueBoots', 'ashwalkerSabatons'];
-/** The named pieces with no source left at all (STAND-GONE: Gravesong was found only at a wave of the old endless mode). Listed only
- *  for a save that found one. */
-export const SOURCELESS_LEGENDS: readonly string[] = ['gravesong'];
+/** The named pieces with no source left at all, listed only for a save that found one. STAND-GONE: Gravesong was found only at a wave of
+ *  the old endless mode; LONG-ROAD 2 gave it a source again, the Long Road's sixth waystone (`roadPrizes.ts`), so it has none only with the
+ *  road off. */
+export const sourcelessLegends = (): readonly string[] => (LONG_ROAD.on ? [] : ['gravesong']);
 
 /** Whether a legend is listed in the codex: one that waits in a hidden mode is not, until the mode is back; one with no source left
  *  never is; one already found stays. */
-export const legendShown = (id: string, found: boolean): boolean => found || (!SOURCELESS_LEGENDS.includes(id) && (!hidden || !HIDDEN_MODE_LEGENDS.includes(id)));
+export const legendShown = (id: string, found: boolean): boolean => found || (!sourcelessLegends().includes(id) && (!hidden || !HIDDEN_MODE_LEGENDS.includes(id)));
 
 // ---- the summoning stones moved from the endless mode and the Calamity (FIRST-HOUR 3, the owner's call) ----
 // The old endless mode's chests and the Calamity's clears and chests paid a daily player about a quarter of a year's stones. Those are
