@@ -80,7 +80,15 @@ within about 22% either way, never a strobe), its `puffAt` and `emberAt`, and LA
 - `node tools/cool-run/measure.mjs --only camp --runs 3` (a 120 Hz screen, the CPU throttled four times, 412x915 at a ratio of 3),
   the camp idle, each the median of three runs:
 
-COST_TABLE
+| Camp idle | frames/s | busy ms/s (script, style+layout) | canvas Mpx/s | frame mean / worst ms |
+| --- | --- | --- | --- | --- |
+| before | 59.6 | 420 (173, 78) | 16.7 | 8.1 / 43.5 |
+| after | 29.9 | 309 (103, 65) | 8.4 | 7.3 / 34.3 |
+| before, saver | 29.9 | 345 (108, 69) | 8.4 | 7.6 / 35.7 |
+| after, saver | 20.0 | 300 (80, 68) | 5.6 | 7.1 / 38.5 |
+
+  A frame costs a little more script than before (the shadows, rims, light and particles: about 3.4 ms of script a frame against 2.9),
+  but the scene draws half as often, so it costs about a quarter less of the main thread and half the canvas pixels.
 
 ## Checks
 
