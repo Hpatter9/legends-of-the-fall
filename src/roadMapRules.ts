@@ -195,6 +195,12 @@ export const LAND_INK: Readonly<Record<Area, string>> = {
  *  in as they land (`tools/long-road/pack.py` cuts them into `src/art/long-road/`); until then the war table's pieces stand in. */
 export const ROAD_ART = ['scroll', 'waystone-unlit', 'waystone-lit', 'pin-stage', 'pin-boss', 'pin-you'] as const;
 export type RoadArt = (typeof ROAD_ART)[number];
+/** LONG-ROAD 3: each waystone mark's painted medal, by file name (`medals.png`, cut by `tools/long-road/pack.py`). */
+export const MARK_ART: Readonly<Record<string, string>> = { Wayfarer: 'medal-wayfarer', Roadwarden: 'medal-roadwarden', 'Far-strider': 'medal-farstrider', 'Walker of the Long Road': 'medal-walker' };
+/** The marks won that have their painting landed, with its address (a mark without one is named in words only). */
+export const markPictures = (marks: readonly string[], have: readonly string[]): { mark: string; url: string }[] =>
+  marks.filter((k) => MARK_ART[k] && have.includes(MARK_ART[k])).map((k) => ({ mark: k, url: `ui/long-road/${MARK_ART[k]}.webp` }));
+
 /** What stands in for a painting not yet landed: a war-table piece (`ui/war-table/<name>.webp`), or nothing (drawn in ink). */
 export const ROAD_STAND_IN: Readonly<Record<RoadArt, string | null>> = {
   scroll: 'map', 'waystone-unlit': null, 'waystone-lit': null, 'pin-stage': null, 'pin-boss': 'dagger', 'pin-you': null,

@@ -105,6 +105,12 @@ const made = new Map<number, Army>();
  * `start` and `growth`), with the lap's escorts and speed. Its XP is paid at the real army's own rate (`xpStart`): the road's foes may be
  * stronger than the army's, but a fight on the road levels no faster than one against the army.
  */
+/** LONG-ROAD 3: each army's troops against the road's curve. An army's own troops are not equally strong for their numbers (the curve
+ *  is the same for all); measured by `tools/long-road/reach.mjs --stops` over 20 saves a cell, the Yokai Night Parade's stretches stopped
+ *  saves where the stretches round them stopped none, and the Labyrinth's in its second lap most of all, so their foes stand a little below
+ *  the curve. The curve itself (`roadStrength`) still rises every stretch. An army not listed stands on it. */
+export const ROAD_EVEN: Readonly<Record<string, number>> = { yokai: 0.85, labyrinth: 0.88 };
+
 export function roadArmy(leg: number): Army {
   const L = Math.max(1, Math.floor(leg));
   const have = made.get(L);
@@ -112,7 +118,7 @@ export function roadArmy(leg: number): Army {
   const a = legArmy(L);
   const lap = lapOf(L);
   const extra = LAP_ESCORTS[Math.min(lap, LAP_ESCORTS.length) - 1];
-  const start = roadStrength(L, 1);
+  const start = roadStrength(L, 1) * (ROAD_EVEN[a.id] ?? 1);
   const army: Army = {
     ...a,
     id: `road:${L}`,

@@ -20,7 +20,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
-| 1 | The Long Road | 6 (the signpost first) | [long-road-art-prompts.md](notes/long-road-art-prompts.md) | `art/long-road` | The endless mode's signpost on the Battle Overlook (a pixel stand-in now), then its road map: the parchment scroll, the waystones, the stage pins, the waystone's moment and the road's medals |
+| 1 | The Long Road | 8 (the signpost first) | [long-road-art-prompts.md](notes/long-road-art-prompts.md) | `art/long-road` | The endless mode's signpost on the Battle Overlook (a pixel stand-in now), then its road map: the parchment scroll, the waystones, the stage pins, the waystone's moment, the road's medals, its achievement medal, and the glow of the relic Gravesong |
 
 Every other request has landed and is wired in (the last, PRs #869, #882, #883 and #884, by ART-WIRE-7). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
 
@@ -89,6 +89,25 @@ Paint a wide illustration for the moment a waystone is reached on the Long Road 
 through a valley, a tall carved waystone flares with gold light as a small band of heroes (seen from behind, small, silhouetted against
 the glow) reach it; the road goes on beyond it into far hills and the next land's mist. In the style of the game's painted scenes
 (src/art/camp/overlook.png; attach it). Output art-source/long-road/waystone-reached.png, 1024 x 576, opaque. Hand-painted, no text.
+```
+
+**7. The road's achievement medal (slice 3)**
+
+```text
+Paint one round achievement medal for the Long Road in Legends of the Last Keep, matching the eight achievement medals exactly
+(art-source/ui/achievement-medals.png; attach it): the same gilded frame, the same size within its cell, the same lighting, finish and
+dark enamel field. Its emblem: a carved milestone standing beside a winding road that runs away to a small gold sun on the horizon.
+Output art-source/long-road/achievement-medal.png, 256 x 256, transparent background outside the medal. Painted, crisp edges, no text.
+```
+
+**8. Gravesong's glow, the kept relic (slice 3; save it under `art-source/kept-relics/`, still on the `art/long-road` branch)**
+
+```text
+Paint the glow layer for the kept relic Gravesong in Legends of the Last Keep, as every kept relic has one (art-source/kept-relics/, for
+example lichPhylactery.png and lichPhylactery-glow.png; attach them both, and art-source/gear/legends/gravesong.png, the relic's own
+painting: a gilded scythe with green gems and a ghostly green mist). The glow alone, no scythe: a soft ghost-green halo in the exact shape
+and place of the scythe in gravesong.png, brightest at the blade's edge and the gems, with a few faint green wisps of song curling off the
+blade. Output art-source/kept-relics/gravesong-glow.png, 256 x 256, aligned pixel for pixel with gravesong.png, transparent background.
 ```
 
 ## Done (kept for reference, nothing to paint)

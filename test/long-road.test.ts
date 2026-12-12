@@ -415,3 +415,15 @@ test('LONG-ROAD 3: the road\'s quest papers: offered once the road is open, coun
   assert.equal(goalGain(questById('roadBigOnes')!.goal, fight({ stage: 5, cleared: false })), 1);
   assert.equal(goalGain(questById('roadBigOnes')!.goal, fight({ mode: 'daily' })), 0);
 });
+
+test('LONG-ROAD 3: an army whose troops outweigh the curve stands a little below it on the road; the curve itself still rises', async () => {
+  const { ROAD_EVEN } = await import('../src/sim/road');
+  for (let leg = 1; leg <= 27; leg++) {
+    const a = legArmy(leg);
+    assert.equal(roadArmy(leg).start, roadStrength(leg, 1) * (ROAD_EVEN[a.id] ?? 1), `stretch ${leg}`);
+  }
+  for (const [id, f] of Object.entries(ROAD_EVEN)) {
+    assert.ok(ARMIES.some((a) => a.id === id), id);
+    assert.ok(f > 0.8 && f < 1.2, `${id} ×${f}: a nudge, not a new curve`);
+  }
+});
