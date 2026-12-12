@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ARMIES, bossesOf } from '../src/sim/armies';
-import { DAILY_FOOT, overlookCrew, overlookLayout, overlookRanks, SCOUT_CAMPS, scoutCamp, STAND_TOWER } from '../src/render/overlookLayout';
+import { overlookCrew, overlookLayout, overlookRanks, SCOUT_CAMPS, scoutCamp, STAND_TOWER } from '../src/render/overlookLayout';
 
 test('the overlook shows each army’s field troops, leaving its bosses for the leader', () => {
   for (const army of ARMIES) {
