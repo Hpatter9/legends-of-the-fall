@@ -5,7 +5,7 @@ import { lecternLine } from './sim/lectern';
 import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
 import { pickKing } from './kingPick';
 import { titleBeat } from './titleBeat';
-import { featureOpen, shutFeatures, type GateFeature } from './featureGate';
+import { featureOpen, shutFeatures } from './featureGate';
 import { holdForGate, sanctumFirst, sanctumStones } from './sim/firstSummon';
 import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { countCasts, passivesOf, settleCasts } from './sim/spellPassives';
@@ -127,9 +127,12 @@ import { offerPageTutorials as offerTrialTutorial } from './tutorialView';
 import { dailyCrowns, DAILY_WAVES } from './sim/daily';
 import { showDailyStart } from './dailyView';
 import { showBuilt } from './builtCard';
+import { Notices } from './notices';
+import { oweBuilt, oweGate, oweSpells } from './noticeRules';
+import { showSpellTier } from './spellTierCard';
 import { showThemeBanner } from './themeView';
 import { chestPicture } from './chestStash';
-import { clearNotices, noteNotice, toastAchievements, toastLines, toastSpells, toastStones, toldNotices } from './achievementsView';
+import { clearNotices, noteNotice, toastAchievements, toastLines, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
 import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand } from './sim/march';
 import { defaultPicks, marchChoice, ordersOf } from './marchCard';
@@ -809,7 +812,8 @@ class Game {
       musterSaved: () => !!loadSlot('muster'),
       // (DEPTH-BUILD: a bond scene due plays when the camp or the castle opens, one at a time)
       onOpened: () => {
-        this.flushGates();
+        // (QUIET-NOTICES: what was owed in a run shows now, a beat after the camp settles)
+        this.notices.pump();
         if (!this.scenesOn()) return;
         const id = bondScenesDue(this.meta, (x) => seenScene(this.meta, x))[0];
         const sc = id ? SCENES[id] : undefined;
@@ -829,21 +833,18 @@ class Game {
       onBuilt: (site) => {
         // (a Mage Tower level teaches its spells the moment it stands)
         const learnt = grantSpells(this.meta);
-        if (learnt.length) {
-          saveMeta(this.meta);
-          toastSpells(learnt);
-        }
-        // (CASTLE-GATES: a building that opens a feature has its own card the first time it stands; FIRST-HOUR-3: one that stands while a
-        //  fight runs waits for the next deploy screen or the camp, so no build's card stops a fight)
+        if (learnt.length) saveMeta(this.meta);
+        // (CASTLE-GATES: a building that opens a feature has its own card the first time it stands)
         const gate = gateOfSite(site);
         // (FIRST-HOUR-3: the Sanctum on a new save puts the first summon in hand)
         if (gate?.feature === 'summoning' && sanctumStones(this.meta)) saveMeta(this.meta);
-        if (gate && siteLevel(this.meta.castle, site) === 1) {
-          if (!this.homeUp && this.b?.phase === 'fight') return void this.gateWaiting.push(gate.feature);
-          return this.home.gateBuilt(gate.feature);
-        }
-        // (a popup, no cinematic: UI batch 1)
-        showBuilt(site, siteLevel(this.meta.castle, site, site === 'chapel'));
+        // (QUIET-NOTICES: the building stands now, whatever the player is doing; only its card waits for the main menus: never in a run.
+        //  A popup, no cinematic: UI batch 1. The spells a tower level taught are one card, which names the tier, in place of the tower's own.)
+        this.notices.owe((q) => {
+          if (gate && siteLevel(this.meta.castle, site) === 1) oweGate(q, gate.feature);
+          else oweBuilt(q, site, siteLevel(this.meta.castle, site, site === 'chapel'), learnt.length > 0);
+          oweSpells(q, learnt);
+        });
       },
     });
     this.bindCoach();
@@ -898,6 +899,7 @@ class Game {
     this.home.open = (...a: Parameters<Home['open']>) => {
       homeOpen(...a);
       if (this.heldReveals.length) setTimeout(() => this.flushReveals(), 400);
+      this.notices.pump();
     };
     // (FREEZE-FIX: a page loaded again after its graphics context was lost goes straight back to where the player was: the run's wave,
     // or the Last Stand)
@@ -2044,6 +2046,22 @@ class Game {
 
   /** The home screen is up over the board (nothing of the board is seen, so a board not in a fight is left alone). */
   private homeUp = false;
+  /** QUIET-NOTICES (`notices.ts`): spells unlocked, a building finished, a gate's first stand, owed and shown on the main menus only. */
+  private notices = new Notices({
+    screen: () => {
+      const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
+      const menus = this.homeUp && !$('home').hidden && !document.body.classList.contains('towerUp');
+      const cardUp = !!document.querySelector(
+        `.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, .rtCardWrap, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #recap:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
+      );
+      return { menus, cardUp, coachUp: coach.showing };
+    },
+    show: (n, done) => {
+      if (n.kind === 'spells') return showSpellTier(n, () => this.home.openGate('spells'), done);
+      if (n.kind === 'gate') return this.home.gateBuilt(n.feature, done);
+      showBuilt(n.site, n.level, done);
+    },
+  });
   /** COOL-RUN: the gate that holds the board's loop to its rate (`stageRate`), and the second of frames being counted for the cool watch. */
   private gate = new FrameGate();
   private coolSec = { from: 0, frames: 0, worst: 0, last: 0 };
@@ -4039,7 +4057,7 @@ class Game {
     if (this.homeUp) {
       const h = this.home.coachInfo();
       const gacha = !$('gacha').hidden;
-      return { where: 'home', clear: !over && !h.covered && !gacha, tab: h.tab, runOn: h.runOn, claimable: h.claimable, stones: h.stones, castleOpen: h.castleOpen, gateCall: h.gateCall, sanctumFirst: h.sanctumFirst, shut: shutFeatures(this.meta) };
+      return { where: 'home', clear: !over && !h.covered && !gacha && !this.notices.due, tab: h.tab, runOn: h.runOn, claimable: h.claimable, stones: h.stones, castleOpen: h.castleOpen, gateCall: h.gateCall, sanctumFirst: h.sanctumFirst, shut: shutFeatures(this.meta) };
     }
     const run = this.run;
     const armyRun = run.mode?.kind === 'army' && !this.auto && !this.standOn && !document.body.classList.contains('towerUp');
@@ -4069,21 +4087,12 @@ class Game {
 
   /** The board whose deploy screen has had its tutorials (or had none due). */
   private deployTipsFor: Battle | null = null;
-  /** FIRST-HOUR-3: the gate buildings that stood while a fight ran, their cards waiting for the next deploy screen or the camp. */
-  private gateWaiting: GateFeature[] = [];
-  private flushGates(): void {
-    const f = this.gateWaiting.shift();
-    if (f) this.home.gateBuilt(f);
-  }
-
   /** The deploy screen's tutorials (at most `WAVE_CAP`), once nothing else is over the board: no card, film, event, march, taunt or
    *  challenge. Nothing runs on a deploy screen, so nothing is held; Fight! waits under the card. */
   private deployTips(): void {
     if (!$('home').hidden || !$('result').hidden || !$('bossCard').hidden || this.taunts.busy || this.duelWait || this.duelCard || this.chain.active) return;
     if (document.body.classList.contains('towerUp') || document.querySelector('.omVeil, .rvCard, .unlock, .earnedArrival, .chestShow, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden])')) return;
     this.deployTipsFor = this.b;
-    // (FIRST-HOUR-3: a building's card held through a fight comes first, alone)
-    if (this.gateWaiting.length) return this.flushGates();
     // (FIRST-HOUR-2: the first rune floating over the bar is told by its card here; the old bubble for it is counted seen)
     if (!this.meta.runeMet && (this.run.runes?.bag.length ?? 0) > 0) {
       this.meta.runeMet = true;
@@ -6045,8 +6054,9 @@ class Game {
       if (this.pay) this.pay.unlocked = ARMIES.find((a) => !openBefore.includes(a.id) && armyUnlocked(this.meta, a.id));
       // (a milestone this fight reached may bring in a hero: its reveal tells it, UNLOCK-ONCE, as the result is left)
       const joined = grantContent(this.meta);
-      // (and may teach a spell)
-      toastSpells(grantSpells(this.meta));
+      // (and may teach a spell: QUIET-NOTICES, its card waits for the main menus)
+      const taught = grantSpells(this.meta);
+      if (taught.length) this.notices.owe((q) => oweSpells(q, taught));
       // (the fight's cinematics, one after another: an army's last stand, a hero earned has its own reveal; the Calamity's end plays before its victory card)
       if (army && this.pay?.firstClear) void this.queueScene({ kind: 'armyClear', army: army.id });
       // (the stars this fight won may have opened the Calamity: its reveal, the portal, plays once, the moment it opens)
