@@ -35,14 +35,15 @@ import {
 } from './render/duchessRules';
 import type { Camp } from './render/campSpots';
 import { CAMP_PAINT, scoutCamp, overlookLayout, overlookCrew, overlookRanks, STAND_TOWER } from './render/overlookLayout';
-import { duchessGround, litSide, RING, ringSpots, shadowOf, type RingSpot } from './render/fireRing';
-import { CAMPFIRE } from './render/campfireData';
+import { duchessGround, FLICK_REACH, litSide, RING, ringSpots, shadowOf, type RingSpot } from './render/fireRing';
+import { CAMPFIRE, CAMPFIRE_SHADE } from './render/campfireData';
 import { TowerLife } from './render/standTowerLife';
 import { UNITS } from './sim/units';
 import { AREA_NAMES } from './menuArt';
 import overlookUrl from './art/camp/overlook.png';
 import fireBaseUrl from './art/camp/campfire-base.webp';
 import fireFlameUrl from './art/camp/campfire-flame.webp';
+import fireShadeUrl from './art/camp/campfire-shade.webp';
 import warCampUrl from './art/camp/camp-war.png';
 import wildCampUrl from './art/camp/camp-wild.png';
 import arcaneCampUrl from './art/camp/camp-arcane.png';
@@ -53,7 +54,7 @@ import { SCENE_LIFE } from './render/ambientScenes';
 import { FrameGate, sceneFps } from './coolRules';
 import { idleFrameAt } from './render/calmIdleRules';
 
-const ART: Record<string, string> = { overlook: overlookUrl, fireBase: fireBaseUrl, fireFlame: fireFlameUrl, war: warCampUrl, wild: wildCampUrl, arcane: arcaneCampUrl, banner: bannerUrl };
+const ART: Record<string, string> = { overlook: overlookUrl, fireBase: fireBaseUrl, fireFlame: fireFlameUrl, fireShade: fireShadeUrl, war: warCampUrl, wild: wildCampUrl, arcane: arcaneCampUrl, banner: bannerUrl };
 type Art = Record<string, HTMLImageElement>;
 let art: Art | null = null;
 let artLoading: Promise<Art> | null = null;
@@ -174,8 +175,11 @@ export class CampScene {
   private dusk: HTMLCanvasElement | null = null;
   private pool: HTMLCanvasElement | null = null;
   private halo: HTMLCanvasElement | null = null;
-  /** A soft puff of the fire's smoke (drawn at each puff's size). */
+  /** A soft puff of the fire's smoke (drawn at each puff's size), and a spark's warm glow. */
   private puff: HTMLCanvasElement | null = null;
+  private spark: HTMLCanvasElement | null = null;
+  /** How bright the fire was at the last frame drawn (the shots tool picks two moments by it). */
+  flickNow = 1;
   /** A frame's work canvas for the heroes' shadows and rims (one, reused). */
   private work = canvasOf(1, 1);
   private actors = new Map<string, Actor>();
@@ -555,7 +559,7 @@ export class CampScene {
    *  flame, both drawn additively and flickering (ALIVE). */
   private paintLight(camp: Camp): void {
     const f = camp.fire;
-    const reach = Math.round(Math.max(150, camp.w * 0.42));
+    const reach = Math.round(Math.max(170, camp.w * 0.48));
     const dusk = canvasOf(camp.w, camp.h);
     const d = dusk.getContext('2d')!;
     const top = Math.round(camp.h * 0.56);
@@ -583,9 +587,9 @@ export class CampScene {
     const pool = canvasOf(reach * 2, reach * 2);
     const p = pool.getContext('2d')!;
     const pr = p.createRadialGradient(reach, reach, 0, reach, reach, reach);
-    pr.addColorStop(0, 'rgba(255, 168, 70, 0.62)');
-    pr.addColorStop(0.18, 'rgba(255, 140, 50, 0.4)');
-    pr.addColorStop(0.5, 'rgba(255, 112, 36, 0.14)');
+    pr.addColorStop(0, 'rgba(255, 180, 84, 0.85)');
+    pr.addColorStop(0.45, 'rgba(255, 150, 58, 0.55)');
+    pr.addColorStop(0.75, 'rgba(255, 120, 40, 0.2)');
     pr.addColorStop(1, 'rgba(255, 100, 30, 0)');
     p.fillStyle = pr;
     p.fillRect(0, 0, reach * 2, reach * 2);
@@ -603,12 +607,22 @@ export class CampScene {
     const puff = canvasOf(32, 32);
     const pg = puff.getContext('2d')!;
     const pp = pg.createRadialGradient(16, 16, 0, 16, 16, 16);
-    pp.addColorStop(0, 'rgba(92, 86, 96, 1)');
-    pp.addColorStop(0.5, 'rgba(80, 76, 88, 0.45)');
-    pp.addColorStop(1, 'rgba(70, 66, 80, 0)');
+    pp.addColorStop(0, 'rgba(128, 138, 160, 1)');
+    pp.addColorStop(0.5, 'rgba(112, 122, 146, 0.5)');
+    pp.addColorStop(1, 'rgba(100, 110, 136, 0)');
     pg.fillStyle = pp;
     pg.fillRect(0, 0, 32, 32);
     this.puff = puff;
+    // (a spark's glow, and the warm light on the smoke's foot)
+    const spark = canvasOf(16, 16);
+    const sg = spark.getContext('2d')!;
+    const sp = sg.createRadialGradient(8, 8, 0, 8, 8, 8);
+    sp.addColorStop(0, 'rgba(255, 200, 110, 1)');
+    sp.addColorStop(0.4, 'rgba(255, 130, 40, 0.45)');
+    sp.addColorStop(1, 'rgba(255, 100, 30, 0)');
+    sg.fillStyle = sp;
+    sg.fillRect(0, 0, 16, 16);
+    this.spark = spark;
   }
 
   // ---- behaviour ----
@@ -708,15 +722,30 @@ export class CampScene {
     g.drawImage(this.back, 0, 0);
     const plan = this.plan();
     const t = this.now / 1000;
-    // (OVERLOOK-FIRE: how bright the fire is now, around 1: the pool, the halo, the rims and the shadows all follow it; steady when still)
+    // (OVERLOOK-FIRE: how bright the fire is now, around 1: the pool, the halo, the rims and the shadows all follow it; steady when still.
+    //  The pool's size and the shadows' length swing wider than the light itself (`FLICK_REACH`), so the flicker is seen on the ground)
     const flick = plan.run ? flicker(t, 3, 'fire') : 1;
+    const reach = 1 + (flick - 1) * FLICK_REACH;
+    this.flickNow = flick;
     this.life.regions(g, t, plan);
     this.army(g, camp);
     this.mist(g, camp);
     this.life.smoke(g, t, plan);
     this.towerLife.draw(g, camp.w, camp.h, this.now, !this.towerSlot.classList.contains('shut'), this.reduced);
-    // (each hero's long soft shadow on the ground, away from the fire)
-    for (const actor of this.actors.values()) this.shadow(g, actor, camp, flick, t, plan.run);
+    // (the fire's warm pool of light on the ground, growing and shrinking a little as the flame stands taller and sinks)
+    if (this.pool) {
+      const r = (this.pool.width / 2) * (1 + (reach - 1) * 0.35);
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = Math.min(1, 0.95 * reach);
+      g.drawImage(this.pool, camp.fire.x - r, camp.fire.y - 6 - r * 0.6, r * 2, r * 2 * 0.6);
+      g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 1;
+    }
+    // (the shadows the fire's stones throw on it, rendered with the fire, then each hero's long soft shadow, away from the fire)
+    g.globalAlpha = Math.min(1, 0.55 * (2 - reach));
+    g.drawImage(a.fireShade, Math.round(camp.fire.x - CAMPFIRE_SHADE.groundX), Math.round(camp.fire.y - CAMPFIRE_SHADE.groundY));
+    g.globalAlpha = 1;
+    for (const actor of this.actors.values()) this.shadow(g, actor, camp, reach, t, plan.run);
     const list: { depth: number; paint: (c: CanvasRenderingContext2D) => void }[] = [];
     list.push({ depth: camp.fire.y, paint: (c) => this.fire(c, camp, t, plan.run) });
     // (the heroes, the fire and Duchess sorted by where their feet are, so the ones behind the fire are drawn before it)
@@ -724,20 +753,14 @@ export class CampScene {
     if (this.goat && this.goatArt) list.push({ depth: this.goatGround(camp).y, paint: (c) => this.duchess(c, camp) });
     list.sort((p, q) => p.depth - q.depth);
     for (const e of list) e.paint(g);
-    // (the dusk over the ledge and all on it, the fire's reach lifted out of it, then the fire's warm pool, flickering)
+    // (the dusk over the ledge and all on it, the fire's reach lifted out of it)
     if (this.dusk) g.drawImage(this.dusk, 0, 0);
-    if (this.pool) {
-      const r = this.pool.width / 2;
-      g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = 0.75 * flick;
-      g.drawImage(this.pool, camp.fire.x - r, camp.fire.y - 6 - r * 0.6, r * 2, r * 2 * 0.6);
-    }
     if (this.halo) {
-      // (the glow in the air round the flame)
+      // (the glow in the air over the flame, kept off the fire itself so its colours stay deep)
       const r = this.halo.width / 2;
       g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = 0.6 * flick;
-      g.drawImage(this.halo, camp.fire.x - r, camp.fire.y - 26 - r);
+      g.globalAlpha = 0.4 * flick;
+      g.drawImage(this.halo, camp.fire.x - r, camp.fire.y - 70 - r);
     }
     g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
@@ -757,36 +780,52 @@ export class CampScene {
     const x = Math.round(camp.fire.x - CAMPFIRE.groundX);
     const y = Math.round(camp.fire.y - CAMPFIRE.groundY);
     g.drawImage(a.fireBase, x, y);
-    const i = run ? Math.floor(t * 12) % CAMPFIRE.frames : 0;
+    const i = run ? ((Math.floor(t * 12) % CAMPFIRE.frames) + CAMPFIRE.frames) % CAMPFIRE.frames : 0;
     g.drawImage(a.fireFlame, i * CAMPFIRE.w, 0, CAMPFIRE.w, CAMPFIRE.h, x, y, CAMPFIRE.w, CAMPFIRE.h);
   }
 
   /** The fire's smoke, drifting up and off with the wind, and its embers rising lazily a few at a time, fading out (ALIVE's own puffs
    *  and embers, `ambient.ts`: each a sum of its index and the clock; none with motion reduced, half on the battery saver). */
   private fireAir(g: CanvasRenderingContext2D, camp: Camp, t: number, plan: MotionPlan): void {
-    if (!plan.run || !plan.particles || !this.puff) return;
-    // (the smoke starts over the flame's tip and leans off to the right with the wind, clear of the hero behind the fire)
-    const top: readonly [number, number] = [(camp.fire.x + 4) / camp.w, (camp.fire.y - 54) / camp.h];
-    const smoke = Math.ceil(8 * plan.particles);
+    if (!plan.run || !plan.particles || !this.puff || !this.spark) return;
+    // (a thin grey-blue column of smoke from just over the flame's tips, rising past the leader's head and on, spreading and thinning,
+    //  leaning off to the right with the wind; lit warm by the fire at its foot)
+    const top: readonly [number, number] = [(camp.fire.x + 3) / camp.w, (camp.fire.y - 62) / camp.h];
+    const smoke = Math.ceil(26 * plan.particles);
+    const spread = 0.05;
     for (let i = 0; i < smoke; i++) {
-      const p = puffAt(i, t, top, { rise: 0.28, life: 8, spread: 0.05, drift: 0.24, seed: 911 });
+      const p = puffAt(i, t, top, { rise: 0.42, life: 9, spread, drift: 0.13, seed: 911 });
       if (p.a <= 0.01) continue;
       const r = p.size * camp.w;
-      g.globalAlpha = p.a * 0.36;
-      g.drawImage(this.puff, p.x * camp.w - r, p.y * camp.h - r, r * 2, r * 2);
+      const x = p.x * camp.w - r;
+      const y = p.y * camp.h - r;
+      g.globalAlpha = Math.min(1, p.a * 0.75);
+      g.drawImage(this.puff, x, y, r * 2, r * 2);
+      // (how far up it is, 0 to 1, from how much it has spread: `puffAt` grows it with its age)
+      const k = (p.size / spread - 0.35) / 1.1;
+      if (k < 0.3) {
+        g.globalCompositeOperation = 'lighter';
+        g.globalAlpha = p.a * 0.5 * (1 - k / 0.3);
+        g.drawImage(this.spark, x, y, r * 2, r * 2);
+        g.globalCompositeOperation = 'source-over';
+      }
     }
+    // (embers: a handful of bright sparks drifting up on wandering paths well over the flame, slowly, fading as they go)
     g.globalCompositeOperation = 'lighter';
-    const base: readonly [number, number] = [camp.fire.x / camp.w, (camp.fire.y - 20) / camp.h];
+    const base: readonly [number, number] = [camp.fire.x / camp.w, (camp.fire.y - 30) / camp.h];
     const embers = Math.ceil(12 * plan.particles);
     for (let i = 0; i < embers; i++) {
-      const e = emberAt(i, t, base, { spread: 0.035, rise: 0.19, life: 3.8, drift: 0.05, seed: 577 });
+      const e = emberAt(i, t, base, { spread: 0.05, rise: 0.3, life: 5.5, drift: 0.04, seed: 577 });
       if (e.a <= 0.02) continue;
-      const x = Math.round(e.x * camp.w);
+      // (a slow wander across on top of `emberAt`'s own sway)
+      const x = Math.round(e.x * camp.w + Math.sin(t * 0.8 + i * 2.3) * 5 * (base[1] - e.y) * 6);
       const y = Math.round(e.y * camp.h);
-      g.globalAlpha = e.a;
-      g.fillStyle = e.a > 0.7 ? '#fff0b0' : e.a > 0.35 ? '#ffa438' : '#d0541c';
-      // (a bright one is a small cross of light, a dying one a single spark)
-      g.fillRect(x, y, e.a > 0.5 && e.size > 1 ? 2 : 1, e.a > 0.5 ? 2 : 1);
+      const b = Math.min(1, e.a * 1.6);
+      g.globalAlpha = b;
+      g.drawImage(this.spark, x - 7, y - 7, 15, 15);
+      g.fillStyle = b > 0.6 ? '#fff8d8' : b > 0.3 ? '#ffc050' : '#f07030';
+      g.fillRect(x, y, 2, 2);
+      if (b > 0.5) g.fillRect(x, y - 1, 2, 1);
     }
     g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
@@ -834,7 +873,7 @@ export class CampScene {
     const foot = (n ? sum / n : src.width / 2) + pad;
     const c = canvasOf(src.width + pad * 2, src.height + pad * 2);
     const g = c.getContext('2d')!;
-    for (const [dx, dy, al] of [[0, 0, 0.5], [-1, 0, 0.25], [1, 0, 0.25], [0, -1, 0.25], [0, 1, 0.25], [-2, 0, 0.12], [2, 0, 0.12]] as const) {
+    for (const [dx, dy, al] of [[0, 0, 1], [-1, 0, 0.5], [1, 0, 0.5], [0, -1, 0.5], [0, 1, 0.5], [-2, 0, 0.25], [2, 0, 0.25], [0, -2, 0.2]] as const) {
       g.globalAlpha = al;
       g.drawImage(src, pad + dx, pad + dy);
     }
@@ -842,8 +881,8 @@ export class CampScene {
     g.globalCompositeOperation = 'source-in';
     const fade = g.createLinearGradient(0, c.height, 0, 0);
     fade.addColorStop(0, 'rgba(6, 4, 10, 1)');
-    fade.addColorStop(0.7, 'rgba(6, 4, 10, 0.55)');
-    fade.addColorStop(1, 'rgba(6, 4, 10, 0.25)');
+    fade.addColorStop(0.6, 'rgba(6, 4, 10, 0.85)');
+    fade.addColorStop(1, 'rgba(6, 4, 10, 0.45)');
     g.fillStyle = fade;
     g.fillRect(0, 0, c.width, c.height);
     const made = { c, foot };
@@ -866,7 +905,7 @@ export class CampScene {
     const mid = w / 2;
     const across = side === 0 ? null : g.createLinearGradient(side === 1 ? mid + 12 : mid - 12, 0, side === 1 ? mid - 6 : mid + 6, 0);
     if (across) {
-      across.addColorStop(0, 'rgba(255, 150, 60, 0.85)');
+      across.addColorStop(0, 'rgba(255, 150, 60, 0.7)');
       across.addColorStop(1, 'rgba(255, 120, 40, 0)');
     }
     g.fillStyle = across ?? 'rgba(255, 140, 55, 0.28)';
@@ -892,7 +931,7 @@ export class CampScene {
     // (from the feet as drawn: the frame is laid with its middle on the hero's spot, so its feet are `foot` less half its width over)
     const fx = Math.round(a.x) - Math.round(a.small.fw / 2) + foot - 2;
     g.save();
-    g.globalAlpha = 0.62;
+    g.globalAlpha = 0.9;
     g.setTransform(px, py, -s.dx * len, -s.dy * len, fx, Math.round(a.y));
     g.drawImage(sh, -foot, -sh.height + 2);
     g.restore();
@@ -921,7 +960,7 @@ export class CampScene {
     // (OVERLOOK-FIRE: the firelight on the side towards the fire, flickering with it)
     const lit = litSide(a, camp.fire);
     g.globalCompositeOperation = 'lighter';
-    g.globalAlpha = Math.min(1, 0.55 * lit.power * flick);
+    g.globalAlpha = Math.min(1, 0.8 * lit.power * flick);
     g.drawImage(this.rimOf(a, row, i, lit.side), fx - Math.round(small.fw / 2), dy);
     g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;

@@ -12,7 +12,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[-1]
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')
-SS, CELL_W, CELL_H, PX, GROUND_DOWN, FRAMES = 4, 96, 128, 40, 0.85, 16
+SS, CELL_W, CELL_H, PX, GROUND_DOWN, FRAMES = 4, 150, 170, 52, 0.62, 16
 
 
 def shrink(path):
@@ -62,8 +62,27 @@ sheet = np.concatenate([f[y0:y1, x0:x1] for f in flames], axis=1)
 Image.fromarray(sheet).save(os.path.join(art, 'campfire-flame.webp'), lossless=True)
 gx = CELL_W / 2 - x0
 gy = CELL_H / 2 + GROUND_DOWN * PX - y0
+# (the stones' and logs' shadows on the ground: soft, kept as they are (a shadow is no hard-edged thing), black with the shadow's
+#  strength as alpha, cropped to their own box)
+sh = shrink(os.path.join(SRC, 'shade.png'))
+sa = sh[..., 3]
+# (fading out away from the ring: the fire's low light reaches far, but the shadows it throws are lost in the dusk by 1.5 units out)
+yy, xx = np.mgrid[0:sa.shape[0], 0:sa.shape[1]]
+cx, cy = CELL_W / 2, CELL_H / 2 + GROUND_DOWN * PX
+dist = np.hypot((xx - cx) / PX, (yy - cy) / (PX * 0.53))
+sa = np.clip(sa * 0.85 * np.clip((1.55 - dist) / 0.8, 0, 1), 0, 1)
+sy, sx = np.nonzero(sa > 0.03)
+s0, s1, t0, t1 = sx.min(), sx.max() + 1, sy.min(), sy.max() + 1
+shade = np.zeros(sa.shape + (4,), np.uint8)
+shade[..., :3] = (8, 5, 12)
+shade[..., 3] = np.round(sa * 255).astype(np.uint8)
+Image.fromarray(shade[t0:t1, s0:s1]).save(os.path.join(ROOT, 'src', 'art', 'camp', 'campfire-shade.webp'), lossless=True)
+shx = CELL_W / 2 - s0
+shy = CELL_H / 2 + GROUND_DOWN * PX - t0
 with open(os.path.join(ROOT, 'src', 'render', 'campfireData.ts'), 'w') as fh:
     fh.write('// OVERLOOK-FIRE: written by tools/blender-fx/campfire/pack.py (do not edit): the campfire rendered in Blender, its frame and\n')
     fh.write('// where the middle of its ring of stones is on the ground, in the frame\'s pixels (the scene\'s own: one a css pixel, as the heroes).\n')
     fh.write(f'export const CAMPFIRE = {{ w: {w}, h: {h}, frames: {FRAMES}, groundX: {gx:.1f}, groundY: {gy:.1f}, ringW: {round(2 * 0.66 * PX + 0.3 * PX)} }} as const;\n')
+    fh.write('/** The shadows the stones and logs throw round the fire (`campfire-shade.webp`): its size, and where the ring\'s middle is in it. */\n')
+    fh.write(f'export const CAMPFIRE_SHADE = {{ w: {s1 - s0}, h: {t1 - t0}, groundX: {shx:.1f}, groundY: {shy:.1f} }} as const;\n')
 print('packed', w, h, 'ground', gx, gy)

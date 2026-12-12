@@ -9,7 +9,7 @@ export const FIRE_AT = { x: 0.5, y: 0.755 };
 
 /** The ring the heroes stand on: its half-width a share of the scene's width (held between `min` and `max` px) and its depth over
  *  its width (the ledge is seen from above at a slant, about as the fire's own ring of stones is, `campfire.py`'s TILT). */
-export const RING = { share: 0.24, min: 78, max: 98, depth: 0.44 };
+export const RING = { share: 0.27, min: 88, max: 110, depth: 0.44 };
 
 /** A hero's spot by its angle round the fire, in degrees: 0 is to the fire's right, 90 nearest us, -90 behind it. One to five
  *  heroes, the first (the party's leader) behind the fire facing us across it, a little to its left (the smoke leans off to the right,
@@ -117,7 +117,11 @@ export function litSide(spot: Pick<RingSpot, 'x' | 'y'>, f: { x: number; y: numb
 }
 
 /** A shadow's length on the ground, in the figure's heights (the fire is low, so the shadows are long). */
-export const SHADOW_LONG = 1.45;
+export const SHADOW_LONG = 1.9;
+
+/** How much wider than the light itself the pool's size and the shadows' length swing with the flicker (the light swings about 22%
+ *  either way; the pool and the shadows half again as much, so two moments are told apart on the ground). */
+export const FLICK_REACH = 1.6;
 
 /** The way a hero's shadow falls: straight away from the fire along the ground (a unit step on the screen), and how long it is (a share
  *  of the figure's height): longer the nearer the hero stands to the fire's low light, swaying a little as the flame stands taller and

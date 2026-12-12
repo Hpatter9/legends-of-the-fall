@@ -19,12 +19,12 @@ from askel import glow, mat, mth, ramp, value
 OUT = sys.argv[-1]
 os.makedirs(OUT, exist_ok=True)
 SS = 4.0
-CELL_W, CELL_H = 96, 128    # kept px a frame
-PX = 40                     # kept px a unit
+CELL_W, CELL_H = 150, 170   # kept px a frame (wide enough for the stones' shadows)
+PX = 52                     # kept px a unit
 TILT = 32                   # the camera's tilt down (degrees): the ring's depth is about half its width, as the ledge's is
 FRAMES = 16
 # (the ring's middle sits this far below the frame's middle, in units: the flame rises above it)
-GROUND_DOWN = 0.85
+GROUND_DOWN = 0.62
 STONES = 11
 RING = 0.66
 
@@ -166,7 +166,7 @@ def logs(m):
 
 
 def ground():
-    stone = solid('stone', (0.42, 0.38, 0.33, 1), 0.9, 0.45, 5)
+    stone = solid('stone', (0.2, 0.18, 0.165, 1), 0.85, 0.5, 5)
     ash = solid('ash', (0.09, 0.08, 0.075, 1), 1.0, 0.5, 9)
     parts = []
     bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=RING * 0.9, depth=0.02)
@@ -185,11 +185,11 @@ def ground():
 def lights():
     # (the fire, low in the tepee: the stones' inner faces and the logs catch it)
     li = bpy.data.lights.new('fire', 'POINT')
-    li.energy = 55
+    li.energy = 70
     li.color = (1.0, 0.52, 0.2)
     li.shadow_soft_size = 0.25
     o = bpy.data.objects.new('fire', li)
-    o.location = (0, 0, 0.32)
+    o.location = (0, 0, 0.42)
     bpy.context.scene.collection.objects.link(o)
     # (the dusk: a faint cool light from high on the left, so the far side of the stones is not black)
     sun = bpy.data.lights.new('dusk', 'SUN')
@@ -211,7 +211,7 @@ def flame_mat(seed, strength, tall):
     u, v = uvs.outputs['X'], uvs.outputs['Y']
     def flame_noise(shift):
         c = nt.nodes.new('ShaderNodeCombineXYZ')
-        nt.links.new(mth(nt, 'MULTIPLY', u, 3.0, False).outputs[0], c.inputs['X'])
+        nt.links.new(mth(nt, 'MULTIPLY', u, 4.2, False).outputs[0], c.inputs['X'])
         nt.links.new(mth(nt, 'SUBTRACT', mth(nt, 'MULTIPLY', v, 1.6, False), mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', phase, shift, False), 1.6, False), False).outputs[0], c.inputs['Y'])
         c.inputs['Z'].default_value = seed
         n = nt.nodes.new('ShaderNodeTexNoise')
@@ -226,10 +226,22 @@ def flame_mat(seed, strength, tall):
     off = mth(nt, 'ABSOLUTE', mth(nt, 'ADD', mth(nt, 'SUBTRACT', u, 0.5, False), mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', noise, 0.5, False), mth(nt, 'MULTIPLY', v, 0.55, False), False), False))
     inside = mth(nt, 'SUBTRACT', 1.0, mth(nt, 'DIVIDE', off, mth(nt, 'ADD', half, 0.001, False)))
     foot = mth(nt, 'MULTIPLY', v, 7.0)
-    licks = mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', noise, mth(nt, 'MULTIPLY', v, 0.34 / tall, False), False), 1.9)
+    licks = mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', noise, mth(nt, 'MULTIPLY', v, 0.34 / tall, False), False), 2.0)
     heat = mth(nt, 'MULTIPLY', mth(nt, 'MULTIPLY', mth(nt, 'POWER', inside, 0.75), licks), foot)
-    alpha = mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', heat, 0.3), 2.2)
-    col = ramp(nt, heat, [(0.3, (0.55, 0.05, 0.01, 1)), (0.55, (1.0, 0.24, 0.02, 1)), (0.82, (1.0, 0.52, 0.08, 1)), (1.0, (1.0, 0.84, 0.42, 1))])
+    # (dark gaps: a finer noise climbing faster cuts holes through the upper flame, so the tongues split and curl)
+    gc = nt.nodes.new('ShaderNodeCombineXYZ')
+    nt.links.new(mth(nt, 'MULTIPLY', u, 7.0, False).outputs[0], gc.inputs['X'])
+    nt.links.new(mth(nt, 'SUBTRACT', mth(nt, 'MULTIPLY', v, 3.0, False), mth(nt, 'MULTIPLY', phase, 3.0, False), False).outputs[0], gc.inputs['Y'])
+    gc.inputs['Z'].default_value = seed * 3.1
+    gn = nt.nodes.new('ShaderNodeTexNoise')
+    gn.inputs['Scale'].default_value = 2.0
+    gn.inputs['Detail'].default_value = 2
+    nt.links.new(gc.outputs[0], gn.inputs['Vector'])
+    gap = mth(nt, 'MULTIPLY', mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', gn.outputs['Fac'], 0.58), 3.0), mth(nt, 'MULTIPLY', v, 1.4))
+    alpha = mth(nt, 'SUBTRACT', mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', heat, 0.3), 2.2), gap)
+    # (the colour: white-yellow at the hot heart low down, through orange, to red at the tips)
+    tone = mth(nt, 'MULTIPLY', heat, mth(nt, 'SUBTRACT', 1.12, mth(nt, 'MULTIPLY', v, 0.75, False), False))
+    col = ramp(nt, tone, [(0.12, (0.35, 0.03, 0.01, 1)), (0.32, (0.85, 0.1, 0.01, 1)), (0.52, (1.0, 0.33, 0.03, 1)), (0.72, (1.0, 0.6, 0.12, 1)), (0.9, (1.0, 0.86, 0.42, 1)), (1.0, (1.0, 0.97, 0.8, 1))])
     glow(nt, col.outputs['Color'], mth(nt, 'MULTIPLY', alpha, strength), 1.0)
     return m, phase
 
@@ -251,13 +263,36 @@ def base():
     print('rendered base', flush=True)
 
 
+def shade():
+    """The shadows the stones and logs throw on the ground round the fire, by the fire's own light: a shadow catcher under them, the
+    stones and logs themselves held out (the base is drawn over), the dusk throwing none."""
+    sc = reset()
+    hold = holdout()
+    for o in ground():
+        o.data.materials.clear()
+        o.data.materials.append(hold)
+    lights()
+    for ob in bpy.data.objects:
+        if ob.type == 'LIGHT' and ob.data.type == 'SUN':
+            ob.data.use_shadow = False
+    bpy.ops.mesh.primitive_plane_add(size=8)
+    g = bpy.context.object
+    g.location = (0, 0, -0.005)
+    g.is_shadow_catcher = True
+    sc.render.filepath = os.path.join(OUT, 'shade.png')
+    bpy.ops.render.render(write_still=True)
+    print('rendered shade', flush=True)
+
+
 SHEETS = [  # (x, y, width, height, seed): the tongues, the tallest at the middle
-    (0.0, 0.02, 0.92, 1.45, 1.7),
-    (-0.2, -0.05, 0.66, 1.0, 4.1),
-    (0.21, -0.03, 0.66, 1.1, 6.3),
-    (-0.07, 0.12, 0.6, 1.2, 8.9),
-    (0.12, 0.1, 0.55, 0.85, 11.2),
-    (0.02, -0.16, 0.72, 0.7, 13.5),
+    (0.0, 0.04, 0.7, 1.5, 1.7),
+    (-0.22, -0.02, 0.5, 1.05, 4.1),
+    (0.23, -0.01, 0.5, 1.2, 6.3),
+    (-0.1, 0.14, 0.45, 1.3, 8.9),
+    (0.13, 0.12, 0.42, 0.95, 11.2),
+    (0.03, -0.17, 0.6, 0.75, 13.5),
+    (-0.3, 0.08, 0.36, 0.7, 15.8),
+    (0.32, 0.06, 0.36, 0.8, 17.2),
 ]
 
 
@@ -288,8 +323,6 @@ def flame():
     print('rendered flame', flush=True)
 
 
-if 'flame' not in os.environ.get('ONLY', 'base,flame'):
-    base()
-else:
-    for p in os.environ.get('ONLY', 'base,flame').split(','):
-        {'base': base, 'flame': flame}[p]()
+if True:
+    for p in os.environ.get('ONLY', 'base,flame,shade').split(','):
+        {'base': base, 'flame': flame, 'shade': shade}[p]()
