@@ -24,6 +24,7 @@ const SAMPLES: Record<GoalKind, Goal> = {
   mvp: { kind: 'mvp', n: 1, by: {} },
   calGuardian: { kind: 'calGuardian', n: 1 },
   calClear: { kind: 'calClear', n: 1 },
+  roadStretch: { kind: 'roadStretch', n: 1 },
   battle: { kind: 'battle', n: 1, battle: 'kennelFires' },
 };
 
