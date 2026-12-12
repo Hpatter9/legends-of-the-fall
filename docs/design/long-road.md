@@ -22,8 +22,9 @@ Already settled with the owner:
 
 ## 1. What the player sees
 
-**Opening it.** The Long Road opens once the first army, the Orc Warband, is beaten (3 army stars). That is earlier than the Last
-Stand, which opened at 12 (`MODE_NEED.tower`); see question 3. It is reached from the Battle Overlook, where the Last Stand's watchtower
+**Opening it.** The Long Road opens at **15 army stars** (the owner's call; every star over every army and tier counts, as for the
+castle and the Last Stand's old 12). That is about five armies' Normal, or a few armies with some Hard stars: a player with heroes about
+level 30 to 40, in their first week or two. It is reached from the Battle Overlook, where the Last Stand's watchtower
 was: a signpost and the start of a road painted down the cliff, with a plate under it reading "The Long Road · Best: stage 47". The
 first time it opens, a short coach card explains: "An endless road through every land. Every tenth stage is a waystone: it pays once,
 and you can always start again from it."
@@ -146,7 +147,7 @@ merge, which is the owner's aim.
 - **The War Horn:** fills as anywhere (a boss won adds 100, a foe slain 1), and an Eidolon may be called. It is lasting progress, so it
   belongs.
 - **The king's kept relics:** come along.
-- **Boons:** come only from run events, which are off everywhere (`RUN_EVENTS`). See question 7.
+- **Boons:** come only from run events, which are off everywhere (`RUN_EVENTS`). None in slice 1 (decision 7).
 
 **XP.** Every fight pays XP as in an army run of that army, so time on the road levels the heroes like any other fight.
 
@@ -174,9 +175,8 @@ These are estimates to be measured, not results:
 
 | Hero level (about when) | Castle rank under 15 | Rank 15 to 30 | Rank 30 and up (top 47) |
 | --- | --- | --- | --- |
-| 10 (day 1) | stage 20 to 28 | 25 to 30 | — (not built yet) |
-| 20 (day 1) | 30 to 38 | 35 to 40 | — |
-| 30 (day 4) | 40 to 48 | 45 to 50 | 50 |
+| 10 or 20 (day 1) | — (the road is shut: 15 stars are not won at these levels) | — | — |
+| 30 (day 4, about when 15 stars are won) | 40 to 48 | 45 to 50 | 50 |
 | 40 (day 26) | 50 to 55 | 55 to 60 | 60 |
 | 60 (day 69) | 70 to 75 | 75 to 80 | 80 |
 | 80 (day 130) | — | 90 to 100 (lap 1 done) | 100 to 120 |
@@ -185,6 +185,11 @@ These are estimates to be measured, not results:
 **How far the content scales.** With the curve above, stage 90 is about the Golem Forge's Normal. Stage 140 is about five more stretches
 of ×1.2, near a late army's Elite. Stage 200 to 250 is about where a Mythic late army sits (its foes about 15 to 18 times the Golems'
 Normal). That is roughly where a level-100 party with a top castle stops today.
+
+**The first rows, against a 15-star player.** The road opens at 15 army stars, so nobody walks it at level 10 or 20. A player who has just
+won 15 stars has cleared four or five armies on Normal (the Labyrinth's, the fifth, is meant for level 35), so their first visit reaches
+the end of about the fourth or fifth stretch (stage 40 to 50), passes three or four waystones, and stops at an army they have not beaten
+yet. The first waystones pay at once, and the wall is in sight.
 
 The numbers themselves never break: strength is one multiplier, and the foe count stops at +3 extra. The board's space is the only limit
 on foe count, so from lap 4 only strength grows.
@@ -298,29 +303,19 @@ a locked hero the player has begun, else a random locked one. The tomes are a ra
    banner, the overlook's signpost. New art arrives through the prompts; stand-ins until then.
 3. **Endless, tuned.** Laps 2 and on (escorts, speed, traps by lap), the reach table measured and the knobs set. Achievements, quests,
    titles and medals. `unlock-pace` moved over to the road's stones.
-4. **Polish, if wanted.** Per-stage crowns for a first reach beyond the record, a Boon at each mid-boss (question 7), and the "same five"
+4. **Polish, if wanted.** Per-stage crowns for a first reach beyond the record, a Boon at each mid-boss (decision 7), and the "same five"
    restart.
 
-## 8. Questions for the owner
+## 8. Decided (the owner's answers)
 
-1. **The name.** "The Long Road", or *The Kingsway*, *The Endless March*, *The Pilgrim's Road*?
-   *Recommendation: The Long Road.*
-2. **Where it opens.** From the Battle Overlook, where the Last Stand's watchtower was (a signpost and a road down the cliff), or from a
-   new piece on the war table?
-   *Recommendation: the overlook, in the Last Stand's old place, with the best stage on its plate.*
-3. **When it opens.** At 3 army stars (the first army beaten), or at 12 as the Last Stand did?
-   *Recommendation: 3 stars. It is a long goal, and seeing it early shows the player where the weeks of growth lead.*
-4. **Walking on past a waystone.** Keep the warband and gold (lives refilled), or make every stretch a fresh muster?
-   *Recommendation: keep it. A good run can go far in one sitting, and a fresh muster is always one tap away.*
-5. **XP on the road.** Should fights on the road pay hero XP like an army run, which makes the road a place to level as well as to
-   push?
-   *Recommendation: yes, at the army's own rate, so it is no faster than fighting the armies.*
-6. **The same road for everyone, or a road that changes each week?**
-   *Recommendation: the same road for everyone, so waystones stay put and best stages can be compared.*
-7. **Boons.** Run events are off everywhere, so runs have no Boons. Should the road offer a pick of three Boons after each mid-boss
-   (stage 5 of a stretch) for variety, or stay plain like an army run?
-   *Recommendation: plain for slice 1, then try the Boon pick in slice 4 if runs feel samey.*
-8. **Where the stones come from.** Move the Last Stand's former share back from the daily, Legendary and Warband chests to the road (the
-   year's total stays the same; a player who never walks the road gets a little less), or add the road's stones on top (about 5% faster
-   collecting)?
-   *Recommendation: move them back, as the Last Stand's were meant to return.*
+1. **The name:** The Long Road.
+2. **Where it opens:** the Battle Overlook, as a piece of its own (the Last Stand's watchtower goes with the Last Stand), with the best
+   stage on its plate.
+3. **When it opens:** at **15 army stars** (not 3). It goes through the game's unlock notices, which follow QUIET-NOTICES (never during a
+   run).
+4. **Walking on past a waystone** keeps the warband and gold; the lives refill.
+5. **XP on the road:** yes, at the army's own rate (`armyXpShare` for the stretch's army), so it is no faster than fighting the armies.
+6. **The same road for everyone:** one fixed seed, its own side streams.
+7. **Boons:** none in slice 1; a Boon pick after each mid-boss may be tried in slice 4.
+8. **The stones:** the Last Stand's former share is moved back from the daily, Legendary and Warband chests to the road, so the year's
+   total is unchanged (`npm run unlock-pace -- --road` checks it).
