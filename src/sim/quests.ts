@@ -36,6 +36,8 @@ import { keyOf, ultimateOf } from './abilities';
 import { levelOfKind } from './levels';
 import type { Meta } from './meta';
 import { modeOpen } from './modeUnlock';
+import { matchOf } from './armyWeakness';
+import { roadOpen } from './road';
 import { Rng, hashSeed, mixSeed } from './rng';
 import { isBossRun, partyFalls, tierOfRun, waveArmyOf } from './run';
 import { traitsOf } from './traits';
@@ -185,7 +187,7 @@ export function needMet(m: Meta, n: Need): boolean {
     case 'tier':
       return tierCleared(m, n.tier);
     case 'mode':
-      return modeOpen(m, n.mode);
+      return n.mode === 'road' ? roadOpen(m) : modeOpen(m, n.mode);
     case 'duchess':
       return !!(m.duchessTaps || m.duchessLucky || m.duchessHay);
     case 'spell':
@@ -591,6 +593,8 @@ export interface QuestFight {
   runOver?: boolean;
   hearts?: number;
   hires?: number;
+  /** LONG-ROAD 3: the heroes fielded of a class the army ahead was weak to. */
+  weak?: number;
   /** QUESTS-3: the fielded heroes' levels, and the save's highest-level hero (for a level cap and for benching the best). */
   levels?: Readonly<Record<string, number>>;
   best?: string;
@@ -629,7 +633,7 @@ export interface FightExtra {
   ults?: readonly string[];
 }
 
-const modeOf = (k: string | undefined): FightMode | undefined => (k === 'army' || k === 'daily' || k === 'tower' || k === 'calamity' ? k : undefined);
+const modeOf = (k: string | undefined): FightMode | undefined => (k === 'army' || k === 'daily' || k === 'tower' || k === 'calamity' || k === 'road' ? k : undefined);
 
 /** A settled fight's facts, from what the achievements are checked with (and the page's tallies, when it has them). */
 export function questFightOf(c: AchievementCtx, extra: FightExtra = {}): QuestFight {
@@ -681,6 +685,8 @@ export function questFightOf(c: AchievementCtx, extra: FightExtra = {}): QuestFi
     // (QUEST-POSSIBLE: outside help hired, not the party's own heroes put on the board, which every army run buys with Hire)
     hires: run.hired ?? 0,
     levels: Object.fromEntries(heroes.map((u) => [u.def, levelOfKind(c.meta, u.def)])),
+    // (LONG-ROAD 3: the heroes fielded of a class the army ahead is weak to, an army's or a road stretch's)
+    ...(b?.foeArmy ? { weak: heroes.filter((u) => matchOf(b.foeArmy!, u.def) === 'weak').length } : {}),
     ...(bestHero(c.meta) ? { best: bestHero(c.meta) } : {}),
   };
 }
@@ -726,6 +732,7 @@ export function condMet(c: Cond, f: QuestFight): boolean {
   if (c.benchBest && (!h.length || !f.best || h.includes(f.best))) return false;
   if (c.without && h.some((k) => c.without!.includes(k))) return false;
   if (c.exactly !== undefined && h.length !== c.exactly) return false;
+  if (c.weak !== undefined && (f.weak ?? 0) < c.weak) return false;
   return true;
 }
 
@@ -762,6 +769,8 @@ export function goalGain(g: Goal, f: QuestFight): number {
       return f.won && f.mode === 'calamity' && f.map !== undefined && f.map >= (g.map ?? 0) && condMet(g, f) ? 1 : 0;
     case 'calClear':
       return f.won && f.cleared && f.mode === 'calamity' && condMet(g, f) ? 1 : 0;
+    case 'roadStretch':
+      return f.won && f.cleared && f.mode === 'road' && condMet(g, f) ? 1 : 0;
     case 'battle':
       return f.won && f.battle === g.battle ? 1 : 0;
   }

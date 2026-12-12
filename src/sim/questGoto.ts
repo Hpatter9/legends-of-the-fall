@@ -22,7 +22,9 @@ export type Destination =
   /** The Armies screen, ready on this army (the goal's army or tier is not open yet). */
   | { to: 'armies'; army?: string }
   | { to: 'daily' }
-  | { to: 'calamity' };
+  | { to: 'calamity' }
+  /** LONG-ROAD 3: the Long Road's page. */
+  | { to: 'road' };
 
 /** The army the war table shows: the first open one not cleared yet, else the newest open one. */
 export function frontArmy(m: Meta): Army {
@@ -50,6 +52,8 @@ export function destinationOf(m: Meta, goal: Goal): Destination {
     case 'calGuardian':
     case 'calClear':
       return { to: 'calamity' };
+    case 'roadStretch':
+      return { to: 'road' };
     case 'wavesWon':
     case 'bossDown':
     case 'kills':
@@ -73,6 +77,7 @@ export function destinationOf(m: Meta, goal: Goal): Destination {
 function fightDestination(m: Meta, goal: Extract<Goal, { kind: 'wavesWon' | 'bossDown' | 'kills' | 'clearArmy' | 'tally' | 'ults' | 'spells' | 'duos' | 'teamCombo' | 'mvp' }>): Destination {
   if (goal.mode === 'daily') return { to: 'daily' };
   if (goal.mode === 'calamity') return { to: 'calamity' };
+  if (goal.mode === 'road') return { to: 'road' };
   const named = armyNamed(goal);
   // (a goal open to any army, with a tier asked: the furthest army that has that tier open, so the hard fight is one the player can start)
   const want0 = Math.max(0, Math.min(TIERS.length - 1, goal.tier ?? 0));

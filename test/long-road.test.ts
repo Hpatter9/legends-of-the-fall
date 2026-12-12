@@ -388,3 +388,30 @@ test('LONG-ROAD 3: the waystones\' medals and titles are won as they are paid, o
   for (let n = 11; n <= 30; n++) passWaystone(m, n);
   assert.deepEqual(roadMarks(m), { medals: ['Wayfarer', 'Far-strider'], titles: ['Roadwarden', 'Walker of the Long Road', 'Long Road: waystone 30'] });
 });
+
+test('LONG-ROAD 3: the road\'s quest papers: offered once the road is open, counted by road stretches cleared (three weak heroes, a first try)', async () => {
+  const { goalGain, needMet } = await import('../src/sim/quests');
+  const { questById } = await import('../src/sim/questData');
+  const { destinationOf } = await import('../src/sim/questGoto');
+  const ids = ['roadMilestone', 'roadKnowTheEnemy', 'roadFirstTry', 'roadBigOnes'];
+  for (const id of ids) assert.ok(questById(id), id);
+  const shut = withStars(12);
+  const open = withStars(15);
+  assert.equal(needMet(shut, questById('roadMilestone')!.needs), false);
+  assert.equal(needMet(open, questById('roadMilestone')!.needs), true);
+  assert.deepEqual(destinationOf(open, questById('roadMilestone')!.goal), { to: 'road' });
+  const fight = (over: Record<string, unknown>) => ({ won: true, waves: 1, boss: true, heroes: ['knight'], flawless: true, kills: [], dailyCleared: false, mode: 'road', stage: 10, cleared: true, hearts: 0, weak: 0, ...over }) as never;
+  // (a stretch cleared counts; an army cleared does not)
+  assert.equal(goalGain(questById('roadMilestone')!.goal, fight({})), 1);
+  assert.equal(goalGain(questById('roadMilestone')!.goal, fight({ mode: 'army' })), 0);
+  assert.equal(goalGain(questById('roadMilestone')!.goal, fight({ cleared: false })), 0);
+  // (three heroes the army is weak to)
+  assert.equal(goalGain(questById('roadKnowTheEnemy')!.goal, fight({ weak: 2 })), 0);
+  assert.equal(goalGain(questById('roadKnowTheEnemy')!.goal, fight({ weak: 3 })), 1);
+  // (a first try: the whole party never down in the stretch)
+  assert.equal(goalGain(questById('roadFirstTry')!.goal, fight({ hearts: 1 })), 0);
+  assert.equal(goalGain(questById('roadFirstTry')!.goal, fight({})), 1);
+  // (the road's bosses: a mid-boss or a last boss, on the road only)
+  assert.equal(goalGain(questById('roadBigOnes')!.goal, fight({ stage: 5, cleared: false })), 1);
+  assert.equal(goalGain(questById('roadBigOnes')!.goal, fight({ mode: 'daily' })), 0);
+});

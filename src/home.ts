@@ -760,6 +760,9 @@ export class Home {
 
       case 'calamity':
         return modeShown('calamity') && (modeOpen(this.meta, 'calamity') || this.hooks.slotInfo?.('calamity')) ? this.enterCalamity() : this.openArmies();
+      // (LONG-ROAD 3: a road quest's "Take me there" opens the road's page, or the war table while the road is shut)
+      case 'road':
+        return roadOpen(this.meta) ? this.go(() => this.hooks.onRoad?.()) : this.openArmies();
     }
   }
 
