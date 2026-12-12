@@ -470,11 +470,23 @@ export class RoadMapView {
     // (LONG-ROAD 2: a prize still to win, lettered in gold under the stage)
     const prizes = prizesAt(n).filter((p) => !this.got.includes(prizeKey(p)));
     if (prizes.length) {
-      g.font = 'italic 700 22px Georgia, serif';
-      const words = `Prize: ${prizes.map(prizeName).join(', ')}`;
-      g.strokeText(words, x, y + 62);
-      g.fillStyle = '#8a5a08';
-      g.fillText(words, x, y + 62);
+      // (on a small parchment plate under the stone, "Prize" over its name, so it reads over the road)
+      g.font = 'italic 700 21px Georgia, serif';
+      const name = prizes.map(prizeName).join(', ');
+      const w = Math.max(g.measureText(name).width, 60) + 22;
+      g.fillStyle = 'rgba(238,224,190,0.94)';
+      g.strokeStyle = '#8a5a08';
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.roundRect(x - w / 2, y + 44, w, 54, 8);
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#7a1e14';
+      g.font = '700 16px Georgia, serif';
+      g.fillText('PRIZE', x, y + 63);
+      g.fillStyle = '#6a3a08';
+      g.font = 'italic 700 21px Georgia, serif';
+      g.fillText(name, x, y + 88);
     }
     if (this.picked === n && lit) {
       g.beginPath();
