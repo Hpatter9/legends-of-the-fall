@@ -7,8 +7,8 @@ A design for approval. Nothing in the game changes on this branch. The owner pic
 3. **The Calamity Rises**: a second campaign, played as the monsters.
 
 This document fits all three onto what the game already has: the armies and tiers, the bonds and Sworn pairs, the Hall of Legends
-(`legacy.ts`), the War Horn and the Eidolons, the tavern's fixed seats, the named elites (`eliteFoes.ts`), the boss phases, the Last Stand's
-keep and its AI (`standAi.ts`), the Calamity's map engine, the wounds, the guest hero and the save's readers. Most of the expansion is
+(`legacy.ts`), the War Horn and the Eidolons, the tavern's fixed seats, the named elites (`eliteFoes.ts`), the boss phases, the Calamity's map
+engine, the wounds, the guest hero and the save's readers. Most of the expansion is
 rules and words. It needs about **55 new images**, about half of one day's image budget (section 6).
 
 ---
@@ -74,8 +74,7 @@ The three systems feed each other:
 - **The simulation stays deterministic.** Anything that changes a fight is fixed at its start from a snapshot the run took (`Run.nemesis`,
   as `Run.bonds` is now). Each new random draw takes its own side stream: `NEMESIS_SALT` (births and fates at settle), `COUNCIL_SALT`
   (council turns), `FLEE_SALT` (a hash of the fight's seed and the moment, as the saving throws do, never drawn from `b.rng`), `HEIR_SALT`
-  and `RISE_SALT`. A fight with no nemesis in it plays out exactly as it does today, and a pinned-outcome test holds that line (as
-  `stand-regression.test.ts` does for the Last Stand).
+  and `RISE_SALT`. A fight with no nemesis in it plays out exactly as it does today, and a pinned-outcome test holds that line.
 
 ---
 
@@ -88,8 +87,8 @@ The three systems feed each other:
 - **Escorts, rarely**: an ordinary foe of an army wave that strikes the **killing blow on a hero** may be named a lieutenant (35%, only
   while a lieutenant seat is free or its holder has Might 1). Most nemeses still start as bosses and elites, as the owner asked, but a
   nobody with a lucky arrow is the best story the system can tell. Morrow above is one.
-- **Never**: summons, adds a skill raised (`Unit.raised`), the Eidolons' trial beings, and the Last Stand's and the daily's foes. The daily
-  is the same for every player, so it stays clean. The Last Stand comes in phase 10.
+- **Never**: summons, adds a skill raised (`Unit.raised`), the Eidolons' trial beings, and the daily's foes. The daily
+  is the same for every player, so it stays clean.
 
 **When the War opens**: on the save's first Normal clear of the Undead Legion (army 2, about day 2). The first nemesis is guaranteed: the
 first boss or elite to slay a hero after that is always named. A Normal-tier nemesis has half the effect of its Might (2.3), so a new player
@@ -408,7 +407,7 @@ These are the family tree's nodes.
   parties in the Calamity Rises (4.5).
 - **Passing the Mantle** (the hero sheet's button once the heir is trained, with a confirm on the sheet):
   - The heir takes the field: same kind, same level, ranks, talents, books, gear and skills. **Nothing is reset.**
-  - The heir's **birthright** applies wherever talents apply (the armies and the Last Stand), through the same `Boost` path.
+  - The heir's **birthright** applies wherever talents apply (the armies), through the same `Boost` path.
   - **The heirloom**: the player picks one of the elder's equipped pieces. It gains a **generation mark**: +3% of its main stat for each
     generation it has passed through, up to 3 (+9%). Its card reads "Margaret, boar spear of the House of Minh". It is never sold or
     combined, as legends are not.
@@ -478,7 +477,7 @@ in the Rift Sanctuary opens it. See Q1.
 | The battle | `battle.ts` as it is: both sides already fight by AI. The player now places the **foe** side, on the far three rows, where foes already stand and face (no new sprite facings) |
 | Placing foes | a new `placeFoe` / `unplaceFoe` beside `place` / `unplace` (the renderer still changes the battle only through the sim's functions), plus `Battle.reverse`, which flips one rule: a **timeout is the heroes' win** (they held) |
 | The hero party's placement | the balance bot's deployment (`autoplay.ts`) and party pick (`suggest.ts`); talents from `talentAuto.ts`; spells cast as the bots cast them (`botSpells`) |
-| Sieges | the **Last Stand engine as it is**: the AI heroes guard a ruler on the keep (`standAi.ts`'s leashed heroes), and the player's foes come in from the edges along the flow field to the ruler, which is exactly what `standAi` already does for foes. The player buys each wave instead of the Stand's wave table |
+| Sieges | the AI heroes guard a ruler on the keep, and the player's foes come in from the edges along the flow field to the ruler. The player buys each wave |
 | Lands and maps | the seventeen lands, `layoutFor` / `applyLayout`, the weather; the Calamity's map engine (`run.tower`) for the region nodes |
 | Foes | `FOES`, `FOE_BANDS`, `ELITE_FOES`, the bosses and their kits and phases |
 | Generals | the Dark Council members (2.5), with their traits and Might |
@@ -501,7 +500,7 @@ There are **twelve regions in three acts**, plus the **Dark Citadel** (the volca
 - **Winning both captures the region.** Capture **corrupts the land**: in that region's later fights its weather turns to ash or blight
   (`weatherOf`, looks only), tall grass turns to dead grass, and one shrine becomes a blight pool that hurts heroes. These are terrain
   kinds the board has, re-skinned. The map shows the region in the Calamity's colours.
-- **A stronghold opens** when its act's three regions are taken. It is a **siege** (4.1) of 6 waves on the Last Stand's 24×24 field,
+- **A stronghold opens** when its act's three regions are taken. It is a **siege** (4.1) of 6 waves on a 24×24 field,
   which the player buys and sends from up to 4 edges.
 
 The campaign is about **30 battles**: two to three weeks of evenings. It is its own save slot (`legends.rise`), as the Calamity's run is.
@@ -808,7 +807,7 @@ interface Bearer {
 | **Shades too strong** | another horn call | the same horn, once a fight; weaker than any Eidolon; auto never calls | `--eidolon <wave>:shade` in the existing flag |
 | **The reverse campaign's difficulty** | a new mode with a new bot | per-act scales | `npm run balance -- --rise` (new): a greedy host bot that buys the strongest units it can afford and places them by the arena rules. **Targets**: Act I raids won 70%, Act II 60%, Act III 55%; a siege 50% at the act's expected Command |
 | **Leaks from the Calamity Rises** | its rewards reach the main game | trophies only, inside the cap; Emboldening is opt-in | the unlock-pace check above, with the stronghold trophies |
-| **Determinism and old fights** | new hooks in the fight | every hook is a no-op without `Unit.nem`, `Battle.duel` or `Battle.reverse` | `test/nemesis-regression.test.ts`: twelve ordinary fights' outcomes pinned before the War's hooks land, as `stand-regression.test.ts` does |
+| **Determinism and old fights** | new hooks in the fight | every hook is a no-op without `Unit.nem`, `Battle.duel` or `Battle.reverse` | `test/nemesis-regression.test.ts`: twelve ordinary fights' outcomes pinned before the War's hooks land |
 
 Each phase that touches a fight or a reward re-runs the tool that owns the number and keeps it in its band, or reports the change to the
 owner.
@@ -905,20 +904,20 @@ and the tests it touches, and takes shots at 393×852, 360×780 and 412×915.
 
 ### Phase 9: Sieges, Acts II and III, and the Last Keep · L
 
-- **Plays as**: strongholds as reverse Last Stands (the player buys the waves, the AI heroes guard the ruler); Hope and the Rally; cadet
+- **Plays as**: strongholds as sieges (the player buys the waves, the AI heroes guard the ruler); Hope and the Rally; cadet
   lines in Act II; what-if parties and your own Five at the Last Keep; the Citadel's upgrades; the Chronicle; the Second Age.
-- **Files**: `src/sim/riseSiege.ts` (an AI that buys heroes on the Stand's shop for the defenders; the player's wave purchases),
+- **Files**: `src/sim/riseSiege.ts` (an AI that buys heroes for the defenders; the player's wave purchases),
   `src/sim/riseActs.ts`; the Codex Chronicle tab.
 - **Tests**: the siege ends on the ruler's fall; Rally rules; no permanent loss; cadets lead only where they exist; what the campaign
   pays back stays inside the trophy cap.
-- **Tool**: `stand-balance` with `--rise-siege`.
+- **Tool**: `--rise-siege`.
 
 ### Phase 10: The War everywhere · S to M
 
-- **Plays as**: nemeses in the Last Stand (a lieutenant as a wave's elite) and as the Calamity's named elite of a map; the Season's War
+- **Plays as**: nemeses as the Calamity's named elite of a map; the Season's War
   flavour; the Warchief's Head on the trophy wall; the cosmetic name plates in the Spoils.
-- **Files**: `stand.ts`, `calamity.ts`, `trophyWall.ts`.
-- **Tests**: the Last Stand's pinned regression still holds without a nemesis; the Calamity's bot rates within 2 points of 84 / 83 / 65 /
+- **Files**: `calamity.ts`, `trophyWall.ts`.
+- **Tests**: the Calamity's bot rates within 2 points of 84 / 83 / 65 /
   45 / 35 / 16.
 
 **Writing**: about 360 taunts, 90 replies, 270 heir names, 40 heir scenes, 40 Vengeance scenes and 135 heirloom and farewell lines. A

@@ -1,4 +1,4 @@
-// CINE-PAINTED: the audit of every film a player can meet (the hidden Calamity's and the Last Stand's left out): its beats, and which
+// CINE-PAINTED: the audit of every film a player can meet (the hidden Calamity's and the old spire's left out): its beats, and which
 // paintings each of its panels and speakers needs, painted or missing. Prints the tables of docs/notes/cine-painted.md:
 //   node tools/cine-painted/audit.mjs [--json]
 import * as esbuild from 'esbuild';
@@ -41,7 +41,7 @@ for (const r of seen) {
   for (const f of miss) if (f === 'king') king++; else missFoes.set(f, (missFoes.get(f) ?? 0) + 1);
   console.log(`| \`${r.id.replace(/\|/g, "\\|")}\` ${r.title} | ${r.family || r.moment} | ${r.shots} | ${r.lines} | ${lands} | ${have.length} | ${miss.map(nm).join(', ') || '-'} |`);
 }
-console.log(`\n${seen.length} scenes (of ${rows.length}; ${rows.length - seen.length} hidden Calamity / Last Stand ones left out).`);
+console.log(`\n${seen.length} scenes (of ${rows.length}; ${rows.length - seen.length} hidden Calamity / spire ones left out).`);
 console.log(`Lands without a painting: ${missLands.size}: ${[...missLands].sort((a, b) => b[1] - a[1]).map(([l, n]) => `${l} (${n})`).join(', ')}`);
 console.log(`Foes without a painting: ${missFoes.size}: ${[...missFoes].sort((a, b) => b[1] - a[1]).map(([f, n]) => `${nm(f)} (${n})`).join(', ')}`);
 console.log(`The ruler without a painting: in ${king} scenes.`);

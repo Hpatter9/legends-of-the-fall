@@ -70,7 +70,7 @@ measured in Chromium with Playwright's iPhone 14 profile, or read from the code 
   - the keep is written whenever the game has started;
   - the run in progress is written only at a deploy, and only one already saved under its own key (an army's, or a mode's slot);
   - mid-fight the run is left as it was saved when the wave began, so a half-fought wave's gold is never kept twice;
-  - a run never begun (the board behind the home screen) and the army's run under the Last Stand are not written.
+  - a run never begun (the board behind the home screen) is not written.
 - **The first choices are written at once**, as they already were: the king as it is chosen, then the starter heroes and the first run as
   they are picked (measured above; nothing needed changing).
 - **A storage out of reach is stood in for** (`src/storageSafe.ts`, imported first of all by `main.ts`, before any module reads the

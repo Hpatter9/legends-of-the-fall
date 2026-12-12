@@ -19,7 +19,7 @@ import { QUESTS, questById } from '../src/sim/questData';
 
 const DAY = 20261030;
 const clear = (m: Meta, ...ids: string[]) => ids.forEach((id) => (m.armies[id] = { ...recordOf(m, id), clears: 1 }));
-// (the eleven battles' quests; the hero quests' battles, SECRET-HEROES, are tested in secret-heroes.test.ts)
+// (the ten battles' quests; the hero quests' battles, SECRET-HEROES, are tested in secret-heroes.test.ts)
 const battleQuests = QUESTS.filter((q) => q.goal.kind === 'battle' && QUEST_BATTLES.some((b) => b.id === (q.goal as { battle: string }).battle));
 /** A save that owns these heroes (and the starters it began with). */
 const owning = (seed: number, ...kinds: string[]): Meta => {
@@ -41,8 +41,9 @@ const takeBattle = (m: Meta, questId: string) => {
 
 /* ------------------------------------------------------------------ the data */
 
-test('eleven quest battles, each with its own land, one to five waves, a boss of its own and a cast of real heroes', () => {
-  assert.equal(QUEST_BATTLES.length, 11);
+test('ten quest battles, each with its own land, one to five waves, a boss of its own and a cast of real heroes', () => {
+  // (STAND-GONE: there were eleven; one went with the Last Stand's quests)
+  assert.equal(QUEST_BATTLES.length, 10);
   assert.equal(new Set(QUEST_BATTLES.map((q) => q.id)).size, QUEST_BATTLES.length);
   assert.equal(new Set(QUEST_BATTLES.map((q) => q.land)).size, QUEST_BATTLES.length, 'every battle on a land of its own');
   for (const qb of QUEST_BATTLES) {
@@ -61,7 +62,8 @@ test('eleven quest battles, each with its own land, one to five waves, a boss of
   }
   // (varied: their lengths, their bosses)
   assert.ok(new Set(QUEST_BATTLES.map((q) => q.waves.length)).size >= 4);
-  assert.ok(new Set(QUEST_BATTLES.map((q) => q.waves[q.waves.length - 1].foes[0])).size >= 9);
+  // (two may share a boss, as when there were eleven)
+  assert.ok(new Set(QUEST_BATTLES.map((q) => q.waves[q.waves.length - 1].foes[0])).size >= QUEST_BATTLES.length - 2);
 });
 
 test('each battle is opened by exactly one quest, from a giver, whose words name its cast', () => {

@@ -145,7 +145,6 @@ scenario are unchanged, which shows it fight by fight.
 
 | What (tool) | Main | Now | Target (joint-rebalance.md) |
 | --- | --- | --- | --- |
-| Last Stand, 40 runs, median wave at 30 / 100 (`npm run stand-balance -- --levels 30,100 --attempts 40`) | 15 / 25 | 15 / 24 | 15 / about 25 |
 | Infernal at 55, hearts, 24 saves (`SAVES=24 node tools/spells-retune/run.mjs cell infernal:55:0:tph`) | 5.2 | 5.9 | 4.3 to 5 |
 | Yokai at 65, hearts, 24 saves | 7.5 | 10.3 (88% cleared) | 11 to 12 (a steep cell: the joint rebalance read 9.3 and 12.6 either side of its start at 48 saves) |
 | Golems at 65, hearts, 24 saves | 6.3 | 6.1 | 6.6 to 8 |
@@ -217,8 +216,8 @@ pinned numbers re-taken with them.
 - `test/skill-levels.test.ts`: new, a hero's own Level 5 tune moves only its Level 5 skills and only its own (and a loadout's kit id keeps
   its kind). The levels test reads the Knight's 0.9 at Level 5.
 - **Re-taken identity hashes, only for the scenarios that moved** (those with heroes at level 20 and up): `spells-identity` field30,
-  field30Others, heroes30, heroes30Others, bosses, armyFoes, spells, army, stand, calamity; `ailments-identical` field30, bosses, armyFoes,
-  spells, army, stand, calamity. Kept: field1, field1Others, heroes1, heroes1Others, heroes10, heroes10Others, lands, daily, tower. Most were
+  field30Others, heroes30, heroes30Others, bosses, armyFoes, spells, army, calamity; `ailments-identical` field30, bosses, armyFoes,
+  spells, army, calamity. Kept: field1, field1Others, heroes1, heroes1Others, heroes10, heroes10Others, lands, daily, tower. Most were
   re-recorded with `node tools/joint/run.mjs record --write`. The record tool already disagrees with the tests on main for army and bosses
   (it predates main's boss weaknesses), so those two and the calamity were taken from the tests' own computation.
 - No pace bar moved, no test was loosened.
@@ -299,7 +298,6 @@ Levels 1 and 10 cannot move (nothing here opens below level 20).
 
 | What | Main 0.357 | Now |
 | --- | --- | --- |
-| Last Stand, median wave at 30 / 100 | 15 / 25 | 15 / 24 (final code) |
 | Infernal at 55 / Yokai at 65 / Golems at 65, hearts, 24 saves, no skill levels | 3.9 / 12.2 / 7.1 | 3.6 / 14.2 / 5.9 (before the re-tune) |
 | The same with `--mastery auto` (the levels a player there has) | 1.9 / 7.2 / 3.2 | 1.9 / 6.0 / 2.2 before the re-tune; after it, re-bisected on the final code: Infernal 4.7 at its start, Yokai 10.3 and 13.3 either side of its start, Golems 7.4 and 6.5 either side |
 | Legendary Orcs at 55, 96 saves | 88% | 84% |
@@ -328,8 +326,8 @@ its target for the same test). A question for the owner: lift the test's party (
 
 ### Identity hashes (from the tests' own output)
 
-`spells-identity`: field30, field30Others, heroes30, heroes30Others, bosses, armyFoes, spells, army, stand. `ailment-logs`: field30, bosses,
-armyFoes, spells, army, stand. Every other scenario (level 1 and 10, lands, daily, tower, the Calamity, whose strength the test pins) is
+`spells-identity`: field30, field30Others, heroes30, heroes30Others, bosses, armyFoes, spells, army. `ailment-logs`: field30, bosses,
+armyFoes, spells, army. Every other scenario (level 1 and 10, lands, daily, tower, the Calamity, whose strength the test pins) is
 main's hash unchanged.
 
 ### `ult-charge`'s long fights
@@ -340,15 +338,11 @@ long), as the joint rebalance moved it from 56 to 65 for the same reason; the ba
 
 ### The idle-skill rule, eased
 
-`test/stand-retreat.test.ts`'s pinned run (a level-100 eight that spends nothing, falling back room by room) stopped short of the fourth room.
-Over seeds 1 to 12 the branch reached it 4 times against main's 12. The Last Stand's balance tool, whose buyer spends between waves, read
-main's medians all along, so the gap was the waves' length: in the stand's long waves the idle-skill rule decided the order almost all the
-time, and its hold (the others not cast while paying for them would leave the idle skill short) left heroes waiting on the pool. The hold is
-gone (`RES.STALE_MS` still puts an idle skill first, never held): 10 of 12 reach the fourth room (with the rule off entirely, also 10), the
-pinned seed among them, and the long-fight test still passes. The two short of main are the new kits' cost in very long waves; the stand's
-test bars are as they were.
+In long waves the idle-skill rule decided the order almost all the time, and its hold (the others not cast while paying for them would
+leave the idle skill short) left heroes waiting on the pool. The hold is gone (`RES.STALE_MS` still puts an idle skill first, never held),
+and the long-fight test still passes.
 
 ### Checks on 0.357
 
 `npm run typecheck` clean; `npm run web` built; the full `npm test` on the final code: **2,508 of 2,508 pass, 0 fail**. Stray files: an earlier shell slip wrote
-four scratch outputs to the container's root (`/f-cal.txt`, `/f-gol.txt`, `/f-stand.txt`, `/f-yok.txt`); they are outside the repo.
+scratch outputs to the container's root; they are outside the repo.

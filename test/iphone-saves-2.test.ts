@@ -7,14 +7,13 @@ import { flushPlan } from '../src/flushRules';
 import { canHold, MemoryStorage, reachable, STORAGE_WORDS } from '../src/storageRules';
 
 test('hidden or put away: the keep is written once the game has started, the run only at a deploy and only one already saved', () => {
-  const at = (phase: string, o: Partial<Parameters<typeof flushPlan>[0]> = {}) => flushPlan({ started: true, phase, runSaved: true, stand: false, ...o });
+  const at = (phase: string, o: Partial<Parameters<typeof flushPlan>[0]> = {}) => flushPlan({ started: true, phase, runSaved: true, ...o });
   assert.deepEqual(at('deploy'), { meta: true, run: true });
   // (mid-fight the run was saved as the wave began and is fought again from there: a half-fought wave's gains are not kept twice)
   assert.deepEqual(at('fight'), { meta: true, run: false });
   for (const p of ['won', 'lost']) assert.equal(at(p).run, false, p);
-  // (a run never begun, the board behind the home screen, is not written; nor the army's run under the Last Stand, which keeps its own)
+  // (a run never begun, the board behind the home screen, is not written)
   assert.equal(at('deploy', { runSaved: false }).run, false);
-  assert.equal(at('deploy', { stand: true }).run, false);
   assert.deepEqual(at('deploy', { started: false }), { meta: false, run: false });
 });
 

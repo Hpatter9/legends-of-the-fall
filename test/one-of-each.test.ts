@@ -10,7 +10,6 @@ import { canMerge, merge } from '../src/sim/merge';
 import { armyRun, canJoin, finish, heroOf, isBossRun, loadRun, newRun, noteFight, saveRun, setSquad, startStage, type Owned, type Run } from '../src/sim/run';
 import { canSwapTwin, swapTwin } from '../src/sim/oneEach';
 import { startedMeta } from '../src/sim/meta';
-import { pickEight } from '../src/sim/stand';
 import { ratingOf } from '../src/sim/stars';
 import { HEROES } from '../src/sim/units';
 
@@ -165,12 +164,6 @@ test('an army played by the greedy player never fields two of a kind', () => {
     noteFight(run, b);
     finish(run, b.phase === 'won', ratingOf(b, isBossRun(run)).stars);
   }
-});
-
-test('the Last Stand\'s eight are one of each', () => {
-  const m = startedMeta(2);
-  const eight = pickEight(m, ['knight', 'knight', ...m.unlocked]);
-  assert.equal(new Set(eight).size, eight.length);
 });
 
 test('a mirror\'s clone standing in for its original: the original sits out and cannot be swapped back in', () => {

@@ -74,7 +74,7 @@ const byHp = (x: Unit, y: Unit) => y.hp - x.hp || x.id - y.id;
 const near = (at: At) => (x: Unit, y: Unit) => apart(x, at) - apart(y, at) || x.id - y.id;
 const mostWounded = (b: Battle) => heroes(b).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp || x.id - y.id)[0];
 const free = (b: Battle, at: At) => standable(tileAt(b.board, at.u, at.v)) && !unitAt(b, at.u, at.v);
-const fallenHeroes = (b: Battle) => (b.stand ? [] : b.units.filter((x) => !x.alive && x.side === 'hero' && !defOf(x).summon && x.owner === undefined && !unitAt(b, x.u, x.v)));
+const fallenHeroes = (b: Battle) => b.units.filter((x) => !x.alive && x.side === 'hero' && !defOf(x).summon && x.owner === undefined && !unitAt(b, x.u, x.v));
 const idx = (b: Battle, at: At) => at.v * b.board.w + at.u;
 /** The nearest hero's distance to a foe (how close it stands to the line). */
 const lineOf = (b: Battle) => {

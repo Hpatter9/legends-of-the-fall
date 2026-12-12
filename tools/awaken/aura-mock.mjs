@@ -2,8 +2,7 @@
 // laid into a contact sheet (docs/samples/awaken-auras-mock-sheet.png), plus frame strips of two auras in motion
 // (docs/samples/awaken-auras-mock-motion-*.png). After `npm run web`: node tools/awaken/aura-mock.mjs
 // The heroes are set straight onto the deploy board for the picture only; nothing is saved.
-import { serve, boot } from '../battle-ui/lib.mjs';
-import { launch } from '../stand/lib.mjs';
+import { serve, boot, launch } from '../battle-ui/lib.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 const OUT = 'out/aura-mock';

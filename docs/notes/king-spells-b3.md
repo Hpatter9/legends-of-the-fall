@@ -43,7 +43,7 @@ each army cleared on Normal, three ranks a spell, and rank 3 adds a rider.**
 
 - **The save**: `Loadout.ranks` holds the ranks above the first. `readLoadout` keeps only whole ranks from 2 to 3 on real spells. A rank
   belongs to the spell, so it carries over when the ruler, and with it the school, changes.
-- **A fight**: the page copies the ranks onto every fight (`b.spells.ranks = fightRanks(...)`, `main.ts` and `standView.ts`). A fight with no
+- **A fight**: the page copies the ranks onto every fight (`b.spells.ranks = fightRanks(...)`, `main.ts`). A fight with no
   ranks (`ranks` unset), which is every headless fight, test and balance table, plays exactly as before.
 
 ## The spellbook

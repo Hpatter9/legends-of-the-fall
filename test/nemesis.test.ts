@@ -127,7 +127,7 @@ test('maiming and escaping name a foe; an escort only by a killing blow, and onl
   assert.ok(tries.some((x) => x) && tries.some((x) => !x));
 });
 
-test('no War before the Undead Legion’s first Normal clear; the daily, the Last Stand and the quests never name a foe', () => {
+test('no War before the Undead Legion’s first Normal clear; the daily and the quests never name a foe', () => {
   const m = startedMeta(4);
   const b = fightOf(['lichKing']);
   const knight = hero(b, 'knight');

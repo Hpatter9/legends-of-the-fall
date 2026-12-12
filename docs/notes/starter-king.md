@@ -56,20 +56,20 @@ runs; Peasant, Kunoichi, Cleric 83% and 1.2; Knight, Kunoichi, Fire Wizard 57% a
 ## The King (`src/rulerRules.ts`, `src/art/rulers/the_king.png`)
 
 A ninth ruler, **The King, "The Classic"** ("A crown, a beard, an ermine robe and a sceptre. Exactly as advertised."), first in the picker
-and the **default** (`DEFAULT_RULER = 'the_king'`; `rulerOf` falls back to him). He speaks the original king's Last Stand lines (no entry in
+and the **default** (`DEFAULT_RULER = 'the_king'`; `rulerOf` falls back to him). He speaks the original king's lines (no entry in
 `rulerSpeech.ts`), and the title words stay "king".
 
 - **The art is the old king, brought back** (`tools/rulers/the-king.py` builds the atlas in the rulers' layout, 4 x 8 cells of 224):
   seated and command are the castle's enthroned king (`king_throne.png`: crown, golden beard, ermine-trimmed red robe, blue-orbed sceptre)
-  as it is: seated alternates its two idle frames, command holds its decree frame. The standing rows are the Last Stand's old Himeko
+  as it is: seated alternates its two idle frames, command holds its decree frame. The standing rows are the old Himeko
   Sutori king (lordly plate, crown), given the same pack's blond beard (the enthroned king's colour) and its Radiant staff as a sceptre
   (a gold rod with a blue orb, like his), drawn twice up.
 - **Frames the old art did not have** (closest frames used, nothing code-drawn): one standing idle pose (repeated, so his idle does not
   breathe as the other rulers' do); strike is the arm raised then the lunge; cast is the pack's two casting poses (the staff is not drawn
   in them); hurt is the kneel, then up; the fall is the kneel, then the kneel turned 90 degrees (as `tools/pixellab/lie.py` does). There is
-  no empty throne of his, so when he rises in the Last Stand he stands before the Iron Stag's (red velvet, gold and fur; `THRONE_CELL` in
+  no empty throne of his, so when he rises he stands before the Iron Stag's (red velvet, gold and fur; `THRONE_CELL` in
   `rulerArt.ts`). His standing figure fills less of its cell than the new rulers' do (the pack's 75 px figure at 2x), so in cinematics
-  and the Last Stand he stands a little shorter than they would, about the heroes' size. His picker portrait is his throne frame.
+  he stands a little shorter than they would, about the heroes' size. His picker portrait is his throne frame.
 - **Old settings:** a setting with no ruler (saved before 0.202.0, or never saved) or an unknown one gets The King. A saved `iron_stag`
   could be a real choice or just the old default: `setSetting` writes every setting, so anyone who changed any setting since 0.202.0
   has it saved. At merge (0.212.0) the director chose the owner's intent: the picker now also saves `rulerPicked: true`, and a saved
@@ -85,11 +85,10 @@ a decree swapped to a smaller throne. The empty thrones of `thrones.png` are a d
 throne either.
 
 - **A painted ruler on the throne holds its first seated frame** (`seatFrame` in `src/rulerRules.ts`), seated or commanding: the cell, and
-  the throne in it, never changes, and nothing bobs, shifts or scales it (the castle draws it at a fixed spot and size, the Last Stand's
-  sprite keeps its size and place).
+  the throne in it, never changes, and nothing bobs, shifts or scales it (the castle draws it at a fixed spot and size).
 - **The idle is a slow breath of the head alone:** every `BREATH_MS` (1.4 s) the ruler's head and headdress box (`SEAT_BREATH`, a box per
   ruler in atlas pixels) is drawn `BREATH_PX` (2 atlas pixels, about one screen pixel at the throne's size) higher over the frame, then
-  back. The breath frame is made once at load (`rulerArt.ts`, a canvas for the castle and a texture for the Last Stand); nothing is cut out
+  back. The breath frame is made once at load (`rulerArt.ts`, a canvas for the castle); nothing is cut out
   of the throne. Where the throne's back shows inside a head box, that sliver rises with the head (about a pixel on screen).
 - **The King** keeps his own frames: the old enthroned king's two idle frames and decree share one throne pixel for pixel, so his idle
   is his two frames at the breath's slow pace, and his decree gesture plays.
@@ -99,7 +98,7 @@ throne either.
 - Tests (`test/rulers.test.ts`): a painted ruler's seat is row seated, column 0 at every time, seated or commanding; no breath under
   reduced motion; the breath's timing; each head box inside the cell; The King's own frames.
 - Before and after (`tools/rulers/seat-strip.mjs` and `seat-montage.py`): `docs/samples/starter-king-throne-still-393x852.png`, the
-  Iron Stag, Sun Viper and The King in the castle and on the Last Stand's dais, four frames each (before 350 ms apart, a frame of the old
+  Iron Stag, Sun Viper and The King in the castle, four frames each (before 350 ms apart, a frame of the old
   cycle each; after 700 ms apart, so a breath shows).
 
 ## Checks
@@ -109,10 +108,9 @@ throne either.
 - `node tools/starter-packs/shots.mjs`: the pick at 393x852, 360x780 and 412x915 (two packs, no scrolling, the button on screen), a pack
   chosen, and an old mid-pick save with three seeded packs loading onto the two; no page errors.
 - `PORT=8261 node tools/rulers/check.mjs` (updated for nine; its frame and throne waits now wait for the frame rather than a fixed time,
-  as software rendering is slow): picker, castle, cinematic actions and the Last Stand for all nine at 393x852 and The King at all three
+  as software rendering is slow): picker, castle and cinematic actions for all nine at 393x852 and The King at all three
   sizes, saved choice, offline reload.
 
 Screenshots: `docs/samples/starter-king-pick-{393x852,360x780,412x915}.png`, `starter-king-chosen-393x852.png`,
 `starter-king-old-midpick-393x852.png`; `rulers-settings-393x852.png` (the picker, The King chosen), `ruler-the_king-393x852.png` (the
-castle), `ruler-stand-the_king-393x852.png` and `ruler-stand-the_king-cast-393x852.png` (the Last Stand, seated and risen),
-`ruler-scene-the_king-393x852.png` (a cinematic).
+castle), `ruler-scene-the_king-393x852.png` (a cinematic).

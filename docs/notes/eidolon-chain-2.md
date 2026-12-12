@@ -142,7 +142,7 @@ line, the prologue's length and lines, the hunter in it, the plaque words); the 
 only, a stand-in, a blocked part named; offered only once Askel is bound and the Beast Packs cleared (not while Askel's chain goes, not
 before the Beast Packs, an older save through `saveMeta`/`loadMeta`, a dev-flag binding of Askel), begun once; the parts in order (later
 goals first count nothing, a Beast Packs boss only, a lost fight nothing, the battle only on its part, practice after, part 3 refusing a
-spell cast, the Last Stand and a loss), bronze chests; the binding (chosen over Askel, a gold chest, the horn's fill untouched, once, the
+spell cast and a loss), bronze chests; the binding (chosen over Askel, a gold chest, the horn's fill untouched, once, the
 Bound card), determinism and the save (junk dropped).
 
 Updated in `test/eidolon-chains.test.ts` for the new requirement (Nivra's chain was a rail with no parts; it is now written): the rails

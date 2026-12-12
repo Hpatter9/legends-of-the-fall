@@ -21,5 +21,5 @@ export function featsOf(m: Meta): Feats {
 /** Give each Unique whose feat is done. Returns those newly given. */
 export const settleKept = (m: Meta): KeptId[] => settleFeats(m, featsOf(m));
 
-/** The modes whose runs carry the king's relics: those that take the party (not the Last Stand, the tower or the Calamity, which have their Boons). */
+/** The modes whose runs carry the king's relics: those that take the party (not the tower or the Calamity, which have their Boons). */
 export const keptMode = (run: Pick<Run, 'mode'>): boolean => ['army', 'daily', 'trial', 'quest', 'muster'].includes(run.mode?.kind ?? '');

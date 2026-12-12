@@ -34,10 +34,9 @@ import {
   type Goat,
 } from './render/duchessRules';
 import type { Camp } from './render/campSpots';
-import { CAMP_PAINT, scoutCamp, overlookLayout, overlookCrew, overlookRanks, STAND_TOWER } from './render/overlookLayout';
+import { CAMP_PAINT, scoutCamp, overlookLayout, overlookCrew, overlookRanks } from './render/overlookLayout';
 import { duchessGround, FLICK_REACH, litSide, RING, ringSpots, shadowOf, type RingSpot } from './render/fireRing';
 import { CAMPFIRE, CAMPFIRE_SHADE } from './render/campfireData';
-import { TowerLife } from './render/standTowerLife';
 import { UNITS } from './sim/units';
 import { AREA_NAMES } from './menuArt';
 import overlookUrl from './art/camp/overlook.png';
@@ -143,15 +142,12 @@ export class CampScene {
   readonly root = el('div', 'cpWrap');
   /** Earned chests rest by the supplies at the left of the ledge. */
   readonly stashMount = el('div', 'cpStash');
-  /** The Daily board's plaque below the company, the Last Stand's watchtower on the left (OVERLOOK-STAND) and the distant Calamity landmark. */
+  /** The Daily board's plaque below the company and the distant Calamity landmark. */
   readonly dailySlot = el('div', 'cpSlot cpDailySlot');
-  readonly towerSlot = el('div', 'cpSlot cpTowerSlot');
   /** The Nemesis War's Dark Council (`nemesisView.ts`): above the Daily and the Weekly Trial, once the War is open. */
   readonly councilSlot = el('div', 'cpSlot cpCouncilSlot');
   /** WEEKLY-TRIAL (`trialView.ts`): the Weekly Trial, over the Daily (the Council over it), dressed as the Daily is. */
   readonly trialSlot = el('div', 'cpSlot cpDailySlot cpTrialSlot');
-  /** The watchtower's lights, embers and crows (OVERLOOK-STAND). */
-  private towerLife = new TowerLife();
   /** ALIVE: the painting's own life: its clouds, lake, river and falls, its pines and banners, its lights and birds (`ambientPaint.ts`). */
   private life = new LifePainter(SCENE_LIFE.overlook, true);
   readonly calamitySlot = el('div', 'cpSlot cpPortalSlot');
@@ -211,7 +207,7 @@ export class CampScene {
     this.canvas.setAttribute('role', 'img');
     this.canvas.setAttribute('aria-label', 'Your company on a cliff overlooking the enemy army.');
     // (CLIFF-ROAM: Hester's Stall, and the front ground drawn over it, left the ledge for the tavern; one canvas holds the whole scene again)
-    this.root.append(this.canvas, this.stashMount, this.dailySlot, this.trialSlot, this.councilSlot, this.towerSlot, this.calamitySlot, this.plate, this.heading);
+    this.root.append(this.canvas, this.stashMount, this.dailySlot, this.trialSlot, this.councilSlot, this.calamitySlot, this.plate, this.heading);
     this.ctx.imageSmoothingEnabled = false;
     onSettings(() => (this.saver = saverOn()));
     window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', (e) => (this.reduced = e.matches));
@@ -372,15 +368,6 @@ export class CampScene {
     this.layOut();
   }
 
-  /** The middle of the Last Stand's painted tower in css pixels inside the scene's box: its entry zooms in there (OVERLOOK-STAND). */
-  standFocus(): { x: number; y: number } | null {
-    const camp = this.camp;
-    if (!camp) return null;
-    const t = STAND_TOWER;
-    const p = this.at(camp.w * ((t.left + t.right) / 2), camp.h * ((t.top + t.base) / 2));
-    return { x: parseFloat(p.left), y: parseFloat(p.top) };
-  }
-
   /** Where a scene pixel is on the page. */
   private at(x: number, y: number): { left: string; top: string } {
     const ox = ((this.boxW || this.root.clientWidth) - this.camp!.w * this.unit) / 2;
@@ -399,9 +386,8 @@ export class CampScene {
     // (WEEKLY-TRIAL: the Weekly Trial stands over the Daily, and the Council over the Trial; the army's plate keeps the Daily's left clear)
     box(this.trialSlot, { ...d, y: d.y - d.h - 14 });
     box(this.councilSlot, { ...d, y: d.y - 2 * (d.h + 14) });
-    box(this.towerSlot, camp.places.tower.box);
     box(this.calamitySlot, camp.places.calamity.box);
-    for (const e of [this.dailySlot, this.trialSlot, this.towerSlot, this.calamitySlot]) e.style.setProperty('--plateH', `${e === this.towerSlot ? camp.places.tower.plate.h : 44}px`);
+    for (const e of [this.dailySlot, this.trialSlot, this.calamitySlot]) e.style.setProperty('--plateH', '44px');
     this.layPlate();
   }
 
@@ -422,7 +408,7 @@ export class CampScene {
     }
     this.root.dataset.army = n.army.id;
     this.root.dataset.area = n.army.area;
-    this.canvas.setAttribute('aria-label', `Your company on a cliff above ${n.army.name}, led by ${n.boss}, in ${AREA_NAMES[n.army.area]}.${modeShown('tower') ? ' The Last Stand’s watchtower stands on the left; the Calamity citadel looms on the horizon.' : ''}`);
+    this.canvas.setAttribute('aria-label', `Your company on a cliff above ${n.army.name}, led by ${n.boss}, in ${AREA_NAMES[n.army.area]}.${modeShown('calamity') ? ' The Calamity citadel looms on the horizon.' : ''}`);
     this.plate.setAttribute('aria-label', `War council: ${n.army.name}, led by ${n.boss}. Opens your party.`);
     // (the owner's call: the plate sits low in the scene, in the clear ground above the bottom bar, rather than just under the party:
     //  never higher than the table's own spot, and 10 px above the scene's foot)
@@ -666,7 +652,6 @@ export class CampScene {
       }
     }
     this.stepGoat(dt);
-    if (this.camp) this.towerLife.step(dt, this.camp.w, this.camp.h, !this.towerSlot.classList.contains('shut'), this.reduced);
     this.draw();
   }
 
@@ -731,7 +716,6 @@ export class CampScene {
     this.army(g, camp);
     this.mist(g, camp);
     this.life.smoke(g, t, plan);
-    this.towerLife.draw(g, camp.w, camp.h, this.now, !this.towerSlot.classList.contains('shut'), this.reduced);
     // (the fire's warm pool of light on the ground, growing and shrinking a little as the flame stands taller and sinks)
     if (this.pool) {
       const r = (this.pool.width / 2) * (1 + (reach - 1) * 0.35);

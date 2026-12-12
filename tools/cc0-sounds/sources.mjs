@@ -86,7 +86,6 @@ export const TAKES = {
   runeSlide: [t('rpg80', 'stones_04.ogg', { dur: 0.35 }), t('rpg80', 'item_stone_03.ogg', { dur: 0.35 })],
   slam: [t('woodMetal', 'wood_slam_01.ogg', { dur: 0.45 }), t('woodMetal', 'wood_slam_03.ogg', { dur: 0.45 })],
   steps: [mix(FOOT(0, 0), FOOT(3, 0.16), FOOT(6, 0.33)), mix(FOOT(1, 0), FOOT(4, 0.16), FOOT(8, 0.33))],
-  kingHit: [t('combat150', `${MELEE}impact_punch_heavy_003_48kHz_16bit_0.47s_2546df80_s02.wav`, { dur: 0.45 }), t('impactQ', 'qubodupImpact/qubodupImpactMeat01.flac', { dur: 0.45 })],
   cineHit: [t('combat150', `${BLAST}low_frequency_explosion_001_48kHz_16bit_1s_a63b8c61_s04.wav`, { dur: 0.9 })],
   cineWhoosh: [t('whoosh', '', { at: 0.15, dur: 0.5 }), t('wind', 'wind/Wind3.ogg', { dur: 0.5, hp: 300 })],
 
@@ -198,7 +197,7 @@ export const KEPT = {
   setChime2: 'a tuned chord', setChime3: 'a tuned chord', runeMerge: 'a grind into a tuned chord', runeSet: 'a click into a tuned shimmer',
   boom: 'the page\'s rare generic blast, kept with the stingers it plays among',
   victory: 'a tuned stinger', defeat: 'a tuned stinger', skill: 'a tuned shimmer', spell: 'a tuned shimmer',
-  twistCurse: 'a tuned stinger', twistBlessing: 'a tuned stinger', eliteSting: 'a tuned stinger', standBoss: 'a tuned stinger',
+  twistCurse: 'a tuned stinger', twistBlessing: 'a tuned stinger', eliteSting: 'a tuned stinger',
   sceneBoss: 'a scene\'s tuned stinger', sceneVictory: 'a scene\'s tuned fanfare', cineSwell: 'a tuned swell under a reveal',
   blipQuill: 'a voice\'s blip: must be a 50 ms texture under the words', blipHero: 'a voice\'s blip', blipBoss: 'a voice\'s blip',
   blipBeast: 'a voice\'s blip', blipKing: 'a voice\'s blip', blipGoat: 'a voice\'s blip',

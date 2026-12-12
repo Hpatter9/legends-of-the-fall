@@ -46,14 +46,14 @@ result no longer waits on any show, and the page has a belt (below).
 - **The belt** (`waveEndStuck`, `Game.waveEndBelt` in `main.ts`): a fight over for 10 s with nothing the player can act on shown
   (no result, no card, no film, no revive) has its shows cleared and is settled as it would have been, so the wave's result is
   never lost. What was pending is logged: it should never be needed.
-- **A fault in a show's frame drops the show, not the frame** (`Game.guard`; the same in `standView.ts`): the Eidolon's call, the
+- **A fault in a show's frame drops the show, not the frame** (`Game.guard`): the Eidolon's call, the
   ultimate's moment and the effects' part of a tick are each caught on their own, logged, and the show put away. Before, the page's
   ticker caught a frame's fault, but everything after it in the frame, the fight's own step included, was never reached.
 - **A lost graphics context** (`src/contextRules.ts`, wired in `main.ts`). Pixi already rebuilds when the browser gives the context
   back; both are now logged. One not given back within 4 s has the page loaded again into the same run and wave (the director's
   call): only while a fight is going or a deploy is up, when the saved run is this wave's start and nothing of the wave has been
   counted; a fight that has ended is left to its result's card (which is the page's, and works), and the reload comes at the next
-  deploy. Never twice in a minute. The Last Stand comes back to its own save.
+  deploy. Never twice in a minute.
 - `stepAt` (the camera's step between strike frames) gave no frame for a share that cannot be told; made total.
 
 The atlas loader is main's (0.519.0, `blenderFxBudget.ts`): an earlier turn of this branch had its own release rule, dropped at the

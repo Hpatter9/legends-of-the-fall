@@ -100,7 +100,7 @@ test('no hearts, no hires, no ultimates, a level cap, the best benched, named he
   ok({ exactly: 2 }, {}, true);
   ok({ exactly: 3 }, {}, false);
   ok({ exactly: 2, noHeart: true, noUlts: true }, { hearts: 1 }, false);
-  // (the Last Stand names no heroes, so a rule about heroes is not met by it)
+  // (a fight that names no heroes does not meet a rule about heroes)
   ok({ levelCap: 50 }, { heroes: [] }, false);
   // (and without a new rule a rider counts as it did)
   ok({}, {}, true);

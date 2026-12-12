@@ -298,7 +298,6 @@ so its turbulence tears the outlines ragged, and the wall moved behind the paint
 - The blow lays more at once than main's (the explosion and its glow, two detonations, five smokes, three ember falls, the lead-in
   fires) on top of the painted strike. It ran without trouble in the captures; a slow phone has battery saver.
 - The sigil is dim while the horn sounds: it lies under the call's dim, with a glow put back over it.
-- The Last Stand's hall has no tile ground layers, so there the sigil, cracks and scorch are left out and the standing pieces play.
 
 **Checked.** `npm run typecheck`, the full suite, `npm run web`, and the whole cast captured in a real fight (the Orc Warband's last
 wave) at 393 x 852, 360 x 780 and 412 x 915, with the short call and reduced motion at 393 x 852 (`docs/samples/eidolon-blender/`):

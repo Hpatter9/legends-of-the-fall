@@ -82,8 +82,7 @@ camera moves and angles; the pixels stay square in every frame, softened by at m
 the portrait cutout `heroes/<kind>-portrait.webp` (or `heroes/awakened-<kind>.webp` once awakened), framed on its head (found by
 scanning the picture's paint; seven heads set by eye, `FACE_AT`); every file is already in the service worker's list. Quest givers' faces
 are `questArt.ts`'s (Gwen's talking frames from her sheet). A dissolve keeps the last picture in a second texture. Particles, rays, the
-vignette and the veils are a few `Graphics` redrawn each frame (no allocation per mote). The page's HUD (`#cutscene`) is one for the page,
-shared by the Last Stand's player.
+vignette and the veils are a few `Graphics` redrawn each frame (no allocation per mote). The page's HUD (`#cutscene`) is one for the page.
 
 ### Scenes rewritten or added
 
@@ -99,15 +98,11 @@ shared by the Last Stand's player.
   rule, `cardDue`) is a six-second villain entrance (the ground trembling through black, the figure from below with its name and title,
   its line tilted and too close, a smash cut) in place of the slam-down card, unless a scene has just introduced it (a herald). Every
   boss with a title has its own line (`ARRIVAL_LINES`); quest bosses and named elites use their own names and titles.
-- **The Last Stand's act cards** (`actScene`): with cinematics on, each new room is a short film: "Act II" over "The Library" through
-  black, the king and the heroes coming in, the ruler's line in close (the same `roomLine` as the card), Duchess's aside, the heroes from
-  below, a smash cut back into the fight. Cinematics off: the old card.
 - **The opening**: a title card ("Legends of" over "The Last Keep"), the warlord's low-angle entrance, a snap zoom on the hero who wants
   to stand three miles back, a pull-out on "The first army was on the road."
 - **The heralds and Gorvak**: the director's coverage, each herald named on a title card as it comes on, Gorvak's strike from below.
 - **The armies' last stands**: the beaten boss seen from above, its last words tilted, a pull-out to close. **Awakenings**: a rack
-  focus onto the hero, then the light from below. **Forms**: a snap zoom from below, then the line tilted. **The Last Stand's
-  milestones**: the king's resolve from below. **Everything else** (the Calamity's reveal and end, the first loss, the firsts, the castle,
+  focus onto the hero, then the light from below. **Forms**: a snap zoom from below, then the line tilted. **Everything else** (the Calamity's reveal and end, the first loss, the firsts, the castle,
   the Last Oaths): the director's coverage.
 - A data fix: the Duchess fight scene's foe flinched on a line its shot did not have (it never flinched); now on the shot.
 

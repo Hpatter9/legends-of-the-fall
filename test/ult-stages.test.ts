@@ -234,7 +234,7 @@ test('nothing in the shows writes the fight\'s speed: it is read each frame, so 
     assert.ok(!/\.speed\s*=[^=]/.test(code) && !/setSpeed\(/.test(code), f);
   }
   // (the page reads the set speed through the rule on each frame it steps the fight)
-  for (const f of ['src/main.ts', 'src/standView.ts']) assert.match(readFileSync(f, 'utf8'), /momentSpeed\(this\.speed, !!this\.ultm\.queue\.current \|\| this\.eid\.long\)/, f);
+  assert.match(readFileSync('src/main.ts', 'utf8'), /momentSpeed\(this\.speed, !!this\.ultm\.queue\.current \|\| this\.eid\.long\)/, 'src/main.ts');
 });
 
 test('on Auto both run short: an ultimate is its banner over a fight that never stops, an Eidolon its short call (after its first)', () => {

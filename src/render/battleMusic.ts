@@ -9,14 +9,13 @@
 // "A battle" is what the player fights through before a results screen sends them somewhere else:
 // - an army run or the daily: all its waves (the result screen between waves shows the battle carrying on);
 // - a spire (tower) floor and a Calamity spot: the one fight (the map comes between two of them);
-// - the Last Stand: the whole run, until the king falls (it never wins, so it never has victory music);
 // - a plain stage run (a field fight, from an old save): each stage.
 
 import { isBossRun, waveArmyOf, type Run } from '../sim/run';
 import type { MusicId, Place } from './epicMusic';
 
-/** The one battle track, played in every battle (every army at every tier, the daily, a spire floor, a Calamity spot, the Last
- *  Stand, a quest, a field fight): the main theme in its heroic dress (the owner: "One good battle music for all the battles,
+/** The one battle track, played in every battle (every army at every tier, the daily, a spire floor, a Calamity spot, a quest,
+ *  a field fight): the main theme in its heroic dress (the owner: "One good battle music for all the battles,
  *  with a more intense one for bosses"; docs/notes/battle-music-2.md). */
 export const BATTLE_TRACK: MusicId = 'battle';
 /** The one boss track: the same theme, heavier and faster. It takes over while a boss is being fought. */
@@ -42,10 +41,6 @@ export const VICTORY_LOOP: MusicId = 'triumph';
 export function trackOfRun(run: Run): MusicId {
   return isBossRun(run) ? BOSS_TRACK : BATTLE_TRACK;
 }
-
-/** The Last Stand's track: the battle track, the boss track for a boss wave (the run's seed is kept for the call, so a resumed
- *  run asks the same way). */
-export const standTrack = (_seed: number, boss = false): MusicId => (boss ? BOSS_TRACK : BATTLE_TRACK);
 
 /** How long one track takes to give way to the next (seconds, the crossfade): the boss track comes in quickly, as the boss
  *  arrives; the battle track comes back from it more gently, so the lift down is not a jolt; any other change (a place's music,

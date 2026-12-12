@@ -43,16 +43,11 @@ async function probe(page, label) {
     const home = !document.getElementById('home').hidden;
     const map = !document.getElementById('towerMap')?.hidden;
     const issues = [];
-    const standShows = !!g.stand?.world?.visible && !!g.stand.world.parent;
-    const standActive = !!g.stand?.active;
-    if (!standActive && standShows) issues.push('the Last Stand\'s field shows outside the Stand');
-    if (!standActive && g.stand?.root && !g.stand.root.hidden) issues.push('the Last Stand\'s page shows outside the Stand');
     const kind = g.run.mode?.kind;
-    if (map && (standActive || (kind !== 'tower' && kind !== 'calamity'))) issues.push(`the Calamity's map shows over ${standActive ? 'the Last Stand' : kind ?? 'a run'}`);
+    if (map && kind !== 'tower' && kind !== 'calamity') issues.push(`the Calamity's map shows over ${kind ?? 'a run'}`);
     if (map && !home && (g.b.phase === 'fight')) issues.push('the Calamity\'s map shows over a fight');
-    if (standActive && g.world.visible) issues.push('the fight board shows under the Last Stand');
     // (while the heroes walk to the next section the new host is drawn before its fight is made, with the walkers beside it: checked once it is done)
-    if (!standActive && !home && !map && !g.chain.active) {
+    if (!home && !map && !g.chain.active) {
       if (bv.board !== g.b.board) issues.push('the board drawn is not the board in play');
       if (strays.length) issues.push(`${strays.length} stray layers on the board`);
       if (bv.old && !g.chain.active) issues.push('an old section is left drawn');
@@ -66,7 +61,7 @@ async function probe(page, label) {
     }
     return {
       issues,
-      at: standActive ? 'stand' : home ? 'home' : map ? 'map' : `${g.run.mode?.kind ?? 'run'} ${g.run.stage} ${g.b.phase}`,
+      at: home ? 'home' : map ? 'map' : `${g.run.mode?.kind ?? 'run'} ${g.run.stage} ${g.b.phase}`,
       kids: bv.root.children.length, scenery: bv.sceneryOf.size, stage: g.app.stage.children.filter((c) => c.visible).length,
     };
   });
@@ -90,16 +85,6 @@ const daily = async (page) => {
   await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.closest('.dayBtns') && b.classList.contains('primary'))?.click());
   await wait(page, 1200);
 };
-const stand = async (page) => {
-  await page.evaluate(() => window.__game.home.go(() => window.__game.home.hooks.onTower()));
-  await wait(page, 1000);
-  if (await page.evaluate(() => !!document.querySelector('.stPick:not([hidden])'))) {
-    await page.evaluate(() => [...document.querySelectorAll('.stPick button')].find((b) => b.textContent === 'Auto fill')?.click());
-    await page.evaluate(() => document.querySelector('.stPick .primary').click());
-    await wait(page, 1500);
-  }
-};
-const leaveStand = async (page) => { await page.evaluate(() => window.__game.stand.leave()); await wait(page, 500); };
 const fight = async (page, ms = 2500) => {
   await page.evaluate(() => {
     const g = window.__game;
@@ -150,12 +135,10 @@ await fight(page); await probe(page, 'army fighting');
 await winWave(page); await probe(page, 'wave won, the walk');
 await home(page); await army(page, 'orcs'); await probe(page, 'mid-walk -> home -> army (orcs)'); await snap('after-walk-army');
 await fight(page); await winWave(page); await next(page); await probe(page, 'orcs wave 2 deploy');
-await home(page); await stand(page); await probe(page, 'army wave 2 -> home -> Last Stand');
-await leaveStand(page); await probe(page, 'Stand -> home');
-await army(page, 'undead'); await probe(page, 'Stand -> home -> army (undead)'); await snap('stand-then-army');
+await home(page); await probe(page, 'army wave 2 -> home');
+await army(page, 'undead'); await probe(page, 'army wave 2 -> home -> army (undead)'); await snap('home-then-army');
 await fight(page, 1500); await home(page); await daily(page); await probe(page, 'army mid-fight -> home -> daily');
-await fight(page, 1500); await home(page); await stand(page); await probe(page, 'daily mid-fight -> home -> Stand');
-await leaveStand(page); await resume(page); await probe(page, 'Stand -> home -> continue');
+await fight(page, 1500); await home(page); await resume(page); await probe(page, 'daily mid-fight -> home -> continue');
 await fight(page); await winWave(page); await home(page); await daily(page); await probe(page, 'won wave -> home -> daily');
 await home(page); await army(page, 'orcs'); await fight(page); await winWave(page); await probe(page, 'orcs walk');
 await page.evaluate(() => document.getElementById('next')?.click()); await wait(page, 200);
@@ -170,8 +153,6 @@ await home(page); await calamity(page); await home(page); await probe(page, 'Cal
 await army(page, 'undead'); await probe(page, '... -> army (undead)'); await snap('calamity-home-army');
 await home(page); await calamity(page); await calFight(page); await probe(page, 'Calamity map -> fight');
 await fight(page, 1500); await home(page); await daily(page); await probe(page, 'Calamity fight -> home -> daily');
-await home(page); await calamity(page); await home(page); await stand(page); await probe(page, 'Calamity map -> home -> Stand');
-await leaveStand(page); await probe(page, 'Stand -> home');
 await home(page); await calamity(page); await home(page); await daily(page); await probe(page, 'Calamity map -> home -> daily');
 
 console.log(errors.length ? `page errors: ${errors.join(' | ')}` : 'no page errors');

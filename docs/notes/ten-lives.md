@@ -10,8 +10,8 @@ Branch `claude/ten-lives`. The rule is in `src/sim/lives.ts` (pure, with tests i
 ## How the hearts worked before
 
 - **The rule** (`run.ts`): a run could retry `MAX_RETRIES` = 2 times (`retriesLeft`, `canRetry`, `retryWave`, `fallOutcome`). Armies, the
-  daily, the Muster and quest battles had them; the tower and the Calamity did not (they fail their own way); the Last Stand and the
-  Assault are not runs of this kind.
+  daily, the Muster and quest battles had them; the tower and the Calamity did not (they fail their own way); the
+  Assault is not a run of this kind.
 - **In a fight** (`battle.ts` `reviveParty`, `main.ts` `beginRevive`, `docs/notes/heart-revive.md`, `heart-resume.md`): nothing happened
   while heroes fell one by one. Only when the fight was **lost** (every hero down, or the two-minute clock run out) did a heart burn: a
   flame over the heart in the top bar, a line, and then every fallen hero stood up **at full health** in the same fight (foes, clock and
@@ -67,8 +67,8 @@ Each number is a named constant in `src/sim/lives.ts`.
 - **Heroes', relics' and the Chapel's own revives: kept, and spend no life.** Whichever comes first raises the hero; the other then has
   nothing to do. Summons and foes use no lives.
 - **Modes.** The same rule in armies, the daily, the Muster, quest battles and on boss waves. **A duel's ring has no lives**: the duellist
-  does not rise, and a duel lost is not fought again (as before); the wave after it has the run's lives. **The tower and the Calamity, the
-  Last Stand and the Assault are unchanged**: they never had hearts and fail their own way. *This differs from "the same rule everywhere";
+  does not rise, and a duel lost is not fought again (as before); the wave after it has the run's lives. **The tower, the Calamity and the
+  Assault are unchanged**: they never had hearts and fail their own way. *This differs from "the same rule everywhere";
   see the questions below.*
 - **A quest battle with "no hearts"** has no lives at all: the fallen stay down and a party all down has lost, as before.
 - **The clock running out** used to burn a heart for two more minutes. It now costs three lives (or what is left) for two more minutes;
@@ -185,7 +185,7 @@ The older capture scripts that forced a loss by setting `run.retries` now also e
 ## For the owner to decide
 
 1. **Five seconds**: is it the right wait? It is `REVIVE_MS`; half health is `REVIVE_HP`.
-2. **The Calamity, the Last Stand and the Assault** have no lives, as they had no hearts. Should any of them?
+2. **The Calamity and the Assault** have no lives, as they had no hearts. Should any of them?
 3. **The second star and the "no heart" quests** now read "without the whole party falling". The other reading is "with N lives or more
    left", which is easier to see in the top bar but would change how hard those stars are.
 4. **The clock running out costs three lives.** A heart was half the run's retries; three of ten is kinder.

@@ -72,8 +72,7 @@ for (const costume of ['regalia', 'knight', 'lantern']) {
   await ctx.close();
 }
 
-// 1b. The two bought rulers: the Castle tab's Crown Terrace (their figure and domain), the castle's ruler picker, and the Last Stand's hall
-//     with them seated on their throne
+// 1b. The two bought rulers: the Castle tab's Crown Terrace (their figure and domain) and the castle's ruler picker
 for (const [product, ruler] of [['ruler_ember', 'ember_sovereign'], ['ruler_starlit', 'starlit_empress']]) {
   const { ctx, page } = await open(393, 852, { owned: [product], settings: { ruler, rulerPicked: true, cinematics: false, saver: true }, meta: { opened: ['tower', 'castle'], xp: Object.fromEntries(HEROES.map((h) => [h, 104400])), tower: 9, bestStage: 14, stash: [] } });
   await clearCards(page);
@@ -86,21 +85,6 @@ for (const [product, ruler] of [['ruler_ember', 'ember_sovereign'], ['ruler_star
     await page.waitForTimeout(800);
     await shot(page, 'castle-ruler-picker');
     await page.keyboard.press('Escape');
-  }
-  // (the Last Stand is hidden from players for now, so its place is not on the camp: opened through the game's own hook)
-  await page.evaluate(() => { window.__game.app.ticker.maxFPS = 10; void window.__game.stand.open(); });
-  const stand = await page.waitForSelector('.stPick:not([hidden])', { timeout: 15000 }).catch(() => null);
-  if (!stand) errors.push(`${ruler}: the Last Stand did not open`);
-  else {
-    await page.evaluate(() => {
-      [...document.querySelectorAll('.stPick button')].find((b) => b.textContent === 'Auto fill')?.click();
-      document.querySelector('.stPick .primary').click();
-    });
-    await page.waitForFunction(() => window.__game.stand?.hall?.king && window.__game.stand.hall.emptyThrone, null, { timeout: 20000 }).catch(() => errors.push(`${ruler}: no hall`));
-    await page.evaluate(() => { document.getElementById('home').hidden = true; window.__game.stand.debugHall('hall'); });
-    await page.waitForTimeout(1500);
-    await page.addStyleTag({ content: '#quip, #tip, .stCount { display: none !important; }' });
-    await shot(page, `${ruler}-throne`);
   }
   await ctx.close();
 }

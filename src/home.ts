@@ -18,7 +18,6 @@ import { placeSite, plotOf, settleKeep, siteStands, type PlotId as MapPlot } fro
 import { isGateArt } from './castleArt';
 import { buildRows, buildVerb, greyed, listPerPage, pageRows, pagesOf, plotWords } from './keepBuildRules';
 import { siteBenefit } from './castleTab';
-import { ACT_HALLS, ROOM_NAMES } from './sim/standActs';
 import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
 import { roomOpen, roomsOf } from './sim/rooms';
 import { chipNumber } from './topbarRules';
@@ -34,12 +33,11 @@ import { lookStarter, openTreasury, shopOn, starterOnOffer, startPurchases } fro
 import { closeFinished } from './screens';
 import { dailyBossName } from './sim/daily';
 import { dailyTheme } from './sim/dailyThemes';
-import { dailyLine, dailyStatus, towerOpen } from './sim/modes';
+import { dailyLine, dailyStatus } from './sim/modes';
 
 import { ARMIES, armyById, armyCleared, armyIsNew, armyStars, armyUnlocked, bossOf, clearedCount, markSeen } from './sim/armies';
 import { claimAchievement, shownAchievements, unclaimed } from './sim/achievements';
 import { play } from './render/sound';
-import { playStandGate } from './standGate';
 import type { HomeSpot } from './render/audioRules';
 import { UNITS } from './sim/units';
 import { levelOfKind } from './sim/levels';
@@ -134,7 +132,6 @@ export interface HomeHooks {
   onDaily(): void;
   /** WEEKLY-TRIAL: opens the Weekly Trial's card. */
   onTrial(): void;
-  onTower(): void;
   /** Opens the calamity: the saved run's map, or the choice of a starting hero. */
   onCalamity(): void;
   /** A line about the tower's or the calamity's saved run ("Floor 7 · continue"), or null when there is none going. */
@@ -459,8 +456,8 @@ export class Home {
     this.handOff();
   }
 
-  /** MENU-GLITCH: a screen opened from the home screen and laid over it (the party, the Calamity's pick, the daily's card, the Last
-   *  Stand) fades in. With the home screen gone at once, the fade showed the last fight's board behind it (stale and out of place);
+  /** MENU-GLITCH: a screen opened from the home screen and laid over it (the party, the Calamity's pick, the daily's card) fades
+   *  in. With the home screen gone at once, the fade showed the last fight's board behind it (stale and out of place);
    *  now the home screen stays drawn under it, so the new screen fades in over where the player was, and goes (in the same frame)
    *  once nothing covers it any more: a fight's board shows, or the home screen opens again. A screen that is the board itself
    *  (the deploy) covers nothing, so the home screen goes at once, as before. */
@@ -496,18 +493,6 @@ export class Home {
     const z = Number.parseInt(getComputedStyle(e).zIndex, 10) || 0;
     const zHome = Number.parseInt(getComputedStyle(home).zIndex, 10) || 0;
     return z > zHome || (z === zHome && !!(home.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
-  }
-
-  private gating = false;
-  /** Into the Last Stand from its watchtower: the tower's moment (`standGate.ts`), then the Stand as before (OVERLOOK-STAND). */
-  private async enterStand(line: string): Promise<void> {
-    if (this.gating) return;
-    this.gating = true;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const done = await playStandGate(this.camp.root, this.camp.standFocus(), { line }, still);
-    this.gating = false;
-    this.go(this.hooks.onTower);
-    done();
   }
 
   /** Into the Calamity from the home screen, as its place on the Battle tab does (REVEAL: the end card's button). */
@@ -766,9 +751,6 @@ export class Home {
       case 'daily':
         return this.go(this.hooks.onDaily);
 
-      case 'stand':
-        // (shut until the stars open it: the camp's own rule)
-        return modeShown('tower') && (towerOpen(this.meta) || this.hooks.slotInfo?.('tower')) ? this.go(this.hooks.onTower) : this.openArmies();
       case 'calamity':
         return modeShown('calamity') && (modeOpen(this.meta, 'calamity') || this.hooks.slotInfo?.('calamity')) ? this.enterCalamity() : this.openArmies();
     }
@@ -993,7 +975,7 @@ export class Home {
     // (the bottom bar, below the camp's picture so it covers none of it: what the next fight is, then Party, Battle! and Continue)
     const fr = el('div', 'hmFront');
     // (the last run's end: a dispatch over the enemy's camp, clear of every place, that fades by itself and lets taps through. It once sat
-    //  on the bar's top edge, over the Daily and Last Stand plates, until the next mode was entered: OVERLOOK-STAND)
+    //  on the bar's top edge, over the mode plates, until the next mode was entered)
     if (this.note) {
       showDispatch(page, this.note);
       this.note = '';
@@ -1099,32 +1081,17 @@ export class Home {
       tick.setAttribute('aria-label', 'Cleared this week');
       trial.append(tick);
     } else if (trialIsNew(m, tweek)) trial.append(el('i', 'badge'));
-    // (the Last Stand's watchtower and the Calamity's citadel are hidden for now (`hiddenModes.ts`): their plates are not built and their slots
-    // are taken out, so nothing on the overlook can be tapped; the painted scene stays as it is. A run begun in either stays in its slot, untouched.)
-    const showTower = modeShown('tower');
+    // (the Calamity's citadel is hidden for now (`hiddenModes.ts`): its plate is not built and its slot is taken out, so nothing on the
+    // overlook can be tapped there; the painted scene stays as it is. A run begun in it stays in its slot, untouched.)
     const showCal = modeShown('calamity');
-    for (const [slot, shown] of [[this.camp.towerSlot, showTower], [this.camp.calamitySlot, showCal]] as const) {
-      slot.hidden = !shown;
-      slot.style.display = shown ? '' : 'none';
-      if (!shown) {
-        slot.classList.add('shut');
-        slot.querySelector('.cpPlace')?.remove();
-      }
+    const calSlot = this.camp.calamitySlot;
+    calSlot.hidden = !showCal;
+    calSlot.style.display = showCal ? '' : 'none';
+    if (!showCal) {
+      calSlot.classList.add('shut');
+      calSlot.querySelector('.cpPlace')?.remove();
     }
-    let tower: HTMLButtonElement | undefined;
     let calamity: HTMLButtonElement | undefined;
-    if (showTower) {
-      // (the Last Stand, on the Tower's old place: shut, dimmed and chained, until the stars open it; a run begun stays open whatever the unlock says)
-      const climbing = this.hooks.slotInfo?.('tower');
-      const towerUp = towerOpen(m) || !!climbing;
-      // (with the furthest room of the retreat reached: the throne room is the Last Stand's badge, STAND-RETREAT)
-      const room = m.standAct !== undefined ? ` · ${m.standAct >= 3 ? '♛ ' : ''}${ROOM_NAMES[ACT_HALLS[m.standAct]].short}` : '';
-      const towerLine2 = climbing ?? (towerOpen(m) ? (m.stand ? `best wave ${m.stand}${room}` : 'not tried yet') : opensAt(MODE_NEED.tower));
-      // (OVERLOOK-STAND: the Last Stand's place is the watchtower painted on the overlook's left, entered with its own moment)
-      tower = place('hmTower', towerUp ? 'stand' : 'stand locked', 'Last Stand', towerLine2, `The Last Stand's watchtower: ${towerLine2}${towerUp ? '' : `, ${progressLine(m, MODE_NEED.tower)}`}`, () => void this.enterStand(towerLine2));
-      tower.disabled = !towerUp;
-      this.camp.towerSlot.classList.toggle('shut', !towerUp);
-    }
     if (showCal) {
       // The distant Calamity citadel carries the saved map or the unlock requirement.
       const going = this.hooks.slotInfo?.('calamity');
@@ -1159,7 +1126,6 @@ export class Home {
     // (each piece is put in only when it reads differently from the one showing: a redraw that changes nothing replaces no picture, so nothing blinks)
     swapIn(this.camp.dailySlot, this.camp.dailySlot.querySelector('.cpPlace'), daily);
     swapIn(this.camp.trialSlot, this.camp.trialSlot.querySelector('.cpPlace'), trial);
-    if (tower) swapIn(this.camp.towerSlot, this.camp.towerSlot.querySelector('.cpPlace'), tower);
     if (calamity) swapIn(this.camp.calamitySlot, this.camp.calamitySlot.querySelector('.cpPlace'), calamity);
     // (CLIFF-ROAM: Hester's Stall left the cliff for a corner of the tavern's hearth hall; its marks moved to the Heroes tab and the tavern)
     this.camp.update(m, party, { army: next, boss: boss.name, sheet: boss.sheet });
@@ -1795,7 +1761,7 @@ export class Home {
   }
 }
 
-/** OVERLOOK-STAND: a run's last word on the overlook, over the enemy's camp below the heading (clear of the watchtower, the Calamity, the
+/** A run's last word on the overlook, over the enemy's camp below the heading (clear of the watchtower, the Calamity, the
  *  stall, the party and the plates). It never takes a tap, and fades by itself; a new one replaces the one showing. */
 function showDispatch(page: HTMLElement, text: string): void {
   page.querySelector(':scope > .hmDispatch')?.remove();

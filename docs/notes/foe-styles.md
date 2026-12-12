@@ -24,14 +24,13 @@ How each foe fought on main 0.331.0, and which fought as another did.
 
 ## The new pieces
 
-- **Ways of moving** (`Passive.move`, `src/sim/foeStyles.ts`), read for foes in every fight but the Last Stand (whose foes march on the breaches
-  by their own mind, `standAi.ts`):
+- **Ways of moving** (`Passive.move`, `src/sim/foeStyles.ts`), read for foes in every fight:
   - `flank`: goes round to the side or back of a hero busy with someone else (the quick heroes' own step, `flankStep`);
   - `kite`: a shooter, or a spear, steps back from a blade that is striking it and keeps its reach (the quick shooters' `kiteStep`);
   - `hunt`: makes for the heroes' shooters and casters (a shot, or a reach of 3 or more) first, in reach and walking;
   - `guard`: keeps by its most needy friend (a shooter, else the most hurt) and strikes whoever is striking its friends first;
   - `charge`: three steps in a row end in a blow half as hard again (`CHARGE_RUN`, `CHARGE_MULT`); the fight shows "Charge!" over it (a new
-    `style` event). This one works in the Last Stand too.
+    `style` event).
 - **A pack's bite** (`Passive.gang`): a tenth more for each other ally of its own beside the prey, up to three.
 - **Riders that grow with the foe** (`Passive.rider`): a bleed, burn or poison of a share of its attack every half second (the old `ignite` is a
   fixed number, which the deep acts and late armies would have made nothing of).
@@ -167,7 +166,6 @@ over 180 seeds the five win 120 and the teams' mean is 0.47 of it, main 0.52).
 | Golems at 65 | 8.5 | 8.1 | 8.1 | |
 | Mythic at 100, 12 saves: Golems / Yokai / Infernal | 3.3 / 3.5 / 1.8 | 4.2 / 3.6 / 2.9 | the same | none |
 | Daily, 120 dates, hearts / none (`node tools/dailyRate.mjs --days 120`) | 77% / 63% | 78% / 67% | the same | `DAILY_START` 0.785 to 0.75 (set on 0.331, held) |
-| Last Stand, 40 runs, median wave (mean) at 1 / 10 / 30 / 100 | 4 / 9 / 15 / 25 (3.8 / 9.2 / 16.2 / 26.1) | 4 / 10 / 15 / 26 (3.7 / 9.3 / 15.6 / 25.3) | the same | `HALL_EASE` 1.2 to 1.15, `WAVE_GROWTH_DEEP` 0.22 to 0.21 (set on 0.340, held) |
 | Calamity, 100 runs: mean maps (past map 2 / cleared) | 1.82 (73 / 11) | 1.79 (73 / 8) | the same | none |
 
 (The armies' starts were set three times: against 0.331 (the Ogres 12, the Infernal Host 21.3 with its harder tiers lifted, the Yokai 22.7), against
@@ -190,8 +188,7 @@ the difficulty note's 3 to 4.)
 - Re-staged on new seeds: `set-powers`' Shadow Dance (orcs, seed 2 to 7) and the Widow's Bow (skeletons, seed 1 to 5), whose fights no longer
   gave the Knight the kill or the first blow on the strongest foe they need; the test still asks each to fire.
 - Re-recorded: every identity scenario (on main 0.345.0; `daily`, `tower` and `calamity` again on 0.349.0) (`spells-identity` and `ailments-identical`, the hashes in their headers; every scenario meets foes, so
-  every one moved), and the Last Stand's twelve pinned fights (`stand-regression`: all twelve moved; the third, a close loss, is now won, and the
-  seventh, a close win, now lost).
+  every one moved).
 
 ## Checks
 
@@ -215,11 +212,10 @@ and `cells` (merge-two's single tries and spells-retune's cells), each with `kno
 
 ## The owner's answers (through the director)
 
-1. The Last Stand's foes keep marching (their passives, skills and charge, not flank, kite, hunt or guard).
-2. The Wildwood's single tries at 74 to 75% are acceptable while its climb holds (1.8 tries, as main).
-3. The Ogre Clans' early danger is fine.
-4. The common foes stay without a skill.
-5. Level-10 parity at 13.8 was too wide: bring it to within about 8 with foe numbers alone, if that can be done. **It cannot, on the measure:**
+1. The Wildwood's single tries at 74 to 75% are acceptable while its climb holds (1.8 tries, as main).
+2. The Ogre Clans' early danger is fine.
+3. The common foes stay without a skill.
+4. Level-10 parity at 13.8 was too wide: bring it to within about 8 with foe numbers alone, if that can be done. **It cannot, on the measure:**
    main 0.345.0 itself reads a spread of 14.4 at level 10 (the Kitsune +8.8, the Werewolf +7.3), and this branch 14.1; the spread came with main's
    own changes since 0.331 (the tactics, the bonds), not with the styles. By band (`node tools/foe-styles/run.mjs lift 10 27 12000 0 12000
    <heroes>`), the leaders lead against nearly every band (the Werewolf +2 to +14 in all nine, the Shambler +4 to +13 in all nine, the Kitsune in

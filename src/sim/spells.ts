@@ -384,7 +384,7 @@ export function fillMana(b: Battle): void {
  * How hard the king's blows land (KING-SPELLS batch 1): the damage spells were flat numbers, so they faded as the foes grew with the level and
  * the tier. Now they grow with the health boost the fight's foes were made with (`Battle.foeBoost`: the army, the tier, the wave and the mode's
  * own), from `MIGHT_FROM` (about the first army's), to the power `MIGHT_POWER`. Never below 1, so the first armies, and any fight with no boost
- * (the tests' arenas), play as before. The Last Stand sets the boost wave by wave, so the king keeps pace there too.
+ * (the tests' arenas), play as before.
  */
 export const MIGHT_FROM = 1.4;
 export const MIGHT_POWER = 0.5;
@@ -493,7 +493,7 @@ const rowTiles = (b: Battle, u: number, v: number, half: number) => {
 /** Whether a wall could stand on a tile (a fire wall may burn under a fighter). */
 const wallFree = (b: Battle, at: { u: number; v: number }, onFighters: boolean) => {
   const t = tileAt(b.board, at.u, at.v);
-  return !!t && standable(t) && !wallAt(b, at.u, at.v) && (onFighters || !unitAt(b, at.u, at.v)) && !(b.stand && apart(at, b.stand.at) <= 1);
+  return !!t && standable(t) && !wallAt(b, at.u, at.v) && (onFighters || !unitAt(b, at.u, at.v));
 };
 /** The foes fallen in the 3x3 that Raise Dead could lift: not a boss or a summoned fighter, on a tile now free, and not already risen. */
 export const fallenFoesIn = (b: Battle, u: number, v: number) =>
@@ -503,9 +503,9 @@ export const fallenFoesIn = (b: Battle, u: number, v: number) =>
 
 /** The foes in the 3x3 around a tile, in id order; or, given the spell, in its own reach (OWNER-LIST C: `spellShapes.ts`). */
 const foesIn = (b: Battle, u: number, v: number, id?: SpellId) => b.units.filter((x) => x.alive && x.side === 'foe' && (id ? inReach(reachOf(id), x, u, v) : inArea(x, u, v)));
-/** The fallen hero a Resurrect on this tile would lift: the nearest in the 3x3 whose tile is free. None in the Last Stand, where the fallen stay down. */
+/** The fallen hero a Resurrect on this tile would lift: the nearest in the 3x3 whose tile is free. */
 export const fallenIn = (b: Battle, u: number, v: number) =>
-  b.stand ? undefined : b.units
+  b.units
     .filter((x) => !x.alive && x.side === 'hero' && !defOf(x).summon && inArea(x, u, v) && !b.units.some((o) => o.alive && o.u === x.u && o.v === x.v))
     .sort((x, y) => apart(x, { u, v }) - apart(y, { u, v }) || x.id - y.id)[0];
 
@@ -546,8 +546,8 @@ const nearestFoeIn = (b: Battle, u: number, v: number) => foesIn(b, u, v).sort((
 const realHeroes = (b: Battle) => b.units.filter((x) => x.alive && x.side === 'hero' && x.id !== 0 && !defOf(x).summon);
 /** The hero Flame Leap would move: the one nearest the tile. */
 const leaperTo = (b: Battle, u: number, v: number) => realHeroes(b).sort((x, y) => apart(x, { u, v }) - apart(y, { u, v }) || x.id - y.id)[0];
-/** The fallen heroes Dawn would raise: every one whose tile is free (none in the Last Stand). */
-const fallenAll = (b: Battle) => (b.stand ? [] : b.units.filter((x) => !x.alive && x.side === 'hero' && !defOf(x).summon && x.owner === undefined && !b.units.some((o) => o.alive && o.u === x.u && o.v === x.v)));
+/** The fallen heroes Dawn would raise: every one whose tile is free. */
+const fallenAll = (b: Battle) => b.units.filter((x) => !x.alive && x.side === 'hero' && !defOf(x).summon && x.owner === undefined && !b.units.some((o) => o.alive && o.u === x.u && o.v === x.v));
 /** Raise a fallen hero with this share of its health. */
 const raise = (b: Battle, x: Unit, sh: number, ev: BattleEvent[]) => {
   x.alive = true;

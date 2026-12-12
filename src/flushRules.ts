@@ -10,13 +10,11 @@ export interface FlushState {
   phase: string;
   /** The storage already holds this run, under its own key (a run never begun, the board shown behind the home screen, is not written). */
   runSaved: boolean;
-  /** The Last Stand is up (it keeps its own save, written at each wave's start). */
-  stand: boolean;
 }
 
 /** What to write: the keep (the meta) whenever the game has started; the run in progress only at a deploy, where what it holds is what the
  *  player would come back to. Mid-fight the run is not written: it was saved as the wave began and is fought again from there, so a
  *  half-fought wave's gains are never kept twice. */
 export function flushPlan(s: FlushState): { meta: boolean; run: boolean } {
-  return { meta: s.started, run: s.started && s.runSaved && !s.stand && s.phase === 'deploy' };
+  return { meta: s.started, run: s.started && s.runSaved && s.phase === 'deploy' };
 }

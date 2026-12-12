@@ -12,7 +12,7 @@ duels, the Dynasties and the Calamity Rises are later phases and are not here.
 - **Who is named** (`noteNemesis`, called by `settleRun` where `noteBonds` is): a boss, a named elite or (rarely) an escort that **slew** a
   fielded hero (100% / 100% / 35%, an escort only while a lieutenant's seat is free or held at Might 1), **maimed** one (dealt half a hero's
   health and lived, or left a hero under 15% who then lived; 60% / 60% / never) or **escaped** (alive when the fight was lost; 100% /
-  100% / never). Only an army run's waves and the Calamity's fights count; never the daily, the Last Stand, a quest or the old tower. A
+  100% / never). Only an army run's waves and the Calamity's fights count; never the daily, a quest or the old tower. A
   boss already a nemesis has no twin. The draws come from `new Rng(mixSeed(run.seed, NEMESIS_SALT, wave))`, never the fight's stream.
 - **A newborn** takes a name from its army's bank (`nemesisNames.ts`, forty an army in its voice), Might 1, one trait drawn among those the
   log shows it earned, the **Dread** of the hero who dealt it the most, an epithet (its trait's, "the Unburnt", or its deed's, "Selam's
@@ -124,7 +124,7 @@ Each would be credited in `CREDITS.md` when made; none is loaded by URL, so the 
 
 - `test/nemesis-regression.test.ts`: eight army runs' waves (Orcs to Ogres, Normal and Hard, 63 waves with their mid-bosses) were pinned on
   main 0.376.0 **before the War's hooks landed** (its own commit) and still play out the same: the hooks change nothing when no nemesis is
-  present. `stand-regression` and `ailments-identical` hold as before.
+  present. `ailments-identical` holds as before.
 - `test/nemesis.test.ts`: each deed names a foe from a hand-built event log; the chances come from the War's own stream (and the fight's
   is never drawn); each trait comes from its log condition; the log reads an ailment newly laid; at most 3 traits and 2 immunities over a
   thousand generated nemeses; Might +1 a run, never past 10, Normal at half; slaying pays and moves it to the fallen; where a run's nemeses

@@ -46,7 +46,7 @@ async function open1(w, h) {
       seed: 7, crowns: 25000, stones: 40, unlocked: owned, party, pulls: 40, dry: 0, dryMythic: 0,
       castle: { treasury: 5, barracks: 5, armoury: 4, mageTower: 4, stable: 4, library: 5, smithy: 3, chapel: 3, watchtower: 3, hall: 2 }, chapel: true,
       shards: Object.fromEntries(owned.map((k) => [k, 30])), stars: {}, xp: Object.fromEntries(owned.map((k, i) => [k, i < 6 ? xp * 2 : xp])),
-      bestStage: 40, tower: 9, stand: 12, calamity: { best: 3, clears: 1 }, daily: {}, bosses: ['orcWarlord', 'lichKing'], achievements: ['firstWin'], armies: Object.fromEntries(armies.map((a) => [a, cleared])), armySeen: armies,
+      bestStage: 40, tower: 9, calamity: { best: 3, clears: 1 }, daily: {}, bosses: ['orcWarlord', 'lichKing'], achievements: ['firstWin'], armies: Object.fromEntries(armies.map((a) => [a, cleared])), armySeen: armies,
       stash: [], tomes: { small: 4, medium: 2, large: 1 }, opened: [...armies, 'tower', 'castle', 'calamity'], featuresTold: ['autoMerge', 'autoPlace'],
       bonds: { 'knight|paladin': 130, 'cleric|knight': 45, 'archer|wizard': 20 }, scenes: ['opening'],
     }));
@@ -150,7 +150,6 @@ const SCENES = {
   'calamity-camp': async (p) => { await SCENES['calamity-map'](p); await ev(p, () => { const g = window.__game; document.getElementById('home').hidden = true; g.towerView.open(g.run); g.towerView.campCard(); }); await wait(p, 1000); },
   'calamity-shop': async (p) => { await SCENES['calamity-map'](p); await ev(p, () => { const g = window.__game; document.getElementById('home').hidden = true; g.run.gold = 500; g.towerView.open(g.run); g.towerView.shopCard(); }); await wait(p, 1000); },
   'calamity-mapview': async (p) => { await SCENES['calamity-map'](p); await ev(p, () => { const g = window.__game; document.getElementById('home').hidden = true; g.towerView.open(g.run); }); await wait(p, 1500); },
-  'stand': async (p) => { await home(p); await ev(p, () => window.__game.home.go(window.__game.home.hooks.onTower)); await wait(p, 2500); },
   'auto-ask': async (p) => { await home(p); await ev(p, () => window.__game.home.openArmies()); await wait(p, 900); await clickText(p, 'button', '^\\s*Auto'); await wait(p, 600); },
   'pack': async (p) => { await deploy(p); await ev(p, () => document.getElementById('satchelBtn')?.click()); await wait(p, 1600); },
   'pack-foot': async (p) => { await deploy(p); await ev(p, () => document.getElementById('satchelBtn')?.click()); await wait(p, 700); await ev(p, () => document.querySelector('.rmPocket, .rmRow')?.scrollIntoView({ block: 'center' })); await wait(p, 300); },
@@ -160,7 +159,6 @@ const SCENES = {
   'rankup': async (p) => { await home(p); await ev(p, () => window.__game.home.openSheet('knight')); await wait(p, 900); await clickText(p, '#hmSheetBox button, #hmSheetBox [role=button]', 'Rank up|Awaken'); await wait(p, 800); },
   'march-foot': async (p) => { await SCENES.march(p); await scrollIn(p, '#marchCard, #marchCard *'); },
   'party-foot': async (p) => { await SCENES.party(p); await scrollIn(p, '#party, #party *'); },
-  'overlook-sheet': async (p) => { await home(p, 'battle'); await clickText(p, '#home button', 'Last Stand'); await wait(p, 600); },
   'toast': async (p) => { await home(p, 'battle'); await ev(p, () => window.__game.toast?.('A royal proclamation: the toast lane')); await wait(p, 500); },
 };
 
@@ -194,7 +192,7 @@ for (const [w, h] of SIZES) {
   let n = 0;
   for (const name of names) {
     if (n++ % 10 === 9) { await ctx.close(); ({ ctx, page } = await open(w, h)); }
-    else if (n > 1) { await page.evaluate(() => { for (const k of ['legends.run', 'legends.calamity', 'legends.questRun', 'legends.stand', 'legends.tower']) localStorage.removeItem(k); }); await page.reload(); await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 90000 }); await page.waitForTimeout(1500); await page.evaluate(() => document.getElementById('tipSkip')?.click()); }
+    else if (n > 1) { await page.evaluate(() => { for (const k of ['legends.run', 'legends.calamity', 'legends.questRun', 'legends.tower']) localStorage.removeItem(k); }); await page.reload(); await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 90000 }); await page.waitForTimeout(1500); await page.evaluate(() => document.getElementById('tipSkip')?.click()); }
     try {
       await SCENES[name](page);
       if (process.env.PROBE) console.log(await page.evaluate(process.env.PROBE));

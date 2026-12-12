@@ -1,11 +1,10 @@
-// The long campaigns, second half (QUESTS-3, section 6 of `docs/notes/quests-design.md`): six stories of six to eight parts each, every part a
+// The long campaigns, second half (QUESTS-3, section 6 of `docs/notes/quests-design.md`): five stories of six to eight parts each, every part a
 // quest of its own with `slot: 'campaign'` (the first is drawn now and then; each later part goes up as the part before is handed in).
 //
 // - **A Wedding at the Keep** (Gwen, 7 parts, ★2 to ★4): the banns, the guests, the cake, the ogre who was not invited.
 // - **The Night Market** (Kiku, 6 parts, ★3 to ★5): the parade's market, one stall a night (streak parts).
 // - **The Unfinished Map of the Rift** (Ivy Penhallow, 6 parts, ★4 to ★5): every crossing charted; the sixth guardian, no hearts.
 // - **The Long Winter** (the frost-bitten hunter, 7 parts, ★4 to ★5): a winter that will not end, on Elite and up.
-// - **The Siege That Never Ended** (Master Fenwick, 6 parts, ★5): the keep's oldest siege, in the Last Stand.
 // - **The Ninth King** (the Crown, 8 parts, ★5): the king before the first king, on Mythic.
 //
 // Six parts open a quest battle (`../questBattleData/campaigns2.ts`). Pay is crowns and small extras only: the game prices the stones from
@@ -545,134 +544,6 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
     goal: { kind: 'clearArmy', n: 1, army: 'beasts', tier: 2, flawless: true },
     reward: { crowns: 900, chest: 'gold', keepsake: 'The first green shoot, pressed in a book' },
     mood: 'warm',
-  },
-
-  /* ------------------------------------------------------------------ The Siege That Never Ended (Master Fenwick) */
-  {
-    id: 'siegeWall',
-    title: 'The Wall Remembers',
-    giver: 'herald',
-    slot: 'campaign',
-    stars: 5,
-    length: 'campaign',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'level', n: 50 }] },
-    text: 'Reach wave 30 of the Last Stand',
-    offer: [
-      'The keep\'s oldest siege never ended. It only paused, at the thirtieth wave, and I am bound by my office to say so. The wall remembers every blow.',
-      'Reach the thirtieth wave of the Last Stand, and I shall unroll the chronicle to the part where it begins to be about you.',
-    ],
-    going: 'The chronicle is open to the thirtieth page. I have not turned it. I have been told not to, by the page.',
-    done: ['The thirtieth wave! The wall stirred. I heard it. Here begins the true record, and I shall read it to you slowly, with trumpets.'],
-    goal: { kind: 'standWave', n: 30 },
-    reward: { crowns: 700 },
-    mood: 'heroic',
-  },
-  {
-    id: 'siegeBreach',
-    title: 'The Breach, Again',
-    giver: 'herald',
-    slot: 'campaign',
-    stars: 5,
-    length: 'campaign',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'level', n: 50 }] },
-    after: 'siegeWall',
-    text: 'Reach the Last Stand\'s throne room, having held the line on the way',
-    offer: [
-      'In the record the breach opens at the fourth hall and is closed, and then opens again, and is closed, and so on without end. It is a very repetitive chronicle. I am rather sick of it.',
-      'Reach the throne room in a single run, holding the line at an act\'s end on the way, and perhaps the breach will stay shut and the page can turn.',
-    ],
-    going: 'The breach is open in the record. I have put a ribbon in the page so as not to lose my place. The ribbon is on fire.',
-    done: ['The breach has stayed closed, and the page has turned! I have never seen a record so relieved. I have written "at last" in the margin, in my best hand.'],
-    goal: { kind: 'standRoom', n: 4, held: true },
-    reward: { crowns: 780, ores: [{ trait: 'guardian', n: 3 }] },
-    mood: 'petty',
-  },
-  {
-    id: 'siegeSappers',
-    title: 'Sappers in the Cellar',
-    giver: 'herald',
-    slot: 'campaign',
-    stars: 4,
-    length: 'campaign',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'level', n: 50 }] },
-    after: 'siegeBreach',
-    text: 'Hold the line at an act\'s end 4 times',
-    offer: [
-      'The record speaks of sappers under the keep, working at the cellar walls. They dig by night and are never found by day, and the wall is the thinner for every shovelful.',
-      'Hold the line at the end of four acts, and the sappers will hear the stamping above and lose heart. That is how the chronicle says it was done, and I have no better source.',
-    ],
-    going: 'I can hear the digging from the herald\'s stair. I am pretending it is the plumber, and the plumber is cross with me.',
-    done: ['Four holds, and the digging stopped. Not with a bang, but with a polite cough, as of a man who realises he is in the wrong cellar.'],
-    goal: { kind: 'holdLine', n: 4 },
-    goals: [{ kind: 'standWave', n: 25 }],
-    steps: ['Hold the line 4 times', 'Reach wave 25'],
-    oneRun: true,
-    reward: { crowns: 840 },
-    mood: 'funny',
-  },
-  {
-    id: 'siegeMorning',
-    title: 'The Same Morning',
-    giver: 'herald',
-    slot: 'campaign',
-    stars: 5,
-    length: 'campaign',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'level', n: 50 }] },
-    after: 'siegeSappers',
-    text: 'Win the quest battle The Same Morning (Kwame must fight)',
-    offer: [
-      'The siege has one morning it replays: the same bugle, the same ladder against the same stone. The chronicle says that anyone who stands the whole morning on that wall will step out of it into the next.',
-      'Stand the morning with Kwame at the wall. The foes are quicker than they were; they have had the practice. Hold, or end it.',
-    ],
-    going: 'The bugle is blowing in the record, and it is always the same note. I have given it a cup of tea. It did not help.',
-    done: ['The morning ended. The bugle blew the next note, which no one had heard in two hundred years. It was, I regret to say, a rather flat one.'],
-    goal: { kind: 'battle', n: 1, battle: 'siegeMorning' },
-    reward: { crowns: 900, chest: 'silver' },
-    mood: 'eerie',
-  },
-  {
-    id: 'siegeBanners',
-    title: 'The Banners Return',
-    giver: 'herald',
-    slot: 'campaign',
-    stars: 5,
-    length: 'campaign',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'level', n: 50 }] },
-    after: 'siegeMorning',
-    text: 'Reach wave 35 of the Last Stand, and hold the line at an act\'s end twice',
-    offer: [
-      'With the morning ended the old banners are coming back down the road, one by one, from wherever banners go. They want to see the siege out, and they will only be hung once the wall has stood to the thirty-fifth wave.',
-      'Reach wave thirty-five, and hold the line twice on the way. I shall have the hall swept for them.',
-    ],
-    goal: { kind: 'standWave', n: 35 },
-    goals: [{ kind: 'holdLine', n: 2 }],
-    steps: ['Reach wave 35', 'Hold the line twice'],
-    going: 'I have swept the hall nine times. Banners are exacting. They notice a speck.',
-    done: ['Wave thirty-five, and the banners are hung. The hall looks as it did the day it was built, only louder. I shall be sweeping up the feathers for a week.'],
-    reward: { crowns: 980 },
-    mood: 'warm',
-  },
-  {
-    id: 'siegeEnd',
-    title: "The Siege's End",
-    giver: 'herald',
-    slot: 'campaign',
-    stars: 5,
-    length: 'campaign',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'level', n: 50 }] },
-    after: 'siegeBanners',
-    text: 'Reach wave 40 of the Last Stand, and reach the throne room having held the line',
-    offer: [
-      'One last page, and then the siege is over and the chronicle may be shut. It asks only that the keep stand to the fortieth wave and that the throne room be reached with the line held behind you.',
-      'Do that, and I shall write the last sentence in my own hand: "Here the siege ended." I have waited my whole life to write a sentence like that.',
-    ],
-    goal: { kind: 'standWave', n: 40 },
-    goals: [{ kind: 'standRoom', n: 4, held: true }],
-    steps: ['Reach wave 40', 'Reach the throne room, line held'],
-    going: 'The ink is ready, and the pen, and a small flag for the margin. Do not keep an old herald waiting.',
-    done: ['"Here the siege ended." I wrote it, and underlined it, and nobody gainsaid me. Take the keepsake. It is the nib, and it is yours.'],
-    reward: { crowns: 1400, chest: 'gold', keepsake: "The herald's last nib" },
-    mood: 'sad',
   },
 
   /* ------------------------------------------------------------------ The Ninth King (the Crown) */

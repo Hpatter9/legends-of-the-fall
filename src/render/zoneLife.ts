@@ -6,7 +6,7 @@
 // each frame; the board view holds it still when the device asks for reduced motion and moves it at half rate on a battery saver, and a
 // tall thing a fighter stands behind fades so the fighter is never hidden.
 //
-// The art is from the packs (credited in CREDITS.md): the gothic pilaster of the Last Stand's hall, the army road's braziers, statues,
+// The art is from the packs (credited in CREDITS.md): the gothic pilaster, the army road's braziers, statues,
 // bones and rubble, the Undead Tileset's skull totem and crystal shards, the Cave Objects' crystal, gargoyle and summoning circle,
 // DawnLike's coffins, candles and bats, the Underwater Objects' chain, the Medieval Field Work banner and the Pixel Effects' runes.
 
@@ -16,7 +16,7 @@ import type { RiftWorld } from '../sim/sanctuary';
 import { project, type Frame } from './iso';
 import { glow, piece } from './roadArt';
 import { loadImage } from './loadImage';
-import pilasterUrl from '../art/stand/pilaster.png';
+import pilasterUrl from '../art/halls/pilaster.png';
 import totemUrl from '../art/calzones/totem.png';
 import decorUrl from '../art/calzones/decor.png';
 import chainUrl from '../art/calzones/chain.png';

@@ -29,7 +29,6 @@ The row is sized to fit on one line at 360 across with everything in it (336 px)
   tighter.
 - The wrap path is gone: `#hudSpells` is `flex-wrap: nowrap`, its parts `flex: none`. `placeTopHud` still measures the row's real bottom,
   so the bar follows it if a part ever grows.
-- The Last Stand's own row (`#stand .stOrbs`) is not changed, except that its Auto is the same slimmer switch.
 
 ## Quips on a short phone
 

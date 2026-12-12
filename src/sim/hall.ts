@@ -4,7 +4,7 @@
 //   awakened steps): the Guardians, Bulwarks, Wardens and Supports health; the Blades, Vanguards, Beasts and Gunners attack; the Assassins,
 //   Marksmen and Tricksters crit; the Casters and Arcanists skill charge. Each stat is capped (`HALL_CAP`), so a full collection gives about
 //   +9% health, +8% attack, +3% crit and +6% charge (the measure took them down a quarter from the first draft). It is added to every hero's lasting stats (`heroStats`), so it counts wherever those do:
-//   the army runs, the daily, the Last Stand and the quests, but not a duel (`withoutHall`: it would lift the duels past their band); a run
+//   the army runs, the daily and the quests, but not a duel (`withoutHall`: it would lift the duels past their band); a run
 //   whose heroes start bare, the Calamity's, reads none of it.
 // - TRAIT SETS: every hero of a trait owned completes its set, once: stones, crowns and a title (`claimSets`).
 // - RESTED HEROES: a hero who sat out the last three army runs earns half again the XP in its next one (`restedXp`), a nudge to rotate.

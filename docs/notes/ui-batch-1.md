@@ -11,11 +11,10 @@ Four small asks from the owner.
    goal to a destination:
    - `battle` goal: that quest battle (the log's own Fight stays on those rows).
    - `clearDaily`, or any goal with `mode: 'daily'`: the daily's start card.
-   - `standWave`, `standRoom`, `holdLine`, or `mode: 'tower' | 'stand'`: the Last Stand.
    - `calGuardian`, `calClear`, or `mode: 'calamity'`: the Calamity.
    - Fight goals (`wavesWon`, `bossDown`, `kills`, `clearArmy`, `tally`, `ults`, `spells`, `duos`, `teamCombo`, `mvp`): the army the goal
      names (its `army`, `ofArmy`, the army whose boss or foes it names) on its tier, else the war table's next army on Normal: the party
-     screen, ready to march. An army or tier not open yet opens the Armies screen on it; a shut Last Stand or Calamity does the same.
+     screen, ready to march. An army or tier not open yet opens the Armies screen on it; a shut Calamity does the same.
 
    The `never` check in `destinationOf` stops the build when a new goal kind has no destination, and `test/quest-goto.test.ts` runs every
    quest (gives, tales, lost techniques included), every Eidolon chain part and every trial through it, on a fresh save and a fully open one.

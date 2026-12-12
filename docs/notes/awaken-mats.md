@@ -2,7 +2,7 @@
 
 The owner's ask: a hero's awakening should need **materials**, one kind per **class trait**, earned from **Calamity wins**;
 then (the answers to phase A) different armies drop different ores, the Calamity stays the richest source, it should be
-difficult, with small trickles from a first Mythic clear, Last Stand records and gold chests, and old saves paid back.
+difficult, with small trickles from a first Mythic clear and gold chests, and old saves paid back.
 
 ## What it does
 
@@ -55,10 +55,9 @@ another branch, so the table is tied to the map's number and boss, not its scene
   `MID_CHANCE`), the army's last boss 2.5%, 3.5%, 4.5%, 5.5%, 6.5% (`FINAL_CHANCE`), 2 a drop on Legendary and Mythic
   (`BOSS_DROP`). A tier's first clear always pays 2, 3, 4, 6 (Normal to Legendary, `FIRST_CLEAR_ORES`) of the army's kinds;
   a first Mythic clear pays a Rift Cache. Auto-replays drop the same and count them in their summary.
-- **Gold and Mythic chests**: a gold chest (10 stars, and the tower, Last Stand and Calamity gold chests) holds 2 of its army's
+- **Gold and Mythic chests**: a gold chest (10 stars, and the tower and Calamity gold chests) holds 2 of its army's
   ores one time in four, a Mythic chest 3 one time in two (`CHEST_ORES`); other chests none. The shop's chests none.
-- **Last Stand records**: 2 ores of any kind for each tenth wave a run passes for the first time (`standOres`).
-- Every draw has its own side stream (salts `0x0e5a` army, `0x0e5b` boss, `0x0e5c` chest, `0x0e5d` Stand, `0x0e5e`
+- Every draw has its own side stream (salts `0x0e5a` army, `0x0e5b` boss, `0x0e5c` chest, `0x0e5e`
   mini-boss), so every fight, chest and reward rolls as before (`npm run unlock-pace` without `--awaken` prints exactly
   what main does).
 
@@ -76,7 +75,6 @@ with no clear), so it is never paid twice. Heroes already awakened keep their st
 model's dates, the chests as they come, the Calamity tried weekly from day 35 (2 maps, one more a fortnight, no clear) and
 cleared weekly from day 70 (6 bosses and 3 mini-bosses, the cache opened on the hero with the most shards still to awaken),
 a level higher every four weeks. Flags: `--calweek 2` (two Calamity runs a week), `--armyrate`, `--ores "I,II"`, `--caltry`.
-The Last Stand is not in the model (its ores are a trickle).
 
 | Median day (30 seeds) | Before (shards only) | With the ores, 1 Calamity a week | 2 Calamity runs a week |
 |---|---|---|---|
@@ -104,8 +102,7 @@ cut) the first Awakening I came on day 35 and the armies paid 900; halved to kee
   The loss summary (`towerView.ts`) lists the ores too.
 - **An army's card** (`armiesView.ts`): "Rift ores" and its kinds, so players know where to farm.
 - **An army's result screen** (`#oreDrop` in `index.html`, `drawOreGain`): the ores the fight dropped and any cache.
-- **Chests** (`chestStash.ts`): an ore line in the opening, and a tile in Open all's summary. The Last Stand's end card has
-  a "Rift ores" row.
+- **Chests** (`chestStash.ts`): an ore line in the opening, and a tile in Open all's summary.
 
 Pictures (`node tools/awaken/mats-shots.mjs`, the real game at 393x852, 360x780 and 412x915): `docs/samples/awaken-mats-*.png`
 (`panel-short`, `panel-ready`, `panel-pouch`, `pouch`, `recap`, `victory`, `army-card`, `army-result`, `chest`, each with `-360`
@@ -116,16 +113,16 @@ and `-412`), and `awaken-mats-sheet.png`. The phase A mock-ups are `awaken-mats-
 - `src/sim/awakenMats.ts` (new): the ores, the tables, the draws, the meta helpers (`grantOres`, `openCache`, `readOres`,
   `readCaches`, `settleArmyOres`).
 - Sim hooks: `awaken.ts` (the cost), `meta.ts` (the fields and their reading), `tower.ts` (`finishTower` drops,
-  `settleCalamity` pays), `calReward.ts` (the cache, `CLEAR_CACHES`), `armyStars.ts` (chests, `sumLoot.ores`), `stand.ts`
-  (`settleStand`), `autoReplay.ts` (`totals.ores`).
+  `settleCalamity` pays), `calReward.ts` (the cache, `CLEAR_CACHES`), `armyStars.ts` (chests, `sumLoot.ores`),
+  `autoReplay.ts` (`totals.ores`).
 - Page: `src/oreView.ts` and `src/ores.css` (new; `build.mjs` lists the CSS), `awakenView.ts`, `rankUpView.ts`,
   `menuHeroes.ts` (no show for a cache), `calClear.ts`, `calamityView.ts`, `towerView.ts`, `armiesView.ts`, `chestStash.ts`,
-  `standView.ts`, `main.ts` (`settleArmyOres` after `settleArmyRun`, the result and auto summary), `index.html` (`#oreDrop`).
+  `main.ts` (`settleArmyOres` after `settleArmyRun`, the result and auto summary), `index.html` (`#oreDrop`).
 - Art: `src/art/ui/ore/` (Free Mining Pixel 32x32 Icons, tinted by `tools/awaken/ore-icons.py`; credited). The icons and the
   Rift Cache's chest are bundled into game.js as data URLs: no change to the offline list.
 - Tools: `tools/unlockPace.ts` (`--awaken`), `tools/awaken/mats-shots.mjs`, `mats-sheet.py`; phase A's `mats-mock.mjs`.
 - Tests: `test/awaken-mats.test.ts` (13: the ores and tables, the Calamity's drops on the run and its pay on a loss, the
-  cache, the armies' chances and first clears, auto-replay totals, the cost, the chests, the Last Stand, saves and the back
+  cache, the armies' chances and first clears, auto-replay totals, the cost, the chests, saves and the back
   pay); `test/awaken.test.ts` gives its shard tests ores in plenty.
 
 ## Limits
@@ -133,7 +130,7 @@ and `-412`), and `awaken-mats-sheet.png`. The phase A mock-ups are `awaken-mats-
 - The Calamity's map table is by map number and boss; when the void map (`claude/cal-void`) lands, its realm names can be
   added to the table's comments with no rule change.
 - The shop's chests hold no ores (crowns would buy ores); the daily chest none.
-- The model's Calamity dates are its own guesses; the Last Stand's ores are not modelled.
+- The model's Calamity dates are its own guesses.
 
 ## Checks run
 

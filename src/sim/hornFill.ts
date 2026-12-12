@@ -1,6 +1,5 @@
 // What a settled fight of a run brings the War Horn, by mode (EIDOLONS batch 3, docs/notes/eidolons.md; the rules are `warHorn.ts`). The
-// page calls `hornFightOf` as it settles a wave and adds `hornGain` of it to the save; the Last Stand settles its run whole
-// (`standHornGain`). Pure rules: no Pixi, no DOM.
+// page calls `hornFightOf` as it settles a wave and adds `hornGain` of it to the save. Pure rules: no Pixi, no DOM.
 
 import type { Battle } from './battle';
 import type { Run } from './run';

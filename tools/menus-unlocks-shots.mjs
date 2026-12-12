@@ -80,7 +80,7 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   await page.waitForTimeout(1500);
   const kept = await page.evaluate(() => {
     const g = window.__game;
-    return { opened: g.meta.opened, tower: !document.getElementById('hmTower').disabled, calamity: !document.getElementById('hmCalamity').disabled };
+    return { opened: g.meta.opened, calamity: !document.getElementById('hmCalamity').disabled };
   });
   console.log('old save', w, h, JSON.stringify(kept));
   await shot('camp-old-save');

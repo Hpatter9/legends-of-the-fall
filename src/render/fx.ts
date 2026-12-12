@@ -191,11 +191,11 @@ export class Fx {
   /** ARMY-WEAKNESS: when each foe last showed "Weak!" or "Resisted" (the battle's clock). */
   private matchShown = new Map<number, number>();
   /** FIXES-4: a tile's ground layer (over its top, under its props and every fighter: `BoardView.groundAt`), where the tile marks are laid
-   *  so the fighters standing in them show; null off the board. Unset (the Last Stand's baked hall), marks go on `ground`. */
+   *  so the fighters standing in them show; null off the board. Unset, marks go on `ground`. */
   groundAt: (u: number, v: number) => Container | null = () => null;
   /** The layer just over a diagonal row of tiles (`BoardView.groundRow`), for the painted ground loops; null where there are no rows. */
   groundRow: (depth: number) => Container | null = () => null;
-  /** The marks' layer where there are no tile layers: the page that owns this Fx puts it under its fighters (the Last Stand does). */
+  /** The marks' layer where there are no tile layers: the page that owns this Fx puts it under its fighters. */
   readonly ground = new Container();
   private items: Item[] = [];
   /** MERGE-FLAIR: the merge reactions playing, stepped on their own (`stepFlairs`): a merge is between waves, when the rest is still. */
@@ -211,7 +211,7 @@ export class Fx {
   private thudDuration = 0;
   private thudPeakX = 0;
   private thudPeakY = 0;
-  /** No screen shake at all from this Fx (the Last Stand: the page makes its own tiny nudge, `standCam.ts`). */
+  /** No screen shake at all from this Fx (for a page that makes its own nudge). */
   still = false;
   /** A white flash over the whole screen (on the stage, above the board), for a crit or a big kill. */
   readonly flashLayer = new Graphics();
@@ -2210,7 +2210,7 @@ export class Fx {
     });
   }
 
-  /** A hero gains a level in the middle of a fight (the Last Stand): a one-shot burst of light round it, a small pop, and "Lv N" over its head. */
+  /** A hero gains a level in the middle of a fight: a one-shot burst of light round it, a small pop, and "Lv N" over its head. */
   levelUp(unitId: number, level: number): void {
     const sp = this.sprites.get(unitId);
     if (!sp) return;

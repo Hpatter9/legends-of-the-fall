@@ -34,12 +34,12 @@ change to how a run plays.
 
 | Rarity | Frame | How many | Found |
 |---|---|---|---|
-| **Common** | grey | 16 | everywhere relics are now: the road's events and chests, the merchant, the market, the Pale Lady, Last Stand breaks and holds, tower shops, chests, elites, bosses |
+| **Common** | grey | 16 | everywhere relics are now: the road's events and chests, the merchant, the market, the Pale Lady, tower shops, chests, elites, bosses |
 | **Rare** | blue | 8 | the same places, a third as often (each draw is Rare one time in four while a Rare is left unowned) |
 | **Eidolon** | the Eidolon's colour | 18 | the Calamity only (its shops, chests, elites, bosses), as its six sets are now |
 | **Storied** | gold | 6 | only the tower's black altar (a hero lost for one) and the cursed crown road event, as the legendary four are now |
 
-Prices are unchanged for Commons (the merchant's `70 + 4 x stage`, the Stand's `60 + 12 x owned + 3 x wave`); a Rare costs half as much
+Prices are unchanged for Commons (the merchant's `70 + 4 x stage`); a Rare costs half as much
 again.
 
 ## The Chapters of the keep (24 relics, the run's ordinary relics)
@@ -177,8 +177,7 @@ cursed crown on the road, as now.
 
 ## How existing saves convert
 
-Saved runs keep their relics as a list of ids (`run.relics` in the ordinary run, the tower and the Calamity; `StandRun.relics` and
-`heldRelics`; the tower's open `offer`; the Pale Lady's lent `relic`; the Calamity clear card's `relics`). One table, `RELIC_RENAMES`
+Saved runs keep their relics as a list of ids (`run.relics` in the ordinary run, the tower and the Calamity; the tower's open `offer`; the Pale Lady's lent `relic`; the Calamity clear card's `relics`). One table, `RELIC_RENAMES`
 (old id to new id), is applied when each save loads, and duplicates that the merge makes (two old relics into one new one) are dropped
 and **paid back as their price in gold**, so no one loses value. Growing relics start from nothing (a run already under way grows them
 from its next wave). Unknown ids are already skipped by `relicEffects`, so a save from a later version stays safe. No save version bump.
@@ -212,7 +211,7 @@ from its next wave). Unknown ids are already skipped by `relicEffects`, so a sav
 | stormRing | Voltara's Wedding Ring | | | |
 | voidLens | The Calamity's Eye | | | |
 
-(The fortune set moves out of the Calamity into Chapter VI, which the ordinary run, the tower and the Last Stand also draw from; a
+(The fortune set moves out of the Calamity into Chapter VI, which the ordinary run and the tower also draw from; a
 Calamity run that held fortune pieces keeps them, converted. The ids can stay the old ones under new names where the relic is the same
 thing, which keeps the conversion table short; the ids are never shown.)
 
@@ -221,7 +220,7 @@ thing, which keeps the conversion table short; the ids are never shown.)
 - **The prep screen** (built): the strip of icons; a tap opens a **relic card** in place of today's one line: the icon large, the name,
   the rarity, the lore line in italics, the rule, any price in red, a growing relic's value now ("+7% attack now, +15% at most"), and its
   chapter: the four pieces (held ones lit), the two bonuses, and the chapter's line of story.
-- **Offers** (the merchant, the Stand's break, an elite's hoard): the same card, smaller; "Chapter III, 2 of 4 → 3 of 4" as now.
+- **Offers** (the merchant, an elite's hoard): the same card, smaller; "Chapter III, 2 of 4 → 3 of 4" as now.
 - **The Pack** lists them by chapter instead of in the order found.
 - **Not in the fight** (the owner's ask, built). A relic that fires in a fight (the Phoenix's rise, the Warden's Medal, the Harness)
   shows its icon briefly over the hero it touched, so the player sees it work without a strip on screen.
@@ -234,9 +233,9 @@ Most of the new rules are small hooks of the kind the sets already use (`SetHook
 - **Conditions:** no hero fallen yet; a hero at full health; the last hero standing; a boss on the field; the foe under half health; a
   hero placed on the back row or not yet moved; the foe's kind (beasts, Calamity guardians); the first N seconds of a fight.
 - **Growing powers:** an optional `run.relicMarks?: Record<string, number>` (waves won, elites felled, heroes fallen, Phoenix rises),
-  counted at the wave's end in `run.ts` / `stand.ts` / `tower.ts`; old saves have none and start at zero.
+  counted at the wave's end in `run.ts` / `tower.ts`; old saves have none and start at zero.
 - **Prices:** heroes start below full health; foes stronger (the strongest of the wave, bosses, all); prices higher (`market.ts`,
-  `events.ts`, `stand.ts`, the tower's shop); gold lost on a win.
+  `events.ts`, the tower's shop); gold lost on a win.
 - **Triggers:** on a hero's fall (Harness, Book of Names), on a kill (Ash-Tooth, Oath-Ring), every tenth blow (Tempest Ring).
 - **The Unfinished Chronicle:** `setCount` adds one for each chapter with at least one piece.
 - Voltara's Wedding Ring draws its struck hero from its own side stream (`mixSeed(seed, <new salt>, wave)`), so no other draw changes.
@@ -254,7 +253,7 @@ spend, Ember of the Great Hall for a party with no healer).
 - **Measured.** A new `npm run relic-balance` (in the shape of `npm run balance`): each relic alone, on the same party, against the
   classic armies at hero levels 10, 30 and 60, 40 boards each; the mean waves reached and the win rate, against no relic and against
   today's Whetstone. A Common should land within half a wave of the Whetstone; a Rare up to one wave above; a Storied two. Then the
-  modes as a whole: `npm run stand-balance` (the Last Stand), the tower and the Calamity's sweeps, before and after, to show runs end
+  modes as a whole: the tower and the Calamity's sweeps, before and after, to show runs end
   where they ended before.
 - **The sets.** The chapters' two and three bonuses stay as they are (they were tuned), so the sets' power does not move; only the
   pieces change. The bound echo is new and measured with `--eidolon`.
@@ -303,4 +302,4 @@ Shield), and many relics share a tile.
 8. **A relic in the fight:** a small icon over the hero when one fires (the Phoenix, the Medal, the Harness). *Recommend:* yes; it is
    brief, so the fight screen stays clear as asked.
 9. **Build it in one go or two?** *Recommend:* two: first the Chapters and Storied relics with the new card and the conversion (the
-   ordinary run, the tower, the Last Stand), then the Eidolon reliquaries and the bound echo for the Calamity.
+   ordinary run, the tower), then the Eidolon reliquaries and the bound echo for the Calamity.

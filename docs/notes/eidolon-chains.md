@@ -44,7 +44,7 @@ streams, and the chains draw nothing at all.
   once the chain before it is done and its own opening holds. A chain is done when bound at the Summoner, or when its Eidolon is bound some
   other way (the `?eidolons=all` dev flag), so the flag never leaves a chain hanging.
 - **Begun** by the prologue (`beginChain`, the page's call as it ends). **The parts go in order** (`noteChains`, beside `noteQuests` in
-  `settleRun` and at the Last Stand's end): the part going counts a settled fight with the quests' own `goalGain` (a practice replay counts
+  `settleRun`): the part going counts a settled fight with the quests' own `goalGain` (a practice replay counts
   nothing; losing never takes progress away); done, it finds its piece (`Meta.quests.pieces`), pays its reward (a bronze chest, as the
   design asks) and the next part begins from nothing.
 - **The chain's quest battle** runs on the quest battles' machinery (its strength, cast, seed, save slot, Try again, practice replays): it

@@ -72,8 +72,6 @@ place to look at and gets none; a spell cast by Auto gets none.
 
 ### Not done
 
-- **The Last Stand** has its own camera (`standCam.ts`) and is unchanged: there an ultimate still plays without a camera move, as it
-  did (its moment has no `room`).
 - The Eidolon's strike frame does not read each Eidolon's effect size: it uses the foes' side of the board (most of the screen's
   width) for all, and the full width for a staged one. Only Askel is staged so far.
 

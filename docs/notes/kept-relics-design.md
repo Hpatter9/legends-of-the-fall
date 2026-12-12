@@ -227,7 +227,7 @@ The gear system is about 6,000 lines in 27 files of its own, and touches about 1
 | **The fight's info card** (`unitInfoRules.ts gearLines`) | Lists worn pieces | Lists the three relics instead. |
 | Gear on the fighters' sprites (`render/gearTex.ts`) | Trophy and gear textures | Gone. |
 | **Chests** (star, daily, shop, quest; `armyStars.ts`, `chestShop.ts`, `quests.ts`) | A gear piece by chance | Relic shards. |
-| **Calamity clear** (`calReward.ts`), tower and Stand gear chances | A Legendary or Mythic piece | Legendary shards; the Stand's chance becomes shards. |
+| **Calamity clear** (`calReward.ts`) and tower gear chances | A Legendary or Mythic piece | Legendary shards. |
 | **Comeback advice** (`comeback.ts`) | "Gear up" card to the Equipment tab | "Set your relics" card to the War Council. |
 | **Tutorials** (`tutorialRules.ts`, `firstStepsRules.ts`) | Lines about gear | A new "Relics" tutorial at the first unlock. The gear lines go. |
 | **Codex** (`codexView.ts`, named Legends) | Renown verses of the Legends | The Reliquary page. The Legends' verses go with them. **(Q)** Keep the Legends as story only? |
@@ -237,7 +237,7 @@ The gear system is about 6,000 lines in 27 files of its own, and touches about 1
 
 ---
 
-## 6. The run relics (Last Stand and Calamity)
+## 6. The run relics (the Calamity)
 
 There are 48 today:
 
@@ -245,13 +245,13 @@ There are 48 today:
 - 6 Storied;
 - 18 Eidolon relics in reliquaries.
 
-They last one run, are bought and found in the Last Stand and the Calamity, and all 48 have painted icons.
+They last one run, are bought and found in the Calamity, and all 48 have painted icons.
 
 | Choice | For | Against |
 |---|---|---|
-| A. Retire them all | One relic idea in the game | The Last Stand and the Calamity lose their best between-fight choice and are tuned around it (the Stand's late growth was raised for it). 48 painted icons are wasted. |
+| A. Retire them all | One relic idea in the game | The Calamity loses its best between-fight choice and is tuned around it. 48 painted icons are wasted. |
 | B. Fold them all into the kept collection | One idea | 48 + 20 is too many to collect, and most are built for one run's choices (growth by waves, Chapters), not a loadout of three. |
-| **C. Keep them as their own thing, renamed "Boons"** (recommended) | The modes keep their tuning and art. The kept 20 stay a clean collection of three-to-carry. Players see two different words for two different things. | Some renaming across the Stand's and the Calamity's pages. |
+| **C. Keep them as their own thing, renamed "Boons"** (recommended) | The mode keeps its tuning and art. The kept 20 stay a clean collection of three-to-carry. Players see two different words for two different things. | Some renaming across the Calamity's pages. |
 
 **Recommendation: C.** The run relics are renamed **Boons**: "Boons of the road", found and spent within a run. The three strongest are
 **folded into the kept 20** and leave the Boon pool, with their painted icons:
@@ -321,7 +321,7 @@ Phases 2 and 3 can ship together if the owner wants to see the whole loop at onc
    relics be worth more?
 2. **Summoning:** should stones buy relic shards (a Relic Altar beside the heroes'), or should stones stay for heroes alone?
 3. **The Reliquary:** in the Armoury's place, keeping its attack bonus, with small relic bonuses by level. Or plain?
-4. **Run relics:** rename them "Boons" and keep them in the Last Stand and the Calamity, with the best three folded into the 20? Is "Boons"
+4. **Run relics:** rename them "Boons" and keep them in the Calamity, with the best three folded into the 20? Is "Boons"
    the word?
 5. **The named Legends** (Hester's one-of-a-kind pieces with their verses): pay them back as Legendary shards, and keep their verses in the
    codex as story, or let them go?

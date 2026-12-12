@@ -44,7 +44,6 @@ reached. Three kinds:
 | Auto-replay summary `#autoSum` | `main.ts` | flow | hidden, rows kept | hidden, rows and finds removed |
 | Chest, Open all `.chestShow` | `chestStash.ts` | flow | removed, timers cleared | the same, through the stack; a finished screen under it closes as it opens |
 | Spire / Calamity summary | `towerView.ts` `showSummary` | flow | emptied by `close()` | the same, through the stack |
-| Last Stand end card | `standView.ts` | flow (inside the Stand) | left filled under the hidden Stand, its count-ups running, and its 900 ms timer could show it over a new Stand | `closeEnd` on leaving and on standing again: timer cleared, count-ups stopped, emptied |
 | Hero's first reveal `.tarotReveal` | `summonTarot.ts` | moment | removed, timers and sprite loop stopped | the same, in the stack |
 | Earned hero's arrival | `earnedArrival.ts` | moment | removed, loops stopped | the same, in the stack |
 | Unlock / end card `.rvCard` | `revealCard.ts` | moment | removed; one replaced by another was taken away without finishing: its key listener stayed (eating the next Escape, Enter or Space) and its wait never ended | a card already up is finished first; in the stack |
@@ -60,9 +59,9 @@ reached. Three kinds:
 | Cinematics `#cutscene` | `render/sceneView.ts` | moment | each film's Pixi app destroyed, its listeners removed; the one shared HUD kept, hidden | unchanged: the HUD is the player's, reused by every film |
 | Event cards `#events` | `events.ts` | flow over the board | hidden and emptied | unchanged |
 | Calamity hero pick, daily card, starter pick, tome sheet, spellbook, talents, pact gallery, piece card | their views | moments | removed | unchanged |
-| Home `#home`, party `#party`, Last Stand `#stand`, spire map `#towerMap` | | places | hidden (the home kept drawn under a screen fading in over it, `handOff`) | unchanged |
+| Home `#home`, party `#party`, spire map `#towerMap` | | places | hidden (the home kept drawn under a screen fading in over it, `handOff`) | unchanged |
 
-Left open on purpose: the places (home, its tabs, the party, the stall, the spire's map, the Last Stand's page) and the one cinematic
+Left open on purpose: the places (home, its tabs, the party, the stall, the spire's map) and the one cinematic
 HUD, which the player comes back to; the trophy wall (`trophyWall.ts`), a place's panel rebuilt on each opening. `#ask` (one line of
 text) is left as it was.
 
@@ -97,7 +96,7 @@ flat through the tour, no errors (`close-screens-chest-sizes.png`: the chest at 
 ## Files
 
 `src/screens.ts`, `src/screenRules.ts` (new); `src/main.ts` (the result card's close, the auto summary, `window.__screens`);
-`src/recapView.ts`, `src/chestStash.ts`, `src/towerView.ts`, `src/standView.ts` (flow screens); `src/summonTarot.ts`,
+`src/recapView.ts`, `src/chestStash.ts`, `src/towerView.ts` (flow screens); `src/summonTarot.ts`,
 `src/earnedArrival.ts`, `src/revealCard.ts`, `src/rankUpView.ts`, `src/eidolonBinding.ts` (moments); `src/home.ts`, `src/party.ts`,
 `src/settings.ts`, `src/gacha.ts` (closed places' sheets emptied); `test/close-screens.test.ts`; `tools/close-screens/probe.mjs`;
 `docs/samples/close-screens-*`.

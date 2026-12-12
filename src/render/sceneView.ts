@@ -270,7 +270,7 @@ class Hud {
 }
 
 let sharedHud: Hud | null = null;
-/** Whether any player has a scene up now (the page and the Last Stand each have one; only one plays at a time). */
+/** Whether any player has a scene up now (only one plays at a time). */
 let anyBusy = false;
 
 /** One actor on the stage: its shadow and its sprite. */

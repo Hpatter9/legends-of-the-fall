@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sceneSeconds, SCENES, SCENE_ORDER, type Scene } from '../src/sim/sceneScripts';
 import { direct, linesOf, MAX_REACTS, REACT_S, WEATHER_OF } from '../src/sim/cineDirector';
-import { actScene, arrivalScene, ARRIVAL_LINES } from '../src/sim/cineMoments';
+import { arrivalScene, ARRIVAL_LINES } from '../src/sim/cineMoments';
 import { QUEST_BATTLES } from '../src/sim/questBattleData';
 import { ARMIES } from '../src/sim/armies';
 import { BOSS_TITLES } from '../src/render/bossTitles';
@@ -17,7 +17,7 @@ import { blipsBetween, cutVeil, emphasis, frame, outVeil, PAUSE, pressOf, HOLD_S
 const ANGLES = ['wide', 'medium', 'two', 'close', 'extreme', 'ots', 'low', 'high', 'dutch'];
 const CUTS = ['cut', 'match', 'fade', 'smash', 'flash', 'dissolve'];
 
-/** Every scene there is: the table, the quest stories before and after, the arrivals and the act cards. */
+/** Every scene there is: the table, the quest stories before and after, and the arrivals. */
 function everyScene(): Scene[] {
   const out = SCENE_ORDER.map((id) => SCENES[id]);
   for (const qb of QUEST_BATTLES) {
@@ -25,7 +25,6 @@ function everyScene(): Scene[] {
     out.push(qb.before(cast), qb.after(cast));
   }
   for (const boss of Object.keys(BOSS_TITLES)) out.push(arrivalScene(boss, UNITS[boss]?.name ?? boss, BOSS_TITLES[boss], 'volcano'));
-  out.push(actScene('II', 'The Library', 'ruins', 'Mind the candles.', null, 2, false), actScene('IV', 'The Throne Room', 'dungeon', 'Here we hold.', 'Mehh.', 1, true));
   return out;
 }
 
@@ -224,7 +223,7 @@ test('every army has its first march, with its warlord, a title card and a smash
   }
 });
 
-test('the arrivals and the act cards are short films that end in a smash cut; every boss with a title has its own line', () => {
+test('the arrivals are short films that end in a smash cut; every boss with a title has its own line', () => {
   for (const boss of Object.keys(BOSS_TITLES)) {
     assert.ok(ARRIVAL_LINES[boss], boss);
     assert.ok(ARRIVAL_LINES[boss].length <= 100);
@@ -234,10 +233,6 @@ test('the arrivals and the act cards are short films that end in a smash cut; ev
     assert.ok(sc.shots.some((s) => s.angle === 'low' && s.title?.name === 'Name'));
     assert.equal(sc.out, 'smash');
   }
-  const act = actScene('III', 'The Chapel', 'temple', 'Kneel later.', null, 2, false);
-  assert.equal(act.shots[0].title?.over, 'Act III');
-  assert.ok(sceneSeconds(act) <= 10);
-  assert.ok(actScene('II', 'The Library', 'ruins', null, null, 0, false).shots.length >= 1, 'with nobody left standing, still a card');
 });
 
 test('the quest stories are cut as films: an opening, a boss from below with its title, every line framed', () => {

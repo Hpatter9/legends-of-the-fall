@@ -51,15 +51,15 @@
   half a point of the pool's share for each point of charge), traits and gear `charge` (pool refill), Battle Cry (fills pools). Texts
   of traits, relics, combos and talents speak of pools.
 
-### The page (`src/heroBar.ts`, `src/main.ts`, `src/standView.ts`, `src/battleUi.css`, `src/render/`)
+### The page (`src/heroBar.ts`, `src/main.ts`, `src/battleUi.css`, `src/render/`)
 
 - **The hero bar** replaces the bench in a fight: a tile a hero (portrait in the ultimate's ring, violet filling, gold when ready;
   health; the pool, blue mana or gold stamina; pips 1 and 2, lit when the skill can be paid for, pip 2 greyed out while skill 2 is locked (it read "10" until FX-CLEAR); the
   name), "TAP" on a ready tile and "Lv 30" on a locked one, a turning ring while an order waits, a shake when it lapses, greyed
-  when fallen; the **Auto** switch is the last tile. The king's spell cards are half as tall. Six to ten heroes (the Last Stand's
-  eight, a Calamity's ten) take two rows. Text is 12 px and never bold. The ready glow is steady and the ring breathes (scale only:
+  when fallen; the **Auto** switch is the last tile. The king's spell cards are half as tall. Six to ten heroes (a Calamity's ten)
+  take two rows. Text is 12 px and never bold. The ready glow is steady and the ring breathes (scale only:
   `test/no-flicker.test.ts` forbids looping brightness); reduced motion stills the ring.
-- **The Last Stand** has the same bar in two rows above its buttons; **the Calamity's** fights use the page's bar.
+- **The Calamity's** fights use the page's bar.
 - **On the field:** a hero's pool bar (blue or gold) and ultimate sliver under its health bar; a form or guise swaps the fighter's
   sheet (`Unit.look`: the Werewolf's white and black wolves, the Druid's treant at her grade, the Kitsune's foe); wraiths are their
   foe's sheet in a pale ghost tint; a foe turned to stone is grey; the standard is the castle courtyard's banner; ramparts and
@@ -193,7 +193,7 @@ the marks' words.
 "Before" is `main` as this branch started from it (a copy of it played with the same tools and seeds); "after" is this branch.
 The tools: `node tools/balance.mjs --heroes-only --games 12000 [--hero-level 30 --hero-stage 39]` (heroes), `SAVES=32 node
 tools/curve/run.mjs cell ...` (armies), `node tools/balance.mjs --no-tables --calamity --attempts 150`, `node tools/dailyRate.mjs --days
-60`, `node tools/stand-balance.mjs --levels 1,10,20,30,60,100 --attempts 60` (30 before).
+60`.
 
 **Hero parity** (each hero's win share against the average in fights of five; the owner's band is now 6 points):
 
@@ -228,19 +228,6 @@ were far too easy (30 runs: 90/87/73/63/63/50, and `test/calamity.test.ts`'s "a 
 **The daily** (60 dates, a fresh save; cleared with hearts / without): before 72% / 53%; kits alone 63% / 47%; after `DAILY_START`
 (`src/sim/daily.ts`) 0.57 to **0.55**: 73% / 55%.
 
-**The Last Stand** (median wave the king fell in; the target about 4, 10, 13, 22, 26, 35). With the kits alone the middle levels
-fell short (the waves' bosses at 10, 20 and 25 are walls); `BOSS_START` (`src/sim/stand.ts`) 0.5 to **0.45** and
-`WAVE_GROWTH_LATE` 0.11 to **0.07** (this changes the numbers in `last-stand.md`'s "Waves grow faster, then ease"):
-
-| Level | 1 | 10 | 20 | 30 | 60 | 100 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Before | 4 | 10 | 13 | 22 | 26 | 35 |
-| Kits alone | 4 | 10 | 10 | 19 | 21 | 27 |
-| After | 4 | 10 | 12 | 20 | 22 | 40 |
-
-The Last Stand's runs are noisy (a boss wave either falls or it does not: the same knobs measured twice at 30 runs gave level 100
-24 and 40), and level 20 to 60 sit a wave or a few short of the target; a later pass could tune the stand's bosses on their own.
-`test/stand-regression.test.ts` is re-pinned (its fights have heroes in them, whose kits change them).
 
 ---
 
@@ -372,7 +359,7 @@ draws from the fight's main stream.
 ## 4. Auto, replay and headless runs
 
 - **`b.autoUlt`** on the battle. **Unset means auto**, so every headless caller (tests, `npm run balance`,
-  `tools/heroSweep.ts`, `tools/tries`, the autoplay bot of `autoplay.ts`, the Last Stand's `standAi.ts`) auto-fires
+  `tools/heroSweep.ts`, `tools/tries`, the autoplay bot of `autoplay.ts`) auto-fires
   without any change, exactly as they do now.
 - **The page** sets `b.autoUlt` from the player's toggle, kept in `Meta.ultAuto?: boolean` (optional: an old save has none
   and gets the default). **Auto-replay always sets it on**, whatever the toggle says.
@@ -568,8 +555,8 @@ casters; the Paladin's vow is best with squishy back-liners. Section 9 says how 
 
 ### Saves
 
-Compatible, no version bump: `Meta.ultAuto?: boolean` is the one new field (missing = the default). Run, spire, Calamity
-and Stand saves keep `charge`/`charge2` with a reading that accepts their old values. Talent node ids, tier data,
+Compatible, no version bump: `Meta.ultAuto?: boolean` is the one new field (missing = the default). Run, spire and
+Calamity saves keep `charge`/`charge2` with a reading that accepts their old values. Talent node ids, tier data,
 `combosSeen`, gear and shards are unchanged. A test loads a 0.169.0 save of each kind and plays a wave.
 
 ### Balance
@@ -589,9 +576,7 @@ and by hand. The plan, in order, each step measured before the next:
 5. **The Calamity** (`--calamity`): skill 2 opens at in-run level 10, mid-run; check the bosses' fights and the
    ascensions.
 6. **The daily** (`dailyArmy`): check its ten waves at the levels players bring.
-7. **The Last Stand** (`stand.ts`, `standAi.ts`): heroes guard posts, so blinks, jumps, Wheel About and Trade Places must
-   respect the post leash; `stand.test.ts`, `stand-regression.test.ts`.
-8. **The spire** (`--tower`) last.
+7. **The spire** (`--tower`) last.
 
 Manual play is balanced at auto (the bot's play); a player who times ultimates well should do a little better, never
 worse. **The band.** The owner's earlier rule is every hero within 4 points of the average; the owner now says heroes
@@ -616,8 +601,8 @@ Ordered so each step builds, type-checks and passes its tests before the next.
    Soul; statues; raised and flooded tiles as a timed overlay on `b.board`; the standard, kegs, wraiths). Tests: one file
    an archetype group (`test/kits-*.test.ts`), each skill doing what its line says, and determinism.
 5. **The systems that read the meter.** `tierSkills.ts`, `talents.ts`/`talentsDeep.ts` (texts), `traits.ts` (`charge`),
-   `equipment.ts`/`equipFx.ts`, `combos.ts`, `spells.ts` (Battle Cry fills pools), `bossPhases.ts` check, `standAi.ts`.
-   Run their tests: `npm test -- tier talents traits equip combos spells stand`.
+   `equipment.ts`/`equipFx.ts`, `combos.ts`, `spells.ts` (Battle Cry fills pools), `bossPhases.ts` check.
+   Run their tests: `npm test -- tier talents traits equip combos spells`.
 6. **The renderer.** `unitView.ts` (pool bar under the health bar, blue or gold; form sheets; raised and flooded tiles
    in `boardView.ts`), `fx.ts`/`skillFx.ts`/`abilityArt.ts`/`individualReleases.ts` (the reused signatures),
    `soundRules.ts` (cues for the new events).
@@ -653,8 +638,7 @@ reduced motion turns the pulse into a steady glow.
 2. **The balance band:** keep every hero within 4 points of the average, or widen to 6 now that heroes need not be equal?
 3. **Warlock as a summoner?** The owner named him; this design makes him the leech and gives the summoner role to the
    Beastmaster and the Reaper. Say if the Warlock should bind an imp instead.
-4. **Ultimates by tap and Auto in the Last Stand and the Calamity:** same rules everywhere (proposed), or always auto in
-   one of them?
+4. **Ultimates by tap and Auto in the Calamity:** the same rules as everywhere (proposed), or always auto there?
 5. **The ultimates' frequency:** about one per hero per wave, as proposed, or rarer and bigger?
 6. **New art:** about 25 of the 45 new skills want new painted signatures (FX-004); are shared wind-ups acceptable until
    then?
@@ -675,10 +659,10 @@ Wizard, Cleric, at 393x852), and the mock-up was painted over it with PIL.
   skills cast; a season of nine level-30 fights is deterministic and 35 of the 45 cast both skills; two vowed Paladins),
   `hero-kits-looks.test.ts` (every new skill has a look), `hero-kits-saves.test.ts` (old saves and runs load and play). Tests whose
   rules changed were updated to the new rules (charge paid from the pool, skill 2 at level 10, the gaps); the parity band went from
-  4 to 6 (the owner's answer); `stand-regression.test.ts` is re-pinned.
+  4 to 6 (the owner's answer).
 - `node tools/kits/shots.mjs`: every check ok and no page errors at 393x852, 360x780 and 412x915, reduced motion, a locked bar, the
-  Last Stand and the Calamity, and the five kit scenes. Screenshots: `docs/samples/hero-kits-{bar,ready,tapped,auto}[-360|-412].png`,
-  `hero-kits-locked.png`, `hero-kits-reduced.png`, `hero-kits-stand[-360|-412].png`, `hero-kits-calamity[-360|-412].png`,
+  Calamity, and the five kit scenes. Screenshots: `docs/samples/hero-kits-{bar,ready,tapped,auto}[-360|-412].png`,
+  `hero-kits-locked.png`, `hero-kits-reduced.png`, `hero-kits-calamity[-360|-412].png`,
   `hero-kits-{werewolf-shift,beastmaster-pack,reaper-wraiths,time-witch-rewind,dread-pirate-kegs}.png`.
 - The balance tools as listed under "The balance, before and after".
 
@@ -686,7 +670,5 @@ Wizard, Cleric, at 393x852), and the mock-up was painted over it with PIL.
 
 1. **The level-10 step.** Skill 2 makes a level-10 hero much stronger (stage 24's win share went from about 23% to 33%); the
    armies were retuned at their recommended levels, but say if the step should be smaller.
-2. **The Last Stand** sits a little short at levels 20 to 60 (12, 20, 22 against 13, 22, 26). STAND-002 (`claude/stand-harder`)
-   also changes `src/sim/stand.ts`; whichever merges second should re-measure.
-3. **FX-004:** the 45 new skills' own paintings (the list above), the ones marked **first** before the rest.
+2. **FX-004:** the 45 new skills' own paintings (the list above), the ones marked **first** before the rest.
 

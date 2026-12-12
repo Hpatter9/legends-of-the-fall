@@ -234,7 +234,7 @@ What it measures (`CLIMB_ARMIES=4 npm run balance -- --no-tables --climb --saves
 | Daily, no hearts | 63% | 60% | 67% |
 
 A whole seven-piece kit is worth +4% (Common) to +29% (Mythic) at army 1 and +5% to +43% at army 7, against the old three's +4% to +25% and
-+12% to +37%. Only the daily's identity hash moved (re-recorded); the Last Stand's bars were not touched.
++12% to +37%. Only the daily's identity hash moved (re-recorded).
 
 **The king's spells.** The king's-spells branch tunes the same two shared knobs against its own spells; whichever lands second multiplies:
 final = this batch's value × the spells' ratio (beasts 2.3 × 1.025, daily 0.77 × 1.057), then re-checks the beasts-at-23 test and the daily rate.

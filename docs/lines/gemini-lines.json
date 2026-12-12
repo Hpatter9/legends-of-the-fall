@@ -2534,7 +2534,6 @@
     "Tip: spending crowns on castle upgrades yields permanent benefits. Upgrading the treasury makes coins multiply.",
     "Tip: check the tavern between campaigns. Heroes often loiter there complaining about their boots and wages.",
     "Tip: meteors solve many tactical dilemmas. When in doubt, call down a flaming boulder from the heavens.",
-    "Tip: Last Stand tests endurance against endless waves. The king must survive at all costs; his tea depends on it.",
     "Tip: hearts revive fallen parties automatically. Use them wisely, as dignity is not restored upon revival.",
     "Tip: relics provide strange and wondrous boons. If a relic hums ominously, store it away from your purse.",
     "Tip: bosses hit in wide sweeps. Spreading heroes across distinct tiles reduces catastrophic group flattening.",
@@ -2652,8 +2651,6 @@
     "flawless": "Not a single bruise recorded. Even the armourers feel slightly cheated.",
     "perfect": "The stars align in perfection. They have formally requested apple slices.",
     "stage10": "Ten stages cleared! The enemy has begun circulating a petition about working hours.",
-    "stage20": "Stage twenty! The opposing warband has requested urgent mediation from the guild.",
-    "stage30": "Thirty stages! The enemy has resorted to employing casual agency workers.",
     "yokaiOnly": "Strictly spirit folk in the ranks. A total coincidence, we assure the church.",
     "threeStar": "Three identical heroes merged. It is not witchcraft, it is aggressive personnel management.",
     "relics5": "Your pockets rattle like an ironmonger's cart. The heroes beg you to walk quietly.",
@@ -2666,8 +2663,6 @@
     "stars50": "Fifty stars gathered. Dusting and polishing not covered by royal decree.",
     "daily1000": "Five daily bosses felled. The enemy has set an alarm to avoid you entirely.",
     "daily": "Same time tomorrow? The enemy warlord has already marked it in his calendar.",
-    "tower1": "Up the spiral stairs. Watch your footing, and mind the trailing goat droppings.",
-    "tower20": "Twenty floors ascended! The mechanical lift remains perpetually out of order.",
     "recruiter": "A full roster assembled. Duchess was neither consulted nor given veto power."
   },
   "hero_story": {
@@ -6540,144 +6535,6 @@
         }
       ]
     },
-    "spire:10": {
-      "title": "Floor 10: Deceptive Facades",
-      "blurb": "The endless spire reveals its tenth floor, proving considerably roomier than the architecture suggested.",
-      "cast": {
-        "hero": "hero",
-        "mate": "party:1",
-        "duchess": "duchess"
-      },
-      "shots": [
-        {
-          "caption": "Floor 10",
-          "lines": [
-            {
-              "who": "narrator",
-              "text": "The spire reveals its tenth landing, and the interior is alarming in its defiance of exterior masonry."
-            }
-          ]
-        },
-        {
-          "caption": null,
-          "lines": [
-            {
-              "who": "hero",
-              "text": "I could have sworn the entire tower was only twenty feet wide from the garden path."
-            },
-            {
-              "who": "mate",
-              "text": "Everything appears deceptively compact from the outside, Colin. Especially your tactical plans."
-            }
-          ]
-        },
-        {
-          "caption": null,
-          "lines": [
-            {
-              "who": "duchess",
-              "text": "Mehh."
-            },
-            {
-              "who": "narrator",
-              "text": "The goat had, as with all previous storeys, arrived twenty minutes ahead of the vanguard."
-            }
-          ]
-        }
-      ]
-    },
-    "spire:25": {
-      "title": "Floor 25: The Floating Summit",
-      "blurb": "Twenty-five storeys climbed, and the pinnacle appears to have acquired an extra storey.",
-      "cast": {
-        "hero": "hero",
-        "mate": "party:1",
-        "duchess": "duchess"
-      },
-      "shots": [
-        {
-          "caption": "Floor 25",
-          "lines": [
-            {
-              "who": "narrator",
-              "text": "Twenty-five floors ascended, yet the upper parapet appears to have grown an additional terrace."
-            }
-          ]
-        },
-        {
-          "caption": null,
-          "lines": [
-            {
-              "who": "hero",
-              "text": "I was under the distinct impression we were approaching the ornamental weather vane."
-            },
-            {
-              "who": "mate",
-              "text": "The weather vane has been relocated three storeys higher. It sends its warmest personal apologies."
-            }
-          ]
-        },
-        {
-          "caption": null,
-          "lines": [
-            {
-              "who": "duchess",
-              "text": "Mehh."
-            },
-            {
-              "who": "narrator",
-              "text": "The goat had, as with all previous storeys, arrived twenty minutes ahead of the vanguard."
-            }
-          ]
-        }
-      ]
-    },
-    "spire:50": {
-      "title": "Floor 50: The Spiralling Masonry",
-      "blurb": "Fifty landings conquered, and the steps appear to be developing a cheerful personality of their own.",
-      "cast": {
-        "hero": "hero",
-        "mate": "party:1",
-        "duchess": "duchess"
-      },
-      "shots": [
-        {
-          "caption": "Floor 50",
-          "lines": [
-            {
-              "who": "narrator",
-              "text": "Fifty storeys behind you. The spiral steps have begun undulating with alarming enthusiasm."
-            }
-          ]
-        },
-        {
-          "caption": null,
-          "lines": [
-            {
-              "who": "hero",
-              "text": "I am fairly certain the fourth step from the landing just attempted to shake my hand."
-            },
-            {
-              "who": "mate",
-              "text": "It is merely attempting to be hospitable, Arthur. Do try to return the courtesy."
-            }
-          ]
-        },
-        {
-          "caption": null,
-          "lines": [
-            {
-              "who": "duchess",
-              "text": "Mehh."
-            },
-            {
-              "who": "narrator",
-              "text": "The goat had, as with all previous storeys, arrived twenty minutes ahead of the vanguard."
-            }
-          ]
-        }
-      ]
-    },
     "form:orcWarlord": {
       "title": "Orc Warlord: Second Form",
       "blurb": "A formidable chieftain assumes his second phase with explosive slow-motion fury.",
@@ -8032,77 +7889,5 @@
         }
       ]
     }
-  },
-  "king": {
-    "waveStart": [
-      "Hold the line, my brave subjects! My throne is remarkably draughty!",
-      "Another wave arrives! Do try not to let them touch the velvet drapery!",
-      "Stand firm! Remember, your king is watching with supportive concern!",
-      "Here they come again! Strike them firmly and maintain proper decorum!",
-      "Protect the centre! I have several very important proclamations to draft!",
-      "Banish these ruffians! They haven't even paid the standard bridge toll!"
-    ],
-    "bossWave": [
-      "Good heavens, that one is enormous! Drop everything and hit it!",
-      "A chieftain approaches! Show him why our taxes are so high!",
-      "Look at the size of that club! Mages, kindly apply heavy fire!",
-      "He looks exceptionally bad-tempered! Do not let him near the royal person!",
-      "By the crown, that is a monstrous brute! Heroes, earn your pensions!",
-      "A warlord in the field! Someone fetch my heavy sceptre and a meteor!"
-    ],
-    "hurt": [
-      "Ow! That clipped my crown! Mind the royal jewels, you barbarian!",
-      "Insolence! You have struck an anointed sovereign!",
-      "Ouch! That will leave a most undignified bruise on my regal shins!",
-      "Guards! A villain has breached the royal perimeter!",
-      "I say! That was entirely uncalled for!",
-      "Confound it! My ermine trim has been singed!"
-    ],
-    "lowHp": [
-      "The crown is slipping! Protect your monarch, you scoundrels!",
-      "I am feeling distinctly light-headed! Fetch a cleric and a cordial!",
-      "If I perish, the tax records are hidden behind the pantry shelf!",
-      "My kingdom for a healing potion! Or a moderately large wooden shield!",
-      "Hold them off! The royal knees are beginning to buckle!",
-      "The dynasty is flashing before my eyes! Rally, heroes, rally!"
-    ],
-    "waveCleared": [
-      "Splendid work! Consider your weekly rations marginally increased!",
-      "A magnificent repulse! My heart has almost returned to normal rhythm!",
-      "Huzzah! The scoundrels have been scattered like autumn leaves!",
-      "Exemplary violence, heroes! The crown expresses its sincere gratitude!",
-      "The perimeter holds! Sweep the debris and prepare for the next lot!",
-      "Well struck! Now, where did I place my royal cup of chamomile?"
-    ],
-    "fallen": [
-      "The crown has fallen... Tell the court historian I went down swinging...",
-      "Darkness descends... Who will feed Duchess her afternoon thistles...",
-      "Alas, the keep is breached... My reign was glorious, if rather noisy...",
-      "The throne topples... Remember me as a king who liked good fireworks...",
-      "Defeated on the carpet... This was not covered in the coronation oath...",
-      "Everything goes black... Mind the step on your way to the dungeon..."
-    ]
-  },
-  "last_stand_foes": {
-    "waveStart": [
-      "They put the king right in the middle! First one to nick the crown gets lunch!",
-      "Surround them from all sides! The contract said nothing about fair play!",
-      "Charge the centre! The little crowned fellow looks like he can't run!",
-      "Swarm the hill! There are more of us than they have arrows!",
-      "Cut through the bodyguards! The sovereign has the fancy purse!",
-      "Attack from north and south! Let's get this done before the rain starts!",
-      "All together now! Don't let the wizard start waving his stick!",
-      "Forward, you lot! Management is watching from behind the treeline!"
-    ],
-    "bossWave": [
-      "Make way for the boss! He hasn't had his porridge and he's furious!",
-      "The warlord has arrived! Clear a path or he'll step on your head!",
-      "Here comes the big lad! Flatten the king and tear down the tent!",
-      "The chieftain is in the field! Look busy and follow his swing!",
-      "Heavy support is here! Bash down the tin knights and seize the monarch!",
-      "The boss says double rations if we bring him the royal signet ring!",
-      "Tremble, keep-dwellers! The master of the warband comes for your sovereign!",
-      "Clear the flanks! When the boss charges, he doesn't know how to steer!"
-    ]
   }
 }

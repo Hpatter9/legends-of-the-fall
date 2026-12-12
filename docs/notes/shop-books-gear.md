@@ -51,7 +51,7 @@ for later is at the end. Every new save field is optional; the save version is n
   points lost (missing is full, so every old piece is whole). Durability `DUR[grade] + level` (Common 30 to Mythic 90; 31 to 110).
   `settleWear` after each wave: every piece worn by a hero placed on the board loses 1, won or lost; a hero that fell loses 1 more on
   its armour; auto-replay waves at half (`AUTO_WEAR`, kept in halves). Benched heroes lose nothing; runs whose heroes start bare (the
-  spire, the Calamity: `run.local`) do not wear the lasting kit. The Last Stand wears each wave its guard fought, once at its end.
+  spire, the Calamity: `run.local`) do not wear the lasting kit.
 - **States:** good; **worn** at 25% or less (`WORN_AT`): full strength still (the owner's decision), amber bar and badge; **broken**
   at nothing: `equipStats` skips it (no stats, ability or set count), `bestFor` passes it over (a broken piece worn scores nothing).
   Nothing is destroyed. Combining makes a fresh piece.
@@ -69,8 +69,8 @@ for later is at the end. Every new save field is optional; the save version is n
   (`from`), with its title, kind, rarity and history. **Who reads what** is one table, `READS`: 22 heroes read Manuals, 5 Grimoires,
   8 Hymnals, 10 Bestiaries, and everyone reads the Universal books (the owner's decision: one kind each).
 - **Study** (`src/sim/books.ts`): a hero reads a book from its sheet (`startStudy`; the copy leaves the bag). Each wave it fights in
-  (placed when the wave settles, won or lost, in any mode: `settleStudy`, hooked beside the XP in `main.ts` and at the Last Stand's
-  end) is a fight of study. Lengths `STUDY`: Common 5, Uncommon 8, Rare 12, Legendary 20, less 8% a Library level (rounded up);
+  (placed when the wave settles, won or lost, in any mode: `settleStudy`, hooked beside the XP in `main.ts`) is a fight
+  of study. Lengths `STUDY`: Common 5, Uncommon 8, Rare 12, Legendary 20, less 8% a Library level (rounded up);
   students at once: 1, 2 from Library 1, 3 from 3, 4 at 5 (`studentCap`). Putting a book down, or changing books, sends it back to
   the bag with its progress kept (`Meta.studyKept`). Done: the skill joins the kind's skill book (`Meta.learned`), and the wave card
   says "Kwame learned Whirlwind" (and "Kwame: Whirlwind, 2 fights left" before).

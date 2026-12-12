@@ -40,15 +40,15 @@ test('the fire, the table, the cart and the notice boards are on screen and clea
     // (the stash's mount sits over the cart, inside the frame)
     const s = c.stash;
     assert.ok(s.x >= 0 && s.x + s.w < c.cx && s.y > 0 && s.y + s.h <= c.cart.y);
-    for (const p of [c.places.tower, c.places.daily, c.places.calamity]) {
+    for (const p of [c.places.daily, c.places.calamity]) {
       const b = p.plate;
       assert.ok(b.x >= 0 && b.x + b.w <= w && b.w === PLACE.plate.w && b.y > 0, 'a plate is on the screen');
       assert.ok(p.box.x >= 0 && p.box.x + p.box.w <= w && p.box.y >= 0, 'the tap box is on the screen');
       assert.ok(p.box.w >= 96 && p.box.h >= 96, 'a generous tap box');
       assert.ok(b.y + b.h < c.fire.y - 40, 'places stand above the fire');
     }
-    const { tower, daily, calamity } = c.places;
-    assert.ok(tower.plate.x + tower.plate.w + 8 <= calamity.plate.x && calamity.plate.x + calamity.plate.w + 8 <= daily.plate.x, 'the three plates stand at least 8px apart');
+    const { daily, calamity } = c.places;
+    assert.ok(calamity.plate.x + calamity.plate.w + 8 <= daily.plate.x, 'the two plates stand at least 8px apart');
   }
 });
 

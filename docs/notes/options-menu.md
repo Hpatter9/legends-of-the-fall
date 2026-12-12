@@ -24,8 +24,8 @@ Every setting is saved exactly as before (`legends.settings`, same fields), so o
 in `parseSettings` changed. The rows themselves are the old row builders, only grouped (`PAGES`, `pageRows`, `go`).
 There is no reduced-motion switch, export or import in the game, so those groups the brief suggested are not invented.
 
-The tools that opened the ruler sheet straight from Settings (`tools/rulers/check.mjs`, `tools/settings-menus/shots.mjs`,
-`tools/stand/depth-shots.mjs`) now tap the Ruler and Duchess row first.
+The tools that opened the ruler sheet straight from Settings (`tools/rulers/check.mjs`, `tools/settings-menus/shots.mjs`)
+now tap the Ruler and Duchess row first.
 
 ## Updates and notes (`src/updates.ts`)
 

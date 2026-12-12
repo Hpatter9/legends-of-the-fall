@@ -197,36 +197,6 @@ if (want(7)) {
   verdict('daily: Home mid-fight', await music(page));
   await ctx.close();
 }
-// 8. The Last Stand: leave mid-wave; and the king's fall, then Home from its end card
-if (want(8)) for (const how of ['leave', 'fall']) {
-  const { ctx, page } = await boot();
-  await homeNow(page);
-  await page.waitForTimeout(800);
-  await page.evaluate(() => document.getElementById('hmTower')?.click());
-  await page.waitForTimeout(2500);
-  await tap(page, /^Auto fill$/);
-  await page.waitForTimeout(300);
-  await tap(page, /^To the keep$/);
-  await page.waitForTimeout(2500);
-  await page.evaluate(() => document.querySelector('.stStart')?.click());
-  await page.waitForTimeout(3000);
-  console.log('      Last Stand on', JSON.stringify(await music(page)));
-  if (how === 'leave') {
-    await page.evaluate(() => document.querySelector('.stLeave')?.click());
-    await page.waitForTimeout(500);
-    await tap(page, /^Leave$/);
-  } else {
-    await page.evaluate(() => document.querySelector('.stLeave')?.click());
-    await page.waitForTimeout(500);
-    await tap(page, /^Give up$/);
-    await page.waitForFunction(() => [...document.querySelectorAll('button')].some((x) => x.textContent.trim() === 'Stand again' && x.offsetWidth > 0), {}, { timeout: 90000 }).catch(() => {});
-    console.log('      Last Stand over', JSON.stringify(await music(page)));
-    await page.evaluate(() => { const again = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Stand again'); [...(again?.parentElement?.children ?? [])].find((x) => x.textContent.trim() === 'Home')?.click(); });
-  }
-  await settle(page);
-  verdict(`Last Stand: ${how === 'leave' ? 'left mid-wave' : 'given up, Home from the end card'}`, await music(page));
-  await ctx.close();
-}
 // 9. A Calamity spot: Home mid-fight, and the map
 if (want(9)) {
   const { ctx, page } = await boot();
