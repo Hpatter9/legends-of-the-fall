@@ -52,8 +52,9 @@ player can start reaches wave 20.
 
 Gravesong, the Legendary whose only source was the Last Stand's wave 40, has no source left: it is listed only for a save that found it.
 
-The Last Stand's share of the hidden modes' summoning stones (`GONE_SHARE`, 0.4) stays paid for good in the daily chest and the
-Legendary first-clear chest, so the pace of collecting heroes is unchanged; only the Calamity's share would go back if it is shown again.
+The Last Stand's share of the moved summoning stones (`GONE_SHARE`, 0.4) is the Long Road's now (LONG-ROAD, 0.755.0): its waystones pay
+it, and with the road off it is paid in the daily and Legendary first-clear chests as before, so the pace of collecting heroes is
+unchanged. The Calamity's share goes back if the Calamity is shown again.
 
 ## Old saves (`src/sim/standGone.ts`)
 

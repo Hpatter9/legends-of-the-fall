@@ -134,7 +134,9 @@ test('shards come from stones and the armies\' rare drop: no other source calls 
   // quests, and how many, is tested in `quests-content.test.ts`)
   // (the Nemesis War's Spoils, the owner-approved expansion design (2.11): an unlock shard for six War Trophies, one a week at most,
   // `council.ts` `buyShard`; the cap is tested in `council.test.ts`)
-  assert.deepEqual(callers.sort(), ['src/sim/armyDrops.ts', 'src/sim/council.ts', 'src/sim/devGrant.ts', 'src/sim/meta.ts', 'src/sim/quests.ts'], 'only pullOnce (the stone draw), the armies\' rare drop, a few quests\' rewards, the War\'s Spoils and the Developer page\'s grant give shards');
+  // (LONG-ROAD, the owner-approved design: a few of the Long Road's waystones pay a hero's shards, once ever each, `road.ts` `passWaystone`;
+  // which and how many is tested in `long-road.test.ts`)
+  assert.deepEqual(callers.sort(), ['src/sim/armyDrops.ts', 'src/sim/council.ts', 'src/sim/devGrant.ts', 'src/sim/meta.ts', 'src/sim/quests.ts', 'src/sim/road.ts'], 'only pullOnce (the stone draw), the armies\' rare drop, a few quests\' rewards, the War\'s Spoils, the Long Road\'s waystones and the Developer page\'s grant give shards');
 });
 
 test('crowns buy no pull; chests give stones (every chest source), and a stone is the only way to a shard', () => {

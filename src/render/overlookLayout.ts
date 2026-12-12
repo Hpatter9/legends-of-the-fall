@@ -27,6 +27,8 @@ export function overlookLayout(w: number, h: number): Camp {
       //  the scene's bottom corner, its foot level with the enemy banner's beside it, not floating over the cliff)
       daily: place(w - DAILY_ICON - 8, h - DAILY_FOOT - DAILY_ICON, DAILY_ICON, DAILY_ICON),
       calamity: place(w - 116, 4, 108, Math.max(112, Math.round(h * 0.23))),
+      // (LONG-ROAD: the Long Road's signpost, a piece of its own on the left of the scene, below the painted watchtower)
+      road: roadPlace(h),
       // (CLIFF-ROAM: Hester's Stall has left the ledge for the tavern, so the heroes have its ground to wander; `cliffRoam.ts`)
     },
     buttonTop: h - 60,
@@ -37,6 +39,17 @@ export function overlookLayout(w: number, h: number): Camp {
 export const DAILY_ICON = 56;
 /** The gap under the Daily's icon to the scene's foot (DAILY-LOW: was 68, which left it floating halfway up the cliff). */
 export const DAILY_FOOT = 12;
+
+/** LONG-ROAD: the Long Road's signpost on the Overlook: its picture (the stand-in signpost, 37 x 74) over a plate, on the scene's left
+ *  below the painted watchtower and clear of the heading, the ledge and the heroes. */
+export const ROAD = { w: 104, sign: 78 };
+export const ROAD_PLATE = 38;
+function roadPlace(h: number): Place {
+  const x = 6;
+  const top = Math.round(h * 0.215);
+  const foot = top + ROAD.sign;
+  return { x: x + ROAD.w / 2, foot, box: { x, y: top, w: ROAD.w, h: ROAD.sign + ROAD_PLATE }, plate: { x, y: foot, w: ROAD.w, h: ROAD_PLATE } };
+}
 
 /** The actual army's field troops, excluding its bosses, in first-seen order. */
 export function overlookCrew(army: Army): string[] {
