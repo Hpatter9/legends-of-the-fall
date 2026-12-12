@@ -165,3 +165,9 @@
 .roadMapCanvas { position: absolute; inset: 0; display: block; touch-action: none; cursor: grab; }
 .roadMapCanvas:active { cursor: grabbing; }
 .roadMapLine { margin: 0; min-height: 2.5em; font-size: var(--om-small); line-height: 1.25; color: #d9cfb6; text-align: center; }
+/* the ways on as compact rows, one under another, the icon at the left of the title and its line, so the map keeps its room */
+.roadPage .omGrid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.roadPage .omChoice { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 10px; align-items: center; min-height: 0; padding: 6px 10px; }
+.roadPage .omChoice .omIco { grid-row: 1 / span 2; width: 30px; height: 30px; margin: 0; object-fit: contain; }
+.roadPage .omChoice b { font-size: 14.5px; }
+.roadPage .omChoice .omLine { grid-column: 2; }
