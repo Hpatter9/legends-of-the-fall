@@ -4,6 +4,9 @@
 // older screens (gacha, modes, achievements, settings, castle upgrades); it only reads and changes the Meta through the
 // sim's own functions.
 
+import { goingLine, plateLine, ROAD_NAME } from './roadRules';
+import { LONG_ROAD, roadOpen } from './sim/road';
+import signpostUrl from './art/castle/signpost.png';
 import { sweepUrl } from './sweepIconRules';
 import { pointsFree } from './sim/kingTree';
 import { drawKingBadge } from './kingBadge';
@@ -135,6 +138,10 @@ export interface HomeHooks {
   /** WEEKLY-TRIAL: opens the Weekly Trial's card. */
   onTrial(): void;
   onTower(): void;
+  /** LONG-ROAD: opens the Long Road's page (its signpost on the Overlook). */
+  onRoad?(): void;
+  /** LONG-ROAD: the road stage a run saved on the road stands on, or null. */
+  roadSaved?(): number | null;
   /** Opens the calamity: the saved run's map, or the choice of a starting hero. */
   onCalamity(): void;
   /** A line about the tower's or the calamity's saved run ("Floor 7 · continue"), or null when there is none going. */
@@ -1160,6 +1167,19 @@ export class Home {
     swapIn(this.camp.dailySlot, this.camp.dailySlot.querySelector('.cpPlace'), daily);
     swapIn(this.camp.trialSlot, this.camp.trialSlot.querySelector('.cpPlace'), trial);
     if (tower) swapIn(this.camp.towerSlot, this.camp.towerSlot.querySelector('.cpPlace'), tower);
+    // (LONG-ROAD: the Long Road's signpost, a piece of its own on the Overlook's left: shut and dimmed until 15 army stars, then its best stage
+    //  on its plate, or the stage a run saved on it stands on)
+    const roadGoing = this.hooks.roadSaved?.() ?? null;
+    const roadUp = LONG_ROAD.on && (roadOpen(m) || roadGoing !== null);
+    this.camp.roadSlot.hidden = !LONG_ROAD.on;
+    if (LONG_ROAD.on) {
+      const line = plateLine(m, roadGoing !== null ? goingLine(roadGoing) : null);
+      const road = place('hmRoad', roadUp ? 'road' : 'road locked', 'Long Road', line, `${ROAD_NAME}: ${line}`, () => this.go(() => this.hooks.onRoad?.()));
+      road.prepend(icon(signpostUrl, 'cpRoadSign'));
+      road.disabled = !roadUp;
+      this.camp.roadSlot.classList.toggle('shut', !roadUp);
+      swapIn(this.camp.roadSlot, this.camp.roadSlot.querySelector('.cpPlace'), road);
+    }
     if (calamity) swapIn(this.camp.calamitySlot, this.camp.calamitySlot.querySelector('.cpPlace'), calamity);
     // (CLIFF-ROAM: Hester's Stall left the cliff for a corner of the tavern's hearth hall; its marks moved to the Heroes tab and the tavern)
     this.camp.update(m, party, { army: next, boss: boss.name, sheet: boss.sheet });

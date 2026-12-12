@@ -64,7 +64,7 @@ export const AUTO_SHARE = 0.5;
  *  other mode is a separate game and counts nothing: the daily, quest battles, the spire, the Calamity and the Last Stand (whose end card no
  *  longer settles its tally, `standView.ts`). A run with no mode is an ordinary army run. */
 export function useShare(mode: { kind: string; practice?: boolean } | undefined, auto: boolean): number {
-  if (mode && mode.kind !== 'army') return 0;
+  if (mode && mode.kind !== 'army' && mode.kind !== 'road') return 0;
   return auto ? AUTO_SHARE : 1;
 }
 

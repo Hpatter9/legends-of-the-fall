@@ -1,0 +1,111 @@
+// LONG-ROAD reach (docs/notes/long-road-1.md): how far a bot gets on the Long Road at a hero level and a castle. Each save walks the road as a
+// player would: from the beginning, on past every waystone with its warband; a lost stretch is begun again from its waystone with the stage's
+// gold budget (a fresh warband), and after `--tries` lost tries of one stretch the save stops there. Its reach is the furthest stage won. The
+// heroes do not level as they go (the level is the cell's), the bot hires, merges and casts as the balance tools' does.
+//
+//   node tools/long-road/reach.mjs [--levels 10,20,30,40,60] [--castles none,half,maxed] [--saves 6] [--tries 4] [--talents] [--max 300]
+import '../joint/off';
+import '../trait-perks/env';
+import '../tactics/off';
+import { fight, playOut } from '../../src/sim/battle';
+import { BUILDINGS, maxLevel, newCastle, type BuildingId, type Castle } from '../../src/sim/castle';
+import { boostOf, finish, isBossRun, noteFight, startStage, type Owned, type Run } from '../../src/sim/run';
+import { heroRank } from '../../src/sim/meta';
+import { levelOfKind } from '../../src/sim/levels';
+import { heroStats } from '../../src/sim/talents';
+import { autoDeploy, autoRound } from '../../src/sim/autoplay';
+import { ratingOf } from '../../src/sim/stars';
+import { maybeSpells, savedAt } from '../autoplay';
+import { roadBudget, roadStageOf, startRoad, walkOn, ROAD_CURVE, STRETCH } from '../../src/sim/road';
+import { castleRank } from '../../src/sim/keepMap';
+import { mixSeed } from '../../src/sim/rng';
+import { learn, tierNodes } from '../../src/sim/talents';
+import type { Meta } from '../../src/sim/meta';
+
+const flag = (k: string): string | undefined => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : undefined);
+const LEVELS = (flag('--levels') ?? '10,20,30,40,60').split(',').map(Number);
+const CASTLES = (flag('--castles') ?? 'none,half,maxed').split(',');
+const SAVES = Number(flag('--saves') ?? 6);
+const TRIES = Number(flag('--tries') ?? 4);
+const MAX = Number(flag('--max') ?? 300);
+const TALENTS = process.argv.includes('--talents');
+if (flag('--start')) ROAD_CURVE.start = Number(flag('--start'));
+if (flag('--early')) ROAD_CURVE.early = Number(flag('--early'));
+if (flag('--late')) ROAD_CURVE.late = Number(flag('--late'));
+if (flag('--knee')) ROAD_CURVE.knee = Number(flag('--knee'));
+const PARTY = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];
+
+function castleOf(kind: string): Castle {
+  const c = newCastle();
+  if (kind === 'none') return c;
+  for (const id of Object.keys(BUILDINGS) as BuildingId[]) c[id] = kind === 'maxed' ? maxLevel(id) : Math.ceil(maxLevel(id) / 2);
+  return c;
+}
+
+/** One stretch of a run, played to its end: true when its last boss fell. */
+function playStretch(meta: Meta, run: Run, castle: Castle): boolean {
+  while (!run.over) {
+    autoRound(run, meta, false);
+    const b = startStage(run);
+    // (with talents, the heroes fight with what they learnt, as the balance tool's deep levels do)
+    autoDeploy(b, run, meta, TALENTS ? (h: Owned) => boostOf(h, heroRank(meta, h.kind), levelOfKind(meta, h.kind), heroStats(meta, h.kind)) : undefined);
+    fight(b);
+    maybeSpells(b, meta, castle);
+    playOut(b);
+    noteFight(run, b);
+    finish(run, b.phase === 'won', ratingOf(b, isBossRun(run)).stars);
+  }
+  return !!run.cleared;
+}
+
+/** A save's walk: returns its furthest stage won and the tries each stretch it reached took. */
+function walk(meta: Meta, castle: Castle, save: number): { best: number; tries: number[] } {
+  let from = 0;
+  let best = 0;
+  const tries: number[] = [];
+  let run = startRoad(PARTY, castle, mixSeed(save, 0x7a0d, 0), 0);
+  let n = 0;
+  while (best < MAX) {
+    n++;
+    const ok = playStretch(meta, run, castle);
+    const leg = run.mode?.kind === 'road' ? run.mode.leg : 1;
+    best = Math.max(best, ok ? leg * STRETCH : roadStageOf(run) - 1);
+    if (ok) {
+      tries.push(n);
+      n = 0;
+      from = leg;
+      run = walkOn(run);
+      continue;
+    }
+    if (n >= TRIES) {
+      tries.push(n);
+      break;
+    }
+    run = startRoad(PARTY, castle, mixSeed(save, 0x7a0d, from * 100 + n), from);
+  }
+  return { best, tries };
+}
+
+const median = (xs: number[]): number => {
+  const s = [...xs].sort((a, b) => a - b);
+  return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+};
+
+console.log(`The Long Road's reach (the recruits' party: ${PARTY.join(', ')}; ${SAVES} saves a cell, ${TRIES} tries a stretch at most; curve start ${ROAD_CURVE.start}, x${ROAD_CURVE.early} a stretch to stretch ${ROAD_CURVE.knee}, then x${ROAD_CURVE.late}${TALENTS ? '; every talent the level opens' : ''})`);
+console.log(`restart budgets: ${[1, 2, 3, 4, 5].map((n) => `stage ${n * STRETCH}: ${roadBudget(n)}`).join(' · ')}`);
+const head = ['level', ...CASTLES.map((c) => `castle ${c} (rank ${castleRank({ castle: castleOf(c), keep: { plots: {} } } as unknown as Meta)})`)];
+console.log(head.map((h, i) => (i ? h.padStart(30) : h.padEnd(8))).join(''));
+for (const L of LEVELS) {
+  const cells = CASTLES.map((c) => {
+    const castle = castleOf(c);
+    const bests: number[] = [];
+    for (let save = 1; save <= SAVES; save++) {
+      const meta = savedAt(L, PARTY, save);
+      meta.castle = { ...castle };
+      if (TALENTS) for (const k of PARTY) for (const t of [1, 2, 3, 4, 5, 6, 7] as const) for (const node of tierNodes(k, t)) learn(meta, k, node.id);
+      bests.push(walk(meta, castle, save * 1000 + L).best);
+    }
+    return `${median(bests)} (${Math.min(...bests)} to ${Math.max(...bests)})`;
+  });
+  console.log([String(L).padEnd(8), ...cells.map((c) => c.padStart(30))].join(''));
+}

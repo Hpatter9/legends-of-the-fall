@@ -215,6 +215,10 @@ test('the Castle opens at 6 stars; the Chapel, and the spellbook with it, still 
 
 test('the hidden modes\' stones are moved to the daily and the Legendary first clear, and go back as a mode is shown: the total never doubles', async () => {
   const { MOVED_SHARE, MOVED_STONES, hiddenStoneShare, movedStones, setStonesMoved } = await import('../src/sim/hiddenModes');
+  // (LONG-ROAD: with the Long Road on, the Last Stand's part is no longer moved (its waystones pay it); these checks are the modes' own,
+  //  with the road off, and the road's part is checked at the end)
+  const { LONG_ROAD } = await import('../src/sim/roadSave');
+  LONG_ROAD.on = false;
   const { chestStones, CONQUEST_SHARE, FIRST_CLEAR_CHEST, openChest } = await import('../src/sim/armyStars');
   const { CHEST_STONES, DAILY_CHEST_STONES } = await import('../src/sim/unlockRules');
   // (RELEASE-TRIM: the Conquest chest's share moved to an army's Legendary first-clear chest; the regrouped Warband's is in the daily
@@ -254,4 +258,15 @@ test('the hidden modes\' stones are moved to the daily and the Legendary first c
   assert.equal(movedStones('daily'), 0);
   setStonesMoved(true);
   assert.equal(movedStones('daily'), MOVED_STONES.daily);
+  // (LONG-ROAD: the road on, both modes hidden: only the Calamity's part is moved, a whole stone at a time, each chest in turn, so a run
+  //  of chests holds the share itself)
+  LONG_ROAD.on = true;
+  assert.equal(hiddenStoneShare(), MOVED_SHARE.calamity);
+  let days = 0;
+  for (let k = 0; k < 1000; k++) days += movedStones('daily', k);
+  assert.equal(days, Math.round(1000 * MOVED_STONES.daily * MOVED_SHARE.calamity));
+  let legends = 0;
+  for (let k = 0; k < 10; k++) legends += movedStones('legend', k);
+  assert.equal(legends, Math.round(10 * MOVED_STONES.legend * MOVED_SHARE.calamity));
+  for (let k = 0; k < 50; k++) assert.ok([0, 1].includes(movedStones('daily', k)), 'a stone or none');
 });

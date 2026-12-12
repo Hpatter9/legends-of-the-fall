@@ -63,6 +63,8 @@ export interface Army {
   pay: number;
   /** Crowns for the army's first clear (on top of its waves). */
   clear: number;
+  /** LONG-ROAD: the foes' speed on top of the tier's (a lap of the Long Road, `road.ts`); missing is 1, as every real army's is. */
+  speed?: number;
 }
 
 const wave = (...foes: string[]): Wave => ({ foes });
@@ -308,7 +310,8 @@ export function waveBoost(a: Army, n: number, tier = 0): Stage {
     boss = { size: w.boss === 'final' ? 1.5 : 1.3, hp: want.hp / def.hp, atk: want.atk / def.atk, ...(w.boss === 'final' ? { phase: t.phaseAt ?? PHASE_AT, ...(t.surge ? { surge: t.surge } : {}) } : {}) };
   }
   const lift = (tier > 0 ? a.tierLift?.[tier] ?? 1 : 1) * (t.answer ?? 1);
-  return { foes: { hp: k * t.hp * lift, atk: k * t.atk * lift, ...(t.speed !== 1 ? { speed: t.speed } : {}) }, boss, area: a.area };
+  const speed = t.speed * (a.speed ?? 1);
+  return { foes: { hp: k * t.hp * lift, atk: k * t.atk * lift, ...(speed !== 1 ? { speed } : {}) }, boss, area: a.area };
 }
 
 /**
