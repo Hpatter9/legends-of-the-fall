@@ -81,3 +81,16 @@ main menu".
   - `back-<w>`: the app opened again, its card at the camp.
   - `two-a-<w>` and `two-b-<w>`: the Mage Tower's first level finishing on the deploy screen, and Home tapped. Its gate card shows, then
     its 15 spells on one card, one after the other and never together.
+
+## QUIET-NOTICES 2: names never split inside a word
+
+At 360 across, "Thunderclap" on the spells card broke as "Thundercla / p". The fix:
+- A name on the card now breaks only at its spaces (`word-break: keep-all`, no hyphens, no `overflow-wrap`).
+- The cell's column is a little wider than its emblem (22 px, not 14 px).
+- A name whose longest word is still wider than its cell takes the type a step smaller, then another (`fitNames` in `spellTierCard.ts`:
+  `fit1`, `fit2`). It runs as the card is built and again once the game's font has loaded.
+
+`tools/quiet-notices/shots.mjs` now checks every spell in the game: the 80 of `SPELL_IDS`, read from the sim's own list. Each is shown on
+the card at each of its three cell sizes (6, 12 and 15 a card) at the three phones. The check fails on any word drawn across two lines, or
+any name wider than its cell. Shot: `names-<w>`. Against a build with the old wrapping, it fails on "Earthquake", "Thunderclap" and
+"Moonbeam" at 360.

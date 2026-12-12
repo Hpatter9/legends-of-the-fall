@@ -4,12 +4,13 @@
 //   2 midrun-<w>     a fight while the Treasury's upgrade finishes: it stands, and nothing shows in the fight
 //   3 back-<w>       the app closed mid-run and opened again: the camp, and the Treasury's "Built" card, kept on the device, a beat later
 //   4 two-a-<w>      the Mage Tower's first level finishes on the deploy screen (nothing shows); Home tapped: the Mage Tower's own card first
+//   6 names-<w>      QUIET-NOTICES 2: every spell in the game on the card, at each of its three cell sizes: no name split inside a word
 //   5 two-b-<w>      ... closed: then its fifteen spells, one card; never two cards at once
 // Checks: one card for many spells; nothing in a run; shown at the camp; one at a time; the card never scrolls nor scrolls the page
 // sideways; no page error.
 //
 //   npm run web && node tools/quiet-notices/shots.mjs
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { serve, launch } from '../calmap/lib.mjs';
 
 const ROOT = process.env.ROOT ?? 'out/web';
@@ -102,6 +103,40 @@ const closeCard = async (page) => {
   await page.locator('.omVeil .omBack').first().click();
   await wait(page, 300);
 };
+
+/** QUIET-NOTICES 2: every spell in the game (read from the sim's own list), for the names check. */
+const ALL_SPELLS = JSON.parse(readFileSync('src/sim/spells.ts', 'utf8').match(/export const SPELL_IDS: SpellId\[\] = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
+/** Every spell's name shown on the card in cards of `per` (the count picks the cell size: 6 large, 12 mid, more small); for each name, a
+ *  word drawn on more than one line, or a name wider than its cell. */
+const nameFaults = (page, per) => page.evaluate(async ([ids, per]) => {
+  const faults = [];
+  for (let i = 0; i < ids.length; i += per) {
+    const spells = ids.slice(i, i + per);
+    while (spells.length < per) spells.push(ids[spells.length % ids.length]);
+    window.__game.notices.hooks.show({ kind: 'spells', tiers: [{ tier: 1, spells }] }, () => {});
+    await document.fonts.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const card = document.querySelector('#spellTier .om');
+    for (const n of card.querySelectorAll('.stName')) {
+      const text = n.firstChild;
+      const cell = n.parentElement.getBoundingClientRect();
+      const r = n.getBoundingClientRect();
+      if (n.scrollWidth > n.clientWidth + 1 || r.left < cell.left - 1 || r.right > cell.right + 1) faults.push(`${n.textContent} (too wide, ${card.dataset.size})`);
+      let at = 0;
+      for (const word of n.textContent.split(' ')) {
+        const range = document.createRange();
+        range.setStart(text, at);
+        range.setEnd(text, at + word.length);
+        const tops = new Set([...range.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top)));
+        if (tops.size > 1) faults.push(`${n.textContent} (“${word}” split, ${card.dataset.size})`);
+        at += word.length + 1;
+      }
+    }
+    document.querySelector('#spellTier')?.dispatchEvent(new Event('omclose'));
+    document.querySelector('#spellTier')?.remove();
+  }
+  return faults;
+}, [ALL_SPELLS, per]);
 
 for (const [w, h] of SIZES) {
   // ---- 1. the camp: a Mage Tower upgrade (level 2) finishes: its spells, one card
@@ -205,6 +240,17 @@ for (const [w, h] of SIZES) {
     check(tc.spells > 12 && !tc.scrolls && tc.inside && !tc.sideways, `${w}: its ${tc.spells} spells on one card that fits (${tc.heads.join(' | ')})`);
     await closeCard(page);
     check((await cards(page)).owed.length === 0, `${w}: nothing left owed`);
+    await ctx.close();
+  }
+  // ---- 6. QUIET-NOTICES 2: every spell name in the game, at each cell size: never split inside a word, never wider than its cell
+  {
+    const { ctx, page } = await open(w, h, save(2));
+    const faults = [...(await nameFaults(page, 6)), ...(await nameFaults(page, 12)), ...(await nameFaults(page, 15))];
+    check(faults.length === 0, `${w}: all ${ALL_SPELLS.length} spell names whole at the three cell sizes${faults.length ? ': ' + faults.join('; ') : ''}`);
+    // (the shot: the names at the smallest cell, the card that holds the most)
+    await page.evaluate((ids) => window.__game.notices.hooks.show({ kind: 'spells', tiers: [{ tier: 1, spells: ids }] }, () => {}), ALL_SPELLS.filter((id, i) => i % 5 === 0).slice(0, 15));
+    await wait(page, 700);
+    await shot(page, 'names', w);
     await ctx.close();
   }
 }
