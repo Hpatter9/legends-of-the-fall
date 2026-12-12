@@ -41,7 +41,7 @@ as they were. Hand casting, the King page, the king's level and the new start fo
 
   The damage grows with the foes (`kingMight`) and the rank as every king's blow does.
 - **Basics**: `Spell.basic`, free on a 5 s cooldown; each cast gives `BASIC_MANA` (1) back; what will not fit spills (to the Decree when one is
-  armed). The fight's orbs, the spellbook and the Last Stand show "Free".
+  armed). The fight's orbs and the spellbook show "Free".
 - **The Mage Tower has seven levels** (80, 160, 280, 450, then 1,000, 2,500 and 6,000 crowns; 3 h, 8 h and 24 h to build, the existing table).
   Levels 1 to 4 fill the mana 12% faster each as before (`MANA_LEVELS`); levels 5 to 7 start each army fight with one more mana each
   (`towerMana`, `Stage.manaStart`; unset below level 5, so those fights play as before). The castle's ledger and pills say so.
@@ -73,7 +73,7 @@ as they were. Hand casting, the King page, the king's level and the new start fo
   sixteen wear borrowed looks), `spells` and `spells-more` (Basics cost nothing), `castle` (the Mage Tower may go past five), `chapel` (the
   tower's first level teaches Rally), `nemesis-regression` (re-pinned).
 - Ran: `npm run typecheck`; `npm test -- spell king-spells school castle chapel auto-cast decree blender-fx fx-place signatures icons armies
-  army-pace daily difficulty nemesis-regression ailments-identical first-steps fight-hud stand rulers king-first-1 audio` (all pass); `npm run web`.
+  army-pace daily difficulty nemesis-regression ailments-identical first-steps fight-hud rulers king-first-1 audio` (all pass); `npm run web`.
 
 ## Screens
 

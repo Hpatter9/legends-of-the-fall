@@ -21,7 +21,7 @@ One guard for every popup the game raises: `src/popupGuardRules.ts` (pure, teste
   A tap begun in the deaf moment is dead to its end.
 - **Timed notices stay to be read.** `readMs(text)`: 2.4 s at the least, about a quarter-second a word more, 7 s at the most. The toasts
   use it, and still wait in their one queue under an open card (0.449, 0.456). No tap elsewhere clears one.
-- **Where it holds.** While a run is going: a deploy, a fight, between waves, a wave's result, a run's end, the Last Stand, an Assault
+- **Where it holds.** While a run is going: a deploy, a fight, between waves, a wave's result, a run's end, an Assault
   (anywhere but the home screen). A few popups only the game raises are guarded everywhere (`always`).
 - **What it leaves alone.** A menu the player opened by their own tap is marked `asked` (`ornateMenu({ asked: true })`: the Auto card, a
   relic's card, the Shades, a rune's card, an Assault's pause and orders) and behaves as before. Cinematics keep their tap to skip.
@@ -83,8 +83,6 @@ went at the first tap), **A** asked for by the player (left alone), **-** nothin
 | Speech bubbles, Duchess's card, duo toast | `#quip`, `.dfCard`, `#duoToast` | timer only | 2.6 to 3.4 s | - (flavour) |
 | Twin note, tactic word, horn note, shade call | by the finger | timer only | 1.6 to 3 s | - (an answer to the player's own tap) |
 | Spire and Calamity cards (shop, camp, treasure, relic, recap, summary) | `.rtCardWrap` | own buttons only | until chosen | G |
-| Last Stand: act-end choice, end card | `.stChoice`, `.stEnd` | own buttons | until chosen | G |
-| Last Stand: gate, room title, wave banner, relic gain | `.sgVeil`, `.stTitle`, `.stBanner`, `.stGain` | a tap or timer (1 to 4.2 s) | as listed | - |
 | Assault's lines | `.asToast` | timer only | 2.6 s or by length; queued (was: replaced) | - |
 | Assault's captain taunt | `.asTaunt` | timer | 4.2 s | - |
 | Assault's result, the scouts' report | ornate | its buttons | until tapped | G |

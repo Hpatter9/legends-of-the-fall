@@ -158,7 +158,7 @@ test('the bars show health and the pool with their numbers', () => {
   assert.equal(n.poolShare, 0.25);
 });
 
-test('up to five heroes take a full row each; more (the Last Stand eight, a Calamity ten) two columns of compact rows', () => {
+test('up to five heroes take a full row each; more (a Calamity ten) two columns of compact rows', () => {
   assert.deepEqual(hudLayout(5), { pairs: false, rows: 5 });
   assert.deepEqual(hudLayout(3), { pairs: false, rows: 3 });
   assert.deepEqual(hudLayout(8), { pairs: true, rows: 4 });

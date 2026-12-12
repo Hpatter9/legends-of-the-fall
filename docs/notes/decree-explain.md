@@ -2,7 +2,7 @@
 
 The owner: "What is the decree? There's nothing that says what it is and why you'd use it."
 
-Before, the only words were a `title` on the Decree's crown in the spell fan and on the Last Stand's mana box, which a phone never shows.
+Before, the only words were a `title` on the Decree's crown in the spell fan, which a phone never shows.
 Now the Decree is told in the fight, out of it and in the guided run. Every place reads the same words from one file,
 `src/decreeWords.ts`.
 
@@ -13,8 +13,7 @@ It shows the crown (the fan's own `ui/ic-crown.png`), the ruler's Decree by name
 1. what it does: its name and `DECREES[id].text`;
 2. that it is the king's own great call, once a fight, with no aim, reaching every foe or every hero at once;
 3. that it fills from the mana that will not fit in the bar, from the mana the spells spend, and slowly by itself;
-4. how to cast it: "When the crown in the spell fan glows gold, tap it" (in the Last Stand: "When the mana box glows gold and reads
-   DECREE, tap it");
+4. how to cast it: "When the crown in the spell fan glows gold, tap it";
 5. why: "Once a fight: best saved for a boss, or for a wave about to break you."
 
 ## In the fight
@@ -32,8 +31,7 @@ It shows the crown (the fan's own `ui/ic-crown.png`), the ruler's Decree by name
   Decree", "Close") and casts nothing (`holdForDecree`).
   - A finger that slides more than 10 px is a drag, not a hold.
   - In a fight the card holds the fight while it is up.
-  - In the Last Stand, the same hold on the mana box opens it, the wave held while it is up (`decreeHud.ts`, `standView.ts`).
-  - Both `title`s now add "(hold to read it)".
+  - The `title` now adds "(hold to read it)".
 
 ## Out of the fight
 
@@ -63,7 +61,7 @@ It lights the spell button. The first-steps tests that pin the run's order now i
   - every Decree's five lines;
   - the tutorial is kept once a save and is never due at a deploy or a fight's start;
   - the fight's trigger (never auto, never over a show, held);
-  - the hold on the fan's crown and the Last Stand's box casts nothing;
+  - the hold on the fan's crown casts nothing;
   - the card is an ornate menu ("Got it", "Close");
   - the ruler's row, the King page's chip and words, the king's choice and the stylesheet;
   - the guided run's step after the spells.

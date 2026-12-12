@@ -19,7 +19,7 @@ KING-FIRST 6 ([king-first-6.md](king-first-6.md)) made the king's spells hand-ca
   spell once it is full.
 - **Ultimates.** Every hero's ultimate already fired on its own under an auto-replay, whatever the player's Auto switch
   (`ultAutoOn`: `!!this.auto || ...`); that is unchanged.
-- **Hand play is unchanged.** In a fight the player plays (army, quest, daily, Calamity, Trial; and the Last Stand, `standView.ts`) the
+- **Hand play is unchanged.** In a fight the player plays (army, quest, daily, Calamity, Trial) the
   spells and the Decree are cast by hand alone. `setAutoOn` clears `autoSpells`, `autoReact` and `autoCasts` whenever no auto-replay
   runs. ULT Auto in hand play is untouched.
 - **Each frame.** `setAutoOn` runs every frame. The cast list is set once a fight (`??=`), so the chooser's own state (its reaction
@@ -52,7 +52,6 @@ The alternative is to pay the cast XP in an auto-replay too, up to +4 a wave. At
   - a fight the player plays casts no spell and no Decree on its own;
   - the page hands the spells over only under an auto-replay, every ultimate fires on its own there, and the Decree is armed.
 - **`test/king-first-6.test.ts`:** its "the page never hands the spells to Auto" check is rewritten for the owner's changed rule.
-  - The Last Stand never sets them.
   - The page sets them in one place only, guarded by `this.auto`, and clears them out of an auto-replay.
   - No SPELL switch and nothing beside the fan.
 - **`test/auto-cast.test.ts`:** its comment now says who sets `autoSpells`; the test itself (no spells handed over, nothing cast) holds as it was.

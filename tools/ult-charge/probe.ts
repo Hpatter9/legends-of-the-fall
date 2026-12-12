@@ -1,8 +1,8 @@
 // How often the heroes' ultimates come round (ULT-CHARGE, docs/notes/ult-charge.md): plays each mode as its greedy player does and, for every
 // hero whose ultimate is open, records when its meter first fills and how many ultimates it fires in each fight. `run.mjs` bundles this file
 // with a small wrapper round `stepBattle` that hands every tick's events to `globalThis.__ultProbe`, so the greedy players run unchanged.
-//   node tools/ult-charge/run.mjs [saves]           every mode (armies at their levels and on the top tiers, the daily, the Last Stand, the Calamity)
-//   node tools/ult-charge/run.mjs 6 --only stand    one mode (armies, tiers, daily, stand, calamity)
+//   node tools/ult-charge/run.mjs [saves]           every mode (armies at their levels and on the top tiers, the daily, the Calamity)
+//   node tools/ult-charge/run.mjs 6 --only daily    one mode (armies, tiers, daily, calamity)
 
 import type { Battle, BattleEvent } from '../../src/sim/battle';
 import { ultimateOf } from '../../src/sim/abilities';
@@ -14,10 +14,8 @@ import { heroRank, startedMeta } from '../../src/sim/meta';
 import { mixSeed } from '../../src/sim/rng';
 import { boostOf, type Owned } from '../../src/sim/run';
 import { heroStats, learn, tierNodes } from '../../src/sim/talents';
-import { buyLevel, healCost, healKing, levelBlock, newStandRun, startFirstWave, startStand, stepStand, type Stand } from '../../src/sim/stand';
-import { gradeBoost } from '../../src/sim/run';
 import { xpFor } from '../../src/sim/levels';
-import { botSpells, maybeSpells, playArmy, playCalamity, savedAt } from '../autoplay';
+import { maybeSpells, playArmy, playCalamity, savedAt } from '../autoplay';
 import { autoDeploy, autoRound } from '../../src/sim/autoplay';
 import { finish, isBossRun, startStage } from '../../src/sim/run';
 import { fight, playOut } from '../../src/sim/battle';
@@ -41,15 +39,12 @@ interface FightLog { t0: number; t1: number; boss: boolean; heroes: Map<number, 
 const live = new WeakMap<Battle, FightLog>();
 let label = '';
 const done = new Map<string, FightLog[]>();
-/** The Last Stand is one long battle: its waves are cut out of its log by the driver. */
-let standLog: FightLog | undefined;
 
 (globalThis as { __ultProbe?: (b: Battle, ev: BattleEvent[]) => void }).__ultProbe = (b, ev) => {
   let f = live.get(b);
   if (!f) {
     f = { t0: b.t - 100, t1: b.t, boss: b.units.some((u) => u.side === 'foe' && (u.size ?? 1) > 1), heroes: new Map() };
     live.set(b, f);
-    if (b.stand) standLog = f;
   }
   f.t1 = b.t;
   for (const u of b.units) {
@@ -68,7 +63,7 @@ let standLog: FightLog | undefined;
     if (full && !was) h.fulls.push(b.t);
     (h as { was?: boolean }).was = full;
   }
-  if (b.phase !== 'fight' && !b.stand) (done.get(label) ?? done.set(label, []).get(label)!).push(f);
+  if (b.phase !== 'fight') (done.get(label) ?? done.set(label, []).get(label)!).push(f);
 };
 
 function report(name: string, fights: FightLog[]): void {
@@ -169,41 +164,6 @@ if (want('daily')) {
     console.log(`daily lv ${level}: cleared ${clears} of ${days} (${Math.round((100 * clears) / days)}%)`);
     flush(`daily lv ${level} waves`, (f) => !f.boss);
     flush(`daily lv ${level} bosses`, (f) => f.boss);
-  }
-}
-
-if (want('stand')) {
-  console.log('\nThe Last Stand (eight heroes at a level, the greedy buyer; each wave cut from the one long battle):');
-  const eight = ['knight', 'paladin', 'samurai', 'kunoichi', 'archer', 'ranger', 'wizard', 'cleric'];
-  for (const level of [30, 60]) {
-    const waves: FightLog[] = [];
-    for (let a = 0; a < SAVES; a++) {
-      const run = newStandRun(mixSeed(a + 1, 0x57a0), eight, ARMIES.map((x) => x.id));
-      const s: Stand = startStand(run, { boost: () => ({ ...gradeBoost(1, 0, level) }), castle: newCastle() });
-      startFirstWave(s);
-      standLog = undefined;
-      let at = s.b.t;
-      let was = s.phase;
-      for (let ticks = 0; s.phase !== 'over' && s.run.wave <= 60 && ticks < 36000; ticks++) {
-        if (botSpells.on && !s.b.autoSpells) maybeSpells(s.b, undefined);
-        stepStand(s);
-        s.notes.length = 0;
-        const log = standLog as FightLog | undefined;
-        if (s.phase !== was && log) {
-          if (was === 'wave') waves.push({ t0: at, t1: s.b.t, boss: false, heroes: log.heroes });
-          if (s.phase === 'wave') at = s.b.t;
-          if (s.phase === 'break') {
-            for (let g = 0; g < 40; g++) {
-              if (s.king.hp < s.king.maxHp * 0.55 && s.run.gold >= healCost(s.run.wave) && healKing(s)) continue;
-              if (!levelBlock(s) && buyLevel(s)) continue;
-              break;
-            }
-          }
-        }
-        was = s.phase;
-      }
-    }
-    report(`stand lv ${level} waves`, waves);
   }
 }
 

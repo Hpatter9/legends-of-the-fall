@@ -13,7 +13,7 @@ for the director, with the evidence.
   daily were played by hand. From the third army run on, a small script played each wave the way I had been playing (hire while the
   gold allows, drag each bench hero to a tile, merge a copy on its twin, take the first choice of an event), so that several runs
   could be watched for tips, notices and the pace. It is a clumsy player, not a clever one: that is the point.
-- The Last Stand and the Calamity were not played (hidden, `src/sim/hiddenModes.ts`); every place that still names them is listed.
+- The Calamity was not played (hidden, `src/sim/hiddenModes.ts`); every place that still names it is listed.
 - Pace was backed with the tools: `npm run unlock-pace`, and a new one, `node tools/first-hour/pace.mjs`, because the balance tools
   start from `startedMeta` (five heroes owned) and a real new save has the three of its starter pack.
 
@@ -21,7 +21,7 @@ for the director, with the evidence.
 
 | # | Step | What a new player meets | Shot |
 |---|---|---|---|
-| 1 | First open | The opening scene; the loading tip named the Last Stand and the Calamity (fixed). | `01-first-open` |
+| 1 | First open | The opening scene; the loading tip named the Calamity (fixed). | `01-first-open` |
 | 2 | Starter pick | Two packs of three; clear. The chips (SHIELD, SWORD, BOW, SAMURAI) are not explained, but nothing depends on them yet. | `02-starter-pick` |
 | 3 | Straight into wave 1 of the Orc Warband | No home screen first. The first tip said "Drag your heroes onto the blue tiles" with no hero owned, and its bubble pointed beside the tiles; the hint under it said "your five are the pool" on a save with three heroes (all fixed). | `03-first-deploy-no-heroes` |
 | 4 | First hire, first hero placed | "Press Fight!" came as soon as one hero stood, with the gold for the second hire unspent (fixed: it waits). The rune pull bar's word was cut to "IES" when the bench was empty (fixed). | `04-fight-tip-one-hero`, `05-two-placed` |
@@ -100,7 +100,7 @@ What the runs say:
 | A new hero's name and title are stacked on the summon result. | `src/summonTarot.ts` |
 | Names fit in the hero sheet's company strip. | `src/paintedButtons.css` |
 | "1 summoning stone" on the bronze chest. | `src/shopView.ts` |
-| Hidden modes no longer named in: the loading tips (five of them), "How summoning works", the ore note on a hero's Awakening, the codex's "Where it is met", the codex's Scenes list (unseen Calamity, Last Stand, elite and Ascension scenes), and the spellbook's line for Bulwark (it shows the chest scroll instead). | `src/sim/hiddenModes.ts` (`namesHiddenMode`), `src/main.ts`, `src/gacha.ts`, `src/awakenView.ts`, `src/sim/codex.ts`, `src/sim/sceneRules.ts`, `src/spellbook.ts` |
+| Hidden modes no longer named in: the loading tips (five of them), "How summoning works", the ore note on a hero's Awakening, the codex's "Where it is met", the codex's Scenes list (unseen Calamity, elite and Ascension scenes), and the spellbook's line for Bulwark (it shows the chest scroll instead). | `src/sim/hiddenModes.ts` (`namesHiddenMode`), `src/main.ts`, `src/gacha.ts`, `src/awakenView.ts`, `src/sim/codex.ts`, `src/sim/sceneRules.ts`, `src/spellbook.ts` |
 
 Tests: `test/first-hour.test.ts` (the numerals, the loading tips, Build Town and the gate, the Scenes list, where a foe is met, the
 hint and the tips' words); `test/tips.test.ts` knows the new tip. After-shots: `docs/samples/first-hour/fix-*.png` (393, and the
@@ -142,14 +142,14 @@ Each with my recommendation. None of these is changed.
    as its example of a big milestone, so it needs your say).
 8. **Vaelkhar, the sixth Eidolon**: his chain "opens with the Calamity cleared once" and every part is a Calamity goal
    (`src/sim/eidolonChainData.ts:819`, shown by `src/eidolonChainView.ts:241, 335`).
-9. **Six Legendary pieces** in the codex's Legends tab "wait in" the spire, the Calamity, Last Stand wave 40 or a hidden quest
+9. **Six Legendary pieces** in the codex's Legends tab "wait in" the spire, the Calamity or a hidden quest
    (`src/sim/legendBases.ts:50, 56, 77, 93, 104, 109`, shown at `src/codexView.ts:318`).
 10. **The Bestiary**: 18 of 73 entries are only met in the modes (12 elites, 6 heralds), so its 100% reward cannot be had, and the
     75% milestone (and the Nyxara chain that needs it) needs every other entry with none to spare.
 11. **The Trophy wall** (Tavern services › Trophies) is all Calamity heralds and Spire champions: "Calamity Heralds (6)",
     "Spire Champions (12)", "Calamity Void", "Deep Spire" (`src/trophyWall.ts:277, 291, 292, 371`). Recommend hiding its doors
     while the modes are hidden.
-12. **Relic words**: the Sentry's Cloak says "(in the Last Stand, ...)" (`src/sim/relics.ts:166`); a great relic is named "The
+12. **Relic words**: a great relic is named "The
     Calamity's Eye" (lore, probably fine). The quests `musterStandard` and `keepOneRun` can never be offered (their
     prerequisites are hidden; `src/sim/questData/royalnew.ts:279, 619`). The ores are still "Rift ores" and the "Rift Cache".
 13. **The Assault** opens when one army reaches ten stars, and nothing on the page says so before then: the army card reads
@@ -227,8 +227,6 @@ the codex) and `r2-02-at-360-and-412.png`.
 - "**Rank**" stays for a hero's shard rank ("Rank up", "0/1 shards to rank 1") and a spell's rank.
 - Road events' **"grade 1"** was already the word.
 - The ores are still "**Rift ores**" and the "Rift Cache", and a great relic is "The Calamity's Eye": names, not directions.
-- The Sentry's Cloak still explains its back row "in the Last Stand" (`src/sim/relics.ts:166`): it is one constant string of relic
-  data; say if it should be cut.
 
 ## Round 3: the owner's answers (after 0.459.0, branch `claude/first-hour-3`)
 
@@ -249,16 +247,14 @@ wide (`r3-02-army-card-360-393-412.png`). The risen row is `r3-01-back-on-their-
 
 While a mode is hidden its stones are paid elsewhere (`MOVED_STONES` in `hiddenModes.ts`):
 
-| Where | Its own stones | Added while both modes are hidden |
+| Where | Its own stones | Added while the modes are hidden |
 |---|---|---|
 | A daily chest | 1, and 1 a bonus star | **+1** |
 | A hold's first Conquest chest | 5 (a gold chest's 3, half again) | **+8** |
 | A regrouped Warband's chest (the weekly re-storm) | 3 | **+1** |
 
-`movedStones(where)` is the amount times `hiddenStoneShare()`: the Last Stand's part is 0.4 and the Calamity's 0.6 (the spire's chests
-paid 158 stones a year and the Calamity's clears and chests 267). With both hidden the share is 1; with both shown it is 0 and nothing
-is added anywhere; if one day one mode is shown and not the other, only its part goes (the two parts of each amount add up to the
-whole). So the total does not double. Crowns are not touched. The daily chest and the Conquest chest read it when they are opened.
+`movedStones(where)` is the amount times `hiddenStoneShare()`, the share of the hidden modes' stones that is hidden just now: with a
+mode shown again its part is taken away, so the total does not double. Crowns are not touched. The daily chest and the Conquest chest read it when they are opened.
 
 ### unlock-pace, before and after
 

@@ -2,7 +2,7 @@
 // for and a first-try clear only well above it), the escorts and boss form a high tier brings, and the foes of the spire and the Calamity answering
 // the castle. The tries are measured with the greedy player of `tools/autoplay.ts`, as `npm run balance -- --deep` does.
 // (SPELLS-RETUNE, an owner-approved change of requirement, docs/notes/spells-retune.md: the greedy player of `tools/autoplay.ts` now casts the
-// king's spells as the page's Auto does, `botSpells`, and the armies, the daily, the Last Stand and the Calamity were retuned so the bars below
+// king's spells as the page's Auto does, `botSpells`, and the armies, the daily and the Calamity were retuned so the bars below
 // hold for that player; no bar was moved.)
 
 import { test } from 'node:test';

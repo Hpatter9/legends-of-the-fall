@@ -14,7 +14,6 @@ they are not American).
 | Words | File |
 |---|---|
 | Hero quips (3 for each of 8 moments), banter (5 pairs a trait), Duchess, loading tips, grumbles, recaps, results, achievement asides | `src/quipData.ts` |
-| The king's lines and the Last Stand foes' lines | `src/quipData.ts` (`KING_LINES`, `STAND_FOE_LINES`) |
 | Hero stories, foe lore | `src/sim/codexLore.ts` |
 | The opening and Gorvak | `src/sim/sceneScripts.ts` (and the ten heroes earned in play: `EARNED`) |
 | The other heralds, the end, the first loss, the firsts | `src/sim/sceneEvents.ts` |
@@ -68,16 +67,8 @@ Counts are strings that differ from `gemini-lines.json` (615 in all, of about 2,
   tick's `comboCast` and `sceneHold`, and the cut-in hides any bubble), and not in an auto-replay.
 - **Revived**: when a heart has burnt and the wave starts again (`stepRevive`, after `begin`), one hero of the party says one line; the foes'
   grumble is skipped for that restart.
-- **Level-ups**: the Last Stand's `levelup` notes (the page's `takeNotes`); the ordinary fight has no level-up event (levels come after a fight), so
-  only the Last Stand.
-- **The king** (`standView.ts`): `KING_LINES`, over the king's head in the same bubble: `waveStart` (0.6) and `bossWave` (always) as a wave begins (a new
-  scene for the talking), `hurt` on a hit on him (0.5, two a wave at most, 12 s apart), `lowHp` once a wave when he is under 30%, `waveCleared` (0.4), `fallen`
-  (always) as the run ends.
-- **A foe from an edge** (`STAND_FOE_LINES`): 5.2 s into a wave (after the king's bubble has gone and the first foes are in), one grumble (0.5; 0.9 on a boss
-  wave) from the on-screen foe farthest from the king.
-- Hero ultimates and close calls are also heard in the Last Stand.
 
 ## Checks
 
 `npm run typecheck`, `npm test`, `npm run web`, and `node tools/new-lines/shots.mjs` (Chromium on software GL, 393x852, no page errors; saves
-`docs/samples/new-lines-*.png`: the loading tip, a fight's quip, the revive, the king and a foe in the Last Stand, the awakening scene and Gorvak's).
+`docs/samples/new-lines-*.png`: the loading tip, a fight's quip, the revive, the awakening scene and Gorvak's).

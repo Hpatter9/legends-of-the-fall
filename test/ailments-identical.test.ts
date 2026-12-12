@@ -3,16 +3,16 @@
 // the same events, tick by tick, and the same health at the end (`tools/status-fx/logs.ts`; the fixture was recorded on main's code).
 // (TIER-PROMISES re-recorded three of its scenarios, `army`, `daily` and `tower`, whose merged heroes' tier skills now do what their words say: the
 // owner's ask, `docs/notes/tier-promises.md`. Only those three moved; the proof stands for every other mode.)
-// (RPG-SPELLS batch 2, docs/notes/spells-b2.md, re-recorded field30, bosses, armyFoes, spells, lands, army and stand: each has the Cleric, High Priestess,
+// (RPG-SPELLS batch 2, docs/notes/spells-b2.md, re-recorded field30, bosses, armyFoes, spells, lands and army: each has the Cleric, High Priestess,
 // Wanderer or Druid at level 10 or more, whose kits the owner approved reworking (the revive, Spirit Guardians, Healing Mist...). Only those moved.)
-// (RPG-SPELLS batch 3, docs/notes/spells-b3.md, re-recorded field1, field30, bosses, armyFoes, spells, lands, army and stand: each has one of the
+// (RPG-SPELLS batch 3, docs/notes/spells-b3.md, re-recorded field1, field30, bosses, armyFoes, spells, lands and army: each has one of the
 // tanks and supports the owner approved reworking (Shield Rush, Divine Smite, Seismic Slam, Tunnel Strike, Bane...). Only those moved.)
-// (RPG-SPELLS batch 4, docs/notes/spells-b4.md, re-recorded field30, bosses, armyFoes, spells, lands and stand: each has one of the melee heroes at
+// (RPG-SPELLS batch 4, docs/notes/spells-b4.md, re-recorded field30, bosses, armyFoes, spells and lands: each has one of the melee heroes at
 // level 10 or more, whose kits the owner approved reworking (Cavalry Charge, Lightning Storm, Berserker Leap, Dragon Dive...). Only those moved.)
 // (RPG-SPELLS batch 5, docs/notes/spells-b5.md, re-recorded field1, field30, bosses, armyFoes and spells: each has one of the ranged heroes or
 // summoners the owner approved reworking (Bombard's and the Orbital Strike's throws, the Powder Keg, the leaping wolves, the Reaper's drag...).
 // Only those moved.)
-// (RPG-SPELLS batch 6, docs/notes/spells-b6.md, re-recorded field1, field30, bosses, armyFoes, spells, lands, army and stand: each has one of the
+// (RPG-SPELLS batch 6, docs/notes/spells-b6.md, re-recorded field1, field30, bosses, armyFoes, spells, lands and army: each has one of the
 // casters the owner approved reworking (the Wall of Fire, Eldritch Blast, Call Lightning, the Circle of Death...). Only those moved.)
 // (RPG-SPELLS batch 7, docs/notes/spells-b7.md, re-recorded field1, field30, bosses, armyFoes, spells, lands and army: each has one of the
 // monster heroes the owner approved reworking (Mass Polymorph, Swoop, Gust of Wind, Pounce, Contagion, Tidal Wave...). Only those moved.)
@@ -21,7 +21,7 @@
 // standard and shapes now last longer. Only those moved.)
 // (STATS batch 6, docs/notes/stats-6.md, re-recorded every scenario: the pools, cooldowns and ultimate fill by score, the quick heroes' flank
 // and kite and the weakest-save picks move every fight with a hero. The new hashes: field1 0fbf64a7, field30 e9196ebf, bosses 85bc0f6e,
-// armyFoes 29d733d0, spells b4a3a947, lands 0a1bce75, army d7da8ae8, daily be916c2e, tower 7874beb1, stand fb295e70, calamity 8638915a.)
+// armyFoes 29d733d0, spells b4a3a947, lands 0a1bce75, army d7da8ae8, daily be916c2e, tower 7874beb1, calamity 8638915a.)
 // (HEROES-JOIN, the owner's ask that nine of the twenty new heroes join the roster, docs/notes/heroes-join.md, re-recorded every scenario from the
 // tests' own output: the roster's pool means move every hero's pools, and the new heroes join the pool the fights draw on.)
 // (HEROES-JOIN 2, docs/notes/heroes-join-2.md, re-recorded every scenario again from the tests' own output: eleven more heroes in the roster move the
@@ -29,7 +29,7 @@
 // (TRAIT-PERKS, docs/notes/trait-perks.md, re-recorded field1, field30, bosses, armyFoes and spells: the Mummy's base health went from 299 to
 // 315, the director's retune to keep it within the hero table's band once the traits' old flat bonuses were gone. These are the scenarios
 // with the Mummy in them; the traits themselves play here with their switch off, as before, and every other scenario keeps its hash.)
-// (KING-FIRST 6, hand casting, docs/notes/king-first-6.md, re-recorded `stand` and `daily` alone: `HALL_EASE` 1.3 to 0.95 and the armies'
+// (KING-FIRST 6, hand casting, docs/notes/king-first-6.md, re-recorded `daily` alone: the armies'
 // strengths (the daily fights an army's foes at its strength), constants retuned for the good hand-casting player, as KING-SPELLS batch 6 did.
 // No other scenario moved.)
 import { test, before, after } from 'node:test';
@@ -75,16 +75,13 @@ RUNE_FLOOR.on = false;
 // by the greedy player's Auto merge, and the spire's foes grow faster); every other scenario's hash is the one recorded on main)
 // (MID-EVENTS, the owner's ask for more events between waves, re-recorded `daily`: its gaps can bring the road's cards, whose hazards the greedy
 // player must answer (a card with no way off); `army` and every other scenario keep their hashes)
-// (STAND-RETREAT, the owner's ask, re-recorded `stand`: a Last Stand run now begins in the courtyard and falls back to the library after wave 5,
-// where the room used to be drawn from the seed; every other scenario keeps its hash)
 // (ONE-OF-EACH, the owner's rule of one unit of a hero on the field, docs/notes/one-of-each.md, re-recorded `army` and `daily`: the greedy player
 // fields one of each kind, where it fielded two of a kind before; `daily` again for its foes' new start, `DAILY_START` 0.565; every other
 // scenario keeps its hash)
-// (RELICS-2, the owner's approved relic redesign, docs/notes/relics-2.md, re-recorded `army`, `daily` and `stand`: the greedy player finds and
+// (RELICS-2, the owner's approved relic redesign, docs/notes/relics-2.md, re-recorded `army` and `daily`: the greedy player finds and
 // buys relics on the way, and the relics' rules and draws are new; every other scenario keeps its hash)
 // (SPELLS-RETUNE, the owner's call to tune the game for a player whose Auto casts the king's spells, docs/notes/spells-retune.md, re-recorded
-// `daily` and `stand` alone: the daily's foes start stronger (`DAILY_START` 0.565 to 0.76) and the Last Stand's waves are eased less (`HALL_EASE`
-// 0.88 to 1.2). The armies' and the Calamity's raised strengths are put back for this proof, and its greedy players cast no spells; every other
+// `daily` alone: the daily's foes start stronger (`DAILY_START` 0.565 to 0.76). The armies' and the Calamity's raised strengths are put back for this proof, and its greedy players cast no spells; every other
 // scenario keeps its hash)
 // (BOSS-BIG, the owner's ask for bosses with huge attacks, docs/notes/boss-big-attacks.md: the bosses' signature attacks are switched off for
 // this proof, as the ailments are; with them off every scenario plays as recorded)
@@ -95,24 +92,24 @@ RUNE_FLOOR.on = false;
 // keeps its hash, the fights themselves are unchanged; then `tower` too, when the spire and the Calamity took the same split: its heroes level
 // from their own run XP fight by fight. `calamity` did not move)
 // (SKILLS-1, the skills overhaul's batch 2, docs/notes/skills-1.md, re-recorded every scenario: field1, field30, bosses, armyFoes, spells, lands,
-// army, daily, tower, stand and calamity. Every hero's skills now cost and cool by their class, so every fight with a hero moves; batch 1 moved none.)
+// army, daily, tower and calamity. Every hero's skills now cost and cool by their class, so every fight with a hero moves; batch 1 moved none.)
 // (SKILLS-1 batch 3, docs/notes/skills-1.md, re-recorded army, daily and tower, the scenarios with merged heroes, whose tier skills went; the rest kept
 // their hashes)
 // (SKILLS-4, the skills overhaul's batch 4, docs/notes/skills-4.md: every hero's skill 3, open from level 20, re-recorded field30, bosses, armyFoes,
-// spells, army and stand, the scenarios with heroes at level 20 or more; field1, lands, daily, tower and calamity kept their hashes)
+// spells and army, the scenarios with heroes at level 20 or more; field1, lands, daily, tower and calamity kept their hashes)
 // (STATS-2, the D&D stats design's batch 2, docs/notes/stats-2.md: the scores move every scenario with a hero above level 1, rank 1 or grade 1.
-// Re-recorded field30, bosses, armyFoes, spells, lands, army, daily, tower and stand, by the test's own hashes; field1 and calamity kept theirs)
+// Re-recorded field30, bosses, armyFoes, spells, lands, army, daily and tower, by the test's own hashes; field1 and calamity kept theirs)
 // (STATS batch 4, "AC and the blow", docs/notes/stats-4.md, re-recorded every scenario: the blows' d20 against Armour Class, initiative, and
 // the dodges and tall grass as Armour Class move every fight. The new hashes: field1 750d7f85, field30 9985c20a, bosses ed8d0233, armyFoes
-// e78dd722, spells 8d8d569b, lands 2ee6e036, army 2758d962, daily b2d1b62a, tower 8b2517af, stand 1a34e1e0, calamity 0a98c5c7.)
+// e78dd722, spells 8d8d569b, lands 2ee6e036, army 2758d962, daily b2d1b62a, tower 8b2517af, calamity 0a98c5c7.)
 // (STATS batch 5, "Saves", docs/notes/stats-5.md, re-recorded every scenario: a saving throw rolls in every fight with an ailment, a shove
 // or a blast, and the Warlock's, Time Witch's and Minotaur's ultimates moved. The new hashes: field1 d3c4a58e, field30 b602c463, bosses cc0df714,
-// armyFoes dc4bde6a, spells 34781325, lands 501d74f0, army 039c4f4d, daily eb58f864, tower efc7f9d0, stand 3a05f6eb, calamity ab3d95f4.)
+// armyFoes dc4bde6a, spells 34781325, lands 501d74f0, army 039c4f4d, daily eb58f864, tower efc7f9d0, calamity ab3d95f4.)
 // (the joint rebalance, docs/notes/joint-rebalance.md, re-recorded every scenario: the foes at their tier's or depth's proficiency, the bosses'
 // blocks and saves, the families and the saves shown, the pools, cooldowns and fill from +0, the modes retuned and seventeen heroes' kits. The
 // new hashes:
 // field1 4c43d569, field30 79b0a95f, bosses c0166803, armyFoes 3be4bc73, spells c281071e, lands 776aabc7, army 74abcbbd, daily fc542939, tower
-// 7f01a490, stand 49a206c8, calamity 6d82a760.)
+// 7f01a490, calamity 6d82a760.)
 // (SEVEN-SLOT GEAR, docs/notes/gear-build.md, re-recorded `calamity` alone (314e1578): its heroes start bare and wear the run's finds, and a
 // find from the old trinkets now goes to its own slot of the seven, so a hero can wear more of them; every other scenario keeps its hash)
 // (SEVEN-SLOT GEAR batch 4 re-recorded `calamity`, `daily` and `tower` (calamity 9ccdc275, daily bb34c5b1, tower bac9f09c): a run started now finds runes, not pieces, and a won
@@ -120,8 +117,7 @@ RUNE_FLOOR.on = false;
 // (the tactics, docs/notes/tactics.md, re-recorded every scenario: Advance together, the default, holds the strikers and the back line until
 // the front line meets the foe, the foes of every band strike 2% harder in answer, and the Werewolf's Hunter, the Karasu's Pounce, the Siege
 // Bot's Bombard, the Knight's Hold Fast, the Shambler's ultimate and the War Banner were retuned for parity. The new hashes: field1 508646cc,
-// field30 2d8389e4, bosses d137df9b, armyFoes 38dfab07, spells 7c55b72f, lands 5c0935af, army e2b79f62, daily 4c6a7269, tower af158bbc, stand
-// 000d28c3 (its party's Knight), calamity 5270a261.)
+// field30 2d8389e4, bosses d137df9b, armyFoes 38dfab07, spells 7c55b72f, lands 5c0935af, army e2b79f62, daily 4c6a7269, tower af158bbc, calamity 5270a261.)
 // (SEVEN-SLOT GEAR batches 4 and 6, merged over the tactics, re-recorded `calamity`, `daily` and `tower` (calamity 244264f2, daily 3e144113,
 // tower e5d59809): a run started now finds runes, a won wave adds one, and its fallen stand again at half; every other scenario keeps its hash)
 // (SEVEN-SLOT GEAR batch 8, the balance, re-recorded `daily` alone (93752413): DAILY_START 0.785 to 0.77 and runes at 0.7; every other scenario keeps its hash)
@@ -136,14 +132,14 @@ RUNE_FLOOR.on = false;
 // find from the old trinkets now goes to its own slot of the seven, so a hero can wear more of them; every other scenario keeps its hash)
 // (KING-SPELLS batch 4, docs/notes/king-spells-b4.md, re-recorded `spells` alone again, now 81e830d7: it casts each king's spell once, and the
 // schools added fourteen. No other scenario moved.)
-// (KING-SPELLS batch 6, docs/notes/king-spells-b6.md, re-recorded `daily` (915214bc on main 0.347.0's code) and `stand` (3c117f1a) alone: `DAILY_START` 0.785 to
-// 0.83 and `HALL_EASE` 1.2 to 1.36, constants, retuned for the default ruler's player; every other scenario keeps its hash.)
+// (KING-SPELLS batch 6, docs/notes/king-spells-b6.md, re-recorded `daily` (915214bc on main 0.347.0's code) alone: `DAILY_START` 0.785 to
+// 0.83, constants retuned for the default ruler's player; every other scenario keeps its hash.)
 // (FOE-STYLES, the owner's ask that every foe fight its own way, docs/notes/foe-styles.md, re-recorded every scenario on main 0.345.0, and
 // `daily`, `tower` and `calamity` again on 0.349.0 (its runes and remedies): every scenario meets foes, and every foe now has a passive and a
-// way of moving, the common ones retuned, the armies' starts, the daily's and the Last Stand's knobs with them; by the tests' own computation
+// way of moving, the common ones retuned, the armies' starts, the daily's knobs with them; by the tests' own computation
 // (`node tools/joint/run.mjs record --write`, and `army` and `bosses` from the test itself, whose put-back strengths that tool does not know
 // since main 0.339). The new hashes: field1 c7059b92, field30 04a6615a, bosses ecd833c5, armyFoes 5f7e4a12, spells 3dfbca82, lands 46c9f749,
-// army 48ac2569, daily df7c9e8e, tower d64144f0, stand 7a091b9f, calamity e6d12f8d)
+// army 48ac2569, daily df7c9e8e, tower d64144f0, calamity e6d12f8d)
 // (TEN-LIVES, the owner's ask for ten lives in place of the two hearts, docs/notes/ten-lives.md, re-recorded `daily` alone (f2a38efe): it is the
 // one scenario played with the hearts, which are the run's lives now, spent inside the fight; every other scenario keeps its hash)
 // (FEWER-RUNES, the owner's ask for fewer, far stronger runes, docs/notes/fewer-runes.md, re-recorded `daily` (fbabd44e) and `calamity` (e45bb273)

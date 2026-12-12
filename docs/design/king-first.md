@@ -56,7 +56,7 @@
 | Schools | Eight schools, one per free ruler: Steel, Fire, Ice, Storm, Thorns, Stars, Sun, Death, with 4 to 6 spells each; eight spells sit in two schools (Shield, Smite, Meteor Shower, Haste, Blink, Hex, Cleanse, Light Lance). A save always knows its school's first two | `src/sim/schools.ts` |
 | Loadout | Four slots: three from the ruler's school and one open slot for any spell known | `schools.ts` |
 | Slots open | One at the start (Heal), the second at 3 army stars, the third at 10, the fourth at 20 | `src/sim/spellSlots.ts` (`SLOT_STARS`) |
-| Learning | The Mage Tower (4 levels, 80 to 450 crowns, 1 min to 1 hour to build) teaches 26 spells by level; six grand spells come from milestones (army clears, Last Stand wave 15); gold and Mythic chests hold scrolls (30% and 60%) | `src/sim/spellSources.ts` |
+| Learning | The Mage Tower (4 levels, 80 to 450 crowns, 1 min to 1 hour to build) teaches 26 spells by level; six grand spells come from milestones (army clears); gold and Mythic chests hold scrolls (30% and 60%) | `src/sim/spellSources.ts` |
 | Ranks | School marks: one per Mage Tower level and one per army cleared (13 at most). A mark raises a spell to rank 2 (+20% strength, -15% cooldown) or rank 3 (+40%, -30%, and a rider) | `src/sim/spellRanks.ts` |
 | Decree | Each ruler's once-a-fight Decree, filled by spilt mana (Stand Fast, Red Sky, Long Winter...) | `src/sim/decrees.ts` |
 | Auto | The fight's SPELL switch (on for a new save) casts the equipped spells by a rule-based chooser; auto-replay runs (10 tickets a day) cast the same way. The game has been tuned since 0.292 for a player who casts as well as that chooser | `src/sim/autoCast.ts`, `docs/notes/spells-retune.md` |
@@ -116,7 +116,7 @@ Five kings left to earn give the long game a reason to come back.
 
 2. **The Decree stays the king's own Ultimate** (as D4's Ultimate skill): not in the ten, not in a slot, one per fight, filled by spilt mana.
 3. **The king on the field** (looks only, section 7): the king stands on a dais behind the heroes' rows and plays the ruler art's cast frames as
-   each spell goes off. The Last Stand already puts the king on the field.
+   each spell goes off.
 
 The paid rulers keep sharing their twin's school and Royal Trait, so buying one is a look, not more power (the no-rarity rule:
 `docs/notes/no-rarity.md`).
@@ -689,7 +689,7 @@ under the Iron Stag): it can be had again by taking that school's king.
    1.5 times today's tries.
 4. **The deep tiers:** `npm run balance -- --no-tables --deep --tiers-at 0 --levels 30,60,100 --talents` with each bot and the three starting kings.
 5. **Auto-replay:** the same cells with `BOT_SPELLS=0` on the tiers already cleared: the share of replays won. Target 90% or more.
-6. **The Last Stand, the Daily and the Trial:** `tools/stand-balance.ts`, `npm run trial-rate`, as each note says.
+6. **The Daily and the Trial:** `npm run trial-rate`, as each note says.
 7. **The king's pace:** `tools/king-pace/` (new), the real curve and sources, against section 6's table.
 
 **The knobs, if it is too hard:** the armies' `answer` and the tiers' multipliers (as `spells-retune.md` used), the starting mana, the

@@ -115,8 +115,7 @@ row rather than off the screen). With the War Horn in the row (held once an Eido
 one; no save casts more, so there is no six-spell row), the row is too wide at 393 and 360 across: Auto drops to a second line, 148 to
 196 px down. `layout` (`main.ts`) put the boss's bar under a row it took to be always one line high (`ORBS_ROW`, 48 px), at 148 px: Auto
 lay on the bar's left end, 48 x 34 px. At 412 across the row fits on one line. The phone's height does not matter (360x640 the same). It
-happened in every mode with a boss's bar: an army's boss, the Calamity's map boss and an Eidolon's trial (the Last Stand draws its foes'
-bars on the board and has no bar to cover). The 0.373 probe missed it because its save had no Eidolon bound (no horn) and three spells.
+happened in every mode with a boss's bar: an army's boss, the Calamity's map boss and an Eidolon's trial. The 0.373 probe missed it because its save had no Eidolon bound (no horn) and three spells.
 
 ### The fix
 

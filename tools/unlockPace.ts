@@ -91,7 +91,7 @@ const HARDER: [number, number, number][] = [
  * LONG-ROAD (`docs/notes/long-road-1.md`): the Long Road opens at 15 army stars (three a tier cleared, by the days above), and is walked as
  * far as the measured reach allows on each day: `tools/long-road/reach.mjs` (level 40 with no castle stage 49, level 60 with a half-built
  * castle 84, level 80 104, level 100 with a full castle 149), on the days `npm run level-pace` puts those levels (26, 69, 130, 191). Each
- * waystone reached pays once (`passWaystone`). With the road on, the Last Stand's moved stones are not paid (`hiddenStoneShare`); `--no-road`
+ * waystone reached pays once (`passWaystone`). With the road on, the old endless mode's moved stones are not paid (`hiddenStoneShare`); `--no-road`
  * turns the road off, to compare the year (`--road`, the default, says so).
  */
 const ROAD_ON = LONG_ROAD.on && !process.argv.includes('--no-road');
@@ -123,7 +123,7 @@ if (process.argv.includes('--ores') && oresArg) oresArg.split(',').forEach((n, i
 /** Achievements and the codex pay about this many crowns in all over the first 150 days. */
 const EXTRA_CROWNS = 900;
 /** And the stones they pay beside those crowns: the same share of every achievement's and codex reward's stones as `EXTRA_CROWNS` is of their crowns. `--nobadges 1` leaves them out. */
-// (FIRST-HOUR 2: while the Last Stand and the Calamity are hidden (`hiddenModes.ts`) the model plays neither and counts nothing only they
+// (FIRST-HOUR 2: while the old climb and the Calamity are hidden (`hiddenModes.ts`) the model plays neither and counts nothing only they
 // give: no spire climb, no Calamity, none of their achievements or quests. `--with-modes 1` plays them as before, to compare.)
 const WITH_MODES = !modesHidden() || arg('--with-modes', 0) > 0;
 // (FIRST-HOUR 3: with the modes played their stones are the game's own again, and the stones moved while they are hidden go away: the

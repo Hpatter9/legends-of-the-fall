@@ -1,7 +1,7 @@
 // DECREE-EXPLAIN (docs/notes/decree-explain.md): the Decree's card, the standard ornate menu. The same card every time: the crown, the
 // ruler's Decree by name and what it does, that it is the king's once-a-fight call, how it fills, how it is cast and why. Raised by the
 // game the first time a Decree fills in a fight (once a save; the fight held), and opened by the player with a hold on its crown in the
-// spell fan or on the Last Stand's mana box, or a tap on it on the King page, in Settings' ruler page and on the king's choice. The words
+// spell fan, or a tap on it on the King page, in Settings' ruler page and on the king's choice. The words
 // are `decreeWords.ts`.
 
 import { menuFoot, menuWell, ornateMenu } from './ornateMenu';

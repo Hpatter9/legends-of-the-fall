@@ -62,7 +62,7 @@ test('the pose, the most important first: knees on a loss, both arms as the part
 });
 
 test('the king stays on the field through a loss, to kneel under the card', () => {
-  const s = { phase: 'lost', duel: false, stand: false, home: false, marching: false, on: true };
+  const s = { phase: 'lost', duel: false, home: false, marching: false, on: true };
   assert.equal(kingShown(s), true);
   assert.equal(kingShown({ ...s, duel: true }), false);
 });

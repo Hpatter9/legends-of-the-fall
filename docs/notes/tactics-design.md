@@ -153,15 +153,14 @@ and a thought-out pick still beats it.
   through the step's time in `stepTo`, the facing rule through `blowMult`'s way, area damage where splash is settled.
 - **No dice.** None of it needs a roll. If a later rule does, it takes its own side stream, `new Rng(mixSeed(seed, 0x7ac7))`, so other
   fights play out as before.
-- **Where it does not apply**: the Last Stand (its heroes guard posts and have their own mind) and fights the player does not set out
-  (Eidolon trials, scripted scenes) fight as Charge. The foes have no tactic in the first batches (question 7).
+- **Where it does not apply**: fights the player does not set out (Eidolon trials, scripted scenes) fight as Charge. The foes have no tactic in the first batches (question 7).
 - **Saves and replays**: `Meta.tactics` is optional; a replay stores the tactic with the placing.
 
 ## 7. Balance approach
 
 1. Build the rules behind the `TACTICS` switch; with it off, every pinned fight plays as now.
 2. Measure with it on and Advance as the default: the hero sweep at levels 1, 10 and 30 (parity within 6), `balance --deep` per tier,
-   `army-pace`, `daily-rate`, the spire and the Calamity, `stand-balance` (should not move) and `tools/tactics` per army.
+   `army-pace`, `daily-rate`, the spire and the Calamity, and `tools/tactics` per army.
 3. Advance is worth about +4 to +6 points everywhere, so the owner's pace targets would be missed easy-side. Pull the foes back up by
    their own scales, as the joint rebalance did (`FOE_START`, each tier's answer, the daily's `DAILY_START`), until every mode sits on its
    target with Advance. Charge then costs about 4 points against brutes and gains against shooters, which is the real choice.
@@ -177,7 +176,7 @@ Each batch on its own branch, with its note and tests.
 1. **Tactics in the sim.** `tactics.ts`, the openers tagged, Advance, Charge and Hold, `setTactic`, the switch. Tests
    (`test/tactics.test.ts`): a Kunoichi under Advance does not blink before the Knight is at blows; is let go when a foe comes within 3, and
    after 6 s; a party with no front-liner charges; Charge replays exactly as the switch off; Hold keeps everyone on the deploy rows until a
-   foe arrives; a held Cleric still heals; the Last Stand is untouched; the same seed gives the same fight.
+   foe arrives; a held Cleric still heals; the same seed gives the same fight.
 2. **The rebalance.** The measurements of section 7, the foes' scales retuned, pinned records updated with the owner's approval, the note.
 3. **The page.** The chip and the sheet, the remembered pick, the Charge! call, the `lineMet` banner; checked at 393x852, 360x780 and
    412x915.
@@ -200,6 +199,5 @@ Each batch on its own branch, with its note and tests.
 6. **A fourth tactic, Hunt the casters?** Recommended: later, after the first three are measured; it overlaps Charge against shooter armies.
 7. **Should the foes use tactics too** (wolves that flank, a warlord's shield wall)? Recommended: later, for a few armies and bosses only,
    as a way to make them distinct.
-8. **Which modes?** Recommended: every mode the player sets out (the climb, armies, the daily, the spire, the Calamity); not the Last Stand,
-   whose heroes guard posts.
+8. **Which modes?** Recommended: every mode the player sets out (the climb, armies, the daily, the spire, the Calamity).
 9. **Remember the pick per army?** Recommended: yes, per army and per mode, so a player who found the answer to the Ogres keeps it.

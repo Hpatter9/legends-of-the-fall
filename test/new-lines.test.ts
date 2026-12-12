@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { AWARD_JOKES, BANTER, DUCHESS_LINES, FOE_GRUMBLES, HERO_QUIPS, KING_LINES, LOADING_TIPS, RECAP_LOSS, RECAP_WIN, RESULT_LOSS, RESULT_WIN, STAND_FOE_LINES } from '../src/quipData';
+import { AWARD_JOKES, BANTER, DUCHESS_LINES, FOE_GRUMBLES, HERO_QUIPS, LOADING_TIPS, RECAP_LOSS, RECAP_WIN, RESULT_LOSS, RESULT_WIN } from '../src/quipData';
 import { FOE_LORE, HERO_STORY } from '../src/sim/codexLore';
 import { SCENES, SCENE_ORDER } from '../src/sim/sceneScripts';
 
@@ -22,8 +22,6 @@ test('the code has the words of docs/lines/new-lines.json', () => {
   assert.deepEqual(AWARD_JOKES, json.award_jokes);
   assert.deepEqual(HERO_STORY, json.hero_story);
   assert.deepEqual(FOE_LORE, json.foe_lore);
-  assert.deepEqual(JSON.parse(JSON.stringify(KING_LINES)), json.king);
-  assert.deepEqual(JSON.parse(JSON.stringify(STAND_FOE_LINES)), json.last_stand_foes);
 });
 
 test('every scene has the title, blurb, captions and lines of docs/lines/new-lines.json, in the same order', () => {

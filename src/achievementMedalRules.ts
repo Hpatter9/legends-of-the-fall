@@ -8,10 +8,10 @@ export type MedalTheme = (typeof MEDAL_THEMES)[number];
  *  (their levels, ranks, the roster and recruiting), the shield and heart for none lost, the horned skull for bosses, the sun for the daily,
  *  the goat for Duchess. */
 export const MEDAL_OF: Readonly<Record<string, MedalTheme>> = {
-  firstWin: 'battle', yokaiOnly: 'battle', relics5: 'battle', tower1: 'battle',
+  firstWin: 'battle', yokaiOnly: 'battle', relics5: 'battle',
   flawless: 'unhurt',
   perfect: 'star', stars50: 'star',
-  stage10: 'wave', stage20: 'wave', stage30: 'wave', tower20: 'wave',
+  stage10: 'wave',
   threeStar: 'hero', level10: 'hero', level30: 'hero', level50: 'hero', level100: 'hero', allHeroes: 'hero', recruiter: 'hero',
   bosses: 'boss',
   daily: 'daily', daily1000: 'daily',

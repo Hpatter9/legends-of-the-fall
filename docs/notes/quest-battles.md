@@ -68,7 +68,7 @@ plays out the same: nothing new draws from a fight's streams, and army runs, dai
 | What Knocks Below | What Knocks Below (Gwen), after Knocking in the Cellar | the Undead cleared | Natsu or Ayame; two heroes at most | dungeon | 2 | The Cellar Tenant (the Bone Captain) | The tenant: "Knock knock." Natsu: "Do not." |
 | The Swept Floor | The Sweeper (the pilgrim), after The Pilgrim's Last Mile | 5 armies | Selam or Linnea | temple | 1 | The Sweeper (the Minotaur Champion) | The Sweeper: "BOOTS." |
 | The Audit | The Audit (Zofia), after The Small Print | 4 armies | Zofia; only Caster, Arcanist or Mystic heroes | swamp | 2 | Mr Quill (the Demon Lord) | "Clause nine, sub-clause hell: a show of strength, by readers only." |
-| The Midnight Recital | The Encore (a notice), after A Recital at Midnight | the Last Stand open | Lovell | graveyard | 4 | The Conductor (the Lich King) | The Conductor: "Too slow. FORTISSIMO." |
+| The Midnight Recital | The Encore (a notice), after A Recital at Midnight | - | Lovell | graveyard | 4 | The Conductor (the Lich King) | The Conductor: "Too slow. FORTISSIMO." |
 | Karnok's Door | One More Door (the rift), after At the Last Door | the Calamity open | Vesper | crystal | 5 (a mid-boss at 4) | The Door That Was Karnok (the Demon Lord) | "Karnok fell. His door did not get the message." |
 | The White Wolf's Den | An Empty Den (the hunter), after The Last Hunt | the Beasts on Hard | Inti | forest | 3 | Old Tusk (the Boar King) | Inti: "Something heavy has moved in." |
 

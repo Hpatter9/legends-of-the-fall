@@ -9,6 +9,7 @@ import { oneMythic, validMythicSquad } from './mythicRules';
 
 import { guardedSave } from './saveGuard';
 import { settleAssaultGone, type AssaultGone } from './assaultGone';
+import { settleStandMeta, type StandGone } from './standGone';
 import { newCastle, readCastle, readChapel, readWorks, type Castle, type Works } from './castle';
 import { readKeep, settleKeep, type KeepMap } from './keepMap';
 import { openAllGates, settleGates, type GateFeature } from './castleGates';
@@ -121,10 +122,6 @@ export interface Meta {
   bestStage: number;
   /** The most floors cleared in the endless tower (the old climb, kept as the record it was). */
   tower: number;
-  /** The best wave reached in the Last Stand, the mode that took the tower's place at the camp (`stand.ts`). Missing in a save from before; 0. */
-  stand?: number;
-  /** The furthest room of the Last Stand's retreat reached (0 the courtyard to 3 the throne room: `standActs.ts`). Missing before the retreat, or none reached yet. */
-  standAct?: number;
   /** A calamity's record: the most maps cleared in one run, and the runs cleared whole (none before the first calamity). */
   calamity?: { best: number; clears: number; /** The highest ascension level cleared whole (`ascension.ts`); none before the first clear after it came. */ asc?: number };
   /** The ascension levels a Calamity has been cleared at, each a title (`calReward.ts`); none before the first clear after it came. */
@@ -219,6 +216,9 @@ export interface Meta {
   /** RELEASE-TRIM: what a save that played the Assault (now gone) was paid back on load, for the page to say once (then it is deleted;
    *  `assaultGone.ts`). */
   assaultGone?: AssaultGone;
+  /** STAND-GONE: what a save that held the Last Stand's leavings (now gone) was settled with on load, for the page to say once (then it is
+   *  deleted; `standGone.ts`). */
+  standGone?: StandGone;
   /** The cinematics seen (`sceneRules.ts`, by id): each plays once at its moment, and the codex's Scenes list plays a seen one again. Saves from before have none. */
   scenes?: string[];
   /** Number of times Duchess has been tapped (unlocks Tiny Tin Crown at 5). */
@@ -327,7 +327,7 @@ export interface StashChest {
   bonus?: number;
   /** Paid for an army's first clear on a tier (one per army and tier, told apart by its seed; `at` only sets the chest's size). */
   first?: boolean;
-  /** QUESTS-3: a chest that holds no summoning stones (a Last Stand re-climb's, a quest of one or two stars's). */
+  /** QUESTS-3: a chest that holds no summoning stones (a quest of one or two stars's). */
   dry?: boolean;
   /** QUESTS-3: a chest that holds half its stones, rounded up (a Calamity clear's). */
   half?: boolean;
@@ -595,6 +595,11 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       const gone = settleAssaultGone(m as unknown as { crowns: number });
       if (gone) m.assaultGone = gone;
       else if (m.assaultGone && !(m.assaultGone.crowns >= 0)) delete m.assaultGone;
+      // (STAND-GONE: a save from the Last Stand's time is settled once: its four achievements (an unclaimed one paid first) and its best
+      // wave and room dropped; a run left in its slot is paid on the page's load, `standGone.ts`)
+      const standGone = settleStandMeta(m as unknown as { crowns: number });
+      if (standGone) m.standGone = standGone;
+      else if (m.standGone && !(m.standGone.crowns >= 0)) delete m.standGone;
       m.castle = readCastle(m.castle);
       m.spellbook = readLoadout(m.spellbook);
       m.chapel = readChapel(m.chapel, m.castle, m.spellbook, STARTER_SPELLS);
@@ -616,8 +621,6 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       // (saves from before the modes and achievements have none)
       m.bestStage = Math.max(1, m.bestStage | 0);
       m.tower = Math.max(0, m.tower | 0);
-      m.stand = Math.max(0, (m.stand ?? 0) | 0);
-      if (m.standAct !== undefined) m.standAct = Math.max(0, Math.min(3, m.standAct | 0));
       m.daily = readDaily(m.daily);
       m.trial = readTrial(m.trial);
       if (!m.trial) delete m.trial;

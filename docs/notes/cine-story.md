@@ -28,12 +28,11 @@ castle buildings' scenes are being turned into a popup elsewhere and were not to
 | Firsts | `eliteMet`, `ascensionOne`, `dailyBoss`, `mythicOpens`, `duchessJoins` | Same story and gags; arrivals low-angle, exchanges split per speaker, one backdrop (they already had one). |
 | Armies on the march | `intro:<army>` (9) | The two defenders now hold the road from the first shot; the warlord, his escort and a hero trade lines as one conversation. |
 | Armies' last stands | `clear:<army>` (9) | Audited: single backdrop, the boss in full, speakers split by the director, in-world; kept. |
-| Last Stand milestones | `spire:10`, `spire:25`, `spire:50` | The ruler arrives in the second shot so the guard's talk of him is said with him there; each closes on a narrator button. |
 | Awakenings | `awaken:<hero>` (45) | The closing narrator status line ("has awakened") became an in-world beat after Duchess. |
 | Hero tales (quest battles) | `qb-moonFold`, `qb-chainsTide`, `qb-ironMarch`, `qb-thirteenthBell`, `qb-debtCollectors`, `qb-hundredLanterns`, `qb-theAppeal`, `qb-hourOutOfPlace`, `qb-scorchedEyrie`, `qb-starHearted` (each with its After) | Audited: in-world, one backdrop, the tale's hero stays "The stranger" (the secret the hand-in reveals). Unchanged. |
 | Lost techniques | `qb-emptyDojo`, `qb-unwrittenLibrary`, `qb-matinsChapel`, `qb-snowDen` (each with its After) | Foes no longer silhouettes (the Last Master, the Index). |
 | Quest battles | `qb-bridgeBlades`, `qb-saltAndCannon`, `qb-kilnRoad`, `qb-frozenMeadow`, `qb-underCourtyard`, `qb-cellarTenant`, `qb-sweptFloor`, `qb-theAudit`, `qb-recitalNight`, `qb-karnoksDoor`, `qb-wolfDen` (each with its After) | Foes no longer silhouettes (the Ash Warden, the tenant, the conductor, the door, the Mortar Warden); Duchess's "(she goes first)" asides moved to the narrator; "Your Majesty" to "Majesty". |
-| Left short (functional) | `arrive:<boss>`, `act:<n>`, `form:<boss>`, `earned:<hero>`, the Last Oaths (`oath:`, `oathcut:`) | Not story scenes; they already keep one backdrop, show the speaker and draw foes in full (an `earned` reveal's silhouette is the hero, not a foe). |
+| Left short (functional) | `arrive:<boss>`, `form:<boss>`, `earned:<hero>`, the Last Oaths (`oath:`, `oathcut:`) | Not story scenes; they already keep one backdrop, show the speaker and draw foes in full (an `earned` reveal's silhouette is the hero, not a foe). |
 | Not touched | `opening`, the Eidolon chains (`eidolon*`), `castle:<site>` | Another worker's. |
 
 ## Tests
@@ -41,7 +40,7 @@ castle buildings' scenes are being turned into a popup elsewhere and were not to
   "The stranger" may be a silhouette; no story line speaks to the player ("tap", "button", "that is you", ...).
 - Scenes stay 10 to 40 s (the events were trimmed to fit: Malphas, Karnok, Vorgrath, the first loss and the Calamity's end are about 36
   to 40 s as written).
-- `test/new-lines.test.ts` pins every scene's lines to `docs/lines/new-lines.json`: the 71 scenes whose words changed (the events, the army intros, the 45 awakenings' closing line, the three Last Stand milestones) were regenerated into it. No other test pinned an old line.
+- `test/new-lines.test.ts` pins every scene's lines to `docs/lines/new-lines.json`: the 71 scenes whose words changed (the events, the army intros, the 45 awakenings' closing line) were regenerated into it. No other test pinned an old line.
 
 ## Frames
-`docs/samples/cine-story-*.png` (393x852): `calamity-opens`, `first-loss`, `herald`, `army-intro`, `last-stand`, `elite`.
+`docs/samples/cine-story-*.png` (393x852): `calamity-opens`, `first-loss`, `herald`, `army-intro`, `elite`.

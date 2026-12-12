@@ -15,7 +15,7 @@ The War Horn was drawn in two places:
    - a way to the Pact Gallery.
    The page put it in through a home-screen hook (`onTopBar`), and a fight's gain streamed motes into it.
 2. **The fight's horn** (`EidolonCall.horn`, `#panel > .ehFight`): on the panel's top edge at the left, shown from the first binding
-   (HORN-GIFT) in every fight, filling, full or spent. The Last Stand's horn is the same element, placed in its row.
+   (HORN-GIFT) in every fight, filling, full or spent.
 
 Everything the camp's card did is still reachable. The Pact Gallery already chose which Eidolon answers ("Answer the horn" on a bound
 Eidolon's panel, "Answers the War Horn" on the chosen one's). Now:

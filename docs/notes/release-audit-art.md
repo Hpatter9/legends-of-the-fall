@@ -23,7 +23,7 @@ page (finding 15) now also offers "Try an Assault".
   - a wave won, a wave lost and the run's recap;
   - the Daily;
   - the Assault: scouts' report, war table, field, pause and retreat.
-- Not reached: a full army victory (only the defeat recap was seen), the Calamity, the Last Stand and the Muster. Nor a cutscene or an
+- Not reached: a full army victory (only the defeat recap was seen), the Calamity and the Muster. Nor a cutscene or an
   Eidolon call: cinematics are off in the late save, and no Eidolon is bound. Owner-built tools such as `tools/jrpg-recap/shots.mjs`
   and `tools/cinematics/` cover those.
 - **Every hero and foe in the codex:**

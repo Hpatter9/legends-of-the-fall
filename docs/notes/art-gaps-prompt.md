@@ -293,7 +293,7 @@ Every foe faces RIGHT, its feet on the bottom edge of its cell in every frame, c
    at a slant.
    - art-source/round4/calmap-floor.png: worn dark flagstones with ash in the cracks and a faint ember glow.
    - art-source/round4/calmap-walltop.png: the top of a dungeon wall, black basalt blocks with a rim of dull red light.
-   Match: src/art/calmap-dungeon/encounters.webp and arrival-portal.webp (the Calamity's own art) and src/art/stand/floor1.png and
+   Match: src/art/calmap-dungeon/encounters.webp and arrival-portal.webp (the Calamity's own art) and src/art/halls/floor1.png and
    walltop.png (the tiles they replace: their size and the view).
 
 8. Duchess's three costumes. Each is an overlay for her 48 px walking frames: 288 x 48, one row of six 48 x 48 frames, the costume ONLY,

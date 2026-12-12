@@ -14,7 +14,7 @@ This page is the audit. The prompts are in [art-gaps-prompt.md](art-gaps-prompt.
   No image failed to load on any of them. The Shop, the Daily and the trophy wall were not opened: the scripted taps on their buttons missed.
 - **In the code.** Every data table was checked against the art it looks up:
   - **fight side:** `UNITS`, `FOES`, the elites, the Calamity bosses, summons and trait perks, Eidolons, skills, ailments, the king's spells and traits;
-  - **meta side:** relics, runes, gear, rulers, the Council and the nemesis, achievements, the Codex, quests, the shop, the camp, the Calamity, the Last Stand and the Assault.
+  - **meta side:** relics, runes, gear, rulers, the Council and the nemesis, achievements, the Codex, quests, the shop, the camp, the Calamity and the Assault.
 
   All 1,174 image imports and URL strings in `src/` point at files that exist. Every gap below is art that was never made: a stand-in, a tinted copy, a glyph, or nothing.
 - **Screenshots** are in `docs/samples/art-gaps/`:
@@ -68,7 +68,7 @@ The rest of the War Room is painted: the room, the arrows, the tier chips, the c
 | Nemesis weaknesses (dread, fire, frost, storm, venom, heights, glutton, craven, vain) | The nemesis card's Weaknesses well | Words only (`src/nemesisView.ts:542`) | `src/art/nemesis-traits/weak-<kind>.png`, 128 x 128 | 4 |
 | Hunted quarry mark | A Council seat | A CSS red ring (`src/nemesis.css:193`) | a 128 x 128 badge | 4 |
 | The king's tent | The player's camp on the Assault field | The orc conical tent tinted blue (`src/render/fieldLooks.ts:525`) | a sprite in each hold's atlas (cut by `tools/assault/cut-sheets.py`) | 4 |
-| Calamity dungeon floor and wall | The Calamity map | The retired Last Stand tiles `stand/floor1.png` and `walltop.png` (`src/calMap.ts:15-18`) | two 64 x 64 tiles beside `src/art/calmap-dungeon/` | 4 |
+| Calamity dungeon floor and wall | The Calamity map | The old tiles `stand/floor1.png` and `walltop.png` (`src/calMap.ts:15-18`) | two 64 x 64 tiles beside `src/art/calmap-dungeon/` | 4 |
 | Duchess's costumes: crown, wizard's hat, quiver | Duchess in the camp, castle and tavern | Pixels drawn with `fillRect` (`src/render/duchessRules.ts:246-300`) | overlays on `src/art/duchess/goat.png`'s six 48 px frames | 4 |
 | Awakened forms of the twenty newer heroes (the Vampires and the rest of the twenty) | The board and every menu at awakening steps 1 and 2 | The base sheet (`awakenedSheet` returns it unchanged, `src/render/awakenLook.ts:19`) | `src/art/awakened/awakened_<kind>.png` plus `_back.png`, by `tools/ascended/pack.cjs` | 5 |
 | Natsu (`archer`) portrait | Hero pages, the Summon reveal | Shows one leg | `src/art/heroes/archer.webp` (512 x 1024) and `archer-portrait.webp` (480 x 960) | its own |
@@ -128,7 +128,6 @@ These are real, but each needs the owner's or the director's call before art is 
 - **Relics:** the six Storied relics have no brighter variant. Their prompt in `relic-art-prompts.md` never came back. Phoenix Ash shows the living phoenix.
 - **Hold views:** the Assault's hold minimap is canvas-drawn.
 - **Camp:** one overlook painting washed per land; the emote bubbles are drawn pixel maps.
-- **The Last Stand:** the "second" variants of its room tiles are the same file twice (`standHall.ts:15-31`).
 - **Run gear:** shows nine 16 px DawnLike tiles, and an empty slot shows the letter W, A or C.
 - **Bloodtusk:** check whether the weathered palisades and ridge edges of `bloodtusk-weathering-art-prompts.md` arrived. `orc-warcamp-details.png` may have replaced them.
 - **Wiring only, no art needed:**

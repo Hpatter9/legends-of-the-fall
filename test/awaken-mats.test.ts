@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import {
-  ARMY_ORES, AWAKEN_ORES, BACK_PAY_CACHES, BOSS_DROP, BOSS_ORES, CACHE_ORES, CHEST_ORES, ELITE_ORES, FINAL_CHANCE, FIRST_CLEAR_ORES, MID_CHANCE, ORES, ORE_TRAITS, REALM_ORES, STAND_ORES,
-  armyOres, ascOres, bossOres, cachesOf, chestOres, eliteOres, grantOres, openCache, oreOf, oresOf, readCaches, readOres, realmOres, settleArmyOres, standOres, sumOres,
+  ARMY_ORES, AWAKEN_ORES, BACK_PAY_CACHES, BOSS_DROP, BOSS_ORES, CACHE_ORES, CHEST_ORES, ELITE_ORES, FINAL_CHANCE, FIRST_CLEAR_ORES, MID_CHANCE, ORES, ORE_TRAITS, REALM_ORES,
+  armyOres, ascOres, bossOres, cachesOf, chestOres, eliteOres, grantOres, openCache, oreOf, oresOf, readCaches, readOres, realmOres, settleArmyOres, sumOres,
 } from '../src/sim/awakenMats';
 import { awaken, awakenPlan, awakenedOf, canAwaken } from '../src/sim/awaken';
 import { AURAS } from '../src/render/auraStyles';
@@ -18,7 +18,6 @@ import { startStage, type Run } from '../src/sim/run';
 import { payClear } from '../src/sim/calReward';
 import { chestKind, openChest, rollChest, sumLoot } from '../src/sim/armyStars';
 import { afterFight, type AutoReplay } from '../src/sim/autoReplay';
-import { newStandRun, settleStand } from '../src/sim/stand';
 
 const classes = Object.values(TRAITS).filter((t) => t.kind === 'class').map((t) => t.id);
 const ready = (kind = 'knight', shards = 16): Meta => {
@@ -237,31 +236,6 @@ test('now and then a gold or Mythic chest holds a few of its army\'s ores; other
   assert.equal(oresOf(m, d.trait), d.n);
   assert.equal(m.crowns - crowns, rollChest(seed, army, 10, 0).crowns);
   assert.deepEqual(sumLoot([loot]).ores, [d]);
-});
-
-test('a Last Stand record pays a couple of ores for each tenth wave it passes for the first time', () => {
-  assert.deepEqual(standOres(1, 0, 9), []);
-  assert.equal(standOres(1, 0, 10).length, 1);
-  assert.equal(standOres(1, 0, 34).length, 3);
-  assert.equal(standOres(1, 12, 34).length, 2, 'the 20th and 30th');
-  assert.deepEqual(standOres(1, 40, 39), []);
-  for (const d of standOres(5, 0, 50)) assert.equal(d.n, STAND_ORES);
-  assert.deepEqual(standOres(5, 0, 50), standOres(5, 0, 50));
-  const m = startedMeta(2);
-  m.stand = 8;
-  const run = newStandRun(42, ['knight', 'samurai'], ['orcs'], m.stand);
-  run.over = true;
-  run.best = 21;
-  run.wave = 21;
-  const s = settleStand(m, run)!;
-  assert.equal(s.ores?.length, 2);
-  assert.equal(ORE_TRAITS.reduce((n, t) => n + oresOf(m, t), 0), 2 * STAND_ORES);
-  // (no record, no ores)
-  const again = newStandRun(43, ['knight'], ['orcs'], m.stand);
-  again.over = true;
-  again.best = 15;
-  again.wave = 15;
-  assert.equal(settleStand(m, again)!.ores, undefined);
 });
 
 test('saves: ores and caches are optional and read sane; a save from before is paid a cache a Calamity clear, up to five, once; awakened heroes keep their steps', () => {

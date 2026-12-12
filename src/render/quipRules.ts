@@ -2,12 +2,12 @@
 // line for a moment (hired, placed, won, lost, a level gained, an ultimate cast, a revival, a close call) or a bit of banter
 // between two heroes who share a trait, and rate-limits them so the screen is never crowded: at most one bubble per `GAP_MS`, a
 // few per scene, a hero's "first placed" and "close call" only once a scene, and the newer moments a line or two a scene. The
-// king of the Last Stand and its foes talk through the same box. Each pick has a chance, and the line is chosen from the three or
+// ruler and the foes talk through the same box. Each pick has a chance, and the line is chosen from the three or
 // so a moment has, both drawn from a side stream of the seed, so a quiet game stays quiet and nothing here touches the fight's
 // own stream. The settings can switch them all off.
 
 import { Rng, mixSeed } from '../sim/rng';
-import { BANTER, FOE_GRUMBLES, HERO_QUIPS, KING_LINES, STAND_FOE_LINES, type KingKind, type QuipKind, type StandFoeKind } from '../quipData';
+import { BANTER, FOE_GRUMBLES, HERO_QUIPS, type QuipKind } from '../quipData';
 import { traitsOf } from '../sim/traits';
 import { keyOf, ultimateOf } from '../sim/abilities';
 import type { Battle, BattleEvent, Unit } from '../sim/battle';
@@ -24,15 +24,6 @@ export const KIND_MAX: Partial<Record<QuipKind, number>> = { levelUp: 2, ultimat
 const URGENT = new Set<QuipKind>(['won', 'lost', 'revived']);
 /** A hero is in a close call when they fall under this share of their health. */
 export const LOW_HP = 0.25;
-/** The king's lines: how likely each is, how many a wave may have (a kind not named has no limit of its own), which may speak inside the gap, and the least time between two hurts. */
-export const KING_CHANCE: Record<KingKind, number> = { waveStart: 0.6, bossWave: 1, hurt: 0.5, lowHp: 1, waveCleared: 0.4, fallen: 1 };
-export const KING_MAX: Partial<Record<KingKind, number>> = { hurt: 2, lowHp: 1 };
-const KING_URGENT = new Set<KingKind>(['waveStart', 'bossWave', 'lowHp', 'fallen']);
-export const KING_HURT_GAP_MS = 12000;
-/** The king is in a close call under this share of his health. */
-export const KING_LOW_HP = 0.3;
-/** A foe's grumble as a Last Stand wave comes in: likelier on a boss wave. */
-export const STAND_FOE_CHANCE: Record<StandFoeKind, number> = { waveStart: 0.5, bossWave: 0.9 };
 /** Banter has this chance when a result comes in and two heroes share a trait. */
 export const BANTER_CHANCE = 0.35;
 /** The salt of the quips' side stream. */
@@ -53,10 +44,7 @@ export class QuipBox {
   private placedSaid = new Set<string>();
   private lowSaid = new Set<string>();
   private counts: Partial<Record<QuipKind, number>> = {};
-  private kingCounts: Partial<Record<KingKind, number>> = {};
-  private kingHurtAt = -Infinity;
   private grumbled = false;
-  private standFoeSaid = false;
 
   constructor(
     seed: number,
@@ -71,9 +59,7 @@ export class QuipBox {
     this.placedSaid.clear();
     this.lowSaid.clear();
     this.counts = {};
-    this.kingCounts = {};
     this.grumbled = false;
-    this.standFoeSaid = false;
   }
 
   private allowed(now: number, urgent: boolean): boolean {
@@ -111,30 +97,6 @@ export class QuipBox {
   /** A heart has brought the party back: one of `heroes` (the kinds, in the order placed) says so, inside the gap. */
   revive(heroes: readonly string[], now: number): Quip | null {
     return heroes.length ? this.say(this.rng.pick(heroes), 'revived', now) : null;
-  }
-
-  /** The king's line at a moment of the Last Stand, or null (quiet, too soon, too many, off). The wave's start and the king's own distress speak inside the gap; a hit on him is throttled hard. */
-  king(kind: KingKind, now: number): string | null {
-    if (!this.allowed(now, KING_URGENT.has(kind))) return null;
-    if ((this.kingCounts[kind] ?? 0) >= (KING_MAX[kind] ?? Infinity)) return null;
-    if (kind === 'hurt' && now - this.kingHurtAt < KING_HURT_GAP_MS) return null;
-    if (this.rng.next() >= KING_CHANCE[kind]) return null;
-    this.lastAt = now;
-    this.shown++;
-    this.kingCounts[kind] = (this.kingCounts[kind] ?? 0) + 1;
-    if (kind === 'hurt') this.kingHurtAt = now;
-    return this.rng.pick(KING_LINES[kind]);
-  }
-
-  /** A foe's grumble as a Last Stand wave comes in: one a wave, from the edge. */
-  standFoe(boss: boolean, now: number): string | null {
-    const kind: StandFoeKind = boss ? 'bossWave' : 'waveStart';
-    if (!this.allowed(now, false) || this.standFoeSaid) return null;
-    this.standFoeSaid = true;
-    if (this.rng.next() >= STAND_FOE_CHANCE[kind]) return null;
-    this.lastAt = now;
-    this.shown++;
-    return this.rng.pick(STAND_FOE_LINES[kind]);
   }
 
   /** A foe's grumble at the start of a fight (staffing, pay, hats): quiet most fights, and likelier the fewer foes there are. */

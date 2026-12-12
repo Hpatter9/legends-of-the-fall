@@ -214,7 +214,7 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
       ]),
   },
   {
-    // (The Second Throne, part 3: everyone the second throne sentenced at the Last Stand comes back at once to appeal)
+    // (The Second Throne, part 3: everyone the second throne sentenced comes back at once to appeal)
     id: 'theAppeal',
     title: 'The Appeal',
     blurb: 'Everyone sentenced from the second throne comes back through the breach together, to appeal, with an army.',

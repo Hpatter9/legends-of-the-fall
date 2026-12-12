@@ -264,35 +264,6 @@ export const QUEST_BATTLES: readonly QuestBattle[] = [
       ]),
   },
   {
-    id: 'recitalNight',
-    title: 'The Midnight Recital',
-    blurb: 'Lovell plays the chapel\'s recital for the dead, and the conductor wakes the rest.',
-    land: 'graveyard',
-    like: { army: 'wildwood', wave: 9 },
-    ease: 0.72,
-    cast: [{ heroes: ['wolfBard'] }],
-    waves: [
-      { foes: ['skeleton', 'skeleton', 'spearman'] },
-      { foes: ['skeleton', 'boneVolley', 'skeleton', 'spearman'] },
-      { foes: ['spearman', 'boneVolley', 'skeleton', 'boneVolley', 'skeleton'] },
-      { foes: ['lichKing', 'skeleton', 'boneVolley', 'spearman'], boss: 'final' },
-    ],
-    boss: { name: 'The Conductor', title: 'Who Beats Time on Bones' },
-    before: () =>
-      story('recitalNight', 'The Midnight Recital', 'graveyard', { lovell: hero('wolfBard', 230), conductor: foe('lichKing', 420, 1.3, { name: 'The Conductor', hidden: true }) }, [
-        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), fx: ['fadeIn', 'darken'], caption: 'Midnight, the chapel yard', lines: [tell('The audience has been dead for two hundred years. They are *very* attentive.')] },
-        { cam: close('lovell'), ...shoot('close', 'lovell', 'pushIn'), fx: ['darken'], lines: [say('lovell', 'Soft, then. A lullaby. Nobody wakes, nobody gets up, nobody gets eaten.')] },
-        { cam: wide(420, 205), ...shoot('low', 'conductor', 'pushIn', 'smash'), acts: [{ who: 'conductor', enter: 420, from: 'right' }], cue: 'eliteSting', title: card('The Conductor', 'Who Beats Time on Bones'), lines: [say('conductor', 'Too slow.', 'whisper')] },
-        { cam: close('conductor'), ...shoot('dutch', 'conductor', 'snapZoom', 'flash'), lines: [say('conductor', '*FORTISSIMO.*', 'shout', 0.4)] },
-        { cam: close('lovell'), ...shoot('close', 'lovell', 'still'), lines: [say('lovell', 'Oh, no you do not.')] },
-      ]),
-    after: () =>
-      story('recitalNightAfter', 'The Midnight Recital', 'graveyard', { lovell: hero('wolfBard', 260) }, [
-        { cam: close('lovell'), ...shoot('close', 'lovell', 'pushIn'), lines: [say('lovell', 'And back to sleep, all of you. Lights out. Encore next century.')] },
-        { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), lines: [tell('Nobody claps. It is the highest praise the dead can give.')] },
-      ]),
-  },
-  {
     id: 'karnoksDoor',
     title: 'Karnok\'s Door',
     blurb: 'The rift\'s last door, where Karnok stood: what is left of it still guards the way.',

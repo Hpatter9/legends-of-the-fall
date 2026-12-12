@@ -1,4 +1,4 @@
-// The cinematics made once for many: the first clear of each army (nine), a hero awakening (all 45), a castle build (each building), the Last Stand's milestone waves, and a
+// The cinematics made once for many: the first clear of each army (nine), a hero awakening (all 45), a castle build (each building), and a
 // boss changing form (a cut-in of a few seconds, the first time each boss does). Each family is one shape filled in from a table, so a new
 // army, hero or building is a row, not a script. Pure data; it imports only the kit, the fighters' table and the lore
 // (not the armies or the battle, which load this file's way round).
@@ -481,57 +481,6 @@ const buildScene = (b: Build): Scene => ({
   ],
 });
 
-/* ------------------------------------------------------------ the Last Stand's milestone waves */
-
-// (the old endless tower's milestones, `spire:<n>`, play in the Last Stand at waves 10, 25 and 50: the ids and the moment are kept, so a
-// save's seen scenes still match. The story is the Last Stand's: the castle's walls are breached, and the guard falls back to keep the king
-// at his throne. The king is the player; he stands in the last shot of each.)
-const STANDS: { wave: number; look: Area; title: string; blurb: string; lines: [string, string, string, string] }[] = [
-  { wave: 10, look: 'warcamp', title: 'The Breach Widens', blurb: 'Ten waves in, the outer wall gives way, and the guard falls back towards the king.', lines: ['Ten waves in, the outer wall gave a long groan and then a short, decisive crumble.', 'The breach is getting wider. I preferred it as a crack.', 'Fall back to the inner yard. Bring the king, and the biscuits.', 'I shall walk, thank you. Briskly. With dignity. Mostly briskly.'] },
-  { wave: 25, look: 'dungeon', title: 'The Throne Room', blurb: 'Twenty-five waves, and the guard makes its stand round the king at his throne.', lines: ['Twenty-five waves. The guard has fallen back to the throne room, and the doors are thin.', 'Nobody gets past this rug. It is an heirloom.', 'Majesty, do sit on the throne. It is the one spot we can defend.', 'I have been sitting on it all along. You simply never noticed.'] },
-  { wave: 50, look: 'shrine', title: 'The Last Stand', blurb: 'Fifty waves round the throne, and the bards are already arguing over the song.', lines: ['Fifty waves round the throne. Out in the land, the bards have begun the song already.', 'They say no guard ever held a throne room this long.', 'They also say we are nine feet tall. Let them.', 'Whatever comes through that door, the Last Keep stands while you do.'] },
-];
-
-const STAND_TAILS: Record<number, string> = {
-  10: 'Behind them, the last of the outer wall finished falling down.',
-  25: 'Beyond the doors, something began to drum.',
-  50: 'Far off in the land, a bard hit a wrong note and started the verse again.',
-};
-
-// (CINE-STORY: the ruler is on the stage from the second shot, so the guard's talk of him is said with him there; the three talk as one
-// conversation the director cuts speaker by speaker; a narrator button closes each.)
-const standScene = (f: (typeof STANDS)[number]): Scene => ({
-  id: `spire:${f.wave}`,
-  title: `Wave ${f.wave}: ${f.title}`,
-  blurb: f.blurb,
-  moment: { kind: 'spire', floor: f.wave },
-  family: 'spire',
-  cast: {
-    hero: { role: 'hero', x: 290, facing: 'right', hidden: true },
-    mate: { role: 'party:1', x: 250, facing: 'right', hidden: true },
-    king: { role: 'unit:standKing', x: 195, facing: 'right', hidden: true, scale: 1.2 },
-  },
-  shots: [
-    {
-      look: f.look,
-      cam: wide(270, 195),
-      to: wide(270, 215),
-      fx: ['fadeIn', 'darken', 'rumble'],
-      cue: 'earthRumble',
-      caption: `Wave ${f.wave}`,
-      ...shoot('wide', undefined, 'pan'),
-      acts: [{ who: 'hero', enter: 290, from: 200 }, { who: 'mate', enter: 250, from: 160 }],
-      lines: [tell(f.lines[0])],
-    },
-    {
-      cam: close(['hero', 'mate', 'king'], 1),
-      acts: [{ who: 'king', enter: 195, from: 100, line: 1 }],
-      lines: [say('hero', f.lines[1]), say('mate', f.lines[2]), say('king', f.lines[3])],
-    },
-    { cam: wide(240, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), fx: ['darken'], lines: [tell(STAND_TAILS[f.wave] ?? '')] },
-  ],
-});
-
 /* ------------------------------------------------------------ a boss changes form */
 
 export interface Form {
@@ -686,7 +635,6 @@ export const FAMILY_SCENES: Scene[] = [
   ...CLEARS.map(clearScene),
   ...ALL_HEROES.map((k, i) => awakenScene(k, i)),
   ...BUILDS.map(buildScene),
-  ...STANDS.map(standScene),
   ...FORMS.map((f) => formScene(f)),
   formScene(WARCHIEF_FORM, 'The Warchief', 'orcChieftain'),
   ...OATHS.map(oathScene),
@@ -704,7 +652,6 @@ export const FAMILY_NAMES: Record<string, string> = {
   awaken: 'Awakenings',
   earned: 'Heroes earned',
   castle: 'The castle going up',
-  spire: 'The Last Stand’s milestones',
   form: 'Bosses changing form',
   oath: 'The Last Oaths',
   oathcut: 'The Last Oaths, in short',

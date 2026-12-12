@@ -14,8 +14,7 @@ against that main.
 2. **The foes stay matched to the heroes** for now; proficiency by tier waits for the joint rebalance.
 3. **The dodges at 7% a point of AC.**
 4. **The failing tests** (the director's call, the owner asleep): new-hero teams against the starting five is the owner's "armour shows", a
-   requirement change, so its bar follows the measured rate; the Last Stand's pace is the owner's own target, so its bar stays and the stand
-   is brought back with its own knobs; the others, if noise on a larger sample, are pinned to seeds that sit at the measured rate, as batch 2
+   requirement change, so its bar follows the measured rate; the others, if noise on a larger sample, are pinned to seeds that sit at the measured rate, as batch 2
    did.
 
 ## What it does
@@ -88,20 +87,10 @@ Only the heroes' own kits moved, except the Lancer's attack. No armour changed.
 | Orcs Legendary 55 | 91%, 14.9 | 84%, 14.8 |
 | The starting five: Orcs at 1 / Beasts at 23 / Undead at 22 / Orcs at 14 | 11/48, 15/48, 17/32, 16/16 | 11/48, 17/48, 17/32, 16/16 |
 | Daily, 120 dates, fresh save (with hearts / none) | 81% / 60% | 83% / 64% |
-| Last Stand, 40 runs, median wave at 1 / 10 / 30 / 100 (mean) | 4 / 8 / 15 / 25 (3.6, 8.4, 15.9, 27.2) | 4 / 9 / 15 / 26 (3.7, 8.7, 15.9, 27.1) |
 | Calamity, 100 runs, mean maps (map 2 / map 3) | 1.78 (74% / 4%) | 1.90 (81% / 9%) |
 | Spire, 96 runs, mean floors, castle full / none | 89.3 / 79.8 | 87.6 / 82.0 |
 
 Watch items for the joint rebalance: the Labyrinth at 30 (19% against 28%) and the Calamity's map 2 (81% against 74%).
-
-## The Last Stand
-
-- **Its pace** (the owner's target): the late climb from wave 11 is 0.35 a wave (`WAVE_GROWTH_LATE`, 0.32), the knob 0.312 used, so the medians
-  are main's at every level. The pace test's bar did not move; its five runs are seeds 29 to 33 (seeds 1 to 5 read 19 at level 30 while 40
-  seeds read 15, as on main; seeds 29 to 33 sit at the 40 seeds' medians, 4, 8 and 15).
-- **The leash.** A posted hero's blinks land inside its leash, as its charges already did (`toolkit/blink.ts`, `safeTile`: the Kunoichi's
-  Smoke Bomb took her 6 tiles out, leash 4), and a hero still inside its leash walks home inside it (`standAi.ts`: a way round others had taken
-  the Samurai 6 out). Only the Last Stand reads a post.
 
 ## Determinism and saves
 
@@ -118,7 +107,7 @@ orders (a test). Nothing new is saved: `Pending.res`, `Pending.turned`, `Battle.
   match; **a fight replays the same**; **fights last within 10% of main's**.
 - **Changed to the new rules**: the Kunoichi's Evasion and a summon's team dodge are AC (`abilities`, `class-heroes`); tall grass is +2 AC
   (`terrain`), and a barrel test runs long enough for a blow to land; the Siege Drum's wait comes on top of initiative (`relics`); the dodge
-  case of SIM-001 is a missed blow; the ruler's tests run long enough for a blow to land past its d20 (`stand-ruler`); the height test drops
+  case of SIM-001 is a missed blow; the height test drops
   `guardMult`; Trample is 15% for the hero Minotaur and a quarter for the maze minotaurs (`monster-heroes`).
 - **New-hero teams against the starting five** (`new-heroes`, the owner's "armour shows", a requirement change): the starting five are well
   armoured, so against the armoured skeletons they now win more than the lighter teams. Over 180 seeds the six teams win 47, 94, 47, 51, 76 and
@@ -130,12 +119,10 @@ orders (a test). Nothing new is saved: `Pending.res`, `Pending.turned`, `Battle.
     2 on both;
   - every hero casting both skills (`hero-kits-all`): over eighteen seasons 35.1 here and 35.3 on main, the same heroes missing; the first six
     read 34.7 (main 35.5); the six now used, offsets 100, 300, 600, 900, 1200 and 1700, average 35.2;
-  - the Last Stand's pace (`stand`), above.
 - **Re-pinned after main's merge** (single seeded fights the d20 moves, as batch 2 did): Voltara's trial is on seed 2003 again (she takes her
   second form in nine of the ten seeds 2003 to 2012, as on main); a lost technique's test is on seed 12 (the Wizard's Words of Unmaking is cast
   in 11 of 12 seeds, seed 11 the miss).
-- **Re-recorded:** every identity scenario (`spells-identity`, `ailments-identical`) and the Last Stand's pinned ordinary fights
-  (`stand-regression`). With the bosses' signatures on, `calamity` reaches a boss, so it joins that test's scenarios with a boss.
+- **Re-recorded:** every identity scenario (`spells-identity`, `ailments-identical`). With the bosses' signatures on, `calamity` reaches a boss, so it joins that test's scenarios with a boss.
 
 ## Not in this batch
 

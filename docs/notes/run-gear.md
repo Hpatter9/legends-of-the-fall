@@ -109,9 +109,6 @@ from fresh saves with no castle, at their recommended starts):
 | The Calamity: spots cleared (mean), maps | 15.6, 1.80 | 15.7, 1.82 |
 | The daily: cleared, waves won (mean) | 65.0%, 9.32 | 65.0%, 9.32 (a daily finds about one piece a run) |
 
-**The Last Stand** (`npm run stand-balance`, 30 runs a row at levels 1 to 100) finds nothing in the run (as before) and plays exactly
-as on main: every row's median, mean, low, high, kills and peak foes are the same.
-
 **Gear balance** (`npm run gear-balance`): it measures the pieces themselves (a whole kit by grade, each base alone), which this batch
 does not change: its first table's rows match main exactly (army 1: Common +6%, Rare +10%, Epic +19%, Legendary +22%, Mythic +27%; army 3:
 +7, +11, +21, +25, +29%; army 5: +8, +13, +25, +28, +34%). The full per-base table takes over twenty minutes and was not rerun.
@@ -135,7 +132,7 @@ climb takes main's tries again. After merging main (0.319.0), Normal's `start` (
 | **Undead 1.74, Beasts 2.27, Wildwood 2.7 (shipped)** | 2.0 | 2.9 | 4.3 | 2.0 |
 
 The other modes, after the retune, against main 0.319.0: the spire 80.5 floors (main 81.6), the Calamity 15.75 spots and 1.73 maps
-(15.67, 1.75), the daily (`npm run daily-rate -- --days 200`) 77% cleared (76%), the Last Stand identical row for row. The identity
+(15.67, 1.75), the daily (`npm run daily-rate -- --days 200`) 77% cleared (76%). The identity
 hashes, re-taken after the merge for the keys this branch moves: `daily` and `calamity` (the finds) and `tower` (the spire meets the
 armies' foes, so the retuned starts move it). Two tests that pin the early armies moved with the owner's answer: `test/army-pace.test.ts`
 records the new `start`s, and `test/armies.test.ts` checks the bare starting five against the Beasts at level 23 (over 32 tries 41% at

@@ -18,9 +18,7 @@ const alliesNear = (b: Battle, me: Unit, reach: number) => b.units.filter((a) =>
 export const RUSH: ChargeOpts = { tiles: 3, route: 'line', mult: 1.2, stun: 1000, shove: 2 };
 export function shieldRush(b: Battle, me: Unit, out: BattleEvent[]): boolean {
   const o: ChargeOpts = { ...RUSH, tiles: RUSH.tiles + Math.round(me.eq?.tal?.reach ?? 0), stun: ms(me, RUSH.stun!) };
-  // (a hero guarding a post in the Last Stand charges only as far as its leash lets it)
-  const post = me.post;
-  const plans = chargePlans(b, me, o).filter((p) => !post || Math.abs(p.end.u - post.u) + Math.abs(p.end.v - post.v) <= post.leash);
+  const plans = chargePlans(b, me, o);
   if (!plans.length) return false;
   const best = plans.map((p) => ({ p, s: chargeScore(b, me, p, o) })).sort((x, y) => y.s - x.s || x.p.steps - y.p.steps || x.p.hits[0].id - y.p.hits[0].id)[0].p;
   return charge(b, me, o, out, best);
@@ -50,8 +48,8 @@ export function divineSmite(b: Battle, me: Unit, out: BattleEvent[]): boolean {
 }
 
 /** Paladin, Aura of Protection (it was Martyr's Vow): for 8s the allies within 3 of him take 30% less, heal 1% of their health a second, and each
- *  shrugs off the next ailment. Cast when a foe is within 4 and a friend is near him. (The design's 15% within 2 left the Last Stand, which Martyr's
- *  Vow had carried, more than a wave short; 30% within 3 brings it back within a wave.) */
+ *  shrugs off the next ailment. Cast when a foe is within 4 and a friend is near him. (The design's 15% within 2 was tuned up
+ *  to 30% within 3, where Martyr's Vow had carried a long run.) */
 export const PROTECTION = { MS: 8000, REACH: 3, GUARD: 0.3, HEAL: 0.01 } as const;
 export function auraOfProtection(b: Battle, me: Unit, out: BattleEvent[]): boolean {
   if (!foesNear(b, me, 4).length || alliesNear(b, me, PROTECTION.REACH).length < 2) return false;

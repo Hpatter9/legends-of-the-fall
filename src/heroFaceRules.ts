@@ -1,5 +1,5 @@
-// HUD-FACES (docs/notes/hud-faces.md): where each hero's face sits in its painted art, so the fight's stat views (the hero rows, the unit
-// info card, the Last Stand's paused sheet) can show the painting cropped to the face instead of the pixel sprite. Pure data and maths: no
+// HUD-FACES (docs/notes/hud-faces.md): where each hero's face sits in its painted art, so the fight's stat views (the hero rows and the unit
+// info card) can show the painting cropped to the face instead of the pixel sprite. Pure data and maths: no
 // DOM, so the tests read it. The crops were framed by eye against a contact sheet (docs/samples/hud-faces-sheet.png).
 
 import { ALL_HEROES } from './sim/units';

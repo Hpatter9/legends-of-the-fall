@@ -57,7 +57,7 @@ Rules: `src/tutorialRules.ts` (pure); cards and the page: `src/tutorialView.ts`.
   opens it, the unseen marked "not yet met"; a tap reads it again. **Show tips again** makes every tutorial and every first-run tip due
   again.
 - Left to their own announcers, and not given a tutorial: the first rune (the first-run tip `runes` already explains it), the ten lives
-  (the tip `retry`), the Last Stand and the Calamity (hidden), quests, the shop, gear and relics (no unlock: met from the first run).
+  (the tip `retry`), the Calamity (hidden), quests, the shop, gear and relics (no unlock: met from the first run).
 
 ## Every tutorial
 

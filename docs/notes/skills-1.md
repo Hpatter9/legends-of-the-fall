@@ -51,8 +51,6 @@ the same day, not as a number.)
 - Armies and the spire (`SAVES=48 node tools/merge-two/run.mjs ...`, single tries): the starting five at Orcs 1 21%, Undead 20 8%; Orcs
   Legendary at 55 8% (12.1 waves of 15); Ogres 45 48%; Infernal 55 15%; Yokai 64 4%; Golems 74 63%; the spire with no castle: floors
   12/12/25 (p25/median/p75), mean 21.6, first act boss 33%; with a full castle 12/19/38, mean 28.5, first boss 50%.
-- The Last Stand (`npm run stand-balance -- --levels 1,10,20,30,60,100 --attempts 60`): median wave 4, 9, 10, 14, 19, 20 (mean 3.6, 8.8,
-  10.4, 14.5, 17.6, 22.1).
 - The Calamity (`node tools/balance.mjs --no-tables --calamity --attempts 150`): median 1 map, mean 1.37; map 1 99%, map 2 37%, map 3 1%.
 
 ## Batch 1: the rules as data, no fight changed
@@ -118,8 +116,8 @@ turns among equals). Moved to the owner's new rules, and said so in each: `hero-
 (the wait after a cast is the breath, not the pool's gap), `fight-hud` and `more-heroes` (Summon Beast's 18 s and the breath), `revive`
 (the Cleric's revive costs 66, Prayer of Healing's 46 and 20), `class-heroes` (Benediction's mend follows its strength) and `new-heroes`
 (Sanctuary held by what it healed). **Re-recorded:** `test/fixtures/spells-identity.json` (every scenario: field1, field30, bosses,
-armyFoes, spells, lands, army, daily, tower, stand, calamity, heroes1, heroes10, heroes30 and the five `...Others`),
-`test/fixtures/ailment-logs.json` (every scenario) and `stand-regression`'s twelve pins: every fight with a hero in it moves, as the batch
+armyFoes, spells, lands, army, daily, tower, calamity, heroes1, heroes10, heroes30 and the five `...Others`),
+and `test/fixtures/ailment-logs.json` (every scenario): every fight with a hero in it moves, as the batch
 means it to.
 
 **Before (main) and after (this branch)**, the same commands as batch 0:
@@ -146,7 +144,6 @@ means it to.
 | Orcs Legendary 55; Ogres 45; Infernal 55; Yokai 64; Golems 74 | 8%, 48%, 15%, 4%, 63% | 23%, 50%, 10%, 6%, 54% |
 | Spire, no castle: floors p25/median/p75, mean, first boss | 12/12/25, 21.6, 33% | 12/12/25, 18.4, 27% |
 | Spire, full castle | 12/19/38, 28.5, 50% | 12/38/77, **41.6**, 58% |
-| Last Stand median wave at 1, 10, 20, 30, 60, 100 | 4, 9, 10, 14, 19, 20 | 3, 9, 10, 13, 16, 20 |
 | Calamity: mean maps, map 1 / 2 / 3 | 1.37, 99% / 37% / 1% | 1.45, 100% / 43% / 2% |
 
 (The armies' cells are 48 single tries, about 7 points of noise.) **What moved:** parity at levels 1, 10 and 30 is inside the 6-point
@@ -154,8 +151,7 @@ band and no wider than main's, and the fights are as long. Skill 2 now comes mor
 **merged grades** grew most: a grade-4 party at level 1 wins 62% where it won 46%, and the spire with a full castle (whose long climbs are
 fought by merged parties) goes much further. The tier skills (still in play until batch 3) are skill 1's upgrades, and skill 1 now costs
 less: a grade-3 or grade-4 hero casts its tier skill more often. Batch 3 removes the tier skills and sets `GRADE_BOOST` against these grade
-targets, so it is left for that batch rather than answered here. The Last Stand's later levels are a wave or so shorter (its eight heroes
-cast more, each weaker), the Calamity and the daily are where they were.
+targets, so it is left for that batch rather than answered here. The Calamity and the daily are where they were.
 
 **After merging main** (0.291.0 with the summon timers and the skill books, then 0.293.0): parity at level 1 54.4% (spread 7.7, none beyond
 4), level 10 37.0% (10.6, none beyond 6), level 30 57.6% (10.0, none beyond 6). The identity fixtures were re-recorded on the merged code;
@@ -166,7 +162,7 @@ within the test's five seconds, calling a second wolf).
 ## Checks
 
 `npm run typecheck`; the affected tests (`skill-rules`, `hero-kits`, `hero-kits-all`, `fight-hud`, `revive`, `more-heroes`, `class-heroes`,
-`new-heroes`, `summon-timers`, `stand-regression`, `spells-identity`, `ailments-identical`, `hero-balance`, `hero-balance-ultimates`); the full
+`new-heroes`, `summon-timers`, `spells-identity`, `ailments-identical`, `hero-balance`, `hero-balance-ultimates`); the full
 `npm test` after each batch and after each merge; `npm run web`. No page changed, so no screenshots.
 
 ## The answers (after batch 2)
@@ -223,8 +219,7 @@ five Orcs 1 17% / 17%, Undead 20 8% / 15%; Orcs Legendary 55 8% / 10%; Ogres 45 
 63% / 48%. The Infernal Host and the Golem Forge are harder at their single-try levels; their `start` is the knob. One army was answered now, because a test holds it: the
 Undead Legion's `start` 1.48 to **1.34** (`armies.test.ts` wants the starting five, merged in the run, to clear it at least 35% of the time at
 level 22; without the tier skills it was 19% over 48 tries, and 35% at 1.34; `army-pace.test.ts`'s pinned value moved with it, and the
-identity's `army` scenario was recorded again). The Last Stand (no merging)
-is as after batch 2.
+identity's `army` scenario was recorded again).
 
 **Tests:** `test/tier-skills.test.ts` is retired (the owner's rule removes what it held) and replaced by `test/grade-stats.test.ts`: a grade
 changes health and attack by its step and nothing else (the same kit, costs and talents), and a grade-4 party casts no tier rings or echoes.
@@ -238,7 +233,7 @@ full `npm test` before and after merging main 0.298.0 (1,986 pass, 0 fail); `npm
 
 ## On SPELLS-RETUNE (main 0.301.0 to 0.303.0)
 
-SPELLS-RETUNE re-tuned the armies, the daily, the Last Stand and the Calamity for a bot that casts the king's spells. Its values are the base;
+SPELLS-RETUNE re-tuned the armies, the daily and the Calamity for a bot that casts the king's spells. Its values are the base;
 batches 2 and 3 re-apply only what they need on top, measured with the casting bot:
 
 | Knob | SPELLS-RETUNE | Now | Measure (target: SPELLS-RETUNE's figure) |
@@ -255,5 +250,5 @@ batches 2 and 3 re-apply only what they need on top, measured with the casting b
 (`node tools/spells-retune/run.mjs cell ...`; the late three as SPELLS-RETUNE's "The owner's answers" measured them, hearts on 24 saves at levels 55, 65 and 65, kept hard as the owner asked; the Ogres on 12 saves; the starts bisected with its `tune`. The tier lifts above Normal multiply
 the Normal start, so the harder tiers of these four eased with it; they were not re-measured here.) The grade table does not use the king's
 spells and is unchanged (above). Identity fixtures: every scenario differs from main's, from batch 2, and each test's own computation was
-written back. Checks: typecheck; the affected tests (armies, army-pace, calamity, daily, difficulty, stand-retreat, grade-stats, skill-rules,
+written back. Checks: typecheck; the affected tests (armies, army-pace, calamity, daily, difficulty, grade-stats, skill-rules,
 hero-kits, fight-hud, merge, relics, both identity tests: 237 pass); `npm run web`.

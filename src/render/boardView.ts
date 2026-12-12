@@ -390,13 +390,13 @@ export class BoardView {
     if (this.built?.zone.tall.length) fadeTall(this.built.zone, who, dt);
   }
 
-  /** A whole board baked into one sprite, for a big field (the Last Stand's 24 x 24 is 576 columns): drawn once, with the boulders and growth in it, and then it is a single quad each frame. The sprite is at the world's origin, behind everything (`zIndex`). */
+  /** A whole board baked into one sprite, for a big field (a 24 x 24 is 576 columns): drawn once, with the boulders and growth in it, and then it is a single quad each frame. The sprite is at the world's origin, behind everything (`zIndex`). */
   bakeField(b: Board, look: Look = {}): Sprite {
     const built = this.section(b, look, { rot: 0, ou: 0, ov: 0 });
     const c = new Container();
     c.sortableChildren = true;
     c.addChild(...built.tiles);
-    // (BATTLE-VISTA: the Last Stand's field stands on its cliff too)
+    // (BATTLE-VISTA: a baked field stands on its cliff too)
     const cliff = cliffOf(b, look, 0);
     if (cliff) c.addChild(cliff);
     const bounds = c.getLocalBounds();

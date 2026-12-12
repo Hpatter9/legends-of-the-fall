@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.756.0',
+    date: '2026-12-12',
+    title: 'The old keep watch retired',
+    notes: ['The Last Stand, the old endless mode that was already hidden, is removed for good; the Long Road is the endless mode now.', 'A save with an unfinished Last Stand run or unclaimed Last Stand achievements is paid for them once.', 'Its quests and achievements are gone; chests, shards and heroes already earned there are kept.'],
+  },
+  {
     version: '0.755.0',
     date: '2026-12-12',
     title: 'The Long Road',

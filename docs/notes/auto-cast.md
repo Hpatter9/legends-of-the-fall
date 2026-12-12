@@ -6,11 +6,11 @@ ultimates fire on their own (as before) and the king's equipped spells are cast 
 ## The switch
 
 - One switch, as before, at the end of the spell orbs' row (`FightHud.autoEl`, `src/fightHud.ts`), on every fight screen: army runs, the daily,
-  the spire, the Calamity, quest battles (all `main.ts`) and the Last Stand (`standView.ts`). It now reads AUTO, the switch, and a small
+  the spire, the Calamity and quest battles (all `main.ts`). It now reads AUTO, the switch, and a small
   **ULT+SPELL** line under it; its label and tip say "Auto: ultimates + spells". It is 4 px wider (50 px); CSS in `src/fightHud.css`.
 - It is kept where it always was, `Meta.ultAuto` (the old key, so a save that had Auto on has it on, now with the spells too). Auto-replay turns
   it on for its fights, as it did for the ultimates.
-- The page tells the battle through `setAutoOn(b)` (in `main.ts` and `standView.ts`): `b.autoUlt` as before, and the new optional
+- The page tells the battle through `setAutoOn(b)` (in `main.ts`): `b.autoUlt` as before, and the new optional
   `Battle.autoSpells`, the equipped spells while Auto is on (`autoSpellsFor`), unset while it is off.
 - The War Horn stays the player's: nothing here blows it (it never was automatic).
 - The "ult" tip says the switch casts your spells too (`src/tips.ts`).
@@ -22,7 +22,7 @@ same `castSpell` (mana, cooldown, the tile's checks, the effects, and the entry 
 plays the log with Auto off). At most one spell a tick and `AUTO_GAP_MS` (1.5 s) between two. `chooseSpell(b, ids)` reads the board:
 
 - **Help first** (in the order equipped): Resurrect a fallen hero while foes worth fighting remain; Heal or Renewal a 3x3 with a hero below
-  `HURT` (50%; the Last Stand's king below 65%) or giving back `HEAL_WORTH` (60% of a hero) between them; Shield the heroes standing on a
+  `HURT` (50%) or giving back `HEAL_WORTH` (60% of a hero) between them; Shield the heroes standing on a
   boss's marked tiles (`b.warnings`, the signature blows winding up) or below `DYING` (30%) with a foe on them; Bulwark when two heroes are in a
   marked blow or three are below half in the fight; Cleanse a held, charmed, frozen, feared or silenced hero (or two ailing); Blink the most
   wounded hero below 30% with a foe beside it, to the free tile furthest from every foe.
@@ -62,7 +62,7 @@ it so (Auto plays as a good player would), or should Auto's spells be held back 
 with spells cast?
 
 **The owner's answer (SPELLS-RETUNE, 0.292):** keep Auto as smart as it is and retune the game for a player who casts. `botSpells` is now on by
-default and the armies, tiers, daily, Last Stand and Calamity were retuned: `docs/notes/spells-retune.md`.
+default and the armies, tiers, daily and Calamity were retuned: `docs/notes/spells-retune.md`.
 
 ## Checks
 
@@ -70,6 +70,6 @@ default and the armies, tiers, daily, Last Stand and Calamity were retuned: `doc
   them, keeps the gap, plays the same twice and replays from its log; heal to the hurt and not to the well; the meteor on the thickest pack and
   not on foes nearly done; the reserve; a shield before a boss's marked blow; a buff waits for the fight; `autoCast` is a `castSpell` (the same
   result as the tap on that tile) and never blows the horn.
-- `node tools/auto-cast/shots.mjs` (after `npm run web`): an old save with `ultAuto` on, an army wave and the Last Stand, at 393x852, 360x780
+- `node tools/auto-cast/shots.mjs` (after `npm run web`): an old save with `ultAuto` on, an army wave, at 393x852, 360x780
   and 412x915: the switch on and on screen, the first spell cast by itself (Haste at 8 s, then more), no page errors, no sideways scroll.
-  Screenshots `docs/samples/auto-cast-toggle-*.png`, `auto-cast-fight-*.png`, `auto-cast-stand-*.png`.
+  Screenshots `docs/samples/auto-cast-toggle-*.png`, `auto-cast-fight-*.png`.

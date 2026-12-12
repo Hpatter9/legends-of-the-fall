@@ -205,7 +205,6 @@ Hidden by the owner's choice (`sim/hiddenModes.ts`), not removed:
 | | Code in game.js | Art in game.js | Elsewhere |
 |---|---|---|---|
 | The Calamity (`cal*`, `tower*`, the sanctuary) | 122 KB | 2.8 MB | |
-| The Last Stand (`stand*`) | 83 KB | 0.85 MB | |
 | The Assault (`assault*`) | 381 KB | 0 | `assault-worker.js` 1.5 MB, 11 MB of `assault/` art files, all cached by the service worker |
 
 About 4 MB of the 208 (2%); the Assault's 12.5 MB of files are cached on every web visit.

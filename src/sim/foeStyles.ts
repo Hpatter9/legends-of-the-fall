@@ -7,7 +7,7 @@
 //   guard   stays by its most needy friend (a shooter, else the most hurt) and strikes whoever is striking its friends
 //   charge  a run of `CHARGE_RUN` steps or more ends in a blow `CHARGE_MULT` as hard ("Charge!")
 //
-// Read for foes only, and not in the Last Stand, whose foes march on the breaches by their own mind (`standAi.ts`). Fixed orders over the
+// Read for foes only. Fixed orders over the
 // fight's state, ties broken by id: no randomness, so nothing draws from a stream. Pure: no Pixi, no DOM.
 
 import { kitOf, type FoeMove } from './abilities';

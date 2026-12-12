@@ -43,7 +43,7 @@ now read `:is(#recap, .rcDetail)`, and `.rcDetail` carries the report surface an
 
 ## The spire today
 
-The home screen's Tower button opens the Last Stand, so a new spire climb is not started from the menus. Only a climb saved
+A new spire climb is not started from the menus. Only a climb saved
 from before (resumed through the run slot) plays the spire. The change covers it all the same.
 
 ## Checks

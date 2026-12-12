@@ -17,13 +17,13 @@ Three sizes, each a fixed amount of XP given to one hero the player chooses (`TO
 chest a day would then hand out more XP than the favourite earns. That reading is the owner's to confirm.
 
 **Where they drop** (`TOME_DROPS`, `rollTomes`). Every chest that goes through the stash's loot roll (`lootOf` in `armyStars.ts`) holds
-tomes, on top of its crowns, stones and gear: the army star chests, the first-clear chests, the daily chest, and the Last Stand's and
+tomes, on top of its crowns, stones and gear: the army star chests, the first-clear chests, the daily chest, and
 the spire's chests (they are stash chests too). The shop's three chests hold the same as an army chest of their size. The Calamity's
 clear does not use the chest roll (`calReward.ts`), so it pays no tomes.
 
 | Chest | Tomes |
 | --- | --- |
-| Bronze (3★, the shop's bronze, the Last Stand's and spire's bronze) | 1 small, and a 30% chance of a second |
+| Bronze (3★, the shop's bronze, the spire's bronze) | 1 small, and a 30% chance of a second |
 | Daily | 1 small, one more for each bonus star, and a 10% chance of a medium |
 | Silver (5★, Hard and Elite first clears, the shop's silver) | 2 small, and a 40% chance of a medium |
 | Gold (10★, Legendary and Mythic first clears, the shop's gold) | 2 small and 1 medium, and a 25% chance of a large |

@@ -145,7 +145,7 @@ A point a won wave, so level 2 takes a few runs and level 5 about two months of 
 - `src/sim/bonds.ts` (pure): `KINDRED` and `RIVALS` lists, `bondLevel(points, kindred)`, `noteBonds(meta, battle)` (from `settleRun`, as
   `noteFoes` is), `applyBonds(b, snapshot)` at fight start, fixed into `b.bonds`, read by small hooks (attack, charge, the cover).
 - The run takes a snapshot of the bond levels at its start (`Run.bonds`), as it does the castle, so a run's fights stay the same.
-- Bonds count in the armies and the Last Stand. They do not count in the daily (everyone plays the same five), the spire or the
+- Bonds count in the armies. They do not count in the daily (everyone plays the same five), the spire or the
   Calamity (which start bare). Bond points are earned only where bonds count.
 - Sparring Yard (Barracks room): `Meta.sparring` sets two heroes to spar for 8 hours for 5 points, one pair at a time.
 
@@ -457,7 +457,7 @@ mystery or a campfire pays now and is forgotten, the lands always come in the sa
   `taughtRow`, and `LEGACY` (the 45 perks). Perks are fixed into the fight at start through the same boost path as talents.
 - A retired hero is left out of `party` and the party picker shows them as "In the Hall". The run's snapshot (as for bonds) keeps the
   mentors at run start.
-- Perks count where talents count (armies, Last Stand), not in the daily, spire or Calamity.
+- Perks count where talents count (armies), not in the daily, spire or Calamity.
 
 ### The page
 

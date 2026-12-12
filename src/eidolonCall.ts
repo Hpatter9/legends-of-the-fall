@@ -290,7 +290,7 @@ interface StageRun {
 }
 
 export class EidolonCall {
-  /** The horn in the fight (the page places it: the board's bottom-right corner, HORN-CORNER; the Last Stand's in its orbs row). */
+  /** The horn in the fight (the page places it: the board's bottom-right corner, HORN-CORNER). */
   readonly horn = new HornView('ehFight', 'The War Horn');
   private layer: HTMLElement;
   private sheet: HTMLElement;
@@ -410,7 +410,7 @@ export class EidolonCall {
     //  every other bound one's portrait, cheaply)
     this.warm(chosenOf(this.opts.meta()));
     this.warmNodes();
-    // (a fight already going, as a Last Stand carried on from its save: armed now)
+    // (a fight already going: armed now)
     if (b.phase === 'fight' && !b.eidolon) {
       const id = chosenOf(this.opts.meta());
       if (id && hornReady(this.opts.meta())) armEidolon(b, id, { gift: heartGift(this.opts.meta()), may: boundOf(this.opts.meta()) });
@@ -775,7 +775,7 @@ export class EidolonCall {
     hornBlast.append(el('i', 'ecCone'), img(URL_OF('horn-blast'), 'ecHornArt'), el('i', 'ecRing'));
     // (HORN-CORNER, HORN-RIGHT: the call starts from the horn's button. In a bottom corner the great horn rises out of it and comes to rest
     // just above it: from the left it lies along the left edge, from the right along the right edge, turned to face the field; a horn in a
-    // top row (the Last Stand's) keeps the old place)
+    // top row keeps the old place)
     const from = this.horn.root.getBoundingClientRect();
     if (from.width > 0 && from.top + from.height / 2 > innerHeight / 2) {
       const size = innerWidth * 0.44;

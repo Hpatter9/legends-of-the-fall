@@ -34,7 +34,7 @@ export const TOMES: Readonly<Record<TomeSize, Tome>> = {
 /** A count of tomes by size (missing is none). */
 export type TomeCounts = Partial<Record<TomeSize, number>>;
 
-/** The chest sizes the tomes are drawn for: the army, tower and Last Stand chests by their milestone, the daily chest, and the shop's three. */
+/** The chest sizes the tomes are drawn for: the army and tower chests by their milestone, the daily chest, and the shop's three. */
 export type TomeChest = 'bronze' | 'silver' | 'gold' | 'mythic' | 'daily';
 
 /** What each chest holds: a fixed number of each size, and a chance of one more. */

@@ -197,7 +197,7 @@ export interface WaystoneReward {
 
 /** The first twenty waystones' rewards (`docs/design/long-road.md`, section 4). Their stones from the sixth on are the design's times about
  *  0.63: with the road's reach measured (`tools/long-road/reach.mjs`) a daily player reaches about the sixteenth in a year, and the stones
- *  the road pays then are the Last Stand's moved stones it takes back, so the year's total is unchanged (`npm run unlock-pace -- --road`). */
+ *  the road pays then are the old endless mode's moved stones it takes back, so the year's total is unchanged (`npm run unlock-pace -- --road`). */
 export const WAYSTONES: readonly WaystoneReward[] = [
   { stones: 10, crowns: 250, shards: 0, tomes: 0 },
   { stones: 10, crowns: 340, shards: 1, tomes: 0 },

@@ -137,23 +137,6 @@ export const BATTLE_QUESTS: readonly QuestDef[] = [
     mood: 'petty',
   },
   {
-    id: 'theEncore',
-    title: 'The Encore',
-    giver: 'notice',
-    needs: { kind: 'mode', mode: 'tower' },
-    after: 'midnightRecital',
-    text: 'Win the quest battle The Midnight Recital (Lovell must fight)',
-    offer: [
-      'WANTED: a MUSICIAN for an encore in the chapel yard, midnight. Our conductor has grown impatient with the tempo.',
-      'Please bring a soothing instrument. The audience must not, on any account, be woken. (The same neat, old-fashioned hand.)',
-    ],
-    going: '(Someone has pencilled under it: "he has started tapping his baton on the headstones". The pencil is cold.)',
-    done: ['(The neat hand:) A beautiful encore. The audience slept through all of it, as is proper. The conductor has been asked to rest. Your fee is enclosed.'],
-    goal: { kind: 'battle', n: 1, battle: 'recitalNight' },
-    reward: { crowns: 380, stones: 3, keepsake: 'A baton of yellowed bone (silent now)' },
-    mood: 'eerie',
-  },
-  {
     id: 'riftOneMore',
     title: 'One More Door',
     giver: 'rift',

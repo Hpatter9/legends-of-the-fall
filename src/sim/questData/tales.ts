@@ -4,8 +4,7 @@
 // and the reward reads as the tease.
 //
 // - **The Thing at the Fold** (Old Maud, a shepherd): opens with the Beast Packs cleared, where the Werewolf used to be earned. Vuk.
-// - **A Sellsword in Chains** (Brannock, the turnkey): opens with the Last Stand open and three armies cleared; the Dread Pirate used to
-//   come at wave 20 of the Last Stand, and the tale asks for wave 10 of it. Harrow.
+// - **A Sellsword in Chains** (Brannock, the turnkey): opens with three armies cleared and asks for twenty army waves won. Harrow.
 // - **The Iron Pilgrim** (Edda Coalbrook, a forge-hand): opens with the Golem Forge cleared, and asks for its waves on Hard, as the
 //   Juggernaut's old milestone did. Kerem.
 //
@@ -14,8 +13,8 @@
 //   earned). Vesper.
 // - **The Pawned Blade** (Ottilie Marsh, a pawnbroker): opens with the Infernal Host cleared, asks for its waves on Hard. Aram.
 // - **The Banner in the Mist** (Kiku, a lantern-seller): opens with the Yokai Night Parade cleared, asks for its waves on Elite. Hideo.
-// - **The Second Throne** (Master Fenwick, the herald): opens with the Last Stand open and six armies cleared, asks for wave 30 of it
-//   and the line held three times (the Tyrant came at wave 40). Edmund.
+// - **The Second Throne** (Master Fenwick, the herald): opens with six armies cleared, asks for three army boss waves on Hard or harder
+//   and three daily challenges cleared. Edmund.
 // - **Yesterday's Visitor** (Hesper Tock, a clockmaker): opens with the Calamity open, asks for two guardians felled on its fourth map or
 //   later (the Time Witch came with a Calamity cleared). Adaeze.
 // - **The Scorched Eyrie** (Wren Halloway, a falconer): opens with a Calamity cleared at ascension 1, asks for two more clears (the
@@ -72,15 +71,15 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleChainsWorth',
     title: 'A Sellsword in Chains, I: His Keep',
     giver: 'gaoler',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'armies', n: 3 }] },
-    text: 'Reach wave 10 of the Last Stand',
+    needs: { kind: 'armies', n: 3 },
+    text: 'Win 20 army waves',
     offer: [
       'We fished a man out of the moat. Wet through, chained at the wrists, and swearing he is a captain.',
-      'He says he will fight for his keep, if we show him the keep is worth fighting for. Hold the Last Stand a while and let him watch from the grate.',
+      'He says he will fight for his keep, if we show him the keep is worth fighting for. Win twenty waves in the field and let him tally them from the grate.',
     ],
-    going: 'He keeps score through the grate. He is very rude about the archers.',
+    going: 'He tallies through the grate on a bent spoon. He is very rude about the archers.',
     done: ['He watched the lot. He has stopped calling us landlubbers and started calling us "the lads". I think that is worse.'],
-    goal: { kind: 'standWave', n: 10 },
+    goal: { kind: 'wavesWon', n: 20, mode: 'army' },
     reward: { crowns: 200, stones: 2 },
     mood: 'funny',
   },
@@ -88,7 +87,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleChainsCrew',
     title: 'A Sellsword in Chains, II: His Old Crew',
     giver: 'gaoler',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'armies', n: 3 }] },
+    needs: { kind: 'armies', n: 3 },
     after: 'taleChainsWorth',
     text: 'Fell 40 skeletons',
     offer: [
@@ -105,7 +104,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleChainsTide',
     title: 'A Sellsword in Chains, III: The Tide in the Moat',
     giver: 'gaoler',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'armies', n: 3 }] },
+    needs: { kind: 'armies', n: 3 },
     after: 'taleChainsCrew',
     text: 'Win the quest battle The Tide in the Moat (a hero of yours must fight)',
     offer: ['Spring tide tonight. The moat comes up to the grates. He says that is when they will come up with it, and he says, would we mind awfully not letting them have him.'],
@@ -310,15 +309,15 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleThroneSummons',
     title: 'The Second Throne, I: A Summons',
     giver: 'herald',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'armies', n: 6 }] },
-    text: 'Reach wave 30 of the Last Stand',
+    needs: { kind: 'armies', n: 6 },
+    text: 'Win 3 Hard or harder army boss waves',
     offer: [
-      'Ahem. There is a second throne in the throne room. Nobody carried it in. It was simply there on Tuesday, with someone sitting on it, passing sentence on the foes as they come through the breach.',
-      "Sentences such as 'guilty' and 'very guilty'. Hold the Last Stand long enough for the court to sit in full session, would you?",
+      'Ahem. There is a second throne in the throne room. Nobody carried it in. It was simply there on Tuesday, with someone sitting on it, passing sentence on the foes as they are brought in.',
+      "Sentences such as 'guilty' and 'very guilty'. Bring the court three warlords on Hard or worse, so that it may sit in full session, would you?",
     ],
     going: "The occupant of the second throne has asked to be announced. I asked for a name. The answer was 'in due course'.",
-    done: ['Thirty waves, and the court is impressed. The occupant says the defence was competent but untidy, and has issued a summons to every foe that got through.'],
-    goal: { kind: 'standWave', n: 30 },
+    done: ['Three warlords brought low, and the court is impressed. The occupant says the prosecution was competent but untidy, and has issued a summons to every foe still at large.'],
+    goal: { kind: 'bossDown', n: 3, mode: 'army', tier: 1 },
     reward: { crowns: 600, stones: 4 },
     mood: 'funny',
   },
@@ -326,16 +325,16 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleThroneContempt',
     title: 'The Second Throne, II: Contempt of Court',
     giver: 'herald',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'armies', n: 6 }] },
+    needs: { kind: 'armies', n: 6 },
     after: 'taleThroneSummons',
-    text: "Hold the line at an act's end 3 times",
+    text: 'Clear 3 daily challenges',
     offer: [
-      'The occupant says the keep keeps running for the stairs at the end of every act, which is contempt of court. Hold the line instead.',
-      'Three times, and the matter is closed. It was said in a voice that closes most matters.',
+      'The occupant says the keep keeps skipping the day\'s business, which is contempt of court. Attend the daily docket instead.',
+      'Three sittings, and the matter is closed. It was said in a voice that closes most matters.',
     ],
-    going: 'I have been made to read out the charges against the Orc Warband. It took the whole afternoon.',
+    going: 'The docket is posted each morning. The occupant has not once been seen to blink at it.',
     done: ['The line was held and the court is satisfied. Now everyone it sentenced has appealed, all together, by coming back with an army. The occupant says this is unheard of, and also exactly what was expected.'],
-    goal: { kind: 'holdLine', n: 3 },
+    goal: { kind: 'clearDaily', n: 3 },
     reward: { crowns: 700, chest: 'silver' },
     mood: 'funny',
   },
@@ -343,11 +342,11 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleThroneAppeal',
     title: 'The Second Throne, III: The Appeal',
     giver: 'herald',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'armies', n: 6 }] },
+    needs: { kind: 'armies', n: 6 },
     after: 'taleThroneContempt',
     text: 'Win the quest battle The Appeal (a hero of yours must fight)',
     offer: [
-      'The appeal is heard tonight, in the throne room. The occupant will sit, the appellants will come through the breach, I am to announce them, and you are to stand in between.',
+      'The appeal is heard tonight, in the throne room. The occupant will sit, the appellants will come in at the doors, I am to announce them, and you are to stand in between.',
       "I am asked to put it exactly so: 'the keep is summoned to give evidence'.",
     ],
     going: 'The second throne has been polished. I did not know a throne could be polished that menacingly.',

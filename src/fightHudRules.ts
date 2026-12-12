@@ -228,7 +228,7 @@ export function sheetOf(b: Battle, u: Unit, which: Which, auto = false, use?: (k
   return { name: s.name, label: `Skill ${which}`, skill: s, text: s.text, rows, tiers };
 }
 
-/** How the rows are laid out for `n` heroes: one full row each up to five; more (the Last Stand's eight, a Calamity's ten) in two columns of
+/** How the rows are laid out for `n` heroes: one full row each up to five; more (a Calamity's ten) in two columns of
  *  compact rows (portrait, name, bars with numbers, three small skill chips), `rows` deep. */
 export function hudLayout(n: number): { pairs: boolean; rows: number } {
   return n > 5 ? { pairs: true, rows: Math.ceil(n / 2) } : { pairs: false, rows: Math.max(1, n) };
