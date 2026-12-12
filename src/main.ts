@@ -826,6 +826,12 @@ class Game {
           saveMeta(this.meta);
           this.notices.owe(oweRoad);
         }
+        // (LONG-ROAD 3: a Unique whose feat was done outside a fight's end is given as the camp opens, its reveal played once: Gravesong for a
+        // save that has its legend, won at the road's sixth waystone on 0.757.0 or found while the gear was kept)
+        if (KEPT_RELICS.on && settleKept(this.meta).length) {
+          saveMeta(this.meta);
+          void revealRelics(this.meta).then(() => saveMeta(this.meta));
+        }
         if (!this.scenesOn()) return;
         const id = bondScenesDue(this.meta, (x) => seenScene(this.meta, x))[0];
         const sc = id ? SCENES[id] : undefined;

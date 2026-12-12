@@ -30,6 +30,8 @@ export interface KeptState {
   undead4?: boolean;
   /** The traits the Kinship Cord counts one hero more (for the deploy chips and the card). */
   kin?: string[];
+  /** LONG-ROAD 3, Gravesong: each hero's kills this fight (by its id), each a stack of its attack. */
+  song?: Record<number, number>;
 }
 
 /** The Spellwoven Crown: how long a stack lasts, and how many stack. */
@@ -140,6 +142,9 @@ export function keptDamage(b: Battle, by: Unit, credit: Unit, to: Unit, dmg: num
     const woven = b.kr.woven.filter((t) => t > b.t).length;
     if (woven) m *= 1 + val(b, 'spellCrown', 'atk') * woven;
     if (credit.shadeUntil !== undefined) m *= val(b, 'lichPhylactery', 'atk') || 1;
+    // (Gravesong: the hero the blow is credited to, its own stacks)
+    const sung = b.kr.song?.[credit.id];
+    if (sung) m *= 1 + Math.min(val(b, 'gravesong', 'max'), val(b, 'gravesong', 'per') * sung);
   } else if (to.side === 'hero' && by.side === 'foe' && lanternLit(b)) m *= 1 - val(b, 'lastLantern', 'guard');
   return m === 1 ? dmg : Math.max(1, Math.round(dmg * m));
 }
@@ -203,12 +208,25 @@ function turnBack(b: Battle, out: BattleEvent[]): boolean {
   return true;
 }
 
-/** A fighter fell (`hurt`): the Whetstone counts a foe. */
-export function keptFell(b: Battle, to: Unit, out: BattleEvent[]): void {
+/** A fighter fell (`hurt`): the Whetstone counts a foe; Gravesong heals the hero it is credited to (`by`, a summon's owner) and adds a
+ *  stack of its attack. */
+export function keptFell(b: Battle, to: Unit, out: BattleEvent[], by?: Unit): void {
   if (!b.kr || to.side !== 'foe') return;
   b.kr.kills++;
   const per = val(b, 'bloodWhetstone', 'per');
   if (per && per * b.kr.kills <= val(b, 'bloodWhetstone', 'max') + 1e-9) ping(out, 'bloodWhetstone');
+  if (by && has(b, 'gravesong')) {
+    const k = by.owner !== undefined ? b.units.find((x) => x.id === by.owner) : by;
+    if (!k || !k.alive || !partyHero(k)) return;
+    const song = (b.kr.song ??= {});
+    song[k.id] = (song[k.id] ?? 0) + 1;
+    const heal = Math.min(k.maxHp - k.hp, Math.round(k.maxHp * val(b, 'gravesong', 'heal')));
+    if (heal > 0) {
+      k.hp += heal;
+      out.push({ kind: 'heal', to: k.id, amount: heal });
+    }
+    ping(out, 'gravesong', k.id);
+  }
 }
 
 /** The king cast a spell (its cost paid; not an echo): the Spellwoven Crown's stack. */

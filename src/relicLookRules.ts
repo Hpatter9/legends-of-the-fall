@@ -19,6 +19,8 @@ export const RARITY_COLOUR: Readonly<Record<KeptRarity, string>> = { common: '#c
 export const PAINTED: ReadonlySet<KeptId> = new Set<KeptId>([
   'squireSignet', 'barracksQuilt', 'scribeInkwell', 'scoutLedger', 'mourningBell', 'runeLoupe', 'astroLens', 'graveBell', 'heraldHorn',
   'lastLantern', 'bloodWhetstone', 'kinshipCord', 'spellCrown', 'weakCodex', 'marrowChalice', 'karnokHourglass', 'lichPhylactery',
+  // (LONG-ROAD 3: its legend painting, fitted by tools/long-road/gravesong-relic.py)
+  'gravesong',
 ]);
 
 /** A relic still waiting for its own painting borrows the nearest painted run relic's (`src/art/relics/`); none does now, but a relic added
