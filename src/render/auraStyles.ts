@@ -151,3 +151,48 @@ export const GUARD_COLOUR = 0xf2e2a8;
 /** A raised guard: two hoops of pale gold on the ground at the feet and a shell of that light behind the body, for as long as the
  *  guard is up. (It was one painted ring laid behind the body's middle.) */
 export const guardParts = (): AuraPart[] => [plain('ring2', 'ground', 1.25, 0.95, GUARD_COLOUR), plain('shell', 'wrap', 1.45, 0.85, GUARD_COLOUR, { add: true })];
+
+/** AURA-REFRESH (docs/notes/aura-refresh.md; the owner: "the haste aura needs to change ... any auras with that look need to change to
+ *  something more like our other auras and effects"): the buffs a fighter wears, and the slow, as small auras at its feet, rendered in
+ *  Blender with the class auras (`tools/blender-fx/auras/build.py`, the `status-<buff>` strips). They took the place of the wisps of
+ *  smoke that circled a fighter (and passed in front of it) over a pool, of haste's gold dust and of a slow's ice puffs. Each is a ring
+ *  on the ground smaller than a class aura's (so it sits inside it when both are on) and one rising piece behind the body, in its own
+ *  colour and shape: haste's wind sweeping round the feet with speed lines streaming back, the shield's six-sided ward and dome of
+ *  light, the rally's triangle and low flames, the banner's square seal and shafts of gold, the frenzy's jagged star and red mist,
+ *  regen's beads and green motes, the slow's dial of twelve and frost lying low. What turns fast is quick (haste), slow is slow. */
+export type StatusAura = 'haste' | 'shield' | 'rally' | 'banner' | 'frenzy' | 'regen' | 'slow';
+
+/** Each status aura's colour (the rendered strips' own; for the notes and the tests). */
+export const STATUS_AURA_COLOUR: Readonly<Record<StatusAura, number>> = {
+  haste: 0x2ccfff, shield: 0x7cc0ff, rally: 0xff7428, banner: 0xffd24a, frenzy: 0xff2440, regen: 0x58f080, slow: 0xc4dcff,
+};
+
+/** A status aura's ground ring, as a share of the fighter's height: under a class aura's light ring (1.15) and strong one (1.35). */
+export const STATUS_GROUND = 1.08;
+const sp = (k: StatusAura, role: string, place: AuraPlace, size: number, alpha: number, more: Partial<AuraPart> = {}): AuraPart => ({ ...p(role, place, size, alpha, more), key: `status-${k}.${role}` });
+const ring = (k: StatusAura, frameMs: number): AuraPart => sp(k, 'ground', 'ground', STATUS_GROUND, 1, { frameMs });
+
+/** Every status aura's parts. Nothing is in front of the body. */
+export const STATUS_AURAS: Readonly<Record<StatusAura, readonly AuraPart[]>> = {
+  haste: [ring('haste', 60), sp('haste', 'sweep', 'rise', 1.9, 1, { add: true, frameMs: 55 }), sp('haste', 'trail', 'trail', 0.8, 1, { count: 2, add: true, extra: true, frameMs: 60 })],
+  shield: [ring('shield', 150), sp('shield', 'dome', 'wrap', 1.45, 1, { add: true, frameMs: 150 })],
+  rally: [ring('rally', 110), sp('rally', 'flames', 'rise', 1.85, 1, { add: true, frameMs: 100 })],
+  banner: [ring('banner', 140), sp('banner', 'rays', 'rise', 1.9, 1, { add: true, frameMs: 120 })],
+  frenzy: [ring('frenzy', 85), sp('frenzy', 'mist', 'rise', 1.9, 1, { add: true, frameMs: 90 })],
+  regen: [ring('regen', 160), sp('regen', 'motes', 'rise', 1.9, 1, { add: true, frameMs: 150 })],
+  slow: [ring('slow', 280), sp('slow', 'frost', 'rise', 1.8, 1, { frameMs: 260 })],
+};
+
+/** Every status aura's atlas keys (what the atlas must hold). */
+export const STATUS_AURA_KEYS: readonly string[] = Object.values(STATUS_AURAS).flatMap((parts) => parts.map((x) => x.key));
+
+/** The parts a status aura is drawn with: all of them; without the extras on battery saver; for reduced motion only its ring, held
+ *  still (the caller holds the frame). */
+export function statusParts(k: StatusAura, saver = false, calm = false): readonly AuraPart[] {
+  const parts = STATUS_AURAS[k];
+  if (calm) return parts.filter((x) => x.place === 'ground');
+  return saver ? parts.filter((x) => !x.extra) : parts;
+}
+
+/** How much smaller each further status aura on one fighter is drawn than the one before it, so their rings sit one inside the next. */
+export const STATUS_NEST = 0.84;

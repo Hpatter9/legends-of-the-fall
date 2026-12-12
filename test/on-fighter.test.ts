@@ -3,66 +3,58 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BODY, PAINT_OVER, ROUND, ROW_CLIP, ROW_PAINT, STATUS_ROUND, THROUGH, UNDER, amongPicture, behindRow, throughAlpha, frontCover, onFighterClip, overAlpha, rowCut, rowsUnder, wispAt, wispsOf } from '../src/render/onFighterRules';
+import { BODY, PAINT_OVER, ROW_CLIP, ROW_PAINT, THROUGH, UNDER, amongPicture, behindRow, throughAlpha, onFighterClip, overAlpha, rowCut, rowsUnder } from '../src/render/onFighterRules';
+import { STATUS_AURAS, STATUS_AURA_COLOUR, STATUS_AURA_KEYS, STATUS_GROUND, STATUS_NEST, statusParts, type StatusAura } from '../src/render/auraStyles';
 import { BODY_COVER } from '../src/render/bodyCover';
 import { BFX_CLIPS } from '../src/render/blenderFxData';
 import { STATUS_LOOKS, maxStatuses } from '../src/render/fxRules';
 
-test('a status goes round its fighter: a pool at the feet and wisps that pass behind the body for the back half of each turn', () => {
-  // (every status the fight can put on a fighter has its element's wisp and pool, rendered)
-  assert.deepEqual(Object.keys(STATUS_ROUND).sort(), Object.keys(STATUS_LOOKS).sort());
-  for (const [key, look] of Object.entries(STATUS_ROUND)) {
-    assert.ok(BFX_CLIPS[`aura-wisp-${look.el}`]?.loop, `${key}: no wisp in ${look.el}`);
-    assert.ok(BFX_CLIPS[`aura-pool-${look.el}`]?.loop, `${key}: no pool in ${look.el}`);
-  }
-  // (through a whole turn each wisp is behind the body half the time and in front half; in front it is smaller and fainter)
-  let front = 0;
-  const steps = 240;
-  for (let i = 0; i < steps; i++) {
-    const w = wispAt((i / steps) * ROUND.TURN_MS, 0, ROUND.N);
-    if (w.front) front++;
-    assert.ok(Math.abs(w.x) <= ROUND.RX + 1e-9);
-    assert.equal(w.size, w.front ? ROUND.SIZE * ROUND.FRONT : ROUND.SIZE);
-    assert.ok(w.alpha <= (w.front ? ROUND.FRONT_ALPHA : ROUND.BACK_ALPHA) + 1e-9);
-  }
-  assert.ok(Math.abs(front / steps - 0.5) < 0.02, `in front ${front} of ${steps}`);
-  assert.ok(ROUND.FRONT < 1 && ROUND.FRONT_ALPHA < ROUND.BACK_ALPHA);
-  // (evenly spaced round the turn, so never more than half of them, rounded up, are in front at once)
-  for (let i = 0; i < steps; i++) {
-    const t = (i / steps) * ROUND.TURN_MS;
-    const n = Array.from({ length: ROUND.N }, (_, k) => wispAt(t, k, ROUND.N)).filter((w) => w.front).length;
-    assert.ok(n <= Math.ceil(ROUND.N / 2), `${n} in front at ${t}`);
-  }
-  // (it fades in at the bottom of its climb and out at the top: never a pop)
-  assert.equal(wispAt(0, 0, ROUND.N).alpha, 0);
-});
-
-test('however many statuses hold, the smoke in front of the body is under the ceiling: the wisps are shared out, not multiplied', () => {
-  assert.ok(frontCover() <= BODY.CEILING, `${frontCover()}`);
-  assert.ok(frontCover(1.2, ROUND.SAVER) <= BODY.CEILING);
-  for (const saver of [false, true]) {
-    const n = saver ? ROUND.SAVER : ROUND.N;
-    for (let statuses = 1; statuses <= maxStatuses(saver); statuses++) {
-      const dealt = wispsOf(statuses, n);
-      assert.equal(dealt.length, n);
-      assert.equal(dealt[0], 0);
-      for (const k of dealt) assert.ok(k >= 0 && k < statuses);
+test('AURA-REFRESH: a status is a small aura at the feet: every buff and the slow has its rendered ring and rising piece, nothing in front', () => {
+  const atlas = JSON.parse(readFileSync('src/art/fx/aura/atlas.json', 'utf8')) as { parts: Record<string, number[]> };
+  // (every buff the fight shows has an aura, and the slow)
+  assert.deepEqual(Object.keys(STATUS_AURAS).sort(), [...Object.keys(STATUS_LOOKS), 'slow'].sort());
+  for (const [k, parts] of Object.entries(STATUS_AURAS)) {
+    const ground = parts.filter((x) => x.place === 'ground');
+    assert.equal(ground.length, 1, k);
+    // (smaller than a class aura's ring, so it sits inside one when both are on)
+    assert.ok(ground[0].size === STATUS_GROUND && STATUS_GROUND < 1.15, k);
+    assert.ok(parts.some((x) => x.place !== 'ground'), `${k}: something rises or glows behind it`);
+    for (const x of parts) {
+      assert.ok(!x.front, `${k}.${x.role} is in front of the body`);
+      assert.ok(atlas.parts[x.key]?.[2] === 8, `${x.key} is not in the aura atlas`);
     }
   }
-  assert.deepEqual(wispsOf(0, 3), []);
-  assert.deepEqual(wispsOf(2, 3), [0, 1, 0]);
-  // (the smoke is to be seen: more than three wisps, and behind the body each is large and at full strength)
-  assert.ok(ROUND.N >= 5 && ROUND.SIZE >= 0.8 && ROUND.BACK_ALPHA === 1);
+  assert.equal(STATUS_AURA_KEYS.length, new Set(STATUS_AURA_KEYS).size);
+  // (each its own colour)
+  assert.equal(new Set(Object.values(STATUS_AURA_COLOUR)).size, Object.keys(STATUS_AURA_COLOUR).length);
+  // (haste reads as speed: its speed lines, and the quickest frames of all; the slow the slowest)
+  const quickest = (k: StatusAura) => Math.min(...STATUS_AURAS[k].map((x) => x.frameMs));
+  assert.ok(STATUS_AURAS.haste.some((x) => x.place === 'trail'));
+  for (const k of Object.keys(STATUS_AURAS) as StatusAura[]) {
+    if (k !== 'haste') assert.ok(quickest('haste') < quickest(k), k);
+    if (k !== 'slow') assert.ok(quickest('slow') > quickest(k), k);
+  }
 });
 
-test('the unit view draws a status by the rule: nothing of it over the body but the front wisps, the rest under the body', () => {
+test('AURA-REFRESH: battery saver drops a status aura\'s extras, reduced motion keeps only its ring, and two or three nest', () => {
+  for (const k of Object.keys(STATUS_AURAS) as StatusAura[]) {
+    assert.deepEqual(statusParts(k), STATUS_AURAS[k]);
+    assert.ok(statusParts(k, true).every((x) => !x.extra));
+    assert.deepEqual(statusParts(k, false, true).map((x) => x.place), ['ground']);
+  }
+  assert.ok(statusParts('haste', true).length < statusParts('haste').length);
+  assert.ok(STATUS_NEST < 1 && STATUS_NEST ** (maxStatuses(false) - 1) > 0.6);
+});
+
+test('AURA-REFRESH: the unit view draws a status by the rule: its aura behind the body, no wisp over it, no dust or puffs', () => {
   const src = readFileSync('src/render/unitView.ts', 'utf8');
-  // (under the body: its index in the fighter; over: the old overlays' place)
-  assert.match(src, /this\.root\.addChildAt\(sp, this\.root\.getChildIndex\(front \? this\.stars : this\.body\)\);/);
-  assert.match(src, /const pool = take\(false\);/);
-  assert.match(src, /const sp = take\(w\.front\);/);
-  // (the old loop as tall as the fighter over its body is gone from the fighter's drawing)
-  assert.ok(!src.includes('STATUS_LOOKS'));
+  assert.match(src, /a = new AwakenAura\(statusParts\(k, saver, calm\)\);/);
+  // (the status layer is in the fighter before the body)
+  const order = src.slice(src.indexOf('this.root.addChild(this.shadow'));
+  assert.ok(order.indexOf('this.statusLayer') > 0 && order.indexOf('this.statusLayer') < order.indexOf('this.body'));
+  assert.ok(!src.includes('aura-wisp') && !src.includes('aura-pool') && !src.includes('STATUS_LOOKS'));
+  const fx = readFileSync('src/render/fx.ts', 'utf8');
+  assert.ok(!fx.includes('VFX.dustGold, x: s.x + jitter(8)') && !fx.includes('frames: VFX.puffIce, x: s.x + jitter(12)'));
 });
 
 test('every rendered clip that plays on a fighter is measured, and drawn over the fighter no more strongly than the ceiling allows', () => {
@@ -132,14 +124,6 @@ test('a painted bit over a fighter is thinned to the ceiling and drawn again at 
   const parts = readFileSync('src/render/particles.ts', 'utf8');
   assert.match(parts, /const low = b\.bare \? null : this\.under\?\.\(b\.x, b\.y,/);
   assert.match(parts, /one\.to\.spawn\(\{ \.\.\.b, x: \(b\.x - one\.ox\) \/ k, y: \(b\.y - one\.oy\) \/ k, scale: \(b\.scale \?\? 1\) \/ k,/);
-});
-
-test('a wisp is a long thin thread, not a puff: its clip is far wider than it is tall, in the atlases every fight holds', () => {
-  for (const look of Object.values(STATUS_ROUND)) {
-    const c = BFX_CLIPS[`aura-wisp-${look.el}`];
-    assert.ok(c.w >= 28 && c.w >= c.h * 1.8, `${look.el}: ${c.w} x ${c.h}`);
-    assert.ok(c.a <= 1 && c.loop);
-  }
 });
 
 test("ROW-UNDER: an ultimate's copy under a fighter lies on every row its picture covers, and behind the board above its far edge", () => {
