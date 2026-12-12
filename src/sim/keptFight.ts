@@ -220,10 +220,15 @@ export function keptFell(b: Battle, to: Unit, out: BattleEvent[], by?: Unit): vo
     if (!k || !k.alive || !partyHero(k)) return;
     const song = (b.kr.song ??= {});
     song[k.id] = (song[k.id] ?? 0) + 1;
-    const heal = Math.min(k.maxHp - k.hp, Math.round(k.maxHp * val(b, 'gravesong', 'heal')));
-    if (heal > 0) {
-      k.hp += heal;
-      out.push({ kind: 'heal', to: k.id, amount: heal });
+    // (the song carries: the killer heals the most, every other hero standing a little)
+    const all = val(b, 'gravesong', 'all');
+    for (const x of b.units) {
+      if (!x.alive || !partyHero(x) || (x !== k && !all)) continue;
+      const heal = Math.min(x.maxHp - x.hp, Math.round(x.maxHp * (x === k ? val(b, 'gravesong', 'heal') : all)));
+      if (heal > 0) {
+        x.hp += heal;
+        out.push({ kind: 'heal', to: x.id, amount: heal });
+      }
     }
     ping(out, 'gravesong', k.id);
   }
