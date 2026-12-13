@@ -88,7 +88,6 @@ for (const [w, h] of [[393, 852], [360, 780]]) {
   await shot('fight-list');
   // 3. the system tips, one by one
   for (const [name, setup] of [
-    ['tip-calamity', () => { window.__game.home.open(); }],
     ['tip-castle', () => { window.__game.home.open(); document.querySelectorAll('#hmTabs button')[3]?.click(); }],
   ]) {
     await load(SEEN);

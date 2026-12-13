@@ -61,7 +61,7 @@ Pure rules in `src/render/landRimRules.ts` (the tests read them), drawn by `boar
 
 Everything in this push is art the repo already had: each land's hold sheet (`src/art/assault/<hold>/sprites.webp`: the caves use the
 Iron Foundry's crystal rocks and lanterns, the mire the Elder Root's willows, trees, reeds, lilies, logs, mist and wisps), and the
-Calamity's bats. No new file; the hold sheets were already copied by the build and kept by the service worker, so they are there
+bats the board's life already drew. No new file; the hold sheets were already copied by the build and kept by the service worker, so they are there
 offline. They are fetched the first time a land that uses them is shown (about 1.7 MB a hold).
 
 Stand-ins and gaps so far: the bats are 16 px silhouettes; frogs still have no art; there are no stalactites (nothing in the packs

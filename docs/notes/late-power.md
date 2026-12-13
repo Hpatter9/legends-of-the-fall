@@ -19,8 +19,7 @@ So levels 1 to 20 are exactly as before, and the new power sits above 20, where 
   x5.1 hp / x4.1 atk (level 20 was x3.86 / x3.34).
 - Levels 21 to 30 cost `LATE_XP` (4) times what the plain curve asks (`xpFor`), so the late levels are for the long
   game and the early armies (whose strongest heroes sit near 20) are not lifted. XP to level 30: 26,100 before, 109,500 now.
-- `levelOf(xp, max)` takes a cap. The spire and Calamity (their own in-run levels, `climb.ts` and `tower.ts`) pass
-  `RUN_MAX_LEVEL` (20) and still read `levelBoost`, so they are bit-for-bit as before (measured below).
+- `levelOf(xp, max)` takes a cap.
 - Lasting levels reach the fight through `gradeBoost` (`run.ts`) and the hero sheet (`menuHeroes.ts`) through
   `lastingBoost`; the sheet's HP and Attack are the real figures. The level-up chips in the recap read `levelGain(from, to, lasting)`;
   `showXp` passes `lasting = false` for a run that levels its own heroes.
@@ -48,13 +47,6 @@ The Wildwood is the one miss: 3.9 against a target of about 3.5. Its party is mo
 leaves alone on purpose (touching it moves Beast; two tries with a gentle bump below 20 gave Beast 2.4 and Undead 2.3,
 at the edge of the 0.3 allowance). It wants the next lever to be an army-side or castle one rather than more hero levels.
 The tool's numbers move about 0.2 between runs of other settings (60 saves).
-
-### The spire and Calamity (unchanged, same tool and seeds)
-
-| | Before | Now |
-|---|---|---|
-| Tower, 30 greedy climbs: median / mean / max floors, act bosses | 12 / 13.4 / 77, 7% 7% 3% | same |
-| Calamity, 30 greedy runs: maps 1 to 6 | 80% 70% 50% 33% 30% 7% | same |
 
 ## Tests
 

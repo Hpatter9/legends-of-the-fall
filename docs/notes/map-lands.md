@@ -27,11 +27,7 @@ Ground patches per land are in `TERRAIN` (board.ts): a default of mine (swamp an
   plains, forest edge). The Wildwood: Greenwood, Mire. The Labyrinth: Ancient Temple, City Ruins. Ogre Clans: Highlands, Snowfields.
   Infernal Host: Ashlands, Dunes (scorched). Yokai Night Parade: Moonlit Shrine, Greenwood. Golem Forge: Forge, Crystal Caves.
   `Army.area` is the first land (the card's backdrop); the Armies card lists them all. The daily is one land for all its waves.
-- **The spire** (`spireArea`, `lands.ts`): a land for each five floors, drawn from all seventeen by the run's seed, never the same
-  land twice running.
 - **The daily** (`dailyArea`) already drew from `AREAS`, so it draws from all seventeen now.
-- **The Calamity** keeps its six maps on the six old lands (`CLASSIC_AREAS`, by floor as before); so does the old endless climb
-  (`areaFor`).
 
 ## Weather (looks only)
 
@@ -57,6 +53,6 @@ Ground patches per land are in `TERRAIN` (board.ts): a default of mine (swamp an
 
 ## Checks
 
-`test/lands.test.ts` (the art exists, every army's lands, the spire's draw, weather tables and caps, the side stream); the shots are
+`test/lands.test.ts` (the art exists, every army's lands, weather tables and caps, the side stream); the shots are
 `tools/map-lands/shots.mjs` and `sheet.py` -> `docs/samples/map-lands-*.png`. An old save and a new save both start and a full fight
 plays with no page errors.

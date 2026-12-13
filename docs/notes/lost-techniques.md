@@ -61,9 +61,8 @@ Every part needs a hero at level 30 (where the ultimates open) and the mode or a
 1. **The Ninefold Cut** (Kenji; Wildwood cleared): win 15 waves with Kenji on the field and no hero falling; win 5 Wildwood waves with him
    (the pilgrim road: the design asked for a visit to Hester, and there is no "visit" goal yet, so the maker's mark is read by Hester off-screen
    and the road is the part); the quest battle **The Empty Dojo** (Kenji).
-2. **Words of Unmaking** (the rift; the Calamity open): clear a Calamity with a Grimoire reader on the field; fell a Calamity guardian; **The
-   Unwritten Library** (Ravi). (The Gloaming Dealer's chained page, the design's door into this chain, is not built: the Dealer is the caravan
-   batch's. The chain is on the board from the start for now, and the Dealer can offer the same first part later.)
+2. **Words of Unmaking**: its chain ran through a mode since removed and went with it; the book stays for a save that holds it, with no
+   source now.
 3. **The Hymn of the Long Dawn**: heal 20,000 with Hymnal readers (`tally` `by`);
    **Matins at the Chapel** (Selam, or Linnea when Selam is not owned). The design had a Royal charge give it; the Royal slot is a weekly draw, so it
    is told by the lost page instead.
@@ -105,5 +104,5 @@ on its own in either slot (the Hymn is held for a hurt friend and once a fight, 
 ## Left open
 
 - The skills' own paintings and sounds, the books' Legendary covers (`books/<kind>-legendary`: the gold frame over the Rare cover stands in) and the lost page's face.
-- A real "visit" goal (the design's Hester part), the Gloaming Dealer's chained page, and a wall that blocks nothing (the Unmaking's drawn line).
+- A real "visit" goal (the design's Hester part) and a wall that blocks nothing (the Unmaking's drawn line).
 - The skills overhaul's levels by use: a lost technique is a `Slot`, so it levels like any when `skills-9` lands; the tunes above are at level 1.

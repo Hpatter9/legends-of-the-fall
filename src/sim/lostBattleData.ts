@@ -1,9 +1,8 @@
-// The lost techniques' quest battles (LOST-TECHNIQUES, `docs/notes/lost-techniques.md`): the last part of each of the four chains in
+// The lost techniques' quest battles (LOST-TECHNIQUES, `docs/notes/lost-techniques.md`): the last part of each of the chains in
 // `questData/lost.ts`, run on the quest battles' machinery (`questBattles.ts`) like the hero tales' (`taleBattleData.ts`). Each has a land
 // of its own, a boss with a name and a title on an existing foe (who keeps its kit), a required hero, and a short story before and after.
 //
 // - **The Empty Dojo** (Ninefold Cut): Kenji; yokai students and the Last Master, a pale captain who blinks between his students.
-// - **The Unwritten Library** (Words of Unmaking): Ravi; the rift's things among the shelves, and the Index, a golem of books.
 // - **Matins at the Chapel** (the Long Dawn): Selam or Linnea; four waves of the Undead Legion and no boss, the last wave a long one.
 // - **The Den Beneath the Snow** (the Old Hunger): Vuk; frost wolves and the Grandmother Wolf, who calls her pack.
 //
@@ -56,34 +55,6 @@ export const LOST_BATTLES: readonly QuestBattle[] = [
       story('emptyDojoAfter', 'The Empty Dojo', 'shrine', { kenji: hero(c[0] ?? 'samurai', 250) }, [
         { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), rays: true, lines: [tell('The master sheathes his sword and bows, and the rows of students bow after him, the way a field of barley does when the wind drops.')] },
         { cam: close('kenji'), ...shoot('close', 'kenji', 'still', 'dissolve'), hold: 1.2, lines: [say('kenji', 'Nine hundred years, and he finally lost. I think he was relieved. I think I would be.')] },
-      ]),
-  },
-  {
-    // (Words of Unmaking, part 3: the rift's library, whose keeper does not lend)
-    id: 'unwrittenLibrary',
-    title: 'The Unwritten Library',
-    blurb: 'A dark arena of shelves in the rift: two waves of its things, and the Index, who does not lend and walls tiles off.',
-    land: 'crystal',
-    like: { army: 'wildwood', wave: 13 },
-    ease: 2,
-    cast: [{ heroes: ['wizard'] }],
-    waves: [
-      { foes: ['crystalGolem', 'yokaiSeer', 'yokaiWitch'] },
-      { foes: ['stoneGolem', 'yokaiSeer', 'yokaiWitch', 'crystalGolem'] },
-      { foes: ['sapphireColossus', 'yokaiSeer', 'yokaiWitch', 'crystalGolem'], boss: 'final' },
-    ],
-    boss: { name: 'The Index', title: 'Keeper of the Unwritten Library' },
-    before: (c) =>
-      story('unwrittenLibrary', 'The Unwritten Library', 'crystal', { ravi: hero(c[0] ?? 'wizard', 230), index: foe('sapphireColossus', 450, 1.2, { name: 'The Index', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'motes', caption: 'A library that was never built', lines: [tell('Shelves go up into the dark and do not come down. Not one of the books has a title. A few have been put back the wrong way round.')] },
-        { cam: close('ravi'), ...shoot('close', 'ravi', 'pushIn'), fx: ['glow'], lines: [say('ravi', 'It is the first library I have walked into that I wanted to set fire to, and the first I am worried might be right.')] },
-        { cam: wide(450, 205), ...shoot('low', 'index', 'pushIn', 'smash'), acts: [{ who: 'index', enter: 450, from: 'right' }], cue: 'earthRumble', fx: ['rumble'], title: card('The Index', 'Keeper of the Unwritten Library'), lines: [say('index', 'NOTHING MAY BE BORROWED. NOTHING MAY BE ENTERED. NOTHING IS FILED UNDER YOU.', 'shout')] },
-        { cam: close('ravi'), ...shoot('close', 'ravi', 'snapZoom'), lines: [say('ravi', 'Then I am, at long last, a first edition.')] },
-      ]),
-    after: (c) =>
-      story('unwrittenLibraryAfter', 'The Unwritten Library', 'crystal', { ravi: hero(c[0] ?? 'wizard', 250) }, [
-        { cam: wide(290, 205), ...shoot('high', undefined, 'pullOut'), weather: 'motes', lines: [tell('The Index comes apart into a heap of blank pages, and the heap, politely, settles. One page stays upright, and heavy, and waits.')] },
-        { cam: close('ravi'), ...shoot('close', 'ravi', 'still', 'dissolve'), hold: 1.2, lines: [say('ravi', 'It is blank. Every page.'), say('ravi', 'No. It is just written on the other side of something.', 'whisper')] },
       ]),
   },
   {

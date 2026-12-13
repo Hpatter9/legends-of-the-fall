@@ -20,9 +20,7 @@ With the gear off:
 | Star chests, the Daily's chest (`rollChest`, `rollDailyChest`) | No piece. It was drawn last, so nothing else in a chest moves. |
 | Shop chests (`chestShop.ts`) | No piece. |
 | Hester's shelves (`stallView.ts`) | The Gear, Sell, Repair and Enchant tabs go. She has Books, Relics, Tomes and Chests. A way in that asked for a tab she no longer has opens on Books. |
-| Rustam's caravan and the Gloaming Dealer (`traders.ts`) | Their pieces are still drawn, so the rest of their stock is as it was, but are not on their carts. |
-| A Calamity clear (`payClear`) | A Legendary relic's shards in the piece's place (`CLEAR_RELIC_SHARDS`, 4; 8 from level 6, where the piece was Mythic), from the same stream. The clear's screen shows them. |
-| The tower's end (an old climb) | No piece. |
+| Rustam's caravan (`traders.ts`) | Its pieces are still drawn, so the rest of its stock is as it was, but are not on its cart. |
 | A boss's trophy (`settleFinds`) | `TROPHY_SHARDS` (2) shards of its army's relic (`ARMY_RELIC`), every trophy; a run that is no army's draws its relic from its seed. The run's end shows them under Found. |
 | The named Legends (`claimLegends`) | None found. Their verses stay in the codex as story. |
 | The hero page (`menuHeroes.ts`) | The Equipment tab goes. The page has Overview, Progression and Skills, three across. |

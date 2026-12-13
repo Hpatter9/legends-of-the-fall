@@ -3,7 +3,6 @@
 // `Meta.achievements`; `checkAchievements` returns what was new, for the toast. The crowns and stones wait until the player taps Claim on
 // the achievements page (`claimAchievement`); the ones already paid are kept in `Meta.claimed`.
 
-import { achievementShown, modesHidden } from './hiddenModes';
 import { RUN_EVENTS } from './events';
 import type { Battle } from './battle';
 import { BOSS_IDS } from './foes';
@@ -189,14 +188,13 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   })),
 ];
 
-/** LOOSE-ENDS: the achievements only a run's Boons can earn. Boons are found in the events between waves and in the Calamity; while the
- *  events are off (`RUN_EVENTS`) and the Calamity is hidden none can be found, so these are not shown or checked (one already earned
- *  stays, as a hidden mode's do). */
+/** LOOSE-ENDS: the achievements only a run's Boons can earn. Boons are found in the events between waves; while the events are off
+ *  (`RUN_EVENTS`) none can be found, so these are not shown or checked (one already earned stays). */
 export const BOON_ACHIEVEMENTS: readonly string[] = ['relics5'];
 /** Whether a run can find Boons just now. */
-export const boonsFound = (): boolean => RUN_EVENTS.on || !modesHidden();
-/** Whether an achievement shows (and can be earned) for a save that holds `earned`: the hidden modes' rule, and the Boons' (LOOSE-ENDS). */
-const shown = (id: string, earned: readonly string[]): boolean => achievementShown(id, earned) && (boonsFound() || !BOON_ACHIEVEMENTS.includes(id) || earned.includes(id));
+export const boonsFound = (): boolean => RUN_EVENTS.on;
+/** Whether an achievement shows (and can be earned) for a save that holds `earned`: the Boons' rule (LOOSE-ENDS). */
+const shown = (id: string, earned: readonly string[]): boolean => boonsFound() || !BOON_ACHIEVEMENTS.includes(id) || earned.includes(id);
 
 export const achievementById = (id: string): Achievement | undefined => ACHIEVEMENTS.find((a) => a.id === id);
 

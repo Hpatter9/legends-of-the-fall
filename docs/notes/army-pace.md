@@ -6,7 +6,7 @@ The owner's ask: "Make it so getting to harder armies is harder. The final armie
 
 **The lever: strength, not a gate.** The last five armies' Normal `start` was raised (the Labyrinth a little, the Golem Forge nearly double),
 their recommended levels with it, and their harder tiers lifted (`Army.tierLift`, new) so each tier stays above the one below. The unlocks
-(`ARMY_NEED`, two stars an army; the Calamity at 16, the tower at 12, the castle at 10) did not move: the owner asked for the armies to be
+(`ARMY_NEED`, two stars an army; the tower at 12, the castle at 10) did not move: the owner asked for the armies to be
 harder to beat, and a star gate would only hide an army a player could already win. The first four armies, every Mythic tier and every
 other mode are untouched.
 
@@ -82,14 +82,12 @@ a changed army pays its old XP: the fight's XP times `xpStart / start` on Normal
 (`armyXpShare`, applied where the page pays a fight's XP in `main.ts`). The level pace after: level 40 on day 27, 50 on 52, 60 on 71, 70 on 88,
 80 on 111, 100 on 155 (main: 26, 51, 72, 95, 116, 158). Crowns are unchanged (`pay`).
 
-### The awakening ores and the Calamity (no conflict)
+### The awakening ores (no conflict)
 
 `npm run unlock-pace -- --awaken --seeds 30 --days 540`, with the model's Normal clear days moved to the new levels (`NORMAL_DAY` 26, 34, 43, 53
 for the last four is now 38, 68, 83, 103; the Golem Forge's Hard 112 is 118, in `tools/unlockPace.ts` and `tools/levelPace.ts`): the first
 Awakening I on day 40 (was 43), the first Awakening II on day 91 (84), every hero at Awakening I on day 252 and fully awakened on day 350 (the
-same), the armies' ores 492 over 540 days (487). The Calamity is still about six times the armies, so the late armies coming later hardly moves
-the ores. The Calamity still opens at 16 stars, which a player now earns mostly on the first army's tiers and the early armies; nothing about it
-changed. Every pullable hero is owned by day 184 (181).
+same), the armies' ores 492 over 540 days (487). Every pullable hero is owned by day 184 (181).
 
 ## Tests
 

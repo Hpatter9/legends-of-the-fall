@@ -56,7 +56,7 @@ and every source, the War Council's sockets, the Reliquary and the Relic Altar.
   - past rank V a shard is crowns (`OVER_CROWNS`).
 
   Uniques come whole, each from its feat (`settleFeats`, `keptFeats.ts`):
-  - Karnok's Hourglass: a Calamity cleared;
+  - Karnok's Hourglass (its feat has no source now; a save that holds it keeps it);
   - the Lich King's Phylactery: the Undead Legion on Legendary;
   - the Crown of the First King: all nine armies cleared.
 - **Every save starts with the three starting Commons**, unlocked and set: Squire's Signet, Barracks Quilt and the Royal Scribe's
@@ -74,7 +74,6 @@ and every source, the War Council's sockets, the Reliquary and the Relic Altar.
   | An army's first clear on a tier | 6 shards of its own relic (`ARMY_RELIC`); on Legendary, 8 of a Legendary as well |
   | Hester's Relic shelf | a Common and a Rare bundle, an Epic at standing 2, a Legendary at standing 3 (`relicShelf`) |
   | Rustam's caravan | an Epic bundle, added after his wares, which are as they were |
-  | The Gloaming Dealer | a Legendary bundle, added the same way |
   | The Relic Altar | a stone for two shards, by `ALTAR_ODDS` (55/30/12/3); every 30th pull a Legendary's (`ALTAR_PITY`) |
   | The Uniques' feats | the Unique, whole |
 - **The Reliquary** is the Armoury's plot and levels (`BUILDINGS.armoury`, now named Reliquary). It keeps its +5% attack and cheaper

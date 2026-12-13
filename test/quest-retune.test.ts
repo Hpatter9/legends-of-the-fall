@@ -25,7 +25,8 @@ test('every retune names a quest that exists, keeps its story, and keeps the old
     if (r.within) assert.ok(r.stars >= 3 && r.within >= 2, `${id}: a time limit is for three stars and up, and generous`);
     assert.ok(GIVERS[q.giver], id);
   }
-  assert.ok(Object.keys(RETUNE).length >= 90, `${Object.keys(RETUNE).length} retuned`);
+  // (CALAMITY-GONE: the voice in the rift's quests and the Crown's royal rift went with the Calamity, and their retunes with them)
+  assert.ok(Object.keys(RETUNE).length >= 84, `${Object.keys(RETUNE).length} retuned`);
   // (the hero tales, the lost techniques and the quest battles are not retuned)
   for (const id of Object.keys(RETUNE)) {
     const q = questById(id)!;

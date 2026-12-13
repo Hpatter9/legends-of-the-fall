@@ -1,5 +1,5 @@
 // (SPELLS-RETUNE, an owner-approved change of requirement, docs/notes/spells-retune.md: the greedy player of `tools/autoplay.ts` now casts the
-// king's spells as the page's Auto does, `botSpells`, and the armies, the daily and the Calamity were retuned so the bars below
+// king's spells as the page's Auto does, `botSpells`, and the armies and the daily were retuned so the bars below
 // hold for that player; no bar was moved.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,7 +37,7 @@ import { timeTarget } from '../src/sim/armyStars';
 import { loadMeta, startedMeta, saveMeta } from '../src/sim/meta';
 import { BOSS_TITLES, titleOf } from '../src/render/bossTitles';
 import { ARMY_START_GOLD, armyOfRun, armyRun, bandFor, finish, gradeBoost, isBossRun, loadRun, newRun, saveRun, startStage, waveArmyOf } from '../src/sim/run';
-import { dailyRun, towerRun } from '../src/sim/modes';
+import { dailyRun } from '../src/sim/modes';
 import { dailyBoss, DAILY_WAVES } from '../src/sim/daily';
 import { HEROES, UNITS } from '../src/sim/units';
 import { playArmy, savedAt } from '../tools/autoplay';
@@ -310,15 +310,11 @@ test('an older run saved mid-way (no army) still loads and plays on as it did', 
   assert.equal(isBossRun({ ...loaded, stage: 5 }), true);
 });
 
-test('the daily challenge and the tower keep their own foe mixes', () => {
-  const tower = towerRun(3, startedMeta(1));
-  tower.stage = 5;
-  assert.ok(startStage(tower).units.some((u) => u.def === 'orcWarlord'));
+test('the daily challenge keeps its own foe mix', () => {
   // (the daily is a fixed ten waves that end in the boss of the day, not the endless stages: its last wave holds that boss)
   const daily = dailyRun(20260101);
   daily.stage = DAILY_WAVES;
   assert.ok(startStage(daily).units.some((u) => u.def === dailyBoss(20260101)));
-  assert.equal(armyOfRun(tower), undefined);
   assert.equal(armyOfRun(daily), undefined, 'the daily is no army of the list: it keeps no army record');
   assert.equal(waveArmyOf(daily)?.waves.length, DAILY_WAVES);
 });

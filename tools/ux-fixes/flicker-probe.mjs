@@ -46,7 +46,7 @@ await page.evaluate(() => {
   g.meta.crowns = 1500;
   g.meta.scenes = ['opening'];
   localStorage.setItem('legends.meta', JSON.stringify(g.meta));
-  localStorage.setItem('legends.tips', JSON.stringify('home,deploy,fight,mana,skill,summon,crowns,calamity,tower,talents,castle,spellbook,stash,equipment,recycle,retry,autoReplay'.split(',')));
+  localStorage.setItem('legends.tips', JSON.stringify('home,deploy,fight,mana,skill,summon,crowns,talents,castle,spellbook,stash,equipment,recycle,retry,autoReplay'.split(',')));
 });
 await page.goto(`${url}/`);
 await page.waitForFunction(() => window.__game && !document.getElementById('home').hidden, null, { timeout: 90000 });

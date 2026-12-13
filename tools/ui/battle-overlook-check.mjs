@@ -29,7 +29,6 @@ try {
     // Complete the tutorial through its own handler so it removes tipLit before no-op DOM checks.
     await page.locator('#tipSkip').evaluate((button) => button.click());
     assert.equal(await page.locator('.tipLit').count(), 0);
-    assert.equal(await page.locator('#hmCalamity').isDisabled(), true);
     await page.screenshot({ path: `docs/samples/battle-overlook-locked-${width}.png` });
     const still = await page.locator('.cpRoom').evaluate((c) => c.toDataURL());
     await page.waitForTimeout(350);
@@ -54,22 +53,10 @@ try {
     await page.locator('#dailyCard').getByRole('button', { name: 'Close' }).click();
     await page.evaluate(() => {
       const g = window.__game;
-      g.meta.opened = [...new Set([...(g.meta.opened ?? []), 'tower', 'calamity'])];
       g.meta.stash = [{ army: 'orcs', at: 3, tier: 0, seed: 7 }, { army: 'orcs', at: 5, tier: 0, seed: 8 }];
       g.home.refresh();
     });
-    assert.equal(await page.locator('#hmCalamity').isDisabled(), false);
     await page.screenshot({ path: `docs/samples/battle-overlook-${width}.png` });
-    await page.locator('#hmCalamity').click();
-    await page.locator('#cutscene .csSkip').waitFor({ state: 'visible' });
-    await page.locator('#cutscene .csSkip').click();
-    await page.locator('.cvPick').waitFor({ state: 'visible' });
-    assert.ok(await page.evaluate(() => window.__game.meta.scenes.includes('calamityOpens')));
-    await page.locator('.cvPick').getByRole('button', { name: 'Back', exact: true }).click();
-    await page.locator('#hmCalamity').click();
-    await page.locator('.cvPick').waitFor({ state: 'visible' });
-    assert.equal(await page.locator('#cutscene .csSkip').isVisible(), false);
-    await page.locator('.cvPick').getByRole('button', { name: 'Back', exact: true }).click();
     // Load the current army through the real saved-run hook, rather than directly setting a scene.
     const campPixels = new Set();
     const campPanels = new Set();
@@ -140,14 +127,14 @@ try {
       return Math.abs(scene.bottom - bar.top) < 1;
     }), 'scene and command bar meet without an overlap or gap');
     assert.ok(await page.evaluate(() => {
-      const selectors = ['#hmBattle', '#hmDaily', '#hmCalamity', '#hmCrowns img', '#hmStones img'];
+      const selectors = ['#hmBattle', '#hmDaily', '#hmCrowns img', '#hmStones img'];
       const nodes = selectors.map((s) => document.querySelector(s));
       window.__game.home.refresh();
       return nodes.every((e, i) => e && e === document.querySelector(selectors[i]));
     }), 'unchanged controls and resource pictures survive a refresh');
     await page.screenshot({ path: `docs/samples/battle-overlook-return-${width}.png` });
     assert.deepEqual(errors, []);
-    console.log(`PASS ${width}x${height}: controls, locked/open Calamity, nine distinct camps, reduced motion, saver, hero taps and tab lifecycle`);
+    console.log(`PASS ${width}x${height}: controls, nine distinct camps, reduced motion, saver, hero taps and tab lifecycle`);
     await context.close();
   }
   // The new artwork is bundled inside the already-cached game.js. Verify a real offline launch.

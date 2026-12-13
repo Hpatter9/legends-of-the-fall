@@ -88,7 +88,7 @@ Contents:
 | --- | --- | --- |
 | Skill 1 | level 1 | as now |
 | Skill 2 | level 10 | as now |
-| **Skill 3** | **level 20** (`SKILL3_LEVEL`) | halfway between skill 2 and the ultimate. The spire's and the Calamity's in-run levels stop at 30, so a run's heroes reach it too. |
+| **Skill 3** | **level 20** (`SKILL3_LEVEL`) | halfway between skill 2 and the ultimate. The spire's in-run levels stop at 30, so a run's heroes reach it too. |
 | Ultimate | level 30 | as now |
 
 A hero below 20 shows skill 3 locked ("Lv 20"), as skill 2 is shown below 10. Opening skill 3 also deepens the pool a little (as skill 2
@@ -307,8 +307,7 @@ heavy).
 ### What stays
 
 The merge itself, the stars, the rank 4 violet look and halo, the merge moment and its chime, the Auto merge button, the forms a grade
-draws (`formOf`, including the treant's three looks) and every hp and attack step. In the Calamity, where heroes rise a tier by level
-(`promoteByLevel`), the tier is stats only too.
+draws (`formOf`, including the treant's three looks) and every hp and attack step.
 
 ### What replaces their power: stats only
 
@@ -345,7 +344,7 @@ Every skill a hero has (its own three, a learned one in a slot, and the ultimate
   points, cast or not. A guard that rarely fires still grows, and so does a skill held back by a teammate's (the owner's "usage of the
   character").
 - **Auto-replay** counts half, as the books design's wear does; every other mode counts in full: the armies, the daily,
-  the spire, the Calamity, quest battles.
+  the spire, quest battles.
 - It is counted when the wave settles, from the fight's `skill` events and its placed heroes, in the same step as XP and study. The
   renderer never writes it.
 
@@ -471,7 +470,7 @@ With three chips:
   "Standard". Short names (Iaido, Volley) stay whole. A test checks every chip name is at most 8 letters and unique in its kit.
 - The row's height (38 px), the ultimate's pearl, the portrait's TAP and the cast banner are as now.
 
-### Compact rows (a party over five: a Calamity's ten)
+### Compact rows (a party over five)
 
 Two columns of rows, as now (about 187 px each at 393). The chips' column widens from 40 to **44 px** and holds **three chips stacked,
 each 12 px high** with 1 px between (36 of the row's 38 px): the element edge and the cost number (12 px text, the game's smallest), the
@@ -485,7 +484,7 @@ The name and bars keep about 107 px.
   revive face as now. The tier lines are replaced by the **Skill level** list (section 5).
 - **The unit card** ([unit-info.md](unit-info.md)) reads the same sheets: Skill 3 is listed, locked below level 20 ("Opens at level 20").
 - **The hero sheet and the codex** list three skills and the ultimate; the "Tier 2, 3, 4" lines go.
-- Every screen is checked at 393x852, 360x780 and 412x915, with a Calamity's ten for the compact rows.
+- Every screen is checked at 393x852, 360x780 and 412x915, with a party of more than five for the compact rows.
 
 ---
 
@@ -501,7 +500,6 @@ On main, with the game's own seeded tools, recorded in the build's note:
 | Each grade | `npm run balance -- --heroes-only --hero-grade 2/3/4 --hero-stage S [--hero-level 30]` at tier-promises' stages |
 | The armies | `SAVES=32 node tools/curve/run.mjs cell ...`, `node tools/merge-two/run.mjs` cells and `tools/army-pace` |
 | The daily | `npm run daily-rate` |
-| The Calamity | `node tools/balance.mjs --no-tables --calamity --attempts 150` |
 | The spire | merge-two's `spire:none` and `spire:max` cells |
 | Fight length, sim speed | the sweep's mean fight time; time per fight |
 | Pool income | `tools/skills/income.mjs` (new): each hero's SP or MP a second at levels 10, 20 and 30 |
@@ -514,7 +512,7 @@ hero level: about Level 1 at hero level 1 to 10, 2 at 20 to 30, 3 at 60, 4 at 10
 - **Every hero within 6 points of the roster average** (the current band; aim for 4) at levels 1, 10, 20 and 30, with every skill at
   Level 1, and again at level 30 with every skill at Level 5. Parity is about the kits; skill levels lift every hero alike.
 - **Each grade:** a party of grade 2, 3 and 4 wins within 2 points of what it wins now at the same stages (`GRADE_BOOST` answers it).
-- **The modes** where they are now: each army's tries at its level within a step; the daily in 66 to 75%; the Calamity's map shares; the
+- **The modes** where they are now: each army's tries at its level within a step; the daily in 66 to 75%; the
   spire's median floor and first boss.
 - **Fight length within 10%** of now, and the sim no more than 5% slower a fight.
 
@@ -524,7 +522,7 @@ hero level: about Level 1 at hero level 1 to 10, 2 at 20 to 30, 3 at 60, 4 at 10
    and their kits' demand is set by rule 3. Answer: each skill's `tune` (`TUNE1`, `TUNE2`), then the pool's `PACE`.
 2. **No tier skills:** grade 2 to 4 parties lose the skill step. Answer: `GRADE_BOOST`, then the heroes whose step was biggest.
 3. **The third skill** adds a move from level 20. Answer: `TUNE3`, starting low (jabs x0.5 to x0.9), and `SKILL3_PACE`; if the roster as a
-   whole has moved, the armies' `start`, `CAL_SCALE` and `DAILY_START` (as COMBAT-002 did), last.
+   whole has moved, the armies' `start` and `DAILY_START` (as COMBAT-002 did), last.
 4. **Skill levels** add up to +30% skill strength over many runs, in place of the tier skills' in-run lift. The armies' later tiers were
    tuned with tier skills in play; `--mastery auto` measures them with the levels a player of that hero level would have, and the armies'
    knobs answer any gap.
@@ -573,9 +571,9 @@ fight. Each later batch re-records the scenarios it moves and says which in the 
 | Part | New files | Hooks in shared files |
 | --- | --- | --- |
 | Classes and cooldowns | `src/sim/skillRules.ts` (the classes, the ranges, the breath, kit demand), `test/skill-rules.test.ts`, `tools/skills/income.mjs` | `heroKits.ts` (`Slot.cls`, `Slot.cd`, `HeroKit.slots`, `castHero` for N slots, `holding` made general, `RES.BREATH_MS`, the pool gaps gone), `kits/table.ts` (every slot's class, cost, cooldown), `kits/when.ts` |
-| No tier skills | | `tierSkills.ts` (removed), `abilities.ts` (`began` no longer runs riders), `battle.ts` (`addUnit` no `applyTierMods`), `heroKits.ts` (`costOf` no discount), `run.ts` (`GRADE_BOOST`), `calamity.ts` (`CAL_TIER`), `render/fx.ts` (the banner's words), `menuHeroes.ts`, `codexView.ts`, `tools/balance.ts` (`--tier-cap` goes), `tools/rank4` |
+| No tier skills | | `tierSkills.ts` (removed), `abilities.ts` (`began` no longer runs riders), `battle.ts` (`addUnit` no `applyTierMods`), `heroKits.ts` (`costOf` no discount), `run.ts` (`GRADE_BOOST`), `render/fx.ts` (the banner's words), `menuHeroes.ts`, `codexView.ts`, `tools/balance.ts` (`--tier-cap` goes), `tools/rank4` |
 | The third skills | `src/sim/kits/third.ts` (the 45 casts), `test/skill3.test.ts` | `kits/table.ts` (`TUNE3`, slot 3), `heroKits.ts` (`SKILL3_LEVEL`, `skill3Open`, `SKILL3_PACE`), the FX and sound tables keyed by skill (`signatures.ts`, `skillFx.ts`, `soundRules.ts`), `spellIcons.ts` |
-| Skill levels | `src/sim/skillLevels.ts` (points, levels, the table, the head start), `test/skill-levels.test.ts` | `meta.ts` (`skillUse`), the settle functions (`modes.ts`, the Calamity's, the daily's, auto-replay, quest battles), `run.ts` (`boostOf`: `skillLv`), `battle.ts` (slots built with their level, `castMods`), `recapView.ts`, the books' `books.ts` when built |
+| Skill levels | `src/sim/skillLevels.ts` (points, levels, the table, the head start), `test/skill-levels.test.ts` | `meta.ts` (`skillUse`), the settle functions (`modes.ts`, the daily's, auto-replay, quest battles), `run.ts` (`boostOf`: `skillLv`), `battle.ts` (slots built with their level, `castMods`), `recapView.ts`, the books' `books.ts` when built |
 | Timers and carry | `src/sim/carry.ts` (save and restore summons and shapes between waves), `test/summon-timers.test.ts` | `abilities.ts` (`callSummon` timers), `kits/blades.ts` (`shift`, `boundSoul`), `kits/casters.ts` (`treeform`), `kits/monsters.ts` (`alterSelf`), `kits/callers.ts`, `ultimates.ts`, `run.ts` (`Owned.summons`, `Owned.form`), `battle.ts` (placing them at a wave's start) |
 | The page | | `fightHud.ts`, `fightHudRules.ts` (`chipOf` for 3, `sheetOf` with Skill 3, Class and Level), `fightHud.css`, `unitInfoRules.ts`, `menuHeroes.ts`, `codexView.ts`, `recapView.ts` |
 | Records | `docs/notes/skills-*.md` (a note a batch) | `updates.ts` (the director's entry), `docs/TASKS.md` |
@@ -592,7 +590,7 @@ Each batch is a branch of its own, measured and noted before the next; each runs
    today's order kept, the breath at 0. The identity fixtures must not move. *Tests: identity; the AI picks as before.*
 2. **Cooldowns and costs by class** (skills 1 and 2), the breath, the general holding rule; `TUNE1` and `TUNE2` re-tuned into the band at
    levels 1, 10 and 30; `PACE` if needed. *Tests: `skill-rules.test.ts`; parity.*
-3. **Ranks stop upgrading skills:** tier skills and the discount off, `GRADE_BOOST` and `CAL_TIER` re-tuned to the grade targets, the
+3. **Ranks stop upgrading skills:** tier skills and the discount off, `GRADE_BOOST` re-tuned to the grade targets, the
    banner, sheet and codex words. `tier-skills.test.ts` and the rank 4 tests are retired and replaced by "a grade changes hp and attack
    only" (the owner's new rule changes them; the note says so). *Tests: grade parity; the armies' late cells.*
 4. **The third skills**, in three groups as RPG-SPELLS did (the tanks, melee and supports; the ranged, casters and healers; the summoners
@@ -622,7 +620,7 @@ Each batch is a branch of its own, measured and noted before the next; each runs
    does not start at Level 1 beside a fresh one. Without it every save starts every skill at Level 1.
 5. **The Illusionist's decoys.** *Recommended: they stay short and do not carry*: they are a dodge, not a fighter, and a decoy lasting a
    minute would make her the best tank in the game.
-6. **Skill levels in the spire and the Calamity**, whose hero levels reset each run. *Recommended: the lasting skill levels apply there
+6. **Skill levels in the spire**, whose hero levels reset each run. *Recommended: the lasting skill levels apply there
    too*, as talents and gear do; the modes' scales answer it in the rebalance.
 
 ---
@@ -640,4 +638,4 @@ checked against section 3's rules by a script (each in its class's ranges, every
 3. A rank gives hp and attack only, with the larger step: yes.
 4. **No** head start for existing saves: every skill starts at Level 1 and grows from use.
 5. The Illusionist's decoys stay short and end with the wave: yes.
-6. Skill levels earned by use do **not** apply in the spire and the Calamity: those modes use base skills (Level 1), so everyone starts even.
+6. Skill levels earned by use do **not** apply in the spire: that mode uses base skills (Level 1), so everyone starts even.

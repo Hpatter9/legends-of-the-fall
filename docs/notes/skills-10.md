@@ -47,7 +47,6 @@ and held back for the heavier skills.
   (Volley, Spark and their like cast 0.1 to 0.3 times a minute against 2 to 7 on main). 0.9 still failed the long-fight test (30.5).
 - **The ultimates give back level 30's strength** (`TUNE` in `ultimates.ts`, the late lever, each hero's own). They were stepped toward
   main's 62.5% at stage 90 (`TARGET=62.5 KEY=up STEP=0.015`, twice). No power fell below its pre-kit floor.
-- **The Calamity's `start`, 0.66 to 0.68** (below).
 
 ### What was tried and dropped
 
@@ -151,10 +150,8 @@ scenario are unchanged, which shows it fight by fight.
 | Legendary Orcs at 55, 96 saves (`node tools/merge-two/run.mjs orcs:3:55`) | 90% | 85% | 84 to 88% |
 | Voltara's level-40 trial, 20 seeds (`node tools/joint/run.mjs voltara 20`) | 5 of 20 | 5 of 20 | |
 | Spire, 48 climbs, mean floors, no castle / full (`merge-two spire:none spire:max`) | 84.9 / 88.4 | 85.1 / 88.4 | main's |
-| Calamity, 100 runs: mean maps (past map 2 / cleared) (`node tools/boss-big/run.mjs calamity --seeds 100`) | 1.77 (73 / 6) | 1.85 (77 / 10) at 0.66; **1.77 (71 / 8)** at 0.68 | main's |
 
-Only the Calamity read outside its noise, and only a little easier. Its own knob, `CAL_SCALE.start` 0.66 to 0.68, puts it back on main
-(0.7 read 1.70). The Infernal Host at 24 saves sits half a try harder than main, which is within the cell's noise. The daily and the
+The Infernal Host at 24 saves sits half a try harder than main, which is within the cell's noise. The daily and the
 early climb fight with heroes under level 20, so they cannot move.
 
 ## Part 2: Level 5
@@ -216,10 +213,10 @@ pinned numbers re-taken with them.
 - `test/skill-levels.test.ts`: new, a hero's own Level 5 tune moves only its Level 5 skills and only its own (and a loadout's kit id keeps
   its kind). The levels test reads the Knight's 0.9 at Level 5.
 - **Re-taken identity hashes, only for the scenarios that moved** (those with heroes at level 20 and up): `spells-identity` field30,
-  field30Others, heroes30, heroes30Others, bosses, armyFoes, spells, army, calamity; `ailments-identical` field30, bosses, armyFoes,
-  spells, army, calamity. Kept: field1, field1Others, heroes1, heroes1Others, heroes10, heroes10Others, lands, daily, tower. Most were
+  field30Others, heroes30, heroes30Others, bosses, armyFoes, spells, army; `ailments-identical` field30, bosses, armyFoes,
+  spells, army. Kept: field1, field1Others, heroes1, heroes1Others, heroes10, heroes10Others, lands, daily, tower. Most were
   re-recorded with `node tools/joint/run.mjs record --write`. The record tool already disagrees with the tests on main for army and bosses
-  (it predates main's boss weaknesses), so those two and the calamity were taken from the tests' own computation.
+  (it predates main's boss weaknesses), so those two were taken from the tests' own computation.
 - No pace bar moved, no test was loosened.
 
 ## Tools
@@ -261,8 +258,7 @@ so no screens were taken. Measured: every table above, main's column in a second
 
 The branch was merged with main 0.350.0 and then 0.357.0 (tactics batches 5 and 6, runes, foe styles, the king's spells retune, the gear
 balance). Main's own tuning on the way that touched these tables was taken in or answered: the Knight's skill 3 strength (main 1.166 to 0.8)
-and the Shambler's ultimate (0.933 to 0.84) are superseded by this batch's retuned tables, the Sage's meter (rate 1.7 to 2.1) is kept, and the
-Calamity's `start` is main's 0.7 plus this batch's step. Everything below is measured side by side with a clean tree of 0.357.0.
+and the Shambler's ultimate (0.933 to 0.84) are superseded by this batch's retuned tables, the Sage's meter (rate 1.7 to 2.1) is kept. Everything below is measured side by side with a clean tree of 0.357.0.
 
 **The owner's answers (through the director): go with the recommendations on all five.** So question 1's re-tune is applied (below, as it
 still held on the merged code), the idle-skill rule stays, the old jabs keep their names as heavies, the three stragglers are left for a later
@@ -303,7 +299,6 @@ Levels 1 and 10 cannot move (nothing here opens below level 20).
 | Legendary Orcs at 55, 96 saves | 88% | 84% |
 | Voltara's trial, 20 seeds | 4 of 20 | 5 of 20 |
 | Spire, 48 climbs, mean floors, no castle / full | 78.6 / 90.0 | 80.8 / 89.7 |
-| Calamity, 100 runs: mean maps (past map 2 / cleared) | 1.53 (53 / 3) | 1.62 (59 / 6) at main's 0.7; 1.43 at 0.72; **1.57 (55 / 4) at 0.71** |
 
 ### Question 1 applied: the late armies tuned for mastered skills
 
@@ -327,7 +322,7 @@ its target for the same test). A question for the owner: lift the test's party (
 ### Identity hashes (from the tests' own output)
 
 `spells-identity`: field30, field30Others, heroes30, heroes30Others, bosses, armyFoes, spells, army. `ailment-logs`: field30, bosses,
-armyFoes, spells, army. Every other scenario (level 1 and 10, lands, daily, tower, the Calamity, whose strength the test pins) is
+armyFoes, spells, army. Every other scenario (level 1 and 10, lands, daily, tower) is
 main's hash unchanged.
 
 ### `ult-charge`'s long fights

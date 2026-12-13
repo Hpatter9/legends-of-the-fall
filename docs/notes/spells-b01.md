@@ -18,7 +18,7 @@ healers and the revive) comes next.
 - **The words on screen:** `skillShown(u, key)` in `src/sim/heroKits.ts` gives the name of the skill with that key in the caster's
   own kit. So a foe that kept a skill's old name still shows the old name.
 - **Foes get their own copies.** A foe whose skill or ultimate was the same object as a hero's now has its own copy, the same in
-  every way (the last pass in `abilities.ts`, after the elite and Calamity kits are built). These are: the Skeleton Archers, the werewolf
+  every way (the last pass in `abilities.ts`, after the elite kits are built). These are: the Skeleton Archers, the werewolf
   packs, the grove satyrs, the maze minotaurs and gorgons, the Orc Chieftain and Bone Captain, the Alpha Wolf, the Gorgon Queen, the
   Minotaur Champion, the yokai, the Nine Tails, the Iron Golem and the elites. Reworking a hero's skill in place can no longer change a
   foe.
@@ -124,8 +124,8 @@ screenshot tool. The game never calls it from there.
 
 `tools/spells/identity.ts` (run with `node tools/spells/identity.mjs`) folds seeded fights into one hash per scenario: every event of
 every tick, with all its keys, and every fighter's end state (tile, health, pool and ultimate meter). The scenarios are:
-- every mode from the STATUS-FX proof (`field1`, `field30`, `bosses`, `armyFoes`, `spells`, `lands`, `army`, `daily`, `tower`,
-  `calamity`), played with the game as it ships, ailments on;
+- every mode from the STATUS-FX proof (`field1`, `field30`, `bosses`, `armyFoes`, `spells`, `lands`, `army`, `daily`, `tower`),
+  played with the game as it ships, ailments on;
 - a fight for each of the 45 heroes at level 1, 10 and 30 (`heroes1`, `heroes10`, `heroes30`).
 
 The fixture `test/fixtures/spells-identity.json` was recorded on main's code before batch 0 (commit 8d10c1b).

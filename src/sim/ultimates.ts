@@ -1,6 +1,6 @@
 // The heroes' ultimates (docs/notes/ultimates.md). Eight heroes (Kitsune, Karasu Tengu, Yamabushi Tengu, Gorgon, Samurai Commander,
 // Great Sage, Demon Swordsman, Tyrant) wrote theirs first, in `abilities.ts`; this file gives every other hero its own and gates all
-// forty-five, each unlocked when the hero fights at `ULT_LEVEL` (a kind's lasting level, or the in-run level in the spire and Calamity).
+// forty-five, each unlocked when the hero fights at `ULT_LEVEL` (a kind's lasting level).
 //
 // Each ultimate is a thin config on one of a few engines, built from the skills' own helpers (`abilities.ts` exports them):
 //   sky      salvos on separate crowds (volleys, meteors, shells)       smite    a burst round the caster (stun, slow, curse, pull)

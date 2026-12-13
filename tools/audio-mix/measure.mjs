@@ -43,7 +43,7 @@ const HEAD = '| | integrated LUFS | momentary max | peak dBFS | % over limiter |
 const out = { gains: await run('gains') };
 
 if (want('music')) {
-  const TRACKS = ['camp', 'tavern', 'deploy', 'tower', 'calmap', 'battle', 'boss', 'triumph', 'opening', 'gorvak', 'herald2', 'herald3', 'herald4', 'herald5', 'herald6', 'comic', 'solemn', 'spire', 'warend'];
+  const TRACKS = ['camp', 'tavern', 'deploy', 'battle', 'boss', 'triumph', 'opening', 'villain', 'comic', 'solemn', 'spire', 'warend'];
   out.music = {};
   console.log('\n## Music (at its playing level; the last column is on a phone\'s speaker)\n' + HEAD.replace('|\n', '| phone LUFS |\n') + '---|');
   for (const id of TRACKS) {
@@ -75,7 +75,7 @@ if (want('spells')) {
 if (want('beds')) {
   out.beds = {};
   console.log('\n## Ambience beds (the last column is on a phone\'s speaker)\n' + HEAD.replace('|\n', '| phone LUFS |\n') + '---|');
-  const BEDS = [['camp'], ['tavern'], ['hall'], ['castle'], ['spells'], ['armies'], ['field'], ['tower1'], ['tower2'], ['tower3'],
+  const BEDS = [['camp'], ['tavern'], ['hall'], ['castle'], ['spells'], ['armies'], ['field'],
     ...['plains', 'forest', 'snow', 'desert', 'oasis', 'volcano', 'forge', 'dungeon', 'swamp', 'graveyard', 'ruins'].map((l) => ['field', l])];
   for (const [s, land] of BEDS) {
     const name = land ? `field (${land})` : s;

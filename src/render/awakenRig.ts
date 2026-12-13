@@ -1,5 +1,5 @@
 // The hero's picture for the scenes that draw sheets straight onto a canvas (the tavern, the camp, the summoning hall, the
-// Calamity map): its permanent upgraded equipment at its rank. Combat tier auras
+// party): its permanent upgraded equipment at its rank. Combat tier auras
 // belong to fights; home scenes show the new equipment clearly. Reads meta only.
 
 import { heroRank, type Meta } from '../sim/meta';

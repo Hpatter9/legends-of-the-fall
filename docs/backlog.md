@@ -22,12 +22,10 @@ are. The cost to estimate first: frames per hero per action times 45 heroes, so 
 
 ## Cinematics
 
-Scenes not built yet (the pilots, The Road Begins and The Ashen Road, are in; each of these is a table entry in
+Scenes not built yet (the pilot, The Road Begins, is in; each of these is a table entry in
 `src/sim/sceneScripts.ts` and a call at its moment; pitches and the player are in `docs/notes/cinematics.md`).
 
 - First army cleared: the Orc Warlord's last toll.
-- Each Calamity boss, maps 2 to 6: the Thorn Warden, Malphas, Hrungar, Vorgrath, Karnok.
-- The Calamity's end: Karnok falls, the sky un-reddens.
 - A hero awakened: one shape, filled per hero.
 - A hero's first unlock: the hero walks in, the others make room.
 - A tower milestone: the tower opens at floor 10, then floors 25 and 50.
@@ -37,7 +35,6 @@ Scenes not built yet (the pilots, The Road Begins and The Ashen Road, are in; ea
 - A boss's second form: a three-second cut-in on the phase change.
 - First elite met.
 - First loss.
-- Ascension 1 opens.
 - Each army's first boss (nine).
 - Music or a sting per scene; a "never show cinematics" setting if the owner wants one.
 
@@ -45,28 +42,10 @@ Scenes not built yet (the pilots, The Road Begins and The Ashen Road, are in; ea
 
 Grouped by the worker branch that takes it.
 
-**`claude/cal-map`: the Calamity's map, shop and rewards**
-- Only one campfire per Calamity map (King God Castle's mode like this as the reference).
-- Only one recruit spot per map, offering one free hero out of three. The shop sells heroes, relics, gear and heals.
-- Going back to a cleared spot (a shop, after earning more gold) glitches; fix it.
-- Islands further apart.
-- The next map puts the hero on the right (start) spot.
-- A bigger end-of-map recap: the map cleared, its rewards and events.
-- The detour fight doesn't read well.
-- No "floor" wording in the Calamity (it isn't the tower).
-- Finishing a Calamity should pay impressive rewards.
-- More relics: 50 in the game, and more relic sets in the Calamity.
-
-**`claude/cal-roster`: the Calamity's heroes and fights**
-- No duplicates in the Calamity, so no merging; a hero's tier rises with its level, tier 3 late in the run.
-- Heroes you don't own can turn up as hires.
-- Battle boards twice the size (more heroes, more foes).
-- The Calamity isn't scaling: heroes aren't even hurt on map 2.
-
 **`claude/battle-ui`: the battle screen**
 - A speed picked in a fight carries on between waves; the speed button always sits at the top beside settings and sound.
-- Drag and drop spells onto the grid to cast them (see where they land). Spells usable in the Calamity.
-- Shrink the bench when combat starts (the Calamity's especially), so the fight can be seen.
+- Drag and drop spells onto the grid to cast them (see where they land).
+- Shrink the bench when combat starts, so the fight can be seen.
 - The gate on the battle screen doesn't make sense.
 - The Werewolf is clipped when placed.
 - Duchess feels more random: not in every fight, she wanders in.
@@ -86,7 +65,7 @@ Grouped by the worker branch that takes it.
 - Pulling again reruns the summon show; a cinematic for summoning.
 
 **`claude/menus-unlocks`: unlocks and menus**
-- Modes unlock with army stars (e.g. Castle at 10, Tower at 15, Calamity at 21); armies unlock with stars too.
+- Modes unlock with army stars (e.g. Castle at 10, Tower at 15); armies unlock with stars too.
 - An army fight starts with no unit, and gold for two hires.
 - What the codex rewards are: make it obvious.
 - Remove the extra settings bar in the castle.

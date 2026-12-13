@@ -6,7 +6,7 @@
 // Writes docs/samples/tactics-overview/tactics-<scene>-<w>.png and prints the button's box and the word.
 //
 // Scenes: deploy, fight (mid-fight, one hero's ultimate full), sheet (a skill's sheet open, the fight paused), ult (the ultimate's sheet), cast (a
-// cast moment frozen part way), spells (a king's spell armed on its orb), daily, calamity (ten heroes), kits (a
+// cast moment frozen part way), spells (a king's spell armed on its orb), daily, kits (a
 // party of MP casters, a blood-cost hero, a monster hero and a summoner). Each at 393x852, 360x780 and 412x915 (`SIZES=393` for one size).
 // Writes docs/samples/<prefix>-<scene>-<w>.png (prefix `battle-hud-final`) and prints the board's room (the panel's top, the top bar's bottom).
 import { createRequire } from 'node:module';
@@ -50,7 +50,7 @@ async function open(w, h, extra = {}) {
     if (sessionStorage.getItem('hud-set')) return;
     sessionStorage.setItem('hud-set', '1');
     localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party, pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'tower', 'castle', 'calamity'], ...extra }));
+    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party, pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'castle'], ...extra }));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1 }));
   }, [ALL, PARTY, xpAt(32), extra]);

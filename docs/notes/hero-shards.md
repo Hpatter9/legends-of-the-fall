@@ -44,10 +44,10 @@ settles and when a save loads; the hero's own arrival (its reveal) tells it, wit
 | Demon Swordsman | clear the Infernal Host on Hard | a blade of the pit |
 | Samurai Commander | clear the Yokai Night Parade on Elite | the night parade's old foe |
 | Juggernaut | clear the Golem Forge on Hard | a walking wall of the forge |
-| Dread Pirate | clear 20 floors of the endless tower | a tower captain (bar 0/20) |
-| Tyrant | clear 40 floors of the endless tower | the tower's king (bar 0/40) |
-| Time Witch | clear a Calamity whole | the end of time |
-| Queen Dragoon | clear a Calamity at ascension 3 | (bar 0/3) |
+| Dread Pirate | (later his tale, "A Sellsword in Chains") | |
+| Tyrant | (later his tale, "The Second Throne") | |
+| Time Witch | (later her tale, "Yesterday's Visitor") | the end of time |
+| Queen Dragoon | (later her tale, "The Scorched Eyrie") | |
 | Great Sage | meet half the foes of the bestiary | the one who knows (bar, 32 of 63) |
 
 ## Where it shows
@@ -64,8 +64,7 @@ settles and when a save loads; the hero's own arrival (its reveal) tells it, wit
 ## The pace (`npm run unlock-pace`, `tools/unlockPace.ts`)
 
 A model of a daily player of 30 to 45 minutes: the daily challenge (300 crowns), 13 army runs a day (10 auto and 3 by hand) on the best
-tier cleared, one tower climb a day (6 floors growing to 45), the first-clear and star chests (opened with the real `openChest`), a
-calamity a week from day 70 (a level higher every 4 weeks), about 900 crowns of achievements and codex, and the milestones at a plausible
+tier cleared, one tower climb a day (6 floors growing to 45), the first-clear and star chests (opened with the real `openChest`), about 900 crowns of achievements and codex, and the milestones at a plausible
 pace (Normal clears on days 1, 4, 8, 13, 19, 26, 34, 43, 53; Hard clears from day 12 to 112, Elite from day 40 to 190). It plays the real
 rules on a real Meta. Pulls use 90% of the crowns once the castle is paid (30% of income goes to it while it is unbuilt, 13k in all).
 Every number is a constant in the tool. (An earlier version of the tool charged each pull twice; the numbers here are from the fixed one.)

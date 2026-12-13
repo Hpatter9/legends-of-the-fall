@@ -15,7 +15,7 @@ defeating the 4th army."
   `cameraRules.ts`), up to `DEPLOY_MAX_K` (2.2 screen px a world px) and the free camera's own most; a box too big for the room (a very wide
   board) is framed whole, down to the free camera's least. On the usual 8 x 11 board upright the rows come out at about 1.8-2.2x the old
   deploy view (screen scale about 0.58 → 1.0-1.25), filling the width.
-- **When.** A new wave's deploy (`newBattle`: wave 1, every wave after the march, a Calamity or Rift arena, a boss wave, a daily) starts at
+- **When.** A new wave's deploy (`newBattle`: wave 1, every wave after the march, a boss wave, a daily) starts at
   the old view (zoom 1) centred on the rows, and `deployEase` eases the zoom in each frame (`easeTo`, `EASE_ZOOM_MS`). With reduced motion
   it is a cut. The march (`chain.active`), a boss intro, the destination reveal and the look along the road (`survey`) keep the camera while
   they run; the deploy zoom takes over after. A resize keeps the zoom and re-centres.
@@ -23,7 +23,6 @@ defeating the 4th army."
   pinch or wheel in the deploy already did), so the close view never pulls back a player who has looked away. The next wave frames afresh.
 - **Fight!** `begin` keeps the deploy's view through its `layout()` (unless motion is reduced), so the fight camera (`follow`) eases out
   from the close view to its own framing instead of jumping.
-- The Rift arenas used to frame the board's middle in the deploy; they now frame their placement rows like every other board.
 
 ## Auto merge and Auto place, earned
 
@@ -45,4 +44,4 @@ defeating the 4th army."
 ## Checks
 
 `tools/deploy-zoom/shots.mjs` writes `docs/samples/deploy-zoom-*.png` at 393x852, 360x780 and 412x915: wave 1 on a new save (both helpers
-locked), the notice and wave 6 with the first four armies beaten (both shown), the fight after Fight!, and a Calamity (Rift) arena.
+locked), the notice and wave 6 with the first four armies beaten (both shown), and the fight after Fight!.

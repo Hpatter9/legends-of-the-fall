@@ -293,7 +293,7 @@ export function foeClass(u: Pick<Unit, 'def' | 'side' | 'owner' | 'raised'>): 'b
   return 'escort';
 }
 
-/** The home army of a fighter: the army whose waves hold it, else the army whose troops share its look (an elite, a Calamity boss). */
+/** The home army of a fighter: the army whose waves hold it, else the army whose troops share its look (an elite). */
 export function homeArmy(def: string): string | undefined {
   const own = ARMIES.find((a) => a.waves.some((w) => w.foes.includes(def)));
   if (own) return own.id;
@@ -619,14 +619,14 @@ function grow(n: Nemesis, run: Run, rng: Rng, f: FoeLog | undefined): boolean {
 
 /**
  * Settle a fight for the War (called where `noteBonds` is): the nemeses met are slain (and pay) or promoted by their deeds; the foes who
- * slew, maimed or escaped are named. Only an army run's waves and the Calamity's fights count (never the daily or a quest),
+ * slew, maimed or escaped are named. Only an army run's waves count (never the daily or a quest),
  * and only once the War is open; the War opens on the Undead Legion's first Normal clear. Returns what happened, for the page.
  */
 export function noteNemesis(m: Meta, run: Run, b: Battle, tally: NemesisTally | undefined, won: boolean, wave: number): NemNote {
   const note: NemNote = { born: [], grew: [], slain: [], learned: [], held: [], crowns: 0 };
   const war = m.war;
   const kind = run.mode?.kind;
-  if (war && (kind === 'army' || kind === 'calamity' || kind === 'muster') && b.phase !== 'deploy') settle(war, m, run, b, tally ?? { foes: {}, healed: {}, had: {} }, won, wave, note);
+  if (war && (kind === 'army' || kind === 'muster') && b.phase !== 'deploy') settle(war, m, run, b, tally ?? { foes: {}, healed: {}, had: {} }, won, wave, note);
   if (openWar(m)) note.opened = true;
   return note;
 }

@@ -65,7 +65,6 @@ import lastKeepUrl from '../art/cine/key-last-keep.webp';
 import sanctumUrl from '../art/hall/sanctum.png';
 import throneHallUrl from '../art/castle-remake/throne-hall.webp';
 import type { SceneName } from './ambientScenes';
-import { HERALD_ART } from '../heraldArt';
 import { FACES } from '../questArt';
 import { figureUrl } from '../eidolonCall';
 import type { Area } from '../sim/board';
@@ -183,8 +182,6 @@ export function figArt(key: FigKey): { url: string; fit: FigFit } | null {
       return { url: `heroes/${id}-portrait.webp`, fit: 'cutout' };
     case 'awake':
       return { url: `heroes/awakened-${id}.webp`, fit: 'cutout' };
-    case 'herald':
-      return HERALD_ART[id] ? { url: HERALD_ART[id], fit: 'square' } : null;
     case 'giver':
       return (FACES as Record<string, string>)[id] ? { url: (FACES as Record<string, string>)[id], fit: 'cutout' } : null;
     case 'duchess':

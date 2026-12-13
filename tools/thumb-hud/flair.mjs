@@ -6,7 +6,7 @@
 //   npm run web && node tools/thumb-hud/flair.mjs          (FAMILIES=robot,warrior for some)
 import { mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const OUT = 'docs/samples/thumb-hud';
 const PORT = 8148;

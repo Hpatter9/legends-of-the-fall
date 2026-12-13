@@ -27,7 +27,7 @@ for (const size of ['393x852', '360x780', '412x915']) {
     castle: { treasury: 0, barracks: 0, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: {}, bestStage: 8, tower: 0, daily: {}, bosses: [], achievements: [],
     armies: { orcs: full, undead: full, beasts: full, wildwood: full, labyrinth: full }, opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems'],
   };
-  await page.addInitScript(([m]) => { localStorage.setItem('legends.meta', JSON.stringify(m)); localStorage.setItem('legends.tips', JSON.stringify(['home', 'deploy', 'fight', 'mana', 'skill', 'summon', 'crowns', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay'])); }, [meta]);
+  await page.addInitScript(([m]) => { localStorage.setItem('legends.meta', JSON.stringify(m)); localStorage.setItem('legends.tips', JSON.stringify(['home', 'deploy', 'fight', 'mana', 'skill', 'summon', 'crowns', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay'])); }, [meta]);
   await page.goto('http://localhost:8231/');
   await page.waitForFunction(() => window.__game?.home, null, { timeout: 60000 });
   await page.waitForTimeout(1000);

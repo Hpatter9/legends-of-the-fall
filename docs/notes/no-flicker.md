@@ -17,16 +17,14 @@ The implementation history below records the earlier, broader interpretation. It
 | `castle.ts` window, forge, lantern glows | pulse 0.22 to 0.88 | steady 0.6; rune motes no longer shimmer |
 | `hall.ts` braziers, crystals, circle, star glow | flicker and breathing | steady; the brazier flame is held on one frame of the six |
 | `render/fx.ts` target tiles, poison patch, trap | pulsing alpha | steady alpha |
-| `calmap.css` `.cmGlow` | 6 s opacity breathe | steady |
-| `calmap.css` / `campPlaces.css` portal | stepped glow strip | held on one frame |
-| `rogue.css` `.tbTorch` (tower torches), `.rtFlame` | stepped flame frames, brightness 1.2 flicker | steady; dead `rtFlicker` and `rtGlowText` keyframes removed |
+| `rogue.css` `.rtFlame` | stepped flame frames, brightness 1.2 flicker | steady; dead `rtFlicker` and `rtGlowText` keyframes removed |
 | `index.html` loading screen | looping impact bursts, slash, sparks | removed (the two fighters and the embers stay) |
 | `index.html` `glow`, `pulse`, `twinkle`, `shimmer`, `armed` | looping brightness, shadow and badge pulses (already switched off by `pixel.css` on most) | animations and keyframes removed at the source |
 | `pixel.css` | unused `pxBlink` and `pxArmyGlow` keyframes | removed |
 | `main.ts` boss bar | `hidden` written about 25 times a second even when unchanged | written only on change |
 | `menuArt.ts` `icon()` | a rebuilt menu made new `<img>` elements that decoded late (an empty box for a frame) | icons are warmed as the page loads and set to decode synchronously |
 
-Left as they are (one-shots or movement, not brightness): the 120 ms combo-bar blink, the boss card flash (0.45 alpha, 120 ms), the Calamity clear flash (0.4, 120 ms), the awakening flash, bobbing and swaying items, falling leaves and embers, the chest shake. The lightning bolt's re-drawn path in `fx.ts` is a spell effect (another worker's area), so it is untouched.
+Left as they are (one-shots or movement, not brightness): the 120 ms combo-bar blink, the boss card flash (0.45 alpha, 120 ms), the awakening flash, bobbing and swaying items, falling leaves and embers, the chest shake. The lightning bolt's re-drawn path in `fx.ts` is a spell effect (another worker's area), so it is untouched.
 
 ## How it was measured
 

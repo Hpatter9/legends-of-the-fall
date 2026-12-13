@@ -55,7 +55,8 @@ test('every directed shot has a framing, a move, a cut and its air; the first co
 });
 
 test('a shot of several lines is cut into one a line: the speaker in close-up, a big foe shouting seen from below or tilted', () => {
-  const sc = SCENES.gorvak;
+  // (CALAMITY-GONE: the first herald's scene was the example; the Orc Chieftain's first meeting is now)
+  const sc = SCENES['boss:orcs'];
   const d = direct(sc);
   assert.ok(d.shots.length > sc.shots.length, 'more shots than written');
   for (const s of d.shots) {
@@ -63,14 +64,14 @@ test('a shot of several lines is cut into one a line: the speaker in close-up, a
     if (!l || l.who === 'narrator' || s.react) continue;
     if (s.angle === 'close' || s.angle === 'ots' || s.angle === 'extreme') assert.ok(s.subject, 'a close framing has a subject');
   }
-  const shout = d.shots.find((s) => s.lines?.[0]?.who === 'gorvak' && s.lines[0].tone === 'shout' && s.subject === 'gorvak' && s !== d.shots[0]);
-  assert.ok(shout && ['low', 'dutch'].includes(shout.angle!), 'the herald shouts from below, or tilted');
+  const shout = d.shots.find((s) => s.lines?.[0]?.who === 'boss' && s.lines[0].tone === 'shout' && s.subject === 'boss' && s !== d.shots[0]);
+  assert.ok(shout && ['low', 'dutch'].includes(shout.angle!), 'the boss shouts from below, or tilted');
   // (a boss coming on is seen from the ground, through a hard cut, with its name on a card)
-  const arrives = d.shots.find((s) => (s.acts ?? []).some((a) => 'enter' in a && a.who === 'gorvak'));
+  const arrives = d.shots.find((s) => (s.acts ?? []).some((a) => 'enter' in a && a.who === 'boss'));
   assert.equal(arrives?.angle, 'low');
   assert.ok(arrives?.cut === 'smash' || arrives?.cut === 'flash');
-  assert.ok(d.shots.some((s) => s.title?.name === '{gorvak}'), 'the herald is named on a title card');
-  // (a reaction: a held look at the hero after the herald roars)
+  assert.ok(d.shots.some((s) => s.title?.name), 'the boss is named on a title card');
+  // (a reaction: a held look at the hero after the boss roars)
   assert.ok(d.shots.some((s) => s.react && s.subject === 'hero'));
   assert.equal(d.out, 'smash', 'a boss scene smash-cuts into the fight');
 });
@@ -185,7 +186,7 @@ test('a battery saver draws less, reduced motion moves nothing', () => {
 });
 
 test('sequencing: a directed scene plays every beat in order to its end, and taps walk it shot by shot', () => {
-  for (const id of ['opening', 'gorvak', 'intro:orcs', 'clear:orcs', 'awaken:knight']) {
+  for (const id of ['opening', 'boss:orcs', 'intro:orcs', 'clear:orcs', 'awaken:knight']) {
     const d = direct(SCENES[id]);
     let c = start();
     let n = 0;

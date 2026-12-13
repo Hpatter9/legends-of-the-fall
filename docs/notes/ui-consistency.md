@@ -8,11 +8,11 @@ The plan is the ornate Keep & Kingdom restyle (0.349.0, `src/ornateMenus.css` ov
 ## How it was checked
 
 `tools/ui-consistency/shots.mjs` plays the built game (`out/web`) in Chromium with one well-on save (25 heroes at level 32 to 36, every
-castle building up with its rooms, nine armies cleared, the Calamity open, crowns and stones) and opens 70 screens: the
+castle building up with its rooms, nine armies cleared, crowns and stones) and opens 70 screens: the
 five home tabs, the castle's rooms and building cards, the spellbook, the roster and the hero sheet's tabs, Upgrades, Quests, the Pact
 Gallery, Codex, Achievements, Settings, the army picker, the War Council, the march card, every tab of Hester's Stall, a summon of one and of
 ten, the deploy board with its trait chips, Formation sheet and pack (runes and remedies), the fight HUD, a won wave, a lost run and its
-recap, the daily card, the Calamity's pick, map, battle and campfire, the Battle overlook, the trophy wall, bonds and
+recap, the daily card, the Battle overlook, the trophy wall, bonds and
 retiring on the hero sheet. Each is shot at 393x852 (`docs/samples/ui-consistency/before-<screen>-393.png`) and measured: tap targets under
 44 px and text under 11 px in view (`before-audit.json`). Screens a batch changed are shot again at 393x852, 360x780 and 412x915
 (`after-<screen>-<width>.png`, with the matching `before-` shots at 360 and 412).
@@ -35,14 +35,13 @@ The style it is judged against: `ornateMenus.css`'s card (`--ornate-border-doubl
 | 7 | Quests, Upgrades, the Pact Gallery, the trophy wall | Full pages closed by "×" / "✕", against the rule (pages "‹ Back"); headings in plain serif with no rule under them | `before-quests-393.png`, `before-upgrades-393.png`, `before-gallery-393.png`, `before-trophies-393.png` | 2 (fixed) |
 | 8 | Deploy board's trait chips | Flat coloured chips (orange, blue) in the old style, under the ornate HUD | `before-deploy-393.png` | 2 (fixed) |
 | 9 | Hester's Stall body (every tab) and Quests filters | A flat brown page with no wells; the filter pills (All, Common, Rare...; Easiest first, Short, Long...) are round default pills | `before-stall-sell-393.png`, `before-quests-tab2-393.png` | 2 (fixed) |
-| 10 | Calamity campfire (oaths, scars, travellers, provisions) | The traveller's choices and Rest are plain left-aligned buttons; the oath has no gilded mark; the hero tiles are bare | `before-calamity-camp-393.png` | 2 (fixed) |
 | 11 | Summon result's folds ("How summoning works", "Hero collection") | Navy-violet bars. On a second look this is the plan's own: section 7 gives the Sanctum an arcane violet tint. Left as it is. | `before-summon-10-393.png` | — |
 | 12 | The daily card's chest panel, the hero sheet's Awakening steps | Purple boxes with a purple rim. The daily's chest plate is the daily chest's own violet (`daily.css`, its rays are the same colour), and the Awakening steps take the rift's violet: both kept. The theme block above the boss, which had a plain cream rim, now has the double brass rim. | `before-daily-393.png`, `before-hero-progression-393.png` | 3 (theme block fixed; see question 2) |
 | 13 | The march card | Plain heading and tiles, no rim; a long page with no frame | `before-march-393.png`, `before-march-foot-393.png` | 3 (fixed) |
 | 14 | The pack (relics, runes, remedies) | Already a rimmed card; its "The bag" and "Remedies" labels are 11 px plain text where the rest of the game heads a section in brass | `before-pack-393.png` | 3 (fixed) |
 | 15 | The hero sheet's foot | "‹ Back" is the big green primary there, where every other Back is the plain secondary button | `before-bonds-sheet-393.png` | 3 (fixed) |
 | 16 | Small text and taps the measure found | "No runes" 10 px (rune tray), the War Council's "THE LAST KEEP" 9 px and its "i" 9 px, "Rift ores" 10 px (army picker), the hero sheet's "Next upgrade" and "Use tome" 36 px tall | `before-audit.json` | 3 (fixed) |
-| 16b | The version line (top right) | On a full-screen layer inside the home screen (the trophy wall, the Calamity's cards) it sits over the layer's own top right; on the trophy wall it covered the new Back | `after-trophies-393.png` | 2 (the trophy wall's Back moved clear; the line itself stays, the owner's ask) |
+| 16b | The version line (top right) | On a full-screen layer inside the home screen (the trophy wall) it sits over the layer's own top right; on the trophy wall it covered the new Back | `after-trophies-393.png` | 2 (the trophy wall's Back moved clear; the line itself stays, the owner's ask) |
 | 17 | The spellbook | Matches the plan: its cool slate-blue is section 15's own arcane tint. Left as it is. | `before-spellbook-393.png` | — |
 | 18 | The fight HUD (rows, chips, orbs, the tactic button) | Matches: the HUD has its own battle skin (`fightHud.css`), already checked by the UX fixes; the tactic button is gilded | `before-fight-393.png` | — |
 
@@ -78,11 +77,9 @@ home-recruit, home-heroes, deploy, deploy-formations, card-hall, card-barracks, 
   36 px round pills).
 - The deploy board's trait chips: the sheet's rows, an active trait gilded, their small line 11 px (it was 9).
 - Hester's Stall's rows (Sell, Repair, Enchant): the sheet's rows. The shelf itself stays wood: it is Hester's shop, drawn as a place.
-- The Calamity's cards (campfire, shop, treasure): the choices and the traveller's offers as rows with brass headings, the heroes to train
-  in wells, the small print 11 px.
 
 Text changes only in the render code (`questLog.ts`, `eidolonChainView.ts`, `rankUpList.ts`, `trophyWall.ts`: the button's word); the
-rest is CSS. Shots: after-quests, -quests-tab2, -upgrades, -gallery, -trophies, -deploy, -stall-sell, -calamity-camp at the three sizes.
+rest is CSS. Shots: after-quests, -quests-tab2, -upgrades, -gallery, -trophies, -deploy, -stall-sell at the three sizes.
 
 ## Batch 3
 
@@ -104,9 +101,9 @@ shots are a script's, in headless Chromium, not a real phone.
 
 ## Batch 4: the camp's Battle overlook (the owner's three notes, after 0.367.0)
 
-- **"The caravan word doesn't need to be on Hester's stall."** The visitor pill ("Caravan", "Dealer") is gone from the stall's picture. A
-  trader in camp is now a small gilded mark on the stall's top-left corner: warm gold for the caravan, dusk violet for the Gloaming
-  Dealer, steady (no pulse). The stall button's spoken label still names him. (`home.ts`, `campPlaces.css`)
+- **"The caravan word doesn't need to be on Hester's stall."** The visitor pill ("Caravan") is gone from the stall's picture. A
+  trader in camp is now a small gilded mark on the stall's top-left corner: warm gold for the caravan,
+  steady (no pulse). The stall button's spoken label still names him. (`home.ts`, `campPlaces.css`)
 - **"The army below thing can move down since there's room below it."** The "The enemy below" plate sat just under the party with about
   60 px of clear ground beneath it at all three sizes. It now sits 10 px above the scene's foot (never higher than its old spot), clear of
   the stash on the left and the Daily on the right. (`camp.ts` `layPlate`)
@@ -115,7 +112,7 @@ shots are a script's, in headless Chromium, not a real phone.
   with the double brass rim: the painted hourglass (the relic's own, `relics/hourglass.webp`, already served and cached) whole in a brass
   medallion, and "Daily" in brass on its own line. It is 58 x 66 px, with the red dot or the green check on its corner as before.
 
-Shots: `camp-before-home-battle-dealer-<w>.png` and `camp-after-home-battle-dealer-<w>.png` (a save with the Dealer in camp), and
+Shots: `camp-before-home-battle-dealer-<w>.png` and `camp-after-home-battle-dealer-<w>.png` (a save with a trader in camp), and
 `camp-after-home-battle-<w>.png`, at 393, 360 and 412. Checks: `npm run typecheck` clean, `npm test` 2527 pass, 0 fail, 0 skipped,
 `npm run web` built. Cinzel and the violet panels are untouched, still waiting on the owner.
 - **"There is something behind the Choose your battle button. I think it's the current wave label."** It was the bar's banner line,

@@ -152,8 +152,7 @@ export interface DetailOpts {
   xp?: boolean;
 }
 
-/** The detail of a recap, as a list of parts to lay out in order (WAVE-RECAP-2: the run's recap here, and the spire's and the
- *  Calamity's summaries and map recaps): each fight's stars, time and MVP; each hero's damage, healing and kills, with the MVP; the XP
+/** The detail of a recap, as a list of parts to lay out in order (WAVE-RECAP-2: the run's recap): each fight's stars, time and MVP; each hero's damage, healing and kills, with the MVP; the XP
  *  and levels gained. A part with nothing to show is left out. */
 export function recapDetail(recap: RunRecap, opts: DetailOpts): HTMLElement[] {
   const out: HTMLElement[] = [];

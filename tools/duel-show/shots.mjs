@@ -9,13 +9,13 @@
 //   npm run web && node tools/duel-show/shots.mjs [out dir]     (SIZES=393 for one size)
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 const OUT = process.argv[2] ?? 'docs/samples/duel-show';
 mkdirSync(OUT, { recursive: true });
 mkdirSync('out/shots', { recursive: true });
 await esbuild.build({ entryPoints: ['tools/nemesis/saves4.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/nemsaves4.mjs', logLevel: 'error', loader: { '.png': 'empty', '.webp': 'empty' } });
 const S = await import('../../out/shots/nemsaves4.mjs');
-const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay'];
+const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay'];
 const ALL = [[393, 852], [360, 780], [412, 915]];
 const SIZES = process.env.SIZES ? ALL.filter(([w]) => process.env.SIZES.split(',').includes(String(w))) : ALL;
 const srv = serve();

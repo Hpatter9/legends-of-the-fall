@@ -52,7 +52,7 @@ turns it into the window: play from `LOOP_START`, loop `[LOOP_START + start, LOO
 
 | Track | Plays | Key, mode, bpm | Lead and palette | Drums | Breakdown (C) |
 |---|---|---|---|---|---|
-| `battle` | the daily, spire floors, field fights | D minor, 156 | bright synth lead + violins; electric guitar takes A2; horn counter-line, brass stabs on the hook's rhythm, palm-muted guitars | rock kit, punchier kick and snare, gallop in A2 | trumpet and horns over synth arpeggios |
+| `battle` | the daily, field fights | D minor, 156 | bright synth lead + violins; electric guitar takes A2; horn counter-line, brass stabs on the hook's rhythm, palm-muted guitars | rock kit, punchier kick and snare, gallop in A2 | trumpet and horns over synth arpeggios |
 | `orcs` | the Orc Warband | C minor, 146 | trumpets with horns an octave down, tuba under the bass, open power chords | war drums under the kit, war-drum fills | war drums and taiko, the horn and tuba call the hook, choir shouts |
 | `undead` | the Undead Legion | B minor, 150 | pipe organ (reeds) on the tune; choir "ooh" counter-line and pads; harpsichord runs | rock kit | the choir sings the hook over the organ's pedal; bells, a gong |
 | `beasts` | the Beast Horde | E minor, 160 | horns, a trumpet in A2, a flute in B; pizzicato | hand drums, frame drum, shaker, taiko fills | drums alone with the horns |
@@ -62,8 +62,7 @@ turns it into the window: play from `LOOP_START`, loop `[LOOP_START + start, LOO
 | `infernal` | the Infernal Host | E Phrygian, 172 | distorted lead guitar, tight power chords, choir pads | double kick | the choir sings the hook with the organ |
 | `yokai` | the Yokai Procession | D, the tune moved onto the "in" pentatonic (D Eb G A Bb), 158 | koto (a plucked string, pressed up into its leaps) doubled by a shakuhachi-like flute; koto ostinato | taiko and its rim | koto and taiko alone, a gong |
 | `golems` | the Golem Foundry | C# minor, 150 | square-wave synth lead, sixteenth synth arpeggios, slap bass | anvils on the backbeat, clanks for hats | anvils, the hook on tuned metal, bells |
-| `boss` | a boss fought alone (spire or Calamity boss, a one-wave boss army) | Bb minor, 166 | the theme in fragments: the hook answered by the Neapolitan (flat second); guitar and organ; B sung slowly by the choir | double kick, gongs | the hook's pieces with silences between |
-| `calbattle` | the Calamity (a Rift Sanctuary fight that is not a boss) | F# minor, 176 | everything: guitar and violins, choir, horns, synth arpeggios, bells | double kick; taiko breakdown | trumpet fragments over taiko and synth |
+| `boss` | a boss fought alone (a one-wave boss army) | Bb minor, 166 | the theme in fragments: the hook answered by the Neapolitan (flat second); guitar and organ; B sung slowly by the choir | double kick, gongs | the hook's pieces with silences between |
 
 The theme elsewhere: the **victory** fanfare is the hook in D major on trumpets, horns and violins; the **triumph** bed under the
 results is the A and B sections in D major as a stately march (the same key as the fanfare, so it follows on); the **camp** (home)
@@ -114,14 +113,14 @@ track file are only the arrangement's own balance.
 
 **Trims for `audioMix.ts` (`TRACK_GAIN`), for whoever merges second.** The audio-mix branch's `TRACK_GAIN` is keyed by the manifest,
 so once both are in, `battle2` and `battle3` must go and these entries must be there (typecheck fails otherwise). Measured as file
-loudness (ffmpeg's EBU R128 meter, integrated) against the old files and their trims: the old battle, boss, Calamity, camp, triumph and
+loudness (ffmpeg's EBU R128 meter, integrated) against the old files and their trims: the old battle, boss, camp, triumph and
 victory files with their trims all land at the same page offset (-13.2 ± 0.1 LU from file to page), so each new file's trim takes it
-to its class's target in `tools/audio-mix/targets.mjs` (battle tracks -30.5, the boss and Calamity -30, the camp and triumph -28, the
+to its class's target in `tools/audio-mix/targets.mjs` (battle tracks -30.5, the boss -30, the camp and triumph -28, the
 fanfare -23.5):
 
 ```ts
 battle: 0.58, orcs: 0.58, undead: 0.54, beasts: 0.58, wildwood: 0.55, labyrinth: 0.52, ogres: 0.58, infernal: 0.51, yokai: 0.58,
-golems: 0.58, boss: 0.6, calbattle: 0.54, camp: 1.19, triumph: 0.9, victory: 1.57,
+golems: 0.58, boss: 0.6, camp: 1.19, triumph: 0.9, victory: 1.57,
 ```
 
 `MUSIC_TARGET` and `measure.mjs`'s `TRACKS` want the nine army ids (at -30.5) in place of `battle2`/`battle3`. A re-measure with
@@ -132,8 +131,7 @@ golems: 0.58, boss: 0.6, calbattle: 0.54, camp: 1.19, triumph: 0.9, victory: 1.5
 - `src/render/epicMusic.ts`: `ARMY_TRACKS` (the nine), `MusicId` has them (`battle2` and `battle3` are gone, their files deleted),
   `SYNTH_OF` falls each back to the synthesised battle, `loopWindow`.
 - `src/render/battleMusic.ts`: `trackOfRun` gives an army run its army's own track at every tier (`armyTrack`), a one-wave boss army
-  `boss`, the daily, spire floors and field fights the general `battle`, any boss fight alone `boss`, the
-  Calamity `calbattle` (or `boss`). It still reads only what holds for the whole battle, so the track never changes wave to wave.
+  `boss`, the daily and field fights the general `battle`, any boss fight alone `boss`. It still reads only what holds for the whole battle, so the track never changes wave to wave.
   `BATTLE_TRACKS` and `depthLevel` are gone: the seed and the depth no longer pick.
 - `build.mjs` already copies every `src/audio/*.opus` into `out/web/audio/` and lists it in the service worker (offline).
 
@@ -141,7 +139,7 @@ golems: 0.58, boss: 0.6, calbattle: 0.54, camp: 1.19, triumph: 0.9, victory: 1.5
 
 - `test/battle-music.test.ts`: "battles differ from run to run: an army by its seed (the top tiers the hardest track), the daily
   by its day" is now "each army plays its own track ... at every tier; the daily the general one" (every army has
-  its own track and file, no two share one, the seed no longer picks); the single-fight test's spire floors by depth now all take
+  its own track and file, no two share one, the seed no longer picks); the single fights now all take
   the general track; the music-state test uses `orcs` for the old `battle2`.
 - `test/epic-music.test.ts`: the track list has the army tracks and not `battle2`/`battle3`; the total-size bound is raised (below);
   "the battle track skips its ambient intro" and "the battle loop, cut short of its intro, is still a whole number of bars" are now
@@ -189,8 +187,7 @@ Three examples to listen to before merging (sent separately): **the theme demo**
 | Yokai Procession | `yokai` | the koto (plucked, pressed up into notes), a breathy flute, taiko, a Japanese scale |
 | Golem Foundry | `golems` | square-wave synth, synth arpeggios, anvils |
 | any boss alone | `boss` | the hook in fragments, the flat second, guitar, organ and choir |
-| the Calamity | `calbattle` | everything at once, the fastest |
-| daily, spire, field | `battle` | the plainest version: synth lead and violins, then the guitar |
+| daily, field | `battle` | the plainest version: synth lead and violins, then the guitar |
 
 Questions for you: is the hook catchy enough (if not, it is one line in `theme.mjs` and every track follows)? Is any army's flavour
 wrong for it? Is 7.7 MB of music acceptable, or should the battle tracks drop to a lower bitrate?

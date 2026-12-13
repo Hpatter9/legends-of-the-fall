@@ -3,20 +3,16 @@
 ## Words (the owner: "there is no spire or tower")
 
 Changed, player-facing:
-- Codex "where met" lines (`codex.ts`): "Elite of the endless tower" is now "Elite of the Calamity (map N)", "Escort of tower elites" is "Escort of Calamity elites". The class label "Tower elite" (codex page and
-  the unit card, `codexView.ts`, `unitInfoRules.ts`) is "Calamity elite". Elites are only met on the Calamity's map now.
-- README: the height bonus is +15% a step (it said +10%). CREDITS: the "Tower map" art is named for the Calamity's map it now serves.
-- Docs: a Status line on `rogue-tower`, `tower-elites`, `tower-look`, `tower-reset` and `tower-twists`; a note index (`README.md` here); a
-  banner on `docs/TASKS.md` saying older entries' "spire/tower" mean the retired climb.
+- Codex "where met" lines (`codex.ts`) and the class label "Tower elite" (codex page and the unit card, `codexView.ts`,
+  `unitInfoRules.ts`) no longer name a tower; an elite is now simply an "Elite".
+- README: the height bonus is +15% a step (it said +10%). CREDITS: the "Tower map" art is no longer named for a tower.
+- Docs: a note index (`README.md` here) and a banner on `docs/TASKS.md` saying older entries' "spire/tower" mean the retired climb (the
+  climb's own notes have since been removed).
 - `src/updates.ts` is untouched (past release notes stay as written).
 
 Left as it is, and why:
-- **Reachability.** Nothing a player taps starts a tower climb: `towerRun` is called only by tools and tests; a very old saved climb is
-  settled once by `migrateOldClimb`. So no spire/tower *mode* is reachable.
-- **Dead-looking code is not dead.** `tower.ts`, `towerView.ts`, `towerTheme.ts`, `towerElites.ts`, `rogue.css`, `run.tower`, `Meta.tower`,
-  `mode.kind: 'tower'` and the `legends.tower` slot are the Calamity's map engine, old-save migration and the quest/mode
-  keys; the `'spire'` scene family and `spire.opus` are scenes and a music track. Renaming them would
-  touch saves and the service worker list, so nothing was renamed or deleted.
+- **Reachability.** Nothing a player taps starts a tower climb; a very old saved climb is settled once by `migrateOldClimb`. So no
+  spire/tower *mode* is reachable.
 - "Mage Tower"/"Arcane Spire"/"Archivist Spire" are castle buildings and stay. Code comments that say "the spire" (about 40) are history, not shown.
 
 ## Codex stones (a requirement change: the owner's answer is "milestones only")

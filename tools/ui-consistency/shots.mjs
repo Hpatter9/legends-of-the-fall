@@ -46,8 +46,8 @@ async function open1(w, h) {
       seed: 7, crowns: 25000, stones: 40, unlocked: owned, party, pulls: 40, dry: 0, dryMythic: 0,
       castle: { treasury: 5, barracks: 5, armoury: 4, mageTower: 4, stable: 4, library: 5, smithy: 3, chapel: 3, watchtower: 3, hall: 2 }, chapel: true,
       shards: Object.fromEntries(owned.map((k) => [k, 30])), stars: {}, xp: Object.fromEntries(owned.map((k, i) => [k, i < 6 ? xp * 2 : xp])),
-      bestStage: 40, tower: 9, calamity: { best: 3, clears: 1 }, daily: {}, bosses: ['orcWarlord', 'lichKing'], achievements: ['firstWin'], armies: Object.fromEntries(armies.map((a) => [a, cleared])), armySeen: armies,
-      stash: [], tomes: { small: 4, medium: 2, large: 1 }, opened: [...armies, 'tower', 'castle', 'calamity'], featuresTold: ['autoMerge', 'autoPlace'],
+      bestStage: 40, daily: {}, bosses: ['orcWarlord', 'lichKing'], achievements: ['firstWin'], armies: Object.fromEntries(armies.map((a) => [a, cleared])), armySeen: armies,
+      stash: [], tomes: { small: 4, medium: 2, large: 1 }, opened: [...armies, 'castle'], featuresTold: ['autoMerge', 'autoPlace'],
       bonds: { 'knight|paladin': 130, 'cleric|knight': 45, 'archer|wizard': 20 }, scenes: ['opening'],
     }));
     localStorage.setItem('lotf-tips-off', '1');
@@ -69,7 +69,7 @@ const home = async (page, tab) => {
     for (const b of document.querySelectorAll('.rvCard button, .unlock button')) if (/Continue/.test(b.textContent)) b.click();
     const gc = document.getElementById('gachaClose'); if (gc && gc.getClientRects().length) gc.click();
     for (const id of ['settings', 'party', 'result', 'recap']) { const e = document.getElementById(id); if (e && !e.hidden) e.hidden = true; }
-    for (const s of ['#stall', '.ecnLayer', '.ulBack', '.cvPick', '.qcWrap', '.ruBack', '.spOverlay', '#marchCard', '.toast']) document.querySelectorAll(s).forEach((e) => e.remove());
+    for (const s of ['#stall', '.ecnLayer', '.ulBack', '.qcWrap', '.ruBack', '.spOverlay', '#marchCard', '.toast']) document.querySelectorAll(s).forEach((e) => e.remove());
     window.__game.home.closeSheet?.();
     window.__game.home.open();
   });
@@ -142,14 +142,8 @@ const SCENES = {
   'result': async (p) => { await deploy(p); await ev(p, () => document.getElementById('fight')?.click()); await wait(p, 800); await ev(p, () => { for (const u of window.__game.b.units) if (u.side !== 'hero') u.hp = 0; }); await p.waitForFunction(() => !document.getElementById('result').hidden, null, { timeout: 60000 }).catch(() => {}); await wait(p, 2500); },
   'lost': async (p) => { await deploy(p); await ev(p, () => document.getElementById('fight')?.click()); await wait(p, 800); await ev(p, () => { window.__game.run.retries = 9; if (window.__game.b.lives) window.__game.b.lives.left = 0; for (const u of window.__game.b.units) if (u.side === 'hero') u.hp = 0; }); await p.waitForFunction(() => !document.getElementById('result').hidden, null, { timeout: 60000 }).catch(() => {}); await wait(p, 2500); },
   'recap': async (p) => { await SCENES.lost(p); await ev(p, () => document.getElementById('next')?.click()); await wait(p, 4000); },
-  'calamity': async (p) => { await home(p); await ev(p, () => window.__game.home.enterCalamity()); await wait(p, 2000); },
   'daily': async (p) => { await home(p, 'battle'); await ev(p, () => document.getElementById('hmDaily')?.click()); await wait(p, 1200); },
 
-  'calamity-pick': async (p) => { await home(p); await ev(p, () => window.__game.home.enterCalamity()); await wait(p, 1500); },
-  'calamity-map': async (p) => { await SCENES['calamity-pick'](p); await ev(p, () => document.querySelector('.cvPick .cvCard, .cvPick button.hero, .cvPick [data-kind]')?.click()); await wait(p, 600); await clickText(p, 'button', '^\\s*Begin with'); await wait(p, 1500); await clickText(p, 'button', '^\\s*(Begin|Start|Enter|Go|Yes|Continue)'); await wait(p, 3000); },
-  'calamity-camp': async (p) => { await SCENES['calamity-map'](p); await ev(p, () => { const g = window.__game; document.getElementById('home').hidden = true; g.towerView.open(g.run); g.towerView.campCard(); }); await wait(p, 1000); },
-  'calamity-shop': async (p) => { await SCENES['calamity-map'](p); await ev(p, () => { const g = window.__game; document.getElementById('home').hidden = true; g.run.gold = 500; g.towerView.open(g.run); g.towerView.shopCard(); }); await wait(p, 1000); },
-  'calamity-mapview': async (p) => { await SCENES['calamity-map'](p); await ev(p, () => { const g = window.__game; document.getElementById('home').hidden = true; g.towerView.open(g.run); }); await wait(p, 1500); },
   'auto-ask': async (p) => { await home(p); await ev(p, () => window.__game.home.openArmies()); await wait(p, 900); await clickText(p, 'button', '^\\s*Auto'); await wait(p, 600); },
   'pack': async (p) => { await deploy(p); await ev(p, () => document.getElementById('satchelBtn')?.click()); await wait(p, 1600); },
   'pack-foot': async (p) => { await deploy(p); await ev(p, () => document.getElementById('satchelBtn')?.click()); await wait(p, 700); await ev(p, () => document.querySelector('.rmPocket, .rmRow')?.scrollIntoView({ block: 'center' })); await wait(p, 300); },
@@ -192,7 +186,7 @@ for (const [w, h] of SIZES) {
   let n = 0;
   for (const name of names) {
     if (n++ % 10 === 9) { await ctx.close(); ({ ctx, page } = await open(w, h)); }
-    else if (n > 1) { await page.evaluate(() => { for (const k of ['legends.run', 'legends.calamity', 'legends.questRun', 'legends.tower']) localStorage.removeItem(k); }); await page.reload(); await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 90000 }); await page.waitForTimeout(1500); await page.evaluate(() => document.getElementById('tipSkip')?.click()); }
+    else if (n > 1) { await page.evaluate(() => { for (const k of ['legends.run', 'legends.questRun']) localStorage.removeItem(k); }); await page.reload(); await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 90000 }); await page.waitForTimeout(1500); await page.evaluate(() => document.getElementById('tipSkip')?.click()); }
     try {
       await SCENES[name](page);
       if (process.env.PROBE) console.log(await page.evaluate(process.env.PROBE));

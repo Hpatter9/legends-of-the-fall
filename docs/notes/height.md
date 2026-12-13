@@ -69,7 +69,7 @@ All in `battle.ts` `decide`, for both sides:
 ## Balance, before and after
 
 The tools of `docs/notes/balance.md`; "before" is 0.130.0 unchanged, "after" this branch. Fixed seeds; the climb tool's own noise
-is about 0.15 tries, the Calamity's 2 to 3 points a map.
+is about 0.15 tries.
 
 **Tries to clear each army** (`--climb --saves 240`, Normal):
 
@@ -88,23 +88,6 @@ is about 0.15 tries, the Calamity's 2 to 3 points a map.
 (the heights alone, with nothing else changed, made every army 0.1 to 0.3 tries easier: the heroes use the stairs and the
 perches well, and the foes were placed by the old rules. The foes taking the higher ground at the start (`startBattle`) put it
 back.)
-
-**Calamity** (`--calamity --attempts 600`, share of runs felling each map's boss): the note 88 / 84 / 62 / 45 / 35 / 14.
-The height alone made it far harder (90 / 78 / 53 / 35 / 23 / 9: a lone hero with a few hires, against huge bosses on the high
-ground). `CAL_SCALE.step` 0.381 to **0.352** (the foes' growth a map) puts it back:
-
-| | map 1 | map 2 | map 3 | map 4 | map 5 | map 6 |
-|---|---|---|---|---|---|---|
-| the note | 88 | 84 | 62 | 45 | 35 | 14 |
-| before (400 attempts) | 89 | 85 | 63 | 46 | 37 | 15 |
-| height alone | 90 | 78 | 53 | 35 | 23 | 9 |
-| after (600 attempts) | 89 | 81 | 61 | 43 | 32 | 16 |
-
-(within 3 of the note on every map; the sweep of `step` was 0.381: 53 / 35 / 23 / 9 on maps 3 to 6, 0.34: 65 / 50 / 38 / 19,
-0.35: 63 / 48 / 34 / 16: it is steep, a hundredth moves the late maps ten points.)
-
-**The spire** (`--tower --levels 3,8,14 --attempts 200`): median 12 floors, mean 15.9 before and 15.2 after, bosses 17 / 10 / 7%
-before and 16 / 8 / 6% after.
 
 **The daily** (`daily-rate --days 336`): about 69% before. Height alone made it 63 to 65% (200 dates, against 67% before);
 `DAILY_START` 0.57 to **0.56** gives **68%** over 336 dates.
@@ -136,14 +119,14 @@ other when the drum beats, and on some boards they walk apart first.
   "agile"; they are one number each in `foes.ts` / `units.ts`.
 - 15% a level and 3% guard are the "felt but not dominant" point I found; the numbers are `HEIGHT_BLOW`, `HIGH_GUARD` and
   `HIGH_REACH` at the top of `battle.ts`.
-- `CAL_SCALE.step`, `DAILY_START` and twelve heroes' hp moved to hold the balance; the armies needed nothing.
+- `DAILY_START` and twelve heroes' hp moved to hold the balance; the armies needed nothing.
 - The screenshots are in `docs/samples/height-*.png` (`tools/height/shots.mjs`; `tools/height/compat.mjs` plays an old save
   and a new one to the end).
 
 ## After merging the difficulty work (0.132.0)
 
 Rechecked with `docs/notes/difficulty.md`'s command (`--deep --levels 1,15,30,45,60,80,100 --attempts 8 --tiers-at 1,2,3,4`, with and
-without `--talents`) on origin/main and on this branch, and the spire and Calamity with `--castle maxed`. Eight saves a cell is noisy
+without `--talents`) on origin/main and on this branch. Eight saves a cell is noisy
 (one try-count can swing by half); read it by band.
 
 - **Mythic at level 100 with talents** (the tier's target, 3.0 to 3.8 on the last armies): Infernal 3.0 / Yokai 3.4 / Golem 3.8 on main, 2.1 / 4.4 / 3.8 here
@@ -152,5 +135,3 @@ without `--talents`) on origin/main and on this branch, and the spire and Calami
 - **Without talents** the party is a little easier on the stairs: Elite at 100 on the four late armies 6.5 / 8.5 / 12.3 / 11.0 on main, 4.0 / 4.4 / 9.3 / 5.0 here.
   Most of the gap in the Golem Forge was my jump 1 on golems (they could not climb to the heroes' perches); at jump 2 it reads 14.8 / 6.0 (Hard 30 / 45) and 8.6 (Elite 100)
   against main's 16.5 / 14.5 / 11.0 and 5.6 / 4.7 / 1.1 at jump 1 (16 saves). The golems are back at 2. I did not move the `TIERS` multipliers.
-- **Spire, castle at its top** (`--tower --levels 3,8,14,30 --attempts 60 --castle maxed`): median 12 floors; mean 21.9 and bosses 38 / 20 / 8% on main, 20.4 and 33 / 15 / 10% here.
-- **Calamity, castle at its top** (`--attempts 200`), maps 1 to 6: 96 / 95 / 71 / 51 / 44 / 14% on main, 95 / 92 / 68 / 50 / 37 / 20% here (the noise of 200 runs is 3 or 4 points).

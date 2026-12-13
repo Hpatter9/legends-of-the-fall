@@ -61,7 +61,6 @@ The Mercenary and the Demon Swordsman were the weakest at level 10 on main (beyo
 
 | Mode | This batch | Main |
 | --- | --- | --- |
-| Calamity (150 greedy runs; mean maps cleared) | 1.44 (99/43/1/0/0/0) | 1.44 (the same) |
 | Daily | unchanged: the starting five at level 1 have their old skill 1s, and the fights hash as on main | — |
 | Armies on Normal (`tools/curve/run.mjs`) | unchanged: its recruits (Knight, Paladin, Archer, Warlock, Cleric) hold none of the ten | — |
 
@@ -73,7 +72,7 @@ and they did not move.
 These scenarios changed:
 - `field30`, `bosses`, `armyFoes`, `spells`, `lands`, `heroes10` and `heroes30`. Each has one of the ten at level 10 or more.
 
-These did not move: `field1`, `heroes1`, `army`, `daily`, `tower` and `calamity`.
+These did not move: `field1`, `heroes1`, `army`, `daily` and `tower`.
 
 `ailment-logs.json` moved for the same six of its eight scenarios. Both test files say why.
 

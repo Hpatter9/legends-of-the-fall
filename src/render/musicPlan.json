@@ -24,7 +24,7 @@
       "replaces": [
         "battle"
       ],
-      "where": "Every fight: every wave of an army run, the Daily, the Weekly Trial, a quest, a Calamity spot. It plays on unbroken from wave to wave and through the breaks between them.",
+      "where": "Every fight: every wave of an army run, the Daily, the Weekly Trial, a quest. It plays on unbroken from wave to wave and through the breaks between them.",
       "mood": "Driving, heroic, under pressure: the party holding the line. Exciting but never shrill: it sits under the fight's own sounds for minutes at a time.",
       "brief": "Heroic, relentless battle music under pressure: unison horns and trombones over a galloping low-string ostinato, taiko and timpani, choir stabs. Around 120 to 140 BPM, minor, high and even energy with no quiet middle (it plays for minutes under the fight)."
     },
@@ -94,20 +94,6 @@
       "brief": "Proud, warm hall theme under the results of a win: broad strings and horns, warm choir, bells, a steady processional drum. Around 90 to 100 BPM, major, medium energy, calm enough to sit under a screen of words."
     },
     {
-      "id": "calmap",
-      "title": "The Calamity's Shadow (Dark Map)",
-      "priority": 2,
-      "loop": true,
-      "seconds": 120,
-      "replaces": [
-        "calmap",
-        "tower"
-      ],
-      "where": "The Calamity's map between its fights, the Last Hold's table, and the old tower map.",
-      "mood": "Ominous and vast: a cursed land with something watching. Slow dread, exploration.",
-      "brief": "Ominous exploration over a cursed map: distant low brass, whispering choir, a deep drone, slow strings, eerie bowed metal, a heartbeat drum. Around 60 to 80 BPM, minor, low-medium energy, no climax."
-    },
-    {
       "id": "opening",
       "title": "Prologue of the Last Keep (Opening)",
       "priority": 2,
@@ -173,58 +159,17 @@
       "brief": "The war ends: bittersweet and grand, the full orchestra and choir, then tender on a solo horn, rising again. Around 70 to 80 BPM, major with minor shadows, medium-high energy."
     },
     {
-      "id": "gorvak",
-      "title": "Herald of Ash (First Herald)",
+      "id": "villain",
+      "title": "A Villain Arrives",
       "priority": 3,
       "loop": true,
       "seconds": 75,
       "replaces": [
-        "gorvak"
+        "villain"
       ],
-      "where": "The Calamity opening, its first herald Gorvak the Ashen, and the villains' arrival scenes.",
+      "where": "The villains' arrival scenes: each army's first march on the keep.",
       "mood": "A villain arrives: fire, threat, a swagger of menace.",
       "brief": "A villain arrives in fire and ash: menacing low brass, roaring choir, pounding drums, low strings. Around 100 BPM, minor, high menacing energy."
-    },
-    {
-      "id": "herald2",
-      "title": "Thorns and Shadow (Heralds II and III)",
-      "priority": 3,
-      "loop": true,
-      "seconds": 75,
-      "replaces": [
-        "herald2",
-        "herald3"
-      ],
-      "where": "The Calamity's second and third heralds: the Thorn Warden and Malphas.",
-      "mood": "Uncanny, creeping, cruel: thorns and shadow magic.",
-      "brief": "Uncanny, creeping cruelty, thorns and shadow: bass clarinet, col legno strings, horns, dissonant choir, bowed cymbal, low taiko. Around 90 to 100 BPM, minor, medium-high sinister energy."
-    },
-    {
-      "id": "herald4",
-      "title": "Iron and Ruin (Heralds IV and V)",
-      "priority": 3,
-      "loop": true,
-      "seconds": 75,
-      "replaces": [
-        "herald4",
-        "herald5"
-      ],
-      "where": "The Calamity's fourth and fifth heralds: Hrungar and Vorgrath.",
-      "mood": "Brutal weight: iron, giants, ruin.",
-      "brief": "Brutal weight of iron and ruin: hammered low brass, male choir, anvils, huge war drums, driving low strings. Around 110 to 130 BPM, minor, heavy high energy."
-    },
-    {
-      "id": "herald6",
-      "title": "The Last Herald (Karnok)",
-      "priority": 3,
-      "loop": true,
-      "seconds": 90,
-      "replaces": [
-        "herald6"
-      ],
-      "where": "The Calamity's last herald, Karnok, before its final fight.",
-      "mood": "The final threat: apocalyptic, regal, time itself against the keep.",
-      "brief": "The last herald, apocalyptic and regal: pipe organ, full choir, low brass, ticking percussion, swirling strings. Around 80 to 90 BPM, minor, very high energy."
     }
   ],
   "sound": "dark gothic fantasy, orchestral with choir: rich low strings, horns and brass, timpani and war drums, wordless choir, cathedral reverb; human-composed and instrumental"

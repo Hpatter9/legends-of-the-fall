@@ -6,7 +6,6 @@
 // rarity's colour.
 
 import { KEPT, type KeptId, type KeptRarity } from './sim/keptRelics';
-import { modesHidden } from './sim/hiddenModes';
 import { ARMY_RELIC, FIRST_CLEAR_SHARDS, LEGEND_CLEAR_SHARDS } from './sim/keptCollection';
 
 /** The gear grade frame each rarity borrows (`paintGradeFrame`): Common to Legendary their own, a Unique the Mythic's until its own lands. */
@@ -88,12 +87,12 @@ const rankValueAt = (id: KeptId, key: string, r: number): number => {
 /** Where a relic is found, in words (its card's last line). */
 export function whereFound(id: KeptId): string {
   const d = KEPT[id];
-  // (CASTLE-GATES: a feat or a trader the hidden Calamity holds is not named while it is hidden: the Hourglass's feat says "not yet")
-  if (d.feat) return featShut(id) ? CALAMITY_SHUT : d.feat;
+  // (a Unique is won by its feat; the Hourglass's went with the old Calamity, `featShut`)
+  if (d.rarity === 'unique') return featShut(id) ? FEAT_GONE : d.feat ?? FEAT_GONE;
   const parts = ['chests', 'the Relic Altar'];
   if (d.rarity === 'common' || d.rarity === 'rare') parts.push('Hester’s Relic shelf');
   if (d.rarity === 'epic') parts.push('Hester’s shelf (standing 2)', 'Rustam’s caravan');
-  if (d.rarity === 'legendary') parts.push('Hester’s shelf (standing 3)', ...(modesHidden() ? [] : ['the Gloaming Dealer']), 'an army’s Legendary first clear');
+  if (d.rarity === 'legendary') parts.push('Hester’s shelf (standing 3)', 'an army’s Legendary first clear');
   const army = Object.entries(ARMY_RELIC_NAMES).find(([, r]) => r === id)?.[0];
   if (army) parts.unshift(`the first clears of ${army}`);
   return `Found in ${parts.join(', ')}.`;
@@ -101,10 +100,10 @@ export function whereFound(id: KeptId): string {
 /** Each army's own relic, by the army's name (for its card). */
 const ARMY_RELIC_NAMES: Readonly<Record<string, KeptId>> = { 'the Orc Warband': 'bloodWhetstone', 'the Undead Legion': 'graveBell', 'the Beast Packs': 'kinshipCord', 'the Wildwood': 'lastLantern', 'the Labyrinth': 'runeLoupe', 'the Ogre Clans': 'heraldHorn', 'the Infernal Host': 'weakCodex', 'the Yokai Night Parade': 'astroLens', 'the Golem Forge': 'spellCrown' };
 
-/** CASTLE-GATES: the Uniques whose feat waits on a hidden mode (Karnok's Hourglass: the Calamity), so cannot be done yet. */
-export const featShut = (id: KeptId): boolean => id === 'karnokHourglass' && modesHidden();
+/** The Uniques whose feat can no longer be done (Karnok's Hourglass: its feat was the old Calamity's, CALAMITY-GONE). */
+export const featShut = (id: KeptId): boolean => id === 'karnokHourglass';
 /** What such a Unique's card and cell say in place of its feat. */
-export const CALAMITY_SHUT = 'Not yet: its feat waits on the Calamity, which is closed for now.';
+export const FEAT_GONE = 'No longer found: the feat that won it has gone from the game.';
 
 /** CASTLE-GATES: what an army's first clear on a tier pays in relics, for its page (Tiers & rewards): its own relic's shards, and on
  *  Legendary a Legendary relic's too. Null for an army with no relic of its own. */

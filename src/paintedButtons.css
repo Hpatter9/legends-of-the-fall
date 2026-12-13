@@ -260,9 +260,7 @@ body[data-phase='deploy'] #buttons #homeBtn::before { background-image: url(ui/b
 #gachaClose::before, #asumOk::before { background-image: url(ui/buttons/return.webp); }
 /* (March to battle: the painted march-to-battle medallion in place of the plain march one) */
 #ptGo::before { background-image: url(ui/buttons/march-battle.webp); }
-/* (the Calamity's map and the Sanctuary: Return home, the painted cross; the altar's help, the painted info glyph) */
-.dmClose { font-size: 0 !important; color: transparent; background: #12241b url(ui/buttons/g-cross.webp) center / 32px 32px no-repeat; }
-#towerMap .dmAltarVeil .riftAltar .altarInfo { font-size: 0; color: transparent; background: #0b1d14e6 url(ui/buttons/g-info.webp) center / 34px 34px no-repeat; }
+
 /* (the party's satchel: one remedy fewer or more, the painted minus and plus) */
 .ptRemedy .ptStep { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 36px; padding: 0 6px;
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;

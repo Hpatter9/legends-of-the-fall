@@ -4,7 +4,7 @@
 // rune's card at a deploy. The play-through by touch is `tools/new-player/play.mjs` (`OUT=docs/samples/first-hour-2/393`).
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 const OUT = process.env.OUT ?? 'docs/samples/first-hour-2';
 mkdirSync(OUT, { recursive: true });
 mkdirSync('out/shots', { recursive: true });

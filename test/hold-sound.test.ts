@@ -52,6 +52,6 @@ test('the War\'s end has its own piece: the scene and the Council\'s end card pl
   assert.ok(Number.isFinite(trackGain('warend')) && trackGain('warend') > 0.5 && trackGain('warend') < 2);
   // (the scenes that had music keep it)
   assert.equal(sceneTrack('victory'), 'triumph');
-  assert.equal(sceneTrack('calBoss1'), 'gorvak');
+  assert.equal(sceneTrack('villain'), 'villain');
   assert.equal(sceneTrack('no such scene'), undefined);
 });

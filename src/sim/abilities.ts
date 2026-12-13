@@ -11,7 +11,6 @@ import { FEEL } from './feel';
 import { sightClear, standable, tileAt, type At } from './board';
 import { addUnit, atkOf, blowMult, canStrike, defenceOf, defOf, hurt, strikeDef, tileOf, unitAt, wayTo, type Battle, type BattleEvent, type Unit } from './battle';
 import { eliteKits } from './eliteFoes';
-import { calBossKits } from './calamityBosses';
 import { Rng } from './rng';
 import { ALL_HEROES, TWENTY_HEROES } from './units';
 import { fxBlow, fxStruck, fxTick, hidden } from './equipFx';
@@ -41,7 +40,7 @@ export const CHARGE_MAX = 100;
 export const BRITTLE_MULT = 1.3;
 /** An ultimate gathers charge at this share of its first skill's rate. */
 export const ULT_RATE = 0.45;
-/** The level a hero fights at to have an ultimate that carries `unlock: ULT_LEVEL` (a kind's lasting level; in the spire and Calamity, the in-run level). */
+/** The level a hero fights at to have an ultimate that carries `unlock: ULT_LEVEL` (a kind's lasting level). */
 export const ULT_LEVEL = 30;
 
 /** Damage over time: `dmg` every `every` ms for `ms`. */
@@ -1659,8 +1658,8 @@ for (const [kind, ult] of Object.entries(heroUltimates((kind) => KITS[kind].ulti
   KITS[kind].ultimate = ult;
 }
 
-// The named elites of the tower (`elites.ts`) borrow the foes' skills and heroes' skills too.
-Object.assign(KITS, eliteKits(KITS), calBossKits(KITS));
+// The named elites (`eliteFoes.ts`) borrow the foes' skills and heroes' skills too.
+Object.assign(KITS, eliteKits(KITS));
 // (EIDOLON-TRIAL: each Eidolon in its trial: its summoning and its passive, `eidolonTrials.ts`. Its summoning wears the Beastmaster's
 // Call of the Wild (its key: its painting, look and sound), under its own name)
 for (const t of TRIALS) {
@@ -1998,6 +1997,10 @@ export function gangOf(b: Battle, by: Unit, to: Unit): number {
   return 1 + g * Math.min(3, n);
 }
 
+/** The foes whose cursing blows poison instead, with the ailments on. (Exported so the recorded-fight proofs can lay their one retired foe
+ *  on it, `tools/status-fx/recordedFoes.ts`.) */
+export const VENOMOUS: Set<string> = new Set(['eliteNyssa']);
+
 export function afterBlow(b: Battle, by: Unit, to: Unit, crit: boolean, dmg = 0, out: BattleEvent[] = []): void {
   const p = kitOf(by)?.passive;
   // (the Vampire origin's leech is a team bonus: every hero's blows drink it, as the other traits' bonuses reach every hero)
@@ -2032,8 +2035,8 @@ export function afterBlow(b: Battle, by: Unit, to: Unit, crit: boolean, dmg = 0,
   const relicDot: Dot | undefined = share ? { kind: crit ? 'bleed' : 'burn', dmg: Math.max(1, Math.round(atkOf(by) * share)), every: 500, ms: crit ? 3000 : 2000 } : brand ? { kind: 'burn', dmg: Math.max(1, Math.round(atkOf(by) * brand)), every: 500, ms: 3000 } : undefined;
   const rider: Dot | undefined = p?.rider ? { kind: p.rider.dot, dmg: Math.max(1, Math.round(atkOf(by) * p.rider.share)), every: 500, ms: p.rider.ms } : undefined;
   const dot = (crit ? p?.crit?.bleed : p?.ignite ?? rider) ?? relicDot;
-  // (with the ailments on, a venomous foe's blows poison rather than curse: Nyssa and the Calamity's Blight, STATUS-FX)
-  const venom = AILMENT_SWITCH.on && dot?.kind === 'curse' && (by.def === 'eliteNyssa' || by.def === 'calBoss5' || by.def === 'calBoss6');
+  // (with the ailments on, a venomous foe's blows poison rather than curse: Nyssa's, STATUS-FX)
+  const venom = AILMENT_SWITCH.on && dot?.kind === 'curse' && VENOMOUS.has(by.def);
   if (dot) setDot(b, to, { ...dot, ...(venom ? { kind: 'poison' as const } : {}), by: by.id, next: b.t + dot.every, until: b.t + dot.ms });
   blowRiders(b, by, to);
 }

@@ -24,7 +24,7 @@ const measuresOf = (id: MusicFile): { lufs: number; tp: number; phone: number } 
 
 /** How loud a file sounds as the game is played (LUFS): half way between its plain loudness (headphones, a good speaker) and its
  *  loudness on a phone's own speaker. Every file is mastered to the one -18 LUFS, but a track whose weight is in the bass (the boss
- *  track, the heralds) came out 2 to 5 LU quieter on a phone than one that is bright (the camp, the opening): docs/notes/sound-pass.md. */
+ *  track) came out 2 to 5 LU quieter on a phone than one that is bright (the camp, the opening): docs/notes/sound-pass.md. */
 export function playbackLufs(id: MusicFile): number {
   const m = measuresOf(id);
   // (MUSIC-REDO: a track almost all bass, quieter on a phone than any of the old ones, is never counted more than PLAIN_SPAN under its

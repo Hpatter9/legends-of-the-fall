@@ -253,8 +253,6 @@ test('only armies and the fixed daily have a long map', () => {
   assert.ok(chainOf(run));
   run.mode = { kind: 'daily', date: 20260101, practice: false };
   assert.equal(chainOf(run)?.length, 10, 'the daily has a section for each of its ten waves');
-  run.mode = { kind: 'tower' };
-  assert.equal(chainOf(run), null);
   assert.equal(chainOf(newRun(1)), null);
 });
 

@@ -2,7 +2,7 @@
 // (and a copy of the build before the change in out/web-before):
 //   node tools/bigger-board/shots.mjs [scene ...]
 // Scenes (the first three by default): deploy (an army wave's deploy, the camera settled on the placement rows), fight (mid-fight, the follow camera's own framing), ult
-// (the Knight's ultimate, 700 ms into its strike stage), calamity (the Calamity's 10 x 13 board, deploy and mid-fight), duel (the duel ring,
+// (the Knight's ultimate, 700 ms into its strike stage), duel (the duel ring,
 // three seconds into the duel). At 393x852, 360x780 and 412x915 (`SIZES=`), device pixel ratio 3, each from both builds (`ROOTS=`).
 // For each it prints and checks:
 //   - the Knight's device px per sheet px (a fighter's on-screen size),
@@ -20,8 +20,7 @@ const DPR = 3;
 const OUT = process.env.OUT ?? 'docs/samples/bigger-board';
 const TMP = 'out/bb-shots';
 const args = process.argv.slice(2);
-// (calamity and duel are asked for by name: the Calamity is hidden from players for now (`modesHidden`, so `openMode` refuses it); the
-//  duel's challenge comes from tools/nemesis/saves4.ts's run, its challenger an old foe since DUEL-SHOTS-FIX)
+// (duel is asked for by name: the duel's challenge comes from tools/nemesis/saves4.ts's run, its challenger an old foe since DUEL-SHOTS-FIX)
 const SCENES = args.length ? args : ['deploy', 'fight', 'ult'];
 const ALL = { 393: [393, 852], 360: [360, 780], 412: [412, 915] };
 const SIZES = (process.env.SIZES ?? '393,360,412').split(',').map((w) => ALL[w]);
@@ -39,11 +38,9 @@ mkdirSync(TMP, { recursive: true });
 mkdirSync(OUT, { recursive: true });
 const esbuild = await import('esbuild');
 mkdirSync('out/shots', { recursive: true });
-await esbuild.build({ entryPoints: ['tools/battle-ui/saves.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/bu-saves.mjs', logLevel: 'error', loader: { '.png': 'empty', '.webp': 'empty' } });
 await esbuild.build({ entryPoints: ['tools/nemesis/saves4.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/nemsaves4.mjs', logLevel: 'error', loader: { '.png': 'empty', '.webp': 'empty' } });
-const BU = await import('../../out/shots/bu-saves.mjs');
 const NEM = await import('../../out/shots/nemsaves4.mjs');
-const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay'];
+const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay'];
 const xpAt = (level) => Math.round(30 * (level - 1) * level * (level > 20 ? 4 : 1));
 const PARTY = ['knight', 'cleric', 'wizard', 'archer', 'samurai'];
 let errors = 0;
@@ -55,16 +52,15 @@ async function open(port, w, h, scene) {
   const page = await ctx.newPage();
   page.setDefaultTimeout(180000);
   page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
-  const saves = scene === 'duel' ? { meta: { ...NEM.meta(), tutorials: NEM.seenTutorials() }, run: NEM.run(5) } : scene === 'calamity' ? { meta: null, calamity: BU.big(11) } : { meta: null };
+  const saves = scene === 'duel' ? { meta: { ...NEM.meta(), tutorials: NEM.seenTutorials() }, run: NEM.run(5) } : { meta: null };
   await page.addInitScript(([party, xp, saves, tips]) => {
     let z = 0x2545f491;
     Math.random = () => ((z = (Math.imul(z ^ (z >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
     if (sessionStorage.getItem('bb-set')) return;
     sessionStorage.setItem('bb-set', '1');
     localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify(saves.meta ?? { seed: 7, crowns: 1200, unlocked: party, party, pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(party.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'tower', 'castle', 'calamity'] }));
+    localStorage.setItem('legends.meta', JSON.stringify(saves.meta ?? { seed: 7, crowns: 1200, unlocked: party, party, pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(party.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'castle'] }));
     if (saves.run) localStorage.setItem('legends.run', JSON.stringify(saves.run));
-    if (saves.calamity) localStorage.setItem('legends.calamity', JSON.stringify(saves.calamity));
     localStorage.setItem('legends.tips', JSON.stringify(tips));
     localStorage.setItem('lotf-tips-off', '1');
     // (the duel's challenge comes after the nemesis's taunts, which the quips setting would keep quiet)
@@ -132,23 +128,6 @@ async function ult(page) {
   });
   await page.waitForFunction(() => window.__game.ultm?.queue?.stageNow?.name === 'strike', null, { timeout: 20000, polling: 20 });
   await page.waitForTimeout(700);
-}
-
-async function calamity(page, fight) {
-  // (the Calamity is hidden from players for now (`modesHidden`): the tool opens it as the camp's place would)
-  await page.evaluate(() => window.__game.openMode('calamity'));
-  await page.waitForTimeout(1500);
-  for (let i = 0; i < 3; i++) {
-    await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Skip' && b.offsetParent)?.click());
-    await page.waitForTimeout(1200);
-  }
-  await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Enter the Rift')?.click());
-  await page.waitForTimeout(3500);
-  await clear(page);
-  await page.evaluate(() => document.getElementById('auto').click());
-  await page.waitForTimeout(2500);
-  await page.screenshot({ path: `${TMP}/calamity-deploy.png` });
-  if (fight) await closeIn(page);
 }
 
 async function duel(page) {
@@ -233,8 +212,7 @@ for (const [w, h] of SIZES) {
           await closeIn(page);
           await page.waitForTimeout(1500);
           if (scene === 'ult') await ult(page);
-        } else if (scene === 'calamity') await calamity(page, true);
-        else if (scene === 'duel') await duel(page);
+        } else if (scene === 'duel') await duel(page);
         await freeze(page);
         await page.waitForTimeout(200);
         const m = await measure(page);

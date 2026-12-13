@@ -5,9 +5,7 @@
 import type { Battle } from './sim/battle';
 import { awakenedOf } from './sim/awaken';
 import { heroGrowth, mvpLine, partyRows, questMoves, resultLines, type QuestMove, type StatMult } from './sim/jrpgRecap';
-import { levelBoost } from './sim/levels';
 import { heroRank, rankMult, type Meta } from './sim/meta';
-import { heroLevel, localBoost } from './sim/climb';
 import type { Run } from './sim/run';
 import type { FightStats } from './sim/fightStats';
 import { fieldedHero, mvpOf, recapKind } from './sim/fightStats';
@@ -94,7 +92,7 @@ export const questSnap = (m: Meta): Record<string, number> => Object.fromEntries
 /** The quests a fight moved: finished, found, advanced. */
 export function questsMoved(m: Meta, before: Record<string, number>, done: readonly string[], found: readonly string[]): QuestMove[] {
   const after = Object.fromEntries((m.quests?.active ?? []).map((a) => [a.id, progressOf(a)]));
-  return questMoves(before, after, done, found.map((id) => ({ id, rift: questById(id)?.giver === 'rift' })), (id) => questById(id)?.title ?? id);
+  return questMoves(before, after, done, found, (id) => questById(id)?.title ?? id);
 }
 
 /** What `main.ts` settled for a fight. */
@@ -108,8 +106,6 @@ export interface FightResultIn {
   /** The fighters' XP and the bench's, by kind (lasting levels). */
   gains: Record<string, number>;
   bench: Record<string, number>;
-  /** A spire or Calamity run's own levels (`climbXpView`), in place of the lasting ones. */
-  own: { gains: Record<string, number>; from: Record<string, number> } | null;
   gold: number;
   /** Crowns paid; null for a fight that pays none (a quest battle). */
   crowns: number | null;
@@ -127,31 +123,15 @@ export function fightResult(i: FightResultIn, sub: string, hint?: string): JrDat
   const fell = new Set(won ? i.card.fell : fighters.filter((u) => !u.alive).map((u) => u.def));
   const mvp = mvpOf(i.stats);
   const rows: JrHero[] = [];
-  if (i.own) {
-    // (a run's own heroes: their XP and levels are the run's, to 30)
-    // (every hero that fought, with what this fight paid it: a lost climb's last fight may have paid nothing)
-    const paid = run.tower?.gains ?? [];
-    const fought = fighters.filter((u) => u.tag !== undefined).map((u) => paid.find((g) => g.id === Number(u.tag)) ?? { id: Number(u.tag), kind: u.def, xp: 0 });
-    for (const g of [...paid, ...fought]) {
-      if (rows.some((r) => r.kind === g.kind)) continue;
-      const h = run.roster.find((x) => x.id === g.id);
-      const xpTo = h?.xp ?? (i.own.from[g.kind] ?? 0) + g.xp;
-      const lb = h ? localBoost(h) : null;
-      const lv = h ? levelBoost(heroLevel(h)) : null;
-      const mult = lb && lv ? { hp: (lb.hp ?? 1) / lv.hp, atk: (lb.atk ?? 1) / lv.atk } : undefined;
-      rows.push({ kind: g.kind, growth: heroGrowth(g.kind, xpTo - g.xp, xpTo, 'run', mult, 1, h?.grade ?? 1), face: face(meta, g.kind, h?.grade ?? 1), fell: fell.has(g.kind), mvp: mvp?.kind === g.kind });
-    }
-  } else {
-    for (const k of kinds) {
-      const xpTo = meta.xp[k] ?? 0;
-      const got = (i.gains[k] ?? 0) + (i.bench[k] ?? 0);
-      rows.push({ kind: k, growth: heroGrowth(k, xpTo - got, xpTo, 'lasting', lastingMult(meta, k), heroRank(meta, k)), face: face(meta, k, grade(k)), fell: fell.has(k), mvp: mvp?.kind === k });
-    }
-    for (const k of Object.keys(i.bench)) {
-      if (kinds.includes(k)) continue;
-      const xpTo = meta.xp[k] ?? 0;
-      rows.push({ kind: k, growth: heroGrowth(k, xpTo - i.bench[k], xpTo, 'lasting', lastingMult(meta, k), heroRank(meta, k)), face: face(meta, k), bench: true });
-    }
+  for (const k of kinds) {
+    const xpTo = meta.xp[k] ?? 0;
+    const got = (i.gains[k] ?? 0) + (i.bench[k] ?? 0);
+    rows.push({ kind: k, growth: heroGrowth(k, xpTo - got, xpTo, 'lasting', lastingMult(meta, k), heroRank(meta, k)), face: face(meta, k, grade(k)), fell: fell.has(k), mvp: mvp?.kind === k });
+  }
+  for (const k of Object.keys(i.bench)) {
+    if (kinds.includes(k)) continue;
+    const xpTo = meta.xp[k] ?? 0;
+    rows.push({ kind: k, growth: heroGrowth(k, xpTo - i.bench[k], xpTo, 'lasting', lastingMult(meta, k), heroRank(meta, k)), face: face(meta, k), bench: true });
   }
   const heroes = partyRows(rows);
   const benchKinds = Object.keys(i.bench).filter((k) => !heroes.some((h) => h.kind === k));
@@ -160,7 +140,7 @@ export function fightResult(i: FightResultIn, sub: string, hint?: string): JrDat
   // (RECAP-SPOILS: this screen ends a run, so its spoils are the run's, from every wave (a quest battle's, the fight's own); no gold,
   // the owner: "Gold doesn't matter at the end since it is only for the waves")
   const whole = run.recap?.spoils;
-  const spoils = spoilsPage(whole ?? i.card.gains ?? [], i.crowns === null ? 0 : run.tower && run.recap ? run.recap.crowns : i.crowns, run, i.crownNote);
+  const spoils = spoilsPage(whole ?? i.card.gains ?? [], i.crowns === null ? 0 : i.crowns, run, i.crownNote);
   const ms = i.stats.find((s) => s.kind === mvp?.kind);
   return {
     won,

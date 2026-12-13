@@ -23,7 +23,6 @@ A tool passes `executablePath: chromiumPath()` to its own `chromium.launch` and 
   - the plain `executablePath: '…chromium-1194…'`;
   - a `PINNED` constant, now `PINNED ? { executablePath: PINNED } : {}`;
   - lists of candidate paths, and the `CHROMIUM`/`CHROME` fallbacks;
-  - `calamity/browser.mjs`'s shared `executablePath`;
   - `run-gear`'s two-way launch, now `launchChromium` with its flags.
 - **The shared libraries' `launch`** do too, so the tools built on them follow it:
   - `battle-ui/lib`, `battle-ui/command-lib`, `calmap/lib`, `stand/lib`, `sweep-1110/lib`, `ui/hp-lib` (each pinned

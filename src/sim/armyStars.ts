@@ -7,7 +7,7 @@
 // later the army. Pure rules: no Pixi, no DOM.
 
 import { marchPay } from './march';
-import { dayTurn, movedStones } from './hiddenModes';
+import { dayTurn, movedStones } from './movedStones';
 import { grantClearHero } from './clearHero';
 import { bookById } from './bookData';
 import { chestBook, grantBook } from './books';
@@ -245,7 +245,7 @@ export function peekChest(m: Meta, index: number): Loot | null {
  */
 export function chestStones(c: Pick<StashChest, 'at' | 'daily' | 'bonus' | 'dry' | 'half'>): number {
   if (c.dry) return 0;
-  // (FIRST-HOUR 3: a daily chest holds the moved stones too (the Calamity's while it is hidden, the old endless mode's while the Long Road is off), `movedStones`)
+  // (FIRST-HOUR 3: a daily chest holds the moved stones too (the retired Calamity's, and the old endless mode's while the Long Road is off), `movedStones`)
   const n = c.daily !== undefined ? DAILY_CHEST_STONES + (c.bonus ?? 0) + movedStones('daily', dayTurn(c.daily)) : CHEST_STONES[c.at] ?? 1;
   return c.half ? Math.ceil(n / 2) : n;
 }
@@ -337,7 +337,7 @@ export function relicLoot(m: Meta, x: Bundle, apply: boolean): LootItem {
 
 /** RELEASE-TRIM (`docs/notes/release-trim.md`): what the Assault paid, moved where every player reaches, at the rate it came at. An army's
  *  Legendary first clear (its tenth star, when its hold opened) adds the stones the hold's first fall paid on top of a gold chest's own:
- *  half again its stones and the hidden modes' moved stones (`MOVED_STONES.legend`). And the regrouped Warband's chest, which a re-storm at
+ *  half again its stones and the gone modes' moved stones (`MOVED_STONES.legend`). And the regrouped Warband's chest, which a re-storm at
  *  Mythic won about one week in two, comes with the week's first daily clear, every second week, for each army at its tenth star
  *  (`warbandChests`). */
 export const LEGEND_TIER = 3;

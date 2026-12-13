@@ -185,7 +185,7 @@ its siblings.
 
 **`spells-identity` re-recorded only where the shape changes:** the one hash that moved is `spells`, the STATUS-FX scenario that casts
 the first 35 of the king's spells in seeded fights (meteor, poison, frost, smite, hex and the rest among them). Every other scenario
-(the fields, the bosses, the army foes, the lands, an army run, the daily, the tower, the stand, the Calamity, and every hero at level
+(the fields, the bosses, the army foes, the lands, an army run, the daily, the stand, and every hero at level
 1, 10 and 30) plays exactly as recorded: none of them casts a reshaped spell. The same in the ailments' own record (`test/fixtures/ailment-logs.json`, the game with the new ailments off): its `spells` hash alone moved, and was re-recorded.
 
 ### Tests

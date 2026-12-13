@@ -1,12 +1,9 @@
 // The backdrop behind the board. BATTLE-VISTA (docs/notes/battle-vista.md, the rules in `vistaRules.ts`): the land far below the board's
 // clifftop, seen from the board's own angle: each land's painting (`src/art/vista/<land>.webp`, served as `vista/<land>.webp`) once it
 // has landed, laid so it follows the camera only in part and never shows an edge; until then a stand-in of a deep gradient in the land's
-// colours, drifting mist and the land's motes, all of it CSS on the compositor (still for reduced motion). The rift worlds keep their own
-// picture. The old side-on parallax packs (the highlands' Mountain Backgrounds m1 set, `src/art/areas/<area>/bgN.png`) are no longer laid
+// colours, drifting mist and the land's motes, all of it CSS on the compositor (still for reduced motion). The old side-on parallax packs (the highlands' Mountain Backgrounds m1 set, `src/art/areas/<area>/bgN.png`) are no longer laid
 // behind a fight; the story films still draw from them (`backdropFiles`).
 
-import { worldPicture } from '../sanctuaryArt';
-import type { RiftWorld } from '../sim/sanctuary';
 import type { Area } from '../sim/board';
 import { coverMatrix, PAINT_H, PAINT_W, lockedMatrix, PLATEAUS, standInShift, VISTA, VISTA_LIFE, vistaPlace, vistaUrl, type Plateau } from './vistaRules';
 import { VISTA_EDGES, VISTA_PAINTED } from '../vistaArtData';
@@ -54,17 +51,13 @@ const el = (cls: string, tag: keyof HTMLElementTagNameMap = 'div'): HTMLElement 
 };
 
 /** Show an area's backdrop (nothing to do when it is already up). */
-export function setBackdrop(area: Area, world?: RiftWorld): void {
+export function setBackdrop(area: Area): void {
   const sky = document.getElementById('sky');
-  if (!sky || shown === (world ?? area)) return;
-  shown = world ?? area;
+  if (!sky || shown === area) return;
+  shown = area;
   sky.replaceChildren();
   layers = { paint: null, drift: null };
   sky.classList.remove('bvOn');
-  if (world) {
-    const layer = document.createElement('div');layer.className = 'riftBattleBackdrop';layer.append(worldPicture(world));sky.append(layer);
-    sky.style.setProperty('--tint', TINT[area]);return;
-  }
   const look = VISTA[area];
   land = area;
   sky.classList.add('bvOn');

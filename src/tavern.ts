@@ -43,7 +43,6 @@ import stageUrl from './art/tavern/stage.png';
 import hesterStallUrl from './art/tavern/hester-stall.webp';
 import hesterUrl from './art/tavern/hester.webp';
 import traderCaravanUrl from './art/tavern/trader-caravan.webp';
-import traderDealerUrl from './art/tavern/trader-dealer.webp';
 import { BOARD, GWEN } from './questArt';
 import { giverMark } from './questCard';
 import { questsWaiting } from './sim/quests';
@@ -77,7 +76,6 @@ const ART: Record<string, string> = {
   hesterStall: hesterStallUrl,
   hester: hesterUrl,
   caravan: traderCaravanUrl,
-  dealer: traderDealerUrl,
 };
 let art: Record<string, HTMLImageElement> | null = null;
 async function loadArt(): Promise<Record<string, HTMLImageElement>> {
@@ -347,8 +345,7 @@ export class Tavern {
     this.news = hesterNews(meta, todayKey());
     const hall = this.roomBtns[ROOM_NAMES.findIndex((r) => r.id === 'hearth')];
     hall?.classList.toggle('shop', !!this.shop && (this.news.fresh || !!this.news.visitor));
-    hall?.classList.toggle('dealer', this.news.visitor === 'dealer');
-    hall?.setAttribute('aria-label', this.shop && (this.news.fresh || this.news.visitor) ? `Hearth: Hester's stall${this.news.visitor ? `, ${this.news.visitor === 'dealer' ? 'the Gloaming Dealer' : 'the caravan'} visiting` : ''}${this.news.fresh ? ', new stock' : ''}` : 'Hearth');
+    hall?.setAttribute('aria-label', this.shop && (this.news.fresh || this.news.visitor) ? `Hearth: Hester's stall${this.news.visitor ? ', the caravan visiting' : ''}${this.news.fresh ? ', new stock' : ''}` : 'Hearth');
     this.count.replaceChildren(`${have.length} of ${ALL_HEROES.length} heroes`, el('small', '', `${meta.equipment?.length ?? 0} equipment`), el('small', '', 'tap a hero · swipe to look'));
     for (const k of [...this.actors.keys()]) if (!have.includes(k)) this.actors.delete(k);
     for (const kind of have) {

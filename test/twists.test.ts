@@ -5,11 +5,7 @@ import { canPlace, fight, place, playOut, startBattle, stepBattle, strikeDef, ty
 import { mendUnit } from '../src/sim/abilities';
 import { speedOf } from '../src/sim/spells';
 import { HEROES } from '../src/sim/units';
-import { startedMeta } from '../src/sim/meta';
-import { towerRun } from '../src/sim/modes';
-import { startStage } from '../src/sim/run';
-import { ACT_ROWS, enterNode, choices, finishTower, fightSpec, makeMap } from '../src/sim/tower';
-import { CHAOS_TWISTS, PLAIN_TWIST_IDS, rollTwist, TWIST_IDS, TWISTS, twistBoard, type TwistFx } from '../src/sim/twists';
+import { TWIST_IDS, TWISTS, twistBoard, type TwistFx } from '../src/sim/twists';
 
 /** A fight against `band` with a twist's effects (none when `id` is undefined), all five heroes placed on the first free tiles of their rows. */
 function ready(id?: string, seed = 11, band: string | string[] = 'skeletons'): Battle {
@@ -33,47 +29,6 @@ test('there are 10 to 16 twists, curses, blessings and mixed, each named and tol
     assert.ok(tw.name.length > 2 && tw.text.length > 10);
     assert.ok(Object.keys(tw.fx).length > 0, `${id} does something`);
   }
-});
-
-test('twists are rolled from the seed alone, and the map under them is untouched', () => {
-  assert.deepEqual(makeMap(21, 1), makeMap(21, 1));
-  for (let seed = 1; seed <= 60; seed++) {
-    for (const act of [1, 2, 3]) {
-      const withTwists = makeMap(seed, act);
-      const bare = makeMap(seed, act, false);
-      assert.ok(bare.every((n) => n.twist === undefined));
-      assert.deepEqual(withTwists.map(({ twist: _t, ...n }) => n), bare);
-    }
-  }
-  assert.equal(rollTwist(5, 1, 3, 'fight'), rollTwist(5, 1, 3, 'fight'));
-});
-
-test('about 40% of fights and 60% of elites carry a twist; nothing else does; a boss does from act 2', () => {
-  let fights = 0;
-  let fightTw = 0;
-  let elites = 0;
-  let eliteTw = 0;
-  for (let seed = 1; seed <= 500; seed++) {
-    for (const n of makeMap(seed, 1)) {
-      if (n.kind === 'fight') (fights++, n.twist && fightTw++);
-      else if (n.kind === 'elite') (elites++, n.twist && eliteTw++);
-      else assert.equal(n.twist, undefined, `${n.kind} has no twist`);
-      if (n.twist) assert.ok(TWISTS[n.twist], 'a real twist');
-    }
-  }
-  assert.ok(fightTw / fights > 0.34 && fightTw / fights < 0.46, `fights ${fightTw / fights}`);
-  assert.ok(eliteTw / elites > 0.53 && eliteTw / elites < 0.67, `elites ${eliteTw / elites}`);
-  for (let seed = 1; seed <= 100; seed++) {
-    assert.equal(makeMap(seed, 1).find((n) => n.row === ACT_ROWS - 1)!.twist, undefined, 'no twist on the first boss');
-    for (const act of [2, 3, 4]) assert.ok(makeMap(seed, act).find((n) => n.row === ACT_ROWS - 1)!.twist, `act ${act} boss`);
-  }
-});
-
-test('every twist but the chaos ones turns up across the maps (those are for a high ascension only)', () => {
-  const seen = new Set<string>();
-  for (let seed = 1; seed <= 300; seed++) for (const n of makeMap(seed, 2)) if (n.twist) seen.add(n.twist);
-  assert.deepEqual([...seen].sort(), [...PLAIN_TWIST_IDS].sort());
-  assert.deepEqual([...PLAIN_TWIST_IDS, ...CHAOS_TWISTS].sort(), [...TWIST_IDS].sort());
 });
 
 test('a fight with no twist, or an empty one, plays exactly as before', () => {
@@ -252,37 +207,4 @@ test('twistBoard changes only the lava and the boulders, and keeps every board p
     twistBoard(b, fx, seed);
     assert.ok(boardOk(b));
   }
-});
-
-test('the tower brings a node\'s twist into its fight, and a win pays for it', () => {
-  const gold = (twist?: string) => {
-    const run = towerRun(5, startedMeta(1));
-    const first = choices(run)[0];
-    run.tower!.map[first.id].twist = twist;
-    enterNode(run, first.id);
-    const spec = run.tower!.cur!.fight!;
-    assert.equal(spec.twist, twist);
-    const b = startStage(run);
-    assert.deepEqual(b.twist, twist ? TWISTS[twist].fx : undefined);
-    const before = run.gold;
-    finishTower(run, b, true);
-    return run.gold - before;
-  };
-  const base = gold();
-  assert.ok(base > 0);
-  assert.equal(gold('treasure'), Math.round(base * 1.5));
-  assert.equal(gold('bloodmoon'), base * 2);
-  assert.equal(gold('fog'), base);
-});
-
-test('an old save\'s map, with no twists on it, plays as it did', () => {
-  const run = towerRun(8, startedMeta(1));
-  for (const n of run.tower!.map) delete n.twist;
-  const first = choices(run)[0];
-  enterNode(run, first.id);
-  assert.equal(run.tower!.cur!.fight!.twist, undefined);
-  assert.equal(run.tower!.cur!.fight!.stage.twist, undefined);
-  const spec = fightSpec(run, 'fight', 1);
-  assert.equal(spec.twist, undefined);
-  assert.equal(startStage(run).twist, undefined);
 });

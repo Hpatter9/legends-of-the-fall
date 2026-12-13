@@ -50,10 +50,9 @@ test('the Orc Warband first boss: the chieftain on the title card from below, th
   assert.equal(panelOf(s, titled, 0, cast).layout, 'arrival');
 });
 
-test('a figure is always a painting key, never a pixel fighter: heroes by portrait, heralds, Eidolons, givers, the ruler, the goat', () => {
+test('a figure is always a painting key, never a pixel fighter: heroes by portrait, Eidolons, givers, the ruler, the goat', () => {
   assert.equal(figKeyOf({ role: 'party:0', x: 0, facing: 'left' }, { kind: 'knight', name: 'Knight' }), 'hero:knight');
   assert.equal(figKeyOf({ role: 'party:0', x: 0, facing: 'left', look: 1 }, { kind: 'knight', name: 'Knight' }), 'awake:knight');
-  assert.equal(figKeyOf({ role: 'unit:calBoss1', x: 0, facing: 'left' }, { kind: 'calBoss1', name: 'Gorvak' }), 'herald:calBoss1');
   assert.equal(figKeyOf({ role: 'unit:nivraWyrm', x: 0, facing: 'left' }, { kind: 'nivraWyrm', name: 'Nivra' }), 'eidolon:nivra');
   assert.equal(figKeyOf({ role: 'face:gwen', x: 0, facing: 'left' }, { kind: null, name: 'Gwen' }), 'giver:gwen');
   assert.equal(figKeyOf({ role: 'duchess', x: 0, facing: 'left' }, { kind: null, name: 'Duchess' }), 'duchess');
@@ -65,7 +64,7 @@ test('a figure is always a painting key, never a pixel fighter: heroes by portra
       for (let b = 0; b <= (sh.lines?.length ?? 0); b++) {
         const p = panelOf(s, i, b, cast);
         assert.ok(p.land, `${id} shot ${i} has a land`);
-        for (const f of p.figs) assert.match(f.key, /^(hero|awake|herald|foe|giver|eidolon):\w+$|^(king|duchess)$/, `${id} shot ${i}`);
+        for (const f of p.figs) assert.match(f.key, /^(hero|awake|foe|giver|eidolon):\w+$|^(king|duchess)$/, `${id} shot ${i}`);
         assert.ok(p.figs.length <= 2);
         assert.equal(panelKey(p), panelKey(panelOf(s, i, b, cast)), 'the same beat gives the same panel');
       }
@@ -91,7 +90,7 @@ test('the camera glides gently over a panel, and holds still with reduced motion
   assert.ok(Math.abs(kenAt(snap, 'snapZoom', 0.5, 4).s - snap.to.s) < 1e-9);
 });
 
-/** The paintings before the foes' and rulers' landed (0.641): every hero, herald, giver, Eidolon and Duchess painted, no foe, no ruler. */
+/** The paintings before the foes' and rulers' landed (0.641): every hero, giver, Eidolon and Duchess painted, no foe, no ruler. */
 const withoutFoes = (k: string): boolean => !k.startsWith('foe:') && k !== 'king';
 /** The paintings as they stand, read from the files `paintedArt.ts` imports (CINE-WIRE: every foe in `src/art/cine/`, the ten rulers). */
 const onDisk = (k: string): boolean => {
@@ -119,12 +118,13 @@ test('a film plays painted only when every figure in it has its painting (the pi
   // (CINE-WIRE: with the paintings as they stand, the pilot and the opening play painted)
   for (const s of [...pilot, opening]) assert.equal(playsPainted(s, castOf(s, players), onDisk), true, `${s.id} plays painted now`);
   // (a land without a painting does not hold a film back: only figures count)
-  assert.ok(figuresOf(bond, castOf(bond, players)).every((k) => /^(hero|awake|herald|giver|eidolon):|^duchess$/.test(k)));
+  assert.ok(figuresOf(bond, castOf(bond, players)).every((k) => /^(hero|awake|giver|eidolon):|^duchess$/.test(k)));
 });
 
-test('every one of the 340 films a player can meet plays painted (296 did before the foes and rulers were painted)', () => {
-  const hidden = new Set(['calOpen', 'calBoss', 'calVictory', 'calAct', 'spire']);
-  const met = SCENE_ORDER.map((id) => SCENES[id]).filter((s) => !s.calamity && !hidden.has(s.moment.kind));
+// (CALAMITY-GONE: 332 now, the Calamity's elite meeting, its first ascension and its six heralds' second forms gone with it)
+test('every one of the 332 films a player can meet plays painted (289 did before the foes and rulers were painted)', () => {
+  const hidden = new Set(['spire']);
+  const met = SCENE_ORDER.map((id) => SCENES[id]).filter((s) => !hidden.has(s.moment.kind));
   const painted = met.filter((s) => {
     const d = direct(s);
     return playsPainted(d, castOf(d, players), onDisk);
@@ -133,9 +133,9 @@ test('every one of the 340 films a player can meet plays painted (296 did before
     const d = direct(s);
     return playsPainted(d, castOf(d, players), withoutFoes);
   });
-  assert.equal(met.length, 340);
-  assert.equal(before.length, 296);
-  assert.equal(painted.length, 340);
+  assert.equal(met.length, 332);
+  assert.equal(before.length, 289);
+  assert.equal(painted.length, 332);
 });
 
 /* ------------------------------------------------------------ CINE-BACKDROPS: a film set in a painted place */
@@ -147,7 +147,7 @@ test('a film set in a painted place shows that painting behind every panel; the 
     const qb = questBattleById(id)!;
     placed.push(qb.before!(['knight']), qb.after!(['knight']));
   }
-  assert.equal(placed.length, 10);
+  assert.equal(placed.length, 9);
   for (const s of placed) {
     assert.ok(s.place && PAINTED_PLACES.includes(s.place), `${s.id} names a painted place`);
     const d = direct(s);
@@ -158,15 +158,15 @@ test('a film set in a painted place shows that painting behind every panel; the 
     // (the land under it stays for the pixel player)
     assert.ok(s.shots[0].look, `${s.id} keeps its land`);
   }
-  assert.deepEqual([...new Set(placed.slice(0, 6).map((s) => s.place))], ['sanctum']);
-  assert.deepEqual([...new Set(placed.slice(6).map((s) => s.place))], ['throneHall']);
-  // (all ten play painted with the foes painted; before them the two court films before a fight waited for their foes)
+  assert.deepEqual([...new Set(placed.slice(0, 5).map((s) => s.place))], ['sanctum']);
+  assert.deepEqual([...new Set(placed.slice(5).map((s) => s.place))], ['throneHall']);
+  // (all nine play painted (ten before CALAMITY-GONE took Vaelkhar's chain and its prologue) with the foes painted; before them the two court films before a fight waited for their foes)
   const showing = placed.filter((s) => {
     const d = direct(s);
     return playsPainted(d, castOf(d, players), onDisk);
   });
-  assert.equal(showing.length, 10);
-  assert.equal(placed.filter((s) => playsPainted(direct(s), castOf(direct(s), players), withoutFoes)).length, 8);
+  assert.equal(showing.length, 9);
+  assert.equal(placed.filter((s) => playsPainted(direct(s), castOf(direct(s), players), withoutFoes)).length, 7);
   // (a film with no place, or one not painted, is on its land)
   const bond = direct(SCENES['bond:knight|peasant:1']);
   assert.equal(panelOf(bond, 0, 0, castOf(bond, players)).land, 'plains');

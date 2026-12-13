@@ -58,7 +58,6 @@ export function offerFrom(q: QuestDef): string {
   if (slot === 'patron') return `${name}, at the war table`;
   if (slot === 'royal') return `${name} · a Royal charge`;
   if (slot === 'spoils') return 'Spoils, found on a fallen boss';
-  if (slot === 'rift') return 'A voice in the rift';
   if (slot === 'tale') return `${name}, by the fire`;
   if (slot === 'campaign') return `${name} · a campaign`;
   return name;

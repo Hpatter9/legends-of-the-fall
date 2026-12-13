@@ -1,7 +1,7 @@
 // QUEST-POSSIBLE, round 2: in the real page, a taken quest that bars spells and ultimates holds SPELL Auto and ULT Auto off for a fight it
 // counts for, with a line saying why, and the player's own switches come back once nothing taken asks it. At the three phone sizes.
 // `npm run web`, then `node tools/quest-audit/hold.mjs` (exits 1 if the hold or its line is wrong).
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 const srv = serve('out/web', 8139);
 const browser = await launch();
 const HEROES = ['knight', 'samurai', 'kunoichi', 'archer', 'wizard'];

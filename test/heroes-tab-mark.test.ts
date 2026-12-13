@@ -15,7 +15,7 @@ test('each thing to do alone gives its own mark', () => {
 });
 
 test('several at once: only the most pressing one shows', () => {
-  const all: HeroesNews = { ready: 3, quest: true, freshStock: true, visitor: 'dealer' };
+  const all: HeroesNews = { ready: 3, quest: true, freshStock: true, visitor: 'caravan' };
   assert.deepEqual(heroesTabMark(all), { kind: 'upgrade', count: 3 });
   assert.deepEqual(heroesTabMark({ ...all, ready: 0 }), { kind: 'quest' });
   assert.equal(heroesTabMark({ ...all, ready: 0, quest: false }), null);
@@ -28,9 +28,9 @@ test('the upgrade count is capped at 99', () => {
 // LOOSE-ENDS (docs/notes/loose-ends.md, the director's ask): one home for Hester, the Castle's Shop. Her coin left the Heroes tab (above: the
 // stall's news is no mark there) and is the Castle tab's.
 test('Hester\'s news is the Castle tab\'s mark, never the Heroes tab\'s', () => {
-  assert.equal(heroesTabMark({ ...none, freshStock: true, visitor: 'dealer' }), null);
+  assert.equal(heroesTabMark({ ...none, freshStock: true, visitor: 'caravan' }), null);
   assert.equal(castleShopMark({ freshStock: false, visitor: null }), null);
   assert.deepEqual(castleShopMark({ freshStock: true, visitor: null }), { visitor: null });
   assert.deepEqual(castleShopMark({ freshStock: true, visitor: 'caravan' }), { visitor: 'caravan' });
-  assert.deepEqual(castleShopMark({ freshStock: false, visitor: 'dealer' }), { visitor: 'dealer' });
+  assert.deepEqual(castleShopMark({ freshStock: false, visitor: 'caravan' }), { visitor: 'caravan' });
 });

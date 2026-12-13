@@ -10,7 +10,7 @@ owner picked the fix: army strengths and weaknesses. Every army of the War Room 
 - **Damage only**, every kind a hero is credited with: its blows, its skills, its ailments' ticks and its summons' blows (a summon counts as
   its owner's class, `creditOf`). Ailments' chances, crowd control and healing are untouched: simpler to read, and the rule stays one number.
 - **Where:** an army run's waves (`Battle.foeArmy`, set by `startStage` for an `army` run). Never a duel (their ~60% band, DUEL-FAIR, is
-  kept as it was tuned), and not the daily, the Calamity, the Muster or a quest.
+  kept as it was tuned), and not the daily, the Muster or a quest.
 - **The switch:** `ARMY_WEAKNESS.on` (as `TRAIT_PERKS`). Off, every fight plays exactly as before: the recorded fights
   (`nemesis-regression`, `ailments-identical`) turn it off and replay unchanged.
 - **Deterministic:** no stream is drawn from; a fight changes only where a hero of a weak or resisted class strikes the army's foes.

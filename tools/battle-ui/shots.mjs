@@ -1,18 +1,18 @@
 // Battle-ui checks and shots: node tools/battle-ui/shots.mjs   (after `npm run web`; writes docs/samples/battle-ui-*.png)
-import { serve, launch, boot, calamityFight } from './lib.mjs';
+import { serve, launch, boot, armyFight } from './lib.mjs';
 const s = serve();
 const br = await launch();
 const out = (n, w) => `docs/samples/battle-ui-${n}${w === 393 ? '' : `-${w}`}.png`;
 const fails = [];
 const check = (name, ok, info = '') => { console.log(ok ? 'ok  ' : 'FAIL', name, info); if (!ok) fails.push(name); };
 for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
-  // --- the Calamity: bench strip, spell drag, speed
+  // --- an army fight: bench strip, spell drag, speed
   const { ctx, page, errors } = await boot(br, w, h);
-  await calamityFight(page);
-  await page.screenshot({ path: out('calamity-deploy', w) });
+  await armyFight(page);
+  await page.screenshot({ path: out('army-deploy', w) });
   await page.evaluate(() => document.getElementById('fight').click());
   await page.waitForTimeout(2500);
-  await page.screenshot({ path: out('calamity-fight', w) });
+  await page.screenshot({ path: out('army-fight', w) });
   // (in a fight the bench gives way to the hero bar, COMBAT-002: a tile for each hero placed, and the Auto switch)
   const bench = await page.evaluate(() => { const r = document.getElementById('heroBar').getBoundingClientRect(); return { h: r.height, benchShown: document.getElementById('benchWrap').getBoundingClientRect().height > 0, tiles: document.querySelectorAll('#heroBar .hb').length }; });
   check(`the hero bar replaces the bench (${w})`, bench.h > 0 && bench.h < 110 && !bench.benchShown && bench.tiles >= 1, JSON.stringify(bench));

@@ -10,7 +10,7 @@
 //   npm run web && node tools/merge-mark/clip.mjs [--out docs/samples/merge-mark/clips]
 import { mkdirSync, rmSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);

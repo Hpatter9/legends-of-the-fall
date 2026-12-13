@@ -21,7 +21,7 @@ import { heroName } from './sim/heroNames';
 import { saveMeta, type Meta } from './sim/meta';
 import { STALL_TABS, STANDINGS, STANDING_LINES, buyWare, copiesLeft, hesterLine, markSeen, standingOf, stockOf, toNextStanding, whyNotBuy, type StallTab, type Ware } from './sim/stall';
 import { TOMES } from './sim/tomes';
-import { TRADER_NAMES, buyFromTrader, caravanHere, gloamingHere, oreWareName, stockOfTrader, tradeLeft, traderLine, whyNotBuyFrom, type TradeWare, type Trader } from './sim/traders';
+import { TRADER_NAMES, buyFromTrader, caravanHere, oreWareName, stockOfTrader, tradeLeft, traderLine, whyNotBuyFrom, type TradeWare, type Trader } from './sim/traders';
 import { REMEDIES } from './sim/remedies';
 import { REMEDY_ICON } from './gearUiArt';
 
@@ -49,10 +49,9 @@ const img = (src: string, cls = '', alt = ''): HTMLImageElement => {
 };
 
 type AnyTab = StallTab | Trader;
-const TAB_NAMES: Record<AnyTab, string> = { books: 'Books', relics: 'Relics', tomes: 'Tomes', chests: 'Chests', caravan: TRADER_NAMES.caravan.tab, gloaming: TRADER_NAMES.gloaming.tab };
+const TAB_NAMES: Record<AnyTab, string> = { books: 'Books', relics: 'Relics', tomes: 'Tomes', chests: 'Chests', caravan: TRADER_NAMES.caravan.tab };
 const TAB_ICON: Record<AnyTab, () => string> = {
   caravan: () => shopArt('caravan-master'),
-  gloaming: () => shopArt('gloaming-dealer'),
   books: () => shopArt('book-manual-common'),
   // (KEPT-RELICS: the Relic shelf)
   relics: () => 'relics/phoenix.webp',
@@ -73,9 +72,9 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
   root.setAttribute('aria-label', 'Hester’s Stall');
   const day0 = todayKey();
   // (a trader who is not here today cannot be the first tab)
-  let tab: AnyTab = (first === 'caravan' && !caravanHere(m, day0)) || (first === 'gloaming' && !gloamingHere(m, day0)) || (first !== 'caravan' && first !== 'gloaming' && !STALL_TABS.includes(first)) ? 'books' : first;
+  let tab: AnyTab = (first === 'caravan' && !caravanHere(m, day0)) || (first !== 'caravan' && !STALL_TABS.includes(first)) ? 'books' : first;
   if (tab === 'relics' && !featureOpen(m, 'relics')) tab = 'books';
-  let said = tab === 'caravan' || tab === 'gloaming' ? traderLine(m, tab, day0) : hesterLine(m, day0, tab === 'books' ? undefined : tab);
+  let said = tab === 'caravan' ? traderLine(m, tab, day0) : hesterLine(m, day0, tab === 'books' ? undefined : tab);
   const standingWas = standingOf(m);
   markSeen(m, todayKey());
   saveMeta(m);
@@ -117,13 +116,13 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     purse.append(icon(ICONS.crowns, ''), String(m.crowns));
     head.append(back, title, seal, purse);
     // (the close-up: her shelf, the better one from standing 2; Hester leaning in; her line)
-    const trader: Trader | null = tab === 'caravan' || tab === 'gloaming' ? tab : null;
+    const trader: Trader | null = tab === 'caravan' ? tab : null;
     const scene = el('div', `hsScene${standing >= 2 ? ' rare' : ''}${trader ? ` ${trader}` : ''}`);
-    const shelf = shopArt(standing >= 2 || trader === 'gloaming' ? 'shelf-rare' : 'shelf');
+    const shelf = shopArt(standing >= 2 ? 'shelf-rare' : 'shelf');
     scene.style.backgroundImage = `url(${shelf})`;
     // (ALIVE: her lamp's light breathes over the shelf, dust drifts in it)
     scene.append(new AmbientLayer(SCENE_LIFE.stall, shelf, { fit: 'cover', pos: [0.5, 1] }).root);
-    scene.append(img(shopArt(trader === 'caravan' ? 'caravan-master' : trader === 'gloaming' ? 'gloaming-dealer' : 'hester'), 'hsHester', trader ? TRADER_NAMES[trader].name : 'Hester Vane'));
+    scene.append(img(shopArt(trader === 'caravan' ? 'caravan-master' : 'hester'), 'hsHester', trader ? TRADER_NAMES[trader].name : 'Hester Vane'));
     const say = el('p', 'hsSay');
     say.append(el('b', '', trader ? TRADER_NAMES[trader].name : 'Hester'), el('span', '', said));
     scene.append(say);
@@ -131,14 +130,14 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     const tabs = el('div', 'hsTabs');
     tabs.setAttribute('role', 'tablist');
     // (CASTLE-GATES: the Relics shelf only once the Reliquary stands)
-    const here: AnyTab[] = [...STALL_TABS.filter((t) => t !== 'relics' || featureOpen(m, 'relics')), ...(caravanHere(m, day) ? (['caravan'] as const) : []), ...(gloamingHere(m, day) ? (['gloaming'] as const) : [])];
+    const here: AnyTab[] = [...STALL_TABS.filter((t) => t !== 'relics' || featureOpen(m, 'relics')), ...(caravanHere(m, day) ? (['caravan'] as const) : [])];
     tabs.style.gridTemplateColumns = `repeat(${here.length}, 1fr)`;
     tabs.classList.toggle('many', here.length > 6);
     for (const t of here) {
       const b = el('button', `hsTab${t === tab ? ' on' : ''}`);
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(t === tab));
-      // (PAINTED-BUTTONS: the stall's painted medallions for its own tabs and the caravan; the Gloaming Dealer keeps his portrait)
+      // (PAINTED-BUTTONS: the stall's painted medallions for its own tabs and the caravan)
       const painted = STALL_MEDAL[t];
       const ico = el('i', `hsTabIco ${t}${painted ? ' pb' : ''}`);
       ico.style.backgroundImage = `url(${painted ? pbUrl(painted) : TAB_ICON[t]()})`;
@@ -146,14 +145,14 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       b.addEventListener('click', () => {
         if (tab === t) return;
         tab = t;
-        said = t === 'caravan' || t === 'gloaming' ? traderLine(m, t, day) : hesterLine(m, day, t);
+        said = t === 'caravan' ? traderLine(m, t, day) : hesterLine(m, day, t);
         play('tap');
         draw();
       });
       tabs.append(b);
     }
     const body = el('div', 'hsBody');
-    if (tab === 'caravan' || tab === 'gloaming') traderTab(body, tab, day);
+    if (tab === 'caravan') traderTab(body, tab, day);
     else if (tab === 'chests') body.append(...chestShopCards(m, changed, draw));
     else shelfTab(body, day);
     root.replaceChildren(head, scene, tabs, body);
@@ -210,7 +209,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     else body.append(el('p', 'hsNote', 'A tome is read to a hero from its page, for XP.'));
   };
 
-  /** A visiting trader's shelf: the same planks, a ware a copy (no standing locks on the Dealer's). */
+  /** The visiting trader's shelf: the same planks, a ware a copy. */
   const traderTab = (body: HTMLElement, trader: Trader, day: number): void => {
     const grid = el('div', 'hsShelf');
     for (const w of stockOfTrader(m, trader, day)) {
@@ -230,7 +229,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       grid.append(card);
     }
     body.append(grid);
-    body.append(el('p', 'hsNote', trader === 'caravan' ? 'The caravan comes one day a week, with one of each and no more. Hester’s regulars may buy the better wares (her standing).' : 'The Dealer stands here for the rest of the day a Calamity guardian falls. What he sells is dear, and what is bought here does not count towards Hester’s standing.'));
+    body.append(el('p', 'hsNote', 'The caravan comes one day a week, with one of each and no more. Hester’s regulars may buy the better wares (her standing).'));
   };
 
   /** A ware's page, up from the bottom: the art large, what it is, and Buy. A standard ornate drawer (INT-386, MENU-POLISH): Hester and

@@ -12,7 +12,7 @@ import { UNITS } from './units';
 import { scoreRises, type ScoreRise } from './statLines';
 import { waveNotes, type WaveMoments, type WaveNote } from './waveCard';
 
-/** Which level rules a hero's XP is read by: a hero kind's lasting level (to `MAX_LEVEL`), or a spire or Calamity run's own (to 30). */
+/** Which level rules a hero's XP is read by: a hero kind's lasting level (to `MAX_LEVEL`), or a run's own (to 30: the old spire's and Calamity's). */
 export type LevelRule = 'lasting' | 'run';
 
 /** What multiplies a kind's base hp and attack besides its level (its rank, a run hero's grade and gear); 1 and 1 when nothing does. */
@@ -169,7 +169,7 @@ export function mvpLine(s: MvpStats): string {
 /** A quest's change in a fight: one finished (back to the tavern), one found (on the board), or one moved on (its progress now). */
 export interface QuestMove {
   title: string;
-  kind: 'done' | 'found' | 'rift' | 'advanced';
+  kind: 'done' | 'found' | 'advanced';
   now?: number;
   need?: number;
 }
@@ -182,7 +182,7 @@ export interface ResultLine {
 
 /** The quests a fight moved, as lines: finished first, then those found, then those that moved on. */
 export function questLines(moves: readonly QuestMove[]): ResultLine[] {
-  const order = ['done', 'found', 'rift', 'advanced'];
+  const order = ['done', 'found', 'advanced'];
   return [...moves]
     .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))
     .map((q) => ({
@@ -192,17 +192,15 @@ export function questLines(moves: readonly QuestMove[]): ResultLine[] {
           ? `Quest complete: ${q.title} · claim it on the quest board`
           : q.kind === 'found'
             ? `Spoils found: ${q.title} · see the quest board`
-            : q.kind === 'rift'
-              ? `A voice in the rift: ${q.title} · see the quest board`
-              : `Quest: ${q.title} ${q.now ?? 0}/${q.need ?? 0}`,
+            : `Quest: ${q.title} ${q.now ?? 0}/${q.need ?? 0}`,
     }));
 }
 
 /** The quests that moved, from their progress before and after (`id` to progress; a quest gone from `after` was handed in or dropped,
  *  and says nothing) and those `done` (ready to hand in) and `found` (new on the board). `title` names a quest. */
-export function questMoves(before: Readonly<Record<string, number>>, after: Readonly<Record<string, { now: number; need: number }>>, done: readonly string[], found: readonly { id: string; rift: boolean }[], title: (id: string) => string): QuestMove[] {
+export function questMoves(before: Readonly<Record<string, number>>, after: Readonly<Record<string, { now: number; need: number }>>, done: readonly string[], found: readonly string[], title: (id: string) => string): QuestMove[] {
   const out: QuestMove[] = done.map((id) => ({ title: title(id), kind: 'done' }));
-  for (const f of found) out.push({ title: title(f.id), kind: f.rift ? 'rift' : 'found' });
+  for (const id of found) out.push({ title: title(id), kind: 'found' });
   for (const [id, p] of Object.entries(after)) {
     if (done.includes(id) || p.now <= (before[id] ?? 0) || p.now >= p.need) continue;
     out.push({ title: title(id), kind: 'advanced', now: p.now, need: p.need });

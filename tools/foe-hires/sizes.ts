@@ -1,9 +1,9 @@
 // FOE-HIRES (docs/notes/foe-hires.md): every foe's battle sheet and how many device pixels each of its sheet pixels gets on a phone. The foes
-// are every unit the heroes fight or a hero calls up that is not a hero: the army foes and bosses (`FOES`), the Calamity's elites
+// are every unit the heroes fight or a hero calls up that is not a hero: the army foes and bosses (`FOES`), the named elites
 // (`ELITE_FOES`), the Eidolons' trial beings and their summons (`TRIALS`), and the heroes' summons (`SUMMON_LOOKS`). A nemesis is a foe
 // of `FOES` with a name, so it shares its foe's sheet.
 //
-// device px per sheet px = scale (the unit's own) x size (a boss 1.5, a Calamity elite leader 1.3) x the layout's scale (the board fitted
+// device px per sheet px = scale (the unit's own) x size (a boss 1.5, an elite 1.3) x the layout's scale (the board fitted
 // to the phone) x the camera's zoom x the stage's resolution (3 on a ratio-3 phone since HERO-HIRES). Below about 1.0 a sheet is shrunk and
 // nearest sampling drops its pixels; far above 1.6 it is blown up in visible blocks.
 //
@@ -34,8 +34,8 @@ const add = (id: string, name: string, kind: string, sheet: string, scale: numbe
   rows.push({ id, name, kind, sheet, w: l.w, h: l.h, figure: l.figure ?? l.h, scale, size, d393: d(393), d360: d(360), d412: d(412), figureCss393: Math.round((l.figure ?? l.h) * scale * size * LAYOUT_SCALE[393] * ZOOM) });
 };
 // (the army foes and bosses: `FOES`, and the few foes kept in `UNITS` itself, the skeletons among them; a trial being's summons are kinds of these)
-for (const [id, f] of Object.entries(UNITS)) if (f.side === 'foe') add(id, f.name, isBoss(id) ? (id.startsWith('calBoss') ? 'calamity boss' : 'boss') : 'foe', f.sheet, f.scale, isBoss(id) ? 1.5 : 1);
-for (const [id, f] of Object.entries(ELITE_FOES)) add(id, f.name, 'calamity elite', f.sheet, f.scale, 1.3);
+for (const [id, f] of Object.entries(UNITS)) if (f.side === 'foe') add(id, f.name, isBoss(id) ? 'boss' : 'foe', f.sheet, f.scale, isBoss(id) ? 1.5 : 1);
+for (const [id, f] of Object.entries(ELITE_FOES)) add(id, f.name, 'elite', f.sheet, f.scale, 1.3);
 for (const t of TRIALS) add(t.boss.id, t.boss.name, 'trial being', t.boss.sheet, t.boss.scale, 1.5);
 for (const [id, s] of Object.entries(SUMMON_LOOKS)) for (const [g, sheet] of [...new Set(s.sheets)].entries()) add(`${id}${g ? `@${g + 1}` : ''}`, id, 'hero summon', sheet, s.scale);
 

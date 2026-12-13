@@ -4,7 +4,6 @@
 import { walkArt } from './duchessDress';
 import { countDuchessTap, treatFoundToday } from './sim/duchessTaps';
 import { saveMeta } from './sim/meta';
-import { modeShown } from './sim/hiddenModes';
 import { tok } from './render/tok';
 import type { Meta } from './sim/meta';
 import { menuAuraStep, heroRig, heroSheet, lookKey } from './render/awakenRig';
@@ -142,7 +141,7 @@ export class CampScene {
   readonly root = el('div', 'cpWrap');
   /** Earned chests rest by the supplies at the left of the ledge. */
   readonly stashMount = el('div', 'cpStash');
-  /** The Daily board's plaque below the company and the distant Calamity landmark. */
+  /** The Daily board's plaque below the company and the distant landmark. */
   readonly dailySlot = el('div', 'cpSlot cpDailySlot');
   /** The Nemesis War's Dark Council (`nemesisView.ts`): above the Daily and the Weekly Trial, once the War is open. */
   readonly councilSlot = el('div', 'cpSlot cpCouncilSlot');
@@ -150,7 +149,6 @@ export class CampScene {
   readonly trialSlot = el('div', 'cpSlot cpDailySlot cpTrialSlot');
   /** ALIVE: the painting's own life: its clouds, lake, river and falls, its pines and banners, its lights and birds (`ambientPaint.ts`). */
   private life = new LifePainter(SCENE_LIFE.overlook, true);
-  readonly calamitySlot = el('div', 'cpSlot cpPortalSlot');
   /** LONG-ROAD: the Long Road's signpost, a piece of its own on the Overlook's left (`home.ts` fills it). */
   readonly roadSlot = el('div', 'cpSlot cpRoadSlot');
   private heading = el('div', 'cpHeading');
@@ -209,7 +207,7 @@ export class CampScene {
     this.canvas.setAttribute('role', 'img');
     this.canvas.setAttribute('aria-label', 'Your company on a cliff overlooking the enemy army.');
     // (CLIFF-ROAM: Hester's Stall, and the front ground drawn over it, left the ledge for the tavern; one canvas holds the whole scene again)
-    this.root.append(this.canvas, this.stashMount, this.dailySlot, this.trialSlot, this.councilSlot, this.calamitySlot, this.roadSlot, this.plate, this.heading);
+    this.root.append(this.canvas, this.stashMount, this.dailySlot, this.trialSlot, this.councilSlot, this.roadSlot, this.plate, this.heading);
     this.ctx.imageSmoothingEnabled = false;
     onSettings(() => (this.saver = saverOn()));
     window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', (e) => (this.reduced = e.matches));
@@ -388,10 +386,9 @@ export class CampScene {
     // (WEEKLY-TRIAL: the Weekly Trial stands over the Daily, and the Council over the Trial; the army's plate keeps the Daily's left clear)
     box(this.trialSlot, { ...d, y: d.y - d.h - 14 });
     box(this.councilSlot, { ...d, y: d.y - 2 * (d.h + 14) });
-    box(this.calamitySlot, camp.places.calamity.box);
     if (camp.places.road) box(this.roadSlot, camp.places.road.box);
     this.roadSlot.style.setProperty('--plateH', `${ROAD_PLATE}px`);
-    for (const e of [this.dailySlot, this.trialSlot, this.calamitySlot]) e.style.setProperty('--plateH', '44px');
+    for (const e of [this.dailySlot, this.trialSlot]) e.style.setProperty('--plateH', '44px');
     this.layPlate();
   }
 
@@ -412,7 +409,7 @@ export class CampScene {
     }
     this.root.dataset.army = n.army.id;
     this.root.dataset.area = n.army.area;
-    this.canvas.setAttribute('aria-label', `Your company on a cliff above ${n.army.name}, led by ${n.boss}, in ${AREA_NAMES[n.army.area]}.${modeShown('calamity') ? ' The Calamity citadel looms on the horizon.' : ''}`);
+    this.canvas.setAttribute('aria-label', `Your company on a cliff above ${n.army.name}, led by ${n.boss}, in ${AREA_NAMES[n.army.area]}.`);
     this.plate.setAttribute('aria-label', `War council: ${n.army.name}, led by ${n.boss}. Opens your party.`);
     // (the owner's call: the plate sits low in the scene, in the clear ground above the bottom bar, rather than just under the party:
     //  never higher than the table's own spot, and 10 px above the scene's foot)
