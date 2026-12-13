@@ -74,7 +74,7 @@ export const LEGEND_LIST: readonly Legend[] = [
   L('gravesong', 'Gravesong', 'main', { atk: 0.11, hp: 0.03 }, {
     power: 'gravesong', powerName: 'Gravesong', text: 'Kills heal 6% hp and add +2% attack for the fight (to 10 stacks)',
     verses: ['A scythe that hums the names of everyone it has cut. It is a long song.', 'Sometimes it hums a name you have not killed yet.', 'The song has a chorus now. The chorus is getting louder.', 'One day it will sing its wielder’s name, and finish.'],
-    source: 'No longer found',
+    source: 'The Long Road’s sixth waystone (stage 60)',
   }),
   L('widowsBow', 'The Widow’s Bow', 'main', { atk: 0.09, range: 1, crit: 0.03 }, {
     power: 'widowsBow', powerName: 'Never Misses Him', text: 'The first blow each fight on the strongest foe deals 50% more',

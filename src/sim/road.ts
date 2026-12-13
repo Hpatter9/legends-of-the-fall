@@ -18,6 +18,7 @@ import type { Meta } from './meta';
 import type { Castle } from './castle';
 import { giveShards, nearestBegun, toCollect } from './unlock';
 import { grantTomes } from './tomes';
+import { givePrizes, prizesAt, type Prize } from './roadPrizes';
 
 export { LONG_ROAD } from './roadSave';
 import { LONG_ROAD } from './roadSave';
@@ -32,9 +33,10 @@ export const ROAD_NEED = 15;
  * knee)) × (1 + inside × (j − 1))`. `start` is about the Orc Warband's Normal start. Through the first `knee` stretches the run's gold grows
  * stretch by stretch (the restart budget buys a full warband of grade-4 heroes from stage 40), so the foes rise steeply with it; past it the
  * warband can be no stronger, and the rise is the lasting power's own pace (`late`: a level-100 party is about two and a half times a
- * level-30 one, spread over about eight stretches). `inside` is the armies' own growth wave to wave. Tuned by `tools/long-road/reach.mjs`.
+ * level-30 one, spread over about eight stretches; LONG-ROAD 2 eased it from 1.1 to 1.08, so a level-100 party with every talent and a top castle reaches
+ * the design's 180 to 250). `inside` is the armies' own growth wave to wave. Tuned by `tools/long-road/reach.mjs`.
  */
-export const ROAD_CURVE = { start: 0.5, early: 2.3, knee: 5, late: 1.1, inside: 0.05 };
+export const ROAD_CURVE = { start: 0.5, early: 2.3, knee: 5, late: 1.08, inside: 0.05 };
 
 /** The road's bosses, against the mean of their stretch's own troops (hp and attack): every army's mid-boss and last boss as heavy as the
  *  others, so no one army's boss is a wall the rest are not (the armies' own walls run from 4.5 to 12.7 times a troop's health). */
@@ -193,6 +195,8 @@ export interface WaystoneReward {
   tomes: number;
   /** A medal or title won with it (its name), if any. */
   mark?: string;
+  /** LONG-ROAD 2: the pieces given with it, once each (`roadPrizes.ts`). */
+  prizes?: readonly Prize[];
 }
 
 /** The first twenty waystones' rewards (`docs/design/long-road.md`, section 4). Their stones from the sixth on are the design's times about
@@ -223,6 +227,11 @@ export const WAYSTONES: readonly WaystoneReward[] = [
 
 /** Waystone `n`'s reward (from 1): the table's, and past it 25 stones and crowns a quarter more each time, a title every tenth. */
 export function waystoneReward(n: number): WaystoneReward {
+  const prizes = prizesAt(n);
+  const base = baseReward(n);
+  return prizes.length ? { ...base, prizes } : base;
+}
+function baseReward(n: number): WaystoneReward {
   if (n >= 1 && n <= WAYSTONES.length) return WAYSTONES[n - 1];
   const past = n - WAYSTONES.length;
   return { stones: 25, crowns: Math.round(WAYSTONES[WAYSTONES.length - 1].crowns * 1.25 ** past), shards: 0, tomes: 0, ...(n % 10 === 0 ? { mark: `Long Road: waystone ${n}` } : {}) };
@@ -237,23 +246,27 @@ export interface WaystonePay {
   /** The hero whose shards it gave, if any (and whether it joined with them). */
   shardKind?: string;
   joined?: boolean;
+  /** LONG-ROAD 2: the prizes given now (none for one the save held already). */
+  given?: Prize[];
 }
 
 /**
  * The run has reached waystone `n`: it pays its reward once, ever (a save that has paid it gets nothing again), and the road's best is kept.
  * The shards go to the locked hero nearest to joining (the most shards begun), else the first still to collect; a tome is a medium tome
- * (the army drops' kind, `tomes.ts`). Deterministic: no draw.
+ * (the army drops' kind, `tomes.ts`); a prize (`roadPrizes.ts`) is given once, ever, unless the save holds it. Deterministic: no draw.
  */
 export function passWaystone(m: Meta, n: number): WaystonePay {
   const road = (m.longRoad ??= { best: 0, paid: 0 });
   road.best = Math.max(road.best, waystoneStage(n));
   const reward = waystoneReward(n);
-  if (n <= road.paid) return { n, reward, paid: false };
+  // (LONG-ROAD 2: the prizes up to here not yet given, a waystone paid before its prize was added giving it now)
+  const given = givePrizes(m, n);
+  if (n <= road.paid) return { n, reward, paid: false, ...(given.length ? { given } : {}) };
   // (in order: a waystone is reached only after every one before it, so the count is the highest paid)
   road.paid = n;
   m.stones = (m.stones ?? 0) + reward.stones;
   m.crowns += reward.crowns;
-  const out: WaystonePay = { n, reward, paid: true };
+  const out: WaystonePay = { n, reward, paid: true, ...(given.length ? { given } : {}) };
   if (reward.shards) {
     const kind = nearestBegun(m, 1)[0] ?? toCollect(m)[0];
     if (kind) {

@@ -223,9 +223,9 @@ tomes a year; the road adds about 15 shards and 6 tomes over its first twenty wa
 | 1 | 10 | 10 | 250 | — | — | |
 | 2 | 20 | 10 | 340 | 1 | — | |
 | 3 | 30 | 12 | 455 | — | 1 | |
-| 4 | 40 | 12 | 615 | 1 | — | |
+| 4 | 40 | 12 | 615 | 1 | — | prize: the book *The Hymn of the Long Dawn* (LONG-ROAD 2) |
 | 5 | 50 | 15 | 830 | — | — | medal: *Wayfarer* |
-| 6 | 60 | 15 | 1,120 | 1 | — | |
+| 6 | 60 | 15 | 1,120 | 1 | — | prize: the Legendary *Gravesong* (LONG-ROAD 2) |
 | 7 | 70 | 15 | 1,510 | — | 1 | |
 | 8 | 80 | 18 | 2,040 | 1 | — | |
 | 9 | 90 | 18 | 2,750 | — | — | lap 1 done: the road turns |
@@ -242,6 +242,13 @@ tomes a year; the road adds about 15 shards and 6 tomes over its first twenty wa
 | 20 | 200 | 40 | 34,400 | 3 | — | title: *Walker of the Long Road* |
 | **1 to 10** | | **150** | | **6** | **2** | |
 | **1 to 20** | | **410** | | **18** | **6** | |
+
+**Prizes (LONG-ROAD 2, the owner's call).** Two pieces lost their only source as modes left the game, and are waystone prizes now, given
+once each beside the waystone's other rewards (`src/sim/roadPrizes.ts`, `ROAD_PRIZES`): the Hymn of the Long Dawn, the Legendary book a
+removed quest chain ended in, at waystone 4 (stage 40, reached about day 26 by the reach table); and Gravesong, the named Legendary of the
+Last Stand's wave 40, at waystone 6 (stage 60, about day 69). A save that holds one already (a copy, a hero reading or having learned the
+Hymn; Gravesong found while the gear was kept) gets the waystone's other rewards only. Their stones and crowns are the table's, so the
+year's pace is unchanged. More orphaned pieces can be added as rows of that table.
 
 From waystone 21 on, each pays 40 stones and its crowns keep rising by a quarter, with a title every tenth waystone. The shards are for
 a locked hero the player has begun, else a random locked one. The tomes are a random skill book the save can read.
