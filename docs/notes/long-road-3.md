@@ -140,7 +140,8 @@ on anything under the tabs or one piece over another.
 
 ## Checks
 
-- `npm run typecheck`, `npm run web`, and `npm test` (the full suite: 3,944 of 3,945 on the first run, the one failure the road's five achievements wanting their asides in `quipData.ts`, `AWARD_JOKES`; written, and `npm test -- quips achievement` passes).
+- `npm run typecheck`, `npm run web`, and `npm test` (the full suite; its first runs found the road's five achievements wanting their
+  asides, in `quipData.ts` `AWARD_JOKES` and the writer's `docs/lines/new-lines.json`, now written).
 - New and changed tests: `kept-relics` (Gravesong's power, the count of relics), `kept-relics-collection` (Gravesong's feat: the road's
   waystone, an old save's legend, once; never from a chest or the Altar), `long-road` (the prize as a relic; the marks won and shown; the
   medal; the quest papers' counting; `ROAD_EVEN`), `long-road-map` (the marks' medals by file name), `achievements` (the road's five, the
