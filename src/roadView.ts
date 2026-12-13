@@ -6,7 +6,7 @@ import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type
 import type { Meta } from './sim/meta';
 import { lossChoices, ROAD_NAME, roadStarts, roadSub, waystoneLines, type RoadStart } from './roadRules';
 import { lastWaystone, roadMarks, roadOf, waystoneStage, type WaystonePay } from './sim/road';
-import { markLine, markPictures } from './roadMapRules';
+import { markLine, markPictures, roadPicture } from './roadMapRules';
 import { RoadMapView } from './roadMapView';
 import { toolHook } from './toolHooks';
 import { heroTitle } from './sim/heroNames';
@@ -15,7 +15,9 @@ import signpostUrl from './art/castle/signpost.png';
 
 /** The ways onto the road, each with its painted picture (no glyph stands in for an icon): the warband waiting, a waystone (the road's
  *  signpost, a stand-in until its painting lands), the beginning. */
-const START_ICON: Record<RoadStart['id'], string> = { continue: pbUrl('continue'), waystone: signpostUrl, beginning: pbUrl('fight') };
+const HAVE: readonly string[] = typeof __ROAD_ART__ !== 'undefined' ? __ROAD_ART__ : [];
+// (LONG-ROAD-ART: the painted signpost once landed)
+const START_ICON: Record<RoadStart['id'], string> = { continue: pbUrl('continue'), waystone: roadPicture('signpost', HAVE) ?? signpostUrl, beginning: pbUrl('fight') };
 
 /** The road page (LONG-ROAD 2): the road's map (`roadMapView.ts`) over its ways on (carry on, a waystone, the beginning). A tap on a mark
  *  says what it is under the map; a tap on a lit waystone makes it the one the waystone's choice starts from. */
@@ -87,6 +89,12 @@ export function showWaystone(p: WaystonePay, hooks: { walkOn(): void; home(): vo
   let went = false;
   const menu = ornateMenu({ id: 'roadStone', title: `Waystone ${p.n} reached`, eyebrow: ROAD_NAME, sub: `Stage ${waystoneStage(p.n)} · the stone lights`, onClose: () => !went && hooks.home() });
   menu.root.classList.add('roadStoneCard');
+  // (LONG-ROAD-ART: the moment the stone is reached, the owner's painting over what it paid)
+  const scene = roadPicture('waystone-arrival', HAVE);
+  if (scene) {
+    const img = Object.assign(document.createElement('img'), { src: scene, alt: '', className: 'roadArrival', draggable: false });
+    menu.body.append(img);
+  }
   const well = menuWell(menu.body);
   for (const line of waystoneLines(p)) menuNote(well, line);
   if (p.shardKind) menuNote(well, `Hero shards: ${heroTitle(p.shardKind)}${p.joined ? ' joins your heroes!' : ''}`);

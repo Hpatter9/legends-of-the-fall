@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.763.0',
+    date: '2026-12-12',
+    title: 'The road painted',
+    notes: ['The Long Road wears its own paintings: the signpost on the Overlook, the parchment map, the waystones lit and unlit, and the map\'s pins.', 'Reaching a waystone shows the party arriving at the lit stone.', 'The road\'s medals and achievements have painted medals, and Gravesong glows with a painted light.'],
+  },
+  {
     version: '0.762.0',
     date: '2026-12-12',
     title: 'Taps checked',
