@@ -149,6 +149,22 @@ on anything under the tabs or one piece over another.
 - Shots at 393x852, 360x780 and 412x915 in `docs/samples/long-road-3/`: `node tools/long-road/overlook.mjs` (the Overlook, crowded),
   `node tools/long-road/relic.mjs` (Gravesong revealed as the camp opens, the Reliquary's third and fourth pages, Gravesong's card), and
   slice 2's `node tools/long-road/map.mjs` again (`docs/samples/long-road-2/`).
-- `tools/kept-relics/shots.mjs` stops at its War Council picker step (a tap on a socket finds no picker), before it reaches the
-  Reliquary; that step is the War Council's, which this slice does not touch, and it was not run on main to compare. `relic.mjs` covers
-  the Reliquary's pages and Gravesong's card instead.
+- `tools/kept-relics/shots.mjs` stopped at its War Council picker step on this branch and on origin/main (0.757.0) alike. It was the tool:
+  it opens the War Council by hiding the camp, which a player never does, so the page still counted itself on the main menus and put the
+  save's owed CASTLE-GATES notice ("Each feature has its building") up over the Council, under the tap on a socket. The tool now lets the
+  camp's owed cards show and closes them first, and starts from a save whose relics are seen (its Phylactery is owed it, and the Reliquary
+  reveals an unseen relic before it opens). Its page counts follow the Reliquary's four pages. One real fault it then found, in the page: with
+  more than a page of relics held, the socket picker's drawer (two thirds of the screen at most) ran past its height at 360 x 780; it may
+  stand at 76% now, its pager tighter (`keptRelics.css`). Every check of it passes at the three phones.
+
+## Nothing opens over another card
+
+The director's look at `reveal-360` found a word of advice ("Pause the fight") opened over Gravesong's reveal. Now:
+
+- the reveal of a relic given as the camp opens is a notice (QUIET-NOTICES' `relics`, after a gate's card and the road's opening, before
+  the spells and the buildings: `oweRelics`), shown in its turn, never over a card or in a run;
+- a page's advice (`offerPageTutorials`) waits while a hero's reveal is up or due, while a notice is owed or up (`Notices.due`), and while
+  any card is on the screen (the page's `cardUp`, the same test the notices hold on);
+- `node tools/long-road/relic.mjs` watches the camp's opening every 150 ms and fails on two cards up at once; it saw them one at a time at
+  the three phones: the gate's card, Gravesong's reveal, then the word of advice.
+- A Unique's reveal says "Unique" once under its name (it said "Unique · Unique").

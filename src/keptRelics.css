@@ -158,3 +158,7 @@ html.lowPower .krIcon .krGlow { animation: none; opacity: 0.8; }
 #gateSettled .gtSentence { margin: 0 0 6px; font: 13px/1.35 var(--body); color: #f1e2be; }
 #gateSettled .gtRaised { margin: 0; padding-left: 18px; font: 12.5px/1.35 var(--body); color: #d6c9a6; }
 #gateSettled .gtRaised b { color: #ffe7b0; }
+/* LONG-ROAD 3: the picker's drawer may stand a little taller than a drawer's two thirds, and its pager sits tight: with more than a page
+   of relics held (its pager showing) the drawer ran past its height on a 360 x 780 phone */
+.omDrawer.krPicker .om { max-height: 76%; }
+.krPicker .krPager { margin: 2px 0 0; }
