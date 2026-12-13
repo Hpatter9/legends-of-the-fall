@@ -75,7 +75,7 @@ if (want('spells')) {
 if (want('beds')) {
   out.beds = {};
   console.log('\n## Ambience beds (the last column is on a phone\'s speaker)\n' + HEAD.replace('|\n', '| phone LUFS |\n') + '---|');
-  const BEDS = [['camp'], ['tavern'], ['hall'], ['castle'], ['spells'], ['armies'], ['field'], ['tower1'], ['tower2'], ['tower3'],
+  const BEDS = [['camp'], ['tavern'], ['hall'], ['castle'], ['spells'], ['armies'], ['field'],
     ...['plains', 'forest', 'snow', 'desert', 'oasis', 'volcano', 'forge', 'dungeon', 'swamp', 'graveyard', 'ruins'].map((l) => ['field', l])];
   for (const [s, land] of BEDS) {
     const name = land ? `field (${land})` : s;

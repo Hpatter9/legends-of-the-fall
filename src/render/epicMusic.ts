@@ -92,7 +92,7 @@ export const TRACK_OF_PLACE: Record<Place, MusicId> = { camp: 'camp', tavern: 't
 const SCENE_TRACK: Readonly<Record<string, MusicId>> = {
   ...Object.fromEntries(SCENE_TRACKS.map((t) => [t, t])),
   // (some moods by what they are for)
-  awakening: 'solemn', victory: 'triumph', spireClimb: 'spire',
+  awakening: 'solemn', victory: 'triumph',
   // (the War's end: its own piece, the main theme told as an ending; the scene after the Last Hold falls and the Council's end card)
   warEnd: 'warend',
 };

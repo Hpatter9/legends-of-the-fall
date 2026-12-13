@@ -1,4 +1,4 @@
-// The ambience beds: one quiet synthesised place-sound under the music (a campfire, a tavern, a crypt, a storm...), as an
+// The ambience beds: one quiet synthesised place-sound under the music (a campfire, a tavern, a forest, a swamp...), as an
 // audiorective AudioProcessor on the mixer's ambience bus. `setScene` crossfades to the scene's bed over about 1.5 s; the old
 // bed's nodes are stopped and disconnected once it has faded, so at most two beds sound (and only during a fade). A bed is a
 // handful of long-lived nodes (noise through filters, held tones, slow LFOs, all described in `BEDS` in `audioRules.ts`) plus

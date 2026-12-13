@@ -33,14 +33,14 @@ GROUPS = [
         ('minotaur_champion', 'Minotaur Champion (the labyrinth\'s boss)', 'src/art/cine/foe-minotaurChampion.webp'),
         ('bone_captain', 'Bone Captain (the undead\'s boss)', 'src/art/cine/foe-boneCaptain.webp'),
         ('orc_chieftain', 'Orc Chieftain (the orcs\' first boss)', 'src/art/cine/foe-orcChieftain.webp'),
-        ('hk_orc_warlord', 'Orc Warlord (the orcs\' last boss; a Calamity herald)', 'src/art/cine/foe-orcWarlord.webp'),
-        ('devil_leader', 'Devil Leader (the infernal army\'s boss; a Calamity herald)', 'src/art/cine/foe-devilLeader.webp'),
-        ('boar_king', 'Boar King (a boss; a Calamity herald)', 'src/art/cine/foe-boarKing.webp'),
+        ('hk_orc_warlord', 'Orc Warlord (the orcs\' last boss)', 'src/art/cine/foe-orcWarlord.webp'),
+        ('devil_leader', 'Devil Leader (the infernal army\'s boss)', 'src/art/cine/foe-devilLeader.webp'),
+        ('boar_king', 'Boar King (a boss)', 'src/art/cine/foe-boarKing.webp'),
     ]),
     ('Golems and Vaelkhar', 'art/foe-hires-golems', 2, 'sheets drawn soft (little detail for their size): the golems army and Vaelkhar\'s trial', [
         ('golem_stone', 'Stone Golem (the golems)', 'src/art/cine/foe-stoneGolem.webp'),
         ('golem_magma', 'Magma Golem (the golems)', None),
-        ('golem_iron', 'Iron Golem (the golems; the Calamity\'s Warden)', None),
+        ('golem_iron', 'Iron Golem (the golems)', None),
         ('eidolon_vaelkhar', 'Vaelkhar, the Shadow King (his trial)', None),
     ]),
 ]

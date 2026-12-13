@@ -25,7 +25,7 @@ const server = createServer((q, r) => {
 
 const party = ['knight', 'cleric', 'wizard', 'archer', 'samurai'];
 const heroes = [...party, 'paladin', 'druid', 'barbarian', 'ranger', 'warlock', 'illusionist', 'gunslinger', 'mercenary', 'buccaneer', 'lancer', 'reaper'];
-const meta = { seed: 7, crowns: 9000, stones: 25, unlocked: heroes, party, starter: { packs: [], pick: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(party.map((k) => [k, 29760])), bestStage: 14, daily: {}, bosses: [], armies: {}, armySeen: [], achievements: [], stash: [], opened: ['castle', 'tower', 'calamity'], castle: { treasury: 5, barracks: 7, armoury: 7, mageTower: 7, stable: 5, library: 5, chapel: 3, smithy: 3, watchtower: 3, hall: 4 }, chapel: true };
+const meta = { seed: 7, crowns: 9000, stones: 25, unlocked: heroes, party, starter: { packs: [], pick: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(party.map((k) => [k, 29760])), bestStage: 14, daily: {}, bosses: [], armies: {}, armySeen: [], achievements: [], stash: [], opened: ['castle'], castle: { treasury: 5, barracks: 7, armoury: 7, mageTower: 7, stable: 5, library: 5, chapel: 3, smithy: 3, watchtower: 3, hall: 4 }, chapel: true };
 const FPS = 24;
 const N = FPS * 4;
 

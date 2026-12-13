@@ -15,7 +15,7 @@ The three `.ogg` tracks are gone (`src/audio/`, the `AUDIO` list in `build.mjs`,
 - `src/render/musicBake.ts`: renders each stem once through an `OfflineAudioContext` (24 kHz; about 0.7 s a track in desktop
   Chromium), folds the 2.5 s tail (echoes, cymbals, pad releases) back onto the loop's start so it joins cleanly (seam jumps
   measured under 0.05), and scales the track to its loudness. Noise comes from a fixed stream, so every bake is the same.
-- `MusicPlayer` (`audioProcessors.ts`) keeps its API (`setTrack`, `setTension`, `setAct`, `hush`, `wake`, `current`) and adds
+- `MusicPlayer` (`audioProcessors.ts`) keeps its API (`setTrack`, `setTension`, `hush`, `wake`, `current`) and adds
   `warm(track)` and `setEnabled(on)`. A track's stems start together on looping `AudioBufferSourceNode`s behind one fade; the
   tension now **mixes the stems** (the battle's lead and drums come in as the fight thins out) as well as opening the low-pass,
   the swell, the 8 % pace-up and the rumble layer, exactly as before. Tower acts still colour the music (filter, pace, drone).

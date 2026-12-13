@@ -33,7 +33,7 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
     await page.waitForTimeout(400);
   };
   const tab = (t) => page.evaluate((t) => { window.__game.home.show(t); }, t);
-  // a fresh save: the camp with the Tower and the Calamity shut, the shut cards, the shut castle
+  // a fresh save: the camp, the shut cards, the shut castle
   await load();
   await shot('camp-fresh');
   await page.evaluate(() => window.__game.home.openArmies());
@@ -45,7 +45,7 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   await tab('castle');
   await page.waitForTimeout(400);
   await shot('castle-shut');
-  // a save with 16 stars: the Castle open and the Tower open, the Calamity still shut; some codex progress
+  // a save with 16 stars: the Castle open; some codex progress
   await load(() => {
     const g = window.__game;
     g.meta.armies.orcs = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7, 1: 7, 2: 7, 3: 1, 4: 1 } };
@@ -65,12 +65,11 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   await page.evaluate(() => window.__game.home.openCodex());
   await page.waitForTimeout(500);
   await shot('codex-rewards');
-  // an old save (no `opened` list; a building begun, the tower climbed, the Orc Warband cleared): it keeps all three, and the rest stay shut
+  // an old save (no `opened` list; a building begun, the Orc Warband cleared): it keeps both, and the rest stay shut
   await page.evaluate(() => {
     const m = JSON.parse(localStorage.getItem('legends.meta'));
     delete m.opened;
     m.castle.barracks = 1;
-    m.tower = 2;
     m.armies = { orcs: { waves: 15, best: 15, won: 15, clears: 1, stars: {} } };
     localStorage.setItem('legends.meta', JSON.stringify(m));
   });
@@ -80,7 +79,7 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   await page.waitForTimeout(1500);
   const kept = await page.evaluate(() => {
     const g = window.__game;
-    return { opened: g.meta.opened, calamity: !document.getElementById('hmCalamity').disabled };
+    return { opened: g.meta.opened };
   });
   console.log('old save', w, h, JSON.stringify(kept));
   await shot('camp-old-save');

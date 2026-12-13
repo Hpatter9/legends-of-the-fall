@@ -6,9 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Rng } from '../src/sim/rng';
 import { armyRun, catalogueRun, newRun, finish, type Run } from '../src/sim/run';
-import type { Gear } from '../src/sim/gear';
 import { startedMeta } from '../src/sim/meta';
-import { FIND_KEEP, waveRune, findGear, findsAsGear, keepsFind, runKitStats, bareKitStats, settleFinds, stow, SOURCE, TROPHY_SHARDS, upgradeFound } from '../src/sim/runGear';
+import { waveRune, findGear, findsAsGear, runKitStats, bareKitStats, settleFinds, stow, SOURCE, TROPHY_SHARDS, upgradeFound } from '../src/sim/runGear';
 import { ARMY_RELIC } from '../src/sim/keptCollection';
 import {
   BAG_MAX, FLOURISH_S, RUNE_KINDS, RUNE_LEVEL, RUNE_SCALE, RUNE_SIGNATURE, RUNE_STATS, SIGNATURE_S, SOCKETS, addRune, allRunes as allRunesOfState, areTwins, autoRunes, canMerge, mergeAll, mergeRunes, mergesReady, newRunes, readRunes, rollRune, runeStats, setRune, takeOffRune, twinIds, waveGivesRune, type Rune,
@@ -200,20 +199,6 @@ test('KEPT-RELICS 4: with the gear gone a boss\'s trophy comes home as its army\
   assert.equal(m.equipment?.length ?? 0, before);
   assert.equal(home.relics?.id, ARMY_RELIC.orcs);
   assert.equal(home.relics?.n, 2 * TROPHY_SHARDS);
-});
-
-test('FEWER-RUNES: a Calamity fight\'s find is kept one time in three, from the rune side stream; a boss\'s always; nothing else moves', () => {
-  const run = newRun(11);
-  const g = (id: number): Gear => ({ id, slot: 'charm', tier: 1, name: 'x', hp: 0, atk: 0, rune: rune(id, 'ember', 1) });
-  const kept = Array.from({ length: 900 }, (_, i) => keepsFind(run, g(i + 1), 3 + (i % 7), SOURCE.floor)).filter(Boolean).length;
-  assert.ok(Math.abs(kept / 900 - FIND_KEEP.share) < 0.06, `${kept}`);
-  assert.ok(Array.from({ length: 50 }, (_, i) => keepsFind(run, g(i + 1), 4, SOURCE.boss)).every(Boolean), 'a boss\'s find always');
-  const before = JSON.stringify(run);
-  keepsFind(run, g(5), 4, SOURCE.elite);
-  assert.equal(JSON.stringify(run), before, 'the choice draws from nothing of the run\'s');
-  assert.equal(keepsFind(run, g(5), 4, SOURCE.elite), keepsFind(run, g(5), 4, SOURCE.elite), 'the same find, the same answer');
-  const piece: Run = { ...newRun(11), runes: undefined };
-  assert.ok(keepsFind(piece, { id: 1, slot: 'charm', tier: 1, name: 'x', hp: 0, atk: 0 }, 4, SOURCE.floor), 'a run without runes keeps its finds');
 });
 
 test('FEWER-RUNES, RUNE-FLOAT: a run saved with the old runes loads and carries on; a Warding is a Bulwark and a Keystone an Ember, at their levels', () => {

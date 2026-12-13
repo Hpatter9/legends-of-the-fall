@@ -5835,7 +5835,7 @@ class Game {
   /** The ambience bed: the home tab or the armies while the home screen is up, else the field. */
   private syncScene(): void {
     // (a fight's ambience is its land's: the board's own `area`)
-    setScene(sceneOf(this.home?.spot ?? null, null), this.b?.board?.area ?? null);
+    setScene(sceneOf(this.home?.spot ?? null), this.b?.board?.area ?? null);
   }
 
   private refresh(): void {

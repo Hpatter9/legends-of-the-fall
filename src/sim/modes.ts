@@ -17,7 +17,6 @@ import { kindPower, powerOf } from './power';
 import { levelOfKind } from './levels';
 import { ULT_LEVEL } from './abilities';
 import { gradeBoost, partyFalls, runTheme, waveArmyOf, bandFor, isBossRun, isBossStage, tierOfRun, START_GOLD, type Run } from './run';
-import { noteHeart } from './vaelkharHeart';
 import { armyStars, ARMIES } from './armies';
 import { FIRST_CLEAR_CHEST, TENTH_STAR } from './armyStars';
 import { mixSeed } from './rng';
@@ -209,8 +208,6 @@ export function settleRun(m: Meta, run: Run, fight: { won: boolean; stage: numbe
   const quest = run.mode?.kind === 'quest';
   // (nor is the Warchief's Muster's last: its boss is the warchief, any fighter at the head of his army's last band)
   if (fight.won && boss && !quest && run.mode?.kind !== 'muster' && !m.bosses.includes(boss)) m.bosses.push(boss);
-  // (VAELKHAR-HEART: a run that holds his Heart is noted in the save)
-  noteHeart(m, run.relics);
   // (the codex notes the foes this fight met and felled)
   if (fight.battle) noteFoes(m, fight.battle);
   // (DEPTH-BUILD: the bosses' weaknesses: clues by meeting, escorts and losing; a Hunter's mark for a win with one used; not for a quest's stand-in)

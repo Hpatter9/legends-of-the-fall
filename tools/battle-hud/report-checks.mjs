@@ -5,11 +5,10 @@ import { writeFileSync } from 'node:fs';
 export async function checkBattleReports(page, { prefix, w }) {
   // Keep transient achievement notifications out of the visual evidence only.
   await page.addStyleTag({ content: '.toast { display: none !important; }' });
-  // This is an established-player visual fixture. Its first-win Calamity reveal
-  // has already been seen, so that unrelated onboarding card cannot cover results.
+  // This is an established-player visual fixture: its first win is already
+  // recorded, so no unrelated onboarding card can cover results.
   await page.evaluate(() => {
     const m = window.__game.meta;
-    m.scenes = [...new Set([...(m.scenes ?? []), 'calamityOpens'])];
     m.achievements = [...new Set([...(m.achievements ?? []), 'firstWin'])];
   });
   const checks = [];
@@ -107,15 +106,6 @@ export async function checkBattleReports(page, { prefix, w }) {
   await page.locator('#recap .jrTitle').click();
   await shot('old-save-fixture', '#recap .jrHead');
   await page.locator('#recap .rcFoot button').click();
-  for (const cal of [false, true]) {
-    await page.evaluate((cal) => {
-      const g = window.__game; g.home.go(() => {});
-      g.towerView.showSummary(g.run, { floors: 18, act: 3, crowns: 480, bronze: 2, silver: 1, gold: 1, gear: ['Rare steel armour'], relics: 4, heroes: 5, newBest: true, ...(cal ? { maps: 2, ascension: 1 } : {}) }, () => {});
-    }, cal);
-    await shot(cal ? 'calamity-summary-fixture' : 'route-summary-fixture', '#towerMap .rtCard.summary');
-    await page.locator('#towerMap .rtCard.summary > .primary').click();
-    check('summary Continue closes report', await page.locator('#towerMap').isHidden());
-  }
   await page.evaluate(() => {
     const g = window.__game;
     g.auto = { army: 'undead', count: 3, run: 3, totals: { runs: 3, crowns: 1260, xp: 18450, chests: 3, gear: 2 } };

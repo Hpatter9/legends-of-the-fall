@@ -32,7 +32,7 @@ export function saveOf({ level = 32 } = {}) {
     castle: { treasury: 2, barracks: 2, armoury: 1, mageTower: 1, stable: 1, library: 1 },
     shards: {}, stars: {}, xp: Object.fromEntries(ALL.map((k) => [k, xpAt(level)])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [],
     armies: Object.fromEntries(ARMY_IDS.map((id) => [id, { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7, 1: 7, 2: 7, 3: 1 } }])),
-    armySeen: ARMY_IDS, stash: [], opened: [...ARMY_IDS, 'tower', 'castle', 'calamity'],
+    armySeen: ARMY_IDS, stash: [], opened: [...ARMY_IDS, 'castle'],
   };
 }
 

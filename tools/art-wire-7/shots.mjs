@@ -1,6 +1,6 @@
 // ART-WIRE-7 (docs/notes/art-wire-7b.md): the art wired in, on the screens that show it, at the three upright phones (393x852, 360x780,
 // 412x915): the title card and the king pick (a new save), a summon's reveal (a lucky one, so a whole hero lands on the dais), Hester's
-// stall with the Gloaming Dealer, the Achievements page, the three gate buildings' cards (their own, the shut card and the "stands" card)
+// stall, the Achievements page, the three gate buildings' cards (their own, the shut card and the "stands" card)
 // and the Castle map. `node tools/art-wire-7/shots.mjs [393 360 412] [--only=a,b]` writes docs/samples/art-wire-7b/<screen>-<width>.webp
 // and fails on a page error. The White Werewolf in a fight is FOE-HIRES's own tool: tools/foe-hires/wire-shots.mjs (the note says how).
 import { serve, openGame, playwright, chromiumPath } from '../hero-field/lib.mjs';
@@ -53,9 +53,8 @@ const SCREENS = {
       await page.waitForTimeout(1200);
     },
   },
-  dealer: {
-    dealer: true,
-    async go({ tap, gotIt }) { await tap(tab('Castle'), 2500); await gotIt(); await tap((p) => p.getByText('Shop', { exact: true }), 1800); await gotIt(); await tap('.hsTab:has-text("Gloaming")', 1500); },
+  stall: {
+    async go({ tap, gotIt }) { await tap(tab('Castle'), 2500); await gotIt(); await tap((p) => p.getByText('Shop', { exact: true }), 1800); await gotIt(); },
   },
   achievements: { async go({ tap }) { await tap('#hmTrophy', 1800); } },
   // (ART-WIRE-7c: a few earned, some claimed and some waiting to be, so the lit medals and the dim ones sit side by side)
@@ -110,8 +109,7 @@ let failed = false;
 for (const w of widths.length ? widths : [393, 360, 412]) {
   for (const [name, s] of Object.entries(SCREENS)) {
     if (only && !only.includes(name)) continue;
-    if (s.dealer) process.env.DEALER = '1';
-    const save = s.dealer ? { ...SAVE, stall: { day: 0, sold: {}, spent: 0, dealerDue: true } } : s.save ? { ...SAVE, ...s.save } : SAVE;
+    const save = s.save ? { ...SAVE, ...s.save } : SAVE;
     const { page, errors, context } = s.fresh ? await openNew(browser, port, w, SIZES[w]) : await openGame(browser, port, { width: w, height: SIZES[w], save });
     if (!s.fresh) await page.waitForTimeout(5000);
     const tap = async (sel, wait = 900) => {

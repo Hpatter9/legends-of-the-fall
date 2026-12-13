@@ -73,11 +73,11 @@ Crowns, hero shards, tomes and the marks are the design's (250 crowns rising to 
 is a medium XP tome; the Wayfarer, Roadwarden, Far-strider and Walker of the Long Road marks at 5, 10, 15 and 20 are named on the card,
 their medals slice 3's). Past the twentieth, 25 stones and crowns a quarter more each time.
 
-**The stones moved back** (`hiddenModes.ts`). The old endless mode's stones and, while it is hidden, the Calamity's are moved into the daily,
-Legendary and Warband chests (`MOVED_STONES`; `GONE_SHARE` 0.4 the old endless mode's, `CALAMITY_SHARE` 0.6 the Calamity's). With the road
-on, the old endless mode's share is no longer moved (`hiddenStoneShare`). A part share is now paid a whole stone at a time, each chest in turn holding its part by its
-date, army or seed (`movedStones(to, key)`, `dayTurn`): rounded, a daily chest's 0.6 of a stone was a whole one, and the old endless
-mode's share never left. With the Calamity hidden and the road off every chest holds exactly what it did.
+**The stones moved back** (`movedStones.ts`). The old endless mode's stones and the old map mode's are moved into the daily, Legendary
+and Warband chests (`MOVED_STONES`; `GONE_SHARE` 0.4 and `CALAMITY_SHARE` 0.6). With the road on, the old endless mode's share is no longer
+moved (`hiddenStoneShare`). A part share is now paid a whole stone at a time, each chest in turn holding its part by its date, army or seed
+(`movedStones(to, key)`, `dayTurn`): rounded, a daily chest's 0.6 of a stone was a whole one, and the old endless mode's share never left.
+With the road off every chest holds exactly what it did.
 
 `npm run unlock-pace -- --road` (the default now; `--no-road` for the year without it), 20 seeds, 365 days:
 
