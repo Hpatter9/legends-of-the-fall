@@ -65,3 +65,9 @@
 .cxMark { color: #5b5a50; }
 .cxMark.got { color: #ffd24a; text-shadow: 0 0 6px rgba(255, 190, 60, 0.6); }
 
+
+/* ROAD-BOONS: the Boons tab (`codexBoons.ts`): a found Boon's icon, an unfound one a dark tile */
+.cxBoon { cursor: pointer; }
+.cxBoon > img { flex: none; width: 32px; height: 32px; }
+.cxBoon.locked { cursor: default; }
+.cxBoonDark { width: 32px; height: 32px; background: rgb(0 0 0 / 0.45); }

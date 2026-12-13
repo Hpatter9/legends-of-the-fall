@@ -145,7 +145,9 @@ merge, which is the owner's aim.
 - **The War Horn:** fills as anywhere (a boss won adds 100, a foe slain 1), and an Eidolon may be called. It is lasting progress, so it
   belongs.
 - **The king's kept relics:** come along.
-- **Boons:** come only from run events, which are off everywhere (`RUN_EVENTS`). None in slice 1 (decision 7).
+- **Boons:** the run events stay off everywhere (`RUN_EVENTS`); instead (ROAD-BOONS, `docs/notes/road-boons.md`) each stretch's
+  mid-boss offers a pick of three Boons for the rest of the run, from the Eidolons' hoards and the Storied Boons the Calamity left
+  without a home, or Skip. A restart from a waystone begins without them.
 
 **XP.** Every fight pays XP as in an army run of that army, so time on the road levels the heroes like any other fight.
 
@@ -256,7 +258,8 @@ their verses (the Helm of Seven Winters at 8, the Seven-League Boots at 12, the 
 Wyrmhide of Vaelkhar at 18, the Unwritten Book at 22, waystone 22 being past the table's twenty), the lost book Words of Unmaking at 9,
 Karnok's Hourglass at 10 (a save CALAMITY-GONE owes it keeps that grant, and the road never gives it twice), and Vaelkhar himself at 20,
 bound as the Summoner's binding binds an Eidolon (a save with him bound gets the other rewards only). They add no stones or crowns. The
-run's Boons that went with the Calamity (the Eidolon sets and the Storied Boons) wait until Boons return (`docs/notes/long-road-4.md`).
+run's Boons that went with the Calamity (the Eidolon sets and the Storied Boons) are found at the mid-bosses instead (ROAD-BOONS,
+`docs/notes/road-boons.md`).
 
 From waystone 21 on, each pays 40 stones and its crowns keep rising by a quarter, with a title every tenth waystone. The shards are for
 a locked hero the player has begun, else a random locked one. The tomes are a random skill book the save can read.
@@ -327,6 +330,6 @@ a locked hero the player has begun, else a random locked one. The tomes are a ra
 4. **Walking on past a waystone** keeps the warband and gold; the lives refill.
 5. **XP on the road:** yes, at the army's own rate (`armyXpShare` for the stretch's army), so it is no faster than fighting the armies.
 6. **The same road for everyone:** one fixed seed, its own side streams.
-7. **Boons:** none in slice 1; a Boon pick after each mid-boss may be tried in slice 4.
+7. **Boons:** none in slice 1; since ROAD-BOONS a pick of three after each mid-boss (`src/sim/roadBoons.ts`, `docs/notes/road-boons.md`).
 8. **The stones:** the old endless mode's share is moved back from the daily, Legendary and Warband chests to the road, so the year's
    total is unchanged (`npm run unlock-pace -- --road` checks it).

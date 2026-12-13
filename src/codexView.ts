@@ -9,6 +9,10 @@ import { hasSkill, KITS, type Kit } from './sim/abilities';
 import { HERO_KITS, SKILL2_LEVEL, SKILL3_LEVEL } from './sim/heroKits';
 import { codexLine } from './armyWeaknessRules';
 import { armyById } from './sim/armies';
+import { boonsFoundOf, ROAD_BOON_IDS, ROAD_BOONS } from './sim/roadBoons';
+import { boonRows } from './codexBoons';
+import { openRelicCard } from './relicCard';
+import { iconImg, relicIcon } from './render/items';
 import { codexWaiting, COLLECTIONS, ladderOf, COLLECTION_NAMES, crownsClaimed, crownsTotal, crownsWaiting, shownEntries, gotOf, heroKnown, isMet, killsOf, milestoneClaimed, milestoneReached, milestonesOf, progressLine, stonesClaimed, stonesTotal, stonesWaiting, tipsOf, totalOf, whereMet, armiesOfEntry, type Collection, type FoeEntry } from './sim/codex';
 import { FOE_LORE, HERO_STORY } from './sim/codexLore';
 import { ALL_HEROES, UNITS } from './sim/units';
@@ -41,7 +45,8 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 const CLASS_LABEL: Record<FoeEntry['class'], string> = { common: 'Foe', boss: 'Boss', elite: 'Elite' };
 
 /** The page's state that outlives a redraw: the tab it was on. */
-let tabNow: Collection | 'scenes' | 'combos' | 'terrain' | 'legends' = 'bestiary';
+type CodexTab = Collection | 'scenes' | 'combos' | 'terrain' | 'legends' | 'boons';
+let tabNow: CodexTab = 'bestiary';
 
 /** A speed word for a step time. */
 const paceOf = (ms: number): string => (ms >= 900 ? 'Slow' : ms >= 650 ? 'Steady' : ms >= 450 ? 'Quick' : 'Very quick');
@@ -300,10 +305,27 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
     grid.replaceChildren();
     const ladder = ladderOf(tabNow);
     foot.replaceChildren(...(ladder ? [ladders.get(ladder)!] : []));
-    const listed = tabNow === 'scenes' || tabNow === 'combos' || tabNow === 'terrain' || tabNow === 'legends';
+    const listed = tabNow === 'scenes' || tabNow === 'combos' || tabNow === 'terrain' || tabNow === 'legends' || tabNow === 'boons';
     grid.classList.toggle('scList', listed);
     grid.classList.toggle('cxGrid', !listed);
-    if (tabNow === 'legends') {
+    if (tabNow === 'boons') {
+      // (ROAD-BOONS: the Boons the Long Road's mid-bosses offer, by hoard, then the Storied ones; each found once taken, `boonRows`)
+      const found = boonsFoundOf(m);
+      grid.append(el('small', 'cxSub', `Found ${found.length} of ${ROAD_BOON_IDS.length}: offered after each mid-boss on the Long Road`));
+      for (const g of boonRows(found)) {
+        grid.append(el('small', 'cxSub', g.head));
+        for (const r of g.rows) {
+          const row = el('div', `scRow cxBoon${r.found ? '' : ' locked'}`);
+          if (r.found) row.append(iconImg(relicIcon(r.id), r.name));
+          else row.append(el('i', 'cxChip cxBoonDark'));
+          const text = el('div');
+          text.append(el('b', '', r.found ? r.name : '???'), el('small', '', r.found ? r.text : 'Not found yet.'));
+          row.append(text);
+          if (r.found) row.addEventListener('click', () => openRelicCard({}, r.id));
+          grid.append(row);
+        }
+      }
+    } else if (tabNow === 'legends') {
       // (the named legends, as story: KEPT-RELICS 5, the owner's wish that their verses stay in the codex with the gear gone; each with its
       // name and every verse, `codexLegends`)
       for (const l of codexLegends(m)) {
@@ -395,9 +417,11 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
       }
     }
   };
-  const buttons = new Map<Collection | 'scenes' | 'combos' | 'terrain' | 'legends', HTMLButtonElement>();
-  for (const c of [...COLLECTIONS, 'combos' as const, 'scenes' as const, 'terrain' as const, 'legends' as const]) {
-    const t = el('button', `cxTab${c === tabNow ? ' on' : ''}`, c === 'scenes' ? 'Scenes' : c === 'terrain' ? 'Terrain' : c === 'combos' ? `${COMBO_NAME}s` : c === 'legends' ? 'Legends' : COLLECTION_NAMES[c]);
+  const buttons = new Map<CodexTab, HTMLButtonElement>();
+  const tabList: CodexTab[] = [...COLLECTIONS, 'combos', 'scenes', 'terrain', 'legends', ...(ROAD_BOONS.on ? (['boons'] as const) : [])];
+  if (!tabList.includes(tabNow)) tabNow = 'bestiary';
+  for (const c of tabList) {
+    const t = el('button', `cxTab${c === tabNow ? ' on' : ''}`, c === 'scenes' ? 'Scenes' : c === 'terrain' ? 'Terrain' : c === 'combos' ? `${COMBO_NAME}s` : c === 'legends' ? 'Legends' : c === 'boons' ? 'Boons' : COLLECTION_NAMES[c]);
     t.addEventListener('click', () => {
       tabNow = c;
       for (const [k, b] of buttons) b.classList.toggle('on', k === c);
