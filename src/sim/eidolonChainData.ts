@@ -470,7 +470,7 @@ export const CHAINS: readonly ChainDef[] = [
         title: 'The Kennel Fires',
         text: 'Win the quest battle The Kennel Fires (Ravi or Natsu fights; any starter hero may stand in)',
         goal: { kind: 'battle', n: 1, battle: 'kennelFires' },
-        begin: "The first kings' kennels stood on the hill to the south. They burned when the Calamity came, and they are burning still. Something has made its den there.",
+        begin: "The first kings' kennels stood on the hill to the south. They burned when the old pacts broke, and they are burning still. Something has made its den there.",
         piece: KENNEL_COLLAR,
         reward: { chest: 'bronze' },
       },
