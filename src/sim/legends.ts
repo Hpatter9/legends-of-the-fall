@@ -22,14 +22,14 @@ export interface LegendStory {
   verses: readonly string[];
 }
 
-/** The named pieces whose only source has left the game, listed only for a save that found one: the old spire's act guardians', the
- *  Calamity's, Vaelkhar's heart (his chain opened with the Calamity cleared) and the Unwritten Book (its quest needed the Calamity:
- *  CALAMITY-GONE). */
+/** The named pieces whose only source left the game with the Calamity (the old spire's act guardians', the Calamity's, Vaelkhar's heart, his
+ *  chain having opened with the Calamity cleared, and the Unwritten Book, whose quest needed it: CALAMITY-GONE). LONG-ROAD 4 gave each a
+ *  source again, a waystone of the Long Road (`roadPrizes.ts`), so they have none only with the road off. */
 export const SOURCELESS_LEGENDS: readonly string[] = ['helmSevenWinters', 'ferrymansCoat', 'wyrmhideVaelkhar', 'unwrittenBook', 'sevenLeagueBoots', 'ashwalkerSabatons'];
 
-/** Every piece with no source just now: those above, and Gravesong (found only at a wave of the old endless mode, STAND-GONE) unless the
- *  Long Road is on, whose sixth waystone gives it (LONG-ROAD 2, `roadPrizes.ts`). */
-export const sourcelessLegends = (): readonly string[] => (LONG_ROAD.on ? SOURCELESS_LEGENDS : ['gravesong', ...SOURCELESS_LEGENDS]);
+/** Every piece with no source just now: none while the Long Road is on, whose waystones give them all (LONG-ROAD 2 and 4, `roadPrizes.ts`);
+ *  with it off, Gravesong (found only at a wave of the old endless mode, STAND-GONE) and those above. */
+export const sourcelessLegends = (): readonly string[] => (LONG_ROAD.on ? [] : ['gravesong', ...SOURCELESS_LEGENDS]);
 
 /** Whether a legend is listed in the codex: one with no source left is not, unless the save found it. */
 export const legendShown = (id: string, found: boolean): boolean => found || !sourcelessLegends().includes(id);
