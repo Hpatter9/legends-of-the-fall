@@ -309,8 +309,8 @@ export class RoadMapView {
       g.fillStyle = 'rgba(224,204,158,0.7)';
       g.fillRect(0, Math.max(0, top), ROAD_MAP.w, foot - top);
     }
-    // (the scroll's own torn edges, dark at its sides)
-    for (const [x0, x1] of [[0, 60], [ROAD_MAP.w, ROAD_MAP.w - 60]]) {
+    // (the stand-in's torn edges, dark at its sides; LONG-ROAD-ART: the painted scroll has its own burnt edges)
+    if (!this.painted('scroll')) for (const [x0, x1] of [[0, 60], [ROAD_MAP.w, ROAD_MAP.w - 60]]) {
       const gr = g.createLinearGradient(x0, 0, x1, 0);
       gr.addColorStop(0, 'rgba(48,30,14,0.55)');
       gr.addColorStop(1, 'rgba(48,30,14,0)');

@@ -201,6 +201,10 @@ export const MARK_ART: Readonly<Record<string, string>> = { Wayfarer: 'medal-way
 export const markPictures = (marks: readonly string[], have: readonly string[]): { mark: string; url: string }[] =>
   marks.filter((k) => MARK_ART[k] && have.includes(MARK_ART[k])).map((k) => ({ mark: k, url: `ui/long-road/${MARK_ART[k]}.webp` }));
 
+/** LONG-ROAD-ART: a painting of the road's own outside the map, by file name (`tools/long-road/pack.py`): the Overlook's signpost
+ *  ('signpost', for the stand-in pixel sign) and the moment a waystone is reached ('waystone-arrival', over its card); null until it lands. */
+export const roadPicture = (name: 'signpost' | 'waystone-arrival', have: readonly string[]): string | null => (have.includes(name) ? `ui/long-road/${name}.webp` : null);
+
 /** What stands in for a painting not yet landed: a war-table piece (`ui/war-table/<name>.webp`), or nothing (drawn in ink). */
 export const ROAD_STAND_IN: Readonly<Record<RoadArt, string | null>> = {
   scroll: 'map', 'waystone-unlit': null, 'waystone-lit': null, 'pin-stage': null, 'pin-boss': 'dagger', 'pin-you': null,
