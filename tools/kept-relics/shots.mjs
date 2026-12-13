@@ -3,8 +3,8 @@
 //   picker-<w>        a socket's picker: the relics held, their ranks, the combo marks
 //   set-<w>           a relic just set: it drops into its socket with a flash
 //   reliquary-<w>     the Reliquary, its first page (the Commons)
-//   reliquary2-<w>    its second page (the Rares), reliquary3-<w> its third (Epics and Legendaries; LONG-ROAD 3 gave the four
-//                     Uniques a fourth page of their own)
+//   reliquary2-<w>    its second page (the Rares), reliquary3-<w> its third (Epics and Legendaries), reliquary4-<w> its fourth
+//                     (the four Uniques, LONG-ROAD 3)
 //   card-<w>          a relic's card
 //   reveal-<w>        a relic just unlocked: its silhouette cracks to colour
 //   rankup-<w>        a relic ranked up: HERO-RISE's plate
@@ -83,6 +83,17 @@ async function walk(w, h, video) {
   if (video) clipFrom = Math.max(0, (Date.now() - t0) / 1000 - 0.5);
   const tag = video ? 'clip' : w;
   // ---- the War Council
+  // (LONG-ROAD 3: the camp's owed cards first (QUIET-NOTICES: this save is owed CASTLE-GATES' "Each feature has its building"), each closed
+  // as it shows: the tool opens the War Council by hiding the camp, which a player never does, so the page would still count itself on the
+  // menus and put a notice up over the Council, under the tap on a socket)
+  for (let i = 0; i < 8; i++) {
+    await wait(page, 900);
+    if (!(await page.evaluate(() => document.querySelectorAll('.omVeil').length))) break;
+    await closeMenus(page);
+  }
+  // (and every relic the save holds already seen: its Undead Legion on Legendary owes it the Lich King's Phylactery, which the Reliquary
+  // would reveal before it opens, over the page this walks to)
+  await page.evaluate(() => { const r = window.__game.meta.reliquary; if (r) r.seen = { ...r.ranks }; });
   await openCouncil(page);
   await wait(page, 1500);
   const row = await boxOf(page, '#ptRelics');
@@ -116,7 +127,8 @@ async function walk(w, h, video) {
   if (!video) await shot(page, 'reliquary', w);
   check((await page.evaluate(() => document.querySelectorAll('#krReliquary .krCell').length)) === 5, `${tag}: the Reliquary's first page holds the five Commons`);
   check(!(await scrolls(page, '#krReliquary .omBody')), `${tag}: the Reliquary does not scroll`);
-  for (const [n, count, what] of [[2, 6, 'the six Rares'], [3, 9, 'the nine Epics, Legendaries and Uniques']]) {
+  // (LONG-ROAD 3: the four Uniques, Gravesong the fourth, have a page of their own; the Phoenix's card is opened from page 3, gone back to)
+  for (const [n, count, what] of [[2, 6, 'the six Rares'], [3, 6, 'the four Epics and two Legendaries'], [4, 4, 'the four Uniques']]) {
     const next = await boxOf(page, '#krReliquary .krPager button:last-child');
     await page.touchscreen.tap(next.x, next.y);
     await wait(page, 700);
@@ -124,6 +136,9 @@ async function walk(w, h, video) {
     check((await page.evaluate(() => document.querySelectorAll('#krReliquary .krCell').length)) === count, `${tag}: its page ${n} holds ${what}`);
     check(!(await scrolls(page, '#krReliquary .omBody')), `${tag}: page ${n} does not scroll`);
   }
+  const prev = await boxOf(page, '#krReliquary .krPager button:first-child');
+  await page.touchscreen.tap(prev.x, prev.y);
+  await wait(page, 700);
   const phoenix = await boxOf(page, '#krReliquary .krCell[data-relic="phoenixFeather"]');
   await page.touchscreen.tap(phoenix.x, phoenix.y);
   await wait(page, 700);
