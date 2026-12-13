@@ -148,7 +148,7 @@ Each with my recommendation. None of these is changed.
 11. **The Trophy wall** (Tavern services › Trophies) is all the hidden modes' champions (`src/trophyWall.ts`). Recommend hiding its doors
     while the modes are hidden.
 12. **Relic words**: a great relic is named "The
-    Calamity's Eye" (lore, probably fine). The quests `musterStandard` and `keepOneRun` can never be offered (their
+    Void's Eye" (lore, probably fine). The quests `musterStandard` and `keepOneRun` can never be offered (their
     prerequisites are hidden; `src/sim/questData/royalnew.ts:279, 619`). The ores are still "Rift ores" and the "Rift Cache".
 13. **The Assault** opens when one army reaches ten stars, and nothing on the page says so before then: the army card reads
     "chests at 3, 5, 10, 11 stars". Recommend a line on the star track ("10 stars: storm the hold").
@@ -223,7 +223,7 @@ the codex) and `r2-02-at-360-and-412.png`.
 - The achievement is still **named** "Three-Star Hero" (its text says grade three).
 - "**Rank**" stays for a hero's shard rank ("Rank up", "0/1 shards to rank 1") and a spell's rank.
 - Road events' **"grade 1"** was already the word.
-- The ores are still "**Rift ores**" and the "Rift Cache", and a great relic is "The Calamity's Eye": names, not directions.
+- The ores are still "**Rift ores**" and the "Rift Cache", and a great relic is "The Void's Eye": names, not directions.
 
 ## Round 3: the owner's answers (after 0.459.0, branch `claude/first-hour-3`)
 

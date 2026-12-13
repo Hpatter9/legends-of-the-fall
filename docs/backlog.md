@@ -29,7 +29,7 @@ Scenes not built yet (the pilot, The Road Begins, is in; each of these is a tabl
 - A hero awakened: one shape, filled per hero.
 - A hero's first unlock: the hero walks in, the others make room.
 - A tower milestone: the tower opens at floor 10, then floors 25 and 50.
-- The daily's boss: "Today's calamity is brought to you by...".
+- The daily's boss: "Today's trouble is brought to you by...".
 - The first summon in the hall.
 - A castle upgrade: the Chapel, the first Library.
 - A boss's second form: a three-second cut-in on the phase change.

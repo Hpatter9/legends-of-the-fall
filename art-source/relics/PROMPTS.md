@@ -364,7 +364,7 @@ Storied · Storied · old ids: stormRing
 
 > A single fantasy relic, painted as a game item icon in the same hand-painted style as the reference image (glossy, rich saturated colour, soft painted highlights, a crisp clean silhouette). Match only the painting style of the reference, not its object or colours. The relic is an ancient, treasured artefact, aged and worn: worn gilding, patina, small chips and scratches, old thread or wax where it fits, lit warmly as if by candlelight in a reliquary. One of the keep's legendary relics: richer, more ornate and more precious than any other, with a faint glow of power. Colour accent: rich gold, the finest of all, with a faint warm golden glow around the object. Subject: an ornate copper-and-gold wedding ring set with a storm-blue gem that holds a tiny thunderstorm, small lightning arcs around it. Composition: exactly one object, centred, three-quarter view, filling about 80% of the square, not touching the edges. Background: a perfectly flat, solid, pure magenta (#FF00FF) background, one uniform colour everywhere, with no gradient, no vignette, no cast shadow, no floor and no glow spilling onto it. No text, no letters, no frame, no border, no hands, no scene. Square 1:1 image, PNG.
 
-## The Calamity's Eye (`the-calamitys-eye`)
+## The Void's Eye (`the-voids-eye`)
 
 Storied · Storied · old ids: voidLens
 
