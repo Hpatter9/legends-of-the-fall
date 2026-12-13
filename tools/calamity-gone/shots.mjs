@@ -91,7 +91,7 @@ try {
     await page.waitForTimeout(2500);
     assert.match(r.toast ?? '', /The Calamity has been retired/, 'the settling is told');
     assert.equal(r.slotLeft, null, 'the old slot is emptied');
-    r.camp = await page.evaluate(() => ({ calamity: !!document.querySelector('#hmCalamity, .cpCalSlot, .cpCalamitySlot'), words: /Calamity/.test(document.body.innerText), pageW: document.documentElement.scrollWidth }));
+    r.camp = await page.evaluate(() => ({ calamity: !!document.querySelector('#hmCalamity, .cpCalSlot, .cpCalamitySlot'), words: [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && /Calamity/.test(e.textContent ?? '') && !e.closest('.toast, [class*=toast]')).map((e) => `${e.tagName}.${e.className}: ${e.textContent.slice(0, 80)}`), pageW: document.documentElement.scrollWidth }));
     assert.equal(r.camp.calamity, false, 'no Calamity place');
     assert.ok(r.camp.pageW <= window_w(width), 'no sideways scroll');
     await page.screenshot({ path: `${out}/camp-${width}.jpg`, type: 'jpeg', quality: 82 });
@@ -118,7 +118,7 @@ try {
       if (!left) break;
       await page.waitForTimeout(500);
     }
-    r.castleWords = await page.evaluate(() => /Calamity/.test(document.body.innerText));
+    r.castleWords = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && /Calamity/.test(e.textContent ?? '') && !e.closest('.toast, [class*=toast]')).map((e) => `${e.tagName}.${e.className}: ${e.textContent.slice(0, 80)}`));
     await page.screenshot({ path: `${out}/castle-${width}.jpg`, type: 'jpeg', quality: 82 });
     r.errors = errors;
     results.push(r);
