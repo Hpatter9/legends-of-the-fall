@@ -8,7 +8,7 @@ const party = ['knight', 'archer', 'cleric', 'samurai', 'wizard'];
 export const rows = SCENE_ORDER.map((id) => {
   const written = SCENES[id];
   const s = direct(written);
-  const cast = castOf(s, { party, lead: 'knight' });
+  const cast = castOf(s, { party });
   const lands = new Set<string>();
   const figs = new Set<string>();
   s.shots.forEach((sh, i) => {
@@ -23,6 +23,6 @@ export const rows = SCENE_ORDER.map((id) => {
     }
   });
   const lines = written.shots.reduce((n, x) => n + (x.lines?.length ?? 0), 0);
-  return { id, title: written.title, family: written.family ?? '', moment: written.moment.kind, calamity: !!written.calamity, short: !!written.short, shots: s.shots.length, lines, lands: [...lands], figs: [...figs] };
+  return { id, title: written.title, family: written.family ?? '', moment: written.moment.kind, short: !!written.short, shots: s.shots.length, lines, lands: [...lands], figs: [...figs] };
 });
 export const names: Record<string, string> = Object.fromEntries(Object.entries(UNITS).map(([k, u]) => [k, u.name]));

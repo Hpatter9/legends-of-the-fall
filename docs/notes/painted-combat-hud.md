@@ -21,7 +21,7 @@ The spell test initially clicked Rally, a whole-party spell that casts immediate
 
 Final evidence: `docs/samples/painted-combat-painted-<width>.png`, `painted-combat-skill-<width>.png`, `painted-combat-spell-armed-<width>.png`, `painted-combat-reduced-<width>.png`, `painted-combat-ten-hero-fixture-<width>.png`, and `painted-combat-checks-<width>.json`. Offline reload evidence is `painted-combat-offline-393.png`.
 
-Browser tool: `node tools/battle-hud/shots.mjs painted-combat painted`. It verifies geometry, control interactions and reduced motion at 393×852, 360×780 and 412×915. Ten-hero screenshots use a labelled presentation fixture made from actual unit data; they do not claim a naturally played Calamity run. The 393px check additionally verifies asset caching and a real offline reload.
+Browser tool: `node tools/battle-hud/shots.mjs painted-combat painted`. It verifies geometry, control interactions and reduced motion at 393×852, 360×780 and 412×915. Ten-hero screenshots use a labelled presentation fixture made from actual unit data; they do not claim a naturally played run. The 393px check additionally verifies asset caching and a real offline reload.
 
 Baseline: `docs/samples/painted-combat-before-fight-393.png`, captured from this checkout before applying the skin. Generated concepts are design references, not browser evidence.
 

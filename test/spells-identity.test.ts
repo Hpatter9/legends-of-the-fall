@@ -97,7 +97,6 @@ import recorded from './fixtures/spells-identity.json';
 import { BOSS_BIG } from '../src/sim/bossAttacks';
 import { WEAK } from '../src/sim/weakness';
 import { armyById } from '../src/sim/armies';
-import { CAL_SCALE } from '../src/sim/calamity';
 import { FIELD_HAZARDS } from '../src/sim/fieldTraps';
 import { LAND_TERRAIN } from '../src/sim/landTerrain';
 import { TRAIT_PERKS } from '../src/sim/traits';
@@ -151,14 +150,11 @@ RUNE_FLOOR.on = false;
 const RECORDED_START: Record<string, number> = { undead: 1.48, infernal: 12.5, yokai: 14.2, golems: 14.6 };
 function recordedStrengths<T>(fn: () => T): T {
   const was = Object.fromEntries(Object.keys(RECORDED_START).map((id) => [id, armyById(id)!.start]));
-  const calStart = CAL_SCALE.start;
   for (const [id, v] of Object.entries(RECORDED_START)) (armyById(id) as unknown as { start: number }).start = v;
-  CAL_SCALE.start = 0.435;
   try {
     return fn();
   } finally {
     for (const [id, v] of Object.entries(was)) (armyById(id) as unknown as { start: number }).start = v;
-    CAL_SCALE.start = calStart;
   }
 }
 
@@ -183,6 +179,9 @@ function recordedStrengths<T>(fn: () => T): T {
 // (TRAIT-PERKS, docs/notes/trait-perks.md, re-recorded field1, field30, bosses, armyFoes, spells, heroes1, heroes10, heroes30 and their
 // "Others": the Mummy's base health went from 299 to 315, the director's retune to keep it within the hero table's band once the traits'
 // old flat bonuses were gone. These are the scenarios with the Mummy in them; the traits play here with their switch off, as before.)
+// (CALAMITY-GONE, the Calamity removed from the game: its scenario, `calamity`, and the old spire's, `tower`, which ran on the Calamity's
+// map engine, went with it; every other scenario keeps its hash. The `armyFoes` band still meets the Calamity's fifth boss, laid back for that
+// scenario alone, `tools/status-fx/recordedFoes.ts`. The notes above name the two scenarios as they were.)
 test('every mode, and every hero at level 1, 10 and 30, plays as recorded; and with the healers left out, exactly as on main', () => {
   BOSS_BIG.on = false;
   // (DEPTH-BUILD: and the bosses' weaknesses, which came after these were recorded, `weakness.ts`)
@@ -196,8 +195,6 @@ test('every mode, and every hero at level 1, 10 and 30, plays as recorded; and w
 });
 
 test('with the bosses\u2019 signature attacks on, every scenario without a boss still plays as recorded', () => {
-  // (STATS batch 4: the Calamity's greedy run now reaches a boss whose signatures move it, so `calamity` joined the scenarios with a boss;
-  // since the tactics, docs/notes/tactics.md, its run ends before that boss again, so it plays as recorded with them on, as it did before)
   const moved = ['bosses', 'armyFoes', 'army', 'daily'];
   const rest = Object.keys(recorded).filter((k) => !moved.includes(k));
   assert.deepEqual(recordedStrengths(() => identityHashes(rest)), Object.fromEntries(rest.map((k) => [k, (recorded as Record<string, string>)[k]])));

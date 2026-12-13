@@ -17,8 +17,7 @@
 /* the star milestone under a chest (the stash's, and the war table's Tiers & rewards: 10 px dim before) */
 .csChest small.countMark, .asChest small.countMark, .wtPage .asChest small.countMark { font-size: 13px; font-weight: 700; color: #ffe9b0; }
 .asChest.earned small.countMark { color: #c8f0a4; }
-/* a Calamity's chests on its end card */
-.rtReward b.countMark { font-size: 16px; color: #ffe9b0; }
+
 /* the Relic Altar's bundles */
 .krPull span.countMark { font-size: 14px; }
 /* the tomes held */

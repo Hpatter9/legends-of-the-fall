@@ -16,7 +16,7 @@ try{
  const ctx=await browser.newContext({viewport:{width:393,height:852}});const page=await ctx.newPage();
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(heroes=>{
-   if(!localStorage.getItem('legends.meta'))localStorage.setItem('legends.meta',JSON.stringify({seed:7,crowns:1200,unlocked:heroes,party:heroes.slice(0,5),xp:{},bestStage:14,tower:9,castle:{},opened:['castle','tower'],stash:[]}));
+   if(!localStorage.getItem('legends.meta'))localStorage.setItem('legends.meta',JSON.stringify({seed:7,crowns:1200,unlocked:heroes,party:heroes.slice(0,5),xp:{},bestStage:14,tower:9,castle:{},opened:['castle'],stash:[]}));
    localStorage.setItem('legends.settings',JSON.stringify({cinematics:false}));localStorage.setItem('lotf-tips-off','1');
  },HEROES);
  await page.goto('http://localhost:8140/');

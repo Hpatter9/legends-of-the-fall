@@ -19,7 +19,7 @@ Each cell's picture is centred in it, fills about 80% of it, and leaves a clear 
 
 ## A. The gold coin: `art-source/art-sweep/coin.png`
 
-Replaces: the fight HUD's "37 gold", the wave summary's "+53 gold", "+N gold" flying up, Hire's price, the Calamity's purse and the
+Replaces: the fight HUD's "37 gold", the wave summary's "+53 gold", "+N gold" flying up, Hire's price, and the
 Shop's stand-in (`ic-gold.png`). Shown at 16 to 20 px beside a number, 28 px on a button, 40 px in a reward.
 
 ```

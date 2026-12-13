@@ -106,7 +106,7 @@ lasted 6s), and a hero Kitsune's guise lifts her attack by at most x1.3 (`GUISE_
 Swordsman. The five `...Others` scenarios leave them out; they were recorded on main's code before this work and did not move.
 
 These scenarios changed: `field30`, `bosses`, `spells`, `heroes10` and `heroes30` (each has one of the seven at level 10 or more).
-These did not move: `field1`, `armyFoes`, `lands`, `army`, `daily`, `tower`, `calamity`, `heroes1` and the five `...Others`.
+These did not move: `field1`, `armyFoes`, `lands`, `army`, `daily`, `tower`, `heroes1` and the five `...Others`.
 `ailment-logs.json` (the ailments-off proof) moved for `field30`, `bosses`, `armyFoes` and `spells`; the rest kept their hashes.
 
 ## Tests

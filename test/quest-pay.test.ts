@@ -1,4 +1,4 @@
-// The stone cut (QUESTS-3, Q2): quest pay set by stars, the shop's smaller chests, the daily chest's and the Calamity's smaller shares,
+// The stone cut (QUESTS-3, Q2): quest pay set by stars, the shop's smaller chests, the daily chest's smaller share (and the retired Calamity's chests, still opened),
 // and quest chests that hold no stones for the easy quests.
 import { test } from 'node:test';
 import { isMythicQuest } from '../src/sim/mythicQuests';
@@ -10,9 +10,8 @@ import { handIn } from '../src/sim/quests';
 import { GIVERS, QUESTS, questById } from '../src/sim/questData';
 import { CROWN_PAY, STONE_PAY, questPay, rewardOf, shareOf, totalQuestStones } from '../src/sim/questPay';
 import { LENGTHS, lengthOf, partsOf, starsOf, storyParts } from '../src/sim/questStars';
-import { CAL_STONES_PER_DRAW, DAILY_CHEST_STONES } from '../src/sim/unlockRules';
-import { clearStones } from '../src/sim/calReward';
-import { setStonesMoved, dayTurn, movedStones } from '../src/sim/hiddenModes';
+import { DAILY_CHEST_STONES } from '../src/sim/unlockRules';
+import { setStonesMoved, dayTurn, movedStones } from '../src/sim/movedStones';
 
 test('the pay table: no stones under three stars; a Short, Long, Chain and Campaign pay as the design says', () => {
   for (const len of LENGTHS) {
@@ -77,17 +76,15 @@ test('a one-star quest handed in with a chest pays the chest with no stones; a t
   }
 });
 
-test("the shop's chests hold 1, 3 and 6 stones; the daily chest 1 and a stone a bonus star; a Calamity draw 1, and its chest half", () => {
+test("the shop's chests hold 1, 3 and 6 stones; the daily chest 1 and a stone a bonus star; an old Calamity chest half", () => {
   assert.deepEqual(SHOP.map((c) => c.stones), [1, 3, 6]);
   assert.equal(DAILY_CHEST_STONES, 1);
-  // (FIRST-HOUR 3: the daily chest's own stones are 1 and one a bonus star, as they were; while the modes are hidden one more is added)
+  // (FIRST-HOUR 3: the daily chest's own stones are 1 and one a bonus star, as they were; the moved stones come on top, `movedStones.ts`)
   setStonesMoved(false);
   assert.equal(chestStones({ at: 3, daily: 20261101, bonus: 2 }), 3);
   setStonesMoved(true);
-  // (LONG-ROAD: with the road on only the Calamity's part is moved, a stone at a time by the chest's date: `movedStones`)
+  // (LONG-ROAD: with the road on only the retired Calamity's part is moved, a stone at a time by the chest's date: `movedStones`)
   assert.equal(chestStones({ at: 3, daily: 20261101, bonus: 2 }), 3 + movedStones('daily', dayTurn(20261101)));
-  assert.equal(CAL_STONES_PER_DRAW, 1);
-  assert.equal(clearStones(0), 2);
   assert.equal(chestStones({ at: 10 }), 3);
   assert.equal(chestStones({ at: 10, half: true }), 2);
   assert.equal(chestStones({ at: 10, dry: true }), 0);
@@ -104,5 +101,6 @@ test("an Eidolon chain pays the Campaign row of the table over its parts: its to
     assert.ok((paid[paid.length - 1].stones ?? 0) >= (paid[0].stones ?? 0), c.id);
     assert.ok(paid.every((r, i) => r.chest === c.parts[i].reward.chest), `${c.id}: the chests are as they were`);
   }
-  assert.ok(CHAIN_STARS.vaelkhar === 5 && CHAIN_STARS.askel === 4);
+  // (CALAMITY-GONE: Vaelkhar's chain, a five-star Campaign, went with the Calamity)
+  assert.ok(CHAIN_STARS.voltara === 5 && CHAIN_STARS.askel === 4 && !('vaelkhar' in CHAIN_STARS));
 });

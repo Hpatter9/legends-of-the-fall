@@ -45,7 +45,8 @@ test('banter is for real traits, five pairs each, and short', () => {
 test('the funny text is there and short enough for a bubble or a line', () => {
   // (STAND-GONE: three loading tips were the Last Stand's, and went with it)
   const limits: [readonly string[], number, number][] = [
-    [FOE_GRUMBLES, 40, 90], [LOADING_TIPS, 27, 130], [RECAP_WIN, 12, 90], [RECAP_LOSS, 12, 90], [RESULT_WIN, 12, 90], [RESULT_LOSS, 12, 90],
+    // (CALAMITY-GONE: the loading tips are 25, its two gone)
+    [FOE_GRUMBLES, 40, 90], [LOADING_TIPS, 25, 130], [RECAP_WIN, 12, 90], [RECAP_LOSS, 12, 90], [RESULT_WIN, 12, 90], [RESULT_LOSS, 12, 90],
   ];
   for (const [list, n, max] of limits) {
     assert.equal(list.length, n);
@@ -75,24 +76,14 @@ test('Duchess says only Mehh and Nom (and, in brackets, what she means), bar the
   for (const id of SCENE_ORDER) for (const sh of SCENES[id].shots) for (const l of sh.lines ?? []) if (l.who === 'duchess') assert.match(l.text, /^(Mehh|Baaaah)\.$/, id);
 });
 
-test('the machines and Gorvak shout in capitals, and the shambler hrrngh', () => {
+// (CALAMITY-GONE: Gorvak, its first herald, shouted in capitals too; his scenes went with it)
+test('the machines shout in capitals, and the shambler hrrngh', () => {
   for (const hero of ['rifleBot', 'siegeBot']) for (const kind of KINDS) for (const t of HERO_QUIPS[hero][kind]) assert.equal(t, t.toUpperCase(), `${hero} ${kind}: ${t}`);
   for (const [a, b] of BANTER.machine) {
     assert.equal(a, a.toUpperCase(), a);
     assert.equal(b, b.toUpperCase(), b);
   }
   for (const kind of KINDS) for (const t of HERO_QUIPS.shambler[kind]) assert.match(t, /hrrngh/i, t);
-  let gorvak = 0;
-  for (const id of SCENE_ORDER) {
-    const cast = SCENES[id].cast;
-    for (const sh of SCENES[id].shots) for (const l of sh.lines ?? []) {
-      if (l.who === 'gorvak' || cast[l.who]?.role === 'unit:calBoss1') {
-        gorvak++;
-        assert.equal(l.text, l.text.toUpperCase(), `${id}: ${l.text}`);
-      }
-    }
-  }
-  assert.ok(gorvak > 8);
 });
 
 test('no new line has curly quotes, dashes, markdown, or the awakening called an ascension', () => {

@@ -1,4 +1,4 @@
-// RELICS-3: the Eidolons' reliquaries (docs/notes/relics-3.md): eighteen relics in six reliquaries of three, found only in the Calamity;
+// RELICS-3: the Eidolons' reliquaries (docs/notes/relics-3.md): eighteen relics in six reliquaries of three, found only in the old Calamity;
 // two of one give a small bonus, all three the bound echo (the War Horn fills 25% faster and that Eidolon's rider lasts half as long again).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,7 +35,7 @@ const heroes = (b: Battle) => b.units.filter((u) => u.side === 'hero' && u.alive
 const foes = (b: Battle) => b.units.filter((u) => u.side === 'foe' && u.alive);
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 
-test('six reliquaries of three, one for each Eidolon, every relic with lore and a rule, found only in the Calamity', () => {
+test('six reliquaries of three, one for each Eidolon, every relic with lore and a rule, found only in the old Calamity', () => {
   assert.deepEqual(EIDOLON_SETS.map((id) => SETS[id].eidolon).sort(), [...EIDOLON_IDS].sort());
   const all = EIDOLON_SETS.flatMap((id) => SETS[id].relics);
   assert.equal(all.length, 18);
@@ -244,11 +244,11 @@ test('Moss Bell: heroes heal 0.5% of their health a second', () => {
   assert.ok(b.relics?.hooks?.regen === 0.005);
 });
 
-test('Void Shard: +12% against the Calamity\'s guardians only; the Sigil quickens ultimates too', () => {
+// (CALAMITY-GONE: the Void Shard's +12% against the Calamity's guardians went with them; its +8% attack stays)
+test('Void Shard: +8% attack, no blow of its own; the Sigil quickens ultimates too', () => {
   const b = withRelics(['voidShard', 'dragonSigil']);
   const x = heroes(b)[0];
-  const guardian = addUnit(b, 'calBoss1', 4, 0);
-  assert.ok(near(relicBlow(b, x, guardian, 1, false), 1.12));
+  assert.equal(relicEffects(['voidShard']).atk, 1.08);
   assert.equal(relicBlow(b, x, foes(b)[0], 1, false), 1);
   const plain = withRelics([]);
   assert.equal(heroes(plain)[0].ultPace, undefined);

@@ -18,7 +18,7 @@ import { FLOORS } from './floorRules';
 import { floorArt, loadFloorArt } from './floorArt';
 import { loadImage } from './loadImage';
 import { statusFrames } from './statusArt';
-import { batFrames } from './zoneLife';
+import { batFrames } from './fieldLife';
 import { boardOutline, DARK_MARGIN, WASH_ABOVE, CLOUD_CROSS_MS, CLOUD_DARK, cloudsFor, LAND_LIGHT, lightsOf, MAX_DARK, rimOf, washFor, WASH_MAX, type LightSpot } from './landRimRules';
 import type { PackKey } from './fxRules';
 import { BAT_CROSS_MS, BAT_FLIT, batsFor, DRIP_EVERY, DRIPS, LAND_AIR, SOAR_MS, SOARERS, soarersFor, critterSpots, DECAL_NAMES, edgeFalls, FLEE_MS, landDecals, markOf, MARK_MS, MARKS_MAX, RETURN_MS, scaredBy, shaftsFor, SMOKE_EVERY, STEP_EVERY, stepPuff, type Critter, type DecalName, type Spot } from './boardLifeRules';

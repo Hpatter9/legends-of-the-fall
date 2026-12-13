@@ -2,7 +2,7 @@
 
 The heroes' equipment is shown with the owner's painted icons instead of the 16x16 DawnLike tiles, wherever equipment is drawn:
 the hero sheet's three slots, the picker (what is worn and the spare pieces), the gear sets' combine list, a chest's reward cards,
-the wave report's gain chips and the Calamity clear card. All of them go through one function, `itemIcon` in `src/equipView.ts`,
+and the wave report's gain chips. All of them go through one function, `itemIcon` in `src/equipView.ts`,
 so the unit info card or any later screen that uses it gets the paintings too. The run's own simple gear (the road's `weapon1..3`
 tiles) and the relics keep their pixel icons: they are not equipment bases and have no paintings yet.
 

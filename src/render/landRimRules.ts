@@ -412,7 +412,7 @@ export const rimNames = (area: Area): string[] => (PICKS[area] ?? []).map((p) =>
  *  land beside it) and for a field too big to be a battlefield. */
 export function rimOf(b: Board): RimTile[] {
   const spec = RIMS[b.area];
-  if (!spec || b.w * b.d > 400 || b.tiles.some((t) => t.scene) || b.props?.length) return [];
+  if (!spec || b.w * b.d > 400 || b.tiles.some((t) => t.scene)) return [];
   const { w, d } = b;
   const salt = b.seed & 0xffff;
   const tiles: RimTile[] = [];

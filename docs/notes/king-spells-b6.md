@@ -55,7 +55,6 @@ The default ruler's loadout is the change, not the Decree: with `BOT_DECREE=0` t
 | Golem Forge `start` | 27.6 | **28.2** | toward 6.8 tries at 65 (28.9), held by the level-80 test |
 | The tiers' `answer` (Hard, Elite, Legendary, Mythic) | 1.18, 1.18, 3.3, 3.26 | **1.3, 1.3, 3.63, 3.59** | x1.1 on every tier: see below |
 | `DAILY_START` | 0.785 | **0.8** | see below |
-| Calamity `CAL_SCALE.start` | 0.66 | **0.7** | see below |
 
 - Every army keeps its `xpStart`, so a run pays the XP it did.
 - **The tiers**: the harder tiers scale from each army's own `tierStart`, not its Normal `start`. Raising Normal put the Infernal Host's
@@ -68,10 +67,6 @@ The default ruler's loadout is the change, not the Decree: with `BOT_DECREE=0` t
   - the old bot: 86% of dates cleared with hearts, 69% without;
   - the new bot: 91% and 79%;
   - trials at 0.84 (80% / 65%) and 0.81 (84% / 65%), and 0.8 (**86% / 71%**).
-- **The Calamity** (`npm run balance -- --no-tables --calamity`, 30 runs, no castle):
-  - the runs that reached map 2: 19 with the old bot, 25 with the new;
-  - full clears: 1 with the old bot, 2 with the new;
-  - at 0.7: **21** reached map 2, and 1 cleared.
 
 ## 2b. Re-measured on main 0.347.0 (the director's ask)
 
@@ -96,8 +91,6 @@ back for its runs):
 - The Infernal Host's Mythic lift went from 0.95 to **1.05**, so the default ruler's player with every talent still needs more than a try and a half
   at level 100 (`test/difficulty.test.ts`).
 - **The daily** (112 dates): 75% / 61% for the old bot. The new bot cleared 83% / 71% at 0.8 and **76% / 63% at 0.83**.
-- **The Calamity**: the old bot at main's 0.66 reached map 2 in 16 of 30 runs, with none cleared. The new bot at 0.7 reached it in 19 and
-  cleared 1, within the noise of 30 runs, so it stays.
 - **Shared with the gear worker** (its batch 8 is balance, against the old bot). The gear worker owns `RUNE_SCALE` and `SLOT_SCALE`, and also
   moves `DAILY_START` and the Beasts' start for gear. These spells deltas are ratios on its values: `DAILY_START` x1.057 and the Beasts x1.025.
   Whichever lands second composes them and re-checks the daily and the bare five at 23. The other knobs here are this batch's alone.
@@ -112,7 +105,7 @@ and the default ruler alone is the measure for now.
 - **Identity fixtures re-recorded: `daily`**, in `test/fixtures/ailment-logs.json` and `test/fixtures/spells-identity.json`, for
   `DAILY_START`, a constant, as SPELLS-RETUNE did. The proofs put the raised army strengths back by value, and their bots
   cast nothing, so no other scenario moved.
-- Every other difficulty bar (`armies`, `army-pace`, `armyStars`, `difficulty`, `calamity`) passes unchanged on the new bot.
+- Every other difficulty bar (`armies`, `army-pace`, `armyStars`, `difficulty`) passes unchanged on the new bot.
 
 ## 4. For the owner
 

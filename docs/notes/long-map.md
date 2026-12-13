@@ -2,7 +2,7 @@
 
 The 15 waves of an army are 15 sections of one winding road. Each wave is still fought on one section of its own, 7 across
 by 9 deep, so the sim's fights, pathing and balance are the same as before; the road is the renderer's picture of the waves
-so far. Only armies have it: the daily, the tower and Calamity keep a fresh board for each fight.
+so far. Only armies have it: the daily keeps a fresh board for each fight.
 
 ## The sim (`src/sim/chain.ts`, pure)
 

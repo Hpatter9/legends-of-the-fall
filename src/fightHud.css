@@ -495,7 +495,7 @@ body.deployInspect #deployLive { height: var(--inspect-h, 230px); min-height: 18
 .rsPlate.under::before { bottom: auto; top: -5px; transform: translateX(-50%) rotate(225deg); }
 .rsName { font: 400 13px/15px var(--body); color: #ffe7b0; overflow: hidden; text-overflow: ellipsis; }
 .rsName em { font-style: normal; color: #ffd36a; }
-.rsStats { color: #9cf08a; font-family: var(--body); overflow: hidden; text-overflow: ellipsis; }
+.rsStats { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 7px; font-size: 11px; color: #9cf08a; font-family: var(--body); overflow: hidden; text-overflow: ellipsis; }
 .rsEarned { display: flex; align-items: center; gap: 4px; color: #ffe08a; white-space: normal; }
 .rsEarned img { flex: none; object-fit: contain; }
 .rsEarned.skill { color: #bfe6ff; }

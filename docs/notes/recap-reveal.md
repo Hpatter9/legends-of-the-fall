@@ -18,8 +18,7 @@ drop that lands in one of the counted places shows, whichever system paid it:
   Epic);
 - relics (`Run.relics`);
 - unlock shards (`Meta.unlock`, only a rise: a hero who joins has its shards taken off) and rank shards (`Meta.shards`);
-- XP tomes by size (`Meta.tomes`) and summoning stones (`Meta.stones`);
-- a Calamity's ores kept on the run (`run.tower.ores`).
+- XP tomes by size (`Meta.tomes`) and summoning stones (`Meta.stones`).
 
 The army's rift ores and caches are left out: the card's own ore row (`#oreDrop`) already shows them. Gold and crowns stay in the
 pay line. Two of the same thing are one entry, ×2 (`gainText`: "Steel Blade (Rare) ×2", "Silver chest", "3 Hexquartz",
@@ -36,10 +35,8 @@ top of the screen at 393x852. They fade in one by one; with reduced motion they 
 
 ## The end recap keeps only what lasts
 
-`recapDetail` (`src/recapView.ts`) no longer has the **Spoils found** list (and its `noSpoils` option is gone), and the spire's
-summary no longer lists "Equipment found" (`towerView.ts`): the run's gear and relics leave with the run. The recap still shows
-crowns, chests, the XP and levels gained, the wave strip and the company's work; the spire's and the Calamity's summaries keep
-their chests and rift ores. `RunRecap.found` is still written (`noteWave`, capped at `RECAP_FOUND`) so saves and other branches
+`recapDetail` (`src/recapView.ts`) no longer has the **Spoils found** list (and its `noSpoils` option is gone): the run's gear and relics leave with the run. The recap still shows
+crowns, chests, the XP and levels gained, the wave strip and the company's work. `RunRecap.found` is still written (`noteWave`, capped at `RECAP_FOUND`) so saves and other branches
 that write it carry on; nothing shows it now.
 
 ## An earned hero walks in

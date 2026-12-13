@@ -83,7 +83,7 @@ test('a run\'s fight rolls for her only when the page asks, and never in the mod
 });
 
 test('the modes with a party may have her, and no other', () => {
-  for (const kind of ['army', 'daily', 'tower', 'calamity'] as const) assert.ok(duchessModeOk({ kind } as never), kind);
+  for (const kind of ['army', 'daily', 'road'] as const) assert.ok(duchessModeOk({ kind } as never), kind);
   assert.equal(duchessModeOk({ kind: 'quest' } as never), false);
 });
 

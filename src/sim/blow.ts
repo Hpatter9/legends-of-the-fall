@@ -14,7 +14,7 @@
 // The foes use their family's block (`foeStatsOf`). Batches 4 to 6 held three things back so that no mode moved before the joint rebalance:
 // a boss's +2 to hit and AC, the families' difference (`blowFit` fitted it out) and the foes' own proficiency (they were matched to the
 // heroes' growth, `matchOf`). The joint rebalance (docs/notes/joint-rebalance.md, `JOINT` in `stats.ts`) switches all three on: a foe fights
-// at its army tier's proficiency (Normal +2 to Mythic +6), or its depth's in the spire and the Calamity (`Boost.prof`), a
+// at its army tier's proficiency (Normal +2 to Mythic +6, `Boost.prof`), a
 // boss with its block, and a family's block moves what it deals and takes. A hero's summon takes the block of its kind's family and the
 // heroes' own growth.
 //

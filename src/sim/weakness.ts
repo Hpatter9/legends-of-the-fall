@@ -14,7 +14,6 @@ import type { BossWarning } from './bossAttacks';
 import { readsKind } from './bookData';
 import { hasAil } from './ailments';
 import { FOES } from './foes';
-import { CAL_BOSS_FOES } from './calamityBosses';
 
 /** The switch (tools and tests turn it off to measure the fights without the weaknesses). */
 export const WEAK = { on: true };
@@ -59,16 +58,10 @@ export const WEAKNESS: Readonly<Record<string, WeakRule>> = {
   oniKing: daze(),
   sapphireColossus: sapped('burn'),
   forgeTitan: sapped('chill'),
-  calBoss1: shelter('water'),
-  calBoss2: sapped('burn'),
-  calBoss3: cracks('devout', 3, 0.2),
-  calBoss4: daze(),
-  calBoss5: sapped('chill'),
-  calBoss6: cracks('martial', 8, 0.15),
 };
 
 export const weaknessOf = (id: string): WeakRule | undefined => (WEAK.on ? WEAKNESS[id] : undefined);
-export const bossName = (id: string): string => FOES[id]?.name ?? CAL_BOSS_FOES[id]?.name ?? id;
+export const bossName = (id: string): string => FOES[id]?.name ?? id;
 
 const CALLING_WORDS: Record<Calling, { a: string; heroes: string }> = {
   martial: { a: 'steel', heroes: 'martial heroes (those who read manuals)' },

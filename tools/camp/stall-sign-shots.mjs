@@ -1,7 +1,7 @@
 // Hester's sign shots: TAG=sign|visitor SIZES=393,360,412 node tools/camp/stall-sign-shots.mjs (build with `npm run web` first)
 // Writes docs/samples/int-328/camp-<tag>-<w>.png; TAG=visitor puts the caravan in town.
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 mkdirSync('docs/samples/int-328', { recursive: true });
 const srv = serve();
 const browser = await launch();

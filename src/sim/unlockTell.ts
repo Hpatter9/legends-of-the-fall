@@ -5,15 +5,11 @@
 // told the same thing are gone. The rest keep the one announcer they had. The page asks `tellsByCard` before telling anything, and
 // the test (`test/unlock-tell.test.ts`) holds the table to the films. Pure: no Pixi, no DOM.
 
-import type { Meta } from './meta';
 import type { Reveal } from './sceneKit';
-import { ascUnlocked } from './ascension';
 
 /** The kinds of thing a player can unlock. */
 export type UnlockKind =
   | 'army' // the next army, opened by an army's clear and the stars
-  | 'calamity' // the Calamity, opened by the stars
-  | 'ascension' // the next Ascension level, opened by clearing the Calamity at the highest level open
   | 'building' // a castle building raised for the first time
   | 'spellbook' // the Chapel consecrated (its rooms; the King page has been open from the start since KING-FIRST 4)
   | 'awaken' // a hero's first awakening
@@ -39,8 +35,6 @@ export type Announcer = 'card' | 'binding' | 'heroReveal' | 'burst' | 'toast' | 
 
 export const UNLOCK_TELLS: Readonly<Record<UnlockKind, Announcer>> = {
   army: 'card',
-  calamity: 'card',
-  ascension: 'card',
   building: 'card',
   spellbook: 'card',
   awaken: 'card',
@@ -59,12 +53,8 @@ export const UNLOCK_KINDS = Object.keys(UNLOCK_TELLS) as UnlockKind[];
 /** The kind of unlock a film's reveal tells. */
 export function unlockOfReveal(r: Reveal): UnlockKind {
   switch (r.kind) {
-    case 'mode':
-      return 'calamity';
     case 'nextArmy':
       return 'army';
-    case 'ascension':
-      return 'ascension';
     case 'building':
       return r.site === 'chapel' ? 'spellbook' : 'building';
     case 'awaken':
@@ -78,6 +68,3 @@ export function unlockOfReveal(r: Reveal): UnlockKind {
 
 /** Whether the end card tells this unlock (and nothing else does). */
 export const tellsByCard = (k: UnlockKind): boolean => UNLOCK_TELLS[k] === 'card';
-
-/** Whether a Calamity cleared at `level` has just opened the next Ascension level (it was the highest open, and not the last). */
-export const ascOpenedBy = (level: number, m: Pick<Meta, 'calamity'>): boolean => ascUnlocked(m) === level + 1;

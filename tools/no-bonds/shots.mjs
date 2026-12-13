@@ -8,7 +8,7 @@
 //
 //   npm run web && node tools/no-bonds/shots.mjs            (ROOT=<a build> TAG=before- AFTER=0 for a build from before)
 import { mkdirSync } from 'node:fs';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const ROOT = process.env.ROOT ?? 'out/web';
 const OUT = process.env.OUT ?? 'docs/samples/no-bonds';

@@ -20,15 +20,9 @@ import { canOffer, handIn, heroesOwnedFor, noteQuests, offerTales, refreshOffers
 import { takeRead } from './questHelp';
 import { castOf, questBattleById, TALE_BATTLES } from '../src/sim/questBattles';
 import { guestKinds } from '../src/sim/guest';
-import { hireable } from '../src/sim/climb';
 import { armyRun } from '../src/sim/run';
-import { calamityRun } from '../src/sim/modes';
 import type { Scene } from '../src/sim/sceneKit';
-import { FOE_ENTRIES } from '../src/sim/codex';
-import { setModesHidden } from '../src/sim/hiddenModes';
-
-// (the Calamity is hidden in the game for now; this file tests its own rules, which stay, so it shows it: docs/notes/hide-modes.md)
-setModesHidden(false);
+import { FOE_ENTRIES, shownEntries } from '../src/sim/codex';
 
 const DAY = 20261101;
 const clear = (m: Meta, ...ids: string[]) => ids.forEach((id) => (m.armies[id] = { ...recordOf(m, id), clears: 1 }));
@@ -85,14 +79,11 @@ test('no quest offered to a save without a secret hero names it, nor does its pa
   assert.ok(checked > 1000);
 });
 
-test('a secret hero is never a guest or a Calamity hire while it is hidden', () => {
+test('a secret hero is never a guest while it is hidden', () => {
   const m = startedMeta(11);
   const run = armyRun(77, 'orcs', m.party);
   run.hide = secretsOf(m);
   for (const k of guestKinds(run)) assert.ok(!isSecret(m, k), k);
-  const cal = calamityRun(78, m, m.unlocked[0], 0);
-  cal.hide = secretsOf(m);
-  for (const k of hireable(cal)) assert.ok(!isSecret(m, k), k);
   // (a run without the field, an old save's or a tool's, draws from every hero as before)
   delete run.hide;
   assert.ok(guestKinds(run).some((k) => isSecret(m, k)));
@@ -231,13 +222,11 @@ const talesByGiver = (): QuestDef[][] => {
   for (const q of TALE_QUESTS) by.set(q.giver, [...(by.get(q.giver) ?? []), q]);
   return [...by.values()];
 };
-/** A save far enough on for every tale to open: every army cleared, the old climb and the Calamity open and the Calamity cleared at
- *  ascension 1, and every foe of the bestiary met. */
+/** A save far enough on for every tale to open: every army cleared (and on Elite), and every foe of the bestiary met. */
 const farOn = (seed: number): Meta => {
   const m = startedMeta(seed);
   clear(m, 'orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems');
-  m.opened = ['tower', 'calamity'];
-  m.calamity = { best: 6, clears: 2, asc: 1 };
+  for (const id of Object.keys(m.armies)) m.armies[id] = { ...m.armies[id], first: 0b111 };
   m.codex = { ...(m.codex ?? { met: [], kills: {} }), met: FOE_ENTRIES.flatMap((e) => e.defs) };
   return m;
 };
@@ -266,24 +255,27 @@ test('all ten tales play through: closed on a new save, open far on, each part a
   }
 });
 
-test('the new needs: a Calamity cleared at an ascension, and a share of the bestiary met', () => {
+test('the new needs: six armies and an Elite clear, and a share of the bestiary met', () => {
   const m = startedMeta(63);
   const eyrie = questById('taleEyrieAsh')!;
   const star = questById('taleStarMargins')!;
   assert.ok(!canOffer(m, eyrie) && !canOffer(m, star));
-  m.calamity = { best: 6, clears: 1 };
-  assert.ok(!canOffer(m, eyrie), 'a plain clear is ascension 0');
-  m.calamity.asc = 1;
+  // (CALAMITY-GONE: the Eyrie's tale asked for a Calamity cleared at Ascension 1; it asks for what it asked while the Calamity was hidden)
+  clear(m, 'orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres');
+  assert.ok(!canOffer(m, eyrie), 'six armies on Normal are not enough');
+  m.armies.orcs = { ...m.armies.orcs, first: 0b111 };
   assert.ok(canOffer(m, eyrie));
-  const need = Math.ceil(FOE_ENTRIES.length * 0.35);
-  m.codex = { ...(m.codex ?? { met: [], kills: {} }), met: FOE_ENTRIES.slice(0, need - 1).map((e) => e.defs[0]) };
+  // (the share is of the entries the bestiary lists: the Nemesis War's elites are not among them)
+  const shown = shownEntries();
+  const need = Math.ceil(shown.length * 0.35);
+  m.codex = { ...(m.codex ?? { met: [], kills: {} }), met: shown.slice(0, need - 1).map((e) => e.defs[0]) };
   m.bosses = [];
   assert.ok(!canOffer(m, star), 'one short of a third');
-  m.codex.met.push(FOE_ENTRIES[need - 1].defs[0]);
+  m.codex.met.push(shown[need - 1].defs[0]);
   assert.ok(canOffer(m, star));
 });
 
-test("the tales' goals count what they say: the Yokai on Elite, the Legion's foes, the crows, the Calamity's deep guardians", () => {
+test("the tales' goals count what they say: the Yokai on Elite, the Legion's foes, the crows, the bosses of Hard", () => {
   const m = farOn(64);
   m.quests = { active: [], offers: [], done: [] };
   offerTales(m, DAY);
@@ -296,11 +288,13 @@ test("the tales' goals count what they say: the Yokai on Elite, the Legion's foe
   assert.ok(takeRead(m, 'taleBannerCrows', DAY));
   noteQuests(m, { ...won(''), kills: [...Array(20).fill('yokaiCrow'), ...Array(10).fill('yokaiSeer'), ...Array(9).fill('yokaiFox')] });
   assert.ok(handIn(m, 'taleBannerCrows', DAY), 'thirty crows, the foxes not counted');
-  // (the Calamity's guardians count from the fourth map on)
-  noteQuests(m, { ...won(''), mode: 'calamity', map: 3 });
-  assert.equal(m.quests.active.find((a) => a.id === 'taleClockStopped')!.progress, 0, 'the third map is too shallow');
-  noteQuests(m, { ...won(''), mode: 'calamity', map: 4 });
-  noteQuests(m, { ...won(''), mode: 'calamity', map: 6 });
+  // (CALAMITY-GONE: the Clockwork tale counted the Calamity's deep guardians; it counts the bosses of Hard, as it did while the
+  //  Calamity was hidden)
+  const clock = () => m.quests!.active.find((a) => a.id === 'taleClockStopped')!.progress;
+  const was = clock();
+  noteQuests(m, { ...won(''), mode: 'army', army: 'orcs', tier: 0, bosses: ['orcWarlord'], boss: true });
+  assert.equal(clock(), was, 'a Normal boss is not a Hard one');
+  for (let i = was; i < 4; i++) noteQuests(m, { ...won(''), mode: 'army', army: 'orcs', tier: 1, bosses: ['orcWarlord'], boss: true });
   assert.ok(handIn(m, 'taleClockStopped', DAY));
   // (the undead: any of the Legion's foes, won or lost)
   const u = farOn(65);

@@ -97,7 +97,7 @@ rewards against the real pay for every quest, old saves, every part of every Eid
 - **"Standing"** cannot be paid by a quest (`Reward` has no such field), so there is no row for it; gear, runes and relics neither.
   If a quest's chest holds them they show when the chest is opened.
 - **The first Eidolon chain's story line names the Calamity** ("They burned when the Calamity came"): it is the chain's own text,
-  lore of the past and not a pointer at the hidden mode, as round 2 of the first-hour pass left it.
+  lore of the past in the plain sense of the word and not a pointer at any mode, as round 2 of the first-hour pass left it.
 - **An auto-replay** shows no card for a chain's part, as it showed no piece card.
 
 ## Round 2: the director's calls, and one quest and one battle played through

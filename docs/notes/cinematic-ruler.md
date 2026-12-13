@@ -6,7 +6,7 @@ The owner: "The king needs to be replaced in the cinematics to the new ones we'r
 
 | Place | Art it uses | State |
 | --- | --- | --- |
-| Every scene's figure `unit:standKing` (`sceneView.ts`: the opening's "That is you", the Calamity and event scenes in `sceneEvents.ts`, `sceneFamilies.ts`, `cineMoments.ts`, `sceneScripts.ts`) | The chosen ruler's 32 frames (`rulerTextures`), name and words from `rulerOf` / `rulerWords` | Already the chosen ruler. The default, The King, is the ninth ruler's own atlas (`the_king.png`), not the old sprite. |
+| Every scene's figure `unit:standKing` (`sceneView.ts`: the opening's "That is you", the event scenes in `sceneEvents.ts`, `sceneFamilies.ts`, `cineMoments.ts`, `sceneScripts.ts`) | The chosen ruler's 32 frames (`rulerTextures`), name and words from `rulerOf` / `rulerWords` | Already the chosen ruler. The default, The King, is the ninth ruler's own atlas (`the_king.png`), not the old sprite. |
 | A line spoken by `face:ruler` (the Crown's herald: `eidolonChainData.ts`, e.g. the Dry Storm prologue) | Was `messenger-face.png`, a stock messenger, for every ruler | **Fixed**: now the chosen ruler's head and shoulders, cut from the first idle frame (`rulerPortraitTexture`). |
 | Royal quest cards (`questCard.ts` `faceOf('ruler')`) | The chosen ruler's sheet frame | Already the chosen ruler. |
 | Castle throne | `rulerSeatTexture`, `thrones.png` | Already the chosen ruler. |

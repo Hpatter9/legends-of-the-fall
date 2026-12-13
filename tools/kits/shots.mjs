@@ -1,7 +1,7 @@
 // The hero kits' shots and checks (COMBAT-002): the fight's hero bar at the three upright sizes, a glowing ready portrait, a tapped ultimate, Auto on,
 // and a few signature kits in action; page errors are checked throughout. Run after `npm run web`: node tools/kits/shots.mjs [only]
 // Writes docs/samples/hero-kits-*.png.
-import { serve, launch, boot as plainBoot, calamityFight } from '../battle-ui/lib.mjs';
+import { serve, launch } from '../battle-ui/lib.mjs';
 import { mkdirSync } from 'node:fs';
 import * as esbuild from 'esbuild';
 
@@ -30,7 +30,7 @@ async function bootFight(w, h, party, level, seed = 5) {
     localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: party, party, pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp, bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [] }));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false }));
-    localStorage.setItem('legends.tips', JSON.stringify(['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'retry', 'recycle', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'autoReplay']));
+    localStorage.setItem('legends.tips', JSON.stringify(['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'retry', 'recycle', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'autoReplay']));
   }, [party, xp]);
   await page.goto(`http://localhost:8139/?seed=${seed}`);
   await page.waitForTimeout(2500);
@@ -131,23 +131,6 @@ if (!only || only === 'locked') {
   check('no page errors (locked)', errors.length === 0, errors.join('|'));
   await ctx.close();
 }
-
-// the Calamity's fights carry the same bar
-if (!only || only === 'calamity')
-  for (const [w, h] of SIZES) {
-    const { ctx, page, errors } = await plainBoot(br, w, h);
-    // (no cinematic over the fight)
-    await page.evaluate(() => localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false })));
-    await calamityFight(page);
-    await page.evaluate(() => document.getElementById('fight').click());
-    await page.waitForTimeout(2500);
-    await hold(page, true);
-    const bar = await page.evaluate(() => ({ tiles: document.querySelectorAll('#heroBar .hb').length, h: document.getElementById('heroBar').getBoundingClientRect().height, overflow: document.documentElement.scrollWidth > innerWidth }));
-    check(`the Calamity's fight has the hero bar (${w})`, bar.tiles >= 1 && bar.h > 0 && !bar.overflow, JSON.stringify(bar));
-    await page.screenshot({ path: out('calamity', w) });
-    check(`no page errors (calamity ${w})`, errors.length === 0, errors.join('|'));
-    await ctx.close();
-  }
 
 // signature kits in action: the hero's pool kept full and skill 2 owed its turn, until what the skill leaves on the field is seen
 const KITS = [

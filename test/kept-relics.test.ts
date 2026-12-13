@@ -47,7 +47,8 @@ test('twenty relics: five Common, six Rare, four Epic, two Legendary, three Uniq
   for (const id of KEPT_IDS) {
     assert.ok(KEPT[id].lore && KEPT[id].name, id);
     for (let r = 1; r <= ranksOf(id); r++) assert.ok(keptRule(id, r).length > 10, `${id} ${r}`);
-    if (KEPT[id].rarity === 'unique') assert.ok(KEPT[id].feat, id);
+    // (a Unique has its feat, but Karnok's Hourglass, whose feat went with the Calamity: CALAMITY-GONE)
+    if (KEPT[id].rarity === 'unique') assert.ok(KEPT[id].feat || id === 'karnokHourglass', id);
   }
   // (ranks step evenly from I to V)
   assert.equal(rankValue('squireSignet', 'atk', 1), 0.06);

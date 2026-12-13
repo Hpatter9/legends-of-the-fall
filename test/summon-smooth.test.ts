@@ -67,7 +67,7 @@ test('every unit sheet has its idle box in the table made at build time, and the
 
 test('a draw does not restyle or redraw the whole page: the rules that made it do so are gone', () => {
   // (no rule asks the body about a `hidden` attribute anywhere under it: only of its own children)
-  for (const f of ['src/cinematics.css', 'src/sanctuary.css', 'src/pixel.css']) {
+  for (const f of ['src/cinematics.css', 'src/pixel.css']) {
     const css = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     for (const m of css.matchAll(/body:has\(([^>\s][^)]*\[hidden\][^)]*)\)/g)) assert.fail(`${f}: body:has(${m[1]}) is asked of every descendant`);
   }

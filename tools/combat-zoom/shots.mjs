@@ -44,7 +44,7 @@ await page.addInitScript(([owned, xp]) => {
   if (sessionStorage.getItem('cz-set')) return;
   sessionStorage.setItem('cz-set', '1');
   localStorage.clear();
-  localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'tower', 'castle'] }));
+  localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'castle'] }));
   localStorage.setItem('lotf-tips-off', '1');
   localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false }));
 }, [PARTY, xpAt(20)]);

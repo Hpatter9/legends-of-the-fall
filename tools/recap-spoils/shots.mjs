@@ -1,20 +1,13 @@
 // RECAP-SPOILS review in the built game (docs/notes/hud-faces.md; a copy of tools/jrpg-recap/shots.mjs): an army run with a big haul in
 // its second wave, ending in the run's end recap (the painted faces, the MVP's art, the spoils page: no gold, money, gear, items; no
-// wave strip) and a spire climb's last fight, at the three upright sizes.
+// wave strip), at the three upright sizes.
 // Usage: node tools/recap-spoils/shots.mjs [width|all] [port]  (serves out/web; screenshots to docs/samples/recap-spoils-*.png)
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { mkdirSync } from 'node:fs';
-import * as esbuild from 'esbuild';
 import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
-// (a fresh spire climb, made with the sim's own functions: `tools/wave-recap/saves.ts`)
-mkdirSync('out/shots', { recursive: true });
-await esbuild.build({ entryPoints: ['tools/wave-recap/saves.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/jr-saves.mjs', logLevel: 'error' });
-const S = await import('../../out/shots/jr-saves.mjs');
-const SPIRE = (party) => JSON.stringify(S.spire(21, party));
 const only = process.argv[2] && process.argv[2] !== 'all' ? process.argv[2] : '';
 const PORT = Number(process.argv[3] ?? 9023);
 const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/json', opus: 'audio/ogg', ogg: 'audio/ogg', css: 'text/css' };
@@ -55,7 +48,7 @@ async function newPage(w, h, meta) {
   await page.addStyleTag({ content: hideQuips });
   return { ctx, page, errors };
 }
-const baseMeta = (party, xp) => ({ seed: 7, crowns: 1200, unlocked: party, party: party.slice(0, 5), heroesSeen: party, pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp, bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['tower', 'castle'] });
+const baseMeta = (party, xp) => ({ seed: 7, crowns: 1200, unlocked: party, party: party.slice(0, 5), heroesSeen: party, pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp, bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['castle'] });
 
 async function shot(page, w, checks, name, sel) {
   await page.screenshot({ path: `docs/samples/recap-spoils-${name}-${w}.png` });
@@ -186,29 +179,6 @@ try {
     await page.waitForTimeout(500);
     assert.deepEqual(errors, []);
     await ctx.close();
-
-    // ---- a spire climb that ends on its floor: the fight's own card is the results screen (no end recap follows it)
-    {
-      const p = await newPage(w, h, baseMeta(PARTY, xp));
-      results.push({ w, h, spire: true, checks, errors: p.errors });
-      await p.page.evaluate((json) => { const g = window.__game; g.home.go(() => g.resumeSlot(JSON.parse(json))); }, SPIRE(PARTY));
-      await p.page.locator('#towerMap').waitFor({ state: 'visible', timeout: 60000 });
-      await p.page.evaluate(() => { const g = window.__game; const t = g.run.tower; const n = t.map.find((x) => x.row === t.row && x.kind === 'fight') ?? t.map.find((x) => x.row === t.row); g.towerView.goTo(n.id); });
-      await p.page.locator('#fight').waitFor({ state: 'visible', timeout: 120000 });
-      await p.page.click('#fight'); await p.page.waitForTimeout(1500);
-      await p.page.evaluate(() => { const g = window.__game; for (const u of g.b.units) if (u.side === 'hero') { u.hp = 0; u.alive = false; } });
-      await p.page.waitForFunction(() => document.getElementById('result').classList.contains('jr') && !document.getElementById('result').hidden, null, { timeout: 60000 });
-      await p.page.waitForFunction(() => document.querySelector('#jrBody').classList.contains('done'), null, { timeout: 120000 });
-      await p.page.waitForTimeout(300);
-      await shot(p.page, w, checks, 'spire-end', '#result');
-      const sp = await p.page.evaluate(() => ({ title: document.querySelector('#jrHead .jrTitle')?.textContent, sub: document.querySelector('#jrHead .jrSub')?.textContent, rows: document.querySelectorAll('#jrBody .jrRow').length, next: document.getElementById('next').textContent }));
-      checks.push({ name: 'spire-end', ...sp });
-      assert.equal(sp.title, 'DEFEAT');
-      assert.ok(sp.rows >= 1);
-      assert.deepEqual(p.errors, []);
-      await p.ctx.close();
-    }
-
   }
   // ---- reduced motion at 393: the run's end recap shows its end values at once, no count
   if (!only || only === '393') {

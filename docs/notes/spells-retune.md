@@ -3,12 +3,12 @@
 Release 0.291.0 made the fight's Auto switch cast the king's spells as well as the ultimates (`auto-cast.md`). Every balance table had been
 measured by a greedy bot that never cast a spell, so the fights became much easier than the tables said (Orcs Normal at level 1 went from
 13% to 73% cleared in one try, a fresh save's daily from 77% to every date). The owner's decision: **keep Auto as smart as it is, and retune the
-armies (and the daily and the Calamity where they move) so the difficulty targets hold for a player who casts.**
+armies (and the daily where it moves) so the difficulty targets hold for a player who casts.**
 
 ## 1. The balance tools cast by default
 
 - `tools/autoplay.ts`: `botSpells.on` is now **on by default**, so every greedy player (`playArmy`, `playDaily`, `playFinal`, the climbs of
-  `playTower` and `playCalamity`) sets `autoSpells` on each fight, as the page's Auto does, and casts through the same chooser (`autoCast.ts`).
+  `playTower`) sets `autoSpells` on each fight, as the page's Auto does, and casts through the same chooser (`autoCast.ts`).
   `BOT_SPELLS=0` in the environment turns it off (the bot every table before 0.292 was measured with); `BOT_LOADOUT=heal,meteor,haste` fixes
   the loadout.
 - The bots that play their own fights cast too: `tools/army-pace/pace.ts`, `tools/merge-two/pace.ts`, the whole-run table of `tools/balance.ts`
@@ -52,10 +52,9 @@ wins. The cells are the earlier notes' own:
 | `xpStart` of every army | | raised with `start` (first four: the old `start`) | a run pays the XP it did, so the level pace is as it was (`armyXpShare`) |
 | A tier's `answer` (Hard, Elite, Legendary, Mythic) | none, none, 2.8, 2.76 | **1.18, 1.18, 3.3, 3.26** | one x1.18 on every tier above Normal; XP is taken back out as before. Elite at x1.12 put its attack under Hard's on the last three armies, so one factor for all four keeps their order as it was |
 | `DAILY_START` | 0.565 | **0.76** | the daily's foes, the bosses with them |
-| Calamity `CAL_SCALE.start` | 0.435 | **0.6** | |
 
 The Normal values were bisected with `node tools/spells-retune/run.mjs tune` (5 steps), the tier factor from x1.15 and x1.3 trials, the daily
-and the Calamity from two or three trials each. Each tier still stands over the one below in hp and attack on every army (the
+from two or three trials. Each tier still stands over the one below in hp and attack on every army (the
 smallest margin is 2.2%, the Infernal Host's Hard attack).
 
 ## 4. Before and after
@@ -107,8 +106,6 @@ on main's numbers, "Spells" the casting bot on main's numbers, "Retuned" the cas
 | --- | --- | --- | --- |
 | Daily, fresh save, with hearts / without (`npm run daily-rate -- --days 112`) | 71% / 50% | 100% / 98% | 72% / 52% |
 | Daily, levelled save at 30 / 50 (`node tools/ult-charge/run.mjs 40 --only daily`, 80 dates; main vs this branch) | 69% / 66% | - | 58% / 59% |
-| Calamity, no castle: mean maps, map 2 reached, full clears (30 runs) | 1.53, 53%, 3% | 2.10, 93%, 17% | 1.53, 53%, 0% |
-| Calamity, maxed castle | 1.50, 50%, 0% | 2.07, 97%, 10% | 1.43, 47%, 0% |
 
 ## 5. Tests (an owner-approved change of requirement)
 
@@ -117,11 +114,9 @@ Changed because the rule did:
 
 - `test/army-pace.test.ts`: the first four armies' Normal strength is SPELLS-RETUNE's (0.58, 1.7, 2.17, 2.52) with their old `start` as
   `xpStart`, and every army, the first four included, pays its old XP.
-- `test/calamity.test.ts` ("a full Calamity clear leaves the starting hero well past level 20"): a full clear is as rare as it was (one run in
-  30 to 100), and none of the first 40 seeds clears now, so seed 116, which does, is tried first. The bar (past level 20) is as it was.
 - **Identity fixtures re-recorded: `daily`**, in `test/fixtures/ailment-logs.json` and `test/fixtures/spells-identity.json`, for
-  `DAILY_START`, which is a constant. Every other scenario keeps its hash: the proofs put the raised army strengths and
-  `CAL_SCALE.start` back by value, as they already did for LATE-RETUNE, and their bots cast nothing.
+  `DAILY_START`, which is a constant. Every other scenario keeps its hash: the proofs put the raised army strengths
+  back by value, as they already did for LATE-RETUNE, and their bots cast nothing.
 
 ## The owner's answers: the late three harder again
 

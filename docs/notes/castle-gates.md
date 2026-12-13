@@ -94,7 +94,7 @@ not shown while the builders are busy, before the building's stars, or once ever
   - reveals play where a relic is won (the chest, Hester's, the Altar's pull as it lands), not when the Reliquary is next opened;
   - a socket or a pull is saved at once;
   - the army's page names its relic ("Relic: 6 Blooded Whetstone shards", and "+ 8 of a Legendary" on Legendary);
-  - while the Calamity is hidden, the Gloaming Dealer is not named and the Hourglass's feat says "Not yet";
+  - the Hourglass's feat says "Not yet";
   - the Eidolons' Boon sets are Hoards ("Askel's Hoard"), so "Reliquary" means one thing;
   - the chests' lines say "N relic shards · <relic>";
   - the Sanctum's stray Altar door is retired for a line saying the Altar is in the Reliquary.
@@ -142,7 +142,7 @@ ChatGPT.
 - `npm test -- castle-gates`: 11 tests (the rule, the order and the stars, the build list, the map, the shut card, relics before the
   Reliquary, the Hall and the chains, the spells, an old save's settle, the seal and the army's relic, the camp's pointer).
 - Coverage updated to the owner's change:
-  - `kept-relics-ui`: the flourish never pins to an edge, the Altar's door, the Dealer;
+  - `kept-relics-ui`: the flourish never pins to an edge, the Altar's door;
   - `keep-map`: ten buildings, 47 looks, the Shrine's stand-in, the gates first in the list;
   - `hall-keep`: the Hall raised for an old save;
   - `castle`: an old save's Sanctum and Hall;

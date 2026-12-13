@@ -1,4 +1,4 @@
-# Developer grant and the chaos level
+# Developer grant
 
 **Gone before release (RELEASE-TRIM, [release-trim.md](release-trim.md)):** the Developer page is in no build now, the web's and the GitHub app's included; this note is kept as the record.
 
@@ -16,13 +16,6 @@ Settings has a **Developer** row (`devRow` in `src/settings.ts`) with four butto
 
 The row's hint then says what was given. The game saves at once and redraws the home screen. Test: `test/dev-grant.test.ts`.
 
-## Chaos twists from ascension 3
+## Chaos twists (gone)
 
-The owner's call on PR #157's open question: the chaos twists (Rolling Gales, Hot Coals) begin at ascension 3 (`CHAOS_ASC` in
-`src/sim/ascension.ts`). `ascRules` now sets `chaosMutators` from that level, and level 3's line says so.
-
-That makes level 3 the one ascension level that adds two rules; `test/ascension.test.ts` allows that for `CHAOS_ASC` only.
-
-Unchanged at the owner's call:
-- the creative encounters' share of the plainer mystery floors (`CREATIVE_SHARE`, 0.4);
-- the Trickster, Yokai and Guardian milestones at three heroes (#155).
+The chaos twists' level, and the ascension levels it belonged to, went with the map mode they were part of (`calamity-gone.md`).

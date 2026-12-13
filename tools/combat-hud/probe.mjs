@@ -1,6 +1,6 @@
 // COMBAT-HUD: the fight screen's overlap probe (docs/notes/combat-hud.md). After `npm run web`:
 //   node tools/combat-hud/probe.mjs [--shots <prefix>]
-// It plays real fights in the built page at 393x852, 360x780 and 412x915, with a party of five (an army run) and of eight (the Calamity),
+// It plays real fights in the built page at 393x852, 360x780 and 412x915, with a party of five (an army run),
 // and at five moments: the fight's start, mid-fight, a boss wave, just after a tap on the tactic button and an ultimate's moment. At each it measures the bounding
 // box of every element of the fight screen (the top bar's parts, the spell orbs, Auto, the mana, the War Horn, the tactic button and its word,
 // the hero rows, their bars, names and skill chips, the boss bar, the twist and combo bars, toasts, the skill cut-ins, the ultimate's and the
@@ -8,7 +8,7 @@
 // With --shots it also writes docs/samples/combat-hud/<prefix>-<scene>-<w>.png. Exits 1 when any overlap is found.
 // BOSS-BAR (0.374): the boss waves are played again with the spell row as players really have it: 2, 3 or 4 spells (three slots and the open
 // one: no save casts more), with and without the War Horn (held once an Eidolon is bound, it widens the row until Auto wraps under the orbs
-// on a narrow phone), in an army, the Calamity's guardian and an Eidolon's trial, and also at 360x640 and at 393x852 with a 24 px top
+// on a narrow phone), in an army and an Eidolon's trial, and also at 360x640 and at 393x852 with a 24 px top
 // safe-area inset (`393s`: the top bar's inset put in by hand, as a phone's notch would). `KITS=boss` runs only those cases.
 // PARTY=<five kinds> fields another party (the first fires the `ult` scene's ultimate); SCENES=ult,mid runs only those scenes.
 // AUTO-RIGHT (docs/notes/auto-right.md): each case also fails when Auto is not on the orbs' line right of the last orb, runs past the
@@ -65,7 +65,7 @@ async function open(w, h, inset = 0, kit = PLAIN) {
     if (sessionStorage.getItem('probe-set')) return;
     sessionStorage.setItem('probe-set', '1');
     localStorage.clear();
-    const meta = ({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: { orcs: { clears: 1 }, undead: { clears: 1 }, beasts: { clears: 1 }, wildwood: { clears: 1 } }, featuresTold: ['autoMerge', 'autoPlace'], armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'tower', 'castle', 'calamity'] });
+    const meta = ({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: { orcs: { clears: 1 }, undead: { clears: 1 }, beasts: { clears: 1 }, wildwood: { clears: 1 } }, featuresTold: ['autoMerge', 'autoPlace'], armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'castle'] });
     meta.chapel = true;
     meta.spellbook = { owned: [...spells, 'frost', 'chain'], equipped: spells.slice(0, Math.min(3, n)), ...(n > 3 ? { open: spells[3] } : {}) };
     if (horn) meta.eidolons = { horn: 300, bound: ['askel'], chosen: 'askel', seen: ['askel'], confirmed: true };
@@ -135,55 +135,6 @@ async function army(page, boss) {
     g.autoArrange(true);
   }, [PARTY, boss]);
   await page.waitForTimeout(700);
-}
-
-/** A Calamity run of eight (the battle-ui tools' save of ten, cut to eight), into the Rift and placed by Auto. With `boss`, the map's
- *  boss node is walked to and its fight begun instead (a Calamity boss: its bar under the spell row, the altar's bar under that). */
-async function calamity(page, inset = 0, kit = PLAIN, boss = false) {
-  const esbuild = await import('esbuild');
-  mkdirSync('out/shots', { recursive: true });
-  await esbuild.build({ entryPoints: ['tools/battle-ui/saves.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/bu-saves.mjs', logLevel: 'error' });
-  const S = await import('../../out/shots/bu-saves.mjs');
-  const run = S.big(11);
-  run.roster = run.roster.slice(0, 8);
-  run.squad = (run.squad ?? []).filter((id) => run.roster.some((h) => h.id === id));
-  await page.evaluate((json) => localStorage.setItem('legends.calamity', json), JSON.stringify(run));
-  await page.reload();
-  await page.waitForFunction(() => document.getElementById('hmCalamity'), {}, { timeout: 60000 });
-  await page.waitForTimeout(1500);
-  await page.evaluate(() => document.getElementById('tipSkip')?.click());
-  await page.addStyleTag({ content: '#tip { display: none !important; }' });
-  await setInset(page, inset);
-  await forceKit(page, kit);
-  await page.evaluate(() => document.getElementById('hmCalamity').click());
-  await page.waitForTimeout(1500);
-  for (let i = 0; i < 3; i++) {
-    await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Skip' && b.offsetParent)?.click());
-    await page.waitForTimeout(1200);
-  }
-  await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Enter the Rift')?.click());
-  await page.waitForTimeout(3500);
-  if (boss) {
-    // (the map's own boss: the crossings before it taken as cleared, the party at the boss's row, and the boss's spot entered through the
-    // map's own view, as a tap on it and Travel do)
-    await page.evaluate(() => {
-      const g = window.__game;
-      const t = g.run.tower;
-      const boss = t.map.find((n) => n.kind === 'boss');
-      t.cur = undefined;
-      t.path = t.map.filter((n) => n.id !== boss.id).map((n) => n.id);
-      t.row = boss.row;
-      g.towerView.open(g.run);
-    });
-    await page.waitForTimeout(1500);
-    await page.evaluate(() => { const g = window.__game; const id = g.run.tower.map.find((n) => n.kind === 'boss').id; g.towerView.picked = id; g.towerView.goTo(id); });
-    await page.waitForTimeout(5000);
-    await page.evaluate(() => { window.__game.endIntro?.(); document.getElementById('bossCard')?.click(); });
-    await page.waitForTimeout(500);
-  }
-  await page.evaluate(() => document.getElementById('auto').click());
-  await page.waitForTimeout(500);
-  return page.evaluate(() => window.__game.b.units.filter((u) => u.side === 'hero' && u.owner === undefined).length);
 }
 
 /** An Eidolon's trial (Nivra's, the chain's fourth part, as tools/eidolon-trial plays it): the party suggested, the story skipped, placed by
@@ -326,10 +277,8 @@ function casesAt() {
   const out = [];
   if (!ONLY_BOSS) {
     for (const scene of ['start', 'mid', 'boss', 'tap', 'ult', 'taunt', 'duel']) out.push({ where: 'army', party: 5, scene, kit: PLAIN });
-    for (const scene of ['start', 'mid', 'tap']) out.push({ where: 'calamity', party: 8, scene, kit: PLAIN });
   }
   for (const kit of ONLY_BOSS ? [PLAIN, ...KITS] : KITS) out.push({ where: 'army', party: 5, scene: 'boss', kit });
-  for (const kit of [PLAIN, kitOf(4, true)]) out.push({ where: 'calamity', party: 8, scene: 'boss', kit });
   for (const kit of [kitOf(2, true), kitOf(4, true)]) out.push({ where: 'trial', party: 5, scene: 'boss', kit });
   return out;
 }
@@ -344,7 +293,6 @@ for (const [w, h, inset = 0] of SIZES) {
     const { ctx, page } = await open(w, h, inset, kit);
     let note = '';
     if (where === 'army') await army(page, scene === 'boss');
-    else if (where === 'calamity') note = ` (calamity placed ${await calamity(page, inset, kit, scene === 'boss')})`;
     else note = (await trial(page, inset, kit)) ? '' : ' (NO BOSS FOUND)';
     // (NEMESIS-3: the taunt cut-in is measured over the deploy it plays on, its answer in; a case where it never showed is a failure)
     if (scene === 'taunt') {

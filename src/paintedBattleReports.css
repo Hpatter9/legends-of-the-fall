@@ -25,9 +25,8 @@
 :is(#result, #recap) .jrHead .jrSkip { min-height: 44px; }
 #result :is(#armyStars, #fightStats, .xprow, .star, .dayResult),
 :is(#result, #recap) .jrBody :is(.jrRow, .jrMvp, .jrSpoils),
-:is(#recap, .rcDetail) :is(.rcFig, .rcHero, .rcXpRow, .rcAdvice),
-#autoSum .asumCard,
-#towerMap .rtCard:is(.summary, .ccCard) {
+#recap :is(.rcFig, .rcHero, .rcXpRow, .rcAdvice),
+#autoSum .asumCard {
   border: 3px solid transparent;
   border-image: url(ui/combat-panel.png) 24 fill / 5px / 0 stretch;
   border-radius: 0;
@@ -38,7 +37,7 @@
 #autoSum .asumRows > b { text-align: right; }
 :is(#result, #recap) .jrBody .jrRow { padding: 8px; }
 :is(#result, #recap) .jrBody .jrFace,
-:is(#recap, .rcDetail) .rcFace,
+#recap .rcFace,
 #result .xpFace {
   border-radius: 0;
   background: #0b1710 url(ui/combat-portrait.png) center / 100% 100% no-repeat;
@@ -47,14 +46,13 @@
 #recap .rcSheet > h3 { font-size: 13px; letter-spacing: .08em; }
 :is(#result, #recap) .jrBody .jrHint { font-size: 13px; }
 :is(#result, #recap) .jrBody .jrBar,
-:is(#recap, .rcDetail) .rcBar i { border: 1px solid #8f7746; border-radius: 2px; }
+#recap .rcBar i { border: 1px solid #8f7746; border-radius: 2px; }
 :is(#result, #recap) .jrBody .jrRow.up { box-shadow: inset 0 0 0 1px #f2d18a, 0 0 9px #cba84c55; }
 :is(#result, #recap) .jrHead button,
 #result > .row button,
 #recap .rcFoot button,
 #recap .rcTip button,
-#autoSum .asumCard button,
-#towerMap .rtCard:is(.summary, .ccCard) button {
+#autoSum .asumCard button {
   border: 2px solid transparent;
   border-image: url(ui/combat-skill.png) 28 fill / 6px / 0 stretch;
   border-radius: 0;

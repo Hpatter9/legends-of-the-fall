@@ -24,8 +24,7 @@ This is the full table for review before anything is built: the rules, then the 
   day by hand (auto-replays cast none), so a slotted core spell sees about 30 casts a day: its first passive in a day, its second in about
   three, its third in about a week; a basic about the same, a grand spell a little slower. A locked passive shows its progress: "King
   level 14 · 38/75 casts".
-- **What counts as a cast:** every cast by hand in any fight that pays king XP (army waves, the Daily, the Trial, quest battles, the
-  Calamity); a free cast from "every third spell" counts; the Decree does not. Kept per spell on the king's record.
+- **What counts as a cast:** every cast by hand in any fight that pays king XP (army waves, the Daily, the Trial, quest battles); a free cast from "every third spell" counts; the Decree does not. Kept per spell on the king's record.
 - **Old saves:** casts count from the update. To be fair to a long-time player, a save that already knows a spell is credited with its
   first passive's casts for it (its level still applies); the second and third are earned by use.
 - **School passives and Key Passives stay as they are.** None duplicates a spell passive: the school nodes are plain cost and strength

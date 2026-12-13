@@ -145,9 +145,8 @@ export const KIN_SHEET: Readonly<Record<string, string>> = { orc_chieftain: 'hk_
 export const kinSheet = (sheet: string): string => KIN_SHEET[sheet] ?? sheet;
 
 export const BOSS_IDS: readonly string[] = ['orcWarlord', 'demonLord', 'hornedOgre', 'forestBoss1', 'forestBoss2', 'forestBoss3', 'boarKing', 'devilLeader', 'shamanKing', 'orcChieftain', 'boneCaptain', 'alphaWolf', 'gorgonQueen', 'lichKing', 'minotaurChampion', 'nineTails', 'oniKing', 'sapphireColossus', 'forgeTitan'];
-/** A boss: one of the list above, one of the calamity's own (`calamityBosses.ts`, kept out of the list: it is the meta's boss codex), or an
- *  Eidolon in its trial. */
-export const isBoss = (id: string) => BOSS_IDS.includes(id) || id.startsWith('calBoss') || TRIAL_BOSSES.has(id);
+/** A boss: one of the list above, or an Eidolon in its trial. */
+export const isBoss = (id: string) => BOSS_IDS.includes(id) || TRIAL_BOSSES.has(id);
 
 /** The bands a fight can meet: five foes each, by their ids in `UNITS`. The boss bands are below (their first foe is the boss). */
 export const FOE_BANDS: Record<string, string[]> = {

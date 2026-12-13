@@ -10,14 +10,6 @@ import { EPIC_INFO, type Baked } from '../src/render/musicBake';
 import { LOOP_START } from '../src/render/epicMusic';
 import { trackGain } from '../src/render/audioMix';
 
-/** A run of a mode at a stage, for the rules (a tower's floor is only what the rules read of it). */
-function towerAt(stage: number, kind: 'fight' | 'elite' | 'boss', calamity = false): Run {
-  const run = newRun(5, undefined, undefined, 0);
-  run.stage = stage;
-  run.mode = calamity ? { kind: 'calamity' } : { kind: 'tower' };
-  run.tower = { cur: { id: 1, kind } } as unknown as Run['tower'];
-  return run;
-}
 const daily = (date: number): Run => ({ ...armyRun(1, ARMIES[0].id), mode: { kind: 'daily', date, practice: true } });
 
 test('every battle plays the one battle track, wave after wave, and the boss track only for a boss\'s own wave', () => {
@@ -48,13 +40,7 @@ test('every battle plays the one battle track, wave after wave, and the boss tra
   assert.notEqual(BATTLE_TRACK, BOSS_TRACK);
 });
 
-test('a single fight: a boss (the spire\'s, the Calamity\'s) the boss track, every other fight the battle track', () => {
-  assert.equal(trackOfRun(towerAt(4, 'boss', true)), BOSS_TRACK);
-  assert.equal(trackOfRun(towerAt(4, 'fight', true)), BATTLE_TRACK, 'a Calamity fight');
-  assert.equal(trackOfRun(towerAt(4, 'elite', true)), BATTLE_TRACK, 'a Calamity elite');
-  assert.equal(trackOfRun(towerAt(30, 'boss')), BOSS_TRACK);
-  assert.deepEqual([1, 9, 10, 24, 25].map((f) => trackOfRun(towerAt(f, 'fight'))), Array(5).fill(BATTLE_TRACK));
-  assert.equal(trackOfRun(towerAt(3, 'elite')), BATTLE_TRACK);
+test('a single fight off the armies plays the battle track', () => {
   assert.equal(trackOfRun(newRun(1)), BATTLE_TRACK, 'a field fight');
 });
 
@@ -117,10 +103,6 @@ test('victory music only when the whole battle is won; the defeat sting only whe
   const d = daily(20261029);
   assert.equal(endOfFight({ ...d, stage: 3 }, true), 'next');
   assert.equal(endOfFight({ ...d, stage: waveArmyOf(d)!.waves.length }, true), 'victory');
-  // (a spire floor and a Calamity spot are battles of their own: each won is a victory, each lost the end)
-  assert.equal(endOfFight(towerAt(7, 'fight'), true), 'victory');
-  assert.equal(endOfFight(towerAt(7, 'fight', true), true), 'victory');
-  assert.equal(endOfFight(towerAt(7, 'fight'), false), 'defeat');
   // (a field fight, a plain stage run's)
   assert.equal(endOfFight(newRun(1), true), 'victory');
 });
@@ -138,9 +120,9 @@ test('the battle track plays through the breaks between waves, a victory holds t
   const won: MusicState = { ...s, battle: null, victory: true };
   assert.deepEqual(want(won), { track: VICTORY_LOOP, level: VICTORY_BED });
   assert.ok(VICTORY_BED < 1 && VICTORY_BED > 0.3);
-  // (leaving for the camp or a map ends both a battle left half-way and a victory's music)
+  // (leaving for the camp ends both a battle left half-way and a victory's music)
   assert.deepEqual(atPlace(s, 'camp'), { place: 'camp', battle: null, fighting: false, victory: false });
-  assert.equal(want(atPlace(won, 'tower')).track, 'tower');
+  assert.equal(want(atPlace(won, 'tavern')).track, 'tavern');
   // (a fight still being fought behind the home screen keeps its battle for the way back, but the camp plays the camp's music:
   // changed for the owner's "Music sounds like it runs from the fights into the main screen after"; it used to play the battle)
   const behind = atPlace({ ...s, fighting: true }, 'camp');
@@ -149,9 +131,9 @@ test('the battle track plays through the breaks between waves, a victory holds t
   assert.deepEqual(want(atPlace(behind, 'deploy')), { track: 'battle', level: FIGHT_LEVEL });
 });
 
-test('off the board (the camp, any tab, a map) there is never battle or victory music, whatever happened before', () => {
+test('off the board (the camp, any tab) there is never battle or victory music, whatever happened before', () => {
   const want = (s: MusicState) => musicOf(s, (p) => TRACK_OF_PLACE[p]);
-  const places = ['camp', 'tower', 'calmap'] as const;
+  const places = ['camp', 'tavern', 'muster'] as const;
   for (const battle of [null, 'boss', 'battle'] as const)
     for (const fighting of [false, true])
       for (const victory of [false, true])
@@ -253,10 +235,10 @@ test('two track changes in a row leave only the last one playing: the triumph do
     music.setTrack('camp');
     await new Promise((r) => setTimeout(r, 10));
     assert.deepEqual(music.sounding, ['camp']);
-    // (and the same with a battle track left for a map and then the camp)
+    // (and the same with a battle track left for the tavern and then the camp)
     music.setTrack('boss');
     await new Promise((r) => setTimeout(r, 10));
-    music.setTrack('tower');
+    music.setTrack('tavern');
     music.setTrack('camp');
     await new Promise((r) => setTimeout(r, 10));
     assert.deepEqual(music.sounding, ['camp']);

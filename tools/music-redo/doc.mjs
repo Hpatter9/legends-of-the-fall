@@ -20,24 +20,17 @@ const OLD = [
   ['camp', 'The home screen and all its tabs (camp, Castle map, Heroes, War Room, summoning, hall, shop)', 'Warm, wistful gothic town theme', 'Loop', 'camp'],
   ['tavern', 'Nowhere now (the tavern became a camp tab; its place still names it)', 'Lighter town theme', 'Loop', 'camp'],
   ['deploy', 'The board before and between fights (placing, merging, spells)', 'Tense planning', 'Loop', 'deploy'],
-  ['battle', 'Every fight, unbroken wave to wave: armies, the Daily, the Trial, quests, Calamity spots', 'Heroic, driving: the main theme', 'Loop (4-bar intro once)', 'battle'],
+  ['battle', 'Every fight, unbroken wave to wave: armies, the Daily, the Trial, the Long Road, quests', 'Heroic, driving: the main theme', 'Loop (4-bar intro once)', 'battle'],
   ['boss', 'A boss\'s wave (crossfades in, back to `battle` after); a boss entrance\'s impact', 'The main theme, heavier and faster', 'Loop (intro once)', 'boss'],
   ['victory', 'Once, as a battle is won (leads into `triumph`)', 'Fanfare', 'Once', 'victory'],
   ['defeat', 'Once, as a battle is lost for good', 'Sombre sting', 'Once', 'defeat'],
-  ['triumph', 'Under the results of a won battle; the victory, clear, oath and hero-earned scenes; the Calamity\'s end', 'Proud, warm', 'Loop', 'triumph'],
-  ['calmap', 'The Calamity\'s map; the Last Hold\'s table', 'Dark, ominous', 'Loop', 'calmap'],
-  ['tower', 'The old tower map (a climb can no longer be started: only an old save\'s map)', 'Mysterious ascent', 'Loop', 'calmap'],
+  ['triumph', 'Under the results of a won battle; the victory, clear, oath and hero-earned scenes', 'Proud, warm', 'Loop', 'triumph'],
   ['opening', 'The opening story film', 'Legend, scale', 'Loop (until the scene ends)', 'opening'],
   ['solemn', 'Fourteen quiet story scenes: awakenings, the act scenes, remembrance', 'Reverent, sad', 'Loop', 'solemn'],
   ['comic', 'The first loss\'s scene, the Duchess joining, the castle scenes', 'Wry, playful', 'Loop', 'comic'],
   ['spire', 'An elite\'s first meeting, the Daily\'s boss, the spire scenes', 'Suspense', 'Loop', 'spire'],
   ['warend', 'The Nemesis War\'s end scene and the Council\'s end card', 'The main theme as an ending', 'Loop', 'warend'],
-  ['gorvak', 'The Calamity opening; Gorvak the Ashen; villain arrival scenes', 'Fire, menace', 'Loop', 'gorvak'],
-  ['herald2', 'The Thorn Warden\'s scene', 'Uncanny', 'Loop', 'herald2'],
-  ['herald3', 'Malphas\'s scene', 'Shadowy', 'Loop', 'herald2'],
-  ['herald4', 'Hrungar\'s scene', 'Brutal', 'Loop', 'herald4'],
-  ['herald5', 'Vorgrath\'s scene', 'Heavy', 'Loop', 'herald4'],
-  ['herald6', 'Karnok\'s scene (the last herald)', 'Apocalyptic', 'Loop', 'herald6'],
+  ['villain', 'The villains\' arrival scenes (each army\'s first march on the keep)', 'Fire, menace', 'Loop', 'villain'],
 ];
 
 const out = [];
@@ -71,8 +64,7 @@ Priority 1: heard all the time; 2: heard often; 3: heard now and then.
 | --- | --- | --- | --- | --- | --- | --- |
 ${plan.tracks.map((t) => `| ${t.priority} | **${t.title}** | \`${t.id}\` | ${len(t.seconds)} | ${t.loop ? 'Loop' : 'Once'} | ${status(t)} | ${t.replaces.map((r) => `\`${r}\``).join(', ')} |`).join('\n')}
 
-${plan.tracks.length} tracks replace the ${OLD.length} the game has today (the heralds go from six to four: two pairs share one, and the
-old tavern and tower themes are no longer needed on their own).
+${plan.tracks.length} tracks replace the ${OLD.length} the game has today (the old tavern theme is no longer needed on its own).
 
 ## The tracks and their candidates
 `);

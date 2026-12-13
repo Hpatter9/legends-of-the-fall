@@ -54,10 +54,8 @@ the raw files), copied one sprite at a time from the private assets repository (
 - **Rift ore icons** (`src/art/ui/ore/`, the awakening materials): thirteen 32x32 icons from the **Free Mining Pixel 32x32 Icons** pack by Craftpix (craftpix.net, free licence), each recoloured to its class's aura colour by `tools/awaken/ore-icons.py`.
 - **Item icons** (`src/art/items/`): single 16x16 tiles cut from the **DawnLike** tileset by DragonDePlatino (Items: Armor, Amulet, Boot, Hat, LongWep, Ring, Shield), for relics and gear.
   The ten relics of the elite relic sets (Ember Ruby, Dragon Scale, Frost Sapphire, Winter Cloak, Holy Chalice, Saint's Medal, Shadow Cloak, Viper Fang, Wolf Fang, Beast Harness) reuse tiles of the same tileset already cut for the equipment (`src/art/equip/`), copied one a file (CC-BY 4.0).
-- (Before the art consistency pass, now painted: see its section below.) **Calamity map icons** (the old tower's map art) (`src/art/rogue/`): single 16x16 tiles cut from the **DawnLike** tileset by DragonDePlatino (Effect0, Money, GUI1, Potion, LongWep; crossed swords is the sword tile and its mirror), by `tools/rogue-icons.py` (CC-BY 4.0).
-- **Calamity map backdrop** (the old tower's map art) (`src/art/tower/`, cut by `tools/tower-art.py`): the brick (`brick.png`, tinted warm and cold for `brick2.png` and `brick3.png`), the barred window, the small window and the wall torch frames (`window.png`, `slit.png`, `torch.png`, glow disc dropped) from the Craftpix **Free 2D Top-Down Pixel Dungeon Asset Pack** (`walls_floor.png`, `fire_animation.png`); the cloud strips (`cloud_*.png`) from the Craftpix **Free Clouds Pixel Art Asset Pack** (white, gray and black, Shape2); and the far peaks (`peaks.png`) from the Craftpix **Free Mountain Peak Pixel Art Backgrounds** (background 3, Plan 2). The banners are the castle banner already in `src/art/castle/`.
 - (The **floor twist icons**, `src/art/twists/`, were these tiles before the art consistency pass, now painted: see its section below.) The four legendary relics' icons (`src/art/items/sun_crown.png`, `dragon_heart.png`, `storm_ring.png`, `void_lens.png`): single 16x16 tiles cut from the same **DawnLike** tileset by DragonDePlatino (Effect0, Potion, Rock, Money, Boot, ShortWep, Hat, Shield, Amulet, Ring), by `tools/twist-icons.py` (CC-BY 4.0).
-- **The Calamity relic sets' icons** (`src/art/items/`: Thunder Horn, Cloud Treads, Thunder Pendant, Tempest Ring, Granite Heart, Moss Amulet, Stone Gauntlet, Earthen Bell, Blood Vial, Bloodstone Ring, Reaver Helm, Ruby Locket, Star Chart, Comet Shard, Moon Lantern, Astral Circlet, Coin Hoard, Gilded Ingot, Jewelled Crown, Gold Band, Rift Shard, Void Sigil, Doom Helm, Last Light): single 16x16 tiles cut from the same **DawnLike** tileset by DragonDePlatino (Items: Music, Boot, Amulet, Ring, Glove, Potion, Hat, Book, Money), by `tools/relic-icons.py` (CC-BY 4.0).
+- **The relic sets' icons** (`src/art/items/`: Thunder Horn, Cloud Treads, Thunder Pendant, Tempest Ring, Granite Heart, Moss Amulet, Stone Gauntlet, Earthen Bell, Blood Vial, Bloodstone Ring, Reaver Helm, Ruby Locket, Star Chart, Comet Shard, Moon Lantern, Astral Circlet, Coin Hoard, Gilded Ingot, Jewelled Crown, Gold Band, Rift Shard, Void Sigil, Doom Helm, Last Light): single 16x16 tiles cut from the same **DawnLike** tileset by DragonDePlatino (Items: Music, Boot, Amulet, Ring, Glove, Potion, Hat, Book, Money), by `tools/relic-icons.py` (CC-BY 4.0).
 - **Placeholder relic icons** (RELICS-2: `src/art/items/founders_ledger.png`, `book_of_names.png`, `unfinished_chronicle.png`, for The Founder's Ledger, The Book of Names and The Unfinished Chronicle until the painted relic icons come): single 16x16 tiles cut from the same **DawnLike** tileset by DragonDePlatino (Items: Book), by `tools/relics/relic-icons-2.py` (CC-BY 4.0).
 - **Equipment icons** (`src/art/equip/`): 16x16 tiles cut one tile each from the same **DawnLike** tileset by DragonDePlatino (Items: LongWep, ShortWep, Ammo, Wand, Book, Scroll, Armor, Amulet, Ring, Boot, Glove, Hat, Music, Potion, Rock, Tool), by `tools/equip-icons.py`, for the hero equipment (CC-BY 4.0).
 - **The Eidolons and the War Horn** (`src/art/eidolons/`, from `art-source/eidolons/`): original art made for this game with AI image generation. The six Eidolons' figures and cards (Askel, Nivra, Aurelan, Voltara, Gorm, Vaelkhar) were painted with Dreamina and cleaned of the generator's marks by `tools/eidolons/clean_marks.py`; `tools/eidolons/import.py` cuts each figure from its grey ground with a soft alpha matte, crops the cards to head and shoulders, and sizes them as WebP. The War Horn's four paintings and the calling's circle and rift sheets are from the first Eidolon art set (`art-source/eidolons/horn/`, `call/`). Loaded by URL and cached for offline play (`build.mjs`). See `docs/notes/eidolons.md`.
@@ -65,7 +63,7 @@ the raw files), copied one sprite at a time from the private assets repository (
 - **Nivra in her trial** (`src/art/units/eidolon_nivra.png`, from `art-source/eidolons/gemini/nivra-sheet.jpg`, the branch `art/gemini-eidolons`): original art made for this game with AI image generation (Gemini; the prompt is in that branch's `art-source/eidolons/gemini/PROMPTS.md`). `tools/eidolon-trial/cut_nivra.py` keys out its magenta, brings it down to the fighters' size and lays it out as a fighter's sheet. See `docs/notes/eidolon-chain-2.md`.
 - **Painted equipment icons** (`src/art/gear/`, from `art-source/gear/`): original art made for this game with AI image generation: a standard and a Mythic painting of each of the 60 equipment bases, the four grade glows and the wear and selling pieces (the second painted set), plus the five grade frames and five wear pieces kept from the first set. Cleaned of stray edge bits and packed into atlases by `tools/gear/import-gear-icons.py` (`docs/notes/gear-icons.md`). The DawnLike tiles above are kept as the fallback for a base with no painting, and for the talent icons.
 - **The seven-slot gear's paintings** (SEVEN-SLOT GEAR batch 7, from `art-source/gear/`, the owner's art PRs #329, #335, #336 and #338): original art made for this game with AI image generation: the standard paintings of 60 of the new equipment bases (`armour/`, `weapons/`: the head, torso, right and left hand pieces) and of the 21 named legends (`legends/`), packed into the equipment atlases above by `tools/gear/import-gear-icons.py`; and the eight rune stones, five rune frames and the merge spark (`runes/`), the fourteen set emblems (`emblems/`), the three glyph stones (`glyphs/`) and the five remedies (`remedies/`), sized down to WebP in `src/art/gear/ui/` by `tools/gear/import-gear-ui.py` and bundled by `src/gearUiArt.ts` (the set emblems and glyph stones left the game with the gear, KEPT-RELICS 5). See `docs/notes/gear-build.md`.
-- **Hester's Stall and the skill books** (`src/art/shop/`, from `art-source/books-shop/` and `art-source/gear/wear/`): original art made for this game with AI image generation: the skill books' covers (Manual, Grimoire, Hymnal, Bestiary, Universal), Hester Vane's portrait, the portraits of the visiting traders Rustam Saffar and the Gloaming Dealer, the camp stall, Hester's painted sign (`hester-sign`, "Hester's Books & Gear", original art made with an image model, PR #328), the studying and learned icons, the shelves, price tag, sold-out ribbon, standing seals and coin purse (the books-and-shop art set, PR #240, with the second set's repaints of Hester, the stall, the Manual and Bestiary covers and the first seal, PR #243), and the wear, repair and selling pieces of the painted equipment set above, with its "fresh from the field" badge (`badge-field`, the run gear finds: `docs/notes/run-gear.md`). Sized down to WebP by `tools/shop/import-shop-art.py`; loaded by URL and cached for offline play (`build.mjs`). Hester's corner in the tavern (`src/art/tavern/hester-stall`, `hester`, `trader-caravan`, `trader-dealer`) is the same stall and portraits cut and sized by `tools/cliff-roam/tavern-art.py` (CLIFF-ROAM). See `docs/notes/shop-books-gear.md`.
+- **Hester's Stall and the skill books** (`src/art/shop/`, from `art-source/books-shop/` and `art-source/gear/wear/`): original art made for this game with AI image generation: the skill books' covers (Manual, Grimoire, Hymnal, Bestiary, Universal), Hester Vane's portrait, the portrait of the visiting trader Rustam Saffar, the camp stall, Hester's painted sign (`hester-sign`, "Hester's Books & Gear", original art made with an image model, PR #328), the studying and learned icons, the shelves, price tag, sold-out ribbon, standing seals and coin purse (the books-and-shop art set, PR #240, with the second set's repaints of Hester, the stall, the Manual and Bestiary covers and the first seal, PR #243), and the wear, repair and selling pieces of the painted equipment set above, with its "fresh from the field" badge (`badge-field`, the run gear finds: `docs/notes/run-gear.md`). Sized down to WebP by `tools/shop/import-shop-art.py`; loaded by URL and cached for offline play (`build.mjs`). Hester's corner in the tavern (`src/art/tavern/hester-stall`, `hester`, `trader-caravan`) is the same stall and portraits cut and sized by `tools/cliff-roam/tavern-art.py` (CLIFF-ROAM). See `docs/notes/shop-books-gear.md`.
 - **XP tome icons** (`src/art/ui/tome-small.png`, `tome-medium.png`, `tome-large.png`): three 16x16 tiles cut one each from the same **DawnLike** tileset by DragonDePlatino (Items: Book), by `tools/tome-icons.py` (CC-BY 4.0).
 - **Army chests** (`src/art/ui/chest-bronze.png`, `chest-silver.png`, `chest-gold.png`): the chest (closed and open frames) from the Craftpix **Free Platformer Game Tileset Pixel Art** pack (`chest.png`), cropped, with its iron bands tinted bronze, silver and gold by a script (hue shifts only). The **daily chest** (`src/art/ui/chest-daily.png`) is the silver chest with its wood hue-shifted to violet. The army scenes on the Armies screen use the foes' existing sprite sheets and the land backdrops, with no new art.
 
@@ -76,18 +74,15 @@ board's relief, step and sight rules (`src/sim/board.ts`), the blow and reach ru
 isometric column drawing (`src/render/boardView.ts`), `loadImage` and the battle juice rules.
 
 - **The music**:
-  - Battle tracks (`battle.opus`, `battle2.opus`, `battle3.opus`, `calbattle.opus`): **Boss Battle #2 [Symphonic Metal]**, **Boss Battle #6 [Metal Alternate]**, **Boss Battle #8 [Metal]**, and **Boss Battle #9 [Metal]** by **nene** from OpenGameArt.org (CC0 Public Domain; live drums, distorted guitars, orchestral brass, and violins).
+  - Battle tracks (`battle.opus`, `battle2.opus`, `battle3.opus`): **Boss Battle #2 [Symphonic Metal]**, **Boss Battle #6 [Metal Alternate]**, **Boss Battle #8 [Metal]**, and **Boss Battle #9 [Metal]** by **nene** from OpenGameArt.org (CC0 Public Domain; live drums, distorted guitars, orchestral brass, and violins).
   - Boss battles (`boss.opus`): **Blackmoor Colossus** by **Matthew Pablo** (matthewpablo.com / OpenGameArt.org, CC-BY 3.0; colossal orchestral brass, driving drums, and dark fantasy choir).
   - Stings: Victory (`victory.opus`) uses **Victory Fanfare** by **cynicmusic** (Alex Smith) / **Thalon** (OpenGameArt.org, CC0 Public Domain); Defeat (`defeat.opus`) uses **No Hope** by **Cleyton Kauffman** (OpenGameArt.org, CC0 Public Domain).
   - Hubs & Exploration:
     - Home screen (`camp.opus`): **Woodland Fantasy** by **Matthew Pablo** (matthewpablo.com / OpenGameArt.org, CC-BY 3.0; live violin, medieval ballad, acoustic fantasy atmosphere).
     - Battle preparation (`deploy.opus`): **Briefing Theme** from *Unused Music* by **Alexandr Zhelanov** (OpenGameArt.org, CC-BY 4.0; tactical preparation and strategy suspense).
     - Tavern (`tavern.opus`): **The Old Tower Inn** (OpenGameArt.org, CC0 Public Domain; medieval tavern lute, flute, and waltz).
-    - Dungeon exploration (`tower.opus`): **Crystal Cave & Mysterious Ambience** by **cynicmusic** (The Cynic Project / OpenGameArt.org, CC0 Public Domain; underground ambient exploration).
-    - Calamity map (`calmap.opus`): **Iron Wasteland** by **Alexandr Zhelanov** (OpenGameArt.org, CC-BY 4.0; dark post-apocalyptic suspense ambience).
-  - Heralds & Cinematics:
-    - Gorvak (`gorvak.opus`): **Battle March** (OpenGameArt.org, CC0 Public Domain; heavy war march).
-    - Calamity heralds (`herald2.opus` to `herald6.opus`): **Boss Battle #7 [Metal]** and **Boss Battle 10 [Metal]** by **nene** (OpenGameArt.org, CC0); **The Dark Amulet**, **Wasteland Showdown**, and **Tactical Pursuit** by **Matthew Pablo** (matthewpablo.com / OpenGameArt.org, CC-BY 3.0).
+  - Cinematics:
+    - A villain's arrival (`villain.opus`): **Battle March** (OpenGameArt.org, CC0 Public Domain; heavy war march).
     - Opening (`opening.opus`): **Spooky Waltz (Music Box)** by **Aureolus_Omicron** (OpenGameArt.org, CC0 Public Domain).
     - Story scenes: **Medieval Victory Theme** (`triumph.opus`, CC0); **Emotional Piano Loop** by **Extenz** (`solemn.opus`, CC0); **Soliloquy** by **Matthew Pablo** (`spire.opus`, CC-BY 3.0); **Enchanted Festival** by **Matthew Pablo** (`comic.opus`, CC-BY 3.0).
   - **The new score** (MUSIC-REDO, `docs/notes/music-redo.md`: `src/audio/redo/*.opus`, each playing in place of the older track or
@@ -97,17 +92,14 @@ isometric column drawing (`src/render/boardView.ts`), `loadImage` and the battle
     - Stings: Victory (`victory`) **Medieval: Victory Theme** and Defeat (`defeat`) **Medieval: Defeat Theme**, both by **RandomMind**
       (OpenGameArt.org, CC0 Public Domain).
     - Triumph (`triumph`): **Heroes Theme** by **Alexandr Zhelanov** (OpenGameArt.org, CC-BY 3.0).
-    - The Calamity's map and the tower map (`calmap`): **Dark Castle - Part I** by **Umplix** (OpenGameArt.org, CC0 Public Domain).
     - Opening (`opening`): **Unexplored** (short version) by **TAD** (OpenGameArt.org, CC0 Public Domain).
     - Story scenes: **Fantasy: Lament for a Warrior's Soul** (`solemn`) and **Medieval: Minstrel Dance** (`comic`) by **RandomMind**
       (OpenGameArt.org, CC0 Public Domain).
     - The War's end (`warend`): **Return** by **Alexandr Zhelanov** (OpenGameArt.org, CC-BY 3.0).
-    - Gorvak (`gorvak`): **Confrontation** (its take without voice) by **Alexandr Zhelanov** (OpenGameArt.org, CC-BY 4.0).
-    - Heralds IV and V (`herald4`): **Epic Trial** by **Eldritch Grim** (OpenGameArt.org, CC0 Public Domain).
-    - Karnok (`herald6`): **A Darkness Opus** by **Alexandr Zhelanov** (OpenGameArt.org, OGA-BY 3.0).
+    - A villain's arrival (`villain`): **Confrontation** (its take without voice) by **Alexandr Zhelanov** (OpenGameArt.org, CC-BY 4.0).
     - Each is cut to a seamless loop (or played whole as its composer made it to loop), levelled to -18 LUFS and encoded to Opus by
-      `tools/music-redo/`; the older tracks above still play where no new one has replaced them (the camp, the deployment, the spire's
-      scenes and the second and third heralds).
+      `tools/music-redo/`; the older tracks above still play where no new one has replaced them (the camp, the deployment and the
+      spire's scenes).
   - Each track is resampled to 24 kHz, seamlessly crossfaded, and encoded to Opus with a 1.5 s wrap tail. The older synthesised loops (`src/render/musicScore.ts`, rendered in the page by `src/render/musicBake.ts`) remain as a fallback if a browser cannot decode the files.
 - **The sound effects** (CC0-SOUNDS, `docs/notes/cc0-sounds.md`): 73 cues play recordings (`src/sfx/cues/*.opus`, 154 files, about 340
   KB), cut, levelled and encoded by `tools/cc0-sounds/` (whose `sources.mjs` names the file and options of every take). Every source is
@@ -205,10 +197,10 @@ These owner-approved ascension effects are reused for combat tier-ups by ART-ASC
 
 ## Fight effects (`src/art/fx/vfx/`)
 
-- 27 Pixel Effects strips (six 32px frames each, copied unchanged from `pixel-effects/sprites/<effect>/sheet-32.png` in
+- 26 Pixel Effects strips (six 32px frames each, copied unchanged from `pixel-effects/sprites/<effect>/sheet-32.png` in
   the private assets repository, the **5000 Pixel Effects** pack by blueberry, https://blueberry-assets.itch.io): light,
   earth, wind slashes; white, gold, wind, fire, ice, sand and blood puffs; white and gold dust; water ripple and splash;
-  fire sparkle and flame; white dash; light hit; dark smoke; light pillar; gold level-up; light sparkle; white sparkle;
+  fire sparkle and flame; white dash; light hit; dark smoke; light pillar; gold level-up; light sparkle;
   gold star; and the burning, bleeding, hasted and shielded-icon status strips. Used by `src/render/vfxArt.ts`.
 
 ## Ailment effects (`src/art/fx/status/`)
@@ -272,8 +264,8 @@ These owner-approved ascension effects are reused for combat tier-ups by ART-ASC
 - **The passersby's portraits** (`pedlar-face.png`, `pilgrim-face.png`; batch 1b's `messenger-face.png`, `hunter-face.png`): the **Tiny
   RPG Town** pack's `npc.png` (16 px faces, scaled 4x).
 - **Duchess's card portrait** (`duchess-face.png`, batch 1b): the first frame of the game's own goat sheet (`src/art/duchess/goat.png`,
-  credited with Duchess), squared and scaled. The spoils' and the rift's cards show two of the gear icons already in the game
-  (`src/art/items/star_chart.png`, `rift_shard.png`); the heroes and the ruler show their own painted portraits.
+  credited with Duchess), squared and scaled. The spoils' card shows one of the gear icons already in the game
+  (`src/art/items/star_chart.png`); the heroes and the ruler show their own painted portraits.
 - **The quest board** (`board.png`): Craftpix's **Free Medieval Field Work 2D Tileset for Platformer** ("Quest Board", craftpix.net free
   licence), trimmed and scaled to 64 px across with hard alpha.
 
@@ -380,7 +372,7 @@ These owner-approved ascension effects are reused for combat tier-ups by ART-ASC
 
 - **The loading screen** (`src/art/loading/`): the Knight's and the Demon Lord's attack rows, cut from the unit sheets above by `tools/loading-art.py`, with the slash (`src/art/fx/magic/moon_slash.png`) and the impact burst (`src/art/fx/impact.png`), all inlined into the page by `build.mjs`.
 
-## The Calamity's map and portal (`src/art/calmap/`, cut by `tools/calmap/prep.py`)
+## The kit atlas (`src/art/kit-atlas/`, cut by `tools/kit-atlas/prep.py`)
 
 - The lands' ground tiles (grass, dirt, moss, forest floor, stone path, dry grass, snow, scorched earth, cracked earth, cobble, flagstone, rocky floor), trees, bushes,
   rocks, and the landmarks (weapon stall, hide tent, war drum, skull banner and meat pile, skull pile, market stall, striped tent and standard, chests, loot chests,
@@ -389,8 +381,6 @@ These owner-approved ascension effects are reused for combat tier-ups by ART-ASC
   Dwarves, Fae), shrunk to half size by a 2x2 box average like the castle's and the camp's, and packed into one atlas (256 colours). The "spent" pictures (a done
   stall, tent, chest, shrine; the burnt-out campfire) are made from the live ones by draining and darkening their colours. Chronos credits the kits as drawn with
   ChatGPT's image generation from prompts written for the game, then cut, cleaned and reduced to 256 colours.
-- The portal (`portal.png`, also in the war camp) is the `rift-portal` effect of **PVFX Foundry** (Pixel VFX Studio, `pvfx-foundry-thirteen-spritesheets`), CC0 1.0: sixteen
-  frames, the visible 64 pixels of each, in one row.
 
 - **The camp's places** (`src/art/camp/tower.png`, `board.png`, `tools/camp/places.py`): the tower is the Knights watchtower already used by the castle
   (`src/art/castle/watchtower.png`); the Daily board is the Fae ribbon signpost of the same
@@ -406,25 +396,15 @@ These owner-approved ascension effects are reused for combat tier-ups by ART-ASC
   mushroom lantern, the Fae's weeping willow, silver birch, shrine and lantern post, the Blood Court's gravestones and brazier, the nomads' tassel
   lantern, the orcs' skull gate, war drum, skull torch, bonfire, burnt tree and dark rocks, and the wild set's ruins, pillars, statue, bones,
   skeleton, ferns, reeds, grass, flowers, mushrooms, pebbles, shrubs, thorns and stump) are single pieces of Chronos Settlement's isometric kits
-  (`hpatter9/little-town`, `src/renderer/art/iso/kits/`), the same kits as the Calamity map's atlas above, so they stand at the boards' own angle.
+  (`hpatter9/little-town`, `src/renderer/art/iso/kits/`), the same kits as the kit atlas above, so they stand at the boards' own angle.
   The bigger pieces are halved by a 2x2 box average; the atlas is reduced to 256 colours. Chronos credits the kits as drawn with ChatGPT's image
   generation from prompts written for that game, then cut, cleaned and reduced to 256 colours.
-- The rest of the scenery is cut at run time from the Calamity map's atlas (`src/art/calmap/atlas.png`, credited above), and the ruins from the
+- The rest of the scenery is cut at run time from the kit atlas (`src/art/kit-atlas/atlas.png`, credited above), and the ruins from the
   boards' own ruined walls.
 - `src/art/road/birds.png`: the five small birds pecking at the road's edge, **DawnLike** by DragonDePlatino (`Characters/Avian0.png` and
   `Avian1.png`, CC-BY 4.0; palette by DawnBringer), as cut for Chronos Settlement (`src/renderer/art/birds.png` there).
 - The running water, the waterfalls and the lights' glow are painted in code (`src/render/roadArt.ts`): no pack has a waterfall at this angle.
   The hazards' strikes play the **Pixel Effects** pack's strips already in the game (`src/art/fx/pack`).
-
-## The Calamity's void (`src/art/calmap/`, `tools/calmap/prep.py`)
-
-- The sky behind the islands: the stars (`stars.png`, the bright pixels of the first sky) and the four moons (`planet_white/tan/red/blue.png`) are cut from the Craftpix **Free Moon Pixel Game
-  Backgrounds** pack; the six nebulae (`nebula_0..5.png`) are its sibling, the Craftpix **Free Seamless Pixel Art Cloudscape for Game Projects** (background 1, the two cloud layers), turned to a
-  colour for each realm (hue shifts only). Both from the private assets repository (`hpatter9/chronos-assets`).
-- The rock hanging under each island is the Undead Tileset's rock face already credited above (`src/art/ground/rock.png`), multiplied by each realm's colour in code.
-- The islands' ground and props are single pieces of Chronos Settlement's isometric kits as before; the realms add the Fae mushroom-patch and meadow tiles, crystal rocks and glow bush, the Dwarves'
-  crystals, and the Machines' iron-plate and grate tiles, iron tree, coil stack, oil drums and arc lamp (the Rift's ground is the Liches' cracked earth turned violet). The great rift behind the last lair
-  and the portal are the PVFX Foundry rift (CC0), as before.
 
 ## Duchess the goat (`src/art/duchess/goat.png`; `goat-half.png` is the same sheet cut to half size for the tavern)
 
@@ -495,14 +475,6 @@ No new art: the five-hero combos' gathering and strike, a tier skill's ring and 
 
 - **The ruler's old sheet** (`src/art/units/stand_king.png`, the `standKing` of the story scenes): layered from the Himeko Sutori character pack in `chronos-assets` (plain male body, Plate 06 Lordly armour and its top layer, the Crown helm, a Broad Sword), cut by `tools/compose-class-heroes.cjs stand_king` as the class heroes once were.
 
-## The Calamity's hall pieces (`src/art/halls/`)
-
-- The floor's flagstones (`floor1.png`) and the walls' coping (`walltop.png`): cells of `walls_floor.png` from the Craftpix **Free 2D
-  Top-Down Pixel Dungeon Asset Pack**, under Craftpix's free licence (use in the game; the raw files are not redistributed):
-  https://craftpix.net/file-licenses/.
-- The gilt pilaster with its banner (`pilaster.png`) is cut from the castle's own throne room (`src/art/throne/throne_room.png`).
-- (The Calamity's map and battle zones use them.)
-
 ## Heart revive
 
 No new art: the burning heart's flame is the `flame_fire` strip (`src/art/fx/vfx/flame_fire.png`) from the **5000 Pixel Effects** pack by blueberry already credited above, played once over the heart (`src/reviveView.ts`); the heroes rise in the existing light pillar of a promotion.
@@ -530,7 +502,7 @@ No new art: the burning heart's flame is the `flame_fire` strip (`src/art/fx/vfx
 
 ## Battle cliffside overlook
 
-- `src/art/camp/overlook.png`: original pixel-art environment generated with OpenAI image generation in October 2026 for the owner-approved Battle Overlook concept. The painting includes the rocky command ledge, war table, valley, banners and distant shattered Calamity citadel. No characters or enemy soldiers are baked into the painting; the live party, army ranks and boss reuse the credited game sprite sheets. The campfire reuses the existing credited scenery asset. The environment is bundled into `game.js` for offline play.
+- `src/art/camp/overlook.png`: original pixel-art environment generated with OpenAI image generation in October 2026 for the owner-approved Battle Overlook concept. The painting includes the rocky command ledge, war table, valley, banners and a distant shattered citadel. No characters or enemy soldiers are baked into the painting; the live party, army ranks and boss reuse the credited game sprite sheets. The campfire reuses the existing credited scenery asset. The environment is bundled into `game.js` for offline play.
 
 - `src/art/camp/camp-war.png`, `camp-wild.png` and `camp-arcane.png`: original generated pixel-art landscape atlases (OpenAI image generation, October 2026) for the owner-requested army-dependent bases. Three equal horizontal scenes per atlas: orc siege camp, undead cemetery, snowy beast dens; wildwood stronghold, stone labyrinth, ogre clan camp; infernal fortress, yokai shrine, golem foundry. The renderer blends the appropriate landscape into the shared overlook and places existing credited enemy sprites around it. All three atlases are bundled for offline use.
 
@@ -553,22 +525,6 @@ The Grand Scenario prototype reuses the already credited camp gate and Knights w
   third row of `thrones.png`) likewise (PR #685, `art-source/cosmetics/`), placed by `tools/cosmetics/rulers.py`.
 - `src/art/rulers/thrones.png`: original empty throne sprites generated with OpenAI image generation for the same eight rulers. The seat remains visible when a ruler stands to cast, recoils or falls. Source: `exec-4085424b-b2af-4831-8f90-7e91b12f2437.png` in the generation workspace; normalised to a four-by-two atlas.
 - These replace the player's earlier Himeko Sutori king and three-frame seated king in the live castle and cinematics. Earlier entries above retain the provenance of those historical assets. Enemy kings retain their existing artwork and credits.
-
-## Calamity altar sanctuary artwork
-
-- `src/art/altar/patrons-atlas.webp`: original ornate dark-fantasy artwork generated with OpenAI image generation at the owner's explicit request for new altar assets. Includes Ember, Bastion and Echo altars and matching crests, a shared pedestal, and consecration/corruption seals. The atlas is unchanged apart from its conversion to WebP; `manifest.json` records measured display frames.
-- `src/art/altar/sanctuary.webp`: original generated emerald, obsidian and gold sanctuary backdrop for the same screen. `provenance.json` records both retained generation sources. These images are bundled into the live altar screen for offline play. The earlier generated-asset prototype remains as design history.
-
-## Calamity dungeon-floor encounter symbols
-
-- `src/art/calmap-dungeon/encounters.webp`: original fantasy encounter symbols generated with OpenAI image generation for the owner's research-led Great Rift map revision. Nine motifs represent battle, elite, recruit, rest, merchant, treasure, altar, mystery and guardian rooms. The picture is unchanged apart from its conversion to WebP; `manifest.json` supplies rendering rectangles and `provenance.json` records the retained original. The live dungeon map reuses the game's previously credited floor/wall textures, torch strip and starter sprite. No King God Castle artwork was copied into the project.
-
-- `src/art/calmap-dungeon/arrival-portal.webp`: original emerald-and-gold arrival portal generated with OpenAI image generation for the owner's explicit request that the portal bring heroes into the Calamity. Unmodified apart from its conversion to WebP; its source, size and the original PNG's checksum are recorded in `provenance.json`. It is bundled into the live map for offline play.
-
-### Rift Sanctuary and destination worlds
-
-Original generated illustrations for the approved Calamity portal-expedition direction: the emerald-and-obsidian sanctuary and six destination environments (Ashen Keep, Rootbound Shrine, Lost Caravan, Prism Vault, Hollow Court and Frostwatch). They are in `src/art/rift-sanctuary/`, converted to WebP (quality 86) from the unchanged PNGs; provenance and hashes are recorded alongside them. Equal SVG viewports select the destination atlas panels for cards, scenic encounter screens and battle backdrops. The live arenas reuse the credited Chronos isometric stone, terrain, vegetation, ruins, camps and light assets, and the original Calamity arrival portal. Hero sprites retain their existing pack credits.
-- The living sanctuary (CALAMITY-HUB, `src/sanctuaryView.ts`) adds no new art: its rifts reuse the arrival portal above and the PVFX Foundry rift (`src/art/calmap/portal.png`), its mist the Cloudscape nebula (`src/art/calmap/nebula_2.png`) and its motes the sparkle strips in `src/art/fx/vfx/`, all credited where they were first copied in.
 
 ## Anime hero gallery
 
@@ -617,7 +573,7 @@ Original generated illustrations for the approved Calamity portal-expedition dir
 
 - Spell and movement effects (`src/art/fx/spells/`): original painted effects made with AI image generation for this game, all seven sessions of the brief (131 sheets): sessions A (the movement toolkit) and C (healers and revives) with OpenAI image generation, whose unchanged generations are retained in `art-source/spell-fx/originals/`; sessions B, D, E, F and G (auras, casters, martial and monster moves, the other moves and spells) with another AI image-generation tool. The source sheets are in `art-source/spell-fx/<session>/`; `tools/spell-fx/import-spell-art.py` packs one atlas a session, `src/art/fx/spells/<session>.webp`, with the small frame fixes listed in `tools/spell-fx/spell-fixes.json` (`docs/notes/spell-art.md`, `docs/notes/spell-art-bde.md`).
 - The Vampires' session (`src/art/fx/spells/v-vampire.webp`, the eight sheets in `art-source/spell-fx/v-vampire/`, copied from `art-source/heroes-20/fx/`): original painted effects made on the owner's branch `feat/twenty-heroes-vampire`, cleaned of their box edges with OpenAI image generation (PR #344). Packed by the same importer; the Sanguine Lance sheet is left out until it has its sixth frames (docs/notes/twenty-heroes.md).
-- **The Calamity's battle zones** (`src/art/calzones/`, CAL-ZONES): the skull totem's six frames (`totem.png`, the first row of `Animation4.png`) and the crystal shards (`shards.png`, `Crystal_shadow1_3`, `Crystal_shadow2_3`) from the Craftpix **Free Undead Tileset Top-Down Pixel Art**; the crystal cluster (`crystal.png`, `Blue-green_crystal_light_shadow1`, turned grey so each world tints it), the gargoyle statue (`gargoyle.png`, `caveman_statue_light_shadow1`) and the summoning circle (`circle.png`, `magic_circle_dark_shadow`) from the Craftpix **Free Top-Down Pixel Art Cave Objects**; the hanging chain (`chain.png`) from the Craftpix **Free Underwater World 2D Game Objects**; the banner (`banner.png`, Banner 03) from the Craftpix **Free Medieval Field Work 2D Tileset for Platformer**; the coffins and candles (`decor.png`, Decor0 and Decor1, both frames) and the bats (`bats.png`, Avian0 and Avian1) from the **DawnLike** tileset by DragonDePlatino (CC-BY 4.0); the runes (`rune-crystal.png`, `rune-blood.png`, `rune-poison.png`, `rune-moon.png`, the slow rune sheets) from **5000 Pixel Effects**. The pillars are the hall pilaster (`src/art/halls/`) and the braziers, statues, bones and rubble the army road's atlas, both credited above. Craftpix free licence: https://craftpix.net/file-licenses/
+- **The battlefield's life stand-ins** (`src/art/field-life/`): the skull totem's six frames (`totem.png`, the first row of `Animation4.png`) from the Craftpix **Free Undead Tileset Top-Down Pixel Art** (Craftpix free licence: https://craftpix.net/file-licenses/); the bats (`bats.png`, Avian0 and Avian1) from the **DawnLike** tileset by DragonDePlatino (CC-BY 4.0); the runes (`rune-crystal.png`, `rune-moon.png`, the slow rune sheets) from **5000 Pixel Effects**. (Drawn as the fallback for the traps and the battlefield's life.)
 
 ## Ultimate showcases (`src/art/ult-show/`)
 
@@ -663,7 +619,7 @@ Original generated illustrations for the approved Calamity portal-expedition dir
 
 ## Painted boss trophy wall
 
-- Eighteen mounted boss keepsakes and the empty locked trophy plaque (`src/art/trophies/`) are original artwork generated with OpenAI image generation in the owner-approved oak-and-brass painted style. Sources and approved proposal are retained in `art-source/trophies/`; `tools/trophies/import.py` crops and downsamples the sheets. Trophy subjects follow the game's existing boss defeat stories. Images are bundled for offline play.
+- Twelve mounted boss keepsakes and the empty locked trophy plaque (`src/art/trophies/`) are original artwork generated with OpenAI image generation in the owner-approved oak-and-brass painted style. Sources and approved proposal are retained in `art-source/trophies/`; `tools/trophies/import.py` crops and downsamples the sheets. Trophy subjects follow the game's existing boss defeat stories. Images are bundled for offline play.
 
 ## Council symbols and Lost Techniques manuscript
 
@@ -728,10 +684,6 @@ OpenAI image generation: natural tavern room, Gwen Tallow, rustic games/supper t
 ## Painted road encounter vignettes
 
 - Eight original paintings generated with OpenAI image generation in the owner-approved road-scene style: wounded scout, Pale Lady shrine, deserters at a fire, bone-dice countess, wandering healer, crossroads forge, crown in the reeds and refugee caravan (`src/art/road-encounters/`). Sources and approved proposal are retained in `art-source/road-encounters/`; `tools/road-art/import.py` crops and downsamples the panels. Images are bundled for offline play.
-
-## Calamity herald portraits
-
-- Six original OpenAI-generated painted herald portraits and face crops (`src/art/heralds/`) were made from the currently credited battle sprite references and owner-approved three-portrait proposal. Sources, reference crops and mapping are retained in `art-source/herald-portraits/`; `tools/herald-art/import.py` reproduces the exports. Original sprite and pack credits remain in force. No battle sprites were replaced. Paintings are bundled for offline play.
 
 ## The Assault's Bloodtusk Hold (`src/art/assault/orc/`)
 
@@ -876,7 +828,7 @@ OpenAI image generation: natural tavern room, Gwen Tallow, rustic games/supper t
   growth and fall strips (`src/art/road/`), the hold sheets' decals (`src/art/assault/<hold>/decals.webp`) and the Pixel Effects
   pack's puffs and smoke. Its rabbits, crows, songbirds, frogs, fish and butterflies are the owner's painted sheet (ART-WIRE-SMALL, below).
 - The traps, hazards and props (LIVING-FIELDS step 3) are the owner's painted sheet (ART-WIRE-SMALL, below); the stand-ins (the
-  graveyard's thorns, the Calamity's skull totem and runes, the road's brazier, marks drawn in code) stay only as the fallback.
+  graveyard's thorns, the skull totem and runes (`src/art/field-life/`), the road's brazier, marks drawn in code) stay only as the fallback.
 ## Army War Room
 `src/art/ui/war-room.png`: original candlelit campaign room generated with OpenAI image generation for this game, following the owner-approved War Room concept. Source: `art-source/army-war-room/room-source.png`; prompt: `docs/notes/army-war-room-art-prompts.md`. Army banners reuse the credited painted boss trophies.
 ## Crown Terrace court artwork
@@ -938,13 +890,11 @@ never repainted:
 - the awakened Demon Swordsman's rear attack in-betweens (PR #871, `art-source/hero-attack-inbetweens/`; `rear-art-prompts.md`), packed by
   `tools/attack-redraw/pack-hero-inbetweens.py`.
 
-## ART-WIRE-7: the Dealer, the medals, the castle gates, the opening and the White Werewolf (`docs/notes/art-wire-7b.md`)
+## ART-WIRE-7: the medals, the castle gates, the opening and the White Werewolf (`docs/notes/art-wire-7b.md`)
 
 The owner's art, original work made for this game with AI image generation from the prompts in the notes named, cut, resized and
 converted only, never repainted:
 
-- the Gloaming Dealer (PR #884, `art-source/shop/gloaming-dealer.png`; `loose-ends-art-prompts.md`), `src/art/shop/gloaming-dealer.webp`
-  by `tools/shop/import-shop-art.py`;
 - the eight achievement medals (PR #884, `art-source/ui/achievement-medals.png`; `loose-ends-art-prompts.md`),
   `src/art/ui/release/achievement-medal-<theme>.webp` by `tools/art-wire-7/cut.py`;
 - the Summoning Sanctum, the Hall of Heroes and the Eidolon Shrine (PR #883, `art-source/castle-gates/gate-buildings.png`;
@@ -968,4 +918,4 @@ Original hand-painted dark-gothic fantasy assets made for this game (`art/consis
 
 Original hand-painted dark-gothic fantasy assets made for this game (`art/consistency-pass-1`, `docs/notes/art-consistency-pass-1.md`):
 - Final 8 painted foe portraits in `src/art/foe-faces/` (`crystalGolem`, `demon`, `ironGolem`, `magmaGolem`, `yokaiCrow`, `yokaiMonk`, `yokaiSeer`, `yokaiWitch`), completing 100% painted foe-portrait coverage across all 47 foe sheets;
-- 9 painted dungeon/room icons in `src/art/rogue/`, 14 painted floor-twist icons in `src/art/twists/`, and 36 painted hero talent icons in `src/art/talent/` replacing legacy 16×16 and 32×32 pixel packs (saved as WebP).
+- 14 painted floor-twist icons in `src/art/twists/`, and 36 painted hero talent icons in `src/art/talent/` replacing legacy 16×16 and 32×32 pixel packs (saved as WebP).

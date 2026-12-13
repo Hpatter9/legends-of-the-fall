@@ -66,9 +66,9 @@ unchanged from the first pass (Yokai 3.1, Golems 3.8, measured at tierStart 1.7 
 The overlap the first pass reported (Normal for levels 46 to 62 sitting on the Hard band) is gone with the owner's choice of the eased levels: Normal now ends at level 52,
 and Hard's band (25 to 45) overlaps only the last two or three armies' Normal levels by a few levels.
 
-## Star unlocks (the owner's answer: Tower at 12 stars, Calamity at 16, Castle stays 10)
+## Star unlocks (the owner's answer: Tower at 12 stars, Castle stays 10)
 
-`MODE_NEED` in `modeUnlock.ts` is now `{ castle: 10, tower: 12, calamity: 16 }`. The camp's labels ("Opens at 12 stars", "n/12 stars"), the war table and the
+`MODE_NEED` in `modeUnlock.ts` is now `{ castle: 10, tower: 12 }`. The camp's labels ("Opens at 12 stars", "n/12 stars"), the war table and the
 castle plate read the constants, so they follow; tests (`test/modes.test.ts`) and `docs/notes/menus-unlocks.md` are updated. Old saves keep what they had (`opened`).
 
 Mean Normal stars (of 3) of a first clear at the recommended level (`node tools/curve/run.mjs stars`, 16 saves): Orcs 1.75, Undead 2.06, Beasts 2.0, Wildwood 2.0,
@@ -80,7 +80,6 @@ the last one falls (a party arrives one army's step under its recommended level)
 | --- | --- | --- | --- | --- |
 | Castle | 10 | 5 to 6 (the Labyrinth or the Ogres) | 30 to 38 | 4 to 20 |
 | Tower | 12 | 6 to 7 (the Ogres, then the Infernal Host) | 38 to 40 | 20 to 27 |
-| Calamity | 16 | 8 to 9 on Normal alone, sooner with Hard stars | 46 to 52 (a little under with Hard stars) | 40 to 55 |
 | Army n (2 x n stars) | 2, 4 ... 16 | n - 1 | the recommended level of the army before it (1, 8, 15 ... 46) | |
 
 (`npm run level-pace`, on the merged code, 0.150.0: the favourite reaches level 30 on day 4, 40 on day 27, 50 on day 52 and 60 on day 72; a hero kept on the bench is

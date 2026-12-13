@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { loadMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { GONE_ACHIEVEMENTS, OLD_STAND_KEY, oldWaveCrowns, settleStandMeta, settleStandSlot, standGoneLine } from '../src/sim/standGone';
 import { ACHIEVEMENTS, shownAchievements } from '../src/sim/achievements';
-import { chestsFor } from '../src/sim/tower';
+import { chestsFor } from '../src/sim/oldClimb';
 import { SAVE_KEYS } from '../src/settings';
 
 /** A storage holding the given keys, with removal. */

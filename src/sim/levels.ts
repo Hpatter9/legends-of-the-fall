@@ -29,7 +29,7 @@ export const LEVEL_ATK = 0.18;
 /** From this level on, each level adds only `DIM_SHARE` of its gain (diminishing returns, so a team's levels stop being decisive). */
 export const DIM_LEVEL = 12;
 export const DIM_SHARE = 0.25;
-/** The levels a run gives its own heroes (the spire, Calamity) stop at 30; only a hero kind's lasting level goes on to `MAX_LEVEL`. */
+/** The levels a run gave its own heroes (the old spire's and Calamity's runs) stopped at 30; only a hero kind's lasting level goes on to `MAX_LEVEL`. */
 export const RUN_MAX_LEVEL = OLD_MAX_LEVEL;
 /** The level past which the curve turns steeper: each level costs `LATE_XP` times the plain curve, and a lasting level pays `LATE_SHARE` of a step (it was the run's cap until runs could go on to 30). */
 export const LATE_LEVEL = 20;

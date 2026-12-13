@@ -23,7 +23,6 @@ equipment and summoning stones. Each summoning stone gives one shard, with a 1/1
 | --- | --- |
 | Army chest, first-clear chest, by size (`CHEST_STONES`) | bronze (3★) 1, silver (5★) 1, gold (10★) 3, Mythic (11★) 5 |
 | Daily chest (`DAILY_CHEST_STONES`) | 2, and one more for each bonus star (2 to 4) |
-| Calamity clear (`clearStones`) | `CAL_STONES_PER_DRAW` (3) for each of `2 + level/2` draws: 6 at level 0, 21 at level 10 |
 | The chest shop | see below |
 | Codex milestones (`CODEX_STONES`) | 1 each, beside the crowns: 8 in all |
 | Achievements (`ACHIEVEMENT_STONES`, `stonesOfAchievement`) | 2 each, beside the crowns; `BIG_STONES` (3) for Thirtieth Stage, Legend in the Making (level 50), Full Roster and Boss Slayer; `CENTURION_STONES` (5) for Centurion (level 100): 50 in all |
@@ -103,15 +102,15 @@ A save still waiting for its starter pick, and a new one, start with none.
   The reveal page keeps the card reveal; a lucky card has a permanent gold frame and one burst of light when it turns (played once,
   no loop; none under reduced motion).
 - Shop: three cards with the stock left, the price now and Buy; the chest opens with the usual reveal.
-- Calamity victory: a Stones group instead of Hero shards. Wording changed: the crowns tip, the loading tip (`new-lines.json` and
-  `quipData.ts` together), the Recruiter achievement, the daily's prize line, the roster and lock lines, the ascension reward line.
+- Wording changed: the crowns tip, the loading tip (`new-lines.json` and
+  `quipData.ts` together), the Recruiter achievement, the daily's prize line, the roster and lock lines.
 
 ## Tests
 
 `test/summon-stones.test.ts`: a stone is one shard; determinism; the lucky odds (about 1 in 100) and its side stream; the lucky hero is
 never owned or content, and rank shards once all are owned; no `giveShards` outside the stone draw; the shop's prices, stock, contents and
 gear; the shop record read; the old-save grant; the first session reaches five heroes. Changed to the new rules: `meta`, `hero-shards`,
-`armyStars`, `daily`, `calMapRewards`, `awaken`, `shards` (the shard-rule tests pass `{ lucky: false }`). `achievements` and `codex`: each
+`armyStars`, `daily`, `awaken`, `shards` (the shard-rule tests pass `{ lucky: false }`). `achievements` and `codex`: each
 pays its stones on the claim, once, and an older save's claims pay nothing again; a codex entry pays its stone once, an old save is not
 back-paid for the entries it had, and the same discoveries pay the same in any order.
 

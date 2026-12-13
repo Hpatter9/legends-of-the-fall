@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { lookOf, rankDiff, rankPips, rankWord, RARITY_GRADE, PAINTED, STAND_IN, whereFound } from '../src/relicLookRules';
+import { lookOf, rankDiff, rankPips, rankWord, RARITY_GRADE, PAINTED, STAND_IN, whereFound, FEAT_GONE } from '../src/relicLookRules';
 import { comboWith } from '../src/relicComboRules';
 import { KEPT, KEPT_IDS } from '../src/sim/keptRelics';
 import { AT_START, procsIn, procTotal, sealLabel, sealLine, tallyKept, type SealTally } from '../src/relicSealRules';
@@ -28,8 +28,8 @@ test('every relic has a look: its rarity\'s grade frame, its painting or its let
   assert.equal(rankWord('squireSignet', 4), 'Rank IV');
   assert.equal(rankWord('lichPhylactery', 1), 'Unique');
   assert.match(whereFound('weakCodex'), /Infernal Host/);
-  // (CASTLE-GATES: while the Calamity is hidden its feat is "not yet", and the Dealer, who comes only with it, is never named)
-  assert.match(whereFound('karnokHourglass'), /^Not yet: .*Calamity/);
+  // (CALAMITY-GONE: the Hourglass's feat went with the Calamity, and the Dealer, who came only with it, is never named)
+  assert.equal(whereFound('karnokHourglass'), FEAT_GONE);
   for (const id of KEPT_IDS) assert.doesNotMatch(whereFound(id), /Gloaming Dealer/, id);
 });
 

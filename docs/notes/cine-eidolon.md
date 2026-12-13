@@ -4,9 +4,9 @@ Follows `docs/notes/opening-v2.md`. Same chains, givers, pieces, rewards, parts 
 
 ## Prologues (`src/sim/eidolonChainData.ts`)
 - One backdrop, the Sanctum (`temple`), from the first shot to the last. Nivra's no longer cuts to the snow and back: the north's snow drifts in
-  at the Sanctum door (`weather`). Aurelan, Voltara and Vaelkhar get motes, dust and embers the same way.
+  at the Sanctum door (`weather`). Aurelan and Voltara get motes, dust and embers the same way.
 - The Summoner is now on the stage (a priestess figure at the altar), not an unseen voice, and the two heroes stand opposite her, so each
-  speaker is shown on their own lines. Duchess (Gorm's chain) walks in as herself. The hunter, Gwen, the Crown's courier and the rift voice
+  speaker is shown on their own lines. Duchess (Gorm's chain) walks in as herself. The hunter, Gwen and the Crown's courier
   keep their faces filling the picture as they speak.
 - Beats: establish (the Sanctum and what is wrong), the giver's complaint, the turn (the Summoner names the Eidolon), the payoff (what it was,
   why it slept), the handover (the three pieces, and a hero's dry answer). The old "the quest log's Eidolons tab keeps the trail" tutorial line

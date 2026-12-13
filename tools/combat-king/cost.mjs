@@ -5,7 +5,7 @@
 // shedding its trail.
 //
 //   npm run web && node tools/combat-king/cost.mjs [--cpu 4] [--ruler frost_witch]      (ROOT=<another build> measures that one)
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);

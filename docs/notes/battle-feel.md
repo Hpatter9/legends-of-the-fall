@@ -1,8 +1,7 @@
 # BATTLE-FEEL: an audit of how the fights feel, and the clear fixes
 
 Branch `claude/battle-feel` (from main 0.449.0). The owner's ask: "let's make sure the tactics and battles feel right, with skills and
-effects". Armies' waves and the hero sweep's field fights were audited. The Calamity is hidden (`hiddenModes.ts`) and
-was skipped. The daily and the Assault were not played separately: the daily fights with the same `decide` and effects as an army wave,
+effects". Armies' waves and the hero sweep's field fights were audited. The daily and the Assault were not played separately: the daily fights with the same `decide` and effects as an army wave,
 and the Assault's field keeps its own walk (the fix below leaves `b.field` alone). The version and `UPDATES` are untouched.
 
 ## The tools
@@ -178,7 +177,7 @@ What the full suite led to:
 - **The daily's band** (the test's own dates 113 to 168, `node tools/battle-feel/dailyBand.mjs`): main clears 45 of 56 (80%), the branch 44
   (79%). The band is 50 to 85%.
 - **The replay tests**, re-recorded from each test's own output, nothing they check loosened:
-  - `test/fixtures/spells-identity.json`: every scenario but tower, stand and calamity moved (melee heroes walk and swap differently, and
+  - `test/fixtures/spells-identity.json`: every scenario but tower and stand moved (melee heroes walk and swap differently, and
     skills land their floor).
   - `nemesis-regression`: three of its eight army runs re-pinned.
   - `ailments-identical` (the ailment model's proof) turns `FEEL` off for its proof, as it already turns off the bosses' great attacks and

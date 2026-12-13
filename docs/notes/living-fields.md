@@ -57,7 +57,7 @@ The numbers are a board's average, and the share of boards with any, over 200 se
 | **Snowfields** (`snow`) | Two snows, a pale ice-stone high, grey-blue sides | Reads well as a whole, but ice (2.5 a board, 97%) is nearly the snow's own colour and is hard to see, which matters because it slides. Shallow water is open blue with no ice rim. | Ice, shallows 1.6 (64%), shrine 0.4, no barrels; ring, islands and plain shapes. Ice is the land's own, and fits. | Snow falls 4 in 8. Nothing else moves: no breath of wind on the ground, no drifts. |
 | **Dunes** (`desert`) | Two sands, sandstone blocks high and for sides | The best match of the seventeen. The shallows (2.7 a board, 98%: more water than the highlands) are bright blue ponds with no reeds or mud, and the tall grass is green meadow grass. | Shallows 2.7, tall grass 0.9, barrels 0.4, shrine 0.4, walls 1.6 (13%). Too much water for a desert; nothing of sand's own (no quicksand). | Clear 8 in 9. Almost nothing moves. |
 | **Ashlands** (`volcano`) | Dark scorched earth, red cracked rock high | Good. Shallow water (0.3 a board) is blue on black rock and reads as a mistake. The lava's rim is a bright square. | Lava 2.9 (93%), deep lava lakes 4.0 (26%), barrels 1.5 (85%). Fits; lava is the land's own. | Embers and ash most of the time, lava glows and seethes. The liveliest land today. |
-| **Crypt** (`dungeon`) | Two grey flagstones, the same high | Good as stone, but with no variety at all: every tile is the same slab, so height is the only thing that reads. Shallows (3.0, 98%) are bright blue, not a dark flooded floor. Mushrooms for tall growth fit. | Shallows 3.0, tall (mushrooms) 2.4, walls 2.5 (19%), barrels 1.0 (76%), shrine 0.4. A crypt with no traps. | Fog 2 in 8, else nothing: no torches, no drips, no bats (the Calamity's zones have all three, `zoneLife.ts`). |
+| **Crypt** (`dungeon`) | Two grey flagstones, the same high | Good as stone, but with no variety at all: every tile is the same slab, so height is the only thing that reads. Shallows (3.0, 98%) are bright blue, not a dark flooded floor. Mushrooms for tall growth fit. | Shallows 3.0, tall (mushrooms) 2.4, walls 2.5 (19%), barrels 1.0 (76%), shrine 0.4. A crypt with no traps. | Fog 2 in 8, else nothing: no torches, no drips, no bats. |
 | **Meadows** (`plains`) | Two bright grasses, pale flagstone high, earth sides | (1) again: the hill shape is a paved pyramid. No flowers, though it is a meadow. | Tall grass 2.5, shallows 1.3, barrels 0.7, shrine 0.4. Nothing its own. | Grass sways. Clear 6 in 10. No butterflies, no birds. |
 | **Autumn Wood** (`autumn`) | Leaf litter in two browns, grey flagstone high | The litter is right. Flagstone again above height 3, and blue summer shallows. | Tall (dry bracken) 2.5, shallows 1.5, barrels 0.4, shrine 0.4. | Leaves fall half the time: good. Nothing on the ground stirs. |
 | **Mire** (`swamp`) | Dark moss in two greens, grey stone high | The water is the land (5.2 shallows and 5.1 deep a board, 100%) and it is the same clean bright blue as a mountain stream; it should be murky green. Stone terraces on a bog. | Shallows and deep water, reeds 2.3, walls 1.2; no barrels or shrines. Water slows but nothing here is foul: no bog, no mud. | Fog 4 in 10, rain 3. Reeds sway. No frogs, flies or bubbles. |
@@ -240,8 +240,8 @@ Oasis quicksand, thorn scrub.
 - **Not on a boss's wave.** A boss feels a third of a trap and the heroes all of it, so on a boss's wave the set tilted the fight
   against the player (measured: the Golem Forge at level 80 cleared 13 of 40 attempts without the set and 5 of 40 with it, the loss all
   on the last wave). `startStage` lays none there; an army's boss arena keeps its own strikes. With that, 12 of 40.
-- **Only the ordinary battlefields** (`fieldOk`): the 8 x 11 boards and an army's road sections. Not the Assault's field, the Last
-  Stand's keep, a Calamity zone or a rift's court.
+- **Only the ordinary battlefields** (`fieldOk`): the 8 x 11 boards and an army's road sections. Not the Assault's field or the Last
+  Stand's keep.
 - **Sparse** (`PIECES`, `hazardLevel`): one or two pieces a board (a piece is a patch of 1 to 4 tiles, a brazier, or one strike); two or
   three from the fifth wave; a third level from the Elite tier. An army's bigger road section gets up to one and a half times as many.
 - **Never in a side's rows**, never on water, a bridge, a ramp or a perch, and a brazier only where everyone can still get round it.
@@ -286,7 +286,7 @@ single tile. Second, the boss finding above.
 ### How it looks, and the art
 
 Stand-ins until the painted sheet lands: marks drawn on the tile (a spike plate, a rope loop, a rune ring, a mud sink, a bubbling bog,
-cracks in ice, a vent, rubble, a blade's slot, a scorch), the graveyard's thorns for brambles, the Calamity's skull totem and rune,
+cracks in ice, a vent, rubble, a blade's slot, a scorch), the graveyard's thorns for brambles, the old skull totem and rune,
 the road's brazier. One sheet covers all of them plus each land's own shrine, ruined wall and powder barrel (audit finding 6):
 `docs/notes/land-identity-art-prompts.md`, cut by `tools/living-fields/import-art.py traps` into `src/art/living-fields/`. A painted
 cell replaces its stand-in with no code change (`trapArt.ts`, `trapLooks.ts`); a test checks every cell the board asks for is one the

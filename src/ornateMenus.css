@@ -857,69 +857,8 @@ button.danger:active:not(:disabled) {
 }
 
 /* --------------------------------------------------------------------------
-   10. CALAMITY MAP MODALS (.rtCard, .cvBox, .cvCard, #shop)
+   10. THE CHEST SHOP (.shopView, #shop)
    -------------------------------------------------------------------------- */
-.rtCardWrap {
-  background: radial-gradient(circle at center, rgba(16, 20, 15, 0.78), rgba(5, 7, 5, 0.94));
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  z-index: 90;
-}
-
-#towerMap .rtCard,
-.rtCard {
-  background: radial-gradient(ellipse at 50% 0%, #3e483533 0%, transparent 75%),
-              linear-gradient(180deg, #242720fa 0%, #151812fd 100%),
-              url(ui/page.png);
-  border: var(--ornate-border-double);
-  border-radius: 6px;
-  box-shadow: var(--ornate-shadow);
-  padding: 18px 14px 14px;
-}
-
-.rtCard h2 {
-  font-family: var(--display);
-  font-size: 22px;
-  color: var(--ornate-brass);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(219, 193, 139, 0.25);
-  letter-spacing: 0.04em;
-  text-align: center;
-}
-
-.cvVeil {
-  background: radial-gradient(circle at center, rgba(16, 20, 15, 0.82), rgba(5, 7, 5, 0.95));
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  z-index: 100;
-}
-
-.cvBox,
-.cvCard {
-  background: radial-gradient(ellipse at 50% 0%, #3e483533 0%, transparent 75%),
-              linear-gradient(180deg, #242720fa 0%, #151812fd 100%),
-              url(ui/page.png);
-  border: var(--ornate-border-double);
-  border-radius: 6px;
-  box-shadow: var(--ornate-shadow);
-  padding: 18px 16px 14px;
-}
-
-.cvBox h2,
-.cvCard h2 {
-  font-family: var(--display);
-  font-size: 22px;
-  color: var(--ornate-brass);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
-}
-
-.cvBox p,
-.cvCard p {
-  color: #ede5d3;
-  line-height: 1.45;
-  font-size: 13px;
-}
-
-/* The Calamity map's shop (.shopView, #shop) */
 .shopView {
   background: radial-gradient(ellipse at 50% 5%, #2a3d2e38 0%, transparent 65%),
               linear-gradient(180deg, #151b14 0%, #0d120c 100%),
@@ -1403,8 +1342,7 @@ body #spellbook h2 {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 3px 6px rgba(0, 0, 0, 0.4);
 }
 
-.cxCard.boss,
-.cxCard.calamity {
+.cxCard.boss {
   border-color: var(--ornate-brass);
   box-shadow: 0 0 8px rgba(219, 193, 139, 0.35);
 }
@@ -1567,7 +1505,6 @@ body #spellbook h2 {
   #autoSum,
   .spOverlay,
   .cxOverlay,
-  .cvVeil,
   .turnUpMedallion {
     animation: none !important;
     transition: none !important;
@@ -1785,8 +1722,7 @@ body #spellbook h2 {
 }
 
 /* UI-CONSISTENCY batch 2: the full pages that closed with a cross say "‹ Back" (the UX rule: pages Back, cards Close), with the page
-   heading in brass over a filigree rule; the filter chips and the trait chips as the sheet's rows and gilded choice; the Stall's rows;
-   the Calamity campfire's choices. */
+   heading in brass over a filigree rule; the filter chips and the trait chips as the sheet's rows and gilded choice; the Stall's rows. */
 .qlShut, .ecnShut, .twCloseBtn {
   width: auto;
   min-width: 64px;
@@ -1859,28 +1795,6 @@ body #spellbook h2 {
 
 /* Hester's Stall: its rows (sell, repair, enchant) as the sheet's rows */
 
-/* the Calamity's cards (campfire, shop, treasure): the choices as the sheet's rows with a brass heading, the traveller's choices too,
-   the heroes to train in small wells, the small print at 11 px */
-.rtCard .rtChoice, .rtCard .rtItem, .rtCard > button:not(.primary):not(.rtTrainHero) {
-  min-height: 52px;
-  padding: 8px 12px;
-  text-align: left;
-  border: 1px solid #6b5c40;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #292d22 0%, #1a1d15 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 5px rgba(0, 0, 0, 0.4);
-}
-.rtCard > button:not(.primary):not(.rtTrainHero) { color: var(--ornate-brass-hi); font-weight: 700; }
-.rtCard .rtChoice b, .rtCard .rtItem b { font-family: var(--display); color: var(--ornate-brass); }
-.rtCard .rtChoice small, .rtCard .rtItem small { color: #c4ba9f; }
-.rtTrainHero {
-  padding: 4px 2px;
-  border: 1px solid #4a3e29;
-  border-radius: 4px;
-  background: #0f130ecc;
-  box-shadow: var(--ornate-well);
-}
-.rtTrainHero small, .rtTrainHero em, .rtHero small { font-size: 11px; }
 /* the trophy wall's heading gives its Back room (the title wraps rather than running under it) */
 .twHeader { gap: 10px; align-items: flex-end; } /* (its Back at the foot of the heading, clear of the version line, top right) */
 .twTitleBox { flex: 1 1 auto; min-width: 0; }
@@ -2163,8 +2077,7 @@ body #spellbook h2 {
 .om .tAskWell .tBig { width: 88px; height: 88px; padding: 5px; image-rendering: pixelated; background: #141712; }
 .om .tAskWell p { margin: 0; font-size: 15px; }
 /* "How the altar works": its five lines, brass markers */
-.om .altarHelpList { margin: 0; padding-left: 18px; display: grid; gap: 7px; }
-.om .altarHelpList li::marker { color: var(--ornate-brass); }
+
 /* a finished build: its picture over what it gives */
 .om .bpWell { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .om .bpPic { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }

@@ -25,7 +25,8 @@ function untilWarn(b: Battle): Sig | undefined {
 test('every boss with signature attacks has exactly one weakness, with three clues, the last the full rule', () => {
   const trials = new Set(TRIALS.map((t) => t.boss.id));
   const bosses = Object.keys(SIGNATURES).filter((id) => !trials.has(id));
-  assert.equal(bosses.length, 25);
+  // (CALAMITY-GONE: the Calamity's six heralds went with it)
+  assert.equal(bosses.length, 19);
   for (const id of bosses) {
     assert.ok(WEAKNESS[id], `${id} has a weakness`);
     const c = cluesOf(id);
@@ -169,7 +170,7 @@ test('a Hunter\'s mark only for a win with the weakness used, once per tier, pay
   for (const t of [0, 2, 3]) noteWeakness(m, fightOf([lich(false)], { lichKing: 1 }), true, t);
   const last = noteWeakness(m, fightOf([lich(false)], { lichKing: 1 }), true, 4);
   assert.equal(last.marks[0].trophy, true, 'all five marks give its trophy');
-  assert.deepEqual(marksShare(m.weak), { got: 5, of: 125 });
+  assert.deepEqual(marksShare(m.weak), { got: 5, of: 95 });
 });
 
 test('the codex shows the clues found, and the Archive writes them in full', () => {

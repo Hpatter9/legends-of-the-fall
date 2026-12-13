@@ -93,8 +93,8 @@ either side (`levelArena`: the middle of three bounds that each move at most a s
 - **No more bleaching.** The old "higher is paler" wash (`0.03 + h * 0.035`) saturated at the army map's heights (every tile was cream, and every
   tile from height 3 had the stony top). A road board uses the land's own tops at every height, and a soft band of light that rises and falls with
   the height.
-- **Scenery art**: trees, crags, bones, palisades, crystals and the arenas' set pieces are cut from the Calamity map's atlas
-  (`src/art/calmap/atlas.png`, pack art already in the game and credited); ruins and graves use the boards' ruined walls and the graveyard's
+- **Scenery art**: trees, crags, bones, palisades, crystals and the arenas' set pieces are cut from the shared scenery atlas
+  (pack art already in the game and credited); ruins and graves use the boards' ruined walls and the graveyard's
   stones. No new files are loaded by URL (the atlas is already bundled), so the offline list is unchanged.
 - Column textures for road boards have their own cache key (the skirt), so other modes' columns are untouched.
 
@@ -194,7 +194,7 @@ Patches of one kind take turns (each its own moment in the period); the periods 
   mirrored where the ring runs the other way: the orcs' spiked palisade, the undead's bone wall, the labyrinth's stone wall, the golems' iron wall,
   the beasts' bone fence, the ogres' standing stones, the yokai court's lanterns, the wildwood's great oaks and the yokai's willows. Set pieces: the
   skull gate and war drum, the mausoleum, the cave den, the stone circle, the generator, the Fae shrine, braziers, bonfires,
-  lanterns. They are single pieces of Chronos's isometric kits (the same kits as the Calamity map's), so they match the board's angle; cut into
+  lanterns. They are single pieces of Chronos's isometric kits (the same kits as the shared scenery atlas), so they match the board's angle; cut into
   `src/art/road/atlas.png` by `tools/army-road/prep.py`.
 - **Flair.** Trees by land (great oaks and birches in the forest, willows at the shrine, snowy pines, burnt and dead trees, iron trees by the forge),
   crags by land, ruins and pillars, bones, reeds at the water's edge, and small flowers, ferns, mushrooms, pebbles and stumps now and then on the

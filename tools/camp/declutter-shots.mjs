@@ -1,7 +1,7 @@
 // Camp declutter shots: TAG=before|after SIZES=393,360,412 node tools/camp/declutter-shots.mjs  (build with `npm run web` first)
 // Writes docs/samples/camp-declutter-<tag>-<w>.png: the camp with a few heroes, the Tower open, and the stall's new-stock dot.
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 mkdirSync('docs/samples', { recursive: true });
 const srv = serve();
 const browser = await launch();

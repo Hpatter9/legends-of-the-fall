@@ -45,7 +45,7 @@ but each way above leaves a drop hanging, and the fix closes them all.
 ## The last fight
 
 NO-LAST-RUNES still holds under RUNE-FLOOR. A test settles the Daily's tenth wave and an army's last: no rune is dropped and the bag is
-unchanged. `test/rune-floor.test.ts` already pins the Trial's seventh and the Calamity's last map.
+unchanged. `test/rune-floor.test.ts` already pins the Trial's seventh.
 
 ## Checks
 

@@ -11,8 +11,6 @@ import { mythicBlow, mythicDamage, mythicSpare, mythicWound, tickMythics, type M
 //
 // Pure rules: no Pixi, no DOM. The renderer reads the battle and the events each tick returns.
 
-import type { Rift } from './rift';
-import { startRift, tickRift } from './riftBattle';
 import { tickHazards } from './hazards';
 import { layFieldHazards, rooted, tipBrazier, totemStep, trapScore, trapSecond, trapStep, trapsTick } from './fieldTraps';
 import { BARREL_BLAST, boardOk, canStep, CLIMB_COST, COALS_BURN, COALS_STAND, D, DEPLOY_ROWS, DROP_EXTRA, GROUND_COST, LAVA_BURN, LAVA_STAND, makeBoard, SHRINE_HEAL, sightClear, standable, tileAt, type Area, type At, type Board, type HazardKind, type Tile, type Trap as FieldTrap, TRAP_SLOW } from './board';
@@ -216,7 +214,7 @@ export interface Unit {
   rank?: number;
   /** What the hero's permanent equipment adds (`equipment.ts`); absent when it wears none. */
   eq?: EquipStats;
-  /** The share of its hp the hero starts the fight with (a wound carried over from the last floor of the tower); absent is whole. */
+  /** The share of its hp the hero starts the fight with (a wound carried over from the last wave, `wounds.ts`); absent is whole. */
   carry?: number;
   /** The equipment abilities' counters and spent once-a-fight triggers (`equipFx.ts`). */
   fx?: Record<string, number>;
@@ -435,10 +433,6 @@ export type BattleEvent =
   | { kind: 'end'; won: boolean };
 
 export interface Battle {
-  rift?: Rift;
-  riftBoss?: boolean;
-  /** GUARDIAN-PULSE: the corrupted guardian's own unit id, fixed as the fight starts; its Calamity pulse comes from it alone (`riftBattle.ts`). */
-  riftGuardian?: number;
   seed: number;
   board: Board;
   units: Unit[];
@@ -511,7 +505,7 @@ export interface Battle {
   kr?: KeptState;
   /** Time still to hold the fight for a boss changing form (ms); nothing moves while it runs down. */
   pause?: number;
-  /** Every hero's healing is multiplied by this (a calamity ascension). */
+  /** Every hero's healing is multiplied by this (a march's orders, the week's trial). */
   heroHeal?: number;
   /** DEPTH-BUILD: the foes' heals' multiplier (a night march halves them) and the night itself (shots below height 2 reach a tile less). */
   foeHeal?: number;
@@ -520,7 +514,7 @@ export interface Battle {
   combo?: ComboState;
   /** Active duo-combos tracked this fight (`duoCombos.ts`). */
   duoCombos?: DuoState[];
-  /** How long a step takes, as a share of its usual time: the usual board is bigger than the old one, so a stride is quicker (`USUAL_WALK`); a Calamity's board has its own balance and keeps 1. */
+  /** How long a step takes, as a share of its usual time: the usual board is bigger than the old one, so a stride is quicker (`USUAL_WALK`); unset is 1. */
   walk?: number;
   /** The tiles (by index) where a powder barrel still stands. */
   barrels?: number[];
@@ -611,7 +605,7 @@ export interface Boost {
   size?: number;
   /** A hero's grade (1 to 3), for how it is drawn. */
   grade?: number;
-  /** The level the hero fights at (a kind's lasting level, or the spire's and Calamity's in-run level): it unlocks the hero's ultimate (`abilities.ts`). Unset is level 1. */
+  /** The level the hero fights at (a kind's lasting level): it unlocks the hero's ultimate (`abilities.ts`). Unset is level 1. */
   level?: number;
   /** A hero's whole rank (0 to 4, and 5 and 6 for its awakened steps, as `heroRank`): its score steps (`statPower.ts`). Unset is rank 0. */
   rank?: number;
@@ -621,13 +615,13 @@ export interface Boost {
   equip?: EquipStats;
   /** How much faster the foes act and walk (a harder army tier); only the foes' boost reads it. */
   speed?: number;
-  /** The foes' proficiency in this fight (their to hit, AC, DC and saves; the joint rebalance, `blow.ts`): the army tier's, or the depth's in
-   *  the spire and the Calamity. Only the foes' boost reads it; unset is the Normal tier's +2. */
+  /** The foes' proficiency in this fight (their to hit, AC, DC and saves; the joint rebalance, `blow.ts`): the army
+   *  tier's. Only the foes' boost reads it; unset is the Normal tier's +2. */
   prof?: number;
   /** Skill charge carried over from the run's last wave (and an ultimate's charge). */
   charge?: number;
   charge2?: number;
-  /** The share of its hp a hero starts the fight with (the endless tower's wounds carry over); whole when unset. */
+  /** The share of its hp a hero starts the fight with (a run's wounds carry over); whole when unset. */
   carry?: number;
   /** A boss that changes form at this share of its health (`bossPhases.ts`); none when unset. */
   phase?: number;
@@ -642,8 +636,6 @@ export interface Boost {
 }
 /** Boosts for a fight's foes: all of them by `foes`, and the first one more by `boss` (a boss stage). */
 export interface Stage {
-  rift?: Rift;
-  riftBoss?: boolean;
   foes?: Boost;
   boss?: Boost;
   /** Every hero's boost (the castle's), multiplied into the hero's own; and how fast the king's mana fills. */
@@ -659,13 +651,11 @@ export interface Stage {
   keptRelics?: KeptLoadout;
   /** The land the fight is on (`areaFor` in run.ts); the highlands when unset. */
   area?: Area;
-  /** The board's size in tiles, for a board made from the seed (a calamity's fights are on a bigger one); the usual `W` x `D` when unset. */
-  size?: { w: number; d: number };
   /** The board to fight on, ready made (an army's section of its long map, `chain.ts`); the seed's own when unset. It is copied. */
   board?: Board;
-  /** The floor's twist (the tower's, `twists.ts`); none when unset. */
+  /** The fight's twist (`twists.ts`); none when unset. */
   twist?: TwistFx;
-  /** Every hero's healing is multiplied by this (a calamity ascension). */
+  /** Every hero's healing is multiplied by this (a march's orders, the week's trial). */
   heal?: number;
   /** DEPTH-BUILD (`march.ts`): every foe's healing is multiplied by this, and a night march's reach rule. */
   foeHeal?: number;
@@ -737,7 +727,7 @@ export function canStrike(board: Board, def: UnitDef, from: At, to: At): boolean
 
 /** A fresh fight on the seed's board: the foes of `band` (a band's name in `FOE_BANDS`, or the foes' ids themselves) in their rows, no heroes placed yet. */
 export function startBattle(seed: number, band: string | readonly string[] = 'skeletons', stage: Stage = {}): Battle {
-  const board = stage.board ? cloneBoard(stage.board) : makeBoard(seed, stage.area, stage.size?.w, stage.size?.d, stage.layout);
+  const board = stage.board ? cloneBoard(stage.board) : makeBoard(seed, stage.area, undefined, undefined, stage.layout);
   const tw = stage.twist;
   if (tw) twistBoard(board, tw, seed);
   // (LAND-IDENTITY: a land's own terrain laid thicker, behind its own switch and from its own side stream; off, nothing is laid)
@@ -747,7 +737,7 @@ export function startBattle(seed: number, band: string | readonly string[] = 'sk
   const b: Battle = { seed, board, units: [], phase: 'deploy', t: 0, rng: mixSeed(seed, 0xf167), pending: [], skillRng: mixSeed(seed, 0x5c111), zones: [], nextId: 1, spells: freshSpells(tw?.mana ? (stage.mana ?? 1) * tw.mana : stage.mana, stage.manaStart) };
   if (tw) b.twist = tw;
   noteTerrain(b);
-  if (!stage.size) b.walk = USUAL_WALK;
+  b.walk = USUAL_WALK;
   // (a foggy fight: every shooter sees a tile less far; the weather is data of the board, `weather.ts`)
   if (weatherOf(board) === 'fog') b.fog = FOG_RANGE;
   if (stage.heroes) b.heroBoost = stage.heroes;
@@ -760,7 +750,6 @@ export function startBattle(seed: number, band: string | readonly string[] = 'sk
   if (stage.relics) b.relics = stage.relics;
   if (stage.featured) b.featured = stage.featured;
   if (stage.keptRelics?.length) b.keptRelics = stage.keptRelics;
-  if (stage.rift) { b.rift = { ...stage.rift }; b.riftBoss = stage.riftBoss; }
   if (stage.heal && stage.heal !== 1) b.heroHeal = stage.heal;
   if (stage.foeHeal && stage.foeHeal !== 1) b.foeHeal = stage.foeHeal;
   if (stage.night) b.night = true;
@@ -971,7 +960,6 @@ export function fight(b: Battle): boolean {
   startCombo(b);
   startDuoCombos(b);
   startKits(b);
-  startRift(b);
   // (a hero's summons and shapes kept from the last wave stand up again: SUMMON-TIMERS, `carry.ts`)
   startKept(b);
   // (TRAIT-PERKS: the perks the placed heroes wake, and the first wave's start: skeletons, turrets, the standard...)
@@ -1109,7 +1097,6 @@ function stepOnce(b: Battle): BattleEvent[] {
   if (b.warnings) tickWeakness(b, out);
   if (b.warnings) tickSignatures(b, out);
   if (b.walls?.length || b.auras) tickToolkit(b, out);
-  tickRift(b, out);
   if (b.groundFx && b.t % 1000 === 0) groundTick(b, out);
   if (b.trapFx && b.t % 1000 === 0) trapSecond(b, out);
   if (b.board.hazards) tickHazards(b, out);

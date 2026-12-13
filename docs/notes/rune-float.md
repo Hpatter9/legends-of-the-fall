@@ -75,9 +75,6 @@ The owner asked for six kinds: Ember, Bulwark, Arcana, Wellspring, Hawk and Gale
 
 - A won wave gives a rune on the first wave, every **eighth** wave and the last (`RUNE_EVERY` 4 → 8). An army of fifteen gives its wave
   runes on waves 1, 8 and 15 (it was 1, 4, 8, 12 and 15). Bosses still give their own rune.
-- The Calamity keeps a fight's find as a rune one time in three, as before (`FIND_KEEP.share`). One in six was tried, but the bot's
-  full Calamity clears went from 3 seeds in 200 to none in 200 (3 in 400 from seeds 201 to 600). The director kept a third, and with
-  it the test that a full clear exists.
 - The bag holds **six** (it was eight). A full bag merges a new rune with a twin, else the lowest is broken for gold, as before.
 
 **Runes a run** (`node tools/fewer-runes/count.mjs --runs 30`, 0.672.0 against this branch, the same seeds):
@@ -89,11 +86,10 @@ The owner asked for six kinds: Ember, Bulwark, Arcana, Wellspring, Hawk and Gale
 | The Wildwood, Lv 28 | 5.70 | 4.43 | 78% | 15.5 / 12.8 | 50% / 53% |
 | The daily | 4.13 | 3.07 | 74% | 9.3 / 7.8 | 37% / 33% |
 | A quest battle | 1.37 | 1.43 | (same: one or two waves) | 2.4 / 2.4 | 33% / 37% |
-| The Calamity (its finds kept one time in three, as before) | 3.00 | 2.90 | 97% | (not tallied) | (maps 1.07 / 1.07) |
 
 That is about 70% of the runes, not half. The wave runes are about halved (an army's 5.0 to 3.0), but every boss still gives its own
 rune (2 of an Orc Warband's 7). The director's call: about 70% is right. The owner asked for fewer, and a boss's own rune is a reward
-that is felt, so it stays. (With its finds at one in six, the Calamity had 2.03 runes a run.)
+that is felt, so it stays.
 
 **Clear rates**, 0.672.0 against this branch, the same seeds:
 
@@ -163,7 +159,7 @@ nothing new needs adding to the service worker. It reads well at 20 to 38 px, so
   - Rune Auto's unlock.
 
   `test/runes.test.ts` covers the six kinds, the old saves' Warding and Keystone, the eighth-wave rule and the bag of six.
-- The recorded fights: the daily's, the tower's and the Calamity's hashes are re-recorded in `test/fixtures/spells-identity.json` and
+- The recorded fights: the daily's and the tower's hashes are re-recorded in `test/fixtures/spells-identity.json` and
   `ailment-logs.json`, as FEWER-RUNES did. Theirs are the heroes that wear runes; every other scenario keeps its hash.
 - `node tools/rune-float/shots.mjs` (after `npm run web`) runs at 393x852, 360x780 and 412x915 and checks each step did what it should,
   that nothing over the bar covers the hero cards or their Merge pills, that the band's empty room lets a tap through, that there is no

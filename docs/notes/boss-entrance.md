@@ -10,7 +10,7 @@ It replaces the old boss card (the ribbon slammed over a portrait, `#bossCard`),
 ## When
 
 - **Which waves.** Every boss's wave: an army's mid and final boss, the Daily's boss of the day, the Weekly Trial's boss, a quest battle's
-  boss, an Eidolon in its trial, a Calamity guardian (Karnok and the five before him), an elite of the Calamity's maps, and a nemesis
+  boss, an Eidolon in its trial, and a nemesis
   boss (the Muster's warchief).
 - **When in the wave.** At the start of the wave's deploy, as the old card was, once the march between waves has handed over and the
   screen is at rest (`mayBegin`: MARCH-STAYS, MARCH-STUTTER; if it is never quite still, it begins after 2.5 s anyway).
@@ -60,7 +60,7 @@ goes. There are no bars, no walk and no drone.
 It is laid low on the screen, just over the bottom letterbox bar, under the boss the camera holds. The words are in the ornate
 standard's lettering, on the owner's painted war banner (BOSS-ENTRANCE-BANNER, PR #851):
 
-- an eyebrow (Boss, Elite, Quest battle, Calamity guardian, Eidolon trial, Nemesis warchief...);
+- an eyebrow (Boss, Elite, Quest battle, Eidolon trial, Nemesis warchief...);
 - the name large;
 - the epithet;
 - a rule;
@@ -78,8 +78,7 @@ Under the banner is the known weakness, once the Library has learnt it (as the o
   - The cloth stretches to the words.
   - Its width is the screen's less 18 px (at most 440 px), and its borders are a share of that width.
   - So the words always sit inside the red cloth, clear of the gilt: about 240 px of cloth at 360 wide, 265 at 393 and 275 at 412.
-- **Long names.** A name over 12 letters is set a size smaller, and one over 18 smaller again. The Minotaur Champion and the Calamity's
-  "Vorgrath the Hellbringer" then keep to two lines inside the cloth.
+- **Long names.** A name over 12 letters is set a size smaller, and one over 18 smaller again. The Minotaur Champion then keeps to two lines inside the cloth.
 - **Even lines.** The name, the epithet and the quote are set with `text-wrap: balance`, so two lines split evenly: the Oni King's quote
   no longer leaves "do." alone on its second line.
 - **Before it plays.** The banner is fetched and decoded with the boss's painting before the entrance begins (`warmBanner`; the
@@ -87,7 +86,7 @@ Under the banner is the known weakness, once the Library has learnt it (as the o
 - **What it replaced.** It took the place of the CSS wash (`.beWash`, no longer shown) and of the crest over the name: the banner
   carries its own gilt centrepiece.
 
-The boss's painting lies faint behind the banner, as on the old card (BOSS-INTRO-FACES: its herald's, else its cine painting, else its
+The boss's painting lies faint behind the banner, as on the old card (BOSS-INTRO-FACES: its cine painting, else its
 sprite's figure).
 
 ## The words (`src/bossWords.ts`)
@@ -95,7 +94,6 @@ sprite's figure).
 Every boss has an epithet and a quote of 60 characters or fewer, in the game's voice:
 
 - **the armies' 19 bosses:** the epithet is the title their card already had (`BOSS_TITLES`);
-- **the Calamity's six:** their titles (`CAL_BOSS_TITLES`);
 - **the 12 elites:** new epithets, with their old one-liners worked into their quotes;
 - **the five Eidolons in their trials:** their trial titles.
 
@@ -105,7 +103,7 @@ The quotes draw on each one's role and lore (`foes.ts`, `elites.ts`, `eidolonTri
 - **A nemesis** speaks with its own taunt (`nemesisLines.ts`): the one its cut-in would have shown is taken from the queue for the card
   (`TauntCuts.takeTaunt`), counted as shown, and not shown again. Its name is its own and its eyebrow its rank.
 
-The test checks every boss has both: the armies' boss waves, the Daily's boss of the day through a year, the Calamity's, the elites'
+The test checks every boss has both: the armies' boss waves, the Daily's boss of the day through a year, the elites'
 and the trials'.
 
 ## Rules that are kept

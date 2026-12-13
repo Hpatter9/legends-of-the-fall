@@ -1,9 +1,8 @@
-// The long campaigns, second half (QUESTS-3, section 6 of `docs/notes/quests-design.md`): five stories of six to eight parts each, every part a
+// The long campaigns, second half (QUESTS-3, section 6 of `docs/notes/quests-design.md`): four stories of six to eight parts each, every part a
 // quest of its own with `slot: 'campaign'` (the first is drawn now and then; each later part goes up as the part before is handed in).
 //
 // - **A Wedding at the Keep** (Gwen, 7 parts, ★2 to ★4): the banns, the guests, the cake, the ogre who was not invited.
 // - **The Night Market** (Kiku, 6 parts, ★3 to ★5): the parade's market, one stall a night (streak parts).
-// - **The Unfinished Map of the Rift** (Ivy Penhallow, 6 parts, ★4 to ★5): every crossing charted; the sixth guardian, no hearts.
 // - **The Long Winter** (the frost-bitten hunter, 7 parts, ★4 to ★5): a winter that will not end, on Elite and up.
 // - **The Ninth King** (the Crown, 8 parts, ★5): the king before the first king, on Mythic.
 //
@@ -280,127 +279,6 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
     goal: { kind: 'wavesWon', n: 1, mode: 'daily', flawless: true },
     streak: 5,
     reward: { crowns: 600, chest: 'gold', keepsake: "Kiku's lantern that never goes out" },
-    mood: 'sad',
-  },
-
-  /* ------------------------------------------------------------------ The Unfinished Map of the Rift (Ivy Penhallow) */
-  {
-    id: 'mapFirst',
-    title: 'The First Crossing',
-    giver: 'archivist',
-    slot: 'campaign',
-    stars: 3,
-    length: 'campaign',
-    needs: { kind: 'mode', mode: 'calamity' },
-    text: 'Fell a Calamity guardian on the second map or later',
-    offer: [
-      'The bestiary has every beast in it and not one map of the rift they came from. I mean to draw it, crossing by crossing, and I need a pair of eyes that have been there.',
-      'Chart the second crossing for me: fell the guardian there and tell me where the ground stops being ground.',
-    ],
-    going: 'My pencil is sharpened and my paper is blank. Do not describe the guardian to me, only the shape of the ground.',
-    done: ['The ground stops being ground a little past the river of nothing. I drew it small, and the pencil snapped. A good sign, I think.'],
-    goal: { kind: 'calGuardian', n: 1, map: 2 },
-    reward: { crowns: 400 },
-    mood: 'mysterious',
-  },
-  {
-    id: 'mapNarrow',
-    title: 'The Narrow Crossing',
-    giver: 'archivist',
-    slot: 'campaign',
-    stars: 4,
-    length: 'campaign',
-    needs: { kind: 'mode', mode: 'calamity' },
-    after: 'mapFirst',
-    text: 'Fell a Calamity guardian on the third map or later with no hero falling',
-    offer: [
-      'The third crossing is narrower than I drew it. I know because a draughtsman who stood there once came back with the pencil but not the hand.',
-      'Fell the guardian of the third map, and bring every hand home. I would like my next draughtsman to be able to hold the pen.',
-    ],
-    going: 'I have drawn the crossing three times, and each time narrower. Please do not go and make me draw it a fourth.',
-    done: ['All ten fingers, and nobody missing. The crossing is two paces wide, and I have drawn it so. The ink is dry at last.'],
-    goal: { kind: 'calGuardian', n: 1, map: 3, flawless: true },
-    reward: { crowns: 440 },
-    mood: 'eerie',
-  },
-  {
-    id: 'mapMargins',
-    title: 'Margins of the Map',
-    giver: 'archivist',
-    slot: 'campaign',
-    stars: 3,
-    length: 'campaign',
-    needs: { kind: 'mode', mode: 'calamity' },
-    after: 'mapNarrow',
-    text: 'Fell 300 foes in Calamity fights',
-    offer: [
-      'The margins of a map are where the monsters go. I need the margin of every crossing cleared of the small things before I can draw the large ones in.',
-      'Three hundred of the rift\'s lesser creatures, felled in the Calamity, and my margins will be tidy. Mind the edges; they are not quite to scale.',
-    ],
-    going: 'The margins are crowded, and my little notes are crowding in with them. Three hundred, if you would be so kind.',
-    done: ['Tidy margins at last. I have put a small dragon in the corner, as a courtesy. It looks quite pleased.'],
-    goal: { kind: 'kills', n: 300, mode: 'calamity' },
-    reward: { crowns: 480, ores: [{ trait: 'arcanist', n: 3 }] },
-    mood: 'funny',
-  },
-  {
-    id: 'mapInk',
-    title: 'What the Ink Will Not Say',
-    giver: 'archivist',
-    slot: 'campaign',
-    stars: 4,
-    length: 'campaign',
-    needs: { kind: 'mode', mode: 'calamity' },
-    after: 'mapMargins',
-    text: 'Fell 2 Calamity guardians on the fourth map or later',
-    offer: [
-      'Beyond the third crossing the ink runs away from the paper. I have caught it twice, and both times it had drawn something I had not meant it to: a door, and behind the door, a door.',
-      'Fell two guardians on the fourth map or later, and tell me which of the doors is real. I have an idea, but ideas will not hold a pen.',
-    ],
-    going: 'The ink is sulking in the corner of the jar. I have put a lid on it, and the lid is not enough.',
-    done: ['The real door is the one that does not want to be drawn. I have drawn it anyway, very small, in the corner, where it cannot mind.'],
-    goal: { kind: 'calGuardian', n: 2, map: 4 },
-    reward: { crowns: 560 },
-    mood: 'mysterious',
-  },
-  {
-    id: 'mapFifth',
-    title: 'The Fifth Fold',
-    giver: 'archivist',
-    slot: 'campaign',
-    stars: 5,
-    length: 'campaign',
-    needs: { kind: 'mode', mode: 'calamity' },
-    after: 'mapInk',
-    text: 'Fell a Calamity guardian on the fifth map or later without casting a spell',
-    offer: [
-      'The fifth map is folded back on itself, like a letter somebody did not want read. Magic makes the fold crease, and a crease is a place where the map tears.',
-      'Fell the fifth guardian with the king\'s spells kept quiet, and I will have one clean line across the fold. Just the one. I am not greedy.',
-    ],
-    going: 'The fold is holding, so far. I am holding my breath so as not to stir it. Please be swift.',
-    done: ['One clean line across the fold, and no tear. I am keeping the pen that drew it in a box with a ribbon round it. It has earned the ribbon.'],
-    goal: { kind: 'calGuardian', n: 1, map: 5, noSpells: true },
-    reward: { crowns: 640, chest: 'silver' },
-    mood: 'eerie',
-  },
-  {
-    id: 'mapSixth',
-    title: 'The Sixth Guardian',
-    giver: 'archivist',
-    slot: 'campaign',
-    stars: 5,
-    length: 'campaign',
-    needs: { kind: 'mode', mode: 'calamity' },
-    after: 'mapFifth',
-    text: 'Fell the Calamity\'s sixth guardian without the whole party falling',
-    offer: [
-      'The last crossing is the one that must not be drawn wrong, for the map must close on it. The whole party falling on that ground leaves a smudge, and a smudge is a way back out for whatever sleeps there.',
-      'Fell the sixth guardian and never let the whole party fall doing it. Then I shall draw the last line, and the map will be finished, and the rift will have an end.',
-    ],
-    going: 'The map is complete but for one line. I cannot draw it. My hand shakes every time I try.',
-    done: ['The last line is drawn, and the map is closed. I have hung it in the bestiary, and the whole room went quiet when I did. It is the best thing I have ever finished.'],
-    goal: { kind: 'calGuardian', n: 1, map: 6, noHeart: true },
-    reward: { crowns: 900, chest: 'gold', keepsake: 'The finished map of the rift' },
     mood: 'sad',
   },
 

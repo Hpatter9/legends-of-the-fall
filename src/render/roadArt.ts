@@ -1,44 +1,40 @@
 // The art of the land beside an army's road and of its arenas (WORLD-ROAD): walls, fences and standing stones for the arenas' rings,
 // trees, crags, ruins, bones, lights and small flowers, all at the boards' own isometric angle. Two atlases: the road's own
 // (`src/art/road/atlas.png`, `roadAtlas.ts`, cut from Chronos Settlement's isometric kits by `tools/army-road/prep.py`) and the
-// Calamity map's (`src/art/calmap/atlas.png`, `calArt.ts`, cut from the same kits). Also painted here: the frames of running water and
+// kits' (`src/art/kit-atlas/atlas.png`, `kitAtlas.ts`, cut from the same kits by `tools/kit-atlas/prep.py`). Also painted here: the frames of running water and
 // of a waterfall, and a soft glow for the lights, each made once.
 
 import { Rectangle, Texture } from 'pixi.js';
 import type { Area, PieceKind, Scenery } from '../sim/board';
-import { RECTS } from './calArt';
+import { RECTS } from './kitAtlas';
 import { ROAD_RECTS } from './roadAtlas';
-import portalUrl from '../art/calmap-dungeon/arrival-portal.webp';
-import calUrl from '../art/calmap/atlas.png';
+import kitUrl from '../art/kit-atlas/atlas.png';
 import roadUrl from '../art/road/atlas.png';
 import birdsUrl from '../art/road/birds.png';
 import { loadImage } from './loadImage';
 import { TH, TW } from './iso';
 
-let cal: Texture | null = null;
+let kit: Texture | null = null;
 let road: Texture | null = null;
-let portal: Texture | null = null;
 let birds: Texture[][] = [];
 const cut = new Map<string, Texture>();
 
 export async function loadRoadArt(): Promise<void> {
-  if (cal && road) return;
-  const [a, b, c, p] = await Promise.all([loadImage(calUrl), loadImage(roadUrl), loadImage(birdsUrl), loadImage(portalUrl)]);
-  portal = Texture.from(p);
-  cal = Texture.from(a);
+  if (kit && road) return;
+  const [a, b, c] = await Promise.all([loadImage(kitUrl), loadImage(roadUrl), loadImage(birdsUrl)]);
+  kit = Texture.from(a);
   road = Texture.from(b);
   // (five small birds of DawnLike's, two frames each: a column a bird)
   const bs = Texture.from(c).source;
   birds = [0, 1, 2, 3, 4].map((k) => [0, 1].map((f) => new Texture({ source: bs, frame: new Rectangle(k * 16, f * 16, 16, 16) })));
 }
 
-/** A picture by its name: the road's atlas first, then the Calamity map's. */
+/** A picture by its name: the road's atlas first, then the kits'. */
 export function piece(name: string): Texture | null {
-  if (name === 'riftPortal') return portal;
   let t = cut.get(name);
   if (t) return t;
   const r = ROAD_RECTS[name] ?? RECTS[name];
-  const src = ROAD_RECTS[name] ? road : cal;
+  const src = ROAD_RECTS[name] ? road : kit;
   if (!r || !src) return null;
   t = new Texture({ source: src.source, frame: new Rectangle(r[0], r[1], r[2], r[3]) });
   cut.set(name, t);
@@ -74,7 +70,7 @@ const TREES: Partial<Record<Area, string[]>> = {
   temple: ['greatOak', 'birch', 't0_0'],
 };
 const GREEN = ['t0_0', 't0_1', 'birch', 't3_1'];
-/** How big each tree is drawn (the road's trees are bigger pictures than the Calamity's). */
+/** How big each tree is drawn (the road's trees are bigger pictures than the kits'). */
 const TREE_SCALE: Record<string, number> = { greatOak: 0.36, birch: 0.42, willow: 0.4, silverBirch: 0.4, snowyPine: 0.5, burntTree: 0.5, deadOak: 0.42, ironTree: 0.55 };
 const ROCKS: Partial<Record<Area, string[]>> = {
   snow: ['snowRock', 'r3_0', 'r3_1'],
@@ -228,8 +224,6 @@ export function setPiece(kind: PieceKind, area: Area): Pic {
       return p('stoneCircle', 0.52);
     case 'foundry':
       return p('generator', 0.6);
-    case 'riftPortal':
-      return p('riftPortal', 0.09);
     case 'shrine':
       return p('shrineFae', 0.75);
     case 'brazier':

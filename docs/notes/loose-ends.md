@@ -1,7 +1,7 @@
 # LOOSE-ENDS: the fixes from NEW-PLAYER-REVIEW 2
 
 The director's list, built from the review of everything outside the fight (`docs/notes/new-player-review-2.md` on `claude/new-player-2`).
-Another builder has the relics (the king's relic page, the Altar's doors, the relic cards' mentions of the Dealer and the Hourglass), and
+Another builder has the relics (the king's relic page, the Altar's doors, the relic cards' mentions of the traders and the Hourglass), and
 CASTLE-GATES (`claude/castle-gates`) has which buildings exist, their unlocks, the Castle's star gate, the bottom tabs, the Recruit's
 "View heroes" page and the Relic Altar's doors; none of that is touched here. No version bump.
 
@@ -15,22 +15,14 @@ CASTLE-GATES (`claude/castle-gates`) has which buildings exist, their unlocks, t
 - **Gwen Tallow:** her title is "Keeper of the keep's hall", not "Keeper of the tavern", on the quest board and in her Eidolon chain.
 - **About:** the line now says most of the art is painted for the game, that the battlefields and some small pieces come from free
   pixel-art packs, and that the music is written for the game.
-- **Hall of Heroes:** "the Hall counts in every fight but a duel" (the rule, `withoutHall`); it no longer names the Calamity.
-- **Rift ores on the Tiers page:** they stay, now labelled "Rift ores, for awakening". They are not a Calamity-only reward: every army pays
+- **Hall of Heroes:** "the Hall counts in every fight but a duel" (the rule, `withoutHall`).
+- **Rift ores on the Tiers page:** they stay, now labelled "Rift ores, for awakening". Every army pays
   its own kinds on its boss waves and first clears, and awakening spends them, so hiding them would hide a real reward.
-  - The Calamity-only words were already conditional: the awakening panel's "drops from some armies' boss waves" line reads
-    `modesHidden()`.
 - **Rift Caches:** they show only when the save holds one (`cachesOf`), and their only source left is a first Mythic clear. So nothing
   shows a cache that cannot be had.
 - **Boon Hoarder** ("Collect five Boons in one run"):
-  - Neither shown nor checked while no run can find a Boon. Boons came from the events between waves (`RUN_EVENTS`, off) and from the
-    hidden Calamity.
-  - `BOON_ACHIEVEMENTS` and `boonsFound` in `sim/achievements.ts` follow the hidden mode's achievements: one already earned stays.
-- **The overlook's citadel:** checked, and nothing changed.
-  - On main the Calamity is hidden from players (`hiddenModes.ts`, `hidden = true`).
-  - Its plate is not built and its slot is `display: none`, so there is nothing to tap.
-  - The canvas's label leaves it out.
-  - The painting stays as it is.
+  - Neither shown nor checked while no run can find a Boon. Boons come from the events between waves (`RUN_EVENTS`, off).
+  - `BOON_ACHIEVEMENTS` and `boonsFound` in `sim/achievements.ts`: one already earned stays.
 
 ## 2. Bugs
 
@@ -117,7 +109,6 @@ CASTLE-GATES (`claude/castle-gates`) has which buildings exist, their unlocks, t
 
 `docs/notes/loose-ends-art-prompts.md` (rows in `docs/art-needed.md`):
 
-- **The Gloaming Dealer** (priority 1): his stall picture is a flat code-drawn stand-in beside Hester's painting.
 - **Eight themed achievement medals** (priority 2): every row wears the same grey medal today.
 
 The talent icons need nothing. They were painted in 0.740.0, and the review mistook unlearned talents, drawn greyed, for stand-ins.

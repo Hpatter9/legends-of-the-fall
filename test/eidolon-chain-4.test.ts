@@ -88,7 +88,7 @@ test("the data: five parts and pieces (Q9), the Crown's courier at the Sanctum, 
   assert.deepEqual(voltara.opens, { kind: 'army', army: 'labyrinth' });
   assert.deepEqual(voltara.parts.map((p) => p.goal.kind), ['bossDown', 'battle', 'ults', 'clearArmy', 'bossDown']);
   assert.ok(voltara.parts.every((p) => p.reward.chest === 'bronze' && PIECES.has(p.piece.id)));
-  assert.equal(PIECES.size, 30);
+  assert.equal(PIECES.size, 25, 'five chains of five pieces (CALAMITY-GONE took Vaelkhar\'s)');
   assert.equal(voltara.binding!.at(-1)!.beat, 'bound');
   assert.ok(!voltara.binding!.some((b) => b.beat === 'horn' || b.beat === 'hornFull'));
   const lines = voltara.prologue!.shots.flatMap((s) => s.lines ?? []);

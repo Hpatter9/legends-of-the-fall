@@ -32,20 +32,6 @@ export const REDO_MANIFEST: Record<string, RedoEntry> = {
     "tp": -7.4,
     "phone": -21.2
   },
-  "calmap": {
-    "file": "redo/calmap.opus",
-    "loop": true,
-    "seconds": 95.4676,
-    "start": 3.05,
-    "bytes": 494465,
-    "replaces": [
-      "calmap",
-      "tower"
-    ],
-    "lufs": -18,
-    "tp": -4.4,
-    "phone": -20.3
-  },
   "comic": {
     "file": "redo/comic.opus",
     "loop": true,
@@ -71,46 +57,6 @@ export const REDO_MANIFEST: Record<string, RedoEntry> = {
     "lufs": -18,
     "tp": -7.3,
     "phone": -20
-  },
-  "gorvak": {
-    "file": "redo/gorvak.opus",
-    "loop": true,
-    "seconds": 199.8204,
-    "start": 99.7,
-    "bytes": 1029099,
-    "replaces": [
-      "gorvak"
-    ],
-    "lufs": -18,
-    "tp": -5.2,
-    "phone": -19.7
-  },
-  "herald4": {
-    "file": "redo/herald4.opus",
-    "loop": true,
-    "seconds": 47.7843,
-    "start": 12.05,
-    "bytes": 248548,
-    "replaces": [
-      "herald4",
-      "herald5"
-    ],
-    "lufs": -18,
-    "tp": -3.7,
-    "phone": -23.7
-  },
-  "herald6": {
-    "file": "redo/herald6.opus",
-    "loop": true,
-    "seconds": 196.6572,
-    "start": 55.85,
-    "bytes": 1014652,
-    "replaces": [
-      "herald6"
-    ],
-    "lufs": -18,
-    "tp": -5.2,
-    "phone": -21.4
   },
   "opening": {
     "file": "redo/opening.opus",
@@ -163,6 +109,19 @@ export const REDO_MANIFEST: Record<string, RedoEntry> = {
     "lufs": -18,
     "tp": -4.9,
     "phone": -19.1
+  },
+  "villain": {
+    "file": "redo/villain.opus",
+    "loop": true,
+    "seconds": 199.8204,
+    "start": 99.7,
+    "bytes": 1029099,
+    "replaces": [
+      "villain"
+    ],
+    "lufs": -18,
+    "tp": -5.2,
+    "phone": -19.7
   },
   "warend": {
     "file": "redo/warend.opus",

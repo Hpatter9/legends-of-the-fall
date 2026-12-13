@@ -208,7 +208,7 @@ const introScene = (i: ArmyIntro): Scene => {
     blurb: `${c.name} marches on the keep for the first time.`,
     moment: { kind: 'armyIntro', army: i.army },
     family: 'intro',
-    music: 'gorvak',
+    music: 'villain',
     sting: 'sceneBoss',
     out: 'smash',
     cast: {
@@ -502,12 +502,6 @@ export const FORMS: Form[] = [
   { boss: 'demonLord', form: 'Clause Nine', area: 'volcano', line: 'Burn, impudent mortals! Clause nine is invoked!' },
   { boss: 'oniKing', form: 'The Thunder Drum', area: 'shrine', line: 'HEAR THE ROAR OF THE MIDNIGHT THUNDER DRUM!' },
   { boss: 'forgeTitan', form: 'White-Hot', area: 'forge', line: 'THE FURNACE RUNS WHITE-HOT! HAMMERS DESCEND!' },
-  { boss: 'calBoss1', form: 'The Flaring Ember', area: 'volcano', line: 'THE EMBERS FLARE! BURN TO ASH AND SLAG!' },
-  { boss: 'calBoss2', form: 'The Briar Awake', area: 'forest', line: 'THE BRIAR AWAKES! THORNS BURST FROM THE MOSS!' },
-  { boss: 'calBoss3', form: 'The Court Convened', area: 'dungeon', line: 'ASSEMBLE, MY LEGIONS! THE COURT IS CONVENED!' },
-  { boss: 'calBoss4', form: 'The Striding Crag', area: 'snow', line: 'THE CRAG STRIDES FORWARD! BRACE FOR IMPACT!' },
-  { boss: 'calBoss5', form: 'The Final Cinder', area: 'desert', line: 'FEAST UPON THE WRATH OF THE FINAL CINDER!' },
-  { boss: 'calBoss6', form: 'Beyond the Horizon', area: 'volcano', line: 'THERE IS NO HORIZON BEYOND MY STRIDE!' },
   // (EIDOLON-TRIAL: each Eidolon in its own trial, its words from its trial's data)
   ...TRIALS.map((t) => ({ boss: t.boss.id, form: t.signatures[0].rage, area: t.land, line: t.phase.line })),
 ];

@@ -71,7 +71,6 @@ went at the first tap), **A** asked for by the player (left alone), **-** nothin
 | Tutorial tip | `#tip`, tips.ts | Got it / Skip tutorial | until tapped | G |
 | Comeback advice | a section of the recap | with the recap | with the recap | G (the recap) |
 | Boss's title card | `#bossCard` | a tap; timer | 2.4 s | g |
-| Spire's or Calamity's act intro | `.rtIntro` | a tap; timer | 2 s | g |
 | Duel's walk-in | `.dsVeil` | a tap; timer | about 2.8 s | g |
 | Nemesis taunt cut-in | `.tcLayer` | a tap after 600 ms; timer | 1.3 or 2.5 s | - (own guard) |
 | Eidolon's call | `.ecLayer` | a tap after 600 ms, never on a first call | 2.2 to 4 s | - (own guard) |
@@ -82,7 +81,6 @@ went at the first tap), **A** asked for by the player (left alone), **-** nothin
 | Revive line | `.reviveLine` | timer (was: any tap) | by length, 2 to 4 s | - |
 | Speech bubbles, Duchess's card, duo toast | `#quip`, `.dfCard`, `#duoToast` | timer only | 2.6 to 3.4 s | - (flavour) |
 | Twin note, tactic word, horn note, shade call | by the finger | timer only | 1.6 to 3 s | - (an answer to the player's own tap) |
-| Spire and Calamity cards (shop, camp, treasure, relic, recap, summary) | `.rtCardWrap` | own buttons only | until chosen | G |
 | Assault's lines | `.asToast` | timer only | 2.6 s or by length; queued (was: replaced) | - |
 | Assault's captain taunt | `.asTaunt` | timer | 4.2 s | - |
 | Assault's result, the scouts' report | ornate | its buttons | until tapped | G |

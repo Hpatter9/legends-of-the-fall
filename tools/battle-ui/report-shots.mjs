@@ -1,5 +1,5 @@
 // Built-game report review: real army win/loss navigation plus labelled long-report fixtures.
-import {launch,boot,calamityFight} from './command-lib.mjs';
+import {launch,boot} from './command-lib.mjs';
 import {writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const browser=await launch();
@@ -88,39 +88,11 @@ try {
     await page.emulateMedia({reducedMotion:'no-preference'});
     assert.ok(await page.locator('.rcFoot button').isVisible());
     await page.evaluate(()=>{document.getElementById('recap').hidden=true;});
-    // Tower and Calamity reports: use each real report builder with a bounded summary fixture.
-    for(const cal of [false,true]) {
-      await page.evaluate(cal=>{
-        const g=window.__game;
-        g.towerView.showSummary(g.run,{floors:18,act:3,crowns:480,bronze:2,silver:1,gold:1,gear:['Rare steel armour'],relics:4,heroes:5,newBest:true,...(cal?{maps:2,ascension:1}: {})},()=>{});
-      },cal);
-      await shot(cal?'calamity-summary-fixture':'tower-summary-fixture','#towerMap');
-      await page.locator('.rtCard.summary > .primary').click();
-      assert.equal(await page.evaluate(()=>document.getElementById('towerMap').hidden),true);
-    }
     await page.evaluate(()=>{
       const g=window.__game;g.auto={army:'undead',count:3,totals:{runs:3,crowns:1260,xp:18450,chests:3,gear:2}};g.endAuto('done');
     });
     await shot('replay-summary-fixture','#autoSum');
     await page.evaluate(()=>document.getElementById('autoSum').hidden=true);
-    // A real Calamity run supplies the map-recap builder's context.
-    await calamityFight(page);
-    await page.evaluate(()=>{
-      const g=window.__game;g.run.tower.mapDone={map:1,spots:14,total:16,fights:8,elites:2,gold:420,relics:[],gear:['Rare steel armour'],heroes:['Paladin'],events:['A shrine in the ruins','The wandering merchant']};
-      g.towerView.open(g.run);
-    });
-    await shot('calamity-map-fixture','#towerMap');
-    await page.locator('.rtCard.ccCard > .primary').click();
-    assert.equal(await page.evaluate(()=>window.__game.run.tower.mapDone),undefined);
-    await page.evaluate(()=>window.__game.towerView.close());
-    // Full-clear fixture uses the shipped victory builder and chest/gear artwork.
-    await page.evaluate(()=>{
-      const g=window.__game;
-      g.towerView.showSummary(g.run,{floors:96,act:6,maps:6,cleared:true,crowns:4100,bronze:0,silver:0,gold:6,gear:[],relics:8,heroes:10,newBest:true,clear:{crowns:2400,stones:30,gear:{name:'Royal sword',rarity:4,base:'ironSword',level:30},title:'Calamity Breaker',newTitle:true,level:0}},()=>{});
-    });
-    await shot('calamity-victory-fixture','#towerMap');
-    await page.evaluate(()=>{document.querySelector('.rtCard.ccCard').scrollTop=99999;});await shot('calamity-victory-end-fixture','#towerMap');
-    await page.locator('.rtCard.ccCard > .primary').click();
     assert.deepEqual(errors,[]);
     record.completed=true;
     await ctx.close();

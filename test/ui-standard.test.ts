@@ -54,7 +54,7 @@ test('the March orders are a standard menu (the Field Anvil went with the gear, 
 });
 
 test('the dialogs PR #386 restyled are standard menus (INT-386)', () => {
-  for (const [file, fns] of [['autoAsk.ts', ['askAuto']], ['altarHelp.ts', ['showAltarHelp']], ['builtCard.ts', ['showBuilt']], ['tomeView.ts', ['openTomeSheet']], ['relicCard.ts', ['openRelicCard']]] as const) {
+  for (const [file, fns] of [['autoAsk.ts', ['askAuto']], ['builtCard.ts', ['showBuilt']], ['tomeView.ts', ['openTomeSheet']], ['relicCard.ts', ['openRelicCard']]] as const) {
     const src = readFileSync(`src/${file}`, 'utf8');
     for (const fn of fns) {
       const body = src.slice(src.indexOf(`export function ${fn}`));

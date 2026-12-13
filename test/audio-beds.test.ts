@@ -20,29 +20,18 @@ const walker = (xs: number[]) => {
 
 /* ------------------------------------------------------------------ scenes and beds */
 
-test('each home tab and the armies pick their place, and off the home screen the tower act or the field does', () => {
+test('each home tab and the armies pick their place, and off the home screen the field does', () => {
   const spots: [HomeSpot, Scene][] = [['battle', 'camp'], ['heroes', 'tavern'], ['recruit', 'hall'], ['castle', 'castle'], ['spells', 'spells'], ['armies', 'armies']];
-  for (const [spot, scene] of spots) assert.equal(sceneOf(spot, null), scene);
-  // (the home screen wins over a tower run waiting behind it)
-  assert.equal(sceneOf('battle', 2), 'camp');
-  assert.equal(sceneOf(null, null), 'field');
-  assert.equal(sceneOf(null, NaN), 'field');
-  assert.equal(sceneOf(null, 1), 'tower1');
-  assert.equal(sceneOf(null, 2), 'tower2');
-  assert.equal(sceneOf(null, 3), 'tower3');
-  // (acts 4 and up reuse the three, as the music does)
-  assert.equal(sceneOf(null, 4), 'tower1');
-  assert.equal(sceneOf(null, 6), 'tower3');
-  assert.equal(sceneOf(null, 0), 'tower1');
+  for (const [spot, scene] of spots) assert.equal(sceneOf(spot), scene);
+  assert.equal(sceneOf(null), 'field');
 });
 
 // (changed by the sound pass, docs/notes/sound-pass.md: the Spells study has its own bed, candles and a magic hum, no longer the
 //  castle's wind; and a field fight's bed is its land's)
-test('every scene maps to a bed, the Spells study has its own, the three tower acts have their own', () => {
+test('every scene maps to a bed, and the Spells study has its own', () => {
   for (const scene of SCENES) assert.ok(BEDS[BED_OF[scene]], `${scene} has a bed`);
   assert.equal(BED_OF.spells, 'library');
   assert.notEqual(BED_OF.castle, BED_OF.spells);
-  assert.deepEqual([BED_OF.tower1, BED_OF.tower2, BED_OF.tower3], ['crypt', 'halls', 'storm']);
   const used = new Set([...Object.values(BED_OF), ...Object.values(LAND_BED)]);
   assert.equal(used.size, BED_IDS.length, 'no bed goes unused');
 });
@@ -54,7 +43,6 @@ test('a battle board\'s bed is its land\'s; the land counts only in a field figh
   assert.equal(bedOf('field', 'volcano'), 'volcano');
   assert.equal(bedOf('field', 'dungeon'), 'cave');
   assert.equal(bedOf('field'), 'field', 'no land known: the plain field');
-  assert.equal(bedOf('tower1', 'snow'), 'crypt', 'the tower keeps its acts');
   assert.equal(bedOf('camp', 'desert'), 'camp', 'the home screen keeps its places');
 });
 
@@ -201,13 +189,13 @@ test('a change of scene crossfades over about 1.5 s, then the old bed is stopped
     assert.equal(FakeContext.made.length, n0);
     assert.equal(beds.bed, 'meadow');
     // (scenes flicking by faster than the fade: the one fading is cut at once, so two beds at most)
-    for (const s of ['armies', 'hall', 'field', 'tower1', 'tower2', 'tower3'] as Scene[]) {
+    for (const s of ['armies', 'hall', 'field', 'castle', 'tavern', 'spells'] as Scene[]) {
       beds.setScene(s);
       assert.ok(beds.live <= 2, `${s}: ${beds.live} live`);
     }
     mock.timers.tick(3000);
     assert.equal(beds.live, 1);
-    assert.equal(beds.bed, 'storm');
+    assert.equal(beds.bed, 'library');
     // (silence)
     beds.setScene(null);
     mock.timers.tick(3000);
