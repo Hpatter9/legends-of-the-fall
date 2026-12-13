@@ -171,7 +171,7 @@ function revealOne(id: KeptId, from: number, rank: number): Promise<void> {
   return new Promise((done) => {
     play(from ? 'levelUp' : 'summon');
     const d = KEPT[id];
-    const menu = ornateMenu({ id: 'krRevealCard', eyebrow: from ? 'A relic grows' : d.rarity === 'unique' ? 'A Unique relic' : 'A relic is yours', title: d.name, sub: `${RARITY_NAME[d.rarity]} · ${rankWord(id, rank)}`, onClose: done });
+    const menu = ornateMenu({ id: 'krRevealCard', eyebrow: from ? 'A relic grows' : d.rarity === 'unique' ? 'A Unique relic' : 'A relic is yours', title: d.name, sub: d.rarity === 'unique' ? RARITY_NAME.unique : `${RARITY_NAME[d.rarity]} · ${rankWord(id, rank)}`, onClose: done });
     const box = el('div', 'krReveal');
     box.style.setProperty('--krCol', RARITY_COLOUR[d.rarity]);
     const stage = el('div', `krStage${from ? '' : ' krUnlock'}`);
