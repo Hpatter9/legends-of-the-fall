@@ -9,7 +9,7 @@ import { OPEN_HZ } from '../src/render/audioRules';
 import { LOOP_START, STING_IDS, SYNTH_OF, TRACK_OF_PLACE, epicOf, loopWindow, placeOf, type MusicId } from '../src/render/epicMusic';
 import { FakeContext, installFakeAudio } from './audioFake';
 
-const LOOPS = ['camp', 'deploy', 'battle', 'boss', 'tower', 'calmap', 'tavern', ...SCENE_TRACKS] as const;
+const LOOPS = ['camp', 'deploy', 'battle', 'boss', 'tavern', ...SCENE_TRACKS] as const;
 
 test('every track has a file, the files are on disk, loops run a sensible length and the whole is small enough to download', () => {
   for (const id of LOOPS) {
@@ -38,19 +38,18 @@ test('every track the player can be asked for has a file or a synth fallback, an
   // (MUSIC-REDO: a track of the new score plays in place of the old file it replaces once it has landed, else the old file)
   assert.equal(epicOf('town'), redoOf('camp') ?? EPIC_MANIFEST.camp);
   assert.equal(epicOf('boss'), redoOf('boss') ?? EPIC_MANIFEST.boss);
-  // (the armies' own battle tracks and the Calamity's are gone, files and all: docs/notes/battle-music-2.md)
-  for (const gone of ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'calbattle']) {
+  // (the armies' own battle tracks and the Calamity's are gone, files and all: docs/notes/battle-music-2.md; CALAMITY-GONE took its map's,
+  // the old tower map's and its heralds'; its first herald's became the villains' own, `villain`)
+  for (const gone of ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'calbattle', 'calmap', 'tower', 'gorvak', 'herald2', 'herald3', 'herald4', 'herald5', 'herald6']) {
     assert.ok(!(gone in EPIC_MANIFEST) && !(gone in SYNTH_OF), gone);
   }
 });
 
 test('the place chooses the track (a battle\'s own is chosen in battleMusic.ts: test/battle-music.test.ts)', () => {
-  assert.equal(placeOf(null, null), 'camp');
-  for (const s of ['camp', 'hall', 'castle', 'spells', 'armies', 'tavern'] as const) assert.equal(placeOf(s, null), 'camp');
-  assert.equal(placeOf('field', null), 'deploy');
-  assert.equal(placeOf('tower2', null), 'deploy', 'a tower run deploying is a deployment');
-  assert.equal(placeOf('tower1', 'tower'), 'tower');
-  assert.equal(placeOf('tower3', 'calamity'), 'calmap');
+  assert.equal(placeOf(null), 'camp');
+  for (const s of ['camp', 'hall', 'castle', 'spells', 'armies', 'tavern'] as const) assert.equal(placeOf(s), 'camp');
+  assert.equal(placeOf('field'), 'deploy');
+  assert.equal(placeOf('tower2'), 'deploy', 'any other scene of the board is a deployment');
   assert.equal(TRACK_OF_PLACE.camp, 'camp');
 });
 

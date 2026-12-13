@@ -13,8 +13,8 @@ against its chords, and the page's own state logged in Chromium), not by ear. Pl
 |---|---|
 | every wave of every army, at every tier | `battle` |
 | the daily, a quest, a field fight | `battle` |
-| a spire floor (a fight or an elite), a Calamity spot (a fight or an elite) | `battle` |
-| **a boss**: an army's, the daily's or a quest's boss wave; a spire boss floor; a Calamity boss spot | `boss` |
+| a spire floor (a fight or an elite) | `battle` |
+| **a boss**: an army's, the daily's or a quest's boss wave; a spire boss floor | `boss` |
 | a won battle | the victory fanfare, then the `triumph` bed under the results (as before) |
 
 **The boss takeover** (`src/render/battleMusic.ts`, pure and tested):
@@ -48,21 +48,21 @@ the same key; the boss is faster and heavier. Rendered with the existing pipelin
 | Size | 270 KB | 246 KB |
 
 **Dropped:** the nine army tracks (`orcs`, `undead`, `beasts`, `wildwood`, `labyrinth`, `ogres`, `infernal`, `yokai`, `golems`)
-and the Calamity's `calbattle`: nothing else used them, so their files, their sources in `tools/epic-music/tracks/` and their
+and one more battle track: nothing else used them, so their files, their sources in `tools/epic-music/tracks/` and their
 manifest entries are gone (git keeps them). `build.mjs` copies whatever is in `src/audio/`, so the service worker's `FILES` list
 now holds the 20 files left (checked in `out/web/sw.js`). **The audio download falls from 7.66 MB to 4.90 MB.**
 
 ## Levelling the volumes
 
 **Measured** with ffmpeg's EBU R128 meter (`ebur128=peak=true`: K-weighted, gated integrated loudness, and the true peak).
-The files were mastered one by one and spread over **8.5 LU** (`herald4` -10.5 to `opening` -19.0 LUFS); some peaked over 0 dBTP.
+The files were mastered one by one and spread over **8.5 LU** (-10.5 to `opening` -19.0 LUFS); some peaked over 0 dBTP.
 The old per-file trims (`TRACK_GAIN`, `audio-mix.md`) brought each to its class's target at the speakers, but the classes were
 apart on purpose: the battle music 2.5 LU *under* the deploy's and the camp's (so the music stepped down as each fight began and
 up again after it), the scenes 3.5 LU over the battle music.
 
 **Now** every file is brought to **-18 LUFS** with its true peak **under -1 dBTP**, by a plain gain (a gain is the same at every
-sample, so the loop seams are untouched), with a look-ahead limiter only where the gain would push the peak over (`opening`,
-`herald5`); then encoded to Opus at its own bitrate. Every loop then takes the same trim (1), and the music bus is set so they all
+sample, so the loop seams are untouched), with a look-ahead limiter only where the gain would push the peak over (`opening`
+and one other); then encoded to Opus at its own bitrate. Every loop then takes the same trim (1), and the music bus is set so they all
 play at **about -30 LUFS** at the speakers, everywhere: 6.5 LU under a fight's own sounds. The stings keep their own trims (a
 fanfare is a moment): the victory fanfare at the fight's own loudness, the defeat sting 2 LU under it.
 
@@ -74,15 +74,8 @@ fanfare is a moment): the victory fanfare at the fight's own loudness, the defea
 | `tavern` | -15.8 / -0.4 | -18.1 / -2.8 | -27.8 | -30.2 |
 | `deploy` | -15.3 / -1.8 | -18.1 / -4.6 | -27.9 | -30.2 |
 | `tower` | -14.9 / -0.8 | -18.0 / -4.0 | -27.9 | -30.1 |
-| `calmap` | -16.1 / -0.8 | -18.0 / -2.5 | -27.9 | -30.1 |
 | `triumph` | -13.9 / -2.4 | -17.9 / -6.4 | -28.0 (bed -32.5) | -30.1 (bed -34.6) |
 | `opening` | -19.0 / -1.1 | -18.0 / -2.0 (limited) | -26.9 | -30.1 |
-| `gorvak` | -12.8 / +0.1 | -18.1 / -4.4 | -26.9 | -30.3 |
-| `herald2` | -12.1 / +0.8 | -18.1 / -3.5 | -26.8 | -30.2 |
-| `herald3` | -12.4 / +0.9 | -18.0 / -5.3 | -26.9 | -30.2 |
-| `herald4` | -10.5 / +1.1 | -18.0 / -5.7 | -26.9 | -30.1 |
-| `herald5` | -16.3 / +0.5 | -18.0 / -2.1 (limited) | -26.9 | -30.1 |
-| `herald6` | -13.1 / +0.6 | -18.0 / -3.1 | -26.8 | -30.3 |
 | `comic` | -12.3 / -0.1 | -18.0 / -5.2 | -27.0 | -30.1 |
 | `solemn` | -13.7 / -0.7 | -18.0 / -5.0 | -26.9 | -30.1 |
 | `spire` | -16.0 / -0.5 | -18.0 / -3.0 | -26.7 | -30.3 |
@@ -145,7 +138,7 @@ rose from 0.22 to 0.251, +1.1 dB, to put the -18 LUFS files at -30).
 
 - `test/battle-music.test.ts`: **changed for the owner's new requirement** (the old rules were pinned): "a battle keeps one
   track ... a boss wave does not change it" and "each army plays its own track" are now "every battle plays the one battle
-  track, wave after wave, and the boss track only for a boss's own wave" (every army at every tier, the daily on three days); the single-fight test now expects the battle track for a Calamity fight and elite; `endOfFight`
+  track, wave after wave, and the boss track only for a boss's own wave" (every army at every tier, the daily on three days); the single-fight test now expects the battle track for a single fight and an elite; `endOfFight`
   gives `next` for a wave won with more to come. **New:** the crossfade timings (`crossfadeOf`); an army run played through
   (battle, the boss wave on the boss track, the battle track back after it, the victory at the end, and a boss wave fought
   again after a heart staying on the boss track); the player crossfading battle to boss over `BOSS_IN_S` (in and out) and back
@@ -176,7 +169,7 @@ battle-sound` (119 pass); the full `npm test` (1964 pass, 0 fail); `npm run web`
  57s wave 15 won          sting=victory track=triumph sounding=[] (the boss track faded, the fanfare)
 ```
 
-The page also booted and started its music at 360x780 and 412x915. Not played in the browser: the spire, the Calamity and the
+The page also booted and started its music at 360x780 and 412x915. Not played in the browser: the spire and the
 daily (covered by the pure tests).
 
 ## For the owner

@@ -1,6 +1,6 @@
 // FOE-HIRES (docs/notes/foe-hires.md): which foes have a painted face. The faces are cut from the cine paintings of the foes the films
 // show (`src/art/cine/foe-<id>.webp`) by `tools/foe-hires/faces.py` into `src/art/foe-faces/<id>.webp`, served as `foe-faces/<id>.webp`.
-// A foe drawn from the same sprite sheet as a painted one (the Calamity's heralds, the plain Ogre, the Imp, the packs' White) is the same
+// A foe drawn from the same sprite sheet as a painted one (the plain Ogre, the Imp, the packs' White) is the same
 // figure, so it shows the same face. Pure: no DOM.
 
 import { UNITS } from './sim/units';

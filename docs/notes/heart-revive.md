@@ -32,7 +32,6 @@ With no heart left, or in a mode with none, the loss is settled as before: "Defe
 ## Which modes
 
 - Armies and the daily lose hearts (`MAX_RETRIES` = 2 each); the daily's "No heart spent" star is unchanged.
-- The tower and the Calamity have no hearts (`canRetry` is false for any run with `tower`), so they fail their own way.
 - An auto-replay revives the same way (the replay's own tick starts the fight); only with no heart left does it stop, as a loss.
 
 ## Code

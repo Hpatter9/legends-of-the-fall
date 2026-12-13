@@ -108,7 +108,6 @@ export function relicBlow(b: Battle, me: Unit, to: Unit, crit: number, highShot:
   if (h.execCrit && crit > 1 && to.hp < to.maxHp / 2) m *= 1 + h.execCrit;
   if (h.highShot && highShot) m *= 1 + h.highShot;
   if (h.killAtk && me.relicKills) m *= 1 + Math.min(h.killAtk.max, h.killAtk.v * me.relicKills);
-  if (h.guardianAtk && to.def.startsWith('calBoss')) m *= 1 + h.guardianAtk;
   return m;
 }
 

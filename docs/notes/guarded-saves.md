@@ -7,7 +7,7 @@ the home screen. A save that could not be read was quietly replaced by a fresh o
 
 ## What it does
 
-- **Every saver is guarded** (`src/sim/saveGuard.ts` `guardedSave`): `saveMeta`, `saveRun`, `saveSlot` (the tower, calamity, quest and
+- **Every saver is guarded** (`src/sim/saveGuard.ts` `guardedSave`): `saveMeta`, `saveRun`, `saveSlot` (the quest and
   muster slots) return false when the storage refuses the write, and never throw. The game plays on from what it holds in
   memory, and every later save tries again, so what is done is kept once there is room.
 - **The player is told once a session** (`src/saveNotice.ts` `watchSaves`, a standard ornate card): "Your phone's storage is full: progress

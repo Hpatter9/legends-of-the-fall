@@ -3,8 +3,8 @@
 // come whole, each from its feat. Three of the unlocked relics are set in the War Council's sockets, and a run carries them with their ranks
 // (`loadoutOf`, snapshotted as it starts).
 //
-// Where the shards come from: the army chests and the Daily's chest (`chestRelics`), Hester's Relic shelf (`relicShelf`), the caravan and the
-// Gloaming Dealer (`traderRelic`), an army's first clears (`firstClearRelic`), and the Relic Altar in the Sanctum (`altarPull`, a stone for two
+// Where the shards come from: the army chests and the Daily's chest (`chestRelics`), Hester's Relic shelf (`relicShelf`), the caravan
+// (`traderRelic`), an army's first clears (`firstClearRelic`), and the Relic Altar in the Sanctum (`altarPull`, a stone for two
 // shards, with its own pity). Every draw is from its own side stream of the save's seed (or the chest's), so no other draw anywhere moves.
 //
 // A save from before has no collection: the first read gives it the three starting Commons, set in its sockets (`reliquaryOf`), so no one
@@ -265,14 +265,13 @@ export function relicShelf(seed: number, day: number, reliquary = 0): (Bundle & 
   return out;
 }
 
-/** The traders' relics: the caravan an Epic bundle a week, the Dealer a Legendary bundle a visit. */
+/** The trader's relics: the caravan an Epic bundle a week. */
 export const CARAVAN_RELIC = { n: 6, price: 2600 } as const;
-export const DEALER_RELIC = { n: 4, price: 5200 } as const;
-export function traderRelic(seed: number, trader: 'caravan' | 'gloaming', visit: number): (Bundle & { price: number }) | null {
+export function traderRelic(seed: number, _trader: 'caravan', visit: number): (Bundle & { price: number }) | null {
   if (!KEPT_RELICS.on) return null;
-  const rng = new Rng(mixSeed(seed, SHELF_SALT, trader === 'caravan' ? 1 : 2, visit));
-  const t = trader === 'caravan' ? CARAVAN_RELIC : DEALER_RELIC;
-  return { id: drawOne(rng, trader === 'caravan' ? { epic: 1 } : { legendary: 1 }), n: t.n, price: t.price };
+  // (the 1 is the caravan's salt, as it was when the old Calamity's Gloaming Dealer, 2, sold here too)
+  const rng = new Rng(mixSeed(seed, SHELF_SALT, 1, visit));
+  return { id: drawOne(rng, { epic: 1 }), n: CARAVAN_RELIC.n, price: CARAVAN_RELIC.price };
 }
 
 // ---- the Relic Altar ----------------------------------------------------------------------------------------------------------
@@ -310,14 +309,12 @@ export function altarPull(m: Meta, times = 1): AltarPull[] {
 
 /** Each Unique's feat, read from the save. */
 export interface Feats {
-  /** Karnok the Calamity beaten (a Calamity cleared). */
-  karnok: boolean;
   /** The Undead Legion cleared on Legendary. */
   lichKing: boolean;
   /** All nine armies cleared. */
   allArmies: boolean;
 }
-export const FEAT_RELIC: Readonly<Record<keyof Feats, KeptId>> = { karnok: 'karnokHourglass', lichKing: 'lichPhylactery', allArmies: 'firstCrown' };
+export const FEAT_RELIC: Readonly<Record<keyof Feats, KeptId>> = { lichKing: 'lichPhylactery', allArmies: 'firstCrown' };
 
 /** Give each Unique whose feat is done and that is not yet held. Returns those given (the page reveals each). */
 export function settleFeats(m: Meta, feats: Feats): KeptId[] {

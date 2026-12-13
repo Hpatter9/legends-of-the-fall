@@ -155,22 +155,6 @@ const PILGRIM: readonly QuestDef[] = [
     reward: { crowns: 240, ores: [{ trait: 'support', n: 3 }] },
     mood: 'warm',
   },
-  {
-    id: 'relicOfOswin',
-    title: 'The Relic of St Oswin',
-    giver: 'pilgrim',
-    needs: { kind: 'mode', mode: 'calamity' },
-    text: 'Fell a guardian of the Calamity',
-    offer: [
-      'I carry a finger of St Oswin, who was very small and very brave. He asked to be laid at the first altar of the Calamity, where the ground is torn.',
-      'I cannot go myself; the ground there does not care for pilgrims. Bring down its first guardian and the way will be open for the saint.',
-    ],
-    going: 'He is in my pocket. I think he is impatient. Saints often are.',
-    done: ['The saint is laid. The ground there is a little less torn, I am told. Take these: the rift left them on the altar, as if in thanks, or in apology.'],
-    goal: { kind: 'calGuardian', n: 1 },
-    reward: { crowns: 400, ores: [{ trait: 'arcanist', n: 3 }, { trait: 'caster', n: 2 }] },
-    mood: 'mysterious',
-  },
 ];
 
 const MESSENGER: readonly QuestDef[] = [

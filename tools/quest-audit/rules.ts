@@ -1,11 +1,10 @@
 // QUEST-POSSIBLE (docs/notes/quest-possible.md): the audit's rules: can every quest, Eidolon chain part, campaign and patron quest be done as
 // the game stands? Each objective is checked by rule against the game's own tables (the armies and their bosses' waves, the tiers, the
-// heroes, the foes, the spells, the combos, the quest battles, the hidden modes), and the riders that cross each other are caught (a rule that
+// heroes, the foes, the spells, the combos, the quest battles), and the riders that cross each other are caught (a rule that
 // bars what the goal counts, a one-run count more than a run holds). The goals a rule cannot settle are tried against the sim: a real army
 // run's fight settled as the quest log reads it (`questFightOf`, `condMet`). `audit.ts` prints it; `test/quest-audit.test.ts` holds it.
 import { QUESTS, type Cond, type Goal, type Need, type QuestDef, type With } from '../../src/sim/questData';
 import { objectivesOf, condMet, questFightOf } from '../../src/sim/quests';
-import { questShown, questNeedsHiddenMode } from '../../src/sim/hiddenModes';
 import { CHAINS } from '../../src/sim/eidolonChainData';
 import { ARMIES, bossesOf } from '../../src/sim/armies';
 import { TIERS } from '../../src/sim/tiers';
@@ -19,7 +18,7 @@ import { DAILY_WAVES } from '../../src/sim/daily';
 import { SQUAD, armyRun, startStage, summon } from '../../src/sim/run';
 import { startedMeta } from '../../src/sim/meta';
 
-export type Row = { id: string; kind: string; title: string; text: string; state: 'ok' | 'hidden' | 'broken' | 'call'; why: string[] };
+export type Row = { id: string; kind: string; title: string; text: string; state: 'ok' | 'broken' | 'call'; why: string[] };
 const MAX_WAVES = Math.max(...ARMIES.map((a) => a.waves.length));
 const armyIds = new Set(ARMIES.map((a) => a.id));
 const bossWaves = new Map<string, { army: string; wave: number }[]>();
@@ -92,7 +91,7 @@ function check(g: Goal, q: { oneRun?: boolean; needs?: Need; within?: number }):
 }
 const needsLevel = (n: Need, lvl: number): boolean => (n.kind === 'level' ? n.n >= lvl : n.kind === 'all' ? n.of.some((x) => needsLevel(x, lvl)) : n.kind === 'tier' || (n.kind === 'armies' && n.n >= 4));
 
-function audit(rows: Row[], id: string, kind: string, title: string, text: string, goals: readonly Goal[], q: { oneRun?: boolean; needs?: Need; within?: number }, hidden: boolean) {
+function audit(rows: Row[], id: string, kind: string, title: string, text: string, goals: readonly Goal[], q: { oneRun?: boolean; needs?: Need; within?: number }) {
   const broken: string[] = [];
   const call: string[] = [];
   goals.forEach((g, i) => {
@@ -101,19 +100,18 @@ function audit(rows: Row[], id: string, kind: string, title: string, text: strin
     broken.push(...r.broken.map((x) => tag + x));
     call.push(...r.call.map((x) => tag + x));
   });
-  rows.push({ id, kind, title, text, state: hidden ? 'hidden' : broken.length ? 'broken' : call.length ? 'call' : 'ok', why: [...broken, ...call] });
+  rows.push({ id, kind, title, text, state: broken.length ? 'broken' : call.length ? 'call' : 'ok', why: [...broken, ...call] });
 }
 
-/** Every quest and chain part, checked (the quests as the player sees them now: with their retunes and the hidden modes' patches). */
+/** Every quest and chain part, checked (the quests as the player sees them now: with their retunes). */
 export function auditQuests(): Row[] {
   const rows: Row[] = [];
   for (const q of QUESTS as readonly QuestDef[]) {
     const kind = q.hero ? 'patron' : q.length === 'campaign' || q.slot === 'campaign' ? 'campaign' : q.repeat ? 'repeat' : q.giver;
-    audit(rows, q.id, kind, q.title, q.text, objectivesOf(q), q, !questShown(q));
+    audit(rows, q.id, kind, q.title, q.text, objectivesOf(q), q);
   }
   for (const c of CHAINS) for (const p of c.parts) {
-    const hidden = c.opens.kind === 'calCleared' || questNeedsHiddenMode({ needs: { kind: 'any' }, goal: p.goal } as QuestDef);
-    audit(rows, p.id, `chain: ${c.title}`, p.title, p.text, [p.goal], { needs: p.needs ?? (c.opens.kind === 'calCleared' ? undefined : c.opens) }, hidden);
+    audit(rows, p.id, `chain: ${c.title}`, p.title, p.text, [p.goal], { needs: p.needs ?? c.opens });
   }
 
   // ---- tried against the sim: a real army run's heroes are all bought with Hire, and the "no sellsword" rule must still pass
@@ -126,7 +124,6 @@ export function auditQuests(): Row[] {
     for (const u of b.units) if (u.side === 'foe') u.alive = false;
     const f = questFightOf({ battle: b, won: true, stage: 8, stars: 3, run, meta: startedMeta(2) });
     for (const r of rows) {
-      if (r.state === 'hidden') continue;
       const q = QUESTS.find((x) => x.id === r.id);
       const goals = q ? objectivesOf(q) : CHAINS.flatMap((c) => c.parts).filter((p) => p.id === r.id).map((p) => p.goal);
       for (const g of goals) {

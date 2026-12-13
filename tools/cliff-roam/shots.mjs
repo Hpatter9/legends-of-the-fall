@@ -3,7 +3,7 @@
 // own think and step, run ahead in tenths of a second), camp-reduced-<w>.png with motion reduced, and the tavern's hearth hall with
 // Hester's corner: tavern-<w>.png (new stock) and tavern-dealer-<w>.png (the Gloaming Dealer visiting).
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 const OUT = 'docs/samples/cliff-roam';
 mkdirSync(OUT, { recursive: true });
 const srv = serve();

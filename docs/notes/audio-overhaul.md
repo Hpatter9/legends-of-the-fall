@@ -8,7 +8,6 @@ All tracks are mastered and encoded in Opus format, strictly conforming to the 6
 - **Core Combat & Stings**:
   - `battle.opus` (Speed boosted to 172 BPM for auto-battler fight pacing)
   - `battle2.opus` & `battle3.opus` (Escalating heavy symphonic metal)
-  - `calbattle.opus` (High-octane metal for Calamity encounters)
   - `boss.opus` (Colossal dark orchestral battle with brass and choir)
   - `victory.opus` & `defeat.opus` (Orchestral stingers)
 - **Hubs & Atmosphere**:
@@ -16,10 +15,7 @@ All tracks are mastered and encoded in Opus format, strictly conforming to the 6
   - `deploy.opus` (War council briefing theme)
   - `tavern.opus` (Rustic tavern folk waltz)
   - `tower.opus` (Mysterious crystalline cavern ambience)
-  - `calmap.opus` (Dark wasteland exploration)
-- **Heralds & Cinematics**:
-  - `gorvak.opus` (Heavy martial drum cadence)
-  - `herald2.opus` through `herald6.opus` (Dynamic herald boss encounters)
+- **Cinematics**:
   - `opening.opus` (Haunting music box waltz)
   - `triumph.opus` (Regal victory theme)
   - `solemn.opus` (Expressive emotive piano loop)

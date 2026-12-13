@@ -128,7 +128,7 @@ A single fantasy relic, painted game item icon, centred on a plain transparent b
 ### 18. Karnok's Hourglass (`karnokHourglass`, Unique)
 
 ```
-A single fantasy relic, painted game item icon, centred on a plain transparent background, three-quarter view, rich saturated colour, soft painted highlights, crisp clean silhouette, in the same style as a set of hand-painted RPG equipment icons. The object is ancient and legendary, a trophy of a slain calamity: a tall hourglass in a frame of black obsidian and molten-orange cracks, its sand flowing upwards, glowing pearl and crimson, with a few drifting motes of light around it. No text, no letters, no frame, no hands, no background scene, no other objects. 256 x 256. Save as art-source/kept-relics/karnokHourglass.png on branch art/kept-relics of hpatter9/legends-of-the-fall.
+A single fantasy relic, painted game item icon, centred on a plain transparent background, three-quarter view, rich saturated colour, soft painted highlights, crisp clean silhouette, in the same style as a set of hand-painted RPG equipment icons. The object is ancient and legendary, a trophy of a slain titan: a tall hourglass in a frame of black obsidian and molten-orange cracks, its sand flowing upwards, glowing pearl and crimson, with a few drifting motes of light around it. No text, no letters, no frame, no hands, no background scene, no other objects. 256 x 256. Save as art-source/kept-relics/karnokHourglass.png on branch art/kept-relics of hpatter9/legends-of-the-fall.
 ```
 
 ### 19. The Lich King's Phylactery (`lichPhylactery`, Unique)

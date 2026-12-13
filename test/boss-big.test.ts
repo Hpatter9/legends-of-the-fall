@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fight, stepBattle, TIME_LIMIT_MS, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
 import { BOSS_IDS } from '../src/sim/foes';
-import { CAL_BOSSES } from '../src/sim/calamityBosses';
 import { ARMIES, bossesOf, bossOf } from '../src/sim/armies';
 import { BOSS_BANDS, FOE_BANDS } from '../src/sim/foes';
 import { BOSS_BIG, dangerFor, dodgeStep, SIG, SIGNATURES, sigTiles } from '../src/sim/bossAttacks';
@@ -43,8 +42,8 @@ function untilLand(b: Battle, n: number): BattleEvent[] {
   return [];
 }
 
-test("every boss has one or two signatures of its own: each army boss, the Calamity guardians and the boss bands' bosses", () => {
-  const all = new Set([...BOSS_IDS, ...CAL_BOSSES, ...ARMIES.flatMap((a) => bossesOf(a).map((x) => x.id)), ...BOSS_BANDS.map((n) => FOE_BANDS[n][0])]);
+test("every boss has one or two signatures of its own: each army boss and the boss bands' bosses", () => {
+  const all = new Set([...BOSS_IDS, ...ARMIES.flatMap((a) => bossesOf(a).map((x) => x.id)), ...BOSS_BANDS.map((n) => FOE_BANDS[n][0])]);
   const keys: string[] = [];
   for (const id of all) {
     const list = SIGNATURES[id];
@@ -56,8 +55,8 @@ test("every boss has one or two signatures of its own: each army boss, the Calam
     }
   }
   assert.equal(new Set(keys).size, keys.length, 'each signature is its own');
-  // (an army's last boss and every Calamity guardian has two)
-  for (const id of [...ARMIES.map(bossOf), ...CAL_BOSSES]) assert.equal(SIGNATURES[id].length, 2, `${id} has two`);
+  // (an army's last boss has two)
+  for (const id of ARMIES.map(bossOf)) assert.equal(SIGNATURES[id].length, 2, `${id} has two`);
 });
 
 test('a windup is a real state: the tiles are marked, the boss gathers, and it lands when the warning runs out', () => {
@@ -81,7 +80,7 @@ test('the heroes step off the marked tiles: fewer are struck than when they stan
   const struck = (dodge: boolean) => {
     BOSS_BIG.dodge = dodge;
     let n = 0;
-    for (const id of ['orcWarlord', 'boarKing', 'lichKing', 'devilLeader', 'forgeTitan', 'calBoss4']) {
+    for (const id of ['orcWarlord', 'boarKing', 'lichKing', 'devilLeader', 'forgeTitan', 'hornedOgre']) {
       for (const seed of [1, 2, 3]) {
         const { b, boss } = bossFight(id, seed);
         for (let k = 0; k < 3; k++) {
@@ -188,7 +187,7 @@ test('a fight with signatures plays the same every time; a fight with no boss ne
     while (b.phase === 'fight') all.push(...stepBattle(b));
     return JSON.stringify(all);
   };
-  for (const id of ['lichKing', 'demonLord', 'calBoss6']) {
+  for (const id of ['lichKing', 'demonLord', 'boarKing']) {
     const one = log(id);
     assert.ok(one.includes('"bossSig"'), `${id} lets one go`);
     assert.equal(log(id), one, `${id} replays`);

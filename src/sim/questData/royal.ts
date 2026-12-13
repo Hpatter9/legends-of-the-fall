@@ -39,22 +39,6 @@ export const ROYAL_QUESTS: readonly QuestDef[] = [
     mood: 'warm',
   },
   {
-    id: 'royalRift',
-    title: 'By My Word: the Rift',
-    giver: 'ruler',
-    needs: { kind: 'mode', mode: 'calamity' },
-    text: 'Clear a calamity',
-    offer: [
-      'There is a tear in my realm, and things come out of it that have no business in a kingdom.',
-      'By my word: walk it end to end and bring down whatever stands at the last of it. I do not care how; I care that it is done, and that my people hear it was.',
-    ],
-    going: 'I have had the heralds rehearse the announcement. They are very keen.',
-    done: ['The heralds have announced it in every square. Three of them lost their voices. By my word, the realm is a little less torn tonight. Your reward.'],
-    goal: { kind: 'calClear', n: 1 },
-    reward: { crowns: 900, chest: 'gold', stones: 4 },
-    mood: 'heroic',
-  },
-  {
     id: 'royalTreasury',
     title: 'By My Word: the Leaky Treasury',
     giver: 'ruler',

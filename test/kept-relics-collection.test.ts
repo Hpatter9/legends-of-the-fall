@@ -129,7 +129,6 @@ test("Hester's Relic shelf and the traders: bundles by the day or the visit, and
   assert.deepEqual({ ...st, relics: [] }, { ...without, relics: [] }, 'the other shelves are as they were');
   assert.deepEqual(caravanStock(m, 20261206).slice(0, caravanOff.length), caravanOff);
   assert.equal(KEPT[traderRelic(m.seed, 'caravan', 3)!.id].rarity, 'epic');
-  assert.equal(KEPT[traderRelic(m.seed, 'gloaming', 1)!.id].rarity, 'legendary');
 });
 
 test('the Relic Altar: a stone for two shards, from its own stream; every thirtieth pull a Legendary', () => {
@@ -160,17 +159,16 @@ test('the Relic Altar: a stone for two shards, from its own stream; every thirti
   assert.ok(Math.abs(tally.common / 2900 - 0.55) < 0.05);
 });
 
-test("the Uniques come whole from their feats: Karnok beaten, the Undead Legion on Legendary, all nine armies cleared", () => {
+// (CALAMITY-GONE: Karnok's Hourglass was the feat of a Calamity cleared; a save that cleared one is owed it, `calamity-gone.test.ts`)
+test("the Uniques come whole from their feats: the Undead Legion on Legendary, all nine armies cleared", () => {
   const m = startedMeta(13);
-  assert.deepEqual(featsOf(m), { karnok: false, lichKing: false, allArmies: false });
-  m.calamity = { best: 6, clears: 1 };
-  assert.deepEqual(settleFeats(m, featsOf(m)), ['karnokHourglass']);
-  assert.equal(rankOf(m, 'karnokHourglass'), 1);
-  assert.deepEqual(settleFeats(m, featsOf(m)), [], 'given once');
-  assert.deepEqual(settleFeats(m, { karnok: true, lichKing: true, allArmies: true }), ['lichPhylactery', 'firstCrown']);
+  assert.deepEqual(featsOf(m), { lichKing: false, allArmies: false });
+  assert.deepEqual(settleFeats(m, featsOf(m)), []);
+  assert.deepEqual(settleFeats(m, { lichKing: true, allArmies: true }), ['lichPhylactery', 'firstCrown']);
+  assert.equal(rankOf(m, 'lichPhylactery'), 1);
+  assert.deepEqual(settleFeats(m, { lichKing: true, allArmies: true }), [], 'given once');
 });
 
-test('the modes that take the party carry the relics; the tower and the Calamity have their Boons', () => {
-  for (const kind of ['army', 'daily', 'trial', 'quest', 'muster']) assert.ok(keptMode({ mode: { kind } as never }), kind);
-  for (const kind of ['tower', 'calamity']) assert.equal(keptMode({ mode: { kind } as never }), false, kind);
+test('the modes that take the party carry the relics', () => {
+  for (const kind of ['army', 'daily', 'trial', 'quest', 'muster', 'road']) assert.ok(keptMode({ mode: { kind } as never }), kind);
 });

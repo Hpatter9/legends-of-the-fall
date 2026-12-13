@@ -9,7 +9,7 @@ Relics live only in runs (`run.relics`); the save never kept them. So the save n
 (`'held'` or `'returned'`, read and kept by `readEidolons`, junk dropped; saves from before have none):
 
 - **'held'** is noted when the player has ever held the Heart: from every settled fight (`settleRun` reads the run's relics), and, at the
-  moment Vaelkhar is bound, from the runs saved in the page's slots (`legends.run`, `.tower`, `.calamity`, `.questRun`), so a run still going,
+  moment Vaelkhar is bound, from the runs saved in the page's slots (`legends.run`, `.tower`, `.questRun`), so a run still going,
   never settled, counts too. I chose "has ever held it" over "holds it now" because a relic is gone when its run ends, and a player who found the
   Heart last week should not be punished for a run that ended since.
 - **'returned'** is set by `bindChain` when Vaelkhar is bound with it held. Once; a return is never undone.

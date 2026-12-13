@@ -77,13 +77,12 @@ heroes' kits. Changed:
 - Foe grumble "We were three more last week" is now "There were three more of us last week"; a recap loss line reads better.
 - Black altar offering: "has no use for gold, but takes it: +20 gold back" contradicted itself; the abandoned forge's "nothing to
   work" is now "no gear to work on".
-- Cutscene: "THEN I SHALL BURN THEM MYSELF" (them?) is now "YOU"; "His ribbon is on its way" meant nothing, now a staffing joke;
-  Gorvak's blurb no longer promises a toll road the scene does not have.
+- Cutscene: "THEN I SHALL BURN THEM MYSELF" (them?) is now "YOU"; "His ribbon is on its way" meant nothing, now a staffing joke.
 - Codex: "try and take it back" is now "try to take it back". Daily prize text now says what the bonus stars are.
 
 Checked and left alone: all the other quips (each matches its hero's kit: the Dread Pirate's "dead before" is his rise from
 death, the Wanderer mends the hurt, the Karasu flies), banter (every trait id exists), Duchess's lines, the other tips, the
-events, and the tower and Calamity blurbs.
+events, and the tower's blurbs.
 
 ## For the owner
 
@@ -107,19 +106,13 @@ events, and the tower and Calamity blurbs.
 
 ## More scene music (second batch)
 
-Nine more baked loops, so every cinematic can have a score. Scene ids for `playScene(id)` / `setMusic('scene:<id>')`
+More baked loops, so every cinematic can have a score. Scene ids for `playScene(id)` / `setMusic('scene:<id>')`
 (all in `SCENE_TRACKS`, `musicScore.ts`; ids with no score are ignored):
 
 | Id (aliases) | Use | Sound |
 |---|---|---|
 | `opening` | the opening | A minor, 62 bpm, drone and a lone bell, no drums |
-| `gorvak` (`calBoss1`) | herald 1, Gorvak | C minor, 88 bpm, slow heavy march of toms |
-| `herald2` (`calBoss2`) | herald 2, the bramble | A phrygian, 76 bpm, creeping, thorny off-beat stabs |
-| `herald3` (`calBoss3`) | herald 3, the demon lord | B minor, 126 bpm, crowded gallop and arpeggios |
-| `herald4` (`calBoss4`) | herald 4, the wall | F minor, 66 bpm, a kick on every step |
-| `herald5` (`calBoss5`) | herald 5, the last flame | G minor, 108 bpm, a burning drive |
-| `herald6` (`calBoss6`) | herald 6, the end of all roads | E minor, 116 bpm, grand, gallop with toms |
-| `triumph` (`victory`) | Calamity victory, army clears, hero earned, Ascension, Mythic | C major, 104 bpm, bright fanfare, light kit |
+| `triumph` (`victory`) | army clears, hero earned, Mythic | C major, 104 bpm, bright fanfare, light kit |
 | `comic` | first loss, first combo, Duchess, castle level | F major, 124 bpm, bouncing staccato bass, a skipping tune, hats |
 | `solemn` (`awakening`) | awakening, boss cut-in, quiet moments | D minor, 56 bpm, bell tune over a held pad, no drums |
 | `spire` (`spireClimb`) | spire milestones, first elite, first daily boss | D major, 98 bpm, rising arpeggios, light kit |

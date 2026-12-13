@@ -4,7 +4,6 @@
 // their verses stay in the codex as story (`codexLegends`). Pure rules: no Pixi, no DOM, no randomness.
 
 import { EQUIP_BASES, LEGEND_LIST } from './equipBases';
-import { legendShown } from './hiddenModes';
 import type { Meta } from './meta';
 
 /** Saved legends held that are sane: a known legend id and a piece id. */
@@ -22,8 +21,16 @@ export interface LegendStory {
   verses: readonly string[];
 }
 
+/** The named pieces whose only source has left the game, listed only for a save that found one: Gravesong (found only at a wave of the
+ *  old endless mode, STAND-GONE), and the old spire's act guardians', the Calamity's, Vaelkhar's heart (his chain opened with the Calamity
+ *  cleared) and the Unwritten Book (its quest needed the Calamity: CALAMITY-GONE). */
+export const SOURCELESS_LEGENDS: readonly string[] = ['gravesong', 'helmSevenWinters', 'ferrymansCoat', 'wyrmhideVaelkhar', 'unwrittenBook', 'sevenLeagueBoots', 'ashwalkerSabatons'];
+
+/** Whether a legend is listed in the codex: one with no source left is not, unless the save found it. */
+export const legendShown = (id: string, found: boolean): boolean => found || !SOURCELESS_LEGENDS.includes(id);
+
 /** The codex's Legends tab (KEPT-RELICS 5, the owner's wish that the legends' verses stay as story with the gear gone): every named legend,
- *  its name and all four verses, none waiting on renown or a source. A legend of a hidden mode is not listed until the mode is back
- *  (FIRST-HOUR 2, `legendShown`), unless the save was given it while the gear was kept. */
+ *  its name and all four verses, none waiting on renown or a source; one with no source left only for a save given it while the gear was
+ *  kept (`legendShown`). */
 export const codexLegends = (m: Pick<Meta, 'legends'>): LegendStory[] =>
   LEGEND_LIST.filter((l) => legendShown(l.id, m.legends?.[l.id] !== undefined)).map((l) => ({ id: l.id, name: l.name, verses: l.legend!.verses }));

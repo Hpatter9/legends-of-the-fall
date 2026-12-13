@@ -218,15 +218,15 @@ test('every quest has a place at every point of a save where it is open, and the
   }
   assert.equal(n, QUESTS.length);
   // (the second objective once the first is done; the rules in words)
-  const q = def('place', { goal: { kind: 'wavesWon', n: 1 }, goals: [{ kind: 'calGuardian', n: 1, noUlts: true, levelCap: 30 }], oneRun: true });
+  const q = def('place', { goal: { kind: 'wavesWon', n: 1 }, goals: [{ kind: 'bossDown', n: 1, mode: 'daily', noUlts: true, levelCap: 30 }], oneRun: true });
   withQuests([q], () => {
     const a = take(m, q);
     assert.equal(questPlace(m, q, a).objective, 0);
     a.progress = 1;
     const p = questPlace(m, q, a);
     assert.equal(p.objective, 1);
-    assert.deepEqual(p.dest, { to: 'calamity' });
-    assert.deepEqual(p.rules, ['All in one army run', 'No ultimates in this fight (ULT Auto off)', 'Heroes of level 30 or lower']);
+    assert.deepEqual(p.dest, { to: 'daily' });
+    assert.deepEqual(p.rules, ['All in one daily', 'No ultimates in this fight (ULT Auto off)', 'Heroes of level 30 or lower']);
     assert.deepEqual(ruleLines(def('r', { goal: { kind: 'wavesWon', n: 1, noHeart: true, without: ['knight'], exactly: 4, benchBest: true } })), ['The whole party never falls', 'Your best hero sits out', 'Without Kwame', 'Exactly 4 heroes']);
   });
   void dayNumber;

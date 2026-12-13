@@ -33,7 +33,6 @@ PICKS = {
     # (the Calamity's floor and wall top were made, cand00 of each, but are not wired: the Calamity is hidden for the release)
     'quest_duchess': ('cand00', 'src/art/quests/duchess-face.png'),
     'quest_spoils': ('cand00', 'src/art/quests/spoils-face.png'),
-    'quest_rift': ('cand03', 'src/art/quests/rift-face.png'),
 }
 
 if __name__ == '__main__':

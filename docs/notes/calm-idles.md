@@ -40,8 +40,7 @@ trouble; 33 of the 57 hold one frame. The tool writes:
 The Hero Field (`heroField.ts`), the board's deploy and fight idle and a duel's watchers (`render/unitView.ts`, heroes only; foes keep
 `enemyMotion`), the party line (`partyLine.ts`), the summoning's reveal (`render/revealSprite.ts`), the small sprites of the cards
 (`render/sheets.ts` `sprite()`, with `rankUpView.ts` and `codexView.ts` ticking at `IDLE_MS`), the summoning hall's arrivals
-(`hall.ts`, by `heroSheet` in `render/awakenRig.ts`), the camp's party (`camp.ts`), the walkers on the Castle map (`keepMapView.ts`) and
-the Calamity's map (`calMap.ts`).
+(`hall.ts`, by `heroSheet` in `render/awakenRig.ts`), the camp's party (`camp.ts`), and the walkers on the Castle map (`keepMapView.ts`).
 
 Left as they were: the foes' idles (the camp's army too), the pixel story player (`sceneView.ts`, not the default) and the old Tavern
 page (no longer shown).

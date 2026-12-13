@@ -18,7 +18,7 @@ import { BusMixer, CueSynth, MusicPlayer } from './audioProcessors';
 import { AmbientBeds } from './audioBeds';
 import { DUCK_HOLD_S, DuckCounter, FIGHT_DUCKS, WAKE_FADE_S, duckChange, duckOf, panOfEvent, sliderGain, type PlannedCue, type Scene } from './audioRules';
 import type { Area } from '../sim/board';
-import { TRACK_OF_PLACE, placeOf, sceneTrack, type MapKind, type MusicId, type StingId } from './epicMusic';
+import { TRACK_OF_PLACE, placeOf, sceneTrack, type MusicId, type StingId } from './epicMusic';
 import { BOSS_TRACK, atPlace, crossfadeOf, endAt, musicOf, type BattleEnd, type MusicState } from './battleMusic';
 import { bakeTrack } from './musicBake';
 import { Mixer, castsOf, cuesFor, type Cue } from './soundRules';
@@ -395,7 +395,7 @@ export function setMusic(track: MusicId | `scene:${string}`): void {
   engine?.music.setTrack(track as MusicId);
 }
 
-/** Starts a cinematic's music by the scene's id (`opening`, `gorvak`, `herald2` to `herald6`, `triumph`, `comic`, `solemn`, `spire`, or a Calamity foe id `calBoss1` to `calBoss6`, or the aliases `awakening`, `victory`, `spireClimb`, or `warEnd`); an id with no score leaves the music as it is. It loops until
+/** Starts a cinematic's music by the scene's id (`opening`, `villain`, `triumph`, `comic`, `solemn`, `spire`, or the aliases `awakening`, `victory`, `spireClimb`, or `warEnd`); an id with no score leaves the music as it is. It loops until
  *  `endScene`. The scenes' stings are cues: `play('sceneBoss')` for a boss arriving, `play('sceneVictory')` for a victory. */
 export function playScene(id: string): void {
   const track = sceneTrack(id);
@@ -422,13 +422,13 @@ export function setAct(act: number | null): void {
 /** The place the player is in, for the ambience bed under the music (null for none): it crossfades over about 1.5 s, and
  *  the same bed again changes nothing. See `sceneOf` in `audioRules.ts` for what each screen asks for; `land` is the board's land,
  *  which picks a field fight's bed (`bedOf`). */
-export function setScene(scene: Scene | null, map: MapKind = null, land: Area | null = null): void {
+export function setScene(scene: Scene | null, land: Area | null = null): void {
   wantScene = scene;
   wantLand = land;
   engine?.beds.setScene(scene, land);
-  // (the music follows too: the camp's or the tavern's, the tower's or the Calamity's map, or the deployment; off the board a
-  //  battle that was on is over or left, and a victory's results are behind)
-  music = atPlace(music, placeOf(scene, map));
+  // (the music follows too: the camp's or the tavern's, or the deployment; off the board a battle that was on is over or left, and a
+  //  victory's results are behind)
+  music = atPlace(music, placeOf(scene));
   if (music.place === 'deploy' && !music.battle) engine?.music.warm('battle');
   syncMusic();
 }

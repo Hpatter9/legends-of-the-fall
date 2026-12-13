@@ -1,7 +1,7 @@
 // Camp depth shots: TAG=before|after SIZES=393,360,412 node tools/camp/depth-shots.mjs (build with `npm run web` first)
 // Writes docs/samples/camp-depth/<tag>[-trader]-<w>.png; VISITOR=1 puts the Gloaming Dealer in camp.
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 mkdirSync('docs/samples/camp-depth', { recursive: true });
 const srv = serve();
 const browser = await launch();

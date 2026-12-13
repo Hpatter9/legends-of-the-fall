@@ -4,9 +4,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadMeta, LUCKY_ODDS, LUCKY_RANK_SHARDS, newMeta, pickStarter, pullOnce, saveMeta, startedMeta, stonesOf, useStones, type Meta } from '../src/sim/meta';
 import { haveOf, needOf, ownedCount, toCollect } from '../src/sim/unlock';
-import { CAL_STONES_PER_DRAW, CHEST_STONES, CONTENT_KINDS, DAILY_CHEST_STONES, isContent, PULL_HEROES, STONES_GIFT } from '../src/sim/unlockRules';
+import { CHEST_STONES, CONTENT_KINDS, DAILY_CHEST_STONES, isContent, PULL_HEROES, STONES_GIFT } from '../src/sim/unlockRules';
 import { buyChest, canBuy, peekShopChest, PRICE_GROW, readShop, SHOP, shopChest, shopPrice, stockLeft } from '../src/sim/chestShop';
-import { clearStones } from '../src/sim/calReward';
 import { ALL_HEROES } from '../src/sim/units';
 
 const store = () => {
@@ -144,10 +143,9 @@ test('crowns buy no pull; chests give stones (every chest source), and a stone i
   m.crowns = 1e7;
   assert.equal(useStones(m, 1), null);
   assert.deepEqual(m.unlock ?? {}, {});
-  // (the sources: a chest's stones by size, the daily's, a calamity clear's)
+  // (the sources: a chest's stones by size, the daily's)
   assert.ok(CHEST_STONES[3] >= 1 && CHEST_STONES[10] > CHEST_STONES[3]);
   assert.ok(DAILY_CHEST_STONES >= 1);
-  assert.equal(clearStones(0), 2 * CAL_STONES_PER_DRAW);
 });
 
 test('the chest shop: prices, contents, a daily stock, and prices that rise with the heroes owned', () => {

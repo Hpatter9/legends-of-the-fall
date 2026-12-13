@@ -44,7 +44,7 @@ measured in Chromium with Playwright's iPhone 14 profile, or read from the code 
    - **The bundle** (`out/web/game.js`, built for es2022) has none of the syntax Safari before 16.4 can't parse: no lookbehind, no class
      static blocks, no regex `v` flag. None of the newer library calls are used either: no `toSorted`, `findLast`, `structuredClone`,
      `Object.groupBy`, `Promise.withResolvers` or the new Set methods. `requestIdleCallback`, which Safari lacks, is always behind a
-     check. `Object.hasOwn` and `.at()` (Safari 15.4) are used only in the Calamity's rift and the recap screens, not on the way to
+     check. `Object.hasOwn` and `.at()` (Safari 15.4) are used only in the recap screens, not on the way to
      reading the save.
    - **The load path:** a throw anywhere inside `loadMeta`'s migrations would make a fresh keep and save it over the old one (the old
      text is kept aside under `legends.meta.unreadable`, and the "could not be read" card says so). Nothing on that path uses an API

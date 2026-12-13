@@ -54,7 +54,7 @@ objectives, and every Eidolon chain part, by rule against the game's own tables:
 - **One run:** a one-run count more than a run holds (waves, the army's bosses, clears, dailies).
 - **What the save may not have yet:** spells only the Chapel sells (10 stars) asked by a quest that may come sooner; ultimates (level
   30) asked by a quest that may come sooner.
-- **Hidden modes:** a quest or chain part that needs the Calamity. These are not offered while the mode is hidden
+- **Hidden modes:** a quest or chain part that needs a mode hidden at the time. These were not offered while the mode was hidden
   (`questShown`, `chainListed`): "hidden" in the table.
 - **Tried against the sim:** a real Hard army run, its squad bought with Hire, its wave-8 boss felled and settled as the log reads it;
   every quest with the "no sellsword" rule must pass it.
@@ -62,7 +62,7 @@ objectives, and every Eidolon chain part, by rule against the game's own tables:
 It exits 1 if any quest is broken. Recent changes checked: no goal reads formations, the Castle's 6 stars, skills or the Assault; the SPELL
 and ULT Auto switches are the chips above.
 
-**Result: 413 checked: 348 can be done, 65 wait with the hidden modes, 0 need a call, 0 broken** (8 broken before the fix; 2 calls answered in round 2).
+**Result: 413 checked: 348 can be done, 65 waited on the modes then hidden (most since removed with their modes, and taken out of the table below), 0 need a call, 0 broken** (8 broken before the fix; 2 calls answered in round 2).
 
 ## Round 2: the director's calls
 
@@ -139,7 +139,6 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `pilgrimsLastMile` The Pilgrim's Last Mile | pilgrim | Clear the Labyrinth on Hard or harder in one run, burning no heart | ok |  |
 | `vowOfQuiet` A Vow of Quiet | pilgrim | Win 15 waves with the king casting no spells | ok |  |
 | `lanternsForTheLost` Lanterns for the Lost | pilgrim | Your heroes heal 80,000 across fights, and win 6 waves of the Undead Legion with no hero falling | ok |  |
-| `relicOfOswin` The Relic of St Oswin | pilgrim | Fell 3 Calamity guardians, no hero falling and the king casting no spells | hidden |  |
 | `sealedOrders` Sealed Orders | messenger | Set off 12 duo combos, across fights | ok |  |
 | `unsealedOrders` Unsealed Orders | messenger | Win 5 waves with at least 4 ultimates fired in each and no hero falling | ok |  |
 | `messengersHorse` My Horse Threw a Shoe | messenger | Beat 3 bosses of the Ogre Clans on Hard or harder with no hero falling, within 6 days | ok |  |
@@ -172,7 +171,6 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `edmundVerdict` The Unbending Verdict | patron | Clear any army on Elite or harder in one run with Edmund on the field, no hero falling and no heart burnt | ok |  |
 | `royalBanners` By My Word: the Banners | ruler | Clear armies twice on Hard or harder | ok |  |
 | `royalFeast` By My Word: the Feast | ruler | Win 30 waves on Elite or harder | ok |  |
-| `royalRift` By My Word: the Rift | ruler | Clear the Calamity twice with no hero falling at the end, and fell 3 guardians on the third map or later | hidden |  |
 | `royalTreasury` By My Word: the Leaky Treasury | ruler | The king casts 100 spells in Hard or harder army runs | ok |  |
 | `royalHeir` By My Word: the Heir | ruler | A Royal hero is the MVP of 8 wins on Hard or harder, and fell 2 bosses there with a Royal hero on the field | ok |  |
 | `royalLastKeep` By My Word: the Last Keep | ruler | Win 2 boss waves on Legendary or harder, no hero falling | ok |  |
@@ -183,12 +181,6 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `oniMask` The Oni King's Mask | spoils | Win 6 waves on Hard or harder with only Yokai heroes on the field | ok |  |
 | `forgeCore` A Forge Core, Still Warm | spoils | Your heroes deal 600,000 damage in Elite or harder army runs, within 7 days | ok |  |
 | `demonsContract` The Demon Lord's Contract | spoils | Fell 300 foes of the Infernal Host, in any mode | ok |  |
-| `riftWait` The Voice Says Wait | rift | Fell 3 Calamity guardians on the second map or later | hidden |  |
-| `riftNow` The Voice Says Now | rift | Fell 2 Calamity guardians on the fourth map or later with no hero falling | hidden |  |
-| `riftNames` It Knows Your Names | rift | Fire 12 ultimates in Calamity fights, at least 2 in one fight | hidden |  |
-| `riftHunger` It Is Hungry | rift | Fell 500 foes in Calamity fights, within 5 days | hidden |  |
-| `riftTwin` Two Are Stronger Than It | rift | Set off 20 duo combos in Calamity fights, with three heroes or fewer | hidden |  |
-| `riftLast` At the Last Door | rift | Fell the Calamity's last guardian twice, each time with a hero left on a quarter of their health or less, and clear the Calamity twice | hidden |  |
 | `duchessHatEmergency` Duchess's Hat Emergency | duchess | Beat the Orc Warlord 3 times | ok |  |
 | `duchessSecondHat` The Second Hat Emergency | duchess | Beat the Oni King twice, no hero falling | ok |  |
 | `duchessMenu` The Specials | duchess | Clear the daily challenge 4 days running | ok |  |
@@ -217,8 +209,6 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `repHunterSnares` Night Snares | repeat | Win 2 waves in 40 seconds or less | ok |  |
 | `repMessengerDispatches` Dispatches, Again | repeat | Win 4 waves of any army | ok |  |
 | `repMessengerErrand` A Royal Errand | repeat | Fire 3 ultimates | ok |  |
-| `repRiftWhispers` Whispers | repeat | Fell a Calamity guardian | hidden |  |
-| `repRiftEchoes` Echoes | repeat | Fell 40 foes in Calamity fights | hidden |  |
 | `repDuchessSnack` Snack Run | repeat | Win 3 waves in the daily challenge | ok |  |
 | `repDuchessNap` Nap Guard | repeat | Win 2 waves with no hero falling | ok |  |
 | `twoBladesBridge` Two Blades on the Bridge | patron | Win the quest battle Two Blades on the Bridge (Kenji and Hideo must fight) | ok |  |
@@ -229,8 +219,6 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `whatKnocksBelow` What Knocks Below | gwen | Win the quest battle What Knocks Below (Natsu or Ayame must fight; two heroes at most) | ok |  |
 | `theSweeper` The Sweeper | pilgrim | Win the quest battle The Swept Floor (Selam or Linnea must fight) | ok |  |
 | `zofiaAudit` The Audit | patron | Win the quest battle The Audit (Zofia must fight; only Caster, Arcanist or Mystic heroes) | ok |  |
-| `theEncore` The Encore | notice | Win the quest battle The Midnight Recital (Lovell must fight) | hidden |  |
-| `riftOneMore` One More Door | rift | Win the quest battle Karnok's Door (Vesper must fight) | hidden |  |
 | `emptyDen` An Empty Den | hunter | Win the quest battle The White Wolf's Den (Inti must fight) | ok |  |
 | `taleFoldTracks` The Thing at the Fold, I: Tracks | shepherd | Win 5 waves of the Beast Packs | ok |  |
 | `taleFoldNight` The Thing at the Fold, II: The Moonlit Fold | shepherd | Win the quest battle The Moonlit Fold (a hero of yours must fight) | ok |  |
@@ -276,11 +264,6 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `lostNineScroll` The Ninefold Cut, I: The Torn Scroll | patron | Win 15 waves with Kenji on the field and no hero falling | ok |  |
 | `lostNineRoad` The Ninefold Cut, II: The Pilgrim Road | patron | Win 5 waves of the Wildwood with Kenji on the field | ok |  |
 | `lostNineDojo` The Ninefold Cut, III: The Empty Dojo | patron | Win the quest battle The Empty Dojo (Kenji must fight) | ok |  |
-| `lostWordsCrossing` Words of Unmaking, I: A Heavy Page | lost | Clear a Calamity crossing with a Grimoire reader on the field | hidden |  |
-| `lostWordsGuardian` Words of Unmaking, II: What the Guardian Guards | lost | Fell a Calamity guardian | hidden |  |
-| `lostWordsLibrary` Words of Unmaking, III: The Unwritten Library | patron | Win the quest battle The Unwritten Library (Ravi must fight) | hidden |  |
-| `lostDawnWounds` The Hymn of the Long Dawn, I: Whoever Remembered | lost | Heal 20,000 across fights with Hymnal readers | hidden |  |
-| `lostDawnMatins` The Hymn of the Long Dawn, III: Matins at the Chapel | lost | Win the quest battle Matins at the Chapel (Selam or Linnea must fight) | hidden |  |
 | `lostHungerPacks` The Old Hunger, I: A Hide, Scratched | lost | Fell 40 beasts of the Beast Packs | ok |  |
 | `lostHungerWood` The Old Hunger, II: Under the Wildwood | lost | Win 5 Wildwood waves with a monster hero on the field | ok |  |
 | `lostHungerDen` The Old Hunger, III: The Den Beneath the Snow | patron | Win the quest battle The Den Beneath the Snow (Vuk must fight) | ok |  |
@@ -367,7 +350,6 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `keepMythicBoss` The Last Keep Holds: the First Mythic Wall | campaign | Win a boss wave on Mythic | ok |  |
 | `keepMythicClear` The Last Keep Holds: the Mythic Road | campaign | Clear the Orc Warband on Mythic | ok |  |
 | `keepNoHeart` The Last Keep Holds: the Unspent Hearts | campaign | Win 15 waves in one Mythic run without a heart spent | ok |  |
-| `keepCalamity` The Last Keep Holds: the Third Ascension | campaign | Fell 3 Calamity guardians, on the third map or later, with no hero falling | hidden |  |
 | `keepOneRun` The Last Keep Holds: the Whole Road | campaign | Clear one army on Mythic in one run, without a heart spent | ok |  |
 | `keepBosses` The Last Keep Holds: the Four Walls | campaign | Win 4 boss waves on Mythic with no hero falling | ok |  |
 | `keepHolds` The Last Keep Holds: the Keep Holds | campaign | Clear the Stone Golems on Mythic in one run, without a heart spent | ok |  |
@@ -410,16 +392,6 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `longWayRound1` The Long Way Round: The Map | pilgrim | Win a wave in each of the Orc Warband, the Undead Legion, the Beast Packs, the Wildwood and the Labyrinth | ok |  |
 | `longWayRound2` The Long Way Round: The Guardian | pilgrim | Fell an army boss with no hero falling | ok |  |
 | `longWayRound3` The Long Way Round: The Flood | pilgrim | Win the quest battle The Flood on the Causeway (every wave won inside the time) | ok |  |
-| `riftIsDoor` A Rift Is a Door | gwen | Fell a Calamity guardian | hidden |  |
-| `throughCrossings` Through the Crossings | rift | Win 4 Calamity crossings with no hero falling in any of them | hidden |  |
-| `deepMaps` The Deep Maps | rift | Fell the fifth Calamity guardian (on the fifth map or later) | hidden |  |
-| `ascendCalamity` Ascend | rift | Clear the Calamity twice more, with no hero falling in the last guardian's fight | hidden |  |
-| `riftChoir` The Rift Choir | rift | In Calamity fights: fell 2 guardians (fourth map or later), set off 10 duo combos and one five-hero combo | hidden |  |
-| `waitsUnder1` What Waits Under: The Floor of the Third Door | campaign | Fell a Calamity guardian on the third map or later | hidden |  |
-| `waitsUnder2` What Waits Under: The Long Stair | campaign | Fell 2 Calamity guardians on the fifth map or later | hidden |  |
-| `waitsUnder3` What Waits Under: The Lamp Carried Whole | campaign | Clear the Calamity with no hero falling in the last guardian's fight | hidden |  |
-| `waitsUnder4` What Waits Under: The Sixth Door, Sung | campaign | Fell the sixth Calamity guardian, and set off a five-hero combo in Calamity fights | hidden |  |
-| `waitsUnder5` What Waits Under: The Thing in the Frame | campaign | Win the quest battle What Waits Under (a rift-born boss, and no hearts to spend) | hidden |  |
 | `freshBreadAgain` Fresh Bread Again | pedlar | Clear the daily challenge on 2 days running | ok |  |
 | `bakersWeek` The Baker's Week | gwen | Clear the daily challenge on 5 days | ok |  |
 | `threeStarsEveryTime` Three Stars Every Time | messenger | Clear 3 dailies, with no heart spent and every wave won in 90 seconds or less | ok |  |
@@ -437,12 +409,6 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `marketHaggle` Haggling Hours | campaign | Deal 40,000 damage in Hard or harder army runs, within 6 days | ok |  |
 | `marketLast` The Last Stall | campaign | Win the quest battle The Last Stall (Ayame must fight) | ok |  |
 | `marketDawn` Dawn Over the Market | campaign | Win a daily wave with no hero falling, on 5 days running | ok |  |
-| `mapFirst` The First Crossing | campaign | Fell a Calamity guardian on the second map or later | hidden |  |
-| `mapNarrow` The Narrow Crossing | campaign | Fell a Calamity guardian on the third map or later with no hero falling | hidden |  |
-| `mapMargins` Margins of the Map | campaign | Fell 300 foes in Calamity fights | hidden |  |
-| `mapInk` What the Ink Will Not Say | campaign | Fell 2 Calamity guardians on the fourth map or later | hidden |  |
-| `mapFifth` The Fifth Fold | campaign | Fell a Calamity guardian on the fifth map or later without casting a spell | hidden |  |
-| `mapSixth` The Sixth Guardian | campaign | Fell the Calamity's sixth guardian without burning a heart | hidden |  |
 | `winterTracks` Tracks That Do Not Thaw | campaign | Win 12 waves on Elite or harder | ok |  |
 | `winterSnares` The Snare Line | campaign | Fell 200 foes on Elite or harder | ok |  |
 | `winterFrostbite` The Frostbite Count | campaign | Win 2 boss waves on Elite or harder | ok |  |
@@ -450,7 +416,6 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `winterThaw` A Thaw That Lies | campaign | Win 2 boss waves on Elite or harder with no hero falling | ok |  |
 | `winterCourt` The Pale Huntsman's Court | campaign | Win the quest battle The Pale Huntsman's Court (Natsu or Inti must fight) | ok |  |
 | `winterSpring` Spring, Eventually | campaign | Clear the Beast Packs on Elite or harder with no hero falling | ok |  |
-| `siegeMorning` The Same Morning | campaign | Win the quest battle The Same Morning (Kwame must fight) | hidden |  |
 | `ninthSeal` The Unnumbered Seal | campaign | Win 10 waves on Mythic | ok |  |
 | `ninthCrown` A Crown Without a Number | campaign | Win 2 boss waves on Mythic | ok |  |
 | `ninthSilence` The Silence Before | campaign | Fell 200 foes on Mythic without casting a spell | ok |  |
@@ -484,8 +449,3 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `gorm3` Stand Your Ground | chain: A Goat of Consequence | Take 25,000 damage across Hard army fights that you win with no hero falling | ok |  |
 | `gorm4` The Pit, End to End | chain: A Goat of Consequence | Clear the Infernal Host whole on Hard with no heart spent | ok |  |
 | `gorm5` Plumb and True | chain: A Goat of Consequence | Win 5 army waves on Hard with no hero falling and no sellsword hired at the cart in the run | ok |  |
-| `vaelkhar1` Under the Guardians | chain: The Guest's Things | Fell 2 Calamity guardians with no hero falling | hidden |  |
-| `vaelkhar2` The Guest Wing | chain: The Guest's Things | Win the quest battle The Guest Wing (Kwame or Minh fights; any starter hero may stand in) | hidden |  |
-| `vaelkhar3` A King's Ransom | chain: The Guest's Things | Deal 200,000 damage across Calamity fights, casting no king's spell in them | hidden |  |
-| `vaelkhar4` The Gate, Properly | chain: The Guest's Things | Clear the Calamity whole with no heart spent and no king's spell cast | hidden |  |
-| `vaelkhar5` Paid in Kind | chain: The Guest's Things | Fell 3 Calamity guardians with no hero falling and no ultimate fired | hidden |  |

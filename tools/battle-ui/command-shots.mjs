@@ -1,12 +1,12 @@
 // Uses route-served built files so portrait review also works without a local server.
-import { launch, boot, calamityFight } from './command-lib.mjs';
+import { launch, boot, armyFight } from './command-lib.mjs';
 import { writeFileSync } from 'node:fs';
 const browser = await launch();
 const results = [];
 try {
   for (const [w,h] of [[393,852],[360,780],[412,915]]) {
     const {ctx,page,errors} = await boot(browser,w,h);
-    await calamityFight(page);
+    await armyFight(page);
     await page.evaluate(() => document.querySelector('#cutscene .csSkip')?.click());
     await page.waitForTimeout(250);
     await page.screenshot({path:`docs/samples/battle-command-deploy-${w}.png`});

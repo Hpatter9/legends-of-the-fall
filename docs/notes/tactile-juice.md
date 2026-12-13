@@ -69,17 +69,10 @@ Improvements to combat feel, victory fanfare celebrations, and trophy presentati
 ## 3. Defeated Boss Trophy Wall
 
 ### The Ask
-- In the Tavern or Castle Hall, add a decorative plaque or wooden trophy rack showcasing caricatures/tokens of defeated Calamity and Spire bosses that players can tap to see humorous defeat blurbs.
+- In the Tavern or Castle Hall, add a decorative plaque or wooden trophy rack showcasing caricatures/tokens of defeated Spire and army bosses that players can tap to see humorous defeat blurbs.
 
 ### Implementation (`src/trophyWall.ts`, `src/trophyWall.css`, `src/tavern.ts`, `src/castle.ts`)
 1. **Boss Catalogue (`BOSS_TROPHIES`)**:
-   - Features all 6 Calamity Heralds:
-     - `calBoss1` (Gorvak the Ashen) — *"Lost his war-axe in a badger hole on retreat."*
-     - `calBoss2` (The Thorn Warden) — *"Complained that hedge-clippers violated ancient woodland zoning."*
-     - `calBoss3` (Malphas) — *"Disbanded the Infernal Legions over sulphur overtime vouchers."*
-     - `calBoss4` (Hrungar the Mountain) — *"Claimed he was taking an unhurried tectonic power-nap."*
-     - `calBoss5` (Vorgrath the Hellbringer) — *"Extinguished by a bucket of tavern dishwater."*
-     - `calBoss6` (Karnok the Calamity) — *"Pacified with Duchess's spare cabbage after missing his charge."*
    - Features 12 Spire & Army Bosses:
      - `lichKing` (The Lich King) — *"Left his spare phylactery in his other winter robe."*
      - `oniKing` (The Oni King) — *"Challenging five armed strangers was overambitious on an empty stomach."*
@@ -106,7 +99,7 @@ Improvements to combat feel, victory fanfare celebrations, and trophy presentati
    - Carved wooden rack frame with brass rivets and velvet alcoves.
    - Plaque cards with boss caricature tokens, boss names, titles, and defeat stamps (`MOUNTED` vs `STILL AT LARGE`).
    - Tapping opens an antique parchment report with quote block, aftermath lore, and incident reports.
-   - Filter chips to view All, Calamity Heralds (6), or Spire Champions (12).
+   - Filter chips to view All or the Spire Champions (12).
    - Fully accessible: supports touch hit targets (>= 44px), keyboard navigation (Enter/Space to view, Esc to close), and reduced-motion mode.
    - Responsive across portrait mobile viewports (360x780, 393x852, 412x915).
 
@@ -124,7 +117,7 @@ Improvements to combat feel, victory fanfare celebrations, and trophy presentati
      - Verifies reduced motion / calm mode produces `0ms` hit-stop.
      - Verifies `isBackstab` directional detection.
      - Verifies `BOSS_TROPHIES` data completeness and humorous blurbs.
-     - Verifies `isTrophyUnlocked` with meta tracking (`meta.bosses` and `meta.calamity`).
+     - Verifies `isTrophyUnlocked` with meta tracking (`meta.bosses`).
    - `npm test -- combat-fx`: 21/21 passed.
    - `npm test -- abilities`: 14/14 passed.
 4. **Viewport Visual Verification**:

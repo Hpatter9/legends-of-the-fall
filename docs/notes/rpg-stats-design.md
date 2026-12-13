@@ -72,7 +72,7 @@ Contents:
   unless a dodge share (a kit passive, a trait, gear, tall grass's 12%) turns it aside. Crits come only from kit passives, traits and
   gear (`rollCrit`).
 - **Levels** (`src/sim/levels.ts`; [levels.md](levels.md), [level-100.md](level-100.md)) multiply hp and attack only: x3.0 and x2.6 at
-  level 10, x4.9 and x4.2 at 30, x7.9 and x6.7 at 100 (`lastingBoost`). A run's own levels (the spire, the Calamity) stop at 30. The
+  level 10, x4.9 and x4.2 at 30, x7.9 and x6.7 at 100 (`lastingBoost`). A run's own levels (the spire) stopped at 30. The
   JRPG recap's "level up" shows HP and ATK, old and new ([jrpg-recap.md](jrpg-recap.md)).
 - **Ranks** (shards, `RANK_MULT` 1.08 a rank, `src/sim/meta.ts`), **grades** (merging in a run, `GRADE_BOOST`, to become x1.35, x1.75,
   x2.65 under the skills overhaul; [merge-two.md](merge-two.md)) and **awakening** (`AWAKEN_MULT` 1.08 a step, and a passive) multiply hp
@@ -128,7 +128,7 @@ D&D's proficiency bonus grows with level and is added to attack rolls, skill DCs
 | Proficiency | +2 | +3 | +4 | +5 | +6 | +7 |
 
 The steps sit on the moments that already matter: skill 2 at 10, skill 3 at 20, the ultimate at 30, and the deep milestones. A run's own
-level (the spire and the Calamity, to 30) uses the same table. Foes take theirs from the army's tier ([section 9](#9-foes)).
+level (the spire, to 30) used the same table. Foes take theirs from the army's tier ([section 9](#9-foes)).
 
 ### Today's numbers are each hero's level 1
 
@@ -437,9 +437,9 @@ level 16, then one point every ten levels.
 The proficiency bonus (+2 to +7) grows the to-hit and the DCs with level on both sides; the foes' rises with the army's tier, so a hero at
 the level an army is meant for meets it on even terms (section 9).
 
-### The spire and the Calamity
+### The spire
 
-Their in-run levels (1 to 30) give improvements by the same table, as they give hp and attack now. What a hero brings from outside the
+Its in-run levels (1 to 30) give improvements by the same table, as they give hp and attack now. What a hero brings from outside the
 run (rank, awakening, talents, gear) applies as it does now. (The skills overhaul's skill levels do not apply there, by the owner's
 answer; nothing here changes that.)
 
@@ -550,7 +550,7 @@ CON     19 → 20      ▲1     CON +5: health +5%
 ```
 
 and on a proficiency step (levels 10, 20, 30, 50, 80): "To hit +5 → +6", "Skill DC 13 → 14". The run's own recap (`standGrowth`, the
-spire, the Calamity) does the same for in-run levels.
+spire) does the same for in-run levels.
 
 ### Gear: the compare
 
@@ -583,9 +583,9 @@ not worked out); its scores give it AC, saves, its DCs, crit and initiative.
 | Flyer | 16 | 14 | 14 | 10 | 10 | 14 | 14 | DEX CHA | demons |
 
 - **Proficiency by the army's tier:** Normal +2, Hard +3, Elite +4, Legendary +5, Mythic +6 (the tiers are set for hero levels,
-  [difficulty.md](difficulty.md), so this tracks the heroes' own); the spire and the Calamity by their depth, +2 to +8.
+  [difficulty.md](difficulty.md), so this tracks the heroes' own); the spire by its depth, +2 to +8.
 - **Bosses:** +2 proficiency, +2 to two scores, +2 AC, all six saves trained, and **Legendary Resistance** (their existing ladder).
-  The elites and the Calamity's guardians get blocks of their own (about 30), with the immunities they have now.
+  The elites get blocks of their own (about 30), with the immunities they have now.
 - **No foe levels or takes improvements.** A harder tier already raises a foe's numbers; its proficiency is the only new step.
 
 ---
@@ -602,7 +602,7 @@ compared):
 | Parity at levels 1, 10, 20, 30 | `node tools/kits/tune.mjs`; `test/hero-balance.test.ts` (every hero within 6 points of the roster average) |
 | Parity at 60 and 100 | a new `--hero-level 60/100` sweep |
 | Each grade | `npm run balance -- --heroes-only --hero-grade 2/3/4 --hero-stage S` |
-| The armies, the daily, the Calamity, the spire | the cells the skills overhaul lists (curve, `daily-rate`, `--calamity`, merge-two's spire cells) |
+| The armies, the daily, the spire | the cells the skills overhaul lists (curve, `daily-rate`, merge-two's spire cells) |
 | Fight length, sim speed | the sweeps' mean fight time; time per fight |
 | Each hero's power by level | `powerOf` at levels 1 to 100 (new `tools/stats/budget.mjs`) |
 
@@ -616,7 +616,7 @@ switch for the balance tools, so every sweep can be run with and without the sco
 - **Level 1 unchanged in its numbers:** each hero's health, attack, Armour, blow time and step time at level 1, rank 1 equal today's (a
   test).
 - **The mean hero's power at each level within 1% of now** (the curve trim, section 5).
-- **The modes where they are now:** each army's tries within a step, the daily 66 to 75%, the Calamity's map shares, the spire's
+- **The modes where they are now:** each army's tries within a step, the daily 66 to 75%, the spire's
   median floor. **Fight length within 10%**, and the sim no more than 5% slower a fight.
 
 ### What moves, and what answers it
@@ -652,7 +652,7 @@ class, ranks no longer upgrading skills, the third skills, skill levels by use),
 2. **The skills overhaul's batches 2 to 5** next, as planned: they set each skill's class, cost, cooldown and level, which the stats
    then scale.
 3. **Stats batches 2 to 6** (the fight rules) after them, so each skill is scaled once, by its final shape.
-4. **One joint rebalance** (the skills overhaul's batch 8 and the stats' batch 7 together), so the armies, the daily and the Calamity are
+4. **One joint rebalance** (the skills overhaul's batch 8 and the stats' batch 7 together), so the armies and the daily are
    retuned once, not twice.
 5. **The page:** the skills' batch 7 and the stats' panel share the hero sheet and the unit card; whoever comes second builds on the
    first.

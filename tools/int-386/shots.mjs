@@ -1,4 +1,4 @@
-// INT-386: the ten dialogs of PR #386, each opened on its own over the built page (tools/int-386/harness.ts), at 393x852, 360x780 and
+// INT-386: the dialogs of PR #386 (nine now: the tenth went with its mode), each opened on its own over the built page (tools/int-386/harness.ts), at 393x852, 360x780 and
 // 412x915. Run from the root of the tree to shoot, after `npm run web`:
 //   node tools/int-386/shots.mjs <label> [dialog ...]
 // Writes docs/samples/int-386/<label>-<dialog>-<w>.png into OUT (default: this tree's docs/samples/int-386) and prints, per shot, tap
@@ -23,7 +23,7 @@ const srv = createServer((q, r) => {
   r.end(readFileSync(p));
 }).listen(PORT);
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const DIALOGS = ['autoAsk', 'talents', 'unitInfo', 'tome', 'relic', 'stall', 'altar', 'built', 'upgrades', 'artwork'];
+const DIALOGS = ['autoAsk', 'talents', 'unitInfo', 'tome', 'relic', 'stall', 'built', 'upgrades', 'artwork'];
 const SIZES = [[393, 852], [360, 780], [412, 915]];
 const HEROES = ['knight', 'cleric', 'wizard', 'archer', 'samurai', 'paladin', 'ranger'];
 for (const [w, h] of SIZES) {

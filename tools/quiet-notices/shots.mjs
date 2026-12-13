@@ -11,7 +11,7 @@
 //
 //   npm run web && node tools/quiet-notices/shots.mjs
 import { mkdirSync, readFileSync } from 'node:fs';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const ROOT = process.env.ROOT ?? 'out/web';
 const OUT = process.env.OUT ?? 'docs/samples/quiet-notices';

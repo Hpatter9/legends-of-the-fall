@@ -35,7 +35,7 @@ export const duchessRolls = (seed: number): boolean => (mixSeed(seed, DUCHESS_SA
 /** The modes she may join (proposal: every mode with a party). A run with no mode is
  *  the old free run, and she may join that too. */
 export function duchessModeOk(mode: RunMode | undefined): boolean {
-  return mode?.kind !== undefined ? ['army', 'daily', 'tower', 'calamity', 'road'].includes(mode.kind) : true;
+  return mode?.kind !== undefined ? ['army', 'daily', 'road'].includes(mode.kind) : true;
 }
 
 /** Whether this fight brings her, from what it was told and its seed. */

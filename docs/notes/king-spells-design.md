@@ -123,7 +123,7 @@ through the same `castSpell`, it plays offline, upright only.
   or one elite), so Auto actually uses them.
 - **Balance:** damage spells scale with the party's level and tier like hero skills (a spell's power is a share of the level's yardstick, not a
   flat 110), so they no longer fade. Each school is measured with the bot so none falls more than 10% from the starting set in tries to clear;
-  then the armies, tiers, daily and Calamity are re-measured to the owner's pace (`army-curve.md`, `difficulty.md`), as
+  then the armies, tiers and daily are re-measured to the owner's pace (`army-curve.md`, `difficulty.md`), as
   SPELLS-RETUNE did, and only the knobs that move get turned.
 - **Art and sound:** eight Decree effects and about 14 new spell effects from the Pixel Effects atlas and the packs; the eight rulers'
   command pose (already in `rulerArt.ts`) and a voiced line each for the Decree; about 28 new rendered sounds; school badges in the

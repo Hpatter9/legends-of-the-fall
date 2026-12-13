@@ -6,7 +6,6 @@ import { identityHashes } from '../spells/identity';
 import { scenarioHashes } from '../status-fx/logs';
 import { BOSS_BIG } from '../../src/sim/bossAttacks';
 import { ARMIES, armyById } from '../../src/sim/armies';
-import { CAL_SCALE } from '../../src/sim/calamity';
 import { AILMENT_SWITCH } from '../../src/sim/ailments';
 import { DAILY_ANSWER } from '../../src/sim/modes';
 import { KITS } from '../../src/sim/abilities';
@@ -18,18 +17,15 @@ const diff = (file: string, now: Record<string, string>) => {
   if (write) writeFileSync(file, JSON.stringify(now, null, 2) + '\n');
 };
 
-// (spells-identity: the armies' and the Calamity's recorded strengths, the bosses' signatures off)
+// (spells-identity: the armies' recorded strengths, the bosses' signatures off)
 {
   const RECORDED_START: Record<string, number> = { undead: 1.48, infernal: 12.5, yokai: 14.2, golems: 14.6 };
   const was = Object.fromEntries(Object.keys(RECORDED_START).map((id) => [id, armyById(id)!.start]));
-  const calStart = CAL_SCALE.start;
   for (const [id, v] of Object.entries(RECORDED_START)) (armyById(id) as unknown as { start: number }).start = v;
-  CAL_SCALE.start = 0.435;
   BOSS_BIG.on = false;
   const now = identityHashes();
   BOSS_BIG.on = true;
   for (const [id, v] of Object.entries(was)) (armyById(id) as unknown as { start: number }).start = v;
-  CAL_SCALE.start = calStart;
   diff('test/fixtures/spells-identity.json', now);
 }
 // (ailments-identical: the ailments and the signatures off, the strengths it records put back)
@@ -45,8 +41,6 @@ const diff = (file: string, now: Record<string, string>) => {
   Object.assign(yokai, { start: 12.5, mid: { hp: 2200, atk: 52 }, last: { hp: 2500, atk: 50 } });
   golems.start = 12.7;
   undead.start = 1.48;
-  CAL_SCALE.start = 0.435;
-  CAL_SCALE.bossHp = 1;
   DAILY_ANSWER.ult = 0.17;
   plague.power = 0.99;
   BOSS_BIG.on = false;

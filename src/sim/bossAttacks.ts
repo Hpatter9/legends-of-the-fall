@@ -1,6 +1,6 @@
 // BOSS-BIG (docs/notes/boss-big-attacks.md): the bosses' great attacks. The owner: "Bosses need to have bigger attacks and feel more
 // powerful. Like standard RPGs where they have huge attacks", with counterplay. Every army boss (mid and last, so the daily's bosses
-// too), and the Calamity's six have one or two signature attacks (`SIGNATURES`): a slam, a quake ring, a breath
+// too) has one or two signature attacks (`SIGNATURES`): a slam, a quake ring, a breath
 // down a line, a cross of beams, a rain of blasts, or a pull that drags the heroes in before the blast. Each is a real windup: the boss
 // gathers (`CAST_MS`) and the tiles it will strike are marked for `WARN_MS` (`Battle.warnings`, and a `bossSig` event the page draws),
 // then it lands on whoever still stands there. So there is time to answer: the heroes step off the marked tiles when they can
@@ -79,9 +79,6 @@ export const SIG = {
   POWER: 0.85,
   /** But never less than this share of the struck hero's health (a boss's great blow is always a great one, whatever the levels). */
   FLOOR: 0.2,
-  /** The Calamity's guardians strike at this share of both (its runs are a lone starter and the recruits it gathers, weaker than an army's
-   *  party; the re-tune). */
-  CALAMITY: 0.5,
   /** A boss with signatures has this share of the health it had before them, so its army stays winnable (the re-tune: its great blows
    *  are the danger now, and a fight with it a little shorter). */
   HP: 0.9,
@@ -108,7 +105,7 @@ const rain = (n: number): SigShape => ({ kind: 'rain', n });
 const pull = (reach: number, drag: number, r: number): SigShape => ({ kind: 'pull', reach, drag, r });
 const sig = (key: string, name: string, rage: string, el: SigElement, shape: SigShape, power: number, rider?: SigRider): Signature => ({ key, name, rage, el, shape, power, ...(rider ? { rider } : {}) });
 
-/** Each boss's signatures, by fighter id: the armies' mid-bosses one, their last bosses, the forest bosses and the Calamity's six two. */
+/** Each boss's signatures, by fighter id: the armies' mid-bosses one, their last bosses and the forest bosses two. */
 export const SIGNATURES: Record<string, readonly Signature[]> = {
   // the Orc Warband
   orcChieftain: [sig('shieldBreaker', 'Shield Breaker', 'Banner of Ruin', 'earth', slam(1), 2.2, 'stun')],
@@ -138,13 +135,6 @@ export const SIGNATURES: Record<string, readonly Signature[]> = {
   // the Golem Forge
   sapphireColossus: [sig('crystalCross', 'Crystal Cross', 'Prism of the Blue Vein', 'ice', cross(5), 1.5, 'chill')],
   forgeTitan: [sig('moltenRain', 'Molten Rain', 'The Forge Overflows', 'fire', rain(3), 1.15, 'burn'), sig('forgeBreath', 'Forge Breath', 'Breath of the Eternal Forge', 'fire', line(6, 3), 1.6, 'burn')],
-  // the Calamity's six
-  calBoss1: [sig('ashSlam', 'Ash Slam', 'Ash of the First Herald', 'fire', slam(1), 2.3, 'burn'), sig('cinderRing', 'Cinder Ring', 'Ring of Living Cinders', 'fire', ring(2, 3), 1.9, 'burn')],
-  calBoss2: [sig('briarRing', 'Briar Ring', 'The Bramble Remembers', 'forest', ring(2, 3), 2.0, 'stun'), sig('thornLances', 'Thorn Lances', 'Lances of the Old Moss', 'forest', cross(5), 2.0, 'bleed')],
-  calBoss3: [sig('courtOfFlames', 'Court of Flames', 'The Court Burns', 'fire', rain(3), 1.55, 'burn'), sig('abyssalPull', 'Abyssal Pull', 'The Hordes Close In', 'dark', pull(4, 2, 2), 1.9, 'curse')],
-  calBoss4: [sig('avalanche', 'Avalanche', 'The Mountain Walks', 'earth', line(7, 3), 2.2, 'shove'), sig('mountainsFall', 'Mountain’s Fall', 'The Wall Comes Down', 'earth', slam(2), 2.1, 'stun')],
-  calBoss5: [sig('lastFlame', 'Rain of the Last Flame', 'The Last Flame Falls', 'fire', rain(3), 1.45, 'poison'), sig('hellbringerCross', 'Hellbringer’s Cross', 'Cross of the Hellbringer', 'fire', cross(5, 1), 2.0, 'burn')],
-  calBoss6: [sig('calamityCharge', 'Calamity Charge', 'No Horizon Beyond', 'fire', line(8, 3), 2.3, 'shove'), sig('endOfRoads', 'The End of All Roads', 'The End of Everything', 'dark', pull(5, 2, 2), 2.0, 'curse')],
   // (EIDOLON-TRIAL: each Eidolon in its own trial, `eidolonTrials.ts`)
   ...Object.fromEntries(TRIALS.map((t) => [t.boss.id, t.signatures])),
 };
@@ -330,7 +320,7 @@ function land(b: Battle, me: Unit, s: Signature, w: BossWarning, out: BattleEven
   out.push({ kind: 'bossSig', phase: 'land', by: me.id, n: w.n, key: s.key, name: w.rage ? s.rage : s.name, el: s.el, tiles: w.tiles, ms: 0, rage: w.rage });
   const on = new Set(w.tiles);
   // (DEPTH-BUILD: a boss sapped by its weakness's ailment strikes at half; heroes in its shelter are spared, `weakness.ts`)
-  const k = (w.rage ? SIG.RAGE_POWER : 1) * (me.def.startsWith('calBoss') ? SIG.CALAMITY : 1) * sapShare(b, me, out);
+  const k = (w.rage ? SIG.RAGE_POWER : 1) * sapShare(b, me, out);
   const power = atkOf(me) * s.power * SIG.POWER * k;
   const struck = targetsOf(b, me)
     .filter((x) => on.has(idx(b, x)) && !hidden(b, x) && !airborne(b, x))

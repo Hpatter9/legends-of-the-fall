@@ -42,8 +42,8 @@ export const TILE_H = 52;
 export const WALL_STEP = { dx: 93, dy: 54 };
 /** The war table's top: a diamond twice as wide as tall, with the map on it. */
 export const TABLE = { w: 56, h: 28 };
-/** The camp's three places (the Tower, the Daily board, the Calamity portal): each a picture in the scene with a name plate under it, and one tap box over both. */
-export const PLACE = { plate: { w: 108, h: 52 }, portal: 64 };
+/** The camp's places (the Daily board, and the Long Road's signpost): each a picture in the scene with a name plate under it, and one tap box over both. */
+export const PLACE = { plate: { w: 108, h: 52 } };
 /** The scene's rows kept clear at its foot (the page's bottom bar, with the Battle! button, sits below the scene, so nothing covers it). */
 export const BUTTON_ZONE = 8;
 /** From the fire's foot line up to the centre of the ground diamond it stands on. */
@@ -98,9 +98,9 @@ export interface Camp {
   /** The cart on the left; its bed is the chest stash's mount. */
   cart: { x: number; y: number };
   stash: Rect;
-  /** The places: the Daily board on the right, the Calamity's portal in the road inside the gate (and the Long Road's signpost on the
-   *  Overlook). `x` is a place's centre, `foot` the foot line of its picture, `plate` its name plate and `box` the tap box (picture and plate together). */
-  places: { daily: Place; calamity: Place; road?: Place };
+  /** The places: the Daily board on the right (and the Long Road's signpost on the Overlook). `x` is a place's centre, `foot` the foot
+   *  line of its picture, `plate` its name plate and `box` the tap box (picture and plate together). */
+  places: { daily: Place; road?: Place };
   /** The first row of scene pixels the Battle! button covers. */
   buttonTop: number;
 }
@@ -163,7 +163,6 @@ export function campLayout(w: number, h: number): Camp {
     stash: { x: cart.x - 78, y: cart.y - 84, w: 156, h: 66 },
     places: {
       daily: place(w - side, gateY + 36, SIZES.board[1]),
-      calamity: place(cx, gateY + 42, PLACE.portal),
     },
     buttonTop,
   };

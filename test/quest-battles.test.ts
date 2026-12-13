@@ -41,9 +41,9 @@ const takeBattle = (m: Meta, questId: string) => {
 
 /* ------------------------------------------------------------------ the data */
 
-test('ten quest battles, each with its own land, one to five waves, a boss of its own and a cast of real heroes', () => {
-  // (STAND-GONE: there were eleven; one went with the Last Stand's quests)
-  assert.equal(QUEST_BATTLES.length, 10);
+test('nine quest battles, each with its own land, one to five waves, a boss of its own and a cast of real heroes', () => {
+  // (STAND-GONE: there were eleven; one went with the Last Stand's quests. CALAMITY-GONE: Karnok's Door went with the Calamity's)
+  assert.equal(QUEST_BATTLES.length, 9);
   assert.equal(new Set(QUEST_BATTLES.map((q) => q.id)).size, QUEST_BATTLES.length);
   assert.equal(new Set(QUEST_BATTLES.map((q) => q.land)).size, QUEST_BATTLES.length, 'every battle on a land of its own');
   for (const qb of QUEST_BATTLES) {
@@ -74,7 +74,8 @@ test('each battle is opened by exactly one quest, from a giver, whose words name
     assert.ok(!qs[0].repeat, `${qb.id}: a battle quest is done once`);
   }
   assert.equal(battleQuests.length, QUEST_BATTLES.length);
-  assert.ok(new Set(battleQuests.map((q) => q.giver)).size >= 7, 'from many givers');
+  // (CALAMITY-GONE: the rift's voice gave Karnok's Door and went with it)
+  assert.ok(new Set(battleQuests.map((q) => q.giver)).size >= 6, 'from many givers');
 });
 
 test('the stories: a scene before and a beat after, every line short and spoken by someone on the stage', () => {
@@ -253,7 +254,7 @@ test('a quest battle keeps its own save slot: a saved army run is never touched,
   assert.equal(store.getItem('legends.run'), before, 'the army run is as it was');
   assert.equal(loadRun(store)!.mode?.kind, 'army');
   assert.equal(loadSlot('quest', store)!.mode?.kind, 'quest');
-  assert.equal(loadSlot('tower', store), null);
+  assert.equal(loadSlot('muster', store), null);
   // (lost or won, it is no run to carry on; and a saved battle no longer in the game is dropped)
   run.over = true;
   saveSlot(run, store);

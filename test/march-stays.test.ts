@@ -69,7 +69,7 @@ test('a board\'s build never leaves the field empty: the new is made before the 
 
 test('the board view makes the new columns before it takes the old picture down, and the march ends without taking the walkers off', () => {
   const view = readFileSync('src/render/boardView.ts', 'utf8');
-  const build = view.slice(view.indexOf('  build(b: Board'), view.indexOf('  /** A Calamity zone\'s air'));
+  const build = view.slice(view.indexOf('  build(b: Board'), view.indexOf('  /** A whole board baked into one sprite'));
   const make = build.indexOf('this.section(');
   const down = build.indexOf('removeChildren()');
   const up = build.indexOf('this.root.addChild(...this.built.tiles)');
@@ -176,6 +176,6 @@ test('the rim\'s picture is never destroyed while a piece drawn from it is on th
   // (and the host's rim goes as the host is moved aside for the march, and before any build)
   const demote = view.slice(view.indexOf('  demote(section: Board'), view.indexOf('  /** The old section has done'));
   assert.ok(demote.includes('this.dropRim()'));
-  const build = view.slice(view.indexOf('  build(b: Board'), view.indexOf('  /** A Calamity zone\'s air'));
+  const build = view.slice(view.indexOf('  build(b: Board'), view.indexOf('  /** A whole board baked into one sprite'));
   assert.ok(build.includes('this.dropRim()'));
 });

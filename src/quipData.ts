@@ -977,9 +977,7 @@ export const LOADING_TIPS: readonly string[] = [
   'Tip: every hero learns an ultimate at level 30. It is worth the wait, and the grumbling.',
   'Tip: the Library adds extra XP from every fight. The books stay unread, but the XP is real.',
   'Tip: Crowns buy chests, and chests hold summoning stones. Duchess has checked the stones. They are not edible.',
-  'Tip: stars from clearing armies open the Castle and the Calamity. Duchess has eaten two of hers.',
   'Tip: three spells of your ruler\'s school, one of any: cast them where it hurts.',
-  'Tip: in the Calamity you climb the maps with one hero, hiring more at camps and shops. Each map ends in a boss.',
   'Tip: tap Duchess and she will answer. She has opinions, and none of them are in words.',
 ];
 

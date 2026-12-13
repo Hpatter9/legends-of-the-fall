@@ -10,6 +10,7 @@ import { oneMythic, validMythicSquad } from './mythicRules';
 import { guardedSave } from './saveGuard';
 import { settleAssaultGone, type AssaultGone } from './assaultGone';
 import { settleStandMeta, type StandGone } from './standGone';
+import { settleCalamityMeta, type CalamityGone } from './calamityGone';
 import { newCastle, readCastle, readChapel, readWorks, type Castle, type Works } from './castle';
 import { readKeep, settleKeep, type KeepMap } from './keepMap';
 import { openAllGates, settleGates, type GateFeature } from './castleGates';
@@ -118,14 +119,10 @@ export interface Meta {
   stars: Record<string, number>;
   /** Lasting XP per hero kind (missing is none); its level is read from it (`levels.ts`). */
   xp: Record<string, number>;
-  /** The furthest stage fought in any run (the endless tower opens at 10). */
+  /** The furthest stage fought in any run outside an army's waves. */
   bestStage: number;
-  /** The most floors cleared in the endless tower (the old climb, kept as the record it was). */
+  /** The most floors cleared in the old endless tower (the old climb, kept as the record it was). */
   tower: number;
-  /** A calamity's record: the most maps cleared in one run, and the runs cleared whole (none before the first calamity). */
-  calamity?: { best: number; clears: number; /** The highest ascension level cleared whole (`ascension.ts`); none before the first clear after it came. */ asc?: number };
-  /** The ascension levels a Calamity has been cleared at, each a title (`calReward.ts`); none before the first clear after it came. */
-  calTitles?: number[];
   /** The daily challenge per date (yyyymmdd): the plays (the first counts) and how the counted run went: cleared, the furthest wave, the bonus stars. */
   daily: Record<string, DailyEntry>;
   /** WEEKLY-TRIAL (`trial.ts`): this week's trial record, the Trial Laurels and the week the camp's pip was cleared for. Missing in a save from before. */
@@ -138,7 +135,7 @@ export interface Meta {
   armies: Record<string, ArmyRecord>;
   /** The armies whose open card the player has seen (a newly opened one glows until then). */
   armySeen: string[];
-  /** The armies and modes ('castle', 'tower', 'calamity') a save from before the star unlocks already had open: they stay open (`modeUnlock.ts`). Missing in a save from before; read once. */
+  /** The armies and the castle a save from before the star unlocks already had open: they stay open (`modeUnlock.ts`). Missing in a save from before; read once. */
   opened?: string[];
   /** FIRST-HOUR 3: the armies whose first clear's hero gift is settled (`clearHero.ts`), given or not: each is settled once a save. */
   clearHeroes?: string[];
@@ -181,7 +178,7 @@ export interface Meta {
   awakened?: Record<string, number>;
   /** The rift ores held, by class trait (`awakenMats.ts`): an awakening step asks for its class's on top of the shards. Missing is none. */
   ores?: Record<string, number>;
-  /** Rift Caches waiting to be opened on a hero's awakening panel (`awakenMats.ts`). A save from before the ores is paid one for each Calamity it cleared, up to five, the first time it is read. */
+  /** Rift Caches waiting to be opened on a hero's awakening panel (`awakenMats.ts`). A save from before the ores is paid one for each old Calamity it cleared, up to five, the first time it is read. */
   caches?: number;
   /** The talents each hero kind has taken and the points it bought with shards (`talents.ts`; missing is none). */
   talents?: Record<string, KindTalents>;
@@ -219,6 +216,12 @@ export interface Meta {
   /** STAND-GONE: what a save that held the Last Stand's leavings (now gone) was settled with on load, for the page to say once (then it is
    *  deleted; `standGone.ts`). */
   standGone?: StandGone;
+  /** CALAMITY-GONE: what a save that held the Calamity's leavings (now gone) was settled with on load, for the page to say once (then it is
+   *  deleted; `calamityGone.ts`). */
+  calamityGone?: CalamityGone;
+  /** CALAMITY-GONE: Karnok's Hourglass is owed (the save cleared the old Calamity before it was given it), given as the Reliquary stands
+   *  (`keptFeats.ts`). */
+  hourglassOwed?: boolean;
   /** The cinematics seen (`sceneRules.ts`, by id): each plays once at its moment, and the codex's Scenes list plays a seen one again. Saves from before have none. */
   scenes?: string[];
   /** Number of times Duchess has been tapped (unlocks Tiny Tin Crown at 5). */
@@ -295,8 +298,9 @@ export interface Meta {
   relicOwed?: { id: KeptId; n: number }[];
   stall?: {
     day: number; sold: Record<string, number>; spent: number; seen?: number;
-    /** The visiting traders (`traders.ts`): Calamity guardians felled, the day the Gloaming Dealer stands at the stall, a Dealer due on the page's next look, and each trader's sales for the visit (the caravan's week, the Dealer's guardian count). */
-    guardians?: number; gloaming?: number; dealerDue?: boolean; trade?: { caravan?: { visit: number; sold: Record<string, number> }; gloaming?: { visit: number; sold: Record<string, number> } };
+    /** The visiting trader (`traders.ts`): the caravan's sales for its visit (the week). (An old save's Gloaming Dealer, the Calamity
+     *  guardians felled and his days, are dropped as it is read: CALAMITY-GONE.) */
+    trade?: { caravan?: { visit: number; sold: Record<string, number> } };
   };
   /** Skill books (`books.ts`): unread copies by book, the books each hero kind has learned, the book each is studying (fights done),
    *  the progress of books put down, and the skills each kind has chosen for its three slots (a two-slot save is made whole when read). Saves from before have none. */
@@ -329,7 +333,7 @@ export interface StashChest {
   first?: boolean;
   /** QUESTS-3: a chest that holds no summoning stones (a quest of one or two stars's). */
   dry?: boolean;
-  /** QUESTS-3: a chest that holds half its stones, rounded up (a Calamity clear's). */
+  /** QUESTS-3: a chest that holds half its stones, rounded up (an old Calamity clear's). */
   half?: boolean;
   /** The Assault: the Conquest chest a hold's first fall paid (a gold chest's size, half again its crowns and stones; one a hold). None is
    *  given since the Assault was withdrawn (RELEASE-TRIM); one won before still opens. With `half`, a regrouped Warband's chest: the
@@ -600,6 +604,12 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       const standGone = settleStandMeta(m as unknown as { crowns: number });
       if (standGone) m.standGone = standGone;
       else if (m.standGone && !(m.standGone.crowns >= 0)) delete m.standGone;
+      // (CALAMITY-GONE: a save from the Calamity's time is settled once: its record and titles dropped (its clears read first, for the Rift
+      // Caches below and Karnok's Hourglass), and the modes it had open; a run left in its slot is paid on the page's load, `calamityGone.ts`)
+      const calamityGone = settleCalamityMeta(m as unknown as { crowns: number });
+      if (calamityGone) m.calamityGone = calamityGone;
+      else if (m.calamityGone && !(m.calamityGone.crowns >= 0)) delete m.calamityGone;
+      if (m.hourglassOwed !== true) delete m.hourglassOwed;
       m.castle = readCastle(m.castle);
       m.spellbook = readLoadout(m.spellbook);
       m.chapel = readChapel(m.chapel, m.castle, m.spellbook, STARTER_SPELLS);
@@ -674,10 +684,10 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       // (saves from before awakening have none)
       m.awakened = readAwakened(m.awakened, m.shards);
       if (!Object.keys(m.awakened).length) delete m.awakened;
-      // (saves from before the rift ores have none, and are paid a Rift Cache for each Calamity they cleared, up to five, once: the count is kept from then on)
+      // (saves from before the rift ores have none, and are paid a Rift Cache for each old Calamity they cleared, up to five, once: the count is kept from then on)
       m.ores = readOres(m.ores);
       if (!m.ores) delete m.ores;
-      m.caches = readCaches(m.caches, m.calamity?.clears ?? 0);
+      m.caches = readCaches(m.caches, calamityGone?.clears ?? 0);
       // (saves from before the talents have none; the rest of the save is read first, as the points depend on levels and shards)
       m.talents = readTalents(m.talents, m);
       // (saves from before the army chests have an empty stash; a chest given but not opened by an earlier format goes into it)
@@ -685,7 +695,7 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       // (saves from before the XP tomes have none)
       m.tomes = readTomes(m.tomes);
       if (!m.tomes) delete m.tomes;
-      // (a save from before the star unlocks keeps what it had open: the armies, the castle, the tower and the Calamity it had reached)
+      // (a save from before the star unlocks keeps what it had open: the armies and the castle it had reached)
       m.opened = Array.isArray(m.opened) ? m.opened.filter((x) => typeof x === 'string') : grandfather(m);
       // (saves from before the codex have none)
       m.codex = readCodex(m.codex);

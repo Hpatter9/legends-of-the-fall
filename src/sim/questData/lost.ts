@@ -6,7 +6,6 @@
 // (`QuestDef.hero`); the rest by "a lost page", the technique itself.
 //
 // - **The Ninefold Cut** (Manual; Kenji): fifteen clean waves, the Wildwood's old pilgrim road, and the empty dojo.
-// - **Words of Unmaking** (Grimoire; the rift): a Calamity crossed with a caster, a guardian felled, and the unwritten library (Ravi).
 // - **The Old Hunger** (Bestiary; a hunter's word): forty beasts felled, five Wildwood waves with a monster hero, and the den (Vuk).
 //
 // Pure data. The books they pay are in `../bookData.ts`; the skills in `../kits/lost.ts`.
@@ -71,56 +70,6 @@ export const LOST_QUESTS: readonly QuestDef[] = [
     goal: { kind: 'battle', n: 1, battle: 'emptyDojo' },
     reward: { crowns: 1200, book: 'ninefoldCut', keepsake: 'A wooden practice sword, worn to a comma' },
     mood: 'heroic',
-  },
-
-  /* ------------------------------------------------------------ Words of Unmaking (Grimoire) */
-  {
-    id: 'lostWordsCrossing',
-    title: 'Words of Unmaking, I: A Heavy Page',
-    giver: 'lost',
-    needs: { kind: 'all', of: [LV30, { kind: 'mode', mode: 'calamity' }] },
-    text: 'Clear a Calamity crossing with a Grimoire reader on the field',
-    offer: [
-      'Something in the rift is holding a page. It is not a page anyone wrote. It weighs more than the book it is not in.',
-      'Whoever carries it out will need a head for spells and the habit of coming back. Cross the rift with a caster beside you, and it may let you near.',
-    ],
-    going: 'The page is patient. Pages usually are. It is only the people holding them who are not.',
-    done: ['You crossed with a caster at your side and came back. The page noticed. It would like a word with the next guardian, if you are going that way anyway.'],
-    goal: { kind: 'calClear', n: 1, with: { heroes: READS.grimoire } },
-    reward: { crowns: 800, stones: 3 },
-    mood: 'mysterious',
-  },
-  {
-    id: 'lostWordsGuardian',
-    title: 'Words of Unmaking, II: What the Guardian Guards',
-    giver: 'lost',
-    needs: { kind: 'all', of: [LV30, { kind: 'mode', mode: 'calamity' }] },
-    after: 'lostWordsCrossing',
-    text: 'Fell a Calamity guardian',
-    offer: ['The page is behind the guardian, and the guardian is behind the page, and the page would prefer it if one of them stopped being behind the other.'],
-    going: 'It is very heavy. You may notice it is lighter when a guardian falls near it. That is not kindness. It is relief.',
-    done: ['The guardian is down. The page slid across the floor to your feet like a cat, and then stopped, as if it had remembered itself.'],
-    goal: { kind: 'calGuardian', n: 1 },
-    reward: { crowns: 900, stones: 4 },
-    mood: 'eerie',
-  },
-  {
-    id: 'lostWordsLibrary',
-    title: 'Words of Unmaking, III: The Unwritten Library',
-    giver: 'lost',
-    hero: 'wizard',
-    needs: { kind: 'all', of: [LV30, { kind: 'mode', mode: 'calamity' }] },
-    after: 'lostWordsGuardian',
-    text: 'Win the quest battle The Unwritten Library (Ravi must fight)',
-    offer: [
-      'The page has a library, and the library has a keeper, and the keeper is called the Index, and he does not lend. I have never been to a library that did not lend. I find that I am offended.',
-      'I shall need to set a few things on fire. I would like it noted that this is a last resort. It is a very short note.',
-    ],
-    going: 'I have been reading the page. It is blank. Every line of it. I am told that is the difficult part.',
-    done: ['"It is blank. Every page." He turned it over. "No. It is just written on the other side of something." He did not say what. He has been very quiet, and entirely delighted, ever since.'],
-    goal: { kind: 'battle', n: 1, battle: 'unwrittenLibrary' },
-    reward: { crowns: 1400, book: 'wordsOfUnmaking', keepsake: 'A bookmark, made of a different bookmark' },
-    mood: 'mysterious',
   },
 
   /* ------------------------------------------------------------ The Old Hunger (Bestiary) */

@@ -1,11 +1,11 @@
 // NO-LAST-RUNES (docs/notes/no-last-runes.md): the owner, "runes dont need to drop in a final boss fight since they cant be added after
 // that". On the last fight of a run with an end, no rune is added: an army's last wave, the daily's tenth, the Weekly Trial's seventh, a
-// quest battle's and a muster's last, a calamity's last map's boss. Runes still come on the waves before it, the boss's trophy still comes,
+// quest battle's and a muster's last (and, before CALAMITY-GONE, a calamity's last map's boss). Runes still come on the waves before it, the boss's trophy still comes,
 // and the draws are the same, so nothing else in the run moves.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { armyRun, finish, startStage, waveArmyOf, type Run } from '../src/sim/run';
-import { dailyRun, calamityRun } from '../src/sim/modes';
+import { armyRun, finish, waveArmyOf, type Run } from '../src/sim/run';
+import { dailyRun } from '../src/sim/modes';
 import { trialRun, trialWeekOf } from '../src/sim/trial';
 import { startedMeta } from '../src/sim/meta';
 import { QUEST_BATTLES } from '../src/sim/questBattleData';
@@ -13,8 +13,6 @@ import { questArmy } from '../src/sim/questBattles';
 import { musterArmy } from '../src/sim/muster';
 import { armyById } from '../src/sim/armies';
 import { SOURCE, lastRuneLet, waveRune } from '../src/sim/runGear';
-import { CAL_MAPS } from '../src/sim/calamity';
-import { clearNode, enterNode, finishTower, mapFor } from '../src/sim/tower';
 import { newRunes } from '../src/sim/runes';
 
 const RUNE_LINE = / rune [IV]+ \(/;
@@ -73,39 +71,6 @@ test('the daily\'s tenth, the Weekly Trial\'s seventh, a quest battle\'s and a m
     assert.equal(r.last, 0, `${kind}: none on the last`);
     assert.ok(r.bagSame, `${kind}: the bag unchanged by the last`);
   }
-});
-
-test('a calamity: a map\'s boss before the last drops its rune; the last map\'s boss drops none, its trophy still comes', () => {
-  const boss = (act: number) => {
-    const r = calamityRun(5, startedMeta(5), 'knight');
-    delete r.rift!.expedition;
-    const t = r.tower!;
-    t.act = act;
-    t.map = mapFor(r, act);
-    const node = t.map.find((n) => n.kind === 'boss')!;
-    const door = t.map.find((n) => n.next.includes(node.id))!;
-    const chain: number[] = [];
-    for (let at: number | undefined = door.id; at !== undefined; at = t.map.find((n) => n.next.includes(at!) && n.row === t.map[at!].row - 1)?.id) chain.unshift(at);
-    for (const id of chain) if (!t.path.includes(id)) {
-      assert.equal(enterNode(r, id), true);
-      clearNode(r);
-    }
-    r.found = [];
-    assert.equal(enterNode(r, node.id), true);
-    const was = bag(r);
-    const trophies = r.trophies?.length ?? 0;
-    finishTower(r, startStage(r), true);
-    return { r, bagSame: bag(r) === was, lines: r.found!.filter((l) => RUNE_LINE.test(l)).length, trophies: (r.trophies?.length ?? 0) - trophies };
-  };
-  const mid = boss(1);
-  assert.ok(!mid.bagSame && mid.lines >= 1, 'the first map\'s boss: its rune');
-  assert.equal(mid.trophies, 1);
-  const last = boss(CAL_MAPS);
-  assert.ok(last.bagSame, 'the last map\'s boss: the bag unchanged');
-  assert.equal(last.lines, 0);
-  assert.equal(last.trophies, 1, 'its trophy still comes');
-  clearNode(last.r);
-  assert.equal(last.r.cleared, true);
 });
 
 test('the rule: a rune on the last fight is let go (a boss\'s leaves its trophy); a piece, or a rune with fights to come, is not', () => {

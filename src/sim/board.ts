@@ -9,8 +9,8 @@
 import { applyLayout, layoutFor, type LayoutId } from './layouts';
 import { mixSeed, Rng } from './rng';
 
-/** The usual board's size, in tiles across and deep (the foes' edge to the heroes'): the armies, the daily and the spire fight on it.
- *  It was 7 x 9 until 0.140.0; the Calamity's fights are on a bigger one (`CAL_BOARD`). The build can set it (`--board 7x9`) to compare. */
+/** The usual board's size, in tiles across and deep (the foes' edge to the heroes'): every fight is on it.
+ *  It was 7 x 9 until 0.140.0. The build can set it (`--board 7x9`) to compare. */
 const SIZE = (typeof __BOARD__ === 'string' ? __BOARD__ : '8x11').split('x').map(Number);
 export const BOARD_W = SIZE[0];
 export const BOARD_D = SIZE[1];
@@ -35,10 +35,10 @@ export const TOP = 6;
 /** The highest the rolling land stands before platforms are set into it. */
 export const HILL_TOP = 4;
 
-/** Every land a fight can be on: the first six are the climb's and the Calamity's (new lands are added at the end, so a seed's boards on the old ones stay as they were). */
+/** Every land a fight can be on: the first six are the classic lands (new lands are added at the end, so a seed's boards on the old ones stay as they were). */
 export const AREAS = ['highlands', 'forest', 'snow', 'desert', 'volcano', 'dungeon', 'plains', 'autumn', 'swamp', 'graveyard', 'ruins', 'temple', 'crystal', 'forge', 'shrine', 'warcamp', 'oasis'] as const;
 export type Area = (typeof AREAS)[number];
-/** The six lands a run passes through, in turn (`areaFor` in run.ts picks by stage) and the Calamity's maps keep. */
+/** The six lands a run passes through, in turn (`areaFor` in run.ts picks by stage). */
 export const CLASSIC_AREAS: readonly Area[] = AREAS.slice(0, 6);
 
 /** What can cover a tile: shallows slow a walker, deep water stops all but fliers, ice speeds one (and may slide it on), lava slows and burns one,
@@ -161,25 +161,14 @@ export interface Tile {
   ring?: boolean;
   /** Part of a section's river (looks only: drawn running the board's `flow` way). */
   stream?: boolean;
-  /** Deep ground drawn as a drop into the void, not water (a Calamity zone's chasm, `calZones.ts`; looks only: to the rules it is deep). */
-  chasm?: boolean;
   /** A small number for picking the tile's tufts and flowers. */
   deco: number;
-}
-
-/** The things a Calamity zone stands on its tiles (`calZones.ts`; looks only). A tall one (a pillar, a statue) stands on a tile nobody stands on
- *  (a wall or a boulder to the rules); a low one (bones, candles, a rune) lies on open ground and never hides a fighter. */
-export type PropKind = 'pillar' | 'brokenPillar' | 'statue' | 'brazier' | 'coffin' | 'crystal' | 'shards' | 'chain' | 'banner' | 'rubble' | 'bones' | 'skeleton' | 'candles' | 'rune' | 'totem' | 'drip';
-export interface Prop {
-  u: number;
-  v: number;
-  kind: PropKind;
 }
 
 /** The kinds of land beside an army's road (`armyRoad.ts`), and of an arena's ring. */
 export type Scenery = 'wood' | 'rocks' | 'ruin' | 'water' | 'lava' | 'bones' | 'fence' | 'stones' | 'grave' | 'crystal';
 /** A set piece of an arena drawn on its scenery (looks only): the war camp's gate, the mausoleum, the den... */
-export type PieceKind = 'riftPortal' | 'warGate' | 'drum' | 'tent' | 'flag' | 'mausoleum' | 'den' | 'arch' | 'circle' | 'foundry' | 'shrine' | 'brazier' | 'lamp' | 'campfire' | 'skulls';
+export type PieceKind = 'warGate' | 'drum' | 'tent' | 'flag' | 'mausoleum' | 'den' | 'arch' | 'circle' | 'foundry' | 'shrine' | 'brazier' | 'lamp' | 'campfire' | 'skulls';
 export interface Piece {
   u: number;
   v: number;
@@ -208,7 +197,6 @@ export interface Fall {
 }
 
 export interface Board {
-  riftWorld?: import('./sanctuary').RiftWorld;
   /** An arena's set pieces, on its scenery (looks only). */
   pieces?: Piece[];
   /** The land's hazards (an army's road: `hazards.ts`). */
@@ -227,8 +215,6 @@ export interface Board {
   w: number;
   d: number;
   tiles: Tile[];
-  /** A Calamity zone's things on its tiles (`calZones.ts`; looks only). */
-  props?: Prop[];
   /** The shape the land was laid in (`layouts.ts`); absent on a board made by hand. */
   layout?: LayoutId;
 }

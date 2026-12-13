@@ -28,13 +28,11 @@ and Merge already have theirs (`paintedButtons.css`, the UNUSED-ART section):
 | `return` | Return to sanctum (`#gachaClose`), Return to Armies (`#asumOk`) | words only |
 | `retain` | the dismiss dialog's Retain Hero (`#askNo`); its Recycle for Gold takes the deploy's own `recycle` medallion, so the two match | words only |
 | `march-battle` | the War Council's March to battle (`#ptGo`) | the plain `march` medallion |
-| `g-cross` | the Calamity map's and the Sanctuary's Return home (`.dmClose`) | a bare × |
-| `g-info` | the altar's help (`.altarInfo`) | a bare ⓘ |
 | `g-minus`, `g-plus` | the War Council satchel's one fewer and one more (`.ptStep`, `src/party.ts`), each with words for a reader ("One Bandage Roll more") | − and + in stretched slate plates |
 
 - The dismiss dialog's two buttons have smaller medallions (22 px) and tighter sides, so "Recycle for Gold" stays on one line at 360.
 - Shots: `gacha-*` (the pull buttons and Return), `party-*` and `party-satchel-*` (March to battle, the satchel's steppers), `ask-*` (the
-  dismiss dialog). `buttons-*` shows Next stage, Return to Armies, Return home and the altar's help. A fresh save cannot reach those four
+  dismiss dialog). `buttons-*` shows Next stage and Return to Armies. A fresh save cannot reach those
   screens, so the script builds each button as its screen does, in a frame of the page's own CSS.
 
 ## Already in use (no change)
@@ -57,7 +55,6 @@ and Merge already have theirs (`paintedButtons.css`, the UNUSED-ART section):
 | `orb-silver` (an empty silver ring) | The spell orbs use the gold, bronze and lit ones; no spell state calls for a fourth. |
 | `g-help`, `g-up`, `g-down` | No help (?) or move-up/move-down button stands in a menu or HUD. The ? marks in the game mean "unknown", not help. |
 | `src/art/loading/demon-attack.png`, `knight-attack.png` | The old loading screen's attack rows. The painted keep (`last-keep.webp`) replaced that screen. |
-| `src/art/calmap/planet_{red,blue,tan,white}.png` | The old Calamity islands' moons. The map's sky was repainted since. |
 | `src/art/hall/summoner1.png`, `summoner2.png`, `fx_fire-flame.png` | The first summoning hall's pixel summoner and flame. The painted summoner (`summoner-active.png`) replaced them. |
 | `src/art/fx/bone_arrow.png`, `hit_fire.png` | The first packs' skeleton arrow and fire hit. The painted effects atlases replaced both. |
 

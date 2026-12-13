@@ -1,13 +1,13 @@
-// Which modes the army stars open: the castle's buildings, the endless tower and the Calamity. Each opens at a total of army stars (every
-// star won over every army and tier), and a save that had already played a mode keeps it (`grandfather`). Pure rules: no Pixi, no DOM.
+// What the army stars open: the castle's buildings. It opens at a total of army stars (every star won over every army and tier), and a
+// save that had already begun its castle keeps it open (`grandfather`). Pure rules: no Pixi, no DOM.
 
 import { ARMIES, armyCleared, totalStars } from './armies';
 import type { Meta } from './meta';
 
-export type ModeKey = 'castle' | 'tower' | 'calamity';
+export type ModeKey = 'castle';
 
 /** The army stars each mode opens at. (FIRST-HOUR 3, the owner's number: the Castle opens at 6, not 10, about the third army.) */
-export const MODE_NEED: Readonly<Record<ModeKey, number>> = { castle: 6, tower: 12, calamity: 16 };
+export const MODE_NEED: Readonly<Record<ModeKey, number>> = { castle: 6 };
 
 /** The army stars the Chapel, and so the spellbook, opens at. The Castle's gate opens earlier now; the spells stay where they were. */
 export const SPELLS_NEED = 10;
@@ -33,7 +33,7 @@ export const progressLine = (m: Meta, need: number): string => `${Math.min(need,
 
 /**
  * What a save from before the stars has open, written once into `Meta.opened`: each army the old rule had open (the first, and any after a
- * beaten one), the castle if a building or the chapel was begun, the tower if it was climbed, the Calamity if it was tried.
+ * beaten one), and the castle if a building or the chapel was begun.
  */
 export function grandfather(m: Meta): string[] {
   const out: string[] = [];
@@ -41,10 +41,5 @@ export function grandfather(m: Meta): string[] {
     if (i > 0 && armyCleared(m, ARMIES[i - 1].id)) out.push(a.id);
   });
   if (Object.values(m.castle).some((n) => n > 0) || m.chapel || m.works) out.push('castle');
-  if (m.tower > 0 || m.bestStage >= TOWER_PLAYED) out.push('tower');
-  if (m.calamity) out.push('calamity');
   return out;
 }
-
-/** A best stage this high (from before the armies) means the old endless climb was played. */
-const TOWER_PLAYED = 10;

@@ -357,7 +357,7 @@ export function tallyOf(wave: Tally, run?: RunSoFar): Tally & { label: string; w
 }
 
 /** RUN-TALLY: the tally's heading: "This run · wave 6" (an army's, the daily's, the Trial's), "This run · fight 4" where the run counts
- *  fights rather than waves (the Calamity's maps). */
+ *  fights rather than waves. */
 export const runLabel = (wave: number | null, fights: number): string => (wave !== null ? `This run · wave ${wave}` : `This run · fight ${fights + 1}`);
 
 /* ------------------------------------------------------------------ DEPLOY-INSPECT: a hero looked at between waves */

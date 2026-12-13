@@ -14,7 +14,7 @@ export const HEART = 'dragonHeart';
 /** EIDOLON-RIDERS: the gift makes his strike's shares this share the larger (`mightOf` in `eidolons.ts`). */
 export const HEART_GIFT = 0.1;
 /** The page's run slots, each a saved run whose relics may include the Heart. */
-const SLOT_KEYS = ['legends.run', 'legends.tower', 'legends.calamity', 'legends.questRun'] as const;
+const SLOT_KEYS = ['legends.run', 'legends.questRun'] as const;
 
 type Store = Pick<Storage, 'getItem'>;
 

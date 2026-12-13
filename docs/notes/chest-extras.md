@@ -18,8 +18,7 @@ chest a day would then hand out more XP than the favourite earns. That reading i
 
 **Where they drop** (`TOME_DROPS`, `rollTomes`). Every chest that goes through the stash's loot roll (`lootOf` in `armyStars.ts`) holds
 tomes, on top of its crowns, stones and gear: the army star chests, the first-clear chests, the daily chest, and
-the spire's chests (they are stash chests too). The shop's three chests hold the same as an army chest of their size. The Calamity's
-clear does not use the chest roll (`calReward.ts`), so it pays no tomes.
+the spire's chests (they are stash chests too). The shop's three chests hold the same as an army chest of their size.
 
 | Chest | Tomes |
 | --- | --- |
@@ -84,8 +83,8 @@ unchanged (tomes touch no stones or crowns).
 pays its crowns and gear as `rollChest` rolls them, with tomes on top, and a peek changes nothing; shop chests (peek equals buy); Open
 all equals opening one by one (identical metas and loots), and the totals match opening oldest first; the summary's sums and gear order;
 a tome's XP, spending and level-up report; the cap (overflow lost, no use at the cap); saves (round trip, an old save with none, junk
-dropped). Affected suites run: `chest summon-stones levels meta armyStars daily stand tower modes equipment hero-shards calMapRewards
-progression awaken shards unlock achievements codex` (252 tests) and `armies battle-flow calamity elites equip-best gear-sets mystery
+dropped). Affected suites run: `chest summon-stones levels meta armyStars daily stand tower modes equipment hero-shards
+progression awaken shards unlock achievements codex` (252 tests) and `armies battle-flow elites equip-best gear-sets mystery
 recycle no-flicker` (134), all passed.
 
 ## Screenshots (393x852; `node tools/ui/chest-extras-shots.mjs [w h]` after `npm run web`)

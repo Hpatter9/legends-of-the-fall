@@ -1,5 +1,5 @@
-// Boss phases: the final boss of each army, and each calamity map's boss, changes form once, when its health first falls to
-// half (earlier on a high calamity ascension, `ascension.ts`). The fight stops for `PHASE_PAUSE_MS` (a cutscene the page plays:
+// Boss phases: the final boss of each army changes form once, when its health first falls to
+// half. The fight stops for `PHASE_PAUSE_MS` (a cutscene the page plays:
 // nothing in the fight moves, `Battle.pause`), then the boss carries on in its second form: a surge of attack, and some of
 // a shield, a second wind, adds, a quickening, a leap to the heroes' line, and a skill of a different kind. What each boss
 // becomes is plain data here (`PHASE2`, by the fighter's id); the page reacts to the `phase` event. Deterministic: no random
@@ -44,7 +44,7 @@ export interface PhaseKit {
 
 const burn = { kind: 'burn' as const, dmg: 4, every: 500, ms: 2500 };
 
-/** The second form of each boss, by fighter id: the nine armies' last bosses, then the calamity's six. */
+/** The second form of each boss, by fighter id: the nine armies' last bosses. */
 export const PHASE2: Record<string, PhaseKit> = {
   // the armies' final bosses
   orcWarlord: { line: 'WAAAGH! ENOUGH SKULKING! BRING DOWN THE PALISADE!', atk: 1.25, adds: { kind: 'orcGrunt', n: 2 }, haste: 5000 },
@@ -56,13 +56,6 @@ export const PHASE2: Record<string, PhaseKit> = {
   demonLord: { line: 'Burn, impudent mortals! Clause nine is invoked!', atk: 1.2, adds: { kind: 'imp', n: 2 }, skill: 'devilLeader' },
   oniKing: { line: 'HEAR THE ROAR OF THE MIDNIGHT THUNDER DRUM!', atk: 1.2, skill: 'yokaiSeer', primed: true, haste: 5000 },
   forgeTitan: { line: 'THE FURNACE RUNS WHITE-HOT! HAMMERS DESCEND!', atk: 1.25, shield: 0.1, skill: 'crystalGolem', passive: { ignite: burn } },
-  // the calamity's bosses
-  calBoss1: { line: 'THE EMBERS FLARE! BURN TO ASH AND SLAG!', atk: 1.2, adds: { kind: 'orcGrunt', n: 2 } },
-  calBoss2: { line: 'THE BRIAR AWAKES! THORNS BURST FROM THE MOSS!', atk: 1.15, shield: 0.15, ultimate: 'orcWarlord' },
-  calBoss3: { line: 'ASSEMBLE, MY LEGIONS! THE COURT IS CONVENED!', atk: 1.15, adds: { kind: 'imp', n: 2 }, skill: 'devilLeader' },
-  calBoss4: { line: 'THE CRAG STRIDES FORWARD! BRACE FOR IMPACT!', atk: 1.2, teleport: true, primed: true },
-  calBoss5: { line: 'FEAST UPON THE WRATH OF THE FINAL CINDER!', atk: 1.2, heal: 0.1, haste: 5000, skill: 'boarKing', passive: { ignite: burn } },
-  calBoss6: { line: 'THERE IS NO HORIZON BEYOND MY STRIDE!', atk: 1.25, adds: { kind: 'orcBrute', n: 2 }, shield: 0.1, haste: 6000, teleport: true },
   // (EIDOLON-TRIAL: each Eidolon in its own trial, `eidolonTrials.ts`: Nivra's ice armour and her wolves)
   ...Object.fromEntries(TRIALS.map((t) => [t.boss.id, t.phase])),
 };

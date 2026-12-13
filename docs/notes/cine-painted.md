@@ -22,7 +22,7 @@ scenes (the binding in the Summoning Sanctum, `docs/samples/eidolon-chain1-bind-
   fades in and out, the flash, a vignette, the chapter caption and the boss's title card.
 - **The words** are in the standard ornate card at the foot (`.om`: the double brass rim, the slate), 17 px text (18 px shouted), the
   speaker's name in brass and their painted face in an arched brass frame beside the line (`speakerKey`: a hero's portrait cropped to
-  its head, found from the picture, a herald's painting, a giver's face); the narrator's lines in italics with no face. Typed at the
+  its head, found from the picture, a giver's face); the narrator's lines in italics with no face. Typed at the
   pace of their punctuation, ▾ when a tap goes on.
 - **No pixel sprite is ever shown.** Where a painting is missing a plain stand-in takes its place until it lands: a land is its own
   parallax layers laid over the upright panel, blurred and dimmed (its colours, never its pixels); a foe is a dark horned shape against
@@ -32,7 +32,7 @@ scenes (the binding in the Summoning Sanctum, `docs/samples/eidolon-chain1-bind-
   chooses for itself as it starts (`playsPainted` in `paintedRules.ts`, asked by `ScenePlayer.painted`): it plays painted only when
   every figure it shows (each panel's figures and each speaker's face, `figuresOf`) has its painting (`hasPainting` in `paintedArt.ts`).
   A land may still be its blurred stand-in. A film short of any figure plays in the old pixel player, and it switches by itself once
-  its paintings are named in `paintedArt.ts`. **Today 296 of the 340 films a player can meet play painted** (`test/cine-painted.test.ts`
+  its paintings are named in `paintedArt.ts`. **Today 290 of the 334 films a player can meet play painted** (`test/cine-painted.test.ts`
   holds the count): every kindred-pair tale, awakening, hero earned in play, oath, castle build and the forms of painted bosses. The 44
   that wait are the nine armies' marches, first bosses and first clears (27), the opening and the first loss (the ruler and the Orc
   Warlord), Gorrak, the Daily's Boar King, Mythic, Duchess's first fight, the War's end and ten bosses' second forms. Quest battles'
@@ -58,11 +58,10 @@ prologue (`chain_askel`, painted) and a kindred pair's tale (`bond_knight_peasan
 ## The audit
 
 `node tools/cine-painted/audit.mjs` plays every film a player can meet through the painted rules and lists, for each, its directed shots,
-its lines, its lands and which of its figures (panels and speakers' faces) are painted. The hidden Calamity's films
-are left out. Quest battles' and Eidolon chains' stories are made on the spot by the page and are not in the table; their speakers
+its lines, its lands and which of its figures (panels and speakers' faces) are painted. Quest battles' and Eidolon chains' stories are made on the spot by the page and are not in the table; their speakers
 are the givers (painted faces), heroes (portraits) and Eidolons (figures), with their lands as below.
 
-**340 films.** Every figure is already painted in **296** of them (the heroes' portraits, the heralds, the Eidolons, the givers'
+**334 films.** Every figure is already painted in **290** of them (the heroes' portraits, the Eidolons, the givers'
 faces, Duchess's face): those need only their land. **29** are painted through and through today (the highlands' films whose cast is
 all heroes). The films still short of a figure are the armies' (march, first boss, first clear), the opening and first loss (the
 ruler), and a few firsts (Gorrak, the Daily's Boar King, Mythic, Duchess's first fight, the War's end).
@@ -71,7 +70,7 @@ ruler), and a few firsts (Gorrak, the Daily's Boar King, Mythic, Duchess's first
 |---|---|---|---|---|---|
 | bond (kindred pairs) | 175 | 350 | 706 | 175 | 4 |
 | awaken | 70 | 280 | 280 | 70 | 12 |
-| form (a boss's second form) | 21 | 42 | 21 | 11 | 1 |
+| form (a boss's second form) | 15 | 30 | 15 | 5 | 1 |
 | earned (a hero earned in play) | 15 | 30 | 45 | 15 | 1 |
 | intro (an army's march) | 9 | 72 | 45 | 0 | 0 |
 | clear (an army's first clear) | 9 | 72 | 63 | 0 | 0 |
@@ -83,8 +82,8 @@ ruler), and a few firsts (Gorrak, the Daily's Boar King, Mythic, Duchess's first
 ### Missing paintings: 54, grouped
 
 1. **One painted backdrop per land: 16.** Only the highlands have one (the Battle Overlook). Missing, by the films that use them:
-   warcamp (121), forest (34), volcano (23), dungeon (22), snow (20), desert (17), temple (12), shrine (10), graveyard (8), plains (8),
-   forge (8), ruins (6), crystal (5), autumn (4), oasis (3), swamp (1). These sixteen finish 267 more films on their own.
+   warcamp (121), forest (33), volcano (21), dungeon (21), snow (19), desert (16), temple (12), shrine (10), graveyard (8), plains (8),
+   forge (8), ruins (6), crystal (5), autumn (4), oasis (3), swamp (1). These sixteen finish 261 more films on their own.
 2. **One painted figure per army warlord: 9.** Orc Warlord, Lich King, Boar King, Grove Spearlord, Minotaur Champion, Horned Ogre,
    Demon Lord, Oni King, Forge Titan (each in its march, its first clear, and some firsts).
 3. **One per army first boss (mid-boss): 9.** Orc Chieftain, Bone Captain, Alpha Werewolf, Thorn Warden, Gorgon Queen, Shaman King,
@@ -211,12 +210,6 @@ The full table, a row a film (lands in bold are painted; "figures painted" count
 | `form:demonLord` Demon Lord: Clause Nine | form | 2 | 1 | volcano | 0 | Demon Lord |
 | `form:oniKing` Oni King: The Thunder Drum | form | 2 | 1 | shrine | 0 | Oni King |
 | `form:forgeTitan` Forge Titan: White-Hot | form | 2 | 1 | forge | 0 | Forge Titan |
-| `form:calBoss1` Gorvak the Ashen: The Flaring Ember | form | 2 | 1 | volcano | 1 | - |
-| `form:calBoss2` The Thorn Warden: The Briar Awake | form | 2 | 1 | forest | 1 | - |
-| `form:calBoss3` Malphas: The Court Convened | form | 2 | 1 | dungeon | 1 | - |
-| `form:calBoss4` Hrungar the Mountain: The Striding Crag | form | 2 | 1 | snow | 1 | - |
-| `form:calBoss5` Vorgrath the Hellbringer: The Final Cinder | form | 2 | 1 | desert | 1 | - |
-| `form:calBoss6` Karnok the Calamity: Beyond the Horizon | form | 2 | 1 | volcano | 1 | - |
 | `form:nivraWyrm` Nivra: The Long Winter | form | 2 | 1 | snow | 1 | - |
 | `form:aurelanLion` Aurelan: The Sun Comes Down | form | 2 | 1 | **highlands** | 1 | - |
 | `form:voltaraGoddess` Voltara: The Arc Unbroken | form | 2 | 1 | crystal | 1 | - |
@@ -450,8 +443,8 @@ with its own ALIVE life on the wide views, in place of the land's (`landAt` give
 player keeps the land, so a film playing pixel looks as before. The places are the paintings the game already has that a film is
 actually set in (`PAINTED_PLACES`):
 
-- **The Summoning Sanctum** (`src/art/hall/sanctum.png`): the six Eidolon chains' prologues (Askel, Nivra, Aurelan, Voltara, Gorm,
-  Vaelkhar), told by the Summoner in the Sanctum (they were on the temple's blurred layers).
+- **The Summoning Sanctum** (`src/art/hall/sanctum.png`): the five Eidolon chains' prologues (Askel, Nivra, Aurelan, Voltara, Gorm),
+  told by the Summoner in the Sanctum (they were on the temple's blurred layers).
 - **The throne hall** (`src/art/castle-remake/throne-hall.webp`): "The Appeal" (the Tyrant's tale, "the throne room, the court in
   session") and "The Usurper at the Door" (the royal quest, "the great hall"), before and after each fight.
 
@@ -461,8 +454,7 @@ the hall by themselves. `test/cine-painted.test.ts` holds both counts. The conta
 `docs/samples/cine-painted/places-393.png`.
 
 Looked at and left: the camp's overlook already backs every highlands film (the opening, the first loss, the castle builds); the
-castle courtyard (`castle-remake/courtyard.webp`) is a layout, not a painting; the tavern, the Spell study, the Dark Council, the
-altar's and the rift's sanctuaries and the crown terraces have no film set in them (the Unwritten Library is a crystal hall of
+castle courtyard (`castle-remake/courtyard.webp`) is a layout, not a painting; the tavern, the Spell study, the Dark Council and the crown terraces have no film set in them (the Unwritten Library is a crystal hall of
 endless shelves, not the study; the vengeance and War's end films are at the war camp, not the Council's table).
 
 ## CINE-WIRE: the paintings are in
@@ -473,8 +465,8 @@ rulers cutouts with their alpha kept), imported in `render/paintedArt.ts` (`LAND
 the build bundles each as a file and lists it in the service worker (all 55 are in `sw.js`), and credited in CREDITS.md. Their rows in
 `docs/art-needed.md` moved to Done.
 
-- **Every one of the 340 films a player can meet now plays painted** (`node tools/cine-painted/audit.mjs`: no land, foe or ruler
-  without a painting; `test/cine-painted.test.ts` reads the files and holds it at 340, and keeps the old 296 as the rule's check). No
+- **Every one of the 334 films a player can meet now plays painted** (`node tools/cine-painted/audit.mjs`: no land, foe or ruler
+  without a painting; `test/cine-painted.test.ts` reads the files and holds it at 334, and keeps the old 290 as the rule's check). No
   film waits. The stand-ins stay only for a figure added later without its painting, which would play pixel until it has one.
 - **The opening opens on the Last Keep's title panel**: a shot can now name a painted place for itself alone (`Shot.place`; `landAt`
   asks the shot's own place first), and the opening's first shot is set at `lastKeep`; the rest of the opening is on the highlands.

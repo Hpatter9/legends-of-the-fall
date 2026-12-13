@@ -3,7 +3,6 @@
 // only reach a foe no more than their `jump` above or below them.
 
 import { ELITE_FOES } from './eliteFoes';
-import { CAL_BOSS_FOES } from './calamityBosses';
 import { FOES } from './foes';
 import { MYTHIC_KINDS } from './mythicRules';
 
@@ -59,7 +58,6 @@ export const UNITS: Record<string, UnitDef> = {
   orrun: { id: 'orrun', name: 'Worldroot', side: 'hero', sheet: 'mythic_orrun', scale: 0.535714, hp: 530, atk: 26, def: 14, range: 1, moveMs: 1100, atkMs: 1600, jump: 2, role: 'Mythic guardian: roots a sanctuary, stores wounds and shelters the squad' },
   nyxara: { id: 'nyxara', name: 'Fateweaver', side: 'hero', sheet: 'mythic_nyxara', scale: 0.625, hp: 250, atk: 29, def: 5, range: 4, moveMs: 660, atkMs: 1500, jump: 3, shot: 'curse', role: 'Mythic tactician: steals tomorrow and rewrites allies’ health and positions' },
   ...ELITE_FOES,
-  ...CAL_BOSS_FOES,
   knight: { id: 'knight', name: 'Knight', side: 'hero', sheet: 'hero_soldier', scale: 0.521, hp: 300, atk: 11, def: 10, range: 1, moveMs: 760, atkMs: 1100, jump: 2, role: 'A wall of a man: draws the foes and bashes them back' },
   samurai: { id: 'samurai', name: 'Samurai', side: 'hero', sheet: 'hero_res_samurai', scale: 0.520833, hp: 210, atk: 28, def: 6, range: 1, moveMs: 600, atkMs: 1000, jump: 2, role: 'A duellist: dashes through a line, parries and answers', forms: ['hero_res_samurai', 'hero_res_samurai', 'hero_res_samurai'] },
   kunoichi: { id: 'kunoichi', name: 'Kunoichi', side: 'hero', sheet: 'hero_res_kunoichi', scale: 0.4375, hp: 184, atk: 19, def: 5, range: 1, moveMs: 420, atkMs: 550, jump: 4, role: 'Blinks behind the weak, vanishes in smoke' },

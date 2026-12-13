@@ -10,10 +10,8 @@ made by `tools/battle-ui/shots.mjs`, `fullfight.mjs` and `duchess.mjs`).
    show on the grid (red for the spells that hurt, as with a tap). Let go over the grid to cast; let go back on the panel (or on the
    cards) to cancel. The tile is read a little above the finger, as when a hero is dragged. Tap-to-arm stays as the fallback (tap the
    card, then a tile). Spells that go everywhere (Rally and the like) are still cast by a tap on the card.
-3. **Spells in the Calamity.** They were not off: the bar, the mana (the castle's Mage Tower and the traits still apply through
-   `stage.mana`) and the casting all work there; a Calamity fight was cast in (tap and drag) with the mana drawn down. Nothing to
-   turn on, so no rule changed; the Calamity has no mana of its own. If the owner meant something else (a Calamity-only spell list, or
-   its own mana pool) that wants a design call.
+3. **Spells in a map mode since removed.** They were not off there; nothing to turn on, so no rule changed (the mode is gone,
+   `calamity-gone.md`).
 4. **A smaller bench in a fight.** In a fight the bench is a slim strip of small portraits with hp bars (`src/battleUi.css`, new,
    built in after `levels.css`); the full cards come back at the deploy. The bench's bars also move on a heal now, not only on a hit.
 5. **The gate.** No gate is drawn on the fight itself: all six lands' backdrops, boards and the long map's sections were looked at, and
@@ -23,7 +21,7 @@ made by `tools/battle-ui/shots.mjs`, `fullfight.mjs` and `duchess.mjs`).
 6. **Werewolf clipping.** The bench portrait cut a square the height of the figure from the middle of the frame, and the Werewolf
    (long and low) lost its nose and tail. `portrait` now widens the square to take in a figure that is wider than tall (not a long
    weapon's sweep: the Samurai stays as it was). Every sheet's idle frames were measured; the Werewolf was the one that was cut.
-   On the board the sprite is not cut (checked in the Calamity with a full roster).
+   On the board the sprite is not cut (checked with a full roster).
 7. **Duchess wanders.** She is in about one fight in four or five (`VISIT_CHANCE` 0.22, `rollVisit`): she walks in from the left edge a
    few seconds into the fight, stays 22 to 50 seconds, and walks out. Renderer randomness only (`Math.random` in `duchess.ts`, no
    sim). She is still on at once on the tavern and camp pages, which draw her their own way. Tests in `test/duchess.test.ts`.

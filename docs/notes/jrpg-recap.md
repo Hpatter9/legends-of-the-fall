@@ -7,13 +7,13 @@ recap entirely."
 
 "I want the between waves to be simple, but the last recap one to be the JRPG results screen."
 
-- **Between waves** (an army's, the daily's or an endless run's next wave, a spire floor or Calamity fight with more to come): the
+- **Between waves** (an army's, the daily's or an endless run's next wave): the
   simple short card, as before (WAVE-RECAP): the wave won, the gold and crowns, the items as chips, and one short line each for a
   level-up, an ultimate unlocked, a rare drop, the War Horn, a find, the fallen, a heart burned and, new, each quest the wave moved
   ("Quest complete: ...", "Quest: Hunt the wolves 3/5"). It rides over the march and leaves by itself; a tap speeds it on. No XP bars,
   no stat panels.
 - **An army's, the daily's or an endless run's last fight**: the same short card, then "Run recap", which is the results screen.
-- **A run with no end recap** (a spire climb's or Calamity's last fight, a quest battle's end): the fight's own card is the results
+- **A run with no end recap** (a quest battle's end): the fight's own card is the results
   screen.
 
 ### The results screen
@@ -35,8 +35,8 @@ On the run's end recap and a run-ending fight's card:
   fight brought in as an icon with its name (gear by the painted `itemIcon`, run gear, relics, chests, shards, tomes, stones, ores,
   heroes joining);
 - the lines the short card told, bar its level lines: the army's rare drop, the War Horn, other finds, the fallen, hearts burned, and
-  now the quests: finished, found on a boss, a voice in the rift, and quests that moved on ("Quest: Hunt the wolves 3/5");
-- then, as before, the army's run stars, the boss's rift ores, the daily chest, and the button.
+  now the quests: finished, found on a boss, and quests that moved on ("Quest: Hunt the wolves 3/5");
+- then, as before, the army's run stars, the daily chest, and the button.
 
 A first tap anywhere (or **Skip ▸▸**) runs every count-up to its end; at a fight's end with one way on, a second tap presses that
 button. Reduced motion shows the end state at once (`.calm`), with no count, burst or stamp.
@@ -44,10 +44,9 @@ button. Reduced motion shows the end state at once (`.calm`), with no count, bur
 The **run's end recap** (army runs, the daily, endless) opens with the same screen over the whole run: each hero's bar fills from where
 it began the run (`RunRecap.xpAt`) to now, with the stats risen and skills opened over the run, the run's MVP, and gold earned, crowns
 and chests counted up; waves cleared, time fought, gold spent and hearts burned are its facts. The comeback advice, the wave-by-wave
-strip and the company's figures follow as before; the old "Experience earned" list is left out there (the rows show it). The spire's
-and Calamity's summaries keep their detail unchanged.
+strip and the company's figures follow as before; the old "Experience earned" list is left out there (the rows show it).
 
-A long party (more than five rows: a Calamity's ten) uses compact rows.
+A long party (more than five rows) uses compact rows.
 
 ### Files
 
@@ -65,8 +64,7 @@ A long party (more than five rows: a Calamity's ten) uses compact rows.
   `index.html` (`#jrHead`, `#jrBody` in `#result`), `recapView.ts` (`RecapHead.results`, `DetailOpts.xp`),
   `waveCardView.ts` (`gainIcon` exported).
 - Screenshots: `tools/jrpg-recap/shots.mjs` → `docs/samples/jrpg-recap-*.png`: the card between waves (`between`, `between-haul`; it
-  is checked to leave by itself), an army run's last card (`loss-card`) and its end recap (`recap-mid`, `recap`, `recap-end`), a spire
-  climb's last fight (`spire-end`), reduced motion (`calm`).
+  is checked to leave by itself), an army run's last card (`loss-card`) and its end recap (`recap-mid`, `recap`, `recap-end`) and reduced motion (`calm`).
 
 ### For the owner
 

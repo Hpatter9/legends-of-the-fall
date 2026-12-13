@@ -49,13 +49,13 @@ export function waveRune(run: Run): Gear {
 }
 
 /** RUNE-FLOOR (the owner: "i want at least 1 rune to drop a wave. and 2 per boss"; docs/notes/rune-floor.md): the fewest runes a won fight
- *  drops, an ordinary one and a boss's. The drops it already had count towards it (the wave rune, a boss's own, a calamity's kept find).
+ *  drops, an ordinary one and a boss's. The drops it already had count towards it (the wave rune, a boss's own).
  *  Behind its switch, on: the runs recorded before it (`test/ailments-identical.test.ts`) play with it off, as their heroes wear the runes
  *  they found, and more runes make a later wave's fight another. */
 export const RUNE_FLOOR = { on: true, wave: 1, boss: 2 };
 
 /** The runes a won fight adds to reach its floor: level I, from their own source on the rune side stream (`FLOOR_SOURCE`), each `n` its
- *  own draw (from `base`: a calamity's fights share a floor, so each passes its own). `have` is the runes it drops already. None in a run
+ *  own draw (from `base`). `have` is the runes it drops already. None in a run
  *  without runes. */
 export function floorRunes(run: Run, have: number, boss: boolean, stage: number, base = 0): Gear[] {
   const out: Gear[] = [];
@@ -87,8 +87,8 @@ export function noteDrop(run: Run, g: Gear, res: ReturnType<typeof stow>): void 
  *  strong). */
 export const RUNE_PRICE: readonly number[] = [0, 50, 120, 240, 360, 480];
 
-/** FEWER-RUNES: the share of a Calamity's fight finds (a plain fight's, an elite's, a chest's on the map) that are kept as runes; a boss's and
- *  a mimic's always are, and what is bought or chosen on the road is as it was. (RUNE-FLOAT tried a sixth; the bot's full clears went from
+/** FEWER-RUNES: the share of a map's fight finds (the old spire's and Calamity's: a plain fight's, an elite's, a chest's) that were kept as
+ *  runes; a boss's and a mimic's always were, and what is bought or chosen on the road is as it was. No run reads it since CALAMITY-GONE. (RUNE-FLOAT tried a sixth; the bot's full clears went from
  *  3 seeds in 200 to none, so the director kept a third: docs/notes/rune-float.md.) */
 export const FIND_KEEP = { share: 1 / 3 };
 /** The salt of that choice's side stream: `mixSeed(run.seed, RUNE_SALT, KEEP_SALT, stage, source, id)`. */
@@ -159,22 +159,22 @@ export const tempered = (g: Gear): Gear => (g.rune ? runeGear({ ...g.rune, lv: M
 
 // ---- strength in a fight --------------------------------------------------------------------------------------------------
 
-/** A kind's stats for a fight of a rune run that brings the lasting kit: `base` (the page's `heroStats`) with its worn runes on top,
- *  capped. A run from before the runes, or one whose heroes start bare, gets `base` as it is. */
+/** A kind's stats for a fight of a rune run: `base` (the page's `heroStats`) with its worn runes on top, capped. A run from before the
+ *  runes gets `base` as it is. */
 export function runKitStats(meta: Meta, run: Run, kind: string, base: (m: Meta, kind: string) => EquipStats | undefined): EquipStats | undefined {
   // (SEVEN-SLOT GEAR batch 4: a rune run's heroes fight in their lasting kit with their runes on top)
-  if (run.runes && !run.local) return withRunes(base(meta, kind), run, kind);
+  if (run.runes) return withRunes(base(meta, kind), run, kind);
   return base(meta, kind);
 }
 
-/** A kind's stats in a run whose heroes start bare: only the runes it wears. Undefined when it wears none. */
+/** A kind's stats from the runes it wears alone (the bot's, `botKitStats`). Undefined when it wears none. */
 export function bareKitStats(run: Run, kind: string): EquipStats | undefined {
   return run.runes ? withRunes(undefined, run, kind) : undefined;
 }
 
 // ---- runes and trophies (SEVEN-SLOT GEAR batch 4) -------------------------------------------------------------------------------
 
-/** A kind's stats with its worn runes added on top of `kit` (its lasting kit, or nothing in a run whose heroes start bare), capped. */
+/** A kind's stats with its worn runes added on top of `kit` (its lasting kit, or nothing for the runes alone), capped. */
 function withRunes(kit: EquipStats | undefined, run: Run, kind: string): EquipStats | undefined {
   const r = runeStats(run.runes?.worn[kind], keptRuneMult(run.keptRelics));
   if (!r) return kit;

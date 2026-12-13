@@ -9,7 +9,7 @@
 //   npm run web && node tools/duel-show/shots.mjs [out dir]     (SIZES=393 for one size)
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 const OUT = process.argv[2] ?? 'docs/samples/duel-show';
 mkdirSync(OUT, { recursive: true });
 mkdirSync('out/shots', { recursive: true });

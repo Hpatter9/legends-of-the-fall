@@ -14,7 +14,7 @@ The board's sprites are unchanged: no gameplay, size, reach or hit box moves.
 
 | Command | What it does |
 | --- | --- |
-| `npx esbuild tools/foe-hires/sizes.ts --bundle --platform=node --outfile=/tmp/s.cjs && node /tmp/s.cjs [--zoom 2.08] [--json]` | Lists every foe sheet: army foes and bosses, the Calamity's elites, the Eidolons' trial beings, the heroes' summons. Gives each one's frame, figure height, scale, size, and device px per sheet px at 393, 360 and 412 (stage resolution 3). |
+| `npx esbuild tools/foe-hires/sizes.ts --bundle --platform=node --outfile=/tmp/s.cjs && node /tmp/s.cjs [--zoom 2.08] [--json]` | Lists every foe sheet: army foes and bosses, the elites, the Eidolons' trial beings, the heroes' summons. Gives each one's frame, figure height, scale, size, and device px per sheet px at 393, 360 and 412 (stage resolution 3). |
 | `python3 tools/foe-hires/sheets.py <sizes.json>` | Per sheet: whether it is an exact nearest blow-up, how much detail it holds (a Lanczos halve and regrow), and where a figure runs over its cel's edge. |
 | `node tools/foe-hires/shots.mjs [prefix] [scene ...]` (after `npm run web`) | Shoots each scene at 393x852, 360x780 and 412x915 at a device pixel ratio of 3. The scenes are `wave`, `beasts`, `undead`, `boss`, `warroom`, `card` and `codex`. It also takes 3x close-ups of the foes on the board at 393 and prints each foe's live device px per sheet px and its sampling. Output goes to `docs/samples/foe-hires/`. |
 | `python3 tools/foe-hires/faces.py [--sheet out.png]` | Cuts the painted faces. |
@@ -23,7 +23,7 @@ The board's sprites are unchanged: no gameplay, size, reach or hit box moves.
 
 ## The measures
 
-Device px per sheet px = figure scale x size (a boss 1.5, a Calamity elite leader 1.3) x layout scale (393: 0.583, 360: 0.531,
+Device px per sheet px = figure scale x size (a boss 1.5, an elite leader 1.3) x layout scale (393: 0.583, 360: 0.531,
 412: 0.613) x camera zoom x stage resolution (3, `RES.full`).
 
 HERO-HIRES measured at zoom 1.36, where the heroes stand at about 1.24. But a fight's follow camera stands at about **2.1** (read live:
@@ -62,10 +62,10 @@ Where the foes are shown small:
 
 | Place | Before | Now |
 | --- | --- | --- |
-| Boss intro (`main.ts`) | the herald's painting, else the whole sprite figure | unchanged |
+| Boss intro (`main.ts`) | the whole sprite figure | **its painting** (below) |
 | Boss bar | the name and health only, no picture | unchanged |
 | War Room army page | the army's painted keepsake (`trophyPicture`); its camps are the war table's own pieces | unchanged |
-| Codex, bestiary | a 52 px sprite crop; the Calamity's heralds already showed their painted face | **the painted face** |
+| Codex, bestiary | a 52 px sprite crop | **the painted face** |
 | A foe's unit card | a 48 px sprite crop | **the painted face** |
 | Nemesis board and its cards | a sprite crop (`face`) | **the painted face** |
 | Taunt cut-in | a 96 px sprite crop shown at 46 | **the painted face** |
@@ -78,7 +78,7 @@ Where the foes are shown small:
 
 - **Cutting:** `tools/foe-hires/faces.py` cuts a square round each head. It finds the top of the figure once thin things (staffs, spears) are opened away, or uses a box set by eye where that misses: a raised club, a mushroom cap, a mane, flames.
 - **Files:** `src/art/foe-faces/<id>.webp`, 192 px, 620 kB in all. They are served as `foe-faces/<id>.webp` and listed in the service worker, so they play offline.
-- **Which foes:** `foeFaceRules.ts` says which foes show a face: a painted foe, or any foe drawn from a painted foe's sheet (the six Calamity heralds, the plain Ogre, the Imp, the packs' White Werewolf). These are the same figure.
+- **Which foes:** `foeFaceRules.ts` says which foes show a face: a painted foe, or any foe drawn from a painted foe's sheet (the plain Ogre, the Imp, the packs' White Werewolf). These are the same figure.
 - **Drawing:** `foeFace.ts` draws the face into a canvas at three times the size it is shown, smoothed. The sprite's crop stands in until the face loads, and stays if it never does.
 - **Styling:** `foeFace.css` keeps the place's own size and turns off `pixelated` for the painting.
 - **Callers:** the unit card, the nemesis face, the taunt cut-in, the duel bar, the daily's boss and the codex's bestiary.
@@ -138,19 +138,19 @@ Level with main: each difference is within the run-to-run spread seen before (a 
 
 - `test/foe-hires.test.ts`:
   - every painted foe has its face and painting;
-  - sheet sharing (the heralds, the Ogre, the Imp);
+  - sheet sharing (the Ogre, the Imp);
   - none for a hero or an unpainted foe;
   - the build serves the faces offline and smooths them.
 - `npm run typecheck`, `npm run web`, and `npm test -- foe-hires ui-standard nemesis duel daily codex`.
 
 ## BOSS-INTRO-FACES: the boss's intro card painted
 
-The boss's intro card (`main.ts` `startIntro`, as a boss's wave is set up) showed the herald's painting for the six Calamity heralds, and
-for every other boss the sprite's whole figure blown up to fill the card: four to six screen pixels a sheet pixel, the blockiest sight
-in the game. It now shows, where the boss has no herald painting, its cine painting (`bossFigure` in `foeFace.ts`: the painting of its
+The boss's intro card (`main.ts` `startIntro`, as a boss's wave is set up) showed
+the sprite's whole figure blown up to fill the card: four to six screen pixels a sheet pixel, the blockiest sight
+in the game. It now shows its cine painting (`bossFigure` in `foeFace.ts`: the painting of its
 kind, or of the painted foe drawn from its sheet, through `figArt` in `render/paintedArt.ts`, already bundled for the films, so no new
-file). The painting is an upright 2:3 figure: the card's picture is as tall as a herald's bust and two thirds as wide
-(`#bossCard .heraldIntro.bossFigure`), with the herald's slide-in and its reduced-motion fade.
+file). The painting is an upright 2:3 figure: the card's picture is tall and two thirds as wide as it is high
+(`#bossCard .bossFigure`), with a slide-in and its reduced-motion fade.
 
 Every army boss has a painting but the Wildwood's second (`forestBoss2`), which keeps its sprite (`test/foe-hires.test.ts`). The Alpha
 Werewolf's painting is the beast standing in armour where its sprite crouches: the film's look, not the board's.
