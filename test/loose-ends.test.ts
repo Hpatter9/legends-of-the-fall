@@ -14,7 +14,6 @@ import { FRAME_INSET, KEEP_AT, KEEP_TAP, campAt, clampCam, frameCam, homeCam, ho
 import { COLLECTIONS, ladderOf } from '../src/sim/codex';
 import { BOON_ACHIEVEMENTS, boonsFound, checkAchievements, shownAchievements } from '../src/sim/achievements';
 import { RUN_EVENTS } from '../src/sim/events';
-import { setModesHidden } from '../src/sim/hiddenModes';
 import { newMeta, startedMeta } from '../src/sim/meta';
 import { newRun } from '../src/sim/run';
 import { dailyPrizeWords } from '../src/dailyView';
@@ -113,7 +112,6 @@ test('Boon Hoarder is neither shown nor earned while no run can find a Boon; one
   const was = RUN_EVENTS.on;
   try {
     RUN_EVENTS.on = false;
-    setModesHidden(true);
     assert.equal(boonsFound(), false);
     assert.ok(!shownAchievements(m).some((a) => a.id === 'relics5'));
     const run = newRun(2);
@@ -129,12 +127,8 @@ test('Boon Hoarder is neither shown nor earned while no run can find a Boon; one
     RUN_EVENTS.on = true;
     assert.equal(boonsFound(), true);
     assert.ok(shownAchievements(m).some((a) => a.id === 'relics5'), 'back with the events');
-    RUN_EVENTS.on = false;
-    setModesHidden(false);
-    assert.equal(boonsFound(), true, 'back with the modes');
   } finally {
     RUN_EVENTS.on = was;
-    setModesHidden(true);
   }
 });
 

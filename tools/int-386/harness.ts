@@ -1,7 +1,6 @@
-// INT-386: opens each of the ten dialogs of PR #386 on its own over the built page, for screenshots (tools/int-386/shots.mjs).
+// INT-386: opens each of the dialogs of PR #386 on its own over the built page, for screenshots (tools/int-386/shots.mjs).
 // Bundled by the shot script against whichever tree is being shot (main, the PR, the integration), so it uses only exports all three have.
 import { askAuto } from '../../src/autoAsk';
-import { showAltarHelp } from '../../src/altarHelp';
 import { showBuilt } from '../../src/builtCard';
 import { openRelicCard } from '../../src/relicCard';
 import { openTomeSheet } from '../../src/tomeView';
@@ -45,7 +44,6 @@ const host = (cls: string): HTMLElement => {
     openStall(meta(), () => {}, 'books');
     setTimeout(() => (document.querySelector('#stall .hsWare, #stall [class*="hsCard"], #stall .hsGrid > *') as HTMLElement)?.click(), 300);
   },
-  altar: () => showAltarHelp(host('riftAltar')),
   built: () => showBuilt('treasury' as any, 3),
   artwork: () => openHeroArtwork('knight', document.body),
 };

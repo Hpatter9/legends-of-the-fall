@@ -63,7 +63,7 @@ phases 3 and 4 and are not here.
 
 ## Cheating death, brought forward from phase 3
 
-A member brought to 0 hp in an ordinary wave (an army's or the Calamity's, never the Muster: it is the warchief's final fight) may turn out
+A member brought to 0 hp in an ordinary wave (an army's, never the Muster: it is the warchief's final fight) may turn out
 to have been dragged off the field (`noteWar`, `cheatDeath`; the design's 2.6): a lieutenant 15%, a captain 25%, a warchief 35%, 20% more
 with Survivor or a scar, from its own stream (`mixSeed(run.seed, CHEAT_SALT, wave, id)`). It keeps its seat with a scar more (three at most)
 and, by the run's rule, a Might more; what its fall paid (crowns, trophies) is taken back, its fallen line struck, and the News and the wave

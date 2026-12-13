@@ -65,9 +65,10 @@ function winKennel(m: Meta): void {
 
 /* ------------------------------------------------------------------ the data and the rails */
 
-test('six chains, easiest first, one an Eidolon; Askel\'s is written (and Nivra\'s, chain 2), the rest are rails that end in a trial', () => {
-  assert.deepEqual(CHAINS.map((c) => c.eidolon), [...EIDOLON_IDS]);
-  assert.deepEqual(CHAINS.map((c) => c.order), [1, 2, 3, 4, 5, 6]);
+// (CALAMITY-GONE: Vaelkhar's chain, the sixth, opened with the Calamity cleared and went with it; his Eidolon stays for a save that bound him)
+test('five chains, easiest first, one an Eidolon; Askel\'s is written (and Nivra\'s, chain 2), the rest are rails that end in a trial', () => {
+  assert.deepEqual(CHAINS.map((c) => c.eidolon), EIDOLON_IDS.filter((id) => id !== 'vaelkhar'));
+  assert.deepEqual(CHAINS.map((c) => c.order), [1, 2, 3, 4, 5]);
   assert.equal(askel.parts.length, 5);
   assert.equal(askel.trial, false, 'the first is the gentle one: no trial');
   assert.deepEqual(askel.opens, { kind: 'army', army: 'orcs' });
@@ -80,7 +81,7 @@ test('six chains, easiest first, one an Eidolon; Askel\'s is written (and Nivra\
   }
   // (each part has its words, a goal, a piece and a little pay; the pieces are all different)
   for (const p of askel.parts) assert.ok(p.title && p.text && p.begin && p.goal.n >= 1 && p.piece.lines.length === 2 && p.reward.chest, p.id);
-  assert.equal(PIECES.size, 30, "five a chain (Q9 appended two to each chain's three)");
+  assert.equal(PIECES.size, 25, "five a chain (Q9 appended two to each chain's three)");
   assert.deepEqual(askel.parts.map((p) => p.piece.name), ['The Ember Heart', 'The Kennel Collar', 'The Kennel Bell', "The Huntsman's Whistle", 'The Hearth-Brand']);
   // (the binding's beats run in order, reach bound, then hand over the War Horn and fill it (HORN-GIFT, the owner's new ask: this test
   //  said the beats ended on bound before the horn became the binding's gift); the Eidolon speaks a line)
@@ -140,7 +141,6 @@ test('Askel\'s chain is offered once the Orc Warband falls (an older save at onc
 test('one chain at a time: none is offered while one is going, nor before the one before it is bound', () => {
   const m = packSave(3, 0);
   clear(m, 'orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal');
-  m.calamity = { best: 30, clears: 1 };
   assert.equal(offeredChain(m), askel, 'the first comes first, however far the save has got');
   beginChain(m, 'askel');
   assert.equal(offeredChain(m), undefined, 'none while Askel\'s goes');
@@ -160,9 +160,7 @@ test('one chain at a time: none is offered while one is going, nor before the on
   clear(m, 'infernal');
   assert.equal(offeredChain(m)?.id, 'gorm');
   bindEidolon(m, 'gorm');
-  assert.equal(offeredChain(m)?.id, 'vaelkhar');
-  bindEidolon(m, 'vaelkhar');
-  assert.equal(offeredChain(m), undefined, 'all six bound: nothing is left to offer');
+  assert.equal(offeredChain(m), undefined, 'all five chains bound: nothing is left to offer (CALAMITY-GONE: Vaelkhar\'s went with the Calamity)');
   // (the dev flag binds every Eidolon: no chain is offered)
   const dev = packSave(4, 1);
   clear(dev, 'orcs');

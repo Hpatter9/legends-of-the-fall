@@ -8,14 +8,11 @@
 import type { Battle } from './battle';
 import { KITS, type Kit } from './abilities';
 import { ARMIES } from './armies';
-import { calBossBand, CAL_BOSSES, CAL_BOSS_FOES } from './calamityBosses';
-import { ELITES } from './elites';
 import { ELITE_FOES } from './eliteFoes';
 import { BOSS_BANDS, FIELD_BANDS, FOE_BANDS, isBoss } from './foes';
 import { TRIALS } from './eidolonTrials';
 import type { Meta } from './meta';
 import { ALL_HEROES, UNITS, type UnitDef } from './units';
-import { modesHidden } from './hiddenModes';
 
 /** What the meta remembers: the foe kinds met (by `UNITS` id) and the kills per kind. */
 export interface CodexRecord {
@@ -23,7 +20,7 @@ export interface CodexRecord {
   kills: Record<string, number>;
 }
 
-export type FoeClass = 'common' | 'boss' | 'elite' | 'calamity';
+export type FoeClass = 'common' | 'boss' | 'elite';
 
 /** A bestiary entry: one or more of the foes' ids that look and are named alike, the first of them leads. */
 export interface FoeEntry {
@@ -31,26 +28,26 @@ export interface FoeEntry {
   name: string;
   defs: string[];
   class: FoeClass;
-  /** An elite's or calamity boss's own title line, where it has one. */
+  /** An elite's own title line. */
   epithet?: string;
 }
-
-const CAL_TITLES: Record<string, string> = {
-  calBoss1: 'First Herald of the Calamity',
-  calBoss2: 'The Bramble That Remembers',
-  calBoss3: 'He Who Calls the Hordes',
-  calBoss4: 'The Wall That Walks',
-  calBoss5: 'Bringer of the Last Flame',
-  calBoss6: 'The End of All Roads',
-};
 
 /** Whether a fighter of `UNITS` has a bestiary entry: a foe, not a summoned one. */
 export const inBestiary = (u: { side: string; summon?: boolean }): boolean => u.side === 'foe' && !u.summon;
 
+/** The named elites' title lines (`eliteFoes.ts`). They were the old Calamity's and spire's; now only the Nemesis War's Council seats one
+ *  as a lieutenant, so their entries stay for the fighter's card (its title and lore) but the bestiary neither lists nor counts them. */
+const ELITE_EPITHETS: Readonly<Record<string, string>> = {
+  eliteGorrak: 'He has never left a bone whole', eliteYsolde: 'The pack follows her howl', eliteHollow: 'An oath outlived its keeper',
+  eliteSethra: 'Look away, or be a statue', eliteBrakka: 'The maze let him out', eliteCindra: 'Where she walks, the floor burns',
+  eliteVexor: 'Never fights alone', eliteThrum: 'Older than the road', eliteNyssa: 'Her touch rots the strong',
+  eliteWarden: 'Nothing passes unasked', eliteKuro: 'Falls on archers from the cloud', eliteSilenus: 'Every dance ends in a fall',
+};
+
 function buildEntries(): FoeEntry[] {
   const out: FoeEntry[] = [];
   const byName = new Map<string, FoeEntry>();
-  const plain = [...Object.values(UNITS).filter((u) => inBestiary(u) && !ELITE_FOES[u.id] && !CAL_BOSS_FOES[u.id])];
+  const plain = [...Object.values(UNITS).filter((u) => inBestiary(u) && !ELITE_FOES[u.id])];
   for (const d of plain) {
     const have = byName.get(d.name);
     if (have) {
@@ -61,18 +58,14 @@ function buildEntries(): FoeEntry[] {
     byName.set(d.name, e);
     out.push(e);
   }
-  for (const el of ELITES) out.push({ id: el.def, name: el.name, defs: [el.def], class: 'elite', epithet: el.epithet });
-  for (const id of CAL_BOSSES) out.push({ id, name: CAL_BOSS_FOES[id].name, defs: [id], class: 'calamity', epithet: CAL_TITLES[id] });
+  for (const id of Object.keys(ELITE_FOES)) out.push({ id, name: UNITS[id].name, defs: [id], class: 'elite', epithet: ELITE_EPITHETS[id] });
   return out;
 }
 
-/** Every bestiary entry: the common foes, the bosses, the tower's elites and the calamity's heralds. */
+/** Every bestiary entry: the common foes, the bosses and the named elites. */
 export const FOE_ENTRIES: readonly FoeEntry[] = buildEntries();
-/** Whether an entry is only met in a mode that is hidden just now (FIRST-HOUR 2, `hiddenModes.ts`): the Calamity's elites and its heralds.
- *  While hidden they are not listed or counted, so the bestiary's shares and its last reward can be reached; the save keeps what it met. */
-export const entryOfHiddenMode = (e: FoeEntry): boolean => modesHidden() && (e.class === 'elite' || e.class === 'calamity');
-/** The entries the bestiary lists and counts just now. */
-export const shownEntries = (): FoeEntry[] => FOE_ENTRIES.filter((e) => !entryOfHiddenMode(e));
+/** The entries the bestiary lists and counts: all but the named elites. */
+export const shownEntries = (): FoeEntry[] => FOE_ENTRIES.filter((e) => e.class !== 'elite');
 export const entryOfDef = (def: string): FoeEntry | undefined => FOE_ENTRIES.find((e) => e.defs.includes(def));
 const ALL_FOE_DEFS: readonly string[] = FOE_ENTRIES.flatMap((e) => e.defs);
 
@@ -177,33 +170,24 @@ export const readCodexClaimed = (raw: unknown): string[] | undefined => (Array.i
 
 /** ARMY-WEAKNESS: the armies an entry marches with (the codex's line for each: what the army is weak to and resists). */
 export const armiesOfEntry = (e: FoeEntry): string[] =>
-  e.class === 'elite' || e.class === 'calamity' || e.id.startsWith('trial_') ? [] : ARMIES.filter((a) => a.waves.some((w) => w.foes.some((f) => e.defs.includes(f)))).map((a) => a.id);
+  e.class === 'elite' || e.id.startsWith('trial_') ? [] : ARMIES.filter((a) => a.waves.some((w) => w.foes.some((f) => e.defs.includes(f)))).map((a) => a.id);
 
 /** Where an entry is met, in plain words. */
 export function whereMet(e: FoeEntry): string[] {
   if (e.id.startsWith('trial_')) return ['Beyond the veil of an ancient rumour'];
+  if (e.class === 'elite') return ["The Nemesis War: a lieutenant of the Dark Council's"];
   const out: string[] = [];
-  if (e.class === 'elite') {
-    const el = ELITES.find((x) => x.def === e.id)!;
-    out.push(`Elite of the Calamity (${el.tier === 3 ? 'map 3 on' : `map ${el.tier}`})`);
-  } else if (e.class === 'calamity') {
-    out.push(`Calamity: the boss of map ${CAL_BOSSES.indexOf(e.id) + 1}`);
-  } else {
-    const inBand = (bands: readonly string[]) => bands.some((b) => FOE_BANDS[b].some((d) => e.defs.includes(d)));
-    if (e.defs.some((d) => BOSS_BANDS.some((b) => FOE_BANDS[b][0] === d))) out.push('Boss stage of a run');
-    else if (inBand(FIELD_BANDS)) out.push('Stages of a run');
-    else if (inBand(BOSS_BANDS)) out.push('Boss stages of a run');
-    for (const a of ARMIES) {
-      if (!a.waves.some((w) => w.foes.some((f) => e.defs.includes(f)))) continue;
-      const boss = a.waves.some((w) => w.boss && e.defs.includes(w.foes[0]));
-      out.push(`${a.name}${boss ? ' (boss wave)' : ''}`);
-    }
-    // (FIRST-HOUR: the hidden modes' places are left out while the modes are hidden)
-    if (!modesHidden() && [1, 2, 3, 4, 5, 6].some((map) => calBossBand(map).some((d) => e.defs.includes(d)))) out.push('Calamity maps');
-    if (!modesHidden() && ELITES.some((x) => x.escort.some((d) => e.defs.includes(d)))) out.push('Escort of Calamity elites');
-    // (EIDOLON-TRIAL: an Eidolon met in its own trial)
-    for (const t of TRIALS) if (e.defs.includes(t.boss.id)) out.push(`${t.part.title}: the last part of ${t.boss.name}'s Eidolon chain`);
+  const inBand = (bands: readonly string[]) => bands.some((b) => FOE_BANDS[b].some((d) => e.defs.includes(d)));
+  if (e.defs.some((d) => BOSS_BANDS.some((b) => FOE_BANDS[b][0] === d))) out.push('Boss stage of a run');
+  else if (inBand(FIELD_BANDS)) out.push('Stages of a run');
+  else if (inBand(BOSS_BANDS)) out.push('Boss stages of a run');
+  for (const a of ARMIES) {
+    if (!a.waves.some((w) => w.foes.some((f) => e.defs.includes(f)))) continue;
+    const boss = a.waves.some((w) => w.boss && e.defs.includes(w.foes[0]));
+    out.push(`${a.name}${boss ? ' (boss wave)' : ''}`);
   }
+  // (EIDOLON-TRIAL: an Eidolon met in its own trial)
+  for (const t of TRIALS) if (e.defs.includes(t.boss.id)) out.push(`${t.part.title}: the last part of ${t.boss.name}'s Eidolon chain`);
   return out;
 }
 

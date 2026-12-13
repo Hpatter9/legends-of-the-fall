@@ -1,4 +1,3 @@
-import { heraldPortrait } from './heraldArt';
 // The codex page (from the Castle page's chips): a Bestiary of every foe and boss met and a gallery of the heroes, as tabs over a
 // grid of cards; a tap opens the detail sheet, with the sprite on its idle. Unmet foes and unowned heroes are dark silhouettes.
 // Only reads the meta and the codex rules (`sim/codex.ts`); the Claim buttons call back to the home screen, which pays and saves.
@@ -39,7 +38,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
-const CLASS_LABEL: Record<FoeEntry['class'], string> = { common: 'Foe', boss: 'Boss', elite: 'Calamity elite', calamity: 'Calamity herald' };
+const CLASS_LABEL: Record<FoeEntry['class'], string> = { common: 'Foe', boss: 'Boss', elite: 'Elite' };
 
 /** The page's state that outlives a redraw: the tab it was on. */
 let tabNow: Collection | 'scenes' | 'combos' | 'terrain' | 'legends' = 'bestiary';
@@ -149,9 +148,7 @@ function openFoe(root: HTMLElement, m: Meta, e: FoeEntry): void {
   const def = UNITS[e.defs[0]];
   const met = isMet(m, e);
   const { box, close } = sheet(root);
-  const painting = met ? heraldPortrait(e.defs[0], 'cxHerald', true) : null;
-  const { pic, stop } = painting ? { pic: el('div', 'cxPic'), stop: () => {} } : livePicture(def.sheet, !met);
-  if (painting) pic.append(painting);
+  const { pic, stop } = livePicture(def.sheet, !met);
   closers.push(stop);
   const head = el('div', 'hhead');
   const title = el('div');
@@ -366,10 +363,8 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
         const met = isMet(m, e);
         const def = UNITS[e.defs[0]];
         const c = card(def.sheet, 1, e.name, met ? `Felled ${killsOf(m, e)}` : 'not met', met);
-        const painting = met ? heraldPortrait(e.defs[0], 'cxPort cxHerald', true) : null;
         const port = c.querySelector<HTMLCanvasElement>('canvas.cxPort');
-        if (painting) c.querySelector('.cxPort')?.replaceWith(painting);
-        else if (met && port) {
+        if (met && port) {
           // (FOE-HIRES: a foe with a painting shows its painted face, its sheet's crop until it loads)
           const face = foeFace(e.defs[0], 52, port);
           if (face !== port) {

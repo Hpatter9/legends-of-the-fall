@@ -1,5 +1,5 @@
 /* ===== The war camp's places and bottom bar (`camp.ts`, `home.ts` drawBattle). Inlined last by build.mjs, so these win over the older card rules.
-   The Tower, the Daily board and the Calamity's portal are pictures in the scene, each with a small name plate and one tap box over both; the Battle!
+   The Tower and the Daily board are pictures in the scene, each with a small name plate and one tap box over both; the Battle!
    button and its neighbours sit in a bar BELOW the scene, so they cover none of it. Text is 12px (display or body) or 24px for Battle!, never bold. ===== */
 .hmPage.hm-battle, #hmPages { --hmBar: 100px; }
 .hmFront { position: absolute; left: 0; right: 0; bottom: 0; top: auto; height: var(--hmBar); padding: 4px 8px 6px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; background: linear-gradient(var(--s5), var(--s2)); border-top: 3px solid var(--gold-lo); box-sizing: border-box; }
@@ -29,8 +29,6 @@
 /* the red "new" dot and the green check sit on the Daily board's picture (still, nothing blinks) */
 .cpPlace i.badge { position: absolute; left: calc(50% + 14px); top: 0; right: auto; }
 .cpPlace i.dailyDone { position: absolute; left: calc(50% + 8px); top: -4px; width: 24px; height: 24px; box-sizing: border-box; display: block; border: 2px solid var(--white); background: var(--g2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M7 0h2v1H7zM6 1h2v1H6zM5 2h2v1H5zM0 3h2v1H0zM4 3h2v1H4zM1 4h4v1H1zM2 5h2v1H2z'/%3E%3C/svg%3E") center / 18px 14px no-repeat; image-rendering: pixelated; box-shadow: 0 2px 0 var(--g0); }
-/* the Calamity's portal while it is shut: grey, and still (one frame of the turn) */
-.cpPortalSlot.shut .calPortal { filter: grayscale(1) brightness(0.55); }
 
 /* The approved cliffside overlook. Scene controls are separate from its sky and
    party: the horizon citadel stays a landmark, never a foreground portal. */
@@ -41,16 +39,11 @@
 .hm-battle .cpHeading h2 { margin: 4px 0 3px; font: 700 19px/1.3 var(--display); letter-spacing: 0.4px; }
 .hm-battle .cpHeading p { margin: 0; font: 400 13px/1.2 var(--body); color: #e4d6be; }
 .hm-battle .cpSlot { z-index: 2; }
-.hm-battle .cpSlot:not(.cpPortalSlot) .cpTag { height: 48px; border: 1px solid #857044; border-image: none; border-radius: 3px; background: linear-gradient(135deg, #202b2bf2, #10171df5); box-shadow: inset 0 0 0 3px #bda05f14, 0 2px 6px #0008; }
+.hm-battle .cpSlot .cpTag { height: 48px; border: 1px solid #857044; border-image: none; border-radius: 3px; background: linear-gradient(135deg, #202b2bf2, #10171df5); box-shadow: inset 0 0 0 3px #bda05f14, 0 2px 6px #0008; }
 .hm-battle .cpTag b { font: 700 12px/1.3 var(--display); color: #e6c988; }
 .hm-battle .cpTag small { font: 400 12px/1.1 var(--body); color: #c2c6bf; }
 .hm-battle .cpPlace:focus-visible { outline: 2px solid #f5d68d; outline-offset: 2px; }
 .hm-battle .cpPlace:hover:not(:disabled) .cpTag { border-color: #ead09a; }
-.hm-battle .cpPortalSlot .cpTag { height: 40px; border: 0; border-image: none; border-radius: 3px; background: linear-gradient(90deg, #16152700, #161527e8 15%, #161527e8 85%, #16152700); padding: 3px; }
-.hm-battle .cpPortalSlot .cpTag b { color: #e1c9f9; font-size: 12px; }
-.hm-battle .cpPortalSlot .cpTag small { color: #c0b5d3; }
-.hm-battle .cpPortalSlot.shut::before { content: ''; position: absolute; inset: 0 0 35%; backdrop-filter: grayscale(1) brightness(0.45); mask-image: radial-gradient(ellipse, #000 40%, transparent 72%); pointer-events: none; }
-.hm-battle .cpPortalSlot.shut .cpTag b { color: #b4b3c3; }
 .hm-battle .cpPlate { min-height: 50px; width: 218px; max-width: 65%; padding: 5px 12px; white-space: normal; border: 1px solid #ad8e50; border-image: none; border-radius: 3px; background: linear-gradient(135deg, #1b231df5, #10191df5); box-shadow: inset 0 0 0 3px #c4a15d15, 0 3px 10px #0009; }
 .hm-battle .cpPlate::before, .hm-battle .cpPlate::after { content: '◆'; position: absolute; top: 17px; color: #b49b63; font-size: 8px; }
 .hm-battle .cpPlate::before { left: 4px; }

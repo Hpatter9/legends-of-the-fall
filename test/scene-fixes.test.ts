@@ -6,11 +6,6 @@ import { loadMeta, newMeta, pickStarter, saveMeta } from '../src/sim/meta';
 import { cardDue, cardKey, dueScene, lossMoments, markCard, markSeen } from '../src/sim/sceneRules';
 import { SCENES, SCENE_ORDER, type Moment } from '../src/sim/sceneScripts';
 import { grantContent } from '../src/sim/contentHeroes';
-import { MODE_NEED } from '../src/sim/modeUnlock';
-import { setModesHidden } from '../src/sim/hiddenModes';
-
-// (the Calamity is hidden in the game for now; this file tests its own rules, which stay, so it shows it: docs/notes/hide-modes.md)
-setModesHidden(false);
 
 // The cinematic fixes (docs/notes/scenes-fixes.md): the first-loss scene only on a final defeat, boss scenes and cards once a save, the king
 // always the player (never Duchess), the Calamity's scenes after it opens, and the Calamity told without towers.
@@ -32,10 +27,9 @@ test('the first-loss scene comes with a real defeat, and every lost fight is one
   assert.deepEqual(lossMoments('end'), [{ kind: 'firstLoss' }], 'the loss is real');
 });
 
-test('every boss and herald scene plays once a save: seen, it is not due again (new runs, retries and days alike)', () => {
+test('every boss scene plays once a save: seen, it is not due again (new runs, retries and days alike)', () => {
   const m = picked();
-  m.opened = ['calamity'];
-  const bossy = new Set<Moment['kind']>(['calOpen', 'calBoss', 'calVictory', 'bossForm', 'dailyBoss', 'elite', 'mythic', 'ascension', 'armyClear']);
+  const bossy = new Set<Moment['kind']>(['bossForm', 'dailyBoss', 'elite', 'mythic', 'armyClear']);
   let n = 0;
   for (const id of SCENE_ORDER) {
     const mo = SCENES[id].moment;
@@ -46,7 +40,8 @@ test('every boss and herald scene plays once a save: seen, it is not due again (
     assert.ok(!SCENES[id].again, `${id} is not a repeat`);
     n++;
   }
-  assert.ok(n > 30);
+  // (CALAMITY-GONE: 25 now; its sixteen scenes, its opening, heralds, end, ascension, elite and its heralds' second forms, are gone)
+  assert.ok(n > 20, `${n}`);
   // (the seen list survives a reload)
   const s = store();
   saveMeta(m, s);
@@ -95,30 +90,14 @@ test('the king is the player: a shot about the king shows the king, never Duches
   assert.equal(SCENES.opening.cast.king.role, 'unit:standKing');
 });
 
-test('the Calamity’s scenes wait for it to open; the opening has no Calamity in it; the reveal comes when it opens', () => {
-  const m = picked();
-  const cal = SCENE_ORDER.filter((id) => SCENES[id].calamity);
-  assert.deepEqual(cal, ['gorvak', 'calamityOpens', 'thornWarden', 'malphas', 'hrungar', 'vorgrath', 'karnok', 'calamityEnds', 'ascensionOne', 'calAct1', 'calAct2']);
-  for (const id of cal) assert.equal(dueScene(m, SCENES[id].moment), null, `${id} waits for the Calamity`);
-  for (const t of linesOf('opening')) assert.ok(!/calamity|herald|portal/i.test(t), t);
-  assert.ok(!Object.values(SCENES.opening.cast).some((c) => c.role.startsWith('unit:calBoss')), 'no herald in the opening');
-  // (opened by the stars, or held open by an old save)
-  m.opened = ['calamity'];
-  assert.equal(dueScene(m, { kind: 'calOpen' }), 'calamityOpens');
-  for (const id of cal) assert.equal(dueScene(m, SCENES[id].moment), id);
-  markSeen(m, 'calamityOpens');
-  assert.equal(dueScene(m, { kind: 'calOpen' }), null, 'once');
-  assert.ok(MODE_NEED.calamity > 0);
-});
-
-test('the Calamity is told without towers: a portal and the void', () => {
+test('a hero earned is told without towers; the old endless mode\'s and the Calamity\'s scenes are gone', () => {
   const towerish = /\b(tower|towers|floor|floors|storey|storeys|stair|stairs|staircase|climb|climbed|spire|spiral|landing|landings)\b/i;
-  const told = [...SCENE_ORDER.filter((id) => SCENES[id].calamity || id.startsWith('earned:'))];
+  const told = SCENE_ORDER.filter((id) => id.startsWith('earned:'));
   for (const id of told) for (const t of linesOf(id)) assert.ok(!towerish.test(t), `${id}: ${t}`);
-  // (STAND-GONE: the old endless mode's wave scenes went with it)
+  // (STAND-GONE: the old endless mode's wave scenes went with it; CALAMITY-GONE: and the Calamity's, its heralds' and its acts')
   assert.ok(!SCENE_ORDER.some((id) => id.startsWith('spire:')));
-  assert.ok(linesOf('calamityOpens').some((t) => /portal/.test(t)) && linesOf('calamityOpens').some((t) => /void/.test(t)));
-  assert.ok(linesOf('calamityEnds').some((t) => /portal/.test(t)));
+  for (const id of ['gorvak', 'calamityOpens', 'thornWarden', 'malphas', 'hrungar', 'vorgrath', 'karnok', 'calamityEnds', 'ascensionOne', 'eliteMet', 'calAct1', 'calAct2']) assert.ok(!SCENES[id], id);
+  for (const t of linesOf('opening')) assert.ok(!/calamity|herald|portal/i.test(t), t);
 });
 
 test('no hero joins at an old save’s tower floors: the Dread Pirate and the Tyrant come by tales', () => {

@@ -1,5 +1,5 @@
 // Remedies (SEVEN-SLOT GEAR batch 6, docs/notes/gear-runes-design.md section 8): lasting things bought with crowns, carried into a run in
-// the satchel and used between waves (in the spire and the Calamity, between fights) to heal the wounds a hero carries (`wounds.ts`,
+// the satchel and used between waves to heal the wounds a hero carries (`wounds.ts`,
 // `health.ts`). A run takes up to five, at most one Elixir; the unused come home. Auto may use them only when the switch is on (off by
 // default, the owner's answer to question 6): before a wave it heals any hero under half with the cheapest remedy that brings it to three
 // quarters, keeps the Phoenix Ash and the Elixir for a boss wave, and never buys. (The Alchemist's Sash and the Pilgrim's Cord, which made

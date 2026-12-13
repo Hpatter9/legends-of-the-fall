@@ -19,7 +19,7 @@ proof is below).
 
 **When the AI lays the Wall of Fire:** a foe is within 7 and two or more foes are within 2 tiles of the lane line (`FIRE_WALL`). The wall is laid
 on tiles with foes standing in them too, so they burn at once (`raiseWall`'s new `onFighters`, for walls that block no one). Without these rules
-the Wizard held his mana for a wall that rarely mattered, and the bot's Calamity runs lost the one seed that cleared on main.
+the Wizard held his mana for a wall that rarely mattered.
 
 **The toolkit:**
 - a fire wall burns as hard as the skill that laid it (`Wall.pow`, `raiseWall(..., { pow })`);
@@ -81,7 +81,6 @@ Mythic Golem Forge at the first try.
 
 | Mode | This batch | Main |
 | --- | --- | --- |
-| Calamity (150 greedy runs; mean maps cleared) | 1.41 (99/40/1/0/0/0) | 1.47 (99/46/1/0/0/0) |
 | Daily (60 days) | 80% cleared | 80% (the same: the starting fives at level 1 have their old skill 1s, bar the Warlock's shove) |
 | Armies on Normal (`tools/curve/run.mjs`, 24 saves; tries) | undead L8 6.7, beasts L15 2.0, wildwood L22 2.8, labyrinth L35 18.4 | 6.1, 2.1, 3.1, 17.7 |
 
@@ -94,7 +93,7 @@ These scenarios changed:
 - `field1`, `field30`, `bosses`, `armyFoes`, `spells`, `lands`, `army`, `heroes1`, `heroes10` and `heroes30`. Each has one of the six;
   the level-1 ones have the Warlock, whose Eldritch Blast (skill 1) now shoves.
 
-These did not move: `daily`, `tower` and `calamity`.
+These did not move: `daily` and `tower`.
 
 `ailment-logs.json` moved for `field1`, `field30`, `bosses`, `armyFoes`, `spells`, `lands` and `army`. Both test files say why.
 

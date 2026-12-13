@@ -105,7 +105,7 @@ function cellOf(m: Meta, id: KeptId, open: () => void): HTMLButtonElement {
   cell.dataset.relic = id;
   cell.append(relicIcon(id, rank, { px: 44, pips: rank > 0 }), el('b', '', rank ? KEPT[id].name : KEPT[id].rarity === 'unique' ? KEPT[id].name : '???'));
   const need = shardsNeed(id, rank);
-  if (KEPT[id].rarity === 'unique' && !rank) cell.append(el('small', '', featShut(id) ? 'Not yet' : 'A feat'));
+  if (KEPT[id].rarity === 'unique' && !rank) cell.append(el('small', '', featShut(id) ? 'Gone' : 'A feat'));
   else if (need !== undefined) {
     const have = r.shards[id] ?? 0;
     const bar = el('span', 'krBar');
@@ -154,7 +154,7 @@ export function relicCard(m: Meta, id: KeptId, back: () => void, onChange?: () =
       });
       sec.append(b);
     });
-  } else menuNote(menu.body, d.rarity === 'unique' ? (featShut(id) ? 'Won whole by its feat, once the Calamity opens.' : 'Won whole by its feat.') : 'Gather its shards to unlock it.');
+  } else menuNote(menu.body, d.rarity === 'unique' ? (featShut(id) ? 'Its feat has gone: it can no longer be won.' : 'Won whole by its feat.') : 'Gather its shards to unlock it.');
   menuFoot(menu, { back: { word: 'back', onClick: () => (menu.close(), back()) } });
 }
 

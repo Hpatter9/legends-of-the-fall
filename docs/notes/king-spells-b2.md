@@ -48,7 +48,7 @@ ones in batch 4.
 
 ## The Decrees (`src/sim/decrees.ts`)
 
-- The page arms the chosen ruler's Decree on every fight (`armDecree`): army waves, the daily, quests and the Calamity (`main.ts`). A fight never armed, which is every headless fight, test and balance table, plays as before.
+- The page arms the chosen ruler's Decree on every fight (`armDecree`): army waves, the daily and quests (`main.ts`). A fight never armed, which is every headless fight, test and balance table, plays as before.
 - **The meter** (`feedDecree`, in `spells.ts` beside the mana that feeds it) fills to `DECREE_FULL` (8) from:
   - the mana that will not fit in the bar, one for one (with a Decree armed this replaces batch 1's spill);
   - three quarters of the mana spent on spells (`DECREE_PER_SPENT`);

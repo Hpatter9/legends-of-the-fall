@@ -11,8 +11,7 @@ import {
 import { BOSS_WORD_IDS, bossWords } from '../src/bossWords';
 import { BOSS_IDS, isBoss } from '../src/sim/foes';
 import { UNITS } from '../src/sim/units';
-import { CAL_BOSSES } from '../src/sim/calamityBosses';
-import { ELITES } from '../src/sim/elites';
+import { ELITE_FOES } from '../src/sim/eliteFoes';
 import { TRIALS } from '../src/sim/eidolonTrials';
 import { ARMIES } from '../src/sim/armies';
 import { dailyBoss } from '../src/sim/daily';
@@ -153,8 +152,7 @@ test('it begins only once the march has handed over and the screen is quiet', ()
 test('every boss has an epithet and a quote of 60 characters or fewer, in British spelling', () => {
   const all = new Set<string>([
     ...BOSS_IDS,
-    ...CAL_BOSSES,
-    ...ELITES.map((e) => e.def),
+    ...Object.keys(ELITE_FOES),
     ...TRIALS.map((t) => t.boss.id),
     // (the armies' boss waves, the Daily's boss of the day over a year, and the Weekly Trial's armies are among these)
     ...ARMIES.flatMap((a) => a.waves.filter((w) => w.boss).map((w) => w.foes[0])).filter((id) => isBoss(id)),

@@ -43,7 +43,7 @@ export function tokensCss() {
   for (const [k, a] of Object.entries(RAMPS)) a.forEach((h, i) => lines.push(`  --${k}${i}: ${h}; --${k}${i}-rgb: ${hex2rgb(h).join(' ')};`));
   return lines.join('\n');
 }
-const FILES = ['src/index.html', 'src/pixel.css', 'src/rogue.css', 'src/equip.css', 'src/awaken.css', 'src/talents.css', 'src/codex.css', 'src/eliteSets.css', 'src/twists.css', 'src/calmap.css', 'src/campPlaces.css',
+const FILES = ['src/index.html', 'src/pixel.css', 'src/equip.css', 'src/awaken.css', 'src/talents.css', 'src/codex.css', 'src/twists.css', 'src/campPlaces.css',
   'src/armiesView.ts', 'src/synergyView.ts', 'src/starter.ts', 'src/spellbook.ts'];
 const stats = {};
 // the dark ink printed on the (now ember) gold faces

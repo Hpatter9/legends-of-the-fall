@@ -36,15 +36,6 @@ test('two of a kind and grade merge into one of the next grade: the target keeps
   assert.equal(heroOf(r, 2)!.gear?.armour?.id, 8);
 });
 
-test('a run that levels its own heroes keeps the higher XP of the two', () => {
-  const r = rosterOf([['knight', 1], ['knight', 1]]);
-  r.local = true;
-  r.roster[0].xp = 400;
-  r.roster[1].xp = 90;
-  merge(r, 1, 2);
-  assert.equal(heroOf(r, 2)!.xp, 400);
-});
-
 test('mismatched kinds or grades, the same hero twice, an unknown hero, the top grade and an ended run are refused, and nothing changes', () => {
   const r = rosterOf([['knight', 1], ['archer', 1], ['knight', 2], ['knight', 4], ['knight', 4]]);
   const before = JSON.stringify(r);

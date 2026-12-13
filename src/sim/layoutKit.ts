@@ -1,7 +1,7 @@
-// The tools the layout templates share (`layouts.ts`, and the Calamity's zones in `calZones.ts`): a plan of the tiles a template
+// The tools the layout templates share (`layouts.ts`): a plan of the tiles a template
 // shapes, setting a tile, easing the loose land round the pinned tiles, and the check that a laid board is fit. Pure rules.
 
-import { boardOk, DEPLOY_ROWS, RAMP, solid, standable, tileAt, TOP, type Area, type Board, type Ground, type Prop, type PropKind, type Tile } from './board';
+import { boardOk, DEPLOY_ROWS, RAMP, solid, standable, tileAt, TOP, type Area, type Board, type Ground, type Tile } from './board';
 import type { Rng } from './rng';
 
 /** What a layout is made of, as the template builds it. */
@@ -14,13 +14,6 @@ export interface Plan {
   /** The first and last rows of the middle ground. */
   m0: number;
   m1: number;
-  /** The things the template stands on its tiles (a Calamity zone's; looks only). */
-  props: Prop[];
-}
-
-/** Stand a thing on a tile of the plan (looks only). */
-export function prop(p: Plan, u: number, v: number, kind: PropKind): void {
-  if (tileAt(p.b, u, v)) p.props.push({ u, v, kind });
 }
 
 export const idx = (p: Plan, u: number, v: number): number => v * p.b.w + u;
@@ -32,7 +25,6 @@ export function put(p: Plan, u: number, v: number, patch: Partial<Tile>): void {
   delete t.ground;
   delete t.wall;
   delete t.bridge;
-  delete t.chasm;
   delete t.rock;
   Object.assign(t, patch);
   p.pinned.add(idx(p, u, v));

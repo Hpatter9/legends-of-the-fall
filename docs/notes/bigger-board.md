@@ -47,11 +47,9 @@ outside the strike's own frame.
 
 **Not shot:**
 
-- **The Calamity:** it is hidden from players for now (`modesHidden`, so the page's `openMode('calamity')` refuses it). The ordinary
-  boards measured here are 14 x 18 tiles, larger than the Calamity's 10 x 13, so the widest case is the one shot.
 - **The duel ring:** its challenge is not reached from the duel tools' save on this build (`tools/duel-show/shots.mjs` itself waits for
   `#duelCard` in vain, before this change as after). The duel's framing goes through the same `followView` (the crowd round the ring as
-  spots of almost no weight), which the new tests cover. Both scenes can still be run by name (`calamity`, `duel`) once they can be
+  spots of almost no weight), which the new tests cover. Its scene can still be run by name (`duel`) once it can be
   reached.
 
 ## Pictures

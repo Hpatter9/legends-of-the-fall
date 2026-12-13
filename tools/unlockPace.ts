@@ -1,26 +1,25 @@
 // The pace of unlocking heroes for a typical daily player, 30 to 45 minutes a day: the daily challenge, ten auto-replays and a few
-// manual army runs on the best army and tier cleared so far, a tower climb, the star and first-clear chests, and the milestones
+// manual army runs on the best army and tier cleared so far, the star and first-clear chests, and the milestones
 // reached at a plausible pace. It plays the real rules (`buyChest`, `useStones`, `openChest`, `grantContent`) on a real Meta and reports the day
 // each hero count is reached (the starter's three count). Every assumption is a constant below; change one and run it again.
 //
 //   node tools/unlockPace.mjs [--seeds 20] [--share 0.9] [--days 365] [--awaken]
 //
 // `--awaken` adds the awakening pace (AWAKEN-MATS): the day heroes first have the shards for awakening I and II, and with the rift
-// ores (`awakenMats.ts`: the armies' boss waves and first clears, the chests, the Calamity's bosses, mini-bosses and Rift Cache) the day
+// ores (`awakenMats.ts`: the armies' boss waves and first clears, the chests and the Rift Caches) the day
 // they are taken by the real `awaken`, the player awakening greedily (the most-sharded hero first) and opening each cache on the hero
 // nearest its next step.
 
-import { payClear } from '../src/sim/calReward';
 import { ARMIES, armyFoes, replayTotal, firstClearTotal } from '../src/sim/armies';
 import { chestSeed, firstClearSeed, FIRST_CLEAR_CHEST, openChest } from '../src/sim/armyStars';
 import { WARBAND_SALT } from '../src/sim/modes';
 import { grantContent, CONTENT_HEROES } from '../src/sim/contentHeroes';
 import { totalQuestStones } from '../src/sim/questPay';
-import { newMeta, pickStarter, stageCrowns, stonesOf, useStones, type Meta } from '../src/sim/meta';
+import { newMeta, pickStarter, stonesOf, useStones, type Meta } from '../src/sim/meta';
 import { TOME_SIZES, TOMES, tomesOf } from '../src/sim/tomes';
 import { buyChest, SHOP, shopPrice, stockLeft } from '../src/sim/chestShop';
 import { ALL_HEROES } from '../src/sim/units';
-import { AWAKEN_ORES, FINAL_CHANCE, MID_CHANCE, bossOres, cachesOf, eliteOres, grantOres, openCache, oreOf, settleArmyOres, type OreDrop } from '../src/sim/awakenMats';
+import { AWAKEN_ORES, FINAL_CHANCE, MID_CHANCE, cachesOf, openCache, oreOf, settleArmyOres, type OreDrop } from '../src/sim/awakenMats';
 import { awaken, awakenedOf } from '../src/sim/awaken';
 import { canRankUp, rankUp } from '../src/sim/rankUp';
 import { heroRank } from '../src/sim/awaken';
@@ -33,10 +32,9 @@ import { closest, giveShards } from '../src/sim/unlock';
 import { SHARD_WEEK } from '../src/sim/council';
 import { dailyChestSeed, dailyCrowns, DAILY_WAVES } from '../src/sim/daily';
 import { TRIAL_TIERS } from '../src/sim/trial';
-import { MAP_CROWNS } from '../src/sim/tower';
 import { BUILDINGS } from '../src/sim/castle';
-import { crownsTotal, FOE_ENTRIES, shownEntries, stonesTotal } from '../src/sim/codex';
-import { achievementShown, modesHidden, questShown, setModesHidden, setStonesMoved } from '../src/sim/hiddenModes';
+import { crownsTotal, shownEntries, stonesTotal } from '../src/sim/codex';
+import { setStonesMoved } from '../src/sim/movedStones';
 import { LONG_ROAD, passWaystone, ROAD_NEED } from '../src/sim/road';
 import { grantClearHero } from '../src/sim/clearHero';
 import { QUESTS } from '../src/sim/questData';
@@ -75,10 +73,6 @@ const DAILY_FALL_WAVES = 7;
 const TRIAL_CLEAR = 0.75;
 const TRIAL_FIVE = 0.8;
 const WITH_TRIAL = !process.argv.includes('--no-trial');
-/** A tower climb a day: floors reached grow from `TOWER_START` with the days, at `TOWER_GROWTH` floors a day, to a ceiling. */
-const TOWER_START = 6;
-const TOWER_GROWTH = 0.18;
-const TOWER_CEIL = 45;
 /** The day each army is first cleared on Normal. */
 // (ARMY-PACE: the last four armies come later, at the favourite's day for their new recommended levels 45, 58, 65 and 74, and the Golem Forge's Hard a little later, day 118; they were 26, 34, 43, 53 and 112)
 const NORMAL_DAY = [1, 4, 8, 13, 19, 38, 68, 83, 103];
@@ -109,12 +103,6 @@ function roadReach(day: number): number {
   return pts[pts.length - 1][1];
 }
 
-/** A calamity is cleared at this day, then a level higher after each gap of days; one is tried a week. */
-const CALAMITY_DAY = 70;
-const ASCENSION_GAP = 28;
-/** `--awaken`: calamities tried before the first clear (from this day, one a week, beating a map more each fortnight from two), and runs a week once clearing (`--calweek`). Losses keep their bosses' ores. */
-const CAL_TRY_DAY = arg('--caltry', 35);
-const CAL_WEEK = arg('--calweek', 1);
 // `--ores "6,14"`: try other ore costs for awakening I and II without editing the rules.
 const oresArg = process.argv[process.argv.indexOf('--ores') + 1];
 // `--armyrate 0.5`: the armies' boss-wave chances times this (first clears unchanged).
@@ -124,12 +112,7 @@ if (process.argv.includes('--ores') && oresArg) oresArg.split(',').forEach((n, i
 /** Achievements and the codex pay about this many crowns in all over the first 150 days. */
 const EXTRA_CROWNS = 900;
 /** And the stones they pay beside those crowns: the same share of every achievement's and codex reward's stones as `EXTRA_CROWNS` is of their crowns. `--nobadges 1` leaves them out. */
-// (FIRST-HOUR 2: while the old climb and the Calamity are hidden (`hiddenModes.ts`) the model plays neither and counts nothing only they
-// give: no spire climb, no Calamity, none of their achievements or quests. `--with-modes 1` plays them as before, to compare.)
-const WITH_MODES = !modesHidden() || arg('--with-modes', 0) > 0;
-// (FIRST-HOUR 3: with the modes played their stones are the game's own again, and the stones moved while they are hidden go away: the
-// flag itself is lifted, so `movedStones` reads 0. `--nomoved 1` keeps the modes hidden and pays no moved stones, to see the gap.)
-if (WITH_MODES) setModesHidden(false);
+// (`--nomoved 1` pays no moved stones (`movedStones.ts`), to see the gap.)
 if (arg('--nomoved', 0) > 0) setStonesMoved(false);
 // The Legendary clear (the tenth star). The model has no Legendary days, so an army's comes `LEGEND_AFTER` days after its Elite clear (the
 // first army's ten stars come at about level 45, day 39 to 45: `docs/notes/army-pace.md`), as the Assault's first conquest did. RELEASE-TRIM:
@@ -137,11 +120,11 @@ if (arg('--nomoved', 0) > 0) setStonesMoved(false);
 // the army's regrouped Warband's chest every second week (`warbandChests`). The Assault's own Conquest chests were in this model from
 // FIRST-HOUR 3 until the Assault was withdrawn (with `--noassault`, which is gone with them).
 const LEGEND_AFTER = 20;
-const BADGES = ACHIEVEMENTS.filter((a) => WITH_MODES || achievementShown(a.id, []));
+const BADGES = ACHIEVEMENTS;
 const BADGE_CROWNS = BADGES.reduce((n, a) => n + a.crowns, 0) + crownsTotal('bestiary') + crownsTotal('heroes');
 const BADGE_STONES = BADGES.reduce((n, a) => n + stonesOfAchievement(a), 0) + stonesTotal('bestiary') + stonesTotal('heroes');
 /** The stones every one-off quest pays in all (`questPay.ts`); `--noquests 1` leaves quests out. */
-const QUEST_STONES = totalQuestStones(QUESTS.filter((q) => WITH_MODES || questShown(q)));
+const QUEST_STONES = totalQuestStones(QUESTS);
 const NO_QUESTS = arg('--noquests', 0) > 0;
 /** `--nodrops 1`: the army waves drop no shards or tomes (ARMY-DROPS: the pace before them). */
 const NO_DROPS = arg('--nodrops', 0) > 0;
@@ -153,7 +136,7 @@ for (const t of [SHARD_CHANCE, TOME_CHANCE] as Record<string, number>[]) for (co
 const WAR_SHARDS = arg('--war', 0) > 0;
 const EXTRA_STONES = arg('--nobadges', 0) > 0 ? 0 : Math.round((BADGE_STONES * Math.min(1, EXTRA_CROWNS / BADGE_CROWNS)));
 
-interface Report { hall: Record<number, HallBonus>; sets: Record<number, number>; ledger: Record<string, number>; aw: { shards1: number; shards2: number; ore1: number; ore2: number; all1: number; all2: number; n1: Record<number, number>; n2: Record<number, number>; s1: Record<number, number>; s2: Record<number, number>; top5: Record<number, number>; src: { army: number; chest: number; calamity: number; cache: number } }; tomeXp: Record<number, number>; pdays: Record<number, number>; by: Record<number, number>; pullable: number; days: Record<number, number>; at: Record<string, number>; pulls: number; crowns: number; drops: { shards: number; tomes: number } }
+interface Report { hall: Record<number, HallBonus>; sets: Record<number, number>; ledger: Record<string, number>; aw: { shards1: number; shards2: number; ore1: number; ore2: number; all1: number; all2: number; n1: Record<number, number>; n2: Record<number, number>; s1: Record<number, number>; s2: Record<number, number>; top5: Record<number, number>; src: { army: number; chest: number; cache: number } }; tomeXp: Record<number, number>; pdays: Record<number, number>; by: Record<number, number>; pullable: number; days: Record<number, number>; at: Record<string, number>; pulls: number; crowns: number; drops: { shards: number; tomes: number } }
 const MARKS = [5, 10, 15, 20, 30, 40, 45];
 /** The pullable heroes owned (the starter's three count): the 4th is the first after the starter. */
 const PULL_MARKS = [4, 5, 6, 10, 15, 20, 30, 35];
@@ -185,14 +168,9 @@ function simulate(seed: number): Report {
     return best;
   };
   const bestFarm = (): number => bestPick().crowns;
-  let asc = -1;
   // (the awakening model: the ores go into the meta by the real rules; the sources are counted for the report)
-  const aw = { shards1: Infinity, shards2: Infinity, ore1: Infinity, ore2: Infinity, all1: Infinity, all2: Infinity, n1: {} as Record<number, number>, n2: {} as Record<number, number>, s1: {} as Record<number, number>, s2: {} as Record<number, number>, top5: {} as Record<number, number>, src: { army: 0, chest: 0, calamity: 0, cache: 0 } };
+  const aw = { shards1: Infinity, shards2: Infinity, ore1: Infinity, ore2: Infinity, all1: Infinity, all2: Infinity, n1: {} as Record<number, number>, n2: {} as Record<number, number>, s1: {} as Record<number, number>, s2: {} as Record<number, number>, top5: {} as Record<number, number>, src: { army: 0, chest: 0, cache: 0 } };
   const held = (): number => Object.values(m.ores ?? {}).reduce((n, x) => n + x, 0);
-  const gain = (d: OreDrop) => {
-    grantOres(m, [d]);
-    aw.src.calamity += d.n;
-  };
   const armyGain = (r: { drops: OreDrop[] }) => (aw.src.army += r.drops.reduce((n, d) => n + d.n, 0));
   // (a Rift Cache is opened on the hero with the most shards that still has a step to take)
   const openCaches = () => {
@@ -289,34 +267,6 @@ function simulate(seed: number): Report {
           if (d?.drop.shards) drops.shards++;
           if (d?.drop.tome) drops.tomes++;
         });
-    // the tower: one climb, its crowns, its chests
-    if (WITH_MODES && (m.bestStage >= 1 || m.armies[ARMIES[0].id]?.clears)) {
-      const floors = Math.min(TOWER_CEIL, Math.floor(TOWER_START + TOWER_GROWTH * day));
-      let crowns = 0;
-      for (let f = 1; f <= floors; f++) crowns += stageCrowns(f);
-      today += crowns;
-      // (QUESTS-3: the spire's stones are only in the chests of a new best; the model's best moves up on the days the climb passes it)
-      const dry = floors <= m.tower ? { dry: true } : {};
-      m.tower = Math.max(m.tower, floors);
-      for (let k = 0; k < Math.floor(floors / 8); k++) m.stash.push({ army: ARMIES[Math.min(ARMIES.length - 1, Math.floor(day / 12))].id, at: 3, tier: 0, seed: mixSeed(seed, 0x70e7, day, k), tower: true, ...dry });
-      for (let k = 0; k < Math.floor(floors / 15); k++) m.stash.push({ army: ARMIES[Math.min(ARMIES.length - 1, Math.floor(day / 12))].id, at: 5, tier: 0, seed: mixSeed(seed, 0x70e8, day, k), tower: true, ...dry });
-    }
-    // the calamity: from CALAMITY_DAY, one a week; each full clear a level higher
-    if (WITH_MODES && day >= CALAMITY_DAY && (day - CALAMITY_DAY) % 7 === 0) {
-      const level = Math.min(10, asc + 1);
-      if (day === CALAMITY_DAY || (day - CALAMITY_DAY) % ASCENSION_GAP === 0) asc = level;
-      today += MAP_CROWNS.reduce((n, c) => n + c, 0) * (1 + 0.2 * Math.max(0, asc));
-      m.calamity = { best: 6, clears: 1 + Math.floor((day - CALAMITY_DAY) / 7), asc };
-      m.stash.push({ army: ARMIES[Math.min(ARMIES.length - 1, Math.floor(day / 12))].id, at: 10, tier: 0, seed: mixSeed(seed, 0xca1c, day), tower: true, half: true });
-      // (the finishing reward: crowns, shards, a title; `calReward.ts`)
-      const calBefore = m.stones ?? 0;
-      payClear(m, mixSeed(seed, 0xca1d, day), asc);
-      note('Calamity clear', (m.stones ?? 0) - calBefore);
-      // (the ores: six bosses and three mini-bosses of their maps' kinds; the clear's Rift Cache came with payClear)
-      const rs = mixSeed(seed, 0x0e51, day);
-      for (let map = 1; map <= 6; map++) gain(bossOres(rs, map, asc));
-      for (const map of [2, 4, 6]) gain(eliteOres(rs, map, map * 7, asc));
-    }
     if (day <= 150) {
       today += EXTRA_CROWNS / 150;
       const badge = Math.floor((EXTRA_STONES * day) / 150) - Math.floor((EXTRA_STONES * (day - 1)) / 150);
@@ -338,7 +288,7 @@ function simulate(seed: number): Report {
       const c = m.stash[0];
       const was = m.stones ?? 0;
       openChest(m, 0);
-      note(c.conquest ? 'Warbands\' chests (with the daily)' : c.daily !== undefined ? 'Daily chest' : c.half ? 'Calamity chest' : c.tower ? 'Spire chests' : c.first && c.tier === 3 ? 'Legendary first clears' : 'Army first-clear and star chests', (m.stones ?? 0) - was);
+      note(c.conquest ? 'Warbands\' chests (with the daily)' : c.daily !== undefined ? 'Daily chest' : c.first && c.tier === 3 ? 'Legendary first clears' : 'Army first-clear and star chests', (m.stones ?? 0) - was);
     }
     aw.src.chest += held() - before;
     for (const k of grantContent(m)) at[k] = at[k] ?? day;
@@ -400,18 +350,6 @@ function simulate(seed: number): Report {
       hall[day] = hallBonus(m);
       sets[day] = m.hallSets?.length ?? 0;
     }
-    // (the tries before the first clear: the bosses beaten pay their ores; and extra clears a week with `--calweek`)
-    if (day >= CAL_TRY_DAY && day < CALAMITY_DAY && (day - CAL_TRY_DAY) % 7 === 0) {
-      const beaten = Math.min(5, 2 + Math.floor((day - CAL_TRY_DAY) / 14));
-      for (let map = 1; map <= beaten; map++) gain(bossOres(mixSeed(seed, 0x0e52, day), map, 0));
-      gain(eliteOres(mixSeed(seed, 0x0e52, day), 2, 14, 0));
-    }
-    if (day >= CALAMITY_DAY && [3, 5, 1, 2, 4, 6].slice(0, CAL_WEEK - 1).includes((day - CALAMITY_DAY) % 7)) {
-      const rs = mixSeed(seed, 0x0e53, day);
-      for (let map = 1; map <= 6; map++) gain(bossOres(rs, map, Math.max(0, asc)));
-      for (const map of [2, 4, 6]) gain(eliteOres(rs, map, map * 7, Math.max(0, asc)));
-      m.caches = cachesOf(m) + 1;
-    }
     if (CHECKS.includes(day)) by[day] = m.unlocked.length;
     // (the XP tomes are kept, not read: what they would give in all, for `npm run level-pace -- --tomes`)
     if (CHECKS.includes(day)) tomeXp[day] = TOME_SIZES.reduce((n, size) => n + tomesOf(m, size) * TOMES[size].xp, 0);
@@ -430,7 +368,7 @@ if (arg('--nohall', 0) > 0) HALL.on = false;
 const reports = Array.from({ length: SEEDS }, (_, i) => simulate(i * 7919 + 13));
 const mean = (xs: number[]) => xs.reduce((n, x) => n + x, 0) / xs.length;
 const med = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
-console.log(`Unlock pace for a daily player (${SEEDS} seeds, ${DAYS} days; ${Math.round(PULL_SHARE * 100)}% of crowns to pulls after the castle; ${WITH_MODES ? FOE_ENTRIES.length : shownEntries().length} bestiary entries, ${BADGES.length} achievements${WITH_MODES ? '' : '; the hidden modes not played'}; the Long Road ${ROAD_ON ? 'walked (its waystones paid, the Last Stand\'s moved stones not)' : 'off (`--no-road`)'})`);
+console.log(`Unlock pace for a daily player (${SEEDS} seeds, ${DAYS} days; ${Math.round(PULL_SHARE * 100)}% of crowns to pulls after the castle; ${shownEntries().length} bestiary entries, ${BADGES.length} achievements; the Long Road ${ROAD_ON ? 'walked (its waystones paid, the Last Stand\'s moved stones not)' : 'off (`--no-road`)'})`);
 console.log(`Crowns earned: ${Math.round(mean(reports.map((r) => r.crowns)))} in ${DAYS} days; stones used: ${Math.round(mean(reports.map((r) => r.pulls)))} (${EXTRA_STONES} of them from achievements and the codex's milestones)`);
 console.log(`Army drops in ${DAYS} days (mean): ${Math.round(mean(reports.map((r) => r.drops.shards)))} shard drops, ${Math.round(mean(reports.map((r) => r.drops.tomes)))} tomes${NO_DROPS ? ' (--nodrops: none)' : ''}`);
 console.log('\nstones by source, a year (mean per save)');
@@ -474,8 +412,8 @@ if (process.argv.includes('--awaken')) {
   console.log('\nday   heroes with the shards for I / II   awakened I / II with the ores (median)');
   for (const d of CHECKS) if (d <= DAYS) console.log(`${String(d).padStart(3)}   ${String(med(reports.map((r) => r.aw.s1[d] ?? 0))).padStart(8)} / ${String(med(reports.map((r) => r.aw.s2[d] ?? 0))).padEnd(8)}                ${String(med(reports.map((r) => r.aw.n1[d] ?? 0))).padStart(4)} / ${med(reports.map((r) => r.aw.n2[d] ?? 0))}`);
   console.log(`every hero awakened I / II         ${first((r) => r.aw.all1).padStart(8)} / ${first((r) => r.aw.all2)}  (all ${ALL_HEROES.length} owned)`);
-  const src = (k: 'army' | 'chest' | 'calamity' | 'cache') => Math.round(mean(reports.map((r) => r.aw.src[k])));
-  console.log(`ores earned in ${DAYS} days (mean): armies ${src('army')}, chests ${src('chest')}, the Calamity's bosses and mini-bosses ${src('calamity')}, Rift Caches ${src('cache')}`);
+  const src = (k: 'army' | 'chest' | 'cache') => Math.round(mean(reports.map((r) => r.aw.src[k])));
+  console.log(`ores earned in ${DAYS} days (mean): armies ${src('army')}, chests ${src('chest')}, Rift Caches ${src('cache')}`);
 }
 
 // (ASSAULT-DEV, `docs/notes/assault-dev.md`: the party's rank by day, the mean of the five best-ranked heroes' whole ranks (0 to 4 taken, 5

@@ -556,7 +556,6 @@ body.auto #buttons { display: none; }
 /* (the result screen's stars: no looping twinkle, which scaled and rotated text between pixels) */
 #stars .star.on > span { animation: none; }
 /* (the tower's rest fire and "new best" line held still: their steps(2) loops were blinks) */
-.rtFlame, .rtBest { animation: none; }
 
 /* ---- the king's spell icons (`spellIcons.ts`): drawn at 2x in the atlas, shown at 1x (32px) on the book's cards and the fight's spell bar ---- */
 .sbCard .spIcon, .sbSlot .spIcon, .spell .spIcon { zoom: 0.5; margin-right: 4px; vertical-align: middle; }

@@ -26,7 +26,6 @@ export function overlookLayout(w: number, h: number): Camp {
       // (the Daily is a small icon at the right edge, so it no longer takes a plaque's room across the scene; DAILY-LOW: it sits down in
       //  the scene's bottom corner, its foot level with the enemy banner's beside it, not floating over the cliff)
       daily: place(w - DAILY_ICON - 8, h - DAILY_FOOT - DAILY_ICON, DAILY_ICON, DAILY_ICON),
-      calamity: place(w - 116, 4, 108, Math.max(112, Math.round(h * 0.23))),
       // (LONG-ROAD: the Long Road's signpost, a piece of its own on the left of the scene, below the painted watchtower)
       road: roadPlace(h),
       // (CLIFF-ROAM: Hester's Stall has left the ledge for the tavern, so the heroes have its ground to wander; `cliffRoam.ts`)

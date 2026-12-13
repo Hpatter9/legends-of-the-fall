@@ -9,7 +9,6 @@ import { HERO_KITS } from '../src/sim/heroKits';
 import { loadMeta, saveMeta, setParty, startedMeta } from '../src/sim/meta';
 import { canJoin, newRun, setSquad } from '../src/sim/run';
 import { guestKinds } from '../src/sim/guest';
-import { hireable } from '../src/sim/climb';
 import { suggestParty } from '../src/sim/suggest';
 import { MYTHIC_KINDS, isMythic, validMythicSquad } from '../src/sim/mythicRules';
 import { mythicBlow, mythicDamage, mythicHeroKits, rewriteFate, tickMythics } from '../src/sim/mythicCombat';
@@ -28,17 +27,12 @@ import { KIT_LOOKS, kitSignature } from '../src/render/kitLooks';
 import { SIGNATURES } from '../src/render/signatures';
 import { HUD_FACES } from '../src/heroFaceRules';
 import { bareBoard } from './bare';
-import { setModesHidden } from '../src/sim/hiddenModes';
-
-// (the Calamity is hidden in the game for now; this file tests its own rules, which stay, so it shows it: docs/notes/hide-modes.md)
-setModesHidden(false);
 
 const DAY = 20261107;
 function proven() {
   const m = startedMeta(17); m.unlocked = [...ALL_HEROES.filter(k => !isMythic(k))];
   m.xp = Object.fromEntries(m.unlocked.map(k => [k, 1e12]));
   m.armies = Object.fromEntries(ARMIES.map(a => [a.id, { best: a.waves.length, won: a.waves.length, clears: 1, stars: {}, first: 31, hard: { '3': { won: a.waves.length, clears: 1 } } }]));
-  m.calamity = { best: 6, clears: 4, asc: 3 };
   m.codex = { met: FOE_ENTRIES.flatMap(f => f.defs), kills: {} };
   return m;
 }
@@ -52,10 +46,9 @@ function scene(kind: string) {
 
 test('five Mythics are secret, fully equipped recruits outside random acquisition', () => {
   const m = startedMeta(3), r = newRun(7);
-  r.mode = { kind: 'calamity', map: 1 } as typeof r.mode;
   for (const k of MYTHIC_KINDS) {
     assert.ok(ALL_HEROES.includes(k)); assert.ok(isSecret(m, k));
-    assert.ok(!PULL_HEROES.includes(k)); assert.ok(!guestKinds(r).includes(k)); assert.ok(!hireable(r).includes(k));
+    assert.ok(!PULL_HEROES.includes(k)); assert.ok(!guestKinds(r).includes(k));
     assert.equal(HERO_KITS()[k].slots.length, 3); assert.ok(KITS[k].ultimate);
     assert.ok(HUD_FACES[k]); assert.match(secretHint(k), /legends/);
     for (const suffix of ['', '-portrait']) assert.ok(existsSync(`src/art/heroes/${k}${suffix}.webp`));

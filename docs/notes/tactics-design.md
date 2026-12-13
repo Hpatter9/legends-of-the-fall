@@ -160,7 +160,7 @@ and a thought-out pick still beats it.
 
 1. Build the rules behind the `TACTICS` switch; with it off, every pinned fight plays as now.
 2. Measure with it on and Advance as the default: the hero sweep at levels 1, 10 and 30 (parity within 6), `balance --deep` per tier,
-   `army-pace`, `daily-rate`, the spire and the Calamity, and `tools/tactics` per army.
+   `army-pace`, `daily-rate`, the spire, and `tools/tactics` per army.
 3. Advance is worth about +4 to +6 points everywhere, so the owner's pace targets would be missed easy-side. Pull the foes back up by
    their own scales, as the joint rebalance did (`FOE_START`, each tier's answer, the daily's `DAILY_START`), until every mode sits on its
    target with Advance. Charge then costs about 4 points against brutes and gains against shooters, which is the real choice.
@@ -199,5 +199,5 @@ Each batch on its own branch, with its note and tests.
 6. **A fourth tactic, Hunt the casters?** Recommended: later, after the first three are measured; it overlaps Charge against shooter armies.
 7. **Should the foes use tactics too** (wolves that flank, a warlord's shield wall)? Recommended: later, for a few armies and bosses only,
    as a way to make them distinct.
-8. **Which modes?** Recommended: every mode the player sets out (the climb, armies, the daily, the spire, the Calamity).
+8. **Which modes?** Recommended: every mode the player sets out (the climb, armies, the daily, the spire).
 9. **Remember the pick per army?** Recommended: yes, per army and per mode, so a player who found the answer to the Ogres keeps it.

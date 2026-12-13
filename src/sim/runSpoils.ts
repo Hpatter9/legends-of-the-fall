@@ -51,7 +51,7 @@ export function gearWhere(g: WaveGain, wornBy: Readonly<Record<string, string>>)
 }
 
 /** The order the items group lists its things in: heroes joining, chests, relics, then the smaller things. */
-const ITEM_ORDER: readonly WaveGain['kind'][] = ['joined', 'chest', 'relic', 'unlockShard', 'shard', 'tome', 'ore'];
+const ITEM_ORDER: readonly WaveGain['kind'][] = ['joined', 'chest', 'relic', 'unlockShard', 'shard', 'tome'];
 
 /** Sort a run's gains (and the crowns it paid) into the page's groups. Summoning stones are counted with the money; gear is rarest first. */
 export function spoilsOf(gains: readonly WaveGain[], crowns: number, wornBy: Readonly<Record<string, string>> = {}): Spoils {

@@ -7,7 +7,7 @@
 //
 // Twenty-four are the keep's own, in six Chapters of its history (`relicSets.ts`: two of a chapter give a small bonus, three the strong
 // one); six are Storied (only the tower's black altar and the cursed crown give them); eighteen are the Eidolons', in six reliquaries of three
-// (`relicSets.ts`), found only in the Calamity.
+// (`relicSets.ts`), found only in the old Calamity (no run draws them now).
 //
 // Pure rules: no Pixi, no DOM, no randomness.
 
@@ -126,8 +126,6 @@ export interface RelicHooks {
   stillGuard?: number;
   /** Every hero heals this share of its health each second (Moss Bell). */
   regen?: number;
-  /** Heroes deal this much more to the Calamity's guardians (Void Shard). */
-  guardianAtk?: number;
   /** Ultimates charge this much faster (Dragon-King's Sigil). */
   ultPace?: number;
 }
@@ -206,9 +204,8 @@ const dropsNow = (id: string): boolean => !FOLDED_BOONS.includes(id);
 export const RELIC_IDS = Object.keys(RELICS).filter((id) => !RELICS[id].great && dropsNow(id));
 /** The Storied relics. */
 export const GREAT_RELIC_IDS = Object.keys(RELICS).filter((id) => RELICS[id].great && dropsNow(id));
-// the Calamity's set relics (`relicSets.ts`) are found in the tower too: its shops, chests, bosses and elites
+// the Eidolons' relics (`relicSets.ts`): read as any relic, though no run draws them now (they were the old Calamity's and spire's)
 Object.assign(RELICS, SET_RELICS);
-export const ALL_RELIC_IDS = Object.keys(RELICS).filter((id) => !RELICS[id].great && dropsNow(id));
 
 /** A relic held and burnt out: the Phoenix Feather after its rises. */
 export const burntOut = (id: string, ctx: RelicCtx = {}): boolean => id === 'phoenix' && (ctx.marks?.rises ?? 0) >= PHOENIX_RISES;
@@ -321,7 +318,7 @@ export function mergeEffects(a: TraitEffects, b: TraitEffects): TraitEffects {
 /** Old relics that are now part of another: a run that held both keeps one, and is paid the other's price back (`RELIC_REFUND`). */
 export const RELIC_RENAMES: Readonly<Record<string, string>> = {
   coinHoard: 'luckyCoin', goldBand: 'gildedIngot',
-  // (RELICS-3: the Calamity's old sets become the Eidolons' reliquaries; two pairs merge into one)
+  // (RELICS-3: the old relic sets became the Eidolons' reliquaries; two pairs merge into one)
   cloudTreads: 'glacierStep', thunderPendant: 'copperTorc', mossAmulet: 'mossBell', earthenBell: 'mossBell', stoneGauntlet: 'quarryGauntlet',
   bloodVial: 'cinderCollar', rubyLocket: 'cinderCollar', bloodstoneRing: 'emberBrand', reaverHelm: 'ashTooth',
   starChart: 'dawnChart', cometShard: 'wyrmVial', moonLantern: 'rimePearl', astralCirclet: 'oathRing',

@@ -2,7 +2,7 @@
 // "The owner's decisions", "Making the Eidolons feel epic" and "The six Eidolons chosen"). Six great beings the keep may call once its War
 // Horn is full (`warHorn.ts`): Askel the Cinderhound, Nivra the Rime Wyrm, Aurelan the Lion of Dawn, Voltara the Copper Goddess, Gorm the
 // Quarry Titan and Vaelkhar the Dragon King. Called, an Eidolon strikes the whole board at once with the same strength for all six: every
-// ordinary foe falls, an elite or a mid-boss loses 65% of its full health, a last boss 45%, a Calamity guardian 40%, a great being in its
+// ordinary foe falls, an elite or a mid-boss loses 65% of its full health, a last boss 45%, a great being in its
 // own trial 25%. Then its effect, the thing that makes the choice matter (EIDOLON-RIDERS, docs/notes/eidolon-riders.md: the foes burnt and
 // weakened, blinded while the heroes heal, frozen, stunned then slowed; the heroes guarded and shielded; or, Vaelkhar's, the hardest strike).
 //
@@ -122,12 +122,10 @@ export const eidolonFullName = (e: Eidolon): string => `${e.name}, ${e.title}`;
 export const STRIKE = {
   /** An ordinary foe: all of it (it falls). */
   FIELD: 1,
-  /** An elite (the tower's and Calamity's named elites) or a mid-boss. */
+  /** An elite (the Nemesis War's named elites) or a mid-boss. */
   ELITE: 0.65,
   /** A last boss (an army's, the daily's boss of the day, a quest battle's). */
   BOSS: 0.45,
-  /** A Calamity guardian. */
-  GUARDIAN: 0.4,
   /** A great being in its own trial (they are of a kind). */
   BEING: 0.25,
 };
@@ -163,8 +161,8 @@ export const EFFECT = {
 export const mightOf = (b: Battle, id: string): number => (id === 'vaelkhar' ? EFFECT.MIGHT * (1 + (b.eidolon?.gift ?? 0)) : 1);
 
 /** How a struck foe is counted. */
-export type Struck = 'field' | 'elite' | 'boss' | 'guardian' | 'being';
-export const SHARE: Record<Struck, number> = { field: STRIKE.FIELD, elite: STRIKE.ELITE, boss: STRIKE.BOSS, guardian: STRIKE.GUARDIAN, being: STRIKE.BEING };
+export type Struck = 'field' | 'elite' | 'boss' | 'being';
+export const SHARE: Record<Struck, number> = { field: STRIKE.FIELD, elite: STRIKE.ELITE, boss: STRIKE.BOSS, being: STRIKE.BEING };
 
 /** What a fight carries for the Eidolons: the one that may answer, what its boss is (the page knows the wave), and the call once made. */
 export interface EidolonFight {
@@ -212,11 +210,10 @@ export function canCallEidolon(b: Battle): boolean {
   return b.phase === 'fight' && !!b.eidolon && b.eidolon.called === undefined && !b.orders?.some((o) => o.kind === 'eidolon');
 }
 
-/** How a foe is struck: a great being in its own trial, a Calamity guardian, a boss (a mid-boss counts as an elite), an elite, or ordinary. */
+/** How a foe is struck: a great being in its own trial, a boss (a mid-boss counts as an elite), an elite, or ordinary. */
 export function struckAs(b: Battle, u: Unit): Struck {
   const boss = isBoss(u.def);
   if (boss && b.eidolon?.trial) return 'being';
-  if (u.def.startsWith('calBoss')) return 'guardian';
   if (boss) return b.eidolon?.mid ? 'elite' : 'boss';
   if (ELITE_FOES[u.def]) return 'elite';
   return 'field';

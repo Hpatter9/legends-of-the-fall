@@ -3,7 +3,7 @@
 The owner's ask: "More mid battle events or more in depth ones. Like the passing cart only has two items? That seems odd. There should be more
 for the market. But be reasonable about it. There are only [a few] mid battle events I've seen. Let's add some more for a unique experience."
 
-Only **army runs and the daily** change (`roadRun`): an ordinary run, the spire and the Calamity draw their cards as before.
+Only **army runs and the daily** change (`roadRun`): an ordinary run draws its cards as before.
 
 ## How a gap's card is picked (`src/sim/midEvents.ts`, `pickRoadKind`)
 
@@ -30,7 +30,7 @@ rummage does not count), stock from `mixSeed(seed, 0x3a4e7, stage, roll)`.
 | --- | --- | --- |
 | Gear of the run's tier (`marketTier`: a drop's tier for the stage, an army further on as if 6 stages a place further, as its boss drops) | 2, different slots | 28 × tier + 2s (the old merchant's) |
 | Potions for the next fight, two of: Draught of Iron (+25% hp), Fire Tonic (+12% attack), Quicksilver (heroes walk 20% faster) | 2 | 14 + s, 16 + s, 12 + s |
-| A sellsword: a grade-1 hero of the party (one the bench has a lone grade-1 of, when it can, so a pair is a buy away) | 1 | the next Hire's price + 10 (the tower shop's); paid back if the bench is full |
+| A sellsword: a grade-1 hero of the party (one the bench has a lone grade-1 of, when it can, so a pair is a buy away) | 1 | the next Hire's price + 10; paid back if the bench is full |
 | A relic not yet held | half the visits | 70 + 4s (the old merchant's) |
 | Rummage in the back: the unsold wares are put away and others brought out | once a visit | 10 + s |
 
@@ -81,7 +81,7 @@ duel, a storm, a debt) takes the first free choice, as the page makes a player c
   1.4 / 1.4, wildwood L22 1.9 / 1.9, labyrinth L30 8.4 / 8.9 (94% / 94% cleared).
 - `ailments-identical`: the `army` scenario's hash is main's; the `daily` hash was re-recorded (the daily's gaps can bring hazards the
   greedy player must answer). The `army-pace` guards (the final armies out of reach at level 45) pass unchanged.
-- Gold: the cart's prices are the old merchant's and the tower shop's, and the road's costs and purses are scaled like the old events'
+- Gold: the cart's prices are the old merchant's and shop's, and the road's costs and purses are scaled like the old events'
   (about a wave's pay at most); income from waves is untouched.
 
 ## Tests

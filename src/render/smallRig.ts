@@ -1,5 +1,5 @@
 // A hero's sheet shrunk by a whole number so its figure is about a given height in scene pixels (2x2 box averages, hard alpha: it stays pixel
-// art), for the scenes that draw heroes small in a fixed pixel scale: the war camp (`camp.ts`) and the Calamity's map (`calMap.ts`).
+// art), for the scenes that draw heroes small in a fixed pixel scale: the war camp (`camp.ts`).
 
 import { sheetInfo } from './sheets';
 

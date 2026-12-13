@@ -82,7 +82,6 @@ What was tuned:
 
 | Mode | This batch | Main | Note |
 | --- | --- | --- | --- |
-| Calamity (150 greedy runs; mean maps cleared; map shares) | 1.43; 99/43/1/0/0/0 | 1.44; 99/43/1/0/0/0 | A healer joins a Calamity run only now and then. |
 | Daily (60 dates; cleared with hearts / without) | 80% / 62% | the same | The daily plays the starting five at level 1, with no healer, so its fights hash as on main. Its rate sits outside 66–75% on main as well; this batch does not touch it. |
 | Armies on Normal (`tools/curve/run.mjs`, the recruits with the Cleric, 24 saves; mean tries) | beasts 2.3, wildwood 3.3, labyrinth 22.3, ogres 26.0 (the cap) | 2.3, 3.3, 25.9, 26.0 | From the Labyrinth on, the late armies (LATE-RETUNE) are tuned for players who use hearts, so the curve tool, which uses none, hits its cap of 25 tries on main too. The Infernal, Yokai and Golems were 26.0 (the cap) on both. |
 
@@ -99,7 +98,7 @@ Of the old scenarios, these changed. Each has a healer at level 10 or more in it
 - `army` (its parties hold the Cleric and the High Priestess);
 - `heroes10` and `heroes30` (random teams).
 
-These did not change, because they have no healer, or none at level 10 or more: `field1`, `daily`, `tower`, `calamity` and
+These did not change, because they have no healer, or none at level 10 or more: `field1`, `daily`, `tower` and
 `heroes1`. `test/fixtures/spells-identity.json` was re-recorded with only those changed hashes.
 
 ## Tests

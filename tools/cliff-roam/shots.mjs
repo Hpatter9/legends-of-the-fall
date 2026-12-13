@@ -1,32 +1,31 @@
 // CLIFF-ROAM shots (docs/notes/cliff-roam.md): build with `npm run web` first, then node tools/cliff-roam/shots.mjs
 // Writes docs/samples/cliff-roam/: camp-<w>-<n>.png, three moments of the heroes wandering the ledge at each phone size (the camp's
 // own think and step, run ahead in tenths of a second), camp-reduced-<w>.png with motion reduced, and the tavern's hearth hall with
-// Hester's corner: tavern-<w>.png (new stock) and tavern-dealer-<w>.png (the Gloaming Dealer visiting).
+// Hester's corner: tavern-<w>.png (new stock).
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 const OUT = 'docs/samples/cliff-roam';
 mkdirSync(OUT, { recursive: true });
 const srv = serve();
 const browser = await launch();
 
-async function open(w, h, { reduced = false, dealer = false } = {}) {
+async function open(w, h, { reduced = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, reducedMotion: reduced ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('PAGE ERROR', e.message));
   await page.addInitScript(() => localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false })));
   await page.goto('http://localhost:8139/?seed=7');
   await page.waitForFunction(() => !!window.__game);
-  await page.evaluate((dealer) => {
+  await page.evaluate(() => {
     const g = window.__game;
     g.meta.unlocked = ['knight', 'archer', 'wizard', 'cleric', 'samurai', 'mercenary', 'buccaneer', 'gunslinger', 'rifleBot', 'samuraiCommander', 'shambler', 'druid', 'satyr'];
     g.meta.party = ['knight', 'archer', 'wizard', 'cleric', 'samurai'];
     g.meta.heroesSeen = [...g.meta.unlocked];
     g.meta.bestStage = 14;
-    if (dealer) g.meta.stall = { ...(g.meta.stall ?? { day: 0, sold: {}, spent: 0 }), dealerDue: true };
     localStorage.removeItem('legends.run');
     g.home.open();
     document.getElementById('tip').hidden = true;
-  }, dealer);
+  });
   await page.locator('#tipSkip').evaluate((b) => b.click()).catch(() => {});
   for (let i = 0; i < 4; i++) {
     const skip = page.locator('.csSkip:visible');
@@ -59,8 +58,8 @@ for (const [w, h] of SIZES) {
   await r.page.waitForTimeout(3000);
   await r.page.screenshot({ path: `${OUT}/camp-reduced-${w}.png` });
   await r.ctx.close();
-  for (const dealer of [false, true]) {
-    const t = await open(w, h, { dealer, reduced: true });
+  {
+    const t = await open(w, h, { reduced: true });
     await t.page.evaluate(() => {
       window.__game.home.show('heroes');
     });
@@ -71,7 +70,7 @@ for (const [w, h] of SIZES) {
       tv.draw();
     });
     await t.page.waitForTimeout(300);
-    await t.page.screenshot({ path: `${OUT}/tavern${dealer ? '-dealer' : ''}-${w}.png` });
+    await t.page.screenshot({ path: `${OUT}/tavern-${w}.png` });
     await t.ctx.close();
   }
 }

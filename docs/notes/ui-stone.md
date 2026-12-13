@@ -6,7 +6,7 @@ Dungeon slate and brick, riveted iron, cold blue-grey with ember-orange accents.
 ## What changed
 - **Kit**: `src/art/ui/*.png` are the stone kit (same names and sizes as before, so every 9-slice number holds), plus `page.png` (the menu page and panel fill). `python3 -I tools/ui/styles.py` redraws them.
 - **Tokens**: `src/tokens.css` (inlined first by `build.mjs`) holds the colour ramps and the meaning names below. `tools/ui/stone-tokens.mjs --convert` moved every hard-coded colour of the UI's CSS onto them
-  (`src/index.html`, `pixel.css`, `rogue.css`, `equip`, `awaken`, `talents`, `codex`, `eliteSets`, `twists`, `calmap`, `campPlaces`, and the CSS strings in `armiesView.ts`, `synergyView.ts`, `starter.ts`, `spellbook.ts`, `library.ts`, `hall.ts`). Hue family and lightness decide the ramp and step: browns become slate, golds ember, greens, blues, reds and purples keep their hue.
+  (`src/index.html`, `pixel.css`, `rogue.css`, `equip`, `awaken`, `talents`, `codex`, `twists`, `campPlaces`, and the CSS strings in `armiesView.ts`, `synergyView.ts`, `starter.ts`, `spellbook.ts`, `library.ts`, `hall.ts`). Hue family and lightness decide the ramp and step: browns become slate, golds ember, greens, blues, reds and purples keep their hue.
 - **`src/stone.css`** (inlined last): the few rules a token cannot carry: panel texture, ribbon ink, bands, wells, the result's plate, the off-button ink.
 - **Contrast**: castle labels are ember on near-black (about 10:1, were 4.1); the Spells page and the Recruit scroll are slate plates, not cream paper; the off-button ink is `--s12` (5.5:1 on its face); the result's text sits on a slate plate over the sky. `tools/ui/contrast.py` measures every text box from the screenshots (`AUDIT=1 node tools/ui/stone-shots.mjs out/web ui-stone-after`): medians 7.8 to 11 per screen; what is left under 4.5 is outlined text drawn on the board's sky (`#gold`, `#status`, as before) and animating result rows.
 
@@ -33,11 +33,11 @@ The older names (`--ink --dim --edge --gold --gold-hi --gold-lo --red --ember --
 5. Check it: add the screen to `tools/ui/stone-shots.mjs`, run it at 393x852 and 360x780, and run `contrast.py`.
 
 ## What stayed art colour
-Not touched, on purpose: the scene paintings and their labels' canvases (`camp.ts`, `castle.ts`, `tavern.ts`, `hall.ts` room and sparks, `library.ts` room glow, `calMap.ts` land), the battle board and fx (`render/boardView.ts`, `backdrop.ts`, `castleSpots.ts`, `uiFx.ts`), damage numbers, hp and mana fills' hues (kept as the good, danger and ice ramps), the loading screen's painted dusk (its title and bar follow the tokens), the falling leaves, and the PixelLab icons (`ic-*`, `tab-*`). Counted: the UI chrome's numeric colours went from about 1,080 (832 hex, 246 rgb) to 11 (the leaves and the theme colour); the art files above hold about 170 more.
+Not touched, on purpose: the scene paintings and their labels' canvases (`camp.ts`, `castle.ts`, `tavern.ts`, `hall.ts` room and sparks, `library.ts` room glow), the battle board and fx (`render/boardView.ts`, `backdrop.ts`, `castleSpots.ts`, `uiFx.ts`), damage numbers, hp and mana fills' hues (kept as the good, danger and ice ramps), the loading screen's painted dusk (its title and bar follow the tokens), the falling leaves, and the PixelLab icons (`ic-*`, `tab-*`). Counted: the UI chrome's numeric colours went from about 1,080 (832 hex, 246 rgb) to 11 (the leaves and the theme colour); the art files above hold about 170 more.
 
 ## Screens and tools
-`tools/ui/stone-shots.mjs <build> <prefix> [WxH]` takes 34 screens (loading, starter, five home tabs, codex, achievements, settings, party, armies, army card, hero sheet, awakening, equipment, talents, deploy, running, boss card, boss bar, result, recap, auto summary, event, tips, stash, chest, Calamity pick and map, tower, shop, daily, gacha). `tools/ui/stone-sheets.py` makes the overview sheets. Samples: `docs/samples/ui-stone-before-*.png` and `ui-stone-after-*.png` (393x852 and `-360x780`), `ui-stone-sheet-<home|heroes|fight|more>.png` (before | after) and `ui-stone-sheet-360-*.png`.
-Not captured: a boss's phase banner (it needs a calamity boss at its threshold; its CSS is tokenised like the boss card).
+`tools/ui/stone-shots.mjs <build> <prefix> [WxH]` takes 34 screens (loading, starter, five home tabs, codex, achievements, settings, party, armies, army card, hero sheet, awakening, equipment, talents, deploy, running, boss card, boss bar, result, recap, auto summary, event, tips, stash, chest, tower, shop, daily, gacha). `tools/ui/stone-sheets.py` makes the overview sheets. Samples: `docs/samples/ui-stone-before-*.png` and `ui-stone-after-*.png` (393x852 and `-360x780`), `ui-stone-sheet-<home|heroes|fight|more>.png` (before | after) and `ui-stone-sheet-360-*.png`.
+Not captured: a boss's phase banner (it needs a boss at its threshold; its CSS is tokenised like the boss card).
 
 ## The audit and finish pass (`claude/ui-stone-2`)
 
@@ -52,7 +52,7 @@ Not captured: a boss's phase banner (it needs a calamity boss at its threshold; 
 
 **Counts.** The UI chrome's hard-coded colours were already moved onto tokens in the first pass (no numeric colour is left in any UI CSS or in the UI strings of `.ts` files). The counts a plain grep still finds are `var(--gold)`-style token uses (`--gold` now means ember; the name is kept so old rules work) and the art below.
 
-**Stayed art** (painted scenes, the board, the void and effects): `render/calRealm.ts` (51, the void realm), `camp.ts` (31, the scene, its fire and table), `render/boardView.ts` (29), `hall.ts` (27, the summoning room and its sparks), `castle.ts` (27, scaffolds, flags and glows), `tavern.ts` (15), `render/castleSpots.ts` (15), `render/backdrop.ts` (12), `render/uiFx.ts` (6, the pull reveal's sparkles), `library.ts` (5, the room's glow), `calMap.ts` (3, the land's fog), `render/sheets.ts` (2), and the falling leaves and the theme colour in `index.html` (11).
+**Stayed art** (painted scenes, the board and effects): `camp.ts` (31, the scene, its fire and table), `render/boardView.ts` (29), `hall.ts` (27, the summoning room and its sparks), `castle.ts` (27, scaffolds, flags and glows), `tavern.ts` (15), `render/castleSpots.ts` (15), `render/backdrop.ts` (12), `render/uiFx.ts` (6, the pull reveal's sparkles), `library.ts` (5, the room's glow), `render/sheets.ts` (2), and the falling leaves and the theme colour in `index.html` (11).
 
 **Screens checked (393x852 and 360x780; `docs/samples/ui-stone2-*.png`)**
 - Loading ✓, turn-upright ✓, version line ✓ (top bar of every shot), starter ✓, tips ✓
@@ -62,6 +62,5 @@ Not captured: a boss's phase banner (it needs a calamity boss at its threshold; 
 - Armies ✓, army card ✓ (locked and open), unlock moment ✓, result ✓, army result ✓, recap ✓, auto-replay summary ✓, recycle confirm ✓
 - Fight: deploy HUD, spell bar, bench and synergy column ✓, running ✓, boss card ✓, boss bar ✓, twist banner ✓, long-map overview ✓
 - Tower: map ✓, elite info ✓, twist node ✓, shop ✓, campfire ✓, recruit node ✓, treasure ✓ and relic pick ✓, mystery ✓, event ✓, abandon confirm ✓, summary ✓
-- Calamity: pick and ascension ✓, map ✓
 - Gacha result ✓
 - Not shot: the boss phase banner (needs a boss at its threshold; its CSS is tokenised like the boss card), the mimic (a mystery that starts a fight; the fight HUD is shot), the relic popup from a header relic (same plate as the event card).

@@ -1,8 +1,8 @@
 // "Take me there" (UI batch 1): where a quest's goal is done. Every goal kind has a destination, so no quest is left without a way in:
 //   - a goal that names a quest battle opens that battle;
 //   - a goal that names an army, a tier or a boss opens that army's start screen on that tier (the Armies screen if it is not open yet);
-//   - a goal that names a mode (the daily, the Calamity) opens that mode, and the goals only a mode can meet
-//     (clear a daily, the Calamity's guardians) open it too;
+//   - a goal that names a mode (the daily) opens that mode, and the goals only a mode can meet
+//     (clear a daily) open it too;
 //   - a goal counted across fights (ultimates, spells, duos, kills, damage...) opens the next fight that can progress it: the army the
 //     war table shows (the first open one not yet cleared, else the newest).
 // Pure rules: no Pixi, no DOM. The page turns a destination into a tap (`home.ts`).
@@ -22,7 +22,6 @@ export type Destination =
   /** The Armies screen, ready on this army (the goal's army or tier is not open yet). */
   | { to: 'armies'; army?: string }
   | { to: 'daily' }
-  | { to: 'calamity' }
   /** LONG-ROAD 3: the Long Road's page. */
   | { to: 'road' };
 
@@ -49,9 +48,6 @@ export function destinationOf(m: Meta, goal: Goal): Destination {
       return { to: 'battle', battle: goal.battle };
     case 'clearDaily':
       return { to: 'daily' };
-    case 'calGuardian':
-    case 'calClear':
-      return { to: 'calamity' };
     case 'roadStretch':
       return { to: 'road' };
     case 'wavesWon':
@@ -76,7 +72,6 @@ export function destinationOf(m: Meta, goal: Goal): Destination {
 /** A fight goal: its mode if it names one, else the army it names, else the next army to fight. */
 function fightDestination(m: Meta, goal: Extract<Goal, { kind: 'wavesWon' | 'bossDown' | 'kills' | 'clearArmy' | 'tally' | 'ults' | 'spells' | 'duos' | 'teamCombo' | 'mvp' }>): Destination {
   if (goal.mode === 'daily') return { to: 'daily' };
-  if (goal.mode === 'calamity') return { to: 'calamity' };
   if (goal.mode === 'road') return { to: 'road' };
   const named = armyNamed(goal);
   // (a goal open to any army, with a tier asked: the furthest army that has that tier open, so the hard fight is one the player can start)

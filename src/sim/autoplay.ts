@@ -11,7 +11,6 @@ import { autoRunes } from './runes';
 import { autoRemedy, packSatchel } from './remedies';
 import { hpShare } from './health';
 import { legacyBoost } from './legacy';
-import { journeyBoost } from './calJourney';
 import { CLASS_OF } from './starter';
 import { DEPLOY_ROWS, standable, tileAt, type Board } from './board';
 import { place, unplace, type Battle, type Boost } from './battle';
@@ -20,7 +19,6 @@ import { levelOfKind } from './levels';
 import { heroRank, type Meta } from './meta';
 import { awakenStats } from './awaken';
 import { boostOf, equip, isBossRun, sitsOut, squadLimit, summon, type Owned, type Run } from './run';
-import { localBoost } from './climb';
 import { guestBoost } from './guest';
 import { autoMerge } from './merge';
 import { botKitStats, isReal } from './runGear';
@@ -30,7 +28,7 @@ import { formationSpots, type Formation } from './formations';
 /** How strong a hero is for the squad: its base hp times attack, times its boosts (grade, rank, level, gear, bumps). */
 export function strengthOf(meta: Meta, h: Owned, run?: Run): number {
   const def = UNITS[h.kind];
-  const boost = h.guest && run && !run.local ? guestBoost(run, meta, h) : run?.local ? localBoost(h, run) : botBoost(meta, h, run);
+  const boost = h.guest && run ? guestBoost(run, meta, h) : botBoost(meta, h, run);
   return def.hp * def.atk * (boost.hp ?? 1) * (boost.atk ?? 1);
 }
 
@@ -41,9 +39,9 @@ export function botBoost(meta: Meta, h: Owned, run?: Run): Boost {
   const lent = lentStanding(run, h.kind);
   const awake = awakenStats(meta, h.kind);
   // (DEPTH-BUILD: a mentor's legacy perk from the run's snapshot, `legacy.ts`)
-  const boost = journeyBoost(run?.tower?.journey, h.id, legacyBoost(run?.legacy, h.kind, boostOf(h, lent?.rank ?? heroRank(meta, h.kind), lent?.level ?? levelOfKind(meta, h.kind), run && isReal(run) ? botKitStats(run, h.kind, awake) : awake)));
+  const boost = legacyBoost(run?.legacy, h.kind, boostOf(h, lent?.rank ?? heroRank(meta, h.kind), lent?.level ?? levelOfKind(meta, h.kind), run && isReal(run) ? botKitStats(run, h.kind, awake) : awake));
   // (SEVEN-SLOT GEAR batch 6: a hero risen at half after a won wave starts the next so, as the page's does)
-  const share = run && !run.tower ? hpShare(run, h.id) : 1;
+  const share = run ? hpShare(run, h.id) : 1;
   return share < 1 ? { ...boost, carry: share } : boost;
 }
 
@@ -243,7 +241,7 @@ export function autoDeploy(b: Battle, run: Run, meta: Meta, boostFor?: (h: Owned
   const spots = deploySpots(b.board, squad, shape);
   for (const s of spots) {
     const h = squad.find((x) => x.id === s.id)!;
-    place(b, h.kind, s.u, s.v, h.id, boostFor?.(h) ?? (h.guest && !run.local ? guestBoost(run, meta, h) : run.local ? localBoost(h, run) : botBoost(meta, h, run)));
+    place(b, h.kind, s.u, s.v, h.id, boostFor?.(h) ?? (h.guest ? guestBoost(run, meta, h) : botBoost(meta, h, run)));
   }
   return spots;
 }

@@ -107,7 +107,7 @@ export function questAt(m: Meta, at: number): { q: QuestDef; a: QuestActive } | 
 export type PaperKind = 'parchment' | 'notice' | 'letter' | 'wanted' | 'scroll' | 'card';
 export const PAPER_KINDS: readonly PaperKind[] = ['parchment', 'notice', 'letter', 'wanted', 'scroll', 'card'];
 
-/** The goals that hunt someone down: a boss or a Calamity's guardian to fell (a wanted poster two times in three), and foes to fell (one
+/** The goals that hunt someone down: a boss to fell (a wanted poster two times in three), and foes to fell (one
  *  time in three). */
 const HUNTS: Record<string, number> = { bossDown: 2, calGuardian: 2, kills: 1 };
 

@@ -52,7 +52,8 @@ export interface KeptDef {
   plays: string;
   /** Its numbers, by name, at rank I and rank V. A Unique has one rank: its rank I is its all. */
   n: Readonly<Record<string, Span>>;
-  /** For a Unique: the feat that wins it. */
+  /** For a Unique: the feat that wins it (none for Karnok's Hourglass: its feat went with the old Calamity, and only a save that had done it
+   *  is given it, `calamityGone.ts`). */
   feat?: string;
   /** A letter for the stand-in icon until its painting lands (`relicLook.ts`; no emoji stands in for an icon, ART-SWEEP). */
   glyph: string;
@@ -84,7 +85,7 @@ export const KEPT: Readonly<Record<KeptId, KeptDef>> = {
   greatEmber: { id: 'greatEmber', name: 'Ember of the Great Hall', rarity: 'legendary', lore: "The hall's last coal, carried out of the fire.", plays: 'healers, Holy', n: { atk: [0.2, 0.3] }, glyph: 'E', art: 'emberRuby' },
   phoenixFeather: { id: 'phoenixFeather', name: 'Phoenix Feather', rarity: 'legendary', lore: 'It has burned before. It will burn again.', plays: 'ten lives', n: { hp: [0.5, 1] }, glyph: 'P', art: 'phoenix' },
   // ---- Unique (one of each, won whole by a feat)
-  karnokHourglass: { id: 'karnokHourglass', name: "Karnok's Hourglass", rarity: 'unique', lore: 'Karnok ended every road. This is the one he could not.', plays: 'anything', n: { ms: [6000, 6000] }, feat: 'Beat Karnok the Calamity.', glyph: 'K' },
+  karnokHourglass: { id: 'karnokHourglass', name: "Karnok's Hourglass", rarity: 'unique', lore: 'Karnok ended every road. This is the one he could not.', plays: 'anything', n: { ms: [6000, 6000] }, glyph: 'K' },
   lichPhylactery: { id: 'lichPhylactery', name: "The Lich King's Phylactery", rarity: 'unique', lore: 'He kept his death in a jar. Now you keep it.', plays: 'Undead', n: { ms: [8000, 8000], atk: [0.6, 0.6] }, feat: 'Clear the Undead Legion on Legendary.', glyph: 'L' },
   firstCrown: { id: 'firstCrown', name: 'Crown of the First King', rarity: 'unique', lore: 'Two voices spoke from the first throne.', plays: 'the Decree', n: {}, feat: 'Clear all nine armies.', glyph: 'C', art: 'sunCrown' },
   // (LONG-ROAD 3: the named Legendary of the old gear, a relic now, won only at the Long Road's sixth waystone)

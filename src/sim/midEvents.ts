@@ -1,5 +1,5 @@
 // The road's events (MID-EVENTS): twelve more cards for the gaps between an army's or the daily's waves, and two that come back
-// later. They join the five old kinds (`EVENT_KINDS`) in those runs only; an ordinary run, the tower and the Calamity draw as
+// later. They join the five old kinds (`EVENT_KINDS`) in those runs only; an ordinary run draws as
 // they did. Which card a gap brings is drawn from a side stream of the run's seed (`mixSeed(seed, PICK_SALT, stage)`), weighted
 // by the army and the land, and a kind seen once in a run is not drawn again (`run.road.seen`). What a card's options do is
 // drawn with the card (the card's own stream, `mixSeed(seed, 0xe7e47, stage)`), so a saved card replays the same and every
@@ -92,7 +92,7 @@ export interface RoadAct {
 // ---- the pick ---------------------------------------------------------------------------------------------------------
 
 /** Whether a run draws from the road's kinds: an army's or the daily's (a fixed run of waves). */
-export const roadRun = (run: Run): boolean => !run.tower && (run.mode?.kind === 'army' || run.mode?.kind === 'daily');
+export const roadRun = (run: Run): boolean => run.mode?.kind === 'army' || run.mode?.kind === 'daily';
 
 /** The land a run's waves are fought in. */
 function landOfRun(run: Run): Area | undefined {

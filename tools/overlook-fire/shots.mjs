@@ -7,7 +7,7 @@
 //   reduced-<w>.jpg     with motion reduced (a steady glow).
 // `--before` (with ROOT=<an older build>) writes before-<w>.jpg only.
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 const BEFORE = process.argv.includes('--before');
 const OUT = 'docs/samples/overlook-fire';
 mkdirSync(OUT, { recursive: true });

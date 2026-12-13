@@ -14,7 +14,7 @@ import { DAILY_CHEST_STONES } from '../src/sim/unlockRules';
 import { UNITS } from '../src/sim/units';
 import { dateKey } from '../src/sim/dailySeed';
 import { playDaily } from '../tools/autoplay';
-import { dayTurn, movedStones } from '../src/sim/hiddenModes';
+import { dayTurn, movedStones } from '../src/sim/movedStones';
 
 const store = () => {
   const s: Record<string, string> = {};
@@ -177,7 +177,7 @@ test('the daily chest holds crowns and summoning stones (more with bonus stars),
     // (FIRST-HOUR 3, the owner's call: the daily chest holds the moved stones too: the Calamity's while it is hidden, the old endless mode's
     //  while the Long Road is off)
     // (LONG-ROAD: a part share of the moved stones is paid a stone at a time, each chest by its date's turn, `dayTurn`)
-    assert.equal(m.stones, DAILY_CHEST_STONES + bonus + movedStones('daily', dayTurn(20261021 + n)), 'a base of stones, one more for each bonus star, and the hidden modes\' moved stones');
+    assert.equal(m.stones, DAILY_CHEST_STONES + bonus + movedStones('daily', dayTurn(20261021 + n)), 'a base of stones, one more for each bonus star, and the moved stones');
     assert.deepEqual(m.unlocked, owned);
     assert.deepEqual(m.unlock ?? {}, before.unlock);
     assert.deepEqual(m.shards, before.shards);

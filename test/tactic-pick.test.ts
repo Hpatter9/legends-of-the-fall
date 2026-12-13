@@ -19,7 +19,7 @@ test('a pick is kept by army in the army runs, and by mode in the others; none p
   assert.equal(pickedTactic(m.tactics, { kind: 'army', army: 'ogres', tier: 2 }), 'hold', 'the same army on any tier');
   assert.equal(pickedTactic(m.tactics, { kind: 'army', army: 'undead' }), 'charge');
   assert.equal(pickedTactic(m.tactics, { kind: 'army', army: 'beasts' }), 'advance', 'another army is untouched');
-  assert.equal(pickedTactic(m.tactics, { kind: 'calamity' }), 'advance');
+  assert.equal(pickedTactic(m.tactics, { kind: 'daily', date: 20261104, practice: false }), 'advance');
 });
 
 test('the picks are saved and loaded; an unknown tactic in a save is dropped, and a save from before has none', () => {

@@ -91,7 +91,7 @@ test("the data: five parts and pieces (Q9), Duchess at the Sanctum, a binding wi
   assert.deepEqual(gorm.opens, { kind: 'army', army: 'infernal' });
   assert.deepEqual(gorm.parts.map((p) => p.goal.kind), ['bossDown', 'battle', 'tally', 'clearArmy', 'wavesWon']);
   assert.ok(gorm.parts.every((p) => p.reward.chest === 'bronze' && PIECES.has(p.piece.id)));
-  assert.equal(PIECES.size, 30);
+  assert.equal(PIECES.size, 25, 'five chains of five pieces (CALAMITY-GONE took Vaelkhar\'s)');
   assert.equal(gorm.binding!.at(-1)!.beat, 'bound');
   assert.ok(!gorm.binding!.some((b) => b.beat === 'horn' || b.beat === 'hornFull'));
   const lines = gorm.prologue!.shots.flatMap((s) => s.lines ?? []);

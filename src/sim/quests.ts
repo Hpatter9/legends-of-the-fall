@@ -1,6 +1,5 @@
 import { spellsOpen } from './castle';
 import { winKing } from './kingsOwned';
-import { questShown } from './hiddenModes';
 import { welcomeMythic } from './mythicProgression';
 // Quests (batch 1 of the quests and Eidolons design, `docs/notes/quests-summons-design.md`, and batch 1b: repeats, drops, the hundred
 // and thirty quests and their givers): the givers' offers, taking one, dropping one, the goals counted after each settled fight, and
@@ -10,9 +9,9 @@ import { welcomeMythic } from './mythicProgression';
 // QUEST-BOARD (the owner's ask, `docs/notes/quest-board.md`; the board's own rules are in `questBoard.ts`):
 // - **The waiting pool** (`QuestState.offers`) holds every quest that may go up, in a fixed order: `refreshOffers` adds each quest that
 //   has come open (its needs met, the part before it handed in, heroes to do it owned, a repeatable's cooldown run) at the pool's foot,
-//   uniques before repeatables and the slots taken in turn (`poolOrder`); nothing is drawn by chance and nothing expires. Two slots come
-//   after a fight instead: spoils found on an army's boss, and the rift's voice when a Calamity guardian falls (`offerAfterFight`, its
-//   own side stream of the run's seed and the wave), also at the pool's foot.
+//   uniques before repeatables and the slots taken in turn (`poolOrder`); nothing is drawn by chance and nothing expires. One slot comes
+//   after a fight instead: spoils found on an army's boss (`offerAfterFight`, its own side stream of the run's seed and the wave), also
+//   at the pool's foot.
 // - **A quest that needs particular heroes** (its goal's riders, or a patron who gives it) is not offered until the player owns heroes
 //   who could do it (the owner's rule).
 // - **Six papers** are up on the board (`BOARD_SLOTS`), each a quest under way at once (`QuestState.active`). A paper is pinned from the
@@ -35,7 +34,6 @@ import { mvpOf } from './fightStats';
 import { keyOf, ultimateOf } from './abilities';
 import { levelOfKind } from './levels';
 import type { Meta } from './meta';
-import { modeOpen } from './modeUnlock';
 import { matchOf } from './armyWeakness';
 import { roadOpen } from './road';
 import { Rng, hashSeed, mixSeed } from './rng';
@@ -47,7 +45,6 @@ import { grantTomes } from './tomes';
 import { giveShards } from './unlock';
 import { grantBook } from './books';
 import { isSecret } from './secretHeroes';
-import { ascCleared } from './ascension';
 import { gotOf, totalOf } from './codex';
 import { COMBOS } from './combos';
 import { chestHoldsStones, rewardOf } from './questPay';
@@ -80,9 +77,8 @@ const AFTER_SALT = 0x9e5a;
 export const BOARD_SLOTS = 6;
 /** QUESTS-3: a quest that failed (an old save's: since QUEST-BOARD a quest past its days starts again instead) was back after this many days. */
 export const FAIL_COOLDOWN = 3;
-/** How likely a boss win turns up spoils, and a guardian's fall the rift's voice (the design). */
+/** How likely a boss win turns up spoils (the design). */
 export const SPOILS_CHANCE = 1 / 3;
-export const RIFT_CHANCE = 1 / 2;
 
 export interface QuestActive {
   id: string;
@@ -187,15 +183,13 @@ export function needMet(m: Meta, n: Need): boolean {
     case 'tier':
       return tierCleared(m, n.tier);
     case 'mode':
-      return n.mode === 'road' ? roadOpen(m) : modeOpen(m, n.mode);
+      return roadOpen(m);
     case 'duchess':
       return !!(m.duchessTaps || m.duchessLucky || m.duchessHay);
     case 'spell':
       return !!m.spellbook?.owned.includes(n.id as never);
     case 'spellbook':
       return spellsOpen(m);
-    case 'ascension':
-      return ascCleared(m) >= n.n;
     case 'bestiary':
       return gotOf(m, 'bestiary') >= Math.ceil(totalOf('bestiary') * n.share);
     case 'all':
@@ -285,8 +279,6 @@ export function canOffer(m: Meta, q: QuestDef, date?: number): boolean {
   if (s && (s.active.some((a) => a.id === q.id) || s.offers.some((o) => o.id === q.id))) return false;
   if (!isRepeat(q) && s?.done.includes(q.id)) return false;
   if (q.after && !s?.done.includes(q.after)) return false;
-  // (the Calamity is hidden for now: a quest that needs it is never offered)
-  if (!questShown(q)) return false;
   // (QUESTS-3: a quest that failed waits out its cooldown)
   const failed = s?.failed?.[q.id];
   if (failed && date !== undefined && dayNumber(date) - dayNumber(failed) < FAIL_COOLDOWN) return false;
@@ -295,8 +287,8 @@ export function canOffer(m: Meta, q: QuestDef, date?: number): boolean {
 
 export const slotOf = (q: QuestDef): GiverSlot => q.slot ?? GIVERS[q.giver].slot;
 
-/** The after-fight slots (spoils, the rift) are not pooled with the rest: a fight turns them up (`offerAfterFight`). */
-const pooled = (q: QuestDef): boolean => slotOf(q) !== 'spoils' && slotOf(q) !== 'rift';
+/** The after-fight slot (spoils) is not pooled with the rest: a fight turns it up (`offerAfterFight`). */
+const pooled = (q: QuestDef): boolean => slotOf(q) !== 'spoils';
 
 /**
  * QUEST-BOARD: the fixed order quests join the waiting pool in: each slot's quests in their own order (the uniques before the
@@ -326,7 +318,7 @@ export function refreshOffers(m: Meta, date: number, pool: readonly QuestDef[] =
   const before = s.offers.length;
   s.offers = s.offers.filter((o) => {
     const q = pool.find((d) => d.id === o.id);
-    return !!q && heroesOwnedFor(m, q) && questShown(q);
+    return !!q && heroesOwnedFor(m, q);
   });
   if (s.offers.length !== before) changed = true;
   if (offerTales(m, date, pool)) changed = true;
@@ -350,19 +342,18 @@ export function offerTales(m: Meta, date: number, pool: readonly QuestDef[] = QU
 }
 
 /**
- * The offers a settled fight may turn up (the slots drawn `after` a fight): spoils on an army's boss wave won (about one in three),
- * the rift's voice on a Calamity guardian felled (about one in two). Drawn from the run's seed and the wave on a side stream, so the
+ * The offers a settled fight may turn up (the slot drawn `after` a fight): spoils on an army's boss wave won (about one in three). Drawn from the run's seed and the wave on a side stream, so the
  * same fight always finds the same; dated the day the board was last drawn (none before the tavern has been seen). Returns the ids
  * offered.
  */
 export function offerAfterFight(m: Meta, f: QuestFight, runSeed: number, stage: number, pool: readonly QuestDef[] = QUESTS): string[] {
   const s = m.quests;
   if (!s?.day || !f.won || !f.boss) return [];
-  const slot: GiverSlot | null = f.mode === 'army' ? 'spoils' : f.mode === 'calamity' && f.map ? 'rift' : null;
-  if (!slot) return [];
+  if (f.mode !== 'army') return [];
+  const slot: GiverSlot = 'spoils';
   if (s.offers.filter((o) => slotOf(questById(o.id) ?? QUESTS[0]) === slot).length >= SLOT_RULES[slot].cap) return [];
   const rng = new Rng(mixSeed(m.seed, AFTER_SALT, runSeed, stage, SLOTS.indexOf(slot)));
-  if (!rng.chance(slot === 'spoils' ? SPOILS_CHANCE : RIFT_CHANCE)) return [];
+  if (!rng.chance(SPOILS_CHANCE)) return [];
   const felled = f.bosses ?? [];
   const open = pool.filter((q) => slotOf(q) === slot && canOffer(m, q, s.day) && (!q.from || q.from.some((b) => felled.includes(b))));
   // (a unique quest first, with a share of the finds for the repeatables, as the day's draws once were)
@@ -582,10 +573,8 @@ export interface QuestFight {
   stats?: readonly QuestStat[];
   /** The MVP's kind (a won fight with tallies). */
   mvp?: string;
-  /** It ended a run cleared (an army's last wave, a calamity's last guardian). */
+  /** It ended a run cleared (an army's last wave). */
   cleared?: boolean;
-  /** The map of the Calamity guardian felled in it (1 to 6), if one was. */
-  map?: number;
   /** The quest battle this fight won (its last wave), if it did. */
   battle?: string;
   /** QUESTS-3: the run this fight was in (its seed), whether the run is over now, the party's falls (what burnt a heart before TEN-LIVES) and the outside help (sellswords, guests) hired in it so far. */
@@ -633,7 +622,7 @@ export interface FightExtra {
   ults?: readonly string[];
 }
 
-const modeOf = (k: string | undefined): FightMode | undefined => (k === 'army' || k === 'daily' || k === 'tower' || k === 'calamity' || k === 'road' ? k : undefined);
+const modeOf = (k: string | undefined): FightMode | undefined => (k === 'army' || k === 'daily' || k === 'road' ? k : undefined);
 
 /** A settled fight's facts, from what the achievements are checked with (and the page's tallies, when it has them). */
 export function questFightOf(c: AchievementCtx, extra: FightExtra = {}): QuestFight {
@@ -644,11 +633,9 @@ export function questFightOf(c: AchievementCtx, extra: FightExtra = {}): QuestFi
   const army = run.mode?.kind === 'army' ? run.mode.army : undefined;
   const fixed = waveArmyOf(run);
   const bossFoes = units.filter((u) => u.side === 'foe' && isBoss(u.def));
-  const boss = (fixed ? !!fixed.waves[c.stage - 1]?.boss : run.tower ? run.tower.cur?.kind === 'boss' : isBossRun(run, c.stage)) || bossFoes.length > 0;
+  const boss = (fixed ? !!fixed.waves[c.stage - 1]?.boss : isBossRun(run, c.stage)) || bossFoes.length > 0;
   const daily = run.mode?.kind === 'daily' && !run.mode.practice;
   const mode = modeOf(run.mode?.kind);
-  // (a Calamity guardian felled: its map, from its kind, `calBoss1` to `calBoss6`)
-  const guardian = Math.max(0, ...bossFoes.filter((u) => !u.alive && /^calBoss\d$/.test(u.def)).map((u) => Number(u.def.slice(7))));
   const stats = extra.stats?.map((s) => ({ kind: s.kind, dealt: s.dealt, healed: s.healed, taken: s.taken, kills: s.kills }));
   const mvp = c.won && extra.stats ? mvpOf(extra.stats)?.kind : undefined;
   const spells = (b?.log ?? []).flatMap((e) => (e.kind === 'spell' ? [e.id as string] : []));
@@ -676,7 +663,6 @@ export function questFightOf(c: AchievementCtx, extra: FightExtra = {}): QuestFi
     ...(stats ? { stats } : {}),
     ...(mvp ? { mvp } : {}),
     cleared: c.won && !!run.cleared,
-    ...(guardian ? { map: guardian } : {}),
     ...(run.mode?.kind === 'quest' && c.won && run.cleared ? { battle: run.mode.quest } : {}),
     run: run.seed,
     runOver: run.over || !!run.cleared,
@@ -765,10 +751,6 @@ export function goalGain(g: Goal, f: QuestFight): number {
       return f.team && (!g.combo || f.team === g.combo) && condMet(g, f) ? 1 : 0;
     case 'mvp':
       return f.won && f.mvp && fits(g.by, f.mvp) && condMet(g, f) ? 1 : 0;
-    case 'calGuardian':
-      return f.won && f.mode === 'calamity' && f.map !== undefined && f.map >= (g.map ?? 0) && condMet(g, f) ? 1 : 0;
-    case 'calClear':
-      return f.won && f.cleared && f.mode === 'calamity' && condMet(g, f) ? 1 : 0;
     case 'roadStretch':
       return f.won && f.cleared && f.mode === 'road' && condMet(g, f) ? 1 : 0;
     case 'battle':

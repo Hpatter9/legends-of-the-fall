@@ -29,11 +29,11 @@ The rules are pure, in `src/coolRules.ts` (tested in `test/cool-run.test.ts`); `
      pace;
    - the scenes' light layers (`render/ambientLayer.ts`, through `motionPlan`'s new `fps`), the auras in the menus
      (`render/auraCanvas.ts`) and the summoning's show (`summonFx.ts`);
-   - the wave recap's levels (`jrpgRecapView.ts`) and the sanctuary's moves (`sanctuaryView.ts`).
+   - the wave recap's levels (`jrpgRecapView.ts`).
 
-   Left as they were: the Calamity map's loop (`calMap.ts`, already 25 a second on a timer), the hero reveal's sprite
+   Left as they were: the hero reveal's sprite
    (`render/revealSprite.ts`, which draws only when its frame changes), and the brief one-off tweens of under two seconds
-   (`towerView.ts`, `calClear.ts`, `questComplete.ts`, `duchessFightView.ts`).
+   (`towerView.ts`, `questComplete.ts`, `duchessFightView.ts`).
 2. **Resolution two at most.** The main stage and the cinematics are drawn at `min(2, devicePixelRatio)`, or 1.5 with the
    battery saver (`stageRes`). The resolution follows the saver live (`renderer.resize`). The aura canvases, the scenes' light
    layers and the Eidolon calls' canvases were already at two (1.5 saver). The camp's canvas holds its scene one to one. The

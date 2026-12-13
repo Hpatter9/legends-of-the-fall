@@ -425,16 +425,10 @@ const writeIndexHtml = () => {
             readFileSync('src/tokens.css', 'utf8') +
             readFileSync('src/pixel.css', 'utf8') +
             readFileSync('src/equip.css', 'utf8') +
-            readFileSync('src/rogue.css', 'utf8') +
             readFileSync('src/twists.css', 'utf8') +
-            readFileSync('src/eliteSets.css', 'utf8') +
             readFileSync('src/talents.css', 'utf8') +
             readFileSync('src/codex.css', 'utf8') +
             readFileSync('src/awaken.css', 'utf8') +
-            readFileSync('src/calmap.css', 'utf8') +
-            readFileSync('src/dungeonMap.css', 'utf8') +
-            readFileSync('src/sanctuary.css', 'utf8') +
-            readFileSync('src/altarClear.css', 'utf8') +
             readFileSync('src/campPlaces.css', 'utf8') +
             readFileSync('src/daily.css', 'utf8') +
             readFileSync('src/cinematics.css', 'utf8') +

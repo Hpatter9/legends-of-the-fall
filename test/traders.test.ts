@@ -1,20 +1,18 @@
-// The visiting traders (docs/notes/shop-traders.md): Rustam Saffar's weekly caravan and the Gloaming Dealer after a guardian falls.
-// Which day each save meets the caravan, its stock (same all week, a new one each week, Rare book / ore / relic shards, on its own
-// stream; KEPT-RELICS 5 took its two Epic pieces, their draws still thrown away), the Dealer's coming and stock, buying and its reasons,
-// standing gates, lines, and saves.
+// The visiting trader (docs/notes/shop-traders.md): Rustam Saffar's weekly caravan. Which day each save meets it, its stock (same all
+// week, a new one each week, Rare book / ore / relic shards, on its own stream; KEPT-RELICS 5 took its two Epic pieces, their draws still
+// thrown away), buying and its reasons, standing gates, lines, and saves. (CALAMITY-GONE: the Gloaming Dealer came after a Calamity's
+// guardian fell, and went with it; an old save's record of him is dropped as the stall is read.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bookById } from '../src/sim/bookData';
 import { copiesOf } from '../src/sim/books';
 import { oresOf } from '../src/sim/awakenMats';
 import { startedMeta, type Meta } from '../src/sim/meta';
-import { calamityRun } from '../src/sim/modes';
-import { settleTower } from '../src/sim/tower';
 import { readStall, stockOf } from '../src/sim/stall';
 import { mixSeed, Rng } from '../src/sim/rng';
 import { ORE_TRAITS, oreOf } from '../src/sim/awakenMats';
 import {
-  buyFromTrader, caravanDay, caravanHere, caravanIn, caravanStock, gloamingHere, gloamingStock, noteGuardians, readTrade, traderLine, weekOf, weekdayOf, whyNotBuyFrom,
+  buyFromTrader, caravanDay, caravanHere, caravanIn, caravanStock, readTrade, traderLine, weekOf, weekdayOf, whyNotBuyFrom,
 } from '../src/sim/traders';
 
 const meta = (seed = 21): Meta => {
@@ -77,11 +75,10 @@ test('the ore is the one the caravan brought when it carried two Epic pieces: th
   }
 });
 
-test('the caravan and the Dealer draw on their own streams (the stall’s stock is untouched)', () => {
+test('the caravan draws on its own stream (the stall’s stock is untouched)', () => {
   const m = meta();
   const before = JSON.stringify(stockOf(m, 20261102));
   caravanStock(m, 20261102);
-  gloamingStock(m);
   assert.equal(JSON.stringify(stockOf(m, 20261102)), before);
 });
 
@@ -125,59 +122,9 @@ test('buying from the caravan: only on its day, once a ware, with reasons, stand
   assert.equal(whyNotBuyFrom(m, 'caravan', st2[1], next), null);
 });
 
-test('the Dealer comes after a guardian falls, for the rest of that day only, and each fall draws a new stock', () => {
-  const m = meta();
-  assert.equal(gloamingHere(m, 20261102), false);
-  noteGuardians(m, 0);
-  assert.equal(gloamingHere(m, 20261102), false);
-  noteGuardians(m, 2);
-  assert.equal(m.stall!.guardians, 2);
-  assert.equal(gloamingHere(m, 20261102), true);
-  assert.equal(gloamingHere(m, 20261102), true);
-  assert.equal(gloamingHere(m, 20261103), false);
-  const first = gloamingStock(m);
-  assert.deepEqual(first, gloamingStock(m));
-  noteGuardians(m, 1);
-  assert.equal(gloamingHere(m, 20261110), true);
-  // (each fall draws afresh: with the gear gone his wares are a book from a short list and a relic's shards, so two visits can bring the
-  //  same, but across saves the draws differ)
-  let differ = 0;
-  for (let seed = 1; seed <= 20; seed++) {
-    const s = meta(seed);
-    noteGuardians(s, 2);
-    const a = JSON.stringify(gloamingStock(s));
-    noteGuardians(s, 1);
-    if (JSON.stringify(gloamingStock(s)) !== a) differ++;
-  }
-  assert.ok(differ >= 5, `${differ} of 20 saves met new wares`);
-});
-
-test('the Dealer sells a universal Rare book and Legendary relic shards, asking no standing, and not the same twice', () => {
-  const m = meta();
-  noteGuardians(m, 1);
-  const day = 20261102;
-  assert.ok(gloamingHere(m, day));
-  const [book, relic] = gloamingStock(m);
-  assert.ok(book.type === 'book' && bookById(book.book)!.rarity === 'rare' && bookById(book.book)!.kind === 'universal');
-  assert.equal(whyNotBuyFrom(m, 'gloaming', book, day), null);
-  const crowns = m.crowns;
-  assert.equal(buyFromTrader(m, 'gloaming', book.key, day)!.type, 'book');
-  assert.equal(m.crowns, crowns - book.price);
-  assert.equal(whyNotBuyFrom(m, 'gloaming', book, day), 'Sold out');
-  if (relic) assert.equal(relic.type, 'relic');
-  assert.equal(buyFromTrader(m, 'gloaming', book.key, day), null);
-  // (gone the next day)
-  assert.equal(buyFromTrader(m, 'gloaming', book.key, 20261103), null);
-  // (another guardian, another visit with its own wares to buy)
-  noteGuardians(m, 1);
-  gloamingHere(m, 20261110);
-  const again = gloamingStock(m);
-  assert.equal(whyNotBuyFrom(m, 'gloaming', again[0], 20261110), null);
-});
-
 test('the traders’ lines are in the game’s voice and the same on a reload', () => {
   const m = meta();
-  for (const t of ['caravan', 'gloaming'] as const) {
+  for (const t of ['caravan'] as const) {
     assert.equal(traderLine(m, t, 20261102), traderLine(m, t, 20261102));
     assert.equal(traderLine(m, t, 20261102, true), traderLine(m, t, 20261102, true));
     assert.ok(traderLine(m, t, 20261102).length > 10);
@@ -186,36 +133,16 @@ test('the traders’ lines are in the game’s voice and the same on a reload', 
   assert.ok(lines.size > 1);
 });
 
-test('saves: the trade record, guardians and the Dealer’s day are kept, nonsense dropped, and an old stall record loads as before', () => {
+test('saves: the trade record is kept, nonsense and the Gloaming Dealer\'s old record dropped, and an old stall record loads as before', () => {
   const m = meta();
   const day = days(7).find((d) => caravanHere(m, d))!;
-  noteGuardians(m, 1);
-  gloamingHere(m, day);
   buyFromTrader(m, 'caravan', caravanStock(m, day)[1].key, day);
   const back = readStall(JSON.parse(JSON.stringify(m.stall)))!;
   assert.deepEqual(back.trade, m.stall!.trade);
-  assert.equal(back.guardians, 1);
-  assert.equal(back.gloaming, day);
-  assert.equal(readTrade({ caravan: { visit: 'x', sold: {} }, gloaming: { visit: 3, sold: { a: 'b', c: 2 } } })!.gloaming!.sold.c, 2);
-  assert.equal(readTrade({ caravan: { visit: 'x', sold: {} } }), undefined);
+  assert.deepEqual(readTrade({ caravan: { visit: 3, sold: { a: 1 } }, gloaming: { visit: 3, sold: { c: 2 } } }), { caravan: { visit: 3, sold: { a: 1 } } });
+  assert.equal(readTrade({ caravan: { visit: 'x', sold: {} }, gloaming: { visit: 3, sold: { a: 'b', c: 2 } } }), undefined);
   assert.equal(readTrade(7), undefined);
-  const old = readStall({ day: 20261031, sold: {}, spent: 100 })!;
+  const old = readStall({ day: 20261031, sold: {}, spent: 100, guardians: 2, gloaming: 20261030, dealerDue: 20261031 })!;
   assert.equal(old.trade, undefined);
-  assert.equal(old.guardians, undefined);
-});
-
-test('a Calamity settled with guardians felled brings the Dealer; one lost on its first map does not', () => {
-  const settled = (bosses: number): Meta => {
-    const m = meta();
-    const run = calamityRun(5, m, 'knight');
-    run.over = true;
-    run.tower!.bosses = bosses;
-    settleTower(m, run);
-    return m;
-  };
-  const won = settled(2);
-  assert.equal(won.stall?.guardians, 2);
-  assert.equal(gloamingHere(won, 20261102), true);
-  const none = settled(0);
-  assert.equal(gloamingHere(none, 20261102), false);
+  assert.ok(!('guardians' in old) && !('gloaming' in old) && !('dealerDue' in old), 'the Dealer\'s days are dropped');
 });

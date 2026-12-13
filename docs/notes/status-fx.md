@@ -41,7 +41,7 @@ board as a player does, the fight held still at the moment).
 - **`AILMENT_SWITCH.on`** (a dev safety, on in the game). Off, every function does exactly what the old code did (one
   damage over time, the holds and slows as they were). **Step one's proof:** `test/ailments-identical.test.ts` plays
   seeded fights of every mode (80 field fights at level 1 and 80 at level 30, every boss band, the armies' own foes,
-  every king's spell cast, five lands, four army runs, a daily, the spire and a Calamity), and with the
+  every king's spell cast, five lands, four army runs, a daily and the spire), and with the
   switch off their event logs and end states hash exactly as on main before the change
   (`test/fixtures/ailment-logs.json`, recorded on main's rules, `tools/status-fx/logs.mjs`). The few foe strengths the
   balance pass moved afterwards are put back to main's inside that test.
@@ -80,7 +80,7 @@ Dragon Breath, crits' bleeds, the Hunter's bites, the Hex, Soul Harvest, Plague 
 
 **Foes' blows** (`blowRiders`): skeletons, spearmen, bone archers, marksmen and the Bone Captain poison one blow in five;
 the Lich King's blows chill (frost); the Shaman King's shock; the Forge Titan's burn; the werewolf packs and the Alpha
-bleed. Nyssa's Venom and the Calamity's Blight poison instead of cursing. The crystal golems' Shard Burst and Storm and the
+bleed. Nyssa's Venom poisons instead of cursing. The crystal golems' Shard Burst and Storm and the
 Lich King's Soul Nova freeze. The Ranger's Poisoned Tips talent poisons instead of bleeding.
 
 **The ground:** lava sets the walker burning (its step's sear halved, `LAVA_BURN`); hot coals burn a little; water and
@@ -101,7 +101,7 @@ was 13 points above the roster).
 
 | Type | Immune | Half as long |
 | --- | --- | --- |
-| Fire beings (imps, demons, the Demon Lord, Devil Leader, Magma Golem, Forge Titan, Cindra, Vexor, the Nine-Tailed Fox, the fiery Calamity bosses, the Queen Dragoon) | Burning | Chilled, Frozen |
+| Fire beings (imps, demons, the Demon Lord, Devil Leader, Magma Golem, Forge Titan, Cindra, Vexor, the Nine-Tailed Fox, the Queen Dragoon) | Burning | Chilled, Frozen |
 | Undead (skeletons, the Bone Captain, the Lich King, wraiths, the Hollow Knight; the Shambler, Mummy, Reaper, Dread Pirate) | Poisoned, Bleeding, Feared | — |
 | Golems (all, the Colossus, the Titan, the Iron Warden) | Poisoned, Bleeding, Feared | Stunned |
 | Machines (Rifle Bot, Siege Bot, Arc Blade, Juggernaut) | Poisoned, Bleeding, Feared | (sparks x1.5) |
@@ -110,7 +110,7 @@ was 13 points above the roster).
 | Treants | Bleeding | (burn x1.5) |
 | Decoys, the Standard | everything | — |
 
-**Bosses** (a boss kind, a Calamity boss, or a band's leader drawn bigger): every ailment half as long; never feared; hard
+**Bosses** (a boss kind or a band's leader drawn bigger): every ailment half as long; never feared; hard
 control (frozen, stunned, silenced, charmed) with diminishing returns: the first half, a second within 10 s a quarter, a
 third an eighth, then immune to it for 10 s; a shatter takes at most 6% of its health. A shrugged-off ailment shows
 "Immune".
@@ -138,8 +138,7 @@ third an eighth, then immune to it for 10 s; a shatter takes at most 6% of its h
 
 Measured with `sh tools/status-fx/measure.sh <dir>` on both (each part is the game's own tool, seeded): parity
 `tools/kits/tune.mjs` (12000 fights), the daily `ult-charge/run.mjs
---only daily` (60 dates for the levelled save) and `dailyRate` (60 dates, fresh save), the Calamity `balance --calamity`
-(100 runs), the armies `army-pace/run.mjs normal|stars` (8 saves).
+--only daily` (60 dates for the levelled save) and `dailyRate` (60 dates, fresh save), the armies `army-pace/run.mjs normal|stars` (8 saves).
 
 | Measure | Before | After | Target |
 | --- | --- | --- | --- |
@@ -147,7 +146,6 @@ Measured with `sh tools/status-fx/measure.sh <dir>` on both (each part is the ga
 | Parity, level 30 (stage 78) | 49.7%, none beyond 6, none beyond 4 | 51.6%, none beyond 6, none beyond 4 (spread 6.9) | every hero within 6 |
 | Daily, levelled save, level 30 / 50 (60 dates) | 70% / 75% | 68% / 72% | about 66–75% |
 | Daily, fresh save, with hearts / without | 73% / 55% | 70% / 50% | about 66–75% with hearts |
-| Calamity, maps felled 1–6 | 91/79/65/51/51/16% | 91/85/63/54/52/14% | as before |
 | Army Normal, tries: Infernal at 45/55/65 | 15.0/6.5/1.6 | 10.5/7.0/1.9 | just before the first army's stars (55–65) |
 | Yokai at 55/65/75 | 25.8/8.1/3.6 | 23.1/14.5/2.1 | after the stars |
 | Golems at 55/65/75 | 26/11.3/4.1 | 26/11.1/3.4 | after the stars |
@@ -167,7 +165,6 @@ tool's eight saves at the cliff near its `start` swing from 6 to 17 tries, so it
 | Rotting Touch | (poison designed) | a curse, as on main | section 3 |
 | Plague Tide `tuned.power` (`ultimates.ts`) | 0.99 | 0.9 | its curse now turns the foes' healing to harm: the Shambler was 5.0 above at level 30 (now about +1) |
 | Infernal Host Normal `start` (`armies.ts`) | 10 | 9.4 | the boss rules and the fire-proof imps made it 11.5 tries at 55; kept above the Ogre Clans' 9.3 |
-| Calamity `CAL_SCALE.bossHp` (`calamity.ts`) | 1 | 0.75 | the boss rules took 8–11 points off maps 3–6 |
 | Daily `DAILY_ANSWER.ult` (`modes.ts`) | 0.17 | 0.15 | the boss of the day under the boss rules took a levelled save to 60–62% |
 
 ## Tests
@@ -191,7 +188,7 @@ tool's eight saves at the cliff near its `start` swing from 6 to 17 tries, so it
 - Sim: new `src/sim/ailments.ts`, `ailmentSources.ts`, `ailmentKeys.ts`; hooks in `battle.ts` (`battleTap`, the step,
   `hurt`'s shatter, the ground, fear), `abilities.ts`, `spells.ts`, `hazards.ts`, `orders.ts`, `ultimates.ts`, `combos.ts`,
   `duoCombos.ts`, `equipFx.ts`, `tierSkills.ts`, `duchessBleat.ts`, `kits/*.ts`; tuning in `armies.ts`,
-  `calamity.ts`, `modes.ts`, `ultimates.ts`.
+  `modes.ts`, `ultimates.ts`.
 - Page: new `src/render/ailmentLayer.ts`; `statusStyles.ts`, `statusArt.ts`, `unitView.ts`, `fx.ts`, `fxRules.ts`,
   `soundRules.ts`, `chainView.ts`. The phase A prototype (`statusMock.ts`, `window.__statusMock`) is gone.
 - Tools: `tools/status-fx/` (`logs.ts`/`logs.mjs` the fingerprints, `measure.sh` the balance, `shots.mjs` the pictures,

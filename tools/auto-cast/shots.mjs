@@ -11,7 +11,7 @@ const PORT = Number(process.env.PORT ?? 9031);
 const srv = serve('out/web', PORT);
 const br = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const PARTY = ['knight', 'samurai', 'archer', 'wizard', 'cleric'];
-const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'retry', 'recycle', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'autoReplay'];
+const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'retry', 'recycle', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'autoReplay'];
 const out = [];
 try {
   for (const [w, h] of [[393, 852], [360, 780], [412, 915]].filter(([w]) => !process.env.SIZES || process.env.SIZES.split(',').includes(String(w)))) {

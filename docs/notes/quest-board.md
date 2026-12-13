@@ -13,7 +13,7 @@ blank till you leave the quest board and come back. The second part of a quest w
 - **The waiting pool** is `QuestState.offers`, in the order its papers go up. `refreshOffers` adds every quest that has come open at the
   pool's foot: its needs met, the part before it handed in, heroes to do it owned, a repeatable's cooldown run. Within each giver's slot the
   uniques come before the repeatables, and the slots take turns, one quest each (`poolOrder`), so the papers that go up are of every kind.
-  Nothing is drawn by chance and nothing expires. The day's draws, their caps and their days are gone. Spoils and the rift's voice still
+  Nothing is drawn by chance and nothing expires. The day's draws, their caps and their days are gone. Spoils still
   come only after a fight (`offerAfterFight`), and also join at the pool's foot.
 - **Opening the board** (`openBoard`) pins the pool's head into each empty place, in order. Nothing else pins: a paper torn down leaves
   its place empty while the board stays open, and it fills when the board is left and opened again.

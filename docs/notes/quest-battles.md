@@ -2,8 +2,8 @@
 
 Batch 2 of the owner-approved design in [quests-summons-design.md](quests-summons-design.md) ("Quest battles", and the owner's
 decisions at its end): a quest can open a one-off battle of its own, with a short story, a required cast of named heroes, its own land,
-waves and boss, its own seed and its own save slot. Eleven of them, each opened by a quest from a fitting giver. Every existing fight
-plays out the same: nothing new draws from a fight's streams, and army runs, dailies, the spire and the Calamity are untouched.
+waves and boss, its own seed and its own save slot. Ten of them, each opened by a quest from a fitting giver. Every existing fight
+plays out the same: nothing new draws from a fight's streams, and army runs and dailies are untouched.
 
 ## The rules (`src/sim/questBattles.ts`, `src/sim/questRun.ts`; data in `src/sim/questBattleData.ts`, `src/sim/questData/battles.ts`)
 
@@ -35,7 +35,7 @@ plays out the same: nothing new draws from a fight's streams, and army runs, dai
   (`m.bosses` is left alone). **Losing** costs nothing: the result card's **Try again** begins a new try at once with a new seed and the
   same party; **Leave** goes to the quest log, where its Fight waits.
 - **The save**: a quest battle has its own run slot, `legends.questRun` (`SLOT_KEYS.quest`), so starting one never ends a saved army
-  run, daily, spire or Calamity run, and they never end it; one at a time (a new try replaces a saved one; the log's Fight reads
+  run or daily, and they never end it; one at a time (a new try replaces a saved one; the log's Fight reads
   Continue for the one saved). Start over wipes it too (`SAVE_KEYS`). `Meta.quests` gains `tries`, `won` and `told` (stories told),
   read safely by `readQuests` (battles no longer in the game dropped); a batch 1b save loads as it was. No version bump.
 
@@ -56,7 +56,7 @@ plays out the same: nothing new draws from a fight's streams, and army runs, dai
   lock, the result card, the boss's name), `src/party.ts`, `src/questLog.ts`, `src/questCard.ts`, `src/home.ts` (`onQuestBattle`,
   `questSaved`), `src/questBattles.css` (in `build.mjs`), `#qbLeave` in `src/index.html`.
 
-## The eleven battles
+## The ten battles
 
 | Battle | Quest (giver) | Opens | Cast | Land | Waves | Boss | A line of story |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -69,7 +69,6 @@ plays out the same: nothing new draws from a fight's streams, and army runs, dai
 | The Swept Floor | The Sweeper (the pilgrim), after The Pilgrim's Last Mile | 5 armies | Selam or Linnea | temple | 1 | The Sweeper (the Minotaur Champion) | The Sweeper: "BOOTS." |
 | The Audit | The Audit (Zofia), after The Small Print | 4 armies | Zofia; only Caster, Arcanist or Mystic heroes | swamp | 2 | Mr Quill (the Demon Lord) | "Clause nine, sub-clause hell: a show of strength, by readers only." |
 | The Midnight Recital | The Encore (a notice), after A Recital at Midnight | - | Lovell | graveyard | 4 | The Conductor (the Lich King) | The Conductor: "Too slow. FORTISSIMO." |
-| Karnok's Door | One More Door (the rift), after At the Last Door | the Calamity open | Vesper | crystal | 5 (a mid-boss at 4) | The Door That Was Karnok (the Demon Lord) | "Karnok fell. His door did not get the message." |
 | The White Wolf's Den | An Empty Den (the hunter), after The Last Hunt | the Beasts on Hard | Inti | forest | 3 | Old Tusk (the Boar King) | Inti: "Something heavy has moved in." |
 
 The design's worked examples The Kiln Road, The Frozen Meadow and Under the Courtyard were Eidolon chain parts; they are built here as
@@ -96,7 +95,6 @@ army's fifteen waves: the Oni King's bridge needs 0.4, the Orcs' Kiln Road 1.75)
 | The Swept Floor | Ogre Clans wave 10 (45) | 1 | 0.72 | 35% | 60% |
 | The Audit | Wildwood wave 12 (22) | 2 | 0.75 | 20% | 65% |
 | The Midnight Recital | Wildwood wave 9 (22) | 4 | 0.72 | 20% | 50% |
-| Karnok's Door | Ogre Clans wave 14 (45) | 5 | 0.48 | 45% | 40% |
 | The White Wolf's Den | Ogre Clans wave 8 (45) | 3 | 0.65 | 35% | 55% |
 
 With the two hearts, so a party a little past the army that opens a battle wins it in about two tries, as the design asks (2 to 4 tries
@@ -121,7 +119,7 @@ at the expected level); the probe's party has no talents, so the later armies' p
 stories, the cast rule, hidden until owned (and never drawn), the fight's readiness, the army in shape and its strength, a try (its
 seed, the cast on the bench, the saved party untouched, the same try the same fight), the recycle guard, Duchess, the run slot (an
 army run untouched), winning and practice, losing and Try again, the save, the words, no road events). One existing test updated for
-the new requirement: `quests-content.test.ts` counts the hundred uniques of batch 1b apart from the eleven battle quests. The existing
+the new requirement: `quests-content.test.ts` counts the hundred uniques of batch 1b apart from the battle quests. The existing
 `settings.test.ts` (unchanged) caught that Start over must wipe `legends.questRun` too; fixed in `SAVE_KEYS`. The full `npm test`; `npm run web`.
 Screenshots by `tools/quest-battles/shots.mjs` at 393x852, 360x780 and 412x915 (reduced motion; the game's other cinematics off so the
 quest's own play; the fights hurried by thinning foes, a tool's shortcut):

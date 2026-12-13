@@ -179,13 +179,11 @@ test('a content hero joins at its tale’s end, once, and stays; no old mileston
   const m = fresh(8);
   assert.deepEqual(grantContent(m), []);
   // (SECRET-HEROES, HERO-TALES-2: the old endless mode's waves 20 and 40, the Beast Packs, the Undead Legion and Infernal Host on Hard, the Yokai
-  // on Elite, the Golem Forge on Hard, a Calamity cleared, its ascension 3 and half the bestiary no longer bring a hero: a tale does,
-  // `secret-heroes.test.ts`)
+  // on Elite, the Golem Forge on Hard and half the bestiary no longer bring a hero: a tale does, `secret-heroes.test.ts`)
   m.tower = 40;
   m.armies.beasts = { best: 15, won: 15, clears: 1, stars: {} };
   for (const a of ['undead', 'infernal', 'golems']) m.armies[a] = { best: 15, won: 15, clears: 3, stars: {}, hard: { 1: { won: 15, clears: 1 } } };
   m.armies.yokai = { best: 15, won: 15, clears: 1, stars: {}, hard: { 1: { won: 15, clears: 1 }, 2: { won: 15, clears: 1 } } };
-  m.calamity = { best: 6, clears: 5, asc: 3 };
   assert.deepEqual(grantContent(m), []);
   // (a tale handed in brings its hero, once)
   m.quests = { active: [], offers: [], done: ['taleThroneAppeal'] };

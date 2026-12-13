@@ -46,7 +46,7 @@ async function open(w, h, { reduced = false, video = null } = {}) {
     if (sessionStorage.getItem('be-set')) return;
     sessionStorage.setItem('be-set', '1');
     localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party, pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], tutorials: ['decree', 'castle', 'runes', 'hall', 'trial'], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'tower', 'castle', 'calamity'] }));
+    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party, pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], tutorials: ['decree', 'castle', 'runes', 'hall', 'trial'], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'castle'] }));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1 }));
   }, [PARTY, PARTY, xpAt(32)]);
@@ -210,7 +210,7 @@ for (const [w, h] of SIZES) {
     for (const [i, name] of ['Vorgrath the Hellbringer', 'Hrungar the Mountain', 'Brakka the Gorebound'].entries()) {
       await page.evaluate((name) => {
         const g = window.__game;
-        g.entranceView.open({ name, epithet: 'Bringer of the Last Flame', quote: 'Your last flame is mine to put out.', eyebrow: 'Calamity guardian' }, false, false);
+        g.entranceView.open({ name, epithet: 'Bringer of the Last Flame', quote: 'Your last flame is mine to put out.', eyebrow: 'Warband boss' }, false, false);
         g.entranceView.frame(1, 'in');
       }, name);
       await page.waitForTimeout(500);

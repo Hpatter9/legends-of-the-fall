@@ -6,7 +6,7 @@ ultimates fire on their own (as before) and the king's equipped spells are cast 
 ## The switch
 
 - One switch, as before, at the end of the spell orbs' row (`FightHud.autoEl`, `src/fightHud.ts`), on every fight screen: army runs, the daily,
-  the spire, the Calamity and quest battles (all `main.ts`). It now reads AUTO, the switch, and a small
+  the spire and quest battles (all `main.ts`). It now reads AUTO, the switch, and a small
   **ULT+SPELL** line under it; its label and tip say "Auto: ultimates + spells". It is 4 px wider (50 px); CSS in `src/fightHud.css`.
 - It is kept where it always was, `Meta.ultAuto` (the old key, so a save that had Auto on has it on, now with the spells too). Auto-replay turns
   it on for its fights, as it did for the ultimates.
@@ -62,7 +62,7 @@ it so (Auto plays as a good player would), or should Auto's spells be held back 
 with spells cast?
 
 **The owner's answer (SPELLS-RETUNE, 0.292):** keep Auto as smart as it is and retune the game for a player who casts. `botSpells` is now on by
-default and the armies, tiers, daily and Calamity were retuned: `docs/notes/spells-retune.md`.
+default and the armies, tiers and daily were retuned: `docs/notes/spells-retune.md`.
 
 ## Checks
 

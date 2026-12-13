@@ -9,7 +9,6 @@ PIECES = [
     ('hester-stall', 'art-source/books-shop/stall/shop-stall.png', 76),
     ('hester', 'art-source/books-shop/people/hester-vane.png', 42),
     ('trader-caravan', 'art-source/books-shop/people/caravan-master.png', 42),
-    ('trader-dealer', 'art-source/books-shop/people/gloaming-dealer.png', 44),
 ]
 for name, src, tall in PIECES:
     im = Image.open(src).convert('RGBA')

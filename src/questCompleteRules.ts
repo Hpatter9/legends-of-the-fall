@@ -27,7 +27,6 @@ import { chainPartReward, CHAIN_STARS, rewardOf } from './sim/questPay';
 import { battleOfQuest } from './sim/questRun';
 import { activeDef, countOf, dayNumber, needOf, objectivesOf, timesDone, type BattleHow, type QuestActive } from './sim/quests';
 import { LENGTH_NAMES, lengthOf, partsOf, STAR_NAMES, starsOf, storyParts, type QuestLength } from './sim/questStars';
-import { questShown } from './sim/hiddenModes';
 import { fillLine, plainText } from './sim/sceneKit';
 import { isSecret } from './sim/secretHeroes';
 import { TOME_SIZES, tomeWords } from './sim/tomes';
@@ -257,7 +256,7 @@ const ordinal = (n: number): string => (n === 1 ? 'first' : n === 2 ? 'second' :
 export const clockOf = (ms: number): string => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`;
 
 /** The quest that follows this one in its story, if there is one the player can be given. */
-export const nextPart = (q: QuestDef): QuestDef | undefined => QUESTS.find((x) => x.after === q.id && questShown(x));
+export const nextPart = (q: QuestDef): QuestDef | undefined => QUESTS.find((x) => x.after === q.id);
 
 /** How long it took, from the day it was taken: nothing when the save does not know either day. */
 export function daysLine(took: number | undefined, today: number | undefined): string | undefined {

@@ -163,8 +163,8 @@ power grows one step (0.6, 0.75, 0.9). It never counts towards a set.
 | --- | --- | --- | --- | --- |
 | Head | **Crown of the Last King** | Worn by the keep's last king the night the walls held. It has never been cleaned. | Allies within 2 tiles get +1 AC; when the wearer falls, every ally is rallied. | The Golem Forge's first Mythic clear |
 | Head | **Mask of the Laughing Fox** | A trickster's mask that laughs on its own when a lie is told near it. | At the start the wearer and one ally are unseen for 3 s; a blow from unseen is a crit. | The Kitsune's lost technique chain |
-| Head | **Helm of Seven Winters** | Forged in a winter that lasted seven years. The steel is still cold. | Immune to slow and freeze; foes that strike the wearer are slowed. | The spire's act 7 guardian |
-| Torso | **The Ferryman's Coat** | The ferryman took coins from the dead. This is what he wore while he waited. | Once a fight the wearer refuses death and stands at 30% hp, unseen for 2 s. | The Calamity's third map boss |
+| Head | **Helm of Seven Winters** | Forged in a winter that lasted seven years. The steel is still cold. | Immune to slow and freeze; foes that strike the wearer are slowed. | - |
+| Torso | **The Ferryman's Coat** | The ferryman took coins from the dead. This is what he wore while he waited. | Once a fight the wearer refuses death and stands at 30% hp, unseen for 2 s. | - |
 | Torso | **Wyrmhide of Vaelkhar** | Cut from the great wyrm's own scales after its fall. It is warm to the touch. | +3 AC; fire and burning heal the wearer instead of hurting it. | Vaelkhar's heart, first time |
 | Torso | **Aegis of Saint Odile** | A nun held a bridge alone in this mail for a day and a night. | The wearer takes a third of every blow aimed at the weakest ally. | A Mythic Undead Legion clear |
 | Right hand | **Last Light** | A lantern-blade carried out of the first keep as it burned. It has never gone out. | Blows burn; each kill makes the wearer's next skill free. | The Infernal Host's first Legendary clear |
@@ -173,8 +173,8 @@ power grows one step (0.6, 0.75, 0.9). It never counts towards a set.
 | Left hand | **Shield of a Hundred Names** | Every soldier who carried it carved a name. There is room for one more. | Every 4th blow taken is turned aside; each one turned gives a 5% shield. | The Ogres' first Hard clear |
 | Left hand | **The Unwritten Book** | Its pages are blank until a hero reads them in battle. | Every skill the wearer casts fills 10% of its ultimate. | A Library at level 7 (Hester finds it) |
 | Left hand | **Bell of Ending** | Rung once at the end of every war. Nobody wants to be the one to ring it. | Once a fight, when the last foe of a wave is under 30%, every foe is stunned for 2 s. | The Yokai's first Mythic clear |
-| Feet | **Seven-League Boots** | The cobbler made them for a giant and forgot to tell the boots. | +2 jump, +20% move; the first step of a fight is a leap anywhere within 4 tiles. | The spire's act 4 guardian |
-| Feet | **Ashwalker Sabatons** | Worn across the burning plain and back. The soles are still smoking. | Immune to lava and burning; leaves fire where it walks. | The Calamity's first map, ascended |
+| Feet | **Seven-League Boots** | The cobbler made them for a giant and forgot to tell the boots. | +2 jump, +20% move; the first step of a fight is a leap anywhere within 4 tiles. | - |
+| Feet | **Ashwalker Sabatons** | Worn across the burning plain and back. The soles are still smoking. | Immune to lava and burning; leaves fire where it walks. | - |
 | Feet | **Slippers of the Moon Court** | Dance slippers from a court that only meets at full moon. | +12% dodge; a dodged blow gives 6 skill charge. | Hester's standing 3, once |
 | Belt | **Girdle of the Giant-King** | A belt from a king who wrestled mountains. It has to be taken in a long way. | +12% hp, +2 STR; the wearer cannot be knocked back or stunned. | The Beast Packs' first Legendary clear |
 | Belt | **Captain Rook's Bandolier** | A pirate's bandolier with six pockets and six debts. | Every 6th blow fires a free shot at the furthest foe for 80% of attack. | The Dread Pirate's quest |
@@ -284,7 +284,6 @@ drawing its one number from its own stream, so events, relics and foes play out 
 
 - **Every won wave:** one rune of level I (the kind from the side stream; a Keystone 1 in 15).
 - **A boss wave:** two runes, one of them level II; the first clear of a tier adds a Keystone II.
-- **The spire and the Calamity:** a plain floor one rune, an elite one of level II, a guardian or map boss two of level II.
 - **The road** (events, the merchant, the passing cart, the mystery rooms): what sold or gave a piece of gear now sells or gives runes.
   The merchant sells two runes (level I 25 gold, level II 60, plus 2 a stage), and the crossroads forge becomes the **rune-carver**: for
   gold, raise one rune a level, or recarve it to another kind of the same level.
@@ -348,14 +347,13 @@ its base now has). A run started after gets runes and no finds.
 - **After a won wave**, a hero who fell stands again at **50%** of its hp (`REVIVE_SHARE`) for the next wave. Heroes still standing
   are whole, as now. (Question 2 asks about carrying the survivors' wounds too.)
 - **After a lost wave** with hearts left, the wave is fought again with everyone whole, as now: the heart is the price.
-- Kept as `Run.wounds` (roster id to share of hp); a fight starts each hero at that share, as the spire already does
+- Kept as `Run.wounds` (roster id to share of hp); a fight starts each hero at that share
   (`battle.ts`'s start share). A hero not listed is whole.
-- **The spire and the Calamity** keep their own wounds (`FALLEN` 25%, campfires), and remedies work there too. (Question 3.)
 - **The page:** a wounded hero's bar on the bench is part filled with a bandage mark, and the wave card says "Aiko stands again at half."
 
 ### Remedies
 
-Lasting items bought with crowns, carried into a run and used between waves (in the spire and the Calamity, between fights).
+Lasting items bought with crowns, carried into a run and used between waves.
 
 | Remedy | What it does | Price | Where |
 | --- | --- | --- | --- |
@@ -465,8 +463,7 @@ heroes' kits first, each mode's own knobs next, global knobs last. The measureme
    daily-rate`, 79% / 63%) and the late armies' hearts are tuned without remedies first (a player who buys none must still keep pace),
    then checked with the bot's satchel.
 5. **Every mode re-measured**: the climb, the late armies' hearts (Infernal 4.3 to 5, Yokai 11 to 12, Golems 6.6 to 8), Mythic at 100,
-   the single tries, a fresh party's first wave (about 1 in 400), the daily, the
-   Calamity (about 1.8 maps), the spire (82.7 / 89.3 floors), Voltara's trial; hero parity within 6 at levels 1, 10, 30 (no gear in the
+   the single tries, a fresh party's first wave (about 1 in 400), the daily, Voltara's trial; hero parity within 6 at levels 1, 10, 30 (no gear in the
    yardsticks, so unchanged).
 6. **The economy** (`tools/econ/day.mjs`, new): a modelled day of play at army 1, 3, 5 and 7, crowns in against prices, repair upkeep
    and remedies, so the owner sees what a day buys before and after.
@@ -528,8 +525,7 @@ alongside from batch 1.
    seven slots (a bow's left hand is a quiver), which is simpler and gives more choices.
 2. **The survivors' wounds.** You asked for the fallen to come back at half. Should heroes still standing also carry their wounds to
    the next wave? **Recommended: no, they stay whole as now.** Carrying every wound makes armies much harder and remedies a must.
-3. **The spire and the Calamity.** They already carry wounds, with the fallen at 25% and campfires. **Recommended: keep their 25%**;
-   their campfires were tuned to it, and remedies now work there too.
+3. *(Withdrawn: it concerned a mode since removed.)*
 4. **How dear is upkeep?** Planned: repairs at x1.6 a point with seven pieces, about half a late day's crowns if everything is mended
    at the smith, about a third with patching. **Recommended: this**; x2 would be about 60%.
 5. **Runes at the run's end.** **Recommended: they are gone**, like King God Castle's, so the run is the rune game and the save's

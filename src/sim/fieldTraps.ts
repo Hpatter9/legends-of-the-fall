@@ -93,9 +93,8 @@ const bite = (b: Battle, x: Unit, share: number, out: BattleEvent[]) => hurt(b, 
 const TIMED: readonly Piece[] = ['geyser', 'rockfall', 'grasp', 'blades', 'lightning'];
 const isTimed = (p: Piece): p is Extract<Piece, HazardKind> => TIMED.includes(p);
 
-/** Whether a board is one of the ordinary battlefields this set is laid on:
- *  not a Calamity zone (its own things, `Board.props`), not a rift's court. */
-export const fieldOk = (b: Board): boolean => b.w * b.d <= 400 && !b.props?.length && !b.riftWorld;
+/** Whether a board is one of the ordinary battlefields this set is laid on (no field too big to be one). */
+export const fieldOk = (b: Board): boolean => b.w * b.d <= 400;
 
 /** Lay a board's traps and hazards for a level (0 lays none), by the side stream of `seed`. The board is changed in place (the fight's own
  *  copy); `Board.hazards` is made anew, so a board shared with the long map is never touched. */

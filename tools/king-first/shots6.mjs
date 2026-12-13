@@ -4,7 +4,7 @@
 //
 //   npm run web && node tools/king-first/shots6.mjs [out]
 import { mkdirSync } from 'node:fs';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 const PORT = 8765;
 const srv = serve('out/web', PORT);
 const browser = await launch();

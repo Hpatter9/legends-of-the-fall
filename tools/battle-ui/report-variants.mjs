@@ -9,7 +9,7 @@ try{
   for(const won of [true,false]){
    await page.evaluate(won=>{
     const g=window.__game;g.home.go(()=>{});g.sceneHold=1;
-    g.run.mode={kind:'daily',date:20261028};g.run.tower=undefined;g.run.cleared=won;g.run.over=true;g.run.best=won?10:6;g.run.stage=won?11:6;g.run.retries=2;
+    g.run.mode={kind:'daily',date:20261028};g.run.cleared=won;g.run.over=true;g.run.best=won?10:6;g.run.stage=won?11:6;g.run.retries=2;
     g.run.tally={ms:180000};g.dailyPay={counted:true};g.b.phase=won?'won':'lost';g.endWait=3000;g.settled=true;g.gain=36;g.crownGain=120;
     g.refresh();
    },won);

@@ -1,7 +1,7 @@
 ## BATTLE-HUD: the fight's hero rows and spell orbs, and ULT-CUTIN: an ultimate's moment
 
 The owner picked from the three mock-ups (branch `claude/battle-hud`, behind `?hud=a|b|c`): **layout B's hero rows with layout C's spell
-orbs**. This is now the fight screen in every fight (army waves, the daily, the spire and the Calamity); the old hero bar
+orbs**. This is now the fight screen in every fight (army waves, the daily and the spire); the old hero bar
 (`heroBar.ts`, its CSS in `battleUi.css` and `battleCommand.css`) is gone, and so are the mock-ups and their `?hud=` flag. The deploy
 screen is unchanged. On top of it, the owner's ask for an ultimate that "really feels special": the fight pauses for a slash cut-in of the hero's
 art and the ultimate's name, the board dims round the caster, and a setting shortens it.
@@ -27,7 +27,7 @@ art and the ultimate's name, the board dims round the caster, and a setting shor
   sheet gives its meter, how it fires (TAP, or "Auto is on") and its cast time, or "Opens at level 30". **The fight is held while a
   sheet is open** ("Fight paused · tap outside to resume", kept in view at the sheet's foot): `hud.holding`, read beside `sceneHold` in
   `main.ts`.
-- **A party over five** (a Calamity's ten): two columns of compact rows filling downwards, each with the portrait, name,
+- **A party over five** (up to ten): two columns of compact rows filling downwards, each with the portrait, name,
   both bars and numbers, and the two skills as small chips (icon and cost, "Lv10" while locked; their names are on the sheet). Ten heroes take
   the same height as five full rows.
 - **Sizes**: rows are 38 px (three 12 px lines: the name and the two bars), text 12 px throughout.
@@ -50,7 +50,7 @@ art and the ultimate's name, the board dims round the caster, and a setting shor
 | 412x915 | 622 | | 613 (-9) |
 
 The orbs moving off the bottom freed the spell cards' room; the rows were tightened to 38 px (B's were 42) to win back most of B's cost. A
-Calamity fight with ten gains room (628 to 640 at 393x852). The camera's fit scale
+fight with ten gains room (628 to 640 at 393x852). The camera's fit scale
 is unchanged (it is set from the deploy screen's panel).
 
 ### ULT-CUTIN: an ultimate's moment (`src/ultMoment.ts`, rules in `src/ultMomentRules.ts`)
@@ -67,7 +67,7 @@ is unchanged (it is set from the deploy screen's panel).
   called up) resumes at once after the opening so the lingering part runs live, the dim fading. Of the 45 at level 30, 17 linger, 22 are
   instant and 6 delayed (`test/ult-moment.test.ts` fires each one). A whole moment is about 2.5 s.
 - **Several at once queue** (`UltQueue`), each its own moment; a long frame never skips an opening. **A tap skips** the moment playing (to its
-  fade). The times are real time (the page's frame time), so x2 and x3 change nothing. It runs in army fights, the daily, the spire and the Calamity,
+  fade). The times are real time (the page's frame time), so x2 and x3 change nothing. It runs in army fights, the daily and the spire,
   and stands still while a scene or a sheet holds the fight.
 - **Short (Settings, Gameplay, "Full ultimate scenes" off; `ultFull` in `legends.settings`, default on)**: no pause and no dim; the hero rows'
   cut-in banner shows the hero's painted face and the ultimate's name while the fight runs on.
@@ -82,7 +82,7 @@ is unchanged (it is set from the deploy screen's panel).
   old bar's rules left. Removed: `src/heroBar.ts`. (`tools/kits/shots.mjs` and `tools/herobar-lock/shots.mjs` drove the old bar and are left as
   they were, for their history.)
 - Screenshots: `node tools/battle-hud/shots.mjs` writes `docs/samples/battle-hud-final-<scene>-<width>.png` (deploy, fight, sheet, ult, cast,
-  spells, daily, calamity, kits at 393, 360 and 412 wide); `node tools/battle-hud/shots.mjs ult-cutin slash name dim linger short`
+  spells, daily, kits at 393, 360 and 412 wide); `node tools/battle-hud/shots.mjs ult-cutin slash name dim linger short`
   writes `docs/samples/ult-cutin-*.png`.
 
 ## Auto plays the short banner (AUTO-SHORT-ULT)

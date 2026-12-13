@@ -163,7 +163,7 @@ If he lives, he gloats.
 - **The quarry fights back.** A hunted nemesis knows it is hunted: it brings one escort more, and starts the wave with a 10% shield.
 - **A hunt failed** (the run lost, or the quarry fled or cheated death): it gains a Might by the usual rule, the trophies are spent, and it
   taunts about it next time ("You came looking for me, Kwame. You found me.").
-- The day's daily and the Calamity are never touched.
+- The day's daily is never touched.
 
 **Ties:** `planRun`/`planNemeses` (placing is already there), the Spoils' trophies, the run's wave map, the taunts (a `hunted` trigger), the
 News.

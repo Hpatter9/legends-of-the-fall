@@ -2,13 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fight, stepBattle, TICK_MS, TIME_LIMIT_MS, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
 import { ARMIES, bossOf, waveBoost } from '../src/sim/armies';
-import { CAL_BOSSES } from '../src/sim/calamityBosses';
 import { PHASE2, PHASE_AT, PHASE_PAUSE_MS } from '../src/sim/bossPhases';
-import { calBossBoost } from '../src/sim/calamity';
 import { readyBattle } from './helpers';
 import { kitOf } from '../src/sim/abilities';
 
-const FINALS = [...ARMIES.map(bossOf), ...CAL_BOSSES];
+const FINALS = ARMIES.map(bossOf);
 
 /** A fight against `id` as a phase boss, the heroes strong enough to bring it down. */
 function bossFight(id: string, at = PHASE_AT): { b: Battle; boss: Unit } {
@@ -18,8 +16,8 @@ function bossFight(id: string, at = PHASE_AT): { b: Battle; boss: Unit } {
   return { b, boss: b.units.find((u) => u.def === id)! };
 }
 
-test('every army final boss and every calamity boss has a phase-2 kit of its own', () => {
-  assert.equal(new Set(FINALS).size, ARMIES.length + CAL_BOSSES.length, 'no boss is listed twice');
+test('every army final boss has a phase-2 kit of its own', () => {
+  assert.equal(new Set(FINALS).size, ARMIES.length, 'no boss is listed twice');
   for (const id of FINALS) assert.ok(PHASE2[id], id);
   const lines = FINALS.map((id) => PHASE2[id].line);
   assert.equal(new Set(lines).size, lines.length, 'each boss has its own line');
@@ -97,7 +95,7 @@ test('the second form is the data: surge, shield, adds, new skill, and a leap', 
   assert.ok(min.b.units.some((u) => u.side === 'hero' && u.alive && Math.abs(min.boss.u - u.u) + Math.abs(min.boss.v - u.v) === 1), 'it leaps in beside a hero');
 });
 
-test('a final army wave carries the phase, a mid-boss wave does not, and a calamity boss follows the ascension threshold', () => {
+test('a final army wave carries the phase, a mid-boss wave does not', () => {
   for (const a of ARMIES) {
     const last = a.waves.length;
     assert.equal(waveBoost(a, last).boss?.phase, PHASE_AT, a.id);
@@ -105,8 +103,6 @@ test('a final army wave carries the phase, a mid-boss wave does not, and a calam
       if (w.boss === 'mid') assert.equal(waveBoost(a, i + 1).boss?.phase, undefined, `${a.id} wave ${i + 1}`);
     });
   }
-  assert.equal(calBossBoost(3).phase, 0.5);
-  assert.equal(calBossBoost(3, 0.65).phase, 0.65);
 });
 
 test('the same fight plays out the same way', () => {

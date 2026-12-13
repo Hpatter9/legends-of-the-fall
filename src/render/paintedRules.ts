@@ -14,9 +14,9 @@ import { ALL_HEROES } from '../sim/units';
  *  the old pixel player plays them all. `__game.scenes.style` overrides it for tools. */
 export const PAINTED_SCENES = true;
 
-/** Who a painting is of: `hero:<kind>` (its portrait), `awake:<kind>` (its awakened picture), `herald:<calBossN>`, `foe:<unit>`,
- *  `giver:<id>` (a quest giver's painted face), `eidolon:<id>`, `king` (the player's ruler) or `duchess`. */
-export type FigKey = `hero:${string}` | `awake:${string}` | `herald:${string}` | `foe:${string}` | `giver:${string}` | `eidolon:${string}` | 'king' | 'duchess';
+/** Who a painting is of: `hero:<kind>` (its portrait), `awake:<kind>` (its awakened picture), `foe:<unit>`, `giver:<id>` (a quest
+ *  giver's painted face), `eidolon:<id>`, `king` (the player's ruler) or `duchess`. */
+export type FigKey = `hero:${string}` | `awake:${string}` | `foe:${string}` | `giver:${string}` | `eidolon:${string}` | 'king' | 'duchess';
 
 /** How a panel is laid out: `vista` (the land alone, the narrator's), `solo` (one figure, from the waist up, the land behind out of
  *  focus), `two` (two figures facing each other across the panel), `arrival` (a figure seen from below, rising into the panel: a boss
@@ -45,7 +45,7 @@ export interface Panel {
 }
 
 /** The Eidolons met as foes in their chains' trials, drawn as their own painted figures. */
-const EIDOLON_FOES: Readonly<Record<string, string>> = { nivraWyrm: 'nivra', voltaraGoddess: 'voltara', vaelkharKing: 'vaelkhar', gormTitan: 'gorm', aurelanLion: 'aurelan' };
+const EIDOLON_FOES: Readonly<Record<string, string>> = { nivraWyrm: 'nivra', voltaraGoddess: 'voltara', gormTitan: 'gorm', aurelanLion: 'aurelan' };
 
 /** A painting a figure key names, from the cast as played. `look`: the awakened step it wears. */
 export function figKeyOf(m: CastMember, c: Cast | undefined, look: number = m.look ?? 0): FigKey | null {
@@ -55,7 +55,6 @@ export function figKeyOf(m: CastMember, c: Cast | undefined, look: number = m.lo
   if (!kind) return null;
   if (kind === 'standKing') return 'king';
   if (ALL_HEROES.includes(kind)) return look > 0 ? `awake:${kind}` : `hero:${kind}`;
-  if (/^calBoss\d$/.test(kind)) return `herald:${kind}`;
   if (EIDOLON_FOES[kind]) return `eidolon:${EIDOLON_FOES[kind]}`;
   return `foe:${kind}`;
 }

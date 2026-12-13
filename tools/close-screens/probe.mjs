@@ -15,7 +15,7 @@ await page.waitForFunction(() => window.__game, null, { timeout: 90000 });
 await page.evaluate(() => {
   const g = window.__game;
   g.meta.armies.orcs = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7, 1: 7, 2: 7, 3: 1, 4: 1 } };
-  g.meta.opened = ['castle', 'calamity', 'tower'];
+  g.meta.opened = ['castle'];
   g.meta.crowns = 1500; g.meta.scenes = ['opening'];
   localStorage.setItem('legends.meta', JSON.stringify(g.meta));
 });

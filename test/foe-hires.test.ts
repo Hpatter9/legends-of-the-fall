@@ -28,7 +28,6 @@ test('a face-only foe (the art consistency pass) has its face cut but no cine pa
 });
 
 test('a foe drawn from a painted sheet shares its face; a hero or an unpainted foe has none', () => {
-  assert.equal(foeFaceOf('calBoss1'), 'orcWarlord');
   assert.equal(foeFaceOf('ogre'), 'clanOgre');
   assert.equal(foeFaceOf('imp'), 'hellImp');
   assert.equal(foeFaceOf('knight'), null);
@@ -51,6 +50,6 @@ test('the build serves the faces and keeps them offline, and the page smooths th
 test('BOSS-INTRO-FACES: every army boss but the second forest boss has a painting for its intro card', () => {
   const unpainted = ARMIES.flatMap((a) => bossesOf(a).map((b) => b.id)).filter((id) => !foeFaceOf(id) || !existsSync(`src/art/cine/foe-${foeFaceOf(id)}.webp`));
   assert.deepEqual([...new Set(unpainted)], ['forestBoss2']);
-  // (the intro asks the herald's painting first, then this, then the sprite's whole figure)
-  assert.match(readFileSync('src/main.ts', 'utf8'), /heraldPortrait\(boss\.def, 'heraldIntro'\) \?\? bossFigure\(boss\.def, 'heraldIntro'\) \?\? wholeFigure\(/);
+  // (the intro asks this painting first, then the sprite's whole figure; CALAMITY-GONE took the heralds' own portraits before it)
+  assert.match(readFileSync('src/main.ts', 'utf8'), /bossFigure\(boss\.def, 'bossIntroArt'\) \?\? wholeFigure\(/);
 });

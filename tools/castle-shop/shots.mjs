@@ -9,7 +9,7 @@
 //
 //   npm run web && node tools/castle-shop/shots.mjs
 import { mkdirSync } from 'node:fs';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const ROOT = process.env.ROOT ?? 'out/web';
 const OUT = process.env.OUT ?? 'docs/samples/castle-shop';
@@ -21,7 +21,7 @@ mkdirSync(OUT, { recursive: true });
 const party = ['knight', 'cleric', 'wizard', 'archer', 'samurai'];
 const TUTORIALS = ['pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'ultimates', 'autoPlace', 'tavern', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'weeklyTrial', 'shop', 'quests', 'eidolonMarks'];
 const base = { seed: 7, crowns: 6000, unlocked: party, party, xp: Object.fromEntries(party.map((k) => [k, 29760])), bestStage: 14, tutorials: TUTORIALS, featuresTold: ['autoMerge', 'autoRunes', 'autoPlace'] };
-const open = { ...base, castle: { treasury: 3, barracks: 4, armoury: 2, mageTower: 1, stable: 0, library: 2, chapel: 2 }, chapel: true, opened: ['castle', 'tower', 'calamity'] };
+const open = { ...base, castle: { treasury: 3, barracks: 4, armoury: 2, mageTower: 1, stable: 0, library: 2, chapel: 2 }, chapel: true, opened: ['castle'] };
 const shut = { ...base, opened: [] };
 
 const srv = serve(ROOT, PORT);

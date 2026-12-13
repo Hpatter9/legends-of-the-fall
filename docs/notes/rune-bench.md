@@ -25,7 +25,7 @@ starts locked but unlocks after a set number of stars are earned."
   rune chosen opens its three sockets (ornate menu), each with a tap to take it off. Socketing refits only the heroes whose runes
   changed (set down again where they stand), so the board and camera stay put.
 - **"Pack" is gone.** The deploy bar's Pack button is removed. The old card (relics, every hero's sockets, the remedies) is now the
-  **Satchel**, opened from the rune bench's head; the Calamity map's and the rift sanctuary's Pack buttons say Satchel too, and the
+  **Satchel**, opened from the rune bench's head, and the
   wave card says "A find waits in the satchel".
 - **Rune Auto, earned.** The rune bench's Auto (`autoRunes`) starts locked, showing 🔒 and the stars still to win ("Auto · 4★"; a
   tap says how many it opens at). It is `Feature` `'autoRunes'` in `src/sim/featureUnlocks.ts`, opened at **`AUTO_RUNES_STARS` = 6**

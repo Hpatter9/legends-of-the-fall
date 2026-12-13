@@ -56,9 +56,8 @@
 .hsBuy small { font: 400 12px var(--body); }
 .hsBuy:disabled, .hsBulk:disabled, .hsSell:disabled, .hsBack1:disabled { filter: saturate(0.35); opacity: 0.72; }
 
-/* the visiting traders (src/sim/traders.ts): up to eight tabs across; the Dealer's shelf is darker, with no filter or blur (a plain gradient) */
+/* the visiting trader (src/sim/traders.ts): up to eight tabs across */
 .hsTabs.many .hsTab { font-size: 11px; letter-spacing: -0.2px; }
-.hsScene.gloaming::before { content: ''; position: absolute; inset: 0; z-index: 0; background: linear-gradient(#1a0f2cb0, #0a0614d0); pointer-events: none; }
 .hsOre { width: 80%; height: 80%; object-fit: contain; image-rendering: pixelated; }
 
 @media (max-height: 800px) {

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ALL_RELIC_IDS, FOLDED_BOONS, GREAT_RELIC_IDS, RELIC_IDS, RELICS, relicEffects } from '../src/sim/relics';
+import { FOLDED_BOONS, GREAT_RELIC_IDS, RELIC_IDS, RELICS, relicEffects } from '../src/sim/relics';
 import { newMeta } from '../src/sim/meta';
 import { dueOnPage, settleTutorials, tutorialOf } from '../src/tutorialRules';
 import { SETS } from '../src/sim/relicSets';
@@ -14,12 +14,12 @@ test('the Phoenix Feather, the Ember of the Great Hall and the Crown of the Firs
   assert.deepEqual([...FOLDED_BOONS].sort(), ['emberRuby', 'phoenix', 'sunCrown']);
   for (const id of FOLDED_BOONS) {
     assert.ok(RELICS[id], `${id} is still known, for a run that holds it`);
-    assert.ok(!RELIC_IDS.includes(id) && !GREAT_RELIC_IDS.includes(id) && !ALL_RELIC_IDS.includes(id), `${id} drops nowhere`);
+    assert.ok(!RELIC_IDS.includes(id) && !GREAT_RELIC_IDS.includes(id), `${id} drops nowhere`);
   }
   // (a run already holding one keeps what it gives)
   assert.equal(relicEffects(['emberRuby']).atk, 1.16);
   // (the rest of the pools are as they were)
-  assert.ok(RELIC_IDS.includes('warDrum') && GREAT_RELIC_IDS.includes('dragonHeart') && ALL_RELIC_IDS.includes('dragonScale'));
+  assert.ok(RELIC_IDS.includes('warDrum') && GREAT_RELIC_IDS.includes('dragonHeart') && !!RELICS.dragonScale);
 });
 
 test('the Relics tutorial: told on the War Council once the guided first run is over, and once to a save from before', () => {

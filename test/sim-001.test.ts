@@ -5,7 +5,6 @@ import { addUnit, hurt, noteTerrain, startBattle, stepBattle, wayTo, type Battle
 import { tileAt } from '../src/sim/board';
 import { emptyStats } from '../src/sim/equipment';
 import { fightXp, killXp, XP_TAKE_PART } from '../src/sim/levels';
-import { fightXpByHero, CLIMB_XP } from '../src/sim/climb';
 import { startStats, tally } from '../src/sim/fightStats';
 
 function arena(kind = 'kitsune') {
@@ -87,7 +86,6 @@ for (const source of ['lava', 'barrel'] as const) test(`${source} deaths give no
   assert.ok(stats[0].taken > 0);
   b.phase = 'lost';
   assert.equal(fightXp(b)[by.def], XP_TAKE_PART);
-  assert.equal(fightXpByHero(b)[7], XP_TAKE_PART * CLIMB_XP);
 });
 
 test('genuine kills retain credit, slain XP, frenzy and equipment kill hooks', () => {

@@ -54,10 +54,9 @@ The boss bar's top, in px from the top of the screen:
 |---|---|---|
 | 393x852, army, 4 spells + horn | 200 | 148 |
 | 393x852, Nivra's trial, 4 spells + horn | 200 | 148 |
-| 393x852, Calamity, 4 spells + horn | 217 | 165 |
-| 360x780 and 360x640, the same three | 200 / 200 / 217 | 148 / 148 / 165 |
-| 393x852 with a 24 px inset, the same three | 224 / 224 / 241 | 172 / 172 / 189 |
-| 412x915, and every case without the horn or with fewer spells | 148 (165 in the Calamity) | the same |
+| 360x780 and 360x640, the same two | 200 / 200 | 148 / 148 |
+| 393x852 with a 24 px inset, the same two | 224 / 224 | 172 / 172 |
+| 412x915, and every case without the horn or with fewer spells | 148 | the same |
 
 So the bar sits 52 px higher wherever the row used to wrap, and right under one line everywhere. The old build, measured by the new probe,
 fails 12 cases with Auto off the orbs' line (and has a quip on the tactic button at 360x640); the new one fails none.

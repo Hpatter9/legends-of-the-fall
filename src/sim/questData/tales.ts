@@ -15,10 +15,10 @@
 // - **The Banner in the Mist** (Kiku, a lantern-seller): opens with the Yokai Night Parade cleared, asks for its waves on Elite. Hideo.
 // - **The Second Throne** (Master Fenwick, the herald): opens with six armies cleared, asks for three army boss waves on Hard or harder
 //   and three daily challenges cleared. Edmund.
-// - **Yesterday's Visitor** (Hesper Tock, a clockmaker): opens with the Calamity open, asks for two guardians felled on its fourth map or
-//   later (the Time Witch came with a Calamity cleared). Adaeze.
-// - **The Scorched Eyrie** (Wren Halloway, a falconer): opens with a Calamity cleared at ascension 1, asks for two more clears (the
-//   Queen Dragoon came at ascension 3). Tiziri.
+// - **Yesterday's Visitor** (Hesper Tock, a clockmaker): opens with five armies cleared, asks for four army boss waves on Hard or harder
+//   (it asked for the Calamity's deep guardians until CALAMITY-GONE: what it asked while the Calamity was hidden is its own now). Adaeze.
+// - **The Scorched Eyrie** (Wren Halloway, a falconer): opens with six armies cleared and an Elite clear, asks for two armies cleared on
+//   Elite (it asked for Calamity clears at an Ascension until CALAMITY-GONE, as the Visitor's). Tiziri.
 // - **The Fallen Star** (Ivy Penhallow, the bestiary's keeper): opens with a third of the bestiary met (the Great Sage came at half).
 //   Seydou.
 //
@@ -364,15 +364,15 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleClockStopped',
     title: "Yesterday's Visitor, I: The Stopped Clocks",
     giver: 'clock',
-    needs: { kind: 'mode', mode: 'calamity' },
-    text: 'Fell 2 Calamity guardians on the fourth map or a later one',
+    needs: { kind: 'armies', n: 5 },
+    text: 'Win 4 Hard or harder army boss waves',
     offer: [
       'Every clock in my shop stopped at a quarter past three this morning. Then a lady came in, thanked me for mending her watch, and left. I have not mended her watch. I have never seen her watch.',
-      "She said she would be back yesterday. She also said the Calamity's guardians have been eating the hours, and could someone see to the deep ones, please.",
+      'She said she would be back yesterday. She also said the great warlords have been eating the hours, and could someone see to four of the hard ones, please.',
     ],
     going: 'The clocks have started again, but backwards, and only the cuckoo seems to mind.',
-    done: ['The guardians are down and the clocks run forwards, mostly. The lady came in this morning and paid for a repair I have not done yet. She says the thing that eats hours has noticed her, and is coming to the shop.'],
-    goal: { kind: 'calGuardian', n: 2, map: 4 },
+    done: ['The warlords are down and the clocks run forwards, mostly. The lady came in this morning and paid for a repair I have not done yet. She says the thing that eats hours has noticed her, and is coming to the shop.'],
+    goal: { kind: 'bossDown', n: 4, mode: 'army', tier: 1 },
     reward: { crowns: 700, stones: 4 },
     mood: 'mysterious',
   },
@@ -380,7 +380,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleClockHour',
     title: "Yesterday's Visitor, II: The Hour Out of Place",
     giver: 'clock',
-    needs: { kind: 'mode', mode: 'calamity' },
+    needs: { kind: 'armies', n: 5 },
     after: 'taleClockStopped',
     text: 'Win the quest battle The Hour Out of Place (a hero of yours must fight)',
     offer: [
@@ -402,15 +402,15 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleEyrieAsh',
     title: 'The Scorched Eyrie, I: Feathers and Ash',
     giver: 'falconer',
-    needs: { kind: 'ascension', n: 1 },
-    text: 'Clear a Calamity whole twice',
+    needs: { kind: 'all', of: [{ kind: 'armies', n: 6 }, { kind: 'tier', tier: 2 }] },
+    text: 'Clear an army on Elite or harder twice',
     offer: [
       'My hawks will not fly. There is smoke on the high crags above the keep, and every morning I find scales on the mews roof the size of my hand.',
-      "Something is nesting up there that the birds are afraid of, and the Calamity's rift keeps stirring it. Close the rift a couple of times and let the crags settle.",
+      'Something is nesting up there that the birds are afraid of, and the hardest armies keep stirring it. Break two of them on Elite or worse and let the crags settle.',
     ],
     going: 'A shadow went over the mews at noon, very big and very low. The hawks bowed. I did not know hawks could bow.',
-    done: ['The rift is quiet and the smoke has thinned. There is a rider up on the crags with the thing in the nest. She waved to me, and I waved back. Then the ogres came up the mountain with nets.'],
-    goal: { kind: 'calClear', n: 2 },
+    done: ['The armies are broken and the smoke has thinned. There is a rider up on the crags with the thing in the nest. She waved to me, and I waved back. Then the ogres came up the mountain with nets.'],
+    goal: { kind: 'clearArmy', n: 2, tier: 2 },
     reward: { crowns: 800, stones: 5 },
     mood: 'mysterious',
   },
@@ -418,7 +418,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleEyrieNets',
     title: 'The Scorched Eyrie, II: The Net-Men',
     giver: 'falconer',
-    needs: { kind: 'ascension', n: 1 },
+    needs: { kind: 'all', of: [{ kind: 'armies', n: 6 }, { kind: 'tier', tier: 2 }] },
     after: 'taleEyrieAsh',
     text: "Fell 40 of the Ogre Clans' foes",
     offer: [
@@ -435,7 +435,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleEyrieNest',
     title: 'The Scorched Eyrie, III: The Nest',
     giver: 'falconer',
-    needs: { kind: 'ascension', n: 1 },
+    needs: { kind: 'all', of: [{ kind: 'armies', n: 6 }, { kind: 'tier', tier: 2 }] },
     after: 'taleEyrieNets',
     text: 'Win the quest battle The Scorched Eyrie (a hero of yours must fight)',
     offer: [

@@ -24,7 +24,7 @@ timers, loops and listeners stopped), and gets back the closer its own Continue 
 reached. Three kinds:
 
 - **Flow screens**, steps the player moves through and does not come back to: the fight's result card, the run's recap, a chest
-  opening (one chest or Open all), the auto-replay summary, the spire's and Calamity's summary. A flow screen opening closes the flow
+  opening (one chest or Open all), the auto-replay summary, the spire's summary. A flow screen opening closes the flow
   screens it lands on first (the recap closes the result card; a chest closes a recap or result card still open), and going back to a
   place (`closeFinished`, from `Home.open`) closes every one still open.
 - **Moments**, laid over whatever is up and closing nothing: a hero's first reveal, an earned hero riding in, an unlock card, a
@@ -43,7 +43,7 @@ reached. Three kinds:
 | Run recap `#recap` | `recapView.ts` | flow | hidden and emptied, count-ups stopped | the same, through the stack; it closes the result card as it opens |
 | Auto-replay summary `#autoSum` | `main.ts` | flow | hidden, rows kept | hidden, rows and finds removed |
 | Chest, Open all `.chestShow` | `chestStash.ts` | flow | removed, timers cleared | the same, through the stack; a finished screen under it closes as it opens |
-| Spire / Calamity summary | `towerView.ts` `showSummary` | flow | emptied by `close()` | the same, through the stack |
+| Spire summary | `towerView.ts` `showSummary` | flow | emptied by `close()` | the same, through the stack |
 | Hero's first reveal `.tarotReveal` | `summonTarot.ts` | moment | removed, timers and sprite loop stopped | the same, in the stack |
 | Earned hero's arrival | `earnedArrival.ts` | moment | removed, loops stopped | the same, in the stack |
 | Unlock / end card `.rvCard` | `revealCard.ts` | moment | removed; one replaced by another was taken away without finishing: its key listener stayed (eating the next Escape, Enter or Space) and its wait never ended | a card already up is finished first; in the stack |
@@ -58,7 +58,7 @@ reached. Three kinds:
 | Stall `#stall`, old shop `#shop` | `stallView.ts`, `shopView.ts` | place | removed | unchanged (a chest bought there opens over it; the stall stays) |
 | Cinematics `#cutscene` | `render/sceneView.ts` | moment | each film's Pixi app destroyed, its listeners removed; the one shared HUD kept, hidden | unchanged: the HUD is the player's, reused by every film |
 | Event cards `#events` | `events.ts` | flow over the board | hidden and emptied | unchanged |
-| Calamity hero pick, daily card, starter pick, tome sheet, spellbook, talents, pact gallery, piece card | their views | moments | removed | unchanged |
+| Daily card, starter pick, tome sheet, spellbook, talents, pact gallery, piece card | their views | moments | removed | unchanged |
 | Home `#home`, party `#party`, spire map `#towerMap` | | places | hidden (the home kept drawn under a screen fading in over it, `handOff`) | unchanged |
 
 Left open on purpose: the places (home, its tabs, the party, the stall, the spire's map) and the one cinematic

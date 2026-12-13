@@ -44,12 +44,9 @@ export const GUARDED: readonly GuardedPopup[] = [
   { sel: '.chestShow', always: true, file: 'chestStash.ts' },
   { sel: '.rvCard', always: true, file: 'revealCard.ts' },
   { sel: '.ecnLayer', veil: true, file: 'eidolonChainView.ts' },
-  // (the spire's and the Calamity's cards over the map)
-  { sel: '.rtCardWrap', file: 'towerView.ts' },
-  // (three that name something and went at the first tap, with no moment of their own: the boss's card, an act's intro, a duel's walk-in.
+  // (two that name something and went at the first tap, with no moment of their own: the boss's card and a duel's walk-in.
   // A tap still skips each, once it has been up for the guard's moment. The other cinematics keep their own skip rules)
   { sel: '#bossCard:not([hidden])', file: 'main.ts' },
-  { sel: '.rtIntro', file: 'towerView.ts' },
   { sel: '.dsVeil', file: 'duelShow.ts' },
 ];
 

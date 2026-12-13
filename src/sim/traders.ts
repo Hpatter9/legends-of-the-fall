@@ -1,9 +1,8 @@
-// The two visiting traders of Hester's Stall (docs/notes/shop-traders.md; the design is books-shop-gear-design.md, "Visiting traders").
+// The visiting trader of Hester's Stall (docs/notes/shop-traders.md; the design is books-shop-gear-design.md, "Visiting traders").
 // Rustam Saffar, the caravan master, comes one day a week (each save has its own day, so different saves meet him on different days)
-// and sells a Rare book, a bundle of awakening ore and relic shards. The Gloaming Dealer stands at the stall for the rest of the day
-// after a Calamity guardian falls and sells a universal Rare book and relic shards (KEPT-RELICS 4 took their gear). Their stock is drawn
-// from side streams of the save's seed (the caravan's by the week, the Dealer's by the guardians felled), so a reload never rerolls it
-// and nothing else in the game draws differently. Pure rules: no Pixi, no DOM, no clock (the page passes the day in, `todayKey()`).
+// and sells a Rare book, a bundle of awakening ore and relic shards (KEPT-RELICS 4 took his gear). His stock is drawn from a side stream of
+// the save's seed by the week, so a reload never rerolls it and nothing else in the game draws differently. (The Gloaming Dealer, who came
+// when a guardian of the old Calamity fell, went with it: CALAMITY-GONE.) Pure rules: no Pixi, no DOM, no clock (the page passes the day in, `todayKey()`).
 
 import { BOOKS, bookById } from './bookData';
 import { grantBook, readersOf } from './books';
@@ -17,13 +16,11 @@ import { addShards, traderRelic, type ShardGain } from './keptCollection';
 import type { KeptId } from './keptRelics';
 
 const CARAVAN_SALT = 0xca7a1;
-const GLOAMING_SALT = 0x910a1;
 const TRADER_LINE_SALT = 0x7ad1;
 
-export type Trader = 'caravan' | 'gloaming';
+export type Trader = 'caravan';
 export const TRADER_NAMES: Readonly<Record<Trader, { name: string; tab: string; title: string }>> = {
   caravan: { name: 'Rustam Saffar', tab: 'Caravan', title: 'the caravan master' },
-  gloaming: { name: 'The Gloaming Dealer', tab: 'Gloaming', title: 'a dealer in what the rift leaves' },
 };
 
 /** A Rare book costs this at the first army, a quarter more for each army on, as Hester's books do (to 10). */
@@ -31,11 +28,11 @@ export const RARE_BOOK_PRICE = 3400;
 /** The awakening ore bundle: ores of one class, and its price at the first army (a quarter more for each army on). */
 export const ORE_BUNDLE = { n: 6, price: 1500 } as const;
 
-/** A ware of a trader: a book, an ore bundle or relic shards, with its price, copies and the standing Hester must have given the player. */
+/** A ware of the trader: a book, an ore bundle or relic shards, with its price, copies and the standing Hester must have given the player. */
 export type TradeWare =
   | { key: string; type: 'book'; book: string; price: number; copies: 1; standing: 1 | 2 | 3 }
   | { key: string; type: 'ore'; trait: string; n: number; price: number; copies: 1; standing: 1 | 2 | 3 }
-  // (KEPT-RELICS: a bundle of relic shards: the caravan's Epic, the Dealer's Legendary, `traderRelic`)
+  // (KEPT-RELICS: a bundle of the caravan's Epic relic shards, `traderRelic`)
   | { key: string; type: 'relic'; relic: KeptId; n: number; price: number; copies: 1; standing: 1 | 2 | 3 };
 
 // ---- the calendar (the page's day key is yyyymmdd; the sim only turns it into a weekday and a week) ----
@@ -52,26 +49,6 @@ export const caravanDay = (m: Pick<Meta, 'seed'>): number => mixSeed(m.seed, CAR
 export const caravanHere = (m: Pick<Meta, 'seed'>, day: number): boolean => weekdayOf(day) === caravanDay(m);
 /** The days until the caravan next comes (0 when it is here today). */
 export const caravanIn = (m: Pick<Meta, 'seed'>, day: number): number => (caravanDay(m) - weekdayOf(day) + 7) % 7;
-
-// ---- the Dealer's coming ----
-
-/** A Calamity guardian fell (the Calamity's settle calls this with the guardians the run felled): the Dealer will stand at the stall,
- *  from the next time the page looks, for the rest of that day. */
-export function noteGuardians(m: Meta, felled: number): void {
-  if (felled <= 0) return;
-  const s = (m.stall ??= { day: 0, sold: {}, spent: 0 });
-  s.guardians = (s.guardians ?? 0) + Math.floor(felled);
-  s.dealerDue = true;
-}
-/** The page looks at the stall on `day`: a Dealer who is due is given today (the rest of the day). Returns whether he is here. */
-export function gloamingHere(m: Meta, day: number): boolean {
-  const s = m.stall;
-  if (s?.dealerDue) {
-    s.gloaming = day;
-    delete s.dealerDue;
-  }
-  return s?.gloaming === day;
-}
 
 // ---- the stock ----
 
@@ -102,27 +79,18 @@ export function caravanStock(m: Meta, day: number): TradeWare[] {
   return [book, ore, ...(relic ? [{ key: 'relic', type: 'relic' as const, relic: relic.id, n: relic.n, price: relic.price, copies: 1 as const, standing: 1 as const }] : [])];
 }
 
-/** The Dealer's wares, drawn from the guardians felled so far (so each fall brings a new draw): one universal Rare book and a bundle of
- *  Legendary relic shards. He asks for no standing: he is not Hester's. (His Legendary piece was drawn last: nothing moves without it.) */
-export function gloamingStock(m: Meta): TradeWare[] {
-  const rng = new Rng(mixSeed(m.seed, GLOAMING_SALT, m.stall?.guardians ?? 0));
-  const book = bookWare(m, rareBook(m, rng, true), 1);
-  const relic = featureOpen(m, 'relics') ? traderRelic(m.seed, 'gloaming', m.stall?.guardians ?? 0) : null;
-  return [book, ...(relic ? [{ key: 'relic', type: 'relic' as const, relic: relic.id, n: relic.n, price: relic.price, copies: 1 as const, standing: 1 as const }] : [])];
-}
-
-export const stockOfTrader = (m: Meta, trader: Trader, day: number): TradeWare[] => (trader === 'caravan' ? caravanStock(m, day) : gloamingStock(m));
-/** The trader's visit that a sale belongs to: the week for the caravan, the guardians felled for the Dealer. */
-const visitOf = (m: Meta, trader: Trader, day: number): number => (trader === 'caravan' ? weekOf(day) : m.stall?.guardians ?? 0);
+export const stockOfTrader = (m: Meta, _trader: Trader, day: number): TradeWare[] => caravanStock(m, day);
+/** The trader's visit that a sale belongs to: the week. */
+const visitOf = (day: number): number => weekOf(day);
 
 export const boughtFrom = (m: Meta, trader: Trader, key: string, day: number): number => {
   const t = m.stall?.trade?.[trader];
-  return t && t.visit === visitOf(m, trader, day) ? t.sold[key] ?? 0 : 0;
+  return t && t.visit === visitOf(day) ? t.sold[key] ?? 0 : 0;
 };
 export const tradeLeft = (m: Meta, trader: Trader, w: TradeWare, day: number): number => Math.max(0, w.copies - boughtFrom(m, trader, w.key, day));
 
 /** Whether a trader is at the stall on `day`. */
-export const traderHere = (m: Meta, trader: Trader, day: number): boolean => (trader === 'caravan' ? caravanHere(m, day) : gloamingHere(m, day));
+export const traderHere = (m: Meta, _trader: Trader, day: number): boolean => caravanHere(m, day);
 
 /** Why a trader's ware cannot be bought now (null when it can). */
 export function whyNotBuyFrom(m: Meta, trader: Trader, w: TradeWare, day: number): string | null {
@@ -143,7 +111,7 @@ export function buyFromTrader(m: Meta, trader: Trader, key: string, day: number)
   if (!w || whyNotBuyFrom(m, trader, w, day)) return null;
   m.crowns -= w.price;
   const s = (m.stall ??= { day, sold: {}, spent: 0 });
-  const visit = visitOf(m, trader, day);
+  const visit = visitOf(day);
   const t = ((s.trade ??= {})[trader] ??= { visit, sold: {} });
   if (t.visit !== visit) {
     t.visit = visit;
@@ -176,24 +144,20 @@ const TRADER_LINES: Readonly<Record<Trader, { open: readonly string[]; bought: r
     bought: ['A fine choice! My grandmother would weep. She weeps at everything.', 'Done, my friend! May it never break, and if it does, may it break on someone else.', 'You have an eye. Mine is better, but you have an eye.'],
     gone: 'The caravan has moved on. Rustam comes again on his day.',
   },
-  gloaming: {
-    open: ['You came back from the rift. Most don’t. Buy something to remember it by.', 'It is quiet after a guardian falls. I like the quiet.', 'I trade in what the rift leaves behind. It leaves a great deal.'],
-    bought: ['It has been waiting for you. It does not say so.', 'Take it. Do not ask where it was.', 'Another thing the rift will want back.'],
-    gone: 'The Dealer is gone with the dusk. He comes when a guardian falls.',
-  },
 };
 /** What a trader says on opening (`bought` false) or after a sale: drawn from a side stream of the day, so a reload says the same. */
 export function traderLine(m: Meta, trader: Trader, day: number, bought = false): string {
   const list = bought ? TRADER_LINES[trader].bought : TRADER_LINES[trader].open;
-  return list[new Rng(mixSeed(m.seed, TRADER_LINE_SALT, day, trader === 'caravan' ? 1 : 2, bought ? 1 : 0)).int(0, list.length - 1)];
+  // (the 1 is the caravan's place among the traders as the lines were first drawn: the Dealer was 2)
+  return list[new Rng(mixSeed(m.seed, TRADER_LINE_SALT, day, 1, bought ? 1 : 0)).int(0, list.length - 1)];
 }
 export const traderGone = (trader: Trader): string => TRADER_LINES[trader].gone;
 
-/** Saved trade records that are sane (a visit and sold counts); anything else is dropped. */
+/** Saved trade records that are sane (a visit and sold counts); anything else is dropped (the old Gloaming Dealer's among it). */
 export function readTrade(raw: unknown): NonNullable<Meta['stall']>['trade'] {
   if (!raw || typeof raw !== 'object') return undefined;
   const out: NonNullable<NonNullable<Meta['stall']>['trade']> = {};
-  for (const tr of ['caravan', 'gloaming'] as const) {
+  for (const tr of ['caravan'] as const) {
     const t = (raw as Record<string, { visit?: unknown; sold?: Record<string, unknown> } | undefined>)[tr];
     if (!t || typeof t.visit !== 'number' || !Number.isFinite(t.visit) || !t.sold || typeof t.sold !== 'object') continue;
     const sold: Record<string, number> = {};

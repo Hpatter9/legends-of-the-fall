@@ -21,7 +21,7 @@ const srv = createServer((q, r) => {
 // By default every scene at 393x852; `--all-sizes` also takes the sample scenes at 360x780 and 412x915.
 const allSizes = process.argv.includes('--all-sizes');
 const only = process.argv.filter((a) => a.startsWith('--only=')).map((a) => a.slice(7))[0]?.split(',');
-const SAMPLE = ['opening', 'gorvak', 'karnok', 'calamityEnds', 'awaken:knight', 'form:calBoss1', 'clear:orcs'];
+const SAMPLE = ['opening', 'awaken:knight', 'clear:orcs'];
 const safe = (id) => id.replace(/[^\w-]/g, '_');
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const SIZES = [[393, 852], [360, 780], [412, 915]];
