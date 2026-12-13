@@ -27,7 +27,7 @@ const won = { best: 20, won: 20, clears: 1, stars: {} };
 const save = {
   seed: 7, crowns: 9000, stones: 25, unlocked: party, party, starter: { packs: [], pick: 0 }, shards: {}, stars: {},
   xp: Object.fromEntries(party.map((k) => [k, 29760])), bestStage: 14, daily: {}, bosses: [], armySeen: ['orcs', 'undead', 'beasts', 'wildwood'],
-  armies: { orcs: won, undead: won, beasts: won }, achievements: [], stash: [], opened: ['castle', 'tower', 'calamity', 'undead', 'beasts', 'wildwood'],
+  armies: { orcs: won, undead: won, beasts: won }, achievements: [], stash: [], opened: ['castle', 'undead', 'beasts', 'wildwood'],
   castle: { treasury: 3, barracks: 4, armoury: 3, mageTower: 2, stable: 2, library: 3, chapel: 2, smithy: 1 }, chapel: true,
 };
 

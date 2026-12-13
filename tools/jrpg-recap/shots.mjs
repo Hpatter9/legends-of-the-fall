@@ -47,7 +47,7 @@ async function newPage(w, h, meta) {
   await page.addStyleTag({ content: hideQuips });
   return { ctx, page, errors };
 }
-const baseMeta = (party, xp) => ({ seed: 7, crowns: 1200, unlocked: party, party: party.slice(0, 5), heroesSeen: party, pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp, bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['tower', 'castle'] });
+const baseMeta = (party, xp) => ({ seed: 7, crowns: 1200, unlocked: party, party: party.slice(0, 5), heroesSeen: party, pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp, bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['castle'] });
 
 async function shot(page, w, checks, name, sel) {
   await page.screenshot({ path: `docs/samples/jrpg-recap-${name}-${w}.png` });

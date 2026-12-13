@@ -1,8 +1,7 @@
 // The cinematics in the real flows, upright at 393x852:
 //   node tools/cinematics/flow.mjs [web dir] [out dir]
 // 1. a brand-new save picks its heroes and the opening plays; Skip is one tap; a reload does not bring it back.
-// 2. a Calamity run reaches map 1's boss: the scene plays, then the boss's card; a second run does not replay it.
-// 3. the codex's Scenes tab lists them and Watch plays one again.
+// 2. the codex's Scenes tab lists them and Watch plays one again.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -41,43 +40,7 @@ await page.reload();
 await page.waitForTimeout(3000);
 console.log('after a reload: up', await up(), 'seen:', await seen());
 
-// 2. the first Calamity boss
-await page.evaluate(() => window.__game.openMode('calamity'));
-await page.waitForTimeout(600);
-await page.evaluate(() => { for (const b of document.querySelectorAll('.cvCard .primary')) b.click(); });
-await page.waitForTimeout(2800);
-const toBoss = async () => {
-  // (the map's own way in is a long walk: stand at the gate and walk into the boss's spot, as a tap on it does)
-  await page.evaluate(() => {
-    const g = window.__game;
-    const t = g.run.tower;
-    const boss = t.map.find((n) => n.kind === 'boss');
-    const down = t.map.filter((n) => n.next.includes(boss.id))[0];
-    t.at = down.id; t.row = boss.row; t.path = [down.id];
-    g.towerView.open(g.run);
-    window.__bossId = boss.id;
-  });
-  await page.waitForTimeout(800);
-  await page.evaluate(() => { window.__game.towerView.goTo(window.__bossId); });
-  await page.waitForTimeout(6000);
-};
-await toBoss();
-console.log('boss scene up:', await up(), 'card hidden meanwhile:', await page.evaluate(() => document.getElementById('bossCard').hidden), 'seen:', await seen());
-await page.evaluate(() => window.__game.scenes.seek(1, 1, 2.2));
-await page.waitForTimeout(400);
-await shot('flow-gorvak-playing');
-// (a tap on the last beat ends it, and the boss's own card follows)
-await page.evaluate(() => window.__game.scenes.seek(3, 1, 0));
-// (the first tap finishes the typing, the second goes on: past the last line the scene ends)
-await page.mouse.click(196, 400);
-await page.waitForTimeout(200);
-await page.mouse.click(196, 400);
-await page.waitForTimeout(900);
-console.log('after the last tap: scene up', await up(), 'boss card shown:', await page.evaluate(() => !document.getElementById('bossCard').hidden));
-await shot('flow-gorvak-then-card');
-
-// 3. the Scenes list
-await page.evaluate(() => document.getElementById('bossCard')?.click());
+// 2. the Scenes list
 await page.evaluate(() => window.__game.home.open());
 await page.waitForTimeout(600);
 await page.evaluate(() => { for (const b of document.querySelectorAll('button')) if (/Codex/.test(b.textContent)) { b.click(); break; } });

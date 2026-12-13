@@ -63,7 +63,7 @@ export async function checkPaintedCombat(page, { prefix, w }) {
   await shot('reduced');
 
   // Ten real unit data records presented through the HUD, without changing any
-  // simulation rule or claiming this is a naturally reached Calamity save.
+  // simulation rule or claiming this is a naturally reached save.
   await page.evaluate(() => {
     const g = window.__game;
     const hs = g.b.units.filter((u) => u.side === 'hero' && u.owner === undefined && u.def !== 'king');

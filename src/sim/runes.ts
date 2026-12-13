@@ -8,7 +8,7 @@
 //
 // FEWER-RUNES (the owner: "There are too many runes. I want fewer to show up, but make them far more powerful"): about a third as many
 // reach the player (a won wave gives one only on the first, every fourth wave and the last, `waveGivesRune`; the old Calamity's fight finds were kept one
-// time in three, `runGear.ts` `keepsFind`), each about four times as strong as before, and every rune carries its kind's signature, a
+// time in three), each about four times as strong as before, and every rune carries its kind's signature, a
 // small ability of its own that grows with its level (`RUNE_SIGNATURE`); level V adds the flourish (`docs/notes/fewer-runes.md`).
 //
 // Every source that handed out a run's gear hands out runes instead (`runGear.ts` `findGear`): it draws from its own stream exactly what

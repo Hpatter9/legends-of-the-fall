@@ -3,7 +3,6 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[2]
 BATCHES = {
-    'calamity': (2, ['calBoss1', 'calBoss2', 'calBoss3', 'calBoss4', 'calBoss5', 'calBoss6']),
     'champions-1': (2, ['lichKing', 'oniKing', 'demonLord', 'sapphireColossus', 'forgeTitan', 'gorgonQueen']),
     'champions-2': (3, ['orcWarlord', 'minotaurChampion', 'nineTails', 'boneCaptain', 'hornedOgre', 'shamanKing', 'locked']),
 }
@@ -24,4 +23,4 @@ for batch, (rows, names) in BATCHES.items():
         draw.text((x + 4, y + 132), name, fill='#ecd4a5')
         index += 1
 preview.save(ROOT / 'docs/samples/trophies/contact.png')
-print('Imported 18 trophies and one empty mount.')
+print('Imported 12 trophies and one empty mount.')

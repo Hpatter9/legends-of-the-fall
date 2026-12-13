@@ -45,7 +45,7 @@ async function boot(w, h, quests, tries) {
     const d = new Date();
     const today = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
     const q = { ...quests, day: today, offers: quests.offers.map(([id, giver]) => ({ id, giver, day: today })), active: quests.active.map((a) => ({ ...a, took: today })), drawn: { patron: today, royal: today, duchess: today } };
-    const m = { seed: 7, crowns: 4000, stones: 30, unlocked: heroes, party: ['knight', 'samurai', 'archer', 'kunoichi', 'wizard'], pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(heroes.map((k) => [k, 90000])), bestStage: 14, tower: 0, daily: {}, bosses: [], achievements: [], armies, armySeen: Object.keys(armies), opened: ['tower', 'calamity'], calamity: { best: 6, clears: 2, asc: 1 }, stash: [], scenes: ['opening'], heroesSeen: heroes, quests: q };
+    const m = { seed: 7, crowns: 4000, stones: 30, unlocked: heroes, party: ['knight', 'samurai', 'archer', 'kunoichi', 'wizard'], pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(heroes.map((k) => [k, 90000])), bestStage: 14, tower: 0, daily: {}, bosses: [], achievements: [], armies, armySeen: Object.keys(armies), opened: [], stash: [], scenes: ['opening'], heroesSeen: heroes, quests: q };
     localStorage.setItem('legends.meta', JSON.stringify(m));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false }));

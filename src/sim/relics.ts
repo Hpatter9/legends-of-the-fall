@@ -206,7 +206,6 @@ export const RELIC_IDS = Object.keys(RELICS).filter((id) => !RELICS[id].great &&
 export const GREAT_RELIC_IDS = Object.keys(RELICS).filter((id) => RELICS[id].great && dropsNow(id));
 // the Eidolons' relics (`relicSets.ts`): read as any relic, though no run draws them now (they were the old Calamity's and spire's)
 Object.assign(RELICS, SET_RELICS);
-export const ALL_RELIC_IDS = Object.keys(RELICS).filter((id) => !RELICS[id].great && dropsNow(id));
 
 /** A relic held and burnt out: the Phoenix Feather after its rises. */
 export const burntOut = (id: string, ctx: RelicCtx = {}): boolean => id === 'phoenix' && (ctx.marks?.rises ?? 0) >= PHOENIX_RISES;

@@ -34,7 +34,7 @@ for (const [w, h] of SIZES) {
     if (sessionStorage.getItem('i386')) return;
     sessionStorage.setItem('i386', '1');
     localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 25000, stones: 40, unlocked: owned, party: owned.slice(0, 5), shards: Object.fromEntries(owned.map((k) => [k, 300])), xp: Object.fromEntries(owned.map((k) => [k, 120000])), castle: { treasury: 5, library: 3 }, tomes: { small: 4, medium: 2, large: 1 }, opened: ['tower', 'castle'], featuresTold: ['autoMerge', 'autoPlace'], scenes: ['opening'], talentPoints: {} }));
+    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 25000, stones: 40, unlocked: owned, party: owned.slice(0, 5), shards: Object.fromEntries(owned.map((k) => [k, 300])), xp: Object.fromEntries(owned.map((k) => [k, 120000])), castle: { treasury: 5, library: 3 }, tomes: { small: 4, medium: 2, large: 1 }, opened: ['castle'], featuresTold: ['autoMerge', 'autoPlace'], scenes: ['opening'], talentPoints: {} }));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ music: 0, effects: 0, cinematics: false, quips: false, speed: 1 }));
   }, HEROES);

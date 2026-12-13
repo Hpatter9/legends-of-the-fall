@@ -49,7 +49,6 @@ test('the place chooses the track (a battle\'s own is chosen in battleMusic.ts: 
   assert.equal(placeOf(null), 'camp');
   for (const s of ['camp', 'hall', 'castle', 'spells', 'armies', 'tavern'] as const) assert.equal(placeOf(s), 'camp');
   assert.equal(placeOf('field'), 'deploy');
-  assert.equal(placeOf('tower2'), 'deploy', 'any other scene of the board is a deployment');
   assert.equal(TRACK_OF_PLACE.camp, 'camp');
 });
 
@@ -61,13 +60,16 @@ function epicBaked(ctx: FakeContext): Baked {
   return b;
 }
 
-test('an epic track loops its window, and takes no colour from the tower act', async () => {
+test('an epic track loops its window, open and at its own pitch', async () => {
   const undo = installFakeAudio();
   const { MusicPlayer } = await import('../src/render/audioProcessors');
   try {
     const ctx = new FakeContext();
     const music = new MusicPlayer(ctx as unknown as AudioContext, async () => epicBaked(ctx));
-    const cutoff = () => (music.params.cutoff.audioParam as unknown as { target?: number }).target;
+    const cutoff = () => {
+      const p = music.params.cutoff.audioParam as unknown as { target?: number; value: number };
+      return p.target ?? p.value;
+    };
     const before = FakeContext.made.length;
     music.setTrack('battle');
     await new Promise((r) => setTimeout(r, 10));
@@ -77,14 +79,10 @@ test('an epic track loops its window, and takes no colour from the tower act', a
     assert.ok(src.started);
     assert.equal(src.loopStart, LOOP_START);
     assert.equal(src.loopEnd, LOOP_START + 90);
-    // (open, and no tower act's ceiling or drone)
+    // (open, and at its own pitch: a pitch change would only detune a rendered track)
     assert.equal(cutoff(), OPEN_HZ);
-    const nodes = FakeContext.made.length;
-    music.setAct(1);
-    assert.equal(cutoff(), OPEN_HZ, 'the act does not close the filter');
-    assert.equal(FakeContext.made.length, nodes, 'and starts no drone');
-    // (the play-rate stays put too: a pitch change would only detune a rendered track)
-    assert.equal((sources[0] as unknown as { playbackRate: { target?: number } }).playbackRate.target, 1);
+    const rate = (sources[0] as unknown as { playbackRate: { target?: number; value: number } }).playbackRate;
+    assert.equal(rate.target ?? rate.value, 1);
     music.destroy();
   } finally {
     undo();

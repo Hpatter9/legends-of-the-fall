@@ -38,7 +38,8 @@ export interface EidolonMeta {
   calls?: number;
   seen?: string[];
   confirmed?: boolean;
-  /** VAELKHAR-HEART (`vaelkharHeart.ts`): his Storied relic has been held ('held'), and given back at his binding ('returned'). */
+  /** VAELKHAR-HEART (`vaelkharHeart.ts`): his Storied relic had been held ('held'), or given back at his binding ('returned'): an old
+   *  save's, kept as it was (CALAMITY-GONE: no save can bind him now). */
   heart?: 'held' | 'returned';
 }
 

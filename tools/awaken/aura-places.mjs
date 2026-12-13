@@ -14,8 +14,8 @@ const meta = {
   seed: 7, crowns: 2000, unlocked: ALL, party: PARTY, pulls: 0, sinceNew: 0, dry: 0, dryMythic: 0,
   castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 },
   shards: { ...Object.fromEntries(Object.entries(AWAKE).map(([k, n]) => [k, n > 1 ? 26 : 16])), samurai: 16 },
-  awakened: AWAKE, stars: {}, xp: Object.fromEntries(ALL.map((k) => [k, 60000])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [],
-  armies: {}, armySeen: [], stash: [], opened: ['tower', 'castle', 'calamity'],
+  awakened: AWAKE, stars: {}, xp: Object.fromEntries(ALL.map((k) => [k, 60000])), bestStage: 14, daily: {}, bosses: [], achievements: [],
+  armies: {}, armySeen: [], stash: [], opened: ['castle'],
 };
 const sizes = (process.env.SIZES ?? '393x852,360x780,412x915').split(',');
 const places = process.env.PLACES?.split(',');
@@ -118,43 +118,6 @@ for (const size of sizes) {
     await page.waitForTimeout(4500);
     await shot(page, 'fight');
     console.log('fight heroes', await page.evaluate(() => JSON.stringify(window.__game.b.units.filter((u) => u.side === 'hero').map((u) => [u.def, u.awaken ?? 0]))));
-    errorsAll += errors.length;
-    await ctx.close();
-  }
-  // --- the Calamity: its map, then a fight
-  if (want('calamity')) {
-    const { ctx, page, errors } = await open(w, h);
-    const esbuild = await import('esbuild');
-    await esbuild.build({ entryPoints: ['tools/battle-ui/saves.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/bu-saves.mjs', logLevel: 'error' });
-    const S = await import('../../out/shots/bu-saves.mjs');
-    const cal = S.big(11);
-    // (every hero of the Calamity's roster awakened, once or twice)
-    const kinds = [...new Set(JSON.stringify(cal).match(/"kind":"(\w+)"/g).map((m) => m.slice(8, -1)))];
-    await page.evaluate(([json, kinds]) => {
-      localStorage.setItem('legends.calamity', json);
-      // (the game keeps its own meta and saves it as the page goes: both are changed)
-      for (const m of [JSON.parse(localStorage.getItem('legends.meta')), window.__game.meta]) {
-        kinds.filter((k) => m.unlocked.includes(k)).forEach((k, i) => { m.awakened[k] = 1 + (i % 2); m.shards[k] = i % 2 ? 26 : 16; });
-        if (m !== window.__game.meta) localStorage.setItem('legends.meta', JSON.stringify(m));
-      }
-    }, [JSON.stringify(cal), kinds]);
-    await page.reload();
-    await page.waitForFunction(() => !!window.__game, null, { timeout: 60000 });
-    await page.waitForTimeout(2200);
-    await page.addStyleTag({ content: hide });
-    await page.evaluate(() => document.getElementById('hmCalamity')?.click());
-    await page.waitForTimeout(2500);
-    await shot(page, 'calmap');
-    await page.evaluate(() => document.querySelector('.cmSpot.open .cmHit')?.click());
-    await page.waitForTimeout(400);
-    await page.evaluate(() => document.querySelector('.rtGo')?.click());
-    await page.waitForTimeout(2500);
-    await page.evaluate(() => document.getElementById('auto')?.click());
-    await page.waitForTimeout(600);
-    await page.evaluate(() => document.getElementById('fight')?.click());
-    await page.waitForTimeout(4000);
-    await shot(page, 'calamity');
-    console.log('calamity heroes', await page.evaluate(() => JSON.stringify(window.__game.b.units.filter((u) => u.side === 'hero').map((u) => [u.def, u.awaken ?? 0]))));
     errorsAll += errors.length;
     await ctx.close();
   }

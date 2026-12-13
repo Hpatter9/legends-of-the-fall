@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { fight, stepBattle, type BattleEvent } from '../src/sim/battle';
 import { D, W } from '../src/sim/board';
 import {
-  ACT_COLOURS, DUCKS, DuckCounter, duckOf, OPEN_HZ, PAN_MAX, colourOf, eventSpot, musicColour, panFromScreen, panOfEvent, panOfTile,
+  DUCKS, DuckCounter, duckOf, OPEN_HZ, PAN_MAX, eventSpot, panFromScreen, panOfEvent, panOfTile,
 } from '../src/render/audioRules';
 import { readyBattle } from './helpers';
 
@@ -70,31 +70,6 @@ test('the duck is gentle under a sheet, deeper and muffled only under the shows'
   assert.ok(duckOf(['summon']).hz < 2000);
   assert.deepEqual(duckOf(['sheet', 'summon']), duckOf(['summon']), 'the deepest reason held wins');
   for (const [r, d] of Object.entries(DUCKS)) assert.ok(d.db < 0 && d.db >= -9, `${r} dips between 0 and -9 dB`);
-});
-
-// (the owner changed the rule these replaced: the battle music once opened its low-pass, swelled and quickened with the fight's
-//  tension, and a rumble came in when it ran hot; now it stays steady through a battle, docs/notes/battle-music.md)
-test('the music is open and at its own pace with no act, whatever the fight is doing', () => {
-  assert.deepEqual(musicColour(null), { cutoff: OPEN_HZ, rate: 1 });
-});
-
-test('each tower act has its own colour: act 1 muffled and slow, act 2 open, act 3 stormy; later acts reuse the three', () => {
-  assert.equal(colourOf(null), null);
-  assert.equal(ACT_COLOURS.length, 3);
-  const [crypt, halls, storm] = ACT_COLOURS;
-  assert.ok(crypt.cutoff < storm.cutoff && storm.cutoff < halls.cutoff, 'dark < stormy < grand');
-  assert.ok(crypt.rate < 1 && storm.rate > 1 && halls.rate === 1);
-  assert.ok(storm.drone.wind, 'the storm has wind');
-  assert.ok(!crypt.drone.wind && !halls.drone.wind);
-  assert.equal(colourOf(1), crypt);
-  assert.equal(colourOf(2), halls);
-  assert.equal(colourOf(3), storm);
-  assert.equal(colourOf(4), crypt);
-  assert.equal(colourOf(0), crypt);
-  // (an act's cutoff caps the music and its pace sets the tempo)
-  assert.deepEqual(musicColour(1), { cutoff: crypt.cutoff, rate: crypt.rate });
-  assert.deepEqual(musicColour(3), { cutoff: storm.cutoff, rate: storm.rate });
-  for (const a of ACT_COLOURS) assert.ok(a.drone.voices.length > 0 && a.drone.level > 0 && a.drone.level <= 1);
 });
 
 /* ------------------------------------------------------------------ the processors, on a stand-in for Web Audio */
@@ -164,13 +139,18 @@ test('every cue can be made, and a panned cue goes through a panner while a cent
   }
 });
 
-test('the music player crossfades tracks, holds a battle track steady (no tension filter or rumble), and colours by the act', async () => {
+// (the owner changed the rule this replaced: the battle music once opened its low-pass, swelled and quickened with the fight's
+//  tension, and a rumble came in when it ran hot; now it stays steady through a battle, docs/notes/battle-music.md)
+test('the music player crossfades tracks and holds a battle track steady (no tension filter or rumble)', async () => {
   const undo = installFakeAudio();
   const { MusicPlayer } = await import('../src/render/audioProcessors');
   try {
     const ctx = new FakeContext();
     const music = new MusicPlayer(ctx as unknown as AudioContext, async () => ({ pad: null, bass: null, lead: null, drums: null }));
-    const cutoff = () => (music.params.cutoff.audioParam as unknown as { target?: number }).target;
+    const cutoff = () => {
+      const p = music.params.cutoff.audioParam as unknown as { target?: number; value: number };
+      return p.target ?? p.value;
+    };
     music.setTrack('town');
     assert.equal(music.current, 'town');
     assert.equal(cutoff(), OPEN_HZ);
@@ -184,15 +164,6 @@ test('the music player crossfades tracks, holds a battle track steady (no tensio
     assert.ok(!('setTension' in music), 'the fight has no say in the music any more');
     music.setTrack('town');
     await new Promise((r) => setTimeout(r, 5));
-    // a tower act: the drone starts, and the act's ceiling holds the music down
-    const quiet = FakeContext.made.length;
-    music.setAct(1);
-    assert.ok(FakeContext.made.length > quiet, 'the drone has voices');
-    assert.equal(cutoff(), ACT_COLOURS[0].cutoff);
-    const droneNodes = FakeContext.made.length;
-    music.setAct(1);
-    assert.equal(FakeContext.made.length, droneNodes, 'the same act again changes nothing');
-    music.setAct(null);
     assert.equal(cutoff(), OPEN_HZ);
     music.destroy();
   } finally {

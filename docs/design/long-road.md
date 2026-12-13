@@ -68,7 +68,7 @@ each time.
 
 It also already has an endless mode of its own: `stageBoost`, `bandFor` and `areaFor` scale any stage number with no end.
 
-The Calamity's map engine (`tower.ts`) is the wrong base. Its heroes level only within the run (`run.local`: the lasting levels, gear and
+The old map engine (`tower.ts`, gone since CALAMITY-GONE) was the wrong base. Its heroes level only within the run (`run.local`: the lasting levels, gear and
 talents do not count), and the party's health carries over with no lives. Both break the owner's two rules: progress gated by lasting
 levels, and the hire-and-merge choice.
 
@@ -212,7 +212,7 @@ It restarts from each waystone with its budget, allows a set number of tries a s
 
 A waystone pays once, ever. Starting again pays nothing more. Heroes still earn XP and the run still pays gold as it goes.
 
-**The budget.** The old endless mode's chests paid a daily player about 158 summoning stones a year (`hiddenModes.ts`, `GONE_SHARE`).
+**The budget.** The old endless mode's chests paid a daily player about 158 summoning stones a year (`movedStones.ts`, `GONE_SHARE`).
 Without the road those stones are paid into the daily, Legendary and Warband chests instead. The road takes over that share. Its first ten waystones pay 150 stones, about what a daily player reaches in the first year, so the year's pace of collecting
 heroes stays where `unlock-pace` has it: 10 heroes on day 12, 20 on day 70. Crowns are sized like an army's first clear for the matching
 army; the economy earns about 5.7 million crowns a year, so they are small beside it. The army drops give about 55 hero shards and 23

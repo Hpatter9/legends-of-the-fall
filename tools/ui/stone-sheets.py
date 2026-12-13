@@ -11,7 +11,7 @@ GROUPS = {
   'home': ['home-battle', 'home-heroes', 'home-castle', 'home-recruit', 'home-spells', 'settings', 'achievements', 'codex'],
   'heroes': ['hero-sheet', 'awakening', 'equipment', 'talents', 'party', 'armies', 'army-card', 'starter'],
   'fight': ['fight-deploy', 'fight-running', 'boss-card', 'boss-bar', 'result', 'recap', 'auto-summary'],
-  'more': ['event', 'tips', 'stash', 'chest', 'calamity-pick', 'calamity-map', 'tower', 'shop', 'daily', 'gacha', 'loading'],
+  'more': ['event', 'tips', 'stash', 'chest', 'daily', 'gacha', 'loading'],
 }
 import re
 for a in sys.argv:

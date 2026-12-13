@@ -14,15 +14,16 @@ import { heroOf, type Owned, type Run } from './run';
 import { addStats, capStats, type EquipStats } from './equipment';
 import type { Meta } from './meta';
 import { unpackSatchel } from './remedies';
-import { BREAK_GOLD, FLOOR_SOURCE, RUNE_SALT, WAVE_SOURCE, addRune, allRunes, autoRunes, rollRune, runeName, runeStats, takeOffRune, whereRune, type Rune } from './runes';
+import { BREAK_GOLD, FLOOR_SOURCE, WAVE_SOURCE, addRune, allRunes, autoRunes, rollRune, runeName, runeStats, takeOffRune, whereRune, type Rune } from './runes';
 import { mixSeed, Rng } from './rng';
 import { addShards, ARMY_RELIC, chestRelics } from './keptCollection';
 import { featureOpen } from './castleGates';
 import { KEPT_RELICS, type KeptId } from './keptRelics';
 import { keptRuneMult } from './keptFight';
 
-/** The sources of run gear (each its own side stream, so two finds at one stage differ). */
-export const SOURCE = { boss: 1, curse: 2, merchant: 3, chest: 4, cart: 5, road: 6, heir: 7, mystery: 8, shop: 9, floorChest: 10, floor: 11, elite: 12 } as const;
+/** The sources of run gear (each its own side stream, so two finds at one stage differ). (8 to 12 were the old Calamity map's: its
+ *  mystery rooms, shop, chests, fights and elites.) */
+export const SOURCE = { boss: 1, curse: 2, merchant: 3, chest: 4, cart: 5, road: 6, heir: 7 } as const;
 
 /** Whether a run was started since RUN-GEAR (every run since finds runes); an older run finishes on its simple gear. */
 export const isReal = (run: Run): boolean => !!run.real;
@@ -87,18 +88,7 @@ export function noteDrop(run: Run, g: Gear, res: ReturnType<typeof stow>): void 
  *  strong). */
 export const RUNE_PRICE: readonly number[] = [0, 50, 120, 240, 360, 480];
 
-/** FEWER-RUNES: the share of a map's fight finds (the old spire's and Calamity's: a plain fight's, an elite's, a chest's) that were kept as
- *  runes; a boss's and a mimic's always were, and what is bought or chosen on the road is as it was. No run reads it since CALAMITY-GONE. (RUNE-FLOAT tried a sixth; the bot's full clears went from
- *  3 seeds in 200 to none, so the director kept a third: docs/notes/rune-float.md.) */
-export const FIND_KEEP = { share: 1 / 3 };
-/** The salt of that choice's side stream: `mixSeed(run.seed, RUNE_SALT, KEEP_SALT, stage, source, id)`. */
-export const KEEP_SALT = 0x6b33;
-/** Whether a fight's find is kept (FEWER-RUNES): always in a run without runes and from a boss; else `FIND_KEEP.share` of the time, from the rune side
- *  stream, so nothing else the run draws moves. */
-export function keepsFind(run: Run, g: Gear, stage: number, source: number): boolean {
-  if (!g.rune || !run.runes || source === SOURCE.boss) return true;
-  return new Rng(mixSeed(run.seed, RUNE_SALT, KEEP_SALT, stage, source, g.id)).chance(FIND_KEEP.share);
-}/** What a piece sells for in run gold: a simple piece by its tier (the old merchant's 28 a tier), a rune by its level; plus 2 a stage. */
+/** What a piece sells for in run gold: a simple piece by its tier (the old merchant's 28 a tier), a rune by its level; plus 2 a stage. */
 export const findPrice = (g: Gear, stage: number, perTier = 28): number => (g.rune ? RUNE_PRICE[g.rune.lv] : perTier * g.tier) + 2 * stage;
 
 /** The line a find gets on the result screen ("Iron Blade (weapon, +8% attack)"). */

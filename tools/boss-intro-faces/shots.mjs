@@ -1,5 +1,5 @@
 // BOSS-INTRO-FACES (docs/notes/foe-hires.md): the boss's intro card, as a boss's wave is set up, for three bosses without a
-// herald painting (the orcs', the undead's and the beasts' first bosses), at 393x852, 360x780 and 412x915 at a device pixel ratio of 3.
+// painting of their own (the orcs', the undead's and the beasts' first bosses), at 393x852, 360x780 and 412x915 at a device pixel ratio of 3.
 //   npm run web && node tools/boss-intro-faces/shots.mjs [prefix]      (ROOT=<another build> for the "before")
 // Writes docs/samples/boss-intro-faces/<prefix>-<boss>-<w>.webp and checks the card shows the painting (or, before, the sprite).
 import { createRequire } from 'node:module';

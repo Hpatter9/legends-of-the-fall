@@ -74,7 +74,7 @@ for (const costume of ['regalia', 'knight', 'lantern']) {
 
 // 1b. The two bought rulers: the Castle tab's Crown Terrace (their figure and domain) and the castle's ruler picker
 for (const [product, ruler] of [['ruler_ember', 'ember_sovereign'], ['ruler_starlit', 'starlit_empress']]) {
-  const { ctx, page } = await open(393, 852, { owned: [product], settings: { ruler, rulerPicked: true, cinematics: false, saver: true }, meta: { opened: ['tower', 'castle'], xp: Object.fromEntries(HEROES.map((h) => [h, 104400])), tower: 9, bestStage: 14, stash: [] } });
+  const { ctx, page } = await open(393, 852, { owned: [product], settings: { ruler, rulerPicked: true, cinematics: false, saver: true }, meta: { opened: ['castle'], xp: Object.fromEntries(HEROES.map((h) => [h, 104400])), tower: 9, bestStage: 14, stash: [] } });
   await clearCards(page);
   await page.locator('.hmTab').nth(3).click();
   await page.waitForTimeout(2500);
