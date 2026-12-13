@@ -168,3 +168,16 @@ The director's look at `reveal-360` found a word of advice ("Pause the fight") o
 - `node tools/long-road/relic.mjs` watches the camp's opening every 150 ms and fails on two cards up at once; it saw them one at a time at
   the three phones: the gate's card, Gravesong's reveal, then the word of advice.
 - A Unique's reveal says "Unique" once under its name (it said "Unique · Unique").
+
+## Merged with CALAMITY-GONE (0.758.0)
+
+Main's 0.758.0 merged in (the Calamity and the old climb gone; `hiddenModes.ts` gone, its moved stones in `movedStones.ts`), and
+CALAMITY-GONE 2's last commit (f8a8573b2: the Void's Eye, two story lines, the six Calamity legends' "No longer found") taken by cherry-pick,
+as its other commits are main's 0.758.0 already, squashed. Settled: the quest rules keep only the road's mode, need and goal beside
+main's (`FightMode` 'army' | 'daily' | 'road'; a `mode` need is the road's); Karnok's Hourglass leaves the feats (CALAMITY-GONE owes it to
+the saves that won it), Gravesong's feat stays; the notices' hold reads the page's one `cardUp`. The road's share of the moved stones is
+as before (`hiddenStoneShare`: none of the old endless mode's share is moved while the road is on; the waystones pay it), and Gravesong
+has its source while the road is on (`legends.ts` `sourcelessLegends`). After it: the full suite 3,685 of 3,685; `overlook.mjs`,
+`relic.mjs` (one card at a time), `map.mjs` and `tools/kept-relics/shots.mjs` all pass. `map.mjs` now closes the camp's cards in their turn
+before it taps the signpost: the word of advice waits behind the notices now, so it comes up later than the tool's first sweep.
+
