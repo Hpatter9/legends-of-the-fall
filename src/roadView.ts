@@ -1,11 +1,14 @@
-// LONG-ROAD (docs/notes/long-road-1.md): the Long Road's screens, each the standard ornate menu (`ornateMenu.ts`): the road page (the ways
-// onto the road and the waystones near the player's place on it), a waystone's card, the loss card's two ways back, and the notice that the
+// LONG-ROAD (docs/notes/long-road-1.md, long-road-2.md): the Long Road's screens, each the standard ornate menu (`ornateMenu.ts`): the road
+// page (the road's map and the ways onto the road), a waystone's card, the loss card's two ways back, and the notice that the
 // road has opened. The words are `roadRules.ts`; the page (`main.ts`) hands in what each choice does.
 
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import type { Meta } from './sim/meta';
-import { lossChoices, ROAD_NAME, roadStarts, roadSub, waystoneLines, waystoneRows, type RoadStart } from './roadRules';
-import { waystoneStage, type WaystonePay } from './sim/road';
+import { lossChoices, ROAD_NAME, roadStarts, roadSub, waystoneLines, type RoadStart } from './roadRules';
+import { lastWaystone, roadOf, waystoneStage, type WaystonePay } from './sim/road';
+import { markLine } from './roadMapRules';
+import { RoadMapView } from './roadMapView';
+import { toolHook } from './toolHooks';
 import { heroTitle } from './sim/heroNames';
 import { pbUrl } from './paintedButton';
 import signpostUrl from './art/castle/signpost.png';
@@ -14,36 +17,59 @@ import signpostUrl from './art/castle/signpost.png';
  *  signpost, a stand-in until its painting lands), the beginning. */
 const START_ICON: Record<RoadStart['id'], string> = { continue: pbUrl('continue'), waystone: signpostUrl, beginning: pbUrl('fight') };
 
-/** The road page: its ways on (carry on, a waystone, the beginning) and the waystones near the player's place. */
+/** The road page (LONG-ROAD 2): the road's map (`roadMapView.ts`) over its ways on (carry on, a waystone, the beginning). A tap on a mark
+ *  says what it is under the map; a tap on a lit waystone makes it the one the waystone's choice starts from. */
 export function openRoadPage(m: Meta, going: number | null, hooks: { start(s: RoadStart): void; onClose(): void }): OrnateMenu {
   let picked = false;
-  const menu = ornateMenu({ id: 'roadPage', kind: 'sheet', eyebrow: 'The endless road', title: ROAD_NAME, sub: roadSub(m), asked: true, onClose: () => !picked && hooks.onClose() });
+  let map: RoadMapView | null = null;
+  const menu = ornateMenu({
+    id: 'roadPage',
+    kind: 'sheet',
+    eyebrow: 'The endless road',
+    title: ROAD_NAME,
+    sub: roadSub(m),
+    asked: true,
+    onClose: () => {
+      map?.stop();
+      if (!picked) hooks.onClose();
+    },
+  });
   menu.root.classList.add('roadPage');
-  const ways = menuSection(menu.body, 'Set out', 'Every road stage is a fight; a boss every fifth, a waystone every tenth.', 2);
-  for (const s of roadStarts(m, going)) {
-    menuChoice(ways, {
-      title: s.title,
-      icon: START_ICON[s.id],
-      lines: [s.line],
-      on: s.id === (going ? 'continue' : 'waystone'),
-      onPick: () => {
-        picked = true;
-        menu.close();
-        hooks.start(s);
-      },
-    });
-  }
-  const stones = menuSection(menu.body, 'Waystones', 'Each pays its reward once, ever, and becomes a place to start from.', 2);
-  for (const row of waystoneRows(m)) {
-    menuChoice(stones, {
-      title: row.title,
-      icon: row.state === 'claimed' ? '✓' : row.state === 'next' ? '★' : '☆',
-      lines: [[row.line, row.state === 'claimed' ? 'lock' : 'pay']],
-      on: row.state === 'next',
-      disabled: row.state !== 'next',
-    }).classList.add(`roadStone`, row.state);
-  }
+  const paid = lastWaystone(m);
+  const line = document.createElement('p');
+  line.className = 'roadMapLine';
+  map = new RoadMapView(m, going, {
+    pick: (hit) => {
+      line.textContent = markLine(hit, paid, roadOf(m).best);
+      if (hit?.kind === 'waystone' && hit.n <= paid) lay(hit.n);
+    },
+  });
+  map.picked = paid || null;
+  toolHook('__roadMap', map);
+  line.textContent = markLine(null, paid, roadOf(m).best);
+  menu.body.append(map.root, line);
+  const ways = menuSection(menu.body, 'Set out', undefined, 2);
+  /** The ways on, laid again when another waystone is picked on the map. */
+  const lay = (stone: number | null) => {
+    ways.querySelectorAll('.omChoice').forEach((c) => c.remove());
+    for (const s of roadStarts(m, going, stone)) {
+      menuChoice(ways, {
+        title: s.title,
+        icon: START_ICON[s.id],
+        lines: [s.line],
+        on: s.id === (going ? 'continue' : 'waystone'),
+        onPick: () => {
+          picked = true;
+          map?.stop();
+          menu.close();
+          hooks.start(s);
+        },
+      }).dataset.road = s.id;
+    }
+  };
+  lay(null);
   menuFoot(menu, { back: { word: 'back' } });
+  requestAnimationFrame(() => map?.start());
   return menu;
 }
 

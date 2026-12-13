@@ -114,6 +114,8 @@ test('what only the Calamity or the old spire gave is no longer offered: achieve
     assert.equal(legendShown(id, true), true, id);
   }
   for (const l of LEGEND_LIST.filter((x) => !SOURCELESS_LEGENDS.includes(x.id))) assert.doesNotMatch(l.legend!.source, /spire|Calamity|Vaelkhar/, l.id);
+  // (LONG-ROAD 2: Gravesong has a source again, the Long Road's sixth waystone, so it is listed)
+  assert.equal(legendShown('gravesong', false), true, 'Gravesong is the Long Road\'s');
   // the two quests whose first step is in a mode are never offered to a save that could not have done it
   for (const id of ['musterStandard', 'keepOneRun']) assert.equal(canOffer(m, questById(id)!), false, id);
 });

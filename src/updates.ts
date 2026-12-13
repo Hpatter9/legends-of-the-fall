@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.757.0',
+    date: '2026-12-12',
+    title: 'A map for the Long Road',
+    notes: ['The Long Road now has a map: a winding road on parchment that you can pan and pinch, with each army\'s land along it.', 'Waystones glow once lit, daggers mark the bosses, a flag marks your best stage. Tap a lit waystone to start from it.', 'Two lost prizes return on the road: the Hymn of the Long Dawn at stage 40 and Gravesong\'s legend at stage 60.', 'The far end of the road is a little gentler, so the strongest warbands can walk further.'],
+  },
+  {
     version: '0.756.0',
     date: '2026-12-12',
     title: 'The old keep watch retired',
