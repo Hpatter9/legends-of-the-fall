@@ -4,6 +4,7 @@
 // the achievements page (`claimAchievement`); the ones already paid are kept in `Meta.claimed`.
 
 import { RUN_EVENTS } from './events';
+import { LONG_ROAD, ROAD_BOONS } from './roadSave';
 import type { Battle } from './battle';
 import { BOSS_IDS } from './foes';
 import type { Meta } from './meta';
@@ -191,8 +192,8 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
 /** LOOSE-ENDS: the achievements only a run's Boons can earn. Boons are found in the events between waves; while the events are off
  *  (`RUN_EVENTS`) none can be found, so these are not shown or checked (one already earned stays). */
 export const BOON_ACHIEVEMENTS: readonly string[] = ['relics5'];
-/** Whether a run can find Boons just now. */
-export const boonsFound = (): boolean => RUN_EVENTS.on;
+/** Whether a run can find Boons just now (ROAD-BOONS: the Long Road's mid-bosses offer them again). */
+export const boonsFound = (): boolean => RUN_EVENTS.on || (ROAD_BOONS.on && LONG_ROAD.on);
 /** Whether an achievement shows (and can be earned) for a save that holds `earned`: the Boons' rule (LOOSE-ENDS). */
 const shown = (id: string, earned: readonly string[]): boolean => boonsFound() || !BOON_ACHIEVEMENTS.includes(id) || earned.includes(id);
 

@@ -40,7 +40,7 @@ import { newRunes, readRunes, waveGivesRune, type RuneState } from './runes';
 import { settleWounds } from './wounds';
 import type { RemedyId } from './remedies';
 import { findGear, floorRunes, foundLine, lastRuneLet, noteDrop, SOURCE, stow, waveRune, type FoundHome, type RuneDrop } from './runGear';
-import { convertRelics, fightRelics, RELIC_BOOK, RELIC_NOTE, RELIC_RENAMES, relicEffects, type RelicCtx, type RelicMarks } from './relics';
+import { convertRelics, fightRelics, RELIC_BOOK, RELIC_NOTE, RELIC_RENAMES, relicEffects, RELICS, type RelicCtx, type RelicMarks } from './relics';
 import { noteGold, type RunRecap } from './runRecap';
 import { TIER_PROFICIENCY } from './stats';
 import type { RoadState } from './midEvents';
@@ -205,6 +205,8 @@ export interface Run {
   nextGear?: number;
   /** An event waiting between two fights (`events.ts`). */
   event?: EventCard;
+  /** ROAD-BOONS: the Boons offered at a road mid-boss's win, waiting for the pick (`roadBoons.ts`). */
+  boons?: string[];
   /** The next fight's boons and curses; cleared when it ends. */
   buff?: Buff;
   /** Lines about what the last win dropped, for the result screen. */
@@ -758,6 +760,12 @@ export function catalogueRun(r: Run): Run {
   for (const k of ['oath', 'slain', 'oathFalls', 'oathWave']) delete (r as unknown as Record<string, unknown>)[k];
   // (QUEST-POSSIBLE: the outside help hired, a whole count or none)
   if (r.hired !== undefined && !(Number.isInteger(r.hired) && r.hired >= 0)) delete r.hired;
+  // (ROAD-BOONS: a road mid-boss's offer, only Boons there are)
+  if (r.boons !== undefined) {
+    const ok = Array.isArray(r.boons) ? r.boons.filter((id): id is string => typeof id === 'string' && !!RELICS[id]) : [];
+    if (ok.length) r.boons = ok;
+    else delete r.boons;
+  }
   if (r.relicBook === RELIC_BOOK) return r;
   // (RELICS-3: a run already in the second catalogue is only quietly moved on; the line is for the first conversion, or a relic that changed)
   const first = r.relicBook === undefined;
