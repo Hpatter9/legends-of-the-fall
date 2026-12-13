@@ -4,7 +4,8 @@
 //   reliquary3-<w>    the Reliquary's third page (Epics and Legendaries), as it was before Gravesong
 //   reliquary4-<w>    its fourth page, the four Uniques' own, Gravesong held
 //   card-<w>          Gravesong's card: its painting and glow, its rule and where it is found
-// It fails unless Gravesong is given once, its cell is on the page, and the Reliquary does not scroll.
+// It fails unless Gravesong is given once, its cell is on the page, and the Reliquary does not scroll; and (the director's check) if ever
+// two cards are up at once through the camp's opening (its reveal and a word of advice, say): each is closed in turn, by its own button.
 // Run after `npm run web`:  node tools/long-road/relic.mjs
 import { mkdirSync } from 'node:fs';
 import { serve, midSave, playwright, chromiumPath } from '../hero-field/lib.mjs';
@@ -46,8 +47,35 @@ for (const [w, h] of sizes) {
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
   await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); });
-  await page.waitForTimeout(3500);
-  await page.screenshot({ path: `${OUT}/reveal-${w}.jpg`, quality: 85 });
+  // (through the opening, every 150 ms: how many cards are up; each closed in turn by its own button once seen, a shot of the reveal taken)
+  const cards = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.omVeil, .rvCard, #tip:not([hidden])')]
+        .filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.classList.contains('omClosing'))
+        .map((e) => e.id || e.className),
+    );
+  let most = 0;
+  let shot = false;
+  const seen = [];
+  for (let t = 0; t < 14000; t += 150) {
+    const up = await cards();
+    if (up.length > most) most = up.length;
+    if (up.length > 1) problems.push(`${w}: two cards up at once: ${up.join(' + ')}`);
+    for (const id of up) if (!seen.includes(id)) seen.push(id);
+    if (up.includes('krRevealCard') && !shot) {
+      await page.waitForTimeout(1200);
+      await page.screenshot({ path: `${OUT}/reveal-${w}.jpg`, quality: 85 });
+      shot = true;
+    }
+    if (up.length === 1 && (shot || up[0] !== 'krRevealCard')) {
+      await page.waitForTimeout(500);
+      await page.evaluate(() => (document.querySelector('.omVeil .omPrimary') ?? document.querySelector('.omVeil .omBack'))?.click());
+    }
+    await page.waitForTimeout(150);
+    if (shot && !up.length && t > 6000) break;
+  }
+  if (!shot) problems.push(`${w}: Gravesong's reveal never came up`);
+  console.log(`${w}: the opening's cards, one at a time: ${seen.join(', ') || 'none'}`);
   const rank = await page.evaluate(() => window.__game.meta.reliquary?.ranks?.gravesong ?? 0);
   if (rank !== 1) problems.push(`${w}: Gravesong was not given on opening (rank ${rank}; is the Reliquary built?)`);
   // (the reveal's cards closed, then the Reliquary's third page)

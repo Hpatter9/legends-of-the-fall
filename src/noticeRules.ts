@@ -23,7 +23,9 @@ export type Notice =
   | { kind: 'built'; site: BuildSite; level: number }
   | { kind: 'gate'; feature: GateFeature }
   // (LONG-ROAD: the Long Road has opened, at 15 army stars: told once, on the main menus)
-  | { kind: 'road' };
+  | { kind: 'road' }
+  // (LONG-ROAD 3: a relic given as the camp opened, a Unique's feat (Gravesong for an old save): its reveal, one card at a time)
+  | { kind: 'relics' };
 
 /** Where the notices are kept on the device. */
 export const NOTICE_KEY = 'legends.notices';
@@ -96,14 +98,21 @@ export function oweRoad(q: Notice[]): Notice[] {
   return q;
 }
 
-/** The order they are shown in: a gate's card first (what a building opened), then the road's opening, the spells, then the buildings finished. */
-const RANK: Readonly<Record<Notice['kind'], number>> = { gate: 0, road: 1, spells: 2, built: 3 };
+/** LONG-ROAD 3: owe the reveal of the relics given as the camp opened (`reliquaryView.ts` `revealRelics` shows every one unseen), once. */
+export function oweRelics(q: Notice[]): Notice[] {
+  if (!q.some((n) => n.kind === 'relics')) q.push({ kind: 'relics' });
+  return q;
+}
+
+/** The order they are shown in: a gate's card first (what a building opened), then the road's opening, a relic's reveal, the spells, then
+ *  the buildings finished. */
+const RANK: Readonly<Record<Notice['kind'], number>> = { gate: 0, road: 1, relics: 2, spells: 3, built: 4 };
 /** The next notice to show, or undefined. */
 export const nextNotice = (q: readonly Notice[]): Notice | undefined => [...q].sort((a, b) => RANK[a.kind] - RANK[b.kind])[0];
 
 /** The same notice (for taking one shown off the queue). */
 export const sameNotice = (a: Notice, b: Notice): boolean =>
-  a.kind === b.kind && (a.kind === 'spells' || a.kind === 'road' || (a.kind === 'built' ? a.site === (b as typeof a).site : a.feature === (b as Extract<Notice, { kind: 'gate' }>).feature));
+  a.kind === b.kind && (a.kind === 'spells' || a.kind === 'road' || a.kind === 'relics' || (a.kind === 'built' ? a.site === (b as typeof a).site : a.feature === (b as Extract<Notice, { kind: 'gate' }>).feature));
 
 /** The queue less one notice. */
 export const dropNotice = (q: readonly Notice[], n: Notice): Notice[] => q.filter((x) => !sameNotice(x, n));
@@ -146,6 +155,6 @@ function saneNotice(v: unknown): v is Notice {
   if (n.kind === 'spells') return Array.isArray(n.tiers) && n.tiers.every((t) => t && typeof t.tier === 'number' && Array.isArray(t.spells) && t.spells.every((s: unknown) => typeof s === 'string'));
   if (n.kind === 'built') return typeof n.site === 'string' && typeof n.level === 'number';
   if (n.kind === 'gate') return typeof n.feature === 'string';
-  if (n.kind === 'road') return true;
+  if (n.kind === 'road' || n.kind === 'relics') return true;
   return false;
 }

@@ -427,3 +427,26 @@ test('LONG-ROAD 3: an army whose troops outweigh the curve stands a little below
     assert.ok(f > 0.8 && f < 1.2, `${id} ×${f}: a nudge, not a new curve`);
   }
 });
+
+test('LONG-ROAD 3: a relic given as the camp opens is revealed through the notices, one card at a time; the advice waits for them', async () => {
+  const { oweRelics, oweGate } = await import('../src/noticeRules');
+  const q = oweRelics(oweRelics([]));
+  assert.deepEqual(q, [{ kind: 'relics' }], 'owed once');
+  // (after a gate's card and the road's opening, before the spells and the buildings)
+  oweRoad(q);
+  oweGate(q, 'relics');
+  assert.equal(nextNotice(q)!.kind, 'gate');
+  assert.equal(nextNotice(q.filter((n) => n.kind !== 'gate'))!.kind, 'road');
+  assert.equal(nextNotice([{ kind: 'built', site: 'barracks', level: 2 } as never, { kind: 'relics' }])!.kind, 'relics');
+  // (kept on the device and read back)
+  const mem = new Map<string, string>();
+  const store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
+  writeNotices(store as never, [{ kind: 'relics' }]);
+  assert.deepEqual(readNotices(store as never), [{ kind: 'relics' }]);
+  const main = readFileSync('src/main.ts', 'utf8');
+  // (the camp's opening owes it, and does not reveal it there and then)
+  assert.match(main, /settleKept\(this\.meta\)\.length\) \{\s*saveMeta\(this\.meta\);\s*this\.notices\.owe\(oweRelics\);/);
+  assert.match(main, /n\.kind === 'relics'\) return void revealRelics\(this\.meta\)/);
+  // (a page's advice waits for a reveal, a notice owed or up, and any card on the screen)
+  assert.match(main, /bindTutorials\([^;]*revealing\(\) \|\| this\.notices\.due \|\| this\.cardUp\(\)\)/);
+});

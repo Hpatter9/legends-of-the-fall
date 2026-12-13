@@ -125,7 +125,7 @@ import { dailyCrowns, DAILY_WAVES } from './sim/daily';
 import { showDailyStart } from './dailyView';
 import { showBuilt } from './builtCard';
 import { Notices } from './notices';
-import { oweBuilt, oweGate, oweRoad, oweSpells } from './noticeRules';
+import { oweBuilt, oweGate, oweRelics, oweRoad, oweSpells } from './noticeRules';
 import { showSpellTier } from './spellTierCard';
 import { showThemeBanner } from './themeView';
 import { chestPicture } from './chestStash';
@@ -604,7 +604,9 @@ class Game {
     await loadAwakenedSheets(Object.keys(this.meta.awakened ?? {}));
     // (PAUSE-TIPS: a save's first load with the tutorials marks what it already has open as seen, so a veteran is not flooded)
     settleTutorials(this.meta);
-    bindTutorials(() => this.meta, () => saveMeta(this.meta), revealing);
+    // (LONG-ROAD 3: a page's advice waits for a hero's reveal, for a notice owed or up (QUIET-NOTICES: a relic's reveal among them) and for
+    // any card on the screen, so it never opens over another)
+    bindTutorials(() => this.meta, () => saveMeta(this.meta), () => revealing() || this.notices.due || this.cardUp());
     // (FIRST-STEPS: a new save is guided through its first run and the camp; a save from before that has played past its first run is not.
     // The old bubbles it says better stay quiet while it is on, the rest wait until its run's steps are over, and none shows beside a mark)
     settleFirstSteps(this.meta);
@@ -830,7 +832,7 @@ class Game {
         // save that has its legend, won at the road's sixth waystone on 0.757.0 or found while the gear was kept)
         if (KEPT_RELICS.on && settleKept(this.meta).length) {
           saveMeta(this.meta);
-          void revealRelics(this.meta).then(() => saveMeta(this.meta));
+          this.notices.owe(oweRelics);
         }
         if (!this.scenesOn()) return;
         const id = bondScenesDue(this.meta, (x) => seenScene(this.meta, x))[0];
@@ -2047,21 +2049,28 @@ class Game {
   /** QUIET-NOTICES (`notices.ts`): spells unlocked, a building finished, a gate's first stand, owed and shown on the main menus only. */
   private notices = new Notices({
     screen: () => {
-      const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
       const menus = this.homeUp && !$('home').hidden && !document.body.classList.contains('towerUp');
-      const cardUp = !!document.querySelector(
-        `.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, .rtCardWrap, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #recap:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
-      );
-      return { menus, cardUp, coachUp: coach.showing };
+      return { menus, cardUp: this.cardUp(), coachUp: coach.showing };
     },
     show: (n, done) => {
       if (n.kind === 'spells') return showSpellTier(n, () => this.home.openGate('spells'), done);
       if (n.kind === 'gate') return this.home.gateBuilt(n.feature, done);
       // (LONG-ROAD: the road has opened; "See the road" opens its page)
       if (n.kind === 'road') return void showRoadOpen(() => this.openRoad(), done);
+      // (LONG-ROAD 3: a relic given as the camp opened (a Unique's feat, Gravesong's for an old save): its reveal, in its turn)
+      if (n.kind === 'relics') return void revealRelics(this.meta).then(() => (saveMeta(this.meta), this.home.refresh()), () => undefined).finally(done);
       showBuilt(n.site, n.level, done);
     },
   });
+  /** A card, sheet, film, reveal or Settings is up over the page (the coach's own cards aside): QUIET-NOTICES' hold, and (LONG-ROAD 3) the
+   *  advice tips', so nothing opens over another card. */
+  private cardUp(): boolean {
+    const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
+    return !!document.querySelector(
+      `.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, .rtCardWrap, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #recap:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
+    );
+  }
+
   /** COOL-RUN: the gate that holds the board's loop to its rate (`stageRate`), and the second of frames being counted for the cool watch. */
   private gate = new FrameGate();
   private coolSec = { from: 0, frames: 0, worst: 0, last: 0 };
