@@ -33,7 +33,7 @@ import {
   WAYSTONES,
   walkOn,
 } from '../src/sim/road';
-import { lossChoices, plateLine, roadStarts } from '../src/roadRules';
+import { lossChoices, plateLine, rewardWords, roadStarts } from '../src/roadRules';
 import { oweRoad, nextNotice, readNotices, writeNotices } from '../src/noticeRules';
 
 const PARTY = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];
@@ -291,7 +291,7 @@ test('LONG-ROAD 2: the prizes: the Hymn of the Long Dawn at waystone 4, Graveson
   const { markLine } = await import('../src/roadMapRules');
   assert.deepEqual(waystoneReward(4).prizes, [{ kind: 'book', id: 'longDawn' }]);
   assert.deepEqual(waystoneReward(6).prizes, [{ kind: 'relic', id: 'gravesong' }]);
-  for (const n of [1, 2, 3, 5, 7, 10, 20, 21]) assert.equal(waystoneReward(n).prizes, undefined, `waystone ${n}`);
+  for (const n of [1, 2, 3, 5, 7, 11, 13, 21]) assert.equal(waystoneReward(n).prizes, undefined, `waystone ${n}`);
   // (the stones and crowns are the table's, untouched: unlock-pace unchanged)
   assert.equal(waystoneReward(4).stones, WAYSTONES[3].stones);
   assert.equal(waystoneReward(6).crowns, WAYSTONES[5].crowns);
@@ -300,7 +300,7 @@ test('LONG-ROAD 2: the prizes: the Hymn of the Long Dawn at waystone 4, Graveson
   assert.match(markLine({ kind: 'waystone', n: 6 }, 2, 27), /Gravesong/);
   // (each prize is a piece with no other source; the table names only known ones)
   for (const prizes of Object.values(ROAD_PRIZES)) assert.ok(prizes.length > 0);
-  assert.equal(prizesAt(9).length, 0);
+  assert.equal(prizesAt(11).length, 0);
 
   // a fresh save walks to waystone 6: the Hymn at 4, Gravesong at 6, nothing twice
   const m = withStars(15);
@@ -450,3 +450,66 @@ test('LONG-ROAD 3: a relic given as the camp opens is revealed through the notic
   // (a page's advice waits for a reveal, a notice owed or up, and any card on the screen)
   assert.match(main, /bindTutorials\([^;]*revealing\(\) \|\| this\.notices\.due \|\| this\.cardUp\(\)\)/);
 });
+
+test('LONG-ROAD 4: the Calamity\'s orphans are waystone prizes, once each: six legends, Words of Unmaking, Karnok\'s Hourglass and Vaelkhar', async () => {
+  const { ROAD_PRIZES, prizeWords } = await import('../src/sim/roadPrizes');
+  const { copiesOf } = await import('../src/sim/books');
+  const { boundOf } = await import('../src/sim/warHorn');
+  const { settleKept } = await import('../src/sim/keptFeats');
+  const { rankOf } = await import('../src/sim/keptCollection');
+  const { codexLegends } = await import('../src/sim/legends');
+  const at = (n: number) => (ROAD_PRIZES[n] ?? []).map((p) => `${p.kind}:${p.id}`);
+  assert.deepEqual(at(8), ['legend:helmSevenWinters']);
+  assert.deepEqual(at(9), ['book:wordsOfUnmaking']);
+  assert.deepEqual(at(10), ['relic:karnokHourglass']);
+  assert.deepEqual(at(12), ['legend:sevenLeagueBoots']);
+  assert.deepEqual(at(14), ['legend:ferrymansCoat']);
+  assert.deepEqual(at(16), ['legend:ashwalkerSabatons']);
+  assert.deepEqual(at(18), ['legend:wyrmhideVaelkhar']);
+  assert.deepEqual(at(20), ['eidolon:vaelkhar']);
+  assert.deepEqual(at(22), ['legend:unwrittenBook']);
+  assert.match(rewardWords(waystoneReward(10)), /Karnok's Hourglass \(Unique relic\)/);
+  assert.match(rewardWords(waystoneReward(20)), /Vaelkhar \(Eidolon\)/);
+  assert.match(rewardWords(waystoneReward(9)), /Words of Unmaking \(book\)/);
+  assert.equal(prizeWords({ kind: 'legend', id: 'unwrittenBook' }), 'The Unwritten Book (Legendary)');
+  // (the stones and crowns are the table's, untouched: the year is unchanged)
+  for (const n of [8, 9, 10, 12, 14, 16, 18, 20]) assert.equal(waystoneReward(n).stones, WAYSTONES[n - 1].stones, `waystone ${n}`);
+  assert.equal(waystoneReward(22).stones, 25);
+
+  // a save walks to waystone 22: each given once, in its turn
+  const m = withStars(15);
+  for (let n = 1; n <= 22; n++) passWaystone(m, n);
+  assert.equal(copiesOf(m, 'wordsOfUnmaking'), 1);
+  for (const id of ['helmSevenWinters', 'sevenLeagueBoots', 'ferrymansCoat', 'ashwalkerSabatons', 'wyrmhideVaelkhar', 'unwrittenBook']) {
+    assert.notEqual(m.legends?.[id], undefined, id);
+    assert.ok(codexLegends(m).some((l) => l.id === id), id);
+  }
+  assert.ok(boundOf(m).includes('vaelkhar'), 'Vaelkhar bound');
+  // (the Hourglass is owed, and given as the Reliquary stands, as a Calamity clear's was)
+  assert.equal(m.hourglassOwed, true);
+  assert.deepEqual(settleKept(m), [], 'not before the Reliquary stands');
+  m.castle.armoury = 1;
+  assert.ok(settleKept(m).includes('karnokHourglass'));
+  assert.equal(rankOf(m, 'karnokHourglass'), 1);
+  for (let n = 1; n <= 22; n++) assert.equal(passWaystone(m, n).given, undefined, `waystone ${n} again`);
+  assert.deepEqual(settleKept(m), [], 'given once');
+
+  // a save that holds them already gets the waystones' other rewards only
+  const held = withStars(15);
+  held.hourglassOwed = true;
+  held.eidolons = { horn: 0, bound: ['askel', 'vaelkhar'], chosen: 'askel' };
+  held.legends = { helmSevenWinters: 3 };
+  held.learned = { warlock: ['wordsOfUnmaking'] };
+  for (let n = 1; n <= 7; n++) passWaystone(held, n);
+  for (const n of [8, 9, 10]) assert.equal(passWaystone(held, n).given, undefined, `waystone ${n}`);
+  for (let n = 11; n <= 19; n++) passWaystone(held, n);
+  assert.equal(passWaystone(held, 20).given, undefined, 'Vaelkhar bound already');
+  assert.equal(held.eidolons!.chosen, 'askel', 'the horn keeps its choice');
+  assert.equal(held.legends.helmSevenWinters, 3);
+  assert.equal(copiesOf(held, 'wordsOfUnmaking'), 0);
+  // (a save owed the Hourglass by CALAMITY-GONE keeps that grant, given once)
+  held.castle.armoury = 1;
+  assert.ok(settleKept(held).includes('karnokHourglass'));
+  assert.deepEqual(settleKept(held), []);
+});
+

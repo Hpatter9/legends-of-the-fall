@@ -27,7 +27,7 @@ function save() {
   s.armySeen = ids;
   s.longRoad = { best: 64, paid: 6, told: true, got: ['book:longDawn', 'legend:gravesong'] };
   s.legends = { gravesong: 0 };
-  s.castle = { ...(s.castle ?? {}), armory: Math.max(1, s.castle?.armory ?? 0) };
+  s.castle = { ...(s.castle ?? {}), armoury: Math.max(1, s.castle?.armoury ?? 0) };
   return s;
 }
 

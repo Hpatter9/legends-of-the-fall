@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { LONG_ROAD } from '../src/sim/roadSave';
 import { lookOf, rankDiff, rankPips, rankWord, RARITY_GRADE, PAINTED, STAND_IN, whereFound, FEAT_GONE } from '../src/relicLookRules';
 import { comboWith } from '../src/relicComboRules';
 import { KEPT, KEPT_IDS } from '../src/sim/keptRelics';
@@ -28,8 +29,12 @@ test('every relic has a look: its rarity\'s grade frame, its painting or its let
   assert.equal(rankWord('squireSignet', 4), 'Rank IV');
   assert.equal(rankWord('lichPhylactery', 1), 'Unique');
   assert.match(whereFound('weakCodex'), /Infernal Host/);
-  // (CALAMITY-GONE: the Hourglass's feat went with the Calamity, and the Dealer, who came only with it, is never named)
+  // (CALAMITY-GONE: the Hourglass's feat went with the Calamity, and the Dealer, who came only with it, is never named; LONG-ROAD 4: the
+  //  Long Road's tenth waystone gives it while the road is on)
+  assert.equal(whereFound('karnokHourglass'), "Reach the Long Road's tenth waystone (stage 100).");
+  LONG_ROAD.on = false;
   assert.equal(whereFound('karnokHourglass'), FEAT_GONE);
+  LONG_ROAD.on = true;
   for (const id of KEPT_IDS) assert.doesNotMatch(whereFound(id), /Gloaming Dealer/, id);
 });
 
