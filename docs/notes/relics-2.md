@@ -22,7 +22,7 @@ relics are gone (merged, see below).
 | IV, The Night Watch (`shadow`) | The Watchman's Charm (`featherCharm`), The Hawk's Eye (`hawkEye`, Rare), The Cutpurse's Cloak (`shadowCloak`), The Poisoner's Fang (`viperFang`) |
 | V, The Hunt (`beast`) | The Old Whetstone (`whetstone`), The Courier's Boots (`swiftBoots`), The Wolf-Tooth Necklace (`wolfFang`), The Huntmaster's Harness (`beastHarness`, Rare) |
 | VI, The Treasury (`fortune`) | The Coronation Crown-Piece (`luckyCoin`), The Tax Ingot (`gildedIngot`), The Pawned Crown (`jewelCrown`, Rare), The Watchtower Glass (`spyglass`) |
-| Storied | The Crown of the First King (`sunCrown`), Vaelkhar's Heart (`dragonHeart`), Voltara's Wedding Ring (`stormRing`), The Calamity's Eye (`voidLens`), The Book of Names (`bookOfNames`, new), The Unfinished Chronicle (`unfinishedChronicle`, new) |
+| Storied | The Crown of the First King (`sunCrown`), Vaelkhar's Heart (`dragonHeart`), Voltara's Wedding Ring (`stormRing`), The Void's Eye (`voidLens`), The Book of Names (`bookOfNames`, new), The Unfinished Chronicle (`unfinishedChronicle`, new) |
 
 The rules are the design's; the numbers were tuned with `npm run relic-balance` (below) to the per-rarity targets, so several differ
 from the proposal. As built (`RELICS` holds the exact numbers and words):
@@ -56,7 +56,7 @@ from the proposal. As built (`RELICS` holds the exact numbers and words):
 | The Crown of the First King | +18% attack and hp (the strongest foe of every fight +12% hp and attack) |
 | Vaelkhar's Heart | +10% hp, 10% less damage (bosses +10% attack) |
 | Voltara's Wedding Ring | 18% faster, +12% crit (one hero, drawn on its own side stream, starts each fight 15% down) |
-| The Calamity's Eye | +12% attack; skills and the king's mana 40% faster (every foe +6% hp) |
+| The Void's Eye | +12% attack; skills and the king's mana 40% faster (every foe +6% hp) |
 | The Book of Names | +4% attack for every hero fallen this run (to 60%) |
 | The Unfinished Chronicle | every chapter and set begun counts one more relic |
 
@@ -130,7 +130,7 @@ instead (far noisier). The final pass, each relic's lift as a multiple of the ol
 | Phoenix Feather (R) | 2.89 | 2.00 | 1.92 | 2.27 | | Crown of the First King (S) | 2.89 | 1.65 | 2.17 | 2.24 |
 | Siege Drum | 0.22 | -0.12 | 0.04 | 0.05 | | Vaelkhar's Heart (S) | 3.67 | 2.46 | 2.38 | 2.84 |
 | Ember of the Great Hall | 1.11 | 1.15 | 1.46 | 1.24 | | Voltara's Wedding Ring (S) | 2.44 | 1.58 | 1.96 | 2.00 |
-| Scorched Scale | 2.22 | 1.58 | 1.54 | 1.78 | | Calamity's Eye (S) | 2.33 | 1.42 | 1.92 | 1.89 |
+| Scorched Scale | 2.22 | 1.58 | 1.54 | 1.78 | | Void's Eye (S) | 2.33 | 1.42 | 1.92 | 1.89 |
 | Watchman's Charm | 1.44 | 1.19 | 1.08 | 1.24 | | Book of Names (S) | 2.00 | 1.15 | 1.25 | 1.47 |
 
 The targets: a Common about 1, a Rare about 1.5, a Storied about 2 (each point about 3.5 points of noise at 200 fights). The owner then asked

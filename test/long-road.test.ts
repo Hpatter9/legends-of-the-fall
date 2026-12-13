@@ -290,13 +290,13 @@ test('LONG-ROAD 2: the prizes: the Hymn of the Long Dawn at waystone 4, Graveson
   const { rewardWords, waystoneLines } = await import('../src/roadRules');
   const { markLine } = await import('../src/roadMapRules');
   assert.deepEqual(waystoneReward(4).prizes, [{ kind: 'book', id: 'longDawn' }]);
-  assert.deepEqual(waystoneReward(6).prizes, [{ kind: 'legend', id: 'gravesong' }]);
+  assert.deepEqual(waystoneReward(6).prizes, [{ kind: 'relic', id: 'gravesong' }]);
   for (const n of [1, 2, 3, 5, 7, 10, 20, 21]) assert.equal(waystoneReward(n).prizes, undefined, `waystone ${n}`);
   // (the stones and crowns are the table's, untouched: unlock-pace unchanged)
   assert.equal(waystoneReward(4).stones, WAYSTONES[3].stones);
   assert.equal(waystoneReward(6).crowns, WAYSTONES[5].crowns);
   assert.match(rewardWords(waystoneReward(4)), /The Hymn of the Long Dawn \(book\)/);
-  assert.match(rewardWords(waystoneReward(6)), /Gravesong \(Legendary\)/);
+  assert.match(rewardWords(waystoneReward(6)), /Gravesong \(Unique relic\)/);
   assert.match(markLine({ kind: 'waystone', n: 6 }, 2, 27), /Gravesong/);
   // (each prize is a piece with no other source; the table names only known ones)
   for (const prizes of Object.values(ROAD_PRIZES)) assert.ok(prizes.length > 0);
@@ -313,11 +313,11 @@ test('LONG-ROAD 2: the prizes: the Hymn of the Long Dawn at waystone 4, Graveson
   assert.equal(copiesOf(m, 'longDawn'), 1);
   passWaystone(m, 5);
   const six = passWaystone(m, 6);
-  assert.deepEqual(six.given, [{ kind: 'legend', id: 'gravesong' }]);
+  assert.deepEqual(six.given, [{ kind: 'relic', id: 'gravesong' }]);
   assert.notEqual(m.legends?.gravesong, undefined);
   assert.ok(readLegends(m.legends)?.gravesong !== undefined, 'the record survives a load');
   assert.ok(codexLegends(m).some((l) => l.id === 'gravesong'));
-  assert.deepEqual([...(m.longRoad!.got ?? [])].sort(), ['book:longDawn', 'legend:gravesong']);
+  assert.deepEqual([...(m.longRoad!.got ?? [])].sort(), ['book:longDawn', 'relic:gravesong']);
   // (the record is kept by the save's reader, junk dropped)
   assert.deepEqual(readRoad({ best: 60, paid: 6, got: ['book:longDawn', 'legend:gravesong', 'legend:gravesong', 7, 'bad key!'] })!.got, ['book:longDawn', 'legend:gravesong']);
   // (the Hymn read and learned, then the copy gone: still never given again)
@@ -353,10 +353,100 @@ test('LONG-ROAD 2: a save that holds a prize already gets the waystone’s other
   const old = withStars(15);
   old.longRoad = { best: 64, paid: 6 };
   const seven = passWaystone(old, 7);
-  assert.deepEqual(seven.given, [{ kind: 'book', id: 'longDawn' }, { kind: 'legend', id: 'gravesong' }]);
-  assert.match(waystoneLines(seven).join(' '), /Owed from an earlier waystone: The Hymn of the Long Dawn \(book\) · Gravesong \(Legendary\)/);
+  assert.deepEqual(seven.given, [{ kind: 'book', id: 'longDawn' }, { kind: 'relic', id: 'gravesong' }]);
+  assert.match(waystoneLines(seven).join(' '), /Owed from an earlier waystone: The Hymn of the Long Dawn \(book\) · Gravesong \(Unique relic\)/);
   assert.equal(copiesOf(old, 'longDawn'), 1);
   // (and the same waystone passed again, already paid, gives nothing more)
   grantBook(old, 'longDawn', 0);
   assert.equal(passWaystone(old, 7).given, undefined);
+});
+
+test('LONG-ROAD 3: the road\'s achievements wear the road\'s medal once painted, the wave\'s until then', async () => {
+  const { medalUrl, roadMedalUrl, ROAD_ACHIEVEMENTS } = await import('../src/achievementMedalRules');
+  const { ROAD_MARKS } = await import('../src/sim/achievements');
+  assert.deepEqual(ROAD_ACHIEVEMENTS, ROAD_MARKS.map(([n]) => `road${n}`));
+  for (const id of ROAD_ACHIEVEMENTS) assert.equal(medalUrl(id), 'ui/release/achievement-medal-wave.webp');
+  assert.equal(roadMedalUrl(true), 'ui/long-road/achievement-medal.webp');
+  assert.ok(readFileSync('tools/long-road/pack.py', 'utf8').includes("'achievement-medal'"));
+});
+
+test('LONG-ROAD 3: the waystones\' medals and titles are won as they are paid, once, and shown on the road page and with the Hall\'s titles', async () => {
+  const { roadMarks } = await import('../src/sim/road');
+  const { roadSub, rewardWords } = await import('../src/roadRules');
+  const { titlesOf } = await import('../src/hallRules');
+  const m = withStars(15);
+  assert.deepEqual(roadMarks(m), { medals: [], titles: [] });
+  for (let n = 1; n <= 10; n++) passWaystone(m, n);
+  assert.deepEqual(roadMarks(m), { medals: ['Wayfarer'], titles: ['Roadwarden'] });
+  passWaystone(m, 10);
+  assert.deepEqual(roadMarks(m), { medals: ['Wayfarer'], titles: ['Roadwarden'] }, 'once');
+  assert.match(roadSub(m), /Title: Roadwarden · Medal: Wayfarer/);
+  assert.ok(titlesOf(m).includes('Roadwarden'));
+  assert.match(rewardWords(waystoneReward(5)), /the medal Wayfarer$/);
+  assert.match(rewardWords(waystoneReward(20)), /the title Walker of the Long Road$/);
+  assert.equal(waystoneReward(30).markKind, 'title');
+  for (let n = 11; n <= 30; n++) passWaystone(m, n);
+  assert.deepEqual(roadMarks(m), { medals: ['Wayfarer', 'Far-strider'], titles: ['Roadwarden', 'Walker of the Long Road', 'Long Road: waystone 30'] });
+});
+
+test('LONG-ROAD 3: the road\'s quest papers: offered once the road is open, counted by road stretches cleared (three weak heroes, a first try)', async () => {
+  const { goalGain, needMet } = await import('../src/sim/quests');
+  const { questById } = await import('../src/sim/questData');
+  const { destinationOf } = await import('../src/sim/questGoto');
+  const ids = ['roadMilestone', 'roadKnowTheEnemy', 'roadFirstTry', 'roadBigOnes'];
+  for (const id of ids) assert.ok(questById(id), id);
+  const shut = withStars(12);
+  const open = withStars(15);
+  assert.equal(needMet(shut, questById('roadMilestone')!.needs), false);
+  assert.equal(needMet(open, questById('roadMilestone')!.needs), true);
+  assert.deepEqual(destinationOf(open, questById('roadMilestone')!.goal), { to: 'road' });
+  const fight = (over: Record<string, unknown>) => ({ won: true, waves: 1, boss: true, heroes: ['knight'], flawless: true, kills: [], dailyCleared: false, mode: 'road', stage: 10, cleared: true, hearts: 0, weak: 0, ...over }) as never;
+  // (a stretch cleared counts; an army cleared does not)
+  assert.equal(goalGain(questById('roadMilestone')!.goal, fight({})), 1);
+  assert.equal(goalGain(questById('roadMilestone')!.goal, fight({ mode: 'army' })), 0);
+  assert.equal(goalGain(questById('roadMilestone')!.goal, fight({ cleared: false })), 0);
+  // (three heroes the army is weak to)
+  assert.equal(goalGain(questById('roadKnowTheEnemy')!.goal, fight({ weak: 2 })), 0);
+  assert.equal(goalGain(questById('roadKnowTheEnemy')!.goal, fight({ weak: 3 })), 1);
+  // (a first try: the whole party never down in the stretch)
+  assert.equal(goalGain(questById('roadFirstTry')!.goal, fight({ hearts: 1 })), 0);
+  assert.equal(goalGain(questById('roadFirstTry')!.goal, fight({})), 1);
+  // (the road's bosses: a mid-boss or a last boss, on the road only)
+  assert.equal(goalGain(questById('roadBigOnes')!.goal, fight({ stage: 5, cleared: false })), 1);
+  assert.equal(goalGain(questById('roadBigOnes')!.goal, fight({ mode: 'daily' })), 0);
+});
+
+test('LONG-ROAD 3: an army whose troops outweigh the curve stands a little below it on the road; the curve itself still rises', async () => {
+  const { ROAD_EVEN } = await import('../src/sim/road');
+  for (let leg = 1; leg <= 27; leg++) {
+    const a = legArmy(leg);
+    assert.equal(roadArmy(leg).start, roadStrength(leg, 1) * (ROAD_EVEN[a.id] ?? 1), `stretch ${leg}`);
+  }
+  for (const [id, f] of Object.entries(ROAD_EVEN)) {
+    assert.ok(ARMIES.some((a) => a.id === id), id);
+    assert.ok(f > 0.8 && f < 1.2, `${id} ×${f}: a nudge, not a new curve`);
+  }
+});
+
+test('LONG-ROAD 3: a relic given as the camp opens is revealed through the notices, one card at a time; the advice waits for them', async () => {
+  const { oweRelics, oweGate } = await import('../src/noticeRules');
+  const q = oweRelics(oweRelics([]));
+  assert.deepEqual(q, [{ kind: 'relics' }], 'owed once');
+  // (after a gate's card and the road's opening, before the spells and the buildings)
+  oweRoad(q);
+  oweGate(q, 'relics');
+  assert.equal(nextNotice(q)!.kind, 'gate');
+  assert.equal(nextNotice(q.filter((n) => n.kind !== 'gate'))!.kind, 'road');
+  assert.equal(nextNotice([{ kind: 'built', site: 'barracks', level: 2 } as never, { kind: 'relics' }])!.kind, 'relics');
+  // (kept on the device and read back)
+  const mem = new Map<string, string>();
+  const store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
+  writeNotices(store as never, [{ kind: 'relics' }]);
+  assert.deepEqual(readNotices(store as never), [{ kind: 'relics' }]);
+  const main = readFileSync('src/main.ts', 'utf8');
+  // (the camp's opening owes it, and does not reveal it there and then)
+  assert.match(main, /settleKept\(this\.meta\)\.length\) \{\s*saveMeta\(this\.meta\);\s*this\.notices\.owe\(oweRelics\);/);
+  assert.match(main, /n\.kind === 'relics'\) return void revealRelics\(this\.meta\)/);
+  // (a page's advice waits for a reveal, a notice owed or up, and any card on the screen)
+  assert.match(main, /bindTutorials\([^;]*revealing\(\) \|\| this\.notices\.due \|\| this\.cardUp\(\)\)/);
 });

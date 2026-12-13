@@ -9,5 +9,6 @@ import { HEROESNEW_QUESTS } from './heroesnew';
 import { ROADNEW_QUESTS } from './roadnew';
 import { MODES_QUESTS } from './modes';
 import { CAMPAIGNS2_QUESTS } from './campaigns2';
+import { LONG_ROAD_QUESTS } from './longRoad';
 
-export const NEW_QUESTS: readonly QuestDef[] = [...PROVING_QUESTS, ...WANTED_QUESTS, ...CAMPAIGNS1_QUESTS, ...ROYALNEW_QUESTS, ...HEROESNEW_QUESTS, ...ROADNEW_QUESTS, ...MODES_QUESTS, ...CAMPAIGNS2_QUESTS];
+export const NEW_QUESTS: readonly QuestDef[] = [...PROVING_QUESTS, ...WANTED_QUESTS, ...CAMPAIGNS1_QUESTS, ...ROYALNEW_QUESTS, ...HEROESNEW_QUESTS, ...ROADNEW_QUESTS, ...MODES_QUESTS, ...CAMPAIGNS2_QUESTS, ...LONG_ROAD_QUESTS];

@@ -22,6 +22,7 @@ const SAMPLES: Record<GoalKind, Goal> = {
   duos: { kind: 'duos', n: 2 },
   teamCombo: { kind: 'teamCombo', n: 1 },
   mvp: { kind: 'mvp', n: 1, by: {} },
+  roadStretch: { kind: 'roadStretch', n: 1 },
   battle: { kind: 'battle', n: 1, battle: 'kennelFires' },
 };
 

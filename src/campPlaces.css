@@ -61,7 +61,7 @@
 .hm-battle .cpStash:has(.csChest) { border-radius: 4px; background: #12191dbb; }
 .hm-battle .cpStash .csChest { width: 48px; min-height: 48px; }
 .hm-battle .cpStash .csCount { position: absolute; right: -2px; top: -4px; font-size: 11px; padding: 1px 3px; background: #15201c; }
-.hm-battle .hmFront { height: var(--hmBar); padding: 5px 12px 3px; gap: 4px; border-top: 1px solid #9c8351; background: linear-gradient(#202724, #11191c); box-shadow: 0 -4px 16px #0c121a99; }
+.hm-battle .hmFront { height: auto; min-height: 0; padding: 5px 12px 3px; gap: 4px; border-top: 1px solid #9c8351; background: linear-gradient(#202724, #11191c); box-shadow: 0 -4px 16px #0c121a99; }
 .hmPage.hm-battle { --hmBar: 110px; }
 .hmPage.hm-battle:not(:has(.hmBanner)) { --hmBar: 88px; }
 .hm-battle .hmBanner { height: 20px; line-height: 20px; border: 0; padding: 0 6px; background: none; font: 400 12px/20px var(--body); letter-spacing: 0.7px; box-shadow: none; }
@@ -136,3 +136,5 @@
 .roadPage .omChoice .omIco { grid-row: 1 / span 2; width: 30px; height: 30px; margin: 0; object-fit: contain; }
 .roadPage .omChoice b { font-size: 14.5px; }
 .roadPage .omChoice .omLine { grid-column: 2; }
+.roadMarks { display: flex; justify-content: center; gap: 8px; margin: -4px 0 0; }
+.roadMarks img { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 2px 3px #000a); }

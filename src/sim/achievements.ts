@@ -52,6 +52,21 @@ export const BIG_STONES = 3;
 export const CENTURION_STONES = 5;
 export const stonesOfAchievement = (a: Achievement): number => a.stones ?? ACHIEVEMENT_STONES;
 
+/** LONG-ROAD 3: the Long Road's achievements: the stage, its name, its crowns and (for the far ones) its stones. */
+export const ROAD_MARKS: readonly (readonly [number, string, number, number?])[] = [
+  [20, 'On the Road', 15],
+  [30, 'Milestones', 20],
+  [50, 'Far from Home', 30],
+  [100, 'The Long Haul', 50, BIG_STONES],
+  [200, 'Road Without End', 60, CENTURION_STONES],
+];
+/** The furthest road stage a check can see: the save's best, or the road fight just won (its stretch's stages before it, and its wave). */
+const roadBest = (c: AchievementCtx): number => {
+  const mode = c.run.mode;
+  const here = c.won && mode?.kind === 'road' ? (mode.leg - 1) * 10 + c.stage : 0;
+  return Math.max(c.meta.longRoad?.best ?? 0, here);
+};
+
 export const ACHIEVEMENTS: readonly Achievement[] = [
   { id: 'firstWin', name: 'First Blood', text: 'Win a wave.', crowns: 5, earned: (c) => c.won },
   {
@@ -161,6 +176,16 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     crowns: 10,
     earned: (c) => !!c.meta.duchessHay,
   },
+  // (LONG-ROAD 3: the Long Road's stages reached, its best kept in `Meta.longRoad`; the fight just won counted too, before it is noted)
+  ...ROAD_MARKS.map(([n, name, crowns, stones]) => ({
+    id: `road${n}`,
+    name,
+    text: `Reach stage ${n} of the Long Road.`,
+    crowns,
+    ...(stones ? { stones } : {}),
+    earned: (c: AchievementCtx) => roadBest(c) >= n,
+    meter: (m: Meta) => ({ now: Math.min(n, m.longRoad?.best ?? 0), need: n }),
+  })),
 ];
 
 /** LOOSE-ENDS: the achievements only a run's Boons can earn. Boons are found in the events between waves; while the events are off

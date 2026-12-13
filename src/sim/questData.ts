@@ -122,6 +122,8 @@ export type Need =
   | { kind: 'level'; n: number }
   /** Any army cleared on this tier (1 Hard, 2 Elite, 3 Legendary, 4 Mythic) or a harder one. */
   | { kind: 'tier'; tier: number }
+  /** LONG-ROAD 3: a mode open: the Long Road. */
+  | { kind: 'mode'; mode: 'road' }
   /** Duchess has been met (tapped, her bleat, or her haystack). */
   | { kind: 'duchess' }
   /** One of the king's spells known. */
@@ -140,7 +142,7 @@ export interface With {
 }
 
 /** The modes a fight can be in. */
-export type FightMode = 'army' | 'daily';
+export type FightMode = 'army' | 'daily' | 'road';
 
 /**
  * The conditions a fight must meet to count for a goal (the riders; any mix). The owner's rule reads `with`, `all`, `only` and a
@@ -191,6 +193,8 @@ export interface Cond {
   without?: readonly string[];
   /** QUESTS-3: exactly this many heroes fielded (beside `most`, at most). */
   exactly?: number;
+  /** LONG-ROAD 3: at least this many heroes fielded of a class the army ahead is weak to (ARMY-WEAKNESS). */
+  weak?: number;
 }
 
 /** The heroes' tallies a goal can add up across fights (`fightStats.ts`). */
@@ -220,6 +224,8 @@ export type Goal =
   | ({ kind: 'teamCombo'; n: number; combo?: string } & Cond)
   /** A hero who fits `by` is the MVP of `n` won fights. */
   | ({ kind: 'mvp'; n: number; by: With } & Cond)
+  /** LONG-ROAD 3: clear `n` stretches of the Long Road (a stretch's last boss down: its waystone reached). */
+  | ({ kind: 'roadStretch'; n: number } & Cond)
   /** Win a quest battle (`questBattles.ts`; batch 2): its last wave won, once. Offered only while its required cast is owned. */
   | { kind: 'battle'; n: number; battle: string };
 

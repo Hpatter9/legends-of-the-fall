@@ -7,6 +7,8 @@ caches whatever is in src/art/long-road/ (build.mjs, `__ROAD_ART__`).
   scroll.png    1024 x 2048, opaque          -> 'scroll'
   waystone.png  384 x 256, two 192 x 256     -> 'waystone-unlit' (left), 'waystone-lit' (right)
   pins.png      288 x 96, three 96 x 96      -> 'pin-stage', 'pin-boss', 'pin-you'
+  achievement-medal.png  256 x 256, clear   -> 'achievement-medal' (LONG-ROAD 3), cut to its edges, 128 px tall as ART-WIRE-7's
+  medals.png    1024 x 256, four 256 x 256   -> 'medal-wayfarer', 'medal-roadwarden', 'medal-farstrider', 'medal-walker' (LONG-ROAD 3)
 
 Run: python3 tools/long-road/pack.py
 """
@@ -23,6 +25,10 @@ SHEETS = [
     ('scroll.png', ['scroll']),
     ('waystone.png', ['waystone-unlit', 'waystone-lit']),
     ('pins.png', ['pin-stage', 'pin-boss', 'pin-you']),
+    # (LONG-ROAD 3: the road's achievement medal, in ART-WIRE-7c's frame; the Achievements page wears it on the road's five)
+    ('achievement-medal.png', ['achievement-medal']),
+    # (LONG-ROAD 3: the waystones' four marks, in the table's order; the road page shows those won)
+    ('medals.png', ['medal-wayfarer', 'medal-roadwarden', 'medal-farstrider', 'medal-walker']),
 ]
 
 
@@ -48,6 +54,8 @@ def main():
             part = im.crop((i * w, 0, (i + 1) * w, im.height))
             if cell != 'scroll':
                 part = trim(part)
+            if cell == 'achievement-medal' or cell.startswith('medal-'):
+                part = part.resize((round(part.width * 128 / part.height), 128), Image.LANCZOS)
             out = os.path.join(OUT, f'{cell}.webp')
             part.save(out, 'WEBP', quality=84, method=6)
             wrote.append(out)

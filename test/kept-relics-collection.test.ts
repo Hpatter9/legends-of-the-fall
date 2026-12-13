@@ -162,11 +162,47 @@ test('the Relic Altar: a stone for two shards, from its own stream; every thirti
 // (CALAMITY-GONE: Karnok's Hourglass was the feat of a Calamity cleared; a save that cleared one is owed it, `calamity-gone.test.ts`)
 test("the Uniques come whole from their feats: the Undead Legion on Legendary, all nine armies cleared", () => {
   const m = startedMeta(13);
-  assert.deepEqual(featsOf(m), { lichKing: false, allArmies: false });
+  assert.deepEqual(featsOf(m), { lichKing: false, allArmies: false, gravesong: false });
   assert.deepEqual(settleFeats(m, featsOf(m)), []);
   assert.deepEqual(settleFeats(m, { lichKing: true, allArmies: true }), ['lichPhylactery', 'firstCrown']);
   assert.equal(rankOf(m, 'lichPhylactery'), 1);
   assert.deepEqual(settleFeats(m, { lichKing: true, allArmies: true }), [], 'given once');
+});
+
+test('LONG-ROAD 3: Gravesong comes whole with its legend, once: from the Long Road\'s sixth waystone, or an old save\'s find; never from a chest or the Altar', async () => {
+  const { passWaystone } = await import('../src/sim/road');
+  const { settleKept } = await import('../src/sim/keptFeats');
+  const { altarPull, chestRelics, CHEST_BUNDLES } = await import('../src/sim/keptCollection');
+  // (the road: waystone 6 records the legend, and the feat gives the relic)
+  const m = startedMeta(21);
+  for (let n = 1; n <= 5; n++) passWaystone(m, n);
+  assert.equal(settleKept(m).includes('gravesong'), false);
+  passWaystone(m, 6);
+  assert.deepEqual(settleKept(m), ['gravesong']);
+  assert.equal(rankOf(m, 'gravesong'), 1);
+  assert.deepEqual(settleKept(m), [], 'given once');
+  passWaystone(m, 6);
+  assert.deepEqual(settleKept(m), []);
+  // (an old save: its legend found while the gear was kept, or won at waystone 6 on 0.757.0: given on its next settle, once)
+  const old = startedMeta(22);
+  old.legends = { gravesong: 12 };
+  assert.deepEqual(settleKept(old), ['gravesong']);
+  assert.deepEqual(settleKept(old), []);
+  const won = startedMeta(23);
+  won.longRoad = { best: 64, paid: 6, got: ['book:longDawn', 'legend:gravesong'] };
+  won.legends = { gravesong: 0 };
+  assert.deepEqual(settleKept(won), ['gravesong']);
+  // (and the road does not give it again: the save holds it)
+  assert.equal(passWaystone(won, 7).given, undefined);
+  // (a Unique: in no chest, no Altar pull, no shelf)
+  for (const kind of Object.keys(CHEST_BUNDLES) as (keyof typeof CHEST_BUNDLES)[])
+    for (let seed = 1; seed <= 200; seed++) assert.notEqual(chestRelics(seed, kind, 0, 6)?.id, 'gravesong');
+  const altar = startedMeta(24);
+  altar.reliquary = { ...(altar.reliquary ?? { ranks: {}, shards: {}, seen: {}, sockets: [] }), pulls: 0 } as never;
+  altar.stones = 999;
+  assert.ok(altarPull(altar, 60).every((p) => p.id !== 'gravesong'));
+  assert.equal(KEPT.gravesong.rarity, 'unique');
+  assert.match(KEPT.gravesong.feat!, /Long Road's sixth waystone/);
 });
 
 test('the modes that take the party carry the relics', () => {
