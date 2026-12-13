@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.758.0',
+    date: '2026-12-12',
+    title: 'The Calamity retired',
+    notes: ['The Calamity, the old map mode that was already hidden, is removed for good, with Ascension that depended on it.', 'A save with an unfinished Calamity run is paid crowns for the maps it cleared, once.', 'A save that cleared a Calamity without its Hourglass is given Karnok\'s Hourglass once the Reliquary stands.', 'Heroes, chests, books and Eidolons already earned there are kept.'],
+  },
+  {
     version: '0.757.0',
     date: '2026-12-12',
     title: 'A map for the Long Road',
