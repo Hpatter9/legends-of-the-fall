@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.762.0',
+    date: '2026-12-12',
+    title: 'Taps checked',
+    notes: ['Every list\'s rows were tapped on phone sizes to check a tap in the middle of a row opens it; all landed, so nothing in the game changed.', 'A tap made while a drawer is still sliding up can miss, as it lands before the row arrives; wait a moment after the drawer opens.'],
+  },
+  {
     version: '0.761.0',
     date: '2026-12-12',
     title: 'Spoils of the mid-boss',
