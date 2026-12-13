@@ -7,6 +7,7 @@
 import { goingLine, plateLine, ROAD_NAME } from './roadRules';
 import { LONG_ROAD, roadOpen } from './sim/road';
 import signpostUrl from './art/castle/signpost.png';
+import { roadPicture } from './roadMapRules';
 import { sweepUrl } from './sweepIconRules';
 import { pointsFree } from './sim/kingTree';
 import { drawKingBadge } from './kingBadge';
@@ -1106,7 +1107,9 @@ export class Home {
     if (LONG_ROAD.on) {
       const line = plateLine(m, roadGoing !== null ? goingLine(roadGoing) : null);
       const road = place('hmRoad', roadUp ? 'road' : 'road locked', 'Long Road', line, `${ROAD_NAME}: ${line}`, () => this.go(() => this.hooks.onRoad?.()));
-      road.prepend(icon(signpostUrl, 'cpRoadSign'));
+      // (LONG-ROAD-ART: the owner's painted signpost once landed, the pixel sign until then)
+      const painted = roadPicture('signpost', typeof __ROAD_ART__ !== 'undefined' ? __ROAD_ART__ : []);
+      road.prepend(icon(painted ?? signpostUrl, painted ? 'cpRoadSign painted' : 'cpRoadSign'));
       road.disabled = !roadUp;
       this.camp.roadSlot.classList.toggle('shut', !roadUp);
       swapIn(this.camp.roadSlot, this.camp.roadSlot.querySelector('.cpPlace'), road);

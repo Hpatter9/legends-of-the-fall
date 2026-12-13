@@ -9,6 +9,8 @@ caches whatever is in src/art/long-road/ (build.mjs, `__ROAD_ART__`).
   pins.png      288 x 96, three 96 x 96      -> 'pin-stage', 'pin-boss', 'pin-you'
   achievement-medal.png  256 x 256, clear   -> 'achievement-medal' (LONG-ROAD 3), cut to its edges, 128 px tall as ART-WIRE-7's
   medals.png    1024 x 256, four 256 x 256   -> 'medal-wayfarer', 'medal-roadwarden', 'medal-farstrider', 'medal-walker' (LONG-ROAD 3)
+  signpost.png  192 x 288, clear              -> 'signpost' (LONG-ROAD-ART), cut to its edges, 148 px tall (the Overlook draws it 74 px)
+  waystone-reached.png  1024 x 576, opaque   -> 'waystone-arrival' (LONG-ROAD-ART), 768 x 432, over the waystone's card
 
 Run: python3 tools/long-road/pack.py
 """
@@ -29,7 +31,14 @@ SHEETS = [
     ('achievement-medal.png', ['achievement-medal']),
     # (LONG-ROAD 3: the waystones' four marks, in the table's order; the road page shows those won)
     ('medals.png', ['medal-wayfarer', 'medal-roadwarden', 'medal-farstrider', 'medal-walker']),
+    # (LONG-ROAD-ART: the Overlook's signpost, and the moment a waystone is reached)
+    ('signpost.png', ['signpost']),
+    ('waystone-reached.png', ['waystone-arrival']),
 ]
+# (the opaque paintings: kept whole, no margins to trim)
+OPAQUE = {'scroll', 'waystone-arrival'}
+# (each cut's height in pixels, where it is not the painting's own)
+HEIGHT = {'achievement-medal': 128, 'signpost': 148, 'waystone-arrival': 432}
 
 
 def trim(im):
@@ -48,14 +57,15 @@ def main():
         if not os.path.exists(path):
             continue
         im = Image.open(path)
-        im = im.convert('RGB') if cells == ['scroll'] else im.convert('RGBA')
+        im = im.convert('RGB') if cells[0] in OPAQUE else im.convert('RGBA')
         w = im.width // len(cells)
         for i, cell in enumerate(cells):
             part = im.crop((i * w, 0, (i + 1) * w, im.height))
-            if cell != 'scroll':
+            if cell not in OPAQUE:
                 part = trim(part)
-            if cell == 'achievement-medal' or cell.startswith('medal-'):
-                part = part.resize((round(part.width * 128 / part.height), 128), Image.LANCZOS)
+            tall = HEIGHT.get(cell, 128 if cell.startswith('medal-') else None)
+            if tall:
+                part = part.resize((round(part.width * tall / part.height), tall), Image.LANCZOS)
             out = os.path.join(OUT, f'{cell}.webp')
             part.save(out, 'WEBP', quality=84, method=6)
             wrote.append(out)

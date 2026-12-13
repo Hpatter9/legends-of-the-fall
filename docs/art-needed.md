@@ -20,97 +20,22 @@ read it top to bottom, open each request's prompt and its references, paint, and
 
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
-| 1 | The Long Road | 8 (the signpost first) | [long-road-art-prompts.md](notes/long-road-art-prompts.md) | `art/long-road` | The endless mode's signpost on the Battle Overlook (a pixel stand-in now), then its road map: the parchment scroll, the waystones, the stage pins, the waystone's moment, the road's medals, its achievement medal, and the glow of the relic Gravesong |
 
-Every other request has landed and is wired in (the last, PRs #869, #882, #883 and #884, by ART-WIRE-7). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
+Every request has landed and is wired in (the last, PR #900, the Long Road's eight, by LONG-ROAD-ART). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
 
 ## The prompts (copy these)
 
 Every open request's prompts, in full, in the list's order. Each fenced block is one image: paste it to ChatGPT as it is, with the reference
 files it names attached. (The builders' notes keep the same prompts with their reasoning.)
 
-### The Long Road (`art/long-road`, files under `art-source/long-road/`; reasoning in `docs/notes/long-road-art-prompts.md`)
-
-**1. The signpost on the Battle Overlook (slice 1)**
-
-```text
-Paint a signpost for the Long Road of Legends of the Last Keep, to stand on the left of the Battle Overlook painting
-(src/art/camp/overlook.png: a sunset cliff over a valley; attach it). A weathered wooden post on a little mound of stones and grass, two
-carved arrow boards pointing off to the left and down, a brass lantern hanging from a crossbar and glowing warm, a few ribbons of red
-cloth tied to it, and the start of a worn dirt road winding away behind it into the valley. Seen from slightly above, as the painting is.
-Output art-source/long-road/signpost.png, 192 x 288, transparent background. Painted in the overlook's palette, crisp edges, no text.
-```
-
-**2. The road map's scroll (slice 2)**
-
-```text
-Paint a tall parchment scroll for the Long Road's map in Legends of the Last Keep, in the style of the war table's campaign map
-(art-source/war-table/map.png; attach it): aged cream parchment with darker stains, burnt and torn edges down both sides, faint pencilled
-hills, forests, rivers and marshes drawn lightly across it, and no road (the game draws the road in ink over it). It must repeat top to
-bottom seamlessly, so the top edge continues the bottom edge. Output art-source/long-road/scroll.png, 1024 x 2048, opaque. Hand-painted,
-no text, no labels.
-```
-
-**3. A waystone, unlit and lit (slice 2)**
-
-```text
-Paint a waystone for the Long Road of Legends of the Last Keep, as a small piece on the war table's parchment map (art-source/war-table/,
-the army pieces: attach two), in two states side by side: on the left unlit, a tall carved standing stone with a runic band and a
-little brass cap, grey and cold; on the right the same stone lit, its runes glowing warm gold, a soft light round its foot and a few
-sparks. Seen from slightly above, as the war table's pieces are. Output art-source/long-road/waystone.png, 384 x 256 (two cells of
-192 x 256), transparent background. Painted, crisp edges, no text.
-```
-
-**4. Stage pins (slice 2)**
-
-```text
-Paint a small sheet of three map pins for the stages of the Long Road in Legends of the Last Keep, matching the war table's pieces
-(art-source/war-table/weight.png and dagger.png; attach them): left, a plain brass pin with a round head (an ordinary stage); middle, the
-same pin with a red wax seal on its head stamped with a skull (a boss stage); right, the pin with a gold banner flying from it (the
-player's place on the road). Seen from slightly above. Output art-source/long-road/pins.png, 288 x 96 (three cells of 96 x 96),
-transparent background. Painted, crisp edges, no text.
-```
-
-**5. The road's medals and titles (slice 3)**
-
-```text
-Paint four round brass medallions for the Long Road of Legends of the Last Keep, matching the camp medallions of
-art-source/ui/buttons/ (the same brass ring with its rivets, the same size, lighting and finish; attach the Daily's and the Dark
-Council's), in a row: 1 Wayfarer, a pair of worn boots on a winding road; 2 Roadwarden, a lit waystone with a sword laid across its foot;
-3 Far-strider, a staff and a cloak blowing over a mountain pass; 4 Walker of the Long Road, a road winding to a gold sun on the horizon
-under a laurel wreath. Output art-source/long-road/medals.png, 1024 x 256 (four cells of 256 x 256), transparent background outside the
-rings. Painted, crisp edges, no text.
-```
-
-**6. The waystone reached (slice 2)**
-
-```text
-Paint a wide illustration for the moment a waystone is reached on the Long Road of Legends of the Last Keep: at dusk on a winding road
-through a valley, a tall carved waystone flares with gold light as a small band of heroes (seen from behind, small, silhouetted against
-the glow) reach it; the road goes on beyond it into far hills and the next land's mist. In the style of the game's painted scenes
-(src/art/camp/overlook.png; attach it). Output art-source/long-road/waystone-reached.png, 1024 x 576, opaque. Hand-painted, no text.
-```
-
-**7. The road's achievement medal (slice 3)**
-
-```text
-Paint one round achievement medal for the Long Road in Legends of the Last Keep, matching the eight achievement medals exactly
-(art-source/ui/achievement-medals.png; attach it): the same gilded frame, the same size within its cell, the same lighting, finish and
-dark enamel field. Its emblem: a carved milestone standing beside a winding road that runs away to a small gold sun on the horizon.
-Output art-source/long-road/achievement-medal.png, 256 x 256, transparent background outside the medal. Painted, crisp edges, no text.
-```
-
-**8. Gravesong's glow, the kept relic (slice 3; save it under `art-source/kept-relics/`, still on the `art/long-road` branch)**
-
-```text
-Paint the glow layer for the kept relic Gravesong in Legends of the Last Keep, as every kept relic has one (art-source/kept-relics/, for
-example lichPhylactery.png and lichPhylactery-glow.png; attach them both, and art-source/gear/legends/gravesong.png, the relic's own
-painting: a gilded scythe with green gems and a ghostly green mist). The glow alone, no scythe: a soft ghost-green halo in the exact shape
-and place of the scythe in gravesong.png, brightest at the blade's edge and the gems, with a few faint green wisps of song curling off the
-blade. Output art-source/kept-relics/gravesong-glow.png, 256 x 256, aligned pixel for pixel with gravesong.png, transparent background.
-```
+(No request is open.)
 
 ## Done (kept for reference, nothing to paint)
+
+**The Long Road's eight (PR #900), wired in (LONG-ROAD-ART, `docs/notes/long-road-art.md`):** the signpost on the Battle Overlook and on
+the road's way to start from a waystone; the road map's parchment scroll, its waystones unreached and reached and its three stage pins; the
+four waystone medals and the road's achievement medal; the waystone's moment over its card; Gravesong's glow behind its relic. The prompts
+stay in `docs/notes/long-road-art-prompts.md`.
 
 **The Gloaming Dealer, the achievement medals, the castle gates' three buildings, the opening backdrop, the summoning's dais and the White
 Werewolf's sheet (PR #884, #883, #882, #869), wired in (ART-WIRE-7, `docs/notes/art-wire-7b.md`):** the Dealer at Hester's stall; eight
