@@ -80,7 +80,7 @@ export const EVENT_SCENES: Scene[] = [
         caption: 'The daily rival',
         ...shoot('wide', undefined, 'pan'),
         acts: [{ who: 'hero', enter: 270, from: 170 }],
-        lines: [tell('Good morning. Today\'s calamity is brought to you by an exceptionally portly boar.'), tell('Scattered squalls of violence are expected later, with heavy tusks in the west.')],
+        lines: [tell('Good morning. Today\'s trouble is brought to you by an exceptionally portly boar.'), tell('Scattered squalls of violence are expected later, with heavy tusks in the west.')],
       },
       {
         cam: close(['hero', 'boss'], 1),

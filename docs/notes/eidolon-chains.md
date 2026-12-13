@@ -12,7 +12,7 @@ streams, and the chains draw nothing at all.
 
 - **The prologue, "The Hearth Below"** (the Summoner, in the Sanctum, once the Orc Warband has fallen): when the Warlord fell, heat breathed
   under the Sanctum's floor. The first kings kept a hound of living embers, Askel, who ran their hunts and slept by their hearth; when the
-  Calamity broke the old pacts he ran into the fire under the hills and has been running since. Every hound wants to come home: call him
+  old pacts broke he ran into the fire under the hills and has been running since. Every hound wants to come home: call him
   the old way, with the ember of his heart, his collar, and the bell that called him to supper.
 - **Part 1, Embers of the Warband**: beat an Orc Warband boss again (the Chieftain at wave 8 or the Warlord at wave 15). Piece: **the Ember
   Heart** ("In the war-fire, among the bones, a coal that will not go out. It beats, slowly, like something asleep.").
