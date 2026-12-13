@@ -166,12 +166,10 @@ over 180 seeds the five win 120 and the teams' mean is 0.47 of it, main 0.52).
 | Golems at 65 | 8.5 | 8.1 | 8.1 | |
 | Mythic at 100, 12 saves: Golems / Yokai / Infernal | 3.3 / 3.5 / 1.8 | 4.2 / 3.6 / 2.9 | the same | none |
 | Daily, 120 dates, hearts / none (`node tools/dailyRate.mjs --days 120`) | 77% / 63% | 78% / 67% | the same | `DAILY_START` 0.785 to 0.75 (set on 0.331, held) |
-| Calamity, 100 runs: mean maps (past map 2 / cleared) | 1.82 (73 / 11) | 1.79 (73 / 8) | the same | none |
 
 (The armies' starts were set three times: against 0.331 (the Ogres 12, the Infernal Host 21.3 with its harder tiers lifted, the Yokai 22.7), against
 0.340 (11.7, 20.4, 22.3) and against 0.345, each time to that main's own figure, since each main moved them itself: the Ogres' single tries were 9% on
-0.331, 19% on 0.340 and 13% on 0.345. The spire stopped being a mode of its own in 0.345 (its map engine runs the Calamity), so it is no longer read;
-on 0.340 it read 85.0 / 87.0 mean floors, no castle and full, against main's 85.3 / 89.2. The single 12-save Mythic reads sit within their noise of
+0.331, 19% on 0.340 and 13% on 0.345. The single 12-save Mythic reads sit within their noise of
 the difficulty note's 3 to 4.)
 
 ## Tests
@@ -187,13 +185,13 @@ the difficulty note's 3 to 4.)
   (the skeleton is struck from behind).
 - Re-staged on new seeds: `set-powers`' Shadow Dance (orcs, seed 2 to 7) and the Widow's Bow (skeletons, seed 1 to 5), whose fights no longer
   gave the Knight the kill or the first blow on the strongest foe they need; the test still asks each to fire.
-- Re-recorded: every identity scenario (on main 0.345.0; `daily`, `tower` and `calamity` again on 0.349.0) (`spells-identity` and `ailments-identical`, the hashes in their headers; every scenario meets foes, so
+- Re-recorded: every identity scenario (on main 0.345.0; `daily` and others again on 0.349.0) (`spells-identity` and `ailments-identical`, the hashes in their headers; every scenario meets foes, so
   every one moved).
 
 ## Checks
 
 `npm run typecheck` clean. The full `npm test` on the final code (main 0.349.0 merged): **2,484 of 2,484 pass** (the 2,482 others on the full run, and the two identity tests
-once `daily`, `tower` and `calamity` were re-recorded on 0.349's runes and remedies). `npm run web` built. The page:
+once `daily` and others were re-recorded on 0.349's runes and remedies). `npm run web` built. The page:
 `node tools/foe-styles/shots.mjs` at 393x852, 360x780 and 412x915 (`docs/samples/foe-styles-codex-*.png`): the Minotaur's sheet with its five other
 kinds, no page errors, nothing runs off the side. The fight's "Charge!" is the same floating label as a werewolf's "Frenzy", and a skill-less
 foe's bar simply has no charge strip under its health.

@@ -3,7 +3,7 @@
 .twBadge { position: absolute; right: -9px; top: -9px; width: 22px; height: 22px; display: grid; place-items: center; box-sizing: border-box; background: var(--s1); border: 2px solid var(--tw, var(--e5)); box-shadow: 0 2px 0 var(--s0); pointer-events: none; z-index: 3; }
 .twBadge .twIco { width: 16px; height: 16px; image-rendering: auto; }
 .twBadge.curse { --tw: var(--r5); } .twBadge.blessing { --tw: var(--g4); } .twBadge.mixed { --tw: var(--e6); }
-.rtNode:not(.open):not(.here):not(.picked) .twBadge .twIco { filter: brightness(0.85); }
+
 #twistBanner { position: fixed; left: 8px; right: 8px; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 4px 8px; box-sizing: border-box; pointer-events: none; background: rgb(var(--s1-rgb) / 0.86); border: 2px solid var(--tw, var(--e6)); box-shadow: 0 2px 0 var(--black); text-shadow: 0 1px 0 var(--black); }
 #twistBanner[hidden] { display: none; }
 #twistBanner.curse { --tw: var(--r5); } #twistBanner.blessing { --tw: var(--g4); } #twistBanner.mixed { --tw: var(--e6); }

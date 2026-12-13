@@ -850,7 +850,7 @@ export class Fx {
       for (let v = 0; v < board.d; v++)
         for (let u = 0; u < board.w; u++) {
           const t = tileAt(board, u, v);
-          if (!t || t.chasm) continue;
+          if (!t) continue;
           const [x, y] = at(u, v, t.h);
           tiles.push({ depth: depth(u, v), x, y, h: t.h });
         }
@@ -2115,7 +2115,7 @@ export class Fx {
     showDuoToast(e.banner, e.harmonic);
   }
 
-  /** A hero is promoted to `grade` (2 to 4; rank 4 is violet, MERGE-TWO): the one call both ways in take, the page's merge after a hire and a sim `promote` event (the Calamity's tier by level). The hero rises in light and scales up a beat; tier 3 adds a pillar of light, a nova, a flash, a short slow-motion, a camera push and a banner with its name and the step the rank brings. */
+  /** A hero is promoted to `grade` (2 to 4; rank 4 is violet, MERGE-TWO): the one call both ways in take, the page's merge after a hire and a sim `promote` event. The hero rises in light and scales up a beat; tier 3 adds a pillar of light, a nova, a flash, a short slow-motion, a camera push and a banner with its name and the step the rank brings. */
   promote(unitId: number, grade: number, quiet = false): void {
     const sp = this.sprites.get(unitId);
     if (!sp || grade < 2) return;

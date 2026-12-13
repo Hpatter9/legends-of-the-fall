@@ -1,0 +1,68 @@
+[
+  {
+    "width": 393,
+    "cardsOpen": [],
+    "toast": "The Calamity has been retired: 180 crowns paid for 2 maps of an unfinished run",
+    "slotLeft": null,
+    "meta": {
+      "crowns": 9330,
+      "opened": [
+        "castle",
+        "undead",
+        "beasts",
+        "wildwood"
+      ]
+    },
+    "camp": {
+      "calamity": false,
+      "words": [],
+      "pageW": 393
+    },
+    "castleWords": [],
+    "errors": []
+  },
+  {
+    "width": 360,
+    "cardsOpen": [],
+    "toast": "The Calamity has been retired: 180 crowns paid for 2 maps of an unfinished run",
+    "slotLeft": null,
+    "meta": {
+      "crowns": 9330,
+      "opened": [
+        "castle",
+        "undead",
+        "beasts",
+        "wildwood"
+      ]
+    },
+    "camp": {
+      "calamity": false,
+      "words": [],
+      "pageW": 360
+    },
+    "castleWords": [],
+    "errors": []
+  },
+  {
+    "width": 412,
+    "cardsOpen": [],
+    "toast": "The Calamity has been retired: 180 crowns paid for 2 maps of an unfinished run",
+    "slotLeft": null,
+    "meta": {
+      "crowns": 9330,
+      "opened": [
+        "castle",
+        "undead",
+        "beasts",
+        "wildwood"
+      ]
+    },
+    "camp": {
+      "calamity": false,
+      "words": [],
+      "pageW": 412
+    },
+    "castleWords": [],
+    "errors": []
+  }
+]

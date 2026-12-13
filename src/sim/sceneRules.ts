@@ -4,11 +4,9 @@
 // save from before has none, and one that had already picked its heroes counts the opening as seen, so no old save is
 // greeted with a new save's opening). Pure rules: no Pixi, no DOM.
 
-import { modeShown } from './hiddenModes';
 import type { Meta } from './meta';
 import { momentKey, SCENES, SCENE_ORDER, type CastMember, type Moment, type Scene } from './sceneScripts';
 import { FAMILY_NAMES } from './sceneFamilies';
-import { modeOpen } from './modeUnlock';
 import { UNITS } from './units';
 import { BONDS } from './bonds';
 import { NEMESIS } from './nemesis';
@@ -26,15 +24,11 @@ export function markSeen(m: Meta, id: string): void {
   if (SCENES[id] && !seenScene(m, id)) (m.scenes ??= []).push(id);
 }
 
-/** The scene waiting at a moment: one the save has not seen, or one that plays every time (the short Last Oath). A scene of the
- *  Calamity's story waits until the Calamity has opened. */
+/** The scene waiting at a moment: one the save has not seen, or one that plays every time (the short Last Oath). */
 export function dueScene(m: Meta, moment: Moment): string | null {
   const key = momentKey(moment);
   for (const id of SCENE_ORDER) {
     const s = SCENES[id];
-    if (s.calamity && (!modeShown('calamity') || !modeOpen(m, 'calamity'))) continue;
-    // (the Calamity's reveal waits too while the mode is hidden)
-    if (!modeShown('calamity') && s.moment.kind === 'calOpen') continue;
     if (momentKey(s.moment) === key && (s.again || !seenScene(m, id))) return id;
   }
   return null;
@@ -49,7 +43,7 @@ export const lossMoments = (outcome: 'heart' | 'end'): Moment[] => (outcome === 
 /** The key of a boss's card (its slam-down ribbon as the fight begins): a named elite by its own id, a boss by its fighter. */
 export const cardKey = (boss: string, elite?: string): string => (elite ? `elite:${elite}` : boss);
 
-/** Whether a boss's card is still to be shown: once a save, the first time that boss is met (the heralds' and bosses' own
+/** Whether a boss's card is still to be shown: once a save, the first time that boss is met (the bosses' own
  *  introductions play once, as the scenes do; new runs, retries and new days do not bring it back). */
 export const cardDue = (m: Meta, key: string): boolean => !m.bossCards?.includes(key);
 
@@ -63,11 +57,9 @@ export function readCards(raw: unknown): string[] {
   return Array.isArray(raw) ? [...new Set(raw.filter((k): k is string => typeof k === 'string' && k.length > 0 && k.length < 80))] : [];
 }
 
-/** Who plays a scene: the player's party and the run's lead hero, and the fighters it names. */
+/** Who plays a scene: the player's party, and the fighters it names. */
 export interface Players {
   party: readonly string[];
-  /** The hero the Calamity run began with (the party's first when there is none). */
-  lead?: string;
 }
 
 /** An actor as played: the fighter's id in `UNITS` and the name the lines call it; `kind` is null for the goat (no art yet) and for one the party cannot fill. */
@@ -79,7 +71,7 @@ export interface Cast {
 /** The kind of fighter a cast member is, or null when there is none to draw. */
 export function kindOf(role: CastMember['role'], p: Players): string | null {
   if (role === 'duchess' || role.startsWith('face:')) return null;
-  if (role === 'hero') return p.lead ?? p.party[0] ?? null;
+  if (role === 'hero') return p.party[0] ?? null;
   if (role.startsWith('unit:')) return UNITS[role.slice(5)] ? role.slice(5) : null;
   const i = Number(role.slice(6));
   return p.party[i] ?? null;
@@ -103,12 +95,6 @@ export function momentText(mo: Moment): string {
   switch (mo.kind) {
     case 'starter':
       return 'A new save, before its first heroes are picked.';
-    case 'calOpen':
-      return 'The Calamity opens.';
-    case 'calBoss':
-      return `The Calamity's map ${mo.map} boss, as the fight is set up.`;
-    case 'calVictory':
-      return "The Calamity's last herald falls.";
     case 'armyClear':
       return 'The first time an army is cleared.';
     case 'awaken':
@@ -131,12 +117,8 @@ export function momentText(mo: Moment): string {
       return 'An army opened on Mythic.';
     case 'elite':
       return 'The first elite you meet.';
-    case 'ascension':
-      return 'The first Ascension.';
     case 'dailyBoss':
       return "The first daily's boss.";
-    case 'calAct':
-      return `The end of the Calamity's Act ${mo.map === 1 ? 'I' : 'II'}, as its crossroads opens.`;
     case 'bond':
       return `Two heroes reach bond level ${mo.level} together; it plays at the camp or the castle.`;
     case 'armyIntro':
@@ -163,14 +145,6 @@ export interface SceneRow {
   more?: number;
 }
 
-/** The moments only the Calamity brings about. */
-const MODE_MOMENTS: ReadonlySet<string> = new Set(['calOpen', 'calBoss', 'calVictory', 'calAct', 'elite', 'ascension']);
-
-/** Whether scene `id` can only be played by a mode that is hidden just now. */
-export const sceneOfHiddenMode = (id: string): boolean => {
-  const s = SCENES[id];
-  return !!s && !modeShown('calamity') && (!!s.calamity || MODE_MOMENTS.has(s.moment.kind));
-};
 
 /** The scenes the list shows, in order: each seen one with Watch, each lone unseen one a mystery, and a family's unseen ones folded into one line saying how many are left. */
 export function sceneList(m: Meta): SceneRow[] {
@@ -179,8 +153,6 @@ export function sceneList(m: Meta): SceneRow[] {
   for (const id of SCENE_ORDER) {
     const s = SCENES[id];
     const seen = seenScene(m, id);
-    // (FIRST-HOUR: an unseen scene that only a hidden mode can play is not listed while the modes are hidden; one already seen stays)
-    if (!seen && sceneOfHiddenMode(id)) continue;
     // (NO-BONDS: a bond's or a Vengeance's scene not yet seen is not listed while the bonds are off, as none can come; one seen stays)
     if (!seen && s.family === 'bond' && !BONDS.on) continue;
     // (OWNER-LIST B: nor the War's end while the Nemesis War is off, `NEMESIS`)

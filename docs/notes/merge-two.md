@@ -9,9 +9,9 @@ worker's `claude/rank4-skills`: until that merges a rank-4 hero casts its tier-3
 
 ## The rules (`src/sim/merge.ts`, new; `src/sim/run.ts`)
 
-- `MAX_GRADE` is 4. Nothing merges on its own: `summon`, `recruit` (the tower's shop), the starting heroes and rewards only add a hero.
+- `MAX_GRADE` is 4. Nothing merges on its own: `summon`, `recruit`, the starting heroes and rewards only add a hero.
 - `canMerge(run, a, b)`: two different owned heroes of the same kind and grade, below 4, neither a mirror's clone, in a run that is not
-  over and not a Calamity (the Calamity still has no merging: its heroes rise a tier by level).
+  over.
 - `merge(run, a, b)`: `a` (the hero moved) merges into `b` (the target). The target keeps its id, squad place, board tile and gear and
   rises a grade; `a` leaves the roster and squad and its gear goes back to the pack (it used to be every merged hero's gear, as the merged
   hero was a new one). `paid` is the sum, and a run that levels its own heroes keeps the higher XP.
@@ -45,14 +45,14 @@ worker's `claude/rank4-skills`: until that merges a rank-4 hero casts its tier-3
 
 Two to merge makes ranks far cheaper (rank 3 is 4 hires, not 9), and the tier skills come with them, so the stat steps were cut:
 **`GRADE_BOOST` = [1, 1.3, 1.6, 2.4]** (hp and attack at grades 1 to 4; it was x1.6 a grade, so 1, 1.6, 2.56). Rank 4 is the biggest step
-(x1.5 over rank 3). The hire prices, the lucky chance (5%) and the gold are as they were. Two answers elsewhere:
-**`TOWER_GROWTH` 0.17 to 0.19** (the spire's foes grow faster; the Calamity has its own scale) and **`DAILY_ANSWER.ult` 0.15 to 0.17**
+(x1.5 over rank 3). The hire prices, the lucky chance (5%) and the gold are as they were. One answer elsewhere:
+**`DAILY_ANSWER.ult` 0.15 to 0.17**
 (`modes.ts`: a levelled save's daily foes; a fresh save's daily is untouched).
 
 Measured against main 0.218.0 (before) on the same seeds, after main 0.221.0's tier 4 skills were merged in. The tool
 `tools/merge-two/run.mjs` (new) plays single tries of army cells (army:tier:level; the recruits' party with every talent its level opens, gear
 dressed, the castle a climb has, as `tools/army-pace`), `early:army:level` (the starting five, no castle, talents or gear, as
-`test/armies.test.ts`) and the spire (`spire:none`, `spire:max`); `GB=1,1.3,1.6,2.4` tries other steps. A cell of 96 tries is about 5
+`test/armies.test.ts`); `GB=1,1.3,1.6,2.4` tries other steps. A cell of 96 tries is about 5
 points of noise.
 
 | Measure | Before | After |
@@ -66,17 +66,13 @@ points of noise.
 | the same: Golems | 26 (0%), 11.1 (100%) | 25.6 (25%), 7.4 (100%) |
 | Daily, fresh save with hearts (`npm run daily-rate`, 112 dates) | 76% | 77% |
 | Daily, levelled save at 30 / 50 (`tools/ult-charge` daily, 80 dates) | 65%, 69% | 70%, 75% (76%, 78% before the answer moved) |
-| Spire, no castle (80 climbs): floors p25/median/p75, mean, first act boss | 12/12/25, 22.2, 30% | 12/12/25, 22.2, 30% |
-| Spire, full castle: the same | 12/25/38, 34.2, 61% | 12/25/77, 43.3, 61% |
 | Fielded grades at the last wave (g1/g2/g3/g4), the late cells | 11/87/2/0% | 6/44/48/3% |
 | Tries with a rank-4 hero fielded by wave 10 / at any wave | 0% / 0% | 1-3% / 4-11% |
 
 So the army pace holds in its shape: the Infernal Host is cleared before the first army's 11 stars, the Yokai Night Parade and the Golem
 Forge after them (at 55, where 9 saves in 12 have every star, they take 22 and 26 tries; at 65 they take 5 and 7), and the first army's
 stars still come between level 55 and 65. The late armies are a little easier than on main (a few levels sooner: the Yokai at 65 takes 5
-tries, not 14.5), and the Infernal Host at 55 clearly so. The daily is in its 66-75% band (the fresh save was 76% on main already), the
-spire's median and first boss are where they were (a full castle's long climbs go further: at 0.20 the no-castle spire turned too hard, 18%
-first boss). The starting five without talents meet the second army a level or two later. Rank 4 shows up in a good run's last waves and
+tries, not 14.5), and the Infernal Host at 55 clearly so. The daily is in its 66-75% band (the fresh save was 76% on main already). The starting five without talents meet the second army a level or two later. Rank 4 shows up in a good run's last waves and
 hardly ever by wave 10.
 
 Tried and dropped: [1, 1.25, 1.6, 2.4] kept the late armies right but the early ones (no talents) fell 6 to 12 points; [1, 1.35, 1.6, 2.4]
@@ -91,7 +87,7 @@ x2.4 as at x4.1, and they stood out at tier 3 too, so it is how their kits grow 
 does not help them. Fixing them is a kit change, outside this branch. Hero parity at grade 1 (levels 1 and 30, the owner's 6 points) is
 untouched: `gradeMult(1)` is 1.
 
-Untouched by construction: **the Calamity** (no merging; its scenario hash in `test/ailments-identical.test.ts` is unchanged). The tier-3 skills now come into the armies
+The tier-3 skills now come into the armies
 routinely (rank 3 was 2% of the last wave's heroes, now about half): the smaller stat steps pay for them.
 
 ## Tests
@@ -104,8 +100,8 @@ routinely (rank 3 was 2% of the last wave's heroes, now about half): the smaller
   is now "summons never merge on their own; Auto merge leaves no pair", "a merge keeps the squad place" uses `merge`, "grade raises hp
   and attack" reads `GRADE_BOOST`), `test/battle-flow.test.ts` (a full bench refuses every hire; merging frees room),
   `test/events.test.ts` (a merge hands the merged-away hero's gear back), `test/levels.test.ts` (the grade-2 step), `test/recycle.test.ts`
-  (summons with Auto merge between), `test/calamity.test.ts` (no merging in a calamity, the tower merges a pair).
-- `test/fixtures/ailment-logs.json`: the `army`, `daily` and `tower` scenario hashes re-recorded (they hire and merge); the other eight
+  (summons with Auto merge between).
+- `test/fixtures/ailment-logs.json`: the `army` and `daily` scenario hashes (and one more) re-recorded (they hire and merge); the other eight
   are main's.
 - `test/armies.test.ts`: the starting five's check on the second army moved from level 20 to 22 (over 96 tries it was 38% at 20 before,
   and is 35% at 21 and 39% at 22 now: the merge change moved it a level or two). The owner or the director may prefer the old level back
@@ -113,8 +109,8 @@ routinely (rank 3 was 2% of the last wave's heroes, now about half): the smaller
 
 ## Files
 
-`src/sim/merge.ts` (new), `src/sim/run.ts` (`MAX_GRADE`, `GRADE_BOOST`, `gradeMult`, `add`, `hireBlock`, `paidOf`), `src/sim/climb.ts`,
-`src/sim/units.ts` (`formOf`), `src/sim/tower.ts` (`TOWER_GROWTH`), `src/sim/modes.ts` (`DAILY_ANSWER.ult`), `src/sim/autoplay.ts`, `src/main.ts`, `src/index.html`,
+`src/sim/merge.ts` (new), `src/sim/run.ts` (`MAX_GRADE`, `GRADE_BOOST`, `gradeMult`, `add`, `hireBlock`, `paidOf`),
+`src/sim/units.ts` (`formOf`), `src/sim/modes.ts` (`DAILY_ANSWER.ult`), `src/sim/autoplay.ts`, `src/main.ts`, `src/index.html`,
 `src/pixel.css`, `src/battleUi.css`, `src/heroBar.ts`, `src/render/boardView.ts`, `src/render/unitView.ts`, `src/render/sheets.ts`,
 `src/render/fx.ts`, `src/render/spectacle.ts`, `src/tips.ts`, `src/quipData.ts`, `tools/autoplay.ts`, `tools/balance.ts`,
 `tools/merge-two/` (`pace.ts`, `run.mjs`, `shots.mjs`), the tests above, `docs/notes/battle-flow.md` and `lucky-summon.md` (a line each),

@@ -104,10 +104,10 @@ test('the lines under the party keep everything the old card said bar the levels
 });
 
 test('quests moved: finished, found and advanced, from the progress before and after', () => {
-  const moves = questMoves({ a: 1, b: 2, c: 0 }, { a: { now: 3, need: 5 }, b: { now: 2, need: 4 }, c: { now: 6, need: 6 }, d: { now: 1, need: 3 } }, ['c'], [{ id: 'e', rift: true }], (id) => id.toUpperCase());
+  const moves = questMoves({ a: 1, b: 2, c: 0 }, { a: { now: 3, need: 5 }, b: { now: 2, need: 4 }, c: { now: 6, need: 6 }, d: { now: 1, need: 3 } }, ['c'], ['e'], (id) => id.toUpperCase());
   assert.deepEqual(moves, [
     { title: 'C', kind: 'done' },
-    { title: 'E', kind: 'rift' },
+    { title: 'E', kind: 'found' },
     { title: 'A', kind: 'advanced', now: 3, need: 5 },
     { title: 'D', kind: 'advanced', now: 1, need: 3 },
   ]);

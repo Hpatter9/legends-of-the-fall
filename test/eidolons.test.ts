@@ -10,7 +10,7 @@ import { ULT_LEVEL } from '../src/sim/abilities';
 import { armEidolon, canCallEidolon, STRIKE, struckAs } from '../src/sim/eidolons';
 import { EIDOLON_SHAPES } from '../src/sim/eidolonShapes';
 import { orderEidolon, replayLog } from '../src/sim/orders';
-import { addHorn, bindEidolon, blowHorn, chooseEidolon, chosenOf, HORN, HORN_FULL, hornGain, hornReady, readEidolons } from '../src/sim/warHorn';
+import { addHorn, bindEidolon, blowHorn, chooseEidolon, chosenOf, HORN_FULL, hornGain, hornReady, readEidolons } from '../src/sim/warHorn';
 import { hornFightOf } from '../src/sim/hornFill';
 import { armyRun, gradeBoost, startStage } from '../src/sim/run';
 import { dailyRun } from '../src/sim/modes';
@@ -37,7 +37,7 @@ function call(b: Battle, id: string, opts: { mid?: boolean; trial?: boolean } = 
 }
 const share = (u: Unit) => (u.maxHp - u.hp) / u.maxHp;
 
-test('the strike: ordinary foes fall, elites and mid-bosses lose 65%, last bosses 45%, guardians 40%, a being in its trial 25%', (tc) => {
+test('the strike: ordinary foes fall, elites and mid-bosses lose 65%, last bosses 45%, a being in its trial 25%', (tc) => {
   // (EIDOLON-EPIC: each Eidolon's own shape multiplies these shares, `eidolon-epic.test.ts`; the shares themselves are read with the
   // shapes off, the strike as it was: every foe, one hit)
   EIDOLON_SHAPES.on = false;
@@ -47,18 +47,15 @@ test('the strike: ordinary foes fall, elites and mid-bosses lose 65%, last bosse
   const plain = spawn(b, 'skeleton', 1, 1, { hp: 40 });
   const elite = spawn(b, 'eliteGorrak', 3, 1, { hp: 5 });
   const boss = spawn(b, 'lichKing', 5, 1, { hp: 8 });
-  const guard = spawn(b, 'calBoss1', 7, 1, { hp: 3 });
   const ev = call(b, 'gorm');
   assert.equal(plain.alive, false, 'an ordinary foe falls, however tough');
   assert.ok(Math.abs(share(elite) - STRIKE.ELITE) < 0.01, `elite ${share(elite)}`);
   assert.ok(Math.abs(share(boss) - STRIKE.BOSS) < 0.01, `boss ${share(boss)}`);
-  assert.ok(Math.abs(share(guard) - STRIKE.GUARDIAN) < 0.01, `guardian ${share(guard)}`);
   assert.equal(STRIKE.ELITE, 0.65);
   assert.equal(STRIKE.BOSS, 0.45);
-  assert.equal(STRIKE.GUARDIAN, 0.4);
   // (told to the page: the call, a hit on each foe by 0 marked as the Eidolon's, and the end)
   assert.deepEqual(ev.filter((e) => e.kind === 'eidolon').map((e) => (e as { phase: string }).phase), ['call', 'done']);
-  assert.equal(ev.filter((e) => e.kind === 'hit' && e.eidolon && e.by === 0).length, 4);
+  assert.equal(ev.filter((e) => e.kind === 'hit' && e.eidolon && e.by === 0).length, 3);
   // (a mid-boss wave: its boss counts as an elite)
   const m = arena();
   spawn(m, 'knight', 3, 9);
@@ -160,8 +157,6 @@ test('the horn fills per mode: boss waves 100, ordinary foes 1, auto-replay half
   assert.equal(hornGain({ won: true, boss: 'boss', foes: 0 }), 100);
   assert.equal(hornGain({ won: true, foes: 7 }), 7);
   assert.equal(hornGain({ won: true, boss: 'boss', foes: 6, auto: true }), 53);
-  assert.equal(hornGain({ won: true, boss: 'guardian', foes: 0 }), 100);
-  assert.equal(hornGain({ won: true, boss: 'elite', foes: 0 }), HORN.ELITE);
   assert.equal(hornGain({ won: false, boss: 'boss', foes: 9 }), 0);
   assert.equal(hornGain({ won: true, boss: 'boss', foes: 9, counts: false }), 0);
   assert.equal(hornGain({ won: true, boss: 'boss', foes: 9, called: true }), 0);

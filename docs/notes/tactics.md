@@ -95,8 +95,7 @@ and the front-liners' charges are not.
   The level-30 yardstick (`hero-balance-ultimates`) moved from stage 90 to 92, where the average team wins 62% as it did at 90 before (66%
   at 90 now); its band is the same 6. Level 10 has no test; its three above 6 are watch items for the end's re-measure (their skill 2 is
   a utility skill whose `tune` does nothing, and their timers barely moved them).
-- **Records**: `spells-identity` and `ailments-identical` re-recorded, the Calamity scenario back among those that play as recorded with the bosses'
-  signatures on (its greedy run ends before that boss again), and two tests re-staged (`boss-big`'s dodge on a charging party, as its
+- **Records**: `spells-identity` and `ailments-identical` re-recorded, and two tests re-staged (`boss-big`'s dodge on a charging party, as its
   heroes packed behind the line left no tile to step to; the Vaelkhar trial on seed 2004, which shows his whole kit under Advance).
 - **Tools**: `TACTICS_OFF=1` (`tools/tactics/off.ts`, imported by `tools/balance.ts`) measures as before the tactics; `run.mjs --answer`.
 
@@ -106,7 +105,7 @@ and the front-liners' charges are not.
   run's mode or army ("Advance"). A tap opens a bottom sheet: the three tactics as large buttons with one line each, the picked one lit, and
   Close (it is a screen in the page's stack, `openScreen`, so the back button closes it). A pick is kept in the save at once.
 - **The pick** (`src/sim/tacticPick.ts`, `Meta.tactics`): kept per army in the army runs (`army:<id>`, any tier) and per mode in the others
-  (`daily`, `calamity`, `quest`...); Advance together where none is. A save from before has none; an unknown tactic in a save is dropped on
+  (`daily`, `quest`...); Advance together where none is. A save from before has none; an unknown tactic in a save is dropped on
   load. `begin` sets it on the battle (`setTactic`) before `fight`, so Auto's replays and the page's own fights take it alike.
 - **Charge!** (`#chargeBtn`): at the right of the board, under the spell row and its Auto switch, while the party is held (`canCharge`); a tap
   sends the sim's order (`orderCharge`) and the button goes. The status line says "The line advances" (or "Holding the line") until the
@@ -187,7 +186,7 @@ shape, and they do not reach it. That is a question for the owner (below).
   6; level 10, stage 27: 44.2%, 14.4, the **Kitsune +8.8 and the Werewolf +7.3** beyond 6 (watch items; main's later changes moved them a
   little; their skill 2 is a utility skill whose `tune` does nothing, so their lever is in the kit's own numbers).
 - **Pace**: sensibly placed random teams win at the old rates with Advance (batch 2's table); every mode's pace bar in the tests (the
-  armies' pace, the daily, the Calamity, the deep tiers) passes.
+  armies' pace, the daily, the deep tiers) passes.
 
 ### Questions for the owner
 

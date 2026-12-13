@@ -29,7 +29,7 @@ try {
     await page.addInitScript(({heroes,saver}) => {
       if (localStorage.getItem('aura-review-save')) return;
       localStorage.clear(); localStorage.setItem('aura-review-save', '1');
-      localStorage.setItem('legends.meta', JSON.stringify({ seed:7, crowns:2000, unlocked:heroes, party:['knight','wizard','werewolf','ranger','priestess'], pulls:0, dry:0, dryMythic:0, castle:{treasury:1,barracks:1,armoury:0,mageTower:0,stable:0,library:0}, shards:Object.fromEntries(heroes.map(k=>[k,26])), awakened:Object.fromEntries(heroes.map(k=>[k,2])), stars:{}, xp:Object.fromEntries(heroes.map(k=>[k,60000])), bestStage:14,tower:9,daily:{},bosses:[],achievements:[],armies:{},armySeen:[],stash:[],opened:['tower','castle','calamity'], heroesSeen:heroes }));
+      localStorage.setItem('legends.meta', JSON.stringify({ seed:7, crowns:2000, unlocked:heroes, party:['knight','wizard','werewolf','ranger','priestess'], pulls:0, dry:0, dryMythic:0, castle:{treasury:1,barracks:1,armoury:0,mageTower:0,stable:0,library:0}, shards:Object.fromEntries(heroes.map(k=>[k,26])), awakened:Object.fromEntries(heroes.map(k=>[k,2])), stars:{}, xp:Object.fromEntries(heroes.map(k=>[k,60000])), bestStage:14,tower:9,daily:{},bosses:[],achievements:[],armies:{},armySeen:[],stash:[],opened:['castle'], heroesSeen:heroes }));
       localStorage.setItem('lotf-tips-off', '1');
       localStorage.setItem('legends.settings', JSON.stringify({cinematics:false,music:0,effects:0,saver}));
     }, { heroes,saver });

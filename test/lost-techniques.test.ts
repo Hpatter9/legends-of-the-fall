@@ -21,10 +21,6 @@ import { rewardWords } from '../src/sim/rewardWords';
 import { ALL_HEROES, UNITS } from '../src/sim/units';
 import { bareBoard } from './bare';
 import { emptyStats } from '../src/sim/equipment';
-import { setModesHidden } from '../src/sim/hiddenModes';
-
-// (the Calamity is hidden in the game for now; this file tests its own rules, which stay, so it shows it: docs/notes/hide-modes.md)
-setModesHidden(false);
 
 const DAY = 20260301;
 const LOST_IDS = ['ninefoldCut', 'wordsOfUnmaking', 'longDawn', 'oldHunger'];
@@ -152,8 +148,9 @@ test('the chains: three parts each, in order, the last a quest battle that pays 
     const key = q.id.replace(/^lost([A-Z][a-z]+).*/, '$1');
     chains.set(key, [...(chains.get(key) ?? []), q]);
   }
-  // (STAND-GONE: the Long Dawn's chain, whose battle was the Last Stand's chapel, went with it; its book is paid by no chain now)
-  assert.equal(chains.size, 3);
+  // (STAND-GONE: the Long Dawn's chain, whose battle was the Last Stand's chapel, went with it; its book is paid by no chain now;
+  //  CALAMITY-GONE: and the Words of Unmaking's, whose first steps were the Calamity's)
+  assert.equal(chains.size, 2);
   for (const [key, parts] of chains) {
     assert.equal(parts.length, 3, key);
     parts.forEach((q, i) => assert.equal(q.after, i ? parts[i - 1].id : undefined, `${q.id} follows the part before`));
@@ -162,17 +159,16 @@ test('the chains: three parts each, in order, the last a quest battle that pays 
     assert.ok(last.reward.book && bookById(last.reward.book)?.rarity === 'legendary', `${key} pays its book`);
     assert.ok(parts.slice(0, 2).every((q) => q.goal.kind !== 'battle' && !q.reward.book), key);
   }
-  assert.deepEqual([...LOST_QUESTS.filter((q) => q.reward.book).map((q) => q.reward.book)].sort(), LOST_IDS.filter((id) => id !== 'longDawn').sort());
+  assert.deepEqual([...LOST_QUESTS.filter((q) => q.reward.book).map((q) => q.reward.book)].sort(), LOST_IDS.filter((id) => id !== 'longDawn' && id !== 'wordsOfUnmaking').sort());
   for (const q of LOST_QUESTS) assert.match(JSON.stringify(q.needs), /"n":30/, `${q.id} opens at level 30`);
 });
 
 const clearAll = (m: Meta): void => {
   for (const a of ARMIES) m.armies[a.id] = { waves: 15, best: 15, won: 15, clears: 1, stars: {} };
 };
-/** A save whose best hero is at level 30, with the old climb and the Calamity open. */
+/** A save whose best hero is at level 30. */
 function levelled(m: Meta): void {
   m.xp = { ...m.xp, knight: 900_000_000 };
-  m.opened = [...new Set([...(m.opened ?? []), 'tower', 'calamity'])];
 }
 
 test('Kenji\'s chain is offered only when Kenji is owned, at level 30, part after part, and the last pays the book', () => {
@@ -203,21 +199,8 @@ test('Kenji\'s chain is offered only when Kenji is owned, at level 30, part afte
   assert.match(rewardWords(questById('lostNineDojo')!.reward, m), /The Ninefold Cut/);
 });
 
-test('a chain that needs a calling is not offered without one, and the last battle needs its hero', () => {
-  const m = startedMeta(42);
-  clearAll(m);
-  levelled(m);
-  m.unlocked = m.unlocked.filter((k) => k !== 'wizard');
-  const lib = questById('lostWordsLibrary')!;
-  m.quests = { active: [], offers: [], done: ['lostWordsCrossing', 'lostWordsGuardian'] };
-  assert.ok(!canOffer(m, lib), 'no Ravi, no library');
-  m.unlocked.push('wizard');
-  assert.ok(canOffer(m, lib), 'with Ravi, the library opens');
-  assert.equal(castOf(m, questBattleById('unwrittenLibrary')!)?.[0], 'wizard');
-});
-
-test('the three battles: a required hero, real foes, a boss with a name, a story before and after', () => {
-  assert.equal(LOST_BATTLES.length, 3);
+test('the two battles: a required hero, real foes, a boss with a name, a story before and after', () => {
+  assert.equal(LOST_BATTLES.length, 2);
   for (const qb of LOST_BATTLES) {
     assert.ok(questBattleById(qb.id) === qb, qb.id);
     assert.ok(LOST_QUESTS.some((q) => q.goal.kind === 'battle' && q.goal.battle === qb.id), `${qb.id} is opened by a chain's last part`);

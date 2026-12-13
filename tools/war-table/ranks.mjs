@@ -49,7 +49,7 @@ const save = {
   seed: 7, crowns: 9000, stones: 25, unlocked: party, party, starter: { packs: [], pick: 0 }, shards: {}, stars: {},
   xp: Object.fromEntries(party.map((k) => [k, 29760])), bestStage: 14, daily: {}, bosses: [], armySeen: fallenMode ? ALL : ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'],
   armies: Object.fromEntries(Object.entries(RANKS).map(([id, n]) => [id, record(n)])), achievements: [], stash: [],
-  opened: ['castle', 'tower', 'calamity', ...(fallenMode ? ALL : ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'])],
+  opened: ['castle', ...(fallenMode ? ALL : ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'])],
   castle: { treasury: 3, barracks: 4, armoury: 3, mageTower: 2, stable: 2, library: 3, chapel: 2, smithy: 1 }, chapel: true,
 };
 const NOW = fallenMode ? Object.fromEntries(ALL.map((id) => [id, 'fallen'])) : { orcs: 'copper', undead: 'silver', beasts: 'gold', wildwood: 'legend', labyrinth: 'fallen' };

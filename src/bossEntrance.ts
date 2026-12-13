@@ -21,7 +21,7 @@ export interface EntranceCard {
   name: string;
   epithet: string;
   quote: string;
-  /** The line over the name ("Boss", "Nemesis warchief", "Calamity guardian"...). */
+  /** The line over the name ("Boss", "Nemesis warchief"...). */
   eyebrow: string;
   /** The known weakness, once learnt. */
   weak?: string;

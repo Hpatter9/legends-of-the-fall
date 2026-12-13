@@ -141,11 +141,10 @@ test('its own side stream, behind one switch: the fight\'s stream and the rest o
   }
 });
 
-test('only the ordinary battlefields: not a field the size of the keep\'s or the Assault\'s, a Calamity zone or a rift\'s court; and a shared board is never touched', () => {
+test('only the ordinary battlefields: not a field the size of the keep\'s or the Assault\'s; and a shared board is never touched', () => {
   assert.ok(fieldOk(makeBoard(1, 'ruins')));
   assert.ok(fieldOk(makeBoard(1, 'ruins', 14, 18)), 'an army\'s road section');
   assert.ok(!fieldOk(makeBoard(1, 'ruins', 24, 24)));
-  assert.ok(!fieldOk({ ...makeBoard(1, 'ruins'), props: [{ u: 1, v: 1, kind: 'bones' }] }));
   // (an army's section is copied for the fight, and its own strikes kept: the section itself gains nothing)
   const section = makeBoard(12, 'graveyard');
   section.hazards = [{ kind: 'current', tiles: [40], period: 2500, offset: 2500, tell: 0 }];

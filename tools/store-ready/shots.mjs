@@ -57,7 +57,7 @@ async function open({ party, eidolons } = {}) {
     localStorage.clear();
     localStorage.setItem('legends.meta', JSON.stringify(m));
     localStorage.setItem('lotf-tips-off', '1');
-    localStorage.setItem('legends.tips', JSON.stringify(['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay']));
+    localStorage.setItem('legends.tips', JSON.stringify(['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay']));
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false }));
   }, m);
   await page.goto(base);

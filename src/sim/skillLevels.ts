@@ -7,7 +7,7 @@
 // - The points are kept per hero kind under each skill's fixed key (`Meta.skillUse`): a Barbarian's Whirlwind and a Samurai's learned one each
 //   have their own. No head start for old saves (the owner's answer 4): every skill starts at Level 1.
 // - The levels reach the fight on the hero's boost (`Boost.skillLv`, set from `heroStats`), and `heroKitOf` builds the slots with them
-//   (`kitWithLevels`). The spire and the Calamity build their heroes bare (`localBoost`), so their skills stay at Level 1 (the owner's answer 6),
+//   (`kitWithLevels`). A fight that builds its heroes bare keeps their skills at Level 1 (the owner's answer 6),
 //   and nothing is counted there.
 //
 // Pure rules: no Pixi, no DOM, no randomness; the counting reads only the settled fight.
@@ -61,7 +61,7 @@ export const REVIVE_POINTS = 30;
 export const AUTO_SHARE = 0.5;
 
 /** The share of a settled wave's use a run counts (the owner's answer): skill use comes from army runs only, half under auto-replay. Every
- *  other mode is a separate game and counts nothing: the daily, quest battles, the spire and the Calamity. A run with no mode is an ordinary army run. */
+ *  other mode is a separate game and counts nothing: the daily and quest battles. A run with no mode is an ordinary army run. */
 export function useShare(mode: { kind: string; practice?: boolean } | undefined, auto: boolean): number {
   if (mode && mode.kind !== 'army' && mode.kind !== 'road') return 0;
   return auto ? AUTO_SHARE : 1;

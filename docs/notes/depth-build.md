@@ -23,14 +23,14 @@ each with its tests. This note says what each batch built, what it measured and 
 
 ## Batch 2: bosses you learn
 
-- **Weaknesses** (`src/sim/weakness.ts`): all 25 bosses with signature attacks have one (Q7.3), made of four rule shapes:
-  - `breakWindup` (Orc Chieftain, Orc Warlord, Minotaur Champion, Oni King, Calamity guardian 4): a stun or freeze laid while its great
+- **Weaknesses** (`src/sim/weakness.ts`): all 19 bosses with signature attacks have one (Q7.3), made of four rule shapes:
+  - `breakWindup` (Orc Chieftain, Orc Warlord, Minotaur Champion, Oni King): a stun or freeze laid while its great
     attack is marked breaks it: the attack is lost and the boss is dazed 2 s. (Noted as the windup begins: `BossWarning.stun0`.)
-  - `cracks` (Bone Captain, Lich King, Shaman King and guardian 3 to devout heroes; the Grove Spearlord to arcane; the Nine-Tailed Fox to
-    wild; Karnok to eight martial blows): so many blows from heroes of a calling crack its guard; it takes 15 to 25% more harm after.
-  - `shelter` (behind: Alpha Werewolf, Gorgon Queen; water: Devil Leader, Demon Lord, guardian 1; high ground, two steps up: Boar King;
+  - `cracks` (Bone Captain, Lich King and Shaman King to devout heroes; the Grove Spearlord to arcane; the Nine-Tailed Fox to
+    wild): so many blows from heroes of a calling crack its guard; it takes 15 to 25% more harm after.
+  - `shelter` (behind: Alpha Werewolf, Gorgon Queen; water: Devil Leader, Demon Lord; high ground, two steps up: Boar King;
     tall grass: Wood Raider): heroes standing there are untouched by its great attacks.
-  - `sapped` (burn: Thorn Warden, Sapphire Colossus, guardian 2; chill: Horned Ogre, Forge Titan, guardian 5): while it suffers the
+  - `sapped` (burn: Thorn Warden, Sapphire Colossus; chill: Horned Ogre, Forge Titan): while it suffers the
     ailment its great attacks land at half.
   - It is always in the rules (Q7.1). A use is noted in `Battle.exploited` and a `weakness` event, which the page shows as a gold
     "Weakness!" over the boss (one every 1.5 s at most). `WEAK.on` is the switch for tools and tests. No stream is drawn from.
@@ -173,65 +173,19 @@ and Paladin, Paladin and Cleric) at level n and every other pair Comrades at mos
    Infernal Host @ 58: 11.8 without bonds, 13.7 at level 2, 13.0 at level 4 (inside the bar; the rise is the cell's noise). Yokai and Golem
    Forge at level 4: 20.9 → 19.8 and 6.3 → 5.4 (Golems over 24 saves), about one try each.
 2. **The taught talent row is dropped.** A mentor teaches catch-up XP and its perk, nothing else.
-3. **The second Calamity crossroads offers a boon** (or a harder or easier last act), since only Karnok is left by then (below).
+3. The third call was for a map mode since removed (`calamity-gone.md`).
 
-## Batch 7: the Calamity's journey
+## Batch 7: (gone)
 
-- The Calamity is three regions now (the rift's guardians 1, 3 and 6, `RIFT_BOSSES`), not the design's six maps, so each region is an
-  act and the journey is the same length (Q6.3), Karnok always last (Q6.2). `src/sim/calJourney.ts`:
-  - **The crossroads** after Act I (`crossroadsAfter`, its own side stream `0xc055`): three rifts, each a guardian not yet met, drawn from
-    the four between Gorvak and Karnok; the one taken (`chooseLand`) waits at the end of Act II (`TowerState.journey.route`). The fight's
-    band takes the journey's guardian (`landAt`); its strength stays the act's (`calBossBoost` of the place), so any choice is as hard.
-  - **The last crossroads** after Act II (stream `0xb007`): three of four boons: the Healer's Rift (every hero mended), the Gilded Rift
-    (+80 gold), the Burning Rift (+150 gold, the last act's foes 15% stronger), the Quiet Rift (the last act's foes 10% weaker).
-  - A run that never chooses, and every run saved before, keeps the fixed order fight for fight (a test).
-- **The page** (`towerView.ts`): the crossroads card comes after the cleared region's recap (and again on coming back, it is kept in the
-  run); the map's title reads "Act II of III"; the boss gate and the guardian's entrance scene follow the journey's guardian (the scene was
-  keyed by the act before, so Act II played Thorn Warden's scene before Malphas; it now plays the guardian's own).
-- **Not built yet:** oaths, scars, travellers, provisions and the act scenes (the design's 6.3 to 6.5), and the greedy bot's choices for the
-  Calamity measure (the bot takes no crossroads, so its numbers are the fixed order's).
-- Tests: `test/cal-journey.test.ts`.
+Batches 7, 9 and 10 built the journey of a map mode since removed (crossroads, provisions, oaths, scars and travellers); they went with it
+(`calamity-gone.md`).
 
-## Batch 8: provisions and the Sparring Yard
+## Batch 8: the Sparring Yard
 
-- **Provisions** (`calJourney.ts`, `TowerState.journey.provisions`, missing is the start's three): a Calamity campfire's rest eats one
-  (`rest` in `tower.ts`); with none left the party rests hungry at half the healing. Six at most; a shop sells a sack for 25 gold (the
-  shop card's Provisions row); the campfire's Rest says how many are left. The greedy bot rests only while it has provisions.
-  - Measured: `npm run balance -- --no-tables --calamity --attempts 200` with and without (`--no-provisions`, new switch): identical, the
-    guardians felled by 100 / 55 / 5% of runs either way (the bot seldom rests three times before it falls or clears), so they add a choice
-    without moving the pace.
 - **The Sparring Yard** (Barracks 3; `bonds.ts`): `startSparring` / `settleSparring`, `Meta.sparring?` (optional): one pair at a time,
   eight hours for five bond points (a rivalry counts them towards settling). The Barracks' card shows the yard once its room stands: two
   pickers and Spar, or the pair sparring and its time left; it settles when the card opens.
-- Tests: `test/cal-journey.test.ts`, `test/bonds.test.ts`.
-
-## Batch 9: oaths and scars
-
-- **Oaths** (`calJourney.ts`, `TowerState.journey.oaths`): about one Calamity campfire in two offers one (`oathOffer`, its own side stream
-  `0x0a7b` by act and spot, never one already sworn). Swearing it takes the fire's turn (instead of resting or training). Three at most; a
-  fourth replaces the oldest (the card says which; the design's "ask which to drop" is left for a later pass). Four oaths:
-  - Iron: heroes +8% health; foes +5% health. Ember: heroes +6% attack; rests heal a quarter less.
-  - Coin: fights pay 30% more gold; foes +6% health. Vigil: rests heal a third more; heroes −4% attack.
-  The heroes' parts are laid on each hero's boost (`journeyBoost`, the page and the bot alike); the foes' in the Calamity's fight spec;
-  the gold in the tower's pay; the rest in `rest`.
-- **Scars:** at a Calamity campfire a hero may take a scar for 60 gold (−10% health for the rest of the run, each scar again;
-  `journey.scars` by roster id), also taking the fire's turn. (The design puts scars on mysteries; the campfire is where the choice
-  already sits, so it went there first.)
-- The campfire card lists the oaths sworn. Not yet: the pennant banner in the Sanctuary, travellers, act scenes.
-- Measured (`CAL_OATHS=1`, new switch: the bot swears every oath offered instead of resting or training; `npm run balance -- --no-tables --calamity --attempts 300`): guardians felled by 100 / 53 / 3% of runs with none, 100 / 53 / 5% with every oath, inside the design's two points.
-- Tests: `test/cal-journey.test.ts`.
-
-## Batch 10: travellers
-
-- **Travellers** (`calJourney.ts`, `journey.met`): the Pilgrim, the Deserter and the Cartographer. One of them (by the run's seed, side
-  stream `0x7a7e`) sits at the first campfire of Act I: help them (40 gold) or wrong them (+40 gold); neither takes the fire's turn. They
-  come back once, at the first campfire of Act II or III: helped, the Pilgrim mends every hero, the Deserter brings 100 gold, the
-  Cartographer two sacks of provisions; wronged, any of them springs a trap (every hero loses 15% of their health).
-- The design's return gifts were a free hire, a map with its fog lifted, or a trap; the hire and the fog need the recruit and fog code to
-  take a gift from outside, so the first pass gives a mend, gold and provisions instead. The bot meets no traveller, so the Calamity's
-  measure is unchanged. Travellers are written and shown on the campfire card; their sprites are on the art list.
-- Not yet: the act scenes.
-- Tests: `test/cal-journey.test.ts`.
+- Tests: `test/bonds.test.ts`.
 
 ## Batch 11: Far Sight and the roads
 
@@ -273,22 +227,14 @@ and Paladin, Paladin and Cleric) at level n and every other pair Comrades at mos
 - **Bond scenes, batch 2** (`bondScenes.ts`): ten more kindred pairs' level-1 scenes (Ninja Monk and Yamabushi, Samurai and Samurai
   Commander, Cleric and Priestess, Druid and Satyr, Druid and Wolf Bard, Werewolf and Wolf Bard, Beastmaster and Minotaur, Gorgon and
   Minotaur, Kraken and Buccaneer, Buccaneer and Dread Pirate): twenty in all, drafted for the owner to read.
-- **The Calamity's act scenes** (`src/sim/actScenes.ts`): "The Road Forks" (end of Act I) and "The Hollow Heart Calls" (end of Act II),
-  the run's lead hero on the road, a narrator line and two of the hero's; a new moment (`{ kind: 'calAct', map }`), Calamity scenes (they wait
-  for it to open). The page plays each once as its crossroads card opens (`TowerHooks.onActEnd`).
-- `docs/lines/new-lines.json` carries every new scene's words (its test checks them); `scene-fixes.test.ts`'s list of the Calamity's scenes
-  gains the two act scenes.
+- `docs/lines/new-lines.json` carries every new scene's words (its test checks them).
 - Still to write: bond levels 3 and 5, the other twenty pairs, the settling scenes, the farewell scenes.
 
-## Batch 15: settling scenes, the Calamity's header
+## Batch 15: settling scenes
 
 - **Rivalries settled** (`bondScenes.ts`, batch 3): ten settling scenes, one each for ten of the fifteen rival pairs. A rival pair reaches
   bond level 1 only when it settles, so its level-1 scene is its settling scene and plays the next time the camp or the castle opens
   (a test). Thirty bond scenes in all; every word is in `docs/lines/new-lines.json`.
-- **The Calamity's header** (`dungeonHeader` in `towerView.ts`, the header the Calamity actually uses; batch 7's act line had gone to the
-  old map header): "The Calamity · Act II of III", a chip with the provisions carried, and one pennant (the packs' banner) for each oath
-  sworn, a tap for its words. Not shot: it needs a save part-way through a Calamity.
-- Art: what the copied packs have is used (the banner); the sack, the travellers and coloured pennants are on `depth-art-todo.md`.
 
 ## Batch 16: every pair's first scene
 

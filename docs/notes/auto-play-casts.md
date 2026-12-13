@@ -19,7 +19,7 @@ KING-FIRST 6 ([king-first-6.md](king-first-6.md)) made the king's spells hand-ca
   spell once it is full.
 - **Ultimates.** Every hero's ultimate already fired on its own under an auto-replay, whatever the player's Auto switch
   (`ultAutoOn`: `!!this.auto || ...`); that is unchanged.
-- **Hand play is unchanged.** In a fight the player plays (army, quest, daily, Calamity, Trial) the
+- **Hand play is unchanged.** In a fight the player plays (army, quest, daily, Trial) the
   spells and the Decree are cast by hand alone. `setAutoOn` clears `autoSpells`, `autoReact` and `autoCasts` whenever no auto-replay
   runs. ULT Auto in hand play is untouched.
 - **Each frame.** `setAutoOn` runs every frame. The cast list is set once a fight (`??=`), so the chooser's own state (its reaction

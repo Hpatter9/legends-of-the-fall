@@ -53,7 +53,6 @@ export const FOE_LORE: Record<string, string> = {
   aurelanLion: 'The Lion of Dawn himself, crowned and cross, testing the keep before he answers its horn. Lances of light fall on a column of heroes, his roar stuns the front rank, and a dome of sunrise shuts round him.',
   voltaraGoddess: 'The Copper Goddess herself, bright and impatient, testing the keep before she answers its horn. A chain of lightning leaps from hero to hero, a storm falls where she has marked, and a ring of copper turns shots aside.',
   gormTitan: 'The Quarry Titan himself, half hill and half stone, testing the keep he built before he answers its horn. A landslide clears the ground round him, pillars rise where he has marked, and nothing shoves him.',
-  vaelkharKing: 'The Dragon King himself, black-scaled and haloed in violet fire, testing the keep before he answers its horn. A torrent of black fire runs down a whole line, the void drags heroes in, and his scales drink what they stop.',
   forgeTitan: 'The primal forge\'s opening hammer and its last. Each strike rings like an anvil; his chest furnace roars.',
   boarKing: 'He brakes for no wall and swerves for no hero. The line is merely an obstacle between him and forage.',
   devilLeader: 'Commands the pit from the vanguard, showering hellfire upon anything that isn\'t actively incinerating.',
@@ -70,12 +69,6 @@ export const FOE_LORE: Record<string, string> = {
   eliteWarden: 'Nothing passes without toll, and he dislikes your face. Plated and grounded; don\'t bother shoving.',
   eliteKuro: 'Plummets onto archers from the overcast, vanishing back into the grey before boots hit the heather.',
   eliteSilenus: 'Every jig concludes with a funeral. His frantic pipes drive the pack into a relentless frenzy.',
-  calBoss1: 'First herald of the Calamity, grey with cinder. The deeper his wounds, the more savagely he hews.',
-  calBoss2: 'The ancient briar that remembers every woodman\'s axe. A thicket of spikes shields him; he never heals.',
-  calBoss3: 'Master of the infinite horde. His impish retinue never thins, and his wounds knit as fast as you cut.',
-  calBoss4: 'The living mountain. He shoves whole formations back, while no battering ram has ever budged him.',
-  calBoss5: 'Keeper of the dying cinder. What he poisons he consumes, growing bloated upon your party\'s collapse.',
-  calBoss6: 'The terminus of all journeys. Armed with every herald\'s malice, and a final charge to seal the keep.',
 };
 
 export const HERO_STORY: Record<string, string> = {

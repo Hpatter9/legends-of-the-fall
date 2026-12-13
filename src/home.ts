@@ -1,6 +1,6 @@
 // The home screen (#home), King God Castle style: a top bar (crowns, best stage), five pages behind a bottom tab
 // bar (Recruit, Heroes, Battle in the middle, Castle, Spells) that slide as you switch, and the Battle page as the hub
-// with a lively scene, the stage banner, one big Battle button and the daily and tower cards. The pages re-house the
+// with a lively scene, the stage banner, one big Battle button and the daily and trial cards. The pages re-house the
 // older screens (gacha, modes, achievements, settings, castle upgrades); it only reads and changes the Meta through the
 // sim's own functions.
 
@@ -54,9 +54,8 @@ import { trialDayKey } from './trialClock';
 import { trialIsNew, trialRecord, trialStatus, trialWeekOf } from './sim/trial';
 import { mergedRule, TRIAL_WAVES } from './sim/trialRules';
 import { openSettings, settings } from './settings';
-import { modeShown } from './sim/hiddenModes';
 import { homeMotion, type Motion } from './homeMotionRules';
-import { chapelOpen, chapelWaits, modeOpen, MODE_NEED, opensAt, progressLine } from './sim/modeUnlock';
+import { chapelOpen, chapelWaits, MODE_NEED, opensAt, progressLine } from './sim/modeUnlock';
 import { tips } from './tips';
 import { ICONS, icon } from './menuArt';
 import { drawHeroSheet, strongest } from './menuHeroes';
@@ -88,7 +87,6 @@ import { showEndCard } from './revealCard';
 import { chainById, type ChainDef } from './sim/eidolonChainData';
 import { openPactGallery } from './eidolonChainView';
 import { playBinding } from './eidolonBinding';
-import { heartHeld, noteSavedHeart, withHeart } from './sim/vaelkharHeart';
 import type { Scene } from './sim/sceneKit';
 import { closeGiverCard, openGiverCard } from './questCard';
 import { showWhenPainted } from './paintReady';
@@ -121,7 +119,7 @@ export interface HomeHooks {
   onOpened?: () => void;
   /** Whether a run is saved and not over. */
   hasRun(): boolean;
-  /** The saved run's stage and gold, if there is one going: with the army it fights (none for a daily, tower or older run) and a line naming it. */
+  /** The saved run's stage and gold, if there is one going: with the army it fights (none for a daily or older run) and a line naming it. */
   runInfo?(): { stage: number; gold: number; army?: string; label: string } | null;
   onContinue(): void;
   /** Start an army from wave 1 (the page picks the party first). */
@@ -139,10 +137,6 @@ export interface HomeHooks {
   onRoad?(): void;
   /** LONG-ROAD: the road stage a run saved on the road stands on, or null. */
   roadSaved?(): number | null;
-  /** Opens the calamity: the saved run's map, or the choice of a starting hero. */
-  onCalamity(): void;
-  /** A line about the tower's or the calamity's saved run ("Floor 7 · continue"), or null when there is none going. */
-  slotInfo?(kind: 'tower' | 'calamity'): string | null;
   /** The home screen's tab, or the armies, changed (or it was left): the ambience follows (`spot`). */
   onScene?(): void;
   /** Play a cinematic again (the codex's Scenes list). */
@@ -463,7 +457,7 @@ export class Home {
     this.handOff();
   }
 
-  /** MENU-GLITCH: a screen opened from the home screen and laid over it (the party, the Calamity's pick, the daily's card) fades
+  /** MENU-GLITCH: a screen opened from the home screen and laid over it (the party, the daily's card) fades
    *  in. With the home screen gone at once, the fade showed the last fight's board behind it (stale and out of place);
    *  now the home screen stays drawn under it, so the new screen fades in over where the player was, and goes (in the same frame)
    *  once nothing covers it any more: a fight's board shows, or the home screen opens again. A screen that is the board itself
@@ -500,12 +494,6 @@ export class Home {
     const z = Number.parseInt(getComputedStyle(e).zIndex, 10) || 0;
     const zHome = Number.parseInt(getComputedStyle(home).zIndex, 10) || 0;
     return z > zHome || (z === zHome && !!(home.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
-  }
-
-  /** Into the Calamity from the home screen, as its place on the Battle tab does (REVEAL: the end card's button). */
-  enterCalamity(): void {
-    if (!modeShown('calamity')) return;
-    this.go(this.hooks.onCalamity);
   }
 
   /** FIRST-STEPS: what the coach marks need of the home screen (`firstSteps.ts`): the tab, a run waiting, achievements to claim, stones
@@ -703,9 +691,7 @@ export class Home {
   private async bind(ready: ChainDef): Promise<void> {
     const m = this.meta;
     this.hall.stop();
-    // (VAELKHAR-HEART: bound with his Heart held, he takes it back in the ceremony; a run still going is looked in first)
-    if (ready.eidolon === 'vaelkhar') noteSavedHeart(m, localStorage);
-    await playBinding(ready, false, ready.eidolon === 'vaelkhar' && heartHeld(m) && ready.binding ? withHeart(ready.binding) : undefined);
+    await playBinding(ready);
     // (HORN-GIFT: the first binding hands over the War Horn, full; its end card says what it does and where it is)
     const hadHorn = hornHeld(m);
     if (bindChain(m, ready.id)) saveMeta(m);
@@ -757,9 +743,6 @@ export class Home {
         return this.openArmies(dest.army);
       case 'daily':
         return this.go(this.hooks.onDaily);
-
-      case 'calamity':
-        return modeShown('calamity') && (modeOpen(this.meta, 'calamity') || this.hooks.slotInfo?.('calamity')) ? this.enterCalamity() : this.openArmies();
     }
   }
 
@@ -846,9 +829,8 @@ export class Home {
     const shopMark = castleShopMark({ freshStock: shop.fresh, visitor: shop.visitor });
     const castleTab = this.tabBtns.get('castle')!;
     castleTab.classList.toggle('shop', !!shopMark);
-    castleTab.classList.toggle('dealer', shopMark?.visitor === 'dealer');
     castleTab.classList.toggle('caravan', shopMark?.visitor === 'caravan');
-    castleTab.setAttribute('aria-label', `Castle${shop.visitor ? `; ${shop.visitor === 'dealer' ? 'the Gloaming Dealer' : 'Rustam Saffar’s caravan'} is at Hester’s stall` : shop.fresh ? '; new stock at Hester’s stall' : ''}`);
+    castleTab.setAttribute('aria-label', `Castle${shop.visitor ? '; Rustam Saffar’s caravan is at Hester’s stall' : shop.fresh ? '; new stock at Hester’s stall' : ''}`);
     this.tabBtns.get('battle')!.classList.remove('new');
     this.tabBtns.get('battle')!.classList.toggle('quest', questsWaiting(m));
     // (UX-FIXES: the Spells tab is dimmed with a lock until the Chapel is built; a tap says why on its page)
@@ -1023,7 +1005,7 @@ export class Home {
     go.append(battle);
     if (has) {
       const cont = el('button', 'hmLink hmSide hmCont');
-      cont.append(el('b', '', 'Continue'), el('small', '', army && info ? `wave ${info.stage}/${army.waves.length}` : info ? info.label.replace(/^tower · /, '') : 'run'));
+      cont.append(el('b', '', 'Continue'), el('small', '', army && info ? `wave ${info.stage}/${army.waves.length}` : info ? info.label : 'run'));
       // (the run's gold shows here, beside its stage: the only place in camp it matters)
       if (info) {
         const gold = el('small', 'hmContGold');
@@ -1088,26 +1070,6 @@ export class Home {
       tick.setAttribute('aria-label', 'Cleared this week');
       trial.append(tick);
     } else if (trialIsNew(m, tweek)) trial.append(el('i', 'badge'));
-    // (the Calamity's citadel is hidden for now (`hiddenModes.ts`): its plate is not built and its slot is taken out, so nothing on the
-    // overlook can be tapped there; the painted scene stays as it is. A run begun in it stays in its slot, untouched.)
-    const showCal = modeShown('calamity');
-    const calSlot = this.camp.calamitySlot;
-    calSlot.hidden = !showCal;
-    calSlot.style.display = showCal ? '' : 'none';
-    if (!showCal) {
-      calSlot.classList.add('shut');
-      calSlot.querySelector('.cpPlace')?.remove();
-    }
-    let calamity: HTMLButtonElement | undefined;
-    if (showCal) {
-      // The distant Calamity citadel carries the saved map or the unlock requirement.
-      const going = this.hooks.slotInfo?.('calamity');
-      const calUp = modeOpen(m, 'calamity') || !!going;
-      const calLine = going ?? (!calUp ? opensAt(MODE_NEED.calamity) : m.calamity?.best ? `best ${m.calamity.best} regions` : 'one hero');
-      calamity = place('hmCalamity', calUp ? '' : 'locked', 'The Calamity', calLine, `The distant Calamity citadel: ${calLine}${calUp ? '' : `, ${progressLine(m, MODE_NEED.calamity)}`}`, () => this.go(this.hooks.onCalamity));
-      calamity.disabled = !calUp;
-      this.camp.calamitySlot.classList.toggle('shut', !calUp);
-    }
     // (the Nemesis War’s Dark Council, over the Daily and the Weekly Trial once the War is open: the warchief's face once there is one (the mightiest member's
     // until then), the seats filled on its plate, and the Muster's mark when it is open)
     // (OWNER-LIST B: not while the War is off, `NEMESIS`: no Council on the camp, a save's War or none)
@@ -1146,7 +1108,6 @@ export class Home {
       this.camp.roadSlot.classList.toggle('shut', !roadUp);
       swapIn(this.camp.roadSlot, this.camp.roadSlot.querySelector('.cpPlace'), road);
     }
-    if (calamity) swapIn(this.camp.calamitySlot, this.camp.calamitySlot.querySelector('.cpPlace'), calamity);
     // (CLIFF-ROAM: Hester's Stall left the cliff for a corner of the tavern's hearth hall; its marks moved to the Heroes tab and the tavern)
     this.camp.update(m, party, { army: next, boss: boss.name, sheet: boss.sheet });
     // Earned chests rest by the overlook's supplies.
@@ -1781,7 +1742,7 @@ export class Home {
   }
 }
 
-/** A run's last word on the overlook, over the enemy's camp below the heading (clear of the watchtower, the Calamity, the
+/** A run's last word on the overlook, over the enemy's camp below the heading (clear of the watchtower, the
  *  stall, the party and the plates). It never takes a tap, and fades by itself; a new one replaces the one showing. */
 function showDispatch(page: HTMLElement, text: string): void {
   page.querySelector(':scope > .hmDispatch')?.remove();

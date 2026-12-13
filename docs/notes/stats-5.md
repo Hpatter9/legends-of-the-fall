@@ -72,7 +72,6 @@ level 30) moved, so level 1 is untouched:
 | A fresh party's first wave, 96 saves | none lost | 1 lost (save 8) |
 | Daily, 120 dates, fresh save (with hearts / none) | 83% / 64% | 83% / 63% |
 | Daily, 168 dates (the test's own play) | 139 | 140 |
-| Calamity, 100 runs, mean maps (map 2 / map 3) | 1.90 (81% / 9%) | 1.89 (81% / 8%) |
 | Spire, 96 runs, mean floors, castle full / none | 87.6 / 82.0 | 89.3 / 82.7 |
 
 (The armies' and spire's cells are `SAVES=96 node tools/merge-two/run.mjs`, batch 4's yardstick; batch 4's tree gives its note's numbers

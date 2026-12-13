@@ -4,14 +4,12 @@ The owner: "runes dont need to drop in a final boss fight since they cant be add
 
 ## Where runes come from
 
-A run's runes come from three places. Each is a find drawn from its own side stream of the seed (`rollRune`, `mixSeed(seed, RUNE_SALT,
+A run's runes come from two places. Each is a find drawn from its own side stream of the seed (`rollRune`, `mixSeed(seed, RUNE_SALT,
 ...)`). None is drawn from the fight's `b.rng`.
 
 - **A won wave** (`finish` in `run.ts`): the wave rune, on wave 1, every eighth wave and the last (`waveGivesRune`). On a boss's wave there
   is also the boss's find (`findGear`, `SOURCE.boss`), which in a rune run is a level II rune. It brings a trophy piece with it, and some
   trophies come home at the run's end (`keptTrophies`).
-- **A calamity's fights** (`finishTower` in `tower.ts`): the finds of a plain fight, an elite or a mimic's chest; a map's boss's rune and its
-  trophy.
 - **Events, the market and the road** (merchants, carts, mysteries, an heir's gift, the cursed path's prize). These are bought or chosen
   between fights, never on the last fight. The one exception is the cursed path's prize, which is paid as the next fight is won.
 
@@ -31,7 +29,6 @@ wear it in. A boss's rune still leaves its trophy (`bossTrophy`, split out of `s
   - the Warchief's Muster's third.
 
   A duel fought on a run's wave settles through the same `finish`.
-- **`finishTower`**: the last fight is the last map's boss (`kind === 'boss' && t.maps && t.act >= t.maps`).
 - **The cursed path's prize**, promised by an event before the fight, is still paid on the last wave. It is a deal the player chose, not a
   drop. In practice it barely arises, as the events come between waves.
 
@@ -61,11 +58,10 @@ Only the bag is left alone. As the last fight ends the run, nothing after it cou
 - `test/no-last-runes.test.ts` (new) checks:
   - for an army run (three armies), the daily, the Weekly Trial, a quest battle and a muster: runes before the last wave, none on it, the bag
     unchanged by it, and the boss's trophy still coming;
-  - for a calamity: the first map's boss drops its rune, and the last map's drops none but its trophy, and clears the calamity;
   - the rule itself;
   - that the draws are the same: the last wave still draws (the next id moves on) and adds nothing.
 - `test/runes.test.ts` and `test/armies.test.ts` pinned the old rule: "the last wave: its rune and the boss's" and two rune lines on the last
   boss's card. The owner's change replaces it, so they now check no rune on the last wave and the boss's trophy.
-- `npm test -- no-last-runes rune runes run armies daily trial quest calam muster calMap council ailments-identical nemesis-regression
-  hero-balance joint-rebalance autoplay fewer` (the rune, run, daily, trial, quest and calamity tests, and the balance and recorded-fight
+- `npm test -- no-last-runes rune runes run armies daily trial quest muster council ailments-identical nemesis-regression
+  hero-balance joint-rebalance autoplay fewer` (the rune, run, daily, trial and quest tests, and the balance and recorded-fight
   tests that pin fights): 410 pass, none failing. `npm run typecheck` is clean.

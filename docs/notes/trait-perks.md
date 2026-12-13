@@ -23,7 +23,7 @@ a hook in `hurt` (`battle.ts`) or `abilities.ts`: the Guardians' Aegis, the Tric
 The Assault (through `fight`) applies them the same way. The daily's featured trait gets its tier again on top
 (`featuredExtra`, `dailyThemes.ts`).
 
-A party is five heroes; the Calamity's is ten. Between them, five heroes carry ten traits, so a normal party has two or three tiers awake.
+A party is five heroes. Between them, five heroes carry ten traits, so a normal party has two or three tiers awake.
 
 | Trait | Kind | Heroes | Today |
 | --- | --- | --- | --- |
@@ -359,8 +359,7 @@ Heroes: Kraken Mate, Juggernaut, Blood Gargoyle, Geomancer, Bell Warden.
 
 ## In each mode
 
-- **A run's waves and the Calamity:** each fight is a wave. In the Calamity's ten, two or three top tiers can stand at once; the measure
-  has not shown that to be a problem yet, so there is no cap.
+- **A run's waves:** each fight is a wave.
 - **Ten lives:** as above, nothing a perk raises costs a life. Holy III and Arcanist III stand a hero up without spending one; Support III
   makes a life raise a hero in 3 s instead of 5; Undead I and Samurai III put a fall off.
 - **The Assault:** its field has no waves, so its wave-start perks come round every 60 s (the owner's answer, `ASSAULT_WAVE_MS`). On the big

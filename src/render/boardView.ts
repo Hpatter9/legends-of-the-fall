@@ -22,7 +22,7 @@ import { holdPiece, holdSpritesReady, loadHoldSprites } from './holdSprites';
 import { saverOn } from '../settings';
 import { sceneDepth } from '../sim/armyRoad';
 import { mixSeed } from '../sim/rng';
-import { fadeTall, loadZoneArt, noMotion, runeFrames, totemFrames, ZoneAir, zoneProps, type ZoneMotion } from './zoneLife';
+import { loadFieldLifeArt, runeFrames, totemFrames } from './fieldLife';
 import { propCell, RISK_RIM, TRAP_LOOKS, trapCell } from './trapLooks';
 import { hasTrapArt, loadTrapArt, TRAP_ART_SCALE, trapTexture } from './trapArt';
 import { HAZARD_LOOKS } from './hazardLooks';
@@ -165,7 +165,7 @@ export async function loadBoardArt(): Promise<void> {
   const [gate, tower, ringStones] = await all([gateUrl, towerUrl, ringStonesUrl]);
   const stoneSheet = Texture.from(ringStones);
   const stones = RING_STONES.map((s) => ({ tex: new Texture({ source: stoneSheet.source, frame: new Rectangle(s.x, s.y, s.w, s.h) }), fx: s.fx, fy: s.fy, du: s.du, dv: s.dv }));
-  await Promise.all([loadRoadArt(), loadZoneArt(), loadTrapArt(), loadLifeArt()]);
+  await Promise.all([loadRoadArt(), loadFieldLifeArt(), loadTrapArt(), loadLifeArt()]);
   artEpoch++;
   art = { areas, water, ice, lava, bushes, barrel: Texture.from(barrel), walls, crystal: Texture.from(crystal), planks, gate: Texture.from(gate), tower: Texture.from(tower), stones };
 }
@@ -192,8 +192,6 @@ interface Built {
   traps: Map<number, { made: Container[]; again: () => Container[] }>;
   /** What moves on its own (an army's road): swaying growth, flickering lights, running water, falls. */
   live: Live;
-  /** A Calamity zone's things that move (`zoneLife.ts`). */
-  zone: ZoneMotion;
 }
 /** The living land's moving parts on a section (looks only): each is a sprite made once and only moved or re-framed each frame. */
 interface Live {
@@ -374,20 +372,6 @@ export class BoardView {
     this.marks = this.built.marks;
     this.rings = this.built.rings;
     this.root.addChild(...this.built.tiles);
-    // (a Calamity zone: its air over and under the field, `zoneLife.ts`; it goes with the board's other children on the next build)
-    this.air = null;
-    if (b.props?.length || b.tiles.some((t) => t.chasm)) {
-      this.air = new ZoneAir(b, { rot, ou: 0, ov: 0, w: b.w, d: b.d }, this.built.zone, saverOn());
-      this.root.addChild(this.air.over, this.air.under);
-    }
-  }
-
-  /** A Calamity zone's air (fog, motes, shafts, drips, bats), while its board is the one shown. */
-  private air: ZoneAir | null = null;
-
-  /** Each frame, with the fighters' places (world px): a zone's tall things fade while a fighter stands behind them. */
-  fadeOver(who: readonly { x: number; y: number; tall: number }[], dt: number): void {
-    if (this.built?.zone.tall.length) fadeTall(this.built.zone, who, dt);
   }
 
   /** A whole board baked into one sprite, for a big field (a 24 x 24 is 576 columns): drawn once, with the boulders and growth in it, and then it is a single quad each frame. The sprite is at the world's origin, behind everything (`zIndex`). */
@@ -711,14 +695,6 @@ export class BoardView {
         m.sp.alpha = 0.6 + 0.3 * Math.sin(t * 0.8 + m.ph);
       }
     }
-    // (a Calamity zone: its runes, totems and candles loop, its glows breathe, its chains and banners swing, its air moves)
-    const zone = this.built?.zone;
-    if (zone) {
-      for (const lp of zone.loops) lp.sp.texture = lp.frames[(Math.floor(this.liveT / lp.ms) + lp.ph) % lp.frames.length];
-      for (const q of zone.pulses) q.sp.alpha = q.base + Math.sin(t * q.rate + q.ph) * q.amp;
-      for (const q of zone.swings) q.sp.rotation = Math.sin(t * 1.1 + q.ph) * q.amp + Math.sin(t * 2.7 + q.ph) * q.amp * 0.3;
-    }
-    this.air?.step(saverOn() ? dt * 2 : dt);
   }
 
   /** A tile of the host falls: `dy` px above where it lies (up is negative), `alpha` how much of it shows. */
@@ -957,7 +933,6 @@ export class BoardView {
     const strikes = new Map<number, HazardKind>();
     for (const h of b.hazards ?? []) for (const i of h.tiles) if (b.tiles[i]?.risk) strikes.set(i, h.kind);
     const live = noLive();
-    const zone = noMotion();
     // (an army's road: the land beside it sinks a little and its far edge is left ragged, so a section reads as a road through the land, not a slab)
     const depth = b.tiles.some((t) => t.scene) ? sceneDepth(b) : null;
     const held = new Set((b.pieces ?? []).map((p) => p.v * b.w + p.u));
@@ -977,7 +952,7 @@ export class BoardView {
           const trimmed = !!depth && far >= 3 && !held.has(v * b.w + u) && raw.scene !== 'water' && raw.scene !== 'lava' && edge < 1 + ((mixSeed(b.seed, 0xed9e, u, v) >>> 0) % 3);
           const sink = raw.scene ? Math.min(2, Math.max(0, far - 1)) : 0;
           const now: Tile = raw.scene === 'water' || raw.scene === 'lava' ? { ...raw, h: raw.h - sink, ground: raw.scene === 'water' ? 'deep' : 'lava' } : sink ? { ...raw, h: raw.h - sink } : raw;
-          if (!trimmed && !now.chasm) only.out.push(this.column(now, u, v, b.area, depth ? !!now.paved : !!look.boss, !!depth, floor?.[v * b.w + u], strikes.get(v * b.w + u)));
+          if (!trimmed) only.out.push(this.column(now, u, v, b.area, depth ? !!now.paved : !!look.boss, !!depth, floor?.[v * b.w + u], strikes.get(v * b.w + u)));
           continue;
         }
         const tile = new Container();
@@ -1004,8 +979,7 @@ export class BoardView {
         };
         const t = shown();
         const [x, y] = project(f, u, v, t.h);
-        // (a Calamity zone's chasm draws no column: the void shows through, `zoneLife.ts` lights it from below)
-        if (!t.chasm) {
+        {
           const paint = () => {
             const now = shown();
             return this.column(now, u, v, b.area, depth ? !!now.paved : !!look.boss, !!depth, floor?.[v * b.w + u], strikes.get(v * b.w + u));
@@ -1136,7 +1110,7 @@ export class BoardView {
         tiles.push(tile);
       }
     // (painting ahead: the columns are all that was wanted)
-    if (only) return { tiles, marks, rings, grounds, tex, redo, barrels, traps, landmark: null, live, zone };
+    if (only) return { tiles, marks, rings, grounds, tex, redo, barrels, traps, landmark: null, live };
     // an arena's set pieces, each on its tile of the land round it
     for (const p of b.pieces ?? []) {
       const tile = tiles[p.v * b.w + p.u];
@@ -1144,13 +1118,8 @@ export class BoardView {
       const t = tileAt(b, p.u, p.v)!;
       const far = depth ? depth[p.v * b.w + p.u] : 0;
       const [x, y] = project(f, p.u, p.v, t.h - Math.min(2, Math.max(0, far - 1)));
-      const picture = setPiece(p.kind, b.area);
-      // Rift courts have authored landmark pairs on their scenic margins.
-      if (b.riftWorld && p.kind !== 'riftPortal') picture.scale *= p.v === 1 ? 1.8 : 1.25;
-      addPic(tile, picture, x, y, live);
+      addPic(tile, setPiece(p.kind, b.area), x, y, live);
     }
-    // a Calamity zone's things on its tiles (`zoneLife.ts`)
-    zoneProps(b, f, tiles, zone);
     // a few small birds at the road's edge, pecking (on the land beside it, a tile off the road)
     if (depth) {
       let n = 0;
@@ -1215,7 +1184,7 @@ export class BoardView {
         landmark.addChild(sp);
       }
     }
-    return { tiles, marks, rings, grounds, tex, redo, barrels, traps, landmark, live, zone, rebind: (nb: Board) => (b = nb) };
+    return { tiles, marks, rings, grounds, tex, redo, barrels, traps, landmark, live, rebind: (nb: Board) => (b = nb) };
   }
 
   /** LAND-IDENTITY: the rim's columns and pieces, on the stage now (they go with the board at the next build). */
@@ -1428,7 +1397,7 @@ export class BoardView {
   }
 
   /** LIVING-FIELDS: what stands on a trap's tile (`sim/fieldTraps.ts`), from the art the game has: the graveyard's thorns for brambles, the
-   *  Calamity's skull totem and rune, the road's brazier with its light. Spikes, a snare, mud, a bog and thin ice are marks on the ground
+   *  skull totem and rune (`fieldLife.ts`), the road's brazier with its light. Spikes, a snare, mud, a bog and thin ice are marks on the ground
    *  (`paintTrap`). Returns what it made, so it can be taken away when the trap is gone. */
   private trapProps(tile: Container, t: Tile, area: Area, x: number, y: number, live: Live, strike?: HazardKind): Container[] {
     const out: Container[] = [];
@@ -1717,7 +1686,7 @@ export class BoardView {
         for (const u of [Math.floor(fu), Math.ceil(fu)])
           for (const v of [Math.floor(fv), Math.ceil(fv)]) {
             const t = tileAt(b, u, v);
-            if (t && !t.chasm) h = Math.max(h, t.h);
+            if (t) h = Math.max(h, t.h);
           }
         if (h === -Infinity) continue;
         const sp = new Sprite(st.tex);
@@ -2348,7 +2317,7 @@ function cliffOf(b: Board, look: Look, rot: Rot): Container | null {
     const fa = floorArt(FLOORS[b.area].hold);
     if (!fa) return null;
     const f: Frame = { rot, ou: 0, ov: 0, w: b.w, d: b.d };
-    // (the tiles as they are drawn: an army road's trimmed tiles and a chasm are not, so the edge they leave has its face)
+    // (the tiles as they are drawn: an army road's trimmed tiles are not, so the edge they leave has its face)
     const depth = b.tiles.some((t) => t.scene) ? sceneDepth(b) : null;
     const held = new Set((b.pieces ?? []).map((p) => p.v * b.w + p.u));
     const cells: { u: number; v: number; U: number; V: number }[] = [];
@@ -2356,7 +2325,7 @@ function cliffOf(b: Board, look: Look, rot: Rot): Container | null {
     for (let v = 0; v < b.d; v++)
       for (let u = 0; u < b.w; u++) {
         const raw = tileAt(b, u, v);
-        if (!raw || raw.chasm) continue;
+        if (!raw) continue;
         const edge = Math.min(u, v, b.w - 1 - u, b.d - 1 - v);
         if (depth && depth[v * b.w + u] >= 3 && !held.has(v * b.w + u) && raw.scene !== 'water' && raw.scene !== 'lava' && edge < 1 + ((mixSeed(b.seed, 0xed9e, u, v) >>> 0) % 3)) continue;
         const [U, V] = turnTile(rot, u, v, b.w, b.d);

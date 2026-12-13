@@ -27,7 +27,6 @@
 // numbers come out again on the same code.
 
 import { sweepLevel } from './living-fields/switch';
-import { PROVISIONS } from '../src/sim/calJourney';
 import './joint/off';
 import './trait-perks/env';
 import './tactics/off';
@@ -37,12 +36,9 @@ import { chooseOption, leaveEvent } from '../src/sim/events';
 import { fightXp, gainXp, levelOfKind } from '../src/sim/levels';
 import { BUILDINGS, maxLevel, newCastle, nextCost, upgrade, xpRate, type BuildingId, type Castle } from '../src/sim/castle';
 import { heroRank, rankMult, stonesOf, useStones, type Meta } from '../src/sim/meta';
-import { CAL_TIER } from '../src/sim/calamity';
 import { boostOf, GRADE_BOOST, bandFor, finish, isBossStage, newRun, type Owned, type Run, SQUAD, stageBoost, startStage, summon } from '../src/sim/run';
 // (GB=1,1.35,1.75,2.65 tries other grade steps for the run: a tuning knob, nothing is written)
 if (process.env.GB) (GRADE_BOOST as number[]).splice(0, 4, ...process.env.GB.split(',').map(Number));
-// (CALTIER=1.28 tries another Calamity tier step, `CAL_TIER.mult`)
-if (process.env.CALTIER) CAL_TIER.mult = Number(process.env.CALTIER);
 import { autoMerge } from '../src/sim/merge';
 import { awakenStats, awaken } from '../src/sim/awaken';
 import { ARMIES, armyById, settleWave } from '../src/sim/armies';
@@ -58,7 +54,6 @@ import { HALL, withoutHall } from '../src/sim/hall';
 import { roleOf, type PartyRole } from '../src/sim/suggest';
 import { armyRun, recruit } from '../src/sim/run';
 import { snapOf, type Nemesis } from '../src/sim/nemesis';
-import { calamityTable } from './tower-balance';
 import type { KeptLoadout } from '../src/sim/keptRelics';
 import type { Army } from '../src/sim/armies';
 import { ratingOf } from '../src/sim/stars';
@@ -859,9 +854,6 @@ if (process.argv.includes('--no-tables')) {
   wholeRuns();
   armies();
 }
-// (DEPTH-BUILD: --no-provisions measures the Calamity without them)
-if (process.argv.includes('--no-provisions')) PROVISIONS.on = false;
-if (process.argv.includes('--calamity')) calamityTable();
 if (process.argv.includes('--climb')) realClimb();
 if (process.argv.includes('--maxed')) maxedCastle();
 if (process.argv.includes('--tiers')) tiers();

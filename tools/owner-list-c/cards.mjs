@@ -4,7 +4,7 @@
 // The Fire school's Meteor and Inferno (the Ash Empress) and the Ice school's Frost Nova and Hail (the Frost Witch), each node tapped:
 // card-<spell>-<w>.webp. Checks each card has its Reach line with the words of its shape, and that the card does not scroll.
 import { mkdirSync } from 'node:fs';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const ROOT = process.env.ROOT ?? 'out/web';
 const OUT = process.env.OUT ?? 'docs/samples/owner-list-c';

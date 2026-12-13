@@ -1,9 +1,9 @@
 # Difficulty
 
-> **SPELLS-RETUNE (0.292):** the balance tools now cast the king's spells as Auto does (`botSpells`, on by default; `BOT_SPELLS=0` for the old spell-less bot), and the armies, the tiers (a x1.18 `answer` on each), the daily and the Calamity were retuned so the targets here hold for that player. See `docs/notes/spells-retune.md` for the knobs and the before and after cells.
+> **SPELLS-RETUNE (0.292):** the balance tools now cast the king's spells as Auto does (`botSpells`, on by default; `BOT_SPELLS=0` for the old spell-less bot), and the armies, the tiers (a x1.18 `answer` on each), and the daily were retuned so the targets here hold for that player. See `docs/notes/spells-retune.md` for the knobs and the before and after cells.
 
 The owner's ask: "make sure the difficulty scales properly, and is actually difficult." This branch writes the curve down, adds a fifth
-army tier (**Mythic**), retunes Hard, Elite and Legendary to it, and stops the castle trivialising the spire and the Calamity. The
+army tier (**Mythic**), retunes Hard, Elite and Legendary to it. The
 numbers are all from the same bot as `docs/notes/level-100.md` (`npm run balance -- --no-tables --deep ...`): the recruits' party (Knight,
 Paladin, Archer, Warlock, Cleric) at the level shown, a maxed castle, gear dressed, a fresh save for each try, at most 25 tries; "with talents"
 means every talent row the level opens (the points are the level's own). Full tables for all nine armies are in `difficulty-tables.md`.
@@ -41,7 +41,7 @@ Mean tries to clear Normal (30 fresh saves a cell, at most 25 tries, the recruit
 - **At the recommended level:** 2 to 4 tries (the climb, with a real castle and recruits, on the code merged with the new lands and the tier skills, 120 saves: Orcs 2.8, Undead 3.5, Beasts 1.9, Wildwood 3.2, Labyrinth 2.5, Ogres 2.3, Infernal 2.1, Yokai 2.3, Golems 2.8; the bisection on the merged code gave the same `start`s to within 0.05).
 - **First-try:** from about 10 to 25 levels above (Undead and Beasts by 20, the Wildwood to Ogres by 30, the Yokai and Golems by 45).
 - **Tiers on top** (maxed castle, no talents, 8 saves): Hard at level 45 is 1.0 to 3.1 tries; Elite at 65 runs from 1.0 (early armies) to 25 on the Infernal Host, 12 at 85; Legendary needs 85 to 100 and stays 13 to 25 on the late armies at 100; Mythic is out of reach without talents on every army but the first two or three. With every talent row, Mythic at level 100 takes 3.6 (Infernal), 3.4 (Golems) and 3.2 (Yokai) tries.
-- **Other modes:** the daily has its own army (`dailyArmy`, with `DAILY_START`), the Calamity and the spire do not read an army's `start`: they do not move.
+- **Other modes:** the daily has its own army (`dailyArmy`, with `DAILY_START`): it does not move.
 
 ## The target
 
@@ -95,29 +95,7 @@ on Mythic only without talents and 1.0 with. The brief's "late armies" are the o
   also names the escorts and the boss form. Shots: `docs/samples/difficulty-{mythic,legendary}-{393,360,412}.png` (`tools/ui/difficulty-shots.mjs`).
   No sideways scroll at 393, 360 or 412.
 
-## Other modes at level 100
-
-**The Calamity and the spire (the tower).** These start every hero at level 1 and ignore the lasting level, rank, worn gear and talents
-(`localBoost`), so the level cap does not reach them. The one lasting power that does is **the castle**: the Barracks (+42% hp at the top) and
-the Armoury (+35% attack), plus the Mage Tower, the Library (more in-run XP) and the Treasury. A player at level 100 has it all built. Measured
-(30 greedy runs; the castle at its top; the balance tool's old foes):
-
-| | no castle (the tuned baseline) | castle at its top, before | castle at its top, now |
-|---|---|---|---|
-| spire: floors cleared (median / mean) | 12 / 13.1 | 80 / 68.7 (the cap) | 12 / 20.5 |
-| spire: first act boss felled | 7% | 90% | 37% |
-| Calamity (asc 0): full clears / maps | 17% / 3.4 | 100% / 6.0 | 13% / 3.5 |
-| Calamity asc 5 | 3% / 2.1 | 93% / 5.7 | 3% / 2.5 |
-| Calamity asc 10 | 0% / 1.2 | 60% / 5.0 | 0% / 1.4 |
-
-So a built castle made both modes a walk-over. **I scaled the foes** (not capped the castle): in a run that levels its own heroes (`run.local`),
-`startStage` multiplies the foes' hp and attack by the castle's own hp and attack boost raised to `CASTLE_ANSWER.share` (`castle.ts`, 1.2).
-The castle still counts: a run with a half-built castle meets foes about as strong as its heroes, and the castle's mana, stable, spells, Library
-and gold are still worth having; the extra 0.2 pays for those (at 1.0 a full castle was still 50% on the Calamity). Capping the castle instead
-(ignoring it in those modes) would have made the owner's "the castle still counts" (`tower-reset.md`) untrue. The tools take `--castle maxed` and
-`--answer <share>`. The ascensions behave: each rule is applied on top of the same foes, so the table above is the ascension curve, 17%, 3%, 0%.
-
-The unlocked hero pool (a bigger pool to hire from) is a small, bounded lasting benefit and I left it.
+## The daily at level 100
 
 **The daily** (the daily-goal worker's, 0.126.0). It is ten fixed waves tuned for a fresh save, and it is not `local`: the squad fights at the lasting
 level, rank, gear and talents (`daily-goal.md` says so). Measured with the greedy bot on 24 different days, **it was a first-try clear for every save
@@ -137,8 +115,7 @@ So it stays a test at every level, a little easier for a deep save than for a ne
 the daily note's 69%). A flatter fit needs more than one exponent (Power over-counts the deep talents); if the owner wants it exact, the next step
 is a clear-rate lookup by level. A test pins the scale (`test/difficulty.test.ts`).
 
-**Elites and bosses.** The elites and mid-bosses of an army are scaled by the tier like every foe, so they follow it. The spire's elites and
-bosses are in the spire's foes above, scaled by the castle answer. The Calamity's bosses are fixed stats (`calamityBosses.ts`) with the same answer.
+**Elites and bosses.** The elites and mid-bosses of an army are scaled by the tier like every foe, so they follow it.
 
 ## The numbers
 
@@ -239,7 +216,7 @@ Every tier from Elite up was a first-try clear from level 60 and Hard from 45. N
 `test/difficulty.test.ts`: the tier table rises and Normal is unchanged; the escorts (never a second boss) and Mythic's boss form; **Normal at level 1
 keeps its feel** (the first army in two tries or fewer, the Labyrinth two or more); **Hard is not a first-try clear at level 1**, nor Elite at level 15,
 nor Legendary at level 45 (with talents); **Mythic is not a first-try clear at level 100 with every talent** on the last three armies and is won in
-the end; and the foes of the tower and Calamity answer the castle (the ratio is the castle's boost to the power 1.2), an army's do not.
+the end.
 `test/armyStars.test.ts` changed because the rule did: eleven stars in five tiers, Mythic opens after Legendary's star, a pre-Mythic save stays valid,
 the first-clear chests (a gold one for Mythic). Nothing was loosened.
 
@@ -255,7 +232,5 @@ is conservative. I did not change the XP curve.
 1. **Mythic's entry is a wall** (12 to 20 tries at levels 85 to 92; 4 to 8 only from about 95), because it is set so a level-100 party still needs 3 or 4
    tries. If you would rather it opened gentler, lower `TIERS[4].hp` and `atk` (4.0 / 3.0 with one escort: 6 to 10 tries at 85, 1.2 to 1.8 at 100, i.e. nearly trivial at 100).
 2. **Normal is trivial from level 15** on most armies (it was before). I kept it: its level-1 feel is the brief's, and the way up is Hard.
-3. **The castle answer** (1.2) puts a full castle just below the no-castle difficulty in the spire and Calamity. Higher makes a half-built castle a
-   handicap there; lower leaves a full castle easier.
-4. **The daily now scales with the squad** (above), to about 40 to 90% clears by level on the bot; say if you want it flatter or want a flat-power (`local`) daily instead.
-5. **No chest for the Mythic star** (only its first-clear gold chest): a fourth milestone chest at 11 stars is a one-line change to `MILESTONES` if wanted.
+3. **The daily now scales with the squad** (above), to about 40 to 90% clears by level on the bot; say if you want it flatter or want a flat-power (`local`) daily instead.
+4. **No chest for the Mythic star** (only its first-clear gold chest): a fourth milestone chest at 11 stars is a one-line change to `MILESTONES` if wanted.

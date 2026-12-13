@@ -33,19 +33,14 @@ Priority 1: heard all the time; 2: heard often; 3: heard now and then.
 | 1 | **The Field Is Ours (Victory)** | `victory` | 0:12 | Once | Landed | `victory` |
 | 1 | **The Keep Falls (Defeat)** | `defeat` | 0:12 | Once | Landed | `defeat` |
 | 1 | **Banners Raised (Triumph)** | `triumph` | 1:30 | Loop | Landed | `triumph` |
-| 2 | **The Calamity's Shadow (Dark Map)** | `calmap` | 2:00 | Loop | Landed | `calmap`, `tower` |
 | 2 | **Prologue of the Last Keep (Opening)** | `opening` | 1:30 | Loop | Landed | `opening` |
 | 2 | **Embers of the Fallen (Solemn)** | `solemn` | 1:30 | Loop | Landed | `solemn` |
 | 2 | **Mischief in the Keep (Wry)** | `comic` | 1:15 | Loop | Landed | `comic` |
 | 2 | **Something Stirs (Suspense)** | `spire` | 1:15 | Loop | 3 candidates | `spire` |
 | 2 | **When the Last Banner Falls (War's End)** | `warend` | 2:00 | Loop | Landed | `warend` |
-| 3 | **Herald of Ash (First Herald)** | `gorvak` | 1:15 | Loop | Landed | `gorvak` |
-| 3 | **Thorns and Shadow (Heralds II and III)** | `herald2` | 1:15 | Loop | 3 candidates | `herald2`, `herald3` |
-| 3 | **Iron and Ruin (Heralds IV and V)** | `herald4` | 1:15 | Loop | Landed | `herald4`, `herald5` |
-| 3 | **The Last Herald (Karnok)** | `herald6` | 1:30 | Loop | Landed | `herald6` |
+| 3 | **A Villain Arrives** | `villain` | 1:15 | Loop | Landed | `villain` |
 
-17 tracks replace the 21 the game has today (the heralds go from six to four: two pairs share one, and the
-old tavern and tower themes are no longer needed on their own).
+13 tracks replace the 14 the game has today (the old tavern theme is no longer needed on its own).
 
 ## The tracks and their candidates
 
@@ -64,7 +59,7 @@ old tavern and tower themes are no longer needed on their own).
 
 ### Hold the Line (Battle) (`battle`, priority 1)
 
-- **Plays:** Every fight: every wave of an army run, the Daily, the Weekly Trial, a quest, a Calamity spot. It plays on unbroken from wave to wave and through the breaks between them.
+- **Plays:** Every fight: every wave of an army run, the Daily, the Weekly Trial, a quest. It plays on unbroken from wave to wave and through the breaks between them.
 - **Mood:** Driving, heroic, under pressure: the party holding the line. Exciting but never shrill: it sits under the fight's own sounds for minutes at a time.
 - **Brief:** Heroic, relentless battle music under pressure: unison horns and trombones over a galloping low-string ostinato, taiko and timpani, choir stabs. Around 120 to 140 BPM, minor, high and even energy with no quiet middle (it plays for minutes under the fight).
 - **Length:** loops (any length from about 1:15: the game cuts its own loop).
@@ -144,19 +139,6 @@ old tavern and tower themes are no longer needed on their own).
 | `triumph-2` **lead** | [Heroes Theme](https://opengameart.org/content/heroes-theme) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's orchestral heroic motif | loop 1:01 (ends match 0.926) |
 | `triumph-3` | [Forgotten Victory](https://opengameart.org/content/forgotten-victory) | yd | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a slow victory march, CC0 | loop 2:58 (ends match 0.667) |
 
-### The Calamity's Shadow (Dark Map) (`calmap`, priority 2)
-
-- **Plays:** The Calamity's map between its fights, the Last Hold's table, and the old tower map.
-- **Mood:** Ominous and vast: a cursed land with something watching. Slow dread, exploration.
-- **Brief:** Ominous exploration over a cursed map: distant low brass, whispering choir, a deep drone, slow strings, eerie bowed metal, a heartbeat drum. Around 60 to 80 BPM, minor, low-medium energy, no climax.
-- **Length:** loops (any length from about 1:00: the game cuts its own loop).
-
-| | Candidate | Composer | Licence | Why | As the game would play it |
-| --- | --- | --- | --- | --- | --- |
-| `calmap-1` | [Mystery Manor](https://opengameart.org/content/mystery-manor) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's dark minimal theme | loop 0:32 (ends match 0.356) |
-| `calmap-2` **lead** | [Oppressive Gloom](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100885) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's moody dark death march, made to loop | loop 2:08 (ends match 0.653) |
-| `calmap-3` | [Dark Castle - Part I](https://opengameart.org/content/dark-castle-part-i) | Umplix | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an ominous dark castle theme, CC0 | loop 1:32 (ends match 0.881) |
-
 ### Prologue of the Last Keep (Opening) (`opening`, priority 2)
 
 - **Plays:** The opening story film (the start of a new save).
@@ -226,9 +208,9 @@ old tavern and tower themes are no longer needed on their own).
 | `warend-2` **lead** | [Long Road Ahead](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100588) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod: the aftermath of a battle between good and evil, ending in triumph | loop 1:08 (ends match 0.666) |
 | `warend-3` | [Gladiator's Lament - Epic Tragic Music](https://opengameart.org/content/gladiators-lament-epic-tragic-music) | Sorth | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an epic, tragic lament, CC0 | loop 0:29 (ends match 0.966) |
 
-### Herald of Ash (First Herald) (`gorvak`, priority 3)
+### A Villain Arrives (`villain`, priority 3)
 
-- **Plays:** The Calamity opening, its first herald Gorvak the Ashen, and the villains' arrival scenes.
+- **Plays:** The villains' arrival scenes: each army's first march on the keep.
 - **Mood:** A villain arrives: fire, threat, a swagger of menace.
 - **Brief:** A villain arrives in fire and ash: menacing low brass, roaring choir, pounding drums, low strings. Around 100 BPM, minor, high menacing energy.
 - **Length:** loops (any length from about 0:38: the game cuts its own loop).
@@ -241,45 +223,6 @@ old tavern and tower themes are no longer needed on their own).
 
 **Note:** Project Mass's seam steps hard (0.14): hear it before choosing it.
 
-### Thorns and Shadow (Heralds II and III) (`herald2`, priority 3)
-
-- **Plays:** The Calamity's second and third heralds: the Thorn Warden and Malphas.
-- **Mood:** Uncanny, creeping, cruel: thorns and shadow magic.
-- **Brief:** Uncanny, creeping cruelty, thorns and shadow: bass clarinet, col legno strings, horns, dissonant choir, bowed cymbal, low taiko. Around 90 to 100 BPM, minor, medium-high sinister energy.
-- **Length:** loops (any length from about 0:38: the game cuts its own loop).
-
-| | Candidate | Composer | Licence | Why | As the game would play it |
-| --- | --- | --- | --- | --- | --- |
-| `herald2-1` **lead** | [Leshy](https://opengameart.org/content/leshy) | Alexandr Zhelanov | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Zhelanov's Leshy, the living-tree spirit of Slavic folklore: the Thorn Warden | loop 1:30 (ends match 0.836) |
-| `herald2-2` | [Witch Hunt](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100444) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's dark, unnerving orchestral piece | loop 1:39 (ends match 0.566) |
-| `herald2-3` | [Mystery Forest](https://opengameart.org/content/mystery-forest) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Zhelanov's mysterious forest city | loop 3:02 (ends match 0.704) |
-
-### Iron and Ruin (Heralds IV and V) (`herald4`, priority 3)
-
-- **Plays:** The Calamity's fourth and fifth heralds: Hrungar and Vorgrath.
-- **Mood:** Brutal weight: iron, giants, ruin.
-- **Brief:** Brutal weight of iron and ruin: hammered low brass, male choir, anvils, huge war drums, driving low strings. Around 110 to 130 BPM, minor, heavy high energy.
-- **Length:** loops (any length from about 0:38: the game cuts its own loop).
-
-| | Candidate | Composer | Licence | Why | As the game would play it |
-| --- | --- | --- | --- | --- | --- |
-| `herald4-1` | [Crusade - Heavy Industry](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1800022) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's heavy brass and anvils | loop 1:52 (ends match 0.515) |
-| `herald4-2` **lead** | [Volatile Reaction](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's blasting brass and pounding percussion | loop 1:46 (ends match 0.862) |
-| `herald4-3` | [Epic Trial](https://opengameart.org/content/epic-trial) | Eldritch Grim | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | an epic, heavy trial theme, CC0 | loop 0:36 (ends match 0.516) |
-
-### The Last Herald (Karnok) (`herald6`, priority 3)
-
-- **Plays:** The Calamity's last herald, Karnok, before its final fight.
-- **Mood:** The final threat: apocalyptic, regal, time itself against the keep.
-- **Brief:** The last herald, apocalyptic and regal: pipe organ, full choir, low brass, ticking percussion, swirling strings. Around 80 to 90 BPM, minor, very high energy.
-- **Length:** loops (any length from about 0:45: the game cuts its own loop).
-
-| | Candidate | Composer | Licence | Why | As the game would play it |
-| --- | --- | --- | --- | --- | --- |
-| `herald6-1` **lead** | [Final Count](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100657) | Kevin MacLeod | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MacLeod's epic funeral march: choir, pipe organ, orchestra | loop 3:15 (ends match 0.531) |
-| `herald6-2` | [The Final Boss(Cutscene)](https://opengameart.org/content/the-final-bosscutscene) | Umplix | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | a final boss's cutscene theme, CC0 | loop 1:44 (ends match 1) |
-| `herald6-3` | [A Darkness Opus](https://opengameart.org/content/a-darkness-opus) | Alexandr Zhelanov | [OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt) | Zhelanov's ten-minute Diablo-style dark opus | loop 2:21 (ends match 0.669) |
-
 ## Today's music (what each new track replaces)
 
 | Old track | Where it plays now | Mood | Loop or once | New track |
@@ -287,24 +230,17 @@ old tavern and tower themes are no longer needed on their own).
 | `camp` | The home screen and all its tabs (camp, Castle map, Heroes, War Room, summoning, hall, shop) | Warm, wistful gothic town theme | Loop | `camp` |
 | `tavern` | Nowhere now (the tavern became a camp tab; its place still names it) | Lighter town theme | Loop | `camp` |
 | `deploy` | The board before and between fights (placing, merging, spells) | Tense planning | Loop | `deploy` |
-| `battle` | Every fight, unbroken wave to wave: armies, the Daily, the Trial, quests, Calamity spots | Heroic, driving: the main theme | Loop (4-bar intro once) | `battle` |
+| `battle` | Every fight, unbroken wave to wave: armies, the Daily, the Trial, the Long Road, quests | Heroic, driving: the main theme | Loop (4-bar intro once) | `battle` |
 | `boss` | A boss's wave (crossfades in, back to `battle` after); a boss entrance's impact | The main theme, heavier and faster | Loop (intro once) | `boss` |
 | `victory` | Once, as a battle is won (leads into `triumph`) | Fanfare | Once | `victory` |
 | `defeat` | Once, as a battle is lost for good | Sombre sting | Once | `defeat` |
-| `triumph` | Under the results of a won battle; the victory, clear, oath and hero-earned scenes; the Calamity's end | Proud, warm | Loop | `triumph` |
-| `calmap` | The Calamity's map; the Last Hold's table | Dark, ominous | Loop | `calmap` |
-| `tower` | The old tower map (a climb can no longer be started: only an old save's map) | Mysterious ascent | Loop | `calmap` |
+| `triumph` | Under the results of a won battle; the victory, clear, oath and hero-earned scenes | Proud, warm | Loop | `triumph` |
 | `opening` | The opening story film | Legend, scale | Loop (until the scene ends) | `opening` |
 | `solemn` | Fourteen quiet story scenes: awakenings, the act scenes, remembrance | Reverent, sad | Loop | `solemn` |
 | `comic` | The first loss's scene, the Duchess joining, the castle scenes | Wry, playful | Loop | `comic` |
 | `spire` | An elite's first meeting, the Daily's boss, the spire scenes | Suspense | Loop | `spire` |
 | `warend` | The Nemesis War's end scene and the Council's end card | The main theme as an ending | Loop | `warend` |
-| `gorvak` | The Calamity opening; Gorvak the Ashen; villain arrival scenes | Fire, menace | Loop | `gorvak` |
-| `herald2` | The Thorn Warden's scene | Uncanny | Loop | `herald2` |
-| `herald3` | Malphas's scene | Shadowy | Loop | `herald2` |
-| `herald4` | Hrungar's scene | Brutal | Loop | `herald4` |
-| `herald5` | Vorgrath's scene | Heavy | Loop | `herald4` |
-| `herald6` | Karnok's scene (the last herald) | Apocalyptic | Loop | `herald6` |
+| `villain` | The villains' arrival scenes (each army's first march on the keep) | Fire, menace | Loop | `villain` |
 
 Every battle plays `battle` unbroken from wave to wave, and a boss's wave `boss` (crossfading in, and back after); a won battle rings
 `victory` and then holds `triumph` under its results. Those rules stay as they are: only the files behind the names change.

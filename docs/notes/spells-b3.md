@@ -64,7 +64,6 @@ they were, so I left them alone.
 | Mode | This batch | Main |
 | --- | --- | --- |
 | Armies on Normal (the recruits with the Knight and Paladin; mean tries) | undead L8 6.1, beasts L15 2.0, wildwood L22 3.3, labyrinth L35 17.7 | undead L8 7.6, beasts L15 2.3, wildwood L22 3.3, labyrinth L35 19.8 |
-| Calamity (150 greedy runs; mean maps cleared) | 1.44 (map shares 99/43/1/0/0/0, as main) | 1.43 |
 | Daily | unchanged: the starting five are at level 1, where only the Knight's skill 1 (Shield Wall, kept) is open, so its fights hash as on main | — |
 
 ## The proof that nothing else changed
@@ -76,7 +75,7 @@ These scenarios changed, and each holds one of the seven:
 - `field1` and `heroes1`: at level 1, where Divine Smite and Seismic Slam are skill 1;
 - `field30`, `bosses`, `armyFoes`, `spells`, `lands`, `army`, `heroes10` and `heroes30`.
 
-`daily`, `tower` and `calamity` did not move. `test/fixtures/ailment-logs.json` (the STATUS-FX proof) moved for the same eight it has;
+`daily` and `tower` did not move. `test/fixtures/ailment-logs.json` (the STATUS-FX proof) moved for the same eight it has;
 both test files say why.
 
 ## Tests

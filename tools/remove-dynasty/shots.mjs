@@ -4,13 +4,13 @@
 // Horn's card (no Shades). Fails on a page error, on a page that scrolls sideways, or on any of the Dynasties' words left on a screen.
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 const OUT = 'docs/samples/remove-dynasty';
 mkdirSync(OUT, { recursive: true });
 mkdirSync('out/shots', { recursive: true });
 await esbuild.build({ entryPoints: ['tools/remove-dynasty/oldSave.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/oldSave.mjs', logLevel: 'error', loader: { '.png': 'empty', '.webp': 'empty' } });
 const { oldSave } = await import('../../out/shots/oldSave.mjs');
-const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay'];
+const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay'];
 const WORDS = /\b(House of|the Houses|Houses|heir|Heir|Mantle|Legend Oath|Shades?|mourning|Elders|Season|bearer|Kwame’s line)\b/;
 const srv = serve();
 const browser = await launch();

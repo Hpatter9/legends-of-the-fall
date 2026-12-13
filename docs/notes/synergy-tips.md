@@ -13,7 +13,7 @@ the line says "Synergy active!". Pure text rules are in `sim/traits.ts` (`active
 scoring tiers woken (higher tiers count more) and roles covered (`roleOf`: front, striker, back, support, from traits and stats).
 Ties go to the stronger party, then name order, so it is deterministic. It only fills the draft; Start or Done saves it.
 
-**Tips** (`tips.ts`, `systemTips.ts`). Ten new one-time tips: calamity, tower, talents, castle, spellbook, stash, equipment, recycle,
+**Tips** (`tips.ts`, `systemTips.ts`). New one-time tips: talents, castle, spellbook, stash, equipment, recycle,
 retry, autoReplay. Each has a finder that returns its element only when it is on show, enabled and not covered, so a tip comes the
 first time the player can really see the system. They wait until the first tip has been seen, and "Skip tutorial" marks them all
 seen. Existing players have none of the new ids stored, so each shows once after this update. Tests: `suggest`, `synergy-lines`, `tips`.

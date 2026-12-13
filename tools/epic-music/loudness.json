@@ -21,15 +21,6 @@
    },
    "phone": -21.1
   },
-  "calmap": {
-   "lufs": -18,
-   "tp": -2.5,
-   "before": {
-    "lufs": -16.1,
-    "tp": -0.8
-   },
-   "phone": -22
-  },
   "camp": {
    "lufs": -18.1,
    "tp": -6.5,
@@ -65,60 +56,6 @@
     "tp": -1.8
    },
    "phone": -20.7
-  },
-  "gorvak": {
-   "lufs": -18.1,
-   "tp": -4.4,
-   "before": {
-    "lufs": -12.8,
-    "tp": 0.1
-   },
-   "phone": -21.7
-  },
-  "herald2": {
-   "lufs": -18.1,
-   "tp": -3.5,
-   "before": {
-    "lufs": -12.1,
-    "tp": 0.8
-   },
-   "phone": -22.3
-  },
-  "herald3": {
-   "lufs": -18,
-   "tp": -5.3,
-   "before": {
-    "lufs": -12.4,
-    "tp": 0.9
-   },
-   "phone": -21.9
-  },
-  "herald4": {
-   "lufs": -18,
-   "tp": -5.7,
-   "before": {
-    "lufs": -10.5,
-    "tp": 1.1
-   },
-   "phone": -22
-  },
-  "herald5": {
-   "lufs": -18,
-   "tp": -2.1,
-   "before": {
-    "lufs": -16.3,
-    "tp": 0.5
-   },
-   "phone": -21.8
-  },
-  "herald6": {
-   "lufs": -18,
-   "tp": -3.1,
-   "before": {
-    "lufs": -13.1,
-    "tp": 0.6
-   },
-   "phone": -21.3
   },
   "opening": {
    "lufs": -18,
@@ -156,15 +93,6 @@
    },
    "phone": -20.8
   },
-  "tower": {
-   "lufs": -18,
-   "tp": -4,
-   "before": {
-    "lufs": -14.9,
-    "tp": -0.8
-   },
-   "phone": -21.2
-  },
   "triumph": {
    "lufs": -17.9,
    "tp": -6.4,
@@ -182,6 +110,15 @@
     "tp": -3.2
    },
    "phone": -19.9
+  },
+  "villain": {
+   "lufs": -18.1,
+   "tp": -4.4,
+   "before": {
+    "lufs": -12.8,
+    "tp": 0.1
+   },
+   "phone": -21.7
   },
   "warend": {
    "lufs": -18,

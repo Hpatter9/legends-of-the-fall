@@ -28,7 +28,7 @@ const oldSave = {
   seed: 7, crowns: 6000, stones: 25, unlocked: heroes, party, starter: { packs: [], pick: 0 },
   castle: { treasury: 3, barracks: 4, armoury: 2, mageTower: 1, stable: 0, library: 2, chapel: 2 }, chapel: true,
   works: { id: 'stable', level: 1, doneAt: Date.now() + 4 * 60_000 },
-  shards: {}, stars: {}, xp: Object.fromEntries(party.map((k) => [k, 29760])), bestStage: 14, daily: {}, bosses: [], armies: {}, armySeen: [], achievements: [], stash: [], opened: ['castle', 'tower', 'calamity'],
+  shards: {}, stars: {}, xp: Object.fromEntries(party.map((k) => [k, 29760])), bestStage: 14, daily: {}, bosses: [], armies: {}, armySeen: [], achievements: [], stash: [], opened: ['castle'],
 };
 const freshSave = { ...oldSave, castle: { treasury: 0, barracks: 0, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: false, works: undefined, unlocked: party };
 

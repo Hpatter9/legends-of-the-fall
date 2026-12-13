@@ -10,7 +10,7 @@ The owner's asks, in short:
    it, in any mode. Calling empties it. **Auto never calls it.** It wipes ordinary foes, takes about half a boss's health, and gets
    a bigger cinematic than an ultimate's moment.
 2. **Quests**: "an RPG feel ... with quests. Bring back the tavern ... Quests can be gained from the tavern, passersby, the king,
-   completing army battles, calamity, lots of different ways." The summons come from **multi-part quests**, and their pieces are
+   completing army battles, ... lots of different ways." The summons come from **multi-part quests**, and their pieces are
    then **put together by the Summoner**.
 3. **Quest battles** (the director's follow-up ask): a quest can open "custom battles that have certain people required to be used,
    as long as I have them, with a small story for the quest to make sense."
@@ -105,7 +105,7 @@ sigil when it is full.* She now stands in the Sanctum's **Pact Gallery** (a row 
 
 ### 5. Filling the sigil
 
-Every boss wave won adds to the sigil: an army's mid-boss or last boss, the daily's two bosses, a Calamity guardian. The wave recap shows it: "+100 sigil · 640/1000". About ten boss waves fill it: five army runs, or a few days of
+Every boss wave won adds to the sigil: an army's mid-boss or last boss, the daily's two bosses. The wave recap shows it: "+100 sigil · 640/1000". About ten boss waves fill it: five army runs, or a few days of
 play. Full, the ring burns gold and the recap says: *The sigil is full. A great summon will answer your call.* It waits, full, for as
 long as the player likes; boss waves won meanwhile add nothing.
 
@@ -192,7 +192,6 @@ interface PartDef { goal: Goal; piece?: string; beat: Line[]; reward?: Reward; b
 | **Passersby** | the Battle tab's cliff ledge: a figure walks across the overlook (a pedlar, a pilgrim, a royal messenger, a frost-bitten hunter) | small quests and one summon chain | one passerby a day, while the Battle tab shows; gone at midnight if not tapped |
 | **The ruler** | the Castle tab's throne (the chosen ruler, `rulerRules.ts`) | **Royal charges**: bigger, slower quests in the ruler's own voice ("By my word: ..."); one summon chain | one charge a week (7 days) |
 | **After an army battle** | the victory card of an army's last boss (or a mid-boss) | a "spoils" quest: a map, a captive, a strange trinket found on the boss | about 1 in 3 boss wins (side stream), at most 1 waiting |
-| **The Calamity** | a rift voice at a sanctuary altar or a mystery crossing | eerie quests; one summon chain | when a guardian falls, about 1 in 2 |
 | **Duchess** | camp, castle or tavern, a goat with "!" | silly quests (she ate a map; she wants a hat) | at most one at a time, after her haystack treat |
 | **The Summoner** | the Recruit tab's Sanctum | the first summon chain; every binding | by progress only |
 
@@ -201,14 +200,14 @@ All offers are drawn by the simulation's rules from a side stream of the save's 
 
 ### Goals the game can track
 
-Every goal is something the game already settles after a fight or a run (`settleRun` in `modes.ts`, the Calamity's
-settle, `settleDaily`) or a tap on a place. Progress is counted in one pure function, `noteQuests(m, ctx)`, called beside
+Every goal is something the game already settles after a fight or a run (`settleRun` in `modes.ts`,
+`settleDaily`) or a tap on a place. Progress is counted in one pure function, `noteQuests(m, ctx)`, called beside
 `checkAchievements` with the same context (`AchievementCtx`: the finished `Battle`, won or lost, the stage, the stars, the run, the
 meta) plus the fight's `FightStats` tally and the mode.
 
 | Goal kind | Means | Read from |
 | --- | --- | --- |
-| `bossDown` | fell a named boss (optionally on a tier, in a mode) | the won boss wave (`isBossRun`, `bossOf`), the Calamity guardian, the daily boss |
+| `bossDown` | fell a named boss (optionally on a tier, in a mode) | the won boss wave (`isBossRun`, `bossOf`), the daily boss |
 | `wavesWon` | win N waves (an army, a mode, any) | each settled won fight |
 | `clearArmy` | clear an army (optionally on a tier) | `settleArmyRun` / `armyCleared`, `tierCleared` |
 | `with` (a rider on any fight goal) | ... with hero X (or any of a list, or N of a trait) on the field | `battle.units` (heroes placed), `traitsOf` |
@@ -221,7 +220,6 @@ meta) plus the fight's `FightStats` tally and the mode.
 | `combo` | set off N duo combos | `duoCombo` events (`noteCombos`) |
 | `mvp` | hero X is the MVP of N wins | `mvpOf` |
 | `clearDaily` | clear N dailies (first plays only) | `settleDaily` |
-| `calGuardian`, `calClear` | fell the Calamity's region guardian N, clear it whole (optionally on an ascension) | the Calamity's settle, `ascCleared` |
 | `battle` | win quest battle X | the quest battle's settle |
 | `visit` | take something to someone (the Summoner, the keeper, the ruler) | a tap on that place, from the quest card |
 | `duchess` | Duchess's lucky bleat, her haystack | the existing Duchess flags |
@@ -297,8 +295,8 @@ interface QuestBattle {
 great being itself (`being` set). It is the same machinery as any quest battle, with these extras:
 
 - **The being on the board**: one fighter in `UNITS` per being (`gsHrimvald` and so on, a boss in `isBoss`, not in the meta's
-  `BOSS_IDS`), standing at the back centre of the board on a raised platform (as the Calamity's guardians stand in their arena), drawn
-  about three times a fighter's size (`calBossBoost`'s way, larger). It is one tile in the simulation, like every boss.
+  `BOSS_IDS`), standing at the back centre of the board on a raised platform, drawn
+  about three times a fighter's size. It is one tile in the simulation, like every boss.
 - **Its own kit**: three or four moves made from the existing toolkit (zones, freezes, shoves, walls, chains, summoned adds,
   terrain changes), two **phases** (`bossPhases.ts`: it turns at 60% and 30%, each turn with a short cut-in of its painted figure and a
   new move), and an **enrage** after 120 s so no trial lasts for ever.
@@ -432,7 +430,7 @@ last boss on Normal (a party around level 22 to 28). Boss: **Hrimvald, the Winte
 - **It fills across fights** by the rules in [balance](#balance-numbers): chiefly **+100 for each boss wave won** (about ten boss
   waves fill it). Lost fights add nothing. A fight in which a summon was called adds nothing to the sigil.
 - **Full, it waits** for as long as the player likes. Gains while full are lost (the recap says "full").
-- **The player calls it, by hand, in any fight of any mode** (army, daily, Calamity, quest battles). Calling empties it to
+- **The player calls it, by hand, in any fight of any mode** (army, daily, quest battles). Calling empties it to
   0. **Auto never calls it**: the page's Auto, the bot (`autoplay.ts`), the auto-replay and the balance tools never touch it. A player
   may still tap it by hand while Auto is on.
 - **At most one call a fight.** A call can only be made while the fight
@@ -451,13 +449,12 @@ Called, a summon strikes **the whole board** at once:
 | Struck | Takes |
 | --- | --- |
 | Every ordinary foe (field foes, a summoner's adds) | its whole health: it falls |
-| An elite (the armies' tier elites, the Calamity's elites and mini-bosses) and every mid-boss | **65%** of its full health |
+| An elite (the armies' tier elites) and every mid-boss | **65%** of its full health |
 | A final boss (an army's last, the daily's boss of the day, a quest battle's boss) | **45%** of its full health |
-| A Calamity guardian | **40%** of its full health |
 
 - A boss already under its share falls. A boss pushed past its phase line (`bossPhases.ts`) enters its phase as usual.
-- It cannot be dodged or blocked and ignores shields and defence (it is a set share, not a blow), so it is as strong at level 1 in the
-  Calamity as at level 100 in an army's Mythic tier.
+- It cannot be dodged or blocked and ignores shields and defence (it is a set share, not a blow), so it is as strong at level 1 as at
+  level 100 in an army's Mythic tier.
 - Foes still to come (a wave's later spawns) are not touched.
 - Then the summon's **rider**, different for each (see [the six](#the-six-great-summons)): burning ground, a freeze, ultimates
   charged, the fallen raised, stone skin, a drain. The rider is what makes the choice matter.
@@ -542,10 +539,9 @@ Parade 65, the Golem Forge 74; Hard is about level 45, Elite about 60, `difficul
 | 3 | **Solenne, the Last Lantern** | light | the Wildwood cleared | Gwen Tallow | 4 | the Labyrinth to the Ogre Clans (levels 35 to 45) | as the Ogre Clans' last boss on Normal |
 | 4 | **Caeldra, the Storm Heron** | lightning | the Labyrinth cleared | the ruler (a Royal charge) | 4 | the Infernal Host (levels 50 to 60) | as the Infernal Host's last boss on Normal |
 | 5 | **Grundmor, the Sleeping Hill** | earth | the Infernal Host cleared | Duchess | 4 | the Golem Forge and the Hard tiers (levels 65 to 75) | as the Golem Forge's last boss on Normal |
-| 6 | **Velmoth, the Hollow Moon Moth** | dark | the Calamity cleared once | a rift voice | 5 | the Elite tiers (levels 80 to 95) | as the Golem Forge's last boss on Elite |
+| 6 | **Velmoth, the Hollow Moon Moth** | dark | a mode since removed | a voice in the dark | 5 | the Elite tiers (levels 80 to 95) | as the Golem Forge's last boss on Elite |
 
-A part that needs a mode not yet open (the Calamity opens at 16 army stars) says so: "Opens with the
-Calamity (16 army stars)". The chains can be worked on side by side; each one's parts go in order. Every summon strikes with the same
+A part that needs a mode not yet open says so. The chains can be worked on side by side; each one's parts go in order. Every summon strikes with the same
 strength ([the attack](#the-attack-the-same-strength-for-all-six-each-its-own-rider)): the later ones are not stronger, only harder to
 win, and their riders are the more powerful ones.
 
@@ -625,7 +621,7 @@ rain; small storms crackle in its wake.
 | --- | --- | --- | --- |
 | 1 | Beat the Shaman King (the Ogre Clans' mid-boss) with Kazan or Kurogane on the field (stand-ins Ayame, Natsu) | the tengu know of a heron that fishes in clouds | the Heron's Eye |
 | 2 | Quest battle **The Bell Tower in the Storm**: Malia (stand-ins Kenji, Ravi) and Minjun (stand-ins Natsu, Ayame) climb a tower in the rain against the Golem Forge's iron golems | the tower's bell is a lump of stormglass | the Stormglass |
-| 3 | Fell the Calamity's first guardian | a feather of blue fire, caught in the rift's wind | the Thunder Quill |
+| 3 | (a goal in a mode since removed) | a feather of blue fire, caught in the wind | the Thunder Quill |
 | 4 | **Trial: The Storm Heron**: Malia must fight (stand-ins Kenji, Ravi) | it lands on the tower's top and bows its head | the Storm's Word |
 
 *Its trial* (the bell tower's roof, a high platform with drops: `height.md`; as the Infernal Host's last boss on Normal): **Chain
@@ -651,7 +647,7 @@ the quake runs through every foe.
 | --- | --- | --- | --- |
 | 1 | Beat the Minotaur Champion on Hard with Kwame or Minh on the field | under the Labyrinth's floor, the maze's stones remember an older wall | the Hill's Knuckle |
 | 2 | Quest battle **Under the Courtyard** ([above](#worked-examples)) | a fist of stone with the keep's crest | the Hill's Heart |
-| 3 | Fell the Calamity's second guardian | the rift's floor is the same stone as the keep's | the Rift Stone |
+| 3 | (a goal in a mode since removed) | the far floor is the same stone as the keep's | the Rift Stone |
 | 4 | **Trial: The Sleeping Hill**: Kwame or Minh must fight; Duchess fights too | it settles back into the ground, one eye open | the Hill's Leave |
 
 *Its trial* (the keep's courtyard, the hill rising under it; as the Golem Forge's last boss on Normal): **Rise**, the board's middle
@@ -669,17 +665,17 @@ dusted with silver, antennae like crescent blades; where its wings pass, light g
 *Attack*: **Eclipse Wing**. Its wings close over the board; for a heartbeat everything is night, then a silver wind cuts through.
 *Rider*: every boss and elite loses its shields and its boons; for 10 s the heroes drain 25% of the damage they deal as health.
 
-*Chain* (a voice in the rift; prologue "The Moth at the Window"; 5 parts):
+*Chain* (a voice in the dark; prologue "The Moth at the Window"; 5 parts):
 
 | Part | Goal | Beat | Piece |
 | --- | --- | --- | --- |
 | 1 | Quest battle **The Night Market**: Vesper (stand-ins Ravi, Kenji) and Luana or Kohaku (stand-ins Ayame, Natsu) at a market of masks where nothing is what it seems | a mask-seller who was a moth all along | the Dark Thread |
 | 2 | Beat the Oni King on Elite | the Oni's lantern held a hollow moon | the Moon's Hollow |
 | 3 | Clear the daily without casting a king's spell | "Lights out, little keep." | the Last Lamp |
-| 4 | Clear the Calamity at ascension 1 or higher | in the rift's heart, its name, written in dust | the Moth's Name |
+| 4 | (a goal in a mode since removed) | in the dark's heart, its name, written in dust | the Moth's Name |
 | 5 | **Trial: The Hollow Moon Moth**: Vesper must fight (stand-ins Ravi, Kenji) | it folds its wings and the stars come back | the Moon's Bargain |
 
-*Its trial* (the rift at night, the board half dark; as the Golem Forge's last boss on Elite): **Moth Dust**, a cloud that blinds (a
+*Its trial* (the night, the board half dark; as the Golem Forge's last boss on Elite): **Moth Dust**, a cloud that blinds (a
 third of blows miss) for 5 s; **Eye-Spots**, the two moons on its wings fix on the two strongest heroes and slow them; **Lights Out**,
 every hero loses their boons. *At 60%* a swarm of moths (small fast foes) every 20 s. *At 30%* **Eclipse**: the board goes dark, the
 heroes' reach is one tile less, and it strikes twice as often. A long, hard fight: the last test of the game's quests.
@@ -706,7 +702,6 @@ Fourteen, across the givers. "Needs" is when it may be offered.
 | **Word from the Capital** | a royal messenger (passerby) | castle open | Set off 3 duo combos | 180 crowns, 2 stones |
 | **By My Word: the Banners** | the ruler (Royal charge) | 3 armies cleared | Clear any army on Hard | 600 crowns, a gold chest |
 | **The Warlord's Map** (spoils) | after an army's last boss | that boss beaten | Clear the next army's wave 8 | 250 crowns, a silver chest |
-| **What the Rift Wants** | a rift voice (Calamity) | Calamity open | Win a Calamity crossing with an elite | 300 crowns, ores |
 | **Duchess's Hat Emergency** | Duchess | her haystack found once | Win 5 fights with Duchess on the field | a new Duchess hat (a fourth cosmetic) |
 
 The tables above are the first pass; the data files make adding more cheap (the goal kinds are shared).
@@ -740,8 +735,6 @@ daily's chest plus; nothing pays like a first army clear, so quests add to the m
 | An army's boss wave won (mid-boss or last boss, any tier), by hand | **100** | 2 a run (the Wildwood 3): a run is 200 to 300 |
 | The same, in an auto-replay | **25** | auto runs are 10 a day (`AUTO_TICKETS`); at 100 each they would fill it twice a day |
 | The daily's two boss waves (the mid-boss and the boss of the day), first play of the date | **100** each | a practice replay adds nothing |
-| A Calamity guardian | **100** each (3 a run) | |
-| A Calamity elite or mini-boss | **25** | |
 | A quest battle's boss | **100** | first win only |
 | A trial won (a great being beaten) | **150** | first win only |
 | Some quests' rewards | **50** to **100** | |
@@ -758,7 +751,6 @@ every day and a half; a lighter player (one run, the daily) every three or four 
 | Ordinary foes | 100% (they fall) | `GREAT.FIELD` |
 | Elites and mid-bosses | 65% | `GREAT.ELITE` |
 | Final bosses (army, daily, quest battle) | 45% | `GREAT.BOSS` |
-| Calamity guardians | 40% | `GREAT.GUARDIAN` |
 
 ### By mode
 
@@ -766,7 +758,6 @@ every day and a half; a lighter player (one run, the daily) every three or four 
 | --- | --- | --- |
 | **Army** | as above, once a fight | the main stage; a summon can carry a party through a wall boss once, and the next try is without it |
 | **Daily** | as above; the day's record counts it | the owner's "any mode"; the daily is one try a day, so a call there is a real choice |
-| **Calamity** | as above, guardians at 40% | the guardians are the run's walls (16% of greedy-bot runs clear it whole); 40% keeps ascension meaningful |
 | **Quest battles** | as above | |
 | **Trials** (a great being) | the being takes 25%; its adds fall | a bound summon helps but cannot carry the test of the next |
 | **The spire** | no longer a mode of its own; if a spire mode returns, it is as an army | |
@@ -813,7 +804,7 @@ without. The bot never calls one by default, so every existing balance table sta
   passing on one changes nothing else.
 - **A quest battle's fight** has its own seed: `mixSeed(m.seed, QB_SALT, hashOf(id), tries)`. Its board, layout and foes come from
   that, as an army run's do.
-- **The spoils and rift offers** after a fight use `mixSeed(run.seed, SPOILS_SALT, stage)`, never the fight's own stream.
+- **The spoils offers** after a fight use `mixSeed(run.seed, SPOILS_SALT, stage)`, never the fight's own stream.
 - **The summon's strike** goes through `callSummon` as an order, and anything random in its rider uses `mixSeed(b.seed, GREAT_SALT,
   b.t)`. Nothing new draws from `b.rng` or `b.skillRng`, so every existing fight plays out exactly as before.
 - **Quest progress** is counted by a pure function from the settled fight; the renderer never writes it.
@@ -850,10 +841,10 @@ All text 12 px or more, no bold under 12 px, as the menus are now; nothing sidew
 
 | Part | New files | Hooks in shared files |
 | --- | --- | --- |
-| Quest rules | `src/sim/quests.ts` (offers, take, `noteQuests`, hand in, chains), `src/sim/questData.ts` (quests, chains, lines), `test/quests.test.ts` | one call each in `settleRun` (`modes.ts`), the Calamity's settle, `settleDaily`; `meta.ts` (two optional fields, `loadMeta` reads them) |
+| Quest rules | `src/sim/quests.ts` (offers, take, `noteQuests`, hand in, chains), `src/sim/questData.ts` (quests, chains, lines), `test/quests.test.ts` | one call each in `settleRun` (`modes.ts`), `settleDaily`; `meta.ts` (two optional fields, `loadMeta` reads them) |
 | Quest battles | `src/sim/questBattles.ts` (`questArmy`, `questRun`), `test/quest-battles.test.ts` | `run.ts` (`RunMode` kind `quest`, `waveArmyOf`); `party.ts` (locked slots); `main.ts` (start, the run slot, Fight! check); `benchDrop.ts` (no bench once begun) |
 | The tavern | `src/questLog.ts`, `src/questCard.ts`, `src/quests.css`; keeper and board art | `home.ts` (the Heroes tab opens the tavern; the badge; the chip on the Battle tab); `tavern.ts` (the keeper, the board, the "!" patrons, the Quests button); `render/tavernSpots.ts` (the keeper's and the board's spots) |
-| Passersby, ruler, Duchess, rift | `src/passerby.ts` | `camp.ts` (a walking figure), `castle.ts` (the throne's tap), `render/duchessRules.ts` ("!"), `calamityView.ts` / `sanctuaryView.ts` (the rift voice) |
+| Passersby, ruler, Duchess | `src/passerby.ts` | `camp.ts` (a walking figure), `castle.ts` (the throne's tap), `render/duchessRules.ts` ("!") |
 | Great summon rules | `src/sim/greatSummon.ts` (`callSummon`, the strike, riders, `GREAT`), `src/sim/sigil.ts` (fill, spend), `test/great-summon.test.ts`, `test/sigil.test.ts` | `battle.ts` (`Stage.greatSummons`, `b.great`, one branch in the order step); `orders.ts` (the order); `tools/autoplay.ts` / balance (`--summon`) |
 | The cinematic | `src/greatMoment.ts`, `src/greatMomentRules.ts`, `test/great-moment.test.ts` | `ultMoment.ts` (shares the hold and the stamp), `render/fx.ts` (the full-board sheet), `fightHud.ts` (the sigil orb, the picker), `soundRules.ts` (three stings), `settings.ts` (`greatFull`) |
 | The Summoner | `src/pactGallery.ts`, binding scenes in `sim/sceneFamilies.ts` | `hall.ts` (the Bind button and the gallery button) |
@@ -884,7 +875,7 @@ Each batch is shippable on its own and keeps every existing fight the same.
    scene, `--trial` in the balance tool; the Winter Stag first, with a placeholder sheet (a pack boss tinted).
 7. **The other four chains** in order of difficulty (the Lantern, the Heron, the Hill, the Moth), each with its quest battles and its
    trial.
-8. **The other givers**: the ruler's charges, the after-battle spoils, the rift voice, Duchess's quests, the patrons' "!".
+8. **The other givers**: the ruler's charges, the after-battle spoils, Duchess's quests, the patrons' "!".
 9. **The painted art**: the importer brings in Antigravity's sheets ([below](#the-art-list-for-antigravity)); the placeholders go.
 
 ---
@@ -996,8 +987,8 @@ frame); and the four passersby walking (6 frames each) in the camp's isometric s
 
 1. **The sigil and auto-replay.** Should a boss wave in an auto-replay add to the sigil? *Recommended: yes, at a quarter (25 instead
    of 100)*, so the ten daily auto tickets cannot fill it twice a day but auto play still moves it.
-2. **The strike's shares.** Ordinary foes fall; elites and mid-bosses lose 65%; final bosses 45%; Calamity guardians 40%. *Recommended:
-   as written*; the owner may want the guardians at 45% too (simpler, one rule for every boss).
+2. **The strike's shares.** Ordinary foes fall; elites and mid-bosses lose 65%; final bosses 45%. *Recommended:
+   as written*.
 3. **The heroes not owned.** For an ordinary quest battle: *recommended: not offered until its heroes are owned* (the owner's "as long
    as I have them"). For a summon chain's battle: *recommended: stand-ins from both starter packs*, so a chain is never blocked; the
    story lines are written for whoever fills the slot.
@@ -1017,7 +1008,7 @@ frame); and the four passersby walking (6 frames each) in the camp's isometric s
   Eidolon is blowing the horn. It shows in a fight beside the spell orbs and at the camp.
 - **Filling:** 1000 to fill. A boss wave adds 100 (about ten boss waves). **Ordinary foes also count: 100 ordinary foes slain add a
   tenth (1 each).** Auto-replay adds **half** (boss waves 50, foes 0.5).
-- **Strike shares kept:** ordinary foes fall; elites and mid-bosses 65%; last bosses 45%; Calamity guardians 40%.
+- **Strike shares kept:** ordinary foes fall; elites and mid-bosses 65%; last bosses 45%.
 - **Quests that need a particular hero don't show until that hero is owned** (every quest, not only ordinary ones). The Eidolon
   chains therefore only ever ask for heroes from the two starter packs (or none), so no chain can stall.
 - **One Eidolon chain at a time**, and **one Eidolon chosen** to answer the horn. Choosing another keeps the horn's fill (one shared

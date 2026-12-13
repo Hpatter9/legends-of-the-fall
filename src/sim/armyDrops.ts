@@ -1,8 +1,7 @@
 // Rare drops on army waves (the owner's ask: "I want shards and tomes to be able to drop from armies too. It's just much much
 // rarer."). A won wave of an army now and then drops a few hero shards (towards a hero the player is collecting, a begun one
 // likelier; rank shards of an owned hero once every hero is owned), and less often an XP tome. Bosses drop a little more, and
-// harder tiers a little more again. Replays roll at the same rates. Only the armies have them: not the daily, the tower or the
-// Calamity.
+// harder tiers a little more again. Replays roll at the same rates. Only the armies have them: not the daily.
 //
 // The roll is drawn from a side stream of the run's seed and the wave's number (`DROP_SALT`), so the fight and every other reward
 // play exactly as they did, and a wave refought in the same run (a reload mid-fight) rolls the same: a drop cannot be farmed by

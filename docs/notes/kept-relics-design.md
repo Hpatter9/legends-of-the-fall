@@ -95,14 +95,14 @@ There is one of each, unlocked whole (no shards) by one named feat. They have no
 
 | # | Relic | Lore | Rule | Where from |
 |---|---|---|---|---|
-| 18 | **Karnok's Hourglass** | "Karnok ended every road. This is the one he could not." | Once a fight, when the last hero standing would fall, the battle **turns back 6 seconds**: every hero and foe back where they stood, with the health they had. (Support 4's Chronal Anchor already turns time back, so the engine has the means.) | Beat **Karnok the Calamity**, the Calamity's last guardian. |
+| 18 | **Karnok's Hourglass** | "Karnok ended every road. This is the one he could not." | Once a fight, when the last hero standing would fall, the battle **turns back 6 seconds**: every hero and foe back where they stood, with the health they had. (Support 4's Chronal Anchor already turns time back, so the engine has the means.) | A feat (its first source has since been removed; it has none now). |
 | 19 | **The Lich King's Phylactery** | "He kept his death in a jar. Now you keep it." | A hero that falls **fights on as a shade** for 8 seconds: it cannot be hurt, it strikes at 60% attack, then it falls. With Undead 4 in the party, the shade lasts until the wave ends. A shade spends no life until it falls. | Clear the **Undead Legion on Legendary** (its Lich King). |
 | 20 | **Crown of the First King** | "Two voices spoke from the first throne." | The king may call **the Decree twice** a fight. The second fills from the first's overflow, and the first comes full at the start. | **Clear all nine armies** (on any tier). |
 
 Two more Unique ideas, held back as a reserve for a later 20:
 
 - **The Boar King's Tusk:** heroes walk through foes on their way to a target.
-- **Malphas's Mirror:** the first king's spell each fight is cast twice, the copy on the mirrored tile.
+- **A mirror relic:** the first king's spell each fight is cast twice, the copy on the mirrored tile.
 
 ### Some combos the 20 are built for (the owner's "lots of combos")
 
@@ -182,9 +182,8 @@ the first hour. A Legendary at rank V is a long goal.
 | **The Daily's chest** | A bundle in place of its gear chance | 3 shards (+1 per bonus star), Common or Rare. |
 | **Hester's Stall** | A **Relic shelf** in place of the gear shelf: 3 bundles a day, from the day's seed | Common 3 shards for 150 crowns; Rare 3 for 400. At standing 2, an Epic 3 for 1,200. At standing 3, a Legendary 2 for 3,000. |
 | **Rustam's caravan** (weekly) | His two Epic gear pieces become one Epic bundle | 6 Epic shards. |
-| **The Gloaming Dealer** | His Legendary piece becomes a Legendary bundle | 4 Legendary shards. |
 | **Bosses and milestones** | A named relic's shards for an army's first clear, per tier | Normal: 6 shards of the army's own Rare or Epic (each army is tied to one, e.g. the Infernal Host to the Codex of Weakness). Legendary tier: 8 shards of a Legendary. |
-| **Feats** | The three Uniques, whole | Karnok the Calamity; the Undead Legion on Legendary; all nine armies cleared. |
+| **Feats** | The three Uniques, whole | Karnok's Hourglass's feat; the Undead Legion on Legendary; all nine armies cleared. |
 | **Summoning** | A **Relic Altar** beside the heroes' altar in the Sanctum, so hero pulls stay as fair as today | 1 stone: 2 shards, Common 55% / Rare 30% / Epic 12% / Legendary 3%. Every 30th pull on the altar gives Legendary shards (its own pity). Uniques are never in the pool. |
 | **Quests** | Quest chests that held gear hold a bundle instead | As the star chests. |
 
@@ -217,7 +216,7 @@ The gear system is about 6,000 lines in 27 files of its own, and touches about 1
 | Gear in a fighter's numbers (`heroStats` in `talents.ts`, `power.ts`, `statPower.ts`) | Worn stats, piece abilities, set powers | `heroStats` keeps talents, awakening, books, skill levels and the Hall; the gear part reads nothing. `EquipStats` stays as the container those use. |
 | Piece abilities and set powers in fights (`equipFx.ts`, `setPowers.ts`) | Signature abilities, set bonuses | Gone, **except** the awakening passives, which are equipment abilities today (`awaken.ts PASSIVES`). They stay as the hero's own, moved out of the gear files. |
 | **Hester's gear shelf**, Sell, Repair, Enchant (`stall.ts`, `stallView.ts`) | Four pieces a day; selling and smith work | The Relic shelf. |
-| **Rustam** and **the Gloaming Dealer** (`traders.ts`) | Epic and Legendary pieces | Epic and Legendary relic bundles. They keep their books and ores. |
+| **Rustam** (`traders.ts`) | Epic pieces | An Epic relic bundle. He keeps his books and ores. |
 | **Run gear** (`runGear.ts`), boss trophies (`bossTrophy`, `keptTrophies`, `foundHome`) | Runs find runes now; bosses still bring a trophy piece home | Runes stay as they are. A boss's trophy becomes 2 relic shards (its army's relic). |
 | **Awaken gear** (`awaken.ts`) | The passive, an equipment ability | Kept, as the hero's own passive (see above). |
 | **Wear and repair** (`wear.ts`), patch, reforge, glyphs (`enchant.ts`, `glyphs.ts`) | Pieces wear in waves; mending, scars, rerolls | Gone. |
@@ -227,7 +226,6 @@ The gear system is about 6,000 lines in 27 files of its own, and touches about 1
 | **The fight's info card** (`unitInfoRules.ts gearLines`) | Lists worn pieces | Lists the three relics instead. |
 | Gear on the fighters' sprites (`render/gearTex.ts`) | Trophy and gear textures | Gone. |
 | **Chests** (star, daily, shop, quest; `armyStars.ts`, `chestShop.ts`, `quests.ts`) | A gear piece by chance | Relic shards. |
-| **Calamity clear** (`calReward.ts`) and tower gear chances | A Legendary or Mythic piece | Legendary shards. |
 | **Comeback advice** (`comeback.ts`) | "Gear up" card to the Equipment tab | "Set your relics" card to the War Council. |
 | **Tutorials** (`tutorialRules.ts`, `firstStepsRules.ts`) | Lines about gear | A new "Relics" tutorial at the first unlock. The gear lines go. |
 | **Codex** (`codexView.ts`, named Legends) | Renown verses of the Legends | The Reliquary page. The Legends' verses go with them. **(Q)** Keep the Legends as story only? |
@@ -237,7 +235,7 @@ The gear system is about 6,000 lines in 27 files of its own, and touches about 1
 
 ---
 
-## 6. The run relics (the Calamity)
+## 6. The run relics
 
 There are 48 today:
 
@@ -245,13 +243,13 @@ There are 48 today:
 - 6 Storied;
 - 18 Eidolon relics in reliquaries.
 
-They last one run, are bought and found in the Calamity, and all 48 have painted icons.
+They last one run, are bought and found within it, and all 48 have painted icons.
 
 | Choice | For | Against |
 |---|---|---|
-| A. Retire them all | One relic idea in the game | The Calamity loses its best between-fight choice and is tuned around it. 48 painted icons are wasted. |
+| A. Retire them all | One relic idea in the game | The runs lose their best between-fight choice and are tuned around it. 48 painted icons are wasted. |
 | B. Fold them all into the kept collection | One idea | 48 + 20 is too many to collect, and most are built for one run's choices (growth by waves, Chapters), not a loadout of three. |
-| **C. Keep them as their own thing, renamed "Boons"** (recommended) | The mode keeps its tuning and art. The kept 20 stay a clean collection of three-to-carry. Players see two different words for two different things. | Some renaming across the Calamity's pages. |
+| **C. Keep them as their own thing, renamed "Boons"** (recommended) | The mode keeps its tuning and art. The kept 20 stay a clean collection of three-to-carry. Players see two different words for two different things. | Some renaming across the run's pages. |
 
 **Recommendation: C.** The run relics are renamed **Boons**: "Boons of the road", found and spent within a run. The three strongest are
 **folded into the kept 20** and leave the Boon pool, with their painted icons:
@@ -306,7 +304,7 @@ Until the new icons land, a relic shows a plain stand-in: its rarity frame with 
 |---|---|---|
 | **1** (this) | The design | Nothing. Approval. |
 | **2. The relics** | The 20's rules in the sim behind `KEPT_RELICS`; the War Council's three sockets and picker; the save fields; three starting Commons for every save; tests for every rule; stand-in icons | Three relics to set, and they work. Gear is still there. |
-| **3. Finding them** | Shards and ranks; chests, Hester's Relic shelf, Rustam and the Dealer, bosses and milestones, the Uniques' feats, the Relic Altar; the Reliquary page and building | The collection grows. Gear is still there. |
+| **3. Finding them** | Shards and ranks; chests, Hester's Relic shelf, Rustam, bosses and milestones, the Uniques' feats, the Relic Altar; the Reliquary page and building | The collection grows. Gear is still there. |
 | **4. Gear out** | `GEAR` off in the game. The Equipment tab, gear shelf, wear, Smithy, reforge and glyphs, and gear popups hidden. Chests and traders switched. The pay-back card. **The armies retuned** with the balance tools so the tiers hold. | The game without gear. |
 | **5. Clean-up** | Dead gear code and its tests deleted; the recorded fights re-recorded once; run relics renamed Boons; tutorials and codex updated | Tidier text. |
 | **6. Art** | The 17 icons, the Unique frame, the Reliquary and the altar, as they land | Painted relics. |
@@ -321,8 +319,8 @@ Phases 2 and 3 can ship together if the owner wants to see the whole loop at onc
    relics be worth more?
 2. **Summoning:** should stones buy relic shards (a Relic Altar beside the heroes'), or should stones stay for heroes alone?
 3. **The Reliquary:** in the Armoury's place, keeping its attack bonus, with small relic bonuses by level. Or plain?
-4. **Run relics:** rename them "Boons" and keep them in the Calamity, with the best three folded into the 20? Is "Boons"
+4. **Run relics:** rename them "Boons" and keep them in the runs, with the best three folded into the 20? Is "Boons"
    the word?
 5. **The named Legends** (Hester's one-of-a-kind pieces with their verses): pay them back as Legendary shards, and keep their verses in the
    codex as story, or let them go?
-6. **The 20:** any to swap? The two held back are the Boar King's Tusk and Malphas's Mirror.
+6. **The 20:** any to swap? The two held back are the Boar King's Tusk and the mirror relic.

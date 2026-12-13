@@ -26,7 +26,7 @@ is a bare "+8%". Each has one of four shapes:
 | **A story tie** | Bites hardest against the keep's old enemies | *Scorched Scale*: 5% less damage, 15% less from bosses |
 
 The sets become the keep's **Chapters**: four relics from the same part of its history. Two of a chapter give a small bonus and three
-the strong one, as now; the card also tells that chapter's story a line at a time as its relics are found. The Calamity's six sets
+the strong one, as now; the card also tells that chapter's story a line at a time as its relics are found. The six remaining old sets
 become the six **Eidolons' reliquaries**, tied to the War Horn. The four legendary relics become six **Storied** relics, each a big
 change to how a run plays.
 
@@ -36,7 +36,7 @@ change to how a run plays.
 |---|---|---|---|
 | **Common** | grey | 16 | everywhere relics are now: the road's events and chests, the merchant, the market, the Pale Lady, tower shops, chests, elites, bosses |
 | **Rare** | blue | 8 | the same places, a third as often (each draw is Rare one time in four while a Rare is left unowned) |
-| **Eidolon** | the Eidolon's colour | 18 | the Calamity only (its shops, chests, elites, bosses), as its six sets are now |
+| **Eidolon** | the Eidolon's colour | 18 | where the six old sets are found now |
 | **Storied** | gold | 6 | only the tower's black altar (a hero lost for one) and the cursed crown road event, as the legendary four are now |
 
 Prices are unchanged for Commons (the merchant's `70 + 4 x stage`); a Rare costs half as much
@@ -124,11 +124,11 @@ Two: heroes act and walk 2% faster. Three: +2% attack and 1% faster still (as Be
 
 Two: +6 gold for each win. Three: +10 gold for each win and +3% hp (as Fortune's three now).
 
-## The Eidolons' reliquaries (18 relics, the Calamity only)
+## The Eidolons' reliquaries (18 relics)
 
-The six Calamity sets now have no story and repeat the ordinary relics' numbers. They become the six Eidolons' reliquaries: three things
+The six old sets now have no story and repeat the ordinary relics' numbers. They become the six Eidolons' reliquaries: three things
 each great being left in the world. Two of one: a small bonus in its element. All three: **the bound echo**: while that Eidolon is the
-one bound to the War Horn, the horn fills 25% faster this run and the Eidolon's rider lasts half as long again. This ties the Calamity's
+one bound to the War Horn, the horn fills 25% faster this run and the Eidolon's rider lasts half as long again. This ties these
 relics to the Eidolons the player has earned, and gives a reason to choose an Eidolon for a run.
 
 | Eidolon | Relic | Lore | Rule | Replaces |
@@ -153,12 +153,12 @@ relics to the Eidolons the player has earned, and gives a reason to choose an Ei
 | | Quarry Gauntlet | He wore it to dig the keep's first foundation. | Heroes take 6% less damage; 12% for heroes who have not moved this fight | Stone Gauntlet |
 | | Moss Bell | Rung once, it has been ringing slowly ever since. | Heroes heal 0.4% of their health a second | Moss Amulet, Earthen Bell |
 | | *Two:* +3% hp. | | | |
-| **Vaelkhar, the Dragon King** | Void Shard | A splinter of the sky he flew through to get here. | +6% attack; +12% against the Calamity's guardians | Rift Shard |
+| **Vaelkhar, the Dragon King** | Void Shard | A splinter of the sky he flew through to get here. | +6% attack | Rift Shard |
 | | Dragon-King's Sigil | His seal, on a letter the keep never answered. | Skills charge 10% faster; ultimates charge 10% faster too | Void Sigil |
 | | Doom Helm | Made for his rider. He has never let anyone ride him. | Heroes take 4% less damage, and the foes wait half a second | Doom Helm |
 | | *Two:* the foes wait a third of a second at the start. | | | |
 
-(The old Calamity sets do not line up one to one with the Eidolons: the Star set's pieces are shared between Aurelan and Nivra, and
+(The old sets do not line up one to one with the Eidolons: the Star set's pieces are shared between Aurelan and Nivra, and
 Askel's and Gorm's take two old pieces into one. Every old id has a home: see the conversion table.)
 
 ## The Storied relics (6, the old legendary four reconsidered)
@@ -177,7 +177,7 @@ cursed crown on the road, as now.
 
 ## How existing saves convert
 
-Saved runs keep their relics as a list of ids (`run.relics` in the ordinary run, the tower and the Calamity; the tower's open `offer`; the Pale Lady's lent `relic`; the Calamity clear card's `relics`). One table, `RELIC_RENAMES`
+Saved runs keep their relics as a list of ids (`run.relics` in the ordinary run and the tower; the tower's open `offer`; the Pale Lady's lent `relic`). One table, `RELIC_RENAMES`
 (old id to new id), is applied when each save loads, and duplicates that the merge makes (two old relics into one new one) are dropped
 and **paid back as their price in gold**, so no one loses value. Growing relics start from nothing (a run already under way grows them
 from its next wave). Unknown ids are already skipped by `relicEffects`, so a save from a later version stays safe. No save version bump.
@@ -211,8 +211,8 @@ from its next wave). Unknown ids are already skipped by `relicEffects`, so a sav
 | stormRing | Voltara's Wedding Ring | | | |
 | voidLens | The Calamity's Eye | | | |
 
-(The fortune set moves out of the Calamity into Chapter VI, which the ordinary run and the tower also draw from; a
-Calamity run that held fortune pieces keeps them, converted. The ids can stay the old ones under new names where the relic is the same
+(The fortune set moves into Chapter VI, which the ordinary run and the tower also draw from; a
+run that held fortune pieces keeps them, converted. The ids can stay the old ones under new names where the relic is the same
 thing, which keeps the conversion table short; the ids are never shown.)
 
 ## How the relics are shown
@@ -231,7 +231,7 @@ Most of the new rules are small hooks of the kind the sets already use (`SetHook
 `abilities.ts`). New:
 
 - **Conditions:** no hero fallen yet; a hero at full health; the last hero standing; a boss on the field; the foe under half health; a
-  hero placed on the back row or not yet moved; the foe's kind (beasts, Calamity guardians); the first N seconds of a fight.
+  hero placed on the back row or not yet moved; the foe's kind (beasts); the first N seconds of a fight.
 - **Growing powers:** an optional `run.relicMarks?: Record<string, number>` (waves won, elites felled, heroes fallen, Phoenix rises),
   counted at the wave's end in `run.ts` / `tower.ts`; old saves have none and start at zero.
 - **Prices:** heroes start below full health; foes stronger (the strongest of the wave, bosses, all); prices higher (`market.ts`,
@@ -253,7 +253,7 @@ spend, Ember of the Great Hall for a party with no healer).
 - **Measured.** A new `npm run relic-balance` (in the shape of `npm run balance`): each relic alone, on the same party, against the
   classic armies at hero levels 10, 30 and 60, 40 boards each; the mean waves reached and the win rate, against no relic and against
   today's Whetstone. A Common should land within half a wave of the Whetstone; a Rare up to one wave above; a Storied two. Then the
-  modes as a whole: the tower and the Calamity's sweeps, before and after, to show runs end
+  modes as a whole: the tower's sweeps, before and after, to show runs end
   where they ended before.
 - **The sets.** The chapters' two and three bonuses stay as they are (they were tuned), so the sets' power does not move; only the
   pieces change. The bound echo is new and measured with `--eidolon`.
@@ -290,7 +290,7 @@ Shield), and many relics share a tile.
    *Recommend:* yes; fewer, each different, rather than more repeats.
 2. **Prices: how sharp?** Some relics cost something (start at 90% health, prices up, foes stronger). *Recommend:* yes, shown in red on
    the card so the cost is never a surprise, and Auto (and autoplay) avoids a price it cannot pay.
-3. **The Eidolon reliquaries: Calamity only?** *Recommend:* yes, as the Calamity sets are now; their bound echo only works for an Eidolon
+3. **The Eidolon reliquaries: where the old sets are found only?** *Recommend:* yes, as the old sets are now; their bound echo only works for an Eidolon
    the player has already earned.
 4. **Storied relics that change the rules** (the Book of Names grows with each fallen hero; the Unfinished Chronicle bends the sets).
    *Recommend:* keep both; they are the "story" end of the list and only come from the altar and the cursed crown.
@@ -302,4 +302,4 @@ Shield), and many relics share a tile.
 8. **A relic in the fight:** a small icon over the hero when one fires (the Phoenix, the Medal, the Harness). *Recommend:* yes; it is
    brief, so the fight screen stays clear as asked.
 9. **Build it in one go or two?** *Recommend:* two: first the Chapters and Storied relics with the new card and the conversion (the
-   ordinary run, the tower), then the Eidolon reliquaries and the bound echo for the Calamity.
+   ordinary run, the tower), then the Eidolon reliquaries and the bound echo.

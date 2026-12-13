@@ -11,7 +11,7 @@
 // and checks (the branch only): the final boss plays the full entrance though met; each count is cream-gold on a dark outline, 13 px or
 // more, with enough contrast against what is behind it; no page error.
 import { mkdirSync } from 'node:fs';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const ROOT = process.env.ROOT ?? 'out/web';
 const TAG = process.env.TAG ?? 'after';

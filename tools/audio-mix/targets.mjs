@@ -14,8 +14,8 @@ import { readFileSync } from 'node:fs';
 export const MUSIC_TARGET = {
   // (every loop at the one level since BATTLE-MUSIC-2: the files are mastered to -18 LUFS and play at -30, 6.5 LU under the fight)
   battle: -30, boss: -30,
-  camp: -30, tavern: -30, deploy: -30, tower: -30, calmap: -30, triumph: -30,
-  opening: -30, gorvak: -30, herald2: -30, herald3: -30, herald4: -30, herald5: -30, herald6: -30, comic: -30, solemn: -30, spire: -30, warend: -30,
+  camp: -30, tavern: -30, deploy: -30, triumph: -30,
+  opening: -30, villain: -30, comic: -30, solemn: -30, spire: -30, warend: -30,
   // (the stings, by integrated loudness: the fanfare a touch over the fight, the fall's sting a little under it)
   victory: -23.5, defeat: -25.5,
 };
@@ -26,7 +26,7 @@ export const CUE_TARGET = {
   tap: -40, summon: -28, merge: -27, coin: -30, star: -30, levelUp: -26, coinRecycle: -30, coinClaim: -28, sparkle: -31,
   autoStart: -32, autoStop: -32, autoDone: -29, setChime2: -28, setChime3: -26,
   riseSummon: -27, stingSummon: -22, slam: -25,
-  // the stingers of the tower and the scenes
+  // the stingers of the twists and the scenes
   victory: -24, defeat: -25, steps: -34, twistCurse: -27, twistBlessing: -27, eliteSting: -23,
   sceneBoss: -22, sceneVictory: -22, skill: -30, spell: -30,
   // blows

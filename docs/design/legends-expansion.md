@@ -7,8 +7,7 @@ A design for approval. Nothing in the game changes on this branch. The owner pic
 3. **The Calamity Rises**: a second campaign, played as the monsters.
 
 This document fits all three onto what the game already has: the armies and tiers, the bonds and Sworn pairs, the Hall of Legends
-(`legacy.ts`), the War Horn and the Eidolons, the tavern's fixed seats, the named elites (`eliteFoes.ts`), the boss phases, the Calamity's map
-engine, the wounds, the guest hero and the save's readers. Most of the expansion is
+(`legacy.ts`), the War Horn and the Eidolons, the tavern's fixed seats, the named elites (`eliteFoes.ts`), the boss phases, the wounds, the guest hero and the save's readers. Most of the expansion is
 rules and words. It needs about **55 new images**, about half of one day's image budget (section 6).
 
 ---
@@ -34,7 +33,7 @@ rules and words. It needs about **55 new images**, about half of one day's image
 > *"Morrow the Unburnt is slain by Asha, daughter of Ravi. The staff comes home. The Council's seat is empty. Gash the Lieutenant and
 > Vey of the Thorns both want it."*
 >
-> Later that night you open the black rift in the Rift Sanctuary and play the other side. **The Calamity Rises**, Act II. You command a host
+> Later that night you open the black rift and play the other side. **The Calamity Rises**, Act II. You command a host
 > of orcs and wights against a hero party the AI built from your own roster. Leading your host as general is Gash, the same Gash the War
 > News named an hour ago. The party holding the Dawn Temple is led by **Kofi, the Knight Who Was Passed Over**, the twin the Mantle went
 > past when Kwame named his heir. He has your Knight's kit, and he is very angry.
@@ -82,7 +81,7 @@ The three systems feed each other:
 
 ### 2.1 Who can become a nemesis
 
-- **Bosses**: every army's mid-boss and final boss (`BOSS_IDS`), and the Calamity's six map bosses (`calBoss*`).
+- **Bosses**: every army's mid-boss and final boss (`BOSS_IDS`).
 - **Named elites**: every fighter in `ELITE_FOES` (Gorrak, Ysolde, the Hollow Knight, Sethra and the rest).
 - **Escorts, rarely**: an ordinary foe of an army wave that strikes the **killing blow on a hero** may be named a lieutenant (35%, only
   while a lieutenant seat is free or its holder has Might 1). Most nemeses still start as bosses and elites, as the owner asked, but a
@@ -465,10 +464,9 @@ a candle. Cadets hang off to the side in grey. Section 5.2 covers the screen.
 
 ## 4. The Calamity Rises: the reverse campaign
 
-**The name.** The game already has a mode called the Calamity: the rift-map run whose last boss is Karnok the Calamity. The fiction ties
-them together. In the Calamity Rises you **are** the Calamity: the will behind Karnok, raising the host before he takes form. It is told
-as the **Chronicle of the Fall**, a what-if that the tavern's bard (Lovell) sings, so it never contradicts the main story. The black rift
-in the Rift Sanctuary opens it. See Q1.
+**The name.** In the Calamity Rises you **are** the calamity: the will behind the dark host, raising it against the realm. It is told
+as the **Chronicle of the Fall**, a what-if that the tavern's bard (Lovell) sings, so it never contradicts the main story. A black rift
+opens it. See Q1.
 
 ### 4.1 What it reuses
 
@@ -478,7 +476,7 @@ in the Rift Sanctuary opens it. See Q1.
 | Placing foes | a new `placeFoe` / `unplaceFoe` beside `place` / `unplace` (the renderer still changes the battle only through the sim's functions), plus `Battle.reverse`, which flips one rule: a **timeout is the heroes' win** (they held) |
 | The hero party's placement | the balance bot's deployment (`autoplay.ts`) and party pick (`suggest.ts`); talents from `talentAuto.ts`; spells cast as the bots cast them (`botSpells`) |
 | Sieges | the AI heroes guard a ruler on the keep, and the player's foes come in from the edges along the flow field to the ruler. The player buys each wave |
-| Lands and maps | the seventeen lands, `layoutFor` / `applyLayout`, the weather; the Calamity's map engine (`run.tower`) for the region nodes |
+| Lands and maps | the seventeen lands, `layoutFor` / `applyLayout`, the weather; a new map of region nodes |
 | Foes | `FOES`, `FOE_BANDS`, `ELITE_FOES`, the bosses and their kits and phases |
 | Generals | the Dark Council members (2.5), with their traits and Might |
 
@@ -499,11 +497,11 @@ There are **twelve regions in three acts**, plus the **Dark Citadel** (the volca
     on one flank strip of 2 columns.
 - **Winning both captures the region.** Capture **corrupts the land**: in that region's later fights its weather turns to ash or blight
   (`weatherOf`, looks only), tall grass turns to dead grass, and one shrine becomes a blight pool that hurts heroes. These are terrain
-  kinds the board has, re-skinned. The map shows the region in the Calamity's colours.
+  kinds the board has, re-skinned. The map shows the region in the host's colours.
 - **A stronghold opens** when its act's three regions are taken. It is a **siege** (4.1) of 6 waves on a 24×24 field,
   which the player buys and sends from up to 4 edges.
 
-The campaign is about **30 battles**: two to three weeks of evenings. It is its own save slot (`legends.rise`), as the Calamity's run is.
+The campaign is about **30 battles**: two to three weeks of evenings. It is its own save slot (`legends.rise`).
 
 ### 4.3 The economy
 
@@ -554,7 +552,7 @@ wounded instead of lost, 8); the Black Banner (the general's aura +50%, 8).
 - **Who leads them**:
   - **Act I**: the realm's first defenders. The bearers are your heroes' **founders**, generation I.
   - **Act II**: the **cadet lines**, the heirs passed over at each Passing of the Mantle (3.3), such as "Kofi, the Knight Who Was Passed
-    Over". Each cadet leads a party, has its line's birthright and **hates you** (the Calamity) with a +10% *Wronged* boost. A save with no
+    Over". Each cadet leads a party, has its line's birthright and **hates you** (the calamity) with a +10% *Wronged* boost. A save with no
     cadets yet meets founders instead.
   - **Act III**: **what-if parties**: the fallen Legends as if they had lived, ancestors at their prime. The finale's **Last Keep** is held
     by the player's own current party (`meta.party`), led by the current bearers. These are "the Last Keep's Five", at the act's top band.
@@ -652,10 +650,10 @@ reveals are allowed as the effects rule allows.
 
 ### 5.3 The Calamity Rises: the campaign map (full page)
 
-- **Way in**: the black rift in the Rift Sanctuary (`sanctuaryView.ts`), as the Calamity's rifts are entered (the walk-in transition).
+- **Way in**: a black rift (its place on the home screen to be chosen), entered with a walk-in transition.
 - **Top bar**: Dread · Souls · Hope (a meter in the heroes' gold that fills toward the Rally), and the act.
 - **The map**: the painted realm map (upright, 2:3), with 12 region markers and the Citadel. Captured regions are tinted to the
-  Calamity's colours by a steady colour wash on the painting, not a second map for each state. The act tabs sit across the top
+  host's colours by a steady colour wash on the painting, not a second map for each state. The act tabs sit across the top
   (`menuPick`: I · II · III; locked acts in `.omLock`). The map pans vertically only.
 - **A region card** (a card, "Close"): the land's name, its backdrop thumbnail, the 2 battles (or the siege) as `menuChoice` rows with
   their state and pay, and the defenders ("Held by Kofi, the Knight Who Was Passed Over: Knight, Cleric, Ranger, Gorgon, Sage · Lv 34");
@@ -707,7 +705,7 @@ no pack sprite fits, so the count is a ceiling.
 | 17 | The Calamity Rises | Region markers (raid, ambush, stronghold, captured, Citadel) | 5 | |
 | 18 | The Calamity Rises | Dread, Souls and Hope icons | 3 | |
 | 19 | The Calamity Rises | The Citadel backdrop (cards, deploy hub) | 1 | |
-| 20 | The Calamity Rises | The black rift (Sanctuary) | **0** | The existing rift frames, tinted |
+| 20 | The Calamity Rises | The black rift | **0** | The existing portal frames, tinted |
 | | | **Calamity Rises subtotal** | **10** | |
 | | | **Total new images** | **54** | Allow about 20 retries: **about 75 generations, under one day's budget** |
 
@@ -914,11 +912,9 @@ and the tests it touches, and takes shots at 393×852, 360×780 and 412×915.
 
 ### Phase 10: The War everywhere · S to M
 
-- **Plays as**: nemeses as the Calamity's named elite of a map; the Season's War
+- **Plays as**: the Season's War
   flavour; the Warchief's Head on the trophy wall; the cosmetic name plates in the Spoils.
-- **Files**: `calamity.ts`, `trophyWall.ts`.
-- **Tests**: the Calamity's bot rates within 2 points of 84 / 83 / 65 /
-  45 / 35 / 16.
+- **Files**: `trophyWall.ts`.
 
 **Writing**: about 360 taunts, 90 replies, 270 heir names, 40 heir scenes, 40 Vengeance scenes and 135 heirloom and farewell lines. A
 worker drafts them in batches for the owner to read, as the bond scenes were drafted. The first phase of each system ships with a first
@@ -930,8 +926,8 @@ batch, and the rest follow.
 
 Each has a recommendation; the build plan assumes it.
 
-1. **The reverse campaign's name.** The game already has "the Calamity" (the rift-map mode). *Recommendation:* **The Calamity Rises**,
-   told as the bard's what-if *Chronicle of the Fall*, in which the player is the will behind Karnok. It ties the two and contradicts no
+1. **The reverse campaign's name.** *Recommendation:* **The Calamity Rises**,
+   told as the bard's what-if *Chronicle of the Fall*, in which the player is the will behind the dark host. It contradicts no
    story. The alternative is a new name, such as *The Black Banner*.
 2. **Should the Nemesis War touch Normal?** *Recommendation:* yes, from the Undead Legion's first clear, at **half Might** on Normal, so
    new players meet named foes early (the War is the expansion's hook) without a wall. Full effect from Hard.

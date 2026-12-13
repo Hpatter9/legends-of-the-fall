@@ -94,11 +94,9 @@ block; nor does a summon. The AI's new picks are the heroes' only.
 | Orcs Legendary 55 | 84%, 14.8 | 86%, 14.9 |
 | A fresh party's first wave lost, 500 saves | 6 | 7 |
 | Daily, 120 dates, fresh save (with hearts / none) | 83% / 63% | 83% / 63% |
-| Calamity, 100 runs, mean maps (reached map 2 / cleared) | 1.84 (80 / 4) | 1.84 (79 / 6) |
 | Spire, 96 runs, mean floors, castle full / none | 89.3 / 82.7 | 88.6 / 83.0 |
 
-(The armies' and spire's cells are `SAVES=96 node tools/merge-two/run.mjs`, as batches 4 and 5; the daily `npm run daily-rate -- --days 120`;
-the Calamity `node tools/boss-big/run.mjs calamity --seeds 100`. The
+(The armies' and spire's cells are `SAVES=96 node tools/merge-two/run.mjs`, as batches 4 and 5; the daily `npm run daily-rate -- --days 120`. The
 armies' party (Knight, Paladin, Archer, Warlock, Cleric) has none of the four retuned ultimates.)
 
 The two DEX saves measured one at a time (level-30 parity, 12,000 teams; the Fire Wizard has the Wall of Fire, the Queen Dragoon the breaths):
@@ -122,7 +120,7 @@ the same (+4.2 to +4.4, −4.5 to −4.8).
   cooldowns, the fill and perception; STR's "climbs a step higher" is back.
 - **The first wave** (`armies`): seeds 100 to 123 (both codes win all 24). Over 500 saves a fresh party loses its first wave 7 times here and
   6 on batch 5's code; seed 36, in the old window, is one of the seven, a close fight that the Archer's step back turns.
-- **Re-recorded:** every identity scenario (`spells-identity`: army f76ccfc3, armyFoes f36c8b82, bosses dae9a64f, calamity 3aa3b446, daily 4254748f, field1 392597b5, field1Others 5828b6e0, field30 12598187, field30Others c96281c2, heroes10 260564c4, heroes10Others 17eed86d, heroes1 923e83d2, heroes1Others 4718f845, heroes30 24a11513, heroes30Others 46987872, lands ca4f1ce0, spells 0445658a, tower 07522e4a; `ailments-identical`: army d7da8ae8, armyFoes 29d733d0, bosses 85bc0f6e, calamity 8638915a, daily be916c2e, field1 0fbf64a7, field30 e9196ebf, lands 0a1bce75, spells b4a3a947, tower 7874beb1), each fight with a hero moving.
+- **Re-recorded:** every identity scenario (`spells-identity`: army f76ccfc3, armyFoes f36c8b82, bosses dae9a64f, daily 4254748f, field1 392597b5, field1Others 5828b6e0, field30 12598187, field30Others c96281c2, heroes10 260564c4, heroes10Others 17eed86d, heroes1 923e83d2, heroes1Others 4718f845, heroes30 24a11513, heroes30Others 46987872, lands ca4f1ce0, spells 0445658a, tower 07522e4a; `ailments-identical`: army d7da8ae8, armyFoes 29d733d0, bosses 85bc0f6e, daily be916c2e, field1 0fbf64a7, field30 e9196ebf, lands 0a1bce75, spells b4a3a947, tower 7874beb1), each fight with a hero moving.
 
 ## Determinism and saves
 

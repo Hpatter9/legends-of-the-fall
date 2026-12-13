@@ -67,7 +67,6 @@ PR #874 (`art/consistency-pass-1`, unrequested) is merged into `claude/review-87
 
 ## Not shot
 
-- The Calamity's map, where the rogue and twist icons are drawn: the old UI tool's Calamity scenes fail on main and on the PR alike (a tool fault).
 - The trophy wall's card: a tutorial covers it, and its change is a small CSS restyle.
 
 The icons are judged from the contact sheets.

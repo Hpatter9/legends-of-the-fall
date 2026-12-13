@@ -13,7 +13,7 @@
 // stay too, as do quests already done. Pure rules: no Pixi, no DOM.
 
 import { armyById, armyUnlocked, ARMIES } from './armies';
-import { chestsFor } from './tower';
+import { chestsFor } from './oldClimb';
 import { mixSeed } from './rng';
 import type { Meta, StashChest } from './meta';
 

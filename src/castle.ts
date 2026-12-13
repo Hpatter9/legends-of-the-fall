@@ -302,13 +302,12 @@ export class CastleScene {
 
   /** CASTLE-SHOP: Hester's news on the Shop (the Heroes tab's mark): her coin while the day's stock is unseen or a trader visits, the
    *  trader's colour on it, and the words for a reader. */
-  setShopNews(news: { fresh: boolean; visitor: 'dealer' | 'caravan' | null }): void {
+  setShopNews(news: { fresh: boolean; visitor: 'caravan' | null }): void {
     const b = this.shopButton;
     if (!b) return;
     setBadge(b, news.fresh || news.visitor ? { kind: 'shop' } : null);
-    b.classList.toggle('dealer', news.visitor === 'dealer');
     b.classList.toggle('caravan', news.visitor === 'caravan');
-    b.setAttribute('aria-label', `Shop: Hester’s Stall${news.visitor ? `; ${news.visitor === 'dealer' ? 'the Gloaming Dealer' : 'Rustam Saffar’s caravan'} is there` : news.fresh ? '; new stock' : ''}`);
+    b.setAttribute('aria-label', `Shop: Hester’s Stall${news.visitor ? '; Rustam Saffar’s caravan is there' : news.fresh ? '; new stock' : ''}`);
   }
 
   setCodexWaiting(waiting: boolean): void {

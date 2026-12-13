@@ -1,14 +1,13 @@
 // The page's audio parts, each an audiorective AudioProcessor: `CueSynth` makes the synthesised effects, `BusMixer` holds
-// the buses (music, sfx, ui, ambience) and the master with its limiter, and `MusicPlayer` plays the looped tracks with
-// the tower acts' colour (a low-pass ceiling, a pace and a drone for each act; a battle's music stays steady). They know nothing of the
-// sim or the DOM; `sound.ts` creates them through the engine and is the page's API. Not imported by the tests.
+// the buses (music, sfx, ui, ambience) and the master with its limiter, and `MusicPlayer` plays the looped tracks (a battle's
+// music stays steady). They know nothing of the sim or the DOM; `sound.ts` creates them through the engine and is the page's API. Not imported by the tests.
 
 import { AudioProcessor, type SchedulableParam } from '@audiorective/core';
 import { Limiter } from '@audiorective/effects';
 import type { Cue } from './soundRules';
 import { EPIC_INFO, bakeTrack, type Baked } from './musicBake';
 import { SCENE_TRACKS, STEMS, stemLevels, type Stem } from './musicScore';
-import { BED_HIGHPASS_HZ, BED_LIMIT_DB, MASTER_LIMIT_DB, OPEN_HZ, STING_FADE_S, colourOf, compressorMakeupDb, duckTc, fadeCurve, musicColour } from './audioRules';
+import { BED_HIGHPASS_HZ, BED_LIMIT_DB, MASTER_LIMIT_DB, OPEN_HZ, STING_FADE_S, compressorMakeupDb, duckTc, fadeCurve } from './audioRules';
 import { SYNTH_OF, epicOf, loadEpic, loadSting, type MusicId, type StingId } from './epicMusic';
 import { trackGain } from './audioMix';
 
@@ -1066,16 +1065,8 @@ export const SOUNDS: Record<Cue, (s: Voices, t: number) => void> = {
 };
 /* -------------------------------------------------------------- the music */
 
-/** How loud a drone sits against the tracks (it is under them). */
-const DRONE_SCALE = 0.35;
 /** A synthesised track's stems are mixed as a fight at its height had them (`stemLevels`): the full band, the same all battle. */
 const FULL_BAND = 1;
-
-/** One act's drone as it plays: its fade gain (the one thing that changes while it sounds) and how to let it go. */
-interface DroneNow {
-  fade: GainNode;
-  stop: () => void;
-}
 
 /** A track as it plays: a looping source and a level for each stem, all started at the same instant so they stay in step,
  *  behind one fade for the whole track. */
@@ -1102,15 +1093,12 @@ export async function bakeMusic(id: MusicId): Promise<Baked> {
 const KEEP_BAKED = 3;
 
 /** The music: three baked tracks (`musicBake.ts`; played as buffers, so no media element takes the phone's audio focus)
- *  crossfaded into one low-pass that closes to the tower act's ceiling, and a drone under the tracks for the tower's acts.
- *  A battle's track plays at one steady level and tone (the fight's tension no longer colours it: `musicColour`); a track
- *  can be asked for at a lower level (the victory's triumph bed). Everything leaves through `output`, to the mixer's music bus. */
+ *  crossfaded into one low-pass, left open. A battle's track plays at one steady level and tone (the fight's tension no
+ *  longer colours it: docs/notes/battle-music.md); a track can be asked for at a lower level (the victory's triumph bed). Everything leaves through `output`, to the mixer's music bus. */
 export class MusicPlayer extends AudioProcessor<{ cutoff: SchedulableParam }> {
   private readonly baked = new Map<MusicId, Promise<Baked>>();
   private readonly loops = new Map<MusicId, Loop>();
-  /** The tracks whose sound came from an epic file: they take no colour from the tower's act. A track with a file counts as
-   *  one before it is decoded (so the act's colour never touches it while it loads); `synth` holds those that fell back. */
-  private readonly epic = new Set<MusicId>();
+  /** The tracks that fell back to the synthesised stand-in (their file would not decode). */
   private readonly synth = new Set<MusicId>();
   private readonly stingBufs = new Map<StingId, Promise<AudioBuffer>>();
   /** A sting is sounding: the music waits (`current` is what it will go back to) until `stingTimer` lets it. */
@@ -1120,18 +1108,13 @@ export class MusicPlayer extends AudioProcessor<{ cutoff: SchedulableParam }> {
   private stingNow: { src: AudioBufferSourceNode; gain: GainNode; id: StingId } | null = null;
   /** Counts the stings asked for, so a sting's file decoded after another was asked for (or after it was stopped) stays silent. */
   private stingAsks = 0;
-  private droneAct: number | null = null;
   private readonly out: GainNode;
   private readonly lowpass: BiquadFilterNode;
-  private readonly droneOut: GainNode;
-  private noise: AudioBuffer | null = null;
-  private drone: DroneNow | null = null;
   /** Whether the music plays at all (the Music volume is not Off): when not, nothing is baked or sounding. */
   private enabled = true;
-  /** The track playing (or the last that was, while the page is hushed), the level it is wanted at (1 is full) and the tower act. */
+  /** The track playing (or the last that was, while the page is hushed) and the level it is wanted at (1 is full). */
   current: MusicId | null = null;
   level = 1;
-  act: number | null = null;
 
   /** `bake` makes a track's stems; the page's is the offline renderer, a test's can be a stand-in. */
   constructor(
@@ -1141,7 +1124,6 @@ export class MusicPlayer extends AudioProcessor<{ cutoff: SchedulableParam }> {
   ) {
     const out = new GainNode(ac, { gain: 1 });
     const lowpass = new BiquadFilterNode(ac, { type: 'lowpass', frequency: OPEN_HZ, Q: 0.6 });
-    const droneOut = new GainNode(ac, { gain: 1 });
     super(ac, ({ param }) => ({
       params: {
         cutoff: param({ default: OPEN_HZ, bind: lowpass.frequency }),
@@ -1149,9 +1131,7 @@ export class MusicPlayer extends AudioProcessor<{ cutoff: SchedulableParam }> {
     }));
     this.out = out;
     this.lowpass = lowpass;
-    this.droneOut = droneOut;
     lowpass.connect(out);
-    droneOut.connect(out);
   }
 
   get output(): AudioNode {
@@ -1166,8 +1146,7 @@ export class MusicPlayer extends AudioProcessor<{ cutoff: SchedulableParam }> {
       // (a bake that fails is forgotten, so the next ask tries again)
       p.catch(() => this.baked.delete(track));
       p.then((b) => {
-        if (EPIC_INFO.has(b)) this.epic.add(track);
-        else this.synth.add(track);
+        if (!EPIC_INFO.has(b)) this.synth.add(track);
       }, () => {});
       this.baked.set(track, p);
     }
@@ -1180,21 +1159,6 @@ export class MusicPlayer extends AudioProcessor<{ cutoff: SchedulableParam }> {
       if (this.baked.size <= KEEP_BAKED) break;
       if (id !== this.current && !this.loops.has(id)) this.baked.delete(id);
     }
-  }
-
-  /** Whether a track is (or, not yet decoded, will be) played from its epic file. */
-  private isEpic(track: MusicId): boolean {
-    return this.epic.has(track) || (!!epicOf(track) && !this.synth.has(track));
-  }
-
-  /** Whether the track now playing (or wanted) came from an epic file. */
-  private get epicNow(): boolean {
-    return this.current !== null && this.isEpic(this.current);
-  }
-
-  /** The tower act that colours the music: none under an epic track. */
-  private get colourAct(): number | null {
-    return this.epicNow ? null : this.act;
   }
 
   /** Bakes a track ahead of its being needed (the battle's, once the town is playing), when the music is on. */
@@ -1259,12 +1223,11 @@ export class MusicPlayer extends AudioProcessor<{ cutoff: SchedulableParam }> {
     const loop: Loop = { fade, trim, stems: {} };
     const rules = info ? 'town' : SYNTH_OF[track];
     const levels = stemLevels(rules, FULL_BAND);
-    const rate = musicColour(info ? null : this.act).rate;
     for (const stem of STEMS) {
       const buffer = baked[stem];
       if (!buffer) continue;
       const gain = new GainNode(ac, { gain: levels[stem] });
-      const src = new AudioBufferSourceNode(ac, { buffer, loop: true, playbackRate: rate });
+      const src = new AudioBufferSourceNode(ac, { buffer, loop: true });
       // (an epic file loops a window of itself: see `LOOP_START`)
       if (info) {
         src.loopStart = info.loop[0];
@@ -1317,8 +1280,6 @@ export class MusicPlayer extends AudioProcessor<{ cutoff: SchedulableParam }> {
     const prev = this.current;
     this.current = track;
     this.level = level;
-    this.applyColour(true);
-    this.startDrone();
     if (!this.enabled || this.holding) return;
     this.play(track, prev, fadeS);
   }
@@ -1335,8 +1296,6 @@ export class MusicPlayer extends AudioProcessor<{ cutoff: SchedulableParam }> {
         for (const t of SCENE_TRACKS) if (t !== track && t !== prev) this.baked.delete(t);
         this.trimBaked();
         this.begin(track, baked, fadeS);
-        this.applyColour(true);
-        this.startDrone();
       },
       () => {
         /* (no offline rendering here: the game plays on in silence) */
@@ -1409,109 +1368,14 @@ export class MusicPlayer extends AudioProcessor<{ cutoff: SchedulableParam }> {
     }
   }
 
-  /** The tower act whose colour the music takes (null for none): the low-pass ceiling, the pace and the drone. */
-  setAct(act: number | null): void {
-    if (act === this.act) return;
-    this.act = act;
-    this.applyColour(false);
-    this.startDrone();
-  }
-
-  /** Moves the low-pass and the stems' pace to where the act puts them (a battle's track is not moved by the fight). */
-  private applyColour(snap: boolean): void {
-    if (!this.current) return;
-    const colour = musicColour(this.colourAct);
-    const t = this.ac.currentTime;
-    this.params.cutoff.setTargetAtTime(colour.cutoff, t, snap ? 0.3 : 0.6);
-    const loop = this.loops.get(this.current);
-    if (loop) for (const part of Object.values(loop.stems)) part.src.playbackRate.setTargetAtTime(colour.rate, t, 1);
-  }
-
   /** The page is out of sight. The caller suspends the context, which holds every loop where it is, so there is nothing to do. */
   hush(): void {}
 
   /** The page is back: the caller resumes the context and the loops carry on. */
   wake(): void {}
 
-  /* ------------------------------------------------------------ the drone */
-
-  /** Starts the current act's drone (fading in over the old one's fade-out), or just lets the old one go for no act. */
-  private startDrone(): void {
-    // (nothing changes when the act the drone is for has not: an epic track has no drone)
-    if (this.colourAct === this.droneAct && (this.drone || this.colourAct === null)) return;
-    this.droneAct = this.colourAct;
-    const old = this.drone;
-    this.drone = null;
-    if (old) {
-      const t = this.ac.currentTime;
-      old.fade.gain.cancelScheduledValues(t);
-      old.fade.gain.setTargetAtTime(0, t, FADE_S / 3);
-      setTimeout(old.stop, FADE_S * 1000 * 1.5);
-    }
-    const colour = colourOf(this.colourAct);
-    if (colour) this.drone = this.makeDrone(colour.drone);
-  }
-
-  private makeDrone(spec: NonNullable<ReturnType<typeof colourOf>>['drone']): DroneNow {
-    const ac = this.ac;
-    const t = ac.currentTime;
-    const fade = new GainNode(ac, { gain: 0 });
-    fade.gain.setTargetAtTime(spec.level * DRONE_SCALE, t, FADE_S / 3);
-    fade.connect(this.droneOut);
-    // (the voices swell and fall together under one slow tremolo)
-    const swell = new GainNode(ac, { gain: 1 - spec.swell.depth / 2 });
-    const lfo = new OscillatorNode(ac, { frequency: spec.swell.hz });
-    const lfoDepth = new GainNode(ac, { gain: spec.swell.depth / 2 });
-    lfo.connect(lfoDepth).connect(swell.gain);
-    const lp = new BiquadFilterNode(ac, { type: 'lowpass', frequency: spec.hz, Q: 0.7 });
-    lp.connect(swell).connect(fade);
-    const nodes: (OscillatorNode | AudioBufferSourceNode)[] = [lfo];
-    for (const v of spec.voices) {
-      for (const cents of v.detune ? [-v.detune, v.detune] : [0]) {
-        const o = new OscillatorNode(ac, { type: v.type, frequency: v.hz, detune: cents });
-        o.connect(new GainNode(ac, { gain: v.gain / (v.detune ? 2 : 1) })).connect(lp);
-        nodes.push(o);
-      }
-    }
-    if (spec.wind) {
-      const w = spec.wind;
-      const src = new AudioBufferSourceNode(ac, { buffer: this.noiseBuffer(), loop: true });
-      const band = new BiquadFilterNode(ac, { type: 'bandpass', frequency: w.hz, Q: w.q });
-      const sweepLfo = new OscillatorNode(ac, { frequency: w.sweepHz });
-      sweepLfo.connect(new GainNode(ac, { gain: w.sweep })).connect(band.frequency);
-      src.connect(band).connect(new GainNode(ac, { gain: w.gain })).connect(swell);
-      nodes.push(src, sweepLfo);
-    }
-    for (const n of nodes) n.start(t);
-    return {
-      fade,
-      stop: () => {
-        for (const n of nodes) {
-          try {
-            n.stop();
-          } catch {
-            /* (already stopped) */
-          }
-        }
-        fade.disconnect();
-      },
-    };
-  }
-
-  /** Two seconds of white noise, made once (for the wind). */
-  private noiseBuffer(): AudioBuffer {
-    if (!this.noise) {
-      const n = this.ac.sampleRate * 2;
-      this.noise = this.ac.createBuffer(1, n, this.ac.sampleRate);
-      const d = this.noise.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    }
-    return this.noise;
-  }
-
   destroy(): void {
     if (this.stingTimer) clearTimeout(this.stingTimer);
-    this.drone?.stop();
     for (const track of [...this.loops.keys()]) this.release(track, 0.01);
     super.destroy();
   }

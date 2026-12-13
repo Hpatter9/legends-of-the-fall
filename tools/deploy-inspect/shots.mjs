@@ -11,7 +11,7 @@
 //   npm run web && node tools/deploy-inspect/shots.mjs     (SIZES=393 picks some; CLIP=1 also films the 393 walk-through as an mp4)
 import { mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const ROOT = process.env.ROOT ?? 'out/web';
 const OUT = process.env.OUT ?? 'docs/samples/deploy-inspect';

@@ -4,7 +4,7 @@
 // - What it touches: damage only, every kind a hero is credited with (its blows, its skills, its ailments' ticks, its summons' blows, read
 //   through `creditOf`). Not ailments' chances, not crowd control, not healing.
 // - Where: an army run's waves (`Battle.foeArmy`, set by `startStage` for an army run), never a duel (its ~60% band is tuned without it,
-//   DUEL-FAIR), never the daily, the Calamity or a quest.
+//   DUEL-FAIR), never the daily or a quest.
 // - The switch: `ARMY_WEAKNESS.on` (as `TRAIT_PERKS`): off, the fights play out exactly as before, for the recorded fights and the measures.
 //
 // Deterministic: no stream is drawn from. Pure rules: no Pixi, no DOM.

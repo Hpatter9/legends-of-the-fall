@@ -9,7 +9,6 @@ import { portrait } from './render/sheets';
 import { heroArtUrl } from './ultMoment';
 import { lookPicture } from './castle';
 import type { SiteId } from './sim/castle';
-import portalUrl from './art/calmap/portal.png';
 import { openScreen } from './screens';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -23,12 +22,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 function artOf(card: EndCard): HTMLElement {
   const a = card.art;
   const frame = el('div', `rvArt rv-${a.kind}`);
-  if (a.kind === 'portal') {
-    // (the Calamity map's portal: a strip of 16 frames, turned slowly; still with reduced motion)
-    const p = el('div', 'rvPortal');
-    p.style.backgroundImage = `url(${portalUrl})`;
-    frame.append(p);
-  } else if (a.kind === 'unit') {
+  if (a.kind === 'unit') {
     const def = UNITS[a.unit];
     if (def) frame.append(portrait(def.sheet, 144));
   } else {

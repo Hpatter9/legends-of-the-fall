@@ -3,11 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { roman } from '../src/sim/roman';
-import { modesHidden, namesHiddenMode, setModesHidden } from '../src/sim/hiddenModes';
 import { LOADING_TIPS } from '../src/quipData';
 import { modeOpen } from '../src/sim/modeUnlock';
 import { newMeta } from '../src/sim/meta';
-import { sceneList, sceneOfHiddenMode } from '../src/sim/sceneRules';
+import { sceneList } from '../src/sim/sceneRules';
 import { FOE_ENTRIES, whereMet } from '../src/sim/codex';
 import { ALL_HEROES } from '../src/sim/units';
 import { ARMIES } from '../src/sim/armies';
@@ -24,29 +23,16 @@ test('a hero\'s card number is a true Roman numeral for every hero', () => {
   for (let n = 1; n <= Math.max(100, ALL_HEROES.length); n++) assert.match(roman(n), /^(C|XC|L?X{0,3}|XL)(IX|IV|V?I{0,3})$/, `${n}`);
 });
 
-test('while the modes are hidden no loading tip names them, and plenty of tips are left', () => {
-  assert.equal(modesHidden(), true);
-  const shown = LOADING_TIPS.filter((t) => !namesHiddenMode(t));
-  assert.ok(shown.length >= 20);
-  assert.ok(shown.length < LOADING_TIPS.length, 'some tips are about the modes');
-  for (const t of shown) assert.doesNotMatch(t, /Calamity/);
-  // (STAND-GONE: no tip names the Last Stand at all)
-  for (const t of LOADING_TIPS) assert.doesNotMatch(t, /Last Stand/);
-  setModesHidden(false);
-  assert.equal(namesHiddenMode('the Calamity waits'), false, 'nothing is held back once the modes are shown');
-  setModesHidden(true);
+test('no loading tip names a mode that is gone, and plenty of tips are left', () => {
+  assert.ok(LOADING_TIPS.length >= 20);
+  // (STAND-GONE: no tip names the Last Stand; CALAMITY-GONE: nor the Calamity)
+  for (const t of LOADING_TIPS) assert.doesNotMatch(t, /Last Stand|Calamity/);
 });
 
-test('the Scenes list of a new save shows no scene of a hidden mode', () => {
+test('the Scenes list of a new save shows no scene of a mode that is gone', () => {
   const rows = sceneList(newMeta(9));
   assert.ok(rows.length > 5);
-  for (const r of rows) {
-    assert.doesNotMatch(r.text, /Calamity|Last Stand|Ascension|first elite/, r.id);
-    assert.equal(sceneOfHiddenMode(r.id), false, r.id);
-  }
-  setModesHidden(false);
-  assert.ok(sceneList(newMeta(9)).some((r) => /Calamity/.test(r.text)), 'they come back with the modes');
-  setModesHidden(true);
+  for (const r of rows) assert.doesNotMatch(r.text, /Calamity|Last Stand|Ascension|first elite/, r.id);
 });
 
 test('where a foe is met names no hidden mode for a foe of the armies', () => {
@@ -97,14 +83,12 @@ test('after a clear the armies screen opens on the army it opened', async () => 
   assert.equal(armiesFocusAfterClear('orcs', undefined, false), undefined);
 });
 
-test('what only a hidden mode gives is not offered while it is hidden, and comes back with it', async () => {
-  const { achievementShown, HIDDEN_MODE_LEGENDS, legendShown, sourcelessLegends, trophyShown } = await import('../src/sim/hiddenModes');
-  const SOURCELESS_LEGENDS = sourcelessLegends();
+test('what only the Calamity or the old spire gave is no longer offered: achievements, the bestiary, Vaelkhar\'s chain, the legends', async () => {
   const { ACHIEVEMENTS } = await import('../src/sim/achievements');
-  const { allMilestones, gotOf, shownEntries, totalOf, entryOfHiddenMode } = await import('../src/sim/codex');
+  const { allMilestones, gotOf, shownEntries, totalOf } = await import('../src/sim/codex');
   const { CHAINS } = await import('../src/sim/eidolonChainData');
-  const { listedChains } = await import('../src/sim/eidolonChains');
   const { LEGEND_LIST } = await import('../src/sim/legendBases');
+  const { legendShown, SOURCELESS_LEGENDS } = await import('../src/sim/legends');
   const { canOffer } = await import('../src/sim/quests');
   const { questById } = await import('../src/sim/questData');
   const { DAILY_WAVES } = await import('../src/sim/daily');
@@ -112,46 +96,28 @@ test('what only a hidden mode gives is not offered while it is hidden, and comes
   // the achievements: no run a player can start reaches wave 20, so the wave-20 and wave-30 ones went with the old endless mode (STAND-GONE)
   assert.ok(Math.max(DAILY_WAVES, ...ARMIES.map((a) => a.waves.length)) < 20);
   for (const id of ['stage20', 'stage30']) assert.ok(!ACHIEVEMENTS.some((a) => a.id === id), id);
-  assert.equal(achievementShown('stage10', []), true);
-  // the bestiary: every entry counted can be met, so the last reward can be reached
+  // the bestiary: every entry counted can be met, so the last reward can be reached (CALAMITY-GONE: no herald is listed)
   assert.ok(shownEntries().every((e) => e.class === 'common' || e.class === 'boss'));
+  // (the named elites keep their entries for their card, met now only as the Council's lieutenants, but are not listed or counted)
+  assert.deepEqual(FOE_ENTRIES.filter((e) => !shownEntries().includes(e)).map((e) => e.class), FOE_ENTRIES.filter((e) => e.class === 'elite').map(() => 'elite'));
   assert.equal(totalOf('bestiary'), shownEntries().length);
-  const all = { ...m, codex: { met: FOE_ENTRIES.flatMap((e) => e.defs), kills: {} } };
+  const all = { ...m, codex: { met: [...FOE_ENTRIES.flatMap((e) => e.defs), 'calBoss1'], kills: {} } };
   assert.equal(gotOf(all, 'bestiary'), totalOf('bestiary'), 'a herald met before is not counted over the total');
   assert.equal(allMilestones().find((x) => x.id === 'bestiary100')!.need, shownEntries().length);
-  // the trophies: the heralds' empty plaques wait; the armies' bosses hang
-  assert.equal(trophyShown('calamity', false), false);
-  assert.equal(trophyShown('calamity', true), true);
-  assert.equal(trophyShown('spire', false), true);
-  // Vaelkhar's chain opens with the Calamity cleared: not listed until begun
-  const vael = CHAINS.find((c) => c.opens.kind === 'calCleared')!;
-  assert.ok(vael);
-  assert.ok(!listedChains(m).includes(vael));
-  assert.equal(listedChains(m).length, CHAINS.length - 1);
-  assert.ok(listedChains({ ...m, quests: { active: [], offers: [], done: [], chains: { [vael.id]: { part: 0, progress: 0 } } } } as never).includes(vael), 'a save that had begun it keeps it');
-  // the legends that wait in a mode
-  for (const id of HIDDEN_MODE_LEGENDS) {
+  // Vaelkhar's chain opened with the Calamity cleared: it went with it
+  assert.ok(!CHAINS.some((c) => c.id === 'vaelkhar'));
+  // the legends of the old spire and the Calamity, and Gravesong of the old endless mode, have no source left: listed only for a save that
+  // found one (STAND-GONE, CALAMITY-GONE)
+  for (const id of SOURCELESS_LEGENDS) {
     assert.ok(LEGEND_LIST.some((l) => l.id === id), `${id} is a legend`);
-    assert.equal(legendShown(id, false), false);
-    assert.equal(legendShown(id, true), true);
+    assert.equal(legendShown(id, false), false, id);
+    assert.equal(legendShown(id, true), true, id);
   }
-  for (const l of LEGEND_LIST.filter((x) => !HIDDEN_MODE_LEGENDS.includes(x.id) && !SOURCELESS_LEGENDS.includes(x.id))) assert.doesNotMatch(l.legend!.source, /spire|Calamity|Vaelkhar/, l.id);
-  // (STAND-GONE: a legend with no source left is listed only for a save that found it, whatever is hidden; LONG-ROAD 2 gave Gravesong one
-  //  again, the Long Road's sixth waystone, so it is listed)
-  for (const id of SOURCELESS_LEGENDS) assert.equal(legendShown(id, false), false, id);
-  assert.equal(legendShown('gravesong', false), true);
+  for (const l of LEGEND_LIST.filter((x) => !SOURCELESS_LEGENDS.includes(x.id))) assert.doesNotMatch(l.legend!.source, /spire|Calamity|Vaelkhar/, l.id);
+  // (LONG-ROAD 2: Gravesong has a source again, the Long Road's sixth waystone, so it is listed)
+  assert.equal(legendShown('gravesong', false), true, 'Gravesong is the Long Road\'s');
   // the two quests whose first step is in a mode are never offered to a save that could not have done it
   for (const id of ['musterStandard', 'keepOneRun']) assert.equal(canOffer(m, questById(id)!), false, id);
-  // and all of it is back when the modes are
-  setModesHidden(false);
-  assert.equal(totalOf('bestiary'), FOE_ENTRIES.length);
-  assert.ok(FOE_ENTRIES.some((e) => e.class === 'elite') && !FOE_ENTRIES.some(entryOfHiddenMode));
-  assert.equal(trophyShown('calamity', false), true);
-  assert.equal(listedChains(m).length, CHAINS.length);
-  // (LONG-ROAD 2: Gravesong has a source again, the Long Road's sixth waystone, so it is listed whatever is hidden)
-  assert.equal(legendShown('gravesong', false), true, 'Gravesong is the Long Road\'s');
-  assert.equal(legendShown('helmSevenWinters', false), true);
-  setModesHidden(true);
 });
 
 test('one word for a hero\'s merge level, and the chest and the shop say what they mean', async () => {
@@ -218,8 +184,8 @@ test('the Castle opens at 6 stars; the Chapel, and the spellbook with it, still 
   assert.equal(chapelOpen({ ...newMeta(7), works: { id: 'chapel', level: 1, doneAt: 1 } }), true);
 });
 
-test('the old endless mode\'s and the hidden Calamity\'s stones are moved to the daily and the Legendary first clear; the Calamity\'s go back as it is shown: the total never doubles', async () => {
-  const { CALAMITY_SHARE, GONE_SHARE, MOVED_STONES, hiddenStoneShare, movedStones, setStonesMoved } = await import('../src/sim/hiddenModes');
+test('the old endless mode\'s and the Calamity\'s stones are moved to the daily and the Legendary first clear: the total never doubles', async () => {
+  const { CALAMITY_SHARE, GONE_SHARE, MOVED_STONES, hiddenStoneShare, movedStones, setStonesMoved } = await import('../src/sim/movedStones');
   // (LONG-ROAD: with the Long Road on, the old endless mode's part is no longer moved (the road's waystones pay it); these checks are the
   //  modes' own, with the road off, and the road's part is checked at the end)
   const { LONG_ROAD } = await import('../src/sim/roadSave');
@@ -231,7 +197,7 @@ test('the old endless mode\'s and the hidden Calamity\'s stones are moved to the
   assert.deepEqual(MOVED_STONES, { daily: 1, legend: 8, warband: 1 });
   assert.ok(MOVED_STONES.warband < MOVED_STONES.legend, 'a Warband beaten again pays at a lower rate');
   assert.equal(GONE_SHARE + CALAMITY_SHARE, 1);
-  // the Calamity hidden: the whole share
+  // the road off: the whole share
   assert.equal(hiddenStoneShare(), 1);
   assert.equal(chestStones({ at: 3, daily: 20261110, bonus: 1 }), DAILY_CHEST_STONES + 1 + MOVED_STONES.daily);
   const open = (c: Record<string, unknown>): number => {
@@ -248,24 +214,14 @@ test('the old endless mode\'s and the hidden Calamity\'s stones are moved to the
   assert.equal(open({ at: FIRST_CLEAR_CHEST[4], tier: 4, conquest: true, half: true }), again + MOVED_STONES.warband, 'a Warband\'s chest');
   assert.equal(open({ at: 10, tier: 3 }), gold, 'an army\'s own star chest is untouched');
   assert.equal(open({ at: FIRST_CLEAR_CHEST[2], tier: 2, first: true }), CHEST_STONES[FIRST_CLEAR_CHEST[2]], 'and so is another tier\'s first clear');
-  // the Calamity shown again, the road off: only the old endless mode's part is moved, a whole stone at a time, each chest in turn
-  setModesHidden(false);
-  assert.equal(hiddenStoneShare(), GONE_SHARE);
-  let gone = 0;
-  for (let k = 0; k < 1000; k++) gone += movedStones('daily', k);
-  assert.equal(gone, Math.round(1000 * MOVED_STONES.daily * GONE_SHARE));
-  let goneLegends = 0;
-  for (let k = 0; k < 10; k++) goneLegends += movedStones('legend', k);
-  assert.equal(goneLegends, Math.round(10 * MOVED_STONES.legend * GONE_SHARE));
-  setModesHidden(true);
-  // each part is its own: the parts of the two add up to the whole, so the Calamity back takes only its part away
+  // each part is its own: the parts of the two add up to the whole
   for (const k of ['daily', 'legend', 'warband'] as const) assert.equal(Math.round(MOVED_STONES[k] * GONE_SHARE) + Math.round(MOVED_STONES[k] * CALAMITY_SHARE), MOVED_STONES[k], k);
   // the tools' switch
   setStonesMoved(false);
   assert.equal(movedStones('daily'), 0);
   setStonesMoved(true);
   assert.equal(movedStones('daily'), MOVED_STONES.daily);
-  // (LONG-ROAD: the road on, both modes hidden: only the Calamity's part is moved, a whole stone at a time, each chest in turn, so a run
+  // (LONG-ROAD: the road on: only the Calamity's part is moved, a whole stone at a time, each chest in turn, so a run
   //  of chests holds the share itself)
   LONG_ROAD.on = true;
   assert.equal(hiddenStoneShare(), CALAMITY_SHARE);

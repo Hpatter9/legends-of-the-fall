@@ -38,7 +38,6 @@ import { scenarioHashes } from '../tools/status-fx/logs';
 import { AILMENT_SWITCH } from '../src/sim/ailments';
 import recorded from './fixtures/ailment-logs.json';
 import { ARMIES } from '../src/sim/armies';
-import { CAL_SCALE } from '../src/sim/calamity';
 import { DAILY_ANSWER } from '../src/sim/modes';
 import { KITS } from '../src/sim/abilities';
 import { BOSS_BIG } from '../src/sim/bossAttacks';
@@ -148,6 +147,9 @@ RUNE_FLOOR.on = false;
 // wear a rune from wave 2; every other scenario keeps its hash)
 // (RUNE-FLOAT, the owner's six rune kinds, half the drops and a bag of six, docs/notes/rune-float.md, re-recorded `daily` (a7a9402c), `tower`
 // (c9fcc4c5) and `calamity` (a1a393b2) alone: the scenarios whose heroes wear runes; every other scenario keeps its hash)
+// (CALAMITY-GONE, the Calamity removed from the game: its scenario, `calamity`, and the old spire's, `tower`, which ran on the Calamity's
+// map engine, went with it; every other scenario keeps its hash. The `armyFoes` band still meets the Calamity's fifth boss, laid back for that
+// scenario alone, `tools/status-fx/recordedFoes.ts`. The notes above name the two scenarios as they were.)
 test('with the new ailments off, every mode plays as it did before the ailment model', () => {
   const was = AILMENT_SWITCH.on;
   const infernal = ARMIES.find((a) => a.id === 'infernal') as unknown as { start: number };
@@ -156,17 +158,15 @@ test('with the new ailments off, every mode plays as it did before the ailment m
   const yokai = ARMIES.find((a) => a.id === 'yokai') as unknown as Strength;
   const golems = ARMIES.find((a) => a.id === 'golems') as unknown as Strength;
   const undead = ARMIES.find((a) => a.id === 'undead') as unknown as { start: number };
-  const late = { yokai: { ...yokai }, golems: golems.start, undead: undead.start, calStart: CAL_SCALE.start };
+  const late = { yokai: { ...yokai }, golems: golems.start, undead: undead.start };
   const plague = KITS.shambler.ultimate!.tuned!;
-  const tuned = { start: infernal.start, bossHp: CAL_SCALE.bossHp, ult: DAILY_ANSWER.ult, plague: plague.power };
+  const tuned = { start: infernal.start, ult: DAILY_ANSWER.ult, plague: plague.power };
   AILMENT_SWITCH.on = false;
   infernal.start = 10;
   Object.assign(yokai, { start: 12.5, mid: { hp: 2200, atk: 52 }, last: { hp: 2500, atk: 50 } });
   golems.start = 12.7;
-  // (SPELLS-RETUNE raised the Undead Legion's start and the Calamity's, docs/notes/spells-retune.md: put back to the strengths recorded)
+  // (SPELLS-RETUNE raised the Undead Legion's start, docs/notes/spells-retune.md: put back to the strength recorded)
   undead.start = 1.48;
-  CAL_SCALE.start = 0.435;
-  CAL_SCALE.bossHp = 1;
   DAILY_ANSWER.ult = 0.17;
   plague.power = 0.99;
   BOSS_BIG.on = false;
@@ -185,8 +185,6 @@ test('with the new ailments off, every mode plays as it did before the ailment m
     Object.assign(yokai, late.yokai);
     golems.start = late.golems;
     undead.start = late.undead;
-    CAL_SCALE.start = late.calStart;
-    CAL_SCALE.bossHp = tuned.bossHp;
     DAILY_ANSWER.ult = tuned.ult;
     plague.power = tuned.plague;
   }

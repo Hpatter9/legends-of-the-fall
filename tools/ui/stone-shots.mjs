@@ -145,30 +145,6 @@ await group('stash', async (page) => {
   await home(page); await shot(page, 'stash');
   await ev(page, () => document.querySelector('.csChest')?.click()); await page.waitForTimeout(2600); await shot(page, 'chest');
 }, { extra: { stash: [{ army: 'orcs', at: 3, tier: 0, seed: 1001 }, { army: 'orcs', at: 5, tier: 1, seed: 1002 }, { army: 'undead', at: 3, tier: 0, seed: 1003 }], armies: { orcs: { best: 8, won: 8, clears: 1, stars: { 8: 2 }, met: { 0: 7, 1: 3 }, chests: [3, 5] }, undead: { best: 5, won: 0, clears: 0, stars: {}, met: { 0: 2 } } } } });
-// the tower and the Calamity
-await group('calamity', async (page) => {
-  await home(page);
-  await ev(page, () => document.getElementById('hmCalamity').click()); await page.waitForTimeout(800); await shot(page, 'calamity-pick');
-  await ev(page, () => { for (const b of document.querySelectorAll('.cvCard .primary')) b.click(); }); await page.waitForTimeout(3000); await shot(page, 'calamity-map');
-});
-await group('tower', async (page) => {
-  await home(page);
-  await ev(page, () => document.querySelector('.hmCard:has(b)')?.click());
-  await ev(page, () => { const g = window.__game; g.home.close?.(); });
-  await page.waitForTimeout(300);
-  await ev(page, () => { const b = [...document.querySelectorAll('#home button, #home .hmCard')].find((x) => /Tower/.test(x.textContent)); b?.click(); });
-  await page.waitForTimeout(2200); await shot(page, 'tower');
-});
-await group('shop', async (page) => {
-  await home(page);
-  await ev(page, () => { const b = [...document.querySelectorAll('#home button, #home .hmCard')].find((x) => /Tower/.test(x.textContent)); b?.click(); });
-  await page.waitForTimeout(2000);
-  await ev(page, () => { const g = window.__game; const t = g.run.tower; for (const n of t.map) if (n.row === 0) n.kind = 'shop'; g.towerView.open(g.run); });
-  await page.waitForTimeout(500);
-  await ev(page, () => { const g = window.__game; const i = g.run.tower.map.findIndex((n) => n.row === 0); document.querySelectorAll('.rtNode')[i].click(); });
-  await page.waitForTimeout(200); await ev(page, () => document.querySelector('.rtGo')?.click());
-  await page.waitForTimeout(900); await shot(page, 'shop');
-});
 await group('daily', async (page) => {
   await home(page);
   await ev(page, () => { const b = [...document.querySelectorAll('#home button, #home .hmCard')].find((x) => /Daily/.test(x.textContent)); b?.click(); });
@@ -181,36 +157,6 @@ await group('gacha', async (page) => {
 });
 
 // ---- the second pass: every other screen, overlay and confirm ----
-const towerOpen = async (page) => {
-  await home(page);
-  await ev(page, () => { const b = [...document.querySelectorAll('#home button, #home .hmCard')].find((x) => /Tower/.test(x.textContent)); b?.click(); });
-  await page.waitForTimeout(2000);
-};
-// a row-0 node turned into `kind` (with a twist if asked), picked, and its card or info shown
-const node = async (page, kind, twist, go = true) => {
-  await ev(page, ([k, t]) => { const g = window.__game; for (const n of g.run.tower.map) if (n.row === 0) { n.kind = k; if (t) n.twist = t; } g.towerView.open(g.run); }, [kind, twist]);
-  await page.waitForTimeout(500);
-  await ev(page, () => { const g = window.__game; const i = g.run.tower.map.findIndex((n) => n.row === 0); document.querySelectorAll('.rtNode')[i].click(); });
-  await page.waitForTimeout(300);
-};
-await group('tower-nodes', async (page) => {
-  await towerOpen(page);
-  await node(page, 'elite'); await shot(page, 'tower-elite');
-  await node(page, 'fight', 'lava'); await shot(page, 'tower-twist');
-  await ev(page, () => document.querySelector('.rtGo')?.click()); await page.waitForTimeout(3500); await shot(page, 'twist-banner');
-});
-for (const [name, kind] of [['campfire', 'campfire'], ['recruit-node', 'recruit'], ['treasure', 'treasure'], ['mystery', 'mystery']]) {
-  await group(name, async (page) => {
-    await towerOpen(page); await node(page, kind);
-    await ev(page, () => document.querySelector('.rtGo')?.click()); await page.waitForTimeout(1200); await shot(page, name);
-    if (kind === 'treasure') { await ev(page, () => [...document.querySelectorAll('.rtCard button, #towerMap button')].find((b) => /open|take|chest/i.test(b.textContent))?.click()); await page.waitForTimeout(900); await shot(page, 'relic-pick'); }
-  });
-}
-await group('tower-confirm', async (page) => {
-  await towerOpen(page);
-  await ev(page, () => document.querySelector('.rtLink')?.click()); await page.waitForTimeout(500); await shot(page, 'confirm-abandon');
-  await ev(page, () => [...document.querySelectorAll('.asumCard button, .cfCard button, button')].reverse().find((b) => /Abandon|Yes|End/i.test(b.textContent))?.click()); await page.waitForTimeout(1500); await shot(page, 'tower-summary');
-});
 await group('equip2', async (page) => {
   await home(page); await tab(page, 'heroes');
   await ev(page, () => window.__game.home.openSheet('knight')); await page.waitForTimeout(600);

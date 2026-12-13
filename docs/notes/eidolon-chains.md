@@ -33,9 +33,9 @@ streams, and the chains draw nothing at all.
   or `calCleared`), whether it ends in a trial, its parts (`ChainPart`: a goal of the quests' own kinds, the giver's words as it begins,
   its piece and its pay), its prologue (a `Scene` in the cinematics' shape, a new `Moment` kind `eidolon`) and its binding's beats
   (`BindingBeat`: times, the beat, who speaks and the words). All plain data, so the general shot layer can take them over.
-- **The rails for chains 2 to 6** (Nivra, Aurelan, Voltara, Gorm, Vaelkhar): each has its giver from the design (a frost-bitten hunter,
-  Gwen, the Crown, Duchess, a voice in the rift), what opens it (the Beast Packs, the Wildwood, the Labyrinth and the Infernal Host
-  cleared, the Calamity cleared once), `trial: true`, and no parts yet: **a chain with no parts is never offered**, so each later batch
+- **The rails for chains 2 to 5** (Nivra, Aurelan, Voltara, Gorm): each has its giver from the design (a frost-bitten hunter,
+  Gwen, the Crown, Duchess), what opens it (the Beast Packs, the Wildwood, the Labyrinth and the Infernal Host
+  cleared), `trial: true`, and no parts yet: **a chain with no parts is never offered**, so each later batch
   writes its parts, pieces, prologue and binding and it opens by itself.
 - **The trials** (EIDOLON-TRIAL, the owner's call): a chain with `trial: true` whose trial is written in `src/sim/eidolonTrials.ts` (one
   `TrialDef`: the Eidolon as a boss, its kit, its great attacks, its second form, the arena and the lines) has a fourth step after its

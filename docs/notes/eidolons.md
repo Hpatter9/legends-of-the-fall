@@ -18,7 +18,7 @@ call; it went before release (RELEASE-TRIM, `release-trim.md`). `bindEidolon` is
 - `Meta.eidolons?: { horn, bound?, chosen?, calls?, seen?, confirmed? }`, optional (`readEidolons`: an older save has an empty horn; unknown
   ids dropped; the fill kept between 0 and 1000). No version bump.
 - Fills to `HORN_FULL` 1000. `hornGain(HornFight)`: a boss wave won **+100** (an army's mid-boss or last boss, the daily's two, a quest
-  battle's, a Calamity guardian or spire boss node), a Calamity or spire elite **+25** (the design's table), each ordinary foe slain **+1**
+  battle's), an elite **+25** (the design's table), each ordinary foe slain **+1**
   (fallen foes that are not bosses or elites; their adds count), an auto-replay **half**. A fight lost, a practice daily or practice quest
   battle (`counts: false`), and a fight in which an Eidolon was called add nothing. `hornFightOf(run, stage, b, won, auto)` reads it from a
   settled wave; the page adds it in its settle (`main.ts`) and shows "War Horn +100 · 740/1000" or "The War Horn is full" on the wave card.
@@ -34,8 +34,7 @@ call; it went before release (RELEASE-TRIM, `release-trim.md`). `bindEidolon` is
   and none waits); `applyOrders` resolves it at the start of the next tick (`strikeEidolon`) and logs it, so `replayLog` plays it again.
   **Once a fight**.
 - **The strike** (`STRIKE`, `struckAs`): a set share of full health, not a blow (no dodge, shield, guard or defence; no kit spares it; no
-  kill credit): ordinary foes fall; elites (`ELITE_FOES`) and mid-bosses **65%**; last bosses **45%**; Calamity guardians (`calBoss*`)
-  **40%**; a being in its trial **25%** (its adds fall). Foes still to come are untouched. Events: `{ kind: 'eidolon', phase: 'call' |
+  kill credit): ordinary foes fall; elites (`ELITE_FOES`) and mid-bosses **65%**; last bosses **45%**; a being in its trial **25%** (its adds fall). Foes still to come are untouched. Events: `{ kind: 'eidolon', phase: 'call' |
   'done' }` and `hit` events `by: 0` with `eidolon: true`.
 - **The riders** (`RIDER`; the design's riders by element, on the new six): Askel, the foes' half of the board burns 6 s (3x3 zones, a
   fifth of the strongest hero's attack a second) and the heroes +15% attack for 10 s; Nivra, every foe left frozen 5 s, a boss slowed by

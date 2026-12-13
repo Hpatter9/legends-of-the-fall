@@ -4,7 +4,7 @@
 // fielded heroes at each grade) at waves 5, 10 and 15. Run on two trees (before and after a change) to compare.
 //
 //   node tools/merge-two/run.mjs orcs:4:55 infernal:0:55          SAVES (default 24) tries a cell
-//   node tools/merge-two/run.mjs early:beasts:20 spire:max         the starting five at a level (no castle or talents); the spire's climb
+//   node tools/merge-two/run.mjs early:beasts:20                   the starting five at a level (no castle or talents)
 import '../joint/off';
 import { ARMIES, armyById } from '../../src/sim/armies';
 import { armyRules } from '../../src/sim/armyStars';
@@ -19,9 +19,8 @@ import { armyRun, boostOf, finish, isBossRun, noteFight, startStage, gradeBoost,
 import { autoDeploy, autoRound } from '../../src/sim/autoplay';
 import { ratingOf } from '../../src/sim/stars';
 import { heroStats, learn, tierNodes } from '../../src/sim/talents';
-import { maybeSpells, playArmy, playTower, savedAt } from '../autoplay';
+import { maybeSpells, playArmy, savedAt } from '../autoplay';
 import { HEROES } from '../../src/sim/units';
-import { startedMeta } from '../../src/sim/meta';
 import * as run_ from '../../src/sim/run';
 
 // (GB=1,1.4,1.9,2.8 tries other grade multipliers: a tuning run, nothing is written; only on a tree that has `GRADE_BOOST`)
@@ -77,21 +76,6 @@ for (const cell of process.argv.slice(2)) {
     let won = 0;
     for (let i = 0; i < SAVES; i++) if (playArmy(savedAt(Number(levelS), HEROES, i + 1), tierS, 900 + i, HEROES).cleared) won++;
     console.log(`${cell}\tclear ${Math.round((100 * won) / SAVES)}%`);
-    continue;
-  }
-  // (`spire:none` or `spire:max`: the spire climbed by the greedy player from a fresh save, with no castle or a full one)
-  if (id === 'spire') {
-    const castle = newCastle();
-    if (tierS === 'max') for (const b of Object.keys(BUILDINGS) as BuildingId[]) castle[b] = maxLevel(b);
-    const floors: number[] = [];
-    let boss = 0;
-    for (let save = 1; save <= SAVES; save++) {
-      const r = playTower(startedMeta(save), mixSeed(save, 0x5917), undefined, castle, 90);
-      floors.push(r.floors);
-      if (r.bosses > 0) boss++;
-    }
-    floors.sort((a, b) => a - b);
-    console.log(`${cell}\tfloors p25/median/p75/p90 ${[0.25, 0.5, 0.75, 0.9].map((q) => floors[Math.floor(floors.length * q)]).join("/")} mean ${(floors.reduce((a, b) => a + b, 0) / SAVES).toFixed(1)}\tfirst act boss ${Math.round((100 * boss) / SAVES)}%`);
     continue;
   }
   const tier = Number(tierS);

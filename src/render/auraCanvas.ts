@@ -1,5 +1,5 @@
 // The awakened aura on a 2D canvas, for every place that draws heroes without Pixi: the canvas scenes (the camp, the
-// tavern, the summoning hall, the Calamity map, the party tableau) call `drawAura` behind and in front of the hero they
+// tavern, the summoning hall, the party tableau) call `drawAura` behind and in front of the hero they
 // paint, and the menus' pictures (the roster cards, the dossier, the Rank up card, the awakening panel) `wearAura`: two
 // canvases laid behind and over the picture, drawn by one shared animation loop. Same parts, same placing
 // (`auraPlace.ts`) and same atlas (`auraArt.ts`) as the fight's aura.

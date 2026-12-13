@@ -5,7 +5,6 @@
 
 import { allRunes, runeName } from './runes';
 import { chestKind } from './armyStars';
-import { ORES } from './awakenMats';
 import { RARITY_NAMES } from './equipment';
 import { heroName } from './heroNames';
 import type { Meta } from './meta';
@@ -14,13 +13,13 @@ import type { Run } from './run';
 import { TOMES, TOME_SIZES, type TomeSize } from './tomes';
 
 /** What kind of thing a gain is: its icon and colour on the card. */
-export type GainKind = 'joined' | 'recruit' | 'chest' | 'gear' | 'relic' | 'shard' | 'unlockShard' | 'tome' | 'stone' | 'ore';
+export type GainKind = 'joined' | 'recruit' | 'chest' | 'gear' | 'relic' | 'shard' | 'unlockShard' | 'tome' | 'stone';
 
 /** One line of the card's gains: a thing and how many of it the wave brought in. */
 export interface WaveGain {
   kind: GainKind;
   /** What tells one of a kind from another (and picks its icon): a gear's `slot:tier`, a relic's id, a hero kind, a tome size, a
-   *  chest's kind, an ore's trait, an item's base. */
+   *  chest's kind, an item's base. */
   id: string;
   name: string;
   n: number;
@@ -35,7 +34,6 @@ export interface GainSnap {
   items: number[];
   relics: string[];
   roster: number[];
-  towerOres: number;
   stash: number;
   stones: number;
   tomes: Partial<Record<TomeSize, number>>;
@@ -50,7 +48,6 @@ export function snapGains(m: Meta, run: Run): GainSnap {
     runes: run.runes ? allRunes(run.runes).map((r) => r.id) : [],
     relics: [...(run.relics ?? [])],
     roster: run.roster.map((h) => h.id),
-    towerOres: run.tower?.ores?.length ?? 0,
     stash: m.stash.length,
     stones: m.stones ?? 0,
     tomes: { ...(m.tomes ?? {}) },
@@ -62,7 +59,7 @@ export function snapGains(m: Meta, run: Run): GainSnap {
 
 const CHEST_NAMES: Record<string, string> = { bronze: 'Bronze chest', silver: 'Silver chest', gold: 'Gold chest', mythic: 'Mythic chest', daily: 'Daily chest' };
 /** The order the card lists them in: new heroes first, then chests and gear, then the smaller things. */
-const ORDER: readonly GainKind[] = ['joined', 'recruit', 'chest', 'gear', 'relic', 'unlockShard', 'shard', 'tome', 'stone', 'ore'];
+const ORDER: readonly GainKind[] = ['joined', 'recruit', 'chest', 'gear', 'relic', 'unlockShard', 'shard', 'tome', 'stone'];
 
 /** The gains since `was`, grouped (two of the same thing are one line, ×2) and in the card's order. The army's rift ores and caches
  *  are left out: the card's own ore row shows them. Nothing is changed. */
@@ -91,21 +88,19 @@ export function gainsSince(was: GainSnap, m: Meta, run: Run): WaveGain[] {
   for (const [k, n] of Object.entries(m.shards)) add({ kind: 'shard', id: k, name: `${heroName(k)} shard`, n: n - (was.shards[k] ?? 0) });
   for (const s of TOME_SIZES) add({ kind: 'tome', id: s, name: TOMES[s].name, n: (m.tomes?.[s] ?? 0) - (was.tomes[s] ?? 0) });
   add({ kind: 'stone', id: 'stone', name: 'Summoning stone', n: (m.stones ?? 0) - was.stones });
-  for (const d of run.tower?.ores?.slice(was.towerOres) ?? []) if (ORES[d.trait]) add({ kind: 'ore', id: d.trait, name: ORES[d.trait].name, n: d.n });
   return [...out.values()].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
 }
 
-/** A gain in words: "Steel Blade (Rare)", "Silver chest ×2", "3 Hexquartz". */
+/** A gain in words: "Steel Blade (Rare)", "Silver chest ×2". */
 export function gainText(g: WaveGain): string {
   const rare = g.rarity ? ` (${RARITY_NAMES[g.rarity]})` : '';
-  if (g.kind === 'ore') return `${g.n} ${g.name}`;
   if (g.kind === 'joined') return `${g.name} joins`;
   return `${g.name}${rare}${g.n > 1 ? ` ×${g.n}` : ''}`;
 }
 
-/** The run's own lines of what a wave found (`run.found`) that the gains do not already show: the gear, relics and ores are listed
+/** The run's own lines of what a wave found (`run.found`) that the gains do not already show: the gear and relics are listed
  *  as gains, and the gold is in the pay line, so what is left is the rest (a choice of relics waiting on the map, say). */
 export function otherFinds(found: readonly string[], gains: readonly WaveGain[]): string[] {
-  const names = gains.filter((g) => g.kind === 'gear' || g.kind === 'relic' || g.kind === 'ore').map((g) => g.name);
+  const names = gains.filter((g) => g.kind === 'gear' || g.kind === 'relic').map((g) => g.name);
   return found.filter((f) => !/\bgold from\b/.test(f) && !names.some((n) => f.startsWith(`${n} (`) || f.startsWith(`the ${n} (`) || f.startsWith(`the ${n.replace(/^The /, '')} (`) || (/^\d+ /.test(f) && f.replace(/^\d+ /, '') === n)));
 }

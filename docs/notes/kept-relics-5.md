@@ -18,7 +18,7 @@ There is no `GEAR` switch any more. 213 files change: about 1,150 lines in and 7
 - **Fight and pieces:** the set and Legend powers (`setPowers.ts`), renown (`legendRenown.ts`), and wear and repairs. Equip, swap, combine, stash, cart, enchant, reforge and patch go too.
 - **Hester:** her gear, sell, repair and enchant shelves.
 - **The Smithy:** its rooms (the Field Anvil, Patchwork, the Master's Mark). It can no longer be built.
-- **Gear rewards:** gear in chests, the chest shop, the caravan, the Dealer, the tower and a Calamity clear.
+- **Gear rewards:** gear in chests, the chest shop and the caravan.
 - **Run finds:** a run's finds coming home as pieces.
 - **Other:** the gear advice and the gear lines on the info card.
 - **Tools:** `gear-balance`, the gear shot tools and the economy day.
@@ -36,7 +36,6 @@ There is no `GEAR` switch any more. 213 files change: about 1,150 lines in and 7
 Every other gear roll was the last draw on its stream. The 0.735 code and this one were run side by side on the same inputs. They came out the same for:
 - the caravans, Hester's stock and lines;
 - the chests, the daily chest and the shop's chests;
-- a Calamity clear's pay;
 - loading a save with gear.
 
 **Changed on purpose:**
@@ -58,9 +57,8 @@ They also did not move with phase 4's retune of Legendary and Mythic. No recorde
 
 **The words.** The run's relics are **Boons** wherever the game says so:
 - a Boon's card ("Boon" over its name);
-- the Calamity's map, its chests, shops, elites and summary;
-- the road's events, the satchel, the run's spoils and the Calamity's clear;
-- the Sanctuary's elite, the Boon Hoarder achievement and the quip;
+- the road's events, the satchel and the run's spoils;
+- the Boon Hoarder achievement and the quip;
 - the Unfinished Chronicle ("one more Boon") and the note on the strip.
 
 The code keeps its names (`relics.ts`, `RELICS`, `run.relics`), so saves read as before. The king's relics stay **relics**, and so do their shards and the Relic Altar.

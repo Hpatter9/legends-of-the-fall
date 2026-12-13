@@ -28,7 +28,7 @@ def grid(items, cols, w, h, title, out):
 P = f'{BASE}/393x852'
 places = [('Fight', 'fight'), ('Cinematic (awakening)', 'scene3'), ('Camp (Battle tab)', 'camp'),
           ('Dossier', 'dossier'), ('Rank up card', 'rankup'),
-          ('Awakening burst', 'awaken-burst'), ('War council', 'party'), ('Summoning hall', 'hall'), ('Calamity map', 'calmap')]
+          ('Awakening burst', 'awaken-burst'), ('War council', 'party'), ('Summoning hall', 'hall')]
 grid([(l, f'{P}/{n}.png') for l, n in places], 6, 393, 852, 'AWAKEN-002 · class auras in the game (393x852)', 'docs/samples/awaken-auras-places.png')
 grid([(f'{n} {s}', f'{BASE}/{s}/{n}.png') for n in ['fight', 'dossier', 'camp'] for s in ['360x780', '393x852', '412x915']], 9, 360, 780,
      'AWAKEN-002 · the three phone sizes', 'docs/samples/awaken-auras-sizes.png')

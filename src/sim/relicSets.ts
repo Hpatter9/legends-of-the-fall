@@ -1,5 +1,5 @@
 // Relic sets: the keep's own relics grouped into its six Chapters (RELICS-2: The Founding, The Long Winter, The Burning, The Night Watch,
-// The Hunt, The Treasury), and the Calamity's five sets. Owning two of a set gives a small bonus and three a strong one (the three keeps
+// The Hunt, The Treasury), and the Eidolons' reliquaries. Owning two of a set gives a small bonus and three a strong one (the three keeps
 // the two's); the Unfinished Chronicle counts one more for each set begun. A bonus is either plain numbers, folded into the relics' effects like any relic's, or a small
 // hook the fight reads (`SetHooks`: burning blows, a first-hit chill, healing, bleeding crits). A run with no set pieces has no
 // bonus, so it plays exactly as before. Pure rules: no Pixi, no DOM, no randomness.
@@ -46,7 +46,7 @@ export interface RelicSet {
   three: SetTier;
 }
 
-/** The Eidolons' relics (RELICS-3): three things each great being left in the world, found only in the Calamity. Icons: `render/items.ts`.
+/** The Eidolons' relics (RELICS-3): three things each great being left in the world, found only in the old Calamity (CALAMITY-GONE: no run draws them now; a run that holds one keeps it). Icons: `render/items.ts`.
  *  Several rules are fight hooks (`RelicHooks`, `relicFight.ts`); the lore is for the relic card. */
 const e = (id: string, name: string, lore: string, text: string, effects: Relic['effects'], more: Partial<Relic> = {}): Relic => ({ id, name, lore, text, effects, rarity: 'eidolon', ...more });
 export const SET_RELICS: Record<string, Relic> = {
@@ -71,7 +71,7 @@ export const SET_RELICS: Record<string, Relic> = {
   quarryGauntlet: e('quarryGauntlet', 'Quarry Gauntlet', "He wore it to dig the keep's first foundation.", 'heroes take 5% less damage; 10% for heroes who have not moved this fight', { guard: 0.05, hooks: { stillGuard: 0.05 } }),
   mossBell: e('mossBell', 'Moss Bell', 'Rung once, it has been ringing slowly ever since.', 'heroes heal 0.5% of their health a second', { hooks: { regen: 0.005 } }),
   // ---- Vaelkhar, the Dragon King
-  voidShard: e('voidShard', 'Void Shard', 'A splinter of the sky he flew through to get here.', "+8% attack; +12% against the Calamity's guardians", { atk: 1.08, hooks: { guardianAtk: 0.12 } }),
+  voidShard: e('voidShard', 'Void Shard', 'A splinter of the sky he flew through to get here.', '+8% attack', { atk: 1.08 }),
   dragonSigil: e('dragonSigil', "Dragon-King's Sigil", 'His seal, on a letter the keep never answered.', 'skills charge 15% faster; ultimates charge 15% faster too', { charge: 1.15, hooks: { ultPace: 0.15 } }),
   doomHelm: e('doomHelm', 'Doom Helm', 'Made for his rider. He has never let anyone ride him.', 'heroes take 6% less damage, and the foes wait half a second', { guard: 0.06, first: 500 }),
 };
@@ -123,7 +123,7 @@ export const SETS: Record<string, RelicSet> = {
     three: { text: '+10 gold for every win, and +3% hp', fx: { gold: 10, hp: 1.03 } },
   },
 };
-// (the Eidolons' six reliquaries, RELICS-3: three relics each, the Calamity only. Two give a small bonus in the Eidolon's element; all three
+// (the Eidolons' six reliquaries, RELICS-3: three relics each, drawn by no run since CALAMITY-GONE. Two give a small bonus in the Eidolon's element; all three
 // give the bound echo: while that Eidolon answers the War Horn, the horn fills 25% faster this run and its rider lasts half as long again)
 const echo = (name: string): SetTier => ({ echo: true, text: `the bound echo: while ${name} answers the War Horn, it fills 25% faster, and ${name}'s rider lasts half as long again` });
 Object.assign(SETS, {

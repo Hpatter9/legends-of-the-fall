@@ -1,7 +1,7 @@
 // LONG-ROAD (docs/notes/long-road-1.md): what a save keeps of the Long Road, read safely (an old save has none). On its own so the meta's
 // reader does not pull in the road's rules. Pure: no Pixi, no DOM.
 
-/** The road's switch (on: the Long Road is in the game). Here, with the save's fields, so the hidden modes' stones (`hiddenModes.ts`) can
+/** The road's switch (on: the Long Road is in the game). Here, with the save's fields, so the moved stones' rule (`movedStones.ts`) can
  *  read it without the road's rules. */
 export const LONG_ROAD = { on: true };
 

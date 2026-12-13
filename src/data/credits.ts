@@ -34,7 +34,7 @@ export const PLAYER_CREDITS: Readonly<Record<CreditGroup, readonly PlayerCredit[
     {
       work: 'Original art made for Legends of the Last Keep.',
       // (RELEASE-ART: the release's pieces, named for players)
-      includes: ['The opening backdrop and the loading poster', 'The castle’s buildings, the Summoning Sanctum, the Hall of Heroes and the Eidolon Shrine among them', 'Hester, her visitors and the Gloaming Dealer', 'The speech bubble, the battle panel, the class sigils and the menu icons', 'The daily chest, the achievement medals and the codex', 'The Orc Chieftain, the Bone Captain, the Minotaur Champion and the Gorgon Queen', 'The Golem Forge, the treant, the wraith, the decoy, the wolves and Duchess the goat', 'The king’s banner on the War Council', 'The war table: its map, its army miniatures and its pieces', 'The Hero Field’s spirit plain and the war table’s quest notes', 'The quest board and its papers', 'The gold coin, the chests, the XP tomes, the summoning’s dais and the small icons', 'The battlefields’ traps, creatures and set pieces, the trait perks’ summons and Ilyra’s guardian'],
+      includes: ['The opening backdrop and the loading poster', 'The castle’s buildings, the Summoning Sanctum, the Hall of Heroes and the Eidolon Shrine among them', 'Hester and her visitors', 'The speech bubble, the battle panel, the class sigils and the menu icons', 'The daily chest, the achievement medals and the codex', 'The Orc Chieftain, the Bone Captain, the Minotaur Champion and the Gorgon Queen', 'The Golem Forge, the treant, the wraith, the decoy, the wolves and Duchess the goat', 'The king’s banner on the War Council', 'The war table: its map, its army miniatures and its pieces', 'The Hero Field’s spirit plain and the war table’s quest notes', 'The quest board and its papers', 'The gold coin, the chests, the XP tomes, the summoning’s dais and the small icons', 'The battlefields’ traps, creatures and set pieces, the trait perks’ summons and Ilyra’s guardian'],
     },
     {
       work: 'Free pixel-art packs: backgrounds, tilesets, props and icons',
@@ -55,17 +55,13 @@ export const PLAYER_CREDITS: Readonly<Record<CreditGroup, readonly PlayerCredit[
         'Free Post-Apocalyptic Pixel Art Game Backgrounds',
         'Free Moon Pixel Game Backgrounds',
         'Abandoned Places Background Collection',
-        'Free Mountain Peak Pixel Art Backgrounds',
         'Free Pixel Art Cloud and Sky Backgrounds',
-        'Free Seamless Pixel Art Cloudscape for Game Projects',
-        'Free Clouds Pixel Art Asset Pack',
         'Fantasy 2D Battlegrounds',
         'Free Undead Tileset Top-Down Pixel Art',
         'Free Fields Tileset',
         'Free Rocks pixel art pack',
         'Rocky Area Objects',
         'Village Tileset for top-down defence',
-        'Free Top-Down Pixel Art Cave Objects',
         'Crystal Caves 2D platformer tileset',
         'Free 2D Top-Down Pixel Dungeon Asset Pack',
         'Free Bridges Top-Down Pixel Art Asset Pack',
@@ -76,7 +72,7 @@ export const PLAYER_CREDITS: Readonly<Record<CreditGroup, readonly PlayerCredit[
       ],
     },
     {
-      work: 'DawnLike 16x16 tileset: item, relic, equipment and map icons, and the road’s birds',
+      work: 'DawnLike 16x16 tileset: item, relic and equipment icons, and the road’s birds',
       author: 'DragonDePlatino, on DawnBringer’s palette',
       licence: 'CC-BY 4.0',
       credit: true,
@@ -84,7 +80,6 @@ export const PLAYER_CREDITS: Readonly<Record<CreditGroup, readonly PlayerCredit[
     },
     { work: '5000 Pixel Effects', author: 'blueberry', licence: 'Free for games, credit appreciated', link: 'https://blueberry-assets.itch.io' },
     { work: 'Super Pixel Effects Gigapack (Free Version)', author: 'unTied Games', licence: 'Free version' },
-    { work: 'PVFX Foundry: the rift portal and landing dust', author: 'Pixel VFX Studio', licence: 'CC0 1.0' },
     {
       // (PIXELLAB-ART: PixelLab is a tool, not a pack: the pictures are the game's own, made with it from the game's art)
       work: 'Pixel art made for the game with PixelLab',
@@ -131,14 +126,14 @@ export const PLAYER_CREDITS: Readonly<Record<CreditGroup, readonly PlayerCredit[
   ],
   Music: [
     {
-      work: 'Blackmoor Colossus, Woodland Fantasy, The Dark Amulet, Wasteland Showdown, Tactical Pursuit, Soliloquy and Enchanted Festival',
+      work: 'Blackmoor Colossus, Woodland Fantasy, Soliloquy and Enchanted Festival',
       author: 'Matthew Pablo',
       licence: 'CC-BY 3.0',
       credit: true,
       link: 'https://www.matthewpablo.com',
     },
     {
-      work: 'Briefing Theme (from Unused Music), Iron Wasteland, You won the battle but not the war, and Confrontation',
+      work: 'Briefing Theme (from Unused Music), You won the battle but not the war, and Confrontation',
       author: 'Alexandr Zhelanov',
       licence: 'CC-BY 4.0',
       credit: true,
@@ -146,14 +141,11 @@ export const PLAYER_CREDITS: Readonly<Record<CreditGroup, readonly PlayerCredit[
     },
     // (MUSIC-REDO: the new score's tracks)
     { work: 'Heroes Theme and Return', author: 'Alexandr Zhelanov', licence: 'CC-BY 3.0', credit: true, link: 'https://opengameart.org/users/alexandr-zhelanov' },
-    { work: 'A Darkness Opus', author: 'Alexandr Zhelanov', licence: 'OGA-BY 3.0 (attribution)', credit: true, link: 'https://opengameart.org/content/a-darkness-opus' },
     { work: 'Boss Battle Music', author: 'Juhani Junkala (SubspaceAudio)', licence: 'CC0' },
     { work: 'Medieval: Victory Theme, Medieval: Defeat Theme, Fantasy: Lament for a Warrior’s Soul and Medieval: Minstrel Dance', author: 'RandomMind', licence: 'CC0' },
-    { work: 'Dark Castle - Part I', author: 'Umplix', licence: 'CC0' },
     { work: 'Unexplored (short version)', author: 'TAD', licence: 'CC0' },
-    { work: 'Epic Trial', author: 'Eldritch Grim', licence: 'CC0' },
-    { work: 'Boss Battle #2 [Symphonic Metal], #6 [Metal Alternate], #7 [Metal], #8 [Metal], #9 [Metal] and 10 [Metal]', author: 'nene', licence: 'CC0' },
-    { work: 'Victory Fanfare (with Thalon) and Crystal Cave & Mysterious Ambience', author: 'cynicmusic (Alex Smith, The Cynic Project)', licence: 'CC0' },
+    { work: 'Boss Battle #2 [Symphonic Metal], #6 [Metal Alternate], #8 [Metal] and #9 [Metal]', author: 'nene', licence: 'CC0' },
+    { work: 'Victory Fanfare (with Thalon)', author: 'cynicmusic (Alex Smith, The Cynic Project)', licence: 'CC0' },
     { work: 'No Hope', author: 'Cleyton Kauffman', licence: 'CC0' },
     { work: 'Spooky Waltz (Music Box)', author: 'Aureolus_Omicron', licence: 'CC0' },
     { work: 'Emotional Piano Loop', author: 'Extenz', licence: 'CC0' },

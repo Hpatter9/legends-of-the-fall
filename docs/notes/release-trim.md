@@ -30,7 +30,7 @@ The owner, before the release: "Let's remove the assault mode. It doesn't work w
 - The battle's field hooks (`fieldHooks`, `Battle.field`) and their branches go, as do the trait perks' field branches, the big field's
   walks in `path.ts` and the siege ladder in `board.ts`.
 - Every branch removed was one an ordinary fight never took (`b.field` was always absent). The fingerprint of whole ordinary fights
-  (`node tools/status-fx/logs.mjs`: eleven scenarios, from field fights to the Calamity) is the same before and after, hash for hash.
+  (`node tools/status-fx/logs.mjs`: eleven scenarios, field fights among them) is the same before and after, hash for hash.
 - The three looks helpers the boards borrowed from the field (`hash`, `noise`) moved to `render/tileNoise.ts`, unchanged.
 
 **The Drill Yard went with it.** It was a castle building whose two rooms only drilled the Assault's recruits. Its card, plot, painting,

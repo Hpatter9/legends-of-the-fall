@@ -2,7 +2,7 @@
 
 The second batch of the owner-approved D&D stats design ([rpg-stats-design.md](rpg-stats-design.md), section 14, batch 2; the owner's
 answers of 31 October 2026 at its end). Batch 1 ([stats-1.md](stats-1.md)) made the six scores data; this batch makes them move a fight.
-Nothing is shown to the player yet (the page is batch 3), and the armies, the daily and the Calamity are not retuned (that is the joint
+Nothing is shown to the player yet (the page is batch 3), and the armies and the daily are not retuned (that is the joint
 rebalance, the skills overhaul's batch 8 with the stats' batch 7).
 
 ## What moved
@@ -21,7 +21,7 @@ rebalance, the skills overhaul's batch 8 with the stats' batch 7).
   every other skill (spells, heals, summons, songs, ultimates) the casting ability. A skill learnt from a book keeps the rule of its home
   kit, worked out with the caster's own scores (a wizard swings a Kesa Cut with its DEX).
 - **The improvements and epic boons are live**: the levels' scores (`scoresAtLevel`, batch 1) are read at the level the hero fights at (a
-  kind's lasting level, or a run's own level in the spire and the Calamity).
+  kind's lasting level, or a run's own level in the spire).
 - **The level curve gives back what the scores add on average.** Every share is divided by the roster's mean share at the same level
   (`trimOf`), so the mean hero's health and attack at every level are the curve's alone; what moves is how the 45 heroes differ. The curve's
   constants (`LEVEL_HP`, `LEVEL_ATK`, the late shares, the milestones) are untouched, which keeps the page's level-up numbers and Duchess's
@@ -80,8 +80,8 @@ points (the Reaper −2.7, the Ninja Monk −1.5; the Samurai Commander +1.2, th
 
 Re-recorded by the tests' own hashes (the headers say so): in `test/spells-identity.test.ts` field30, bosses, armyFoes, spells, lands,
 army, daily, tower, heroes1, heroes10, heroes30 and the four moving `...Others` (heroes1 places grades 1 to 3, daily and tower
-merge); in `test/ailments-identical.test.ts` field30, bosses, armyFoes, spells, lands, army, daily and tower. field1, field1Others and
-calamity (heroes at level 1, grade 1) kept their hashes in both.
+merge); in `test/ailments-identical.test.ts` field30, bosses, armyFoes, spells, lands, army, daily and tower. field1 and field1Others
+(heroes at level 1, grade 1) kept their hashes in both.
 
 Older tests brought to the owner's new rules: a grade's, a rank's and a level's health and attack now carry their score shares
 (`grade-stats`, `run`, `shards`, `levels`), a Legendary sword is STR +2 as well as its attack (`equipment`), and the Knight's first two

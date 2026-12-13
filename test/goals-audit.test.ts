@@ -1,5 +1,5 @@
 // The goals audit (GOALS-AUDIT, `docs/notes/goals-audit.md`): every goal a player can be given is proved doable under the rules as they now
-// stand. One of each hero on the field (`oneEach.ts`), a field of five (the Calamity's no guest), heroes earned in play kept secret
+// stand. One of each hero on the field (`oneEach.ts`), a field of five, heroes earned in play kept secret
 // (`secretHeroes.ts`), no tier skills. A goal that needs more different heroes than the field holds, than a trait has, or that names a hero
 // that does not exist, a combo of the wrong size, a fight rider that cannot be met together, or words for what was taken out of the game,
 // fails here, so a later change cannot break one silently. Pure data checks: no Pixi, no DOM.
@@ -7,7 +7,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ACHIEVEMENTS } from '../src/sim/achievements';
 import { ARMIES } from '../src/sim/armies';
-import { CAL_MAPS } from '../src/sim/calamity';
 import { COMBOS } from '../src/sim/combos';
 import { DAILY_THEMES, SWARM_MAX, themeGoalText, themePool } from '../src/sim/dailyThemes';
 import { CHAINS } from '../src/sim/eidolonChainData';
@@ -59,7 +58,6 @@ function problems(goal: Goal): string[] {
       }
     } else if (g.most !== undefined && g.most < 5) out.push('a five-hero combo with fewer than five fielded');
   }
-  if (g.kind === 'calGuardian' && g.map !== undefined && !(g.map >= 1 && g.map <= CAL_MAPS)) out.push(`Calamity map ${g.map} is out of 1 to ${CAL_MAPS}`);
   if (g.kind === 'battle' && !questBattleById(g.battle)) out.push(`quest battle ${g.battle} does not exist`);
   if (g.army && !ARMIES.some((a) => a.id === g.army)) out.push(`army ${g.army} does not exist`);
   if (g.army && g.stage !== undefined) {

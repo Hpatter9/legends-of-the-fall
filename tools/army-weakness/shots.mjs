@@ -4,13 +4,13 @@
 // with its "Weak!" and "Resisted" (a few frames, `fight-<w>-<n>.png`).
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 const OUT = process.env.OUT ?? 'docs/samples/army-weakness';
 mkdirSync(OUT, { recursive: true });
 mkdirSync('out/shots', { recursive: true });
 await esbuild.build({ entryPoints: ['tools/army-weakness/saves.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/armyWeakSaves.mjs', logLevel: 'error', loader: { '.png': 'empty', '.webp': 'empty' } });
 const S = await import('../../out/shots/armyWeakSaves.mjs');
-const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay'];
+const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay'];
 const srv = serve();
 const browser = await launch();
 const sizes = process.env.SIZES ? SIZES.filter(([w]) => process.env.SIZES.split(',').includes(String(w))) : SIZES;

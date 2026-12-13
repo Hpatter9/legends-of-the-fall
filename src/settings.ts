@@ -4,6 +4,8 @@
 // submenus); `settings()` is what the rest of the page reads, and `onSettings` tells a module when one changes (the sound's volumes, the frame cap). Nothing here touches the battle.
 
 import { OLD_STAND_KEY } from './sim/standGone';
+import { OLD_CALAMITY_HINTS, OLD_CALAMITY_KEY } from './sim/calamityGone';
+import { OLD_CLIMB_KEY } from './sim/oldClimb';
 import { PRIVACY_URL } from './storeLinks';
 import { shopOn } from './iapView';
 import { entitledHere, productById, PRODUCTS } from './iapRules';
@@ -876,11 +878,12 @@ function resetTipsRow(): HTMLElement {
 }
 
 /** The saves "Start over" wipes: the meta (heroes, crowns, castle, armies, gear, chests), every run in progress (the
- *  ordinary one, the spire's, the Calamity's and a quest battle's own slots), the tips, the Calamity map's hint, the tavern's camera and what
- *  the achievements page has shown. The settings (volume, speed and the rest) and the sound switch are kept. */
-// (STAND-GONE: the Last Stand's old slot stays on the list, so Start over wipes one never settled and an old save code still carries it, to
-// be paid on its first load: `standGone.ts`)
-export const SAVE_KEYS = ['legends.meta', 'legends.run', 'legends.tower', OLD_STAND_KEY, 'legends.calamity', 'legends.questRun', 'legends.muster', 'legends.road', 'legends.tips', 'lotf-achievements-seen', 'lotf-cal-hint', 'lotf.tavern.cam', 'lotf-army-shown'];
+ *  ordinary one, a quest battle's, the Muster's and the Long Road's own slots), the tips, the tavern's camera and what the achievements page
+ *  has shown. The settings (volume, speed and the rest) and the sound switch are kept. */
+// (STAND-GONE, CALAMITY-GONE: the old spire's, the Last Stand's and the Calamity's old slots (and the Calamity map's hint) stay on the list,
+// so Start over wipes one never settled and an old save code still carries it, to be paid on its first load: `oldClimb.ts`, `standGone.ts`,
+// `calamityGone.ts`)
+export const SAVE_KEYS = ['legends.meta', 'legends.run', OLD_CLIMB_KEY, OLD_STAND_KEY, OLD_CALAMITY_KEY, 'legends.questRun', 'legends.muster', 'legends.road', 'legends.tips', 'lotf-achievements-seen', OLD_CALAMITY_HINTS[0], 'lotf.tavern.cam', 'lotf-army-shown'];
 
 /** IPHONE-SAVES: the save code's two rows, each opening its standard card (`saveCodeView.ts`): copy this keep's code, or load one in its
  *  place (the ruler chosen travels with it, set here if it is one of the game's). */

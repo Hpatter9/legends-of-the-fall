@@ -1,8 +1,8 @@
-// The Eidolon chains' data (EIDOLON-CHAINS, batch 5 of the quests and Eidolons design, `docs/notes/eidolon-chains.md`): the six chains,
+// The Eidolon chains' data (EIDOLON-CHAINS, batch 5 of the quests and Eidolons design, `docs/notes/eidolon-chains.md`): the five chains,
 // one an Eidolon, easiest first, each with who gives it, what opens it, its parts (a goal, the giver's words as it begins, and the piece
-// it gives), the prologue told before it begins and the binding at the end. The first two are written (Askel the Cinderhound's, and
-// Nivra the Rime Wyrm's, `docs/notes/eidolon-chain-2.md`); the other four are the rails (their Eidolon, giver, what opens them, and that
-// they end in a trial) for the batches that write them: a chain with no parts is never offered.
+// it gives), the prologue told before it begins and the binding at the end. (Vaelkhar, the sixth Eidolon, had a chain of his own that
+// opened with the old Calamity cleared; it went with the Calamity, and a save that bound him keeps him.) A chain with no parts is never
+// offered.
 //
 // Every story here is plain data in the cinematics' shape (`sceneKit.ts`) or as lines, so the general shot layer can take them over.
 // The voice: wry and warm, in British spelling. Pure data: no Pixi, no DOM.
@@ -36,8 +36,8 @@ export interface ChainPart {
   reward: Reward;
 }
 
-/** What opens a chain (beside the chain before it bound): a quest need, or the Calamity cleared whole once. */
-export type ChainOpens = Need | { kind: 'calCleared' };
+/** What opens a chain (beside the chain before it bound): a quest need. */
+export type ChainOpens = Need;
 
 /** The binding ceremony, beat by beat (ms from its start), as data: the page draws each beat (`eidolonBinding.ts`). */
 /** HORN-GIFT: `horn` (the Summoner hands over the War Horn of the first kings, its painting shown) and `hornFull` (the Eidolon fills it)
@@ -62,7 +62,7 @@ export interface ChainDef {
   opens: ChainOpens;
   /** What opens it, in words, for a card while it sleeps ("the Beast Packs cleared"). */
   opensWords: string;
-  /** It ends in a trial, a fight against the Eidolon itself, after its pieces and before the binding (chains 2 to 6, the owner's call).
+  /** It ends in a trial, a fight against the Eidolon itself, after its pieces and before the binding (chains 2 to 5, the owner's call).
    *  The trial itself is data in `eidolonTrials.ts`; a chain with the flag and no trial written there ends at the binding. */
   trial: boolean;
   /** The parts in order (none: not written yet, and never offered). */
@@ -377,66 +377,6 @@ const GORM_BINDING: readonly BindingBeat[] = [
   { at: 12500, beat: 'bound', who: 'narrator', text: 'Bound. The Quarry Titan gets up off the hill.' },
 ];
 
-/* ------------------------------------------------------------------ Vaelkhar, the Dragon King (chain 6, `docs/notes/eidolon-chain-6.md`) */
-
-/** Vaelkhar's three pieces. */
-export const BLACK_SCALE: PieceDef = {
-  id: 'blackScale',
-  name: 'The Black Scale',
-  lines: ["From under a Calamity guardian, where it was keeping something warm: one black scale as broad as a shield, with violet showing through the cracks.", 'It is cold on the outside and humming on the inside, like a very large cat that has decided to put up with you.'],
-  art: 'relicShard',
-};
-export const UNANSWERED_LETTER: PieceDef = {
-  id: 'unansweredLetter',
-  name: 'The Unanswered Letter',
-  lines: ['From the keep\'s oldest guest wing: a letter sealed in violet wax, addressed in a very large hand "To the Keep. Re: my things."', 'It has been delivered, and not answered, for three hundred years. The seal is still warm. The tone, on opening, is polite.'],
-  art: 'scholarScroll',
-};
-export const CROWN_TINE: PieceDef = {
-  id: 'crownTine',
-  name: 'The Crown-Tine',
-  lines: ['One golden spike of a dragon\'s crown, sent to the keep as a deposit and spent, at some point, on something. It came back when the keep had earned a ransom\'s worth of damage.', 'It is warm to hold, and very slightly smug about it.'],
-  art: 'moonPendant',
-};
-
-/** The voice in the rift, heard over the prologue: the rift's own picture (`face:rift`, a rift shard), the Calamity quests' voice, small letters and all. */
-const RIFT_VOICE: CastMember = { role: 'face:rift', x: 0, facing: 'right', hidden: true, name: 'A voice in the rift' };
-
-/** The prologue of Vaelkhar's chain: a crack of violet light opens in the Sanctum floor once the Calamity has been cleared, and a voice from the
- *  rift carries a message for the keep from a guest who is too large to come through. The Summoner names the Dragon King. */
-const THE_GUESTS_THINGS: Scene = {
-  id: 'eid-vaelkhar-prologue',
-  title: "The Guest's Things",
-  blurb: 'A voice in the rift carries a message from a very large guest.',
-  moment: { kind: 'eidolon', chain: 'vaelkhar' },
-  place: 'sanctum',
-  music: 'solemn',
-  cast: { voice: RIFT_VOICE, ...hearers() },
-  shots: [
-    { look: 'temple', cam: wide(185, 215), fx: ['fadeIn', 'darken'], weather: 'embers', caption: 'The Summoning Sanctum, after the Calamity', lines: [tell('A crack of violet light has opened in the Sanctum floor, about the size of a letterbox. The braziers lean away from it. A voice comes up out of it, very politely, from a long way down.')] },
-    { cam: wide(185, 215), lines: [say('voice', 'you shut the last door. thank you. it was loud.'), say('voice', 'i am only the post. this is from someone too large to come through, who asked me to ask.')] },
-    { ...altar, lines: [say('a', 'Ask what?'), say('b', 'It sounds like the voice from the guardians\' floors.')] },
-    { cam: wide(185, 215), lines: [say('voice', 'he came to your keep once, as a guest, for one night. he left his things, and the doors shut behind him. he has wondered for three hundred years if it is rude to ask for them back.')] },
-    { ...altar, fx: ['glow'], lines: [say('summoner', 'Vaelkhar, the Dragon King. He flew over the first kings\' walls as an invited guest and fell asleep in the east wing as the pacts broke.'), say('a', 'Is he angry?')] },
-    { cam: wide(185, 215), lines: [say('voice', 'he is a king. it comes out the same. but bring him his things and he will answer your horn. he says it is lonely at the top.')] },
-    { ...altar, lines: [say('summoner', 'A scale from the last guardians\' floor, the letter never answered, and a tine of his crown. Bring me those, and I will bind him.'), say('b', 'We will write back. Politely.')] },
-  ],
-};
-
-/** Vaelkhar's binding, in void purple and black: the pieces laid on the altar, the windows going dark one pane at a time, a ring of violet fire,
- *  the Dragon King under a crown of night. The horn is already the keep's, so there are no horn beats. */
-const VAELKHAR_BINDING: readonly BindingBeat[] = [
-  { at: 0, beat: 'dark' },
-  { at: 500, beat: 'pieces', who: 'summoner', text: 'The scale, the letter, the tine. Set them on the altar. Three of his four things: the heart, the keep may keep, and he has asked for a receipt.' },
-  { at: 3000, beat: 'circle', who: 'narrator', text: 'The windows go dark, one pane at a time. A ring of violet fire stands up on the Sanctum floor, and for a moment the whole keep is under a crown.' },
-  { at: 5400, beat: 'rise' },
-  { at: 6600, beat: 'name' },
-  { at: 8000, beat: 'line', who: 'eidolon', text: 'I came as a guest, and I left my things, and you kept them dusted. That is more than a king may ask of a keep. Kneel, little king. No. Do not kneel. Stand, and watch.' },
-  { at: 12500, beat: 'bound', who: 'narrator', text: 'Bound. The Dragon King comes for his things, and stays for the company.' },
-];
-
-/** The six chains, easiest first. Askel's and Nivra's are written; the rest are the rails for their batches (the design's givers and
- *  openings, rewritten for the six chosen Eidolons when their chains are written). */
 /* ------------------------------------------------------------------ the harder chains' extra pieces (Q9, `docs/notes/eidolon-chains-hard.md`) */
 
 /** Each chain gained two parts after its old three (the old ones keep their places, so a chain in progress keeps its part); each part
@@ -501,19 +441,8 @@ export const PLUMB_LINE: PieceDef = {
   lines: ['A lead weight on a waxed cord, dropped at the Host\'s last gate and found hanging dead straight in a hall where nothing else is.', 'It points down. It always has. It would like you to do the same.'],
   art: 'emeraldBand',
 };
-export const VIOLET_SEAL: PieceDef = {
-  id: 'violetSeal',
-  name: 'The Violet Seal',
-  lines: ['A disc of violet wax the size of a coaster, with a crack through the crest. It sealed the Calamity\'s last gate and came away when the gate was cleared properly.', 'It is polite. It is also, now, evidence.'],
-  art: 'moonPendant',
-};
-export const OPEN_LEDGER: PieceDef = {
-  id: 'openLedger',
-  name: 'The Open Ledger',
-  lines: ['A page torn from the guest wing\'s ledger, the one that never closed. Three guardians had been sitting on it for three hundred years.', 'The last line says, in a very large hand: "paid in full, in kind".'],
-  art: 'scholarScroll',
-};
 
+/** The five chains, easiest first. */
 export const CHAINS: readonly ChainDef[] = [
   {
     id: 'askel',
@@ -818,67 +747,6 @@ export const CHAINS: readonly ChainDef[] = [
         goal: { kind: 'wavesWon', n: 5, mode: 'army', tier: 1, flawless: true, noHires: true },
         begin: "Mehh. (The last piece is a plumb-line. She says the quarry only trusts a party that stands straight: five fights on Hard, nobody fallen, no sellsword off the cart. She will check it with her horns.)",
         piece: PLUMB_LINE,
-        reward: { chest: 'bronze' },
-      },
-    ],
-  },
-  {
-    id: 'vaelkhar',
-    eidolon: 'vaelkhar',
-    order: 6,
-    title: "The Guest's Things",
-    giver: { name: 'A voice in the rift', title: 'Heard where a guardian fell' },
-    opens: { kind: 'calCleared' },
-    opensWords: 'the Calamity cleared once',
-    // (EIDOLON-TRIAL: after the three pieces, the trial against Vaelkhar himself on the Black Summit, `eidolonTrials.ts`; then the binding)
-    trial: true,
-    prologue: THE_GUESTS_THINGS,
-    binding: VAELKHAR_BINDING,
-    call: { title: 'A crack of violet light waits in the floor', line: 'It is the size of a letterbox, and very polite · tap to listen' },
-    parts: [
-      {
-        id: 'vaelkhar1',
-        title: 'Under the Guardians',
-        text: 'Fell 2 Calamity guardians with no hero falling',
-        goal: { kind: 'calGuardian', n: 2, flawless: true },
-        begin: 'he shed a scale on the floor of every map he flew over on his way in. the guardians sit on them. fell two, and lose no one doing it. then look underneath. they will not like it.',
-        piece: BLACK_SCALE,
-        reward: { chest: 'bronze' },
-      },
-      {
-        id: 'vaelkhar2',
-        title: 'The Guest Wing',
-        text: 'Win the quest battle The Guest Wing (Kwame or Minh fights; any starter hero may stand in)',
-        goal: { kind: 'battle', n: 1, battle: 'guestWing' },
-        begin: "the oldest wing of your keep has a door at the end of it, and a chamberlain who was told to keep the guest's things until he came back for them. he has not been told the guest checked out. be gentle. no. do not be gentle.",
-        piece: UNANSWERED_LETTER,
-        reward: { chest: 'bronze' },
-      },
-      {
-        id: 'vaelkhar3',
-        title: "A King's Ransom",
-        text: "Deal 200,000 damage across Calamity fights, casting no king's spell in them",
-        goal: { kind: 'tally', n: 200000, stat: 'dealt', mode: 'calamity', noSpells: true },
-        begin: "last, a tine of his crown. it was sent to the keep as a deposit and has been spent on something. it will be returned to a party that has dealt a king's ransom of damage. two hundred thousand, in the Calamity, and no king's spell: he wants it paid in your own coin.",
-        piece: CROWN_TINE,
-        reward: { chest: 'bronze' },
-      },
-      {
-        id: 'vaelkhar4',
-        title: "The Gate, Properly",
-        text: "Clear the Calamity whole with the whole party never falling and no king's spell cast",
-        goal: { kind: 'calClear', n: 1, noHeart: true, noSpells: true },
-        begin: "the seal is on the last gate. it comes away when the gate is cleared properly: every map, the whole party never falling, and the king's own spells left in the cupboard. you have done it once with help. do it once more without.",
-        piece: VIOLET_SEAL,
-        reward: { chest: 'bronze' },
-      },
-      {
-        id: 'vaelkhar5',
-        title: "Paid in Kind",
-        text: "Fell 3 Calamity guardians with no hero falling and no ultimate fired",
-        goal: { kind: 'calGuardian', n: 3, flawless: true, noUlts: true },
-        begin: "last page of the ledger. it asks for three more of the guardians, flawless, and no great strikes: a guest's account is settled in the quiet, he says. i think he means it kindly.",
-        piece: OPEN_LEDGER,
         reward: { chest: 'bronze' },
       },
     ],

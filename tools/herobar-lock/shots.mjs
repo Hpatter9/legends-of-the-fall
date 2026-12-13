@@ -1,8 +1,8 @@
 // HEROBAR-LOCK shots and checks: node tools/herobar-lock/shots.mjs   (after `npm run web`; writes docs/samples/herobar-lock-*.png)
-// A mixed party (some heroes at level 30 or past it, with their ultimates; the rest below, without) in an ordinary fight, the daily and the Calamity
+// A mixed party (some heroes at level 30 or past it, with their ultimates; the rest below, without) in an ordinary fight and the daily
 // at the three upright sizes. Checks no tile shows a "Lv 30" plate, a locked tile has no ring, an unlocked one keeps it, and the
 // tiles keep one height.
-import { serve, launch, boot, calamityFight } from '../battle-ui/lib.mjs';
+import { serve, launch, boot } from '../battle-ui/lib.mjs';
 import { mkdirSync } from 'node:fs';
 import * as esbuild from 'esbuild';
 
@@ -95,20 +95,6 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
     await page.screenshot({ path: shot('daily') });
     judge(`daily ${w}`, await tiles(page, '#heroBar'), w, false);
     check(`daily ${w}: no page errors`, !errors.length, errors.join('; '));
-    await ctx.close();
-  }
-  // --- the Calamity (its run's roster of ten, two rows)
-  if (!only || only === 'calamity') {
-    const { ctx, page, errors } = await boot(br, w, h, PORT);
-    await setXp(page);
-    await calamityFight(page);
-    await page.evaluate(() => document.querySelector('#cutscene .csSkip')?.click());
-    await page.evaluate(() => document.getElementById('fight').click());
-    await page.waitForTimeout(2200);
-    await hold(page);
-    await page.screenshot({ path: shot('calamity') });
-    judge(`calamity ${w}`, await tiles(page, '#heroBar'), w, false);
-    check(`calamity ${w}: no page errors`, !errors.length, errors.join('; '));
     await ctx.close();
   }
 }

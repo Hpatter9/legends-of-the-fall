@@ -8,15 +8,6 @@
 //   cursed    the next fight's foes are 30% tougher, the reward better
 //   training  gold for a lasting stat bump to one hero
 //
-// The endless tower's mystery floors draw from three more (`TOWER_EVENT_KINDS`), which are about the party's health:
-//
-//   spring    free: the party drinks and is healed
-//   gambler   stake gold on a coin flip (the flip is drawn with the card)
-//   altar     pay a share of every hero's hp for a relic
-//
-// and eleven more with real risks (`mystery.ts`; `MYSTERY_KINDS`): a black altar, a gambling imp, a prisoner, a fountain, a
-// forge, a trainer, a blood-and-iron shrine, a mimic chest, a black book, a knight's cairn and bandits.
-//
 // In an army run or the daily the gaps also bring the road's cards and the passing cart's market (MID-EVENTS: `midEvents.ts`, `market.ts`).
 //
 // Pure rules: no Pixi, no DOM. It changes a Run only through `chooseOption` and `leaveEvent`; the values it takes from run.ts (which calls
@@ -26,9 +17,7 @@ import { mixSeed, Rng } from './rng';
 import { gearText, type Gear } from './gear';
 import { findGear, findPrice, SOURCE, stow } from './runGear';
 import { pickRelic, pricedFor, RELIC_IDS, relicPriceOf, RELICS, relicText, theRelic } from './relics';
-import { healParty, hurtParty } from './health';
 import { UNITS } from './units';
-import { applyMystery, drawMystery, type MysteryAct } from './mystery';
 import { applyRoad, drawRoad, faceOf, noteRoad, pickRoadKind, roadRun, type RoadAct, type RoadKind } from './midEvents';
 import { isWare, MARKET_BUYS, marketOptions, stockMarket } from './market';
 import { recruit, benchFull, noteHired, type Run } from './run';
@@ -38,8 +27,7 @@ import { heroName } from './heroNames';
 /** OWNER-LIST B (docs/notes/owner-list-b.md): the owner, "The in run events need a revamp, remove for now." The cards between a run's
  *  waves (the shrine, the merchant, the chest, the cursed path, the training, and in an army run or the daily the road's cards and the
  *  passing cart's market) are behind this switch, off: a won wave goes straight on to the next (`run.ts`). The code and a save's data are
- *  kept: a card already drawn into a saved run (`Run.event`) is played as it was, and turning the switch on brings them back. The Calamity's
- *  map keeps its mystery floors, which are its map's own nodes, not cards between waves. (`test/events.test.ts` and the events' other tests
+ *  kept: a card already drawn into a saved run (`Run.event`) is played as it was, and turning the switch on brings them back. (`test/events.test.ts` and the events' other tests
  *  keep the rules, run with the switch on.) */
 export const RUN_EVENTS = { on: false };
 
@@ -49,66 +37,9 @@ export type EventKind =
   | 'chest'
   | 'cursed'
   | 'training'
-  | 'spring'
-  | 'gambler'
-  | 'altar'
-  | 'blackAltar'
-  | 'imp'
-  | 'prisoner'
-  | 'fountain'
-  | 'forge'
-  | 'trainer'
-  | 'oath'
-  | 'mimic'
-  | 'tome'
-  | 'cairn'
-  | 'bandits'
-  | 'bard'
-  | 'goblinForge'
-  | 'cursedMirror'
-  | 'voidWell'
   // (the road's, in army and daily runs: `midEvents.ts`)
   | RoadKind;
 export const EVENT_KINDS: readonly EventKind[] = ['shrine', 'merchant', 'chest', 'cursed', 'training'];
-/** The tower and calamity mystery floors with narrative dilemmas and real choices (`mystery.ts`). */
-export const MYSTERY_KINDS: readonly EventKind[] = [
-  'blackAltar',
-  'imp',
-  'prisoner',
-  'fountain',
-  'forge',
-  'trainer',
-  'oath',
-  'mimic',
-  'tome',
-  'cairn',
-  'bandits',
-  'bard',
-  'goblinForge',
-  'cursedMirror',
-  'voidWell',
-];
-/** What a mystery floor of the tower can be: the usual five, the three about health, and the mysteries. */
-export const TOWER_EVENT_KINDS: readonly EventKind[] = [...EVENT_KINDS, 'spring', 'gambler', 'altar', ...MYSTERY_KINDS];
-/** The four creative encounters (the bard, the goblin forge, the cursed mirror, the void well). */
-export const CREATIVE_KINDS: readonly EventKind[] = ['bard', 'goblinForge', 'cursedMirror', 'voidWell'];
-/** The plainer floors a creative encounter may stand in for: the usual five and the three about health. */
-const PLAIN_KINDS: readonly EventKind[] = [...EVENT_KINDS, 'spring', 'gambler', 'altar'];
-/** The share of those plainer floors a creative encounter takes (about one mystery floor in six in all, as an even share of the pool would be). */
-export const CREATIVE_SHARE = 0.4;
-
-/** The kind of a stage's card. The older kinds are drawn just as they were (the creative encounters left out of the pick), so the XP and heroes the
- *  older mysteries give come up as often as ever; then a creative encounter, on its own side stream, may take the place of a plainer floor. */
-function kindOf(run: Run, stage: number, kinds: readonly EventKind[], rng: Rng): EventKind {
-  const older = kinds.filter((k) => !CREATIVE_KINDS.includes(k));
-  if (!older.length) return pick(rng, kinds);
-  const kind = pick(rng, older);
-  const creative = kinds.filter((k) => CREATIVE_KINDS.includes(k));
-  if (!creative.length || !PLAIN_KINDS.includes(kind)) return kind;
-  const side = new Rng(mixSeed(run.seed, 0xc4ea7, stage));
-  return side.chance(CREATIVE_SHARE) ? pick(side, creative) : kind;
-}
-
 /** What taking an option does. */
 export type Effect =
   | { t: 'leave' }
@@ -118,10 +49,6 @@ export type Effect =
   | { t: 'gold'; n: number }
   | { t: 'curse'; foes: number; gold: number; gear: Gear }
   | { t: 'train'; hero: number; hp?: number; atk?: number }
-  | { t: 'heal'; frac: number }
-  | { t: 'gamble'; win: boolean; n: number }
-  | { t: 'altar'; frac: number; id: string }
-  | { t: 'mystery'; act: MysteryAct }
   // (the passing cart's sellsword and rummage, and the road's events: MID-EVENTS)
   | { t: 'hire'; kind: string }
   | { t: 'reroll' }
@@ -154,8 +81,6 @@ export const SHRINE_ATK = 0.15;
 export const CURSE_FOES = 0.3;
 export const TRAIN_HP = 0.2;
 export const TRAIN_ATK = 0.12;
-export const SPRING_HEAL = 0.4;
-export const ALTAR_COST = 0.25;
 
 /** Whether a won stage is followed by an event: every second stage, boss stages excepted. */
 export const eventAfter = (stage: number, boss: boolean) => !boss && stage % 2 === 0;
@@ -167,19 +92,17 @@ const leave = (): EventOption => ({ label: 'Leave', text: 'Move on.', cost: 0, e
 const relicOption = (id: string, cost: number): EventOption => ({ label: RELICS[id].name, text: relicText(id), cost, effect: { t: 'relic', id } });
 const gearOption = (g: Gear, cost: number): EventOption => ({ label: g.name, text: `${g.slot}: ${gearText(g)}`, cost, effect: { t: 'gear', gear: g } });
 
-/** The event card of a stage, made from the run's seed (it draws gear ids from the run); `kinds` is what it may be. */
-export function drawEvent(run: Run, stage: number, kinds: readonly EventKind[] = EVENT_KINDS): EventCard {
+/** The event card of a stage, made from the run's seed (it draws gear ids from the run). */
+export function drawEvent(run: Run, stage: number): EventCard {
   const rng = new Rng(mixSeed(run.seed, 0xe7e47, stage));
   // (an army's or the daily's gaps draw from the road's kinds too, on their own stream, and never the same kind twice: MID-EVENTS)
-  if (roadRun(run) && kinds === EVENT_KINDS) {
+  if (roadRun(run)) {
     // (the old draw first, from the card's stream as ever, so a shrine or a chest falls where it always did)
     const card = drawRoadCard(run, stage, pickRoadKind(run, stage, pick(rng, EVENT_KINDS)), rng);
     noteRoad(run, card);
     return priced(run, card);
   }
-  const kind = kindOf(run, stage, kinds, rng);
-  if (MYSTERY_KINDS.includes(kind)) return priced(run, drawMystery(run, stage, kind, rng));
-  return priced(run, drawPlain(run, stage, kind, rng));
+  return priced(run, drawPlain(run, stage, pick(rng, EVENT_KINDS), rng));
 }
 
 /** RELICS-2: a card's prices as the run's relics have them (the Tax Ingot's 10% more). The cart's wares are priced as they are stocked. */
@@ -247,26 +170,6 @@ function drawPlain(run: Run, stage: number, kind: EventKind, rng: Rng): EventCar
         ],
       };
     }
-    case 'spring':
-      return {
-        kind, stage, title: 'A healing spring', text: 'Clear water wells up between mossy stones. The heroes rest beside it. Duchess drinks first, as is her right.',
-        options: [{ label: 'Drink deep', text: `heals every hero ${SPRING_HEAL * 100}% of its hp`, cost: 0, effect: { t: 'heal', frac: SPRING_HEAL } }, leave()],
-      };
-    case 'gambler': {
-      const stake = 30 + 2 * stage;
-      const win = rng.chance(0.5);
-      return {
-        kind, stage, title: 'A dicing goblin', text: 'A goblin rattles a cup of bones. "Double or nothing, heroes?" He is not allowed to say "nothing" quite so cheerfully.',
-        options: [{ label: 'Roll the bones', text: `stake ${stake} gold: a coin flip for ${stake * 2 + 10} gold`, cost: stake, effect: { t: 'gamble', win, n: stake * 2 + 10 } }, leave()],
-      };
-    }
-    case 'altar': {
-      const id = relics.length ? pickRelic(() => rng.next(), relics) : '';
-      return {
-        kind, stage, title: 'A blood altar', text: 'A cracked altar hums. It wants something of the heroes, and offers something back. Please read the small print on the side.',
-        options: [id ? { label: `Give blood for ${theRelic(id)}`, text: `every hero loses ${ALTAR_COST * 100}% of its hp; ${relicText(id)}`, cost: 0, effect: { t: 'altar', frac: ALTAR_COST, id } } : { label: 'A sack of coin', text: 'The altar has nothing else to give.', cost: 0, effect: { t: 'gold', n: 25 } }, leave()],
-      };
-    }
     default: {
       const price = 40 + 5 * stage;
       const ids = run.roster.map((h) => h.id);
@@ -304,17 +207,14 @@ export function chooseOption(run: Run, i: number): string | null {
     case 'relic':
       if (!run.relics) run.relics = [];
       if (!run.relics.includes(fx.id)) run.relics.push(fx.id);
-      run.tower?.recap?.relics.push(fx.id);
       line = `Found ${theRelic(fx.id)}: ${relicText(fx.id)}.`;
       break;
     case 'gear':
       stow(run, fx.gear);
-      run.tower?.recap?.gear.push(fx.gear.name);
       line = `Got the ${fx.gear.name} (${fx.gear.slot}, ${gearText(fx.gear)}).`;
       break;
     case 'gold':
       run.gold += fx.n;
-      if (run.tower?.recap) run.tower.recap.gold += fx.n;
       line = `Found ${fx.n} gold.`;
       break;
     case 'curse':
@@ -327,27 +227,6 @@ export function chooseOption(run: Run, i: number): string | null {
       line = `Trained: ${o.text}.`;
       break;
     }
-    case 'heal':
-      healParty(run, fx.frac);
-      line = `The party is healed ${Math.round(fx.frac * 100)}%.`;
-      break;
-    case 'gamble':
-      if (fx.win) {
-        run.gold += fx.n;
-        if (run.tower?.recap) run.tower.recap.gold += fx.n;
-        line = `The bones fall your way: +${fx.n} gold.`;
-      } else line = 'The bones fall against you. The goblin grins and the coin is gone.';
-      break;
-    case 'altar':
-      hurtParty(run, fx.frac);
-      if (!run.relics) run.relics = [];
-      if (!run.relics.includes(fx.id)) run.relics.push(fx.id);
-      run.tower?.recap?.relics.push(fx.id);
-      line = `The altar drinks deep and gives ${theRelic(fx.id)}.`;
-      break;
-    case 'mystery':
-      line = applyMystery(run, fx.act);
-      break;
     case 'hire':
       if (benchFull(run)) {
         run.gold += o.cost;

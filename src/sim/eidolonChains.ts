@@ -2,14 +2,14 @@
 // begins, counts its parts, gives its pieces and ends in a binding at the Summoner. The data is in `eidolonChainData.ts`.
 //
 // - **One chain at a time** (the owner's rule): a chain is offered only while none is going, and only once the chain before it is bound
-//   (or its Eidolon is bound some other way, as the dev flag does); then when its own opening holds (an army cleared, the Calamity
-//   cleared) and it is written. An older save is offered the first chain as soon as it loads with the Orc Warband cleared.
+//   (or its Eidolon is bound some other way, as the dev flag does); then when its own opening holds (an army cleared) and it is
+//   written. An older save is offered the first chain as soon as it loads with the Orc Warband cleared.
 // - **Begun** by the giver's prologue (`beginChain`), its parts go in order: each counts the settled fights as a quest's goal does
 //   (`goalGain`, from `noteChains`, called beside `noteQuests`), and the moment one is done its piece is found and its pay paid, and the
 //   next part begins. Losing never takes progress away.
 // - **The owner's rule on heroes:** a chain only asks for starter heroes (both packs, `chainBattleData.ts`), so it never waits on luck; a
 //   part whose battle's cast cannot be filled at all still says so (`partBlocked`) rather than vanish.
-// - **The trial** (EIDOLON-TRIAL, the owner's call for chains 2 to 6): a chain whose trial is written (`eidolonTrials.ts`) has one more
+// - **The trial** (EIDOLON-TRIAL, the owner's call for chains 2 to 5): a chain whose trial is written (`eidolonTrials.ts`) has one more
 //   step once every piece is in: the fight against the Eidolon itself (`trialDue`). Won (`noteChains` sees its battle won), the chain is
 //   ready to bind; lost, it waits, as a quest battle does. It finds no piece and pays nothing: the binding is its reward.
 // - **Bound** at the Summoner (`bindChain`) once every piece is in (and its trial won): the Eidolon is bound and becomes the one the War
@@ -19,14 +19,12 @@
 
 import type { Meta } from './meta';
 import { featureOpen } from './castleGates';
-import { modesHidden } from './hiddenModes';
 import { chainPartReward } from './questPay';
 import { blankQuests, goalGain, needMet, payReward, type QuestFight } from './quests';
 import { bindEidolon, boundOf, chooseEidolon } from './warHorn';
 import { castOf, questBattleById } from './questBattles';
 import { eidolonById } from './eidolons';
 import { CHAINS, chainById, type ChainDef, type ChainOpens, type ChainPart, type ChainState, type PieceDef } from './eidolonChainData';
-import { returnHeart } from './vaelkharHeart';
 import { trialOfChainId, type TrialDef } from './eidolonTrials';
 
 const stateOf = (m: Meta) => (m.quests ??= blankQuests());
@@ -37,7 +35,7 @@ export const chainDone = (m: Meta, c: ChainDef): boolean => !!chainState(m, c.id
 
 /** Whether a chain's opening holds (beside the chain before it). */
 export function opensMet(m: Meta, o: ChainOpens): boolean {
-  return o.kind === 'calCleared' ? (m.calamity?.clears ?? 0) > 0 : needMet(m, o);
+  return needMet(m, o);
 }
 
 /** The chain going: begun and not yet bound (one at a time, so at most one). */
@@ -140,7 +138,6 @@ export function bindChain(m: Meta, id: string): boolean {
   bindEidolon(m, c.eidolon);
   chooseEidolon(m, c.eidolon);
   chainState(m, id)!.bound = true;
-  if (c.eidolon === 'vaelkhar') returnHeart(m);
   payReward(m, { chest: 'gold' }, `chain:${id}:bound`);
   return true;
 }
@@ -169,12 +166,6 @@ export function partBlocked(m: Meta, part: ChainPart): string[] | null {
 }
 
 /** Whether the chains have anything to show yet (the log's Eidolons tab, the Pact Gallery's button): one offered, begun or bound. */
-/** Whether a chain is listed (FIRST-HOUR 2): one that opens with the Calamity cleared (Vaelkhar's) waits while the Calamity is hidden,
- *  since nothing else opens it; a save that had begun or bound it keeps it. */
-export const chainListed = (m: Meta, c: ChainDef): boolean => !modesHidden() || c.opens.kind !== 'calCleared' || !!chainState(m, c.id) || chainDone(m, c);
-/** The chains the page lists just now, in their order. */
-export const listedChains = (m: Meta): ChainDef[] => CHAINS.filter((c) => chainListed(m, c));
-
 export const chainsShown = (m: Meta): boolean => !!offeredChain(m) || CHAINS.some((c) => !!chainState(m, c.id) || chainDone(m, c));
 
 /** Whether the Summoner has something waiting (the Recruit tab's badge): a chain to begin, or one to bind. */

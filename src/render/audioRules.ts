@@ -1,13 +1,12 @@
 // The rules behind the page's audio engine, kept free of Web Audio and the DOM so the tests can check them: where a cue
-// sits in the stereo field, which reasons are holding the music down (ducking),
-// and the colour each tower act gives the music (a battle's music no longer follows its tension). `sound.ts` and `audioProcessors.ts` make the sound.
+// sits in the stereo field, which reasons are holding the music down (ducking), and the ambience beds under the music.
+// `sound.ts` and `audioProcessors.ts` make the sound.
 
 import type { Battle, BattleEvent } from '../sim/battle';
 import { D, W, type Area } from '../sim/board';
 import type { SpellId } from '../sim/spells';
 import { at } from './iso';
 import type { Cue } from './soundRules';
-import type { Track } from './musicScore';
 
 /* ------------------------------------------------------------------ stereo */
 
@@ -248,120 +247,20 @@ export const BED_LIMIT_DB = -8;
  *  limiter's headroom, is cut gently. */
 export const BED_HIGHPASS_HZ = 40;
 
-/* ------------------------------------------------------------------ adaptive music */
-
-export type { Track };
-
-/** The music's colour (its low-pass, in Hz, and its pace) under a tower act: the act's ceiling and pace, or open and as written
- *  with no act. The same for every track: a battle no longer follows the fight's tension (the owner's ask, "the battle music
- *  should stay on and consistent through battle"), so no low-pass muffles and opens it, no swell or rumble comes and goes and
- *  its pace never changes as a fight runs hot. See docs/notes/battle-music.md. */
-export function musicColour(act: number | null): { cutoff: number; rate: number } {
-  const c = colourOf(act);
-  return { cutoff: c?.cutoff ?? OPEN_HZ, rate: c?.rate ?? 1 };
-}
+/* ------------------------------------------------------------------ ambience beds */
 
 const clamp01 = (x: number): number => Math.max(0, Math.min(1, x));
-
-/* ------------------------------------------------------------------ the tower's acts */
-
-/** One steady voice of an act's drone. */
-export interface DroneVoice {
-  type: OscillatorType;
-  hz: number;
-  /** A second copy this many cents away, so the voice beats slowly. */
-  detune?: number;
-  gain: number;
-}
-
-/** What an act does to the music: a low-pass ceiling, a tempo, and a drone under the tracks. */
-export interface ActColour {
-  name: string;
-  /** The low-pass ceiling (Hz) the music plays under. */
-  cutoff: number;
-  /** A tempo multiplier. */
-  rate: number;
-  drone: {
-    voices: DroneVoice[];
-    /** Its low-pass (Hz). */
-    hz: number;
-    /** Its overall level against the music (a share of the music level). */
-    level: number;
-    /** A slow swell: the drone's level rises and falls this share, `hz` times a second. */
-    swell: { depth: number; hz: number };
-    /** A band of noise (wind), swept slowly. */
-    wind?: { hz: number; q: number; sweep: number; sweepHz: number; gain: number };
-  };
-}
-
-/** Act 1 is a dark, muffled crypt; act 2 a grand hall; act 3 a summit in the storm. Later acts reuse the three, as the
- *  backdrops do. */
-export const ACT_COLOURS: readonly ActColour[] = [
-  {
-    name: 'crypt',
-    cutoff: 2600,
-    rate: 0.97,
-    drone: {
-      voices: [
-        { type: 'sine', hz: 55, gain: 0.5 },
-        { type: 'sawtooth', hz: 82.4, detune: 9, gain: 0.16 },
-      ],
-      hz: 320,
-      level: 0.55,
-      swell: { depth: 0.35, hz: 0.11 },
-    },
-  },
-  {
-    name: 'halls',
-    cutoff: 15000,
-    rate: 1,
-    drone: {
-      voices: [
-        { type: 'triangle', hz: 146.8, detune: 6, gain: 0.3 },
-        { type: 'triangle', hz: 220, detune: 7, gain: 0.24 },
-        { type: 'triangle', hz: 293.7, detune: 5, gain: 0.2 },
-        { type: 'sine', hz: 73.4, gain: 0.3 },
-      ],
-      hz: 1400,
-      level: 0.5,
-      swell: { depth: 0.45, hz: 0.07 },
-    },
-  },
-  {
-    name: 'storm',
-    cutoff: 5200,
-    rate: 1.03,
-    drone: {
-      voices: [
-        { type: 'sine', hz: 49, gain: 0.5 },
-        { type: 'sawtooth', hz: 73.4, detune: 14, gain: 0.1 },
-      ],
-      hz: 240,
-      level: 0.6,
-      swell: { depth: 0.5, hz: 0.19 },
-      wind: { hz: 520, q: 0.9, sweep: 380, sweepHz: 0.17, gain: 0.5 },
-    },
-  },
-];
-
-/** The look of the three reused by act number (act 4 is act 1 again). Null for no act (the town, a stage, a daily). */
-export function colourOf(act: number | null): ActColour | null {
-  if (act === null || !Number.isFinite(act)) return null;
-  return ACT_COLOURS[(Math.max(1, Math.floor(act)) - 1) % ACT_COLOURS.length];
-}
-
-/* ------------------------------------------------------------------ ambience beds */
 
 /** Where the player is, as far as the sound cares: a home tab, the armies screen, or off the home screen. */
 export type HomeSpot = 'recruit' | 'heroes' | 'battle' | 'castle' | 'spells' | 'armies';
 
-/** The scenes the ambience knows. The tower has one for each of its three looks; a field fight's bed is its land's (`bedOf`). */
-export type Scene = 'camp' | 'tavern' | 'hall' | 'castle' | 'spells' | 'armies' | 'field' | 'tower1' | 'tower2' | 'tower3';
+/** The scenes the ambience knows. A field fight's bed is its land's (`bedOf`). */
+export type Scene = 'camp' | 'tavern' | 'hall' | 'castle' | 'spells' | 'armies' | 'field';
 
-/** The beds themselves (one is playing at a time, besides a crossfade): the home screen's places, the tower's acts, and the
- *  battle boards' kinds of land. */
+/** The beds themselves (one is playing at a time, besides a crossfade): the home screen's places and the battle boards' kinds
+ *  of land. */
 export type BedId =
-  | 'camp' | 'tavern' | 'hall' | 'castle' | 'library' | 'armies' | 'field' | 'crypt' | 'halls' | 'storm'
+  | 'camp' | 'tavern' | 'hall' | 'castle' | 'library' | 'armies' | 'field'
   | 'meadow' | 'forest' | 'snow' | 'desert' | 'oasis' | 'volcano' | 'forge' | 'cave' | 'swamp' | 'graveyard' | 'ruins';
 
 export const BED_OF: Record<Scene, BedId> = {
@@ -372,9 +271,6 @@ export const BED_OF: Record<Scene, BedId> = {
   spells: 'library',
   armies: 'armies',
   field: 'field',
-  tower1: 'crypt',
-  tower2: 'halls',
-  tower3: 'storm',
 };
 
 /** A battle board's bed by its land (`Board.area`): the land's own air under the fight (`docs/notes/sound-pass.md`). */
@@ -392,12 +288,10 @@ export function bedOf(scene: Scene, land: Area | null = null): BedId {
 
 const HOME_SCENE: Record<HomeSpot, Scene> = { battle: 'camp', heroes: 'tavern', recruit: 'hall', castle: 'castle', spells: 'spells', armies: 'armies' };
 
-/** The scene for what is on screen: the home tab (or the armies) while the home screen is up, else the tower's act (its map
- *  and its fights both) or the field (a stage, an army's wave or a daily). Acts 4 and up reuse the three, as the music does. */
-export function sceneOf(spot: HomeSpot | null, act: number | null): Scene {
-  if (spot) return HOME_SCENE[spot];
-  if (act === null || !Number.isFinite(act)) return 'field';
-  return `tower${((Math.max(1, Math.floor(act)) - 1) % 3) + 1}` as Scene;
+/** The scene for what is on screen: the home tab (or the armies) while the home screen is up, else the field (an army's wave,
+ *  a daily or any other fight). */
+export function sceneOf(spot: HomeSpot | null): Scene {
+  return spot ? HOME_SCENE[spot] : 'field';
 }
 
 /** How long a bed takes to crossfade in or out (seconds). */
@@ -545,41 +439,6 @@ export const BEDS: Record<BedId, BedSpec> = {
     layers: [{ kind: 'noise', filter: 'bandpass', q: 0.7, hz: 620, gain: 0.45, sweep: { hz: 0.15, depth: 260 }, mods: [slow(0.11, 0.55)] }],
     shots: [{ kind: 'bird', weight: 1 }],
     gap: [6, 14],
-  },
-  // tower act 1, the crypt: drips and a cold low drone
-  crypt: {
-    id: 'crypt',
-    level: 0.1,
-    layers: [
-      { kind: 'tone', wave: 'sine', hz: 55, detune: 6, gain: 0.35, mods: [slow(0.07, 0.3)] },
-      { kind: 'tone', wave: 'triangle', hz: 82.4, detune: 9, gain: 0.08, mods: [slow(0.05, 0.5)] },
-      { kind: 'noise', filter: 'lowpass', q: 0.7, hz: 260, gain: 0.18, mods: [slow(0.08, 0.5)] },
-      // (cold air moving in the passages, which a phone's speaker can play: the drone alone is all bass)
-      { kind: 'noise', filter: 'bandpass', q: 0.8, hz: 700, gain: 0.25, mods: [slow(0.06, 0.6)] },
-    ],
-    shots: [{ kind: 'drip', weight: 1 }],
-    gap: [3, 7],
-  },
-  // act 2, the echoing halls: wind with a long echo
-  halls: {
-    id: 'halls',
-    level: 0.18,
-    layers: [{ kind: 'noise', filter: 'bandpass', q: 1.1, hz: 540, gain: 0.5, sweep: { hz: 0.1, depth: 240 }, mods: [slow(0.08, 0.7)] }],
-    echo: { delay: 0.42, feedback: 0.45, mix: 0.55 },
-    shots: [{ kind: 'gust', weight: 1 }],
-    gap: [6, 12],
-  },
-  // act 3, the storm: rain, wind, far thunder
-  storm: {
-    id: 'storm',
-    level: 0.048,
-    layers: [
-      { kind: 'noise', filter: 'highpass', q: 0.6, hz: 1700, gain: 0.2, mods: [slow(0.13, 0.25)] },
-      { kind: 'noise', filter: 'bandpass', q: 0.5, hz: 5500, gain: 0.12, mods: [slow(0.31, 0.3)] },
-      { kind: 'noise', filter: 'bandpass', q: 0.9, hz: 380, gain: 0.4, sweep: { hz: 0.16, depth: 160 }, mods: [slow(0.12, 0.6)] },
-    ],
-    shots: [{ kind: 'thunder', weight: 1 }],
-    gap: [9, 20],
   },
   // ---- the battle boards' lands (`LAND_BED`): each land's own air, under the fight
   // grassland and highland: the wind, the grass hissing in it, a bird

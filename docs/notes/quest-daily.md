@@ -24,7 +24,7 @@ opened, when `openBoard` pinned the next paper from the waiting pool. So a playe
 | `openBoard` / `takeQuest` | The only code that pins a quest on the board (`takeQuest` is called nowhere else). | Now the once-a-day restock. |
 | The first hour's guided quests | There are none: no tutorial step or coach card waits on a quest. The first-steps line only points at the board. | Nothing to keep. A new save's first opening stocks the board in full. |
 | The Eidolon chains | Not on the board: their parts are counted in their own state (`QuestState.chains`) and shown on the Ledger's Eidolons tab. | Unaffected. |
-| The tales, the hero quests (SECRET-HEROES), spoils and the rift's offers (`offerTales`, `offerAfterFight`) | They join the pool, not the board. | They wait for a restock, like any quest. |
+| The tales, the hero quests (SECRET-HEROES), spoils' offers (`offerTales`, `offerAfterFight`) | They join the pool, not the board. | They wait for a restock, like any quest. |
 | **The kings' quests** (KING-FIRST 7, `KING_QUESTS`: an army's first clear opens its king's quest, three parts, the last wins the king) | The story by which a king is won. Their quest data says each part "goes up on the board at once". | **Kept as the exception** (`pinsAtOnce`). A king's part goes up as soon as a place is free, any day, so winning a king isn't held back a day per part. It still needs a free place: on a full board it waits for a claim. |
 | The save's own reading (`readQuests`) | Lays an old save's quests out on the board. | Unchanged. |
 
