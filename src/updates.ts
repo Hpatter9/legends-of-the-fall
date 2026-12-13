@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.759.0',
+    date: '2026-12-12',
+    title: 'Further down the road',
+    notes: ['Gravesong is now a Unique relic that fights: a hero who fells a foe heals and gains attack. Win it at the Long Road\'s sixth waystone.', 'The Long Road has its own achievements at stages 20, 30, 50, 100 and 200, and its medals and titles are granted as you go.', 'Four new quest papers send you down the road.', 'The Battle Overlook no longer crowds its buttons, and cards now open one at a time, never over each other.', 'The Reliquary gives the Unique relics a page of their own.'],
+  },
+  {
     version: '0.758.0',
     date: '2026-12-12',
     title: 'The Calamity retired',
