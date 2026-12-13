@@ -32,8 +32,10 @@ test('the codex tells every legend shown with all its verses, a fresh save as mu
   found.legends = readLegends({ gravesong: 12 });
   assert.ok(codexLegends(found).some((l) => l.id === 'gravesong'));
   assert.deepEqual(SOURCELESS_LEGENDS, ['helmSevenWinters', 'ferrymansCoat', 'wyrmhideVaelkhar', 'unwrittenBook', 'sevenLeagueBoots', 'ashwalkerSabatons']);
-  assert.equal(codexLegends(m).length, 21 - SOURCELESS_LEGENDS.length);
-  // (with the road off Gravesong has no source again: told only to a save that found it)
+  // (LONG-ROAD 4: the Calamity's six have a waystone each while the road is on, so every legend is told)
+  assert.deepEqual(sourcelessLegends(), []);
+  assert.equal(codexLegends(m).length, 21);
+  // (with the road off Gravesong and the six have no source again: told only to a save that found one)
   LONG_ROAD.on = false;
   assert.deepEqual(sourcelessLegends(), ['gravesong', ...SOURCELESS_LEGENDS]);
   assert.equal(codexLegends(m).length, 20 - SOURCELESS_LEGENDS.length);

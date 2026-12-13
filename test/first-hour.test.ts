@@ -106,14 +106,19 @@ test('what only the Calamity or the old spire gave is no longer offered: achieve
   assert.equal(allMilestones().find((x) => x.id === 'bestiary100')!.need, shownEntries().length);
   // Vaelkhar's chain opened with the Calamity cleared: it went with it
   assert.ok(!CHAINS.some((c) => c.id === 'vaelkhar'));
-  // the legends of the old spire and the Calamity, and Gravesong of the old endless mode, have no source left: listed only for a save that
-  // found one (STAND-GONE, CALAMITY-GONE)
+  // the legends of the old spire and the Calamity, and Gravesong of the old endless mode, had no source left (STAND-GONE, CALAMITY-GONE);
+  // LONG-ROAD 4 gave each a waystone of the Long Road, so they are listed while the road is on, and with it off only for a save that found one
+  const { LONG_ROAD } = await import('../src/sim/roadSave');
   for (const id of SOURCELESS_LEGENDS) {
     assert.ok(LEGEND_LIST.some((l) => l.id === id), `${id} is a legend`);
+    assert.equal(legendShown(id, false), true, id);
+    assert.match(LEGEND_LIST.find((l) => l.id === id)!.legend!.source, /^The Long Road’s .* waystone \(stage \d+\)$/, id);
+    LONG_ROAD.on = false;
     assert.equal(legendShown(id, false), false, id);
     assert.equal(legendShown(id, true), true, id);
+    LONG_ROAD.on = true;
   }
-  for (const l of LEGEND_LIST.filter((x) => !SOURCELESS_LEGENDS.includes(x.id))) assert.doesNotMatch(l.legend!.source, /spire|Calamity|Vaelkhar/, l.id);
+  for (const l of LEGEND_LIST) assert.doesNotMatch(l.legend!.source, /spire|Calamity|Vaelkhar/, l.id);
   // (LONG-ROAD 2: Gravesong has a source again, the Long Road's sixth waystone, so it is listed)
   assert.equal(legendShown('gravesong', false), true, 'Gravesong is the Long Road\'s');
   // the two quests whose first step is in a mode are never offered to a save that could not have done it

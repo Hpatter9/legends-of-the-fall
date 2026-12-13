@@ -4,6 +4,10 @@
 // 40, at waystone 6 (stage 60), a Unique kept relic since LONG-ROAD 3. A save that already holds one is given the waystone's other rewards
 // only.
 //
+// LONG-ROAD 4 (docs/notes/long-road-4.md): the pieces the old Calamity left with no source (the owner's standing instruction: give them
+// another way to be earned): Words of Unmaking at waystone 9, Karnok's Hourglass at 10, Vaelkhar the Eidolon at 20, and six named
+// legends (8, 12, 14, 16, 18 and 22) as records with their verses, as Gravesong's legend was before it was a relic.
+//
 // The table is kept apart from the waystones' stones and crowns so another orphaned piece can be added with one row (`ROAD_PRIZES`), and
 // another kind of prize with one entry in `KINDS`. Pure rules: no Pixi, no DOM, no randomness.
 
@@ -13,10 +17,12 @@ import { bookById } from './bookData';
 import { EQUIP_BASES } from './equipBases';
 import { isKeptId, KEPT } from './keptRelics';
 import { owned } from './keptCollection';
+import { bindEidolon, boundOf } from './warHorn';
+import { eidolonById } from './eidolons';
 
-/** A kind of prize: a skill book (a copy in the bag), a named legend (found: its verses in the codex's Legends), or a Unique kept relic
- *  that is also a legend (LONG-ROAD 3: Gravesong). */
-export type PrizeKind = 'book' | 'legend' | 'relic';
+/** A kind of prize: a skill book (a copy in the bag), a named legend (found: its verses in the codex's Legends), a Unique kept relic
+ *  (LONG-ROAD 3: Gravesong, also a legend; LONG-ROAD 4: Karnok's Hourglass), or an Eidolon (LONG-ROAD 4: Vaelkhar, bound). */
+export type PrizeKind = 'book' | 'legend' | 'relic' | 'eidolon';
 export interface Prize {
   kind: PrizeKind;
   id: string;
@@ -26,6 +32,16 @@ export interface Prize {
 export const ROAD_PRIZES: Readonly<Record<number, readonly Prize[]>> = {
   4: [{ kind: 'book', id: 'longDawn' }],
   6: [{ kind: 'relic', id: 'gravesong' }],
+  // (LONG-ROAD 4: the old Calamity's orphans)
+  8: [{ kind: 'legend', id: 'helmSevenWinters' }],
+  9: [{ kind: 'book', id: 'wordsOfUnmaking' }],
+  10: [{ kind: 'relic', id: 'karnokHourglass' }],
+  12: [{ kind: 'legend', id: 'sevenLeagueBoots' }],
+  14: [{ kind: 'legend', id: 'ferrymansCoat' }],
+  16: [{ kind: 'legend', id: 'ashwalkerSabatons' }],
+  18: [{ kind: 'legend', id: 'wyrmhideVaelkhar' }],
+  20: [{ kind: 'eidolon', id: 'vaelkhar' }],
+  22: [{ kind: 'legend', id: 'unwrittenBook' }],
 };
 
 /** How each kind of prize is held, given and named. */
@@ -49,14 +65,30 @@ const KINDS: Readonly<Record<PrizeKind, { owns(m: Meta, id: string): boolean; gi
     what: 'Legendary',
   },
   relic: {
-    // (LONG-ROAD 3: a Unique that is also a named legend. Giving it records the legend (its verses stay in the codex), and the relic follows
-    // as the other Uniques do, by its feat (`keptFeats.ts`), once the Reliquary stands. Held: the legend recorded, or the relic owned)
-    owns: (m, id) => m.legends?.[id] !== undefined || (isKeptId(id) && owned(m, id)),
-    give: (m, id) => void ((m.legends ??= {})[id] = 0),
+    // (a Unique kept relic, given as the others are, once the Reliquary stands (`keptFeats.ts` `settleKept`). LONG-ROAD 3: Gravesong is also
+    // a named legend: giving it records the legend (its verses stay in the codex), and its feat gives the relic. LONG-ROAD 4: Karnok's
+    // Hourglass is owed (`Meta.hourglassOwed`, CALAMITY-GONE's own way for a save that cleared the old Calamity). Held: the relic owned, its
+    // legend recorded, or it owed already)
+    owns: (m, id) => (isKeptId(id) && owned(m, id)) || (isLegend(id) && m.legends?.[id] !== undefined) || (id === 'karnokHourglass' && !!m.hourglassOwed),
+    give: (m, id) => {
+      if (isLegend(id)) (m.legends ??= {})[id] = 0;
+      else if (id === 'karnokHourglass') m.hourglassOwed = true;
+    },
     name: (id) => (isKeptId(id) ? KEPT[id].name : id),
     what: 'Unique relic',
   },
+  eidolon: {
+    // (LONG-ROAD 4: bound as the Summoner's binding binds one (`bindEidolon`): the first bound of all chosen for the War Horn, and the horn
+    // given full. Held: bound already)
+    owns: (m, id) => boundOf(m).includes(id),
+    give: (m, id) => void bindEidolon(m, id),
+    name: (id) => eidolonById(id)?.name ?? id,
+    what: 'Eidolon',
+  },
 };
+
+/** Whether a prize's id is a named legend of the old gear (its verses in the codex). */
+const isLegend = (id: string): boolean => !!EQUIP_BASES[id]?.legend;
 
 /** A prize's key in the save's record of those given (`RoadMeta.got`). */
 export const prizeKey = (p: Prize): string => `${p.kind}:${p.id}`;

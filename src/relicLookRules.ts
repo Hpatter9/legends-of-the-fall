@@ -6,6 +6,7 @@
 // rarity's colour.
 
 import { KEPT, type KeptId, type KeptRarity } from './sim/keptRelics';
+import { LONG_ROAD } from './sim/roadSave';
 import { ARMY_RELIC, FIRST_CLEAR_SHARDS, LEGEND_CLEAR_SHARDS } from './sim/keptCollection';
 
 /** The gear grade frame each rarity borrows (`paintGradeFrame`): Common to Legendary their own, a Unique the Mythic's until its own lands. */
@@ -87,7 +88,8 @@ const rankValueAt = (id: KeptId, key: string, r: number): number => {
 /** Where a relic is found, in words (its card's last line). */
 export function whereFound(id: KeptId): string {
   const d = KEPT[id];
-  // (a Unique is won by its feat; the Hourglass's went with the old Calamity, `featShut`)
+  // (a Unique is won by its feat; the Hourglass's was the old Calamity's, and is the Long Road's tenth waystone now (LONG-ROAD 4) while the
+  // road is on, `featShut`)
   if (d.rarity === 'unique') return featShut(id) ? FEAT_GONE : d.feat ?? FEAT_GONE;
   const parts = ['chests', 'the Relic Altar'];
   if (d.rarity === 'common' || d.rarity === 'rare') parts.push('Hester’s Relic shelf');
@@ -100,8 +102,9 @@ export function whereFound(id: KeptId): string {
 /** Each army's own relic, by the army's name (for its card). */
 const ARMY_RELIC_NAMES: Readonly<Record<string, KeptId>> = { 'the Orc Warband': 'bloodWhetstone', 'the Undead Legion': 'graveBell', 'the Beast Packs': 'kinshipCord', 'the Wildwood': 'lastLantern', 'the Labyrinth': 'runeLoupe', 'the Ogre Clans': 'heraldHorn', 'the Infernal Host': 'weakCodex', 'the Yokai Night Parade': 'astroLens', 'the Golem Forge': 'spellCrown' };
 
-/** The Uniques whose feat can no longer be done (Karnok's Hourglass: its feat was the old Calamity's, CALAMITY-GONE). */
-export const featShut = (id: KeptId): boolean => id === 'karnokHourglass';
+/** The Uniques whose feat can no longer be done: Karnok's Hourglass, whose feat was the old Calamity's (CALAMITY-GONE), with the Long Road
+ *  off (LONG-ROAD 4: its tenth waystone gives it). */
+export const featShut = (id: KeptId): boolean => id === 'karnokHourglass' && !LONG_ROAD.on;
 /** What such a Unique's card and cell say in place of its feat. */
 export const FEAT_GONE = 'No longer found: the feat that won it has gone from the game.';
 
