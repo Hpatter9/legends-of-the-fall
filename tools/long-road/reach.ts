@@ -3,10 +3,11 @@
 // gold budget (a fresh warband), and after `--tries` lost tries of one stretch the save stops there. Its reach is the furthest stage won. The
 // heroes do not level as they go (the level is the cell's), the bot hires, merges and casts as the balance tools' does.
 //
-//   node tools/long-road/reach.mjs [--levels 10,20,30,40,60] [--castles none,half,maxed] [--saves 6] [--tries 4] [--talents] [--max 300] [--stops]
+//   node tools/long-road/reach.mjs [--levels 10,20,30,40,60] [--castles none,half,maxed] [--saves 6] [--tries 4] [--talents] [--max 300] [--stops] [--no-boons]
 //
 // LONG-ROAD 3: `--stops` adds, over every save of every cell, each stretch's count of saves that reached it, the mean tries it took, and the
 // saves that stopped there, so a lap's first stretch (10, 19, 28: its escorts and speed) can be seen against the stretches round it.
+// ROAD-BOONS: the bot takes the first Boon of each mid-boss's offer (`--no-boons`: none, the road as it was).
 import '../joint/off';
 import '../trait-perks/env';
 import '../tactics/off';
@@ -24,6 +25,8 @@ import { castleRank } from '../../src/sim/keepMap';
 import { mixSeed } from '../../src/sim/rng';
 import { learn, tierNodes } from '../../src/sim/talents';
 import type { Meta } from '../../src/sim/meta';
+import { autoBoon, offerBoons, takeBoon } from '../../src/sim/roadBoons';
+import { boundOf } from '../../src/sim/warHorn';
 
 const flag = (k: string): string | undefined => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : undefined);
 const LEVELS = (flag('--levels') ?? '10,20,30,40,60').split(',').map(Number);
@@ -33,6 +36,7 @@ const TRIES = Number(flag('--tries') ?? 4);
 const MAX = Number(flag('--max') ?? 300);
 const TALENTS = process.argv.includes('--talents');
 const STOPS = process.argv.includes('--stops');
+const BOONS = !process.argv.includes('--no-boons');
 /** `--stops`: by stretch, saves that reached it, their tries in it, and those that stopped there. */
 const byLeg = new Map<number, { reached: number; tries: number; stopped: number }>();
 if (flag('--start')) ROAD_CURVE.start = Number(flag('--start'));
@@ -60,6 +64,8 @@ function playStretch(meta: Meta, run: Run, castle: Castle): boolean {
     playOut(b);
     noteFight(run, b);
     finish(run, b.phase === 'won', ratingOf(b, isBossRun(run)).stars);
+    // (ROAD-BOONS: at a mid-boss's win the bot takes the first Boon offered; `--no-boons` measures the road without them)
+    if (BOONS && offerBoons(run, boundOf(meta))) takeBoon(run, undefined, autoBoon(run));
   }
   return !!run.cleared;
 }
@@ -97,7 +103,7 @@ const median = (xs: number[]): number => {
   return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
 };
 
-console.log(`The Long Road's reach (the recruits' party: ${PARTY.join(', ')}; ${SAVES} saves a cell, ${TRIES} tries a stretch at most; curve start ${ROAD_CURVE.start}, x${ROAD_CURVE.early} a stretch to stretch ${ROAD_CURVE.knee}, then x${ROAD_CURVE.late}${TALENTS ? '; every talent the level opens' : ''})`);
+console.log(`The Long Road's reach (${BOONS ? 'Boons taken at the mid-bosses' : 'no Boons'}; the recruits' party: ${PARTY.join(', ')}; ${SAVES} saves a cell, ${TRIES} tries a stretch at most; curve start ${ROAD_CURVE.start}, x${ROAD_CURVE.early} a stretch to stretch ${ROAD_CURVE.knee}, then x${ROAD_CURVE.late}${TALENTS ? '; every talent the level opens' : ''})`);
 console.log(`restart budgets: ${[1, 2, 3, 4, 5].map((n) => `stage ${n * STRETCH}: ${roadBudget(n)}`).join(' · ')}`);
 const head = ['level', ...CASTLES.map((c) => `castle ${c} (rank ${castleRank({ castle: castleOf(c), keep: { plots: {} } } as unknown as Meta)})`)];
 console.log(head.map((h, i) => (i ? h.padStart(30) : h.padEnd(8))).join(''));

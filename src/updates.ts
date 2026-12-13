@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.761.0',
+    date: '2026-12-12',
+    title: 'Spoils of the mid-boss',
+    notes: ['On the Long Road, beating each stretch\'s mid-boss offers a pick of three Boons for the rest of that run, or Skip.', 'The Eidolon hoard Boons and the rare Storied Boons can be found again this way.', 'The Codex has a new Boons tab that marks each one you have found.', 'The road past stage 50 grows a little harder to match.'],
+  },
+  {
     version: '0.760.0',
     date: '2026-12-12',
     title: 'Prizes on the road',
