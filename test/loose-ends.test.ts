@@ -1,6 +1,7 @@
 // LOOSE-ENDS (docs/notes/loose-ends.md): the fixes from NEW-PLAYER-REVIEW 2. The rules each fix rests on: the army's name with "The" once,
 // a building's tap over a hero strolling past it, the plates' names, Build or Upgrade, the Spells tree's edge arrows, the Odds' count of
 // the roster, the War Room's keep and its opening frame, the codex's ladders, the Boon achievement, and the dead words gone.
+import { ROAD_BOONS } from '../src/sim/roadSave';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -110,7 +111,10 @@ test('Boon Hoarder is neither shown nor earned while no run can find a Boon; one
   assert.deepEqual(BOON_ACHIEVEMENTS, ['relics5']);
   const m = newMeta(1);
   const was = RUN_EVENTS.on;
+  const road = ROAD_BOONS.on;
   try {
+    // (ROAD-BOONS: the Long Road's mid-bosses find Boons again; with that offer off too, no run can)
+    ROAD_BOONS.on = false;
     RUN_EVENTS.on = false;
     assert.equal(boonsFound(), false);
     assert.ok(!shownAchievements(m).some((a) => a.id === 'relics5'));
@@ -127,8 +131,13 @@ test('Boon Hoarder is neither shown nor earned while no run can find a Boon; one
     RUN_EVENTS.on = true;
     assert.equal(boonsFound(), true);
     assert.ok(shownAchievements(m).some((a) => a.id === 'relics5'), 'back with the events');
+    RUN_EVENTS.on = false;
+    ROAD_BOONS.on = true;
+    assert.equal(boonsFound(), true, 'the road finds Boons with the events off');
+    assert.ok(shownAchievements(m).some((a) => a.id === 'relics5'), 'back with the road');
   } finally {
     RUN_EVENTS.on = was;
+    ROAD_BOONS.on = road;
   }
 });
 

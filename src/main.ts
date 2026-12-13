@@ -153,6 +153,8 @@ import { castOf, castWords, mayFight, notReady, notReadyWords, questBattleById, 
 import { battleOfQuest, canFightBattle, noteBattleHow, markTold as markStoryTold, questBattleOfRun, startQuestBattle, storyDue } from './sim/questRun';
 import { NEMESIS } from './sim/nemesis';
 import { startMuster } from './sim/muster';
+import { offerBoons } from './sim/roadBoons';
+import { openBoonPick } from './roadBoonsView';
 import { noteRoadStage, passWaystone, roadNoticeDue, roadOpen, roadStageOf, startRoad, walkOn, type WaystonePay } from './sim/road';
 import { openRoadPage, showRoadLoss, showRoadOpen, showWaystone } from './roadView';
 import type { RoadStart } from './roadRules';
@@ -283,7 +285,7 @@ import { chainById } from './sim/eidolonChainData';
 import { trialOfBattle } from './sim/eidolonTrials';
 import { hornLine } from './eidolonRules';
 import { hornFightOf, midBossWave } from './sim/hornFill';
-import { addHorn, chosenOf, hornGain } from './sim/warHorn';
+import { addHorn, boundOf, chosenOf, hornGain } from './sim/warHorn';
 import { hornEcho } from './sim/relicSets';
 import { openScreen, openScreens } from './screens';
 import { offerUpdate, watchUpdate } from './updateReady';
@@ -1304,13 +1306,13 @@ class Game {
   /** An event's card has closed over a deploy (MID-EVENTS): when its choice changed the next fight (a boon, a curse on the foes, a twist), the fight
    *  is made again with it and the squad put back, so the choice counts in this fight (the deploy was made before the card opened). The camera,
    *  the intro and the cinematics are left alone. */
-  private afterEvent(buffWas: string): void {
+  private afterEvent(buffWas: string, rebuild = false): void {
     // (GUEST-HERO: a guest bought at the cart steps onto the board at once, beside the five)
     if (this.b.phase === 'deploy' && this.run.squad.some((id) => !this.b.units.some((u) => u.side === 'hero' && u.tag === id))) {
       this.placeSquad();
       this.syncSprites();
     }
-    if (JSON.stringify(this.run.buff ?? null) === buffWas || this.b.phase !== 'deploy') return;
+    if ((!rebuild && JSON.stringify(this.run.buff ?? null) === buffWas) || this.b.phase !== 'deploy') return;
     diagMark('the next board built');
     this.b = startStage(this.run, this.duchessWish());
     this.placeSquad();
@@ -1432,6 +1434,23 @@ class Game {
     const to = card.go?.to;
     const go = mayGo && to && this.home.isOpen ? () => this.revealGo(to) : undefined;
     return showEndCard(card, go);
+  }
+
+  /** ROAD-BOONS: a road mid-boss's pick of three Boons (`roadBoons.ts`), once the result card and every other card are gone (never over
+   *  another card); a Boon taken is on the next board at once (its stage set up again, as an event's buff is). */
+  private offerBoonsWhenClear(): void {
+    const go = (): void => {
+      if (!this.run.boons?.length) return;
+      if (!$('result').hidden || this.cardUp()) return void setTimeout(go, 300);
+      const buffWas = JSON.stringify(this.run.buff ?? null);
+      openBoonPick(this.run, this.meta, (took) => {
+        saveRun(this.run);
+        saveMeta(this.meta);
+        if (took) this.afterEvent(buffWas, true);
+        this.refresh();
+      });
+    };
+    go();
   }
 
   /** UX-FIXES: a road event's card waits until the wave result card is gone, so two cards never fight for focus. */
@@ -4507,6 +4526,7 @@ class Game {
     this.syncPool();
     this.placed.clear();
     this.newBattle();
+    if (this.run.boons) this.offerBoonsWhenClear();
     if (this.run.event) {
       const buffWas = JSON.stringify(this.run.buff ?? null);
       this.openEventWhenClear(() => this.events.openEvent(this.run, () => (saveRun(this.run), this.afterEvent(buffWas), this.refresh())));
@@ -4648,6 +4668,7 @@ class Game {
     if (this.run.over) return this.goHome();
     saveRun(this.run);
     this.newBattle();
+    if (this.run.boons) this.offerBoonsWhenClear();
     // (an event waits between two fights: its card opens over the new stage's board)
     if (this.run.event) {
       const buffWas = JSON.stringify(this.run.buff ?? null);
@@ -5899,6 +5920,8 @@ class Game {
       this.roadPay = null;
       if (run.mode?.kind === 'road') {
         if (won) noteRoadStage(this.meta, roadStageOf(run) - (run.cleared ? 0 : 1));
+        // (ROAD-BOONS: the stretch's mid-boss won: the pick of three Boons waits on the run)
+        if (won) offerBoons(run, boundOf(this.meta));
         if (run.cleared) {
           this.roadPay = passWaystone(this.meta, run.mode.leg);
           saveMeta(this.meta);

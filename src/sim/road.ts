@@ -34,9 +34,10 @@ export const ROAD_NEED = 15;
  * stretch by stretch (the restart budget buys a full warband of grade-4 heroes from stage 40), so the foes rise steeply with it; past it the
  * warband can be no stronger, and the rise is the lasting power's own pace (`late`: a level-100 party is about two and a half times a
  * level-30 one, spread over about eight stretches; LONG-ROAD 2 eased it from 1.1 to 1.08, so a level-100 party with every talent and a top castle reaches
- * the design's 180 to 250). `inside` is the armies' own growth wave to wave. Tuned by `tools/long-road/reach.mjs`.
+ * the design's 180 to 250; ROAD-BOONS raised it to 1.12, as a run walked on gains a Boon at each mid-boss, so the reach with the Boons is
+ * where it was without them). `inside` is the armies' own growth wave to wave. Tuned by `tools/long-road/reach.mjs`.
  */
-export const ROAD_CURVE = { start: 0.5, early: 2.3, knee: 5, late: 1.08, inside: 0.05 };
+export const ROAD_CURVE = { start: 0.5, early: 2.3, knee: 5, late: 1.12, inside: 0.05 };
 
 /** The road's bosses, against the mean of their stretch's own troops (hp and attack): every army's mid-boss and last boss as heavy as the
  *  others, so no one army's boss is a wall the rest are not (the armies' own walls run from 4.5 to 12.7 times a troop's health). */
