@@ -105,6 +105,12 @@ const made = new Map<number, Army>();
  * `start` and `growth`), with the lap's escorts and speed. Its XP is paid at the real army's own rate (`xpStart`): the road's foes may be
  * stronger than the army's, but a fight on the road levels no faster than one against the army.
  */
+/** LONG-ROAD 3: each army's troops against the road's curve. An army's own troops are not equally strong for their numbers (the curve
+ *  is the same for all); measured by `tools/long-road/reach.mjs --stops` over 20 saves a cell, the Yokai Night Parade's stretches stopped
+ *  saves where the stretches round them stopped none, and the Labyrinth's in its second lap most of all, so their foes stand a little below
+ *  the curve. The curve itself (`roadStrength`) still rises every stretch. An army not listed stands on it. */
+export const ROAD_EVEN: Readonly<Record<string, number>> = { yokai: 0.85, labyrinth: 0.88 };
+
 export function roadArmy(leg: number): Army {
   const L = Math.max(1, Math.floor(leg));
   const have = made.get(L);
@@ -112,7 +118,7 @@ export function roadArmy(leg: number): Army {
   const a = legArmy(L);
   const lap = lapOf(L);
   const extra = LAP_ESCORTS[Math.min(lap, LAP_ESCORTS.length) - 1];
-  const start = roadStrength(L, 1);
+  const start = roadStrength(L, 1) * (ROAD_EVEN[a.id] ?? 1);
   const army: Army = {
     ...a,
     id: `road:${L}`,
@@ -195,6 +201,8 @@ export interface WaystoneReward {
   tomes: number;
   /** A medal or title won with it (its name), if any. */
   mark?: string;
+  /** LONG-ROAD 3: whether the mark is a medal (shown on the road page) or a title (on the road page and with the Hall of Heroes' titles). */
+  markKind?: 'medal' | 'title';
   /** LONG-ROAD 2: the pieces given with it, once each (`roadPrizes.ts`). */
   prizes?: readonly Prize[];
 }
@@ -207,22 +215,22 @@ export const WAYSTONES: readonly WaystoneReward[] = [
   { stones: 10, crowns: 340, shards: 1, tomes: 0 },
   { stones: 12, crowns: 455, shards: 0, tomes: 1 },
   { stones: 12, crowns: 615, shards: 1, tomes: 0 },
-  { stones: 15, crowns: 830, shards: 0, tomes: 0, mark: 'Wayfarer' },
+  { stones: 15, crowns: 830, shards: 0, tomes: 0, mark: 'Wayfarer', markKind: 'medal' },
   { stones: 10, crowns: 1120, shards: 1, tomes: 0 },
   { stones: 10, crowns: 1510, shards: 0, tomes: 1 },
   { stones: 11, crowns: 2040, shards: 1, tomes: 0 },
   { stones: 11, crowns: 2750, shards: 0, tomes: 0 },
-  { stones: 16, crowns: 3700, shards: 2, tomes: 0, mark: 'Roadwarden' },
+  { stones: 16, crowns: 3700, shards: 2, tomes: 0, mark: 'Roadwarden', markKind: 'title' },
   { stones: 13, crowns: 4600, shards: 0, tomes: 1 },
   { stones: 13, crowns: 5800, shards: 2, tomes: 0 },
   { stones: 14, crowns: 7200, shards: 0, tomes: 1 },
   { stones: 14, crowns: 9000, shards: 2, tomes: 0 },
-  { stones: 19, crowns: 11300, shards: 0, tomes: 0, mark: 'Far-strider' },
+  { stones: 19, crowns: 11300, shards: 0, tomes: 0, mark: 'Far-strider', markKind: 'medal' },
   { stones: 16, crowns: 14100, shards: 2, tomes: 0 },
   { stones: 16, crowns: 17600, shards: 0, tomes: 1 },
   { stones: 18, crowns: 22000, shards: 2, tomes: 0 },
   { stones: 18, crowns: 27500, shards: 0, tomes: 1 },
-  { stones: 25, crowns: 34400, shards: 3, tomes: 0, mark: 'Walker of the Long Road' },
+  { stones: 25, crowns: 34400, shards: 3, tomes: 0, mark: 'Walker of the Long Road', markKind: 'title' },
 ];
 
 /** Waystone `n`'s reward (from 1): the table's, and past it 25 stones and crowns a quarter more each time, a title every tenth. */
@@ -234,7 +242,7 @@ export function waystoneReward(n: number): WaystoneReward {
 function baseReward(n: number): WaystoneReward {
   if (n >= 1 && n <= WAYSTONES.length) return WAYSTONES[n - 1];
   const past = n - WAYSTONES.length;
-  return { stones: 25, crowns: Math.round(WAYSTONES[WAYSTONES.length - 1].crowns * 1.25 ** past), shards: 0, tomes: 0, ...(n % 10 === 0 ? { mark: `Long Road: waystone ${n}` } : {}) };
+  return { stones: 25, crowns: Math.round(WAYSTONES[WAYSTONES.length - 1].crowns * 1.25 ** past), shards: 0, tomes: 0, ...(n % 10 === 0 ? { mark: `Long Road: waystone ${n}`, markKind: 'title' as const } : {}) };
 }
 
 /** What a waystone paid, for its card. */
@@ -275,6 +283,17 @@ export function passWaystone(m: Meta, n: number): WaystonePay {
     }
   }
   if (reward.tomes) grantTomes(m, { medium: reward.tomes });
+  return out;
+}
+
+/** LONG-ROAD 3: the medals and titles a save has won on the road: each waystone's mark, won as the waystone is paid (they are paid in
+ *  order, once, so the marks are read from the count paid). */
+export function roadMarks(m: Pick<Meta, 'longRoad'>): { medals: string[]; titles: string[] } {
+  const out = { medals: [] as string[], titles: [] as string[] };
+  for (let n = 1; n <= (m.longRoad?.paid ?? 0); n++) {
+    const r = waystoneReward(n);
+    if (r.mark) (r.markKind === 'medal' ? out.medals : out.titles).push(r.mark);
+  }
   return out;
 }
 

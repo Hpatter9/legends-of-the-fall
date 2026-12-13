@@ -4,7 +4,7 @@
 import { totalStars } from './sim/armies';
 import type { Meta } from './sim/meta';
 import { prizeName, prizeWords, type Prize } from './sim/roadPrizes';
-import { lastWaystone, roadBudget, roadOf, roadOpen, ROAD_NEED, STRETCH, waystoneStage, type WaystonePay, type WaystoneReward } from './sim/road';
+import { lastWaystone, roadBudget, roadMarks, roadOf, roadOpen, ROAD_NEED, STRETCH, waystoneStage, type WaystonePay, type WaystoneReward } from './sim/road';
 
 /** The road's name. */
 export const ROAD_NAME = 'The Long Road';
@@ -26,7 +26,7 @@ export function rewardWords(r: WaystoneReward): string {
   if (r.shards) parts.push(`${r.shards} hero shard${r.shards === 1 ? '' : 's'}`);
   if (r.tomes) parts.push(`${r.tomes} tome${r.tomes === 1 ? '' : 's'}`);
   for (const p of r.prizes ?? []) parts.push(prizeWords(p));
-  return parts.join(' · ') + (r.mark ? ` · ${r.mark}` : '');
+  return parts.join(' · ') + (r.mark ? ` · ${r.markKind === 'medal' ? 'the medal' : r.markKind === 'title' ? 'the title' : ''} ${r.mark}`.replace('  ', ' ') : '');
 }
 
 /** The ways onto the road: carry on a saved run, start again from the furthest waystone (with its gold), or from the beginning. */
@@ -51,7 +51,10 @@ export function roadStarts(m: Meta, going: number | null, stone?: number | null)
 export function roadSub(m: Meta): string {
   const r = roadOf(m);
   if (!r.best) return `An endless road through every army's land. Every ${STRETCH}th stage is a waystone: it pays once, and you can start again from it.`;
-  return `Best: stage ${r.best} · waystones claimed: ${r.paid}`;
+  // (LONG-ROAD 3: the medals and titles won on the road, after the record)
+  const marks = roadMarks(m);
+  const won = [...marks.titles.map((t) => `Title: ${t}`), ...marks.medals.map((t) => `Medal: ${t}`)];
+  return `Best: stage ${r.best} · waystones claimed: ${r.paid}${won.length ? ` · ${won.join(' · ')}` : ''}`;
 }
 
 /** The lines of a waystone's card: what it paid (or that it was paid before), and that the road can be begun from here. */

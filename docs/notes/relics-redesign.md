@@ -171,7 +171,7 @@ cursed crown on the road, as now.
 | **The Crown of the First King** | The keep's first crown. Every king since has found it too heavy. | +14% attack and hp for every hero; the strongest foe of every wave has +14% too | Sun Crown |
 | **Vaelkhar's Heart** | He gave it to the keep's first queen. He would like it back. | +12% hp, heroes take 12% less damage; bosses have +10% attack (they can smell it) | Dragon Heart |
 | **Voltara's Wedding Ring** | She married the storm. The storm kept the house. | Heroes act and walk 14% faster, +10% crit chance; each fight, one hero (drawn from its own side stream) starts struck, at 85% health | Storm Ring |
-| **The Calamity's Eye** | A splinter of the tear the Calamity came through. Look into it, and it looks back. | Skills charge and the king's mana fill 40% faster; foes have 6% more hp | Void Lens |
+| **The Void's Eye** | A splinter of the dark between the stars. Look into it, and it looks back. | Skills charge and the king's mana fill 40% faster; foes have 6% more hp | Void Lens |
 | **The Book of Names** *(new)* | Every defender who fell for the keep, in order. There is room at the end. | Each hero who falls in this run (for good or for the fight) adds +2% attack for the rest of the run, to +30% | — |
 | **The Unfinished Chronicle** *(new)* | The keep's history, the last chapter left blank. | Every Chapter (and reliquary) counts one more relic than you hold: one relic of a chapter switches on its two, two switch on its three | — |
 
@@ -209,7 +209,7 @@ from its next wave). Unknown ids are already skipped by `relicEffects`, so a sav
 | sunCrown | The Crown of the First King | | doomHelm | Doom Helm |
 | dragonHeart | Vaelkhar's Heart | | lastLight | Mane-Gold Thread |
 | stormRing | Voltara's Wedding Ring | | | |
-| voidLens | The Calamity's Eye | | | |
+| voidLens | The Void's Eye | | | |
 
 (The fortune set moves into Chapter VI, which the ordinary run and the tower also draw from; a
 run that held fortune pieces keeps them, converted. The ids can stay the old ones under new names where the relic is the same

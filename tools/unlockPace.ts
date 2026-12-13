@@ -83,14 +83,15 @@ const HARDER: [number, number, number][] = [
 ];
 /**
  * LONG-ROAD (`docs/notes/long-road-1.md`): the Long Road opens at 15 army stars (three a tier cleared, by the days above), and is walked as
- * far as the measured reach allows on each day: `tools/long-road/reach.mjs` at 12 saves a cell (LONG-ROAD 2: level 40 with no castle
- * stage 49, level 60 with a half-built castle 79, level 80 109, level 100 with every talent and a half-built castle 159), on the days `npm run level-pace` puts those levels (26, 69, 130, 191). Each
+ * far as the measured reach allows on each day: `tools/long-road/reach.mjs` at 16 saves a cell (LONG-ROAD 3: level 40 with no castle
+ * stage 59, level 60 and 80 with a half-built castle 109 (level 60's median, 119, read as the noise it is: its range 89 to 119), level 100
+ * with every talent and a half-built castle 159), on the days `npm run level-pace` puts those levels (26, 69, 130, 191). Each
  * waystone reached pays once (`passWaystone`). With the road on, the old endless mode's moved stones are not paid (`hiddenStoneShare`); `--no-road`
  * turns the road off, to compare the year (`--road`, the default, says so).
  */
 const ROAD_ON = LONG_ROAD.on && !process.argv.includes('--no-road');
 if (!ROAD_ON) LONG_ROAD.on = false;
-const ROAD_REACH: readonly [number, number][] = [[26, 49], [69, 79], [130, 109], [191, 159], [365, 170]];
+const ROAD_REACH: readonly [number, number][] = [[26, 59], [69, 109], [130, 109], [191, 159], [365, 170]];
 /** The army stars the model's player holds on a day. */
 const starsOn = (day: number): number => 3 * (NORMAL_DAY.filter((d) => d <= day).length + HARDER.filter(([, , d]) => d <= day).length);
 /** The furthest road stage walked by a day (0 before it opens). */

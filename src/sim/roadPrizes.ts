@@ -1,7 +1,8 @@
 // LONG-ROAD 2 (docs/notes/long-road-2.md): the Long Road's prizes, things given once each at a waystone beside its stones and crowns. The
 // first two are pieces that lost their only source as modes left the game (the owner's call): the Hymn of the Long Dawn, the Legendary
 // book a removed quest chain ended in, at waystone 4 (stage 40); and Gravesong, the named Legendary found only at the Last Stand's wave
-// 40, at waystone 6 (stage 60). A save that already holds one is given the waystone's other rewards only.
+// 40, at waystone 6 (stage 60), a Unique kept relic since LONG-ROAD 3. A save that already holds one is given the waystone's other rewards
+// only.
 //
 // The table is kept apart from the waystones' stones and crowns so another orphaned piece can be added with one row (`ROAD_PRIZES`), and
 // another kind of prize with one entry in `KINDS`. Pure rules: no Pixi, no DOM, no randomness.
@@ -10,9 +11,12 @@ import type { Meta } from './meta';
 import { copiesOf, grantBook } from './books';
 import { bookById } from './bookData';
 import { EQUIP_BASES } from './equipBases';
+import { isKeptId, KEPT } from './keptRelics';
+import { owned } from './keptCollection';
 
-/** A kind of prize: a skill book (a copy in the bag), or a named legend (found: its verses in the codex's Legends). */
-export type PrizeKind = 'book' | 'legend';
+/** A kind of prize: a skill book (a copy in the bag), a named legend (found: its verses in the codex's Legends), or a Unique kept relic
+ *  that is also a legend (LONG-ROAD 3: Gravesong). */
+export type PrizeKind = 'book' | 'legend' | 'relic';
 export interface Prize {
   kind: PrizeKind;
   id: string;
@@ -21,7 +25,7 @@ export interface Prize {
 /** The prizes at each waystone (by its number: waystone n is stage 10n). */
 export const ROAD_PRIZES: Readonly<Record<number, readonly Prize[]>> = {
   4: [{ kind: 'book', id: 'longDawn' }],
-  6: [{ kind: 'legend', id: 'gravesong' }],
+  6: [{ kind: 'relic', id: 'gravesong' }],
 };
 
 /** How each kind of prize is held, given and named. */
@@ -44,6 +48,14 @@ const KINDS: Readonly<Record<PrizeKind, { owns(m: Meta, id: string): boolean; gi
     name: (id) => EQUIP_BASES[id]?.name ?? id,
     what: 'Legendary',
   },
+  relic: {
+    // (LONG-ROAD 3: a Unique that is also a named legend. Giving it records the legend (its verses stay in the codex), and the relic follows
+    // as the other Uniques do, by its feat (`keptFeats.ts`), once the Reliquary stands. Held: the legend recorded, or the relic owned)
+    owns: (m, id) => m.legends?.[id] !== undefined || (isKeptId(id) && owned(m, id)),
+    give: (m, id) => void ((m.legends ??= {})[id] = 0),
+    name: (id) => (isKeptId(id) ? KEPT[id].name : id),
+    what: 'Unique relic',
+  },
 };
 
 /** A prize's key in the save's record of those given (`RoadMeta.got`). */
@@ -52,7 +64,7 @@ export const prizeKey = (p: Prize): string => `${p.kind}:${p.id}`;
 export const prizesAt = (n: number): readonly Prize[] => ROAD_PRIZES[n] ?? [];
 /** A prize's name ("The Hymn of the Long Dawn", "Gravesong"). */
 export const prizeName = (p: Prize): string => KINDS[p.kind].name(p.id);
-/** A prize in a reward's line: "Gravesong (Legendary)", "The Hymn of the Long Dawn (book)". */
+/** A prize in a reward's line: "Gravesong (Unique relic)", "The Hymn of the Long Dawn (book)". */
 export const prizeWords = (p: Prize): string => `${prizeName(p)} (${KINDS[p.kind].what})`;
 /** Whether a save holds a prize already (given by the road or found before). */
 export const holdsPrize = (m: Meta, p: Prize): boolean => KINDS[p.kind].owns(m, p.id);

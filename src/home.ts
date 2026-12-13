@@ -743,6 +743,9 @@ export class Home {
         return this.openArmies(dest.army);
       case 'daily':
         return this.go(this.hooks.onDaily);
+      // (LONG-ROAD 3: a road quest's "Take me there" opens the road's page, or the war table while the road is shut)
+      case 'road':
+        return roadOpen(this.meta) ? this.go(() => this.hooks.onRoad?.()) : this.openArmies();
     }
   }
 
@@ -1120,6 +1123,26 @@ export class Home {
     stash.dataset.key = JSON.stringify(m.stash);
     swapIn(this.camp.stashMount, this.camp.stashMount.firstElementChild, stash);
     swapIn(page, page.querySelector(':scope > .hmFront'), fr);
+    this.fitBar(page, fr);
+  }
+
+  /** LONG-ROAD 3: the bar under the Overlook as tall as what it holds (the next army's line, the call to raise a building, the tracked
+   *  quest, Choose your battle and Continue), so none of it is pushed under the tabs; the painting above gives way to it (`--hmBar`, which
+   *  `.cpWrap` stands on). The stylesheet's heights by what the bar holds are the first guess, before it is measured. */
+  private barSeen?: ResizeObserver;
+  private fitBar(page: HTMLElement, fr: HTMLElement): void {
+    const fit = () => {
+      if (!fr.isConnected || !fr.offsetHeight) return;
+      const need = Math.ceil(fr.scrollHeight);
+      const now = parseFloat(page.style.getPropertyValue('--hmBar')) || 0;
+      if (Math.abs(need - now) >= 1) page.style.setProperty('--hmBar', `${need}px`);
+    };
+    this.barSeen?.disconnect();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.barSeen = new ResizeObserver(fit);
+      for (const c of fr.children) this.barSeen.observe(c);
+    }
+    requestAnimationFrame(fit);
   }
 
   /** The chips over the courtyard's sky: the achievements and settings shortcuts, the tips reset and a line of help. */

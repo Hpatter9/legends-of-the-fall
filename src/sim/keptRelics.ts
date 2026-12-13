@@ -36,7 +36,8 @@ export type KeptId =
   | 'phoenixFeather'
   | 'karnokHourglass'
   | 'lichPhylactery'
-  | 'firstCrown';
+  | 'firstCrown'
+  | 'gravesong';
 
 /** A number at rank I and at rank V (the ranks between step evenly). */
 export type Span = readonly [number, number];
@@ -60,7 +61,7 @@ export interface KeptDef {
   art?: string;
 }
 
-/** The twenty, in their rarities' order. Their rule's words are `keptRule` (they read the numbers here, so the card never disagrees). */
+/** The twenty-one, in their rarities' order. Their rule's words are `keptRule` (they read the numbers here, so the card never disagrees). */
 export const KEPT: Readonly<Record<KeptId, KeptDef>> = {
   // ---- Common
   squireSignet: { id: 'squireSignet', name: "Squire's Signet", rarity: 'common', lore: "Every knight's first ring, and every king's.", plays: 'anything', n: { atk: [0.06, 0.14] }, glyph: 'S' },
@@ -87,6 +88,8 @@ export const KEPT: Readonly<Record<KeptId, KeptDef>> = {
   karnokHourglass: { id: 'karnokHourglass', name: "Karnok's Hourglass", rarity: 'unique', lore: 'Karnok ended every road. This is the one he could not.', plays: 'anything', n: { ms: [6000, 6000] }, glyph: 'K' },
   lichPhylactery: { id: 'lichPhylactery', name: "The Lich King's Phylactery", rarity: 'unique', lore: 'He kept his death in a jar. Now you keep it.', plays: 'Undead', n: { ms: [8000, 8000], atk: [0.6, 0.6] }, feat: 'Clear the Undead Legion on Legendary.', glyph: 'L' },
   firstCrown: { id: 'firstCrown', name: 'Crown of the First King', rarity: 'unique', lore: 'Two voices spoke from the first throne.', plays: 'the Decree', n: {}, feat: 'Clear all nine armies.', glyph: 'C', art: 'sunCrown' },
+  // (LONG-ROAD 3: the named Legendary of the old gear, a relic now, won only at the Long Road's sixth waystone)
+  gravesong: { id: 'gravesong', name: 'Gravesong', rarity: 'unique', lore: 'A scythe that hums the names of everyone it has cut. It is a long song.', plays: 'fast killers, Assassins', n: { heal: [0.08, 0.08], all: [0.04, 0.04], per: [0.03, 0.03], max: [0.3, 0.3] }, feat: "Reach the Long Road's sixth waystone (stage 60).", glyph: 'G' },
 };
 
 export const KEPT_IDS = Object.keys(KEPT) as KeptId[];
@@ -180,5 +183,7 @@ export function keptRule(id: KeptId, rank = 1): string {
       return 'A hero that falls fights on as a shade for 8 s: it cannot be hurt and strikes at 60%. With Undead 4, until the wave ends or the last living hero falls.';
     case 'firstCrown':
       return 'The Decree may be called twice a fight; the first comes full at the start.';
+    case 'gravesong':
+      return `A hero who fells a foe heals ${pct(v('heal'))} of its health (every other hero standing ${pct(v('all'))}) and gains +${pct(v('per'))} attack for the fight, up to +${pct(v('max'))}.`;
   }
 }

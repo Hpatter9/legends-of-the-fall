@@ -56,6 +56,7 @@ function bulk(g: Goal): number {
     case 'clearDaily':
       return n >= 10 ? 1 : n >= 3 ? 0.5 : 0;
     case 'clearArmy':
+    case 'roadStretch':
       return n >= 3 ? 1 : n >= 2 ? 0.5 : 0;
     case 'battle':
       return 0;
@@ -79,6 +80,8 @@ function riders(c: Cond): number {
   if (c.tier) w += Math.min(3, c.tier) * 0.8;
   if (c.stage !== undefined && c.stage >= 10) w += 0.5;
   if (c.boss) w += 0.5;
+  // (LONG-ROAD 3: heroes the army is weak to fielded, three of them a party built for it)
+  if (c.weak) w += c.weak >= 3 ? 1 : 0.5;
   return w;
 }
 

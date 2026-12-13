@@ -40,6 +40,7 @@ export function comboWith(id: KeptId, c: ComboCtx): boolean {
     case 'greatEmber':
       return has(c.kinds, 'holy') || has(c.kinds, 'support');
     case 'bloodWhetstone':
+    case 'gravesong':
       return has(c.kinds, 'assassin') || has(c.kinds, 'blade', 2);
     case 'heraldHorn':
     case 'firstCrown':

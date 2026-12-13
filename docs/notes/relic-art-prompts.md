@@ -109,7 +109,7 @@ itself looks the same."*
 | sunCrown | The Crown of the First King | a massive old gold crown, too heavy-looking, set with a single large sunstone, its band worn smooth inside |
 | dragonHeart | Vaelkhar's Heart | a dark-red crystallised dragon's heart, faceted like a gem, with a slow ember glow at its core, bound in a black iron cage |
 | stormRing | Voltara's Wedding Ring | a copper ring with a storm-blue stone, tiny arcs of lightning crawling over it |
-| voidLens | The Calamity's Eye | a jagged lens-shaped shard of black-violet glass with a pale iris-like swirl in its depths, rimmed in tarnished silver |
+| voidLens | The Void's Eye | a jagged lens-shaped shard of black-violet glass with a pale iris-like swirl in its depths, rimmed in tarnished silver |
 | bookOfNames | The Book of Names | a tall narrow black-bound book, its pages edged in red, a long list of names visible as tiny scribbles on the open last page, half the page still blank |
 | unfinishedChronicle | The Unfinished Chronicle | a great illuminated chronicle lying open, rich painted margins on the left page, the right page blank but for a single fresh drop of ink and a resting quill |
 
