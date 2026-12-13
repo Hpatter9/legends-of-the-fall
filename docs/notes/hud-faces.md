@@ -6,8 +6,8 @@ The owner: "Let's use the character arts' faces in the battles for their images 
 
 Wherever a hero's picture sits beside its stats during a wave, the pixel sprite portrait gives way to the hero's painted art, cut to its face:
 
-- the fight HUD's hero rows (`fightHud.ts`): the ordinary fight's five and a Calamity fight's ten (the compact rows of two
-  columns), all through the same row builder;
+- the fight HUD's hero rows (`fightHud.ts`): the ordinary fight's five (and the compact rows of two
+  columns for more), all through the same row builder;
 - the unit info card (press and hold a hero; `main.ts` `openInfo`).
 
 An awakened hero shows its awakened painting's face (`heroes/awakened-<kind>.webp`; in the HUD the same step its sprite took, `equipmentStep`
@@ -32,7 +32,7 @@ painting). The deploy tray's cards and the rim arrows show no stats and are unch
 - `test/hud-faces.test.ts`: every hero has a box in both paintings, each painting exists, every box lies inside its picture (sizes read from
   the WebP headers) with at least 48 pixels of painting to scale down, non-heroes have none, and `faceRect` clamps.
 - `tools/hud-faces/shots.mjs` (a copy of the battle-HUD shot tool with these scenes): `ROOT=out/web node tools/hud-faces/shots.mjs [prefix]`
-  writes `docs/samples/<prefix>-{fight,awake,info,calamity}-<w>.png` at 393, 360 and 412 wide and counts the faces drawn.
+  writes `docs/samples/<prefix>-{fight,awake,info}-<w>.png` at 393, 360 and 412 wide and counts the faces drawn.
   `hud-faces-before-*` are the same scenes before the change (393 wide).
 
 ## RECAP-SPOILS: the final recap's spoils page and the heroes' art
@@ -48,8 +48,7 @@ recap to have the individual wave best heroes and stars listed" and "Summons don
   unlock shards, shards, tomes, rift ores as chips). Nothing found shows "Nothing found this time." A big haul arrives within two seconds;
   a tap (or Skip) runs every count to its end; reduced motion shows the end at once. The old Spoils section (gold, crowns, chests counted;
   the fight's items) is replaced by it on every final screen, so nothing shows twice.
-- **Where it shows:** the run's end recap (army runs, the daily, endless: `runResult`), a run-ending fight's own results screen (a spire's or
-  Calamity's last fight, a quest battle: `fightResult`, the whole run's spoils). The card between waves
+- **Where it shows:** the run's end recap (army runs, the daily, endless: `runResult`), a run-ending fight's own results screen (a quest battle: `fightResult`, the whole run's spoils). The card between waves
   keeps its gold line and chips as they were.
 - **The run's gains**: `src/sim/runSpoils.ts` (pure, tested in `test/recap-spoils.test.ts`): `noteSpoils` adds each wave's `gainsSince`
   (`waveGains.ts`, unfiltered) to `RunRecap.spoils` (optional; an older save shows what it gains from then on; at most `SPOILS_KEPT`, 120
@@ -59,11 +58,10 @@ recap to have the individual wave best heroes and stars listed" and "Summons don
   head and shoulders from the painting in a 68 x 88 frame (`heroBust`, cut by `bustRect` round the face box: about twice the face across,
   from just above it; `mvpArt`), the sprite if it fails.
 - **No wave strip:** `recapDetail`'s `strip` is optional; the run's end recap (`recapView.ts`) passes none, so each wave's stars and best hero
-  are no longer listed (the run's result and MVP stay). The spire's and the Calamity's summaries (`towerView.ts`) keep their floor-by-floor
-  and fight-by-fight strips (a question for the owner). `tools/jrpg-recap/shots.mjs` asserted the strip; it now asserts it is gone.
+  are no longer listed (the run's result and MVP stay).  `tools/jrpg-recap/shots.mjs` asserted the strip; it now asserts it is gone.
 - **Summons are not heroes:** `fieldedHero` / `recapKind` (`fightStats.ts`): a unit with an `owner` or a `summon` kind (wolves, treants,
   wraiths, the standard, decoys, the Duchess, the king) gets no stats row (`startStats`), so no row on any recap and never the MVP
   (`mvpOf`, `mvpKind` skips an older save's summon rows too). What a summon does was and is credited to its caller (`tally`), so a summoner's
   MVP total counts its summons' damage. Guests are fielded heroes and still show. Eidolons strike as no unit (`by` 0) and count for no one.
 - Screenshots: `tools/recap-spoils/shots.mjs` → `docs/samples/recap-spoils-*.png` (the between-waves card and its big haul, the run recap
-  and its spoils page, a spire's last fight).
+  and its spoils page).

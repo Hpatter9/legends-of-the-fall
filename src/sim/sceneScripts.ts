@@ -1,12 +1,11 @@
 // The cinematics' scripts (the owner's ask: "Let's explore adding some cinematics"; docs/notes/cinematics.md). The types, the
 // timing and the shorthands are in `sceneKit.ts`; this file holds the two pilots and gathers every other scene into
-// `SCENES` (the Calamity's reveal, the heralds, the endings and firsts in `sceneEvents.ts`; the scenes made once for many heroes, armies and
-// buildings in `sceneFamilies.ts`). Pure data: no Pixi, no DOM, no randomness.
+// `SCENES` (the first loss and the firsts in `sceneEvents.ts`; the scenes made once for many heroes, armies and buildings in
+// `sceneFamilies.ts`). Pure data: no Pixi, no DOM, no randomness.
 
 import { VENGEANCE_SCENES } from './vengeanceScenes';
 import { WAR_END_SCENES } from './warEndScene';
 import { BOND_SCENES } from './bondScenes';
-import { ACT_SCENES } from './actScenes';
 import { close, say, shoot, tell, wide, type Scene } from './sceneKit';
 import type { Area } from './board';
 import { EVENT_SCENES } from './sceneEvents';
@@ -110,61 +109,6 @@ const PILOTS: Record<string, Scene> = {
       },
     ],
   },
-
-  // ---------------------------------------------------------------- the first Calamity boss arrives
-  gorvak: {
-    id: 'gorvak',
-    title: 'The Ashen Road',
-    blurb: 'Gorvak the Ashen, the Calamity\'s first herald, keeps a very firm roadblock in the void.',
-    moment: { kind: 'calBoss', map: 1 },
-    calamity: true,
-    music: 'gorvak',
-    cast: {
-      hero: { role: 'hero', x: 285, facing: 'right', hidden: true },
-      gorvak: { role: 'unit:calBoss1', x: 395, facing: 'left', hidden: true, scale: 1.5 },
-      grunt: { role: 'unit:orcGrunt', x: 455, facing: 'left' },
-      duchess: { role: 'duchess', x: 492, facing: 'left', hidden: true },
-    },
-    shots: [
-      {
-        look: 'volcano',
-        cam: wide(335, 205),
-        to: wide(325, 205),
-        fx: ['fadeIn', 'darken'],
-        caption: 'The first herald',
-        ...shoot('wide', undefined, 'track'),
-        acts: [{ who: 'hero', enter: 285, from: 185 }],
-        lines: [tell('Past the portal lies the void, with a road of soot and something on it.')],
-      },
-      {
-        cam: close(['hero', 'gorvak'], 1),
-        acts: [{ who: 'gorvak', enter: 395, from: 550 }],
-        fx: ['rumble'],
-        cue: 'boom',
-        lines: [say('gorvak', 'HALT! NONE PASS THE ASHEN ROAD!', 'shout'), say('hero', 'Is there a way round?'), say('gorvak', 'THERE IS. I AM STANDING ON THAT TOO.', 'shout')],
-      },
-      {
-        cam: close(['gorvak', 'grunt', 'duchess'], 1.5),
-        acts: [{ who: 'duchess', enter: 492, from: 570, line: 2 }],
-        lines: [
-          say('grunt', 'You did say watch the side lanes, boss.'),
-          say('gorvak', 'AND?!'),
-          say('grunt', 'We were a grunt short. Compassionate leave.'),
-          say('duchess', 'Mehh.'),
-          say('gorvak', 'THAT IS AN UNLICENSED GOAT!', 'shout'),
-          say('grunt', 'She is covering the side lanes, boss.'),
-        ],
-      },
-      {
-        cam: close('gorvak', 1.5),
-        ...shoot('low', 'gorvak', 'snapZoom', 'flash'),
-        acts: [{ who: 'gorvak', pose: 'strike' }],
-        fx: ['flash', 'shake'],
-        cue: 'slam',
-        lines: [say('gorvak', 'THEN I SHALL BURN YOU ALL MYSELF!', 'shout'), tell('The first herald had not had a tea break since the war began.')],
-      },
-    ],
-  },
 };
 
 /* ------------------------------------------------------------ a hero earned in play */
@@ -212,15 +156,12 @@ function earnedScene(kind: string, e: { look: Area; title: string; blurb: string
 /** The scenes of the heroes earned in play, in the roster's order. */
 const EARNED_SCENES: Scene[] = Object.entries(EARNED).map(([k, e]) => earnedScene(k, e));
 
-/** The score each scene plays under (the audio worker's tracks, `musicScore.ts`): a herald its own, the rest a shared mood. A cut-in has none: the fight's music goes on. */
-const MUSIC: Record<string, string> = {
-  opening: 'opening', calamityOpens: 'gorvak', gorvak: 'gorvak', thornWarden: 'herald2', malphas: 'herald3', hrungar: 'herald4', vorgrath: 'herald5', karnok: 'herald6',
-  calamityEnds: 'triumph', firstLoss: 'comic', eliteMet: 'spire', ascensionOne: 'triumph', dailyBoss: 'spire', mythicOpens: 'triumph', duchessJoins: 'comic',
-};
-const STING: Record<string, Scene['sting']> = { calamityOpens: 'sceneBoss', gorvak: 'sceneBoss', thornWarden: 'sceneBoss', malphas: 'sceneBoss', hrungar: 'sceneBoss', vorgrath: 'sceneBoss', karnok: 'sceneBoss', calamityEnds: 'sceneVictory' };
+/** The score each scene plays under (the audio worker's tracks, `musicScore.ts`): a shared mood. A cut-in has none: the fight's music goes on. */
+const MUSIC: Record<string, string> = { opening: 'opening', firstLoss: 'comic', dailyBoss: 'spire', mythicOpens: 'triumph', duchessJoins: 'comic' };
+const STING: Record<string, Scene['sting']> = {};
 const FAMILY_MUSIC: Record<string, string> = { oath: 'triumph', clear: 'triumph', awaken: 'solemn', earned: 'triumph', castle: 'comic' };
 
-const ALL: Scene[] = [...Object.values(PILOTS), ...EVENT_SCENES, ...FAMILY_SCENES, ...FIRST_BOSS_SCENES, ...EARNED_SCENES, ...BOND_SCENES, ...VENGEANCE_SCENES, ...WAR_END_SCENES, ...ACT_SCENES].map((c) => {
+const ALL: Scene[] = [...Object.values(PILOTS), ...EVENT_SCENES, ...FAMILY_SCENES, ...FIRST_BOSS_SCENES, ...EARNED_SCENES, ...BOND_SCENES, ...VENGEANCE_SCENES, ...WAR_END_SCENES].map((c) => {
   const music = c.music ?? MUSIC[c.id] ?? (c.family ? FAMILY_MUSIC[c.family] : undefined);
   const sting = c.sting ?? (STING[c.id] ?? (c.family === 'clear' ? 'sceneVictory' : c.family === 'oath' || c.family === 'oathcut' ? 'sceneBoss' : undefined));
   return { ...c, ...(music ? { music } : {}), ...(sting ? { sting } : {}) };

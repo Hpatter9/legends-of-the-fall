@@ -3,7 +3,7 @@
 // News, the Fallen, the Spoils), a nemesis's card (a blood-oath, its loyalty), and the Muster's last wave (deploy, and the warchief in the fight).
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 const OUT = 'docs/samples/nemesis-2';
 mkdirSync(OUT, { recursive: true });
 mkdirSync('out/shots', { recursive: true });

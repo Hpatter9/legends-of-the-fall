@@ -25,5 +25,5 @@ are practice, so they pay nothing (the recap shows zeros); a quest battle's requ
 
 - **First clear of anything** (a new army tier, a quest battle not yet won, the daily's first counted run): Auto never skips new content.
 - **Story-only battles** are the same battles: their story plays once on the first try and is skipped on a replay, so nothing is lost.
-- **The Spire (tower) and the Calamity**: one endless climb with choices on a map, not a repeatable beaten run.
-- **Duchess's rare fights, rift guardians and altars**: they happen inside other runs, they are not runs of their own.
+- **The Spire (tower)**: one endless climb with choices on a map, not a repeatable beaten run.
+- **Duchess's rare fights**: they happen inside other runs, they are not runs of their own.

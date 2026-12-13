@@ -102,7 +102,7 @@ export const SCENE_LIFE = {
       // (the clouds of the sunset: a slow slide either side of the floating citadel)
       { kind: 'cloud', poly: [[0, 0], [0.72, 0], [0.72, 0.05], [0.45, 0.062], [0.2, 0.07], [0, 0.075]], amp: 0.012 },
       { kind: 'cloud', poly: [[0.92, 0], [1, 0], [1, 0.085], [0.92, 0.075]], amp: 0.008 },
-      // (the Calamity's citadel floats)
+      // (the far citadel floats)
       { kind: 'float', poly: [[0.74, 0.015], [0.91, 0.015], [0.91, 0.125], [0.74, 0.125]], amp: 0.003 },
       // (the lake under the sun, the river under the aqueduct, and its bend below)
       { kind: 'water', poly: [[0.69, 0.172], [0.82, 0.166], [0.99, 0.163], [1, 0.192], [0.9, 0.2], [0.8, 0.197], [0.7, 0.19]], amp: 0.0025, glints: 4 },
@@ -280,33 +280,6 @@ export const SCENE_LIFE = {
     ],
   },
 
-  /** The Altar of Ascension's chamber (`art/altar/sanctuary.webp`, filling the altar's card under its veil): the two torches lick,
-   *  the banners stir, the green gems and the shaft of light from above breathe, dust turns in the light. */
-  altar: {
-    size: [1024, 1536],
-    lights: [
-      { at: [0.085, 0.265], r: 0.12, kind: 'torch', colour: 0xffa040, power: 0.6 },
-      { at: [0.915, 0.265], r: 0.12, kind: 'torch', colour: 0xffa040, power: 0.6 },
-      { at: [0.5, 0.12], r: 0.25, kind: 'window', colour: 0xffe2a0, power: 0.25 },
-      { at: [0.5, 0.02], r: 0.05, kind: 'magic', colour: 0x40ffa0, power: 0.5 },
-      { at: [0.035, 0.47], r: 0.04, kind: 'magic', colour: 0x40ffa0, power: 0.45 },
-      { at: [0.965, 0.47], r: 0.04, kind: 'magic', colour: 0x40ffa0, power: 0.45 },
-      { at: [0.035, 0.67], r: 0.045, kind: 'magic', colour: 0x40ffa0, power: 0.45 },
-      { at: [0.965, 0.67], r: 0.045, kind: 'magic', colour: 0x40ffa0, power: 0.45 },
-    ],
-    regions: [
-      { kind: 'flame', poly: [[0.06, 0.29], [0.07, 0.25], [0.085, 0.235], [0.1, 0.25], [0.11, 0.29]], amp: 0.004, anchor: 'bottom' },
-      { kind: 'flame', poly: [[0.89, 0.29], [0.9, 0.25], [0.915, 0.235], [0.93, 0.25], [0.94, 0.29]], amp: 0.004, anchor: 'bottom' },
-      { kind: 'cloth', poly: [[0.185, 0.14], [0.265, 0.14], [0.265, 0.32], [0.185, 0.32]], amp: 0.003, anchor: 'top', pace: 0.6 },
-      { kind: 'cloth', poly: [[0.735, 0.14], [0.815, 0.14], [0.815, 0.32], [0.735, 0.32]], amp: 0.003, anchor: 'top', pace: 0.7 },
-    ],
-    spouts: [
-      { kind: 'embers', at: [0.085, 0.25], count: 6, spread: 0.03, rise: 0.08, life: 1.6, colour: 0xffa040 },
-      { kind: 'embers', at: [0.915, 0.25], count: 6, spread: 0.03, rise: 0.08, life: 1.6, colour: 0xffa040 },
-    ],
-    drifts: [{ kind: 'motes', box: [0.36, 0.05, 0.64, 0.75], count: 18, colour: 0xffe6a8 }],
-  },
-
   /** Hester's stall, her shelf (`shop/shelf.webp`, covering the scene from its foot): plain wood, so only her lamp's warm light
    *  breathing over it and dust drifting in it. */
   stall: {
@@ -382,7 +355,6 @@ export const SCENE_ART: Record<SceneName, string> = {
   throne: 'src/art/throne/throne_room.png',
   courtyard: 'src/art/castle-remake/courtyard.webp',
   throneHall: 'src/art/castle-remake/throne-hall.webp',
-  altar: 'src/art/altar/sanctuary.webp',
   stall: 'src/art/shop/shelf.webp',
   council: 'src/art/dynasty/council-backdrop.webp',
   councilFallen: 'src/art/dynasty/council-fallen-backdrop.webp',

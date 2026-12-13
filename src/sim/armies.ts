@@ -305,7 +305,7 @@ export function waveBoost(a: Army, n: number, tier = 0): Stage {
   let boss: Boost | undefined;
   if (w?.boss) {
     const want = w.boss === 'final' ? a.last : a.mid;
-    // (a Muster's warchief may be any fighter: an elite or a Calamity boss is not in `FOES`, `muster.ts`)
+    // (a Muster's warchief may be any fighter: an elite is not in `FOES`, `muster.ts`)
     const def = FOES[w.foes[0]] ?? UNITS[w.foes[0]];
     boss = { size: w.boss === 'final' ? 1.5 : 1.3, hp: want.hp / def.hp, atk: want.atk / def.atk, ...(w.boss === 'final' ? { phase: t.phaseAt ?? PHASE_AT, ...(t.surge ? { surge: t.surge } : {}) } : {}) };
   }

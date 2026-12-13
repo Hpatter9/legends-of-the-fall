@@ -1,12 +1,11 @@
 # The relics redone as the keep's lost artefacts, step 1 (RELICS-2)
 
 The owner approved the redesign in `docs/notes/relics-redesign.md` and asked for it in two steps. This is step 1: the keep's 24 relics in
-six Chapters, the six Storied relics, the relic card, the conversion of old saves, and the balance yardstick. Step 2 (the Calamity's sets
-become the six Eidolons' reliquaries, with the bound echo) is not begun: the Calamity's five remaining sets keep their pieces and numbers.
+six Chapters, the six Storied relics, the relic card, the conversion of old saves, and the balance yardstick. Step 2 (the old relic sets
+become the six Eidolons' reliquaries, with the bound echo) is not begun: the five remaining sets keep their pieces and numbers.
 Branch `claude/relics-2`, from `claude/relics` (part 1, released as 0.292.0, the relics shown on the wave-prep screen only, `docs/notes/relics-prep.md`).
 
-The owner's other answers, built as recommended: prices in red, and Auto leaves a price it cannot pay well; the reliquaries stay in the
-Calamity (step 2); the Book of Names and the Unfinished Chronicle are kept; old runs convert quietly with one line on the next prep
+The owner's other answers, built as recommended: prices in red, and Auto leaves a price it cannot pay well; the reliquaries come in step 2; the Book of Names and the Unfinished Chronicle are kept; old runs convert quietly with one line on the next prep
 screen, merged duplicates paid back in gold; the lore is always on the card; a relic's icon shows over a hero when it fires.
 
 ## The relics (`src/sim/relics.ts`)
@@ -97,7 +96,7 @@ Pack lists the relics by chapter.
 ## Old saves
 
 `RELIC_RENAMES`: the Coin Hoard is now the Crown-Piece and the Gold Band the Tax Ingot. A run saved before (`relicBook` absent) is converted
-as it loads (`catalogueRun` for the ordinary run and the Calamity's and quest slots): a relic merged into
+as it loads (`catalogueRun` for the ordinary run and the quest slots): a relic merged into
 one already held is kept once and its price, `RELIC_REFUND` (70 gold), paid back; the tower's open offer and the Pale Lady's due
 are renamed too; `relicBook` is set to 2; and a run that held any relic gets `relicNote`, one line under the
 strip on its next prep screen, gone once the fight begins. Every save is written with `relicBook: 2`, so a run of this
@@ -141,15 +140,6 @@ Rime Sapphire 0.24 → 1.02, the Poisoner's Fang 0.54 → 1.09, the Stopped Hour
 1.78 → 1.06, Vaelkhar's Heart 2.84 → 2.30, the Phoenix Feather 2.27 → 1.67, the Gate Boss 1.37 → 1.04, the Sentry's Cloak 1.38 → 1.24.
 The growing relics' tops were trimmed for long runs (the Whetstone to 12%, the Ledger to 40%, the Hawk's Eye to 20%; their mid-run size, which
 the table measures, is as it was).
-
-Before and after (current main against this branch, the same commands):
-
-| Sweep | Before | After |
-|---|---|---|
-| Calamity, `npm run balance -- --no-tables --calamity --attempts 36` (mean maps; map 1/2/3 cleared) | 1.47; 94% / 50% / 3% | 1.44; 94% / 44% / 6% |
-
-The Calamity is as it was (measured after the second pass; the third only trimmed and lifted single relics). (The old spire climb is gone; the tower's machinery is the
-Calamity's, measured above.)
 
 ## Checks
 

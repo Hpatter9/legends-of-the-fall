@@ -10,7 +10,6 @@ import { holdForGate, sanctumFirst, sanctumStones } from './sim/firstSummon';
 import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { countCasts, passivesOf, settleCasts } from './sim/spellPassives';
 import { DAILY_XP, gainKingXp, kingLevel, tellKing, TRIAL_TIER_XP, waveXp } from './sim/king';
-import { modeShown, namesHiddenMode } from './sim/hiddenModes';
 import { rulerOf, setKingsHere } from './rulerRules';
 import { OWNED_CHANGED } from './iapView';
 // Legends of the Last Keep: the phone page. The board is drawn with Pixi; the bench, the buttons and the banners are plain
@@ -24,14 +23,10 @@ import { PHASE2 } from './sim/bossPhases';
 import * as toolkit from './sim/toolkit';
 import { addUnit, canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
 import { mvpOf, startStats, tally, type FightStats } from './sim/fightStats';
-// (`saveSlot` as `saveRun`: a tower or calamity run is saved in its own slot, any other in the ordinary one)
+// (`saveSlot` as `saveRun`: a run of a mode with its own slot is saved there, any other in the ordinary one)
 import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, paidOf, recycle, recycleValue, saveSlot as saveRun, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
-import { climbXpView, heroLevel, localBoost } from './sim/climb';
-import { calamityRun } from './sim/modes';
-import { CAL_MAPS } from './sim/calamity';
-import { pickHero } from './calamityView';
-import { closeMapLeg, heartsBurned, noteFightStats, notePayout, noteWave, noteXpStart, recapOf } from './sim/runRecap';
-import { towerHeadline, waveHeadline, waveNotes, type WaveMoments } from './sim/waveCard';
+import { heartsBurned, noteFightStats, notePayout, noteWave, noteXpStart, recapOf } from './sim/runRecap';
+import { waveHeadline, waveNotes, type WaveMoments } from './sim/waveCard';
 import { gainsSince, snapGains } from './sim/waveGains';
 import { drawWaveNotes } from './waveCardView';
 // (JRPG-RECAP: the results screen after every fight and atop the run's end recap)
@@ -45,7 +40,6 @@ import { campArtReady } from './camp';
 import { comebackTips, type ComebackGo } from './sim/comeback';
 import { ARMIES, armyById, armyIndex, armyXpShare, bossOf, armyUnlocked, landsOf, settleWave, waveFoes, type ArmyPay } from './sim/armies';
 import { drawRunStars } from './armiesView';
-import { modeOpen } from './sim/modeUnlock';
 import { settleArmyRun, type StarResult } from './sim/armyStars';
 import { settleArmyOres, type ArmyOres } from './sim/awakenMats';
 import { settleArmyDrop, type DropPaid } from './sim/armyDrops';
@@ -64,7 +58,6 @@ import { assaultGoneLine } from './sim/assaultGone';
 import { toolHook, toolsOn } from './toolHooks';
 import { settleStudy, studyWords } from './sim/books';
 import { fightUse, levelUpWords, settleSkillUse, useOf, useShare } from './sim/skillLevels';
-import { ELITE_BY_ID } from './sim/elites';
 import { isBoss } from './sim/foes';
 import { awakenedOf } from './sim/awaken';
 import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, recordStars, saveMeta, type Meta } from './sim/meta';
@@ -80,8 +73,7 @@ import { WARCHIEF_FORM, warchiefForm } from './sim/sceneFamilies';
 import { firstBossArmy } from './sim/firstBossScenes';
 import { revealCard, revealOf, type RevealGo } from './sim/sceneReveal';
 import type { Reveal } from './sim/sceneKit';
-import { ascOpenedBy, tellsByCard, unlockOfReveal } from './sim/unlockTell';
-import { ascOf } from './sim/ascension';
+import { tellsByCard, unlockOfReveal } from './sim/unlockTell';
 import { showEndCard } from './revealCard';
 import { cardDue, cardKey, dueScene, lossMoments, markCard, markSeen, seenScene } from './sim/sceneRules';
 import { onAwakened } from './awakenView';
@@ -107,11 +99,10 @@ import { afterFight, canAutoQuest, maxSpeed, spendTicket, startAuto, startAutoDa
 import { Gacha } from './gacha';
 import { queueReveal, revealing } from './summonTarot';
 import { Events } from './events';
-import { TowerView } from './towerView';
-import { updateAltarHud } from './altarHud';
 import { settleStandSlot, standGoneLine } from './sim/standGone';
 import { showTwistBanner } from './twistView';
-import { abandonTower, finishTower, mapProgress, migrateOldClimb, migrateTower, settleTower } from './sim/tower';
+import { migrateOldClimb } from './sim/oldClimb';
+import { settleCalamitySlot, calamityGoneLine, calamityPaid } from './sim/calamityGone';
 import { hpShare } from './sim/health';
 import { Home } from './home';
 import { Party } from './party';
@@ -133,7 +124,6 @@ import { clearNotices, noteNotice, toastAchievements, toastLines, toastStones, t
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
 import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand } from './sim/march';
 import { defaultPicks, marchChoice, ordersOf } from './marchCard';
-import { journeyBoost, landAt } from './sim/calJourney';
 import { bondLines, bondSnapshot, pairWords, placedPairs } from './sim/bonds';
 import { nemesisLines, type NemNote } from './sim/nemesis';
 import { markSeen as markTaunted, planRun } from './sim/revenge';
@@ -252,8 +242,7 @@ import { deployBox, deployFit, deployView, type Top } from './render/deployCam';
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
 import { titleOf } from './render/bossTitles';
 import { at, depth, FOOT, HH, landmarkBounds, rawAt, setFrame, TH, TW } from './render/iso';
-import { bindDuck, bindMute, duck, setMusic, endFight, endVictory, endWave, holdSound, play, playEvents, setAct, setScene, setup, startFight } from './render/sound';
-import type { MapKind } from './render/epicMusic';
+import { bindDuck, bindMute, duck, setMusic, endFight, endVictory, endWave, holdSound, play, playEvents, setScene, setup, startFight } from './render/sound';
 import { BOSS_TRACK, endOfFight, trackOfRun } from './render/battleMusic';
 import { sceneOf } from './render/audioRules';
 import { colLeft, viewH, viewW } from './viewport';
@@ -310,7 +299,6 @@ import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
 import { coachOn, COVERED_TIPS, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
 import { bossFigure, foeFace } from './foeFace';
-import { heraldPortrait } from './heraldArt';
 import { GOOD_CASTS, GOOD_REACT } from './sim/autoCast';
 import { openDecreeCard } from './decreeCard';
 import { DECREE_TUTORIAL, decreeOfRuler } from './decreeWords';
@@ -333,9 +321,8 @@ function farSightLine(run: Run, army: ReturnType<typeof waveArmyOf>, stage: numb
   return [`Far Sight · next wave: ${names.join(', ')}`];
 }
 const toastQuests = (ids: readonly string[]): void => toastLines(ids.map((id) => `Quest done: ${questById(id)?.title ?? id} · claim it on the quest board`));
-/** A toast for a quest a fight has turned up (QUESTS-1b: spoils on a boss, the rift's voice): it waits on the quest board. */
-const toastFound = (ids: readonly string[]): void =>
-  toastLines(ids.map((id) => `${questById(id)?.giver === 'rift' ? 'A voice in the rift' : 'Spoils found'}: ${questById(id)?.title ?? id} · see the quest board`));
+/** A toast for a quest a fight has turned up (QUESTS-1b: spoils on a boss): it waits on the quest board. */
+const toastFound = (ids: readonly string[]): void => toastLines(ids.map((id) => `Spoils found: ${questById(id)?.title ?? id} · see the quest board`));
 
 TextureSource.defaultOptions.scaleMode = 'nearest';
 
@@ -376,9 +363,7 @@ const SPELL_LIFT = 24;
 // (the loading screen's tip: one of the jokes, while the page gets ready)
 const loadTip = document.querySelector('.ldTip');
 if (loadTip) {
-  // (FIRST-HOUR: a tip about a hidden mode is not shown)
-  const shownTips = LOADING_TIPS.filter((t) => !namesHiddenMode(t));
-  loadTip.textContent = shownTips[Math.floor(Math.random() * shownTips.length)];
+  loadTip.textContent = LOADING_TIPS[Math.floor(Math.random() * LOADING_TIPS.length)];
 }
 
 /** The padlock on a quest's required hero's bench card (QUEST-BATTLES), drawn so it needs no file. */
@@ -445,9 +430,6 @@ class Game {
   private meta!: Meta;
   private gacha!: Gacha;
   private events = Object.assign(new Events((kind) => awakenedOf(this.meta, kind)), { metaOf: () => this.meta as Meta | undefined });
-  private towerView!: TowerView;
-  /** The fight just settled was a tower boss (for the banner). */
-  private bossDown = false;
   private home!: Home;
   private party!: Party;
   /** Crowns the last settled fight paid. */
@@ -471,7 +453,7 @@ class Game {
   /** A won wave with more to come (WAVE-RECAP): its short card rides over the march, see-through, and goes by itself once the party has arrived. `wait` counts the ms since
    *  nothing held it (the march, a cinematic, the home screen), `marched` whether a march was seen. Null otherwise. */
   private passing: { wait: number; marched: boolean; shown: number; read: number } | null = null;
-  /** The settled wave's short card (WAVE-RECAP): its number, its count of waves, and the moments worth a line; null for a card that keeps the full report (the spire and the Calamity). */
+  /** The settled wave's short card (WAVE-RECAP): its number, its count of waves, and the moments worth a line; null for a card that keeps the full report. */
   private waveCard: (WaveMoments & { wave: number; of: number | null; title?: string }) | null = null;
   /** JRPG-RECAP: the results screen's data once a fight is settled, and its player once the card is up. */
   private jrData: JrData | null = null;
@@ -683,6 +665,14 @@ class Game {
       delete this.meta.standGone;
       saveMeta(this.meta);
     }
+    // (CALAMITY-GONE: a run left in the Calamity's slot is paid as giving it up paid, and the slot emptied; what the save was settled with
+    // is said once, if anything was paid: `calamityGone.ts`)
+    const calamityGone = settleCalamitySlot(this.meta, localStorage, this.meta.calamityGone);
+    if (calamityGone) {
+      if (calamityPaid(calamityGone)) toastLines([calamityGoneLine(calamityGone)]);
+      delete this.meta.calamityGone;
+      saveMeta(this.meta);
+    }
     // (a fresh page with no saved run shows the first army's board behind the home screen)
     // (GUARDED-SAVES: a damaged run save is kept aside and the player told, as the meta's is; the Keep goes on without that run)
     let runRaw: string | null = null;
@@ -725,7 +715,7 @@ class Game {
         const r = loadRun();
         if (!r || r.over) return null;
         const army = armyOfRun(r);
-        const label = army ? `${army.name} · wave ${r.stage}/${army.waves.length}` : r.mode?.kind === 'daily' ? `daily · wave ${r.stage}/${DAILY_WAVES}` : r.mode?.kind === 'trial' ? `trial · wave ${r.stage}/${TRIAL_WAVES}` : r.mode?.kind === 'tower' ? `tower · act ${r.tower?.act ?? 1}, floor ${r.stage}` : `stage ${r.stage}`;
+        const label = army ? `${army.name} · wave ${r.stage}/${army.waves.length}` : r.mode?.kind === 'daily' ? `daily · wave ${r.stage}/${DAILY_WAVES}` : r.mode?.kind === 'trial' ? `trial · wave ${r.stage}/${TRIAL_WAVES}` : `stage ${r.stage}`;
         return { stage: r.stage, gold: r.gold, army: army?.id, label };
       },
       onContinue: () => this.resume(),
@@ -792,12 +782,6 @@ class Game {
         });
         offerTrialTutorial('trial');
       },
-      onCalamity: () => this.openMode('calamity'),
-      slotInfo: (kind) => {
-        const r = loadSlot(kind);
-        if (!r) return null;
-        return kind === 'calamity' ? `${r.rift?.expedition ? 'Region' : 'Map'} ${r.tower?.act ?? 1}/${r.tower?.maps ?? CAL_MAPS} · continue` : `Floor ${r.stage} · continue`;
-      },
       onScene: () => this.syncScene(),
       onWatchScene: (id) => void this.playScene(id),
       // (QUEST-BATTLES: a quest battle from the log, a giver's card or a replay; and the one saved part-way, if any)
@@ -860,21 +844,6 @@ class Game {
       },
     });
     this.bindCoach();
-    this.towerView = new TowerView({
-      meta: () => this.meta,
-      events: this.events,
-      // (DEPTH-BUILD: the Calamity's act scene, once, as its crossroads opens)
-      onActEnd: (act) => void this.queueScene({ kind: 'calAct', map: act }),
-      onFight: () => {
-        saveRun(this.run);
-        this.newBattle();
-      },
-      onPack: () => this.events.openPack(this.run, true, () => saveRun(this.run)),
-      onHome: () => this.home.open(),
-      onAbandon: () => this.abandon(),
-    });
-    // (the map opening or closing changes the music)
-    new MutationObserver(() => this.syncScene()).observe($('towerMap'), { attributes: true, attributeFilter: ['hidden'] });
     this.party = new Party(this.meta, () => this.home.open(), (then) => this.home.openReliquary(then));
     bindSpellbook(this.meta, () => {
       saveMeta(this.meta);
@@ -1037,9 +1006,6 @@ class Game {
     const home = $('home');
     const sync = () => {
       this.homeUp = !home.hidden;
-      // (FIXES3: the home screen shown is the home screen seen: a Calamity map left up would cover it and every mode begun from it)
-      if (this.homeUp) this.towerView.dismiss();
-      this.syncAct();
       this.syncScene();
       this.app.stage.renderable = !this.homeUp;
       this.goat.show(!this.homeUp);
@@ -1065,8 +1031,6 @@ class Game {
     }, 250);
     new MutationObserver(sync).observe(home, { attributes: true, attributeFilter: ['hidden'] });
     sync();
-    // (the tower's map comes and goes without the home screen changing: the ambience follows it too)
-    new MutationObserver(() => this.syncScene()).observe($('towerMap'), { attributes: true, attributeFilter: ['hidden'] });
     // (the camp's pictures are in before the loading screen goes, so the first look at the home screen is never an empty field; a slow load gives up after a moment)
     if (this.home.isOpen) await Promise.race([campArtReady().then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))), new Promise((ok) => setTimeout(ok, 2500))]).catch(() => undefined);
     $('loading').remove();
@@ -1125,8 +1089,6 @@ class Game {
     // (a fight left running behind the home screen and never finished (a new run begun from the camp) is over: its battle music
     // goes with it, so the new board has the deployment's music, not the old battle's)
     if (this.b?.phase === 'fight') endFight();
-    // (FIXES3: one screen at a time: a Calamity map still up is shut, so it never covers the new board)
-    this.towerView.dismiss();
     // (a walk to the new section still going is over: the heroes are placed where it was taking them)
     this.chain.finish();
     this.walking.clear();
@@ -1171,11 +1133,11 @@ class Game {
     diagTimed('the board laid', () => this.boardView.build(this.b.board, { boss: !!waveArmyOf(this.run) && isBossRun(this.run) }, section?.rot ?? 0));
     diagTimed('the field\'s life', () => this.life.build(this.b.board, weatherOf(this.b.board)));
     this.syncChain();
-    setBackdrop(this.b.board.area, this.b.board.riftWorld);
+    setBackdrop(this.b.board.area);
     this.weather.resize(this.app.screen.width, this.app.screen.height);
     // (LIVING-FIELDS: a clear day's own motes drift over every battlefield, not only an army's road: `ambientOf`)
     this.weather.set(weatherOf(this.b.board), this.b.board.area, this.boardView.litSpots(), true);
-    showTwistBanner(this.run.tower?.cur?.fight?.twist ?? this.run.buff?.twist);
+    showTwistBanner(this.run.buff?.twist);
     this.showTheme();
     diagTimed('the fighters made', () => this.syncSprites(true));
     // (a new wave's deploy: the camera frames the board afresh, whatever the player did with it last wave; it starts at the usual view and
@@ -1195,7 +1157,7 @@ class Game {
     }
     this.revealDestination();
     diagTimed('the page refreshed (bench, portraits)', () => this.refresh());
-    // (a fight's cinematics come before the boss's own card: a Calamity's herald, a first elite, the tower's milestones ...)
+    // (a fight's cinematics come before the boss's own card: an army's first march, Mythic opened, the daily's boss ...)
     const due = this.setupMoments().filter((m) => this.scenesOn() && dueScene(this.meta, m));
     if (due.length) void Promise.all(due.map((m) => this.queueScene(m))).then(() => this.startIntro(true));
     else this.startIntro();
@@ -1348,7 +1310,7 @@ class Game {
     this.boardView.build(this.b.board, { boss: !!waveArmyOf(this.run) && isBossRun(this.run) }, section?.rot ?? 0);
     this.life.build(this.b.board, weatherOf(this.b.board));
     this.syncChain();
-    showTwistBanner(this.run.tower?.cur?.fight?.twist ?? this.run.buff?.twist);
+    showTwistBanner(this.run.buff?.twist);
     this.syncSprites(true);
     this.layout();
   }
@@ -1364,15 +1326,10 @@ class Game {
     const run = this.run;
     const out: Moment[] = [];
     const mode = run.mode?.kind;
-    if (mode === 'calamity' && run.tower) {
-      if (isBossRun(run)) out.push({ kind: 'calBoss', map: run.rift ? landAt(run.tower.journey, run.tower.act) : run.tower.act });
-      if ((run.mode as { ascension?: number }).ascension === 1) out.push({ kind: 'ascension' });
-    }
     // (an army's first march on the keep, CINE-001: on its first wave, once a save; an army already cleared before this scene existed is not introduced)
     if (run.mode?.kind === 'army' && run.stage === 1 && !seenScene(this.meta, `clear:${run.mode.army}`)) out.push({ kind: 'armyIntro', army: run.mode.army });
     if (mode === 'army' && tierOfRun(run) >= TIERS.length - 1) out.push({ kind: 'mythic' });
     if (mode === 'daily' && isBossRun(run)) out.push({ kind: 'dailyBoss' });
-    if (run.tower?.cur?.fight?.elite) out.push({ kind: 'elite' });
     return out;
   }
 
@@ -1431,9 +1388,9 @@ class Game {
     }
   }
 
-  /** The heroes that play a cinematic: the party, and the hero a Calamity run began with. */
-  private players(): { party: string[]; lead?: string } {
-    return { party: this.meta.party, lead: this.run?.mode?.kind === 'calamity' ? this.run.roster[0]?.kind : undefined };
+  /** The heroes that play a cinematic: the party. */
+  private players(): { party: string[] } {
+    return { party: this.meta.party };
   }
 
   /** The cinematic due at a moment, if the save has not seen it: marked seen as it begins (a closed page does not bring it back), then played. */
@@ -1495,7 +1452,6 @@ class Game {
 
   /** Where an end card's button goes (REVEAL). */
   private revealGo(to: RevealGo): void {
-    if (to.to === 'calamity') return modeShown('calamity') ? this.home.enterCalamity() : undefined;
     if (to.to === 'armies') return this.home.openArmies(to.army);
     if (to.to === 'heroes') return this.home.goTo({ to: 'heroes', hero: to.hero });
     this.home.show(to.to);
@@ -1691,24 +1647,23 @@ class Game {
    *  short version follows it. None under auto-replay. Looks only: the battle is never touched, and the deploy waits under it. */
   private startIntro(sceneJustPlayed = false): void {
     const key = `${this.run.seed}:${this.run.stage}`;
-    // (a boss, or the named elite of an elite node, gets the entrance)
-    const elite = this.run.tower?.cur?.fight?.elite ? ELITE_BY_ID[this.run.tower.cur.fight.elite] : undefined;
+    // (a boss gets the entrance)
     // (OWNER-LIST A: the boss of the run's last wave, whatever its kind (a pack's alpha, a bone captain), walks in every time)
     const finalDef = finalBossOf(waveArmyOf(this.run)?.waves, this.run.stage);
     const boss =
       (finalDef ? this.b.units.find((u) => u.side === 'foe' && u.def === finalDef) : undefined) ??
-      this.b.units.find((u) => u.side === 'foe' && (isBoss(u.def) || (elite && u.def === elite.def)));
+      this.b.units.find((u) => u.side === 'foe' && isBoss(u.def));
     if (!boss || this.introduced.has(key) || this.auto) return;
     this.introduced.add(key);
     // (QUEST-BATTLES: a quest battle's boss is a name and title of its own, on a boss's look)
     const qb = questBattleOfRun(this.run);
     const named = qb?.boss && boss.def === questBossOf(qb) ? qb.boss : undefined;
-    const card0 = named ? `quest:${qb!.id}` : cardKey(boss.def, elite?.id);
+    const card0 = named ? `quest:${qb!.id}` : cardKey(boss.def);
     const firstCard = cardDue(this.meta, card0);
     markCard(this.meta, card0);
     if (firstCard) this.goat.react('boss');
     // (CINE-1110: an army's first boss, met for the first time, has its own film first; the short entrance follows it)
-    const firstOf = !named && !elite ? firstBossArmy(boss.def) : undefined;
+    const firstOf = !named ? firstBossArmy(boss.def) : undefined;
     const firstMoment: Moment | undefined = firstOf ? { kind: 'armyBoss', army: firstOf } : undefined;
     if (firstMoment && dueScene(this.meta, firstMoment)) {
       if (!sceneJustPlayed && this.scenesOn()) {
@@ -1718,13 +1673,13 @@ class Game {
       }
       markSeen(this.meta, `boss:${firstOf}`);
     }
-    const ek = entranceKey({ def: boss.def, quest: named ? qb!.id : undefined, elite: elite?.id, nemesis: boss.nem?.id });
+    const ek = entranceKey({ def: boss.def, quest: named ? qb!.id : undefined, nemesis: boss.nem?.id });
     const mode = entranceMode(settings().bossEntrance, hasMet(this.meta.entrances, ek), sceneJustPlayed, !!finalDef && boss.def === finalDef);
     if (mode === 'none') {
       saveMeta(this.meta);
       // (entrances off: with cinematics on, the film villain's entrance of before (CINE-001))
       if (!sceneJustPlayed && this.scenesOn() && firstCard) {
-        const film = arrivalScene(boss.def, named ? named.name : elite ? elite.name : UNITS[boss.def].name, named ? named.title : elite ? elite.epithet : titleOf(boss.def), this.b.board.area);
+        const film = arrivalScene(boss.def, named ? named.name : UNITS[boss.def].name, named ? named.title : titleOf(boss.def), this.b.board.area);
         this.sceneHold++;
         this.sceneChain = this.sceneChain.then(() => this.scenes.play(film, this.players())).catch(() => undefined).then(() => void this.sceneHold--);
       }
@@ -1733,21 +1688,20 @@ class Game {
     this.meta.entrances = withMet(this.meta.entrances, ek);
     saveMeta(this.meta);
     const def = UNITS[boss.def];
-    const words = bossWords(elite ? elite.def : boss.def) ?? bossWords(boss.def);
+    const words = bossWords(boss.def);
     // (DEPTH-BUILD: the boss's weakness, once learnt in full or read with the Library's Archive; a Scouted march knows it)
     const scouted = this.run.orders?.mod === 'scouted';
     const known = WEAKNESS[boss.def] ? knownClues(boss.def, scouted ? { clues: 3, marks: [] } : this.meta.weak?.[boss.def], roomOpen(this.run.castle, 'archive')) : null;
     const card: EntranceCard = {
-      name: boss.nem ? boss.nem.name : named ? named.name : elite ? elite.name : def.name,
+      name: boss.nem ? boss.nem.name : named ? named.name : def.name,
       epithet: named ? named.title : words?.epithet ?? titleOf(boss.def),
       quote: words?.quote ?? '',
-      eyebrow: boss.nem ? `Nemesis ${boss.nem.rank}` : qb && trialOfBattle(qb.id) ? 'Eidolon trial' : named ? 'Quest battle' : elite ? 'Elite' : boss.def.startsWith('calBoss') ? 'Calamity guardian' : 'Boss',
+      eyebrow: boss.nem ? `Nemesis ${boss.nem.rank}` : qb && trialOfBattle(qb.id) ? 'Eidolon trial' : named ? 'Quest battle' : 'Boss',
       ...(known?.full && known.lines[2] ? { weak: known.lines[2] } : {}),
     };
-    // (BOSS-INTRO-FACES: the boss's painting, faint behind the card's words: its herald's, else its cine painting, else the sprite's figure)
+    // (BOSS-INTRO-FACES: the boss's painting, faint behind the card's words: its cine painting, else the sprite's figure)
     const info = sheetInfo(def.sheet);
-    card.art = heraldPortrait(boss.def, 'heraldIntro') ?? bossFigure(boss.def, 'heraldIntro') ?? wholeFigure(def.sheet, viewW() * 0.8, viewH() * 0.3, !!info && !info.facesRight);
-    if (elite) play('eliteSting');
+    card.art = bossFigure(boss.def, 'bossIntroArt') ?? wholeFigure(def.sheet, viewW() * 0.8, viewH() * 0.3, !!info && !info.facesRight);
     const it = { t: 0, wait: 0, boss, mode, card, started: false, tl: timeline(mode), lastT: -1, geo: null, artReady: false };
     this.intro = it;
     // (the landing blow's rendered clip is asked for now, and the entrance waits for it)
@@ -2042,9 +1996,9 @@ class Game {
   private notices = new Notices({
     screen: () => {
       const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
-      const menus = this.homeUp && !$('home').hidden && !document.body.classList.contains('towerUp');
+      const menus = this.homeUp && !$('home').hidden;
       const cardUp = !!document.querySelector(
-        `.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, .rtCardWrap, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #recap:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
+        `.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #recap:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
       );
       return { menus, cardUp, coachUp: coach.showing };
     },
@@ -2326,8 +2280,6 @@ class Game {
   private frame(dt: number, elapsed = dt): void {
     const b = this.b;
     tips.update();
-    // (ALTAR-CLEAR: the altar's chip in a Calamity fight; it only reads the battle)
-    updateAltarHud(this.homeUp ? undefined : b);
     if (this.homeUp && b.phase !== 'fight') {
       diagRest();
       // (MARCH-STUTTER: the board is left: the sheets kept on the graphics card for it may be taken back now)
@@ -2591,8 +2543,6 @@ class Game {
     if (!aiming && this.aimHits.size) this.markTiles();
     if (aiming || this.boardView.flashing) this.boardView.aimStep(performance.now(), reducedMotion());
     this.life.aimLift = aiming || this.boardView.flashing;
-    // (a Calamity zone's pillars and statues fade while a fighter stands behind them, `zoneLife.ts`)
-    this.boardView.fadeOver([...this.sprites.values()], dt);
     this.life.step(dt, b, this.sprites);
     this.weather.step(dt);
     // (the camera eases to where it is sent, unless a finger is holding the board)
@@ -2777,7 +2727,7 @@ class Game {
     $('phaseBanner').hidden = true;
   }
 
-  /** Promote a fighter to `grade` with the whole show (the page's merge after a hire does this, and the sim's `promote` event; the Calamity's tier by level calls it too). A sprite drawn as a lower grade is made again as the new one first. */
+  /** Promote a fighter to `grade` with the whole show (the page's merge after a hire does this, and the sim's `promote` event). A sprite drawn as a lower grade is made again as the new one first. */
   promoteHero(unitId: number, grade: number): void {
     const u = this.b.units.find((x) => x.id === unitId);
     const old = this.sprites.get(unitId);
@@ -3119,7 +3069,7 @@ class Game {
     this.surface = surfaceCorners(tops, TW, TH);
     const pad = 10;
     const fit = Math.min(3, (area.w - pad * 2) / (x1 - x0), (area.h - pad * 2) / (y1 - y0));
-    const k = Math.min(3, fit * (b.riftWorld ? 1 : ZOOM));
+    const k = Math.min(3, fit * ZOOM);
     this.scale = k;
     this.world.scale.set(k);
     this.ghost.scale.set(k);
@@ -3187,7 +3137,7 @@ class Game {
       this.clampCam();
       this.place();
       return;
-    } else if (this.b.phase === 'deploy' && !b.riftWorld) {
+    } else if (this.b.phase === 'deploy') {
       let sx = 0;
       let sy = 0;
       let n = 0;
@@ -3393,9 +3343,9 @@ class Game {
     const sprite = h ? portrait(lookSheet(h.kind, heroRank(this.meta, h.kind), h.grade), 48, h.grade) : portrait(u.look ?? UNITS[u.def].sheet, 48, u.side === 'hero' ? grade : 1);
     // (HUD-FACES: a hero of the party, or a guest, shows its painted face, its awakened form's once awakened)
     // (FOE-HIRES: a foe with a painting shows its painted face)
-    const pic = h ? heroFace(h.kind, this.run.local ? (u.awaken ?? 0) : awakenedOf(this.meta, h.kind), 96, sprite) : u.side === 'foe' && !u.look ? foeFace(u.def, 48, sprite) : sprite;
+    const pic = h ? heroFace(h.kind, awakenedOf(this.meta, h.kind), 96, sprite) : u.side === 'foe' && !u.look ? foeFace(u.def, 48, sprite) : sprite;
     // (GUEST-HERO: a guest the player does not own reads none of its kind's lasting talents or gear; a guest wears a GUEST tag)
-    this.info.open(infoOf(this.b, u, { meta: this.run.local || (h?.guest && !guestOwned(this.meta, h)) ? undefined : this.meta, gear: h?.gear, autoUlt: this.ultAutoOn(), runes: h && !h.guest ? this.run.runes?.worn[h.kind] : undefined }), pic, !!h?.guest);
+    this.info.open(infoOf(this.b, u, { meta: h?.guest && !guestOwned(this.meta, h) ? undefined : this.meta, gear: h?.gear, autoUlt: this.ultAutoOn(), runes: h && !h.guest ? this.run.runes?.worn[h.kind] : undefined }), pic, !!h?.guest);
     play('tap');
   }
 
@@ -3551,7 +3501,6 @@ class Game {
       runOf: (u) => ({ before: this.runBefore[u.def], label: this.runTallyLabel() }),
       wornOf: (u) => (this.run.runes && !heroOf(this.run, u.tag ?? -1)?.guest ? this.run.runes.worn[u.def] : undefined),
       xpOf: (u) => {
-        if (this.run.local) return undefined;
         const p = progressOf(this.meta.xp[u.def] ?? 0);
         if (p.level !== (u.level ?? 1)) return undefined;
         return { into: p.into, need: p.need, fight: fightXp(this.b)[u.def] };
@@ -3788,7 +3737,7 @@ class Game {
     $('next').addEventListener('click', () => {
       // (QUEST-BATTLES: a quest battle's end has no run recap: a win has its beat and goes to the tavern; a loss tries again)
       if (this.run.over && this.run.mode?.kind === 'quest') return this.questEnd();
-      if (this.run.over && !this.run.tower && !this.auto) return this.showRunRecap();
+      if (this.run.over && !this.auto) return this.showRunRecap();
       this.afterResult();
     });
     $('bossCard').addEventListener('click', () => this.endIntro());
@@ -4027,14 +3976,14 @@ class Game {
     const b = this.b;
     // (anything else up: a card or sheet (not the coach's own), an event, a film, a reveal, a chest, the party picker, Settings)
     const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
-    const over = !!document.querySelector(`.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, .rtCardWrap, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #recap:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty)`);
+    const over = !!document.querySelector(`.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #recap:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty)`);
     if (this.homeUp) {
       const h = this.home.coachInfo();
       const gacha = !$('gacha').hidden;
       return { where: 'home', clear: !over && !h.covered && !gacha && !this.notices.due, tab: h.tab, runOn: h.runOn, claimable: h.claimable, stones: h.stones, castleOpen: h.castleOpen, gateCall: h.gateCall, sanctumFirst: h.sanctumFirst, shut: shutFeatures(this.meta) };
     }
     const run = this.run;
-    const armyRun = run.mode?.kind === 'army' && !this.auto && !document.body.classList.contains('towerUp');
+    const armyRun = run.mode?.kind === 'army' && !this.auto;
     const held = this.sceneHold > 0 || this.hud.holding || this.eid.sheetOpen || this.duelShow.holding || !!this.ultm.queue.current || this.eid.long;
     const busy = !$('result').hidden || !$('bossCard').hidden || this.taunts.busy || !!this.duelWait || !!this.duelCard || this.chain.active || !!this.intro || this.paused === 'player' || this.waveTips.length > 0;
     const where = b.phase === 'deploy' ? 'deploy' : b.phase === 'fight' ? 'fight' : 'other';
@@ -4065,7 +4014,7 @@ class Game {
    *  challenge. Nothing runs on a deploy screen, so nothing is held; Fight! waits under the card. */
   private deployTips(): void {
     if (!$('home').hidden || !$('result').hidden || !$('bossCard').hidden || this.taunts.busy || this.duelWait || this.duelCard || this.chain.active) return;
-    if (document.body.classList.contains('towerUp') || document.querySelector('.omVeil, .rvCard, .unlock, .earnedArrival, .chestShow, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden])')) return;
+    if (document.querySelector('.omVeil, .rvCard, .unlock, .earnedArrival, .chestShow, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden])')) return;
     this.deployTipsFor = this.b;
     // (FIRST-HOUR-2: the first rune floating over the bar is told by its card here; the old bubble for it is counted seen)
     if (!this.meta.runeMet && (this.run.runes?.bag.length ?? 0) > 0) {
@@ -4525,61 +4474,15 @@ class Game {
     return `${n - (gOn ? 1 : 0)} of ${squadLimit(this.run)} placed${gOn ? ' + guest' : ''}`;
   }
 
-  /** A roster hero's boost for the fight: its grade, rank, level, gear and equipment, and the tower's wounds. */
+  /** A roster hero's boost for the fight: its grade, rank, level, gear and equipment, and its wounds. */
   private boostFor(h: Owned): Boost {
-    // (a run that levels its own heroes reads nothing of the meta's levels, gear or talents)
-    if (this.run.local) return { ...localBoost(h, this.run), carry: hpShare(this.run, h.id) };
     // (GUEST-HERO: a guest fights as `guestBoost` says: its own lasting strength when the player owns it, else the party's level and rank)
     if (h.guest) return { ...guestBoost(this.run, this.meta, h), carry: hpShare(this.run, h.id) };
     // (WEEKLY-TRIAL: a hero the trial lent fights at the loan's level and rank, `lentStanding`; the save has nothing lasting for it)
     const lent = lentStanding(this.run, h.kind);
     // (RUN-GEAR: the kit as it fights this run, the found pieces in their slots and fresh from the field)
     // (DEPTH-BUILD: a mentor's legacy perk, from the run's snapshot, `legacy.ts`)
-    return journeyBoost(this.run.tower?.journey, h.id, legacyBoost(this.run.legacy, h.kind, { ...boostOf(h, lent?.rank ?? heroRank(this.meta, h.kind), lent?.level ?? levelOfKind(this.meta, h.kind), runKitStats(this.meta, this.run, h.kind, heroStats)), ...(awakenedOf(this.meta, h.kind) ? { awaken: awakenedOf(this.meta, h.kind) } : {}), carry: hpShare(this.run, h.id) }));
-  }
-
-  /** Begin a tower run: its map first, the fights as they are picked. */
-  private startTower(run: Run): void {
-    this.run = run;
-    this.syncPool();
-    this.placed.clear();
-    saveMeta(this.meta);
-    saveRun(run);
-    this.towerView.open(run);
-  }
-
-  /** The tower or the calamity from the home screen: its saved run carries on where it stood; with none, a new one begins (the calamity asks for its hero first). */
-  private openMode(kind: 'calamity'): void {
-    // (a shut mode has a disabled button; a run begun before it shut is still let in)
-    if (!modeShown(kind)) return;
-    if (!modeOpen(this.meta, kind) && !loadSlot(kind)) return;
-    // (the Calamity's reveal, if it has not played yet (cinematics were off as it opened, or the save opened it before the reveal existed), comes first)
-    if (dueScene(this.meta, { kind: 'calOpen' }) && this.scenesOn()) return void this.queueScene({ kind: 'calOpen' }).then(() => this.openMode(kind));
-    const saved = loadSlot(kind);
-    if (saved) return this.resumeSlot(saved);
-    pickHero(this.meta, (hero, ascension) => this.startTower(calamityRun(clockSeed(), this.meta, hero, ascension)), () => this.home.open());
-  }
-
-  /** Back into a saved tower or calamity run: its map, or the fight it had picked. */
-  private resumeSlot(r: Run): void {
-    this.run = r;
-    this.syncPool();
-    this.placed.clear();
-    migrateTower(r, ARMIES.filter((a) => armyUnlocked(this.meta, a.id)).map((a) => a.id), this.meta.tower);
-    if (r.tower!.cur?.fight) this.newBattle();
-    else this.towerView.open(r);
-  }
-
-  /** The player chose to start over, behind the map's confirm: the run ends where it stands, pays what it earned, and its slot is emptied. */
-  private abandon(): void {
-    const run = this.run;
-    if (!abandonTower(run)) return this.home.open();
-    const summary = settleTower(this.meta, run)!;
-    settleFinds(this.meta, run);
-    saveMeta(this.meta);
-    saveRun(run);
-    dropSlot(run.mode?.kind === 'calamity' ? 'calamity' : 'tower');
-    this.towerView.showSummary(run, summary, () => this.home.open());
+    return legacyBoost(this.run.legacy, h.kind, { ...boostOf(h, lent?.rank ?? heroRank(this.meta, h.kind), lent?.level ?? levelOfKind(this.meta, h.kind), runKitStats(this.meta, this.run, h.kind, heroStats)), ...(awakenedOf(this.meta, h.kind) ? { awaken: awakenedOf(this.meta, h.kind) } : {}), carry: hpShare(this.run, h.id) });
   }
 
   /** Carry on with the saved run (a run saved between an event's card and the next fight picks its card up again). */
@@ -4597,12 +4500,10 @@ class Game {
 
   /** The draw pool is the party, except a daily challenge, which keeps its starting five. */
   private syncPool(): void {
-    // (a calamity hires from every hero owned; a tower run's pool is the party)
-    if (this.run.mode?.kind === 'calamity') this.run.pool = [...this.meta.unlocked];
     // (a quest battle keeps the party picked for it: QUEST-BATTLES)
     // (WEEKLY-TRIAL: a trial keeps the heroes its week admits)
-    else if (this.run.mode?.kind !== 'daily' && this.run.mode?.kind !== 'quest' && this.run.mode?.kind !== 'trial') this.run.pool = [...this.meta.party];
-    // (SECRET-HEROES: the heroes still secret are never offered as a guest or a Calamity hire)
+    if (this.run.mode?.kind !== 'daily' && this.run.mode?.kind !== 'quest' && this.run.mode?.kind !== 'trial') this.run.pool = [...this.meta.party];
+    // (SECRET-HEROES: the heroes still secret are never offered as a guest)
     const hide = secretsOf(this.meta);
     if (hide.length) this.run.hide = hide;
     else delete this.run.hide;
@@ -4692,7 +4593,7 @@ class Game {
   private passOn(): void {
     if (!this.passing) return;
     this.passing = null;
-    // (the spire and the Calamity go to their map with no new battle: the card's own look is dropped here)
+    // (the card's own look is dropped here)
     $('result').classList.remove('passing', 'leaving');
     this.afterResult();
   }
@@ -4727,25 +4628,7 @@ class Game {
     }
     // (LONG-ROAD: a stretch's end: its waystone's card, or the loss card's two ways back)
     if (this.run.over && this.run.mode?.kind === 'road') return this.roadEnd();
-    if (this.run.cleared && !this.run.tower) return void this.armyWon();
-    // (the tower: a lost run shows its summary, a won floor goes back to the map)
-    if (this.run.tower) {
-      this.closeResult();
-      saveRun(this.run);
-      if (this.run.over) {
-        const show = (): void => this.towerView.showSummary(this.run, this.run.tower?.summary ?? settleTower(this.meta, this.run)!, () => this.home.open(`${this.run.mode?.kind === 'calamity' ? (this.run.cleared ? 'The calamity is ended' : 'The calamity ended') : 'The climb ended'} ${this.run.mode?.kind === 'calamity' ? `in ${this.run.rift?.expedition ? 'region' : 'map'} ${Math.min(this.run.tower!.act, this.run.tower!.maps ?? CAL_MAPS)}` : `on floor ${this.run.stage}`}: +${this.run.tower!.summary?.crowns ?? this.run.tower!.crowns} crowns earned`));
-        // (a Calamity cleared whole has its ending cinematic first, then the victory card; UNLOCK-ONCE: an Ascension level it opened is
-        // told by the film's end card, or by that card alone once the film has been seen)
-        const level = ascOf(this.run);
-        if (this.run.cleared && this.run.mode?.kind === 'calamity')
-          void this.queueScene({ kind: 'calVictory' })
-            .then(() => (ascOpenedBy(level, this.meta) ? this.tellUnlock({ kind: 'ascension' }, false) : false))
-            .then(show);
-        else show();
-        return;
-      }
-      return this.towerView.open(this.run);
-    }
+    if (this.run.cleared) return void this.armyWon();
     // (a lost run goes back to the main screen, with its summary)
     if (this.run.over) return this.goHome();
     saveRun(this.run);
@@ -4785,8 +4668,7 @@ class Game {
 
   /** The lives at the top (TEN-LIVES: the party's ten, where the two hearts were; HEART-ROWS: a heart each, five to a row,
    *  `heartRowsRules.ts`): a full heart is a life held, a spent one the same heart faded to black. A life spent fades its heart (several
-   *  at once, one after another), at once with reduced motion. Only runs with lives show them (not the tower or the calamity, which
-   *  fail their own way). */
+   *  at once, one after another), at once with reduced motion. Only runs with lives show them. */
   private drawLives(run: Run): void {
     const box = $('lives');
     box.hidden = !hasLives(run);
@@ -5194,14 +5076,13 @@ class Game {
     this.inspect.inspect(u, deployOf(this.b, u, { power: powerOf(h.kind, boost), worn: h.guest ? undefined : this.run.runes?.worn[h.kind], sockets: !!placed && !h.guest && !!this.run.runes && !this.auto, xp: (x) => this.inspectXp(x), soFar: { before: recapOf(this.run).heroes[h.kind], label: 'This run so far' } }));
   }
 
-  /** RUN-TALLY: the run tally's heading: the wave being fought, or the fight where the run counts fights (the Calamity's maps). */
+  /** RUN-TALLY: the run tally's heading: the wave being fought. */
   private runTallyLabel(): string {
     const run = this.run;
-    return runLabel(run.mode?.kind === 'calamity' || run.rift?.expedition ? null : run.stage, recapOf(run).fights);
+    return runLabel(run.stage, recapOf(run).fights);
   }
 
   private inspectXp(u: Unit): { into: number; need: number } | undefined {
-    if (this.run.local) return undefined;
     const p = progressOf(this.meta.xp[u.def] ?? 0);
     return p.level !== (u.level ?? 1) ? undefined : { into: p.into, need: p.need };
   }
@@ -5503,7 +5384,7 @@ class Game {
   private recycleDropped(id: string): void {
     const h = heroOf(this.run, Number(id));
     const card = $('bench').querySelector<HTMLElement>(`[data-id="${id}"]`);
-    if (!h || !card || this.run.roster.length <= 1 || this.run.rift?.starter === h.id) return;
+    if (!h || !card || this.run.roster.length <= 1) return;
     if (!recycleAsks(h.grade)) return this.recycleHero(h.id, card);
     const value = recycleValue(this.run);
     // (ART-SWEEP: the rank's stars and the price drawn as their pictures)
@@ -5552,7 +5433,7 @@ class Game {
 
   /** A hero's level: its own in a run that levels its heroes, else its kind's lasting level. */
   private levelOf(h: Owned): number {
-    return this.run.local ? heroLevel(h) : h.guest ? guestLevel(this.run, this.meta, h) : this.run.mode?.kind === 'trial' && this.run.mode.loan?.kinds.includes(h.kind) ? this.run.mode.loan.level : levelOfKind(this.meta, h.kind);
+    return h.guest ? guestLevel(this.run, this.meta, h) : this.run.mode?.kind === 'trial' && this.run.mode.loan?.kinds.includes(h.kind) ? this.run.mode.loan.level : levelOfKind(this.meta, h.kind);
   }
 
   /** The bench: a card for every hero owned, rebuilt when the roster changes. */
@@ -5597,7 +5478,6 @@ class Game {
         marks.append(m);
       }
       const lv = levelBadge(this.levelOf(h));
-      if (this.run.rift?.starter === h.id) lv.append(document.createTextNode(' · Starter'));
       const sell = document.createElement('button');
       sell.className = 'recycle';
       const value = recycleValue(this.run);
@@ -5627,7 +5507,7 @@ class Game {
       // (HERO-HIRES: the hero's painted face, cut to its face box as the fight's rows show it, its awakened form's once awakened; the pixel
       //  portrait until the painting loads, and for a hero without one)
       const sprite = portrait(lookSheet(h.kind, heroRank(this.meta, h.kind), h.grade), 96, h.grade);
-      card.append(heroFace(h.kind, this.run.local ? (this.b.units.find((u) => u.side === 'hero' && u.tag === h.id)?.awaken ?? 0) : awakenedOf(this.meta, h.kind), 144, sprite), stars, name, lv, pw, marks, bar);
+      card.append(heroFace(h.kind, awakenedOf(this.meta, h.kind), 144, sprite), stars, name, lv, pw, marks, bar);
       // (RUNE-FLOAT: a hero's runes circle it on the field and its info card lists them; the sockets' strip over a bench card lay on its
       // Merge pill, so it is gone)
       // (ONE-OF-EACH: a copy of a kind already on the field is dimmed and marked, unless it can merge with it: `refreshBench`)
@@ -5649,7 +5529,7 @@ class Game {
       if (h.guest) card.append(Object.assign(document.createElement('span'), { className: 'guestMark', textContent: 'Guest', title: `${heroName(h.kind)} is a guest: a sixth hero for this run only` }));
       // (WEEKLY-TRIAL: a hero the trial lent is marked so; summoning one keeps it)
       if (isLent(this.run, h.kind)) card.append(Object.assign(document.createElement('span'), { className: 'guestMark loanMark', textContent: 'On loan', title: `${heroName(h.kind)} is on loan for this trial: summon one to keep it` }));
-      if (this.run.roster.length > 1 && this.run.rift?.starter !== h.id && !isCastHero(this.run, h) && !h.guest) card.append(sell);
+      if (this.run.roster.length > 1 && !isCastHero(this.run, h) && !h.guest) card.append(sell);
       card.title = `${def.role} · Power ${powerText(powerOf(h.kind, this.boostFor(h)))}`;
       card.addEventListener('pointerdown', (e) => {
         if (this.b.phase !== 'deploy') return;
@@ -5952,17 +5832,10 @@ class Game {
   }
 
   /** The page and the board's lit tiles, after anything changes. */
-  /** The tower act the music is coloured by: the run's, while a tower run is on show (not the home screen). */
-  private syncAct(): void {
-    setAct(this.homeUp ? null : (this.run.tower?.act ?? null));
-  }
-
-  /** The ambience bed: the home tab or the armies while the home screen is up, else the tower's act (its map and fights) or the field. */
+  /** The ambience bed: the home tab or the armies while the home screen is up, else the field. */
   private syncScene(): void {
-    // (an open map is the tower's or the Calamity's: the music takes its tune from that)
-    const map: MapKind = this.towerView?.isOpen ? (this.run?.mode?.kind === 'calamity' ? 'calamity' : 'tower') : null;
     // (a fight's ambience is its land's: the board's own `area`)
-    setScene(sceneOf(this.home?.spot ?? null, this.run?.tower?.act ?? null), map, this.b?.board?.area ?? null);
+    setScene(sceneOf(this.home?.spot ?? null, null), this.b?.board?.area ?? null);
   }
 
   private refresh(): void {
@@ -5971,7 +5844,6 @@ class Game {
     // (DEPLOY-INSPECT: the chosen hero's stats follow what changed: a merge, a rune, a move, the fight beginning)
     this.syncInspect(true);
     this.tactics.refresh(b);
-    this.syncAct();
     this.syncScene();
     const n = heroesPlaced(b);
     const ended = b.phase === 'won' || b.phase === 'lost';
@@ -6006,9 +5878,7 @@ class Game {
       if (b.duel) settleDuelRun(run, b);
       // (the heroes' skills keep their charge for the next wave)
       if (won) keepCharges(run, b);
-      this.bossDown = !!run.tower && run.tower.cur?.kind === 'boss' && won;
-      if (run.tower) finishTower(run, b, won, rating.stars);
-      else finish(run, won, rating.stars);
+      finish(run, won, rating.stars);
       // (LONG-ROAD: a stage won is the road's best; the stretch's last boss is a waystone: it pays once, ever, and the run is saved walked
       // on to the next stretch with its warband, so leaving for the camp carries on from there)
       this.roadPay = null;
@@ -6022,12 +5892,6 @@ class Game {
       }
       // (RUNE-FLOAT: a rune the wave dropped pops out of the foe whose fall gave it, hangs, floats up and fades)
       this.guard('the rune drop', () => this.popRunes(runesBefore));
-      // (a Calamity hero whose level earned it a tier gets the moment a merge's promotion does: the chime, and the flash when it next stands on the board)
-      const rose = run.tower?.promoted ?? [];
-      if (rose.length) {
-        this.evolved = new Set(rose.map((p) => p.id));
-        play('merge');
-      }
       this.gain = run.gold - before;
       if (won && fixed && !run.cleared && !run.over && !this.auto) this.startWalk(stage);
       const openBefore = army ? ARMIES.filter((a) => armyUnlocked(this.meta, a.id)).map((a) => a.id) : [];
@@ -6062,11 +5926,9 @@ class Game {
       const quest = run.mode?.kind === 'quest';
       // (LONG-ROAD: the road pays crowns at its waystones, not by the wave)
       this.crownGain = this.pay ? this.pay.crowns : this.dailyPay ? this.dailyPay.crowns : trialPay ? trialPay.crowns : quest || run.mode?.kind === 'road' ? 0 : earn(this.meta, stage, won, rating.stars);
-      if (run.tower) run.tower.crowns += this.crownGain;
-      if (run.tower && run.over) settleTower(this.meta, run);
       // (RUN-GEAR: a run that has ended brings its finds home, once: worn for real, to the stash, the cart or sold)
       if (run.over) settleFinds(this.meta, run);
-      if (won && !army && !daily && !quest && run.mode?.kind !== 'calamity' && run.mode?.kind !== 'road') recordStars(this.meta, stage, rating.stars);
+      if (won && !army && !daily && !quest && run.mode?.kind !== 'road') recordStars(this.meta, stage, rating.stars);
       // (QUESTS: the quests this fight completes are told after the achievements' toasts)
       const readyBefore = readyQuests(this.meta);
       const questsBefore = questSnap(this.meta);
@@ -6084,7 +5946,7 @@ class Game {
       // (and what slaying a nemesis paid counts in the wave's crowns)
       if (settled.war?.crowns) this.crownGain += settled.war.crowns;
       const questsDone = readyQuests(this.meta).filter((id) => !readyBefore.includes(id));
-      // (QUESTS-1b: spoils found on a boss, or the rift's voice, go on the board: a line says so)
+      // (QUESTS-1b: spoils found on a boss go on the board: a line says so)
       const questsFound = (this.meta.quests?.offers ?? []).filter((o) => !offersBefore.includes(o.id)).map((o) => o.id);
       this.runStars = settleArmyRun(this.meta, run);
       // (an army's boss waves now and then drop rift ores of its kinds, and a tier's first clear always: `awakenMats.ts`)
@@ -6098,28 +5960,24 @@ class Game {
       // (and may teach a spell: QUIET-NOTICES, its card waits for the main menus)
       const taught = grantSpells(this.meta);
       if (taught.length) this.notices.owe((q) => oweSpells(q, taught));
-      // (the fight's cinematics, one after another: an army's first clear, a hero earned has its own reveal; the Calamity's end plays before its victory card)
+      // (the fight's cinematics, one after another: an army's first clear, a hero earned has its own reveal)
       if (army && this.pay?.firstClear) void this.queueScene({ kind: 'armyClear', army: army.id });
-      // (the stars this fight won may have opened the Calamity: its reveal, the portal, plays once, the moment it opens)
-      if (modeShown('calamity') && modeOpen(this.meta, 'calamity')) void this.queueScene({ kind: 'calOpen' });
       this.earned.push(...joined);
       // (FIRST-HOUR 3: the hero a first clear gave has its join reveal with them)
       if (this.runStars?.hero) this.earned.push(this.runStars.hero);
-      // (a run that levels its own heroes taught them in `finishTower`; the lasting XP is not touched)
-      const own = run.local ? climbXpView(run) : null;
       // (a quest battle replayed for practice pays nothing, XP neither)
-      const gains = own ? own.gains : run.mode?.kind === 'quest' && run.mode.practice ? {} : fightXp(b, xpRate(this.meta.castle) * tierOf(tierOfRun(run)).xp * (army ? armyXpShare(army, tierOfRun(run)) * marchPay(run.orders).xp : run.mode?.kind === 'road' && fixed ? armyXpShare(fixed) : 1));
+      const gains = run.mode?.kind === 'quest' && run.mode.practice ? {} : fightXp(b, xpRate(this.meta.castle) * tierOf(tierOfRun(run)).xp * (army ? armyXpShare(army, tierOfRun(run)) * marchPay(run.orders).xp : run.mode?.kind === 'road' && fixed ? armyXpShare(fixed) : 1));
       // (the heroes of the run that sat out the fight earn a small share, to power-level the low ones)
-      const bench = own ? {} : benchXp(gains, run.roster.filter((h) => !h.guest).map((h) => h.kind));
+      const bench = benchXp(gains, run.roster.filter((h) => !h.guest).map((h) => h.kind));
       // (JRPG-RECAP: each kind's XP before this fight paid, for the run's end screen)
-      if (!own) noteXpStart(run, Object.fromEntries(Object.keys({ ...gains, ...bench }).map((k) => [k, this.meta.xp[k] ?? 0])));
+      noteXpStart(run, Object.fromEntries(Object.keys({ ...gains, ...bench }).map((k) => [k, this.meta.xp[k] ?? 0])));
       // (GUEST-HERO: the guest's share stays with the guest, for this run: nothing lasting for its kind)
       // (DEPTH-BUILD: an apprentice below half its mentor's level earns half again, `legacy.ts`)
       const fielded = b.units.filter((u) => u.side === 'hero' && u.owner === undefined && !UNITS[u.def].summon && this.meta.unlocked.includes(u.def)).map((u) => u.def);
       // (HERO-RISE: the fielded heroes of the save as they stood before this wave's XP and skill use, for the plates over them after)
-      const riseBefore = new Map(run.local ? [] : [...new Set(fielded)].map((k) => [k, shotOfHero(this.meta, k, () => startBattle(1, []))] as const));
+      const riseBefore = new Map([...new Set(fielded)].map((k) => [k, shotOfHero(this.meta, k, () => startBattle(1, []))] as const));
       // (HALL-OF-HEROES: in an army run, a rested hero earns half again, `restedXp`; WEEKLY-TRIAL: a lent hero earns nothing lasting, `dropLoanXp`)
-      const ups = own ? own.ups : gainXp(this.meta, (run.mode?.kind === 'army' ? (x: Record<string, number>) => restedXp(this.meta, x) : (x: Record<string, number>) => x)(mentoredXp(this.meta, dropLoanXp(run, { ...splitGuestXp(run, gains).lasting, ...bench }))));
+      const ups = gainXp(this.meta, (run.mode?.kind === 'army' ? (x: Record<string, number>) => restedXp(this.meta, x) : (x: Record<string, number>) => x)(mentoredXp(this.meta, dropLoanXp(run, { ...splitGuestXp(run, gains).lasting, ...bench }))));
       this.noteRecap(gains, ups.filter((u) => !(u.kind in bench)), won);
       // (QUEST-COMPLETE 2: a quest battle's record, once its last fight is in the run's books)
       if (won && noteBattleHow(this.meta, run)) saveMeta(this.meta);
@@ -6127,8 +5985,8 @@ class Game {
       // under auto-replay, except in the runs whose heroes start bare, where it does not count)
       const placed = b.units.filter((u) => u.side === 'hero' && u.owner === undefined && !UNITS[u.def].summon && this.meta.unlocked.includes(u.def));
       const studied = studyWords(settleStudy(this.meta, placed.map((u) => u.def)), heroName);
-      // (the skills overhaul's batch 5: the placed heroes' skills earn use points, half under auto-replay, none in a practice replay; the spire and
-      // the Calamity count too, though their heroes fight at Level 1 there: the owner's answers)
+      // (the skills overhaul's batch 5: the placed heroes' skills earn use points, half under auto-replay, none in a practice replay: the
+      // owner's answers)
       const useCut = useShare(run.mode, !!this.auto);
       const skillUps = useCut > 0 ? levelUpWords(settleSkillUse(this.meta, fightUse(b, this.meta.unlocked), useCut)) : [];
       // (POPUP-GUARD: a skill's new level is on the wave's card; the run's recap lists it too, for a card tapped past)
@@ -6136,14 +5994,9 @@ class Game {
       // (HERO-RISE: a plate over each hero who gained a level or a skill's level, where it stands on the board at the wave's end)
       if (riseBefore.size) this.showKindsRisen(riseBefore);
       // (WAVE-RECAP: the wave's line for the end recap's strip, and anything it found; the short card takes its moments from the same)
-      // (a calamity's fights are counted one by one, its stage standing still; WAVE-RECAP-2)
-      noteWave(run, { wave: run.mode?.kind === 'calamity' ? recapOf(run).fights : stage, won, stars: won ? rating.stars : 0, ms: b.t, mvp: mvpOf(this.stats)?.kind, ...(this.heartsBurned ? { hearts: this.heartsBurned } : {}) }, [...(this.dropGain?.words ?? []), ...(run.found ?? [])]);
+      noteWave(run, { wave: stage, won, stars: won ? rating.stars : 0, ms: b.t, mvp: mvpOf(this.stats)?.kind, ...(this.heartsBurned ? { hearts: this.heartsBurned } : {}) }, [...(this.dropGain?.words ?? []), ...(run.found ?? [])]);
       const fell = won ? b.units.filter((u) => u.side === 'hero' && u.owner === undefined && !u.alive && !UNITS[u.def].summon).map((u) => u.def) : [];
-      // (a calamity's map just cleared takes its share of the recap for its map recap, and the next map counts from here)
-      closeMapLeg(run);
-      // (WAVE-RECAP-2: the spire's floors and the Calamity's fights have the short card too; their decisions, the map and the picks, keep their own screens after it)
       this.passing = won && !run.over && !run.cleared && !this.auto ? { wait: 0, marched: false, shown: 0, read: 0 } : null;
-      const title = run.tower ? towerHeadline(run.rift?.expedition ? 'expedition' : run.mode?.kind === 'calamity' ? 'calamity' : 'spire', stage, won, this.bossDown ? run.tower.act - 1 : undefined) : undefined;
       // (EIDOLONS: the War Horn takes the fight's share: a boss wave 100, each foe slain 1, an auto-replay half; nothing in a fight lost,
       // practised, or one in which it was blown)
       // (RELICS-3: a whole Eidolon's reliquary, with that Eidolon answering the horn, fills it 25% faster)
@@ -6160,7 +6013,7 @@ class Game {
       // (NEMESIS-DEPTH, idea 4: and the hunt's quarry standing in the next wave)
       const ahead = next && nextSnap ? duelAhead(next, nextSnap) : won && !run.over && !this.auto ? huntAhead(run) ?? informantAhead(this.meta, run) : undefined;
       noteSpoils(recapOf(run), waveGains);
-      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ...(title ? { title } : {}), ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? []), ...farSightLine(run, fixed, stage)], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
+      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? []), ...farSightLine(run, fixed, stage)], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
       if (!this.auto) {
         const fought = b.units.filter((u) => u.side === 'hero' && !UNITS[u.def].summon).map((u) => u.def);
         endingQuip(fought, won, (k) => this.anchorOfKind(k));
@@ -6194,11 +6047,11 @@ class Game {
         if (this.passing && notes.length) this.passing.read = Math.min(CARD_READ_MAX_MS, readMs(notes.map((n) => n.text).join(' ')));
         for (const id of ['xp', 'fightStats']) $(id).hidden = true;
         // (JRPG-RECAP, the owner's call: between waves the short card above; the full results screen only where a run ends with no
-        // end recap after it (a spire's or Calamity's last fight, a quest battle's end). An army's, the daily's and an endless run's
+        // end recap after it (a quest battle's end). An army's, the daily's and an endless run's
         // last card stays short too: their end recap, one tap on, is the results screen)
         const share = this.pay?.replay ? 'a replay pays a share' : run.mode?.kind === 'daily' && run.mode.practice ? 'practice' : '';
-        if (run.over && (run.tower || quest)) this.jrData = fightResult(
-          { meta: this.meta, run, b, stats: this.stats, won, card: this.waveCard, gains, bench, own, gold: this.gain, crowns: quest ? null : this.crownGain, ...(share ? { crownNote: share } : {}), notes: this.pay?.firstClear ? ['First clear!'] : [], quests: questMoved },
+        if (run.over && quest) this.jrData = fightResult(
+          { meta: this.meta, run, b, stats: this.stats, won, card: this.waveCard, gains, bench, gold: this.gain, crowns: quest ? null : this.crownGain, ...(share ? { crownNote: share } : {}), notes: this.pay?.firstClear ? ['First clear!'] : [], quests: questMoved },
           '',
           this.passing ? 'Tap to continue' : undefined,
         );
@@ -6218,9 +6071,8 @@ class Game {
     document.body.dataset.roster = run.roster.length ? 'some' : 'none';
     const army = armyOfRun(run);
     const fixed = waveArmyOf(run);
-    const kind = run.tower?.cur?.kind;
     // (LONG-ROAD: the road counts its own stages, and the stage of its stretch)
-    const stage = `${run.mode?.kind === 'road' ? `Stage ${roadStageOf(run)} · ${run.stage}/${fixed?.waves.length ?? 10}` : fixed ? `Wave ${run.stage}/${fixed.waves.length}` : run.rift?.expedition ? `Region ${run.tower!.act} · Crossing ${run.tower!.row + 1}/${run.tower!.rows![run.tower!.act - 1]}` : run.mode?.kind === 'calamity' ? `Map ${run.tower!.act} · ${mapProgress(run.tower!).done} of ${mapProgress(run.tower!).total} cleared` : run.tower ? `Floor ${run.stage}` : `Stage ${run.stage}`}${kind === 'elite' ? ' · Elite' : isBossRun(run) ? ' · Boss' : ''}`;
+    const stage = `${run.mode?.kind === 'road' ? `Stage ${roadStageOf(run)} · ${run.stage}/${fixed?.waves.length ?? 10}` : fixed ? `Wave ${run.stage}/${fixed.waves.length}` : `Stage ${run.stage}`}${isBossRun(run) ? ' · Boss' : ''}`;
     // (the five of a combo placed: the deploy line says so, so a player finds the combos by trying)
     const combo = b.phase === 'deploy' ? comboOf(b.units.filter((u) => u.side === 'hero' && !UNITS[u.def].summon).map((u) => u.def)) : undefined;
     const deployCombo = combo ? ` · ${COMBO_NAME}: ${combo.name}` : '';
@@ -6230,15 +6082,13 @@ class Game {
     setSum($('gold'), 'coin', run.gold, 'gold');
     this.drawLives(run);
     const buy = $('summon') as HTMLButtonElement;
-    // (a calamity hires the heroes it meets, at the recruit camps and shops: no random summons)
-    buy.hidden = run.mode?.kind === 'calamity';
     const block = hireBlock(run);
     // (ART-SWEEP: the hire's price in coin)
     if (block === 'bench') clearSum(buy, 'Bench full');
     else setSum(buy, 'coin', summonCost(run), 'gold', 'Hire · ');
     buy.disabled = block !== null;
     // (UX-FIXES: an empty deploy board says what to do: hire. Hire is the lit button until a hero is on the bench, then Fight! takes over)
-    const needHire = b.phase === 'deploy' && !run.roster.length && block === null && run.mode?.kind !== 'calamity';
+    const needHire = b.phase === 'deploy' && !run.roster.length && block === null;
     $('hireHint').hidden = !needHire;
     // (FIRST-HOUR: the hint counts the party picked for this run: a new save has three heroes, not five)
     if (needHire) $('hireHint').textContent = hireHintWords(run.pool?.length ?? 0);
@@ -6246,7 +6096,7 @@ class Game {
     buy.title = block === 'bench' ? 'The bench holds 10 heroes: merge a pair, recycle one or send one to the field to hire another' : '';
     // (the Auto merge button shows while a pair is ready, with how many: MERGE-TWO)
     // (DEPLOY-ZOOM: Auto merge is earned by beating the second army, Auto place the fourth, `featureUnlocks.ts`; each is told once)
-    const heroPairs = b.phase === 'deploy' && run.mode?.kind !== 'calamity' && autoMergeOpen(this.meta) ? mergeReady(run).length : 0;
+    const heroPairs = b.phase === 'deploy' && autoMergeOpen(this.meta) ? mergeReady(run).length : 0;
     // (RUNE-FLOAT: Auto merge also merges the rune twins, which are free and need no unlock, as the rune bench's Merge all was)
     const pairs = autoMergeCount(heroPairs, b.phase === 'deploy' && !this.auto && run.runes ? mergesReady(run.runes) : 0);
     $('auto').hidden = !autoPlaceOpen(this.meta);
@@ -6262,22 +6112,21 @@ class Game {
     ($('fight') as HTMLButtonElement).disabled = b.phase !== 'deploy' || n === 0 || !!this.questBlock();
     $('clock').textContent = b.phase === 'deploy' ? '' : clock(b.t);
     const result = $('result');
-    result.hidden = this.resultDone || !ready || this.towerView.isOpen || !!this.auto;
+    result.hidden = this.resultDone || !ready || !!this.auto;
     // (CLOSE-SCREENS: the card is one step of the fight's end: in the screen stack while it is up, so the next screen closes it)
     if (!result.hidden && !this.resultCloser) this.resultCloser = openScreen('result', () => this.dropResult());
     if (!result.hidden) {
       const left = b.units.filter((x) => x.alive && x.side === 'hero' && !UNITS[x.def].summon).length;
-      const cal = run.mode?.kind === 'calamity';
       const daily = run.mode?.kind === 'daily';
       const practice = run.mode?.kind === 'daily' && run.mode.practice;
       const qrun = run.mode?.kind === 'quest';
-      $('banner').textContent = daily && run.cleared ? 'Daily cleared!' : daily && run.over ? 'Daily over' : run.cleared ? (cal ? 'Calamity ended!' : qrun ? 'Quest battle won!' : run.mode?.kind === 'muster' ? 'The Warchief falls!' : run.mode?.kind === 'trial' ? 'Trial cleared!' : 'Army defeated!') : this.bossDown ? `${cal ? 'Map' : 'Act'} ${run.tower!.act - 1} cleared!` : b.phase === 'won' ? (run.tower ? (cal ? 'Spot cleared!' : 'Floor cleared!') : 'Victory!') : 'Defeat';
+      $('banner').textContent = daily && run.cleared ? 'Daily cleared!' : daily && run.over ? 'Daily over' : run.cleared ? (qrun ? 'Quest battle won!' : run.mode?.kind === 'muster' ? 'The Warchief falls!' : run.mode?.kind === 'trial' ? 'Trial cleared!' : 'Army defeated!') : b.phase === 'won' ? 'Victory!' : 'Defeat';
       $('banner').className = `${b.phase}${daily ? ' daily' : ''}`;
       // (a daily's fall names the wave under its heading: "Daily over · wave 6/10")
       // (WAVE-RECAP: a short card's heading names the wave and how it went, "Wave 4 of 15 won", bar the end of a cleared run)
       const card = this.waveCard;
       if (card && !run.cleared) {
-        $('banner').textContent = card.title ?? waveHeadline(card.wave, card.of, b.phase === 'won');
+        $('banner').textContent = waveHeadline(card.wave, card.of, b.phase === 'won');
         $('banner').className = b.phase;
       } else if (daily && run.over && !run.cleared) $('banner').append(Object.assign(document.createElement('small'), { textContent: `wave ${run.best}/${DAILY_WAVES}` }));
       const share = this.pay?.replay ? ' (a replay pays a share)' : practice ? ' (practice)' : '';
@@ -6285,13 +6134,11 @@ class Game {
       // (ART-SWEEP: the sums in the line drawn with their currencies' pictures)
       moneyText($('summary'),
         b.phase === 'won'
-          ? `${run.tower && !cal ? `Floor ${run.stage - 1} done · ` : ''}${left} of ${heroesPlaced(b)} heroes standing · +${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}${run.found?.length ? ` · found: ${run.found.join(', ')}` : ''}`
+          ? `${left} of ${heroesPlaced(b)} heroes standing · +${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}${run.found?.length ? ` · found: ${run.found.join(', ')}` : ''}`
           : run.mode?.kind === 'trial'
             ? `The trial holds at wave ${run.best} of ${TRIAL_WAVES} · ${trialCleared(run)} waves cleared · your best this week counts`
           : daily
             ? `The ${this.dailyBossOf(run)} holds at wave ${run.best} of ${DAILY_WAVES} · ${dailyCleared(run)} waves cleared · ${practice ? 'practice, no reward' : `+${dailyCrowns(dailyCleared(run))} crowns`}`
-          : run.tower
-            ? `The ${cal ? 'calamity' : 'climb'} ends ${cal ? '' : `on floor ${run.stage}, `}${cal ? 'map' : 'act'} ${run.tower.act} · ${cal ? `${run.tower.spots ?? 0} spots cleared` : `${run.stage - 1} floors cleared`} · +${this.crownGain} crowns`
             : army
             ? `${theArmy(army.name)} holds at wave ${run.best} of ${army.waves.length}. It starts again from wave 1; your heroes keep their levels.`
             : `The run ends at stage ${run.best} · ${run.roster.length} heroes owned · ${run.summons} summons · +${this.crownGain} crowns${modeNote(run)}`);
@@ -6310,7 +6157,7 @@ class Game {
       // (QUEST-BATTLES: a quest battle's last wave won goes on to its beat; one lost for good is tried again, free, or left)
       if (qrun && run.over && !run.cleared) $('summary').textContent = `${this.questBossName(questBossOf(questBattleOfRun(run)!) ?? '') ?? 'The foe'} holds. Losing costs nothing: try again with a new board, or come back to it from the quest log.`;
       $('qbLeave').hidden = !(qrun && run.over && !run.cleared);
-      $('next').textContent = qrun && run.over ? (run.cleared ? 'Onward' : 'Try again') : run.over && !run.tower ? 'Run recap' : run.cleared && run.tower ? 'See the summary' : b.phase === 'won' ? (fixed ? `Next wave (${run.stage})` : run.rift?.expedition ? 'Return to sanctuary' : run.tower ? 'To the map' : `Next stage (${run.stage})`) : run.tower ? 'See the summary' : 'Home';
+      $('next').textContent = qrun && run.over ? (run.cleared ? 'Onward' : 'Try again') : run.over ? 'Run recap' : b.phase === 'won' ? (fixed ? `Next wave (${run.stage})` : `Next stage (${run.stage})`) : 'Home';
     }
     this.refreshAuto();
     if (b.phase === 'deploy' && !this.auto) tips.atDeploy(n, run.stage, () => this.deployBox(), run.roster.length, block === null);
@@ -6457,7 +6304,7 @@ class Game {
       const markText = sitsOut(this.run, Number(id)) ? 'Sits out' : 'On field';
       if (mark && mark.textContent !== markText) mark.textContent = markText;
       // (SEVEN-SLOT GEAR batch 6: a hero risen at half shows its wound before the fight, with a bandage mark)
-      const wound = !u && !this.run.tower ? hpShare(this.run, Number(id)) : 1;
+      const wound = !u ? hpShare(this.run, Number(id)) : 1;
       const share = u ? u.hp / u.maxHp : wound;
       (card.querySelector('i span') as HTMLElement).style.width = `${Math.round(share * 100)}%`;
       card.classList.toggle('wounded', !u && wound < 1);

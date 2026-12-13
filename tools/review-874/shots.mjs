@@ -3,7 +3,7 @@
 // Writes docs/samples/review-874/<tag>-<scene>.png: the war table on its keep, the deploy screen, the fight with the spell fan open, a fight
 // on water (swamp), ice (snow) and lava (volcano), the ruins' and the shrine's props, the ruin scenery on two armies' roads, a hero's talents and the spellbook.
 import { mkdirSync } from 'node:fs';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const ROOT = process.env.ROOT ?? 'out/web';
 const TAG = process.env.TAG ?? 'after';

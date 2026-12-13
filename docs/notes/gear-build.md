@@ -43,8 +43,7 @@ design's eight batches, each with its tests. This note says what each batch buil
   a pip a piece and its three tiers, each lit when on.
 - **Hester's gear shelf** shows four pieces a day from four of the seven slots (`STALL_GEAR`), one Epic and one Legendary among them as
   before (the design's economy table; its prices change in batch 3).
-- **Identity fixtures:** `calamity` alone was re-recorded in `ailments-identical` and `spells-identity`: its heroes start bare and wear
-  the run's finds, and a find from the old trinkets now goes to its own one of the seven slots, so a hero can wear more of them.
+- **Identity fixtures:** no scenario that is still played was re-recorded.
 - **Screenshots:** `node tools/gear-build/shots.mjs` (after `npm run web`) writes `docs/samples/gear-build-*.png`: an old save moved over
   (the gift and Hester's welcome lines), a doll with a new piece in every slot, and the left hand's picker, at 393x852, 360x780 and
   412x915; no sideways scroll and no page errors at any size.
@@ -70,9 +69,8 @@ design's eight batches, each with its tests. This note says what each batch buil
   as a run's finds come home and as the Equipment panel opens, and the panel says "A legend is yours: ..." once.
 - **Sources moved from the design's draft:** the Mask of the Laughing Fox comes from the quest "The Oni King's Mask" (there is no Kitsune
   chain of lost techniques); the Unwritten Book from "Words of Unmaking, III: The Unwritten Library" (the Library has five levels, not
-  seven); Captain Rook's Bandolier and the Time Witch's Hourglass from the tales that bring those heroes; the Pilgrim's Cord from the first
-  hero to fight 100 waves (`Meta.wavesFought`, counted in `settleWear`); the Ashwalker Sabatons from a Calamity cleared whole with an
-  ascension. The others are as drafted.
+  seven); Captain Rook's Bandolier and the Time Witch's Hourglass from the tales that bring those heroes; and the Pilgrim's Cord from the first
+  hero to fight 100 waves (`Meta.wavesFought`, counted in `settleWear`). The others are as drafted.
 - **Renown** (`Equipment.renown`): the waves a worn legend fights, counted in `settleWear` (half under auto-replay, as wear is). Its power's
   strength follows the design's steps, 0.45 found, then 0.6, 0.75 and 0.9 at 25, 100 and 300 waves; the numbers in a legend's line are at
   0.6, so its power is x0.75 found, x1, x1.25 and x1.5. A verse of its story opens at each step.
@@ -143,10 +141,10 @@ design's eight batches, each with its tests. This note says what each batch buil
   home. A run saved before runes (no `run.runes`) finishes on its finds as before.
 - **`RUNE_SCALE` 0.5:** at 1 a fresh save cleared the daily's measured window 89% of the time (the test's bar is 50 to 85%); 0.5 reads
   80% and 0.25 71%, against the joint rebalance's 79%. Batch 6's wounds make the late waves harder, and batch 8 re-measures every mode.
-- **Fixtures:** `calamity`, `daily` and `tower` re-recorded in `ailments-identical` and `spells-identity` (the run modes, as the design
-  said); the Calamity's greedy run no longer reaches a boss with signature attacks, so it left that test's moved list.
-- **Tests:** `test/runes.test.ts`; the RUN-GEAR tests now run on a run saved before runes (`pre` in `test/run-gear.test.ts`), the events,
-  mystery, Calamity and recap tests count runes (`foundOf` in `test/helpers.ts`), and the wave's gains list a run's new runes
+- **Fixtures:** `daily` re-recorded in `ailments-identical` and `spells-identity` (the run modes, as the design
+  said).
+- **Tests:** `test/runes.test.ts`; the RUN-GEAR tests now run on a run saved before runes (`pre` in `test/run-gear.test.ts`), the events
+  and recap tests count runes (`foundOf` in `test/helpers.ts`), and the wave's gains list a run's new runes
   (`waveGains.ts`).
 
 ## Batch 5: runes, the page
@@ -177,7 +175,7 @@ design's eight batches, each with its tests. This note says what each batch buil
   After a lost wave with hearts left, everyone is whole again. Settled in `noteFight`, which the page and the bot both call; kept as
   `Run.wounds`; read as a fight's start share through `hpShare` (`health.ts`), which the page already passed to every hero; the bot's
   `botBoost` now passes it too. The wave card says "Aiko stands again at half". A hero's bench card shows its wound before the fight (a
-  part-filled amber bar and a bandage mark). The spire and the Calamity keep their own wounds (25%, campfires; the owner's answer 3).
+  part-filled amber bar and a bandage mark).
 - **Remedies** (`src/sim/remedies.ts`): the Bandage Roll (+30%, 60 crowns), Healing Draught (+60%, 180), Camp Stew (the squad +25%, 320,
   standing 2), Phoenix Ash (to full, 500, standing 2) and Elixir of the Keep (the squad to full, 1,400, standing 3). Owned in `Meta.satchel`.
   **Where the words changed:** the Phoenix Ash heals to full without the "+10% max hp for the next wave" (there is no next-wave bonus
@@ -188,7 +186,7 @@ design's eight batches, each with its tests. This note says what each batch buil
   default). The satchel is packed into the run the first time it is needed (the pack opens, or Auto heals) and its unused remedies come
   home when the run ends (`settleFinds`).
 - **Using them:** the pack's tray has a Remedies pocket: tap a squad remedy to use it, or tap one and then a wounded hero (each hero shows
-  its health). They work in the spire and the Calamity too, on their own wounds (`setShare`). The Alchemist's Sash adds a quarter and the
+  its health). The Alchemist's Sash adds a quarter and the
   Pilgrim's Cord a half on their wearer (`remedyBonus`).
 - **Auto's rule** (`autoRemedy`, run by `autoRound` before a wave when the switch is on): any hero under half gets the cheapest remedy
   that brings it to three quarters (else the strongest it may use), keeping the Phoenix Ash and the Elixir for a boss wave; it never buys.

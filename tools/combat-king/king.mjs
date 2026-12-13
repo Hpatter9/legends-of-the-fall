@@ -9,7 +9,7 @@
 //   kneel      the party lost with no life left: the king on its knees under the loss card
 // Exits 1 on a failed check.   npm run web && node tools/combat-king/king.mjs
 import { mkdirSync } from 'node:fs';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const ROOT = process.env.ROOT ?? 'out/web';
 const OUT = process.env.OUT ?? 'docs/samples/combat-king-art';

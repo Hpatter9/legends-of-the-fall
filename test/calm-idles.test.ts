@@ -103,7 +103,7 @@ test('a calmed hero breathes about its feet, gently and slowly, each at its own 
   assert.ok(phases.size >= 6, 'staggered');
 });
 
-test('every place a hero idle plays asks the same rules (the field, the board, the party line, the summonings, the cards, the maps)', () => {
+test('every place a hero idle plays asks the same rules (the field, the board, the party line, the summonings, the cards, the keep map)', () => {
   const uses: [string, RegExp[]][] = [
     ['src/heroField.ts', [/idleFrameAt\(hero\.sheet/, /breath\(hero\.sheet/]],
     ['src/render/unitView.ts', [/idleFrameAt\(this\.sheet/, /breath\(this\.sheet/, /steadyFrames\(this\.sheet/]],
@@ -113,7 +113,6 @@ test('every place a hero idle plays asks the same rules (the field, the board, t
     ['src/hall.ts', [/idleFrameAt\(ar\.sheet/]],
     ['src/camp.ts', [/idleFrameAt\(a\.cut/]],
     ['src/keepMapView.ts', [/idleFrameAt\(w\.cut/]],
-    ['src/calMap.ts', [/idleFrameAt\(this\.heroKey/]],
     ['src/rankUpView.ts', [/IDLE_MS/]],
     ['src/codexView.ts', [/IDLE_MS/]],
   ];

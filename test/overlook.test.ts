@@ -19,13 +19,12 @@ test('the overlook shows each army’s field troops, leaving its bosses for the 
 test('portrait layouts keep mode controls, chests and party on separate ground', () => {
   for (const [w, h] of [[360, 535], [393, 607], [412, 670]]) {
     const c = overlookLayout(w, h);
-    const { daily, calamity } = c.places;
-    for (const p of [daily, calamity]) {
+    const { daily } = c.places;
+    for (const p of [daily]) {
       assert.ok(p.box.x >= 0 && p.box.x + p.box.w <= w);
       assert.ok(p.box.y >= 0 && p.box.y + p.box.h <= h);
       assert.ok(p.box.w >= 44 && p.box.h >= 44);
     }
-    assert.ok(calamity.box.y + calamity.box.h < h * 0.3);
     // (UI batch 1: the Daily is a small icon at the right edge above the Battle bar; the heroes' feet stand above it. OVERLOOK-FIRE: they
     //  stand in a ring round the fire in the ledge's middle, the one behind it as far back as the ledge's rock goes; `overlook-fire.test.ts`)
     assert.ok(c.heroes.every((p) => p.y > h * 0.64 && p.y < daily.box.y));

@@ -54,9 +54,9 @@ for (const [w, h] of SIZES) {
     }, [PARTY, army, stage]);
     // (the card plays as the boss's wave is set up, at the deploy: `startIntro`)
     try {
-      await page.waitForFunction(() => { const c = document.getElementById('bossCard'); return c && !c.hidden && c.querySelector('canvas, .heraldIntro'); }, null, { timeout: 20000, polling: 50 });
+      await page.waitForFunction(() => { const c = document.getElementById('bossCard'); return c && !c.hidden && c.querySelector('canvas, .bossIntroArt'); }, null, { timeout: 20000, polling: 50 });
       await page.waitForTimeout(700);
-      const what = await page.evaluate(() => { const c = document.getElementById('bossCard'); const f = c.querySelector('canvas, .heraldIntro'); const b = f.getBoundingClientRect(); return { kind: f.className || f.tagName, box: [b.x, b.y, b.width, b.height].map(Math.round), loaded: f.tagName !== 'IMG' || f.complete }; });
+      const what = await page.evaluate(() => { const c = document.getElementById('bossCard'); const f = c.querySelector('canvas, .bossIntroArt'); const b = f.getBoundingClientRect(); return { kind: f.className || f.tagName, box: [b.x, b.y, b.width, b.height].map(Math.round), loaded: f.tagName !== 'IMG' || f.complete }; });
       const png = `${OUT}/${prefix}-${boss}-${w}.png`;
       await page.screenshot({ path: png });
       execFileSync('python3', ['-c', `from PIL import Image; import os; Image.open(${JSON.stringify(png)}).save(${JSON.stringify(png.replace('.png', '.webp'))}, quality=82, method=6); os.remove(${JSON.stringify(png)})`]);

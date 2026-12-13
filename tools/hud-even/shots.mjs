@@ -13,7 +13,7 @@
 //   SIZES=393 ONLY=spells node tools/hud-even/shots.mjs               (one size, the cases whose name starts so)
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const ROOT = process.env.ROOT ?? 'out/web';
 const OUT = process.env.OUT ?? 'docs/samples/hud-even';

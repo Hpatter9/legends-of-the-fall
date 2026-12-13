@@ -38,7 +38,7 @@ The owner's calls: #1 one title sequence, then straight into wave 1; #12 one clo
   small labels on the Overlook, Castle and army picker are 11 px or more. The ornate restyle's own tap floor already covered much of the rest.
 - #11 One door per place: the Castle's Tavern/Spells/March shortcuts, the Achievements chip and Reset tips chip are gone (the boss trophy wall button stays: it has no tab).
 - #12 Full pages say "‹ Back" (Settings, Achievements and the other home sub-pages, the hero sheet, Hester's Stall, the army picker, War Council, the equipment
-  picker, talents, skill books, daily, Calamity). Cards and pop-ups keep "Close". A deviation from the report (which said "×" for sheets): kept as words so the
+  picker, talents, skill books, daily). Cards and pop-ups keep "Close". A deviation from the report (which said "×" for sheets): kept as words so the
   one rule is "pages Back, cards Close".
 - #7 Films: the picture band is 1.8 x the width (was 1.4), the top bar thinner, the foot 18 % of the height; subtitles are 15 px and the title name 28 px.
 - #17 Hero Overview leads with power, health, attack and armour; scores, figures and speeds fold under "Details". The Equipment tab shows "Equip best" and a "More" fold.

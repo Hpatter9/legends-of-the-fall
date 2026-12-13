@@ -140,7 +140,8 @@ export const isFeared = (b: Battle, u: Unit): boolean => on() && hasAil(u, 'fear
 
 /* ------------------------------------------------------------------ resists */
 
-const FIRE = new Set(['imp', 'demon', 'hellImp', 'hellDemon', 'demonLord', 'devilLeader', 'magmaGolem', 'forgeTitan', 'eliteCindra', 'nineTails', 'dragoon', 'eliteVexor', 'calBoss1', 'calBoss3', 'calBoss5']);
+/** The kinds of fire: they shrug off burns and half the cold. (Exported so the recorded-fight proofs can lay their one retired foe on it, `tools/status-fx/recordedFoes.ts`.) */
+export const FIRE: Set<string> = new Set(['imp', 'demon', 'hellImp', 'hellDemon', 'demonLord', 'devilLeader', 'magmaGolem', 'forgeTitan', 'eliteCindra', 'nineTails', 'dragoon', 'eliteVexor']);
 const UNDEAD = new Set(['skeleton', 'spearman', 'boneArcher', 'boneVolley', 'boneCaptain', 'lichKing', 'wraith', 'shambler', 'mummy', 'reaper', 'dreadPirate', 'eliteHollow']);
 const GOLEM = new Set(['stoneGolem', 'ironGolem', 'crystalGolem', 'magmaGolem', 'sapphireColossus', 'forgeTitan', 'eliteWarden']);
 const MACHINE = new Set(['rifleBot', 'siegeBot', 'arcBlade', 'juggernaut']);
@@ -179,7 +180,7 @@ export function resistOf(kind: string): Resist {
 }
 export const isMachine = (kind: string) => MACHINE.has(kind);
 
-/** A boss for the ailments: a boss kind, a Calamity boss, or a band's leader drawn bigger. */
+/** A boss for the ailments: a boss kind, or a band's leader drawn bigger. */
 export const ailBoss = (u: Unit): boolean => u.side === 'foe' && (isBoss(u.def) || (u.size ?? 1) > 1);
 
 /** Note what the page shows: an ailment shrugged off (into the next tick's events, so it needs no event list of its own). */

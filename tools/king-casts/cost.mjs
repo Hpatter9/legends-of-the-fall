@@ -5,7 +5,7 @@
 // whirl, a gust and a cry), and 300 with no cast, each twice. ROOT=<another build> measures that one (main's casts are its streak).
 //
 //   npm run web && node tools/king-casts/cost.mjs [--ruler frost_witch]
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);

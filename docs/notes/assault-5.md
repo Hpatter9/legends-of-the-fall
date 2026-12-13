@@ -4,7 +4,7 @@
 
 Phase 5 of `docs/design/assault-mode.md` (on `claude/assault-design`): whichever hold stands last is where the warchief makes his last
 stand with every Council member left, and its fall ends the Dark Council with a scene. The War's record and the codex note the ending.
-The new game-plus seed is left out (the owner is asked first), and the Calamity stays hidden as it is, not folded in.
+The new game-plus seed is left out (the owner is asked first).
 
 The rules are in `src/sim/assault/lastHold.ts`; the tests in `test/assault-last-hold.test.ts`.
 

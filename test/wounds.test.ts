@@ -55,7 +55,7 @@ test('a lost wave leaves everyone whole (the heart is the price)', () => {
   assert.equal(run.wounds, undefined);
 });
 
-test('the next fight starts a wounded hero at its share; the spire keeps its own wounds; a run from before has none', () => {
+test('the next fight starts a wounded hero at its share; a run from before has none', () => {
   const run = run2();
   const [a] = run.roster;
   setShare(run, a.id, 0.5);
@@ -67,10 +67,7 @@ test('the next fight starts a wounded hero at its share; the spire keeps its own
   assert.equal(u.hp, Math.round(u.maxHp * 0.5));
   setShare(run, a.id, 1);
   assert.equal(run.wounds?.[String(a.id)], undefined, 'whole is dropped');
-  // (the spire: its own record)
-  const tower = { ...run2(), tower: { hp: {} } } as unknown as Run;
-  noteFight(tower, fought(tower, [tower.roster[0].id], 'won'));
-  assert.equal(tower.wounds, undefined);
+  // (CALAMITY-GONE: the spire and the Calamity, which kept their own wounds, are gone)
   // (a run saved before runes finishes on its old rules: whole after every wave)
   const old = run2();
   delete old.runes;

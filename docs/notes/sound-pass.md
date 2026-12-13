@@ -114,13 +114,10 @@ Music at the speakers, both sliders at 100 % (integrated LUFS, plain; "phone" af
 | camp | -30.4 | -25.0 | -25.6 |
 | tavern | -30.2 | -23.7 | -26.6 |
 | deploy | -30.2 | -23.8 | -26.5 |
-| tower | -30.1 | -23.5 | -26.7 |
-| calmap | -30.1 | -23.1 | -27.2 |
 | battle (in a fight, at `FIGHT_LEVEL`) | -30.2 | -26.2 | -27.4 |
 | boss (in a fight) | -30.2 | -25.1 | -28.2 |
 | triumph (victory bed) | -34.6 | -28.7 | |
 | opening | -30.1 | -24.9 | -25.4 |
-| gorvak, herald2 to herald6 | -30.1 to -30.3 | -23.0 to -23.6 | -27.0 to -27.5 |
 | comic, solemn, spire | -30.1 to -30.3 | -22.6 to -24.9 | -25.6 to -27.7 |
 | victory sting | -23.7 | -23.7 | |
 | defeat sting | -25.5 | -25.6 | |
@@ -190,7 +187,7 @@ the service worker's `FILES` list is unchanged, it plays offline, and no credit 
 | **Tavern** | the murmur, the **hearth's crackle** (a flicker layer and pops), mugs clinking |
 | **Castle** | wind, and the **trees moving in it** (a high rustle that rises with the gusts), a far bird |
 | **Spells study** (its own bed now, not the castle's) | the **candles' hush** (a soft breath of flame, flickering), a **low magic hum** beating slowly, a faint shimmer; a **page turning**, a glint |
-| Recruit hall, Armies, the tower's acts | as before (the hall's shimmer louder; the Armies a far wind over its rumble and drums; the crypt cold air in its passages), so a phone hears them |
+| Recruit hall, Armies | as before (the hall's shimmer louder; the Armies a far wind over its rumble and drums), so a phone hears them |
 | **Battle boards, by land** (`LAND_BED`, from the board's `area`) | grassland and highland: wind, grass, birds · forest and autumn: trees in the wind, insects, birds, a crow · snow: a howling wind, gusts · desert: dry wind, sand, gusts · oasis: wind, trickling water, birds, a frog · volcano: deep rumble, the fire's roar, lava pops, far eruptions · forge: furnaces, far anvils · dungeon and crystal: a cold drone, air, drips, a glint · swamp: thick insects, frogs · graveyard: a thin wind, crows · ruins, temple and shrine: wind among stones, echoing · the war camp: the Armies' drums |
 
 New one-shots: `frog`, `crow`, `anvil`, `page`; the fire's `pop` is now a run of three to seven crackles with the odd bigger pop.
@@ -206,8 +203,6 @@ together about -39.5; `AMBIENCE_LEVEL` 1, was 0.22); a bed that is only bass was
 | castle | -46.8 | -39.4 / -39.8 |
 | spells | -46.8 (the castle's bed) | -38.0 / -44.4 |
 | armies | -54.8 (phone -68.0) | -38.0 / -42.6 |
-| tower1 (crypt) | -49.5 (phone -69.8) | -37.0 / -48.3 |
-| tower2, tower3 | -48.1, -39.8 | -39.4, -39.4 |
 | a field fight, any land | -43.0 (one bed for all) | -37.5 to -40.0 (dungeon's phone -47.5) |
 
 The beds follow the Music slider (on the same curve) and the mute, go quiet with the page (the clock is suspended), and dip with

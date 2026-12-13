@@ -3,7 +3,7 @@
 // Each phase script opens the page, plays, shoots docs/samples/new-player-1/<nn>-<name>.jpg and closes.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { serve } from '../calmap/lib.mjs';
+import { serve } from '../lib/shots.mjs';
 import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 

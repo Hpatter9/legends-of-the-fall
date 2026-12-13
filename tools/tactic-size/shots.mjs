@@ -15,7 +15,7 @@
 //   SIDE=1 node tools/tactic-size/shots.mjs                               (only the two sizes side by side, `sizes-<w>.png`)
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const ROOT = process.env.ROOT ?? 'out/web';
 const OUT = process.env.OUT ?? 'docs/samples/tactic-size';

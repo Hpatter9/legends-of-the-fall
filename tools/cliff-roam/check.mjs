@@ -1,7 +1,7 @@
 // CLIFF-ROAM checks in the page (build with `npm run web` first): node tools/cliff-roam/check.mjs
 // A tap on a hero mid-walk opens their sheet; a press held on a walking hero (a long press) opens nothing else by mistake; a tap on
 // Hester's corner in the tavern opens her stall, and its Back returns to the tavern.
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 const srv = serve();
 const browser = await launch();
 const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, hasTouch: true });

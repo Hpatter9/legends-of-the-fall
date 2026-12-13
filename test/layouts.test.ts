@@ -6,18 +6,16 @@ import { buildChain } from '../src/sim/chain';
 import { fight, place, startBattle, stepBattle } from '../src/sim/battle';
 import { walkFrom } from '../src/sim/path';
 import { mixSeed } from '../src/sim/rng';
-import { CAL_BOARD } from '../src/sim/calamity';
 
 const SHAPED = LAYOUT_IDS.filter((id) => id !== 'classic');
 type Tile = Board['tiles'][number];
 const count = (x: Board | Tile[], f: (t: Tile) => boolean) => (Array.isArray(x) ? x : x.tiles).filter(f).length;
 const middle = (b: Board): Tile[] => b.tiles.filter((_, i) => Math.floor(i / b.w) >= DEPLOY_ROWS && Math.floor(i / b.w) < b.d - DEPLOY_ROWS);
 
-test('the usual board is 8 across and 11 deep, and a Calamity board is still 10 by 13', () => {
+test('the usual board is 8 across and 11 deep', () => {
   assert.equal(W, 8);
   assert.equal(D, 11);
   assert.equal(makeBoard(5).tiles.length, 88);
-  assert.deepEqual([CAL_BOARD.w, CAL_BOARD.d], [10, 13]);
 });
 
 test('rolling land at the old 7 x 9 size is the old land: heights, boulders, ground and bushes unchanged', () => {
@@ -129,16 +127,6 @@ test('a layout is a side stream: the shape for a seed does not move with the siz
   // a layout told to `makeBoard` is the one laid (when it takes)
   assert.equal(makeBoard(3, 'highlands', W, D, 'fort').layout, 'fort');
   assert.equal(makeBoard(3, 'highlands', W, D, 'classic').layout, 'classic');
-});
-
-test('the bigger Calamity board can be laid in every shape too', () => {
-  for (const area of AREAS)
-    for (const id of LAYOUT_IDS)
-      for (let seed = 1; seed <= 6; seed++) {
-        const b = makeBoard(seed * 7919, area, CAL_BOARD.w, CAL_BOARD.d, id);
-        assert.ok(boardOk(b), `${id} ${area} ${seed}`);
-        for (let u = 0; u < b.w; u++) for (const v of [0, 1, 2, b.d - 3, b.d - 2, b.d - 1]) assert.ok(standable(tileAt(b, u, v)), `${id} ${area} ${seed}: ${u},${v}`);
-      }
 });
 
 test('a fight plays out to its end on every layout, in every area', () => {

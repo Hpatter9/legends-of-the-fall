@@ -175,9 +175,6 @@ export function readStall(raw: unknown): Meta['stall'] {
   if (r.sold && typeof r.sold === 'object') for (const [k, n] of Object.entries(r.sold)) if (typeof n === 'number' && n >= 1) sold[k] = Math.floor(n);
   const out: NonNullable<Meta['stall']> = { day: r.day | 0, sold, spent: Math.max(0, Math.floor(Number(r.spent) || 0)) };
   if (typeof r.seen === 'number') out.seen = r.seen | 0;
-  if (typeof r.guardians === 'number' && r.guardians >= 1) out.guardians = Math.floor(r.guardians);
-  if (typeof r.gloaming === 'number') out.gloaming = r.gloaming | 0;
-  if (r.dealerDue === true) out.dealerDue = true;
   const trade = readTrade(r.trade);
   if (trade) out.trade = trade;
   return out;

@@ -93,7 +93,7 @@ const RELIC_ICONS: Record<string, string> = {
   dragonHeart: dragon_heart,
   stormRing: storm_ring,
   voidLens: void_lens,
-  // (RELICS-3: the Eidolons' relics wear the old Calamity tiles until the painted icons come; the two merged pieces' tiles are retired)
+  // (RELICS-3: the Eidolons' relics wear the old relic-set tiles until the painted icons come; the two merged pieces' tiles are retired)
   cinderCollar: cinder_collar,
   ashTooth: ash_tooth,
   emberBrand: ember_brand,

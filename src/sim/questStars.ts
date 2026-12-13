@@ -30,10 +30,6 @@ export function needLevel(n: Need): number {
       return n.n;
     case 'tier':
       return [1, 45, 60, 75, 90][Math.min(4, Math.max(0, n.tier))];
-    case 'mode':
-      return 35;
-    case 'ascension':
-      return 70 + n.n * 8;
     case 'all':
       return Math.max(1, ...n.of.map(needLevel));
     default:
@@ -60,10 +56,7 @@ function bulk(g: Goal): number {
     case 'clearDaily':
       return n >= 10 ? 1 : n >= 3 ? 0.5 : 0;
     case 'clearArmy':
-    case 'calClear':
       return n >= 3 ? 1 : n >= 2 ? 0.5 : 0;
-    case 'calGuardian':
-      return 0.5 * Math.max(0, (g.map ?? 1) - 1) + (n >= 3 ? 0.5 : 0);
     case 'battle':
       return 0;
     default:
@@ -104,10 +97,10 @@ function battleWeight(g: Goal): number {
 export function starEstimate(q: QuestDef): number {
   const g = q.goal as Goal & Cond;
   let s = 1 + bulk(g) + riders(g) + battleWeight(g);
-  if (g.kind === 'clearArmy' || g.kind === 'calClear') s += 0.8;
+  if (g.kind === 'clearArmy') s += 0.8;
   // (QUESTS-3: the quest-level rules: each objective beyond the first, one run, a time limit, a streak)
   s += (q.goals?.length ?? 0) * 0.8 + (q.oneRun ? 1 : 0) + (q.within ? 0.5 : 0) + (q.streak ? (q.streak >= 5 ? 1.5 : q.streak >= 3 ? 1 : 0.5) : 0);
-  if (g.kind === 'bossDown' || g.kind === 'calGuardian') s += 0.4;
+  if (g.kind === 'bossDown') s += 0.4;
   return Math.max(1, Math.min(5, Math.round(s)));
 }
 
@@ -168,7 +161,6 @@ export const STAR_TABLE: Readonly<Record<string, readonly [number, QuestLength]>
   pilgrimsLastMile: [2, 'chain'],
   vowOfQuiet: [2, 'short'],
   lanternsForTheLost: [2, 'long'],
-  relicOfOswin: [1, 'short'],
   sealedOrders: [1, 'chain'],
   unsealedOrders: [2, 'chain'],
   messengersHorse: [2, 'short'],
@@ -201,7 +193,6 @@ export const STAR_TABLE: Readonly<Record<string, readonly [number, QuestLength]>
   edmundVerdict: [3, 'short'],
   royalBanners: [3, 'chain'],
   royalFeast: [2, 'chain'],
-  royalRift: [2, 'short'],
   royalTreasury: [2, 'long'],
   royalHeir: [1, 'short'],
   royalLastKeep: [4, 'short'],
@@ -212,12 +203,6 @@ export const STAR_TABLE: Readonly<Record<string, readonly [number, QuestLength]>
   oniMask: [2, 'short'],
   forgeCore: [3, 'long'],
   demonsContract: [2, 'long'],
-  riftWait: [2, 'chain'],
-  riftNow: [4, 'chain'],
-  riftNames: [1, 'short'],
-  riftHunger: [2, 'long'],
-  riftTwin: [1, 'short'],
-  riftLast: [4, 'chain'],
   duchessHatEmergency: [2, 'chain'],
   duchessSecondHat: [2, 'chain'],
   duchessMenu: [1, 'long'],
@@ -246,8 +231,6 @@ export const STAR_TABLE: Readonly<Record<string, readonly [number, QuestLength]>
   repHunterSnares: [2, 'short'],
   repMessengerDispatches: [1, 'short'],
   repMessengerErrand: [1, 'short'],
-  repRiftWhispers: [1, 'short'],
-  repRiftEchoes: [1, 'long'],
   repDuchessSnack: [1, 'short'],
   repDuchessNap: [2, 'short'],
   twoBladesBridge: [3, 'short'],
@@ -258,7 +241,6 @@ export const STAR_TABLE: Readonly<Record<string, readonly [number, QuestLength]>
   whatKnocksBelow: [3, 'short'],
   theSweeper: [3, 'short'],
   zofiaAudit: [3, 'short'],
-  riftOneMore: [4, 'short'],
   emptyDen: [3, 'short'],
   taleFoldTracks: [4, 'chain'],
   taleFoldNight: [4, 'chain'],
@@ -289,9 +271,6 @@ export const STAR_TABLE: Readonly<Record<string, readonly [number, QuestLength]>
   lostNineScroll: [4, 'chain'],
   lostNineRoad: [4, 'chain'],
   lostNineDojo: [4, 'chain'],
-  lostWordsCrossing: [4, 'chain'],
-  lostWordsGuardian: [4, 'chain'],
-  lostWordsLibrary: [4, 'chain'],
   lostHungerPacks: [4, 'chain'],
   lostHungerWood: [4, 'chain'],
   lostHungerDen: [4, 'chain'],

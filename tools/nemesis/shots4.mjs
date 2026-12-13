@@ -4,7 +4,7 @@
 // after a duel won, the cut-in under reduced motion, and the Council's News and Fallen telling of duels.
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 const OUT = 'docs/samples/nemesis-4';
 mkdirSync(OUT, { recursive: true });
 mkdirSync('out/shots', { recursive: true });

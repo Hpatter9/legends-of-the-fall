@@ -56,10 +56,9 @@
 - **The hero bar** replaces the bench in a fight: a tile a hero (portrait in the ultimate's ring, violet filling, gold when ready;
   health; the pool, blue mana or gold stamina; pips 1 and 2, lit when the skill can be paid for, pip 2 greyed out while skill 2 is locked (it read "10" until FX-CLEAR); the
   name), "TAP" on a ready tile and "Lv 30" on a locked one, a turning ring while an order waits, a shake when it lapses, greyed
-  when fallen; the **Auto** switch is the last tile. The king's spell cards are half as tall. Six to ten heroes (a Calamity's ten)
+  when fallen; the **Auto** switch is the last tile. The king's spell cards are half as tall. More than five heroes
   take two rows. Text is 12 px and never bold. The ready glow is steady and the ring breathes (scale only:
   `test/no-flicker.test.ts` forbids looping brightness); reduced motion stills the ring.
-- **The Calamity's** fights use the page's bar.
 - **On the field:** a hero's pool bar (blue or gold) and ultimate sliver under its health bar; a form or guise swaps the fighter's
   sheet (`Unit.look`: the Werewolf's white and black wolves, the Druid's treant at her grade, the Kitsune's foe); wraiths are their
   foe's sheet in a pale ghost tint; a foe turned to stone is grey; the standard is the castle courtyard's banner; ramparts and
@@ -192,7 +191,7 @@ the marks' words.
 
 "Before" is `main` as this branch started from it (a copy of it played with the same tools and seeds); "after" is this branch.
 The tools: `node tools/balance.mjs --heroes-only --games 12000 [--hero-level 30 --hero-stage 39]` (heroes), `SAVES=32 node
-tools/curve/run.mjs cell ...` (armies), `node tools/balance.mjs --no-tables --calamity --attempts 150`, `node tools/dailyRate.mjs --days
+tools/curve/run.mjs cell ...` (armies), and `node tools/dailyRate.mjs --days
 60`.
 
 **Hero parity** (each hero's win share against the average in fights of five; the owner's band is now 6 points):
@@ -215,15 +214,6 @@ armies' `start` (`src/sim/armies.ts`) moved for three of them: the Undead 1.47 t
 | Before | 2.1 | 2.9 | 2.8 | 2.7 | 2.9 | 2.9 | 3.0 | 2.8 | 2.7 |
 | After, kits alone | 2.6 | 3.9 | 1.9 | 1.9 | 2.8 | 2.6 | 2.1 | 2.5 | 2.3 |
 | After, retuned | 2.6 | 2.8 | 2.7 | 2.8 | 2.8 | 2.6 | 2.1 | 2.5 | 2.3 |
-
-**The Calamity** (share of 150 greedy runs past each map's boss; the target 90/81/56/45/40/20). With the kits alone the late maps
-were far too easy (30 runs: 90/87/73/63/63/50, and `test/calamity.test.ts`'s "a full clear is not the common case" failed, 11 of
-24), so `CAL_SCALE` (`src/sim/calamity.ts`) went `step` 0.58 to **0.64**, `atkBias` 0.35 to **0.45** and `final` 0.33 to **0.6**:
-
-| | Map 1 | Map 2 | Map 3 | Map 4 | Map 5 | Map 6 (cleared) |
-| --- | --- | --- | --- | --- | --- | --- |
-| Before | 90% | 78% | 52% | 38% | 35% | 17% |
-| After | 92% | 79% | 65% | 51% | 47% | 15% |
 
 **The daily** (60 dates, a fresh save; cleared with hearts / without): before 72% / 53%; kits alone 63% / 47%; after `DAILY_START`
 (`src/sim/daily.ts`) 0.57 to **0.55**: 73% / 55%.
@@ -291,8 +281,7 @@ the fight); mana is a deep, slow pool that rewards keeping a caster safe and pay
 A hero sitting at a full pool wastes its refill, which pushes stamina heroes to spend freely.
 
 **Levels.** Skill 1 is open from level 1; skill 2 opens at level 10 (`SKILL2_LEVEL`), the ultimate at level 30
-(`ULT_LEVEL`, unchanged). The level is the one `Unit.level` already carries (`gradeBoost`: a kind's lasting level;
-`localBoost`: the spire's and Calamity's in-run level, capped at 30). Below its level a skill is shown dimmed with
+(`ULT_LEVEL`, unchanged). The level is the one `Unit.level` already carries (`gradeBoost`: a kind's lasting level). Below its level a skill is shown dimmed with
 "Unlocks at level 10." and is never cast.
 
 **Constants** (one table, `RES` in `src/sim/heroKits.ts`; as proposed, but `MANA_START` and `STAM_START` 20, `PACE` 0.45 and the level-10 paces): `MANA_MAX 100`, `MANA_START 40`,
@@ -315,7 +304,7 @@ skill's charge. It fills from the fight itself:
 
 **How long it takes** (the owner: rarer and bigger). An average hero fills it in about **40 s** of fighting (measured: 37.7 s
 at level 30, stage 39); front-liners about 30 s, supports about 50 s (each hero's `tuned.rate`). A normal wave (20 to 40 s) sees
-one ultimate from some of the five, a boss wave or a long Calamity fight about one each. Every ultimate is at least as strong as
+one ultimate from some of the five, a boss wave about one each. Every ultimate is at least as strong as
 it was (most were at 5 to 10% of their written strength; now 40% to 250%). The meter carries between waves of a run as it did
 (`RunHero.charge2`).
 
@@ -555,8 +544,8 @@ casters; the Paladin's vow is best with squishy back-liners. Section 9 says how 
 
 ### Saves
 
-Compatible, no version bump: `Meta.ultAuto?: boolean` is the one new field (missing = the default). Run, spire and
-Calamity saves keep `charge`/`charge2` with a reading that accepts their old values. Talent node ids, tier data,
+Compatible, no version bump: `Meta.ultAuto?: boolean` is the one new field (missing = the default). Run
+saves keep `charge`/`charge2` with a reading that accepts their old values. Talent node ids, tier data,
 `combosSeen`, gear and shards are unchanged. A test loads a 0.169.0 save of each kind and plays a wave.
 
 ### Balance
@@ -573,10 +562,7 @@ and by hand. The plan, in order, each step measured before the next:
 4. **Armies** (`node tools/tries/run.mjs`, `npm run balance -- --no-tables --climb`): the nine armies' Normal at their
    levels (1, 8, 15, 22, 30, 38, 40, 46, 52, `army-curve.md`) within 0.5 mean tries of today; then Hard to Mythic
    (`--deep`). Knob order: the global `KIT_STRENGTH`, then army `start`.
-5. **The Calamity** (`--calamity`): skill 2 opens at in-run level 10, mid-run; check the bosses' fights and the
-   ascensions.
-6. **The daily** (`dailyArmy`): check its ten waves at the levels players bring.
-7. **The spire** (`--tower`) last.
+5. **The daily** (`dailyArmy`): check its ten waves at the levels players bring.
 
 Manual play is balanced at auto (the bot's play); a player who times ultimates well should do a little better, never
 worse. **The band.** The owner's earlier rule is every hero within 4 points of the average; the owner now says heroes
@@ -638,7 +624,7 @@ reduced motion turns the pulse into a steady glow.
 2. **The balance band:** keep every hero within 4 points of the average, or widen to 6 now that heroes need not be equal?
 3. **Warlock as a summoner?** The owner named him; this design makes him the leech and gives the summoner role to the
    Beastmaster and the Reaper. Say if the Warlock should bind an imp instead.
-4. **Ultimates by tap and Auto in the Calamity:** the same rules as everywhere (proposed), or always auto there?
+4. *(Withdrawn: it concerned a mode since removed.)*
 5. **The ultimates' frequency:** about one per hero per wave, as proposed, or rarer and bigger?
 6. **New art:** about 25 of the 45 new skills want new painted signatures (FX-004); are shared wind-ups acceptable until
    then?
@@ -660,9 +646,9 @@ Wizard, Cleric, at 393x852), and the mock-up was painted over it with PIL.
   `hero-kits-looks.test.ts` (every new skill has a look), `hero-kits-saves.test.ts` (old saves and runs load and play). Tests whose
   rules changed were updated to the new rules (charge paid from the pool, skill 2 at level 10, the gaps); the parity band went from
   4 to 6 (the owner's answer).
-- `node tools/kits/shots.mjs`: every check ok and no page errors at 393x852, 360x780 and 412x915, reduced motion, a locked bar, the
-  Calamity, and the five kit scenes. Screenshots: `docs/samples/hero-kits-{bar,ready,tapped,auto}[-360|-412].png`,
-  `hero-kits-locked.png`, `hero-kits-reduced.png`, `hero-kits-calamity[-360|-412].png`,
+- `node tools/kits/shots.mjs`: every check ok and no page errors at 393x852, 360x780 and 412x915, reduced motion, a locked bar
+  and the five kit scenes. Screenshots: `docs/samples/hero-kits-{bar,ready,tapped,auto}[-360|-412].png`,
+  `hero-kits-locked.png`, `hero-kits-reduced.png`,
   `hero-kits-{werewolf-shift,beastmaster-pack,reaper-wraiths,time-witch-rewind,dread-pirate-kegs}.png`.
 - The balance tools as listed under "The balance, before and after".
 

@@ -1,8 +1,8 @@
 // How often the heroes' ultimates come round (ULT-CHARGE, docs/notes/ult-charge.md): plays each mode as its greedy player does and, for every
 // hero whose ultimate is open, records when its meter first fills and how many ultimates it fires in each fight. `run.mjs` bundles this file
 // with a small wrapper round `stepBattle` that hands every tick's events to `globalThis.__ultProbe`, so the greedy players run unchanged.
-//   node tools/ult-charge/run.mjs [saves]           every mode (armies at their levels and on the top tiers, the daily, the Calamity)
-//   node tools/ult-charge/run.mjs 6 --only daily    one mode (armies, tiers, daily, calamity)
+//   node tools/ult-charge/run.mjs [saves]           every mode (armies at their levels and on the top tiers, the daily)
+//   node tools/ult-charge/run.mjs 6 --only daily    one mode (armies, tiers, daily)
 
 import type { Battle, BattleEvent } from '../../src/sim/battle';
 import { ultimateOf } from '../../src/sim/abilities';
@@ -15,7 +15,7 @@ import { mixSeed } from '../../src/sim/rng';
 import { boostOf, type Owned } from '../../src/sim/run';
 import { heroStats, learn, tierNodes } from '../../src/sim/talents';
 import { xpFor } from '../../src/sim/levels';
-import { maybeSpells, playArmy, playCalamity, savedAt } from '../autoplay';
+import { maybeSpells, playArmy, savedAt } from '../autoplay';
 import { autoDeploy, autoRound } from '../../src/sim/autoplay';
 import { finish, isBossRun, startStage } from '../../src/sim/run';
 import { fight, playOut } from '../../src/sim/battle';
@@ -165,12 +165,4 @@ if (want('daily')) {
     flush(`daily lv ${level} waves`, (f) => !f.boss);
     flush(`daily lv ${level} bosses`, (f) => f.boss);
   }
-}
-
-if (want('calamity')) {
-  console.log('\nThe Calamity (a greedy climb; heroes reach level 30 in the run, a maxed castle):');
-  label = 'calamity';
-  for (let s = 1; s <= SAVES; s++) playCalamity(startedMeta(s), mixSeed(s, 0xca1a), ['knight', 'wizard', 'archer', 'cleric', 'samurai', 'paladin'][s % 6], maxed);
-  flush('calamity fights', (f) => !f.boss);
-  flush('calamity bosses', (f) => f.boss);
 }

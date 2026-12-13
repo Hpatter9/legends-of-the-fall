@@ -1,10 +1,4 @@
 // Painted mounted trophies, bundled in game.js for offline play. Sources: art-source/trophies/.
-import calBoss1 from './art/trophies/calBoss1.webp';
-import calBoss2 from './art/trophies/calBoss2.webp';
-import calBoss3 from './art/trophies/calBoss3.webp';
-import calBoss4 from './art/trophies/calBoss4.webp';
-import calBoss5 from './art/trophies/calBoss5.webp';
-import calBoss6 from './art/trophies/calBoss6.webp';
 import lichKing from './art/trophies/lichKing.webp';
 import oniKing from './art/trophies/oniKing.webp';
 import demonLord from './art/trophies/demonLord.webp';
@@ -28,7 +22,7 @@ import devilLeader from './art/trophies/devilLeader.webp';
 import locked from './art/trophies/locked.webp';
 
 export const TROPHY_ART: Record<string, string> = {
-  calBoss1, calBoss2, calBoss3, calBoss4, calBoss5, calBoss6, lichKing, oniKing, demonLord, sapphireColossus, forgeTitan, gorgonQueen, orcWarlord, minotaurChampion, nineTails, boneCaptain, hornedOgre, shamanKing,
+  lichKing, oniKing, demonLord, sapphireColossus, forgeTitan, gorgonQueen, orcWarlord, minotaurChampion, nineTails, boneCaptain, hornedOgre, shamanKing,
   boarKing, alphaWolf, orcChieftain, forestBoss1, forestBoss2, forestBoss3, devilLeader, locked
 };
 

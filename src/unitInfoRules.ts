@@ -12,6 +12,7 @@ import { hasSkill, kitOf, KITS, type Kit, type Passive, type Skill } from './sim
 import { heroKitOf, resOf, topOf, ULT_FILL } from './sim/heroKits';
 import { phaseKitOf, PHASE_AT, type PhaseKit } from './sim/bossPhases';
 import { BOSS_IDS } from './sim/foes';
+import { ELITE_FOES } from './sim/eliteFoes';
 import { entryOfDef, tipsOf, type FoeClass } from './sim/codex';
 import { FOE_LORE } from './sim/codexLore';
 import { HERO_NAMES, heroName } from './sim/heroNames';
@@ -57,7 +58,7 @@ export interface UnitInfo {
   /** The sheet its portrait is drawn from (a hero's is chosen by the page, for its rank and awakening). */
   sheet: string;
   name: string;
-  /** A hero's title ("Shield of the Dawn"), an elite's or herald's epithet. */
+  /** A hero's title ("Shield of the Dawn"), an elite's epithet. */
   title?: string;
   /** The small line under the name: its kind and class, or its family and role. */
   sub: string;
@@ -295,11 +296,11 @@ export function infoOf(b: Battle, u: Unit, opts: InfoOpts = {}): UnitInfo {
       note: caller ? `Called up by ${heroName(caller.def)}${summonTime(b, u)}.` : 'Called up by a skill.',
     };
   }
-  // (a foe: a boss if it is drawn larger or is one of the bosses, an elite or a herald by its codex entry)
+  // (a foe: a boss if it is drawn larger or is one of the bosses, by its codex entry; an elite of the Nemesis War's, `eliteFoes.ts`)
   const e = entryOfDef(u.def);
   const cls: FoeClass = e?.class ?? (BOSS_IDS.includes(u.def) ? 'boss' : 'common');
-  const kind: InfoKind = cls === 'elite' ? 'elite' : cls === 'boss' || cls === 'calamity' || (u.size ?? 1) > 1 || !!u.phase ? 'boss' : 'foe';
-  const label = kind === 'boss' ? (cls === 'calamity' ? 'Calamity herald' : 'Boss') : kind === 'elite' ? 'Calamity elite' : 'Foe';
+  const kind: InfoKind = cls === 'elite' || ELITE_FOES[u.def] ? 'elite' : cls === 'boss' || (u.size ?? 1) > 1 || !!u.phase ? 'boss' : 'foe';
+  const label = kind === 'boss' ? 'Boss' : kind === 'elite' ? 'Elite' : 'Foe';
   const pk = u.phase && !u.phase.done ? phaseKitOf(u) : undefined;
   return {
     ...base,

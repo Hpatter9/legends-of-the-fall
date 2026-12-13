@@ -6,7 +6,7 @@ import { auditQuests } from '../tools/quest-audit/rules';
 import { QUESTS } from '../src/sim/questData';
 import { CHAINS } from '../src/sim/eidolonChainData';
 
-test('every quest and chain part can be done as the game stands (or waits with the hidden modes)', () => {
+test('every quest and chain part can be done as the game stands', () => {
   const rows = auditQuests();
   assert.equal(rows.length, QUESTS.length + CHAINS.reduce((n, c) => n + c.parts.length, 0), 'every one checked');
   const broken = rows.filter((r) => r.state === 'broken').map((r) => `${r.id}: ${r.why.join('; ')}`);

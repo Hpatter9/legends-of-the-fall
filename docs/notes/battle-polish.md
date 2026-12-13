@@ -44,7 +44,7 @@ banner is unchanged.
   first time either button is flipped, the spells' setting is written down as it read, so the two are separate from then on.
 - **The unlock rules**: on main the one switch had no unlock rule (it showed in every fight). Auto ultimates still always shows. Auto
   spells shows only while the ruler has spells equipped (the same rule that shows the spell orbs). I asked the director to confirm this.
-- Every mode with the toggle: army runs, the daily and the Calamity (all through `main.ts`).
+- Every mode with the toggle: army runs and the daily (all through `main.ts`).
   Auto-replay turns both on for its fights, as it did the one. **The Assault** has no such toggle: its Auto button (`assaultScene.ts`)
   hands the platoons to the plan, a different thing, so it is unchanged.
 - **A full row**: with four spells and the War Horn on a 360-wide phone the row has no room for both buttons. The pair then wraps onto a line

@@ -4,7 +4,7 @@
 // Horn's card (no Shades). Fails on a page error, on a page that scrolls sideways, or on any of the Dynasties' words left on a screen.
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 const OUT = 'docs/samples/remove-dynasty';
 mkdirSync(OUT, { recursive: true });
 mkdirSync('out/shots', { recursive: true });

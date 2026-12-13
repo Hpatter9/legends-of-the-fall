@@ -57,8 +57,6 @@ they wait in the save.
 The draw's own side stream is not touched, so nothing else moves.
 
 - A card already drawn into a saved run (`Run.event`) plays as it was, once.
-- **The Calamity's mystery floors stay.** They are nodes of its map, chosen on the map, not cards between waves. Turning them off as well
-  is one line in `tower.ts` (where it draws for a mystery node), if the owner wants them gone too.
 - No tutorial or first-steps mark is about an event card, so nothing waits for one.
 
 ## The recorded fights

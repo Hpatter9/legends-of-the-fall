@@ -3,7 +3,7 @@
 // kindred pairs, written from the heroes' stories and the duo combos. A bond gives a small reward while both stand within two tiles (the
 // owner's call, Q4.1: small power to level 4, none past it; only for the two of the pair, and Comrades guards rather than strikes). Rival pairs charge their skills 10% slower within two tiles of each other,
 // and a rival who sees the other fall fights 10% harder for the rest of the wave; rivals who win ten waves together settle into a kindred
-// pair at bond level 1 (Q4.3). Bonds count in the armies only (not the daily, the spire or the Calamity). A run takes a snapshot of the
+// pair at bond level 1 (Q4.3). Bonds count in the armies only (not the daily). A run takes a snapshot of the
 // levels when it starts (`Run.bonds`), so its fights replay. Deterministic: no stream is drawn from. Pure rules: no Pixi, no DOM.
 
 import type { Battle, Unit } from './battle';

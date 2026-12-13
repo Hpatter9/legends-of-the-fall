@@ -34,8 +34,7 @@ player's pinch and pan, which the follow takes back to this zoom a few seconds a
 The director's follow-up: the opening must not lose the coming wave, a hero at the back or the king's disc. Until the lines meet (no
 fighter in a fight or struck, `followFrame`'s own test) the follow may widen as far as the board's width to frame everyone
 (`combatRange`: `[lo, z]`); once they meet it holds the combat zoom (`[z, z]`). The camera's zoom eases between them (`settle` and the
-zoom's ease), so the tile grows from about a tenth of the width to 14.8% over a second or so, with no snap. The same for a boss wave and
-the Calamity; a duel keeps its own fit.
+zoom's ease), so the tile grows from about a tenth of the width to 14.8% over a second or so, with no snap. The same for a boss wave; a duel keeps its own fit.
 
 ## What it leaves off the screen
 
@@ -52,15 +51,11 @@ The king's disc is on the screen throughout at every width. The magma golem at 4
 fight, so the follow (which frames the fighters in the fight) leaves it for the second it takes to come up; the old follow lost it from
 4.5 to 6.5 s at its closer zoom.
 
-## Bosses and the Calamity
+## Bosses
 
 - **A boss wave** (the golems' 15th, the Forge Titan, 393): nothing off the screen at any second; the tile widens to a tenth at the start
   and settles to 14.8% by 4 s. Its first frames lean into a corner of the board under the HUD, on 0.711 as now: the boss wave's own
   camera, not this change, and left alone (the director's word).
-- **The Calamity's board** (10 x 13): not measured in a fight; a Calamity fight is reached only through its hero pick and its map, and the
-  page has no hook to start one. It runs the same follow: its layout's scale is set by its own board, and the combat zoom is worked from
-  that scale, so its tiles are the same 14.8% of the screen and its fighters as large as an army's; the opening widens to the whole board
-  as an army's does, so its coming waves, from further off, are framed until the lines meet.
 
 ## Checked
 

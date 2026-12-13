@@ -11,7 +11,7 @@ export interface HeroesNews {
   /** Hester's stall has the day's stock unseen. */
   freshStock: boolean;
   /** A trader visits Hester's stall today. */
-  visitor: 'dealer' | 'caravan' | null;
+  visitor: 'caravan' | null;
 }
 
 /** The one mark the tab shows: the red count for upgrades, the gold "!" for a quest. (LOOSE-ENDS: Hester's coin left the Heroes tab: her
@@ -26,9 +26,9 @@ export function heroesTabMark(n: HeroesNews): HeroesMark | null {
   return null;
 }
 
-/** LOOSE-ENDS: Hester's coin on the Castle tab, where her stall is (its Shop): in the visitor's colour when a trader visits, plain for the
- *  day's unseen stock, none when there is no news. */
-export function castleShopMark(n: Pick<HeroesNews, 'freshStock' | 'visitor'>): { visitor: 'dealer' | 'caravan' | null } | null {
+/** LOOSE-ENDS: Hester's coin on the Castle tab, where her stall is (its Shop): the caravan's when it visits, plain for the day's unseen
+ *  stock, none when there is no news. */
+export function castleShopMark(n: Pick<HeroesNews, 'freshStock' | 'visitor'>): { visitor: 'caravan' | null } | null {
   if (n.visitor) return { visitor: n.visitor };
   if (n.freshStock) return { visitor: null };
   return null;

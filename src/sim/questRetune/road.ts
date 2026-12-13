@@ -103,16 +103,6 @@ export const ROAD_RETUNE: Readonly<Record<string, Retune>> = {
     offer: ['At my shrine we light a lantern for every wound that is mended. We are short of lanterns and long on wounds. Mend eighty thousand, and see that nobody is lost in the undead wars while you do it, or the lanterns will not stay lit.'],
     done: ['Eighty thousand lanterns. You can see the shrine from five valleys. A farmer came to ask if it was the end of the world; I gave him soup. Here is your share.'],
   },
-  relicOfOswin: {
-    stars: 4,
-    length: 'long',
-    goal: { kind: 'calGuardian', n: 3, flawless: true, noSpells: true },
-    text: 'Fell 3 Calamity guardians, no hero falling and the king casting no spells',
-    offer: [
-      'I carry a finger of St Oswin, who was very small and very brave. He asked to be laid at the first altar of the Calamity, where the ground is torn.',
-      'I cannot go myself; the ground there does not care for pilgrims. He will have no magic brought near him, nor any life lost on the way. Bring down three of its guardians that way and the road will be open for the saint.',
-    ],
-  },
 
   // ---- the royal messenger ----
   sealedOrders: {

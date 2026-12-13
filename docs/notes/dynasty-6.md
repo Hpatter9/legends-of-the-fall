@@ -20,7 +20,7 @@ Phase 6's list is:
 - the camp's roaming heroes in their looks, which phase 5 left out.
 
 The Oath, the fallen, the Shades' horn call, the ghosts and Legend renown belong to phase 7. The cadets leading hero parties belong to the
-Calamity Rises (phases 8 and 9).
+expansion's phases 8 and 9.
 
 **The promise holds: no power is lost, and no hero is lost.** Every lasting thing stays keyed by the hero's kind: XP and level, ranks,
 awakening, talents, books, gear and skill use. The heir *is* the kind now, so nothing is reset and nothing is copied. A test passes the

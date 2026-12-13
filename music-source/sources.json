@@ -283,46 +283,6 @@
    "credit": "\"Forgotten Victory\" by yd (OpenGameArt.org), CC0 (no credit required)"
   },
   {
-   "track": "calmap",
-   "id": "calmap-1",
-   "title": "Mystery Manor",
-   "composer": "Alexandr Zhelanov",
-   "url": "https://opengameart.org/content/mystery-manor",
-   "file": "https://opengameart.org/sites/default/files/Mystery%20Manor.ogg",
-   "licence": "CC-BY 3.0",
-   "site": "OpenGameArt",
-   "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
-   "why": "Zhelanov's dark minimal theme",
-   "credit": "\"Mystery Manor\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 3.0"
-  },
-  {
-   "track": "calmap",
-   "id": "calmap-2",
-   "title": "Oppressive Gloom",
-   "composer": "Kevin MacLeod",
-   "url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100885",
-   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Oppressive%20Gloom.mp3",
-   "licence": "CC-BY 4.0",
-   "site": "incompetech",
-   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-   "why": "MacLeod's moody dark death march, made to loop",
-   "credit": "\"Oppressive Gloom\" by Kevin MacLeod (incompetech.com), CC-BY 4.0",
-   "lead": true
-  },
-  {
-   "track": "calmap",
-   "id": "calmap-3",
-   "title": "Dark Castle - Part I",
-   "composer": "Umplix",
-   "url": "https://opengameart.org/content/dark-castle-part-i",
-   "file": "https://opengameart.org/sites/default/files/dark_castle_-_part1.wav",
-   "licence": "CC0",
-   "site": "OpenGameArt",
-   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "why": "an ominous dark castle theme, CC0",
-   "credit": "\"Dark Castle - Part I\" by Umplix (OpenGameArt.org), CC0 (no credit required)"
-  },
-  {
    "track": "opening",
    "id": "opening-1",
    "title": "Rise of Spirit",
@@ -525,7 +485,7 @@
    "credit": "\"Gladiator's Lament - Epic Tragic Music\" by Sorth (OpenGameArt.org), CC0 (no credit required)"
   },
   {
-   "track": "gorvak",
+   "track": "villain",
    "id": "gorvak-1",
    "title": "Corruption",
    "composer": "Kevin MacLeod",
@@ -539,7 +499,7 @@
    "lead": true
   },
   {
-   "track": "gorvak",
+   "track": "villain",
    "id": "gorvak-2",
    "title": "Confrontation",
    "composer": "Alexandr Zhelanov",
@@ -552,7 +512,7 @@
    "credit": "\"Confrontation\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 4.0"
   },
   {
-   "track": "gorvak",
+   "track": "villain",
    "id": "gorvak-3",
    "title": "Project Mass(Cinematic)",
    "composer": "Umplix",
@@ -563,126 +523,6 @@
    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
    "why": "a cinematic villain's theme, CC0",
    "credit": "\"Project Mass(Cinematic)\" by Umplix (OpenGameArt.org), CC0 (no credit required)"
-  },
-  {
-   "track": "herald2",
-   "id": "herald2-1",
-   "title": "Leshy",
-   "composer": "Alexandr Zhelanov",
-   "url": "https://opengameart.org/content/leshy",
-   "file": "https://opengameart.org/sites/default/files/leshy.ogg",
-   "licence": "CC-BY 4.0",
-   "site": "OpenGameArt",
-   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-   "why": "Zhelanov's Leshy, the living-tree spirit of Slavic folklore: the Thorn Warden",
-   "credit": "\"Leshy\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 4.0",
-   "lead": true
-  },
-  {
-   "track": "herald2",
-   "id": "herald2-2",
-   "title": "Witch Hunt",
-   "composer": "Kevin MacLeod",
-   "url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100444",
-   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Witch%20Hunt.mp3",
-   "licence": "CC-BY 4.0",
-   "site": "incompetech",
-   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-   "why": "MacLeod's dark, unnerving orchestral piece",
-   "credit": "\"Witch Hunt\" by Kevin MacLeod (incompetech.com), CC-BY 4.0"
-  },
-  {
-   "track": "herald2",
-   "id": "herald2-3",
-   "title": "Mystery Forest",
-   "composer": "Alexandr Zhelanov",
-   "url": "https://opengameart.org/content/mystery-forest",
-   "file": "https://opengameart.org/sites/default/files/Mystery%20Forest.ogg",
-   "licence": "CC-BY 3.0",
-   "site": "OpenGameArt",
-   "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
-   "why": "Zhelanov's mysterious forest city",
-   "credit": "\"Mystery Forest\" by Alexandr Zhelanov (OpenGameArt.org), CC-BY 3.0"
-  },
-  {
-   "track": "herald4",
-   "id": "herald4-1",
-   "title": "Crusade - Heavy Industry",
-   "composer": "Kevin MacLeod",
-   "url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1800022",
-   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Crusade%20-%20Heavy%20Industry.mp3",
-   "licence": "CC-BY 4.0",
-   "site": "incompetech",
-   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-   "why": "MacLeod's heavy brass and anvils",
-   "credit": "\"Crusade - Heavy Industry\" by Kevin MacLeod (incompetech.com), CC-BY 4.0"
-  },
-  {
-   "track": "herald4",
-   "id": "herald4-2",
-   "title": "Volatile Reaction",
-   "composer": "Kevin MacLeod",
-   "url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039",
-   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Volatile%20Reaction.mp3",
-   "licence": "CC-BY 4.0",
-   "site": "incompetech",
-   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-   "why": "MacLeod's blasting brass and pounding percussion",
-   "credit": "\"Volatile Reaction\" by Kevin MacLeod (incompetech.com), CC-BY 4.0",
-   "lead": true
-  },
-  {
-   "track": "herald4",
-   "id": "herald4-3",
-   "title": "Epic Trial",
-   "composer": "Eldritch Grim",
-   "url": "https://opengameart.org/content/epic-trial",
-   "file": "https://opengameart.org/sites/default/files/epic_trial.wav",
-   "licence": "CC0",
-   "site": "OpenGameArt",
-   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "why": "an epic, heavy trial theme, CC0",
-   "credit": "\"Epic Trial\" by Eldritch Grim (OpenGameArt.org), CC0 (no credit required)"
-  },
-  {
-   "track": "herald6",
-   "id": "herald6-1",
-   "title": "Final Count",
-   "composer": "Kevin MacLeod",
-   "url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100657",
-   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Final%20Count.mp3",
-   "licence": "CC-BY 4.0",
-   "site": "incompetech",
-   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-   "why": "MacLeod's epic funeral march: choir, pipe organ, orchestra",
-   "credit": "\"Final Count\" by Kevin MacLeod (incompetech.com), CC-BY 4.0",
-   "lead": true
-  },
-  {
-   "track": "herald6",
-   "id": "herald6-2",
-   "title": "The Final Boss(Cutscene)",
-   "composer": "Umplix",
-   "url": "https://opengameart.org/content/the-final-bosscutscene",
-   "file": "https://opengameart.org/sites/default/files/final_bosscutscene.wav",
-   "licence": "CC0",
-   "site": "OpenGameArt",
-   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "why": "a final boss's cutscene theme, CC0",
-   "credit": "\"The Final Boss(Cutscene)\" by Umplix (OpenGameArt.org), CC0 (no credit required)"
-  },
-  {
-   "track": "herald6",
-   "id": "herald6-3",
-   "title": "A Darkness Opus",
-   "composer": "Alexandr Zhelanov",
-   "url": "https://opengameart.org/content/a-darkness-opus",
-   "file": "https://opengameart.org/sites/default/files/A%20Darkness%20Opus.ogg",
-   "licence": "OGA-BY 3.0",
-   "site": "OpenGameArt",
-   "licenceUrl": "https://static.opengameart.org/OGA-BY-3.0.txt",
-   "why": "Zhelanov's ten-minute Diablo-style dark opus",
-   "credit": "\"A Darkness Opus\" by Alexandr Zhelanov (OpenGameArt.org), OGA-BY 3.0"
   }
  ],
  "notes": {
@@ -690,6 +530,6 @@
   "battle": "The lead loops cleanly but is short (48 s) for music that plays for minutes; Determined Pursuit (CC0) loops perfectly (54 s) and is the alternative.",
   "opening": "Unexplored (TAD) is a 39 s piece too short to find a loop in; it would play as written and repeat.",
   "spire": "Full of memories loops poorly (ends match 0.28).",
-  "gorvak": "Project Mass's seam steps hard (0.14): hear it before choosing it."
+  "villain": "Project Mass's seam steps hard (0.14): hear it before choosing it."
  }
 }

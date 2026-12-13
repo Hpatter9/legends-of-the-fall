@@ -163,8 +163,7 @@ test('runes give their numbers in the fight, on top of the kit, by level', () =>
   const kit = runKitStats(m, run, 'knight', () => undefined)!;
   assert.ok(Math.abs(kit.atk - RUNE_STATS.ember.atk! * 2 * k) < 1e-9);
   assert.equal(runKitStats(m, run, 'archer', () => undefined), undefined, 'a hero with none is as it was');
-  const bare: Run = { ...run, local: true };
-  assert.ok(Math.abs(bareKitStats(bare, 'knight')!.atk - RUNE_STATS.ember.atk! * 2 * k) < 1e-9);
+  assert.ok(Math.abs(bareKitStats(run, 'knight')!.atk - RUNE_STATS.ember.atk! * 2 * k) < 1e-9);
 });
 
 test('Auto runes merges, then hands the best out by role, three a hero; a rune stays put unless a place is a tenth better', () => {

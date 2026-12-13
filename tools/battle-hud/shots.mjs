@@ -1,7 +1,7 @@
 // BATTLE-HUD screenshots of the fight screen (docs/notes/battle-hud.md). After `npm run web`:
 //   node tools/battle-hud/shots.mjs [prefix] [scene ...]
 // Scenes: deploy, fight (mid-fight, one hero's ultimate full), sheet (a skill's sheet open, the fight paused), ult (the ultimate's sheet), cast (a
-// cast moment frozen part way), spells (a king's spell armed on its orb), daily, calamity (ten heroes), kits (a
+// cast moment frozen part way), spells (a king's spell armed on its orb), daily, kits (a
 // party of MP casters, a blood-cost hero, a monster hero and a summoner). Each at 393x852, 360x780 and 412x915 (`SIZES=393` for one size).
 // Writes docs/samples/<prefix>-<scene>-<w>.png (prefix `battle-hud-final`) and prints the board's room (the panel's top, the top bar's bottom).
 import { createRequire } from 'node:module';
@@ -21,7 +21,7 @@ const ULT_SCENES = ['slash', 'name', 'dim', 'linger', 'short'];
 const REVIEW_SCENES = ['painted', 'popups', 'reports', 'finish'];
 const prefix = args[0] && ![...SCENES(), ...ULT_SCENES, ...REVIEW_SCENES].includes(args[0]) ? args.shift() : 'battle-hud-final';
 const want = args.length ? args : SCENES();
-function SCENES() { return ['deploy', 'fight', 'sheet', 'ult', 'cast', 'spells', 'daily', 'calamity', 'kits']; }
+function SCENES() { return ['deploy', 'fight', 'sheet', 'ult', 'cast', 'spells', 'daily', 'kits']; }
 const SIZES = (process.env.SIZES ?? '393,360,412').split(',').map((w) => ({ 393: [393, 852], 360: [360, 780], 412: [412, 915] })[w]);
 const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/json', ogg: 'audio/ogg', opus: 'audio/ogg', css: 'text/css' };
 const srv = createServer((q, r) => {
@@ -51,7 +51,7 @@ async function open(w, h, extra = {}) {
     if (sessionStorage.getItem('hud-set')) return;
     sessionStorage.setItem('hud-set', '1');
     localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party, pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'tower', 'castle', 'calamity'], ...extra }));
+    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party, pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'castle'], ...extra }));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1 }));
   }, [ALL, PARTY, xpAt(32), extra]);
@@ -109,19 +109,6 @@ async function measure(page) {
     const o = document.getElementById('hudSpells')?.getBoundingClientRect();
     return { top: Math.round(t.bottom), panelTop: Math.round(p.top), room: Math.round(p.top - t.bottom), orbsBottom: o ? Math.round(o.bottom) : null };
   });
-}
-
-/** Put the battle-ui tools' saved Calamity (a roster of ten) into the page's storage. */
-async function calamitySave(page) {
-  const esbuild = await import('esbuild');
-  mkdirSync('out/shots', { recursive: true });
-  await esbuild.build({ entryPoints: ['tools/battle-ui/saves.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/bu-saves.mjs', logLevel: 'error' });
-  const S = await import('../../out/shots/bu-saves.mjs');
-  await page.evaluate((json) => localStorage.setItem('legends.calamity', json), JSON.stringify(S.big(11)));
-  await page.reload();
-  await page.waitForFunction(() => document.getElementById('hmCalamity'), {}, { timeout: 60000 });
-  await page.waitForTimeout(1500);
-  await page.evaluate(() => document.getElementById('tipSkip')?.click());
 }
 
 const shot = async (page, name, w) => {
@@ -200,22 +187,6 @@ for (const [w, h] of SIZES) {
         await page.waitForTimeout(1200);
         await page.evaluate(() => { const g = window.__game; g.run.stage = 4; g.newBattle(); document.getElementById('auto').click(); });
         await page.waitForTimeout(600);
-        await fight(page);
-        await stage(page);
-      } else if (scene === 'calamity') {
-        // (a Calamity fight with a roster of ten (the battle-ui tools' save): the reveal scene skipped, then into the Rift)
-        await calamitySave(page);
-        await page.evaluate(() => document.getElementById('hmCalamity').click());
-        await page.waitForTimeout(1500);
-        for (let i = 0; i < 3; i++) {
-          await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Skip' && b.offsetParent)?.click());
-          await page.waitForTimeout(1200);
-        }
-        await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Enter the Rift')?.click());
-        await page.waitForTimeout(3500);
-        await page.evaluate(() => document.getElementById('auto').click());
-        await page.waitForTimeout(500);
-        console.log('  calamity placed', await page.evaluate(() => window.__game.b.units.filter((u) => u.side === 'hero').length));
         await fight(page);
         await stage(page);
       }

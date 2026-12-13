@@ -64,12 +64,6 @@ test('a remedy heals a wounded hero between waves, the squad ones every hero; no
   assert.ok(Math.abs(hpShare(run, b.id) - 0.75) < 1e-9);
   assert.ok(useRemedy(run, 'phoenix', b.id));
   assert.equal(hpShare(run, b.id), 1);
-  // (the spire's wounds take them too)
-  const tower = { ...run3(), tower: { hp: {} } } as unknown as Run;
-  tower.satchel = { draught: 1 };
-  setShare(tower, tower.roster[0].id, 0.25);
-  assert.ok(useRemedy(tower, 'draught', tower.roster[0].id));
-  assert.ok(Math.abs(tower.tower!.hp[String(tower.roster[0].id)] - 0.85) < 1e-9);
 });
 
 test('Auto\'s rule: the cheapest that brings a hero under half to three quarters; the Phoenix Ash and the Elixir kept for a boss', () => {

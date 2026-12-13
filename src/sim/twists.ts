@@ -1,10 +1,9 @@
-// Floor twists: a fight, elite or boss node of the tower's map may carry one twist, rolled when the map is made (`addTwists`,
-// from a side stream of the run's seed, so the maps themselves are as they were). A twist is plain data (`TwistFx`): the
-// fight reads it from `Stage.twist` and `Battle.twist` through a few small hooks in battle.ts, spells.ts and abilities.ts,
-// and a fight without one plays exactly as before. Curses cost the party, blessings help it, and the mixed ones cut both
-// ways (every fighter feels them, the foes too).
+// Floor twists: a fight may carry one twist (the daily's themes, the road's events, the Weekly Trial's rules lay them; the old tower's
+// map rolled them on its nodes until CALAMITY-GONE took it). A twist is plain data (`TwistFx`): the fight reads it from `Stage.twist`
+// and `Battle.twist` through a few small hooks in battle.ts, spells.ts and abilities.ts, and a fight without one plays exactly as
+// before. Curses cost the party, blessings help it, and the mixed ones cut both ways (every fighter feels them, the foes too).
 //
-// Pure rules: no Pixi, no DOM, no clock. Randomness is only the map's side stream and the board tweaks' own.
+// Pure rules: no Pixi, no DOM, no clock. Randomness is only the board tweaks' own.
 
 import { boardOk, DEPLOY_ROWS, standable, tileAt, type Board } from './board';
 import { mixSeed, Rng } from './rng';
@@ -78,22 +77,6 @@ export const TWISTS: Record<string, Twist> = Object.fromEntries(
   ].map((x) => [x.id, x]),
 );
 export const TWIST_IDS = Object.keys(TWISTS);
-/** High ascension chaos twists. */
-export const CHAOS_TWISTS: readonly string[] = ['rollingGales', 'hotCoals'];
-/** The twists any fight may roll: all but the chaos ones, which only a high ascension lays (`calamityOnce`). */
-export const PLAIN_TWIST_IDS: readonly string[] = TWIST_IDS.filter((id) => !CHAOS_TWISTS.includes(id));
-
-/** The share of fight nodes and elites that carry a twist; a boss carries one from act 2 on. */
-export const TWIST_RATE = { fight: 0.4, elite: 0.6 } as const;
-
-/** A node's twist, rolled from the seed on its own stream: its id, or none. `kind` is the node's. */
-export function rollTwist(seed: number, act: number, node: number, kind: string): string | undefined {
-  if (kind !== 'fight' && kind !== 'elite' && kind !== 'boss') return undefined;
-  const rng = new Rng(mixSeed(seed, 0x7715, act, node));
-  if (kind === 'boss' ? act < 2 : !rng.chance(TWIST_RATE[kind])) return undefined;
-  return rng.pick(PLAIN_TWIST_IDS);
-}
-
 /** The deploy rows' outer tiles that a narrow pass fills with boulders (the back row's four outer tiles, the next row's two). */
 const narrowTiles = (w: number, d: number): readonly (readonly [number, number])[] => [[0, d - 1], [1, d - 1], [w - 2, d - 1], [w - 1, d - 1], [0, d - 2], [w - 1, d - 2]];
 
@@ -142,13 +125,5 @@ export function twistBoard(b: Board, fx: TwistFx, seed: number): void {
         tile.bush = was.bush;
       }
     }
-  }
-}
-
-/** Give every fight node of a map its twist (the map's own kinds and links are made first, and not touched). */
-export function addTwists(nodes: { id: number; kind: string; twist?: string }[], seed: number, act: number): void {
-  for (const n of nodes) {
-    const id = rollTwist(seed, act, n.id, n.kind);
-    if (id) n.twist = id;
   }
 }

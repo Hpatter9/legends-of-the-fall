@@ -14,8 +14,7 @@ Both changed.
 
 ## The run's tally
 
-- **Mid-fight** the panel counts the whole run so far, headed "This run · wave 5" ("This run · fight 4" on the Calamity's maps, which
-  count fights). Beside each number, small and green, is this wave's share ("4820 +46"); the heading's title says so. I kept it: it costs
+- **Mid-fight** the panel counts the whole run so far, headed "This run · wave 5". Beside each number, small and green, is this wave's share ("4820 +46"); the heading's title says so. I kept it: it costs
   no height, and it keeps what the panel said before.
 - **While placing** the same panel shows "This run so far", once the run has counted anything (wave 1 has no tally, as before).
 - **Where it comes from:** the run's recap (`Run.recap.heroes`, by hero kind), which already added up every fight's damage, kills and

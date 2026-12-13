@@ -12,8 +12,9 @@ import { REDO_MANIFEST } from '../src/render/redoManifest';
 
 const OLD = Object.keys(EPIC_MANIFEST);
 
-test('the plan: between 15 and 25 tracks, each old track replaced by exactly one new one', () => {
-  assert.ok(PLAN.tracks.length >= 15 && PLAN.tracks.length <= 25, `${PLAN.tracks.length} tracks`);
+// (CALAMITY-GONE: its map's and its heralds' four tracks went with it, so the plan is 13 now; it was 17)
+test('the plan: between 12 and 25 tracks, each old track replaced by exactly one new one', () => {
+  assert.ok(PLAN.tracks.length >= 12 && PLAN.tracks.length <= 25, `${PLAN.tracks.length} tracks`);
   const ids = PLAN.tracks.map((t) => t.id);
   assert.equal(new Set(ids).size, ids.length, 'no two tracks share a name');
   const covered = PLAN.tracks.flatMap((t) => t.replaces);

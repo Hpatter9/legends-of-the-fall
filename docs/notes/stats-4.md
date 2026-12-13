@@ -87,10 +87,9 @@ Only the heroes' own kits moved, except the Lancer's attack. No armour changed.
 | Orcs Legendary 55 | 91%, 14.9 | 84%, 14.8 |
 | The starting five: Orcs at 1 / Beasts at 23 / Undead at 22 / Orcs at 14 | 11/48, 15/48, 17/32, 16/16 | 11/48, 17/48, 17/32, 16/16 |
 | Daily, 120 dates, fresh save (with hearts / none) | 81% / 60% | 83% / 64% |
-| Calamity, 100 runs, mean maps (map 2 / map 3) | 1.78 (74% / 4%) | 1.90 (81% / 9%) |
 | Spire, 96 runs, mean floors, castle full / none | 89.3 / 79.8 | 87.6 / 82.0 |
 
-Watch items for the joint rebalance: the Labyrinth at 30 (19% against 28%) and the Calamity's map 2 (81% against 74%).
+Watch items for the joint rebalance: the Labyrinth at 30 (19% against 28%).
 
 ## Determinism and saves
 
@@ -122,7 +121,7 @@ orders (a test). Nothing new is saved: `Pending.res`, `Pending.turned`, `Battle.
 - **Re-pinned after main's merge** (single seeded fights the d20 moves, as batch 2 did): Voltara's trial is on seed 2003 again (she takes her
   second form in nine of the ten seeds 2003 to 2012, as on main); a lost technique's test is on seed 12 (the Wizard's Words of Unmaking is cast
   in 11 of 12 seeds, seed 11 the miss).
-- **Re-recorded:** every identity scenario (`spells-identity`, `ailments-identical`). With the bosses' signatures on, `calamity` reaches a boss, so it joins that test's scenarios with a boss.
+- **Re-recorded:** every identity scenario (`spells-identity`, `ailments-identical`).
 
 ## Not in this batch
 
@@ -141,4 +140,4 @@ a label and a number's size and colour in a fight; no phone screenshots (a glanc
    keep it until the joint rebalance, which can let the families show (Beasts harder, skeletons easier) on purpose with the modes retuned.
 2. **The bosses' blocks off** (`BOSS_BLOCK`): recommended for the joint rebalance with the modes.
 3. **The Lancer's attack 24 → 22**, the one body trim: recommended to keep (his kit could not do it, and his armour stays).
-4. **The watch items**: the lightest new-hero team against skeletons, the Labyrinth at 30, the Calamity's map 2.
+4. **The watch items**: the lightest new-hero team against skeletons, the Labyrinth at 30.

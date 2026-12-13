@@ -5,7 +5,7 @@
 
 import { MAX_RANK, type Meta } from '../sim/meta';
 import { newStock } from '../sim/stall';
-import { caravanHere, gloamingHere } from '../sim/traders';
+import { caravanHere } from '../sim/traders';
 import { formOf, UNITS } from '../sim/units';
 import sheets from '../art/units/sheets.json';
 
@@ -108,10 +108,10 @@ export const HESTER = {
   box: { x0: H + 280, x1: H + 382, y0: 128, y1: 224 },
 } as const;
 
-/** What Hester's corner has to tell (the tavern's marks and the Heroes tab's): the day's stock is new and unseen, and which trader
- *  visits, if one does (the Gloaming Dealer before the caravan, as the stall's page shows them). */
-export function hesterNews(m: Meta, day: number): { fresh: boolean; visitor: 'dealer' | 'caravan' | null } {
-  return { fresh: newStock(m, day), visitor: gloamingHere(m, day) ? 'dealer' : caravanHere(m, day) ? 'caravan' : null };
+/** What Hester's corner has to tell (the tavern's marks and the Heroes tab's): the day's stock is new and unseen, and whether the
+ *  caravan visits. */
+export function hesterNews(m: Meta, day: number): { fresh: boolean; visitor: 'caravan' | null } {
+  return { fresh: newStock(m, day), visitor: caravanHere(m, day) ? 'caravan' : null };
 }
 
 const S = (x: number, y: number, facing: 1 | -1, seat: SeatKind = 'none', depth = y): Spot => ({ x, y, depth, facing, seat });

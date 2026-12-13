@@ -1,6 +1,6 @@
 // Quests, batch 1b: the hundred unique quests and thirty repeatable ones (their data checked whole: every hero, army, boss, spell and
 // combo they name exists; their words are their own; the goals are spread), repeats and their cooldowns, dropping a quest, the
-// givers' slots (the patrons every other day, the Royal charges weekly, spoils and the rift's voice after a fight), the new goal kinds
+// givers' slots (the patrons every other day, the Royal charges weekly, spoils after a fight), the new goal kinds
 // and riders, the new needs, the rewards (tomes, shards), and the pace: something fitting on the board at every stage of a save.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -38,10 +38,6 @@ import { takeRead } from './questHelp';
 import { GIVERS, QUESTS, SLOTS, SLOT_RULES, questById, type Goal, type QuestDef } from '../src/sim/questData';
 import { NEW_QUESTS } from '../src/sim/questData/newQuests';
 import { GWEN_REMARKS } from '../src/sim/questData/gwen';
-import { setModesHidden } from '../src/sim/hiddenModes';
-
-// (the Calamity is hidden in the game for now; this file tests its own rules, which stay, so it shows it: docs/notes/hide-modes.md)
-setModesHidden(false);
 
 const DAY = 20261030;
 const clear = (m: Meta, ...ids: string[]) => ids.forEach((id) => (m.armies[id] = { ...recordOf(m, id), clears: 1 }));
@@ -58,14 +54,15 @@ const after = (n: number): number => {
 
 /* ------------------------------------------------------------------ the data */
 
-test('ninety-two unique quests and twenty-eight repeatable ones, each with its own id, words, goal and pay', () => {
+test('eighty-four unique quests and twenty-six repeatable ones, each with its own id, words, goal and pay', () => {
   // (batch 2 added eleven more uniques, one for each quest battle: the hundred of batch 1b are the rest)
   // (QUESTS-3: the new quests of Q6 to Q8 are counted by their own tests, `quest-new.test.ts`; these are the originals)
   // (STAND-GONE: the Last Stand's quests went with it: eight of the hundred, one of the eleven battles and two of the thirty repeatables)
+  // (CALAMITY-GONE: and the Calamity's and the old spire's, eight more of the uniques, one more of the battles and two more repeatables)
   const original = uniques.filter((q) => !NEW_QUESTS.includes(q));
-  assert.equal(original.filter((q) => q.goal.kind !== 'battle').length, 92);
-  assert.equal(original.filter((q) => q.goal.kind === 'battle').length, 10);
-  assert.equal(repeats.length, 28);
+  assert.equal(original.filter((q) => q.goal.kind !== 'battle').length, 84);
+  assert.equal(original.filter((q) => q.goal.kind === 'battle').length, 9);
+  assert.equal(repeats.length, 26);
   assert.equal(new Set(QUESTS.map((q) => q.id)).size, QUESTS.length);
   for (const q of QUESTS) {
     assert.ok(q.title && q.text && q.offer.length && q.done.length && q.going, q.id);
@@ -120,7 +117,7 @@ test('the words are each quest\'s own: no offer, hand-in or going line is used t
   const seen = new Map<string, string>();
   for (const q of QUESTS)
     for (const l of [...q.offer, ...q.done, q.going]) {
-      // (the rift's one-word asides are its voice; anything of a sentence must be unique)
+      // (a short aside may repeat; anything of a sentence must be unique)
       if (l.length < 12) continue;
       assert.ok(!seen.has(l), `"${l}" is in ${seen.get(l)} and ${q.id}`);
       seen.set(l, q.id);
@@ -137,8 +134,8 @@ test('the goals are spread: no goal kind with its riders unchanged is used by mo
   // (the quest battles share one shape, `battle`: there are many of them now, one a battle)
   for (const [s, n] of count) assert.ok(n <= 16 || s === 'battle+battle', `${s}: ${n}`);
   const kinds = new Set(uniques.map((q) => q.goal.kind));
-  // (every goal kind there is: STAND-GONE took the Last Stand's three)
-  assert.ok(kinds.size >= 14, `${kinds.size} goal kinds`);
+  // (every goal kind there is: STAND-GONE took the Last Stand's three, CALAMITY-GONE the Calamity's two)
+  assert.ok(kinds.size >= 12, `${kinds.size} goal kinds`);
   // (the moods are spread too: none above a third)
   const moods = new Map<string, number>();
   for (const q of uniques) moods.set(q.mood ?? 'none', (moods.get(q.mood ?? 'none') ?? 0) + 1);
@@ -217,7 +214,7 @@ test('the save keeps the counts, cooldowns and slot draws, and drops junk', () =
 
 /* ------------------------------------------------------------------ the givers' slots */
 
-test('the pool (QUEST-BOARD): every open quest joins at once, in a fixed order with the slots in turn; spoils and the rift only after a fight', () => {
+test('the pool (QUEST-BOARD): every open quest joins at once, in a fixed order with the slots in turn; spoils only after a fight', () => {
   const m = startedMeta(24);
   clearAll(m);
   m.unlocked = [...ALL_HEROES];
@@ -227,7 +224,7 @@ test('the pool (QUEST-BOARD): every open quest joins at once, in a fixed order w
   const pool = m.quests!.offers.map((o) => o.id);
   const slots = new Set(pool.map((id) => slotOf(questById(id)!)));
   for (const slot of ['gwen', 'passerby', 'notice', 'patron', 'royal', 'duchess']) assert.ok(slots.has(slot as never), `${slot} in the pool`);
-  assert.ok(!slots.has('spoils') && !slots.has('rift'), 'spoils and the rift wait for a fight');
+  assert.ok(!slots.has('spoils'), 'spoils wait for a fight');
   // (the slots in turn: the first few are each of a different slot)
   const head = pool.slice(0, 4).map((id) => slotOf(questById(id)!));
   assert.equal(new Set(head).size, head.length, `the pool's head mixes the givers: ${head}`);
@@ -284,7 +281,7 @@ test('the owner\'s rule reads every rider: a hero, a pair, only a kind, a tally\
   }
 });
 
-test('the needs: a level, a tier, a mode, a spell, all of several; and a story\'s next part waits for the last', () => {
+test('the needs: a level, a tier, a spell, all of several; and a story\'s next part waits for the last', () => {
   const m = startedMeta(28);
   assert.equal(needMet(m, { kind: 'level', n: 30 }), false);
   m.xp[m.unlocked[0]] = 1e9;
@@ -293,9 +290,6 @@ test('the needs: a level, a tier, a mode, a spell, all of several; and a story\'
   m.armies.orcs = { ...recordOf(m, 'orcs'), clears: 1, first: 0b11 };
   assert.equal(needMet(m, { kind: 'tier', tier: 1 }), true);
   assert.equal(needMet(m, { kind: 'tier', tier: 2 }), false);
-  assert.equal(needMet(m, { kind: 'mode', mode: 'calamity' }), false);
-  (m.opened ??= []).push('calamity');
-  assert.equal(needMet(m, { kind: 'mode', mode: 'calamity' }), true);
   assert.equal(needMet(m, { kind: 'spell', id: 'wolves' }), false);
   m.spellbook.owned.push('wolves');
   assert.equal(needMet(m, { kind: 'spell', id: 'wolves' }), true);
@@ -311,7 +305,7 @@ test('the needs: a level, a tier, a mode, a spell, all of several; and a story\'
   assert.equal(canOffer(m, daughter, DAY), true);
 });
 
-test('spoils turn up after about one army boss win in three, found on the boss they belong to; the rift\'s voice after a guardian', () => {
+test('spoils turn up after about one army boss win in three, found on the boss they belong to', () => {
   const boss: QuestFight = { ...plain, boss: true, mode: 'army', bosses: ['orcWarlord'] };
   let found = 0;
   for (let seed = 1; seed <= 300; seed++) {
@@ -336,19 +330,6 @@ test('spoils turn up after about one army boss win in three, found on the boss t
   assert.deepEqual(offerAfterFight(m, { ...plain, mode: 'army' }, 1, 3), [], 'nor a wave without a boss');
   const fresh = startedMeta(3);
   assert.deepEqual(offerAfterFight(fresh, boss, 1, 15), [], 'nor before the tavern has been seen');
-  // (the rift: a calamity guardian; about one in two)
-  let heard = 0;
-  for (let seed = 1; seed <= 200; seed++) {
-    const x = startedMeta(seed);
-    (x.opened ??= []).push('calamity');
-    x.quests = { active: [], offers: [], done: [], day: DAY };
-    const got = offerAfterFight(x, { ...plain, boss: true, mode: 'calamity', map: 2, bosses: ['calBoss2'] }, seed, 3);
-    if (got.length) {
-      heard++;
-      assert.equal(questById(got[0])!.giver, 'rift');
-    }
-  }
-  assert.ok(heard > 70 && heard < 130, `${heard} of 200`);
 });
 
 /* ------------------------------------------------------------------ the new goal kinds and riders */
@@ -393,12 +374,12 @@ test('the riders: quick, a hero on low health, ultimates in one fight, only some
 test('the goal kinds: kills by kind or army, an army cleared, tallies, ultimates, spells, duos, a five-hero combo, the MVP', () => {
   assert.equal(goalGain({ kind: 'kills', n: 40, ofArmy: 'orcs' }, { ...plain, won: false, kills: ['orcGrunt', 'skeleton', 'orcBrute'] }), 2);
   assert.equal(goalGain({ kind: 'kills', n: 40, foes: ['skeleton'] }, { ...plain, kills: ['orcGrunt', 'skeleton'] }), 1);
-  assert.equal(goalGain({ kind: 'kills', n: 40, mode: 'calamity' }, { ...plain, mode: 'calamity', kills: ['a', 'b'] }), 2);
-  assert.equal(goalGain({ kind: 'kills', n: 40, mode: 'calamity' }, { ...plain, mode: 'army', kills: ['a', 'b'] }), 0);
+  assert.equal(goalGain({ kind: 'kills', n: 40, mode: 'daily' }, { ...plain, mode: 'daily', kills: ['a', 'b'] }), 2);
+  assert.equal(goalGain({ kind: 'kills', n: 40, mode: 'daily' }, { ...plain, mode: 'army', kills: ['a', 'b'] }), 0);
   assert.equal(goalGain({ kind: 'clearArmy', n: 1, army: 'beasts', tier: 1 }, { ...plain, mode: 'army', army: 'beasts', tier: 1, cleared: true }), 1);
   assert.equal(goalGain({ kind: 'clearArmy', n: 1, army: 'beasts', tier: 1 }, { ...plain, mode: 'army', army: 'beasts', tier: 0, cleared: true }), 0);
   assert.equal(goalGain({ kind: 'clearArmy', n: 1 }, { ...plain, mode: 'army', army: 'beasts', cleared: false }), 0);
-  assert.equal(goalGain({ kind: 'clearArmy', n: 1 }, { ...plain, mode: 'calamity', cleared: true }), 0, 'a calamity is not an army');
+  assert.equal(goalGain({ kind: 'clearArmy', n: 1 }, { ...plain, mode: 'daily', cleared: true }), 0, 'a daily is not an army');
   const stats = [
     { kind: 'knight', dealt: 100, healed: 0, taken: 500.4, kills: 1 },
     { kind: 'cleric', dealt: 20, healed: 300, taken: 50, kills: 0 },
@@ -408,27 +389,17 @@ test('the goal kinds: kills by kind or army, an army cleared, tallies, ultimates
   assert.equal(goalGain({ kind: 'tally', n: 1e4, stat: 'kills', by: { heroes: ['knight'] }, flawless: true }, { ...plain, stats, flawless: false }), 0);
   assert.equal(goalGain({ kind: 'tally', n: 1e4, stat: 'healed' }, plain), 0, 'no tallies (an old page): nothing');
   assert.equal(goalGain({ kind: 'ults', n: 5, by: { heroes: ['wizard'] } }, { ...plain, won: false, ults: ['wizard', 'knight', 'wizard'] }), 2);
-  assert.equal(goalGain({ kind: 'ults', n: 5, mode: 'calamity' }, { ...plain, ults: ['wizard'], mode: 'army' }), 0);
+  assert.equal(goalGain({ kind: 'ults', n: 5, mode: 'daily' }, { ...plain, ults: ['wizard'], mode: 'army' }), 0);
   assert.equal(goalGain({ kind: 'spells', n: 6, spells: ['meteor', 'poison'] }, { ...plain, spells: ['meteor', 'heal', 'poison', 'meteor'] }), 3);
   assert.equal(goalGain({ kind: 'spells', n: 6 }, { ...plain, spells: ['heal', 'haste'] }), 2);
   assert.equal(goalGain({ kind: 'duos', n: 3 }, { ...plain, duos: 2 }), 2);
-  assert.equal(goalGain({ kind: 'duos', n: 3, mode: 'calamity' }, { ...plain, duos: 2, mode: 'army' }), 0);
+  assert.equal(goalGain({ kind: 'duos', n: 3, mode: 'daily' }, { ...plain, duos: 2, mode: 'army' }), 0);
   assert.equal(goalGain({ kind: 'teamCombo', n: 1, combo: 'holyOrder' }, { ...plain, team: 'holyOrder' }), 1);
   assert.equal(goalGain({ kind: 'teamCombo', n: 1, combo: 'holyOrder' }, { ...plain, team: 'fleet' }), 0);
   assert.equal(goalGain({ kind: 'teamCombo', n: 1 }, plain), 0);
   assert.equal(goalGain({ kind: 'mvp', n: 3, by: { traits: ['blade'] } }, { ...plain, mvp: 'samurai' }), 1);
   assert.equal(goalGain({ kind: 'mvp', n: 3, by: { traits: ['blade'] } }, { ...plain, mvp: 'knight' }), 0);
   assert.equal(goalGain({ kind: 'mvp', n: 3, by: { traits: ['blade'] } }, { ...plain, mvp: 'samurai', won: false }), 0, 'the MVP of a win');
-});
-
-test('the goal kinds: Calamity guardians and clears', () => {
-  const g = { ...plain, mode: 'calamity' as const, boss: true };
-  assert.equal(goalGain({ kind: 'calGuardian', n: 1, map: 2 }, { ...g, map: 3 }), 1);
-  assert.equal(goalGain({ kind: 'calGuardian', n: 1, map: 2 }, { ...g, map: 1 }), 0);
-  assert.equal(goalGain({ kind: 'calGuardian', n: 1 }, { ...g, map: undefined }), 0, 'a mini-boss is no guardian');
-  assert.equal(goalGain({ kind: 'calGuardian', n: 1, map: 6, lowHp: true }, { ...g, map: 6, lowHp: true }), 1);
-  assert.equal(goalGain({ kind: 'calClear', n: 1 }, { ...g, cleared: true }), 1);
-  assert.equal(goalGain({ kind: 'calClear', n: 1 }, { ...g, cleared: false }), 0);
 });
 
 /** A finished fight with the given heroes, every foe felled on a win. */
@@ -521,11 +492,9 @@ test('the board always has something fitting: a fresh save, and a save at every 
     ['six armies, level 30', (m) => {
       clear(m, 'orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres');
       m.xp[m.unlocked[0]] = 1e9;
-      (m.opened ??= []).push('tower');
     }],
-    ['every army on Elite, every mode', (m) => {
+    ['every army on Elite', (m) => {
       for (const a of ARMIES) m.armies[a.id] = { ...recordOf(m, a.id), clears: 1, first: 0b111 };
-      (m.opened ??= []).push('tower', 'calamity');
       m.xp[m.unlocked[0]] = 1e9;
     }],
   ];
@@ -546,7 +515,6 @@ test('the board always has something fitting: a fresh save, and a save at every 
   const late = startedMeta(41);
   late.unlocked = [...ALL_HEROES];
   for (const a of ARMIES) late.armies[a.id] = { ...recordOf(late, a.id), clears: 1, first: 0b11111 };
-  (late.opened ??= []).push('tower', 'calamity');
   late.duchessTaps = 3;
   late.xp.knight = 1e9;
   late.spellbook.owned.push('wolves', 'resurrect');

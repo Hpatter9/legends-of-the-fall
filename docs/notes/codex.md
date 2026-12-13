@@ -8,8 +8,7 @@ the chip row is already the castle's place for them; a badge shows when a milest
 spellbook's, so the codex stays out of it. On a narrow phone the chip row wraps to two lines (`codex.css`).
 
 ## Rules (`src/sim/codex.ts`, pure)
-- `FOE_ENTRIES`: one entry per named foe (the three minotaur sheets are one "Minotaur", and so on), then the tower's 12 elites and the
-  calamity's six heralds: 63 in all.
+- `FOE_ENTRIES`: one entry per named foe (the three minotaur sheets are one "Minotaur", and so on), then the tower's 12 elites: 57 in all (63 until the six heralds of a map mode since removed went with it).
 - The meta keeps two optional fields: `codex` (`met`: foe ids met, `kills`: kills per foe id) and `codexClaimed` (milestone ids).
   Older saves load without them (`readCodex`, `readCodexClaimed`). A boss already beaten (`Meta.bosses`) counts as met.
 - `noteFoes` runs from `settleRun` when it is given the finished battle: every foe unit on the board is met; every foe that fell is
@@ -17,7 +16,7 @@ spellbook's, so the codex stays out of it. On a narrow phone the chip row wraps 
 - Milestones at 25, 50, 75 and 100% of each collection: Bestiary 10/20/35/60 crowns, Heroes 15/30/50/80. Taken with a tap
   (`claimCodex`), once each.
 - `tipsOf` works weaknesses out from a foe's stats and kit (slow, flies, shoots, heals, enrages, shielded, calls helpers...).
-  `whereMet` lists where a foe is met (stages, tower, each army, calamity, elite escorts).
+  `whereMet` lists where a foe is met (stages, tower, each army, elite escorts).
 - `codexLore.ts`: a lore line per foe entry and a two-to-three-sentence story for all 45 heroes.
 
 ## The page (`src/codexView.ts`, `src/codex.css`)

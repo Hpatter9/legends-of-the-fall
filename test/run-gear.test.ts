@@ -9,7 +9,6 @@ import { readCart } from '../src/sim/equipment';
 import { startedMeta, type Meta } from '../src/sim/meta';
 import { Rng } from '../src/sim/rng';
 import { armyRun, newRun, recruit, type Run } from '../src/sim/run';
-import { towerRun } from '../src/sim/modes';
 import { findGear, findSlotGear, SOURCE, stow } from '../src/sim/runGear';
 
 /** An army run with a knight and an archer on the field. */
@@ -22,7 +21,7 @@ function army(seed = 7, id = 'orcs'): Run {
 }
 
 test('a new run of every mode finds runes; a find draws from its stream exactly what the simple gear drew', () => {
-  for (const run of [newRun(1), armyRun(1, 'orcs'), towerRun(1, startedMeta(1))]) assert.ok(run.real && run.runes);
+  for (const run of [newRun(1), armyRun(1, 'orcs')]) assert.ok(run.real && run.runes);
   for (let seed = 1; seed <= 60; seed++)
     for (const stage of [1, 9, 17, 30]) {
       const run = army(seed);

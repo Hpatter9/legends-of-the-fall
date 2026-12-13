@@ -2,7 +2,7 @@
 
 A playtest and bug sweep of everything shipped from 0.437.0 to 0.446.0, at the director's ask. Played in Playwright (headless Chromium,
 software WebGL) at 393 x 852, 360 x 780 and 412 x 915, on a save with fourteen heroes at level 32 and every army at ten stars, so the Assault
-is open at every hold. The Calamity (`src/sim/hiddenModes.ts`) was left alone and stays hidden.
+is open at every hold.
 
 Pictures: `docs/samples/sweep-1110/`. The scripts are in `tools/sweep-1110/` (`camp.mjs`, `fight.mjs`, `assault.mjs`, `warend.mjs`,
 `warend-seen.mjs`, `offline.mjs`, `settings.mjs`, `buttons.mjs`; each writes to `out/sweep-1110/`). The earlier releases' own checks were run

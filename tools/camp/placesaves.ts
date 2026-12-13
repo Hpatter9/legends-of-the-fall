@@ -1,9 +1,8 @@
-// Saves for the camp-places screenshots: the meta (open or shut Tower, daily done or not) and a run going.
+// Saves for the camp-places screenshots: the meta (a fresh save or a played one, daily done or not) and a run going.
 import { startedMeta } from '../../src/sim/meta';
 import { armyRun } from '../../src/sim/run';
 import { todayKey } from '../../src/modes';
 import { HEROES } from '../../src/sim/units';
-import { calamityRun, towerRun } from '../../src/sim/modes';
 
 export function meta(opts: { locked?: boolean; dailyDone?: boolean; best?: number }) {
   const m = startedMeta(7);
@@ -21,10 +20,3 @@ export const run = (army: string, stage: number) => {
   return r;
 };
 
-/** A calamity and a tower climb going (their own save slots): the Calamity and Tower plates then read "Map 1/6 · continue" and "Floor 7 · continue". */
-export const calamitySave = () => calamityRun(11, meta({}), 'knight', 0);
-export const towerSave = () => {
-  const r = towerRun(13, meta({}));
-  r.stage = 7;
-  return r;
-};

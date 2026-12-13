@@ -1,7 +1,7 @@
 // QUEST-POSSIBLE: the Eidolons tab on Askel's Part 3 ("The Kennel-Master's Bell"), with its words and its rule chip, at the three phone
 // sizes. `npm run web`, then `node tools/quest-audit/shots.mjs`; pictures go to docs/samples/quest-possible/.
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 const OUT = 'docs/samples/quest-possible';
 mkdirSync(OUT, { recursive: true });
 const srv = serve('out/web', 8139);

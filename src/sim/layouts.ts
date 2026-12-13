@@ -10,11 +10,10 @@
 import { DEPLOY_ROWS, LAVA_LANDS, tileAt, TOP, type Area, type Board, type Ground, type Tile } from './board';
 import { clampH, easeAround, fit, fluidOf, idx, put, rowLevel, spread, type Plan } from './layoutKit';
 import { mixSeed, Rng } from './rng';
-import { ZONE_TEMPLATES, type ZoneId } from './calZones';
 
 export const LAYOUT_IDS = ['classic', 'plain', 'river', 'hill', 'pass', 'fort', 'islands', 'ring', 'plateaus'] as const;
-/** A layout: one of the shapes any fight can be laid in, or one of the Calamity's own zones (`calZones.ts`, laid only when asked for: `layoutFor` never picks one). */
-export type LayoutId = (typeof LAYOUT_IDS)[number] | ZoneId;
+/** A layout: one of the shapes any fight can be laid in. */
+export type LayoutId = (typeof LAYOUT_IDS)[number];
 
 /** What each layout is called, and what the codex says of it. */
 export const LAYOUT_INFO: Record<(typeof LAYOUT_IDS)[number], { name: string; text: string }> = {
@@ -277,19 +276,15 @@ const TEMPLATES: Partial<Record<(typeof LAYOUT_IDS)[number], (p: Plan) => void>>
 
 /** Lay a template on the board (its land already rolled and eased to a ramp). Returns whether it took: if not, the board is left as it was. */
 export function applyLayout(b: Board, id: LayoutId): boolean {
-  const template = TEMPLATES[id as (typeof LAYOUT_IDS)[number]] ?? ZONE_TEMPLATES[id as ZoneId];
+  const template = TEMPLATES[id];
   if (!template) return false;
   const before = b.tiles.map((t) => ({ ...t }));
   for (let attempt = 0; attempt < 5; attempt++) {
     b.tiles = before.map((t) => ({ ...t }));
-    const p: Plan = { b, rng: new Rng(mixSeed(b.seed, 0x1a71, attempt)), area: b.area, pinned: new Set(), m0: DEPLOY_ROWS, m1: b.d - 1 - DEPLOY_ROWS, props: [] };
+    const p: Plan = { b, rng: new Rng(mixSeed(b.seed, 0x1a71, attempt)), area: b.area, pinned: new Set(), m0: DEPLOY_ROWS, m1: b.d - 1 - DEPLOY_ROWS };
     template(p);
     easeAround(b, p.pinned);
-    if (fit(b)) {
-      // (a Calamity zone's things on its tiles: the tiles they stand on are the zone's own, so they are kept with it)
-      if (p.props.length) b.props = p.props;
-      return true;
-    }
+    if (fit(b)) return true;
   }
   b.tiles = before;
   return false;

@@ -15,8 +15,7 @@ and after, and the skills that still want their own painting. Screenshots are `d
   about 40 seconds of fighting (a front-liner about 30, a support about 50). When the ring is full the portrait in the new bar at the
   bottom of the fight glows gold and says TAP; tap it to fire. The **Auto** switch at the end of the bar (off unless you turn it on)
   fires them for you. Auto-replay always fires them. Each ultimate is at least as strong as it was.
-- **The king's spells stay**, just above the hero bar, with their cards half as tall. The Calamity has the bar too
-  (two rows when there are more than five heroes).
+- **The king's spells stay**, just above the hero bar, with their cards half as tall.
 - **Every old skill and ultimate stays**, with its painted effect and its tier 2 and 3 upgrades. Each hero gains one new skill; six
   ultimates gain a twist. The new skills borrow a recoloured painting for now; the list of those that want their own (FX-004) is in
   the full note.

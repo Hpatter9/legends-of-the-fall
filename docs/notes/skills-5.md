@@ -1,7 +1,7 @@
 # Skills overhaul, batch 5: skill levels by use
 
 The owner-approved design is [skills-overhaul-design.md](skills-overhaul-design.md) (section 5; the owner's answers: the ultimate does **not**
-level, there is **no** head start for old saves, and skill levels do **not** apply in the spire or the Calamity). Batches 0 to 3 are in
+level, there is **no** head start for old saves, and skill levels do **not** apply in the spire). Batches 0 to 3 are in
 [skills-1.md](skills-1.md), batch 4 (the third skills) in [skills-4.md](skills-4.md).
 
 ## What was built
@@ -38,17 +38,17 @@ level, there is **no** head start for old saves, and skill levels do **not** app
   built once a kit and level set). A slot carries its strength, cost and cooldown already moved; its durations and Level 5 step sit on the
   caster's talents only while it is cast (`Slot.mods` set as `Unit.castMods` around `powered`; `tal` adds them), so every engine that reads
   `tal(me, 'dur' | 'extra' | 'reach')` needed no change. A level gained takes effect from the next wave.
-- **The spire and the Calamity** build their heroes bare (`localBoost`: no `heroStats`), so their skills are Level 1; their fights still
+- **The spire** builds its heroes bare (`localBoost`: no `heroStats`), so their skills are Level 1; their fights still
   earn use toward the lasting levels (the owner's answer, below). The armies, the daily, quest battles and the endless stages
   read the levels; every mode counts.
 - **Counting:** `noteCast` (in `fire` and the revive) puts a cast's points on the fighter (`Unit.usePts`, by slot); `fightUse(b, kinds)` reads a
   settled wave's placed heroes (the save's own kinds, so a guest it does not have is left out); `settleSkillUse` adds them and returns each
   skill that rose a level. The page counts it in the wave's settle beside study and wear (`main.ts`: armies, the daily, quests, the endless
-  stages, the spire and the Calamity; `useShare`: half under auto-replay, nothing for a practice replay of a daily or a quest battle).
+  stages and the spire; `useShare`: half under auto-replay, nothing for a practice replay of a daily or a quest battle).
 - **Where it shows:**
   - The wave card and the results screen: "Shield Wall reached Level 2!" (a `skill` line, after a learned book's line).
   - The skill sheet in a fight and the unit card between waves: a **Level** row ("Level 3 · 812 of 1,500 to Level 4", "Level 5 · Mastered", and
-    "· Level 1 here" in the spire and Calamity), and the five levels' list in place of the rank line, the one it fights at marked. The
+    "· Level 1 here" in the spire), and the five levels' list in place of the rank line, the one it fights at marked. The
     ultimate's sheet keeps the rank line.
   - The hero sheet's Skills tab: each skill's level and a thin bar to the next. The skill book's picker: each known skill's level.
   - The chips' bronze, silver and gold rims are batch 7's (the page batch), with the three chips.
@@ -74,7 +74,7 @@ bands, every hero's skills at the level shown (the ultimate unchanged).
   ahead: the Karasu Tengu (beyond +6 at every hero level), the Kunoichi and the Knight at 30; the Shambler, Warlock, Mercenary, Beastmaster,
   Lancer and High Priestess at the low levels.
 - Level 5 takes about 175 waves of a skill (the design's pace), so these are the long game's numbers: a new save meets none of it, and the
-  spire and Calamity are untouched. The design leaves the answer to batch 8 (the full rebalance, the armies' `start`, `DAILY_START`), which should be measured with mastered skills in its late cells.
+  spire is untouched. The design leaves the answer to batch 8 (the full rebalance, the armies' `start`, `DAILY_START`), which should be measured with mastered skills in its late cells.
 
 ## Tests
 
@@ -82,7 +82,7 @@ bands, every hero's skills at the level shown (the ultimate unchanged).
   nothing); a guest kind left out; auto-replay's half; the cap at 3,500 and each level told once; unknown keys and kinds not counted; a learned
   skill under its own key in either slot; each level's strength, cost and cooldown; the durations and Level 5 steps only while a skill is cast;
   Summon Beast's third wolf at Level 3 and dire wolf at 5; a Level 5 skill dealing more in the same seeded fights; the levels reaching the fight
-  from the save but not through the spire's and Calamity's boost; a practice replay counting nothing and a spire or Calamity fight counting into the lasting points; every skill's Level 5 step matching the
+  from the save but not through the spire's boost; a practice replay counting nothing and a spire fight counting into the lasting points; every skill's Level 5 step matching the
   probe; a save's nonsense dropped; a Level 1 boost leaving the fighter as before.
 - **A Level 1 fight is unchanged:** `test/spells-identity.test.ts` and `test/ailments-identical.test.ts` pass with no fixture re-recorded (the
   identity scenarios field heroes with no skill levels: the slots, costs and cooldowns are the very kit objects of batch 4).
@@ -99,14 +99,10 @@ hero sheet's Skills tab, a skill's sheet in a fight, the wave card's line; no pa
 
 1. The skills with nothing that lasts keep "8% stronger again" as their Level 5 step.
 2. Level 5's size is left to batch 8's rebalance.
-3. Spire and Calamity fights **do** earn use toward the lasting levels (their heroes still fight at Level 1 there): built.
+3. Spire fights **do** earn use toward the lasting levels (their heroes still fight at Level 1 there): built.
 4. Practice replays (a daily or quest battle that pays nothing) do **not** count: built (`useShare`).
-
-## The owner's later answer: the Calamity counts nothing
-
-The Calamity is separate: `useShare` gives it 0. The spire still counts in full.
 
 ## The owner's final answer: army runs only
 
 "Skill use should only come from the army runs." `useShare` counts an army run (or a run with no mode) in full, half under auto-replay, and
-every other mode (the daily, quest battles, the spire, the Calamity) not at all.
+every other mode (the daily, quest battles, the spire) not at all.

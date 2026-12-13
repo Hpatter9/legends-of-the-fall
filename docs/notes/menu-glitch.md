@@ -9,7 +9,7 @@ tabs, all over the place." Branch `claude/menu-glitch`.
 four times (CDP `Emulation.setCPUThrottlingRate`, as a mid phone) and touch input, through 42 changes: the five home tabs (each
 neighbour and one two apart), the roster, a hero sheet and its tabs, the quest log and its tab, Hester's Stall and a tab, the Pact
 Gallery, the codex and a tab, the achievements, settings, the upgrades list, the armies, the party screen, into a fight and back
-home, into the Calamity and back, a tap on a camp hero, on the tavern's board and on a quest giver, and a lost fight's result to the
+home, a tap on a camp hero, on the tavern's board and on a quest giver, and a lost fight's result to the
 recap and home. It records every frame the browser composites across each change (a CDP screencast) and flags:
 
 - **blank**: a frame mostly one flat colour where neither screen is;
@@ -32,7 +32,7 @@ blank and bounce count. `tools/menu-glitch/strip.py` makes the frame strips.
 | Tavern: a tap on a quest giver (Gwen, Duchess) | the giver's card opened and shut at once | the tavern acts on `pointerup`; a phone aims the tap's click afterwards, at what is now under the finger: the card's backdrop, which shuts it | `src/tapGuard.ts` (rule in `tapGuardRules.ts`, tested): a click that lands on something unrelated to what the finger went down on, within 600 ms of it lifting, is swallowed |
 | Tavern: a tap on the quest board | the log opened and the click pressed the quest row under the finger | the same | the same |
 | Camp: a tap on a hero | the sheet opened and the click landed on its name block | the same | the same |
-| Into the Calamity (and any screen laid over the home screen the same way: the party, the daily's card) | the last fight's board, HUD and all, showed through as the new screen faded in | `Home.go` hid the home screen at once, before the new screen (a fading overlay over the game's stage) covered anything | `Home.handOff`: the home screen stays drawn, still and untouchable (`#home[hidden].handoff`, `.handoffQuiet`), under a screen laid over it until nothing covers it any more; a screen that is the board itself covers nothing, so the home screen goes at once, as before |
+| Into a screen laid over the home screen (the party, the daily's card) | the last fight's board, HUD and all, showed through as the new screen faded in | `Home.go` hid the home screen at once, before the new screen (a fading overlay over the game's stage) covered anything | `Home.handOff`: the home screen stays drawn, still and untouchable (`#home[hidden].handoff`, `.handoffQuiet`), under a screen laid over it until nothing covers it any more; a screen that is the board itself covers nothing, so the home screen goes at once, as before |
 | Hester's Stall | the shelf, Hester and the wares filled in over three frames | new `<img>`s and a background of data-URL pictures, decoded only once on view | `src/paintReady.ts` `showWhenPainted`: the panel is laid out and painted at no opacity (`.paintWait`, its animations paused) until its pictures are decoded, at most 450 ms, then shows whole |
 | Pact Gallery | empty alcoves, then the Eidolons popped in | the same (files by URL) | the same |
 | Armies | the land dark, then the day picture | the backdrop layers are files by URL | the same, on `#hmSub` |
@@ -75,7 +75,6 @@ change's window).
 
 The per-change numbers are in `docs/samples/menu-glitch-<before|after>-<size>.json`. The strips (red frames are the flagged ones):
 
-- `docs/samples/menu-glitch-calamity-enter-before.png` / `-after.png`: the old board through the Calamity's fade, then the home screen under it.
 - `docs/samples/menu-glitch-stall-open-before.png` / `-after.png`: the stall filling in, then whole.
 - `docs/samples/menu-glitch-tab-heroes-recruit-before.png` / `-after.png`: a 265 ms freeze and the sanctum sliding in empty, then a prompt slide of a painted page.
 - `docs/samples/menu-glitch-gallery-open-before.png` / `-after.png`, `menu-glitch-armies-open-*`, `menu-glitch-deploy-home-*`.
@@ -159,9 +158,6 @@ summoning reveal is whole at 48 MB, but at 32 MB the lower part of the hero's pa
 
 **Audit of the rest, as the director asked:**
 
-- `backdrop-filter`: one use, the locked Calamity portal on the Battle tab (`campPlaces.css`, greying the citadel painted behind it);
-  it makes that button a screen-sized layer (about 10 MB) while the Calamity is locked. Left as it is: replacing it changes the look,
-  and it goes once the Calamity opens.
 - `will-change` left on for good: the sky layers (now hidden under the menus, still needed in a fight); the home strip's was removed
   (only while it slides).
 - Full-size artwork: the hero illustrations are 1024x1536 (portraits 320x480), about 6 MB each decoded; shown one at a time, they fit
@@ -175,7 +171,7 @@ summoning reveal is whole at 48 MB, but at 32 MB the lower part of the hero's pa
 - `npm test` (the full suite): 1963 tests, 1963 passed (including the new `test/tap-guard.test.ts`).
 - `npm run web`: built.
 - `node tools/menu-glitch/scan.mjs` on the build before (main, 0.293.0) and after, at 393x852, 360x780 and 412x915 with the CPU
-  four times slower, and at 393x852 six times slower: the table above. The final screens of each tab, the stall and the Calamity
+  four times slower, and at 393x852 six times slower: the table above. The final screens of each tab and the stall
   were looked at, at 360x780 and 412x915 as well: laid out as before.
 - Reduced motion (Playwright `reducedMotion: 'reduce'`): a tab change shows the new page at once, with no slide.
 - The chest and summoning trials above (`--force-gpu-mem-available-mb`, pixel ratio 2.625, 412x915), against main and this branch.
@@ -183,7 +179,7 @@ summoning reveal is whole at 48 MB, but at 32 MB the lower part of the hero's pa
   at 393x852 and 412x915 gave the after rows above.
 - The full-artwork trials and the layer tree above. After that work: `npm run typecheck` passed, the full `npm test` 1963 of 1963
   passed, `npm run web` built, and the menu scan at 393x852 (the after row above) found no stale, torn or blank frame; the final
-  frames of entering a fight, coming home from one, the Calamity and the party screen look as before.
+  frames of entering a fight, coming home from one and the party screen look as before.
 
 ## Files
 

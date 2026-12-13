@@ -21,7 +21,7 @@
 - **Painted effects first** (section 6): every move gets its own ChatGPT-painted strips (cast, travel, impact, the lingering wall or
   aura): **131 painted sheets** in seven painting sessions, the 62 for the toolkit and the signature moves first. Pack strips and the
   present atlas are only placeholders until the paintings land.
-- **A full rebalance** (section 7), in batches, each measured at levels 1, 10 and 30, and on the armies, the daily and the Calamity.
+- **A full rebalance** (section 7), in batches, each measured at levels 1, 10 and 30, and on the armies and the daily.
 - **Kept from v1:** the fixed skill keys as batch 0 (section 8), the revive design, the tier 2/3/4 names (renamed again where skill 1
   changed).
 
@@ -90,7 +90,7 @@ One function, `displace(b, by, f, path, how)`, moves a fighter along tiles. `how
 - **Fliers** (the Karasu, the Reaper, the Dragoon, flying foes) are moved like the rest, but take no fall damage and are never slammed
   by a climb or drop.
 - **Who can be moved.** `Kit.passive.steady` (Reinforced Chassis, Living Rampart, Stand Firm, Iron Throne...) is never moved, as now.
-  The Standard and decoys are never moved. **Bosses** (`ailBoss`: a boss kind, a Calamity boss, a band's leader
+  The Standard and decoys are never moved. **Bosses** (`ailBoss`: a boss kind, a band's leader
   drawn bigger): shoves and drags are **half as far** (rounded down, at least 1); a **launch becomes a one-tile shove**; they are never
   swapped or teleported; the stun of a slam or a landing follows the boss rules (half as long, diminishing returns, immune after the
   fourth). Fighters drawn bigger than one tile (`size > 1`) are treated as bosses.
@@ -588,8 +588,7 @@ Rendered by `tools/spell-fx`'s sister, `tools/spell-sfx/` (which today renders t
 
 **The bar** (the owner's): every hero within 6 points of the roster average at level 1 (stage 5) and level 30 (stage 39)
 (`test/hero-balance.test.ts`, `test/hero-balance-ultimates.test.ts`), aiming for 4 in each batch to leave room. Level 10 (stage 24) is
-measured too (the revive and skill 2 open there). The armies on Normal clear in 2 to 3.5 tries at their level; the Calamity's map
-shares stay near 90/81/56/45/40/20; the daily near 73% / 55%.
+measured too (the revive and skill 2 open there). The armies on Normal clear in 2 to 3.5 tries at their level; the daily near 73% / 55%.
 
 **What is measured, every batch** (each tool is the game's own, seeded):
 
@@ -598,14 +597,13 @@ shares stay near 90/81/56/45/40/20; the daily near 73% / 55%.
 | Parity at 1, 10 and 30 | `node tools/kits/tune.mjs` (12,000 fights; all 45 heroes, not only the batch's) |
 | The armies | `SAVES=32 node tools/curve/run.mjs cell ...` |
 | The daily | `node tools/dailyRate.mjs --days 60` |
-| The Calamity | `node tools/balance.mjs --no-tables --calamity --attempts 150` |
 | Fight length and speed | the sweep's mean fight time; the sim's time per fight (walls and auras must not slow it by more than 5%) |
 
 **What to tune first**, in this order, and never by loosening a test:
 1. The move's strength (its `TUNE1`, `TUNE2` or ultimate `power`), for damage moves.
 2. Its cost and gap, for moves whose worth is what they do (walls, auras, swaps, pulls).
 3. Its distances and times (tiles shoved, wall length and time, aura reach), last, because they change how it feels.
-4. Only when the roster as a whole has moved: the armies' `start`, `CAL_SCALE` and `DAILY_START`, as COMBAT-002 did.
+4. Only when the roster as a whole has moved: the armies' `start` and `DAILY_START`, as COMBAT-002 did.
 
 **The batches** (each a branch of its own, measured and noted in `docs/notes/` before the next):
 

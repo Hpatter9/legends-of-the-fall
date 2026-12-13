@@ -63,7 +63,7 @@
 .jrBody .jrLearn.ult { color: #ffd0f4; text-shadow: 0 0 8px #e07ad966; }
 .jrBody .jrLearn.talent, .jrBody .jrLearn.badge { color: #c9e6ff; text-shadow: none; }
 .jrBody .jrRow.fell .jrFace canvas { filter: grayscale(.7) brightness(.8); }
-/* a long party (a Calamity's ten): smaller rows, the gains in one line */
+/* a long party (more than five): smaller rows, the gains in one line */
 .jrBody.compact .jrParty { gap: 4px; }
 .jrBody.compact .jrRow { grid-template-columns: 40px minmax(0, 1fr); padding: 4px 7px; gap: 1px 8px; }
 .jrBody.compact .jrFace { width: 38px; height: 38px; padding: 1px; }
@@ -169,7 +169,7 @@ body[data-move] #result.jr { background: #08110e66; }
 .jrBody.calm .jrIn { opacity: 1; transform: none; }
 
 /* RECAP-SPOILS (docs/notes/hud-faces.md): the painted faces (drawn smooth), the MVP's bigger piece of art, and the spoils page */
-.jrBody :is(.jrFace, .jrMvpFace) canvas.heroFace, :is(#recap, .rcDetail) .rcFace canvas.heroFace { image-rendering: auto; }
+.jrBody :is(.jrFace, .jrMvpFace) canvas.heroFace, #recap .rcFace canvas.heroFace { image-rendering: auto; }
 .jrBody .jrMvpFace:has(.jrMvpArt) { width: 74px; height: 94px; padding: 3px; overflow: hidden; }
 .jrBody .jrMvpFace canvas.jrMvpArt { display: block; width: 68px; height: 88px; border-radius: 2px; background: #0d1a13; image-rendering: auto; }
 .jrBody .jrMvpFace .jrCrown { z-index: 1; }

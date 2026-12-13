@@ -9,7 +9,7 @@
 //
 //   npm run web && node tools/castle-shop/shots.mjs
 import { mkdirSync } from 'node:fs';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const ROOT = process.env.ROOT ?? 'out/web';
 const OUT = process.env.OUT ?? 'docs/samples/castle-shop';

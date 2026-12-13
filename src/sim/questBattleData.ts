@@ -264,35 +264,6 @@ export const QUEST_BATTLES: readonly QuestBattle[] = [
       ]),
   },
   {
-    id: 'karnoksDoor',
-    title: 'Karnok\'s Door',
-    blurb: 'The rift\'s last door, where Karnok stood: what is left of it still guards the way.',
-    land: 'crystal',
-    like: { army: 'ogres', wave: 14 },
-    ease: 0.48,
-    cast: [{ heroes: ['reaper'] }],
-    waves: [
-      { foes: ['hellDemon', 'mazeGorgon2', 'clanBrute'] },
-      { foes: ['packRed', 'hellImp', 'yokaiWitch', 'skeleton'] },
-      { foes: ['ironGolem', 'clanOgre', 'yokaiSeer', 'hellDemon'] },
-      { foes: ['shamanKing', 'clanOgre', 'yokaiWitch', 'hellImp'], boss: 'mid' },
-      { foes: ['demonLord', 'hellDemon', 'magmaGolem', 'yokaiCrow', 'mazeMino3'], boss: 'final' },
-    ],
-    boss: { name: 'The Door That Was Karnok', title: 'What Is Left of the Last Door' },
-    before: () =>
-      story('karnoksDoor', 'Karnok\'s Door', 'crystal', { vesper: hero('reaper', 230), door: foe('demonLord', 430, 1.4, { name: 'The Door', hidden: true }) }, [
-        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), fx: ['fadeIn', 'darken', 'rumble'], caption: 'The last door', lines: [tell('the voice came back. it said: one more. it said: bring the one who keeps the hour.')] },
-        { cam: close('vesper'), ...shoot('close', 'vesper', 'pushIn'), fx: ['darken'], lines: [say('vesper', 'Every door closes at the last hour. I have come to close *this* one.')] },
-        { cam: wide(430, 205), ...shoot('low', 'door', 'pushIn', 'smash'), acts: [{ who: 'door', enter: 430, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Door That Was Karnok', 'What Is Left of the Last Door'), lines: [tell('Karnok fell. His door did not get the message.')] },
-        { cam: close('vesper'), ...shoot('extreme', 'vesper', 'still'), lines: [say('vesper', 'Then I shall deliver it.', 'whisper')] },
-      ]),
-    after: () =>
-      story('karnoksDoorAfter', 'Karnok\'s Door', 'crystal', { vesper: hero('reaper', 260) }, [
-        { cam: close('vesper'), ...shoot('close', 'vesper', 'pushIn'), lines: [say('vesper', 'Closed. Locked. I have kept the key, in case it gets ideas.')] },
-        { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), lines: [tell('thank you, says the voice, very quietly. then nothing.')] },
-      ]),
-  },
-  {
     id: 'wolfDen',
     title: 'The White Wolf\'s Den',
     blurb: 'Inti goes up to the old white wolf\'s den for the hunter, and finds it has a new tenant.',

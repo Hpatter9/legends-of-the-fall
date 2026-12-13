@@ -108,7 +108,7 @@ test('the tools\' hooks are put on the page only under automation, and no page h
 
 test('the Assault\'s stones are paid where every player reaches: a Legendary first clear pays what a hold\'s first fall did', async () => {
   const { openChest, chestStones, CONQUEST_SHARE, FIRST_CLEAR_CHEST, legendFirstStones } = await import('../src/sim/armyStars');
-  const { movedStones } = await import('../src/sim/hiddenModes');
+  const { movedStones } = await import('../src/sim/movedStones');
   const open = (c: Record<string, unknown>): number => {
     const m = startedMeta(3);
     m.stash.push({ army: 'orcs', seed: 77, ...c } as never);
@@ -116,8 +116,8 @@ test('the Assault\'s stones are paid where every player reaches: a Legendary fir
     return m.stones ?? 0;
   };
   const gold = chestStones({ at: FIRST_CLEAR_CHEST[3] });
-  // (a hold's first Conquest chest held a gold chest's stones half again, and the hidden modes' moved stones)
-  // (LONG-ROAD: the Calamity's part alone with the road on, a stone at a time by the army's place: the Orc Warband's first)
+  // (a hold's first Conquest chest held a gold chest's stones half again, and the moved stones (`movedStones.ts`))
+  // (LONG-ROAD: the retired Calamity's part alone with the road on, a stone at a time by the army's place: the Orc Warband's first)
   const conquest = Math.ceil(gold * CONQUEST_SHARE) + movedStones('legend', 0);
   assert.equal(open({ at: FIRST_CLEAR_CHEST[3], tier: 3, first: true }), conquest);
   assert.equal(legendFirstStones({ at: FIRST_CLEAR_CHEST[3], tier: 3, first: true }), conquest - gold);

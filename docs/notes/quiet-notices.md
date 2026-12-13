@@ -22,7 +22,7 @@ main menu".
   settled were toasted over the wave's result.
 - **(d) The same family.**
   - SPELL-SLOTS' notice (`tellSpellSlots`) tells nothing since KING-FIRST 3b: every slot is open from the start.
-  - Every other unlock card (an army, the Calamity, an Ascension level: `tellUnlock`) was already held until the camp, by UX-FIXES'
+  - Every other unlock card (an army: `tellUnlock`) was already held until the camp, by UX-FIXES'
     `heldReveals`.
   - CASTLE-GATES' "Raise the …" is a call on the camp itself, never in a run.
 

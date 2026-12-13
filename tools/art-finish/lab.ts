@@ -1,8 +1,6 @@
 // Controlled browser fixtures using the real menus, unit renderer and painted-material functions.
 // Injected into a local build for screenshots; never included in game.js.
 import { Application, Sprite } from 'pixi.js';
-import { fresh } from '../calmap/saves';
-import { travellerAt, type TravellerId } from '../../src/sim/calJourney';
 import { addUnit, startBattle } from '../../src/sim/battle';
 import { loadPaintedArt, paintedStrip, paintHeld } from '../../src/render/cinematicArt';
 
@@ -16,7 +14,6 @@ function closeMenus(): void {
   const g = game();
   g.speed = 0;
   g.auto = false;
-  g.towerView.close();
   for (const id of ['home', 'party']) {
     const el = document.getElementById(id);
     if (el) el.hidden = true;
@@ -29,35 +26,6 @@ function closeMenus(): void {
 }
 
 const lab = {
-  camp(who: TravellerId, returning = false): void {
-    closeMenus();
-    const g = game();
-    let seed = 1;
-    while (travellerAt(seed, 1, undefined) !== who) seed++;
-    const run = fresh(seed, 'knight', 1);
-    const t = run.tower!;
-    t.act = returning ? 2 : 1;
-    t.journey = { provisions: 3, oaths: ['iron', 'ember', 'vigil'],
-      ...(returning ? { met: { who, help: true } } : {}) };
-    t.cur = { id: 0, kind: 'campfire' };
-    g.towerView.open(run);
-    g.app.ticker.stop();
-  },
-  map(): void {
-    closeMenus();
-    const run = fresh(7, 'knight', 1);
-    run.tower!.journey = { provisions: 3, oaths: ['iron', 'ember', 'coin'] };
-    game().towerView.open(run);
-    game().app.ticker.stop();
-  },
-  shop(): void {
-    closeMenus();
-    const run = fresh(7, 'knight', 1);
-    run.tower!.journey = { provisions: 3 };
-    run.tower!.cur = { id: 0, kind: 'shop', shop: [] };
-    game().towerView.open(run);
-    game().app.ticker.stop();
-  },
   equipment(): void {
     closeMenus();
     const g = game();

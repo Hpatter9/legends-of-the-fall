@@ -3,9 +3,9 @@
 The art that [art-gaps.md](art-gaps.md) found missing, as prompts for ChatGPT. There are more than 80 pieces, so they are split into
 three prompts that run one after the other. Each has its own branch and pull request:
 
-1. **Round 3** (`art/round-3`, "Art round 3: missing art"): 31 pieces. The Armies page comes first: seven boss trophies and two
+1. **Round 3** (`art/round-3`, "Art round 3: missing art"): 30 pieces. The Armies page comes first: seven boss trophies and two
    mid-boss battle sheets. Then the rest of the fight's and menus' stand-ins, and the four pieces already requested.
-2. **Round 4** (`art/round-4`, "Art round 4: missing art, part two"): 35 pieces. The named elites, the quest guests, two yokai, the
+2. **Round 4** (`art/round-4`, "Art round 4: missing art, part two"): 33 pieces. The named elites, the quest guests, two yokai, the
    nemesis weaknesses and a few small sprites.
 3. **Round 5** (`art/round-5`, "Art round 5: the twenty's awakened forms"): 20 heroes, a front and a back sheet each.
 
@@ -125,11 +125,10 @@ empty plaque, and five mid-bosses have none for the trophy wall.
    Match: art-source/release/assault-icons.png (and src/art/ui/release/assault-icons.webp), especially its wall, wedge and loose
    formation icons, which the Line joins.
 
-8. Three quest-giver portraits, each 256 x 256, transparent background, head and shoulders (or the thing, for the first two) centred.
+8. Two quest-giver portraits, each 256 x 256, transparent background, head and shoulders (or the thing, for the first) centred.
    Match: src/art/quests/hunter-face.png, pedlar-face.png and gwen-face.png.
    - art-source/round3/spoils-face.png: the "spoils" giver is a found thing, not a person: a torn war map pinned with a dagger, a
      red cross on a hold, by candlelight.
-   - art-source/round3/rift-face.png: the "rift" giver is a thing too: a jagged violet rift crystal floating, cracked, light pouring out.
    - art-source/round3/duchess-face.png: Duchess, the court's goat: a small white nanny goat in a three-quarter portrait, short curved
      horns, a little beard, soft grey shading, a tiny gold court ribbon at her neck, dignified and a little smug.
      Match also: src/art/duchess/goat.png and src/art/units/duchess_goat.png (her look).
@@ -289,14 +288,7 @@ Every foe faces RIGHT, its feet on the bottom edge of its cell in every frame, c
    Match: the conical orc tent in art-source/assault/orc/orc-09-camp.png (the same scale, angle and pixel style; it now stands in for
    this tent, tinted blue).
 
-7. Two Calamity dungeon tiles, each 64 x 64, pixel art, seamless when tiled in a grid. The Calamity's map is a dungeon seen from above
-   at a slant.
-   - art-source/round4/calmap-floor.png: worn dark flagstones with ash in the cracks and a faint ember glow.
-   - art-source/round4/calmap-walltop.png: the top of a dungeon wall, black basalt blocks with a rim of dull red light.
-   Match: src/art/calmap-dungeon/encounters.webp and arrival-portal.webp (the Calamity's own art) and src/art/halls/floor1.png and
-   walltop.png (the tiles they replace: their size and the view).
-
-8. Duchess's three costumes. Each is an overlay for her 48 px walking frames: 288 x 48, one row of six 48 x 48 frames, the costume ONLY,
+7. Duchess's three costumes. Each is an overlay for her 48 px walking frames: 288 x 48, one row of six 48 x 48 frames, the costume ONLY,
    no goat, placed to sit on her exactly.
    Her points, in the RIGHT-facing frames 4 to 6:
    - the top of her head between the horns is at x 29 to 35, y 12;

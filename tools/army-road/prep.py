@@ -2,7 +2,7 @@
 """Cuts the army road's scenery and arena pieces (WORLD-ROAD) into src/art/road/atlas.png and src/render/roadAtlas.ts.
 
 The pieces are single pictures of Chronos Settlement's isometric kits (hpatter9/little-town, src/renderer/art/iso/kits/), the same
-kits the Calamity map's atlas is cut from (tools/calmap/prep.py), so they sit at the boards' own angle. Each is halved by a 2x2 box
+kits the kit atlas is cut from (tools/kit-atlas/prep.py), so they sit at the boards' own angle. Each is halved by a 2x2 box
 average, trimmed, shelf-packed and reduced to 256 colours. Run by hand: KITS=<path to the kits folder> python3 tools/army-road/prep.py
 """
 import json

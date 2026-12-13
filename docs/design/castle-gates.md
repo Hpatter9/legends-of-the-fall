@@ -111,7 +111,7 @@ Carried over from RELICS-HOME (on `claude/relics-home`):
   - reveals play where a relic is won;
   - sockets and Altar pulls are saved at once;
   - the army's page names its relic;
-  - the Dealer and the Hourglass's feat are not named while the Calamity is hidden;
+  - the Hourglass's feat is not named;
   - the Eidolons' Boon sets are "Hoards", so "Reliquary" means one thing.
 - **The Altar's door under Recruit is retired**, leaving a plain line "The Relic Altar is in the Reliquary".
 - **The War Council keeps its sockets**, with "Relics" opening the Reliquary.

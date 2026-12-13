@@ -4,7 +4,7 @@
 // cut-in, the cut-in under reduced motion, and Hask's name plate in the fight with the trophy beside it.
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 const OUT = 'docs/samples/nemesis-3';
 mkdirSync(OUT, { recursive: true });
 mkdirSync('out/shots', { recursive: true });
