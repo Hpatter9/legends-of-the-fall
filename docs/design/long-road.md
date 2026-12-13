@@ -225,21 +225,21 @@ tomes a year; the road adds about 15 shards and 6 tomes over its first twenty wa
 | 3 | 30 | 12 | 455 | — | 1 | |
 | 4 | 40 | 12 | 615 | 1 | — | prize: the book *The Hymn of the Long Dawn* (LONG-ROAD 2) |
 | 5 | 50 | 15 | 830 | — | — | medal: *Wayfarer* |
-| 6 | 60 | 15 | 1,120 | 1 | — | prize: the Legendary *Gravesong* (LONG-ROAD 2) |
+| 6 | 60 | 15 | 1,120 | 1 | — | prize: *Gravesong*, a Unique kept relic (LONG-ROAD 2, a relic since 3) |
 | 7 | 70 | 15 | 1,510 | — | 1 | |
-| 8 | 80 | 18 | 2,040 | 1 | — | |
-| 9 | 90 | 18 | 2,750 | — | — | lap 1 done: the road turns |
-| 10 | 100 | 25 | 3,700 | 2 | — | title: *Roadwarden* |
+| 8 | 80 | 18 | 2,040 | 1 | — | prize: the legend *Helm of Seven Winters* (LONG-ROAD 4) |
+| 9 | 90 | 18 | 2,750 | — | — | lap 1 done: the road turns; prize: the book *Words of Unmaking* (LONG-ROAD 4) |
+| 10 | 100 | 25 | 3,700 | 2 | — | title: *Roadwarden*; prize: *Karnok's Hourglass*, a Unique kept relic (LONG-ROAD 4) |
 | 11 | 110 | 20 | 4,600 | — | 1 | |
-| 12 | 120 | 20 | 5,800 | 2 | — | |
+| 12 | 120 | 20 | 5,800 | 2 | — | prize: the legend *Seven-League Boots* (LONG-ROAD 4) |
 | 13 | 130 | 22 | 7,200 | — | 1 | |
-| 14 | 140 | 22 | 9,000 | 2 | — | |
+| 14 | 140 | 22 | 9,000 | 2 | — | prize: the legend *The Ferryman's Coat* (LONG-ROAD 4) |
 | 15 | 150 | 30 | 11,300 | — | — | medal: *Far-strider* |
-| 16 | 160 | 25 | 14,100 | 2 | — | |
+| 16 | 160 | 25 | 14,100 | 2 | — | prize: the legend *Ashwalker Sabatons* (LONG-ROAD 4) |
 | 17 | 170 | 25 | 17,600 | — | 1 | |
-| 18 | 180 | 28 | 22,000 | 2 | — | lap 2 done |
+| 18 | 180 | 28 | 22,000 | 2 | — | lap 2 done; prize: the legend *Wyrmhide of Vaelkhar* (LONG-ROAD 4) |
 | 19 | 190 | 28 | 27,500 | — | 1 | |
-| 20 | 200 | 40 | 34,400 | 3 | — | title: *Walker of the Long Road* |
+| 20 | 200 | 40 | 34,400 | 3 | — | title: *Walker of the Long Road*; prize: the Eidolon *Vaelkhar*, bound (LONG-ROAD 4) |
 | **1 to 10** | | **150** | | **6** | **2** | |
 | **1 to 20** | | **410** | | **18** | **6** | |
 
@@ -249,6 +249,14 @@ removed quest chain ended in, at waystone 4 (stage 40, reached about day 26 by t
 Last Stand's wave 40, at waystone 6 (stage 60, about day 69). A save that holds one already (a copy, a hero reading or having learned the
 Hymn; Gravesong found while the gear was kept) gets the waystone's other rewards only. Their stones and crowns are the table's, so the
 year's pace is unchanged. More orphaned pieces can be added as rows of that table.
+
+**The Calamity's orphans (LONG-ROAD 4, the owner's standing instruction: give them another way to be earned).** The old Calamity took
+with it the only source of nine pieces; each is a waystone prize now, once each, by the same rules: six named legends as records with
+their verses (the Helm of Seven Winters at 8, the Seven-League Boots at 12, the Ferryman's Coat at 14, the Ashwalker Sabatons at 16, the
+Wyrmhide of Vaelkhar at 18, the Unwritten Book at 22, waystone 22 being past the table's twenty), the lost book Words of Unmaking at 9,
+Karnok's Hourglass at 10 (a save CALAMITY-GONE owes it keeps that grant, and the road never gives it twice), and Vaelkhar himself at 20,
+bound as the Summoner's binding binds an Eidolon (a save with him bound gets the other rewards only). They add no stones or crowns. The
+run's Boons that went with the Calamity (the Eidolon sets and the Storied Boons) wait until Boons return (`docs/notes/long-road-4.md`).
 
 From waystone 21 on, each pays 40 stones and its crowns keep rising by a quarter, with a title every tenth waystone. The shards are for
 a locked hero the player has begun, else a random locked one. The tomes are a random skill book the save can read.

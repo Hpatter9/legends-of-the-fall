@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.760.0',
+    date: '2026-12-12',
+    title: 'Prizes on the road',
+    notes: ['Nine lost prizes can be won again on the Long Road, each once, at its waystone.', 'Karnok\'s Hourglass, a Unique relic, waits at the tenth waystone (stage 100), and Vaelkhar the Eidolon at the twentieth (stage 200).', 'Six legends and the book Words of Unmaking lie at waystones between 8 and 22.', 'Each prize shows on the road\'s map and on its waystone\'s card.'],
+  },
+  {
     version: '0.759.0',
     date: '2026-12-12',
     title: 'Further down the road',
