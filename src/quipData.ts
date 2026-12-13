@@ -1112,6 +1112,12 @@ export const AWARD_JOKES: Record<string, string> = {
   stars50: 'Fifty stars gathered. Dusting and polishing not covered by royal decree.',
   daily1000: 'Five daily bosses felled. The enemy now checks the almanac to avoid you.',
   daily: 'Same time tomorrow? The enemy warlord has already marked it in his diary.',
+  // (LONG-ROAD 3: the Long Road's five)
+  road20: 'Twenty stages down. The road has noticed you, and pretends it has not.',
+  road30: 'Thirty stages. Somebody is counting the milestones. It is Duchess. She eats them.',
+  road50: 'Fifty stages from home. The keep has sent a letter asking if you remember it.',
+  road100: 'A hundred stages. The road has run out of ways to be surprised and is borrowing some.',
+  road200: 'Two hundred stages. The map-makers have given up and drawn a small arrow saying "more".',
   recruiter: 'A full roster assembled. Duchess was neither consulted nor given veto power.',
   duchessFavour: 'Her Grace has asked to be paid in cabbages. The treasurer is weighing it.',
 };
