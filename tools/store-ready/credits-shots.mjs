@@ -22,6 +22,18 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   await page.addInitScript(saveScript(), [HEROES, {}]);
   await page.goto(base);
   await page.waitForTimeout(3000);
+  // (ART-TIDY: a fresh save opens on the castle gates' one-time note (`#gateSettled`), which covers Settings, and a tutorial card
+  //  after it: each closed until none comes for a second and a half)
+  for (let i = 0, quiet = 0; i < 16 && quiet < 3; i++) {
+    const closed = await page.evaluate(() => {
+      const card = [...document.querySelectorAll('#gateSettled, #tutorialCard, .om')].find((e) => e.offsetParent || getComputedStyle(e).position === 'fixed');
+      const btn = card && [...card.querySelectorAll('button')].find((b) => /^(Close|Got it|OK|Onward)$/i.test(b.textContent.trim()) || b.classList.contains('omPrimary'));
+      btn?.click();
+      return !!btn;
+    });
+    quiet = closed ? 0 : quiet + 1;
+    await page.waitForTimeout(500);
+  }
   const shot = (n) => page.screenshot({ path: `${dir}/${n}-${w}.png` });
   await page.locator('#hmGear').click();
   await page.waitForTimeout(600);
