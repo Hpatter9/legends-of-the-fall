@@ -45,7 +45,7 @@ import { settleArmyOres, type ArmyOres } from './sim/awakenMats';
 import { settleArmyDrop, type DropPaid } from './sim/armyDrops';
 import { drawOreGain } from './oreView';
 import { TIERS, tierOf } from './sim/tiers';
-import { formOf, UNITS } from './sim/units';
+import { ALL_HEROES, formOf, UNITS } from './sim/units';
 import { heroName } from './sim/heroNames';
 import { arrowOf, deployChip } from './armyWeaknessRules';
 import { isRested, RESTED_RUNS, RESTED_XP, restedXp, withoutHall } from './sim/hall';
@@ -193,9 +193,10 @@ import { armDecree, castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId
 import { lockVista, setBackdrop, setVistaRest, panBackdrop } from './render/backdrop';
 import { surfaceCorners, type Plateau } from './render/vistaRules';
 import { BoardView, loadBoardArt } from './render/boardView';
-import { keepGroup, readyPending, readyStep } from './render/texReady';
+import { keepGroup, keptFight, keptForget, keptNeed, keptState, readyPending, readyStep } from './render/texReady';
 import { quiet, stillFrame, stillRun } from './render/handOverRules';
-import { fighterSheets } from './render/texReadyRules';
+import { fighterSheets, predictKept } from './render/texReadyRules';
+import { KEPT_NEEDS } from './render/keptNeedsData';
 import { rearView } from './render/heroFacing';
 import { warmNow } from './render/boardWarmRules';
 import { diagEvent, diagFrame, diagMark, diagRest, diagStep, diagTimed } from './diag';
@@ -1011,7 +1012,12 @@ class Game {
       if (!this.homeUp && this.b.phase === 'deploy' && !this.auto) this.tellUnlocks();
       // (only under the home screen: a quest battle begun from the home screen just after a run was won used to find its ticker stopped
       //  here, the old fight's 'won' still on the board, and its fight never moved; EIDOLON-CHAINS)
-      else if (this.homeUp && this.b.phase !== 'fight') this.app.ticker.stop();
+      else if (this.homeUp && this.b.phase !== 'fight') {
+        // (KEEP-LEAN: the board is left for the camp, its loop stopped with no frame of its own: the sheets no fight now draws are let go
+        //  here, `texReady.ts`)
+        readyStep(this.app.renderer, false, false, false);
+        this.app.ticker.stop();
+      }
     };
     // (UPDATE-READY: a new version's worker that has taken over is offered as a reload, on the home screen only: `updateReady.ts`)
     watchUpdate(() => ({
@@ -1067,6 +1073,8 @@ class Game {
     toolHook('__kingMoment', (from: number, to: number) => showKingMoment(levelMoment(from, to), settings().ruler));
     // (BLENDER-FX: what the effect atlases hold now, for the memory measure: `tools/blender-fx/memory.mjs`)
     toolHook('__bfxMem', bfxMem);
+    // (KEEP-LEAN: the recording tool reads which large kept sheets a fight drew, and starts each content clean)
+    toolHook('__kept', { state: () => keptState(this.app.renderer), forget: keptForget, predicted: () => [...this.keptPredicted()], heroes: ALL_HEROES, spells: Object.keys(SPELLS) });
     // (RUN-GEAR: bringing a run's finds home, for `tools/run-gear/shots.mjs` to stage a result card's Found row)
     toolHook('__settleFinds', settleFinds);
     // (the screenshot tool draws the wave card's lines from given moments)
@@ -1079,6 +1087,17 @@ class Game {
   }
 
   /* -------------------------------------------------------------- the fight */
+
+  private keptAsked = 0;
+  /** KEEP-LEAN: the large kept sheets this fight is predicted to draw (`keptNeedsData.ts`): every hero of the run, on the field or the
+   *  bench (any can be swapped in), the king's castable spells, the board's foes and the run's army. */
+  private keptPredicted(): Set<string> {
+    const heroes = new Set<string>(this.run?.roster.map((h) => h.kind) ?? []);
+    for (const u of this.b?.units ?? []) heroes.add(u.def);
+    const spells = featureOpen(this.meta, 'spells') ? kingCastList(this.meta, settings().ruler) : [];
+    const army = this.run?.mode?.kind === 'army' ? this.run.mode.army : undefined;
+    return predictKept(KEPT_NEEDS, { heroes: [...heroes], spells, army });
+  }
 
   /** A fresh fight for the run's stage, with the squad back where it stood (or on the first free tiles). */
   private newBattle(): void {
@@ -1093,6 +1112,8 @@ class Game {
     // (Duchess the goat may join one fight in a thousand: the test page's `?duchess=1` always brings her, `duchessFight.ts`)
     diagMark('the next board built');
     this.b = startStage(this.run, this.duchessWish());
+    // (KEEP-LEAN: a new fight: the large kept sheets it can draw are kept, the rest let go on the quiet frames before it: `texReady.ts`)
+    keptFight(this.keptPredicted());
     // (MARCH-STAYS: a duel's crowd stands in the board's own layer, which the build below empties: it is put away here, not on the
     // next frame, or this frame's pose for it faulted on sprites already gone and the rest of the hand-over's frame was lost)
     if (this.duelShow.on) this.duelShow.clear();
@@ -1199,6 +1220,8 @@ class Game {
       // (the wave's fight is made again with the nemesis Mocking, the squad put back where it stood)
       diagMark('the next board built');
     this.b = startStage(this.run, this.duchessWish());
+    // (KEEP-LEAN: a new fight: the large kept sheets it can draw are kept, the rest let go on the quiet frames before it: `texReady.ts`)
+    keptFight(this.keptPredicted());
       this.placeSquad();
       const section = chainOf(this.run)?.[this.run.stage - 1];
       this.boardView.build(this.b.board, { boss: !!waveArmyOf(this.run) && isBossRun(this.run) }, section?.rot ?? 0);
@@ -1301,6 +1324,8 @@ class Game {
     if ((!rebuild && JSON.stringify(this.run.buff ?? null) === buffWas) || this.b.phase !== 'deploy') return;
     diagMark('the next board built');
     this.b = startStage(this.run, this.duchessWish());
+    // (KEEP-LEAN: a new fight: the large kept sheets it can draw are kept, the rest let go on the quiet frames before it: `texReady.ts`)
+    keptFight(this.keptPredicted());
     this.placeSquad();
     const section = chainOf(this.run)?.[this.run.stage - 1];
     this.boardView.build(this.b.board, { boss: !!waveArmyOf(this.run) && isBossRun(this.run) }, section?.rot ?? 0);
@@ -2337,6 +2362,12 @@ class Game {
     // (WAVE-DELAY: the large sheets a fight draws from go to the graphics card ahead of it, one a frame: `texReady.ts`)
     // (MARCH-STUTTER: held there through a hand-over too, and handed over only on a still frame: no march, the camera at rest, the king's
     // disc arrived; never under the deploy's ease or the disc's glide, where the stop was seen)
+    // (KEEP-LEAN: out of a fight, what it is predicted to draw is looked at again a few times a second, so a hero hired or swapped in,
+    //  or a spell set, has its sheets handed over on the deploy's quiet frames, before the fight)
+    if (b.phase !== 'fight' && performance.now() - this.keptAsked > 300) {
+      this.keptAsked = performance.now();
+      keptNeed(this.keptPredicted());
+    }
     readyStep(this.app.renderer, b.phase === 'fight', true, quiet(this.stillFrames));
     if (this.auto) this.autoTick(dt);
     // (an ultimate's moment (ULT-CUTIN) moves on in real time, whatever the fight's speed; it stands still while a scene or a sheet is up)
