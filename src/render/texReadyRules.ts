@@ -84,3 +84,24 @@ export function predictKept(needs: KeptNeeds, o: { heroes: readonly string[]; sp
   if (o.army) for (const id of needs.army[o.army] ?? []) out.add(id);
   return out;
 }
+
+/** KEEP-LEAN: how long a fighter's sheet let go from the fight's group (a past party's, a past wave's foes') must have gone undrawn
+ *  before it is taken off the graphics card on a quiet frame between fights. Pixi's own tidying waits a minute and more, so in a session
+ *  of fresh parties two or three fights' fighters were held at once (about 160 MB). */
+export const LET_GO_MS = 3000;
+
+/** Whether a sheet let go may be taken off the graphics card now: drawn last more than `LET_GO_MS` ago (Pixi's `_gcLastUsed`; -1 is
+ *  never drawn since it last went up, which never blocks it). */
+export const staleSheet = (lastUsed: number, now: number): boolean => lastUsed < 0 || now - lastUsed > LET_GO_MS;
+
+/** KEEP-LEAN: how many sheets may be taken off the graphics card in one frame (a deletion is cheap; a hand-over is not, and none is made
+ *  on a frame that lets one go). */
+export const LET_GO_PER_FRAME = 3;
+
+/** KEEP-LEAN: whether sheets may be taken off the graphics card on this frame: never in a fight; between fights on the board's quiet
+ *  frames (`still`, as a hand-over), and on any frame off the board (the camp, where the board is not drawn). */
+export const mayLetGo = (fighting: boolean, onBoard: boolean, still: boolean): boolean => !fighting && (!onBoard || still);
+
+/** KEEP-LEAN: whether a sheet loaded from this file is a fighter's (a hero's or a foe's, at either density: `art/units/`). One the fight
+ *  keeps in no group is taken off the graphics card between fights once undrawn for a moment, as a past fighter's is. */
+export const fighterSheetUrl = (src: string): boolean => /(^|\/)art\/units\//.test(src);

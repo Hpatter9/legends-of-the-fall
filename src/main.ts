@@ -1026,7 +1026,12 @@ class Game {
       if (!this.homeUp && this.b.phase === 'deploy' && !this.auto) this.tellUnlocks();
       // (only under the home screen: a quest battle begun from the home screen just after a run was won used to find its ticker stopped
       //  here, the old fight's 'won' still on the board, and its fight never moved; EIDOLON-CHAINS)
-      else if (this.homeUp && this.b.phase !== 'fight') this.app.ticker.stop();
+      else if (this.homeUp && this.b.phase !== 'fight') {
+        // (KEEP-LEAN: the board is left for the camp, its loop stopped with no frame of its own: the sheets no fight now draws are let go
+        //  here, `texReady.ts`)
+        readyStep(this.app.renderer, false, false, false);
+        this.app.ticker.stop();
+      }
     };
     // (UPDATE-READY: a new version's worker that has taken over is offered as a reload, on the home screen only: `updateReady.ts`)
     watchUpdate(() => ({

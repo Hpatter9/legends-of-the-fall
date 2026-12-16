@@ -115,18 +115,19 @@ for (const [i, h] of list.entries()) {
 }
 const orcs = inter(Object.values(heroRuns));
 const armyRuns = { orcs };
-const foeKinds = {};
+const rawRuns = [...Object.values(heroRuns)];
 for (const [i, a] of ARMIES.entries()) {
   const runs = [];
   for (const h of ['knight', 'archer']) {
     const r = await fight([h], a, 5000 + i * 31);
+    rawRuns.push(new Set(r.used));
     runs.push(minus(new Set(r.used), heroRuns[h] ?? new Set()));
-    foeKinds[a] = r.kinds.filter((k) => !heroes.includes(k));
   }
   if (a !== 'orcs') armyRuns[a] = inter(runs.map((x) => new Set(x)));
   console.log(`army ${a}: ${[...armyRuns[a]].join(' ')}`);
 }
-const always = inter(Object.values(armyRuns));
+// (what every fight drew, whoever fought whom)
+const always = inter(rawRuns);
 // (a fight that ends mid-list is followed by another, from the spell it ended at)
 const castRun = { casts: {} };
 for (let left = spells, n = 0; left.length && n < 40; n++) {

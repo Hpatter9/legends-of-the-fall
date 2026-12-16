@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../src/sim/battle';
-import { KEEP_RECENT, leanKeep, leanSheet, predictKept, type KeptNeeds } from '../src/render/texReadyRules';
+import { KEEP_RECENT, LET_GO_MS, LET_GO_PER_FRAME, fighterSheetUrl, leanKeep, leanSheet, mayLetGo, predictKept, staleSheet, type KeptNeeds } from '../src/render/texReadyRules';
 import { KEPT_NEEDS } from '../src/render/keptNeedsData';
 import { ALL_HEROES } from '../src/sim/units';
 import { SPELLS } from '../src/sim/spells';
@@ -46,4 +46,26 @@ test('the recorded data names only sheets there are, and real heroes and spells'
   // (the point of it: a starter party's fight keeps far fewer than the whole set of fourteen)
   const starter = predictKept(KEPT_NEEDS, { heroes: ['knight', 'archer', 'wizard'], spells: ['heal', 'meteor'], army: 'orcs' });
   assert.ok(starter.size <= 6, `${[...starter]}`);
+});
+
+test('a past fighter\'s sheet goes off the card only once it has gone undrawn for a moment', () => {
+  assert.equal(LET_GO_MS, 3000);
+  assert.equal(staleSheet(-1, 10_000), true);
+  assert.equal(staleSheet(9_000, 10_000), false);
+  assert.equal(staleSheet(6_000, 10_000), true);
+});
+
+test('sheets go off the card only between fights: on the board\'s quiet frames, or off the board', () => {
+  assert.equal(mayLetGo(true, true, true), false);
+  assert.equal(mayLetGo(false, true, false), false);
+  assert.equal(mayLetGo(false, true, true), true);
+  assert.equal(mayLetGo(false, false, false), true);
+  assert.ok(LET_GO_PER_FRAME >= 1 && LET_GO_PER_FRAME <= 4);
+});
+
+test('a fighter\'s sheet is known by its file', () => {
+  assert.equal(fighterSheetUrl('http://localhost:8000/art/units/hires/werewolf_red-AB12CD34.webp'), true);
+  assert.equal(fighterSheetUrl('art/units/hero_res_knight.webp'), true);
+  assert.equal(fighterSheetUrl('http://localhost:8000/art/fx/aura/atlas.webp'), false);
+  assert.equal(fighterSheetUrl(''), false);
 });
