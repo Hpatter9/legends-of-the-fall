@@ -16,6 +16,7 @@
 // the tab is shown and no card is up; (b) one frame longer than 2 s; (c) a page error, an unhandled rejection, a lost graphics context.
 // On a flag the state is dumped (the show, its stage, the queue, every hold) with a screenshot under OUT, and a new fight is begun.
 import { createRequire } from 'node:module';
+import { settled } from '../lib/settledSave.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { chromiumPath } from '../lib/browser.mjs';
@@ -233,15 +234,15 @@ async function open(mode) {
       return route.continue().catch(() => {});
     });
   await page.addInitScript(inPage, [STALL_MS, LONG_MS, HELD_MS, SLOW_MS]);
-  await page.addInitScript(([owned, xp, mode, eidolons]) => {
+  await page.addInitScript(([owned, xp, mode, eidolons, settledParts]) => {
     if (sessionStorage.getItem('soak-set')) return;
     sessionStorage.setItem('soak-set', '1');
     localStorage.clear();
     const auto = mode === 'auto';
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 99999, unlocked: owned, party: owned.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: true, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 30, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'castle'], ultAuto: auto, spellAuto: auto, ultSeen: Object.fromEntries(owned.map((k) => [k, 1])), eidolons: { horn: 1000, bound: eidolons, chosen: eidolons[0], confirmed: true } }));
+    localStorage.setItem('legends.meta', JSON.stringify(Object.assign({ seed: 7, crowns: 99999, unlocked: owned, party: owned.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: true, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 30, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'castle'], ultAuto: auto, spellAuto: auto, ultSeen: Object.fromEntries(owned.map((k) => [k, 1])), eidolons: { horn: 1000, bound: eidolons, chosen: eidolons[0], confirmed: true } }, settledParts)));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 2, quips: false }));
-  }, [HEROES, xpAt(34), mode, EIDOLONS]);
+  }, [HEROES, xpAt(34), mode, EIDOLONS, settled({ castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 } })]);
   await page.goto(`http://localhost:${PORT}/`, { timeout: 240000 });
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
   await page.waitForTimeout(1500);

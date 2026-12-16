@@ -15,6 +15,7 @@
 // Pure: no DOM, no Pixi, so the tests read it; `ultMoment.ts`, `eidolonCall.ts` and `main.ts` ask it. Nothing here touches the battle.
 
 import { type Box, type Spot, type View } from './render/cameraRules';
+import { HERO_PAINT, paintBounds } from './render/ultimatePaintRules';
 import { BFX_SCALE, bfxClip, ultBfx } from './render/blenderFxRules';
 import { ultWeight } from './ultStageRules';
 
@@ -55,7 +56,13 @@ export interface ArtBox {
 export function strikeArt(kind: string): ArtBox | null {
   const key = ultBfx(kind, 'strike', ultWeight(kind));
   const c = key ? bfxClip(key) : undefined;
-  return c ? { w: c.w, h: c.h, ax: c.ax, ay: c.ay } : null;
+  const paint = HERO_PAINT[kind];
+  if (!c) return null;
+  if (!paint || kind === 'wizard') return { w: c.w, h: c.h, ax: c.ax, ay: c.ay };
+  // Keep the whole fallback visible too if a texture is unavailable.
+  const { side, top, bottom } = paintBounds(paint.width / BFX_SCALE);
+  const ax = Math.max(c.ax, side), ay = Math.max(c.ay, top);
+  return { w: ax + Math.max(c.w - c.ax, side), h: ay + Math.max(c.h - c.ay, bottom), ax, ay };
 }
 
 /** The box a sheet covers on the board when the middle of its tile is at (x, y), `mult` times its size (as `bfxBox`). */

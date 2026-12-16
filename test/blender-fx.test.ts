@@ -217,7 +217,14 @@ test('the renderer plays the sheets through the effects\' own paths, and never t
   assert.match(fx, /host\.underLayer\(\)\.addChild\(view\);/);
   assert.match(fx, /c\.layer === 'ground' && o\.lie \? this\.groundPaint\(/);
   // (reduced motion and the battery saver reach every helper)
-  assert.ok((fx.match(/bfxFrame\(c, t.*this\.reduced/g) ?? []).length >= 3);
+  // The remaining Blender helpers play once or stand in place. Royal flights now use fallingRock.
+  const frameCalls = fx.match(/bfxFrame\(.*$/gm) ?? [];
+  assert.ok(frameCalls.length >= 2);
+  for (const call of frameCalls) assert.match(call, /this\.reduced/);
+  assert.match(fx, /fallingRock\(cx, cy, e\.ms, this\.reduced/);
+  const rock = readFileSync('src/render/battlePaint.ts', 'utf8');
+  assert.ok(rock.indexOf('land();') >= 0 && rock.indexOf('land();') < rock.indexOf('if (still || t < 0)'),
+    'reduced motion skips the falling sprite and still triggers the impact on time');
   assert.match(fx, /bfxBudget\(saverOn\(\)\)/);
   for (const f of ['src/render/blenderFxRules.ts', 'src/render/blenderFxData.ts']) {
     const src = readFileSync(f, 'utf8');
