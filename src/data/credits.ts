@@ -103,7 +103,6 @@ export const PLAYER_CREDITS: Readonly<Record<CreditGroup, readonly PlayerCredit[
       link: 'https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181',
     },
     { id: 'blueberry', work: '5000 Pixel Effects', author: 'blueberry', licence: 'Free for games, credit appreciated', link: 'https://blueberry-assets.itch.io' },
-    { id: 'untied', work: 'Super Pixel Effects Gigapack (Free Version)', author: 'unTied Games', licence: 'Free version' },
     {
       // (PIXELLAB-ART: PixelLab is a tool, not a pack: the pictures are the game's own, made with it from the game's art)
       id: 'pixellab',
