@@ -11,6 +11,9 @@ caches whatever is in src/art/long-road/ (build.mjs, `__ROAD_ART__`).
   medals.png    1024 x 256, four 256 x 256   -> 'medal-wayfarer', 'medal-roadwarden', 'medal-farstrider', 'medal-walker' (LONG-ROAD 3)
   signpost.png  192 x 288, clear              -> 'signpost' (LONG-ROAD-ART), cut to its edges, 148 px tall (the Overlook draws it 74 px)
   waystone-reached.png  1024 x 576, opaque   -> 'waystone-arrival' (LONG-ROAD-ART), 768 x 432, over the waystone's card
+  boon-frame-eidolon.png, boon-frame-storied.png  256 x 384, clear -> kept whole (LONG-ROAD 5), the Boon cards' frames by rarity
+  king-seal.png  256 x 256, clear              -> 'king-seal' (LONG-ROAD 5), 160 px tall, the seal a chosen Boon is swept into
+  boon-backdrop.png  1024 x 1792, opaque       -> 'boon-backdrop' (LONG-ROAD 5), 1280 px tall, behind the Boon pick
 
 Run: python3 tools/long-road/pack.py
 """
@@ -34,11 +37,18 @@ SHEETS = [
     # (LONG-ROAD-ART: the Overlook's signpost, and the moment a waystone is reached)
     ('signpost.png', ['signpost']),
     ('waystone-reached.png', ['waystone-arrival']),
+    # (LONG-ROAD 5: the Boon pick's frames, the king's seal and the screen's backdrop)
+    ('boon-frame-eidolon.png', ['boon-frame-eidolon']),
+    ('boon-frame-storied.png', ['boon-frame-storied']),
+    ('king-seal.png', ['king-seal']),
+    ('boon-backdrop.png', ['boon-backdrop']),
 ]
 # (the opaque paintings: kept whole, no margins to trim)
-OPAQUE = {'scroll', 'waystone-arrival'}
+OPAQUE = {'scroll', 'waystone-arrival', 'boon-backdrop'}
+# (kept their full size, margins and all: a frame is laid by its edges, `border-image`)
+WHOLE = {'boon-frame-eidolon', 'boon-frame-storied'}
 # (each cut's height in pixels, where it is not the painting's own)
-HEIGHT = {'achievement-medal': 128, 'signpost': 148, 'waystone-arrival': 432}
+HEIGHT = {'achievement-medal': 128, 'signpost': 148, 'waystone-arrival': 432, 'king-seal': 160, 'boon-backdrop': 1280}
 
 
 def trim(im):
@@ -61,7 +71,7 @@ def main():
         w = im.width // len(cells)
         for i, cell in enumerate(cells):
             part = im.crop((i * w, 0, (i + 1) * w, im.height))
-            if cell not in OPAQUE:
+            if cell not in OPAQUE and cell not in WHOLE:
                 part = trim(part)
             tall = HEIGHT.get(cell, 128 if cell.startswith('medal-') else None)
             if tall:
