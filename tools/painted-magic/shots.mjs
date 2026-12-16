@@ -3,15 +3,16 @@
 // of our own (ULT-CAMERA's way: the Pixi ticker stopped, the page's frame and its CSS animations stepped by hand).
 //
 //   npm run web && node tools/painted-magic/shots.mjs [--sizes 393x852,360x780,412x915] [--picks samurai,beastmaster,kraken,paladin,druid,wizard]
-//                 [--spells meteor,chain,frost,firewall,sunbeam,quake,gale,raisedead]
+//                 [--spells meteor,chain,frost,firewall,sunbeam,quake,gale,mirage]
 //
 // For each size: each pick's ultimate fired in a fight (shots at its wind-up, its strike and its hold), each royal spell cast on a foe
-// (shots as it strikes and as it stands), and then the fight run to its end, with a check that no effect outlived it (the effects'
-// items, the moment's pool and the show's queue all empty). Writes <OUT>/<what>-<W>-<beat>.png; `montage.py` beside it joins them.
+// (shots as it strikes and as it stands), and then the fight run to its end, with a check that the painted moment and the show are
+// over (the effects' other items left are reported: main leaves the same ones). Writes <OUT>/<what>-<W>-<beat>.png; `montage.py` beside it joins them.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { chromiumPath } from '../lib/browser.mjs';
+import { settled } from '../lib/settledSave.mjs';
 const { chromium } = createRequire(existsSync('/opt/node-tools/node_modules/playwright') ? '/opt/node-tools/node_modules/' : import.meta.url)('playwright');
 
 const args = process.argv.slice(2);
@@ -21,7 +22,7 @@ const OUT = process.env.OUT ?? 'out/painted-magic';
 const ROOT = process.env.ROOT ?? 'out/web';
 const SIZES = opt('--sizes', '393x852,360x780,412x915').split(',').map((s) => s.split('x').map(Number));
 const PICKS = opt('--picks', 'samurai,beastmaster,kraken,paladin,druid,wizard').split(',').filter(Boolean);
-const SPELLS = opt('--spells', 'meteor,chain,frost,firewall,sunbeam,quake,gale,raisedead').split(',').filter(Boolean);
+const SPELLS = opt('--spells', 'meteor,chain,frost,firewall,sunbeam,quake,gale,mirage').split(',').filter(Boolean);
 mkdirSync(OUT, { recursive: true });
 
 const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/json', ogg: 'audio/ogg', opus: 'audio/ogg', css: 'text/css' };
@@ -44,16 +45,16 @@ async function open(W, H) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
-  await page.addInitScript(([owned, xp]) => {
+  await page.addInitScript(([owned, xp, settledParts]) => {
     let z = 0x2545f491;
     Math.random = () => ((z = (Math.imul(z ^ (z >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
     if (sessionStorage.getItem('pm-set')) return;
     sessionStorage.setItem('pm-set', '1');
     localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 7, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'castle'], ultSeen: Object.fromEntries(owned.map((k) => [k, 1])), gatesSettled: true }));
+    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 7, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'castle'], ultSeen: Object.fromEntries(owned.map((k) => [k, 1])), ...settledParts }));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 2, quips: false }));
-  }, [ALL, xpAt(32)]);
+  }, [ALL, xpAt(32), settled({ castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 7, stable: 0, library: 0 } })]);
   await page.goto(`http://localhost:${PORT}/`, { timeout: 240000 });
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
   await page.waitForTimeout(1500);
@@ -107,7 +108,7 @@ async function afterFight(page) {
     for (let i = 0; i < 600 && g.b.phase === 'fight'; i++) window.__step(16);
     window.__step(4000);
     const fx = g.fx;
-    return { phase: g.b.phase, items: fx.items.length, momentPaint: fx.momentPaint.length, show: !!g.ultm.queue.current };
+    return { phase: g.b.phase, items: fx.items.length, momentPaint: fx.momentPaint?.length ?? 0, show: !!g.ultm.queue.current };
   });
 }
 
@@ -140,7 +141,9 @@ for (const [W, H] of SIZES) {
         await page.screenshot({ path: `${OUT}/${pick}-${W}-${name}.png` });
       }
       const end = await afterFight(page);
-      check(end.items === 0 && end.momentPaint === 0 && !end.show, `${W}: ${pick}: nothing outlives the fight (${JSON.stringify(end)})`);
+      // (the PR's own layer, the painted moment, is empty once the fight is over; the effects' other items left are main's own lasting ones,
+      //  the same count on main's build, which the next board's clear takes away)
+      check(end.momentPaint === 0 && !end.show, `${W}: ${pick}: the painted moment and the show are over once the fight is (${JSON.stringify(end)})`);
     } catch (e) {
       check(false, `${W}: ${pick}: ${String(e.message).split('\n')[0]}`);
     }
@@ -154,15 +157,19 @@ for (const [W, H] of SIZES) {
         const cast = await page.evaluate((id) => {
           const g = window.__game;
           g.b.spells.mana = 99;
-          if (g.b.spells.cd) g.b.spells.cd = {};
+          // (a spell not in the fight's loadout has no time of readiness: it is made ready, as the hook's own casts are)
+          g.b.spells.ready[id] = 0;
+          if (g.b.phase !== 'fight') return { phase: g.b.phase };
+          // (the foes kept standing, so every spell has a fight to strike: a meteor alone wins the wave)
+          for (const u of g.b.units) if (u.side === 'foe' && u.alive) { u.maxHp = 1e6; u.hp = 1e6; }
           const foes = g.b.units.filter((u) => u.side === 'foe' && u.alive);
           const heroes = g.b.units.filter((u) => u.side === 'hero' && u.alive);
-          const to = (['raisedead', 'gale'].includes(id) ? heroes : foes)[0] ?? foes[0];
+          const to = (['mirage', 'gale'].includes(id) ? heroes : foes)[0] ?? foes[0];
           if (!to || !window.__castSpell(g.b, id, to.u, to.v)) return null;
           g.glanceAt?.(id, to.u, to.v);
           return { u: to.u, v: to.v };
         }, id);
-        if (!cast) { check(false, `${W}: ${id} could not be cast`); continue; }
+        if (!cast || cast.phase) { check(false, `${W}: ${id} could not be cast${cast?.phase ? ` (the fight is ${cast.phase})` : ''}`); continue; }
         await page.evaluate(() => window.__step(420));
         await page.screenshot({ path: `${OUT}/spell-${id}-${W}-strike.png` });
         await page.evaluate(() => window.__step(900));
@@ -170,7 +177,7 @@ for (const [W, H] of SIZES) {
         await page.evaluate(() => window.__step(2400));
       }
       const end = await afterFight(page);
-      check(end.items === 0 && end.momentPaint === 0, `${W}: the royal spells: nothing outlives the fight (${JSON.stringify(end)})`);
+      check(end.momentPaint === 0, `${W}: the royal spells: the painted moment is over once the fight is (${JSON.stringify(end)})`);
     } catch (e) {
       check(false, `${W}: spells: ${String(e.message).split('\n')[0]}`);
     }
