@@ -100,7 +100,22 @@ differently, so the bot's top cells are the low end of what a player reaches. Th
 
 ## Performance (30 foes on a throttled phone)
 
-<!-- PERF -->
+`node tools/wave-delay/delays.mjs --road 12 --real --cpu 4 --waves 4 --configs auto1` (new `--road <stretch>`: the stretch's last three
+waves, 21 to 30 foes on its army's big map, at 393x852 on a CPU throttled four times, both Auto switches on), beside the same run on the
+armies' waves (no `--road`):
+
+| | Road stretch 12 (21 to 30 foes) | Army waves (3 to 6 foes) |
+|---|---|---|
+| Fight on the page's clock (4 waves) | 80 s | 39 s |
+| Stops of 250 ms or more (the battle's clock still) | 0 | 0 |
+| Frames over 100 ms | 470 (5.9 a second of fight) | 226 (5.8 a second) |
+| Their middle, worst | 144 ms, 861 ms | 126 ms, 852 ms |
+| Of those, carrying a large picture to the graphics card | 36 | 14 |
+| Page errors | 0 | 0 |
+
+The throttled phone is as slow a frame at a time with 30 foes as with five, a little heavier (the middle slow frame 18 ms longer); the
+fights last about twice as long, as there are more foes to fell. Nothing stops the fight. The worst frames are the boards' first
+pictures handed to the graphics card, as on the armies.
 
 ## Checks
 
