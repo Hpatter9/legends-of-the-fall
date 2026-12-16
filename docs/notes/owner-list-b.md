@@ -25,7 +25,7 @@ its system back as it was.
 
 **On the page:**
 
-- **The camp:** no Dark Council plate over the Daily and the Weekly Trial; no "The Council stirs" plot card or kneeling card; the board
+- **The camp:** no Dark Council plate over the Daily (and the Weekly Trial, then); no "The Council stirs" plot card or kneeling card; the board
   cannot be opened (`openCouncil`). The Muster is reached only from that board, so it is gone with it.
 - **Settings, Gameplay:** no "Nemesis cut-ins" row (the setting itself is kept).
 - **The tutorials:** the War's five (The Nemesis War, Duels, The Dark Council, Hunts, Spare or slay; `Tutorial.war`) are neither told nor

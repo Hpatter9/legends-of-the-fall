@@ -26,8 +26,8 @@ CASTLE-GATES (`claude/castle-gates`) has which buildings exist, their unlocks, t
 
 ## 2. Bugs
 
-- **"The The Labyrinth":** `theArmy` (`sim/trialRules.ts`) puts "The" before an army's name once. It is used by the Weekly Trial's card
-  and by four run-over lines in `main.ts` that had the same fault.
+- **"The The Labyrinth":** `theArmy` (`sim/armies.ts` since TRIAL-GONE) puts "The" before an army's name once. It was used by the Weekly Trial's card
+  and is by four run-over lines in `main.ts` that had the same fault.
 - **The Castle map's taps:** a building, the Hall or the keep under the finger now wins over a hero strolling past
   (`tapWinner`, `keepMapRules.ts`). A hero still wins over an empty or open plot. Duchess is still first.
 - **The War Room's keep:** broken, and fixed.

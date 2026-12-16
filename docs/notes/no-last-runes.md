@@ -24,7 +24,7 @@ wear it in. A boss's rune still leaves its trophy (`bossTrophy`, split out of `s
 - **`finish`**: the last fight is `army && run.stage >= army.waves.length`, where `army` is `waveArmyOf(run)`. That covers:
   - an army's last wave;
   - the daily's tenth;
-  - the Weekly Trial's seventh;
+  - the Weekly Trial's seventh (gone with the Trial, TRIAL-GONE);
   - a quest battle's last;
   - the Warchief's Muster's third.
 
@@ -56,7 +56,7 @@ Only the bag is left alone. As the last fight ends the run, nothing after it cou
 ## Tests
 
 - `test/no-last-runes.test.ts` (new) checks:
-  - for an army run (three armies), the daily, the Weekly Trial, a quest battle and a muster: runes before the last wave, none on it, the bag
+  - for an army run (three armies), the daily, a quest battle and a muster (the Weekly Trial too until TRIAL-GONE): runes before the last wave, none on it, the bag
     unchanged by it, and the boss's trophy still coming;
   - the rule itself;
   - that the draws are the same: the last wave still draws (the next id moves on) and adds nothing.
