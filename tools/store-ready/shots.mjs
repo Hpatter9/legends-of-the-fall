@@ -10,6 +10,7 @@ import * as esbuild from 'esbuild';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { serve } from '../audit/lib.mjs';
+import { settled } from '../lib/settledSave.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const exe = ['/opt/pw-browsers/chromium'].find((p) => existsSync(p));
@@ -46,6 +47,9 @@ async function open({ party, eidolons } = {}) {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.clock.setFixedTime(WEEK);
   const m = S.meta();
+  // (ART-TIDY: today's settled save over the collector's: a king chosen (a save with none waited on the king's pick behind the loading
+  //  card, so the page never opened), the gates settled and every tutorial read)
+  Object.assign(m, settled(m));
   if (party) m.party = party;
   if (eidolons) m.eidolons = eidolons;
   await page.addInitScript((m) => {
@@ -58,7 +62,7 @@ async function open({ party, eidolons } = {}) {
     localStorage.setItem('legends.meta', JSON.stringify(m));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.tips', JSON.stringify(['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay']));
-    localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false }));
+    localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ruler: 'iron_stag' }));
   }, m);
   await page.goto(base);
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
@@ -70,14 +74,20 @@ async function open({ party, eidolons } = {}) {
 }
 /** Every card a new moment tells (a tutorial, a tip, an unlock) sent away, so none stands over the picture. */
 async function clear(page) {
-  for (let i = 0; i < 8; i++) {
+  // (ART-TIDY: any card, closed by its Close if it has one, else its main button; until none comes for a second and a half: an old save
+  //  is told several first-time notices one after another)
+  for (let i = 0, quiet = 0; i < 24 && quiet < 3; i++) {
     const had = await page.evaluate(() => {
-      const b = document.getElementById('tipSkip')?.offsetParent ? document.getElementById('tipSkip') : [...document.querySelectorAll('#tutorialCard .omPrimary, button')].find((x) => /^(Got it|Skip)$/.test(x.textContent?.trim() ?? '') && x.offsetParent);
+      if (document.getElementById('tipSkip')?.offsetParent) return document.getElementById('tipSkip').click(), true;
+      const card = [...document.querySelectorAll('#tutorialCard, #gateSettled, .om')].find((e) => e.offsetParent || getComputedStyle(e).position === 'fixed');
+      if (!card) return false;
+      const btns = [...card.querySelectorAll('button')].filter((b) => b.offsetParent);
+      const b = btns.find((x) => /^(Close|Got it|Skip)$/.test(x.textContent?.trim() ?? '')) ?? btns.find((x) => x.classList.contains('omPrimary'));
       b?.click();
       return !!b;
     });
-    if (!had) break;
-    await page.waitForTimeout(400);
+    quiet = had ? 0 : quiet + 1;
+    await page.waitForTimeout(500);
   }
 }
 const shot = async (page, name) => {

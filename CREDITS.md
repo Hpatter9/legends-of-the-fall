@@ -39,8 +39,7 @@ the raw files), copied one sprite at a time from the private assets repository (
   Werewolf, Gorgon, Minotaur and Satyr Sprite Sheets, all three of each. Knight 2 and 3, Samurai Commander, Ninja Monk, Ninja Peasant, Lightning Mage,
   Wanderer Magician (Free Wizard Sprite Sheets) and Kitsune, Karasu Tengu, Yamabushi Tengu (Free Yokai Character Sprites)
   are copied in for more heroes and their evolved looks. The Werewolf, Minotaur, Satyr and Gorgon heroes use the same
-  sheets (the other colours at grades 2 and 3), and the Samurai Commander is the one copied in above. The arrows
-  (`src/art/fx/arrow.png`, `bone_arrow.png`) are the Samurai Archer's and the Skeleton Archer's own.
+  sheets (the other colours at grades 2 and 3), and the Samurai Commander is the one copied in above.
 - **The ground** (`src/art/ground/`): the grass tops (`grass1.png`, `grass2.png`) are cut from the Fantasy 2D
   Battlegrounds pixel pack (Battleground 1, Bright, `stones&grass.png`) and the stone tops (`stone.png`) from its
   Battleground 4 `ground.png`; the column sides (`rock.png`) are a strip of the Free Undead Tileset's
@@ -48,9 +47,6 @@ the raw files), copied one sprite at a time from the private assets repository (
 - **The backdrop** (`src/art/backdrop/m1_1..5.png`): the Free Mountain Backgrounds pixel pack, set m1 (sky, clouds,
   peak, far hills, near hills), moved in layers as the board is panned. (The app icon was once the Free Autumn Pixel
   Backgrounds' background 1; it is the game's own painted emblem now, NEW-ICON, below.)
-- **Effects** (`src/art/fx/impact.png`, `hit_fire.png`): the hit sparks and fire hit from the
-  **Super Pixel Effects Gigapack (Free Version)** by unTied Games, as Chronos Settlement cut them
-  (`src/renderer/art/effects/`).
 - **Rift ore icons** (`src/art/ui/ore/`, the awakening materials): thirteen 32x32 icons from the **Free Mining Pixel 32x32 Icons** pack by Craftpix (craftpix.net, free licence), each recoloured to its class's aura colour by `tools/awaken/ore-icons.py`.
 - **Item icons** (`src/art/items/`): single 16x16 tiles cut from the **DawnLike** tileset by DragonDePlatino (Items: Armor, Amulet, Boot, Hat, LongWep, Ring, Shield), for relics and gear.
   The ten relics of the elite relic sets (Ember Ruby, Dragon Scale, Frost Sapphire, Winter Cloak, Holy Chalice, Saint's Medal, Shadow Cloak, Viper Fang, Wolf Fang, Beast Harness) reuse tiles of the same tileset already cut for the equipment (`src/art/equip/`), copied one a file (CC-BY 4.0).
@@ -210,15 +206,10 @@ These ascension effects are reused for combat tier-ups by ART-ASCEND, on either 
   `tools/pixellab/curse.py`). They replaced the placeholder strips of the **5000 Pixel Effects** pack by blueberry
   (`tools/status-fx/status-sheets.py`).
 
-## Combat effects (`src/art/fx/pack/`)
+## Combat effects (`src/art/fx/`)
 
-- **The projectile, impact, wind-up, status and death effects**: 225 32px strips (up to eight frames each) of the **5000
-  Pixel Effects** pack by blueberry (https://blueberry-assets.itch.io), packed side by side into one picture
-  (`atlas.png`, with `atlas.json` naming each strip's place) by `tools/fx-atlas.py` from the private assets repository's
-  `pixel-effects/sprites/<effect>/sheet-32.png`; the frames are unchanged. Fire, ice, lightning, light, dark, forest,
-  poison, earth, wind and blood each have orb, hit, explosion, slash, circle, rune, shield, status, gather, nova, cross,
-  puff, smoke, sparkle, aura, vortex, pillar, strike, spikes, wave and flame strips; star, water and moon have orb, hit,
-  explosion, slash and sparkle. Used by `src/render/fxSheets.ts`.
+(ART-TIDY: the **5000 Pixel Effects** strips by blueberry, once packed into `src/art/fx/pack/atlas.png`, are no longer drawn: the
+painted effects replaced them; only their names, `atlas.json`, are kept as a catalogue.)
 
 - **The spell props** (`src/art/fx/props.png`): twelve 32x32 sprites (a crow feather, a gold coin, a music note, a roll of
   bandage, a fist, a ghost, an anchor, a cannonball, a leaf, a paw print, a scythe and a banner) **generated with PixelLab**
@@ -335,12 +326,12 @@ These ascension effects are reused for combat tier-ups by ART-ASCEND, on either 
 - The heroes who stroll the yard use their own sheets (see above), shrunk by a whole number when the page loads.
 - Nothing was generated for this look.
 
-## The summoning hall and the library (`src/art/hall/`, `src/art/library/`)
+## The summoning hall (`src/art/hall/`)
 
-- The hall's wall, floor, summoning circle, summoner (two poses), brazier and pillar, and the library's wall and lectern are **generated with
-  PixelLab** (see `tools/scenes/README.md` for the prompts).
-- The braziers' flames (`src/art/hall/fx_fire-flame.png`) are the `fire-flame-16` sheet from the **Super Pixel Effects Gigapack (Free Version)**
-  by unTied Games, copied as it is.
+- The summoning's light pillar (`src/art/hall/fx_light-pillar.png`) is the light pillar strip of the **5000 Pixel Effects** pack by
+  blueberry (six 32px frames, as the fight effects' strips above).
+- (ART-TIDY: the old PixelLab hall and library pieces and the braziers' unTied Games flames, never shipped, were removed.)
+
 - The town square's fountain (`tools/castle/generated/fountain.png`) and its benches (`bench.png`) were generated with PixelLab (`/generate-with-style-v2`, kit pieces as style references; see `tools/castle/gen.py` and `docs/notes/castle-scene.md`): 10 generations; the picks are used as they came, halved by `prep.py` like the kit pieces. Nothing else in this look was generated.
 - The Lich King's new walk and hurt rows, and the treant's evolved forms (`cls_treant_2.png`, `cls_treant_3.png`), are generated the same way as the other generated sheets (`/generate-with-style-v2` with the existing treant and Craftpix Minotaur and Samurai Commander frames as style references, then `/animate-with-text-v3`; native pixels, hard alpha, last death frame by `tools/pixellab/lie.py`). See `docs/notes/hero-art.md`.
 
@@ -368,7 +359,6 @@ These ascension effects are reused for combat tier-ups by ART-ASCEND, on either 
     skullbird, dragon, cactus, and other sprites are from Himeko Sutori and Septaroad Voyager by Rockwell Studios, LLC.
 - The Dire Wolf the Beastmaster calls is the Red Werewolf sheet of the Free Werewolf Sprite Sheets (Craftpix), already listed above.
 
-- **The loading screen** (`src/art/loading/`): the Knight's and the Demon Lord's attack rows, cut from the unit sheets above by `tools/loading-art.py`, with the slash (`src/art/fx/magic/moon_slash.png`) and the impact burst (`src/art/fx/impact.png`), all inlined into the page by `build.mjs`.
 
 ## The kit atlas (`src/art/kit-atlas/`, cut by `tools/kit-atlas/prep.py`)
 
@@ -543,10 +533,6 @@ The Grand Scenario prototype reuses the already credited camp gate and Knights w
 - Cleric, Buccaneer, Fire Wizard, Illusionist, Time Witch, Peasant, Ranger, Queen Dragoon, Lightning Mage and Great Sage: original pixel artwork generated with OpenAI image generation in November 2026 for the owner-approved portrait-led sprite remake. Each has separate front/rear idle, eight-frame walk, attack, hurt, death and ability poses. Sources and the approved concept are retained in `art-source/hero-remakes/`; `tools/hero-remakes/pack.py` extracts complete figures and applies shared nearest-neighbour scaling and hard transparency. The new figures are drawn in their intended skin tones from the start. Their `src/art/units/*_{deep,brown,tan,olive}.png` files are exact compatibility copies of the new plain sheets, without further recolouring. Knight and Paladin retain their separately credited plain remakes. See `docs/notes/hero-sprite-remakes.md`.
 
 
-## Illustrated loading screen
-
-`src/art/loading/last-keep.webp`: original fantasy illustration generated with OpenAI image generation from the owner-approved moonlit keep concept, revised with a crowned king and his archer, paladin and fire wizard guard. Typography, mist, embers, beacon light and loading indicator are live HTML/CSS.
-
 ## Status effects (painted)
 
 - The 11 sheets in `art-source/status-fx/`: original artwork generated for this game with OpenAI image generation, packed into `src/art/fx/status/atlas.png` (the ailments, above).
@@ -655,21 +641,11 @@ The Grand Scenario prototype reuses the already credited camp gate and Knights w
   (`src/art/duel/ring-stones.png` and `.json`), bundled into game.js for offline play (docs/notes/tavern-25.md). (REMOVE-DYNASTY: the
   Elders' table, `src/art/tavern/elders-table.png`, left the game with the Dynasties.)
 
-### Painted tavern hearth
-
-The tavern background (`src/art/ui/tavern-hearth.png`) is original AI-generated artwork made with OpenAI image generation for this game. Sources: `art-source/tavern/hearth-source.png` (first study) and `art-source/tavern/cozy-room-source.png` (current seated scene). Heroes remain the existing credited character illustrations; panel, button, portrait and service icons reuse the shared painted combat UI assets.
-
-The cozy seated tavern extension adds 108 original OpenAI-generated resting hero illustrations (two poses for each of the 54 existing hero identities), an empty cozy room painting and two shared table props. Sources, approved studies and corrected transparency/identity variants are retained in `art-source/tavern/`. These paintings reference the existing credited hero designs; they do not replace the battle sprites or roster portraits. `tools/tavern/pack.py` imports padded transparent WebP cutouts into `src/art/tavern/guests/`; all are precached for offline use.
-
 ### Five Mythic heroes
 
 Vael, Astrax, Ilyra, Orrun and Nyxara are original character designs and artwork generated with OpenAI image generation for this game. Painted portraits (`src/art/heroes/{vael,astrax,ilyra,orrun,nyxara}*.webp`), ten pixel battle sheets (`src/art/units/mythic_*.png`) and ten resting tavern cutouts (`src/art/tavern/guests/{vael,astrax,ilyra,orrun,nyxara}-*.webp`) retain their sources under `art-source/mythics/`. The battle sprites reference the game's existing hero-remake lineup for its pixel style, proportions, shading and paired facings; the tavern paintings reference the existing credited seated knight. `tools/mythics/pack.py` packages complete drawn poses using the existing hero extraction workflow, shared nearest-neighbour scale and alpha extraction, without recolouring or inventing animation frames. Mythic skill icons and effects reuse the game's existing credited painted motifs and signatures. All runtime assets are included in offline caching.
 
 The five awakened paintings (`src/art/heroes/awakened-{vael,astrax,ilyra,orrun,nyxara}.webp`, from `art-source/mythics/awakened/`) and the five ultimate showcase poses (`src/art/ult-show/mythic-pose-*.webp`, from `art-source/mythics/poses/`, pixel art facing right) are original art made for this project with AI image generation, from the base paintings and battle sprites as references; they are converted to webp and bundled or listed for offline play (docs/notes/mythic-art-in.md).
-
-## Living tavern illustrations
-
-OpenAI image generation: natural tavern room, Gwen Tallow, rustic games/supper tables and individual off-duty activity illustrations for all 54 heroes. Generated against the existing credited hero identities and owner-approved tavern concept. Original sources, briefs and packing metadata: `art-source/tavern/living/`; runtime cutouts: `src/art/tavern/guests/*-activity.webp` and `living-*.webp`. These replace the uniform armchair composition on the Heroes page.
 
 ## Remaining Nemesis trait symbols
 
@@ -1025,10 +1001,3 @@ No new art; each is credited with the painting it is cut from:
   (`docs/notes/foe-hires.md`), with the ones the art consistency passes painted (below them).
 - **The heroes' attack in-betweens** (`src/art/attack-inbetweens/`): the packed strips of the attack in-betweens credited under
   Awakened hero equipment, above (`tools/attack-redraw/pack-hero-inbetweens.py`, `register-inbetweens.py`).
-
-### Of unrecorded origin, not shipped
-
-- **The old pixel throne room** (`src/art/throne/throne_room.png`): it came with the royal citadel courtyard (0.167.0) and no record of
-  its maker was kept. Nothing loads it now (the Castle tab is the Castle map; `src/render/ambientScenes.ts` keeps only its masks), so
-  the build does not ship it. Record its source, or remove it, before it is shown again.
-
