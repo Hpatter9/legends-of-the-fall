@@ -98,27 +98,31 @@ export function readyStep(renderer: unknown, fighting: boolean, onBoard = true, 
     const s = KEPT.get(id);
     if (s && !s.destroyed) s.autoGarbageCollect = true;
   }
+  // (a still frame outside a fight hands over one kept sheet not yet on the card; KEEP-LEAN: before any is let go, so the deploy's quiet
+  //  frames go first to what the next fight needs)
+  if (mayWarm(fighting, still)) {
+    try {
+      const live = keep.map((id) => KEPT.get(id)!).filter((s) => !s.destroyed);
+      const next = nextToWarm(live, (s) => onCardOf(s, card.uid));
+      if (next) {
+        diagMark('a kept sheet handed to the graphics card');
+        diagTimed('a kept sheet handed over', () => card.texture.initSource(next));
+        return;
+      }
+    } catch (err) {
+      if (!faulted) console.warn('a sheet could not be handed to the graphics card ahead of its fight', err);
+      faulted = true;
+    }
+  }
+  // (KEEP-LEAN: between fights (on the board's quiet frames with nothing to hand over, or anywhere off the board: the camp), the large
+  //  sheets this fight will not draw and the past fighters' sheets are taken off the graphics card, a few a frame)
   try {
-    // (KEEP-LEAN: between fights (on the board's quiet frames, or anywhere off the board: the camp), the large sheets this fight will not
-    //  draw and the past fighters' sheets are taken off the graphics card, a few a frame; a frame that lets any go hands none over)
     if (mayLetGo(fighting, onBoard, still)) {
       LEAN.quiet++;
-      if (letGo(card.uid, drop, card.texture.managedTextures, onBoard ? LET_GO_PER_FRAME : Infinity)) return;
+      letGo(card.uid, drop, card.texture.managedTextures, onBoard ? LET_GO_PER_FRAME : Infinity);
     }
   } catch (err) {
     if (!faulted) console.warn('a sheet could not be taken off the graphics card', err);
-    faulted = true;
-  }
-  if (!mayWarm(fighting, still)) return;
-  try {
-    const live = keep.map((id) => KEPT.get(id)!).filter((s) => !s.destroyed);
-    const next = nextToWarm(live, (s) => onCardOf(s, card.uid));
-    if (next) {
-      diagMark('a kept sheet handed to the graphics card');
-      diagTimed('a kept sheet handed over', () => card.texture.initSource(next));
-    }
-  } catch (err) {
-    if (!faulted) console.warn('a sheet could not be handed to the graphics card ahead of its fight', err);
     faulted = true;
   }
 }
