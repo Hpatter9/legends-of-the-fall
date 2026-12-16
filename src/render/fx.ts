@@ -102,6 +102,8 @@ import { rayPaths, rayArrival, wallOffset, type RisingSpell } from './paintedFie
 import { magicArc, magicFrames, magicHit, loadPaintedMagic } from './paintedMagic';
 import { chainStep, frostWave, MAGIC_SPELL, orbHit } from './paintedMagicRules';
 import { coolingRock, criticalCut, fallingRock, loadBattlePaint, meteorBurst, skyRock } from './battlePaint';
+/** How far round the Meteor Swarm's landing the show's dim lifts, in widths of its burst. */
+const METEOR_LIGHT = 1.8;
 import { SHOW, SHOWCASES } from '../ultShowRules';
 import { spellAnchorY, spellPart, spellScale } from './spellLooks';
 import { loadPaintedArt, paintedStrip, paintSprite, paintHeld } from './cinematicArt';
@@ -372,6 +374,7 @@ export class Fx {
     this.moment.clear();
     for (const it of this.momentPaint) it.view.destroy({ children: true });
     this.momentPaint = [];
+    this.swarmRocks = [];
     this.bfxLit = [];
     for (const p of [...this.unders.values(), ...this.lows.values(), ...this.rowLows.values()]) if (!p.root.destroyed) p.root.destroy({ children: true });
     this.unders.clear();
@@ -827,9 +830,13 @@ export class Fx {
   /** BLENDER-FX: where an ultimate's rendered wind-up or strike is playing on the moment's layer now, each a circle in world px. The
    *  moment's dim (`ultMoment.ts`, a layer over the board) leaves these lit, so the sheet shows above the dim at full strength. */
   momentLights(): { x: number; y: number; r: number }[] {
-    return this.bfxLit.map(({ x, y, r }) => ({ x, y, r }));
+    // (and round each of the Meteor Swarm's rocks while it is in the sky, so it is seen coming)
+    this.swarmRocks = this.swarmRocks.filter((rock) => !rock.view.destroyed);
+    return [...this.bfxLit.map(({ x, y, r }) => ({ x, y, r })), ...this.swarmRocks.map((rock) => ({ x: rock.view.x, y: rock.view.y, r: 110 }))];
   }
   private bfxLit: { x: number; y: number; r: number; left: number }[] = [];
+  /** PAINTED-MAGIC merge: the Meteor Swarm's rocks in the sky, waiting for the strike to land them (`skyRock`). */
+  private swarmRocks: ReturnType<typeof skyRock>[] = [];
 
   /** A painted part on the moment's layer, `tiles` across, its foot (`foot`) or its middle at (x, y). False when no atlas has it. */
   private paintMoment(key: string, x: number, y: number, tiles: number, o: { frameMs?: number; foot?: boolean; alpha?: number } = {}): boolean {
@@ -1112,10 +1119,14 @@ export class Fx {
   ultImpact(b: Battle, el: Element, spots: readonly ({ unit: number } | { u: number; v: number })[], size = 1, kind?: string, touched?: { struck: readonly number[]; helped: readonly number[]; tiles: readonly { u: number; v: number }[] }): void {
     if (kind === 'wizard') {
       const width = 152 * size;
+      // (the rocks the sky beat left coming down land now, each into its burst)
+      for (const rock of this.swarmRocks) rock.land();
+      this.swarmRocks = [];
       for (const [x, y] of this.swarmSpots(b, spots)) {
         meteorBurst(this.moment, x, y, width, this.reduced, saverOn());
         this.showThrough([x - width / 2, y - width, x + width / 2, y + 10], 640);
-        this.bfxLit.push({ x, y: y - width / 3, r: width, left: 640 });
+        // (PAINTED-MAGIC merge: the dim lifts wide round the swarm's landing, as it does round a rendered strike sheet)
+        this.bfxLit.push({ x, y: y - width / 3, r: width * METEOR_LIGHT, left: 900 });
       }
       this.trauma = Math.max(this.trauma, ULT_EPIC.SHAKE * size);
       return;
@@ -1292,7 +1303,13 @@ export class Fx {
     m.density = budget.density;
     m.cap = budget.cap;
     if (o.hero === 'wizard' && kind === 'sky') {
-      if (!this.reduced) skyRock(m, x, y, SHOW.SKY_TAIL, y - this.view.y0, this.view.x1 - x);
+      // (PAINTED-MAGIC merge: the rock stays in the sky, coming down, until the strike lands it: `ultImpact`)
+      if (!this.reduced) {
+        const rock = skyRock(x, y, y - this.view.y0, this.view.x1 - x);
+        this.moment.root.addChild(rock.view);
+        this.momentPaint.push(rock);
+        this.swarmRocks.push(rock);
+      }
       this.bfxLit.push({ x: x + 60, y: y - 120, r: 184, left: SHOW.SKY_TAIL });
       return;
     }
