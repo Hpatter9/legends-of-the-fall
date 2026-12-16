@@ -1,0 +1,77 @@
+[
+  {
+    "width": 393,
+    "cardsOpen": [],
+    "toast": "The Weekly Trial has been retired: 80 crowns and 1 summoning stone paid for a reward you had earned; a trial under way was ended; your 2 Trial Laurels retired with it",
+    "slotLeft": null,
+    "meta": {
+      "crowns": 9230,
+      "stones": 26,
+      "trial": null,
+      "trialGone": null
+    },
+    "camp": {
+      "trial": false,
+      "daily": {
+        "x": 329,
+        "y": 609,
+        "w": 64,
+        "h": 66
+      },
+      "council": null,
+      "words": [],
+      "pageW": 393
+    },
+    "errors": []
+  },
+  {
+    "width": 360,
+    "cardsOpen": [],
+    "toast": "The Weekly Trial has been retired: 80 crowns and 1 summoning stone paid for a reward you had earned; a trial under way was ended; your 2 Trial Laurels retired with it",
+    "slotLeft": null,
+    "meta": {
+      "crowns": 9230,
+      "stones": 26,
+      "trial": null,
+      "trialGone": null
+    },
+    "camp": {
+      "trial": false,
+      "daily": {
+        "x": 296,
+        "y": 537,
+        "w": 64,
+        "h": 66
+      },
+      "council": null,
+      "words": [],
+      "pageW": 360
+    },
+    "errors": []
+  },
+  {
+    "width": 412,
+    "cardsOpen": [],
+    "toast": "The Weekly Trial has been retired: 80 crowns and 1 summoning stone paid for a reward you had earned; a trial under way was ended; your 2 Trial Laurels retired with it",
+    "slotLeft": null,
+    "meta": {
+      "crowns": 9230,
+      "stones": 26,
+      "trial": null,
+      "trialGone": null
+    },
+    "camp": {
+      "trial": false,
+      "daily": {
+        "x": 348,
+        "y": 672,
+        "w": 64,
+        "h": 66
+      },
+      "council": null,
+      "words": [],
+      "pageW": 412
+    },
+    "errors": []
+  }
+]

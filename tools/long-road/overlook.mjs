@@ -73,12 +73,11 @@ for (const [w, h] of sizes) {
       banner: box('.hmBanner'),
       road: box('#hmRoad'),
       roadTag: box('#hmRoad .cpTag'),
-      trial: box('#hmTrial'),
       daily: box('#hmDaily'),
       plate: box('.cpPlate'),
     };
   });
-  const need = ['battle', 'gate', 'quest', 'road', 'trial', 'daily', 'plate'];
+  const need = ['battle', 'gate', 'quest', 'road', 'daily', 'plate'];
   for (const k of need) if (!boxes[k]) problems.push(`${w}: ${k} is not on the screen`);
   const tabsTop = boxes.tabs ? boxes.tabs.y : h;
   for (const k of ['battle', 'gate', 'quest', 'banner']) {
@@ -87,7 +86,7 @@ for (const [w, h] of sizes) {
   }
   // (the pieces over the painting stand clear of each other and of the bar)
   const over = (a, b) => a && b && a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
-  const scene = ['roadTag', 'trial', 'daily', 'plate'];
+  const scene = ['roadTag', 'daily', 'plate'];
   for (let i = 0; i < scene.length; i++) {
     for (let j = i + 1; j < scene.length; j++) if (over(boxes[scene[i]], boxes[scene[j]])) problems.push(`${w}: ${scene[i]} overlaps ${scene[j]}`);
     if (over(boxes[scene[i]], boxes.bar)) problems.push(`${w}: ${scene[i]} is under the bar`);

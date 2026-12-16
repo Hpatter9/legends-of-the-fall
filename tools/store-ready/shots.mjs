@@ -2,7 +2,7 @@
 // docs/store/: phone screenshots at 1080x1920 (a 360x640 page at 3x: Play takes 9:16 to 2:1, 320 to 3840 px, and asks 1080 px or more of a
 // game's screenshots to show them large), with the version line hidden; and the 512x512 icon, checked. The scenes are the ones that sell
 // the game: an Eidolon's strike in a big fight, a hero's ultimate, the War Room with an army's weaknesses, the Hall of Heroes, a ten-summon's
-// reveal, the Weekly Trial's card, a hero's page and the Nemesis War's Council. Each is written as store-<scene>.png; the eight chosen for
+// reveal, the camp, a hero's page and the Nemesis War's Council. Each is written as store-<scene>.png; the eight chosen for
 // the listing are copied to phone-1.png to phone-8.png (`PICKS`). Fails on a page error.
 //
 //   npm run web && node tools/store-ready/shots.mjs [scene ...]
@@ -33,11 +33,11 @@ const PICKS = [
   ['ultimate', 'store-ultimate-0600'],
   ['warroom', 'store-warroom'],
   ['hero', 'store-hero'],
-  ['trial', 'store-trial'],
+  ['camp', 'store-camp'],
   ['hall', 'store-hall'],
   ['council', 'store-council'],
 ];
-/** A Wednesday morning in Denver: the Weekly Trial's week of Powder and String against the Golem Forge. */
+/** A Wednesday morning in Denver (the Daily's and the week's clocks read it). */
 const WEEK = new Date(Date.UTC(2026, 9, 21, 16, 0));
 
 async function open({ party, eidolons } = {}) {
@@ -209,16 +209,6 @@ if (want('summon')) {
     await page.waitForTimeout(t);
     await shot(page, `summon-${n}`);
   }
-  await ctx.close();
-}
-
-// 6. The Weekly Trial's card
-if (want('trial')) {
-  const { ctx, page } = await open();
-  await page.click('#hmTrial');
-  await page.waitForTimeout(1200);
-  await clear(page);
-  await shot(page, 'trial');
   await ctx.close();
 }
 

@@ -1,6 +1,6 @@
 // ART-FINAL (docs/notes/art-final.md): the last of the art in the game at 393 x 852, into docs/samples/art-final/: awakened heroes of the
-// twenty in a fight (front at the deploy, then fighting), Natsu's card and a face crop, and the camp with the Weekly Trial's
-// medallion. Duchess's cosmetics are shot by tools/round4-wire/shots.mjs (OUT=docs/samples/art-final). `npm run web` first.
+// twenty in a fight (front at the deploy, then fighting), Natsu's card and a face crop, and the camp
+// (it showed the Weekly Trial's medallion until TRIAL-GONE). Duchess's cosmetics are shot by tools/round4-wire/shots.mjs (OUT=docs/samples/art-final). `npm run web` first.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { serve } from '../audit/lib.mjs';
@@ -10,7 +10,7 @@ const srv = serve('out/web');
 const out = 'docs/samples/art-final';
 mkdirSync(out, { recursive: true });
 const errors = [];
-const TUT = ['pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'ultimates', 'autoPlace', 'tavern', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'shop', 'recruit', 'weeklyTrial', 'armies'];
+const TUT = ['pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'ultimates', 'autoPlace', 'tavern', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'shop', 'recruit', 'armies'];
 const AWAKE = ['vampireLord', 'seraph', 'astralSphinx', 'harpooner', 'plagueDoctor', 'nightstalker', 'inquisitor', 'warDrummer'];
 const owned = ['archer', 'knight', 'samurai', 'kunoichi', 'wizard', ...AWAKE];
 
@@ -39,7 +39,7 @@ const clear = async (page) => {
   }
 };
 
-// 1. The camp, with the Weekly Trial's medallion
+// 1. The camp
 {
   const page = await open();
   await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); });

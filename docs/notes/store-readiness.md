@@ -155,12 +155,11 @@ November 2026), in `docs/store/`:
   3. `phone-3-ultimate.png`: Kenji's ultimate, Issen, its cut-in over the fight.
   4. `phone-4-warroom.png`: the War Room, the Golem Forge's card with its weaknesses and resistances.
   5. `phone-5-hero.png`: a hero's page: Kwame, Shield of the Dawn.
-  6. `phone-6-trial.png`: the Weekly Trial's card: Powder and String against the Golem Forge.
+  6. `phone-6-camp.png`: the camp, the Battle tab's war camp round its fire (TRIAL-GONE: it was the Weekly Trial's card).
   7. `phone-7-hall.png`: the Hall of Heroes: what every ranked hero lends the roster.
   8. `phone-8-council.png`: the Nemesis War's Dark Council, its captains.
 
-  The other frames each scene was caught in (`store-*.png`, smaller files) are kept beside them to choose from; the camp (`store-camp.png`)
-  was left out of the eight.
+  The other frames each scene was caught in (`store-*.png`, smaller files) are kept beside them to choose from.
 - `feature-graphic.png`: 1024 x 500, a stand-in (the war camp's painting with the title). A painted one: the prompt and its references are in
   `docs/notes/store-art-prompt.md`.
 
@@ -179,7 +178,7 @@ November 2026), in `docs/store/`:
 > - March on armies across seventeen lands, from frozen snowfields to burning ashlands, each with its own ground and hazards.
 > - Call on six Eidolons, ancient spirits of fire, ice, stone, storm, light and shadow.
 > - Face foes who remember you: a nemesis who beat you once will return with a grudge and a new name.
-> - Take on the daily battle and the Weekly Trial, whose rules change every Monday, and build up your keep.
+> - Take on the daily battle, walk the endless Long Road, and build up your keep.
 > - Plays fully offline. No ads. Optional purchases; everything can be earned by playing.
 
 **Contains in-app purchases:** yes (Play adds the label once in-app products are set up; declare it in the listing).
