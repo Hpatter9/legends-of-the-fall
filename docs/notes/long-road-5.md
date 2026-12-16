@@ -119,4 +119,17 @@ pictures handed to the graphics card, as on the armies.
 
 ## Checks
 
-<!-- CHECKS -->
+- `test/long-road-5.test.ts` (new): walking on past a waystone; the snapshot round trip (the latest for each waystone, a fresh copy each
+  time, nothing else kept, a broken or full store); the ways onto the road with and without a snapshot; no card at a waystone (the
+  banner's words, the camp's notice owed, kept and read back, the page's wiring); the Boon pick's rules (rarity frames, the deal, reduced
+  motion, every Boon's painting, its art asked for); the crowds (never past 30, rising with the road, a boss never copied, every foe placed,
+  the army's big map); the curve under the crowds (each band at its old strength, the boss as before, the curve raised).
+- `test/long-road.test.ts`: a lap still brings at least its escorts (the band then grows to its crowd: the owner's new rule).
+- `node tools/long-road/five.mjs` (new), at 393x852, 360x780 and 412x915 into `docs/samples/long-road-5/`: stretch 1's last boss won
+  through the real flow (the wave's card "Walk on (stage 11)", no waystone card, the snapshot kept), the checkpoint banner, a 30-foe wave
+  on the big map (deploy and fight), the camp's waystones card, the road page's start from the snapshot, and the run taken up (no party
+  asked, the same heroes, gold and Boon).
+- `node tools/long-road/boons.mjs`: the new pick dealt, a card picked, and mid-sweep into the seal (`docs/samples/road-boons/`).
+- `shots.mjs` (step 5 is now the banner; its card-closing waits for the tips, which come up after the cards before them), `prizes.mjs`
+  (the waystone cards are the camp's now), `map.mjs`, `overlook.mjs`, `art.mjs` and `relic.mjs` pass.
+- `node tools/wave-delay/delays.mjs --road 12` (new option), above.
