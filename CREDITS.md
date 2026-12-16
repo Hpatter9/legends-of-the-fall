@@ -316,8 +316,7 @@ These ascension effects are reused for combat tier-ups by ART-ASCEND, on either 
 - **ART-FINAL** (`docs/notes/art-final.md`): original art made for this game (PR #704). It covers:
   - the twenty newer heroes' awakened battle sheets (`art-source/round5/`, packed to `src/art/awakened/`);
   - Natsu's action-pose cut-out (`src/art/heroes/archer-portrait.webp`);
-  - Duchess's Tiny Tin Crown (`src/art/duchess/hat-crown.png`);
-  - the Weekly Trial's medallion (`src/art/ui/buttons/trial.webp`).
+  - Duchess's Tiny Tin Crown (`src/art/duchess/hat-crown.png`).
 
 ## Castle courtyard (`src/art/castle/`)
 

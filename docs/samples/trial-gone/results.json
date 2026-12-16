@@ -22,6 +22,12 @@
       "words": [],
       "pageW": 393
     },
+    "credits": {
+      "blocks": 7,
+      "overlaps": 0,
+      "pageW": 393,
+      "trial": false
+    },
     "errors": []
   },
   {
@@ -47,6 +53,12 @@
       "words": [],
       "pageW": 360
     },
+    "credits": {
+      "blocks": 7,
+      "overlaps": 0,
+      "pageW": 360,
+      "trial": false
+    },
     "errors": []
   },
   {
@@ -71,6 +83,12 @@
       "council": null,
       "words": [],
       "pageW": 412
+    },
+    "credits": {
+      "blocks": 7,
+      "overlaps": 0,
+      "pageW": 412,
+      "trial": false
     },
     "errors": []
   }

@@ -1,7 +1,8 @@
 // TRIAL-GONE (docs/notes/trial-gone.md): the camp at the three upright phones, from an old save that still held the Weekly Trial's
 // record (a tier reached and never paid, two laurels) and a trial run in the run slot: the page loads, settles it once (the notice), and
 // the camp has no Trial plaque, the Dark Council's plate standing over the Daily where the Trial stood. Serves a built game (out/web)
-// and writes <out>/camp-<width>.jpg and results.json.
+// and writes <out>/camp-<width>.jpg and results.json. CREDITS-NOW: then the Credits page from Settings, its top and its foot
+// (<out>/credits-top-<width>.jpg, credits-end-<width>.jpg), its blocks clear of each other and no Trial named.
 //   npm run web && node tools/trial-gone/shots.mjs [--out docs/samples/trial-gone] [--widths 393]
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -115,6 +116,23 @@ try {
     assert.deepEqual(r.camp.words, [], 'no words of the Trial on the camp');
     assert.ok(r.camp.pageW <= window_w(width), 'no sideways scroll');
     await page.screenshot({ path: `${out}/camp-${width}.jpg`, type: 'jpeg', quality: 82 });
+    // (CREDITS-NOW: the Credits page, from Settings: its top, and its foot)
+    await page.locator('#hmGear').click();
+    await page.waitForTimeout(800);
+    await page.locator('.setMenu[data-page="credits"]').click();
+    await page.waitForTimeout(1000);
+    r.credits = await page.evaluate(() => {
+      const kids = [...document.querySelectorAll('#credits .omBody > *')].map((e) => e.getBoundingClientRect());
+      return { blocks: kids.length, overlaps: kids.slice(1).filter((b, i) => b.top < kids[i].bottom - 0.5).length, pageW: document.documentElement.scrollWidth, trial: /Weekly Trial/.test(document.querySelector('#credits')?.textContent ?? '') };
+    });
+    assert.ok(r.credits.blocks >= 5, `the Credits page is open (${JSON.stringify(r.credits)})`);
+    assert.equal(r.credits.overlaps, 0, 'no block overlaps another');
+    assert.equal(r.credits.trial, false, 'no credit for the Trial');
+    assert.ok(r.credits.pageW <= width, 'no sideways scroll');
+    await page.screenshot({ path: `${out}/credits-top-${width}.jpg`, type: 'jpeg', quality: 82 });
+    await page.evaluate(() => { const b = document.querySelector('#credits .omBody'); b.scrollTo(0, b.scrollHeight); });
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${out}/credits-end-${width}.jpg`, type: 'jpeg', quality: 82 });
     r.errors = errors;
     assert.deepEqual(errors, [], 'no page errors');
     results.push(r);
