@@ -154,7 +154,7 @@ test('every boss has an epithet and a quote of 60 characters or fewer, in Britis
     ...BOSS_IDS,
     ...Object.keys(ELITE_FOES),
     ...TRIALS.map((t) => t.boss.id),
-    // (the armies' boss waves, the Daily's boss of the day over a year, and the Weekly Trial's armies are among these)
+    // (the armies' boss waves, and the Daily's boss of the day over a year are among these)
     ...ARMIES.flatMap((a) => a.waves.filter((w) => w.boss).map((w) => w.foes[0])).filter((id) => isBoss(id)),
     ...Array.from({ length: 365 }, (_, d) => dailyBoss(Date.UTC(2026, 0, 1) + d * 86400000)),
   ]);

@@ -9,7 +9,7 @@ It replaces the old boss card (the ribbon slammed over a portrait, `#bossCard`),
 
 ## When
 
-- **Which waves.** Every boss's wave: an army's mid and final boss, the Daily's boss of the day, the Weekly Trial's boss, a quest battle's
+- **Which waves.** Every boss's wave: an army's mid and final boss, the Daily's boss of the day, a quest battle's
   boss, an Eidolon in its trial, and a nemesis
   boss (the Muster's warchief).
 - **When in the wave.** At the start of the wave's deploy, as the old card was, once the march between waves has handed over and the

@@ -1,13 +1,11 @@
 // NO-LAST-RUNES (docs/notes/no-last-runes.md): the owner, "runes dont need to drop in a final boss fight since they cant be added after
-// that". On the last fight of a run with an end, no rune is added: an army's last wave, the daily's tenth, the Weekly Trial's seventh, a
+// that". On the last fight of a run with an end, no rune is added: an army's last wave, the daily's tenth, a
 // quest battle's and a muster's last (and, before CALAMITY-GONE, a calamity's last map's boss). Runes still come on the waves before it, the boss's trophy still comes,
 // and the draws are the same, so nothing else in the run moves.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { armyRun, finish, waveArmyOf, type Run } from '../src/sim/run';
 import { dailyRun } from '../src/sim/modes';
-import { trialRun, trialWeekOf } from '../src/sim/trial';
-import { startedMeta } from '../src/sim/meta';
 import { QUEST_BATTLES } from '../src/sim/questBattleData';
 import { questArmy } from '../src/sim/questBattles';
 import { musterArmy } from '../src/sim/muster';
@@ -53,10 +51,9 @@ test('an army run: runes on the waves before the last, none on the last; its bos
   }
 });
 
-test('the daily\'s tenth, the Weekly Trial\'s seventh, a quest battle\'s and a muster\'s last: no rune; runes before', () => {
+test('the daily\'s tenth, a quest battle\'s and a muster\'s last: no rune; runes before', () => {
   const runs: [string, Run][] = [
     ['daily', dailyRun(20261021)],
-    ['trial', trialRun(startedMeta(5), trialWeekOf(20261123))],
   ];
   const quest = QUEST_BATTLES.find((q) => (questArmy(q.id)?.waves.length ?? 0) >= 2);
   if (quest) runs.push(['quest', as({ kind: 'quest', quest: quest.id } as Run['mode'])]);

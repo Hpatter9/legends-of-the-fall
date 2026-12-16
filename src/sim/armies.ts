@@ -79,6 +79,9 @@ function waves(field: readonly Wave[], bosses: Record<number, string[]>): Wave[]
 }
 
 /** Every army fights this many waves (the run's length, so merges and evolutions have room). */
+/** An army's name with "The" in front, once: "The Orc Warband", and "The Labyrinth", not "The The Labyrinth" (LOOSE-ENDS). */
+export const theArmy = (name: string): string => (/^the /i.test(name) ? name : `The ${name}`);
+
 export const ARMY_WAVES = 15;
 
 /**

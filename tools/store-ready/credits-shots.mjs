@@ -45,7 +45,7 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   };
   await scrollTo('Free character and monster sprite packs');
   await shot('credits-characters');
-  await scrollTo('Blackmoor Colossus');
+  await scrollTo('Soliloquy and Enchanted Festival');
   await shot('credits-music');
   await scrollTo('Cinzel Decorative');
   await shot('credits-fonts');

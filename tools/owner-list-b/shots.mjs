@@ -1,6 +1,6 @@
 // OWNER-LIST B (docs/notes/owner-list-b.md): the screens the two switches change, before (a build of main: ROOT=<it> TAG=before) and after,
 // at 393 x 852, 360 x 780 and 412 x 915, for a save that has played the Nemesis War (its Council of three, a War Trophy or two):
-//   camp-<w>       the Battle tab's camp: the Dark Council's plate over the Daily and the Weekly Trial, and none with the War off
+//   camp-<w>       the Battle tab's camp: the Dark Council's plate over the Daily, and none with the War off
 //   gameplay-<w>   Settings, Gameplay: the "Nemesis cut-ins" row, and none
 //   tutorials-<w>  Settings, Tutorials, its "Around the keep" section: the Council's, the hunts' and spare or slay's, and none
 // Writes docs/samples/owner-list-b/<TAG>-<shot>-<w>.png (the samples kept are turned to WebP). Fails on a page error, or, after, on any of

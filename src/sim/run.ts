@@ -21,7 +21,6 @@ import { armyById, armyIndex, armyWaveBand, landOf, waveBoost, waveFoes, type Ar
 import { NEMESIS, readRunNemesis, type RunNemesis } from './nemesis';
 import { readRunDuel, type RunDuel } from './duel';
 import { dailyArmy } from './daily';
-import { mergedRule, trialArmy, trialHost, trialSquadOk, TRIAL_SWARM_HP } from './trialRules';
 import { questArmy, questBattleById } from './questBattles';
 import { musterArmy } from './muster';
 import { roadArmy, roadFoeArmy, roadPay, roadSeed, roadStage, roadTrapTier, type RoadMode } from './road';
@@ -234,19 +233,12 @@ export interface Run {
   recap?: RunRecap;
   /** A themed daily's goal was met when the boss of the day fell (`dailyThemes.ts`). */
   themeMet?: boolean;
-  /** WEEKLY-TRIAL: the reward tiers this trial run has paid (the waves of each: 3, 5, 7), for the reward card at its end. */
-  trialPaid?: number[];
   /** The road's memory for the events between waves (MID-EVENTS, `midEvents.ts`): the kinds seen this run, and debts and favours that come back later. Absent in an older save. */
   road?: RoadState;
 }
 
-/** A run that is not an ordinary one: an army's campaign (its stages are the army's waves), today's daily challenge (`practice` for a replay that does not count), the week's trial, the Warchief's Muster, a quest battle or the Long Road. */
-export type RunMode = { kind: 'army'; army: string; tier?: number; scenario?: ScenarioId | 'classic'} | MusterMode | { kind: 'daily'; date: number; practice: boolean; scale?: number; theme?: string } | TrialMode | QuestMode | RoadMode;
-/** WEEKLY-TRIAL (`trial.ts`): the week's trial, by the game's week number; `scale` answers the entrants' lasting power as the daily's does. */
-export type TrialMode = { kind: 'trial'; week: number; scale?: number; loan?: TrialLoan };
-/** WEEKLY-TRIAL: the heroes a trial lends when its rules shut out the save's own (`trialLoans`): their kinds (a hire or a merge of one of them
- *  is lent too), and the level and rank they fight at, the save's typical standing as the trial began. */
-export type TrialLoan = { kinds: string[]; level: number; rank: number };
+/** A run that is not an ordinary one: an army's campaign (its stages are the army's waves), today's daily challenge (`practice` for a replay that does not count), the Warchief's Muster, a quest battle or the Long Road. */
+export type RunMode = { kind: 'army'; army: string; tier?: number; scenario?: ScenarioId | 'classic'} | MusterMode | { kind: 'daily'; date: number; practice: boolean; scale?: number; theme?: string } | QuestMode | RoadMode;
 /** The Nemesis War's Warchief's Muster (`muster.ts`): three waves on the warchief's army's land; `chief` is the warchief's id and `base`
  *  his fighter, fixed as it began. */
 export type MusterMode = { kind: 'muster'; army: string; tier?: number; chief: number; base: string };
@@ -338,7 +330,7 @@ export const relicCtx = (run: { relicMarks?: RelicMarks; gold?: number }): Relic
 export const armyOfRun = (run: Run): Army | undefined => (run.mode?.kind === 'army' ? armyById(run.mode.army) : undefined);
 /** The fixed run of waves a run is fighting: an army's, or a date's daily (`daily.ts`, an army in shape that is in no list and keeps no army record). */
 export const waveArmyOf = (run: Run): Army | undefined =>
-  run.mode?.kind === 'daily' ? dailyArmy(run.mode.date, runTheme(run)) : run.mode?.kind === 'trial' ? trialArmy(run.mode.week) : run.mode?.kind === 'quest' ? questArmy(run.mode.quest) : run.mode?.kind === 'muster' ? musterArmy(run.mode.army, run.mode.base) : run.mode?.kind === 'road' ? roadArmy(run.mode.leg) : armyOfRun(run);
+  run.mode?.kind === 'daily' ? dailyArmy(run.mode.date, runTheme(run)) : run.mode?.kind === 'quest' ? questArmy(run.mode.quest) : run.mode?.kind === 'muster' ? musterArmy(run.mode.army, run.mode.base) : run.mode?.kind === 'road' ? roadArmy(run.mode.leg) : armyOfRun(run);
 /** A themed daily run's theme (DAILY-BUILDS: named in its mode when it began), or null for any other run, a daily before the themes among them. */
 export const runTheme = (run: Run): DailyTheme | null => (run.mode?.kind === 'daily' ? themeById(run.mode.theme) : null);
 /** Whether stage n of the run (its current one by default) has a boss. */
@@ -571,22 +563,20 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
   const marchBoss = march.secondForm && base.boss?.phase ? { boss: { ...base.boss, phase: march.secondForm } } : {};
   const castle = heroBoost(run.castle);
   const foes = run.buff?.foes ?? 1;
-  // (the daily's and the trial's foes answer the squad's lasting power, `dailyScale`)
-  const ans = (run.mode?.kind === 'daily' || run.mode?.kind === 'trial') && run.mode.scale ? { hp: run.mode.scale, atk: run.mode.scale } : undefined;
+  // (the daily's foes answer the squad's lasting power, `dailyScale`)
+  const ans = run.mode?.kind === 'daily' && run.mode.scale ? { hp: run.mode.scale, atk: run.mode.scale } : undefined;
   const { atk, hp, mana, relics } = fightRelics(rl);
   const section = chainOf(run)?.[run.stage - 1];
   // (a themed daily: its twist on every wave, its featured trait, and a swarm's thin foes)
   const theme = runTheme(run);
-  // (WEEKLY-TRIAL: the week's rules, laid as one: its twist, its healing, its blows, and a horde's thin foes, `trialRules.ts`)
-  const trial = run.mode?.kind === 'trial' ? mergedRule(run.mode.week) : undefined;
-  const thin = (theme?.swarm || trial?.swarm) && army && !army.waves[run.stage - 1]?.boss ? (trial?.swarm ? TRIAL_SWARM_HP : SWARM_HP) : 1;
+  const thin = theme?.swarm && army && !army.waves[run.stage - 1]?.boss ? SWARM_HP : 1;
   // (the Nemesis War: an army run's nemeses take their places in the wave's band, from the run's snapshot. OWNER-LIST B: not while the
   // War is off: a run saved with its nemeses planned meets plain foes, its snapshot kept as it is)
   const named = army && (run.mode?.kind === 'army' || run.mode?.kind === 'muster') ? armyWaveBand(army, run.stage, tierOfRun(run), NEMESIS.on ? run.nemesis : undefined) : undefined;
   return startBattle(boardSeedOf(run, run.stage), named ? named.band : army ? waveFoes(army, run.stage, tierOfRun(run)) : bandFor(run.stage), {
     ...base,
     ...marchBoss,
-    ...(march.heroHeal !== 1 || trial?.heal ? { heal: march.heroHeal * (trial?.heal ?? 1) } : {}),
+    ...(march.heroHeal !== 1 ? { heal: march.heroHeal } : {}),
     ...(march.foeHeal !== 1 ? { foeHeal: march.foeHeal } : {}),
     ...(march.night ? { night: true } : {}),
     // (DEPTH-BUILD: the bonds, in an army run, from its snapshot)
@@ -595,8 +585,6 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
     ...(army && run.mode?.kind === 'army' ? { foeArmy: army.id } : {}),
     // (LONG-ROAD: a stretch keeps its army's weaknesses and resistances)
     ...(run.mode?.kind === 'road' ? { foeArmy: roadFoeArmy(run.mode.leg) } : {}),
-    // (WEEKLY-TRIAL: the week's army keeps its weaknesses in the trial too, and the rules' blows)
-    ...(run.mode?.kind === 'trial' ? { foeArmy: trialHost(run.mode.week).id, ...(trial?.fx ? { trial: { fx: trial.fx } } : {}) } : {}),
     ...(named?.place.length ? { nemesis: named.place } : {}),
     // (DEPTH-BUILD: the Chapel's Last Rites, in an army run that has not spent it)
     ...(army && run.mode?.kind === 'army' && !run.ritesUsed && roomOpen(run.castle, 'lastRites') ? { rites: true } : {}),
@@ -619,9 +607,8 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
     // (KEPT-RELICS: the king's relics the run carries, `keptFight.ts`)
     ...(KEPT_RELICS.on && run.keptRelics?.length ? { keptRelics: run.keptRelics } : {}),
     ...(theme ? { twist: themeFx(theme), featured: theme.trait } : {}),
-    ...(trial?.twist ? { twist: trial.twist } : {}),
     // (a road event's twist for this fight, laid over a themed daily's own: MID-EVENTS)
-    ...(run.buff?.twist && TWISTS[run.buff.twist] ? { twist: { ...(theme ? themeFx(theme) : {}), ...trial?.twist, ...TWISTS[run.buff.twist].fx } } : {}),
+    ...(run.buff?.twist && TWISTS[run.buff.twist] ? { twist: { ...(theme ? themeFx(theme) : {}), ...TWISTS[run.buff.twist].fx } } : {}),
     // (a quest battle's own rules, if it has any: `questRules.ts`)
     ...(run.mode?.kind === 'quest' && questBattleById(run.mode.quest)?.rules ? { rules: questBattleById(run.mode.quest)!.rules } : {}),
     // (a quest battle has Duchess every time its story has her, and never otherwise: no roll)
@@ -650,7 +637,7 @@ export function finish(run: Run, won: boolean, stars = 0): void {
     // (SEVEN-SLOT GEAR batch 4: a rune run's won wave gives a rune of its own, from its side stream; FEWER-RUNES: the first, every fourth
     // wave and the last only, `waveGivesRune`)
     if (run.runes && waveGivesRune(run.stage, army?.waves.length ?? 0)) prizes.push(waveRune(run));
-    // (NO-LAST-RUNES: the run's last wave, an army's last boss, the daily's tenth, the trial's seventh, a quest's or a muster's last: its
+    // (NO-LAST-RUNES: the run's last wave, an army's last boss, the daily's tenth, a quest's or a muster's last: its
     // runes are drawn as ever and let go, for none could be worn after it; a cursed path's prize, already promised, is still paid)
     const last = !!army && run.stage >= army.waves.length;
     // (RUNE-FLOOR: at least one rune a wave and two a boss's, the drops it has counting towards it (a boss's own find is a rune in a rune
@@ -715,8 +702,6 @@ export const squadUsed = (run: Run): number => run.squad.filter((id) => !heroOf(
  *  (ONE-OF-EACH). A guest always has room: its place is an extra one beyond the five (GUEST-HERO). */
 export function canJoin(run: Run, id: number): boolean {
   const h = heroOf(run, id);
-  // (WEEKLY-TRIAL: the week's rules on who may stand: a class barred, or a second of a class on a one-of-each week)
-  if (h && run.mode?.kind === 'trial' && !trialSquadOk(run.mode.week, run.squad.filter((x) => x !== id).map((x) => heroOf(run, x)?.kind ?? ''), h.kind)) return false;
   return !!h && mythicFits(run.squad.map(id => heroOf(run, id)?.kind ?? ''), h.kind) && !run.squad.includes(id) && (h.guest || squadUsed(run) < squadLimit(run)) && !squadTwin(run, h.kind, id) && !sitsOut(run, id);
 }
 
@@ -732,7 +717,7 @@ export function setSquad(run: Run, id: number, on: boolean): boolean {
 }
 
 const KEY = 'legends.run';
-/** The ordinary run's key (the armies', the daily's, the trial's...): a mode with a slot of its own (`SLOT_KEYS`) is saved there instead. */
+/** The ordinary run's key (the armies', the daily's...): a mode with a slot of its own (`SLOT_KEYS`) is saved there instead. */
 export const RUN_KEY = KEY;
 /** A quest battle, the Warchief's Muster and the Long Road each keep their own save, so it survives the armies' runs and a reload (`saveSlot`). */
 export const SLOT_KEYS = { quest: 'legends.questRun', muster: 'legends.muster', road: 'legends.road' } as const;

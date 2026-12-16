@@ -37,7 +37,7 @@
   (it already pours the overflow into the king's Decree).
 - **Ten spells per school.** You start knowing two; the other eight each need a **king level** *and* a **Mage Tower level** (the tower
   grows from four levels to seven).
-- **The king levels up** from waves won, spells cast, first clears, the Daily and the Weekly Trial. Each level gives a **skill point**
+- **The king levels up** from waves won, spells cast, first clears and the Daily (and the Weekly Trial, until TRIAL-GONE removed it). Each level gives a **skill point**
   spent on a **Diablo 4 style tree**: learn a spell, rank it up, take its Enhancement, and pick passives and one Key Passive. Later, each
   spell gets its **split**: a choice of two upgrades. The save format has room for the splits from day one.
 - **A typical player reaches king level 10 in a week and the cap (30) in about four months**, which matches the heroes' own pace.
@@ -425,7 +425,7 @@ rest and the passives. Ranks keep the might rule (`kingMight`): damage still gro
 **Respec.**
 - **Free while the king is below level 10** (the first week), so a new player can try anything.
 - After that: **one node** is refunded for 20 crowns per king level; **the whole tree** for 10 times that. **One free full reset a week**
-  (Monday, as the Weekly Trial's clock).
+  (Monday, Mountain time: `src/weekClock.ts`, once the Weekly Trial's clock).
 - Changing **which spells are slotted** is always free, out of a fight, including between waves of a run.
 - Each king keeps **its own** allocation (the level is shared: section 6), so switching king never costs a respec.
 
@@ -458,7 +458,7 @@ have levels to come from: "keep levelling and unlock more upgrades", as the owne
 - **Spells cast:** 1 XP for each cast that hit a foe or helped a hero, **at most 4 a wave** (so about 2 a wave on average).
 - **Auto-replayed waves:** a third of a hand wave's XP, no cast XP.
 - **First clears:** 100 XP for each army's first Normal clear (and its skill point), 150 for a first Hard clear.
-- **The Daily:** 25 XP times the tier; **the Weekly Trial:** 120 XP for the week's best.
+- **The Daily:** 25 XP times the tier; **the Weekly Trial:** 120 XP for the week's best (the Trial is gone, TRIAL-GONE).
 - **Later:** each new king's quest (section 8) pays a lump on completion; no crowns-for-XP.
 
 **The curve:** the XP from level L to L+1 is `30 x L + 3 x L^2.4` (33 for the first level, about 1,050 at level 10, 4,600 at 20, 10,600 at 29),
@@ -689,7 +689,7 @@ under the Iron Stag): it can be had again by taking that school's king.
    1.5 times today's tries.
 4. **The deep tiers:** `npm run balance -- --no-tables --deep --tiers-at 0 --levels 30,60,100 --talents` with each bot and the three starting kings.
 5. **Auto-replay:** the same cells with `BOT_SPELLS=0` on the tiers already cleared: the share of replays won. Target 90% or more.
-6. **The Daily and the Trial:** `npm run trial-rate`, as each note says.
+6. **The Daily:** as its note says (the Trial and `npm run trial-rate` are gone, TRIAL-GONE).
 7. **The king's pace:** `tools/king-pace/` (new), the real curve and sources, against section 6's table.
 
 **The knobs, if it is too hard:** the armies' `answer` and the tiers' multipliers (as `spells-retune.md` used), the starting mana, the

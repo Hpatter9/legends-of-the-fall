@@ -20,7 +20,7 @@ are gathered at the end.
 - **A collection**, like the heroes. Each relic is unlocked by gathering its **shards**. More shards **rank it up** from I to V, so it grows
   stronger, the way a hero's rank shards do. Past rank V a shard turns into crowns.
 - **A loadout of three.** In the War Council, beside the five heroes, are three relic sockets. The king carries what is set there into
-  every fight of every mode that uses the party: armies, the Daily, the Weekly Trial, quests and the Muster.
+  every fight of every mode that uses the party: armies, the Daily, quests and the Muster (and the Weekly Trial, until TRIAL-GONE).
 - **Five rarities:**
 
   | Rarity | Count | What it is like |
