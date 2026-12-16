@@ -124,31 +124,6 @@ export const SCENE_LIFE = {
     ],
   },
 
-  /** The tavern's room (`ui/tavern-hearth.png`, drawn to fill its 4:5 box). */
-  tavern: {
-    size: [1122, 1402],
-    lights: [
-      { at: [0.675, 0.335], r: 0.24, kind: 'fire', colour: FIRE, power: 0.55, squash: 0.85 },
-      { at: [0.66, 0.5], r: 0.3, kind: 'fire', colour: FIRE, power: 0.3, squash: 0.35 },
-      ...candles([[0.462, 0.06], [0.483, 0.052], [0.507, 0.078], [0.53, 0.086], [0.575, 0.047], [0.613, 0.086], [0.648, 0.054], [0.667, 0.07]], 0.035),
-      ...candles([[0.545, 0.208], [0.567, 0.2], [0.587, 0.222], [0.748, 0.21], [0.766, 0.22]], 0.03),
-      ...candles([[0.12, 0.385]], 0.05, 0.6),
-      ...candles([[0.4, 0.353]], 0.025, 0.5),
-      { at: [0.085, 0.125], r: 0.075, kind: 'lantern', colour: LAMP, power: 0.55 },
-      { at: [0.333, 0.212], r: 0.06, kind: 'lantern', colour: LAMP, power: 0.5 },
-      { at: [0.97, 0.165], r: 0.06, kind: 'lantern', colour: LAMP, power: 0.5 },
-    ],
-    regions: [
-      { kind: 'flame', poly: [[0.612, 0.365], [0.618, 0.315], [0.648, 0.283], [0.69, 0.276], [0.728, 0.298], [0.742, 0.365]], amp: 0.004, anchor: 'bottom' },
-      { kind: 'foliage', poly: [[0.15, 0.06], [0.3, 0.06], [0.3, 0.19], [0.15, 0.19]], amp: 0.003, anchor: 'top', pace: 0.6 },
-      { kind: 'foliage', poly: [[0, 0], [0.2, 0], [0.2, 0.07], [0.08, 0.1], [0, 0.11]], amp: 0.002, anchor: 'top', pace: 0.5 },
-      { kind: 'foliage', poly: [[0.93, 0], [1, 0], [1, 0.11], [0.93, 0.08]], amp: 0.002, anchor: 'top', pace: 0.5 },
-      { kind: 'cloth', poly: [[0.6, 0.105], [0.735, 0.105], [0.735, 0.228], [0.6, 0.228]], amp: 0.0018, anchor: 'top', pace: 0.5 },
-    ],
-    spouts: [{ kind: 'embers', at: [0.675, 0.33], count: 10, spread: 0.07, rise: 0.09, life: 1.6, colour: 0xffb050 }],
-    drifts: [{ kind: 'motes', box: [0.38, 0.22, 0.98, 0.62], count: 16, colour: 0xffd9a0 }],
-  },
-
   /** The Summoning Sanctum (Recruit; `art/hall/sanctum.png`, stretched over the hall's canvas): a hall of candles, found in the
    *  painting; its banners stir, the shards over the altar float, green light breathes in the rose window and over the altar. */
   sanctum: {
@@ -192,32 +167,6 @@ export const SCENE_LIFE = {
     drifts: [
       { kind: 'wisps', box: [0.38, 0.18, 0.6, 0.48], count: 8, colour: 0x79cfff },
       { kind: 'motes', box: [0.25, 0.3, 0.8, 0.95], count: 14, colour: 0xffe2b0 },
-    ],
-  },
-
-  /** The throne room behind the High Throne card (`art/throne/throne_room.png`, pixel art drawn at twice its size): the red
-   *  banners and the curtain stir, light falls through the stained glass, the sconces gutter, dust in the light. */
-  throne: {
-    size: [400, 210],
-    lights: [
-      { at: [0.205, 0.27], r: 0.13, kind: 'window', colour: 0x9ad8ff, power: 0.3 },
-      { at: [0.795, 0.27], r: 0.13, kind: 'window', colour: 0x9ad8ff, power: 0.3 },
-      { at: [0.035, 0.07], r: 0.045, kind: 'torch', colour: 0xffb050, power: 0.45 },
-      { at: [0.315, 0.085], r: 0.045, kind: 'torch', colour: 0xffb050, power: 0.45 },
-      { at: [0.665, 0.085], r: 0.045, kind: 'torch', colour: 0xffb050, power: 0.45 },
-      { at: [0.935, 0.07], r: 0.045, kind: 'torch', colour: 0xffb050, power: 0.45 },
-    ],
-    regions: [
-      { kind: 'cloth', poly: [[0.022, 0.1], [0.058, 0.1], [0.058, 0.47], [0.022, 0.47]], amp: 0.002, anchor: 'top' },
-      { kind: 'cloth', poly: [[0.302, 0.15], [0.338, 0.15], [0.338, 0.5], [0.302, 0.5]], amp: 0.002, anchor: 'top', pace: 1.1 },
-      { kind: 'cloth', poly: [[0.652, 0.15], [0.688, 0.15], [0.688, 0.5], [0.652, 0.5]], amp: 0.002, anchor: 'top', pace: 0.9 },
-      { kind: 'cloth', poly: [[0.922, 0.1], [0.958, 0.1], [0.958, 0.47], [0.922, 0.47]], amp: 0.002, anchor: 'top', pace: 1.2 },
-      { kind: 'cloth', poly: [[0.37, 0.1], [0.63, 0.1], [0.63, 0.45], [0.37, 0.45]], amp: 0.0012, anchor: 'top', pace: 0.5 },
-    ],
-    spouts: [],
-    drifts: [
-      { kind: 'motes', box: [0.12, 0.3, 0.3, 0.85], count: 6, colour: 0xd8f0ff },
-      { kind: 'motes', box: [0.7, 0.3, 0.88, 0.85], count: 6, colour: 0xd8f0ff },
     ],
   },
 
@@ -349,10 +298,8 @@ export const sceneLife = (name: SceneName): SceneLife => SCENE_LIFE[name];
 /** Each scene's painting in the repository (for the mask previews, `tools/alive/masks.mjs`, and the test that each one is there). */
 export const SCENE_ART: Record<SceneName, string> = {
   overlook: 'src/art/camp/overlook.png',
-  tavern: 'src/art/ui/tavern-hearth.png',
   sanctum: 'src/art/hall/sanctum.png',
   study: 'src/art/ui/spells-study.png',
-  throne: 'src/art/throne/throne_room.png',
   courtyard: 'src/art/castle-remake/courtyard.webp',
   throneHall: 'src/art/castle-remake/throne-hall.webp',
   stall: 'src/art/shop/shelf.webp',
